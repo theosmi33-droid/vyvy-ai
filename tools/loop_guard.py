@@ -51,6 +51,13 @@ def iso_week(stamp: str) -> str:
     return f"{y}-W{w:02d}"
 
 
+def quota_week(stamp: str) -> str:
+    """The Kaggle quota week (from Saturday 00:00 UTC), named after its Saturday, as the
+    synthesis rounds (tools/collect.py synth_round): rounds follow the quota, not ISO weeks."""
+    day = dt.datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(dt.timezone.utc).date()
+    return (day - dt.timedelta(days=(day.weekday() - 5) % 7)).isoformat()
+
+
 def check(history: list[dict], *, now: str, approved: str | None, current: str,
           sealed: dict | None = None, goal: float = 0.98, min_sealed: int = 270, errors_unknown_only: bool = False,
           plateau: int = 3, max_rounds: int = 5) -> tuple[bool, str]:
@@ -75,8 +82,8 @@ def check(history: list[dict], *, now: str, approved: str | None, current: str,
     tail = history[-plateau:]
     if len(tail) == plateau and not any(d["accepted"] for d in tail):
         return False, f"plateau: the last {plateau} decisions were rejected ({', '.join(d['adapter'] for d in tail)})"
-    week = iso_week(now)
-    done = sum(1 for d in history if iso_week(d["created"]) == week)
+    week = quota_week(now)
+    done = sum(1 for d in history if quota_week(d["created"]) == week)
     if done >= max_rounds:
         return False, f"{done} rounds in {week} already (limit {max_rounds}); next week"
     return True, f"next round allowed ({done} of {max_rounds} in {week})"
@@ -93,7 +100,7 @@ def round_allowed(state: dict | None, history: list[dict], base: str, now: str) 
     user's release of the round ends it. state is written only by the user:
     {"schema": 1, "fingerprint", "approved_on" (ISO time), "mode": "paused" | "one_round" | "weekly",
      "bases": [...]}. "one_round" allows one decision per base after approved_on;
-    "weekly" allows one per base and ISO week, so the next one waits for the following week.
+    "weekly" allows one per base and quota week (from Saturday), so the next one waits for the following week.
     The hold points of check() apply on top.
     """
     if not state or state.get("mode", "paused") == "paused":
@@ -107,8 +114,8 @@ def round_allowed(state: dict | None, history: list[dict], base: str, now: str) 
             return False, f"round done ({after[-1]['adapter']}); report first, then the user releases the next"
         return True, "released for one round"
     if state["mode"] == "weekly":
-        week = iso_week(now)
-        done = [d for d in mine if iso_week(d["created"]) == week]
+        week = quota_week(now)
+        done = [d for d in mine if quota_week(d["created"]) == week]
         if done:
             return False, f"{done[-1]['adapter']} decided in {week}; the next round comes next week"
         return True, f"weekly round for {week}"
@@ -185,6 +192,18 @@ def gate(state: dict | None, history: list[dict], base: str, now: str, current: 
     return True, why
 
 
+def any_gate(state: dict | None, history: list[dict], now: str, current: str,
+             bases: tuple[str, ...] = tuple(SIZE), small: dict | None = None) -> tuple[bool, str]:
+    """Open if any base may train now: the synthesis and the scheduler serve every released base."""
+    reasons = []
+    for base in bases:
+        go, why = gate(state, history, base, now, current, small if base == SEVEN_B else None)
+        if go:
+            return True, f"{base}: {why}"
+        reasons.append(f"{base}: {why}")
+    return False, "; ".join(reasons)
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Decide whether the improvement loop may start another round")
     p.add_argument("--gate", metavar="BASE", help="only the lock for a GPU start of BASE; needs --repo")
@@ -199,6 +218,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--plateau", type=int, default=3)
     p.add_argument("--max-rounds", type=int, default=5)
     args = p.parse_args(argv)
+    if args.gate == "any":
+        go, why = any_gate(load_state(args.state), release_history(args.repo), args.now, fingerprint(),
+                           small=small_verdict_on_same_data(args.repo))
+        print(json.dumps({"ok": go, "reason": why}))
+        return 0 if go else 3
     if args.gate:
         go, why = gate(load_state(args.state), release_history(args.repo), args.gate, args.now, fingerprint(),
                        small_verdict_on_same_data(args.repo) if args.gate == SEVEN_B else None)

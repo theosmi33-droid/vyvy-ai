@@ -272,3 +272,27 @@ def test_seven_b_may_run_next_to_the_small_model_when_the_user_says_so() -> None
     assert loop_guard.gate(dict(state, seven_b_after_small=False), [], loop_guard.SEVEN_B, now, "x", None)[0] is True
     assert loop_guard.gate(dict(state, seven_b_after_small=False, bases=["Qwen/Qwen2.5-1.5B-Instruct"]), [],
                            loop_guard.SEVEN_B, now, "x", None)[0] is False
+
+
+def test_rounds_follow_the_quota_week_from_saturday() -> None:
+    assert loop_guard.quota_week("2026-11-13T23:59:59Z") == "2026-11-07"
+    assert loop_guard.quota_week("2026-11-14T00:00:00Z") == "2026-11-14"
+    small = "Qwen/Qwen2.5-1.5B-Instruct"
+    hist = [{"adapter": "vyvy-1.5b-d1", "created": "2026-11-11T12:49:56Z", "accepted": False}]
+    weekly = {"mode": "weekly", "approved_on": "2026-11-14T00:00:00Z", "bases": [small, loop_guard.SEVEN_B],
+              "fingerprint": "x", "seven_b_after_small": False}
+    # A decision on Wednesday does not hold the new quota week that starts on Saturday.
+    assert loop_guard.gate(weekly, hist, small, "2026-11-14T06:00:00Z", "x")[0] is True
+    assert loop_guard.gate(weekly, hist, small, "2026-11-12T06:00:00Z", "x")[0] is False
+
+
+def test_any_gate_opens_for_one_released_base() -> None:
+    small = "Qwen/Qwen2.5-1.5B-Instruct"
+    hist = [{"adapter": "vyvy-1.5b-d1", "created": "2026-11-14T08:00:00Z", "accepted": False}]
+    weekly = {"mode": "weekly", "approved_on": "2026-11-14T00:00:00Z", "bases": [small, loop_guard.SEVEN_B],
+              "fingerprint": "x", "seven_b_after_small": False}
+    now = "2026-11-14T12:00:00Z"
+    assert loop_guard.gate(weekly, hist, small, now, "x")[0] is False
+    go, why = loop_guard.any_gate(weekly, hist, now, "x")
+    assert go and why.startswith(loop_guard.SEVEN_B)
+    assert loop_guard.any_gate(None, hist, now, "x")[0] is False

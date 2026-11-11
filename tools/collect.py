@@ -311,10 +311,11 @@ def schedule(repo: str, owner: str) -> None:
     # run does not hold it, so Colab plans are started independently of Kaggle.
     kaggle_free = not any_kernel_running()
     # Every GPU run needs the user's release of the round (data/loop_state.json); the
-    # synthesis belongs to the round of the first planned base.
+    # synthesis serves every released base, so it runs while any base may train.
     state, history = loop_guard.load_state(), loop_guard.release_history(repo)
     now = datetime.now(timezone.utc).isoformat()
-    go, why = loop_guard.gate(state, history, plan_train.ORDER[0], now, loop_guard.fingerprint())
+    go, why = loop_guard.any_gate(state, history, now, loop_guard.fingerprint(),
+                                  small=loop_guard.small_verdict_on_same_data(repo))
     if not go:
         summary(f"Scheduler: {why}.")
         return
