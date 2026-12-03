@@ -1,7 +1,7 @@
 {
  "contract": 2,
  "complete": true,
- "description": "Writers and blind assigners are the same language model; their agreement shows that the labels are consistent, not that the sentences are hard. Separation shows only in the first measurement of the base models: a base model without adapter above 95 % means the set is too easy. Checked against the sealed sentences by the auditor, 8 excluded.",
+ "description": "Writers and blind assigners are the same language model; their agreement shows that the labels are consistent, not that the sentences are hard. Separation shows only in the first measurement of the base models: a base model without adapter above 95 % means the set is too easy. Checked against the sealed sentences by the auditor, 8 excluded. Round 4 (100 short, indirect, dialect and typo sentences for four narrow intents) was added after the first cloud check; its own sealed check found no hit.",
  "semantic_filter": "NOT RUN (local; the semantic check runs in the cloud, tools/holdout_semantic.py)",
  "checked_against": {
   "training": "data/train/*.jsonl",
@@ -13521,6 +13521,608 @@
    "text": "Wie lautet die Hauptstadt von Neuseeland?",
    "expected_intent": "unknown",
    "origin": "round 3"
+  },
+  {
+   "id": "c2r-1931",
+   "set": "reserve",
+   "text": "Was geht heut ab?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1932",
+   "set": "reserve",
+   "text": "Überblick für heute, kurz",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1933",
+   "set": "reserve",
+   "text": "Heut alles auf einen Blick, bitte",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1934",
+   "set": "reserve",
+   "text": "wie siehts heut bei mir aus",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1935",
+   "set": "reserve",
+   "text": "Was is heit so los, Servus",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1936",
+   "set": "reserve",
+   "text": "Wat steiht vandaag allens an bi mi?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1937",
+   "set": "reserve",
+   "text": "Was isch hüt alles z'due bi mir?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1938",
+   "set": "reserve",
+   "text": "Was laft hüt so bi mir, i mein ganz allgemein?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1939",
+   "set": "reserve",
+   "text": "Ich frag mich, was heute überhaupt auf mich zukommt.",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1940",
+   "set": "reserve",
+   "text": "Falls heute irgendwas anliegt, egal was, sag es mir.",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1941",
+   "set": "reserve",
+   "text": "Bin ich heute eigentlich ausgelastet, wenn man alles zusammennimmt?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1942",
+   "set": "reserve",
+   "text": "Sag mal, was is'n heute so Sache?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1943",
+   "set": "reserve",
+   "text": "Hey, ich bin da, was steht heute an?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1944",
+   "set": "reserve",
+   "text": "Mal ehrlich, wie voll wird mein Tag heut?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1945",
+   "set": "reserve",
+   "text": "heute, alles, ich will den ganzen Tag sehen",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1946",
+   "set": "reserve",
+   "text": "Guten Morgen! Was gibt's heute für mich zu tun und zu wissen?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1947",
+   "set": "reserve",
+   "text": "Nu, was is heute alles dran bei mir?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1948",
+   "set": "reserve",
+   "text": "Morgen, kannste mir mal sagen, was heut alles läuft?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1949",
+   "set": "reserve",
+   "text": "Ich hab den Kopf voll, gib mir bitte das Wichtigste für heute auf einmal.",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1950",
+   "set": "reserve",
+   "text": "Was muss ich heute auf dem Schirm haben?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1951",
+   "set": "reserve",
+   "text": "Kann man heute entspannt angehen oder liegt viel an?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1952",
+   "set": "reserve",
+   "text": "Kurzer Check: heute alles im Griff, was liegt an?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1953",
+   "set": "reserve",
+   "text": "Wie sieht es heute mit meinem Tagesgeschäft aus?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1954",
+   "set": "reserve",
+   "text": "Die Lage heute, bitte, nicht nur Termine",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1955",
+   "set": "reserve",
+   "text": "Sag mir die Tagesaufgaben im weitesten Sinn, also was heute ansteht",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1956",
+   "set": "reserve",
+   "text": "Tagesübersicht ohne Schnickschnack",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1957",
+   "set": "reserve",
+   "text": "Erzähl mir von meinem Tag, was kommt?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1958",
+   "set": "reserve",
+   "text": "Ich bin gespannt, was der heutige Tag bringt, zeig mir alles.",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1959",
+   "set": "reserve",
+   "text": "Was is heut zu machen und was is heut neu?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1960",
+   "set": "reserve",
+   "text": "Was ist heute so los im Büro bei mir?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1961",
+   "set": "reserve",
+   "text": "Ich seh gerade nicht durch, was heute alles anliegt, hilf mir mal.",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1962",
+   "set": "reserve",
+   "text": "Was liegt heut alles auf'm Tisch?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1963",
+   "set": "reserve",
+   "text": "Mein Tag, kurz und vollständig",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1964",
+   "set": "reserve",
+   "text": "Gib mir den Überblick über heute, und zwar bitte ohne dass ich sagen muss, was genau.",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1965",
+   "set": "reserve",
+   "text": "Meine To-dos bitte",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1966",
+   "set": "reserve",
+   "text": "Offene Aufgaben?",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1967",
+   "set": "reserve",
+   "text": "Was is no net erledigt bei mir?",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1968",
+   "set": "reserve",
+   "text": "Wat is noch nich afhakt?",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1969",
+   "set": "reserve",
+   "text": "Was isch no offe uf minere Lischt?",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1970",
+   "set": "reserve",
+   "text": "Ich glaub, ich hab noch Sachen liegen, welche?",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1971",
+   "set": "reserve",
+   "text": "Gibt es keine offenen Aufgaben mehr, oder täusche ich mich?",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1972",
+   "set": "reserve",
+   "text": "Bin ich mit allem durch oder ist noch etwas nicht abgehakt?",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1973",
+   "set": "reserve",
+   "text": "Zeig mal, was noch auf meinem Zettel steht",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1974",
+   "set": "reserve",
+   "text": "Welche Sachen sind bei mir noch nicht fertig?",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1975",
+   "set": "reserve",
+   "text": "Mein Aufgabenstapel, wie hoch ist er noch?",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1976",
+   "set": "reserve",
+   "text": "Liste die unfertigen Aufgaben auf",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1977",
+   "set": "reserve",
+   "text": "Was hängt noch bei mir, aufgabenmäßig?",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1978",
+   "set": "reserve",
+   "text": "Ich will wissen, was ich noch abarbeiten muss, komplett.",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1979",
+   "set": "reserve",
+   "text": "Welche Aufgaben sind noch aktiv?",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1980",
+   "set": "reserve",
+   "text": "Was is noch ned abghakt auf meiner Liste?",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1981",
+   "set": "reserve",
+   "text": "Ich hab sicher noch Aufgaben offen, zeig sie mir.",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1982",
+   "set": "reserve",
+   "text": "Gib mir bitte alles, was noch nicht erledigt ist",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1983",
+   "set": "reserve",
+   "text": "Neue Mails?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1984",
+   "set": "reserve",
+   "text": "Hab ich Post?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1985",
+   "set": "reserve",
+   "text": "Was is im Postfach Neues?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1986",
+   "set": "reserve",
+   "text": "Noch ungelesene Mails da?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1987",
+   "set": "reserve",
+   "text": "Is a Mail kemma?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1988",
+   "set": "reserve",
+   "text": "Hot wer gschriebe?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1989",
+   "set": "reserve",
+   "text": "Sin neue Nachrichte do?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1990",
+   "set": "reserve",
+   "text": "Gibt es keine neuen Mails, oder hab ich sie übersehen?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1991",
+   "set": "reserve",
+   "text": "Ist mein Posteingang noch leer oder ist was gekommen?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1992",
+   "set": "reserve",
+   "text": "Hat jemand geschrieben, seit ich weg war?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1993",
+   "set": "reserve",
+   "text": "Zeig mal die ungelesenen Nachrichten",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1994",
+   "set": "reserve",
+   "text": "Wie viele Mails hab ich noch nicht angeschaut?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1995",
+   "set": "reserve",
+   "text": "Ich glaub, da ist was reingekommen, was ist das Neue im Postfach?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1996",
+   "set": "reserve",
+   "text": "Post für mich, die ich noch nicht kenne?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1997",
+   "set": "reserve",
+   "text": "neue emails seit heute morgen?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1998",
+   "set": "reserve",
+   "text": "Ist heut schon was eingetroffen im E-Mail-Fach?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-1999",
+   "set": "reserve",
+   "text": "Wartet im Eingang irgendwas Ungelesenes auf mich?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-2000",
+   "set": "reserve",
+   "text": "Nu, is Post da?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-2001",
+   "set": "reserve",
+   "text": "Sind Mails dabei, die ich noch nicht geöffnet hab?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-2002",
+   "set": "reserve",
+   "text": "Liegt was Frisches im Posteingang?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-2003",
+   "set": "reserve",
+   "text": "Gib mir die Zahl der ungelesenen Mails",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-2004",
+   "set": "reserve",
+   "text": "Termine morgen?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-2005",
+   "set": "reserve",
+   "text": "Hab i morgen was ausg'macht?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-2006",
+   "set": "reserve",
+   "text": "Wat steiht morgen in'n Kalenner?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-2007",
+   "set": "reserve",
+   "text": "Hani morn e Termin?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-2008",
+   "set": "reserve",
+   "text": "Ist morgen eigentlich nichts eingetragen, oder doch?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-2009",
+   "set": "reserve",
+   "text": "Falls morgen was ansteht, welche Termine sind es?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-2010",
+   "set": "reserve",
+   "text": "Wo muss ich morgen hin laut Kalender, falls überhaupt?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-2011",
+   "set": "reserve",
+   "text": "Zeig mir morgen, nur die festen Termine",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-2012",
+   "set": "reserve",
+   "text": "Ich glaub, morgen hab ich was, was steht da?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-2013",
+   "set": "reserve",
+   "text": "Bin ich morgen frei oder gibt es einen Termin?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-2014",
+   "set": "reserve",
+   "text": "Welche Termine kommen morgen auf mich zu?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-2015",
+   "set": "reserve",
+   "text": "Morgen Kalender, bitte",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2r-2016",
+   "set": "reserve",
+   "text": "Was steht morgen an Verabredungen an, mit Uhrzeit?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 4"
   }
  ]
 }
