@@ -1,0 +1,581 @@
+{
+ "schema": 1,
+ "note": "Every technique of the Vyvy-DE-MoE mission has exactly one state. Nothing here is a result until result_ref names a run. Priority P0 test first, P1 after a working baseline, P2 experimental research.",
+ "states": {
+  "tested_improved": "measured against the champion with a result_ref, better on at least one axis of the Pareto front",
+  "tested_no_gain": "measured with a result_ref, no measurable advantage (a negative result, kept)",
+  "incompatible": "technically not compatible with the target models or tools, reason and date in note",
+  "blocked": "blocked by hardware, quota or licence, reason and next approach in note",
+  "not_tested": "not yet tested"
+ },
+ "families": [
+  "peft",
+  "quantization",
+  "reduction",
+  "distillation",
+  "inference",
+  "architecture"
+ ],
+ "techniques": [
+  {
+   "id": "peft.lora",
+   "name": "LoRA",
+   "family": "peft",
+   "priority": "P0",
+   "where": "kaggle-gpu",
+   "state": "tested_improved",
+   "result_ref": "vyvy-7b-d8c7e19e3",
+   "note": "contract 1 adapters, bench-lora decision of 22.11.2026 (7B accepted, b=20 c=2 p=0.0001); contract 2 not measured yet"
+  },
+  {
+   "id": "peft.qlora",
+   "name": "QLoRA",
+   "family": "peft",
+   "priority": "P0",
+   "where": "kaggle-gpu",
+   "state": "tested_improved",
+   "result_ref": "vyvy-7b-d8c7e19e3",
+   "note": "the current pipeline trains with it (training/train_lora.py)"
+  },
+  {
+   "id": "peft.rslora",
+   "name": "rsLoRA",
+   "family": "peft",
+   "priority": "P0",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "peft.dora",
+   "name": "DoRA",
+   "family": "peft",
+   "priority": "P0",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "peft.loftq",
+   "name": "LoftQ",
+   "family": "peft",
+   "priority": "P0",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "peft.adalora",
+   "name": "AdaLoRA",
+   "family": "peft",
+   "priority": "P1",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "peft.pissa",
+   "name": "PiSSA",
+   "family": "peft",
+   "priority": "P1",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "peft.eva",
+   "name": "EVA",
+   "family": "peft",
+   "priority": "P2",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "peft.layer-replication",
+   "name": "Layer Replication",
+   "family": "peft",
+   "priority": "P1",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "peft.xlora",
+   "name": "X-LoRA",
+   "family": "peft",
+   "priority": "P2",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "peft.expert-lora",
+   "name": "MoE expert LoRA (PEFT target_parameters)",
+   "family": "peft",
+   "priority": "P1",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": "PEFT warns that adapter terms can be materialised for experts that are not selected; merged against dynamic adapters must be measured"
+  },
+  {
+   "id": "peft.adapter-merge",
+   "name": "merged versus dynamic adapters",
+   "family": "peft",
+   "priority": "P0",
+   "where": "cpu-actions",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "quant.gguf-q8-q6-q5-q4",
+   "name": "GGUF Q8, Q6, Q5, Q4",
+   "family": "quantization",
+   "priority": "P0",
+   "where": "cpu-actions",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": "Q4_K_M and Q8_0 of 1.5B are planned cells of bench-client; no contract 2 number yet"
+  },
+  {
+   "id": "quant.gguf-iq4-iq3-iq2",
+   "name": "GGUF IQ4, IQ3, IQ2",
+   "family": "quantization",
+   "priority": "P0",
+   "where": "cpu-actions",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "quant.imatrix",
+   "name": "importance matrix",
+   "family": "quantization",
+   "priority": "P0",
+   "where": "cpu-actions",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "quant.mixed-precision",
+   "name": "mixed precision (layer and expert wise)",
+   "family": "quantization",
+   "priority": "P0",
+   "where": "cpu-actions",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "quant.int8-int6-int5-int3-int2",
+   "name": "INT8, INT6, INT5, INT3, INT2",
+   "family": "quantization",
+   "priority": "P1",
+   "where": "cpu-actions",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "quant.gptq",
+   "name": "GPTQ",
+   "family": "quantization",
+   "priority": "P1",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "quant.awq",
+   "name": "AWQ",
+   "family": "quantization",
+   "priority": "P1",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "quant.hqq",
+   "name": "HQQ",
+   "family": "quantization",
+   "priority": "P1",
+   "where": "cpu-actions",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "quant.nf4",
+   "name": "NF4",
+   "family": "quantization",
+   "priority": "P0",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": "used as QLoRA base weights in training; its effect alone is not measured"
+  },
+  {
+   "id": "quant.qat",
+   "name": "quantization-aware training",
+   "family": "quantization",
+   "priority": "P1",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "quant.bitnet-b158",
+   "name": "BitNet b1.58 (ternary)",
+   "family": "quantization",
+   "priority": "P2",
+   "where": "cpu-actions",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": "published model and bitnet.cpp exist; German quality and training path unmeasured"
+  },
+  {
+   "id": "quant.native-ternary",
+   "name": "native ternary training",
+   "family": "quantization",
+   "priority": "P2",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "quant.bonsai",
+   "name": "Bonsai-style extreme compression",
+   "family": "quantization",
+   "priority": "P2",
+   "where": "kaggle-gpu",
+   "state": "blocked",
+   "result_ref": null,
+   "note": "no reproducible training path is known (vendor announcement only); revisit when one is published"
+  },
+  {
+   "id": "reduce.structured-pruning",
+   "name": "structured pruning",
+   "family": "reduction",
+   "priority": "P1",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "reduce.unstructured-pruning",
+   "name": "unstructured pruning",
+   "family": "reduction",
+   "priority": "P2",
+   "where": "cpu-actions",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": "no CPU speed gain in llama.cpp without sparse kernels; test the size effect only"
+  },
+  {
+   "id": "reduce.layer-pruning",
+   "name": "layer pruning",
+   "family": "reduction",
+   "priority": "P1",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "reduce.head-pruning",
+   "name": "attention head pruning",
+   "family": "reduction",
+   "priority": "P2",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "reduce.expert-pruning-reap",
+   "name": "expert pruning (REAP)",
+   "family": "reduction",
+   "priority": "P1",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": "needs a trained MoE; first candidate is a published small MoE"
+  },
+  {
+   "id": "reduce.expert-merging",
+   "name": "expert merging",
+   "family": "reduction",
+   "priority": "P1",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "reduce.weight-sharing",
+   "name": "weight sharing / D2-MoE shared expert deltas",
+   "family": "reduction",
+   "priority": "P2",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "reduce.low-rank",
+   "name": "SVD / low-rank / tensor factorisation",
+   "family": "reduction",
+   "priority": "P1",
+   "where": "cpu-actions",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "reduce.width-depth",
+   "name": "width and depth reduction",
+   "family": "reduction",
+   "priority": "P1",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "reduce.embedding",
+   "name": "embedding compression / vocabulary trimming",
+   "family": "reduction",
+   "priority": "P1",
+   "where": "cpu-actions",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "distill.knowledge",
+   "name": "knowledge distillation",
+   "family": "distillation",
+   "priority": "P0",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": "teacher candidate: the accepted vyvy 7B adapter"
+  },
+  {
+   "id": "distill.multi-teacher",
+   "name": "multi-teacher distillation",
+   "family": "distillation",
+   "priority": "P1",
+   "where": "kaggle-gpu",
+   "state": "blocked",
+   "result_ref": null,
+   "note": "waits for the licence check of every teacher (generated text as training data must be allowed by the licence)"
+  },
+  {
+   "id": "distill.logit",
+   "name": "logit distillation",
+   "family": "distillation",
+   "priority": "P1",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "distill.sequence",
+   "name": "sequence distillation",
+   "family": "distillation",
+   "priority": "P0",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": "the loop's teacher synthesis is a first form of it"
+  },
+  {
+   "id": "distill.feature",
+   "name": "feature distillation",
+   "family": "distillation",
+   "priority": "P2",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "distill.reasoning",
+   "name": "reasoning distillation",
+   "family": "distillation",
+   "priority": "P2",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "distill.progressive-self",
+   "name": "progressive and self distillation, curriculum",
+   "family": "distillation",
+   "priority": "P2",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "infer.kv-cache-quant",
+   "name": "KV cache quantisation",
+   "family": "inference",
+   "priority": "P1",
+   "where": "cpu-actions",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "infer.prompt-cache",
+   "name": "prompt caching",
+   "family": "inference",
+   "priority": "P0",
+   "where": "cpu-actions",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": "the decision prompt is fixed per contract; the prefix can be cached"
+  },
+  {
+   "id": "infer.grammar",
+   "name": "grammar constrained output and short action codes",
+   "family": "inference",
+   "priority": "P0",
+   "where": "cpu-actions",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": "contract 2 enforces the output format with grammars/slots_v2.gbnf; the speed and accuracy effect of grammar and of shorter action codes is not measured"
+  },
+  {
+   "id": "infer.speculative",
+   "name": "speculative decoding and draft models",
+   "family": "inference",
+   "priority": "P1",
+   "where": "cpu-actions",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "infer.mtp",
+   "name": "multi-token prediction",
+   "family": "inference",
+   "priority": "P2",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "infer.expert-cache",
+   "name": "adaptive expert selection and expert caching",
+   "family": "inference",
+   "priority": "P2",
+   "where": "cpu-actions",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "infer.cpu-kernels",
+   "name": "CPU kernels (AVX2, AVX-512, ARM NEON)",
+   "family": "inference",
+   "priority": "P2",
+   "where": "cpu-actions",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": "the runner CPU type is recorded with every measurement"
+  },
+  {
+   "id": "infer.engines",
+   "name": "llama.cpp, ONNX Runtime, bitnet.cpp",
+   "family": "inference",
+   "priority": "P0",
+   "where": "cpu-actions",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": "llama.cpp is the current engine of bench.py"
+  },
+  {
+   "id": "arch.dense-baseline",
+   "name": "A: dense small language model",
+   "family": "architecture",
+   "priority": "P0",
+   "where": "cpu-actions",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "arch.adapter-moe",
+   "name": "B: shared base, specialist adapters, light router",
+   "family": "architecture",
+   "priority": "P0",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "arch.micromoe",
+   "name": "C: neural MicroMoE (sparse upcycling, top-1/top-2 router)",
+   "family": "architecture",
+   "priority": "P1",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "arch.drop-upcycling",
+   "name": "C: drop-upcycling",
+   "family": "architecture",
+   "priority": "P2",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "arch.hybrid-moe",
+   "name": "D: hybrid attention, gated convolution, state space, hierarchical routing",
+   "family": "architecture",
+   "priority": "P2",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  },
+  {
+   "id": "arch.ultra-moe",
+   "name": "E: ultra compressed MoE (ternary, per expert precision)",
+   "family": "architecture",
+   "priority": "P2",
+   "where": "kaggle-gpu",
+   "state": "not_tested",
+   "result_ref": null,
+   "note": ""
+  }
+ ]
+}

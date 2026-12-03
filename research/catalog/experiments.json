@@ -1,0 +1,457 @@
+{
+ "schema": 1,
+ "note": "Experiment catalog. state follows research/catalog/techniques.json. A state other than not_tested needs result_ref (a file in research/results or a run URL).",
+ "experiments": [
+  {
+   "id": "EXP-100",
+   "title": "Development set from the unused contract 2 reserve",
+   "hypothesis": "A development set that is separate from the acceptance sets lets research iterate without spending the decision or shadow set.",
+   "reference_model": "qwen2.5-1.5b",
+   "techniques": [
+    "infer.engines"
+   ],
+   "phase": 0,
+   "where": "cpu-actions",
+   "est_gpu_minutes": 0,
+   "max_minutes": 30,
+   "abort_criteria": "semantic check leaves fewer than 15 sentences per intent",
+   "depends_on": [],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
+  },
+  {
+   "id": "EXP-101",
+   "title": "Untrained base models on the development set (route mode, grammar)",
+   "hypothesis": "Untrained small models differ clearly in accuracy, RAM and speed on the contract 2 task; the best accuracy per megabyte is not the biggest model.",
+   "reference_model": "qwen2.5-1.5b",
+   "techniques": [
+    "arch.dense-baseline",
+    "infer.engines"
+   ],
+   "phase": 1,
+   "where": "cpu-actions",
+   "est_gpu_minutes": 0,
+   "max_minutes": 120,
+   "abort_criteria": "a model needs more than 45 minutes per 250 questions on the runner",
+   "depends_on": [
+    "EXP-100",
+    "EXP-104"
+   ],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
+  },
+  {
+   "id": "EXP-102",
+   "title": "Quantisation ladder of the 1.5B reference",
+   "hypothesis": "Q5_K_M or IQ4 keep accuracy within 1 point of Q8_0 at 40 to 60 percent of its file size and RAM.",
+   "reference_model": "qwen2.5-1.5b",
+   "techniques": [
+    "quant.gguf-q8-q6-q5-q4",
+    "quant.gguf-iq4-iq3-iq2",
+    "quant.imatrix"
+   ],
+   "phase": 1,
+   "where": "cpu-actions",
+   "est_gpu_minutes": 0,
+   "max_minutes": 180,
+   "abort_criteria": "accuracy loss above 5 points at Q4 level",
+   "depends_on": [
+    "EXP-100"
+   ],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
+  },
+  {
+   "id": "EXP-103",
+   "title": "Prompt cache and short action codes",
+   "hypothesis": "Caching the fixed decision prompt and constraining the answer to a short action code cuts the median decision time by at least 30 percent without an accuracy change.",
+   "reference_model": "qwen2.5-1.5b",
+   "techniques": [
+    "infer.prompt-cache",
+    "infer.grammar"
+   ],
+   "phase": 1,
+   "where": "cpu-actions",
+   "est_gpu_minutes": 0,
+   "max_minutes": 120,
+   "abort_criteria": "accuracy differs by more than 1 point from the uncached run",
+   "depends_on": [
+    "EXP-100"
+   ],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
+  },
+  {
+   "id": "EXP-104",
+   "title": "Licence check of every candidate and teacher",
+   "hypothesis": "Original texts decide what may be integrated, distilled from or redistributed commercially; some candidates are excluded.",
+   "reference_model": "qwen2.5-1.5b",
+   "techniques": [],
+   "phase": 0,
+   "where": "cpu-actions",
+   "est_gpu_minutes": 0,
+   "max_minutes": 60,
+   "abort_criteria": "licence text not retrievable: state blocked, not assumed",
+   "depends_on": [],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
+  },
+  {
+   "id": "EXP-105",
+   "title": "German tokenizer efficiency",
+   "hypothesis": "Tokens per German character differ by more than 20 percent between families; a more efficient tokenizer raises perceived speed at equal tokens per second.",
+   "reference_model": "qwen2.5-1.5b",
+   "techniques": [
+    "reduce.embedding"
+   ],
+   "phase": 1,
+   "where": "cpu-actions",
+   "est_gpu_minutes": 0,
+   "max_minutes": 30,
+   "abort_criteria": "tokenizer files not downloadable without a licence click",
+   "depends_on": [
+    "EXP-104"
+   ],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
+  },
+  {
+   "id": "EXP-001",
+   "title": "QLoRA reference on contract 2",
+   "hypothesis": "The contract 2 QLoRA adapter reaches at least the contract 1 level on the shared intents.",
+   "reference_model": "qwen2.5-1.5b",
+   "techniques": [
+    "peft.qlora"
+   ],
+   "phase": 1,
+   "where": "kaggle-gpu",
+   "est_gpu_minutes": 100,
+   "max_minutes": 120,
+   "abort_criteria": "validation loss rises two epochs in a row",
+   "depends_on": [
+    "EXP-100"
+   ],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
+  },
+  {
+   "id": "EXP-002",
+   "title": "rsLoRA against LoRA",
+   "hypothesis": "Rank stabilised scaling gives a better adapter at equal rank and budget.",
+   "reference_model": "qwen2.5-1.5b",
+   "techniques": [
+    "peft.rslora"
+   ],
+   "phase": 2,
+   "where": "kaggle-gpu",
+   "est_gpu_minutes": 100,
+   "max_minutes": 120,
+   "abort_criteria": "worse than EXP-001 on the development set after epoch 1",
+   "depends_on": [
+    "EXP-001"
+   ],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
+  },
+  {
+   "id": "EXP-003",
+   "title": "DoRA against LoRA",
+   "hypothesis": "Weight decomposed adaptation raises accuracy at equal rank.",
+   "reference_model": "qwen2.5-1.5b",
+   "techniques": [
+    "peft.dora"
+   ],
+   "phase": 2,
+   "where": "kaggle-gpu",
+   "est_gpu_minutes": 100,
+   "max_minutes": 120,
+   "abort_criteria": "worse than EXP-001 on the development set after epoch 1",
+   "depends_on": [
+    "EXP-001"
+   ],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
+  },
+  {
+   "id": "EXP-004",
+   "title": "LoftQ initialisation",
+   "hypothesis": "Quantisation aware initialisation lowers the loss of a 4 bit base.",
+   "reference_model": "qwen2.5-1.5b",
+   "techniques": [
+    "peft.loftq"
+   ],
+   "phase": 2,
+   "where": "kaggle-gpu",
+   "est_gpu_minutes": 100,
+   "max_minutes": 120,
+   "abort_criteria": "initialisation fails on the base",
+   "depends_on": [
+    "EXP-001"
+   ],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
+  },
+  {
+   "id": "EXP-005",
+   "title": "Expert LoRA on a published MoE",
+   "hypothesis": "target_parameters can train single experts of a published MoE within the T4 memory.",
+   "reference_model": "olmoe",
+   "techniques": [
+    "peft.expert-lora"
+   ],
+   "phase": 3,
+   "where": "kaggle-gpu",
+   "est_gpu_minutes": 120,
+   "max_minutes": 150,
+   "abort_criteria": "out of memory at batch size 1 with the smallest MoE",
+   "depends_on": [
+    "EXP-104"
+   ],
+   "licence_status": "unverified",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
+  },
+  {
+   "id": "EXP-006",
+   "title": "Layer replication",
+   "hypothesis": "Repeating layers raises capacity without a new pretraining.",
+   "reference_model": "qwen2.5-1.5b",
+   "techniques": [
+    "peft.layer-replication"
+   ],
+   "phase": 3,
+   "where": "kaggle-gpu",
+   "est_gpu_minutes": 100,
+   "max_minutes": 120,
+   "abort_criteria": "memory above the T4 limit",
+   "depends_on": [
+    "EXP-001"
+   ],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
+  },
+  {
+   "id": "EXP-007",
+   "title": "Sparse upcycling of a small dense model",
+   "hypothesis": "An upcycled model with 4 to 8 experts and top-2 routing beats its dense origin at equal active parameters on the development set.",
+   "reference_model": "qwen2.5-0.5b",
+   "techniques": [
+    "arch.micromoe"
+   ],
+   "phase": 3,
+   "where": "kaggle-gpu",
+   "est_gpu_minutes": 300,
+   "max_minutes": 330,
+   "abort_criteria": "router collapse (one expert above 60 percent of the load) after 500 steps",
+   "depends_on": [
+    "EXP-101"
+   ],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
+  },
+  {
+   "id": "EXP-008",
+   "title": "Expert pruning of the upcycled model",
+   "hypothesis": "Half of the experts can be removed with less than 2 points loss.",
+   "reference_model": "qwen2.5-0.5b",
+   "techniques": [
+    "reduce.expert-pruning-reap"
+   ],
+   "phase": 3,
+   "where": "kaggle-gpu",
+   "est_gpu_minutes": 60,
+   "max_minutes": 90,
+   "abort_criteria": "loss above 5 points",
+   "depends_on": [
+    "EXP-007"
+   ],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
+  },
+  {
+   "id": "EXP-009",
+   "title": "Expert merging",
+   "hypothesis": "Merging the most similar experts keeps accuracy within 2 points.",
+   "reference_model": "qwen2.5-0.5b",
+   "techniques": [
+    "reduce.expert-merging"
+   ],
+   "phase": 3,
+   "where": "kaggle-gpu",
+   "est_gpu_minutes": 60,
+   "max_minutes": 90,
+   "abort_criteria": "loss above 5 points",
+   "depends_on": [
+    "EXP-007"
+   ],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
+  },
+  {
+   "id": "EXP-010",
+   "title": "Shared expert deltas",
+   "hypothesis": "Experts as low rank deltas on one shared matrix cut the expert memory by more than 50 percent.",
+   "reference_model": "qwen2.5-0.5b",
+   "techniques": [
+    "reduce.weight-sharing"
+   ],
+   "phase": 4,
+   "where": "kaggle-gpu",
+   "est_gpu_minutes": 120,
+   "max_minutes": 150,
+   "abort_criteria": "loss above 5 points",
+   "depends_on": [
+    "EXP-007"
+   ],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
+  },
+  {
+   "id": "EXP-011",
+   "title": "Ternary weights",
+   "hypothesis": "A ternary student distilled from a larger teacher reaches 90 percent of the dense accuracy at a quarter of the file size.",
+   "reference_model": "qwen2.5-0.5b",
+   "techniques": [
+    "quant.bitnet-b158",
+    "quant.native-ternary"
+   ],
+   "phase": 4,
+   "where": "kaggle-gpu",
+   "est_gpu_minutes": 300,
+   "max_minutes": 330,
+   "abort_criteria": "loss above 15 points after the pilot",
+   "depends_on": [
+    "EXP-001"
+   ],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
+  },
+  {
+   "id": "EXP-012",
+   "title": "Sequence distillation from the accepted 7B adapter",
+   "hypothesis": "A 1.5B student trained on checked outputs of the 7B teacher matches the 7B on the development set within 3 points.",
+   "reference_model": "qwen2.5-7b",
+   "techniques": [
+    "distill.sequence",
+    "distill.knowledge"
+   ],
+   "phase": 2,
+   "where": "kaggle-gpu",
+   "est_gpu_minutes": 150,
+   "max_minutes": 180,
+   "abort_criteria": "the teacher outputs fail the deterministic checks in more than 10 percent",
+   "depends_on": [
+    "EXP-104"
+   ],
+   "licence_status": "unverified",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
+  }
+ ]
+}

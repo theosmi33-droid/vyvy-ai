@@ -1,0 +1,396 @@
+{
+ "schema": 1,
+ "note": "Candidate list. Every figure is unchecked until licence.status is checked and source_of_facts names a model card with its retrieval date. Measured numbers live in research/results, never here.",
+ "models": [
+  {
+   "id": "qwen2.5-0.5b",
+   "name": "Qwen 2.5 0.5B Instruct",
+   "roles": [
+    "direct-competitor"
+   ],
+   "params_total_b": 0.5,
+   "params_active_b": 0.5,
+   "hf_id": "Qwen/Qwen2.5-0.5B-Instruct",
+   "licence": {
+    "status": "unverified",
+    "source": null,
+    "commercial": null,
+    "derivatives": null,
+    "distillation_allowed": null,
+    "checked_on": null
+   },
+   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "note": ""
+  },
+  {
+   "id": "qwen2.5-1.5b",
+   "name": "Qwen 2.5 1.5B Instruct",
+   "roles": [
+    "champion-base",
+    "reference"
+   ],
+   "params_total_b": 1.5,
+   "params_active_b": 1.5,
+   "hf_id": "Qwen/Qwen2.5-1.5B-Instruct",
+   "licence": {
+    "status": "unverified",
+    "source": null,
+    "commercial": null,
+    "derivatives": null,
+    "distillation_allowed": null,
+    "checked_on": null
+   },
+   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "note": "base of the current small adapters"
+  },
+  {
+   "id": "qwen2.5-7b",
+   "name": "Qwen 2.5 7B Instruct",
+   "roles": [
+    "champion-base",
+    "teacher",
+    "quality-reference"
+   ],
+   "params_total_b": 7.0,
+   "params_active_b": 7.0,
+   "hf_id": "Qwen/Qwen2.5-7B-Instruct",
+   "licence": {
+    "status": "unverified",
+    "source": null,
+    "commercial": null,
+    "derivatives": null,
+    "distillation_allowed": null,
+    "checked_on": null
+   },
+   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "note": "base of the accepted 7B adapter"
+  },
+  {
+   "id": "functiongemma-270m",
+   "name": "FunctionGemma 270M",
+   "roles": [
+    "direct-competitor"
+   ],
+   "params_total_b": 0.27,
+   "params_active_b": 0.27,
+   "hf_id": null,
+   "licence": {
+    "status": "unverified",
+    "source": null,
+    "commercial": null,
+    "derivatives": null,
+    "distillation_allowed": null,
+    "checked_on": null
+   },
+   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "note": "Gemma terms of use must be read before any integration"
+  },
+  {
+   "id": "qwen3.5-0.8b",
+   "name": "Qwen 3.5 0.8B",
+   "roles": [
+    "direct-competitor"
+   ],
+   "params_total_b": 0.8,
+   "params_active_b": 0.8,
+   "hf_id": null,
+   "licence": {
+    "status": "unverified",
+    "source": null,
+    "commercial": null,
+    "derivatives": null,
+    "distillation_allowed": null,
+    "checked_on": null
+   },
+   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "note": ""
+  },
+  {
+   "id": "lfm2.5-1.2b",
+   "name": "Liquid LFM2.5 1.2B Instruct",
+   "roles": [
+    "direct-competitor"
+   ],
+   "params_total_b": 1.2,
+   "params_active_b": 1.2,
+   "hf_id": null,
+   "licence": {
+    "status": "unverified",
+    "source": null,
+    "commercial": null,
+    "derivatives": null,
+    "distillation_allowed": null,
+    "checked_on": null
+   },
+   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "note": "LFM licence has a revenue limit according to the mission text; read the original"
+  },
+  {
+   "id": "lfm2.5-8b-a1b",
+   "name": "Liquid LFM2.5-8B-A1B",
+   "roles": [
+    "architecture-reference",
+    "moe-reference"
+   ],
+   "params_total_b": 8.3,
+   "params_active_b": 1.5,
+   "hf_id": "LiquidAI/LFM2.5-8B-A1B",
+   "licence": {
+    "status": "unverified",
+    "source": null,
+    "commercial": null,
+    "derivatives": null,
+    "distillation_allowed": null,
+    "checked_on": null
+   },
+   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "note": "vendor figures only; attention plus gated convolution plus MoE; special licence"
+  },
+  {
+   "id": "bitnet-b158",
+   "name": "Microsoft BitNet b1.58",
+   "roles": [
+    "architecture-reference",
+    "ternary-reference"
+   ],
+   "params_total_b": null,
+   "params_active_b": null,
+   "hf_id": null,
+   "licence": {
+    "status": "unverified",
+    "source": null,
+    "commercial": null,
+    "derivatives": null,
+    "distillation_allowed": null,
+    "checked_on": null
+   },
+   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "note": "model and bitnet.cpp are published; German quality unmeasured"
+  },
+  {
+   "id": "mistral-ministral",
+   "name": "Mistral / Ministral (3B, 8B, 14B)",
+   "roles": [
+    "quality-reference",
+    "teacher-candidate"
+   ],
+   "params_total_b": null,
+   "params_active_b": null,
+   "hf_id": null,
+   "licence": {
+    "status": "unverified",
+    "source": null,
+    "commercial": null,
+    "derivatives": null,
+    "distillation_allowed": null,
+    "checked_on": null
+   },
+   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "note": ""
+  },
+  {
+   "id": "teuken",
+   "name": "Teuken / OpenGPT-X 7B",
+   "roles": [
+    "quality-reference",
+    "teacher-candidate"
+   ],
+   "params_total_b": 7.0,
+   "params_active_b": 7.0,
+   "hf_id": null,
+   "licence": {
+    "status": "unverified",
+    "source": null,
+    "commercial": null,
+    "derivatives": null,
+    "distillation_allowed": null,
+    "checked_on": null
+   },
+   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "note": "mission text: v0.4 commercial under Apache 2.0, v0.6 non-commercial; verify"
+  },
+  {
+   "id": "apertus",
+   "name": "Apertus (0.5B to 70B)",
+   "roles": [
+    "direct-competitor",
+    "quality-reference"
+   ],
+   "params_total_b": null,
+   "params_active_b": null,
+   "hf_id": null,
+   "licence": {
+    "status": "unverified",
+    "source": null,
+    "commercial": null,
+    "derivatives": null,
+    "distillation_allowed": null,
+    "checked_on": null
+   },
+   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "note": ""
+  },
+  {
+   "id": "eurollm",
+   "name": "EuroLLM (1.7B, 9B, 22B)",
+   "roles": [
+    "direct-competitor",
+    "quality-reference"
+   ],
+   "params_total_b": null,
+   "params_active_b": null,
+   "hf_id": null,
+   "licence": {
+    "status": "unverified",
+    "source": null,
+    "commercial": null,
+    "derivatives": null,
+    "distillation_allowed": null,
+    "checked_on": null
+   },
+   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "note": ""
+  },
+  {
+   "id": "occiglot",
+   "name": "Occiglot 7B",
+   "roles": [
+    "quality-reference"
+   ],
+   "params_total_b": 7.0,
+   "params_active_b": 7.0,
+   "hf_id": null,
+   "licence": {
+    "status": "unverified",
+    "source": null,
+    "commercial": null,
+    "derivatives": null,
+    "distillation_allowed": null,
+    "checked_on": null
+   },
+   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "note": ""
+  },
+  {
+   "id": "salamandra",
+   "name": "Salamandra 7B",
+   "roles": [
+    "quality-reference"
+   ],
+   "params_total_b": 7.0,
+   "params_active_b": 7.0,
+   "hf_id": null,
+   "licence": {
+    "status": "unverified",
+    "source": null,
+    "commercial": null,
+    "derivatives": null,
+    "distillation_allowed": null,
+    "checked_on": null
+   },
+   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "note": ""
+  },
+  {
+   "id": "bielik",
+   "name": "Bielik 1.5B",
+   "roles": [
+    "direct-competitor"
+   ],
+   "params_total_b": 1.5,
+   "params_active_b": 1.5,
+   "hf_id": null,
+   "licence": {
+    "status": "unverified",
+    "source": null,
+    "commercial": null,
+    "derivatives": null,
+    "distillation_allowed": null,
+    "checked_on": null
+   },
+   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "note": ""
+  },
+  {
+   "id": "tildeopen",
+   "name": "TildeOpen 30B",
+   "roles": [
+    "quality-reference"
+   ],
+   "params_total_b": 30.0,
+   "params_active_b": 30.0,
+   "hf_id": null,
+   "licence": {
+    "status": "unverified",
+    "source": null,
+    "commercial": null,
+    "derivatives": null,
+    "distillation_allowed": null,
+    "checked_on": null
+   },
+   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "note": "too large for the runners; published figures only"
+  },
+  {
+   "id": "smollm",
+   "name": "SmolLM / SmolLM3 3B",
+   "roles": [
+    "direct-competitor"
+   ],
+   "params_total_b": 3.0,
+   "params_active_b": 3.0,
+   "hf_id": null,
+   "licence": {
+    "status": "unverified",
+    "source": null,
+    "commercial": null,
+    "derivatives": null,
+    "distillation_allowed": null,
+    "checked_on": null
+   },
+   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "note": ""
+  },
+  {
+   "id": "olmoe",
+   "name": "OLMoE",
+   "roles": [
+    "moe-reference",
+    "upcycling-candidate"
+   ],
+   "params_total_b": null,
+   "params_active_b": null,
+   "hf_id": null,
+   "licence": {
+    "status": "unverified",
+    "source": null,
+    "commercial": null,
+    "derivatives": null,
+    "distillation_allowed": null,
+    "checked_on": null
+   },
+   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "note": ""
+  },
+  {
+   "id": "bonsai",
+   "name": "PrismML Bonsai 2.5 27B",
+   "roles": [
+    "compression-reference"
+   ],
+   "params_total_b": 27.0,
+   "params_active_b": null,
+   "hf_id": null,
+   "licence": {
+    "status": "unverified",
+    "source": null,
+    "commercial": null,
+    "derivatives": null,
+    "distillation_allowed": null,
+    "checked_on": null
+   },
+   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "note": "vendor announcement of 24.11.2026 only; no reproducible training path"
+  }
+ ]
+}
