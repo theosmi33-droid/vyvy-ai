@@ -53,6 +53,19 @@ jobs:
           path: semantic_report.json
           retention-days: 90
 
+      - name: Keep the report (numbers only) on this branch
+        if: always() && steps.check.outputs.code != ''
+        run: |
+          set -euo pipefail
+          # A hit count and the intents that ran short, no sentence: readable without the run's logs.
+          mkdir -p data
+          cp semantic_report.json data/semantic_report_c2.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/semantic_report_c2.json
+          git commit -m "Holdout semantic report (run $GITHUB_RUN_ID), numbers only" || exit 0
+          git push origin "HEAD:${GITHUB_REF#refs/heads/}"
+
       - name: Commit the checked sets to this branch
         if: steps.check.outputs.code == '0'
         run: |
