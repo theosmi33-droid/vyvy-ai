@@ -143,9 +143,9 @@
    "family": "quantization",
    "priority": "P0",
    "where": "cpu-actions",
-   "state": "not_tested",
-   "result_ref": null,
-   "note": "Q4_K_M and Q8_0 of 1.5B are planned cells of bench-client; no contract 2 number yet"
+   "state": "tested_improved",
+   "result_ref": "research/reports/EXP-102.md",
+   "note": "1.5B untrained on the development set (n=245): Q5_K_M 54.3 % at 1226 MB against Q8_0 55.1 % at 1807 MB (same accuracy within the interval of about 6 points, 68 % of the size); Q4_K_M 49.8 %, Q3_K_M 43.7 %, Q2_K 14.7 % (collapse). Speed of different rows is not comparable (4 runner CPU types); same-CPU speed ladder and the adapter case are still to measure"
   },
   {
    "id": "quant.gguf-iq4-iq3-iq2",

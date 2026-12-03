@@ -1,0 +1,108 @@
+name: Research speed
+
+# Speed of several GGUF files of one repository on the SAME hosted runner, one after the other.
+# Hosted runners are drawn from several CPU types, so speed numbers of separate runs cannot be
+# compared; inside this job they can. CPU only, no secrets, no GPU. The results (numbers only) are
+# committed to research/results on the branch this ran on; main never runs this.
+on:
+  workflow_dispatch:
+    inputs:
+      exp:
+        description: Experiment id
+        type: string
+        required: true
+      label:
+        description: Name of the series (prefix of the result names)
+        type: string
+        required: true
+      repo:
+        description: Public Hugging Face repository
+        type: string
+        required: true
+      files:
+        description: GGUF file names, separated by commas
+        type: string
+        required: true
+      threads:
+        type: string
+        default: "4"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: research-speed-${{ github.ref }}-${{ inputs.label }}
+  cancel-in-progress: false
+
+jobs:
+  speed:
+    if: ${{ github.ref != 'refs/heads/main' && startsWith(github.ref, 'refs/heads/lokal/') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      EXP: ${{ inputs.exp }}
+      LABEL: ${{ inputs.label }}
+      REPO: ${{ inputs.repo }}
+      FILES: ${{ inputs.files }}
+      THREADS: ${{ inputs.threads }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Check the inputs
+        run: |
+          set -euo pipefail
+          [[ "$LABEL" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,60}$ ]] || { echo "invalid label" >&2; exit 1; }
+          [[ "$EXP" =~ ^EXP-[0-9]{3}$ ]] || { echo "invalid experiment id" >&2; exit 1; }
+          [[ "$REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || { echo "invalid repository" >&2; exit 1; }
+          [[ "$FILES" =~ ^[A-Za-z0-9._,/-]+$ ]] || { echo "invalid file list" >&2; exit 1; }
+
+      - name: Install the CPU build
+        run: pip install -r requirements.txt
+
+      - name: Machine
+        run: |
+          lscpu > machine.txt
+          free -m >> machine.txt
+          echo "runner_image=$ImageOS $ImageVersion" >> machine.txt
+
+      - name: Measure every file on this runner
+        run: |
+          set -uo pipefail
+          mkdir -p out
+          IFS=',' read -ra LIST <<< "$FILES"
+          for f in "${LIST[@]}"; do
+            [[ "$f" =~ \.gguf$ ]] || { echo "skipped $f" >&2; continue; }
+            name="$LABEL-$(basename "$f" .gguf)"
+            if python tools/research_fetch.py --repo "$REPO" --file "$f" --out models --meta "meta_$name.json" \
+               && python tools/research_speed.py --model "$(python -c "import json; print(json.load(open('meta_$name.json'))['path'])")" \
+                    --threads "$THREADS" --out "speed_$name.json"; then
+              python tools/research_result.py --exp "$EXP" --label "$name" --speed "speed_$name.json" --meta "meta_$name.json" \
+                --machine machine.txt --out "out/${EXP}_${name}_${GITHUB_RUN_ID}.json" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "no result for $f" >> "$GITHUB_STEP_SUMMARY"
+            fi
+            find models -type f -name '*.gguf' -delete
+          done
+
+      - name: Keep the results (numbers only) on this branch
+        if: always()
+        run: |
+          set -euo pipefail
+          ls out/*.json >/dev/null 2>&1 || exit 0
+          mkdir -p research/results
+          cp out/*.json research/results/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/results
+          git commit -m "Research speed ${EXP} ${LABEL} (run $GITHUB_RUN_ID), numbers only"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin "${GITHUB_REF#refs/heads/}" && git push origin "HEAD:${GITHUB_REF#refs/heads/}" && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
