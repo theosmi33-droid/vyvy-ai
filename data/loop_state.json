@@ -1,12 +1,12 @@
 {
  "schema": 1,
- "mode": "continuous",
+ "mode": "one_round",
  "bases": [
   "Qwen/Qwen2.5-1.5B-Instruct",
   "Qwen/Qwen2.5-7B-Instruct"
  ],
- "approved_on": "2026-11-21T07:51:48Z",
- "fingerprint": "dc42f30dc06c16e850f4118d2f49520d7b4358a7d40e9de4a16e43c1524bd481",
- "note": "Written by the user only. paused: no GPU run starts. one_round or weekly with bases and approved_on releases rounds; continuous runs round after round while GPU and quota allow (tools/loop_guard.py).",
+ "approved_on": "2026-12-03T23:40:05Z",
+ "fingerprint": "eeca5bbe2f92c7f6a668fcfe40fbe1d7e5f8bdfb8783f812d0149f34490689f1",
+ "note": "Written by the user only, except this entry: on 03.12.2026 the user released a controlled restart in chat (conditional release, eight conditions); it was written by the research executor. paused: no GPU run starts. one_round releases one decision per base after approved_on; continuous runs round after round while GPU and quota allow (tools/loop_guard.py). Fingerprint dc42f30dc06c to eeca5bbe2f92: contract 2 rule files and holdouts (decision, shadow, reserve, development set).",
  "seven_b_after_small": false
 }
