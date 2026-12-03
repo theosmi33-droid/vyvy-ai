@@ -1,0 +1,1339 @@
+{
+ "contract": 2,
+ "complete": true,
+ "description": "Writers and blind assigners are the same language model; their agreement shows that the labels are consistent, not that the sentences are hard. Separation shows only in the first measurement of the base models: a base model without adapter above 95 % means the set is too easy. Checked against the sealed sentences by the auditor, 8 excluded.",
+ "semantic_filter": "NOT RUN (local; the semantic check runs in the cloud, tools/holdout_semantic.py)",
+ "checked_against": {
+  "training": "data/train/*.jsonl",
+  "holdouts": "every holdout ever used",
+  "probes": "data/probe_*.json",
+  "templates": "prompt and teacher examples",
+  "sealed": "checked against the sealed sentences by the auditor, 8 excluded"
+ },
+ "kind": "reserve for the cloud semantic check; never measured",
+ "items": [
+  {
+   "id": "c2r-0001",
+   "set": "reserve",
+   "text": "wo mus ich heute um drei sein",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0002",
+   "set": "reserve",
+   "text": "Kalender für heut, bloß die Termine bitte",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0003",
+   "set": "reserve",
+   "text": "zeig mir meine meetings von heute",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0004",
+   "set": "reserve",
+   "text": "Bevor ich in die Mittagspause geh: hab ich heute Nachmittag noch Termine?",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0005",
+   "set": "reserve",
+   "text": "wann muss isch heute bei termin sein ich weiss nich mehr",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0006",
+   "set": "reserve",
+   "text": "Meetings heute wann und wo",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0007",
+   "set": "reserve",
+   "text": "Muss isch morsche zum Kunde Seidel raus?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0008",
+   "set": "reserve",
+   "text": "Gibt's morgen Nachmittag noch Besprechungen bei mir?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0009",
+   "set": "reserve",
+   "text": "Ich überleg morgen freizunehmen, hab ich da überhaupt Termine",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0010",
+   "set": "reserve",
+   "text": "mit wem treff ich mich morgen laut kalender",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0011",
+   "set": "reserve",
+   "text": "Hab ich morgen früh schon einen Termin, weil ich eventuell später komme?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0012",
+   "set": "reserve",
+   "text": "Hab ick morjen n Meeting mit dem Team?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0013",
+   "set": "reserve",
+   "text": "Welche Termine hatte ich letzte Woche mit Kunden?",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0014",
+   "set": "reserve",
+   "text": "Gib mir eine Übersicht über meine Termine in den nächsten zwei Wochen",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0015",
+   "set": "reserve",
+   "text": "hob i am Freitag an Termin",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0016",
+   "set": "reserve",
+   "text": "zeig alle termine zum thema budget",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0017",
+   "set": "reserve",
+   "text": "termine kommende woche",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0018",
+   "set": "reserve",
+   "text": "termin zahnarzt wann war das nochmal",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0019",
+   "set": "reserve",
+   "text": "was gibt es heute bei mir zu beachten",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0020",
+   "set": "reserve",
+   "text": "Was hab ich heute alles auf dem Zettel",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0021",
+   "set": "reserve",
+   "text": "sag mir kurz was heut ansteht bin spät dran",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0022",
+   "set": "reserve",
+   "text": "Fass mir den heutigen Tag zusammen, bevor ich in den ersten Call geh.",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0023",
+   "set": "reserve",
+   "text": "was ist heute für mich dran, egal ob termin oder aufgabe",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0024",
+   "set": "reserve",
+   "text": "Wie schaut mei Tag aus",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0025",
+   "set": "reserve",
+   "text": "Gib mir alle meine Aufgaben, die noch offen sind, egal wann fällig.",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0026",
+   "set": "reserve",
+   "text": "zeig mir meine todos",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0027",
+   "set": "reserve",
+   "text": "Was hab i no ois auf da Liste",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0028",
+   "set": "reserve",
+   "text": "welche todos sind noch übrig",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0029",
+   "set": "reserve",
+   "text": "Bevor ich in Urlaub geh, will ich sehen, welche Aufgaben noch nicht fertig sind.",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0030",
+   "set": "reserve",
+   "text": "Was is bei mir noch alles in Arbeit, also Aufgaben die nich durch sind?",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0031",
+   "set": "reserve",
+   "text": "Was is schon drüber, also Aufgaben mit abgelaufenem Datum?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0032",
+   "set": "reserve",
+   "text": "Was ist bei mir alles über der Deadline?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0033",
+   "set": "reserve",
+   "text": "todos mit abgelaufener frist",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0034",
+   "set": "reserve",
+   "text": "Was is bei meinen Aufgaben im Verzug?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0035",
+   "set": "reserve",
+   "text": "Wat hebb ik vergeten, wat al fällig weer?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0036",
+   "set": "reserve",
+   "text": "was hab ich bei den aufgaben verpennt",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0037",
+   "set": "reserve",
+   "text": "Zeig mir die Aufgabe, in der es um die Messevorbereitung geht",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0038",
+   "set": "reserve",
+   "text": "Gibt's a To-do wegen da Frau Huber",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0039",
+   "set": "reserve",
+   "text": "such todo kopierer",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0040",
+   "set": "reserve",
+   "text": "Gibt's ne Aufgabe für die Firma Kranich, die ich angelegt hab?",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0041",
+   "set": "reserve",
+   "text": "meine aufgabe zum newsletter wo ist die",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0042",
+   "set": "reserve",
+   "text": "Hob i a Aufgab zum Thema Urlaubsplanung",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0043",
+   "set": "reserve",
+   "text": "Kam was Neues rein per Mail?",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0044",
+   "set": "reserve",
+   "text": "Gibt es Mails, die ich noch nicht geöffnet hab?",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0045",
+   "set": "reserve",
+   "text": "Gibt's frische Mails",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0046",
+   "set": "reserve",
+   "text": "welche mails sind noch ungelesen",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0047",
+   "set": "reserve",
+   "text": "Was is an frischen Mails da, weil ich nach dem Urlaub erst wieder reinschau?",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0048",
+   "set": "reserve",
+   "text": "zeig die neuen mails, nur die ungelesenen",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0049",
+   "set": "reserve",
+   "text": "Such mir die E-Mail von Herrn Brandt raus, die mit den Zahlen",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0050",
+   "set": "reserve",
+   "text": "Such die Mail von Frau Lindner",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0051",
+   "set": "reserve",
+   "text": "wo isch d mail vo dr firma nordlicht",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0052",
+   "set": "reserve",
+   "text": "Wo is die Mail zur Messeanmeldung?",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0053",
+   "set": "reserve",
+   "text": "Find die E-Mail von Herrn Okafor zum Angebot",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0054",
+   "set": "reserve",
+   "text": "Find die Mail mit dem Anhang Lageplan",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0055",
+   "set": "reserve",
+   "text": "Nich die ungelesenen – die alte Mail von Herrn Wessel such ich",
+   "expected_intent": "emails_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0056",
+   "set": "reserve",
+   "text": "Kurz und knapp: worum ging's in der Konversation mit dem Steuerbüro?",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0057",
+   "set": "reserve",
+   "text": "äh ja also fass mir nochmal den langen Mail-Thread mit dem Herrn Petrović zusammen",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0058",
+   "set": "reserve",
+   "text": "fass mir die konversation per mail mit herrn baumann kurz zusammen",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0059",
+   "set": "reserve",
+   "text": "Was is in dem Mail-Hin-und-Her mit der Firma Kranich rausgekommen, in Kurzform?",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0060",
+   "set": "reserve",
+   "text": "Fat mi den Mailverloop mit Herrn Petersen tosamen",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0061",
+   "set": "reserve",
+   "text": "Ich hab keine Zeit, den ganzen Mailverlauf mit der Frau Huber zu lesen, fass zusammen",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0062",
+   "set": "reserve",
+   "text": "Mailverkehr mit Herr Okafor zusammenfassen, ich will nich alles lesen",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0063",
+   "set": "reserve",
+   "text": "wetter am wochenende in basel",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0064",
+   "set": "reserve",
+   "text": "Gugg mol im Indernet, ob de Wertstoffhof samstags uff hat.",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0065",
+   "set": "reserve",
+   "text": "ich brauche wetter für morgen frankfurt, regen oder nicht",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0066",
+   "set": "reserve",
+   "text": "Recherchier mal im Internet die aktuellen Strompreise",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0067",
+   "set": "reserve",
+   "text": "schau im internet wie viel ein gebrauchter transporter kostet",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0068",
+   "set": "reserve",
+   "text": "Schneit's morgen in Kaiserslautern?",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0069",
+   "set": "reserve",
+   "text": "Wie mach ick dat, dat ne Aufjabe uff morgen rutscht? Erklär ma die Bedienung",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0070",
+   "set": "reserve",
+   "text": "Wie kann ich eine Aufgabe löschen, wo geht das",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0071",
+   "set": "reserve",
+   "text": "wie stoppe ich die zeiterfassung im nachhinein wenn ich es vergessen hab",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0072",
+   "set": "reserve",
+   "text": "Wie funktioniert die Zeiterfassung hier?",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0073",
+   "set": "reserve",
+   "text": "wie kann ich aufgabe löschen? ich finde knopf nicht",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0074",
+   "set": "reserve",
+   "text": "Wie funktioniert des mit de Ziele",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0075",
+   "set": "reserve",
+   "text": "Mach mal 'n Meeting mit Herrn Okafor am Dienstag um neun",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0076",
+   "set": "reserve",
+   "text": "äh bitte einen Termin eintragen, Montag neun Uhr, Baustellenbegehung",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0077",
+   "set": "reserve",
+   "text": "leg ein meeting mit der firma nordlicht für nächste woche donnerstag an",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0078",
+   "set": "reserve",
+   "text": "Ich brauch nen Termin nächste Woche Dienstag, Zahnarzt, 8 Uhr.",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0079",
+   "set": "reserve",
+   "text": "Trach ma 'n Termin ein, morjen um acht, Arzt",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0080",
+   "set": "reserve",
+   "text": "Mach an Termin beim Herrn Okafor für nächsten Dienstag",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0081",
+   "set": "reserve",
+   "text": "Schreib in mein Kalender: Mittagessen mit Frau Demir am 12.",
+   "expected_intent": "create_appointment",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0082",
+   "set": "reserve",
+   "text": "Pack auf mei Aufgabenliste, dass i den Fuhrpark-Plan mach",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0083",
+   "set": "reserve",
+   "text": "ich brauch ne neue aufgabe für die weihnachtskarten",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0084",
+   "set": "reserve",
+   "text": "Füg zu meinen Aufgaben dazu, dass ich die Rechnungen vom Oktober prüfen muss.",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0085",
+   "set": "reserve",
+   "text": "Erstell mir ein To-do, Herrn Petersen die Zahlen schicken, Fälligkeit Donnerstag",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0086",
+   "set": "reserve",
+   "text": "Aufgabe anlegen, Rückruf an Herrn Yilmaz wegen der Lieferung",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0087",
+   "set": "reserve",
+   "text": "als todo notieren: kaffeebohnen nachkaufen",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0088",
+   "set": "reserve",
+   "text": "Bin fertig mit der Inventurliste, bitte als erledigt eintragen",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0089",
+   "set": "reserve",
+   "text": "Erledigt markieren, Aufgabe Website-Texte",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0090",
+   "set": "reserve",
+   "text": "erledigt: aufgabe steuerunterlagen sammeln",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0091",
+   "set": "reserve",
+   "text": "Die Lizenzen sind verlängert, setz die Aufgabe auf fertig.",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0092",
+   "set": "reserve",
+   "text": "Kannst du die Lieferschein-Aufgabe als fertig markieren? Hab's gerade abgeglichen",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0093",
+   "set": "reserve",
+   "text": "Ich bin mit dem Jahresbericht durch, markier die Aufgabe als erledigt",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0094",
+   "set": "reserve",
+   "text": "Kannst du die Aufgabe Unterlagen für Frau Jansen auf nach dem Wochenende schieben?",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0095",
+   "set": "reserve",
+   "text": "Ändere das Fälligkeitsdatum von Urlaubsantrag einreichen auf morgen",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0096",
+   "set": "reserve",
+   "text": "die aufgabe vertrag lesen bitte auf 14 uhr verlegen",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0097",
+   "set": "reserve",
+   "text": "Ich krieg die Präsentation heute nicht fertig, schieb die Aufgabe auf Mittwoch früh.",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0098",
+   "set": "reserve",
+   "text": "Nu, die Reklamation Sonnberg, die Aufgabe: machen mer nächsten Dienstag",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0099",
+   "set": "reserve",
+   "text": "Aufgabe Inventur auf den 15. Dezember schieben",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0100",
+   "set": "reserve",
+   "text": "Aufgabe Präsentation auf nächste Woche legen",
+   "expected_intent": "reschedule_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0101",
+   "set": "reserve",
+   "text": "Nimm das To-do Heizung prüfen von meiner Liste runter, das macht jetzt der Vermieter",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0102",
+   "set": "reserve",
+   "text": "Entferne die Aufgabe Vertrag lesen",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0103",
+   "set": "reserve",
+   "text": "aufgabe vertrag lesen weg damit, löschen",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0104",
+   "set": "reserve",
+   "text": "Die Messestand-Aufgab bruch ich nit mih, lösch die ens.",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0105",
+   "set": "reserve",
+   "text": "Entfern bitte die Aufgabe Messestand bestellen, die Messe fällt aus",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0106",
+   "set": "reserve",
+   "text": "Die Aufgabe Material bestellen kannst du entfernen",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0107",
+   "set": "reserve",
+   "text": "Ick will ne Mail an Herrn Petersen schicken, schreib ma den Text: Bitte Rückruf",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0108",
+   "set": "reserve",
+   "text": "E-Mail an Frau Kessler: Danke für das Gespräch",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0109",
+   "set": "reserve",
+   "text": "verfass eine e-mail an das team zur weihnachtsfeier",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0110",
+   "set": "reserve",
+   "text": "Schriev en E-Mail an de Druckerei, mer bruche 500 Flyer.",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0111",
+   "set": "reserve",
+   "text": "Mach mal ne E-Mail an die Firma Sonnberg fertig, Betreff Reklamation",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0112",
+   "set": "reserve",
+   "text": "Schreib dem Elektriker eine E-Mail, ob er nächste Woche Zeit hat",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0113",
+   "set": "reserve",
+   "text": "Nich antworten, ne ganz neue Mail an Firma Nordlicht schreiben",
+   "expected_intent": "write_email",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0114",
+   "set": "reserve",
+   "text": "Entwirf eine Antwort auf die E-Mail von Herrn Okafor.",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0115",
+   "set": "reserve",
+   "text": "bitte antwort schreiben zu mail von frau jansen, ja ich mache schulung",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0116",
+   "set": "reserve",
+   "text": "Antwort auf die Mail vom Vertriebsteam vorbereiten, äh, mit Zusage",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0117",
+   "set": "reserve",
+   "text": "die mail von frau lindner beantworten bitte",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0118",
+   "set": "reserve",
+   "text": "Mach en Entworf för en Antwort op de Mail vun d'r Buchhaltung.",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0119",
+   "set": "reserve",
+   "text": "die mail von nordlicht beantworten, wir sind interessiert, nur entwurf",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0120",
+   "set": "reserve",
+   "text": "Ick bin da, Zeit loofen lassen",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0121",
+   "set": "reserve",
+   "text": "Kannst du die Zeit für Kunde Nordlicht ab jetzt mitlaufen lassen",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0122",
+   "set": "reserve",
+   "text": "arbeitszeit-aufzeichnung jetzt an",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0123",
+   "set": "reserve",
+   "text": "Starte mal die Arbeitszeit, ich bin grad ins Büro gekommen.",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0124",
+   "set": "reserve",
+   "text": "Stoppuhr für Arbeitszeit an, ich leg los",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0125",
+   "set": "reserve",
+   "text": "Wieder da von der Pause, Zeiterfassung weiterlaufen lassen",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0126",
+   "set": "reserve",
+   "text": "Arbeitsende jetzt, Timer aus",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0127",
+   "set": "reserve",
+   "text": "Baustelle fertig, Arbeitszeit aus",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0128",
+   "set": "reserve",
+   "text": "bin fertig für heute, stopp die uhr",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0129",
+   "set": "reserve",
+   "text": "Mach de Uhr us, ich ben fäädich.",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0130",
+   "set": "reserve",
+   "text": "Mach die laufende Zeiterfassung aus",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0131",
+   "set": "reserve",
+   "text": "äh ja Zeiterfassung jetzt aus",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0132",
+   "set": "reserve",
+   "text": "Ich möchte ein neues Projekt anlegen, Kunde Petrović, Küche",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0133",
+   "set": "reserve",
+   "text": "neues projekt: ausbildung azubis",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0134",
+   "set": "reserve",
+   "text": "projekt anlegen kundenportal",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0135",
+   "set": "reserve",
+   "text": "Ick brauch ein neuet Projekt, nenn et Umzug Büro",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0136",
+   "set": "reserve",
+   "text": "Leg ein Projekt an für das Firmenjubiläum im Sommer",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0137",
+   "set": "reserve",
+   "text": "projekt eröffnen für herrn okafors auftrag",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0138",
+   "set": "reserve",
+   "text": "Hinterleg ein Ziel, dass alle Mitarbeitergespräche bis Ende Januar geführt sind.",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0139",
+   "set": "reserve",
+   "text": "Ziel hinzufügen: Messeteilnahme in Leipzig vorbereiten bis Februar",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0140",
+   "set": "reserve",
+   "text": "Neues Ziel definieren: Angebotsquote auf fünfzig Prozent",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0141",
+   "set": "reserve",
+   "text": "ziel neu: website bis april online",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0142",
+   "set": "reserve",
+   "text": "Kannst du ein Ziel anlegen, die Reklamationsquote zu halbieren?",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0143",
+   "set": "reserve",
+   "text": "ziel anlegen: website bis ende januar online",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0144",
+   "set": "reserve",
+   "text": "Wir haben das Ziel mit den Reklamationen geschafft, setz es auf erreicht",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0145",
+   "set": "reserve",
+   "text": "setz das ziel messevorbereitung auf erreicht",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0146",
+   "set": "reserve",
+   "text": "Mein Lese-Ziel is erreicht, setz es auf fertig.",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0147",
+   "set": "reserve",
+   "text": "Wir haben die 500 Abonnenten – Ziel als erreicht markieren",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0148",
+   "set": "reserve",
+   "text": "Mei Ziel mit de zehn Kilo is erreicht, trag des so ein",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0149",
+   "set": "reserve",
+   "text": "weniger überstunden geschafft, ziel abhaken",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0150",
+   "set": "reserve",
+   "text": "Leite die Mail von Frau Lindner an Herrn Okafor weiter.",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0151",
+   "set": "reserve",
+   "text": "Bezahl die offene Rechnung vom Steuerbüro",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0152",
+   "set": "reserve",
+   "text": "Sortier meine Mails nach Wichtigkeit",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0153",
+   "set": "reserve",
+   "text": "überprüf ob ich irgendwo doppelte termine hab",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0154",
+   "set": "reserve",
+   "text": "Wie lang dauert eine Kalenderwoche in Stunden?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0155",
+   "set": "reserve",
+   "text": "Hat die Firma Sonnberg diese Woche ihre Lieferung an Brückner verschickt?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0156",
+   "set": "reserve",
+   "text": "Ich hab zu viele Aufgaben",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0157",
+   "set": "reserve",
+   "text": "wann isch d sitzig vom herr okafor mit sim chef",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0158",
+   "set": "reserve",
+   "text": "Wie viel sind 19 Prozent Mehrwertsteuer von 850 Euro?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0159",
+   "set": "reserve",
+   "text": "Wat is'n ne Umsatzsteuervoranmeldung, erklär ma",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0160",
+   "set": "reserve",
+   "text": "Lies mir die neuen Mails aus dem Postfach meiner Chefin vor",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0161",
+   "set": "reserve",
+   "text": "wie lang dauert ein schaltjahr",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0162",
+   "set": "reserve",
+   "text": "Was muss mein Kollege Yilmaz heute noch erledigen?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0163",
+   "set": "reserve",
+   "text": "Hat Frau Lindner morgen früh ein Meeting mit der Firma Brückner?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0164",
+   "set": "reserve",
+   "text": "Hat der Herr Brandl seine Aufgaben schon erledigt",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0165",
+   "set": "reserve",
+   "text": "wer vom team hat heute urlaub",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0166",
+   "set": "reserve",
+   "text": "Isch bin heit so mied.",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0167",
+   "set": "reserve",
+   "text": "wünsch mir glück für morgen",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0168",
+   "set": "reserve",
+   "text": "Sag den Termin heute um drei ab",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0169",
+   "set": "reserve",
+   "text": "trag in den kalender von frau kaya einen termin ein",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2r-0170",
+   "set": "reserve",
+   "text": "Wie viele Projekte hab ich eigentlich?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0171",
+   "set": "reserve",
+   "text": "Buch mir ein Hotel in Bremen",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0172",
+   "set": "reserve",
+   "text": "Hilf mir bei einer kurzen Rede für die Weihnachtsfeier",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0173",
+   "set": "reserve",
+   "text": "Wie sieht der Kalender von Herrn Wessel morgen aus?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0174",
+   "set": "reserve",
+   "text": "Was heißt eigentlich die Abkürzung KW?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0175",
+   "set": "reserve",
+   "text": "Ziel Bewertungen bitte entfernen",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0176",
+   "set": "reserve",
+   "text": "Zeig mir, was der Kollege Brandl heute so an Terminen hat",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0177",
+   "set": "reserve",
+   "text": "Zeiterfassung find ich nervig",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0178",
+   "set": "reserve",
+   "text": "Welche ungelesenen Mails hat mein Chef?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0179",
+   "set": "reserve",
+   "text": "Moin, wie geht et dir?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0180",
+   "set": "reserve",
+   "text": "Starte die Zeiterfassung für meinen Azubi Herrn Yilmaz",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0181",
+   "set": "reserve",
+   "text": "Weise die Aufgabe Flyer an Frau Becker zu",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0182",
+   "set": "reserve",
+   "text": "Teil das Projekt Inventur mit Herrn Okafor",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0183",
+   "set": "reserve",
+   "text": "Teil die Aufgabe Inventur mit Herrn Jansen",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0184",
+   "set": "reserve",
+   "text": "Verschieb die Aufgabe von meiner Kollegin Frau Wendt auf Montag",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0185",
+   "set": "reserve",
+   "text": "Wann hat Herr Albers Urlaub?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0186",
+   "set": "reserve",
+   "text": "Puh, schon wieder so viele ungelesene Mails",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0187",
+   "set": "reserve",
+   "text": "Hast du dat Ziel richtig eingetragen?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0188",
+   "set": "reserve",
+   "text": "Wie sieht der Tag von Frau Lindner heute aus?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2r-0189",
+   "set": "reserve",
+   "text": "Was steht heute bei Frau Petersen an?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  }
+ ]
+}

@@ -1,0 +1,3936 @@
+{
+ "contract": 2,
+ "complete": true,
+ "description": "Writers and blind assigners are the same language model; their agreement shows that the labels are consistent, not that the sentences are hard. Separation shows only in the first measurement of the base models: a base model without adapter above 95 % means the set is too easy. Checked against the sealed sentences by the auditor, 8 excluded.",
+ "semantic_filter": "NOT RUN (local; the semantic check runs in the cloud, tools/holdout_semantic.py)",
+ "checked_against": {
+  "training": "data/train/*.jsonl",
+  "holdouts": "every holdout ever used",
+  "probes": "data/probe_*.json",
+  "templates": "prompt and teacher examples",
+  "sealed": "checked against the sealed sentences by the auditor, 8 excluded"
+ },
+ "kind": "shadow set",
+ "items": [
+  {
+   "id": "c2s-0001",
+   "set": "shadow",
+   "text": "Zeig mir meine Termine für morgen – nee, ich meine für heute.",
+   "expected_intent": "appointments_today",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0002",
+   "set": "shadow",
+   "text": "Wat hab ich heut für Termine, nur Kalender, Aufgaben interessiert mich nich",
+   "expected_intent": "appointments_today",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0003",
+   "set": "shadow",
+   "text": "Morgen ist eh frei, aber wo muss ich heute überall hin?",
+   "expected_intent": "appointments_today",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0004",
+   "set": "shadow",
+   "text": "Wann muss ich heute beim Kunden sein?",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0005",
+   "set": "shadow",
+   "text": "ist mein kalender heute voll? welche termine sind drin",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0006",
+   "set": "shadow",
+   "text": "Ich muss gleich los, welcher Termin ist heute als nächstes dran",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0007",
+   "set": "shadow",
+   "text": "hab ich heut um drei nen termin eingetragen",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0008",
+   "set": "shadow",
+   "text": "Ich wollt grad schauen, wann mein erster Termin heute ist, nee warte, ich mein alle Termine von heute.",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0009",
+   "set": "shadow",
+   "text": "Liste bitte alle heutigen Termine auf, mit Uhrzeit und Ort",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0010",
+   "set": "shadow",
+   "text": "äh welche Termine stehen heute in meinem Kalender",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0011",
+   "set": "shadow",
+   "text": "isch heut no e sitzung",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0012",
+   "set": "shadow",
+   "text": "Is hück noch jet im Kalender, ich wollt nämlich früher heim.",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0013",
+   "set": "shadow",
+   "text": "zeig mir mal meine termine von heute bitte",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0014",
+   "set": "shadow",
+   "text": "Hob i heit an Kundentermin",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0015",
+   "set": "shadow",
+   "text": "was für besprechige han i hüt",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0016",
+   "set": "shadow",
+   "text": "Sach mal, wat för Treffen hann ich hück em Kalender?",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0017",
+   "set": "shadow",
+   "text": "Hab ich heute was mit Herrn Okafor im Kalender stehen?",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0018",
+   "set": "shadow",
+   "text": "also äh wann hab ich heute das Meeting mit Frau Lindner",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0019",
+   "set": "shadow",
+   "text": "hesch mer mini termin vo hüt",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0020",
+   "set": "shadow",
+   "text": "Hab isch heut noch e Besprechung?",
+   "expected_intent": "appointments_today",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0021",
+   "set": "shadow",
+   "text": "Meetings morgen bitte.",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0022",
+   "set": "shadow",
+   "text": "Welche Meetings hab ich morgen?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0023",
+   "set": "shadow",
+   "text": "Hab ich morgen was mit Herrn Yilmaz ausgemacht",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0024",
+   "set": "shadow",
+   "text": "morgen meetings auflisten",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0025",
+   "set": "shadow",
+   "text": "Steht morgen der Kundenbesuch noch in meinem Kalender?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0026",
+   "set": "shadow",
+   "text": "Hab ick morgen früh schon wat im Kalender?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0027",
+   "set": "shadow",
+   "text": "Muss i morgn scho um achte wo sei",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0028",
+   "set": "shadow",
+   "text": "welli sitzige hani morn",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0029",
+   "set": "shadow",
+   "text": "Welche Besprechungen stehen für morgen drin, weil ich die Unterlagen vorbereiten muss?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0030",
+   "set": "shadow",
+   "text": "ich brauch die termine von morgen weil ich früh weg muss",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0031",
+   "set": "shadow",
+   "text": "äh sag amal was morgn im Kalender steht",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0032",
+   "set": "shadow",
+   "text": "heut, nein morgen, welche termine hab ich da",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0033",
+   "set": "shadow",
+   "text": "Was is morsche fer e Meeting um zehn?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0034",
+   "set": "shadow",
+   "text": "Bin ich morgen den ganzen Tag verplant, also terminmäßig?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0035",
+   "set": "shadow",
+   "text": "Is morgen die Videokonferenz mit dem Team wirklich um zehn",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0036",
+   "set": "shadow",
+   "text": "bin i morge nachmittag frei oder isch do e termin eitrage",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0037",
+   "set": "shadow",
+   "text": "Wo is morje dat Treffen mit der Firma Sonnhalde?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0038",
+   "set": "shadow",
+   "text": "Morgen, ach nee, warte – ja morgen: welche Termine stehen da?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0039",
+   "set": "shadow",
+   "text": "Termine für morgen mit Uhrzeit und Ort",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0040",
+   "set": "shadow",
+   "text": "wann isch morge die sitzung mit frau brenner",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0041",
+   "set": "shadow",
+   "text": "Wann hab ich den Workshop im Kalender stehen, irgendwann im Januar?",
+   "expected_intent": "appointments_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0042",
+   "set": "shadow",
+   "text": "Alle Termine von letzte Woche Donnerstag bitte",
+   "expected_intent": "appointments_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0043",
+   "set": "shadow",
+   "text": "Such meinen Termin mit dem Steuerberater, Herrn Kessler",
+   "expected_intent": "appointments_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0044",
+   "set": "shadow",
+   "text": "Termin mit Steuerbüro Hansen finden, irgendwann im Januar",
+   "expected_intent": "appointments_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0045",
+   "set": "shadow",
+   "text": "Zeig mir alle Kundentermine bis Weihnachten.",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0046",
+   "set": "shadow",
+   "text": "Wann war denn noch mal mein Arzttermin, war das am Montag oder Dienstag?",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0047",
+   "set": "shadow",
+   "text": "Find mal den Termin mit dem Herrn Okafor, irgendwas mit Angebot",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0048",
+   "set": "shadow",
+   "text": "wann war nochmal das meeting mit herrn weber letzte woche",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0049",
+   "set": "shadow",
+   "text": "Bevor ich die Reise buche, zeig mir mal meine Termine vom 12. bis 14. Dezember.",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0050",
+   "set": "shadow",
+   "text": "Wann steht bei mir die nächste Teambesprechung im Kalender?",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0051",
+   "set": "shadow",
+   "text": "Wann war der letzte Termin mit der Firma Nordlicht",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0052",
+   "set": "shadow",
+   "text": "alle meetings mit dem vertrieb diesen monat",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0053",
+   "set": "shadow",
+   "text": "Gibt's bei mir am Freitag Besprechungen?",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0054",
+   "set": "shadow",
+   "text": "Was hab ick am Mittwoch für Termine?",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0055",
+   "set": "shadow",
+   "text": "Such den Termin mit Herrn Brandauer, ich glaub der war im Oktober",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0056",
+   "set": "shadow",
+   "text": "gibts nächsten montag schon termine bei mir",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0057",
+   "set": "shadow",
+   "text": "Such alle Meetings, in denen das Wort Quartalsbericht vorkommt.",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0058",
+   "set": "shadow",
+   "text": "Wann is noch mal die Weihnachtsfeier eingetragen bei mir?",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0059",
+   "set": "shadow",
+   "text": "Wie viele Termine hatte ich letzte Woche",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0060",
+   "set": "shadow",
+   "text": "such termin zahnarzt",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0061",
+   "set": "shadow",
+   "text": "Was muss ich heute alles wissen, Termine und Aufgaben und so?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0062",
+   "set": "shadow",
+   "text": "heute alles auf einen blick",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0063",
+   "set": "shadow",
+   "text": "was goht hüt alles",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0064",
+   "set": "shadow",
+   "text": "Guten Morgen, was gibt's heute alles?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0065",
+   "set": "shadow",
+   "text": "Kannst du mir sagen, was heute bei mir so ansteht, ich hab noch keinen Plan",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0066",
+   "set": "shadow",
+   "text": "Erzähl mal was heute ansteht",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0067",
+   "set": "shadow",
+   "text": "was hani hüt alles uf em programm",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0068",
+   "set": "shadow",
+   "text": "Wie sieht minge Daach hück us?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0069",
+   "set": "shadow",
+   "text": "Erzähl ma, wie mein Tach heute so wird",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0070",
+   "set": "shadow",
+   "text": "äh also was muss ich heute so alles machen und wo muss ich hin",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0071",
+   "set": "shadow",
+   "text": "was hab ich heut so vor mir, alles zusammen",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0072",
+   "set": "shadow",
+   "text": "Wird mein Tag heute voll, was kommt alles auf mich zu?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0073",
+   "set": "shadow",
+   "text": "Ich hab heut nur halben Tag – was liegt alles an?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0074",
+   "set": "shadow",
+   "text": "Mein heutiger Tag im Überblick",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0075",
+   "set": "shadow",
+   "text": "zusammenfassung vom tag heute",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0076",
+   "set": "shadow",
+   "text": "Was hab ich heute für Termine – nee, eigentlich will ich den ganzen Tag sehen, mit Aufgaben und Mails.",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0077",
+   "set": "shadow",
+   "text": "Heute alles im Überblick: Kalender, offene Sachen, neue Post",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0078",
+   "set": "shadow",
+   "text": "Tagesüberblick für heute bitte",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0079",
+   "set": "shadow",
+   "text": "heut tagesplan zeigen",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0080",
+   "set": "shadow",
+   "text": "Gugg mol, was heit so alles ansteht.",
+   "expected_intent": "daily_agenda",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0081",
+   "set": "shadow",
+   "text": "Was hab ich noch zu erledigen, egal wann es fällig ist?",
+   "expected_intent": "tasks_open",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0082",
+   "set": "shadow",
+   "text": "Hab ich noch Aufgaben offen oder bin ich durch?",
+   "expected_intent": "tasks_open",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0083",
+   "set": "shadow",
+   "text": "Was is bei mir no ned erledigt?",
+   "expected_intent": "tasks_open",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0084",
+   "set": "shadow",
+   "text": "Heute noch zu erledigen: welche Aufgaben sind dat?",
+   "expected_intent": "tasks_open",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0085",
+   "set": "shadow",
+   "text": "Welche Aufgaben sind noch nicht erledigt, weil ich gleich die Wochenplanung mach?",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0086",
+   "set": "shadow",
+   "text": "zeig offene aufgaben egal wann fällig",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0087",
+   "set": "shadow",
+   "text": "Welche Aufgaben warten noch auf mich",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0088",
+   "set": "shadow",
+   "text": "was mues i no schaffe vo mine todos",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0089",
+   "set": "shadow",
+   "text": "Hann ich noch Sache ze erledije?",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0090",
+   "set": "shadow",
+   "text": "ich will wissen was ich noch machen muss an aufgaben diese woche und danach",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0091",
+   "set": "shadow",
+   "text": "Was steht auf meiner Aufgabenliste",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0092",
+   "set": "shadow",
+   "text": "was muss ich noch erledigen an aufgaben",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0093",
+   "set": "shadow",
+   "text": "Gibt et noch offene Punkte op minger Aufgabenliste?",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0094",
+   "set": "shadow",
+   "text": "Was hab ich alles noch nicht abgehakt?",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0095",
+   "set": "shadow",
+   "text": "meine To-dos zeigen",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0096",
+   "set": "shadow",
+   "text": "was han i no z tue uf de todo",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0097",
+   "set": "shadow",
+   "text": "Gibt's noch was, was ich abarbeiten muss, ohne Termine, nur Aufgaben?",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0098",
+   "set": "shadow",
+   "text": "meine aufgabenliste anzeigen, nur was noch nicht fertig is",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0099",
+   "set": "shadow",
+   "text": "Wos is no zum toa",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0100",
+   "set": "shadow",
+   "text": "was hab ich noch auf der aufgabenliste",
+   "expected_intent": "tasks_open",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0101",
+   "set": "shadow",
+   "text": "Was ist alles zu spät dran bei meinen Aufgaben",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0102",
+   "set": "shadow",
+   "text": "aufgaben deren termin schon vorbei ist",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0103",
+   "set": "shadow",
+   "text": "Wat han ich an Aufjabe verbummelt?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0104",
+   "set": "shadow",
+   "text": "Liste mir die Aufgaben, die seit gestern oder länger fällig sind",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0105",
+   "set": "shadow",
+   "text": "Hob i a Aufgab verschwitzt",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0106",
+   "set": "shadow",
+   "text": "versäumte aufgaben zeigen",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0107",
+   "set": "shadow",
+   "text": "Welche Aufgaben hab ich verpennt?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0108",
+   "set": "shadow",
+   "text": "Was ist von meinen Aufgaben schon zu spät dran?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0109",
+   "set": "shadow",
+   "text": "Was hätt i gestern scho fertig ham miassn",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0110",
+   "set": "shadow",
+   "text": "welche aufgaben hab ich vergessen zu erledigen",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0111",
+   "set": "shadow",
+   "text": "Gibt's Aufgaben, die ich vergessen hab abzuarbeiten, weil ich krank war?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0112",
+   "set": "shadow",
+   "text": "Zeig mir alles, wo die Fälligkeit schon rum ist",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0113",
+   "set": "shadow",
+   "text": "Hab ich irgendeine Aufgabe liegen lassen, die schon fällig war",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0114",
+   "set": "shadow",
+   "text": "was war letzte woche fällig und ist noch offen",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0115",
+   "set": "shadow",
+   "text": "Hab ich bei meinen Aufgaben Deadlines gerissen?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0116",
+   "set": "shadow",
+   "text": "Hängt bei mir noch was hinterher, was eigentlich gestern fällig war?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0117",
+   "set": "shadow",
+   "text": "welli ufgabe sin scho z spot",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0118",
+   "set": "shadow",
+   "text": "Was is alles überfällig bei mir, ich hab den Überblick verloren.",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0119",
+   "set": "shadow",
+   "text": "was hab ich verpennt an aufgaben",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0120",
+   "set": "shadow",
+   "text": "liste überfällige todos",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0121",
+   "set": "shadow",
+   "text": "Wo ist nochmal meine Aufgabe wegen dem Rasenmäher?",
+   "expected_intent": "tasks_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0122",
+   "set": "shadow",
+   "text": "Such Aufgabe zu Herr Okafor, egal ob offen oder überfällig",
+   "expected_intent": "tasks_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0123",
+   "set": "shadow",
+   "text": "Find mal mei Aufgab mit'm Wort Kühlschrank",
+   "expected_intent": "tasks_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0124",
+   "set": "shadow",
+   "text": "Hab ich ne Aufgabe wo Lindner drin vorkommt?",
+   "expected_intent": "tasks_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0125",
+   "set": "shadow",
+   "text": "Finde meine Aufgabe zur Firma Nordlicht, egal ob offen oder überfällig",
+   "expected_intent": "tasks_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0126",
+   "set": "shadow",
+   "text": "Such mir die To-do mit Stichwort Inventur",
+   "expected_intent": "tasks_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0127",
+   "set": "shadow",
+   "text": "Ich such eine bestimmte Aufgabe, irgendwas mit Lieferschein",
+   "expected_intent": "tasks_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0128",
+   "set": "shadow",
+   "text": "Gibt's bei mir ne Aufgabe zu den Reisekosten?",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0129",
+   "set": "shadow",
+   "text": "Ich hatte da eine Aufgabe mit Druckerpatronen, kannst du die finden?",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0130",
+   "set": "shadow",
+   "text": "such amal nach der Aufgabe Kundenliste",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0131",
+   "set": "shadow",
+   "text": "such d ufgab zum website text",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0132",
+   "set": "shadow",
+   "text": "Hab ich ne Aufgabe, wo es um den Serverumzug geht?",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0133",
+   "set": "shadow",
+   "text": "Wo is meine Aufgabe zur Reisekostenabrechnung?",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0134",
+   "set": "shadow",
+   "text": "Find meine Aufgabe zum Thema Rechnung",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0135",
+   "set": "shadow",
+   "text": "aufgabe mit stichwort lieferschein",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0136",
+   "set": "shadow",
+   "text": "Gibt et en Aufgab zum Kundenfeedback?",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0137",
+   "set": "shadow",
+   "text": "aufgaben durchsuchen nach \"angebot\"",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0138",
+   "set": "shadow",
+   "text": "Find des To-do wegen da Gartenmauer",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0139",
+   "set": "shadow",
+   "text": "die aufgabe mit dem kunden falk wo ist die",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0140",
+   "set": "shadow",
+   "text": "Hab ich irgendwo ne Aufgabe mit Website-Relaunch drin?",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0141",
+   "set": "shadow",
+   "text": "Wat es en minger Mailbox noch nit jelese?",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0142",
+   "set": "shadow",
+   "text": "is neue mail da",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0143",
+   "set": "shadow",
+   "text": "postfach neue nachrichten",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0144",
+   "set": "shadow",
+   "text": "noch ungelesene mails drin?",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0145",
+   "set": "shadow",
+   "text": "Was hab ich an Mails noch nicht gelesen?",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0146",
+   "set": "shadow",
+   "text": "Sind neue Mails angekommen, seit ich das letzte Mal geschaut hab?",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0147",
+   "set": "shadow",
+   "text": "Liegt was Neues im Maileingang",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0148",
+   "set": "shadow",
+   "text": "gibts was neues in der inbox",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0149",
+   "set": "shadow",
+   "text": "Irgendwelche neuen Mails für mich?",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0150",
+   "set": "shadow",
+   "text": "Kam inzwischen was Neues per Mail?",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0151",
+   "set": "shadow",
+   "text": "Hob i heit scho neue Mails kriagt",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0152",
+   "set": "shadow",
+   "text": "hesch neui mails für mi",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0153",
+   "set": "shadow",
+   "text": "Neue E-Mails anzeigen bitte, ich war den ganzen Vormittag unterwegs.",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0154",
+   "set": "shadow",
+   "text": "Wie viele ungelesene Mails liegen noch rum?",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0155",
+   "set": "shadow",
+   "text": "Was hab ich noch nicht gelesen im Posteingang",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0156",
+   "set": "shadow",
+   "text": "wieviel neue mails sin do",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0157",
+   "set": "shadow",
+   "text": "Wat es neu en minge Mails?",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0158",
+   "set": "shadow",
+   "text": "Wat für neue Mails sin da?",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0159",
+   "set": "shadow",
+   "text": "Gibt's was Ungelesenes in meinen Mails",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0160",
+   "set": "shadow",
+   "text": "neue post im mail?",
+   "expected_intent": "emails_unread",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0161",
+   "set": "shadow",
+   "text": "Such die Mail von Frau Lindner wegen dem Angebot",
+   "expected_intent": "emails_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0162",
+   "set": "shadow",
+   "text": "Wo is die Mail mit Anhang Vertrag von die Firma Kranich?",
+   "expected_intent": "emails_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0163",
+   "set": "shadow",
+   "text": "Gab's eine Mail von Frau Huber zum Thema Urlaub? Such die bitte",
+   "expected_intent": "emails_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0164",
+   "set": "shadow",
+   "text": "Wo is die E-Mail mit Betreff Lieferverzug?",
+   "expected_intent": "emails_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0165",
+   "set": "shadow",
+   "text": "Hob a Mail vom Brandl kriagt, wo is de?",
+   "expected_intent": "emails_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0166",
+   "set": "shadow",
+   "text": "mail von nordlicht suchen",
+   "expected_intent": "emails_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0167",
+   "set": "shadow",
+   "text": "Such mir alle Mails, in denen das Wort Skonto vorkommt",
+   "expected_intent": "emails_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0168",
+   "set": "shadow",
+   "text": "Wat hät d'r Herr Petrovic mir jeschrevve, find die Mail ens.",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0169",
+   "set": "shadow",
+   "text": "Hab ich ne Mail mit dem Betreff Vertragsverlängerung?",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0170",
+   "set": "shadow",
+   "text": "Wo is de Mail vom Herrn Brandl, de mit da Auftragsbestätigung",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0171",
+   "set": "shadow",
+   "text": "such mails mit dem wort lieferung",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0172",
+   "set": "shadow",
+   "text": "Zeig mir die Mails von Frau Brandauer, nee, von Herrn Brandauer.",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0173",
+   "set": "shadow",
+   "text": "mail von okafor finden bitte",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0174",
+   "set": "shadow",
+   "text": "Wo hob i de Mail mit de Fotos vo da Baustelle",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0175",
+   "set": "shadow",
+   "text": "such d mail mit em wort kündigung",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0176",
+   "set": "shadow",
+   "text": "Hann ich e Mail vum Vermieter?",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0177",
+   "set": "shadow",
+   "text": "Zeig mir die E-Mails mit Anhang von Herrn Yilmaz",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0178",
+   "set": "shadow",
+   "text": "In welcher Mail war die Rechnungsnummer",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0179",
+   "set": "shadow",
+   "text": "find mir die nachricht von brenner mit den zahlen",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0180",
+   "set": "shadow",
+   "text": "Hab ich ne Mail von der Firma Bergblick bekommen?",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0181",
+   "set": "shadow",
+   "text": "Worum ging's in der Mail-Diskussion zum Budget nochmal? Kurz zusammengefasst bitte",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0182",
+   "set": "shadow",
+   "text": "Worum geht et in dem ganzen Hin und Her mit Firma Nordlicht per Mail? Kurz bitte",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0183",
+   "set": "shadow",
+   "text": "Den E-Mail-Verlauf zur Bestellung 812 bitte in drei Sätzen",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0184",
+   "set": "shadow",
+   "text": "Was wurde in die Mails mit Steuerbüro Hansen so besprochen, in kurz",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0185",
+   "set": "shadow",
+   "text": "Fass mir den Mailverlauf mit Herrn Okafor zusammen",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0186",
+   "set": "shadow",
+   "text": "zusammenfassung von die email unterhaltung zum thema lieferung",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0187",
+   "set": "shadow",
+   "text": "Fasse die Mail-Konversation mit Herrn Kessler zusammen, bevor ich antworte",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0188",
+   "set": "shadow",
+   "text": "Fass mer de Mail-Konversation met Frau Hartmann zesamme, weil ich jleich drüvver entscheide muss.",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0189",
+   "set": "shadow",
+   "text": "Ich hab keine Lust alle 20 Mails zu lesen – was steht im Verlauf mit Frau Jansen?",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0190",
+   "set": "shadow",
+   "text": "Worum geht's in dem E-Mail-Verlauf zum Angebot, kurz zusammengefasst",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0191",
+   "set": "shadow",
+   "text": "gib mir den kern vom mailwechsel mit frau brenner",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0192",
+   "set": "shadow",
+   "text": "Kannst du den E-Mail-Verlauf zum Angebot Nordlicht zusammenfassen?",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0193",
+   "set": "shadow",
+   "text": "Kannste mir sagen, was in der Mail-Konversation mit dem Vermieter so beschlossen wurde, in drei Sätzen?",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0194",
+   "set": "shadow",
+   "text": "Wie ist der Stand in der Mail-Konversation über die Kündigung, zusammengefasst",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0195",
+   "set": "shadow",
+   "text": "fass den mailverlauf mit frau lindner zusammen",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0196",
+   "set": "shadow",
+   "text": "Gib mir die wichtigsten Punkte aus dem Mailwechsel mit Herrn Petrovic.",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0197",
+   "set": "shadow",
+   "text": "summary vom email verlauf mit frau lindner",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0198",
+   "set": "shadow",
+   "text": "Faß mir die E-Mail-Unterhaltung mit dem Lieferanten zusammen",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0199",
+   "set": "shadow",
+   "text": "zusammenfassung der korrespondenz mit herrn meier per mail",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0200",
+   "set": "shadow",
+   "text": "Fass dä Mailverkehr met d'r Firma Bergblick kurz zesamme.",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0201",
+   "set": "shadow",
+   "text": "Schau im Netz nach, was ein Gerüst zu mieten derzeit kostet",
+   "expected_intent": "web_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0202",
+   "set": "shadow",
+   "text": "Guck mal im Netz, wann die Fähre nach Helgoland heute fährt",
+   "expected_intent": "web_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0203",
+   "set": "shadow",
+   "text": "Wie steht der Euro aktuell zum Schweizer Franken?",
+   "expected_intent": "web_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0204",
+   "set": "shadow",
+   "text": "Bis wann hat der Baumarkt bei mir umme Ecke heut auf?",
+   "expected_intent": "web_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0205",
+   "set": "shadow",
+   "text": "Such im Internet, wann die Zulassungsstelle in Ulm heute geöffnet hat",
+   "expected_intent": "web_search",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0206",
+   "set": "shadow",
+   "text": "Wie wird's Wetter, nee, wie is de Verkehr grad in Saarbrigge?",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0207",
+   "set": "shadow",
+   "text": "aktuelle nachrichten zum bahnstreik suchen",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0208",
+   "set": "shadow",
+   "text": "Hat der Wertstoffhof morgen offen",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0209",
+   "set": "shadow",
+   "text": "wie isch dr verkehr uf dr a1 richtig bern",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0210",
+   "set": "shadow",
+   "text": "Gibt's grad Stau auf dem Weg nach Bonn?",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0211",
+   "set": "shadow",
+   "text": "Fährt die S-Bahn heute normal oder gibt's Streik?",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0212",
+   "set": "shadow",
+   "text": "Wia wird des Wetter nächste Woch in Linz",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0213",
+   "set": "shadow",
+   "text": "sind die straßen heute im schwarzwald glatt",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0214",
+   "set": "shadow",
+   "text": "Wat koss en Bahnticket nach Hamburg grad?",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0215",
+   "set": "shadow",
+   "text": "Wann macht die Zulassungsstelle in Chemnitz heute zu?",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0216",
+   "set": "shadow",
+   "text": "Wie warm wird's morgen in Wien",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0217",
+   "set": "shadow",
+   "text": "lueg im internet wie lang d baustell uf dr b27 no goht",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0218",
+   "set": "shadow",
+   "text": "Wie warm is et hück in Düsseldorf?",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0219",
+   "set": "shadow",
+   "text": "Haben die Apotheken heute am Feiertag offen? Schau mal online",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0220",
+   "set": "shadow",
+   "text": "Gibt's an Stau auf da Autobahn Richtung Nürnberg",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0221",
+   "set": "shadow",
+   "text": "Geht's, dass ich mit dir Ziele anlege, oder kannst du das gar nicht?",
+   "expected_intent": "help_lookup",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0222",
+   "set": "shadow",
+   "text": "Gibt es hier eine Funktion für Ziele?",
+   "expected_intent": "help_lookup",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0223",
+   "set": "shadow",
+   "text": "Wie kann ich ein Termin anlegen, erklär mal",
+   "expected_intent": "help_lookup",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0224",
+   "set": "shadow",
+   "text": "Der Timer stoppt nicht, was mach ich da falsch?",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0225",
+   "set": "shadow",
+   "text": "Wie füg ich im Kalender ne Farbe zu nem Termin hinzu?",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0226",
+   "set": "shadow",
+   "text": "Kann ich hier auch Mails verschicken",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0227",
+   "set": "shadow",
+   "text": "wie kann ich eine mail weiterleiten",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0228",
+   "set": "shadow",
+   "text": "Wie jeiht dat met de Ziele en dem Programm?",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0229",
+   "set": "shadow",
+   "text": "Wat kann dat Programm allns?",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0230",
+   "set": "shadow",
+   "text": "Hilfe zum Kalender",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0231",
+   "set": "shadow",
+   "text": "kann man hier projekte anlegen",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0232",
+   "set": "shadow",
+   "text": "Zeig mir, wie man mit dir E-Mails schreibt.",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0233",
+   "set": "shadow",
+   "text": "Nu, wie gehd'n das hier mit dem Ziele-Anlegen?",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0234",
+   "set": "shadow",
+   "text": "Was kann ich dich alles fragen",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0235",
+   "set": "shadow",
+   "text": "welche befehle verstehst du",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0236",
+   "set": "shadow",
+   "text": "Wie geht dat, dat ich en Aufgab enem Projekt zuordne?",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0237",
+   "set": "shadow",
+   "text": "Wo stell ich ein, dass ich Erinnerungen kriege?",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0238",
+   "set": "shadow",
+   "text": "äh wie geht das nochmal mit dem Timer starten",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0239",
+   "set": "shadow",
+   "text": "wie markier ich ein ziel als erreicht",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0240",
+   "set": "shadow",
+   "text": "Welche Funktione gitt et he eijentlich?",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0241",
+   "set": "shadow",
+   "text": "Leg mir eine Aufgabe – nee, einen Termin – für Dienstag um drei an, Werkstattbesuch.",
+   "expected_intent": "create_appointment",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0242",
+   "set": "shadow",
+   "text": "Trag für morgen 14 Uhr Besprechung mit Herr Okafor ein",
+   "expected_intent": "create_appointment",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0243",
+   "set": "shadow",
+   "text": "Termin, kein To-do: Mittwoch 11 Uhr Kundenbesuch bei Frau Huber",
+   "expected_intent": "create_appointment",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0244",
+   "set": "shadow",
+   "text": "Mach ma ne Aufgabe – nee, ein Termin – für Freitag 11 Uhr mit Kranich",
+   "expected_intent": "create_appointment",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0245",
+   "set": "shadow",
+   "text": "Leg einen Termin an: Zahnarzt am 4. Dezember um 8 Uhr",
+   "expected_intent": "create_appointment",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0246",
+   "set": "shadow",
+   "text": "Blockier mir im Kalender Montag von zwei bis vier für Inventur",
+   "expected_intent": "create_appointment",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0247",
+   "set": "shadow",
+   "text": "Schreib in meinen Kalender: übermorgen 10 Uhr Treffen mit Herrn Brandl",
+   "expected_intent": "create_appointment",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0248",
+   "set": "shadow",
+   "text": "Ich hab grad mit Herrn Petrovic telefoniert, mach bitte nen Termin für Donnerstag um neun draus.",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0249",
+   "set": "shadow",
+   "text": "ich brauche neue termin, freitag, mit frau adeyemi, 11 uhr bitte machen",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0250",
+   "set": "shadow",
+   "text": "Ich brauch einen Kalendereintrag am 3. Dezember um elf, Kundengespräch",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0251",
+   "set": "shadow",
+   "text": "i bruch e termin am fritig am zwei mit frau kaya",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0252",
+   "set": "shadow",
+   "text": "Leg bitte einen Termin an, Jahresgespräch mit Frau Okonkwo am 5.12.",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0253",
+   "set": "shadow",
+   "text": "Termin anlegen: Teamrunde jeden Montag um 9 – ach nee, erstmal nur diesen Montag",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0254",
+   "set": "shadow",
+   "text": "Leg einen Termin an: Zahnarzt am Donnerstag um acht",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0255",
+   "set": "shadow",
+   "text": "erstell einen termin jahresgespräch am 15.1.",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0256",
+   "set": "shadow",
+   "text": "Mach uns e Termin fer die Inventur, Samstag ab acht.",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0257",
+   "set": "shadow",
+   "text": "neuen kalendereintrag anlegen: steuerberater, 20. januar, 15 uhr",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0258",
+   "set": "shadow",
+   "text": "Termin erstellen heute 16 Uhr Telefonat Herr Brandauer",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0259",
+   "set": "shadow",
+   "text": "termin machen mit herrn okafor nächsten montag",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0260",
+   "set": "shadow",
+   "text": "Leg en Termin för Dunnersdach aan, Kundenbesuch Nordlicht.",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0261",
+   "set": "shadow",
+   "text": "Leg eine Aufgabe an: Angebot an Frau Lindner schicken",
+   "expected_intent": "create_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0262",
+   "set": "shadow",
+   "text": "Nich als Termin, als Aufgabe: Dachrinne reinigen lassen bis Ende Monat",
+   "expected_intent": "create_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0263",
+   "set": "shadow",
+   "text": "Neues To-do für nächste Woche: Lagerbestand zählen",
+   "expected_intent": "create_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0264",
+   "set": "shadow",
+   "text": "Schreib mir auf, dass ich bis Freitag die Reisekosten abrechnen muss",
+   "expected_intent": "create_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0265",
+   "set": "shadow",
+   "text": "Mach mal ein To-do: Lieferschein prüfen",
+   "expected_intent": "create_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0266",
+   "set": "shadow",
+   "text": "Neues To-do für nächste Woche: Präsentation vorbereiten",
+   "expected_intent": "create_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0267",
+   "set": "shadow",
+   "text": "Leg bitte eine Aufgabe an, weil ich sonst vergesse, dem Vermieter wegen der Kaution Bescheid zu geben.",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0268",
+   "set": "shadow",
+   "text": "Bitte eine Aufgabe erstellen – Newsletter schreiben, keine Frist",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0269",
+   "set": "shadow",
+   "text": "Mach a neis To-do, Heizung im Lager prüfen",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0270",
+   "set": "shadow",
+   "text": "mach eine aufgabe draus: drucker toner bestellen",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0271",
+   "set": "shadow",
+   "text": "Neue Aufgabe für mich: Website-Texte korrigieren, fällig nächste Woche.",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0272",
+   "set": "shadow",
+   "text": "ich will neu aufgabe machen, kunden yilmaz angebot schreiben",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0273",
+   "set": "shadow",
+   "text": "Trag als Aufgabe ein: Angebot Firma Sonnhalde nachfassen",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0274",
+   "set": "shadow",
+   "text": "füg e todo dezue: website text korrigiere",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0275",
+   "set": "shadow",
+   "text": "Ich brauch ne neue Aufgabe, Thema Datenschutzschulung organisieren.",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0276",
+   "set": "shadow",
+   "text": "ich muss noch druckerpapier bestellen, mach aufgabe davon",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0277",
+   "set": "shadow",
+   "text": "Füg zu meinen Aufgaben hinzu, Frau Huber das Protokoll schicken",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0278",
+   "set": "shadow",
+   "text": "mach mer e ufgab: kopierer reparieren lo",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0279",
+   "set": "shadow",
+   "text": "Bevor ich's vergess, leg ne Aufgabe an, dass ich die Steuerunterlagen zusammensuch.",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0280",
+   "set": "shadow",
+   "text": "Kannste mir 'ne Aufgabe anlegen, Kowalski wegen der Mahnung anrufen?",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0281",
+   "set": "shadow",
+   "text": "Häk die Aufgab mit'm Kühlschrank ab",
+   "expected_intent": "complete_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0282",
+   "set": "shadow",
+   "text": "Die Aufgabe Ablage, die kannst als done markieren",
+   "expected_intent": "complete_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0283",
+   "set": "shadow",
+   "text": "Lösch die Aufgabe Bericht – nee, nicht löschen, als erledigt markieren.",
+   "expected_intent": "complete_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0284",
+   "set": "shadow",
+   "text": "Aufgabe Kühlhaus Wartung auf erledigt setzen, nich verschieben",
+   "expected_intent": "complete_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0285",
+   "set": "shadow",
+   "text": "Nicht das Ziel, nur die Aufgabe Präsentation als erledigt markieren",
+   "expected_intent": "complete_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0286",
+   "set": "shadow",
+   "text": "Steuerunterlagen sortieren – fertig, bitte abhaken",
+   "expected_intent": "complete_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0287",
+   "set": "shadow",
+   "text": "Markier Reisekosten als erledigt, dat war ne Aufgabe",
+   "expected_intent": "complete_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0288",
+   "set": "shadow",
+   "text": "Zugangsdaten an Frau Okonkwo gegeben, Aufgabe abschließen bitte.",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0289",
+   "set": "shadow",
+   "text": "Die Parkplatzfrage ist geklärt, Haken dran",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0290",
+   "set": "shadow",
+   "text": "äh die Aufgab Fuhrpark-Plan, de is fertig, setz de auf erledigt",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0291",
+   "set": "shadow",
+   "text": "hak das todo rechnung prüfen ab",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0292",
+   "set": "shadow",
+   "text": "Datenschutzschulung organisiert, Aufgabe bitte abhaken.",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0293",
+   "set": "shadow",
+   "text": "Setz das To-do Druckerpapier auf fertig",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0294",
+   "set": "shadow",
+   "text": "Setz des To-do mit da Heizung auf erledigt",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0295",
+   "set": "shadow",
+   "text": "kaffeebohnen gekauft, häkchen setzen beim todo",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0296",
+   "set": "shadow",
+   "text": "Hak de Aufgab Inventurordner ab, die es fäädich.",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0297",
+   "set": "shadow",
+   "text": "Setz bitte meine Aufgabe Budgetplanung auf erledigt",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0298",
+   "set": "shadow",
+   "text": "Die Rechnung ist geprüft, setz die Aufgabe auf erledigt",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0299",
+   "set": "shadow",
+   "text": "kundenliste aktualisiert, das todo bitte abhaken",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0300",
+   "set": "shadow",
+   "text": "Hak mer mol die Aufgab „Angebot Seidel“ ab, die is durch.",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0301",
+   "set": "shadow",
+   "text": "Meine Aufgabe Herrn Okafor zurückrufen soll erst um 15 Uhr fällig sein, ändere das",
+   "expected_intent": "reschedule_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0302",
+   "set": "shadow",
+   "text": "Kannste dat To-do Flyer bestellen auf übermorgen setzen?",
+   "expected_intent": "reschedule_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0303",
+   "set": "shadow",
+   "text": "Kannst die Aufgab mit'm Steuerkram auf übermorgen schieben?",
+   "expected_intent": "reschedule_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0304",
+   "set": "shadow",
+   "text": "Angebot Nordlicht – Aufgabe auf 1. Dezember verschieben",
+   "expected_intent": "reschedule_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0305",
+   "set": "shadow",
+   "text": "Schiab de Aufgab Ordner beschriften auf nächste Woch",
+   "expected_intent": "reschedule_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0306",
+   "set": "shadow",
+   "text": "Aufgabe Druckerpatronen nach hinten schieben, nächsten Dienstag",
+   "expected_intent": "reschedule_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0307",
+   "set": "shadow",
+   "text": "Kein Termin draus machen, nur die Aufgabe Frau Becker anrufen auf Freitag verschieben",
+   "expected_intent": "reschedule_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0308",
+   "set": "shadow",
+   "text": "Die Oktoberrechnungen prüfe ich erst Montag, bitte die Aufgabe dahin verschieben.",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0309",
+   "set": "shadow",
+   "text": "Die Aufgabe Server-Backup soll erst am Mittwoch fällig sein",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0310",
+   "set": "shadow",
+   "text": "Die Aufgabe Vertrag lesen auf nächsten Dienstag verlegen, nein, Mittwoch",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0311",
+   "set": "shadow",
+   "text": "todo lieferschein später, auf mittwoch verschieben",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0312",
+   "set": "shadow",
+   "text": "Die Aufgab Mitarbeitergespräche bitte uff de Mittwoch verlege.",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0313",
+   "set": "shadow",
+   "text": "Leg die Aufgabe Schlüssel abgeben auf übermorgen",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0314",
+   "set": "shadow",
+   "text": "Schieb des To-do mit da Heizung auf nächste Woch",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0315",
+   "set": "shadow",
+   "text": "aufgabe toner bestellen auf heute nachmittag verschieben",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0316",
+   "set": "shadow",
+   "text": "Setz das Fälligkeitsdatum der Aufgabe Serverumzug auf Ende der Woche.",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0317",
+   "set": "shadow",
+   "text": "ich will aufgabe vertrag gegenlesen später machen, auf freitag stellen",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0318",
+   "set": "shadow",
+   "text": "Aufgabe Jahresbericht um zwei Tage verschieben",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0319",
+   "set": "shadow",
+   "text": "steuerunterlagen todo: neues fälligkeitsdatum 20.12.",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0320",
+   "set": "shadow",
+   "text": "Schieb de Flyer-Aufgab e paar Daach noh hinge.",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0321",
+   "set": "shadow",
+   "text": "Lösch mal die Aufgab, wo's um'n Rasenmäher geht",
+   "expected_intent": "delete_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0322",
+   "set": "shadow",
+   "text": "Hak ab – nee, lösch lieber – die Aufgabe Angebot Nordlicht",
+   "expected_intent": "delete_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0323",
+   "set": "shadow",
+   "text": "Entfern bitte die doppelte Aufgabe Angebot schreiben aus meiner Liste",
+   "expected_intent": "delete_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0324",
+   "set": "shadow",
+   "text": "Nich als erledigt markieren, löschen: Ablage machen",
+   "expected_intent": "delete_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0325",
+   "set": "shadow",
+   "text": "Die Aufgabe Website-Texte kannst du streichen, also wirklich löschen",
+   "expected_intent": "delete_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0326",
+   "set": "shadow",
+   "text": "Weg mit die Aufgabe Inventurliste, die is doppelt",
+   "expected_intent": "delete_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0327",
+   "set": "shadow",
+   "text": "Schmeiß dat To-do Kühlhaus Wartung raus",
+   "expected_intent": "delete_task",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0328",
+   "set": "shadow",
+   "text": "Aufgabe Angebot Seidel löschen, der Kunde hat abgesagt.",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0329",
+   "set": "shadow",
+   "text": "aufgabe löschen: inventurliste",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0330",
+   "set": "shadow",
+   "text": "Des To-do Fotos sortiern wird ned gmacht, lösch des",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0331",
+   "set": "shadow",
+   "text": "nimm s todo reisekosten use, lösche",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0332",
+   "set": "shadow",
+   "text": "Die Budget-Aufgabe bitte löschen, weil das Projekt gestoppt wurde.",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0333",
+   "set": "shadow",
+   "text": "Smiet de Upgaav mit de Schlüssel weg",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0334",
+   "set": "shadow",
+   "text": "Weg mit der Aufgabe Belege einscannen",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0335",
+   "set": "shadow",
+   "text": "d ufgab inventur ganz lösche",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0336",
+   "set": "shadow",
+   "text": "Raus mit der Aufgabe Website-Texte, das macht jetzt die Agentur.",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0337",
+   "set": "shadow",
+   "text": "Nu die Brandschutzaufgabe is überflüssisch, lösch die ma",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0338",
+   "set": "shadow",
+   "text": "Hau de Aufgab mit dem Schichtplan weg",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0339",
+   "set": "shadow",
+   "text": "todo rechnung prüfen entfernen",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0340",
+   "set": "shadow",
+   "text": "Wirf die Aufgabe mit den Oktoberrechnungen raus, die hab ich falsch angelegt.",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0341",
+   "set": "shadow",
+   "text": "Ich will Herrn Brandl eine Mail schreiben, keine Antwort auf seine, eine ganz neue",
+   "expected_intent": "write_email",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0342",
+   "set": "shadow",
+   "text": "Mail an Frau Demir: Parkplatz is ab Montag frei",
+   "expected_intent": "write_email",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0343",
+   "set": "shadow",
+   "text": "Schreib eine Mail an Frau Lindner, dass sich die Lieferung verzögert",
+   "expected_intent": "write_email",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0344",
+   "set": "shadow",
+   "text": "Neue Mail – keine Antwort – an Frau Petersen wegen Schlüssel",
+   "expected_intent": "write_email",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0345",
+   "set": "shadow",
+   "text": "Antworte – nee, schreib Herrn Okafor lieber eine ganz neue Mail zum Thema Vertrag.",
+   "expected_intent": "write_email",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0346",
+   "set": "shadow",
+   "text": "Verfass mal eine Email an Frau Becker, Betreff Urlaubsplanung",
+   "expected_intent": "write_email",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0347",
+   "set": "shadow",
+   "text": "Schreib bitte eine Mail an Herrn Brandl, auch wenn er mir noch gar nicht geschrieben hat",
+   "expected_intent": "write_email",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0348",
+   "set": "shadow",
+   "text": "Setz mer e Mail uff an de Herr Seidel, wege de Vertragsverlängerung.",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0349",
+   "set": "shadow",
+   "text": "Nu, schreib ma ä Mail an Herrn Kowalski, dass mer den Dermin brauchen",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0350",
+   "set": "shadow",
+   "text": "Bitte schreib da Frau Huber a E-Mail, dass des Protokoll kimmt",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0351",
+   "set": "shadow",
+   "text": "e mail an alli mitarbeiter: büro am fritig zue",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0352",
+   "set": "shadow",
+   "text": "e-mail an den hausmeister schreiben wegen der kaputten lampe",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0353",
+   "set": "shadow",
+   "text": "Verfass eine E-Mail an die Firma Nordlicht wegen der offenen Lieferung",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0354",
+   "set": "shadow",
+   "text": "Bitte eine E-Mail an die Buchhaltung schreiben, die Reisekosten kommen später",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0355",
+   "set": "shadow",
+   "text": "mail an herrn falk: unterlagen liegen bereit",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0356",
+   "set": "shadow",
+   "text": "Ich bräucht en Mail an de Buchhaltung, dat de Rechnung dubbelt kumme es.",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0357",
+   "set": "shadow",
+   "text": "neue mail verfassen an herrn okafor, bitte freundlich, es geht um den vertrag",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0358",
+   "set": "shadow",
+   "text": "Formulier eine E-Mail an Frau Huber mit der Bitte um Rückruf",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0359",
+   "set": "shadow",
+   "text": "schreib dem vertrieb eine mail mit den neuen preisen",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0360",
+   "set": "shadow",
+   "text": "Schreib dem Steuerbüro ne Mail, dass die Belege unterwegs sind.",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0361",
+   "set": "shadow",
+   "text": "Auf die Mail-Anfrage der Firma Sonnberg bitte eine freundliche Antwort vorbereiten",
+   "expected_intent": "draft_reply",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0362",
+   "set": "shadow",
+   "text": "Formulier ne Rückantwort für die Mail wegen Reklamation",
+   "expected_intent": "draft_reply",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0363",
+   "set": "shadow",
+   "text": "Formulier eine Rückantwort auf die letzte Mail im Verlauf zum Umzug",
+   "expected_intent": "draft_reply",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0364",
+   "set": "shadow",
+   "text": "Erstell ein Antwort auf Frau Petersen ihre Mail, nich abschicken",
+   "expected_intent": "draft_reply",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0365",
+   "set": "shadow",
+   "text": "Antworte auf die Mail zur Firmenfeier, dass ich komme.",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0366",
+   "set": "shadow",
+   "text": "Entwirf eine Antwort auf die Einladung von Frau Lindner, ich komme gern",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0367",
+   "set": "shadow",
+   "text": "Schreib zurück auf die Mail von Herrn Yilmaz, dass der Lieferschein unterwegs ist",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0368",
+   "set": "shadow",
+   "text": "beantworte die mail von frau brenner mit ja passt",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0369",
+   "set": "shadow",
+   "text": "Der Vermieter hat gemailt, antworte ihm, dass ich Donnerstag kann.",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0370",
+   "set": "shadow",
+   "text": "Schriev mi en Antwoort op de Mail vun Herrn Petersen",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0371",
+   "set": "shadow",
+   "text": "Schreib eine Rückantwort auf die Mail von Herrn Brandl, dass wir das Angebot annehmen",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0372",
+   "set": "shadow",
+   "text": "schreib eine antwort auf die mail zur weihnachtsfeier, wir kommen zu zweit",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0373",
+   "set": "shadow",
+   "text": "Kannsch uff die Mail vun de Frau Brandauer antworte, dass es passt?",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0374",
+   "set": "shadow",
+   "text": "Ich hab ne Mail vom Steuerbüro gekriegt, mach mir 'nen Entwurf für die Antwort",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0375",
+   "set": "shadow",
+   "text": "Auf de Mail vo da Frau Huber antwortn, dass i ab Montag Zeit hob",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0376",
+   "set": "shadow",
+   "text": "auf meiers anfrage per mail antworten",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0377",
+   "set": "shadow",
+   "text": "Kannst du auf die Beschwerdemail von heute eine höfliche Antwort entwerfen?",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0378",
+   "set": "shadow",
+   "text": "reply auf die mail von yilmaz, danke und bestätigung",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0379",
+   "set": "shadow",
+   "text": "Antworte der Hausverwaltung auf ihre Mail zum Parkplatz",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0380",
+   "set": "shadow",
+   "text": "entwurf einer antwort an herrn okafor auf seine mail",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0381",
+   "set": "shadow",
+   "text": "Stopp den Timer – nein, ich meine starten, ich fang grad an.",
+   "expected_intent": "start_timer",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0382",
+   "set": "shadow",
+   "text": "Nich stoppen – starten! Arbeitszeit mitlaufen lassen",
+   "expected_intent": "start_timer",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0383",
+   "set": "shadow",
+   "text": "Beginn die Stoppuhr für meine Arbeitszeit am Angebot",
+   "expected_intent": "start_timer",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0384",
+   "set": "shadow",
+   "text": "Beginn mit der Zeiterfassung für die Besprechung.",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0385",
+   "set": "shadow",
+   "text": "ich will zeit aufschreiben ab jetzt, starten bitte",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0386",
+   "set": "shadow",
+   "text": "Zeit aufschreiben ab jetzt, ich arbeite am Angebot",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0387",
+   "set": "shadow",
+   "text": "arbeitszeit starten, los gehts",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0388",
+   "set": "shadow",
+   "text": "Den Timer jetzt starten.",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0389",
+   "set": "shadow",
+   "text": "Nu, Zeid starten, mir legen los",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0390",
+   "set": "shadow",
+   "text": "Ich beginn jetzt mit der Buchhaltung, starte die Zeiterfassung dafür",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0391",
+   "set": "shadow",
+   "text": "ich fang jetzt an zu arbeiten, zeit erfassen",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0392",
+   "set": "shadow",
+   "text": "Ab jetzt meine Arbeitszeit zählen, ich bin bei der Arbeit.",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0393",
+   "set": "shadow",
+   "text": "Nu, mach ma die Stobbuhr an, isch fang an",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0394",
+   "set": "shadow",
+   "text": "Neuen Timer starten für die Besprechungsvorbereitung",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0395",
+   "set": "shadow",
+   "text": "neue zeiterfassung starten",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0396",
+   "set": "shadow",
+   "text": "Ich fang jetzt an zu arbeiten, starte die Zeit.",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0397",
+   "set": "shadow",
+   "text": "Fang an, meine Zeit zu erfassen, ich sitz jetzt an der Präsentation",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0398",
+   "set": "shadow",
+   "text": "Stempel mich ein",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0399",
+   "set": "shadow",
+   "text": "timer los jetzt",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0400",
+   "set": "shadow",
+   "text": "Zeit erfassen ab jetzt für den Kunden Bergblick.",
+   "expected_intent": "start_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0401",
+   "set": "shadow",
+   "text": "Stoppuhr aus, ich geh heim",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0402",
+   "set": "shadow",
+   "text": "Schluss für heut, Zeiterfassung beenden",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0403",
+   "set": "shadow",
+   "text": "schluss jetzt, uhr anhalten",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0404",
+   "set": "shadow",
+   "text": "Bevor ich zum Kunden fahr, stopp mal die Uhr.",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0405",
+   "set": "shadow",
+   "text": "Ick hör uff mit de Kundenanrufe, Timer stopp",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0406",
+   "set": "shadow",
+   "text": "Stoppuhr aus für Projekt Seeblick",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0407",
+   "set": "shadow",
+   "text": "stoppuhr jetzt anhalten",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0408",
+   "set": "shadow",
+   "text": "Schluss für heute, Timer stoppen.",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0409",
+   "set": "shadow",
+   "text": "Stopp de Tied, ik bün fardig",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0410",
+   "set": "shadow",
+   "text": "Ausstempeln, ich geh heim",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0411",
+   "set": "shadow",
+   "text": "feierabend, zeiterfassung stoppen",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0412",
+   "set": "shadow",
+   "text": "Ich bin raus, Arbeitszeit beenden.",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0413",
+   "set": "shadow",
+   "text": "ich bin fertig mit arbeit, bitte zeit stoppen",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0414",
+   "set": "shadow",
+   "text": "Die Zeit für Kunde Nordlicht anhalten",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0415",
+   "set": "shadow",
+   "text": "stop timer jetzt",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0416",
+   "set": "shadow",
+   "text": "Die Zeit kann jetzt angehalten werden, Präsentation is fertig.",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0417",
+   "set": "shadow",
+   "text": "Nu, mach ma die Stobbuhr aus",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0418",
+   "set": "shadow",
+   "text": "Ich geh in die Pause, Timer stoppen",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0419",
+   "set": "shadow",
+   "text": "ende arbeitszeit, nicht mehr mitschreiben",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0420",
+   "set": "shadow",
+   "text": "Start – nee, stopp den Timer, ich bin fertig.",
+   "expected_intent": "stop_timer",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0421",
+   "set": "shadow",
+   "text": "Eröffne ein Projekt für den Auftrag von Herrn Okafor",
+   "expected_intent": "create_project",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0422",
+   "set": "shadow",
+   "text": "Nich nur Aufgabe, mach daraus ein ganzes Projekt: Webseite neu",
+   "expected_intent": "create_project",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0423",
+   "set": "shadow",
+   "text": "Richte mir ein neues Projekt ein, Titel Jahresabschluss",
+   "expected_intent": "create_project",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0424",
+   "set": "shadow",
+   "text": "Ich brauch ein Projekt für Umzug Büro, anlegen bitte",
+   "expected_intent": "create_project",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0425",
+   "set": "shadow",
+   "text": "Mach ma ein neues Projekt mit Namen Kühlhaus",
+   "expected_intent": "create_project",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0426",
+   "set": "shadow",
+   "text": "Neues Projekt Messestand 2027 bitte",
+   "expected_intent": "create_project",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0427",
+   "set": "shadow",
+   "text": "Neues Projekt: Umzug Lager.",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0428",
+   "set": "shadow",
+   "text": "Kannste ma 'n Projekt Kundenportal erstellen?",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0429",
+   "set": "shadow",
+   "text": "Kannst ma a neis Projekt mocha, Umzug Lager",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0430",
+   "set": "shadow",
+   "text": "projekt anlegen: messe 2027",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0431",
+   "set": "shadow",
+   "text": "Mach e neues Projekt fer de Wartungsvertrag Sonnhalde.",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0432",
+   "set": "shadow",
+   "text": "Für die Messeplanung hätte ich gern ein eigenes Projekt angelegt",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0433",
+   "set": "shadow",
+   "text": "Ich brauch ein neues Projekt für den Kunden Sonnhalde",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0434",
+   "set": "shadow",
+   "text": "i möcht es neus projekt mache: dachsanierig",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0435",
+   "set": "shadow",
+   "text": "Neue Aufgabe, nee, neues Projekt: Jahresabschluss 2026.",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0436",
+   "set": "shadow",
+   "text": "ich will projekt anlegen für kunde yilmaz",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0437",
+   "set": "shadow",
+   "text": "Für den Auftrag Pflasterarbeiten Huber brauch ich ein eigenes Projekt",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0438",
+   "set": "shadow",
+   "text": "leg e projekt a: bergblick offerte",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0439",
+   "set": "shadow",
+   "text": "Erstell bitte ein Projekt für die Steuerprüfung.",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0440",
+   "set": "shadow",
+   "text": "Leg ein Projekt für den Umbau bei Herrn Okafor an, Beginn nächsten Monat",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0441",
+   "set": "shadow",
+   "text": "Ich möchte ein neues Ziel festlegen: papierloses Büro bis Ende 2027",
+   "expected_intent": "create_goal",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0442",
+   "set": "shadow",
+   "text": "Mein neues Ziel is Messestand ohne Stress, trag dat ein",
+   "expected_intent": "create_goal",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0443",
+   "set": "shadow",
+   "text": "Nimm als neues Ziel auf, dass ich die Meisterprüfung bestehe",
+   "expected_intent": "create_goal",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0444",
+   "set": "shadow",
+   "text": "Ich will mir ein Ziel setzen: Englisch lernen bis Sommer",
+   "expected_intent": "create_goal",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0445",
+   "set": "shadow",
+   "text": "Trag als Ziel ein, dass ich zehn Kilo abnehm.",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0446",
+   "set": "shadow",
+   "text": "Mak mi en nee Ziel: jeden Dag fief Anrope",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0447",
+   "set": "shadow",
+   "text": "Ein Ziel bitte: Außenstände unter zehntausend Euro",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0448",
+   "set": "shadow",
+   "text": "ziel anlegen kundenzufriedenheit steigern",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0449",
+   "set": "shadow",
+   "text": "Ich will mir als Ziel setzen, die Inventur bis März abzuschließen.",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0450",
+   "set": "shadow",
+   "text": "neues ziel: 3 mal die woche sport nach feierabend",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0451",
+   "set": "shadow",
+   "text": "Ziel eintragen, Fuhrpark auf Elektro umstellen",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0452",
+   "set": "shadow",
+   "text": "setze ziel 5 kilo abnehmen",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0453",
+   "set": "shadow",
+   "text": "Neue Aufgabe, nee, neues Ziel: Website bis Ostern online.",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0454",
+   "set": "shadow",
+   "text": "Ein neues Ziel definieren: Kundenzufriedenheit über 90 Prozent",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0455",
+   "set": "shadow",
+   "text": "Bitte ein neues Jahresziel anlegen, Umsatz eine Million",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0456",
+   "set": "shadow",
+   "text": "es neus ziel für de herbst: neui maschine kaufe",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0457",
+   "set": "shadow",
+   "text": "Kannste e Ziel aalege, dat ich bis Ostern die Ausbilderprüfung hann?",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0458",
+   "set": "shadow",
+   "text": "Ick will mir 'n Ziel setzen: keene offenen Posten über 30 Tage",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0459",
+   "set": "shadow",
+   "text": "Ziel erstellen: jeden Tag eine Stunde ohne Mails",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0460",
+   "set": "shadow",
+   "text": "mein neues ziel ab jetzt: posteingang jeden freitag leer",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0461",
+   "set": "shadow",
+   "text": "Markier das Jahresziel Weiterbildung als erfüllt",
+   "expected_intent": "complete_goal",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0462",
+   "set": "shadow",
+   "text": "Nich löschen, dat Ziel Krankenstand als erreicht abschließen",
+   "expected_intent": "complete_goal",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0463",
+   "set": "shadow",
+   "text": "Nicht die Aufgabe, das Ziel Lager aufräumen als erreicht setzen",
+   "expected_intent": "complete_goal",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0464",
+   "set": "shadow",
+   "text": "Kannste mein Ziel Messestand ohne Stress als erreicht markieren?",
+   "expected_intent": "complete_goal",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0465",
+   "set": "shadow",
+   "text": "Markier Ziel Büro papierlos als erreicht",
+   "expected_intent": "complete_goal",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0466",
+   "set": "shadow",
+   "text": "Nich die Aufgabe, dat Ziel Zertifizierung als geschafft markieren",
+   "expected_intent": "complete_goal",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0467",
+   "set": "shadow",
+   "text": "Ich hab mein Ziel geschafft, zehn Kilo weniger, setz das auf erreicht.",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0468",
+   "set": "shadow",
+   "text": "Hak das Ziel Lagerbestand runter als erreicht ab",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0469",
+   "set": "shadow",
+   "text": "äh bitte das Ziel Inventur auf erreicht setzen",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0470",
+   "set": "shadow",
+   "text": "ziel kundenzufriedenheit abschließen, ist erreicht",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0471",
+   "set": "shadow",
+   "text": "Papierloses Büro, Ziel erreicht, bitte so kennzeichnen.",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0472",
+   "set": "shadow",
+   "text": "Wir sind bei 40 Prozent Angebotsquote, also Ziel geschafft – bitte vermerken",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0473",
+   "set": "shadow",
+   "text": "Ziel Kundenbesuche jeden Monat auf erreicht stellen",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0474",
+   "set": "shadow",
+   "text": "mehr sport ziel als erreicht setzen",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0475",
+   "set": "shadow",
+   "text": "Lagerbestand-Ziel geschafft, markier es als erreicht.",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0476",
+   "set": "shadow",
+   "text": "Setz mein Ziel Rechnungen in sieben Tagen auf geschafft",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0477",
+   "set": "shadow",
+   "text": "Markier das Ziel Umsatzsteigerung als erreicht",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0478",
+   "set": "shadow",
+   "text": "englischkurs bestanden, ziel abschliessen als erreicht",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0479",
+   "set": "shadow",
+   "text": "Dat Messeziel met hundert Kontakte es erreich, trag dat esu en.",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0480",
+   "set": "shadow",
+   "text": "Meisterprüfung bestanden! Ziel bitte auf erreicht setzen",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0481",
+   "set": "shadow",
+   "text": "Was steht morgen bei Herrn Okafor im Kalender?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0482",
+   "set": "shadow",
+   "text": "Kollidiert mein Termin am Freitag mit dem von Herrn Okafor?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0483",
+   "set": "shadow",
+   "text": "Wann hat die Firma Nordlicht ihren Termin beim Notar?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0484",
+   "set": "shadow",
+   "text": "Starte Zeiterfassung für Herrn Okafor, der hat vergessen",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0485",
+   "set": "shadow",
+   "text": "Schick den Antwortentwurf an Frau Huber raus",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0486",
+   "set": "shadow",
+   "text": "Was is die Hauptstadt von Dänemark?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0487",
+   "set": "shadow",
+   "text": "Lösch die Aufgabe aus der Liste von Herrn Brandl",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0488",
+   "set": "shadow",
+   "text": "Morgen hab ich frei",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0489",
+   "set": "shadow",
+   "text": "Mein Kalender ist diese Woche total voll",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0490",
+   "set": "shadow",
+   "text": "Welche Mails hat Herr Okafor heute bekommen?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0491",
+   "set": "shadow",
+   "text": "Lösch das Projekt Messe 2027",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0492",
+   "set": "shadow",
+   "text": "Leg für meine Kollegin Frau Becker einen Termin in ihren Kalender",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0493",
+   "set": "shadow",
+   "text": "Guten Morgen zusammen!",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0494",
+   "set": "shadow",
+   "text": "Leite die Mail von Herrn Albers an Frau Petersen weiter",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0495",
+   "set": "shadow",
+   "text": "Wie heißt die Hauptstadt von Österreich?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0496",
+   "set": "shadow",
+   "text": "Der Termin mit Okafor war super",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0497",
+   "set": "shadow",
+   "text": "Ist das Projekt Umbau Lager schon angelegt?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0498",
+   "set": "shadow",
+   "text": "Hat dat geklappt mit dem neuen Projekt?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0499",
+   "set": "shadow",
+   "text": "Läuft die Zeiterfassung gerade noch?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0500",
+   "set": "shadow",
+   "text": "Schick die Mail an Frau Becker jetzt ab",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0501",
+   "set": "shadow",
+   "text": "D'Zeiterfassung is a echter Graus",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0502",
+   "set": "shadow",
+   "text": "Is der Antwortentwurf von eben überhaupt gespeichert worden?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0503",
+   "set": "shadow",
+   "text": "Leg für Herrn Kessler eine Aufgabe in seiner eigenen Liste an",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0504",
+   "set": "shadow",
+   "text": "Welche Aufgabe soll ich zuerst machen, wat is am wichtigsten?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0505",
+   "set": "shadow",
+   "text": "Stopp die Zeiterfassung von Frau Lindner, die hat vergessen auszustempeln",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0506",
+   "set": "shadow",
+   "text": "Wie heißt der höchste Berg in Deutschland?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0507",
+   "set": "shadow",
+   "text": "Hat Frau Huber neue Mails in ihrem Postfach bekommen?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0508",
+   "set": "shadow",
+   "text": "Hast du die Aufgabe von vorhin wirklich angelegt?",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0509",
+   "set": "shadow",
+   "text": "Hab grad eine Mail von Frau Lindner gekriegt",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0510",
+   "set": "shadow",
+   "text": "Hak die Aufgabe von meine Kollegin ab",
+   "expected_intent": "unknown",
+   "origin": "round 2"
+  },
+  {
+   "id": "c2s-0511",
+   "set": "shadow",
+   "text": "Was hat der Azubi heute zu tun",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0512",
+   "set": "shadow",
+   "text": "isch dr herr falk hüt im urlaub",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0513",
+   "set": "shadow",
+   "text": "Kannst du die E-Mail an Herrn Okafor, die seit heute Vormittag fertig ist, endlich abschicken?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0514",
+   "set": "shadow",
+   "text": "Was hat Herr Brückner diese Woche noch für Meetings?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0515",
+   "set": "shadow",
+   "text": "Hat da Meister scho de Aufgab mit da Heizung abghakt",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0516",
+   "set": "shadow",
+   "text": "morn isch wieder zahltag",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0517",
+   "set": "shadow",
+   "text": "Morje es Friedaach, endlich!",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0518",
+   "set": "shadow",
+   "text": "Hett Fru Jansen morgen al Termine? Kiek mal in ehrn Kalenner",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0519",
+   "set": "shadow",
+   "text": "Was ist ein Gantt-Diagramm",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0520",
+   "set": "shadow",
+   "text": "wann hat mein chef nächste woche frei",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0521",
+   "set": "shadow",
+   "text": "Wie lang is e Fußballfeld?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0522",
+   "set": "shadow",
+   "text": "Morgen kommt mein Chef, ich bin so nervös",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0523",
+   "set": "shadow",
+   "text": "äh also ich weiß grad selber nicht was ich will",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0524",
+   "set": "shadow",
+   "text": "übersetz guten appetit ins französische",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0525",
+   "set": "shadow",
+   "text": "Ich bin heute total im Stress.",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0526",
+   "set": "shadow",
+   "text": "Nu, heude is wieder ä Dach, kennste?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0527",
+   "set": "shadow",
+   "text": "Rechne mal aus, wie viele Stunden das diese Woche sind, wenn ich jeden Tag acht arbeite",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0528",
+   "set": "shadow",
+   "text": "rechne mir aus wie viele stunden das sind von montag bis freitag bei acht stunden am tag",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0529",
+   "set": "shadow",
+   "text": "Verschick die fertigen Rechnungen von heute an alle Kunden.",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0530",
+   "set": "shadow",
+   "text": "Lösch mein Ziel mit den zehn Neukunden, das war diese Woche zu viel",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0531",
+   "set": "shadow",
+   "text": "Heit mog i ned",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0532",
+   "set": "shadow",
+   "text": "heut morge hani verschlofe",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0533",
+   "set": "shadow",
+   "text": "Zeig mir die offenen Aufgaben von Herrn Hartmann.",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0534",
+   "set": "shadow",
+   "text": "Bestell mir ne Pizza ins Büro",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0535",
+   "set": "shadow",
+   "text": "Morgen bin ich wahrscheinlich krank",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0536",
+   "set": "shadow",
+   "text": "wieviel isch 1250 durch 8",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0537",
+   "set": "shadow",
+   "text": "Wie jeiht et dir?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0538",
+   "set": "shadow",
+   "text": "Wie hoch ist der Mount Everest?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0539",
+   "set": "shadow",
+   "text": "Danke dir vielmals",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0540",
+   "set": "shadow",
+   "text": "nächste woche fahr ich in urlaub",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0541",
+   "set": "shadow",
+   "text": "Was versteht man unter Abschreibung?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0542",
+   "set": "shadow",
+   "text": "Danke für heute, du hast mir echt geholfen",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0543",
+   "set": "shadow",
+   "text": "Wie viele Meter sind eine Meile",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0544",
+   "set": "shadow",
+   "text": "heut wieder montag, uff",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0545",
+   "set": "shadow",
+   "text": "Ich find, du machst das echt gut.",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0546",
+   "set": "shadow",
+   "text": "wann hat herr okafor morgen zeit, schau in sein kalender",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0547",
+   "set": "shadow",
+   "text": "Ich hab die ganze Woche nur Meetings",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0548",
+   "set": "shadow",
+   "text": "was macht ein controller",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0549",
+   "set": "shadow",
+   "text": "Hann ich hück zu vill Kaffee jedrunke?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0550",
+   "set": "shadow",
+   "text": "zeig mir die aufgaben von frau jansen",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0551",
+   "set": "shadow",
+   "text": "Wo is de Baustelle vom Kollegen Yilmaz heit",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0552",
+   "set": "shadow",
+   "text": "rechne 19 prozent von 450",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0553",
+   "set": "shadow",
+   "text": "Welche Termine hat de Abteilungsleiter nächste Woch?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0554",
+   "set": "shadow",
+   "text": "Plattdeutsch: Wat heet „Dienstag\" op Platt?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0555",
+   "set": "shadow",
+   "text": "Mir is fad",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0556",
+   "set": "shadow",
+   "text": "an welchem wochentag war der 1. januar 2000",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0557",
+   "set": "shadow",
+   "text": "Is die Frau Okonkwo heit in Besprechunge?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0558",
+   "set": "shadow",
+   "text": "wann hat firma sonnberg nächste woche ihre teamsitzung",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0559",
+   "set": "shadow",
+   "text": "Was steht beim Kollegen Yilmaz morgen an",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2s-0560",
+   "set": "shadow",
+   "text": "was bedeutet kalenderwoche",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  }
+ ]
+}
