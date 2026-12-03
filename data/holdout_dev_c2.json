@@ -1,0 +1,1723 @@
+{
+ "contract": 2,
+ "complete": false,
+ "kind": "development set for research; never an acceptance set, never training data",
+ "description": "Drawn from the contract 2 reserve: not used in the acceptance sets, outside the cosine limit 0.85 of everything known. Writers and assigners were the same language model; absolute accuracy on it is internal, not independent. Intents with fewer sentences than the quota are named in research/results/EXP-100_devset_report.json; read their accuracy with that in mind.",
+ "items": [
+  {
+   "id": "c2d-0001",
+   "set": "dev",
+   "text": "Hatte ich letzte Woche ein Meeting zum Thema Umzug?",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0002",
+   "set": "dev",
+   "text": "Wann is dat Projektmeeting, ich glaub dat war irgendwann im Dezember.",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0003",
+   "set": "dev",
+   "text": "Gibt es einen Termin, bei dem Frau Albrecht zu Besuch kommt, irgendwann im Dezember?",
+   "expected_intent": "appointments_search",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0004",
+   "set": "dev",
+   "text": "wann isch d sitzig mit dr firma nordlicht",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0005",
+   "set": "dev",
+   "text": "Such nach Terminen mit dem Wort Wartung im ganzen nächsten Quartal.",
+   "expected_intent": "appointments_search",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0006",
+   "set": "dev",
+   "text": "Alle Besprechungen mit dem Architekten seit September",
+   "expected_intent": "appointments_search",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0007",
+   "set": "dev",
+   "text": "Zeig mir alle Termine, die ich nächsten Freitag habe.",
+   "expected_intent": "appointments_search",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0008",
+   "set": "dev",
+   "text": "Steht bei mir irgendwo ein Termin mit dem Wort Messe?",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0009",
+   "set": "dev",
+   "text": "Wo war nochmal der Workshop im Februar, ich find den Kalendereintrag nicht.",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0010",
+   "set": "dev",
+   "text": "such mal meine termine mit herrn okafor",
+   "expected_intent": "appointments_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0011",
+   "set": "dev",
+   "text": "Liegt heute Nachmittag ein Gespräch mit der Personalabteilung im Kalender?",
+   "expected_intent": "appointments_today",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0012",
+   "set": "dev",
+   "text": "Nenn mir bitte die Orte aller meiner heutigen Termine, ich muss die Route festlegen.",
+   "expected_intent": "appointments_today",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0013",
+   "set": "dev",
+   "text": "Kannst du mir heute die Zeiten aller Videokonferenzen auflisten, damit ich meinen Laptop früh genug lade?",
+   "expected_intent": "appointments_today",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0014",
+   "set": "dev",
+   "text": "Zeig die heutigen Kundentermine, sortiert nach Uhrzeit, damit ich die Anfahrt planen kann",
+   "expected_intent": "appointments_today",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0015",
+   "set": "dev",
+   "text": "Bei welchem Kunden bin ich heute um vierzehn Uhr, ich finde den Namen nicht mehr",
+   "expected_intent": "appointments_today",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0016",
+   "set": "dev",
+   "text": "Lauf mir bitte einmal die heutigen Termine durch, ich war eine Woche krank und habe den Überblick verloren.",
+   "expected_intent": "appointments_today",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0017",
+   "set": "dev",
+   "text": "Gibt es heute Termine, die ich mit meinem Kollegen aus der Buchhaltung zusammen habe?",
+   "expected_intent": "appointments_today",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0018",
+   "set": "dev",
+   "text": "Sind heute Außentermine drin, damit ich das Auto vollgetankt mitnehme?",
+   "expected_intent": "appointments_today",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0019",
+   "set": "dev",
+   "text": "Gib mir bitte alle Termine von heute, die mit dem Umbau der Werkhalle zu tun haben.",
+   "expected_intent": "appointments_today",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0020",
+   "set": "dev",
+   "text": "Termine heute, aber nur die, die länger als eine Stunde gehen",
+   "expected_intent": "appointments_today",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0021",
+   "set": "dev",
+   "text": "Wann is morgen mein erster Termin, Servus?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 5"
+  },
+  {
+   "id": "c2d-0022",
+   "set": "dev",
+   "text": "Morgen schon verplant, termintechnisch gesehen?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 5"
+  },
+  {
+   "id": "c2d-0023",
+   "set": "dev",
+   "text": "Setz des Ziel drei neue Projekte auf erfüllt, hamma gschafft",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0024",
+   "set": "dev",
+   "text": "Ziel Krankheitstage halbieren – erreicht, bitte so eintragen",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0025",
+   "set": "dev",
+   "text": "Markiere als erreicht: Website bis Oktober online bringen.",
+   "expected_intent": "complete_goal",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0026",
+   "set": "dev",
+   "text": "Trage ein, dass wir das Ziel Neubau Werkhalle fertigstellen erfüllt haben.",
+   "expected_intent": "complete_goal",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0027",
+   "set": "dev",
+   "text": "Ich hann die Ausbilderprüfung bestanden, setz dat Ziel op erreich.",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0028",
+   "set": "dev",
+   "text": "Mark das Ziel Angebotsquote als erreicht",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0029",
+   "set": "dev",
+   "text": "Ziel Website online abhaken, hamma gschafft",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0030",
+   "set": "dev",
+   "text": "Schließ das Ziel Schulung Datenschutz ab, ist erreicht",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0031",
+   "set": "dev",
+   "text": "Das Jahresziel Umsatz is geknackt, kannst du's als erreicht setzen?",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0032",
+   "set": "dev",
+   "text": "Bitte das Ziel Antwortzeit als erfüllt markieren",
+   "expected_intent": "complete_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0033",
+   "set": "dev",
+   "text": "Des To-do mit de Druckerpatronen is erledigt, hak's ab",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0034",
+   "set": "dev",
+   "text": "aufgabe inventur fertig markieren",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0035",
+   "set": "dev",
+   "text": "ich habe aufgabe präsentation gemacht, bitte als fertig markieren",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0036",
+   "set": "dev",
+   "text": "Ich habe das Protokoll fertig geschrieben, ist die Aufgabe damit erledigt, bitte entsprechend eintragen.",
+   "expected_intent": "complete_task",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0037",
+   "set": "dev",
+   "text": "Die Aufgabe Kasse prüfen ist erledigt, bitte als erledigt eintragen.",
+   "expected_intent": "complete_task",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0038",
+   "set": "dev",
+   "text": "hab den dienstwagen zur inspektion gebracht, aufgabe ist erledigt",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0039",
+   "set": "dev",
+   "text": "Die Steuerunterlagen hab ich zusammengesucht, bitte die Aufgabe als erledigt markieren.",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0040",
+   "set": "dev",
+   "text": "Ich bin mit der Aufgabe Telefonanlage prüfen durch, bitte als erledigt markieren.",
+   "expected_intent": "complete_task",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0041",
+   "set": "dev",
+   "text": "Website-Texte sind korrigiert, die Aufgabe kann zu.",
+   "expected_intent": "complete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0042",
+   "set": "dev",
+   "text": "Ich möchte die Aufgabe Briefmarken kaufen abhaken, weil ich sie heute erledigt habe.",
+   "expected_intent": "complete_task",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0043",
+   "set": "dev",
+   "text": "Leg bitte einen Termin an: Zahnreinigung am Dienstag um sieben Uhr dreißig.",
+   "expected_intent": "create_appointment",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0044",
+   "set": "dev",
+   "text": "Notiere im Kalender den Termin beim Notar am Dienstag den achten um vierzehn Uhr.",
+   "expected_intent": "create_appointment",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0045",
+   "set": "dev",
+   "text": "Neuer Termin: Elterngespräch mit Frau Winkler am Mittwoch um neunzehn Uhr",
+   "expected_intent": "create_appointment",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0046",
+   "set": "dev",
+   "text": "ich muss nächste woche zum steuerberater, trag das mal als termin für dienstag 10 uhr ein",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0047",
+   "set": "dev",
+   "text": "Trag am vierzehnten Januar um halb zehn einen Termin mit der Steuerberaterin Frau Kranich ein, Dauer eine Stunde.",
+   "expected_intent": "create_appointment",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0048",
+   "set": "dev",
+   "text": "neuer termin: videocall mit herrn okafor, dienstag 16 uhr, 30 minuten",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0049",
+   "set": "dev",
+   "text": "Trag den Betriebsausflug am zwölften Juni als ganztägigen Termin ein.",
+   "expected_intent": "create_appointment",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0050",
+   "set": "dev",
+   "text": "Ich brauche einen Eintrag für die Mitarbeiterschulung Brandschutz am Freitag um zehn im Besprechungsraum.",
+   "expected_intent": "create_appointment",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0051",
+   "set": "dev",
+   "text": "kannst du mir für freitag ein gespräch mit frau brenner eintragen",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0052",
+   "set": "dev",
+   "text": "Trag mer emol e Besprechung fer Mittwoch ei.",
+   "expected_intent": "create_appointment",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0053",
+   "set": "dev",
+   "text": "Leg e Ziel fer uns aa, mir wolle uff de Messe 2027 hunnert Kontakte mache.",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0054",
+   "set": "dev",
+   "text": "Mein neues Ziel ist, die Überstunden abzubauen, trag das als Ziel ein",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0055",
+   "set": "dev",
+   "text": "ziel anlegen 50 angebote im dezember",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0056",
+   "set": "dev",
+   "text": "setz ein ziel: keine überfälligen aufgaben mehr",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0057",
+   "set": "dev",
+   "text": "Leg ma a Ziel o: zehn Kilo abnehma bis Ostern",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0058",
+   "set": "dev",
+   "text": "ich möchte als ziel festlegen dass ich mehr delegiere",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0059",
+   "set": "dev",
+   "text": "Nu, mir brauchen ä Ziel: Lagerbestand um ä Viertel runter",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0060",
+   "set": "dev",
+   "text": "Kannste mir 'n Ziel einrichten, 20 Bewertungen bis Ostern?",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0061",
+   "set": "dev",
+   "text": "erstell ein neues ziel für das quartal",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0062",
+   "set": "dev",
+   "text": "Mach e Ziel draus: Zertifizierung bis Sommer.",
+   "expected_intent": "create_goal",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0063",
+   "set": "dev",
+   "text": "Mak mi en nee Projekt: Hofsanierung",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0064",
+   "set": "dev",
+   "text": "erstell ein projekt umbau büro",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0065",
+   "set": "dev",
+   "text": "Mer starte jetz dat Projek Hauszeitung, leg dat ens aan.",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0066",
+   "set": "dev",
+   "text": "neues projekt badrenovierung okafor",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0067",
+   "set": "dev",
+   "text": "Eröffne das Projekt Dachsanierung Familie Winkler mit Startdatum erster März.",
+   "expected_intent": "create_project",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0068",
+   "set": "dev",
+   "text": "Neis Projekt: Fassade Lindner",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0069",
+   "set": "dev",
+   "text": "Ich brauche ein Projekt Betriebsfeier im Sommer mit allen Aufgaben dazu, leg es an.",
+   "expected_intent": "create_project",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0070",
+   "set": "dev",
+   "text": "Ick will 'n neuet Projekt haben, Sommerfest",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0071",
+   "set": "dev",
+   "text": "Neues Projekt bitte: Einführung der neuen Telefonanlage.",
+   "expected_intent": "create_project",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0072",
+   "set": "dev",
+   "text": "leg ein neues projekt website relaunch an",
+   "expected_intent": "create_project",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0073",
+   "set": "dev",
+   "text": "Leg mir ne Aufgabe an: Brandschutzordnung aushängen, bis nächste Woche",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0074",
+   "set": "dev",
+   "text": "Erstelle eine Aufgabe: Zählerstand im Keller ablesen und dem Vermieter melden, bis Freitag.",
+   "expected_intent": "create_task",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0075",
+   "set": "dev",
+   "text": "Schreib mir auf, dass ich Frau Lindner zurückrufen muss",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0076",
+   "set": "dev",
+   "text": "aufgabe erstellen website texte korrigieren fällig ende monat",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0077",
+   "set": "dev",
+   "text": "schreib auf die todo liste frau lindner zurückrufen",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0078",
+   "set": "dev",
+   "text": "Füge eine Aufgabe hinzu, bei der ich den Brandschutzordner prüfe.",
+   "expected_intent": "create_task",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0079",
+   "set": "dev",
+   "text": "i muss no d reisekosten abrechne, mach mer do e ufgab",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0080",
+   "set": "dev",
+   "text": "Leg mir eine Aufgabe an, die Rechnung von Nordlicht prüfen",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0081",
+   "set": "dev",
+   "text": "neue aufgabe angebot schreiben",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0082",
+   "set": "dev",
+   "text": "Ich brauch eine neue Aufgabe, Inventur vorbereiten, Fälligkeit nächsten Mittwoch",
+   "expected_intent": "create_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0083",
+   "set": "dev",
+   "text": "Gib mir den Überblick über heute, und zwar bitte ohne dass ich sagen muss, was genau.",
+   "expected_intent": "daily_agenda",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2d-0084",
+   "set": "dev",
+   "text": "aufgabe sonnenhof nachfassen löschen, kunde ist abgesprungen",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0085",
+   "set": "dev",
+   "text": "Die Aufgab Jahresabschluss is doppelt drin, lösch eine devun.",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0086",
+   "set": "dev",
+   "text": "äh lösch mal die letzte Aufgabe, die ich angelegt hab",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0087",
+   "set": "dev",
+   "text": "Räum die Aufgabe Kundenkartei aufräumen weg, sie wird nicht mehr gebraucht.",
+   "expected_intent": "delete_task",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0088",
+   "set": "dev",
+   "text": "steuerunterlagen todo löschen, war doppelt angelegt",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0089",
+   "set": "dev",
+   "text": "Die Aufgabe Fahrtenbuch Oktober bitte komplett löschen, ich habe sie versehentlich zweimal angelegt.",
+   "expected_intent": "delete_task",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0090",
+   "set": "dev",
+   "text": "Aufgabe Kundenliste entfernen",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0091",
+   "set": "dev",
+   "text": "todo dienstwagen entfernen",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0092",
+   "set": "dev",
+   "text": "Schmieß dat To-do met dem Drucker russ.",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0093",
+   "set": "dev",
+   "text": "Streich die Aufgabe Kowalski anrufen ersatzlos",
+   "expected_intent": "delete_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0094",
+   "set": "dev",
+   "text": "uf d mail vom steuerbüro falk zruggschriibe",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0095",
+   "set": "dev",
+   "text": "Verfasse einen Entwurf als Antwort auf die Mail vom Architekten zur Terminverschiebung.",
+   "expected_intent": "draft_reply",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0096",
+   "set": "dev",
+   "text": "Antwort an den Steuerberater formulieren, auf seine Mail von gestern",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0097",
+   "set": "dev",
+   "text": "Auf die Mail vom Chef antworten, dass ich das übernehme",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0098",
+   "set": "dev",
+   "text": "Bevor ich ins Wochenende geh, entwirf mir noch ne Antwort auf die Mail vom Steuerbüro.",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0099",
+   "set": "dev",
+   "text": "Antworte auf die neueste Mail, äh, mit Danke und bis bald",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0100",
+   "set": "dev",
+   "text": "Entwirf eine freundliche Absage auf die Anfrage von Frau Kranich zum Beratungstermin.",
+   "expected_intent": "draft_reply",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0101",
+   "set": "dev",
+   "text": "Mach mer en Antwort op dä Kundenmail vun hück morje.",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0102",
+   "set": "dev",
+   "text": "Kannst du auf die Reklamationsmail von der Firma Sonnhalde eine Antwort vorbereiten",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0103",
+   "set": "dev",
+   "text": "Antwort auf die Rechnungsmail von Sonnberg entwerfen: Wir prüfen das noch",
+   "expected_intent": "draft_reply",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0104",
+   "set": "dev",
+   "text": "Was is der Stand in der Mail-Diskussion mit Herrn Okafor, kurz zusammengefasst?",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0105",
+   "set": "dev",
+   "text": "mach mir n kurzen abriss vom mailverlauf mit herrn weber",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0106",
+   "set": "dev",
+   "text": "was stoht im ganze mailverlauf zum thema kündigung, zämmegfasst",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0107",
+   "set": "dev",
+   "text": "worum gings in dem email thread mit nordlicht",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0108",
+   "set": "dev",
+   "text": "Worum geht es in der langen Korrespondenz mit der Hausverwaltung über den Wasserschaden im Keller?",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0109",
+   "set": "dev",
+   "text": "was isch bi dem mailverlauf mit em herr okafor usecho",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0110",
+   "set": "dev",
+   "text": "Fasse den Verlauf mit der Bank zur Kreditverlängerung zusammen, ich habe keine Zeit zum Durchlesen.",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0111",
+   "set": "dev",
+   "text": "Fass den Mailthread zur Schulung zusammen, nur die Ergebnisse.",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0112",
+   "set": "dev",
+   "text": "fass zusammen was frau lindner und ich per mail hin und her geschrieben haben",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0113",
+   "set": "dev",
+   "text": "Was steht in dem ganzen E-Mail-Thread zur Bewerbung, kurz gefasst?",
+   "expected_intent": "email_thread_summary",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0114",
+   "set": "dev",
+   "text": "Zeig mir die E-Mails von Herrn Brandauer aus dem Oktober",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0115",
+   "set": "dev",
+   "text": "Find die letzte E-Mail vom Vermieter",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0116",
+   "set": "dev",
+   "text": "mail von frau kaya, die mit dem lebenslauf",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0117",
+   "set": "dev",
+   "text": "Die Mail mit der Tracking-Nummer – wo is die hin?",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0118",
+   "set": "dev",
+   "text": "Gab's ne Mail zum Thema Firmenfeier, ich find die nimmer?",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0119",
+   "set": "dev",
+   "text": "Zeig die Mails zum Projekt Seeblick",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0120",
+   "set": "dev",
+   "text": "gib mir die mails wo \"angebot\" im betreff steht",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0121",
+   "set": "dev",
+   "text": "Such die Mail, in der ich die Lieferzeit der Fenster bestätigt bekommen habe.",
+   "expected_intent": "emails_search",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0122",
+   "set": "dev",
+   "text": "ich suche email von herr brandt letzte woche",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0123",
+   "set": "dev",
+   "text": "such im postfach nach meier",
+   "expected_intent": "emails_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0124",
+   "set": "dev",
+   "text": "Nu, is Post da?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2d-0125",
+   "set": "dev",
+   "text": "Liegt was Frisches im Posteingang?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2d-0126",
+   "set": "dev",
+   "text": "Hat jemand geschrieben, seit ich weg war?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2d-0127",
+   "set": "dev",
+   "text": "Post für mich, die ich noch nicht kenne?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2d-0128",
+   "set": "dev",
+   "text": "Wartet im Eingang irgendwas Ungelesenes auf mich?",
+   "expected_intent": "emails_unread",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2d-0129",
+   "set": "dev",
+   "text": "Kann ich hier auch Termine mit anderen teilen? Wie geht das?",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0130",
+   "set": "dev",
+   "text": "Wo sehe ich in diesem Programm, welche Version ich gerade habe?",
+   "expected_intent": "help_lookup",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0131",
+   "set": "dev",
+   "text": "Bevor ich irgendwas kaputt mach: wie verschiebt man hier eine Aufgabe richtig?",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0132",
+   "set": "dev",
+   "text": "Wie funktioniert die Suche in dieser Software, kann ich nach Dateinamen suchen?",
+   "expected_intent": "help_lookup",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0133",
+   "set": "dev",
+   "text": "Gibt es eine Möglichkeit, meine Termine mit dem Telefon abzugleichen, und wie geht das?",
+   "expected_intent": "help_lookup",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0134",
+   "set": "dev",
+   "text": "wo kann ich aufgaben löschen",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0135",
+   "set": "dev",
+   "text": "Wie benutze ich die Suchfunktion",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0136",
+   "set": "dev",
+   "text": "Ich wollt ne Aufgabe anlegen – nee, ich will erst wissen, wie das hier überhaupt geht.",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0137",
+   "set": "dev",
+   "text": "Wie stopp ich den Timer, wo is der Knopp?",
+   "expected_intent": "help_lookup",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0138",
+   "set": "dev",
+   "text": "Wo finde ich die Funktion, mit der ich Aufgaben an Kollegen weitergebe?",
+   "expected_intent": "help_lookup",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0139",
+   "set": "dev",
+   "text": "Schieb das To-do Patronen kaufen auf Freitag, heute is der Laden eh zu",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0140",
+   "set": "dev",
+   "text": "Kannst du die Aufgabe Reisekosten auf Montag verschieben, weil ich diese Woche keine Zeit hab?",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0141",
+   "set": "dev",
+   "text": "urlaubsantrag-aufgabe eine woche nach hinten schieben",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0142",
+   "set": "dev",
+   "text": "Die Aufgabe Jahresabschluss auf Januar schieben, weil vorher eh nix geht.",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0143",
+   "set": "dev",
+   "text": "Verschiebe die Aufgabe Kundenkartei prüfen auf den Tag nach meinem Urlaub.",
+   "expected_intent": "reschedule_task",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0144",
+   "set": "dev",
+   "text": "Fälligkeit vom To-do Druckerpapier auf den 5. Dezember ändern",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0145",
+   "set": "dev",
+   "text": "Schieb die Aufgabe Brandschutzordnung auf heute Nachmittag 15 Uhr",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0146",
+   "set": "dev",
+   "text": "schieb s todo reisekosten uf de fritig",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0147",
+   "set": "dev",
+   "text": "Verschieb mein To-do Belege einscannen auf heute Nachmittag",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0148",
+   "set": "dev",
+   "text": "Die Website-Texte-Aufgabe bitte eine Woche nach hinten",
+   "expected_intent": "reschedule_task",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0149",
+   "set": "dev",
+   "text": "Ich schreibe jetzt das Angebot für die Familie Winkler, Zeit bitte ab jetzt zählen.",
+   "expected_intent": "start_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0150",
+   "set": "dev",
+   "text": "Die Zeit soll mitlaufen, ich schreibe jetzt den Wochenbericht.",
+   "expected_intent": "start_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0151",
+   "set": "dev",
+   "text": "Ich bin beim Kunden Nordlicht angekommen, starte die Uhr für den Vor-Ort-Termin.",
+   "expected_intent": "start_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0152",
+   "set": "dev",
+   "text": "Zeiterfassung an für den Umbau im ersten Stock, ich habe gerade die Werkzeugkiste geholt.",
+   "expected_intent": "start_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0153",
+   "set": "dev",
+   "text": "Ich telefoniere jetzt mit dem Lieferanten wegen der Verspätung, Zeiterfassung starten.",
+   "expected_intent": "start_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0154",
+   "set": "dev",
+   "text": "Zeiterfassung für die Fahrt zum Großhändler einschalten, ich sitze gerade im Transporter.",
+   "expected_intent": "start_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0155",
+   "set": "dev",
+   "text": "Ich setze mich jetzt an die Kalkulation für das Lagerprojekt, bitte lass die Zeit dafür mitlaufen.",
+   "expected_intent": "start_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0156",
+   "set": "dev",
+   "text": "Zeiterfassung aktivieren, ich fange mit dem Aufräumen der Werkstatt an.",
+   "expected_intent": "start_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0157",
+   "set": "dev",
+   "text": "Fang an, meine Zeit für die Schulung der neuen Kollegin zu erfassen.",
+   "expected_intent": "start_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0158",
+   "set": "dev",
+   "text": "Ich bereite die Präsentation für Mittwoch vor, schalte die Zeitmessung ein.",
+   "expected_intent": "start_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0159",
+   "set": "dev",
+   "text": "Die Probe fürs Sommerfest ist beendet, Zeit anhalten.",
+   "expected_intent": "stop_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0160",
+   "set": "dev",
+   "text": "Schalte die Messung der Arbeitszeit aus, ich verlasse die Schicht jetzt.",
+   "expected_intent": "stop_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0161",
+   "set": "dev",
+   "text": "Das Protokoll ist geschrieben, die Uhr kann jetzt stehen bleiben.",
+   "expected_intent": "stop_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0162",
+   "set": "dev",
+   "text": "Ich beende die laufende Messung für das Schulprojekt.",
+   "expected_intent": "stop_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0163",
+   "set": "dev",
+   "text": "Zeiterfassung ausschalten, der Außentermin ist vorbei.",
+   "expected_intent": "stop_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0164",
+   "set": "dev",
+   "text": "Ich unterbreche meine Arbeit für den Arzttermin, die Zeiterfassung muss stoppen.",
+   "expected_intent": "stop_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0165",
+   "set": "dev",
+   "text": "Die Arbeitszeit für das Gutachten Wasserschaden ist zu Ende.",
+   "expected_intent": "stop_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0166",
+   "set": "dev",
+   "text": "Aus mit der Zeitmessung, die Wartung der Druckmaschine ist abgeschlossen.",
+   "expected_intent": "stop_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0167",
+   "set": "dev",
+   "text": "Die Beratung im Beratungsraum ist abgeschlossen, Zeit stoppen.",
+   "expected_intent": "stop_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0168",
+   "set": "dev",
+   "text": "Bitte erfasse nichts mehr, das Telefonat mit dem Lieferanten ist beendet.",
+   "expected_intent": "stop_timer",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0169",
+   "set": "dev",
+   "text": "Ich hab sicher noch Aufgaben offen, zeig sie mir.",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2d-0170",
+   "set": "dev",
+   "text": "Liste die unfertigen Aufgaben auf",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2d-0171",
+   "set": "dev",
+   "text": "Mein Aufgabenstapel, wie hoch ist er noch?",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2d-0172",
+   "set": "dev",
+   "text": "Welche Sachen sind bei mir noch nicht fertig?",
+   "expected_intent": "tasks_open",
+   "origin": "round 4"
+  },
+  {
+   "id": "c2d-0173",
+   "set": "dev",
+   "text": "Welche Aufgaben aus dem Projekt Kellersanierung sind schon über der Zeit?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0174",
+   "set": "dev",
+   "text": "Zeig die Aufgaben, die schon im Rückstand sind, ich muss Entschuldigungen schreiben.",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0175",
+   "set": "dev",
+   "text": "Wo ist mir ein Fälligkeitsdatum durchgegangen?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0176",
+   "set": "dev",
+   "text": "such todo bewerbung",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0177",
+   "set": "dev",
+   "text": "Nu wo is'n die Aufgabe mit dem Dach, die isch angelegt hab?",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0178",
+   "set": "dev",
+   "text": "Wo is de Aufgabe mit da Heizung",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0179",
+   "set": "dev",
+   "text": "Gibt's eine Aufgabe bei mir, die Herrn Brandt betrifft?",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0180",
+   "set": "dev",
+   "text": "Zeig mir die Aufgabe, in der Lieferschein vorkommt.",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0181",
+   "set": "dev",
+   "text": "Wo find ich mei Aufgab mit de Mitarbeitergespräche?",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0182",
+   "set": "dev",
+   "text": "Welche Aufgabe hatte ich zur Messe angelegt",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0183",
+   "set": "dev",
+   "text": "aufgabe zu frau lindner finden",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0184",
+   "set": "dev",
+   "text": "Finde die Aufgabe, bei der es um die Angebote der Dachdecker ging.",
+   "expected_intent": "tasks_search",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0185",
+   "set": "dev",
+   "text": "Wat hebb ik för ne Upgaav to Frau Jansen?",
+   "expected_intent": "tasks_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0186",
+   "set": "dev",
+   "text": "Rechne mal aus, wie viele Stunden ich bei 38 Stunden die Woche im Monat arbeite.",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0187",
+   "set": "dev",
+   "text": "Was ist zwölf geteilt durch vier",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0188",
+   "set": "dev",
+   "text": "Erklär mir bitte den Unterschied zwischen einer GmbH und einer AG.",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0189",
+   "set": "dev",
+   "text": "Sind die Aufgaben von Herrn Okafor überfällig?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0190",
+   "set": "dev",
+   "text": "Auf welchen Wochentag fällt Heiligabend heuer",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0191",
+   "set": "dev",
+   "text": "Schick die Antwort an Frau Lindner jetzt ab, sie ist fertig geschrieben.",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0192",
+   "set": "dev",
+   "text": "Schau in Herrn Okafors Postfach, ob die Rechnung angekommen ist",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0193",
+   "set": "dev",
+   "text": "Hat der Außendienst heute Termine in der Stadt",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0194",
+   "set": "dev",
+   "text": "Welche Aufgaben hat der Praktikant noch auf seiner Liste?",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0195",
+   "set": "dev",
+   "text": "Meine Woche war furchtbar, ich brauch Urlaub.",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0196",
+   "set": "dev",
+   "text": "Wos hod de Frau Kessler morgn ois für Termine",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0197",
+   "set": "dev",
+   "text": "Wann kommt die Kollegin aus der Buchhaltung aus dem Urlaub zurück, steht das in ihrem Kalender?",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0198",
+   "set": "dev",
+   "text": "Welche Mails hat Frau Jansen letzte Woche an den Kunden geschrieben?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0199",
+   "set": "dev",
+   "text": "wieviel urlaubstage hat man gesetzlich mindestens",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0200",
+   "set": "dev",
+   "text": "Ick will wissen, wat mein Kollege Petersen morjen so vorhat",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0201",
+   "set": "dev",
+   "text": "Wann hat der Geschäftsführer der Firma Nordlicht seinen nächsten Termin?",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0202",
+   "set": "dev",
+   "text": "Dreh die Heizung im Büro um zwei Grad herunter.",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0203",
+   "set": "dev",
+   "text": "Kannst du dich daran erinnern, was ich letzte Woche zum Mittag gegessen habe?",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0204",
+   "set": "dev",
+   "text": "Erzähl mir bitte eine kurze Geschichte über einen Fuchs.",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0205",
+   "set": "dev",
+   "text": "Wie sieht der Tag von meiner Assistentin heute aus",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0206",
+   "set": "dev",
+   "text": "Hät d'r Kolleje Brandauer sing Aufgabe schon fäädich?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0207",
+   "set": "dev",
+   "text": "Warum heißt der Mittwoch eigentlich Mittwoch?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0208",
+   "set": "dev",
+   "text": "Überweise bitte den Rechnungsbetrag an die Firma Kranich.",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0209",
+   "set": "dev",
+   "text": "wie viele minuten hat ein tag",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0210",
+   "set": "dev",
+   "text": "Welche Aufgaben hat das Team von Frau Adeyemi noch offen?",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0211",
+   "set": "dev",
+   "text": "Was sagt man auf Spanisch zu Guten Morgen?",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0212",
+   "set": "dev",
+   "text": "Ich habe zu viele Termine in dieser Woche.",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0213",
+   "set": "dev",
+   "text": "Welche Farbe hat der Himmel bei einem Sonnenuntergang und warum?",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0214",
+   "set": "dev",
+   "text": "Welches Land hat die meisten Zeitzonen?",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0215",
+   "set": "dev",
+   "text": "Lies mir die ungelesenen Mails von Frau Lindner vor, die in ihrem Postfach liegen",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0216",
+   "set": "dev",
+   "text": "wann hat die firma nordlicht ihren jahresabschluss",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0217",
+   "set": "dev",
+   "text": "Buche mir ein Zimmer in einem Hotel in Köln für nächste Woche.",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0218",
+   "set": "dev",
+   "text": "Wie lange dauert es, bis Wasser im Wasserkocher kocht?",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0219",
+   "set": "dev",
+   "text": "Wer hat die Relativitätstheorie entwickelt?",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0220",
+   "set": "dev",
+   "text": "Kannst du für mich die Telefonnummer von Herrn Okafor wählen?",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0221",
+   "set": "dev",
+   "text": "Spiel mir bitte ein ruhiges Lied vor.",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0222",
+   "set": "dev",
+   "text": "Ich fühle mich heute überfordert mit allem.",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0223",
+   "set": "dev",
+   "text": "hat die firma sonnenhof morgen eine betriebsversammlung",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0224",
+   "set": "dev",
+   "text": "Lösch das Ziel Papierloses Büro, das hat sich überholt.",
+   "expected_intent": "unknown",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0225",
+   "set": "dev",
+   "text": "Das war ein anstrengender Tag, findest du nicht?",
+   "expected_intent": "unknown",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0226",
+   "set": "dev",
+   "text": "Bevor ich losfahr, schau mal online, wie der Verkehr nach Ludwigshafen is.",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0227",
+   "set": "dev",
+   "text": "Wie is die Verkehrslage in der Innenstadt grad, kommt man gut durch?",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0228",
+   "set": "dev",
+   "text": "Wann hat das Bürgeramt am Samstag offen? Such mal im Internet",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0229",
+   "set": "dev",
+   "text": "Such online nach dem aktuellen Goldpreis.",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0230",
+   "set": "dev",
+   "text": "Is morgen Glatteis angesagt bei uns in Magdeburg?",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0231",
+   "set": "dev",
+   "text": "Wos kost grad des Kupfer",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0232",
+   "set": "dev",
+   "text": "Recherchier mal im Netz die aktuellen Spritpreise in Frankfurt.",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0233",
+   "set": "dev",
+   "text": "Such mir im Internet einen Elektriker in der Nähe",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0234",
+   "set": "dev",
+   "text": "Schneit's morgn in Garmisch",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0235",
+   "set": "dev",
+   "text": "Hat der Baumarkt in Mainz am Samstag offen?",
+   "expected_intent": "web_search",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0236",
+   "set": "dev",
+   "text": "Ich muss dem Kunden Sonnhalde absagen, schreib ihm bitte eine neue Mail.",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0237",
+   "set": "dev",
+   "text": "Schriev en Mail an Frau Adeyemi, dat ik krank bün",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0238",
+   "set": "dev",
+   "text": "Ne neue Mail an Kowalski, Betreff Termin, Text: Passt Ihnen Dienstag?",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0239",
+   "set": "dev",
+   "text": "mail an frau lindner, nein an frau brenner, wegen protokoll",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0240",
+   "set": "dev",
+   "text": "ich möcht ner kundin ne mail schreiben, frau meier, wegen lieferung",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0241",
+   "set": "dev",
+   "text": "neue mail an sonnenhof bitte",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0242",
+   "set": "dev",
+   "text": "Schreibe eine Mail an Frau Kranich und bitte um die Unterlagen zur Umsatzsteuer.",
+   "expected_intent": "write_email",
+   "origin": "round 3"
+  },
+  {
+   "id": "c2d-0243",
+   "set": "dev",
+   "text": "Schriev ens en Mail an de Firma Nordlicht, dat de Lieferung später kütt.",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0244",
+   "set": "dev",
+   "text": "mail an herr meier aufsetzen er soll die bestellnummer schicken",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  },
+  {
+   "id": "c2d-0245",
+   "set": "dev",
+   "text": "neue e mail, empfänger frau kaya, thema urlaub",
+   "expected_intent": "write_email",
+   "origin": "round 1"
+  }
+ ]
+}
