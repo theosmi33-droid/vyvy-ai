@@ -1,7 +1,7 @@
 {
  "contract": 2,
  "complete": true,
- "description": "Writers and blind assigners are the same language model; their agreement shows that the labels are consistent, not that the sentences are hard. Separation shows only in the first measurement of the base models: a base model without adapter above 95 % means the set is too easy. Checked against the sealed sentences by the auditor, 8 excluded. Round 4 (100 short, indirect, dialect and typo sentences for four narrow intents) was added after the first cloud check; its own sealed check found no hit.",
+ "description": "Writers and blind assigners are the same language model; their agreement shows that the labels are consistent, not that the sentences are hard. Separation shows only in the first measurement of the base models: a base model without adapter above 95 % means the set is too easy. Checked against the sealed sentences by the auditor, 8 excluded. Round 4 (100 short, indirect, dialect and typo sentences for four narrow intents) was added after the first cloud check; its own sealed check found no hit. Round 5 (18 sentences for appointments_tomorrow) was added after the third cloud check.",
  "semantic_filter": "NOT RUN (local; the semantic check runs in the cloud, tools/holdout_semantic.py)",
  "checked_against": {
   "training": "data/train/*.jsonl",
@@ -14123,6 +14123,125 @@
    "text": "Was steht morgen an Verabredungen an, mit Uhrzeit?",
    "expected_intent": "appointments_tomorrow",
    "origin": "round 4"
+  },
+  {
+   "id": "c2r-2017",
+   "set": "reserve",
+   "text": "Wo muss ich morgen um halb neun sein?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 5"
+  },
+  {
+   "id": "c2r-2018",
+   "set": "reserve",
+   "text": "Hab ich morgen Vormittag was Festes eingetragen?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 5"
+  },
+  {
+   "id": "c2r-2019",
+   "set": "reserve",
+   "text": "Welche Besprechungen sind für morgen angesetzt?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 5"
+  },
+  {
+   "id": "c2r-2020",
+   "set": "reserve",
+   "text": "Kommt morgen jemand zu mir ins Büro, steht das im Kalender?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 5"
+  },
+  {
+   "id": "c2r-2021",
+   "set": "reserve",
+   "text": "Der morgige Tag: welche Termine stehen da drin?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 5"
+  },
+  {
+   "id": "c2r-2022",
+   "set": "reserve",
+   "text": "Morgen schon verplant, termintechnisch gesehen?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 5"
+  },
+  {
+   "id": "c2r-2023",
+   "set": "reserve",
+   "text": "Wann is morgen mein erster Termin, Servus?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 5"
+  },
+  {
+   "id": "c2r-2024",
+   "set": "reserve",
+   "text": "Morgen früh Termin oder nicht, was sagt der Kalender?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 5"
+  },
+  {
+   "id": "c2r-2025",
+   "set": "reserve",
+   "text": "Muss ich morgen irgendwohin, wo ich einen Termin habe?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 5"
+  },
+  {
+   "id": "c2r-2026",
+   "set": "reserve",
+   "text": "Welcher Termin ist morgen der letzte?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 5"
+  },
+  {
+   "id": "c2r-2027",
+   "set": "reserve",
+   "text": "Sag mir bitte die Termine für den morgigen Tag mit Orten.",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 5"
+  },
+  {
+   "id": "c2r-2028",
+   "set": "reserve",
+   "text": "Hab ich morgen Nachmittag einen Kundentermin eingetragen?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 5"
+  },
+  {
+   "id": "c2r-2029",
+   "set": "reserve",
+   "text": "Zeig mal die Termine, die morgen anstehen",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 5"
+  },
+  {
+   "id": "c2r-2030",
+   "set": "reserve",
+   "text": "Gibt's morgen was, wo ich pünktlich sein muss?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 5"
+  },
+  {
+   "id": "c2r-2031",
+   "set": "reserve",
+   "text": "Termin morgen mit der Hausverwaltung, steht der noch?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 5"
+  },
+  {
+   "id": "c2r-2032",
+   "set": "reserve",
+   "text": "Morgen Mittag, bin ich da verabredet?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 5"
+  },
+  {
+   "id": "c2r-2033",
+   "set": "reserve",
+   "text": "termine fur morgn bitte",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 5"
   }
  ]
 }
