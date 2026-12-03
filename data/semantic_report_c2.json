@@ -2,11 +2,11 @@
  "max_cosine": 0.85,
  "hits": {
   "semantic_holdout": 92,
-  "reserve semantic_training": 187,
-  "reserve semantic_template": 1,
-  "reserve semantic_holdout": 38,
+  "reserve semantic_training": 215,
+  "reserve semantic_template": 2,
+  "reserve semantic_holdout": 50,
   "semantic_training": 275,
-  "reserve semantic_candidate": 64,
+  "reserve semantic_candidate": 68,
   "semantic_candidate": 196,
   "semantic_probe": 5,
   "semantic_template": 2,
@@ -14,13 +14,13 @@
  },
  "replaced_per_intent": {
   "appointments_today": 41,
-  "appointments_tomorrow": 44,
+  "appointments_tomorrow": 45,
   "appointments_search": 17,
-  "daily_agenda": 30,
-  "tasks_open": 33,
+  "daily_agenda": 41,
+  "tasks_open": 37,
   "tasks_overdue": 36,
   "tasks_search": 9,
-  "emails_unread": 40,
+  "emails_unread": 43,
   "emails_search": 12,
   "email_thread_summary": 14,
   "web_search": 8,
@@ -68,8 +68,12 @@
   "stop_timer: round 3 for round 1": 19,
   "complete_goal: round 1 for round 2": 3,
   "appointments_today: round 3 for round 2": 3,
+  "appointments_tomorrow: round 4 for round 1": 1,
+  "daily_agenda: round 4 for round 1": 11,
   "tasks_open: round 3 for round 2": 4,
+  "tasks_open: round 4 for round 1": 4,
   "tasks_search: round 1 for round 2": 3,
+  "emails_unread: round 4 for round 1": 3,
   "emails_search: round 1 for round 2": 2,
   "email_thread_summary: round 1 for round 2": 3,
   "write_email: round 1 for round 2": 1,
@@ -79,13 +83,10 @@
   "unknown: round 1 for round 2": 2
  },
  "short_per_intent": {
-  "appointments_tomorrow": 2,
-  "daily_agenda": 11,
-  "tasks_open": 4,
-  "emails_unread": 3
+  "appointments_tomorrow": 1
  },
- "reserve_used": 841,
- "reserve_left": 1089,
+ "reserve_used": 905,
+ "reserve_left": 1111,
  "complete": false,
  "semantic_filter": "NOT RUN (local; the semantic check runs in the cloud, tools/holdout_semantic.py)"
 }
