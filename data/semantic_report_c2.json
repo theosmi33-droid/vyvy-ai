@@ -2,7 +2,7 @@
  "max_cosine": 0.85,
  "hits": {
   "semantic_holdout": 92,
-  "reserve semantic_training": 215,
+  "reserve semantic_training": 216,
   "reserve semantic_template": 2,
   "reserve semantic_holdout": 50,
   "semantic_training": 275,
@@ -14,7 +14,7 @@
  },
  "replaced_per_intent": {
   "appointments_today": 41,
-  "appointments_tomorrow": 45,
+  "appointments_tomorrow": 46,
   "appointments_search": 17,
   "daily_agenda": 41,
   "tasks_open": 37,
@@ -69,6 +69,7 @@
   "complete_goal: round 1 for round 2": 3,
   "appointments_today: round 3 for round 2": 3,
   "appointments_tomorrow: round 4 for round 1": 1,
+  "appointments_tomorrow: round 5 for round 1": 1,
   "daily_agenda: round 4 for round 1": 11,
   "tasks_open: round 3 for round 2": 4,
   "tasks_open: round 4 for round 1": 4,
@@ -82,11 +83,9 @@
   "create_goal: round 1 for round 2": 1,
   "unknown: round 1 for round 2": 2
  },
- "short_per_intent": {
-  "appointments_tomorrow": 1
- },
- "reserve_used": 905,
- "reserve_left": 1111,
- "complete": false,
- "semantic_filter": "NOT RUN (local; the semantic check runs in the cloud, tools/holdout_semantic.py)"
+ "short_per_intent": {},
+ "reserve_used": 907,
+ "reserve_left": 1126,
+ "complete": true,
+ "semantic_filter": "run (cloud, run 47209906755, paraphrase-multilingual-MiniLM-L12-v2 at e8f8c211226b, cosine 0.85)"
 }
