@@ -55,3 +55,22 @@ def test_a_short_intent_is_reported() -> None:
     kept, report = rd.select(reserve()[:10], set(), Model(), 20, 20, "s", ["tasks_open", "unknown"])
     assert report["short_per_intent"]["tasks_open"] == 10 and report["short_per_intent"]["unknown"] == 20
     assert len(kept) == 10
+
+
+def test_allow_short_writes_the_set_and_exits_zero(tmp_path, monkeypatch) -> None:
+    import json
+
+    class Fake:
+        def __init__(self, *_a, **_k) -> None: ...
+        def near(self, _t): return None
+        def add(self, _k, _t) -> None: ...
+
+    import holdout_build as hb
+
+    monkeypatch.setattr(hb, "Semantic", Fake)
+    monkeypatch.setattr(hb, "known_sentences", lambda: {})
+    out, rep = tmp_path / "dev.json", tmp_path / "rep.json"
+    assert rd.main(["--out", str(out), "--report", str(rep), "--per-intent", "4000", "--per-unknown", "4000"]) == 3
+    assert rd.main(["--out", str(out), "--report", str(rep), "--per-intent", "4000", "--per-unknown", "4000", "--allow-short"]) == 0
+    assert json.loads(out.read_text(encoding="utf-8"))["complete"] is False
+    assert json.loads(rep.read_text(encoding="utf-8"))["short_per_intent"]

@@ -9,7 +9,9 @@ sentence already taken. The semantic model is the one of tools/holdout_semantic.
 
     python tools/research_devset.py --out data/holdout_dev_c2.json --report report.json
 
-Exit 0 when every intent has its quota, 3 when one is short (the set is written, marked incomplete).
+Exit 0 when every intent has its quota, 3 when one is short (the set is written, marked incomplete);
+with --allow-short a short intent is reported and written, and the exit is 0 (narrow intents have few
+sentences that are both unused and far from everything known; the report says how many are missing).
 The file name matches data/holdout_*.json, so the training lock and the loop's rule fingerprint
 cover it like every other holdout.
 """
@@ -75,6 +77,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--per-unknown", type=int, default=PER_UNKNOWN)
     p.add_argument("--max-cosine", type=float, default=0.85)
     p.add_argument("--seed", default=SEED)
+    p.add_argument("--allow-short", action="store_true", help="write the set although an intent has fewer than its quota")
     args = p.parse_args(argv)
     import holdout_build as hb
 
@@ -95,7 +98,9 @@ def main(argv: list[str] | None = None) -> int:
            "kind": "development set for research; never an acceptance set, never training data",
            "description": "Drawn from the contract 2 reserve: not used in the acceptance sets, outside the cosine "
                           f"limit {args.max_cosine} of everything known. Writers and assigners were the same "
-                          "language model; absolute accuracy on it is internal, not independent.",
+                          "language model; absolute accuracy on it is internal, not independent."
+                          + ("" if complete else " Intents with fewer sentences than the quota are named in "
+                             "research/results/EXP-100_devset_report.json; read their accuracy with that in mind."),
            "items": items}
     args.out.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     args.report.write_text(json.dumps({**report, "complete": complete, "max_cosine": args.max_cosine,
@@ -103,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
                                        "items": len(items), "per_intent_counts": dict(Counter(i["expected_intent"] for i in items))},
                                       indent=1) + "\n", encoding="utf-8")
     print(f"development set: {len(items)} items, short {report['short_per_intent'] or 'none'}")
-    return 0 if complete else 3
+    return 0 if complete or args.allow_short else 3
 
 
 if __name__ == "__main__":

@@ -35,7 +35,7 @@ jobs:
         id: build
         run: |
           set +e
-          python tools/research_devset.py --out data/holdout_dev_c2.json --report devset_report.json
+          python tools/research_devset.py --out data/holdout_dev_c2.json --report devset_report.json --allow-short
           code=$?
           echo "code=$code" >> "$GITHUB_OUTPUT"
           python -c "import json; r = json.load(open('devset_report.json')); print('## Research devset'); print(); print('\`\`\`'); print(json.dumps(r, indent=1)); print('\`\`\`')" >> "$GITHUB_STEP_SUMMARY"
