@@ -12,14 +12,14 @@
    "params_active_b": 0.5,
    "hf_id": "Qwen/Qwen2.5-0.5B-Instruct",
    "licence": {
-    "status": "unverified",
-    "source": null,
-    "commercial": null,
-    "derivatives": null,
-    "distillation_allowed": null,
-    "checked_on": null
+    "status": "verified_commercial_ok",
+    "source": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct",
+    "commercial": "yes (Apache-2.0)",
+    "derivatives": "yes (Apache-2.0)",
+    "distillation_allowed": "the licence text has no clause on training with outputs; no restriction found",
+    "checked_on": "2026-12-03"
    },
-   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "source_of_facts": "model card https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct, read 2026-12-03: licence tag apache-2.0, 0.49B parameters",
    "note": ""
   },
   {
@@ -33,14 +33,14 @@
    "params_active_b": 1.5,
    "hf_id": "Qwen/Qwen2.5-1.5B-Instruct",
    "licence": {
-    "status": "unverified",
-    "source": null,
-    "commercial": null,
-    "derivatives": null,
-    "distillation_allowed": null,
-    "checked_on": null
+    "status": "verified_commercial_ok",
+    "source": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct",
+    "commercial": "yes (Apache-2.0)",
+    "derivatives": "yes (Apache-2.0)",
+    "distillation_allowed": "the licence text has no clause on training with outputs; no restriction found",
+    "checked_on": "2026-12-03"
    },
-   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "source_of_facts": "model card https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct, read 2026-12-03: licence tag apache-2.0, 1.54B parameters; LICENSE file of the 1.5B repository is the standard Apache-2.0 text",
    "note": "base of the current small adapters"
   },
   {
@@ -55,14 +55,14 @@
    "params_active_b": 7.0,
    "hf_id": "Qwen/Qwen2.5-7B-Instruct",
    "licence": {
-    "status": "unverified",
-    "source": null,
-    "commercial": null,
-    "derivatives": null,
-    "distillation_allowed": null,
-    "checked_on": null
+    "status": "verified_commercial_ok",
+    "source": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct",
+    "commercial": "yes (Apache-2.0)",
+    "derivatives": "yes (Apache-2.0)",
+    "distillation_allowed": "the licence text has no clause on training with outputs; no restriction found",
+    "checked_on": "2026-12-03"
    },
-   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
+   "source_of_facts": "model card https://huggingface.co/Qwen/Qwen2.5-7B-Instruct, read 2026-12-03: licence tag apache-2.0, 7.61B parameters",
    "note": "base of the accepted 7B adapter"
   },
   {
@@ -136,15 +136,15 @@
    "params_active_b": 1.5,
    "hf_id": "LiquidAI/LFM2.5-8B-A1B",
    "licence": {
-    "status": "unverified",
-    "source": null,
-    "commercial": null,
-    "derivatives": null,
-    "distillation_allowed": null,
-    "checked_on": null
+    "status": "verified_restricted",
+    "source": "https://www.liquid.ai/lfm-license (LFM Open License v1.0); model card https://huggingface.co/LiquidAI/LFM2.5-8B-A1B",
+    "commercial": "only while the user and every entity under common control stay below 10 million US dollars annual revenue (section 5)",
+    "derivatives": "yes, subject to the same threshold",
+    "distillation_allowed": "the licence text has no clause on outputs or on training other models",
+    "checked_on": "2026-12-03"
    },
-   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
-   "note": "vendor figures only; attention plus gated convolution plus MoE; special licence"
+   "source_of_facts": "model card read 2026-12-03: licence tag lfm1.0, 8.3B total and 1.5B active parameters, German among 10 languages, a GGUF repository exists; licence text read at liquid.ai 2026-12-03",
+   "note": "vendor figures only; attention plus gated convolution plus MoE. Commercial use is NOT free for customers or groups at or above the revenue threshold: a product sold to them needs a commercial licence from the vendor; check before any integration"
   },
   {
    "id": "bitnet-b158",
