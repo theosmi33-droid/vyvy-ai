@@ -68,6 +68,6 @@ def test_references_must_exist(tmp_path: Path) -> None:
 
 def test_a_checked_licence_names_its_source(tmp_path: Path) -> None:
     def change(d):
-        d["models"][0]["licence"]["status"] = "verified_commercial_ok"
+        next(m for m in d["models"] if m["licence"]["status"] == "unverified")["licence"]["status"] = "verified_commercial_ok"
 
     assert any("needs source and checked_on" in p for p in mutated(tmp_path, "models.json", change))
