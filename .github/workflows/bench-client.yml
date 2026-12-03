@@ -68,9 +68,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
       - name: Model and adapter (outside the limits)
         run: |
           set -euo pipefail
+          pip install -q huggingface_hub==0.36.2
           [ -f "$DATA" ] || { echo "$DATA is missing; the contract 2 decision set has not landed yet" >&2; exit 1; }
           python3 tools/fetch_model.py "$MODEL" --dir models
           if [ -n "$ADAPTER" ]; then
@@ -149,6 +154,7 @@ jobs:
       - name: Model and adapter
         run: |
           set -euo pipefail
+          pip install -q huggingface_hub==0.36.2
           [ -f "$DATA" ] || { echo "$DATA is missing; the contract 2 decision set has not landed yet" >&2; exit 1; }
           python tools/fetch_model.py "$MODEL" --dir models
           if [ -n "$ADAPTER" ]; then
