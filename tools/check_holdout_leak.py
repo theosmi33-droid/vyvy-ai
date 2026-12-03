@@ -30,6 +30,7 @@ import hashlib
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -145,13 +146,30 @@ def known_old_pair(leak: dict) -> bool:
 
 
 def find_leaks(train: list[tuple[str, str]], holdout: list[dict], threshold: float) -> list[dict]:
-    hold = [(h["id"], h["text"], normalise(h["text"])) for h in holdout]
+    """Every training sentence that is a near copy of a holdout sentence.
+
+    Same verdict as comparing every pair with similarity(): the difflib ratio of a pair is at most
+    2 * (characters the two share, counted with multiplicity) / (their lengths together), so a pair
+    below the threshold by that bound is not compared further. Without this the lock needs more
+    than the 20 minutes of the cloud job for 14000 training sentences and 655 holdout sentences."""
+    hold = [(h["id"], h["text"], n, set(n.split()), Counter(n), len(n), without_fillers(n))
+            for h in holdout for n in [normalise(h["text"])]]
     leaks = []
     for where, text in train:
         t = normalise(text)
-        for hid, htext, h in hold:
-            chars, words = similarity(t, h)
-            if max(chars, words) >= threshold or without_fillers(t) == without_fillers(h):
+        t_words, t_chars, t_len, t_bare = set(t.split()), Counter(t), len(t), without_fillers(t)
+        for hid, htext, h, h_words, h_chars, h_len, h_bare in hold:
+            same = t_bare == h_bare
+            union = t_words | h_words
+            words = len(t_words & h_words) / len(union) if union else 1.0
+            if not same and words < threshold:
+                total = t_len + h_len
+                if not total or 2 * min(t_len, h_len) / total < threshold:
+                    continue
+                if 2 * sum((t_chars & h_chars).values()) / total < threshold:
+                    continue
+            chars = char_similarity(t, h)
+            if max(chars, words) >= threshold or same:
                 leaks.append({"train": where, "text": text, "holdout": hid, "holdout_text": htext,
                               "chars": round(chars, 3), "words": round(words, 3)})
     return leaks
