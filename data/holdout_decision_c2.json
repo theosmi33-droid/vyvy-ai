@@ -2,7 +2,7 @@
  "contract": 2,
  "complete": true,
  "description": "Writers and blind assigners are the same language model; their agreement shows that the labels are consistent, not that the sentences are hard. Separation shows only in the first measurement of the base models: a base model without adapter above 95 % means the set is too easy. Checked against the sealed sentences by the auditor, 8 excluded.",
- "semantic_filter": "NOT RUN (local; the semantic check runs in the cloud, tools/holdout_semantic.py)",
+ "semantic_filter": "run (cloud, run 47209906755, paraphrase-multilingual-MiniLM-L12-v2 at e8f8c211226b, cosine 0.85)",
  "checked_against": {
   "training": "data/train/*.jsonl",
   "holdouts": "every holdout ever used",
@@ -15,58 +15,58 @@
   {
    "id": "c2d-0001",
    "set": "decision",
-   "text": "Sag mer mal, ob i heut nachmittag no an Termin hab",
+   "text": "wo mus ich heute um drei sein",
    "expected_intent": "appointments_today",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0002",
    "set": "decision",
-   "text": "heute termine bitte",
+   "text": "zeig mir meine meetings von heute",
    "expected_intent": "appointments_today",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0003",
    "set": "decision",
-   "text": "Welche Termine hab ich heute, die Aufgaben interessieren mich grad nicht",
+   "text": "wieviel termine hab ich heut noch",
    "expected_intent": "appointments_today",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0004",
    "set": "decision",
-   "text": "heute, wo muss ich überall hin? Nur die Termine bitte",
+   "text": "Welche Meetings hab ich heute, nur die Meetings, keine Aufgaben",
    "expected_intent": "appointments_today",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0005",
    "set": "decision",
-   "text": "Muss ich heute irgendwo persönlich erscheinen?",
+   "text": "Muss ich heut noch zu nem Termin in die Stadt oder kann ich im Büro bleiben?",
    "expected_intent": "appointments_today",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0006",
    "set": "decision",
-   "text": "Gibt et heute ne Besprechung bei mir im Kalender?",
+   "text": "Steht heut a Baustellentermin drin",
    "expected_intent": "appointments_today",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0007",
    "set": "decision",
-   "text": "Zeig mir den heutigen Kalender, obwohl ich gestern schon reingeschaut hab",
+   "text": "Wo sind heute meine Außentermine",
    "expected_intent": "appointments_today",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0008",
    "set": "decision",
-   "text": "Kalender heute bitte, keine Aufgabe, keine Mail",
+   "text": "Ich muss heute irgendwo hin, wo war das nochmal laut Kalender?",
    "expected_intent": "appointments_today",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0009",
@@ -92,28 +92,28 @@
   {
    "id": "c2d-0012",
    "set": "decision",
-   "text": "Moin, morgen – nee, ich mein heute – welche Termine hab ich?",
+   "text": "Wann fängt heute mein letztes Meeting an?",
    "expected_intent": "appointments_today",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0013",
    "set": "decision",
-   "text": "Wann muss ich heute zum ersten Termin los?",
+   "text": "hani hüt am abig no e sitzig",
    "expected_intent": "appointments_today",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0014",
    "set": "decision",
-   "text": "Hab ich heute noch ein Meeting oder is der Kalender frei ab drei?",
+   "text": "Wann is hück dat Treffen mit Frau Lindner?",
    "expected_intent": "appointments_today",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0015",
    "set": "decision",
-   "text": "Um wie viel Uhr is heut mei Besprechung beim Herrn Okafor",
+   "text": "Wann muss ich heute bei der Firma Nordlicht sein",
    "expected_intent": "appointments_today",
    "origin": "round 1"
   },
@@ -127,30 +127,30 @@
   {
    "id": "c2d-0017",
    "set": "decision",
-   "text": "Zeig mir die Termine von morgen – nee, Quatsch, von heute.",
+   "text": "Bin ich heute Mittag schon verplant oder ist der Kalender frei?",
    "expected_intent": "appointments_today",
    "origin": "round 1"
   },
   {
    "id": "c2d-0018",
    "set": "decision",
-   "text": "Welcher Termin kommt heute als nächstes bei mir?",
+   "text": "hab ich heut ne videokonferenz",
    "expected_intent": "appointments_today",
    "origin": "round 1"
   },
   {
    "id": "c2d-0019",
    "set": "decision",
-   "text": "Is heit irgendwas im Kalender wo i persönlich hinmuss",
+   "text": "Gibt's heute noch Besprechungen nach der Mittagspause",
    "expected_intent": "appointments_today",
    "origin": "round 1"
   },
   {
    "id": "c2d-0020",
    "set": "decision",
-   "text": "wann bin i heut bei frau lindner",
+   "text": "Welche Verabredungen stehen heute nach siebzehn Uhr noch an?",
    "expected_intent": "appointments_today",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0021",
@@ -162,16 +162,16 @@
   {
    "id": "c2d-0022",
    "set": "decision",
-   "text": "ich habe heute termin mit kunde? wann genau",
+   "text": "Gibt es heute eine Anprobe oder Besichtigung, die ich eingetragen habe?",
    "expected_intent": "appointments_today",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0023",
    "set": "decision",
-   "text": "Hab ich heute Vormittag einen Termin, nein, ich mein heute Nachmittag",
+   "text": "Bei welchen heutigen Terminen sind mehr als zwei Personen eingeladen?",
    "expected_intent": "appointments_today",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0024",
@@ -190,9 +190,9 @@
   {
    "id": "c2d-0026",
    "set": "decision",
-   "text": "wat hab ick heute fürn termine im kalender",
+   "text": "Welche Termine habe ich heute im zweiten Stock, im Konferenzbereich?",
    "expected_intent": "appointments_today",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0027",
@@ -211,16 +211,16 @@
   {
    "id": "c2d-0029",
    "set": "decision",
-   "text": "Gibt's heut noch Termine, odder bin isch frei?",
+   "text": "Heute im Kalender: Ist da was mit dem Steuerberater oder mit der Bank?",
    "expected_intent": "appointments_today",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0030",
    "set": "decision",
-   "text": "Hab ich heute Vormittag Besprechungen, ich mein im Kalender?",
+   "text": "Kurz bevor ich losfahre: stehen heute Termine außerhalb vom Büro im Plan?",
    "expected_intent": "appointments_today",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0031",
@@ -246,37 +246,37 @@
   {
    "id": "c2d-0034",
    "set": "decision",
-   "text": "Wie viele Termine hab ich heute eigentlich noch, nur Kalender",
+   "text": "Ist heute der Betriebsarzt im Haus, ich meine, steht sein Termin bei mir im Kalender?",
    "expected_intent": "appointments_today",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0035",
    "set": "decision",
-   "text": "Was is heit im Kalender los, also nur die Termine",
+   "text": "Ich brauch für heute nur die festen Verabredungen, ohne Aufgaben und ohne Mails.",
    "expected_intent": "appointments_today",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0036",
    "set": "decision",
-   "text": "heut irgendwelche besuche im kalender",
+   "text": "Sind für heute Hausbesuche eingetragen, ich muss die Medikamentenkoffer packen.",
    "expected_intent": "appointments_today",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0037",
    "set": "decision",
-   "text": "Was steht heut im Kalender, also nur die Termine, nicht die Aufgaben?",
+   "text": "Ist heute am frühen Morgen schon was eingetragen oder kann ich ausschlafen?",
    "expected_intent": "appointments_today",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0038",
    "set": "decision",
-   "text": "Hebb ik vandaag noch Termine? Also heute mein ich",
+   "text": "Hast du heute die Besprechung mit dem Architekten schon im Kalender, wann geht sie los?",
    "expected_intent": "appointments_today",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0039",
@@ -288,16 +288,16 @@
   {
    "id": "c2d-0040",
    "set": "decision",
-   "text": "meetings heut noch welche?",
+   "text": "Haben wir heute Besuch von der Prüfstelle laut Kalender?",
    "expected_intent": "appointments_today",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0041",
    "set": "decision",
-   "text": "Was hab ich morgen für Termine, heute ist eh gelaufen",
+   "text": "Muss isch morsche zum Kunde Seidel raus?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0042",
@@ -309,128 +309,128 @@
   {
    "id": "c2d-0043",
    "set": "decision",
-   "text": "Kalender für morgen bitte, nicht für heute",
+   "text": "Hab ick morjen n Meeting mit dem Team?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0044",
    "set": "decision",
-   "text": "Hab ich morgen nachmittag noch Termin mit jemand?",
+   "text": "Wann muss ich morgen bei Frau Kessler sein",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0045",
    "set": "decision",
-   "text": "Hab i morgn a Besprechung?",
+   "text": "hesch mer d termin vo morn",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0046",
    "set": "decision",
-   "text": "heute – nee, morgen mein ich – welche Termine sind im Kalender?",
+   "text": "Wie viele Termine sind morgen bei mir drin?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0047",
    "set": "decision",
-   "text": "Bin ich morgen schon mit Terminen verplant oder ist der Kalender noch frei?",
+   "text": "Wann ist morgen die Besprechung mit Herrn Brandauer?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0048",
    "set": "decision",
-   "text": "Wie sieht morgen mein Kalender aus, nur Termine bitte",
+   "text": "Bin ich morgen den ganzen Tag in Meetings",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0049",
    "set": "decision",
-   "text": "Gibt's morgen Meetings, die ich nicht verpassen darf?",
+   "text": "Hab ich morgen ein Treffen mit der Firma Nordlicht eingetragen?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0050",
    "set": "decision",
-   "text": "Ich such kein bestimmte Termin, nur was morgen im Kalender steht",
+   "text": "Steht morgen der Rückruftermin mit dem Anwalt?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 2"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0051",
    "set": "decision",
-   "text": "Hab ich morgen vormittag schon was im Kalender stehen?",
+   "text": "Kurze Frage zum Kalender: Ist morgen die Betriebsversammlung drin?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 2"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0052",
    "set": "decision",
-   "text": "Welche Termine hab ich übermorgen – Quatsch, morgen mein ich.",
+   "text": "Wann muss ich morgen früh aus dem Haus, wenn der erste Termin im Kalender pünktlich beginnen soll?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 2"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0053",
    "set": "decision",
-   "text": "Muss i morgen irgendwohin, an Termin oder so?",
+   "text": "Wie viele Besprechungen sitze ich morgen ab, nur eine Zahl bitte?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 2"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0054",
    "set": "decision",
-   "text": "Wie schaut mei Kalender morgen aus?",
+   "text": "Habe ich morgen den Wartungstermin für den Aufzug, wann kommen die Techniker?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 2"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0055",
    "set": "decision",
-   "text": "hob i morgn wos im Kalender",
+   "text": "Gibt es morgen einen Termin bei der Krankenkasse?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0056",
    "set": "decision",
-   "text": "was isch morge so an terminen im kalender",
+   "text": "Ist morgen der Elternabend schon bei mir eingetragen, ich mein den mit der Klassenlehrerin?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0057",
    "set": "decision",
-   "text": "Bevor ich heut Feierabend mach, will ich wissen, welche Termine morgen anstehen.",
+   "text": "Sind für morgen Termine mit auswärtigen Gästen eingetragen, damit ich den Besprechungsraum reserviere?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0058",
    "set": "decision",
-   "text": "morgen hab ich termin mit herr Okafor? um wieviel uhr",
+   "text": "Ich fahre morgen mit dem Zug, bitte sag mir den frühesten Termin im Kalender.",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0059",
    "set": "decision",
-   "text": "morgen welche meetings?",
+   "text": "Welche Fahrten stehen morgen im Kalender, ich möchte das Auto rechtzeitig reservieren.",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0060",
    "set": "decision",
-   "text": "wohi muess i morn",
+   "text": "Hab ich morgen einen Termin, bei dem ich ein Auto brauche?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0061",
@@ -449,23 +449,23 @@
   {
    "id": "c2d-0063",
    "set": "decision",
-   "text": "morgen vormittag termine, nein morgen nachmittag",
+   "text": "Habe ich morgen in der Früh einen Arzttermin, den ich im Kopf gestrichen hatte?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0064",
    "set": "decision",
-   "text": "morgen irgendwelche besprechungen?",
+   "text": "Wo sind morgen meine Termine verteilt, alle im Haus oder auch draußen?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0065",
    "set": "decision",
-   "text": "Kalender für morgen, bitte, ich plane gerade meine Fahrt.",
+   "text": "Sind morgen noch Besichtigungstermine frei oder ist alles besetzt?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0066",
@@ -477,23 +477,23 @@
   {
    "id": "c2d-0067",
    "set": "decision",
-   "text": "Bitte die Termine von morgen vorlesen",
+   "text": "Morgen um zehn, ist da was oder ist der Platz noch offen?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0068",
    "set": "decision",
-   "text": "wieviel termine sind morgen eingetragen",
+   "text": "Muss ich morgen länger bleiben, weil nach vier noch ein Termin wartet?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0069",
    "set": "decision",
-   "text": "Ist morgen Nachmittag schon was in meinem Kalender eingetragen?",
+   "text": "Welche Besprechung am morgigen Tag ist die wichtigste, laut Eintrag?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0070",
@@ -505,16 +505,16 @@
   {
    "id": "c2d-0071",
    "set": "decision",
-   "text": "Wann hab ich morgen den Zahnarzt",
+   "text": "Ist morgen der Termin zur Wartung der Heizung eingetragen, ich glaube, da kommen zwei Leute.",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0072",
    "set": "decision",
-   "text": "bin morgen früh im büro, hab ich da schon nen termin eingetragen?",
+   "text": "Welche Besprechungen habe ich morgen in Hamburg, ich möchte die Fahrt bündeln.",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0073",
@@ -526,9 +526,9 @@
   {
    "id": "c2d-0074",
    "set": "decision",
-   "text": "termine fuer morgen bitte anzeigen",
+   "text": "Gibt es morgen Termine, die länger als zwei Stunden dauern?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0075",
@@ -540,23 +540,23 @@
   {
    "id": "c2d-0076",
    "set": "decision",
-   "text": "morgen um zehn steht da was im kalender",
+   "text": "Steht morgen die Vorführung beim Kunden schon fest drin?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0077",
    "set": "decision",
-   "text": "Zeig mir die Termine von heute, ach nee, von morgen, heute ist ja eh gelaufen.",
+   "text": "Auf welche festen Zeiten muss ich morgen Rücksicht nehmen, wenn ich Kollegen zum Mittag einlade?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0078",
    "set": "decision",
-   "text": "Liste mir die Termine von morgen mit Ort auf",
+   "text": "Morgen irgendein Kundenbesuch, bei dem ich Muster mitnehmen soll?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0079",
@@ -568,9 +568,9 @@
   {
    "id": "c2d-0080",
    "set": "decision",
-   "text": "gibts morgen was im kalender nach dem mittag",
+   "text": "Morgen hab ich doch das Treffen mit der Lieferantin aus Bremen, steht das so im Kalender?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0081",
@@ -582,9 +582,9 @@
   {
    "id": "c2d-0082",
    "set": "decision",
-   "text": "Hab ich am 14. Dezember ein Meeting mit die Firma Nordlicht?",
+   "text": "Welche Termine hatte ich letzte Woche mit Kunden?",
    "expected_intent": "appointments_search",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0083",
@@ -596,9 +596,9 @@
   {
    "id": "c2d-0084",
    "set": "decision",
-   "text": "Wann hab ich den Termin mit Herr Okafor? Nich heute und nich morgen, irgendwann nächste Woche",
+   "text": "Gib mir eine Übersicht über meine Termine in den nächsten zwei Wochen",
    "expected_intent": "appointments_search",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0085",
@@ -645,9 +645,9 @@
   {
    "id": "c2d-0091",
    "set": "decision",
-   "text": "Nicht heute und nicht morgen – welche Termine hab ich am Freitag?",
+   "text": "zeig alle termine zum thema budget",
    "expected_intent": "appointments_search",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0092",
@@ -680,7 +680,7 @@
   {
    "id": "c2d-0096",
    "set": "decision",
-   "text": "was hani übernächschti woch im kalender",
+   "text": "termin zahnarzt wann war das nochmal",
    "expected_intent": "appointments_search",
    "origin": "round 1"
   },
@@ -701,7 +701,7 @@
   {
    "id": "c2d-0099",
    "set": "decision",
-   "text": "wann is des nächste Treffen mitm Steuerberater",
+   "text": "Wann hab i nächsten Montag mei erste Besprechung",
    "expected_intent": "appointments_search",
    "origin": "round 1"
   },
@@ -729,7 +729,7 @@
   {
    "id": "c2d-0103",
    "set": "decision",
-   "text": "Wann hab ich den nächsten Termin mit Frau Lindner",
+   "text": "Wann war nochmal dat Treffen mit Herrn Okafor?",
    "expected_intent": "appointments_search",
    "origin": "round 1"
   },
@@ -750,7 +750,7 @@
   {
    "id": "c2d-0106",
    "set": "decision",
-   "text": "Gibt's übermorgen schon Termine bei mir?",
+   "text": "Find mal den Termin wo es um Budget ging",
    "expected_intent": "appointments_search",
    "origin": "round 1"
   },
@@ -764,7 +764,7 @@
   {
    "id": "c2d-0108",
    "set": "decision",
-   "text": "welche termine hab ich am 3.12.",
+   "text": "äh such amal alle Termine wo Baustelle drinsteht",
    "expected_intent": "appointments_search",
    "origin": "round 1"
   },
@@ -778,7 +778,7 @@
   {
    "id": "c2d-0110",
    "set": "decision",
-   "text": "hab ich am freitag was im kalender",
+   "text": "Wann is dat Teammeeting nächste Woch, Dienstag oder Mittwoch?",
    "expected_intent": "appointments_search",
    "origin": "round 1"
   },
@@ -792,7 +792,7 @@
   {
    "id": "c2d-0112",
    "set": "decision",
-   "text": "hesch mer alli termin mit frau lindner",
+   "text": "Gibt es einen Termin zum Thema Messe in den nächsten zwei Wochen",
    "expected_intent": "appointments_search",
    "origin": "round 1"
   },
@@ -820,7 +820,7 @@
   {
    "id": "c2d-0116",
    "set": "decision",
-   "text": "wann bin i s nächscht mol bei frau kaya im kalender",
+   "text": "such mir den termin wo es um die messe geht",
    "expected_intent": "appointments_search",
    "origin": "round 1"
   },
@@ -841,7 +841,7 @@
   {
    "id": "c2d-0119",
    "set": "decision",
-   "text": "Such mir alle Termine nächste Woche",
+   "text": "Zeig mir die Termine von heute, nee, von Mittwoch.",
    "expected_intent": "appointments_search",
    "origin": "round 1"
   },
@@ -862,86 +862,86 @@
   {
    "id": "c2d-0122",
    "set": "decision",
-   "text": "Hab ich heut viel vor? Zeig mal alles",
+   "text": "Fass mir den heutigen Tag zusammen, bevor ich in den ersten Call geh.",
    "expected_intent": "daily_agenda",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0123",
    "set": "decision",
-   "text": "Was erwartet mich heute, nicht nur Termine, sondern alles",
+   "text": "Wie schaut mei Tag aus",
    "expected_intent": "daily_agenda",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0124",
    "set": "decision",
-   "text": "Morgen – nee doch heute – wat is heut alles los?",
+   "text": "Was gibt et hück alles, ich wollt mir ne Liste für den Tag machen.",
    "expected_intent": "daily_agenda",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0125",
    "set": "decision",
-   "text": "Was steht morgen an – ach nein, heute meine ich, der ganze Tag.",
+   "text": "wat liegt heute so an bei mir",
    "expected_intent": "daily_agenda",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0126",
    "set": "decision",
-   "text": "heute überblick bitte",
+   "text": "Tagesüberblick mit allem Drum und Dran, ich bin gerade angekommen.",
    "expected_intent": "daily_agenda",
-   "origin": "round 2"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0127",
    "set": "decision",
-   "text": "Morgen ist mir egal, was steht heute an?",
+   "text": "Wo drückt heute der Schuh, wenn du alles überblickst, was bei mir ansteht?",
    "expected_intent": "daily_agenda",
-   "origin": "round 2"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0128",
    "set": "decision",
-   "text": "Was hab ich heute alles auf der Liste, egal ob Termin oder Aufgabe",
+   "text": "Wie sieht die Tagesbilanz aus, was ist heute zu tun und was schon eingegangen?",
    "expected_intent": "daily_agenda",
-   "origin": "round 2"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0129",
    "set": "decision",
-   "text": "Wie sieht mein Tag heute aus, so insgesamt?",
+   "text": "Sag mir bitte in kurzen Sätzen, was heute auf meinem Schreibtisch und in meinem Kalender passiert.",
    "expected_intent": "daily_agenda",
-   "origin": "round 2"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0130",
    "set": "decision",
-   "text": "Ich komm grad rein, wat muss ich heute alles wissen über mein Tag?",
+   "text": "Was steht heute auf dem Programm, ohne dass ich eine Art vorgebe?",
    "expected_intent": "daily_agenda",
-   "origin": "round 2"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0131",
    "set": "decision",
-   "text": "Tagesüberblick für heute bitte, mit Aufgaben und Kalender",
+   "text": "Kurzüberblick für heute bitte, das Wichtigste aus allen Bereichen",
    "expected_intent": "daily_agenda",
-   "origin": "round 2"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0132",
    "set": "decision",
-   "text": "Was is heute los bei mir, nich nur Termine, auch der Rest",
+   "text": "Was ist heute alles im Kopf zu behalten, bevor ich ins Gespräch gehe?",
    "expected_intent": "daily_agenda",
-   "origin": "round 2"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0133",
    "set": "decision",
-   "text": "Komplettes Briefing für den heutigen Tag bitte",
+   "text": "Wie viel ist heute los, wenn ich alles zusammennehme, was bei mir liegt?",
    "expected_intent": "daily_agenda",
-   "origin": "round 2"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0134",
@@ -953,16 +953,16 @@
   {
    "id": "c2d-0135",
    "set": "decision",
-   "text": "mein tag heute",
+   "text": "Gibt es heute etwas Besonderes, das quer durch alle Bereiche wichtig ist?",
    "expected_intent": "daily_agenda",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0136",
    "set": "decision",
-   "text": "Bevor ich anfang: wie sieht de Tag aus?",
+   "text": "Bevor ich in die Besprechung gehe, was ist heute sonst noch dran?",
    "expected_intent": "daily_agenda",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0137",
@@ -995,16 +995,16 @@
   {
    "id": "c2d-0141",
    "set": "decision",
-   "text": "Mein Tag heute, komplett, bitte",
+   "text": "Ist mein Tag heute eher ruhig oder voll, wenn man alles berücksichtigt?",
    "expected_intent": "daily_agenda",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0142",
    "set": "decision",
-   "text": "äh was ist heute bei mir alles geplant halt",
+   "text": "Heute der große Überblick, nicht nur die Termine",
    "expected_intent": "daily_agenda",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0143",
@@ -1016,9 +1016,9 @@
   {
    "id": "c2d-0144",
    "set": "decision",
-   "text": "Zeig mir meine Tagesübersicht.",
+   "text": "Was hängt heute alles an mir, damit ich weiß, womit ich anfange?",
    "expected_intent": "daily_agenda",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0145",
@@ -1037,30 +1037,30 @@
   {
    "id": "c2d-0147",
    "set": "decision",
-   "text": "tagesübersicht für heute",
+   "text": "Welche Dinge stehen heute zur Entscheidung, über alle Bereiche hinweg?",
    "expected_intent": "daily_agenda",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0148",
    "set": "decision",
-   "text": "Gib mir mal nen Überblick über heute.",
+   "text": "Womit muss ich heute rechnen, von der ersten Mail bis zum letzten Termin?",
    "expected_intent": "daily_agenda",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0149",
    "set": "decision",
-   "text": "Wie wird mein Tag heute, gibts was Besonderes?",
+   "text": "Was kommt heute zusammen, wenn du alle meine Verpflichtungen zählst?",
    "expected_intent": "daily_agenda",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0150",
    "set": "decision",
-   "text": "Was liegt heut alles an, Termine, Aufgaben, Mails, alles",
+   "text": "Mein Tag heute, in einer Zusammenfassung, bevor ich losgelegt habe",
    "expected_intent": "daily_agenda",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0151",
@@ -1072,23 +1072,23 @@
   {
    "id": "c2d-0152",
    "set": "decision",
-   "text": "Was steht heut alles auf dem Plan?",
+   "text": "Gesamtübersicht für heute, ich habe keinen Kopf mehr dafür",
    "expected_intent": "daily_agenda",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0153",
    "set": "decision",
-   "text": "was hab ich heute alles zu tun und wohin",
+   "text": "Zeig den heutigen Tag komplett, ich entscheide dann, was ich zuerst mache.",
    "expected_intent": "daily_agenda",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0154",
    "set": "decision",
-   "text": "Wos hob i heit ois",
+   "text": "Was ist heute insgesamt zu stemmen, damit ich weiß, ob ich Überstunden einplanen muss?",
    "expected_intent": "daily_agenda",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0155",
@@ -1121,16 +1121,16 @@
   {
    "id": "c2d-0159",
    "set": "decision",
-   "text": "was isch hüt druf",
+   "text": "Ich brauch heute einen Gesamtüberblick, bevor ich mit den Mitarbeitern spreche.",
    "expected_intent": "daily_agenda",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0160",
    "set": "decision",
-   "text": "Wat steht hück esu an?",
+   "text": "Verschaff mir bitte einen Überblick über den heutigen Tag, ich komme aus dem Urlaub.",
    "expected_intent": "daily_agenda",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0161",
@@ -1156,9 +1156,9 @@
   {
    "id": "c2d-0164",
    "set": "decision",
-   "text": "Wat is noch zu tun bei mir? Termine brauch ich nich",
+   "text": "welche todos sind noch übrig",
    "expected_intent": "tasks_open",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0165",
@@ -1170,16 +1170,16 @@
   {
    "id": "c2d-0166",
    "set": "decision",
-   "text": "Zeig mir alle Aufgaben, die noch nich erledigt sind, nich nur die überfälligen",
+   "text": "Bevor ich in Urlaub geh, will ich sehen, welche Aufgaben noch nicht fertig sind.",
    "expected_intent": "tasks_open",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0167",
    "set": "decision",
-   "text": "Was muss ich noch abarbeiten, unabhängig vom Fälligkeitsdatum?",
+   "text": "Wat hann ich noch ze dun?",
    "expected_intent": "tasks_open",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0168",
@@ -1198,42 +1198,42 @@
   {
    "id": "c2d-0170",
    "set": "decision",
-   "text": "Welche Aufgaben sind noch offen, egal wann fällig",
+   "text": "Hob i no Aufgaben, de i ned fertig hob",
    "expected_intent": "tasks_open",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0171",
    "set": "decision",
-   "text": "Zeig mir meine offenen Aufgaben, die überfälligen auch mit dazu",
+   "text": "hani no offeni ufgabe",
    "expected_intent": "tasks_open",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0172",
    "set": "decision",
-   "text": "Liste von meine unerledigte Aufgaben bitte",
+   "text": "Wat litt noch op mingem Schreibdesch an Aufgabe?",
    "expected_intent": "tasks_open",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0173",
    "set": "decision",
-   "text": "Welche Aufgaben sind noch offen? Termine brauch ich keine",
+   "text": "Welche To-dos sind noch nicht abgehakt",
    "expected_intent": "tasks_open",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0174",
    "set": "decision",
-   "text": "Was muss ich noch machen, alle offenen Tasks",
+   "text": "zeig mir alle unerledigten aufgaben egal wann fällig",
    "expected_intent": "tasks_open",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0175",
    "set": "decision",
-   "text": "äh also was ist noch alles unerledigt bei mir",
+   "text": "was muess i no mache, nur aufgaben keine termine",
    "expected_intent": "tasks_open",
    "origin": "round 1"
   },
@@ -1247,21 +1247,21 @@
   {
    "id": "c2d-0177",
    "set": "decision",
-   "text": "meine offenen todos",
+   "text": "Was is no ois offen an Aufgaben",
    "expected_intent": "tasks_open",
    "origin": "round 1"
   },
   {
    "id": "c2d-0178",
    "set": "decision",
-   "text": "Bevor ich Feierabend mach: welche Aufgaben sind noch offen?",
+   "text": "aufgaben die noch nicht abgehakt sind",
    "expected_intent": "tasks_open",
    "origin": "round 1"
   },
   {
    "id": "c2d-0179",
    "set": "decision",
-   "text": "Was steht no aus bei meine Aufgaben",
+   "text": "zeig mir alle aufgaben die noch auf offen stehen",
    "expected_intent": "tasks_open",
    "origin": "round 1"
   },
@@ -1275,7 +1275,7 @@
   {
    "id": "c2d-0181",
    "set": "decision",
-   "text": "Was hab isch noch uff meiner Lischt an Aufgabe?",
+   "text": "gib mir die todo liste, ohne die erledigten",
    "expected_intent": "tasks_open",
    "origin": "round 1"
   },
@@ -1289,9 +1289,9 @@
   {
    "id": "c2d-0183",
    "set": "decision",
-   "text": "Aufgabenliste anzeigen bitte",
+   "text": "Wie viele Aufgaben liegen offen auf meinem Konto, welche Themen sind das?",
    "expected_intent": "tasks_open",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0184",
@@ -1303,9 +1303,9 @@
   {
    "id": "c2d-0185",
    "set": "decision",
-   "text": "Ich will jetzt mal aufräumen, welche Aufgaben sind noch nicht erledigt?",
+   "text": "Gibt es Aufgaben, für die ich noch keinen Anfang gemacht habe?",
    "expected_intent": "tasks_open",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0186",
@@ -1331,9 +1331,9 @@
   {
    "id": "c2d-0189",
    "set": "decision",
-   "text": "Was liegt bei mir noch an Arbeit rum, unabhängig vom Fälligkeitsdatum?",
+   "text": "Ich möchte den Rest meiner Aufgaben sehen, damit ich entscheide, was ich streiche.",
    "expected_intent": "tasks_open",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0190",
@@ -1345,9 +1345,9 @@
   {
    "id": "c2d-0191",
    "set": "decision",
-   "text": "Was hab ich heute noch an Arbeit, Termine interessieren mich nicht",
+   "text": "Zeig mir die noch nicht beendeten Aufgaben, die ich im Homeoffice erledigen kann.",
    "expected_intent": "tasks_open",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0192",
@@ -1359,9 +1359,9 @@
   {
    "id": "c2d-0193",
    "set": "decision",
-   "text": "Wat es bei mir noch nit fäädich?",
+   "text": "Zeig alle Aufgaben, bei denen der Haken noch fehlt.",
    "expected_intent": "tasks_open",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0194",
@@ -1373,16 +1373,16 @@
   {
    "id": "c2d-0195",
    "set": "decision",
-   "text": "Gibt's noch Aufgaben, die ich erledigen muss",
+   "text": "Was liegt noch ungetan auf meiner Liste, egal wie alt es ist?",
    "expected_intent": "tasks_open",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0196",
    "set": "decision",
-   "text": "was hab ich an aufgaben noch nicht abgearbeitet",
+   "text": "Alles, was noch zu tun ist, nach Projekt geordnet",
    "expected_intent": "tasks_open",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0197",
@@ -1394,16 +1394,16 @@
   {
    "id": "c2d-0198",
    "set": "decision",
-   "text": "Welche To-dos hab ich noch vor mir?",
+   "text": "Zeig mir die ungemachten Aufgaben, die ich einer Kollegin übergeben könnte.",
    "expected_intent": "tasks_open",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0199",
    "set": "decision",
-   "text": "Hab i heit no wos zum Arbeiten, ned die Termine, die Aufgaben",
+   "text": "Was steht noch aus bei den Dingen, die ich selbst zu erledigen habe?",
    "expected_intent": "tasks_open",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0200",
@@ -1422,16 +1422,16 @@
   {
    "id": "c2d-0202",
    "set": "decision",
-   "text": "Wat hab ich vergessen zu erledigen? Die Frist is schon rum",
+   "text": "todos mit abgelaufener frist",
    "expected_intent": "tasks_overdue",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0203",
    "set": "decision",
-   "text": "Was von meinen Aufgaben wär längst fällig gewesen?",
+   "text": "welche aufgaben hab ich liegen lassen obwohl sie fällig waren",
    "expected_intent": "tasks_overdue",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0204",
@@ -1443,16 +1443,16 @@
   {
    "id": "c2d-0205",
    "set": "decision",
-   "text": "Offene Aufgaben – nein, nur die überfälligen.",
+   "text": "Bevor mein Chef fragt, will ich wissen, welche Aufgaben ich schon hätte erledigen müssen.",
    "expected_intent": "tasks_overdue",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0206",
    "set": "decision",
-   "text": "Zeig die Aufgaben, die ich verschlampt hab",
+   "text": "gits ufgabe wo i drüber bin mit em datum",
    "expected_intent": "tasks_overdue",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0207",
@@ -1464,51 +1464,51 @@
   {
    "id": "c2d-0208",
    "set": "decision",
-   "text": "Nich suchen, nur zeigen: welche Aufgaben sind über Frist",
+   "text": "rückstand bei aufgaben, was ist überfällig",
    "expected_intent": "tasks_overdue",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0209",
    "set": "decision",
-   "text": "Bei welchen meiner Aufgaben hab ich die Deadline gerissen?",
+   "text": "Welche To-dos hätten schon letzte Woche fertig sein müssen?",
    "expected_intent": "tasks_overdue",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0210",
    "set": "decision",
-   "text": "Nich alle offenen, nur die wo die Frist schon vorbei is",
+   "text": "wo bin ich mit todos hinter der frist",
    "expected_intent": "tasks_overdue",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0211",
    "set": "decision",
-   "text": "Hab ich irgendwelche Aufgaben, die schon über der Frist sind?",
+   "text": "hani öppis vergässe bi de ufgabe",
    "expected_intent": "tasks_overdue",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0212",
    "set": "decision",
-   "text": "Welche Aufgaben sind seit letzter Woche abgelaufen und noch nicht erledigt?",
+   "text": "Liste der verspäteten Aufgaben bitte.",
    "expected_intent": "tasks_overdue",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0213",
    "set": "decision",
-   "text": "Gibt's Aufgaben, die seit letzter Woche fällig und noch offen sind",
+   "text": "Gibt et Aufjabe, die ich längs hätt maache müsse?",
    "expected_intent": "tasks_overdue",
    "origin": "round 1"
   },
   {
    "id": "c2d-0214",
    "set": "decision",
-   "text": "was isch no offe obwohl s fälligkeitsdatum scho rum isch",
+   "text": "Nenn mir bitte die überfälligen Aufgaben im Zusammenhang mit der Inventur.",
    "expected_intent": "tasks_overdue",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0215",
@@ -1520,16 +1520,16 @@
   {
    "id": "c2d-0216",
    "set": "decision",
-   "text": "wieviele aufgaben sind bei mir überfellig",
+   "text": "Bei welchem Projekt habe ich die meisten überfälligen Aufgaben?",
    "expected_intent": "tasks_overdue",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0217",
    "set": "decision",
-   "text": "Gibt's was, wo das Fälligkeitsdatum schon vorbei ist",
+   "text": "Überfällige Aufgaben, aber nur die der Kategorie Rechnungen",
    "expected_intent": "tasks_overdue",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0218",
@@ -1541,16 +1541,16 @@
   {
    "id": "c2d-0219",
    "set": "decision",
-   "text": "Zeig mir alle Aufgaben, die ich hab schleifen lassen und die jetzt überfällig sind.",
+   "text": "Welche Aufgaben standen für letzten Montag an und sind immer noch nicht gemacht?",
    "expected_intent": "tasks_overdue",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0220",
    "set": "decision",
-   "text": "Welche To-dos hätten letzte Woche fertig sein sollen und sind's nicht?",
+   "text": "Gibt es Dinge, die längst hätten fertig sein sollen und es nicht sind?",
    "expected_intent": "tasks_overdue",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0221",
@@ -1562,16 +1562,16 @@
   {
    "id": "c2d-0222",
    "set": "decision",
-   "text": "isch öppis überfällig bi de ufgabe?",
+   "text": "Ich vermisse eine Erledigung, die gestern fällig war, ist sie überfällig geführt?",
    "expected_intent": "tasks_overdue",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0223",
    "set": "decision",
-   "text": "Zeig mir die offenen Aufgaben, nee, nur die, die schon überfällig sind.",
+   "text": "Bei welchen Aufgaben ist der Stichtag vorüber und nichts ist passiert?",
    "expected_intent": "tasks_overdue",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0224",
@@ -1590,16 +1590,16 @@
   {
    "id": "c2d-0226",
    "set": "decision",
-   "text": "was isch liege bliebe und scho fällig gsi",
+   "text": "Welche Aufgaben haben die Fälligkeit schon überschritten, und zwar um mehr als einen Monat?",
    "expected_intent": "tasks_overdue",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0227",
    "set": "decision",
-   "text": "Welche meiner Aufgaben hätten eigentlich schon gestern erledigt sein sollen?",
+   "text": "Zeig alle Aufgaben, deren Frist vor heute lag und die offen sind.",
    "expected_intent": "tasks_overdue",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0228",
@@ -1611,9 +1611,9 @@
   {
    "id": "c2d-0229",
    "set": "decision",
-   "text": "Hab i wos vergessen, des eigentlich letzte Woch fertig sei hätt solln",
+   "text": "Welche meiner Aufgaben hätte ich vor der Betriebsferienzeit beenden müssen?",
    "expected_intent": "tasks_overdue",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0230",
@@ -1632,9 +1632,9 @@
   {
    "id": "c2d-0232",
    "set": "decision",
-   "text": "Ich glaub ich hab was verschwitzt – welche Aufgaben sind schon über Termin?",
+   "text": "Welche Sachen sind überfällig, bei denen ein Kunde wartet?",
    "expected_intent": "tasks_overdue",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0233",
@@ -1667,9 +1667,9 @@
   {
    "id": "c2d-0237",
    "set": "decision",
-   "text": "Bin ich mit irgendeiner Aufgabe im Verzug",
+   "text": "Liste mir die Aufgaben mit abgelaufener Frist, sortiert nach dem ältesten Datum.",
    "expected_intent": "tasks_overdue",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0238",
@@ -1681,16 +1681,16 @@
   {
    "id": "c2d-0239",
    "set": "decision",
-   "text": "Was hann ich alles an Aufgabe verschwitzt?",
+   "text": "Wie viele Aufgaben sind inzwischen überfällig, und seit wann?",
    "expected_intent": "tasks_overdue",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0240",
    "set": "decision",
-   "text": "aufgaben mit abgelaufener frist",
+   "text": "Sind Aufgaben überschritten, die im alten Jahr fällig waren?",
    "expected_intent": "tasks_overdue",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0241",
@@ -1842,7 +1842,7 @@
   {
    "id": "c2d-0262",
    "set": "decision",
-   "text": "Find bitte meine Aufgabe zu den Urlaubsanträgen",
+   "text": "Zeig mir die Aufgabe, in der es um die Messevorbereitung geht",
    "expected_intent": "tasks_search",
    "origin": "round 1"
   },
@@ -1898,14 +1898,14 @@
   {
    "id": "c2d-0270",
    "set": "decision",
-   "text": "gib mir die aufgabe mit \"lieferant\" drin",
+   "text": "Gibt's a To-do wegen da Frau Huber",
    "expected_intent": "tasks_search",
    "origin": "round 1"
   },
   {
    "id": "c2d-0271",
    "set": "decision",
-   "text": "Ist bei meinen Aufgaben was zum Fuhrpark dabei",
+   "text": "such todo kopierer",
    "expected_intent": "tasks_search",
    "origin": "round 1"
   },
@@ -1968,7 +1968,7 @@
   {
    "id": "c2d-0280",
    "set": "decision",
-   "text": "welli ufgab hett mit em herr meier z tue",
+   "text": "Gibt's ne Aufgabe für die Firma Kranich, die ich angelegt hab?",
    "expected_intent": "tasks_search",
    "origin": "round 1"
   },
@@ -2003,9 +2003,9 @@
   {
    "id": "c2d-0285",
    "set": "decision",
-   "text": "Was ist an Mails reingekommen, das ich noch nicht gelesen hab?",
+   "text": "Gibt es Mails, die ich noch nicht geöffnet hab?",
    "expected_intent": "emails_unread",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0286",
@@ -2024,23 +2024,23 @@
   {
    "id": "c2d-0288",
    "set": "decision",
-   "text": "Zeig mir die ungelesenen, nich alle Mails durchsuchen",
+   "text": "Was is an frischen Mails da, weil ich nach dem Urlaub erst wieder reinschau?",
    "expected_intent": "emails_unread",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0289",
    "set": "decision",
-   "text": "Gibt's was Neues in meinem Posteingang?",
+   "text": "isch e neui mail cho",
    "expected_intent": "emails_unread",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0290",
    "set": "decision",
-   "text": "Was is seit heute morgen reingekommen an E-Mail?",
+   "text": "Was is an neuer Post reingekommen?",
    "expected_intent": "emails_unread",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0291",
@@ -2052,16 +2052,16 @@
   {
    "id": "c2d-0292",
    "set": "decision",
-   "text": "Is neue Post da? Also Mails mein ich",
+   "text": "Liste meine ungelesenen E-Mails auf",
    "expected_intent": "emails_unread",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0293",
    "set": "decision",
-   "text": "Lies mir vor, welche neuen Mails gekommen sind",
+   "text": "Bin grad zurück, was ist an Mails neu reingekommen",
    "expected_intent": "emails_unread",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0294",
@@ -2073,7 +2073,7 @@
   {
    "id": "c2d-0295",
    "set": "decision",
-   "text": "Wos hob i für neie E-Mails",
+   "text": "isch öppis neus im mail",
    "expected_intent": "emails_unread",
    "origin": "round 1"
   },
@@ -2087,37 +2087,37 @@
   {
    "id": "c2d-0297",
    "set": "decision",
-   "text": "Sin neue E-Mails do?",
+   "text": "Zeig mir nur die ungelesenen Mails der letzten drei Stunden.",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0298",
    "set": "decision",
-   "text": "ich habe neu email bekommen?",
+   "text": "Zähl mir die neuen Mails auf, damit ich weiß, ob ich vor der Besprechung noch lesen muss.",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0299",
    "set": "decision",
-   "text": "Ist was Neues reingekommen im Postfach",
+   "text": "Habe ich seit gestern Abend ungeöffnete Mails bekommen?",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0300",
    "set": "decision",
-   "text": "kam ne neue mail",
+   "text": "Bitte alle neuen E-Mails seit sieben Uhr anzeigen",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0301",
    "set": "decision",
-   "text": "Zeig mir die neuen Mails, also nur die, die ich noch nicht geöffnet hab.",
+   "text": "Wie viel Post ist über Nacht gekommen, die ich noch nicht aufgemacht habe?",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0302",
@@ -2129,93 +2129,93 @@
   {
    "id": "c2d-0303",
    "set": "decision",
-   "text": "Kam seit der Mittagspause eine neue Mail",
+   "text": "Welche Mails sind neu und noch nicht gelesen, aus dem Ordner Projekte?",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0304",
    "set": "decision",
-   "text": "was isch neu im postfach",
+   "text": "Sind seit dem Wochenende Nachrichten reingekommen, die ich noch nicht gesehen habe?",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0305",
    "set": "decision",
-   "text": "Is neue Post per Mail gekommen?",
+   "text": "Zeig mir alles Ungelesene, was heute Nacht angekommen ist.",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0306",
    "set": "decision",
-   "text": "Was hab ich an ungelesener Post?",
+   "text": "Bitte zeig mir alle noch nicht gelesenen Nachrichten, damit ich nicht den Faden verliere.",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0307",
    "set": "decision",
-   "text": "Neue Mails seit gestern Abend",
+   "text": "Ist heute irgendeine Nachricht von der Bank eingetroffen, die noch ungeöffnet ist?",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0308",
    "set": "decision",
-   "text": "was isch ufglaufe a neue mails",
+   "text": "Ist etwas Neues vom Lieferanten gekommen, das ich noch nicht gelesen habe?",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0309",
    "set": "decision",
-   "text": "Bevor ich ins Meeting geh, sag mir kurz, ob neue Mails reingekommen sind.",
+   "text": "Ich war zwei Tage im Außendienst, was ist alles ungelesen eingetroffen?",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0310",
    "set": "decision",
-   "text": "Ungeöffnete Mails anzeigen",
+   "text": "Welche Absender haben mir neu geschrieben, was ich noch nicht gesehen habe?",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0311",
    "set": "decision",
-   "text": "Zeig mal, welche Mails ungelesen sind",
+   "text": "Wartet im Posteingang eine Mail auf mich, die ich noch nicht geöffnet habe?",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0312",
    "set": "decision",
-   "text": "hab ich neue e mails bekommen in der letzten stunde",
+   "text": "Habe ich seit der Pause Post bekommen, die ich noch nicht kenne?",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0313",
    "set": "decision",
-   "text": "Was is im Postfach neu seit gestern?",
+   "text": "Was hat sich im Posteingang getan, seit ich das letzte Mal reingeschaut habe?",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0314",
    "set": "decision",
-   "text": "War ich ne Stunde weg – is was Neues per E-Mail da?",
+   "text": "Zeig die neuesten ungelesenen Nachrichten, die als wichtig markiert sind.",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0315",
    "set": "decision",
-   "text": "Hast du neue E-Mails für mich",
+   "text": "Liegt noch etwas Ungelesenes aus der letzten Woche in meinem Postfach?",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0316",
@@ -2234,16 +2234,16 @@
   {
    "id": "c2d-0318",
    "set": "decision",
-   "text": "Zeig mir die Mails, die seit heute früh neu reingekommen sind",
+   "text": "Gib mir eine Übersicht der neuen Post seit dem Mittagessen.",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0319",
    "set": "decision",
-   "text": "äh also was ist an Mails neu seit heute früh",
+   "text": "Gibt es eine neue Antwort auf mein Angebot, die ich noch nicht geöffnet habe?",
    "expected_intent": "emails_unread",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0320",
@@ -2381,7 +2381,7 @@
   {
    "id": "c2d-0339",
    "set": "decision",
-   "text": "Wo ist die Mail mit der Bestellnummer",
+   "text": "Such mir die E-Mail von Herrn Brandt raus, die mit den Zahlen",
    "expected_intent": "emails_search",
    "origin": "round 1"
   },
@@ -2423,7 +2423,7 @@
   {
    "id": "c2d-0345",
    "set": "decision",
-   "text": "Such in meinen Mails nach Lieferschein.",
+   "text": "Such die Mail von Frau Lindner",
    "expected_intent": "emails_search",
    "origin": "round 1"
   },
@@ -2521,14 +2521,14 @@
   {
    "id": "c2d-0359",
    "set": "decision",
-   "text": "Wo is de Mail vom Herrn Okafor",
+   "text": "wo isch d mail vo dr firma nordlicht",
    "expected_intent": "emails_search",
    "origin": "round 1"
   },
   {
    "id": "c2d-0360",
    "set": "decision",
-   "text": "die email mit der buchungsbestätigung finden",
+   "text": "Wo is die Mail zur Messeanmeldung?",
    "expected_intent": "emails_search",
    "origin": "round 1"
   },
@@ -2710,7 +2710,7 @@
   {
    "id": "c2d-0386",
    "set": "decision",
-   "text": "Kannst du mir die Unterhaltung mit Herrn Okafor kurz zusammenfassen?",
+   "text": "Kurz und knapp: worum ging's in der Konversation mit dem Steuerbüro?",
    "expected_intent": "email_thread_summary",
    "origin": "round 1"
   },
@@ -2724,7 +2724,7 @@
   {
    "id": "c2d-0388",
    "set": "decision",
-   "text": "zusammenfassung vom mailthread angebot nordlicht",
+   "text": "äh ja also fass mir nochmal den langen Mail-Thread mit dem Herrn Petrović zusammen",
    "expected_intent": "email_thread_summary",
    "origin": "round 1"
   },
@@ -2773,7 +2773,7 @@
   {
    "id": "c2d-0395",
    "set": "decision",
-   "text": "Fass ma den Mailverkehr mitm Herrn Yilmaz zsamm",
+   "text": "fass mir die konversation per mail mit herrn baumann kurz zusammen",
    "expected_intent": "email_thread_summary",
    "origin": "round 1"
   },
@@ -2801,14 +2801,14 @@
   {
    "id": "c2d-0399",
    "set": "decision",
-   "text": "Erklär mir kurz zusammengefasst, was in der Mailkette zum Vertrag steht",
+   "text": "Was is in dem Mail-Hin-und-Her mit der Firma Kranich rausgekommen, in Kurzform?",
    "expected_intent": "email_thread_summary",
    "origin": "round 1"
   },
   {
    "id": "c2d-0400",
    "set": "decision",
-   "text": "kurzfassung des mailthreads zur rechnung",
+   "text": "Ich hab keine Zeit, den ganzen Mailverlauf mit der Frau Huber zu lesen, fass zusammen",
    "expected_intent": "email_thread_summary",
    "origin": "round 1"
   },
@@ -2822,9 +2822,9 @@
   {
    "id": "c2d-0402",
    "set": "decision",
-   "text": "Hat Apotheke am Markt heute abend noch offen?",
+   "text": "wetter am wochenende in basel",
    "expected_intent": "web_search",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0403",
@@ -2857,9 +2857,9 @@
   {
    "id": "c2d-0407",
    "set": "decision",
-   "text": "Wie teuer sind momentan Flüge von München nach Hamburg?",
+   "text": "Gugg mol im Indernet, ob de Wertstoffhof samstags uff hat.",
    "expected_intent": "web_search",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0408",
@@ -2878,9 +2878,9 @@
   {
    "id": "c2d-0410",
    "set": "decision",
-   "text": "aktueller euro dollar kurs",
+   "text": "ich brauche wetter für morgen frankfurt, regen oder nicht",
    "expected_intent": "web_search",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0411",
@@ -2934,14 +2934,14 @@
   {
    "id": "c2d-0418",
    "set": "decision",
-   "text": "regnets heute nachmittag in leipzig",
+   "text": "Recherchier mal im Internet die aktuellen Strompreise",
    "expected_intent": "web_search",
    "origin": "round 1"
   },
   {
    "id": "c2d-0419",
    "set": "decision",
-   "text": "äh schau mal im Netz wie das Wetter am Wochenende wird",
+   "text": "schau im internet wie viel ein gebrauchter transporter kostet",
    "expected_intent": "web_search",
    "origin": "round 1"
   },
@@ -3039,7 +3039,7 @@
   {
    "id": "c2d-0433",
    "set": "decision",
-   "text": "Wat för e Wedder es hück en Kölle?",
+   "text": "Schneit's morgen in Kaiserslautern?",
    "expected_intent": "web_search",
    "origin": "round 1"
   },
@@ -3088,7 +3088,7 @@
   {
    "id": "c2d-0440",
    "set": "decision",
-   "text": "aktueller euro franken kurs",
+   "text": "Wie hoch ist der Goldpreis heute?",
    "expected_intent": "web_search",
    "origin": "round 1"
   },
@@ -3137,9 +3137,9 @@
   {
    "id": "c2d-0447",
    "set": "decision",
-   "text": "Wie kann ich hier eine Aufgabe verschieben?",
+   "text": "Wie kann ich eine Aufgabe löschen, wo geht das",
    "expected_intent": "help_lookup",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0448",
@@ -3179,9 +3179,9 @@
   {
    "id": "c2d-0453",
    "set": "decision",
-   "text": "Wie macht ma do a neis Projekt?",
+   "text": "wie stoppe ich die zeiterfassung im nachhinein wenn ich es vergessen hab",
    "expected_intent": "help_lookup",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0454",
@@ -3207,7 +3207,7 @@
   {
    "id": "c2d-0457",
    "set": "decision",
-   "text": "hilfe zur zeiterfassung bitte",
+   "text": "wie kann ich aufgabe löschen? ich finde knopf nicht",
    "expected_intent": "help_lookup",
    "origin": "round 1"
   },
@@ -3242,7 +3242,7 @@
   {
    "id": "c2d-0462",
    "set": "decision",
-   "text": "Erklär mir mal, wie ich eine Antwort auf eine Mail entwerfen lassen kann",
+   "text": "Wie funktioniert des mit de Ziele",
    "expected_intent": "help_lookup",
    "origin": "round 1"
   },
@@ -3263,21 +3263,21 @@
   {
    "id": "c2d-0465",
    "set": "decision",
-   "text": "Wie kann ich meine Kalenderansicht auf Wochenansicht umstellen?",
+   "text": "wie goht des mit dr zeiterfassung",
    "expected_intent": "help_lookup",
    "origin": "round 1"
   },
   {
    "id": "c2d-0466",
    "set": "decision",
-   "text": "wie mach ich ein projekt an, erklär mal",
+   "text": "Kann ich mit dir auch Mails zusammenfassen lassen, oder geht das nicht?",
    "expected_intent": "help_lookup",
    "origin": "round 1"
   },
   {
    "id": "c2d-0467",
    "set": "decision",
-   "text": "Gibt's eine Funktion, um Mails zusammenzufassen",
+   "text": "Wo finde ich die Hilfe zu Projekten?",
    "expected_intent": "help_lookup",
    "origin": "round 1"
   },
@@ -3305,7 +3305,7 @@
   {
    "id": "c2d-0471",
    "set": "decision",
-   "text": "wie geht antworten auf eine mail hier",
+   "text": "Wie exportier ich meine Stunden",
    "expected_intent": "help_lookup",
    "origin": "round 1"
   },
@@ -3347,7 +3347,7 @@
   {
    "id": "c2d-0477",
    "set": "decision",
-   "text": "Was kann das Programm hier eigentlich alles?",
+   "text": "wie kann ich ne antwort auf ne mail entwerfen lassen",
    "expected_intent": "help_lookup",
    "origin": "round 1"
   },
@@ -3389,16 +3389,16 @@
   {
    "id": "c2d-0483",
    "set": "decision",
-   "text": "Trag ma am Freitag um neine an Termin beim Steuerberater ei",
+   "text": "Schreib in mein Kalender: Mittagessen mit Frau Demir am 12.",
    "expected_intent": "create_appointment",
    "origin": "round 2"
   },
   {
    "id": "c2d-0484",
    "set": "decision",
-   "text": "Nich als Aufgabe, als Termin: Werkstatt am Mittwoch acht Uhr",
+   "text": "leg ein meeting mit der firma nordlicht für nächste woche donnerstag an",
    "expected_intent": "create_appointment",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0485",
@@ -3438,16 +3438,16 @@
   {
    "id": "c2d-0490",
    "set": "decision",
-   "text": "Termin eintragen: Teamrunde übermorgen halb elf",
+   "text": "Erstell en Termin, Schulung Datenschutz, 20. Dezember, 9 bis 12 Uhr.",
    "expected_intent": "create_appointment",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0491",
    "set": "decision",
-   "text": "Mach einen Termin morgen um 14 Uhr, Besprechung mit Herrn Okafor",
+   "text": "Ick bruuk en Termin för Freedag, 10 Uhr, mit Herrn Petersen. Trag in",
    "expected_intent": "create_appointment",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0492",
@@ -3487,14 +3487,14 @@
   {
    "id": "c2d-0497",
    "set": "decision",
-   "text": "Plan mir für übermorgen ein Gespräch mit Herrn Yilmaz ein.",
+   "text": "Kannst ma für nächste Woch an Termin mit dem Elektriker reinmachen, Mittwoch um achte",
    "expected_intent": "create_appointment",
    "origin": "round 1"
   },
   {
    "id": "c2d-0498",
    "set": "decision",
-   "text": "mach termin heute abend 18 uhr elternabend",
+   "text": "schreib in den kalender: übermorgen mittagessen mit herrn falk",
    "expected_intent": "create_appointment",
    "origin": "round 1"
   },
@@ -3508,7 +3508,7 @@
   {
    "id": "c2d-0500",
    "set": "decision",
-   "text": "kalendereintrag morgen 9:30 besprechung mit meier",
+   "text": "Blockier mir morgen von 13 bis 15 Uhr für einen Termin mit der Druckerei.",
    "expected_intent": "create_appointment",
    "origin": "round 1"
   },
@@ -3522,7 +3522,7 @@
   {
    "id": "c2d-0502",
    "set": "decision",
-   "text": "termin eintragen 3.12. 9 uhr werkstatt",
+   "text": "Schreib ma in Kalender, dass i am Mittwoch um drei bei da Firma Nordlicht bin",
    "expected_intent": "create_appointment",
    "origin": "round 1"
   },
@@ -3536,7 +3536,7 @@
   {
    "id": "c2d-0504",
    "set": "decision",
-   "text": "termin morgen um 10 mit frau lindner eintragen",
+   "text": "neuer termin: besprechung budget dienstag 9 uhr",
    "expected_intent": "create_appointment",
    "origin": "round 1"
   },
@@ -3564,14 +3564,14 @@
   {
    "id": "c2d-0508",
    "set": "decision",
-   "text": "neui sitzig eitrage, morn am drü",
+   "text": "Kannste mer fer morsche früh e Termin mit em Architekt eintrache?",
    "expected_intent": "create_appointment",
    "origin": "round 1"
   },
   {
    "id": "c2d-0509",
    "set": "decision",
-   "text": "Neuer Termin: Teammeeting Montag 9 Uhr.",
+   "text": "Nu, schreib ma ä Dermin für Montach früh rein, Besprechung mit'm Chef",
    "expected_intent": "create_appointment",
    "origin": "round 1"
   },
@@ -3606,7 +3606,7 @@
   {
    "id": "c2d-0514",
    "set": "decision",
-   "text": "Kannst du einen Termin erstellen? Montag, 8 Uhr, Lieferantengespräch",
+   "text": "Erstell eine Besprechung am Freitag mit dem Vertrieb, Raum zwei",
    "expected_intent": "create_appointment",
    "origin": "round 1"
   },
@@ -3655,9 +3655,9 @@
   {
    "id": "c2d-0521",
    "set": "decision",
-   "text": "Mach mir eine Aufgabe draus, dass ich bis morgen den Bericht fertig mache",
+   "text": "Pack auf mei Aufgabenliste, dass i den Fuhrpark-Plan mach",
    "expected_intent": "create_task",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0522",
@@ -3676,9 +3676,9 @@
   {
    "id": "c2d-0524",
    "set": "decision",
-   "text": "Ich muss noch die Inventurliste machen, pack dat als Aufgabe rein",
+   "text": "Füg zu meinen Aufgaben dazu, dass ich die Rechnungen vom Oktober prüfen muss.",
    "expected_intent": "create_task",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0525",
@@ -3767,7 +3767,7 @@
   {
    "id": "c2d-0537",
    "set": "decision",
-   "text": "Leg mer en Aufgab aan: Drucker bestelle.",
+   "text": "Erstell mir ein To-do, Herrn Petersen die Zahlen schicken, Fälligkeit Donnerstag",
    "expected_intent": "create_task",
    "origin": "round 1"
   },
@@ -3788,7 +3788,7 @@
   {
    "id": "c2d-0540",
    "set": "decision",
-   "text": "kannst du mir eine aufgabe anlegen, bewerbungen sichten bis mittwoch",
+   "text": "Aufgabe anlegen, Rückruf an Herrn Yilmaz wegen der Lieferung",
    "expected_intent": "create_task",
    "origin": "round 1"
   },
@@ -3809,7 +3809,7 @@
   {
    "id": "c2d-0543",
    "set": "decision",
-   "text": "Leg a Aufgab an: Material bestellen",
+   "text": "als todo notieren: kaffeebohnen nachkaufen",
    "expected_intent": "create_task",
    "origin": "round 1"
   },
@@ -3844,14 +3844,14 @@
   {
    "id": "c2d-0548",
    "set": "decision",
-   "text": "leg ne aufgabe an für morgen: blumen fürs büro bestellen",
+   "text": "Mach en Aufgab drus: Kundenumfrage uswerte.",
    "expected_intent": "create_task",
    "origin": "round 1"
   },
   {
    "id": "c2d-0549",
    "set": "decision",
-   "text": "Ich muss noch die Reisekosten abrechnen, mach mir da bitte ne Aufgabe draus.",
+   "text": "Trag als Aufgabe ein, dass ich die Parkplatzfrage kläre",
    "expected_intent": "create_task",
    "origin": "round 1"
   },
@@ -3879,14 +3879,14 @@
   {
    "id": "c2d-0553",
    "set": "decision",
-   "text": "Leg als Aufgabe an, dass ich den Vertrag mit Bergblick kündigen muss.",
+   "text": "Neues To-do: Datenschutzschulung machen",
    "expected_intent": "create_task",
    "origin": "round 1"
   },
   {
    "id": "c2d-0554",
    "set": "decision",
-   "text": "Nu, mach ma ä neue Aufgabe: Heizung prüfen lassen",
+   "text": "Neues To-do: Server-Backup kontrollieren",
    "expected_intent": "create_task",
    "origin": "round 1"
   },
@@ -3921,7 +3921,7 @@
   {
    "id": "c2d-0559",
    "set": "decision",
-   "text": "Kannst du mir eine Aufgabe anlegen, Urlaubsantrag einreichen",
+   "text": "schreib auf meine aufgaben frau kessler unterlagen schicken",
    "expected_intent": "create_task",
    "origin": "round 1"
   },
@@ -3949,9 +3949,9 @@
   {
    "id": "c2d-0563",
    "set": "decision",
-   "text": "Bitte die Aufgabe zur Steuererklärung als abgeschlossen kennzeichnen",
+   "text": "Bin fertig mit der Inventurliste, bitte als erledigt eintragen",
    "expected_intent": "complete_task",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0564",
@@ -3970,16 +3970,16 @@
   {
    "id": "c2d-0566",
    "set": "decision",
-   "text": "Setz Frau Becker zurückrufen auf erledigt, hab ich gemacht",
+   "text": "Erledigt markieren, Aufgabe Website-Texte",
    "expected_intent": "complete_task",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0567",
    "set": "decision",
-   "text": "Die Aufgabe Rechnung prüfen ist erledigt, hak sie ab",
+   "text": "Die Lizenzen sind verlängert, setz die Aufgabe auf fertig.",
    "expected_intent": "complete_task",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0568",
@@ -4005,9 +4005,9 @@
   {
    "id": "c2d-0571",
    "set": "decision",
-   "text": "Die Aufgabe Herrn Okafor anrufen kannst abhaken, hab ich gemacht",
+   "text": "Kannst du die Lieferschein-Aufgabe als fertig markieren? Hab's gerade abgeglichen",
    "expected_intent": "complete_task",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0572",
@@ -4075,7 +4075,7 @@
   {
    "id": "c2d-0581",
    "set": "decision",
-   "text": "Flyer abgeholt, mach de Aufgab zu.",
+   "text": "Ich bin mit dem Jahresbericht durch, markier die Aufgabe als erledigt",
    "expected_intent": "complete_task",
    "origin": "round 1"
   },
@@ -4103,7 +4103,7 @@
   {
    "id": "c2d-0585",
    "set": "decision",
-   "text": "Die Unnerlage für Frau Kessler sin raus, die Aufgab is erledigt.",
+   "text": "urlaubsantrag gestellt, die aufgabe dazu ist erledigt",
    "expected_intent": "complete_task",
    "origin": "round 1"
   },
@@ -4173,14 +4173,14 @@
   {
    "id": "c2d-0595",
    "set": "decision",
-   "text": "Hab Herrn Okafor zurückgerufen, hak die Aufgabe bitte ab",
+   "text": "Die Aufgab mit de Kaffeemaschin is erledischt, hak se ab.",
    "expected_intent": "complete_task",
    "origin": "round 1"
   },
   {
    "id": "c2d-0596",
    "set": "decision",
-   "text": "inventur isch gmacht, ufgab abschliesse",
+   "text": "Protokoll an Frau Huber ist verschickt, To-do bitte auf erledigt",
    "expected_intent": "complete_task",
    "origin": "round 1"
   },
@@ -4222,9 +4222,9 @@
   {
    "id": "c2d-0602",
    "set": "decision",
-   "text": "Aufgabe Lieferschein prüfen schaff ich heut nich, schieb dat auf morgen",
+   "text": "Kannst du die Aufgabe Unterlagen für Frau Jansen auf nach dem Wochenende schieben?",
    "expected_intent": "reschedule_task",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0603",
@@ -4250,9 +4250,9 @@
   {
    "id": "c2d-0606",
    "set": "decision",
-   "text": "Verschieb die Aufgabe Reisekosten auf Freitag",
+   "text": "Ändere das Fälligkeitsdatum von Urlaubsantrag einreichen auf morgen",
    "expected_intent": "reschedule_task",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0607",
@@ -4341,7 +4341,7 @@
   {
    "id": "c2d-0619",
    "set": "decision",
-   "text": "Aufgabe Rechnung prüfen auf übermorgen verlegen",
+   "text": "die aufgabe vertrag lesen bitte auf 14 uhr verlegen",
    "expected_intent": "reschedule_task",
    "origin": "round 1"
   },
@@ -4355,7 +4355,7 @@
   {
    "id": "c2d-0621",
    "set": "decision",
-   "text": "aufgabe seidel angebot auf morgen früh verschieben",
+   "text": "Ich krieg die Präsentation heute nicht fertig, schieb die Aufgabe auf Mittwoch früh.",
    "expected_intent": "reschedule_task",
    "origin": "round 1"
   },
@@ -4383,7 +4383,7 @@
   {
    "id": "c2d-0625",
    "set": "decision",
-   "text": "Mach die Aufgab mit de Kaffeemaschin uff nächschde Woch.",
+   "text": "Aufgabe Inventur auf den 15. Dezember schieben",
    "expected_intent": "reschedule_task",
    "origin": "round 1"
   },
@@ -4446,7 +4446,7 @@
   {
    "id": "c2d-0634",
    "set": "decision",
-   "text": "ich schaffe aufgabe präsentation heute nicht, mach auf morgen",
+   "text": "post wegbringe ufgab uf de obe verlege",
    "expected_intent": "reschedule_task",
    "origin": "round 1"
   },
@@ -4460,7 +4460,7 @@
   {
    "id": "c2d-0636",
    "set": "decision",
-   "text": "schieb d ufgab herr baumann aalüte uf übermorn",
+   "text": "Die Aufgabe Rechnung Nordlicht bitte auf Freitag verlegen.",
    "expected_intent": "reschedule_task",
    "origin": "round 1"
   },
@@ -4488,7 +4488,7 @@
   {
    "id": "c2d-0640",
    "set": "decision",
-   "text": "aufgabe zahlen für brenner auf donnerstag umlegen",
+   "text": "Neues Datum für die Aufgabe Parkplatz klären: nächste Woche Montag",
    "expected_intent": "reschedule_task",
    "origin": "round 1"
   },
@@ -4558,9 +4558,9 @@
   {
    "id": "c2d-0650",
    "set": "decision",
-   "text": "Aufgabe Frau Becker zurückrufen – die bitte löschen",
+   "text": "Nimm das To-do Heizung prüfen von meiner Liste runter, das macht jetzt der Vermieter",
    "expected_intent": "delete_task",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0651",
@@ -4572,9 +4572,9 @@
   {
    "id": "c2d-0652",
    "set": "decision",
-   "text": "Kannste die Aufgabe Lieferschein prüfen bitte entfernen?",
+   "text": "aufgabe vertrag lesen weg damit, löschen",
    "expected_intent": "delete_task",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0653",
@@ -4586,9 +4586,9 @@
   {
    "id": "c2d-0654",
    "set": "decision",
-   "text": "Lösch die Aufgabe Flyer bestellen",
+   "text": "Die Aufgabe Material bestellen kannst du entfernen",
    "expected_intent": "delete_task",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0655",
@@ -4635,7 +4635,7 @@
   {
    "id": "c2d-0661",
    "set": "decision",
-   "text": "Mach die Aufgab mit de Kaffeemaschin weg, die is Quatsch.",
+   "text": "todo blumen bestellen löschen, machen wir nicht mehr",
    "expected_intent": "delete_task",
    "origin": "round 1"
   },
@@ -4649,7 +4649,7 @@
   {
    "id": "c2d-0663",
    "set": "decision",
-   "text": "Mach die Aufgabe Website-Texte weg, die is hinfällig",
+   "text": "Ich will die Aufgabe Steuerunterlagen nicht verschieben, sondern ganz löschen.",
    "expected_intent": "delete_task",
    "origin": "round 1"
   },
@@ -4712,7 +4712,7 @@
   {
    "id": "c2d-0672",
    "set": "decision",
-   "text": "entfern die aufgabe schlüssel abgeben",
+   "text": "ich will aufgabe präsentation löschen, wurde abgesagt",
    "expected_intent": "delete_task",
    "origin": "round 1"
   },
@@ -4733,14 +4733,14 @@
   {
    "id": "c2d-0675",
    "set": "decision",
-   "text": "Schmeiß des To-do mit da Heizung raus",
+   "text": "Entfern das To-do mit der Mahnung an Nordlicht",
    "expected_intent": "delete_task",
    "origin": "round 1"
   },
   {
    "id": "c2d-0676",
    "set": "decision",
-   "text": "todo lieferschein löschen bitte",
+   "text": "Die Aufgab Mitarbeitergespräche bitte lösche, die is doppelt.",
    "expected_intent": "delete_task",
    "origin": "round 1"
   },
@@ -4838,7 +4838,7 @@
   {
    "id": "c2d-0690",
    "set": "decision",
-   "text": "Neue E-Mail an Herr Okafor: Lieferung kommt später",
+   "text": "Nich antworten, ne ganz neue Mail an Firma Nordlicht schreiben",
    "expected_intent": "write_email",
    "origin": "round 2"
   },
@@ -4880,7 +4880,7 @@
   {
    "id": "c2d-0696",
    "set": "decision",
-   "text": "kannsch mer e mail an d frau lindner schriibe",
+   "text": "Ick will ne Mail an Herrn Petersen schicken, schreib ma den Text: Bitte Rückruf",
    "expected_intent": "write_email",
    "origin": "round 1"
   },
@@ -4922,7 +4922,7 @@
   {
    "id": "c2d-0702",
    "set": "decision",
-   "text": "mail an brandt schreiben das ich die präsentation fertig hab",
+   "text": "E-Mail an Frau Kessler: Danke für das Gespräch",
    "expected_intent": "write_email",
    "origin": "round 1"
   },
@@ -4936,7 +4936,7 @@
   {
    "id": "c2d-0704",
    "set": "decision",
-   "text": "eine e-mail an die buchhaltung verfassen wegen reisekosten",
+   "text": "Schriev en E-Mail an de Druckerei, mer bruche 500 Flyer.",
    "expected_intent": "write_email",
    "origin": "round 1"
   },
@@ -5027,14 +5027,14 @@
   {
    "id": "c2d-0717",
    "set": "decision",
-   "text": "Bevor ich's vergess, schreib ne Mail an den Vermieter wegen der Heizung.",
+   "text": "Mach mal ne E-Mail an die Firma Sonnberg fertig, Betreff Reklamation",
    "expected_intent": "write_email",
    "origin": "round 1"
   },
   {
    "id": "c2d-0718",
    "set": "decision",
-   "text": "Kannste 'ne Mail an Frau Jansen aufsetzen, ick brauch die Unterlagen bis Freitag",
+   "text": "Schreib dem Elektriker eine E-Mail, ob er nächste Woche Zeit hat",
    "expected_intent": "write_email",
    "origin": "round 1"
   },
@@ -5069,9 +5069,9 @@
   {
    "id": "c2d-0723",
    "set": "decision",
-   "text": "Auf d'Mail vom Kessler bräucht i a Antwort, schreib ma de bitte",
+   "text": "Entwirf eine Antwort auf die E-Mail von Herrn Okafor.",
    "expected_intent": "draft_reply",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0724",
@@ -5153,14 +5153,14 @@
   {
    "id": "c2d-0735",
    "set": "decision",
-   "text": "Mach mir einen Antwortentwurf zur Mail-Anfrage von Frau Kessler",
+   "text": "bitte antwort schreiben zu mail von frau jansen, ja ich mache schulung",
    "expected_intent": "draft_reply",
    "origin": "round 1"
   },
   {
    "id": "c2d-0736",
    "set": "decision",
-   "text": "entwirf eine antwort auf die rechnungsmail",
+   "text": "Antwort auf die Mail vom Vertriebsteam vorbereiten, äh, mit Zusage",
    "expected_intent": "draft_reply",
    "origin": "round 1"
   },
@@ -5174,7 +5174,7 @@
   {
    "id": "c2d-0738",
    "set": "decision",
-   "text": "Bereite eine Antwort auf die Anfrage von der Firma Nordlicht vor",
+   "text": "die mail von frau lindner beantworten bitte",
    "expected_intent": "draft_reply",
    "origin": "round 1"
   },
@@ -5188,7 +5188,7 @@
   {
    "id": "c2d-0740",
    "set": "decision",
-   "text": "mach mer en antwortentwurf für d mail vom herr baumann",
+   "text": "Mach en Entworf för en Antwort op de Mail vun d'r Buchhaltung.",
    "expected_intent": "draft_reply",
    "origin": "round 1"
   },
@@ -5342,9 +5342,9 @@
   {
    "id": "c2d-0762",
    "set": "decision",
-   "text": "zeit läuft ab jetzt, starten bitte",
+   "text": "Kannst du die Zeit für Kunde Nordlicht ab jetzt mitlaufen lassen",
    "expected_intent": "start_timer",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0763",
@@ -5363,37 +5363,37 @@
   {
    "id": "c2d-0765",
    "set": "decision",
-   "text": "Ich fang jetzt mit dem Projekt Nordlicht an, lass die Zeit mitlaufen",
+   "text": "arbeitszeit-aufzeichnung jetzt an",
    "expected_intent": "start_timer",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0766",
    "set": "decision",
-   "text": "Timer an, ich fang jetzt mit Projekt Nordlicht an",
+   "text": "Starte mal die Arbeitszeit, ich bin grad ins Büro gekommen.",
    "expected_intent": "start_timer",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0767",
    "set": "decision",
-   "text": "Wirf bitte die Zeiterfassung an",
+   "text": "Stoppuhr für Arbeitszeit an, ich leg los",
    "expected_intent": "start_timer",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0768",
    "set": "decision",
-   "text": "Pause is vorbei, Arbeitszeit wieder starten",
+   "text": "Zeit läuft – starte bitte die Erfassung für das Projekt Sonnhalde.",
    "expected_intent": "start_timer",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0769",
    "set": "decision",
-   "text": "Ich leg los, zeichne ab jetzt meine Zeit auf",
+   "text": "stoppuhr für projekt umbau starten",
    "expected_intent": "start_timer",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0770",
@@ -5405,9 +5405,9 @@
   {
    "id": "c2d-0771",
    "set": "decision",
-   "text": "Arbeitszeit erfassen ab sofort",
+   "text": "Bevor ich mit dem Angebot anfange, starte bitte die Zeitmessung.",
    "expected_intent": "start_timer",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0772",
@@ -5419,9 +5419,9 @@
   {
    "id": "c2d-0773",
    "set": "decision",
-   "text": "Ich stemple mich jetzt ein",
+   "text": "Ick fang an mit Kundenanrufe, Zeit mitlaufen lassen",
    "expected_intent": "start_timer",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0774",
@@ -5447,7 +5447,7 @@
   {
    "id": "c2d-0777",
    "set": "decision",
-   "text": "Mach mer die Stoppuhr fer die Arbeit an.",
+   "text": "ich beginne arbeit jetzt, bitte zeit starten",
    "expected_intent": "start_timer",
    "origin": "round 1"
   },
@@ -5468,7 +5468,7 @@
   {
    "id": "c2d-0780",
    "set": "decision",
-   "text": "i schaff jetzt, lass d zit laufe",
+   "text": "Zeiterfassung beginnen, Thema Website",
    "expected_intent": "start_timer",
    "origin": "round 1"
   },
@@ -5489,7 +5489,7 @@
   {
    "id": "c2d-0783",
    "set": "decision",
-   "text": "Timer starten bitte",
+   "text": "Zeiterfassung starten für Projekt Umbau",
    "expected_intent": "start_timer",
    "origin": "round 1"
   },
@@ -5510,7 +5510,7 @@
   {
    "id": "c2d-0786",
    "set": "decision",
-   "text": "Beginn mit der Zeitmessung, ich arbeite jetzt an der Inventur",
+   "text": "Timer starten für Kundengespräch Frau Lindner",
    "expected_intent": "start_timer",
    "origin": "round 1"
   },
@@ -5524,14 +5524,14 @@
   {
    "id": "c2d-0788",
    "set": "decision",
-   "text": "starte die uhr für meine arbeitszeit",
+   "text": "start arbeitszeit projekt messe",
    "expected_intent": "start_timer",
    "origin": "round 1"
   },
   {
    "id": "c2d-0789",
    "set": "decision",
-   "text": "Jetzt geht's los, Zeiterfassung starten.",
+   "text": "Leg los mit der Zeit, ich sitz jetzt am Bericht.",
    "expected_intent": "start_timer",
    "origin": "round 1"
   },
@@ -5545,7 +5545,7 @@
   {
    "id": "c2d-0791",
    "set": "decision",
-   "text": "äh bitte die Arbeitszeit starten",
+   "text": "Bin wieder da aus der Pause – Timer bitte wieder starten",
    "expected_intent": "start_timer",
    "origin": "round 1"
   },
@@ -5566,7 +5566,7 @@
   {
    "id": "c2d-0794",
    "set": "decision",
-   "text": "Timer starten bitte, ich bin im Büro",
+   "text": "erfass ab sofort meine zeit",
    "expected_intent": "start_timer",
    "origin": "round 1"
   },
@@ -5594,7 +5594,7 @@
   {
    "id": "c2d-0798",
    "set": "decision",
-   "text": "Arbeitszeit starten bitte",
+   "text": "Mach de Arbeitszeit aan, ich sitz am Schreibdesch.",
    "expected_intent": "start_timer",
    "origin": "round 1"
   },
@@ -5608,30 +5608,30 @@
   {
    "id": "c2d-0800",
    "set": "decision",
-   "text": "zeit läuft ab jetzt, bitte erfassen",
+   "text": "Mach die Arbeitsuhr an, ich fang mit dem Bericht an",
    "expected_intent": "start_timer",
    "origin": "round 1"
   },
   {
    "id": "c2d-0801",
    "set": "decision",
-   "text": "Die Uhr für die Arbeitszeit bitte jetzt anhalten",
+   "text": "Baustelle fertig, Arbeitszeit aus",
    "expected_intent": "stop_timer",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0802",
    "set": "decision",
-   "text": "Ich geh jetzt in Pause, Zeiterfassung stoppen",
+   "text": "Hör auf, meine Arbeitszeit zu messen, ich bin fertig mit dem Bericht.",
    "expected_intent": "stop_timer",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0803",
    "set": "decision",
-   "text": "Stempel mich bitte aus",
+   "text": "Kannst du meine Arbeitszeit jetzt beenden?",
    "expected_intent": "stop_timer",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0804",
@@ -5643,30 +5643,30 @@
   {
    "id": "c2d-0805",
    "set": "decision",
-   "text": "Starte den Timer – Quatsch, halt ihn an, ich bin fertig.",
+   "text": "Schalt de Zeiterfassung aus",
    "expected_intent": "stop_timer",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0806",
    "set": "decision",
-   "text": "Timer aus, ich mach Feierabend",
+   "text": "den timer beenden",
    "expected_intent": "stop_timer",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0807",
    "set": "decision",
-   "text": "Ich mach Pause, Zeiterfassung anhalten",
+   "text": "halt d stoppuhr a",
    "expected_intent": "stop_timer",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0808",
    "set": "decision",
-   "text": "Mach den Timer aus, bin fertig mit Inventur",
+   "text": "Beende das Tracking meiner Zeit",
    "expected_intent": "stop_timer",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0809",
@@ -5699,14 +5699,14 @@
   {
    "id": "c2d-0813",
    "set": "decision",
-   "text": "Zeiterfassung stoppen, nicht neu starten",
+   "text": "Beende die Zeiterfassung für das Projekt Nordlicht.",
    "expected_intent": "stop_timer",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0814",
    "set": "decision",
-   "text": "Halt den laufenden Timer an",
+   "text": "Mach de Zeit us, ich jonn jetz heim.",
    "expected_intent": "stop_timer",
    "origin": "round 1"
   },
@@ -5727,7 +5727,7 @@
   {
    "id": "c2d-0817",
    "set": "decision",
-   "text": "stoppe timer für nordlicht",
+   "text": "Beende den Timer für die Inventur",
    "expected_intent": "stop_timer",
    "origin": "round 1"
   },
@@ -5741,21 +5741,21 @@
   {
    "id": "c2d-0819",
    "set": "decision",
-   "text": "beende die zeiterfassung",
+   "text": "pause, timer anhalten",
    "expected_intent": "stop_timer",
    "origin": "round 1"
   },
   {
    "id": "c2d-0820",
    "set": "decision",
-   "text": "Stopp mal die Erfassung, ich mach gerade Pause.",
+   "text": "timer beenden, feierabend",
    "expected_intent": "stop_timer",
    "origin": "round 1"
   },
   {
    "id": "c2d-0821",
    "set": "decision",
-   "text": "zeit erfassung aus jetzt",
+   "text": "Die Uhr stoppen, bitte.",
    "expected_intent": "stop_timer",
    "origin": "round 1"
   },
@@ -5776,28 +5776,28 @@
   {
    "id": "c2d-0824",
    "set": "decision",
-   "text": "Kannste die Zeiterfassung usmaache?",
+   "text": "Stopp de Stunden, i fahr hoam",
    "expected_intent": "stop_timer",
    "origin": "round 1"
   },
   {
    "id": "c2d-0825",
    "set": "decision",
-   "text": "Zeiterfassung jetzt beenden",
+   "text": "zeit nicht mehr erfassen ab jetzt",
    "expected_intent": "stop_timer",
    "origin": "round 1"
   },
   {
    "id": "c2d-0826",
    "set": "decision",
-   "text": "Ich mach Feierabend, Arbeitszeit anhalten",
+   "text": "ich will zeit nicht mehr aufschreiben, bitte stoppen",
    "expected_intent": "stop_timer",
    "origin": "round 1"
   },
   {
    "id": "c2d-0827",
    "set": "decision",
-   "text": "arbeitsende jetzt, arbeitszeit stoppen",
+   "text": "Timer stopp, die Besprechung is durch.",
    "expected_intent": "stop_timer",
    "origin": "round 1"
   },
@@ -5818,7 +5818,7 @@
   {
    "id": "c2d-0830",
    "set": "decision",
-   "text": "Zeiterfassung anhalten, ich muss kurz weg",
+   "text": "Hör auf, meine Zeit zu erfassen, die Präsentation is fertig",
    "expected_intent": "stop_timer",
    "origin": "round 1"
   },
@@ -5832,37 +5832,37 @@
   {
    "id": "c2d-0832",
    "set": "decision",
-   "text": "Ich mach Feierabend, stopp die Zeit.",
+   "text": "Beende die Zeitmessung zur Montage am Lager, ich bin fertig.",
    "expected_intent": "stop_timer",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0833",
    "set": "decision",
-   "text": "Mittagspause – Timer bitte stoppen",
+   "text": "Halt die Zeit an, die Besprechung mit dem Steuerbüro ist zu Ende.",
    "expected_intent": "stop_timer",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0834",
    "set": "decision",
-   "text": "Timer jetzt stoppen",
+   "text": "Die Rechnungsprüfung ist fertig, bitte die Arbeitszeit nicht weiter zählen.",
    "expected_intent": "stop_timer",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0835",
    "set": "decision",
-   "text": "hör mit em zitmesse uf",
+   "text": "Jetzt ist Schluss mit der Montage, bitte die Arbeitszeit beenden.",
    "expected_intent": "stop_timer",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0836",
    "set": "decision",
-   "text": "stop den timer",
+   "text": "Die Lieferscheine für die Woche sind fertig, beende den Timer.",
    "expected_intent": "stop_timer",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0837",
@@ -5881,16 +5881,16 @@
   {
    "id": "c2d-0839",
    "set": "decision",
-   "text": "i hör uf, zit stoppe",
+   "text": "Zeit beenden, ich habe die Preisliste fertig gepflegt.",
    "expected_intent": "stop_timer",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0840",
    "set": "decision",
-   "text": "Mach mer die Zeiterfassung aus, isch geh heim.",
+   "text": "Beende den Timer fürs Projekt Brandschutz, ich bin im Archiv fertig.",
    "expected_intent": "stop_timer",
-   "origin": "round 1"
+   "origin": "round 3"
   },
   {
    "id": "c2d-0841",
@@ -6077,7 +6077,7 @@
   {
    "id": "c2d-0867",
    "set": "decision",
-   "text": "Neues Projekt mit dem Namen Schulung Datenschutz",
+   "text": "Ich möchte ein neues Projekt anlegen, Kunde Petrović, Küche",
    "expected_intent": "create_project",
    "origin": "round 1"
   },
@@ -6455,9 +6455,9 @@
   {
    "id": "c2d-0921",
    "set": "decision",
-   "text": "Mein Ziel Kundenzufriedenheit vier Sterne ist geschafft, bitte als erreicht abhaken",
+   "text": "Wir haben das Ziel mit den Reklamationen geschafft, setz es auf erreicht",
    "expected_intent": "complete_goal",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0922",
@@ -6546,9 +6546,9 @@
   {
    "id": "c2d-0934",
    "set": "decision",
-   "text": "ziel weniger überstunden erreicht abhaken",
+   "text": "setz das ziel messevorbereitung auf erreicht",
    "expected_intent": "complete_goal",
-   "origin": "round 2"
+   "origin": "round 1"
   },
   {
    "id": "c2d-0935",
@@ -6637,7 +6637,7 @@
   {
    "id": "c2d-0947",
    "set": "decision",
-   "text": "Das Ziel zehn Angebote im Monat ist erreicht, bitte so markieren",
+   "text": "Mein Lese-Ziel is erreicht, setz es auf fertig.",
    "expected_intent": "complete_goal",
    "origin": "round 1"
   },
@@ -6658,7 +6658,7 @@
   {
    "id": "c2d-0950",
    "set": "decision",
-   "text": "ziel weniger papier als erreicht eintragen",
+   "text": "Wir haben die 500 Abonnenten – Ziel als erreicht markieren",
    "expected_intent": "complete_goal",
    "origin": "round 1"
   },
@@ -6742,14 +6742,14 @@
   {
    "id": "c2d-0962",
    "set": "decision",
-   "text": "Lösch dat Ziel Englisch lernen",
+   "text": "Wie viele Projekte hab ich eigentlich?",
    "expected_intent": "unknown",
    "origin": "round 2"
   },
   {
    "id": "c2d-0963",
    "set": "decision",
-   "text": "Markier alle Mails als gelesen",
+   "text": "Buch mir ein Hotel in Bremen",
    "expected_intent": "unknown",
    "origin": "round 2"
   },
@@ -6826,14 +6826,14 @@
   {
    "id": "c2d-0974",
    "set": "decision",
-   "text": "Danke dir, bist ne Hilfe",
+   "text": "Hilf mir bei einer kurzen Rede für die Weihnachtsfeier",
    "expected_intent": "unknown",
    "origin": "round 2"
   },
   {
    "id": "c2d-0975",
    "set": "decision",
-   "text": "Mach mir bitte einen Kaffee",
+   "text": "Wie sieht der Kalender von Herrn Wessel morgen aus?",
    "expected_intent": "unknown",
    "origin": "round 2"
   },
@@ -6854,7 +6854,7 @@
   {
    "id": "c2d-0978",
    "set": "decision",
-   "text": "Hat die Chefin morgen Zeit für mich in ihrem Kalender?",
+   "text": "Ziel Bewertungen bitte entfernen",
    "expected_intent": "unknown",
    "origin": "round 2"
   },
@@ -6875,7 +6875,7 @@
   {
    "id": "c2d-0981",
    "set": "decision",
-   "text": "Wie viele Tage hat ein Schaltjahr?",
+   "text": "Zeig mir, was der Kollege Brandl heute so an Terminen hat",
    "expected_intent": "unknown",
    "origin": "round 2"
   },
@@ -6903,7 +6903,7 @@
   {
    "id": "c2d-0985",
    "set": "decision",
-   "text": "Überschneidet sich der Termin am Freitag mit was anderem?",
+   "text": "Zeiterfassung find ich nervig",
    "expected_intent": "unknown",
    "origin": "round 2"
   },
@@ -6924,7 +6924,7 @@
   {
    "id": "c2d-0988",
    "set": "decision",
-   "text": "Gestern war echt viel los",
+   "text": "Welche ungelesenen Mails hat mein Chef?",
    "expected_intent": "unknown",
    "origin": "round 2"
   },
@@ -6959,14 +6959,14 @@
   {
    "id": "c2d-0993",
    "set": "decision",
-   "text": "Endlich Feierabend, was für ein zäher Tag",
+   "text": "Starte die Zeiterfassung für meinen Azubi Herrn Yilmaz",
    "expected_intent": "unknown",
    "origin": "round 2"
   },
   {
    "id": "c2d-0994",
    "set": "decision",
-   "text": "Der Timer nervt mich",
+   "text": "Teil das Projekt Inventur mit Herrn Okafor",
    "expected_intent": "unknown",
    "origin": "round 2"
   },
@@ -7071,7 +7071,7 @@
   {
    "id": "c2d-1009",
    "set": "decision",
-   "text": "Wo muss Frau Huber morgen überall hin?",
+   "text": "Verschieb die Aufgabe von meiner Kollegin Frau Wendt auf Montag",
    "expected_intent": "unknown",
    "origin": "round 2"
   },
@@ -7085,7 +7085,7 @@
   {
    "id": "c2d-1011",
    "set": "decision",
-   "text": "Aus wie vielen Bundesländern besteht Österreich?",
+   "text": "Wann hat Herr Albers Urlaub?",
    "expected_intent": "unknown",
    "origin": "round 2"
   },
@@ -7134,14 +7134,14 @@
   {
    "id": "c2d-1018",
    "set": "decision",
-   "text": "Überschneiden sich meine Termine morgen?",
+   "text": "Puh, schon wieder so viele ungelesene Mails",
    "expected_intent": "unknown",
    "origin": "round 2"
   },
   {
    "id": "c2d-1019",
    "set": "decision",
-   "text": "Fass den Mailverlauf zusammen, den Herr Okafor mit seinem Lieferanten hatte",
+   "text": "Hast du dat Ziel richtig eingetragen?",
    "expected_intent": "unknown",
    "origin": "round 2"
   },
@@ -7162,7 +7162,7 @@
   {
    "id": "c2d-1022",
    "set": "decision",
-   "text": "morgen wird ein langer tag",
+   "text": "Leite die Mail von Frau Lindner an Herrn Okafor weiter.",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7190,14 +7190,14 @@
   {
    "id": "c2d-1026",
    "set": "decision",
-   "text": "was hat herr okafor morgen vormittag vor",
+   "text": "Bezahl die offene Rechnung vom Steuerbüro",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
   {
    "id": "c2d-1027",
    "set": "decision",
-   "text": "Welche Aufgaben sind bei meinem Azubi überfällig?",
+   "text": "Sortier meine Mails nach Wichtigkeit",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7211,7 +7211,7 @@
   {
    "id": "c2d-1029",
    "set": "decision",
-   "text": "Was heißt eigentlich Skonto",
+   "text": "überprüf ob ich irgendwo doppelte termine hab",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7225,7 +7225,7 @@
   {
    "id": "c2d-1031",
    "set": "decision",
-   "text": "Bestell für morgen Brötchen fürs Meeting.",
+   "text": "Wie lang dauert eine Kalenderwoche in Stunden?",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7302,14 +7302,14 @@
   {
    "id": "c2d-1042",
    "set": "decision",
-   "text": "wie voll ist der kalender von herrn baumann morgen",
+   "text": "Hat die Firma Sonnberg diese Woche ihre Lieferung an Brückner verschickt?",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
   {
    "id": "c2d-1043",
    "set": "decision",
-   "text": "Isch hab die Woch so viel um die Ohre.",
+   "text": "Ich hab zu viele Aufgaben",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7323,7 +7323,7 @@
   {
    "id": "c2d-1045",
    "set": "decision",
-   "text": "I hob heit scho drei Kaffee drunga",
+   "text": "Wie viel sind 19 Prozent Mehrwertsteuer von 850 Euro?",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7365,7 +7365,7 @@
   {
    "id": "c2d-1051",
    "set": "decision",
-   "text": "Was hat die Geschäftsführung heute im Kalender?",
+   "text": "Wat is'n ne Umsatzsteuervoranmeldung, erklär ma",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7386,7 +7386,7 @@
   {
    "id": "c2d-1054",
    "set": "decision",
-   "text": "zeig mir die offenen todos vom azubi",
+   "text": "wie lang dauert ein schaltjahr",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7414,14 +7414,14 @@
   {
    "id": "c2d-1058",
    "set": "decision",
-   "text": "hät d frau lindner hüt no e sitzig",
+   "text": "Was muss mein Kollege Yilmaz heute noch erledigen?",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
   {
    "id": "c2d-1059",
    "set": "decision",
-   "text": "Was steht bei Frau Kessler heute an?",
+   "text": "Hat der Herr Brandl seine Aufgaben schon erledigt",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7435,7 +7435,7 @@
   {
    "id": "c2d-1061",
    "set": "decision",
-   "text": "Welche meiner Termine überschneiden sich morgen",
+   "text": "wer vom team hat heute urlaub",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7470,7 +7470,7 @@
   {
    "id": "c2d-1066",
    "set": "decision",
-   "text": "lösch das ziel umsatz",
+   "text": "trag in den kalender von frau kaya einen termin ein",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7484,7 +7484,7 @@
   {
    "id": "c2d-1068",
    "set": "decision",
-   "text": "Rechne mal: 38,5 Stunden die Woche mal 4 Wochen, wie viel ist das?",
+   "text": "Wann ist Herr Adeyemi diese Woche im Homeoffice?",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7498,7 +7498,7 @@
   {
    "id": "c2d-1070",
    "set": "decision",
-   "text": "morgen frei nehmen wär schön",
+   "text": "Servus, wie geht’s",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7540,7 +7540,7 @@
   {
    "id": "c2d-1076",
    "set": "decision",
-   "text": "Überweise morgen die Miete fürs Lager",
+   "text": "wie viel sind 3 stunden 45 in minuten",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7554,7 +7554,7 @@
   {
    "id": "c2d-1078",
    "set": "decision",
-   "text": "hat herr okafor morgen zeit",
+   "text": "Wie viel is e Drittel von 960?",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7582,7 +7582,7 @@
   {
    "id": "c2d-1082",
    "set": "decision",
-   "text": "streich das ziel weniger papier ganz raus",
+   "text": "Frau Lindner hat morgen Geburtstag",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7603,21 +7603,21 @@
   {
    "id": "c2d-1085",
    "set": "decision",
-   "text": "Is da Chef morgn auf da Baustelle",
+   "text": "Was hat der Kunde Petrović diese Woche an die Buchhaltung gemailt",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
   {
    "id": "c2d-1086",
    "set": "decision",
-   "text": "heut isch montag, oder",
+   "text": "überweis frau lindner das geld",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
   {
    "id": "c2d-1087",
    "set": "decision",
-   "text": "Danke dir, echt nett!",
+   "text": "lösch alle meine ziele",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7659,7 +7659,7 @@
   {
    "id": "c2d-1093",
    "set": "decision",
-   "text": "Hat der Kollege Brandl morgen frei",
+   "text": "Zeig mir, welche Aufgaben meine Mitarbeiter diese Woche abgehakt haben.",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7680,7 +7680,7 @@
   {
    "id": "c2d-1096",
    "set": "decision",
-   "text": "Spiel mal Musik ab",
+   "text": "Ick muss wissen, ob Frau Adeyemi heute Nachmittag noch Zeit hat",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7708,7 +7708,7 @@
   {
    "id": "c2d-1100",
    "set": "decision",
-   "text": "Ick wees nich, ob ick morgen überhaupt komm, mal sehn",
+   "text": "Schau mal in den Kalender von Herrn Brandauer für nächste Woche",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7750,14 +7750,14 @@
   {
    "id": "c2d-1106",
    "set": "decision",
-   "text": "prüf ob ich am donnerstag doppelt gebucht bin",
+   "text": "Rechne mir 1250 durch 7 aus.",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
   {
    "id": "c2d-1107",
    "set": "decision",
-   "text": "Welches Datum haben wir heute?",
+   "text": "überweis heute die miete",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7799,7 +7799,7 @@
   {
    "id": "c2d-1113",
    "set": "decision",
-   "text": "Die Mail von heute früh an den Chef nochmal senden",
+   "text": "Hück es ävver vill loss.",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
@@ -7813,7 +7813,7 @@
   {
    "id": "c2d-1115",
    "set": "decision",
-   "text": "Ich hab zu viele Aufgaben, des schaff isch nie.",
+   "text": "hat frau lindner die rechnung schon bezahlt",
    "expected_intent": "unknown",
    "origin": "round 1"
   },
