@@ -121,4 +121,22 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "research/results/${EXP}_${LABEL}_${GITHUB_RUN_ID}.json"
           git commit -m "Research bench ${EXP} ${LABEL} (run $GITHUB_RUN_ID), numbers only"
-          git push origin "HEAD:${GITHUB_REF#refs/heads/}"
+          # Several measurements may finish together: fetch and rebase before every push attempt.
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin "${GITHUB_REF#refs/heads/}" && git push origin "HEAD:${GITHUB_REF#refs/heads/}" && exit 0
+            sleep $((attempt * 5))
+          done
+          echo "could not push the result; it stays in the artifact" >&2
+          exit 1
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: research-${{ inputs.exp }}-${{ inputs.label }}
+          path: |
+            result.json
+            speed.json
+            cell.json
+            model_meta.json
+            machine.txt
+          retention-days: 90
