@@ -1,0 +1,99 @@
+{
+ "experiment": "EXP-102",
+ "label": "qwen2.5-0.5b-q8_0",
+ "kind": "runner measurement on the development set (not an office mini PC, not an acceptance result)",
+ "measured_at": "2026-12-03T23:02:11Z",
+ "workflow_run": "47223187293",
+ "code_commit": "f9ec95f52a4602c8cb7be4ae42bba3c1199afda8",
+ "data_sha256": "5c81acc12c2d0fc78f5777b339cb9356f8c74796d89ea1a32484abd9dd50190f",
+ "model": {
+  "repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+  "file": "qwen2.5-0.5b-instruct-q8_0.gguf",
+  "revision": "main",
+  "commit": "9217f5db79a29953eb74d5343926648285ec7e67",
+  "sha256": "ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e",
+  "size_bytes": 675710816,
+  "path": "models/qwen2.5-0.5b-instruct-q8_0.gguf"
+ },
+ "machine": {
+  "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+  "logical_cpus": "4",
+  "threads_per_core": "2",
+  "avx2": true,
+  "avx512f": true,
+  "avx512_vnni": true,
+  "amx": true
+ },
+ "decision": {
+  "platform": "hosted runner",
+  "model": "qwen2.5-0.5b-q8_0",
+  "cpus": 4,
+  "limit_gb": 0.0,
+  "limited": true,
+  "exit": 0,
+  "oom_killed": false,
+  "measured": true,
+  "n": 245,
+  "contract": 2,
+  "intent_correct": 72,
+  "accuracy": 0.2939,
+  "median_ms": 226,
+  "p95_ms": 285,
+  "over_4s": 0.0,
+  "peak_gb": 0.78,
+  "within_class": true,
+  "cpu": "Intel(R) Xeon(R) 6975P-C"
+ },
+ "speed": {
+  "threads": 4,
+  "ctx": 1024,
+  "tokens": 96,
+  "repeat": 5,
+  "cold_start_s": 0.19,
+  "median": {
+   "prompt_tokens_per_s": 194.773,
+   "generation_tokens_per_s": 44.004,
+   "first_token_ms": 231.038,
+   "chars_per_s": 120.094,
+   "generated_tokens": 97
+  },
+  "runs": [
+   {
+    "prompt_tokens_per_s": 193.2505252828051,
+    "generation_tokens_per_s": 44.04547468243134,
+    "first_token_ms": 232.85835800004406,
+    "chars_per_s": 120.2074413208022,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 195.29060524464668,
+    "generation_tokens_per_s": 43.744884653749615,
+    "first_token_ms": 230.42583100004776,
+    "chars_per_s": 119.38708103419167,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 194.77319213630284,
+    "generation_tokens_per_s": 44.01188720179121,
+    "first_token_ms": 231.03795500003343,
+    "chars_per_s": 120.11577548822184,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 195.75493504068965,
+    "generation_tokens_per_s": 43.93140125605316,
+    "first_token_ms": 229.87926199994035,
+    "chars_per_s": 119.8961159279784,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 190.6343738362821,
+    "generation_tokens_per_s": 44.003780643486515,
+    "first_token_ms": 236.05396600009954,
+    "chars_per_s": 120.09365133951529,
+    "generated_tokens": 97
+   }
+  ]
+ },
+ "size_mb": 644.4
+}
