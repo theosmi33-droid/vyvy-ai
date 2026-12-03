@@ -41,7 +41,7 @@ permissions:
   contents: write   # the result goes back to the research branch, never to main
 
 concurrency:
-  group: research-bench-${{ github.ref }}
+  group: research-bench-${{ github.ref }}-${{ inputs.label }}
   cancel-in-progress: false
 
 jobs:
