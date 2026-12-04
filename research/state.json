@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 12,
+ "rev": 13,
  "mode": "auto",
  "champion": {
   "label": "qwen2.5-1.5b-q6_k",
@@ -17,12 +17,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-101-smollm3-3b",
-  "lease": "c19aaf4f066f",
-  "kind": "cpu_bench",
+  "task": "T-105-tokenizer-efficiency",
+  "lease": "c70e85f98257",
+  "kind": "cpu_tool",
   "attempt": 1,
-  "claimed_at": "2026-12-04T07:16:14Z",
-  "expires_at": "2026-12-04T09:36:14Z",
+  "claimed_at": "2026-12-04T07:17:10Z",
+  "expires_at": "2026-12-04T08:07:10Z",
   "run_id": null
  },
  "tasks": {
@@ -122,16 +122,16 @@
    "not_before": "2026-12-04T07:26:14Z"
   },
   "T-101-smollm3-3b": {
-   "status": "active",
-   "attempts": 0,
-   "last_error": null,
-   "run_id": null,
+   "status": "retry",
+   "attempts": 1,
+   "last_error": "run 47287870609 ended failure",
+   "run_id": "47287870609",
    "result": null,
-   "reason": null,
-   "not_before": null
+   "reason": "waits until 2026-12-04T07:27:10Z (retry)",
+   "not_before": "2026-12-04T07:27:10Z"
   },
   "T-105-tokenizer-efficiency": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -160,14 +160,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 448.95648036666665,
+  "used": 449.87915066666665,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T07:16:14Z",
+  "checked_at": "2026-12-04T07:17:10Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T07:16:14Z",
- "last_heartbeat_commit": "2026-12-04T07:16:14Z",
+ "last_heartbeat": "2026-12-04T07:17:10Z",
+ "last_heartbeat_commit": "2026-12-04T07:17:10Z",
  "last_benchmark": {
   "task": "T-101-eurollm-1.7b",
   "run": "47287226819",
@@ -181,20 +181,20 @@
  "checksums": {
   "queue_sha256": "c50e773bfdb9a42ca1f1eaac1c22dbe16945a0e241fae5acbd7738298e95afc1",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "a644dd3000388db2ce941650865e1f76db9f0c7c"
+  "code_commit": "80c654907b3f56f9537268349a042b7d06fef938"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-101-smollm3-3b",
+  "task": "T-105-tokenizer-efficiency",
   "reason": "claimed",
-  "at": "2026-12-04T07:16:14Z"
+  "at": "2026-12-04T07:17:10Z"
  },
  "last_error": {
-  "task": "T-101-qwen3.5-0.8b",
-  "error": "run 47287727636 ended failure",
-  "at": "2026-12-04T07:16:14Z"
+  "task": "T-101-smollm3-3b",
+  "error": "run 47287870609 ended failure",
+  "at": "2026-12-04T07:17:10Z"
  },
- "retries_total": 5,
+ "retries_total": 6,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
