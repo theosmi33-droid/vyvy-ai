@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 57,
+ "rev": 58,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-321-native-llamacpp-speed",
-  "lease": "1b54a3e32e28",
+  "task": "T-322-bitnetcpp-ternary-2b",
+  "lease": "e7b72b872161",
   "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-04T14:05:14Z",
-  "expires_at": "2026-12-04T15:55:14Z",
+  "claimed_at": "2026-12-04T14:09:51Z",
+  "expires_at": "2026-12-04T15:59:51Z",
   "run_id": null
  },
  "tasks": {
@@ -485,16 +485,21 @@
    "not_before": null
   },
   "T-321-native-llamacpp-speed": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47350248375",
+   "result": [
+    "EXP-102_native-native-qwen1.5b-qwen2.5-1.5b-instruct-q4_k_m_47350248375.json",
+    "EXP-102_native-native-qwen1.5b-qwen2.5-1.5b-instruct-q6_k_47350248375.json",
+    "EXP-102_wrapper-native-qwen1.5b-qwen2.5-1.5b-instruct-q4_k_m_47350248375.json",
+    "EXP-102_wrapper-native-qwen1.5b-qwen2.5-1.5b-instruct-q6_k_47350248375.json"
+   ],
    "reason": null,
    "not_before": null
   },
   "T-322-bitnetcpp-ternary-2b": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -505,33 +510,36 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 829.4204558666667,
+  "used": 834.0512438333334,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T14:05:14Z",
+  "checked_at": "2026-12-04T14:09:51Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T14:05:14Z",
- "last_heartbeat_commit": "2026-12-04T14:05:14Z",
+ "last_heartbeat": "2026-12-04T14:09:51Z",
+ "last_heartbeat_commit": "2026-12-04T14:09:51Z",
  "last_benchmark": {
-  "task": "T-319-eval-modes-ministral-iq4xs",
-  "run": "47344108056",
-  "at": "2026-12-04T14:05:14Z",
+  "task": "T-321-native-llamacpp-speed",
+  "run": "47350248375",
+  "at": "2026-12-04T14:09:51Z",
   "labels": [
-   "modes-ministral-mistralai_ministral-3-3b-instruct-2512-iq4_xs"
+   "native-native-qwen1.5b-qwen2.5-1.5b-instruct-q4_k_m",
+   "native-native-qwen1.5b-qwen2.5-1.5b-instruct-q6_k",
+   "wrapper-native-qwen1.5b-qwen2.5-1.5b-instruct-q4_k_m",
+   "wrapper-native-qwen1.5b-qwen2.5-1.5b-instruct-q6_k"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "2f84421313a1ec1068bd70222766af06eddf519e7918f9bf17123cd1a4b994f2",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "eb538f0e9016d1b42c94e14a4f4ec6071aeb1a14"
+  "code_commit": "be82ea8386126aa69bf6e15d116aa711bc0ee37b"
  },
  "next_task": "T-306-micromoe-full-0.5b",
  "resume": {
-  "task": "T-321-native-llamacpp-speed",
+  "task": "T-322-bitnetcpp-ternary-2b",
   "reason": "claimed",
-  "at": "2026-12-04T14:05:14Z"
+  "at": "2026-12-04T14:09:51Z"
  },
  "last_error": {
   "task": "T-310-micromoe-smoke-distill",
@@ -641,23 +649,25 @@
   "T-202-rslora-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
   "T-203-dora-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
   "T-205-lora-reference-0.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
-  "T-301-micromoe-upcycling": "waits for T-304-micromoe-selftest"
+  "T-301-micromoe-upcycling": "waits for T-304-micromoe-selftest",
+  "T-101-bitnet-2b": "waits until 2026-12-05T07:18:47Z (locked)",
+  "T-103-bitnet-2b-next": "waits until 2026-12-05T10:35:26Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 270.57954413333334,
-   "checked": "2026-12-04T14:05:14Z"
+   "free_min": 265.9487561666666,
+   "checked": "2026-12-04T14:09:51Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T14:05:14Z"
+   "checked": "2026-12-04T14:09:51Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T14:05:14Z"
+   "checked": "2026-12-04T14:09:51Z"
   }
  },
  "notebooks": [],
