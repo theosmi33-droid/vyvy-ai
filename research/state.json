@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 37,
+ "rev": 38,
  "mode": "auto",
  "champion": {
   "label": "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-308-micromoe-smoke-structure",
-  "lease": "0911f02794df",
+  "task": "T-309-micromoe-smoke-learning",
+  "lease": "befb1b2bb033",
   "kind": "cpu_tool",
   "attempt": 1,
-  "claimed_at": "2026-12-04T10:43:09Z",
-  "expires_at": "2026-12-04T11:33:09Z",
+  "claimed_at": "2026-12-04T10:44:17Z",
+  "expires_at": "2026-12-04T11:34:17Z",
   "run_id": null
  },
  "tasks": {
@@ -329,16 +329,16 @@
    "not_before": null
   },
   "T-308-micromoe-smoke-structure": {
-   "status": "active",
-   "attempts": 0,
-   "last_error": null,
-   "run_id": null,
+   "status": "retry",
+   "attempts": 1,
+   "last_error": "run 47318565366 ended failure",
+   "run_id": "47318565366",
    "result": null,
-   "reason": null,
-   "not_before": null
+   "reason": "waits until 2026-12-04T10:54:17Z (retry)",
+   "not_before": "2026-12-04T10:54:17Z"
   },
   "T-309-micromoe-smoke-learning": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -367,14 +367,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 641.1686636166667,
+  "used": 642.2825626166667,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T10:43:09Z",
+  "checked_at": "2026-12-04T10:44:17Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T10:43:09Z",
- "last_heartbeat_commit": "2026-12-04T10:43:09Z",
+ "last_heartbeat": "2026-12-04T10:44:17Z",
+ "last_heartbeat_commit": "2026-12-04T10:44:17Z",
  "last_benchmark": {
   "task": "T-103-apertus-8b-next",
   "run": "47314307588",
@@ -387,20 +387,20 @@
  "checksums": {
   "queue_sha256": "4ac140c2f6c13ab11bdf8c5f813029b157212e009ce25539f9319a0e0c259229",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "51c11082c083a4291d9ec31250939de2322f35fb"
+  "code_commit": "0d055911e3468467e05abed5a2ea0f31b074daab"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-308-micromoe-smoke-structure",
+  "task": "T-309-micromoe-smoke-learning",
   "reason": "claimed",
-  "at": "2026-12-04T10:43:09Z"
+  "at": "2026-12-04T10:44:17Z"
  },
  "last_error": {
-  "task": "T-103-bitnet-2b-next",
-  "error": "run 47316739581 ended failure",
-  "at": "2026-12-04T10:35:26Z"
+  "task": "T-308-micromoe-smoke-structure",
+  "error": "run 47318565366 ended failure",
+  "at": "2026-12-04T10:44:17Z"
  },
- "retries_total": 19,
+ "retries_total": 20,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -472,18 +472,18 @@
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 458.83133638333334,
-   "checked": "2026-12-04T10:43:09Z"
+   "free_min": 457.71743738333316,
+   "checked": "2026-12-04T10:44:17Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T10:43:09Z"
+   "checked": "2026-12-04T10:44:17Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T10:43:09Z"
+   "checked": "2026-12-04T10:44:17Z"
   }
  },
  "notebooks": [],
