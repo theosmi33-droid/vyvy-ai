@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 56,
+ "rev": 57,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,13 +19,13 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-319-eval-modes-ministral-iq4xs",
-  "lease": "ac6c09aaf35f",
+  "task": "T-321-native-llamacpp-speed",
+  "lease": "1b54a3e32e28",
   "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-04T13:28:17Z",
-  "expires_at": "2026-12-04T16:48:17Z",
-  "run_id": "47344108056"
+  "claimed_at": "2026-12-04T14:05:14Z",
+  "expires_at": "2026-12-04T15:55:14Z",
+  "run_id": null
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
@@ -474,16 +474,18 @@
    "not_before": null
   },
   "T-319-eval-modes-ministral-iq4xs": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
    "run_id": "47344108056",
-   "result": null,
+   "result": [
+    "EXP-101_modes-ministral-mistralai_ministral-3-3b-instruct-2512-iq4_xs_47344108056.json"
+   ],
    "reason": null,
    "not_before": null
   },
   "T-321-native-llamacpp-speed": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -503,33 +505,33 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 817.5368534,
+  "used": 829.4204558666667,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T13:53:20Z",
+  "checked_at": "2026-12-04T14:05:14Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T13:53:20Z",
- "last_heartbeat_commit": "2026-12-04T13:53:20Z",
+ "last_heartbeat": "2026-12-04T14:05:14Z",
+ "last_heartbeat_commit": "2026-12-04T14:05:14Z",
  "last_benchmark": {
-  "task": "T-318-eval-modes-qwen2.5-1.5b-q6k",
-  "run": "47333094257",
-  "at": "2026-12-04T13:28:17Z",
+  "task": "T-319-eval-modes-ministral-iq4xs",
+  "run": "47344108056",
+  "at": "2026-12-04T14:05:14Z",
   "labels": [
-   "modes-qwen1.5b-qwen2.5-1.5b-instruct-q6_k"
+   "modes-ministral-mistralai_ministral-3-3b-instruct-2512-iq4_xs"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "2f84421313a1ec1068bd70222766af06eddf519e7918f9bf17123cd1a4b994f2",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "a697ae4c63eef943365bdc26ab58b6fd725c7e97"
+  "code_commit": "eb538f0e9016d1b42c94e14a4f4ec6071aeb1a14"
  },
- "next_task": null,
+ "next_task": "T-306-micromoe-full-0.5b",
  "resume": {
-  "task": "T-319-eval-modes-ministral-iq4xs",
+  "task": "T-321-native-llamacpp-speed",
   "reason": "claimed",
-  "at": "2026-12-04T13:28:17Z"
+  "at": "2026-12-04T14:05:14Z"
  },
  "last_error": {
   "task": "T-310-micromoe-smoke-distill",
@@ -644,18 +646,18 @@
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 307.52201321666666,
-   "checked": "2026-12-04T13:28:17Z"
+   "free_min": 270.57954413333334,
+   "checked": "2026-12-04T14:05:14Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T13:28:17Z"
+   "checked": "2026-12-04T14:05:14Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T13:28:17Z"
+   "checked": "2026-12-04T14:05:14Z"
   }
  },
  "notebooks": [],
