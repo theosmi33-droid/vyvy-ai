@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 7,
+ "rev": 8,
  "mode": "auto",
  "champion": {
   "label": "qwen2.5-1.5b-q6_k",
@@ -17,12 +17,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-112-selftest-fail",
-  "lease": "8363b21ab7ce",
+  "task": "T-113-selftest-interrupt-once",
+  "lease": "3c1afefb4d74",
   "kind": "cpu_selftest",
   "attempt": 2,
-  "claimed_at": "2026-12-04T07:10:08Z",
-  "expires_at": "2026-12-04T07:40:08Z",
+  "claimed_at": "2026-12-04T07:10:41Z",
+  "expires_at": "2026-12-04T07:40:41Z",
   "run_id": null
  },
  "tasks": {
@@ -47,21 +47,21 @@
    "not_before": null
   },
   "T-112-selftest-fail": {
-   "status": "active",
-   "attempts": 1,
-   "last_error": "run 47283507599 succeeded but wrote no result",
-   "run_id": "47283507599",
+   "status": "locked",
+   "attempts": 2,
+   "last_error": "run 47287045895 ended failure",
+   "run_id": "47287045895",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-04T06:53:29Z"
+   "reason": "waits until 2026-12-05T07:10:41Z (locked)",
+   "not_before": "2026-12-05T07:10:41Z"
   },
   "T-113-selftest-interrupt-once": {
-   "status": "retry",
+   "status": "active",
    "attempts": 1,
    "last_error": "run 47283552653 ended cancelled",
    "run_id": "47283552653",
    "result": null,
-   "reason": "waits until 2026-12-04T06:54:08Z (retry)",
+   "reason": null,
    "not_before": "2026-12-04T06:54:08Z"
   },
   "T-102-imatrix-qwen2.5-1.5b": {
@@ -155,14 +155,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 442.84734903333333,
+  "used": 443.39032003333335,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T07:10:08Z",
+  "checked_at": "2026-12-04T07:10:41Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T07:10:08Z",
- "last_heartbeat_commit": "2026-12-04T07:10:08Z",
+ "last_heartbeat": "2026-12-04T07:10:41Z",
+ "last_heartbeat_commit": "2026-12-04T07:10:41Z",
  "last_benchmark": {
   "task": "T-102-imatrix-qwen2.5-1.5b",
   "run": "47283648700",
@@ -180,21 +180,30 @@
  "checksums": {
   "queue_sha256": "c50e773bfdb9a42ca1f1eaac1c22dbe16945a0e241fae5acbd7738298e95afc1",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "c6e31b99da4df597740443682dfd891badf5dccb"
+  "code_commit": "4404e5810094166d04ff0992e3f280e79d6ed957"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-112-selftest-fail",
+  "task": "T-113-selftest-interrupt-once",
   "reason": "claimed",
-  "at": "2026-12-04T07:10:08Z"
+  "at": "2026-12-04T07:10:41Z"
  },
  "last_error": {
-  "task": "T-113-selftest-interrupt-once",
-  "error": "run 47283552653 ended cancelled",
-  "at": "2026-12-04T06:44:08Z"
+  "task": "T-112-selftest-fail",
+  "error": "run 47287045895 ended failure",
+  "at": "2026-12-04T07:10:41Z"
  },
- "retries_total": 2,
- "dev_tasks": [],
+ "retries_total": 3,
+ "dev_tasks": [
+  {
+   "task": "T-112-selftest-fail",
+   "at": "2026-12-04T07:10:41Z",
+   "need": "look at the failure of T-112-selftest-fail: run 47287045895 ended failure",
+   "state": "open"
+  }
+ ],
  "history": [],
- "tasks_blocked": {}
+ "tasks_blocked": {
+  "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)"
+ }
 }
