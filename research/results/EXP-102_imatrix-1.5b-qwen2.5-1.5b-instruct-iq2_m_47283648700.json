@@ -1,0 +1,99 @@
+{
+ "experiment": "EXP-102",
+ "label": "imatrix-1.5b-qwen2.5-1.5b-instruct-iq2_m",
+ "kind": "runner measurement on the development set (not an office mini PC, not an acceptance result)",
+ "measured_at": "2026-12-04T06:49:10Z",
+ "workflow_run": "47283648700",
+ "code_commit": "5f0e23b757affff98980d5aebbdb4b951548d364",
+ "data_sha256": "5c81acc12c2d0fc78f5777b339cb9356f8c74796d89ea1a32484abd9dd50190f",
+ "model": {
+  "repo": "bartowski/Qwen2.5-1.5B-Instruct-GGUF",
+  "file": "Qwen2.5-1.5B-Instruct-IQ2_M.gguf",
+  "revision": "main",
+  "commit": "9eadc66189c7641e1ddd226b8267a9119b2ce2d4",
+  "sha256": "cee720c998e71ff3f02fbb3d392c7598bc0f845ae08bbb585ef2ff5fcbd45b81",
+  "size_bytes": 601054816,
+  "path": "models/Qwen2.5-1.5B-Instruct-IQ2_M.gguf"
+ },
+ "machine": {
+  "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+  "logical_cpus": "4",
+  "threads_per_core": "2",
+  "avx2": true,
+  "avx512f": true,
+  "avx512_vnni": true,
+  "amx": false
+ },
+ "decision": {
+  "platform": "hosted runner",
+  "model": "imatrix-1.5b-qwen2.5-1.5b-instruct-iq2_m",
+  "cpus": 4,
+  "limit_gb": 0.0,
+  "limited": true,
+  "exit": 0,
+  "oom_killed": false,
+  "measured": true,
+  "n": 245,
+  "contract": 2,
+  "intent_correct": 66,
+  "accuracy": 0.2694,
+  "median_ms": 918,
+  "p95_ms": 1219,
+  "over_4s": 0.0,
+  "peak_gb": 0.75,
+  "within_class": true,
+  "cpu": "AMD EPYC 9V45 96-Core Processor"
+ },
+ "speed": {
+  "threads": 4,
+  "ctx": 1024,
+  "tokens": 96,
+  "repeat": 5,
+  "cold_start_s": 0.17,
+  "median": {
+   "prompt_tokens_per_s": 30.852,
+   "generation_tokens_per_s": 25.276,
+   "first_token_ms": 1458.564,
+   "chars_per_s": 68.72,
+   "generated_tokens": 97
+  },
+  "runs": [
+   {
+    "prompt_tokens_per_s": 30.78157726513371,
+    "generation_tokens_per_s": 25.346359547763843,
+    "first_token_ms": 1461.913390999996,
+    "chars_per_s": 68.91041502048294,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 30.467861082697357,
+    "generation_tokens_per_s": 25.396770585488333,
+    "first_token_ms": 1476.9661670000005,
+    "chars_per_s": 69.0474700292964,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 30.998817272504564,
+    "generation_tokens_per_s": 24.69294914484657,
+    "first_token_ms": 1451.6682879999507,
+    "chars_per_s": 67.13395548755162,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 30.894170958056332,
+    "generation_tokens_per_s": 25.276166593151668,
+    "first_token_ms": 1456.5854530000024,
+    "chars_per_s": 68.7195779251311,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 30.852261366511993,
+    "generation_tokens_per_s": 24.72840988343339,
+    "first_token_ms": 1458.564072999991,
+    "chars_per_s": 67.23036437058452,
+    "generated_tokens": 97
+   }
+  ]
+ },
+ "size_mb": 573.2
+}
