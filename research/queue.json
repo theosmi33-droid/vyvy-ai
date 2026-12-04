@@ -892,6 +892,29 @@
     "data": "data/devset_c2_v2.json"
    },
    "note": "the product's current model on the product runtime 0.3.16, v2, predictions; the baseline every challenger is compared with"
+  },
+  {
+   "id": "T-317-eurollm-1.7b-recheck",
+   "exp": "EXP-101",
+   "priority": 3,
+   "kind": "cpu_bench",
+   "models": [
+    "eurollm"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 120,
+   "params": {
+    "label": "eurollm-1.7b-recheck",
+    "repo": "mradermacher/EuroLLM-1.7B-Instruct-GGUF",
+    "files": [
+     "EuroLLM-1.7B-Instruct.Q4_K_M.gguf",
+     "EuroLLM-1.7B-Instruct.Q8_0.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4
+   },
+   "note": "Run 47287226819 measured speed but the decision step failed (exit 1) and kept no log. The worker now keeps its logs; this run records the reason, then the cause is fixed or named."
   }
  ]
 }
