@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 14,
+ "rev": 15,
  "mode": "auto",
  "champion": {
   "label": "qwen2.5-1.5b-q6_k",
@@ -17,12 +17,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-101-bitnet-2b",
-  "lease": "58def9790d03",
+  "task": "T-102-ladder-qwen2.5-0.5b",
+  "lease": "2bce6ece3dd7",
   "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-04T07:17:54Z",
-  "expires_at": "2026-12-04T09:37:54Z",
+  "claimed_at": "2026-12-04T07:18:47Z",
+  "expires_at": "2026-12-04T09:38:47Z",
   "run_id": null
  },
  "tasks": {
@@ -32,7 +32,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "a Kaggle kernel of the account is running",
+   "reason": "GPU: kaggle: a kernel of the account is running",
    "not_before": null
   },
   "T-110-selftest-ok": {
@@ -83,7 +83,7 @@
    "not_before": null
   },
   "T-102-ladder-qwen2.5-0.5b": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -150,13 +150,13 @@
    "not_before": null
   },
   "T-101-bitnet-2b": {
-   "status": "active",
-   "attempts": 0,
-   "last_error": null,
-   "run_id": null,
+   "status": "locked",
+   "attempts": 1,
+   "last_error": "run 47288090911 ended failure",
+   "run_id": "47288090911",
    "result": null,
-   "reason": null,
-   "not_before": null
+   "reason": "waits until 2026-12-05T07:18:47Z (locked)",
+   "not_before": "2026-12-05T07:18:47Z"
   },
   "T-101-apertus-8b": {
    "status": "pending",
@@ -166,18 +166,63 @@
    "result": null,
    "reason": null,
    "not_before": null
+  },
+  "T-201-lora-reference-1.5b": {
+   "status": "blocked",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
+   "not_before": null
+  },
+  "T-302-sequence-distillation": {
+   "status": "blocked",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": "no research GPU worker for this kind of task yet (development task recorded)",
+   "not_before": null
+  },
+  "T-202-rslora-1.5b": {
+   "status": "blocked",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
+   "not_before": null
+  },
+  "T-203-dora-1.5b": {
+   "status": "blocked",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
+   "not_before": null
+  },
+  "T-301-micromoe-upcycling": {
+   "status": "blocked",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": "no research GPU worker for this kind of task yet (development task recorded)",
+   "not_before": null
   }
  },
  "gpu": {
   "total": 1800.0,
-  "used": 450.6090274833333,
+  "used": 451.50472824999997,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T07:17:54Z",
+  "checked_at": "2026-12-04T07:18:47Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T07:17:54Z",
- "last_heartbeat_commit": "2026-12-04T07:17:54Z",
+ "last_heartbeat": "2026-12-04T07:18:47Z",
+ "last_heartbeat_commit": "2026-12-04T07:18:47Z",
  "last_benchmark": {
   "task": "T-105-tokenizer-efficiency",
   "run": "47287996981",
@@ -196,32 +241,80 @@
  },
  "model_version": null,
  "checksums": {
-  "queue_sha256": "c50e773bfdb9a42ca1f1eaac1c22dbe16945a0e241fae5acbd7738298e95afc1",
+  "queue_sha256": "5f876d7d96c660ced1bdc2320b3110fd2e1a042340b455ea62a162b7c3f12e13",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "b8bed0fe7048d2ef4840980c52b3d67fd7d274af"
+  "code_commit": "6a4a937fa327d3c52499595844e18fd90001e7dd"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-101-bitnet-2b",
+  "task": "T-102-ladder-qwen2.5-0.5b",
   "reason": "claimed",
-  "at": "2026-12-04T07:17:54Z"
+  "at": "2026-12-04T07:18:47Z"
  },
  "last_error": {
-  "task": "T-101-smollm3-3b",
-  "error": "run 47287870609 ended failure",
-  "at": "2026-12-04T07:17:10Z"
+  "task": "T-101-bitnet-2b",
+  "error": "run 47288090911 ended failure",
+  "at": "2026-12-04T07:18:47Z"
  },
- "retries_total": 6,
+ "retries_total": 7,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
    "at": "2026-12-04T07:10:41Z",
    "need": "look at the failure of T-112-selftest-fail: run 47287045895 ended failure",
    "state": "open"
+  },
+  {
+   "task": "T-101-bitnet-2b",
+   "at": "2026-12-04T07:18:47Z",
+   "need": "look at the failure of T-101-bitnet-2b: run 47288090911 ended failure",
+   "state": "open"
   }
  ],
  "history": [],
  "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)"
+  "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)",
+  "T-201-lora-reference-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
+  "T-302-sequence-distillation": "no research GPU worker for this kind of task yet (development task recorded)",
+  "T-202-rslora-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
+  "T-203-dora-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
+  "T-301-micromoe-upcycling": "no research GPU worker for this kind of task yet (development task recorded)",
+  "T-101-bitnet-2b": "waits until 2026-12-05T07:18:47Z (locked)"
+ },
+ "resources": {
+  "kaggle": {
+   "available": "busy",
+   "free_min": 648.49527175,
+   "checked": "2026-12-04T07:18:47Z"
+  },
+  "colab": {
+   "available": "unknown",
+   "free_min": null,
+   "checked": "2026-12-04T07:18:47Z"
+  },
+  "github-actions": {
+   "available": "yes",
+   "free_min": null,
+   "checked": "2026-12-04T07:18:47Z"
+  }
+ },
+ "notebooks": [],
+ "data_quality": {
+  "distinct_lines": 14120,
+  "duplicate_share": 0.0,
+  "balance_min_over_max_action": 0.002,
+  "intents_below_gate": [
+   "complete_task",
+   "create_goal",
+   "create_project",
+   "delete_task",
+   "draft_reply",
+   "help_lookup",
+   "start_timer",
+   "stop_timer",
+   "write_email"
+  ],
+  "ready_for_gpu": false,
+  "reason": "training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first"
  }
 }
