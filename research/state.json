@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 36,
+ "rev": 37,
  "mode": "auto",
  "champion": {
   "label": "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m",
@@ -18,7 +18,15 @@
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
- "active": null,
+ "active": {
+  "task": "T-308-micromoe-smoke-structure",
+  "lease": "0911f02794df",
+  "kind": "cpu_tool",
+  "attempt": 1,
+  "claimed_at": "2026-12-04T10:43:09Z",
+  "expires_at": "2026-12-04T11:33:09Z",
+  "run_id": null
+ },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "pending",
@@ -319,18 +327,54 @@
    ],
    "reason": null,
    "not_before": null
+  },
+  "T-308-micromoe-smoke-structure": {
+   "status": "active",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-309-micromoe-smoke-learning": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-103-qwen3.5-0.8b-next-cachefix": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-310-micromoe-smoke-distill": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
   }
  },
  "gpu": {
   "total": 1800.0,
-  "used": 633.4204982499999,
+  "used": 641.1686636166667,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T10:35:26Z",
+  "checked_at": "2026-12-04T10:43:09Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T10:35:26Z",
- "last_heartbeat_commit": "2026-12-04T10:35:26Z",
+ "last_heartbeat": "2026-12-04T10:43:09Z",
+ "last_heartbeat_commit": "2026-12-04T10:43:09Z",
  "last_benchmark": {
   "task": "T-103-apertus-8b-next",
   "run": "47314307588",
@@ -341,15 +385,15 @@
  },
  "model_version": null,
  "checksums": {
-  "queue_sha256": "106b4c3e6fcd57e2265557ab5348d72848a42d338e1a2593567f0797dcce98ca",
+  "queue_sha256": "4ac140c2f6c13ab11bdf8c5f813029b157212e009ce25539f9319a0e0c259229",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "10413363b183224bfef44096766a4debdfc617a5"
+  "code_commit": "51c11082c083a4291d9ec31250939de2322f35fb"
  },
- "next_task": null,
+ "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-103-bitnet-2b-next",
+  "task": "T-308-micromoe-smoke-structure",
   "reason": "claimed",
-  "at": "2026-12-04T10:31:27Z"
+  "at": "2026-12-04T10:43:09Z"
  },
  "last_error": {
   "task": "T-103-bitnet-2b-next",
@@ -423,34 +467,23 @@
  ],
  "tasks_blocked": {
   "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)",
-  "T-304-micromoe-selftest": "waits until 2026-12-05T09:32:38Z (locked)",
-  "T-101-ministral-3b": "waits until 2026-12-05T09:19:03Z (locked)",
-  "T-101-qwen3.5-0.8b": "waits until 2026-12-05T09:20:07Z (locked)",
-  "T-101-smollm3-3b": "waits until 2026-12-05T09:21:10Z (locked)",
-  "T-201-lora-reference-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
-  "T-302-sequence-distillation": "waits for T-304-micromoe-selftest",
-  "T-202-rslora-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
-  "T-203-dora-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
-  "T-205-lora-reference-0.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
-  "T-301-micromoe-upcycling": "waits for T-304-micromoe-selftest",
-  "T-101-bitnet-2b": "waits until 2026-12-05T07:18:47Z (locked)",
-  "T-103-bitnet-2b-next": "waits until 2026-12-05T10:35:26Z (locked)"
+  "T-304-micromoe-selftest": "waits until 2026-12-05T09:32:38Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 466.57950174999996,
-   "checked": "2026-12-04T10:35:26Z"
+   "free_min": 458.83133638333334,
+   "checked": "2026-12-04T10:43:09Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T10:35:26Z"
+   "checked": "2026-12-04T10:43:09Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T10:35:26Z"
+   "checked": "2026-12-04T10:43:09Z"
   }
  },
  "notebooks": [],
