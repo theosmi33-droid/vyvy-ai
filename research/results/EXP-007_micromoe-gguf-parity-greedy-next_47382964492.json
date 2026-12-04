@@ -1,0 +1,238 @@
+{
+ "experiment": "EXP-007",
+ "label": "micromoe-gguf-parity-greedy-next",
+ "kind": "stock llama.cpp against PyTorch on an exported tiny random MicroMoE (CPU); no language measurement",
+ "measured_at": "2026-12-04T17:08:49Z",
+ "workflow_run": "47382964492",
+ "decision": null,
+ "speed": null,
+ "llama_cpp_python": "0.3.38",
+ "torch": "2.9.1+cpu",
+ "all_passed": true,
+ "cases": [
+  {
+   "case": "full-all",
+   "export": {
+    "path": "/tmp/tmp6d9evmug/full-all.gguf",
+    "bytes": 1850400,
+    "architecture": "llama",
+    "experts": 4,
+    "expert_used": 2,
+    "layers": 4,
+    "dtype": "F32",
+    "tokenizer": "stand-in"
+   },
+   "exported": true,
+   "loads": true,
+   "max_abs_diff": 0.00035025179386138916,
+   "max_rel_diff": 0.000614810676779598,
+   "argmax_agrees": true,
+   "greedy_generation": {
+    "steps": 10,
+    "pytorch": [
+     105,
+     36,
+     87,
+     76,
+     57,
+     38,
+     1,
+     106,
+     104,
+     50
+    ],
+    "llama_cpp": [
+     105,
+     36,
+     87,
+     76,
+     57,
+     38,
+     1,
+     106,
+     104,
+     50
+    ],
+    "clear_steps": 9,
+    "near_ties": 1,
+    "flips_on_clear_steps": 0,
+    "clear_decisions_agree": true,
+    "clear_gap": 0.01
+   },
+   "pass_": {
+    "loads": true,
+    "logits_agree": true,
+    "argmax_agrees": true,
+    "greedy_generation_agrees": true
+   }
+  },
+  {
+   "case": "delta-all",
+   "export": {
+    "path": "/tmp/tmp6d9evmug/delta-all.gguf",
+    "bytes": 1850400,
+    "architecture": "llama",
+    "experts": 4,
+    "expert_used": 2,
+    "layers": 4,
+    "dtype": "F32",
+    "tokenizer": "stand-in"
+   },
+   "exported": true,
+   "loads": true,
+   "max_abs_diff": 0.00011789053678512573,
+   "max_rel_diff": 0.0002254723513033241,
+   "argmax_agrees": true,
+   "greedy_generation": {
+    "steps": 10,
+    "pytorch": [
+     7,
+     39,
+     115,
+     8,
+     51,
+     51,
+     38,
+     39,
+     115,
+     39
+    ],
+    "llama_cpp": [
+     7,
+     39,
+     115,
+     8,
+     51,
+     51,
+     38,
+     39,
+     115,
+     39
+    ],
+    "clear_steps": 6,
+    "near_ties": 4,
+    "flips_on_clear_steps": 0,
+    "clear_decisions_agree": true,
+    "clear_gap": 0.01
+   },
+   "pass_": {
+    "loads": true,
+    "logits_agree": true,
+    "argmax_agrees": true,
+    "greedy_generation_agrees": true
+   }
+  },
+  {
+   "case": "delta-even",
+   "export": {
+    "path": "/tmp/tmp6d9evmug/delta-even.gguf",
+    "bytes": 1850400,
+    "architecture": "llama",
+    "experts": 4,
+    "expert_used": 2,
+    "layers": 4,
+    "dtype": "F32",
+    "tokenizer": "stand-in"
+   },
+   "exported": true,
+   "loads": true,
+   "max_abs_diff": 0.0001369016245007515,
+   "max_rel_diff": 0.00025450746761634946,
+   "argmax_agrees": true,
+   "greedy_generation": {
+    "steps": 10,
+    "pytorch": [
+     7,
+     94,
+     39,
+     115,
+     7,
+     30,
+     121,
+     67,
+     39,
+     115
+    ],
+    "llama_cpp": [
+     7,
+     94,
+     39,
+     115,
+     7,
+     30,
+     121,
+     67,
+     39,
+     115
+    ],
+    "clear_steps": 10,
+    "near_ties": 0,
+    "flips_on_clear_steps": 0,
+    "clear_decisions_agree": true,
+    "clear_gap": 0.01
+   },
+   "pass_": {
+    "loads": true,
+    "logits_agree": true,
+    "argmax_agrees": true,
+    "greedy_generation_agrees": true
+   }
+  },
+  {
+   "case": "full-even",
+   "export": {
+    "path": "/tmp/tmp6d9evmug/full-even.gguf",
+    "bytes": 1850400,
+    "architecture": "llama",
+    "experts": 4,
+    "expert_used": 2,
+    "layers": 4,
+    "dtype": "F32",
+    "tokenizer": "stand-in"
+   },
+   "exported": true,
+   "loads": true,
+   "max_abs_diff": 0.000275343656539917,
+   "max_rel_diff": 0.0004639246908482164,
+   "argmax_agrees": true,
+   "greedy_generation": {
+    "steps": 10,
+    "pytorch": [
+     115,
+     82,
+     111,
+     98,
+     58,
+     100,
+     30,
+     98,
+     58,
+     100
+    ],
+    "llama_cpp": [
+     115,
+     82,
+     111,
+     98,
+     58,
+     100,
+     30,
+     98,
+     58,
+     100
+    ],
+    "clear_steps": 10,
+    "near_ties": 0,
+    "flips_on_clear_steps": 0,
+    "clear_decisions_agree": true,
+    "clear_gap": 0.01
+   },
+   "pass_": {
+    "loads": true,
+    "logits_agree": true,
+    "argmax_agrees": true,
+    "greedy_generation_agrees": true
+   }
+  }
+ ]
+}
