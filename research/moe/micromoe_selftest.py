@@ -24,8 +24,11 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "research" / "moe"))
+sys.path.insert(0, str(ROOT / "runner"))
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "training"))
 
 import torch  # noqa: E402
 from transformers import Qwen2Config, Qwen2ForCausalLM  # noqa: E402
@@ -82,7 +85,8 @@ def check_kind(kind: str) -> dict:
     # routing properties on the first MoE layer
     layer = micromoe.moe_modules(model)[0]
     flat = torch.randn(50, 64)
-    probs, topi, gates = layer.route(flat)
+    with torch.no_grad():
+        probs, topi, gates = layer.route(flat)
     out["topk_distinct"] = bool(all(len(set(r.tolist())) == 2 for r in topi))
     out["gates_sum_max_err"] = float((gates.sum(-1) - 1).abs().max())
     state.reset()
@@ -108,8 +112,8 @@ def check_kind(kind: str) -> dict:
     frozen_before = frozen_hash(model)
     train, held = toy_rows(384, 6), toy_rows(64, 7)
     initial = upcycle_moe.eval_loss(model, state, torch.utils.data.DataLoader(held, batch_size=32, collate_fn=collate), torch.device("cpu"))
-    result = upcycle_moe.run_training(model, state, train, held, collator=collate, device=torch.device("cpu"), epochs=6, batch=16, accum=1,
-                                      lr=3e-3 if kind == "delta" else 1e-3, router_lr=3e-3, aux=0.01, seed=0, log=lambda *a, **k: None)
+    result = upcycle_moe.run_training(model, state, train, held, collator=collate, device=torch.device("cpu"), epochs=10, batch=16, accum=1,
+                                      lr=1e-2 if kind == "delta" else 1e-3, router_lr=3e-3, aux=0.01, seed=0, log=lambda *a, **k: None)
     final = upcycle_moe.eval_loss(model, state, torch.utils.data.DataLoader(held, batch_size=32, collate_fn=collate), torch.device("cpu"))
     out.update(loss_initial=round(initial, 4), loss_final=round(final, 4), epochs_run=len(result["history"]),
                frozen_unchanged=frozen_hash(model) == frozen_before)
@@ -151,6 +155,54 @@ def check_kind(kind: str) -> dict:
     return out
 
 
+def check_distillation() -> dict:
+    """The distillation score is the benchmark's route decision, and the KD loss can be trained down (real tokenizer, tiny random model)."""
+    import bench
+    import distill
+    import train_lora as tl
+    from transformers import AutoTokenizer
+
+    pins = json.loads((ROOT / "research" / "catalog" / "base_revisions.json").read_text(encoding="utf-8"))["base"]
+    tok = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-0.5B-Instruct", revision=pins["Qwen/Qwen2.5-0.5B-Instruct"])
+    intents = bench.grammar_intents(bench.DEFAULT_GRAMMAR.read_text(encoding="utf-8"))
+    system = bench.PROMPTS["detailed"]
+    texts = ["Was steht heute an?", "Lege einen Termin morgen um zehn an.", "Welche Aufgaben sind überfällig?", "Starte den Timer.",
+             "Habe ich neue E-Mails?", "Suche im Web nach Heizkosten."]
+    torch.manual_seed(2)
+    cfg = Qwen2Config(vocab_size=151936, hidden_size=64, intermediate_size=128, num_hidden_layers=2, num_attention_heads=4,
+                      num_key_value_heads=2, max_position_embeddings=1024, tie_word_embeddings=False)
+    model = Qwen2ForCausalLM(cfg).float().eval()
+    device = torch.device("cpu")
+    out: dict = {"kind": "distillation", "intents": len(intents)}
+    with torch.no_grad():
+        preds = [max(range(len(intents)), key=lambda j: float(sc[j])) for sc in
+                 (distill.candidate_scores(model, distill.build_candidates(tok, system, t, intents), device) for t in texts)]
+    right = [{"text": t, "answer": json.dumps({"intent": intents[i]})} for t, i in zip(texts, preds)]
+    wrong = [{"text": t, "answer": json.dumps({"intent": intents[(i + 1) % len(intents)]})} for t, i in zip(texts, preds)]
+    out["benchmark_decision_agrees"] = tl.validation_accuracy(model, tok, right, system, intents) == 1.0 and tl.validation_accuracy(model, tok, wrong, system, intents) == 0.0
+
+    rows = [{"text": t, "answer": json.dumps({"intent": intents[i]})} for t, i in zip(texts, preds)]
+    g = torch.Generator().manual_seed(4)
+    teacher = {"items": [{"key": distill.sentence_key(t), "scores": (torch.randn(len(intents), generator=g) * 3).tolist()} for t in texts]}
+    state, _ = micromoe.attach(model, layers="all", experts=4, topk=2, kind="delta", rank=8, seed=1)
+    kd = distill.KD(tok, system, intents, rows, teacher, temp=2.0, per_step=3, seed=0)
+    params = list(micromoe.trainable(model).values())
+    opt = torch.optim.AdamW(params, lr=5e-3)
+    model.train()
+    first = last = None
+    for step in range(40):
+        state.reset()
+        loss = kd.loss(model, device)
+        loss.backward()
+        opt.step()
+        opt.zero_grad(set_to_none=True)
+        first = float(loss) if first is None else first
+        last = float(loss)
+    out.update(kd_first=round(first, 4), kd_last=round(last, 4))
+    out["pass"] = {"decision_matches_benchmark": out["benchmark_decision_agrees"], "kd_loss_falls": last < 0.6 * first}
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--out", type=Path, required=True)
@@ -158,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--label", default="micromoe-selftest")
     p.add_argument("--run", default="0")
     a = p.parse_args(argv)
-    kinds = [check_kind(k) for k in micromoe.KINDS]
+    kinds = [check_kind(k) for k in micromoe.KINDS] + [check_distillation()]
     ok = all(all(k["pass"].values()) for k in kinds)
     doc = {"experiment": a.exp, "label": a.label, "kind": "self-test of the MicroMoE code on a tiny random decoder (CPU); no language measurement",
            "measured_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "workflow_run": a.run, "decision": None, "speed": None,
@@ -167,7 +219,7 @@ def main(argv: list[str] | None = None) -> int:
     (a.out / f"{a.exp}_{a.label}_{a.run}.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k["kind"]: k["pass"] for k in kinds}, indent=1))
     for k in kinds:
-        print(k["kind"], {x: k[x] for x in ("preserve_max_abs_diff", "aux_loss", "router_grad", "expert_grad", "base_grad", "loss_initial", "loss_final", "roundtrip_max_abs_diff")})
+        print(k["kind"], {x: v for x, v in k.items() if isinstance(v, (int, float, bool)) and x != "pass"})
     return 0 if ok else 1
 
 

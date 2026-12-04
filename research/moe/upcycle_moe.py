@@ -66,7 +66,7 @@ def eval_loss(model, state, loader, device) -> float:
 
 def run_training(model, state, train_data: list[dict], eval_data: list[dict], *, collator, device, epochs: float, batch: int,
                  accum: int, lr: float, router_lr: float, aux: float, seed: int, stop_at: float | None = None,
-                 scaler_on: bool = False, log=print) -> dict:
+                 scaler_on: bool = False, log=print, kd=None, kd_weight: float = 0.0) -> dict:
     """The training loop: AdamW on router and experts, cosine schedule, auxiliary load-balance loss, early stopping on the
     validation loss with the best weights kept. Returns the history; the model ends with its best weights."""
     import torch
@@ -87,7 +87,7 @@ def run_training(model, state, train_data: list[dict], eval_data: list[dict], *,
     step = 0
     for epoch in range(math.ceil(epochs)):
         model.train()
-        run_loss = run_aux = 0.0
+        run_loss = run_aux = run_kd = 0.0
         seen = 0
         for i, b in enumerate(loader):
             b = to_device(b, device)
@@ -95,7 +95,11 @@ def run_training(model, state, train_data: list[dict], eval_data: list[dict], *,
             state.mask = b["attention_mask"]
             loss = model(**b).loss
             balance = micromoe.aux_loss(state).to(loss.device)
-            scaler.scale((loss + aux * balance) / accum).backward()
+            extra = torch.zeros((), device=loss.device)
+            if kd is not None and kd_weight > 0:
+                extra = kd.loss(model, device)
+                run_kd += float(extra)
+            scaler.scale((loss + aux * balance + kd_weight * extra) / accum).backward()
             run_loss += float(loss)
             run_aux += float(balance)
             seen += 1
@@ -112,6 +116,8 @@ def run_training(model, state, train_data: list[dict], eval_data: list[dict], *,
                 break
         state.mask = None
         entry = {"epoch": epoch + 1, "train_loss": round(run_loss / max(seen, 1), 5), "aux": round(run_aux / max(seen, 1), 4), "steps": step}
+        if kd is not None:
+            entry["kd"] = round(run_kd / max(seen, 1), 4)
         if eval_loader is not None:
             entry["eval_loss"] = round(eval_loss(model, state, eval_loader, device), 5)
         history.append(entry)
@@ -153,6 +159,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--grad-accum", type=int, default=2)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--stop-after", type=float, default=0, help="minutes after the start at which training stops (0 = no limit)")
+    p.add_argument("--soft-labels", type=Path, help="teacher scores from research/moe/distill_teacher.py: adds decision-level distillation")
+    p.add_argument("--kd-weight", type=float, default=1.0)
+    p.add_argument("--kd-temp", type=float, default=2.0)
+    p.add_argument("--kd-per-step", type=int, default=2, help="sentences with teacher scores added to every micro-batch")
     p.add_argument("--dev-eval", type=Path, help="development set; base model and trained model are measured on it, never used for choices")
     args = p.parse_args(argv)
     stop_at = time.monotonic() + args.stop_after * 60 if args.stop_after > 0 else None
@@ -192,6 +202,15 @@ def main(argv: list[str] | None = None) -> int:
     base_dev = tl.validation_accuracy(model, tok, dev_rows, system, intents) if dev_rows else None
     print(f"Dense base on the development set: {base_dev}", flush=True)
 
+    kd = None
+    if args.soft_labels:
+        import distill
+
+        teacher = json.loads(args.soft_labels.read_text(encoding="utf-8"))
+        if teacher["intents"] != list(intents):
+            raise SystemExit("the teacher scores were made for a different intent list")
+        kd = distill.KD(tok, system, intents, train_rows, teacher, temp=args.kd_temp, per_step=args.kd_per_step, seed=args.seed)
+        print(f"Distillation: {len(kd.items)} sentences with scores of {teacher['teacher']}", flush=True)
     t0 = time.monotonic()
     state, cfg = micromoe.attach(model, layers=args.layers, experts=args.experts, topk=args.topk, kind=args.kind, rank=args.rank,
                                  noise=args.noise, jitter=args.jitter, seed=args.seed)
@@ -199,7 +218,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Parameters: {json.dumps(report)} (dense base {base_params})", flush=True)
     result = run_training(model, state, data, eval_data, collator=collator, device=device, epochs=args.epochs, batch=args.batch,
                           accum=args.grad_accum, lr=args.lr, router_lr=args.router_lr, aux=args.aux, seed=args.seed, stop_at=stop_at,
-                          scaler_on=dtype == torch.float16)
+                          scaler_on=dtype == torch.float16, kd=kd, kd_weight=args.kd_weight if kd else 0.0)
     model.eval()
     state.clear_stats()
     state.collect = True
@@ -220,6 +239,8 @@ def main(argv: list[str] | None = None) -> int:
         "moe": {**cfg, "router_lr": args.router_lr, "aux_weight": args.aux, "jitter": args.jitter, "seed": args.seed},
         "parameters": {**report, "dense_base": base_params},
         "routing": routing, "saved": saved, "minutes": minutes,
+        "distillation": ({"teacher": teacher["teacher"], "teacher_revision": teacher["teacher_revision"], "sentences": len(kd.items), "weight": args.kd_weight,
+                          "temperature": args.kd_temp, "teacher_label_agreement": teacher["agreement"]["agreement"]} if kd else None),
         "export": {"gguf": False, "reason": "llama.cpp has no routed expert deltas for this architecture; a CPU speed and size figure needs an own runtime backend (research/ROADMAP.md)"},
         "dev_eval": ({"n": len(dev_rows), "sha256": hashlib.sha256(args.dev_eval.read_bytes()).hexdigest(), "base_accuracy": base_dev,
                       "trained_accuracy": dev_acc, "note": "route decision as the benchmark; the dense base on the same questions; not used to choose anything"}
