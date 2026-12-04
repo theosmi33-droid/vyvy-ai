@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 47,
+ "rev": 48,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-310-micromoe-smoke-distill",
-  "lease": "bc061fa4d130",
-  "kind": "cpu_tool",
-  "attempt": 2,
-  "claimed_at": "2026-12-04T11:51:45Z",
-  "expires_at": "2026-12-04T12:41:45Z",
+  "task": "T-314-v2-ministral-3b-iq4xs",
+  "lease": "f526dc6f9da8",
+  "kind": "cpu_bench",
+  "attempt": 1,
+  "claimed_at": "2026-12-04T11:57:21Z",
+  "expires_at": "2026-12-04T14:17:21Z",
   "run_id": null
  },
  "tasks": {
@@ -363,13 +363,13 @@
    "not_before": null
   },
   "T-310-micromoe-smoke-distill": {
-   "status": "active",
-   "attempts": 1,
-   "last_error": "run 47326117695 ended failure",
-   "run_id": "47326117695",
+   "status": "locked",
+   "attempts": 2,
+   "last_error": "run 47329016568 ended failure",
+   "run_id": "47329016568",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-04T11:46:31Z"
+   "reason": "waits until 2026-12-05T11:57:21Z (locked)",
+   "not_before": "2026-12-05T11:57:21Z"
   },
   "T-311-micromoe-gguf-parity-pinned": {
    "status": "completed",
@@ -405,7 +405,7 @@
    "not_before": null
   },
   "T-314-v2-ministral-3b-iq4xs": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -488,14 +488,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 709.7523548166666,
+  "used": 715.34753985,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T11:51:45Z",
+  "checked_at": "2026-12-04T11:57:21Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T11:51:45Z",
- "last_heartbeat_commit": "2026-12-04T11:51:45Z",
+ "last_heartbeat": "2026-12-04T11:57:21Z",
+ "last_heartbeat_commit": "2026-12-04T11:57:21Z",
  "last_benchmark": {
   "task": "T-313-v2-ministral-3b-q4km",
   "run": "47327565406",
@@ -508,20 +508,20 @@
  "checksums": {
   "queue_sha256": "2f84421313a1ec1068bd70222766af06eddf519e7918f9bf17123cd1a4b994f2",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "63536ab3000f26d19f49810a82a2bc95d789b087"
+  "code_commit": "79bbf706719ecbfd812bf3add11c02cb7d1d5c77"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-310-micromoe-smoke-distill",
+  "task": "T-314-v2-ministral-3b-iq4xs",
   "reason": "claimed",
-  "at": "2026-12-04T11:51:45Z"
+  "at": "2026-12-04T11:57:21Z"
  },
  "last_error": {
   "task": "T-310-micromoe-smoke-distill",
-  "error": "run 47326117695 ended failure",
-  "at": "2026-12-04T11:36:31Z"
+  "error": "run 47329016568 ended failure",
+  "at": "2026-12-04T11:57:21Z"
  },
- "retries_total": 21,
+ "retries_total": 22,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -563,6 +563,12 @@
    "task": "T-103-bitnet-2b-next",
    "at": "2026-12-04T10:35:26Z",
    "need": "look at the failure of T-103-bitnet-2b-next: run 47316739581 ended failure",
+   "state": "open"
+  },
+  {
+   "task": "T-310-micromoe-smoke-distill",
+   "at": "2026-12-04T11:57:21Z",
+   "need": "look at the failure of T-310-micromoe-smoke-distill: run 47329016568 ended failure",
    "state": "open"
   }
  ],
@@ -613,23 +619,24 @@
   "T-101-qwen3.5-0.8b": "waits until 2026-12-05T09:20:07Z (locked)",
   "T-101-smollm3-3b": "waits until 2026-12-05T09:21:10Z (locked)",
   "T-201-lora-reference-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
-  "T-302-sequence-distillation": "waits for T-304-micromoe-selftest"
+  "T-302-sequence-distillation": "waits for T-304-micromoe-selftest",
+  "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 390.24764518333336,
-   "checked": "2026-12-04T11:51:45Z"
+   "free_min": 384.65246015,
+   "checked": "2026-12-04T11:57:21Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T11:51:45Z"
+   "checked": "2026-12-04T11:57:21Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T11:51:45Z"
+   "checked": "2026-12-04T11:57:21Z"
   }
  },
  "notebooks": [],
