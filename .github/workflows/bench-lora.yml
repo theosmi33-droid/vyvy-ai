@@ -182,9 +182,10 @@ jobs:
     env:
       ADAPTER: ${{ inputs.adapter }}
       GH_TOKEN: ${{ github.token }}
-      # When the contract 2 decision set landed; decisions before it do not count toward its rotation.
-      # Set in the commit that adds the set; until then the Decide step refuses to run.
-      ACTIVE_SINCE: "SET-WHEN-THE-DECISION-SET-LANDS"
+      # When the contract 2 decision set became the active one (approved_on of data/loop_state.json,
+      # 03.12.2026 23:40:05 UTC); decisions before it do not count toward its rotation. The Decide step
+      # refuses to run on anything that is not a timestamp (tests/test_bench_lora_notices.py).
+      ACTIVE_SINCE: "2026-12-03T23:40:05Z"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

@@ -76,3 +76,11 @@ def test_an_adapter_of_another_contract_is_refused_before_measuring():
 
 def test_no_decision_before_the_decision_set_has_its_date():
     assert 'ACTIVE_SINCE is not set' in steps()["Decide"]
+
+
+def test_active_since_is_a_timestamp_not_the_placeholder():
+    # Bench LoRA #15 (47277472246) failed at "ACTIVE_SINCE is not set": the placeholder had landed with the set.
+    import re as _re
+
+    m = _re.search(r'^\s+ACTIVE_SINCE: "([^"]*)"', WORKFLOW[WORKFLOW.index("  decide:"):], _re.M)
+    assert m and _re.match(r"^20\d{2}-\d{2}-\d{2}T", m.group(1)), m and m.group(1)
