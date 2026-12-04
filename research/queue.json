@@ -249,6 +249,20 @@
     "threads": 4
    },
    "note": "the i2_s file may need bitnet.cpp kernels; a load failure is a result (technically incompatible with this runtime), not a bug"
+  },
+  {
+   "id": "T-105-tokenizer-efficiency",
+   "exp": "EXP-105",
+   "priority": 3,
+   "kind": "cpu_tool",
+   "models": [],
+   "max_attempts": 3,
+   "max_minutes": 30,
+   "params": {
+    "label": "tokenizers",
+    "tool": "tokenizers"
+   },
+   "note": "tokens per character of German office commands per tokenizer; only models with a verified licence are measured"
   }
  ]
 }

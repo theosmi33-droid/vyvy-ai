@@ -205,7 +205,7 @@ def test_the_real_queue_is_consistent():
     for t in queue["tasks"]:
         assert t["exp"] in experiments and 0 <= t["priority"] <= 6 and set(t.get("models", [])) <= models
         assert all(d in ids for d in t.get("depends_on", []))
-        assert t["kind"] in ("cpu_bench", "cpu_selftest", "gpu_selftest", "gpu_train")
+        assert t["kind"] in ("cpu_bench", "cpu_tool", "cpu_selftest", "gpu_selftest", "gpu_train")
         assert rc.worker_inputs(t, "0" * 12)["task"] == t["id"]
         if t["kind"] == "cpu_bench":
             assert t["params"]["files"] and all(f.endswith(".gguf") for f in t["params"]["files"])

@@ -48,6 +48,10 @@ on:
         description: "Controller self-test: ok, fail, interrupt or interrupt-once (no model)"
         type: string
         default: ""
+      tool:
+        description: "What to run: gguf (models measured with llama.cpp) or tokenizers (token cost of German text, no weights)"
+        type: string
+        default: "gguf"
       attempt:
         description: Attempt number of the task (written by the controller)
         type: string
@@ -78,6 +82,7 @@ jobs:
       THREADS: ${{ inputs.threads }}
       SELFTEST: ${{ inputs.selftest }}
       ATTEMPT: ${{ inputs.attempt }}
+      TOOL: ${{ inputs.tool }}
       DATA: data/holdout_dev_c2.json
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -98,7 +103,8 @@ jobs:
           [[ "$LABEL" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,60}$ ]] || { echo "invalid label" >&2; exit 1; }
           [[ "$EXP" =~ ^EXP-[0-9]{3}$ ]] || { echo "invalid experiment id" >&2; exit 1; }
           [[ "$SELFTEST" =~ ^(|ok|fail|interrupt|interrupt-once)$ ]] || { echo "invalid selftest" >&2; exit 1; }
-          if [ -z "$SELFTEST" ]; then
+          [[ "$TOOL" =~ ^(gguf|tokenizers)$ ]] || { echo "invalid tool" >&2; exit 1; }
+          if [ -z "$SELFTEST" ] && [ "$TOOL" = gguf ]; then
             [[ "$REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || { echo "invalid repository" >&2; exit 1; }
             [[ "$FILES" =~ ^[A-Za-z0-9._,/-]+$ ]] || { echo "invalid file list" >&2; exit 1; }
             [ -f "$DATA" ] || { echo "$DATA is missing" >&2; exit 1; }
@@ -128,18 +134,18 @@ jobs:
           echo "self-test ${SELFTEST} wrote its result" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Install the CPU build
-        if: ${{ steps.lease.outputs.held == 'true' && inputs.selftest == '' }}
+        if: ${{ steps.lease.outputs.held == 'true' && inputs.selftest == '' && inputs.tool == 'gguf' }}
         run: pip install -r requirements.txt
 
       - name: Machine
-        if: ${{ steps.lease.outputs.held == 'true' && inputs.selftest == '' }}
+        if: ${{ steps.lease.outputs.held == 'true' && inputs.selftest == '' && inputs.tool == 'gguf' }}
         run: |
           lscpu > machine.txt
           free -m >> machine.txt
           echo "runner_image=$ImageOS $ImageVersion" >> machine.txt
 
       - name: Measure every file on this runner, one after the other
-        if: ${{ steps.lease.outputs.held == 'true' && inputs.selftest == '' }}
+        if: ${{ steps.lease.outputs.held == 'true' && inputs.selftest == '' && inputs.tool == 'gguf' }}
         run: |
           set -uo pipefail
           mkdir -p out
@@ -171,6 +177,14 @@ jobs:
             find models -type f -name '*.gguf' -delete
           done
           exit "$failed"
+
+      - name: Token cost of German text per tokenizer (no model weights)
+        if: ${{ steps.lease.outputs.held == 'true' && inputs.selftest == '' && inputs.tool == 'tokenizers' }}
+        run: |
+          set -euo pipefail
+          pip install -q huggingface_hub==0.36.2 tokenizers
+          mkdir -p out
+          python tools/research_tokenizers.py --out out --exp "$EXP" --label "$LABEL" --run "$GITHUB_RUN_ID"
 
       - name: Keep the results (numbers only) on main
         if: ${{ always() && steps.lease.outputs.held == 'true' }}
