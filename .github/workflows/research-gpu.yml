@@ -205,6 +205,19 @@ jobs:
           python tools/research_gpu_job.py result --manifest kout/manifest.json --out "out/${EXP}_${LABEL}_${GITHUB_RUN_ID}.json" --exp "$EXP" \
             --label "$LABEL" --task "$TASK" --run "$GITHUB_RUN_ID" --kernel "$KERNEL" --commit "$GITHUB_SHA" --minutes "$minutes" | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: If the run failed - what the kernel left (log tail and files), written down, not assumed
+        if: ${{ failure() && steps.lease.outputs.held == 'true' && steps.push.outputs.kernel != '' }}
+        env:
+          KERNEL: ${{ steps.push.outputs.kernel }}
+        run: |
+          set -uo pipefail
+          mkdir -p kfail
+          kaggle kernels status "$KERNEL" 2>&1 | tail -3 | tee -a "$GITHUB_STEP_SUMMARY" || true
+          kaggle kernels output "$KERNEL" -p kfail > kfail/output.txt 2>&1 || true
+          echo "files that came back from the failed kernel: $(cd kfail && find . -type f | sed 's|^\./||' | tr '\n' ' ')" | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in kfail/*.log; do [ -f "$f" ] && { echo "--- tail of $f"; tail -n 60 "$f"; } | tee -a "$GITHUB_STEP_SUMMARY"; done
+          exit 0
+
       - name: Keep the results (numbers only) on main
         if: ${{ always() && steps.lease.outputs.held == 'true' }}
         run: |
