@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 15,
+ "rev": 16,
  "mode": "auto",
  "champion": {
   "label": "qwen2.5-1.5b-q6_k",
@@ -17,12 +17,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-102-ladder-qwen2.5-0.5b",
-  "lease": "2bce6ece3dd7",
+  "task": "T-101-ministral-3b",
+  "lease": "e23c1c818227",
   "kind": "cpu_bench",
-  "attempt": 1,
-  "claimed_at": "2026-12-04T07:18:47Z",
-  "expires_at": "2026-12-04T09:38:47Z",
+  "attempt": 2,
+  "claimed_at": "2026-12-04T07:28:57Z",
+  "expires_at": "2026-12-04T09:48:57Z",
   "run_id": null
  },
  "tasks": {
@@ -83,11 +83,18 @@
    "not_before": null
   },
   "T-102-ladder-qwen2.5-0.5b": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47288202081",
+   "result": [
+    "EXP-102_ladder-0.5b-qwen2.5-0.5b-instruct-q2_k_47288202081.json",
+    "EXP-102_ladder-0.5b-qwen2.5-0.5b-instruct-q3_k_m_47288202081.json",
+    "EXP-102_ladder-0.5b-qwen2.5-0.5b-instruct-q4_k_m_47288202081.json",
+    "EXP-102_ladder-0.5b-qwen2.5-0.5b-instruct-q5_k_m_47288202081.json",
+    "EXP-102_ladder-0.5b-qwen2.5-0.5b-instruct-q6_k_47288202081.json",
+    "EXP-102_ladder-0.5b-qwen2.5-0.5b-instruct-q8_0_47288202081.json"
+   ],
    "reason": null,
    "not_before": null
   },
@@ -104,12 +111,12 @@
    "not_before": null
   },
   "T-101-ministral-3b": {
-   "status": "retry",
+   "status": "active",
    "attempts": 1,
    "last_error": "run 47287601870 ended failure",
    "run_id": "47287601870",
    "result": null,
-   "reason": "waits until 2026-12-04T07:25:12Z (retry)",
+   "reason": null,
    "not_before": "2026-12-04T07:25:12Z"
   },
   "T-101-qwen3.5-0.8b": {
@@ -215,41 +222,38 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 451.50472824999997,
+  "used": 461.6593874166667,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T07:18:47Z",
+  "checked_at": "2026-12-04T07:28:57Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T07:18:47Z",
- "last_heartbeat_commit": "2026-12-04T07:18:47Z",
+ "last_heartbeat": "2026-12-04T07:28:57Z",
+ "last_heartbeat_commit": "2026-12-04T07:28:57Z",
  "last_benchmark": {
-  "task": "T-105-tokenizer-efficiency",
-  "run": "47287996981",
-  "at": "2026-12-04T07:17:54Z",
+  "task": "T-102-ladder-qwen2.5-0.5b",
+  "run": "47288202081",
+  "at": "2026-12-04T07:28:57Z",
   "labels": [
-   "tokenizers-apertus",
-   "tokenizers-bitnet-b158",
-   "tokenizers-eurollm",
-   "tokenizers-mistral-ministral",
-   "tokenizers-qwen2.5-0.5b",
-   "tokenizers-qwen2.5-1.5b",
-   "tokenizers-qwen2.5-7b",
-   "tokenizers-qwen3.5-0.8b",
-   "tokenizers-smollm"
+   "ladder-0.5b-qwen2.5-0.5b-instruct-q2_k",
+   "ladder-0.5b-qwen2.5-0.5b-instruct-q3_k_m",
+   "ladder-0.5b-qwen2.5-0.5b-instruct-q4_k_m",
+   "ladder-0.5b-qwen2.5-0.5b-instruct-q5_k_m",
+   "ladder-0.5b-qwen2.5-0.5b-instruct-q6_k",
+   "ladder-0.5b-qwen2.5-0.5b-instruct-q8_0"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "5f876d7d96c660ced1bdc2320b3110fd2e1a042340b455ea62a162b7c3f12e13",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "6a4a937fa327d3c52499595844e18fd90001e7dd"
+  "code_commit": "d8a9f1d6aa8d2df7e6b0f1f80cf33e5984d84dbc"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-102-ladder-qwen2.5-0.5b",
+  "task": "T-101-ministral-3b",
   "reason": "claimed",
-  "at": "2026-12-04T07:18:47Z"
+  "at": "2026-12-04T07:28:57Z"
  },
  "last_error": {
   "task": "T-101-bitnet-2b",
@@ -273,29 +277,23 @@
  ],
  "history": [],
  "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)",
-  "T-201-lora-reference-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
-  "T-302-sequence-distillation": "no research GPU worker for this kind of task yet (development task recorded)",
-  "T-202-rslora-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
-  "T-203-dora-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
-  "T-301-micromoe-upcycling": "no research GPU worker for this kind of task yet (development task recorded)",
-  "T-101-bitnet-2b": "waits until 2026-12-05T07:18:47Z (locked)"
+  "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 648.49527175,
-   "checked": "2026-12-04T07:18:47Z"
+   "free_min": 638.3406125833333,
+   "checked": "2026-12-04T07:28:57Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T07:18:47Z"
+   "checked": "2026-12-04T07:28:57Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T07:18:47Z"
+   "checked": "2026-12-04T07:28:57Z"
   }
  },
  "notebooks": [],
