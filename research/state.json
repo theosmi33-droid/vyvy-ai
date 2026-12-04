@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 32,
+ "rev": 33,
  "mode": "auto",
  "champion": {
   "label": "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-103-bitnet-2b-next",
-  "lease": "784a3c4a2762",
+  "task": "T-101-apertus-8b",
+  "lease": "8d667ccf41c8",
   "kind": "cpu_bench",
-  "attempt": 1,
-  "claimed_at": "2026-12-04T10:10:50Z",
-  "expires_at": "2026-12-04T12:30:50Z",
+  "attempt": 2,
+  "claimed_at": "2026-12-04T10:14:49Z",
+  "expires_at": "2026-12-04T13:04:49Z",
   "run_id": null
  },
  "tasks": {
@@ -168,12 +168,12 @@
    "not_before": "2026-12-05T07:18:47Z"
   },
   "T-101-apertus-8b": {
-   "status": "retry",
+   "status": "active",
    "attempts": 1,
    "last_error": "run 47290058676 ended failure",
    "run_id": "47290058676",
    "result": null,
-   "reason": "waits until 2026-12-04T07:43:41Z (retry)",
+   "reason": null,
    "not_before": "2026-12-04T07:43:41Z"
   },
   "T-201-lora-reference-1.5b": {
@@ -265,13 +265,13 @@
    "not_before": null
   },
   "T-103-bitnet-2b-next": {
-   "status": "active",
-   "attempts": 0,
-   "last_error": null,
-   "run_id": null,
+   "status": "retry",
+   "attempts": 1,
+   "last_error": "run 47313486545 ended failure",
+   "run_id": "47313486545",
    "result": null,
-   "reason": null,
-   "not_before": null
+   "reason": "waits until 2026-12-04T10:24:49Z (retry)",
+   "not_before": "2026-12-04T10:24:49Z"
   },
   "T-103-apertus-8b-next": {
    "status": "pending",
@@ -329,14 +329,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 608.82904165,
+  "used": 612.8083173166667,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T10:10:50Z",
+  "checked_at": "2026-12-04T10:14:49Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T10:10:50Z",
- "last_heartbeat_commit": "2026-12-04T10:10:50Z",
+ "last_heartbeat": "2026-12-04T10:14:49Z",
+ "last_heartbeat_commit": "2026-12-04T10:14:49Z",
  "last_benchmark": {
   "task": "T-108-ladder-ministral-3b-next",
   "run": "47310529752",
@@ -353,20 +353,20 @@
  "checksums": {
   "queue_sha256": "106b4c3e6fcd57e2265557ab5348d72848a42d338e1a2593567f0797dcce98ca",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "95bc20beee12f112cac564cd4dd19f1f95688a79"
+  "code_commit": "a68ac0d7963c78d116ab468a5dcdbc53ed739071"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-103-bitnet-2b-next",
+  "task": "T-101-apertus-8b",
   "reason": "claimed",
-  "at": "2026-12-04T10:10:50Z"
+  "at": "2026-12-04T10:14:49Z"
  },
  "last_error": {
-  "task": "T-304-micromoe-selftest",
-  "error": "run 47306849318 ended failure",
-  "at": "2026-12-04T09:32:38Z"
+  "task": "T-103-bitnet-2b-next",
+  "error": "run 47313486545 ended failure",
+  "at": "2026-12-04T10:14:49Z"
  },
- "retries_total": 16,
+ "retries_total": 17,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -442,18 +442,18 @@
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 491.1709583500001,
-   "checked": "2026-12-04T10:10:50Z"
+   "free_min": 487.1916826833333,
+   "checked": "2026-12-04T10:14:49Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T10:10:50Z"
+   "checked": "2026-12-04T10:14:49Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T10:10:50Z"
+   "checked": "2026-12-04T10:14:49Z"
   }
  },
  "notebooks": [],
