@@ -4,30 +4,30 @@
 
 | Intent | Distinct | Short (<=5 words) | Long (>=14) | With negation | Self-correction | Most common opening |
 |---|---:|---:|---:|---:|---:|---:|
-| appointments_search | 90 | 8% | 4% | 9% | 0% | 8% |
+| appointments_search | 90 | 4% | 20% | 9% | 0% | 6% |
 | appointments_today | 947 | 8% | 10% | 1% | 0% | 3% |
 | appointments_tomorrow | 931 | 9% | 16% | 3% | 0% | 4% |
-| complete_goal | 80 | 1% | 36% | 4% | 0% | 14% |
-| complete_task | 99 | 8% | 11% | 2% | 1% | 15% |
+| complete_goal | 80 | 1% | 60% | 6% | 0% | 10% |
+| complete_task | 99 | 3% | 32% | 1% | 0% | 12% |
 | create_appointment | 1419 | 2% | 42% | 0% | 0% | 4% |
-| create_goal | 83 | 1% | 26% | 0% | 0% | 10% |
-| create_project | 85 | 19% | 16% | 0% | 0% | 9% |
+| create_goal | 83 | 1% | 37% | 1% | 0% | 8% |
+| create_project | 85 | 7% | 28% | 2% | 0% | 9% |
 | create_task | 1447 | 2% | 38% | 1% | 0% | 18% |
 | daily_agenda | 952 | 4% | 46% | 2% | 1% | 3% |
-| delete_task | 94 | 4% | 20% | 12% | 0% | 15% |
-| draft_reply | 114 | 2% | 15% | 4% | 0% | 13% |
-| email_thread_summary | 90 | 1% | 14% | 0% | 0% | 9% |
-| emails_search | 90 | 0% | 10% | 0% | 0% | 9% |
+| delete_task | 94 | 5% | 34% | 13% | 0% | 11% |
+| draft_reply | 114 | 2% | 45% | 3% | 0% | 11% |
+| email_thread_summary | 90 | 1% | 41% | 1% | 0% | 9% |
+| emails_search | 90 | 0% | 36% | 0% | 0% | 8% |
 | emails_unread | 1159 | 10% | 27% | 4% | 0% | 4% |
-| help_lookup | 105 | 3% | 13% | 6% | 0% | 9% |
-| reschedule_task | 90 | 0% | 19% | 21% | 0% | 17% |
-| start_timer | 84 | 16% | 7% | 0% | 0% | 12% |
-| stop_timer | 88 | 24% | 2% | 2% | 10% | 7% |
+| help_lookup | 105 | 3% | 34% | 5% | 0% | 9% |
+| reschedule_task | 90 | 0% | 64% | 22% | 1% | 11% |
+| start_timer | 84 | 6% | 23% | 2% | 0% | 12% |
+| stop_timer | 88 | 20% | 17% | 7% | 12% | 6% |
 | tasks_open | 882 | 7% | 16% | 11% | 0% | 4% |
 | tasks_overdue | 1579 | 4% | 33% | 7% | 1% | 6% |
-| tasks_search | 90 | 3% | 4% | 6% | 0% | 12% |
-| unknown | 4692 | 10% | 25% | 4% | 0% | 4% |
+| tasks_search | 90 | 3% | 26% | 6% | 0% | 8% |
+| unknown | 4692 | 10% | 26% | 4% | 0% | 4% |
 | web_search | 172 | 15% | 15% | 1% | 0% | 5% |
-| write_email | 98 | 0% | 19% | 0% | 0% | 10% |
+| write_email | 98 | 0% | 42% | 0% | 0% | 7% |
 
 Not measured here: share of wrong teacher answers (the synthesis checks them deterministically, not this report); semantic variety (needs an embedding run in the cloud).
