@@ -116,3 +116,14 @@ Read from the kernel logs inside the failure issues 32 and 34 and from the Kaggl
 | Teacher synthesis in work packages with a durable journal | built and tested without models (`training/synth_journal.py`, `tools/synth_salvage.py`); Collect asks Kaggle for the journal files of a failed kernel and reports what came back; what Kaggle keeps of a cut-off kernel is not yet known | tests only |
 | Contract 2 sets lock | job `c2-sets-lock` in Data check; the first run writes the baseline as an artifact for review | not yet run |
 | Diversity of the composed lines | 21 to 44 distinct skeletons per intent (frames with lead-in, tail and slots removed), the commonest skeleton at most 10 per cent of an intent's lines; narrower than teacher text, see the sidecar | `data/train/vyvy_c2_det_v1.json` |
+
+## Update 04.12.2026, late evening
+
+| What | State | Evidence |
+|---|---|---|
+| Contract 2 sets lock (`tools/check_c2_sets_leak.py`, job `c2-sets-lock`) | first cloud run: 92 pairs at 0.8 from 65 older training lines (contract 1 file 48 pairs, teacher files 21, retired blind v2 11, partner 6) and 6 from the composed file; against dev v1 (6), dev v2 (12), candidate pool (42), reserve (28), shadow (3), decision (1) | run 47376221299 |
+| Quarantine of those lines | 62 older lines listed in `data/train/quarantine_c2_sets.json`, skipped by `train_lora.load_rows` (and with it the MicroMoE trainer and the teacher scoring), `train_coverage.counts`, `train_quality.analyse`; the files themselves are unchanged; the composed file has none (its generator now applies the lock's own pair test) | commit f1f1c0c; the cloud check of this state is open |
+| Linux file confinement (Landlock) in the process isolation | written and wired (`vsae/guard/landlock.py`); the real effect shows in the Tests run on the Linux runner, locally (macOS) only the "not confined" statement was exercised; Windows still missing | commit 621d4e3 |
+| Reference inference of a trained MicroMoE | `research/moe/reference_infer.py` written, not run (no trained weights, no torch here) | commit df26fae |
+| Teacher synthesis | a new kernel was queued at 16:29 UTC with the time-boxed, journalled script; it occupies the Kaggle account until about 20:15 UTC, so the first research GPU task (T-205) waits for it | Kaggle status run 47376980288 |
+| Where trained weights will live | the research GPU worker keeps only numbers on main; weights stay in the Kaggle kernel output of the task (`vyvy-research-*`). Export, reference inference and compression need a CPU task that fetches that output with the Kaggle credentials of the `kaggle` environment: to be written when the first weights exist | open |
