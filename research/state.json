@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 28,
+ "rev": 29,
  "mode": "auto",
  "champion": {
   "label": "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-107-runtime-control-qwen2.5-1.5b-next",
-  "lease": "d9c03402086f",
+  "task": "T-103-qwen3.5-0.8b-next",
+  "lease": "c76fc7203639",
   "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-04T09:32:38Z",
-  "expires_at": "2026-12-04T10:52:38Z",
+  "claimed_at": "2026-12-04T09:38:53Z",
+  "expires_at": "2026-12-04T11:58:53Z",
   "run_id": null
  },
  "tasks": {
@@ -227,7 +227,7 @@
    "last_error": "run 47306849318 ended failure",
    "run_id": "47306849318",
    "result": null,
-   "reason": "failed 2 times; locked for 24 h, the queue goes on",
+   "reason": "waits until 2026-12-05T09:32:38Z (locked)",
    "not_before": "2026-12-05T09:32:38Z"
   },
   "T-103-ministral-3b-next": {
@@ -242,7 +242,7 @@
    "not_before": null
   },
   "T-103-qwen3.5-0.8b-next": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -296,11 +296,13 @@
    "not_before": null
   },
   "T-107-runtime-control-qwen2.5-1.5b-next": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47307522254",
+   "result": [
+    "EXP-101_control-1.5b-rtnext-qwen2.5-1.5b-instruct-q6_k_47307522254.json"
+   ],
    "reason": null,
    "not_before": null
   },
@@ -316,33 +318,33 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 570.63208345,
+  "used": 576.88177055,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T09:32:38Z",
+  "checked_at": "2026-12-04T09:38:53Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T09:32:38Z",
- "last_heartbeat_commit": "2026-12-04T09:32:38Z",
+ "last_heartbeat": "2026-12-04T09:38:53Z",
+ "last_heartbeat_commit": "2026-12-04T09:38:53Z",
  "last_benchmark": {
-  "task": "T-103-ministral-3b-next",
-  "run": "47305735021",
-  "at": "2026-12-04T09:28:25Z",
+  "task": "T-107-runtime-control-qwen2.5-1.5b-next",
+  "run": "47307522254",
+  "at": "2026-12-04T09:38:53Z",
   "labels": [
-   "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m"
+   "control-1.5b-rtnext-qwen2.5-1.5b-instruct-q6_k"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "106b4c3e6fcd57e2265557ab5348d72848a42d338e1a2593567f0797dcce98ca",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "b1f230973988f7283d23f753696882926448f4ec"
+  "code_commit": "b037466f444ac0a8f1a88a189f26b33ee6cf0eb4"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-107-runtime-control-qwen2.5-1.5b-next",
+  "task": "T-103-qwen3.5-0.8b-next",
   "reason": "claimed",
-  "at": "2026-12-04T09:32:38Z"
+  "at": "2026-12-04T09:38:53Z"
  },
  "last_error": {
   "task": "T-304-micromoe-selftest",
@@ -408,22 +410,28 @@
    "new": "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m"
   }
  ],
- "tasks_blocked": {},
+ "tasks_blocked": {
+  "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)",
+  "T-304-micromoe-selftest": "waits until 2026-12-05T09:32:38Z (locked)",
+  "T-101-ministral-3b": "waits until 2026-12-05T09:19:03Z (locked)",
+  "T-101-qwen3.5-0.8b": "waits until 2026-12-05T09:20:07Z (locked)",
+  "T-101-smollm3-3b": "waits until 2026-12-05T09:21:10Z (locked)"
+ },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 529.36791655,
-   "checked": "2026-12-04T09:32:38Z"
+   "free_min": 523.11822945,
+   "checked": "2026-12-04T09:38:53Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T09:32:38Z"
+   "checked": "2026-12-04T09:38:53Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T09:32:38Z"
+   "checked": "2026-12-04T09:38:53Z"
   }
  },
  "notebooks": [],
