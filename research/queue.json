@@ -650,6 +650,29 @@
     "accum": 2
    },
    "note": "dense reference for the MicroMoE runs: same 0.5B, same data, same decision"
+  },
+  {
+   "id": "T-107-runtime-control-qwen2.5-1.5b-next",
+   "exp": "EXP-101",
+   "priority": 1,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen2.5-1.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 60,
+   "params": {
+    "label": "control-1.5b-rtnext",
+    "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "files": [
+     "qwen2.5-1.5b-instruct-q6_k.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "next"
+   },
+   "note": "control for the runtime track: the champion of 03.12.2026 (Q6_K, 57.1%, llama-cpp-python 0.3.16) measured again on 0.3.38. If the accuracy matches, results of the two tracks may share a table; if not, they may not."
   }
  ]
 }
