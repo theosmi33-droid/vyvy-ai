@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 35,
+ "rev": 36,
  "mode": "auto",
  "champion": {
   "label": "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m",
@@ -18,15 +18,7 @@
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
- "active": {
-  "task": "T-103-bitnet-2b-next",
-  "lease": "aca075f5295b",
-  "kind": "cpu_bench",
-  "attempt": 2,
-  "claimed_at": "2026-12-04T10:31:27Z",
-  "expires_at": "2026-12-04T12:51:27Z",
-  "run_id": null
- },
+ "active": null,
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "pending",
@@ -265,13 +257,13 @@
    "not_before": null
   },
   "T-103-bitnet-2b-next": {
-   "status": "active",
-   "attempts": 1,
-   "last_error": "run 47313486545 ended failure",
-   "run_id": "47313486545",
+   "status": "locked",
+   "attempts": 2,
+   "last_error": "run 47316739581 ended failure",
+   "run_id": "47316739581",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-04T10:24:49Z"
+   "reason": "waits until 2026-12-05T10:35:26Z (locked)",
+   "not_before": "2026-12-05T10:35:26Z"
   },
   "T-103-apertus-8b-next": {
    "status": "completed",
@@ -331,14 +323,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 629.4432487333332,
+  "used": 633.4204982499999,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T10:31:27Z",
+  "checked_at": "2026-12-04T10:35:26Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T10:31:27Z",
- "last_heartbeat_commit": "2026-12-04T10:31:27Z",
+ "last_heartbeat": "2026-12-04T10:35:26Z",
+ "last_heartbeat_commit": "2026-12-04T10:35:26Z",
  "last_benchmark": {
   "task": "T-103-apertus-8b-next",
   "run": "47314307588",
@@ -351,20 +343,20 @@
  "checksums": {
   "queue_sha256": "106b4c3e6fcd57e2265557ab5348d72848a42d338e1a2593567f0797dcce98ca",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "1b29447d3e3f453eb2a36addacb1836706412be9"
+  "code_commit": "10413363b183224bfef44096766a4debdfc617a5"
  },
- "next_task": "T-111-selftest-gpu-reserve",
+ "next_task": null,
  "resume": {
   "task": "T-103-bitnet-2b-next",
   "reason": "claimed",
   "at": "2026-12-04T10:31:27Z"
  },
  "last_error": {
-  "task": "T-101-apertus-8b",
-  "error": "run 47314110197 ended failure",
-  "at": "2026-12-04T10:16:00Z"
+  "task": "T-103-bitnet-2b-next",
+  "error": "run 47316739581 ended failure",
+  "at": "2026-12-04T10:35:26Z"
  },
- "retries_total": 18,
+ "retries_total": 19,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -401,6 +393,12 @@
    "at": "2026-12-04T09:32:38Z",
    "need": "look at the failure of T-304-micromoe-selftest: run 47306849318 ended failure",
    "state": "open"
+  },
+  {
+   "task": "T-103-bitnet-2b-next",
+   "at": "2026-12-04T10:35:26Z",
+   "need": "look at the failure of T-103-bitnet-2b-next: run 47316739581 ended failure",
+   "state": "open"
   }
  ],
  "history": [
@@ -435,23 +433,24 @@
   "T-203-dora-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
   "T-205-lora-reference-0.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
   "T-301-micromoe-upcycling": "waits for T-304-micromoe-selftest",
-  "T-101-bitnet-2b": "waits until 2026-12-05T07:18:47Z (locked)"
+  "T-101-bitnet-2b": "waits until 2026-12-05T07:18:47Z (locked)",
+  "T-103-bitnet-2b-next": "waits until 2026-12-05T10:35:26Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 470.55675126666665,
-   "checked": "2026-12-04T10:31:27Z"
+   "free_min": 466.57950174999996,
+   "checked": "2026-12-04T10:35:26Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T10:31:27Z"
+   "checked": "2026-12-04T10:35:26Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T10:31:27Z"
+   "checked": "2026-12-04T10:35:26Z"
   }
  },
  "notebooks": [],
