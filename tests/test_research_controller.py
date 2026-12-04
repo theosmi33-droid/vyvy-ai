@@ -315,3 +315,13 @@ def test_the_failed_step_and_a_timeout_are_named_in_the_error():
     assert st["tasks"]["T-100-a"]["failure_class"] == "step_failed" and "Build llama.cpp" in st["tasks"]["T-100-a"]["last_error"]
     assert rc.classify_failure({"conclusion": "cancelled", "diagnosis": {"annotations": ["The job running on runner X has exceeded the maximum execution time of 120 minutes."]}}, [])[0] == "timeout"
     assert rc.classify_failure({"conclusion": "failure"}, [])[0] == "unknown"
+
+
+def test_the_controller_workflow_dispatches_the_workflow_the_plan_names():
+    """04.12.2026: T-205 was refused with HTTP 422 because every dispatch went to research-worker.yml, whatever kind of task the plan held."""
+    text = (ROOT / ".github" / "workflows" / "research-controller.yml").read_text(encoding="utf-8")
+    assert "gh workflow run research-worker.yml" not in text and "['action'].get('workflow'" in text
+    st, act, _ = step([task("T-200-a", 1, kind="gpu_train", worker_ready=True, providers=["kaggle"], est_gpu_minutes=60,
+                            params={"label": "a", "base": "b"})], quota={"total": 1800, "used": 0, "refresh": None})
+    assert act["do"] == "dispatch" and act["workflow"] == "research-gpu.yml"
+    assert step([task("T-100-b", 1)])[1]["workflow"] == "research-worker.yml"

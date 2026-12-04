@@ -91,5 +91,9 @@ jobs:
           for k, v in json.load(open('plan.json'))['action']['inputs'].items():
               print('-f'); print(f'{k}={v}')
           ")
-          gh workflow run research-worker.yml --repo "$GITHUB_REPOSITORY" --ref main "${flags[@]}"
+          # the plan names the workflow: research-gpu.yml for a GPU training task, research-worker.yml for everything else
+          # (04.12.2026: the first GPU task, T-205, was refused with HTTP 422 because every dispatch went to research-worker.yml)
+          wf=$(python -c "import json; print(json.load(open('plan.json'))['action'].get('workflow', 'research-worker.yml'))")
+          [[ "$wf" =~ ^research-(worker|gpu)\.yml$ ]] || { echo "unexpected workflow $wf" >&2; exit 1; }
+          gh workflow run "$wf" --repo "$GITHUB_REPOSITORY" --ref main "${flags[@]}"
           echo "Worker dispatched for $(python -c "import json; print(json.load(open('plan.json'))['action']['task'])")." >> "$GITHUB_STEP_SUMMARY"
