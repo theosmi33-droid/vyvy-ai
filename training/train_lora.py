@@ -36,6 +36,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import bench  # noqa: E402  (same prompt and contract as the benchmark)
 import check_holdout_leak  # noqa: E402
+import quarantine as quarantine_lines  # noqa: E402  (lines near a contract 2 evaluation set)
 import relabel_v2  # noqa: E402  (contract 1 lines as contract 2 reads them)
 
 from convert_adapter import LLAMA_CPP_COMMIT  # noqa: E402
@@ -46,10 +47,13 @@ LORA_TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", 
 def load_rows(paths: list[Path], intents: tuple[str, ...], overlay: dict | None = None) -> list[dict]:
     """Training lines with their answers; contract 1 lines relabelled by data/train/relabel_v2.json."""
     overlay = relabel_v2.load() if overlay is None else overlay
+    quarantine = quarantine_lines.load()  # lines near a contract 2 evaluation set: kept in their files, never trained on
     rows = []
     for path in paths:
         for no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if not line.strip():
+                continue
+            if quarantine_lines.excluded(quarantine, path.name, no, json.loads(line)):
                 continue
             r = relabel_v2.apply(overlay, path.name, no, json.loads(line))
             # The answer in the fields of the current contract; a slot the line does not carry is null.
@@ -492,7 +496,7 @@ def main(argv: list[str] | None = None) -> int:
         "name": args.name, "base": args.base, "base_revision": revision, "adapter_dir": adapter_dir.name,
         "adapter_files": {f.name: sha256(f) for f in sorted(adapter_dir.iterdir()) if f.is_file()},
         "llama_cpp_commit": LLAMA_CPP_COMMIT, "training_git_commit": os.environ.get("VYVY_COMMIT"),
-        "train_files": {x.name: sha256(x) for x in [*paths, *([relabel_v2.OUT] if relabel_v2.OUT.exists() else [])]},
+        "train_files": {x.name: sha256(x) for x in [*paths, *([relabel_v2.OUT] if relabel_v2.OUT.exists() else []), *([quarantine_lines.PATH] if quarantine_lines.PATH.exists() else [])]},
         "train_sentences": len(rows), "prompt": prompt_name, "base_weights": quant,
         # The output contract the adapter was trained for; the catalog and the application
         # load it only with exactly this grammar.

@@ -20,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
+import quarantine as quarantine_lines  # noqa: E402
 import relabel_v2  # noqa: E402
 import train_coverage  # noqa: E402
 
@@ -31,11 +32,14 @@ SHORT, LONG = 5, 14
 
 def analyse(folder: Path = ROOT / "data" / "train", overlay: dict | None = None) -> dict:
     overlay = relabel_v2.load() if overlay is None else overlay
+    quarantine = quarantine_lines.load(folder / quarantine_lines.PATH.name)
     rows: dict[str, dict[str, str]] = defaultdict(dict)
     total_lines = 0
     for path in sorted(folder.glob("*.jsonl")):
         for no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if not line.strip():
+                continue
+            if quarantine_lines.excluded(quarantine, path.name, no, json.loads(line)):
                 continue
             r = relabel_v2.apply(overlay, path.name, no, json.loads(line))
             total_lines += 1

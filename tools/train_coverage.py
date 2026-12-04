@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "runner"))
 sys.path.insert(0, str(ROOT / "tools"))
 
 import bench  # noqa: E402
+import quarantine as quarantine_lines  # noqa: E402
 import relabel_v2  # noqa: E402
 
 #: Lines an intent needs in the training data (as contract 2 reads them) before a GPU run starts.
@@ -37,10 +38,13 @@ def normalise(text: str) -> str:
 def counts(folder: Path, overlay: dict | None = None) -> Counter:
     """Distinct sentences per intent as contract 2 reads them: the same sentence twice counts once."""
     overlay = relabel_v2.load() if overlay is None else overlay
+    quarantine = quarantine_lines.load(folder / quarantine_lines.PATH.name)
     seen: dict[str, set[str]] = {}
     for path in sorted(folder.glob("*.jsonl")):
         for no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if line.strip():
+                if quarantine_lines.excluded(quarantine, path.name, no, json.loads(line)):
+                    continue  # near a contract 2 evaluation set: not trained on, so not counted
                 r = relabel_v2.apply(overlay, path.name, no, json.loads(line))
                 seen.setdefault(r.get("intent"), set()).add(normalise(r.get("text", "")))
     return Counter({k: len(v) for k, v in seen.items()})

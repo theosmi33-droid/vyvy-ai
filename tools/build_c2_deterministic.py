@@ -46,7 +46,10 @@ sys.path.insert(0, str(ROOT / "runner"))
 
 import bench  # noqa: E402
 import build_unknown_hard as hard  # noqa: E402
+import check_c2_sets_leak as check_c2  # noqa: E402
+from check_c2_sets_leak import split_where  # noqa: E402
 from build_train_data import typo  # noqa: E402
+from check_holdout_leak import find_leaks as lock_find  # noqa: E402
 
 OUT = ROOT / "data" / "train" / "vyvy_c2_det_v1.jsonl"
 SIDECAR = ROOT / "data" / "train" / "vyvy_c2_det_v1.json"
@@ -976,6 +979,17 @@ def add_c2_sets(keep: "hard.Filter") -> int:
     return n
 
 
+_C2_ITEMS: list[dict] | None = None
+
+
+def lock_hits(rows: list[dict]) -> list[dict]:
+    """Pairs the lock of tools/check_c2_sets_leak.py (the lock's own pair test, threshold 0.8) finds between these rows and the contract 2 sets."""
+    global _C2_ITEMS
+    if _C2_ITEMS is None:
+        _C2_ITEMS = check_c2.load_sets()
+    return lock_find([(f"x:{i}", r["text"]) for i, r in enumerate(rows, 1)], _C2_ITEMS, 0.8)
+
+
 def build(seed: int = SEED, max_similarity: float = 0.8) -> tuple[list[dict], dict]:
     rng = random.Random(seed)
     keep = hard.Filter(max_similarity, own=(OUT,))
@@ -1005,6 +1019,19 @@ def build(seed: int = SEED, max_similarity: float = 0.8) -> tuple[list[dict], di
                 continue
             got.append(cand)
             corr_got += is_corr
+        # The filter above compares one way (difflib ratio of one order); the lock compares both orders and the words. A line the lock would flag is
+        # dropped here and replaced, so the committed file has no pair that tools/check_c2_sets_leak.py finds.
+        while True:
+            flagged = {split_where(k["train"])[1] for k in lock_hits(got)}
+            if not flagged:
+                break
+            stats["dropped_by_lock"] = stats.get("dropped_by_lock", 0) + len(flagged)
+            got = [g for i, g in enumerate(got, 1) if i not in flagged]
+            while len(got) < quota and attempts < quota * 800:
+                attempts += 1
+                cand = decorate(frames[attempts % len(frames)](rng), rng)
+                if cand is not None and keep.accept(cand["text"], cand["intent"]):
+                    got.append(cand)
         if len(got) < quota:
             raise SystemExit(f"{intent}: only {len(got)} of {quota} sentences left after filtering (add frames or pool entries)")
         stats["per_intent"][intent] = len(got)
@@ -1014,6 +1041,7 @@ def build(seed: int = SEED, max_similarity: float = 0.8) -> tuple[list[dict], di
     stats["dropped"] = len(keep.dropped)
     stats["compared_against_questions"] = len(keep.holdout)
     stats["dropped_near_holdout"] = sum(1 for _t, why in keep.dropped if why.startswith("near holdout"))
+    stats.setdefault("dropped_by_lock", 0)
     return rows, stats
 
 
@@ -1054,7 +1082,7 @@ def sidecar(rows: list[dict], stats: dict, seed: int) -> dict:
         "teacher": None, "gold": False, "per_intent": dict(sorted(stats["per_intent"].items())),
         "slot_convention": "entity and content appear in the sentence as written; timeframe only when the sentence says today, tomorrow or this/next week",
         "sha256": hashlib.sha256(render(rows).encode("utf-8")).hexdigest(),
-        "filter": {"max_similarity": 0.8, "compared_against_questions": stats.get("compared_against_questions"), "dropped_near_holdout": stats.get("dropped_near_holdout"),
+        "filter": {"max_similarity": 0.8, "compared_against_questions": stats.get("compared_against_questions"), "dropped_near_holdout": stats.get("dropped_near_holdout"), "dropped_by_the_lock_test": stats.get("dropped_by_lock"),
                    "sets": ["holdout_benchmarks", "blind v1 to v4", *[n.removesuffix(".json") for n in C2_SETS]]},
         "independent_check": "see research/reports/DATA_CHECK_c2_det_v1.md (blind reading of a sample by a reader who is given the intent definitions and no labels)",
     }

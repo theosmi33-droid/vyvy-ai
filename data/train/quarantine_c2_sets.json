@@ -1,0 +1,531 @@
+{
+ "note": "training lines within 0.8 of a question of a contract 2 evaluation set (check_c2_sets_leak.py, first cloud run 04.12.2026, run 47376221299): kept in their files, skipped by every loader and count (tools/quarantine.py)",
+ "threshold": 0.8,
+ "sets": [
+  "holdout_dev_c2.json",
+  "devset_c2_v2.json",
+  "devset_candidates_c2_v2.json",
+  "holdout_reserve_c2.json",
+  "holdout_decision_c2.json",
+  "holdout_shadow_c2.json"
+ ],
+ "lines": [
+  {
+   "file": "vyvy_partner_af84f746d.jsonl",
+   "line": 160,
+   "text_sha256": "9c9b644afc8034607548afa38c0abd837e18adffe82743b9d88dd2b785c1755e",
+   "sets": [
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_partner_af84f746d.jsonl",
+   "line": 273,
+   "text_sha256": "062d458a2c43e1e0f00c2591180508f4374e2e0b13185c896e777c986c9442f6",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_partner_af84f746d.jsonl",
+   "line": 444,
+   "text_sha256": "a5cc45711718bf5cdcf2af3e66706ce34fbff6b3092eb5b5e100582b0a20bb5b",
+   "sets": [
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_partner_af84f746d.jsonl",
+   "line": 519,
+   "text_sha256": "f7888c793e34fa6c62d2aa8bae89870b8ed6122a694934cbf981e821e29e0351",
+   "sets": [
+    "devset_c2_v2.json",
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_partner_af84f746d.jsonl",
+   "line": 939,
+   "text_sha256": "9ff7dba6f97b5b44f52e65d8125424a4ddbb136a31ab4968165e551e6bba2707",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_retired_blind_v2.jsonl",
+   "line": 54,
+   "text_sha256": "f96d9202be60a040ca290f27cc20ee020fee4ca3ff4e2757cb13771ba03021e1",
+   "sets": [
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_retired_blind_v2.jsonl",
+   "line": 59,
+   "text_sha256": "8de37b08f05f20c916da0d1e37a96919a97e643f8e0707afc07369a5692e48bb",
+   "sets": [
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_retired_blind_v2.jsonl",
+   "line": 82,
+   "text_sha256": "5c1219aaa710d3dfbe785ce633bc7fdf93b44e823f7c68a58b4584ddfeee080a",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_retired_blind_v2.jsonl",
+   "line": 83,
+   "text_sha256": "2452ba5d82b98360855d4f29d05a4460155eb593035379680929820fc9295cef",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_retired_blind_v2.jsonl",
+   "line": 91,
+   "text_sha256": "fb20cf55ddd6d7effa58ac47ce4d8f68b5a444d7ac1b5239b3f3e7aa1475850d",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_retired_blind_v2.jsonl",
+   "line": 104,
+   "text_sha256": "23957dd5a1b7546ffad98caac26f95bcae196bf20708fbe7171d01187587406c",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_retired_blind_v2.jsonl",
+   "line": 116,
+   "text_sha256": "c2affac05537e880d9d610b11711565429c09daab64e26865b72b3f8dfaed64e",
+   "sets": [
+    "devset_c2_v2.json",
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_retired_blind_v2.jsonl",
+   "line": 131,
+   "text_sha256": "0446320a6a8d2e223b596f4cebc65d738dc93fc71c2873fbe5ba2f1776402053",
+   "sets": [
+    "devset_c2_v2.json",
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_synth_01ba17a81_2026-11-07-b.jsonl",
+   "line": 616,
+   "text_sha256": "1ecc4facb877d7f39095b23035dec98442a77d720a608fcc9b7f407db95f0c7f",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_synth_01ba17a81_2026-11-07-b.jsonl",
+   "line": 1544,
+   "text_sha256": "6610fea0cff8ff9a245eb1ee561208597170e8cc7953870509e31d2b1f5df55e",
+   "sets": [
+    "devset_c2_v2.json",
+    "devset_candidates_c2_v2.json",
+    "holdout_dev_c2.json",
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_synth_01ba17a81_2026-11-07-b.jsonl",
+   "line": 1850,
+   "text_sha256": "1406a86546132add373793145072d89ba131b7c1831d66223aa3d4cd23c92365",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_synth_01ba17a81_2026-11-14.jsonl",
+   "line": 302,
+   "text_sha256": "dbaea13dead8d465958a37126dc6edac1b7c7655c9b618b0616c1f8f4537f274",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_synth_01ba17a81_2026-11-14.jsonl",
+   "line": 976,
+   "text_sha256": "0c473bd5c12122453d36b2aad72f1869bc3664c675078946072d346c6bc9c969",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_synth_01ba17a81_2026-11-14.jsonl",
+   "line": 1625,
+   "text_sha256": "331a512e0df891e16572d42167aef63abcdb0c1f4b8b9ef9a1978054393b2115",
+   "sets": [
+    "devset_c2_v2.json",
+    "devset_candidates_c2_v2.json",
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_synth_01ba17a81_2026-11-21-c00.jsonl",
+   "line": 1469,
+   "text_sha256": "62fe75ea9012c781c5d7d37dd5d019834f249e41e001d27d26d9aaea0c4510f6",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_synth_01ba17a81_2026-11-21-c00.jsonl",
+   "line": 1920,
+   "text_sha256": "325e44ccaad1157bc482314d2070634cee18b06ad90fc7ca89f8317cefc4c234",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_synth_01ba17a81_2026-11-21-c00.jsonl",
+   "line": 2360,
+   "text_sha256": "fdcc276a1e19ba9f91b982224ef1864e6123360412108aafe8150d349f64f8fd",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_synth_01ba17a81_2026-11-21-c00.jsonl",
+   "line": 2720,
+   "text_sha256": "c998fffb3148273c179ec24ba664a045a8ebf7534a04b0cbe7e507a42035b8cc",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_synth_9c0fcc500_2026-W45.jsonl",
+   "line": 377,
+   "text_sha256": "7863dfdff1a8a80de804d4ce207a488ae9e389a068bc79c3493f4e69f76b94fd",
+   "sets": [
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_synth_9c0fcc500_2026-W45.jsonl",
+   "line": 379,
+   "text_sha256": "d48d005f2f3916a3da68cabac654e812890f83138bee63d711f2271d65388f64",
+   "sets": [
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_synth_9c0fcc500_2026-W45.jsonl",
+   "line": 927,
+   "text_sha256": "264b4983d69da0b96aece6f6b1fdda9684eed92b303ec7ee7c075bb71cf845c1",
+   "sets": [
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_synth_9c0fcc500_2026-W45.jsonl",
+   "line": 1146,
+   "text_sha256": "cdb422768022fb2bac6b1a7a263f9516e079026ba979b1dda0de2cca6b483fc4",
+   "sets": [
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 20,
+   "text_sha256": "a78f78e90eeca818e061224ae0966001fbaa0cafe4866196f0f58cec3a2d633f",
+   "sets": [
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 50,
+   "text_sha256": "3c011b35c3ef42ba60677d4298c8d34056b0a49e879f09598901e2acf84c2ddb",
+   "sets": [
+    "devset_c2_v2.json",
+    "holdout_dev_c2.json",
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 73,
+   "text_sha256": "492a071a25eec53dafe5f2add4ef3c9040283d9318b0ad4a7f93cff64da1f044",
+   "sets": [
+    "devset_c2_v2.json",
+    "holdout_dev_c2.json",
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 101,
+   "text_sha256": "e264cfe486b1c2929e10841bacdcb6c2ffffe0a9529ff5e42234f7be5d5d06f9",
+   "sets": [
+    "devset_c2_v2.json",
+    "holdout_dev_c2.json",
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 140,
+   "text_sha256": "67f1319d19049b156f84a76cff6cf7cd985b516238a192c1ae7d07ade626839f",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 145,
+   "text_sha256": "ccb5ff48274a7b03c8f37d74b292f555be9e02dab723c7e5cae76ebec7a6fbf2",
+   "sets": [
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 170,
+   "text_sha256": "03d4ee126b46310d87096df05d930e0cc9ca0f345bbc14d1578fba0cdeb6ef27",
+   "sets": [
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 209,
+   "text_sha256": "ced9ea38b14295c9bdd70ac80b3abee0a0d31f0e45b2d41bf8985fa49b3e1415",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 243,
+   "text_sha256": "b3c7370a7030ddf5b58e0d9a834678bcddfba1df34591cac99cb85eb0fafab0d",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 284,
+   "text_sha256": "3aba2dc0da9ac873e4bb84d6f82d74943e008b0d13fc2c26d17d5b76d0e5085e",
+   "sets": [
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 289,
+   "text_sha256": "3eb2df9180b27cb9d3efcdc3935be09e2b77b6ebe9635e58beabb4f626f6d056",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 459,
+   "text_sha256": "cc2b0c681b22ee035c06d31bb2bec319e2f19798861ac24165c60856a954be67",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 501,
+   "text_sha256": "caac65d0beed44ee7ff39e9156ab1706f74deec4f5bcbc0643318072b4f751e5",
+   "sets": [
+    "holdout_reserve_c2.json",
+    "holdout_shadow_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 557,
+   "text_sha256": "2ae560b00cf392f902a4d803dfa6d08bd55c6a80675e1db532433bcd87c0a07d",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 583,
+   "text_sha256": "46abf78fc61cfa7237e8a67a15af7b9a0ec0abcb4dfe37133458804690f493db",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 660,
+   "text_sha256": "199e627e6734e2c03aaea15adcd95748b6313086443d8ac26f5228438f680a85",
+   "sets": [
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 662,
+   "text_sha256": "7151e11699400f5602ac7bd3cab5d52c8fc2e451221c57dadc74c36db0c6744f",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 722,
+   "text_sha256": "227b44ca37df4145bc482159e3f8602fc63e8e9076dd40ec47479dca5ae28ba5",
+   "sets": [
+    "devset_candidates_c2_v2.json",
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 809,
+   "text_sha256": "a8fd5c23d27dee05169ac2fa7a3685a7ccbee3358ab4d704383ffe6321cc002a",
+   "sets": [
+    "devset_c2_v2.json",
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 830,
+   "text_sha256": "f489e1f52f18df1507567c321381824f15f0aaa4393b26d692378c67fbbc1027",
+   "sets": [
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 864,
+   "text_sha256": "365819195dcbaa63e595fd26f4666b8bac9484f2eef7d3316ff010f5906065e8",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 928,
+   "text_sha256": "1b5eaa34ed930f966c11edcf7aa39c091eb16a05719ddad89215c1e44991fca3",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 945,
+   "text_sha256": "f71ffc6be3d94e7f67d63cfe828fed1fd604412ff1088c93a6782b8f282656c5",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 999,
+   "text_sha256": "37291930c433a4e49d5367178e542f52daa5eac0c405c3da5a40d1310866b10a",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 1018,
+   "text_sha256": "69c58f4ffbddd54b25c0e55ea69945e03c2a922843d076df2d686928f3e431fe",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 1042,
+   "text_sha256": "c73e2688f571c6f5bf52c351002db50210f32f7a9bb2732460eced1a2f3ec019",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 1043,
+   "text_sha256": "934ea463407b67ca9fe128b2f57737dd9f15693f46bb0097d33dcce3800ed765",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 1072,
+   "text_sha256": "1afecaa7c621dd25f9d9eeed7f01f6e94c2bd3959a5d8b41a68d9643714dc2c1",
+   "sets": [
+    "devset_c2_v2.json",
+    "holdout_dev_c2.json",
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 1121,
+   "text_sha256": "23d2ae837b0991a662ac22e159cae079e20e055e81811c94af023dccdfe0afda",
+   "sets": [
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 1151,
+   "text_sha256": "880ffb58290c23dc8ebfac32c1d931934ad55cd2a3580f67303b5264706f0cc9",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 1186,
+   "text_sha256": "716963b3e33ed675e02a86680e9e2d0dc6edbdf47a077da38c53cd88b54bd9e9",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 1306,
+   "text_sha256": "8119cb66a8fcd3eed6c93ed9bb4095cff3cb403e9c8e5f4f18bf489001a51b1b",
+   "sets": [
+    "devset_c2_v2.json",
+    "holdout_dev_c2.json",
+    "holdout_reserve_c2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 1317,
+   "text_sha256": "4fe326684f44d539790aa76313e454475929eab6610eb1f0f512bd7dd61259b9",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 1348,
+   "text_sha256": "62e1d003eca722733a06f382cfb21c621ce72a396c71136f3807709cce0c7abf",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  },
+  {
+   "file": "vyvy_train_v1.jsonl",
+   "line": 1349,
+   "text_sha256": "a9e4a434619c94cb3ec996d8335357dbed564eda3c5e303efe1f1a50def3d9e2",
+   "sets": [
+    "devset_candidates_c2_v2.json"
+   ]
+  }
+ ]
+}

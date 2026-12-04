@@ -60,9 +60,9 @@ def grid_size(sweep: str) -> int:
 
 
 def train_files() -> list[Path]:
-    """What training reads: the lines and the contract 2 relabelling of the contract 1 lines."""
+    """What training reads: the lines, the contract 2 relabelling of the contract 1 lines and the quarantine of lines near an evaluation set."""
     folder = ROOT / "data" / "train"
-    return sorted(folder.glob("*.jsonl")) + [f for f in [folder / "relabel_v2.json"] if f.exists()]
+    return sorted(folder.glob("*.jsonl")) + [f for f in [folder / "relabel_v2.json", folder / "quarantine_c2_sets.json"] if f.exists()]
 
 
 def plan(base: str, epochs: float = 4) -> dict:
