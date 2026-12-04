@@ -121,7 +121,7 @@
   "rejected": "decided against",
   "planned": "listed only, never selectable"
  },
- "snapshot_fetched": "2026-12-03T22:17:56Z",
+ "snapshot_fetched": "2026-12-04T06:02:16Z",
  "base_measurements": {
   "Vyvy AI 4GB": [
    {
@@ -968,6 +968,60 @@
     "machine": "AMD EPYC 9V74 80-Core Processor",
     "run": "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/44775941499",
     "note": "decision time on the blind holdout, GitHub CPU runner; memory, load time and p95 not measured"
+   },
+   "measured_on_platforms": []
+  },
+  {
+   "id": "vyvy-1.5b-d42029b0f",
+   "class": "Vyvy AI 4GB",
+   "class_note": "planning limit for memory, not a measurement",
+   "state": "candidate",
+   "selectable": false,
+   "base": {
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "gguf": "qwen2.5-1.5b-instruct-q8_0",
+    "gguf_repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "gguf_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+    "files": {
+     "qwen2.5-1.5b-instruct-q8_0.gguf": {
+      "sha256": "d7efb072e7724d25048a4fda0a3e10b04bdef5d06b1403a1c93bd9f1240a63c8",
+      "size": 1894532128
+     }
+    },
+    "origin": "third-party work, used unchanged",
+    "author": "Qwen team, Alibaba Cloud",
+    "licence": "Apache-2.0"
+   },
+   "adapter": {
+    "tag": "vyvy-1.5b-d42029b0f",
+    "file": "vyvy-1.5b-d42029b0f.gguf",
+    "sha256": "ae50d66811dc90d1c03b1d3a6c5313e4a7a442460791e24464df958047f9d929",
+    "size": 73886368,
+    "manifest_sha256": "f8e857cabba731e7ea30b39debeddb27b49ba2519c6b6062dadf25e82a1e9883",
+    "lora_scale": 1.0,
+    "origin": "Vyvy AI",
+    "licence": "PolyForm-Noncommercial-1.0.0",
+    "released": "2026-12-03T23:40:17Z"
+   },
+   "contract": {
+    "version": 2,
+    "prompt": "compact",
+    "prompt_sha256": "75bcfafab67d755d47d95c2f78584929d77dec3afb324914e8dc8149be149d1c",
+    "grammar": "grammars/slots_v2.gbnf",
+    "grammar_sha256": "4c8200c6b9a1d5ee3e69233336594b3a5aec1bac4a1edbe025c010c0d5913e33",
+    "grammar_recorded_at_training": true
+   },
+   "attestation": {
+    "verified_by": "not verified",
+    "why": "not checked: the release is not accepted"
+   },
+   "measured": {
+    "status": "not measured",
+    "memory_mb": null,
+    "load_s": null,
+    "decision_ms_median": null,
+    "decision_ms_p95": null
    },
    "measured_on_platforms": []
   },

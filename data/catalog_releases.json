@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "fetched": "2026-12-03T22:17:56Z",
+ "fetched": "2026-12-04T06:02:16Z",
  "source": "GitHub releases of this repository and the Hugging Face API at the pinned revisions (public)",
  "base_files": {
   "qwen2.5-1.5b-instruct-q8_0.gguf": {
@@ -321,6 +321,31 @@
    "decision_ms_median": 2712,
    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
    "signed_status": "accepted"
+  },
+  {
+   "tag": "vyvy-1.5b-d42029b0f",
+   "title": "vyvy-1.5b-d42029b0f (candidate)",
+   "prerelease": true,
+   "created": "2026-12-03T23:40:17Z",
+   "base": "Qwen/Qwen2.5-1.5B-Instruct",
+   "prompt": "compact",
+   "prompt_sha256": "75bcfafab67d755d47d95c2f78584929d77dec3afb324914e8dc8149be149d1c",
+   "contract_version": 2,
+   "grammar_sha256": "4c8200c6b9a1d5ee3e69233336594b3a5aec1bac4a1edbe025c010c0d5913e33",
+   "adapter_file": "vyvy-1.5b-d42029b0f.gguf",
+   "adapter_size": 73886368,
+   "adapter_sha256": "ae50d66811dc90d1c03b1d3a6c5313e4a7a442460791e24464df958047f9d929",
+   "manifest_sha256": "f8e857cabba731e7ea30b39debeddb27b49ba2519c6b6062dadf25e82a1e9883",
+   "adapter_manifest": false,
+   "attested": null,
+   "attestation": {
+    "verified_by": "not verified",
+    "why": "not checked: the release is not accepted"
+   },
+   "bench_lora_run": null,
+   "decision_ms_median": null,
+   "cpu": null,
+   "signed_status": null
   }
  ],
  "platform_runs": [
