@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 62,
+ "rev": 63,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-325-cache-parity-qwen2.5-1.5b-next",
-  "lease": "864fbe703aff",
-  "kind": "cpu_bench",
+  "task": "T-205-lora-reference-0.5b",
+  "lease": "5e0cf2d109b1",
+  "kind": "gpu_train",
   "attempt": 1,
-  "claimed_at": "2026-12-04T16:13:33Z",
-  "expires_at": "2026-12-04T17:33:33Z",
+  "claimed_at": "2026-12-04T16:24:07Z",
+  "expires_at": "2026-12-04T19:14:07Z",
   "run_id": null
  },
  "tasks": {
@@ -287,12 +287,12 @@
    "not_before": null
   },
   "T-205-lora-reference-0.5b": {
-   "status": "blocked",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
+   "reason": null,
    "not_before": null
   },
   "T-306-micromoe-full-0.5b": {
@@ -522,13 +522,16 @@
    "failure_class": null
   },
   "T-325-cache-parity-qwen2.5-1.5b-next": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47373567479",
+   "result": [
+    "EXP-014_cache-parity-qwen1.5b-next-qwen2.5-1.5b-instruct-q6_k_47373567479.json"
+   ],
    "reason": null,
-   "not_before": null
+   "not_before": null,
+   "failure_class": null
   },
   "T-326-cache-parity-qwen3.5-0.8b-next": {
    "status": "pending",
@@ -596,33 +599,33 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 957.7587224333333,
+  "used": 960.8209,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T16:13:33Z",
+  "checked_at": "2026-12-04T16:24:07Z",
   "loop_open": true,
-  "reserved": 0
+  "reserved": 90
  },
- "last_heartbeat": "2026-12-04T16:13:33Z",
- "last_heartbeat_commit": "2026-12-04T16:13:33Z",
+ "last_heartbeat": "2026-12-04T16:24:07Z",
+ "last_heartbeat_commit": "2026-12-04T16:24:07Z",
  "last_benchmark": {
-  "task": "T-323-micromoe-smoke-structure-bf16",
-  "run": "47373238249",
-  "at": "2026-12-04T16:13:33Z",
+  "task": "T-325-cache-parity-qwen2.5-1.5b-next",
+  "run": "47373567479",
+  "at": "2026-12-04T16:24:07Z",
   "labels": [
-   "micromoe-smoke-structure-bf16"
+   "cache-parity-qwen1.5b-next-qwen2.5-1.5b-instruct-q6_k"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "81505eed8d32d919caa9e9b86912ba41f083f7ea19217ee54b4b79d1f758d6da",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "f6c71b08f1f1ab32a90a27e9d8be3eca9e32dd8c"
+  "code_commit": "33258b15f3485b321c3e87dbbdbd03a392832cb5"
  },
  "next_task": "T-326-cache-parity-qwen3.5-0.8b-next",
  "resume": {
-  "task": "T-325-cache-parity-qwen2.5-1.5b-next",
+  "task": "T-205-lora-reference-0.5b",
   "reason": "claimed",
-  "at": "2026-12-04T16:13:33Z"
+  "at": "2026-12-04T16:24:07Z"
  },
  "last_error": {
   "task": "T-101-apertus-8b",
@@ -727,30 +730,26 @@
   }
  ],
  "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)",
-  "T-205-lora-reference-0.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
-  "T-304-micromoe-selftest": "waits until 2026-12-05T09:32:38Z (locked)"
+  "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)"
  },
  "resources": {
   "kaggle": {
-   "available": "busy",
-   "free_min": 142.24127756666667,
-   "checked": "2026-12-04T16:13:33Z"
+   "available": "yes",
+   "free_min": 139.17909999999995,
+   "checked": "2026-12-04T16:24:07Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T16:13:33Z"
+   "checked": "2026-12-04T16:24:07Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T16:13:33Z"
+   "checked": "2026-12-04T16:24:07Z"
   }
  },
- "notebooks": [
-  "T-205-lora-reference-0.5b"
- ],
+ "notebooks": [],
  "data_quality": {
   "distinct_lines": 15560,
   "duplicate_share": 0.0,
