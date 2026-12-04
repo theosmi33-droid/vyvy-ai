@@ -1,0 +1,82 @@
+{
+ "experiment": "EXP-014",
+ "label": "cache-parity-qwen1.5b-next-qwen2.5-1.5b-instruct-q6_k",
+ "kind": "cache strategies of the Vyvy backend against a full recomputation (cloud runner); no language measurement",
+ "measured_at": "2026-12-04T16:23:49Z",
+ "workflow_run": "47373567479",
+ "decision": null,
+ "speed": null,
+ "llama_cpp_python": "0.3.38",
+ "model_file": "qwen2.5-1.5b-instruct-q6_k.gguf",
+ "tolerance_abs": 0.001,
+ "questions": 4,
+ "choices": 8,
+ "strategies": {
+  "reprocess": {
+   "strategy": "reprocess",
+   "report": {
+    "requested": "reprocess",
+    "effective": "reprocess",
+    "recurrent_or_hybrid": false,
+    "fallbacks": 0,
+    "note": ""
+   },
+   "probe_partial_removal": true,
+   "seconds": 230.04
+  },
+  "auto": {
+   "strategy": "auto",
+   "report": {
+    "requested": "auto",
+    "effective": "partial",
+    "recurrent_or_hybrid": false,
+    "fallbacks": 0,
+    "note": ""
+   },
+   "probe_partial_removal": true,
+   "seconds": 30.97
+  },
+  "partial": {
+   "strategy": "partial",
+   "report": {
+    "requested": "partial",
+    "effective": "partial",
+    "recurrent_or_hybrid": false,
+    "fallbacks": 0,
+    "note": ""
+   },
+   "probe_partial_removal": true,
+   "seconds": 30.79
+  },
+  "snapshot": {
+   "strategy": "snapshot",
+   "report": {
+    "requested": "snapshot",
+    "effective": "snapshot",
+    "recurrent_or_hybrid": false,
+    "fallbacks": 0,
+    "note": ""
+   },
+   "probe_partial_removal": true,
+   "seconds": 33.14
+  }
+ },
+ "against_reference": {
+  "auto": {
+   "max_abs_diff": 0.0,
+   "same_best_choice": true,
+   "within_tolerance": true
+  },
+  "partial": {
+   "max_abs_diff": 0.0,
+   "same_best_choice": true,
+   "within_tolerance": true
+  },
+  "snapshot": {
+   "max_abs_diff": 0.0,
+   "same_best_choice": true,
+   "within_tolerance": true
+  }
+ },
+ "all_within_tolerance": true
+}
