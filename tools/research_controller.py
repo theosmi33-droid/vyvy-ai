@@ -60,6 +60,10 @@ EXPIRY_GRACE_MIN = 20
 #: Backoff in minutes after the 1st, 2nd failure of a task; after max_attempts it is locked for a day.
 BACKOFF_MIN = (10, 60)
 LOCK_HOURS = 24
+#: A run that the runner itself cut short (shutdown signal, lost runner) says nothing about the task: the retry is free, but only this many times.
+FREE_INFRASTRUCTURE_RETRIES = 2
+INFRASTRUCTURE_MARKERS = ("received a shutdown signal", "lost communication with the server", "runner has been lost", "hosted runner encountered an error")
+TIMEOUT_MARKERS = ("exceeded the maximum execution time", "timed out")
 HEARTBEAT_COMMIT_HOURS = 6
 PRIORITY_NAMES = {0: "P0 product integrity and security", 1: "P1 benchmark infrastructure", 2: "P2 small German base models, distillation",
                   3: "P3 own MoE architecture", 4: "P4 compression and quantisation", 5: "P5 German quality, reasoning, European models",
@@ -248,6 +252,29 @@ def find_result(run_id: str, results: dict[str, dict]) -> list[dict]:
     return [r for r in results.values() if str(r.get("workflow_run")) == str(run_id)]
 
 
+def classify_failure(run: dict, found: list[dict]) -> tuple[str, str]:
+    """(class, detail) of a run that did not complete its task.
+
+    measured_negative  the run wrote its result file and still failed: the measurement is the finding, a repeat cannot change it
+    infrastructure     the runner cut the job short (shutdown signal, lost runner); says nothing about the task
+    timeout            the job hit its time limit
+    step_failed        a named step of the job failed
+    unknown            nothing more is known (no diagnosis was fetched)
+    """
+    diag = run.get("diagnosis") or {}
+    notes = " ".join(diag.get("annotations") or []).lower()
+    step = diag.get("failed_step")
+    if run["conclusion"] == "failure" and found:
+        return "measured_negative", "result file written"
+    if any(m in notes for m in INFRASTRUCTURE_MARKERS):
+        return "infrastructure", "the runner reported a shutdown or loss"
+    if any(m in notes for m in TIMEOUT_MARKERS) or run["conclusion"] == "timed_out":
+        return "timeout", "time limit of the job"
+    if step:
+        return "step_failed", f"step '{step}'"
+    return "unknown", ""
+
+
 def reconcile(state: dict, queue: dict, now: dt.datetime, run_of: Callable[[str], dict | None], results: dict[str, dict]) -> list[str]:
     """Settle the lease. Returns log lines. run_of(lease) -> {"id","status","conclusion"} or None when no such run."""
     log: list[str] = []
@@ -279,26 +306,43 @@ def reconcile(state: dict, queue: dict, now: dt.datetime, run_of: Callable[[str]
     found = find_result(run["id"], results) if run["conclusion"] == "success" else []
     if run["conclusion"] == "success" and found:
         tst.update(status="completed", result=sorted(f"{r['experiment']}_{r['label']}_{r['workflow_run']}.json" for r in found), reason=None,
-                   last_error=None)
+                   last_error=None, failure_class=None)
         state["last_benchmark"] = {"task": tid, "run": str(run["id"]), "at": iso(now), "labels": [r["label"] for r in found]}
         update_champion(state, [e for e in (entry(r) for r in found) if e])
         log.append(f"{tid}: completed, {len(found)} result file(s)")
     else:
+        klass, detail = classify_failure(run, find_result(run["id"], results))
         err = (f"run {run['id']} ended {run['conclusion']}" if run["conclusion"] != "success" else f"run {run['id']} succeeded but wrote no result")
-        tst["attempts"] += 1
+        if detail:
+            err += f" ({detail})"
+        tst["failure_class"] = klass
         tst["last_error"] = err
-        state["last_error"] = {"task": tid, "error": err, "at": iso(now)}
+        state["last_error"] = {"task": tid, "error": err, "class": klass, "at": iso(now)}
         state["retries_total"] += 1
         if run["conclusion"] == "cancelled":
             state["resume"] = {"task": tid, "reason": "interrupted (run cancelled)", "at": iso(now)}
-        if tst["attempts"] >= max_attempts:
-            tst.update(status="locked", not_before=iso(now + dt.timedelta(hours=LOCK_HOURS)),
-                       reason=f"failed {tst['attempts']} times; locked for {LOCK_HOURS} h, the queue goes on")
-            state["dev_tasks"].append({"task": tid, "at": iso(now), "need": f"look at the failure of {tid}: {err}", "state": "open"})
+        free = klass == "infrastructure" and tst.get("free_retries", 0) < FREE_INFRASTRUCTURE_RETRIES
+        if free:
+            tst["free_retries"] = tst.get("free_retries", 0) + 1
+            tst.update(status="retry", not_before=iso(now + dt.timedelta(minutes=BACKOFF_MIN[0])),
+                       reason=f"infrastructure, not the task ({detail}); free retry {tst['free_retries']} of {FREE_INFRASTRUCTURE_RETRIES}")
+            state["resume"] = {"task": tid, "reason": "interrupted by the runner", "at": iso(now)}
+            log.append(f"{tid}: {err}; infrastructure, attempt not charged")
         else:
-            wait = BACKOFF_MIN[min(tst["attempts"] - 1, len(BACKOFF_MIN) - 1)]
-            tst.update(status="retry", not_before=iso(now + dt.timedelta(minutes=wait)), reason=f"retry after {wait} min: {err}")
-        log.append(f"{tid}: {err}; attempt {tst['attempts']} of {max_attempts}")
+            tst["attempts"] += 1
+            if klass == "measured_negative":
+                # the run measured and wrote its result file: a second run of the same task would measure the same thing
+                tst.update(status="locked", not_before=iso(now + dt.timedelta(hours=LOCK_HOURS)),
+                           reason="measured negative result (the result file exists); change the check or the code and queue a new task, a repeat cannot differ")
+                state["dev_tasks"].append({"task": tid, "at": iso(now), "need": f"read the negative result of {tid}: {err}", "state": "open"})
+            elif tst["attempts"] >= max_attempts:
+                tst.update(status="locked", not_before=iso(now + dt.timedelta(hours=LOCK_HOURS)),
+                           reason=f"failed {tst['attempts']} times; locked for {LOCK_HOURS} h, the queue goes on")
+                state["dev_tasks"].append({"task": tid, "at": iso(now), "need": f"look at the failure of {tid}: {err}", "state": "open"})
+            else:
+                wait = BACKOFF_MIN[min(tst["attempts"] - 1, len(BACKOFF_MIN) - 1)]
+                tst.update(status="retry", not_before=iso(now + dt.timedelta(minutes=wait)), reason=f"retry after {wait} min: {err}")
+            log.append(f"{tid}: {err}; class {klass}; attempt {tst['attempts']} of {max_attempts}")
     state["active"] = None
     return log
 
@@ -403,8 +447,32 @@ def run_of_lease(lease: str) -> dict | None:
     for wf in WORKERS:
         for r in gh_json(["run", "list", "--workflow", wf, "--limit", "50", "--json", "databaseId,status,conclusion,displayTitle,createdAt"]) or []:
             if lease in (r.get("displayTitle") or ""):
-                return {"id": r["databaseId"], "status": r["status"], "conclusion": r["conclusion"]}
+                out = {"id": r["databaseId"], "status": r["status"], "conclusion": r["conclusion"]}
+                if r["status"] == "completed" and r["conclusion"] not in ("success", None):
+                    out["diagnosis"] = diagnose_run(r["databaseId"])
+                return out
     return None
+
+
+def diagnose_run(run_id: int) -> dict:
+    """Failed step and the annotations of the failed jobs (GitHub puts the runner's own messages there). Empty when the API cannot be reached."""
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if not repo:
+        return {}
+    jobs = gh_json(["api", f"repos/{repo}/actions/runs/{run_id}/jobs"]) or {}
+    failed_step, notes = None, []
+    for job in jobs.get("jobs", []):
+        if job.get("conclusion") in ("success", "skipped", None):
+            continue
+        for st in job.get("steps", []):
+            if st.get("conclusion") == "failure" and not failed_step:
+                failed_step = st.get("name")
+        url = job.get("check_run_url")
+        if url:
+            for a in gh_json(["api", f"{url}/annotations"]) or []:
+                if a.get("message"):
+                    notes.append(a["message"][:300])
+    return {"failed_step": failed_step, "annotations": notes}
 
 
 def load_results() -> dict[str, dict]:

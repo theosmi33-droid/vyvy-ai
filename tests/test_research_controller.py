@@ -274,3 +274,44 @@ def test_runtime_track_reaches_the_worker_and_the_queue_has_a_next_twin() -> Non
     assert rc.worker_inputs(by["T-101-ministral-3b"], "a" * 12)["runtime"] == "pinned"
     assert twin["params"]["files"] == by["T-101-ministral-3b"]["params"]["files"]
     assert twin["params"]["label"] != by["T-101-ministral-3b"]["params"]["label"]
+
+
+def test_a_runner_shutdown_is_an_infrastructure_failure_that_costs_no_attempt_and_only_twice():
+    q = [task("T-100-a")]
+    st, _, _ = step(q)
+    now = T0
+    for n in (1, 2):
+        now += dt.timedelta(minutes=30)
+        runs = {lease_of(st): {"id": 70 + n, "status": "completed", "conclusion": "failure",
+                               "diagnosis": {"failed_step": None, "annotations": ["The runner has received a shutdown signal."]}}}
+        st, act, _ = step(q, st, now=now, runs=runs)
+        tst = st["tasks"]["T-100-a"]
+        assert tst["failure_class"] == "infrastructure" and tst["attempts"] == 0 and tst["free_retries"] == n and tst["status"] == "retry"
+        now += dt.timedelta(minutes=30)
+        st, act, _ = step(q, st, now=now)
+        assert act["do"] == "dispatch"
+    now += dt.timedelta(minutes=30)
+    runs = {lease_of(st): {"id": 79, "status": "completed", "conclusion": "failure",
+                           "diagnosis": {"annotations": ["The runner has received a shutdown signal."]}}}
+    st, _, _ = step(q, st, now=now, runs=runs)
+    assert st["tasks"]["T-100-a"]["attempts"] == 1  # the free retries are used up: the third one is charged
+
+
+def test_a_failed_run_that_wrote_its_result_is_a_measured_negative_and_is_not_repeated():
+    q = [task("T-100-a"), task("T-101-b", 5)]
+    st, _, _ = step(q)
+    runs = {lease_of(st): {"id": 7, "status": "completed", "conclusion": "failure"}}
+    st, act, _ = step(q, st, now=T0 + dt.timedelta(minutes=10), runs=runs, results={"r.json": result("x", 7)})
+    tst = st["tasks"]["T-100-a"]
+    assert tst["failure_class"] == "measured_negative" and tst["status"] == "locked" and tst["attempts"] == 1
+    assert st["dev_tasks"][-1]["need"].startswith("read the negative result") and st["last_error"]["class"] == "measured_negative"
+    assert act["task"] == "T-101-b"
+
+
+def test_the_failed_step_and_a_timeout_are_named_in_the_error():
+    st, _, _ = step([task("T-100-a")])
+    runs = {lease_of(st): {"id": 7, "status": "completed", "conclusion": "failure", "diagnosis": {"failed_step": "Build llama.cpp", "annotations": []}}}
+    st, _, _ = step([task("T-100-a")], st, now=T0 + dt.timedelta(minutes=10), runs=runs)
+    assert st["tasks"]["T-100-a"]["failure_class"] == "step_failed" and "Build llama.cpp" in st["tasks"]["T-100-a"]["last_error"]
+    assert rc.classify_failure({"conclusion": "cancelled", "diagnosis": {"annotations": ["The job running on runner X has exceeded the maximum execution time of 120 minutes."]}}, [])[0] == "timeout"
+    assert rc.classify_failure({"conclusion": "failure"}, [])[0] == "unknown"

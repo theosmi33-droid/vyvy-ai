@@ -494,6 +494,27 @@
    "result_ref": null,
    "conclusion": null,
    "next": null
+  },
+  {
+   "id": "EXP-014",
+   "title": "Cache strategies of the Vyvy backend against a full recomputation (attention and hybrid models)",
+   "hypothesis": "Dropping the tail of the cache (partial) is exact for an attention model and refused by a hybrid one; the backend reads the refusal and falls back; snapshot restore and full reprocessing give the same choice scores within 1e-3.",
+   "reference_model": "qwen2.5-1.5b",
+   "techniques": [],
+   "phase": 3,
+   "where": "cpu-actions",
+   "est_gpu_minutes": 0,
+   "max_minutes": 60,
+   "abort_criteria": "a strategy raises an error on the model (reported as a result, not hidden)",
+   "depends_on": [],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
   }
  ]
 }

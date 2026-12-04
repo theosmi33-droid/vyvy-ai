@@ -133,3 +133,89 @@ def test_a_failed_load_names_the_reason():
 
     with pytest.raises(RuntimeError, match="Failed to load model"):
         LlamaCppPythonBackend(Broken(False)).load("m", n_ctx=8, threads=1)
+
+
+class RemovalCpp(FakeCpp):
+    """A runtime whose partial removal answers like llama.cpp's llama_memory_seq_rm: False when the memory cannot drop a tail."""
+
+    def __init__(self, recurrent: bool, removal_works: bool) -> None:
+        super().__init__(recurrent)
+        self.removal_works, self.removals = removal_works, 0
+        self.llama_memory_seq_rm = self._seq_rm
+
+    def _seq_rm(self, mem, seq, p0, p1):
+        self.removals += 1
+        if not self.removal_works:
+            return False
+        self.holder.history = self.holder.history[:p0]
+        self.holder.n_tokens = p0
+        return True
+
+    def Llama(self, **kw):  # noqa: N802
+        self.holder = FakeLlama(self.recurrent)
+        self.holder.save_state = lambda: list(self.holder.history)
+        self.holder.load_state = lambda st: (setattr(self.holder, "history", list(st)), setattr(self.holder, "n_tokens", len(st)))
+        return self.holder
+
+
+PROMPT, CHOICES = "bad ", ["ab", "ba", "cc", "abc"]
+
+
+def reference_scores():
+    b = LlamaCppPythonBackend(FakeCpp(False), cache="reprocess")
+    b.load("m", n_ctx=64, threads=1)
+    return b.score_choices(PROMPT, CHOICES)
+
+
+def test_a_runtime_that_refuses_the_removal_is_not_ignored_the_backend_falls_back_and_the_scores_stay_right():
+    cpp = RemovalCpp(recurrent=False, removal_works=False)  # an attention model by the metadata, but the runtime says no
+    b = LlamaCppPythonBackend(cpp)
+    b.load("m", n_ctx=64, threads=1)
+    assert b.cache_report()["effective"] == "partial"
+    got = b.score_choices(PROMPT, CHOICES)
+    assert got == pytest.approx(reference_scores(), abs=1e-9)
+    rep = b.cache_report()
+    assert rep["effective"] == "reprocess" and rep["fallbacks"] == 1 and "refused" in rep["note"]
+    assert b.score_choices(PROMPT, CHOICES) == pytest.approx(reference_scores(), abs=1e-9)  # and it stays on the safe path
+
+
+def test_partial_removal_that_works_keeps_the_single_prefix_pass_and_matches_the_reference():
+    cpp = RemovalCpp(recurrent=False, removal_works=True)
+    b = LlamaCppPythonBackend(cpp)
+    b.load("m", n_ctx=64, threads=1)
+    assert b.score_choices(PROMPT, CHOICES) == pytest.approx(reference_scores(), abs=1e-9)
+    assert cpp.removals == len(CHOICES) - 1 and b.cache_report()["fallbacks"] == 0 and cpp.cleared == 1
+
+
+@pytest.mark.parametrize("strategy", ["auto", "partial", "reprocess", "snapshot"])
+def test_every_strategy_gives_the_scores_of_the_full_recomputation_on_a_recurrent_model(strategy):
+    cpp = RemovalCpp(recurrent=True, removal_works=False)
+    b = LlamaCppPythonBackend(cpp, cache=strategy)
+    b.load("m", n_ctx=64, threads=1)
+    got = b.score_choices(PROMPT, CHOICES)
+    assert got == pytest.approx(reference_scores(), abs=1e-9)
+    assert b.cache_report()["effective"] == ("snapshot" if strategy == "snapshot" else "reprocess")
+    assert cpp.removals == 0  # a recurrent memory is never asked to drop a tail by guesswork
+
+
+def test_the_snapshot_strategy_evaluates_the_prefix_once():
+    cpp = RemovalCpp(recurrent=True, removal_works=False)
+    snap = LlamaCppPythonBackend(cpp, cache="snapshot")
+    snap.load("m", n_ctx=64, threads=1)
+    snap.score_choices(PROMPT, CHOICES)
+    cpp2 = RemovalCpp(recurrent=True, removal_works=False)
+    ref = LlamaCppPythonBackend(cpp2, cache="reprocess")
+    ref.load("m", n_ctx=64, threads=1)
+    ref.score_choices(PROMPT, CHOICES)
+    assert cpp.holder.evals < cpp2.holder.evals and cpp.cleared == 1
+
+
+def test_the_probe_reports_what_the_runtime_answers_and_an_unknown_strategy_is_refused():
+    works = LlamaCppPythonBackend(RemovalCpp(False, True))
+    works.load("m", n_ctx=64, threads=1)
+    assert works.probe_partial_removal() is True
+    refuses = LlamaCppPythonBackend(RemovalCpp(True, False))
+    refuses.load("m", n_ctx=64, threads=1)
+    assert refuses.probe_partial_removal() is False
+    with pytest.raises(ValueError):
+        LlamaCppPythonBackend(FakeCpp(False), cache="fast")

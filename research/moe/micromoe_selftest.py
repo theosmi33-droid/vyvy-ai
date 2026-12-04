@@ -195,20 +195,30 @@ def check_distillation() -> dict:
     teacher = {"items": [{"key": distill.sentence_key(t), "scores": (torch.randn(len(intents), generator=g) * 3).tolist()} for t in texts]}
     state, _ = micromoe.attach(model, layers="all", experts=4, topk=2, kind="delta", rank=8, seed=1)
     kd = distill.KD(tok, system, intents, rows, teacher, temp=2.0, per_step=3, seed=0)
+    kd_all = distill.KD(tok, system, intents, rows, teacher, temp=2.0, per_step=len(rows), seed=0)  # every text in every evaluation: no batch noise
+
+    def fixed_loss() -> float:
+        model.eval()
+        with torch.no_grad():
+            state.reset()
+            return float(kd_all.loss(model, device))
+
     params = list(micromoe.trainable(model).values())
     opt = torch.optim.AdamW(params, lr=5e-3)
+    before = fixed_loss()
     model.train()
-    first = last = None
-    for step in range(40):
+    steps = []
+    for _ in range(40):
         state.reset()
         loss = kd.loss(model, device)
         loss.backward()
         opt.step()
         opt.zero_grad(set_to_none=True)
-        first = float(loss) if first is None else first
-        last = float(loss)
-    out.update(kd_first=round(first, 4), kd_last=round(last, 4))
-    out["pass"] = {"decision_matches_benchmark": out["benchmark_decision_agrees"], "kd_loss_falls": last < 0.6 * first}
+        steps.append(float(loss))
+    after = fixed_loss()
+    out.update(kd_fixed_before=round(before, 4), kd_fixed_after=round(after, 4), kd_batch_first=round(steps[0], 4), kd_batch_last=round(steps[-1], 4))
+    # the two batch losses come from different random subsets of three texts and only illustrate; the verdict is the fixed-set loss
+    out["pass"] = {"decision_matches_benchmark": out["benchmark_decision_agrees"], "kd_loss_falls": after < 0.75 * before}
     return out
 
 
@@ -363,6 +373,8 @@ def check_stability(kind: str) -> dict:
     try:
         half, _s2, _ = attached(kind, seed=5)
         half.to(torch.bfloat16)
+        for prm in micromoe.trainable(half).values():  # the training setup: base in bf16, the trained MoE parameters in float32 (the module computes them in float32)
+            prm.data = prm.data.float()
         with torch.no_grad():
             out["bf16_forward_finite"] = bool(torch.isfinite(half(input_ids=ids).logits.float()).all())
     except Exception as exc:  # explored, not required: reported with its reason

@@ -38,8 +38,54 @@ Nothing below is claimed beyond its status. Each module gets an interface, a tes
 | Compression and CPU speed (P8) | partly done (imatrix IQ3 measured); own kernels missing | measure IQ3_M speed on the same runner as Q6_K |
 
 Not measured and not claimed: 30 tokens per second on an office mini PC (cloud runners are not that device), any figure for the MicroMoE
-on CPU (llama.cpp has no loader for it; an own backend is the prerequisite), any quality of a multimodal component.
+on CPU (the exported file loads and matches PyTorch on a random tiny model, see M5; a trained model and its speed are missing), any quality of a multimodal component.
 
 ## DACH mode (P8)
 
 `vsae/locale/dach.py`: deterministic checks of a finished German text for de-DE, de-AT and de-CH (language by stop words, Swiss 'ss' instead of 'ß', number style of the country, date and clock style, quotes from the source kept verbatim) and the formats to write numbers, money, dates and zone-aware times with. Tested with hand-written cases. It states no tax rate or legal rule: current figures come from a source with its date. Not built: enforcing these checks inside the answer loop, a check on mixed-language documents sentence by sentence, Austrian and Swiss business wording.
+
+## Measured since the last update (cloud runners; development set v2, n = 280, unless stated; not an office PC, not an acceptance result)
+
+| What | Result | Source |
+|---|---|---|
+| Ministral-3-3B IQ4_XS against Q4_K_M | 82.1 % against 81.1 %; paired difference +1.1 points, 95 % interval -1.5 to +3.6, McNemar p = 0.58: the two quantisations cannot be told apart on this set | T-313, T-314, `tools/research_predictions.py compare` |
+| Ministral-3-3B IQ4_XS against Qwen2.5-1.5B Q6_K (pinned runtime) | 82.1 % against 57.1 %; difference -25.0 points (interval -30.6 to -19.4), p < 0.001 | T-314, T-316 |
+| Qwen2.5-1.5B, candidate runtime 0.3.38 against product runtime 0.3.16 | 55.4 % against 57.1 %; 1 against 6 discordant questions, p = 0.125: no significant difference | T-315, T-316 |
+| Qwen3.5-0.8B (hybrid memory), set v1, n = 245 | 40.4 % (Q4_K_M), 35.9 % (Q8_0) without any adaptation; generation 48.8 and 37.1 tokens/s on the runner. It is a speed candidate only after training; its untrained quality is not a candidate | T-103 cachefix |
+| Decision rules, 120 questions of v2 | Ministral IQ4_XS: trie 82.5 %, summed log-probability 75.8 %, mean per token 39.2 %; Qwen2.5-1.5B Q6_K: 59.2 %, 60.0 %, 38.3 %. The greedy trie of the benchmark is never worse by more than the sum rule's length bias; the mean per token is wrong. The MicroMoE trainer's sum rule therefore reads lower than the benchmark would for the same model, and both numbers are reported, never mixed | T-318, T-319 |
+| MicroMoE structure checks (random tiny decoder), `full` and `delta` | pass: layer equals the explicit top-k sum (error 6e-8), matmul work linear in top-k and independent of the expert count, seeds reproducible, memory-lean loss equals the reference (value 5e-7, gradient 1.4e-7 of the largest), gradients only in router and experts, base frozen, save and load exact, no dead experts at 4 experts top-2. Peak memory 452 MB of 16 GB | T-308, T-309 |
+| MicroMoE distillation stage | ran to the end twice in 3 to 4 minutes at a peak of 1.98 GB: this stage is not the cause of the T-304 exit 143 (cause still unproven). One check failed by its own design (two losses from different random batches); replaced, rerun as T-324 | T-310 |
+| GGUF export of the MicroMoE, architecture `llama` with experts, stock llama.cpp against PyTorch (float32, random tiny model, 4 cases: full and delta, all layers and every other layer) | loads in 0.3.16 and 0.3.38; largest logit difference 5.1e-4 absolute (0.09 % of the largest logit), same arg-max token at every position, in all four cases on both runtimes. No language measurement; the delta advantage is not kept in this file | T-311, T-312 |
+| OCR round trip, 18 synthetic invoices (de-DE, de-AT, de-CH), clean renderings | every field and item exact, mean word confidence 94.1, 0.5 s per page. Best case only: no photograph, no skew, no stamp | T-320 |
+| Native llama.cpp (commit 1579b025) against the Python wrapper, Qwen2.5-1.5B on a 4-thread runner | llama-bench Q6_K: 30.8 tokens/s generation; Q4_K_M: 39.1; wrapper values in the result files of the same run | T-321 |
+| bitnet.cpp | setup stops in `setup_env.py` (`gen_code`, NotImplementedError) before any build: no measurement | T-322 |
+
+## Milestones (each task belongs to at least one; nothing is marked done without its evidence)
+
+| M | Milestone | Status | Evidence or blocker | Tasks |
+|---|---|---|---|---|
+| M1 | Training data covers every intent (30 distinct lines each) | open: 9 of 24 by the teacher data; the deterministic file `data/train/vyvy_c2_det_v1.jsonl` (1440 lines, 15 intents) closes the count once it is in `main` and the Data check is green | `tools/train_coverage.py` in the cloud | T-201..T-205 wait on it |
+| M2 | MicroMoE self-tests complete | structure and learning stages passed; distillation stage reran its check as T-324; T-304 (combined) unlocks 05.12.2026 09:32Z | result files EXP-007 | T-304, T-308, T-309, T-310, T-323, T-324 |
+| M3 | First trained MicroMoE | not started (data gate) | none | T-205, T-301, T-306, T-302 |
+| M4 | PyTorch inference of a trained MicroMoE | missing | none | after M3 |
+| M5 | Mathematically verified GGUF export | partly: random tiny model matches within 5.1e-4 on two runtimes; a trained model with a real tokenizer, chat template, multi-token generation is missing | EXP-007 parity files | T-311, T-312 |
+| M6 | Native compressed delta-MoE inference | missing (only the materialised reference exists) | none | design in this file below |
+| M7 | Comparison against dense SLM and European references | partial: Ministral, Apertus, SmolLM3, EuroLLM (decision step fails), Qwen controls measured; the MicroMoE is missing | v1 and v2 result files, paired comparisons | T-101, T-103, T-313..T-319 |
+| M8 | Progress towards 30 tokens/s | not measured on an office PC; runner values only (Qwen2.5-1.5B 25 to 30 tokens/s generation, Qwen3.5-0.8B 37 to 49, Ministral 9 to 18) | RUNTIME_MATRIX.md | T-321 |
+| M9 | Local multimodal DACH office assistant | slices built: PDF, OCR, tables, invoice chain, memory, audio interface, DACH checks; vision and real audio missing | tests and EXP-013 | see VSAE table |
+| M10 | Controlled web search and enforced security architecture | search provider and isolation built; no real search and no Linux or Windows isolation measured | tests only | see VSAE table |
+
+## Cache control for hybrid and recurrent models
+
+`vsae/runtime/llama_cpp_backend.py` knows four strategies and reads the runtime's answers (`cache_report()`, `probe_partial_removal()`): `partial` (drop the tail; the runtime's
+reply decides, a refusal switches to `reprocess` for good and is counted), `reprocess` (reference: empty the memory, evaluate again), `snapshot` (save and restore the state after
+the shared prefix, only on request), `auto` (partial for attention, reprocess for recurrent or hybrid). The cloud comparison with a full recomputation is EXP-014 (T-325 to T-327):
+nothing here is claimed for real models before its result exists.
+
+## Delta-MoE without losing the compression (design, not built)
+
+Two model paths, kept apart. A: the materialised GGUF (compatibility reference, exists, F32 tested). B: the native Vyvy delta-MoE file: shared gate and up projections, one shared down
+projection and a low-rank pair per expert; the expert output is down(h) + (h A_e) B_e, so the work per token is one shared MLP plus top-k rank-r products, and the file is the shared
+weights plus k-independent low-rank factors. What B needs: a graph in an own runtime (ggml has `mul_mat_id` for selected experts, a factorised op is an addition to it, not a
+rewrite), quantised shared weights and separately quantised factors, and a parity test against the PyTorch module on the same rank. An algebraic merge of experts is not allowed where a
+nonlinearity sits between the factors; the merge into (down + A_e B_e) is exact only for the output side as written above, which is what path A already does.
