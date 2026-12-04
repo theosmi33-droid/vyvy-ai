@@ -1,0 +1,45 @@
+{
+ "generator": "tools/build_c2_deterministic.py",
+ "generator_version": 1,
+ "seed": 20261204,
+ "lines": 1440,
+ "label_source": "deterministic (composed from a frame and slot values; no model labelled any line)",
+ "teacher": null,
+ "gold": false,
+ "per_intent": {
+  "appointments_search": 90,
+  "complete_goal": 80,
+  "complete_task": 80,
+  "create_goal": 80,
+  "create_project": 80,
+  "delete_task": 80,
+  "draft_reply": 90,
+  "email_thread_summary": 90,
+  "emails_search": 90,
+  "help_lookup": 90,
+  "reschedule_task": 90,
+  "start_timer": 80,
+  "stop_timer": 80,
+  "tasks_search": 90,
+  "unknown": 160,
+  "write_email": 90
+ },
+ "slot_convention": "entity and content appear in the sentence as written; timeframe only when the sentence says today, tomorrow or this/next week",
+ "sha256": "dcb9aa86b3627c5fa47896eade51cdea45f7610e1a847459fa35c6c14af3afba",
+ "filter": {
+  "max_similarity": 0.8,
+  "compared_against_questions": 5298,
+  "dropped_near_holdout": 52,
+  "sets": [
+   "holdout_benchmarks",
+   "blind v1 to v4",
+   "holdout_dev_c2",
+   "devset_c2_v2",
+   "devset_candidates_c2_v2",
+   "holdout_reserve_c2",
+   "holdout_decision_c2",
+   "holdout_shadow_c2"
+  ]
+ },
+ "independent_check": "see research/reports/DATA_CHECK_c2_det_v1.md (blind reading of a sample by a reader who is given the intent definitions and no labels)"
+}
