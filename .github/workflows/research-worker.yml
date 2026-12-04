@@ -187,6 +187,8 @@ jobs:
                 try "cell-$name" python tools/client_cell.py summary --platform "hosted runner" --model "$name" --cpus "$THREADS" \
                   --limit-gb 0 --limited --result client.json --time time.txt --exit exit.txt --out cell.json || ok=0
               fi
+              # the architecture named in the file and whether this runtime loads it: one line, the reason in plain words
+              python -m vsae.runtime.compat "$path" >> "$GITHUB_STEP_SUMMARY" 2>&1 || true
               try "speed-$name" python tools/research_speed.py --model "$path" --threads "$THREADS" --out "speed_$name.json" || ok=0
             fi
             if [ "$ok" = 1 ]; then
