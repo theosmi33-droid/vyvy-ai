@@ -40,6 +40,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import kaggle_job  # noqa: E402
 import kaggle_watchdog  # noqa: E402
+import synth_salvage  # noqa: E402
 import loop_guard  # noqa: E402
 import plan_train  # noqa: E402
 import train_coverage  # noqa: E402
@@ -280,12 +281,27 @@ def collect_synth(repo: str, owner: str) -> bool:
         log = "\n".join(f.read_text(encoding="utf-8", errors="replace") for f in sorted(logdir.glob("*.log")))
         causes, tail = kaggle_watchdog.diagnose(log) if log else (["no log available"], [status])
         m = re.search(r"run (vyvy-synth-[0-9A-Za-z-]+)", log)
-        report_failure(repo, kid, causes, tail, m.group(1) if m else None)
-        return True
+        # What a failed kernel had finished (synth_journal.py): ask for it and write down what came back, including nothing.
+        # Whether Kaggle keeps the files of a cut-off kernel is measured here, not assumed.
+        run("kaggle", "kernels", "output", kid, "-p", str(out), "--file-pattern", r"(^|/)synth_(kept\.jsonl|progress\.json)$", check=False)
+        got = sorted(p.name for p in out.glob("synth_*"))
+        manifest = synth_salvage.salvage(out, hashlib.sha256((ROOT / "training" / "synthesize.py").read_bytes()).hexdigest(),
+                                         {"teacher": "Qwen/Qwen2.5-14B-Instruct", "license": "Apache-2.0"})
+        summary(f"{kid} ended without finishing; files that came back from the failed kernel: {got or 'none'}; "
+                f"{'salvaged ' + str(manifest['kept']) + ' checked sentences' if manifest else 'nothing to salvage'}.")
+        report_failure(repo, kid, causes + [f"files that came back: {got or 'none'}"], tail, m.group(1) if m else None)
+        if not manifest:
+            return True
+        return import_folder(repo, kid, out)
     run("kaggle", "kernels", "output", kid, "-p", str(out), "--file-pattern",
         r"(^|/)synth(_manifest\.json|\.jsonl|_dropped\.jsonl)$", check=False)
     if not (out / "synth_manifest.json").exists():
         return True
+    return import_folder(repo, kid, out)
+
+
+def import_folder(repo: str, kid: str, out: Path) -> bool:
+    """Import the sentences in `out` (synth.jsonl and synth_manifest.json) into data/train/ and push them to main."""
     # The semantic guard of the import needs the sentence model; installed only when a round comes in.
     run(sys.executable, "-m", "pip", "install", "-q", "-r", str(ROOT / "tools" / "semantic-requirements.txt"),
         check=False)

@@ -42,6 +42,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import patterns  # noqa: E402
+from synth_journal import PACKAGE_REQUESTS, Journal, packages  # noqa: E402
 
 TEACHER = "Qwen/Qwen2.5-14B-Instruct"
 REVISION = "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8"
@@ -299,27 +300,41 @@ def batches_within(requests: list, batch: int, until: float, clock=time.time):
         yield start, requests[start:start + batch]
 
 
-def generate(model, tok, requests: list[tuple], teacher: str, per_request: int, batch: int, started: float,
-             until: float = float("inf")) -> tuple[list[dict], int]:
-    """Candidates and the number of requests that were answered (fewer than planned when the time box ended the loop)."""
+def answer_batch(model, tok, chunk: list[tuple], teacher: str, per_request: int) -> list[dict]:
+    """One batch of requests to one teacher; the parsed sentences with their intent, near-miss partner and stratum."""
     import torch
 
+    enc = tok([chat(tok, r[2]) for r in chunk], return_tensors="pt", padding=True).to(0)
+    with torch.no_grad():
+        gen = model.generate(**enc, max_new_tokens=60 * per_request, do_sample=True, temperature=0.9,
+                             top_p=0.95, pad_token_id=tok.pad_token_id)
     out = []
-    done = 0
-    for start, chunk in batches_within(requests, batch, until):
-        enc = tok([chat(tok, r[2]) for r in chunk], return_tensors="pt", padding=True).to(0)
-        with torch.no_grad():
-            gen = model.generate(**enc, max_new_tokens=60 * per_request, do_sample=True, temperature=0.9,
-                                 top_p=0.95, pad_token_id=tok.pad_token_id)
-        for (intent, near, _, layer), ids in zip(chunk, gen[:, enc["input_ids"].shape[1]:]):
-            for it in parse_items(tok.decode(ids, skip_special_tokens=True)):
-                out.append({**it, "intent": intent, "near": near, "stratum": layer, "teacher": teacher})
-        done = start + len(chunk)
-        print(f"{teacher}: {done}/{len(requests)} requests, {len(out)} sentences, "
-              f"{time.time() - started:.0f} s", flush=True)
-    if done < len(requests):
-        print(f"{teacher}: time box reached, {done} of {len(requests)} requests answered; the rest is not asked", flush=True)
-    return out, done
+    for (intent, near, _, layer), ids in zip(chunk, gen[:, enc["input_ids"].shape[1]:]):
+        for it in parse_items(tok.decode(ids, skip_special_tokens=True)):
+            out.append({**it, "intent": intent, "near": near, "stratum": layer, "teacher": teacher})
+    return out
+
+
+def judge(model, tok, chunk: list[dict], letter_ids: list[int], names: list[str], min_agree: float) -> tuple[list[dict], list[dict]]:
+    """Blind check of up to 16 sentences by Qwen: (kept, dropped)."""
+    import torch
+
+    enc = tok([chat(tok, classify_prompt(c["text"])) for c in chunk], return_tensors="pt", padding=True).to(0)
+    with torch.no_grad():
+        # Only the last position is needed; full logits for 16 prompts need ~1.7 GB.
+        logits = model(**enc, logits_to_keep=1).logits[:, -1, :][:, letter_ids].float()
+    probs = torch.softmax(logits, dim=-1)
+    kept, dropped = [], []
+    for c, pr in zip(chunk, probs):
+        k = int(pr.argmax())
+        agree = float(pr[names.index(c["intent"])])
+        row = {"text": c["text"], "intent": c["intent"], "timeframe": c["timeframe"], "entity": c["entity"],
+               "content": c.get("content"), "stratum": c["stratum"]}
+        if names[k] == c["intent"] and agree >= min_agree:
+            kept.append({**row, "teacher": c["teacher"]})
+        else:
+            dropped.append({**row, "teacher": c["teacher"], "judge": names[k], "agree": round(agree, 3), "near": c["near"]})
+    return kept, dropped
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -377,64 +392,59 @@ def main(argv: list[str] | None = None) -> int:
     if args.no_phi:
         phi_requests = []
 
-    candidates = []
-    phi_done = 0
-    if phi_requests:
+    meta = {"round": args.round or "manual", "seed": args.seed, "planned": {"phi-4": len(phi_requests), "qwen2.5-14b": len(qwen_requests)},
+            "per_request": args.per_request, "min_agree": args.min_agree}
+    journal = Journal(args.out, meta)
+    if journal.resumed:
+        print(f"resuming: {journal.answered}, {len(journal.kept)} kept, {len(journal.pending())} waiting for the check", flush=True)
+    names = list(INTENTS)
+
+    def run_packages(model, tok, requests: list, teacher: str, until: float, check_now: bool, letter_ids: list[int]) -> None:
+        first = journal.answered_requests(teacher)
+        for index, chunk in packages(requests, PACKAGE_REQUESTS, first):
+            if time.time() >= until:
+                break
+            got = []
+            for start in range(0, len(chunk), args.batch):
+                got += answer_batch(model, tok, chunk[start:start + args.batch], teacher, args.per_request)
+            journal.add_candidates(got)
+            if check_now:
+                check_pending(model, tok, letter_ids)
+            journal.package_done(teacher, index + len(chunk))
+            print(f"{teacher}: {index + len(chunk)}/{len(requests)} requests, {len(journal.candidates)} candidates, {len(journal.kept)} kept, "
+                  f"{time.time() - started:.0f} s", flush=True)
+        if journal.answered_requests(teacher) < len(requests):
+            print(f"{teacher}: time box reached, {journal.answered_requests(teacher)} of {len(requests)} requests answered; the rest is not asked", flush=True)
+
+    def check_pending(model, tok, letter_ids: list[int]) -> None:
+        """Blind check by Qwen for the sentences on disk that have none yet (its own and Phi-4's): kept only on agreement."""
+        todo = journal.pending()
+        for start in range(0, len(todo), 16):
+            if time.time() >= deadline:
+                print(f"time box reached in the blind check: {start} of {len(todo)} sentences checked, the rest waits", flush=True)
+                return
+            kept, dropped = judge(model, tok, todo[start:start + 16], letter_ids, names, args.min_agree)
+            journal.add_checked(kept, dropped)
+
+    if phi_requests and journal.answered_requests("phi-4") < len(phi_requests):
         model, tok = load(SECOND, SECOND_REVISION)
         print(f"{SECOND} loaded after {time.time() - started:.0f} s", flush=True)
-        got, phi_done = generate(model, tok, phi_requests, "phi-4", args.per_request, args.batch, started,
-                                 until=started + 0.4 * (generate_until - started))  # Qwen, the main source, keeps most of the time
-        candidates += got
+        run_packages(model, tok, phi_requests, "phi-4", started + 0.4 * (generate_until - started), False, [])  # Qwen, the main source, keeps most of the time
         del model, tok
         unload(SECOND)
         if torch.cuda.memory_allocated() > 2**30:
             raise SystemExit("Phi-4 still holds GPU memory after unloading; Qwen would not fit")
     model, tok = load(TEACHER, REVISION)
     print(f"{TEACHER} loaded after {time.time() - started:.0f} s", flush=True)
-    got, qwen_done = generate(model, tok, qwen_requests, "qwen2.5-14b", args.per_request, args.batch, started, until=generate_until)
-    candidates += got
-
-    seen, unique = set(), []
-    for c in candidates:
-        key = re.sub(r"[^\w]+", " ", c["text"].lower()).strip()
-        if key and key not in seen:
-            seen.add(key)
-            unique.append(c)
-
-    # Blind check by Qwen for every sentence, its own and Phi-4's: kept only on agreement.
     letter_ids = [tok.encode(L, add_special_tokens=False)[0] for L in LETTERS]
-    names = list(INTENTS)
-    kept, dropped = [], []
-    checked = 0
-    for start in range(0, len(unique), 16):
-        if time.time() >= deadline:
-            print(f"time box reached in the blind check: {checked} of {len(unique)} sentences checked, the rest is not kept", flush=True)
-            break
-        chunk = unique[start:start + 16]
-        checked = start + len(chunk)
-        enc = tok([chat(tok, classify_prompt(c["text"])) for c in chunk], return_tensors="pt", padding=True).to(0)
-        with torch.no_grad():
-            # Only the last position is needed; full logits for 16 prompts need ~1.7 GB.
-            logits = model(**enc, logits_to_keep=1).logits[:, -1, :][:, letter_ids].float()
-        probs = torch.softmax(logits, dim=-1)
-        for c, pr in zip(chunk, probs):
-            k = int(pr.argmax())
-            agree = float(pr[names.index(c["intent"])])
-            row = {"text": c["text"], "intent": c["intent"], "timeframe": c["timeframe"], "entity": c["entity"],
-                   "content": c.get("content"),
-                   "stratum": c["stratum"]}
-            if names[k] == c["intent"] and agree >= args.min_agree:
-                kept.append({**row, "teacher": c["teacher"]})
-            else:
-                dropped.append({**row, "teacher": c["teacher"], "judge": names[k], "agree": round(agree, 3),
-                                "near": c["near"]})
+    check_pending(model, tok, letter_ids)  # Phi-4's sentences, and whatever an earlier session left unchecked
+    run_packages(model, tok, qwen_requests, "qwen2.5-14b", generate_until, True, letter_ids)
+    check_pending(model, tok, letter_ids)
 
-    args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "synth.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept),
-                                         encoding="utf-8")
-    # Disagreements stay on record (hard cases for a later look), but never enter training.
-    (args.out / "synth_dropped.jsonl").write_text(
-        "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in dropped), encoding="utf-8")
+    kept, dropped, candidates = journal.kept, journal.dropped, journal.candidates
+    journal.write_final()  # synth_dropped.jsonl is written incrementally; disagreements stay on record but never enter training
+    answered = journal.answered_requests("qwen2.5-14b") + journal.answered_requests("phi-4")
+    unchecked = len(journal.pending())
     by_teacher = {t: {"generated": sum(c["teacher"] == t for c in candidates),
                       "kept": sum(r["teacher"] == t for r in kept),
                       "dropped": sum(r["teacher"] == t for r in dropped)} for t in ("qwen2.5-14b", "phi-4")}
@@ -444,10 +454,10 @@ def main(argv: list[str] | None = None) -> int:
                 "second_license": None if args.no_phi else "MIT",
                 "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 "round": args.round, "seed": args.seed, "requests": len(qwen_requests) + len(phi_requests),
-                "requests_answered": qwen_done + phi_done, "budget_minutes": args.budget_minutes,
-                "time_boxed": qwen_done + phi_done < len(qwen_requests) + len(phi_requests) or checked < len(unique),
-                "unchecked": len(unique) - checked,
-                "generated": len(candidates), "unique": len(unique), "kept": len(kept),
+                "requests_answered": answered, "budget_minutes": args.budget_minutes, "resumed": journal.resumed,
+                "time_boxed": answered < len(qwen_requests) + len(phi_requests) or unchecked > 0, "unchecked": unchecked,
+                "package_requests": PACKAGE_REQUESTS,
+                "generated": len(candidates), "unique": len(candidates), "kept": len(kept),
                 "dropped_by_verification": len(dropped), "by_teacher": by_teacher, "min_agree": args.min_agree,
                 "per_intent": {i: sum(r["intent"] == i for r in kept) for i in INTENTS},
                 "per_stratum": {f"{s} {name}": {"generated": sum(c["stratum"] == s for c in candidates),
