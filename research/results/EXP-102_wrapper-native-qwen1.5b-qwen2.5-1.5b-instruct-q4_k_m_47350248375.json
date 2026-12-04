@@ -1,0 +1,82 @@
+{
+ "experiment": "EXP-102",
+ "label": "wrapper-native-qwen1.5b-qwen2.5-1.5b-instruct-q4_k_m",
+ "kind": "runner measurement on the development set (not an office mini PC, not an acceptance result)",
+ "measured_at": "2026-12-04T14:08:39Z",
+ "workflow_run": "47350248375",
+ "code_commit": "f53c6d5102ae917836248b15cba50d94aea82172",
+ "data_sha256": "5c81acc12c2d0fc78f5777b339cb9356f8c74796d89ea1a32484abd9dd50190f",
+ "model": {
+  "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+  "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+  "revision": "main",
+  "commit": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+  "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "size_bytes": 1117320736,
+  "path": "models/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+ },
+ "machine": {
+  "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+  "logical_cpus": "4",
+  "threads_per_core": "2",
+  "avx2": true,
+  "avx512f": true,
+  "avx512_vnni": true,
+  "amx": false,
+  "llama_cpp_python": null,
+  "runtime_track": null
+ },
+ "decision": null,
+ "speed": {
+  "threads": 4,
+  "ctx": 1024,
+  "tokens": 96,
+  "repeat": 5,
+  "cold_start_s": 0.5,
+  "median": {
+   "prompt_tokens_per_s": 90.264,
+   "generation_tokens_per_s": 38.498,
+   "first_token_ms": 498.537,
+   "chars_per_s": 85.818,
+   "generated_tokens": 97
+  },
+  "runs": [
+   {
+    "prompt_tokens_per_s": 90.26404453521695,
+    "generation_tokens_per_s": 36.87418981715397,
+    "first_token_ms": 498.53737700001943,
+    "chars_per_s": 82.19871480073905,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 91.23624602439865,
+    "generation_tokens_per_s": 37.94543139923026,
+    "first_token_ms": 493.2250280000119,
+    "chars_per_s": 84.58669082745078,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 92.31240772016258,
+    "generation_tokens_per_s": 39.78529083698027,
+    "first_token_ms": 487.475097999976,
+    "chars_per_s": 88.68804415743519,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 89.37807340160245,
+    "generation_tokens_per_s": 38.718861814401286,
+    "first_token_ms": 503.4791900000073,
+    "chars_per_s": 86.3107961279362,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 85.62117195588766,
+    "generation_tokens_per_s": 38.49783964159595,
+    "first_token_ms": 525.5709420000017,
+    "chars_per_s": 85.81810086772431,
+    "generated_tokens": 97
+   }
+  ]
+ },
+ "size_mb": 1065.6
+}
