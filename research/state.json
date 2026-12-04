@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "rev": 6,
- "mode": "stopped",
+ "rev": 7,
+ "mode": "auto",
  "champion": {
   "label": "qwen2.5-1.5b-q6_k",
   "exp": "EXP-102",
@@ -17,13 +17,13 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-102-imatrix-qwen2.5-1.5b",
-  "lease": "4f24b3fa1588",
-  "kind": "cpu_bench",
-  "attempt": 1,
-  "claimed_at": "2026-12-04T06:44:08Z",
-  "expires_at": "2026-12-04T09:04:08Z",
-  "run_id": "47283648700"
+  "task": "T-112-selftest-fail",
+  "lease": "8363b21ab7ce",
+  "kind": "cpu_selftest",
+  "attempt": 2,
+  "claimed_at": "2026-12-04T07:10:08Z",
+  "expires_at": "2026-12-04T07:40:08Z",
+  "run_id": null
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
@@ -47,12 +47,12 @@
    "not_before": null
   },
   "T-112-selftest-fail": {
-   "status": "retry",
+   "status": "active",
    "attempts": 1,
    "last_error": "run 47283507599 succeeded but wrote no result",
    "run_id": "47283507599",
    "result": null,
-   "reason": "waits until 2026-12-04T06:53:29Z (retry)",
+   "reason": null,
    "not_before": "2026-12-04T06:53:29Z"
   },
   "T-113-selftest-interrupt-once": {
@@ -65,11 +65,18 @@
    "not_before": "2026-12-04T06:54:08Z"
   },
   "T-102-imatrix-qwen2.5-1.5b": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
    "run_id": "47283648700",
-   "result": null,
+   "result": [
+    "EXP-102_imatrix-1.5b-qwen2.5-1.5b-instruct-iq2_m_47283648700.json",
+    "EXP-102_imatrix-1.5b-qwen2.5-1.5b-instruct-iq3_m_47283648700.json",
+    "EXP-102_imatrix-1.5b-qwen2.5-1.5b-instruct-iq3_xs_47283648700.json",
+    "EXP-102_imatrix-1.5b-qwen2.5-1.5b-instruct-iq4_xs_47283648700.json",
+    "EXP-102_imatrix-1.5b-qwen2.5-1.5b-instruct-q4_k_m_47283648700.json",
+    "EXP-102_imatrix-1.5b-qwen2.5-1.5b-instruct-q5_k_m_47283648700.json"
+   ],
    "reason": null,
    "not_before": null
   },
@@ -81,37 +88,105 @@
    "result": null,
    "reason": null,
    "not_before": null
+  },
+  "T-101-eurollm-1.7b": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-101-ministral-3b": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-101-qwen3.5-0.8b": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-101-smollm3-3b": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-105-tokenizer-efficiency": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-101-bitnet-2b": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-101-apertus-8b": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
   }
  },
  "gpu": {
-  "total": null,
-  "used": 416.84509318333335,
+  "total": 1800.0,
+  "used": 442.84734903333333,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T06:53:31Z",
+  "checked_at": "2026-12-04T07:10:08Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T06:53:31Z",
- "last_heartbeat_commit": "2026-12-04T06:53:31Z",
+ "last_heartbeat": "2026-12-04T07:10:08Z",
+ "last_heartbeat_commit": "2026-12-04T07:10:08Z",
  "last_benchmark": {
-  "task": "T-110-selftest-ok",
-  "run": "47283347546",
-  "at": "2026-12-04T06:42:36Z",
+  "task": "T-102-imatrix-qwen2.5-1.5b",
+  "run": "47283648700",
+  "at": "2026-12-04T07:10:08Z",
   "labels": [
-   "t-110-selftest-ok"
+   "imatrix-1.5b-qwen2.5-1.5b-instruct-iq2_m",
+   "imatrix-1.5b-qwen2.5-1.5b-instruct-iq3_m",
+   "imatrix-1.5b-qwen2.5-1.5b-instruct-iq3_xs",
+   "imatrix-1.5b-qwen2.5-1.5b-instruct-iq4_xs",
+   "imatrix-1.5b-qwen2.5-1.5b-instruct-q4_k_m",
+   "imatrix-1.5b-qwen2.5-1.5b-instruct-q5_k_m"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "c50e773bfdb9a42ca1f1eaac1c22dbe16945a0e241fae5acbd7738298e95afc1",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "061d7999e29f11a334aa83445b4defa414a550c1"
+  "code_commit": "c6e31b99da4df597740443682dfd891badf5dccb"
  },
- "next_task": null,
+ "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-102-imatrix-qwen2.5-1.5b",
+  "task": "T-112-selftest-fail",
   "reason": "claimed",
-  "at": "2026-12-04T06:44:08Z"
+  "at": "2026-12-04T07:10:08Z"
  },
  "last_error": {
   "task": "T-113-selftest-interrupt-once",
