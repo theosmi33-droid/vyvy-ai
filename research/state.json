@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 66,
+ "rev": 67,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-326-cache-parity-qwen3.5-0.8b-next",
-  "lease": "0de9f1121293",
-  "kind": "cpu_bench",
+  "task": "T-330-micromoe-gguf-parity-greedy-pinned",
+  "lease": "b8e211fea086",
+  "kind": "cpu_tool",
   "attempt": 1,
-  "claimed_at": "2026-12-04T16:39:29Z",
-  "expires_at": "2026-12-04T17:59:29Z",
+  "claimed_at": "2026-12-04T16:45:48Z",
+  "expires_at": "2026-12-04T17:50:48Z",
   "run_id": null
  },
  "tasks": {
@@ -534,16 +534,19 @@
    "failure_class": null
   },
   "T-326-cache-parity-qwen3.5-0.8b-next": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47378441953",
+   "result": [
+    "EXP-014_cache-parity-qwen35-next-qwen3.5-0.8b-q4_k_m_47378441953.json"
+   ],
    "reason": null,
-   "not_before": null
+   "not_before": null,
+   "failure_class": null
   },
   "T-330-micromoe-gguf-parity-greedy-pinned": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -601,31 +604,31 @@
   "total": 1800.0,
   "used": 960.8209,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T16:39:29Z",
+  "checked_at": "2026-12-04T16:45:48Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T16:39:29Z",
- "last_heartbeat_commit": "2026-12-04T16:39:29Z",
+ "last_heartbeat": "2026-12-04T16:45:48Z",
+ "last_heartbeat_commit": "2026-12-04T16:45:48Z",
  "last_benchmark": {
-  "task": "T-325-cache-parity-qwen2.5-1.5b-next",
-  "run": "47373567479",
-  "at": "2026-12-04T16:24:07Z",
+  "task": "T-326-cache-parity-qwen3.5-0.8b-next",
+  "run": "47378441953",
+  "at": "2026-12-04T16:45:48Z",
   "labels": [
-   "cache-parity-qwen1.5b-next-qwen2.5-1.5b-instruct-q6_k"
+   "cache-parity-qwen35-next-qwen3.5-0.8b-q4_k_m"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "81505eed8d32d919caa9e9b86912ba41f083f7ea19217ee54b4b79d1f758d6da",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "f1f1c0c2666dcf11a9f0a17b913740acccbdef89"
+  "code_commit": "fb77756a629396b8b4036240c83b26661d0caf2e"
  },
  "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-326-cache-parity-qwen3.5-0.8b-next",
+  "task": "T-330-micromoe-gguf-parity-greedy-pinned",
   "reason": "claimed",
-  "at": "2026-12-04T16:39:29Z"
+  "at": "2026-12-04T16:45:48Z"
  },
  "last_error": {
   "task": "T-101-apertus-8b",
@@ -737,17 +740,17 @@
   "kaggle": {
    "available": "busy",
    "free_min": 139.17909999999995,
-   "checked": "2026-12-04T16:39:29Z"
+   "checked": "2026-12-04T16:45:48Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T16:39:29Z"
+   "checked": "2026-12-04T16:45:48Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T16:39:29Z"
+   "checked": "2026-12-04T16:45:48Z"
   }
  },
  "notebooks": [
