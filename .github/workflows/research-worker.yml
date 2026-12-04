@@ -150,22 +150,31 @@ jobs:
           set -uo pipefail
           mkdir -p out
           failed=0
+          # Every command writes its output to a log; the last lines of a failing one go into the summary, so a failure
+          # carries its reason (the controller records "ended failure" only).
+          try() {
+            local label="$1"; shift
+            if "$@" > "logs/$label.log" 2>&1; then return 0; fi
+            { echo "FAILED $label: $*"; tail -n 6 "logs/$label.log"; } >> "$GITHUB_STEP_SUMMARY"
+            return 1
+          }
+          mkdir -p logs
           IFS=',' read -ra LIST <<< "$FILES"
           for f in "${LIST[@]}"; do
             [[ "$f" =~ \.gguf$ ]] || { echo "skipped $f" >&2; continue; }
             name="$LABEL-$(basename "$f" .gguf | tr 'A-Z' 'a-z')"
             ok=1
-            python tools/research_fetch.py --repo "$REPO" --file "$f" --out models --meta "meta_$name.json" || ok=0
+            try "fetch-$name" python tools/research_fetch.py --repo "$REPO" --file "$f" --out models --meta "meta_$name.json" || ok=0
             if [ "$ok" = 1 ]; then
               path=$(python -c "import json; print(json.load(open('meta_$name.json'))['path'])")
               rm -f client.json cell.json; echo "exit=0" > exit.txt
               if [ "$BENCH" = true ]; then
-                /usr/bin/time -v -o time.txt python runner/bench.py --model "$path" --label "$name" --mode route \
-                  --threads "$THREADS" --data "$DATA" --sample "$SAMPLE" --json client.json || echo "exit=$?" > exit.txt
-                python tools/client_cell.py summary --platform "hosted runner" --model "$name" --cpus "$THREADS" \
-                  --limit-gb 0 --limited --result client.json --time time.txt --exit exit.txt --out cell.json > /dev/null || ok=0
+                try "bench-$name" /usr/bin/time -v -o time.txt python runner/bench.py --model "$path" --label "$name" --mode route \
+                  --threads "$THREADS" --data "$DATA" --sample "$SAMPLE" --json client.json || echo "exit=1" > exit.txt
+                try "cell-$name" python tools/client_cell.py summary --platform "hosted runner" --model "$name" --cpus "$THREADS" \
+                  --limit-gb 0 --limited --result client.json --time time.txt --exit exit.txt --out cell.json || ok=0
               fi
-              python tools/research_speed.py --model "$path" --threads "$THREADS" --out "speed_$name.json" || ok=0
+              try "speed-$name" python tools/research_speed.py --model "$path" --threads "$THREADS" --out "speed_$name.json" || ok=0
             fi
             if [ "$ok" = 1 ]; then
               cell=(); [ -f cell.json ] && cell=(--cell cell.json)
@@ -211,6 +220,7 @@ jobs:
           path: |
             out/*.json
             machine.txt
+            logs/*.log
           if-no-files-found: ignore
           retention-days: 90
 
