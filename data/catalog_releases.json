@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "fetched": "2026-12-04T06:02:16Z",
+ "fetched": "2026-12-04T06:49:57Z",
  "source": "GitHub releases of this repository and the Hugging Face API at the pinned revisions (public)",
  "base_files": {
   "qwen2.5-1.5b-instruct-q8_0.gguf": {
@@ -324,7 +324,7 @@
   },
   {
    "tag": "vyvy-1.5b-d42029b0f",
-   "title": "vyvy-1.5b-d42029b0f (candidate)",
+   "title": "vyvy-1.5b-d42029b0f (rejected)",
    "prerelease": true,
    "created": "2026-12-03T23:40:17Z",
    "base": "Qwen/Qwen2.5-1.5B-Instruct",
@@ -336,19 +336,57 @@
    "adapter_size": 73886368,
    "adapter_sha256": "ae50d66811dc90d1c03b1d3a6c5313e4a7a442460791e24464df958047f9d929",
    "manifest_sha256": "f8e857cabba731e7ea30b39debeddb27b49ba2519c6b6062dadf25e82a1e9883",
-   "adapter_manifest": false,
+   "adapter_manifest": true,
    "attested": null,
    "attestation": {
     "verified_by": "not verified",
     "why": "not checked: the release is not accepted"
    },
-   "bench_lora_run": null,
-   "decision_ms_median": null,
-   "cpu": null,
-   "signed_status": null
+   "bench_lora_run": "47282437032",
+   "decision_ms_median": 457,
+   "cpu": [
+    "AMD EPYC 9V45 96-Core Processor",
+    "AMD EPYC 9V74 80-Core Processor",
+    "INTEL(R) XEON(R) PLATINUM 8573C"
+   ],
+   "signed_status": "rejected"
   }
  ],
  "platform_runs": [
+  {
+   "platform": "Windows AMD64",
+   "machine": "AMD64 Family 26 Model 2 Stepping 1, AuthenticAMD",
+   "threads": 4,
+   "run": "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/47283305139",
+   "measured_at": "2026-12-04T06:41:38Z",
+   "data": "data/holdout_blind_v1.json",
+   "gguf": "qwen2.5-1.5b-instruct-q8_0",
+   "adapter": null,
+   "n": 90,
+   "intent_correct": 60,
+   "decision_ms_median": 474,
+   "decision_ms_p95": 631,
+   "load_s": 0.43,
+   "first_decision_s": 7.66,
+   "peak_memory_mb": 1764.2
+  },
+  {
+   "platform": "Windows AMD64",
+   "machine": "AMD64 Family 26 Model 2 Stepping 1, AuthenticAMD",
+   "threads": 4,
+   "run": "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/47283305139",
+   "measured_at": "2026-12-04T06:41:38Z",
+   "data": "data/holdout_blind_v1.json",
+   "gguf": "qwen2.5-7b-instruct-q4_k_m",
+   "adapter": null,
+   "n": 90,
+   "intent_correct": 76,
+   "decision_ms_median": 1482,
+   "decision_ms_p95": 1919,
+   "load_s": 2.27,
+   "first_decision_s": 47.06,
+   "peak_memory_mb": 7453.1
+  },
   {
    "platform": "Windows AMD64",
    "machine": "AMD64 Family 26 Model 2 Stepping 1, AuthenticAMD",

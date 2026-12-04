@@ -121,7 +121,7 @@
   "rejected": "decided against",
   "planned": "listed only, never selectable"
  },
- "snapshot_fetched": "2026-12-04T06:02:16Z",
+ "snapshot_fetched": "2026-12-04T06:49:57Z",
  "base_measurements": {
   "Vyvy AI 4GB": [
    {
@@ -191,25 +191,27 @@
     ],
     "data": "data/holdout_blind_v1.json",
     "n": 90,
-    "n_runs": 2,
-    "basis": "median over fewer than 3 runs (2)",
+    "n_runs": 3,
+    "basis": "median over the newest 3 runs",
     "runs": [
+     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/47283305139",
      "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/44886140491",
      "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/44884073192"
     ],
     "measured_at": [
+     "2026-12-04T06:41:38Z",
      "2026-11-21T08:42:39Z",
      "2026-11-21T08:16:08Z"
     ],
-    "intent_correct": 77.0,
-    "decision_ms_median": 507.0,
-    "decision_ms_p95": 676.0,
-    "load_s": 0.48,
-    "first_decision_s": 5.25,
-    "peak_memory_mb": 1733.6,
+    "intent_correct": 77,
+    "decision_ms_median": 474,
+    "decision_ms_p95": 631,
+    "load_s": 0.43,
+    "first_decision_s": 6.18,
+    "peak_memory_mb": 1748.9,
     "spread": {
      "intent_correct": [
-      77,
+      60,
       77
      ],
      "decision_ms_median": [
@@ -226,11 +228,11 @@
      ],
      "first_decision_s": [
       4.32,
-      6.18
+      7.66
      ],
      "peak_memory_mb": [
       1733.6,
-      1733.6
+      1764.2
      ]
     },
     "peak_memory_note": "peak during the measurement, whole process (model, adapter, context, runtime and Python); peak working set, including the memory-mapped pages of the model file - not comparable across platforms"
@@ -304,25 +306,27 @@
     ],
     "data": "data/holdout_blind_v1.json",
     "n": 90,
-    "n_runs": 2,
-    "basis": "median over fewer than 3 runs (2)",
+    "n_runs": 3,
+    "basis": "median over the newest 3 runs",
     "runs": [
+     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/47283305139",
      "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/44886140491",
      "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/44884073192"
     ],
     "measured_at": [
+     "2026-12-04T06:41:38Z",
      "2026-11-21T08:42:39Z",
      "2026-11-21T08:16:08Z"
     ],
-    "intent_correct": 84.0,
-    "decision_ms_median": 1767.0,
-    "decision_ms_p95": 2476.0,
-    "load_s": 2.42,
-    "first_decision_s": 27.11,
-    "peak_memory_mb": 7434.4,
+    "intent_correct": 84,
+    "decision_ms_median": 1482,
+    "decision_ms_p95": 1919,
+    "load_s": 2.27,
+    "first_decision_s": 31.88,
+    "peak_memory_mb": 7443.75,
     "spread": {
      "intent_correct": [
-      84,
+      76,
       84
      ],
      "decision_ms_median": [
@@ -339,11 +343,11 @@
      ],
      "first_decision_s": [
       22.34,
-      31.88
+      47.06
      ],
      "peak_memory_mb": [
       7434.4,
-      7434.4
+      7453.1
      ]
     },
     "peak_memory_note": "peak during the measurement, whole process (model, adapter, context, runtime and Python); peak working set, including the memory-mapped pages of the model file - not comparable across platforms"
@@ -975,7 +979,7 @@
    "id": "vyvy-1.5b-d42029b0f",
    "class": "Vyvy AI 4GB",
    "class_note": "planning limit for memory, not a measurement",
-   "state": "candidate",
+   "state": "rejected",
    "selectable": false,
    "base": {
     "model": "Qwen/Qwen2.5-1.5B-Instruct",
@@ -1017,11 +1021,18 @@
     "why": "not checked: the release is not accepted"
    },
    "measured": {
-    "status": "not measured",
+    "status": "measured",
     "memory_mb": null,
     "load_s": null,
-    "decision_ms_median": null,
-    "decision_ms_p95": null
+    "decision_ms_median": 457,
+    "decision_ms_p95": null,
+    "machine": [
+     "AMD EPYC 9V45 96-Core Processor",
+     "AMD EPYC 9V74 80-Core Processor",
+     "INTEL(R) XEON(R) PLATINUM 8573C"
+    ],
+    "run": "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/47282437032",
+    "note": "decision time on the blind holdout, GitHub CPU runner; memory, load time and p95 not measured"
    },
    "measured_on_platforms": []
   },
