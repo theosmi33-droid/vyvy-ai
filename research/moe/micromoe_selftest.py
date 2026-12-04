@@ -91,7 +91,7 @@ def check_kind(kind: str) -> dict:
     out["gates_sum_max_err"] = float((gates.sum(-1) - 1).abs().max())
     state.reset()
     model(input_ids=probe)
-    out["aux_loss"] = round(float(micromoe.aux_loss(state)), 4)
+    out["aux_loss"] = round(float(micromoe.aux_loss(state).detach()), 4)
 
     # gradients: only the MoE parts train
     model.train()
@@ -165,7 +165,7 @@ def check_distillation() -> dict:
     pins = json.loads((ROOT / "research" / "catalog" / "base_revisions.json").read_text(encoding="utf-8"))["base"]
     tok = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-0.5B-Instruct", revision=pins["Qwen/Qwen2.5-0.5B-Instruct"])
     intents = bench.grammar_intents(bench.DEFAULT_GRAMMAR.read_text(encoding="utf-8"))
-    system = bench.PROMPTS["detailed"]
+    system = "Du bist ein Router für Büroanfragen."  # short on purpose: 24 candidates x the full prompt x a 152k vocabulary would need gigabytes on a CPU runner
     texts = ["Was steht heute an?", "Lege einen Termin morgen um zehn an.", "Welche Aufgaben sind überfällig?", "Starte den Timer.",
              "Habe ich neue E-Mails?", "Suche im Web nach Heizkosten."]
     torch.manual_seed(2)
