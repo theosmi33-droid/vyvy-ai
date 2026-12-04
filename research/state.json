@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 52,
+ "rev": 53,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-320-office-ocr-roundtrip",
-  "lease": "bbd1b3066fd9",
-  "kind": "cpu_tool",
+  "task": "T-317-eurollm-1.7b-recheck",
+  "lease": "dc6e988cf00f",
+  "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-04T12:15:41Z",
-  "expires_at": "2026-12-04T13:05:41Z",
+  "claimed_at": "2026-12-04T12:16:38Z",
+  "expires_at": "2026-12-04T14:36:38Z",
   "run_id": null
  },
  "tasks": {
@@ -440,16 +440,18 @@
    "not_before": null
   },
   "T-320-office-ocr-roundtrip": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47332619675",
+   "result": [
+    "EXP-013_office-ocr-roundtrip_47332619675.json"
+   ],
    "reason": null,
    "not_before": null
   },
   "T-317-eurollm-1.7b-recheck": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -496,33 +498,33 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 720.6038333333333,
+  "used": 720.83565465,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T12:15:41Z",
+  "checked_at": "2026-12-04T12:16:38Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T12:15:41Z",
- "last_heartbeat_commit": "2026-12-04T12:15:41Z",
+ "last_heartbeat": "2026-12-04T12:16:38Z",
+ "last_heartbeat_commit": "2026-12-04T12:16:38Z",
  "last_benchmark": {
-  "task": "T-316-v2-qwen2.5-1.5b-q6k-pinned",
-  "run": "47331824847",
-  "at": "2026-12-04T12:15:41Z",
+  "task": "T-320-office-ocr-roundtrip",
+  "run": "47332619675",
+  "at": "2026-12-04T12:16:38Z",
   "labels": [
-   "v2-qwen1.5b-pinned-qwen2.5-1.5b-instruct-q6_k"
+   "office-ocr-roundtrip"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "2f84421313a1ec1068bd70222766af06eddf519e7918f9bf17123cd1a4b994f2",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "8ada5b212843fd5afb3ced1b1176278cf2d3f153"
+  "code_commit": "2825035102acb669c846dd0ead00a74c8ed16e01"
  },
  "next_task": "T-306-micromoe-full-0.5b",
  "resume": {
-  "task": "T-320-office-ocr-roundtrip",
+  "task": "T-317-eurollm-1.7b-recheck",
   "reason": "claimed",
-  "at": "2026-12-04T12:15:41Z"
+  "at": "2026-12-04T12:16:38Z"
  },
  "last_error": {
   "task": "T-310-micromoe-smoke-distill",
@@ -628,23 +630,27 @@
   "T-101-smollm3-3b": "waits until 2026-12-05T09:21:10Z (locked)",
   "T-201-lora-reference-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
   "T-302-sequence-distillation": "waits for T-304-micromoe-selftest",
-  "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)"
+  "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)",
+  "T-202-rslora-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
+  "T-203-dora-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
+  "T-205-lora-reference-0.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
+  "T-301-micromoe-upcycling": "waits for T-304-micromoe-selftest"
  },
  "resources": {
   "kaggle": {
-   "available": "yes",
-   "free_min": 379.39616666666666,
-   "checked": "2026-12-04T12:15:41Z"
+   "available": "busy",
+   "free_min": 379.1643453500001,
+   "checked": "2026-12-04T12:16:38Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T12:15:41Z"
+   "checked": "2026-12-04T12:16:38Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T12:15:41Z"
+   "checked": "2026-12-04T12:16:38Z"
   }
  },
  "notebooks": [],
