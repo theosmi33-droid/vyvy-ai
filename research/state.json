@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 24,
+ "rev": 25,
  "mode": "auto",
  "champion": {
   "label": "qwen2.5-1.5b-q6_k",
@@ -17,12 +17,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-101-smollm3-3b",
-  "lease": "7a68bac9c76d",
+  "task": "T-103-ministral-3b-next",
+  "lease": "77a27a733646",
   "kind": "cpu_bench",
-  "attempt": 3,
-  "claimed_at": "2026-12-04T09:20:07Z",
-  "expires_at": "2026-12-04T11:40:07Z",
+  "attempt": 1,
+  "claimed_at": "2026-12-04T09:21:10Z",
+  "expires_at": "2026-12-04T11:41:10Z",
   "run_id": null
  },
  "tasks": {
@@ -129,13 +129,13 @@
    "not_before": "2026-12-05T09:20:07Z"
   },
   "T-101-smollm3-3b": {
-   "status": "active",
-   "attempts": 2,
-   "last_error": "run 47289834979 ended failure",
-   "run_id": "47289834979",
+   "status": "locked",
+   "attempts": 3,
+   "last_error": "run 47305573494 ended failure",
+   "run_id": "47305573494",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-04T08:32:31Z"
+   "reason": "waits until 2026-12-05T09:21:10Z (locked)",
+   "not_before": "2026-12-05T09:21:10Z"
   },
   "T-105-tokenizer-efficiency": {
    "status": "completed",
@@ -229,7 +229,7 @@
    "not_before": "2026-12-04T09:28:03Z"
   },
   "T-103-ministral-3b-next": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -276,14 +276,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 558.1125720833334,
+  "used": 559.1561363333333,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T09:20:07Z",
+  "checked_at": "2026-12-04T09:21:10Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T09:20:07Z",
- "last_heartbeat_commit": "2026-12-04T09:20:07Z",
+ "last_heartbeat": "2026-12-04T09:21:10Z",
+ "last_heartbeat_commit": "2026-12-04T09:21:10Z",
  "last_benchmark": {
   "task": "T-102-ladder-qwen2.5-0.5b",
   "run": "47288202081",
@@ -301,20 +301,20 @@
  "checksums": {
   "queue_sha256": "0d514c11d06b2a281c803f3a91bc5074897fc32d4650902ff949553f82af60ca",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "03c969001ffdd9c8b3acf1e9728afa7bacd1dbaa"
+  "code_commit": "1ae95a037eea7178c1014125a0dbe47e3236823b"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-101-smollm3-3b",
+  "task": "T-103-ministral-3b-next",
   "reason": "claimed",
-  "at": "2026-12-04T09:20:07Z"
+  "at": "2026-12-04T09:21:10Z"
  },
  "last_error": {
-  "task": "T-101-qwen3.5-0.8b",
-  "error": "run 47305407439 ended failure",
-  "at": "2026-12-04T09:20:07Z"
+  "task": "T-101-smollm3-3b",
+  "error": "run 47305573494 ended failure",
+  "at": "2026-12-04T09:21:10Z"
  },
- "retries_total": 14,
+ "retries_total": 15,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -339,29 +339,36 @@
    "at": "2026-12-04T09:20:07Z",
    "need": "look at the failure of T-101-qwen3.5-0.8b: run 47305407439 ended failure",
    "state": "open"
+  },
+  {
+   "task": "T-101-smollm3-3b",
+   "at": "2026-12-04T09:21:10Z",
+   "need": "look at the failure of T-101-smollm3-3b: run 47305573494 ended failure",
+   "state": "open"
   }
  ],
  "history": [],
  "tasks_blocked": {
   "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)",
   "T-101-ministral-3b": "waits until 2026-12-05T09:19:03Z (locked)",
-  "T-101-qwen3.5-0.8b": "waits until 2026-12-05T09:20:07Z (locked)"
+  "T-101-qwen3.5-0.8b": "waits until 2026-12-05T09:20:07Z (locked)",
+  "T-101-smollm3-3b": "waits until 2026-12-05T09:21:10Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 541.8874279166666,
-   "checked": "2026-12-04T09:20:07Z"
+   "free_min": 540.8438636666667,
+   "checked": "2026-12-04T09:21:10Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T09:20:07Z"
+   "checked": "2026-12-04T09:21:10Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T09:20:07Z"
+   "checked": "2026-12-04T09:21:10Z"
   }
  },
  "notebooks": [],
