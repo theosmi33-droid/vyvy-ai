@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 18,
+ "rev": 19,
  "mode": "auto",
  "champion": {
   "label": "qwen2.5-1.5b-q6_k",
@@ -17,12 +17,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-101-smollm3-3b",
-  "lease": "38350c2bb35c",
+  "task": "T-101-apertus-8b",
+  "lease": "47c5b6a2e826",
   "kind": "cpu_bench",
-  "attempt": 2,
-  "claimed_at": "2026-12-04T07:30:56Z",
-  "expires_at": "2026-12-04T09:50:56Z",
+  "attempt": 1,
+  "claimed_at": "2026-12-04T07:32:31Z",
+  "expires_at": "2026-12-04T10:22:31Z",
   "run_id": null
  },
  "tasks": {
@@ -129,13 +129,13 @@
    "not_before": "2026-12-04T08:30:56Z"
   },
   "T-101-smollm3-3b": {
-   "status": "active",
-   "attempts": 1,
-   "last_error": "run 47287870609 ended failure",
-   "run_id": "47287870609",
+   "status": "retry",
+   "attempts": 2,
+   "last_error": "run 47289834979 ended failure",
+   "run_id": "47289834979",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-04T07:27:10Z"
+   "reason": "waits until 2026-12-04T08:32:31Z (retry)",
+   "not_before": "2026-12-04T08:32:31Z"
   },
   "T-105-tokenizer-efficiency": {
    "status": "completed",
@@ -166,7 +166,7 @@
    "not_before": "2026-12-05T07:18:47Z"
   },
   "T-101-apertus-8b": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -222,14 +222,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 463.6432079,
+  "used": 465.2340782,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T07:30:56Z",
+  "checked_at": "2026-12-04T07:32:31Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T07:30:56Z",
- "last_heartbeat_commit": "2026-12-04T07:30:56Z",
+ "last_heartbeat": "2026-12-04T07:32:31Z",
+ "last_heartbeat_commit": "2026-12-04T07:32:31Z",
  "last_benchmark": {
   "task": "T-102-ladder-qwen2.5-0.5b",
   "run": "47288202081",
@@ -247,20 +247,20 @@
  "checksums": {
   "queue_sha256": "5f876d7d96c660ced1bdc2320b3110fd2e1a042340b455ea62a162b7c3f12e13",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "2e2c25c5fefdebf10411500117e30bd592d42202"
+  "code_commit": "445bb3660e3e431f2429a5573be720855639a9ea"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-101-smollm3-3b",
+  "task": "T-101-apertus-8b",
   "reason": "claimed",
-  "at": "2026-12-04T07:30:56Z"
+  "at": "2026-12-04T07:32:31Z"
  },
  "last_error": {
-  "task": "T-101-qwen3.5-0.8b",
-  "error": "run 47289709226 ended failure",
-  "at": "2026-12-04T07:30:56Z"
+  "task": "T-101-smollm3-3b",
+  "error": "run 47289834979 ended failure",
+  "at": "2026-12-04T07:32:31Z"
  },
- "retries_total": 9,
+ "retries_total": 10,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -277,23 +277,29 @@
  ],
  "history": [],
  "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)"
+  "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)",
+  "T-201-lora-reference-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
+  "T-302-sequence-distillation": "no research GPU worker for this kind of task yet (development task recorded)",
+  "T-202-rslora-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
+  "T-203-dora-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
+  "T-301-micromoe-upcycling": "no research GPU worker for this kind of task yet (development task recorded)",
+  "T-101-bitnet-2b": "waits until 2026-12-05T07:18:47Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 636.3567920999999,
-   "checked": "2026-12-04T07:30:56Z"
+   "free_min": 634.7659217999999,
+   "checked": "2026-12-04T07:32:31Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T07:30:56Z"
+   "checked": "2026-12-04T07:32:31Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T07:30:56Z"
+   "checked": "2026-12-04T07:32:31Z"
   }
  },
  "notebooks": [],
