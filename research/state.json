@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 9,
+ "rev": 10,
  "mode": "auto",
  "champion": {
   "label": "qwen2.5-1.5b-q6_k",
@@ -17,12 +17,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-101-eurollm-1.7b",
-  "lease": "ad3678e8300b",
+  "task": "T-101-ministral-3b",
+  "lease": "c4bb1c604aec",
   "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-04T07:11:27Z",
-  "expires_at": "2026-12-04T09:31:27Z",
+  "claimed_at": "2026-12-04T07:14:15Z",
+  "expires_at": "2026-12-04T09:34:15Z",
   "run_id": null
  },
  "tasks": {
@@ -92,16 +92,19 @@
    "not_before": null
   },
   "T-101-eurollm-1.7b": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47287226819",
+   "result": [
+    "EXP-101_eurollm-1.7b-eurollm-1.7b-instruct.q4_k_m_47287226819.json",
+    "EXP-101_eurollm-1.7b-eurollm-1.7b-instruct.q8_0_47287226819.json"
+   ],
    "reason": null,
    "not_before": null
   },
   "T-101-ministral-3b": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -157,33 +160,34 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 444.16567311666665,
+  "used": 446.96296465,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T07:11:27Z",
+  "checked_at": "2026-12-04T07:14:15Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T07:11:27Z",
- "last_heartbeat_commit": "2026-12-04T07:11:27Z",
+ "last_heartbeat": "2026-12-04T07:14:15Z",
+ "last_heartbeat_commit": "2026-12-04T07:14:15Z",
  "last_benchmark": {
-  "task": "T-113-selftest-interrupt-once",
-  "run": "47287116901",
-  "at": "2026-12-04T07:11:27Z",
+  "task": "T-101-eurollm-1.7b",
+  "run": "47287226819",
+  "at": "2026-12-04T07:14:15Z",
   "labels": [
-   "t-113-selftest-interrupt"
+   "eurollm-1.7b-eurollm-1.7b-instruct.q4_k_m",
+   "eurollm-1.7b-eurollm-1.7b-instruct.q8_0"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "c50e773bfdb9a42ca1f1eaac1c22dbe16945a0e241fae5acbd7738298e95afc1",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "82d7391d2e81bddb64208ab8badf32e867dcc67f"
+  "code_commit": "30cdbe5d4a963fc1e4b6da6e58010f6328ab3cbe"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-101-eurollm-1.7b",
+  "task": "T-101-ministral-3b",
   "reason": "claimed",
-  "at": "2026-12-04T07:11:27Z"
+  "at": "2026-12-04T07:14:15Z"
  },
  "last_error": {
   "task": "T-112-selftest-fail",
