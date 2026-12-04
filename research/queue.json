@@ -200,7 +200,7 @@
    "max_attempts": 3,
    "max_minutes": 120,
    "params": {
-    "label": "ministral-3b",
+    "label": "mistral-ministral",
     "repo": "unsloth/Ministral-3-3B-Instruct-2512-GGUF",
     "files": [
      "Ministral-3-3B-Instruct-2512-Q4_K_M.gguf"
@@ -803,7 +803,7 @@
    "priority": 2,
    "kind": "cpu_bench",
    "models": [
-    "ministral-3b"
+    "mistral-ministral"
    ],
    "max_attempts": 2,
    "max_minutes": 120,
@@ -827,7 +827,7 @@
    "priority": 2,
    "kind": "cpu_bench",
    "models": [
-    "ministral-3b"
+    "mistral-ministral"
    ],
    "max_attempts": 2,
    "max_minutes": 120,
