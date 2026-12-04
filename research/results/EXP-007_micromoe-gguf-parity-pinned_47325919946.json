@@ -1,0 +1,106 @@
+{
+ "experiment": "EXP-007",
+ "label": "micromoe-gguf-parity-pinned",
+ "kind": "stock llama.cpp against PyTorch on an exported tiny random MicroMoE (CPU); no language measurement",
+ "measured_at": "2026-12-04T11:31:49Z",
+ "workflow_run": "47325919946",
+ "decision": null,
+ "speed": null,
+ "llama_cpp_python": "0.3.16",
+ "torch": "2.9.1+cpu",
+ "all_passed": true,
+ "cases": [
+  {
+   "case": "full-all",
+   "export": {
+    "path": "/tmp/tmpewmoqfxp/full-all.gguf",
+    "bytes": 1850400,
+    "architecture": "llama",
+    "experts": 4,
+    "expert_used": 2,
+    "layers": 4,
+    "dtype": "F32",
+    "tokenizer": "stand-in"
+   },
+   "exported": true,
+   "loads": true,
+   "max_abs_diff": 0.0005127862095832825,
+   "max_rel_diff": 0.0008997679688036442,
+   "argmax_agrees": true,
+   "pass_": {
+    "loads": true,
+    "logits_agree": true,
+    "argmax_agrees": true
+   }
+  },
+  {
+   "case": "delta-all",
+   "export": {
+    "path": "/tmp/tmpewmoqfxp/delta-all.gguf",
+    "bytes": 1850400,
+    "architecture": "llama",
+    "experts": 4,
+    "expert_used": 2,
+    "layers": 4,
+    "dtype": "F32",
+    "tokenizer": "stand-in"
+   },
+   "exported": true,
+   "loads": true,
+   "max_abs_diff": 0.0001792311668395996,
+   "max_rel_diff": 0.0003319250827189535,
+   "argmax_agrees": true,
+   "pass_": {
+    "loads": true,
+    "logits_agree": true,
+    "argmax_agrees": true
+   }
+  },
+  {
+   "case": "delta-even",
+   "export": {
+    "path": "/tmp/tmpewmoqfxp/delta-even.gguf",
+    "bytes": 1850400,
+    "architecture": "llama",
+    "experts": 4,
+    "expert_used": 2,
+    "layers": 4,
+    "dtype": "F32",
+    "tokenizer": "stand-in"
+   },
+   "exported": true,
+   "loads": true,
+   "max_abs_diff": 0.00014685094356536865,
+   "max_rel_diff": 0.00027925800532102585,
+   "argmax_agrees": true,
+   "pass_": {
+    "loads": true,
+    "logits_agree": true,
+    "argmax_agrees": true
+   }
+  },
+  {
+   "case": "full-even",
+   "export": {
+    "path": "/tmp/tmpewmoqfxp/full-even.gguf",
+    "bytes": 1850400,
+    "architecture": "llama",
+    "experts": 4,
+    "expert_used": 2,
+    "layers": 4,
+    "dtype": "F32",
+    "tokenizer": "stand-in"
+   },
+   "exported": true,
+   "loads": true,
+   "max_abs_diff": 0.0003243684768676758,
+   "max_rel_diff": 0.0005465262220241129,
+   "argmax_agrees": true,
+   "pass_": {
+    "loads": true,
+    "logits_agree": true,
+    "argmax_agrees": true
+   }
+  }
+ ]
+}
