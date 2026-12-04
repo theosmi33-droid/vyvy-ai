@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 29,
+ "rev": 30,
  "mode": "auto",
  "champion": {
   "label": "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-103-qwen3.5-0.8b-next",
-  "lease": "c76fc7203639",
+  "task": "T-103-smollm3-3b-next",
+  "lease": "93adaecf422e",
   "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-04T09:38:53Z",
-  "expires_at": "2026-12-04T11:58:53Z",
+  "claimed_at": "2026-12-04T09:43:40Z",
+  "expires_at": "2026-12-04T12:03:40Z",
   "run_id": null
  },
  "tasks": {
@@ -242,16 +242,19 @@
    "not_before": null
   },
   "T-103-qwen3.5-0.8b-next": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47308499702",
+   "result": [
+    "EXP-101_qwen3.5-0.8b-rtnext-qwen3.5-0.8b-q4_k_m_47308499702.json",
+    "EXP-101_qwen3.5-0.8b-rtnext-qwen3.5-0.8b-q8_0_47308499702.json"
+   ],
    "reason": null,
    "not_before": null
   },
   "T-103-smollm3-3b-next": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -318,33 +321,34 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 576.88177055,
+  "used": 581.6651626666667,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T09:38:53Z",
+  "checked_at": "2026-12-04T09:43:40Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T09:38:53Z",
- "last_heartbeat_commit": "2026-12-04T09:38:53Z",
+ "last_heartbeat": "2026-12-04T09:43:40Z",
+ "last_heartbeat_commit": "2026-12-04T09:43:40Z",
  "last_benchmark": {
-  "task": "T-107-runtime-control-qwen2.5-1.5b-next",
-  "run": "47307522254",
-  "at": "2026-12-04T09:38:53Z",
+  "task": "T-103-qwen3.5-0.8b-next",
+  "run": "47308499702",
+  "at": "2026-12-04T09:43:40Z",
   "labels": [
-   "control-1.5b-rtnext-qwen2.5-1.5b-instruct-q6_k"
+   "qwen3.5-0.8b-rtnext-qwen3.5-0.8b-q4_k_m",
+   "qwen3.5-0.8b-rtnext-qwen3.5-0.8b-q8_0"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "106b4c3e6fcd57e2265557ab5348d72848a42d338e1a2593567f0797dcce98ca",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "b037466f444ac0a8f1a88a189f26b33ee6cf0eb4"
+  "code_commit": "92c4e5805f7693ac6609985e6117e583c2fd2ebf"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-103-qwen3.5-0.8b-next",
+  "task": "T-103-smollm3-3b-next",
   "reason": "claimed",
-  "at": "2026-12-04T09:38:53Z"
+  "at": "2026-12-04T09:43:40Z"
  },
  "last_error": {
   "task": "T-304-micromoe-selftest",
@@ -420,18 +424,18 @@
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 523.11822945,
-   "checked": "2026-12-04T09:38:53Z"
+   "free_min": 518.3348373333333,
+   "checked": "2026-12-04T09:43:40Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T09:38:53Z"
+   "checked": "2026-12-04T09:43:40Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T09:38:53Z"
+   "checked": "2026-12-04T09:43:40Z"
   }
  },
  "notebooks": [],
