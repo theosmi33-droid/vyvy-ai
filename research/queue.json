@@ -405,6 +405,122 @@
     "base": "Qwen/Qwen2.5-1.5B-Instruct"
    },
    "note": "needs an accepted 7B teacher adapter and a deterministic check of its outputs (the loop's 7B round has not been decided yet)"
+  },
+  {
+   "id": "T-103-qwen3.5-0.8b-next",
+   "exp": "EXP-101",
+   "priority": 2,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen3.5-0.8b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 120,
+   "params": {
+    "label": "qwen3.5-0.8b-rtnext",
+    "repo": "unsloth/Qwen3.5-0.8B-GGUF",
+    "files": [
+     "Qwen3.5-0.8B-Q4_K_M.gguf",
+     "Qwen3.5-0.8B-Q8_0.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "next"
+   },
+   "note": "same files, candidate runtime (llama-cpp-python 0.3.38); compared only within this runtime track"
+  },
+  {
+   "id": "T-103-smollm3-3b-next",
+   "exp": "EXP-101",
+   "priority": 2,
+   "kind": "cpu_bench",
+   "models": [
+    "smollm"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 120,
+   "params": {
+    "label": "smollm3-3b-rtnext",
+    "repo": "ggml-org/SmolLM3-3B-GGUF",
+    "files": [
+     "SmolLM3-Q4_K_M.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "next"
+   },
+   "note": "same files, candidate runtime (llama-cpp-python 0.3.38); compared only within this runtime track"
+  },
+  {
+   "id": "T-103-ministral-3b-next",
+   "exp": "EXP-101",
+   "priority": 2,
+   "kind": "cpu_bench",
+   "models": [
+    "mistral-ministral"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 120,
+   "params": {
+    "label": "ministral-3b-rtnext",
+    "repo": "unsloth/Ministral-3-3B-Instruct-2512-GGUF",
+    "files": [
+     "Ministral-3-3B-Instruct-2512-Q4_K_M.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "next"
+   },
+   "note": "same files, candidate runtime (llama-cpp-python 0.3.38); compared only within this runtime track"
+  },
+  {
+   "id": "T-103-apertus-8b-next",
+   "exp": "EXP-101",
+   "priority": 5,
+   "kind": "cpu_bench",
+   "models": [
+    "apertus"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 150,
+   "params": {
+    "label": "apertus-8b-rtnext",
+    "repo": "unsloth/Apertus-8B-Instruct-2509-GGUF",
+    "files": [
+     "Apertus-8B-Instruct-2509-Q4_K_M.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "next"
+   },
+   "note": "same files, candidate runtime (llama-cpp-python 0.3.38); compared only within this runtime track"
+  },
+  {
+   "id": "T-103-bitnet-2b-next",
+   "exp": "EXP-101",
+   "priority": 4,
+   "kind": "cpu_bench",
+   "models": [
+    "bitnet-b158"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 120,
+   "params": {
+    "label": "bitnet-2b-rtnext",
+    "repo": "microsoft/bitnet-b1.58-2B-4T-gguf",
+    "files": [
+     "ggml-model-i2_s.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "next"
+   },
+   "note": "same files, candidate runtime (llama-cpp-python 0.3.38); compared only within this runtime track"
   }
  ]
 }

@@ -30,7 +30,8 @@ def machine_info(text: str) -> dict:
     flags = (field("Flags") or "").split()
     return {"cpu_model": field("Model name"), "logical_cpus": field(r"CPU\(s\)"), "threads_per_core": field(r"Thread\(s\) per core"),
             "avx2": "avx2" in flags, "avx512f": "avx512f" in flags, "avx512_vnni": "avx512_vnni" in flags,
-            "amx": any(f.startswith("amx") for f in flags)}
+            "amx": any(f.startswith("amx") for f in flags),
+            "llama_cpp_python": field("llama_cpp_python"), "runtime_track": field("runtime_track")}
 
 
 def load(path: Path | None):

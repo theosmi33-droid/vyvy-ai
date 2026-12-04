@@ -192,7 +192,9 @@ def entry(result: dict) -> dict | None:
     return {"label": result["label"], "exp": result["experiment"], "run": result.get("workflow_run"), "measured_at": result.get("measured_at"),
             "accuracy": d["accuracy"], "n": d["n"],
             "correct": d["intent_correct"], "size_mb": result.get("size_mb"), "peak_gb": d.get("peak_gb"), "data_sha256": result.get("data_sha256"),
-            "cpu": (result.get("machine") or {}).get("cpu_model")}
+            "cpu": (result.get("machine") or {}).get("cpu_model"),
+            "runtime": ((result.get("machine") or {}).get("runtime_track") or "pinned"),
+            "llama_cpp_python": (result.get("machine") or {}).get("llama_cpp_python")}
 
 
 def dominates(a: dict, b: dict) -> bool:
@@ -323,7 +325,7 @@ def worker_inputs(task: dict, lease: str, attempt: int = 1) -> dict:
     return {"task": task["id"], "lease": lease, "exp": task["exp"], "label": p["label"], "repo": p.get("repo", "-/-"),
             "files": ",".join(p.get("files", [])), "bench": "true" if p.get("bench", True) else "false", "sample": str(p.get("sample", 0)),
             "threads": str(p.get("threads", 4)), "selftest": p.get("selftest", ""), "tool": p.get("tool", "gguf"),
-            "attempt": str(attempt)}
+            "runtime": p.get("runtime", "pinned"), "attempt": str(attempt)}
 
 
 def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: dict[str, dict], quota: dict | None,

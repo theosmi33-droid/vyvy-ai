@@ -1,0 +1,4 @@
+# Candidate inference runtime for research only (worker input runtime=next). The product keeps requirements.txt.
+# Results carry the version (machine.llama_cpp_python) and are compared only within one runtime track.
+llama-cpp-python==0.3.38
+huggingface_hub==0.36.2

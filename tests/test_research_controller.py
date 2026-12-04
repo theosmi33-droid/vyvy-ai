@@ -261,3 +261,16 @@ def test_the_resource_table_names_what_is_prohibited_on_colab_free_and_keeps_col
     assert snap["kaggle"]["free_min"] is None and snap["colab"]["free_min"] is None
     assert cr.choose(gpu_task(providers=["colab"]), snap)[1] == "notebook"
     assert cr.choose(gpu_task(providers=["kaggle"]), snap)[0] is None
+
+
+def test_runtime_track_reaches_the_worker_and_the_queue_has_a_next_twin() -> None:
+    import json
+    from pathlib import Path
+
+    q = json.loads((Path(__file__).resolve().parents[1] / "research" / "queue.json").read_text(encoding="utf-8"))
+    by = {t["id"]: t for t in q["tasks"]}
+    twin = by["T-103-ministral-3b-next"]
+    assert rc.worker_inputs(twin, "a" * 12)["runtime"] == "next"
+    assert rc.worker_inputs(by["T-101-ministral-3b"], "a" * 12)["runtime"] == "pinned"
+    assert twin["params"]["files"] == by["T-101-ministral-3b"]["params"]["files"]
+    assert twin["params"]["label"] != by["T-101-ministral-3b"]["params"]["label"]
