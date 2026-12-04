@@ -1,0 +1,82 @@
+{
+ "experiment": "EXP-014",
+ "label": "cache-parity-qwen35-next-qwen3.5-0.8b-q4_k_m",
+ "kind": "cache strategies of the Vyvy backend against a full recomputation (cloud runner); no language measurement",
+ "measured_at": "2026-12-04T16:45:16Z",
+ "workflow_run": "47378441953",
+ "decision": null,
+ "speed": null,
+ "llama_cpp_python": "0.3.38",
+ "model_file": "Qwen3.5-0.8B-Q4_K_M.gguf",
+ "tolerance_abs": 0.001,
+ "questions": 4,
+ "choices": 8,
+ "strategies": {
+  "reprocess": {
+   "strategy": "reprocess",
+   "report": {
+    "requested": "reprocess",
+    "effective": "reprocess",
+    "recurrent_or_hybrid": true,
+    "fallbacks": 0,
+    "note": ""
+   },
+   "probe_partial_removal": false,
+   "seconds": 42.76
+  },
+  "auto": {
+   "strategy": "auto",
+   "report": {
+    "requested": "auto",
+    "effective": "reprocess",
+    "recurrent_or_hybrid": true,
+    "fallbacks": 0,
+    "note": "recurrent or hybrid memory cannot drop a tail; reprocess"
+   },
+   "probe_partial_removal": false,
+   "seconds": 42.87
+  },
+  "partial": {
+   "strategy": "partial",
+   "report": {
+    "requested": "partial",
+    "effective": "reprocess",
+    "recurrent_or_hybrid": true,
+    "fallbacks": 0,
+    "note": "recurrent or hybrid memory cannot drop a tail; reprocess"
+   },
+   "probe_partial_removal": false,
+   "seconds": 43.91
+  },
+  "snapshot": {
+   "strategy": "snapshot",
+   "report": {
+    "requested": "snapshot",
+    "effective": "snapshot",
+    "recurrent_or_hybrid": true,
+    "fallbacks": 0,
+    "note": ""
+   },
+   "probe_partial_removal": false,
+   "seconds": 9.1
+  }
+ },
+ "against_reference": {
+  "auto": {
+   "max_abs_diff": 0.0,
+   "same_best_choice": true,
+   "within_tolerance": true
+  },
+  "partial": {
+   "max_abs_diff": 0.0,
+   "same_best_choice": true,
+   "within_tolerance": true
+  },
+  "snapshot": {
+   "max_abs_diff": 0.0,
+   "same_best_choice": true,
+   "within_tolerance": true
+  }
+ },
+ "all_within_tolerance": true
+}
