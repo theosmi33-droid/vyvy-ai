@@ -274,7 +274,7 @@
   {
    "id": "T-201-lora-reference-1.5b",
    "exp": "EXP-001",
-   "priority": 2,
+   "priority": 4,
    "kind": "gpu_train",
    "models": [
     "qwen2.5-1.5b"
@@ -305,7 +305,7 @@
   {
    "id": "T-202-rslora-1.5b",
    "exp": "EXP-002",
-   "priority": 3,
+   "priority": 4,
    "kind": "gpu_train",
    "models": [
     "qwen2.5-1.5b"
@@ -336,7 +336,7 @@
   {
    "id": "T-203-dora-1.5b",
    "exp": "EXP-003",
-   "priority": 3,
+   "priority": 4,
    "kind": "gpu_train",
    "models": [
     "qwen2.5-1.5b"
@@ -634,7 +634,7 @@
    "depends_on": [],
    "id": "T-205-lora-reference-0.5b",
    "exp": "EXP-001",
-   "priority": 3,
+   "priority": 1,
    "models": [
     "qwen2.5-0.5b"
    ],
@@ -649,7 +649,7 @@
     "batch": 8,
     "accum": 2
    },
-   "note": "dense reference for the MicroMoE runs: same 0.5B, same data, same decision"
+   "note": "dense reference for the MicroMoE runs: same 0.5B, same data, same decision Priority raised on 04.12.2026: the first GPU run is the 0.5B dense reference every MicroMoE result is compared with (small budget, 60 minutes of training), before the 1.5B LoRA family."
   },
   {
    "id": "T-107-runtime-control-qwen2.5-1.5b-next",
