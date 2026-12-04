@@ -20,9 +20,14 @@ _ID = re.compile(r"^[A-Za-z0-9._:-]{1,80}$")
 
 
 def source(document: str, *, page: int | None = None, cell: str | None = None, bbox: tuple[float, float, float, float] | None = None,
-           time: tuple[float, float] | None = None) -> dict:
-    """Where a block comes from. `cell` is A1 style, `bbox` is (x0, y0, x1, y1) in page fractions 0..1, `time` is (start, end) seconds."""
+           time: tuple[float, float] | None = None, sheet: str | None = None, paragraph: int | None = None) -> dict:
+    """Where a block comes from. `cell` is A1 style (with `sheet` for workbooks), `bbox` is (x0, y0, x1, y1) in page fractions 0..1,
+    `time` is (start, end) seconds, `paragraph` counts the paragraphs of a flow document (Word, text) from 1."""
     out: dict[str, Any] = {"document": document}
+    if sheet is not None:
+        out["sheet"] = sheet
+    if paragraph is not None:
+        out["paragraph"] = paragraph
     if page is not None:
         out["page"] = page
     if cell is not None:
@@ -110,6 +115,10 @@ def _check_source(src: Any, doc_id: Any) -> list[str]:
         errs.append("source.document is another document")
     if "page" in src and not (isinstance(src["page"], int) and src["page"] >= 1):
         errs.append("source.page must be an integer from 1")
+    if "paragraph" in src and not (isinstance(src["paragraph"], int) and src["paragraph"] >= 1):
+        errs.append("source.paragraph must be an integer from 1")
+    if "sheet" in src and not (isinstance(src["sheet"], str) and 0 < len(src["sheet"]) <= 100):
+        errs.append("source.sheet must be a sheet name")
     if "cell" in src and not re.match(r"^[A-Z]{1,3}[0-9]{1,7}(:[A-Z]{1,3}[0-9]{1,7})?$", str(src["cell"])):
         errs.append("source.cell must look like B7 or B7:D9")
     if "bbox" in src:

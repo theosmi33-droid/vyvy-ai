@@ -28,10 +28,11 @@ Nothing below is claimed beyond its status. Each module gets an interface, a tes
 | Module | Status | First slice |
 |---|---|---|
 | Runtime (`vsae/runtime`) | built: Backend protocol, GGUF header reader, compatibility probe (architecture and load result per file) | `LlamaCppPythonBackend` behind the protocol; the benchmark and the loop use it; then a native llama.cpp build as second backend |
-| Documents / Tables (P3) | missing | versioned document schema with source references (page, cell, coordinates); deterministic spreadsheet calculation; PDF text without OCR first |
-| Memory, Guard (P4) | missing | SQLite FTS5 store with tenant and role fields; the permission gate outside the model (default deny, tool allowlist, argument validation) |
+| Documents / Tables (P3) | built: schema 1 with source references (`vsae/documents`), input for txt, md, csv, docx, xlsx with archive and XML limits (`ingest.py`), deterministic Decimal calculation per country (`vsae/tables`) | PDF text extraction, then OCR for scans; ODT, ODS, PPTX, EML; layout and table recognition; field extraction with plausibility checks |
+| Memory (P4) | built: FTS5 store with tenant and role in the query, versions, deduplication, real deletion (`vsae/memory`) | semantic search with a German embedding model, hybrid ranking, context limits |
+| Guard (P4) | built: action gate with default deny, effects, validated arguments, confined paths and hosts, bound confirmations, stop switch, audit chain (`vsae/guard`) | process and network isolation for tool execution (not built), injection test set for documents and web text (not built) |
 | Audio, Vision (P5) | missing | whisper.cpp as an exchangeable backend, word error rate on synthetic German speech; Qwen3.5-0.8B as vision reference once the runtime loads it |
-| Search (P6) | missing | provider interface, confidentiality gateway before any query leaves, no default provider |
+| Search (P6) | built: confidentiality gateway, provider interface without default, results marked untrusted, official sources first (`vsae/search`) | a real provider backend (self-hosted SearXNG, AGPL to review), source and date assessment, conflicting-source comparison |
 | End-to-end office benchmark (P7) | missing | the invoice-PDF-to-email chain, every step scored on its own |
 | Compression and CPU speed (P8) | partly done (imatrix IQ3 measured); own kernels missing | measure IQ3_M speed on the same runner as Q6_K |
 

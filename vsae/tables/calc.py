@@ -67,8 +67,9 @@ def ref(row: int, col: int) -> str:
 
 
 class Table:
-    def __init__(self, rows: list[list[str]], locale: str) -> None:
-        self.rows, self.locale = rows, locale
+    def __init__(self, rows: list[list[str]], locale: str, typed: dict[str, Decimal] | None = None) -> None:
+        """`typed` holds cells whose number is already known exactly (Excel stores numbers independent of the locale); they are not parsed from text."""
+        self.rows, self.locale, self.typed = rows, locale, typed or {}
 
     @classmethod
     def from_csv(cls, text: str, locale: str, delimiter: str | None = None) -> "Table":
@@ -94,6 +95,9 @@ class Table:
         for r in range(1, len(self.rows)):
             raw = self.rows[r][c] if c < len(self.rows[r]) else ""
             if not raw.strip():
+                continue
+            if ref(r, c) in self.typed:
+                good.append((ref(r, c), self.typed[ref(r, c)]))
                 continue
             if raw.lstrip().startswith("="):
                 bad.append({"cell": ref(r, c), "text": raw, "reason": "formula"})
