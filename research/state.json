@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 39,
+ "rev": 40,
  "mode": "auto",
  "champion": {
   "label": "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m",
@@ -25,7 +25,7 @@
   "attempt": 1,
   "claimed_at": "2026-12-04T10:45:39Z",
   "expires_at": "2026-12-04T13:05:39Z",
-  "run_id": null
+  "run_id": "47318940971"
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
@@ -352,7 +352,7 @@
    "status": "active",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
+   "run_id": "47318940971",
    "result": null,
    "reason": null,
    "not_before": null
@@ -369,14 +369,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 643.651517,
+  "used": 648.0300616666666,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T10:45:39Z",
+  "checked_at": "2026-12-04T10:50:02Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T10:45:39Z",
- "last_heartbeat_commit": "2026-12-04T10:45:39Z",
+ "last_heartbeat": "2026-12-04T10:50:02Z",
+ "last_heartbeat_commit": "2026-12-04T10:50:02Z",
  "last_benchmark": {
   "task": "T-309-micromoe-smoke-learning",
   "run": "47318725918",
@@ -387,11 +387,11 @@
  },
  "model_version": null,
  "checksums": {
-  "queue_sha256": "4ac140c2f6c13ab11bdf8c5f813029b157212e009ce25539f9319a0e0c259229",
+  "queue_sha256": "b89099291602c18de8644671c11004414a06060e2f1a0a2e8e216a1c9ce4df08",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "9aa644c140a9d4201ed1a19ac3423d6a2fb0e8f7"
+  "code_commit": "e9e9361b68abe97315a17492d8542de4f262115d"
  },
- "next_task": "T-111-selftest-gpu-reserve",
+ "next_task": null,
  "resume": {
   "task": "T-103-qwen3.5-0.8b-next-cachefix",
   "reason": "claimed",
