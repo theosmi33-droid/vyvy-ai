@@ -24,41 +24,39 @@ def sentence_key(text: str) -> str:
 
 
 def build_candidates(tok, system: str, text: str, intents: tuple[str, ...]) -> dict:
-    """Token ids of '<prompt>{"intent": <candidate>' for every intent, left-padded, with the span of the candidate tokens.
-    The prompt is the benchmark's (same system text, same question format)."""
+    """Token ids of '<prompt>{"intent": <candidate>' for every intent: the prefix all candidates share, and each candidate's own tokens.
+    The prompt is the benchmark's (same system text, same question format). The shared prefix is run through the model once."""
     messages = [{"role": "system", "content": system}, {"role": "user", "content": f'Question: "{text}"'}]
     prompt = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True) + '{"intent": '
-    p_ids = tok(prompt, add_special_tokens=False)["input_ids"]
-    pad = tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id
-    seqs, spans = [], []
-    for c in (json.dumps(i) for i in intents):
-        f_ids = tok(prompt + c, add_special_tokens=False)["input_ids"]
-        k = 0
-        while k < min(len(p_ids), len(f_ids)) and p_ids[k] == f_ids[k]:
-            k += 1
-        seqs.append(f_ids)
-        spans.append(k)
-    width = max(len(x) for x in seqs)
-    keep = max(len(x) - k for x, k in zip(seqs, spans)) + 1
-    ids = torch.tensor([[pad] * (width - len(x)) + x for x in seqs])
-    mask = torch.tensor([[0] * (width - len(x)) + [1] * len(x) for x in seqs])
-    # first position each candidate scores from, and where its own tokens end (always the last column)
-    first = torch.tensor([width - len(x) + k for x, k in zip(seqs, spans)])
-    return {"ids": ids, "mask": mask, "first": first, "keep": keep, "width": width}
+    seqs = [tok(prompt + json.dumps(i), add_special_tokens=False)["input_ids"] for i in intents]
+    n0 = 0
+    while all(len(x) > n0 + 1 for x in seqs) and len({x[n0] for x in seqs}) == 1:
+        n0 += 1
+    return {"prefix": seqs[0][:n0], "suffixes": [x[n0:] for x in seqs]}
 
 
 def candidate_scores(model, cb: dict, device) -> torch.Tensor:
-    """Summed log-probability of each candidate's tokens; differentiable, so it can be a training signal."""
-    ids, mask, first = cb["ids"].to(device), cb["mask"].to(device), cb["first"].to(device)
-    pos = (mask.cumsum(-1) - 1).clamp(min=0)
-    keep, width = cb["keep"], cb["width"]
-    # only the last `keep` positions are scored: the full logits of 24 padded sequences would be gigabytes
-    logits = model(input_ids=ids, attention_mask=mask, position_ids=pos, logits_to_keep=keep).logits.float()
-    logp = torch.log_softmax(logits, dim=-1)
+    """Log-probability of each candidate's own tokens after the shared prefix; differentiable, so it can be a training signal.
+
+    The prefix (the whole prompt) is computed once and its cache is shared by all candidates. Shared tokens add the same constant to every
+    candidate, so the decision and softmax(scores / T) equal those of scoring the full sequences."""
+    prefix = torch.tensor([cb["prefix"]], device=device)
+    first = model(input_ids=prefix, use_cache=True, logits_to_keep=1)
+    cache, head = first.past_key_values, torch.log_softmax(first.logits[:, -1].float(), dim=-1)[0]
+    sufs, n0, c = cb["suffixes"], len(cb["prefix"]), len(cb["suffixes"])
+    width = max(len(x) for x in sufs)
+    pad = 0
+    ids = torch.tensor([x + [pad] * (width - len(x)) for x in sufs], device=device)
+    mask = torch.tensor([[1] * (n0 + len(x)) + [0] * (width - len(x)) for x in sufs], device=device)
+    pos = (n0 + torch.arange(width, device=device)).unsqueeze(0).expand(c, -1)
+    cache.batch_repeat_interleave(c)
+    logp = torch.log_softmax(model(input_ids=ids, attention_mask=mask, position_ids=pos, past_key_values=cache, use_cache=True).logits.float(), dim=-1)
     out = []
-    for j in range(ids.shape[0]):
-        qs = torch.arange(int(first[j]), width, device=device)
-        out.append(logp[j, (qs - 1) - (width - keep), ids[j, qs]].sum())
+    for j, x in enumerate(sufs):
+        total = head[x[0]]
+        for t in range(1, len(x)):
+            total = total + logp[j, t - 1, x[t]]
+        out.append(total)
     return torch.stack(out)
 
 
