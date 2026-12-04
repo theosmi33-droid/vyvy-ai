@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 34,
+ "rev": 35,
  "mode": "auto",
  "champion": {
   "label": "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-103-apertus-8b-next",
-  "lease": "7528192bbc01",
+  "task": "T-103-bitnet-2b-next",
+  "lease": "aca075f5295b",
   "kind": "cpu_bench",
-  "attempt": 1,
-  "claimed_at": "2026-12-04T10:16:00Z",
-  "expires_at": "2026-12-04T13:06:00Z",
+  "attempt": 2,
+  "claimed_at": "2026-12-04T10:31:27Z",
+  "expires_at": "2026-12-04T12:51:27Z",
   "run_id": null
  },
  "tasks": {
@@ -265,20 +265,22 @@
    "not_before": null
   },
   "T-103-bitnet-2b-next": {
-   "status": "retry",
+   "status": "active",
    "attempts": 1,
    "last_error": "run 47313486545 ended failure",
    "run_id": "47313486545",
    "result": null,
-   "reason": "waits until 2026-12-04T10:24:49Z (retry)",
+   "reason": null,
    "not_before": "2026-12-04T10:24:49Z"
   },
   "T-103-apertus-8b-next": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47314307588",
+   "result": [
+    "EXP-101_apertus-8b-rtnext-apertus-8b-instruct-2509-q4_k_m_47314307588.json"
+   ],
    "reason": null,
    "not_before": null
   },
@@ -329,37 +331,33 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 614.0071502,
+  "used": 629.4432487333332,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T10:16:00Z",
+  "checked_at": "2026-12-04T10:31:27Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T10:16:00Z",
- "last_heartbeat_commit": "2026-12-04T10:16:00Z",
+ "last_heartbeat": "2026-12-04T10:31:27Z",
+ "last_heartbeat_commit": "2026-12-04T10:31:27Z",
  "last_benchmark": {
-  "task": "T-108-ladder-ministral-3b-next",
-  "run": "47310529752",
-  "at": "2026-12-04T10:10:50Z",
+  "task": "T-103-apertus-8b-next",
+  "run": "47314307588",
+  "at": "2026-12-04T10:31:27Z",
   "labels": [
-   "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq3_m",
-   "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq3_xs",
-   "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
-   "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-q5_k_m",
-   "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-q6_k"
+   "apertus-8b-rtnext-apertus-8b-instruct-2509-q4_k_m"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "106b4c3e6fcd57e2265557ab5348d72848a42d338e1a2593567f0797dcce98ca",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "11b554730a81ca19bc21a9dc48aeb5f9e7b33626"
+  "code_commit": "1b29447d3e3f453eb2a36addacb1836706412be9"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-103-apertus-8b-next",
+  "task": "T-103-bitnet-2b-next",
   "reason": "claimed",
-  "at": "2026-12-04T10:16:00Z"
+  "at": "2026-12-04T10:31:27Z"
  },
  "last_error": {
   "task": "T-101-apertus-8b",
@@ -442,18 +440,18 @@
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 485.99284979999993,
-   "checked": "2026-12-04T10:16:00Z"
+   "free_min": 470.55675126666665,
+   "checked": "2026-12-04T10:31:27Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T10:16:00Z"
+   "checked": "2026-12-04T10:31:27Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T10:16:00Z"
+   "checked": "2026-12-04T10:31:27Z"
   }
  },
  "notebooks": [],
