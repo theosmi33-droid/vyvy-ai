@@ -1,0 +1,606 @@
+{
+ "contract": 2,
+ "kind": "candidates for the development set v2; semantic check and selection run in the cloud (tools/research_devset_extend.py)",
+ "items": [
+  {
+   "text": "Wie sieht mein Donnerstag insgesamt aus, Termine, Aufgaben und Post zusammen?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Fass mir den heutigen Tag in drei Sätzen zusammen.",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Gibt's heut irgendwas, das ich auf keinen Fall vergessen darf?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Ich setz mich grad an den Schreibtisch, gib mir die Lage für heute.",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "heut komplett: was steht an, was liegt rum, was ist reingekommen",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Wat mutt ick vondaag alls bedenken, so allens in allem?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was hob i heit olles am Zettl, ned nur Termine?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Wie hektisch wird der heutige Arbeitstag, wenn ich alles zusammenzähle?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Bevor ich in die Mittagspause gehe: was ist heute noch offen und angesagt?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Kannst du mir bitte meinen Tag von früh bis spät vorlesen?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was brauch ich heut im Kopf, damit nichts durchrutscht?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Tagesbriefing bitte, aber ohne dass ich nach Einzelheiten fragen muss",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Hab ich heute überhaupt Luft zum Atmen, oder ist alles zugestellt?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Gib mir den Stand von heute, alles was mich betrifft.",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was kommt heut auf mich zu, egal ob Kalender, Aufgabe oder Mail?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Wie schaut's bei mir heut aus, im ganzen Büro gesehen?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Ich will nur wissen, was heute so los ist, nichts Bestimmtes.",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Mein heutiger Überblick, kurz und für Eilige",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was isch hüt bi mir alles am Laufe, vo allem es bitzeli?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Erzähl mal, was der Tag für mich bereithält.",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Sag mir kurz, ob ich heute was Wichtiges verpasse.",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was ist heute zu tun, zu besuchen und zu lesen?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Tag im Überblick, bitte ganz allgemein",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Ist heut viel zu erledigen, wenn man alles nimmt, was bei mir ansteht?",
+   "expected_intent": "daily_agenda",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Welche Termine habe ich morgen Vormittag?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Muss ich morgen früh irgendwo hin?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Sind morgen Besprechungen mit externen Gästen eingetragen?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was steht morgen im Kalender, ich plane gerade meine Fahrt.",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Hab ich morgen um zehn schon was vor?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Morgen Termine, bitte nur die mit Uhrzeit.",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Is morgn a Besichtigung ausg'macht?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Wat staht morgen för Verabredungen in mienen Kalenner?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Wann geht's morgen los, was den ersten Termin angeht?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Muss ich morgen den Besuch beim Steuerberater wahrnehmen, steht der drin?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Zeig mir bitte alles, wo ich morgen anwesend sein muss.",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Gibt es morgen eine Kollision im Kalender?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Wie viele Termine hab ich morgen?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "morgen kalender",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Hani morn Nomitag e Sitzig?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was ist morgen Nachmittag fest eingeplant?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Welche Verabredungen kommen morgen auf mich zu, falls überhaupt welche?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Ist der Termin mit Frau Brunner morgen eigentlich noch drin?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Wo muss ich morgen um halb drei sein?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Sag mir die morgigen Meetings und wer dabei ist.",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Hab ich morgen einen Kundentermin außer Haus?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Wie lang geht mein letzter Termin morgen?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Steht morgen was im Terminkalender, das ich vorbereiten muss?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Muss i morgn zu am Termin, des i vergessen hob?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Welche Aufgaben sind bei mir überfällig?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was hätte ich schon längst erledigen sollen?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Zeig mir bitte die Aufgaben, bei denen die Frist abgelaufen ist.",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Bin ich mit irgendwas im Rückstand?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was liegt bei mir seit letzter Woche rum und ist längst fällig?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Hab i Aufgaben, de scho lang hätten fertig sei solle?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Wat is bi mi överfällig?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Liste meine versäumten Aufgaben auf.",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Welche To-dos hab ich verschlampt?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "überfällige aufgaben",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Gibt es etwas, was ich schon vor Tagen hätte abgeben müssen?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Wo bin ich mit dem Datum schon drüber?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Welche Fristen habe ich gerissen?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was ist überfällig, und zwar nur Aufgaben, keine Termine?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Hani Uufgabe, wo scho abgloffe sin?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was brennt bei mir an, weil die Frist rum ist?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Sag mir, was ich hinterherhinke.",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Gibt es versäumte Aufgaben aus dem Vormonat?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was ist mir durchgegangen und hätte schon erledigt sein müssen?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Welche Aufgaben haben ihr Fälligkeitsdatum überschritten?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Ich glaub, ich hab was vergessen abzuarbeiten, was ist überfällig?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Hab ich Aufgaben mit abgelaufener Frist, die ich noch nicht angefasst hab?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Zeig mir alles, was eigentlich gestern fertig sein sollte.",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was ist bei mir in Verzug geraten?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Welche Aufgaben sind noch nicht erledigt?",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Zeig mir meine offenen To-dos, egal wann sie fällig sind.",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was steht noch auf meiner Liste?",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Wie viele Aufgaben habe ich noch offen?",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Gib mir alle unerledigten Aufgaben.",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "offene aufgaben bitte",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Wat hett ick noch to doon?",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was muss ich noch abarbeiten, ohne Rücksicht auf Fristen?",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Welche To-dos sind noch aktiv?",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Hab i no Aufgaben offa?",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Liste mir bitte auf, was noch zu erledigen ist.",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was ist von meiner Aufgabenliste noch übrig?",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Gibt es Aufgaben, die ich noch nicht abgehakt habe?",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Ich möchte alle meine laufenden Aufgaben sehen.",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was hängt bei mir noch an Arbeit?",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Welche Aufgaben warten noch auf mich?",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Zeig die nicht abgeschlossenen Aufgaben, sortiert nach Fälligkeit.",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Hani no offeni Ufgabe?",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Bin ich mit meiner Liste durch, oder fehlt noch was?",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Welche Dinge muss ich noch angehen?",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Meine Aufgaben, die noch nicht fertig sind",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was ist bei mir noch auf Wiedervorlage und nicht erledigt?",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Wo stehen Haken noch aus bei meinen To-dos?",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was bleibt noch zu tun?",
+   "expected_intent": "tasks_open",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Hab ich neue E-Mails?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Gibt es ungelesene Nachrichten in meinem Posteingang?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Wie viele Mails habe ich noch nicht gelesen?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Zeig mir die neuen Nachrichten.",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Is was Neues im Postfach?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Wat hett mi dat Postfack Niees bröcht?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "neue mails?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Sind seit heute früh Mails reingekommen, die ich noch nicht kenne?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was ist an Post eingetroffen, seit ich zuletzt nachgesehen habe?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Liegen ungelesene Mails von Kunden an?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Hot mer jemand gschriebe, wo i no it glese hob?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Welche E-Mails sind noch ungeöffnet?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Ist schon wieder was im Posteingang gelandet?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Gib mir bitte die Zahl der ungelesenen Nachrichten.",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Hat mir wer eine Mail geschickt, die ich übersehen habe?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Sag mir, ob frische Post da ist.",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Was für Mails sind neu und noch unberührt?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Is a neue Nachricht do?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Zeig mir bitte nur die Mails, die ich noch nicht gelesen habe.",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Hat sich im Mailfach was getan?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Habe ich ungelesene E-Mails, die dringend aussehen?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Post für mich, die noch nicht geöffnet wurde?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Wie viel Neues wartet in meinem Postfach?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Ungelesene Mails seit gestern Abend?",
+   "expected_intent": "emails_unread",
+   "origin": "round 6 (written 04.12.2026)"
+  }
+ ]
+}

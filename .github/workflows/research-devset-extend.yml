@@ -1,0 +1,57 @@
+name: Research devset v2
+
+# Extends the research development set (tools/research_devset_extend.py): v1 stays unchanged, v2 adds the sentences
+# for the intents that were short, checked for meaning against everything known with the model of Holdout semantic.
+# CPU only, no secrets, no GPU. The set and its report (numbers only) are committed to main. The file names are
+# outside data/holdout_*.json, so the loop's rule fingerprint does not change.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: research-devset-extend
+  cancel-in-progress: false
+
+jobs:
+  extend:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/semantic-requirements.txt
+
+      - name: Install the sentence model's runtime
+        run: pip install -r tools/semantic-requirements.txt
+
+      - name: Extend the set
+        id: build
+        run: |
+          set +e
+          python tools/research_devset_extend.py --out data/devset_c2_v2.json --report devset_v2_report.json
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          python -c "import json; r = json.load(open('devset_v2_report.json')); print('## Research devset v2'); print(); print('\`\`\`'); print(json.dumps(r, indent=1)); print('\`\`\`')" >> "$GITHUB_STEP_SUMMARY"
+          [ "$code" -le 3 ] || exit "$code"
+
+      - name: Commit the set and the report to main
+        run: |
+          set -euo pipefail
+          mkdir -p research/results
+          cp devset_v2_report.json research/results/EXP-100_devset_v2_report.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/devset_c2_v2.json research/results/EXP-100_devset_v2_report.json
+          git commit -m "Research devset v2 (run $GITHUB_RUN_ID): tools/research_devset_extend.py, complete=$([ "${{ steps.build.outputs.code }}" = 0 ] && echo true || echo false)"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
