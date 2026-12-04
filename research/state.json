@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 72,
+ "rev": 73,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-331-micromoe-gguf-parity-greedy-next",
-  "lease": "0f2e8a1b7f0b",
-  "kind": "cpu_tool",
+  "task": "T-328-bitnetcpp-ternary-2b-modeldir",
+  "lease": "01d1d52ccbab",
+  "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-04T17:04:09Z",
-  "expires_at": "2026-12-04T18:09:09Z",
+  "claimed_at": "2026-12-04T17:09:07Z",
+  "expires_at": "2026-12-04T18:59:07Z",
   "run_id": null
  },
  "tasks": {
@@ -184,7 +184,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
+   "reason": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
    "not_before": null
   },
   "T-302-sequence-distillation": {
@@ -202,7 +202,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
+   "reason": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
    "not_before": null
   },
   "T-203-dora-1.5b": {
@@ -211,7 +211,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
+   "reason": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
    "not_before": null
   },
   "T-301-micromoe-upcycling": {
@@ -594,16 +594,19 @@
    "failure_class": null
   },
   "T-331-micromoe-gguf-parity-greedy-next": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47382964492",
+   "result": [
+    "EXP-007_micromoe-gguf-parity-greedy-next_47382964492.json"
+   ],
    "reason": null,
-   "not_before": null
+   "not_before": null,
+   "failure_class": null
   },
   "T-328-bitnetcpp-ternary-2b-modeldir": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -616,31 +619,31 @@
   "total": 1800.0,
   "used": 960.8209,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T17:04:09Z",
+  "checked_at": "2026-12-04T17:09:07Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T17:04:09Z",
- "last_heartbeat_commit": "2026-12-04T17:04:09Z",
+ "last_heartbeat": "2026-12-04T17:09:07Z",
+ "last_heartbeat_commit": "2026-12-04T17:09:07Z",
  "last_benchmark": {
-  "task": "T-329-micromoe-smoke-profile",
-  "run": "47382731618",
-  "at": "2026-12-04T17:04:09Z",
+  "task": "T-331-micromoe-gguf-parity-greedy-next",
+  "run": "47382964492",
+  "at": "2026-12-04T17:09:07Z",
   "labels": [
-   "micromoe-smoke-profile"
+   "micromoe-gguf-parity-greedy-next"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "81505eed8d32d919caa9e9b86912ba41f083f7ea19217ee54b4b79d1f758d6da",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "ffca275fee56ad4660693748e8472b218498ae32"
+  "code_commit": "98fc38f7f9902f7cbe5e16c48fa0c00b04a98b9e"
  },
  "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-331-micromoe-gguf-parity-greedy-next",
+  "task": "T-328-bitnetcpp-ternary-2b-modeldir",
   "reason": "claimed",
-  "at": "2026-12-04T17:04:09Z"
+  "at": "2026-12-04T17:09:07Z"
  },
  "last_error": {
   "task": "T-101-apertus-8b",
@@ -751,26 +754,35 @@
   "T-101-qwen3.5-0.8b": "waits until 2026-12-05T09:20:07Z (locked)",
   "T-101-smollm3-3b": "waits until 2026-12-05T09:21:10Z (locked)",
   "T-302-sequence-distillation": "waits for T-304-micromoe-selftest",
-  "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)"
+  "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)",
+  "T-301-micromoe-upcycling": "waits for T-304-micromoe-selftest",
+  "T-101-bitnet-2b": "waits until 2026-12-05T07:18:47Z (locked)",
+  "T-103-bitnet-2b-next": "waits until 2026-12-05T10:35:26Z (locked)",
+  "T-201-lora-reference-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
+  "T-202-rslora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
+  "T-203-dora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
    "free_min": 139.17909999999995,
-   "checked": "2026-12-04T17:04:09Z"
+   "checked": "2026-12-04T17:09:07Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T17:04:09Z"
+   "checked": "2026-12-04T17:09:07Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T17:04:09Z"
+   "checked": "2026-12-04T17:09:07Z"
   }
  },
  "notebooks": [
+  "T-201-lora-reference-1.5b",
+  "T-202-rslora-1.5b",
+  "T-203-dora-1.5b",
   "T-205-lora-reference-0.5b"
  ],
  "data_quality": {
