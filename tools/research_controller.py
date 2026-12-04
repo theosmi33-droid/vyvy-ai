@@ -327,7 +327,7 @@ def worker_inputs(task: dict, lease: str, attempt: int = 1) -> dict:
     return {"task": task["id"], "lease": lease, "exp": task["exp"], "label": p["label"], "repo": p.get("repo", "-/-"),
             "files": ",".join(p.get("files", [])), "bench": "true" if p.get("bench", True) else "false", "sample": str(p.get("sample", 0)),
             "threads": str(p.get("threads", 4)), "selftest": p.get("selftest", ""), "tool": p.get("tool", "gguf"),
-            "runtime": p.get("runtime", "pinned"), "attempt": str(attempt)}
+            "runtime": p.get("runtime", "pinned"), "data": p.get("data", "data/holdout_dev_c2.json"), "attempt": str(attempt)}
 
 
 def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: dict[str, dict], quota: dict | None,

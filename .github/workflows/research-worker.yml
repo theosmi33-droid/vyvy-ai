@@ -56,6 +56,10 @@ on:
         description: "Inference runtime: pinned (requirements.txt, the product's) or next (research/requirements-runtime-next.txt, a candidate)"
         type: string
         default: "pinned"
+      data:
+        description: "Development set: data/holdout_dev_c2.json (version 1, 245 questions) or data/devset_c2_v2.json (version 2, 280 questions); results of the two versions are never ranked together"
+        type: string
+        default: "data/holdout_dev_c2.json"
       attempt:
         description: Attempt number of the task (written by the controller)
         type: string
@@ -88,7 +92,7 @@ jobs:
       ATTEMPT: ${{ inputs.attempt }}
       TOOL: ${{ inputs.tool }}
       RUNTIME: ${{ inputs.runtime }}
-      DATA: data/holdout_dev_c2.json
+      DATA: ${{ inputs.data }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -110,6 +114,7 @@ jobs:
           [[ "$SELFTEST" =~ ^(|ok|fail|interrupt|interrupt-once)$ ]] || { echo "invalid selftest" >&2; exit 1; }
           [[ "$TOOL" =~ ^(gguf|tokenizers|micromoe-selftest|micromoe-smoke-structure|micromoe-smoke-learning|micromoe-smoke-distill|micromoe-gguf-parity)$ ]] || { echo "invalid tool" >&2; exit 1; }
           [[ "$RUNTIME" =~ ^(pinned|next)$ ]] || { echo "invalid runtime" >&2; exit 1; }
+          [[ "$DATA" =~ ^data/(holdout_dev_c2|devset_c2_v2)\.json$ ]] || { echo "invalid development set" >&2; exit 1; }
           if [ -z "$SELFTEST" ] && [ "$TOOL" = gguf ]; then
             [[ "$REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || { echo "invalid repository" >&2; exit 1; }
             [[ "$FILES" =~ ^[A-Za-z0-9._,/-]+$ ]] || { echo "invalid file list" >&2; exit 1; }
@@ -187,6 +192,9 @@ jobs:
                 try "cell-$name" python tools/client_cell.py summary --platform "hosted runner" --model "$name" --cpus "$THREADS" \
                   --limit-gb 0 --limited --result client.json --time time.txt --exit exit.txt --out cell.json || ok=0
               fi
+              # the answer to every question, so two runs can be compared pairwise later (a count cannot say which questions differ)
+              [ -f client.json ] && python tools/research_predictions.py extract --json client.json --label "$name" --run "$GITHUB_RUN_ID" \
+                --data "$DATA" --out "out/pred/${name}_${GITHUB_RUN_ID}.json" || true
               # the architecture named in the file and whether this runtime loads it: one line, the reason in plain words
               python -m vsae.runtime.compat "$path" >> "$GITHUB_STEP_SUMMARY" 2>&1 || true
               try "speed-$name" python tools/research_speed.py --model "$path" --threads "$THREADS" --out "speed_$name.json" || ok=0
@@ -243,9 +251,10 @@ jobs:
           ls out/*.json >/dev/null 2>&1 || exit 0
           mkdir -p research/results
           cp out/*.json research/results/
+          if ls out/pred/*.json >/dev/null 2>&1; then mkdir -p research/predictions; cp out/pred/*.json research/predictions/; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add research/results
+          git add research/results research/predictions 2>/dev/null || git add research/results
           git commit -m "Research worker ${TASK} (run $GITHUB_RUN_ID), numbers only"
           for attempt in 1 2 3 4 5; do
             git pull --rebase origin main && git push origin HEAD:main && exit 0

@@ -796,6 +796,102 @@
     "runtime": "next"
    },
    "note": "Export of a tiny random MicroMoE (full and delta experts, all layers and every other layer) as a GGUF of architecture llama with experts (Mixtral layout; delta experts materialised; query/key rows permuted for the interleaved rope) and comparison of the logits of every position with PyTorch in llama-cpp-python. Tests the arithmetic of the export path, not language ability. Pinned track = the product runtime 0.3.16."
+  },
+  {
+   "id": "T-313-v2-ministral-3b-q4km",
+   "exp": "EXP-101",
+   "priority": 2,
+   "kind": "cpu_bench",
+   "models": [
+    "ministral-3b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 120,
+   "params": {
+    "label": "v2-ministral-3b",
+    "repo": "unsloth/Ministral-3-3B-Instruct-2512-GGUF",
+    "files": [
+     "Ministral-3-3B-Instruct-2512-Q4_K_M.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "next",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "development set v2 (280 questions) with the answer to every question kept (research/predictions), for paired comparison; runtime 0.3.38"
+  },
+  {
+   "id": "T-314-v2-ministral-3b-iq4xs",
+   "exp": "EXP-101",
+   "priority": 2,
+   "kind": "cpu_bench",
+   "models": [
+    "ministral-3b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 120,
+   "params": {
+    "label": "v2-ministral-3b",
+    "repo": "bartowski/mistralai_Ministral-3-3B-Instruct-2512-GGUF",
+    "files": [
+     "mistralai_Ministral-3-3B-Instruct-2512-IQ4_XS.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "next",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "IQ4_XS scored 81.6 % on v1 at 1868 MB; same question set v2 with predictions"
+  },
+  {
+   "id": "T-315-v2-qwen2.5-1.5b-q6k-next",
+   "exp": "EXP-101",
+   "priority": 2,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen2.5-1.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 120,
+   "params": {
+    "label": "v2-qwen1.5b-next",
+    "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "files": [
+     "qwen2.5-1.5b-instruct-q6_k.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "next",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "control on the candidate runtime, v2, predictions"
+  },
+  {
+   "id": "T-316-v2-qwen2.5-1.5b-q6k-pinned",
+   "exp": "EXP-101",
+   "priority": 2,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen2.5-1.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 120,
+   "params": {
+    "label": "v2-qwen1.5b-pinned",
+    "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "files": [
+     "qwen2.5-1.5b-instruct-q6_k.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "pinned",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "the product's current model on the product runtime 0.3.16, v2, predictions; the baseline every challenger is compared with"
   }
  ]
 }
