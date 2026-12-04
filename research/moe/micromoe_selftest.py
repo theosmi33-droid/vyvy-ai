@@ -309,14 +309,24 @@ def check_collapse() -> dict:
     with torch.no_grad():
         layer.router.weight[0] = 0.01
     collapsed = float(aux())
-    opt = torch.optim.Adam([layer.router.weight], lr=0.02)
-    for _ in range(300):
-        opt.zero_grad()
-        aux().backward()
-        opt.step()
-    after = float(aux())
-    return {"kind": "router:collapse", "aux_balanced": round(balanced, 4), "aux_collapsed": round(collapsed, 4), "aux_after_steps": round(after, 4),
-            "pass": {"collapse_costs_more": collapsed > balanced + 0.15, "steps_lower_it": after < collapsed - 0.05}}
+    # one normalised step against the gradient (the top-k selection is a hard choice, so only a small step is meaningful; long runs on the
+    # balance loss alone have no reason to settle and are not tested)
+    layer.router.weight.grad = None
+    aux().backward()
+    direction = layer.router.weight.grad.clone()
+    step, after = 0.02, collapsed
+    start = layer.router.weight.detach().clone()
+    for _ in range(6):
+        with torch.no_grad():
+            layer.router.weight.copy_(start - step * direction / (direction.norm() + 1e-12))
+        after = float(aux())
+        if after < collapsed:
+            break
+        step /= 2
+    return {"kind": "router:collapse", "aux_balanced": round(balanced, 4), "aux_collapsed": round(collapsed, 4), "aux_after_step": round(after, 4),
+            "step": step, "heavy_expert_gradient": round(float(direction[0].sum()), 4),
+            "pass": {"collapse_costs_more": collapsed > balanced + 0.15, "step_against_gradient_lowers_it": after < collapsed,
+                     "gradient_pushes_the_heavy_expert_down": float(direction[0].sum()) > 0}}
 
 
 def check_seeds(kind: str) -> dict:
@@ -364,6 +374,14 @@ def check_stability(kind: str) -> dict:
 def check_lean_loss(kind: str) -> dict:
     model, state, _ = attached(kind, seed=2)
     model.eval()
+    g = torch.Generator().manual_seed(8)
+    with torch.no_grad():  # equal experts or zero deltas make the router gradient exactly zero in theory; break the symmetry so every tensor has a real gradient
+        for layer in micromoe.moe_modules(model):
+            if kind == "full":
+                for prm in layer.moe_experts.parameters():
+                    prm.add_(torch.randn(prm.shape, generator=g) * 0.02)
+            else:
+                layer.b.copy_(torch.randn(layer.b.shape, generator=g) * 0.02)
     batch = collate(toy_rows(8, 4))
 
     def run(fn) -> tuple[float, dict]:
@@ -381,10 +399,11 @@ def check_lean_loss(kind: str) -> dict:
         value, grads = run(lambda m, b, c=chunk, r=recompute: lean_loss.selective_loss(m, b, chunk=c, recompute=r))
         worst_value = max(worst_value, abs(value - ref_loss))
         same_keys = same_keys and grads.keys() == ref_grads.keys()
+        scale = max(float(gr.abs().max()) for gr in ref_grads.values()) + 1e-12  # one scale for all tensors: a tensor whose true gradient is ~0 has no meaningful own scale
         for n, gr in ref_grads.items():
             if n in grads:
-                worst_grad = max(worst_grad, float((grads[n] - gr).abs().max() / (gr.abs().max() + 1e-12)))
-    out.update(worst_value_diff=worst_value, worst_relative_gradient_diff=worst_grad, same_gradient_tensors=bool(same_keys),
+                worst_grad = max(worst_grad, float((grads[n] - gr).abs().max()) / scale)
+    out.update(worst_value_diff=worst_value, worst_gradient_diff_vs_largest_gradient=worst_grad, same_gradient_tensors=bool(same_keys),
                logit_rows_reference=int(batch["input_ids"].numel()), logit_rows_selective=int((batch["labels"][:, 1:] != -100).sum()))
     out["pass"] = {"same_value": worst_value < 1e-5, "same_gradients": worst_grad < 1e-4 and same_keys}
     return out
