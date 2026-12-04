@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 68,
+ "rev": 69,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-324-micromoe-smoke-distill-fixedloss",
-  "lease": "44b7f9cea5e7",
-  "kind": "cpu_tool",
+  "task": "T-327-cache-parity-qwen2.5-1.5b-pinned",
+  "lease": "f552e9d970f0",
+  "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-04T16:47:08Z",
-  "expires_at": "2026-12-04T17:37:08Z",
+  "claimed_at": "2026-12-04T16:51:21Z",
+  "expires_at": "2026-12-04T18:11:21Z",
   "run_id": null
  },
  "tasks": {
@@ -558,16 +558,19 @@
    "failure_class": null
   },
   "T-324-micromoe-smoke-distill-fixedloss": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47379869576",
+   "result": [
+    "EXP-007_micromoe-smoke-distill-fixedloss_47379869576.json"
+   ],
    "reason": null,
-   "not_before": null
+   "not_before": null,
+   "failure_class": null
   },
   "T-327-cache-parity-qwen2.5-1.5b-pinned": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -607,31 +610,31 @@
   "total": 1800.0,
   "used": 960.8209,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T16:47:08Z",
+  "checked_at": "2026-12-04T16:51:21Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T16:47:08Z",
- "last_heartbeat_commit": "2026-12-04T16:47:08Z",
+ "last_heartbeat": "2026-12-04T16:51:21Z",
+ "last_heartbeat_commit": "2026-12-04T16:51:21Z",
  "last_benchmark": {
-  "task": "T-330-micromoe-gguf-parity-greedy-pinned",
-  "run": "47379623210",
-  "at": "2026-12-04T16:47:08Z",
+  "task": "T-324-micromoe-smoke-distill-fixedloss",
+  "run": "47379869576",
+  "at": "2026-12-04T16:51:21Z",
   "labels": [
-   "micromoe-gguf-parity-greedy-pinned"
+   "micromoe-smoke-distill-fixedloss"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "81505eed8d32d919caa9e9b86912ba41f083f7ea19217ee54b4b79d1f758d6da",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "20d1bdc5af8ecd435be3218ce89597068156060c"
+  "code_commit": "708fc9c19d34b3c39e42f57dd92ef793992fb4cf"
  },
  "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-324-micromoe-smoke-distill-fixedloss",
+  "task": "T-327-cache-parity-qwen2.5-1.5b-pinned",
   "reason": "claimed",
-  "at": "2026-12-04T16:47:08Z"
+  "at": "2026-12-04T16:51:21Z"
  },
  "last_error": {
   "task": "T-101-apertus-8b",
@@ -748,17 +751,17 @@
   "kaggle": {
    "available": "busy",
    "free_min": 139.17909999999995,
-   "checked": "2026-12-04T16:47:08Z"
+   "checked": "2026-12-04T16:51:21Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T16:47:08Z"
+   "checked": "2026-12-04T16:51:21Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T16:47:08Z"
+   "checked": "2026-12-04T16:51:21Z"
   }
  },
  "notebooks": [
