@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 22,
+ "rev": 23,
  "mode": "auto",
  "champion": {
   "label": "qwen2.5-1.5b-q6_k",
@@ -17,12 +17,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-101-ministral-3b",
-  "lease": "77f4c937404e",
+  "task": "T-101-qwen3.5-0.8b",
+  "lease": "e0ef814466bc",
   "kind": "cpu_bench",
   "attempt": 3,
-  "claimed_at": "2026-12-04T09:18:03Z",
-  "expires_at": "2026-12-04T11:38:03Z",
+  "claimed_at": "2026-12-04T09:19:03Z",
+  "expires_at": "2026-12-04T11:39:03Z",
   "run_id": null
  },
  "tasks": {
@@ -111,21 +111,21 @@
    "not_before": null
   },
   "T-101-ministral-3b": {
-   "status": "active",
-   "attempts": 2,
-   "last_error": "run 47289558224 ended failure",
-   "run_id": "47289558224",
+   "status": "locked",
+   "attempts": 3,
+   "last_error": "run 47305265909 ended failure",
+   "run_id": "47305265909",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-04T08:30:03Z"
+   "reason": "waits until 2026-12-05T09:19:03Z (locked)",
+   "not_before": "2026-12-05T09:19:03Z"
   },
   "T-101-qwen3.5-0.8b": {
-   "status": "retry",
+   "status": "active",
    "attempts": 2,
    "last_error": "run 47289709226 ended failure",
    "run_id": "47289709226",
    "result": null,
-   "reason": "waits until 2026-12-04T08:30:56Z (retry)",
+   "reason": null,
    "not_before": "2026-12-04T08:30:56Z"
   },
   "T-101-smollm3-3b": {
@@ -276,14 +276,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 556.0563670166666,
+  "used": 557.0675565166667,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T09:18:03Z",
+  "checked_at": "2026-12-04T09:19:03Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T09:18:03Z",
- "last_heartbeat_commit": "2026-12-04T09:18:03Z",
+ "last_heartbeat": "2026-12-04T09:19:03Z",
+ "last_heartbeat_commit": "2026-12-04T09:19:03Z",
  "last_benchmark": {
   "task": "T-102-ladder-qwen2.5-0.5b",
   "run": "47288202081",
@@ -301,20 +301,20 @@
  "checksums": {
   "queue_sha256": "0d514c11d06b2a281c803f3a91bc5074897fc32d4650902ff949553f82af60ca",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "20a07fea4b8d4d14a72093392a4eb00b0c06be52"
+  "code_commit": "579fa1c2bf931e3038f363454b811e5fa5fd3bf2"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-101-ministral-3b",
+  "task": "T-101-qwen3.5-0.8b",
   "reason": "claimed",
-  "at": "2026-12-04T09:18:03Z"
+  "at": "2026-12-04T09:19:03Z"
  },
  "last_error": {
-  "task": "T-304-micromoe-selftest",
-  "error": "run 47305027145 ended failure",
-  "at": "2026-12-04T09:18:03Z"
+  "task": "T-101-ministral-3b",
+  "error": "run 47305265909 ended failure",
+  "at": "2026-12-04T09:19:03Z"
  },
- "retries_total": 12,
+ "retries_total": 13,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -327,27 +327,34 @@
    "at": "2026-12-04T07:18:47Z",
    "need": "look at the failure of T-101-bitnet-2b: run 47288090911 ended failure",
    "state": "open"
+  },
+  {
+   "task": "T-101-ministral-3b",
+   "at": "2026-12-04T09:19:03Z",
+   "need": "look at the failure of T-101-ministral-3b: run 47305265909 ended failure",
+   "state": "open"
   }
  ],
  "history": [],
  "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)"
+  "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)",
+  "T-101-ministral-3b": "waits until 2026-12-05T09:19:03Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 543.9436329833334,
-   "checked": "2026-12-04T09:18:03Z"
+   "free_min": 542.9324434833334,
+   "checked": "2026-12-04T09:19:03Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T09:18:03Z"
+   "checked": "2026-12-04T09:19:03Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T09:18:03Z"
+   "checked": "2026-12-04T09:19:03Z"
   }
  },
  "notebooks": [],
