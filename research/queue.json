@@ -979,6 +979,55 @@
     "tool": "office-ocr"
    },
    "note": "18 synthetic invoices (DE, AT, CH) rendered to page images (pdftoppm, 200 dpi) and read by Tesseract with German data; invoice fields and items scored against the truth. Best case only: clean renderings, no skew or noise."
+  },
+  {
+   "id": "T-321-native-llamacpp-speed",
+   "exp": "EXP-102",
+   "priority": 3,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen2.5-1.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 90,
+   "params": {
+    "label": "native-qwen1.5b",
+    "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "files": [
+     "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+     "qwen2.5-1.5b-instruct-q6_k.gguf"
+    ],
+    "bench": false,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "pinned",
+    "tool": "llamacpp-native"
+   },
+   "note": "llama.cpp built from the pinned commit 1579b025 on the runner and run with llama-bench (pp128, tg64, 3 repeats), then the Python wrapper (0.3.16) on the same files in the same job: does the wrapper cost speed, and what does the engine reach on this CPU. Speed only, no accuracy."
+  },
+  {
+   "id": "T-322-bitnetcpp-ternary-2b",
+   "exp": "EXP-011",
+   "priority": 4,
+   "kind": "cpu_bench",
+   "models": [
+    "bitnet-b158"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 90,
+   "params": {
+    "label": "bitnetcpp-2b",
+    "repo": "microsoft/bitnet-b1.58-2B-4T-gguf",
+    "files": [
+     "ggml-model-i2_s.gguf"
+    ],
+    "bench": false,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "pinned",
+    "tool": "bitnet-cpp"
+   },
+   "note": "The i2_s file does not load in llama-cpp-python 0.3.38 (run 47316739581: Failed to load model). bitnet.cpp (pinned commit 0b341e58) is built from source here and run with its llama-bench: does the ternary 2B model run, and at what speed on this CPU. An attempt record when a stage fails: the stage and the tail of its log."
   }
  ]
 }
