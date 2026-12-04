@@ -601,6 +601,81 @@
    "text": "Ungelesene Mails seit gestern Abend?",
    "expected_intent": "emails_unread",
    "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "text": "Welche Kundenbesuche stehen morgen an?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 7 (written 04.12.2026)"
+  },
+  {
+   "text": "Habe ich morgen Abend noch einen Termin eingetragen?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 7 (written 04.12.2026)"
+  },
+  {
+   "text": "Liste bitte meine Verabredungen für den morgigen Tag auf.",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 7 (written 04.12.2026)"
+  },
+  {
+   "text": "Wer kommt morgen zu Besuch laut Kalender?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 7 (written 04.12.2026)"
+  },
+  {
+   "text": "Ist morgen um 9 Uhr der Raum für die Teamrunde gebucht und im Kalender?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 7 (written 04.12.2026)"
+  },
+  {
+   "text": "Wie früh beginnt morgen mein erster Kalendereintrag?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 7 (written 04.12.2026)"
+  },
+  {
+   "text": "Gibt es morgen Außentermine, für die ich früher losmuss?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 7 (written 04.12.2026)"
+  },
+  {
+   "text": "Was liegt morgen terminlich an, bevor das Wochenende beginnt?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 7 (written 04.12.2026)"
+  },
+  {
+   "text": "Sind morgen Mittag Termine eingetragen oder ist die Pause frei?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 7 (written 04.12.2026)"
+  },
+  {
+   "text": "Kannst du mir den Kalender für morgen vorlesen?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 7 (written 04.12.2026)"
+  },
+  {
+   "text": "Terminübersicht für morgen, bitte nur die Gespräche mit Kunden.",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 7 (written 04.12.2026)"
+  },
+  {
+   "text": "Hab ich morgen zwischen zwei und vier Zeit oder steht da ein Termin?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 7 (written 04.12.2026)"
+  },
+  {
+   "text": "Welche Besprechungen laufen morgen online?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 7 (written 04.12.2026)"
+  },
+  {
+   "text": "Morgen irgendwelche Arzttermine oder Behördengänge im Kalender?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 7 (written 04.12.2026)"
+  },
+  {
+   "text": "Steht für morgen ein Telefontermin mit der Bank drin?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 7 (written 04.12.2026)"
   }
  ]
 }
