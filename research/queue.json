@@ -1128,6 +1128,30 @@
     "tool": "cache-parity"
    },
    "note": "Same on the product runtime 0.3.16 (the product must not depend on the candidate)."
+  },
+  {
+   "id": "T-328-bitnetcpp-ternary-2b-modeldir",
+   "exp": "EXP-011",
+   "priority": 4,
+   "kind": "cpu_bench",
+   "models": [
+    "bitnet-b158"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 90,
+   "params": {
+    "label": "bitnetcpp-2b-md",
+    "repo": "microsoft/bitnet-b1.58-2B-4T-gguf",
+    "files": [
+     "ggml-model-i2_s.gguf"
+    ],
+    "bench": false,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "pinned",
+    "tool": "bitnet-cpp"
+   },
+   "note": "Second attempt, new task id because the step changed: setup_env.py of bitnet.cpp chooses the kernel parameters from the NAME of the model directory; T-322 passed the directory 'models' and stopped in gen_code (NotImplementedError, run 47351048805). The file now sits in models/BitNet-b1.58-2B-4T/ggml-model-i2_s.gguf. Same pinned commit, same question: does the ternary 2B model run on bitnet.cpp, and at what speed on this runner CPU."
   }
  ]
 }

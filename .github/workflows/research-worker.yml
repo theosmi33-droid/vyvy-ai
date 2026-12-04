@@ -340,7 +340,9 @@ jobs:
           pip install -q huggingface_hub==0.36.2 > logs/bitnet-$stage.log 2>&1 && python tools/research_fetch.py --repo "$REPO" --file "$FILES" --out models --meta meta.json >> logs/bitnet-$stage.log 2>&1 || fail
           path=$(python -c "import json; print(json.load(open('meta.json'))['path'])")
           stage=setup-env
-          ( cd native/BitNet && python setup_env.py -md "$(dirname "../../$path")" -q i2_s ) > logs/bitnet-$stage.log 2>&1 || fail
+          # setup_env.py picks its kernel parameters from the NAME of the model directory (T-322: directory "models" ended in NotImplementedError)
+          mkdir -p models/BitNet-b1.58-2B-4T && cp "$path" models/BitNet-b1.58-2B-4T/ggml-model-i2_s.gguf && path=models/BitNet-b1.58-2B-4T/ggml-model-i2_s.gguf
+          ( cd native/BitNet && python setup_env.py -md ../../models/BitNet-b1.58-2B-4T -q i2_s ) > logs/bitnet-$stage.log 2>&1 || fail
           stage=bench
           bench=$(find native/BitNet/build -name llama-bench -type f | head -1)
           [ -n "$bench" ] && "$bench" -m "$path" -p 128 -n 64 -t "$THREADS" -r 3 -o json > bench.json 2> logs/bitnet-$stage.log || fail

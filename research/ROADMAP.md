@@ -58,7 +58,7 @@ on CPU (the exported file loads and matches PyTorch on a random tiny model, see 
 | GGUF export of the MicroMoE, architecture `llama` with experts, stock llama.cpp against PyTorch (float32, random tiny model, 4 cases: full and delta, all layers and every other layer) | loads in 0.3.16 and 0.3.38; largest logit difference 5.1e-4 absolute (0.09 % of the largest logit), same arg-max token at every position, in all four cases on both runtimes. No language measurement; the delta advantage is not kept in this file | T-311, T-312 |
 | OCR round trip, 18 synthetic invoices (de-DE, de-AT, de-CH), clean renderings | every field and item exact, mean word confidence 94.1, 0.5 s per page. Best case only: no photograph, no skew, no stamp | T-320 |
 | Native llama.cpp (commit 1579b025) against the Python wrapper, Qwen2.5-1.5B on a 4-thread runner | llama-bench Q6_K: 30.8 tokens/s generation; Q4_K_M: 39.1; wrapper values in the result files of the same run | T-321 |
-| bitnet.cpp | setup stops in `setup_env.py` (`gen_code`, NotImplementedError) before any build: no measurement | T-322 |
+| bitnet.cpp | setup stops in `setup_env.py` (`gen_code`, NotImplementedError) before any build: no measurement. Cause read in the source at the pinned commit: the kernel parameters are chosen from the NAME of the model directory, the worker passed `models`; repeated as T-328 with the directory `BitNet-b1.58-2B-4T` | T-322, T-328 |
 
 ## Milestones (each task belongs to at least one; nothing is marked done without its evidence)
 
