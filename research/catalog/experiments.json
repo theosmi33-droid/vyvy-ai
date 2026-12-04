@@ -473,6 +473,27 @@
    "result_ref": null,
    "conclusion": null,
    "next": null
+  },
+  {
+   "id": "EXP-013",
+   "title": "Office chain through a scan: OCR round trip on synthetic invoices",
+   "hypothesis": "Tesseract (German data) on clean renderings of the synthetic invoices keeps every invoice field and item exactly; the cost of the OCR step on the best case is measured, and real scans can only be worse.",
+   "reference_model": "qwen2.5-1.5b",
+   "techniques": [],
+   "phase": 3,
+   "where": "cpu-actions",
+   "est_gpu_minutes": 0,
+   "max_minutes": 30,
+   "abort_criteria": "a recogniser or rasteriser is missing on the runner",
+   "depends_on": [],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
   }
  ]
 }

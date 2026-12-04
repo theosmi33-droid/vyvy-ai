@@ -965,6 +965,20 @@
     "data": "data/devset_c2_v2.json"
    },
    "note": "The same comparison of decision rules for Ministral-3-3B IQ4_XS on the candidate runtime."
+  },
+  {
+   "id": "T-320-office-ocr-roundtrip",
+   "exp": "EXP-013",
+   "priority": 2,
+   "kind": "cpu_tool",
+   "models": [],
+   "max_attempts": 2,
+   "max_minutes": 30,
+   "params": {
+    "label": "office-ocr-roundtrip",
+    "tool": "office-ocr"
+   },
+   "note": "18 synthetic invoices (DE, AT, CH) rendered to page images (pdftoppm, 200 dpi) and read by Tesseract with German data; invoice fields and items scored against the truth. Best case only: clean renderings, no skew or noise."
   }
  ]
 }
