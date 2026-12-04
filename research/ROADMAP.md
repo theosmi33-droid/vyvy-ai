@@ -68,7 +68,7 @@ on CPU (the exported file loads and matches PyTorch on a random tiny model, see 
 | M2 | MicroMoE self-tests complete | structure and learning stages passed; distillation stage reran its check as T-324; T-304 (combined) unlocks 05.12.2026 09:32Z | result files EXP-007 | T-304, T-308, T-309, T-310, T-323, T-324 |
 | M3 | First trained MicroMoE | not started (data gate) | none | T-205, T-301, T-306, T-302 |
 | M4 | PyTorch inference of a trained MicroMoE | missing | none | after M3 |
-| M5 | Mathematically verified GGUF export | partly: random tiny model matches within 5.1e-4 on two runtimes; a trained model with a real tokenizer, chat template, multi-token generation is missing | EXP-007 parity files | T-311, T-312 |
+| M5 | Mathematically verified GGUF export | partly: random tiny model matches within 5.1e-4 on two runtimes; a trained model with a real tokenizer, chat template and special tokens is missing; ten-token greedy generation is added to the check (T-330, T-331) | EXP-007 parity files | T-311, T-312 |
 | M6 | Native compressed delta-MoE inference | missing (only the materialised reference exists) | none | design in this file below |
 | M7 | Comparison against dense SLM and European references | partial: Ministral, Apertus, SmolLM3, EuroLLM (decision step fails), Qwen controls measured; the MicroMoE is missing | v1 and v2 result files, paired comparisons | T-101, T-103, T-313..T-319 |
 | M8 | Progress towards 30 tokens/s | not measured on an office PC; runner values only (Qwen2.5-1.5B 25 to 30 tokens/s generation, Qwen3.5-0.8B 37 to 49, Ministral 9 to 18) | RUNTIME_MATRIX.md | T-321 |

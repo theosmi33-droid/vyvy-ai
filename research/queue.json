@@ -1166,6 +1166,36 @@
     "tool": "micromoe-smoke-profile"
    },
    "note": "What really runs: matmul calls of one MoE layer counted by the torch profiler (not by a FLOP formula) for 2 and for 4 experts that get tokens, experts without tokens never called (hooks), share of routing and dispatch in the layer's CPU time. Router and dispatch overhead are reported, memory traffic is not measured. Separate stage so a flaw in the newest check cannot hold T-304 or the training tasks back."
+  },
+  {
+   "id": "T-330-micromoe-gguf-parity-greedy-pinned",
+   "exp": "EXP-007",
+   "priority": 1,
+   "kind": "cpu_tool",
+   "models": [],
+   "max_attempts": 2,
+   "max_minutes": 45,
+   "params": {
+    "label": "micromoe-gguf-parity-greedy-pinned",
+    "tool": "micromoe-gguf-parity",
+    "runtime": "pinned"
+   },
+   "note": "T-311/T-312 compared the logits of every position; this adds ten tokens of greedy generation (PyTorch full forward against llama.cpp on its cache, same path), judged only on steps whose best and second-best logit differ by at least 0.01 (near ties are reported). New task id because the check changed. Tokenizer, chat template and special tokens of a real model are still not covered: the stand-in vocabulary is used."
+  },
+  {
+   "id": "T-331-micromoe-gguf-parity-greedy-next",
+   "exp": "EXP-007",
+   "priority": 2,
+   "kind": "cpu_tool",
+   "models": [],
+   "max_attempts": 2,
+   "max_minutes": 45,
+   "params": {
+    "label": "micromoe-gguf-parity-greedy-next",
+    "tool": "micromoe-gguf-parity",
+    "runtime": "next"
+   },
+   "note": "T-311/T-312 compared the logits of every position; this adds ten tokens of greedy generation (PyTorch full forward against llama.cpp on its cache, same path), judged only on steps whose best and second-best logit differ by at least 0.01 (near ties are reported). New task id because the check changed. Tokenizer, chat template and special tokens of a real model are still not covered: the stand-in vocabulary is used."
   }
  ]
 }

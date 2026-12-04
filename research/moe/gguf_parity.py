@@ -31,6 +31,7 @@ import micromoe_selftest as st  # noqa: E402
 
 CASES = [("full", "all"), ("delta", "all"), ("delta", "even"), ("full", "even")]
 EXPERTS, TOPK = 4, 2
+CLEAR_GAP = 1e-2
 
 
 def build(kind: str, layers: str):
@@ -80,9 +81,37 @@ def run_case(kind: str, layers: str, tmp: Path) -> dict:
         worst_abs = max(worst_abs, float(diff.max()))
         worst_rel = max(worst_rel, float(diff.max() / (abs(want).max() + 1e-9)))
         argmax_ok = argmax_ok and bool((got.argmax(-1) == want.argmax(-1)).all())
-    out.update(max_abs_diff=worst_abs, max_rel_diff=worst_rel, argmax_agrees=argmax_ok,
-               pass_={"loads": True, "logits_agree": worst_rel < 1e-3, "argmax_agrees": argmax_ok})
+    greedy = greedy_generation(model, llm, [int(t) for t in torch.randint(4, st.VOCAB, (6,), generator=g).tolist()], steps=10)
+    out.update(max_abs_diff=worst_abs, max_rel_diff=worst_rel, argmax_agrees=argmax_ok, greedy_generation=greedy,
+               pass_={"loads": True, "logits_agree": worst_rel < 1e-3, "argmax_agrees": argmax_ok, "greedy_generation_agrees": greedy["clear_decisions_agree"]})
     return out
+
+
+def greedy_generation(model, llm, prompt: list[int], steps: int) -> dict:
+    """Ten tokens of greedy generation, PyTorch (full forward each step) against llama.cpp (one token at a time on its cache), same prompt.
+    A step where PyTorch's best and second-best logit differ by less than CLEAR_GAP is a near tie that float noise may flip; it is reported, not judged."""
+    seq = list(prompt)
+    llm.reset()
+    llm.eval(seq)
+    ref, got, clear, flips, near_ties = [], [], 0, 0, 0
+    for _ in range(steps):
+        with torch.no_grad():
+            logits = model(input_ids=torch.tensor([seq])).logits[0, -1].float()
+        top2 = torch.topk(logits, 2)
+        want = int(top2.indices[0])
+        gap = float(top2.values[0] - top2.values[1])
+        have = int(llm.scores[llm.n_tokens - 1].argmax())
+        ref.append(want)
+        got.append(have)
+        if gap >= CLEAR_GAP:
+            clear += 1
+            flips += want != have
+        else:
+            near_ties += 1
+        seq.append(want)  # follow PyTorch's path in both so one flip cannot hide the next steps
+        llm.eval([want])
+    return {"steps": steps, "pytorch": ref, "llama_cpp": got, "clear_steps": clear, "near_ties": near_ties, "flips_on_clear_steps": int(flips),
+            "clear_decisions_agree": flips == 0, "clear_gap": CLEAR_GAP}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -104,7 +133,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[{kind}/{layers}] start", flush=True)
             results.append(run_case(kind, layers, Path(tmp)))
             print(json.dumps({k: v for k, v in results[-1].items() if k != "export"}), flush=True)
-    ok = all(r.get("pass_", {}).get("logits_agree") and r["pass_"]["argmax_agrees"] for r in results)
+    ok = all(r.get("pass_", {}).get("logits_agree") and r["pass_"]["argmax_agrees"] and r["pass_"].get("greedy_generation_agrees", False) for r in results)
     doc = {"experiment": a.exp, "label": a.label, "kind": "stock llama.cpp against PyTorch on an exported tiny random MicroMoE (CPU); no language measurement",
            "measured_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "workflow_run": a.run, "decision": None, "speed": None,
            "llama_cpp_python": runtime, "torch": torch.__version__, "all_passed": ok, "cases": results}
