@@ -673,6 +673,33 @@
     "runtime": "next"
    },
    "note": "control for the runtime track: the champion of 03.12.2026 (Q6_K, 57.1%, llama-cpp-python 0.3.16) measured again on 0.3.38. If the accuracy matches, results of the two tracks may share a table; if not, they may not."
+  },
+  {
+   "id": "T-108-ladder-ministral-3b-next",
+   "exp": "EXP-102",
+   "priority": 2,
+   "kind": "cpu_bench",
+   "models": [
+    "mistral-ministral"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 150,
+   "params": {
+    "label": "ladder-ministral-3b",
+    "repo": "bartowski/mistralai_Ministral-3-3B-Instruct-2512-GGUF",
+    "files": [
+     "mistralai_Ministral-3-3B-Instruct-2512-IQ3_XS.gguf",
+     "mistralai_Ministral-3-3B-Instruct-2512-IQ3_M.gguf",
+     "mistralai_Ministral-3-3B-Instruct-2512-IQ4_XS.gguf",
+     "mistralai_Ministral-3-3B-Instruct-2512-Q5_K_M.gguf",
+     "mistralai_Ministral-3-3B-Instruct-2512-Q6_K.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "next"
+   },
+   "note": "quantisation ladder of the best model so far (imatrix files by bartowski, Apache-2.0 base); the question is how small the file can get before the accuracy of Ministral 3 drops to the old champion's level; speed measured on the same runner"
   }
  ]
 }
