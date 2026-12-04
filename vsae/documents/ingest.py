@@ -9,7 +9,6 @@ Safety rules, enforced before any content is read:
 
 from __future__ import annotations
 
-import csv
 import hashlib
 import io
 import re

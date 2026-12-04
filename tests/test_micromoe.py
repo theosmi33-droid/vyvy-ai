@@ -66,3 +66,16 @@ def test_lean_loss_matches_a_plain_cross_entropy() -> None:
     assert abs(float(got) - float(want)) < 1e-6
     assert torch.allclose(h.grad, ref_grad, atol=1e-6)
     assert float(lean_loss.chunked_cross_entropy(head, h[:0], y[:0])) == 0.0
+
+
+def test_trainer_paths_point_at_the_repository_root() -> None:
+    """upcycle_moe.py lives in research/moe/: its ROOT must be the repository, or data/train and the pinned revisions are not found."""
+    import re
+
+    text = (ROOT / "research" / "moe" / "upcycle_moe.py").read_text(encoding="utf-8")
+    assert "ROOT = Path(__file__).resolve().parent.parent.parent" in text
+    for path in (ROOT / "data" / "train", ROOT / "models.json", ROOT / "research" / "catalog" / "base_revisions.json", ROOT / "runner", ROOT / "training"):
+        assert path.exists(), path
+    base = json.loads((ROOT / "research" / "catalog" / "base_revisions.json").read_text(encoding="utf-8"))
+    assert set(base["base"]) <= set(base["license"]), "every pinned research base needs a recorded licence for the model specification"
+    assert re.search(r"def write_spec", text)

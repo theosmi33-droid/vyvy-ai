@@ -24,7 +24,8 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent  # the repository root: research/moe/upcycle_moe.py
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "runner"))
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "training"))  # train_lora: data loading, prompt and route decision shared with the loop
@@ -46,6 +47,20 @@ def pinned_revision(base: str) -> str:
 
 def to_device(batch: dict, device) -> dict:
     return {k: v.to(device) for k, v in batch.items()}
+
+
+def write_spec(directory: Path, model, base: str, revision: str, name: str) -> dict:
+    """Vyvy Model Specification next to the weights (vsae/model/spec.py), checked right away. The licence of the base comes from the
+    catalogue; a base without a recorded licence gets no specification and the manifest says so."""
+    from vsae.model import spec as model_spec
+
+    licence = json.loads((ROOT / "research" / "catalog" / "base_revisions.json").read_text(encoding="utf-8")).get("license", {}).get(base)
+    if not licence:
+        return {"written": False, "reason": f"no licence recorded for {base} in research/catalog/base_revisions.json"}
+    document = model_spec.build(directory, base_config=model.config.to_dict(), base_repo=base, base_revision=revision, base_license=licence,
+                                license_id=licence, version="0.0.0-research", name=name)
+    (directory / model_spec.SPEC_FILE).write_text(json.dumps(document, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return {"written": True, "verified": model_spec.verify(directory), "spec_sha256": document["spec_sha256"]}
 
 
 def eval_loss(model, state, loader, device, loss_fn=None) -> float:
@@ -233,6 +248,7 @@ def main(argv: list[str] | None = None) -> int:
     state.collect = False
     routing = micromoe.routing_report(state)
     saved = micromoe.save(model, cfg, args.out / "micromoe", {"model": args.base, "revision": revision})
+    spec_info = write_spec(args.out / "micromoe", model, args.base, revision, args.name)
     minutes = round((time.monotonic() - t0) / 60, 1)
     manifest = {
         "name": args.name, "architecture": "vyvy-micromoe", "base": args.base, "base_revision": revision,
@@ -243,7 +259,7 @@ def main(argv: list[str] | None = None) -> int:
         "val_accuracy": val_acc, "val_misses": misses, "validation": result["history"], "stopped_at_time": result["stopped_at_time"],
         "moe": {**cfg, "router_lr": args.router_lr, "aux_weight": args.aux, "jitter": args.jitter, "seed": args.seed, "loss": args.loss},
         "parameters": {**report, "dense_base": base_params},
-        "routing": routing, "saved": saved, "minutes": minutes,
+        "routing": routing, "saved": saved, "model_spec": spec_info, "minutes": minutes,
         "distillation": ({"teacher": teacher["teacher"], "teacher_revision": teacher["teacher_revision"], "sentences": len(kd.items), "weight": args.kd_weight,
                           "temperature": args.kd_temp, "teacher_label_agreement": teacher["agreement"]["agreement"]} if kd else None),
         "export": {"gguf": False, "reason": "llama.cpp has no routed expert deltas for this architecture; a CPU speed and size figure needs an own runtime backend (research/ROADMAP.md)"},
