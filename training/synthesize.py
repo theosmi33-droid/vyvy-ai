@@ -284,12 +284,29 @@ def chat(tok, text: str) -> str:
     return tok.apply_chat_template([{"role": "user", "content": text}], tokenize=False, add_generation_prompt=True)
 
 
-def generate(model, tok, requests: list[tuple], teacher: str, per_request: int, batch: int, started: float) -> list[dict]:
+#: The Kaggle kernel of the synthesis is pushed with a 240-minute timeout (.github/workflows/synth.yml). The script wrote nothing before the end, so
+#: a round that needed longer (2026-11-28 and 2026-12-03-c00: 492 and 528 of 736 Qwen requests after 14400 s, nothing kept, about 240 GPU minutes
+#: lost each) delivered no sentence. The generation now stops by itself with this much of the budget left for the blind check and the writing.
+DEFAULT_BUDGET_MIN = 215.0
+CHECK_RESERVE_MIN = 25.0
+
+
+def batches_within(requests: list, batch: int, until: float, clock=time.time):
+    """(start, chunk) for every batch that may still start before `until` (epoch seconds); the generator ends at the first batch that may not."""
+    for start in range(0, len(requests), batch):
+        if clock() >= until:
+            return
+        yield start, requests[start:start + batch]
+
+
+def generate(model, tok, requests: list[tuple], teacher: str, per_request: int, batch: int, started: float,
+             until: float = float("inf")) -> tuple[list[dict], int]:
+    """Candidates and the number of requests that were answered (fewer than planned when the time box ended the loop)."""
     import torch
 
     out = []
-    for start in range(0, len(requests), batch):
-        chunk = requests[start:start + batch]
+    done = 0
+    for start, chunk in batches_within(requests, batch, until):
         enc = tok([chat(tok, r[2]) for r in chunk], return_tensors="pt", padding=True).to(0)
         with torch.no_grad():
             gen = model.generate(**enc, max_new_tokens=60 * per_request, do_sample=True, temperature=0.9,
@@ -297,9 +314,12 @@ def generate(model, tok, requests: list[tuple], teacher: str, per_request: int, 
         for (intent, near, _, layer), ids in zip(chunk, gen[:, enc["input_ids"].shape[1]:]):
             for it in parse_items(tok.decode(ids, skip_special_tokens=True)):
                 out.append({**it, "intent": intent, "near": near, "stratum": layer, "teacher": teacher})
-        print(f"{teacher}: {start + len(chunk)}/{len(requests)} requests, {len(out)} sentences, "
+        done = start + len(chunk)
+        print(f"{teacher}: {done}/{len(requests)} requests, {len(out)} sentences, "
               f"{time.time() - started:.0f} s", flush=True)
-    return out
+    if done < len(requests):
+        print(f"{teacher}: time box reached, {done} of {len(requests)} requests answered; the rest is not asked", flush=True)
+    return out, done
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -314,6 +334,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--round", default="", help="synthesis round, e.g. 2026-W45; also sets the seed")
     p.add_argument("--no-phi", action="store_true", help="Qwen only")
     p.add_argument("--limit", type=int, default=0, help="only this many requests per teacher (smoke test)")
+    p.add_argument("--budget-minutes", type=float, default=DEFAULT_BUDGET_MIN,
+                   help="the whole run, models loading included; generation stops early enough to leave the blind check and the writing "
+                        f"{CHECK_RESERVE_MIN:g} minutes (the kernel is killed at 240)")
     p.add_argument("--patterns", type=int, default=40,
                    help="Qwen requests from the error-category templates in training/patterns.py (0 = none)")
     args = p.parse_args(argv)
@@ -327,6 +350,8 @@ def main(argv: list[str] | None = None) -> int:
     rng = random.Random(args.seed)
     torch.manual_seed(args.seed)
     started = time.time()
+    deadline = started + args.budget_minutes * 60
+    generate_until = deadline - CHECK_RESERVE_MIN * 60
 
     def request(intent: str, style: str, near: str | None) -> tuple:
         return (intent, near, gen_prompt(intent, style, rng.choice(ROLES), args.per_request, near),
@@ -353,17 +378,21 @@ def main(argv: list[str] | None = None) -> int:
         phi_requests = []
 
     candidates = []
+    phi_done = 0
     if phi_requests:
         model, tok = load(SECOND, SECOND_REVISION)
         print(f"{SECOND} loaded after {time.time() - started:.0f} s", flush=True)
-        candidates += generate(model, tok, phi_requests, "phi-4", args.per_request, args.batch, started)
+        got, phi_done = generate(model, tok, phi_requests, "phi-4", args.per_request, args.batch, started,
+                                 until=started + 0.4 * (generate_until - started))  # Qwen, the main source, keeps most of the time
+        candidates += got
         del model, tok
         unload(SECOND)
         if torch.cuda.memory_allocated() > 2**30:
             raise SystemExit("Phi-4 still holds GPU memory after unloading; Qwen would not fit")
     model, tok = load(TEACHER, REVISION)
     print(f"{TEACHER} loaded after {time.time() - started:.0f} s", flush=True)
-    candidates += generate(model, tok, qwen_requests, "qwen2.5-14b", args.per_request, args.batch, started)
+    got, qwen_done = generate(model, tok, qwen_requests, "qwen2.5-14b", args.per_request, args.batch, started, until=generate_until)
+    candidates += got
 
     seen, unique = set(), []
     for c in candidates:
@@ -376,8 +405,13 @@ def main(argv: list[str] | None = None) -> int:
     letter_ids = [tok.encode(L, add_special_tokens=False)[0] for L in LETTERS]
     names = list(INTENTS)
     kept, dropped = [], []
+    checked = 0
     for start in range(0, len(unique), 16):
+        if time.time() >= deadline:
+            print(f"time box reached in the blind check: {checked} of {len(unique)} sentences checked, the rest is not kept", flush=True)
+            break
         chunk = unique[start:start + 16]
+        checked = start + len(chunk)
         enc = tok([chat(tok, classify_prompt(c["text"])) for c in chunk], return_tensors="pt", padding=True).to(0)
         with torch.no_grad():
             # Only the last position is needed; full logits for 16 prompts need ~1.7 GB.
@@ -410,6 +444,9 @@ def main(argv: list[str] | None = None) -> int:
                 "second_license": None if args.no_phi else "MIT",
                 "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 "round": args.round, "seed": args.seed, "requests": len(qwen_requests) + len(phi_requests),
+                "requests_answered": qwen_done + phi_done, "budget_minutes": args.budget_minutes,
+                "time_boxed": qwen_done + phi_done < len(qwen_requests) + len(phi_requests) or checked < len(unique),
+                "unchecked": len(unique) - checked,
                 "generated": len(candidates), "unique": len(unique), "kept": len(kept),
                 "dropped_by_verification": len(dropped), "by_teacher": by_teacher, "min_agree": args.min_agree,
                 "per_intent": {i: sum(r["intent"] == i for r in kept) for i in INTENTS},
