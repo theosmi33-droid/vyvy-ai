@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 19,
+ "rev": 20,
  "mode": "auto",
  "champion": {
   "label": "qwen2.5-1.5b-q6_k",
@@ -16,15 +16,7 @@
   "cpu": "AMD EPYC 9V74 80-Core Processor",
   "is_product_release": false
  },
- "active": {
-  "task": "T-101-apertus-8b",
-  "lease": "47c5b6a2e826",
-  "kind": "cpu_bench",
-  "attempt": 1,
-  "claimed_at": "2026-12-04T07:32:31Z",
-  "expires_at": "2026-12-04T10:22:31Z",
-  "run_id": null
- },
+ "active": null,
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "pending",
@@ -166,13 +158,13 @@
    "not_before": "2026-12-05T07:18:47Z"
   },
   "T-101-apertus-8b": {
-   "status": "active",
-   "attempts": 0,
-   "last_error": null,
-   "run_id": null,
+   "status": "retry",
+   "attempts": 1,
+   "last_error": "run 47290058676 ended failure",
+   "run_id": "47290058676",
    "result": null,
-   "reason": null,
-   "not_before": null
+   "reason": "waits until 2026-12-04T07:43:41Z (retry)",
+   "not_before": "2026-12-04T07:43:41Z"
   },
   "T-201-lora-reference-1.5b": {
    "status": "blocked",
@@ -222,14 +214,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 465.2340782,
+  "used": 466.38872383333336,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T07:32:31Z",
+  "checked_at": "2026-12-04T07:33:41Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T07:32:31Z",
- "last_heartbeat_commit": "2026-12-04T07:32:31Z",
+ "last_heartbeat": "2026-12-04T07:33:41Z",
+ "last_heartbeat_commit": "2026-12-04T07:33:41Z",
  "last_benchmark": {
   "task": "T-102-ladder-qwen2.5-0.5b",
   "run": "47288202081",
@@ -247,20 +239,20 @@
  "checksums": {
   "queue_sha256": "5f876d7d96c660ced1bdc2320b3110fd2e1a042340b455ea62a162b7c3f12e13",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "445bb3660e3e431f2429a5573be720855639a9ea"
+  "code_commit": "3a36160947adbf9e8a4aacfd41e46bd4fc3c4732"
  },
- "next_task": "T-111-selftest-gpu-reserve",
+ "next_task": null,
  "resume": {
   "task": "T-101-apertus-8b",
   "reason": "claimed",
   "at": "2026-12-04T07:32:31Z"
  },
  "last_error": {
-  "task": "T-101-smollm3-3b",
-  "error": "run 47289834979 ended failure",
-  "at": "2026-12-04T07:32:31Z"
+  "task": "T-101-apertus-8b",
+  "error": "run 47290058676 ended failure",
+  "at": "2026-12-04T07:33:41Z"
  },
- "retries_total": 10,
+ "retries_total": 11,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -288,18 +280,18 @@
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 634.7659217999999,
-   "checked": "2026-12-04T07:32:31Z"
+   "free_min": 633.6112761666666,
+   "checked": "2026-12-04T07:33:41Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T07:32:31Z"
+   "checked": "2026-12-04T07:33:41Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T07:32:31Z"
+   "checked": "2026-12-04T07:33:41Z"
   }
  },
  "notebooks": [],
