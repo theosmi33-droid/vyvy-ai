@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 48,
+ "rev": 49,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,22 +19,22 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-314-v2-ministral-3b-iq4xs",
-  "lease": "f526dc6f9da8",
-  "kind": "cpu_bench",
+  "task": "T-111-selftest-gpu-reserve",
+  "lease": "d126649471ea",
+  "kind": "gpu_selftest",
   "attempt": 1,
-  "claimed_at": "2026-12-04T11:57:21Z",
-  "expires_at": "2026-12-04T14:17:21Z",
+  "claimed_at": "2026-12-04T12:04:49Z",
+  "expires_at": "2026-12-04T12:34:49Z",
   "run_id": null
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "GPU: kaggle: a kernel of the account is running",
+   "reason": null,
    "not_before": null
   },
   "T-110-selftest-ok": {
@@ -405,11 +405,13 @@
    "not_before": null
   },
   "T-314-v2-ministral-3b-iq4xs": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47329815515",
+   "result": [
+    "EXP-101_v2-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs_47329815515.json"
+   ],
    "reason": null,
    "not_before": null
   },
@@ -488,33 +490,33 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 715.34753985,
+  "used": 720.6038333333333,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T11:57:21Z",
+  "checked_at": "2026-12-04T12:04:49Z",
   "loop_open": true,
-  "reserved": 0
+  "reserved": 100
  },
- "last_heartbeat": "2026-12-04T11:57:21Z",
- "last_heartbeat_commit": "2026-12-04T11:57:21Z",
+ "last_heartbeat": "2026-12-04T12:04:49Z",
+ "last_heartbeat_commit": "2026-12-04T12:04:49Z",
  "last_benchmark": {
-  "task": "T-313-v2-ministral-3b-q4km",
-  "run": "47327565406",
-  "at": "2026-12-04T11:51:45Z",
+  "task": "T-314-v2-ministral-3b-iq4xs",
+  "run": "47329815515",
+  "at": "2026-12-04T12:04:49Z",
   "labels": [
-   "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m"
+   "v2-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "2f84421313a1ec1068bd70222766af06eddf519e7918f9bf17123cd1a4b994f2",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "79bbf706719ecbfd812bf3add11c02cb7d1d5c77"
+  "code_commit": "3a00ae990e9113c060ce3019e8f06d126dade70a"
  },
- "next_task": "T-111-selftest-gpu-reserve",
+ "next_task": "T-315-v2-qwen2.5-1.5b-q6k-next",
  "resume": {
-  "task": "T-314-v2-ministral-3b-iq4xs",
+  "task": "T-111-selftest-gpu-reserve",
   "reason": "claimed",
-  "at": "2026-12-04T11:57:21Z"
+  "at": "2026-12-04T12:04:49Z"
  },
  "last_error": {
   "task": "T-310-micromoe-smoke-distill",
@@ -612,31 +614,22 @@
    "new": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m"
   }
  ],
- "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)",
-  "T-304-micromoe-selftest": "waits until 2026-12-05T09:32:38Z (locked)",
-  "T-101-ministral-3b": "waits until 2026-12-05T09:19:03Z (locked)",
-  "T-101-qwen3.5-0.8b": "waits until 2026-12-05T09:20:07Z (locked)",
-  "T-101-smollm3-3b": "waits until 2026-12-05T09:21:10Z (locked)",
-  "T-201-lora-reference-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
-  "T-302-sequence-distillation": "waits for T-304-micromoe-selftest",
-  "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)"
- },
+ "tasks_blocked": {},
  "resources": {
   "kaggle": {
-   "available": "busy",
-   "free_min": 384.65246015,
-   "checked": "2026-12-04T11:57:21Z"
+   "available": "yes",
+   "free_min": 379.39616666666666,
+   "checked": "2026-12-04T12:04:49Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T11:57:21Z"
+   "checked": "2026-12-04T12:04:49Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T11:57:21Z"
+   "checked": "2026-12-04T12:04:49Z"
   }
  },
  "notebooks": [],
