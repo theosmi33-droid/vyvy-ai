@@ -52,7 +52,8 @@ def candidate_scores(model, cb: dict, device) -> torch.Tensor:
     ids, mask, first = cb["ids"].to(device), cb["mask"].to(device), cb["first"].to(device)
     pos = (mask.cumsum(-1) - 1).clamp(min=0)
     keep, width = cb["keep"], cb["width"]
-    logits = model(input_ids=ids, attention_mask=mask, position_ids=pos).logits[:, -keep:].float()
+    # only the last `keep` positions are scored: the full logits of 24 padded sequences would be gigabytes
+    logits = model(input_ids=ids, attention_mask=mask, position_ids=pos, logits_to_keep=keep).logits.float()
     logp = torch.log_softmax(logits, dim=-1)
     out = []
     for j in range(ids.shape[0]):
