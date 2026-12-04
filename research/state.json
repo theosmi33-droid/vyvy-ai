@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 25,
+ "rev": 26,
  "mode": "auto",
  "champion": {
   "label": "qwen2.5-1.5b-q6_k",
@@ -23,7 +23,7 @@
   "attempt": 1,
   "claimed_at": "2026-12-04T09:21:10Z",
   "expires_at": "2026-12-04T11:41:10Z",
-  "run_id": null
+  "run_id": "47305735021"
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
@@ -232,7 +232,7 @@
    "status": "active",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
+   "run_id": "47305735021",
    "result": null,
    "reason": null,
    "not_before": null
@@ -276,14 +276,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 559.1561363333333,
+  "used": 560.0633168166667,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T09:21:10Z",
+  "checked_at": "2026-12-04T09:22:03Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T09:21:10Z",
- "last_heartbeat_commit": "2026-12-04T09:21:10Z",
+ "last_heartbeat": "2026-12-04T09:22:03Z",
+ "last_heartbeat_commit": "2026-12-04T09:22:03Z",
  "last_benchmark": {
   "task": "T-102-ladder-qwen2.5-0.5b",
   "run": "47288202081",
@@ -299,11 +299,11 @@
  },
  "model_version": null,
  "checksums": {
-  "queue_sha256": "0d514c11d06b2a281c803f3a91bc5074897fc32d4650902ff949553f82af60ca",
+  "queue_sha256": "e699de2077471c051f42aa5014450f676af9411c4e9f65fe7b33022de06f70f4",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "1ae95a037eea7178c1014125a0dbe47e3236823b"
+  "code_commit": "f305c05d0c7d65c2664aac2c4679adcb8b82759a"
  },
- "next_task": "T-111-selftest-gpu-reserve",
+ "next_task": null,
  "resume": {
   "task": "T-103-ministral-3b-next",
   "reason": "claimed",
