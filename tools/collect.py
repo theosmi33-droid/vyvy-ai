@@ -42,6 +42,7 @@ import kaggle_job  # noqa: E402
 import kaggle_watchdog  # noqa: E402
 import loop_guard  # noqa: E402
 import plan_train  # noqa: E402
+import train_coverage  # noqa: E402
 
 BASES = {
     "Qwen/Qwen2.5-1.5B-Instruct": {"size": "1.5b", "next": "Qwen/Qwen2.5-7B-Instruct"},
@@ -473,6 +474,10 @@ def schedule(repo: str, owner: str) -> None:
     if not kaggle_free:
         summary("Scheduler: a kernel of the account is running; no new Kaggle run.")
     started = False
+    covered, cover_why = train_coverage.check()
+    if not covered:
+        summary(f"Scheduler: no training yet: {cover_why}.")
+        return
     for base in plan_train.ORDER:
         p = plan_train.plan(base)
         where = p.get("where", "kaggle")

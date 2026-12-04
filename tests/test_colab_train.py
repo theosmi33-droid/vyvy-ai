@@ -94,6 +94,8 @@ def scheduler(monkeypatch):
     monkeypatch.setattr(collect.loop_guard, "release_history", lambda repo: [])
     monkeypatch.setattr(collect.loop_guard, "small_verdict_on_same_data", lambda repo: None)
     monkeypatch.setattr(collect.loop_guard, "gate", lambda *a, **k: (True, "open"))
+    # The training data covers every intent here; its own tests are in test_train_coverage.py.
+    monkeypatch.setattr(collect.train_coverage, "check", lambda *a, **k: (True, "covered"))
 
     def run(*args, check=True):
         if args[:3] == ("gh", "workflow", "run"):
@@ -338,3 +340,10 @@ def test_the_plan_step_also_waits_after_a_refused_gpu():
     assert "collect.no_gpu_wait(" in plan and plan.index("collect.no_gpu_wait(") < plan.index("tools/sealed_gate.py")
     publish = text[text.index("- name: Publish the candidate"):text.index("- name: Report a failed run")]
     assert "collect.close_no_gpu(" in publish
+
+
+def test_no_training_while_an_intent_has_no_training_lines(scheduler, monkeypatch):
+    monkeypatch.setattr(plan_train, "trained_release", lambda repo, base: None)
+    monkeypatch.setattr(collect.train_coverage, "check", lambda *a, **k: (False, "short: tasks_search 0"))
+    collect.schedule("owner/vyvy-ai", "u")
+    assert scheduler == []

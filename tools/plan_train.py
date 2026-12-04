@@ -143,6 +143,11 @@ def main(argv: list[str] | None = None) -> int:
             loop_guard.load_state(), loop_guard.release_history(args.repo), args.base,
             dt.datetime.now(dt.timezone.utc).isoformat(), loop_guard.fingerprint(),
             loop_guard.small_verdict_on_same_data(args.repo) if args.base == loop_guard.SEVEN_B else None)
+        if p["gate_ok"]:
+            # An extra condition, never a replacement: the data must name every intent of the contract.
+            import train_coverage
+
+            p["gate_ok"], p["gate"] = train_coverage.check()
         if not p["gate_ok"]:
             print(json.dumps(p))
             return 0

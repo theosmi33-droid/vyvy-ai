@@ -94,6 +94,7 @@ def test_the_scheduler_looks_at_every_base(monkeypatch):
     monkeypatch.setattr(collect, "any_kernel_running", lambda: False)
     monkeypatch.setattr(collect, "synth_waiting", lambda now=None: False)
     monkeypatch.setattr(collect, "synth_done", lambda now=None: True)
+    monkeypatch.setattr(collect.train_coverage, "check", lambda *a, **k: (True, "covered"))
     monkeypatch.setattr(collect, "open_failure", lambda repo, kid, name: False)
     monkeypatch.setattr(collect, "summary", lambda text: None)
     monkeypatch.setattr(collect, "sealed_ready", lambda repo: (True, "passed"))
