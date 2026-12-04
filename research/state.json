@@ -1,29 +1,31 @@
 {
  "schema": 1,
- "rev": 26,
+ "rev": 27,
  "mode": "auto",
  "champion": {
-  "label": "qwen2.5-1.5b-q6_k",
-  "exp": "EXP-102",
-  "run": "47223168135",
-  "measured_at": "2026-12-03T23:04:34Z",
-  "accuracy": 0.5714,
+  "label": "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m",
+  "exp": "EXP-101",
+  "run": "47305735021",
+  "measured_at": "2026-12-04T09:28:06Z",
+  "accuracy": 0.7959,
   "n": 245,
-  "correct": 140,
-  "size_mb": 1396.3,
-  "peak_gb": 1.56,
+  "correct": 195,
+  "size_mb": 2047.1,
+  "peak_gb": 4.32,
   "data_sha256": "5c81acc12c2d0fc78f5777b339cb9356f8c74796d89ea1a32484abd9dd50190f",
-  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "runtime": "next",
+  "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
  "active": {
-  "task": "T-103-ministral-3b-next",
-  "lease": "77a27a733646",
-  "kind": "cpu_bench",
-  "attempt": 1,
-  "claimed_at": "2026-12-04T09:21:10Z",
-  "expires_at": "2026-12-04T11:41:10Z",
-  "run_id": "47305735021"
+  "task": "T-304-micromoe-selftest",
+  "lease": "46b047efbaf1",
+  "kind": "cpu_tool",
+  "attempt": 2,
+  "claimed_at": "2026-12-04T09:28:25Z",
+  "expires_at": "2026-12-04T10:28:25Z",
+  "run_id": null
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
@@ -220,20 +222,22 @@
    "not_before": null
   },
   "T-304-micromoe-selftest": {
-   "status": "retry",
+   "status": "active",
    "attempts": 1,
    "last_error": "run 47305027145 ended failure",
    "run_id": "47305027145",
    "result": null,
-   "reason": "waits until 2026-12-04T09:28:03Z (retry)",
+   "reason": null,
    "not_before": "2026-12-04T09:28:03Z"
   },
   "T-103-ministral-3b-next": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
    "run_id": "47305735021",
-   "result": null,
+   "result": [
+    "EXP-101_ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m_47305735021.json"
+   ],
    "reason": null,
    "not_before": null
   },
@@ -272,42 +276,55 @@
    "result": null,
    "reason": null,
    "not_before": null
+  },
+  "T-205-lora-reference-0.5b": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-306-micromoe-full-0.5b": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
   }
  },
  "gpu": {
   "total": 1800.0,
-  "used": 560.0633168166667,
+  "used": 566.41374145,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T09:22:03Z",
+  "checked_at": "2026-12-04T09:28:25Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T09:22:03Z",
- "last_heartbeat_commit": "2026-12-04T09:22:03Z",
+ "last_heartbeat": "2026-12-04T09:28:25Z",
+ "last_heartbeat_commit": "2026-12-04T09:28:25Z",
  "last_benchmark": {
-  "task": "T-102-ladder-qwen2.5-0.5b",
-  "run": "47288202081",
-  "at": "2026-12-04T07:28:57Z",
+  "task": "T-103-ministral-3b-next",
+  "run": "47305735021",
+  "at": "2026-12-04T09:28:25Z",
   "labels": [
-   "ladder-0.5b-qwen2.5-0.5b-instruct-q2_k",
-   "ladder-0.5b-qwen2.5-0.5b-instruct-q3_k_m",
-   "ladder-0.5b-qwen2.5-0.5b-instruct-q4_k_m",
-   "ladder-0.5b-qwen2.5-0.5b-instruct-q5_k_m",
-   "ladder-0.5b-qwen2.5-0.5b-instruct-q6_k",
-   "ladder-0.5b-qwen2.5-0.5b-instruct-q8_0"
+   "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "e699de2077471c051f42aa5014450f676af9411c4e9f65fe7b33022de06f70f4",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "f305c05d0c7d65c2664aac2c4679adcb8b82759a"
+  "code_commit": "f707c9cb37b247796024b0260886bedbc7c494a6"
  },
- "next_task": null,
+ "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-103-ministral-3b-next",
+  "task": "T-304-micromoe-selftest",
   "reason": "claimed",
-  "at": "2026-12-04T09:21:10Z"
+  "at": "2026-12-04T09:28:25Z"
  },
  "last_error": {
   "task": "T-101-smollm3-3b",
@@ -347,28 +364,44 @@
    "state": "open"
   }
  ],
- "history": [],
+ "history": [
+  {
+   "event": "champion_replaced",
+   "old": {
+    "label": "qwen2.5-1.5b-q6_k",
+    "exp": "EXP-102",
+    "run": "47223168135",
+    "measured_at": "2026-12-03T23:04:34Z",
+    "accuracy": 0.5714,
+    "n": 245,
+    "correct": 140,
+    "size_mb": 1396.3,
+    "peak_gb": 1.56,
+    "data_sha256": "5c81acc12c2d0fc78f5777b339cb9356f8c74796d89ea1a32484abd9dd50190f",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "is_product_release": false
+   },
+   "new": "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m"
+  }
+ ],
  "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)",
-  "T-101-ministral-3b": "waits until 2026-12-05T09:19:03Z (locked)",
-  "T-101-qwen3.5-0.8b": "waits until 2026-12-05T09:20:07Z (locked)",
-  "T-101-smollm3-3b": "waits until 2026-12-05T09:21:10Z (locked)"
+  "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 540.8438636666667,
-   "checked": "2026-12-04T09:21:10Z"
+   "free_min": 533.5862585499999,
+   "checked": "2026-12-04T09:28:25Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T09:21:10Z"
+   "checked": "2026-12-04T09:28:25Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T09:21:10Z"
+   "checked": "2026-12-04T09:28:25Z"
   }
  },
  "notebooks": [],
