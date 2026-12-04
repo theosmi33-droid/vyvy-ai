@@ -915,6 +915,56 @@
     "threads": 4
    },
    "note": "Run 47287226819 measured speed but the decision step failed (exit 1) and kept no log. The worker now keeps its logs; this run records the reason, then the cause is fixed or named."
+  },
+  {
+   "id": "T-318-eval-modes-qwen2.5-1.5b-q6k",
+   "exp": "EXP-101",
+   "priority": 3,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen2.5-1.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 120,
+   "params": {
+    "label": "modes-qwen1.5b",
+    "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "files": [
+     "qwen2.5-1.5b-instruct-q6_k.gguf"
+    ],
+    "bench": true,
+    "sample": 120,
+    "threads": 4,
+    "runtime": "pinned",
+    "tool": "eval-modes",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "Same model and questions, three decision rules: the benchmark's greedy trie walk (reported so far), summed log-probability (the MicroMoE trainer's rule) and mean log-probability per token. Shows how much of a number belongs to the rule. 120 of the 280 questions of development set v2, product runtime."
+  },
+  {
+   "id": "T-319-eval-modes-ministral-iq4xs",
+   "exp": "EXP-101",
+   "priority": 3,
+   "kind": "cpu_bench",
+   "models": [
+    "mistral-ministral"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 180,
+   "params": {
+    "label": "modes-ministral",
+    "repo": "bartowski/mistralai_Ministral-3-3B-Instruct-2512-GGUF",
+    "files": [
+     "mistralai_Ministral-3-3B-Instruct-2512-IQ4_XS.gguf"
+    ],
+    "bench": true,
+    "sample": 120,
+    "threads": 4,
+    "runtime": "next",
+    "tool": "eval-modes",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "The same comparison of decision rules for Ministral-3-3B IQ4_XS on the candidate runtime."
   }
  ]
 }

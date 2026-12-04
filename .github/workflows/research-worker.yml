@@ -112,10 +112,10 @@ jobs:
           [[ "$LABEL" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,60}$ ]] || { echo "invalid label" >&2; exit 1; }
           [[ "$EXP" =~ ^EXP-[0-9]{3}$ ]] || { echo "invalid experiment id" >&2; exit 1; }
           [[ "$SELFTEST" =~ ^(|ok|fail|interrupt|interrupt-once)$ ]] || { echo "invalid selftest" >&2; exit 1; }
-          [[ "$TOOL" =~ ^(gguf|tokenizers|micromoe-selftest|micromoe-smoke-structure|micromoe-smoke-learning|micromoe-smoke-distill|micromoe-gguf-parity)$ ]] || { echo "invalid tool" >&2; exit 1; }
+          [[ "$TOOL" =~ ^(gguf|tokenizers|micromoe-selftest|micromoe-smoke-structure|micromoe-smoke-learning|micromoe-smoke-distill|micromoe-gguf-parity|eval-modes)$ ]] || { echo "invalid tool" >&2; exit 1; }
           [[ "$RUNTIME" =~ ^(pinned|next)$ ]] || { echo "invalid runtime" >&2; exit 1; }
           [[ "$DATA" =~ ^data/(holdout_dev_c2|devset_c2_v2)\.json$ ]] || { echo "invalid development set" >&2; exit 1; }
-          if [ -z "$SELFTEST" ] && [ "$TOOL" = gguf ]; then
+          if [ -z "$SELFTEST" ] && { [ "$TOOL" = gguf ] || [ "$TOOL" = eval-modes ]; }; then
             [[ "$REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || { echo "invalid repository" >&2; exit 1; }
             [[ "$FILES" =~ ^[A-Za-z0-9._,/-]+$ ]] || { echo "invalid file list" >&2; exit 1; }
             [ -f "$DATA" ] || { echo "$DATA is missing" >&2; exit 1; }
@@ -243,6 +243,23 @@ jobs:
           echo "llama-cpp-python $(pip show llama-cpp-python | sed -n 's/^Version: //p'), runtime track $RUNTIME" | tee -a "$GITHUB_STEP_SUMMARY"
           mkdir -p out
           python -u research/moe/gguf_parity.py --out out --exp "$EXP" --label "$LABEL" --run "$GITHUB_RUN_ID" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Decision rules on a model file (same questions, trie walk against summed log-probability)
+        if: ${{ steps.lease.outputs.held == 'true' && inputs.selftest == '' && inputs.tool == 'eval-modes' }}
+        run: |
+          set -euo pipefail
+          if [ "$RUNTIME" = next ]; then pip install -q -r research/requirements-runtime-next.txt; else pip install -q -r requirements.txt; fi
+          pip install -q numpy
+          mkdir -p out logs models
+          IFS=',' read -ra LIST <<< "$FILES"
+          for f in "${LIST[@]}"; do
+            [[ "$f" =~ \.gguf$ ]] || continue
+            name="$LABEL-$(basename "$f" .gguf | tr 'A-Z' 'a-z')"
+            python tools/research_fetch.py --repo "$REPO" --file "$f" --out models --meta "meta_$name.json" > "logs/fetch-$name.log" 2>&1
+            path=$(python -c "import json; print(json.load(open('meta_$name.json'))['path'])")
+            python -u research/eval_modes.py --model "$path" --data "$DATA" --sample "$SAMPLE" --threads "$THREADS" --label "$name" --out out --exp "$EXP" --run "$GITHUB_RUN_ID" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+            find models -type f -name '*.gguf' -delete
+          done
 
       - name: Keep the results (numbers only) on main
         if: ${{ always() && steps.lease.outputs.held == 'true' }}
