@@ -72,7 +72,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add research/state.json research/reports/STATUS.md
+          git add research/state.json research/reports research/notebooks 2>/dev/null || git add research/state.json research/reports
           git commit -m "Research state: $(python -c "import json; p=json.load(open('plan.json')); print(p['action']['do'], p['action'].get('task',''))") (run $GITHUB_RUN_ID)"
           for attempt in 1 2 3 4 5; do
             git pull --rebase origin main && git push origin HEAD:main && { echo "pushed=true" >> "$GITHUB_OUTPUT"; exit 0; }

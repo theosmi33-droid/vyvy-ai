@@ -14,6 +14,7 @@ replacement: plan_train.py and the Collect scheduler apply both.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -29,14 +30,20 @@ import relabel_v2  # noqa: E402
 MIN_PER_INTENT = 30
 
 
+def normalise(text: str) -> str:
+    return " ".join(re.sub(r"[^\w\s]", " ", text.casefold()).split())
+
+
 def counts(folder: Path, overlay: dict | None = None) -> Counter:
+    """Distinct sentences per intent as contract 2 reads them: the same sentence twice counts once."""
     overlay = relabel_v2.load() if overlay is None else overlay
-    c: Counter = Counter()
+    seen: dict[str, set[str]] = {}
     for path in sorted(folder.glob("*.jsonl")):
         for no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if line.strip():
-                c[relabel_v2.apply(overlay, path.name, no, json.loads(line)).get("intent")] += 1
-    return c
+                r = relabel_v2.apply(overlay, path.name, no, json.loads(line))
+                seen.setdefault(r.get("intent"), set()).add(normalise(r.get("text", "")))
+    return Counter({k: len(v) for k, v in seen.items()})
 
 
 def check(folder: Path = ROOT / "data" / "train", minimum: int = MIN_PER_INTENT, overlay: dict | None = None,
@@ -46,7 +53,7 @@ def check(folder: Path = ROOT / "data" / "train", minimum: int = MIN_PER_INTENT,
     short = {i: have.get(i, 0) for i in intents if i != "unknown" and have.get(i, 0) < minimum}
     if short:
         worst = ", ".join(f"{i} {n}" for i, n in sorted(short.items(), key=lambda x: x[1])[:6])
-        return False, (f"training data covers {len(intents) - 1 - len(short)} of {len(intents) - 1} intents with at least {minimum} lines; "
+        return False, (f"training data covers {len(intents) - 1 - len(short)} of {len(intents) - 1} intents with at least {minimum} distinct lines; "
                        f"short: {worst}{' ...' if len(short) > 6 else ''}; the teacher synthesis comes first")
     return True, f"every intent has at least {minimum} training lines"
 

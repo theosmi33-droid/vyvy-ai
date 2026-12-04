@@ -1,0 +1,182 @@
+name: Research GPU worker
+
+# Runs ONE research training task on a free Kaggle T4 (Kaggle free tier, no paid resource). Started only by the
+# research controller after it committed the lease (tools/research_controller.py); refuses to run without exactly
+# that lease on main, without training data that names every intent of the contract (tools/train_coverage.py),
+# without the holdout lock, without enough weekly quota (tools/quota_guard.py) and while any kernel of the
+# account runs. It pushes the kernel (tools/research_gpu_job.py, slug vyvy-research-*, never the loop's kernels),
+# waits for it, reads manifest.json from the kernel output, keeps the numbers on main and tells the controller.
+# The research lane has its own lock (the lease); the product loop's lock (loop_guard) governs the loop only.
+run-name: research-gpu ${{ inputs.task }} ${{ inputs.lease }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        type: string
+        required: true
+      lease:
+        type: string
+        required: true
+      exp:
+        type: string
+        required: true
+      label:
+        type: string
+        required: true
+      base:
+        type: string
+        default: Qwen/Qwen2.5-1.5B-Instruct
+      variant:
+        type: string
+        default: lora
+      epochs:
+        type: string
+        default: "3"
+      sweep:
+        type: string
+        default: "rank=16;lr=2e-4"
+      budget:
+        description: Minutes of training (the kernel stops itself, best checkpoint kept)
+        type: string
+        default: "60"
+      batch:
+        type: string
+        default: "8"
+      accum:
+        type: string
+        default: "2"
+      attempt:
+        type: string
+        default: "1"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: research-gpu
+  cancel-in-progress: false
+
+jobs:
+  train:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    environment: kaggle
+    env:
+      TASK: ${{ inputs.task }}
+      LEASE: ${{ inputs.lease }}
+      EXP: ${{ inputs.exp }}
+      LABEL: ${{ inputs.label }}
+      BASE: ${{ inputs.base }}
+      VARIANT: ${{ inputs.variant }}
+      EPOCHS: ${{ inputs.epochs }}
+      SWEEP: ${{ inputs.sweep }}
+      BUDGET: ${{ inputs.budget }}
+      BATCH: ${{ inputs.batch }}
+      ACCUM: ${{ inputs.accum }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_EXTERNAL_GPU_MIN: ${{ vars.KAGGLE_EXTERNAL_GPU_MIN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Check the inputs and the lease
+        id: lease
+        run: |
+          set -euo pipefail
+          [[ "$TASK" =~ ^T-[0-9]{3}-[A-Za-z0-9._-]{1,60}$ ]] || { echo "invalid task" >&2; exit 1; }
+          [[ "$LEASE" =~ ^[0-9a-f]{12}$ ]] || { echo "invalid lease" >&2; exit 1; }
+          [[ "$EXP" =~ ^EXP-[0-9]{3}$ ]] || { echo "invalid experiment id" >&2; exit 1; }
+          [[ "$LABEL" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,60}$ ]] || { echo "invalid label" >&2; exit 1; }
+          [[ "$BASE" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || { echo "invalid base" >&2; exit 1; }
+          [[ "$VARIANT" =~ ^(lora|rslora|dora)$ ]] || { echo "invalid variant" >&2; exit 1; }
+          [[ "$EPOCHS" =~ ^[0-9.]+$ && "$BUDGET" =~ ^[0-9.]+$ && "$BATCH" =~ ^[0-9]+$ && "$ACCUM" =~ ^[0-9]+$ ]] || { echo "invalid number" >&2; exit 1; }
+          [[ "$SWEEP" =~ ^[a-z0-9=.,\;e+-]*$ ]] || { echo "invalid sweep" >&2; exit 1; }
+          if python tools/research_controller.py verify --task "$TASK" --lease "$LEASE" --run-id "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"; then
+            echo "held=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "held=false" >> "$GITHUB_OUTPUT"
+            echo "No lease: this dispatch is ignored, nothing runs." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Gates before any GPU time (data coverage, holdout lock, quota, free GPU)
+        if: ${{ steps.lease.outputs.held == 'true' }}
+        run: |
+          set -euo pipefail
+          pip install -q kaggle==2.2.5 six==1.17.0
+          python tools/train_coverage.py | tail -3
+          python tools/check_holdout_leak.py
+          python tools/quota_guard.py --repo "$GITHUB_REPOSITORY" --need "$(python -c "print(int(float('$BUDGET')) + 30)")" | tee guard.txt
+          if grep -q "Quota paused" guard.txt; then echo "Quota paused: no GPU run." >&2; exit 1; fi
+          running=$(python tools/kaggle_busy.py | tr '\n' ' ')
+          if [ -n "${running// /}" ]; then echo "GPU busy ($running): no research run." >&2; exit 1; fi
+
+      - name: Push the training kernel
+        id: push
+        if: ${{ steps.lease.outputs.held == 'true' }}
+        run: |
+          set -euo pipefail
+          kid=$(python tools/research_gpu_job.py kaggle --dir job --owner "$KAGGLE_USERNAME" --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" \
+                  --task "$TASK" --base "$BASE" --variant "$VARIANT" --epochs "$EPOCHS" --sweep "$SWEEP" --budget "$BUDGET" \
+                  --batch "$BATCH" --grad-accum "$ACCUM")
+          echo "kernel=$kid" >> "$GITHUB_OUTPUT"
+          echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
+          kaggle kernels push -p job --accelerator NvidiaTeslaT4 --timeout "$(python -c "print((int(float('$BUDGET')) + 60) * 60)")"
+          echo "Started $kid for $TASK (variant $VARIANT)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Wait for the kernel
+        if: ${{ steps.lease.outputs.held == 'true' }}
+        env:
+          KERNEL: ${{ steps.push.outputs.kernel }}
+        run: |
+          set -uo pipefail
+          limit=$(( $(python -c "print(int(float('$BUDGET')) + 70)") * 60 )); start=$(date +%s)
+          while true; do
+            st=$(kaggle kernels status "$KERNEL" 2>&1 | tr 'A-Z' 'a-z')
+            echo "$(date -u +%H:%M) $st"
+            case "$st" in *complete*) exit 0 ;; *error*|*cancel*|*fail*) echo "kernel ended badly" >&2; exit 1 ;; esac
+            [ $(( $(date +%s) - start )) -gt "$limit" ] && { echo "kernel did not end inside its limit" >&2; exit 1; }
+            sleep 300
+          done
+
+      - name: Read the numbers from the kernel output
+        if: ${{ steps.lease.outputs.held == 'true' }}
+        env:
+          KERNEL: ${{ steps.push.outputs.kernel }}
+          STARTED: ${{ steps.push.outputs.started }}
+        run: |
+          set -euo pipefail
+          kaggle kernels output "$KERNEL" -p kout
+          test -f kout/manifest.json
+          mkdir -p out
+          minutes=$(python -c "import time; print(round((time.time() - $STARTED) / 60, 1))")
+          python tools/research_gpu_job.py result --manifest kout/manifest.json --out "out/${EXP}_${LABEL}_${GITHUB_RUN_ID}.json" --exp "$EXP" \
+            --label "$LABEL" --task "$TASK" --run "$GITHUB_RUN_ID" --kernel "$KERNEL" --commit "$GITHUB_SHA" --minutes "$minutes" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the results (numbers only) on main
+        if: ${{ always() && steps.lease.outputs.held == 'true' }}
+        run: |
+          set -euo pipefail
+          ls out/*.json >/dev/null 2>&1 || exit 0
+          mkdir -p research/results
+          cp out/*.json research/results/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/results
+          git commit -m "Research GPU ${TASK} (run $GITHUB_RUN_ID), numbers only"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
+
+      - name: Tell the controller (a pushed commit would not start it)
+        if: ${{ always() && steps.lease.outputs.held == 'true' }}
+        run: gh workflow run research-controller.yml --repo "$GITHUB_REPOSITORY" --ref main

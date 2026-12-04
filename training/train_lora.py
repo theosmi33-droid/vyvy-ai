@@ -273,6 +273,11 @@ def main(argv: list[str] | None = None) -> int:
                    "(one process per GPU; tools/merge_shards.py joins the results)")
     p.add_argument("--batch", type=int, default=8)
     p.add_argument("--grad-accum", type=int, default=2)
+    p.add_argument("--variant", choices=("lora", "rslora", "dora"), default="lora",
+                   help="adapter type (research: EXP-002 rank-stabilised scaling, EXP-003 weight-decomposed); the loop uses lora")
+    p.add_argument("--dev-eval", type=Path,
+                   help="development set (data/holdout_dev_c2.json): its accuracy is measured for the base model and for every "
+                        "trained config, the same route decision as the benchmark; never used to choose a config")
     args = p.parse_args(argv)
     # Measured from here, so the model download counts; the kernel limit covers the setup before.
     stop_at = time.monotonic() + args.stop_after * 60 if args.stop_after > 0 else None
@@ -287,6 +292,11 @@ def main(argv: list[str] | None = None) -> int:
     prompt_name = bench.prompt_for(args.base) if args.prompt == "auto" else args.prompt
     system = bench.PROMPTS[prompt_name]
     print(f"Prompt: {prompt_name}")
+    dev_rows: list[dict] = []
+    if args.dev_eval:
+        dev_rows = [{"text": i["text"], "answer": json.dumps({"intent": i["expected_intent"]})}
+                    for i in json.loads(args.dev_eval.read_text(encoding="utf-8"))["items"]]
+    base_dev: dict = {}
 
     import torch
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
@@ -338,8 +348,13 @@ def main(argv: list[str] | None = None) -> int:
                                                          revision=revision)
             model.gradient_checkpointing_enable()
             model.enable_input_require_grads()
+        if dev_rows and not base_dev:
+            # The untrained model on the same questions and the same decision: the reference of this run.
+            base_dev["accuracy"] = validation_accuracy(model, tok, dev_rows, system, intents)
+            print(f"Base model on the development set: {base_dev['accuracy']}", flush=True)
         model = get_peft_model(model, LoraConfig(r=rank, lora_alpha=2 * rank, lora_dropout=0.05,
-                                                 target_modules=LORA_TARGETS, task_type="CAUSAL_LM"))
+                                                 target_modules=LORA_TARGETS, task_type="CAUSAL_LM",
+                                                 use_rslora=args.variant == "rslora", use_dora=args.variant == "dora"))
         # fp16 mixed precision needs fp32 master weights for everything that is trained.
         for param in model.parameters():
             if param.requires_grad:
@@ -377,9 +392,15 @@ def main(argv: list[str] | None = None) -> int:
             except Exception as exc:  # noqa: BLE001  (selection then falls back to the validation loss)
                 print(f"Validation accuracy not available ({type(exc).__name__}: {exc})", flush=True)
                 accuracy = None
+            dev_accuracy = None
+            if dev_rows:
+                try:
+                    dev_accuracy = validation_accuracy(model, tok, dev_rows, system, intents)
+                except Exception as exc:  # noqa: BLE001  (research number only, never a reason to lose the adapter)
+                    print(f"Development accuracy not available ({type(exc).__name__}: {exc})", flush=True)
             return {"eval_loss": min((h["eval_loss"] for h in history), default=None),
                     "val_accuracy": accuracy, "history": history, "val_misses": misses,
-                    "stopped_at_time": stopper.hit}
+                    "stopped_at_time": stopper.hit, "dev_accuracy": dev_accuracy}
         finally:
             del trainer, model
             gc.collect()
@@ -491,6 +512,11 @@ def main(argv: list[str] | None = None) -> int:
                   for r in results],
         "time_budget_min": args.time_budget, "stop_after_min": args.stop_after, "shard": args.shard,
         "target_confidence": TARGET_CONFIDENCE, "holdout_lock": "passed",
+        "variant": args.variant,
+        "dev_eval": ({"n": len(dev_rows), "sha256": sha256(args.dev_eval), "base_accuracy": base_dev.get("accuracy"),
+                      "trained_accuracy": best.get("dev_accuracy"),
+                      "note": "route decision as the benchmark, base model on the same questions; not used to choose the config"}
+                     if dev_rows else None),
     }
     (args.out / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
     if not args.no_gguf:

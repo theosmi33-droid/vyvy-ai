@@ -153,9 +153,9 @@
    "family": "quantization",
    "priority": "P0",
    "where": "cpu-actions",
-   "state": "not_tested",
-   "result_ref": null,
-   "note": ""
+   "state": "tested_improved",
+   "result_ref": "research/reports/EXP-102-imatrix.md",
+   "note": "IQ3_M and IQ4_XS keep 56 percent at 741 and 854 MB; IQ2_M loses (26.9 %); see the report for limits"
   },
   {
    "id": "quant.imatrix",
@@ -163,9 +163,9 @@
    "family": "quantization",
    "priority": "P0",
    "where": "cpu-actions",
-   "state": "not_tested",
-   "result_ref": null,
-   "note": ""
+   "state": "tested_improved",
+   "result_ref": "research/reports/EXP-102-imatrix.md",
+   "note": "IQ3_M (741 MB) 56.7 % against standard Q3_K_M (882 MB) 43.7 % on the untrained 1.5B, dev set n=245; third-party quantiser, noise between two Q4_K_M files 3.7 points"
   },
   {
    "id": "quant.mixed-precision",

@@ -40,6 +40,9 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cloud_resources  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 RESEARCH = ROOT / "research"
 STATE = RESEARCH / "state.json"
@@ -47,6 +50,8 @@ CONTROL = RESEARCH / "control.json"
 QUEUE = RESEARCH / "queue.json"
 RESULTS = RESEARCH / "results"
 WORKER = "research-worker.yml"
+GPU_WORKER = "research-gpu.yml"
+WORKERS = (WORKER, GPU_WORKER)
 
 #: A lease whose run cannot be found is released after this many minutes without charging an attempt.
 CLAIM_GRACE_MIN = 15
@@ -120,7 +125,8 @@ def gpu_free_minutes(gpu: dict, control: dict) -> float | None:
     return max(0.0, left - keep)
 
 
-def runnable(task: dict, tst: dict, state: dict, control: dict, models: dict[str, dict], now: dt.datetime, *, gpu_busy: bool) -> str | None:
+def runnable(task: dict, tst: dict, state: dict, control: dict, models: dict[str, dict], now: dt.datetime, *, snap: dict,
+             data_ready: tuple[bool, str] = (True, "")) -> str | None:
     """None when the task may start now, otherwise why not (recorded in the state)."""
     if tst["status"] == "completed":
         return "done"
@@ -140,24 +146,25 @@ def runnable(task: dict, tst: dict, state: dict, control: dict, models: dict[str
         if control.get("pause_gpu"):
             return "pause_gpu is set in research/control.json"
         if not task.get("worker_ready"):
-            return "no research GPU worker yet (development task recorded)"
-        free = gpu_free_minutes(state["gpu"], control)
-        if free is None:
-            return "Kaggle quota unknown; no GPU job without a figure"
-        if free < task.get("est_gpu_minutes", 0):
-            return f"GPU quota: {free:.0f} min free, {task.get('est_gpu_minutes', 0)} needed"
-        if gpu_busy:
-            return "a Kaggle kernel of the account is running"
+            return "no research GPU worker for this kind of task yet (development task recorded)"
+        if kind == "gpu_train" and not data_ready[0]:
+            return f"training data not ready: {data_ready[1]}"
+        provider, mode, why = cloud_resources.choose(task, snap)
+        if provider is None:
+            return f"GPU: {why}"
+        if mode == "notebook":
+            return f"NOTEBOOK: {why}"
     elif control.get("pause_cpu"):
         return "pause_cpu is set in research/control.json"
     return None
 
 
-def select(queue: dict, state: dict, control: dict, models: dict[str, dict], now: dt.datetime, *, gpu_busy: bool) -> tuple[dict | None, dict[str, str]]:
+def select(queue: dict, state: dict, control: dict, models: dict[str, dict], now: dt.datetime, *, snap: dict,
+           data_ready: tuple[bool, str] = (True, "")) -> tuple[dict | None, dict[str, str]]:
     """The next runnable task and the reason for every task passed over."""
     skipped: dict[str, str] = {}
     for task in sorted(queue["tasks"], key=lambda t: (t["priority"], t["id"])):
-        why = runnable(task, task_state(state, task["id"]), state, control, models, now, gpu_busy=gpu_busy)
+        why = runnable(task, task_state(state, task["id"]), state, control, models, now, snap=snap, data_ready=data_ready)
         if why is None:
             return task, skipped
         if why != "done":
@@ -309,6 +316,10 @@ def claim(state: dict, task: dict, now: dt.datetime) -> dict:
 
 def worker_inputs(task: dict, lease: str, attempt: int = 1) -> dict:
     p = task["params"]
+    if task["kind"] == "gpu_train":
+        return {"task": task["id"], "lease": lease, "exp": task["exp"], "label": p["label"], "base": p["base"],
+                "variant": p.get("variant", "lora"), "epochs": f"{p.get('epochs', 3):g}", "sweep": p.get("sweep", "rank=16;lr=2e-4"),
+                "budget": f"{p.get('budget', 60):g}", "batch": str(p.get("batch", 8)), "accum": str(p.get("accum", 2)), "attempt": str(attempt)}
     return {"task": task["id"], "lease": lease, "exp": task["exp"], "label": p["label"], "repo": p.get("repo", "-/-"),
             "files": ",".join(p.get("files", [])), "bench": "true" if p.get("bench", True) else "false", "sample": str(p.get("sample", 0)),
             "threads": str(p.get("threads", 4)), "selftest": p.get("selftest", ""), "tool": p.get("tool", "gguf"),
@@ -317,7 +328,7 @@ def worker_inputs(task: dict, lease: str, attempt: int = 1) -> dict:
 
 def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: dict[str, dict], quota: dict | None,
          run_of: Callable[[str], dict | None], results: dict[str, dict], gpu_busy: bool, loop_open: bool,
-         checksums: dict | None = None) -> tuple[dict, dict, list[str]]:
+         checksums: dict | None = None, data_ready: tuple[bool, str] = (True, "")) -> tuple[dict, dict, list[str]]:
     """One controller step. Returns (new state, action, log). The action is {"do": "dispatch"|"wait"|"idle"|"stopped", ...}."""
     state = json.loads(json.dumps(state))
     log = reconcile(state, queue, now, run_of, results)
@@ -343,10 +354,13 @@ def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: d
     if state["active"]:
         state["next_task"] = None
         return state, {"do": "wait", "task": state["active"]["task"]}, log
-    task, skipped = select(queue, state, control, models, now, gpu_busy=gpu_busy)
+    snap = cloud_resources.snapshot(quota, loop_open, control.get("loop_gpu_reserve_min", 0), gpu_busy)
+    state["resources"] = {k: {"available": v["available"], "free_min": v["free_min"], "checked": iso(now)} for k, v in snap.items()}
+    task, skipped = select(queue, state, control, models, now, snap=snap, data_ready=data_ready)
+    state["notebooks"] = sorted(tid for tid, why in skipped.items() if why.startswith("NOTEBOOK"))
     for tid, why in skipped.items():
         task_state(state, tid)["reason"] = why
-        if why.startswith(("licence", "no research GPU worker", "model ")) and task_state(state, tid)["status"] == "pending":
+        if why.startswith(("licence", "no research GPU worker", "model ", "training data not ready")) and task_state(state, tid)["status"] == "pending":
             task_state(state, tid)["status"] = "blocked"
     state["tasks_blocked"] = {tid: why for tid, why in skipped.items() if task_state(state, tid)["status"] in ("blocked", "locked")}
     if task is None:
@@ -359,12 +373,12 @@ def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: d
               and task_state(state, t["id"])["status"] in ("pending", "retry")]
     state["next_task"] = others[0] if others else None
     log.append(f"claimed {task['id']} (P{task['priority']}, attempt {claim_['attempt']}), lease {claim_['lease']}")
-    return state, {"do": "dispatch", "workflow": WORKER, "task": task["id"], "lease": claim_["lease"], "inputs": worker_inputs(task, claim_["lease"], claim_["attempt"])}, log
+    return state, {"do": "dispatch", "workflow": GPU_WORKER if task["kind"] == "gpu_train" else WORKER, "task": task["id"], "lease": claim_["lease"], "inputs": worker_inputs(task, claim_["lease"], claim_["attempt"])}, log
 
 
 def commit_needed(old: dict, new: dict, now: dt.datetime) -> bool:
     """A state commit is worth it when more than the heartbeat changed, or the last heartbeat commit is old."""
-    strip = lambda s: {k: v for k, v in s.items() if k not in ("last_heartbeat", "rev", "last_heartbeat_commit", "gpu")}  # noqa: E731
+    strip = lambda s: {k: v for k, v in s.items() if k not in ("last_heartbeat", "rev", "last_heartbeat_commit", "gpu", "resources")}  # noqa: E731
     if strip(old) != strip(new):
         return True
     last = parse(old.get("last_heartbeat_commit"))
@@ -382,10 +396,10 @@ def gh_json(args: list[str]):
 
 
 def run_of_lease(lease: str) -> dict | None:
-    runs = gh_json(["run", "list", "--workflow", WORKER, "--limit", "50", "--json", "databaseId,status,conclusion,displayTitle,createdAt"])
-    for r in runs or []:
-        if lease in (r.get("displayTitle") or ""):
-            return {"id": r["databaseId"], "status": r["status"], "conclusion": r["conclusion"]}
+    for wf in WORKERS:
+        for r in gh_json(["run", "list", "--workflow", wf, "--limit", "50", "--json", "databaseId,status,conclusion,displayTitle,createdAt"]) or []:
+            if lease in (r.get("displayTitle") or ""):
+                return {"id": r["databaseId"], "status": r["status"], "conclusion": r["conclusion"]}
     return None
 
 
@@ -440,6 +454,20 @@ def models_by_id() -> dict[str, dict]:
     return {m["id"]: m for m in load(RESEARCH / "catalog" / "models.json", {"models": []})["models"]}
 
 
+def write_notebooks(state: dict, queue: dict, commit: str) -> None:
+    """Colab notebooks for GPU tasks Kaggle cannot take now: prepared files for a person to start, never started by the controller."""
+    import research_gpu_job
+
+    folder = RESEARCH / "notebooks"
+    for t in queue["tasks"]:
+        if t["id"] in state.get("notebooks", []) and t["kind"] == "gpu_train" and len(commit) == 40:
+            p = t["params"]
+            folder.mkdir(exist_ok=True)
+            research_gpu_job.write_colab_notebook(folder / f"{t['id']}.ipynb", os.environ.get("GITHUB_REPOSITORY", "theosmi33-droid/vyvy-ai"), commit,
+                                                  t["id"], p["base"], p.get("variant", "lora"), p.get("epochs", 3), p.get("sweep", "rank=16;lr=2e-4"),
+                                                  p.get("budget", 60), p.get("batch", 8), p.get("accum", 2))
+
+
 def status_markdown(state: dict, queue: dict, control: dict, results: dict[str, dict]) -> str:
     """research/reports/STATUS.md: regenerated with every state commit; a report is never a stop signal."""
     ents = [e for e in (entry(r) for r in results.values()) if e]
@@ -451,7 +479,9 @@ def status_markdown(state: dict, queue: dict, control: dict, results: dict[str, 
            f"- Champion: {champ}",
            f"- Active: {state['active']['task'] if state['active'] else 'none'}; next: {state['next_task']}",
            f"- Last benchmark: {state['last_benchmark']}", f"- Last error: {state['last_error']}",
-           f"- GPU week: {state['gpu']}", "", "## Queue", "", "| Priority | Task | State | Attempts | Reason |", "|---|---|---|---:|---|"]
+           f"- GPU week: {state['gpu']}",
+           f"- Providers now: {state.get('resources')}",
+           f"- Colab notebooks prepared for a person to start (research/notebooks/): {state.get('notebooks') or 'none'}", "", "## Queue", "", "| Priority | Task | State | Attempts | Reason |", "|---|---|---|---:|---|"]
     for t in sorted(queue["tasks"], key=lambda t: (t["priority"], t["id"])):
         s = task_state(state, t["id"])
         out.append(f"| P{t['priority']} | {t['id']} | {s['status']} | {s['attempts']} | {s['reason'] or ''} |")
@@ -500,10 +530,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"stale dispatch: {args.task} {args.lease} does not hold the lease")
             return 3
         if args.run_id:  # a lease is used once: an older run with the same token holds it
-            for r in gh_json(["run", "list", "--workflow", WORKER, "--limit", "50", "--json", "databaseId,displayTitle"]) or []:
-                if args.lease in (r.get("displayTitle") or "") and int(r["databaseId"]) < int(args.run_id):
-                    print(f"duplicate dispatch: run {r['databaseId']} already holds lease {args.lease}")
-                    return 3
+            for wf in WORKERS:
+                for r in gh_json(["run", "list", "--workflow", wf, "--limit", "50", "--json", "databaseId,displayTitle"]) or []:
+                    if args.lease in (r.get("displayTitle") or "") and int(r["databaseId"]) < int(args.run_id):
+                        print(f"duplicate dispatch: run {r['databaseId']} already holds lease {args.lease}")
+                        return 3
         print("lease ok")
         return 0
     if args.cmd == "selftest-result":
@@ -522,8 +553,23 @@ def main(argv: list[str] | None = None) -> int:
     busy = False if args.no_kaggle else kaggle_busy_now()
     sums = {"queue_sha256": sha256_of([QUEUE]), "dev_set_sha256": sha256_of([ROOT / "data" / "holdout_dev_c2.json"]),
             "code_commit": os.environ.get("GITHUB_SHA") or subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()}
+    sys.path.insert(0, str(ROOT / "tools"))
+    import train_coverage
+
     new, action, log = plan(now=now, control=control, state=state, queue=queue, models=models_by_id(), quota=quota, run_of=run_of_lease,
-                            results=load_results(), gpu_busy=busy, loop_open=loop_open_now(), checksums=sums)
+                            results=load_results(), gpu_busy=busy, loop_open=loop_open_now(), checksums=sums,
+                            data_ready=(data_ok := train_coverage.check()))
+    import train_quality
+
+    quality = train_quality.analyse()
+    (RESEARCH / "reports").mkdir(exist_ok=True)
+    (RESEARCH / "reports" / "DATA_QUALITY.md").write_text(train_quality.markdown(quality), encoding="utf-8")
+    new["data_quality"] = {"distinct_lines": quality["distinct_lines"], "duplicate_share": quality["duplicate_share"],
+                           "balance_min_over_max_action": quality["balance_min_over_max_action"],
+                           "intents_below_gate": sorted(i for i, v in quality["per_intent"].items()
+                                                        if i != "unknown" and v["distinct"] < train_coverage.MIN_PER_INTENT),
+                           "ready_for_gpu": data_ok[0], "reason": data_ok[1]}
+    write_notebooks(new, queue, sums["code_commit"])
     new["rev"] = state["rev"] + 1
     commit = commit_needed(state, new, now)
     if commit and new["last_heartbeat"]:

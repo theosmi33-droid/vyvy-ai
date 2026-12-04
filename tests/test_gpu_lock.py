@@ -14,19 +14,20 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 # A push without --accelerator runs on CPU (sealed-eval.yml) and uses no GPU quota.
 GPU_START = re.compile(r"kaggle kernels push[^\n]*--accelerator|colab --auth adc (run|new)\b")
 CPU_PUSH = re.compile(r"kaggle kernels push(?![^\n]*--accelerator)")
-LOCK = re.compile(r"loop_guard\.py --gate|gate_ok")
+# The research GPU worker has its own lock: the controller's lease on main (research_controller.py verify), checked before any GPU step.
+LOCK = re.compile(r"loop_guard\.py --gate|gate_ok|research_controller\.py verify")
 
 
 def test_every_gpu_start_passes_the_lock() -> None:
     starters = {p.name: p.read_text(encoding="utf-8") for p in WORKFLOWS.glob("*.yml")
                 if GPU_START.search(p.read_text(encoding="utf-8"))}
-    assert {"train.yml", "train-colab.yml", "synth.yml", "colab-probe.yml"} <= set(starters)
+    assert {"train.yml", "train-colab.yml", "synth.yml", "colab-probe.yml", "research-gpu.yml"} <= set(starters)
     unlocked = sorted(name for name, text in starters.items() if not LOCK.search(text))
     assert unlocked == [], f"GPU start without the loop lock in {unlocked}"
 
 
 def test_the_lock_comes_before_the_gpu_step() -> None:
-    for name in ("synth.yml", "colab-probe.yml", "train.yml", "train-colab.yml"):
+    for name in ("synth.yml", "colab-probe.yml", "train.yml", "train-colab.yml", "research-gpu.yml"):
         text = (WORKFLOWS / name).read_text(encoding="utf-8")
         assert LOCK.search(text).start() < GPU_START.search(text).start(), name
 

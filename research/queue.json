@@ -263,6 +263,148 @@
     "tool": "tokenizers"
    },
    "note": "tokens per character of German office commands per tokenizer; only models with a verified licence are measured"
+  },
+  {
+   "id": "T-201-lora-reference-1.5b",
+   "exp": "EXP-001",
+   "priority": 2,
+   "kind": "gpu_train",
+   "models": [
+    "qwen2.5-1.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 140,
+   "est_gpu_minutes": 110,
+   "worker_ready": true,
+   "providers": [
+    "kaggle",
+    "colab"
+   ],
+   "needs": {
+    "vram_gb": 14
+   },
+   "params": {
+    "label": "lora-reference-1.5b",
+    "base": "Qwen/Qwen2.5-1.5B-Instruct",
+    "variant": "lora",
+    "epochs": 3,
+    "sweep": "rank=16;lr=2e-4",
+    "budget": 60,
+    "batch": 8,
+    "accum": 2
+   },
+   "note": "reference for EXP-002 and EXP-003: same data, same budget, same decision; dev-set accuracy of the trained adapter and of the untrained base in one run"
+  },
+  {
+   "id": "T-202-rslora-1.5b",
+   "exp": "EXP-002",
+   "priority": 3,
+   "kind": "gpu_train",
+   "models": [
+    "qwen2.5-1.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 140,
+   "est_gpu_minutes": 110,
+   "worker_ready": true,
+   "providers": [
+    "kaggle",
+    "colab"
+   ],
+   "needs": {
+    "vram_gb": 14
+   },
+   "params": {
+    "label": "rslora-1.5b",
+    "base": "Qwen/Qwen2.5-1.5B-Instruct",
+    "variant": "rslora",
+    "epochs": 3,
+    "sweep": "rank=16;lr=2e-4",
+    "budget": 60,
+    "batch": 8,
+    "accum": 2
+   },
+   "note": "rank-stabilised scaling against T-201 (same commit data, rank 16, lr 2e-4)"
+  },
+  {
+   "id": "T-203-dora-1.5b",
+   "exp": "EXP-003",
+   "priority": 3,
+   "kind": "gpu_train",
+   "models": [
+    "qwen2.5-1.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 140,
+   "est_gpu_minutes": 110,
+   "worker_ready": true,
+   "providers": [
+    "kaggle",
+    "colab"
+   ],
+   "needs": {
+    "vram_gb": 14
+   },
+   "params": {
+    "label": "dora-1.5b",
+    "base": "Qwen/Qwen2.5-1.5B-Instruct",
+    "variant": "dora",
+    "epochs": 3,
+    "sweep": "rank=16;lr=2e-4",
+    "budget": 60,
+    "batch": 8,
+    "accum": 2
+   },
+   "note": "weight-decomposed adaptation against T-201"
+  },
+  {
+   "id": "T-301-micromoe-upcycling",
+   "exp": "EXP-007",
+   "priority": 3,
+   "kind": "gpu_train",
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 330,
+   "est_gpu_minutes": 300,
+   "worker_ready": false,
+   "providers": [
+    "kaggle",
+    "colab"
+   ],
+   "needs": {
+    "vram_gb": 14
+   },
+   "params": {
+    "label": "micromoe-upcycling",
+    "base": "Qwen/Qwen2.5-0.5B-Instruct"
+   },
+   "note": "needs a trainer that upcycles the dense 0.5B into 4 to 8 experts with a learnable router (not written yet: development task, see research/ROADMAP.md)"
+  },
+  {
+   "id": "T-302-sequence-distillation",
+   "exp": "EXP-012",
+   "priority": 2,
+   "kind": "gpu_train",
+   "models": [
+    "qwen2.5-7b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 180,
+   "est_gpu_minutes": 150,
+   "worker_ready": false,
+   "providers": [
+    "kaggle"
+   ],
+   "needs": {
+    "vram_gb": 14
+   },
+   "params": {
+    "label": "distillation",
+    "base": "Qwen/Qwen2.5-1.5B-Instruct"
+   },
+   "note": "needs an accepted 7B teacher adapter and a deterministic check of its outputs (the loop's 7B round has not been decided yet)"
   }
  ]
 }

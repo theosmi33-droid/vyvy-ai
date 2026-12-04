@@ -107,7 +107,7 @@ def test_no_gpu_quota_switches_to_cpu_tasks_and_the_quota_comes_back():
     q = [task("T-100-g", 1, kind="gpu_selftest", est_gpu_minutes=100, worker_ready=True), task("T-101-c", 4)]
     quota = {"used": 1780, "total": 1800}
     st, act, _ = step(q, quota=quota)
-    assert act["task"] == "T-101-c" and "quota" in st["tasks"]["T-100-g"]["reason"].lower()
+    assert act["task"] == "T-101-c" and "min free" in st["tasks"]["T-100-g"]["reason"]
     st, act, _ = step(q, quota={"used": 0, "total": 1800})
     assert act["task"] == "T-100-g" and st["gpu"]["reserved"] == 100
 
@@ -218,3 +218,46 @@ def test_the_worker_checks_the_lease_and_the_controller_dispatches_only_after_th
     assert "gh workflow run research-controller.yml" in worker  # a push by GITHUB_TOKEN would not start it
     assert "steps.commit.outputs.pushed == 'true'" in ctrl and ctrl.index("Commit the state") < ctrl.index("Dispatch the worker")
     assert "group: research-controller" in ctrl and "group: research-worker" in worker
+
+
+def gpu_task(tid="T-200-g", **kw):
+    t = task(tid, 2, kind="gpu_train", est_gpu_minutes=100, worker_ready=True, providers=["kaggle"], needs={"vram_gb": 14},
+             params={"label": "x", "base": "a/b", "variant": "rslora", "budget": 60})
+    t.update(kw)
+    return t
+
+
+def test_a_gpu_training_waits_for_complete_training_data_and_the_queue_goes_on():
+    q = [gpu_task(), task("T-201-c", 4)]
+    quota = {"used": 0, "total": 1800}
+    st, act, _ = rc.plan(now=T0, control=CONTROL, state=rc.new_state(), queue={"tasks": q}, models=MODELS, quota=quota, run_of=lambda l: None,
+                         results={}, gpu_busy=False, loop_open=False, data_ready=(False, "short: tasks_search 0"))
+    assert act["task"] == "T-201-c" and "training data not ready" in st["tasks"]["T-200-g"]["reason"]
+    st, act, _ = rc.plan(now=T0, control=CONTROL, state=rc.new_state(), queue={"tasks": q}, models=MODELS, quota=quota, run_of=lambda l: None,
+                         results={}, gpu_busy=False, loop_open=False, data_ready=(True, "ok"))
+    assert act["task"] == "T-200-g" and act["workflow"] == "research-gpu.yml" and act["inputs"]["variant"] == "rslora"
+    assert st["resources"]["kaggle"]["available"] == "yes"
+
+
+def test_a_task_that_may_use_colab_gets_a_prepared_notebook_not_a_dispatch_when_kaggle_cannot_take_it():
+    q = [gpu_task(providers=["kaggle", "colab"]), task("T-201-c", 4)]
+    st, act, _ = rc.plan(now=T0, control=CONTROL, state=rc.new_state(), queue={"tasks": q}, models=MODELS, quota={"used": 1790, "total": 1800},
+                         run_of=lambda l: None, results={}, gpu_busy=False, loop_open=True)
+    assert act["task"] == "T-201-c" and st["notebooks"] == ["T-200-g"] and st["resources"]["colab"]["available"] == "unknown"
+    assert st["resources"]["colab"]["free_min"] is None  # an unknown Colab quota is never turned into hours
+
+
+def test_a_gpu_task_that_needs_more_memory_than_the_t4_never_starts():
+    q = [gpu_task(needs={"vram_gb": 40}), task("T-201-c", 4)]
+    st, act, _ = step(q, quota={"used": 0, "total": 1800})
+    assert act["task"] == "T-201-c" and "VRAM" in st["tasks"]["T-200-g"]["reason"]
+
+
+def test_the_resource_table_names_what_is_prohibited_on_colab_free_and_keeps_colab_out_of_unattended_research():
+    import cloud_resources as cr
+
+    assert cr.PROVIDERS["colab"]["unattended"] == "unverified" and cr.PROVIDERS["colab"]["prohibited_free_tier"]
+    snap = cr.snapshot(None, True)
+    assert snap["kaggle"]["free_min"] is None and snap["colab"]["free_min"] is None
+    assert cr.choose(gpu_task(providers=["colab"]), snap)[1] == "notebook"
+    assert cr.choose(gpu_task(providers=["kaggle"]), snap)[0] is None
