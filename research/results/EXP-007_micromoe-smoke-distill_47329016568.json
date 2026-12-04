@@ -1,0 +1,41 @@
+{
+ "experiment": "EXP-007",
+ "label": "micromoe-smoke-distill",
+ "kind": "self-test of the MicroMoE code on a tiny random decoder (CPU); no language measurement",
+ "started_at": "2026-12-04T11:52:45Z",
+ "measured_at": "2026-12-04T11:57:02Z",
+ "workflow_run": "47329016568",
+ "decision": null,
+ "speed": null,
+ "torch": "2.9.1+cpu",
+ "stages": "distill",
+ "complete": true,
+ "planned_checks": [
+  "distillation"
+ ],
+ "all_passed": false,
+ "machine_memory_mb": {
+  "MemTotal": 15983,
+  "MemAvailable": 14047
+ },
+ "torch_threads": 2,
+ "checks": [
+  {
+   "kind": "distillation",
+   "intents": 25,
+   "benchmark_decision_agrees": true,
+   "kd_first": 21.5749,
+   "kd_last": 13.3939,
+   "pass": {
+    "decision_matches_benchmark": true,
+    "kd_loss_falls": false
+   },
+   "check": "distillation",
+   "seconds": 257.2,
+   "memory_mb": {
+    "VmHWM": 1984,
+    "VmRSS": 467
+   }
+  }
+ ]
+}
