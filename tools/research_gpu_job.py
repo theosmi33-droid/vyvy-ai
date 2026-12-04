@@ -18,6 +18,7 @@ import argparse
 import hashlib
 import json
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -36,16 +37,9 @@ import sys
 
 REPO = {repo}
 COMMIT = {commit}
-BASE = {base}
-NAME = {name}
-EPOCHS = {epochs}
-SWEEP = {sweep}
-BUDGET = {budget}
-BATCH = {batch}
-ACCUM = {accum}
-VARIANT = {variant}
 SRC = "/tmp/vyvy"
 OUT = "/kaggle/working"
+COMMANDS = {commands}  # argument lists; "$SRC" and "$OUT" are replaced below
 ENV = dict(os.environ, CUDA_VISIBLE_DEVICES="0", VYVY_COMMIT=COMMIT)
 
 
@@ -57,23 +51,25 @@ def sh(*args):
 sh("git", "clone", "--quiet", "https://github.com/" + REPO, SRC)
 sh("git", "-C", SRC, "checkout", "--quiet", COMMIT)
 sh(sys.executable, "-m", "pip", "install", "-q", "-r", SRC + "/training/requirements.txt")
-sh(sys.executable, SRC + "/training/train_lora.py", "--base", BASE, "--name", NAME, "--epochs", EPOCHS, "--no-gguf",
-   "--sweep", SWEEP, "--time-budget", BUDGET, "--stop-after", BUDGET, "--batch", BATCH, "--grad-accum", ACCUM,
-   "--variant", VARIANT, "--dev-eval", SRC + "/data/holdout_dev_c2.json", "--out", OUT)
+for args in COMMANDS:
+    sh(sys.executable, *[a.replace("$SRC", SRC).replace("$OUT", OUT) for a in args])
 '''
 
 COLAB_STEPS = '''\
 git clone --quiet https://github.com/{repo} /content/vyvy
 git -C /content/vyvy checkout --quiet {commit}
 python -m pip install -q -r /content/vyvy/training/requirements.txt
-python /content/vyvy/training/train_lora.py --base {base} --name {name} --epochs {epochs} --no-gguf --sweep "{sweep}" \\
-    --time-budget {budget} --stop-after {budget} --batch {batch} --grad-accum {accum} --variant {variant} \\
-    --dev-eval /content/vyvy/data/holdout_dev_c2.json --out /content/out
+{commands}
 '''
 
 
+TRAINERS = ("lora", "micromoe")
+MOE_KINDS = ("full", "delta")
+LAYERS = re.compile(r"^(all|even|odd|(last|first):[0-9]{1,2}|[0-9]{1,2}(,[0-9]{1,2})*)$")
+
+
 def check(repo: str, commit: str, task: str, base: str, variant: str, epochs: float, sweep: str, budget: float,
-          batch: int, accum: int) -> None:
+          batch: int, accum: int, trainer: str = "lora", moe: dict | None = None) -> None:
     if not kaggle_job.REPO.match(repo):
         raise SystemExit("repo must be OWNER/NAME")
     if not kaggle_job.SHA.match(commit):
@@ -82,12 +78,47 @@ def check(repo: str, commit: str, task: str, base: str, variant: str, epochs: fl
         raise SystemExit("task must look like T-201-name")
     if not re.match(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$", base):
         raise SystemExit("base must be a Hugging Face id")
-    if variant not in VARIANTS:
+    if trainer not in TRAINERS:
+        raise SystemExit(f"trainer must be one of {TRAINERS}")
+    if trainer == "lora" and variant not in VARIANTS:
         raise SystemExit(f"variant must be one of {VARIANTS}")
     if not 0 < epochs <= 10 or not 0 < budget <= 660 or not (1 <= batch <= 64 and 1 <= accum <= 64):
         raise SystemExit("epochs, budget or batch out of range")
     if not re.match(r"^[a-z0-9=.,;e+-]*$", sweep):
         raise SystemExit("sweep may only contain keys, numbers and = , ;")
+    if trainer == "micromoe":
+        m = moe or {}
+        if m.get("kind") not in MOE_KINDS or not 2 <= int(m.get("experts", 0)) <= 16 or not 1 <= int(m.get("topk", 0)) <= int(m.get("experts", 0)):
+            raise SystemExit("moe needs kind full|delta, 2..16 experts and 1 <= topk <= experts")
+        if not 1 <= int(m.get("rank", 0)) <= 256 or not LAYERS.match(str(m.get("layers", ""))):
+            raise SystemExit("moe rank 1..256 and layers such as even, all, last:8 or 2,4,6")
+        if m.get("teacher") and (not re.match(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$", m["teacher"]) or not 1 <= int(m.get("teacher_per_intent", 0)) <= 200):
+            raise SystemExit("teacher must be a Hugging Face id with 1..200 sentences per intent")
+
+
+def commands(*, src: str, out: str, task: str, base: str, variant: str, epochs: float, sweep: str, budget: float, batch: int,
+             accum: int, trainer: str, moe: dict | None) -> list[list[str]]:
+    """The argument lists of one task; the same for Kaggle and Colab. src and out are the checkout and the output folder."""
+    dev = f"{src}/data/holdout_dev_c2.json"
+    if trainer == "lora":
+        return [[f"{src}/training/train_lora.py", "--base", base, "--name", adapter_name(task), "--epochs", f"{epochs:g}", "--no-gguf",
+                 "--sweep", sweep, "--time-budget", f"{budget:g}", "--stop-after", f"{budget:g}", "--batch", str(batch),
+                 "--grad-accum", str(accum), "--variant", variant, "--dev-eval", dev, "--out", out]]
+    m = moe or {}
+    out_cmds: list[list[str]] = []
+    teacher_budget = 0.0
+    if m.get("teacher"):
+        teacher_budget = min(60.0, max(10.0, budget / 3))
+        out_cmds.append([f"{src}/research/moe/distill_teacher.py", "--base", m["teacher"], "--per-intent", str(int(m["teacher_per_intent"])),
+                         "--stop-after", f"{teacher_budget:g}", "--out", out])
+    student = [f"{src}/research/moe/upcycle_moe.py", "--base", base, "--name", adapter_name(task), "--kind", m["kind"], "--experts", str(int(m["experts"])),
+               "--topk", str(int(m["topk"])), "--rank", str(int(m["rank"])), "--layers", str(m["layers"]), "--epochs", f"{epochs:g}",
+               "--batch", str(batch), "--grad-accum", str(accum), "--stop-after", f"{budget - teacher_budget:g}", "--dev-eval", dev, "--out", out]
+    if m.get("lr"):
+        student += ["--lr", f"{float(m['lr']):g}"]
+    if m.get("teacher"):
+        student += ["--soft-labels", f"{out}/teacher_scores.json"]
+    return out_cmds + [student]
 
 
 def slug_for(task: str) -> str:
@@ -99,33 +130,35 @@ def adapter_name(task: str) -> str:
 
 
 def write_kaggle(folder: Path, owner: str, repo: str, commit: str, task: str, base: str, variant: str, epochs: float,
-                 sweep: str, budget: float, batch: int, accum: int) -> str:
-    check(repo, commit, task, base, variant, epochs, sweep, budget, batch, accum)
+                 sweep: str, budget: float, batch: int, accum: int, trainer: str = "lora", moe: dict | None = None) -> str:
+    check(repo, commit, task, base, variant, epochs, sweep, budget, batch, accum, trainer, moe)
     if not re.match(r"^[A-Za-z0-9_-]+$", owner):
         raise SystemExit("owner must be a Kaggle user name")
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "train.py").write_text(KAGGLE_ENTRY.format(
-        repo=json.dumps(repo), commit=json.dumps(commit), base=json.dumps(base), name=json.dumps(adapter_name(task)),
-        epochs=json.dumps(f"{epochs:g}"), sweep=json.dumps(sweep), budget=json.dumps(f"{budget:g}"),
-        batch=json.dumps(str(batch)), accum=json.dumps(str(accum)), variant=json.dumps(variant)), encoding="utf-8")
+    cmds = commands(src="$SRC", out="$OUT", task=task, base=base, variant=variant, epochs=epochs, sweep=sweep, budget=budget, batch=batch,
+                    accum=accum, trainer=trainer, moe=moe)
+    # "$SRC/..." at the front of each list is the script path; the entry joins it with the checkout at run time
+    (folder / "train.py").write_text(KAGGLE_ENTRY.format(repo=json.dumps(repo), commit=json.dumps(commit), commands=json.dumps(cmds)), encoding="utf-8")
     slug = slug_for(task)
     kaggle_job.write_metadata(folder, f"{owner}/{slug}", slug, "train.py")
     return f"{owner}/{slug}"
 
 
 def write_colab_notebook(path: Path, repo: str, commit: str, task: str, base: str, variant: str, epochs: float, sweep: str,
-                         budget: float, batch: int, accum: int) -> Path:
+                         budget: float, batch: int, accum: int, trainer: str = "lora", moe: dict | None = None) -> Path:
     """A notebook a person opens in Colab and runs top to bottom. Nothing starts it unattended and nothing keeps it alive."""
-    check(repo, commit, task, base, variant, epochs, sweep, budget, batch, accum)
-    steps = COLAB_STEPS.format(repo=repo, commit=commit, base=base, name=adapter_name(task), epochs=f"{epochs:g}", sweep=sweep,
-                               budget=f"{budget:g}", batch=batch, accum=accum, variant=variant)
+    check(repo, commit, task, base, variant, epochs, sweep, budget, batch, accum, trainer, moe)
+    cmds = commands(src="/content/vyvy", out="/content/out", task=task, base=base, variant=variant, epochs=epochs, sweep=sweep, budget=budget,
+                    batch=batch, accum=accum, trainer=trainer, moe=moe)
+    lines = "\n".join("python " + " ".join(shlex.quote(a) for a in c) for c in cmds)
+    steps = COLAB_STEPS.format(repo=repo, commit=commit, commands=lines)
     intro = (f"# Vyvy research task {task}\n\nOpen this notebook in Colab, choose Runtime > Change runtime type > T4 GPU, "
              "then Runtime > Run all and stay with it. Colab free tier is not guaranteed and can end the session at any time; "
              "nothing here keeps it alive. If the session ends, the task stays open: start it again later.\n\n"
              f"Code: {repo} at commit {commit}; the same arguments as the Kaggle kernel of this task (tools/research_gpu_job.py).\n")
     show = ("import json\nm = json.load(open('/content/out/manifest.json'))\n"
             f"print(json.dumps({{'task': {json.dumps(task)}, 'variant': m.get('variant'), 'dev_eval': m.get('dev_eval'), "
-            "'val_accuracy': m.get('val_accuracy'), 'rank': m.get('rank'), 'lr': m.get('lr')}, indent=1))\n"
+            "'val_accuracy': m.get('val_accuracy'), 'rank': m.get('rank'), 'lr': m.get('lr'), 'parameters': m.get('parameters')}, indent=1))\n"
             "# Send this JSON to the owner. Nothing is uploaded from this notebook and no credential is asked for.\n")
     code = lambda src: {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": src.splitlines(True)}  # noqa: E731
     cells = [{"cell_type": "markdown", "metadata": {}, "source": intro.splitlines(True)},
@@ -151,7 +184,8 @@ def result_from_manifest(manifest: dict, *, exp: str, label: str, task: str, run
                         "train_sentences": manifest.get("train_sentences"), "val_accuracy": manifest.get("val_accuracy"),
                         "dev_n": dev.get("n"), "dev_sha256": dev.get("sha256"), "base_dev_accuracy": base, "dev_accuracy": trained,
                         "gain_points": None if trained is None or base is None else round(100 * (trained - base), 1),
-                        "train_files": manifest.get("train_files")}}
+                        "train_files": manifest.get("train_files"), "architecture": manifest.get("architecture"), "parameters": manifest.get("parameters"),
+                        "moe": manifest.get("moe"), "routing": manifest.get("routing"), "distillation": manifest.get("distillation")}}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -169,6 +203,15 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("--budget", type=float, default=60)
         s.add_argument("--batch", type=int, default=8)
         s.add_argument("--grad-accum", type=int, default=2)
+        s.add_argument("--trainer", default="lora", choices=TRAINERS)
+        s.add_argument("--moe-kind", default="delta")
+        s.add_argument("--moe-experts", type=int, default=4)
+        s.add_argument("--moe-topk", type=int, default=2)
+        s.add_argument("--moe-rank", type=int, default=16)
+        s.add_argument("--moe-layers", default="even")
+        s.add_argument("--moe-lr", type=float, default=0.0)
+        s.add_argument("--teacher", default="")
+        s.add_argument("--teacher-per-intent", type=int, default=40)
     r = sub.add_parser("result", help="number-only result file from the manifest.json of a finished run")
     for flag in ("--manifest", "--out"):
         r.add_argument(flag, type=Path, required=True)
@@ -179,6 +222,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.choices["kaggle"].add_argument("--owner", required=True)
     sub.choices["colab"].add_argument("--out", type=Path, required=True)
     a = p.parse_args(argv)
+    moe = {"kind": a.moe_kind, "experts": a.moe_experts, "topk": a.moe_topk, "rank": a.moe_rank, "layers": a.moe_layers, "lr": a.moe_lr,
+           "teacher": a.teacher, "teacher_per_intent": a.teacher_per_intent} if a.cmd in ("kaggle", "colab") else None
     if a.cmd == "result":
         from datetime import datetime, timezone
 
@@ -189,9 +234,10 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(doc["gpu_run"], indent=1))
         return 0
     if a.cmd == "kaggle":
-        print(write_kaggle(a.dir, a.owner, a.repo, a.commit, a.task, a.base, a.variant, a.epochs, a.sweep, a.budget, a.batch, a.grad_accum))
+        print(write_kaggle(a.dir, a.owner, a.repo, a.commit, a.task, a.base, a.variant, a.epochs, a.sweep, a.budget, a.batch, a.grad_accum,
+                           a.trainer, moe))
     else:
-        print(write_colab_notebook(a.out, a.repo, a.commit, a.task, a.base, a.variant, a.epochs, a.sweep, a.budget, a.batch, a.grad_accum))
+        print(write_colab_notebook(a.out, a.repo, a.commit, a.task, a.base, a.variant, a.epochs, a.sweep, a.budget, a.batch, a.grad_accum, a.trainer, moe))
     return 0
 
 

@@ -366,9 +366,9 @@
     "qwen2.5-0.5b"
    ],
    "max_attempts": 2,
-   "max_minutes": 330,
-   "est_gpu_minutes": 300,
-   "worker_ready": false,
+   "max_minutes": 150,
+   "est_gpu_minutes": 90,
+   "worker_ready": true,
    "providers": [
     "kaggle",
     "colab"
@@ -377,10 +377,26 @@
     "vram_gb": 14
    },
    "params": {
-    "label": "micromoe-upcycling",
-    "base": "Qwen/Qwen2.5-0.5B-Instruct"
+    "label": "micromoe-delta-0.5b",
+    "base": "Qwen/Qwen2.5-0.5B-Instruct",
+    "trainer": "micromoe",
+    "epochs": 3,
+    "budget": 90,
+    "batch": 8,
+    "accum": 2,
+    "moe": {
+     "kind": "delta",
+     "experts": 4,
+     "topk": 2,
+     "rank": 16,
+     "layers": "even",
+     "lr": 0.001
+    }
    },
-   "note": "needs a trainer that upcycles the dense 0.5B into 4 to 8 experts with a learnable router (not written yet: development task, see research/ROADMAP.md)"
+   "note": "4 experts, top-2, expert deltas rank 16 on every second MLP of the 0.5B; same data, prompt and dev-set decision as the LoRA runs; compare with T-205 (dense LoRA at 0.5B), never with a 1.5B result",
+   "depends_on": [
+    "T-304-micromoe-selftest"
+   ]
   },
   {
    "id": "T-302-sequence-distillation",
@@ -388,12 +404,13 @@
    "priority": 2,
    "kind": "gpu_train",
    "models": [
+    "qwen2.5-0.5b",
     "qwen2.5-7b"
    ],
    "max_attempts": 2,
-   "max_minutes": 180,
+   "max_minutes": 240,
    "est_gpu_minutes": 150,
-   "worker_ready": false,
+   "worker_ready": true,
    "providers": [
     "kaggle"
    ],
@@ -401,10 +418,28 @@
     "vram_gb": 14
    },
    "params": {
-    "label": "distillation",
-    "base": "Qwen/Qwen2.5-1.5B-Instruct"
+    "label": "micromoe-distill-0.5b",
+    "base": "Qwen/Qwen2.5-0.5B-Instruct",
+    "trainer": "micromoe",
+    "epochs": 3,
+    "budget": 150,
+    "batch": 8,
+    "accum": 2,
+    "moe": {
+     "kind": "delta",
+     "experts": 4,
+     "topk": 2,
+     "rank": 16,
+     "layers": "even",
+     "lr": 0.001,
+     "teacher": "Qwen/Qwen2.5-7B-Instruct",
+     "teacher_per_intent": 40
+    }
    },
-   "note": "needs an accepted 7B teacher adapter and a deterministic check of its outputs (the loop's 7B round has not been decided yet)"
+   "note": "decision-level distillation: the unchanged 7B base scores a stratified sample of the training split (40 per intent), the 0.5B MicroMoE follows those scores next to the gold labels; compare with T-301 (same student without the teacher). The 7B teacher's disagreement with the labels is written to the result.",
+   "depends_on": [
+    "T-304-micromoe-selftest"
+   ]
   },
   {
    "id": "T-103-qwen3.5-0.8b-next",
@@ -535,6 +570,79 @@
     "tool": "micromoe-selftest"
    },
    "note": "MicroMoE code on a tiny random decoder, CPU: function preserved at attach, top-k routing, gradients only in the MoE parts, loss falls, base bit-identical, save/load round trip. No language measurement."
+  },
+  {
+   "kind": "gpu_train",
+   "max_attempts": 2,
+   "est_gpu_minutes": 90,
+   "worker_ready": true,
+   "providers": [
+    "kaggle",
+    "colab"
+   ],
+   "needs": {
+    "vram_gb": 14
+   },
+   "depends_on": [
+    "T-304-micromoe-selftest"
+   ],
+   "id": "T-306-micromoe-full-0.5b",
+   "exp": "EXP-007",
+   "priority": 3,
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_minutes": 150,
+   "params": {
+    "label": "micromoe-full-0.5b",
+    "base": "Qwen/Qwen2.5-0.5B-Instruct",
+    "trainer": "micromoe",
+    "epochs": 3,
+    "budget": 90,
+    "batch": 8,
+    "accum": 2,
+    "moe": {
+     "kind": "full",
+     "experts": 4,
+     "topk": 2,
+     "rank": 16,
+     "layers": "last:8",
+     "lr": 5e-05
+    }
+   },
+   "note": "sparse upcycling: the last 8 MLPs become 4 full experts each (copies of the dense MLP), top-2; compare with T-301 and T-205"
+  },
+  {
+   "kind": "gpu_train",
+   "max_attempts": 2,
+   "est_gpu_minutes": 90,
+   "worker_ready": true,
+   "providers": [
+    "kaggle",
+    "colab"
+   ],
+   "needs": {
+    "vram_gb": 14
+   },
+   "depends_on": [],
+   "id": "T-205-lora-reference-0.5b",
+   "exp": "EXP-001",
+   "priority": 3,
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_minutes": 150,
+   "params": {
+    "label": "lora-reference-0.5b",
+    "base": "Qwen/Qwen2.5-0.5B-Instruct",
+    "variant": "lora",
+    "epochs": 3,
+    "sweep": "rank=16;lr=2e-4",
+    "budget": 60,
+    "batch": 8,
+    "accum": 2
+   },
+   "note": "dense reference for the MicroMoE runs: same 0.5B, same data, same decision"
   }
  ]
 }

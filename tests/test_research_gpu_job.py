@@ -23,7 +23,7 @@ def test_the_kernel_is_private_gpu_and_not_a_loop_kernel(tmp_path):
     assert not slug.startswith("vyvy-train-")  # Collect reads vyvy-train-* kernels as loop rounds
     code = (tmp_path / "train.py").read_text()
     compile(code, "train.py", "exec")
-    assert '"--variant", VARIANT' in code and "--dev-eval" in code and "--no-gguf" in code and "--stop-after" in code
+    assert '"--variant", "rslora"' in code and "--dev-eval" in code and "--no-gguf" in code and "--stop-after" in code
 
 
 def test_colab_notebook_runs_the_same_arguments_and_asks_for_no_credential(tmp_path):
@@ -66,3 +66,45 @@ def test_the_gpu_worker_gates_come_before_the_kernel_push():
                                    "kaggle kernels push")]
     assert order == sorted(order)
     assert "environment: kaggle" in wf and "gh workflow run research-controller.yml" in wf
+
+
+MOE = {"kind": "delta", "experts": 4, "topk": 2, "rank": 16, "layers": "even", "lr": 0.0, "teacher": "", "teacher_per_intent": 40}
+MOE_ARGS = ("a/b", SHA, "T-301-micromoe-upcycling", "Qwen/Qwen2.5-0.5B-Instruct", "lora", 3, "", 60, 8, 2, "micromoe")
+
+
+def test_micromoe_runs_the_moe_trainer_and_kaggle_equals_colab(tmp_path):
+    j.write_kaggle(tmp_path, "user", *MOE_ARGS, MOE)
+    code = (tmp_path / "train.py").read_text()
+    compile(code, "train.py", "exec")
+    assert "upcycle_moe.py" in code and "train_lora.py" not in code and "distill_teacher" not in code
+    nb = json.loads(j.write_colab_notebook(tmp_path / "n.ipynb", *MOE_ARGS, MOE).read_text())
+    run = "".join(nb["cells"][2]["source"])
+    for flag in ("--kind delta", "--experts 4", "--topk 2", "--layers even", "--dev-eval /content/vyvy/data/holdout_dev_c2.json"):
+        assert flag in run
+
+
+def test_distillation_runs_the_teacher_first_and_hands_its_scores_to_the_student():
+    cmds = j.commands(src="/s", out="/o", task="T-302-x", base="Qwen/Qwen2.5-0.5B-Instruct", variant="lora", epochs=3, sweep="", budget=90,
+                      batch=8, accum=2, trainer="micromoe", moe={**MOE, "teacher": "Qwen/Qwen2.5-7B-Instruct", "teacher_per_intent": 30})
+    assert cmds[0][0].endswith("distill_teacher.py") and cmds[1][0].endswith("upcycle_moe.py")
+    assert cmds[1][cmds[1].index("--soft-labels") + 1] == "/o/teacher_scores.json"
+    budgets = [float(c[c.index("--stop-after") + 1]) for c in cmds]
+    assert sum(budgets) <= 90
+
+
+def test_bad_moe_settings_are_refused():
+    import pytest
+
+    for bad in ({**MOE, "kind": "huge"}, {**MOE, "topk": 9}, {**MOE, "layers": "rm -rf"}, {**MOE, "teacher": "x y", "teacher_per_intent": 5}):
+        with pytest.raises(SystemExit):
+            j.check(*MOE_ARGS, bad)
+
+
+def test_every_ready_gpu_task_of_the_queue_passes_the_job_checks():
+    q = json.loads((ROOT / "research" / "queue.json").read_text(encoding="utf-8"))["tasks"]
+    ready = [t for t in q if t["kind"] == "gpu_train" and t.get("worker_ready")]
+    assert ready
+    for t in ready:
+        p = t["params"]
+        j.check("a/b", SHA, t["id"], p["base"], p.get("variant", "lora"), p.get("epochs", 3), p.get("sweep", ""), p.get("budget", 60),
+                p.get("batch", 8), p.get("accum", 2), p.get("trainer", "lora"), p.get("moe"))

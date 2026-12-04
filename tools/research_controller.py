@@ -321,7 +321,9 @@ def worker_inputs(task: dict, lease: str, attempt: int = 1) -> dict:
     if task["kind"] == "gpu_train":
         return {"task": task["id"], "lease": lease, "exp": task["exp"], "label": p["label"], "base": p["base"],
                 "variant": p.get("variant", "lora"), "epochs": f"{p.get('epochs', 3):g}", "sweep": p.get("sweep", "rank=16;lr=2e-4"),
-                "budget": f"{p.get('budget', 60):g}", "batch": str(p.get("batch", 8)), "accum": str(p.get("accum", 2)), "attempt": str(attempt)}
+                "budget": f"{p.get('budget', 60):g}", "batch": str(p.get("batch", 8)), "accum": str(p.get("accum", 2)), "attempt": str(attempt),
+                "trainer": p.get("trainer", "lora"), **{f"moe_{k}": str(v) for k, v in (p.get("moe") or {}).items() if k in ("kind", "experts", "topk", "rank", "layers", "lr")},
+                "teacher": (p.get("moe") or {}).get("teacher", ""), "teacher_per_intent": str((p.get("moe") or {}).get("teacher_per_intent", 40))}
     return {"task": task["id"], "lease": lease, "exp": task["exp"], "label": p["label"], "repo": p.get("repo", "-/-"),
             "files": ",".join(p.get("files", [])), "bench": "true" if p.get("bench", True) else "false", "sample": str(p.get("sample", 0)),
             "threads": str(p.get("threads", 4)), "selftest": p.get("selftest", ""), "tool": p.get("tool", "gguf"),
