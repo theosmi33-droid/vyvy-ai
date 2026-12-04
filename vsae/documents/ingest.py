@@ -34,8 +34,9 @@ def _id(path: Path) -> str:
     return re.sub(r"[^A-Za-z0-9._-]", "_", path.stem)[:60] or "doc"
 
 
-def _finish(path: Path, data: bytes, media: str, locale: str, blocks: list[dict], ocr: bool = False) -> dict:
+def _finish(path: Path, data: bytes, media: str, locale: str, blocks: list[dict], ocr: bool = False, extra: dict | None = None) -> dict:
     doc = sc.document(_id(path), media_type=media, locale=locale, blocks=blocks, sha256=hashlib.sha256(data).hexdigest(), title=path.name, ocr_used=ocr)
+    doc.update(extra or {})
     errs = sc.validate(doc)
     if errs:  # a bug here, not a property of the file
         raise RuntimeError("ingest produced an invalid document: " + "; ".join(errs[:3]))
@@ -58,7 +59,7 @@ def ingest(path: Path, locale: str = "de-DE") -> dict:
     if ext in (".xlsm", ".docm", ".xltm", ".dotm"):
         raise Unsupported("files with macros are not opened")
     if ext == ".pdf":
-        raise Unsupported("PDF is not supported yet (text extraction and OCR are not built)")
+        return pdf_document(path, data, locale)
     raise Unsupported(f"format {ext or '(none)'} is not supported")
 
 
@@ -246,3 +247,23 @@ def xlsx_document(path: Path, data: bytes, locale: str) -> dict:
     if not blocks:
         raise Unsupported("the workbook has no readable cells")
     return _finish(path, data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", locale, blocks)
+
+
+def pdf_document(path: Path, data: bytes, locale: str) -> dict:
+    from . import pdf
+
+    try:
+        pages, warnings = pdf.read_pages(data)
+    except pdf.PdfUnsupported as exc:
+        raise Unsupported(str(exc)) from exc
+    doc_id = _id(path)
+    blocks: list[dict] = []
+    needs_ocr: list[int] = []
+    for page in pages:
+        for k, text in enumerate(page["paragraphs"], start=1):
+            blocks.append(sc.block(f"p{page['page']}.{k}", "paragraph", sc.source(doc_id, page=page["page"], paragraph=k), text=text))
+        if not page["paragraphs"] and page["has_images"]:
+            needs_ocr.append(page["page"])
+            blocks.append(sc.block(f"p{page['page']}.img", "image", sc.source(doc_id, page=page["page"]), needs_ocr=True))
+    extra = {"pages": len(pages), "needs_ocr_pages": needs_ocr, "warnings": [f"active content present and not run: {w}" for w in warnings]}
+    return _finish(path, data, "application/pdf", locale, blocks, ocr=False, extra=extra)
