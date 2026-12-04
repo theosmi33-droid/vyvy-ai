@@ -1,6 +1,6 @@
 {
  "contract": 2,
- "complete": false,
+ "complete": true,
  "version": 2,
  "extends": "data/holdout_dev_c2.json (v1, unchanged)",
  "kind": "development set v2 for research; never an acceptance set, never training data",
@@ -1724,222 +1724,243 @@
   {
    "id": "c2d-0246",
    "set": "dev",
-   "text": "Hani morn Nomitag e Sitzig?",
+   "text": "Sind morgen Mittag Termine eingetragen oder ist die Pause frei?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 6 (written 04.12.2026)"
+   "origin": "round 7 (written 04.12.2026)"
   },
   {
    "id": "c2d-0247",
    "set": "dev",
-   "text": "Is morgn a Besichtigung ausg'macht?",
+   "text": "Hani morn Nomitag e Sitzig?",
    "expected_intent": "appointments_tomorrow",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0248",
    "set": "dev",
-   "text": "Sag mir die morgigen Meetings und wer dabei ist.",
+   "text": "Was liegt morgen terminlich an, bevor das Wochenende beginnt?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 6 (written 04.12.2026)"
+   "origin": "round 7 (written 04.12.2026)"
   },
   {
    "id": "c2d-0249",
    "set": "dev",
-   "text": "Muss i morgn zu am Termin, des i vergessen hob?",
+   "text": "Welche Besprechungen laufen morgen online?",
    "expected_intent": "appointments_tomorrow",
-   "origin": "round 6 (written 04.12.2026)"
+   "origin": "round 7 (written 04.12.2026)"
   },
   {
    "id": "c2d-0250",
    "set": "dev",
-   "text": "Ist der Termin mit Frau Brunner morgen eigentlich noch drin?",
+   "text": "Is morgn a Besichtigung ausg'macht?",
    "expected_intent": "appointments_tomorrow",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0251",
    "set": "dev",
-   "text": "Was brauch ich heut im Kopf, damit nichts durchrutscht?",
-   "expected_intent": "daily_agenda",
-   "origin": "round 6 (written 04.12.2026)"
+   "text": "Liste bitte meine Verabredungen für den morgigen Tag auf.",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 7 (written 04.12.2026)"
   },
   {
    "id": "c2d-0252",
    "set": "dev",
-   "text": "Wie sieht mein Donnerstag insgesamt aus, Termine, Aufgaben und Post zusammen?",
-   "expected_intent": "daily_agenda",
-   "origin": "round 6 (written 04.12.2026)"
+   "text": "Steht für morgen ein Telefontermin mit der Bank drin?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 7 (written 04.12.2026)"
   },
   {
    "id": "c2d-0253",
    "set": "dev",
-   "text": "Mein heutiger Überblick, kurz und für Eilige",
-   "expected_intent": "daily_agenda",
-   "origin": "round 6 (written 04.12.2026)"
+   "text": "Gibt es morgen Außentermine, für die ich früher losmuss?",
+   "expected_intent": "appointments_tomorrow",
+   "origin": "round 7 (written 04.12.2026)"
   },
   {
    "id": "c2d-0254",
    "set": "dev",
-   "text": "Fass mir den heutigen Tag in drei Sätzen zusammen.",
+   "text": "Was brauch ich heut im Kopf, damit nichts durchrutscht?",
    "expected_intent": "daily_agenda",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0255",
    "set": "dev",
-   "text": "Bevor ich in die Mittagspause gehe: was ist heute noch offen und angesagt?",
+   "text": "Wie sieht mein Donnerstag insgesamt aus, Termine, Aufgaben und Post zusammen?",
    "expected_intent": "daily_agenda",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0256",
    "set": "dev",
-   "text": "Wie hektisch wird der heutige Arbeitstag, wenn ich alles zusammenzähle?",
+   "text": "Mein heutiger Überblick, kurz und für Eilige",
    "expected_intent": "daily_agenda",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0257",
    "set": "dev",
-   "text": "heut komplett: was steht an, was liegt rum, was ist reingekommen",
+   "text": "Fass mir den heutigen Tag in drei Sätzen zusammen.",
    "expected_intent": "daily_agenda",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0258",
    "set": "dev",
-   "text": "Wat mutt ick vondaag alls bedenken, so allens in allem?",
+   "text": "Bevor ich in die Mittagspause gehe: was ist heute noch offen und angesagt?",
    "expected_intent": "daily_agenda",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0259",
    "set": "dev",
-   "text": "Wie schaut's bei mir heut aus, im ganzen Büro gesehen?",
+   "text": "Wie hektisch wird der heutige Arbeitstag, wenn ich alles zusammenzähle?",
    "expected_intent": "daily_agenda",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0260",
    "set": "dev",
-   "text": "Hat mir wer eine Mail geschickt, die ich übersehen habe?",
-   "expected_intent": "emails_unread",
+   "text": "heut komplett: was steht an, was liegt rum, was ist reingekommen",
+   "expected_intent": "daily_agenda",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0261",
    "set": "dev",
-   "text": "Is was Neues im Postfach?",
-   "expected_intent": "emails_unread",
+   "text": "Wat mutt ick vondaag alls bedenken, so allens in allem?",
+   "expected_intent": "daily_agenda",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0262",
    "set": "dev",
-   "text": "Hot mer jemand gschriebe, wo i no it glese hob?",
-   "expected_intent": "emails_unread",
+   "text": "Wie schaut's bei mir heut aus, im ganzen Büro gesehen?",
+   "expected_intent": "daily_agenda",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0263",
    "set": "dev",
-   "text": "Zeig mir die neuen Nachrichten.",
+   "text": "Hat mir wer eine Mail geschickt, die ich übersehen habe?",
    "expected_intent": "emails_unread",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0264",
    "set": "dev",
-   "text": "Hat sich im Mailfach was getan?",
+   "text": "Is was Neues im Postfach?",
    "expected_intent": "emails_unread",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0265",
    "set": "dev",
-   "text": "Zeig die nicht abgeschlossenen Aufgaben, sortiert nach Fälligkeit.",
-   "expected_intent": "tasks_open",
+   "text": "Hot mer jemand gschriebe, wo i no it glese hob?",
+   "expected_intent": "emails_unread",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0266",
    "set": "dev",
-   "text": "Wo stehen Haken noch aus bei meinen To-dos?",
-   "expected_intent": "tasks_open",
+   "text": "Zeig mir die neuen Nachrichten.",
+   "expected_intent": "emails_unread",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0267",
    "set": "dev",
-   "text": "Was ist bei mir noch auf Wiedervorlage und nicht erledigt?",
-   "expected_intent": "tasks_open",
+   "text": "Hat sich im Mailfach was getan?",
+   "expected_intent": "emails_unread",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0268",
    "set": "dev",
-   "text": "Zeig mir meine offenen To-dos, egal wann sie fällig sind.",
+   "text": "Zeig die nicht abgeschlossenen Aufgaben, sortiert nach Fälligkeit.",
    "expected_intent": "tasks_open",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0269",
    "set": "dev",
-   "text": "Hani no offeni Ufgabe?",
+   "text": "Wo stehen Haken noch aus bei meinen To-dos?",
    "expected_intent": "tasks_open",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0270",
    "set": "dev",
-   "text": "Hab i no Aufgaben offa?",
+   "text": "Was ist bei mir noch auf Wiedervorlage und nicht erledigt?",
    "expected_intent": "tasks_open",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0271",
    "set": "dev",
-   "text": "Gibt es etwas, was ich schon vor Tagen hätte abgeben müssen?",
-   "expected_intent": "tasks_overdue",
+   "text": "Zeig mir meine offenen To-dos, egal wann sie fällig sind.",
+   "expected_intent": "tasks_open",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0272",
    "set": "dev",
-   "text": "Welche Aufgaben haben ihr Fälligkeitsdatum überschritten?",
-   "expected_intent": "tasks_overdue",
+   "text": "Hani no offeni Ufgabe?",
+   "expected_intent": "tasks_open",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0273",
    "set": "dev",
-   "text": "Wat is bi mi överfällig?",
-   "expected_intent": "tasks_overdue",
+   "text": "Hab i no Aufgaben offa?",
+   "expected_intent": "tasks_open",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0274",
    "set": "dev",
-   "text": "Gibt es versäumte Aufgaben aus dem Vormonat?",
+   "text": "Gibt es etwas, was ich schon vor Tagen hätte abgeben müssen?",
    "expected_intent": "tasks_overdue",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0275",
    "set": "dev",
-   "text": "Hani Uufgabe, wo scho abgloffe sin?",
+   "text": "Welche Aufgaben haben ihr Fälligkeitsdatum überschritten?",
    "expected_intent": "tasks_overdue",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0276",
    "set": "dev",
-   "text": "Liste meine versäumten Aufgaben auf.",
+   "text": "Wat is bi mi överfällig?",
    "expected_intent": "tasks_overdue",
    "origin": "round 6 (written 04.12.2026)"
   },
   {
    "id": "c2d-0277",
+   "set": "dev",
+   "text": "Gibt es versäumte Aufgaben aus dem Vormonat?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "id": "c2d-0278",
+   "set": "dev",
+   "text": "Hani Uufgabe, wo scho abgloffe sin?",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "id": "c2d-0279",
+   "set": "dev",
+   "text": "Liste meine versäumten Aufgaben auf.",
+   "expected_intent": "tasks_overdue",
+   "origin": "round 6 (written 04.12.2026)"
+  },
+  {
+   "id": "c2d-0280",
    "set": "dev",
    "text": "Hab i Aufgaben, de scho lang hätten fertig sei solle?",
    "expected_intent": "tasks_overdue",

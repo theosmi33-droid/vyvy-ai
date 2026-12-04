@@ -1,29 +1,26 @@
 {
  "drops": {
-  "semantic_holdout": 20,
+  "semantic_holdout": 19,
   "semantic_training": 44,
-  "semantic_probe": 1,
   "semantic_template": 1,
   "semantic_dev_v1": 1
  },
- "short_per_intent": {
-  "appointments_tomorrow": 3
- },
- "added": 32,
+ "short_per_intent": {},
+ "added": 35,
  "added_per_intent": {
-  "appointments_tomorrow": 5,
+  "appointments_tomorrow": 8,
   "daily_agenda": 9,
   "emails_unread": 5,
   "tasks_open": 6,
   "tasks_overdue": 7
  },
- "complete": false,
- "items": 277,
+ "complete": true,
+ "items": 280,
  "v1_items": 245,
  "per_intent_counts": {
   "appointments_search": 10,
   "appointments_today": 10,
-  "appointments_tomorrow": 7,
+  "appointments_tomorrow": 10,
   "complete_goal": 10,
   "complete_task": 10,
   "create_appointment": 10,
