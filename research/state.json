@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 10,
+ "rev": 11,
  "mode": "auto",
  "champion": {
   "label": "qwen2.5-1.5b-q6_k",
@@ -17,12 +17,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-101-ministral-3b",
-  "lease": "c4bb1c604aec",
+  "task": "T-101-qwen3.5-0.8b",
+  "lease": "4f70f9212647",
   "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-04T07:14:15Z",
-  "expires_at": "2026-12-04T09:34:15Z",
+  "claimed_at": "2026-12-04T07:15:12Z",
+  "expires_at": "2026-12-04T09:35:12Z",
   "run_id": null
  },
  "tasks": {
@@ -104,16 +104,16 @@
    "not_before": null
   },
   "T-101-ministral-3b": {
-   "status": "active",
-   "attempts": 0,
-   "last_error": null,
-   "run_id": null,
+   "status": "retry",
+   "attempts": 1,
+   "last_error": "run 47287601870 ended failure",
+   "run_id": "47287601870",
    "result": null,
-   "reason": null,
-   "not_before": null
+   "reason": "waits until 2026-12-04T07:25:12Z (retry)",
+   "not_before": "2026-12-04T07:25:12Z"
   },
   "T-101-qwen3.5-0.8b": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -160,14 +160,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 446.96296465,
+  "used": 447.91569383333336,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T07:14:15Z",
+  "checked_at": "2026-12-04T07:15:12Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T07:14:15Z",
- "last_heartbeat_commit": "2026-12-04T07:14:15Z",
+ "last_heartbeat": "2026-12-04T07:15:12Z",
+ "last_heartbeat_commit": "2026-12-04T07:15:12Z",
  "last_benchmark": {
   "task": "T-101-eurollm-1.7b",
   "run": "47287226819",
@@ -181,20 +181,20 @@
  "checksums": {
   "queue_sha256": "c50e773bfdb9a42ca1f1eaac1c22dbe16945a0e241fae5acbd7738298e95afc1",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "30cdbe5d4a963fc1e4b6da6e58010f6328ab3cbe"
+  "code_commit": "340fbaf369a982744c61a7b08565f8d824b7752f"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-101-ministral-3b",
+  "task": "T-101-qwen3.5-0.8b",
   "reason": "claimed",
-  "at": "2026-12-04T07:14:15Z"
+  "at": "2026-12-04T07:15:12Z"
  },
  "last_error": {
-  "task": "T-112-selftest-fail",
-  "error": "run 47287045895 ended failure",
-  "at": "2026-12-04T07:10:41Z"
+  "task": "T-101-ministral-3b",
+  "error": "run 47287601870 ended failure",
+  "at": "2026-12-04T07:15:12Z"
  },
- "retries_total": 3,
+ "retries_total": 4,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
