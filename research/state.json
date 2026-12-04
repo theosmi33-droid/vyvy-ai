@@ -1,0 +1,112 @@
+{
+ "schema": 1,
+ "rev": 1,
+ "mode": "auto",
+ "champion": {
+  "label": "qwen2.5-1.5b-q6_k",
+  "exp": "EXP-102",
+  "run": "47223168135",
+  "measured_at": "2026-12-03T23:04:34Z",
+  "accuracy": 0.5714,
+  "n": 245,
+  "correct": 140,
+  "size_mb": 1396.3,
+  "peak_gb": 1.56,
+  "data_sha256": "5c81acc12c2d0fc78f5777b339cb9356f8c74796d89ea1a32484abd9dd50190f",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "is_product_release": false
+ },
+ "active": {
+  "task": "T-110-selftest-ok",
+  "lease": "6f0a885feba3",
+  "kind": "cpu_selftest",
+  "attempt": 1,
+  "claimed_at": "2026-12-04T06:41:51Z",
+  "expires_at": "2026-12-04T07:11:51Z",
+  "run_id": null
+ },
+ "tasks": {
+  "T-111-selftest-gpu-reserve": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": "GPU quota: 0 min free, 100 needed",
+   "not_before": null
+  },
+  "T-110-selftest-ok": {
+   "status": "active",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-112-selftest-fail": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-113-selftest-interrupt-once": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-102-imatrix-qwen2.5-1.5b": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-102-ladder-qwen2.5-0.5b": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  }
+ },
+ "gpu": {
+  "total": 1800,
+  "used": 1780.0,
+  "refresh": null,
+  "checked_at": "2026-12-04T06:41:51Z",
+  "loop_open": true,
+  "reserved": 0
+ },
+ "last_heartbeat": "2026-12-04T06:41:51Z",
+ "last_heartbeat_commit": "2026-12-04T06:41:51Z",
+ "last_benchmark": null,
+ "model_version": null,
+ "checksums": {
+  "queue_sha256": "4cba0186045b714a331cd933b8f6632be07214b560f59900e152e98328253daa",
+  "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
+  "code_commit": "4ba2a283736e55439bda001922ba2e5f4d0e025b"
+ },
+ "next_task": "T-111-selftest-gpu-reserve",
+ "resume": {
+  "task": "T-110-selftest-ok",
+  "reason": "claimed",
+  "at": "2026-12-04T06:41:51Z"
+ },
+ "last_error": null,
+ "retries_total": 0,
+ "dev_tasks": [],
+ "history": [],
+ "tasks_blocked": {}
+}
