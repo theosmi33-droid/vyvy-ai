@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 58,
+ "rev": 59,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-322-bitnetcpp-ternary-2b",
-  "lease": "e7b72b872161",
+  "task": "T-101-apertus-8b",
+  "lease": "3809d75e6dca",
   "kind": "cpu_bench",
-  "attempt": 1,
-  "claimed_at": "2026-12-04T14:09:51Z",
-  "expires_at": "2026-12-04T15:59:51Z",
+  "attempt": 3,
+  "claimed_at": "2026-12-04T14:12:17Z",
+  "expires_at": "2026-12-04T17:02:17Z",
   "run_id": null
  },
  "tasks": {
@@ -170,12 +170,12 @@
    "not_before": "2026-12-05T07:18:47Z"
   },
   "T-101-apertus-8b": {
-   "status": "retry",
+   "status": "active",
    "attempts": 2,
    "last_error": "run 47314110197 ended failure",
    "run_id": "47314110197",
    "result": null,
-   "reason": "waits until 2026-12-04T11:16:00Z (retry)",
+   "reason": null,
    "not_before": "2026-12-04T11:16:00Z"
   },
   "T-201-lora-reference-1.5b": {
@@ -499,47 +499,46 @@
    "not_before": null
   },
   "T-322-bitnetcpp-ternary-2b": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47351048805",
+   "result": [
+    "EXP-011_bitnetcpp-2b_47351048805.json"
+   ],
    "reason": null,
    "not_before": null
   }
  },
  "gpu": {
   "total": 1800.0,
-  "used": 834.0512438333334,
+  "used": 836.4757281999999,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T14:09:51Z",
+  "checked_at": "2026-12-04T14:12:17Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T14:09:51Z",
- "last_heartbeat_commit": "2026-12-04T14:09:51Z",
+ "last_heartbeat": "2026-12-04T14:12:17Z",
+ "last_heartbeat_commit": "2026-12-04T14:12:17Z",
  "last_benchmark": {
-  "task": "T-321-native-llamacpp-speed",
-  "run": "47350248375",
-  "at": "2026-12-04T14:09:51Z",
+  "task": "T-322-bitnetcpp-ternary-2b",
+  "run": "47351048805",
+  "at": "2026-12-04T14:12:17Z",
   "labels": [
-   "native-native-qwen1.5b-qwen2.5-1.5b-instruct-q4_k_m",
-   "native-native-qwen1.5b-qwen2.5-1.5b-instruct-q6_k",
-   "wrapper-native-qwen1.5b-qwen2.5-1.5b-instruct-q4_k_m",
-   "wrapper-native-qwen1.5b-qwen2.5-1.5b-instruct-q6_k"
+   "bitnetcpp-2b"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "2f84421313a1ec1068bd70222766af06eddf519e7918f9bf17123cd1a4b994f2",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "be82ea8386126aa69bf6e15d116aa711bc0ee37b"
+  "code_commit": "086ceda9d2bdee2879bdb81ee1457cc7511eafe8"
  },
  "next_task": "T-306-micromoe-full-0.5b",
  "resume": {
-  "task": "T-322-bitnetcpp-ternary-2b",
+  "task": "T-101-apertus-8b",
   "reason": "claimed",
-  "at": "2026-12-04T14:09:51Z"
+  "at": "2026-12-04T14:12:17Z"
  },
  "last_error": {
   "task": "T-310-micromoe-smoke-distill",
@@ -656,18 +655,18 @@
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 265.9487561666666,
-   "checked": "2026-12-04T14:09:51Z"
+   "free_min": 263.52427180000007,
+   "checked": "2026-12-04T14:12:17Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T14:09:51Z"
+   "checked": "2026-12-04T14:12:17Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T14:09:51Z"
+   "checked": "2026-12-04T14:12:17Z"
   }
  },
  "notebooks": [],
