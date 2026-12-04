@@ -1,0 +1,101 @@
+{
+ "experiment": "EXP-102",
+ "label": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
+ "kind": "runner measurement on the development set (not an office mini PC, not an acceptance result)",
+ "measured_at": "2026-12-04T10:04:46Z",
+ "workflow_run": "47310529752",
+ "code_commit": "47a167580cd35e224ac296c5284b8d826678e8c3",
+ "data_sha256": "5c81acc12c2d0fc78f5777b339cb9356f8c74796d89ea1a32484abd9dd50190f",
+ "model": {
+  "repo": "bartowski/mistralai_Ministral-3-3B-Instruct-2512-GGUF",
+  "file": "mistralai_Ministral-3-3B-Instruct-2512-IQ4_XS.gguf",
+  "revision": "main",
+  "commit": "0a9035302dea19872c96076896304552890a73c2",
+  "sha256": "0b5576e556c54bccdf253d5019a5a4d7a7fb755fe50c052c6f59c7d06e03b7e4",
+  "size_bytes": 1959278560,
+  "path": "models/mistralai_Ministral-3-3B-Instruct-2512-IQ4_XS.gguf"
+ },
+ "machine": {
+  "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+  "logical_cpus": "4",
+  "threads_per_core": "2",
+  "avx2": true,
+  "avx512f": true,
+  "avx512_vnni": true,
+  "amx": false,
+  "llama_cpp_python": "0.3.38",
+  "runtime_track": "next"
+ },
+ "decision": {
+  "platform": "hosted runner",
+  "model": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
+  "cpus": 4,
+  "limit_gb": 0.0,
+  "limited": true,
+  "exit": 0,
+  "oom_killed": false,
+  "measured": true,
+  "n": 245,
+  "contract": 2,
+  "intent_correct": 200,
+  "accuracy": 0.8163,
+  "median_ms": 349,
+  "p95_ms": 484,
+  "over_4s": 0.0,
+  "peak_gb": 2.14,
+  "within_class": true,
+  "cpu": "AMD EPYC 9V45 96-Core Processor"
+ },
+ "speed": {
+  "threads": 4,
+  "ctx": 1024,
+  "tokens": 96,
+  "repeat": 5,
+  "cold_start_s": 0.22,
+  "median": {
+   "prompt_tokens_per_s": 134.38,
+   "generation_tokens_per_s": 17.597,
+   "first_token_ms": 319.988,
+   "chars_per_s": 76.072,
+   "generated_tokens": 97
+  },
+  "runs": [
+   {
+    "prompt_tokens_per_s": 134.37997709840468,
+    "generation_tokens_per_s": 17.44741122078627,
+    "first_token_ms": 319.9881479999931,
+    "chars_per_s": 75.42370475652399,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 133.72172133506186,
+    "generation_tokens_per_s": 17.71609097235579,
+    "first_token_ms": 321.56331499993485,
+    "chars_per_s": 76.58518493257972,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 135.9617617094218,
+    "generation_tokens_per_s": 17.04659477861954,
+    "first_token_ms": 316.2653929999806,
+    "chars_per_s": 73.69100867840739,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 136.52140401938948,
+    "generation_tokens_per_s": 17.59739510247635,
+    "first_token_ms": 314.9689260000059,
+    "chars_per_s": 76.0720725784134,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 129.47886983132344,
+    "generation_tokens_per_s": 17.787089899067446,
+    "first_token_ms": 332.10052000004,
+    "chars_per_s": 76.89210737617698,
+    "generated_tokens": 97
+   }
+  ]
+ },
+ "size_mb": 1868.5
+}
