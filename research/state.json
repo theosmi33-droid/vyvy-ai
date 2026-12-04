@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 1,
+ "rev": 2,
  "mode": "auto",
  "champion": {
   "label": "qwen2.5-1.5b-q6_k",
@@ -17,12 +17,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-110-selftest-ok",
-  "lease": "6f0a885feba3",
+  "task": "T-112-selftest-fail",
+  "lease": "0240048d23f6",
   "kind": "cpu_selftest",
   "attempt": 1,
-  "claimed_at": "2026-12-04T06:41:51Z",
-  "expires_at": "2026-12-04T07:11:51Z",
+  "claimed_at": "2026-12-04T06:42:36Z",
+  "expires_at": "2026-12-04T07:12:36Z",
   "run_id": null
  },
  "tasks": {
@@ -32,20 +32,22 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "GPU quota: 0 min free, 100 needed",
+   "reason": "a Kaggle kernel of the account is running",
    "not_before": null
   },
   "T-110-selftest-ok": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47283347546",
+   "result": [
+    "EXP-110_t-110-selftest-ok_47283347546.json"
+   ],
    "reason": null,
    "not_before": null
   },
   "T-112-selftest-fail": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -82,27 +84,34 @@
   }
  },
  "gpu": {
-  "total": 1800,
-  "used": 1780.0,
-  "refresh": null,
-  "checked_at": "2026-12-04T06:41:51Z",
+  "total": 1800.0,
+  "used": 415.30826083333335,
+  "refresh": "2026-12-05T00:00:00",
+  "checked_at": "2026-12-04T06:42:36Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T06:41:51Z",
- "last_heartbeat_commit": "2026-12-04T06:41:51Z",
- "last_benchmark": null,
+ "last_heartbeat": "2026-12-04T06:42:36Z",
+ "last_heartbeat_commit": "2026-12-04T06:42:36Z",
+ "last_benchmark": {
+  "task": "T-110-selftest-ok",
+  "run": "47283347546",
+  "at": "2026-12-04T06:42:36Z",
+  "labels": [
+   "t-110-selftest-ok"
+  ]
+ },
  "model_version": null,
  "checksums": {
   "queue_sha256": "4cba0186045b714a331cd933b8f6632be07214b560f59900e152e98328253daa",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "4ba2a283736e55439bda001922ba2e5f4d0e025b"
+  "code_commit": "4a2ccf48958092471316f2938af30e954dd2ac39"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-110-selftest-ok",
+  "task": "T-112-selftest-fail",
   "reason": "claimed",
-  "at": "2026-12-04T06:41:51Z"
+  "at": "2026-12-04T06:42:36Z"
  },
  "last_error": null,
  "retries_total": 0,
