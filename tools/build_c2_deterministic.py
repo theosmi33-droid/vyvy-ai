@@ -50,7 +50,7 @@ from build_train_data import typo  # noqa: E402
 
 OUT = ROOT / "data" / "train" / "vyvy_c2_det_v1.jsonl"
 SIDECAR = ROOT / "data" / "train" / "vyvy_c2_det_v1.json"
-GENERATOR_VERSION = 1
+GENERATOR_VERSION = 2
 SEED = 2026_12_04
 
 QUOTAS = {
@@ -797,6 +797,15 @@ def extra_frames() -> dict[str, list[Frame]]:
 LEADS = ["Bevor ich es vergesse:", "Kurze Bitte:", "Gerade fällt mir ein:", "Noch schnell vor dem Termin:", "Ganz nebenbei:", "Bitte:", "Hör mal:",
          "Vor Feierabend noch:", "Ich bin gleich weg:", "Entschuldige die Störung:"]
 TAILS = [", das ist dringend", ", danke dir", ", wenn du kurz Zeit hast", ", bitte gleich", ", ich hab es eilig", ", das hängt mir schon lange nach"]
+#: Situations around a request, written without any time word (so no timeframe changes) and without naming an intent: the request itself is the label.
+SCENES_LEAD = ["Der Kunde steht schon im Laden.", "Gerade kam ein Anruf von der Hausverwaltung.", "Ich sitze im Zug und habe wenig Netz.", "Die Chefin hat eben nachgefragt.",
+               "Nach der Besprechung ist mir etwas eingefallen.", "Ich habe die Hände voll.", "Falls ich es sonst vergesse:", "Die Kollegin ist krank und ich springe ein.",
+               "Im Lager ist gerade viel los.", "Ich schreibe das schnell zwischen zwei Kunden.", "Das Telefon klingelt, deshalb kurz:", "Wir sind im Umbau und alles liegt durcheinander.",
+               "Der Azubi fragt mich gerade danach.", "Ich bin auf der Baustelle und habe nur das Handy.", "Der Steuerberater wartet auf eine Rückmeldung.",
+               "Mein Kopf ist heute voll, darum diktiere ich:", "Das Team hat es so besprochen.", "Es ist laut hier, ich fasse mich kurz:", "Der Drucker streikt wieder, aber egal:",
+               "Ich schau noch kurz in die Liste:"]
+SCENES_TAIL = [", weil sonst wieder alles an mir hängt", ", damit die Kollegin es sehen kann", ", sonst vergesse ich es wieder", ", die Kundschaft wartet schon",
+               ", das habe ich mit dem Team so abgemacht", ", ich bin gerade unterwegs", ", das macht sonst keiner", ", danke fürs Mitdenken"]
 
 
 # ── Contrast: the same words, but unknown (the boundary the DETAILED prompt names) ─────────
@@ -928,10 +937,14 @@ def decorate(r: Row, rng: random.Random) -> Row | None:
     """Typed as people type: some lower case, no final punctuation, now and then a typo in the frame; slots stay findable."""
     text = r["text"]
     mod = rng.random()
-    if mod < 0.22:
+    if mod < 0.12:
         text = f"{rng.choice(LEADS)} {text}"
-    elif mod < 0.34 and not text.endswith("?"):
+    elif mod < 0.38:
+        text = f"{rng.choice(SCENES_LEAD)} {text}"
+    elif mod < 0.50 and not text.endswith("?"):
         text = text.rstrip(".!") + rng.choice(TAILS)
+    elif mod < 0.62 and not text.endswith("?"):
+        text = text.rstrip(".!") + rng.choice(SCENES_TAIL)
     draw = rng.random()
     if draw < 0.10:
         text = text.lower()
@@ -1008,8 +1021,34 @@ def render(rows: list[dict]) -> str:
     return "".join(json.dumps({k: r[k] for k in ("text", "intent", "timeframe", "entity", "content")}, ensure_ascii=False) + "\n" for r in rows)
 
 
+def skeleton(r: dict) -> str:
+    """The sentence with its slots, its lead-in and its tail taken out: what is left is the frame."""
+    t = r["text"]
+    for slot, mark in (("entity", "<E>"), ("content", "<C>")):
+        if r[slot]:
+            t = t.replace(r[slot], mark)
+    for lead in (*SCENES_LEAD, *LEADS):
+        t = t.replace(lead + " ", "")
+    for tail in (*SCENES_TAIL, *TAILS):
+        t = t.replace(tail, "")
+    return " ".join(t.lower().rstrip(".!?").split())
+
+
+def diversity(rows: list[dict]) -> dict:
+    """Frames actually seen per intent: distinct skeletons, share of the commonest, and distinct word trigrams per 100 lines."""
+    out = {}
+    for intent in sorted({r["intent"] for r in rows}):
+        part = [r for r in rows if r["intent"] == intent]
+        sk = Counter(skeleton(r) for r in part)
+        tri = {tuple(w.split()[i:i + 3]) for r in part for w in [r["text"].lower()] for i in range(max(1, len(w.split()) - 2))}
+        out[intent] = {"lines": len(part), "distinct_skeletons": len(sk), "top_skeleton_share": round(sk.most_common(1)[0][1] / len(part), 3),
+                       "distinct_trigrams_per_100_lines": round(100 * len(tri) / len(part), 1)}
+    return out
+
+
 def sidecar(rows: list[dict], stats: dict, seed: int) -> dict:
     return {
+        "diversity": diversity(rows),
         "generator": "tools/build_c2_deterministic.py", "generator_version": GENERATOR_VERSION, "seed": seed, "lines": len(rows),
         "label_source": "deterministic (composed from a frame and slot values; no model labelled any line)",
         "teacher": None, "gold": False, "per_intent": dict(sorted(stats["per_intent"].items())),
@@ -1023,25 +1062,27 @@ def sidecar(rows: list[dict], stats: dict, seed: int) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--seed", type=int, default=SEED)
+    p.add_argument("--seed", type=int, default=SEED, help="build seed; with --sample the seed of the draw")
     p.add_argument("--max-similarity", type=float, default=0.8)
     p.add_argument("--check", action="store_true")
     p.add_argument("--sample", type=int, default=0, help="print N unlabeled sentences (and write the key beside it with --key)")
     p.add_argument("--key", type=Path, help="with --sample: write the labels of the sample here")
     a = p.parse_args(argv)
     intents = bench.grammar_intents(bench.DEFAULT_GRAMMAR.read_text(encoding="utf-8"))
-    rows, stats = build(a.seed, a.max_similarity)
-    for r in rows:
-        if not bench.row_fits(r, intents):
-            raise SystemExit(f"not in the output contract: {r}")
     if a.sample:
-        pick = random.Random(a.seed + 1).sample(rows, min(a.sample, len(rows)))
+        # the sample comes from the COMMITTED file, not from a new build (a build with another seed would be a different file)
+        rows = [json.loads(line) for line in OUT.read_text(encoding="utf-8").splitlines() if line.strip()]
+        pick = random.Random(a.seed).sample(rows, min(a.sample, len(rows)))
         for i, r in enumerate(pick, 1):
             print(f"{i}\t{r['text']}")
         if a.key:
             a.key.write_text(json.dumps([{"n": i, **{k: r[k] for k in ("intent", "timeframe", "entity", "content")}, "text": r["text"]} for i, r in enumerate(pick, 1)],
                                         ensure_ascii=False, indent=1), encoding="utf-8")
         return 0
+    rows, stats = build(a.seed, a.max_similarity)
+    for r in rows:
+        if not bench.row_fits(r, intents):
+            raise SystemExit(f"not in the output contract: {r}")
     side = json.dumps(sidecar(rows, stats, a.seed), ensure_ascii=False, indent=1) + "\n"
     if a.check:
         stale = [p for p, want in ((OUT, render(rows)), (SIDECAR, side)) if not p.exists() or p.read_text(encoding="utf-8") != want]

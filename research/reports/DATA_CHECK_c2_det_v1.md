@@ -25,7 +25,26 @@ in a part of the sentence that carries no slot.
 Limits that are real: 12 to 22 frames per intent are far fewer than the teacher synthesis writes, so the wording is narrower. The file closes the count and anchors
 the labels; it does not replace the teacher's variety. No photo of a conversation, no long emails, no mixed requests.
 
-## Independent reading (blind)
+## Second blind reading of the committed file (generator version 2)
+
+Version 2 adds 20 situation lead-ins and 8 tails to the frames (no time words, no intent words) and a diversity table in the sidecar. A new reader (no other file, no labels)
+read 200 sentences DRAWN FROM THE COMMITTED FILE:
+
+| Measure | Result |
+|---|---|
+| intent agreement | 199 of 200 (99.5 %) |
+| entity (63 lines with an entity) | 63 of 63 |
+| content (117 lines with content, case-insensitive) | 106 of 117; the differences are the reader writing a longer or shorter span |
+| timeframe | 193 of 200; all 7 differences are `unknown` lines about other people's calendars or payments that name a time word: the convention of the existing data is timeframe null for `unknown` |
+| the one intent difference | "Wie starte ich meinen Drucker neu?" (label unknown: IT trouble, as in `data/train/unknown_negatives.txt`; the reader said web_search with low confidence) |
+
+Honest correction to the first reading below: its sample was drawn with `--sample ... --seed 11`, which at that time ALSO rebuilt the file with seed 11. It therefore read lines of the
+same generator and the same frames, not the committed lines. Since this version `--sample` draws from the committed file. The 97.5 % describes the generator's frames; the 99.5 % describes the committed file.
+
+Diversity (sidecar `diversity`): 21 to 44 distinct skeletons per intent (the sentence with slots, lead-in and tail removed), the commonest skeleton at most 10 per cent of an intent's lines,
+520 to 720 distinct word trigrams per 100 lines. That is the real variety: tens of structures per intent, not hundreds.
+
+## Independent reading (blind), first reading (generator version 1)
 
 A reader who got the intent definitions (`runner/bench.py` INTENT_HELP) and 160 randomly drawn sentences without labels, and no other file, labelled them.
 

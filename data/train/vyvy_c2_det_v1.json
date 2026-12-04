@@ -1,6 +1,104 @@
 {
+ "diversity": {
+  "appointments_search": {
+   "lines": 90,
+   "distinct_skeletons": 44,
+   "top_skeleton_share": 0.056,
+   "distinct_trigrams_per_100_lines": 497.8
+  },
+  "complete_goal": {
+   "lines": 80,
+   "distinct_skeletons": 21,
+   "top_skeleton_share": 0.075,
+   "distinct_trigrams_per_100_lines": 587.5
+  },
+  "complete_task": {
+   "lines": 80,
+   "distinct_skeletons": 22,
+   "top_skeleton_share": 0.075,
+   "distinct_trigrams_per_100_lines": 618.8
+  },
+  "create_goal": {
+   "lines": 80,
+   "distinct_skeletons": 21,
+   "top_skeleton_share": 0.087,
+   "distinct_trigrams_per_100_lines": 521.2
+  },
+  "create_project": {
+   "lines": 80,
+   "distinct_skeletons": 23,
+   "top_skeleton_share": 0.1,
+   "distinct_trigrams_per_100_lines": 586.2
+  },
+  "delete_task": {
+   "lines": 80,
+   "distinct_skeletons": 30,
+   "top_skeleton_share": 0.062,
+   "distinct_trigrams_per_100_lines": 646.2
+  },
+  "draft_reply": {
+   "lines": 90,
+   "distinct_skeletons": 31,
+   "top_skeleton_share": 0.067,
+   "distinct_trigrams_per_100_lines": 645.6
+  },
+  "email_thread_summary": {
+   "lines": 90,
+   "distinct_skeletons": 26,
+   "top_skeleton_share": 0.067,
+   "distinct_trigrams_per_100_lines": 552.2
+  },
+  "emails_search": {
+   "lines": 90,
+   "distinct_skeletons": 27,
+   "top_skeleton_share": 0.067,
+   "distinct_trigrams_per_100_lines": 605.6
+  },
+  "help_lookup": {
+   "lines": 90,
+   "distinct_skeletons": 29,
+   "top_skeleton_share": 0.067,
+   "distinct_trigrams_per_100_lines": 540.0
+  },
+  "reschedule_task": {
+   "lines": 90,
+   "distinct_skeletons": 43,
+   "top_skeleton_share": 0.067,
+   "distinct_trigrams_per_100_lines": 718.9
+  },
+  "start_timer": {
+   "lines": 80,
+   "distinct_skeletons": 21,
+   "top_skeleton_share": 0.087,
+   "distinct_trigrams_per_100_lines": 478.8
+  },
+  "stop_timer": {
+   "lines": 80,
+   "distinct_skeletons": 37,
+   "top_skeleton_share": 0.087,
+   "distinct_trigrams_per_100_lines": 487.5
+  },
+  "tasks_search": {
+   "lines": 90,
+   "distinct_skeletons": 27,
+   "top_skeleton_share": 0.067,
+   "distinct_trigrams_per_100_lines": 507.8
+  },
+  "unknown": {
+   "lines": 160,
+   "distinct_skeletons": 139,
+   "top_skeleton_share": 0.025,
+   "distinct_trigrams_per_100_lines": 504.4
+  },
+  "write_email": {
+   "lines": 90,
+   "distinct_skeletons": 31,
+   "top_skeleton_share": 0.067,
+   "distinct_trigrams_per_100_lines": 690.0
+  }
+ },
  "generator": "tools/build_c2_deterministic.py",
- "generator_version": 1,
+ "generator_version": 2,
  "seed": 20261204,
  "lines": 1440,
  "label_source": "deterministic (composed from a frame and slot values; no model labelled any line)",
@@ -25,11 +123,11 @@
   "write_email": 90
  },
  "slot_convention": "entity and content appear in the sentence as written; timeframe only when the sentence says today, tomorrow or this/next week",
- "sha256": "dcb9aa86b3627c5fa47896eade51cdea45f7610e1a847459fa35c6c14af3afba",
+ "sha256": "9d2c3329243a7e2eeb3d761f71d84b750d99484a21771509d7532814e17d613a",
  "filter": {
   "max_similarity": 0.8,
   "compared_against_questions": 5298,
-  "dropped_near_holdout": 52,
+  "dropped_near_holdout": 27,
   "sets": [
    "holdout_benchmarks",
    "blind v1 to v4",

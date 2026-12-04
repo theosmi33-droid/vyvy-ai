@@ -104,3 +104,15 @@ Read from the kernel logs inside the failure issues 32 and 34 and from the Kaggl
 | Fix: time budget of 215 minutes, generation ends with 25 minutes for the blind check and writing, manifest says `time_boxed` | commit 79c1f3a, `tests/test_synth_timebox.py` |
 | Open: whether the fix delivers in the cloud (the next round shows `requests_answered` and `time_boxed` in `synth_manifest.json`); the retry that started at 12:16 UTC runs the old script and was not touched | next round |
 | Why the gate passed now: `data/train/vyvy_c2_det_v1.jsonl` (deterministic lines, see `reports/DATA_CHECK_c2_det_v1.md`), not the teacher | `tools/train_coverage.py` |
+
+## Update 04.12.2026, evening
+
+| What | State | Evidence |
+|---|---|---|
+| MicroMoE structure stage, rerun with the training setup for bf16 | all checks passed, bf16 forward finite for `full` and `delta`, collapse and gradient checks passed | T-323 |
+| Cache strategies, attention model (Qwen2.5-1.5B Q6_K, runtime 0.3.38) | `partial` and `snapshot` give bit-identical choice scores to the full recomputation (largest difference 0.0, same best choice); 31 s against 230 s for the reference on this runner; the runtime answered the removal probe with yes | T-325 |
+| Cache strategies, hybrid model (Qwen3.5-0.8B) | not yet run | T-326 |
+| First GPU task refused at dispatch | cause: the controller workflow always dispatched `research-worker.yml`; fixed (the plan names the workflow), test added; the lease of T-205 expires without charging an attempt | run 47375468942, commit d7d0a9c |
+| Teacher synthesis in work packages with a durable journal | built and tested without models (`training/synth_journal.py`, `tools/synth_salvage.py`); Collect asks Kaggle for the journal files of a failed kernel and reports what came back; what Kaggle keeps of a cut-off kernel is not yet known | tests only |
+| Contract 2 sets lock | job `c2-sets-lock` in Data check; the first run writes the baseline as an artifact for review | not yet run |
+| Diversity of the composed lines | 21 to 44 distinct skeletons per intent (frames with lead-in, tail and slots removed), the commonest skeleton at most 10 per cent of an intent's lines; narrower than teacher text, see the sidecar | `data/train/vyvy_c2_det_v1.json` |
