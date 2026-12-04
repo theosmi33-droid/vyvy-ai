@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 11,
+ "rev": 12,
  "mode": "auto",
  "champion": {
   "label": "qwen2.5-1.5b-q6_k",
@@ -17,12 +17,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-101-qwen3.5-0.8b",
-  "lease": "4f70f9212647",
+  "task": "T-101-smollm3-3b",
+  "lease": "c19aaf4f066f",
   "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-04T07:15:12Z",
-  "expires_at": "2026-12-04T09:35:12Z",
+  "claimed_at": "2026-12-04T07:16:14Z",
+  "expires_at": "2026-12-04T09:36:14Z",
   "run_id": null
  },
  "tasks": {
@@ -113,16 +113,16 @@
    "not_before": "2026-12-04T07:25:12Z"
   },
   "T-101-qwen3.5-0.8b": {
-   "status": "active",
-   "attempts": 0,
-   "last_error": null,
-   "run_id": null,
+   "status": "retry",
+   "attempts": 1,
+   "last_error": "run 47287727636 ended failure",
+   "run_id": "47287727636",
    "result": null,
-   "reason": null,
-   "not_before": null
+   "reason": "waits until 2026-12-04T07:26:14Z (retry)",
+   "not_before": "2026-12-04T07:26:14Z"
   },
   "T-101-smollm3-3b": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -160,14 +160,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 447.91569383333336,
+  "used": 448.95648036666665,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T07:15:12Z",
+  "checked_at": "2026-12-04T07:16:14Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T07:15:12Z",
- "last_heartbeat_commit": "2026-12-04T07:15:12Z",
+ "last_heartbeat": "2026-12-04T07:16:14Z",
+ "last_heartbeat_commit": "2026-12-04T07:16:14Z",
  "last_benchmark": {
   "task": "T-101-eurollm-1.7b",
   "run": "47287226819",
@@ -181,20 +181,20 @@
  "checksums": {
   "queue_sha256": "c50e773bfdb9a42ca1f1eaac1c22dbe16945a0e241fae5acbd7738298e95afc1",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "340fbaf369a982744c61a7b08565f8d824b7752f"
+  "code_commit": "a644dd3000388db2ce941650865e1f76db9f0c7c"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-101-qwen3.5-0.8b",
+  "task": "T-101-smollm3-3b",
   "reason": "claimed",
-  "at": "2026-12-04T07:15:12Z"
+  "at": "2026-12-04T07:16:14Z"
  },
  "last_error": {
-  "task": "T-101-ministral-3b",
-  "error": "run 47287601870 ended failure",
-  "at": "2026-12-04T07:15:12Z"
+  "task": "T-101-qwen3.5-0.8b",
+  "error": "run 47287727636 ended failure",
+  "at": "2026-12-04T07:16:14Z"
  },
- "retries_total": 4,
+ "retries_total": 5,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
