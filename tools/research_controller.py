@@ -1,0 +1,540 @@
+#!/usr/bin/env python3
+"""Research controller: picks the next experiment, keeps the state, never starts one twice.
+
+The loop of the product (synthesis, training, bench-lora, decision) has its own gate
+(tools/loop_guard.py). This controller is the second lane: a queue of research tasks
+(research/queue.json) with priorities, a state that survives the end of any session
+(research/state.json) and a few switches the owner sets (research/control.json). It
+never changes the loop's state, rules or holdouts; a held loop does not stop the research,
+and the research never starts a GPU job while the loop is allowed to use the quota.
+
+One step (`plan`) does, in this order, and every part is a pure function that the tests drive:
+
+1. read the world: control switches, state, queue, models, the quota, the status of the run
+   that holds the lease, the result files;
+2. reconcile the lease: a finished worker run is collected (result found, or the failure
+   recorded and the task retried with a back-off, locked for a day after max_attempts), a
+   vanished or expired run is released as interrupted, a live run is waited for;
+3. pick the next runnable task (priority, then id): not done, not locked, dependencies done,
+   licences of its models verified, resources there. A task that cannot run is recorded with
+   its reason and the next one is tried; a GPU task without quota falls through to CPU tasks;
+4. claim it: the lease goes into the state BEFORE anything is dispatched. The workflow commits
+   the state and dispatches only when that commit was accepted, so two controllers never
+   start the same experiment.
+
+    python tools/research_controller.py plan  --out plan.json [--simulate-quota-minutes N]
+    python tools/research_controller.py status
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import math
+import os
+import secrets
+import subprocess
+import sys
+from collections.abc import Callable
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RESEARCH = ROOT / "research"
+STATE = RESEARCH / "state.json"
+CONTROL = RESEARCH / "control.json"
+QUEUE = RESEARCH / "queue.json"
+RESULTS = RESEARCH / "results"
+WORKER = "research-worker.yml"
+
+#: A lease whose run cannot be found is released after this many minutes without charging an attempt.
+CLAIM_GRACE_MIN = 15
+#: Minutes after the worker's own timeout before a silent lease counts as interrupted.
+EXPIRY_GRACE_MIN = 20
+#: Backoff in minutes after the 1st, 2nd failure of a task; after max_attempts it is locked for a day.
+BACKOFF_MIN = (10, 60)
+LOCK_HOURS = 24
+HEARTBEAT_COMMIT_HOURS = 6
+PRIORITY_NAMES = {0: "P0 product integrity and security", 1: "P1 benchmark infrastructure", 2: "P2 small German base models, distillation",
+                  3: "P3 own MoE architecture", 4: "P4 compression and quantisation", 5: "P5 German quality, reasoning, European models",
+                  6: "P6 inference optimisation"}
+LICENCE_OK = ("verified_commercial_ok",)
+
+
+def iso(t: dt.datetime) -> str:
+    return t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse(ts: str | None) -> dt.datetime | None:
+    return dt.datetime.fromisoformat(ts.replace("Z", "+00:00")) if ts else None
+
+
+def load(path: Path, default):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
+
+
+def sha256_of(paths: list[Path]) -> str:
+    h = hashlib.sha256()
+    for p in sorted(paths):
+        h.update(p.name.encode())
+        h.update(p.read_bytes())
+    return h.hexdigest()
+
+
+def new_state() -> dict:
+    return {"schema": 1, "rev": 0, "mode": "auto", "champion": None, "active": None, "tasks": {}, "gpu": {}, "last_heartbeat": None,
+            "last_heartbeat_commit": None, "last_benchmark": None, "model_version": None, "checksums": {}, "next_task": None,
+            "resume": None, "last_error": None, "retries_total": 0, "dev_tasks": [], "history": []}
+
+
+# ---------------------------------------------------------------- selection
+
+
+def task_state(state: dict, tid: str) -> dict:
+    return state["tasks"].setdefault(tid, {"status": "pending", "attempts": 0, "last_error": None, "run_id": None, "result": None,
+                                           "reason": None, "not_before": None})
+
+
+def licence_gate(task: dict, models: dict[str, dict]) -> str | None:
+    """None when every model of the task is cleared; otherwise the reason it is not."""
+    for mid in task.get("models", []):
+        m = models.get(mid)
+        if m is None:
+            return f"model {mid} is not in research/catalog/models.json"
+        status = m["licence"]["status"]
+        if status not in LICENCE_OK:
+            return f"licence of {mid} is {status}: read the original text first (EXP-104)"
+    return None
+
+
+def gpu_free_minutes(gpu: dict, control: dict) -> float | None:
+    """GPU minutes the research may reserve now, or None when the quota is unknown (then no GPU job starts).
+
+    The product loop keeps control["loop_gpu_reserve_min"] of the week while it may still start a round;
+    when the loop is held (loop_open false) its share is free for research as well."""
+    if gpu.get("total") is None:
+        return None
+    left = gpu["total"] - gpu["used"] - gpu.get("reserved", 0)
+    keep = control.get("loop_gpu_reserve_min", 0) if gpu.get("loop_open", True) else 0
+    return max(0.0, left - keep)
+
+
+def runnable(task: dict, tst: dict, state: dict, control: dict, models: dict[str, dict], now: dt.datetime, *, gpu_busy: bool) -> str | None:
+    """None when the task may start now, otherwise why not (recorded in the state)."""
+    if tst["status"] == "completed":
+        return "done"
+    nb = parse(tst.get("not_before"))
+    if nb and nb > now:
+        return f"waits until {tst['not_before']} ({tst['status']})"
+    for dep in task.get("depends_on", []):
+        if task_state(state, dep)["status"] != "completed":
+            return f"waits for {dep}"
+    if task.get("disabled"):
+        return f"disabled: {task['disabled']}"
+    why = licence_gate(task, models)
+    if why:
+        return why
+    kind = task["kind"]
+    if kind.startswith("gpu"):
+        if control.get("pause_gpu"):
+            return "pause_gpu is set in research/control.json"
+        if not task.get("worker_ready"):
+            return "no research GPU worker yet (development task recorded)"
+        free = gpu_free_minutes(state["gpu"], control)
+        if free is None:
+            return "Kaggle quota unknown; no GPU job without a figure"
+        if free < task.get("est_gpu_minutes", 0):
+            return f"GPU quota: {free:.0f} min free, {task.get('est_gpu_minutes', 0)} needed"
+        if gpu_busy:
+            return "a Kaggle kernel of the account is running"
+    elif control.get("pause_cpu"):
+        return "pause_cpu is set in research/control.json"
+    return None
+
+
+def select(queue: dict, state: dict, control: dict, models: dict[str, dict], now: dt.datetime, *, gpu_busy: bool) -> tuple[dict | None, dict[str, str]]:
+    """The next runnable task and the reason for every task passed over."""
+    skipped: dict[str, str] = {}
+    for task in sorted(queue["tasks"], key=lambda t: (t["priority"], t["id"])):
+        why = runnable(task, task_state(state, task["id"]), state, control, models, now, gpu_busy=gpu_busy)
+        if why is None:
+            return task, skipped
+        if why != "done":
+            skipped[task["id"]] = why
+    return None, skipped
+
+
+# ---------------------------------------------------------------- results and champion
+
+
+def wilson(correct: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    if n == 0:
+        return 0.0, 1.0
+    p = correct / n
+    d = 1 + z * z / n
+    c = p + z * z / (2 * n)
+    r = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return (c - r) / d, (c + r) / d
+
+
+def entry(result: dict) -> dict | None:
+    d = result.get("decision") or {}
+    if not d.get("measured"):
+        return None
+    return {"label": result["label"], "exp": result["experiment"], "run": result.get("workflow_run"), "measured_at": result.get("measured_at"),
+            "accuracy": d["accuracy"], "n": d["n"],
+            "correct": d["intent_correct"], "size_mb": result.get("size_mb"), "peak_gb": d.get("peak_gb"), "data_sha256": result.get("data_sha256"),
+            "cpu": (result.get("machine") or {}).get("cpu_model")}
+
+
+def dominates(a: dict, b: dict) -> bool:
+    """a is at least as good as b on accuracy, file size and RAM, and better on one."""
+    keys = [("accuracy", 1), ("size_mb", -1), ("peak_gb", -1)]
+    ge = all((a[k] is not None and b[k] is not None and s * (a[k] - b[k]) >= 0) for k, s in keys)
+    gt = any((a[k] is not None and b[k] is not None and s * (a[k] - b[k]) > 0) for k, s in keys)
+    return ge and gt
+
+
+def pareto(entries: list[dict]) -> list[dict]:
+    """Front per data version: entries from different development-set versions are never compared."""
+    front = []
+    for e in entries:
+        same = [o for o in entries if o["data_sha256"] == e["data_sha256"] and o is not e]
+        if not any(dominates(o, e) for o in same):
+            front.append(e)
+    return sorted(front, key=lambda e: (e["data_sha256"] or "", -e["accuracy"]))
+
+
+def better(challenger: dict, champion: dict, z: float = 1.96) -> bool:
+    """A reproducible advantage: same data version, accuracy higher by more than z standard errors of the difference.
+
+    Conservative on purpose (the two samples are paired in reality). A research champion is no product release."""
+    if challenger["data_sha256"] != champion["data_sha256"]:
+        return False
+    p1, p2 = challenger["accuracy"], champion["accuracy"]
+    se = math.sqrt(p1 * (1 - p1) / challenger["n"] + p2 * (1 - p2) / champion["n"])
+    return p1 - p2 > z * se
+
+
+def update_champion(state: dict, entries: list[dict]) -> None:
+    """Fold the entries into the champion, per data version: only the newest development-set version counts.
+
+    The replaced champion stays in the history with its configuration (label, run, numbers)."""
+    if not entries:
+        return
+    newest = max(entries, key=lambda e: (e["measured_at"] or "", e["run"] or ""))["data_sha256"]
+    for e in sorted((e for e in entries if e["data_sha256"] == newest), key=lambda e: (-e["accuracy"], e["label"])):
+        champ = state["champion"]
+        if champ is None or champ["data_sha256"] != newest or better(e, champ):
+            if champ is not None:
+                state["history"].append({"event": "champion_replaced", "old": champ, "new": e["label"]})
+            state["champion"] = dict(e, is_product_release=False)
+
+
+# ---------------------------------------------------------------- one step
+
+
+def find_result(run_id: str, results: dict[str, dict]) -> list[dict]:
+    return [r for r in results.values() if str(r.get("workflow_run")) == str(run_id)]
+
+
+def reconcile(state: dict, queue: dict, now: dt.datetime, run_of: Callable[[str], dict | None], results: dict[str, dict]) -> list[str]:
+    """Settle the lease. Returns log lines. run_of(lease) -> {"id","status","conclusion"} or None when no such run."""
+    log: list[str] = []
+    act = state["active"]
+    if not act:
+        return log
+    tid = act["task"]
+    tst = task_state(state, tid)
+    max_attempts = next((t.get("max_attempts", 3) for t in queue["tasks"] if t["id"] == tid), 3)
+    run = run_of(act["lease"])
+    if run:
+        act["run_id"] = str(run["id"])
+        tst["run_id"] = act["run_id"]
+    if run and run["status"] != "completed":
+        if now > parse(act["expires_at"]):
+            log.append(f"{tid}: run {run['id']} is still {run['status']} after the limit; kept (the worker has its own timeout)")
+        else:
+            log.append(f"{tid}: run {run['id']} is {run['status']}; waiting")
+        return log
+    if run is None:
+        if now - parse(act["claimed_at"]) < dt.timedelta(minutes=CLAIM_GRACE_MIN):
+            log.append(f"{tid}: claimed, run not visible yet; waiting")
+            return log
+        tst.update(status="pending", reason=f"claim of {act['claimed_at']} produced no run; released without charge")
+        state["resume"] = {"task": tid, "reason": "no run appeared", "at": iso(now)}
+        state["active"] = None
+        log.append(f"{tid}: claim released, no run appeared")
+        return log
+    found = find_result(run["id"], results) if run["conclusion"] == "success" else []
+    if run["conclusion"] == "success" and found:
+        tst.update(status="completed", result=sorted(f"{r['experiment']}_{r['label']}_{r['workflow_run']}.json" for r in found), reason=None,
+                   last_error=None)
+        state["last_benchmark"] = {"task": tid, "run": str(run["id"]), "at": iso(now), "labels": [r["label"] for r in found]}
+        update_champion(state, [e for e in (entry(r) for r in found) if e])
+        log.append(f"{tid}: completed, {len(found)} result file(s)")
+    else:
+        err = (f"run {run['id']} ended {run['conclusion']}" if run["conclusion"] != "success" else f"run {run['id']} succeeded but wrote no result")
+        tst["attempts"] += 1
+        tst["last_error"] = err
+        state["last_error"] = {"task": tid, "error": err, "at": iso(now)}
+        state["retries_total"] += 1
+        if run["conclusion"] == "cancelled":
+            state["resume"] = {"task": tid, "reason": "interrupted (run cancelled)", "at": iso(now)}
+        if tst["attempts"] >= max_attempts:
+            tst.update(status="locked", not_before=iso(now + dt.timedelta(hours=LOCK_HOURS)),
+                       reason=f"failed {tst['attempts']} times; locked for {LOCK_HOURS} h, the queue goes on")
+            state["dev_tasks"].append({"task": tid, "at": iso(now), "need": f"look at the failure of {tid}: {err}", "state": "open"})
+        else:
+            wait = BACKOFF_MIN[min(tst["attempts"] - 1, len(BACKOFF_MIN) - 1)]
+            tst.update(status="retry", not_before=iso(now + dt.timedelta(minutes=wait)), reason=f"retry after {wait} min: {err}")
+        log.append(f"{tid}: {err}; attempt {tst['attempts']} of {max_attempts}")
+    state["active"] = None
+    return log
+
+
+def claim(state: dict, task: dict, now: dt.datetime) -> dict:
+    tst = task_state(state, task["id"])
+    lease = secrets.token_hex(6)
+    timeout = task.get("max_minutes", 120)
+    state["active"] = {"task": task["id"], "lease": lease, "kind": task["kind"], "attempt": tst["attempts"] + 1, "claimed_at": iso(now),
+                       "expires_at": iso(now + dt.timedelta(minutes=timeout + EXPIRY_GRACE_MIN)), "run_id": None}
+    tst.update(status="active", reason=None)
+    if task["kind"].startswith("gpu"):
+        state["gpu"]["reserved"] = state["gpu"].get("reserved", 0) + task.get("est_gpu_minutes", 0)
+    state["resume"] = {"task": task["id"], "reason": "claimed", "at": iso(now)}
+    return state["active"]
+
+
+def worker_inputs(task: dict, lease: str, attempt: int = 1) -> dict:
+    p = task["params"]
+    return {"task": task["id"], "lease": lease, "exp": task["exp"], "label": p["label"], "repo": p.get("repo", "-/-"),
+            "files": ",".join(p.get("files", [])), "bench": "true" if p.get("bench", True) else "false", "sample": str(p.get("sample", 0)),
+            "threads": str(p.get("threads", 4)), "selftest": p.get("selftest", ""), "attempt": str(attempt)}
+
+
+def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: dict[str, dict], quota: dict | None,
+         run_of: Callable[[str], dict | None], results: dict[str, dict], gpu_busy: bool, loop_open: bool,
+         checksums: dict | None = None) -> tuple[dict, dict, list[str]]:
+    """One controller step. Returns (new state, action, log). The action is {"do": "dispatch"|"wait"|"idle"|"stopped", ...}."""
+    state = json.loads(json.dumps(state))
+    log = reconcile(state, queue, now, run_of, results)
+    # results of earlier runs that were collected by hand or by an older controller still count for the champion
+    update_champion(state, [e for e in (entry(r) for r in results.values()) if e])
+    gpu = state["gpu"]
+    if quota is not None:
+        gpu.update(total=quota["total"], used=quota["used"], refresh=quota.get("refresh"), checked_at=iso(now))
+    else:
+        gpu.update(total=None, checked_at=iso(now))
+    gpu["loop_open"] = loop_open
+    if not state["active"]:
+        gpu["reserved"] = 0
+    if checksums:
+        state["checksums"] = checksums
+    state["last_heartbeat"] = iso(now)
+    if control.get("stop"):
+        state["mode"] = "stopped"
+        state["next_task"] = None
+        log.append("global stop switch set in research/control.json: nothing is started")
+        return state, {"do": "stopped"}, log
+    state["mode"] = "paused" if control.get("pause_cpu") and control.get("pause_gpu") else "auto"
+    if state["active"]:
+        state["next_task"] = None
+        return state, {"do": "wait", "task": state["active"]["task"]}, log
+    task, skipped = select(queue, state, control, models, now, gpu_busy=gpu_busy)
+    for tid, why in skipped.items():
+        task_state(state, tid)["reason"] = why
+        if why.startswith(("licence", "no research GPU worker", "model ")) and task_state(state, tid)["status"] == "pending":
+            task_state(state, tid)["status"] = "blocked"
+    state["tasks_blocked"] = {tid: why for tid, why in skipped.items() if task_state(state, tid)["status"] in ("blocked", "locked")}
+    if task is None:
+        state["next_task"] = None
+        log.append("nothing runnable: " + ("; ".join(f"{k}: {v}" for k, v in list(skipped.items())[:4]) or "queue empty"))
+        return state, {"do": "idle"}, log
+    claim_ = claim(state, task, now)
+    state["next_task"] = None
+    others = [t["id"] for t in sorted(queue["tasks"], key=lambda t: (t["priority"], t["id"])) if t["id"] != task["id"]
+              and task_state(state, t["id"])["status"] in ("pending", "retry")]
+    state["next_task"] = others[0] if others else None
+    log.append(f"claimed {task['id']} (P{task['priority']}, attempt {claim_['attempt']}), lease {claim_['lease']}")
+    return state, {"do": "dispatch", "workflow": WORKER, "task": task["id"], "lease": claim_["lease"], "inputs": worker_inputs(task, claim_["lease"], claim_["attempt"])}, log
+
+
+def commit_needed(old: dict, new: dict, now: dt.datetime) -> bool:
+    """A state commit is worth it when more than the heartbeat changed, or the last heartbeat commit is old."""
+    strip = lambda s: {k: v for k, v in s.items() if k not in ("last_heartbeat", "rev", "last_heartbeat_commit", "gpu")}  # noqa: E731
+    if strip(old) != strip(new):
+        return True
+    last = parse(old.get("last_heartbeat_commit"))
+    return last is None or now - last >= dt.timedelta(hours=HEARTBEAT_COMMIT_HOURS)
+
+
+# ---------------------------------------------------------------- the world (gh, files)
+
+
+def gh_json(args: list[str]):
+    out = subprocess.run(["gh", *args], capture_output=True, text=True)
+    if out.returncode != 0:
+        return None
+    return json.loads(out.stdout or "null")
+
+
+def run_of_lease(lease: str) -> dict | None:
+    runs = gh_json(["run", "list", "--workflow", WORKER, "--limit", "50", "--json", "databaseId,status,conclusion,displayTitle,createdAt"])
+    for r in runs or []:
+        if lease in (r.get("displayTitle") or ""):
+            return {"id": r["databaseId"], "status": r["status"], "conclusion": r["conclusion"]}
+    return None
+
+
+def load_results() -> dict[str, dict]:
+    out = {}
+    for p in sorted(RESULTS.glob("EXP-*.json")):
+        d = json.loads(p.read_text(encoding="utf-8"))
+        if isinstance(d, dict) and d.get("workflow_run") and d.get("label"):
+            out[p.name] = d
+    return out
+
+
+def kaggle_quota_now() -> dict | None:
+    sys.path.insert(0, str(ROOT / "tools"))
+    try:
+        import quota_guard
+
+        q = quota_guard.kaggle_quota()
+    except Exception:  # noqa: BLE001
+        return None
+    return None if q is None else {"used": q[0], "total": q[1], "refresh": q[2]}
+
+
+def kaggle_busy_now() -> bool:
+    sys.path.insert(0, str(ROOT / "tools"))
+    try:
+        import kaggle_busy
+
+        listing = kaggle_busy.kaggle("kernels", "list", "--mine", "--page-size", "50", "-v")
+        if not listing.lstrip().startswith("ref"):
+            return True  # the list did not come: unknown, not free
+        return bool(kaggle_busy.busy(listing, lambda r: kaggle_busy.kaggle("kernels", "status", r)))
+    except Exception:  # noqa: BLE001
+        return True  # unknown means busy: no GPU job starts on a guess
+
+
+def loop_open_now() -> bool:
+    """Whether the product loop may still start a GPU round (its own gate decides; read only)."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    try:
+        import loop_guard
+
+        state = loop_guard.load_state()
+        if not state or state.get("mode", "paused") == "paused":
+            return False
+        return state.get("fingerprint") == loop_guard.fingerprint()
+    except Exception:  # noqa: BLE001
+        return True
+
+
+def models_by_id() -> dict[str, dict]:
+    return {m["id"]: m for m in load(RESEARCH / "catalog" / "models.json", {"models": []})["models"]}
+
+
+def status_markdown(state: dict, queue: dict, control: dict, results: dict[str, dict]) -> str:
+    """research/reports/STATUS.md: regenerated with every state commit; a report is never a stop signal."""
+    ents = [e for e in (entry(r) for r in results.values()) if e]
+    c = state["champion"]
+    champ = f"{c['label']} ({c['accuracy']:.1%}, n={c['n']}, run {c['run']})" if c else "none yet"
+    out = ["# Research status", "", "Generated by tools/research_controller.py. Research champion is not a product release.", "",
+           f"- State: {state['mode']} (revision {state['rev']}), last heartbeat {state['last_heartbeat']}",
+           f"- Stop switch: {bool(control.get('stop'))}, pause CPU: {bool(control.get('pause_cpu'))}, pause GPU: {bool(control.get('pause_gpu'))}",
+           f"- Champion: {champ}",
+           f"- Active: {state['active']['task'] if state['active'] else 'none'}; next: {state['next_task']}",
+           f"- Last benchmark: {state['last_benchmark']}", f"- Last error: {state['last_error']}",
+           f"- GPU week: {state['gpu']}", "", "## Queue", "", "| Priority | Task | State | Attempts | Reason |", "|---|---|---|---:|---|"]
+    for t in sorted(queue["tasks"], key=lambda t: (t["priority"], t["id"])):
+        s = task_state(state, t["id"])
+        out.append(f"| P{t['priority']} | {t['id']} | {s['status']} | {s['attempts']} | {s['reason'] or ''} |")
+    out += ["", "## Pareto front (accuracy, file size, RAM; per development-set version)", "", "| Model | Accuracy | 95 % interval | n | MB | Peak GB | Run |", "|---|---:|---|---:|---:|---:|---|"]
+    for e in pareto(ents):
+        lo, hi = wilson(e["correct"], e["n"])
+        out.append(f"| {e['label']} | {e['accuracy']:.1%} | {lo:.1%} to {hi:.1%} | {e['n']} | {e['size_mb']} | {e['peak_gb']} | {e['run']} |")
+    out += ["", "## Open development tasks", ""] + [f"- {d['task']} ({d['at']}): {d['need']}" for d in state["dev_tasks"] if d["state"] == "open"]
+    return "\n".join(out) + "\n"
+
+
+def status_text(state: dict, queue: dict, control: dict) -> str:
+    c = state["champion"]
+    champ = f"{c['label']} {c['accuracy']:.1%} n={c['n']}" if c else "none"
+    lines = [f"mode: {state['mode']} (stop={control.get('stop')}, pause_cpu={control.get('pause_cpu')}, pause_gpu={control.get('pause_gpu')})",
+             f"champion: {champ}",
+             f"active: {state['active']['task'] if state['active'] else 'none'}; next: {state['next_task']}; heartbeat {state['last_heartbeat']}",
+             f"gpu: {state['gpu']}"]
+    for t in sorted(queue["tasks"], key=lambda t: (t["priority"], t["id"])):
+        s = task_state(state, t["id"])
+        lines.append(f"  P{t['priority']} {t['id']:<34} {s['status']:<10} attempts={s['attempts']} {s['reason'] or ''}")
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+    pl = sub.add_parser("plan")
+    pl.add_argument("--out", type=Path, required=True)
+    pl.add_argument("--simulate-quota-minutes", type=float, default=None, help="pretend this many GPU minutes are left (test)")
+    pl.add_argument("--no-kaggle", action="store_true", help="no Kaggle call (CPU-only run)")
+    sub.add_parser("status")
+    v = sub.add_parser("verify")
+    v.add_argument("--task", required=True)
+    v.add_argument("--lease", required=True)
+    v.add_argument("--run-id", default="")
+    st = sub.add_parser("selftest-result")
+    st.add_argument("--exp", required=True)
+    st.add_argument("--label", required=True)
+    st.add_argument("--out", type=Path, required=True)
+    args = p.parse_args(argv)
+    state, queue, control = load(STATE, new_state()), load(QUEUE, {"tasks": []}), load(CONTROL, {})
+    if args.cmd == "verify":
+        ok = bool(state["active"]) and state["active"]["task"] == args.task and state["active"]["lease"] == args.lease
+        if not ok:
+            print(f"stale dispatch: {args.task} {args.lease} does not hold the lease")
+            return 3
+        if args.run_id:  # a lease is used once: an older run with the same token holds it
+            for r in gh_json(["run", "list", "--workflow", WORKER, "--limit", "50", "--json", "databaseId,displayTitle"]) or []:
+                if args.lease in (r.get("displayTitle") or "") and int(r["databaseId"]) < int(args.run_id):
+                    print(f"duplicate dispatch: run {r['databaseId']} already holds lease {args.lease}")
+                    return 3
+        print("lease ok")
+        return 0
+    if args.cmd == "selftest-result":
+        now = dt.datetime.now(dt.timezone.utc)
+        args.out.write_text(json.dumps({"experiment": args.exp, "label": args.label, "kind": "selftest of the research controller, no measurement",
+                                        "measured_at": iso(now), "workflow_run": os.environ.get("GITHUB_RUN_ID"), "decision": None, "speed": None}) + "\n")
+        return 0
+    if args.cmd == "status":
+        print(status_text(state, queue, control))
+        return 0
+    now = dt.datetime.now(dt.timezone.utc)
+    if args.simulate_quota_minutes is not None:
+        quota = {"used": 1800 - args.simulate_quota_minutes, "total": 1800, "refresh": None}
+    else:
+        quota = None if args.no_kaggle else kaggle_quota_now()
+    busy = False if args.no_kaggle else kaggle_busy_now()
+    sums = {"queue_sha256": sha256_of([QUEUE]), "dev_set_sha256": sha256_of([ROOT / "data" / "holdout_dev_c2.json"]),
+            "code_commit": os.environ.get("GITHUB_SHA") or subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()}
+    new, action, log = plan(now=now, control=control, state=state, queue=queue, models=models_by_id(), quota=quota, run_of=run_of_lease,
+                            results=load_results(), gpu_busy=busy, loop_open=loop_open_now(), checksums=sums)
+    new["rev"] = state["rev"] + 1
+    commit = commit_needed(state, new, now)
+    if commit and new["last_heartbeat"]:
+        new["last_heartbeat_commit"] = new["last_heartbeat"]
+    out = {"action": action, "commit": commit, "log": log}
+    STATE.write_text(json.dumps(new, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (RESEARCH / "reports").mkdir(exist_ok=True)
+    (RESEARCH / "reports" / "STATUS.md").write_text(status_markdown(new, queue, control, load_results()), encoding="utf-8")
+    args.out.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(json.dumps(out, indent=1, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

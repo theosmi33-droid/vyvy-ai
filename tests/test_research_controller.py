@@ -1,0 +1,220 @@
+"""The research controller: selection, lease, failure, interruption, quota, duplicates, stop, champion."""
+
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import research_controller as rc  # noqa: E402
+
+T0 = dt.datetime(2026, 12, 4, 12, 0, tzinfo=dt.timezone.utc)
+MODELS = {"ok": {"licence": {"status": "verified_commercial_ok"}}, "new": {"licence": {"status": "unverified"}},
+          "restricted": {"licence": {"status": "verified_restricted"}}}
+CONTROL = {"stop": False, "pause_cpu": False, "pause_gpu": False, "loop_gpu_reserve_min": 700}
+
+
+def task(tid, pr=4, kind="cpu_bench", **kw):
+    t = {"id": tid, "exp": "EXP-102", "priority": pr, "kind": kind, "models": ["ok"], "max_attempts": 2, "max_minutes": 60,
+         "params": {"label": tid.lower(), "repo": "a/b", "files": ["m.gguf"]}}
+    t.update(kw)
+    return t
+
+
+def result(label, run, acc=0.5, n=245, sha="d1", size=100.0, peak=1.0, at="2026-12-04T10:00:00Z"):
+    return {"experiment": "EXP-102", "label": label, "workflow_run": str(run), "measured_at": at, "data_sha256": sha, "size_mb": size,
+            "machine": {"cpu_model": "x"}, "decision": {"measured": True, "accuracy": acc, "n": n, "intent_correct": round(acc * n), "peak_gb": peak}}
+
+
+def step(queue, state=None, *, now=T0, control=None, quota=None, runs=None, results=None, busy=False, loop_open=True):
+    state = state or rc.new_state()
+    runs = runs or {}
+    return rc.plan(now=now, control=control or CONTROL, state=state, queue={"tasks": queue}, models=MODELS, quota=quota,
+                   run_of=lambda lease: runs.get(lease), results=results or {}, gpu_busy=busy, loop_open=loop_open)
+
+
+def lease_of(state):
+    return state["active"]["lease"]
+
+
+def test_the_first_step_claims_the_highest_priority_task_before_anything_is_dispatched():
+    st, act, _ = step([task("T-101-b", 4), task("T-100-a", 1)])
+    assert act["do"] == "dispatch" and act["task"] == "T-100-a"
+    assert st["active"]["task"] == "T-100-a" and st["tasks"]["T-100-a"]["status"] == "active"
+    assert act["inputs"]["lease"] == lease_of(st) and st["next_task"] == "T-101-b"
+
+
+def test_a_second_controller_sees_the_lease_and_starts_nothing_twice():
+    st, act, _ = step([task("T-100-a")])
+    st2, act2, log = step([task("T-100-a")], st, now=T0 + dt.timedelta(minutes=1), runs={lease_of(st): {"id": 7, "status": "in_progress", "conclusion": None}})
+    assert act2["do"] == "wait" and st2["active"]["lease"] == lease_of(st)
+    # the claim is old but its run is not visible yet: still no second start
+    st3, act3, _ = step([task("T-100-a")], st, now=T0 + dt.timedelta(minutes=5))
+    assert act3["do"] == "wait"
+
+
+def test_a_finished_run_with_a_result_completes_the_task_and_the_next_one_starts_at_once():
+    q = [task("T-100-a", 1), task("T-101-b", 2)]
+    st, _, _ = step(q)
+    runs = {lease_of(st): {"id": 7, "status": "completed", "conclusion": "success"}}
+    st2, act, log = step(q, st, now=T0 + dt.timedelta(minutes=30), runs=runs, results={"r.json": result("x", 7)})
+    assert st2["tasks"]["T-100-a"]["status"] == "completed" and st2["last_benchmark"]["run"] == "7"
+    assert act["do"] == "dispatch" and act["task"] == "T-101-b"
+    assert st2["champion"]["label"] == "x" and st2["champion"]["is_product_release"] is False
+
+
+def test_a_failed_task_is_retried_then_locked_and_the_queue_goes_on():
+    q = [task("T-100-a", 1), task("T-101-b", 2)]
+    st, _, _ = step(q)
+    runs = {lease_of(st): {"id": 7, "status": "completed", "conclusion": "failure"}}
+    st, act, _ = step(q, st, now=T0 + dt.timedelta(minutes=10), runs=runs)
+    assert st["tasks"]["T-100-a"]["status"] == "retry" and st["tasks"]["T-100-a"]["attempts"] == 1
+    assert act["task"] == "T-101-b"  # the failed one waits for its back-off, the queue is not blocked
+    # the other task finishes, the failed one is due again and fails the second time: locked, dev task recorded
+    runs = {lease_of(st): {"id": 8, "status": "completed", "conclusion": "success"}}
+    st, act, _ = step(q, st, now=T0 + dt.timedelta(minutes=40), runs=runs, results={"r": result("b", 8)})
+    assert act["task"] == "T-100-a"
+    runs = {lease_of(st): {"id": 9, "status": "completed", "conclusion": "failure"}}
+    st, act, _ = step(q, st, now=T0 + dt.timedelta(minutes=80), runs=runs)
+    assert st["tasks"]["T-100-a"]["status"] == "locked" and st["dev_tasks"] and act["do"] == "idle"
+    assert st["last_error"]["task"] == "T-100-a" and st["retries_total"] == 2
+
+
+def test_a_success_without_a_result_counts_as_a_failure():
+    st, _, _ = step([task("T-100-a")])
+    st, _, _ = step([task("T-100-a")], st, now=T0 + dt.timedelta(minutes=10), runs={lease_of(st): {"id": 7, "status": "completed", "conclusion": "success"}})
+    assert st["tasks"]["T-100-a"]["last_error"].endswith("wrote no result")
+
+
+def test_an_interrupted_run_leaves_a_restart_point_and_the_task_runs_again():
+    st, _, _ = step([task("T-100-a")])
+    runs = {lease_of(st): {"id": 7, "status": "completed", "conclusion": "cancelled"}}
+    st, act, _ = step([task("T-100-a")], st, now=T0 + dt.timedelta(minutes=2), runs=runs)
+    assert st["resume"]["reason"].startswith("interrupted") and st["tasks"]["T-100-a"]["status"] == "retry"
+    st, act, _ = step([task("T-100-a")], st, now=T0 + dt.timedelta(minutes=30))
+    assert act["do"] == "dispatch" and act["inputs"]["lease"] == lease_of(st) and st["active"]["attempt"] == 2
+
+
+def test_a_claim_that_never_became_a_run_is_released_without_charging_an_attempt():
+    st, _, _ = step([task("T-100-a")])
+    st, act, _ = step([task("T-100-a")], st, now=T0 + dt.timedelta(minutes=rc.CLAIM_GRACE_MIN + 1))
+    assert st["tasks"]["T-100-a"]["attempts"] == 0 and act["do"] == "dispatch"
+
+
+def test_no_gpu_quota_switches_to_cpu_tasks_and_the_quota_comes_back():
+    q = [task("T-100-g", 1, kind="gpu_selftest", est_gpu_minutes=100, worker_ready=True), task("T-101-c", 4)]
+    quota = {"used": 1780, "total": 1800}
+    st, act, _ = step(q, quota=quota)
+    assert act["task"] == "T-101-c" and "quota" in st["tasks"]["T-100-g"]["reason"].lower()
+    st, act, _ = step(q, quota={"used": 0, "total": 1800})
+    assert act["task"] == "T-100-g" and st["gpu"]["reserved"] == 100
+
+
+def test_the_loop_keeps_its_share_of_the_week_while_it_may_start_a_round_and_gives_it_up_when_held():
+    q = [task("T-100-g", 1, kind="gpu_selftest", est_gpu_minutes=300, worker_ready=True), task("T-101-c", 4)]
+    quota = {"used": 1000, "total": 1800}  # 800 left, the loop keeps 700
+    assert step(q, quota=quota, loop_open=True)[1]["task"] == "T-101-c"
+    assert step(q, quota=quota, loop_open=False)[1]["task"] == "T-100-g"
+
+
+def test_an_unknown_quota_or_a_busy_kernel_never_starts_a_gpu_task():
+    q = [task("T-100-g", 1, kind="gpu_selftest", est_gpu_minutes=10, worker_ready=True), task("T-101-c", 4)]
+    assert step(q, quota=None)[1]["task"] == "T-101-c"
+    assert step(q, quota={"used": 0, "total": 1800}, busy=True)[1]["task"] == "T-101-c"
+    assert step(q, quota={"used": 0, "total": 1800}, control=dict(CONTROL, pause_gpu=True))[1]["task"] == "T-101-c"
+
+
+def test_a_gpu_task_without_a_worker_is_recorded_as_blocked_and_never_started():
+    st, act, _ = step([task("T-100-g", 1, kind="gpu_train", est_gpu_minutes=10)], quota={"used": 0, "total": 1800})
+    assert act["do"] == "idle" and st["tasks"]["T-100-g"]["status"] == "blocked"
+
+
+def test_the_stop_switch_starts_nothing_new_but_still_collects_the_finished_run():
+    q = [task("T-100-a", 1), task("T-101-b", 2)]
+    st, _, _ = step(q)
+    runs = {lease_of(st): {"id": 7, "status": "completed", "conclusion": "success"}}
+    st, act, _ = step(q, st, now=T0 + dt.timedelta(minutes=5), control=dict(CONTROL, stop=True), runs=runs, results={"r": result("x", 7)})
+    assert act["do"] == "stopped" and st["mode"] == "stopped" and st["tasks"]["T-100-a"]["status"] == "completed" and not st["active"]
+    st, act, _ = step(q, st, now=T0 + dt.timedelta(minutes=6), control=dict(CONTROL, stop=True))
+    assert act["do"] == "stopped"
+    st, act, _ = step(q, st, now=T0 + dt.timedelta(minutes=7))  # switch released: it goes on
+    assert act["task"] == "T-101-b"
+
+
+def test_a_model_without_a_verified_licence_blocks_its_task_but_not_the_others():
+    q = [task("T-100-a", 1, models=["new"]), task("T-101-b", 2, models=["restricted"]), task("T-102-c", 3)]
+    st, act, _ = step(q)
+    assert act["task"] == "T-102-c"
+    assert st["tasks"]["T-100-a"]["status"] == "blocked" and "licence" in st["tasks"]["T-100-a"]["reason"]
+    assert st["tasks"]["T-101-b"]["status"] == "blocked"  # restricted needs a human decision, never an automatic start
+
+
+def test_dependencies_and_disabled_tasks_wait():
+    q = [task("T-100-a", 1, disabled="proven"), task("T-101-b", 2, depends_on=["T-102-c"]), task("T-102-c", 3)]
+    assert step(q)[1]["task"] == "T-102-c"
+
+
+def test_champion_is_replaced_only_by_a_clear_advantage_on_the_same_data_and_the_old_one_stays_in_history():
+    st = rc.new_state()
+    seen = []
+
+    def fold(r):  # the controller always folds ALL results, never just the new one
+        seen.append(rc.entry(r))
+        rc.update_champion(st, list(seen))
+
+    fold(result("a", 1, acc=0.50))
+    fold(result("b", 2, acc=0.52))  # within noise
+    assert st["champion"]["label"] == "a"
+    fold(result("c", 3, acc=0.62))
+    assert st["champion"]["label"] == "c" and st["history"][-1]["old"]["label"] == "a"
+    fold(result("d", 4, acc=0.99, sha="other", at="2026-12-04T09:00:00Z"))  # an older data version never takes over
+    assert st["champion"]["label"] == "c"
+    rc.update_champion(st, list(seen))
+    assert len(st["history"]) == 1  # folding again changes nothing
+
+
+def test_pareto_front_never_compares_different_data_versions():
+    a, b, c = (rc.entry(result("a", 1, acc=0.6, size=900)), rc.entry(result("b", 2, acc=0.5, size=500)), rc.entry(result("c", 3, acc=0.4, size=900)))
+    assert {e["label"] for e in rc.pareto([a, b, c])} == {"a", "b"}
+    d = rc.entry(result("d", 4, acc=0.1, size=2000, sha="other"))
+    assert "d" in {e["label"] for e in rc.pareto([a, b, c, d])}
+
+
+def test_the_heartbeat_alone_does_not_make_a_commit_until_it_is_old():
+    st, _, _ = step([])
+    st["last_heartbeat_commit"] = rc.iso(T0)
+    later, _, _ = step([], st, now=T0 + dt.timedelta(hours=3))
+    assert not rc.commit_needed(st, later, T0 + dt.timedelta(hours=3))
+    assert rc.commit_needed(st, later, T0 + dt.timedelta(hours=7))
+
+
+def test_the_state_survives_a_round_trip_through_json():
+    st, act, _ = step([task("T-100-a")])
+    again = json.loads(json.dumps(st))
+    assert again == st and rc.new_state().keys() <= st.keys()
+
+
+def test_the_real_queue_is_consistent():
+    queue = json.loads((ROOT / "research" / "queue.json").read_text(encoding="utf-8"))
+    ids = [t["id"] for t in queue["tasks"]]
+    assert len(ids) == len(set(ids))
+    experiments = {e["id"] for e in json.loads((ROOT / "research" / "catalog" / "experiments.json").read_text(encoding="utf-8"))["experiments"]}
+    models = {m["id"] for m in json.loads((ROOT / "research" / "catalog" / "models.json").read_text(encoding="utf-8"))["models"]}
+    for t in queue["tasks"]:
+        assert t["exp"] in experiments and 0 <= t["priority"] <= 6 and set(t.get("models", [])) <= models
+        assert all(d in ids for d in t.get("depends_on", []))
+        assert t["kind"] in ("cpu_bench", "cpu_selftest", "gpu_selftest", "gpu_train")
+        assert rc.worker_inputs(t, "0" * 12)["task"] == t["id"]
+        if t["kind"] == "cpu_bench":
+            assert t["params"]["files"] and all(f.endswith(".gguf") for f in t["params"]["files"])
+
+
+def test_the_worker_checks_the_lease_and_the_controller_dispatches_only_after_the_commit():
+    worker = (ROOT / ".github" / "workflows" / "research-worker.yml").read_text(encoding="utf-8")
+    ctrl = (ROOT / ".github" / "workflows" / "research-controller.yml").read_text(encoding="utf-8")
+    assert "research_controller.py verify" in worker and "steps.lease.outputs.held == 'true'" in worker
+    assert "gh workflow run research-controller.yml" in worker  # a push by GITHUB_TOKEN would not start it
+    assert "steps.commit.outputs.pushed == 'true'" in ctrl and ctrl.index("Commit the state") < ctrl.index("Dispatch the worker")
+    assert "group: research-controller" in ctrl and "group: research-worker" in worker

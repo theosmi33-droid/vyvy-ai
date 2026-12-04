@@ -46,6 +46,8 @@ jobs:
           gh workflow run heartbeat.yml --repo "$GITHUB_REPOSITORY" --ref main
           # Loop watch also gets its own schedule; GitHub skips schedules at times, a dispatch it keeps.
           gh workflow run loop-watch.yml --repo "$GITHUB_REPOSITORY" --ref main
+          # The research lane: settles the last worker run and starts the next task (tools/research_controller.py).
+          gh workflow run research-controller.yml --repo "$GITHUB_REPOSITORY" --ref main
           echo "Collect and Loop watch started at $(date -u +%H:%M) UTC; next beat in 3 hours." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Tell the outside dead man's switch that the chain is alive

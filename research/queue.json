@@ -1,0 +1,124 @@
+{
+ "schema": 1,
+ "note": "Research queue. priority 0..6 = P0..P6 (tools/research_controller.py PRIORITY_NAMES). A task runs only when its models have a verified licence, its dependencies are done and its resources are there. selftest tasks prove the controller (EXP-110) and are disabled once proven.",
+ "tasks": [
+  {
+   "id": "T-110-selftest-ok",
+   "exp": "EXP-110",
+   "priority": 2,
+   "kind": "cpu_selftest",
+   "models": [],
+   "max_attempts": 2,
+   "max_minutes": 10,
+   "params": {
+    "label": "t-110-selftest-ok",
+    "selftest": "ok"
+   },
+   "selftest": true
+  },
+  {
+   "id": "T-111-selftest-gpu-reserve",
+   "exp": "EXP-110",
+   "priority": 1,
+   "kind": "gpu_selftest",
+   "models": [],
+   "max_attempts": 2,
+   "max_minutes": 10,
+   "params": {
+    "label": "t-111-selftest-gpu-reserve",
+    "selftest": "ok"
+   },
+   "selftest": true,
+   "est_gpu_minutes": 100,
+   "worker_ready": true,
+   "depends_on": []
+  },
+  {
+   "id": "T-112-selftest-fail",
+   "exp": "EXP-110",
+   "priority": 2,
+   "kind": "cpu_selftest",
+   "models": [],
+   "max_attempts": 2,
+   "max_minutes": 10,
+   "params": {
+    "label": "t-112-selftest-fail",
+    "selftest": "fail"
+   },
+   "selftest": true,
+   "depends_on": [
+    "T-110-selftest-ok"
+   ]
+  },
+  {
+   "id": "T-113-selftest-interrupt-once",
+   "exp": "EXP-110",
+   "priority": 2,
+   "kind": "cpu_selftest",
+   "models": [],
+   "max_attempts": 3,
+   "max_minutes": 10,
+   "params": {
+    "label": "t-113-selftest-interrupt",
+    "selftest": "interrupt-once"
+   },
+   "selftest": true,
+   "depends_on": [
+    "T-110-selftest-ok"
+   ]
+  },
+  {
+   "id": "T-102-ladder-qwen2.5-0.5b",
+   "exp": "EXP-102",
+   "priority": 4,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_attempts": 3,
+   "max_minutes": 120,
+   "params": {
+    "label": "ladder-0.5b",
+    "repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+    "files": [
+     "qwen2.5-0.5b-instruct-q2_k.gguf",
+     "qwen2.5-0.5b-instruct-q3_k_m.gguf",
+     "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+     "qwen2.5-0.5b-instruct-q5_k_m.gguf",
+     "qwen2.5-0.5b-instruct-q6_k.gguf",
+     "qwen2.5-0.5b-instruct-q8_0.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4
+   }
+  },
+  {
+   "id": "T-102-imatrix-qwen2.5-1.5b",
+   "exp": "EXP-102",
+   "priority": 4,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen2.5-1.5b"
+   ],
+   "max_attempts": 3,
+   "max_minutes": 120,
+   "params": {
+    "label": "imatrix-1.5b",
+    "repo": "bartowski/Qwen2.5-1.5B-Instruct-GGUF",
+    "files": [
+     "Qwen2.5-1.5B-Instruct-IQ2_M.gguf",
+     "Qwen2.5-1.5B-Instruct-IQ3_XS.gguf",
+     "Qwen2.5-1.5B-Instruct-IQ3_M.gguf",
+     "Qwen2.5-1.5B-Instruct-IQ4_XS.gguf",
+     "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+     "Qwen2.5-1.5B-Instruct-Q5_K_M.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4
+   },
+   "note": "third-party quantiser (bartowski, Apache-2.0 card); importance-matrix quantisation against the Qwen reference ladder"
+  }
+ ]
+}

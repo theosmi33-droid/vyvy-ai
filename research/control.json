@@ -1,0 +1,8 @@
+{
+ "schema": 1,
+ "stop": false,
+ "pause_cpu": false,
+ "pause_gpu": false,
+ "loop_gpu_reserve_min": 700,
+ "note": "Owner switches. stop: nothing new is started (running work finishes). pause_cpu / pause_gpu: that lane waits. loop_gpu_reserve_min: GPU minutes of the Kaggle week the product loop keeps while it may still start a round (7B about 600, 1.5B about 100). Only a person edits this file; the controller never does."
+}

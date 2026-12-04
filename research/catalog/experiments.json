@@ -452,6 +452,27 @@
    "result_ref": null,
    "conclusion": null,
    "next": null
+  },
+  {
+   "id": "EXP-110",
+   "title": "Research controller: continuous operation proof",
+   "hypothesis": "A state-based controller on GitHub Actions starts, collects, measures and chooses the next experiment without a session, survives failures, interruptions, a missing GPU quota and duplicate dispatches, and stops on the switch.",
+   "reference_model": "qwen2.5-1.5b",
+   "techniques": [],
+   "phase": 0,
+   "where": "cpu-actions",
+   "est_gpu_minutes": 0,
+   "max_minutes": 60,
+   "abort_criteria": "a duplicate dispatch starts a second run of the same task",
+   "depends_on": [],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null
   }
  ]
 }

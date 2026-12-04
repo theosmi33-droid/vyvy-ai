@@ -1,0 +1,95 @@
+name: Research controller
+
+# The permanent lane of the research (see tools/research_controller.py): look at the world, settle the
+# lease of the last worker run, pick the next task of research/queue.json, write the claim into
+# research/state.json, commit it, and only when that commit is on main dispatch the worker.
+#
+# How it keeps running without a session:
+# - the worker tells the controller when it ends (workflow_dispatch; a push by GITHUB_TOKEN would not),
+# - the Heartbeat (every 3 hours) starts it,
+# - a person starts it by hand (Actions, Run workflow) after editing research/control.json or research/queue.json,
+# - the schedule below is only a backup; GitHub delays or skips schedules, and switches them off after
+#   60 days without activity in the repository (the Heartbeat chain does not depend on it).
+# Two starts at once are serialised by the concurrency group, and the second sees the first one's lease.
+on:
+  schedule:
+    - cron: "37 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      simulate_quota_minutes:
+        description: "Test: pretend this many GPU minutes are left this week (empty: ask Kaggle)"
+        type: string
+        default: ""
+      no_kaggle:
+        description: "Test: do not call Kaggle at all (no GPU task can start)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write  # research/state.json and the status report
+  actions: write   # dispatch the worker
+
+concurrency:
+  group: research-controller
+  cancel-in-progress: false
+
+jobs:
+  step:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: kaggle  # the Kaggle quota is read here; nothing is started on Kaggle by this workflow
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      GH_TOKEN: ${{ github.token }}
+      SIM_QUOTA: ${{ inputs.simulate_quota_minutes }}
+      NO_KAGGLE: ${{ inputs.no_kaggle }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Plan the step
+        id: plan
+        run: |
+          set -euo pipefail
+          pip install -q kaggle==2.2.5 six==1.17.0
+          flags=()
+          [[ "$SIM_QUOTA" =~ ^[0-9]+$ ]] && flags+=(--simulate-quota-minutes "$SIM_QUOTA")
+          [ "$NO_KAGGLE" = true ] && flags+=(--no-kaggle)
+          python tools/research_controller.py plan --out plan.json "${flags[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "do=$(python -c "import json; print(json.load(open('plan.json'))['action']['do'])")" >> "$GITHUB_OUTPUT"
+          echo "commit=$(python -c "import json; p=json.load(open('plan.json')); print('true' if p['commit'] or p['action']['do']=='dispatch' else 'false')")" >> "$GITHUB_OUTPUT"
+
+      - name: Commit the state (the claim comes before the dispatch)
+        id: commit
+        if: ${{ steps.plan.outputs.commit == 'true' }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/state.json research/reports/STATUS.md
+          git commit -m "Research state: $(python -c "import json; p=json.load(open('plan.json')); print(p['action']['do'], p['action'].get('task',''))") (run $GITHUB_RUN_ID)"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main && git push origin HEAD:main && { echo "pushed=true" >> "$GITHUB_OUTPUT"; exit 0; }
+            sleep $((attempt * 4))
+          done
+          echo "pushed=false" >> "$GITHUB_OUTPUT"
+          echo "The state could not be committed: nothing is dispatched." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+
+      - name: Dispatch the worker (only with the claim on main)
+        if: ${{ steps.plan.outputs.do == 'dispatch' && steps.commit.outputs.pushed == 'true' }}
+        run: |
+          set -euo pipefail
+          mapfile -t flags < <(python -c "
+          import json
+          for k, v in json.load(open('plan.json'))['action']['inputs'].items():
+              print('-f'); print(f'{k}={v}')
+          ")
+          gh workflow run research-worker.yml --repo "$GITHUB_REPOSITORY" --ref main "${flags[@]}"
+          echo "Worker dispatched for $(python -c "import json; print(json.load(open('plan.json'))['action']['task'])")." >> "$GITHUB_STEP_SUMMARY"
