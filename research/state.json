@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 49,
+ "rev": 50,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,21 +19,23 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-111-selftest-gpu-reserve",
-  "lease": "d126649471ea",
-  "kind": "gpu_selftest",
+  "task": "T-315-v2-qwen2.5-1.5b-q6k-next",
+  "lease": "5766f7a6a372",
+  "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-04T12:04:49Z",
-  "expires_at": "2026-12-04T12:34:49Z",
+  "claimed_at": "2026-12-04T12:05:28Z",
+  "expires_at": "2026-12-04T14:25:28Z",
   "run_id": null
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47330942418",
+   "result": [
+    "EXP-110_t-111-selftest-gpu-reserve_47330942418.json"
+   ],
    "reason": null,
    "not_before": null
   },
@@ -416,7 +418,7 @@
    "not_before": null
   },
   "T-315-v2-qwen2.5-1.5b-q6k-next": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -492,31 +494,31 @@
   "total": 1800.0,
   "used": 720.6038333333333,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T12:04:49Z",
+  "checked_at": "2026-12-04T12:05:28Z",
   "loop_open": true,
-  "reserved": 100
+  "reserved": 0
  },
- "last_heartbeat": "2026-12-04T12:04:49Z",
- "last_heartbeat_commit": "2026-12-04T12:04:49Z",
+ "last_heartbeat": "2026-12-04T12:05:28Z",
+ "last_heartbeat_commit": "2026-12-04T12:05:28Z",
  "last_benchmark": {
-  "task": "T-314-v2-ministral-3b-iq4xs",
-  "run": "47329815515",
-  "at": "2026-12-04T12:04:49Z",
+  "task": "T-111-selftest-gpu-reserve",
+  "run": "47330942418",
+  "at": "2026-12-04T12:05:28Z",
   "labels": [
-   "v2-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs"
+   "t-111-selftest-gpu-reserve"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "2f84421313a1ec1068bd70222766af06eddf519e7918f9bf17123cd1a4b994f2",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "3a00ae990e9113c060ce3019e8f06d126dade70a"
+  "code_commit": "a557cde34324b7eaf34c5fa683cc5ca1ddeedee5"
  },
- "next_task": "T-315-v2-qwen2.5-1.5b-q6k-next",
+ "next_task": "T-316-v2-qwen2.5-1.5b-q6k-pinned",
  "resume": {
-  "task": "T-111-selftest-gpu-reserve",
+  "task": "T-315-v2-qwen2.5-1.5b-q6k-next",
   "reason": "claimed",
-  "at": "2026-12-04T12:04:49Z"
+  "at": "2026-12-04T12:05:28Z"
  },
  "last_error": {
   "task": "T-310-micromoe-smoke-distill",
@@ -614,22 +616,31 @@
    "new": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m"
   }
  ],
- "tasks_blocked": {},
+ "tasks_blocked": {
+  "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)",
+  "T-304-micromoe-selftest": "waits until 2026-12-05T09:32:38Z (locked)",
+  "T-101-ministral-3b": "waits until 2026-12-05T09:19:03Z (locked)",
+  "T-101-qwen3.5-0.8b": "waits until 2026-12-05T09:20:07Z (locked)",
+  "T-101-smollm3-3b": "waits until 2026-12-05T09:21:10Z (locked)",
+  "T-201-lora-reference-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
+  "T-302-sequence-distillation": "waits for T-304-micromoe-selftest",
+  "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)"
+ },
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 379.39616666666666,
-   "checked": "2026-12-04T12:04:49Z"
+   "checked": "2026-12-04T12:05:28Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T12:04:49Z"
+   "checked": "2026-12-04T12:05:28Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T12:04:49Z"
+   "checked": "2026-12-04T12:05:28Z"
   }
  },
  "notebooks": [],
