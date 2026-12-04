@@ -1,0 +1,121 @@
+{
+ "teacher": "Qwen/Qwen2.5-14B-Instruct",
+ "teacher_revision": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8",
+ "license": "Apache-2.0",
+ "second_teacher": "microsoft/phi-4",
+ "second_teacher_revision": "2db69c1c3e91a05d2c64a3185acfbaf36f744e25",
+ "second_license": "MIT",
+ "script_sha256": "ef8deff1666544e7c0013876b7e4e3fb4c05b2bb3678c51af03f607c45887843",
+ "round": "2026-12-03-c00",
+ "seed": 18637860,
+ "requests": 882,
+ "requests_answered": 410,
+ "budget_minutes": 215.0,
+ "resumed": false,
+ "time_boxed": true,
+ "unchecked": 0,
+ "package_requests": 24,
+ "generated": 3016,
+ "unique": 3016,
+ "kept": 1247,
+ "dropped_by_verification": 1769,
+ "by_teacher": {
+  "qwen2.5-14b": {
+   "generated": 2471,
+   "kept": 1032,
+   "dropped": 1439
+  },
+  "phi-4": {
+   "generated": 545,
+   "kept": 215,
+   "dropped": 330
+  }
+ },
+ "min_agree": 0.6,
+ "per_intent": {
+  "appointments_today": 79,
+  "appointments_tomorrow": 90,
+  "appointments_search": 30,
+  "daily_agenda": 135,
+  "tasks_open": 39,
+  "tasks_overdue": 48,
+  "tasks_search": 9,
+  "emails_unread": 99,
+  "emails_search": 77,
+  "email_thread_summary": 0,
+  "web_search": 39,
+  "help_lookup": 45,
+  "create_appointment": 71,
+  "create_task": 37,
+  "complete_task": 8,
+  "reschedule_task": 50,
+  "delete_task": 5,
+  "write_email": 45,
+  "draft_reply": 1,
+  "start_timer": 35,
+  "stop_timer": 48,
+  "create_project": 55,
+  "create_goal": 0,
+  "complete_goal": 0,
+  "unknown": 202
+ },
+ "per_stratum": {
+  "1 foundation": {
+   "generated": 263,
+   "kept": 142
+  },
+  "2 everyday": {
+   "generated": 647,
+   "kept": 301
+  },
+  "3 dialect": {
+   "generated": 889,
+   "kept": 364
+  },
+  "4 hard cases": {
+   "generated": 1217,
+   "kept": 440
+  }
+ },
+ "minutes": 198.1,
+ "imported": 1146,
+ "dropped_near_holdout": 7,
+ "dropped_semantic": 91,
+ "max_cosine": 0.85,
+ "dropped_duplicate": 3,
+ "dropped_invalid": 0,
+ "max_similarity": 0.8,
+ "per_stratum_imported": {
+  "1": 123,
+  "2": 261,
+  "3": 341,
+  "4": 421
+ },
+ "per_intent_imported": {
+  "appointments_today": 66,
+  "appointments_tomorrow": 65,
+  "appointments_search": 29,
+  "daily_agenda": 103,
+  "tasks_open": 30,
+  "tasks_overdue": 44,
+  "tasks_search": 9,
+  "emails_unread": 85,
+  "emails_search": 76,
+  "email_thread_summary": 0,
+  "web_search": 38,
+  "help_lookup": 45,
+  "create_appointment": 70,
+  "create_task": 37,
+  "complete_task": 8,
+  "reschedule_task": 50,
+  "delete_task": 5,
+  "write_email": 45,
+  "draft_reply": 1,
+  "start_timer": 35,
+  "stop_timer": 48,
+  "create_project": 55,
+  "create_goal": 0,
+  "complete_goal": 0,
+  "unknown": 202
+ }
+}
