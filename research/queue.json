@@ -140,7 +140,9 @@
     "bench": true,
     "sample": 0,
     "threads": 4
-   }
+   },
+   "worker_ready": false,
+   "note": "Cause measured 04.12.2026 (run 47305265909): \"Failed to load model from file\" in llama-cpp-python 0.3.16, i.e. the architecture is not in the pinned runtime. Not retried on it; the T-103 twin measures the same files on the candidate runtime."
   },
   {
    "id": "T-101-eurollm-1.7b",
@@ -183,7 +185,9 @@
     "bench": true,
     "sample": 0,
     "threads": 4
-   }
+   },
+   "worker_ready": false,
+   "note": "Cause measured 04.12.2026 (run 47305265909): \"Failed to load model from file\" in llama-cpp-python 0.3.16, i.e. the architecture is not in the pinned runtime. Not retried on it; the T-103 twin measures the same files on the candidate runtime."
   },
   {
    "id": "T-101-ministral-3b",
@@ -204,7 +208,9 @@
     "bench": true,
     "sample": 0,
     "threads": 4
-   }
+   },
+   "worker_ready": false,
+   "note": "Cause measured 04.12.2026 (run 47305265909): \"Failed to load model from file\" in llama-cpp-python 0.3.16, i.e. the architecture is not in the pinned runtime. Not retried on it; the T-103 twin measures the same files on the candidate runtime."
   },
   {
    "id": "T-101-apertus-8b",
@@ -226,7 +232,8 @@
     "sample": 0,
     "threads": 4
    },
-   "note": "largest candidate; German-focused (Swiss AI); quality reference on CPU, not a product size"
+   "note": "largest candidate; German-focused (Swiss AI); quality reference on CPU, not a product size Cause measured 04.12.2026 (run 47305265909): \"Failed to load model from file\" in llama-cpp-python 0.3.16, i.e. the architecture is not in the pinned runtime. Not retried on it; the T-103 twin measures the same files on the candidate runtime.",
+   "worker_ready": false
   },
   {
    "id": "T-101-bitnet-2b",
