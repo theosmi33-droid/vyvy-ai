@@ -112,7 +112,7 @@ jobs:
           [[ "$LABEL" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,60}$ ]] || { echo "invalid label" >&2; exit 1; }
           [[ "$EXP" =~ ^EXP-[0-9]{3}$ ]] || { echo "invalid experiment id" >&2; exit 1; }
           [[ "$SELFTEST" =~ ^(|ok|fail|interrupt|interrupt-once)$ ]] || { echo "invalid selftest" >&2; exit 1; }
-          [[ "$TOOL" =~ ^(gguf|tokenizers|micromoe-selftest|micromoe-smoke-structure|micromoe-smoke-learning|micromoe-smoke-distill|micromoe-gguf-parity|eval-modes|cache-parity|office-ocr|llamacpp-native|bitnet-cpp)$ ]] || { echo "invalid tool" >&2; exit 1; }
+          [[ "$TOOL" =~ ^(gguf|tokenizers|micromoe-selftest|micromoe-smoke-structure|micromoe-smoke-learning|micromoe-smoke-distill|micromoe-smoke-profile|micromoe-gguf-parity|eval-modes|cache-parity|office-ocr|llamacpp-native|bitnet-cpp)$ ]] || { echo "invalid tool" >&2; exit 1; }
           [[ "$RUNTIME" =~ ^(pinned|next)$ ]] || { echo "invalid runtime" >&2; exit 1; }
           [[ "$DATA" =~ ^data/(holdout_dev_c2|devset_c2_v2)\.json$ ]] || { echo "invalid development set" >&2; exit 1; }
           if [ -z "$SELFTEST" ] && { [ "$TOOL" = gguf ] || [ "$TOOL" = eval-modes ] || [ "$TOOL" = cache-parity ] || [ "$TOOL" = llamacpp-native ] || [ "$TOOL" = bitnet-cpp ]; }; then
@@ -229,6 +229,7 @@ jobs:
             micromoe-smoke-structure) stages=structure ;;
             micromoe-smoke-learning) stages=learning ;;
             micromoe-smoke-distill) stages=distill ;;
+            micromoe-smoke-profile) stages=profile ;;
             *) stages=all ;;
           esac
           python -u research/moe/micromoe_selftest.py --out out --exp "$EXP" --label "$LABEL" --run "$GITHUB_RUN_ID" --stages "$stages" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1152,6 +1152,20 @@
     "tool": "bitnet-cpp"
    },
    "note": "Second attempt, new task id because the step changed: setup_env.py of bitnet.cpp chooses the kernel parameters from the NAME of the model directory; T-322 passed the directory 'models' and stopped in gen_code (NotImplementedError, run 47351048805). The file now sits in models/BitNet-b1.58-2B-4T/ggml-model-i2_s.gguf. Same pinned commit, same question: does the ternary 2B model run on bitnet.cpp, and at what speed on this runner CPU."
+  },
+  {
+   "id": "T-329-micromoe-smoke-profile",
+   "exp": "EXP-007",
+   "priority": 2,
+   "kind": "cpu_tool",
+   "models": [],
+   "max_attempts": 2,
+   "max_minutes": 30,
+   "params": {
+    "label": "micromoe-smoke-profile",
+    "tool": "micromoe-smoke-profile"
+   },
+   "note": "What really runs: matmul calls of one MoE layer counted by the torch profiler (not by a FLOP formula) for 2 and for 4 experts that get tokens, experts without tokens never called (hooks), share of routing and dispatch in the layer's CPU time. Router and dispatch overhead are reported, memory traffic is not measured. Separate stage so a flaw in the newest check cannot hold T-304 or the training tasks back."
   }
  ]
 }

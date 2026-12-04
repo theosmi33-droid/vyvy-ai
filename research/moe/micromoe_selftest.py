@@ -14,6 +14,7 @@ It proves the properties the trainer relies on, for both expert kinds, before an
   seeds      same seed gives the same experts and the same training result
   stability  no NaN or infinity for large activations; bf16 forward is tried and reported, not required
   leanloss   the memory-lean loss (research/moe/lean_loss.py) equals the reference loss and its gradients
+  profile    (stage "profile") matmul calls counted by the profiler follow the experts that got tokens, unused experts are never called, share of routing and dispatch
 Every check prints its progress (with the memory of the process) before and after, and the result file is rewritten after each check,
 so a run that is aborted by the runner still leaves evidence of where it stopped.
 No measurement of language ability is claimed: the model is random and the task is a toy.
@@ -421,6 +422,65 @@ def check_lean_loss(kind: str) -> dict:
     return out
 
 
+def check_profile(kind: str) -> dict:
+    """Which operators really run: matmul calls of one MoE layer counted by the profiler (not by a formula), experts that get no token are never called,
+    and how much of the layer's CPU time goes to routing and dispatch instead of expert matmuls. Informational on a tiny model; the pass conditions are the counts."""
+    from torch.profiler import ProfilerActivity, profile
+
+    model, _state, _cfg = attached(kind, experts=4, topk=2)
+    layer = micromoe.moe_modules(model)[0]
+    hidden = model.config.hidden_size
+    g = torch.Generator().manual_seed(4)
+    x = torch.randn(1, 16, hidden, generator=g)
+    n = x.shape[0] * x.shape[1]
+    real_route = layer.route
+
+    def fixed(pairs: list[tuple[int, int]]):
+        topi = torch.tensor(pairs, dtype=torch.long)
+        probs = torch.full((n, 4), 0.25)
+        return lambda flat: (probs, topi, torch.full((n, 2), 0.5))
+
+    calls = {e: 0 for e in range(4)}
+    hooks = []
+    experts = list(layer.moe_experts) if kind == "full" else []
+    for e, mod in enumerate(experts):
+        hooks.append(mod.register_forward_hook(lambda _m, _i, _o, e=e: calls.__setitem__(e, calls[e] + 1)))
+
+    def run_case(pairs):
+        for e in calls:
+            calls[e] = 0
+        layer.route = fixed(pairs)
+        with torch.no_grad(), profile(activities=[ProfilerActivity.CPU]) as prof:
+            layer(x)
+        return sum(ev.count for ev in prof.key_averages() if ev.key in ("aten::mm", "aten::addmm", "aten::bmm")), dict(calls)
+
+    only_two, calls_two = run_case([(0, 1)] * n)
+    all_four, calls_four = run_case([(t % 4, (t + 1) % 4) for t in range(n)])
+    layer.route = real_route
+    for h in hooks:
+        h.remove()
+    per_expert, shared = (3, 0) if kind == "full" else (2, 3)
+    want_two, want_four = shared + per_expert * 2, shared + per_expert * 4
+
+    layer.route = real_route
+    with torch.no_grad(), profile(activities=[ProfilerActivity.CPU]) as prof:
+        for _ in range(20):
+            layer(x)
+    rows = {ev.key: ev.self_cpu_time_total for ev in prof.key_averages()}
+    matmul = sum(rows.get(k, 0) for k in ("aten::mm", "aten::addmm", "aten::bmm"))
+    dispatch = sum(rows.get(k, 0) for k in ("aten::topk", "aten::softmax", "aten::nonzero", "aten::index_add_", "aten::index_add", "aten::index", "aten::index_select",
+                                              "aten::scatter_", "aten::sum", "aten::div"))
+    out = {"kind": f"{kind}:profile", "matmul_calls_two_experts_used": only_two, "expected_two": want_two, "matmul_calls_four_experts_used": all_four, "expected_four": want_four,
+           "expert_module_calls_two": calls_two if kind == "full" else None, "expert_module_calls_four": calls_four if kind == "full" else None,
+           "cpu_us_matmul": matmul, "cpu_us_routing_and_dispatch": dispatch,
+           "dispatch_share_of_layer_cpu": round(dispatch / max(1, dispatch + matmul), 3),
+           "note": "profiler counts of one layer on a 16-token input; the share is for a tiny layer on CPU and says nothing about a real model; memory traffic is not measured"}
+    out["pass"] = {"matmuls_follow_the_experts_used": only_two == want_two and all_four == want_four}
+    if kind == "full":
+        out["pass"]["unused_experts_are_never_called"] = calls_two == {0: 1, 1: 1, 2: 0, 3: 0} and all(v == 1 for v in calls_four.values())
+    return out
+
+
 def structure_plan() -> list:
     plan = []
     for kind in micromoe.KINDS:
@@ -434,7 +494,10 @@ STAGES = {
     "structure": structure_plan,
     "learning": lambda: [(f"{k}:learning", lambda k=k: check_kind(k)) for k in micromoe.KINDS],
     "distill": lambda: [("distillation", check_distillation)],
+    "profile": lambda: [(f"{k}:profile", lambda k=k: check_profile(k)) for k in micromoe.KINDS],
 }
+#: "all" runs the stages T-304 has always meant; profile is separate (T-329) so a flaw in the newest check cannot hold the training tasks back.
+DEFAULT_STAGES = ("structure", "learning", "distill")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -446,7 +509,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--stages", choices=("all", *STAGES), default="all",
                    help="structure = fast checks of the layer and the loss, learning = training loop checks, distill = distillation check")
     a = p.parse_args(argv)
-    names = list(STAGES) if a.stages == "all" else [a.stages]
+    names = list(DEFAULT_STAGES) if a.stages == "all" else [a.stages]
     plan = [item for n in names for item in STAGES[n]()]
     a.out.mkdir(parents=True, exist_ok=True)
     target = a.out / f"{a.exp}_{a.label}_{a.run}.json"
