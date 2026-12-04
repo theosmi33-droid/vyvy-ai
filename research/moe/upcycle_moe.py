@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""Train a Vyvy-DE-MicroMoE: upcycle a small dense decoder into experts behind a learned router (EXP-007).
+
+Same data, same prompt, same decision as training/train_lora.py, so the result sits in one table with the LoRA
+runs: the sentences of data/train, the holdout lock, the benchmark's prompt, loss only on the answer, the
+development set measured with the route decision (log-probability of each intent). Only router and experts train;
+attention, embeddings and norms are the shared, frozen weights of the pinned base revision.
+
+    python research/moe/upcycle_moe.py --base Qwen/Qwen2.5-0.5B-Instruct --name micromoe-v0 --kind delta --experts 4 --topk 2
+
+Writes <out>/micromoe/micromoe.safetensors (+ micromoe_config.json) and <out>/manifest.json. There is no GGUF:
+llama.cpp has no such architecture. The manifest says so; a CPU speed number for this model does not exist yet.
+"""
+
+from __future__ import annotations
+
+import argparse
+import gc
+import hashlib
+import json
+import math
+import os
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "runner"))
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "training"))  # train_lora: data loading, prompt and route decision shared with the loop
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import micromoe  # noqa: E402
+
+
+def pinned_revision(base: str) -> str:
+    """The fixed Hugging Face commit: models.json (product bases) or the research pins; never 'latest'."""
+    for path, key in ((ROOT / "models.json", "base"), (ROOT / "research" / "catalog" / "base_revisions.json", "base")):
+        if path.exists():
+            found = json.loads(path.read_text(encoding="utf-8")).get(key, {}).get(base)
+            if found:
+                return found
+    raise SystemExit(f"{base} has no pinned revision (models.json or research/catalog/base_revisions.json)")
+
+
+def to_device(batch: dict, device) -> dict:
+    return {k: v.to(device) for k, v in batch.items()}
+
+
+def eval_loss(model, state, loader, device) -> float:
+    import torch
+
+    model.eval()
+    total, n = 0.0, 0
+    with torch.no_grad():
+        for batch in loader:
+            batch = to_device(batch, device)
+            state.mask = batch["attention_mask"]
+            out = model(**batch)
+            k = int((batch["labels"][:, 1:] != -100).sum())
+            total += float(out.loss) * k
+            n += k
+    state.mask = None
+    return total / max(n, 1)
+
+
+def run_training(model, state, train_data: list[dict], eval_data: list[dict], *, collator, device, epochs: float, batch: int,
+                 accum: int, lr: float, router_lr: float, aux: float, seed: int, stop_at: float | None = None,
+                 scaler_on: bool = False, log=print) -> dict:
+    """The training loop: AdamW on router and experts, cosine schedule, auxiliary load-balance loss, early stopping on the
+    validation loss with the best weights kept. Returns the history; the model ends with its best weights."""
+    import torch
+    from torch.utils.data import DataLoader
+
+    torch.manual_seed(seed)
+    params = micromoe.trainable(model)
+    router = [p for n, p in params.items() if ".router." in n]
+    experts = [p for n, p in params.items() if ".router." not in n]
+    opt = torch.optim.AdamW([{"params": experts, "lr": lr}, {"params": router, "lr": router_lr}], weight_decay=0.0)
+    loader = DataLoader(train_data, batch_size=batch, shuffle=True, collate_fn=collator, generator=torch.Generator().manual_seed(seed))
+    eval_loader = DataLoader(eval_data, batch_size=batch, shuffle=False, collate_fn=collator) if eval_data else None
+    steps = max(1, math.ceil(len(loader) / accum) * math.ceil(epochs))
+    warm = max(1, round(0.03 * steps))
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / warm) * 0.5 * (1 + math.cos(math.pi * min(1.0, s / steps))))
+    scaler = torch.amp.GradScaler("cuda", enabled=scaler_on)
+    history, best, best_loss, bad, stopped = [], None, float("inf"), 0, False
+    step = 0
+    for epoch in range(math.ceil(epochs)):
+        model.train()
+        run_loss = run_aux = 0.0
+        seen = 0
+        for i, b in enumerate(loader):
+            b = to_device(b, device)
+            state.reset()
+            state.mask = b["attention_mask"]
+            loss = model(**b).loss
+            balance = micromoe.aux_loss(state).to(loss.device)
+            scaler.scale((loss + aux * balance) / accum).backward()
+            run_loss += float(loss)
+            run_aux += float(balance)
+            seen += 1
+            if (i + 1) % accum == 0 or i + 1 == len(loader):
+                scaler.unscale_(opt)
+                torch.nn.utils.clip_grad_norm_(list(params.values()), 1.0)
+                scaler.step(opt)
+                scaler.update()
+                opt.zero_grad(set_to_none=True)
+                sched.step()
+                step += 1
+            if stop_at is not None and time.monotonic() >= stop_at:
+                stopped = True
+                break
+        state.mask = None
+        entry = {"epoch": epoch + 1, "train_loss": round(run_loss / max(seen, 1), 5), "aux": round(run_aux / max(seen, 1), 4), "steps": step}
+        if eval_loader is not None:
+            entry["eval_loss"] = round(eval_loss(model, state, eval_loader, device), 5)
+        history.append(entry)
+        log(json.dumps(entry), flush=True)
+        current = entry.get("eval_loss", entry["train_loss"])
+        if current < best_loss - 1e-4:
+            best_loss, bad = current, 0
+            best = {n: p.detach().clone().cpu() for n, p in params.items()}
+        else:
+            bad += 1
+        if stopped or bad >= 1 and eval_loader is not None:
+            break
+    if best is not None:
+        with torch.no_grad():
+            for n, p in params.items():
+                p.copy_(best[n].to(p.device))
+    return {"history": history, "best_loss": best_loss, "stopped_at_time": stopped, "steps": step}
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description="Train a Vyvy-DE-MicroMoE by sparse upcycling")
+    p.add_argument("--base", default="Qwen/Qwen2.5-0.5B-Instruct")
+    p.add_argument("--name", default="micromoe")
+    p.add_argument("--train", type=Path, nargs="*", help="training files (default: data/train/*.jsonl)")
+    p.add_argument("--out", type=Path, default=Path("out"))
+    p.add_argument("--kind", choices=micromoe.KINDS, default="delta", help="full = expert copies of the MLP, delta = low-rank expert deltas on one shared MLP")
+    p.add_argument("--experts", type=int, default=4)
+    p.add_argument("--topk", type=int, default=2)
+    p.add_argument("--rank", type=int, default=16, help="rank of the expert deltas (kind delta)")
+    p.add_argument("--layers", default="even", help="all, even, odd, last:N, first:N or a list such as 2,4,6")
+    p.add_argument("--noise", type=float, default=0.0, help="relative noise added to copied experts (kind full)")
+    p.add_argument("--jitter", type=float, default=0.01, help="router noise while training")
+    p.add_argument("--epochs", type=float, default=3)
+    p.add_argument("--eval-share", type=float, default=0.1)
+    p.add_argument("--lr", type=float, default=2e-4)
+    p.add_argument("--router-lr", type=float, default=1e-3)
+    p.add_argument("--aux", type=float, default=0.01, help="weight of the load-balance loss")
+    p.add_argument("--batch", type=int, default=8)
+    p.add_argument("--grad-accum", type=int, default=2)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--stop-after", type=float, default=0, help="minutes after the start at which training stops (0 = no limit)")
+    p.add_argument("--dev-eval", type=Path, help="development set; base model and trained model are measured on it, never used for choices")
+    args = p.parse_args(argv)
+    stop_at = time.monotonic() + args.stop_after * 60 if args.stop_after > 0 else None
+
+    import torch
+    import bench
+    import check_holdout_leak
+    import relabel_v2
+    import train_lora as tl
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    paths = args.train or sorted((ROOT / "data" / "train").glob("*.jsonl"))
+    if not paths:
+        raise SystemExit("No training data (data/train/*.jsonl).")
+    if check_holdout_leak.main(["--train", *map(str, paths)]) != 0:
+        raise SystemExit("Holdout lock failed; not training.")
+    intents = bench.grammar_intents(bench.DEFAULT_GRAMMAR.read_text(encoding="utf-8"))
+    rows = tl.load_rows(paths, intents)
+    prompt_name = bench.prompt_for(args.base)
+    system = bench.PROMPTS[prompt_name]
+    dev_rows = []
+    if args.dev_eval:
+        dev_rows = [{"text": i["text"], "answer": json.dumps({"intent": i["expected_intent"]})}
+                    for i in json.loads(args.dev_eval.read_text(encoding="utf-8"))["items"]]
+    revision = pinned_revision(args.base)
+    print(f"Base model: {args.base}@{revision[:7]} · prompt {prompt_name}", flush=True)
+    tok = AutoTokenizer.from_pretrained(args.base, revision=revision)
+    train_rows, eval_rows = tl.split_rows(rows, args.eval_share)
+    data = [tl.encode(tok, r, system) for r in train_rows]
+    eval_data = [tl.encode(tok, r, system) for r in eval_rows]
+    print(f"Training sentences: {len(data)} · validation sentences: {len(eval_data)}", flush=True)
+    collator = tl.collate(tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    dtype = torch.float16 if device.type == "cuda" else torch.float32
+    model = AutoModelForCausalLM.from_pretrained(args.base, dtype=dtype, revision=revision).to(device)
+    base_params = sum(q.numel() for q in model.parameters())
+    base_dev = tl.validation_accuracy(model, tok, dev_rows, system, intents) if dev_rows else None
+    print(f"Dense base on the development set: {base_dev}", flush=True)
+
+    t0 = time.monotonic()
+    state, cfg = micromoe.attach(model, layers=args.layers, experts=args.experts, topk=args.topk, kind=args.kind, rank=args.rank,
+                                 noise=args.noise, jitter=args.jitter, seed=args.seed)
+    report = micromoe.param_report(model)
+    print(f"Parameters: {json.dumps(report)} (dense base {base_params})", flush=True)
+    result = run_training(model, state, data, eval_data, collator=collator, device=device, epochs=args.epochs, batch=args.batch,
+                          accum=args.grad_accum, lr=args.lr, router_lr=args.router_lr, aux=args.aux, seed=args.seed, stop_at=stop_at,
+                          scaler_on=dtype == torch.float16)
+    model.eval()
+    state.clear_stats()
+    state.collect = True
+    misses: list[dict] = []
+    val_acc = tl.validation_accuracy(model, tok, eval_rows, system, intents, misses)
+    dev_acc = tl.validation_accuracy(model, tok, dev_rows, system, intents) if dev_rows else None
+    state.collect = False
+    routing = micromoe.routing_report(state)
+    saved = micromoe.save(model, cfg, args.out / "micromoe", {"model": args.base, "revision": revision})
+    minutes = round((time.monotonic() - t0) / 60, 1)
+    manifest = {
+        "name": args.name, "architecture": "vyvy-micromoe", "base": args.base, "base_revision": revision,
+        "training_git_commit": os.environ.get("VYVY_COMMIT"),
+        "train_files": {x.name: hashlib.sha256(x.read_bytes()).hexdigest() for x in [*paths, *([relabel_v2.OUT] if relabel_v2.OUT.exists() else [])]},
+        "train_sentences": len(rows), "validation_sentences": len(eval_rows), "prompt": prompt_name,
+        "variant": f"micromoe-{args.kind}", "rank": args.rank if args.kind == "delta" else None, "lr": args.lr, "epochs": args.epochs,
+        "val_accuracy": val_acc, "val_misses": misses, "validation": result["history"], "stopped_at_time": result["stopped_at_time"],
+        "moe": {**cfg, "router_lr": args.router_lr, "aux_weight": args.aux, "jitter": args.jitter, "seed": args.seed},
+        "parameters": {**report, "dense_base": base_params},
+        "routing": routing, "saved": saved, "minutes": minutes,
+        "export": {"gguf": False, "reason": "llama.cpp has no routed expert deltas for this architecture; a CPU speed and size figure needs an own runtime backend (research/ROADMAP.md)"},
+        "dev_eval": ({"n": len(dev_rows), "sha256": hashlib.sha256(args.dev_eval.read_bytes()).hexdigest(), "base_accuracy": base_dev,
+                      "trained_accuracy": dev_acc, "note": "route decision as the benchmark; the dense base on the same questions; not used to choose anything"}
+                     if dev_rows else None),
+        "holdout_lock": "passed",
+    }
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps({k: manifest[k] for k in ("variant", "val_accuracy", "parameters", "dev_eval")}, indent=1), flush=True)
+    del model
+    gc.collect()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

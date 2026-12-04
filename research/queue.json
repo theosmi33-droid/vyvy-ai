@@ -521,6 +521,20 @@
     "runtime": "next"
    },
    "note": "same files, candidate runtime (llama-cpp-python 0.3.38); compared only within this runtime track"
+  },
+  {
+   "id": "T-304-micromoe-selftest",
+   "exp": "EXP-007",
+   "priority": 1,
+   "kind": "cpu_tool",
+   "models": [],
+   "max_attempts": 2,
+   "max_minutes": 40,
+   "params": {
+    "label": "micromoe-selftest",
+    "tool": "micromoe-selftest"
+   },
+   "note": "MicroMoE code on a tiny random decoder, CPU: function preserved at attach, top-k routing, gradients only in the MoE parts, loss falls, base bit-identical, save/load round trip. No language measurement."
   }
  ]
 }

@@ -49,7 +49,7 @@ on:
         type: string
         default: ""
       tool:
-        description: "What to run: gguf (models measured with llama.cpp) or tokenizers (token cost of German text, no weights)"
+        description: "What to run: gguf (models measured with llama.cpp), tokenizers (token cost of German text, no weights) or micromoe-selftest"
         type: string
         default: "gguf"
       runtime:
@@ -108,7 +108,7 @@ jobs:
           [[ "$LABEL" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,60}$ ]] || { echo "invalid label" >&2; exit 1; }
           [[ "$EXP" =~ ^EXP-[0-9]{3}$ ]] || { echo "invalid experiment id" >&2; exit 1; }
           [[ "$SELFTEST" =~ ^(|ok|fail|interrupt|interrupt-once)$ ]] || { echo "invalid selftest" >&2; exit 1; }
-          [[ "$TOOL" =~ ^(gguf|tokenizers)$ ]] || { echo "invalid tool" >&2; exit 1; }
+          [[ "$TOOL" =~ ^(gguf|tokenizers|micromoe-selftest)$ ]] || { echo "invalid tool" >&2; exit 1; }
           [[ "$RUNTIME" =~ ^(pinned|next)$ ]] || { echo "invalid runtime" >&2; exit 1; }
           if [ -z "$SELFTEST" ] && [ "$TOOL" = gguf ]; then
             [[ "$REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || { echo "invalid repository" >&2; exit 1; }
@@ -207,6 +207,15 @@ jobs:
           pip install -q huggingface_hub==0.36.2 tokenizers
           mkdir -p out
           python tools/research_tokenizers.py --out out --exp "$EXP" --label "$LABEL" --run "$GITHUB_RUN_ID"
+
+      - name: MicroMoE self-test (tiny random decoder on CPU, no weights downloaded)
+        if: ${{ steps.lease.outputs.held == 'true' && inputs.selftest == '' && inputs.tool == 'micromoe-selftest' }}
+        run: |
+          set -euo pipefail
+          pip install -q torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q transformers==4.57.6 safetensors numpy
+          mkdir -p out
+          python research/moe/micromoe_selftest.py --out out --exp "$EXP" --label "$LABEL" --run "$GITHUB_RUN_ID" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the results (numbers only) on main
         if: ${{ always() && steps.lease.outputs.held == 'true' }}
