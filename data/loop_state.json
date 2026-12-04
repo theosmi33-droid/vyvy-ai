@@ -1,12 +1,12 @@
 {
  "schema": 1,
- "mode": "one_round",
+ "mode": "continuous",
  "bases": [
   "Qwen/Qwen2.5-1.5B-Instruct",
   "Qwen/Qwen2.5-7B-Instruct"
  ],
  "approved_on": "2026-12-03T23:40:05Z",
  "fingerprint": "eeca5bbe2f92c7f6a668fcfe40fbe1d7e5f8bdfb8783f812d0149f34490689f1",
- "note": "Written by the user only, except this entry: on 03.12.2026 the user released a controlled restart in chat (conditional release, eight conditions); it was written by the research executor. paused: no GPU run starts. one_round releases one decision per base after approved_on; continuous runs round after round while GPU and quota allow (tools/loop_guard.py). Fingerprint dc42f30dc06c to eeca5bbe2f92: contract 2 rule files and holdouts (decision, shadow, reserve, development set).",
+ "note": "Written by the user only, except this entry: on 03.12.2026 the user released a controlled restart in chat (conditional release, eight conditions); it was written by the research executor. paused: no GPU run starts. one_round releases one decision per base after approved_on; continuous runs round after round while GPU and quota allow (tools/loop_guard.py). Fingerprint dc42f30dc06c to eeca5bbe2f92: contract 2 rule files and holdouts (decision, shadow, reserve, development set). 04.12.2026: mode one_round -> continuous, on the user's instruction in chat the same day (development must not stop after one round; the first round was decided and rejected because the training data lacked 15 intents, see tools/train_coverage.py). Fingerprint, bases and approved_on unchanged; the hold points of check() (rules, goal, accepted adapter = rotation, plateau of 3 rejections per base) and the quota guard stay in force. Written by the research executor.",
  "seven_b_after_small": false
 }
