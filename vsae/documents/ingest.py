@@ -267,3 +267,8 @@ def pdf_document(path: Path, data: bytes, locale: str) -> dict:
             blocks.append(sc.block(f"p{page['page']}.img", "image", sc.source(doc_id, page=page["page"]), needs_ocr=True))
     extra = {"pages": len(pages), "needs_ocr_pages": needs_ocr, "warnings": [f"active content present and not run: {w}" for w in warnings]}
     return _finish(path, data, "application/pdf", locale, blocks, ocr=False, extra=extra)
+
+
+def ingest_path(path: str, locale: str = "de-DE") -> dict:
+    """The function the isolated child calls: arguments and result are plain JSON."""
+    return ingest(Path(path), locale)
