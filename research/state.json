@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 43,
+ "rev": 44,
  "mode": "auto",
  "champion": {
   "label": "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-311-micromoe-gguf-parity-pinned",
-  "lease": "fbee4dfffb41",
+  "task": "T-310-micromoe-smoke-distill",
+  "lease": "04d3ac0363dc",
   "kind": "cpu_tool",
   "attempt": 1,
-  "claimed_at": "2026-12-04T11:30:50Z",
-  "expires_at": "2026-12-04T12:35:50Z",
+  "claimed_at": "2026-12-04T11:32:10Z",
+  "expires_at": "2026-12-04T12:22:10Z",
   "run_id": null
  },
  "tasks": {
@@ -363,7 +363,7 @@
    "not_before": null
   },
   "T-310-micromoe-smoke-distill": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -372,11 +372,13 @@
    "not_before": null
   },
   "T-311-micromoe-gguf-parity-pinned": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47325919946",
+   "result": [
+    "EXP-007_micromoe-gguf-parity-pinned_47325919946.json"
+   ],
    "reason": null,
    "not_before": null
   },
@@ -482,33 +484,33 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 688.8244081833333,
+  "used": 690.1740710333332,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T11:30:50Z",
+  "checked_at": "2026-12-04T11:32:10Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T11:30:50Z",
- "last_heartbeat_commit": "2026-12-04T11:30:50Z",
+ "last_heartbeat": "2026-12-04T11:32:10Z",
+ "last_heartbeat_commit": "2026-12-04T11:32:10Z",
  "last_benchmark": {
-  "task": "T-308-micromoe-smoke-structure",
-  "run": "47325731465",
-  "at": "2026-12-04T11:30:50Z",
+  "task": "T-311-micromoe-gguf-parity-pinned",
+  "run": "47325919946",
+  "at": "2026-12-04T11:32:10Z",
   "labels": [
-   "micromoe-smoke-structure"
+   "micromoe-gguf-parity-pinned"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "2f84421313a1ec1068bd70222766af06eddf519e7918f9bf17123cd1a4b994f2",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "14c37179ea00ac20e9846f9c897971f873d17b23"
+  "code_commit": "444eb204f03c44214d0059bf7d638cb6ce75dcea"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-311-micromoe-gguf-parity-pinned",
+  "task": "T-310-micromoe-smoke-distill",
   "reason": "claimed",
-  "at": "2026-12-04T11:30:50Z"
+  "at": "2026-12-04T11:32:10Z"
  },
  "last_error": {
   "task": "T-308-micromoe-smoke-structure",
@@ -582,23 +584,28 @@
  ],
  "tasks_blocked": {
   "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)",
-  "T-304-micromoe-selftest": "waits until 2026-12-05T09:32:38Z (locked)"
+  "T-304-micromoe-selftest": "waits until 2026-12-05T09:32:38Z (locked)",
+  "T-101-ministral-3b": "waits until 2026-12-05T09:19:03Z (locked)",
+  "T-101-qwen3.5-0.8b": "waits until 2026-12-05T09:20:07Z (locked)",
+  "T-101-smollm3-3b": "waits until 2026-12-05T09:21:10Z (locked)",
+  "T-201-lora-reference-1.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
+  "T-302-sequence-distillation": "waits for T-304-micromoe-selftest"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 411.17559181666684,
-   "checked": "2026-12-04T11:30:50Z"
+   "free_min": 409.82592896666665,
+   "checked": "2026-12-04T11:32:10Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T11:30:50Z"
+   "checked": "2026-12-04T11:32:10Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T11:30:50Z"
+   "checked": "2026-12-04T11:32:10Z"
   }
  },
  "notebooks": [],
