@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 61,
+ "rev": 62,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-323-micromoe-smoke-structure-bf16",
-  "lease": "fc0634b5464a",
-  "kind": "cpu_tool",
+  "task": "T-325-cache-parity-qwen2.5-1.5b-next",
+  "lease": "864fbe703aff",
+  "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-04T16:11:51Z",
-  "expires_at": "2026-12-04T17:01:51Z",
+  "claimed_at": "2026-12-04T16:13:33Z",
+  "expires_at": "2026-12-04T17:33:33Z",
   "run_id": null
  },
  "tasks": {
@@ -510,16 +510,19 @@
    "not_before": null
   },
   "T-323-micromoe-smoke-structure-bf16": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47373238249",
+   "result": [
+    "EXP-007_micromoe-smoke-structure-bf16_47373238249.json"
+   ],
    "reason": null,
-   "not_before": null
+   "not_before": null,
+   "failure_class": null
   },
   "T-325-cache-parity-qwen2.5-1.5b-next": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -593,33 +596,33 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 956.0441083666667,
+  "used": 957.7587224333333,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T16:11:51Z",
+  "checked_at": "2026-12-04T16:13:33Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T16:11:51Z",
- "last_heartbeat_commit": "2026-12-04T16:11:51Z",
+ "last_heartbeat": "2026-12-04T16:13:33Z",
+ "last_heartbeat_commit": "2026-12-04T16:13:33Z",
  "last_benchmark": {
-  "task": "T-322-bitnetcpp-ternary-2b",
-  "run": "47351048805",
-  "at": "2026-12-04T14:12:17Z",
+  "task": "T-323-micromoe-smoke-structure-bf16",
+  "run": "47373238249",
+  "at": "2026-12-04T16:13:33Z",
   "labels": [
-   "bitnetcpp-2b"
+   "micromoe-smoke-structure-bf16"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "81505eed8d32d919caa9e9b86912ba41f083f7ea19217ee54b4b79d1f758d6da",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "8f451672d3d6c409b04e339bb7757603f40e1359"
+  "code_commit": "f6c71b08f1f1ab32a90a27e9d8be3eca9e32dd8c"
  },
- "next_task": "T-325-cache-parity-qwen2.5-1.5b-next",
+ "next_task": "T-326-cache-parity-qwen3.5-0.8b-next",
  "resume": {
-  "task": "T-323-micromoe-smoke-structure-bf16",
+  "task": "T-325-cache-parity-qwen2.5-1.5b-next",
   "reason": "claimed",
-  "at": "2026-12-04T16:11:51Z"
+  "at": "2026-12-04T16:13:33Z"
  },
  "last_error": {
   "task": "T-101-apertus-8b",
@@ -731,18 +734,18 @@
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 143.9558916333333,
-   "checked": "2026-12-04T16:11:51Z"
+   "free_min": 142.24127756666667,
+   "checked": "2026-12-04T16:13:33Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T16:11:51Z"
+   "checked": "2026-12-04T16:13:33Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T16:11:51Z"
+   "checked": "2026-12-04T16:13:33Z"
   }
  },
  "notebooks": [
