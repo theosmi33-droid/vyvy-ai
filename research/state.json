@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 63,
+ "rev": 64,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -601,12 +601,12 @@
   "total": 1800.0,
   "used": 960.8209,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T16:24:07Z",
+  "checked_at": "2026-12-04T16:28:09Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-04T16:24:07Z",
- "last_heartbeat_commit": "2026-12-04T16:24:07Z",
+ "last_heartbeat": "2026-12-04T16:28:09Z",
+ "last_heartbeat_commit": "2026-12-04T16:28:09Z",
  "last_benchmark": {
   "task": "T-325-cache-parity-qwen2.5-1.5b-next",
   "run": "47373567479",
@@ -619,9 +619,9 @@
  "checksums": {
   "queue_sha256": "81505eed8d32d919caa9e9b86912ba41f083f7ea19217ee54b4b79d1f758d6da",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "33258b15f3485b321c3e87dbbdbd03a392832cb5"
+  "code_commit": "d7d0a9c9288db79f8e98e852136a6215a8c17d2e"
  },
- "next_task": "T-326-cache-parity-qwen3.5-0.8b-next",
+ "next_task": null,
  "resume": {
   "task": "T-205-lora-reference-0.5b",
   "reason": "claimed",
