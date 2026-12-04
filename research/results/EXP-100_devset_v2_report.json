@@ -1,0 +1,50 @@
+{
+ "drops": {
+  "semantic_holdout": 20,
+  "semantic_training": 44,
+  "semantic_probe": 1,
+  "semantic_template": 1,
+  "semantic_dev_v1": 1
+ },
+ "short_per_intent": {
+  "appointments_tomorrow": 3
+ },
+ "added": 32,
+ "added_per_intent": {
+  "appointments_tomorrow": 5,
+  "daily_agenda": 9,
+  "emails_unread": 5,
+  "tasks_open": 6,
+  "tasks_overdue": 7
+ },
+ "complete": false,
+ "items": 277,
+ "v1_items": 245,
+ "per_intent_counts": {
+  "appointments_search": 10,
+  "appointments_today": 10,
+  "appointments_tomorrow": 7,
+  "complete_goal": 10,
+  "complete_task": 10,
+  "create_appointment": 10,
+  "create_goal": 10,
+  "create_project": 10,
+  "create_task": 10,
+  "daily_agenda": 10,
+  "delete_task": 10,
+  "draft_reply": 10,
+  "email_thread_summary": 10,
+  "emails_search": 10,
+  "emails_unread": 10,
+  "help_lookup": 10,
+  "reschedule_task": 10,
+  "start_timer": 10,
+  "stop_timer": 10,
+  "tasks_open": 10,
+  "tasks_overdue": 10,
+  "tasks_search": 10,
+  "unknown": 40,
+  "web_search": 10,
+  "write_email": 10
+ }
+}
