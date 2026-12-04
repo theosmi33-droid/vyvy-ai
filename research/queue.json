@@ -700,6 +700,72 @@
     "runtime": "next"
    },
    "note": "quantisation ladder of the best model so far (imatrix files by bartowski, Apache-2.0 base); the question is how small the file can get before the accuracy of Ministral 3 drops to the old champion's level; speed measured on the same runner"
+  },
+  {
+   "id": "T-308-micromoe-smoke-structure",
+   "exp": "EXP-007",
+   "priority": 1,
+   "kind": "cpu_tool",
+   "models": [],
+   "max_attempts": 2,
+   "max_minutes": 30,
+   "params": {
+    "label": "micromoe-smoke-structure",
+    "tool": "micromoe-smoke-structure"
+   },
+   "note": "MicroMoE smoke test, no training data needed: layer output equals an explicit top-k sum, matmul FLOPs grow with top-k not with the expert count (sparse dispatch), collapse and load balance, seeds, numerical stability, memory-lean loss equals the reference loss and gradients. Separate from T-304 so one failing stage leaves the others standing; does not touch the data gate for training runs."
+  },
+  {
+   "id": "T-309-micromoe-smoke-learning",
+   "exp": "EXP-007",
+   "priority": 1,
+   "kind": "cpu_tool",
+   "models": [],
+   "max_attempts": 2,
+   "max_minutes": 30,
+   "params": {
+    "label": "micromoe-smoke-learning",
+    "tool": "micromoe-smoke-learning"
+   },
+   "note": "MicroMoE smoke test, learning stage: gradients only in router and experts, loss falls, frozen base bit-identical, save and load round trip. Each check logs memory and writes its result before the next one."
+  },
+  {
+   "id": "T-310-micromoe-smoke-distill",
+   "exp": "EXP-007",
+   "priority": 2,
+   "kind": "cpu_tool",
+   "models": [],
+   "max_attempts": 2,
+   "max_minutes": 30,
+   "params": {
+    "label": "micromoe-smoke-distill",
+    "tool": "micromoe-smoke-distill"
+   },
+   "note": "MicroMoE smoke test, distillation stage with memory per step: the score is the benchmark's route decision, KD loss falls. Isolated because the first two T-304 attempts ended in a runner shutdown while this stage was the memory-heavy one (cause not proven)."
+  },
+  {
+   "id": "T-103-qwen3.5-0.8b-next-cachefix",
+   "exp": "EXP-101",
+   "priority": 2,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen3.5-0.8b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 120,
+   "params": {
+    "label": "qwen3.5-0.8b-rtnext-cf",
+    "repo": "unsloth/Qwen3.5-0.8B-GGUF",
+    "files": [
+     "Qwen3.5-0.8B-Q4_K_M.gguf",
+     "Qwen3.5-0.8B-Q8_0.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "next"
+   },
+   "note": "Run 47308499702 loaded both files and measured speed, but the decision step failed (llama_decode returned -1 in the prefix reuse of runner/bench.py). Qwen3.5 has a hybrid memory; the benchmark now starts from empty memory for such models (tests/test_bench_cache.py). Same files, same runtime track."
   }
  ]
 }

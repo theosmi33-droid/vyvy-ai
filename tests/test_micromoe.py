@@ -31,3 +31,38 @@ def test_layer_selection() -> None:
     assert micromoe.parse_layers("1,3", 6) == [1, 3]
     with pytest.raises(ValueError):
         micromoe.parse_layers("9", 6)
+
+
+def test_smoke_stages_are_queued_and_allowed_by_the_worker() -> None:
+    wf = (ROOT / ".github" / "workflows" / "research-worker.yml").read_text(encoding="utf-8")
+    q = {t["id"]: t for t in json.loads((ROOT / "research" / "queue.json").read_text(encoding="utf-8"))["tasks"]}
+    for task, stage in (("T-308-micromoe-smoke-structure", "structure"), ("T-309-micromoe-smoke-learning", "learning"),
+                        ("T-310-micromoe-smoke-distill", "distill")):
+        tool = q[task]["params"]["tool"]
+        assert tool == f"micromoe-smoke-{stage}" and tool in wf and "--stages \"$stages\"" in wf
+        assert q[task]["kind"] == "cpu_tool" and not q[task].get("depends_on")  # no training data needed, the data gate stays untouched
+
+
+def test_selftest_stages_cover_the_directive() -> None:
+    text = (ROOT / "research" / "moe" / "micromoe_selftest.py").read_text(encoding="utf-8")
+    for name in ("check_reference", "check_sparse", "check_collapse", "check_seeds", "check_stability", "check_lean_loss", "check_distillation"):
+        assert f"def {name}" in text
+
+
+def test_lean_loss_matches_a_plain_cross_entropy() -> None:
+    torch = pytest.importorskip("torch")
+    import lean_loss
+
+    torch.manual_seed(0)
+    head = torch.nn.Linear(8, 20, bias=False)
+    h = torch.randn(11, 8, requires_grad=True)
+    y = torch.randint(0, 20, (11,))
+    want = torch.nn.functional.cross_entropy(head(h).float(), y)
+    want.backward()
+    ref_grad = h.grad.clone()
+    h.grad = None
+    got = lean_loss.chunked_cross_entropy(head, h, y, chunk=4)
+    got.backward()
+    assert abs(float(got) - float(want)) < 1e-6
+    assert torch.allclose(h.grad, ref_grad, atol=1e-6)
+    assert float(lean_loss.chunked_cross_entropy(head, h[:0], y[:0])) == 0.0

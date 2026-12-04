@@ -8,6 +8,14 @@ It proves the properties the trainer relies on, for both expert kinds, before an
   learn      the shared training loop lowers the loss on a toy task
   frozen     the base weights are bit-identical after training
   roundtrip  save and load give the same logits
+  reference  the layer output equals an explicit per-token computation with the renormalised top-k gates (weighting is right)
+  sparse     matmul FLOPs grow with top-k and do not grow with the number of experts (dispatch is sparse, not "all experts then mask")
+  collapse   the load-balance loss is higher for a collapsed router than for a balanced one, and training it lowers it
+  seeds      same seed gives the same experts and the same training result
+  stability  no NaN or infinity for large activations; bf16 forward is tried and reported, not required
+  leanloss   the memory-lean loss (research/moe/lean_loss.py) equals the reference loss and its gradients
+Every check prints its progress (with the memory of the process) before and after, and the result file is rewritten after each check,
+so a run that is aborted by the runner still leaves evidence of where it stopped.
 No measurement of language ability is claimed: the model is random and the task is a toy.
 
     python research/moe/micromoe_selftest.py --out out --exp EXP-007 --label micromoe-selftest --run 123
@@ -18,9 +26,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import math
 import sys
 import tempfile
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -33,6 +41,7 @@ sys.path.insert(0, str(ROOT / "training"))
 import torch  # noqa: E402
 from transformers import Qwen2Config, Qwen2ForCausalLM  # noqa: E402
 
+import lean_loss  # noqa: E402
 import micromoe  # noqa: E402
 import upcycle_moe  # noqa: E402
 
@@ -203,23 +212,242 @@ def check_distillation() -> dict:
     return out
 
 
+def memory_mb() -> dict:
+    """Resident and peak resident memory of this process (Linux /proc), in MB; empty where /proc is not available."""
+    out = {}
+    try:
+        for line in Path("/proc/self/status").read_text().splitlines():
+            if line.startswith(("VmRSS:", "VmHWM:")):
+                out[line.split(":")[0]] = round(int(line.split()[1]) / 1024)
+    except OSError:
+        pass
+    return out
+
+
+def machine_memory_mb() -> dict:
+    try:
+        lines = Path("/proc/meminfo").read_text().splitlines()
+        return {ln.split(":")[0]: int(ln.split()[1]) // 1024 for ln in lines if ln.startswith(("MemTotal:", "MemAvailable:"))}
+    except OSError:
+        return {}
+
+
+def attached(kind: str, *, seed: int = 1, experts: int = 4, topk: int = 2, layers: str = "all", jitter: float = 0.0):
+    model = tiny(seed)
+    state, cfg = micromoe.attach(model, layers=layers, experts=experts, topk=topk, kind=kind, rank=8, jitter=jitter, seed=seed + 2)
+    return model, state, cfg
+
+
+def check_reference(kind: str) -> dict:
+    """The layer's output against an explicit per-token loop: for every token, the sum over its top-k experts of gate x expert output."""
+    model, _state, _ = attached(kind, seed=11)
+    layer = micromoe.moe_modules(model)[1]
+    g = torch.Generator().manual_seed(9)
+    with torch.no_grad():
+        if kind == "full":
+            for prm in layer.moe_experts.parameters():
+                prm.add_(torch.randn(prm.shape, generator=g) * 0.05)
+        else:
+            layer.b.copy_(torch.randn(layer.b.shape, generator=g) * 0.05)
+        x = torch.randn(2, 5, 64, generator=g)
+        got = layer(x).reshape(-1, 64)
+        flat = x.reshape(-1, 64)
+        _probs, topi, gates = layer.route(flat)
+        ref = torch.zeros_like(got)
+        for t in range(flat.shape[0]):
+            row = flat[t:t + 1]
+            if kind == "delta":
+                ref[t] += layer.dense(row)[0]
+            for slot in range(layer.topk):
+                e, w = int(topi[t, slot]), gates[t, slot]
+                if kind == "full":
+                    y = layer.moe_experts[e](row)[0]
+                else:
+                    d = layer.dense
+                    h = d.act_fn(d.gate_proj(row)) * d.up_proj(row)
+                    y = ((h.float() @ layer.a[e]) @ layer.b[e])[0]
+                ref[t] += w * y
+    diff = float((got - ref).abs().max())
+    spread = float((gates.max(-1).values - gates.min(-1).values).mean())
+    return {"kind": f"{kind}:reference", "max_abs_diff": diff, "mean_gate_spread": round(spread, 4), "pass": {"matches_explicit_topk_sum": diff < 1e-5}}
+
+
+def check_sparse(kind: str) -> dict:
+    """Matmul FLOPs of a forward pass for different expert counts and top-k. A sparse dispatch costs c + k x per-expert, whatever the expert count."""
+    from torch.utils.flop_counter import FlopCounterMode
+
+    ids = torch.randint(0, VOCAB, (2, SEQ), generator=torch.Generator().manual_seed(3))
+
+    def flops(experts: int, topk: int) -> int:
+        model, _s, _c = attached(kind, experts=experts, topk=topk)
+        with torch.no_grad(), FlopCounterMode(display=False) as counter:
+            model(input_ids=ids)
+        return int(counter.get_total_flops())
+
+    f81, f82, f84, f88, f22 = flops(8, 1), flops(8, 2), flops(8, 4), flops(8, 8), flops(2, 2)
+    step1, step2 = f82 - f81, f84 - f82
+    linear = step1 > 0 and abs(step2 / step1 - 2.0) < 0.02 and abs((f88 - f84) / step1 - 4.0) < 0.04
+    independent_of_experts = abs(f82 - f22) / f82 < 0.02
+    return {"kind": f"{kind}:sparse", "flops_e8_k1": f81, "flops_e8_k2": f82, "flops_e8_k4": f84, "flops_e8_k8": f88, "flops_e2_k2": f22,
+            "per_expert_slot_flops": step1, "expert_work_k2_vs_all_8": 0.25 if linear else None,
+            "note": "matmul FLOPs counted by torch.utils.flop_counter; not a wall-clock or CPU-speed claim",
+            "pass": {"flops_linear_in_topk": bool(linear), "flops_independent_of_expert_count": bool(independent_of_experts)}}
+
+
+def check_collapse() -> dict:
+    """The load-balance loss separates a collapsed router from a balanced one, and a few steps on it pull the collapsed router back."""
+    model, state, _ = attached("delta", seed=3)
+    layer = micromoe.moe_modules(model)[0]
+    x = torch.randn(1, 64, 64, generator=torch.Generator().manual_seed(1)) + 2.0
+
+    def aux() -> torch.Tensor:
+        state.reset()
+        layer(x)
+        return micromoe.aux_loss(state)
+
+    balanced = float(aux())
+    with torch.no_grad():
+        layer.router.weight[0] = 0.01
+    collapsed = float(aux())
+    opt = torch.optim.Adam([layer.router.weight], lr=0.02)
+    for _ in range(300):
+        opt.zero_grad()
+        aux().backward()
+        opt.step()
+    after = float(aux())
+    return {"kind": "router:collapse", "aux_balanced": round(balanced, 4), "aux_collapsed": round(collapsed, 4), "aux_after_steps": round(after, 4),
+            "pass": {"collapse_costs_more": collapsed > balanced + 0.15, "steps_lower_it": after < collapsed - 0.05}}
+
+
+def check_seeds(kind: str) -> dict:
+    a, _sa, _ = attached(kind, seed=4)
+    b, _sb, _ = attached(kind, seed=4)
+    same_init = all(torch.equal(x, y) for (_n, x), (_m, y) in zip(sorted(micromoe.trainable(a).items()), sorted(micromoe.trainable(b).items())))
+    train, held = toy_rows(96, 6), toy_rows(32, 7)
+    cpu = torch.device("cpu")
+
+    def run(seed: int) -> float:
+        model, state, _ = attached(kind, seed=4)
+        upcycle_moe.run_training(model, state, train, held, collator=collate, device=cpu, epochs=2, batch=16, accum=1, lr=1e-3, router_lr=3e-3,
+                                 aux=0.01, seed=seed, log=lambda *a, **k: None)
+        return upcycle_moe.eval_loss(model, state, torch.utils.data.DataLoader(held, batch_size=32, collate_fn=collate), cpu)
+
+    first, again, other = run(0), run(0), run(1)
+    return {"kind": f"{kind}:seeds", "loss_run1": round(first, 6), "loss_run2": round(again, 6), "loss_other_seed": round(other, 6),
+            "pass": {"same_seed_same_init": bool(same_init), "same_seed_same_result": abs(first - again) < 1e-6}}
+
+
+def check_stability(kind: str) -> dict:
+    model, state, _ = attached(kind, seed=5)
+    ids = torch.randint(0, VOCAB, (2, SEQ), generator=torch.Generator().manual_seed(2))
+    out: dict = {"kind": f"{kind}:stability"}
+    with torch.no_grad():
+        emb = model.get_input_embeddings()(ids)
+        big = model(inputs_embeds=emb * 50.0).logits
+    out["finite_large_activations"] = bool(torch.isfinite(big).all())
+    model.train()
+    state.reset()
+    loss = model(**collate(toy_rows(8, 3))).loss + 0.01 * micromoe.aux_loss(state)
+    loss.backward()
+    out["finite_gradients"] = bool(all(torch.isfinite(p.grad).all() for p in micromoe.trainable(model).values() if p.grad is not None))
+    try:
+        half, _s2, _ = attached(kind, seed=5)
+        half.to(torch.bfloat16)
+        with torch.no_grad():
+            out["bf16_forward_finite"] = bool(torch.isfinite(half(input_ids=ids).logits.float()).all())
+    except Exception as exc:  # explored, not required: reported with its reason
+        out["bf16_forward_finite"] = f"failed: {type(exc).__name__}: {str(exc)[:120]}"
+    out["pass"] = {"finite_large_activations": out["finite_large_activations"], "finite_gradients": out["finite_gradients"]}
+    return out
+
+
+def check_lean_loss(kind: str) -> dict:
+    model, state, _ = attached(kind, seed=2)
+    model.eval()
+    batch = collate(toy_rows(8, 4))
+
+    def run(fn) -> tuple[float, dict]:
+        model.zero_grad(set_to_none=True)
+        state.reset()
+        state.mask = batch["attention_mask"]
+        loss = fn(model, batch)
+        loss.backward()
+        return float(loss), {n: p.grad.clone() for n, p in model.named_parameters() if p.grad is not None}
+
+    ref_loss, ref_grads = run(lean_loss.reference_loss)
+    out: dict = {"kind": f"{kind}:leanloss", "reference_loss": round(ref_loss, 6)}
+    worst_value, worst_grad, same_keys = 0.0, 0.0, True
+    for chunk, recompute in ((3, True), (1000, False)):
+        value, grads = run(lambda m, b, c=chunk, r=recompute: lean_loss.selective_loss(m, b, chunk=c, recompute=r))
+        worst_value = max(worst_value, abs(value - ref_loss))
+        same_keys = same_keys and grads.keys() == ref_grads.keys()
+        for n, gr in ref_grads.items():
+            if n in grads:
+                worst_grad = max(worst_grad, float((grads[n] - gr).abs().max() / (gr.abs().max() + 1e-12)))
+    out.update(worst_value_diff=worst_value, worst_relative_gradient_diff=worst_grad, same_gradient_tensors=bool(same_keys),
+               logit_rows_reference=int(batch["input_ids"].numel()), logit_rows_selective=int((batch["labels"][:, 1:] != -100).sum()))
+    out["pass"] = {"same_value": worst_value < 1e-5, "same_gradients": worst_grad < 1e-4 and same_keys}
+    return out
+
+
+def structure_plan() -> list:
+    plan = []
+    for kind in micromoe.KINDS:
+        plan += [(f"{kind}:reference", lambda k=kind: check_reference(k)), (f"{kind}:sparse", lambda k=kind: check_sparse(k)),
+                 (f"{kind}:seeds", lambda k=kind: check_seeds(k)), (f"{kind}:stability", lambda k=kind: check_stability(k)),
+                 (f"{kind}:leanloss", lambda k=kind: check_lean_loss(k))]
+    return plan + [("router:collapse", check_collapse)]
+
+
+STAGES = {
+    "structure": structure_plan,
+    "learning": lambda: [(f"{k}:learning", lambda k=k: check_kind(k)) for k in micromoe.KINDS],
+    "distill": lambda: [("distillation", check_distillation)],
+}
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--exp", default="EXP-007")
     p.add_argument("--label", default="micromoe-selftest")
     p.add_argument("--run", default="0")
+    p.add_argument("--stages", choices=("all", *STAGES), default="all",
+                   help="structure = fast checks of the layer and the loss, learning = training loop checks, distill = distillation check")
     a = p.parse_args(argv)
-    kinds = [check_kind(k) for k in micromoe.KINDS] + [check_distillation()]
-    ok = all(all(k["pass"].values()) for k in kinds)
-    doc = {"experiment": a.exp, "label": a.label, "kind": "self-test of the MicroMoE code on a tiny random decoder (CPU); no language measurement",
-           "measured_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "workflow_run": a.run, "decision": None, "speed": None,
-           "torch": torch.__version__, "all_passed": ok, "checks": kinds}
+    names = list(STAGES) if a.stages == "all" else [a.stages]
+    plan = [item for n in names for item in STAGES[n]()]
     a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / f"{a.exp}_{a.label}_{a.run}.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
-    print(json.dumps({k["kind"]: k["pass"] for k in kinds}, indent=1))
-    for k in kinds:
-        print(k["kind"], {x: v for x, v in k.items() if isinstance(v, (int, float, bool)) and x != "pass"})
+    target = a.out / f"{a.exp}_{a.label}_{a.run}.json"
+    results: list[dict] = []
+    started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def write(complete: bool) -> None:
+        ok_now = all(all(r["pass"].values()) for r in results)
+        doc = {"experiment": a.exp, "label": a.label, "kind": "self-test of the MicroMoE code on a tiny random decoder (CPU); no language measurement",
+               "started_at": started, "measured_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "workflow_run": a.run,
+               "decision": None, "speed": None, "torch": torch.__version__, "stages": a.stages, "complete": complete,
+               "planned_checks": [n for n, _ in plan], "all_passed": bool(complete and ok_now), "machine_memory_mb": machine_memory_mb(),
+               "torch_threads": torch.get_num_threads(), "checks": results}
+        target.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+
+    print(f"memory of the machine (MB): {machine_memory_mb()}; torch threads {torch.get_num_threads()}", flush=True)
+    for name, fn in plan:
+        t0 = time.monotonic()
+        print(f"[{name}] start {memory_mb()}", flush=True)
+        try:
+            res = fn()
+        except Exception as exc:  # a failing check must leave its reason and must not stop the others
+            res = {"kind": name, "error": f"{type(exc).__name__}: {str(exc)[:300]}", "pass": {"ran_without_error": False}}
+        res["check"], res["seconds"], res["memory_mb"] = name, round(time.monotonic() - t0, 1), memory_mb()
+        results.append(res)
+        write(False)
+        print(f"[{name}] done in {res['seconds']} s {res['memory_mb']} pass={res['pass']}", flush=True)
+    write(True)
+    ok = all(all(r["pass"].values()) for r in results)
+    for r in results:
+        print(r["check"], {x: v for x, v in r.items() if isinstance(v, (int, float, bool)) and x not in ("pass", "seconds")}, flush=True)
+    print("ALL PASSED" if ok else "SOME CHECKS FAILED", flush=True)
     return 0 if ok else 1
 
 

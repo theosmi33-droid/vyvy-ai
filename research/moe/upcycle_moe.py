@@ -30,6 +30,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "training"))  # train_lora: data loading, prompt and route decision shared with the loop
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import lean_loss  # noqa: E402
 import micromoe  # noqa: E402
 
 
@@ -47,8 +48,10 @@ def to_device(batch: dict, device) -> dict:
     return {k: v.to(device) for k, v in batch.items()}
 
 
-def eval_loss(model, state, loader, device) -> float:
+def eval_loss(model, state, loader, device, loss_fn=None) -> float:
     import torch
+
+    loss_fn = loss_fn or lean_loss.reference_loss
 
     model.eval()
     total, n = 0.0, 0
@@ -56,9 +59,9 @@ def eval_loss(model, state, loader, device) -> float:
         for batch in loader:
             batch = to_device(batch, device)
             state.mask = batch["attention_mask"]
-            out = model(**batch)
+            value = loss_fn(model, batch)
             k = int((batch["labels"][:, 1:] != -100).sum())
-            total += float(out.loss) * k
+            total += float(value) * k
             n += k
     state.mask = None
     return total / max(n, 1)
@@ -66,13 +69,14 @@ def eval_loss(model, state, loader, device) -> float:
 
 def run_training(model, state, train_data: list[dict], eval_data: list[dict], *, collator, device, epochs: float, batch: int,
                  accum: int, lr: float, router_lr: float, aux: float, seed: int, stop_at: float | None = None,
-                 scaler_on: bool = False, log=print, kd=None, kd_weight: float = 0.0) -> dict:
+                 scaler_on: bool = False, log=print, kd=None, kd_weight: float = 0.0, loss_mode: str = "full") -> dict:
     """The training loop: AdamW on router and experts, cosine schedule, auxiliary load-balance loss, early stopping on the
     validation loss with the best weights kept. Returns the history; the model ends with its best weights."""
     import torch
     from torch.utils.data import DataLoader
 
     torch.manual_seed(seed)
+    loss_fn = lean_loss.LOSSES[loss_mode]
     params = micromoe.trainable(model)
     router = [p for n, p in params.items() if ".router." in n]
     experts = [p for n, p in params.items() if ".router." not in n]
@@ -93,7 +97,7 @@ def run_training(model, state, train_data: list[dict], eval_data: list[dict], *,
             b = to_device(b, device)
             state.reset()
             state.mask = b["attention_mask"]
-            loss = model(**b).loss
+            loss = loss_fn(model, b)
             balance = micromoe.aux_loss(state).to(loss.device)
             extra = torch.zeros((), device=loss.device)
             if kd is not None and kd_weight > 0:
@@ -119,7 +123,7 @@ def run_training(model, state, train_data: list[dict], eval_data: list[dict], *,
         if kd is not None:
             entry["kd"] = round(run_kd / max(seen, 1), 4)
         if eval_loader is not None:
-            entry["eval_loss"] = round(eval_loss(model, state, eval_loader, device), 5)
+            entry["eval_loss"] = round(eval_loss(model, state, eval_loader, device, loss_fn), 5)
         history.append(entry)
         log(json.dumps(entry), flush=True)
         current = entry.get("eval_loss", entry["train_loss"])
@@ -155,6 +159,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--lr", type=float, default=2e-4)
     p.add_argument("--router-lr", type=float, default=1e-3)
     p.add_argument("--aux", type=float, default=0.01, help="weight of the load-balance loss")
+    p.add_argument("--loss", choices=sorted(lean_loss.LOSSES), default="full", help="full = logits of every position (reference); selective = logits only where a label exists, in chunks (same value, less memory)")
     p.add_argument("--batch", type=int, default=8)
     p.add_argument("--grad-accum", type=int, default=2)
     p.add_argument("--seed", type=int, default=0)
@@ -218,7 +223,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Parameters: {json.dumps(report)} (dense base {base_params})", flush=True)
     result = run_training(model, state, data, eval_data, collator=collator, device=device, epochs=args.epochs, batch=args.batch,
                           accum=args.grad_accum, lr=args.lr, router_lr=args.router_lr, aux=args.aux, seed=args.seed, stop_at=stop_at,
-                          scaler_on=dtype == torch.float16, kd=kd, kd_weight=args.kd_weight if kd else 0.0)
+                          scaler_on=dtype == torch.float16, kd=kd, kd_weight=args.kd_weight if kd else 0.0, loss_mode=args.loss)
     model.eval()
     state.clear_stats()
     state.collect = True
@@ -236,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
         "train_sentences": len(rows), "validation_sentences": len(eval_rows), "prompt": prompt_name,
         "variant": f"micromoe-{args.kind}", "rank": args.rank if args.kind == "delta" else None, "lr": args.lr, "epochs": args.epochs,
         "val_accuracy": val_acc, "val_misses": misses, "validation": result["history"], "stopped_at_time": result["stopped_at_time"],
-        "moe": {**cfg, "router_lr": args.router_lr, "aux_weight": args.aux, "jitter": args.jitter, "seed": args.seed},
+        "moe": {**cfg, "router_lr": args.router_lr, "aux_weight": args.aux, "jitter": args.jitter, "seed": args.seed, "loss": args.loss},
         "parameters": {**report, "dense_base": base_params},
         "routing": routing, "saved": saved, "minutes": minutes,
         "distillation": ({"teacher": teacher["teacher"], "teacher_revision": teacher["teacher_revision"], "sentences": len(kd.items), "weight": args.kd_weight,

@@ -49,7 +49,7 @@ on:
         type: string
         default: ""
       tool:
-        description: "What to run: gguf (models measured with llama.cpp), tokenizers (token cost of German text, no weights) or micromoe-selftest"
+        description: "What to run: gguf (models measured with llama.cpp), tokenizers (token cost of German text, no weights), micromoe-selftest (all MicroMoE checks) or micromoe-smoke-structure|learning|distill (one stage of them)"
         type: string
         default: "gguf"
       runtime:
@@ -108,7 +108,7 @@ jobs:
           [[ "$LABEL" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,60}$ ]] || { echo "invalid label" >&2; exit 1; }
           [[ "$EXP" =~ ^EXP-[0-9]{3}$ ]] || { echo "invalid experiment id" >&2; exit 1; }
           [[ "$SELFTEST" =~ ^(|ok|fail|interrupt|interrupt-once)$ ]] || { echo "invalid selftest" >&2; exit 1; }
-          [[ "$TOOL" =~ ^(gguf|tokenizers|micromoe-selftest)$ ]] || { echo "invalid tool" >&2; exit 1; }
+          [[ "$TOOL" =~ ^(gguf|tokenizers|micromoe-selftest|micromoe-smoke-structure|micromoe-smoke-learning|micromoe-smoke-distill)$ ]] || { echo "invalid tool" >&2; exit 1; }
           [[ "$RUNTIME" =~ ^(pinned|next)$ ]] || { echo "invalid runtime" >&2; exit 1; }
           if [ -z "$SELFTEST" ] && [ "$TOOL" = gguf ]; then
             [[ "$REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || { echo "invalid repository" >&2; exit 1; }
@@ -182,7 +182,7 @@ jobs:
               path=$(python -c "import json; print(json.load(open('meta_$name.json'))['path'])")
               rm -f client.json cell.json; echo "exit=0" > exit.txt
               if [ "$BENCH" = true ]; then
-                try "bench-$name" /usr/bin/time -v -o time.txt python runner/bench.py --model "$path" --label "$name" --mode route \
+                try "bench-$name" /usr/bin/time -v -o time.txt python research/bench_research.py --model "$path" --label "$name" --mode route \
                   --threads "$THREADS" --data "$DATA" --sample "$SAMPLE" --json client.json || echo "exit=1" > exit.txt
                 try "cell-$name" python tools/client_cell.py summary --platform "hosted runner" --model "$name" --cpus "$THREADS" \
                   --limit-gb 0 --limited --result client.json --time time.txt --exit exit.txt --out cell.json || ok=0
@@ -211,13 +211,19 @@ jobs:
           python tools/research_tokenizers.py --out out --exp "$EXP" --label "$LABEL" --run "$GITHUB_RUN_ID"
 
       - name: MicroMoE self-test (tiny random decoder on CPU, no weights downloaded)
-        if: ${{ steps.lease.outputs.held == 'true' && inputs.selftest == '' && inputs.tool == 'micromoe-selftest' }}
+        if: ${{ steps.lease.outputs.held == 'true' && inputs.selftest == '' && startsWith(inputs.tool, 'micromoe-') }}
         run: |
           set -euo pipefail
           pip install -q torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
           pip install -q transformers==4.57.6 safetensors numpy
           mkdir -p out
-          python research/moe/micromoe_selftest.py --out out --exp "$EXP" --label "$LABEL" --run "$GITHUB_RUN_ID" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          case "$TOOL" in
+            micromoe-smoke-structure) stages=structure ;;
+            micromoe-smoke-learning) stages=learning ;;
+            micromoe-smoke-distill) stages=distill ;;
+            *) stages=all ;;
+          esac
+          python -u research/moe/micromoe_selftest.py --out out --exp "$EXP" --label "$LABEL" --run "$GITHUB_RUN_ID" --stages "$stages" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the results (numbers only) on main
         if: ${{ always() && steps.lease.outputs.held == 'true' }}
