@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 59,
+ "rev": 60,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -18,15 +18,7 @@
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
- "active": {
-  "task": "T-101-apertus-8b",
-  "lease": "3809d75e6dca",
-  "kind": "cpu_bench",
-  "attempt": 3,
-  "claimed_at": "2026-12-04T14:12:17Z",
-  "expires_at": "2026-12-04T17:02:17Z",
-  "run_id": null
- },
+ "active": null,
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "completed",
@@ -170,13 +162,13 @@
    "not_before": "2026-12-05T07:18:47Z"
   },
   "T-101-apertus-8b": {
-   "status": "active",
-   "attempts": 2,
-   "last_error": "run 47314110197 ended failure",
-   "run_id": "47314110197",
+   "status": "locked",
+   "attempts": 3,
+   "last_error": "run 47351472189 ended failure",
+   "run_id": "47351472189",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-04T11:16:00Z"
+   "reason": "waits until 2026-12-05T14:13:33Z (locked)",
+   "not_before": "2026-12-05T14:13:33Z"
   },
   "T-201-lora-reference-1.5b": {
    "status": "blocked",
@@ -512,14 +504,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 836.4757281999999,
+  "used": 837.7638707833333,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T14:12:17Z",
+  "checked_at": "2026-12-04T14:13:33Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T14:12:17Z",
- "last_heartbeat_commit": "2026-12-04T14:12:17Z",
+ "last_heartbeat": "2026-12-04T14:13:33Z",
+ "last_heartbeat_commit": "2026-12-04T14:13:33Z",
  "last_benchmark": {
   "task": "T-322-bitnetcpp-ternary-2b",
   "run": "47351048805",
@@ -532,20 +524,20 @@
  "checksums": {
   "queue_sha256": "2f84421313a1ec1068bd70222766af06eddf519e7918f9bf17123cd1a4b994f2",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "086ceda9d2bdee2879bdb81ee1457cc7511eafe8"
+  "code_commit": "6ae39bd3d78fd6bc3eacba9e8f78a0feb1d92cf5"
  },
- "next_task": "T-306-micromoe-full-0.5b",
+ "next_task": null,
  "resume": {
   "task": "T-101-apertus-8b",
   "reason": "claimed",
   "at": "2026-12-04T14:12:17Z"
  },
  "last_error": {
-  "task": "T-310-micromoe-smoke-distill",
-  "error": "run 47329016568 ended failure",
-  "at": "2026-12-04T11:57:21Z"
+  "task": "T-101-apertus-8b",
+  "error": "run 47351472189 ended failure",
+  "at": "2026-12-04T14:13:33Z"
  },
- "retries_total": 22,
+ "retries_total": 23,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -593,6 +585,12 @@
    "task": "T-310-micromoe-smoke-distill",
    "at": "2026-12-04T11:57:21Z",
    "need": "look at the failure of T-310-micromoe-smoke-distill: run 47329016568 ended failure",
+   "state": "open"
+  },
+  {
+   "task": "T-101-apertus-8b",
+   "at": "2026-12-04T14:13:33Z",
+   "need": "look at the failure of T-101-apertus-8b: run 47351472189 ended failure",
    "state": "open"
   }
  ],
@@ -650,23 +648,24 @@
   "T-205-lora-reference-0.5b": "training data not ready: training data covers 9 of 24 intents with at least 30 distinct lines; short: appointments_search 0, tasks_search 0, emails_search 0, email_thread_summary 0, reschedule_task 0, complete_goal 0 ...; the teacher synthesis comes first",
   "T-301-micromoe-upcycling": "waits for T-304-micromoe-selftest",
   "T-101-bitnet-2b": "waits until 2026-12-05T07:18:47Z (locked)",
-  "T-103-bitnet-2b-next": "waits until 2026-12-05T10:35:26Z (locked)"
+  "T-103-bitnet-2b-next": "waits until 2026-12-05T10:35:26Z (locked)",
+  "T-101-apertus-8b": "waits until 2026-12-05T14:13:33Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 263.52427180000007,
-   "checked": "2026-12-04T14:12:17Z"
+   "free_min": 262.23612921666665,
+   "checked": "2026-12-04T14:13:33Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T14:12:17Z"
+   "checked": "2026-12-04T14:13:33Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T14:12:17Z"
+   "checked": "2026-12-04T14:13:33Z"
   }
  },
  "notebooks": [],
