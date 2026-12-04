@@ -77,6 +77,9 @@ class Result:
     published: str | None = None  # ISO date when the provider gives one
     country_hint: str | None = None
     origin: str = "untrusted_content"
+    retrieved: str | None = None  # when this answer was fetched (UTC, ISO), set by the provider
+    domain: str | None = None
+    engines: tuple[str, ...] = ()
 
 
 class Provider(Protocol):
