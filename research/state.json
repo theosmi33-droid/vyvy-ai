@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 41,
+ "rev": 42,
  "mode": "auto",
  "champion": {
   "label": "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,13 +19,13 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-103-qwen3.5-0.8b-next-cachefix",
-  "lease": "2febc8a71bd8",
-  "kind": "cpu_bench",
-  "attempt": 1,
-  "claimed_at": "2026-12-04T10:45:39Z",
-  "expires_at": "2026-12-04T13:05:39Z",
-  "run_id": "47318940971"
+  "task": "T-308-micromoe-smoke-structure",
+  "lease": "ce0244bf96d5",
+  "kind": "cpu_tool",
+  "attempt": 2,
+  "claimed_at": "2026-12-04T11:29:39Z",
+  "expires_at": "2026-12-04T12:19:39Z",
+  "run_id": null
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
@@ -329,12 +329,12 @@
    "not_before": null
   },
   "T-308-micromoe-smoke-structure": {
-   "status": "retry",
+   "status": "active",
    "attempts": 1,
    "last_error": "run 47318565366 ended failure",
    "run_id": "47318565366",
    "result": null,
-   "reason": "waits until 2026-12-04T10:54:17Z (retry)",
+   "reason": null,
    "not_before": "2026-12-04T10:54:17Z"
   },
   "T-309-micromoe-smoke-learning": {
@@ -349,11 +349,14 @@
    "not_before": null
   },
   "T-103-qwen3.5-0.8b-next-cachefix": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
    "run_id": "47318940971",
-   "result": null,
+   "result": [
+    "EXP-101_qwen3.5-0.8b-rtnext-cf-qwen3.5-0.8b-q4_k_m_47318940971.json",
+    "EXP-101_qwen3.5-0.8b-rtnext-cf-qwen3.5-0.8b-q8_0_47318940971.json"
+   ],
    "reason": null,
    "not_before": null
   },
@@ -365,37 +368,146 @@
    "result": null,
    "reason": null,
    "not_before": null
+  },
+  "T-311-micromoe-gguf-parity-pinned": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-312-micromoe-gguf-parity-next": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-313-v2-ministral-3b-q4km": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-314-v2-ministral-3b-iq4xs": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-315-v2-qwen2.5-1.5b-q6k-next": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-316-v2-qwen2.5-1.5b-q6k-pinned": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-320-office-ocr-roundtrip": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-317-eurollm-1.7b-recheck": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-318-eval-modes-qwen2.5-1.5b-q6k": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-319-eval-modes-ministral-iq4xs": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-321-native-llamacpp-speed": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-322-bitnetcpp-ternary-2b": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
   }
  },
  "gpu": {
   "total": 1800.0,
-  "used": 650.9885150833333,
+  "used": 687.6488298500001,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T10:53:00Z",
+  "checked_at": "2026-12-04T11:29:39Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T10:53:00Z",
- "last_heartbeat_commit": "2026-12-04T10:53:00Z",
+ "last_heartbeat": "2026-12-04T11:29:39Z",
+ "last_heartbeat_commit": "2026-12-04T11:29:39Z",
  "last_benchmark": {
-  "task": "T-309-micromoe-smoke-learning",
-  "run": "47318725918",
-  "at": "2026-12-04T10:45:39Z",
+  "task": "T-103-qwen3.5-0.8b-next-cachefix",
+  "run": "47318940971",
+  "at": "2026-12-04T11:29:39Z",
   "labels": [
-   "micromoe-smoke-learning"
+   "qwen3.5-0.8b-rtnext-cf-qwen3.5-0.8b-q4_k_m",
+   "qwen3.5-0.8b-rtnext-cf-qwen3.5-0.8b-q8_0"
   ]
  },
  "model_version": null,
  "checksums": {
-  "queue_sha256": "ff010232879b47e1e762447fefafee4d00dc529806657e3a9cbc0d9fd39fd9d8",
+  "queue_sha256": "2f84421313a1ec1068bd70222766af06eddf519e7918f9bf17123cd1a4b994f2",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "922635969eef16672991b84b2f158fe7c6b04d3f"
+  "code_commit": "252c45985387f108fa363e66a60f40a1c0f9d026"
  },
- "next_task": null,
+ "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-103-qwen3.5-0.8b-next-cachefix",
+  "task": "T-308-micromoe-smoke-structure",
   "reason": "claimed",
-  "at": "2026-12-04T10:45:39Z"
+  "at": "2026-12-04T11:29:39Z"
  },
  "last_error": {
   "task": "T-308-micromoe-smoke-structure",
@@ -469,26 +581,23 @@
  ],
  "tasks_blocked": {
   "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)",
-  "T-304-micromoe-selftest": "waits until 2026-12-05T09:32:38Z (locked)",
-  "T-101-ministral-3b": "waits until 2026-12-05T09:19:03Z (locked)",
-  "T-101-qwen3.5-0.8b": "waits until 2026-12-05T09:20:07Z (locked)",
-  "T-101-smollm3-3b": "waits until 2026-12-05T09:21:10Z (locked)"
+  "T-304-micromoe-selftest": "waits until 2026-12-05T09:32:38Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 456.348483,
-   "checked": "2026-12-04T10:45:39Z"
+   "free_min": 412.3511701499999,
+   "checked": "2026-12-04T11:29:39Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T10:45:39Z"
+   "checked": "2026-12-04T11:29:39Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T10:45:39Z"
+   "checked": "2026-12-04T11:29:39Z"
   }
  },
  "notebooks": [],
