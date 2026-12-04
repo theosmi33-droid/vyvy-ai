@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 76,
+ "rev": 77,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -176,7 +176,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
+   "reason": "NOTEBOOK: kaggle: 0 min free, 110 needed; colab: quota unknown, a person starts the prepared notebook",
    "not_before": null
   },
   "T-302-sequence-distillation": {
@@ -194,7 +194,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
+   "reason": "NOTEBOOK: kaggle: 0 min free, 110 needed; colab: quota unknown, a person starts the prepared notebook",
    "not_before": null
   },
   "T-203-dora-1.5b": {
@@ -203,7 +203,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
+   "reason": "NOTEBOOK: kaggle: 0 min free, 110 needed; colab: quota unknown, a person starts the prepared notebook",
    "not_before": null
   },
   "T-301-micromoe-upcycling": {
@@ -284,7 +284,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
+   "reason": "NOTEBOOK: kaggle: 0 min free, 90 needed; colab: quota unknown, a person starts the prepared notebook",
    "not_before": null
   },
   "T-306-micromoe-full-0.5b": {
@@ -612,14 +612,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 1059.3316144666667,
+  "used": 1159.8920166666664,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T19:53:36Z",
+  "checked_at": "2026-12-04T23:47:05Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T19:53:36Z",
- "last_heartbeat_commit": "2026-12-04T19:53:36Z",
+ "last_heartbeat": "2026-12-04T23:47:05Z",
+ "last_heartbeat_commit": "2026-12-04T23:47:05Z",
  "last_benchmark": {
   "task": "T-328-bitnetcpp-ternary-2b-modeldir",
   "run": "47383874724",
@@ -632,7 +632,7 @@
  "checksums": {
   "queue_sha256": "81505eed8d32d919caa9e9b86912ba41f083f7ea19217ee54b4b79d1f758d6da",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "9f0aef735d513c7813022b4fee9afa63d7c9944d"
+  "code_commit": "bb75661df312b605017e2b6421358ae03e2661f4"
  },
  "next_task": null,
  "resume": {
@@ -753,26 +753,26 @@
   "T-301-micromoe-upcycling": "waits for T-304-micromoe-selftest",
   "T-101-bitnet-2b": "waits until 2026-12-05T07:18:47Z (locked)",
   "T-103-bitnet-2b-next": "waits until 2026-12-05T10:35:26Z (locked)",
-  "T-201-lora-reference-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
-  "T-202-rslora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
-  "T-203-dora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
+  "T-201-lora-reference-1.5b": "NOTEBOOK: kaggle: 0 min free, 110 needed; colab: quota unknown, a person starts the prepared notebook",
+  "T-202-rslora-1.5b": "NOTEBOOK: kaggle: 0 min free, 110 needed; colab: quota unknown, a person starts the prepared notebook",
+  "T-203-dora-1.5b": "NOTEBOOK: kaggle: 0 min free, 110 needed; colab: quota unknown, a person starts the prepared notebook",
   "T-101-apertus-8b": "waits until 2026-12-05T14:13:33Z (locked)"
  },
  "resources": {
   "kaggle": {
-   "available": "busy",
-   "free_min": 40.66838553333332,
-   "checked": "2026-12-04T19:53:36Z"
+   "available": "no quota",
+   "free_min": 0.0,
+   "checked": "2026-12-04T23:47:05Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T19:53:36Z"
+   "checked": "2026-12-04T23:47:05Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T19:53:36Z"
+   "checked": "2026-12-04T23:47:05Z"
   }
  },
  "notebooks": [
@@ -782,9 +782,9 @@
   "T-205-lora-reference-0.5b"
  ],
  "data_quality": {
-  "distinct_lines": 15498,
+  "distinct_lines": 16644,
   "duplicate_share": 0.0,
-  "balance_min_over_max_action": 0.051,
+  "balance_min_over_max_action": 0.05,
   "intents_below_gate": [],
   "ready_for_gpu": true,
   "reason": "every intent has at least 30 training lines"
