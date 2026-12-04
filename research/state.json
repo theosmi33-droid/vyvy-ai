@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 27,
+ "rev": 28,
  "mode": "auto",
  "champion": {
   "label": "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-304-micromoe-selftest",
-  "lease": "46b047efbaf1",
-  "kind": "cpu_tool",
-  "attempt": 2,
-  "claimed_at": "2026-12-04T09:28:25Z",
-  "expires_at": "2026-12-04T10:28:25Z",
+  "task": "T-107-runtime-control-qwen2.5-1.5b-next",
+  "lease": "d9c03402086f",
+  "kind": "cpu_bench",
+  "attempt": 1,
+  "claimed_at": "2026-12-04T09:32:38Z",
+  "expires_at": "2026-12-04T10:52:38Z",
   "run_id": null
  },
  "tasks": {
@@ -222,13 +222,13 @@
    "not_before": null
   },
   "T-304-micromoe-selftest": {
-   "status": "active",
-   "attempts": 1,
-   "last_error": "run 47305027145 ended failure",
-   "run_id": "47305027145",
+   "status": "locked",
+   "attempts": 2,
+   "last_error": "run 47306849318 ended failure",
+   "run_id": "47306849318",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-04T09:28:03Z"
+   "reason": "failed 2 times; locked for 24 h, the queue goes on",
+   "not_before": "2026-12-05T09:32:38Z"
   },
   "T-103-ministral-3b-next": {
    "status": "completed",
@@ -294,18 +294,36 @@
    "result": null,
    "reason": null,
    "not_before": null
+  },
+  "T-107-runtime-control-qwen2.5-1.5b-next": {
+   "status": "active",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-108-ladder-ministral-3b-next": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
   }
  },
  "gpu": {
   "total": 1800.0,
-  "used": 566.41374145,
+  "used": 570.63208345,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T09:28:25Z",
+  "checked_at": "2026-12-04T09:32:38Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T09:28:25Z",
- "last_heartbeat_commit": "2026-12-04T09:28:25Z",
+ "last_heartbeat": "2026-12-04T09:32:38Z",
+ "last_heartbeat_commit": "2026-12-04T09:32:38Z",
  "last_benchmark": {
   "task": "T-103-ministral-3b-next",
   "run": "47305735021",
@@ -316,22 +334,22 @@
  },
  "model_version": null,
  "checksums": {
-  "queue_sha256": "e699de2077471c051f42aa5014450f676af9411c4e9f65fe7b33022de06f70f4",
+  "queue_sha256": "106b4c3e6fcd57e2265557ab5348d72848a42d338e1a2593567f0797dcce98ca",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "f707c9cb37b247796024b0260886bedbc7c494a6"
+  "code_commit": "b1f230973988f7283d23f753696882926448f4ec"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-304-micromoe-selftest",
+  "task": "T-107-runtime-control-qwen2.5-1.5b-next",
   "reason": "claimed",
-  "at": "2026-12-04T09:28:25Z"
+  "at": "2026-12-04T09:32:38Z"
  },
  "last_error": {
-  "task": "T-101-smollm3-3b",
-  "error": "run 47305573494 ended failure",
-  "at": "2026-12-04T09:21:10Z"
+  "task": "T-304-micromoe-selftest",
+  "error": "run 47306849318 ended failure",
+  "at": "2026-12-04T09:32:38Z"
  },
- "retries_total": 15,
+ "retries_total": 16,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -362,6 +380,12 @@
    "at": "2026-12-04T09:21:10Z",
    "need": "look at the failure of T-101-smollm3-3b: run 47305573494 ended failure",
    "state": "open"
+  },
+  {
+   "task": "T-304-micromoe-selftest",
+   "at": "2026-12-04T09:32:38Z",
+   "need": "look at the failure of T-304-micromoe-selftest: run 47306849318 ended failure",
+   "state": "open"
   }
  ],
  "history": [
@@ -384,24 +408,22 @@
    "new": "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m"
   }
  ],
- "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)"
- },
+ "tasks_blocked": {},
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 533.5862585499999,
-   "checked": "2026-12-04T09:28:25Z"
+   "free_min": 529.36791655,
+   "checked": "2026-12-04T09:32:38Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T09:28:25Z"
+   "checked": "2026-12-04T09:32:38Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T09:28:25Z"
+   "checked": "2026-12-04T09:32:38Z"
   }
  },
  "notebooks": [],
