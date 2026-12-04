@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "stop": false,
+ "stop": true,
  "pause_cpu": false,
  "pause_gpu": false,
  "loop_gpu_reserve_min": 700,
