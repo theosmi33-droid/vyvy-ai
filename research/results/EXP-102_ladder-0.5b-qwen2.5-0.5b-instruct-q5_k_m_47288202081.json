@@ -1,0 +1,99 @@
+{
+ "experiment": "EXP-102",
+ "label": "ladder-0.5b-qwen2.5-0.5b-instruct-q5_k_m",
+ "kind": "runner measurement on the development set (not an office mini PC, not an acceptance result)",
+ "measured_at": "2026-12-04T07:25:40Z",
+ "workflow_run": "47288202081",
+ "code_commit": "c5582dc13653beec01cdeda798704dd171a0d2af",
+ "data_sha256": "5c81acc12c2d0fc78f5777b339cb9356f8c74796d89ea1a32484abd9dd50190f",
+ "model": {
+  "repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+  "file": "qwen2.5-0.5b-instruct-q5_k_m.gguf",
+  "revision": "main",
+  "commit": "9217f5db79a29953eb74d5343926648285ec7e67",
+  "sha256": "041474553fcabfc2a2d67903f9d2c2e50bd92528e670da4f33b5d0ce6e59fd55",
+  "size_bytes": 522186592,
+  "path": "models/qwen2.5-0.5b-instruct-q5_k_m.gguf"
+ },
+ "machine": {
+  "cpu_model": "AMD EPYC 7763 64-Core Processor",
+  "logical_cpus": "4",
+  "threads_per_core": "2",
+  "avx2": true,
+  "avx512f": false,
+  "avx512_vnni": false,
+  "amx": false
+ },
+ "decision": {
+  "platform": "hosted runner",
+  "model": "ladder-0.5b-qwen2.5-0.5b-instruct-q5_k_m",
+  "cpus": 4,
+  "limit_gb": 0.0,
+  "limited": true,
+  "exit": 0,
+  "oom_killed": false,
+  "measured": true,
+  "n": 245,
+  "contract": 2,
+  "intent_correct": 79,
+  "accuracy": 0.3224,
+  "median_ms": 407,
+  "p95_ms": 551,
+  "over_4s": 0.0,
+  "peak_gb": 0.63,
+  "within_class": true,
+  "cpu": "AMD EPYC 7763 64-Core Processor"
+ },
+ "speed": {
+  "threads": 4,
+  "ctx": 1024,
+  "tokens": 96,
+  "repeat": 5,
+  "cold_start_s": 0.25,
+  "median": {
+   "prompt_tokens_per_s": 85.891,
+   "generation_tokens_per_s": 55.464,
+   "first_token_ms": 523.917,
+   "chars_per_s": 210.301,
+   "generated_tokens": 97
+  },
+  "runs": [
+   {
+    "prompt_tokens_per_s": 85.58823608790907,
+    "generation_tokens_per_s": 54.709253241454775,
+    "first_token_ms": 525.7731909999848,
+    "chars_per_s": 207.43925187384937,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 86.36018256695577,
+    "generation_tokens_per_s": 55.69521436752998,
+    "first_token_ms": 521.073470000033,
+    "chars_per_s": 211.17768781021783,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 86.44774244630494,
+    "generation_tokens_per_s": 55.61023373860635,
+    "first_token_ms": 520.545693000031,
+    "chars_per_s": 210.85546959221574,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 85.67599768209449,
+    "generation_tokens_per_s": 55.46407090870811,
+    "first_token_ms": 525.2346190000026,
+    "chars_per_s": 210.3012688621849,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 85.89145491816645,
+    "generation_tokens_per_s": 54.80286500358546,
+    "first_token_ms": 523.9170769999646,
+    "chars_per_s": 207.79419647192822,
+    "generated_tokens": 97
+   }
+  ]
+ },
+ "size_mb": 498.0
+}
