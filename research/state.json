@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 55,
+ "rev": 56,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -25,7 +25,7 @@
   "attempt": 1,
   "claimed_at": "2026-12-04T13:28:17Z",
   "expires_at": "2026-12-04T16:48:17Z",
-  "run_id": null
+  "run_id": "47344108056"
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
@@ -477,7 +477,7 @@
    "status": "active",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
+   "run_id": "47344108056",
    "result": null,
    "reason": null,
    "not_before": null
@@ -503,14 +503,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 792.4779867833333,
+  "used": 817.5368534,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T13:28:17Z",
+  "checked_at": "2026-12-04T13:53:20Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T13:28:17Z",
- "last_heartbeat_commit": "2026-12-04T13:28:17Z",
+ "last_heartbeat": "2026-12-04T13:53:20Z",
+ "last_heartbeat_commit": "2026-12-04T13:53:20Z",
  "last_benchmark": {
   "task": "T-318-eval-modes-qwen2.5-1.5b-q6k",
   "run": "47333094257",
@@ -523,9 +523,9 @@
  "checksums": {
   "queue_sha256": "2f84421313a1ec1068bd70222766af06eddf519e7918f9bf17123cd1a4b994f2",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "781ee3cb869f55122964dfe1cab8c6f6bec59ba2"
+  "code_commit": "a697ae4c63eef943365bdc26ab58b6fd725c7e97"
  },
- "next_task": "T-306-micromoe-full-0.5b",
+ "next_task": null,
  "resume": {
   "task": "T-319-eval-modes-ministral-iq4xs",
   "reason": "claimed",
