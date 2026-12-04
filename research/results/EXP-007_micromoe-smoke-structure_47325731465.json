@@ -1,0 +1,225 @@
+{
+ "experiment": "EXP-007",
+ "label": "micromoe-smoke-structure",
+ "kind": "self-test of the MicroMoE code on a tiny random decoder (CPU); no language measurement",
+ "started_at": "2026-12-04T11:30:27Z",
+ "measured_at": "2026-12-04T11:30:29Z",
+ "workflow_run": "47325731465",
+ "decision": null,
+ "speed": null,
+ "torch": "2.9.1+cpu",
+ "stages": "structure",
+ "complete": true,
+ "planned_checks": [
+  "full:reference",
+  "full:sparse",
+  "full:seeds",
+  "full:stability",
+  "full:leanloss",
+  "delta:reference",
+  "delta:sparse",
+  "delta:seeds",
+  "delta:stability",
+  "delta:leanloss",
+  "router:collapse"
+ ],
+ "all_passed": true,
+ "machine_memory_mb": {
+  "MemTotal": 15983,
+  "MemAvailable": 14826
+ },
+ "torch_threads": 2,
+ "checks": [
+  {
+   "kind": "full:reference",
+   "max_abs_diff": 5.587935447692871e-08,
+   "mean_gate_spread": 0.0463,
+   "pass": {
+    "matches_explicit_topk_sum": true
+   },
+   "check": "full:reference",
+   "seconds": 0.0,
+   "memory_mb": {
+    "VmHWM": 394,
+    "VmRSS": 394
+   }
+  },
+  {
+   "kind": "full:sparse",
+   "flops_e8_k1": 5046400,
+   "flops_e8_k2": 8192128,
+   "flops_e8_k4": 14483584,
+   "flops_e8_k8": 27066496,
+   "flops_e2_k2": 8142976,
+   "per_expert_slot_flops": 3145728,
+   "expert_work_k2_vs_all_8": 0.25,
+   "note": "matmul FLOPs counted by torch.utils.flop_counter; not a wall-clock or CPU-speed claim",
+   "pass": {
+    "flops_linear_in_topk": true,
+    "flops_independent_of_expert_count": true
+   },
+   "check": "full:sparse",
+   "seconds": 0.2,
+   "memory_mb": {
+    "VmHWM": 403,
+    "VmRSS": 403
+   }
+  },
+  {
+   "kind": "full:seeds",
+   "loss_run1": 4.812781,
+   "loss_run2": 4.812781,
+   "loss_other_seed": 4.810052,
+   "pass": {
+    "same_seed_same_init": true,
+    "same_seed_same_result": true
+   },
+   "check": "full:seeds",
+   "seconds": 0.5,
+   "memory_mb": {
+    "VmHWM": 418,
+    "VmRSS": 418
+   }
+  },
+  {
+   "kind": "full:stability",
+   "finite_large_activations": true,
+   "finite_gradients": true,
+   "bf16_forward_finite": "failed: RuntimeError: expected m1 and m2 to have the same dtype, but got: float != c10::BFloat16",
+   "pass": {
+    "finite_large_activations": true,
+    "finite_gradients": true
+   },
+   "check": "full:stability",
+   "seconds": 0.2,
+   "memory_mb": {
+    "VmHWM": 449,
+    "VmRSS": 449
+   }
+  },
+  {
+   "kind": "full:leanloss",
+   "reference_loss": 4.901346,
+   "worst_value_diff": 4.76837158203125e-07,
+   "worst_gradient_diff_vs_largest_gradient": 1.4253252877142057e-07,
+   "same_gradient_tensors": true,
+   "logit_rows_reference": 72,
+   "logit_rows_selective": 8,
+   "pass": {
+    "same_value": true,
+    "same_gradients": true
+   },
+   "check": "full:leanloss",
+   "seconds": 0.0,
+   "memory_mb": {
+    "VmHWM": 452,
+    "VmRSS": 452
+   }
+  },
+  {
+   "kind": "delta:reference",
+   "max_abs_diff": 4.6566128730773926e-09,
+   "mean_gate_spread": 0.0624,
+   "pass": {
+    "matches_explicit_topk_sum": true
+   },
+   "check": "delta:reference",
+   "seconds": 0.0,
+   "memory_mb": {
+    "VmHWM": 452,
+    "VmRSS": 452
+   }
+  },
+  {
+   "kind": "delta:sparse",
+   "flops_e8_k1": 5243008,
+   "flops_e8_k2": 5439616,
+   "flops_e8_k4": 5832832,
+   "flops_e8_k8": 6619264,
+   "flops_e2_k2": 5390464,
+   "per_expert_slot_flops": 196608,
+   "expert_work_k2_vs_all_8": 0.25,
+   "note": "matmul FLOPs counted by torch.utils.flop_counter; not a wall-clock or CPU-speed claim",
+   "pass": {
+    "flops_linear_in_topk": true,
+    "flops_independent_of_expert_count": true
+   },
+   "check": "delta:sparse",
+   "seconds": 0.1,
+   "memory_mb": {
+    "VmHWM": 452,
+    "VmRSS": 452
+   }
+  },
+  {
+   "kind": "delta:seeds",
+   "loss_run1": 4.880138,
+   "loss_run2": 4.880138,
+   "loss_other_seed": 4.880222,
+   "pass": {
+    "same_seed_same_init": true,
+    "same_seed_same_result": true
+   },
+   "check": "delta:seeds",
+   "seconds": 0.5,
+   "memory_mb": {
+    "VmHWM": 452,
+    "VmRSS": 452
+   }
+  },
+  {
+   "kind": "delta:stability",
+   "finite_large_activations": true,
+   "finite_gradients": true,
+   "bf16_forward_finite": "failed: RuntimeError: expected m1 and m2 to have the same dtype, but got: float != c10::BFloat16",
+   "pass": {
+    "finite_large_activations": true,
+    "finite_gradients": true
+   },
+   "check": "delta:stability",
+   "seconds": 0.0,
+   "memory_mb": {
+    "VmHWM": 452,
+    "VmRSS": 452
+   }
+  },
+  {
+   "kind": "delta:leanloss",
+   "reference_loss": 4.846032,
+   "worst_value_diff": 0.0,
+   "worst_gradient_diff_vs_largest_gradient": 1.4284430540492953e-07,
+   "same_gradient_tensors": true,
+   "logit_rows_reference": 72,
+   "logit_rows_selective": 8,
+   "pass": {
+    "same_value": true,
+    "same_gradients": true
+   },
+   "check": "delta:leanloss",
+   "seconds": 0.0,
+   "memory_mb": {
+    "VmHWM": 452,
+    "VmRSS": 452
+   }
+  },
+  {
+   "kind": "router:collapse",
+   "aux_balanced": 1.0755,
+   "aux_collapsed": 1.4524,
+   "aux_after_step": 1.326,
+   "step": 0.02,
+   "heavy_expert_gradient": 39.6897,
+   "pass": {
+    "collapse_costs_more": true,
+    "step_against_gradient_lowers_it": true,
+    "gradient_pushes_the_heavy_expert_down": true
+   },
+   "check": "router:collapse",
+   "seconds": 0.0,
+   "memory_mb": {
+    "VmHWM": 452,
+    "VmRSS": 452
+   }
+  }
+ ]
+}
