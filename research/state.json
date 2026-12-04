@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 40,
+ "rev": 41,
  "mode": "auto",
  "champion": {
   "label": "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m",
@@ -369,14 +369,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 648.0300616666666,
+  "used": 650.9885150833333,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T10:50:02Z",
+  "checked_at": "2026-12-04T10:53:00Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T10:50:02Z",
- "last_heartbeat_commit": "2026-12-04T10:50:02Z",
+ "last_heartbeat": "2026-12-04T10:53:00Z",
+ "last_heartbeat_commit": "2026-12-04T10:53:00Z",
  "last_benchmark": {
   "task": "T-309-micromoe-smoke-learning",
   "run": "47318725918",
@@ -387,9 +387,9 @@
  },
  "model_version": null,
  "checksums": {
-  "queue_sha256": "b89099291602c18de8644671c11004414a06060e2f1a0a2e8e216a1c9ce4df08",
+  "queue_sha256": "ff010232879b47e1e762447fefafee4d00dc529806657e3a9cbc0d9fd39fd9d8",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "e9e9361b68abe97315a17492d8542de4f262115d"
+  "code_commit": "922635969eef16672991b84b2f158fe7c6b04d3f"
  },
  "next_task": null,
  "resume": {
