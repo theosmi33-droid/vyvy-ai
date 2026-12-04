@@ -1,0 +1,80 @@
+{
+ "experiment": "EXP-007",
+ "label": "micromoe-smoke-profile",
+ "kind": "self-test of the MicroMoE code on a tiny random decoder (CPU); no language measurement",
+ "started_at": "2026-12-04T17:03:50Z",
+ "measured_at": "2026-12-04T17:03:51Z",
+ "workflow_run": "47382731618",
+ "decision": null,
+ "speed": null,
+ "torch": "2.9.1+cpu",
+ "stages": "profile",
+ "complete": true,
+ "planned_checks": [
+  "full:profile",
+  "delta:profile"
+ ],
+ "all_passed": true,
+ "machine_memory_mb": {
+  "MemTotal": 15700,
+  "MemAvailable": 14556
+ },
+ "torch_threads": 2,
+ "checks": [
+  {
+   "kind": "full:profile",
+   "matmul_calls_two_experts_used": 6,
+   "expected_two": 6,
+   "matmul_calls_four_experts_used": 12,
+   "expected_four": 12,
+   "expert_module_calls_two": {
+    "0": 1,
+    "1": 1,
+    "2": 0,
+    "3": 0
+   },
+   "expert_module_calls_four": {
+    "0": 1,
+    "1": 1,
+    "2": 1,
+    "3": 1
+   },
+   "cpu_us_matmul": 1334.162000000009,
+   "cpu_us_routing_and_dispatch": 1003.6909999999993,
+   "dispatch_share_of_layer_cpu": 0.429,
+   "note": "profiler counts of one layer on a 16-token input; the share is for a tiny layer on CPU and says nothing about a real model; memory traffic is not measured",
+   "pass": {
+    "matmuls_follow_the_experts_used": true,
+    "unused_experts_are_never_called": true
+   },
+   "check": "full:profile",
+   "seconds": 0.3,
+   "memory_mb": {
+    "VmHWM": 417,
+    "VmRSS": 417
+   }
+  },
+  {
+   "kind": "delta:profile",
+   "matmul_calls_two_experts_used": 7,
+   "expected_two": 7,
+   "matmul_calls_four_experts_used": 11,
+   "expected_four": 11,
+   "expert_module_calls_two": null,
+   "expert_module_calls_four": null,
+   "cpu_us_matmul": 791.8139999999955,
+   "cpu_us_routing_and_dispatch": 1013.9520000000066,
+   "dispatch_share_of_layer_cpu": 0.562,
+   "note": "profiler counts of one layer on a 16-token input; the share is for a tiny layer on CPU and says nothing about a real model; memory traffic is not measured",
+   "pass": {
+    "matmuls_follow_the_experts_used": true
+   },
+   "check": "delta:profile",
+   "seconds": 0.2,
+   "memory_mb": {
+    "VmHWM": 437,
+    "VmRSS": 437
+   }
+  }
+ ]
+}
