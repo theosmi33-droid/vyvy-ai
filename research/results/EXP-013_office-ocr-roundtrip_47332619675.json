@@ -1,0 +1,26 @@
+{
+ "experiment": "EXP-013",
+ "label": "office-ocr-roundtrip",
+ "workflow_run": "47332619675",
+ "decision": null,
+ "speed": null,
+ "cases": 18,
+ "seed": 1,
+ "scope": "clean renderings of synthetic invoices; the best case for OCR, not photographs of paper",
+ "items_exact": 1.0,
+ "fields": {
+  "number": 1.0,
+  "date": 1.0,
+  "order_no": 1.0,
+  "net": 1.0,
+  "gross": 1.0,
+  "iban": 1.0
+ },
+ "mean_word_confidence": 94.1,
+ "seconds_per_page": 0.5,
+ "by_locale": {
+  "de-DE": 1.0,
+  "de-AT": 1.0,
+  "de-CH": 1.0
+ }
+}
