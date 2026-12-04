@@ -1,0 +1,101 @@
+{
+ "experiment": "EXP-101",
+ "label": "control-1.5b-rtnext-qwen2.5-1.5b-instruct-q6_k",
+ "kind": "runner measurement on the development set (not an office mini PC, not an acceptance result)",
+ "measured_at": "2026-12-04T09:38:23Z",
+ "workflow_run": "47307522254",
+ "code_commit": "ccb6a60406a1447514139eabb75199d6ff673768",
+ "data_sha256": "5c81acc12c2d0fc78f5777b339cb9356f8c74796d89ea1a32484abd9dd50190f",
+ "model": {
+  "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+  "file": "qwen2.5-1.5b-instruct-q6_k.gguf",
+  "revision": "main",
+  "commit": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+  "sha256": "e16d94f3b1eb243f6f6be9eee51090ef5dfd741324394fd5b6e0e425c33df5c7",
+  "size_bytes": 1464178720,
+  "path": "models/qwen2.5-1.5b-instruct-q6_k.gguf"
+ },
+ "machine": {
+  "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+  "logical_cpus": "4",
+  "threads_per_core": "2",
+  "avx2": true,
+  "avx512f": true,
+  "avx512_vnni": true,
+  "amx": false,
+  "llama_cpp_python": "0.3.38",
+  "runtime_track": "next"
+ },
+ "decision": {
+  "platform": "hosted runner",
+  "model": "control-1.5b-rtnext-qwen2.5-1.5b-instruct-q6_k",
+  "cpus": 4,
+  "limit_gb": 0.0,
+  "limited": true,
+  "exit": 0,
+  "oom_killed": false,
+  "measured": true,
+  "n": 245,
+  "contract": 2,
+  "intent_correct": 134,
+  "accuracy": 0.5469,
+  "median_ms": 401,
+  "p95_ms": 485,
+  "over_4s": 0.0,
+  "peak_gb": 1.57,
+  "within_class": true,
+  "cpu": "AMD EPYC 9V74 80-Core Processor"
+ },
+ "speed": {
+  "threads": 4,
+  "ctx": 1024,
+  "tokens": 96,
+  "repeat": 5,
+  "cold_start_s": 0.15,
+  "median": {
+   "prompt_tokens_per_s": 110.797,
+   "generation_tokens_per_s": 27.044,
+   "first_token_ms": 406.148,
+   "chars_per_s": 64.792,
+   "generated_tokens": 97
+  },
+  "runs": [
+   {
+    "prompt_tokens_per_s": 112.22705510439214,
+    "generation_tokens_per_s": 27.043822672279738,
+    "first_token_ms": 400.97283099999004,
+    "chars_per_s": 64.79249181900354,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 112.09540480755058,
+    "generation_tokens_per_s": 27.123217272086702,
+    "first_token_ms": 401.44375300002366,
+    "chars_per_s": 64.98270804770773,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 110.7970632642537,
+    "generation_tokens_per_s": 26.97547570063516,
+    "first_token_ms": 406.14794900000106,
+    "chars_per_s": 64.62874386610507,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 110.1609195951484,
+    "generation_tokens_per_s": 26.485457667831152,
+    "first_token_ms": 408.49332200002664,
+    "chars_per_s": 63.454742329178806,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 109.85370069850548,
+    "generation_tokens_per_s": 27.052760066327618,
+    "first_token_ms": 409.6357219999618,
+    "chars_per_s": 64.81390432557659,
+    "generated_tokens": 97
+   }
+  ]
+ },
+ "size_mb": 1396.3
+}
