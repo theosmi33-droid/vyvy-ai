@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 73,
+ "rev": 74,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -18,15 +18,7 @@
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
- "active": {
-  "task": "T-328-bitnetcpp-ternary-2b-modeldir",
-  "lease": "01d1d52ccbab",
-  "kind": "cpu_bench",
-  "attempt": 1,
-  "claimed_at": "2026-12-04T17:09:07Z",
-  "expires_at": "2026-12-04T18:59:07Z",
-  "run_id": null
- },
+ "active": null,
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "completed",
@@ -606,40 +598,43 @@
    "failure_class": null
   },
   "T-328-bitnetcpp-ternary-2b-modeldir": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47383874724",
+   "result": [
+    "EXP-011_bitnetcpp-2b-md_47383874724.json"
+   ],
    "reason": null,
-   "not_before": null
+   "not_before": null,
+   "failure_class": null
   }
  },
  "gpu": {
   "total": 1800.0,
   "used": 960.8209,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T17:09:07Z",
+  "checked_at": "2026-12-04T17:19:48Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T17:09:07Z",
- "last_heartbeat_commit": "2026-12-04T17:09:07Z",
+ "last_heartbeat": "2026-12-04T17:19:48Z",
+ "last_heartbeat_commit": "2026-12-04T17:19:48Z",
  "last_benchmark": {
-  "task": "T-331-micromoe-gguf-parity-greedy-next",
-  "run": "47382964492",
-  "at": "2026-12-04T17:09:07Z",
+  "task": "T-328-bitnetcpp-ternary-2b-modeldir",
+  "run": "47383874724",
+  "at": "2026-12-04T17:19:48Z",
   "labels": [
-   "micromoe-gguf-parity-greedy-next"
+   "bitnetcpp-2b-md"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "81505eed8d32d919caa9e9b86912ba41f083f7ea19217ee54b4b79d1f758d6da",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "98fc38f7f9902f7cbe5e16c48fa0c00b04a98b9e"
+  "code_commit": "732b957225e19e62265e58c77b73375d0fa480bb"
  },
- "next_task": "T-205-lora-reference-0.5b",
+ "next_task": null,
  "resume": {
   "task": "T-328-bitnetcpp-ternary-2b-modeldir",
   "reason": "claimed",
@@ -760,23 +755,24 @@
   "T-103-bitnet-2b-next": "waits until 2026-12-05T10:35:26Z (locked)",
   "T-201-lora-reference-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
   "T-202-rslora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
-  "T-203-dora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook"
+  "T-203-dora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
+  "T-101-apertus-8b": "waits until 2026-12-05T14:13:33Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
    "free_min": 139.17909999999995,
-   "checked": "2026-12-04T17:09:07Z"
+   "checked": "2026-12-04T17:19:48Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T17:09:07Z"
+   "checked": "2026-12-04T17:19:48Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T17:09:07Z"
+   "checked": "2026-12-04T17:19:48Z"
   }
  },
  "notebooks": [
