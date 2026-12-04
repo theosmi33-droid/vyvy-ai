@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 8,
+ "rev": 9,
  "mode": "auto",
  "champion": {
   "label": "qwen2.5-1.5b-q6_k",
@@ -17,12 +17,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-113-selftest-interrupt-once",
-  "lease": "3c1afefb4d74",
-  "kind": "cpu_selftest",
-  "attempt": 2,
-  "claimed_at": "2026-12-04T07:10:41Z",
-  "expires_at": "2026-12-04T07:40:41Z",
+  "task": "T-101-eurollm-1.7b",
+  "lease": "ad3678e8300b",
+  "kind": "cpu_bench",
+  "attempt": 1,
+  "claimed_at": "2026-12-04T07:11:27Z",
+  "expires_at": "2026-12-04T09:31:27Z",
   "run_id": null
  },
  "tasks": {
@@ -56,11 +56,13 @@
    "not_before": "2026-12-05T07:10:41Z"
   },
   "T-113-selftest-interrupt-once": {
-   "status": "active",
+   "status": "completed",
    "attempts": 1,
-   "last_error": "run 47283552653 ended cancelled",
-   "run_id": "47283552653",
-   "result": null,
+   "last_error": null,
+   "run_id": "47287116901",
+   "result": [
+    "EXP-110_t-113-selftest-interrupt_47287116901.json"
+   ],
    "reason": null,
    "not_before": "2026-12-04T06:54:08Z"
   },
@@ -90,7 +92,7 @@
    "not_before": null
   },
   "T-101-eurollm-1.7b": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -155,38 +157,33 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 443.39032003333335,
+  "used": 444.16567311666665,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T07:10:41Z",
+  "checked_at": "2026-12-04T07:11:27Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T07:10:41Z",
- "last_heartbeat_commit": "2026-12-04T07:10:41Z",
+ "last_heartbeat": "2026-12-04T07:11:27Z",
+ "last_heartbeat_commit": "2026-12-04T07:11:27Z",
  "last_benchmark": {
-  "task": "T-102-imatrix-qwen2.5-1.5b",
-  "run": "47283648700",
-  "at": "2026-12-04T07:10:08Z",
+  "task": "T-113-selftest-interrupt-once",
+  "run": "47287116901",
+  "at": "2026-12-04T07:11:27Z",
   "labels": [
-   "imatrix-1.5b-qwen2.5-1.5b-instruct-iq2_m",
-   "imatrix-1.5b-qwen2.5-1.5b-instruct-iq3_m",
-   "imatrix-1.5b-qwen2.5-1.5b-instruct-iq3_xs",
-   "imatrix-1.5b-qwen2.5-1.5b-instruct-iq4_xs",
-   "imatrix-1.5b-qwen2.5-1.5b-instruct-q4_k_m",
-   "imatrix-1.5b-qwen2.5-1.5b-instruct-q5_k_m"
+   "t-113-selftest-interrupt"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "c50e773bfdb9a42ca1f1eaac1c22dbe16945a0e241fae5acbd7738298e95afc1",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "4404e5810094166d04ff0992e3f280e79d6ed957"
+  "code_commit": "82d7391d2e81bddb64208ab8badf32e867dcc67f"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-113-selftest-interrupt-once",
+  "task": "T-101-eurollm-1.7b",
   "reason": "claimed",
-  "at": "2026-12-04T07:10:41Z"
+  "at": "2026-12-04T07:11:27Z"
  },
  "last_error": {
   "task": "T-112-selftest-fail",
