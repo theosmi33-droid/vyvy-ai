@@ -89,3 +89,18 @@ projection and a low-rank pair per expert; the expert output is down(h) + (h A_e
 weights plus k-independent low-rank factors. What B needs: a graph in an own runtime (ggml has `mul_mat_id` for selected experts, a factorised op is an addition to it, not a
 rewrite), quantised shared weights and separately quantised factors, and a parity test against the PyTorch module on the same rank. An algebraic merge of experts is not allowed where a
 nonlinearity sits between the factors; the merge into (down + A_e B_e) is exact only for the output side as written above, which is what path A already does.
+
+## Teacher synthesis (loop-owned): status and cause of the stall, 04.12.2026
+
+Read from the kernel logs inside the failure issues 32 and 34 and from the Kaggle status workflow, not assumed.
+
+| Fact | Evidence |
+|---|---|
+| Two rounds (2026-11-28 and 2026-12-03-c00) of 736 Qwen requests each ended "with an error" with nothing kept | issues 32 and 34 |
+| Both logs stop at 492 and 528 requests after 14386 and 14191 s, the 240-minute timeout of the kernel (`synth.yml`, `BUDGET` 240) | last log lines in the issues |
+| Measured rate: 12 requests per 245 s, i.e. 736 requests need about 250 minutes for Qwen alone, plus Phi-4, model loading and the blind check | log lines of issue 34 |
+| The script wrote its files only at the end, so each failure lost about 240 GPU minutes (954 of 1800 minutes of this week are used, no sentence added) | `training/synthesize.py` before 79c1f3a |
+| Nothing hung: the kernel works until the limit | progress lines every 12 requests |
+| Fix: time budget of 215 minutes, generation ends with 25 minutes for the blind check and writing, manifest says `time_boxed` | commit 79c1f3a, `tests/test_synth_timebox.py` |
+| Open: whether the fix delivers in the cloud (the next round shows `requests_answered` and `time_boxed` in `synth_manifest.json`); the retry that started at 12:16 UTC runs the old script and was not touched | next round |
+| Why the gate passed now: `data/train/vyvy_c2_det_v1.jsonl` (deterministic lines, see `reports/DATA_CHECK_c2_det_v1.md`), not the teacher | `tools/train_coverage.py` |
