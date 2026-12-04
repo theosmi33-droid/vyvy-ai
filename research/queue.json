@@ -766,6 +766,36 @@
     "runtime": "next"
    },
    "note": "Run 47308499702 loaded both files and measured speed, but the decision step failed (llama_decode returned -1 in the prefix reuse of runner/bench.py). Qwen3.5 has a hybrid memory; the benchmark now starts from empty memory for such models (tests/test_bench_cache.py). Same files, same runtime track."
+  },
+  {
+   "id": "T-311-micromoe-gguf-parity-pinned",
+   "exp": "EXP-007",
+   "priority": 1,
+   "kind": "cpu_tool",
+   "models": [],
+   "max_attempts": 2,
+   "max_minutes": 45,
+   "params": {
+    "label": "micromoe-gguf-parity-pinned",
+    "tool": "micromoe-gguf-parity",
+    "runtime": "pinned"
+   },
+   "note": "Export of a tiny random MicroMoE (full and delta experts, all layers and every other layer) as a GGUF of architecture llama with experts (Mixtral layout; delta experts materialised; query/key rows permuted for the interleaved rope) and comparison of the logits of every position with PyTorch in llama-cpp-python. Tests the arithmetic of the export path, not language ability. Pinned track = the product runtime 0.3.16."
+  },
+  {
+   "id": "T-312-micromoe-gguf-parity-next",
+   "exp": "EXP-007",
+   "priority": 2,
+   "kind": "cpu_tool",
+   "models": [],
+   "max_attempts": 2,
+   "max_minutes": 45,
+   "params": {
+    "label": "micromoe-gguf-parity-next",
+    "tool": "micromoe-gguf-parity",
+    "runtime": "next"
+   },
+   "note": "Export of a tiny random MicroMoE (full and delta experts, all layers and every other layer) as a GGUF of architecture llama with experts (Mixtral layout; delta experts materialised; query/key rows permuted for the interleaved rope) and comparison of the logits of every position with PyTorch in llama-cpp-python. Tests the arithmetic of the export path, not language ability. Pinned track = the product runtime 0.3.16."
   }
  ]
 }
