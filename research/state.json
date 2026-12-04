@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 13,
+ "rev": 14,
  "mode": "auto",
  "champion": {
   "label": "qwen2.5-1.5b-q6_k",
@@ -17,12 +17,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-105-tokenizer-efficiency",
-  "lease": "c70e85f98257",
-  "kind": "cpu_tool",
+  "task": "T-101-bitnet-2b",
+  "lease": "58def9790d03",
+  "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-04T07:17:10Z",
-  "expires_at": "2026-12-04T08:07:10Z",
+  "claimed_at": "2026-12-04T07:17:54Z",
+  "expires_at": "2026-12-04T09:37:54Z",
   "run_id": null
  },
  "tasks": {
@@ -131,16 +131,26 @@
    "not_before": "2026-12-04T07:27:10Z"
   },
   "T-105-tokenizer-efficiency": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47287996981",
+   "result": [
+    "EXP-105_tokenizers-apertus_47287996981.json",
+    "EXP-105_tokenizers-bitnet-b158_47287996981.json",
+    "EXP-105_tokenizers-eurollm_47287996981.json",
+    "EXP-105_tokenizers-mistral-ministral_47287996981.json",
+    "EXP-105_tokenizers-qwen2.5-0.5b_47287996981.json",
+    "EXP-105_tokenizers-qwen2.5-1.5b_47287996981.json",
+    "EXP-105_tokenizers-qwen2.5-7b_47287996981.json",
+    "EXP-105_tokenizers-qwen3.5-0.8b_47287996981.json",
+    "EXP-105_tokenizers-smollm_47287996981.json"
+   ],
    "reason": null,
    "not_before": null
   },
   "T-101-bitnet-2b": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -160,34 +170,41 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 449.87915066666665,
+  "used": 450.6090274833333,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T07:17:10Z",
+  "checked_at": "2026-12-04T07:17:54Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T07:17:10Z",
- "last_heartbeat_commit": "2026-12-04T07:17:10Z",
+ "last_heartbeat": "2026-12-04T07:17:54Z",
+ "last_heartbeat_commit": "2026-12-04T07:17:54Z",
  "last_benchmark": {
-  "task": "T-101-eurollm-1.7b",
-  "run": "47287226819",
-  "at": "2026-12-04T07:14:15Z",
+  "task": "T-105-tokenizer-efficiency",
+  "run": "47287996981",
+  "at": "2026-12-04T07:17:54Z",
   "labels": [
-   "eurollm-1.7b-eurollm-1.7b-instruct.q4_k_m",
-   "eurollm-1.7b-eurollm-1.7b-instruct.q8_0"
+   "tokenizers-apertus",
+   "tokenizers-bitnet-b158",
+   "tokenizers-eurollm",
+   "tokenizers-mistral-ministral",
+   "tokenizers-qwen2.5-0.5b",
+   "tokenizers-qwen2.5-1.5b",
+   "tokenizers-qwen2.5-7b",
+   "tokenizers-qwen3.5-0.8b",
+   "tokenizers-smollm"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "c50e773bfdb9a42ca1f1eaac1c22dbe16945a0e241fae5acbd7738298e95afc1",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "80c654907b3f56f9537268349a042b7d06fef938"
+  "code_commit": "b8bed0fe7048d2ef4840980c52b3d67fd7d274af"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-105-tokenizer-efficiency",
+  "task": "T-101-bitnet-2b",
   "reason": "claimed",
-  "at": "2026-12-04T07:17:10Z"
+  "at": "2026-12-04T07:17:54Z"
  },
  "last_error": {
   "task": "T-101-smollm3-3b",
