@@ -140,6 +140,11 @@ class Gate:
             return Decision(False, problem)
         if not self._rate_ok(req.tenant):
             return Decision(False, "rate limit of the tenant reached")
+        egress = any(p.kind == "url" for p in tool.params.values())
+        if egress and req.origin != USER:
+            # a request to an address carries whatever the model puts into it (path, query); when a document or the model proposes it, the user sees the address first
+            cid = self._open_confirmation(req)
+            return Decision(False, "an outgoing address proposed by the model or by content needs the user's confirmation", needs_confirmation=True, confirmation_id=cid)
         if tool.effect == IRREVERSIBLE or (tool.effect == WRITE and req.origin != USER):
             # irreversible: always asked; write: asked unless the user themself requested it (a model or a document can only propose it)
             cid = self._open_confirmation(req)
