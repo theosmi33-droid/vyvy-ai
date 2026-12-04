@@ -1,0 +1,21 @@
+{
+ "experiment": "EXP-105",
+ "label": "tokenizers-apertus",
+ "kind": "tokenizer efficiency on the contract 2 development set (CPU, no model weights)",
+ "measured_at": "2026-12-04T07:17:35Z",
+ "workflow_run": "47287996981",
+ "model_id": "apertus",
+ "hf_id": "swiss-ai/Apertus-8B-Instruct-2509",
+ "decision": null,
+ "speed": null,
+ "tokenizer": {
+  "vocab_size": 131072,
+  "sentences": 245,
+  "tokens_total": 4044,
+  "chars_total": 14660,
+  "tokens_per_char": 0.2759,
+  "chars_per_token": 3.625,
+  "tokens_per_sentence_median": 16,
+  "tokens_per_sentence_max": 29
+ }
+}

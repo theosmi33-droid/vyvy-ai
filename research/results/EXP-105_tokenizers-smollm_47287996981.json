@@ -1,0 +1,21 @@
+{
+ "experiment": "EXP-105",
+ "label": "tokenizers-smollm",
+ "kind": "tokenizer efficiency on the contract 2 development set (CPU, no model weights)",
+ "measured_at": "2026-12-04T07:17:36Z",
+ "workflow_run": "47287996981",
+ "model_id": "smollm",
+ "hf_id": "HuggingFaceTB/SmolLM3-3B",
+ "decision": null,
+ "speed": null,
+ "tokenizer": {
+  "vocab_size": 128256,
+  "sentences": 245,
+  "tokens_total": 4177,
+  "chars_total": 14660,
+  "tokens_per_char": 0.2849,
+  "chars_per_token": 3.51,
+  "tokens_per_sentence_median": 17,
+  "tokens_per_sentence_max": 36
+ }
+}

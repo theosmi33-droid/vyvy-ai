@@ -1,0 +1,21 @@
+{
+ "experiment": "EXP-105",
+ "label": "tokenizers-bitnet-b158",
+ "kind": "tokenizer efficiency on the contract 2 development set (CPU, no model weights)",
+ "measured_at": "2026-12-04T07:17:33Z",
+ "workflow_run": "47287996981",
+ "model_id": "bitnet-b158",
+ "hf_id": "microsoft/bitnet-b1.58-2B-4T",
+ "decision": null,
+ "speed": null,
+ "tokenizer": {
+  "vocab_size": 128256,
+  "sentences": 245,
+  "tokens_total": 4422,
+  "chars_total": 14660,
+  "tokens_per_char": 0.3016,
+  "chars_per_token": 3.315,
+  "tokens_per_sentence_median": 18,
+  "tokens_per_sentence_max": 37
+ }
+}

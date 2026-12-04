@@ -1,0 +1,21 @@
+{
+ "experiment": "EXP-105",
+ "label": "tokenizers-mistral-ministral",
+ "kind": "tokenizer efficiency on the contract 2 development set (CPU, no model weights)",
+ "measured_at": "2026-12-04T07:17:34Z",
+ "workflow_run": "47287996981",
+ "model_id": "mistral-ministral",
+ "hf_id": "mistralai/Ministral-3-3B-Instruct-2512",
+ "decision": null,
+ "speed": null,
+ "tokenizer": {
+  "vocab_size": 131072,
+  "sentences": 245,
+  "tokens_total": 3799,
+  "chars_total": 14660,
+  "tokens_per_char": 0.2591,
+  "chars_per_token": 3.859,
+  "tokens_per_sentence_median": 15,
+  "tokens_per_sentence_max": 28
+ }
+}

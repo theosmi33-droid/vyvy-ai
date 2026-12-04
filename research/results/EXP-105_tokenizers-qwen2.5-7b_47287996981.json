@@ -1,0 +1,21 @@
+{
+ "experiment": "EXP-105",
+ "label": "tokenizers-qwen2.5-7b",
+ "kind": "tokenizer efficiency on the contract 2 development set (CPU, no model weights)",
+ "measured_at": "2026-12-04T07:17:32Z",
+ "workflow_run": "47287996981",
+ "model_id": "qwen2.5-7b",
+ "hf_id": "Qwen/Qwen2.5-7B-Instruct",
+ "decision": null,
+ "speed": null,
+ "tokenizer": {
+  "vocab_size": 151665,
+  "sentences": 245,
+  "tokens_total": 4164,
+  "chars_total": 14660,
+  "tokens_per_char": 0.284,
+  "chars_per_token": 3.521,
+  "tokens_per_sentence_median": 17,
+  "tokens_per_sentence_max": 36
+ }
+}
