@@ -39,6 +39,10 @@ def _paragraphs(text: str) -> list[str]:
 
 
 def page_paragraphs(page) -> list[str]:
+    return [text for text, _lines in page_paragraph_lines(page)]
+
+
+def page_paragraph_lines(page) -> list[tuple[str, list[str]]]:
     """Paragraphs of one page from the vertical positions of the text lines: a gap larger than 1.4 times the smallest line gap of the page starts
     a new paragraph. A text layer without positions falls back to blank lines. A heuristic: columns and tables are not understood here."""
     fragments: list[tuple[float, str]] = []
@@ -49,7 +53,7 @@ def page_paragraphs(page) -> list[str]:
 
     plain = page.extract_text(visitor_text=visit) or ""
     if not fragments:
-        return _paragraphs(plain)
+        return [(p, [p]) for p in _paragraphs(plain)]
     lines: list[tuple[float, str]] = []
     for y, text in fragments:
         if lines and lines[-1][0] == y:
@@ -59,14 +63,13 @@ def page_paragraphs(page) -> list[str]:
             lines.append((y, text))
     gaps = [abs(lines[i - 1][0] - lines[i][0]) for i in range(1, len(lines))]
     base = min((g for g in gaps if g > 0), default=0.0)
-    paragraphs, current = [], [lines[0][1]]
+    groups: list[list[str]] = [[lines[0][1]]]
     for gap, (_y, text) in zip(gaps, lines[1:], strict=True):
         if base and gap > 1.4 * base:
-            paragraphs.append(" ".join(current))
-            current = []
-        current.append(text)
-    paragraphs.append(" ".join(current))
-    return [re.sub(r"\s+", " ", p).strip() for p in paragraphs if p.strip()]
+            groups.append([])
+        groups[-1].append(text)
+    clean = [[re.sub(r"\s+", " ", t).strip() for t in g if t.strip()] for g in groups]
+    return [(" ".join(g), g) for g in clean if g]
 
 
 def _has_images(page) -> bool:
@@ -98,11 +101,12 @@ def read_pages(data: bytes) -> tuple[list[dict], list[str]]:
             raise PdfUnsupported(f"more than {MAX_PAGES} pages")
         pages, chars = [], 0
         for number, page in enumerate(reader.pages, start=1):
-            paragraphs = page_paragraphs(page)
+            pairs = page_paragraph_lines(page)
+            paragraphs = [text for text, _ in pairs]
             chars += sum(len(p) for p in paragraphs)
             if chars > MAX_CHARS:
                 raise PdfUnsupported("more text than the limit allows")
-            pages.append({"page": number, "paragraphs": paragraphs, "has_images": _has_images(page)})
+            pages.append({"page": number, "paragraphs": paragraphs, "lines": [ln for _, ln in pairs], "has_images": _has_images(page)})
     except PdfUnsupported:
         raise
     except (PyPdfError, ValueError, KeyError, TypeError, AttributeError, RecursionError, OSError) as exc:

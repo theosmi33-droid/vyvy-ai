@@ -261,7 +261,8 @@ def pdf_document(path: Path, data: bytes, locale: str) -> dict:
     needs_ocr: list[int] = []
     for page in pages:
         for k, text in enumerate(page["paragraphs"], start=1):
-            blocks.append(sc.block(f"p{page['page']}.{k}", "paragraph", sc.source(doc_id, page=page["page"], paragraph=k), text=text))
+            blocks.append(sc.block(f"p{page['page']}.{k}", "paragraph", sc.source(doc_id, page=page["page"], paragraph=k), text=text,
+                                   lines=page["lines"][k - 1]))
         if not page["paragraphs"] and page["has_images"]:
             needs_ocr.append(page["page"])
             blocks.append(sc.block(f"p{page['page']}.img", "image", sc.source(doc_id, page=page["page"]), needs_ocr=True))
