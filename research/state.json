@@ -1,30 +1,30 @@
 {
  "schema": 1,
- "rev": 46,
+ "rev": 47,
  "mode": "auto",
  "champion": {
-  "label": "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m",
+  "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
   "exp": "EXP-101",
-  "run": "47305735021",
-  "measured_at": "2026-12-04T09:28:06Z",
-  "accuracy": 0.7959,
-  "n": 245,
-  "correct": 195,
+  "run": "47327565406",
+  "measured_at": "2026-12-04T11:51:15Z",
+  "accuracy": 0.8107,
+  "n": 280,
+  "correct": 227,
   "size_mb": 2047.1,
-  "peak_gb": 4.32,
-  "data_sha256": "5c81acc12c2d0fc78f5777b339cb9356f8c74796d89ea1a32484abd9dd50190f",
-  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "peak_gb": 3.67,
+  "data_sha256": "2b7879e607ca079e884912949400de9c14d73baeeef6b6525130d06bae423d92",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
   "runtime": "next",
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
  "active": {
-  "task": "T-313-v2-ministral-3b-q4km",
-  "lease": "2c792fc1fb4c",
-  "kind": "cpu_bench",
-  "attempt": 1,
-  "claimed_at": "2026-12-04T11:41:59Z",
-  "expires_at": "2026-12-04T14:01:59Z",
+  "task": "T-310-micromoe-smoke-distill",
+  "lease": "bc061fa4d130",
+  "kind": "cpu_tool",
+  "attempt": 2,
+  "claimed_at": "2026-12-04T11:51:45Z",
+  "expires_at": "2026-12-04T12:41:45Z",
   "run_id": null
  },
  "tasks": {
@@ -363,12 +363,12 @@
    "not_before": null
   },
   "T-310-micromoe-smoke-distill": {
-   "status": "retry",
+   "status": "active",
    "attempts": 1,
    "last_error": "run 47326117695 ended failure",
    "run_id": "47326117695",
    "result": null,
-   "reason": "waits until 2026-12-04T11:46:31Z (retry)",
+   "reason": null,
    "not_before": "2026-12-04T11:46:31Z"
   },
   "T-311-micromoe-gguf-parity-pinned": {
@@ -394,11 +394,13 @@
    "not_before": null
   },
   "T-313-v2-ministral-3b-q4km": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47327565406",
+   "result": [
+    "EXP-101_v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m_47327565406.json"
+   ],
    "reason": null,
    "not_before": null
   },
@@ -486,33 +488,33 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 699.9903841666667,
+  "used": 709.7523548166666,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T11:41:59Z",
+  "checked_at": "2026-12-04T11:51:45Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T11:41:59Z",
- "last_heartbeat_commit": "2026-12-04T11:41:59Z",
+ "last_heartbeat": "2026-12-04T11:51:45Z",
+ "last_heartbeat_commit": "2026-12-04T11:51:45Z",
  "last_benchmark": {
-  "task": "T-312-micromoe-gguf-parity-next",
-  "run": "47326761165",
-  "at": "2026-12-04T11:41:59Z",
+  "task": "T-313-v2-ministral-3b-q4km",
+  "run": "47327565406",
+  "at": "2026-12-04T11:51:45Z",
   "labels": [
-   "micromoe-gguf-parity-next"
+   "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "2f84421313a1ec1068bd70222766af06eddf519e7918f9bf17123cd1a4b994f2",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "01970774f60726949a874acabcde91ad7484ddb3"
+  "code_commit": "63536ab3000f26d19f49810a82a2bc95d789b087"
  },
  "next_task": "T-111-selftest-gpu-reserve",
  "resume": {
-  "task": "T-313-v2-ministral-3b-q4km",
+  "task": "T-310-micromoe-smoke-distill",
   "reason": "claimed",
-  "at": "2026-12-04T11:41:59Z"
+  "at": "2026-12-04T11:51:45Z"
  },
  "last_error": {
   "task": "T-310-micromoe-smoke-distill",
@@ -582,6 +584,26 @@
     "is_product_release": false
    },
    "new": "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m"
+  },
+  {
+   "event": "champion_replaced",
+   "old": {
+    "label": "ministral-3b-rtnext-ministral-3-3b-instruct-2512-q4_k_m",
+    "exp": "EXP-101",
+    "run": "47305735021",
+    "measured_at": "2026-12-04T09:28:06Z",
+    "accuracy": 0.7959,
+    "n": 245,
+    "correct": 195,
+    "size_mb": 2047.1,
+    "peak_gb": 4.32,
+    "data_sha256": "5c81acc12c2d0fc78f5777b339cb9356f8c74796d89ea1a32484abd9dd50190f",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "runtime": "next",
+    "llama_cpp_python": "0.3.38",
+    "is_product_release": false
+   },
+   "new": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m"
   }
  ],
  "tasks_blocked": {
@@ -596,18 +618,18 @@
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 400.0096158333333,
-   "checked": "2026-12-04T11:41:59Z"
+   "free_min": 390.24764518333336,
+   "checked": "2026-12-04T11:51:45Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T11:41:59Z"
+   "checked": "2026-12-04T11:51:45Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T11:41:59Z"
+   "checked": "2026-12-04T11:51:45Z"
   }
  },
  "notebooks": [],
