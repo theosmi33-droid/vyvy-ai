@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 70,
+ "rev": 71,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,13 +19,13 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-327-cache-parity-qwen2.5-1.5b-pinned",
-  "lease": "f552e9d970f0",
-  "kind": "cpu_bench",
+  "task": "T-329-micromoe-smoke-profile",
+  "lease": "304536428bf5",
+  "kind": "cpu_tool",
   "attempt": 1,
-  "claimed_at": "2026-12-04T16:51:21Z",
-  "expires_at": "2026-12-04T18:11:21Z",
-  "run_id": "47380627720"
+  "claimed_at": "2026-12-04T17:02:50Z",
+  "expires_at": "2026-12-04T17:52:50Z",
+  "run_id": null
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
@@ -570,16 +570,19 @@
    "failure_class": null
   },
   "T-327-cache-parity-qwen2.5-1.5b-pinned": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
    "run_id": "47380627720",
-   "result": null,
+   "result": [
+    "EXP-014_cache-parity-qwen1.5b-pinned-qwen2.5-1.5b-instruct-q6_k_47380627720.json"
+   ],
    "reason": null,
-   "not_before": null
+   "not_before": null,
+   "failure_class": null
   },
   "T-329-micromoe-smoke-profile": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -610,31 +613,31 @@
   "total": 1800.0,
   "used": 960.8209,
   "refresh": "2026-12-05T00:00:00",
-  "checked_at": "2026-12-04T16:53:22Z",
+  "checked_at": "2026-12-04T17:02:50Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-04T16:53:22Z",
- "last_heartbeat_commit": "2026-12-04T16:53:22Z",
+ "last_heartbeat": "2026-12-04T17:02:50Z",
+ "last_heartbeat_commit": "2026-12-04T17:02:50Z",
  "last_benchmark": {
-  "task": "T-324-micromoe-smoke-distill-fixedloss",
-  "run": "47379869576",
-  "at": "2026-12-04T16:51:21Z",
+  "task": "T-327-cache-parity-qwen2.5-1.5b-pinned",
+  "run": "47380627720",
+  "at": "2026-12-04T17:02:50Z",
   "labels": [
-   "micromoe-smoke-distill-fixedloss"
+   "cache-parity-qwen1.5b-pinned-qwen2.5-1.5b-instruct-q6_k"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "81505eed8d32d919caa9e9b86912ba41f083f7ea19217ee54b4b79d1f758d6da",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "8d7c324109a81bd9bded07b5371199f4c655b481"
+  "code_commit": "b49aee1532c36791078879f3c46f8dee9bad90b8"
  },
- "next_task": null,
+ "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-327-cache-parity-qwen2.5-1.5b-pinned",
+  "task": "T-329-micromoe-smoke-profile",
   "reason": "claimed",
-  "at": "2026-12-04T16:51:21Z"
+  "at": "2026-12-04T17:02:50Z"
  },
  "last_error": {
   "task": "T-101-apertus-8b",
@@ -751,17 +754,17 @@
   "kaggle": {
    "available": "busy",
    "free_min": 139.17909999999995,
-   "checked": "2026-12-04T16:51:21Z"
+   "checked": "2026-12-04T17:02:50Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-04T16:51:21Z"
+   "checked": "2026-12-04T17:02:50Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-04T16:51:21Z"
+   "checked": "2026-12-04T17:02:50Z"
   }
  },
  "notebooks": [
