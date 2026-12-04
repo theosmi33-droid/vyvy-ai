@@ -1,0 +1,891 @@
+{
+ "experiment": "EXP-101",
+ "label": "modes-qwen1.5b-qwen2.5-1.5b-instruct-q6_k",
+ "kind": "decision rules compared on one model and one question set (cloud runner)",
+ "measured_at": "2026-12-04T13:27:57Z",
+ "workflow_run": "47333094257",
+ "data_sha256": "2b7879e607ca079e884912949400de9c14d73baeeef6b6525130d06bae423d92",
+ "n": 120,
+ "model_file": "qwen2.5-1.5b-instruct-q6_k.gguf",
+ "llama_cpp_python": "0.3.16",
+ "accuracy": {
+  "trie": 0.5917,
+  "sum": 0.6,
+  "mean": 0.3833
+ },
+ "agreement": {
+  "trie=sum": 0.7833,
+  "trie=mean": 0.4583,
+  "sum=mean": 0.5167
+ },
+ "by_expected_token_length": {
+  "2": {
+   "n": 17,
+   "trie": 0.294,
+   "sum": 0.176,
+   "mean": 0.0
+  },
+  "3": {
+   "n": 64,
+   "trie": 0.609,
+   "sum": 0.594,
+   "mean": 0.375
+  },
+  "4": {
+   "n": 34,
+   "trie": 0.676,
+   "sum": 0.765,
+   "mean": 0.5
+  },
+  "6": {
+   "n": 5,
+   "trie": 0.8,
+   "sum": 1.0,
+   "mean": 1.0
+  }
+ },
+ "seconds": 4114.4,
+ "note": "the trie rule is the one every earlier result file reports; sum and mean are the alternatives discussed in research/ROADMAP.md",
+ "predictions": [
+  {
+   "id": "c2d-0001",
+   "expected": "appointments_search",
+   "trie": "appointments_search",
+   "sum": "appointments_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0003",
+   "expected": "appointments_search",
+   "trie": "appointments_search",
+   "sum": "appointments_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0005",
+   "expected": "appointments_search",
+   "trie": "appointments_search",
+   "sum": "appointments_search",
+   "mean": "appointments_search"
+  },
+  {
+   "id": "c2d-0008",
+   "expected": "appointments_search",
+   "trie": "appointments_search",
+   "sum": "appointments_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0010",
+   "expected": "appointments_search",
+   "trie": "appointments_search",
+   "sum": "appointments_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0012",
+   "expected": "appointments_today",
+   "trie": "appointments_today",
+   "sum": "appointments_today",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0015",
+   "expected": "appointments_today",
+   "trie": "appointments_search",
+   "sum": "appointments_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0017",
+   "expected": "appointments_today",
+   "trie": "appointments_today",
+   "sum": "appointments_today",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0019",
+   "expected": "appointments_today",
+   "trie": "appointments_search",
+   "sum": "appointments_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0022",
+   "expected": "appointments_tomorrow",
+   "trie": "appointments_tomorrow",
+   "sum": "appointments_tomorrow",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0024",
+   "expected": "complete_goal",
+   "trie": "complete_goal",
+   "sum": "complete_goal",
+   "mean": "complete_goal"
+  },
+  {
+   "id": "c2d-0026",
+   "expected": "complete_goal",
+   "trie": "complete_goal",
+   "sum": "complete_goal",
+   "mean": "complete_goal"
+  },
+  {
+   "id": "c2d-0029",
+   "expected": "complete_goal",
+   "trie": "create_project",
+   "sum": "create_project",
+   "mean": "reschedule_task"
+  },
+  {
+   "id": "c2d-0031",
+   "expected": "complete_goal",
+   "trie": "complete_goal",
+   "sum": "create_goal",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0033",
+   "expected": "complete_task",
+   "trie": "complete_task",
+   "sum": "complete_task",
+   "mean": "tasks_overdue"
+  },
+  {
+   "id": "c2d-0036",
+   "expected": "complete_task",
+   "trie": "complete_task",
+   "sum": "complete_task",
+   "mean": "tasks_overdue"
+  },
+  {
+   "id": "c2d-0038",
+   "expected": "complete_task",
+   "trie": "complete_task",
+   "sum": "complete_task",
+   "mean": "tasks_overdue"
+  },
+  {
+   "id": "c2d-0040",
+   "expected": "complete_task",
+   "trie": "complete_task",
+   "sum": "complete_task",
+   "mean": "complete_task"
+  },
+  {
+   "id": "c2d-0043",
+   "expected": "create_appointment",
+   "trie": "create_appointment",
+   "sum": "create_appointment",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0045",
+   "expected": "create_appointment",
+   "trie": "create_appointment",
+   "sum": "create_appointment",
+   "mean": "create_appointment"
+  },
+  {
+   "id": "c2d-0047",
+   "expected": "create_appointment",
+   "trie": "create_appointment",
+   "sum": "create_appointment",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0050",
+   "expected": "create_appointment",
+   "trie": "create_appointment",
+   "sum": "create_appointment",
+   "mean": "create_appointment"
+  },
+  {
+   "id": "c2d-0052",
+   "expected": "create_appointment",
+   "trie": "appointments_tomorrow",
+   "sum": "appointments_tomorrow",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0054",
+   "expected": "create_goal",
+   "trie": "create_goal",
+   "sum": "create_goal",
+   "mean": "create_goal"
+  },
+  {
+   "id": "c2d-0057",
+   "expected": "create_goal",
+   "trie": "create_goal",
+   "sum": "create_goal",
+   "mean": "create_goal"
+  },
+  {
+   "id": "c2d-0059",
+   "expected": "create_goal",
+   "trie": "create_goal",
+   "sum": "create_goal",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0061",
+   "expected": "create_goal",
+   "trie": "create_goal",
+   "sum": "create_goal",
+   "mean": "create_goal"
+  },
+  {
+   "id": "c2d-0064",
+   "expected": "create_project",
+   "trie": "create_project",
+   "sum": "create_project",
+   "mean": "create_project"
+  },
+  {
+   "id": "c2d-0066",
+   "expected": "create_project",
+   "trie": "create_project",
+   "sum": "create_project",
+   "mean": "create_project"
+  },
+  {
+   "id": "c2d-0068",
+   "expected": "create_project",
+   "trie": "create_project",
+   "sum": "create_project",
+   "mean": "create_project"
+  },
+  {
+   "id": "c2d-0071",
+   "expected": "create_project",
+   "trie": "create_project",
+   "sum": "create_project",
+   "mean": "create_project"
+  },
+  {
+   "id": "c2d-0073",
+   "expected": "create_task",
+   "trie": "create_task",
+   "sum": "create_task",
+   "mean": "create_task"
+  },
+  {
+   "id": "c2d-0075",
+   "expected": "create_task",
+   "trie": "write_email",
+   "sum": "write_email",
+   "mean": "write_email"
+  },
+  {
+   "id": "c2d-0078",
+   "expected": "create_task",
+   "trie": "create_task",
+   "sum": "create_task",
+   "mean": "create_task"
+  },
+  {
+   "id": "c2d-0080",
+   "expected": "create_task",
+   "trie": "create_task",
+   "sum": "create_task",
+   "mean": "create_task"
+  },
+  {
+   "id": "c2d-0082",
+   "expected": "create_task",
+   "trie": "create_task",
+   "sum": "create_task",
+   "mean": "create_task"
+  },
+  {
+   "id": "c2d-0085",
+   "expected": "delete_task",
+   "trie": "delete_task",
+   "sum": "tasks_overdue",
+   "mean": "tasks_overdue"
+  },
+  {
+   "id": "c2d-0087",
+   "expected": "delete_task",
+   "trie": "create_task",
+   "sum": "create_task",
+   "mean": "reschedule_task"
+  },
+  {
+   "id": "c2d-0089",
+   "expected": "delete_task",
+   "trie": "complete_task",
+   "sum": "complete_task",
+   "mean": "tasks_overdue"
+  },
+  {
+   "id": "c2d-0092",
+   "expected": "delete_task",
+   "trie": "create_task",
+   "sum": "tasks_overdue",
+   "mean": "tasks_overdue"
+  },
+  {
+   "id": "c2d-0094",
+   "expected": "draft_reply",
+   "trie": "write_email",
+   "sum": "write_email",
+   "mean": "write_email"
+  },
+  {
+   "id": "c2d-0096",
+   "expected": "draft_reply",
+   "trie": "write_email",
+   "sum": "write_email",
+   "mean": "write_email"
+  },
+  {
+   "id": "c2d-0099",
+   "expected": "draft_reply",
+   "trie": "draft_reply",
+   "sum": "draft_reply",
+   "mean": "draft_reply"
+  },
+  {
+   "id": "c2d-0101",
+   "expected": "draft_reply",
+   "trie": "draft_reply",
+   "sum": "draft_reply",
+   "mean": "draft_reply"
+  },
+  {
+   "id": "c2d-0103",
+   "expected": "draft_reply",
+   "trie": "draft_reply",
+   "sum": "draft_reply",
+   "mean": "draft_reply"
+  },
+  {
+   "id": "c2d-0106",
+   "expected": "email_thread_summary",
+   "trie": "email_thread_summary",
+   "sum": "email_thread_summary",
+   "mean": "email_thread_summary"
+  },
+  {
+   "id": "c2d-0108",
+   "expected": "email_thread_summary",
+   "trie": "email_thread_summary",
+   "sum": "email_thread_summary",
+   "mean": "email_thread_summary"
+  },
+  {
+   "id": "c2d-0110",
+   "expected": "email_thread_summary",
+   "trie": "appointments_today",
+   "sum": "appointments_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0113",
+   "expected": "email_thread_summary",
+   "trie": "email_thread_summary",
+   "sum": "email_thread_summary",
+   "mean": "email_thread_summary"
+  },
+  {
+   "id": "c2d-0115",
+   "expected": "emails_search",
+   "trie": "draft_reply",
+   "sum": "draft_reply",
+   "mean": "create_appointment"
+  },
+  {
+   "id": "c2d-0117",
+   "expected": "emails_search",
+   "trie": "email_thread_summary",
+   "sum": "draft_reply",
+   "mean": "email_thread_summary"
+  },
+  {
+   "id": "c2d-0120",
+   "expected": "emails_search",
+   "trie": "email_thread_summary",
+   "sum": "emails_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0122",
+   "expected": "emails_search",
+   "trie": "email_thread_summary",
+   "sum": "emails_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0124",
+   "expected": "emails_unread",
+   "trie": "unknown",
+   "sum": "emails_unread",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0127",
+   "expected": "emails_unread",
+   "trie": "create_appointment",
+   "sum": "create_appointment",
+   "mean": "create_appointment"
+  },
+  {
+   "id": "c2d-0129",
+   "expected": "help_lookup",
+   "trie": "appointments_search",
+   "sum": "appointments_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0131",
+   "expected": "help_lookup",
+   "trie": "reschedule_task",
+   "sum": "reschedule_task",
+   "mean": "reschedule_task"
+  },
+  {
+   "id": "c2d-0134",
+   "expected": "help_lookup",
+   "trie": "delete_task",
+   "sum": "delete_task",
+   "mean": "delete_task"
+  },
+  {
+   "id": "c2d-0136",
+   "expected": "help_lookup",
+   "trie": "tasks_search",
+   "sum": "appointments_search",
+   "mean": "appointments_search"
+  },
+  {
+   "id": "c2d-0138",
+   "expected": "help_lookup",
+   "trie": "tasks_search",
+   "sum": "tasks_overdue",
+   "mean": "tasks_overdue"
+  },
+  {
+   "id": "c2d-0141",
+   "expected": "reschedule_task",
+   "trie": "reschedule_task",
+   "sum": "reschedule_task",
+   "mean": "reschedule_task"
+  },
+  {
+   "id": "c2d-0143",
+   "expected": "reschedule_task",
+   "trie": "reschedule_task",
+   "sum": "reschedule_task",
+   "mean": "reschedule_task"
+  },
+  {
+   "id": "c2d-0145",
+   "expected": "reschedule_task",
+   "trie": "create_task",
+   "sum": "create_task",
+   "mean": "create_appointment"
+  },
+  {
+   "id": "c2d-0148",
+   "expected": "reschedule_task",
+   "trie": "create_appointment",
+   "sum": "create_appointment",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0150",
+   "expected": "start_timer",
+   "trie": "create_appointment",
+   "sum": "tasks_overdue",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0152",
+   "expected": "start_timer",
+   "trie": "create_appointment",
+   "sum": "start_timer",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0155",
+   "expected": "start_timer",
+   "trie": "create_project",
+   "sum": "create_project",
+   "mean": "create_appointment"
+  },
+  {
+   "id": "c2d-0157",
+   "expected": "start_timer",
+   "trie": "start_timer",
+   "sum": "start_timer",
+   "mean": "create_appointment"
+  },
+  {
+   "id": "c2d-0159",
+   "expected": "stop_timer",
+   "trie": "unknown",
+   "sum": "tasks_overdue",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0162",
+   "expected": "stop_timer",
+   "trie": "complete_goal",
+   "sum": "complete_goal",
+   "mean": "reschedule_task"
+  },
+  {
+   "id": "c2d-0164",
+   "expected": "stop_timer",
+   "trie": "reschedule_task",
+   "sum": "reschedule_task",
+   "mean": "reschedule_task"
+  },
+  {
+   "id": "c2d-0166",
+   "expected": "stop_timer",
+   "trie": "appointments_tomorrow",
+   "sum": "tasks_overdue",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0169",
+   "expected": "tasks_open",
+   "trie": "tasks_open",
+   "sum": "tasks_open",
+   "mean": "tasks_open"
+  },
+  {
+   "id": "c2d-0171",
+   "expected": "tasks_open",
+   "trie": "tasks_open",
+   "sum": "tasks_overdue",
+   "mean": "tasks_overdue"
+  },
+  {
+   "id": "c2d-0173",
+   "expected": "tasks_overdue",
+   "trie": "tasks_overdue",
+   "sum": "tasks_overdue",
+   "mean": "tasks_overdue"
+  },
+  {
+   "id": "c2d-0176",
+   "expected": "tasks_search",
+   "trie": "tasks_search",
+   "sum": "tasks_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0178",
+   "expected": "tasks_search",
+   "trie": "create_task",
+   "sum": "create_task",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0180",
+   "expected": "tasks_search",
+   "trie": "tasks_search",
+   "sum": "tasks_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0183",
+   "expected": "tasks_search",
+   "trie": "tasks_search",
+   "sum": "tasks_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0185",
+   "expected": "tasks_search",
+   "trie": "tasks_overdue",
+   "sum": "tasks_overdue",
+   "mean": "tasks_overdue"
+  },
+  {
+   "id": "c2d-0187",
+   "expected": "unknown",
+   "trie": "unknown",
+   "sum": "unknown",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0190",
+   "expected": "unknown",
+   "trie": "appointments_tomorrow",
+   "sum": "appointments_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0192",
+   "expected": "unknown",
+   "trie": "email_thread_summary",
+   "sum": "web_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0194",
+   "expected": "unknown",
+   "trie": "tasks_open",
+   "sum": "tasks_open",
+   "mean": "tasks_overdue"
+  },
+  {
+   "id": "c2d-0197",
+   "expected": "unknown",
+   "trie": "appointments_search",
+   "sum": "appointments_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0199",
+   "expected": "unknown",
+   "trie": "unknown",
+   "sum": "appointments_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0201",
+   "expected": "unknown",
+   "trie": "appointments_search",
+   "sum": "appointments_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0204",
+   "expected": "unknown",
+   "trie": "unknown",
+   "sum": "unknown",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0206",
+   "expected": "unknown",
+   "trie": "tasks_search",
+   "sum": "tasks_overdue",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0208",
+   "expected": "unknown",
+   "trie": "write_email",
+   "sum": "write_email",
+   "mean": "create_appointment"
+  },
+  {
+   "id": "c2d-0211",
+   "expected": "unknown",
+   "trie": "unknown",
+   "sum": "unknown",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0213",
+   "expected": "unknown",
+   "trie": "web_search",
+   "sum": "web_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0215",
+   "expected": "unknown",
+   "trie": "email_thread_summary",
+   "sum": "emails_unread",
+   "mean": "emails_unread"
+  },
+  {
+   "id": "c2d-0218",
+   "expected": "unknown",
+   "trie": "web_search",
+   "sum": "reschedule_task",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0220",
+   "expected": "unknown",
+   "trie": "appointments_search",
+   "sum": "appointments_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0222",
+   "expected": "unknown",
+   "trie": "tasks_overdue",
+   "sum": "tasks_overdue",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0225",
+   "expected": "unknown",
+   "trie": "unknown",
+   "sum": "tasks_overdue",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0227",
+   "expected": "web_search",
+   "trie": "web_search",
+   "sum": "web_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0229",
+   "expected": "web_search",
+   "trie": "web_search",
+   "sum": "web_search",
+   "mean": "create_appointment"
+  },
+  {
+   "id": "c2d-0232",
+   "expected": "web_search",
+   "trie": "web_search",
+   "sum": "web_search",
+   "mean": "web_search"
+  },
+  {
+   "id": "c2d-0234",
+   "expected": "web_search",
+   "trie": "web_search",
+   "sum": "web_search",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0236",
+   "expected": "write_email",
+   "trie": "write_email",
+   "sum": "write_email",
+   "mean": "write_email"
+  },
+  {
+   "id": "c2d-0239",
+   "expected": "write_email",
+   "trie": "write_email",
+   "sum": "write_email",
+   "mean": "write_email"
+  },
+  {
+   "id": "c2d-0241",
+   "expected": "write_email",
+   "trie": "write_email",
+   "sum": "write_email",
+   "mean": "write_email"
+  },
+  {
+   "id": "c2d-0243",
+   "expected": "write_email",
+   "trie": "write_email",
+   "sum": "write_email",
+   "mean": "write_email"
+  },
+  {
+   "id": "c2d-0246",
+   "expected": "appointments_tomorrow",
+   "trie": "appointments_tomorrow",
+   "sum": "appointments_tomorrow",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0248",
+   "expected": "appointments_tomorrow",
+   "trie": "appointments_tomorrow",
+   "sum": "appointments_tomorrow",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0250",
+   "expected": "appointments_tomorrow",
+   "trie": "appointments_today",
+   "sum": "appointments_tomorrow",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0253",
+   "expected": "appointments_tomorrow",
+   "trie": "appointments_tomorrow",
+   "sum": "appointments_tomorrow",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0255",
+   "expected": "daily_agenda",
+   "trie": "daily_agenda",
+   "sum": "daily_agenda",
+   "mean": "daily_agenda"
+  },
+  {
+   "id": "c2d-0257",
+   "expected": "daily_agenda",
+   "trie": "daily_agenda",
+   "sum": "daily_agenda",
+   "mean": "daily_agenda"
+  },
+  {
+   "id": "c2d-0260",
+   "expected": "daily_agenda",
+   "trie": "appointments_today",
+   "sum": "appointments_today",
+   "mean": "appointments_tomorrow"
+  },
+  {
+   "id": "c2d-0262",
+   "expected": "daily_agenda",
+   "trie": "daily_agenda",
+   "sum": "daily_agenda",
+   "mean": "daily_agenda"
+  },
+  {
+   "id": "c2d-0264",
+   "expected": "emails_unread",
+   "trie": "emails_unread",
+   "sum": "emails_unread",
+   "mean": "emails_unread"
+  },
+  {
+   "id": "c2d-0267",
+   "expected": "emails_unread",
+   "trie": "emails_search",
+   "sum": "emails_unread",
+   "mean": "emails_unread"
+  },
+  {
+   "id": "c2d-0269",
+   "expected": "tasks_open",
+   "trie": "tasks_open",
+   "sum": "tasks_overdue",
+   "mean": "tasks_overdue"
+  },
+  {
+   "id": "c2d-0271",
+   "expected": "tasks_open",
+   "trie": "tasks_open",
+   "sum": "tasks_open",
+   "mean": "tasks_open"
+  },
+  {
+   "id": "c2d-0274",
+   "expected": "tasks_overdue",
+   "trie": "tasks_overdue",
+   "sum": "tasks_overdue",
+   "mean": "tasks_overdue"
+  },
+  {
+   "id": "c2d-0276",
+   "expected": "tasks_overdue",
+   "trie": "tasks_overdue",
+   "sum": "tasks_overdue",
+   "mean": "tasks_overdue"
+  },
+  {
+   "id": "c2d-0278",
+   "expected": "tasks_overdue",
+   "trie": "create_task",
+   "sum": "tasks_overdue",
+   "mean": "tasks_overdue"
+  }
+ ]
+}
