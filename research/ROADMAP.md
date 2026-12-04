@@ -39,3 +39,7 @@ Nothing below is claimed beyond its status. Each module gets an interface, a tes
 
 Not measured and not claimed: 30 tokens per second on an office mini PC (cloud runners are not that device), any figure for the MicroMoE
 on CPU (llama.cpp has no loader for it; an own backend is the prerequisite), any quality of a multimodal component.
+
+## DACH mode (P8)
+
+`vsae/locale/dach.py`: deterministic checks of a finished German text for de-DE, de-AT and de-CH (language by stop words, Swiss 'ss' instead of 'ß', number style of the country, date and clock style, quotes from the source kept verbatim) and the formats to write numbers, money, dates and zone-aware times with. Tested with hand-written cases. It states no tax rate or legal rule: current figures come from a source with its date. Not built: enforcing these checks inside the answer loop, a check on mixed-language documents sentence by sentence, Austrian and Swiss business wording.
