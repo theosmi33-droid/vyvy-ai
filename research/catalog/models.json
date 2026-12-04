@@ -73,17 +73,23 @@
    ],
    "params_total_b": 0.27,
    "params_active_b": 0.27,
-   "hf_id": null,
+   "hf_id": "google/functiongemma-270m-it",
    "licence": {
-    "status": "unverified",
-    "source": null,
-    "commercial": null,
-    "derivatives": null,
-    "distillation_allowed": null,
-    "checked_on": null
+    "status": "verified_restricted",
+    "source": "https://ai.google.dev/gemma/terms (Gemma Terms of Use, last modified 1 April 2026); model card https://huggingface.co/google/functiongemma-270m-it (gated: manual)",
+    "commercial": "allowed under the Gemma Terms of Use and its prohibited-use policy; the terms travel with every copy",
+    "derivatives": "a model made by distillation or by training on Gemma outputs is a 'Model Derivative' (section 1.1 e) and falls under the same terms",
+    "distillation_allowed": "allowed, but the student is a Model Derivative bound to the Gemma terms: not a free choice for a product that must stay free of flow-down terms",
+    "checked_on": "2026-12-04"
    },
-   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
-   "note": "Gemma terms of use must be read before any integration"
+   "source_of_facts": "Gemma Terms of Use read on 2026-12-04; the original repository is gated (manual approval), a third-party GGUF copy (ggml-org/functiongemma-270m-it-GGUF, q8_0 and bf16) is public. Needs a human decision before it is a teacher or base",
+   "note": "Gemma terms of use must be read before any integration",
+   "gguf": {
+    "repo": "ggml-org/functiongemma-270m-it-GGUF",
+    "files": {
+     "Q8_0": "functiongemma-270m-it-q8_0.gguf"
+    }
+   }
   },
   {
    "id": "qwen3.5-0.8b",
@@ -93,17 +99,24 @@
    ],
    "params_total_b": 0.8,
    "params_active_b": 0.8,
-   "hf_id": null,
+   "hf_id": "Qwen/Qwen3.5-0.8B",
    "licence": {
-    "status": "unverified",
-    "source": null,
-    "commercial": null,
-    "derivatives": null,
-    "distillation_allowed": null,
-    "checked_on": null
+    "status": "verified_commercial_ok",
+    "source": "https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/main/LICENSE",
+    "commercial": "yes (Apache-2.0)",
+    "derivatives": "yes (Apache-2.0)",
+    "distillation_allowed": "the Apache-2.0 text has no clause on training with outputs; no restriction found",
+    "checked_on": "2026-12-04"
    },
-   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
-   "note": ""
+   "source_of_facts": "model card https://huggingface.co/Qwen/Qwen3.5-0.8B, licence tag read 2026-12-04; the LICENSE file of the repository is the Apache License 2.0 text (first lines read)",
+   "note": "",
+   "gguf": {
+    "repo": "unsloth/Qwen3.5-0.8B-GGUF",
+    "files": {
+     "Q4_K_M": "Qwen3.5-0.8B-Q4_K_M.gguf",
+     "Q8_0": "Qwen3.5-0.8B-Q8_0.gguf"
+    }
+   }
   },
   {
    "id": "lfm2.5-1.2b",
@@ -113,17 +126,24 @@
    ],
    "params_total_b": 1.2,
    "params_active_b": 1.2,
-   "hf_id": null,
+   "hf_id": "LiquidAI/LFM2.5-1.2B-Instruct",
    "licence": {
-    "status": "unverified",
-    "source": null,
-    "commercial": null,
-    "derivatives": null,
-    "distillation_allowed": null,
-    "checked_on": null
+    "status": "verified_restricted",
+    "source": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct/blob/main/LICENSE (licence name lfm1.0, tag 'other'); same LFM Open License v1.0 as LFM2.5-8B-A1B",
+    "commercial": "only while the user and every entity under common control stay below 10 million US dollars annual revenue (section 5)",
+    "derivatives": "yes, subject to the same threshold",
+    "distillation_allowed": "the licence text has no clause on outputs or on training other models",
+    "checked_on": "2026-12-04"
    },
-   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
-   "note": "LFM licence has a revenue limit according to the mission text; read the original"
+   "source_of_facts": "card header licence_name lfm1.0 and the LICENSE file of the repository read 2026-12-04; the terms are those already recorded for LFM2.5-8B-A1B (revenue threshold)",
+   "note": "LFM licence has a revenue limit according to the mission text; read the original",
+   "gguf": {
+    "repo": "LiquidAI/LFM2.5-1.2B-Instruct-GGUF",
+    "files": {
+     "Q4_K_M": "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
+     "Q8_0": "LFM2.5-1.2B-Instruct-Q8_0.gguf"
+    }
+   }
   },
   {
    "id": "lfm2.5-8b-a1b",
@@ -155,17 +175,23 @@
    ],
    "params_total_b": null,
    "params_active_b": null,
-   "hf_id": null,
+   "hf_id": "microsoft/bitnet-b1.58-2B-4T",
    "licence": {
-    "status": "unverified",
-    "source": null,
-    "commercial": null,
-    "derivatives": null,
-    "distillation_allowed": null,
-    "checked_on": null
+    "status": "verified_commercial_ok",
+    "source": "https://huggingface.co/microsoft/bitnet-b1.58-2B-4T/blob/main/LICENSE",
+    "commercial": "yes (MIT)",
+    "derivatives": "yes (MIT)",
+    "distillation_allowed": "the MIT text has no clause on training with outputs; no restriction found",
+    "checked_on": "2026-12-04"
    },
-   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
-   "note": "model and bitnet.cpp are published; German quality unmeasured"
+   "source_of_facts": "LICENSE file of the repository is the MIT text (first lines read 2026-12-04). The published GGUF (ggml-model-i2_s.gguf) needs the bitnet.cpp kernels; whether llama.cpp as used here loads it is a measurement, not an assumption",
+   "note": "model and bitnet.cpp are published; German quality unmeasured",
+   "gguf": {
+    "repo": "microsoft/bitnet-b1.58-2B-4T-gguf",
+    "files": {
+     "i2_s": "ggml-model-i2_s.gguf"
+    }
+   }
   },
   {
    "id": "mistral-ministral",
@@ -176,17 +202,24 @@
    ],
    "params_total_b": null,
    "params_active_b": null,
-   "hf_id": null,
+   "hf_id": "mistralai/Ministral-3-3B-Instruct-2512",
    "licence": {
-    "status": "unverified",
-    "source": null,
-    "commercial": null,
-    "derivatives": null,
-    "distillation_allowed": null,
-    "checked_on": null
+    "status": "verified_commercial_ok",
+    "source": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512",
+    "commercial": "yes (Apache-2.0)",
+    "derivatives": "yes (Apache-2.0)",
+    "distillation_allowed": "the Apache-2.0 text has no clause on training with outputs; no restriction found",
+    "checked_on": "2026-12-04"
    },
-   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
-   "note": ""
+   "source_of_facts": "model card https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512, licence tag read 2026-12-04; the card's License section says Apache 2.0 (read in full). Only Ministral 3 3B is cleared; the older Ministral 8B 2410 carries the Mistral Research License ('other') and is NOT cleared",
+   "note": "",
+   "gguf": {
+    "repo": "unsloth/Ministral-3-3B-Instruct-2512-GGUF",
+    "files": {
+     "Q4_K_M": "Ministral-3-3B-Instruct-2512-Q4_K_M.gguf",
+     "Q8_0": null
+    }
+   }
   },
   {
    "id": "teuken",
@@ -218,17 +251,23 @@
    ],
    "params_total_b": null,
    "params_active_b": null,
-   "hf_id": null,
+   "hf_id": "swiss-ai/Apertus-8B-Instruct-2509",
    "licence": {
-    "status": "unverified",
-    "source": null,
-    "commercial": null,
-    "derivatives": null,
-    "distillation_allowed": null,
-    "checked_on": null
+    "status": "verified_commercial_ok",
+    "source": "https://huggingface.co/swiss-ai/Apertus-8B-Instruct-2509/blob/main/LICENSE.txt",
+    "commercial": "yes (Apache-2.0)",
+    "derivatives": "yes (Apache-2.0)",
+    "distillation_allowed": "the Apache-2.0 text has no clause on training with outputs; no restriction found",
+    "checked_on": "2026-12-04"
    },
-   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
-   "note": ""
+   "source_of_facts": "model card https://huggingface.co/swiss-ai/Apertus-8B-Instruct-2509, licence tag read 2026-12-04; LICENSE.txt in the repository is the Apache License 2.0 text (first lines read). The card shows a terms-of-use checkbox on the original repository; the quantised copy is fetched from an ungated third-party repository. Only the 8B instruct size is cleared; no sub-1B Apertus was found on the Hub on this date",
+   "note": "",
+   "gguf": {
+    "repo": "unsloth/Apertus-8B-Instruct-2509-GGUF",
+    "files": {
+     "Q4_K_M": "Apertus-8B-Instruct-2509-Q4_K_M.gguf"
+    }
+   }
   },
   {
    "id": "eurollm",
@@ -239,17 +278,24 @@
    ],
    "params_total_b": null,
    "params_active_b": null,
-   "hf_id": null,
+   "hf_id": "utter-project/EuroLLM-1.7B-Instruct",
    "licence": {
-    "status": "unverified",
-    "source": null,
-    "commercial": null,
-    "derivatives": null,
-    "distillation_allowed": null,
-    "checked_on": null
+    "status": "verified_commercial_ok",
+    "source": "https://huggingface.co/utter-project/EuroLLM-1.7B-Instruct",
+    "commercial": "yes (Apache-2.0)",
+    "derivatives": "yes (Apache-2.0)",
+    "distillation_allowed": "the Apache-2.0 text has no clause on training with outputs; no restriction found",
+    "checked_on": "2026-12-04"
    },
-   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
-   "note": ""
+   "source_of_facts": "model card https://huggingface.co/utter-project/EuroLLM-1.7B-Instruct, licence tag read 2026-12-04; card says 'License: Apache License 2.0'; the repository has no LICENSE file, so the canonical Apache-2.0 text applies by the card's statement. Only the 1.7B size is cleared here; 9B and 22B are separate repositories and stay unverified",
+   "note": "",
+   "gguf": {
+    "repo": "mradermacher/EuroLLM-1.7B-Instruct-GGUF",
+    "files": {
+     "Q4_K_M": "EuroLLM-1.7B-Instruct.Q4_K_M.gguf",
+     "Q8_0": "EuroLLM-1.7B-Instruct.Q8_0.gguf"
+    }
+   }
   },
   {
    "id": "occiglot",
@@ -339,17 +385,24 @@
    ],
    "params_total_b": 3.0,
    "params_active_b": 3.0,
-   "hf_id": null,
+   "hf_id": "HuggingFaceTB/SmolLM3-3B",
    "licence": {
-    "status": "unverified",
-    "source": null,
-    "commercial": null,
-    "derivatives": null,
-    "distillation_allowed": null,
-    "checked_on": null
+    "status": "verified_commercial_ok",
+    "source": "https://huggingface.co/HuggingFaceTB/SmolLM3-3B",
+    "commercial": "yes (Apache-2.0)",
+    "derivatives": "yes (Apache-2.0)",
+    "distillation_allowed": "the Apache-2.0 text has no clause on training with outputs; no restriction found",
+    "checked_on": "2026-12-04"
    },
-   "source_of_facts": "user mission text of 03.12.2026 or repository; not yet checked against the model card",
-   "note": ""
+   "source_of_facts": "model card https://huggingface.co/HuggingFaceTB/SmolLM3-3B, licence tag read 2026-12-04; licence tag apache-2.0 in the card header; no LICENSE file in the repository (canonical text by the card's statement). Only SmolLM3-3B is cleared; the older SmolLM sizes are separate repositories",
+   "note": "",
+   "gguf": {
+    "repo": "ggml-org/SmolLM3-3B-GGUF",
+    "files": {
+     "Q4_K_M": "SmolLM3-Q4_K_M.gguf",
+     "Q8_0": "SmolLM3-Q8_0.gguf"
+    }
+   }
   },
   {
    "id": "olmoe",
