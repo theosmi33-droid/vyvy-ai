@@ -1,0 +1,167 @@
+{
+ "experiment": "EXP-007",
+ "label": "micromoe-selftest",
+ "kind": "self-test of the MicroMoE code on a tiny random decoder (CPU); no language measurement",
+ "measured_at": "2026-12-04T09:17:41Z",
+ "workflow_run": "47305027145",
+ "decision": null,
+ "speed": null,
+ "torch": "2.9.1+cpu",
+ "all_passed": false,
+ "checks": [
+  {
+   "kind": "full",
+   "preserve_max_abs_diff": 1.4901161193847656e-07,
+   "topk_distinct": true,
+   "gates_sum_max_err": 1.1920928955078125e-07,
+   "aux_loss": 1.0261,
+   "router_grad": 0.00079,
+   "expert_grad": 0.103026,
+   "base_grad": 0.0,
+   "loss_initial": 4.8565,
+   "loss_final": 3.9506,
+   "epochs_run": 6,
+   "frozen_unchanged": true,
+   "routing": {
+    "0": {
+     "share": [
+      0.2708,
+      0.25,
+      0.25,
+      0.2292
+     ],
+     "entropy_ratio": 0.9988,
+     "dead": 0
+    },
+    "1": {
+     "share": [
+      0.3333,
+      0.1875,
+      0.2708,
+      0.2083
+     ],
+     "entropy_ratio": 0.9815,
+     "dead": 0
+    },
+    "2": {
+     "share": [
+      0.2708,
+      0.1875,
+      0.3333,
+      0.2083
+     ],
+     "entropy_ratio": 0.9815,
+     "dead": 0
+    },
+    "3": {
+     "share": [
+      0.2292,
+      0.2917,
+      0.2917,
+      0.1875
+     ],
+     "entropy_ratio": 0.9885,
+     "dead": 0
+    }
+   },
+   "shares_sum_to_one": true,
+   "parameters": {
+    "total": 460864,
+    "active": 264256,
+    "moe_layers": 4,
+    "experts": 4,
+    "topk": 2,
+    "router_params": 1024,
+    "trainable": 394240
+   },
+   "roundtrip_max_abs_diff": 0.0,
+   "saved_bytes": 1582928,
+   "pass": {
+    "preserve": true,
+    "routing": true,
+    "grads": true,
+    "learn": true,
+    "frozen": true,
+    "roundtrip": true,
+    "stats": true
+   }
+  },
+  {
+   "kind": "delta",
+   "preserve_max_abs_diff": 0.0,
+   "topk_distinct": true,
+   "gates_sum_max_err": 1.1920928955078125e-07,
+   "aux_loss": 1.0261,
+   "router_grad": 0.00079,
+   "expert_grad": 0.043741,
+   "base_grad": 0.0,
+   "loss_initial": 4.8565,
+   "loss_final": 4.6982,
+   "epochs_run": 6,
+   "frozen_unchanged": true,
+   "routing": {
+    "0": {
+     "share": [
+      0.2292,
+      0.1875,
+      0.375,
+      0.2083
+     ],
+     "entropy_ratio": 0.971,
+     "dead": 0
+    },
+    "1": {
+     "share": [
+      0.3333,
+      0.2917,
+      0.25,
+      0.125
+     ],
+     "entropy_ratio": 0.9609,
+     "dead": 0
+    },
+    "2": {
+     "share": [
+      0.1875,
+      0.2708,
+      0.3125,
+      0.2292
+     ],
+     "entropy_ratio": 0.9874,
+     "dead": 0
+    },
+    "3": {
+     "share": [
+      0.1875,
+      0.2917,
+      0.2292,
+      0.2917
+     ],
+     "entropy_ratio": 0.9885,
+     "dead": 0
+    }
+   },
+   "shares_sum_to_one": true,
+   "parameters": {
+    "total": 190528,
+    "active": 178240,
+    "moe_layers": 4,
+    "experts": 4,
+    "topk": 2,
+    "router_params": 1024,
+    "trainable": 25600
+   },
+   "roundtrip_max_abs_diff": 0.0,
+   "saved_bytes": 103472,
+   "pass": {
+    "preserve": true,
+    "routing": true,
+    "grads": true,
+    "learn": false,
+    "frozen": true,
+    "roundtrip": true,
+    "stats": true
+   }
+  }
+ ]
+}
