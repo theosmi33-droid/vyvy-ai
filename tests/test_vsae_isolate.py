@@ -99,3 +99,59 @@ def test_on_macos_the_child_cannot_write_outside_its_directory(tmp_path):
     if out["enforced"]["network"] != "sandbox-exec":
         pytest.skip("sandbox-exec is not available")
     assert out["result"]["written"] is False and not target.exists()
+
+
+# ── file system confinement (Linux, Landlock) ──────────────────────────────────
+
+from vsae.guard import landlock  # noqa: E402
+
+needs_landlock = pytest.mark.skipif(platform.system() != "Linux" or landlock.abi_version() == 0,
+                                    reason="needs Linux with Landlock (not available here; the Tests workflow runs it on a Linux runner)")
+
+
+def test_where_landlock_is_not_available_the_result_says_so_and_never_claims_confinement():
+    out = run_isolated(f"{PROBE}:echo", {"value": 1})
+    fs = out["enforced"]["file_system"]
+    if platform.system() == "Linux" and landlock.abi_version():
+        assert fs.startswith("landlock:abi=")
+    else:
+        assert "landlock" not in fs
+    if platform.system() != "Linux" or not landlock.abi_version():
+        with pytest.raises(IsolationUnavailable):
+            run_isolated(f"{PROBE}:echo", {"value": 1}, Limits(require_file_confinement=True))
+
+
+@needs_landlock
+def test_the_confined_child_cannot_read_outside_what_it_was_given(tmp_path):
+    secret = tmp_path / "secret.txt"
+    secret.write_text("geheim", encoding="utf-8")
+    allowed = tmp_path / "erlaubt.txt"
+    allowed.write_text("ok", encoding="utf-8")
+    other = Path("/etc/hostname")
+    denied = run_isolated(f"{PROBE}:read_path", {"path": str(secret)}, Limits(allow_read=[allowed]))
+    assert denied["result"] == {"read": False, "error": "PermissionError"} and denied["enforced"]["file_system"].startswith("landlock")
+    assert run_isolated(f"{PROBE}:read_path", {"path": str(allowed)}, Limits(allow_read=[allowed]))["result"]["read"] is True
+    if other.exists():
+        assert run_isolated(f"{PROBE}:read_path", {"path": str(other)}, Limits(allow_read=[allowed]))["result"]["read"] is False
+
+
+@needs_landlock
+def test_the_confined_child_writes_only_in_its_temporary_directory(tmp_path):
+    outside = tmp_path / "ausserhalb.txt"
+    assert run_isolated(f"{PROBE}:write_path", {"path": str(outside)})["result"] == {"written": False, "error": "PermissionError"}
+    assert not outside.exists()
+    assert run_isolated(f"{PROBE}:write_path", {"path": "innen.txt"})["result"] == {"written": True}  # relative to its own directory
+
+
+@needs_landlock
+def test_the_confined_child_cannot_list_the_users_directories_and_the_requirement_flag_passes():
+    assert run_isolated(f"{PROBE}:list_dir", {"path": str(Path.home())})["result"]["listed"] is False
+    assert run_isolated(f"{PROBE}:echo", {"value": 2}, Limits(require_file_confinement=True))["result"]["value"] == 2
+
+
+@needs_landlock
+def test_confinement_can_be_switched_off_and_is_then_reported_as_not_confined(tmp_path):
+    f = tmp_path / "x.txt"
+    f.write_text("a", encoding="utf-8")
+    out = run_isolated(f"{PROBE}:read_path", {"path": str(f)}, Limits(confine_files=False))
+    assert out["result"]["read"] is True and out["enforced"]["file_system"] == "not confined"

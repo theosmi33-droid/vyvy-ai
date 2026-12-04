@@ -9,8 +9,11 @@ and process group, in an empty temporary directory, with a scrubbed environment 
   * no network: Linux `unshare --net` (a user namespace is needed), macOS `sandbox-exec` with a deny-network profile.
 
 Every limit the system could not apply is named in `enforced` of the result, never silently dropped. With `require_network_denial=True` the call
-refuses to run when the network cannot be denied (`IsolationUnavailable`). The file system is NOT confined here (no mount namespace without
-privileges; macOS writes are limited by sandbox-exec only to the temporary directory). Windows is not covered (job objects are not written).
+refuses to run when the network cannot be denied (`IsolationUnavailable`). File system: on Linux the child confines itself with Landlock
+(vsae/guard/landlock.py) before it calls the target: it may read the interpreter, its libraries, the vsae package and the files named in
+`Limits.allow_read`, and write only its temporary directory; `enforced["file_system"]` says "landlock" or why not. With `require_file_confinement=True`
+the call refuses to run (`IsolationUnavailable`) when that is not possible. On macOS writes are limited by sandbox-exec to the temporary directory,
+reads are not confined. Windows is not covered (job objects are not written).
 
 The parent never trusts the child's answer: it is JSON, size-capped, and the caller validates it (for documents: `schema.validate`).
 Only functions of the `vsae.` package can be named as a target, and never a name taken from file content.
@@ -52,6 +55,9 @@ class Limits:
     file_write_mb: int = 16
     output_bytes: int = 50 * 1024 * 1024
     require_network_denial: bool = False
+    require_file_confinement: bool = False
+    confine_files: bool = True
+    allow_read: list = field(default_factory=list)  # files or directories the child may read besides its own code (Linux, Landlock)
     enforced: dict = field(default_factory=dict)
 
 
@@ -108,6 +114,17 @@ def run_isolated(target: str, args: dict, limits: Limits | None = None) -> dict:
         raise IsolationUnavailable("process isolation is not written for Windows")
     with tempfile.TemporaryDirectory(prefix="vyvy-iso-") as tmp:
         base = [sys.executable, "-I", str(Path(__file__).resolve().parent / "isolate_child.py"), module, func]
+        landlock_abi = 0
+        if platform.system() == "Linux" and limits.confine_files:
+            from . import landlock
+
+            landlock_abi = landlock.abi_version()
+            if landlock_abi:
+                base += ["--confine", json.dumps({"tmp": tmp, "read": [str(p) for p in limits.allow_read]})]
+        if limits.require_file_confinement and platform.system() == "Linux" and not landlock_abi:
+            raise IsolationUnavailable("the file system cannot be confined on this kernel (Landlock is not available)")
+        if limits.require_file_confinement and platform.system() != "Linux":
+            raise IsolationUnavailable("file confinement is written for Linux (Landlock) only")
         command, network = _network_wrapper(base, tmp)
         if network == "none" and limits.require_network_denial:
             raise IsolationUnavailable("the network cannot be denied on this system (no unprivileged namespace, no sandbox-exec)")
@@ -123,7 +140,11 @@ def run_isolated(target: str, args: dict, limits: Limits | None = None) -> dict:
         finally:
             if proc.poll() is None:
                 _end_group(proc)
-    enforced = {**_applied(limits), "network": network, "file_system": "temporary directory only on macOS; not confined on Linux"}
+    marker = [line for line in err.decode("utf-8", "replace").splitlines() if line.startswith("VYVY_FS=")]
+    fs = marker[-1][len("VYVY_FS="):] if marker else ("temporary directory only (sandbox-exec writes)" if platform.system() == "Darwin" else "not confined")
+    enforced = {**_applied(limits), "network": network, "file_system": fs}
+    if limits.require_file_confinement and not fs.startswith("landlock"):
+        raise IsolationUnavailable(f"the file system was not confined: {fs}")
     if len(out) > limits.output_bytes:
         raise IsolatedFailure("output too large", f"{len(out)} bytes")
     if proc.returncode != 0:

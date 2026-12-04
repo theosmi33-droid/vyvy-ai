@@ -60,3 +60,28 @@ def write_outside(path):
         return {"written": True}
     except OSError as exc:
         return {"written": False, "error": type(exc).__name__}
+
+
+def read_path(path):
+    """Try to read a file; the kind of error is the answer."""
+    try:
+        with open(path, "rb") as fh:
+            return {"read": True, "bytes": len(fh.read(64))}
+    except OSError as exc:
+        return {"read": False, "error": type(exc).__name__}
+
+
+def write_path(path):
+    try:
+        with open(path, "wb") as fh:
+            fh.write(b"x")
+        return {"written": True}
+    except OSError as exc:
+        return {"written": False, "error": type(exc).__name__}
+
+
+def list_dir(path):
+    try:
+        return {"listed": True, "entries": len(os.listdir(path))}
+    except OSError as exc:
+        return {"listed": False, "error": type(exc).__name__}
