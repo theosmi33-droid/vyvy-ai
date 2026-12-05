@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 106,
+ "rev": 107,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-381-vocab-prune-qwen2.5-7b",
-  "lease": "d830b4488509",
+  "task": "T-382-spec-decode-qwen2.5-0.5b-q8",
+  "lease": "0bfac98e8882",
   "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-05T09:55:04Z",
-  "expires_at": "2026-12-05T11:15:04Z",
+  "claimed_at": "2026-12-05T09:55:58Z",
+  "expires_at": "2026-12-05T12:15:58Z",
   "run_id": null
  },
  "tasks": {
@@ -936,16 +936,19 @@
    "failure_class": null
   },
   "T-381-vocab-prune-qwen2.5-7b": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47506702251",
+   "result": [
+    "EXP-120_vocab-qwen7b_47506702251.json"
+   ],
    "reason": null,
-   "not_before": null
+   "not_before": null,
+   "failure_class": null
   },
   "T-382-spec-decode-qwen2.5-0.5b-q8": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -965,33 +968,33 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 588.0777826,
+  "used": 588.9628054833333,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T09:55:04Z",
+  "checked_at": "2026-12-05T09:55:58Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T09:55:04Z",
- "last_heartbeat_commit": "2026-12-05T09:55:04Z",
+ "last_heartbeat": "2026-12-05T09:55:58Z",
+ "last_heartbeat_commit": "2026-12-05T09:55:58Z",
  "last_benchmark": {
-  "task": "T-380-vocab-prune-qwen2.5-1.5b",
-  "run": "47506621105",
-  "at": "2026-12-05T09:55:04Z",
+  "task": "T-381-vocab-prune-qwen2.5-7b",
+  "run": "47506702251",
+  "at": "2026-12-05T09:55:58Z",
   "labels": [
-   "vocab-qwen1.5b"
+   "vocab-qwen7b"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "aa375d144a965c7384d48a7c986b1c242fb0d4b3568061dfdd35dfbd50b8da1e",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "ae847fad96c8c1c202a8a3a1ba672e2a737d0d0c"
+  "code_commit": "e52914704d9115384e4ed6374675ffb04d1d473a"
  },
  "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-381-vocab-prune-qwen2.5-7b",
+  "task": "T-382-spec-decode-qwen2.5-0.5b-q8",
   "reason": "claimed",
-  "at": "2026-12-05T09:55:04Z"
+  "at": "2026-12-05T09:55:58Z"
  },
  "last_error": {
   "task": "T-101-smollm3-3b",
@@ -1149,18 +1152,18 @@
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 511.92221740000014,
-   "checked": "2026-12-05T09:55:04Z"
+   "free_min": 511.03719451666666,
+   "checked": "2026-12-05T09:55:58Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T09:55:04Z"
+   "checked": "2026-12-05T09:55:58Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T09:55:04Z"
+   "checked": "2026-12-05T09:55:58Z"
   }
  },
  "notebooks": [
