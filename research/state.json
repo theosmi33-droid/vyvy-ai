@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 110,
+ "rev": 111,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-370-olmoe-route-benchmark",
-  "lease": "edca36cbbc80",
+  "task": "T-371-office-qa-olmoe-q4km",
+  "lease": "1424a5c1a1a3",
   "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-05T10:18:36Z",
-  "expires_at": "2026-12-05T13:08:36Z",
+  "claimed_at": "2026-12-05T10:21:30Z",
+  "expires_at": "2026-12-05T13:11:30Z",
   "run_id": null
  },
  "tasks": {
@@ -906,16 +906,20 @@
    "not_before": null
   },
   "T-370-olmoe-route-benchmark": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47508713250",
+   "result": [
+    "EXP-101_olmoe-olmoe-1b-7b-0924-instruct-q2_k_47508713250.json",
+    "EXP-101_olmoe-olmoe-1b-7b-0924-instruct-q4_k_m_47508713250.json"
+   ],
    "reason": null,
-   "not_before": null
+   "not_before": null,
+   "failure_class": null
   },
   "T-371-office-qa-olmoe-q4km": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -970,33 +974,34 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 611.6049806166667,
+  "used": 614.5000387,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T10:18:36Z",
+  "checked_at": "2026-12-05T10:21:30Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T10:18:36Z",
- "last_heartbeat_commit": "2026-12-05T10:18:36Z",
+ "last_heartbeat": "2026-12-05T10:21:30Z",
+ "last_heartbeat_commit": "2026-12-05T10:21:30Z",
  "last_benchmark": {
-  "task": "T-381-vocab-prune-qwen2.5-7b",
-  "run": "47506702251",
-  "at": "2026-12-05T09:55:58Z",
+  "task": "T-370-olmoe-route-benchmark",
+  "run": "47508713250",
+  "at": "2026-12-05T10:21:30Z",
   "labels": [
-   "vocab-qwen7b"
+   "olmoe-olmoe-1b-7b-0924-instruct-q2_k",
+   "olmoe-olmoe-1b-7b-0924-instruct-q4_k_m"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "aa375d144a965c7384d48a7c986b1c242fb0d4b3568061dfdd35dfbd50b8da1e",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "e7850ba68d7effbe143762ac84391cc270b63598"
+  "code_commit": "9d66130df057ff0fd73f8b5cd3c1a663a15e9dc1"
  },
  "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-370-olmoe-route-benchmark",
+  "task": "T-371-office-qa-olmoe-q4km",
   "reason": "claimed",
-  "at": "2026-12-05T10:18:36Z"
+  "at": "2026-12-05T10:21:30Z"
  },
  "last_error": {
   "task": "T-382-spec-decode-qwen2.5-0.5b-q8",
@@ -1164,18 +1169,18 @@
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 488.3950193833334,
-   "checked": "2026-12-05T10:18:36Z"
+   "free_min": 485.4999613,
+   "checked": "2026-12-05T10:21:30Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T10:18:36Z"
+   "checked": "2026-12-05T10:21:30Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T10:18:36Z"
+   "checked": "2026-12-05T10:21:30Z"
   }
  },
  "notebooks": [

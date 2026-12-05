@@ -60,7 +60,7 @@ Wörtlich aus dem Lauf; Fragen aus research/preview/questions_de.json (keine Kun
 
 ## Controller
 
-Letzter Heartbeat: 2026-12-05T10:18:36Z. Aktiv: T-370-olmoe-route-benchmark. Nächste: T-205-lora-reference-0.5b.
+Letzter Heartbeat: 2026-12-05T10:21:30Z. Aktiv: T-371-office-qa-olmoe-q4km. Nächste: T-205-lora-reference-0.5b.
 
 ## Blocker und Sperren
 
