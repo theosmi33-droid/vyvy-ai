@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 82,
+ "rev": 83,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-339-preview-base-0.5b",
-  "lease": "1fa215241fdc",
-  "kind": "cpu_model",
+  "task": "T-344-micromoe-smoke-ablate",
+  "lease": "6d5f3d81f9bf",
+  "kind": "cpu_tool",
   "attempt": 1,
-  "claimed_at": "2026-12-05T07:34:51Z",
-  "expires_at": "2026-12-05T08:54:51Z",
+  "claimed_at": "2026-12-05T07:41:40Z",
+  "expires_at": "2026-12-05T08:31:40Z",
   "run_id": null
  },
  "tasks": {
@@ -682,7 +682,82 @@
    "not_before": null
   },
   "T-339-preview-base-0.5b": {
+   "status": "completed",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": "47494777966",
+   "result": [
+    "EXP-001_preview-base-0.5b_47494777966.json"
+   ],
+   "reason": null,
+   "not_before": null,
+   "failure_class": null
+  },
+  "T-345-ablate-t301": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": "waits for T-301-micromoe-upcycling",
+   "not_before": null
+  },
+  "T-346-ablate-t306": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": "waits for T-306-micromoe-full-0.5b",
+   "not_before": null
+  },
+  "T-347-ablate-t302": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": "waits for T-302-sequence-distillation",
+   "not_before": null
+  },
+  "T-344-micromoe-smoke-ablate": {
    "status": "active",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-340-office-qa-qwen2.5-0.5b-q8": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-341-office-qa-qwen2.5-1.5b-q6k": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-342-office-qa-ministral-iq4xs": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-343-office-qa-qwen3.5-0.8b-q4km": {
+   "status": "pending",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -693,33 +768,33 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 447.84481750000003,
+  "used": 454.66964406666665,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T07:34:51Z",
+  "checked_at": "2026-12-05T07:41:40Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T07:34:51Z",
- "last_heartbeat_commit": "2026-12-05T07:34:51Z",
+ "last_heartbeat": "2026-12-05T07:41:40Z",
+ "last_heartbeat_commit": "2026-12-05T07:41:40Z",
  "last_benchmark": {
-  "task": "T-328-bitnetcpp-ternary-2b-modeldir",
-  "run": "47383874724",
-  "at": "2026-12-04T17:19:48Z",
+  "task": "T-339-preview-base-0.5b",
+  "run": "47494777966",
+  "at": "2026-12-05T07:41:40Z",
   "labels": [
-   "bitnetcpp-2b-md"
+   "preview-base-0.5b"
   ]
  },
  "model_version": null,
  "checksums": {
-  "queue_sha256": "f32003d4e43fc13438fdc66bd949eac2d4ff1ff4f8113ef29b1018b164503a92",
+  "queue_sha256": "b610edc488cf4a7f81aef7733784c72251a593c41f4a2ef84c05a023a082bc8a",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "e543ac93a12dd8669d74bb18a0ff0270c4012e39"
+  "code_commit": "24a6701352c545b36b7a2de5c42646d4a35b4dff"
  },
  "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-339-preview-base-0.5b",
+  "task": "T-344-micromoe-smoke-ablate",
   "reason": "claimed",
-  "at": "2026-12-05T07:34:51Z"
+  "at": "2026-12-05T07:41:40Z"
  },
  "last_error": {
   "task": "T-112-selftest-fail",
@@ -832,23 +907,28 @@
  ],
  "tasks_blocked": {
   "T-112-selftest-fail": "waits until 2026-12-06T07:34:51Z (locked)",
-  "T-304-micromoe-selftest": "waits until 2026-12-05T09:32:38Z (locked)"
+  "T-304-micromoe-selftest": "waits until 2026-12-05T09:32:38Z (locked)",
+  "T-101-ministral-3b": "waits until 2026-12-05T09:19:03Z (locked)",
+  "T-101-qwen3.5-0.8b": "waits until 2026-12-05T09:20:07Z (locked)",
+  "T-101-smollm3-3b": "waits until 2026-12-05T09:21:10Z (locked)",
+  "T-302-sequence-distillation": "waits for T-304-micromoe-selftest",
+  "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 652.1551824999999,
-   "checked": "2026-12-05T07:34:51Z"
+   "free_min": 645.3303559333333,
+   "checked": "2026-12-05T07:41:40Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T07:34:51Z"
+   "checked": "2026-12-05T07:41:40Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T07:34:51Z"
+   "checked": "2026-12-05T07:41:40Z"
   }
  },
  "notebooks": [
