@@ -478,13 +478,13 @@
    "hf_id": "Qwen/Qwen4-35B-A3B",
    "licence": {
     "status": "unverified",
-    "source": "https://huggingface.co/blog/qwen4",
-    "commercial": "the release blog header lists Apache-2.0; the model card itself was not read",
+    "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B (model card, license tag apache-2.0, no license file linked on the page) and https://huggingface.co/blog/qwen4",
+    "commercial": "the model card lists Apache-2.0; the license text itself was not read",
     "derivatives": "not read",
     "distillation_allowed": "not read",
     "checked_on": "2026-12-05"
    },
-   "source_of_facts": "Hugging Face blog https://huggingface.co/blog/qwen4 (published 2026-12-04), read live in Chrome on 2026-12-05 with its benchmark image: ~35B main parameters, ~3.8B active per token, ~20.5B per-layer n-gram embedding parameters (~56B stored), 256 routed experts (eight routed plus one shared per MoE block), three Gated DeltaNet layers then one Qwen Sparse Attention layer repeated ten times, four gated residual streams, text, image and video input, 1M token context, GGUF Q4_K_M, Q6_K, Q8_0 and an MTP drafter",
+   "source_of_facts": "Hugging Face blog https://huggingface.co/blog/qwen4 (published 2026-12-04), read live in Chrome on 2026-12-05 with its benchmark image: ~35B main parameters, ~3.8B active per token, ~20.5B per-layer n-gram embedding parameters (~56B stored), 256 routed experts (eight routed plus one shared per MoE block), three Gated DeltaNet layers then one Qwen Sparse Attention layer repeated ten times, four gated residual streams, text, image and video input, 1M token context, GGUF Q4_K_M, Q6_K, Q8_0 and an MTP drafter; model card read 2026-12-05: vocabulary 248,320 (padded), 256 experts with 8 routed plus 1 shared, 40 layers, hidden size 2048, one MTP layer (2B parameters), 1,048,576 tokens of context, no statement on German",
    "note": "A ceiling and an architecture reference, far outside both product classes (the 4-bit GGUF alone is many times the 8 GB budget of the 8GB class). Not a candidate, not a teacher for a T4 (a 35B does not run on a T4). Its published benchmarks are agent and coding tests, none of them German or office language."
   }
  ]

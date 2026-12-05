@@ -167,3 +167,15 @@ Also written, not yet run: grounded document questions (T-340 to T-343), ablatio
 | 5 No champion per class | `state.champions` per product class (labels and their derived exports map to a class through the queue), each judged only against its own models; dashboard column | needs measured exports first |
 
 OLMoE read at the sources (`research/reports/OLMOE.md`): 6.9 B total, 1.3 B active, Apache-2.0, weights, data, code and logs open, GGUF published, tagged English. Catalog entry `olmoe-1b-7b` (architecture reference), CPU measurements queued as T-370 and T-371. Number of experts and top-k of the released model were not on the pages read.
+
+## Update 05.12.2026, evening: VYVY-Q4 (Qwen4 as technology reference)
+
+| What | State | Evidence |
+|---|---|---|
+| Qwen4-35B-A3B model card read | Apache-2.0 tag, vocabulary 248,320, 256 experts (8 routed + 1 shared), 40 layers, hidden size 2048, one MTP layer (2 B parameters), 1,048,576 tokens of context; no statement on German | `research/catalog/models.json`, `research/reports/QWEN4.md` |
+| Experiments VQ4-001 to VQ4-008 | registered with hypothesis, reference, abort criterion (EXP-120 to EXP-127); the combined one (EXP-127) depends on the single tests | `research/catalog/experiments.json` |
+| VQ4-001 vocabulary pruning | `research/vocab_prune.py` builds pruned tokenizers (96K, 64K, 48K, 32K) from the real tokenizer and measures the cost on the synthetic German corpus; queued as T-380 (1.5B) and T-381 (7B); not run | `tests/test_vocab_prune.py` |
+| VQ4-004 speculative decoding | `research/spec_decode.py`: prompt-lookup drafts against plain greedy decoding on German invoice questions (first token, decode speed, identical answers); queued as T-382 and T-383; not run | `tests/test_spec_decode.py` |
+| Speed ambitions (80 to 150 and 60 to 100 tokens per second, first token under 500 ms) | written into `research/product_classes.json` as research goals; the floor of 30 stays the requirement | |
+| Kaggle models from the German search | four pages read live (headers only), none is a competitor, licences not read | `research/reports/KAGGLE_MODELS.md` |
+| Not started | VQ4-002 (n-gram memory), VQ4-003 (hybrid attention), VQ4-005 (mixed-precision search, needs trained experts), VQ4-006, VQ4-007, the German embedding model | first trained weights (T-301) come before all of them |

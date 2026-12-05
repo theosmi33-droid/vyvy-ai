@@ -216,7 +216,9 @@ def test_the_real_queue_is_consistent():
                 assert t["params"]["base"] and "source" not in t["params"]
         assert rc.worker_inputs(t, "0" * 12)["task"] == t["id"]
         if t["kind"] == "cpu_bench":
-            assert t["params"]["files"] and all(f.endswith(".gguf") for f in t["params"]["files"])
+            # a tokenizer measurement reads tokenizer.json of its repository, every other bench reads GGUF files
+            want = ".json" if t["params"].get("tool") == "vocab-prune" else ".gguf"
+            assert t["params"]["files"] and all(f.endswith(want) for f in t["params"]["files"])
 
 
 def test_the_worker_checks_the_lease_and_the_controller_dispatches_only_after_the_commit():

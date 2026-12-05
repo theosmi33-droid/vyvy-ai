@@ -118,3 +118,13 @@ def test_accounting_rows_show_stored_trainable_and_active_parameters_in_billions
          "active_parameters_per_token": 7.65e9, "active_over_dense_base": 1.007}
     p = page([result(label="a", gpu_run={"accounting": a})])
     assert "Parameter: gespeichert" in p and "7,60" in p and "0,12" in p and "1,007" in p and "A: dense base" in p
+
+
+def test_vocabulary_pruning_and_speculative_decoding_are_listed():
+    vp = result(label="vocab-x", vocab_prune={"vocab_size_config": 151936, "full": {"tokens_per_100_chars": 24.0}, "cutoffs": [{"target": 32000, "kept": 32100, "tokens_per_100_chars": 24.6, "tokens_per_100_chars_change_percent": 2.5,
+                                                                                                                         "corpus_tokens_split_share": 0.0123, "saved_mb_at_4bit": 29.3}]})
+    sp = result(label="spec-x", spec_decode={"configs": {"plain": {"overall_tokens_per_s": 10.0, "decode_tokens_per_s": 11.0, "ttft_ms_median": 900.0, "speedup_over_plain": 1.0},
+                                                         "lookup_n3_k10": {"overall_tokens_per_s": 14.0, "decode_tokens_per_s": 16.0, "ttft_ms_median": 905.0, "speedup_over_plain": 1.4, "identical_share": 0.97}}})
+    p = page([vp, sp])
+    assert "Vokabular-Beschneidung" in p and "32K" in p and "+2,5 %" in p and "1,23 %" in p and "29,3 MB" in p
+    assert "Spekulatives Dekodieren" in p and "lookup_n3_k10" in p and "1,40" in p and "97,0 %" in p

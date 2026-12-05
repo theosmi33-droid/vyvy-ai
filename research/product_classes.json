@@ -40,7 +40,19 @@
     "Apertus (klein)"
    ],
    "pilot_task": "T-360-dual-class-pilot",
-   "pilot_lane": 1
+   "pilot_lane": 1,
+   "research_goals": {
+    "tokens_per_second_ambition": [
+     80,
+     150
+    ],
+    "first_token_ms_warm_short": 500,
+    "vocabulary_search_space_k": [
+     32,
+     64
+    ],
+    "floor_tokens_per_second": 30
+   }
   },
   "vyvy-8gb": {
    "title": "Vyvy AI 8GB (Professional)",
@@ -81,7 +93,19 @@
     "EuroLLM 9B"
    ],
    "pilot_task": "T-360-dual-class-pilot",
-   "pilot_lane": 2
+   "pilot_lane": 2,
+   "research_goals": {
+    "tokens_per_second_ambition": [
+     60,
+     100
+    ],
+    "first_token_ms_warm_short": 500,
+    "vocabulary_search_space_k": [
+     32,
+     96
+    ],
+    "floor_tokens_per_second": 30
+   }
   }
  },
  "shared": [
@@ -111,13 +135,19 @@
    "routed_experts": 256,
    "experts_per_block": "8 routed + 1 shared",
    "attention": "3 x Gated DeltaNet then 1 x Qwen Sparse Attention, repeated 10 times",
-   "context_tokens": 1000000,
+   "context_tokens": 1048576,
    "modalities": [
     "text",
     "image",
     "video"
    ],
-   "licence": "Apache-2.0 per the release blog (model card not read)"
+   "licence": "Apache-2.0 per the release blog (model card not read)",
+   "vocabulary": 248320,
+   "layers": 40,
+   "hidden_size": 2048,
+   "mtp_layers": 1,
+   "mtp_parameters_b": 2,
+   "read_on_model_card": "2026-12-05"
   },
   "active_share": 0.109,
   "published_scores": {
@@ -136,5 +166,6 @@
    "Measured structure bar: share of parameters active per token (3.8 of 35 = 10.9 per cent, 6.8 per cent counting the stored 56 B) against our class A delta MoE, where the dense base stays active (active over dense base 1.007).",
    "Candidates to test on our own scale, none tried: shared expert next to the routed ones, hybrid linear attention (a fixed-size memory instead of a KV cache that grows with the context, relevant for the RAM budget), multi-token-prediction drafter for speed on CPU."
   ]
- }
+ },
+ "research_goals_note": "Ambitions beyond the 30 tokens per second floor are research goals, not measurements; the floor stays the requirement for a hardware release. A vendor figure (the Qwen4 blog reports about 330 tokens per second for a single request on a server GPU with vLLM) is not a figure for x86 office hardware."
 }

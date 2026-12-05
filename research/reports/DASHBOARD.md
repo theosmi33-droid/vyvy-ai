@@ -18,6 +18,14 @@ Gruppiert nach Version der Entwicklungsmenge (Prüfsumme in der ersten Spalte): 
 
 Fragen zu ausgedachten Rechnungen mit festgelegter Antwort (research/office_qa.py). Streng: der erste genannte Wert stimmt. Locker: der Wert kommt in der Antwort vor. Ohne Beurteilungsmodell.
 
+## Vokabular-Beschneidung (VQ4-001)
+
+Aus dem echten Qwen-Tokenizer gebaute, beschnittene Tokenizer, dieselben synthetischen deutschen Texte neu kodiert. Kosten = mehr Tokens je 100 Zeichen. Kleiner, synthetischer Text: Ergebnis zur Methode und Größenordnung, nicht die endgültige Auswahl.
+
+## Spekulatives Dekodieren auf der CPU (VQ4-004)
+
+Antworten auf deutsche Rechnungsfragen mit n-Gramm-Entwürfen aus dem Prompt gegen reines Greedy. Gleiche Antworten sind Voraussetzung: der Anteil identischer Antworten steht dabei. Cloud-Runner, kein Büro-PC; akzeptierte Tokens je Schritt werden nicht ausgewiesen.
+
 ## Parameter: gespeichert, trainierbar, aktiv je Token
 
 Nach Formel aus der Modellkonfiguration (Milliarden). Trainierbar ist nicht aktiv: bei Klasse A wird die dichte Basis für jedes Token vollständig gerechnet, aktiv ist also nie weniger als die Basis. Operatorzahl und Speicherbandbreite sind damit nicht gemessen.

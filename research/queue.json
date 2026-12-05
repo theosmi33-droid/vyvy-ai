@@ -1954,6 +1954,106 @@
     "data": "data/devset_c2_v2.json"
    },
    "note": "the grounded German document questions (research/office_qa.py) for OLMoE: how an English-tagged open MoE reads German invoices."
+  },
+  {
+   "id": "T-380-vocab-prune-qwen2.5-1.5b",
+   "exp": "EXP-120",
+   "priority": 2,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen2.5-1.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 60,
+   "params": {
+    "label": "vocab-qwen1.5b",
+    "repo": "Qwen/Qwen2.5-1.5B-Instruct",
+    "files": [
+     "tokenizer.json"
+    ],
+    "bench": false,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "pinned",
+    "tool": "vocab-prune",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "VQ4-001: pruned tokenizers at 96K, 64K, 48K and 32K built from the real Qwen2.5 tokenizer, the synthetic German corpus encoded again with each: tokens per 100 characters against the full vocabulary, the share of corpus tokens that had to be split, parameters saved in the tied 1.5B embedding. Tokenizer files only. A method result: the corpus is small."
+  },
+  {
+   "id": "T-381-vocab-prune-qwen2.5-7b",
+   "exp": "EXP-120",
+   "priority": 2,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen2.5-7b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 60,
+   "params": {
+    "label": "vocab-qwen7b",
+    "repo": "Qwen/Qwen2.5-7B-Instruct",
+    "files": [
+     "tokenizer.json"
+    ],
+    "bench": false,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "pinned",
+    "tool": "vocab-prune",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "VQ4-001 for the 8GB class base: the untied embedding and output matrix double the saving."
+  },
+  {
+   "id": "T-382-spec-decode-qwen2.5-0.5b-q8",
+   "exp": "EXP-123",
+   "priority": 2,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 120,
+   "params": {
+    "label": "spec-qwen0.5b",
+    "repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+    "files": [
+     "qwen2.5-0.5b-instruct-q8_0.gguf"
+    ],
+    "bench": false,
+    "sample": 8,
+    "threads": 4,
+    "runtime": "pinned",
+    "tool": "spec-decode",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "VQ4-004 first measurement: n-gram prompt-lookup drafts against plain greedy decoding on German invoice questions: time to first token, decode and overall tokens per second, share of answers identical to plain decoding. The base of the MicroMoE pilot."
+  },
+  {
+   "id": "T-383-spec-decode-qwen2.5-1.5b-q6k",
+   "exp": "EXP-123",
+   "priority": 2,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen2.5-1.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 150,
+   "params": {
+    "label": "spec-qwen1.5b",
+    "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "files": [
+     "qwen2.5-1.5b-instruct-q6_k.gguf"
+    ],
+    "bench": false,
+    "sample": 8,
+    "threads": 4,
+    "runtime": "pinned",
+    "tool": "spec-decode",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "VQ4-004 for the product base of the 4GB class."
   }
  ]
 }

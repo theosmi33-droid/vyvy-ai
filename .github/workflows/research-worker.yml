@@ -112,10 +112,10 @@ jobs:
           [[ "$LABEL" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,60}$ ]] || { echo "invalid label" >&2; exit 1; }
           [[ "$EXP" =~ ^EXP-[0-9]{3}$ ]] || { echo "invalid experiment id" >&2; exit 1; }
           [[ "$SELFTEST" =~ ^(|ok|fail|interrupt|interrupt-once)$ ]] || { echo "invalid selftest" >&2; exit 1; }
-          [[ "$TOOL" =~ ^(gguf|tokenizers|micromoe-selftest|micromoe-smoke-structure|micromoe-smoke-learning|micromoe-smoke-distill|micromoe-smoke-profile|micromoe-smoke-ablate|micromoe-smoke-native|micromoe-smoke-device|micromoe-gguf-parity|eval-modes|cache-parity|office-ocr|llamacpp-native|bitnet-cpp|office-qa)$ ]] || { echo "invalid tool" >&2; exit 1; }
+          [[ "$TOOL" =~ ^(gguf|tokenizers|micromoe-selftest|micromoe-smoke-structure|micromoe-smoke-learning|micromoe-smoke-distill|micromoe-smoke-profile|micromoe-smoke-ablate|micromoe-smoke-native|micromoe-smoke-device|micromoe-gguf-parity|eval-modes|cache-parity|office-ocr|llamacpp-native|bitnet-cpp|office-qa|vocab-prune|spec-decode)$ ]] || { echo "invalid tool" >&2; exit 1; }
           [[ "$RUNTIME" =~ ^(pinned|next)$ ]] || { echo "invalid runtime" >&2; exit 1; }
           [[ "$DATA" =~ ^data/(holdout_dev_c2|devset_c2_v2)\.json$ ]] || { echo "invalid development set" >&2; exit 1; }
-          if [ -z "$SELFTEST" ] && { [ "$TOOL" = gguf ] || [ "$TOOL" = eval-modes ] || [ "$TOOL" = cache-parity ] || [ "$TOOL" = llamacpp-native ] || [ "$TOOL" = bitnet-cpp ] || [ "$TOOL" = office-qa ]; }; then
+          if [ -z "$SELFTEST" ] && { [ "$TOOL" = gguf ] || [ "$TOOL" = eval-modes ] || [ "$TOOL" = cache-parity ] || [ "$TOOL" = llamacpp-native ] || [ "$TOOL" = bitnet-cpp ] || [ "$TOOL" = office-qa ] || [ "$TOOL" = vocab-prune ] || [ "$TOOL" = spec-decode ]; }; then
             [[ "$REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || { echo "invalid repository" >&2; exit 1; }
             [[ "$FILES" =~ ^[A-Za-z0-9._,/-]+$ ]] || { echo "invalid file list" >&2; exit 1; }
             [ -f "$DATA" ] || { echo "$DATA is missing" >&2; exit 1; }
@@ -279,6 +279,31 @@ jobs:
             python tools/research_fetch.py --repo "$REPO" --file "$f" --out models --meta "meta_$name.json" > "logs/fetch-$name.log" 2>&1
             path=$(python -c "import json; print(json.load(open('meta_$name.json'))['path'])")
             python -u research/office_qa.py --model "$path" --cases "$SAMPLE" --threads "$THREADS" --label "$name" --out out --exp "$EXP" --run "$GITHUB_RUN_ID" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+            find models -type f -name '*.gguf' -delete
+          done
+
+      - name: Vocabulary pruning of a tokenizer on synthetic German text (tokenizer files only, no weights)
+        if: ${{ steps.lease.outputs.held == 'true' && inputs.selftest == '' && inputs.tool == 'vocab-prune' }}
+        run: |
+          set -euo pipefail
+          pip install -q huggingface_hub==0.36.2 tokenizers pypdf==6.1.3 numpy
+          mkdir -p out
+          python -u research/vocab_prune.py --repo "$REPO" --out out --exp "$EXP" --label "$LABEL" --run "$GITHUB_RUN_ID" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Speculative decoding by prompt lookup against plain greedy decoding (German office questions)
+        if: ${{ steps.lease.outputs.held == 'true' && inputs.selftest == '' && inputs.tool == 'spec-decode' }}
+        run: |
+          set -euo pipefail
+          if [ "$RUNTIME" = next ]; then pip install -q -r research/requirements-runtime-next.txt; else pip install -q -r requirements.txt; fi
+          pip install -q pypdf==6.1.3 numpy
+          mkdir -p out logs models
+          IFS=',' read -ra LIST <<< "$FILES"
+          for f in "${LIST[@]}"; do
+            [[ "$f" =~ \.gguf$ ]] || continue
+            name="$LABEL-$(basename "$f" .gguf | tr 'A-Z' 'a-z')"
+            python tools/research_fetch.py --repo "$REPO" --file "$f" --out models --meta "meta_$name.json" > "logs/fetch-$name.log" 2>&1
+            path=$(python -c "import json; print(json.load(open('meta_$name.json'))['path'])")
+            python -u research/spec_decode.py --model "$path" --cases "$SAMPLE" --threads "$THREADS" --label "$name" --out out --exp "$EXP" --run "$GITHUB_RUN_ID" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
             find models -type f -name '*.gguf' -delete
           done
 

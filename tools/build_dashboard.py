@@ -162,6 +162,23 @@ def sections(state: dict, queue: dict, results: list[dict]) -> list[tuple[str, s
     out.append(("Deutsche Dokumentfragen (freie Antworten)",
                 "Fragen zu ausgedachten Rechnungen mit festgelegter Antwort (research/office_qa.py). Streng: der erste genannte Wert stimmt. Locker: der Wert kommt in der Antwort vor. Ohne Beurteilungsmodell.",
                 table(["Modell", "Streng", "Locker", "Fragen", "Tokens/s"], qa, {1, 2, 3, 4})))
+    voc = []
+    for r in latest(results, "vocab_prune"):
+        v = r["vocab_prune"]
+        base = (v.get("full") or {}).get("tokens_per_100_chars")
+        voc.append([esc(r["label"]), "voll", esc(v.get("vocab_size_config")), na_or(num(base, digits=2)), "0,0 %", "0,0 %", "0"])
+        for c in v.get("cutoffs") or []:
+            voc.append([esc(r["label"]), esc(f"{c['target'] // 1000}K"), esc(c.get("kept")), na_or(num(c.get("tokens_per_100_chars"), digits=2)), esc(f"{c.get('tokens_per_100_chars_change_percent', 0):+.1f} %".replace(".", ",")),
+                        esc(f"{100 * c.get('corpus_tokens_split_share', 0):.2f} %".replace(".", ",")), esc(f"{c.get('saved_mb_at_4bit')} MB (4 Bit)".replace(".", ","))])
+    out.append(("Vokabular-Beschneidung (VQ4-001)", "Aus dem echten Qwen-Tokenizer gebaute, beschnittene Tokenizer, dieselben synthetischen deutschen Texte neu kodiert. Kosten = mehr Tokens je 100 Zeichen. Kleiner, synthetischer Text: Ergebnis zur Methode und Größenordnung, nicht die endgültige Auswahl.",
+                table(["Lauf", "Größe", "Behalten", "Tokens/100 Zeichen", "Änderung", "Aufgeteilte Tokens", "Gespart (Einbettung, Ausgabe)"], voc, {2, 3})))
+    spec = []
+    for r in latest(results, "spec_decode"):
+        for name, c in (r["spec_decode"].get("configs") or {}).items():
+            spec.append([esc(r["label"]), esc(name), na_or(num(c.get("overall_tokens_per_s"))), na_or(num(c.get("decode_tokens_per_s"))), na_or(num(c.get("ttft_ms_median"), digits=0)),
+                         na_or(num(c.get("speedup_over_plain"), digits=2)), na_or(pct(c.get("identical_share")) if c.get("identical_share") is not None else NA)])
+    out.append(("Spekulatives Dekodieren auf der CPU (VQ4-004)", "Antworten auf deutsche Rechnungsfragen mit n-Gramm-Entwürfen aus dem Prompt gegen reines Greedy. Gleiche Antworten sind Voraussetzung: der Anteil identischer Antworten steht dabei. Cloud-Runner, kein Büro-PC; akzeptierte Tokens je Schritt werden nicht ausgewiesen.",
+                table(["Modell", "Verfahren", "Tokens/s gesamt", "Tokens/s nach erstem Token", "Erstes Token (ms)", "Faktor gegen plain", "Identisch zu plain"], spec, {2, 3, 4, 5, 6})))
     acc = []
     for r in latest(results, "gpu_run"):
         a = (r["gpu_run"] or {}).get("accounting")
