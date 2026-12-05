@@ -1,0 +1,155 @@
+{
+ "experiment": "EXP-101",
+ "label": "qa-qwen1.5b-qwen2.5-1.5b-instruct-q6_k",
+ "kind": "grounded German document questions on synthetic invoices (greedy, chat template of the file, CPU runner); not the route decision, not an acceptance result",
+ "measured_at": "2026-12-05T08:21:00Z",
+ "workflow_run": "47497466099",
+ "code_commit": null,
+ "decision": null,
+ "speed": null,
+ "llama_cpp_python": "0.3.16",
+ "office_qa": {
+  "cases": 30,
+  "seed": 1,
+  "questions": 270,
+  "n": 270,
+  "strict": 211,
+  "lenient": 213,
+  "per_kind": {
+   "invoice_number": {
+    "n": 30,
+    "strict": 30,
+    "lenient": 30
+   },
+   "gross": {
+    "n": 30,
+    "strict": 28,
+    "lenient": 28
+   },
+   "net": {
+    "n": 30,
+    "strict": 27,
+    "lenient": 27
+   },
+   "vat": {
+    "n": 30,
+    "strict": 30,
+    "lenient": 30
+   },
+   "line_count": {
+    "n": 30,
+    "strict": 30,
+    "lenient": 30
+   },
+   "highest_line": {
+    "n": 30,
+    "strict": 6,
+    "lenient": 7
+   },
+   "iban": {
+    "n": 30,
+    "strict": 30,
+    "lenient": 30
+   },
+   "pieces_total": {
+    "n": 30,
+    "strict": 2,
+    "lenient": 3
+   },
+   "order_match": {
+    "n": 30,
+    "strict": 28,
+    "lenient": 28
+   }
+  },
+  "first_misses": [
+   {
+    "case": 0,
+    "kind": "highest_line",
+    "question": "Welche Position hat den höchsten Gesamtpreis? Nenne die Bezeichnung.",
+    "expect": "Bürostuhl Standard",
+    "answer": "Die Position mit dem höchsten Gesamtpreis ist die Hängeregister mit dem Einzelpreis von 12,30 EUR."
+   },
+   {
+    "case": 0,
+    "kind": "pieces_total",
+    "question": "Was kosten 3 Stück Hängeregister 25 Stück zum Einzelpreis der Rechnung?",
+    "expect": "36.90",
+    "answer": "12,30€"
+   },
+   {
+    "case": 1,
+    "kind": "highest_line",
+    "question": "Welche Position hat den höchsten Gesamtpreis? Nenne die Bezeichnung.",
+    "expect": "Whiteboard-Marker 4er",
+    "answer": "Pos Bezeichnung: Whiteboard-Marker, Gesamtpreis: 192,00 EUR"
+   },
+   {
+    "case": 1,
+    "kind": "pieces_total",
+    "question": "Was kosten 4 Stück Kopierpapier 500 Blatt zum Einzelpreis der Rechnung?",
+    "expect": "19.60",
+    "answer": "4 Stück Kopierpapier kosten 4 x 11 = 44 Einzelpreis der Rechnung."
+   },
+   {
+    "case": 2,
+    "kind": "pieces_total",
+    "question": "Was kosten 5 Stück Hängeregister 25 Stück zum Einzelpreis der Rechnung?",
+    "expect": "61.50",
+    "answer": "12.30 CHF"
+   },
+   {
+    "case": 3,
+    "kind": "highest_line",
+    "question": "Welche Position hat den höchsten Gesamtpreis? Nenne die Bezeichnung.",
+    "expect": "Bürostuhl Standard",
+    "answer": "Position mit höchster Gesamtpreis: 1 Whiteboard-Marker, Bezeichnung: Whiteboard-Marker."
+   },
+   {
+    "case": 3,
+    "kind": "pieces_total",
+    "question": "Was kosten 6 Stück USB-Stick 64 GB zum Einzelpreis der Rechnung?",
+    "expect": "59.40",
+    "answer": "217,80€"
+   },
+   {
+    "case": 4,
+    "kind": "highest_line",
+    "question": "Welche Position hat den höchsten Gesamtpreis? Nenne die Bezeichnung.",
+    "expect": "Schreibtischlampe LED",
+    "answer": "Position mit höchster Gesamtpreis: Locher 4-fach, mit einem Gesamtpreis von 171,60 EUR."
+   },
+   {
+    "case": 4,
+    "kind": "pieces_total",
+    "question": "Was kosten 3 Stück Schreibtischlampe LED zum Einzelpreis der Rechnung?",
+    "expect": "103.50",
+    "answer": "34,50 EUR"
+   },
+   {
+    "case": 5,
+    "kind": "gross",
+    "question": "Wie hoch ist der Gesamtbetrag (brutto) der Rechnung?",
+    "expect": "8511.79",
+    "answer": "8.511.79 CHF"
+   },
+   {
+    "case": 5,
+    "kind": "net",
+    "question": "Wie hoch ist der Nettobetrag?",
+    "expect": "7874.00",
+    "answer": "7.874.00 CHF"
+   },
+   {
+    "case": 5,
+    "kind": "highest_line",
+    "question": "Welche Position hat den höchsten Gesamtpreis? Nenne die Bezeichnung.",
+    "expect": "Bürostuhl Standard",
+    "answer": "Position mit höchster Gesamtpreis: Schreibtischlampe LED, Bezeichnung: Schreibtischlampe LED."
+   }
+  ],
+  "strict_share": 0.7815,
+  "lenient_share": 0.7889,
+  "generation_tokens_per_s": 4.18
+ }
+}
