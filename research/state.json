@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 94,
+ "rev": 95,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-350-office-qa-qwen2.5-0.5b-q8",
-  "lease": "ea599481ced8",
+  "task": "T-351-office-qa-qwen2.5-1.5b-q6k",
+  "lease": "e1ae9c05faf5",
   "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-05T08:04:35Z",
-  "expires_at": "2026-12-05T10:54:35Z",
+  "claimed_at": "2026-12-05T08:07:14Z",
+  "expires_at": "2026-12-05T10:57:14Z",
   "run_id": null
  },
  "tasks": {
@@ -795,16 +795,19 @@
    "not_before": null
   },
   "T-350-office-qa-qwen2.5-0.5b-q8": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47497232668",
+   "result": [
+    "EXP-101_qa-qwen0.5b-qwen2.5-0.5b-instruct-q8_0_47497232668.json"
+   ],
    "reason": null,
-   "not_before": null
+   "not_before": null,
+   "failure_class": null
   },
   "T-351-office-qa-qwen2.5-1.5b-q6k": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -833,33 +836,33 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 477.57985433333334,
+  "used": 480.2307193666667,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T08:04:35Z",
+  "checked_at": "2026-12-05T08:07:14Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T08:04:35Z",
- "last_heartbeat_commit": "2026-12-05T08:04:35Z",
+ "last_heartbeat": "2026-12-05T08:07:14Z",
+ "last_heartbeat_commit": "2026-12-05T08:07:14Z",
  "last_benchmark": {
-  "task": "T-348-micromoe-smoke-native",
-  "run": "47495441883",
-  "at": "2026-12-05T07:44:06Z",
+  "task": "T-350-office-qa-qwen2.5-0.5b-q8",
+  "run": "47497232668",
+  "at": "2026-12-05T08:07:14Z",
   "labels": [
-   "micromoe-smoke-native"
+   "qa-qwen0.5b-qwen2.5-0.5b-instruct-q8_0"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "756c4c9df435df1a41f74b666bc1c6902a672aab7fb320634c96f81935a868e8",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "63885c52bd48e5f4cb115a18a8823669a032dc14"
+  "code_commit": "5cadeb884e2c20240adf305e19904e5e709b1aaf"
  },
  "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-350-office-qa-qwen2.5-0.5b-q8",
+  "task": "T-351-office-qa-qwen2.5-1.5b-q6k",
   "reason": "claimed",
-  "at": "2026-12-05T08:04:35Z"
+  "at": "2026-12-05T08:07:14Z"
  },
  "last_error": {
   "task": "T-341-office-qa-qwen2.5-1.5b-q6k",
@@ -1003,18 +1006,18 @@
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 622.4201456666667,
-   "checked": "2026-12-05T08:04:35Z"
+   "free_min": 619.7692806333334,
+   "checked": "2026-12-05T08:07:14Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T08:04:35Z"
+   "checked": "2026-12-05T08:07:14Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T08:04:35Z"
+   "checked": "2026-12-05T08:07:14Z"
   }
  },
  "notebooks": [
