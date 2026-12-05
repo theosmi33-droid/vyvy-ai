@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 97,
+ "rev": 98,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -25,7 +25,7 @@
   "attempt": 1,
   "claimed_at": "2026-12-05T08:30:05Z",
   "expires_at": "2026-12-05T11:20:05Z",
-  "run_id": null
+  "run_id": "47499426759"
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
@@ -834,22 +834,31 @@
    "status": "active",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
+   "run_id": "47499426759",
    "result": null,
    "reason": null,
+   "not_before": null
+  },
+  "T-360-dual-class-pilot": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": "waits for T-301-micromoe-upcycling",
    "not_before": null
   }
  },
  "gpu": {
   "total": 1800.0,
-  "used": 503.0771764,
+  "used": 504.29551853333334,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T08:30:05Z",
+  "checked_at": "2026-12-05T08:31:18Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T08:30:05Z",
- "last_heartbeat_commit": "2026-12-05T08:30:05Z",
+ "last_heartbeat": "2026-12-05T08:31:18Z",
+ "last_heartbeat_commit": "2026-12-05T08:31:18Z",
  "last_benchmark": {
   "task": "T-352-office-qa-ministral-iq4xs",
   "run": "47498680292",
@@ -860,11 +869,11 @@
  },
  "model_version": null,
  "checksums": {
-  "queue_sha256": "756c4c9df435df1a41f74b666bc1c6902a672aab7fb320634c96f81935a868e8",
+  "queue_sha256": "57cf01aaf6decfe013c89999a165f40d0edc5757938c8bd08ca76e82efd9e6b9",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "3d1220aecf556d155384c181a2253d687b9054d2"
+  "code_commit": "21ef1e5a565fa9d636a589cb4667910feb8c95a6"
  },
- "next_task": "T-205-lora-reference-0.5b",
+ "next_task": null,
  "resume": {
   "task": "T-353-office-qa-qwen3.5-0.8b-q4km",
   "reason": "claimed",
@@ -998,35 +1007,33 @@
   }
  ],
  "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-06T07:34:51Z (locked)",
-  "T-304-micromoe-selftest": "waits until 2026-12-05T09:32:38Z (locked)",
-  "T-101-ministral-3b": "waits until 2026-12-05T09:19:03Z (locked)",
-  "T-101-qwen3.5-0.8b": "waits until 2026-12-05T09:20:07Z (locked)",
-  "T-101-smollm3-3b": "waits until 2026-12-05T09:21:10Z (locked)",
   "T-302-sequence-distillation": "waits for T-304-micromoe-selftest",
-  "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)",
   "T-301-micromoe-upcycling": "waits for T-304-micromoe-selftest",
-  "T-340-office-qa-qwen2.5-0.5b-q8": "waits until 2026-12-06T07:56:06Z (locked)",
-  "T-341-office-qa-qwen2.5-1.5b-q6k": "waits until 2026-12-06T07:56:57Z (locked)"
+  "T-201-lora-reference-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
+  "T-202-rslora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
+  "T-203-dora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 596.9228235999999,
-   "checked": "2026-12-05T08:30:05Z"
+   "free_min": 595.7044814666667,
+   "checked": "2026-12-05T08:31:18Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T08:30:05Z"
+   "checked": "2026-12-05T08:31:18Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T08:30:05Z"
+   "checked": "2026-12-05T08:31:18Z"
   }
  },
  "notebooks": [
+  "T-201-lora-reference-1.5b",
+  "T-202-rslora-1.5b",
+  "T-203-dora-1.5b",
   "T-205-lora-reference-0.5b"
  ],
  "data_quality": {
