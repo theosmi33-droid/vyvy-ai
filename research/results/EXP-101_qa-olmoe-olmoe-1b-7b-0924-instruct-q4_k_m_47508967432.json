@@ -1,0 +1,155 @@
+{
+ "experiment": "EXP-101",
+ "label": "qa-olmoe-olmoe-1b-7b-0924-instruct-q4_k_m",
+ "kind": "grounded German document questions on synthetic invoices (greedy, chat template of the file, CPU runner); not the route decision, not an acceptance result",
+ "measured_at": "2026-12-05T10:30:23Z",
+ "workflow_run": "47508967432",
+ "code_commit": null,
+ "decision": null,
+ "speed": null,
+ "llama_cpp_python": "0.3.16",
+ "office_qa": {
+  "cases": 20,
+  "seed": 1,
+  "questions": 180,
+  "n": 180,
+  "strict": 81,
+  "lenient": 108,
+  "per_kind": {
+   "invoice_number": {
+    "n": 20,
+    "strict": 19,
+    "lenient": 20
+   },
+   "gross": {
+    "n": 20,
+    "strict": 20,
+    "lenient": 20
+   },
+   "net": {
+    "n": 20,
+    "strict": 0,
+    "lenient": 2
+   },
+   "vat": {
+    "n": 20,
+    "strict": 0,
+    "lenient": 12
+   },
+   "line_count": {
+    "n": 20,
+    "strict": 8,
+    "lenient": 9
+   },
+   "highest_line": {
+    "n": 20,
+    "strict": 2,
+    "lenient": 6
+   },
+   "iban": {
+    "n": 20,
+    "strict": 14,
+    "lenient": 19
+   },
+   "pieces_total": {
+    "n": 20,
+    "strict": 0,
+    "lenient": 2
+   },
+   "order_match": {
+    "n": 20,
+    "strict": 18,
+    "lenient": 18
+   }
+  },
+  "first_misses": [
+   {
+    "case": 0,
+    "kind": "net",
+    "question": "Wie hoch ist der Nettobetrag?",
+    "expect": "3134.90",
+    "answer": "Der Nettobetrag von Alpenbedarf AG liegt bei 3.730,53 EUR."
+   },
+   {
+    "case": 0,
+    "kind": "vat",
+    "question": "Wie hoch ist der Steuerbetrag?",
+    "expect": "595.63",
+    "answer": "Der Steuerbetrag ist 3.730,53 Euro. Dieser betrag wird berechnet, indem der Umsatzsteuer von 19 % auf den Gesamtbetrag von 3.730,53 Euro angewendet wird: 3.730,53 Euro * 19 % = 7"
+   },
+   {
+    "case": 0,
+    "kind": "line_count",
+    "question": "Wie viele Positionen hat die Rechnung?",
+    "expect": "6",
+    "answer": "Die Rechnung hat 5 Positionen. Diese sind:\n\n1. Hängeregister (25 Stück)\n2. Kopierpapier (500 Blatt)\n3. Schreibtischlampe LED (28 Stück)\n4. Bürostuhl"
+   },
+   {
+    "case": 0,
+    "kind": "pieces_total",
+    "question": "Was kosten 3 Stück Hängeregister 25 Stück zum Einzelpreis der Rechnung?",
+    "expect": "36.90",
+    "answer": "Um 3 Stück Hängeregister 25 Stück zum Einzelpreis der Rechnung zu berechnen, berechnen wir die Gesamtkosten pro Einheit und die Gesamtanzahl der Hängeregisters.\n\nGesamtkosten pro Einheit: (11"
+   },
+   {
+    "case": 1,
+    "kind": "net",
+    "question": "Wie hoch ist der Nettobetrag?",
+    "expect": "298.40",
+    "answer": "Der Nettobetrag in diesem Dokument beträgt 358,08 EUR. Die Umsatzsteuer beträgt 20 %, was in diesem Fall 59,68 EUR beträgt. Das Gesamtbetrag ist 358,08 EUR, und die Umsatzsteuer"
+   },
+   {
+    "case": 1,
+    "kind": "line_count",
+    "question": "Wie viele Positionen hat die Rechnung?",
+    "expect": "3",
+    "answer": "Die Rechnung hat zwei Positionen: Haftnotizen und Kopierpapier. Jede Position hat eine Menge und ein Einzelpreis, sodass die Gesamtbetrag ergeben wird. Die Gesamtbetrag ist 358,08 EUR, und die U"
+   },
+   {
+    "case": 1,
+    "kind": "highest_line",
+    "question": "Welche Position hat den höchsten Gesamtpreis? Nenne die Bezeichnung.",
+    "expect": "Whiteboard-Marker 4er",
+    "answer": "Der höchste Gesamtpreis in diesem Dokument liegt bei Haftnotizen, die insgesamt 298,40 EUR betragen."
+   },
+   {
+    "case": 1,
+    "kind": "pieces_total",
+    "question": "Was kosten 4 Stück Kopierpapier 500 Blatt zum Einzelpreis der Rechnung?",
+    "expect": "19.60",
+    "answer": "Um 4 Stück Kopierpapier 500 Blatt zum Einzelpreis der Rechnung zu berechnen, müssen wir die Gesamtmenge von Kopierpapier 500 Blatt verwenden und den Preis pro Einheit von 4 Stück kosten.\n"
+   },
+   {
+    "case": 2,
+    "kind": "net",
+    "question": "Wie hoch ist der Nettobetrag?",
+    "expect": "2745.90",
+    "answer": "Der Nettobetrag in diesem Dokument beträgt 2'968.32 CHF."
+   },
+   {
+    "case": 2,
+    "kind": "vat",
+    "question": "Wie hoch ist der Steuerbetrag?",
+    "expect": "222.42",
+    "answer": "Der Steuerbetrag in diesem Dokument beträgt 2'968.32 CHF. Dieser beträgt 8.1 % MWST, was für 2'745.90 CHF beträgt, was 2'968.32 CHF ist."
+   },
+   {
+    "case": 2,
+    "kind": "line_count",
+    "question": "Wie viele Positionen hat die Rechnung?",
+    "expect": "6",
+    "answer": "Die Rechnung besitzt 3 Positionen. Diese sind die Haftnotizen (2), Kugelschreiber blau (2), Hängeregister (2), Tonerkartusche schwarz (1), USB-Stick (1), Kopierpapier ("
+   },
+   {
+    "case": 2,
+    "kind": "highest_line",
+    "question": "Welche Position hat den höchsten Gesamtpreis? Nenne die Bezeichnung.",
+    "expect": "Tonerkartusche schwarz",
+    "answer": "Der höchste Gesamtpreis liegt bei den Hängeschreibern (3 Hängeregister) mit einem Gesamtpreis von 2'212.00 CHF."
+   }
+  ],
+  "strict_share": 0.45,
+  "lenient_share": 0.6,
+  "generation_tokens_per_s": 17.7
+ }
+}
