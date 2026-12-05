@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 101,
+ "rev": 102,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-101-ministral-3b",
-  "lease": "fde79cded9d2",
-  "kind": "cpu_bench",
-  "attempt": 4,
-  "claimed_at": "2026-12-05T09:32:28Z",
-  "expires_at": "2026-12-05T11:52:28Z",
+  "task": "T-304-micromoe-selftest",
+  "lease": "b4547058174e",
+  "kind": "cpu_tool",
+  "attempt": 3,
+  "claimed_at": "2026-12-05T09:33:25Z",
+  "expires_at": "2026-12-05T10:33:25Z",
   "run_id": null
  },
  "tasks": {
@@ -116,13 +116,14 @@
    "not_before": null
   },
   "T-101-ministral-3b": {
-   "status": "active",
-   "attempts": 3,
-   "last_error": "run 47305265909 ended failure",
-   "run_id": "47305265909",
+   "status": "locked",
+   "attempts": 4,
+   "last_error": "run 47504782316 ended failure (step 'Measure every file on this runner, one after the other')",
+   "run_id": "47504782316",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-05T09:19:03Z"
+   "reason": "failed 4 times; locked for 24 h, the queue goes on",
+   "not_before": "2026-12-06T09:33:25Z",
+   "failure_class": "step_failed"
   },
   "T-101-qwen3.5-0.8b": {
    "status": "locked",
@@ -226,12 +227,12 @@
    "not_before": null
   },
   "T-304-micromoe-selftest": {
-   "status": "locked",
+   "status": "active",
    "attempts": 2,
    "last_error": "run 47306849318 ended failure",
    "run_id": "47306849318",
    "result": null,
-   "reason": "waits until 2026-12-05T09:32:38Z (locked)",
+   "reason": null,
    "not_before": "2026-12-05T09:32:38Z"
   },
   "T-103-ministral-3b-next": {
@@ -920,14 +921,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 565.458482,
+  "used": 566.4263568166666,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T09:32:28Z",
+  "checked_at": "2026-12-05T09:33:25Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T09:32:28Z",
- "last_heartbeat_commit": "2026-12-05T09:32:28Z",
+ "last_heartbeat": "2026-12-05T09:33:25Z",
+ "last_heartbeat_commit": "2026-12-05T09:33:25Z",
  "last_benchmark": {
   "task": "T-349-micromoe-smoke-device",
   "run": "47500798778",
@@ -940,21 +941,21 @@
  "checksums": {
   "queue_sha256": "01fce41d74ad663c5565ce6aea733cba35f1215d03021d2de44ad82324b77c76",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "a4e0f750478817ea841a249c74cb8d6b1e82ec82"
+  "code_commit": "4073c012a089215fbb0205759b0801339ec710b3"
  },
  "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-101-ministral-3b",
+  "task": "T-304-micromoe-selftest",
   "reason": "claimed",
-  "at": "2026-12-05T09:32:28Z"
+  "at": "2026-12-05T09:33:25Z"
  },
  "last_error": {
-  "task": "T-341-office-qa-qwen2.5-1.5b-q6k",
-  "error": "run 47496526321 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
+  "task": "T-101-ministral-3b",
+  "error": "run 47504782316 ended failure (step 'Measure every file on this runner, one after the other')",
   "class": "step_failed",
-  "at": "2026-12-05T07:56:57Z"
+  "at": "2026-12-05T09:33:25Z"
  },
- "retries_total": 31,
+ "retries_total": 32,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -1033,6 +1034,12 @@
    "at": "2026-12-05T07:56:57Z",
    "need": "look at the failure of T-341-office-qa-qwen2.5-1.5b-q6k: run 47496526321 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
    "state": "open"
+  },
+  {
+   "task": "T-101-ministral-3b",
+   "at": "2026-12-05T09:33:25Z",
+   "need": "look at the failure of T-101-ministral-3b: run 47504782316 ended failure (step 'Measure every file on this runner, one after the other')",
+   "state": "open"
   }
  ],
  "history": [
@@ -1076,24 +1083,23 @@
   }
  ],
  "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-06T07:34:51Z (locked)",
-  "T-304-micromoe-selftest": "waits until 2026-12-05T09:32:38Z (locked)"
+  "T-112-selftest-fail": "waits until 2026-12-06T07:34:51Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 534.541518,
-   "checked": "2026-12-05T09:32:28Z"
+   "free_min": 533.5736431833334,
+   "checked": "2026-12-05T09:33:25Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T09:32:28Z"
+   "checked": "2026-12-05T09:33:25Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T09:32:28Z"
+   "checked": "2026-12-05T09:33:25Z"
   }
  },
  "notebooks": [
