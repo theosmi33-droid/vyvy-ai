@@ -1,0 +1,63 @@
+{
+ "experiment": "EXP-007",
+ "label": "micromoe-smoke-device",
+ "kind": "self-test of the MicroMoE code on a tiny random decoder (CPU); no language measurement",
+ "started_at": "2026-12-05T08:47:15Z",
+ "measured_at": "2026-12-05T08:47:15Z",
+ "workflow_run": "47500798778",
+ "decision": null,
+ "speed": null,
+ "torch": "2.9.1+cpu",
+ "stages": "device",
+ "complete": true,
+ "planned_checks": [
+  "full:device",
+  "delta:device"
+ ],
+ "all_passed": true,
+ "machine_memory_mb": {
+  "MemTotal": 15983,
+  "MemAvailable": 14834
+ },
+ "torch_threads": 2,
+ "checks": [
+  {
+   "kind": "full:device",
+   "devices_of_the_new_parts": [
+    "meta"
+   ],
+   "devices_of_the_model": [
+    "meta"
+   ],
+   "pass": {
+    "new_parts_follow_the_dense_layer": true,
+    "whole_model_on_one_device": true
+   },
+   "check": "full:device",
+   "seconds": 0.0,
+   "memory_mb": {
+    "VmHWM": 376,
+    "VmRSS": 376
+   }
+  },
+  {
+   "kind": "delta:device",
+   "devices_of_the_new_parts": [
+    "meta"
+   ],
+   "devices_of_the_model": [
+    "meta"
+   ],
+   "pass": {
+    "new_parts_follow_the_dense_layer": true,
+    "whole_model_on_one_device": true
+   },
+   "check": "delta:device",
+   "seconds": 0.0,
+   "memory_mb": {
+    "VmHWM": 376,
+    "VmRSS": 376
+   }
+  }
+ ]
+}
