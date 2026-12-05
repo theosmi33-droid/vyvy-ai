@@ -337,6 +337,10 @@ def test_a_queued_kernel_of_a_parked_task_is_not_counted_against_that_task():
     state = {"tasks": {"T-200-g": {"provider_queue": True}, "T-201-h": {}}}
     other = "u/vyvy-research-" + hashlib.sha256(b"T-201-h").hexdigest()[:10]
     assert rc.parked_kernels(state, [f"u/{slug}", other, "u/vyvy-train-x"]) == [f"u/{slug}"]
+    # a task whose worker ended on the old step failure (status retry) owns its queued kernel just the same; a leased task's kernel is held by the live worker
+    old_state = {"tasks": {"T-200-g": {"status": "retry"}}, "active_gpu": None}
+    assert rc.parked_kernels(old_state, [f"u/{slug}"]) == [f"u/{slug}"]
+    assert rc.parked_kernels({"tasks": {"T-200-g": {"status": "retry"}}, "active_gpu": {"task": "T-200-g"}}, [f"u/{slug}"]) == []
 
 
 def test_the_gpu_worker_adopts_a_queued_kernel_of_its_task_and_names_the_provider_queue():

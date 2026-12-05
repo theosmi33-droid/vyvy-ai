@@ -585,8 +585,11 @@ def kaggle_quota_now() -> dict | None:
 
 
 def parked_kernels(state: dict, queued: list[str]) -> list[str]:
-    """QUEUED kernels (refs) that belong to a task marked as waiting in the provider's queue (slug = vyvy-research-<sha256(task)[:10]>)."""
-    slugs = {"vyvy-research-" + hashlib.sha256(tid.encode()).hexdigest()[:10] for tid, t in (state.get("tasks") or {}).items() if t.get("provider_queue")}
+    """QUEUED kernels (refs) that belong to an open task without a live lease: a kernel the task pushed earlier and that still waits at the provider
+    (slug = vyvy-research-<sha256(task)[:10]>). Its place is the task's own; the next worker run adopts it."""
+    leased = {(state.get(lane) or {}).get("task") for lane in LANES}
+    open_tasks = {tid for tid, t in (state.get("tasks") or {}).items() if tid not in leased and (t.get("provider_queue") or t.get("status") in ("retry", "pending"))}
+    slugs = {"vyvy-research-" + hashlib.sha256(tid.encode()).hexdigest()[:10] for tid in open_tasks}
     return [ref for ref in queued if ref.rsplit("/", 1)[-1] in slugs]
 
 
