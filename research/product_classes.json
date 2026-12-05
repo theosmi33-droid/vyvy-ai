@@ -8,14 +8,37 @@
    "ram_budget_gb": 4,
    "start_base": "Qwen/Qwen2.5-1.5B-Instruct",
    "architecture_goal": "Vyvy Delta-MoE",
-   "total_parameters_b": [2, 4],
-   "active_parameters_b": [0.5, 1],
-   "experts": [4, 8],
-   "routing": ["top-1", "top-2"],
-   "quantisation_bits": [2, 4],
-   "weights_gb": [0.5, 1.5],
+   "total_parameters_b": [
+    2,
+    4
+   ],
+   "active_parameters_b": [
+    0.5,
+    1
+   ],
+   "experts": [
+    4,
+    8
+   ],
+   "routing": [
+    "top-1",
+    "top-2"
+   ],
+   "quantisation_bits": [
+    2,
+    4
+   ],
+   "weights_gb": [
+    0.5,
+    1.5
+   ],
    "tokens_per_second_goal": 30,
-   "competitors": ["Ministral 3 3B", "EuroLLM 1.7B", "SmolLM3", "Apertus (klein)"],
+   "competitors": [
+    "Ministral 3 3B",
+    "EuroLLM 1.7B",
+    "SmolLM3",
+    "Apertus (klein)"
+   ],
    "pilot_task": "T-360-dual-class-pilot",
    "pilot_lane": 1
   },
@@ -25,18 +48,93 @@
    "ram_budget_gb": 8,
    "start_base": "Qwen/Qwen2.5-7B-Instruct",
    "architecture_goal": "Vyvy Advanced Delta-MoE",
-   "total_parameters_b": [5, 10],
-   "active_parameters_b": [0.8, 2],
-   "experts": [8, 16],
-   "routing": ["top-1", "top-2"],
-   "quantisation_bits": [2, 5],
-   "weights_gb": [2, 4],
+   "total_parameters_b": [
+    5,
+    10
+   ],
+   "active_parameters_b": [
+    0.8,
+    2
+   ],
+   "experts": [
+    8,
+    16
+   ],
+   "routing": [
+    "top-1",
+    "top-2"
+   ],
+   "quantisation_bits": [
+    2,
+    5
+   ],
+   "weights_gb": [
+    2,
+    4
+   ],
    "tokens_per_second_goal": 30,
-   "competitors": ["Ministral 3 8B", "Mistral 7B", "Apertus 8B", "Teuken 7B", "EuroLLM 9B"],
+   "competitors": [
+    "Ministral 3 8B",
+    "Mistral 7B",
+    "Apertus 8B",
+    "Teuken 7B",
+    "EuroLLM 9B"
+   ],
    "pilot_task": "T-360-dual-class-pilot",
    "pilot_lane": 2
   }
  },
- "shared": ["Vyvy Model Specification", "Vyvy Trainer", "Vyvy Runtime", "Vyvy Delta-MoE", "Vyvy Router", "Vyvy Compression", "Vyvy Bench", "Vyvy Security", "Documents", "Audio", "Vision", "Memory", "Search"],
- "later": "Ministral 14B als größere Qualitätsreferenz; Vyvy AI 8GB als möglicher Lehrer für Vyvy AI 4GB, nach Validierung der Lehrerantworten."
+ "shared": [
+  "Vyvy Model Specification",
+  "Vyvy Trainer",
+  "Vyvy Runtime",
+  "Vyvy Delta-MoE",
+  "Vyvy Router",
+  "Vyvy Compression",
+  "Vyvy Bench",
+  "Vyvy Security",
+  "Documents",
+  "Audio",
+  "Vision",
+  "Memory",
+  "Search"
+ ],
+ "later": "Ministral 14B als größere Qualitätsreferenz; Vyvy AI 8GB als möglicher Lehrer für Vyvy AI 4GB, nach Validierung der Lehrerantworten.",
+ "reference_bar": {
+  "read_on": "2026-12-05 (live, Hugging Face blog and its benchmark image)",
+  "model": "Qwen4-35B-A3B (Alibaba Qwen Team, published 2026-12-04)",
+  "architecture_facts": {
+   "parameters_main_b": 35,
+   "parameters_active_per_token_b": 3.8,
+   "parameters_ple_b": 20.5,
+   "parameters_stored_b": 56,
+   "routed_experts": 256,
+   "experts_per_block": "8 routed + 1 shared",
+   "attention": "3 x Gated DeltaNet then 1 x Qwen Sparse Attention, repeated 10 times",
+   "context_tokens": 1000000,
+   "modalities": [
+    "text",
+    "image",
+    "video"
+   ],
+   "licence": "Apache-2.0 per the release blog (model card not read)"
+  },
+  "active_share": 0.109,
+  "published_scores": {
+   "Terminal Bench 4.1": 21.2,
+   "FrontierCode-AA 2.0": 16.1,
+   "AutomationBench-AA": 57.9,
+   "DeepSWE v1.1": 61.8,
+   "AA-Briefcase v1.1 (Elo)": 1486,
+   "Chartography": 27.8,
+   "APEX Agents v1.1": 59.0,
+   "HealthBench Professional": 47.4
+  },
+  "scores_note": "Read from the blog's chart. They are agent, coding and professional-domain tests of a 35B model; none is German, none is an office-language test and none can be run by us. They are a ceiling of what the field ships on-device, not a target for Vyvy AI 4GB or 8GB.",
+  "what_it_means_for_the_two_classes": [
+   "Both classes are 10 to 20 times smaller than this model in stored parameters; the comparison that is fair is structure, not score.",
+   "Measured structure bar: share of parameters active per token (3.8 of 35 = 10.9 per cent, 6.8 per cent counting the stored 56 B) against our class A delta MoE, where the dense base stays active (active over dense base 1.007).",
+   "Candidates to test on our own scale, none tried: shared expert next to the routed ones, hybrid linear attention (a fixed-size memory instead of a KV cache that grows with the context, relevant for the RAM budget), multi-token-prediction drafter for speed on CPU."
+  ]
+ }
 }

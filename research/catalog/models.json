@@ -465,6 +465,27 @@
    },
    "source_of_facts": "model card https://huggingface.co/allenai/OLMoE-1B-7B-0924-Instruct, repository https://github.com/allenai/OLMoE and arXiv 2409.02060, read 2026-12-05: Apache-2.0, 6.9 B total and 1.3 B active parameters, trained on 5 T tokens, weights, data, code and logs released, GGUF files published (allenai/OLMoE-1B-7B-0924-Instruct-GGUF), model tagged English: no German claim",
    "note": "Not verified on the pages read: number of experts and experts per token of the released model, German quality. Architecture reference and a CPU speed reference for a stock-llama.cpp MoE, not a product base."
+  },
+  {
+   "id": "qwen4-35b-a3b",
+   "name": "Qwen4-35B-A3B (Alibaba Qwen Team)",
+   "roles": [
+    "frontier-reference",
+    "architecture-reference"
+   ],
+   "params_total_b": 56.0,
+   "params_active_b": 3.8,
+   "hf_id": "Qwen/Qwen4-35B-A3B",
+   "licence": {
+    "status": "unverified",
+    "source": "https://huggingface.co/blog/qwen4",
+    "commercial": "the release blog header lists Apache-2.0; the model card itself was not read",
+    "derivatives": "not read",
+    "distillation_allowed": "not read",
+    "checked_on": "2026-12-05"
+   },
+   "source_of_facts": "Hugging Face blog https://huggingface.co/blog/qwen4 (published 2026-12-04), read live in Chrome on 2026-12-05 with its benchmark image: ~35B main parameters, ~3.8B active per token, ~20.5B per-layer n-gram embedding parameters (~56B stored), 256 routed experts (eight routed plus one shared per MoE block), three Gated DeltaNet layers then one Qwen Sparse Attention layer repeated ten times, four gated residual streams, text, image and video input, 1M token context, GGUF Q4_K_M, Q6_K, Q8_0 and an MTP drafter",
+   "note": "A ceiling and an architecture reference, far outside both product classes (the 4-bit GGUF alone is many times the 8 GB budget of the 8GB class). Not a candidate, not a teacher for a T4 (a 35B does not run on a T4). Its published benchmarks are agent and coding tests, none of them German or office language."
   }
  ]
 }
