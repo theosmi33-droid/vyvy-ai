@@ -117,6 +117,13 @@ def sections(state: dict, queue: dict, results: list[dict]) -> list[tuple[str, s
                 table(["Menge", "Modell", "Treffer", "Fragen", "Datei (MB)", "Spitzen-RAM (GB)", "Tokens/s", "Laufzeit"],
                       [[f"<code>{esc((r['sha'] or '')[:8])}</code>", esc(r["label"]), pct(r["accuracy"]), esc(r["n"]), na_or(num(r["mb"])), na_or(num(r["peak"], digits=2)),
                         na_or(num(r["tps"])), esc(r["runtime"])] for r in rows], {2, 3, 4, 5, 6})))
+    qa = []
+    for r in sorted(latest(results, "office_qa"), key=lambda r: -(r["office_qa"].get("strict_share") or 0)):
+        o = r["office_qa"]
+        qa.append([esc(r["label"]), pct(o.get("strict_share")), pct(o.get("lenient_share")), esc(o.get("questions")), na_or(num(o.get("generation_tokens_per_s")))])
+    out.append(("Deutsche Dokumentfragen (freie Antworten)",
+                "Fragen zu ausgedachten Rechnungen mit festgelegter Antwort (research/office_qa.py). Streng: der erste genannte Wert stimmt. Locker: der Wert kommt in der Antwort vor. Ohne Beurteilungsmodell.",
+                table(["Modell", "Streng", "Locker", "Fragen", "Tokens/s"], qa, {1, 2, 3, 4})))
     mine = own_models(results)
     out.append(("Eigene trainierte Vyvy-Modelle (Kaggle-Läufe)",
                 "Entwicklungsmenge als Entscheidung wie im Benchmark, das unveränderte Basismodell auf denselben Fragen daneben. Nicht zum Auswählen benutzt.",

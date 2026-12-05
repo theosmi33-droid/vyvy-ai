@@ -10,6 +10,10 @@ Bester Wert auf der Entwicklungsmenge. Kein Produkt-Release; gemessen auf einem 
 
 Gruppiert nach Version der Entwicklungsmenge (Prüfsumme in der ersten Spalte): Werte verschiedener Versionen werden nie in eine Rangliste gestellt. Geschwindigkeit: Tokens je Sekunde beim Erzeugen auf dem Runner.
 
+## Deutsche Dokumentfragen (freie Antworten)
+
+Fragen zu ausgedachten Rechnungen mit festgelegter Antwort (research/office_qa.py). Streng: der erste genannte Wert stimmt. Locker: der Wert kommt in der Antwort vor. Ohne Beurteilungsmodell.
+
 ## Eigene trainierte Vyvy-Modelle (Kaggle-Läufe)
 
 Entwicklungsmenge als Entscheidung wie im Benchmark, das unveränderte Basismodell auf denselben Fragen daneben. Nicht zum Auswählen benutzt.
@@ -28,7 +32,7 @@ Wörtlich aus dem Lauf; Fragen aus research/preview/questions_de.json (keine Kun
 
 ## Controller
 
-Letzter Heartbeat: 2026-12-05T07:34:17Z. Aktiv: T-112-selftest-fail. Nächste: T-205-lora-reference-0.5b.
+Letzter Heartbeat: 2026-12-05T07:34:51Z. Aktiv: T-339-preview-base-0.5b. Nächste: T-205-lora-reference-0.5b.
 
 ## Blocker und Sperren
 

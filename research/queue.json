@@ -1372,6 +1372,106 @@
     "base": "Qwen/Qwen2.5-0.5B-Instruct"
    },
    "note": "the untrained 0.5B on the 24 German preview questions with real PyTorch inference on a CPU runner: decision, free German answer, tokens per second. First cloud proof of free German answers (CLOUD-1/2) and the reference every trained model of T-332/T-333 is compared with. No weights from Kaggle needed."
+  },
+  {
+   "id": "T-340-office-qa-qwen2.5-0.5b-q8",
+   "exp": "EXP-101",
+   "priority": 3,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 150,
+   "params": {
+    "label": "qa-qwen0.5b",
+    "repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+    "files": [
+     "qwen2.5-0.5b-instruct-q8_0.gguf"
+    ],
+    "bench": false,
+    "sample": 30,
+    "threads": 4,
+    "runtime": "pinned",
+    "tool": "office-qa",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. The base of the MicroMoE pilot: what a trained 0.5B has to beat."
+  },
+  {
+   "id": "T-341-office-qa-qwen2.5-1.5b-q6k",
+   "exp": "EXP-101",
+   "priority": 3,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen2.5-1.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 150,
+   "params": {
+    "label": "qa-qwen1.5b",
+    "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "files": [
+     "qwen2.5-1.5b-instruct-q6_k.gguf"
+    ],
+    "bench": false,
+    "sample": 30,
+    "threads": 4,
+    "runtime": "pinned",
+    "tool": "office-qa",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. Product base of the loop."
+  },
+  {
+   "id": "T-342-office-qa-ministral-iq4xs",
+   "exp": "EXP-101",
+   "priority": 3,
+   "kind": "cpu_bench",
+   "models": [
+    "mistral-ministral"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 150,
+   "params": {
+    "label": "qa-ministral",
+    "repo": "bartowski/mistralai_Ministral-3-3B-Instruct-2512-GGUF",
+    "files": [
+     "mistralai_Ministral-3-3B-Instruct-2512-IQ4_XS.gguf"
+    ],
+    "bench": false,
+    "sample": 20,
+    "threads": 4,
+    "runtime": "next",
+    "tool": "office-qa",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. Quality reference of the route decision (candidate runtime), 20 cases to stay inside the time limit."
+  },
+  {
+   "id": "T-343-office-qa-qwen3.5-0.8b-q4km",
+   "exp": "EXP-101",
+   "priority": 3,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen3.5-0.8b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 150,
+   "params": {
+    "label": "qa-qwen3.5-0.8b",
+    "repo": "unsloth/Qwen3.5-0.8B-GGUF",
+    "files": [
+     "Qwen3.5-0.8B-Q4_K_M.gguf"
+    ],
+    "bench": false,
+    "sample": 30,
+    "threads": 4,
+    "runtime": "next",
+    "tool": "office-qa",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. Speed reference (candidate runtime): 40 per cent on the route decision before any training; the document questions show whether reading is better or worse."
   }
  ]
 }

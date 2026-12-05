@@ -74,3 +74,9 @@ def test_the_real_files_build_a_page():
     queue = json.loads((ROOT / "research" / "queue.json").read_text(encoding="utf-8"))
     page_, md = bd.build(state, queue, bd.load_results(ROOT / "research" / "results"))
     assert "Research-Champion" in page_ and md
+
+
+def test_document_question_results_are_listed_with_strict_and_lenient_shares():
+    qa = result(label="qa-x", office_qa={"strict_share": 0.5, "lenient_share": 0.75, "questions": 40, "generation_tokens_per_s": 12.5})
+    p = page([qa])
+    assert "Deutsche Dokumentfragen" in p and "50,0 %" in p and "75,0 %" in p and "12,5" in p
