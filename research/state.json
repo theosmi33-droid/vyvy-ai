@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 117,
+ "rev": 118,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -288,12 +288,12 @@
    "not_before": null
   },
   "T-205-lora-reference-0.5b": {
-   "status": "retry",
+   "status": "active",
    "attempts": 1,
    "last_error": "run 47512984265 ended failure (step 'Gates before any GPU time (data coverage, holdout lock, quota, free GPU)')",
    "run_id": "47512984265",
    "result": null,
-   "reason": "waits until 2026-12-05T11:21:56Z (retry)",
+   "reason": null,
    "not_before": "2026-12-05T11:21:56Z",
    "failure_class": "step_failed"
   },
@@ -971,14 +971,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 660.9702487666667,
+  "used": 711.8952695333334,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T11:11:56Z",
+  "checked_at": "2026-12-05T12:02:51Z",
   "loop_open": true,
-  "reserved": 0
+  "reserved": 90
  },
- "last_heartbeat": "2026-12-05T11:11:56Z",
- "last_heartbeat_commit": "2026-12-05T11:11:56Z",
+ "last_heartbeat": "2026-12-05T12:02:51Z",
+ "last_heartbeat_commit": "2026-12-05T12:02:51Z",
  "last_benchmark": {
   "task": "T-371-office-qa-olmoe-q4km",
   "run": "47508967432",
@@ -991,13 +991,13 @@
  "checksums": {
   "queue_sha256": "0c1997179d47865f86902e0b528c4c195a6b723dfedbf295b304c2c516255621",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "702d5b4b14c6ca80058fc66c154882c4af244987"
+  "code_commit": "05b17cfed9cbeda060bbb7856a4f0fcde4afa3f2"
  },
- "next_task": null,
+ "next_task": "T-332-import-t205",
  "resume": {
   "task": "T-205-lora-reference-0.5b",
   "reason": "claimed",
-  "at": "2026-12-05T11:09:03Z"
+  "at": "2026-12-05T12:02:51Z"
  },
  "last_error": {
   "task": "T-205-lora-reference-0.5b",
@@ -1163,46 +1163,26 @@
   }
  ],
  "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-06T07:34:51Z (locked)",
-  "T-101-ministral-3b": "waits until 2026-12-06T09:33:25Z (locked)",
-  "T-101-qwen3.5-0.8b": "waits until 2026-12-06T09:39:11Z (locked)",
-  "T-101-smollm3-3b": "waits until 2026-12-06T09:54:07Z (locked)",
-  "T-302-sequence-distillation": "GPU: kaggle: a kernel of the account is running",
-  "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)",
-  "T-382-spec-decode-qwen2.5-0.5b-q8": "waits until 2026-12-06T10:18:36Z (locked)",
-  "T-383-spec-decode-qwen2.5-1.5b-q6k": "waits until 2026-12-06T10:46:42Z (locked)",
-  "T-301-micromoe-upcycling": "GPU: kaggle: a kernel of the account is running",
-  "T-340-office-qa-qwen2.5-0.5b-q8": "waits until 2026-12-06T07:56:06Z (locked)",
-  "T-341-office-qa-qwen2.5-1.5b-q6k": "waits until 2026-12-06T07:56:57Z (locked)",
-  "T-101-bitnet-2b": "waits until 2026-12-06T07:55:24Z (locked)",
-  "T-103-bitnet-2b-next": "waits until 2026-12-06T10:51:38Z (locked)",
-  "T-201-lora-reference-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
-  "T-202-rslora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
-  "T-203-dora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
-  "T-101-apertus-8b": "waits until 2026-12-05T14:13:33Z (locked)"
+  "T-112-selftest-fail": "waits until 2026-12-06T07:34:51Z (locked)"
  },
  "resources": {
   "kaggle": {
-   "available": "busy",
-   "free_min": 439.0297512333332,
-   "checked": "2026-12-05T11:11:56Z"
+   "available": "yes",
+   "free_min": 388.10473046666675,
+   "checked": "2026-12-05T12:02:51Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T11:11:56Z"
+   "checked": "2026-12-05T12:02:51Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T11:11:56Z"
+   "checked": "2026-12-05T12:02:51Z"
   }
  },
- "notebooks": [
-  "T-201-lora-reference-1.5b",
-  "T-202-rslora-1.5b",
-  "T-203-dora-1.5b"
- ],
+ "notebooks": [],
  "data_quality": {
   "distinct_lines": 16644,
   "duplicate_share": 0.0,
@@ -1211,6 +1191,14 @@
   "ready_for_gpu": true,
   "reason": "every intent has at least 30 training lines"
  },
- "active_gpu": null,
+ "active_gpu": {
+  "task": "T-205-lora-reference-0.5b",
+  "lease": "f48f01433b1e",
+  "kind": "gpu_train",
+  "attempt": 2,
+  "claimed_at": "2026-12-05T12:02:51Z",
+  "expires_at": "2026-12-05T14:52:51Z",
+  "run_id": null
+ },
  "champions": {}
 }
