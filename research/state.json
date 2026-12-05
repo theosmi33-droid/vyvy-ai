@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 102,
+ "rev": 103,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-304-micromoe-selftest",
-  "lease": "b4547058174e",
-  "kind": "cpu_tool",
-  "attempt": 3,
-  "claimed_at": "2026-12-05T09:33:25Z",
-  "expires_at": "2026-12-05T10:33:25Z",
+  "task": "T-101-qwen3.5-0.8b",
+  "lease": "f29f5f6e862d",
+  "kind": "cpu_bench",
+  "attempt": 4,
+  "claimed_at": "2026-12-05T09:38:21Z",
+  "expires_at": "2026-12-05T11:58:21Z",
   "run_id": null
  },
  "tasks": {
@@ -121,17 +121,17 @@
    "last_error": "run 47504782316 ended failure (step 'Measure every file on this runner, one after the other')",
    "run_id": "47504782316",
    "result": null,
-   "reason": "failed 4 times; locked for 24 h, the queue goes on",
+   "reason": "waits until 2026-12-06T09:33:25Z (locked)",
    "not_before": "2026-12-06T09:33:25Z",
    "failure_class": "step_failed"
   },
   "T-101-qwen3.5-0.8b": {
-   "status": "locked",
+   "status": "active",
    "attempts": 3,
    "last_error": "run 47305407439 ended failure",
    "run_id": "47305407439",
    "result": null,
-   "reason": "waits until 2026-12-05T09:20:07Z (locked)",
+   "reason": null,
    "not_before": "2026-12-05T09:20:07Z"
   },
   "T-101-smollm3-3b": {
@@ -227,13 +227,16 @@
    "not_before": null
   },
   "T-304-micromoe-selftest": {
-   "status": "active",
+   "status": "completed",
    "attempts": 2,
-   "last_error": "run 47306849318 ended failure",
-   "run_id": "47306849318",
-   "result": null,
+   "last_error": null,
+   "run_id": "47504870373",
+   "result": [
+    "EXP-007_micromoe-selftest_47504870373.json"
+   ],
    "reason": null,
-   "not_before": "2026-12-05T09:32:38Z"
+   "not_before": "2026-12-05T09:32:38Z",
+   "failure_class": null
   },
   "T-103-ministral-3b-next": {
    "status": "completed",
@@ -921,33 +924,33 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 566.4263568166666,
+  "used": 571.3406105166666,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T09:33:25Z",
+  "checked_at": "2026-12-05T09:38:21Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T09:33:25Z",
- "last_heartbeat_commit": "2026-12-05T09:33:25Z",
+ "last_heartbeat": "2026-12-05T09:38:21Z",
+ "last_heartbeat_commit": "2026-12-05T09:38:21Z",
  "last_benchmark": {
-  "task": "T-349-micromoe-smoke-device",
-  "run": "47500798778",
-  "at": "2026-12-05T08:47:34Z",
+  "task": "T-304-micromoe-selftest",
+  "run": "47504870373",
+  "at": "2026-12-05T09:38:21Z",
   "labels": [
-   "micromoe-smoke-device"
+   "micromoe-selftest"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "01fce41d74ad663c5565ce6aea733cba35f1215d03021d2de44ad82324b77c76",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "4073c012a089215fbb0205759b0801339ec710b3"
+  "code_commit": "526d538b30b9567dadc35abecabefb3fe6da7d74"
  },
  "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-304-micromoe-selftest",
+  "task": "T-101-qwen3.5-0.8b",
   "reason": "claimed",
-  "at": "2026-12-05T09:33:25Z"
+  "at": "2026-12-05T09:38:21Z"
  },
  "last_error": {
   "task": "T-101-ministral-3b",
@@ -1083,23 +1086,24 @@
   }
  ],
  "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-06T07:34:51Z (locked)"
+  "T-112-selftest-fail": "waits until 2026-12-06T07:34:51Z (locked)",
+  "T-101-ministral-3b": "waits until 2026-12-06T09:33:25Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 533.5736431833334,
-   "checked": "2026-12-05T09:33:25Z"
+   "free_min": 528.6593894833334,
+   "checked": "2026-12-05T09:38:21Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T09:33:25Z"
+   "checked": "2026-12-05T09:38:21Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T09:33:25Z"
+   "checked": "2026-12-05T09:38:21Z"
   }
  },
  "notebooks": [
