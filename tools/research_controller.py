@@ -51,7 +51,8 @@ QUEUE = RESEARCH / "queue.json"
 RESULTS = RESEARCH / "results"
 WORKER = "research-worker.yml"
 GPU_WORKER = "research-gpu.yml"
-WORKERS = (WORKER, GPU_WORKER)
+MODEL_WORKER = "research-model.yml"  # CPU steps on trained weights from a Kaggle kernel (import, export, quantise, answer): needs the Kaggle credentials
+WORKERS = (WORKER, GPU_WORKER, MODEL_WORKER)
 
 #: A lease whose run cannot be found is released after this many minutes without charging an attempt.
 CLAIM_GRACE_MIN = 15
@@ -368,10 +369,17 @@ def worker_inputs(task: dict, lease: str, attempt: int = 1) -> dict:
                 "budget": f"{p.get('budget', 60):g}", "batch": str(p.get("batch", 8)), "accum": str(p.get("accum", 2)), "attempt": str(attempt),
                 "trainer": p.get("trainer", "lora"), **{f"moe_{k}": str(v) for k, v in (p.get("moe") or {}).items() if k in ("kind", "experts", "topk", "rank", "layers", "lr")},
                 "teacher": (p.get("moe") or {}).get("teacher", ""), "teacher_per_intent": str((p.get("moe") or {}).get("teacher_per_intent", 40))}
+    if task["kind"] == "cpu_model":
+        return {"task": task["id"], "lease": lease, "exp": task["exp"], "label": p["label"], "tool": p["tool"], "source": p.get("source", "-"),
+                "base": p.get("base", ""), "quant": ",".join(p.get("quant", [])), "attempt": str(attempt)}
     return {"task": task["id"], "lease": lease, "exp": task["exp"], "label": p["label"], "repo": p.get("repo", "-/-"),
             "files": ",".join(p.get("files", [])), "bench": "true" if p.get("bench", True) else "false", "sample": str(p.get("sample", 0)),
             "threads": str(p.get("threads", 4)), "selftest": p.get("selftest", ""), "tool": p.get("tool", "gguf"),
             "runtime": p.get("runtime", "pinned"), "data": p.get("data", "data/holdout_dev_c2.json"), "attempt": str(attempt)}
+
+
+def workflow_of(task: dict) -> str:
+    return {"gpu_train": GPU_WORKER, "cpu_model": MODEL_WORKER}.get(task["kind"], WORKER)
 
 
 def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: dict[str, dict], quota: dict | None,
@@ -421,7 +429,7 @@ def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: d
               and task_state(state, t["id"])["status"] in ("pending", "retry")]
     state["next_task"] = others[0] if others else None
     log.append(f"claimed {task['id']} (P{task['priority']}, attempt {claim_['attempt']}), lease {claim_['lease']}")
-    return state, {"do": "dispatch", "workflow": GPU_WORKER if task["kind"] == "gpu_train" else WORKER, "task": task["id"], "lease": claim_["lease"], "inputs": worker_inputs(task, claim_["lease"], claim_["attempt"])}, log
+    return state, {"do": "dispatch", "workflow": workflow_of(task), "task": task["id"], "lease": claim_["lease"], "inputs": worker_inputs(task, claim_["lease"], claim_["attempt"])}, log
 
 
 def commit_needed(old: dict, new: dict, now: dt.datetime) -> bool:

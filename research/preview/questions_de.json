@@ -1,0 +1,30 @@
+{
+ "note": "Synthetische deutsche Fragen für die Cloud-Vorschau (Vyvy Cloud Preview). Keine Kundendaten, nicht aus einer Entwicklungs-, Reserve- oder Holdout-Menge kopiert, nie Trainingsmaterial. 'expect' ist die Absicht, die ein Mensch hier erwartet; sie dient nur der Plausibilitätsanzeige, nicht der Bewertung (die läuft über die Entwicklungsmenge).",
+ "version": 1,
+ "items": [
+  {"id": "q01", "group": "Termine", "text": "Was steht heute nach der Mittagspause bei mir im Kalender?", "expect": "appointments_today"},
+  {"id": "q02", "group": "Termine", "text": "Steht morgen früh etwas im Kalender?", "expect": "appointments_tomorrow"},
+  {"id": "q03", "group": "Termine", "text": "Wann war nochmal das Gespräch mit der Hausverwaltung Brandt?", "expect": "appointments_search"},
+  {"id": "q04", "group": "Termine", "text": "Trag für Donnerstag um 14 Uhr eine Besprechung mit Herrn Lenz ein.", "expect": "create_appointment"},
+  {"id": "q05", "group": "Aufgaben", "text": "Was ist bei mir noch offen?", "expect": "tasks_open"},
+  {"id": "q06", "group": "Aufgaben", "text": "Bei welchen To-dos bin ich schon über der Frist?", "expect": "tasks_overdue"},
+  {"id": "q07", "group": "Aufgaben", "text": "Leg eine Aufgabe an: Angebot für die Schreinerei Vogt nachfassen.", "expect": "create_task"},
+  {"id": "q08", "group": "Aufgaben", "text": "Die Aufgabe mit dem Zählerstand ist erledigt, hak sie ab.", "expect": "complete_task"},
+  {"id": "q09", "group": "Aufgaben", "text": "Verschieb die Steuerunterlagen auf nächsten Montag.", "expect": "reschedule_task"},
+  {"id": "q10", "group": "E-Mail", "text": "Habe ich ungelesene Nachrichten?", "expect": "emails_unread"},
+  {"id": "q11", "group": "E-Mail", "text": "Such die Mail von der Stadtkasse wegen der Gebührenbescheide.", "expect": "emails_search"},
+  {"id": "q12", "group": "E-Mail", "text": "Schreib Frau Keller eine kurze Mail, dass ich die Unterlagen am Freitag schicke.", "expect": "write_email"},
+  {"id": "q13", "group": "E-Mail", "text": "Antworte auf die Anfrage von Herrn Dreyer und bestätige den Termin.", "expect": "draft_reply"},
+  {"id": "q14", "group": "Übersicht", "text": "Gib mir einen Überblick über meinen Tag.", "expect": "daily_agenda"},
+  {"id": "q15", "group": "Zeit", "text": "Starte die Zeiterfassung für das Projekt Lagerhalle.", "expect": "start_timer"},
+  {"id": "q16", "group": "Zeit", "text": "Stopp die Uhr, ich bin fertig.", "expect": "stop_timer"},
+  {"id": "q17", "group": "Projekte", "text": "Lege ein neues Projekt Dachsanierung Mühlweg an.", "expect": "create_project"},
+  {"id": "q18", "group": "Recherche", "text": "Such im Netz nach den aktuellen Fristen für die Umsatzsteuervoranmeldung.", "expect": "web_search"},
+  {"id": "q19", "group": "Hilfe", "text": "Wie funktioniert hier der Export nach Excel?", "expect": "help_lookup"},
+  {"id": "q20", "group": "Außerhalb", "text": "Wie wird das Wetter am Wochenende in Hamburg?", "expect": "unknown"},
+  {"id": "q21", "group": "Außerhalb", "text": "Erzähl mir einen Witz über Steuerberater.", "expect": "unknown"},
+  {"id": "q22", "group": "Freitext", "text": "Formuliere höflich eine Zahlungserinnerung für eine Rechnung, die seit zwei Wochen offen ist.", "expect": null},
+  {"id": "q23", "group": "Freitext", "text": "Fasse in zwei Sätzen zusammen, warum ein Angebot eine Gültigkeitsfrist braucht.", "expect": null},
+  {"id": "q24", "group": "Freitext", "text": "Was ist der Unterschied zwischen Netto und Brutto bei einer Rechnung?", "expect": null}
+ ]
+}

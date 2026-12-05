@@ -1196,6 +1196,182 @@
     "runtime": "next"
    },
    "note": "T-311/T-312 compared the logits of every position; this adds ten tokens of greedy generation (PyTorch full forward against llama.cpp on its cache, same path), judged only on steps whose best and second-best logit differ by at least 0.01 (near ties are reported). New task id because the check changed. Tokenizer, chat template and special tokens of a real model are still not covered: the stand-in vocabulary is used."
+  },
+  {
+   "id": "T-332-import-t205",
+   "exp": "EXP-001",
+   "priority": 1,
+   "kind": "cpu_model",
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 90,
+   "depends_on": [
+    "T-205-lora-reference-0.5b"
+   ],
+   "params": {
+    "label": "import-lora-0.5b",
+    "tool": "model-import",
+    "source": "T-205-lora-reference-0.5b"
+   },
+   "note": "model import of the first trained model (dense LoRA reference): kernel output fetched, verified (no pickle, licence, pinned base, training files equal the commit and none an evaluation set, adapter base), answered with PyTorch on the 24 German preview questions (decision, free answer, tokens per second). Starts by itself when T-205 is completed."
+  },
+  {
+   "id": "T-333-import-t301",
+   "exp": "EXP-007",
+   "priority": 1,
+   "kind": "cpu_model",
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 90,
+   "depends_on": [
+    "T-301-micromoe-upcycling"
+   ],
+   "params": {
+    "label": "import-micromoe-delta-0.5b",
+    "tool": "model-import",
+    "source": "T-301-micromoe-upcycling"
+   },
+   "note": "model import of the first trained MicroMoE (delta experts): as T-332, plus the model specification (hashes, tensor shapes) and the routing share per expert and layer for every preview question."
+  },
+  {
+   "id": "T-334-export-t301",
+   "exp": "EXP-007",
+   "priority": 1,
+   "kind": "cpu_model",
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 140,
+   "depends_on": [
+    "T-301-micromoe-upcycling",
+    "T-333-import-t301"
+   ],
+   "params": {
+    "label": "micromoe-delta-0.5b",
+    "tool": "model-export",
+    "source": "T-301-micromoe-upcycling",
+    "quant": [
+     "q8_0",
+     "q4_k_m",
+     "iq4_xs",
+     "iq3_m"
+    ]
+   },
+   "note": "export of the trained delta MicroMoE: float32 GGUF (architecture llama with experts), parity against PyTorch on the preview prompts, then quantised files (Q8_0, Q4_K_M, IQ4_XS, IQ3_M; a type the quantiser refuses is recorded with its reason) and the development-set measurement of every file with the ruler of the table (accuracy, speed, memory)"
+  },
+  {
+   "id": "T-335-import-t306",
+   "exp": "EXP-007",
+   "priority": 1,
+   "kind": "cpu_model",
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 90,
+   "depends_on": [
+    "T-306-micromoe-full-0.5b"
+   ],
+   "params": {
+    "label": "import-micromoe-full-0.5b",
+    "tool": "model-import",
+    "source": "T-306-micromoe-full-0.5b"
+   },
+   "note": "model import of the first trained MicroMoE with full experts (see T-333)."
+  },
+  {
+   "id": "T-336-export-t306",
+   "exp": "EXP-007",
+   "priority": 1,
+   "kind": "cpu_model",
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 140,
+   "depends_on": [
+    "T-306-micromoe-full-0.5b",
+    "T-335-import-t306"
+   ],
+   "params": {
+    "label": "micromoe-full-0.5b",
+    "tool": "model-export",
+    "source": "T-306-micromoe-full-0.5b",
+    "quant": [
+     "q8_0",
+     "q4_k_m",
+     "iq4_xs"
+    ]
+   },
+   "note": "export of the trained full-expert MicroMoE (see T-334); the file is larger than the delta one: the comparison of size, accuracy and speed with T-334 is the point."
+  },
+  {
+   "id": "T-337-import-t302",
+   "exp": "EXP-012",
+   "priority": 1,
+   "kind": "cpu_model",
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 90,
+   "depends_on": [
+    "T-302-sequence-distillation"
+   ],
+   "params": {
+    "label": "import-micromoe-distill-0.5b",
+    "tool": "model-import",
+    "source": "T-302-sequence-distillation"
+   },
+   "note": "model import of the distilled MicroMoE (see T-333); the manifest names the teacher and its disagreement with the labels."
+  },
+  {
+   "id": "T-338-export-t302",
+   "exp": "EXP-012",
+   "priority": 1,
+   "kind": "cpu_model",
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 140,
+   "depends_on": [
+    "T-302-sequence-distillation",
+    "T-337-import-t302"
+   ],
+   "params": {
+    "label": "micromoe-distill-0.5b",
+    "tool": "model-export",
+    "source": "T-302-sequence-distillation",
+    "quant": [
+     "q8_0",
+     "q4_k_m",
+     "iq4_xs"
+    ]
+   },
+   "note": "export of the distilled MicroMoE (see T-334)."
+  },
+  {
+   "id": "T-339-preview-base-0.5b",
+   "exp": "EXP-001",
+   "priority": 1,
+   "kind": "cpu_model",
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 60,
+   "params": {
+    "label": "preview-base-0.5b",
+    "tool": "model-base",
+    "base": "Qwen/Qwen2.5-0.5B-Instruct"
+   },
+   "note": "the untrained 0.5B on the 24 German preview questions with real PyTorch inference on a CPU runner: decision, free German answer, tokens per second. First cloud proof of free German answers (CLOUD-1/2) and the reference every trained model of T-332/T-333 is compared with. No weights from Kaggle needed."
   }
  ]
 }

@@ -1,0 +1,193 @@
+name: Research model worker
+
+# Runs ONE step on trained weights on a hosted CPU runner: import (fetch the output of the Kaggle kernel of a training task, verify it, answer the
+# German preview questions with PyTorch) or export (verified weights -> GGUF -> quantised files -> measured with the same ruler as every GGUF of the table).
+# Started only by the research controller after it committed the lease; it refuses to run without exactly that lease on main.
+# It needs the Kaggle credentials (`kaggle kernels output`, read only) and nothing else: no GPU, no paid resource. The weights are stored nowhere by this
+# workflow: results (numbers and the model's answers) go to research/results, the weights stay in the Kaggle kernel output, and every step fetches them
+# again (and records whether that worked). Exported GGUF files are measured here and not kept; a later step exports again from the same output.
+run-name: research-model ${{ inputs.task }} ${{ inputs.lease }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        type: string
+        required: true
+      lease:
+        type: string
+        required: true
+      exp:
+        type: string
+        required: true
+      label:
+        type: string
+        required: true
+      tool:
+        description: model-import, model-export or model-base (the untrained base on the preview questions)
+        type: string
+        required: true
+      source:
+        description: The GPU training task whose kernel output is read (research/results names its kernel)
+        type: string
+        required: true
+      base:
+        type: string
+        default: ""
+      quant:
+        description: Quantisation types for model-export, comma separated (research/tools/research_export.py FTYPES)
+        type: string
+        default: "q8_0,q4_k_m"
+      attempt:
+        type: string
+        default: "1"
+
+permissions:
+  contents: write  # results (numbers only) to main
+  actions: write   # tell the controller
+
+concurrency:
+  group: research-model
+  cancel-in-progress: false
+
+jobs:
+  work:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    environment: kaggle
+    env:
+      TASK: ${{ inputs.task }}
+      LEASE: ${{ inputs.lease }}
+      EXP: ${{ inputs.exp }}
+      LABEL: ${{ inputs.label }}
+      TOOL: ${{ inputs.tool }}
+      SOURCE: ${{ inputs.source }}
+      QUANT: ${{ inputs.quant }}
+      BASE: ${{ inputs.base }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0  # the training commit is read to compare the training files byte for byte
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Check the inputs and the lease
+        id: lease
+        run: |
+          set -euo pipefail
+          [[ "$TASK" =~ ^T-[0-9]{3}-[A-Za-z0-9._-]{1,60}$ ]] || { echo "invalid task" >&2; exit 1; }
+          [[ "$SOURCE" =~ ^(T-[0-9]{3}-[A-Za-z0-9._-]{1,60}|-)$ ]] || { echo "invalid source task" >&2; exit 1; }
+          [[ "$BASE" =~ ^([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)?$ ]] || { echo "invalid base" >&2; exit 1; }
+          [[ "$LEASE" =~ ^[0-9a-f]{12}$ ]] || { echo "invalid lease" >&2; exit 1; }
+          [[ "$LABEL" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,60}$ ]] || { echo "invalid label" >&2; exit 1; }
+          [[ "$EXP" =~ ^EXP-[0-9]{3}$ ]] || { echo "invalid experiment id" >&2; exit 1; }
+          [[ "$TOOL" =~ ^(model-import|model-export|model-base)$ ]] || { echo "invalid tool" >&2; exit 1; }
+          [[ "$QUANT" =~ ^[a-z0-9_,]{0,80}$ ]] || { echo "invalid quantisation list" >&2; exit 1; }
+          if python tools/research_controller.py verify --task "$TASK" --lease "$LEASE" --run-id "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"; then
+            echo "held=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "held=false" >> "$GITHUB_OUTPUT"
+            echo "No lease: this dispatch is ignored, nothing runs." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Import - fetch the kernel output, verify it, answer the preview questions (PyTorch, CPU)
+        if: ${{ steps.lease.outputs.held == 'true' && inputs.tool == 'model-import' }}
+        run: |
+          set -euo pipefail
+          pip install -q torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q transformers==4.57.6 peft==0.17.1 safetensors numpy kaggle==2.2.5 six==1.17.0
+          mkdir -p out
+          python -u tools/research_import.py run --task "$SOURCE" --own-task "$TASK" --out out --exp "$EXP" --label "$LABEL" --run "$GITHUB_RUN_ID" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Base - the untrained base model on the preview questions (PyTorch, CPU), the reference of every trained model
+        if: ${{ steps.lease.outputs.held == 'true' && inputs.tool == 'model-base' }}
+        run: |
+          set -euo pipefail
+          pip install -q torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q transformers==4.57.6 peft==0.17.1 safetensors numpy
+          mkdir -p out
+          python -u tools/research_import.py base --base "$BASE" --own-task "$TASK" --out out --exp "$EXP" --label "$LABEL" --run "$GITHUB_RUN_ID" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Export - fetch, verify, GGUF, parity against PyTorch, quantise
+        id: export
+        if: ${{ steps.lease.outputs.held == 'true' && inputs.tool == 'model-export' }}
+        run: |
+          set -euo pipefail
+          pip install -q torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q transformers==4.57.6 peft==0.17.1 safetensors numpy gguf==0.17.1 huggingface_hub==0.36.2 kaggle==2.2.5 six==1.17.0
+          pip install -q -r requirements.txt
+          mkdir -p out models
+          python -u tools/research_export.py run --task "$SOURCE" --own-task "$TASK" --models models --out out --exp "$EXP" --label "$LABEL" --run "$GITHUB_RUN_ID" --quant "$QUANT" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Machine
+        if: ${{ steps.lease.outputs.held == 'true' && inputs.tool == 'model-export' }}
+        run: |
+          lscpu > machine.txt
+          free -m >> machine.txt
+          echo "runner_image=$ImageOS $ImageVersion" >> machine.txt
+          echo "runtime_track: pinned" >> machine.txt
+          echo "llama_cpp_python: $(pip show llama-cpp-python | sed -n 's/^Version: //p')" >> machine.txt
+
+      - name: Export - the same measurement as every GGUF of the table (development set, speed, memory), one file after the other
+        if: ${{ steps.lease.outputs.held == 'true' && inputs.tool == 'model-export' }}
+        run: |
+          set -uo pipefail
+          mkdir -p logs
+          failed=0
+          DATA=data/holdout_dev_c2.json
+          shopt -s nullglob
+          for meta in meta_*.json; do
+            name="${meta#meta_}"; name="${name%.json}"
+            case "$name" in *-f32) continue ;; esac   # the float32 file is the parity reference, not a product candidate
+            path=$(python -c "import json; print(json.load(open('$meta'))['path'])")
+            rm -f client.json cell.json; echo "exit=0" > exit.txt
+            /usr/bin/time -v -o time.txt python research/bench_research.py --model "$path" --label "$name" --mode route --threads 4 --data "$DATA" --sample 0 --json client.json > "logs/bench-$name.log" 2>&1 || echo "exit=1" > exit.txt
+            python tools/client_cell.py summary --platform "hosted runner" --model "$name" --cpus 4 --limit-gb 0 --limited --result client.json --time time.txt --exit exit.txt --out cell.json >> "logs/bench-$name.log" 2>&1 || true
+            [ -f client.json ] && python tools/research_predictions.py extract --json client.json --label "$name" --run "$GITHUB_RUN_ID" --data "$DATA" --out "out/pred/${name}_${GITHUB_RUN_ID}.json" || true
+            python tools/research_speed.py --model "$path" --threads 4 --out "speed_$name.json" > "logs/speed-$name.log" 2>&1 || true
+            cell=(); [ -f cell.json ] && cell=(--cell cell.json)
+            speed=(); [ -f "speed_$name.json" ] && speed=(--speed "speed_$name.json")
+            python tools/research_result.py --exp "$EXP" --label "$name" "${cell[@]}" "${speed[@]}" --meta "$meta" --machine machine.txt --data "$DATA" \
+              --out "out/${EXP}_${name}_${GITHUB_RUN_ID}.json" >> "$GITHUB_STEP_SUMMARY" || { echo "no result for $name: see logs/bench-$name.log" >> "$GITHUB_STEP_SUMMARY"; tail -n 5 "logs/bench-$name.log" >> "$GITHUB_STEP_SUMMARY"; failed=1; }
+          done
+          exit "$failed"
+
+      - name: Keep the results (numbers and answers only) on main
+        if: ${{ always() && steps.lease.outputs.held == 'true' }}
+        run: |
+          set -euo pipefail
+          ls out/*.json >/dev/null 2>&1 || exit 0
+          mkdir -p research/results
+          cp out/*.json research/results/
+          if ls out/pred/*.json >/dev/null 2>&1; then mkdir -p research/predictions; cp out/pred/*.json research/predictions/; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/results research/predictions 2>/dev/null || git add research/results
+          git commit -m "Research model step ${TASK} (run $GITHUB_RUN_ID), numbers only"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((attempt * 5))
+          done
+          echo "could not push the results; they stay in the artifact" >&2
+          exit 1
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() && steps.lease.outputs.held == 'true' }}
+        with:
+          name: research-${{ inputs.task }}
+          path: |
+            out/*.json
+            machine.txt
+            logs/*.log
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Tell the controller (a pushed commit would not start it)
+        if: ${{ always() && steps.lease.outputs.held == 'true' }}
+        run: gh workflow run research-controller.yml --repo "$GITHUB_REPOSITORY" --ref main

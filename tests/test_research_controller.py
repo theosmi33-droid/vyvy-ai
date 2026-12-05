@@ -205,7 +205,14 @@ def test_the_real_queue_is_consistent():
     for t in queue["tasks"]:
         assert t["exp"] in experiments and 0 <= t["priority"] <= 6 and set(t.get("models", [])) <= models
         assert all(d in ids for d in t.get("depends_on", []))
-        assert t["kind"] in ("cpu_bench", "cpu_tool", "cpu_selftest", "gpu_selftest", "gpu_train")
+        assert t["kind"] in ("cpu_bench", "cpu_tool", "cpu_selftest", "gpu_selftest", "gpu_train", "cpu_model")
+        if t["kind"] == "cpu_model":
+            # a step on trained weights names the GPU task whose kernel output it reads, and waits for exactly that task
+            assert t["params"]["tool"] in ("model-import", "model-export", "model-base")
+            if t["params"]["tool"] != "model-base":
+                assert t["params"]["source"] in ids and t["params"]["source"] in t["depends_on"]
+            else:
+                assert t["params"]["base"] and "source" not in t["params"]
         assert rc.worker_inputs(t, "0" * 12)["task"] == t["id"]
         if t["kind"] == "cpu_bench":
             assert t["params"]["files"] and all(f.endswith(".gguf") for f in t["params"]["files"])
@@ -325,3 +332,36 @@ def test_the_controller_workflow_dispatches_the_workflow_the_plan_names():
                             params={"label": "a", "base": "b"})], quota={"total": 1800, "used": 0, "refresh": None})
     assert act["do"] == "dispatch" and act["workflow"] == "research-gpu.yml"
     assert step([task("T-100-b", 1)])[1]["workflow"] == "research-worker.yml"
+
+
+def model_task(tid="T-340-import", source="T-200-g", **kw):
+    t = task(tid, 1, kind="cpu_model", depends_on=[source], params={"label": "import", "tool": "model-import", "source": source, "quant": ["q8_0", "q4_k_m"]})
+    t.update(kw)
+    return t
+
+
+def test_a_step_on_trained_weights_waits_for_its_training_and_then_goes_to_the_model_worker():
+    q = [gpu_task(), model_task(), task("T-201-c", 4)]
+    quota = {"used": 0, "total": 1800}
+    # the training is not done: the import waits, the queue goes on
+    st, act, _ = step(q, quota=quota, loop_open=False)
+    assert act["task"] == "T-200-g" or act["task"] == "T-201-c"
+    assert "waits for T-200-g" in st["tasks"]["T-340-import"]["reason"]
+    # the training is done: the import is next (priority 1) and runs in research-model.yml with the source and the tool
+    done = rc.new_state()
+    rc.task_state(done, "T-200-g")["status"] = "completed"
+    st, act, _ = step([gpu_task(), model_task(), task("T-201-c", 4)], state=done, quota=quota, loop_open=False)
+    assert act["task"] == "T-340-import" and act["workflow"] == "research-model.yml"
+    assert act["inputs"]["tool"] == "model-import" and act["inputs"]["source"] == "T-200-g" and act["inputs"]["quant"] == "q8_0,q4_k_m"
+
+
+def test_the_model_worker_checks_the_lease_keeps_numbers_only_and_tells_the_controller():
+    wf = (ROOT / ".github" / "workflows" / "research-model.yml").read_text(encoding="utf-8")
+    ctrl = (ROOT / ".github" / "workflows" / "research-controller.yml").read_text(encoding="utf-8")
+    assert "research_controller.py verify" in wf and "steps.lease.outputs.held == 'true'" in wf and "environment: kaggle" in wf
+    assert "gh workflow run research-controller.yml" in wf and "group: research-model" in wf
+    assert "research-(worker|gpu|model)" in ctrl
+    uploaded = wf.split("upload-artifact")[1].split("retention-days")[0]
+    assert "research_import.py" in wf and "research_export.py" in wf
+    assert not any(w in uploaded for w in ("models", "keep", "kout", ".gguf", "safetensors"))  # weights and model files are never uploaded or committed
+    assert "git add research/results research/predictions" in wf and "git add models" not in wf
