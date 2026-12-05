@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = ROOT / ".github" / "workflows"
 # A Kaggle kernel pushed onto an accelerator, or a Colab machine started by the CLI ("run" or "new").
 # A push without --accelerator runs on CPU (sealed-eval.yml) and uses no GPU quota.
-GPU_START = re.compile(r"kaggle kernels push[^\n]*--accelerator|colab --auth adc (run|new)\b")
+# The research GPU worker pushes without --accelerator (enable_gpu alone, 05.12.2026): its generator call is the GPU start.
+GPU_START = re.compile(r"kaggle kernels push[^\n]*--accelerator|research_gpu_job\.py kaggle|colab --auth adc (run|new)\b")
 CPU_PUSH = re.compile(r"kaggle kernels push(?![^\n]*--accelerator)")
 # The research GPU worker has its own lock: the controller's lease on main (research_controller.py verify), checked before any GPU step.
 LOCK = re.compile(r"loop_guard\.py --gate|gate_ok|research_controller\.py verify")
