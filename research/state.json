@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 107,
+ "rev": 108,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-382-spec-decode-qwen2.5-0.5b-q8",
-  "lease": "0bfac98e8882",
+  "task": "T-383-spec-decode-qwen2.5-1.5b-q6k",
+  "lease": "9596a993605a",
   "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-05T09:55:58Z",
-  "expires_at": "2026-12-05T12:15:58Z",
+  "claimed_at": "2026-12-05T10:00:00Z",
+  "expires_at": "2026-12-05T12:50:00Z",
   "run_id": null
  },
  "tasks": {
@@ -948,16 +948,17 @@
    "failure_class": null
   },
   "T-382-spec-decode-qwen2.5-0.5b-q8": {
-   "status": "active",
-   "attempts": 0,
-   "last_error": null,
-   "run_id": null,
+   "status": "retry",
+   "attempts": 1,
+   "last_error": "run 47506771766 ended failure (step 'Speculative decoding by prompt lookup against plain greedy decoding (German office questions)')",
+   "run_id": "47506771766",
    "result": null,
-   "reason": null,
-   "not_before": null
+   "reason": "waits until 2026-12-05T10:10:00Z (retry)",
+   "not_before": "2026-12-05T10:10:00Z",
+   "failure_class": "step_failed"
   },
   "T-383-spec-decode-qwen2.5-1.5b-q6k": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -968,14 +969,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 588.9628054833333,
+  "used": 592.9982015166667,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T09:55:58Z",
+  "checked_at": "2026-12-05T10:00:00Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T09:55:58Z",
- "last_heartbeat_commit": "2026-12-05T09:55:58Z",
+ "last_heartbeat": "2026-12-05T10:00:00Z",
+ "last_heartbeat_commit": "2026-12-05T10:00:00Z",
  "last_benchmark": {
   "task": "T-381-vocab-prune-qwen2.5-7b",
   "run": "47506702251",
@@ -988,21 +989,21 @@
  "checksums": {
   "queue_sha256": "aa375d144a965c7384d48a7c986b1c242fb0d4b3568061dfdd35dfbd50b8da1e",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "e52914704d9115384e4ed6374675ffb04d1d473a"
+  "code_commit": "afe3bf645668c1642442bbcc5465ad9e43565645"
  },
  "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-382-spec-decode-qwen2.5-0.5b-q8",
+  "task": "T-383-spec-decode-qwen2.5-1.5b-q6k",
   "reason": "claimed",
-  "at": "2026-12-05T09:55:58Z"
+  "at": "2026-12-05T10:00:00Z"
  },
  "last_error": {
-  "task": "T-101-smollm3-3b",
-  "error": "run 47505357660 ended failure (step 'Measure every file on this runner, one after the other')",
+  "task": "T-382-spec-decode-qwen2.5-0.5b-q8",
+  "error": "run 47506771766 ended failure (step 'Speculative decoding by prompt lookup against plain greedy decoding (German office questions)')",
   "class": "step_failed",
-  "at": "2026-12-05T09:54:07Z"
+  "at": "2026-12-05T10:00:00Z"
  },
- "retries_total": 34,
+ "retries_total": 35,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -1152,18 +1153,18 @@
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 511.03719451666666,
-   "checked": "2026-12-05T09:55:58Z"
+   "free_min": 507.00179848333346,
+   "checked": "2026-12-05T10:00:00Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T09:55:58Z"
+   "checked": "2026-12-05T10:00:00Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T09:55:58Z"
+   "checked": "2026-12-05T10:00:00Z"
   }
  },
  "notebooks": [
