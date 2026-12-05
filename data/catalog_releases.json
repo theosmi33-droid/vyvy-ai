@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "fetched": "2026-12-04T06:57:40Z",
+ "fetched": "2026-12-05T00:01:40Z",
  "source": "GitHub releases of this repository and the Hugging Face API at the pinned revisions (public)",
  "base_files": {
   "qwen2.5-1.5b-instruct-q8_0.gguf": {
@@ -345,6 +345,36 @@
    "bench_lora_run": "47282437032",
    "decision_ms_median": 457,
    "cpu": [
+    "AMD EPYC 9V45 96-Core Processor",
+    "AMD EPYC 9V74 80-Core Processor",
+    "INTEL(R) XEON(R) PLATINUM 8573C"
+   ],
+   "signed_status": "rejected"
+  },
+  {
+   "tag": "vyvy-1.5b-d4713856a",
+   "title": "vyvy-1.5b-d4713856a (rejected)",
+   "prerelease": true,
+   "created": "2026-12-04T21:53:58Z",
+   "base": "Qwen/Qwen2.5-1.5B-Instruct",
+   "prompt": "compact",
+   "prompt_sha256": "75bcfafab67d755d47d95c2f78584929d77dec3afb324914e8dc8149be149d1c",
+   "contract_version": 2,
+   "grammar_sha256": "4c8200c6b9a1d5ee3e69233336594b3a5aec1bac4a1edbe025c010c0d5913e33",
+   "adapter_file": "vyvy-1.5b-d4713856a.gguf",
+   "adapter_size": 73886368,
+   "adapter_sha256": "a29fe2e5d9b739881321173c1301c8a22ead893e1ade490896d7c6ecd7968ef3",
+   "manifest_sha256": "43c9b7752278a967db33a911b9d6f6e46165c43bd6237b685b0036545ab2461b",
+   "adapter_manifest": true,
+   "attested": null,
+   "attestation": {
+    "verified_by": "not verified",
+    "why": "not checked: the release is not accepted"
+   },
+   "bench_lora_run": "47450475031",
+   "decision_ms_median": 475,
+   "cpu": [
+    "AMD EPYC 7763 64-Core Processor",
     "AMD EPYC 9V45 96-Core Processor",
     "AMD EPYC 9V74 80-Core Processor",
     "INTEL(R) XEON(R) PLATINUM 8573C"
