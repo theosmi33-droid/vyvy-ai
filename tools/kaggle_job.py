@@ -141,7 +141,10 @@ def write_synth_job(folder: Path, owner: str, repo: str, commit: str, round_: st
 
 
 def write_metadata(folder: Path, kid: str, slug: str, code_file: str, gpu: bool = True,
-                   datasets: list[str] | None = None) -> None:
+                   datasets: list[str] | None = None, machine_shape: bool = True) -> None:
+    """machine_shape=False leaves the GPU model to Kaggle (enable_gpu alone). 05.12.2026: a research kernel that asked for machine_shape/--accelerator NvidiaTeslaT4
+    stayed QUEUED for more than 45 minutes while a CPU kernel started at once; third-party reports (AutoTuneNet PR 60, Kaggle forum 750694) say the explicit shape
+    queues for hours and enable_gpu alone starts in seconds on the same T4 x2."""
     (folder / "kernel-metadata.json").write_text(json.dumps({
         "id": kid,
         "title": slug,
@@ -151,7 +154,7 @@ def write_metadata(folder: Path, kid: str, slug: str, code_file: str, gpu: bool 
         "is_private": True,
         "enable_gpu": gpu,
         "enable_internet": True,
-        **({"machine_shape": "NvidiaTeslaT4"} if gpu else {}),
+        **({"machine_shape": "NvidiaTeslaT4"} if gpu and machine_shape else {}),
         # Keep the container of the kernel's first version: an image update cannot
         # change the environment under a running pipeline.
         "docker_image_pinning_type": "original",

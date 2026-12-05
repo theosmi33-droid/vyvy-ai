@@ -160,3 +160,12 @@ def test_a_big_lane_asks_for_4_bit_and_checkpointing_and_every_micromoe_lane_sta
     assert preview[0].endswith("reference_infer.py") and "--tolerant" in preview and "--load-4bit" in preview and preview[preview.index("--micromoe") + 1] == "/o/micromoe"
     plain = j.commands(src="/s", out="/o", task="T-301-x", base="Qwen/Qwen2.5-0.5B-Instruct", variant="lora", epochs=3, sweep="", budget=90, batch=8, accum=2, trainer="micromoe", moe=MOE)
     assert plain[0][0].endswith("vram_check.py") and "--load-4bit" not in next(c for c in plain if c[0].endswith("upcycle_moe.py")) and "--load-4bit" not in plain[-1]
+
+
+def test_the_research_kernel_does_not_name_a_machine_shape_and_the_push_has_no_accelerator_flag(tmp_path):
+    """05.12.2026: the explicit shape queued for 45+ minutes while the same kernel without it is reported to start in seconds on the same T4 pair."""
+    kid = j.write_kaggle(tmp_path, "theosmi", "o/r", "a" * 40, "T-205-lora-reference-0.5b", "Qwen/Qwen2.5-0.5B-Instruct", "lora", 3.0, "rank=16;lr=2e-4", 60.0, 8, 2)
+    meta = json.loads((tmp_path / "kernel-metadata.json").read_text(encoding="utf-8"))
+    assert kid.startswith("theosmi/vyvy-research-") and meta["enable_gpu"] is True and "machine_shape" not in meta
+    wf = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "research-gpu.yml").read_text(encoding="utf-8")
+    assert "kaggle kernels push -p job --timeout" in wf and "--accelerator" not in wf.split("Push the training kernel")[1].split("Wait for the kernel")[0].replace("# No --accelerator", "")

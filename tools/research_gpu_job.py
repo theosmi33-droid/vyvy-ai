@@ -227,7 +227,7 @@ def write_kaggle(folder: Path, owner: str, repo: str, commit: str, task: str, ba
     cmds2 = lane2_commands(lane2, task=task, base=base, budget=budget, epochs=epochs, batch=batch, accum=accum, repo=repo, commit=commit)
     (folder / "train.py").write_text(KAGGLE_ENTRY.format(repo=json.dumps(repo), commit=json.dumps(commit), commands=json.dumps(cmds), commands2=json.dumps(cmds2)), encoding="utf-8")
     slug = slug_for(task)
-    kaggle_job.write_metadata(folder, f"{owner}/{slug}", slug, "train.py")
+    kaggle_job.write_metadata(folder, f"{owner}/{slug}", slug, "train.py", machine_shape=False)
     return f"{owner}/{slug}"
 
 

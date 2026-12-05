@@ -187,7 +187,8 @@ jobs:
                   --teacher-per-intent "$TEACHER_PER_INTENT" "${lane[@]}")
           echo "kernel=$kid" >> "$GITHUB_OUTPUT"
           echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
-          kaggle kernels push -p job --accelerator NvidiaTeslaT4 --timeout "$(python -c "print((int(float('$BUDGET')) + 60) * 60)")"
+          # No --accelerator and no machine_shape: enable_gpu alone gives the T4 pair and does not wait in the pool of the explicit shape (see tools/kaggle_job.py write_metadata)
+          kaggle kernels push -p job --timeout "$(python -c "print((int(float('$BUDGET')) + 60) * 60)")"
           echo "Started $kid for $TASK (variant $VARIANT)." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Wait for the kernel
