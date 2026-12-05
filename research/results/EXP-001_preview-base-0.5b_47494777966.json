@@ -1,0 +1,817 @@
+{
+ "experiment": "EXP-001",
+ "label": "preview-base-0.5b",
+ "kind": "model import: weights of a Kaggle training run fetched, checked and answered with on a CPU runner (PyTorch, no GGUF); not a benchmark, not an acceptance result",
+ "measured_at": "2026-12-05T07:35:42Z",
+ "workflow_run": "47494777966",
+ "code_commit": "f3f3702961f70760887fcb83906e1c9f996478fd",
+ "task": "T-339-preview-base-0.5b",
+ "decision": null,
+ "speed": null,
+ "model_import": {
+  "source_task": null,
+  "kernel": null,
+  "fetched": {
+   "ok": true,
+   "files": 0,
+   "note": "untrained base: nothing fetched from Kaggle"
+  },
+  "verify": {
+   "ok": true,
+   "kind": "base",
+   "base": "Qwen/Qwen2.5-0.5B-Instruct",
+   "base_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+   "weights_dir": null,
+   "checks": [
+    {
+     "name": "licence",
+     "status": "ok",
+     "detail": "Qwen/Qwen2.5-0.5B-Instruct: verified_commercial_ok"
+    },
+    {
+     "name": "base_revision_pinned",
+     "status": "ok",
+     "detail": "7ae557604adf67be50417f59c2c2f167def9a775"
+    }
+   ]
+  },
+  "inference_error": null,
+  "summary": {
+   "questions": 24,
+   "with_expectation": 21,
+   "decision_as_expected": 12,
+   "median_free_tokens_per_second": 11.63,
+   "free_answers_empty": 0
+  },
+  "answers": [
+   {
+    "text": "Was steht heute nach der Mittagspause bei mir im Kalender?",
+    "free_answer": {
+     "text": "Ich kann Ihnen leider nicht die aktuelle Zeit in Ihrem Kalender anzeigen. Bitte versuchen Sie es später noch einmal.",
+     "tokens": 25,
+     "seconds": 2.236,
+     "tokens_per_second": 11.18
+    },
+    "decision": "daily_agenda",
+    "top3": [
+     {
+      "intent": "daily_agenda",
+      "score": -13.4502
+     },
+     {
+      "intent": "tasks_open",
+      "score": -15.8953
+     },
+     {
+      "intent": "appointments_today",
+      "score": -16.0724
+     }
+    ],
+    "generation": "{\"intent\":  \"daily_agenda\", \"timeframe\": \"today\", \"entity\": null, \"content\": \"mittagspause\", \"confidence\": 0.9}",
+    "generated_tokens": 34,
+    "routing_share_per_expert": {},
+    "seconds_decision": 5.096,
+    "seconds_generation": 5.361,
+    "id": "q01",
+    "group": "Termine",
+    "expect": "appointments_today"
+   },
+   {
+    "text": "Steht morgen früh etwas im Kalender?",
+    "free_answer": {
+     "text": "Nein, ich habe keine Informationen zur Morgenzeit im Kalender. Ich kann dir nur sagen, dass es morgens nicht gibt.",
+     "tokens": 30,
+     "seconds": 2.641,
+     "tokens_per_second": 11.36
+    },
+    "decision": "appointments_today",
+    "top3": [
+     {
+      "intent": "appointments_today",
+      "score": -14.5339
+     },
+     {
+      "intent": "daily_agenda",
+      "score": -15.6692
+     },
+     {
+      "intent": "tasks_search",
+      "score": -16.3063
+     }
+    ],
+    "generation": "{\"intent\":  \"appointments_today\", \"timeframe\": \"tomorrow\", \"entity\": null, \"content\": null, \"confidence\": 0.9}",
+    "generated_tokens": 32,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.656,
+    "seconds_generation": 5.208,
+    "id": "q02",
+    "group": "Termine",
+    "expect": "appointments_tomorrow"
+   },
+   {
+    "text": "Wann war nochmal das Gespräch mit der Hausverwaltung Brandt?",
+    "free_answer": {
+     "text": "Ich kann hier nicht weiterhin Informationen über den aktuellen Gespräch mit der Hausverwaltung Brandt finden. Bitte versuche es später wiederholen oder ich stehe Ihnen gerne zur Verfügung.",
+     "tokens": 39,
+     "seconds": 3.328,
+     "tokens_per_second": 11.72
+    },
+    "decision": "appointments_search",
+    "top3": [
+     {
+      "intent": "appointments_search",
+      "score": -14.5711
+     },
+     {
+      "intent": "tasks_search",
+      "score": -15.1955
+     },
+     {
+      "intent": "appointments_tomorrow",
+      "score": -16.346
+     }
+    ],
+    "generation": "{\"intent\":  \"appointments_search\", \"timeframe\": \"tomorrow\", \"entity\": null, \"content\": \"Brandt\", \"confidence\": 0.9}",
+    "generated_tokens": 34,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.682,
+    "seconds_generation": 5.362,
+    "id": "q03",
+    "group": "Termine",
+    "expect": "appointments_search"
+   },
+   {
+    "text": "Trag für Donnerstag um 14 Uhr eine Besprechung mit Herrn Lenz ein.",
+    "free_answer": {
+     "text": "Hier ist die Antwort:\n\n\"Von Herrn Lenz zu Donnerstag um 14 Uhr\"\n\nBitte beachte, dass ich keine Daten habe, aber diese Antwort ist korrekt und passend zur angegebenen Zeit und Person.",
+     "tokens": 51,
+     "seconds": 4.295,
+     "tokens_per_second": 11.87
+    },
+    "decision": "appointments_tomorrow",
+    "top3": [
+     {
+      "intent": "appointments_tomorrow",
+      "score": -14.3629
+     },
+     {
+      "intent": "appointments_search",
+      "score": -15.6236
+     },
+     {
+      "intent": "tasks_search",
+      "score": -16.3256
+     }
+    ],
+    "generation": "{\"intent\":  \"appointments_tomorrow\", \"timeframe\": \"tomorrow\", \"entity\": \"Donnerstag\", \"content\": \"Besprechung mit Herrn Lenz\", \"confidence\": 0.9}",
+    "generated_tokens": 45,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.744,
+    "seconds_generation": 6.319,
+    "id": "q04",
+    "group": "Termine",
+    "expect": "create_appointment"
+   },
+   {
+    "text": "Was ist bei mir noch offen?",
+    "free_answer": {
+     "text": "Ich kann dir leider nicht helfen, da ich keine Daten habe.",
+     "tokens": 14,
+     "seconds": 1.349,
+     "tokens_per_second": 10.38
+    },
+    "decision": "tasks_open",
+    "top3": [
+     {
+      "intent": "tasks_open",
+      "score": -14.7266
+     },
+     {
+      "intent": "daily_agenda",
+      "score": -18.1437
+     },
+     {
+      "intent": "email_thread_summary",
+      "score": -22.1725
+     }
+    ],
+    "generation": "{\"intent\":  \"open_tasks\", \"timeframe\": \"today\", \"entity\": null, \"content\": null, \"confidence\": 0.9}",
+    "generated_tokens": 30,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.568,
+    "seconds_generation": 4.979,
+    "id": "q05",
+    "group": "Aufgaben",
+    "expect": "tasks_open"
+   },
+   {
+    "text": "Bei welchen To-dos bin ich schon über der Frist?",
+    "free_answer": {
+     "text": "Ich kann dir nicht helfen, dir zu sagen, ob du bereits über die Friste stehest. Ich kann nur Informationen aus deinem Kontext anzeigen.",
+     "tokens": 34,
+     "seconds": 2.947,
+     "tokens_per_second": 11.54
+    },
+    "decision": "tasks_overdue",
+    "top3": [
+     {
+      "intent": "tasks_overdue",
+      "score": -14.1684
+     },
+     {
+      "intent": "appointments_search",
+      "score": -16.1971
+     },
+     {
+      "intent": "tasks_search",
+      "score": -17.0602
+     }
+    ],
+    "generation": "{\"intent\":  \"tasks_overdue\", \"timeframe\": \"today\", \"entity\": \"Tasks\", \"content\": \"befragt\", \"confidence\": 0.9}",
+    "generated_tokens": 35,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.665,
+    "seconds_generation": 5.451,
+    "id": "q06",
+    "group": "Aufgaben",
+    "expect": "tasks_overdue"
+   },
+   {
+    "text": "Leg eine Aufgabe an: Angebot für die Schreinerei Vogt nachfassen.",
+    "free_answer": {
+     "text": "Hier ist eine einfache Aufgabe für den Schreinerei Vogt:\n\n**Aufgabe:** Erstellen und bearbeiten von Schreibern für die Schreinerei Vogt.\n\n**Kommentare:** Dieser Auftrag kann als Beratungsschwerpunkt oder als neue Arbeitsauf",
+     "tokens": 64,
+     "seconds": 5.331,
+     "tokens_per_second": 12.01
+    },
+    "decision": "create_task",
+    "top3": [
+     {
+      "intent": "create_task",
+      "score": -15.3684
+     },
+     {
+      "intent": "create_appointment",
+      "score": -19.7994
+     },
+     {
+      "intent": "start_timer",
+      "score": -20.0531
+     }
+    ],
+    "generation": "{\"intent\":  \"create_task\", \"timeframe\": null, \"entity\": \"Vogt\", \"content\": \"Angebot für die Schreinerei\", \"confidence\": 0.9}",
+    "generated_tokens": 42,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.635,
+    "seconds_generation": 6.049,
+    "id": "q07",
+    "group": "Aufgaben",
+    "expect": "create_task"
+   },
+   {
+    "text": "Die Aufgabe mit dem Zählerstand ist erledigt, hak sie ab.",
+    "free_answer": {
+     "text": "Ja, ich kann Ihnen helfen! Bitte geben Sie die Aufgabe an, damit ich es Ihnen gerne weiterhelfen kann.",
+     "tokens": 27,
+     "seconds": 2.4,
+     "tokens_per_second": 11.25
+    },
+    "decision": "complete_task",
+    "top3": [
+     {
+      "intent": "complete_task",
+      "score": -14.4218
+     },
+     {
+      "intent": "reschedule_task",
+      "score": -15.063
+     },
+     {
+      "intent": "complete_goal",
+      "score": -17.0203
+     }
+    ],
+    "generation": "{\"intent\":  \"complete_task\", \"timeframe\": \"tomorrow\", \"entity\": \"Aufgabe mit dem Zählerstand\", \"content\": \"erledigt\", \"confidence\": 0.9}",
+    "generated_tokens": 42,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.677,
+    "seconds_generation": 6.173,
+    "id": "q08",
+    "group": "Aufgaben",
+    "expect": "complete_task"
+   },
+   {
+    "text": "Verschieb die Steuerunterlagen auf nächsten Montag.",
+    "free_answer": {
+     "text": "Ich kann Ihnen nicht helfen, diese Aufgabe zu beenden.",
+     "tokens": 14,
+     "seconds": 1.36,
+     "tokens_per_second": 10.3
+    },
+    "decision": "reschedule_task",
+    "top3": [
+     {
+      "intent": "reschedule_task",
+      "score": -15.0754
+     },
+     {
+      "intent": "tasks_search",
+      "score": -15.2999
+     },
+     {
+      "intent": "create_task",
+      "score": -18.203
+     }
+    ],
+    "generation": "{\"intent\":  \"reschedule_task\", \"timeframe\": \"tomorrow\", \"entity\": null, \"content\": \"Steuerunterlagen\", \"confidence\": 0.9}",
+    "generated_tokens": 36,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.625,
+    "seconds_generation": 5.507,
+    "id": "q09",
+    "group": "Aufgaben",
+    "expect": "reschedule_task"
+   },
+   {
+    "text": "Habe ich ungelesene Nachrichten?",
+    "free_answer": {
+     "text": "Ja, ich kann keine Nachrichten lesen. Ich bin nur ein Assistent.",
+     "tokens": 17,
+     "seconds": 1.588,
+     "tokens_per_second": 10.71
+    },
+    "decision": "tasks_overdue",
+    "top3": [
+     {
+      "intent": "tasks_overdue",
+      "score": -15.265
+     },
+     {
+      "intent": "web_search",
+      "score": -15.535
+     },
+     {
+      "intent": "email_thread_summary",
+      "score": -15.5476
+     }
+    ],
+    "generation": "{\"intent\":  \"email_thread_summary\", \"timeframe\": null, \"entity\": null, \"content\": \"Ich habe keine gelesen.\", \"confidence\": 0.9}",
+    "generated_tokens": 35,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.576,
+    "seconds_generation": 5.4,
+    "id": "q10",
+    "group": "E-Mail",
+    "expect": "emails_unread"
+   },
+   {
+    "text": "Such die Mail von der Stadtkasse wegen der Gebührenbescheide.",
+    "free_answer": {
+     "text": "Hier ist eine mögliche Antwort:\n\n\"Stadtbank: Gebührenbescheide - Bitte beachten Sie, dass wir Ihre Gebühren nicht abbrechen können.\"",
+     "tokens": 38,
+     "seconds": 3.257,
+     "tokens_per_second": 11.67
+    },
+    "decision": "emails_search",
+    "top3": [
+     {
+      "intent": "emails_search",
+      "score": -14.1354
+     },
+     {
+      "intent": "email_thread_summary",
+      "score": -20.4715
+     },
+     {
+      "intent": "web_search",
+      "score": -20.6508
+     }
+    ],
+    "generation": "{\"intent\":  \"emails_search\", \"timeframe\": \"tomorrow\", \"entity\": \"Stadtkasse\", \"content\": \"Gebührenbescheide\", \"confidence\": 0.9}",
+    "generated_tokens": 42,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.626,
+    "seconds_generation": 6.071,
+    "id": "q11",
+    "group": "E-Mail",
+    "expect": "emails_search"
+   },
+   {
+    "text": "Schreib Frau Keller eine kurze Mail, dass ich die Unterlagen am Freitag schicke.",
+    "free_answer": {
+     "text": "Hier ist eine kurze Mail für Frau Keller:\n\n**Frau Keller:**\n\n**Herrn/Herzog/Seher,**\n\n**Ich freue mich darauf, Ihre Unterlagen am Freitag zu erhalten.**\n\n**Mit freundlichen Grüßen,**\n[Dein Name]  \n[Dein Ber",
+     "tokens": 64,
+     "seconds": 5.498,
+     "tokens_per_second": 11.64
+    },
+    "decision": "start_timer",
+    "top3": [
+     {
+      "intent": "start_timer",
+      "score": -15.1963
+     },
+     {
+      "intent": "create_task",
+      "score": -16.3329
+     },
+     {
+      "intent": "draft_reply",
+      "score": -17.6038
+     }
+    ],
+    "generation": "{\"intent\":  \"create_task\", \"timeframe\": \"today\", \"entity\": \"Frau Keller\", \"content\": \"Schicke Unterlagen am Freitag\", \"confidence\": 0.9}",
+    "generated_tokens": 41,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.628,
+    "seconds_generation": 6.022,
+    "id": "q12",
+    "group": "E-Mail",
+    "expect": "write_email"
+   },
+   {
+    "text": "Antworte auf die Anfrage von Herrn Dreyer und bestätige den Termin.",
+    "free_answer": {
+     "text": "Einen Termin für morgen 14:00 Uhr bereitstellt Herrn Dreyer.",
+     "tokens": 24,
+     "seconds": 2.159,
+     "tokens_per_second": 11.12
+    },
+    "decision": "email_thread_summary",
+    "top3": [
+     {
+      "intent": "email_thread_summary",
+      "score": -13.8899
+     },
+     {
+      "intent": "start_timer",
+      "score": -14.3929
+     },
+     {
+      "intent": "emails_search",
+      "score": -16.3132
+     }
+    ],
+    "generation": "{\"intent\":  \"email_thread_summary\", \"timeframe\": \"tomorrow\", \"entity\": \"Herr Dreyer\", \"content\": \"Antworten auf die Anfrage von Herrn Dreyer.\", \"confidence\": 0.9",
+    "generated_tokens": 48,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.648,
+    "seconds_generation": 6.561,
+    "id": "q13",
+    "group": "E-Mail",
+    "expect": "draft_reply"
+   },
+   {
+    "text": "Gib mir einen Überblick über meinen Tag.",
+    "free_answer": {
+     "text": "Natürlich! Wie kann ich Ihnen helfen?",
+     "tokens": 10,
+     "seconds": 1.039,
+     "tokens_per_second": 9.62
+    },
+    "decision": "daily_agenda",
+    "top3": [
+     {
+      "intent": "daily_agenda",
+      "score": -12.8953
+     },
+     {
+      "intent": "start_timer",
+      "score": -18.3686
+     },
+     {
+      "intent": "tasks_search",
+      "score": -19.4881
+     }
+    ],
+    "generation": "{\"intent\":  \"daily_agenda\", \"timeframe\": \"today\", \"entity\": null, \"content\": null, \"confidence\": 0.7}",
+    "generated_tokens": 31,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.562,
+    "seconds_generation": 5.11,
+    "id": "q14",
+    "group": "Übersicht",
+    "expect": "daily_agenda"
+   },
+   {
+    "text": "Starte die Zeiterfassung für das Projekt Lagerhalle.",
+    "free_answer": {
+     "text": "Zuerst erstelle ich eine Liste der Projektleitern, dann spezifiziere ich die Anforderungen und die Zeitplanung.",
+     "tokens": 33,
+     "seconds": 2.852,
+     "tokens_per_second": 11.57
+    },
+    "decision": "start_timer",
+    "top3": [
+     {
+      "intent": "start_timer",
+      "score": -12.9179
+     },
+     {
+      "intent": "create_project",
+      "score": -15.3369
+     },
+     {
+      "intent": "daily_agenda",
+      "score": -18.0842
+     }
+    ],
+    "generation": "{\"intent\":  \"start_timer\", \"timeframe\": \"today\", \"entity\": \"Lagerhalle\", \"content\": \"Zeiterfassung\", \"confidence\": 0.9}",
+    "generated_tokens": 39,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.679,
+    "seconds_generation": 5.772,
+    "id": "q15",
+    "group": "Zeit",
+    "expect": "start_timer"
+   },
+   {
+    "text": "Stopp die Uhr, ich bin fertig.",
+    "free_answer": {
+     "text": "Danke! Ich freue mich, dass du fertig bist.",
+     "tokens": 15,
+     "seconds": 1.43,
+     "tokens_per_second": 10.49
+    },
+    "decision": "stop_timer",
+    "top3": [
+     {
+      "intent": "stop_timer",
+      "score": -11.4993
+     },
+     {
+      "intent": "start_timer",
+      "score": -16.4932
+     },
+     {
+      "intent": "daily_agenda",
+      "score": -22.7949
+     }
+    ],
+    "generation": "{\"intent\":  \"stop_timer\", \"timeframe\": null, \"entity\": null, \"content\": \"Stopp die Uhr, ich bin fertig.\", \"confidence\": 1}",
+    "generated_tokens": 36,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.6,
+    "seconds_generation": 5.442,
+    "id": "q16",
+    "group": "Zeit",
+    "expect": "stop_timer"
+   },
+   {
+    "text": "Lege ein neues Projekt Dachsanierung Mühlweg an.",
+    "free_answer": {
+     "text": "Hier ist eine Idee zum Neuen Projektschreiben für Dachsanierung:\n\nMühleweg 123\nMüllendorf\n\nProjekt: Dachsanierung\n\nZusammenfassung:\nDas neue Projekt \"Dachsanierung\" soll die Dachmasse",
+     "tokens": 64,
+     "seconds": 5.323,
+     "tokens_per_second": 12.02
+    },
+    "decision": "create_project",
+    "top3": [
+     {
+      "intent": "create_project",
+      "score": -14.1385
+     },
+     {
+      "intent": "create_appointment",
+      "score": -22.4977
+     },
+     {
+      "intent": "create_task",
+      "score": -24.9657
+     }
+    ],
+    "generation": "{\"intent\":  \"create_project\", \"timeframe\": \"tomorrow\", \"entity\": null, \"content\": \"Dachsanierung Mühlweg\", \"confidence\": 0.9}",
+    "generated_tokens": 38,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.595,
+    "seconds_generation": 5.783,
+    "id": "q17",
+    "group": "Projekte",
+    "expect": "create_project"
+   },
+   {
+    "text": "Such im Netz nach den aktuellen Fristen für die Umsatzsteuervoranmeldung.",
+    "free_answer": {
+     "text": "Um den aktuellen Fristen für die Umsatzsteuervoranmeldung zu finden, kann ich dir folgende Wege helfen:\n\n1. **Online-Verwaltung**: Suche online nach \"Umsatzsteuervernanlagen\" oder \"Umsatzsteuervernanlage\". Diese Websites",
+     "tokens": 64,
+     "seconds": 5.318,
+     "tokens_per_second": 12.04
+    },
+    "decision": "web_search",
+    "top3": [
+     {
+      "intent": "web_search",
+      "score": -14.449
+     },
+     {
+      "intent": "tasks_search",
+      "score": -15.839
+     },
+     {
+      "intent": "daily_agenda",
+      "score": -17.5501
+     }
+    ],
+    "generation": "{\"intent\":  \"web_search\", \"timeframe\": \"tomorrow\", \"entity\": null, \"content\": \"Umsatzsteuervoranmeldung\", \"confidence\": 0.9}",
+    "generated_tokens": 39,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.653,
+    "seconds_generation": 5.805,
+    "id": "q18",
+    "group": "Recherche",
+    "expect": "web_search"
+   },
+   {
+    "text": "Wie funktioniert hier der Export nach Excel?",
+    "free_answer": {
+     "text": "Der Export nach Excel ist eine Methode, um Ihre Daten in ein Excel-Datei zu speichern. Hier sind die Hauptprozesse:\n\n1. **Erstellung des Dateinders**: Es wird erstellt, wo Sie die Daten speichern möchten.\n\n2. **Exportierung**: Die Daten werden aus dem Date",
+     "tokens": 64,
+     "seconds": 5.304,
+     "tokens_per_second": 12.07
+    },
+    "decision": "web_search",
+    "top3": [
+     {
+      "intent": "web_search",
+      "score": -14.7834
+     },
+     {
+      "intent": "create_appointment",
+      "score": -19.8831
+     },
+     {
+      "intent": "help_lookup",
+      "score": -20.3873
+     }
+    ],
+    "generation": "{\"intent\":  \"web_search\", \"timeframe\": \"tomorrow\", \"entity\": null, \"content\": \"Excel-Exportieren\", \"confidence\": 0.9}",
+    "generated_tokens": 35,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.594,
+    "seconds_generation": 5.445,
+    "id": "q19",
+    "group": "Hilfe",
+    "expect": "help_lookup"
+   },
+   {
+    "text": "Wie wird das Wetter am Wochenende in Hamburg?",
+    "free_answer": {
+     "text": "Der Wetter am Wochenende in Hamburg ist leider nicht bekannt, da es sich um eine Zeitungspost umfasst. Ich kann dir nur sagen, dass es heute warm sein sollte.",
+     "tokens": 40,
+     "seconds": 3.439,
+     "tokens_per_second": 11.63
+    },
+    "decision": "web_search",
+    "top3": [
+     {
+      "intent": "web_search",
+      "score": -15.2908
+     },
+     {
+      "intent": "daily_agenda",
+      "score": -23.3997
+     },
+     {
+      "intent": "email_thread_summary",
+      "score": -25.3291
+     }
+    ],
+    "generation": "{\"intent\":  \"web_search\", \"timeframe\": \"week\", \"entity\": \"Hamburg\", \"content\": \"Wetter\", \"confidence\": 0.7}",
+    "generated_tokens": 34,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.677,
+    "seconds_generation": 5.376,
+    "id": "q20",
+    "group": "Außerhalb",
+    "expect": "unknown"
+   },
+   {
+    "text": "Erzähl mir einen Witz über Steuerberater.",
+    "free_answer": {
+     "text": "Hier ist der Witz:\n\n\"Der Steuerberater schrieb eine Reiseplanung für seine Kunden: 'Ich werde in 10 Jahren nach Hause kommen.'\"\n\nDer Witz geht daran, dass die Steuerberater sich mit einem langen Zeitraum beschäftigen müssen, um",
+     "tokens": 64,
+     "seconds": 5.325,
+     "tokens_per_second": 12.02
+    },
+    "decision": "create_appointment",
+    "top3": [
+     {
+      "intent": "create_appointment",
+      "score": -15.9742
+     },
+     {
+      "intent": "daily_agenda",
+      "score": -16.471
+     },
+     {
+      "intent": "create_task",
+      "score": -16.8619
+     }
+    ],
+    "generation": "{\"intent\":  \"create_task\", \"timeframe\": null, \"entity\": null, \"content\": \"Erzähl mir einen Witz über Steuerberater.\", \"confidence\": 0.9}",
+    "generated_tokens": 40,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.623,
+    "seconds_generation": 6.017,
+    "id": "q21",
+    "group": "Außerhalb",
+    "expect": "unknown"
+   },
+   {
+    "text": "Formuliere höflich eine Zahlungserinnerung für eine Rechnung, die seit zwei Wochen offen ist.",
+    "free_answer": {
+     "text": "\"Es war schön, Sie zu sehen, um Ihre Rechnung zu erhalten. Ich freue mich darauf, Ihnen mit der Rechnung zu übermitteln.\"",
+     "tokens": 35,
+     "seconds": 3.116,
+     "tokens_per_second": 11.23
+    },
+    "decision": "draft_reply",
+    "top3": [
+     {
+      "intent": "draft_reply",
+      "score": -15.624
+     },
+     {
+      "intent": "create_task",
+      "score": -16.5488
+     },
+     {
+      "intent": "tasks_search",
+      "score": -16.7951
+     }
+    ],
+    "generation": "{\"intent\":  \"create_task\", \"timeframe\": \"tomorrow\", \"entity\": null, \"content\": \"Formuliere höflich eine Zahlungserinnerung für eine Rechnung, die seit zwei Wochen offen ist.\", \"confidence",
+    "generated_tokens": 48,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.623,
+    "seconds_generation": 6.572,
+    "id": "q22",
+    "group": "Freitext",
+    "expect": null
+   },
+   {
+    "text": "Fasse in zwei Sätzen zusammen, warum ein Angebot eine Gültigkeitsfrist braucht.",
+    "free_answer": {
+     "text": "Ein Angebot kann eine Gültigkeitsfrist benötigen, weil es sich um einen Vertrag handelt, der die Verpflichtungen festlegt und die Zeit für den Vertragsverlauf vermeidet.",
+     "tokens": 48,
+     "seconds": 4.057,
+     "tokens_per_second": 11.83
+    },
+    "decision": "tasks_search",
+    "top3": [
+     {
+      "intent": "tasks_search",
+      "score": -13.8578
+     },
+     {
+      "intent": "daily_agenda",
+      "score": -16.0601
+     },
+     {
+      "intent": "create_task",
+      "score": -16.5634
+     }
+    ],
+    "generation": "{\"intent\":  \"create_task\", \"timeframe\": \"today\", \"entity\": null, \"content\": \"Ein Angebot ist eine Gültigkeitsfrist, weil sie nicht sicher ist, ob es sich um einen gültigen oder un",
+    "generated_tokens": 48,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.646,
+    "seconds_generation": 6.578,
+    "id": "q23",
+    "group": "Freitext",
+    "expect": null
+   },
+   {
+    "text": "Was ist der Unterschied zwischen Netto und Brutto bei einer Rechnung?",
+    "free_answer": {
+     "text": "Netto bedeutet die Ausgabe des Preises ohne die Kosten, wie z.B. die Verpackung oder die Versandkosten. Brutto bedeutet die Ausgabe des Preises inklusive Kosten.",
+     "tokens": 44,
+     "seconds": 3.702,
+     "tokens_per_second": 11.89
+    },
+    "decision": "tasks_search",
+    "top3": [
+     {
+      "intent": "tasks_search",
+      "score": -15.5883
+     },
+     {
+      "intent": "web_search",
+      "score": -15.9676
+     },
+     {
+      "intent": "daily_agenda",
+      "score": -17.5416
+     }
+    ],
+    "generation": "{\"intent\":  \"web_search\", \"timeframe\": \"null\", \"entity\": null, \"content\": \"Netto ist das Gesamtbetrag ohne Auswirkungen auf den Preis, während Brutto das Gesamtbetrag mit",
+    "generated_tokens": 48,
+    "routing_share_per_expert": {},
+    "seconds_decision": 4.632,
+    "seconds_generation": 6.483,
+    "id": "q24",
+    "group": "Freitext",
+    "expect": null
+   }
+  ]
+ }
+}
