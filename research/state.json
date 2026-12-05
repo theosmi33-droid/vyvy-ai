@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 127,
+ "rev": 128,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -193,13 +193,14 @@
    "not_before": null
   },
   "T-302-sequence-distillation": {
-   "status": "active",
-   "attempts": 0,
-   "last_error": null,
-   "run_id": null,
+   "status": "retry",
+   "attempts": 1,
+   "last_error": "run 47522227268 ended failure (step 'Wait for the kernel')",
+   "run_id": "47522227268",
    "result": null,
-   "reason": null,
-   "not_before": null
+   "reason": "retry after 10 min: run 47522227268 ended failure (step 'Wait for the kernel')",
+   "not_before": "2026-12-05T13:16:33Z",
+   "failure_class": "step_failed"
   },
   "T-202-rslora-1.5b": {
    "status": "blocked",
@@ -220,12 +221,12 @@
    "not_before": null
   },
   "T-301-micromoe-upcycling": {
-   "status": "blocked",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "GPU: kaggle: a kernel of the account is running",
+   "reason": null,
    "not_before": null
   },
   "T-304-micromoe-selftest": {
@@ -1011,18 +1012,27 @@
    "reason": null,
    "not_before": null,
    "failure_class": null
+  },
+  "T-206-lora-reference-0.5b": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
   }
  },
  "gpu": {
   "total": 1800.0,
-  "used": 764.4749397333333,
+  "used": 775.5933742166667,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T12:55:26Z",
+  "checked_at": "2026-12-05T13:06:33Z",
   "loop_open": true,
-  "reserved": 120
+  "reserved": 90
  },
- "last_heartbeat": "2026-12-05T12:55:26Z",
- "last_heartbeat_commit": "2026-12-05T12:55:26Z",
+ "last_heartbeat": "2026-12-05T13:06:33Z",
+ "last_heartbeat_commit": "2026-12-05T13:06:33Z",
  "last_benchmark": {
   "task": "T-390-tpu-smoke",
   "run": "47520123516",
@@ -1033,23 +1043,23 @@
  },
  "model_version": null,
  "checksums": {
-  "queue_sha256": "956382b653621b51102adfe904d7636f01c769b66473603288e25b90c6d425a4",
+  "queue_sha256": "c7fd4afa7596a52334c90d26cde56defab2ec73ffbc9a870b921ca8e5512ad9e",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "ae0a681b4d94e7ad7e337a2b407b83f2a619656e"
+  "code_commit": "5a0379ae2f3dd81b07a324fb1bec4f9c0b66d0e2"
  },
- "next_task": "T-332-import-t205",
+ "next_task": "T-206-lora-reference-0.5b",
  "resume": {
-  "task": "T-302-sequence-distillation",
+  "task": "T-301-micromoe-upcycling",
   "reason": "claimed",
-  "at": "2026-12-05T12:55:26Z"
+  "at": "2026-12-05T13:06:33Z"
  },
  "last_error": {
-  "task": "T-205-lora-reference-0.5b",
-  "error": "run 47517571238 ended failure (step 'Wait for the kernel')",
+  "task": "T-302-sequence-distillation",
+  "error": "run 47522227268 ended failure (step 'Wait for the kernel')",
   "class": "step_failed",
-  "at": "2026-12-05T12:55:26Z"
+  "at": "2026-12-05T13:06:33Z"
  },
- "retries_total": 41,
+ "retries_total": 42,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -1212,24 +1222,22 @@
    "new": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m"
   }
  ],
- "tasks_blocked": {
-  "T-205-lora-reference-0.5b": "waits until 2026-12-06T12:55:26Z (locked)"
- },
+ "tasks_blocked": {},
  "resources": {
   "kaggle": {
    "available": "yes",
-   "free_min": 335.52506026666674,
-   "checked": "2026-12-05T12:55:26Z"
+   "free_min": 324.4066257833333,
+   "checked": "2026-12-05T13:06:33Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T12:55:26Z"
+   "checked": "2026-12-05T13:06:33Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T12:55:26Z"
+   "checked": "2026-12-05T13:06:33Z"
   }
  },
  "notebooks": [],
@@ -1242,12 +1250,12 @@
   "reason": "every intent has at least 30 training lines"
  },
  "active_gpu": {
-  "task": "T-302-sequence-distillation",
-  "lease": "6cf5fd250255",
+  "task": "T-301-micromoe-upcycling",
+  "lease": "55dbf81bd330",
   "kind": "gpu_train",
   "attempt": 1,
-  "claimed_at": "2026-12-05T12:55:26Z",
-  "expires_at": "2026-12-05T17:15:26Z",
+  "claimed_at": "2026-12-05T13:06:33Z",
+  "expires_at": "2026-12-05T15:56:33Z",
   "run_id": null
  },
  "champions": {},
@@ -1258,7 +1266,7 @@
     "state": "READ",
     "refresh": "2026-12-12T00:00:00",
     "gpu": {
-     "used_min": 764.5,
+     "used_min": 775.6,
      "total_min": 1800.0
     },
     "tpu": {
@@ -1269,6 +1277,10 @@
    "sessions": {
     "state": "READ",
     "kernels": [
+     {
+      "ref": "theosmi/vyvy-research-tpu-f2bde56b",
+      "state": "COMPLETE"
+     },
      {
       "ref": "theosmi/vyvy-synth-teacher",
       "state": "COMPLETE"
@@ -1282,8 +1294,8 @@
       "state": "RUNNING"
      },
      {
-      "ref": "theosmi/vyvy-research-tpu-f2bde56b",
-      "state": "COMPLETE"
+      "ref": "theosmi/vyvy-research-525e892179",
+      "state": "CANCELLED"
      },
      {
       "ref": "theosmi/vyvy-research-9f4ffd53c9",
@@ -1307,7 +1319,7 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": false,
    "observed_running_max": 1,
-   "checked_at": "2026-12-05T12:55:26Z"
+   "checked_at": "2026-12-05T13:06:33Z"
   },
   "github": {
    "state": "READ",
@@ -1317,12 +1329,12 @@
     "research-worker": 1
    },
    "active_total": 3,
-   "checked_at": "2026-12-05T12:55:26Z"
+   "checked_at": "2026-12-05T13:06:33Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-05T12:55:26Z"
+   "checked_at": "2026-12-05T13:06:33Z"
   }
  },
  "active_tpu": null
