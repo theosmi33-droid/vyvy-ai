@@ -66,6 +66,10 @@ LOCK_HOURS = 24
 FREE_INFRASTRUCTURE_RETRIES = 2
 INFRASTRUCTURE_MARKERS = ("received a shutdown signal", "lost communication with the server", "runner has been lost", "hosted runner encountered an error")
 TIMEOUT_MARKERS = ("exceeded the maximum execution time", "timed out")
+#: The worker's own annotation when its kernel stood QUEUED at Kaggle for the whole queue limit: the provider did not start it, the task did nothing wrong.
+PROVIDER_QUEUE_MARKER = "provider_queue"
+#: How often one task may wait out the provider's queue without being charged (each cycle is one worker run of at most 4 h of queue time).
+PROVIDER_QUEUE_CYCLES = 8
 HEARTBEAT_COMMIT_HOURS = 6
 PRIORITY_NAMES = {0: "P0 product integrity and security", 1: "P1 benchmark infrastructure", 2: "P2 small German base models, distillation",
                   3: "P3 own MoE architecture", 4: "P4 compression and quantisation", 5: "P5 German quality, reasoning, European models",
@@ -260,6 +264,7 @@ def classify_failure(run: dict, found: list[dict]) -> tuple[str, str]:
     """(class, detail) of a run that did not complete its task.
 
     measured_negative  the run wrote its result file and still failed: the measurement is the finding, a repeat cannot change it
+    provider_queue     the kernel stayed QUEUED at Kaggle for the whole queue limit; it keeps its place and the next worker run adopts it (tools/research_gpu_job.py slug_for)
     infrastructure     the runner cut the job short (shutdown signal, lost runner); says nothing about the task
     timeout            the job hit its time limit
     step_failed        a named step of the job failed
@@ -270,6 +275,8 @@ def classify_failure(run: dict, found: list[dict]) -> tuple[str, str]:
     step = diag.get("failed_step")
     if run["conclusion"] == "failure" and found:
         return "measured_negative", "result file written"
+    if PROVIDER_QUEUE_MARKER in notes:
+        return "provider_queue", "kernel still queued at Kaggle after the queue limit"
     if any(m in notes for m in INFRASTRUCTURE_MARKERS):
         return "infrastructure", "the runner reported a shutdown or loss"
     if any(m in notes for m in TIMEOUT_MARKERS) or run["conclusion"] == "timed_out":
@@ -328,7 +335,7 @@ def _settle(state: dict, lane: str, queue: dict, now: dt.datetime, run_of: Calla
     found = find_result(run["id"], results) if run["conclusion"] == "success" else []
     if run["conclusion"] == "success" and found:
         tst.update(status="completed", result=sorted(f"{r['experiment']}_{r['label']}_{r['workflow_run']}.json" for r in found), reason=None,
-                   last_error=None, failure_class=None)
+                   last_error=None, failure_class=None, provider_queue=None, queue_cycles=0)
         state["last_benchmark"] = {"task": tid, "run": str(run["id"]), "at": iso(now), "labels": [r["label"] for r in found]}
         update_champion(state, [e for e in (entry(r) for r in found) if e])
         log.append(f"{tid}: completed, {len(found)} result file(s)")
@@ -344,7 +351,14 @@ def _settle(state: dict, lane: str, queue: dict, now: dt.datetime, run_of: Calla
         if run["conclusion"] == "cancelled":
             state["resume"] = {"task": tid, "reason": "interrupted (run cancelled)", "at": iso(now)}
         free = klass == "infrastructure" and tst.get("free_retries", 0) < FREE_INFRASTRUCTURE_RETRIES
-        if free:
+        parked = klass == "provider_queue" and tst.get("queue_cycles", 0) < PROVIDER_QUEUE_CYCLES
+        if parked:
+            tst["queue_cycles"] = tst.get("queue_cycles", 0) + 1
+            tst.update(status="pending", provider_queue=True, not_before=None,
+                       reason=f"kernel waits in the provider's queue (cycle {tst['queue_cycles']} of {PROVIDER_QUEUE_CYCLES}); the next worker run adopts it, no attempt charged")
+            state["resume"] = {"task": tid, "reason": "kernel queued at Kaggle", "at": iso(now)}
+            log.append(f"{tid}: {err}; provider queue, kernel kept, attempt not charged")
+        elif free:
             tst["free_retries"] = tst.get("free_retries", 0) + 1
             tst.update(status="retry", not_before=iso(now + dt.timedelta(minutes=BACKOFF_MIN[0])),
                        reason=f"infrastructure, not the task ({detail}); free retry {tst['free_retries']} of {FREE_INFRASTRUCTURE_RETRIES}")
@@ -570,6 +584,12 @@ def kaggle_quota_now() -> dict | None:
     return None if q is None else {"used": q[0], "total": q[1], "refresh": q[2]}
 
 
+def parked_kernels(state: dict, queued: list[str]) -> list[str]:
+    """QUEUED kernels (refs) that belong to a task marked as waiting in the provider's queue (slug = vyvy-research-<sha256(task)[:10]>)."""
+    slugs = {"vyvy-research-" + hashlib.sha256(tid.encode()).hexdigest()[:10] for tid, t in (state.get("tasks") or {}).items() if t.get("provider_queue")}
+    return [ref for ref in queued if ref.rsplit("/", 1)[-1] in slugs]
+
+
 def kaggle_busy_now() -> bool:
     sys.path.insert(0, str(ROOT / "tools"))
     try:
@@ -709,7 +729,9 @@ def main(argv: list[str] | None = None) -> int:
     cloud = cloud_status.snapshot(now, state.get("cloud"), kaggle=not args.no_kaggle)
     kg = cloud["kaggle"]
     # busy: both batch slots taken (a QUEUED kernel holds a slot too); an unreadable list is unknown, and unknown means busy
-    busy = False if args.no_kaggle else (kg["state"] != "READ" or kg["slots_taken"] >= cloud_status.PLAN_SESSION_LIMIT)
+    # a kernel of a task that waits in the provider's queue is that task's own place: it does not count against the task that adopts it
+    own = parked_kernels(state, kg.get("queued") or [])
+    busy = False if args.no_kaggle else (kg["state"] != "READ" or kg["slots_taken"] - len(own) >= cloud_status.PLAN_SESSION_LIMIT)
     sums = {"queue_sha256": sha256_of([QUEUE]), "dev_set_sha256": sha256_of([ROOT / "data" / "holdout_dev_c2.json"]),
             "code_commit": os.environ.get("GITHUB_SHA") or subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()}
     sys.path.insert(0, str(ROOT / "tools"))

@@ -307,6 +307,44 @@ def test_a_runner_shutdown_is_an_infrastructure_failure_that_costs_no_attempt_an
     assert st["tasks"]["T-100-a"]["attempts"] == 1  # the free retries are used up: the third one is charged
 
 
+def test_a_kernel_that_waits_in_the_providers_queue_costs_no_attempt_and_is_adopted_by_the_next_run():
+    q = [gpu_task("T-200-g")]
+    def gpu_step(state, now, runs=None):
+        return rc.plan(now=now, control=CONTROL, state=state, queue={"tasks": q}, models=MODELS, quota={"used": 0, "total": 1800},
+                       run_of=lambda lease: (runs or {}).get(lease), results={}, gpu_busy=False, loop_open=False, data_ready=(True, "ok"))
+
+    st, _, _ = gpu_step(rc.new_state(), T0)
+    now = T0
+    for n in range(1, rc.PROVIDER_QUEUE_CYCLES + 1):
+        now += dt.timedelta(minutes=250)
+        runs = {st["active_gpu"]["lease"]: {"id": 80 + n, "status": "completed", "conclusion": "failure",
+                               "diagnosis": {"failed_step": "Wait for the kernel", "annotations": ["provider_queue: u/vyvy-research-x still queued after 240 min"]}}}
+        st, act, _ = gpu_step(st, now, runs)
+        tst = st["tasks"]["T-200-g"]
+        assert tst["failure_class"] == "provider_queue" and tst["attempts"] == 0 and tst["queue_cycles"] == n and tst["provider_queue"] is True
+        assert act["do"] == "dispatch" and act["task"] == "T-200-g"  # the same task goes out again at once: the worker adopts the kernel
+    now += dt.timedelta(minutes=250)
+    runs = {st["active_gpu"]["lease"]: {"id": 99, "status": "completed", "conclusion": "failure",
+                           "diagnosis": {"annotations": ["provider_queue: still queued"]}}}
+    st, _, _ = gpu_step(st, now, runs)
+    assert st["tasks"]["T-200-g"]["attempts"] == 1  # cycles used up: now it is charged
+
+
+def test_a_queued_kernel_of_a_parked_task_is_not_counted_against_that_task():
+    import hashlib
+
+    slug = "vyvy-research-" + hashlib.sha256(b"T-200-g").hexdigest()[:10]
+    state = {"tasks": {"T-200-g": {"provider_queue": True}, "T-201-h": {}}}
+    other = "u/vyvy-research-" + hashlib.sha256(b"T-201-h").hexdigest()[:10]
+    assert rc.parked_kernels(state, [f"u/{slug}", other, "u/vyvy-train-x"]) == [f"u/{slug}"]
+
+
+def test_the_gpu_worker_adopts_a_queued_kernel_of_its_task_and_names_the_provider_queue():
+    wf = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "research-gpu.yml").read_text(encoding="utf-8")
+    assert "id: adopt" in wf and "steps.adopt.outputs.adopt != 'true'" in wf and "::error::provider_queue" in wf
+    assert wf.count("steps.adopt.outputs.adopt != 'true'") == 2  # the gates and the push are skipped for an adopted kernel
+
+
 def test_a_failed_run_that_wrote_its_result_is_a_measured_negative_and_is_not_repeated():
     q = [task("T-100-a"), task("T-101-b", 5)]
     st, _, _ = step(q)

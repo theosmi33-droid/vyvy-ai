@@ -160,8 +160,23 @@ jobs:
             echo "No lease: this dispatch is ignored, nothing runs." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Gates before any GPU time (data coverage, holdout lock, quota, free GPU)
+      - name: Look for this task's kernel on Kaggle (a kernel that waits in the provider's queue is adopted, not pushed twice)
+        id: adopt
         if: ${{ steps.lease.outputs.held == 'true' }}
+        run: |
+          set -uo pipefail
+          pip install -q kaggle==2.2.5 six==1.17.0
+          kid="$KAGGLE_USERNAME/$(python -c "import hashlib, os; print('vyvy-research-' + hashlib.sha256(os.environ['TASK'].encode()).hexdigest()[:10])")"
+          st=$(kaggle kernels status "$kid" 2>&1 | tr 'A-Z' 'a-z' || true)
+          echo "$kid: $st"
+          case "$st" in
+            *queued*|*running*|*starting*) echo "adopt=true" >> "$GITHUB_OUTPUT"; echo "kernel=$kid" >> "$GITHUB_OUTPUT"; echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
+              echo "Adopted $kid for $TASK (state: $st); nothing is pushed, the gates of a new start do not apply to a kernel that already holds its place." | tee -a "$GITHUB_STEP_SUMMARY" ;;
+            *) echo "adopt=false" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - name: Gates before any GPU time (data coverage, holdout lock, quota, free GPU)
+        if: ${{ steps.lease.outputs.held == 'true' && steps.adopt.outputs.adopt != 'true' }}
         run: |
           set -euo pipefail
           pip install -q kaggle==2.2.5 six==1.17.0
@@ -176,7 +191,7 @@ jobs:
 
       - name: Push the training kernel
         id: push
-        if: ${{ steps.lease.outputs.held == 'true' }}
+        if: ${{ steps.lease.outputs.held == 'true' && steps.adopt.outputs.adopt != 'true' }}
         run: |
           set -euo pipefail
           lane=(); [ -n "$LANE2" ] && lane=(--lane2 "$LANE2")
@@ -194,7 +209,7 @@ jobs:
       - name: Wait for the kernel
         if: ${{ steps.lease.outputs.held == 'true' }}
         env:
-          KERNEL: ${{ steps.push.outputs.kernel }}
+          KERNEL: ${{ steps.push.outputs.kernel || steps.adopt.outputs.kernel }}
         run: |
           set -uo pipefail
           # The run limit counts from the moment Kaggle shows the kernel RUNNING; time in the provider's queue is waited for separately
@@ -206,7 +221,7 @@ jobs:
             case "$st" in *complete*) exit 0 ;; *error*|*cancel*|*fail*) echo "kernel ended badly" >&2; exit 1 ;; esac
             case "$st" in *running*) [ -z "$run_start" ] && { run_start=$(date +%s); echo "RUNNING since $(date -u +%H:%M)" | tee -a "$GITHUB_STEP_SUMMARY"; } ;; esac
             if [ -z "$run_start" ]; then
-              [ $(( $(date +%s) - begin )) -gt "$queue_max" ] && { echo "kernel still queued after $(( queue_max / 60 )) min: the provider did not start it (the slot stays reserved by the kernel; nothing is dispatched twice)" | tee -a "$GITHUB_STEP_SUMMARY" >&2; exit 1; }
+              [ $(( $(date +%s) - begin )) -gt "$queue_max" ] && { echo "kernel still queued after $(( queue_max / 60 )) min: the provider did not start it (the kernel keeps its place; the controller does not charge an attempt, the next worker run adopts the kernel)" | tee -a "$GITHUB_STEP_SUMMARY" >&2; echo "::error::provider_queue: $KERNEL still queued after $(( queue_max / 60 )) min"; exit 1; }
             else
               [ $(( $(date +%s) - run_start )) -gt "$limit" ] && { echo "kernel did not end inside its limit" >&2; exit 1; }
             fi
@@ -216,8 +231,8 @@ jobs:
       - name: Read the numbers from the kernel output
         if: ${{ steps.lease.outputs.held == 'true' }}
         env:
-          KERNEL: ${{ steps.push.outputs.kernel }}
-          STARTED: ${{ steps.push.outputs.started }}
+          KERNEL: ${{ steps.push.outputs.kernel || steps.adopt.outputs.kernel }}
+          STARTED: ${{ steps.push.outputs.started || steps.adopt.outputs.started }}
         run: |
           set -euo pipefail
           kaggle kernels output "$KERNEL" -p kout
@@ -239,9 +254,9 @@ jobs:
           [ -f kout/lanes.txt ] && { echo "lanes: $(cat kout/lanes.txt)" | tee -a "$GITHUB_STEP_SUMMARY"; } || true
 
       - name: If the run failed - what the kernel left (log tail and files), written down, not assumed
-        if: ${{ failure() && steps.lease.outputs.held == 'true' && steps.push.outputs.kernel != '' }}
+        if: ${{ failure() && steps.lease.outputs.held == 'true' && (steps.push.outputs.kernel != '' || steps.adopt.outputs.kernel != '') }}
         env:
-          KERNEL: ${{ steps.push.outputs.kernel }}
+          KERNEL: ${{ steps.push.outputs.kernel || steps.adopt.outputs.kernel }}
         run: |
           set -uo pipefail
           mkdir -p kfail
