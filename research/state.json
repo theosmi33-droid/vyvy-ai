@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 81,
+ "rev": 82,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-112-selftest-fail",
-  "lease": "98fc1cb4fa10",
-  "kind": "cpu_selftest",
-  "attempt": 3,
-  "claimed_at": "2026-12-05T07:34:17Z",
-  "expires_at": "2026-12-05T08:04:17Z",
+  "task": "T-339-preview-base-0.5b",
+  "lease": "1fa215241fdc",
+  "kind": "cpu_model",
+  "attempt": 1,
+  "claimed_at": "2026-12-05T07:34:51Z",
+  "expires_at": "2026-12-05T08:54:51Z",
   "run_id": null
  },
  "tasks": {
@@ -51,13 +51,14 @@
    "not_before": null
   },
   "T-112-selftest-fail": {
-   "status": "active",
-   "attempts": 2,
-   "last_error": "run 47287045895 ended failure",
-   "run_id": "47287045895",
+   "status": "locked",
+   "attempts": 3,
+   "last_error": "run 47494724605 ended failure (step 'Self-test')",
+   "run_id": "47494724605",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-05T07:10:41Z"
+   "reason": "waits until 2026-12-06T07:34:51Z (locked)",
+   "not_before": "2026-12-06T07:34:51Z",
+   "failure_class": "step_failed"
   },
   "T-113-selftest-interrupt-once": {
    "status": "completed",
@@ -623,7 +624,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": null,
+   "reason": "waits for T-205-lora-reference-0.5b",
    "not_before": null
   },
   "T-333-import-t301": {
@@ -632,7 +633,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": null,
+   "reason": "waits for T-301-micromoe-upcycling",
    "not_before": null
   },
   "T-334-export-t301": {
@@ -641,7 +642,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": null,
+   "reason": "waits for T-301-micromoe-upcycling",
    "not_before": null
   },
   "T-335-import-t306": {
@@ -650,7 +651,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": null,
+   "reason": "waits for T-306-micromoe-full-0.5b",
    "not_before": null
   },
   "T-336-export-t306": {
@@ -659,7 +660,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": null,
+   "reason": "waits for T-306-micromoe-full-0.5b",
    "not_before": null
   },
   "T-337-import-t302": {
@@ -668,7 +669,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": null,
+   "reason": "waits for T-302-sequence-distillation",
    "not_before": null
   },
   "T-338-export-t302": {
@@ -677,11 +678,11 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": null,
+   "reason": "waits for T-302-sequence-distillation",
    "not_before": null
   },
   "T-339-preview-base-0.5b": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -692,14 +693,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 447.27561041666667,
+  "used": 447.84481750000003,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T07:34:17Z",
+  "checked_at": "2026-12-05T07:34:51Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T07:34:17Z",
- "last_heartbeat_commit": "2026-12-05T07:34:17Z",
+ "last_heartbeat": "2026-12-05T07:34:51Z",
+ "last_heartbeat_commit": "2026-12-05T07:34:51Z",
  "last_benchmark": {
   "task": "T-328-bitnetcpp-ternary-2b-modeldir",
   "run": "47383874724",
@@ -712,20 +713,21 @@
  "checksums": {
   "queue_sha256": "f32003d4e43fc13438fdc66bd949eac2d4ff1ff4f8113ef29b1018b164503a92",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "d39490289d3d238a7a1a4a1c9041a583b422e705"
+  "code_commit": "e543ac93a12dd8669d74bb18a0ff0270c4012e39"
  },
  "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-112-selftest-fail",
+  "task": "T-339-preview-base-0.5b",
   "reason": "claimed",
-  "at": "2026-12-05T07:34:17Z"
+  "at": "2026-12-05T07:34:51Z"
  },
  "last_error": {
-  "task": "T-101-apertus-8b",
-  "error": "run 47351472189 ended failure",
-  "at": "2026-12-04T14:13:33Z"
+  "task": "T-112-selftest-fail",
+  "error": "run 47494724605 ended failure (step 'Self-test')",
+  "class": "step_failed",
+  "at": "2026-12-05T07:34:51Z"
  },
- "retries_total": 23,
+ "retries_total": 24,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -780,6 +782,12 @@
    "at": "2026-12-04T14:13:33Z",
    "need": "look at the failure of T-101-apertus-8b: run 47351472189 ended failure",
    "state": "open"
+  },
+  {
+   "task": "T-112-selftest-fail",
+   "at": "2026-12-05T07:34:51Z",
+   "need": "look at the failure of T-112-selftest-fail: run 47494724605 ended failure (step 'Self-test')",
+   "state": "open"
   }
  ],
  "history": [
@@ -822,25 +830,30 @@
    "new": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m"
   }
  ],
- "tasks_blocked": {},
+ "tasks_blocked": {
+  "T-112-selftest-fail": "waits until 2026-12-06T07:34:51Z (locked)",
+  "T-304-micromoe-selftest": "waits until 2026-12-05T09:32:38Z (locked)"
+ },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 652.7243895833333,
-   "checked": "2026-12-05T07:34:17Z"
+   "free_min": 652.1551824999999,
+   "checked": "2026-12-05T07:34:51Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T07:34:17Z"
+   "checked": "2026-12-05T07:34:51Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T07:34:17Z"
+   "checked": "2026-12-05T07:34:51Z"
   }
  },
- "notebooks": [],
+ "notebooks": [
+  "T-205-lora-reference-0.5b"
+ ],
  "data_quality": {
   "distinct_lines": 16644,
   "duplicate_share": 0.0,
