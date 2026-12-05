@@ -129,6 +129,12 @@ jobs:
           pip install -q kaggle==2.2.5 six==1.17.0
           python tools/quota_guard.py --repo "$GITHUB_REPOSITORY" --need "$((BUDGET + 30))" | tee guard.txt
           if grep -q "Quota paused" guard.txt; then echo "SKIP=true" >> "$GITHUB_ENV"; exit 0; fi
+          # The own MicroMoE pilots go first (research/control.json own_pilots_first); a run that already goes is not touched.
+          if python tools/own_pilots_first.py | tee pilots.txt | grep -q "^own pilots first"; then
+            echo "SKIP=true" >> "$GITHUB_ENV"
+            echo "$(cat pilots.txt); Collect or the next push starts this run later." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           # Any running kernel of the account (also another project's) keeps the GPU busy.
           running=$(python tools/kaggle_busy.py | tr '\n' ' ')
           if [ -n "$running" ]; then

@@ -37,7 +37,7 @@ def test_running_lease_is_running():
 
 
 def test_old_lease_is_stale():
-    a = idle_audit.audit(state(active={"task": "T-1", "lease": "ab", "since": "2026-12-03T00:00:00Z"}), queue({"id": "T-1"}), NOW)
+    a = idle_audit.audit(state(active={"task": "T-1", "lease": "ab", "claimed_at": "2026-12-03T00:00:00Z", "expires_at": "2026-12-03T03:00:00Z"}), queue({"id": "T-1"}), NOW)
     assert by(a, "GitHub")["state"] == "STALE_LEASE"
 
 
@@ -68,3 +68,12 @@ def test_old_heartbeat_is_reported():
 def test_the_controller_calls_itself_again_for_an_idle_lane():
     body = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "research-controller.yml").read_text(encoding="utf-8")
     assert "idle_audit.py --eligible" in body and "gh workflow run research-controller.yml" in body
+
+
+def test_a_queued_research_kernel_is_queued_and_after_twenty_minutes_waits_for_the_provider():
+    g = {"id": "G", "kind": "gpu_train"}
+    cloud = {"kaggle": {"queued": ["theosmi/vyvy-research-abc"], "running": []}}
+    s = state(active_gpu={"task": "G", "lease": "ab", "claimed_at": "2026-12-05T11:55:00Z", "expires_at": "2026-12-05T15:00:00Z"}, cloud=cloud)
+    assert by(idle_audit.audit(s, queue(g), NOW), "Kaggle")["state"] == "QUEUED"
+    s["active_gpu"]["claimed_at"] = "2026-12-05T11:00:00Z"
+    assert by(idle_audit.audit(s, queue(g), NOW), "Kaggle")["state"] == "WAITING_FOR_PROVIDER"

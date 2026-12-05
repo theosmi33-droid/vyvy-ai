@@ -279,7 +279,23 @@ def sections(state: dict, queue: dict, results: list[dict]) -> list[tuple[str, s
         res_rows = [[esc(r["resource"]), f'<span class="{"bad" if r["state"].startswith(("STALE", "UNKNOWN")) else ""}">{esc(r["state"])}</span>', esc(r["why"]), esc(r.get("checked") or NA),
                      na_or(num(r.get("free_min"), digits=0))] for r in a["resources"]]
         wait_rows = [[esc(x["task"]), esc(x["lane"]), esc(x["state"]), esc(x["reason"]), esc(x["attempts"])] for lane in ("gpu", "cpu") for x in a["waiting"][lane]["rows"]]
-        idle_html = (table(["Ressource", "Zustand", "Grund", "Zuletzt gelesen", "Freie Minuten"], res_rows, {4})
+        cl = a.get("cloud") or {}
+        kg, gh_, co = cl.get("kaggle") or {}, cl.get("github") or {}, cl.get("colab") or {}
+
+        def age(block: dict) -> str:
+            m = idle_audit.minutes_since(block.get("checked_at"), idle_audit.parse(a["now"]))
+            return NA if m is None else (f"{m:.0f} min" + (" (veraltet)" if m > idle_audit.HEARTBEAT_STALE_MIN else ""))
+
+        qk = (kg.get("quota") or {})
+        gpu_q, tpu_q = qk.get("gpu"), qk.get("tpu")
+        cloud_rows = [["Kaggle", esc(kg.get("state", "UNKNOWN")), esc(f"laufen {len(kg.get('running') or [])}, wartend {len(kg.get('queued') or [])}" if kg.get("state") == "READ" else (kg.get("error") or NA)), age(kg)],
+                      ["Kaggle GPU-Kontingent", "READ" if gpu_q else "UNKNOWN", esc(f"{gpu_q['used_min']:.0f} von {gpu_q['total_min']:.0f} min verbraucht" if gpu_q else NA), age(kg)],
+                      ["Kaggle TPU-Kontingent", "READ" if tpu_q else "UNKNOWN", esc(f"{tpu_q['used_min']:.0f} von {tpu_q['total_min']:.0f} min verbraucht" if tpu_q else "nicht gemeldet"), age(kg)],
+                      ["Kaggle Sitzungsgrenze", "bestätigt" if kg.get("session_limit_confirmed") else "nicht bestätigt", esc(f"Planwert {kg.get('session_limit_plan', NA)}, höchstens gleichzeitig laufend gesehen: {kg.get('observed_running_max', NA)}"), age(kg)],
+                      ["GitHub Actions", esc(gh_.get("state", "UNKNOWN")), esc(", ".join(f"{k} {v}" for k, v in sorted((gh_.get("active_by_workflow") or {}).items())) or (gh_.get("error") or "nichts aktiv")), age(gh_)],
+                      ["Colab", esc(co.get("state", "UNKNOWN")), esc(co.get("why") or NA), age(co)]]
+        idle_html = (table(["Anbieter", "Zustand", "Wert", "Zuletzt gelesen"], cloud_rows)
+                     + table(["Ressource", "Zustand", "Grund", "Zuletzt gelesen", "Freie Minuten"], res_rows, {4})
                      + table(["Aufgabe", "Bahn", "Zustand", "Grund", "Versuche"], wait_rows, {4})
                      + table(["Messwert", "Wert"], [["Alter des letzten Heartbeats (min)", na_or(num(a["heartbeat_age_min"]))], ["Nächste Aufgabe laut Controller", esc(a["next_task"] or "keine")],
                                                    ["GPU-Minuten dieser Woche verbraucht", na_or(num(q.get("used"), digits=0))], ["GPU-Woche gesamt", na_or(num(q.get("total"), digits=0))],

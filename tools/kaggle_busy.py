@@ -36,6 +36,29 @@ def kaggle(*args: str) -> str:
     return done.stdout + done.stderr
 
 
+def state_of(status_text: str) -> str:
+    """RUNNING, QUEUED, COMPLETE, FAILED, CANCELLED or UNKNOWN from the words of `kaggle kernels status`."""
+    s = status_text.lower()
+    for word, name in (("running", "RUNNING"), ("queued", "QUEUED"), ("cancel", "CANCELLED"), ("error", "FAILED"), ("fail", "FAILED"), ("complete", "COMPLETE")):
+        if word in s:
+            return name
+    return "UNKNOWN"
+
+
+def sessions(listing: str, status: Callable[[str], str]) -> list[dict]:
+    """Every kernel of the account with its latest session state; a kernel whose state could not be read is UNKNOWN, never RUNNING or free."""
+    out = []
+    for row in csv.DictReader(io.StringIO(listing)):
+        ref = row.get("ref")
+        if not ref:
+            continue
+        try:
+            out.append({"ref": ref, "state": state_of(status(ref))})
+        except Exception as exc:  # noqa: BLE001  (one unreadable kernel must not blind the whole picture)
+            out.append({"ref": ref, "state": "UNKNOWN", "error": type(exc).__name__})
+    return out
+
+
 def busy(listing: str, status: Callable[[str], str]) -> list[str]:
     refs = [row["ref"] for row in csv.DictReader(io.StringIO(listing)) if row.get("ref")]
     out = []

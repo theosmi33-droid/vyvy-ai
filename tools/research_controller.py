@@ -494,7 +494,7 @@ def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: d
 
 def commit_needed(old: dict, new: dict, now: dt.datetime) -> bool:
     """A state commit is worth it when more than the heartbeat changed, or the last heartbeat commit is old."""
-    strip = lambda s: {k: v for k, v in s.items() if k not in ("last_heartbeat", "rev", "last_heartbeat_commit", "gpu", "resources")}  # noqa: E731
+    strip = lambda s: {k: v for k, v in s.items() if k not in ("last_heartbeat", "rev", "last_heartbeat_commit", "gpu", "resources", "cloud")}  # noqa: E731
     if strip(old) != strip(new):
         return True
     last = parse(old.get("last_heartbeat_commit"))
@@ -692,7 +692,12 @@ def main(argv: list[str] | None = None) -> int:
         quota = {"used": 1800 - args.simulate_quota_minutes, "total": 1800, "refresh": None}
     else:
         quota = None if args.no_kaggle else kaggle_quota_now()
-    busy = False if args.no_kaggle else kaggle_busy_now()
+    import cloud_status
+
+    cloud = cloud_status.snapshot(now, state.get("cloud"), kaggle=not args.no_kaggle)
+    kg = cloud["kaggle"]
+    # busy: both batch slots taken (a QUEUED kernel holds a slot too); an unreadable list is unknown, and unknown means busy
+    busy = False if args.no_kaggle else (kg["state"] != "READ" or kg["slots_taken"] >= cloud_status.PLAN_SESSION_LIMIT)
     sums = {"queue_sha256": sha256_of([QUEUE]), "dev_set_sha256": sha256_of([ROOT / "data" / "holdout_dev_c2.json"]),
             "code_commit": os.environ.get("GITHUB_SHA") or subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()}
     sys.path.insert(0, str(ROOT / "tools"))
@@ -712,6 +717,7 @@ def main(argv: list[str] | None = None) -> int:
                                                         if i != "unknown" and v["distinct"] < train_coverage.MIN_PER_INTENT),
                            "ready_for_gpu": data_ok[0], "reason": data_ok[1]}
     write_notebooks(new, queue, sums["code_commit"])
+    new["cloud"] = cloud
     new["rev"] = state["rev"] + 1
     commit = commit_needed(state, new, now)
     if commit and new["last_heartbeat"]:

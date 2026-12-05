@@ -145,6 +145,13 @@ def publish(repo: str, out: Path, base: str, sha: str) -> str | None:
     return name
 
 
+
+def pilots_first() -> str:
+    """The reason when the own MicroMoE pilots hold back a new product-loop run (control.json own_pilots_first), else an empty string."""
+    done = subprocess.run([sys.executable, str(ROOT / "tools" / "own_pilots_first.py")], capture_output=True, text=True)
+    return done.stdout.strip() if done.returncode == 0 else ""
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Collect finished Kaggle training runs")
     p.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY"))
@@ -498,6 +505,10 @@ def schedule(repo: str, owner: str) -> None:
         p = plan_train.plan(base)
         where = p.get("where", "kaggle")
         if (where == "kaggle" and not kaggle_free) or plan_train.trained_release(repo, base):
+            continue
+        if where == "kaggle" and (hold := pilots_first()):
+            summary(f"Scheduler: {base}: {hold}; no new Kaggle run.")
+            kaggle_free = False
             continue
         go, why = gates[base]
         if not go:

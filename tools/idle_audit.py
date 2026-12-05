@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HEARTBEAT_STALE_MIN = 45  # the collect job wakes the controller about every 16 minutes; three missed beats is stale
-LEASE_STALE_MIN = 24 * 60  # no kernel of this controller runs longer than a Kaggle session (12 h) plus margin
+QUEUE_WAIT_MIN = 20  # a Kaggle kernel QUEUED longer than this waits for the provider, not for its start-up
 
 OPEN = ("pending", "retry", "blocked", "queued")
 
@@ -84,7 +84,8 @@ def audit(state: dict, queue: dict, now: dt.datetime | None = None) -> dict:
     for lane in ("gpu", "cpu"):
         waiting[lane] = {"rows": [r for r in rows if r["lane"] == lane]}
     active = {"cpu": state.get("active"), "gpu": state.get("active_gpu")}
-    out: dict = {"now": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "heartbeat_age_min": heartbeat_age,
+    cloud = state.get("cloud") or {}
+    out: dict = {"cloud": cloud, "now": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "heartbeat_age_min": heartbeat_age,
                  "heartbeat_state": "UNKNOWN" if heartbeat_age is None else ("WAITING_FOR_HEARTBEAT" if heartbeat_age > HEARTBEAT_STALE_MIN else "OK"),
                  "resources": [], "next_task": state.get("next_task"), "quota": state.get("gpu") or {}}
     res = state.get("resources") or {}
@@ -92,10 +93,17 @@ def audit(state: dict, queue: dict, now: dt.datetime | None = None) -> dict:
         lease = active[lane]
         r = res.get(key) or {}
         eligible = [x for x in waiting[lane]["rows"] if x["state"] == "IDLE_WITH_ELIGIBLE_WORK"]
+        queued_here = [x for x in ((state.get("cloud") or {}).get("kaggle") or {}).get("queued", []) if "vyvy-research" in x] if lane == "gpu" else []
         if lease:
-            age = minutes_since(lease.get("since") or lease.get("at") or lease.get("started"), now)
-            stale = age is not None and age > LEASE_STALE_MIN
-            status, why = ("STALE_LEASE", f"Lease {lease.get('lease')} seit {age} min") if stale else ("RUNNING", f"{lease.get('task')} (Lease {lease.get('lease')})")
+            age = minutes_since(lease.get("claimed_at"), now)
+            expires = parse(lease.get("expires_at"))
+            if expires is not None and now > expires:
+                status, why = "STALE_LEASE", f"Lease {lease.get('lease')} ({lease.get('task')}) über die Frist {lease.get('expires_at')}"
+            elif queued_here:
+                status = "WAITING_FOR_PROVIDER" if age is not None and age > QUEUE_WAIT_MIN else "QUEUED"
+                why = f"{lease.get('task')}: Kernel {queued_here[0]} wartet bei Kaggle auf einen Start, Lease seit {age} min"
+            else:
+                status, why = "RUNNING", f"{lease.get('task')} (Lease {lease.get('lease')}, seit {age} min)"
         elif r.get("available") == "busy":
             status, why = "WAITING_FOR_GPU", "beide Batch-Plätze des Kontos belegt"
         elif r.get("available") == "no quota":
