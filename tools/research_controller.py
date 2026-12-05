@@ -591,7 +591,7 @@ def kaggle_quota_now() -> dict | None:
 
 
 def parked_kernels(state: dict, queued: list[str]) -> list[str]:
-    """QUEUED kernels (refs) that belong to an open task without a live lease: a kernel the task pushed earlier and that still waits at the provider
+    """QUEUED or RUNNING kernels (refs) that belong to an open task without a live lease: a kernel the task pushed earlier and that still waits at the provider or already runs
     (slug = vyvy-research-<sha256(task)[:10]>). Its place is the task's own; the next worker run adopts it."""
     leased = {(state.get(lane) or {}).get("task") for lane in LANES}
     open_tasks = {tid for tid, t in (state.get("tasks") or {}).items() if tid not in leased and (t.get("provider_queue") or t.get("status") in ("retry", "pending"))}
@@ -739,7 +739,7 @@ def main(argv: list[str] | None = None) -> int:
     kg = cloud["kaggle"]
     # busy: both batch slots taken (a QUEUED kernel holds a slot too); an unreadable list is unknown, and unknown means busy
     # a kernel of a task that waits in the provider's queue is that task's own place: it does not count against the task that adopts it
-    own = parked_kernels(state, kg.get("queued") or [])
+    own = parked_kernels(state, (kg.get("queued") or []) + (kg.get("running") or []))
     busy = False if args.no_kaggle else (kg["state"] != "READ" or kg["slots_taken"] - len(own) >= cloud_status.PLAN_SESSION_LIMIT)
     sums = {"queue_sha256": sha256_of([QUEUE]), "dev_set_sha256": sha256_of([ROOT / "data" / "holdout_dev_c2.json"]),
             "code_commit": os.environ.get("GITHUB_SHA") or subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()}
