@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 90,
+ "rev": 91,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-101-bitnet-2b",
-  "lease": "1a2845d9a24a",
+  "task": "T-340-office-qa-qwen2.5-0.5b-q8",
+  "lease": "66fc0b17c49c",
   "kind": "cpu_bench",
   "attempt": 2,
-  "claimed_at": "2026-12-05T07:54:33Z",
-  "expires_at": "2026-12-05T10:14:33Z",
+  "claimed_at": "2026-12-05T07:55:24Z",
+  "expires_at": "2026-12-05T10:45:24Z",
   "run_id": null
  },
  "tasks": {
@@ -162,13 +162,14 @@
    "not_before": null
   },
   "T-101-bitnet-2b": {
-   "status": "active",
-   "attempts": 1,
-   "last_error": "run 47288090911 ended failure",
-   "run_id": "47288090911",
+   "status": "locked",
+   "attempts": 2,
+   "last_error": "run 47496400262 ended failure (step 'Measure every file on this runner, one after the other')",
+   "run_id": "47496400262",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-05T07:18:47Z"
+   "reason": "failed 2 times; locked for 24 h, the queue goes on",
+   "not_before": "2026-12-06T07:55:24Z",
+   "failure_class": "step_failed"
   },
   "T-101-apertus-8b": {
    "status": "locked",
@@ -733,12 +734,12 @@
    "failure_class": null
   },
   "T-340-office-qa-qwen2.5-0.5b-q8": {
-   "status": "retry",
+   "status": "active",
    "attempts": 1,
    "last_error": "run 47495540419 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
    "run_id": "47495540419",
    "result": null,
-   "reason": "waits until 2026-12-05T07:55:05Z (retry)",
+   "reason": null,
    "not_before": "2026-12-05T07:55:05Z",
    "failure_class": "step_failed"
   },
@@ -787,14 +788,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 467.5533690166667,
+  "used": 468.39329381666664,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T07:54:33Z",
+  "checked_at": "2026-12-05T07:55:24Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T07:54:33Z",
- "last_heartbeat_commit": "2026-12-05T07:54:33Z",
+ "last_heartbeat": "2026-12-05T07:55:24Z",
+ "last_heartbeat_commit": "2026-12-05T07:55:24Z",
  "last_benchmark": {
   "task": "T-348-micromoe-smoke-native",
   "run": "47495441883",
@@ -807,21 +808,21 @@
  "checksums": {
   "queue_sha256": "ce9219dbb495b057b1c1e5c19b583406329b0a30fb0c5de34a3eb04bca528b6f",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "d9ae3d2b7b824578a09949108e5612a57659345b"
+  "code_commit": "4a62b4153aa7981f0041245f1687193ac23ddb68"
  },
  "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-101-bitnet-2b",
+  "task": "T-340-office-qa-qwen2.5-0.5b-q8",
   "reason": "claimed",
-  "at": "2026-12-05T07:54:33Z"
+  "at": "2026-12-05T07:55:24Z"
  },
  "last_error": {
-  "task": "T-343-office-qa-qwen3.5-0.8b-q4km",
-  "error": "run 47496084775 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
+  "task": "T-101-bitnet-2b",
+  "error": "run 47496400262 ended failure (step 'Measure every file on this runner, one after the other')",
   "class": "step_failed",
-  "at": "2026-12-05T07:54:33Z"
+  "at": "2026-12-05T07:55:24Z"
  },
- "retries_total": 28,
+ "retries_total": 29,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -882,6 +883,12 @@
    "at": "2026-12-05T07:34:51Z",
    "need": "look at the failure of T-112-selftest-fail: run 47494724605 ended failure (step 'Self-test')",
    "state": "open"
+  },
+  {
+   "task": "T-101-bitnet-2b",
+   "at": "2026-12-05T07:55:24Z",
+   "need": "look at the failure of T-101-bitnet-2b: run 47496400262 ended failure (step 'Measure every file on this runner, one after the other')",
+   "state": "open"
   }
  ],
  "history": [
@@ -937,18 +944,18 @@
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 632.4466309833333,
-   "checked": "2026-12-05T07:54:33Z"
+   "free_min": 631.6067061833332,
+   "checked": "2026-12-05T07:55:24Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T07:54:33Z"
+   "checked": "2026-12-05T07:55:24Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T07:54:33Z"
+   "checked": "2026-12-05T07:55:24Z"
   }
  },
  "notebooks": [
