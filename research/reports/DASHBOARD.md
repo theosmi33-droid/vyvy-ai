@@ -64,11 +64,11 @@ Wörtlich aus dem Lauf; Fragen aus research/preview/questions_de.json (keine Kun
 
 ## Leerlaufkontrolle
 
-Stand 2026-12-05T12:30:38Z, Heartbeat OK. Gelesen aus dem Zustand des Controllers, nicht aus Kaggle selbst: ein Wert ohne Quelle bleibt „nicht gemessen“. Die Aufteilung in produktive und verlorene GPU-Minuten wird nicht geführt, weil der Zustand keine Minuten je Lauf hält.
+Stand 2026-12-05T12:31:33Z, Heartbeat OK. Gelesen aus dem Zustand des Controllers, nicht aus Kaggle selbst: ein Wert ohne Quelle bleibt „nicht gemessen“. Die Aufteilung in produktive und verlorene GPU-Minuten wird nicht geführt, weil der Zustand keine Minuten je Lauf hält.
 
 ## Controller
 
-Letzter Heartbeat: 2026-12-05T12:30:27Z. Aktiv: T-385-spec-decode-qwen2.5-1.5b-q6k. Nächste: keine.
+Letzter Heartbeat: 2026-12-05T12:31:23Z. Aktiv: T-385-spec-decode-qwen2.5-1.5b-q6k. Nächste: T-332-import-t205.
 
 ## Blocker und Sperren
 

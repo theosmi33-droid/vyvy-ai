@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 123,
+ "rev": 124,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -999,18 +999,27 @@
    "result": null,
    "reason": null,
    "not_before": null
+  },
+  "T-390-tpu-smoke": {
+   "status": "active",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
   }
  },
  "gpu": {
   "total": 1800.0,
-  "used": 739.4887385833333,
+  "used": 740.4249876333334,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T12:30:27Z",
+  "checked_at": "2026-12-05T12:31:23Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-05T12:30:27Z",
- "last_heartbeat_commit": "2026-12-05T12:30:27Z",
+ "last_heartbeat": "2026-12-05T12:31:23Z",
+ "last_heartbeat_commit": "2026-12-05T12:31:23Z",
  "last_benchmark": {
   "task": "T-384-spec-decode-qwen2.5-0.5b-q8",
   "run": "47518338094",
@@ -1021,15 +1030,15 @@
  },
  "model_version": null,
  "checksums": {
-  "queue_sha256": "1b48d3a2d71f16e7cc97bd0850d95ca505489ea56eed078d9275568fcd328857",
+  "queue_sha256": "956382b653621b51102adfe904d7636f01c769b66473603288e25b90c6d425a4",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "97d56a9adb969f69d7f8f7fe108534e1bc629f49"
+  "code_commit": "94596737d93c41457ab1a9ef2433d174d02dcad5"
  },
- "next_task": null,
+ "next_task": "T-332-import-t205",
  "resume": {
-  "task": "T-385-spec-decode-qwen2.5-1.5b-q6k",
+  "task": "T-390-tpu-smoke",
   "reason": "claimed",
-  "at": "2026-12-05T12:22:51Z"
+  "at": "2026-12-05T12:31:23Z"
  },
  "last_error": {
   "task": "T-205-lora-reference-0.5b",
@@ -1194,29 +1203,22 @@
    "new": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m"
   }
  ],
- "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-06T07:34:51Z (locked)",
-  "T-101-ministral-3b": "waits until 2026-12-06T09:33:25Z (locked)",
-  "T-101-qwen3.5-0.8b": "waits until 2026-12-06T09:39:11Z (locked)",
-  "T-101-smollm3-3b": "waits until 2026-12-06T09:54:07Z (locked)",
-  "T-382-spec-decode-qwen2.5-0.5b-q8": "waits until 2026-12-06T10:18:36Z (locked)",
-  "T-383-spec-decode-qwen2.5-1.5b-q6k": "waits until 2026-12-06T10:46:42Z (locked)"
- },
+ "tasks_blocked": {},
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 368.1072133333332,
-   "checked": "2026-12-05T12:22:51Z"
+   "free_min": 359.57501236666667,
+   "checked": "2026-12-05T12:31:23Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T12:22:51Z"
+   "checked": "2026-12-05T12:31:23Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T12:22:51Z"
+   "checked": "2026-12-05T12:31:23Z"
   }
  },
  "notebooks": [],
@@ -1245,7 +1247,7 @@
     "state": "READ",
     "refresh": "2026-12-12T00:00:00",
     "gpu": {
-     "used_min": 739.5,
+     "used_min": 740.4,
      "total_min": 1800.0
     },
     "tpu": {
@@ -1292,24 +1294,34 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": false,
    "observed_running_max": 1,
-   "checked_at": "2026-12-05T12:30:27Z"
+   "checked_at": "2026-12-05T12:31:23Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
+    "Tests": 1,
     "research-worker": 1,
     "Collect": 1,
     "research-gpu": 1,
     "Heartbeat": 1
    },
-   "active_total": 5,
-   "checked_at": "2026-12-05T12:30:27Z"
+   "active_total": 6,
+   "checked_at": "2026-12-05T12:31:23Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-05T12:30:27Z"
+   "checked_at": "2026-12-05T12:31:23Z"
   }
+ },
+ "active_tpu": {
+  "task": "T-390-tpu-smoke",
+  "lease": "35a919656814",
+  "kind": "gpu_tpu",
+  "attempt": 1,
+  "claimed_at": "2026-12-05T12:31:23Z",
+  "expires_at": "2026-12-05T13:51:23Z",
+  "run_id": null
  }
 }
