@@ -1,0 +1,155 @@
+{
+ "experiment": "EXP-101",
+ "label": "qa-qwen3.5-0.8b-qwen3.5-0.8b-q4_k_m",
+ "kind": "grounded German document questions on synthetic invoices (greedy, chat template of the file, CPU runner); not the route decision, not an acceptance result",
+ "measured_at": "2026-12-05T08:45:56Z",
+ "workflow_run": "47499426759",
+ "code_commit": null,
+ "decision": null,
+ "speed": null,
+ "llama_cpp_python": "0.3.38",
+ "office_qa": {
+  "cases": 30,
+  "seed": 1,
+  "questions": 270,
+  "n": 270,
+  "strict": 196,
+  "lenient": 203,
+  "per_kind": {
+   "invoice_number": {
+    "n": 30,
+    "strict": 30,
+    "lenient": 30
+   },
+   "gross": {
+    "n": 30,
+    "strict": 28,
+    "lenient": 28
+   },
+   "net": {
+    "n": 30,
+    "strict": 23,
+    "lenient": 23
+   },
+   "vat": {
+    "n": 30,
+    "strict": 16,
+    "lenient": 16
+   },
+   "line_count": {
+    "n": 30,
+    "strict": 30,
+    "lenient": 30
+   },
+   "highest_line": {
+    "n": 30,
+    "strict": 11,
+    "lenient": 11
+   },
+   "iban": {
+    "n": 30,
+    "strict": 30,
+    "lenient": 30
+   },
+   "pieces_total": {
+    "n": 30,
+    "strict": 0,
+    "lenient": 7
+   },
+   "order_match": {
+    "n": 30,
+    "strict": 28,
+    "lenient": 28
+   }
+  },
+  "first_misses": [
+   {
+    "case": 0,
+    "kind": "vat",
+    "question": "Wie hoch ist der Steuerbetrag?",
+    "expect": "595.63",
+    "answer": "3.730,53 EUR"
+   },
+   {
+    "case": 0,
+    "kind": "highest_line",
+    "question": "Welche Position hat den höchsten Gesamtpreis? Nenne die Bezeichnung.",
+    "expect": "Bürostuhl Standard",
+    "answer": "Hängeregister."
+   },
+   {
+    "case": 0,
+    "kind": "pieces_total",
+    "question": "Was kosten 3 Stück Hängeregister 25 Stück zum Einzelpreis der Rechnung?",
+    "expect": "36.90",
+    "answer": "3 Stück Hängeregister kosten 135,30 EUR."
+   },
+   {
+    "case": 1,
+    "kind": "net",
+    "question": "Wie hoch ist der Nettobetrag?",
+    "expect": "298.40",
+    "answer": "358,08 EUR"
+   },
+   {
+    "case": 1,
+    "kind": "vat",
+    "question": "Wie hoch ist der Steuerbetrag?",
+    "expect": "59.68",
+    "answer": "358,08 EUR"
+   },
+   {
+    "case": 1,
+    "kind": "highest_line",
+    "question": "Welche Position hat den höchsten Gesamtpreis? Nenne die Bezeichnung.",
+    "expect": "Whiteboard-Marker 4er",
+    "answer": "Die Position mit dem höchsten Gesamtpreis ist die Haftnotizen mit einem Gesamtpreis von 52,50 EUR."
+   },
+   {
+    "case": 1,
+    "kind": "pieces_total",
+    "question": "Was kosten 4 Stück Kopierpapier 500 Blatt zum Einzelpreis der Rechnung?",
+    "expect": "19.60",
+    "answer": "4 Stück Kopierpapier 500 Blatt kosten 192,00 EUR."
+   },
+   {
+    "case": 2,
+    "kind": "gross",
+    "question": "Wie hoch ist der Gesamtbetrag (brutto) der Rechnung?",
+    "expect": "2968.32",
+    "answer": "2'968,32 CHF"
+   },
+   {
+    "case": 2,
+    "kind": "net",
+    "question": "Wie hoch ist der Nettobetrag?",
+    "expect": "2745.90",
+    "answer": "2'745,90 CHF"
+   },
+   {
+    "case": 2,
+    "kind": "highest_line",
+    "question": "Welche Position hat den höchsten Gesamtpreis? Nenne die Bezeichnung.",
+    "expect": "Tonerkartusche schwarz",
+    "answer": "Kugelschreiber blau."
+   },
+   {
+    "case": 2,
+    "kind": "pieces_total",
+    "question": "Was kosten 5 Stück Hängeregister 25 Stück zum Einzelpreis der Rechnung?",
+    "expect": "61.50",
+    "answer": "Das Einzelpreis für 5 Hängeregister beträgt 12,30 CHF."
+   },
+   {
+    "case": 3,
+    "kind": "highest_line",
+    "question": "Welche Position hat den höchsten Gesamtpreis? Nenne die Bezeichnung.",
+    "expect": "Bürostuhl Standard",
+    "answer": "Tischkalender 2027."
+   }
+  ],
+  "strict_share": 0.7259,
+  "lenient_share": 0.7519,
+  "generation_tokens_per_s": 4.95
+ }
+}
