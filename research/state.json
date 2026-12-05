@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 79,
+ "rev": 80,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -612,14 +612,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 160.26078586666665,
+  "used": 340.53545706666665,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T02:47:16Z",
+  "checked_at": "2026-12-05T05:47:32Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T02:47:16Z",
- "last_heartbeat_commit": "2026-12-05T02:47:16Z",
+ "last_heartbeat": "2026-12-05T05:47:32Z",
+ "last_heartbeat_commit": "2026-12-05T05:47:32Z",
  "last_benchmark": {
   "task": "T-328-bitnetcpp-ternary-2b-modeldir",
   "run": "47383874724",
@@ -632,7 +632,7 @@
  "checksums": {
   "queue_sha256": "81505eed8d32d919caa9e9b86912ba41f083f7ea19217ee54b4b79d1f758d6da",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "e969fa359f5866ba1ad1cf73a97a3af257949620"
+  "code_commit": "3b01fcd39a866d6f5116ea6f8320a190937e1f63"
  },
  "next_task": null,
  "resume": {
@@ -761,18 +761,18 @@
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 939.7392141333335,
-   "checked": "2026-12-05T02:47:16Z"
+   "free_min": 759.4645429333334,
+   "checked": "2026-12-05T05:47:32Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T02:47:16Z"
+   "checked": "2026-12-05T05:47:32Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T02:47:16Z"
+   "checked": "2026-12-05T05:47:32Z"
   }
  },
  "notebooks": [
