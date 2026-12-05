@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 84,
+ "rev": 85,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -25,7 +25,7 @@
   "attempt": 1,
   "claimed_at": "2026-12-05T07:42:53Z",
   "expires_at": "2026-12-05T08:32:53Z",
-  "run_id": null
+  "run_id": "47495441883"
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
@@ -772,7 +772,7 @@
    "status": "active",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
+   "run_id": "47495441883",
    "result": null,
    "reason": null,
    "not_before": null
@@ -780,14 +780,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 455.88839006666666,
+  "used": 456.3948284666667,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T07:42:53Z",
+  "checked_at": "2026-12-05T07:43:24Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T07:42:53Z",
- "last_heartbeat_commit": "2026-12-05T07:42:53Z",
+ "last_heartbeat": "2026-12-05T07:43:24Z",
+ "last_heartbeat_commit": "2026-12-05T07:43:24Z",
  "last_benchmark": {
   "task": "T-344-micromoe-smoke-ablate",
   "run": "47495341591",
@@ -802,7 +802,7 @@
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
   "code_commit": "751ce6fde3f4f5c750a535a9c3540b4e6e8fa29f"
  },
- "next_task": "T-205-lora-reference-0.5b",
+ "next_task": null,
  "resume": {
   "task": "T-348-micromoe-smoke-native",
   "reason": "claimed",
