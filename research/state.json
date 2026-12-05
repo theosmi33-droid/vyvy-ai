@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 98,
+ "rev": 99,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,13 +19,13 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-353-office-qa-qwen3.5-0.8b-q4km",
-  "lease": "a02126809bab",
-  "kind": "cpu_bench",
+  "task": "T-349-micromoe-smoke-device",
+  "lease": "f73e82436d6f",
+  "kind": "cpu_tool",
   "attempt": 1,
-  "claimed_at": "2026-12-05T08:30:05Z",
-  "expires_at": "2026-12-05T11:20:05Z",
-  "run_id": "47499426759"
+  "claimed_at": "2026-12-05T08:46:12Z",
+  "expires_at": "2026-12-05T09:36:12Z",
+  "run_id": null
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
@@ -831,13 +831,16 @@
    "failure_class": null
   },
   "T-353-office-qa-qwen3.5-0.8b-q4km": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
    "run_id": "47499426759",
-   "result": null,
+   "result": [
+    "EXP-101_qa-qwen3.5-0.8b-qwen3.5-0.8b-q4_k_m_47499426759.json"
+   ],
    "reason": null,
-   "not_before": null
+   "not_before": null,
+   "failure_class": null
   },
   "T-360-dual-class-pilot": {
    "status": "pending",
@@ -847,37 +850,82 @@
    "result": null,
    "reason": "waits for T-301-micromoe-upcycling",
    "not_before": null
+  },
+  "T-349-micromoe-smoke-device": {
+   "status": "active",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-361-import-4gb": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-362-import-8gb": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-363-export-4gb": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-364-ablate-4gb": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
   }
  },
  "gpu": {
   "total": 1800.0,
-  "used": 504.29551853333334,
+  "used": 519.19513265,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T08:31:18Z",
+  "checked_at": "2026-12-05T08:46:12Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T08:31:18Z",
- "last_heartbeat_commit": "2026-12-05T08:31:18Z",
+ "last_heartbeat": "2026-12-05T08:46:12Z",
+ "last_heartbeat_commit": "2026-12-05T08:46:12Z",
  "last_benchmark": {
-  "task": "T-352-office-qa-ministral-iq4xs",
-  "run": "47498680292",
-  "at": "2026-12-05T08:30:05Z",
+  "task": "T-353-office-qa-qwen3.5-0.8b-q4km",
+  "run": "47499426759",
+  "at": "2026-12-05T08:46:12Z",
   "labels": [
-   "qa-ministral-mistralai_ministral-3-3b-instruct-2512-iq4_xs"
+   "qa-qwen3.5-0.8b-qwen3.5-0.8b-q4_k_m"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "57cf01aaf6decfe013c89999a165f40d0edc5757938c8bd08ca76e82efd9e6b9",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "21ef1e5a565fa9d636a589cb4667910feb8c95a6"
+  "code_commit": "290d2071e9dfe2c0c4ff50d3763d5145e3088171"
  },
- "next_task": null,
+ "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-353-office-qa-qwen3.5-0.8b-q4km",
+  "task": "T-349-micromoe-smoke-device",
   "reason": "claimed",
-  "at": "2026-12-05T08:30:05Z"
+  "at": "2026-12-05T08:46:12Z"
  },
  "last_error": {
   "task": "T-341-office-qa-qwen2.5-1.5b-q6k",
@@ -1007,33 +1055,27 @@
   }
  ],
  "tasks_blocked": {
-  "T-302-sequence-distillation": "waits for T-304-micromoe-selftest",
-  "T-301-micromoe-upcycling": "waits for T-304-micromoe-selftest",
-  "T-201-lora-reference-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
-  "T-202-rslora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
-  "T-203-dora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook"
+  "T-112-selftest-fail": "waits until 2026-12-06T07:34:51Z (locked)",
+  "T-304-micromoe-selftest": "waits until 2026-12-05T09:32:38Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 595.7044814666667,
-   "checked": "2026-12-05T08:31:18Z"
+   "free_min": 580.80486735,
+   "checked": "2026-12-05T08:46:12Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T08:31:18Z"
+   "checked": "2026-12-05T08:46:12Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T08:31:18Z"
+   "checked": "2026-12-05T08:46:12Z"
   }
  },
  "notebooks": [
-  "T-201-lora-reference-1.5b",
-  "T-202-rslora-1.5b",
-  "T-203-dora-1.5b",
   "T-205-lora-reference-0.5b"
  ],
  "data_quality": {

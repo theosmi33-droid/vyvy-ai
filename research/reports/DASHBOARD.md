@@ -44,7 +44,7 @@ Wörtlich aus dem Lauf; Fragen aus research/preview/questions_de.json (keine Kun
 
 ## Controller
 
-Letzter Heartbeat: 2026-12-05T08:31:18Z. Aktiv: T-353-office-qa-qwen3.5-0.8b-q4km. Nächste: keine.
+Letzter Heartbeat: 2026-12-05T08:46:12Z. Aktiv: T-349-micromoe-smoke-device. Nächste: T-205-lora-reference-0.5b.
 
 ## Blocker und Sperren
 
