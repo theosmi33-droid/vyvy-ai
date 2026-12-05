@@ -1,0 +1,56 @@
+{
+ "experiment": "EXP-123",
+ "label": "spec-qwen1.5b-qwen2.5-1.5b-instruct-q6_k",
+ "kind": "prompt-lookup speculative decoding against plain greedy decoding on German office questions (CPU runner); not an office mini PC",
+ "measured_at": "2026-12-05T13:09:50Z",
+ "workflow_run": "47519358112",
+ "decision": null,
+ "speed": null,
+ "llama_cpp_python": "0.3.16",
+ "spec_decode": {
+  "cases": 8,
+  "questions": 72,
+  "configs": {
+   "plain": {
+    "questions": 72,
+    "tokens": 838,
+    "overall_tokens_per_s": 1.07,
+    "decode_tokens_per_s": 19.93,
+    "ttft_ms_median": 9852.0,
+    "answer_seconds_p50": 10.429801603999977,
+    "answer_seconds_p95": 13.275629070000036,
+    "answer_seconds_p99": 16.392535242000008,
+    "ttft_ms_p95": 13231.4,
+    "speedup_over_plain": 1.0
+   },
+   "lookup_n3_k10": {
+    "questions": 72,
+    "tokens": 831,
+    "overall_tokens_per_s": 0.82,
+    "decode_tokens_per_s": 6.59,
+    "ttft_ms_median": 11871.9,
+    "answer_seconds_p50": 14.165987150999968,
+    "answer_seconds_p95": 19.36625460999994,
+    "answer_seconds_p99": 24.44525987399993,
+    "ttft_ms_p95": 16063.3,
+    "identical_to_plain": 67,
+    "identical_share": 0.9306,
+    "speedup_over_plain": 0.766
+   },
+   "lookup_n2_k5": {
+    "questions": 72,
+    "tokens": 831,
+    "overall_tokens_per_s": 0.85,
+    "decode_tokens_per_s": 9.98,
+    "ttft_ms_median": 12021.4,
+    "answer_seconds_p50": 13.509511587999896,
+    "answer_seconds_p95": 18.822766114999922,
+    "answer_seconds_p99": 19.799651510999865,
+    "ttft_ms_p95": 16448.9,
+    "identical_to_plain": 67,
+    "identical_share": 0.9306,
+    "speedup_over_plain": 0.794
+   }
+  }
+ }
+}
