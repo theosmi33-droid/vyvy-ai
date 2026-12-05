@@ -1,0 +1,52 @@
+{
+ "experiment": "EXP-140",
+ "label": "tpu-smoke",
+ "kind": "Kaggle TPU technical smoke test (devices, bf16 matrix product, a small training step); no model quality, no claim that MicroMoE trains on TPU",
+ "measured_at": "2026-12-05T12:38:00Z",
+ "workflow_run": "47520123516",
+ "code_commit": "273c43dd633f5beca7aecaceeaad88df88a3485f",
+ "task": "T-390-tpu-smoke",
+ "decision": null,
+ "speed": null,
+ "tpu_run": {
+  "kernel": "theosmi/vyvy-research-tpu-f2bde56b",
+  "wall_minutes": 6.1,
+  "ran_on_tpu": false,
+  "jax": {
+   "version": "0.11.1",
+   "platform": "cpu",
+   "device_count": 1,
+   "devices": [
+    "cpu:0"
+   ],
+   "memory": [
+    {
+     "device": "cpu:0",
+     "bytes_limit_gb": null
+    }
+   ],
+   "matmul_bf16_8192": {
+    "iterations": 20,
+    "seconds": 176.3362,
+    "tflops_one_chip": 0.12
+   },
+   "train_step": {
+    "shape": [
+     8,
+     512,
+     1024
+    ],
+    "hidden": 4096,
+    "compile_seconds": 2.44,
+    "steps": 50,
+    "steps_per_second": 0.49,
+    "tokens_per_second": 2025,
+    "final_loss_finite": true
+   }
+  },
+  "torch_xla": null,
+  "unavailable": {
+   "torch_xla": "ModuleNotFoundError: No module named 'torch_xla'"
+  }
+ }
+}
