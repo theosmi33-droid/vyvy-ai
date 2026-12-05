@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 93,
+ "rev": 94,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -18,7 +18,15 @@
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
- "active": null,
+ "active": {
+  "task": "T-350-office-qa-qwen2.5-0.5b-q8",
+  "lease": "ea599481ced8",
+  "kind": "cpu_bench",
+  "attempt": 1,
+  "claimed_at": "2026-12-05T08:04:35Z",
+  "expires_at": "2026-12-05T10:54:35Z",
+  "run_id": null
+ },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "completed",
@@ -644,7 +652,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "waits for T-306-micromoe-full-0.5b",
+   "reason": "waits for T-301-micromoe-upcycling",
    "not_before": null
   },
   "T-336-export-t306": {
@@ -653,7 +661,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "waits for T-306-micromoe-full-0.5b",
+   "reason": "waits for T-301-micromoe-upcycling",
    "not_before": null
   },
   "T-337-import-t302": {
@@ -701,7 +709,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "waits for T-306-micromoe-full-0.5b",
+   "reason": "waits for T-301-micromoe-upcycling",
    "not_before": null
   },
   "T-347-ablate-t302": {
@@ -751,7 +759,7 @@
    "last_error": "run 47495700483 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
    "run_id": "47495700483",
    "result": null,
-   "reason": "waits until 2026-12-05T08:00:40Z (retry)",
+   "reason": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
    "not_before": "2026-12-05T08:00:40Z",
    "failure_class": "step_failed"
   },
@@ -761,7 +769,7 @@
    "last_error": "run 47496084775 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
    "run_id": "47496084775",
    "result": null,
-   "reason": "waits until 2026-12-05T08:04:33Z (retry)",
+   "reason": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
    "not_before": "2026-12-05T08:04:33Z",
    "failure_class": "step_failed"
   },
@@ -776,18 +784,63 @@
    "reason": null,
    "not_before": null,
    "failure_class": null
+  },
+  "T-355-micromoe-top1-rank32-0.5b": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": "waits for T-301-micromoe-upcycling",
+   "not_before": null
+  },
+  "T-350-office-qa-qwen2.5-0.5b-q8": {
+   "status": "active",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-351-office-qa-qwen2.5-1.5b-q6k": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-352-office-qa-ministral-iq4xs": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-353-office-qa-qwen3.5-0.8b-q4km": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
   }
  },
  "gpu": {
   "total": 1800.0,
-  "used": 469.94298605,
+  "used": 477.57985433333334,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T07:56:57Z",
+  "checked_at": "2026-12-05T08:04:35Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T07:56:57Z",
- "last_heartbeat_commit": "2026-12-05T07:56:57Z",
+ "last_heartbeat": "2026-12-05T08:04:35Z",
+ "last_heartbeat_commit": "2026-12-05T08:04:35Z",
  "last_benchmark": {
   "task": "T-348-micromoe-smoke-native",
   "run": "47495441883",
@@ -798,15 +851,15 @@
  },
  "model_version": null,
  "checksums": {
-  "queue_sha256": "ce9219dbb495b057b1c1e5c19b583406329b0a30fb0c5de34a3eb04bca528b6f",
+  "queue_sha256": "756c4c9df435df1a41f74b666bc1c6902a672aab7fb320634c96f81935a868e8",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "cdb8f74f9ebf3c1f0a2a20c817b566b84d527c2d"
+  "code_commit": "63885c52bd48e5f4cb115a18a8823669a032dc14"
  },
- "next_task": null,
+ "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-341-office-qa-qwen2.5-1.5b-q6k",
+  "task": "T-350-office-qa-qwen2.5-0.5b-q8",
   "reason": "claimed",
-  "at": "2026-12-05T07:56:06Z"
+  "at": "2026-12-05T08:04:35Z"
  },
  "last_error": {
   "task": "T-341-office-qa-qwen2.5-1.5b-q6k",
@@ -945,35 +998,26 @@
   "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)",
   "T-301-micromoe-upcycling": "waits for T-304-micromoe-selftest",
   "T-340-office-qa-qwen2.5-0.5b-q8": "waits until 2026-12-06T07:56:06Z (locked)",
-  "T-341-office-qa-qwen2.5-1.5b-q6k": "waits until 2026-12-06T07:56:57Z (locked)",
-  "T-101-bitnet-2b": "waits until 2026-12-06T07:55:24Z (locked)",
-  "T-103-bitnet-2b-next": "waits until 2026-12-05T10:35:26Z (locked)",
-  "T-201-lora-reference-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
-  "T-202-rslora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
-  "T-203-dora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
-  "T-101-apertus-8b": "waits until 2026-12-05T14:13:33Z (locked)"
+  "T-341-office-qa-qwen2.5-1.5b-q6k": "waits until 2026-12-06T07:56:57Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 630.05701395,
-   "checked": "2026-12-05T07:56:57Z"
+   "free_min": 622.4201456666667,
+   "checked": "2026-12-05T08:04:35Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T07:56:57Z"
+   "checked": "2026-12-05T08:04:35Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T07:56:57Z"
+   "checked": "2026-12-05T08:04:35Z"
   }
  },
  "notebooks": [
-  "T-201-lora-reference-1.5b",
-  "T-202-rslora-1.5b",
-  "T-203-dora-1.5b",
   "T-205-lora-reference-0.5b"
  ],
  "data_quality": {
@@ -983,5 +1027,6 @@
   "intents_below_gate": [],
   "ready_for_gpu": true,
   "reason": "every intent has at least 30 training lines"
- }
+ },
+ "active_gpu": null
 }
