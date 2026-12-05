@@ -2121,6 +2121,28 @@
     "data": "data/devset_c2_v2.json"
    },
    "note": "VQ4-004 for the product base of the 4GB class. Neu aufgelegt nach Fehler im ersten Lauf (logits_all fehlte beim Entwurfsmodell)."
+  },
+  {
+   "id": "T-390-tpu-smoke",
+   "exp": "EXP-140",
+   "priority": 3,
+   "kind": "gpu_tpu",
+   "models": [],
+   "max_attempts": 2,
+   "max_minutes": 60,
+   "est_gpu_minutes": 0,
+   "needs": {
+    "vram_gb": 0
+   },
+   "providers": [
+    "kaggle"
+   ],
+   "worker_ready": true,
+   "params": {
+    "label": "tpu-smoke",
+    "budget": 20
+   },
+   "note": "First measurement of the free Kaggle TPU quota (20 h a week, separate from the GPU quota, unused until 05.12.2026): devices and memory, bf16 matrix product, a small training step in JAX, and whether PyTorch/XLA loads. A technical smoke test, no model quality: the CUDA-specific parts of the MicroMoE trainer (bitsandbytes, the Hugging Face trainer) are not tested here. Decides whether a TPU path for dense or small MoE training is worth building."
   }
  ]
 }

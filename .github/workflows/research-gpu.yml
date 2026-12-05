@@ -196,13 +196,20 @@ jobs:
           KERNEL: ${{ steps.push.outputs.kernel }}
         run: |
           set -uo pipefail
-          limit=$(( $(python -c "print(int(float('$BUDGET')) + 70)") * 60 )); start=$(date +%s)
+          # The run limit counts from the moment Kaggle shows the kernel RUNNING; time in the provider's queue is waited for separately
+          # (QUEUE_MAX_MIN) and is written down, because a kernel that is still QUEUED holds a session slot and is not started twice.
+          limit=$(( $(python -c "print(int(float('$BUDGET')) + 70)") * 60 )); queue_max=$(( 240 * 60 )); begin=$(date +%s); run_start=""
           while true; do
             st=$(kaggle kernels status "$KERNEL" 2>&1 | tr 'A-Z' 'a-z')
             echo "$(date -u +%H:%M) $st"
             case "$st" in *complete*) exit 0 ;; *error*|*cancel*|*fail*) echo "kernel ended badly" >&2; exit 1 ;; esac
-            [ $(( $(date +%s) - start )) -gt "$limit" ] && { echo "kernel did not end inside its limit" >&2; exit 1; }
-            sleep 300
+            case "$st" in *running*) [ -z "$run_start" ] && { run_start=$(date +%s); echo "RUNNING since $(date -u +%H:%M)" | tee -a "$GITHUB_STEP_SUMMARY"; } ;; esac
+            if [ -z "$run_start" ]; then
+              [ $(( $(date +%s) - begin )) -gt "$queue_max" ] && { echo "kernel still queued after $(( queue_max / 60 )) min: the provider did not start it (the slot stays reserved by the kernel; nothing is dispatched twice)" | tee -a "$GITHUB_STEP_SUMMARY" >&2; exit 1; }
+            else
+              [ $(( $(date +%s) - run_start )) -gt "$limit" ] && { echo "kernel did not end inside its limit" >&2; exit 1; }
+            fi
+            sleep 120
           done
 
       - name: Read the numbers from the kernel output

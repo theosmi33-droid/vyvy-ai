@@ -205,7 +205,7 @@ def test_the_real_queue_is_consistent():
     for t in queue["tasks"]:
         assert t["exp"] in experiments and 0 <= t["priority"] <= 6 and set(t.get("models", [])) <= models
         assert all(d in ids for d in t.get("depends_on", []))
-        assert t["kind"] in ("cpu_bench", "cpu_tool", "cpu_selftest", "gpu_selftest", "gpu_train", "cpu_model")
+        assert t["kind"] in ("cpu_bench", "cpu_tool", "cpu_selftest", "gpu_selftest", "gpu_train", "cpu_model", "gpu_tpu")
         if t["kind"] == "cpu_model":
             # a step on trained weights names the GPU task whose kernel output it reads, and waits for exactly that task
             assert t["params"]["tool"] in ("model-import", "model-export", "model-ablate", "model-base")
@@ -363,7 +363,7 @@ def test_the_model_worker_checks_the_lease_keeps_numbers_only_and_tells_the_cont
     ctrl = (ROOT / ".github" / "workflows" / "research-controller.yml").read_text(encoding="utf-8")
     assert "research_controller.py verify" in wf and "steps.lease.outputs.held == 'true'" in wf and "environment: kaggle" in wf
     assert "gh workflow run research-controller.yml" in wf and "group: research-model" in wf
-    assert "research-(worker|gpu|model)" in ctrl
+    assert "research-(worker|gpu|model|tpu)" in ctrl
     uploaded = wf.split("upload-artifact")[1].split("retention-days")[0]
     assert "research_import.py" in wf and "research_export.py" in wf
     assert not any(w in uploaded for w in ("models", "keep", "kout", ".gguf", "safetensors"))  # weights and model files are never uploaded or committed

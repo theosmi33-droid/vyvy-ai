@@ -95,7 +95,7 @@ jobs:
           # research-worker.yml for everything else
           # (04.12.2026: the first GPU task, T-205, was refused with HTTP 422 because every dispatch went to research-worker.yml)
           wf=$(python -c "import json; print(json.load(open('plan.json'))['action'].get('workflow', 'research-worker.yml'))")
-          [[ "$wf" =~ ^research-(worker|gpu|model)\.yml$ ]] || { echo "unexpected workflow $wf" >&2; exit 1; }
+          [[ "$wf" =~ ^research-(worker|gpu|model|tpu)\.yml$ ]] || { echo "unexpected workflow $wf" >&2; exit 1; }
           gh workflow run "$wf" --repo "$GITHUB_REPOSITORY" --ref main "${flags[@]}"
           echo "Worker dispatched for $(python -c "import json; print(json.load(open('plan.json'))['action']['task'])")." >> "$GITHUB_STEP_SUMMARY"
 

@@ -51,8 +51,9 @@ QUEUE = RESEARCH / "queue.json"
 RESULTS = RESEARCH / "results"
 WORKER = "research-worker.yml"
 GPU_WORKER = "research-gpu.yml"
+TPU_WORKER = "research-tpu.yml"  # the technical smoke test of a Kaggle TPU session (own quota, own lane)
 MODEL_WORKER = "research-model.yml"  # CPU steps on trained weights from a Kaggle kernel (import, export, quantise, answer): needs the Kaggle credentials
-WORKERS = (WORKER, GPU_WORKER, MODEL_WORKER)
+WORKERS = (WORKER, GPU_WORKER, MODEL_WORKER, TPU_WORKER)
 
 #: A lease whose run cannot be found is released after this many minutes without charging an attempt.
 CLAIM_GRACE_MIN = 15
@@ -93,7 +94,7 @@ def sha256_of(paths: list[Path]) -> str:
 
 
 def new_state() -> dict:
-    return {"schema": 1, "rev": 0, "mode": "auto", "champion": None, "champions": {}, "active": None, "active_gpu": None, "tasks": {}, "gpu": {}, "last_heartbeat": None,
+    return {"schema": 1, "rev": 0, "mode": "auto", "champion": None, "champions": {}, "active": None, "active_gpu": None, "active_tpu": None, "tasks": {}, "gpu": {}, "last_heartbeat": None,
             "last_heartbeat_commit": None, "last_benchmark": None, "model_version": None, "checksums": {}, "next_task": None,
             "resume": None, "last_error": None, "retries_total": 0, "dev_tasks": [], "history": []}
 
@@ -278,16 +279,19 @@ def classify_failure(run: dict, found: list[dict]) -> tuple[str, str]:
     return "unknown", ""
 
 
-LANES = ("active", "active_gpu")  # two leases at most: one CPU task and one GPU task run side by side (04.12.2026: a CPU task of hours kept a free GPU waiting)
+LANES = ("active", "active_gpu", "active_tpu")  # three leases at most: a CPU task, a GPU task and a TPU task run side by side (04.12.2026: a CPU task of hours kept a free GPU waiting; the TPU has its own quota)
 
 
 def lane_of(task: dict) -> str:
+    if task["kind"] == "gpu_tpu":
+        return "active_tpu"
     return "active_gpu" if task["kind"].startswith("gpu") else "active"
 
 
 def reconcile(state: dict, queue: dict, now: dt.datetime, run_of: Callable[[str], dict | None], results: dict[str, dict]) -> list[str]:
     """Settle both leases. Returns log lines. run_of(lease) -> {"id","status","conclusion"} or None when no such run."""
     state.setdefault("active_gpu", None)
+    state.setdefault("active_tpu", None)
     log: list[str] = []
     for lane in LANES:
         log += _settle(state, lane, queue, now, run_of, results)
@@ -408,7 +412,7 @@ def claim(state: dict, task: dict, now: dt.datetime) -> dict:
     state[lane_of(task)] = {"task": task["id"], "lease": lease, "kind": task["kind"], "attempt": tst["attempts"] + 1, "claimed_at": iso(now),
                        "expires_at": iso(now + dt.timedelta(minutes=timeout + EXPIRY_GRACE_MIN)), "run_id": None}
     tst.update(status="active", reason=None)
-    if task["kind"].startswith("gpu"):
+    if task["kind"].startswith("gpu") and task["kind"] != "gpu_tpu":  # the TPU quota is a separate week
         state["gpu"]["reserved"] = state["gpu"].get("reserved", 0) + task.get("est_gpu_minutes", 0)
     state["resume"] = {"task": task["id"], "reason": "claimed", "at": iso(now)}
     return state[lane_of(task)]
@@ -423,6 +427,8 @@ def worker_inputs(task: dict, lease: str, attempt: int = 1) -> dict:
                 "trainer": p.get("trainer", "lora"), **{f"moe_{k}": str(v) for k, v in (p.get("moe") or {}).items() if k in ("kind", "experts", "topk", "rank", "layers", "lr", "loss")},
                 "teacher": (p.get("moe") or {}).get("teacher", ""), "teacher_per_intent": str((p.get("moe") or {}).get("teacher_per_intent", 40)),
                 "lane2": json.dumps(p["lane2"], separators=(",", ":")) if p.get("lane2") else ""}
+    if task["kind"] == "gpu_tpu":
+        return {"task": task["id"], "lease": lease, "exp": task["exp"], "label": p["label"], "budget": f"{p.get('budget', 20):g}", "attempt": str(attempt)}
     if task["kind"] == "cpu_model":
         return {"task": task["id"], "lease": lease, "exp": task["exp"], "label": p["label"], "tool": p["tool"], "source": p.get("source", "-"),
                 "base": p.get("base", ""), "quant": ",".join(p.get("quant", [])), "attempt": str(attempt)}
@@ -433,7 +439,7 @@ def worker_inputs(task: dict, lease: str, attempt: int = 1) -> dict:
 
 
 def workflow_of(task: dict) -> str:
-    return {"gpu_train": GPU_WORKER, "cpu_model": MODEL_WORKER}.get(task["kind"], WORKER)
+    return {"gpu_train": GPU_WORKER, "gpu_tpu": TPU_WORKER, "cpu_model": MODEL_WORKER}.get(task["kind"], WORKER)
 
 
 def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: dict[str, dict], quota: dict | None,
@@ -466,7 +472,7 @@ def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: d
     busy = {lane for lane in LANES if state.get(lane)}
     if len(busy) == len(LANES):
         state["next_task"] = None
-        return state, {"do": "wait", "task": state["active"]["task"], "task_gpu": state["active_gpu"]["task"]}, log
+        return state, {"do": "wait", "task": state["active"]["task"], "task_gpu": state["active_gpu"]["task"], "task_tpu": state["active_tpu"]["task"]}, log
     snap = cloud_resources.snapshot(quota, loop_open, control.get("loop_gpu_reserve_min", 0), gpu_busy)
     state["resources"] = {k: {"available": v["available"], "free_min": v["free_min"], "checked": iso(now)} for k, v in snap.items()}
     task, skipped = select(queue, state, control, models, now, snap=snap, data_ready=data_ready, busy_lanes=busy)

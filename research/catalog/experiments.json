@@ -779,6 +779,29 @@
    "hypothesis": "For amounts, sums, VAT, dates and cell values a deterministic tool is exact and faster; the model should route and phrase, not compute. Measured by the document questions: arithmetic and extraction kinds against the same questions answered by the model.",
    "reference_model": "qwen2.5-1.5b",
    "abort_criteria": "a tool that is not exact on its own tests is not used"
+  },
+  {
+   "techniques": [
+    "tpu"
+   ],
+   "phase": 3,
+   "where": "kaggle-tpu",
+   "est_gpu_minutes": 0,
+   "max_minutes": 60,
+   "depends_on": [],
+   "licence_status": "not_applicable",
+   "state": "not_tested",
+   "data_version": null,
+   "model_version": null,
+   "code_commit": null,
+   "result_ref": null,
+   "conclusion": null,
+   "next": null,
+   "id": "EXP-140",
+   "title": "Kaggle TPU technical smoke test: devices, bf16 matrix product, small JAX training step, PyTorch/XLA",
+   "hypothesis": "The free Kaggle TPU quota (separate from the GPU quota) can run static-shape bf16 training steps at a rate that makes a TPU path for dense or small MoE training worth building.",
+   "reference_model": "none",
+   "abort_criteria": "JAX does not see a TPU, the training step does not compile, or the step rate per quota minute is below a T4 for the same shape: no TPU worker beyond this smoke test"
   }
  ]
 }

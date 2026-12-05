@@ -41,6 +41,8 @@ def minutes_since(ts: str | None, now: dt.datetime) -> float | None:
 
 
 def lane_of(kind: str) -> str:
+    if kind == "gpu_tpu":
+        return "tpu"
     return "gpu" if kind.startswith("gpu") else "cpu"
 
 
@@ -81,15 +83,15 @@ def audit(state: dict, queue: dict, now: dt.datetime | None = None) -> dict:
         entry = state.get("tasks", {}).get(t["id"]) or {}
         rows.append({"task": t["id"], "lane": lane_of(t["kind"]), "priority": t.get("priority", 9), "state": name, "reason": why, "attempts": entry.get("attempts", 0)})
     rows.sort(key=lambda r: (r["priority"], r["task"]))
-    for lane in ("gpu", "cpu"):
+    for lane in ("gpu", "tpu", "cpu"):
         waiting[lane] = {"rows": [r for r in rows if r["lane"] == lane]}
-    active = {"cpu": state.get("active"), "gpu": state.get("active_gpu")}
+    active = {"cpu": state.get("active"), "gpu": state.get("active_gpu"), "tpu": state.get("active_tpu")}
     cloud = state.get("cloud") or {}
     out: dict = {"cloud": cloud, "now": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "heartbeat_age_min": heartbeat_age,
                  "heartbeat_state": "UNKNOWN" if heartbeat_age is None else ("WAITING_FOR_HEARTBEAT" if heartbeat_age > HEARTBEAT_STALE_MIN else "OK"),
                  "resources": [], "next_task": state.get("next_task"), "quota": state.get("gpu") or {}}
     res = state.get("resources") or {}
-    for lane, label, key in (("gpu", "Kaggle GPU (zwei T4 je Sitzung)", "kaggle"), ("cpu", "GitHub-Runner (CPU)", "github-actions")):
+    for lane, label, key in (("gpu", "Kaggle GPU (zwei T4 je Sitzung)", "kaggle"), ("tpu", "Kaggle TPU (eigenes Kontingent)", "kaggle"), ("cpu", "GitHub-Runner (CPU)", "github-actions")):
         lease = active[lane]
         r = res.get(key) or {}
         eligible = [x for x in waiting[lane]["rows"] if x["state"] == "IDLE_WITH_ELIGIBLE_WORK"]
@@ -104,6 +106,16 @@ def audit(state: dict, queue: dict, now: dt.datetime | None = None) -> dict:
                 why = f"{lease.get('task')}: Kernel {queued_here[0]} wartet bei Kaggle auf einen Start, Lease seit {age} min"
             else:
                 status, why = "RUNNING", f"{lease.get('task')} (Lease {lease.get('lease')}, seit {age} min)"
+        elif lane == "tpu":
+            tpu = (((state.get("cloud") or {}).get("kaggle") or {}).get("quota") or {}).get("tpu")
+            if not tpu:
+                status, why = "UNKNOWN", "TPU-Kontingent nicht gelesen"
+            elif tpu["total_min"] - tpu["used_min"] <= 0:
+                status, why = "WAITING_FOR_QUOTA", "TPU-Wochenkontingent aufgebraucht"
+            elif eligible:
+                status, why = "IDLE_WITH_ELIGIBLE_WORK", f"{len(eligible)} zulässig, nächste {eligible[0]['task']}"
+            else:
+                status, why = "IDLE_NO_ELIGIBLE_WORK", f"{tpu['total_min'] - tpu['used_min']:.0f} min frei, keine zulässige TPU-Aufgabe"
         elif r.get("available") == "busy":
             status, why = "WAITING_FOR_GPU", "beide Batch-Plätze des Kontos belegt"
         elif r.get("available") == "no quota":
@@ -130,7 +142,7 @@ def text(a: dict) -> str:
     lines = [f"Stand {a['now']}; letzter Heartbeat vor {a['heartbeat_age_min']} min ({a['heartbeat_state']})"]
     for r in a["resources"]:
         lines.append(f"  {r['resource']}: {r['state']} - {r['why']}")
-    for lane in ("gpu", "cpu"):
+    for lane in ("gpu", "tpu", "cpu"):
         for x in a["waiting"][lane]["rows"]:
             lines.append(f"    [{lane}] {x['task']}: {x['state']} - {x['reason']}")
     return "\n".join(lines)

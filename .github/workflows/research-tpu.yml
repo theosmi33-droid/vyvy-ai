@@ -1,0 +1,176 @@
+name: Research TPU worker
+
+# Runs ONE research task on a free Kaggle TPU session (Kaggle's own TPU quota, no paid resource): the technical smoke test of
+# research/tpu/tpu_smoke.py. Started only by the research controller after it committed the lease (third lane, kind gpu_tpu). It refuses to
+# run without exactly that lease on main and without TPU quota (`kaggle quota`), pushes the kernel (tools/research_tpu_job.py, slug
+# vyvy-research-tpu-*), waits for it - queue time and run time are counted apart, a kernel still QUEUED holds its place and is never
+# dispatched twice - keeps the numbers on main and tells the controller. It uses no training data and no holdout.
+run-name: research-tpu ${{ inputs.task }} ${{ inputs.lease }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        type: string
+        required: true
+      lease:
+        type: string
+        required: true
+      exp:
+        type: string
+        required: true
+      label:
+        type: string
+        required: true
+      budget:
+        description: Minutes of TPU time this task may use (the kernel timeout)
+        type: string
+        default: "20"
+      attempt:
+        type: string
+        default: "1"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: research-tpu
+  cancel-in-progress: false
+
+jobs:
+  tpu:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    environment: kaggle
+    env:
+      TASK: ${{ inputs.task }}
+      LEASE: ${{ inputs.lease }}
+      EXP: ${{ inputs.exp }}
+      LABEL: ${{ inputs.label }}
+      BUDGET: ${{ inputs.budget }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Check the inputs and the lease
+        id: lease
+        run: |
+          set -euo pipefail
+          [[ "$TASK" =~ ^T-[0-9]{3}-[A-Za-z0-9._-]{1,60}$ ]] || { echo "invalid task" >&2; exit 1; }
+          [[ "$LEASE" =~ ^[0-9a-f]{12}$ ]] || { echo "invalid lease" >&2; exit 1; }
+          [[ "$EXP" =~ ^EXP-[0-9]{3}$ ]] || { echo "invalid experiment id" >&2; exit 1; }
+          [[ "$LABEL" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,60}$ ]] || { echo "invalid label" >&2; exit 1; }
+          [[ "$BUDGET" =~ ^[0-9]{1,3}$ ]] || { echo "invalid budget" >&2; exit 1; }
+          if python tools/research_controller.py verify --task "$TASK" --lease "$LEASE" --run-id "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"; then
+            echo "held=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "held=false" >> "$GITHUB_OUTPUT"
+            echo "No lease: this dispatch is ignored, nothing runs." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Gate before any TPU time (TPU quota of the week)
+        if: ${{ steps.lease.outputs.held == 'true' }}
+        run: |
+          set -euo pipefail
+          pip install -q kaggle==2.2.5 six==1.17.0
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import os, sys
+          sys.path.insert(0, "tools")
+          import cloud_status
+          q = cloud_status.kaggle_quotas()
+          tpu = q.get("tpu")
+          if q.get("state") != "READ" or not tpu:
+              sys.exit("TPU quota not readable: no TPU run on a guess")
+          left = tpu["total_min"] - tpu["used_min"]
+          need = int(os.environ["BUDGET"]) + 10
+          print(f"Kaggle TPU this week: {tpu['used_min']:.0f} of {tpu['total_min']:.0f} min used, {left:.0f} left; this run needs {need}.")
+          if left < need:
+              sys.exit("not enough TPU quota")
+          PY
+
+      - name: Push the TPU kernel
+        id: push
+        if: ${{ steps.lease.outputs.held == 'true' }}
+        run: |
+          set -euo pipefail
+          kid=$(python tools/research_tpu_job.py kaggle --dir job --owner "$KAGGLE_USERNAME" --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" --task "$TASK")
+          echo "kernel=$kid" >> "$GITHUB_OUTPUT"
+          echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
+          kaggle kernels push -p job --accelerator TpuV5E8 --timeout "$(( (BUDGET + 10) * 60 ))"
+          echo "Started $kid for $TASK on TpuV5E8." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Wait for the kernel
+        if: ${{ steps.lease.outputs.held == 'true' }}
+        env:
+          KERNEL: ${{ steps.push.outputs.kernel }}
+        run: |
+          set -uo pipefail
+          limit=$(( (BUDGET + 20) * 60 )); queue_max=$(( 180 * 60 )); begin=$(date +%s); run_start=""
+          while true; do
+            st=$(kaggle kernels status "$KERNEL" 2>&1 | tr 'A-Z' 'a-z')
+            echo "$(date -u +%H:%M) $st"
+            case "$st" in *complete*) exit 0 ;; *error*|*cancel*|*fail*) echo "kernel ended badly" >&2; exit 1 ;; esac
+            case "$st" in *running*) [ -z "$run_start" ] && { run_start=$(date +%s); echo "RUNNING since $(date -u +%H:%M)" | tee -a "$GITHUB_STEP_SUMMARY"; } ;; esac
+            if [ -z "$run_start" ]; then
+              [ $(( $(date +%s) - begin )) -gt "$queue_max" ] && { echo "kernel still queued after $(( queue_max / 60 )) min" | tee -a "$GITHUB_STEP_SUMMARY" >&2; exit 1; }
+            else
+              [ $(( $(date +%s) - run_start )) -gt "$limit" ] && { echo "kernel did not end inside its limit" >&2; exit 1; }
+            fi
+            sleep 60
+          done
+
+      - name: Read the numbers from the kernel output
+        if: ${{ steps.lease.outputs.held == 'true' }}
+        env:
+          KERNEL: ${{ steps.push.outputs.kernel }}
+          STARTED: ${{ steps.push.outputs.started }}
+        run: |
+          set -euo pipefail
+          kaggle kernels output "$KERNEL" -p kout
+          test -f kout/manifest.json
+          mkdir -p out
+          minutes=$(python -c "import time; print(round((time.time() - $STARTED) / 60, 1))")
+          python tools/research_tpu_job.py result --manifest kout/manifest.json --out "out/${EXP}_${LABEL}_${GITHUB_RUN_ID}.json" --exp "$EXP" \
+            --label "$LABEL" --task "$TASK" --run "$GITHUB_RUN_ID" --kernel "$KERNEL" --commit "$GITHUB_SHA" --minutes "$minutes" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: If the run failed - what the kernel left, written down, not assumed
+        if: ${{ failure() && steps.lease.outputs.held == 'true' && steps.push.outputs.kernel != '' }}
+        env:
+          KERNEL: ${{ steps.push.outputs.kernel }}
+        run: |
+          set -uo pipefail
+          mkdir -p kfail
+          kaggle kernels status "$KERNEL" 2>&1 | tail -3 | tee -a "$GITHUB_STEP_SUMMARY" || true
+          kaggle kernels output "$KERNEL" -p kfail > kfail/output.txt 2>&1 || true
+          echo "files that came back from the failed kernel: $(cd kfail && find . -type f | sed 's|^\./||' | tr '\n' ' ')" | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in kfail/*.log; do [ -f "$f" ] && { echo "--- tail of $f"; tail -n 60 "$f"; } | tee -a "$GITHUB_STEP_SUMMARY"; done
+          exit 0
+
+      - name: Keep the results (numbers only) on main
+        if: ${{ always() && steps.lease.outputs.held == 'true' }}
+        run: |
+          set -euo pipefail
+          ls out/*.json >/dev/null 2>&1 || exit 0
+          mkdir -p research/results
+          cp out/*.json research/results/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/results
+          git commit -m "Research TPU ${TASK} (run $GITHUB_RUN_ID), numbers only"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((attempt * 5))
+          done
+          exit 1
+
+      - name: Tell the controller (a pushed commit would not start it)
+        if: ${{ always() && steps.lease.outputs.held == 'true' }}
+        run: gh workflow run research-controller.yml --repo "$GITHUB_REPOSITORY" --ref main

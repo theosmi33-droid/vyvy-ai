@@ -74,6 +74,8 @@ def choose(task: dict, snap: dict) -> tuple[str | None, str, str]:
     notebook), or "none" (nowhere now; the reason says why and the controller takes the next task)."""
     if not task["kind"].startswith("gpu"):
         return "github-actions", "dispatch", "CPU task"
+    if task["kind"] == "gpu_tpu":  # the TPU has its own weekly quota, read by the TPU worker before it pushes anything
+        return "kaggle", "dispatch", "TPU task: its own quota is checked by the worker"
     need_gb = task.get("needs", {}).get("vram_gb", 0)
     allowed = task.get("providers", ["kaggle"])
     why: list[str] = []

@@ -77,3 +77,14 @@ def test_a_queued_research_kernel_is_queued_and_after_twenty_minutes_waits_for_t
     assert by(idle_audit.audit(s, queue(g), NOW), "Kaggle")["state"] == "QUEUED"
     s["active_gpu"]["claimed_at"] = "2026-12-05T11:00:00Z"
     assert by(idle_audit.audit(s, queue(g), NOW), "Kaggle")["state"] == "WAITING_FOR_PROVIDER"
+
+
+def test_the_tpu_lane_has_its_own_state():
+    tpu = {"id": "TPU", "kind": "gpu_tpu"}
+    s = state(resources={"kaggle": {"available": "busy"}, "github-actions": {"available": "yes"}, "colab": {}},
+              cloud={"kaggle": {"quota": {"tpu": {"used_min": 0.0, "total_min": 1200.0}}}})
+    assert by(idle_audit.audit(s, queue(tpu), NOW), "Kaggle TPU")["state"] == "IDLE_WITH_ELIGIBLE_WORK"
+    s["cloud"]["kaggle"]["quota"]["tpu"]["used_min"] = 1200.0
+    assert by(idle_audit.audit(s, queue(tpu), NOW), "Kaggle TPU")["state"] == "WAITING_FOR_QUOTA"
+    s["cloud"] = {}
+    assert by(idle_audit.audit(s, queue(tpu), NOW), "Kaggle TPU")["state"] == "UNKNOWN"

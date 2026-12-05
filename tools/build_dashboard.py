@@ -278,7 +278,7 @@ def sections(state: dict, queue: dict, results: list[dict]) -> list[tuple[str, s
         q = a["quota"]
         res_rows = [[esc(r["resource"]), f'<span class="{"bad" if r["state"].startswith(("STALE", "UNKNOWN")) else ""}">{esc(r["state"])}</span>', esc(r["why"]), esc(r.get("checked") or NA),
                      na_or(num(r.get("free_min"), digits=0))] for r in a["resources"]]
-        wait_rows = [[esc(x["task"]), esc(x["lane"]), esc(x["state"]), esc(x["reason"]), esc(x["attempts"])] for lane in ("gpu", "cpu") for x in a["waiting"][lane]["rows"]]
+        wait_rows = [[esc(x["task"]), esc(x["lane"]), esc(x["state"]), esc(x["reason"]), esc(x["attempts"])] for lane in ("gpu", "tpu", "cpu") for x in a["waiting"][lane]["rows"]]
         cl = a.get("cloud") or {}
         kg, gh_, co = cl.get("kaggle") or {}, cl.get("github") or {}, cl.get("colab") or {}
 
