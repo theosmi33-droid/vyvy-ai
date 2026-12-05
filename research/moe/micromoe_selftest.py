@@ -34,6 +34,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT))  # vsae.runtime.delta_moe (check_native)
 sys.path.insert(0, str(ROOT / "research" / "moe"))
 sys.path.insert(0, str(ROOT / "runner"))
 sys.path.insert(0, str(ROOT / "tools"))
@@ -532,6 +533,38 @@ def check_ablation(kind: str) -> dict:
                      "the_original_routing_is_back_bit_identical": bool(torch.equal(again, ref))}}
 
 
+def check_native() -> dict:
+    """The numpy specification of the native delta layer (vsae/runtime/delta_moe.py) against the PyTorch module, same weights, same inputs: the output agrees for top-1, top-2
+    and all experts, and the int8 version of the shared matrices and the factors stays close. This is what the native runtime is later compared with."""
+    import numpy as np
+
+    from vsae.runtime import delta_moe as dm
+
+    model, _state, _cfg = attached("delta", experts=4, topk=2)
+    g = torch.Generator().manual_seed(8)
+    layer = micromoe.moe_modules(model)[0]
+    with torch.no_grad():
+        layer.router.weight.copy_(torch.randn(layer.router.weight.shape, generator=g) * 0.5)
+        layer.b.copy_(torch.randn(layer.b.shape, generator=g) * 0.05)
+    x = torch.randn(1, 16, model.config.hidden_size, generator=g)
+    native = dm.from_torch(layer)
+    flat = x.reshape(-1, x.shape[-1]).numpy()
+    worst, per_k = 0.0, {}
+    for k in (1, 2, 4):
+        layer.topk = k
+        with torch.no_grad():
+            want = layer(x).reshape(-1, x.shape[-1]).float().numpy()
+        got = dm.forward(native, flat, k)
+        per_k[k] = float(np.abs(got - want).max() / (np.abs(want).max() + 1e-9))
+        worst = max(worst, per_k[k])
+    layer.topk = 2
+    with torch.no_grad():
+        want2 = layer(x).reshape(-1, x.shape[-1]).float().numpy()
+    q_err = float(np.abs(dm.forward(dm.quantized(native), flat, 2) - want2).max() / (np.abs(want2).max() + 1e-9))
+    return {"kind": "delta:native", "relative_difference_by_topk": per_k, "int8_relative_difference_top2": round(q_err, 5), "sizes": dm.sizes(native),
+            "pass": {"float32_equals_pytorch": worst < 1e-4, "int8_stays_close": q_err < 0.08}}
+
+
 def structure_plan() -> list:
     plan = []
     for kind in micromoe.KINDS:
@@ -547,6 +580,7 @@ STAGES = {
     "distill": lambda: [("distillation", check_distillation)],
     "profile": lambda: [(f"{k}:profile", lambda k=k: check_profile(k)) for k in micromoe.KINDS],
     "ablate": lambda: [(f"{k}:ablate", lambda k=k: check_ablation(k)) for k in micromoe.KINDS],
+    "native": lambda: [("delta:native", check_native)],
 }
 #: "all" runs the stages T-304 has always meant; profile is separate (T-329) so a flaw in the newest check cannot hold the training tasks back.
 DEFAULT_STAGES = ("structure", "learning", "distill")

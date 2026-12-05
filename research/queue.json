@@ -1549,6 +1549,20 @@
     "source": "T-302-sequence-distillation"
    },
    "note": "the same ablations for the distilled MicroMoE"
+  },
+  {
+   "id": "T-348-micromoe-smoke-native",
+   "exp": "EXP-010",
+   "priority": 2,
+   "kind": "cpu_tool",
+   "models": [],
+   "max_attempts": 2,
+   "max_minutes": 30,
+   "params": {
+    "label": "micromoe-smoke-native",
+    "tool": "micromoe-smoke-native"
+   },
+   "note": "the numpy specification of the native delta layer (vsae/runtime/delta_moe.py) against the PyTorch module on the same weights: equal for top-1, top-2 and all experts, int8 shared matrices and factors close, byte counts of dense, materialised and delta layouts. The reference the native runtime is built against; no speed claim."
   }
  ]
 }
