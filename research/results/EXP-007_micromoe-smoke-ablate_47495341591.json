@@ -1,0 +1,61 @@
+{
+ "experiment": "EXP-007",
+ "label": "micromoe-smoke-ablate",
+ "kind": "self-test of the MicroMoE code on a tiny random decoder (CPU); no language measurement",
+ "started_at": "2026-12-05T07:42:37Z",
+ "measured_at": "2026-12-05T07:42:37Z",
+ "workflow_run": "47495341591",
+ "decision": null,
+ "speed": null,
+ "torch": "2.9.1+cpu",
+ "stages": "ablate",
+ "complete": true,
+ "planned_checks": [
+  "full:ablate",
+  "delta:ablate"
+ ],
+ "all_passed": true,
+ "machine_memory_mb": {
+  "MemTotal": 15983,
+  "MemAvailable": 14843
+ },
+ "torch_threads": 2,
+ "checks": [
+  {
+   "kind": "full:ablate",
+   "layers_counted": 4,
+   "pass": {
+    "top1_gives_each_token_one_expert": true,
+    "a_disabled_expert_gets_no_token": true,
+    "random_routing_changes_the_output": true,
+    "top1_changes_the_output": true,
+    "an_impossible_setting_is_refused": true,
+    "the_original_routing_is_back_bit_identical": true
+   },
+   "check": "full:ablate",
+   "seconds": 0.0,
+   "memory_mb": {
+    "VmHWM": 399,
+    "VmRSS": 399
+   }
+  },
+  {
+   "kind": "delta:ablate",
+   "layers_counted": 4,
+   "pass": {
+    "top1_gives_each_token_one_expert": true,
+    "a_disabled_expert_gets_no_token": true,
+    "random_routing_changes_the_output": true,
+    "top1_changes_the_output": true,
+    "an_impossible_setting_is_refused": true,
+    "the_original_routing_is_back_bit_identical": true
+   },
+   "check": "delta:ablate",
+   "seconds": 0.0,
+   "memory_mb": {
+    "VmHWM": 399,
+    "VmRSS": 399
+   }
+  }
+ ]
+}
