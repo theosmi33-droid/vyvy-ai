@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 139,
+ "rev": 140,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -186,12 +186,12 @@
    "not_before": null
   },
   "T-302-sequence-distillation": {
-   "status": "retry",
+   "status": "active",
    "attempts": 1,
    "last_error": "run 47522227268 ended failure (step 'Wait for the kernel')",
    "run_id": "47522227268",
    "result": null,
-   "reason": "GPU: kaggle: a kernel of the account is running",
+   "reason": null,
    "not_before": "2026-12-05T13:16:33Z",
    "failure_class": "step_failed"
   },
@@ -1011,25 +1011,26 @@
    "failure_class": null
   },
   "T-206-lora-reference-0.5b": {
-   "status": "active",
-   "attempts": 0,
-   "last_error": null,
-   "run_id": null,
+   "status": "retry",
+   "attempts": 1,
+   "last_error": "run 47570556424 ended failure (step 'Wait for the kernel')",
+   "run_id": "47570556424",
    "result": null,
-   "reason": null,
-   "not_before": null
+   "reason": "waits until 2026-12-05T21:36:20Z (retry)",
+   "not_before": "2026-12-05T21:36:20Z",
+   "failure_class": "step_failed"
   }
  },
  "gpu": {
   "total": 1800.0,
-  "used": 1274.6201297,
+  "used": 1284.7314022666665,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T21:19:46Z",
+  "checked_at": "2026-12-05T21:26:20Z",
   "loop_open": true,
-  "reserved": 90
+  "reserved": 120
  },
- "last_heartbeat": "2026-12-05T21:19:46Z",
- "last_heartbeat_commit": "2026-12-05T21:19:46Z",
+ "last_heartbeat": "2026-12-05T21:26:20Z",
+ "last_heartbeat_commit": "2026-12-05T21:26:20Z",
  "last_benchmark": {
   "task": "T-385-spec-decode-qwen2.5-1.5b-q6k",
   "run": "47519358112",
@@ -1042,21 +1043,21 @@
  "checksums": {
   "queue_sha256": "c7fd4afa7596a52334c90d26cde56defab2ec73ffbc9a870b921ca8e5512ad9e",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "607b860e60de14cf573309237b35fee77f5e35fd"
+  "code_commit": "7d6fa0d07764dd92a27c818e5367196fc6f692ae"
  },
- "next_task": "T-332-import-t205",
+ "next_task": "T-206-lora-reference-0.5b",
  "resume": {
-  "task": "T-206-lora-reference-0.5b",
+  "task": "T-302-sequence-distillation",
   "reason": "claimed",
-  "at": "2026-12-05T21:19:46Z"
+  "at": "2026-12-05T21:26:20Z"
  },
  "last_error": {
-  "task": "T-301-micromoe-upcycling",
-  "error": "run 47570289769 ended failure (step 'Wait for the kernel')",
+  "task": "T-206-lora-reference-0.5b",
+  "error": "run 47570556424 ended failure (step 'Wait for the kernel')",
   "class": "step_failed",
-  "at": "2026-12-05T21:19:46Z"
+  "at": "2026-12-05T21:26:20Z"
  },
- "retries_total": 45,
+ "retries_total": 46,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -1234,23 +1235,26 @@
  "tasks_blocked": {
   "T-301-micromoe-upcycling": "waits until 2026-12-06T21:19:46Z (locked)",
   "T-112-selftest-fail": "waits until 2026-12-06T07:34:51Z (locked)",
-  "T-205-lora-reference-0.5b": "waits until 2026-12-06T12:55:26Z (locked)"
+  "T-205-lora-reference-0.5b": "waits until 2026-12-06T12:55:26Z (locked)",
+  "T-101-ministral-3b": "waits until 2026-12-06T09:33:25Z (locked)",
+  "T-101-qwen3.5-0.8b": "waits until 2026-12-06T09:39:11Z (locked)",
+  "T-101-smollm3-3b": "waits until 2026-12-06T09:54:07Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "yes",
-   "free_min": 525.3798703,
-   "checked": "2026-12-05T21:19:46Z"
+   "free_min": 515.2685977333335,
+   "checked": "2026-12-05T21:26:20Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T21:19:46Z"
+   "checked": "2026-12-05T21:26:20Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T21:19:46Z"
+   "checked": "2026-12-05T21:26:20Z"
   }
  },
  "notebooks": [],
@@ -1263,12 +1267,12 @@
   "reason": "every intent has at least 30 training lines"
  },
  "active_gpu": {
-  "task": "T-206-lora-reference-0.5b",
-  "lease": "cd94531eacca",
+  "task": "T-302-sequence-distillation",
+  "lease": "0468ef4808ae",
   "kind": "gpu_train",
-  "attempt": 1,
-  "claimed_at": "2026-12-05T21:19:46Z",
-  "expires_at": "2026-12-06T00:09:46Z",
+  "attempt": 2,
+  "claimed_at": "2026-12-05T21:26:20Z",
+  "expires_at": "2026-12-06T01:46:20Z",
   "run_id": null
  },
  "champions": {},
@@ -1279,7 +1283,7 @@
     "state": "READ",
     "refresh": "2026-12-12T00:00:00",
     "gpu": {
-     "used_min": 1274.6,
+     "used_min": 1284.7,
      "total_min": 1800.0
     },
     "tpu": {
@@ -1305,6 +1309,10 @@
      {
       "ref": "theosmi/vyvy-train-qwen2-5-7b-instruct",
       "state": "RUNNING"
+     },
+     {
+      "ref": "theosmi/vyvy-research-420809ab1a",
+      "state": "FAILED"
      },
      {
       "ref": "theosmi/vyvy-research-9f79127e68",
@@ -1336,7 +1344,7 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-05T21:19:46Z"
+   "checked_at": "2026-12-05T21:26:20Z"
   },
   "github": {
    "state": "READ",
@@ -1346,12 +1354,12 @@
     "Heartbeat": 1
    },
    "active_total": 3,
-   "checked_at": "2026-12-05T21:19:46Z"
+   "checked_at": "2026-12-05T21:26:20Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-05T21:19:46Z"
+   "checked_at": "2026-12-05T21:26:20Z"
   }
  },
  "active_tpu": null
