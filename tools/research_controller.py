@@ -93,7 +93,7 @@ def sha256_of(paths: list[Path]) -> str:
 
 
 def new_state() -> dict:
-    return {"schema": 1, "rev": 0, "mode": "auto", "champion": None, "active": None, "tasks": {}, "gpu": {}, "last_heartbeat": None,
+    return {"schema": 1, "rev": 0, "mode": "auto", "champion": None, "active": None, "active_gpu": None, "tasks": {}, "gpu": {}, "last_heartbeat": None,
             "last_heartbeat_commit": None, "last_benchmark": None, "model_version": None, "checksums": {}, "next_task": None,
             "resume": None, "last_error": None, "retries_total": 0, "dev_tasks": [], "history": []}
 
@@ -165,10 +165,12 @@ def runnable(task: dict, tst: dict, state: dict, control: dict, models: dict[str
 
 
 def select(queue: dict, state: dict, control: dict, models: dict[str, dict], now: dt.datetime, *, snap: dict,
-           data_ready: tuple[bool, str] = (True, "")) -> tuple[dict | None, dict[str, str]]:
-    """The next runnable task and the reason for every task passed over."""
+           data_ready: tuple[bool, str] = (True, ""), busy_lanes: set[str] | frozenset[str] = frozenset()) -> tuple[dict | None, dict[str, str]]:
+    """The next runnable task and the reason for every task passed over. A task whose lane (CPU or GPU) holds a lease is passed over without a reason."""
     skipped: dict[str, str] = {}
     for task in sorted(queue["tasks"], key=lambda t: (t["priority"], t["id"])):
+        if lane_of(task) in busy_lanes:
+            continue
         why = runnable(task, task_state(state, task["id"]), state, control, models, now, snap=snap, data_ready=data_ready)
         if why is None:
             return task, skipped
@@ -276,10 +278,25 @@ def classify_failure(run: dict, found: list[dict]) -> tuple[str, str]:
     return "unknown", ""
 
 
+LANES = ("active", "active_gpu")  # two leases at most: one CPU task and one GPU task run side by side (04.12.2026: a CPU task of hours kept a free GPU waiting)
+
+
+def lane_of(task: dict) -> str:
+    return "active_gpu" if task["kind"].startswith("gpu") else "active"
+
+
 def reconcile(state: dict, queue: dict, now: dt.datetime, run_of: Callable[[str], dict | None], results: dict[str, dict]) -> list[str]:
-    """Settle the lease. Returns log lines. run_of(lease) -> {"id","status","conclusion"} or None when no such run."""
+    """Settle both leases. Returns log lines. run_of(lease) -> {"id","status","conclusion"} or None when no such run."""
+    state.setdefault("active_gpu", None)
     log: list[str] = []
-    act = state["active"]
+    for lane in LANES:
+        log += _settle(state, lane, queue, now, run_of, results)
+    return log
+
+
+def _settle(state: dict, lane: str, queue: dict, now: dt.datetime, run_of: Callable[[str], dict | None], results: dict[str, dict]) -> list[str]:
+    log: list[str] = []
+    act = state[lane]
     if not act:
         return log
     tid = act["task"]
@@ -301,7 +318,7 @@ def reconcile(state: dict, queue: dict, now: dt.datetime, run_of: Callable[[str]
             return log
         tst.update(status="pending", reason=f"claim of {act['claimed_at']} produced no run; released without charge")
         state["resume"] = {"task": tid, "reason": "no run appeared", "at": iso(now)}
-        state["active"] = None
+        state[lane] = None
         log.append(f"{tid}: claim released, no run appeared")
         return log
     found = find_result(run["id"], results) if run["conclusion"] == "success" else []
@@ -344,7 +361,7 @@ def reconcile(state: dict, queue: dict, now: dt.datetime, run_of: Callable[[str]
                 wait = BACKOFF_MIN[min(tst["attempts"] - 1, len(BACKOFF_MIN) - 1)]
                 tst.update(status="retry", not_before=iso(now + dt.timedelta(minutes=wait)), reason=f"retry after {wait} min: {err}")
             log.append(f"{tid}: {err}; class {klass}; attempt {tst['attempts']} of {max_attempts}")
-    state["active"] = None
+    state[lane] = None
     return log
 
 
@@ -352,13 +369,13 @@ def claim(state: dict, task: dict, now: dt.datetime) -> dict:
     tst = task_state(state, task["id"])
     lease = secrets.token_hex(6)
     timeout = task.get("max_minutes", 120)
-    state["active"] = {"task": task["id"], "lease": lease, "kind": task["kind"], "attempt": tst["attempts"] + 1, "claimed_at": iso(now),
+    state[lane_of(task)] = {"task": task["id"], "lease": lease, "kind": task["kind"], "attempt": tst["attempts"] + 1, "claimed_at": iso(now),
                        "expires_at": iso(now + dt.timedelta(minutes=timeout + EXPIRY_GRACE_MIN)), "run_id": None}
     tst.update(status="active", reason=None)
     if task["kind"].startswith("gpu"):
         state["gpu"]["reserved"] = state["gpu"].get("reserved", 0) + task.get("est_gpu_minutes", 0)
     state["resume"] = {"task": task["id"], "reason": "claimed", "at": iso(now)}
-    return state["active"]
+    return state[lane_of(task)]
 
 
 def worker_inputs(task: dict, lease: str, attempt: int = 1) -> dict:
@@ -368,7 +385,8 @@ def worker_inputs(task: dict, lease: str, attempt: int = 1) -> dict:
                 "variant": p.get("variant", "lora"), "epochs": f"{p.get('epochs', 3):g}", "sweep": p.get("sweep", "rank=16;lr=2e-4"),
                 "budget": f"{p.get('budget', 60):g}", "batch": str(p.get("batch", 8)), "accum": str(p.get("accum", 2)), "attempt": str(attempt),
                 "trainer": p.get("trainer", "lora"), **{f"moe_{k}": str(v) for k, v in (p.get("moe") or {}).items() if k in ("kind", "experts", "topk", "rank", "layers", "lr")},
-                "teacher": (p.get("moe") or {}).get("teacher", ""), "teacher_per_intent": str((p.get("moe") or {}).get("teacher_per_intent", 40))}
+                "teacher": (p.get("moe") or {}).get("teacher", ""), "teacher_per_intent": str((p.get("moe") or {}).get("teacher_per_intent", 40)),
+                "lane2": json.dumps(p["lane2"], separators=(",", ":")) if p.get("lane2") else ""}
     if task["kind"] == "cpu_model":
         return {"task": task["id"], "lease": lease, "exp": task["exp"], "label": p["label"], "tool": p["tool"], "source": p.get("source", "-"),
                 "base": p.get("base", ""), "quant": ",".join(p.get("quant", [])), "attempt": str(attempt)}
@@ -396,7 +414,7 @@ def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: d
     else:
         gpu.update(total=None, checked_at=iso(now))
     gpu["loop_open"] = loop_open
-    if not state["active"]:
+    if not state.get("active_gpu"):
         gpu["reserved"] = 0
     if checksums:
         state["checksums"] = checksums
@@ -407,12 +425,13 @@ def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: d
         log.append("global stop switch set in research/control.json: nothing is started")
         return state, {"do": "stopped"}, log
     state["mode"] = "paused" if control.get("pause_cpu") and control.get("pause_gpu") else "auto"
-    if state["active"]:
+    busy = {lane for lane in LANES if state.get(lane)}
+    if len(busy) == len(LANES):
         state["next_task"] = None
-        return state, {"do": "wait", "task": state["active"]["task"]}, log
+        return state, {"do": "wait", "task": state["active"]["task"], "task_gpu": state["active_gpu"]["task"]}, log
     snap = cloud_resources.snapshot(quota, loop_open, control.get("loop_gpu_reserve_min", 0), gpu_busy)
     state["resources"] = {k: {"available": v["available"], "free_min": v["free_min"], "checked": iso(now)} for k, v in snap.items()}
-    task, skipped = select(queue, state, control, models, now, snap=snap, data_ready=data_ready)
+    task, skipped = select(queue, state, control, models, now, snap=snap, data_ready=data_ready, busy_lanes=busy)
     state["notebooks"] = sorted(tid for tid, why in skipped.items() if why.startswith("NOTEBOOK"))
     for tid, why in skipped.items():
         task_state(state, tid)["reason"] = why
@@ -422,6 +441,9 @@ def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: d
     if task is None:
         state["next_task"] = None
         log.append("nothing runnable: " + ("; ".join(f"{k}: {v}" for k, v in list(skipped.items())[:4]) or "queue empty"))
+        if busy:
+            first = state[sorted(busy)[0]]["task"]
+            return state, {"do": "wait", "task": first}, log
         return state, {"do": "idle"}, log
     claim_ = claim(state, task, now)
     state["next_task"] = None
@@ -557,7 +579,7 @@ def status_markdown(state: dict, queue: dict, control: dict, results: dict[str, 
            f"- State: {state['mode']} (revision {state['rev']}), last heartbeat {state['last_heartbeat']}",
            f"- Stop switch: {bool(control.get('stop'))}, pause CPU: {bool(control.get('pause_cpu'))}, pause GPU: {bool(control.get('pause_gpu'))}",
            f"- Champion: {champ}",
-           f"- Active: {state['active']['task'] if state['active'] else 'none'}; next: {state['next_task']}",
+           f"- Active: CPU {state['active']['task'] if state['active'] else 'none'}, GPU {state['active_gpu']['task'] if state.get('active_gpu') else 'none'}; next: {state['next_task']}",
            f"- Last benchmark: {state['last_benchmark']}", f"- Last error: {state['last_error']}",
            f"- GPU week: {state['gpu']}",
            f"- Providers now: {state.get('resources')}",
@@ -578,7 +600,7 @@ def status_text(state: dict, queue: dict, control: dict) -> str:
     champ = f"{c['label']} {c['accuracy']:.1%} n={c['n']}" if c else "none"
     lines = [f"mode: {state['mode']} (stop={control.get('stop')}, pause_cpu={control.get('pause_cpu')}, pause_gpu={control.get('pause_gpu')})",
              f"champion: {champ}",
-             f"active: {state['active']['task'] if state['active'] else 'none'}; next: {state['next_task']}; heartbeat {state['last_heartbeat']}",
+             f"active: cpu {state['active']['task'] if state['active'] else 'none'}, gpu {state['active_gpu']['task'] if state.get('active_gpu') else 'none'}; next: {state['next_task']}; heartbeat {state['last_heartbeat']}",
              f"gpu: {state['gpu']}"]
     for t in sorted(queue["tasks"], key=lambda t: (t["priority"], t["id"])):
         s = task_state(state, t["id"])
@@ -605,7 +627,7 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     state, queue, control = load(STATE, new_state()), load(QUEUE, {"tasks": []}), load(CONTROL, {})
     if args.cmd == "verify":
-        ok = bool(state["active"]) and state["active"]["task"] == args.task and state["active"]["lease"] == args.lease
+        ok = any(state.get(lane) and state[lane]["task"] == args.task and state[lane]["lease"] == args.lease for lane in LANES)
         if not ok:
             print(f"stale dispatch: {args.task} {args.lease} does not hold the lease")
             return 3

@@ -61,4 +61,6 @@ jobs:
             gh workflow run collect.yml --repo "$GITHUB_REPOSITORY" --ref main
           else
             echo "No kernel running; the chain ends here until Train starts a new run." >> "$GITHUB_STEP_SUMMARY"
+            # the account is free: wake the research controller now instead of at its next heartbeat (a research GPU task may be waiting for exactly this)
+            gh workflow run research-controller.yml --repo "$GITHUB_REPOSITORY" --ref main || echo "research controller not started" >> "$GITHUB_STEP_SUMMARY"
           fi

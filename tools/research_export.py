@@ -139,7 +139,8 @@ def main(argv: list[str] | None = None) -> int:
     fetched = ri.fetch(source["kernel"], a.work)
     if not fetched["ok"]:
         return finish(1, stage="fetch", reason=fetched["stderr_tail"] or "nothing came back", kernel=source["kernel"])
-    report = ri.verify(a.work, source)
+    folder = ri.weights_folder(a.task, a.work)
+    report = ri.verify(folder, source)
     if not report["ok"]:
         return finish(1, stage="verify", reason="verification failed", checks={c["name"]: c["status"] for c in report["checks"]})
     if report["kind"] != "micromoe":
@@ -150,7 +151,7 @@ def main(argv: list[str] | None = None) -> int:
     import reference_infer as rinfer
 
     tk = tokenizer_source(report["base"])
-    model, tok, _state, cfg = rinfer.load_model(report["base"], micromoe_dir=a.work / report["weights_dir"], device="cpu", verify=False)
+    model, tok, _state, cfg = rinfer.load_model(report["base"], micromoe_dir=folder / report["weights_dir"], device="cpu", verify=False)
     a.models.mkdir(parents=True, exist_ok=True)
     f32 = a.models / f"{a.label}-f32.gguf"
     try:

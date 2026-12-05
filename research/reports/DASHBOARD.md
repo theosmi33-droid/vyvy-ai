@@ -18,6 +18,10 @@ Fragen zu ausgedachten Rechnungen mit festgelegter Antwort (research/office_qa.p
 
 Entwicklungsmenge als Entscheidung wie im Benchmark, das unveränderte Basismodell auf denselben Fragen daneben. Nicht zum Auswählen benutzt.
 
+## GPU-Auslastung der Trainingsläufe
+
+Aus nvidia-smi alle 5 Sekunden im Kernel gemessen (training/telemetry.py). Auslastung = Anteil der Messfenster mit laufendem Kernel, nicht Anteil der Höchstleistung. Ohne Telemetrie: nicht gemessen. Sätze je Minute = Trainingssätze mal Epochen durch Laufzeit.
+
 ## Expertenauslastung
 
 Anteil der Tokens je Experte und Schicht; „tote“ Experten haben unter 1 %. Entropie 1,00 heißt gleichmäßig.

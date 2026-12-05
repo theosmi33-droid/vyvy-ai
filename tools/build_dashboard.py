@@ -130,6 +130,23 @@ def sections(state: dict, queue: dict, results: list[dict]) -> list[tuple[str, s
                 table(["Lauf", "Aufgabe", "Basis", "Art", "Trainiert", "Basis allein", "Fragen", "Minuten"],
                       [[esc(m["label"]), esc(m["task"]), esc(m["base"]), esc(m["variant"]), pct(m["dev"]), pct(m["base_dev"]), na_or(num(m["n"])), na_or(num(m["minutes"]))] for m in mine],
                       {4, 5, 6, 7})))
+    tele = []
+    for r in latest(results, "gpu_run"):
+        g = r["gpu_run"]
+        t = g.get("telemetry")
+        rate = None
+        if g.get("train_sentences") and g.get("epochs") and g.get("wall_minutes"):
+            rate = round(g["train_sentences"] * float(g["epochs"]) / g["wall_minutes"], 1)
+        if not t:
+            tele.append([esc(r["label"]), NA, NA, NA, NA, na_or(num(g.get("wall_minutes"))), na_or(num(rate))])
+            continue
+        gpus = t.get("per_gpu") or {}
+        util = ", ".join(f"GPU {i}: {num((v.get('util_gpu') or {}).get('mean'))} %" for i, v in gpus.items()) or NA
+        idle = ", ".join(f"{(v.get('idle_share') or 0):.0%}" for v in gpus.values()) or NA
+        mem = ", ".join(f"{num((v.get('memory_used_mb') or {}).get('max'), digits=0)} MB" for v in gpus.values()) or NA
+        tele.append([esc(r["label"]), esc(t.get("devices_listed")), esc(util), esc(idle), esc(mem), na_or(num(g.get("wall_minutes"))), na_or(num(rate))])
+    out.append(("GPU-Auslastung der Trainingsläufe", "Aus nvidia-smi alle 5 Sekunden im Kernel gemessen (training/telemetry.py). Auslastung = Anteil der Messfenster mit laufendem Kernel, nicht Anteil der Höchstleistung. Ohne Telemetrie: nicht gemessen. Sätze je Minute = Trainingssätze mal Epochen durch Laufzeit.",
+                table(["Lauf", "GPUs gelistet", "Auslastung (Mittel)", "Leerlauf", "Höchster Speicher", "Minuten", "Sätze/Minute"], tele, {1, 5, 6})))
     experts = []
     for m in mine:
         for layer, v in sorted((m.get("routing") or {}).items(), key=lambda kv: int(kv[0]) if str(kv[0]).isdigit() else 0):

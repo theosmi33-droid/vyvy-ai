@@ -40,6 +40,7 @@ COMMIT = {commit}
 SRC = "/tmp/vyvy"
 OUT = "/kaggle/working"
 COMMANDS = {commands}  # argument lists; "$SRC" and "$OUT" are replaced below
+COMMANDS2 = {commands2}  # a second training on the second T4 of the same kernel (empty = none); its output goes to $OUT/lane2
 ENV = dict(os.environ, CUDA_VISIBLE_DEVICES="0", VYVY_COMMIT=COMMIT)
 
 
@@ -51,8 +52,62 @@ def sh(*args):
 sh("git", "clone", "--quiet", "https://github.com/" + REPO, SRC)
 sh("git", "-C", SRC, "checkout", "--quiet", COMMIT)
 sh(sys.executable, "-m", "pip", "install", "-q", "-r", SRC + "/training/requirements.txt")
-for args in COMMANDS:
-    sh(sys.executable, *[a.replace("$SRC", SRC).replace("$OUT", OUT) for a in args])
+# Hardware telemetry (training/telemetry.py): the GPUs the kernel really has and how busy they are, written to telemetry.json next to manifest.json.
+# A failure here never stops the training.
+SAMPLER = None
+try:
+    sys.path.insert(0, SRC + "/training")
+    import telemetry
+
+    SAMPLER = telemetry.Sampler(OUT)
+    SAMPLER.start()
+except Exception as exc:
+    print("telemetry off:", exc, flush=True)
+
+
+def gpu_count():
+    try:
+        return subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True, timeout=20).stdout.count("GPU ")
+    except Exception:
+        return 0
+
+
+def lane(device, cmds):
+    env = dict(ENV, CUDA_VISIBLE_DEVICES=device)
+    for args in cmds:
+        full = [sys.executable] + [a.replace("$SRC", SRC).replace("$OUT", OUT) for a in args]
+        print("+", "[gpu " + device + "]", " ".join(full), flush=True)
+        code = subprocess.run(full, env=env).returncode
+        if code:
+            return code
+    return 0
+
+
+try:
+    # two lanes only when the kernel really has two GPUs: a second trainer on a machine with one would silently train on the CPU
+    if COMMANDS2 and gpu_count() >= 2:
+        import threading
+
+        codes = {{}}
+        threads = [threading.Thread(target=lambda n, d, c: codes.__setitem__(n, lane(d, c)), args=(n, d, c)) for n, d, c in (("lane1", "0", COMMANDS), ("lane2", "1", COMMANDS2))]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        print("lane exit codes:", codes, flush=True)
+        os.makedirs(OUT + "/lane2", exist_ok=True)
+        open(OUT + "/lanes.txt", "w").write(repr(codes) + "\\n")
+        if codes.get("lane1"):
+            raise SystemExit("lane 1 failed")
+    else:
+        if COMMANDS2:
+            print("only", gpu_count(), "GPU visible: the second lane is not started", flush=True)
+            open(OUT + "/lanes.txt", "w").write("lane2 skipped: fewer than two GPUs\\n")
+        for args in COMMANDS:
+            sh(sys.executable, *[a.replace("$SRC", SRC).replace("$OUT", OUT) for a in args])
+finally:
+    if SAMPLER is not None:
+        SAMPLER.stop()
 '''
 
 COLAB_STEPS = '''\
@@ -129,8 +184,20 @@ def adapter_name(task: str) -> str:
     return "vyvy-research-" + re.sub(r"[^a-z0-9.-]+", "-", task.lower()).strip("-")[:40]
 
 
+def lane2_commands(lane2: dict | None, *, task: str, base: str, budget: float, epochs: float, batch: int, accum: int, repo: str, commit: str) -> list[list[str]]:
+    """The second training of a kernel (second T4): its own settings, the same time budget, output in $OUT/lane2. [] when there is none."""
+    if not lane2:
+        return []
+    l = dict(lane2)  # noqa: E741
+    b = l.get("base", base)
+    ep, ba, ac = float(l.get("epochs", epochs)), int(l.get("batch", batch)), int(l.get("accum", accum))
+    check(repo, commit, task + "-lane2", b, l.get("variant", "lora"), ep, l.get("sweep", "rank=16;lr=2e-4"), budget, ba, ac, l.get("trainer", "lora"), l.get("moe"))
+    return commands(src="$SRC", out="$OUT/lane2", task=task + "-lane2", base=b, variant=l.get("variant", "lora"), epochs=ep, sweep=l.get("sweep", "rank=16;lr=2e-4"),
+                    budget=budget, batch=ba, accum=ac, trainer=l.get("trainer", "lora"), moe=l.get("moe"))
+
+
 def write_kaggle(folder: Path, owner: str, repo: str, commit: str, task: str, base: str, variant: str, epochs: float,
-                 sweep: str, budget: float, batch: int, accum: int, trainer: str = "lora", moe: dict | None = None) -> str:
+                 sweep: str, budget: float, batch: int, accum: int, trainer: str = "lora", moe: dict | None = None, lane2: dict | None = None) -> str:
     check(repo, commit, task, base, variant, epochs, sweep, budget, batch, accum, trainer, moe)
     if not re.match(r"^[A-Za-z0-9_-]+$", owner):
         raise SystemExit("owner must be a Kaggle user name")
@@ -138,7 +205,8 @@ def write_kaggle(folder: Path, owner: str, repo: str, commit: str, task: str, ba
     cmds = commands(src="$SRC", out="$OUT", task=task, base=base, variant=variant, epochs=epochs, sweep=sweep, budget=budget, batch=batch,
                     accum=accum, trainer=trainer, moe=moe)
     # "$SRC/..." at the front of each list is the script path; the entry joins it with the checkout at run time
-    (folder / "train.py").write_text(KAGGLE_ENTRY.format(repo=json.dumps(repo), commit=json.dumps(commit), commands=json.dumps(cmds)), encoding="utf-8")
+    cmds2 = lane2_commands(lane2, task=task, base=base, budget=budget, epochs=epochs, batch=batch, accum=accum, repo=repo, commit=commit)
+    (folder / "train.py").write_text(KAGGLE_ENTRY.format(repo=json.dumps(repo), commit=json.dumps(commit), commands=json.dumps(cmds), commands2=json.dumps(cmds2)), encoding="utf-8")
     slug = slug_for(task)
     kaggle_job.write_metadata(folder, f"{owner}/{slug}", slug, "train.py")
     return f"{owner}/{slug}"
@@ -212,12 +280,14 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("--moe-lr", type=float, default=0.0)
         s.add_argument("--teacher", default="")
         s.add_argument("--teacher-per-intent", type=int, default=40)
+        s.add_argument("--lane2", default="", help="JSON of a second training for the second T4 of the same kernel (kaggle only)")
     r = sub.add_parser("result", help="number-only result file from the manifest.json of a finished run")
     for flag in ("--manifest", "--out"):
         r.add_argument(flag, type=Path, required=True)
     for flag in ("--exp", "--label", "--task", "--run", "--kernel", "--commit"):
         r.add_argument(flag, required=True)
     r.add_argument("--minutes", type=float, required=True)
+    r.add_argument("--telemetry", type=Path, help="telemetry.json of the kernel (training/telemetry.py), merged into the result")
     sub.choices["kaggle"].add_argument("--dir", type=Path, required=True)
     sub.choices["kaggle"].add_argument("--owner", required=True)
     sub.choices["colab"].add_argument("--out", type=Path, required=True)
@@ -230,12 +300,14 @@ def main(argv: list[str] | None = None) -> int:
         doc = result_from_manifest(json.loads(a.manifest.read_text(encoding="utf-8")), exp=a.exp, label=a.label, task=a.task, run=a.run,
                                    now=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), kernel=a.kernel, minutes=a.minutes,
                                    commit=a.commit)
+        if a.telemetry and a.telemetry.exists():
+            doc["gpu_run"]["telemetry"] = json.loads(a.telemetry.read_text(encoding="utf-8"))
         a.out.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
-        print(json.dumps(doc["gpu_run"], indent=1))
+        print(json.dumps({k: v for k, v in doc["gpu_run"].items() if k != "telemetry"}, indent=1))
         return 0
     if a.cmd == "kaggle":
         print(write_kaggle(a.dir, a.owner, a.repo, a.commit, a.task, a.base, a.variant, a.epochs, a.sweep, a.budget, a.batch, a.grad_accum,
-                           a.trainer, moe))
+                           a.trainer, moe, json.loads(a.lane2) if a.lane2 else None))
     else:
         print(write_colab_notebook(a.out, a.repo, a.commit, a.task, a.base, a.variant, a.epochs, a.sweep, a.budget, a.batch, a.grad_accum, a.trainer, moe))
     return 0

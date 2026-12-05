@@ -68,6 +68,11 @@ def kernel_of(task: str, results: Path = RESULTS) -> dict | None:
     return {"file": name, "kernel": d["gpu_run"]["kernel"], "gpu_run": d["gpu_run"], "workflow_run": d.get("workflow_run"), "code_commit": d.get("code_commit")}
 
 
+def weights_folder(task: str, work: Path) -> Path:
+    """The folder of a kernel output that holds this task's manifest and weights: a task named "<task>-lane2" is the second training of a two-lane kernel (lane2/)."""
+    return work / "lane2" if task.endswith("-lane2") else work
+
+
 def fetch(kernel: str, folder: Path) -> dict:
     """`kaggle kernels output`; the answer of the CLI is recorded, the credentials are not (they live in KAGGLE_* of the environment)."""
     if not re.match(r"^[A-Za-z0-9_-]+/[A-Za-z0-9._-]+$", kernel):
@@ -93,6 +98,8 @@ def weights_of(folder: Path) -> tuple[str | None, Path | None]:
     if (moe / "micromoe.safetensors").is_file() and (moe / "micromoe_config.json").is_file():
         return "micromoe", moe
     for cfg in sorted(folder.rglob("adapter_config.json")):
+        if "lane2" in cfg.relative_to(folder).parts and folder.name != "lane2":
+            continue  # the second lane of a two-lane kernel belongs to its own task
         if (cfg.parent / "adapter_model.safetensors").is_file():
             return "lora", cfg.parent
     return None, None
@@ -281,19 +288,20 @@ def main(argv: list[str] | None = None) -> int:
     if not fetched["ok"]:
         report, answers, error = {"ok": False, "kind": None, "checks": [check("fetch", "fail", fetched["stderr_tail"] or "nothing came back")]}, None, "nothing fetched"
     else:
-        report = verify(a.work, source)
+        folder = weights_folder(a.task, a.work)
+        report = verify(folder, source)
         answers, error = None, None
         if not report["ok"]:
             error = "verification failed; no inference on files that did not pass"
         elif not a.no_inference:
             try:
-                answers = answer_all(a.work, report, a.device, a.free_new)
+                answers = answer_all(folder, report, a.device, a.free_new)
             except Exception as exc:  # noqa: BLE001  (the reason is the result)
                 error = f"{type(exc).__name__}: {str(exc)[:300]}"
-        report["files"] = inventory(a.work)
+        report["files"] = inventory(folder)
         if a.keep and report["ok"]:
-            shutil.copytree(a.work / report["weights_dir"], a.keep / report["weights_dir"], dirs_exist_ok=True)
-            shutil.copy2(a.work / "manifest.json", a.keep / "manifest.json")
+            shutil.copytree(folder / report["weights_dir"], a.keep / report["weights_dir"], dirs_exist_ok=True)
+            shutil.copy2(folder / "manifest.json", a.keep / "manifest.json")
     a.out.mkdir(parents=True, exist_ok=True)
     doc = result_file(exp=a.exp, label=a.label, run=a.run, task=a.own_task or a.task, commit=os.environ.get("GITHUB_SHA"), source=source, fetched=fetched,
                       report=report, answers=answers, inference_error=error, now=now)

@@ -377,8 +377,7 @@
    "est_gpu_minutes": 90,
    "worker_ready": true,
    "providers": [
-    "kaggle",
-    "colab"
+    "kaggle"
    ],
    "needs": {
     "vram_gb": 14
@@ -398,9 +397,21 @@
      "rank": 16,
      "layers": "even",
      "lr": 0.001
+    },
+    "lane2": {
+     "label": "micromoe-full-0.5b",
+     "trainer": "micromoe",
+     "moe": {
+      "kind": "full",
+      "experts": 4,
+      "topk": 2,
+      "rank": 16,
+      "layers": "last:8",
+      "lr": 5e-05
+     }
     }
    },
-   "note": "4 experts, top-2, expert deltas rank 16 on every second MLP of the 0.5B; same data, prompt and dev-set decision as the LoRA runs; compare with T-205 (dense LoRA at 0.5B), never with a 1.5B result",
+   "note": "4 experts, top-2, expert deltas rank 16 on every second MLP of the 0.5B; same data, prompt and dev-set decision as the LoRA runs; compare with T-205 (dense LoRA at 0.5B), never with a 1.5B result Lane 2 (second T4 of the same kernel) trains the full-expert MicroMoE of T-306: delta and full experts for the quota of one pilot.",
    "depends_on": [
     "T-304-micromoe-selftest"
    ]
@@ -416,7 +427,7 @@
    ],
    "max_attempts": 2,
    "max_minutes": 240,
-   "est_gpu_minutes": 150,
+   "est_gpu_minutes": 120,
    "worker_ready": true,
    "providers": [
     "kaggle"
@@ -429,7 +440,7 @@
     "base": "Qwen/Qwen2.5-0.5B-Instruct",
     "trainer": "micromoe",
     "epochs": 3,
-    "budget": 150,
+    "budget": 120,
     "batch": 8,
     "accum": 2,
     "moe": {
@@ -617,7 +628,8 @@
      "lr": 5e-05
     }
    },
-   "note": "sparse upcycling: the last 8 MLPs become 4 full experts each (copies of the dense MLP), top-2; compare with T-301 and T-205"
+   "note": "sparse upcycling: the last 8 MLPs become 4 full experts each (copies of the dense MLP), top-2; compare with T-301 and T-205",
+   "disabled": "runs as lane 2 of T-301-micromoe-upcycling (second T4 of the same kernel); its result file is task T-301-micromoe-upcycling-lane2"
   },
   {
    "kind": "gpu_train",
@@ -647,9 +659,14 @@
     "sweep": "rank=16;lr=2e-4",
     "budget": 60,
     "batch": 8,
-    "accum": 2
+    "accum": 2,
+    "lane2": {
+     "label": "rslora-0.5b",
+     "variant": "rslora",
+     "sweep": "rank=16;lr=2e-4"
+    }
    },
-   "note": "dense reference for the MicroMoE runs: same 0.5B, same data, same decision Priority raised on 04.12.2026: the first GPU run is the 0.5B dense reference every MicroMoE result is compared with (small budget, 60 minutes of training), before the 1.5B LoRA family."
+   "note": "dense reference for the MicroMoE runs: same 0.5B, same data, same decision Priority raised on 04.12.2026: the first GPU run is the 0.5B dense reference every MicroMoE result is compared with (small budget, 60 minutes of training), before the 1.5B LoRA family. Since 05.12.2026 a second training runs on the second T4 of the same kernel (lane 2: rsLoRA, same data, same budget): two dense references for the quota of one. The kernel starts lane 2 only when nvidia-smi lists two GPUs."
   },
   {
    "id": "T-107-runtime-control-qwen2.5-1.5b-next",
@@ -1275,12 +1292,12 @@
    "max_attempts": 2,
    "max_minutes": 90,
    "depends_on": [
-    "T-306-micromoe-full-0.5b"
+    "T-301-micromoe-upcycling"
    ],
    "params": {
     "label": "import-micromoe-full-0.5b",
     "tool": "model-import",
-    "source": "T-306-micromoe-full-0.5b"
+    "source": "T-301-micromoe-upcycling-lane2"
    },
    "note": "model import of the first trained MicroMoE with full experts (see T-333)."
   },
@@ -1295,13 +1312,13 @@
    "max_attempts": 2,
    "max_minutes": 140,
    "depends_on": [
-    "T-306-micromoe-full-0.5b",
+    "T-301-micromoe-upcycling",
     "T-335-import-t306"
    ],
    "params": {
     "label": "micromoe-full-0.5b",
     "tool": "model-export",
-    "source": "T-306-micromoe-full-0.5b",
+    "source": "T-301-micromoe-upcycling-lane2",
     "quant": [
      "q8_0",
      "q4_k_m",
@@ -1523,13 +1540,13 @@
    "max_attempts": 2,
    "max_minutes": 140,
    "depends_on": [
-    "T-306-micromoe-full-0.5b",
+    "T-301-micromoe-upcycling",
     "T-335-import-t306"
    ],
    "params": {
     "label": "ablate-micromoe-full-0.5b",
     "tool": "model-ablate",
-    "source": "T-306-micromoe-full-0.5b"
+    "source": "T-301-micromoe-upcycling-lane2"
    },
    "note": "the same ablations for the full-expert MicroMoE"
   },
@@ -1667,6 +1684,58 @@
     "data": "data/devset_c2_v2.json"
    },
    "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. Speed reference (candidate runtime): 40 per cent on the route decision before any training; the document questions show whether reading is better or worse."
+  },
+  {
+   "kind": "gpu_train",
+   "max_attempts": 2,
+   "est_gpu_minutes": 90,
+   "worker_ready": true,
+   "providers": [
+    "kaggle"
+   ],
+   "needs": {
+    "vram_gb": 14
+   },
+   "depends_on": [
+    "T-301-micromoe-upcycling"
+   ],
+   "id": "T-355-micromoe-top1-rank32-0.5b",
+   "exp": "EXP-010",
+   "priority": 2,
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_minutes": 150,
+   "params": {
+    "label": "micromoe-delta-top1-0.5b",
+    "base": "Qwen/Qwen2.5-0.5B-Instruct",
+    "trainer": "micromoe",
+    "epochs": 3,
+    "budget": 90,
+    "batch": 8,
+    "accum": 2,
+    "moe": {
+     "kind": "delta",
+     "experts": 4,
+     "topk": 1,
+     "rank": 16,
+     "layers": "even",
+     "lr": 0.001
+    },
+    "lane2": {
+     "label": "micromoe-delta-rank32-0.5b",
+     "trainer": "micromoe",
+     "moe": {
+      "kind": "delta",
+      "experts": 4,
+      "topk": 2,
+      "rank": 32,
+      "layers": "even",
+      "lr": 0.001
+     }
+    }
+   },
+   "note": "after T-301 has shown that delta experts learn: top-1 against top-2 (lane 1) and rank 32 against rank 16 (lane 2) in one kernel on both T4s, 90 minutes each. Numbers only; weights stay in the kernel output."
   }
  ]
 }

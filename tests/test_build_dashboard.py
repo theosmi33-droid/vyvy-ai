@@ -87,3 +87,13 @@ def test_ablation_rows_show_every_variant_with_its_interval():
                                                                       "random_top2": {"accuracy": 0.3, "n": 80, "interval_95": [0.21, 0.41]}}})
     p = page([ab])
     assert "Routing-Ablation" in p and "random_top2" in p and "30,0 %" in p and "49,0 % bis 70,0 %" in p
+
+
+def test_gpu_telemetry_is_shown_per_gpu_and_a_run_without_it_says_not_measured():
+    t = {"devices_listed": 2, "per_gpu": {"0": {"util_gpu": {"mean": 91.0, "max": 100.0}, "idle_share": 0.05, "memory_used_mb": {"mean": 5000.0, "max": 9000.0}},
+                                         "1": {"util_gpu": {"mean": 2.0, "max": 10.0}, "idle_share": 0.9, "memory_used_mb": {"mean": 10.0, "max": 300.0}}}}
+    with_t = result(label="a", gpu_run={"telemetry": t, "wall_minutes": 60.0, "train_sentences": 1000, "epochs": 3})
+    without = result(label="b", gpu_run={"wall_minutes": 30.0})
+    p = page([with_t, without])
+    assert "GPU 0: 91,0 %" in p and "GPU 1: 2,0 %" in p and "90%" in p and "9000 MB" in p and "50,0" in p
+    assert "GPU-Auslastung der Trainingsläufe" in p

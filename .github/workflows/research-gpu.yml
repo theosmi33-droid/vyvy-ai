@@ -75,6 +75,10 @@ on:
       teacher_per_intent:
         type: string
         default: "40"
+      lane2:
+        description: "JSON of a second training for the second T4 of the same kernel (empty = none); the kernel starts it only when nvidia-smi lists two GPUs"
+        type: string
+        default: ""
       attempt:
         type: string
         default: "1"
@@ -114,6 +118,7 @@ jobs:
       MOE_LR: ${{ inputs.moe_lr }}
       TEACHER: ${{ inputs.teacher }}
       TEACHER_PER_INTENT: ${{ inputs.teacher_per_intent }}
+      LANE2: ${{ inputs.lane2 }}
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
       KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
       KAGGLE_EXTERNAL_GPU_MIN: ${{ vars.KAGGLE_EXTERNAL_GPU_MIN }}
@@ -141,6 +146,7 @@ jobs:
           [[ -z "$TEACHER" || "$TEACHER" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || { echo "invalid teacher" >&2; exit 1; }
           [[ "$TEACHER_PER_INTENT" =~ ^[0-9]{1,3}$ ]] || { echo "invalid teacher sentence count" >&2; exit 1; }
           [[ "$EPOCHS" =~ ^[0-9.]+$ && "$BUDGET" =~ ^[0-9.]+$ && "$BATCH" =~ ^[0-9]+$ && "$ACCUM" =~ ^[0-9]+$ ]] || { echo "invalid number" >&2; exit 1; }
+          python -c "import json, os; v = os.environ['LANE2']; assert not v or isinstance(json.loads(v), dict)" || { echo "invalid lane2" >&2; exit 1; }
           [[ "$SWEEP" =~ ^[a-z0-9=.,\;e+-]*$ ]] || { echo "invalid sweep" >&2; exit 1; }
           if python tools/research_controller.py verify --task "$TASK" --lease "$LEASE" --run-id "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"; then
             echo "held=true" >> "$GITHUB_OUTPUT"
@@ -166,11 +172,12 @@ jobs:
         if: ${{ steps.lease.outputs.held == 'true' }}
         run: |
           set -euo pipefail
+          lane=(); [ -n "$LANE2" ] && lane=(--lane2 "$LANE2")
           kid=$(python tools/research_gpu_job.py kaggle --dir job --owner "$KAGGLE_USERNAME" --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" \
                   --task "$TASK" --base "$BASE" --variant "$VARIANT" --epochs "$EPOCHS" --sweep "$SWEEP" --budget "$BUDGET" \
                   --batch "$BATCH" --grad-accum "$ACCUM" --trainer "$TRAINER" --moe-kind "$MOE_KIND" --moe-experts "$MOE_EXPERTS" \
                   --moe-topk "$MOE_TOPK" --moe-rank "$MOE_RANK" --moe-layers "$MOE_LAYERS" --moe-lr "$MOE_LR" --teacher "$TEACHER" \
-                  --teacher-per-intent "$TEACHER_PER_INTENT")
+                  --teacher-per-intent "$TEACHER_PER_INTENT" "${lane[@]}")
           echo "kernel=$kid" >> "$GITHUB_OUTPUT"
           echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
           kaggle kernels push -p job --accelerator NvidiaTeslaT4 --timeout "$(python -c "print((int(float('$BUDGET')) + 60) * 60)")"
@@ -202,8 +209,15 @@ jobs:
           test -f kout/manifest.json
           mkdir -p out
           minutes=$(python -c "import time; print(round((time.time() - $STARTED) / 60, 1))")
+          tele=(); [ -f kout/telemetry.json ] && tele=(--telemetry kout/telemetry.json)
           python tools/research_gpu_job.py result --manifest kout/manifest.json --out "out/${EXP}_${LABEL}_${GITHUB_RUN_ID}.json" --exp "$EXP" \
-            --label "$LABEL" --task "$TASK" --run "$GITHUB_RUN_ID" --kernel "$KERNEL" --commit "$GITHUB_SHA" --minutes "$minutes" | tee -a "$GITHUB_STEP_SUMMARY"
+            --label "$LABEL" --task "$TASK" --run "$GITHUB_RUN_ID" --kernel "$KERNEL" --commit "$GITHUB_SHA" --minutes "$minutes" "${tele[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          # the second lane (second T4): its own result file, task "<task>-lane2", the same kernel; tools/research_import.py reads its weights from lane2/
+          if [ -f kout/lane2/manifest.json ]; then
+            python tools/research_gpu_job.py result --manifest kout/lane2/manifest.json --out "out/${EXP}_${LABEL}-lane2_${GITHUB_RUN_ID}.json" --exp "$EXP" \
+              --label "${LABEL}-lane2" --task "${TASK}-lane2" --run "$GITHUB_RUN_ID" --kernel "$KERNEL" --commit "$GITHUB_SHA" --minutes "$minutes" "${tele[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          [ -f kout/lanes.txt ] && { echo "lanes: $(cat kout/lanes.txt)" | tee -a "$GITHUB_STEP_SUMMARY"; } || true
 
       - name: If the run failed - what the kernel left (log tail and files), written down, not assumed
         if: ${{ failure() && steps.lease.outputs.held == 'true' && steps.push.outputs.kernel != '' }}

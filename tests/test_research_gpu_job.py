@@ -108,3 +108,42 @@ def test_every_ready_gpu_task_of_the_queue_passes_the_job_checks():
         p = t["params"]
         j.check("a/b", SHA, t["id"], p["base"], p.get("variant", "lora"), p.get("epochs", 3), p.get("sweep", ""), p.get("budget", 60),
                 p.get("batch", 8), p.get("accum", 2), p.get("trainer", "lora"), p.get("moe"))
+
+
+def test_a_second_lane_runs_on_the_second_gpu_only_when_two_exist_and_writes_to_its_own_folder(tmp_path):
+    import json
+
+    import research_gpu_job as g
+
+    lane2 = {"label": "x", "trainer": "micromoe", "moe": {"kind": "full", "experts": 4, "topk": 2, "rank": 16, "layers": "last:8", "lr": 5e-05}}
+    g.write_kaggle(tmp_path, "me", "a/b", "a" * 40, "T-301-x", "Qwen/Qwen2.5-0.5B-Instruct", "lora", 3, "rank=16;lr=2e-4", 90, 8, 2, "micromoe",
+                   {"kind": "delta", "experts": 4, "topk": 2, "rank": 16, "layers": "even", "lr": 0.001}, lane2)
+    src = (tmp_path / "train.py").read_text(encoding="utf-8")
+    compile(src, "train.py", "exec")
+    assert "CUDA_VISIBLE_DEVICES=device" in src and 'gpu_count() >= 2' in src and "the second lane is not started" in src
+    line = next(x for x in src.splitlines() if x.startswith("COMMANDS2 = "))
+    cmds2 = json.loads(line.split("=", 1)[1].split("#")[0])
+    assert cmds2 and "$OUT/lane2" in cmds2[-1] and cmds2[-1][cmds2[-1].index("--kind") + 1] == "full"
+    assert "T-301-x-lane2".lower().replace("t-", "t-") in " ".join(cmds2[-1]).lower()
+
+
+def test_without_a_second_lane_the_kernel_is_as_before_and_a_broken_lane_is_refused(tmp_path):
+    import pytest
+
+    import research_gpu_job as g
+
+    g.write_kaggle(tmp_path, "me", "a/b", "a" * 40, "T-201-x", "Qwen/Qwen2.5-0.5B-Instruct", "lora", 3, "rank=16;lr=2e-4", 60, 8, 2)
+    assert "COMMANDS2 = []" in (tmp_path / "train.py").read_text(encoding="utf-8")
+    with pytest.raises(SystemExit):
+        g.write_kaggle(tmp_path, "me", "a/b", "a" * 40, "T-201-x", "Qwen/Qwen2.5-0.5B-Instruct", "lora", 3, "rank=16;lr=2e-4", 60, 8, 2,
+                       lane2={"trainer": "micromoe", "moe": {"kind": "nonsense", "experts": 4, "topk": 2, "rank": 16, "layers": "even"}})
+
+
+def test_the_gpu_worker_hands_the_lane_the_telemetry_and_the_controller_sends_it():
+    wf = (ROOT / ".github" / "workflows" / "research-gpu.yml").read_text(encoding="utf-8")
+    assert "LANE2" in wf and "kout/lane2/manifest.json" in wf and "--telemetry kout/telemetry.json" in wf and '"${TASK}-lane2"' in wf
+    import research_controller as rc
+
+    t = {"id": "T-301-x", "exp": "EXP-007", "kind": "gpu_train", "params": {"label": "l", "base": "a/b", "lane2": {"label": "m", "trainer": "micromoe"}}}
+    assert json.loads(rc.worker_inputs(t, "0" * 12)["lane2"]) == {"label": "m", "trainer": "micromoe"}
+    assert rc.worker_inputs({**t, "params": {"label": "l", "base": "a/b"}}, "0" * 12)["lane2"] == ""

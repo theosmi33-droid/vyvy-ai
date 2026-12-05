@@ -210,7 +210,8 @@ def test_the_real_queue_is_consistent():
             # a step on trained weights names the GPU task whose kernel output it reads, and waits for exactly that task
             assert t["params"]["tool"] in ("model-import", "model-export", "model-ablate", "model-base")
             if t["params"]["tool"] != "model-base":
-                assert t["params"]["source"] in ids and t["params"]["source"] in t["depends_on"]
+                src = t["params"]["source"].removesuffix("-lane2")  # a second lane of a two-GPU kernel is the result of its first lane's task
+                assert src in ids and src in t["depends_on"]
             else:
                 assert t["params"]["base"] and "source" not in t["params"]
         assert rc.worker_inputs(t, "0" * 12)["task"] == t["id"]
@@ -365,3 +366,27 @@ def test_the_model_worker_checks_the_lease_keeps_numbers_only_and_tells_the_cont
     assert "research_import.py" in wf and "research_export.py" in wf
     assert not any(w in uploaded for w in ("models", "keep", "kout", ".gguf", "safetensors"))  # weights and model files are never uploaded or committed
     assert "git add research/results research/predictions" in wf and "git add models" not in wf
+
+
+def test_a_cpu_task_and_a_gpu_task_hold_a_lease_each_and_neither_waits_for_the_other():
+    q = [task("T-100-c", 1), gpu_task("T-200-g")]
+    quota = {"used": 0, "total": 1800}
+    st, act, _ = step(q, quota=quota, loop_open=False)
+    assert act["task"] == "T-100-c" and st["active"]["task"] == "T-100-c" and not st["active_gpu"]
+    # the CPU task runs for hours: the GPU task is still dispatched at once, to the GPU worker, with its own lease
+    st2, act2, _ = step(q, state=st, quota=quota, loop_open=False, runs={st["active"]["lease"]: {"id": 1, "status": "in_progress", "conclusion": None}})
+    assert act2["do"] == "dispatch" and act2["task"] == "T-200-g" and act2["workflow"] == "research-gpu.yml"
+    assert st2["active"]["task"] == "T-100-c" and st2["active_gpu"]["task"] == "T-200-g" and st2["gpu"]["reserved"] == 100
+    # both leases held: nothing new starts and the plan says wait
+    st3, act3, _ = step(q + [task("T-101-d", 1)], state=st2, quota=quota, loop_open=False,
+                        runs={st2["active"]["lease"]: {"id": 1, "status": "in_progress", "conclusion": None}, st2["active_gpu"]["lease"]: {"id": 2, "status": "in_progress", "conclusion": None}})
+    assert act3["do"] == "wait"
+    # the GPU lease ends, the CPU one goes on: the GPU lane is free again and its reservation is released
+    st4, act4, _ = step(q, state=st3, quota=quota, loop_open=False,
+                        runs={st3["active"]["lease"]: {"id": 1, "status": "in_progress", "conclusion": None}, st3["active_gpu"]["lease"]: {"id": 2, "status": "completed", "conclusion": "failure"}})
+    assert st4["active"]["task"] == "T-100-c" and not st4["active_gpu"] and st4["gpu"]["reserved"] == 0
+
+
+def test_the_worker_check_accepts_the_lease_of_either_lane():
+    src = (ROOT / "tools" / "research_controller.py").read_text(encoding="utf-8")
+    assert "for lane in LANES" in src and 'state.get(lane) and state[lane]["task"] == args.task' in src

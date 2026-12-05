@@ -53,14 +53,15 @@ def main(argv: list[str] | None = None) -> int:
     fetched = ri.fetch(source["kernel"], a.work)
     if not fetched["ok"]:
         return finish(1, stage="fetch", reason=fetched["stderr_tail"] or "nothing came back", kernel=source["kernel"])
-    report = ri.verify(a.work, source)
+    folder = ri.weights_folder(a.task, a.work)
+    report = ri.verify(folder, source)
     if not report["ok"] or report["kind"] != "micromoe":
         return finish(1, stage="verify", reason="verification failed" if not report["ok"] else f"a {report['kind']} adapter has no routing to ablate",
                       checks={c["name"]: c["status"] for c in report["checks"]})
     import ablate
 
     try:
-        result = ablate.run(report["base"], a.work / report["weights_dir"], ROOT / "data" / "holdout_dev_c2.json", a.every)
+        result = ablate.run(report["base"], folder / report["weights_dir"], ROOT / "data" / "holdout_dev_c2.json", a.every)
     except Exception as exc:  # noqa: BLE001  (the reason is the result)
         return finish(1, stage="ablate", reason=f"{type(exc).__name__}: {str(exc)[:300]}")
     return finish(0, stage="done", **result)
