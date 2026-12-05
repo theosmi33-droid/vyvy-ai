@@ -1,0 +1,51 @@
+{
+ "experiment": "EXP-010",
+ "label": "micromoe-smoke-native",
+ "kind": "self-test of the MicroMoE code on a tiny random decoder (CPU); no language measurement",
+ "started_at": "2026-12-05T07:43:48Z",
+ "measured_at": "2026-12-05T07:43:48Z",
+ "workflow_run": "47495441883",
+ "decision": null,
+ "speed": null,
+ "torch": "2.9.1+cpu",
+ "stages": "native",
+ "complete": true,
+ "planned_checks": [
+  "delta:native"
+ ],
+ "all_passed": true,
+ "machine_memory_mb": {
+  "MemTotal": 15982,
+  "MemAvailable": 14782
+ },
+ "torch_threads": 2,
+ "checks": [
+  {
+   "kind": "delta:native",
+   "relative_difference_by_topk": {
+    "1": 2.7183813244846533e-07,
+    "2": 4.528405099790689e-07,
+    "4": 4.764132484069705e-07
+   },
+   "int8_relative_difference_top2": 0.01076,
+   "sizes": {
+    "dense_bytes": 26112,
+    "materialised_bytes": 105472,
+    "delta_bytes": 33664,
+    "experts": 4,
+    "rank": 8,
+    "delta_over_materialised": 0.3192
+   },
+   "pass": {
+    "float32_equals_pytorch": true,
+    "int8_stays_close": true
+   },
+   "check": "delta:native",
+   "seconds": 0.0,
+   "memory_mb": {
+    "VmHWM": 398,
+    "VmRSS": 398
+   }
+  }
+ ]
+}
