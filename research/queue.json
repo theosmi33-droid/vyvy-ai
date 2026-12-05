@@ -1396,7 +1396,8 @@
     "tool": "office-qa",
     "data": "data/devset_c2_v2.json"
    },
-   "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. The base of the MicroMoE pilot: what a trained 0.5B has to beat."
+   "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. The base of the MicroMoE pilot: what a trained 0.5B has to beat.",
+   "disabled": "first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x"
   },
   {
    "id": "T-341-office-qa-qwen2.5-1.5b-q6k",
@@ -1421,7 +1422,8 @@
     "tool": "office-qa",
     "data": "data/devset_c2_v2.json"
    },
-   "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. Product base of the loop."
+   "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. Product base of the loop.",
+   "disabled": "first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x"
   },
   {
    "id": "T-342-office-qa-ministral-iq4xs",
@@ -1446,7 +1448,8 @@
     "tool": "office-qa",
     "data": "data/devset_c2_v2.json"
    },
-   "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. Quality reference of the route decision (candidate runtime), 20 cases to stay inside the time limit."
+   "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. Quality reference of the route decision (candidate runtime), 20 cases to stay inside the time limit.",
+   "disabled": "first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x"
   },
   {
    "id": "T-343-office-qa-qwen3.5-0.8b-q4km",
@@ -1471,7 +1474,8 @@
     "tool": "office-qa",
     "data": "data/devset_c2_v2.json"
    },
-   "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. Speed reference (candidate runtime): 40 per cent on the route decision before any training; the document questions show whether reading is better or worse."
+   "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. Speed reference (candidate runtime): 40 per cent on the route decision before any training; the document questions show whether reading is better or worse.",
+   "disabled": "first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x"
   },
   {
    "id": "T-344-micromoe-smoke-ablate",
@@ -1563,6 +1567,106 @@
     "tool": "micromoe-smoke-native"
    },
    "note": "the numpy specification of the native delta layer (vsae/runtime/delta_moe.py) against the PyTorch module on the same weights: equal for top-1, top-2 and all experts, int8 shared matrices and factors close, byte counts of dense, materialised and delta layouts. The reference the native runtime is built against; no speed claim."
+  },
+  {
+   "id": "T-350-office-qa-qwen2.5-0.5b-q8",
+   "exp": "EXP-101",
+   "priority": 3,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 150,
+   "params": {
+    "label": "qa-qwen0.5b",
+    "repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+    "files": [
+     "qwen2.5-0.5b-instruct-q8_0.gguf"
+    ],
+    "bench": false,
+    "sample": 30,
+    "threads": 4,
+    "runtime": "pinned",
+    "tool": "office-qa",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. The base of the MicroMoE pilot: what a trained 0.5B has to beat."
+  },
+  {
+   "id": "T-351-office-qa-qwen2.5-1.5b-q6k",
+   "exp": "EXP-101",
+   "priority": 3,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen2.5-1.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 150,
+   "params": {
+    "label": "qa-qwen1.5b",
+    "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "files": [
+     "qwen2.5-1.5b-instruct-q6_k.gguf"
+    ],
+    "bench": false,
+    "sample": 30,
+    "threads": 4,
+    "runtime": "pinned",
+    "tool": "office-qa",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. Product base of the loop."
+  },
+  {
+   "id": "T-352-office-qa-ministral-iq4xs",
+   "exp": "EXP-101",
+   "priority": 3,
+   "kind": "cpu_bench",
+   "models": [
+    "mistral-ministral"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 150,
+   "params": {
+    "label": "qa-ministral",
+    "repo": "bartowski/mistralai_Ministral-3-3B-Instruct-2512-GGUF",
+    "files": [
+     "mistralai_Ministral-3-3B-Instruct-2512-IQ4_XS.gguf"
+    ],
+    "bench": false,
+    "sample": 20,
+    "threads": 4,
+    "runtime": "next",
+    "tool": "office-qa",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. Quality reference of the route decision (candidate runtime), 20 cases to stay inside the time limit."
+  },
+  {
+   "id": "T-353-office-qa-qwen3.5-0.8b-q4km",
+   "exp": "EXP-101",
+   "priority": 3,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen3.5-0.8b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 150,
+   "params": {
+    "label": "qa-qwen3.5-0.8b",
+    "repo": "unsloth/Qwen3.5-0.8B-GGUF",
+    "files": [
+     "Qwen3.5-0.8B-Q4_K_M.gguf"
+    ],
+    "bench": false,
+    "sample": 30,
+    "threads": 4,
+    "runtime": "next",
+    "tool": "office-qa",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. Speed reference (candidate runtime): 40 per cent on the route decision before any training; the document questions show whether reading is better or worse."
   }
  ]
 }

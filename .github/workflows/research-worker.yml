@@ -269,6 +269,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$RUNTIME" = next ]; then pip install -q -r research/requirements-runtime-next.txt; else pip install -q -r requirements.txt; fi
+          pip install -q pypdf==6.1.3 numpy
           mkdir -p out logs models
           IFS=',' read -ra LIST <<< "$FILES"
           for f in "${LIST[@]}"; do
