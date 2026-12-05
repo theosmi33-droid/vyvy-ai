@@ -61,6 +61,7 @@ def run_config(model_path: str, threads: int, draft: tuple[int, int] | None, ite
 
     kw = {}
     if draft:
+        kw["logits_all"] = True  # llama-cpp-python writes the logits of every drafted token into scores: without it the first drafted step failed (run 47509752152: could not broadcast into shape (0,))
         from llama_cpp.llama_speculative import LlamaPromptLookupDecoding
 
         kw["draft_model"] = LlamaPromptLookupDecoding(max_ngram_size=draft[0], num_pred_tokens=draft[1])

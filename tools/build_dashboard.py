@@ -270,6 +270,24 @@ def sections(state: dict, queue: dict, results: list[dict]) -> list[tuple[str, s
             answers.append([esc(r["label"]), "-", "-", f'<span class="bad">{esc(mi["inference_error"])}</span>'])
     out.append(("Letzte Modellantworten auf die ausgedachten Fragen", "Wörtlich aus dem Lauf; Fragen aus research/preview/questions_de.json (keine Kundendaten).",
                 table(["Modell", "Frage", "Entscheidung", "Freie Antwort"], answers)))
+    try:
+        sys.path.insert(0, str(ROOT / "tools"))
+        import idle_audit
+
+        a = idle_audit.audit(state, queue)
+        q = a["quota"]
+        res_rows = [[esc(r["resource"]), f'<span class="{"bad" if r["state"].startswith(("STALE", "UNKNOWN")) else ""}">{esc(r["state"])}</span>', esc(r["why"]), esc(r.get("checked") or NA),
+                     na_or(num(r.get("free_min"), digits=0))] for r in a["resources"]]
+        wait_rows = [[esc(x["task"]), esc(x["lane"]), esc(x["state"]), esc(x["reason"]), esc(x["attempts"])] for lane in ("gpu", "cpu") for x in a["waiting"][lane]["rows"]]
+        idle_html = (table(["Ressource", "Zustand", "Grund", "Zuletzt gelesen", "Freie Minuten"], res_rows, {4})
+                     + table(["Aufgabe", "Bahn", "Zustand", "Grund", "Versuche"], wait_rows, {4})
+                     + table(["Messwert", "Wert"], [["Alter des letzten Heartbeats (min)", na_or(num(a["heartbeat_age_min"]))], ["Nächste Aufgabe laut Controller", esc(a["next_task"] or "keine")],
+                                                   ["GPU-Minuten dieser Woche verbraucht", na_or(num(q.get("used"), digits=0))], ["GPU-Woche gesamt", na_or(num(q.get("total"), digits=0))],
+                                                   ["Wochenerneuerung", esc(q.get("refresh") or NA)], ["Produktive GPU-Minuten", NA], ["Verlorene GPU-Minuten", NA], ["Vermeidbare Leerlaufminuten", NA]], {1}))
+        out.append(("Leerlaufkontrolle", f"Stand {a['now']}, Heartbeat {a['heartbeat_state']}. Gelesen aus dem Zustand des Controllers, nicht aus Kaggle selbst: ein Wert ohne Quelle bleibt „{NA}“. "
+                    "Die Aufteilung in produktive und verlorene GPU-Minuten wird nicht geführt, weil der Zustand keine Minuten je Lauf hält.", idle_html))
+    except Exception as exc:  # noqa: BLE001  (a report never stops the controller)
+        out.append(("Leerlaufkontrolle", f"nicht erzeugt: {type(exc).__name__}: {exc}", ""))
     counts: dict[str, int] = {}
     for t in queue.get("tasks", []):
         s = (state.get("tasks", {}).get(t["id"]) or {}).get("status", "pending")

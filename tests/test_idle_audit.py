@@ -1,0 +1,70 @@
+"""Leerlaufkontrolle: jeder Zustand hat einen Namen und einen Grund; Unbekanntes bleibt unbekannt."""
+
+import datetime as dt
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+
+import idle_audit  # noqa: E402
+
+NOW = dt.datetime(2026, 12, 5, 12, 0, tzinfo=dt.timezone.utc)
+
+
+def queue(*tasks):
+    return {"tasks": [{"kind": "cpu_bench", "priority": 1, **t} for t in tasks]}
+
+
+def state(**kw):
+    base = {"tasks": {}, "tasks_blocked": {}, "active": None, "active_gpu": None, "last_heartbeat": "2026-12-05T11:50:00Z",
+            "resources": {"kaggle": {"available": "yes", "free_min": 300, "checked": "x"}, "github-actions": {"available": "yes"}, "colab": {"available": "unknown"}}, "gpu": {}}
+    base.update(kw)
+    return base
+
+
+def by(a, name):
+    return next(r for r in a["resources"] if r["resource"].startswith(name))
+
+
+def test_idle_with_eligible_work_is_named():
+    a = idle_audit.audit(state(), queue({"id": "T-1"}), NOW)
+    assert by(a, "GitHub")["state"] == "IDLE_WITH_ELIGIBLE_WORK"
+
+
+def test_running_lease_is_running():
+    a = idle_audit.audit(state(active={"task": "T-1", "lease": "ab"}), queue({"id": "T-1"}), NOW)
+    assert by(a, "GitHub")["state"] == "RUNNING"
+
+
+def test_old_lease_is_stale():
+    a = idle_audit.audit(state(active={"task": "T-1", "lease": "ab", "since": "2026-12-03T00:00:00Z"}), queue({"id": "T-1"}), NOW)
+    assert by(a, "GitHub")["state"] == "STALE_LEASE"
+
+
+def test_dependency_and_backoff_and_locks_are_not_eligible():
+    q = queue({"id": "T-1"}, {"id": "T-2", "depends_on": ["T-1"]}, {"id": "T-3"})
+    s = state(tasks={"T-3": {"status": "locked", "not_before": "2026-12-06T00:00:00Z", "failure_class": "step_failed"}})
+    a = idle_audit.audit(s, q, NOW)
+    rows = {x["task"]: x for x in a["waiting"]["cpu"]["rows"]}
+    assert rows["T-2"]["state"] == "WAITING_FOR_DEPENDENCY"
+    assert rows["T-3"]["state"] == "STOPPED"
+    assert rows["T-1"]["state"] == "IDLE_WITH_ELIGIBLE_WORK"
+
+
+def test_gpu_lane_with_taken_slots_waits_for_gpu_and_unknown_stays_unknown():
+    g = {"id": "G", "kind": "gpu_train"}
+    s = state(resources={"kaggle": {"available": "busy"}, "github-actions": {"available": "yes"}, "colab": {}})
+    assert by(idle_audit.audit(s, queue(g), NOW), "Kaggle")["state"] == "WAITING_FOR_GPU"
+    s = state(resources={"kaggle": {}, "github-actions": {"available": "yes"}, "colab": {}})
+    assert by(idle_audit.audit(s, queue(g), NOW), "Kaggle")["state"] == "UNKNOWN"
+    assert by(idle_audit.audit(s, queue(g), NOW), "Colab")["state"] == "UNKNOWN"
+
+
+def test_old_heartbeat_is_reported():
+    a = idle_audit.audit(state(last_heartbeat="2026-12-05T09:00:00Z"), queue({"id": "T-1"}), NOW)
+    assert a["heartbeat_state"] == "WAITING_FOR_HEARTBEAT" and a["heartbeat_age_min"] == 180.0
+
+
+def test_the_controller_calls_itself_again_for_an_idle_lane():
+    body = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "research-controller.yml").read_text(encoding="utf-8")
+    assert "idle_audit.py --eligible" in body and "gh workflow run research-controller.yml" in body

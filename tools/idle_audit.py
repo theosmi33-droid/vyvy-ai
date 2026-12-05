@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Idle audit: why does each resource work or not work right now?
+
+Reads only `research/state.json` and `research/queue.json` (what the controller wrote at its last heartbeat) and names one state per resource:
+
+RUNNING, WAITING_FOR_QUOTA, WAITING_FOR_GPU (the account's batch slots are taken), WAITING_FOR_DEPENDENCY, WAITING_FOR_HEARTBEAT, STALE_LEASE,
+IDLE_WITH_ELIGIBLE_WORK (a task could start and has not), IDLE_NO_ELIGIBLE_WORK (everything left is locked, blocked or finished), UNKNOWN.
+
+A value the state does not hold stays UNKNOWN; nothing here is measured on Kaggle itself. The age of the heartbeat says how old the picture is.
+
+    python tools/idle_audit.py              # text report
+    python tools/idle_audit.py --eligible   # exit 0 when a lane is idle although a task could start (the controller then calls itself again)
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HEARTBEAT_STALE_MIN = 45  # the collect job wakes the controller about every 16 minutes; three missed beats is stale
+LEASE_STALE_MIN = 24 * 60  # no kernel of this controller runs longer than a Kaggle session (12 h) plus margin
+
+OPEN = ("pending", "retry", "blocked", "queued")
+
+
+def parse(ts: str | None) -> dt.datetime | None:
+    if not ts:
+        return None
+    try:
+        return dt.datetime.fromisoformat(ts.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def minutes_since(ts: str | None, now: dt.datetime) -> float | None:
+    t = parse(ts)
+    return None if t is None else round((now - t).total_seconds() / 60, 1)
+
+
+def lane_of(kind: str) -> str:
+    return "gpu" if kind.startswith("gpu") else "cpu"
+
+
+def task_status(state: dict, task_id: str) -> str:
+    return (state.get("tasks", {}).get(task_id) or {}).get("status", "pending")
+
+
+def waiting_reason(task: dict, state: dict, queue_ids: set[str], now: dt.datetime) -> tuple[str, str]:
+    """(state name, reason) of one open task."""
+    entry = state.get("tasks", {}).get(task["id"]) or {}
+    blocked = (state.get("tasks_blocked") or {}).get(task["id"])
+    for dep in task.get("depends_on") or []:
+        if dep in queue_ids and task_status(state, dep) != "completed":
+            return "WAITING_FOR_DEPENDENCY", f"wartet auf {dep} ({task_status(state, dep)})"
+    until = parse(entry.get("not_before"))
+    if until and until > now:
+        return "WAITING_FOR_HEARTBEAT" if entry.get("status") == "retry" else "STOPPED", f"Sperre bis {entry['not_before']} ({entry.get('failure_class') or entry.get('status')})"
+    if blocked:
+        low = blocked.lower()
+        if "quota" in low or "min free" in low:
+            return "WAITING_FOR_QUOTA", blocked
+        if "kernel of the account" in low:
+            return "WAITING_FOR_GPU", blocked
+        return "WAITING_FOR_DEPENDENCY" if "depend" in low else "UNKNOWN", blocked
+    return "IDLE_WITH_ELIGIBLE_WORK", "zulässig und nicht gestartet"
+
+
+def audit(state: dict, queue: dict, now: dt.datetime | None = None) -> dict:
+    now = now or dt.datetime.now(dt.timezone.utc)
+    tasks = [t for t in queue.get("tasks", []) if not t.get("disabled") and not t.get("selftest")]
+    queue_ids = {t["id"] for t in queue.get("tasks", [])}
+    heartbeat_age = minutes_since(state.get("last_heartbeat"), now)
+    waiting: dict[str, dict] = {}
+    open_tasks = [t for t in tasks if task_status(state, t["id"]) in OPEN or task_status(state, t["id"]) == "locked"]
+    rows = []
+    for t in open_tasks:
+        name, why = waiting_reason(t, state, queue_ids, now)
+        entry = state.get("tasks", {}).get(t["id"]) or {}
+        rows.append({"task": t["id"], "lane": lane_of(t["kind"]), "priority": t.get("priority", 9), "state": name, "reason": why, "attempts": entry.get("attempts", 0)})
+    rows.sort(key=lambda r: (r["priority"], r["task"]))
+    for lane in ("gpu", "cpu"):
+        waiting[lane] = {"rows": [r for r in rows if r["lane"] == lane]}
+    active = {"cpu": state.get("active"), "gpu": state.get("active_gpu")}
+    out: dict = {"now": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "heartbeat_age_min": heartbeat_age,
+                 "heartbeat_state": "UNKNOWN" if heartbeat_age is None else ("WAITING_FOR_HEARTBEAT" if heartbeat_age > HEARTBEAT_STALE_MIN else "OK"),
+                 "resources": [], "next_task": state.get("next_task"), "quota": state.get("gpu") or {}}
+    res = state.get("resources") or {}
+    for lane, label, key in (("gpu", "Kaggle GPU (zwei T4 je Sitzung)", "kaggle"), ("cpu", "GitHub-Runner (CPU)", "github-actions")):
+        lease = active[lane]
+        r = res.get(key) or {}
+        eligible = [x for x in waiting[lane]["rows"] if x["state"] == "IDLE_WITH_ELIGIBLE_WORK"]
+        if lease:
+            age = minutes_since(lease.get("since") or lease.get("at") or lease.get("started"), now)
+            stale = age is not None and age > LEASE_STALE_MIN
+            status, why = ("STALE_LEASE", f"Lease {lease.get('lease')} seit {age} min") if stale else ("RUNNING", f"{lease.get('task')} (Lease {lease.get('lease')})")
+        elif r.get("available") == "busy":
+            status, why = "WAITING_FOR_GPU", "beide Batch-Plätze des Kontos belegt"
+        elif r.get("available") == "no quota":
+            status, why = "WAITING_FOR_QUOTA", "Wochenkontingent aufgebraucht"
+        elif r.get("available") in (None, "unknown"):
+            status, why = "UNKNOWN", "Verfügbarkeit nicht gelesen"
+        elif eligible:
+            status, why = "IDLE_WITH_ELIGIBLE_WORK", f"{len(eligible)} zulässig, nächste {eligible[0]['task']}"
+        elif waiting[lane]["rows"]:
+            counts: dict[str, int] = {}
+            for x in waiting[lane]["rows"]:
+                counts[x["state"]] = counts.get(x["state"], 0) + 1
+            status, why = "IDLE_NO_ELIGIBLE_WORK", ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
+        else:
+            status, why = "IDLE_NO_ELIGIBLE_WORK", "Warteschlange leer"
+        out["resources"].append({"resource": label, "state": status, "why": why, "checked": r.get("checked"), "free_min": r.get("free_min")})
+    colab = res.get("colab") or {}
+    out["resources"].append({"resource": "Colab (nur interaktiv)", "state": "UNKNOWN", "why": "kein Zugriff aus der Automatik; eine Person startet das Notizbuch", "checked": colab.get("checked"), "free_min": None})
+    out["waiting"] = waiting
+    return out
+
+
+def text(a: dict) -> str:
+    lines = [f"Stand {a['now']}; letzter Heartbeat vor {a['heartbeat_age_min']} min ({a['heartbeat_state']})"]
+    for r in a["resources"]:
+        lines.append(f"  {r['resource']}: {r['state']} - {r['why']}")
+    for lane in ("gpu", "cpu"):
+        for x in a["waiting"][lane]["rows"]:
+            lines.append(f"    [{lane}] {x['task']}: {x['state']} - {x['reason']}")
+    return "\n".join(lines)
+
+
+def main() -> int:
+    state = json.loads((ROOT / "research" / "state.json").read_text(encoding="utf-8"))
+    queue = json.loads((ROOT / "research" / "queue.json").read_text(encoding="utf-8"))
+    a = audit(state, queue)
+    if "--eligible" in sys.argv[1:]:
+        return 0 if any(r["state"] == "IDLE_WITH_ELIGIBLE_WORK" for r in a["resources"]) else 1
+    print(text(a))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

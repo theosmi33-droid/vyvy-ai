@@ -98,3 +98,15 @@ jobs:
           [[ "$wf" =~ ^research-(worker|gpu|model)\.yml$ ]] || { echo "unexpected workflow $wf" >&2; exit 1; }
           gh workflow run "$wf" --repo "$GITHUB_REPOSITORY" --ref main "${flags[@]}"
           echo "Worker dispatched for $(python -c "import json; print(json.load(open('plan.json'))['action']['task'])")." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fill the other lane (the heartbeat is a restart, not the only way on)
+        if: ${{ steps.plan.outputs.do == 'dispatch' && steps.commit.outputs.pushed == 'true' }}
+        run: |
+          set -euo pipefail
+          # One step starts one task. When the other lane (CPU or GPU) is idle although a task could start there, this workflow calls itself once more;
+          # the concurrency group runs it after this one, and it ends without a call when no lane is idle with eligible work.
+          python tools/idle_audit.py | tee -a "$GITHUB_STEP_SUMMARY"
+          if python tools/idle_audit.py --eligible; then
+            gh workflow run research-controller.yml --repo "$GITHUB_REPOSITORY" --ref main
+            echo "Controller called again: a lane is idle with eligible work." >> "$GITHUB_STEP_SUMMARY"
+          fi

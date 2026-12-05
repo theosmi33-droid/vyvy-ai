@@ -2043,7 +2043,8 @@
     "tool": "spec-decode",
     "data": "data/devset_c2_v2.json"
    },
-   "note": "VQ4-004 first measurement: n-gram prompt-lookup drafts against plain greedy decoding on German invoice questions: time to first token, decode and overall tokens per second, share of answers identical to plain decoding. The base of the MicroMoE pilot."
+   "note": "VQ4-004 first measurement: n-gram prompt-lookup drafts against plain greedy decoding on German invoice questions: time to first token, decode and overall tokens per second, share of answers identical to plain decoding. The base of the MicroMoE pilot.",
+   "disabled": "first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385"
   },
   {
    "id": "T-383-spec-decode-qwen2.5-1.5b-q6k",
@@ -2068,7 +2069,58 @@
     "tool": "spec-decode",
     "data": "data/devset_c2_v2.json"
    },
-   "note": "VQ4-004 for the product base of the 4GB class."
+   "note": "VQ4-004 for the product base of the 4GB class.",
+   "disabled": "first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385"
+  },
+  {
+   "id": "T-384-spec-decode-qwen2.5-0.5b-q8",
+   "exp": "EXP-123",
+   "priority": 2,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 120,
+   "params": {
+    "label": "spec-qwen0.5b",
+    "repo": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+    "files": [
+     "qwen2.5-0.5b-instruct-q8_0.gguf"
+    ],
+    "bench": false,
+    "sample": 8,
+    "threads": 4,
+    "runtime": "pinned",
+    "tool": "spec-decode",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "VQ4-004 first measurement: n-gram prompt-lookup drafts against plain greedy decoding on German invoice questions: time to first token, decode and overall tokens per second, share of answers identical to plain decoding. The base of the MicroMoE pilot. Neu aufgelegt nach Fehler im ersten Lauf (logits_all fehlte beim Entwurfsmodell)."
+  },
+  {
+   "id": "T-385-spec-decode-qwen2.5-1.5b-q6k",
+   "exp": "EXP-123",
+   "priority": 2,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen2.5-1.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 150,
+   "params": {
+    "label": "spec-qwen1.5b",
+    "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "files": [
+     "qwen2.5-1.5b-instruct-q6_k.gguf"
+    ],
+    "bench": false,
+    "sample": 8,
+    "threads": 4,
+    "runtime": "pinned",
+    "tool": "spec-decode",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "VQ4-004 for the product base of the 4GB class. Neu aufgelegt nach Fehler im ersten Lauf (logits_all fehlte beim Entwurfsmodell)."
   }
  ]
 }
