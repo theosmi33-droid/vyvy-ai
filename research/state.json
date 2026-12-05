@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 131,
+ "rev": 132,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -18,15 +18,7 @@
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
- "active": {
-  "task": "T-101-apertus-8b",
-  "lease": "f4696217ef34",
-  "kind": "cpu_bench",
-  "attempt": 4,
-  "claimed_at": "2026-12-05T16:40:50Z",
-  "expires_at": "2026-12-05T19:30:50Z",
-  "run_id": null
- },
+ "active": null,
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "completed",
@@ -175,13 +167,14 @@
    "failure_class": "step_failed"
   },
   "T-101-apertus-8b": {
-   "status": "active",
-   "attempts": 3,
-   "last_error": "run 47351472189 ended failure",
-   "run_id": "47351472189",
+   "status": "locked",
+   "attempts": 4,
+   "last_error": "run 47543435579 ended failure (step 'Measure every file on this runner, one after the other')",
+   "run_id": "47543435579",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-05T14:13:33Z"
+   "reason": "waits until 2026-12-06T16:41:56Z (locked)",
+   "not_before": "2026-12-06T16:41:56Z",
+   "failure_class": "step_failed"
   },
   "T-201-lora-reference-1.5b": {
    "status": "blocked",
@@ -1028,14 +1021,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 989.8672486666667,
+  "used": 990.9718249666668,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T16:40:50Z",
+  "checked_at": "2026-12-05T16:41:56Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-05T16:40:50Z",
- "last_heartbeat_commit": "2026-12-05T16:40:50Z",
+ "last_heartbeat": "2026-12-05T16:41:56Z",
+ "last_heartbeat_commit": "2026-12-05T16:41:56Z",
  "last_benchmark": {
   "task": "T-385-spec-decode-qwen2.5-1.5b-q6k",
   "run": "47519358112",
@@ -1048,21 +1041,21 @@
  "checksums": {
   "queue_sha256": "c7fd4afa7596a52334c90d26cde56defab2ec73ffbc9a870b921ca8e5512ad9e",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "85f06aae5e5eb00ca8bf64c7ce75538cb226c577"
+  "code_commit": "35acfdeb5a353676675f801f4ea3462ff5efc1a9"
  },
- "next_task": "T-206-lora-reference-0.5b",
+ "next_task": null,
  "resume": {
   "task": "T-101-apertus-8b",
   "reason": "claimed",
   "at": "2026-12-05T16:40:50Z"
  },
  "last_error": {
-  "task": "T-302-sequence-distillation",
-  "error": "run 47522227268 ended failure (step 'Wait for the kernel')",
+  "task": "T-101-apertus-8b",
+  "error": "run 47543435579 ended failure (step 'Measure every file on this runner, one after the other')",
   "class": "step_failed",
-  "at": "2026-12-05T13:06:33Z"
+  "at": "2026-12-05T16:41:56Z"
  },
- "retries_total": 42,
+ "retries_total": 43,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -1183,6 +1176,12 @@
    "at": "2026-12-05T12:55:26Z",
    "need": "look at the failure of T-205-lora-reference-0.5b: run 47517571238 ended failure (step 'Wait for the kernel')",
    "state": "open"
+  },
+  {
+   "task": "T-101-apertus-8b",
+   "at": "2026-12-05T16:41:56Z",
+   "need": "look at the failure of T-101-apertus-8b: run 47543435579 ended failure (step 'Measure every file on this runner, one after the other')",
+   "state": "open"
   }
  ],
  "history": [
@@ -1235,23 +1234,24 @@
   "T-340-office-qa-qwen2.5-0.5b-q8": "waits until 2026-12-06T07:56:06Z (locked)",
   "T-341-office-qa-qwen2.5-1.5b-q6k": "waits until 2026-12-06T07:56:57Z (locked)",
   "T-101-bitnet-2b": "waits until 2026-12-06T07:55:24Z (locked)",
-  "T-103-bitnet-2b-next": "waits until 2026-12-06T10:51:38Z (locked)"
+  "T-103-bitnet-2b-next": "waits until 2026-12-06T10:51:38Z (locked)",
+  "T-101-apertus-8b": "waits until 2026-12-06T16:41:56Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 110.13275133333332,
-   "checked": "2026-12-05T16:40:50Z"
+   "free_min": 109.02817503333324,
+   "checked": "2026-12-05T16:41:56Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T16:40:50Z"
+   "checked": "2026-12-05T16:41:56Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T16:40:50Z"
+   "checked": "2026-12-05T16:41:56Z"
   }
  },
  "notebooks": [],
@@ -1280,7 +1280,7 @@
     "state": "READ",
     "refresh": "2026-12-12T00:00:00",
     "gpu": {
-     "used_min": 989.9,
+     "used_min": 991.0,
      "total_min": 1800.0
     },
     "tpu": {
@@ -1339,7 +1339,7 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": false,
    "observed_running_max": 1,
-   "checked_at": "2026-12-05T16:40:50Z"
+   "checked_at": "2026-12-05T16:41:56Z"
   },
   "github": {
    "state": "READ",
@@ -1350,12 +1350,12 @@
     "research-gpu": 1
    },
    "active_total": 4,
-   "checked_at": "2026-12-05T16:40:50Z"
+   "checked_at": "2026-12-05T16:41:56Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-05T16:40:50Z"
+   "checked_at": "2026-12-05T16:41:56Z"
   }
  },
  "active_tpu": null
