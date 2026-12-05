@@ -1,0 +1,155 @@
+{
+ "experiment": "EXP-101",
+ "label": "qa-ministral-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
+ "kind": "grounded German document questions on synthetic invoices (greedy, chat template of the file, CPU runner); not the route decision, not an acceptance result",
+ "measured_at": "2026-12-05T08:29:47Z",
+ "workflow_run": "47498680292",
+ "code_commit": null,
+ "decision": null,
+ "speed": null,
+ "llama_cpp_python": "0.3.38",
+ "office_qa": {
+  "cases": 20,
+  "seed": 1,
+  "questions": 180,
+  "n": 180,
+  "strict": 150,
+  "lenient": 150,
+  "per_kind": {
+   "invoice_number": {
+    "n": 20,
+    "strict": 20,
+    "lenient": 20
+   },
+   "gross": {
+    "n": 20,
+    "strict": 20,
+    "lenient": 20
+   },
+   "net": {
+    "n": 20,
+    "strict": 20,
+    "lenient": 20
+   },
+   "vat": {
+    "n": 20,
+    "strict": 20,
+    "lenient": 20
+   },
+   "line_count": {
+    "n": 20,
+    "strict": 20,
+    "lenient": 20
+   },
+   "highest_line": {
+    "n": 20,
+    "strict": 16,
+    "lenient": 16
+   },
+   "iban": {
+    "n": 20,
+    "strict": 20,
+    "lenient": 20
+   },
+   "pieces_total": {
+    "n": 20,
+    "strict": 2,
+    "lenient": 2
+   },
+   "order_match": {
+    "n": 20,
+    "strict": 12,
+    "lenient": 12
+   }
+  },
+  "first_misses": [
+   {
+    "case": 0,
+    "kind": "pieces_total",
+    "question": "Was kosten 3 Stück Hängeregister 25 Stück zum Einzelpreis der Rechnung?",
+    "expect": "36.90",
+    "answer": "37,90 EUR"
+   },
+   {
+    "case": 1,
+    "kind": "pieces_total",
+    "question": "Was kosten 4 Stück Kopierpapier 500 Blatt zum Einzelpreis der Rechnung?",
+    "expect": "19.60",
+    "answer": "53,90 EUR"
+   },
+   {
+    "case": 1,
+    "kind": "order_match",
+    "question": "Stimmen Menge und Einzelpreis von Haftnotizen 76x76 auf der Rechnung mit der Bestellung überein? Antworte mit Ja oder Nein.",
+    "expect": "ja",
+    "answer": "Nein."
+   },
+   {
+    "case": 2,
+    "kind": "pieces_total",
+    "question": "Was kosten 5 Stück Hängeregister 25 Stück zum Einzelpreis der Rechnung?",
+    "expect": "61.50",
+    "answer": "12.30"
+   },
+   {
+    "case": 3,
+    "kind": "pieces_total",
+    "question": "Was kosten 6 Stück USB-Stick 64 GB zum Einzelpreis der Rechnung?",
+    "expect": "59.40",
+    "answer": "9,90 EUR"
+   },
+   {
+    "case": 3,
+    "kind": "order_match",
+    "question": "Stimmen Menge und Einzelpreis von Whiteboard-Marker 4er auf der Rechnung mit der Bestellung überein? Antworte mit Ja oder Nein.",
+    "expect": "ja",
+    "answer": "Nein."
+   },
+   {
+    "case": 4,
+    "kind": "pieces_total",
+    "question": "Was kosten 3 Stück Schreibtischlampe LED zum Einzelpreis der Rechnung?",
+    "expect": "103.50",
+    "answer": "83,50 EUR"
+   },
+   {
+    "case": 4,
+    "kind": "order_match",
+    "question": "Stimmen Menge und Einzelpreis von Locher 4-fach auf der Rechnung mit der Bestellung überein? Antworte mit Ja oder Nein.",
+    "expect": "ja",
+    "answer": "Nein."
+   },
+   {
+    "case": 5,
+    "kind": "pieces_total",
+    "question": "Was kosten 4 Stück Hängeregister 25 Stück zum Einzelpreis der Rechnung?",
+    "expect": "49.20",
+    "answer": "12,30 CHF"
+   },
+   {
+    "case": 6,
+    "kind": "highest_line",
+    "question": "Welche Position hat den höchsten Gesamtpreis? Nenne die Bezeichnung.",
+    "expect": "Hängeregister 25 Stück",
+    "answer": "Hängeregister"
+   },
+   {
+    "case": 6,
+    "kind": "pieces_total",
+    "question": "Was kosten 5 Stück Haftnotizen 76x76 zum Einzelpreis der Rechnung?",
+    "expect": "10.50",
+    "answer": "44,10 EUR"
+   },
+   {
+    "case": 8,
+    "kind": "highest_line",
+    "question": "Welche Position hat den höchsten Gesamtpreis? Nenne die Bezeichnung.",
+    "expect": "Bürostuhl Standard",
+    "answer": "Schreibtischlampe LED"
+   }
+  ],
+  "strict_share": 0.8333,
+  "lenient_share": 0.8333,
+  "generation_tokens_per_s": 5.51
+ }
+}
