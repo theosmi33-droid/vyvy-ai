@@ -1,0 +1,92 @@
+{
+ "experiment": "EXP-101",
+ "label": "olmoe-olmoe-1b-7b-0924-instruct-q4_k_m",
+ "kind": "runner measurement on the development set (not an office mini PC, not an acceptance result)",
+ "measured_at": "2026-12-05T10:20:12Z",
+ "workflow_run": "47508713250",
+ "code_commit": "c5f32bc210ff8325b76cd7152062ab6773f16dc8",
+ "data_sha256": "2b7879e607ca079e884912949400de9c14d73baeeef6b6525130d06bae423d92",
+ "model": {
+  "repo": "allenai/OLMoE-1B-7B-0924-Instruct-GGUF",
+  "file": "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+  "revision": "main",
+  "commit": "02ab6ea6894a8418eb14f6d8ee1bfb08bd298080",
+  "sha256": "8c310f1435a1222338fd2d3d974975be9cd908180b644bab0c2a94da1ac32f3f",
+  "size_bytes": 4213512672,
+  "path": "models/olmoe-1b-7b-0924-instruct-q4_k_m.gguf"
+ },
+ "machine": {
+  "cpu_model": "AMD EPYC 7763 64-Core Processor",
+  "logical_cpus": "4",
+  "threads_per_core": "2",
+  "avx2": true,
+  "avx512f": false,
+  "avx512_vnni": false,
+  "amx": false,
+  "llama_cpp_python": "0.3.16",
+  "runtime_track": "pinned"
+ },
+ "decision": {
+  "platform": "hosted runner",
+  "model": "olmoe-olmoe-1b-7b-0924-instruct-q4_k_m",
+  "cpus": 4,
+  "limit_gb": 0.0,
+  "limited": true,
+  "exit": 1,
+  "oom_killed": false,
+  "measured": false,
+  "within_class": null
+ },
+ "speed": {
+  "threads": 4,
+  "ctx": 1024,
+  "tokens": 96,
+  "repeat": 5,
+  "cold_start_s": 2.26,
+  "median": {
+   "prompt_tokens_per_s": 56.114,
+   "generation_tokens_per_s": 35.343,
+   "first_token_ms": 1051.434,
+   "chars_per_s": 100.506,
+   "generated_tokens": 97
+  },
+  "runs": [
+   {
+    "prompt_tokens_per_s": 59.30152924039607,
+    "generation_tokens_per_s": 36.168650442985076,
+    "first_token_ms": 994.9153210000077,
+    "chars_per_s": 102.85459969723883,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 56.113846533787914,
+    "generation_tokens_per_s": 36.152833178401366,
+    "first_token_ms": 1051.4338910000447,
+    "chars_per_s": 102.80961935107888,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 56.01103406738625,
+    "generation_tokens_per_s": 33.015136167818284,
+    "first_token_ms": 1053.3638769999811,
+    "chars_per_s": 93.88679347723325,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 56.414123751671106,
+    "generation_tokens_per_s": 35.34276952906816,
+    "first_token_ms": 1045.8373910000205,
+    "chars_per_s": 100.50600084828757,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 55.74741137415015,
+    "generation_tokens_per_s": 34.68409294056571,
+    "first_token_ms": 1058.3451059999902,
+    "chars_per_s": 98.63288929973373,
+    "generated_tokens": 97
+   }
+  ]
+ },
+ "size_mb": 4018.3
+}
