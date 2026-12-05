@@ -62,9 +62,13 @@ Jede Zeile ein Versuch des Quantisierers; eine abgelehnte Art steht mit ihrem Gr
 
 Wörtlich aus dem Lauf; Fragen aus research/preview/questions_de.json (keine Kundendaten).
 
+## Leerlaufkontrolle
+
+Stand 2026-12-05T12:06:30Z, Heartbeat OK. Gelesen aus dem Zustand des Controllers, nicht aus Kaggle selbst: ein Wert ohne Quelle bleibt „nicht gemessen“. Die Aufteilung in produktive und verlorene GPU-Minuten wird nicht geführt, weil der Zustand keine Minuten je Lauf hält.
+
 ## Controller
 
-Letzter Heartbeat: 2026-12-05T12:02:51Z. Aktiv: keine Aufgabe. Nächste: T-332-import-t205.
+Letzter Heartbeat: 2026-12-05T12:06:22Z. Aktiv: T-310-micromoe-smoke-distill. Nächste: T-332-import-t205.
 
 ## Blocker und Sperren
 
