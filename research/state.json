@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 80,
+ "rev": 81,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -18,7 +18,15 @@
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
- "active": null,
+ "active": {
+  "task": "T-112-selftest-fail",
+  "lease": "98fc1cb4fa10",
+  "kind": "cpu_selftest",
+  "attempt": 3,
+  "claimed_at": "2026-12-05T07:34:17Z",
+  "expires_at": "2026-12-05T08:04:17Z",
+  "run_id": null
+ },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "completed",
@@ -43,12 +51,12 @@
    "not_before": null
   },
   "T-112-selftest-fail": {
-   "status": "locked",
+   "status": "active",
    "attempts": 2,
    "last_error": "run 47287045895 ended failure",
    "run_id": "47287045895",
    "result": null,
-   "reason": "waits until 2026-12-05T07:10:41Z (locked)",
+   "reason": null,
    "not_before": "2026-12-05T07:10:41Z"
   },
   "T-113-selftest-interrupt-once": {
@@ -608,18 +616,90 @@
    "reason": null,
    "not_before": null,
    "failure_class": null
+  },
+  "T-332-import-t205": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-333-import-t301": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-334-export-t301": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-335-import-t306": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-336-export-t306": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-337-import-t302": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-338-export-t302": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-339-preview-base-0.5b": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
   }
  },
  "gpu": {
   "total": 1800.0,
-  "used": 340.53545706666665,
+  "used": 447.27561041666667,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T05:47:32Z",
+  "checked_at": "2026-12-05T07:34:17Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T05:47:32Z",
- "last_heartbeat_commit": "2026-12-05T05:47:32Z",
+ "last_heartbeat": "2026-12-05T07:34:17Z",
+ "last_heartbeat_commit": "2026-12-05T07:34:17Z",
  "last_benchmark": {
   "task": "T-328-bitnetcpp-ternary-2b-modeldir",
   "run": "47383874724",
@@ -630,15 +710,15 @@
  },
  "model_version": null,
  "checksums": {
-  "queue_sha256": "81505eed8d32d919caa9e9b86912ba41f083f7ea19217ee54b4b79d1f758d6da",
+  "queue_sha256": "f32003d4e43fc13438fdc66bd949eac2d4ff1ff4f8113ef29b1018b164503a92",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "3b01fcd39a866d6f5116ea6f8320a190937e1f63"
+  "code_commit": "d39490289d3d238a7a1a4a1c9041a583b422e705"
  },
- "next_task": null,
+ "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-328-bitnetcpp-ternary-2b-modeldir",
+  "task": "T-112-selftest-fail",
   "reason": "claimed",
-  "at": "2026-12-04T17:09:07Z"
+  "at": "2026-12-05T07:34:17Z"
  },
  "last_error": {
   "task": "T-101-apertus-8b",
@@ -742,45 +822,25 @@
    "new": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m"
   }
  ],
- "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-05T07:10:41Z (locked)",
-  "T-304-micromoe-selftest": "waits until 2026-12-05T09:32:38Z (locked)",
-  "T-101-ministral-3b": "waits until 2026-12-05T09:19:03Z (locked)",
-  "T-101-qwen3.5-0.8b": "waits until 2026-12-05T09:20:07Z (locked)",
-  "T-101-smollm3-3b": "waits until 2026-12-05T09:21:10Z (locked)",
-  "T-302-sequence-distillation": "waits for T-304-micromoe-selftest",
-  "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)",
-  "T-301-micromoe-upcycling": "waits for T-304-micromoe-selftest",
-  "T-101-bitnet-2b": "waits until 2026-12-05T07:18:47Z (locked)",
-  "T-103-bitnet-2b-next": "waits until 2026-12-05T10:35:26Z (locked)",
-  "T-201-lora-reference-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
-  "T-202-rslora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
-  "T-203-dora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
-  "T-101-apertus-8b": "waits until 2026-12-05T14:13:33Z (locked)"
- },
+ "tasks_blocked": {},
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 759.4645429333334,
-   "checked": "2026-12-05T05:47:32Z"
+   "free_min": 652.7243895833333,
+   "checked": "2026-12-05T07:34:17Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T05:47:32Z"
+   "checked": "2026-12-05T07:34:17Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T05:47:32Z"
+   "checked": "2026-12-05T07:34:17Z"
   }
  },
- "notebooks": [
-  "T-201-lora-reference-1.5b",
-  "T-202-rslora-1.5b",
-  "T-203-dora-1.5b",
-  "T-205-lora-reference-0.5b"
- ],
+ "notebooks": [],
  "data_quality": {
   "distinct_lines": 16644,
   "duplicate_share": 0.0,
