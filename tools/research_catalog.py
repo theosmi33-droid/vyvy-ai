@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "research" / "catalog"
 STATES = ("tested_improved", "tested_no_gain", "incompatible", "blocked", "not_tested")
-WHERE = ("cpu-actions", "kaggle-gpu")
+WHERE = ("cpu-actions", "kaggle-gpu", "kaggle-tpu")
 LICENCE = ("unverified", "verified_commercial_ok", "verified_restricted", "verified_not_allowed")
 EXPERIMENT_LICENCE = ("not_applicable", "unverified", "verified")
 

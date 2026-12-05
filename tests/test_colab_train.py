@@ -88,6 +88,7 @@ def scheduler(monkeypatch):
     monkeypatch.setattr(collect, "sealed_ready", lambda repo: (True, "passed"))
     monkeypatch.setattr(collect, "colab_busy", lambda repo: False)
     monkeypatch.setattr(collect, "no_gpu_wait", lambda repo, kid, now=None: "")
+    monkeypatch.setattr(collect, "pilots_first", lambda: "")  # the own-pilots gate reads the real research state; its own test is below
     monkeypatch.setattr(plan_train, "plan", lambda base, epochs=4: {**plan_train.PLANS[base], "name": "n"})
     # The loop lock is open here; its own tests are in test_improve_loop.py.
     monkeypatch.setattr(collect.loop_guard, "load_state", lambda: {"mode": "one_round"})
@@ -347,3 +348,10 @@ def test_no_training_while_an_intent_has_no_training_lines(scheduler, monkeypatc
     monkeypatch.setattr(collect.train_coverage, "check", lambda *a, **k: (False, "short: tasks_search 0"))
     collect.schedule("owner/vyvy-ai", "u")
     assert scheduler == []
+
+
+def test_waiting_own_pilots_hold_back_a_new_kaggle_run_but_not_a_colab_run(scheduler, monkeypatch):
+    monkeypatch.setattr(plan_train, "trained_release", lambda repo, base: None)
+    monkeypatch.setattr(collect, "pilots_first", lambda: "own pilots first: T-205")
+    collect.schedule("owner/vyvy-ai", "u")
+    assert scheduler == [f"train-colab.yml base={SMALL}"]

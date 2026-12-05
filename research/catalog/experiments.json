@@ -781,9 +781,7 @@
    "abort_criteria": "a tool that is not exact on its own tests is not used"
   },
   {
-   "techniques": [
-    "tpu"
-   ],
+   "techniques": [],
    "phase": 3,
    "where": "kaggle-tpu",
    "est_gpu_minutes": 0,
@@ -800,7 +798,7 @@
    "id": "EXP-140",
    "title": "Kaggle TPU technical smoke test: devices, bf16 matrix product, small JAX training step, PyTorch/XLA",
    "hypothesis": "The free Kaggle TPU quota (separate from the GPU quota) can run static-shape bf16 training steps at a rate that makes a TPU path for dense or small MoE training worth building.",
-   "reference_model": "none",
+   "reference_model": "qwen2.5-0.5b",
    "abort_criteria": "JAX does not see a TPU, the training step does not compile, or the step rate per quota minute is below a T4 for the same shape: no TPU worker beyond this smoke test"
   }
  ]
