@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 109,
+ "rev": 110,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-382-spec-decode-qwen2.5-0.5b-q8",
-  "lease": "aa58c7e714fe",
+  "task": "T-370-olmoe-route-benchmark",
+  "lease": "edca36cbbc80",
   "kind": "cpu_bench",
-  "attempt": 2,
-  "claimed_at": "2026-12-05T10:14:31Z",
-  "expires_at": "2026-12-05T12:34:31Z",
+  "attempt": 1,
+  "claimed_at": "2026-12-05T10:18:36Z",
+  "expires_at": "2026-12-05T13:08:36Z",
   "run_id": null
  },
  "tasks": {
@@ -225,7 +225,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "waits for T-304-micromoe-selftest",
+   "reason": "GPU: kaggle: a kernel of the account is running",
    "not_before": null
   },
   "T-304-micromoe-selftest": {
@@ -309,7 +309,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "waits for T-304-micromoe-selftest",
+   "reason": "disabled: runs as lane 2 of T-301-micromoe-upcycling (second T4 of the same kernel); its result file is task T-301-micromoe-upcycling-lane2",
    "not_before": null
   },
   "T-107-runtime-control-qwen2.5-1.5b-next": {
@@ -906,7 +906,7 @@
    "not_before": null
   },
   "T-370-olmoe-route-benchmark": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -948,13 +948,13 @@
    "failure_class": null
   },
   "T-382-spec-decode-qwen2.5-0.5b-q8": {
-   "status": "active",
-   "attempts": 1,
-   "last_error": "run 47506771766 ended failure (step 'Speculative decoding by prompt lookup against plain greedy decoding (German office questions)')",
-   "run_id": "47506771766",
+   "status": "locked",
+   "attempts": 2,
+   "last_error": "run 47508355979 ended failure (step 'Speculative decoding by prompt lookup against plain greedy decoding (German office questions)')",
+   "run_id": "47508355979",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-05T10:10:00Z",
+   "reason": "waits until 2026-12-06T10:18:36Z (locked)",
+   "not_before": "2026-12-06T10:18:36Z",
    "failure_class": "step_failed"
   },
   "T-383-spec-decode-qwen2.5-1.5b-q6k": {
@@ -963,21 +963,21 @@
    "last_error": "run 47507084095 ended failure (step 'Speculative decoding by prompt lookup against plain greedy decoding (German office questions)')",
    "run_id": "47507084095",
    "result": null,
-   "reason": "retry after 10 min: run 47507084095 ended failure (step 'Speculative decoding by prompt lookup against plain greedy decoding (German office questions)')",
+   "reason": "waits until 2026-12-05T10:24:31Z (retry)",
    "not_before": "2026-12-05T10:24:31Z",
    "failure_class": "step_failed"
   }
  },
  "gpu": {
   "total": 1800.0,
-  "used": 607.5271227,
+  "used": 611.6049806166667,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T10:14:31Z",
+  "checked_at": "2026-12-05T10:18:36Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T10:14:31Z",
- "last_heartbeat_commit": "2026-12-05T10:14:31Z",
+ "last_heartbeat": "2026-12-05T10:18:36Z",
+ "last_heartbeat_commit": "2026-12-05T10:18:36Z",
  "last_benchmark": {
   "task": "T-381-vocab-prune-qwen2.5-7b",
   "run": "47506702251",
@@ -990,21 +990,21 @@
  "checksums": {
   "queue_sha256": "aa375d144a965c7384d48a7c986b1c242fb0d4b3568061dfdd35dfbd50b8da1e",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "3faa47f5aa7b716035dd59f5f0df347523247c3f"
+  "code_commit": "e7850ba68d7effbe143762ac84391cc270b63598"
  },
  "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-382-spec-decode-qwen2.5-0.5b-q8",
+  "task": "T-370-olmoe-route-benchmark",
   "reason": "claimed",
-  "at": "2026-12-05T10:14:31Z"
+  "at": "2026-12-05T10:18:36Z"
  },
  "last_error": {
-  "task": "T-383-spec-decode-qwen2.5-1.5b-q6k",
-  "error": "run 47507084095 ended failure (step 'Speculative decoding by prompt lookup against plain greedy decoding (German office questions)')",
+  "task": "T-382-spec-decode-qwen2.5-0.5b-q8",
+  "error": "run 47508355979 ended failure (step 'Speculative decoding by prompt lookup against plain greedy decoding (German office questions)')",
   "class": "step_failed",
-  "at": "2026-12-05T10:14:31Z"
+  "at": "2026-12-05T10:18:36Z"
  },
- "retries_total": 36,
+ "retries_total": 37,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -1101,6 +1101,12 @@
    "at": "2026-12-05T09:54:07Z",
    "need": "look at the failure of T-101-smollm3-3b: run 47505357660 ended failure (step 'Measure every file on this runner, one after the other')",
    "state": "open"
+  },
+  {
+   "task": "T-382-spec-decode-qwen2.5-0.5b-q8",
+   "at": "2026-12-05T10:18:36Z",
+   "need": "look at the failure of T-382-spec-decode-qwen2.5-0.5b-q8: run 47508355979 ended failure (step 'Speculative decoding by prompt lookup against plain greedy decoding (German office questions)')",
+   "state": "open"
   }
  ],
  "history": [
@@ -1149,23 +1155,27 @@
   "T-101-qwen3.5-0.8b": "waits until 2026-12-06T09:39:11Z (locked)",
   "T-101-smollm3-3b": "waits until 2026-12-06T09:54:07Z (locked)",
   "T-302-sequence-distillation": "GPU: kaggle: a kernel of the account is running",
-  "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)"
+  "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)",
+  "T-382-spec-decode-qwen2.5-0.5b-q8": "waits until 2026-12-06T10:18:36Z (locked)",
+  "T-301-micromoe-upcycling": "GPU: kaggle: a kernel of the account is running",
+  "T-340-office-qa-qwen2.5-0.5b-q8": "waits until 2026-12-06T07:56:06Z (locked)",
+  "T-341-office-qa-qwen2.5-1.5b-q6k": "waits until 2026-12-06T07:56:57Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 492.47287730000016,
-   "checked": "2026-12-05T10:14:31Z"
+   "free_min": 488.3950193833334,
+   "checked": "2026-12-05T10:18:36Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T10:14:31Z"
+   "checked": "2026-12-05T10:18:36Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T10:14:31Z"
+   "checked": "2026-12-05T10:18:36Z"
   }
  },
  "notebooks": [
