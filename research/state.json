@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 128,
+ "rev": 129,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -18,15 +18,7 @@
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
- "active": {
-  "task": "T-385-spec-decode-qwen2.5-1.5b-q6k",
-  "lease": "6a54792327b0",
-  "kind": "cpu_bench",
-  "attempt": 1,
-  "claimed_at": "2026-12-05T12:22:51Z",
-  "expires_at": "2026-12-05T15:12:51Z",
-  "run_id": "47519358112"
- },
+ "active": null,
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "completed",
@@ -224,7 +216,7 @@
    "status": "active",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
+   "run_id": "47523214326",
    "result": null,
    "reason": null,
    "not_before": null
@@ -637,7 +629,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "waits for T-205-lora-reference-0.5b",
+   "reason": "waits for T-206-lora-reference-0.5b",
    "not_before": null
   },
   "T-333-import-t301": {
@@ -993,13 +985,16 @@
    "failure_class": null
   },
   "T-385-spec-decode-qwen2.5-1.5b-q6k": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
    "run_id": "47519358112",
-   "result": null,
+   "result": [
+    "EXP-123_spec-qwen1.5b-qwen2.5-1.5b-instruct-q6_k_47519358112.json"
+   ],
    "reason": null,
-   "not_before": null
+   "not_before": null,
+   "failure_class": null
   },
   "T-390-tpu-smoke": {
    "status": "completed",
@@ -1025,29 +1020,29 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 775.5933742166667,
+  "used": 779.3375998666667,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T13:06:33Z",
+  "checked_at": "2026-12-05T13:10:18Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-05T13:06:33Z",
- "last_heartbeat_commit": "2026-12-05T13:06:33Z",
+ "last_heartbeat": "2026-12-05T13:10:18Z",
+ "last_heartbeat_commit": "2026-12-05T13:10:18Z",
  "last_benchmark": {
-  "task": "T-390-tpu-smoke",
-  "run": "47520123516",
-  "at": "2026-12-05T12:38:20Z",
+  "task": "T-385-spec-decode-qwen2.5-1.5b-q6k",
+  "run": "47519358112",
+  "at": "2026-12-05T13:10:18Z",
   "labels": [
-   "tpu-smoke"
+   "spec-qwen1.5b-qwen2.5-1.5b-instruct-q6_k"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "c7fd4afa7596a52334c90d26cde56defab2ec73ffbc9a870b921ca8e5512ad9e",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "5a0379ae2f3dd81b07a324fb1bec4f9c0b66d0e2"
+  "code_commit": "5081e6d8942e50879ebf16dc81a410ca18af9d8b"
  },
- "next_task": "T-206-lora-reference-0.5b",
+ "next_task": null,
  "resume": {
   "task": "T-301-micromoe-upcycling",
   "reason": "claimed",
@@ -1222,22 +1217,34 @@
    "new": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m"
   }
  ],
- "tasks_blocked": {},
+ "tasks_blocked": {
+  "T-112-selftest-fail": "waits until 2026-12-06T07:34:51Z (locked)",
+  "T-101-ministral-3b": "waits until 2026-12-06T09:33:25Z (locked)",
+  "T-101-qwen3.5-0.8b": "waits until 2026-12-06T09:39:11Z (locked)",
+  "T-101-smollm3-3b": "waits until 2026-12-06T09:54:07Z (locked)",
+  "T-382-spec-decode-qwen2.5-0.5b-q8": "waits until 2026-12-06T10:18:36Z (locked)",
+  "T-383-spec-decode-qwen2.5-1.5b-q6k": "waits until 2026-12-06T10:46:42Z (locked)",
+  "T-340-office-qa-qwen2.5-0.5b-q8": "waits until 2026-12-06T07:56:06Z (locked)",
+  "T-341-office-qa-qwen2.5-1.5b-q6k": "waits until 2026-12-06T07:56:57Z (locked)",
+  "T-101-bitnet-2b": "waits until 2026-12-06T07:55:24Z (locked)",
+  "T-103-bitnet-2b-next": "waits until 2026-12-06T10:51:38Z (locked)",
+  "T-101-apertus-8b": "waits until 2026-12-05T14:13:33Z (locked)"
+ },
  "resources": {
   "kaggle": {
-   "available": "yes",
-   "free_min": 324.4066257833333,
-   "checked": "2026-12-05T13:06:33Z"
+   "available": "busy",
+   "free_min": 320.66240013333334,
+   "checked": "2026-12-05T13:10:18Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T13:06:33Z"
+   "checked": "2026-12-05T13:10:18Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T13:06:33Z"
+   "checked": "2026-12-05T13:10:18Z"
   }
  },
  "notebooks": [],
@@ -1256,7 +1263,7 @@
   "attempt": 1,
   "claimed_at": "2026-12-05T13:06:33Z",
   "expires_at": "2026-12-05T15:56:33Z",
-  "run_id": null
+  "run_id": "47523214326"
  },
  "champions": {},
  "cloud": {
@@ -1266,7 +1273,7 @@
     "state": "READ",
     "refresh": "2026-12-12T00:00:00",
     "gpu": {
-     "used_min": 775.6,
+     "used_min": 779.3,
      "total_min": 1800.0
     },
     "tpu": {
@@ -1294,6 +1301,10 @@
       "state": "RUNNING"
      },
      {
+      "ref": "theosmi/vyvy-research-9f79127e68",
+      "state": "QUEUED"
+     },
+     {
       "ref": "theosmi/vyvy-research-525e892179",
       "state": "CANCELLED"
      },
@@ -1314,27 +1325,29 @@
    "running": [
     "theosmi/vyvy-train-qwen2-5-7b-instruct"
    ],
-   "queued": [],
-   "slots_taken": 1,
+   "queued": [
+    "theosmi/vyvy-research-9f79127e68"
+   ],
+   "slots_taken": 2,
    "session_limit_plan": 2,
    "session_limit_confirmed": false,
    "observed_running_max": 1,
-   "checked_at": "2026-12-05T13:06:33Z"
+   "checked_at": "2026-12-05T13:10:18Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
-    "Collect": 1,
-    "research-worker": 1
+    "research-gpu": 1,
+    "Collect": 1
    },
    "active_total": 3,
-   "checked_at": "2026-12-05T13:06:33Z"
+   "checked_at": "2026-12-05T13:10:18Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-05T13:06:33Z"
+   "checked_at": "2026-12-05T13:10:18Z"
   }
  },
  "active_tpu": null
