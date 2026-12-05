@@ -103,9 +103,45 @@ def na_or(v: str) -> str:
     return f'<span class="na">{esc(v)}</span>' if v == NA else esc(v)
 
 
+def load_classes() -> dict:
+    try:
+        return json.loads((RESEARCH / "product_classes.json").read_text(encoding="utf-8")).get("classes", {})
+    except (OSError, ValueError):
+        return {}
+
+
+def class_labels(queue: dict) -> dict[str, str]:
+    """Result label -> product class, from the queue (a lane 2 has its own label and class)."""
+    out = {}
+    for t in queue.get("tasks", []):
+        p = t.get("params") or {}
+        if p.get("product_class"):
+            out[p["label"]] = p["product_class"]
+        l2 = p.get("lane2") or {}
+        if l2.get("product_class") and l2.get("label"):
+            out[l2["label"]] = l2["product_class"]
+    return out
+
+
+def classes_section(queue: dict, results: list[dict]) -> tuple[str, str, str]:
+    classes, label_class = load_classes(), class_labels(queue)
+    rows = []
+    for key, c in classes.items():
+        own = [m for m in own_models(results) if label_class.get(m["label"]) == key]
+        best = max((m for m in own if m["dev"] is not None), key=lambda m: m["dev"], default=None)
+        rows.append([esc(c["title"]), esc(f"{c['ram_budget_gb']} GB ({c['target_hardware']})"), esc(f"{c['weights_gb'][0]} bis {c['weights_gb'][1]} GB"),
+                     esc(f"über {c['tokens_per_second_goal']} (Ziel, nicht gemessen)"), esc(", ".join(c["competitors"][:3])),
+                     esc(", ".join(m["label"] for m in own)) if own else "noch kein eigenes Modell trainiert",
+                     f"{esc(best['label'])}: {pct(best['dev'])}" if best else NA])
+    return ("Die zwei Produktklassen", "Aus research/product_classes.json: Ziele und Suchräume, keine Messungen. Der beste eigene Wert ist die Entwicklungsmenge im Benchmark-Entscheid, getrennt je Klasse.",
+            table(["Klasse", "RAM-Budget des KI-Systems", "Gewichte (Ziel)", "Tokens/s", "Wettbewerber (Auswahl)", "Eigene Läufe", "Bester eigener Wert"], rows))
+
+
 def sections(state: dict, queue: dict, results: list[dict]) -> list[tuple[str, str, str]]:
     """(title, note, html table or text) in the order of the page."""
     out: list[tuple[str, str, str]] = []
+    if load_classes():
+        out.append(classes_section(queue, results))
     champ = state.get("champion")
     out.append(("Research-Champion", "Bester Wert auf der Entwicklungsmenge. Kein Produkt-Release; gemessen auf einem Cloud-Runner, nicht auf einem Büro-Mini-PC.",
                 table(["Modell", "Treffer", "Fragen", "Datei (MB)", "Spitzen-RAM (GB)", "Lauf"],

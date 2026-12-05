@@ -183,6 +183,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--kd-weight", type=float, default=1.0)
     p.add_argument("--kd-temp", type=float, default=2.0)
     p.add_argument("--kd-per-step", type=int, default=2, help="sentences with teacher scores added to every micro-batch")
+    p.add_argument("--load-4bit", action="store_true", help="frozen base weights in 4 bit (bitsandbytes NF4): the 7B class on one T4; router and experts stay full precision")
+    p.add_argument("--grad-checkpointing", action="store_true", help="recompute activations in the backward pass: less VRAM, more time")
     p.add_argument("--dev-eval", type=Path, help="development set; base model and trained model are measured on it, never used for choices")
     args = p.parse_args(argv)
     stop_at = time.monotonic() + args.stop_after * 60 if args.stop_after > 0 else None
@@ -217,7 +219,17 @@ def main(argv: list[str] | None = None) -> int:
     collator = tl.collate(tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     dtype = torch.float16 if device.type == "cuda" else torch.float32
-    model = AutoModelForCausalLM.from_pretrained(args.base, dtype=dtype, revision=revision).to(device)
+    if args.load_4bit:
+        from transformers import BitsAndBytesConfig
+
+        model = AutoModelForCausalLM.from_pretrained(
+            args.base, revision=revision, dtype=torch.float16, device_map={"": 0},
+            quantization_config=BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16, bnb_4bit_use_double_quant=True))
+    else:
+        model = AutoModelForCausalLM.from_pretrained(args.base, dtype=dtype, revision=revision).to(device)
+    if args.grad_checkpointing:
+        model.gradient_checkpointing_enable()
+        model.enable_input_require_grads()
     base_params = sum(q.numel() for q in model.parameters())
     base_dev = tl.validation_accuracy(model, tok, dev_rows, system, intents) if dev_rows else None
     print(f"Dense base on the development set: {base_dev}", flush=True)
@@ -257,7 +269,7 @@ def main(argv: list[str] | None = None) -> int:
         "train_sentences": len(rows), "validation_sentences": len(eval_rows), "prompt": prompt_name,
         "variant": f"micromoe-{args.kind}", "rank": args.rank if args.kind == "delta" else None, "lr": args.lr, "epochs": args.epochs,
         "val_accuracy": val_acc, "val_misses": misses, "validation": result["history"], "stopped_at_time": result["stopped_at_time"],
-        "moe": {**cfg, "router_lr": args.router_lr, "aux_weight": args.aux, "jitter": args.jitter, "seed": args.seed, "loss": args.loss},
+        "moe": {**cfg, "load_4bit": args.load_4bit, "grad_checkpointing": args.grad_checkpointing, "router_lr": args.router_lr, "aux_weight": args.aux, "jitter": args.jitter, "seed": args.seed, "loss": args.loss},
         "parameters": {**report, "dense_base": base_params},
         "routing": routing, "saved": saved, "model_spec": spec_info, "minutes": minutes,
         "distillation": ({"teacher": teacher["teacher"], "teacher_revision": teacher["teacher_revision"], "sentences": len(kd.items), "weight": args.kd_weight,

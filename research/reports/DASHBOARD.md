@@ -2,6 +2,10 @@
 
 Erzeugt aus den maschinenlesbaren Ergebnissen. Werte ohne Messung: „nicht gemessen“. Kein Produkt-Release.
 
+## Die zwei Produktklassen
+
+Aus research/product_classes.json: Ziele und Suchräume, keine Messungen. Der beste eigene Wert ist die Entwicklungsmenge im Benchmark-Entscheid, getrennt je Klasse.
+
 ## Research-Champion
 
 Bester Wert auf der Entwicklungsmenge. Kein Produkt-Release; gemessen auf einem Cloud-Runner, nicht auf einem Büro-Mini-PC.

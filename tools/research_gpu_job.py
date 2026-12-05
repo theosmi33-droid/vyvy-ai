@@ -160,7 +160,14 @@ def commands(*, src: str, out: str, task: str, base: str, variant: str, epochs: 
                  "--sweep", sweep, "--time-budget", f"{budget:g}", "--stop-after", f"{budget:g}", "--batch", str(batch),
                  "--grad-accum", str(accum), "--variant", variant, "--dev-eval", dev, "--out", out]]
     m = moe or {}
-    out_cmds: list[list[str]] = []
+    # VRAM estimate first (training/vram_check.py): a lane that cannot fit one T4 stops here, before the model download, with the numbers written to vram_estimate.json
+    vram = [f"{src}/training/vram_check.py", "--base", base, "--batch", str(batch), "--kind", m["kind"], "--experts", str(int(m["experts"])), "--rank", str(int(m["rank"])),
+            "--layers", str(m["layers"]), "--out", out]
+    if m.get("load_4bit"):
+        vram.append("--load-4bit")
+    if m.get("grad_checkpointing"):
+        vram.append("--grad-checkpointing")
+    out_cmds: list[list[str]] = [vram]
     teacher_budget = 0.0
     if m.get("teacher"):
         teacher_budget = min(60.0, max(10.0, budget / 3))
@@ -171,6 +178,10 @@ def commands(*, src: str, out: str, task: str, base: str, variant: str, epochs: 
                "--batch", str(batch), "--grad-accum", str(accum), "--stop-after", f"{budget - teacher_budget:g}", "--dev-eval", dev, "--out", out]
     if m.get("lr"):
         student += ["--lr", f"{float(m['lr']):g}"]
+    if m.get("load_4bit"):
+        student.append("--load-4bit")
+    if m.get("grad_checkpointing"):
+        student.append("--grad-checkpointing")
     if m.get("teacher"):
         student += ["--soft-labels", f"{out}/teacher_scores.json"]
     return out_cmds + [student]

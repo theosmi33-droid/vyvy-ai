@@ -86,9 +86,9 @@ def test_micromoe_runs_the_moe_trainer_and_kaggle_equals_colab(tmp_path):
 def test_distillation_runs_the_teacher_first_and_hands_its_scores_to_the_student():
     cmds = j.commands(src="/s", out="/o", task="T-302-x", base="Qwen/Qwen2.5-0.5B-Instruct", variant="lora", epochs=3, sweep="", budget=90,
                       batch=8, accum=2, trainer="micromoe", moe={**MOE, "teacher": "Qwen/Qwen2.5-7B-Instruct", "teacher_per_intent": 30})
-    assert cmds[0][0].endswith("distill_teacher.py") and cmds[1][0].endswith("upcycle_moe.py")
-    assert cmds[1][cmds[1].index("--soft-labels") + 1] == "/o/teacher_scores.json"
-    budgets = [float(c[c.index("--stop-after") + 1]) for c in cmds]
+    assert cmds[0][0].endswith("vram_check.py") and cmds[1][0].endswith("distill_teacher.py") and cmds[2][0].endswith("upcycle_moe.py")
+    assert cmds[2][cmds[2].index("--soft-labels") + 1] == "/o/teacher_scores.json"
+    budgets = [float(c[c.index("--stop-after") + 1]) for c in cmds[1:]]
     assert sum(budgets) <= 90
 
 
@@ -147,3 +147,12 @@ def test_the_gpu_worker_hands_the_lane_the_telemetry_and_the_controller_sends_it
     t = {"id": "T-301-x", "exp": "EXP-007", "kind": "gpu_train", "params": {"label": "l", "base": "a/b", "lane2": {"label": "m", "trainer": "micromoe"}}}
     assert json.loads(rc.worker_inputs(t, "0" * 12)["lane2"]) == {"label": "m", "trainer": "micromoe"}
     assert rc.worker_inputs({**t, "params": {"label": "l", "base": "a/b"}}, "0" * 12)["lane2"] == ""
+
+
+def test_a_big_lane_asks_for_4_bit_and_checkpointing_and_every_micromoe_lane_starts_with_the_vram_estimate():
+    moe = {**MOE, "load_4bit": True, "grad_checkpointing": True}
+    cmds = j.commands(src="/s", out="/o", task="T-360-x", base="Qwen/Qwen2.5-7B-Instruct", variant="lora", epochs=3, sweep="", budget=120, batch=2, accum=8, trainer="micromoe", moe=moe)
+    assert cmds[0][0].endswith("vram_check.py") and "--load-4bit" in cmds[0] and "--grad-checkpointing" in cmds[0] and cmds[0][cmds[0].index("--batch") + 1] == "2"
+    assert "--load-4bit" in cmds[-1] and "--grad-checkpointing" in cmds[-1] and cmds[-1][0].endswith("upcycle_moe.py")
+    plain = j.commands(src="/s", out="/o", task="T-301-x", base="Qwen/Qwen2.5-0.5B-Instruct", variant="lora", epochs=3, sweep="", budget=90, batch=8, accum=2, trainer="micromoe", moe=MOE)
+    assert plain[0][0].endswith("vram_check.py") and "--load-4bit" not in plain[-1]

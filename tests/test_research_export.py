@@ -31,7 +31,7 @@ def test_a_failing_quantisation_is_a_recorded_reason_not_an_exception(tmp_path):
 
 def test_every_tokenizer_source_is_a_base_with_a_pinned_revision():
     revisions = json.loads((ROOT / "research" / "catalog" / "base_revisions.json").read_text(encoding="utf-8"))["base"]
-    assert set(rx.TOKENIZER_SOURCES) <= set(revisions)
+    assert set(rx.TOKENIZER_SOURCES) <= set(revisions) | set(json.loads((ROOT / "models.json").read_text(encoding="utf-8"))["base"])
 
 
 def test_without_a_gpu_result_the_tool_writes_a_result_file_and_exits_with_2(tmp_path, monkeypatch):

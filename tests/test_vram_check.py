@@ -1,0 +1,47 @@
+"""VRAM estimate: the product bases land where they should (1.5B fits in fp16, 7B needs 4 bit and checkpointing), and an impossible lane is refused before it starts."""
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "training"))
+
+import vram_check as vc  # noqa: E402
+
+QWEN_1_5B = {"hidden_size": 1536, "intermediate_size": 8960, "num_hidden_layers": 28, "num_attention_heads": 12, "num_key_value_heads": 2, "vocab_size": 151936, "tie_word_embeddings": True}
+QWEN_7B = {"hidden_size": 3584, "intermediate_size": 18944, "num_hidden_layers": 28, "num_attention_heads": 28, "num_key_value_heads": 4, "vocab_size": 152064, "tie_word_embeddings": False}
+QWEN_0_5B = {"hidden_size": 896, "intermediate_size": 4864, "num_hidden_layers": 24, "num_attention_heads": 14, "num_key_value_heads": 2, "vocab_size": 151936, "tie_word_embeddings": True}
+
+
+def est(cfg, **kw):
+    base = dict(batch=8, seq=512, kind="delta", experts=4, rank=16, moe_layers=14, load_4bit=False, grad_ckpt=False)
+    base.update(kw)
+    return vc.estimate(cfg, **base)
+
+
+def test_the_parameter_counts_are_the_published_sizes():
+    for cfg, want in ((QWEN_0_5B, 0.49), (QWEN_1_5B, 1.54), (QWEN_7B, 7.6)):
+        n = vc.model_params(cfg)
+        assert abs((n["embedding"] + n["linear"] + n["norm"]) / 1e9 - want) < 0.08, cfg["hidden_size"]
+
+
+def test_the_pilot_classes_fit_one_t4_with_the_settings_the_queue_uses():
+    assert est(QWEN_0_5B)["fits"]
+    assert est(QWEN_1_5B, batch=8)["fits"]
+    assert est(QWEN_7B, batch=2, load_4bit=True, grad_ckpt=True)["fits"]
+
+
+def test_a_7b_in_16_bit_does_not_fit_and_full_experts_of_7b_are_refused():
+    assert not est(QWEN_7B, batch=2)["fits"]
+    assert not est(QWEN_7B, batch=2, load_4bit=True, grad_ckpt=True, kind="full")["fits"]
+
+
+def test_checkpointing_and_4_bit_lower_the_estimate_and_batch_raises_it():
+    a, b = est(QWEN_7B, batch=2, load_4bit=True), est(QWEN_7B, batch=2, load_4bit=True, grad_ckpt=True)
+    assert b["activations_gb"] < a["activations_gb"] / 3
+    assert est(QWEN_7B, load_4bit=True, grad_ckpt=True)["weights_gb"] < est(QWEN_7B, grad_ckpt=True)["weights_gb"] / 2.5
+    assert est(QWEN_1_5B, batch=16)["total_gb"] > est(QWEN_1_5B, batch=8)["total_gb"]
+
+
+def test_the_estimate_says_it_is_an_estimate():
+    assert est(QWEN_1_5B)["estimate_only"] is True

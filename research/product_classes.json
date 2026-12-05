@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "note": "Die zwei Produktklassen von Vyvy AI (Nutzerauftrag 05.12.2026). Alle Zahlen sind Entwicklungsziele und Suchräume der Forschung, keine validierten Konfigurationen und keine Messungen. Die RAM-Grenze gilt für das gesamte KI-System (Gewichte, Kontext, Runtime, gleichzeitig benötigte Modalitäten), nicht nur für die Gewichtsdatei. Cloud-Runner-Werte sind keine Werte der Zielhardware.",
+ "classes": {
+  "vyvy-4gb": {
+   "title": "Vyvy AI 4GB (Edge)",
+   "target_hardware": "Büro-Mini-PC mit 8 GB RAM",
+   "ram_budget_gb": 4,
+   "start_base": "Qwen/Qwen2.5-1.5B-Instruct",
+   "architecture_goal": "Vyvy Delta-MoE",
+   "total_parameters_b": [2, 4],
+   "active_parameters_b": [0.5, 1],
+   "experts": [4, 8],
+   "routing": ["top-1", "top-2"],
+   "quantisation_bits": [2, 4],
+   "weights_gb": [0.5, 1.5],
+   "tokens_per_second_goal": 30,
+   "competitors": ["Ministral 3 3B", "EuroLLM 1.7B", "SmolLM3", "Apertus (klein)"],
+   "pilot_task": "T-360-dual-class-pilot",
+   "pilot_lane": 1
+  },
+  "vyvy-8gb": {
+   "title": "Vyvy AI 8GB (Professional)",
+   "target_hardware": "Büro-PC mit 12 bis 16 GB RAM",
+   "ram_budget_gb": 8,
+   "start_base": "Qwen/Qwen2.5-7B-Instruct",
+   "architecture_goal": "Vyvy Advanced Delta-MoE",
+   "total_parameters_b": [5, 10],
+   "active_parameters_b": [0.8, 2],
+   "experts": [8, 16],
+   "routing": ["top-1", "top-2"],
+   "quantisation_bits": [2, 5],
+   "weights_gb": [2, 4],
+   "tokens_per_second_goal": 30,
+   "competitors": ["Ministral 3 8B", "Mistral 7B", "Apertus 8B", "Teuken 7B", "EuroLLM 9B"],
+   "pilot_task": "T-360-dual-class-pilot",
+   "pilot_lane": 2
+  }
+ },
+ "shared": ["Vyvy Model Specification", "Vyvy Trainer", "Vyvy Runtime", "Vyvy Delta-MoE", "Vyvy Router", "Vyvy Compression", "Vyvy Bench", "Vyvy Security", "Documents", "Audio", "Vision", "Memory", "Search"],
+ "later": "Ministral 14B als größere Qualitätsreferenz; Vyvy AI 8GB als möglicher Lehrer für Vyvy AI 4GB, nach Validierung der Lehrerantworten."
+}

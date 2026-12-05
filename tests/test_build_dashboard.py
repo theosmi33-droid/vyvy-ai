@@ -97,3 +97,11 @@ def test_gpu_telemetry_is_shown_per_gpu_and_a_run_without_it_says_not_measured()
     p = page([with_t, without])
     assert "GPU 0: 91,0 %" in p and "GPU 1: 2,0 %" in p and "90%" in p and "9000 MB" in p and "50,0" in p
     assert "GPU-Auslastung der Trainingsläufe" in p
+
+
+def test_the_two_product_classes_are_listed_with_their_own_runs_separately():
+    queue = {"tasks": [{"id": "T-360", "params": {"label": "p4", "product_class": "vyvy-4gb", "lane2": {"label": "p8", "product_class": "vyvy-8gb"}}}]}
+    r4 = result(label="p4", gpu_run={"dev_accuracy": 0.7, "base_dev_accuracy": 0.5, "dev_n": 245})
+    p = bd.build(STATE, queue, [r4], "2026-12-05T08:00:00Z")[0]
+    assert "Vyvy AI 4GB (Edge)" in p and "Vyvy AI 8GB (Professional)" in p and "p4: 70,0 %" in p and "noch kein eigenes Modell trainiert" in p
+    assert "Ziel, nicht gemessen" in p

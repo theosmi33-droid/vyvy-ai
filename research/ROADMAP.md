@@ -144,3 +144,14 @@ Read from the kernel logs inside the failure issues 32 and 34 and from the Kaggl
 First real measurement of the chain (05.12.2026, T-339, run 47494777966, GitHub-hosted CPU runner, PyTorch float32, untrained Qwen2.5-0.5B-Instruct at the pinned revision): on the 24 synthetic preview questions the decision matched the expectation of a person in 12 of 21 rated questions; the free German answers (greedy, 64 tokens) ran at a median of 11.6 tokens per second on that runner; none was empty; the content is weak (it says it has no access, makes up grammar such as "stehest"). This is a reference for what training has to change, not a benchmark: 21 questions, expectations written by a person, a runner and not an office mini PC.
 
 Also written, not yet run: grounded document questions (T-340 to T-343), ablations of the routing (T-344 self-test, T-345 to T-347 on trained weights), the numpy specification of the native delta layer (T-348, `vsae/runtime/delta_moe.py`), the research dashboard (`research/reports/DASHBOARD.html`).
+
+## Update 05.12.2026, noon: the two product classes (Nutzerauftrag Dual Model Family)
+
+| What | State | Evidence |
+|---|---|---|
+| Specification of Vyvy AI 4GB (Edge, 8 GB RAM, KI budget 4 GB, start base Qwen2.5-1.5B) and Vyvy AI 8GB (Professional, 12 to 16 GB RAM, budget 8 GB, start base Qwen2.5-7B) | written down as targets and search spaces, not as measurements | `research/product_classes.json`; the dashboard shows both classes with their own runs |
+| Dual pilot, one kernel, one T4 each | queued as T-360 (after T-301): lane 1 = 4GB pilot (1.5B, delta experts, 16 bit base), lane 2 = 8GB pilot (7B, frozen 4-bit base, delta experts, gradient checkpointing, batch 2 x 8); follow-ups T-361 to T-364 (import, export, ablation of the 4GB pilot; the 7B result is verified only, no CPU inference on a hosted runner). Never run | `research/queue.json` |
+| VRAM check before each lane | `training/vram_check.py` estimates the VRAM from the model configuration and refuses a lane that cannot fit one T4 before the download. An estimate, not a measurement: the real peak comes from telemetry and is written next to it | `tests/test_vram_check.py` |
+| 4-bit base and checkpointing in the MicroMoE trainer | `--load-4bit`, `--grad-checkpointing` in `research/moe/upcycle_moe.py`; never run on a GPU | |
+| A defect found while preparing the GPU runs | the router and expert parts of a MicroMoE were created on the CPU and never moved: the first MicroMoE run on a GPU would have failed at its first forward. Fixed in `micromoe.MoEMLP`; the check on the meta device is T-349 (not yet run) | commit of 05.12.2026 |
+| Not done | OLMoE as a fully open reference, per-class champions in the controller (the dashboard separates the classes by label, the controller still keeps one champion), a Cloud Preview that loads both classes, EuroEval and SuperGLEBer, Mistral-class competitors at 8B | |

@@ -565,6 +565,18 @@ def check_native() -> dict:
             "pass": {"float32_equals_pytorch": worst < 1e-4, "int8_stays_close": q_err < 0.08}}
 
 
+def check_device_follows_dense(kind: str) -> dict:
+    """The router and the expert parts are created on the CPU and must end where the dense layer is. Checked on the meta device, which needs no GPU: a model
+    "on the GPU" is a model on a device other than the CPU. (Before 05.12.2026 they stayed on the CPU and a GPU run would have failed at the first forward.)"""
+    with torch.device("meta"):
+        model = tiny(1)
+    micromoe.attach(model, layers="all", experts=4, topk=2, kind=kind, rank=8, seed=1)
+    devices = {p.device.type for n, p in model.named_parameters() if "router" in n or ".a" == n[-2:] or ".b" == n[-2:] or "moe_experts" in n}
+    every = {p.device.type for p in model.parameters()}
+    return {"kind": f"{kind}:device", "devices_of_the_new_parts": sorted(devices), "devices_of_the_model": sorted(every),
+            "pass": {"new_parts_follow_the_dense_layer": devices == {"meta"}, "whole_model_on_one_device": every == {"meta"}}}
+
+
 def structure_plan() -> list:
     plan = []
     for kind in micromoe.KINDS:
@@ -581,6 +593,7 @@ STAGES = {
     "profile": lambda: [(f"{k}:profile", lambda k=k: check_profile(k)) for k in micromoe.KINDS],
     "ablate": lambda: [(f"{k}:ablate", lambda k=k: check_ablation(k)) for k in micromoe.KINDS],
     "native": lambda: [("delta:native", check_native)],
+    "device": lambda: [(f"{k}:device", lambda k=k: check_device_follows_dense(k)) for k in micromoe.KINDS],
 }
 #: "all" runs the stages T-304 has always meant; profile is separate (T-329) so a flaw in the newest check cannot hold the training tasks back.
 DEFAULT_STAGES = ("structure", "learning", "distill")

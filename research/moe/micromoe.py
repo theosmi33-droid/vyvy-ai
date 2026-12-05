@@ -77,6 +77,8 @@ class MoEMLP(nn.Module):
             self.dense.requires_grad_(False)
             self.a = nn.Parameter(torch.randn(experts, inter, rank, generator=gen) / math.sqrt(inter))
             self.b = nn.Parameter(torch.zeros(experts, rank, hidden))
+        # The new parts are built on the CPU: put them where the dense layer is (a model on a GPU would otherwise fail at the first forward, 05.12.2026).
+        self.to(next(dense.parameters()).device)
 
     def route(self, flat: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         logits = self.router(flat.float())

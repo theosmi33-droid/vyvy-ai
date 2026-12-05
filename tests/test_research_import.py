@@ -163,3 +163,9 @@ def test_an_untrained_base_needs_a_cleared_licence_and_a_pinned_revision(tmp_pat
 
 def test_the_real_base_of_the_pilot_is_cleared_and_pinned():
     assert ri.verify_base(BASE)["ok"]
+
+
+def test_product_bases_are_pinned_in_models_json_and_a_big_base_is_not_answered_with_on_a_runner():
+    assert ri.pinned_revision("Qwen/Qwen2.5-1.5B-Instruct") and ri.pinned_revision("Qwen/Qwen2.5-7B-Instruct") and ri.pinned_revision("x/unknown") is None
+    assert ri.verify_base("Qwen/Qwen2.5-7B-Instruct")["ok"] and ri.verify_base("Qwen/Qwen2.5-1.5B-Instruct")["ok"]
+    assert ri.too_big_for_cpu("Qwen/Qwen2.5-7B-Instruct") and not ri.too_big_for_cpu("Qwen/Qwen2.5-1.5B-Instruct") and not ri.too_big_for_cpu(None)

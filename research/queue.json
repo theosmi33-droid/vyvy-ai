@@ -1736,6 +1736,168 @@
     }
    },
    "note": "after T-301 has shown that delta experts learn: top-1 against top-2 (lane 1) and rank 32 against rank 16 (lane 2) in one kernel on both T4s, 90 minutes each. Numbers only; weights stay in the kernel output."
+  },
+  {
+   "id": "T-349-micromoe-smoke-device",
+   "exp": "EXP-007",
+   "priority": 1,
+   "kind": "cpu_tool",
+   "models": [],
+   "max_attempts": 2,
+   "max_minutes": 30,
+   "params": {
+    "label": "micromoe-smoke-device",
+    "tool": "micromoe-smoke-device"
+   },
+   "note": "the router and expert parts of a MicroMoE are created on the CPU and must end on the device of the dense layer; checked on the meta device (no GPU needed). Found 05.12.2026: before the fix in micromoe.MoEMLP they stayed on the CPU, so the first MicroMoE run on a GPU would have failed at its first forward. Separate stage so a flaw in this newest check cannot hold T-304 back."
+  },
+  {
+   "kind": "gpu_train",
+   "max_attempts": 2,
+   "est_gpu_minutes": 120,
+   "worker_ready": true,
+   "providers": [
+    "kaggle"
+   ],
+   "needs": {
+    "vram_gb": 14
+   },
+   "depends_on": [
+    "T-301-micromoe-upcycling"
+   ],
+   "id": "T-360-dual-class-pilot",
+   "exp": "EXP-007",
+   "priority": 2,
+   "models": [
+    "qwen2.5-1.5b",
+    "qwen2.5-7b"
+   ],
+   "max_minutes": 180,
+   "params": {
+    "label": "vyvy-4gb-pilot-delta",
+    "base": "Qwen/Qwen2.5-1.5B-Instruct",
+    "trainer": "micromoe",
+    "epochs": 3,
+    "budget": 120,
+    "batch": 8,
+    "accum": 2,
+    "product_class": "vyvy-4gb",
+    "moe": {
+     "kind": "delta",
+     "experts": 4,
+     "topk": 2,
+     "rank": 16,
+     "layers": "even",
+     "lr": 0.001
+    },
+    "lane2": {
+     "label": "vyvy-8gb-pilot-delta",
+     "product_class": "vyvy-8gb",
+     "base": "Qwen/Qwen2.5-7B-Instruct",
+     "trainer": "micromoe",
+     "batch": 2,
+     "accum": 8,
+     "moe": {
+      "kind": "delta",
+      "experts": 4,
+      "topk": 2,
+      "rank": 16,
+      "layers": "even",
+      "lr": 0.001,
+      "load_4bit": true,
+      "grad_checkpointing": true
+     }
+    }
+   },
+   "note": "the two product classes at once, one kernel, one T4 each (Nutzerauftrag 05.12.2026): lane 1 = Vyvy AI 4GB pilot (Qwen2.5-1.5B, delta experts, 4 experts top-2, 16 bit base), lane 2 = Vyvy AI 8GB pilot (Qwen2.5-7B, frozen 4-bit base, delta experts, gradient checkpointing, batch 2 x 8). Each lane starts with the VRAM estimate and stops before the download when it cannot fit one T4; a failing lane 2 leaves lane 1 valid. A pilot on the route decision only: it shows whether delta experts learn on each base and what they cost, not a finished assistant. Starts after T-301 has shown that delta experts learn at 0.5B."
+  },
+  {
+   "id": "T-361-import-4gb",
+   "exp": "EXP-007",
+   "priority": 1,
+   "kind": "cpu_model",
+   "models": [
+    "qwen2.5-1.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 140,
+   "depends_on": [
+    "T-360-dual-class-pilot"
+   ],
+   "params": {
+    "label": "import-vyvy-4gb-pilot",
+    "tool": "model-import",
+    "source": "T-360-dual-class-pilot"
+   },
+   "note": "import of the Vyvy AI 4GB pilot (lane 1): verified, answered with PyTorch on the preview questions (1.5B in float32 fits a hosted runner)."
+  },
+  {
+   "id": "T-362-import-8gb",
+   "exp": "EXP-007",
+   "priority": 1,
+   "kind": "cpu_model",
+   "models": [
+    "qwen2.5-7b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 140,
+   "depends_on": [
+    "T-360-dual-class-pilot"
+   ],
+   "params": {
+    "label": "import-vyvy-8gb-pilot",
+    "tool": "model-import",
+    "source": "T-360-dual-class-pilot-lane2"
+   },
+   "note": "import of the Vyvy AI 8GB pilot (lane 2): verified only; a 7B in float32 needs more RAM than a hosted runner has, so no inference there (the result says so)."
+  },
+  {
+   "id": "T-363-export-4gb",
+   "exp": "EXP-007",
+   "priority": 1,
+   "kind": "cpu_model",
+   "models": [
+    "qwen2.5-1.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 140,
+   "depends_on": [
+    "T-360-dual-class-pilot",
+    "T-361-import-4gb"
+   ],
+   "params": {
+    "label": "export-vyvy-4gb-pilot",
+    "tool": "model-export",
+    "source": "T-360-dual-class-pilot",
+    "quant": [
+     "q8_0",
+     "q4_k_m",
+     "iq4_xs",
+     "iq3_m"
+    ]
+   },
+   "note": "export and compression of the 4GB pilot: GGUF, parity, quantised files, development-set accuracy and speed with the table's ruler (the file size against the 0.5 to 1.5 GB goal)."
+  },
+  {
+   "id": "T-364-ablate-4gb",
+   "exp": "EXP-007",
+   "priority": 1,
+   "kind": "cpu_model",
+   "models": [
+    "qwen2.5-1.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 140,
+   "depends_on": [
+    "T-360-dual-class-pilot",
+    "T-361-import-4gb"
+   ],
+   "params": {
+    "label": "ablate-vyvy-4gb-pilot",
+    "tool": "model-ablate",
+    "source": "T-360-dual-class-pilot"
+   },
+   "note": "routing ablations of the 4GB pilot (learned, top-1, all, random, one expert off, the dense base)."
   }
  ]
 }

@@ -38,7 +38,8 @@ import research_import as ri  # noqa: E402
 #: llama.cpp file types (enum llama_ftype). A name here is a type this tool will ask the quantiser for; the quantiser decides whether it can.
 FTYPES = {"f16": 1, "q8_0": 7, "q5_k_m": 17, "q4_k_m": 15, "q4_k_s": 14, "q3_k_m": 12, "iq4_xs": 30, "iq3_m": 27, "iq3_xs": 22}
 #: The published GGUF whose tokenizer entries are copied into the export (the same base model, same tokenizer).
-TOKENIZER_SOURCES = {"Qwen/Qwen2.5-0.5B-Instruct": ("Qwen/Qwen2.5-0.5B-Instruct-GGUF", "qwen2.5-0.5b-instruct-q8_0.gguf")}
+TOKENIZER_SOURCES = {"Qwen/Qwen2.5-0.5B-Instruct": ("Qwen/Qwen2.5-0.5B-Instruct-GGUF", "qwen2.5-0.5b-instruct-q8_0.gguf"),
+                     "Qwen/Qwen2.5-1.5B-Instruct": ("Qwen/Qwen2.5-1.5B-Instruct-GGUF", "qwen2.5-1.5b-instruct-q6_k.gguf")}
 PARITY_ARGMAX_MIN = 1.0       # the best token must be the same at every compared position
 PARITY_REL_MAX = 1e-3         # largest logit difference relative to the largest logit
 

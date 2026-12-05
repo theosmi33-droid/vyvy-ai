@@ -40,6 +40,9 @@ RESULTS = ROOT / "research" / "results"
 QUESTIONS = ROOT / "research" / "preview" / "questions_de.json"
 MODELS = ROOT / "research" / "catalog" / "models.json"
 REVISIONS = ROOT / "research" / "catalog" / "base_revisions.json"
+PRODUCT_MODELS = ROOT / "models.json"   # the product bases (Qwen2.5 1.5B and 7B) are pinned here
+#: A base with more parameters than this (billions) is verified but not answered with on a hosted runner (7B in float32 is 28 GB of RAM; the runner has 16).
+CPU_INFERENCE_MAX_B = 3.0
 #: Formats that execute code when loaded. A kernel output with one of these is refused, whatever the manifest says.
 PICKLE_SUFFIXES = (".pkl", ".pickle", ".pt", ".pth", ".bin", ".ckpt", ".joblib", ".npy", ".npz")
 #: Names that mean "evaluation data": a training file with one of them in its name is a data-integrity failure.
@@ -92,6 +95,20 @@ def find_model(base: str, models_path: Path = MODELS) -> dict | None:
     return next((m for m in doc.get("models", doc) if m.get("hf_id") == base), None)
 
 
+def pinned_revision(base: str, revisions_path: Path = REVISIONS, product_path: Path | None = None) -> str | None:
+    """The pinned Hugging Face commit of a base: the research pins first, then the product bases of models.json."""
+    for path in (revisions_path, product_path or PRODUCT_MODELS):
+        if path.is_file():
+            found = (json.loads(path.read_text(encoding="utf-8")).get("base") or {}).get(base)
+            if found:
+                return found
+    return None
+
+
+def too_big_for_cpu(base: str | None, models_path: Path = MODELS) -> bool:
+    return bool(base) and ((find_model(base, models_path) or {}).get("params_total_b") or 0) > CPU_INFERENCE_MAX_B
+
+
 def weights_of(folder: Path) -> tuple[str | None, Path | None]:
     """('micromoe', dir) or ('lora', dir) or (None, None)."""
     moe = folder / "micromoe"
@@ -136,8 +153,7 @@ def verify(folder: Path, found: dict | None, *, models_path: Path = MODELS, revi
     model = find_model(base, models_path) if base else None
     lic = (model or {}).get("licence", {}).get("status")
     checks.append(check("licence", "ok" if lic in LICENCE_OK else "fail", f"{base}: {lic or 'not in research/catalog/models.json'}"))
-    revisions = json.loads(revisions_path.read_text(encoding="utf-8")) if revisions_path.is_file() else {}
-    pinned = (revisions.get("base") or {}).get(base)
+    pinned = pinned_revision(base, revisions_path)
     used = manifest.get("base_revision")
     checks.append(check("base_revision_pinned", "ok" if pinned and used and pinned == used else ("unchecked" if not pinned else "fail"),
                         f"manifest {used}, catalogue {pinned or 'none (product base)'}"))
@@ -187,8 +203,7 @@ def verify_base(base: str, *, models_path: Path = MODELS, revisions_path: Path =
     """The checks that apply to an untrained base: its licence is cleared and its revision is pinned in the repository."""
     model = find_model(base, models_path)
     lic = (model or {}).get("licence", {}).get("status")
-    revisions = json.loads(revisions_path.read_text(encoding="utf-8")) if revisions_path.is_file() else {}
-    pinned = (revisions.get("base") or {}).get(base)
+    pinned = pinned_revision(base, revisions_path)
     checks = [check("licence", "ok" if lic in LICENCE_OK else "fail", f"{base}: {lic or 'not in research/catalog/models.json'}"),
               check("base_revision_pinned", "ok" if pinned else "fail", pinned or "no revision pinned in research/catalog/base_revisions.json")]
     return {"ok": not any(c["status"] == "fail" for c in checks), "kind": "base", "base": base, "base_revision": pinned, "weights_dir": None, "checks": checks}
@@ -293,6 +308,9 @@ def main(argv: list[str] | None = None) -> int:
         answers, error = None, None
         if not report["ok"]:
             error = "verification failed; no inference on files that did not pass"
+        elif too_big_for_cpu(report.get("base")):
+            error = None
+            report["inference_skipped"] = f"{report['base']} is over {CPU_INFERENCE_MAX_B:g} B parameters: verified, not answered with on a hosted runner (RAM)"
         elif not a.no_inference:
             try:
                 answers = answer_all(folder, report, a.device, a.free_new)
