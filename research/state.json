@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 91,
+ "rev": 92,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-340-office-qa-qwen2.5-0.5b-q8",
-  "lease": "66fc0b17c49c",
+  "task": "T-341-office-qa-qwen2.5-1.5b-q6k",
+  "lease": "a6b9f3715d3f",
   "kind": "cpu_bench",
   "attempt": 2,
-  "claimed_at": "2026-12-05T07:55:24Z",
-  "expires_at": "2026-12-05T10:45:24Z",
+  "claimed_at": "2026-12-05T07:56:06Z",
+  "expires_at": "2026-12-05T10:46:06Z",
   "run_id": null
  },
  "tasks": {
@@ -734,22 +734,22 @@
    "failure_class": null
   },
   "T-340-office-qa-qwen2.5-0.5b-q8": {
-   "status": "active",
-   "attempts": 1,
-   "last_error": "run 47495540419 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
-   "run_id": "47495540419",
+   "status": "locked",
+   "attempts": 2,
+   "last_error": "run 47496470701 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
+   "run_id": "47496470701",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-05T07:55:05Z",
+   "reason": "waits until 2026-12-06T07:56:06Z (locked)",
+   "not_before": "2026-12-06T07:56:06Z",
    "failure_class": "step_failed"
   },
   "T-341-office-qa-qwen2.5-1.5b-q6k": {
-   "status": "retry",
+   "status": "active",
    "attempts": 1,
    "last_error": "run 47495620185 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
    "run_id": "47495620185",
    "result": null,
-   "reason": "waits until 2026-12-05T07:55:57Z (retry)",
+   "reason": null,
    "not_before": "2026-12-05T07:55:57Z",
    "failure_class": "step_failed"
   },
@@ -788,14 +788,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 468.39329381666664,
+  "used": 469.10085215,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T07:55:24Z",
+  "checked_at": "2026-12-05T07:56:06Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T07:55:24Z",
- "last_heartbeat_commit": "2026-12-05T07:55:24Z",
+ "last_heartbeat": "2026-12-05T07:56:06Z",
+ "last_heartbeat_commit": "2026-12-05T07:56:06Z",
  "last_benchmark": {
   "task": "T-348-micromoe-smoke-native",
   "run": "47495441883",
@@ -808,21 +808,21 @@
  "checksums": {
   "queue_sha256": "ce9219dbb495b057b1c1e5c19b583406329b0a30fb0c5de34a3eb04bca528b6f",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "4a62b4153aa7981f0041245f1687193ac23ddb68"
+  "code_commit": "8dd8d454c3bb6b46f5ef9adaa9c77225f3a1f98f"
  },
  "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-340-office-qa-qwen2.5-0.5b-q8",
+  "task": "T-341-office-qa-qwen2.5-1.5b-q6k",
   "reason": "claimed",
-  "at": "2026-12-05T07:55:24Z"
+  "at": "2026-12-05T07:56:06Z"
  },
  "last_error": {
-  "task": "T-101-bitnet-2b",
-  "error": "run 47496400262 ended failure (step 'Measure every file on this runner, one after the other')",
+  "task": "T-340-office-qa-qwen2.5-0.5b-q8",
+  "error": "run 47496470701 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
   "class": "step_failed",
-  "at": "2026-12-05T07:55:24Z"
+  "at": "2026-12-05T07:56:06Z"
  },
- "retries_total": 29,
+ "retries_total": 30,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -889,6 +889,12 @@
    "at": "2026-12-05T07:55:24Z",
    "need": "look at the failure of T-101-bitnet-2b: run 47496400262 ended failure (step 'Measure every file on this runner, one after the other')",
    "state": "open"
+  },
+  {
+   "task": "T-340-office-qa-qwen2.5-0.5b-q8",
+   "at": "2026-12-05T07:56:06Z",
+   "need": "look at the failure of T-340-office-qa-qwen2.5-0.5b-q8: run 47496470701 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
+   "state": "open"
   }
  ],
  "history": [
@@ -939,23 +945,24 @@
   "T-101-smollm3-3b": "waits until 2026-12-05T09:21:10Z (locked)",
   "T-302-sequence-distillation": "waits for T-304-micromoe-selftest",
   "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)",
-  "T-301-micromoe-upcycling": "waits for T-304-micromoe-selftest"
+  "T-301-micromoe-upcycling": "waits for T-304-micromoe-selftest",
+  "T-340-office-qa-qwen2.5-0.5b-q8": "waits until 2026-12-06T07:56:06Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 631.6067061833332,
-   "checked": "2026-12-05T07:55:24Z"
+   "free_min": 630.89914785,
+   "checked": "2026-12-05T07:56:06Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T07:55:24Z"
+   "checked": "2026-12-05T07:56:06Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T07:55:24Z"
+   "checked": "2026-12-05T07:56:06Z"
   }
  },
  "notebooks": [
