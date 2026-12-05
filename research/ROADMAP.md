@@ -190,3 +190,15 @@ OLMoE read at the sources (`research/reports/OLMOE.md`): 6.9 B total, 1.3 B acti
 | Capacity gap | T-302 now trains the same 0.5B student twice in one kernel, with the 7B and with the 1.5B as teacher; the gold-label run T-301 is the third arm | EXP-130 |
 | Registered, not built | progressive reduction in the Minitron style (EXP-131), neural-symbolic split (EXP-133), score storage for calibration and selective prediction | |
 | Latency | spec_decode reports P50, P95 and P99 of the answer time and P95 of the first token (nearest rank; with few questions P95 and P99 are the largest values) | `tests/test_spec_decode.py` |
+
+## Update 05.12.2026, midday: idle audit (execution before further research)
+
+| What | State | Evidence |
+|---|---|---|
+| Why the GPU stood idle | the product loop's 7B kernel (`vyvy-train-qwen2-5-7b-instruct`, Version 10, started 11:11 UTC, budget 600 min) held the only slot the gates allowed; T-205 was sent four seconds later and failed its gate; T-301 and T-302 waited with "a kernel of the account is running" | Kaggle page read live; run 47512984265 |
+| Fix | Kaggle allows two batch GPU sessions per account (kaggle.com/general/105509): the research gate and the controller now ask for a free slot (`tools/kaggle_busy.py --slots`) instead of an empty account | `tests/test_kaggle_busy.py` |
+| T-205 restarted beside the 7B | kernel `vyvy-research-9f4ffd53c9` pushed 12:03 UTC; Kaggle showed "Queued" for several minutes; whether the second session really starts is the open question of this change | run 47517571238 |
+| Second lane | the controller calls itself again after a dispatch while the other lane is idle with eligible work; CPU lane filled this way with T-310 | `tools/idle_audit.py --eligible` |
+| Idle audit | `tools/idle_audit.py` and the report section "Leerlaufkontrolle": one named state and reason per resource and per waiting task; productive and lost GPU minutes are not kept in the state and say "nicht gemessen" | `tests/test_idle_audit.py` |
+| T-382, T-383 | failed (llama-cpp-python needs `logits_all` for the draft model); fixed, queued again as T-384, T-385 | run 47509752152 |
+| Measured while the GPU waited | office questions on synthetic invoices (strict): Ministral 3B IQ4_XS 150/180, Qwen2.5 1.5B Q6_K 211/270, Qwen3.5 0.8B 196/270, Qwen2.5 0.5B Q8 170/270, OLMoE 1B-7B Q4_K_M 81/180; the sum of pieces (`pieces_total`) is wrong almost everywhere (0 to 3 of 30): a case for a calculator tool | `research/results/EXP-101_qa-*` |
