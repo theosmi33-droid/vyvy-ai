@@ -42,6 +42,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cloud_resources  # noqa: E402
+import own_pilots_first  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RESEARCH = ROOT / "research"
@@ -487,7 +488,12 @@ def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: d
     if len(busy) == len(LANES):
         state["next_task"] = None
         return state, {"do": "wait", "task": state["active"]["task"], "task_gpu": state["active_gpu"]["task"], "task_tpu": state["active_tpu"]["task"]}, log
-    snap = cloud_resources.snapshot(quota, loop_open, control.get("loop_gpu_reserve_min", 0), gpu_busy)
+    # the owner's order "own pilots first" holds the product loop back, so the loop's share of the week is not kept against the pilots
+    # (05.12.2026 21:00 UTC: 561 of 1800 minutes were free, the reserve of 700 turned them into "0 free" and T-301 could not start)
+    held, held_why = own_pilots_first.hold_back(control, state, queue)
+    if held and loop_open:
+        log.append(f"loop reserve of {control.get('loop_gpu_reserve_min', 0)} min not kept: {held_why}")
+    snap = cloud_resources.snapshot(quota, loop_open and not held, control.get("loop_gpu_reserve_min", 0), gpu_busy)
     state["resources"] = {k: {"available": v["available"], "free_min": v["free_min"], "checked": iso(now)} for k, v in snap.items()}
     task, skipped = select(queue, state, control, models, now, snap=snap, data_ready=data_ready, busy_lanes=busy)
     # a Colab notebook is prepared for every GPU task that waits for the GPU or the quota (not for one that waits for a dependency or a lock)

@@ -330,6 +330,21 @@ def test_a_kernel_that_waits_in_the_providers_queue_costs_no_attempt_and_is_adop
     assert st["tasks"]["T-200-g"]["attempts"] == 1  # cycles used up: now it is charged
 
 
+def test_the_loops_reserve_is_not_kept_against_the_own_pilots_the_owner_put_first():
+    q = [gpu_task("T-301-p", params={"label": "x", "base": "a/b", "variant": "lora", "budget": 60})]
+    ctl = dict(CONTROL, own_pilots_first=True, own_pilot_tasks=["T-301-p"])
+    quota = {"used": 1239, "total": 1800}  # 561 free: the 700 minute reserve of the loop would turn that into 0
+
+    def go(control):
+        return rc.plan(now=T0, control=control, state=rc.new_state(), queue={"tasks": q}, models=MODELS, quota=quota, run_of=lambda lease: None,
+                       results={}, gpu_busy=False, loop_open=True, data_ready=(True, "ok"))
+
+    st, act, log = go(ctl)
+    assert act["do"] == "dispatch" and act["task"] == "T-301-p" and any("reserve" in line for line in log)
+    st, act, _ = go(dict(CONTROL))  # without the owner's order the loop keeps its share
+    assert act["do"] != "dispatch"
+
+
 def test_a_queued_kernel_of_a_parked_task_is_not_counted_against_that_task():
     import hashlib
 
