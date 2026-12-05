@@ -179,3 +179,14 @@ OLMoE read at the sources (`research/reports/OLMOE.md`): 6.9 B total, 1.3 B acti
 | Speed ambitions (80 to 150 and 60 to 100 tokens per second, first token under 500 ms) | written into `research/product_classes.json` as research goals; the floor of 30 stays the requirement | |
 | Kaggle models from the German search | four pages read live (headers only), none is a competitor, licences not read | `research/reports/KAGGLE_MODELS.md` |
 | Not started | VQ4-002 (n-gram memory), VQ4-003 (hybrid attention), VQ4-005 (mixed-precision search, needs trained experts), VQ4-006, VQ4-007, the German embedding model | first trained weights (T-301) come before all of them |
+
+## Update 05.12.2026, evening: limits, reliability and what the stored predictions already say
+
+| What | State | Evidence |
+|---|---|---|
+| T-304 (MicroMoE self-test) | passed, all 14 checks, `complete` true, run 47504870373; it proves the MicroMoE code on a tiny random decoder on a CPU, not language ability, not GPU training, not speed | `research/results/EXP-007_micromoe-selftest_47504870373.json` |
+| Reliability Lab, first part | `research/reliability.py`: five outcomes per question (correct, wrong answer, justified refusal, unjustified refusal, invented answer where `unknown` was expected), exact Clopper-Pearson upper bound of the error rate, tests needed for a bound (2995 error-free tests for 0.1 per cent at 95 per cent, 299 for 1 per cent); dashboard table | `tests/test_reliability.py` |
+| What the stored predictions of the untrained bases say (development set v2, 280 questions, 40 with `unknown` expected) | best row, Ministral 3B IQ4_XS: 28 wrong answers and 21 invented answers among 260 answered, error rate among answered 18.9 per cent (upper bound 23.3 per cent), only 19 of 40 refusals justified; Qwen2.5 1.5B Q6_K: 88 and 30, 44.0 per cent | `research/reports/DASHBOARD.html` |
+| Capacity gap | T-302 now trains the same 0.5B student twice in one kernel, with the 7B and with the 1.5B as teacher; the gold-label run T-301 is the third arm | EXP-130 |
+| Registered, not built | progressive reduction in the Minitron style (EXP-131), neural-symbolic split (EXP-133), score storage for calibration and selective prediction | |
+| Latency | spec_decode reports P50, P95 and P99 of the answer time and P95 of the first token (nearest rank; with few questions P95 and P99 are the largest values) | `tests/test_spec_decode.py` |

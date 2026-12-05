@@ -31,3 +31,9 @@ def test_the_configurations_start_with_plain_so_every_other_one_has_a_reference(
 def test_an_empty_run_does_not_divide_by_zero():
     r = sd.summarise([], None)
     assert r["tokens"] == 0 and r["overall_tokens_per_s"] is None and r["decode_tokens_per_s"] is None
+
+
+def test_percentiles_are_nearest_rank_and_the_largest_values_when_there_are_few_questions():
+    assert sd.percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 50) == 5 and sd.percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 95) == 10 and sd.percentile([4.0], 99) == 4.0 and sd.percentile([], 50) is None
+    r = sd.summarise(rows(("a", 5, 0.5, 1.0), ("b", 5, 0.5, 3.0)), None)
+    assert r["answer_seconds_p50"] == 1.0 and r["answer_seconds_p95"] == 3.0 and r["answer_seconds_p99"] == 3.0 and r["ttft_ms_p95"] == 500.0

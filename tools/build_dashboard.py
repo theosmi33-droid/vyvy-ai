@@ -162,6 +162,19 @@ def sections(state: dict, queue: dict, results: list[dict]) -> list[tuple[str, s
     out.append(("Deutsche Dokumentfragen (freie Antworten)",
                 "Fragen zu ausgedachten Rechnungen mit festgelegter Antwort (research/office_qa.py). Streng: der erste genannte Wert stimmt. Locker: der Wert kommt in der Antwort vor. Ohne Beurteilungsmodell.",
                 table(["Modell", "Streng", "Locker", "Fragen", "Tokens/s"], qa, {1, 2, 3, 4})))
+    rel = []
+    try:
+        sys.path.insert(0, str(ROOT / "research"))
+        import reliability
+
+        rows_ = sorted(reliability.table(reliability.load_predictions(RESEARCH / "predictions")), key=lambda r: (str(r["sha"]), r["error_rate_among_answered"] if r["error_rate_among_answered"] is not None else 1))
+        for r in rows_:
+            rel.append([f"<code>{esc((r['sha'] or '')[:8])}</code>", esc(r["label"]), esc(r["n"]), esc(r["correct"]), esc(r["wrong_answer"]), esc(r["missed_refusal"]), esc(r["justified_refusal"]),
+                        esc(r["unjustified_refusal"]), pct(r["error_rate_among_answered"]), pct(r["error_upper_95"])])
+    except Exception as exc:  # noqa: BLE001  (a report never stops the controller)
+        rel = [[esc(f"nicht erzeugt: {type(exc).__name__}"), "", "", "", "", "", "", "", "", ""]]
+    out.append(("Zuverlässigkeit der Entscheidung: Fehler, Verweigerungen, Reichweite des Belegs", "Je Frage ein Ausgang. Falsch beantwortet und erfundene Antwort (kein Aufgabenfall erkannt) zählen als Fehler unter den beantworteten; unberechtigte Verweigerungen sind Aufgaben, die nicht erledigt wurden. Die obere Grenze ist das einseitige exakte 95-%-Konfidenzintervall der Fehlerrate unter den beantworteten Fragen, für die Aufgabenverteilung dieser Menge und unter Unabhängigkeit; sie belegt keine Fehlerfreiheit. Vertrauenswerte je Frage werden nicht gespeichert, deshalb gibt es noch keine Kalibrierung.",
+                table(["Menge", "Modell", "Fragen", "Richtig", "Falsch", "Erfunden", "Berechtigt verweigert", "Unberechtigt verweigert", "Fehlerrate (beantwortet)", "Obere Grenze 95 %"], rel, {2, 3, 4, 5, 6, 7, 8, 9})))
     voc = []
     for r in latest(results, "vocab_prune"):
         v = r["vocab_prune"]

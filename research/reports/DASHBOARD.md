@@ -18,6 +18,10 @@ Gruppiert nach Version der Entwicklungsmenge (Prüfsumme in der ersten Spalte): 
 
 Fragen zu ausgedachten Rechnungen mit festgelegter Antwort (research/office_qa.py). Streng: der erste genannte Wert stimmt. Locker: der Wert kommt in der Antwort vor. Ohne Beurteilungsmodell.
 
+## Zuverlässigkeit der Entscheidung: Fehler, Verweigerungen, Reichweite des Belegs
+
+Je Frage ein Ausgang. Falsch beantwortet und erfundene Antwort (kein Aufgabenfall erkannt) zählen als Fehler unter den beantworteten; unberechtigte Verweigerungen sind Aufgaben, die nicht erledigt wurden. Die obere Grenze ist das einseitige exakte 95-%-Konfidenzintervall der Fehlerrate unter den beantworteten Fragen, für die Aufgabenverteilung dieser Menge und unter Unabhängigkeit; sie belegt keine Fehlerfreiheit. Vertrauenswerte je Frage werden nicht gespeichert, deshalb gibt es noch keine Kalibrierung.
+
 ## Vokabular-Beschneidung (VQ4-001)
 
 Aus dem echten Qwen-Tokenizer gebaute, beschnittene Tokenizer, dieselben synthetischen deutschen Texte neu kodiert. Kosten = mehr Tokens je 100 Zeichen. Kleiner, synthetischer Text: Ergebnis zur Methode und Größenordnung, nicht die endgültige Auswahl.

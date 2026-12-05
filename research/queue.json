@@ -423,7 +423,8 @@
    "kind": "gpu_train",
    "models": [
     "qwen2.5-0.5b",
-    "qwen2.5-7b"
+    "qwen2.5-7b",
+    "qwen2.5-1.5b"
    ],
    "max_attempts": 2,
    "max_minutes": 240,
@@ -452,9 +453,23 @@
      "lr": 0.001,
      "teacher": "Qwen/Qwen2.5-7B-Instruct",
      "teacher_per_intent": 40
+    },
+    "lane2": {
+     "label": "micromoe-distill-1.5bteacher-0.5b",
+     "trainer": "micromoe",
+     "moe": {
+      "kind": "delta",
+      "experts": 4,
+      "topk": 2,
+      "rank": 16,
+      "layers": "even",
+      "lr": 0.001,
+      "teacher": "Qwen/Qwen2.5-1.5B-Instruct",
+      "teacher_per_intent": 40
+     }
     }
    },
-   "note": "decision-level distillation: the unchanged 7B base scores a stratified sample of the training split (40 per intent), the 0.5B MicroMoE follows those scores next to the gold labels; compare with T-301 (same student without the teacher). The 7B teacher's disagreement with the labels is written to the result.",
+   "note": "decision-level distillation: the unchanged 7B base scores a stratified sample of the training split (40 per intent), the 0.5B MicroMoE follows those scores next to the gold labels; compare with T-301 (same student without the teacher). The 7B teacher's disagreement with the labels is written to the result. Capacity-gap pair (05.12.2026): lane 2 trains the same student with the 1.5B base as teacher, lane 1 with the 7B: does a larger teacher help a 0.5B student, or does a smaller one transfer better (ACL 2025, aclanthology.org/2025.acl-long.1097, not read here beyond its title)? The comparison with the gold-label run T-301 is the third arm.",
    "depends_on": [
     "T-304-micromoe-selftest"
    ]

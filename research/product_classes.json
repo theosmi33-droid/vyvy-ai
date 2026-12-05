@@ -167,5 +167,14 @@
    "Candidates to test on our own scale, none tried: shared expert next to the routed ones, hybrid linear attention (a fixed-size memory instead of a KV cache that grows with the context, relevant for the RAM budget), multi-token-prediction drafter for speed on CPU."
   ]
  },
- "research_goals_note": "Ambitions beyond the 30 tokens per second floor are research goals, not measurements; the floor stays the requirement for a hardware release. A vendor figure (the Qwen4 blog reports about 330 tokens per second for a single request on a server GPU with vLLM) is not a figure for x86 office hardware."
+ "research_goals_note": "Ambitions beyond the 30 tokens per second floor are research goals, not measurements; the floor stays the requirement for a hardware release. A vendor figure (the Qwen4 blog reports about 330 tokens per second for a single request on a server GPU with vLLM) is not a figure for x86 office hardware.",
+ "claims_policy": {
+  "status": "research only",
+  "rules": [
+   "No Vyvy model is released, installed or in live use; the controller never promotes a research champion to a product.",
+   "No claim of error-free operation: error-free tests bound a rate for a task distribution, they do not prove absence (research/reliability.py).",
+   "A speed, quality or RAM figure names where it was measured; cloud-runner values are not office-PC values.",
+   "Where a deterministic tool can answer, the number comes from the tool; where nothing supports an answer, the product must refuse rather than guess (measured in the Reliability Lab)."
+  ]
+ }
 }

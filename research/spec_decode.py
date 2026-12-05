@@ -30,6 +30,15 @@ sys.path.insert(0, str(ROOT / "research"))
 CONFIGS = (("plain", None), ("lookup_n3_k10", (3, 10)), ("lookup_n2_k5", (2, 5)))
 
 
+def percentile(values: list[float], q: float) -> float | None:
+    """Nearest-rank percentile (q in 0..100); None for no values. With few questions P95 and P99 are the largest values: the count is reported next to them."""
+    if not values:
+        return None
+    ordered = sorted(values)
+    rank = max(1, min(len(ordered), -(-len(ordered) * q // 100)))
+    return ordered[int(rank) - 1]
+
+
 def summarise(rows: list[dict], reference: list[str] | None) -> dict:
     """rows: per question {text, tokens, ttft, seconds}. reference: the answers of plain decoding for the identity share (None for plain itself)."""
     tokens = sum(r["tokens"] for r in rows)
@@ -37,7 +46,9 @@ def summarise(rows: list[dict], reference: list[str] | None) -> dict:
     decode_tokens = sum(max(0, r["tokens"] - 1) for r in rows)
     decode_seconds = sum(max(1e-9, r["seconds"] - r["ttft"]) for r in rows)
     out = {"questions": len(rows), "tokens": tokens, "overall_tokens_per_s": round(tokens / total, 2) if total else None,
-           "decode_tokens_per_s": round(decode_tokens / decode_seconds, 2) if decode_tokens else None, "ttft_ms_median": round(1000 * statistics.median(r["ttft"] for r in rows), 1) if rows else None}
+           "decode_tokens_per_s": round(decode_tokens / decode_seconds, 2) if decode_tokens else None, "ttft_ms_median": round(1000 * statistics.median(r["ttft"] for r in rows), 1) if rows else None,
+           "answer_seconds_p50": percentile([r["seconds"] for r in rows], 50), "answer_seconds_p95": percentile([r["seconds"] for r in rows], 95),
+           "answer_seconds_p99": percentile([r["seconds"] for r in rows], 99), "ttft_ms_p95": (round(1000 * percentile([r["ttft"] for r in rows], 95), 1) if rows else None)}
     if reference is not None:
         same = sum(1 for r, ref in zip(rows, reference) if r["text"] == ref)
         out["identical_to_plain"] = same
