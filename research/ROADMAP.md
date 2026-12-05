@@ -237,3 +237,14 @@ OLMoE read at the sources (`research/reports/OLMOE.md`): 6.9 B total, 1.3 B acti
 | Defect found in our own code | the worker waited 240 min for the queue and then failed with a plain step failure: the attempt was charged, and the controller would have pushed the kernel again (losing its place) or locked the task, although the kernel was alive and the 7B ends only about 21:10 UTC | `research-gpu.yml`, `classify_failure` |
 | Fix | the queue limit now writes the annotation `provider_queue`; the controller classes it `provider_queue` (no attempt charged, up to 8 cycles), marks the task, and does not count the task's own queued kernel against the two-slot gate; the next worker run finds the kernel by its slug (`vyvy-research-<sha256(task)[:10]>`), adopts it (no push, no gates of a new start) and waits on it | `tests/test_research_controller.py` (3 new tests) |
 | Still open | whether Kaggle starts a second GPU kernel beside a running one at all (`observed_running_max` 1). If it does not, T-301 starts when the 7B ends; the cancel of the 7B stays with the owner | next kernel states |
+
+## Update 05.12.2026, 21:20 UTC: T-301 reached RUNNING; three orchestration defects of our own found and fixed
+
+| What | State | Evidence |
+|---|---|---|
+| T-301 kernel | `vyvy-research-9f79127e68` showed "Running for 267 s, GPU T4 x2" at 21:16 UTC after about 8 h in the provider's queue; at that moment the loop's 7B kernel was still listed running, so **two GPU sessions ran side by side** (`observed_running_max` 2). The earlier reading "one GPU session at a time" is therefore **wrong**; the queue was the provider's, its length not explainable from our side | Kaggle page, `cloud.kaggle` 21:15:54 |
+| Defect 1 | a worker that waited out the queue limit was charged as a step failure (fix 85f06aa: class `provider_queue`, no charge, kernel adopted by slug) | `tests/test_research_controller.py` |
+| Defect 2 | the controller counted the task's own queued kernel as a taken slot and never let the retry go (fix 682420b, f475b92: queued and running kernels of an open task without a lease are that task's own place) | same |
+| Defect 3 | the loop's reserve of 700 min turned 561 free GPU minutes into "0 free" although `own_pilots_first` holds the loop back (fix b8579b4: no reserve kept while the pilots are held first) | same |
+| Handover | a kernel that outlives the 6 h GitHub job is handed over after 330 min of the worker (`provider_queue`, no charge) and adopted by the next worker run | `research-gpu.yml` |
+| Not yet shown | an adopted kernel collected end to end (T-301's numbers on main, the import tasks starting by themselves) | next runs |
