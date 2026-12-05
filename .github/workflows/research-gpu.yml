@@ -169,8 +169,10 @@ jobs:
           python tools/check_holdout_leak.py
           python tools/quota_guard.py --repo "$GITHUB_REPOSITORY" --need "$(python -c "print(int(float('$BUDGET')) + 30)")" | tee guard.txt
           if grep -q "Quota paused" guard.txt; then echo "Quota paused: no GPU run." >&2; exit 1; fi
+          # Kaggle holds two batch GPU sessions per account: one running kernel (the loop's 7B) leaves the second slot.
           running=$(python tools/kaggle_busy.py | tr '\n' ' ')
-          if [ -n "${running// /}" ]; then echo "GPU busy ($running): no research run." >&2; exit 1; fi
+          if ! python tools/kaggle_busy.py --slots > /dev/null; then echo "GPU busy ($running): both batch slots taken, no research run." >&2; exit 1; fi
+          echo "Running now: ${running:-none}"
 
       - name: Push the training kernel
         id: push

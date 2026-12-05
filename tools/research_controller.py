@@ -571,7 +571,8 @@ def kaggle_busy_now() -> bool:
         listing = kaggle_busy.kaggle("kernels", "list", "--mine", "--page-size", "50", "-v")
         if not listing.lstrip().startswith("ref"):
             return True  # the list did not come: unknown, not free
-        return bool(kaggle_busy.busy(listing, lambda r: kaggle_busy.kaggle("kernels", "status", r)))
+        running = kaggle_busy.busy(listing, lambda r: kaggle_busy.kaggle("kernels", "status", r))
+        return not kaggle_busy.slot_free(running)  # one running kernel (the loop's 7B) leaves the second batch slot to a research lane
     except Exception:  # noqa: BLE001
         return True  # unknown means busy: no GPU job starts on a guess
 

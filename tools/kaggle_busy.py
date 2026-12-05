@@ -5,7 +5,13 @@
 is asked with `kaggle kernels status`. Covers all projects on the account, not
 only Vyvy's kernels. Prints one kernel ref per line; nothing means the GPU is free.
 
-    python tools/kaggle_busy.py
+    python tools/kaggle_busy.py              # every running or queued kernel
+    python tools/kaggle_busy.py --slots      # exit 0 while a session slot is free (fewer than MAX_BATCH_GPU_SESSIONS run)
+
+Kaggle allows two batch (Save & Run All) GPU sessions at the same time per account
+(announcement: https://www.kaggle.com/general/105509). The research lanes use the
+second slot while the product loop's training holds the first; every other gate
+keeps the old rule "a running kernel blocks".
 """
 
 from __future__ import annotations
@@ -15,6 +21,14 @@ import io
 import subprocess
 import sys
 from collections.abc import Callable
+
+
+MAX_BATCH_GPU_SESSIONS = 2
+
+
+def slot_free(running: list[str], limit: int = MAX_BATCH_GPU_SESSIONS) -> bool:
+    """True while fewer kernels run or queue than the account may hold at once."""
+    return len(running) < limit
 
 
 def kaggle(*args: str) -> str:
@@ -33,8 +47,14 @@ def busy(listing: str, status: Callable[[str], str]) -> list[str]:
 
 
 def main() -> int:
+    slots = "--slots" in sys.argv[1:]
     listing = kaggle("kernels", "list", "--mine", "--page-size", "50", "-v")
-    for ref in busy(listing, lambda r: kaggle("kernels", "status", r)):
+    running = busy(listing, lambda r: kaggle("kernels", "status", r))
+    if slots:
+        for ref in running:
+            print(ref)
+        return 0 if slot_free(running) else 1
+    for ref in running:
         print(ref)
     return 0
 
