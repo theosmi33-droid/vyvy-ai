@@ -367,7 +367,7 @@
   {
    "id": "T-301-micromoe-upcycling",
    "exp": "EXP-007",
-   "priority": 3,
+   "priority": 0,
    "kind": "gpu_train",
    "models": [
     "qwen2.5-0.5b"
@@ -411,7 +411,7 @@
      }
     }
    },
-   "note": "4 experts, top-2, expert deltas rank 16 on every second MLP of the 0.5B; same data, prompt and dev-set decision as the LoRA runs; compare with T-205 (dense LoRA at 0.5B), never with a 1.5B result Lane 2 (second T4 of the same kernel) trains the full-expert MicroMoE of T-306: delta and full experts for the quota of one pilot.",
+   "note": "4 experts, top-2, expert deltas rank 16 on every second MLP of the 0.5B; same data, prompt and dev-set decision as the LoRA runs; compare with T-205 (dense LoRA at 0.5B), never with a 1.5B result Lane 2 (second T4 of the same kernel) trains the full-expert MicroMoE of T-306: delta and full experts for the quota of one pilot. Priority 0 (05.12.2026): the first own trained weights come before every other GPU task; Kaggle queues GPU kernels for a long time, so the one place in the queue goes to this task.",
    "depends_on": [
     "T-304-micromoe-selftest"
    ]
@@ -681,7 +681,8 @@
      "sweep": "rank=16;lr=2e-4"
     }
    },
-   "note": "dense reference for the MicroMoE runs: same 0.5B, same data, same decision Priority raised on 04.12.2026: the first GPU run is the 0.5B dense reference every MicroMoE result is compared with (small budget, 60 minutes of training), before the 1.5B LoRA family. Since 05.12.2026 a second training runs on the second T4 of the same kernel (lane 2: rsLoRA, same data, same budget): two dense references for the quota of one. The kernel starts lane 2 only when nvidia-smi lists two GPUs."
+   "note": "dense reference for the MicroMoE runs: same 0.5B, same data, same decision Priority raised on 04.12.2026: the first GPU run is the 0.5B dense reference every MicroMoE result is compared with (small budget, 60 minutes of training), before the 1.5B LoRA family. Since 05.12.2026 a second training runs on the second T4 of the same kernel (lane 2: rsLoRA, same data, same budget): two dense references for the quota of one. The kernel starts lane 2 only when nvidia-smi lists two GPUs.",
+   "disabled": "locked for 24 h after its queued kernel was cancelled by hand on 05.12.2026; queued again as T-206"
   },
   {
    "id": "T-107-runtime-control-qwen2.5-1.5b-next",
@@ -1240,14 +1241,14 @@
    "max_attempts": 2,
    "max_minutes": 90,
    "depends_on": [
-    "T-205-lora-reference-0.5b"
+    "T-206-lora-reference-0.5b"
    ],
    "params": {
     "label": "import-lora-0.5b",
     "tool": "model-import",
-    "source": "T-205-lora-reference-0.5b"
+    "source": "T-206-lora-reference-0.5b"
    },
-   "note": "model import of the first trained model (dense LoRA reference): kernel output fetched, verified (no pickle, licence, pinned base, training files equal the commit and none an evaluation set, adapter base), answered with PyTorch on the 24 German preview questions (decision, free answer, tokens per second). Starts by itself when T-205 is completed."
+   "note": "model import of the first trained model (dense LoRA reference): kernel output fetched, verified (no pickle, licence, pinned base, training files equal the commit and none an evaluation set, adapter base), answered with PyTorch on the 24 German preview questions (decision, free answer, tokens per second). Starts by itself when T-206 is completed."
   },
   {
    "id": "T-333-import-t301",
@@ -2143,6 +2144,43 @@
     "budget": 20
    },
    "note": "First measurement of the free Kaggle TPU quota (20 h a week, separate from the GPU quota, unused until 05.12.2026): devices and memory, bf16 matrix product, a small training step in JAX, and whether PyTorch/XLA loads. A technical smoke test, no model quality: the CUDA-specific parts of the MicroMoE trainer (bitsandbytes, the Hugging Face trainer) are not tested here. Decides whether a TPU path for dense or small MoE training is worth building."
+  },
+  {
+   "kind": "gpu_train",
+   "max_attempts": 2,
+   "est_gpu_minutes": 90,
+   "worker_ready": true,
+   "providers": [
+    "kaggle",
+    "colab"
+   ],
+   "needs": {
+    "vram_gb": 14
+   },
+   "depends_on": [],
+   "id": "T-206-lora-reference-0.5b",
+   "exp": "EXP-001",
+   "priority": 1,
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_minutes": 150,
+   "params": {
+    "label": "lora-reference-0.5b",
+    "base": "Qwen/Qwen2.5-0.5B-Instruct",
+    "variant": "lora",
+    "epochs": 3,
+    "sweep": "rank=16;lr=2e-4",
+    "budget": 60,
+    "batch": 8,
+    "accum": 2,
+    "lane2": {
+     "label": "rslora-0.5b",
+     "variant": "rslora",
+     "sweep": "rank=16;lr=2e-4"
+    }
+   },
+   "note": "dense reference for the MicroMoE runs: same 0.5B, same data, same decision Priority raised on 04.12.2026: the first GPU run is the 0.5B dense reference every MicroMoE result is compared with (small budget, 60 minutes of training), before the 1.5B LoRA family. Since 05.12.2026 a second training runs on the second T4 of the same kernel (lane 2: rsLoRA, same data, same budget): two dense references for the quota of one. The kernel starts lane 2 only when nvidia-smi lists two GPUs. Queued again as T-206: T-205 was locked for 24 hours after its first kernel was cancelled in Kaggle by hand (a research kernel that waited 47 minutes in the provider queue)."
   }
  ]
 }
