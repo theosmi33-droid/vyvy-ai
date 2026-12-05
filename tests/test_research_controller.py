@@ -208,7 +208,7 @@ def test_the_real_queue_is_consistent():
         assert t["kind"] in ("cpu_bench", "cpu_tool", "cpu_selftest", "gpu_selftest", "gpu_train", "cpu_model")
         if t["kind"] == "cpu_model":
             # a step on trained weights names the GPU task whose kernel output it reads, and waits for exactly that task
-            assert t["params"]["tool"] in ("model-import", "model-export", "model-base")
+            assert t["params"]["tool"] in ("model-import", "model-export", "model-ablate", "model-base")
             if t["params"]["tool"] != "model-base":
                 assert t["params"]["source"] in ids and t["params"]["source"] in t["depends_on"]
             else:

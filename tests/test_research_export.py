@@ -39,3 +39,12 @@ def test_without_a_gpu_result_the_tool_writes_a_result_file_and_exits_with_2(tmp
     code = rx.main(["run", "--task", "T-404-none", "--out", str(tmp_path), "--exp", "EXP-007", "--label", "x", "--run", "1"])
     doc = json.loads((tmp_path / "EXP-007_x_1.json").read_text(encoding="utf-8"))
     assert code == 2 and doc["model_export"]["stage"] == "find" and doc["workflow_run"] == "1"
+
+
+def test_the_ablation_tool_stops_with_a_result_file_when_there_is_no_source(tmp_path, monkeypatch):
+    import research_ablate as ra
+
+    monkeypatch.setattr(ra.ri, "kernel_of", lambda task: None)
+    code = ra.main(["run", "--task", "T-404-none", "--out", str(tmp_path), "--exp", "EXP-007", "--label", "ab", "--run", "5"])
+    doc = json.loads((tmp_path / "EXP-007_ab_5.json").read_text(encoding="utf-8"))
+    assert code == 2 and doc["ablation"]["stage"] == "find" and doc["workflow_run"] == "5"

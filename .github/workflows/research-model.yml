@@ -24,7 +24,7 @@ on:
         type: string
         required: true
       tool:
-        description: model-import, model-export or model-base (the untrained base on the preview questions)
+        description: model-import, model-export, model-ablate or model-base (the untrained base on the preview questions)
         type: string
         required: true
       source:
@@ -87,7 +87,7 @@ jobs:
           [[ "$LEASE" =~ ^[0-9a-f]{12}$ ]] || { echo "invalid lease" >&2; exit 1; }
           [[ "$LABEL" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,60}$ ]] || { echo "invalid label" >&2; exit 1; }
           [[ "$EXP" =~ ^EXP-[0-9]{3}$ ]] || { echo "invalid experiment id" >&2; exit 1; }
-          [[ "$TOOL" =~ ^(model-import|model-export|model-base)$ ]] || { echo "invalid tool" >&2; exit 1; }
+          [[ "$TOOL" =~ ^(model-import|model-export|model-ablate|model-base)$ ]] || { echo "invalid tool" >&2; exit 1; }
           [[ "$QUANT" =~ ^[a-z0-9_,]{0,80}$ ]] || { echo "invalid quantisation list" >&2; exit 1; }
           if python tools/research_controller.py verify --task "$TASK" --lease "$LEASE" --run-id "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"; then
             echo "held=true" >> "$GITHUB_OUTPUT"
@@ -113,6 +113,15 @@ jobs:
           pip install -q transformers==4.57.6 peft==0.17.1 safetensors numpy
           mkdir -p out
           python -u tools/research_import.py base --base "$BASE" --own-task "$TASK" --out out --exp "$EXP" --label "$LABEL" --run "$GITHUB_RUN_ID" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Ablate - fetch, verify, routing variants on the development set (learned, top-1, all, random, one expert off, no MoE)
+        if: ${{ steps.lease.outputs.held == 'true' && inputs.tool == 'model-ablate' }}
+        run: |
+          set -euo pipefail
+          pip install -q torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q transformers==4.57.6 peft==0.17.1 safetensors numpy kaggle==2.2.5 six==1.17.0
+          mkdir -p out
+          python -u tools/research_ablate.py run --task "$SOURCE" --own-task "$TASK" --out out --exp "$EXP" --label "$LABEL" --run "$GITHUB_RUN_ID" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Export - fetch, verify, GGUF, parity against PyTorch, quantise
         id: export

@@ -80,3 +80,10 @@ def test_document_question_results_are_listed_with_strict_and_lenient_shares():
     qa = result(label="qa-x", office_qa={"strict_share": 0.5, "lenient_share": 0.75, "questions": 40, "generation_tokens_per_s": 12.5})
     p = page([qa])
     assert "Deutsche Dokumentfragen" in p and "50,0 %" in p and "75,0 %" in p and "12,5" in p
+
+
+def test_ablation_rows_show_every_variant_with_its_interval():
+    ab = result(label="ab-x", ablation={"stage": "done", "variants": {"learned_top2": {"accuracy": 0.6, "n": 80, "interval_95": [0.49, 0.70]},
+                                                                      "random_top2": {"accuracy": 0.3, "n": 80, "interval_95": [0.21, 0.41]}}})
+    p = page([ab])
+    assert "Routing-Ablation" in p and "random_top2" in p and "30,0 %" in p and "49,0 % bis 70,0 %" in p

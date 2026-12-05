@@ -1472,6 +1472,83 @@
     "data": "data/devset_c2_v2.json"
    },
    "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. Speed reference (candidate runtime): 40 per cent on the route decision before any training; the document questions show whether reading is better or worse."
+  },
+  {
+   "id": "T-344-micromoe-smoke-ablate",
+   "exp": "EXP-007",
+   "priority": 2,
+   "kind": "cpu_tool",
+   "models": [],
+   "max_attempts": 2,
+   "max_minutes": 30,
+   "params": {
+    "label": "micromoe-smoke-ablate",
+    "tool": "micromoe-smoke-ablate"
+   },
+   "note": "the routing ablations of research/moe/ablate.py on a tiny decoder before they run on trained weights: top-1 gives each token one expert, a disabled expert gets no token and the others share top-k, random routing changes the output, an impossible setting is refused, the original routing is back bit-identical. Separate stage like the profile."
+  },
+  {
+   "id": "T-345-ablate-t301",
+   "exp": "EXP-007",
+   "priority": 1,
+   "kind": "cpu_model",
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 140,
+   "depends_on": [
+    "T-301-micromoe-upcycling",
+    "T-333-import-t301"
+   ],
+   "params": {
+    "label": "ablate-micromoe-delta-0.5b",
+    "tool": "model-ablate",
+    "source": "T-301-micromoe-upcycling"
+   },
+   "note": "does the routing of the trained delta MicroMoE earn anything? learned top-2 against top-1, all experts, random routing, each expert switched off and the untouched base, on every third question of the development set with 95 % intervals"
+  },
+  {
+   "id": "T-346-ablate-t306",
+   "exp": "EXP-007",
+   "priority": 1,
+   "kind": "cpu_model",
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 140,
+   "depends_on": [
+    "T-306-micromoe-full-0.5b",
+    "T-335-import-t306"
+   ],
+   "params": {
+    "label": "ablate-micromoe-full-0.5b",
+    "tool": "model-ablate",
+    "source": "T-306-micromoe-full-0.5b"
+   },
+   "note": "the same ablations for the full-expert MicroMoE"
+  },
+  {
+   "id": "T-347-ablate-t302",
+   "exp": "EXP-007",
+   "priority": 1,
+   "kind": "cpu_model",
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 140,
+   "depends_on": [
+    "T-302-sequence-distillation",
+    "T-337-import-t302"
+   ],
+   "params": {
+    "label": "ablate-micromoe-distill-0.5b",
+    "tool": "model-ablate",
+    "source": "T-302-sequence-distillation"
+   },
+   "note": "the same ablations for the distilled MicroMoE"
   }
  ]
 }

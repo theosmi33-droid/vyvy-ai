@@ -22,6 +22,10 @@ Entwicklungsmenge als Entscheidung wie im Benchmark, das unveränderte Basismode
 
 Anteil der Tokens je Experte und Schicht; „tote“ Experten haben unter 1 %. Entropie 1,00 heißt gleichmäßig.
 
+## Routing-Ablation der eigenen MicroMoE
+
+Dieselben Fragen, dieselben Gewichte, anderes Routing; ohne MoE = unverändertes Basismodell. Liegt der gelernte Wert im Intervall einer Variante, ist der Unterschied bei so wenigen Fragen nicht belegt.
+
 ## Export und Quantisierung
 
 Jede Zeile ein Versuch des Quantisierers; eine abgelehnte Art steht mit ihrem Grund da.

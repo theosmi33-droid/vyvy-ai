@@ -481,6 +481,57 @@ def check_profile(kind: str) -> dict:
     return out
 
 
+def check_ablation(kind: str) -> dict:
+    """The routing ablations of research/moe/ablate.py do what they say, on a tiny decoder with a router and experts that really choose:
+    top-1 gives each token one expert, a disabled expert gets no token and the others share the top-k, random routing changes the output, an impossible setting is
+    refused, and the original routing is back (bit-identical output) after the block."""
+    import ablate
+
+    model, state, _cfg = attached(kind, experts=4, topk=2)
+    g = torch.Generator().manual_seed(3)
+    with torch.no_grad():
+        for layer in micromoe.moe_modules(model):
+            layer.router.weight.copy_(torch.randn(layer.router.weight.shape, generator=g) * 0.5)
+            if kind == "full":
+                for prm in layer.moe_experts.parameters():
+                    prm.add_(torch.randn(prm.shape, generator=g) * 0.05)
+            else:
+                layer.b.copy_(torch.randn(layer.b.shape, generator=g) * 0.05)
+    ids = torch.randint(4, VOCAB, (1, 24), generator=g)
+    n = ids.shape[1]
+
+    def forward():
+        with torch.no_grad():
+            return model(input_ids=ids).logits.float()
+
+    def under(**kw):
+        state.clear_stats()
+        state.collect = True
+        with ablate.routing(model, **kw):
+            out = forward()
+        state.collect = False
+        return out, {layer: [float(x) for x in c] for layer, c in state.counts.items()}
+
+    ref = forward()
+    top1, c1 = under(topk=1)
+    dis, cd = under(disabled=(2,), topk=2)
+    rnd, _ = under(random_seed=7)
+    refused = False
+    try:
+        with ablate.routing(model, topk=4, disabled=(0,)):
+            pass
+    except ValueError:
+        refused = True
+    again = forward()
+    return {"kind": f"{kind}:ablate", "layers_counted": len(c1),
+            "pass": {"top1_gives_each_token_one_expert": bool(c1) and all(abs(sum(c) - n) < 1e-6 for c in c1.values()),
+                     "a_disabled_expert_gets_no_token": bool(cd) and all(c[2] == 0 for c in cd.values()) and all(abs(sum(c) - 2 * n) < 1e-6 for c in cd.values()),
+                     "random_routing_changes_the_output": float((rnd - ref).abs().max()) > 1e-4,
+                     "top1_changes_the_output": float((top1 - ref).abs().max()) > 1e-7,
+                     "an_impossible_setting_is_refused": refused,
+                     "the_original_routing_is_back_bit_identical": bool(torch.equal(again, ref))}}
+
+
 def structure_plan() -> list:
     plan = []
     for kind in micromoe.KINDS:
@@ -495,6 +546,7 @@ STAGES = {
     "learning": lambda: [(f"{k}:learning", lambda k=k: check_kind(k)) for k in micromoe.KINDS],
     "distill": lambda: [("distillation", check_distillation)],
     "profile": lambda: [(f"{k}:profile", lambda k=k: check_profile(k)) for k in micromoe.KINDS],
+    "ablate": lambda: [(f"{k}:ablate", lambda k=k: check_ablation(k)) for k in micromoe.KINDS],
 }
 #: "all" runs the stages T-304 has always meant; profile is separate (T-329) so a flaw in the newest check cannot hold the training tasks back.
 DEFAULT_STAGES = ("structure", "learning", "distill")

@@ -136,6 +136,16 @@ def sections(state: dict, queue: dict, results: list[dict]) -> list[tuple[str, s
             experts.append([esc(m["label"]), esc(layer), esc(", ".join(f"{s:.0%}" for s in v.get("share", []))), esc(v.get("dead_experts")), na_or(num(v.get("entropy_ratio"), digits=2))])
     out.append(("Expertenauslastung", "Anteil der Tokens je Experte und Schicht; „tote“ Experten haben unter 1 %. Entropie 1,00 heißt gleichmäßig.",
                 table(["Lauf", "Schicht", "Anteil je Experte", "Tote Experten", "Entropie"], experts, {1, 3, 4})))
+    abl = []
+    for r in latest(results, "ablation"):
+        a = r["ablation"]
+        if a.get("stage") not in (None, "done"):
+            abl.append([esc(r["label"]), "-", f'<span class="bad">Schritt {esc(a.get("stage"))}: {esc(a.get("reason"))}</span>', NA, NA])
+        for name, v in (a.get("variants") or {}).items():
+            lo, hi = (v.get("interval_95") or [None, None])
+            abl.append([esc(r["label"]), esc(name), pct(v.get("accuracy")), esc(v.get("n")), na_or(f"{pct(lo)} bis {pct(hi)}" if lo is not None else NA)])
+    out.append(("Routing-Ablation der eigenen MicroMoE", "Dieselben Fragen, dieselben Gewichte, anderes Routing; ohne MoE = unverändertes Basismodell. Liegt der gelernte Wert im Intervall einer Variante, ist der Unterschied bei so wenigen Fragen nicht belegt.",
+                table(["Lauf", "Variante", "Treffer", "Fragen", "95-%-Intervall"], abl, {2, 3})))
     exports = []
     for r in latest(results, "model_export"):
         e = r["model_export"]
