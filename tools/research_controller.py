@@ -93,7 +93,7 @@ def sha256_of(paths: list[Path]) -> str:
 
 
 def new_state() -> dict:
-    return {"schema": 1, "rev": 0, "mode": "auto", "champion": None, "active": None, "active_gpu": None, "tasks": {}, "gpu": {}, "last_heartbeat": None,
+    return {"schema": 1, "rev": 0, "mode": "auto", "champion": None, "champions": {}, "active": None, "active_gpu": None, "tasks": {}, "gpu": {}, "last_heartbeat": None,
             "last_heartbeat_commit": None, "last_benchmark": None, "model_version": None, "checksums": {}, "next_task": None,
             "resume": None, "last_error": None, "retries_total": 0, "dev_tasks": [], "history": []}
 
@@ -365,6 +365,42 @@ def _settle(state: dict, lane: str, queue: dict, now: dt.datetime, run_of: Calla
     return log
 
 
+def label_classes(queue: dict) -> dict[str, str]:
+    """Result label (or label prefix of the tasks that derive from a run) -> product class, from the queue (params.product_class, also of a second lane)."""
+    out: dict[str, str] = {}
+    for t in queue.get("tasks", []):
+        p = t.get("params") or {}
+        if p.get("product_class") and p.get("label"):
+            out[p["label"]] = p["product_class"]
+        l2 = p.get("lane2") or {}
+        if l2.get("product_class") and l2.get("label"):
+            out[l2["label"]] = l2["product_class"]
+    return out
+
+
+def class_of(label: str, mapping: dict[str, str]) -> str | None:
+    if label in mapping:
+        return mapping[label]
+    hits = [c for pre, c in mapping.items() if label.startswith(pre)]
+    return hits[0] if hits else None
+
+
+def update_class_champions(state: dict, entries: list[dict], queue: dict) -> None:
+    """One research champion per product class (Vyvy AI 4GB, 8GB), each judged only against the own models of its class with the same rule as the overall champion.
+    A research champion is not a product release."""
+    mapping = label_classes(queue)
+    by_class: dict[str, list[dict]] = {}
+    for e in entries:
+        c = class_of(e["label"], mapping)
+        if c:
+            by_class.setdefault(c, []).append(e)
+    champs = state.setdefault("champions", {})
+    for c, ents in by_class.items():
+        tmp = {"champion": champs.get(c)}
+        update_champion(tmp, ents)
+        champs[c] = tmp["champion"]
+
+
 def claim(state: dict, task: dict, now: dt.datetime) -> dict:
     tst = task_state(state, task["id"])
     lease = secrets.token_hex(6)
@@ -384,7 +420,7 @@ def worker_inputs(task: dict, lease: str, attempt: int = 1) -> dict:
         return {"task": task["id"], "lease": lease, "exp": task["exp"], "label": p["label"], "base": p["base"],
                 "variant": p.get("variant", "lora"), "epochs": f"{p.get('epochs', 3):g}", "sweep": p.get("sweep", "rank=16;lr=2e-4"),
                 "budget": f"{p.get('budget', 60):g}", "batch": str(p.get("batch", 8)), "accum": str(p.get("accum", 2)), "attempt": str(attempt),
-                "trainer": p.get("trainer", "lora"), **{f"moe_{k}": str(v) for k, v in (p.get("moe") or {}).items() if k in ("kind", "experts", "topk", "rank", "layers", "lr")},
+                "trainer": p.get("trainer", "lora"), **{f"moe_{k}": str(v) for k, v in (p.get("moe") or {}).items() if k in ("kind", "experts", "topk", "rank", "layers", "lr", "loss")},
                 "teacher": (p.get("moe") or {}).get("teacher", ""), "teacher_per_intent": str((p.get("moe") or {}).get("teacher_per_intent", 40)),
                 "lane2": json.dumps(p["lane2"], separators=(",", ":")) if p.get("lane2") else ""}
     if task["kind"] == "cpu_model":
@@ -407,7 +443,9 @@ def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: d
     state = json.loads(json.dumps(state))
     log = reconcile(state, queue, now, run_of, results)
     # results of earlier runs that were collected by hand or by an older controller still count for the champion
-    update_champion(state, [e for e in (entry(r) for r in results.values()) if e])
+    ents = [e for e in (entry(r) for r in results.values()) if e]
+    update_champion(state, ents)
+    update_class_champions(state, ents, queue)
     gpu = state["gpu"]
     if quota is not None:
         gpu.update(total=quota["total"], used=quota["used"], refresh=quota.get("refresh"), checked_at=iso(now))
@@ -579,6 +617,7 @@ def status_markdown(state: dict, queue: dict, control: dict, results: dict[str, 
            f"- State: {state['mode']} (revision {state['rev']}), last heartbeat {state['last_heartbeat']}",
            f"- Stop switch: {bool(control.get('stop'))}, pause CPU: {bool(control.get('pause_cpu'))}, pause GPU: {bool(control.get('pause_gpu'))}",
            f"- Champion: {champ}",
+           *(f"- Champion {cls}: {c['label']} ({c['accuracy']:.1%}, n={c['n']}, run {c['run']})" for cls, c in sorted((state.get("champions") or {}).items()) if c),
            f"- Active: CPU {state['active']['task'] if state['active'] else 'none'}, GPU {state['active_gpu']['task'] if state.get('active_gpu') else 'none'}; next: {state['next_task']}",
            f"- Last benchmark: {state['last_benchmark']}", f"- Last error: {state['last_error']}",
            f"- GPU week: {state['gpu']}",

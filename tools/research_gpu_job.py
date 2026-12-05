@@ -178,13 +178,21 @@ def commands(*, src: str, out: str, task: str, base: str, variant: str, epochs: 
                "--batch", str(batch), "--grad-accum", str(accum), "--stop-after", f"{budget - teacher_budget:g}", "--dev-eval", dev, "--out", out]
     if m.get("lr"):
         student += ["--lr", f"{float(m['lr']):g}"]
+    student.append("--smoke")  # a few real optimiser steps before the budget is spent (research/moe/cuda_smoke.py)
+    if m.get("loss"):
+        student += ["--loss", str(m["loss"])]
     if m.get("load_4bit"):
         student.append("--load-4bit")
     if m.get("grad_checkpointing"):
         student.append("--grad-checkpointing")
     if m.get("teacher"):
         student += ["--soft-labels", f"{out}/teacher_scores.json"]
-    return out_cmds + [student]
+    # German answers of the trained model on the GPU of this lane (the 8GB class cannot be answered with on a hosted CPU runner): tolerant, a failing preview costs nothing
+    preview = [f"{src}/research/moe/reference_infer.py", "--base", base, "--micromoe", f"{out}/micromoe", "--device", "cuda", "--questions-json",
+               f"{src}/research/preview/questions_de.json", "--out-json", f"{out}/preview.json", "--free-new", "64", "--tolerant"]
+    if m.get("load_4bit"):
+        preview.append("--load-4bit")
+    return out_cmds + [student, preview]
 
 
 def slug_for(task: str) -> str:
@@ -264,7 +272,7 @@ def result_from_manifest(manifest: dict, *, exp: str, label: str, task: str, run
                         "dev_n": dev.get("n"), "dev_sha256": dev.get("sha256"), "base_dev_accuracy": base, "dev_accuracy": trained,
                         "gain_points": None if trained is None or base is None else round(100 * (trained - base), 1),
                         "train_files": manifest.get("train_files"), "architecture": manifest.get("architecture"), "parameters": manifest.get("parameters"),
-                        "moe": manifest.get("moe"), "routing": manifest.get("routing"), "distillation": manifest.get("distillation")}}
+                        "moe": manifest.get("moe"), "accounting": manifest.get("accounting"), "routing": manifest.get("routing"), "distillation": manifest.get("distillation")}}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -289,6 +297,7 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("--moe-rank", type=int, default=16)
         s.add_argument("--moe-layers", default="even")
         s.add_argument("--moe-lr", type=float, default=0.0)
+        s.add_argument("--moe-loss", default="", choices=("", "full", "selective"))
         s.add_argument("--teacher", default="")
         s.add_argument("--teacher-per-intent", type=int, default=40)
         s.add_argument("--lane2", default="", help="JSON of a second training for the second T4 of the same kernel (kaggle only)")
@@ -299,11 +308,12 @@ def main(argv: list[str] | None = None) -> int:
         r.add_argument(flag, required=True)
     r.add_argument("--minutes", type=float, required=True)
     r.add_argument("--telemetry", type=Path, help="telemetry.json of the kernel (training/telemetry.py), merged into the result")
+    r.add_argument("--attach", action="append", default=[], metavar="NAME=FILE", help="a json file of the lane (cuda_smoke.json, vram_estimate.json, preview.json) merged into gpu_run[NAME]")
     sub.choices["kaggle"].add_argument("--dir", type=Path, required=True)
     sub.choices["kaggle"].add_argument("--owner", required=True)
     sub.choices["colab"].add_argument("--out", type=Path, required=True)
     a = p.parse_args(argv)
-    moe = {"kind": a.moe_kind, "experts": a.moe_experts, "topk": a.moe_topk, "rank": a.moe_rank, "layers": a.moe_layers, "lr": a.moe_lr,
+    moe = {"kind": a.moe_kind, "experts": a.moe_experts, "topk": a.moe_topk, "rank": a.moe_rank, "layers": a.moe_layers, "lr": a.moe_lr, "loss": a.moe_loss,
            "teacher": a.teacher, "teacher_per_intent": a.teacher_per_intent} if a.cmd in ("kaggle", "colab") else None
     if a.cmd == "result":
         from datetime import datetime, timezone
@@ -313,8 +323,12 @@ def main(argv: list[str] | None = None) -> int:
                                    commit=a.commit)
         if a.telemetry and a.telemetry.exists():
             doc["gpu_run"]["telemetry"] = json.loads(a.telemetry.read_text(encoding="utf-8"))
-        a.out.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
-        print(json.dumps({k: v for k, v in doc["gpu_run"].items() if k != "telemetry"}, indent=1))
+        for item in a.attach:
+            name, _, file = item.partition("=")
+            if name and file and Path(file).exists():
+                doc["gpu_run"][name] = json.loads(Path(file).read_text(encoding="utf-8"))
+        a.out.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(json.dumps({k: v for k, v in doc["gpu_run"].items() if k not in ("telemetry", "preview")}, indent=1))
         return 0
     if a.cmd == "kaggle":
         print(write_kaggle(a.dir, a.owner, a.repo, a.commit, a.task, a.base, a.variant, a.epochs, a.sweep, a.budget, a.batch, a.grad_accum,

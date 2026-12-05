@@ -390,3 +390,15 @@ def test_a_cpu_task_and_a_gpu_task_hold_a_lease_each_and_neither_waits_for_the_o
 def test_the_worker_check_accepts_the_lease_of_either_lane():
     src = (ROOT / "tools" / "research_controller.py").read_text(encoding="utf-8")
     assert "for lane in LANES" in src and 'state.get(lane) and state[lane]["task"] == args.task' in src
+
+
+def test_each_product_class_gets_its_own_champion_judged_only_against_its_own_models():
+    q = {"tasks": [{"id": "T-1", "params": {"label": "p4", "product_class": "vyvy-4gb", "lane2": {"label": "p8", "product_class": "vyvy-8gb"}}},
+                   {"id": "T-2", "params": {"label": "export-p4", "product_class": "vyvy-4gb"}}]}
+    mk = lambda label, acc: {"label": label, "exp": "EXP-007", "run": "1", "measured_at": "t", "accuracy": acc, "n": 245, "correct": round(acc * 245), "size_mb": 900.0, "peak_gb": 2.0,  # noqa: E731
+                             "data_sha256": "d", "cpu": "x", "runtime": "pinned", "llama_cpp_python": "1"}
+    st = rc.new_state()
+    rc.update_class_champions(st, [mk("export-p4-q8_0", 0.7), mk("export-p4-q4_k_m", 0.5), mk("p8", 0.9), mk("ministral-3b", 0.95)], q)
+    assert st["champions"]["vyvy-4gb"]["label"] == "export-p4-q8_0" and st["champions"]["vyvy-8gb"]["label"] == "p8"  # a prefix matches the exports; the reference model is in neither class
+    assert rc.class_of("ministral-3b", rc.label_classes(q)) is None
+    assert "champions" in rc.new_state()

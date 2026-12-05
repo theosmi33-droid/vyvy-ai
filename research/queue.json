@@ -1788,15 +1788,16 @@
      "topk": 2,
      "rank": 16,
      "layers": "even",
-     "lr": 0.001
+     "lr": 0.001,
+     "loss": "selective"
     },
     "lane2": {
      "label": "vyvy-8gb-pilot-delta",
      "product_class": "vyvy-8gb",
      "base": "Qwen/Qwen2.5-7B-Instruct",
      "trainer": "micromoe",
-     "batch": 2,
-     "accum": 8,
+     "batch": 1,
+     "accum": 16,
      "moe": {
       "kind": "delta",
       "experts": 4,
@@ -1805,11 +1806,12 @@
       "layers": "even",
       "lr": 0.001,
       "load_4bit": true,
-      "grad_checkpointing": true
+      "grad_checkpointing": true,
+      "loss": "selective"
      }
     }
    },
-   "note": "the two product classes at once, one kernel, one T4 each (Nutzerauftrag 05.12.2026): lane 1 = Vyvy AI 4GB pilot (Qwen2.5-1.5B, delta experts, 4 experts top-2, 16 bit base), lane 2 = Vyvy AI 8GB pilot (Qwen2.5-7B, frozen 4-bit base, delta experts, gradient checkpointing, batch 2 x 8). Each lane starts with the VRAM estimate and stops before the download when it cannot fit one T4; a failing lane 2 leaves lane 1 valid. A pilot on the route decision only: it shows whether delta experts learn on each base and what they cost, not a finished assistant. Starts after T-301 has shown that delta experts learn at 0.5B."
+   "note": "the two product classes at once, one kernel, one T4 each (Nutzerauftrag 05.12.2026): lane 1 = Vyvy AI 4GB pilot (Qwen2.5-1.5B, delta experts, 4 experts top-2, 16 bit base), lane 2 = Vyvy AI 8GB pilot (Qwen2.5-7B, frozen 4-bit base, delta experts, gradient checkpointing, batch 2 x 8). Each lane starts with the VRAM estimate and stops before the download when it cannot fit one T4; a failing lane 2 leaves lane 1 valid. A pilot on the route decision only: it shows whether delta experts learn on each base and what they cost, not a finished assistant. Starts after T-301 has shown that delta experts learn at 0.5B. Since 05.12.2026 each lane starts with a real GPU smoke test (research/moe/cuda_smoke.py) and uses the selective loss; the 7B lane starts at micro-batch 1 with accumulation 16."
   },
   {
    "id": "T-361-import-4gb",
@@ -1827,7 +1829,8 @@
    "params": {
     "label": "import-vyvy-4gb-pilot",
     "tool": "model-import",
-    "source": "T-360-dual-class-pilot"
+    "source": "T-360-dual-class-pilot",
+    "product_class": "vyvy-4gb"
    },
    "note": "import of the Vyvy AI 4GB pilot (lane 1): verified, answered with PyTorch on the preview questions (1.5B in float32 fits a hosted runner)."
   },
@@ -1847,7 +1850,8 @@
    "params": {
     "label": "import-vyvy-8gb-pilot",
     "tool": "model-import",
-    "source": "T-360-dual-class-pilot-lane2"
+    "source": "T-360-dual-class-pilot-lane2",
+    "product_class": "vyvy-8gb"
    },
    "note": "import of the Vyvy AI 8GB pilot (lane 2): verified only; a 7B in float32 needs more RAM than a hosted runner has, so no inference there (the result says so)."
   },
@@ -1874,7 +1878,8 @@
      "q4_k_m",
      "iq4_xs",
      "iq3_m"
-    ]
+    ],
+    "product_class": "vyvy-4gb"
    },
    "note": "export and compression of the 4GB pilot: GGUF, parity, quantised files, development-set accuracy and speed with the table's ruler (the file size against the 0.5 to 1.5 GB goal)."
   },
@@ -1895,9 +1900,60 @@
    "params": {
     "label": "ablate-vyvy-4gb-pilot",
     "tool": "model-ablate",
-    "source": "T-360-dual-class-pilot"
+    "source": "T-360-dual-class-pilot",
+    "product_class": "vyvy-4gb"
    },
    "note": "routing ablations of the 4GB pilot (learned, top-1, all, random, one expert off, the dense base)."
+  },
+  {
+   "kind": "cpu_bench",
+   "priority": 3,
+   "max_attempts": 2,
+   "models": [
+    "olmoe-1b-7b"
+   ],
+   "exp": "EXP-101",
+   "id": "T-370-olmoe-route-benchmark",
+   "max_minutes": 150,
+   "params": {
+    "label": "olmoe",
+    "repo": "allenai/OLMoE-1B-7B-0924-Instruct-GGUF",
+    "files": [
+     "olmoe-1b-7b-0924-instruct-q4_k_m.gguf",
+     "olmoe-1b-7b-0924-instruct-q2_k.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "pinned",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "OLMoE (6.9 B total, 1.3 B active, Apache-2.0, fully open) as the measured CPU reference of a stock-llama.cpp MoE: route decision on the development set v2 (untrained, English-tagged model: the accuracy is a baseline, not a candidate), speed, memory, file size at Q4_K_M and Q2_K. What the MoE structure costs and gains on this runner, next to the dense Qwen and Ministral rows."
+  },
+  {
+   "kind": "cpu_bench",
+   "priority": 3,
+   "max_attempts": 2,
+   "models": [
+    "olmoe-1b-7b"
+   ],
+   "exp": "EXP-101",
+   "id": "T-371-office-qa-olmoe-q4km",
+   "max_minutes": 150,
+   "params": {
+    "label": "qa-olmoe",
+    "repo": "allenai/OLMoE-1B-7B-0924-Instruct-GGUF",
+    "files": [
+     "olmoe-1b-7b-0924-instruct-q4_k_m.gguf"
+    ],
+    "bench": false,
+    "sample": 20,
+    "threads": 4,
+    "runtime": "pinned",
+    "tool": "office-qa",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "the grounded German document questions (research/office_qa.py) for OLMoE: how an English-tagged open MoE reads German invoices."
   }
  ]
 }

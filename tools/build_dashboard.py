@@ -123,8 +123,9 @@ def class_labels(queue: dict) -> dict[str, str]:
     return out
 
 
-def classes_section(queue: dict, results: list[dict]) -> tuple[str, str, str]:
+def classes_section(queue: dict, results: list[dict], state: dict | None = None) -> tuple[str, str, str]:
     classes, label_class = load_classes(), class_labels(queue)
+    champions = (state or {}).get("champions") or {}
     rows = []
     for key, c in classes.items():
         own = [m for m in own_models(results) if label_class.get(m["label"]) == key]
@@ -132,16 +133,17 @@ def classes_section(queue: dict, results: list[dict]) -> tuple[str, str, str]:
         rows.append([esc(c["title"]), esc(f"{c['ram_budget_gb']} GB ({c['target_hardware']})"), esc(f"{c['weights_gb'][0]} bis {c['weights_gb'][1]} GB"),
                      esc(f"über {c['tokens_per_second_goal']} (Ziel, nicht gemessen)"), esc(", ".join(c["competitors"][:3])),
                      esc(", ".join(m["label"] for m in own)) if own else "noch kein eigenes Modell trainiert",
-                     f"{esc(best['label'])}: {pct(best['dev'])}" if best else NA])
+                     f"{esc(best['label'])}: {pct(best['dev'])}" if best else NA,
+                     (f"{esc(champions[key]['label'])}: {pct(champions[key]['accuracy'])} (n={esc(champions[key]['n'])})" if champions.get(key) else NA)])
     return ("Die zwei Produktklassen", "Aus research/product_classes.json: Ziele und Suchräume, keine Messungen. Der beste eigene Wert ist die Entwicklungsmenge im Benchmark-Entscheid, getrennt je Klasse.",
-            table(["Klasse", "RAM-Budget des KI-Systems", "Gewichte (Ziel)", "Tokens/s", "Wettbewerber (Auswahl)", "Eigene Läufe", "Bester eigener Wert"], rows))
+            table(["Klasse", "RAM-Budget des KI-Systems", "Gewichte (Ziel)", "Tokens/s", "Wettbewerber (Auswahl)", "Eigene Läufe", "Bester Trainingswert", "Champion (gemessen, GGUF)"], rows))
 
 
 def sections(state: dict, queue: dict, results: list[dict]) -> list[tuple[str, str, str]]:
     """(title, note, html table or text) in the order of the page."""
     out: list[tuple[str, str, str]] = []
     if load_classes():
-        out.append(classes_section(queue, results))
+        out.append(classes_section(queue, results, state))
     champ = state.get("champion")
     out.append(("Research-Champion", "Bester Wert auf der Entwicklungsmenge. Kein Produkt-Release; gemessen auf einem Cloud-Runner, nicht auf einem Büro-Mini-PC.",
                 table(["Modell", "Treffer", "Fragen", "Datei (MB)", "Spitzen-RAM (GB)", "Lauf"],
@@ -160,6 +162,27 @@ def sections(state: dict, queue: dict, results: list[dict]) -> list[tuple[str, s
     out.append(("Deutsche Dokumentfragen (freie Antworten)",
                 "Fragen zu ausgedachten Rechnungen mit festgelegter Antwort (research/office_qa.py). Streng: der erste genannte Wert stimmt. Locker: der Wert kommt in der Antwort vor. Ohne Beurteilungsmodell.",
                 table(["Modell", "Streng", "Locker", "Fragen", "Tokens/s"], qa, {1, 2, 3, 4})))
+    acc = []
+    for r in latest(results, "gpu_run"):
+        a = (r["gpu_run"] or {}).get("accounting")
+        if a:
+            gb = lambda v: na_or(num(round(v / 1e9, 2), digits=2) if v else NA)  # noqa: E731
+            acc.append([esc(r["label"]), esc(a.get("architecture_class", "")[:60]), gb(a.get("dense_base_parameters")), gb(a.get("stored_parameters")), gb(a.get("trainable_parameters")),
+                        gb(a.get("active_parameters_per_token")), na_or(num(a.get("active_over_dense_base"), digits=3))])
+    out.append(("Parameter: gespeichert, trainierbar, aktiv je Token", "Nach Formel aus der Modellkonfiguration (Milliarden). Trainierbar ist nicht aktiv: bei Klasse A wird die dichte Basis für jedes Token vollständig gerechnet, aktiv ist also nie weniger als die Basis. Operatorzahl und Speicherbandbreite sind damit nicht gemessen.",
+                table(["Lauf", "Architekturklasse", "Dichte Basis", "Gespeichert", "Trainierbar", "Aktiv je Token", "Aktiv/Basis"], acc, {2, 3, 4, 5, 6})))
+    smoke = []
+    for r in latest(results, "gpu_run"):
+        g = r["gpu_run"]
+        sm = g.get("smoke")
+        if not sm:
+            continue
+        cal = sm.get("calibration") or {}
+        ok = "bestanden" if sm.get("passed") else f'<span class="bad">nicht bestanden: {esc(sm.get("error") or [k for k, v in (sm.get("checks") or {}).items() if not v])}</span>'
+        smoke.append([esc(r["label"]), ok if sm.get("skipped") is None else "übersprungen (CPU)", na_or(num(cal.get("estimate_gb"), digits=2)), na_or(num(sm.get("peak_reserved_gb"), digits=2)),
+                      na_or(num(cal.get("ratio_estimate_over_measured"), digits=2)), esc(sm.get("visible_gpus")), na_or(num((g.get("preview") or {}).get("median_free_tokens_per_second")))])
+    out.append(("GPU-Smoke-Test und VRAM-Kalibrierung", "Echte Schritte auf der Trainings-GPU vor dem Training (Geräte, Datentypen, Gradienten, Basis unverändert, Prüfpunkt) und der gemessene Speicherspitzenwert neben der Schätzung. Verhältnis unter 1: die Schätzung war zu niedrig. Letzte Spalte: Tokens/s der freien Antworten auf der Trainings-GPU (keine CPU- und keine Büro-PC-Zahl).",
+                table(["Lauf", "Ergebnis", "Schätzung (GB)", "Gemessen reserviert (GB)", "Schätzung/Messung", "Sichtbare GPUs", "Tokens/s Vorschau (GPU)"], smoke, {2, 3, 4, 5, 6})))
     mine = own_models(results)
     out.append(("Eigene trainierte Vyvy-Modelle (Kaggle-Läufe)",
                 "Entwicklungsmenge als Entscheidung wie im Benchmark, das unveränderte Basismodell auf denselben Fragen daneben. Nicht zum Auswählen benutzt.",

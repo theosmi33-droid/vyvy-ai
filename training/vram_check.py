@@ -39,6 +39,24 @@ def moe_trainable(cfg: dict, *, kind: str, experts: int, rank: int, layers: int)
     return layers * (per + experts * h)
 
 
+def accounting(cfg: dict, *, kind: str, experts: int, topk: int, rank: int, moe_layers: int) -> dict:
+    """What the parameter counts mean, by formula (not from the stored tensors: a 4-bit tensor stores two weights per element). Trainable is not active: the dense base of a
+    delta MicroMoE is computed in full for every token, so its active parameters are never below the dense base."""
+    n = model_params(cfg)
+    base = n["embedding"] + n["linear"] + n["norm"]
+    h, i, mlp = cfg["hidden_size"], cfg["intermediate_size"], n["mlp_per_layer"]
+    router = moe_layers * experts * h
+    if kind == "delta":
+        factor = rank * (i + h)
+        stored, active, trainable = base + moe_layers * experts * factor + router, base + moe_layers * topk * factor + router, moe_layers * experts * factor + router
+        arch = "A: dense base with routed low-rank experts (the dense base is computed in full for every token)"
+    else:
+        stored, active, trainable = base + moe_layers * (experts - 1) * mlp + router, base + moe_layers * (topk - 1) * mlp + router, moe_layers * experts * mlp + router
+        arch = "B: sparse upcycling of the feed-forward layers (experts are copies of the dense MLP; attention and embeddings stay dense)"
+    return {"architecture_class": arch, "dense_base_parameters": base, "stored_parameters": stored, "trainable_parameters": trainable, "active_parameters_per_token": active,
+            "active_over_dense_base": round(active / base, 3), "note": "by formula from the model configuration; operator counts and bandwidth need a runtime measurement"}
+
+
 def estimate(cfg: dict, *, batch: int, seq: int, kind: str, experts: int, rank: int, moe_layers: int, load_4bit: bool, grad_ckpt: bool) -> dict:
     n = model_params(cfg)
     base = n["embedding"] * 2 + n["norm"] * 2 + n["linear"] * (BYTES_4BIT if load_4bit else 2)

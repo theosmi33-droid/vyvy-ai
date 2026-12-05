@@ -87,7 +87,7 @@ def answer(model, tok, state, system: str, intents: tuple[str, ...], text: str, 
             "seconds_decision": round(decision_s, 3), "seconds_generation": round(gen_s, 3)}
 
 
-def load_model(base: str, *, micromoe_dir: Path | None = None, adapter_dir: Path | None = None, device: str = "cpu", verify: bool = True):
+def load_model(base: str, *, micromoe_dir: Path | None = None, adapter_dir: Path | None = None, device: str = "cpu", verify: bool = True, load_4bit: bool = False):
     """(model, tokenizer, state or None, config or None). The base is the pinned revision of research/catalog/base_revisions.json; nothing else is downloaded."""
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -97,7 +97,13 @@ def load_model(base: str, *, micromoe_dir: Path | None = None, adapter_dir: Path
 
     revision = upcycle_moe.pinned_revision(base)
     tok = AutoTokenizer.from_pretrained(base, revision=revision)
-    model = AutoModelForCausalLM.from_pretrained(base, revision=revision, torch_dtype=torch.float32).eval()
+    if load_4bit:  # the 7B class: frozen base in NF4 on one GPU (a float32 7B does not fit a hosted runner and not a T4)
+        from transformers import BitsAndBytesConfig
+
+        model = AutoModelForCausalLM.from_pretrained(base, revision=revision, dtype=torch.float16, device_map={"": 0}, quantization_config=BitsAndBytesConfig(
+            load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16, bnb_4bit_use_double_quant=True)).eval()
+    else:
+        model = AutoModelForCausalLM.from_pretrained(base, revision=revision, torch_dtype=torch.float32).eval()
     state = cfg = None
     if micromoe_dir is not None:
         if verify:
@@ -109,7 +115,7 @@ def load_model(base: str, *, micromoe_dir: Path | None = None, adapter_dir: Path
         from peft import PeftModel
 
         model = PeftModel.from_pretrained(model, str(adapter_dir)).eval()
-    return model.to(device), tok, state, cfg
+    return (model if load_4bit else model.to(device)), tok, state, cfg
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -118,6 +124,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--micromoe", type=Path, help="directory written by upcycle_moe.py (weights, configuration, specification)")
     p.add_argument("--adapter", type=Path, help="PEFT adapter directory written by training/train_lora.py (instead of --micromoe)")
     p.add_argument("--free-new", type=int, default=64, help="tokens of the free German answer (0 = none)")
+    p.add_argument("--load-4bit", action="store_true", help="frozen base in 4 bit on one GPU (the 8GB class)")
+    p.add_argument("--questions-json", type=Path, help="research/preview/questions_de.json")
+    p.add_argument("--out-json", type=Path, help="write the answers and a summary here")
+    p.add_argument("--tolerant", action="store_true", help="never fail: the reason goes into --out-json (a preview after a training must not cost its result)")
     p.add_argument("--text", action="append", default=[])
     p.add_argument("--file", type=Path, help="one question per line")
     p.add_argument("--device", default="cpu")
@@ -125,16 +135,30 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--no-verify", action="store_true", help="skip the specification check (never for a file that did not come from this repository)")
     a = p.parse_args(argv)
     texts = list(a.text) + ([t for t in a.file.read_text(encoding="utf-8").splitlines() if t.strip()] if a.file else [])
+    if a.questions_json:
+        texts += [i["text"] for i in json.loads(a.questions_json.read_text(encoding="utf-8"))["items"]]
     if not texts:
-        raise SystemExit("no question: pass --text or --file")
+        raise SystemExit("no question: pass --text, --file or --questions-json")
+    if a.tolerant:
+        try:
+            return run_questions(a, texts)
+        except BaseException as exc:  # noqa: BLE001  (the reason is the result)
+            if a.out_json:
+                a.out_json.parent.mkdir(parents=True, exist_ok=True)
+                a.out_json.write_text(json.dumps({"error": f"{type(exc).__name__}: {str(exc)[:400]}", "answers": []}, ensure_ascii=False) + "\n", encoding="utf-8")
+            print(f"preview failed: {type(exc).__name__}: {str(exc)[:200]}", flush=True)
+            return 0
+    return run_questions(a, texts)
 
+
+def run_questions(a, texts: list[str]) -> int:
     if a.micromoe and a.adapter:
         raise SystemExit("name at most one of --micromoe and --adapter (neither: the untrained base)")
     import torch
 
     import bench
 
-    model, tok, state, cfg = load_model(a.base, micromoe_dir=a.micromoe, adapter_dir=a.adapter, device=a.device, verify=not a.no_verify)
+    model, tok, state, cfg = load_model(a.base, micromoe_dir=a.micromoe, adapter_dir=a.adapter, device=a.device, verify=not a.no_verify, load_4bit=a.load_4bit)
     device = torch.device(a.device)
     intents = tuple(bench.grammar_intents(bench.DEFAULT_GRAMMAR.read_text(encoding="utf-8")))
     system = bench.PROMPTS[bench.prompt_for(a.base)]
@@ -144,8 +168,15 @@ def main(argv: list[str] | None = None) -> int:
     else:
         loaded.update(kind="lora" if a.adapter else "base")
     print(json.dumps({"loaded": loaded}), flush=True)
+    answers = []
     for text in texts:
-        print(json.dumps(answer(model, tok, state, system, intents, text, device, a.max_new, a.free_new), ensure_ascii=False), flush=True)
+        answers.append(answer(model, tok, state, system, intents, text, device, a.max_new, a.free_new))
+        print(json.dumps(answers[-1], ensure_ascii=False), flush=True)
+    if a.out_json:
+        speeds = sorted(x["free_answer"]["tokens_per_second"] for x in answers if x.get("free_answer") and x["free_answer"].get("tokens_per_second"))
+        a.out_json.parent.mkdir(parents=True, exist_ok=True)
+        a.out_json.write_text(json.dumps({"loaded": loaded, "questions": len(answers), "median_free_tokens_per_second": speeds[len(speeds) // 2] if speeds else None,
+                                          "note": "measured on the training GPU of this kernel, not on a CPU and not on an office mini PC", "answers": answers}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return 0
 
 

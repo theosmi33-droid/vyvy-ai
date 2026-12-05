@@ -88,7 +88,7 @@ def test_distillation_runs_the_teacher_first_and_hands_its_scores_to_the_student
                       batch=8, accum=2, trainer="micromoe", moe={**MOE, "teacher": "Qwen/Qwen2.5-7B-Instruct", "teacher_per_intent": 30})
     assert cmds[0][0].endswith("vram_check.py") and cmds[1][0].endswith("distill_teacher.py") and cmds[2][0].endswith("upcycle_moe.py")
     assert cmds[2][cmds[2].index("--soft-labels") + 1] == "/o/teacher_scores.json"
-    budgets = [float(c[c.index("--stop-after") + 1]) for c in cmds[1:]]
+    budgets = [float(c[c.index("--stop-after") + 1]) for c in cmds[1:3]]
     assert sum(budgets) <= 90
 
 
@@ -123,8 +123,9 @@ def test_a_second_lane_runs_on_the_second_gpu_only_when_two_exist_and_writes_to_
     assert "CUDA_VISIBLE_DEVICES=device" in src and 'gpu_count() >= 2' in src and "the second lane is not started" in src
     line = next(x for x in src.splitlines() if x.startswith("COMMANDS2 = "))
     cmds2 = json.loads(line.split("=", 1)[1].split("#")[0])
-    assert cmds2 and "$OUT/lane2" in cmds2[-1] and cmds2[-1][cmds2[-1].index("--kind") + 1] == "full"
-    assert "T-301-x-lane2".lower().replace("t-", "t-") in " ".join(cmds2[-1]).lower()
+    student2 = next(c for c in cmds2 if c[0].endswith("upcycle_moe.py"))
+    assert cmds2 and "$OUT/lane2" in student2 and student2[student2.index("--kind") + 1] == "full"
+    assert "T-301-x-lane2".lower() in " ".join(student2).lower()
 
 
 def test_without_a_second_lane_the_kernel_is_as_before_and_a_broken_lane_is_refused(tmp_path):
@@ -153,6 +154,9 @@ def test_a_big_lane_asks_for_4_bit_and_checkpointing_and_every_micromoe_lane_sta
     moe = {**MOE, "load_4bit": True, "grad_checkpointing": True}
     cmds = j.commands(src="/s", out="/o", task="T-360-x", base="Qwen/Qwen2.5-7B-Instruct", variant="lora", epochs=3, sweep="", budget=120, batch=2, accum=8, trainer="micromoe", moe=moe)
     assert cmds[0][0].endswith("vram_check.py") and "--load-4bit" in cmds[0] and "--grad-checkpointing" in cmds[0] and cmds[0][cmds[0].index("--batch") + 1] == "2"
-    assert "--load-4bit" in cmds[-1] and "--grad-checkpointing" in cmds[-1] and cmds[-1][0].endswith("upcycle_moe.py")
+    student = next(c for c in cmds if c[0].endswith("upcycle_moe.py"))
+    assert "--load-4bit" in student and "--grad-checkpointing" in student and "--smoke" in student
+    preview = cmds[-1]  # the German answers of the trained lane, on its GPU, tolerant: a failing preview costs no result
+    assert preview[0].endswith("reference_infer.py") and "--tolerant" in preview and "--load-4bit" in preview and preview[preview.index("--micromoe") + 1] == "/o/micromoe"
     plain = j.commands(src="/s", out="/o", task="T-301-x", base="Qwen/Qwen2.5-0.5B-Instruct", variant="lora", epochs=3, sweep="", budget=90, batch=8, accum=2, trainer="micromoe", moe=MOE)
-    assert plain[0][0].endswith("vram_check.py") and "--load-4bit" not in plain[-1]
+    assert plain[0][0].endswith("vram_check.py") and "--load-4bit" not in next(c for c in plain if c[0].endswith("upcycle_moe.py")) and "--load-4bit" not in plain[-1]

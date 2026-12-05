@@ -18,6 +18,14 @@ Gruppiert nach Version der Entwicklungsmenge (Prüfsumme in der ersten Spalte): 
 
 Fragen zu ausgedachten Rechnungen mit festgelegter Antwort (research/office_qa.py). Streng: der erste genannte Wert stimmt. Locker: der Wert kommt in der Antwort vor. Ohne Beurteilungsmodell.
 
+## Parameter: gespeichert, trainierbar, aktiv je Token
+
+Nach Formel aus der Modellkonfiguration (Milliarden). Trainierbar ist nicht aktiv: bei Klasse A wird die dichte Basis für jedes Token vollständig gerechnet, aktiv ist also nie weniger als die Basis. Operatorzahl und Speicherbandbreite sind damit nicht gemessen.
+
+## GPU-Smoke-Test und VRAM-Kalibrierung
+
+Echte Schritte auf der Trainings-GPU vor dem Training (Geräte, Datentypen, Gradienten, Basis unverändert, Prüfpunkt) und der gemessene Speicherspitzenwert neben der Schätzung. Verhältnis unter 1: die Schätzung war zu niedrig. Letzte Spalte: Tokens/s der freien Antworten auf der Trainings-GPU (keine CPU- und keine Büro-PC-Zahl).
+
 ## Eigene trainierte Vyvy-Modelle (Kaggle-Läufe)
 
 Entwicklungsmenge als Entscheidung wie im Benchmark, das unveränderte Basismodell auf denselben Fragen daneben. Nicht zum Auswählen benutzt.

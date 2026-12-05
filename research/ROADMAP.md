@@ -155,3 +155,15 @@ Also written, not yet run: grounded document questions (T-340 to T-343), ablatio
 | 4-bit base and checkpointing in the MicroMoE trainer | `--load-4bit`, `--grad-checkpointing` in `research/moe/upcycle_moe.py`; never run on a GPU | |
 | A defect found while preparing the GPU runs | the router and expert parts of a MicroMoE were created on the CPU and never moved: the first MicroMoE run on a GPU would have failed at its first forward. Fixed in `micromoe.MoEMLP`; the check on the meta device is T-349 (not yet run) | commit of 05.12.2026 |
 | Not done | OLMoE as a fully open reference, per-class champions in the controller (the dashboard separates the classes by label, the controller still keeps one champion), a Cloud Preview that loads both classes, EuroEval and SuperGLEBer, Mistral-class competitors at 8B | |
+
+## Update 05.12.2026, afternoon: the five risks of the dual pilot
+
+| Risk | What was done | Still open |
+|---|---|---|
+| 1 The meta-device test is no GPU test | every MicroMoE lane now starts with a real GPU smoke test inside the trainer (`research/moe/cuda_smoke.py`, `--smoke`): devices, one GPU visible, dtypes, finite loss and gradients, trained parts change, frozen base bit-identical, checkpoint round trip, VRAM peak; the trained parts are restored afterwards; exit 3 before the budget is spent | never run on a GPU |
+| 2 A dense 7B base stays expensive | the accounting by formula separates dense base, stored, trainable and active parameters and names the architecture class (A: dense base with routed low-rank experts, B: sparse upcycling of the feed-forward layers); dashboard table | class C (small shared core, compressed experts) and the reduction of the dense base are research, nothing built |
+| 3 The 8GB class cannot be answered with on a runner | the lane answers the 24 German preview questions itself on its GPU right after training (`reference_infer.py --load-4bit --tolerant`, tokens/s labelled as GPU) | a CPU path for 7B (native delta runtime or a streaming export) is not built; a materialised 7B export would be about 17 GB |
+| 4 Mostly intent classification | grounded document questions (T-350 to T-353, T-371) and the free answers of the preview; no free-text training data yet | German generation, reasoning and summary data, EuroEval, SuperGLEBer |
+| 5 No champion per class | `state.champions` per product class (labels and their derived exports map to a class through the queue), each judged only against its own models; dashboard column | needs measured exports first |
+
+OLMoE read at the sources (`research/reports/OLMOE.md`): 6.9 B total, 1.3 B active, Apache-2.0, weights, data, code and logs open, GGUF published, tagged English. Catalog entry `olmoe-1b-7b` (architecture reference), CPU measurements queued as T-370 and T-371. Number of experts and top-k of the released model were not on the pages read.

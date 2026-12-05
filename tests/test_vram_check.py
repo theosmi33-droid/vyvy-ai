@@ -45,3 +45,13 @@ def test_checkpointing_and_4_bit_lower_the_estimate_and_batch_raises_it():
 
 def test_the_estimate_says_it_is_an_estimate():
     assert est(QWEN_1_5B)["estimate_only"] is True
+
+
+def test_accounting_separates_trainable_from_active_and_says_which_architecture_it_is():
+    d = vc.accounting(QWEN_7B, kind="delta", experts=4, topk=2, rank=16, moe_layers=14)
+    assert d["architecture_class"].startswith("A") and d["active_parameters_per_token"] > d["dense_base_parameters"]
+    assert d["trainable_parameters"] < 0.02 * d["dense_base_parameters"] and 1.0 < d["active_over_dense_base"] < 1.01
+    f = vc.accounting(QWEN_0_5B, kind="full", experts=4, topk=2, rank=16, moe_layers=8)
+    assert f["architecture_class"].startswith("B") and f["stored_parameters"] > f["active_parameters_per_token"] > f["dense_base_parameters"]
+    one = vc.accounting(QWEN_0_5B, kind="full", experts=4, topk=1, rank=16, moe_layers=8)
+    assert one["active_parameters_per_token"] < f["active_parameters_per_token"] and abs(one["active_parameters_per_token"] - one["dense_base_parameters"] - 8 * 4 * 896) < 1

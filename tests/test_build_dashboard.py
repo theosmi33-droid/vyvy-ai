@@ -105,3 +105,16 @@ def test_the_two_product_classes_are_listed_with_their_own_runs_separately():
     p = bd.build(STATE, queue, [r4], "2026-12-05T08:00:00Z")[0]
     assert "Vyvy AI 4GB (Edge)" in p and "Vyvy AI 8GB (Professional)" in p and "p4: 70,0 %" in p and "noch kein eigenes Modell trainiert" in p
     assert "Ziel, nicht gemessen" in p
+
+
+def test_smoke_and_calibration_are_listed_with_the_ratio_and_the_gpu_preview_speed():
+    smoke = {"passed": True, "visible_gpus": 1, "peak_reserved_gb": 7.5, "calibration": {"estimate_gb": 6.0, "ratio_estimate_over_measured": 0.8, "estimate_too_low": True}}
+    p = page([result(label="a", gpu_run={"smoke": smoke, "preview": {"median_free_tokens_per_second": 21.5}}), result(label="b", gpu_run={"smoke": {"passed": False, "error": "OutOfMemoryError: x"}})])
+    assert "GPU-Smoke-Test" in p and "0,80" in p and "7,50" in p and "21,5" in p and "nicht bestanden" in p and "OutOfMemoryError" in p
+
+
+def test_accounting_rows_show_stored_trainable_and_active_parameters_in_billions():
+    a = {"architecture_class": "A: dense base with routed low-rank experts", "dense_base_parameters": 7.6e9, "stored_parameters": 7.7e9, "trainable_parameters": 1.2e8,
+         "active_parameters_per_token": 7.65e9, "active_over_dense_base": 1.007}
+    p = page([result(label="a", gpu_run={"accounting": a})])
+    assert "Parameter: gespeichert" in p and "7,60" in p and "0,12" in p and "1,007" in p and "A: dense base" in p

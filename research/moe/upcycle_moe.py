@@ -184,6 +184,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--kd-temp", type=float, default=2.0)
     p.add_argument("--kd-per-step", type=int, default=2, help="sentences with teacher scores added to every micro-batch")
     p.add_argument("--load-4bit", action="store_true", help="frozen base weights in 4 bit (bitsandbytes NF4): the 7B class on one T4; router and experts stay full precision")
+    p.add_argument("--smoke", action="store_true", help="a few real optimiser steps first (research/moe/cuda_smoke.py): devices, dtypes, gradients, frozen base, checkpoint, VRAM peak; exit 3 on failure")
     p.add_argument("--grad-checkpointing", action="store_true", help="recompute activations in the backward pass: less VRAM, more time")
     p.add_argument("--dev-eval", type=Path, help="development set; base model and trained model are measured on it, never used for choices")
     args = p.parse_args(argv)
@@ -248,6 +249,15 @@ def main(argv: list[str] | None = None) -> int:
                                  noise=args.noise, jitter=args.jitter, seed=args.seed)
     report = micromoe.param_report(model)
     print(f"Parameters: {json.dumps(report)} (dense base {base_params})", flush=True)
+    smoke = None
+    if args.smoke:
+        import cuda_smoke
+
+        smoke = cuda_smoke.run(model, state, data, collator=collator, device=device, batch=args.batch, loss_fn=lean_loss.LOSSES[args.loss], aux=args.aux, cfg=cfg,
+                               base={"model": args.base, "revision": revision}, out=args.out)
+        print(json.dumps({k: smoke.get(k) for k in ("passed", "checks", "peak_reserved_gb", "calibration", "error", "skipped")}), flush=True)
+        if not smoke["passed"]:
+            raise SystemExit(3)
     result = run_training(model, state, data, eval_data, collator=collator, device=device, epochs=args.epochs, batch=args.batch,
                           accum=args.grad_accum, lr=args.lr, router_lr=args.router_lr, aux=args.aux, seed=args.seed, stop_at=stop_at,
                           scaler_on=dtype == torch.float16, kd=kd, kd_weight=args.kd_weight if kd else 0.0, loss_mode=args.loss)
@@ -271,6 +281,7 @@ def main(argv: list[str] | None = None) -> int:
         "val_accuracy": val_acc, "val_misses": misses, "validation": result["history"], "stopped_at_time": result["stopped_at_time"],
         "moe": {**cfg, "load_4bit": args.load_4bit, "grad_checkpointing": args.grad_checkpointing, "router_lr": args.router_lr, "aux_weight": args.aux, "jitter": args.jitter, "seed": args.seed, "loss": args.loss},
         "parameters": {**report, "dense_base": base_params},
+        "accounting": __import__("vram_check").accounting(model.config.to_dict(), kind=args.kind, experts=args.experts, topk=args.topk, rank=args.rank, moe_layers=len(cfg["layers"])),
         "routing": routing, "saved": saved, "model_spec": spec_info, "minutes": minutes,
         "distillation": ({"teacher": teacher["teacher"], "teacher_revision": teacher["teacher_revision"], "sentences": len(kd.items), "weight": args.kd_weight,
                           "temperature": args.kd_temp, "teacher_label_agreement": teacher["agreement"]["agreement"]} if kd else None),
@@ -278,7 +289,7 @@ def main(argv: list[str] | None = None) -> int:
         "dev_eval": ({"n": len(dev_rows), "sha256": hashlib.sha256(args.dev_eval.read_bytes()).hexdigest(), "base_accuracy": base_dev,
                       "trained_accuracy": dev_acc, "note": "route decision as the benchmark; the dense base on the same questions; not used to choose anything"}
                      if dev_rows else None),
-        "holdout_lock": "passed",
+        "holdout_lock": "passed", "smoke": smoke,
     }
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
