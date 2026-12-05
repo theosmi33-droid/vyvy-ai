@@ -81,6 +81,8 @@ def audit(state: dict, queue: dict, now: dt.datetime | None = None) -> dict:
     for t in open_tasks:
         name, why = waiting_reason(t, state, queue_ids, now)
         entry = state.get("tasks", {}).get(t["id"]) or {}
+        if t["id"] in (state.get("notebooks") or []):
+            why += f"; Colab-Notebook liegt bereit (research/notebooks/{t['id']}.ipynb), Start nur durch eine Person"
         rows.append({"task": t["id"], "lane": lane_of(t["kind"]), "priority": t.get("priority", 9), "state": name, "reason": why, "attempts": entry.get("attempts", 0)})
     rows.sort(key=lambda r: (r["priority"], r["task"]))
     for lane in ("gpu", "tpu", "cpu"):

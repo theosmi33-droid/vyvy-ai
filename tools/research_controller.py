@@ -476,7 +476,8 @@ def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: d
     snap = cloud_resources.snapshot(quota, loop_open, control.get("loop_gpu_reserve_min", 0), gpu_busy)
     state["resources"] = {k: {"available": v["available"], "free_min": v["free_min"], "checked": iso(now)} for k, v in snap.items()}
     task, skipped = select(queue, state, control, models, now, snap=snap, data_ready=data_ready, busy_lanes=busy)
-    state["notebooks"] = sorted(tid for tid, why in skipped.items() if why.startswith("NOTEBOOK"))
+    # a Colab notebook is prepared for every GPU task that waits for the GPU or the quota (not for one that waits for a dependency or a lock)
+    state["notebooks"] = sorted(tid for tid, why in skipped.items() if why.startswith(("NOTEBOOK", "GPU:")))
     for tid, why in skipped.items():
         task_state(state, tid)["reason"] = why
         if why.startswith(("licence", "no research GPU worker", "model ", "training data not ready")) and task_state(state, tid)["status"] == "pending":
@@ -602,17 +603,22 @@ def models_by_id() -> dict[str, dict]:
 
 
 def write_notebooks(state: dict, queue: dict, commit: str) -> None:
-    """Colab notebooks for GPU tasks Kaggle cannot take now: prepared files for a person to start, never started by the controller."""
+    """Colab notebooks for GPU tasks that wait for the GPU: prepared files for a person to start, never started by the controller.
+    A notebook carries the task's own trainer and settings (MicroMoE too); a second training lane of a two-GPU kernel gets a notebook of its own, because a Colab session has one GPU."""
     import research_gpu_job
 
     folder = RESEARCH / "notebooks"
+    repo = os.environ.get("GITHUB_REPOSITORY", "theosmi33-droid/vyvy-ai")
     for t in queue["tasks"]:
         if t["id"] in state.get("notebooks", []) and t["kind"] == "gpu_train" and len(commit) == 40:
             p = t["params"]
             folder.mkdir(exist_ok=True)
-            research_gpu_job.write_colab_notebook(folder / f"{t['id']}.ipynb", os.environ.get("GITHUB_REPOSITORY", "theosmi33-droid/vyvy-ai"), commit,
-                                                  t["id"], p["base"], p.get("variant", "lora"), p.get("epochs", 3), p.get("sweep", "rank=16;lr=2e-4"),
-                                                  p.get("budget", 60), p.get("batch", 8), p.get("accum", 2))
+            jobs = [(t["id"], p)]
+            if p.get("lane2"):
+                jobs.append((t["id"] + "-lane2", {**p, **p["lane2"], "moe": p["lane2"].get("moe", p.get("moe"))}))
+            for tid, q in jobs:
+                research_gpu_job.write_colab_notebook(folder / f"{tid}.ipynb", repo, commit, tid, q["base"], q.get("variant", "lora"), q.get("epochs", 3), q.get("sweep", "rank=16;lr=2e-4"),
+                                                      q.get("budget", 60), q.get("batch", 8), q.get("accum", 2), q.get("trainer", "lora"), q.get("moe"))
 
 
 def status_markdown(state: dict, queue: dict, control: dict, results: dict[str, dict]) -> str:

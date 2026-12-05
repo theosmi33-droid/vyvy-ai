@@ -76,3 +76,14 @@ def test_the_smoke_test_reports_unavailable_parts(tmp_path, monkeypatch):
     assert tpu_smoke.main() == 0
     m = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
     assert m["ran_on_tpu"] is False and "jax" in m["unavailable"] and m["torch_xla"]["device"] == "xla:0"
+
+
+def test_colab_notebooks_carry_the_micromoe_trainer_and_the_second_lane(tmp_path, monkeypatch):
+    monkeypatch.setattr(rc, "RESEARCH", tmp_path)
+    queue = json.loads((ROOT / "research" / "queue.json").read_text(encoding="utf-8"))
+    rc.write_notebooks({"notebooks": ["T-301-micromoe-upcycling"]}, queue, SHA)
+    names = sorted(p.name for p in (tmp_path / "notebooks").iterdir())
+    assert names == ["T-301-micromoe-upcycling-lane2.ipynb", "T-301-micromoe-upcycling.ipynb"]
+    body = (tmp_path / "notebooks" / "T-301-micromoe-upcycling.ipynb").read_text(encoding="utf-8")
+    assert "upcycle_moe.py" in body and "delta" in body
+    assert "full" in (tmp_path / "notebooks" / "T-301-micromoe-upcycling-lane2.ipynb").read_text(encoding="utf-8")
