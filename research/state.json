@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 83,
+ "rev": 84,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-344-micromoe-smoke-ablate",
-  "lease": "6d5f3d81f9bf",
+  "task": "T-348-micromoe-smoke-native",
+  "lease": "aee97ee45b6c",
   "kind": "cpu_tool",
   "attempt": 1,
-  "claimed_at": "2026-12-05T07:41:40Z",
-  "expires_at": "2026-12-05T08:31:40Z",
+  "claimed_at": "2026-12-05T07:42:53Z",
+  "expires_at": "2026-12-05T08:32:53Z",
   "run_id": null
  },
  "tasks": {
@@ -721,13 +721,16 @@
    "not_before": null
   },
   "T-344-micromoe-smoke-ablate": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47495341591",
+   "result": [
+    "EXP-007_micromoe-smoke-ablate_47495341591.json"
+   ],
    "reason": null,
-   "not_before": null
+   "not_before": null,
+   "failure_class": null
   },
   "T-340-office-qa-qwen2.5-0.5b-q8": {
    "status": "pending",
@@ -764,37 +767,46 @@
    "result": null,
    "reason": null,
    "not_before": null
+  },
+  "T-348-micromoe-smoke-native": {
+   "status": "active",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
   }
  },
  "gpu": {
   "total": 1800.0,
-  "used": 454.66964406666665,
+  "used": 455.88839006666666,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T07:41:40Z",
+  "checked_at": "2026-12-05T07:42:53Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T07:41:40Z",
- "last_heartbeat_commit": "2026-12-05T07:41:40Z",
+ "last_heartbeat": "2026-12-05T07:42:53Z",
+ "last_heartbeat_commit": "2026-12-05T07:42:53Z",
  "last_benchmark": {
-  "task": "T-339-preview-base-0.5b",
-  "run": "47494777966",
-  "at": "2026-12-05T07:41:40Z",
+  "task": "T-344-micromoe-smoke-ablate",
+  "run": "47495341591",
+  "at": "2026-12-05T07:42:53Z",
   "labels": [
-   "preview-base-0.5b"
+   "micromoe-smoke-ablate"
   ]
  },
  "model_version": null,
  "checksums": {
-  "queue_sha256": "b610edc488cf4a7f81aef7733784c72251a593c41f4a2ef84c05a023a082bc8a",
+  "queue_sha256": "ce9219dbb495b057b1c1e5c19b583406329b0a30fb0c5de34a3eb04bca528b6f",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "24a6701352c545b36b7a2de5c42646d4a35b4dff"
+  "code_commit": "751ce6fde3f4f5c750a535a9c3540b4e6e8fa29f"
  },
  "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-344-micromoe-smoke-ablate",
+  "task": "T-348-micromoe-smoke-native",
   "reason": "claimed",
-  "at": "2026-12-05T07:41:40Z"
+  "at": "2026-12-05T07:42:53Z"
  },
  "last_error": {
   "task": "T-112-selftest-fail",
@@ -917,18 +929,18 @@
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 645.3303559333333,
-   "checked": "2026-12-05T07:41:40Z"
+   "free_min": 644.1116099333333,
+   "checked": "2026-12-05T07:42:53Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T07:41:40Z"
+   "checked": "2026-12-05T07:42:53Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T07:41:40Z"
+   "checked": "2026-12-05T07:42:53Z"
   }
  },
  "notebooks": [
