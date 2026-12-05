@@ -36,7 +36,7 @@ Wörtlich aus dem Lauf; Fragen aus research/preview/questions_de.json (keine Kun
 
 ## Controller
 
-Letzter Heartbeat: 2026-12-05T07:56:06Z. Aktiv: T-341-office-qa-qwen2.5-1.5b-q6k. Nächste: T-205-lora-reference-0.5b.
+Letzter Heartbeat: 2026-12-05T07:56:57Z. Aktiv: keine Aufgabe. Nächste: keine.
 
 ## Blocker und Sperren
 

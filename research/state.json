@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 92,
+ "rev": 93,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -18,15 +18,7 @@
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
- "active": {
-  "task": "T-341-office-qa-qwen2.5-1.5b-q6k",
-  "lease": "a6b9f3715d3f",
-  "kind": "cpu_bench",
-  "attempt": 2,
-  "claimed_at": "2026-12-05T07:56:06Z",
-  "expires_at": "2026-12-05T10:46:06Z",
-  "run_id": null
- },
+ "active": null,
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "completed",
@@ -167,7 +159,7 @@
    "last_error": "run 47496400262 ended failure (step 'Measure every file on this runner, one after the other')",
    "run_id": "47496400262",
    "result": null,
-   "reason": "failed 2 times; locked for 24 h, the queue goes on",
+   "reason": "waits until 2026-12-06T07:55:24Z (locked)",
    "not_before": "2026-12-06T07:55:24Z",
    "failure_class": "step_failed"
   },
@@ -744,13 +736,13 @@
    "failure_class": "step_failed"
   },
   "T-341-office-qa-qwen2.5-1.5b-q6k": {
-   "status": "active",
-   "attempts": 1,
-   "last_error": "run 47495620185 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
-   "run_id": "47495620185",
+   "status": "locked",
+   "attempts": 2,
+   "last_error": "run 47496526321 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
+   "run_id": "47496526321",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-05T07:55:57Z",
+   "reason": "waits until 2026-12-06T07:56:57Z (locked)",
+   "not_before": "2026-12-06T07:56:57Z",
    "failure_class": "step_failed"
   },
   "T-342-office-qa-ministral-iq4xs": {
@@ -788,14 +780,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 469.10085215,
+  "used": 469.94298605,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T07:56:06Z",
+  "checked_at": "2026-12-05T07:56:57Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T07:56:06Z",
- "last_heartbeat_commit": "2026-12-05T07:56:06Z",
+ "last_heartbeat": "2026-12-05T07:56:57Z",
+ "last_heartbeat_commit": "2026-12-05T07:56:57Z",
  "last_benchmark": {
   "task": "T-348-micromoe-smoke-native",
   "run": "47495441883",
@@ -808,21 +800,21 @@
  "checksums": {
   "queue_sha256": "ce9219dbb495b057b1c1e5c19b583406329b0a30fb0c5de34a3eb04bca528b6f",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "8dd8d454c3bb6b46f5ef9adaa9c77225f3a1f98f"
+  "code_commit": "cdb8f74f9ebf3c1f0a2a20c817b566b84d527c2d"
  },
- "next_task": "T-205-lora-reference-0.5b",
+ "next_task": null,
  "resume": {
   "task": "T-341-office-qa-qwen2.5-1.5b-q6k",
   "reason": "claimed",
   "at": "2026-12-05T07:56:06Z"
  },
  "last_error": {
-  "task": "T-340-office-qa-qwen2.5-0.5b-q8",
-  "error": "run 47496470701 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
+  "task": "T-341-office-qa-qwen2.5-1.5b-q6k",
+  "error": "run 47496526321 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
   "class": "step_failed",
-  "at": "2026-12-05T07:56:06Z"
+  "at": "2026-12-05T07:56:57Z"
  },
- "retries_total": 30,
+ "retries_total": 31,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -895,6 +887,12 @@
    "at": "2026-12-05T07:56:06Z",
    "need": "look at the failure of T-340-office-qa-qwen2.5-0.5b-q8: run 47496470701 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
    "state": "open"
+  },
+  {
+   "task": "T-341-office-qa-qwen2.5-1.5b-q6k",
+   "at": "2026-12-05T07:56:57Z",
+   "need": "look at the failure of T-341-office-qa-qwen2.5-1.5b-q6k: run 47496526321 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
+   "state": "open"
   }
  ],
  "history": [
@@ -946,26 +944,36 @@
   "T-302-sequence-distillation": "waits for T-304-micromoe-selftest",
   "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)",
   "T-301-micromoe-upcycling": "waits for T-304-micromoe-selftest",
-  "T-340-office-qa-qwen2.5-0.5b-q8": "waits until 2026-12-06T07:56:06Z (locked)"
+  "T-340-office-qa-qwen2.5-0.5b-q8": "waits until 2026-12-06T07:56:06Z (locked)",
+  "T-341-office-qa-qwen2.5-1.5b-q6k": "waits until 2026-12-06T07:56:57Z (locked)",
+  "T-101-bitnet-2b": "waits until 2026-12-06T07:55:24Z (locked)",
+  "T-103-bitnet-2b-next": "waits until 2026-12-05T10:35:26Z (locked)",
+  "T-201-lora-reference-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
+  "T-202-rslora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
+  "T-203-dora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
+  "T-101-apertus-8b": "waits until 2026-12-05T14:13:33Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 630.89914785,
-   "checked": "2026-12-05T07:56:06Z"
+   "free_min": 630.05701395,
+   "checked": "2026-12-05T07:56:57Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T07:56:06Z"
+   "checked": "2026-12-05T07:56:57Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T07:56:06Z"
+   "checked": "2026-12-05T07:56:57Z"
   }
  },
  "notebooks": [
+  "T-201-lora-reference-1.5b",
+  "T-202-rslora-1.5b",
+  "T-203-dora-1.5b",
   "T-205-lora-reference-0.5b"
  ],
  "data_quality": {
