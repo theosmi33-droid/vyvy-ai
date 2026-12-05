@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 88,
+ "rev": 89,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-342-office-qa-ministral-iq4xs",
-  "lease": "a585564ad349",
+  "task": "T-343-office-qa-qwen3.5-0.8b-q4km",
+  "lease": "4db93be1ede8",
   "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-05T07:45:57Z",
-  "expires_at": "2026-12-05T10:35:57Z",
+  "claimed_at": "2026-12-05T07:50:40Z",
+  "expires_at": "2026-12-05T10:40:40Z",
   "run_id": null
  },
  "tasks": {
@@ -753,16 +753,17 @@
    "failure_class": "step_failed"
   },
   "T-342-office-qa-ministral-iq4xs": {
-   "status": "active",
-   "attempts": 0,
-   "last_error": null,
-   "run_id": null,
+   "status": "retry",
+   "attempts": 1,
+   "last_error": "run 47495700483 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
+   "run_id": "47495700483",
    "result": null,
-   "reason": null,
-   "not_before": null
+   "reason": "waits until 2026-12-05T08:00:40Z (retry)",
+   "not_before": "2026-12-05T08:00:40Z",
+   "failure_class": "step_failed"
   },
   "T-343-office-qa-qwen3.5-0.8b-q4km": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -785,14 +786,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 458.94746413333337,
+  "used": 463.6686791166667,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T07:45:57Z",
+  "checked_at": "2026-12-05T07:50:40Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T07:45:57Z",
- "last_heartbeat_commit": "2026-12-05T07:45:57Z",
+ "last_heartbeat": "2026-12-05T07:50:40Z",
+ "last_heartbeat_commit": "2026-12-05T07:50:40Z",
  "last_benchmark": {
   "task": "T-348-micromoe-smoke-native",
   "run": "47495441883",
@@ -805,21 +806,21 @@
  "checksums": {
   "queue_sha256": "ce9219dbb495b057b1c1e5c19b583406329b0a30fb0c5de34a3eb04bca528b6f",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "ef7fa5506d1e1e4e65320ffad9f25d215d3a08f2"
+  "code_commit": "aa9d938da2bacc676a836a86a7a1367fef347a63"
  },
  "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-342-office-qa-ministral-iq4xs",
+  "task": "T-343-office-qa-qwen3.5-0.8b-q4km",
   "reason": "claimed",
-  "at": "2026-12-05T07:45:57Z"
+  "at": "2026-12-05T07:50:40Z"
  },
  "last_error": {
-  "task": "T-341-office-qa-qwen2.5-1.5b-q6k",
-  "error": "run 47495620185 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
+  "task": "T-342-office-qa-ministral-iq4xs",
+  "error": "run 47495700483 ended failure (step 'Grounded German document questions (synthetic invoices, free answers, mechanical scoring)')",
   "class": "step_failed",
-  "at": "2026-12-05T07:45:57Z"
+  "at": "2026-12-05T07:50:40Z"
  },
- "retries_total": 26,
+ "retries_total": 27,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -935,18 +936,18 @@
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 641.0525358666666,
-   "checked": "2026-12-05T07:45:57Z"
+   "free_min": 636.3313208833333,
+   "checked": "2026-12-05T07:50:40Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T07:45:57Z"
+   "checked": "2026-12-05T07:50:40Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T07:45:57Z"
+   "checked": "2026-12-05T07:50:40Z"
   }
  },
  "notebooks": [
