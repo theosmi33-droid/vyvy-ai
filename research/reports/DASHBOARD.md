@@ -64,7 +64,7 @@ Wörtlich aus dem Lauf; Fragen aus research/preview/questions_de.json (keine Kun
 
 ## Controller
 
-Letzter Heartbeat: 2026-12-05T10:51:38Z. Aktiv: keine Aufgabe. Nächste: keine.
+Letzter Heartbeat: 2026-12-05T11:09:03Z. Aktiv: keine Aufgabe. Nächste: T-332-import-t205.
 
 ## Blocker und Sperren
 
