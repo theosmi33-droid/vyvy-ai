@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 85,
+ "rev": 86,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,13 +19,13 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-348-micromoe-smoke-native",
-  "lease": "aee97ee45b6c",
-  "kind": "cpu_tool",
+  "task": "T-340-office-qa-qwen2.5-0.5b-q8",
+  "lease": "574cb944e481",
+  "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-05T07:42:53Z",
-  "expires_at": "2026-12-05T08:32:53Z",
-  "run_id": "47495441883"
+  "claimed_at": "2026-12-05T07:44:06Z",
+  "expires_at": "2026-12-05T10:34:06Z",
+  "run_id": null
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
@@ -733,7 +733,7 @@
    "failure_class": null
   },
   "T-340-office-qa-qwen2.5-0.5b-q8": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -769,44 +769,47 @@
    "not_before": null
   },
   "T-348-micromoe-smoke-native": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
    "run_id": "47495441883",
-   "result": null,
+   "result": [
+    "EXP-010_micromoe-smoke-native_47495441883.json"
+   ],
    "reason": null,
-   "not_before": null
+   "not_before": null,
+   "failure_class": null
   }
  },
  "gpu": {
   "total": 1800.0,
-  "used": 456.3948284666667,
+  "used": 457.0988267666667,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T07:43:24Z",
+  "checked_at": "2026-12-05T07:44:06Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T07:43:24Z",
- "last_heartbeat_commit": "2026-12-05T07:43:24Z",
+ "last_heartbeat": "2026-12-05T07:44:06Z",
+ "last_heartbeat_commit": "2026-12-05T07:44:06Z",
  "last_benchmark": {
-  "task": "T-344-micromoe-smoke-ablate",
-  "run": "47495341591",
-  "at": "2026-12-05T07:42:53Z",
+  "task": "T-348-micromoe-smoke-native",
+  "run": "47495441883",
+  "at": "2026-12-05T07:44:06Z",
   "labels": [
-   "micromoe-smoke-ablate"
+   "micromoe-smoke-native"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "ce9219dbb495b057b1c1e5c19b583406329b0a30fb0c5de34a3eb04bca528b6f",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "751ce6fde3f4f5c750a535a9c3540b4e6e8fa29f"
+  "code_commit": "76b76def44fc0f2c51e9bc202b49e74ffbe073e4"
  },
- "next_task": null,
+ "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-348-micromoe-smoke-native",
+  "task": "T-340-office-qa-qwen2.5-0.5b-q8",
   "reason": "claimed",
-  "at": "2026-12-05T07:42:53Z"
+  "at": "2026-12-05T07:44:06Z"
  },
  "last_error": {
   "task": "T-112-selftest-fail",
@@ -924,23 +927,24 @@
   "T-101-qwen3.5-0.8b": "waits until 2026-12-05T09:20:07Z (locked)",
   "T-101-smollm3-3b": "waits until 2026-12-05T09:21:10Z (locked)",
   "T-302-sequence-distillation": "waits for T-304-micromoe-selftest",
-  "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)"
+  "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)",
+  "T-301-micromoe-upcycling": "waits for T-304-micromoe-selftest"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 644.1116099333333,
-   "checked": "2026-12-05T07:42:53Z"
+   "free_min": 642.9011732333333,
+   "checked": "2026-12-05T07:44:06Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T07:42:53Z"
+   "checked": "2026-12-05T07:44:06Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T07:42:53Z"
+   "checked": "2026-12-05T07:44:06Z"
   }
  },
  "notebooks": [

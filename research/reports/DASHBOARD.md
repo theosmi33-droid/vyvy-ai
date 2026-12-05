@@ -36,7 +36,7 @@ Wörtlich aus dem Lauf; Fragen aus research/preview/questions_de.json (keine Kun
 
 ## Controller
 
-Letzter Heartbeat: 2026-12-05T07:43:24Z. Aktiv: T-348-micromoe-smoke-native. Nächste: keine.
+Letzter Heartbeat: 2026-12-05T07:44:06Z. Aktiv: T-340-office-qa-qwen2.5-0.5b-q8. Nächste: T-205-lora-reference-0.5b.
 
 ## Blocker und Sperren
 
