@@ -1,0 +1,155 @@
+{
+ "experiment": "EXP-101",
+ "label": "qa-qwen0.5b-qwen2.5-0.5b-instruct-q8_0",
+ "kind": "grounded German document questions on synthetic invoices (greedy, chat template of the file, CPU runner); not the route decision, not an acceptance result",
+ "measured_at": "2026-12-05T08:06:51Z",
+ "workflow_run": "47497232668",
+ "code_commit": null,
+ "decision": null,
+ "speed": null,
+ "llama_cpp_python": "0.3.16",
+ "office_qa": {
+  "cases": 30,
+  "seed": 1,
+  "questions": 270,
+  "n": 270,
+  "strict": 170,
+  "lenient": 173,
+  "per_kind": {
+   "invoice_number": {
+    "n": 30,
+    "strict": 30,
+    "lenient": 30
+   },
+   "gross": {
+    "n": 30,
+    "strict": 23,
+    "lenient": 23
+   },
+   "net": {
+    "n": 30,
+    "strict": 24,
+    "lenient": 24
+   },
+   "vat": {
+    "n": 30,
+    "strict": 26,
+    "lenient": 26
+   },
+   "line_count": {
+    "n": 30,
+    "strict": 4,
+    "lenient": 6
+   },
+   "highest_line": {
+    "n": 30,
+    "strict": 5,
+    "lenient": 5
+   },
+   "iban": {
+    "n": 30,
+    "strict": 30,
+    "lenient": 30
+   },
+   "pieces_total": {
+    "n": 30,
+    "strict": 0,
+    "lenient": 1
+   },
+   "order_match": {
+    "n": 30,
+    "strict": 28,
+    "lenient": 28
+   }
+  },
+  "first_misses": [
+   {
+    "case": 0,
+    "kind": "line_count",
+    "question": "Wie viele Positionen hat die Rechnung?",
+    "expect": "6",
+    "answer": "15"
+   },
+   {
+    "case": 0,
+    "kind": "highest_line",
+    "question": "Welche Position hat den höchsten Gesamtpreis? Nenne die Bezeichnung.",
+    "expect": "Bürostuhl Standard",
+    "answer": "Pos Bezeichnung Menge Einzelpreis Gesamt\n1 Hängeregister 25 Stück 11 12,30 135,30\n2 Kopierpapier 500 Blatt 35 4,90 171"
+   },
+   {
+    "case": 0,
+    "kind": "pieces_total",
+    "question": "Was kosten 3 Stück Hängeregister 25 Stück zum Einzelpreis der Rechnung?",
+    "expect": "36.90",
+    "answer": "11 * 12,30 = 135,30 EUR"
+   },
+   {
+    "case": 1,
+    "kind": "net",
+    "question": "Wie hoch ist der Nettobetrag?",
+    "expect": "298.40",
+    "answer": "59,68 EUR"
+   },
+   {
+    "case": 1,
+    "kind": "pieces_total",
+    "question": "Was kosten 4 Stück Kopierpapier 500 Blatt zum Einzelpreis der Rechnung?",
+    "expect": "19.60",
+    "answer": "Die Kopierpapier 500 Blatt kosten 4,90 EUR."
+   },
+   {
+    "case": 2,
+    "kind": "line_count",
+    "question": "Wie viele Positionen hat die Rechnung?",
+    "expect": "6",
+    "answer": "1"
+   },
+   {
+    "case": 2,
+    "kind": "highest_line",
+    "question": "Welche Position hat den höchsten Gesamtpreis? Nenne die Bezeichnung.",
+    "expect": "Tonerkartusche schwarz",
+    "answer": "Position: Kugelschreiber blau\nEinzelpreis: 34.00 CHF"
+   },
+   {
+    "case": 2,
+    "kind": "pieces_total",
+    "question": "Was kosten 5 Stück Hängeregister 25 Stück zum Einzelpreis der Rechnung?",
+    "expect": "61.50",
+    "answer": "34.00 * 5 = 170.00 CHF"
+   },
+   {
+    "case": 3,
+    "kind": "net",
+    "question": "Wie hoch ist der Nettobetrag?",
+    "expect": "7822.00",
+    "answer": "1.486,18 EUR"
+   },
+   {
+    "case": 3,
+    "kind": "line_count",
+    "question": "Wie viele Positionen hat die Rechnung?",
+    "expect": "6",
+    "answer": "189"
+   },
+   {
+    "case": 3,
+    "kind": "highest_line",
+    "question": "Welche Position hat den höchsten Gesamtpreis? Nenne die Bezeichnung.",
+    "expect": "Bürostuhl Standard",
+    "answer": "Pos Bezeichnung Menge Einzelpreis Gesamt"
+   },
+   {
+    "case": 3,
+    "kind": "pieces_total",
+    "question": "Was kosten 6 Stück USB-Stick 64 GB zum Einzelpreis der Rechnung?",
+    "expect": "59.40",
+    "answer": "Die Rechnung für 6 USB-Sticks 64 GB kostet 2,20 EUR."
+   }
+  ],
+  "strict_share": 0.6296,
+  "lenient_share": 0.6407,
+  "generation_tokens_per_s": 29.67
+ }
+}
