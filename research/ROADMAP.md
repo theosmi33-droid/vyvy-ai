@@ -215,3 +215,15 @@ OLMoE read at the sources (`research/reports/OLMOE.md`): 6.9 B total, 1.3 B acti
 | Third lane: TPU | `T-390-tpu-smoke` (EXP-140) via `research-tpu.yml`; pushed as `vyvy-research-tpu-f2bde56b`, the Kaggle page showed "Accelerator: None" while it ran; whether the session had a TPU is answered by `ran_on_tpu` in its result, not by this table | run 47520123516 |
 | Colab | notebooks are prepared for every GPU task that waits for the GPU, with the task's own trainer; a second lane gets its own notebook; never started by the controller | `tests/test_research_tpu.py` |
 | Not built | automatic fix of unknown software errors (the controller classifies and blocks, it does not repair code), a measured split of productive and lost GPU minutes, Colab as an unattended worker (not allowed) | |
+
+## Update 05.12.2026, 13:00 UTC: why T-205 never left the queue
+
+| What | State | Evidence |
+|---|---|---|
+| Observation | the research kernel stood at "Starting/Queued" for 47 minutes with one other GPU kernel running; a kernel without accelerator (T-390) started within seconds | Kaggle version history, run 47520123516 |
+| Not the cause | the batch-session limit: exceeding it returns an error at push time, it does not queue; the announcement of 2019 (kaggle.com/general/105509) is old and says nothing about queues | push of T-205 succeeded with the 7B running |
+| Likely cause (third-party reports, not yet proven here) | the explicit machine shape: the kernel metadata `machine_shape: NvidiaTeslaT4` and `--accelerator NvidiaTeslaT4` queue for hours, the same kernel with `enable_gpu` alone starts in seconds on the same T4 pair (AutoTuneNet PR 60, Kaggle forum 750694, reports of October and November 2026); additionally open Kaggle reports of GPU commits stuck in Queued (forum 757624) | pages read 05.12.2026 |
+| Change | research kernels no longer name a machine shape and are pushed without `--accelerator` (`write_metadata(machine_shape=False)`); the loop's own kernels are unchanged | `tests/test_research_gpu_job.py`, `tests/test_gpu_lock.py` |
+| Action taken | the stuck session of T-205 (my own research kernel, Version 1) was cancelled in the Kaggle UI; the 7B kernel of the loop was not touched | Kaggle: "Version 1 was canceled" |
+| What the next run must show | time from push to RUNNING in the workflow log, and the GPUs of the kernel in `telemetry.json` / `lanes.txt` (two T4 expected) | pending |
+| TPU (T-390) | the smoke test ran on a CPU: `ran_on_tpu` false, JAX platform cpu, torch_xla missing; the Kaggle page said "Accelerator: None". A third-party report (Oct 2026) got a TPU with `enable_tpu` and `machine_shape: TpuV5E8` and waited 11 to 24 hours in the TPU queue, with exactly one batch TPU session per user; a queued TPU kernel cannot be cancelled, only deleted. A TPU kernel is therefore only worth queueing for runs longer than a GPU session or when the GPU quota is gone; no new TPU task is queued now | `research/results/EXP-140_tpu-smoke_47520123516.json` |
