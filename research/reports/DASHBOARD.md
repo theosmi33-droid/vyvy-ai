@@ -1,0 +1,37 @@
+# Vyvy Forschungsbericht
+
+Erzeugt aus den maschinenlesbaren Ergebnissen. Werte ohne Messung: „nicht gemessen“. Kein Produkt-Release.
+
+## Research-Champion
+
+Bester Wert auf der Entwicklungsmenge. Kein Produkt-Release; gemessen auf einem Cloud-Runner, nicht auf einem Büro-Mini-PC.
+
+## Vergleich aller gemessenen Modelle
+
+Gruppiert nach Version der Entwicklungsmenge (Prüfsumme in der ersten Spalte): Werte verschiedener Versionen werden nie in eine Rangliste gestellt. Geschwindigkeit: Tokens je Sekunde beim Erzeugen auf dem Runner.
+
+## Eigene trainierte Vyvy-Modelle (Kaggle-Läufe)
+
+Entwicklungsmenge als Entscheidung wie im Benchmark, das unveränderte Basismodell auf denselben Fragen daneben. Nicht zum Auswählen benutzt.
+
+## Expertenauslastung
+
+Anteil der Tokens je Experte und Schicht; „tote“ Experten haben unter 1 %. Entropie 1,00 heißt gleichmäßig.
+
+## Export und Quantisierung
+
+Jede Zeile ein Versuch des Quantisierers; eine abgelehnte Art steht mit ihrem Grund da.
+
+## Letzte Modellantworten auf die ausgedachten Fragen
+
+Wörtlich aus dem Lauf; Fragen aus research/preview/questions_de.json (keine Kundendaten).
+
+## Controller
+
+Letzter Heartbeat: 2026-12-05T07:34:17Z. Aktiv: T-112-selftest-fail. Nächste: T-205-lora-reference-0.5b.
+
+## Blocker und Sperren
+
+Wartet oder gesperrt; der Grund steht an der Aufgabe.
+
+Die Tabellen stehen in `DASHBOARD.html`; hier nur die Gliederung, damit der Bericht ohne Browser lesbar bleibt.

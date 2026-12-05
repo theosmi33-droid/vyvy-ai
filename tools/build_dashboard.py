@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Research dashboard: research/reports/DASHBOARD.html and DASHBOARD.md, built from the machine-readable files and nothing else.
+
+    python tools/build_dashboard.py            # reads research/state.json, research/queue.json, research/results/*.json
+
+Every number comes from a result file or the controller's state; a value that was not measured says "nicht gemessen". The page names no private holdout,
+no credential and no unpublished data; model answers shown are answers to the synthetic preview questions (research/preview/questions_de.json).
+It loads nothing from the network (no font, script or image from outside) and is a report, never a stop signal. The controller rebuilds it with every
+state commit; a failure here is logged and never stops the controller.
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RESEARCH = ROOT / "research"
+OUT_HTML = RESEARCH / "reports" / "DASHBOARD.html"
+OUT_MD = RESEARCH / "reports" / "DASHBOARD.md"
+NA = "nicht gemessen"
+
+CSS = """
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#fff;color:#1b1f23}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 64px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:32px 0 8px;border-bottom:1px solid #c9ced4;padding-bottom:4px}
+p.note{color:#4a525a;margin:4px 0 12px}
+table{border-collapse:collapse;width:100%;margin:8px 0}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e1e4e8;vertical-align:top}
+th{background:#f1f3f5;font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.na{color:#6a737d}.ok{color:#146c2e}.bad{color:#a4262c}
+code{background:#f1f3f5;padding:1px 4px;border-radius:3px}
+blockquote{margin:4px 0;padding:4px 10px;border-left:3px solid #8a949e;background:#f7f8f9;white-space:pre-wrap}
+"""
+
+
+def esc(v) -> str:
+    return html.escape("" if v is None else str(v))
+
+
+def num(v, unit: str = "", digits: int = 1) -> str:
+    if v is None:
+        return NA
+    return (f"{v:.{digits}f}".replace(".", ",") + unit) if isinstance(v, float) else f"{v}{unit}"
+
+
+def pct(v) -> str:
+    return NA if v is None else f"{100 * v:.1f}".replace(".", ",") + " %"
+
+
+def load_results(folder: Path) -> list[dict]:
+    out = []
+    for p in sorted(folder.glob("EXP-*.json")):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if isinstance(d, dict) and d.get("label"):
+            d["_file"] = p.name
+            out.append(d)
+    return out
+
+
+def measured(results: list[dict]) -> list[dict]:
+    rows = []
+    for r in results:
+        d = r.get("decision") or {}
+        if not d.get("measured"):
+            continue
+        speed = ((r.get("speed") or {}).get("median") or {})
+        rows.append({"label": r["label"], "accuracy": d.get("accuracy"), "n": d.get("n"), "mb": r.get("size_mb"), "peak": d.get("peak_gb"),
+                     "tps": speed.get("generation_tokens_per_s"), "sha": r.get("data_sha256"), "at": r.get("measured_at"), "run": r.get("workflow_run"),
+                     "runtime": (r.get("machine") or {}).get("runtime_track") or "pinned"})
+    return rows
+
+
+def own_models(results: list[dict]) -> list[dict]:
+    rows = []
+    for r in results:
+        g = r.get("gpu_run")
+        if g:
+            rows.append({"label": r["label"], "task": r.get("task"), "base": g.get("base"), "variant": g.get("variant"), "dev": g.get("dev_accuracy"),
+                         "base_dev": g.get("base_dev_accuracy"), "n": g.get("dev_n"), "val": g.get("val_accuracy"), "params": g.get("parameters"),
+                         "routing": g.get("routing"), "minutes": g.get("wall_minutes"), "run": r.get("workflow_run")})
+    return sorted(rows, key=lambda x: x["label"])
+
+
+def latest(results: list[dict], key: str) -> list[dict]:
+    seen: dict[str, dict] = {}
+    for r in sorted((r for r in results if r.get(key)), key=lambda r: r.get("measured_at") or ""):
+        seen[r["label"]] = r
+    return list(seen.values())
+
+
+def table(head: list[str], rows: list[list[str]], numeric: set[int] | None = None) -> str:
+    numeric = numeric or set()
+    body = "".join("<tr>" + "".join(f'<td class="{"n" if i in numeric else ""}">{c}</td>' for i, c in enumerate(r)) + "</tr>" for r in rows)
+    return "<table><thead><tr>" + "".join(f"<th>{esc(h)}</th>" for h in head) + f"</tr></thead><tbody>{body}</tbody></table>" if rows else f'<p class="na">{NA}: noch keine Zeile.</p>'
+
+
+def na_or(v: str) -> str:
+    return f'<span class="na">{esc(v)}</span>' if v == NA else esc(v)
+
+
+def sections(state: dict, queue: dict, results: list[dict]) -> list[tuple[str, str, str]]:
+    """(title, note, html table or text) in the order of the page."""
+    out: list[tuple[str, str, str]] = []
+    champ = state.get("champion")
+    out.append(("Research-Champion", "Bester Wert auf der Entwicklungsmenge. Kein Produkt-Release; gemessen auf einem Cloud-Runner, nicht auf einem Büro-Mini-PC.",
+                table(["Modell", "Treffer", "Fragen", "Datei (MB)", "Spitzen-RAM (GB)", "Lauf"],
+                      [[esc(champ["label"]), pct(champ["accuracy"]), esc(champ["n"]), na_or(num(champ.get("size_mb"))), na_or(num(champ.get("peak_gb"), digits=2)), esc(champ.get("run"))]] if champ else [],
+                      {1, 2, 3, 4})))
+    rows = sorted(measured(results), key=lambda r: (str(r["sha"]), -(r["accuracy"] or 0)))
+    out.append(("Vergleich aller gemessenen Modelle",
+                "Gruppiert nach Version der Entwicklungsmenge (Prüfsumme in der ersten Spalte): Werte verschiedener Versionen werden nie in eine Rangliste gestellt. Geschwindigkeit: Tokens je Sekunde beim Erzeugen auf dem Runner.",
+                table(["Menge", "Modell", "Treffer", "Fragen", "Datei (MB)", "Spitzen-RAM (GB)", "Tokens/s", "Laufzeit"],
+                      [[f"<code>{esc((r['sha'] or '')[:8])}</code>", esc(r["label"]), pct(r["accuracy"]), esc(r["n"]), na_or(num(r["mb"])), na_or(num(r["peak"], digits=2)),
+                        na_or(num(r["tps"])), esc(r["runtime"])] for r in rows], {2, 3, 4, 5, 6})))
+    mine = own_models(results)
+    out.append(("Eigene trainierte Vyvy-Modelle (Kaggle-Läufe)",
+                "Entwicklungsmenge als Entscheidung wie im Benchmark, das unveränderte Basismodell auf denselben Fragen daneben. Nicht zum Auswählen benutzt.",
+                table(["Lauf", "Aufgabe", "Basis", "Art", "Trainiert", "Basis allein", "Fragen", "Minuten"],
+                      [[esc(m["label"]), esc(m["task"]), esc(m["base"]), esc(m["variant"]), pct(m["dev"]), pct(m["base_dev"]), na_or(num(m["n"])), na_or(num(m["minutes"]))] for m in mine],
+                      {4, 5, 6, 7})))
+    experts = []
+    for m in mine:
+        for layer, v in sorted((m.get("routing") or {}).items(), key=lambda kv: int(kv[0]) if str(kv[0]).isdigit() else 0):
+            experts.append([esc(m["label"]), esc(layer), esc(", ".join(f"{s:.0%}" for s in v.get("share", []))), esc(v.get("dead_experts")), na_or(num(v.get("entropy_ratio"), digits=2))])
+    out.append(("Expertenauslastung", "Anteil der Tokens je Experte und Schicht; „tote“ Experten haben unter 1 %. Entropie 1,00 heißt gleichmäßig.",
+                table(["Lauf", "Schicht", "Anteil je Experte", "Tote Experten", "Entropie"], experts, {1, 3, 4})))
+    exports = []
+    for r in latest(results, "model_export"):
+        e = r["model_export"]
+        for q in e.get("quantised") or []:
+            exports.append([esc(r["label"]), esc(q.get("type")), "ja" if q.get("ok") else f'<span class="bad">nein: {esc(q.get("reason"))}</span>', na_or(num(round(q["bytes"] / 2**20, 1)) if q.get("bytes") else NA)])
+        if e.get("stage") != "done":
+            exports.append([esc(r["label"]), "-", f'<span class="bad">Schritt {esc(e.get("stage"))}: {esc(e.get("reason"))}</span>', NA])
+    out.append(("Export und Quantisierung", "Jede Zeile ein Versuch des Quantisierers; eine abgelehnte Art steht mit ihrem Grund da.", table(["Lauf", "Art", "Ergebnis", "Größe (MB)"], exports, {3})))
+    answers = []
+    for r in latest(results, "model_import"):
+        mi = r["model_import"]
+        for a in (mi.get("answers") or [])[:5]:
+            free = (a.get("free_answer") or {}).get("text")
+            answers.append([esc(r["label"]), esc(a.get("text")), esc(a.get("decision")), f"<blockquote>{esc(free) if free else NA}</blockquote>"])
+        if mi.get("inference_error"):
+            answers.append([esc(r["label"]), "-", "-", f'<span class="bad">{esc(mi["inference_error"])}</span>'])
+    out.append(("Letzte Modellantworten auf die ausgedachten Fragen", "Wörtlich aus dem Lauf; Fragen aus research/preview/questions_de.json (keine Kundendaten).",
+                table(["Modell", "Frage", "Entscheidung", "Freie Antwort"], answers)))
+    counts: dict[str, int] = {}
+    for t in queue.get("tasks", []):
+        s = (state.get("tasks", {}).get(t["id"]) or {}).get("status", "pending")
+        counts[s] = counts.get(s, 0) + 1
+    gpu = state.get("gpu") or {}
+    act = state.get("active")
+    blockers = {tid: why for tid, why in (state.get("tasks_blocked") or {}).items()}
+    out.append(("Controller", f"Letzter Heartbeat: {state.get('last_heartbeat') or NA}. Aktiv: {act['task'] if act else 'keine Aufgabe'}. Nächste: {state.get('next_task') or 'keine'}.",
+                table(["Aufgaben", "Zahl"], [[esc(k), esc(v)] for k, v in sorted(counts.items())], {1})
+                + table(["GPU-Woche", "Minuten"], [["gesamt", na_or(num(gpu.get("total")))], ["verbraucht", na_or(num(gpu.get("used")))], ["Erneuerung", esc(gpu.get("refresh") or NA)]], {1})))
+    out.append(("Blocker und Sperren", "Wartet oder gesperrt; der Grund steht an der Aufgabe.", table(["Aufgabe", "Grund"], [[esc(k), esc(v)] for k, v in sorted(blockers.items())])))
+    return out
+
+
+def build(state: dict, queue: dict, results: list[dict], now: str | None = None) -> tuple[str, str]:
+    secs = sections(state, queue, results)
+    body = "".join(f"<h2>{esc(t)}</h2><p class=\"note\">{esc(n)}</p>{h}" for t, n, h in secs)
+    head = (f"<h1>Vyvy Forschungsbericht</h1><p class=\"note\">Erzeugt aus <code>research/state.json</code>, <code>research/queue.json</code> und <code>research/results</code>"
+            f"{' am ' + esc(now) if now else ''}. Werte ohne Messung stehen als „{NA}“. Cloud-Werte sind keine Werte eines Büro-Mini-PCs. Kein Produkt-Release.</p>")
+    page = (f'<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f"<title>Vyvy Forschungsbericht</title><style>{CSS}</style></head><body><main>{head}{body}</main></body></html>")
+    md = ["# Vyvy Forschungsbericht", "", f"Erzeugt aus den maschinenlesbaren Ergebnissen. Werte ohne Messung: „{NA}“. Kein Produkt-Release.", ""]
+    for t, n, _h in secs:
+        md += [f"## {t}", "", n, ""]
+    md += ["Die Tabellen stehen in `DASHBOARD.html`; hier nur die Gliederung, damit der Bericht ohne Browser lesbar bleibt.", ""]
+    return page, "\n".join(md)
+
+
+def write(now: str | None = None, research: Path = RESEARCH) -> None:
+    state = json.loads((research / "state.json").read_text(encoding="utf-8"))
+    queue = json.loads((research / "queue.json").read_text(encoding="utf-8"))
+    page, md = build(state, queue, load_results(research / "results"), now)
+    (research / "reports").mkdir(exist_ok=True)
+    (research / "reports" / "DASHBOARD.html").write_text(page, encoding="utf-8")
+    (research / "reports" / "DASHBOARD.md").write_text(md, encoding="utf-8")
+
+
+def main(argv: list[str] | None = None) -> int:
+    write()
+    print(OUT_HTML)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

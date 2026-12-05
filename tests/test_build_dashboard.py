@@ -1,0 +1,76 @@
+"""The dashboard shows only what the files say, escapes everything, names what was not measured and loads nothing from outside."""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import build_dashboard as bd  # noqa: E402
+
+STATE = {"champion": {"label": "ministral-q4", "accuracy": 0.8107, "n": 280, "run": "1", "size_mb": 2047.1, "peak_gb": None}, "last_heartbeat": "2026-12-05T05:47:32Z",
+         "active": None, "next_task": None, "gpu": {"total": 1800.0, "used": 340.5, "refresh": "2026-12-12T00:00:00"},
+         "tasks": {"T-1": {"status": "completed"}, "T-2": {"status": "locked"}}, "tasks_blocked": {"T-2": "waits until x <script>alert(1)</script>"}}
+QUEUE = {"tasks": [{"id": "T-1"}, {"id": "T-2"}, {"id": "T-3"}]}
+
+
+def result(**kw):
+    base = {"experiment": "EXP-101", "label": "m", "measured_at": "2026-12-05T01:00:00Z", "workflow_run": "9", "decision": None, "speed": None}
+    base.update(kw)
+    return base
+
+
+def page(results):
+    return bd.build(STATE, QUEUE, results, "2026-12-05T08:00:00Z")[0]
+
+
+def test_the_champion_and_a_missing_value_are_shown_as_measured_and_as_not_measured():
+    p = page([])
+    assert "ministral-q4" in p and "81,1 %" in p and "2047,1" in p
+    assert re.search(r'<td class="n"><span class="na">nicht gemessen</span></td>', p)  # peak RAM of the champion was never measured
+
+
+def test_everything_that_comes_from_a_file_is_escaped():
+    p = page([result(label="<b>x</b>", decision={"measured": True, "accuracy": 0.5, "n": 10}, data_sha256="a" * 64)])
+    assert "<script>alert(1)</script>" not in p and "&lt;script&gt;" in p and "<b>x</b>" not in p
+
+
+def test_results_of_different_development_sets_are_not_in_one_ranking_but_grouped_by_the_set():
+    rows = [result(label="a", decision={"measured": True, "accuracy": 0.9, "n": 245}, data_sha256="1" * 64),
+            result(label="b", decision={"measured": True, "accuracy": 0.7, "n": 280}, data_sha256="2" * 64)]
+    ordered = [r["sha"] for r in sorted(bd.measured(rows), key=lambda r: (str(r["sha"]), -(r["accuracy"] or 0)))]
+    assert ordered == ["1" * 64, "2" * 64]
+
+
+def test_trained_models_exports_and_answers_come_only_from_their_result_files():
+    gpu = result(label="micromoe", task="T-301", gpu_run={"base": "Qwen/Qwen2.5-0.5B-Instruct", "variant": "micromoe-delta", "dev_accuracy": 0.61, "base_dev_accuracy": 0.4, "dev_n": 245,
+                                                           "routing": {"2": {"share": [0.4, 0.3, 0.2, 0.1], "dead_experts": 0, "entropy_ratio": 0.92}}})
+    exp = result(label="export", model_export={"stage": "done", "quantised": [{"type": "q8_0", "ok": True, "bytes": 2 * 2**20}, {"type": "iq3_m", "ok": False, "reason": "refused"}]})
+    imp = result(label="imp", model_import={"answers": [{"text": "Frage?", "decision": "tasks_open", "free_answer": {"text": "Ich habe keinen Zugriff."}}], "inference_error": None})
+    p = page([gpu, exp, imp])
+    for want in ("61,0 %", "40,0 %", "40%, 30%, 20%, 10%", "q8_0", "refused", "Ich habe keinen Zugriff.", "tasks_open"):
+        assert want in p, want
+
+
+def test_the_page_loads_nothing_from_the_network_and_marks_itself_as_no_release():
+    p = page([])
+    assert not re.search(r'(src|href)="https?://', p) and "@import" not in p and "<script" not in p.replace("&lt;script", "")
+    assert "Kein Produkt-Release" in p and "Büro-Mini-PC" in p
+
+
+def test_write_builds_both_files_from_the_repository_files(tmp_path):
+    (tmp_path / "results").mkdir()
+    (tmp_path / "state.json").write_text(json.dumps(STATE), encoding="utf-8")
+    (tmp_path / "queue.json").write_text(json.dumps(QUEUE), encoding="utf-8")
+    bd.write("2026-12-05T08:00:00Z", tmp_path)
+    assert (tmp_path / "reports" / "DASHBOARD.html").read_text(encoding="utf-8").startswith("<!doctype html>")
+    assert "## Research-Champion" in (tmp_path / "reports" / "DASHBOARD.md").read_text(encoding="utf-8")
+
+
+def test_the_real_files_build_a_page():
+    state = json.loads((ROOT / "research" / "state.json").read_text(encoding="utf-8"))
+    queue = json.loads((ROOT / "research" / "queue.json").read_text(encoding="utf-8"))
+    page_, md = bd.build(state, queue, bd.load_results(ROOT / "research" / "results"))
+    assert "Research-Champion" in page_ and md

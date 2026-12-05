@@ -658,6 +658,12 @@ def main(argv: list[str] | None = None) -> int:
     STATE.write_text(json.dumps(new, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     (RESEARCH / "reports").mkdir(exist_ok=True)
     (RESEARCH / "reports" / "STATUS.md").write_text(status_markdown(new, queue, control, load_results()), encoding="utf-8")
+    try:  # the dashboard is a report: a failure here is logged and never stops the controller
+        import build_dashboard
+
+        build_dashboard.write(iso(now))
+    except Exception as exc:  # noqa: BLE001
+        print(f"dashboard not built: {type(exc).__name__}: {exc}", file=sys.stderr)
     args.out.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(out, indent=1, ensure_ascii=False))
     return 0
