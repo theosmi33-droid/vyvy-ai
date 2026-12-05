@@ -60,7 +60,7 @@ Wörtlich aus dem Lauf; Fragen aus research/preview/questions_de.json (keine Kun
 
 ## Controller
 
-Letzter Heartbeat: 2026-12-05T09:39:11Z. Aktiv: T-101-smollm3-3b. Nächste: T-205-lora-reference-0.5b.
+Letzter Heartbeat: 2026-12-05T09:54:07Z. Aktiv: T-380-vocab-prune-qwen2.5-1.5b. Nächste: T-205-lora-reference-0.5b.
 
 ## Blocker und Sperren
 

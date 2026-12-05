@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 104,
+ "rev": 105,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-101-smollm3-3b",
-  "lease": "7c54bc1d3efa",
+  "task": "T-380-vocab-prune-qwen2.5-1.5b",
+  "lease": "828f55ba2fd7",
   "kind": "cpu_bench",
-  "attempt": 4,
-  "claimed_at": "2026-12-05T09:39:11Z",
-  "expires_at": "2026-12-05T11:59:11Z",
+  "attempt": 1,
+  "claimed_at": "2026-12-05T09:54:07Z",
+  "expires_at": "2026-12-05T11:14:07Z",
   "run_id": null
  },
  "tasks": {
@@ -136,13 +136,14 @@
    "failure_class": "step_failed"
   },
   "T-101-smollm3-3b": {
-   "status": "active",
-   "attempts": 3,
-   "last_error": "run 47305573494 ended failure",
-   "run_id": "47305573494",
+   "status": "locked",
+   "attempts": 4,
+   "last_error": "run 47505357660 ended failure (step 'Measure every file on this runner, one after the other')",
+   "run_id": "47505357660",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-05T09:21:10Z"
+   "reason": "waits until 2026-12-06T09:54:07Z (locked)",
+   "not_before": "2026-12-06T09:54:07Z",
+   "failure_class": "step_failed"
   },
   "T-105-tokenizer-efficiency": {
    "status": "completed",
@@ -197,7 +198,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "waits for T-304-micromoe-selftest",
+   "reason": "GPU: kaggle: a kernel of the account is running",
    "not_before": null
   },
   "T-202-rslora-1.5b": {
@@ -921,18 +922,54 @@
    "result": null,
    "reason": null,
    "not_before": null
+  },
+  "T-380-vocab-prune-qwen2.5-1.5b": {
+   "status": "active",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-381-vocab-prune-qwen2.5-7b": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-382-spec-decode-qwen2.5-0.5b-q8": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
+  },
+  "T-383-spec-decode-qwen2.5-1.5b-q6k": {
+   "status": "pending",
+   "attempts": 0,
+   "last_error": null,
+   "run_id": null,
+   "result": null,
+   "reason": null,
+   "not_before": null
   }
  },
  "gpu": {
   "total": 1800.0,
-  "used": 572.1775279666667,
+  "used": 587.1090127666666,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T09:39:11Z",
+  "checked_at": "2026-12-05T09:54:07Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T09:39:11Z",
- "last_heartbeat_commit": "2026-12-05T09:39:11Z",
+ "last_heartbeat": "2026-12-05T09:54:07Z",
+ "last_heartbeat_commit": "2026-12-05T09:54:07Z",
  "last_benchmark": {
   "task": "T-304-micromoe-selftest",
   "run": "47504870373",
@@ -943,23 +980,23 @@
  },
  "model_version": null,
  "checksums": {
-  "queue_sha256": "01fce41d74ad663c5565ce6aea733cba35f1215d03021d2de44ad82324b77c76",
+  "queue_sha256": "aa375d144a965c7384d48a7c986b1c242fb0d4b3568061dfdd35dfbd50b8da1e",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "bc8e490aa1273f7ae92887c15be8f3b06e6d2687"
+  "code_commit": "df147edf6b74035a5a09d6ea9b11f3c35a676749"
  },
  "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-101-smollm3-3b",
+  "task": "T-380-vocab-prune-qwen2.5-1.5b",
   "reason": "claimed",
-  "at": "2026-12-05T09:39:11Z"
+  "at": "2026-12-05T09:54:07Z"
  },
  "last_error": {
-  "task": "T-101-qwen3.5-0.8b",
-  "error": "run 47505287983 ended failure (step 'Measure every file on this runner, one after the other')",
+  "task": "T-101-smollm3-3b",
+  "error": "run 47505357660 ended failure (step 'Measure every file on this runner, one after the other')",
   "class": "step_failed",
-  "at": "2026-12-05T09:39:11Z"
+  "at": "2026-12-05T09:54:07Z"
  },
- "retries_total": 33,
+ "retries_total": 34,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -1050,6 +1087,12 @@
    "at": "2026-12-05T09:39:11Z",
    "need": "look at the failure of T-101-qwen3.5-0.8b: run 47505287983 ended failure (step 'Measure every file on this runner, one after the other')",
    "state": "open"
+  },
+  {
+   "task": "T-101-smollm3-3b",
+   "at": "2026-12-05T09:54:07Z",
+   "need": "look at the failure of T-101-smollm3-3b: run 47505357660 ended failure (step 'Measure every file on this runner, one after the other')",
+   "state": "open"
   }
  ],
  "history": [
@@ -1095,23 +1138,26 @@
  "tasks_blocked": {
   "T-112-selftest-fail": "waits until 2026-12-06T07:34:51Z (locked)",
   "T-101-ministral-3b": "waits until 2026-12-06T09:33:25Z (locked)",
-  "T-101-qwen3.5-0.8b": "waits until 2026-12-06T09:39:11Z (locked)"
+  "T-101-qwen3.5-0.8b": "waits until 2026-12-06T09:39:11Z (locked)",
+  "T-101-smollm3-3b": "waits until 2026-12-06T09:54:07Z (locked)",
+  "T-302-sequence-distillation": "GPU: kaggle: a kernel of the account is running",
+  "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 527.8224720333333,
-   "checked": "2026-12-05T09:39:11Z"
+   "free_min": 512.8909872333334,
+   "checked": "2026-12-05T09:54:07Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T09:39:11Z"
+   "checked": "2026-12-05T09:54:07Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T09:39:11Z"
+   "checked": "2026-12-05T09:54:07Z"
   }
  },
  "notebooks": [
