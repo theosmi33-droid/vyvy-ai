@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 113,
+ "rev": 114,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,13 +19,13 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-383-spec-decode-qwen2.5-1.5b-q6k",
-  "lease": "b85d49c70fef",
+  "task": "T-103-bitnet-2b-next",
+  "lease": "5d616c8f1883",
   "kind": "cpu_bench",
-  "attempt": 2,
-  "claimed_at": "2026-12-05T10:30:42Z",
-  "expires_at": "2026-12-05T13:20:42Z",
-  "run_id": "47509752152"
+  "attempt": 3,
+  "claimed_at": "2026-12-05T10:46:42Z",
+  "expires_at": "2026-12-05T13:06:42Z",
+  "run_id": null
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
@@ -275,12 +275,12 @@
    "not_before": null
   },
   "T-103-bitnet-2b-next": {
-   "status": "locked",
+   "status": "active",
    "attempts": 2,
    "last_error": "run 47316739581 ended failure",
    "run_id": "47316739581",
    "result": null,
-   "reason": "waits until 2026-12-05T10:35:26Z (locked)",
+   "reason": null,
    "not_before": "2026-12-05T10:35:26Z"
   },
   "T-103-apertus-8b-next": {
@@ -965,26 +965,26 @@
    "failure_class": "step_failed"
   },
   "T-383-spec-decode-qwen2.5-1.5b-q6k": {
-   "status": "active",
-   "attempts": 1,
-   "last_error": "run 47507084095 ended failure (step 'Speculative decoding by prompt lookup against plain greedy decoding (German office questions)')",
+   "status": "locked",
+   "attempts": 2,
+   "last_error": "run 47509752152 ended failure (step 'Speculative decoding by prompt lookup against plain greedy decoding (German office questions)')",
    "run_id": "47509752152",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-05T10:24:31Z",
+   "reason": "waits until 2026-12-06T10:46:42Z (locked)",
+   "not_before": "2026-12-06T10:46:42Z",
    "failure_class": "step_failed"
   }
  },
  "gpu": {
   "total": 1800.0,
-  "used": 633.3708403833333,
+  "used": 639.7021277,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-05T10:40:22Z",
+  "checked_at": "2026-12-05T10:46:42Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-05T10:40:22Z",
- "last_heartbeat_commit": "2026-12-05T10:40:22Z",
+ "last_heartbeat": "2026-12-05T10:46:42Z",
+ "last_heartbeat_commit": "2026-12-05T10:46:42Z",
  "last_benchmark": {
   "task": "T-371-office-qa-olmoe-q4km",
   "run": "47508967432",
@@ -997,21 +997,21 @@
  "checksums": {
   "queue_sha256": "0c1997179d47865f86902e0b528c4c195a6b723dfedbf295b304c2c516255621",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "7ed44523545c2362c27661bdb24d3234341b580d"
+  "code_commit": "5d655e3c679c3099d4d12b0f12822317d532975e"
  },
- "next_task": null,
+ "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-383-spec-decode-qwen2.5-1.5b-q6k",
+  "task": "T-103-bitnet-2b-next",
   "reason": "claimed",
-  "at": "2026-12-05T10:30:42Z"
+  "at": "2026-12-05T10:46:42Z"
  },
  "last_error": {
-  "task": "T-382-spec-decode-qwen2.5-0.5b-q8",
-  "error": "run 47508355979 ended failure (step 'Speculative decoding by prompt lookup against plain greedy decoding (German office questions)')",
+  "task": "T-383-spec-decode-qwen2.5-1.5b-q6k",
+  "error": "run 47509752152 ended failure (step 'Speculative decoding by prompt lookup against plain greedy decoding (German office questions)')",
   "class": "step_failed",
-  "at": "2026-12-05T10:18:36Z"
+  "at": "2026-12-05T10:46:42Z"
  },
- "retries_total": 37,
+ "retries_total": 38,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -1114,6 +1114,12 @@
    "at": "2026-12-05T10:18:36Z",
    "need": "look at the failure of T-382-spec-decode-qwen2.5-0.5b-q8: run 47508355979 ended failure (step 'Speculative decoding by prompt lookup against plain greedy decoding (German office questions)')",
    "state": "open"
+  },
+  {
+   "task": "T-383-spec-decode-qwen2.5-1.5b-q6k",
+   "at": "2026-12-05T10:46:42Z",
+   "need": "look at the failure of T-383-spec-decode-qwen2.5-1.5b-q6k: run 47509752152 ended failure (step 'Speculative decoding by prompt lookup against plain greedy decoding (German office questions)')",
+   "state": "open"
   }
  ],
  "history": [
@@ -1157,33 +1163,37 @@
   }
  ],
  "tasks_blocked": {
+  "T-112-selftest-fail": "waits until 2026-12-06T07:34:51Z (locked)",
+  "T-101-ministral-3b": "waits until 2026-12-06T09:33:25Z (locked)",
+  "T-101-qwen3.5-0.8b": "waits until 2026-12-06T09:39:11Z (locked)",
+  "T-101-smollm3-3b": "waits until 2026-12-06T09:54:07Z (locked)",
   "T-302-sequence-distillation": "GPU: kaggle: a kernel of the account is running",
+  "T-310-micromoe-smoke-distill": "waits until 2026-12-05T11:57:21Z (locked)",
+  "T-382-spec-decode-qwen2.5-0.5b-q8": "waits until 2026-12-06T10:18:36Z (locked)",
+  "T-383-spec-decode-qwen2.5-1.5b-q6k": "waits until 2026-12-06T10:46:42Z (locked)",
   "T-301-micromoe-upcycling": "GPU: kaggle: a kernel of the account is running",
-  "T-201-lora-reference-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
-  "T-202-rslora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
-  "T-203-dora-1.5b": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook"
+  "T-340-office-qa-qwen2.5-0.5b-q8": "waits until 2026-12-06T07:56:06Z (locked)",
+  "T-341-office-qa-qwen2.5-1.5b-q6k": "waits until 2026-12-06T07:56:57Z (locked)",
+  "T-101-bitnet-2b": "waits until 2026-12-06T07:55:24Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "busy",
-   "free_min": 466.6291596166666,
-   "checked": "2026-12-05T10:40:22Z"
+   "free_min": 460.2978723000001,
+   "checked": "2026-12-05T10:46:42Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-05T10:40:22Z"
+   "checked": "2026-12-05T10:46:42Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-05T10:40:22Z"
+   "checked": "2026-12-05T10:46:42Z"
   }
  },
  "notebooks": [
-  "T-201-lora-reference-1.5b",
-  "T-202-rslora-1.5b",
-  "T-203-dora-1.5b",
   "T-205-lora-reference-0.5b"
  ],
  "data_quality": {

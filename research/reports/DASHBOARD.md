@@ -64,7 +64,7 @@ Wörtlich aus dem Lauf; Fragen aus research/preview/questions_de.json (keine Kun
 
 ## Controller
 
-Letzter Heartbeat: 2026-12-05T10:40:22Z. Aktiv: T-383-spec-decode-qwen2.5-1.5b-q6k. Nächste: keine.
+Letzter Heartbeat: 2026-12-05T10:46:42Z. Aktiv: T-103-bitnet-2b-next. Nächste: T-205-lora-reference-0.5b.
 
 ## Blocker und Sperren
 
