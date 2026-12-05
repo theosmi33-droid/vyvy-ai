@@ -361,6 +361,7 @@ def test_a_queued_kernel_of_a_parked_task_is_not_counted_against_that_task():
 def test_the_gpu_worker_adopts_a_queued_kernel_of_its_task_and_names_the_provider_queue():
     wf = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "research-gpu.yml").read_text(encoding="utf-8")
     assert "id: adopt" in wf and "steps.adopt.outputs.adopt != 'true'" in wf and "::error::provider_queue" in wf
+    assert "handed over to the next worker run" in wf  # a kernel that outlives the 6 h job is handed over, not cut
     assert wf.count("steps.adopt.outputs.adopt != 'true'") == 2  # the gates and the push are skipped for an adopted kernel
 
 

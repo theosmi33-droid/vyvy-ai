@@ -224,6 +224,8 @@ jobs:
               [ $(( $(date +%s) - begin )) -gt "$queue_max" ] && { echo "kernel still queued after $(( queue_max / 60 )) min: the provider did not start it (the kernel keeps its place; the controller does not charge an attempt, the next worker run adopts the kernel)" | tee -a "$GITHUB_STEP_SUMMARY" >&2; echo "::error::provider_queue: $KERNEL still queued after $(( queue_max / 60 )) min"; exit 1; }
             else
               [ $(( $(date +%s) - run_start )) -gt "$limit" ] && { echo "kernel did not end inside its limit" >&2; exit 1; }
+              # a GitHub job lives 6 h at most, a kernel may run longer: hand over before the job is cut (the kernel goes on, the next worker run adopts it)
+              [ $(( $(date +%s) - begin )) -gt $(( 330 * 60 )) ] && { echo "kernel still running after 330 min of this worker: handed over to the next worker run" | tee -a "$GITHUB_STEP_SUMMARY" >&2; echo "::error::provider_queue: handover, $KERNEL still running"; exit 1; }
             fi
             sleep 120
           done
