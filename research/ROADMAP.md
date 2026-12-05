@@ -202,3 +202,16 @@ OLMoE read at the sources (`research/reports/OLMOE.md`): 6.9 B total, 1.3 B acti
 | Idle audit | `tools/idle_audit.py` and the report section "Leerlaufkontrolle": one named state and reason per resource and per waiting task; productive and lost GPU minutes are not kept in the state and say "nicht gemessen" | `tests/test_idle_audit.py` |
 | T-382, T-383 | failed (llama-cpp-python needs `logits_all` for the draft model); fixed, queued again as T-384, T-385 | run 47509752152 |
 | Measured while the GPU waited | office questions on synthetic invoices (strict): Ministral 3B IQ4_XS 150/180, Qwen2.5 1.5B Q6_K 211/270, Qwen3.5 0.8B 196/270, Qwen2.5 0.5B Q8 170/270, OLMoE 1B-7B Q4_K_M 81/180; the sum of pieces (`pieces_total`) is wrong almost everywhere (0 to 3 of 30): a case for a calculator tool | `research/results/EXP-101_qa-*` |
+
+## Update 05.12.2026, afternoon: Cloud-Orchestrator, first stage (measured, not assumed)
+
+| What | State | Evidence |
+|---|---|---|
+| Kaggle quota, read with `quota_view` | GPU 736 of 1800 min used (12:27 UTC), **TPU 0 of 1200 min used**: a separate weekly TPU quota that no task used | `research/state.json` `cloud.kaggle.quota` |
+| Batch sessions | plan value 2, **not confirmed**: at 12:27 UTC one kernel RUNNING (the loop's 7B), T-205's kernel QUEUED for more than 25 min; `observed_running_max` is 1 | `cloud.kaggle` |
+| 7B loop vs own pilots | `research/control.json` `own_pilots_first`: no NEW product-loop Kaggle run while T-205, T-301, T-360 or T-302 waits; the running kernel is not touched (cancelling it needs the owner) | `tools/own_pilots_first.py`, `tests/test_own_pilots_first.py` |
+| Monitoring without `gh` | `tools/gh_api.py`: `gh`, else REST, else UNKNOWN; a failing route falls through | `tests/test_gh_api.py` |
+| Queue time is not run time | `research-gpu.yml` and `research-tpu.yml` count the run limit from RUNNING, the provider queue has its own limit of 240 and 180 min; a queued kernel holds its slot and is not dispatched twice | workflows |
+| Third lane: TPU | `T-390-tpu-smoke` (EXP-140) via `research-tpu.yml`; pushed as `vyvy-research-tpu-f2bde56b`, the Kaggle page showed "Accelerator: None" while it ran; whether the session had a TPU is answered by `ran_on_tpu` in its result, not by this table | run 47520123516 |
+| Colab | notebooks are prepared for every GPU task that waits for the GPU, with the task's own trainer; a second lane gets its own notebook; never started by the controller | `tests/test_research_tpu.py` |
+| Not built | automatic fix of unknown software errors (the controller classifies and blocks, it does not repair code), a measured split of productive and lost GPU minutes, Colab as an unattended worker (not allowed) | |
