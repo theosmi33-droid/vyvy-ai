@@ -46,7 +46,8 @@ def cpu_info() -> dict:
 def build(workdir: Path) -> ctypes.CDLL:
     """gcc with AVX2 where the machine has it; without it (an Arm machine, an old CPU) only the scalar reference and the float baseline are built."""
     so = workdir / "ternary_gemv.so"
-    for flags in (["-mavx2", "-mfma"], []):
+    # -ffast-math lets gcc vectorise the float32 baseline (without it the sum is evaluated in order and the baseline is unfairly slow); the integer kernels are unaffected
+    for flags in (["-mavx2", "-mfma", "-ffast-math"], ["-ffast-math"]):
         proc = subprocess.run(["gcc", "-O3", *flags, "-fPIC", "-shared", "-o", str(so), str(HERE / "ternary_gemv.c")], capture_output=True)
         if proc.returncode == 0:
             return ctypes.CDLL(str(so))
@@ -99,7 +100,7 @@ def run(shapes, repeats: int = 7) -> dict:
             out_rows.append(row)
             print(json.dumps(row), flush=True)
     return {"cpu": cpu_info(), "avx2_built": has, "rows": out_rows, "threads": 1,
-            "note": "one matrix-vector product, one thread, integer accumulation without scales or activation quantisation; not tokens per second of a model"}
+            "note": "one matrix-vector product, one thread, integer accumulation without scales or activation quantisation; the float32 baseline is compiled with -ffast-math (vectorised); not tokens per second of a model"}
 
 
 def main(argv: list[str] | None = None) -> int:
