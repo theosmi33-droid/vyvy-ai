@@ -345,6 +345,18 @@ def test_the_loops_reserve_is_not_kept_against_the_own_pilots_the_owner_put_firs
     assert act["do"] != "dispatch"
 
 
+def test_a_lock_is_lifted_only_by_a_fix_made_after_the_failure():
+    t = gpu_task("T-200-g")
+    failed_at = T0
+    tst = {"status": "locked", "attempts": 2, "not_before": (failed_at + dt.timedelta(hours=rc.LOCK_HOURS)).strftime("%Y-%m-%dT%H:%M:%SZ"), "failure_class": "step_failed"}
+    assert rc.lift_lock(t, tst) is False  # no fix recorded
+    t["fixed_at"] = (failed_at - dt.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    assert rc.lift_lock(t, tst) is False and tst["status"] == "locked"  # the fix is older than the failure: a new cause
+    t["fixed_at"] = (failed_at + dt.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    t["fixed_note"] = "OOM in the validation fixed"
+    assert rc.lift_lock(t, tst) is True and tst["status"] == "pending" and tst["attempts"] == 0 and tst["not_before"] is None
+
+
 def test_a_queued_kernel_of_a_parked_task_is_not_counted_against_that_task():
     import hashlib
 

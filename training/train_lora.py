@@ -202,7 +202,11 @@ def validation_accuracy(model, tok, rows: list[dict], system: str, intents: tupl
             ids = torch.tensor([[pad] * (width - len(x)) + x for x in seqs], device=device)
             mask = torch.tensor([[0] * (width - len(x)) + [1] * len(x) for x in seqs], device=device)
             pos = (mask.cumsum(-1) - 1).clamp(min=0)
-            logits = model(input_ids=ids, attention_mask=mask, position_ids=pos).logits[:, -keep:].float()
+            # only the last `keep` positions are scored: ask the head for exactly those (the full [candidates, width, vocab] logits were 6.7 GiB on a T4 for a 0.5B model, 05.12.2026, T-301)
+            try:
+                logits = model(input_ids=ids, attention_mask=mask, position_ids=pos, logits_to_keep=keep).logits[:, -keep:].float()
+            except TypeError:  # a model class without logits_to_keep
+                logits = model(input_ids=ids, attention_mask=mask, position_ids=pos).logits[:, -keep:].float()
             logp = torch.log_softmax(logits, dim=-1)
             scores = []
             for j, (x, k) in enumerate(zip(seqs, spans)):
@@ -322,7 +326,13 @@ def main(argv: list[str] | None = None) -> int:
             return control
 
     # Fixed Hugging Face commit of the base model (models.json), never "latest".
-    revision = json.loads((ROOT / "models.json").read_text(encoding="utf-8"))["base"][args.base]
+    # models.json holds the product bases; research bases that are not product bases (0.5B) are pinned in research/catalog/base_revisions.json (as in research/moe/upcycle_moe.py)
+    revision = None
+    for pins in (ROOT / "models.json", ROOT / "research" / "catalog" / "base_revisions.json"):
+        if pins.exists() and not revision:
+            revision = json.loads(pins.read_text(encoding="utf-8")).get("base", {}).get(args.base)
+    if not revision:
+        raise SystemExit(f"{args.base} has no pinned revision (models.json or research/catalog/base_revisions.json)")
     print(f"Base model: {args.base}@{revision[:7]}")
     tok = AutoTokenizer.from_pretrained(args.base, revision=revision)
     train_rows, eval_rows = split_rows(rows, args.eval_share)

@@ -136,6 +136,18 @@ def gpu_free_minutes(gpu: dict, control: dict) -> float | None:
     return max(0.0, left - keep)
 
 
+def lift_lock(task: dict, tst: dict) -> bool:
+    """A 24 h lock after repeated failures is lifted when the cause was fixed after the last failure: queue.json carries `fixed_at` (ISO time, with the reason in
+    `fixed_note`) on the task. The failure time is the lock's start (not_before minus LOCK_HOURS). The attempts start again; a later failure locks again."""
+    fixed, until = parse(task.get("fixed_at")), parse(tst.get("not_before"))
+    if tst["status"] != "locked" or fixed is None or until is None:
+        return False
+    if until - dt.timedelta(hours=LOCK_HOURS) >= fixed:
+        return False  # the failure came after the fix: a new cause
+    tst.update(status="pending", attempts=0, not_before=None, failure_class=None, reason=f"lock lifted: {task.get('fixed_note') or 'cause fixed'} ({task['fixed_at']})")
+    return True
+
+
 def runnable(task: dict, tst: dict, state: dict, control: dict, models: dict[str, dict], now: dt.datetime, *, snap: dict,
              data_ready: tuple[bool, str] = (True, "")) -> str | None:
     """None when the task may start now, otherwise why not (recorded in the state)."""
@@ -177,6 +189,7 @@ def select(queue: dict, state: dict, control: dict, models: dict[str, dict], now
     for task in sorted(queue["tasks"], key=lambda t: (t["priority"], t["id"])):
         if lane_of(task) in busy_lanes:
             continue
+        lift_lock(task, task_state(state, task["id"]))
         why = runnable(task, task_state(state, task["id"]), state, control, models, now, snap=snap, data_ready=data_ready)
         if why is None:
             return task, skipped

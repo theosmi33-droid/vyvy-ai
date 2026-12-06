@@ -115,3 +115,16 @@ def test_the_scheduler_looks_at_every_base(monkeypatch):
     monkeypatch.setattr(collect, "run", run)
     collect.schedule("owner/vyvy-ai", "u")
     assert started == [f"train.yml base={LARGE}"]
+
+
+def test_the_validation_asks_the_head_only_for_the_scored_positions_and_research_bases_have_a_pin():
+    """T-301 and T-302 died on 05.12.2026 with a CUDA out-of-memory (full [candidates, width, vocab] logits, 6.7 GiB), T-206 with a KeyError (the 0.5B pin is not in models.json)."""
+    from pathlib import Path
+
+    src = (Path(__file__).resolve().parents[1] / "training" / "train_lora.py").read_text(encoding="utf-8")
+    assert "logits_to_keep=keep" in src
+    assert "base_revisions.json" in src
+    import json
+
+    pins = json.loads((Path(__file__).resolve().parents[1] / "research" / "catalog" / "base_revisions.json").read_text(encoding="utf-8"))["base"]
+    assert "Qwen/Qwen2.5-0.5B-Instruct" in pins
