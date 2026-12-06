@@ -3,6 +3,6 @@
  "T-301-micromoe-upcycling": {
   "provider": "colab",
   "started_at": "2026-12-06T19:15:00Z",
-  "note": "Spur 1 (Delta-Experten) in einer interaktiven Colab-Sitzung auf Tesla T4; der erste Colab-Lauf (Commit f2dce0761b79) fiel im CUDA-Smoke-Test durch (Speicher voll, Logits der vollen Verlustfunktion), der Lauf mit selektivem Verlust startet auf Commit ebdce040c034; der Kaggle-Kernel vyvy-research-9f79127e68 trägt den alten Code und wird abgebrochen"
+  "note": "Spur 1 (Delta-Experten) läuft in einer interaktiven Colab-Sitzung auf Tesla T4, Code-Commit d054786952cf (selektiver Verlust, Batch 4 x 4). CUDA-Smoke-Test um 19:23 UTC bestanden (Spitze 7,91 GB gemessen, 9,18 GB geschätzt). Der Kaggle-Kernel vyvy-research-9f79127e68 mit altem Code wurde abgebrochen. Ergebnis: Ergebnisdatei per tools/research_gpu_job.py result, danach result_run hier eintragen"
  }
 }
