@@ -106,7 +106,7 @@ def run_training(model, state, train_data: list[dict], eval_data: list[dict], *,
     history, best, best_loss, bad, stopped = [], None, float("inf"), 0, False
     step = 0
     t_start = time.monotonic()
-    start_epoch, skip, carry, elapsed0, resumed = 0, 0, (0.0, 0.0, 0.0, 0), None
+    start_epoch, skip, carry, elapsed0, resumed = 0, 0, (0.0, 0.0, 0.0, 0), 0.0, None
     if checkpointer is not None and checkpointer.resume_allowed:
         found = checkpointer.latest()
         if found is not None:
