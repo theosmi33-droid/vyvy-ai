@@ -32,6 +32,9 @@ class Dying(ck.Checkpointer):
         super().__init__(*a, **k)
         self.die_after = die_after
 
+    def due(self):
+        return True
+
     def save(self, **k):
         out = super().save(**k)
         if self.saves >= self.die_after:
@@ -48,7 +51,7 @@ def train(checkpointer=None, kind="delta"):
 
 
 @pytest.mark.parametrize("kind", ["delta", "full"])
-@pytest.mark.parametrize("die_after", [1, 2, 4])  # a checkpoint inside the first epoch, at an epoch boundary or inside a later one
+@pytest.mark.parametrize("die_after", [1, 3, 4])  # a checkpoint inside the first epoch, at its last step, and at the epoch boundary (three steps per epoch)
 def test_an_interrupted_run_resumes_and_ends_where_the_uninterrupted_run_ends(tmp_path, kind, die_after):
     ref, ref_result = train(kind=kind)
     with pytest.raises(Interrupted):
