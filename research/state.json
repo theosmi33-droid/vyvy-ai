@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 199,
+ "rev": 200,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -1027,7 +1027,7 @@
    "status": "active",
    "attempts": 1,
    "last_error": "run 47688568337 ended failure (step 'Wait for the kernel': kernel vyvy-research-420809ab1a ended CANCELLED at the provider)",
-   "run_id": "47688568337",
+   "run_id": "47704647649",
    "result": null,
    "reason": null,
    "not_before": "2026-12-06T21:17:05Z",
@@ -1102,12 +1102,12 @@
   "total": 1800.0,
   "used": 1491.7204666666667,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T21:33:19Z",
+  "checked_at": "2026-12-06T21:33:53Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-06T21:33:19Z",
- "last_heartbeat_commit": "2026-12-06T21:33:19Z",
+ "last_heartbeat": "2026-12-06T21:33:53Z",
+ "last_heartbeat_commit": "2026-12-06T21:33:53Z",
  "last_benchmark": {
   "task": "T-396-conf-qwen2.5-1.5b-q6k",
   "run": "47642931013",
@@ -1122,7 +1122,7 @@
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
   "code_commit": "0b5e2b2842c78183dca69128b8da6a7942366ed8"
  },
- "next_task": "T-205-lora-reference-0.5b",
+ "next_task": null,
  "resume": {
   "task": "T-206-lora-reference-0.5b",
   "reason": "claimed",
@@ -1356,17 +1356,17 @@
   "kaggle": {
    "available": "yes",
    "free_min": 308.27953333333335,
-   "checked": "2026-12-06T21:33:19Z"
+   "checked": "2026-12-06T21:33:53Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T21:33:19Z"
+   "checked": "2026-12-06T21:33:53Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T21:33:19Z"
+   "checked": "2026-12-06T21:33:53Z"
   }
  },
  "notebooks": [],
@@ -1385,7 +1385,7 @@
   "attempt": 2,
   "claimed_at": "2026-12-06T21:33:19Z",
   "expires_at": "2026-12-07T00:23:19Z",
-  "run_id": null
+  "run_id": "47704647649"
  },
  "champions": {},
  "cloud": {
@@ -1458,23 +1458,24 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T21:33:19Z"
+   "checked_at": "2026-12-06T21:33:53Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
+    "research-gpu": 1,
     "Research": 1,
     "Collect": 1,
     "research-worker": 1,
     "Heartbeat": 1
    },
-   "active_total": 4,
-   "checked_at": "2026-12-06T21:33:19Z"
+   "active_total": 5,
+   "checked_at": "2026-12-06T21:33:53Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T21:33:19Z"
+   "checked_at": "2026-12-06T21:33:53Z"
   }
  },
  "active_tpu": null,
