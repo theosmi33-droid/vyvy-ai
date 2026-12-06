@@ -373,6 +373,14 @@ def _settle(state: dict, lane: str, queue: dict, now: dt.datetime, run_of: Calla
     hand = (handovers or {}).get(tid)
     if run["conclusion"] == "success" and not found and hand and hand.get("lease") == act["lease"] and kernel_state is not None:
         ks = kernel_state(kernel_slug(tid))
+        m = state.setdefault("metrics", {}).setdefault("kernels", {}).setdefault(tid, {"pushed_at": hand.get("pushed_at")})  # observed transitions, at the granularity of the reconcile
+        m["pushed_at"] = hand.get("pushed_at")
+        if ks == "QUEUED":
+            m.setdefault("first_queued_seen", iso(now))
+        elif ks == "RUNNING":
+            m.setdefault("first_running_seen", iso(now))
+        elif ks == "COMPLETE":
+            m.setdefault("complete_seen", iso(now))
         if ks in KERNEL_RUNNING:
             act["kernel"] = {"slug": kernel_slug(tid), "state": ks, "checked_at": iso(now), "pushed_at": hand.get("pushed_at")}
             log.append(f"{tid}: worker handed the kernel over; it is {ks} at the provider; lease kept")

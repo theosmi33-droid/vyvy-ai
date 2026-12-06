@@ -93,7 +93,14 @@ def audit(state: dict, queue: dict, now: dt.datetime | None = None) -> dict:
         waiting[lane] = {"rows": [r for r in rows if r["lane"] == lane]}
     active = {"cpu": state.get("active"), "gpu": state.get("active_gpu"), "tpu": state.get("active_tpu")}
     cloud = state.get("cloud") or {}
-    out: dict = {"cloud": cloud, "now": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "heartbeat_age_min": heartbeat_age,
+    kmetrics = []
+    for tid, m in ((state.get("metrics") or {}).get("kernels") or {}).items():
+        pushed, running, done = parse(m.get("pushed_at")), parse(m.get("first_running_seen")), parse(m.get("complete_seen"))
+        kmetrics.append({"task": tid,
+                         "provider_wait_min": None if not (pushed and running) else round((running - pushed).total_seconds() / 60, 1),
+                         "run_observed_min": None if not (running and done) else round((done - running).total_seconds() / 60, 1)})
+    out: dict = {"cloud": cloud, "kernel_metrics": kmetrics, "unmeasured": ["vermeidbare Leerlaufminuten", "produktive und verlorene GPU-Minuten", "Zeit zwischen Aufgabenabschluss und Folgedispatch"],
+                  "now": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "heartbeat_age_min": heartbeat_age,
                  "heartbeat_state": "UNKNOWN" if heartbeat_age is None else ("WAITING_FOR_HEARTBEAT" if heartbeat_age > HEARTBEAT_STALE_MIN else "OK"),
                  "resources": [], "next_task": state.get("next_task"), "quota": state.get("gpu") or {}}
     res = state.get("resources") or {}
@@ -157,6 +164,10 @@ def text(a: dict) -> str:
     for lane in ("gpu", "tpu", "cpu"):
         for x in a["waiting"][lane]["rows"]:
             lines.append(f"    [{lane}] {x['task']}: {x['state']} - {x['reason']}")
+    for m in a.get("kernel_metrics", []):
+        wait = "unbekannt" if m["provider_wait_min"] is None else f"{m['provider_wait_min']} min"
+        lines.append(f"    Messung {m['task']}: Wartezeit beim Anbieter (Push bis erstes beobachtetes RUNNING) {wait}")
+    lines.append("    nicht gemessen (bleibt unbekannt): " + "; ".join(a.get("unmeasured", [])))
     return "\n".join(lines)
 
 

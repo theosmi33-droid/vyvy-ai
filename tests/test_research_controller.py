@@ -538,3 +538,20 @@ def test_the_worker_hands_the_kernel_over_and_the_collect_beat_wakes_the_control
     assert "240 * 60" not in wf  # no runner waits hours for the provider's queue any more
     coll = (root / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
     assert "has-handover" in coll and "research-controller.yml" in coll
+
+
+def test_the_observed_kernel_transitions_are_kept_as_measurements_and_unknown_values_stay_unknown():
+    import idle_audit
+
+    q, go, st, act = handover_steps()
+    lease = st["active_gpu"]["lease"]
+    hand = {"T-200-g": {"task": "T-200-g", "lease": lease, "kernel": "u/k", "pushed_at": "2026-12-04T10:00:00Z"}}
+    ended = {lease: {"id": 5, "status": "completed", "conclusion": "success"}}
+    st, _, _ = go(st, T0 + dt.timedelta(minutes=15), ended, "QUEUED", hand)
+    m = st["metrics"]["kernels"]["T-200-g"]
+    assert m["first_queued_seen"] and "first_running_seen" not in m
+    st, _, _ = go(st, T0 + dt.timedelta(minutes=45), ended, "RUNNING", hand)
+    rep = idle_audit.audit(st, {"tasks": [{"id": "T-200-g", "kind": "gpu_train", "priority": 0}]}, T0 + dt.timedelta(minutes=50))
+    row = rep["kernel_metrics"][0]
+    assert row["task"] == "T-200-g" and row["provider_wait_min"] is not None and row["run_observed_min"] is None  # no COMPLETE seen yet: unknown, not zero
+    assert "vermeidbare Leerlaufminuten" in rep["unmeasured"]
