@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 206,
+ "rev": 207,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -188,7 +188,7 @@
    "status": "active",
    "attempts": 1,
    "last_error": "run 47624827300 ended failure (step 'Wait for the kernel')",
-   "run_id": "47624827300",
+   "run_id": "47716406641",
    "result": null,
    "reason": null,
    "not_before": "2026-12-06T09:11:09Z",
@@ -1102,12 +1102,12 @@
   "total": 1800.0,
   "used": 1569.8683333333333,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T23:28:10Z",
+  "checked_at": "2026-12-06T23:29:57Z",
   "loop_open": true,
   "reserved": 110
  },
- "last_heartbeat": "2026-12-06T23:28:10Z",
- "last_heartbeat_commit": "2026-12-06T23:28:10Z",
+ "last_heartbeat": "2026-12-06T23:29:57Z",
+ "last_heartbeat_commit": "2026-12-06T23:29:57Z",
  "last_benchmark": {
   "task": "T-396-conf-qwen2.5-1.5b-q6k",
   "run": "47642931013",
@@ -1120,9 +1120,9 @@
  "checksums": {
   "queue_sha256": "d5d91605a8c70b1180754f65e5c70c918baccf3edbed493098ab7370da75a920",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "064cde47816d434ab41868618dccae1902933f12"
+  "code_commit": "78eb2086595418338e274ccb06db81a87dbe6c82"
  },
- "next_task": "T-205-lora-reference-0.5b",
+ "next_task": null,
  "resume": {
   "task": "T-201-lora-reference-1.5b",
   "reason": "claimed",
@@ -1357,31 +1357,25 @@
    "new": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m"
   }
  ],
- "tasks_blocked": {
-  "T-206-lora-reference-0.5b": "waits until 2026-12-07T23:28:10Z (locked)"
- },
+ "tasks_blocked": {},
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 230.13166666666666,
-   "checked": "2026-12-06T23:28:10Z"
+   "checked": "2026-12-06T23:29:57Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T23:28:10Z"
+   "checked": "2026-12-06T23:29:57Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T23:28:10Z"
+   "checked": "2026-12-06T23:29:57Z"
   }
  },
- "notebooks": [
-  "T-302-sequence-distillation",
-  "T-355-micromoe-top1-rank32-0.5b",
-  "T-360-dual-class-pilot"
- ],
+ "notebooks": [],
  "data_quality": {
   "distinct_lines": 16644,
   "duplicate_share": 0.0,
@@ -1397,7 +1391,7 @@
   "attempt": 2,
   "claimed_at": "2026-12-06T23:28:10Z",
   "expires_at": "2026-12-07T02:08:10Z",
-  "run_id": null
+  "run_id": "47716406641"
  },
  "champions": {},
  "cloud": {
@@ -1470,23 +1464,23 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T23:28:10Z"
+   "checked_at": "2026-12-06T23:29:57Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
+    "research-gpu": 1,
     "Heartbeat": 1,
-    "Collect": 1,
     "research-worker": 1
    },
    "active_total": 4,
-   "checked_at": "2026-12-06T23:28:10Z"
+   "checked_at": "2026-12-06T23:29:57Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T23:28:10Z"
+   "checked_at": "2026-12-06T23:29:57Z"
   }
  },
  "active_tpu": null,
