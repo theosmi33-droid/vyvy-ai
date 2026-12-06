@@ -142,7 +142,8 @@
     "threads": 4
    },
    "worker_ready": false,
-   "note": "Cause measured 04.12.2026 (run 47305265909): \"Failed to load model from file\" in llama-cpp-python 0.3.16, i.e. the architecture is not in the pinned runtime. Not retried on it; the T-103 twin measures the same files on the candidate runtime."
+   "note": "Cause measured 04.12.2026 (run 47305265909): \"Failed to load model from file\" in llama-cpp-python 0.3.16, i.e. the architecture is not in the pinned runtime. Not retried on it; the T-103 twin measures the same files on the candidate runtime.",
+   "disabled": "measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-qwen3.5-0.8b-next"
   },
   {
    "id": "T-101-eurollm-1.7b",
@@ -187,7 +188,8 @@
     "threads": 4
    },
    "worker_ready": false,
-   "note": "Cause measured 04.12.2026 (run 47305265909): \"Failed to load model from file\" in llama-cpp-python 0.3.16, i.e. the architecture is not in the pinned runtime. Not retried on it; the T-103 twin measures the same files on the candidate runtime."
+   "note": "Cause measured 04.12.2026 (run 47305265909): \"Failed to load model from file\" in llama-cpp-python 0.3.16, i.e. the architecture is not in the pinned runtime. Not retried on it; the T-103 twin measures the same files on the candidate runtime.",
+   "disabled": "measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-smollm3-3b-next"
   },
   {
    "id": "T-101-ministral-3b",
@@ -210,7 +212,8 @@
     "threads": 4
    },
    "worker_ready": false,
-   "note": "Cause measured 04.12.2026 (run 47305265909): \"Failed to load model from file\" in llama-cpp-python 0.3.16, i.e. the architecture is not in the pinned runtime. Not retried on it; the T-103 twin measures the same files on the candidate runtime."
+   "note": "Cause measured 04.12.2026 (run 47305265909): \"Failed to load model from file\" in llama-cpp-python 0.3.16, i.e. the architecture is not in the pinned runtime. Not retried on it; the T-103 twin measures the same files on the candidate runtime.",
+   "disabled": "measured 04.12.2026: the architecture is not in llama-cpp-python 0.3.16; the same model ran in the next runtime (T-103-ministral-3b-next); a repeat in the pinned runtime cannot differ"
   },
   {
    "id": "T-101-apertus-8b",
@@ -233,7 +236,8 @@
     "threads": 4
    },
    "note": "largest candidate; German-focused (Swiss AI); quality reference on CPU, not a product size Cause measured 04.12.2026 (run 47305265909): \"Failed to load model from file\" in llama-cpp-python 0.3.16, i.e. the architecture is not in the pinned runtime. Not retried on it; the T-103 twin measures the same files on the candidate runtime.",
-   "worker_ready": false
+   "worker_ready": false,
+   "disabled": "measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-apertus-8b-next"
   },
   {
    "id": "T-101-bitnet-2b",
@@ -255,7 +259,8 @@
     "sample": 0,
     "threads": 4
    },
-   "note": "the i2_s file may need bitnet.cpp kernels; a load failure is a result (technically incompatible with this runtime), not a bug"
+   "note": "the i2_s file may need bitnet.cpp kernels; a load failure is a result (technically incompatible with this runtime), not a bug",
+   "disabled": "the i2_s file needs bitnet.cpp kernels (measured: T-322, T-328); a repeat in llama-cpp-python cannot differ"
   },
   {
    "id": "T-105-tokenizer-efficiency",
@@ -592,7 +597,8 @@
     "threads": 4,
     "runtime": "next"
    },
-   "note": "same files, candidate runtime (llama-cpp-python 0.3.38); compared only within this runtime track"
+   "note": "same files, candidate runtime (llama-cpp-python 0.3.38); compared only within this runtime track",
+   "disabled": "the i2_s file needs bitnet.cpp kernels (measured: T-322, T-328); a repeat in llama-cpp-python cannot differ"
   },
   {
    "id": "T-304-micromoe-selftest",
