@@ -78,7 +78,9 @@ def fake_quant(w, scheme: str, *, group: int = 64, salient_share: float = 0.1):
     `<scheme>_had` follows the idea of Bonsai 2 (Prism ML model card, 06.12.2026): the weights are rotated in blocks by a Hadamard matrix along the INPUT dimension (the last
     dimension of an [out, in] matrix) before rounding, which spreads outliers over the block; the kernel then applies the same rotation to the activations (a fast transform,
     n log n additions per block, not counted in the bits). The result here is rotated back, so it can be compared in the original basis. A tensor whose last dimension is no
-    multiple of the block (the rank-16 expert factors) is rounded without rotation."""
+    multiple of the block (the rank-16 expert factors) is rounded without rotation.
+    Measured, not assumed: on a weight with a few huge channels the rotation raises the relative Frobenius error (ternary 0.095 -> 0.188); its value for a real model is a
+    question for the accuracy of the ladder."""
     import torch
 
     if scheme.endswith("_had"):
