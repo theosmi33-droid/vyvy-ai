@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 208,
+ "rev": 209,
  "mode": "auto",
  "champion": {
   "label": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
@@ -25,7 +25,7 @@
   "attempt": 1,
   "claimed_at": "2026-12-06T23:37:39Z",
   "expires_at": "2026-12-07T02:17:39Z",
-  "run_id": null
+  "run_id": "47717361293"
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
@@ -1097,7 +1097,7 @@
    "status": "active",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
+   "run_id": "47717361293",
    "result": null,
    "reason": null,
    "not_before": null
@@ -1107,12 +1107,12 @@
   "total": 1800.0,
   "used": 1569.8683333333333,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T23:37:39Z",
+  "checked_at": "2026-12-06T23:57:21Z",
   "loop_open": true,
   "reserved": 110
  },
- "last_heartbeat": "2026-12-06T23:37:39Z",
- "last_heartbeat_commit": "2026-12-06T23:37:39Z",
+ "last_heartbeat": "2026-12-06T23:57:21Z",
+ "last_heartbeat_commit": "2026-12-06T23:57:21Z",
  "last_benchmark": {
   "task": "T-430-bonsai2-2b-q2-0",
   "run": "47701940800",
@@ -1125,9 +1125,9 @@
  "checksums": {
   "queue_sha256": "d5d91605a8c70b1180754f65e5c70c918baccf3edbed493098ab7370da75a920",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "5e232ae1a82558b196722e6aff62b53bc7321130"
+  "code_commit": "5330f2f2070faf2a10333a9e28b2c1e13bef1276"
  },
- "next_task": "T-205-lora-reference-0.5b",
+ "next_task": null,
  "resume": {
   "task": "T-431-bonsai2-4b-q2-0",
   "reason": "claimed",
@@ -1402,32 +1402,27 @@
    "new": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs"
   }
  ],
- "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-07T07:50:13Z (locked)",
-  "T-101-ministral-3b": "waits until 2026-12-07T10:18:05Z (locked)",
-  "T-101-qwen3.5-0.8b": "waits until 2026-12-07T10:19:10Z (locked)",
-  "T-101-smollm3-3b": "waits until 2026-12-07T10:20:22Z (locked)",
-  "T-382-spec-decode-qwen2.5-0.5b-q8": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
-  "T-383-spec-decode-qwen2.5-1.5b-q6k": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385"
- },
+ "tasks_blocked": {},
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 230.13166666666666,
-   "checked": "2026-12-06T23:37:39Z"
+   "checked": "2026-12-06T23:57:21Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T23:37:39Z"
+   "checked": "2026-12-06T23:57:21Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T23:37:39Z"
+   "checked": "2026-12-06T23:57:21Z"
   }
  },
- "notebooks": [],
+ "notebooks": [
+  "T-201-lora-reference-1.5b"
+ ],
  "data_quality": {
   "distinct_lines": 16644,
   "duplicate_share": 0.0,
@@ -1443,7 +1438,13 @@
   "attempt": 2,
   "claimed_at": "2026-12-06T23:28:10Z",
   "expires_at": "2026-12-07T02:08:10Z",
-  "run_id": "47716406641"
+  "run_id": "47716406641",
+  "kernel": {
+   "slug": "vyvy-research-81a40d4ebb",
+   "state": "QUEUED",
+   "checked_at": "2026-12-06T23:57:21Z",
+   "pushed_at": "2026-12-06T23:30:55Z"
+  }
  },
  "champions": {},
  "cloud": {
@@ -1518,22 +1519,22 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T23:37:39Z"
+   "checked_at": "2026-12-06T23:57:21Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
-    "research-gpu": 1,
+    "research-worker": 1,
     "Heartbeat": 1
    },
    "active_total": 3,
-   "checked_at": "2026-12-06T23:37:39Z"
+   "checked_at": "2026-12-06T23:57:21Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T23:37:39Z"
+   "checked_at": "2026-12-06T23:57:21Z"
   }
  },
  "active_tpu": null,
@@ -1547,6 +1548,10 @@
     "pushed_at": "2026-12-06T21:35:43Z",
     "first_running_seen": "2026-12-06T19:27:47Z",
     "complete_seen": "2026-12-06T23:08:38Z"
+   },
+   "T-201-lora-reference-1.5b": {
+    "pushed_at": "2026-12-06T23:30:55Z",
+    "first_queued_seen": "2026-12-06T23:57:21Z"
    }
   }
  }
