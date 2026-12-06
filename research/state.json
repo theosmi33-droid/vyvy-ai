@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 186,
+ "rev": 187,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -217,12 +217,12 @@
    "not_before": null
   },
   "T-301-micromoe-upcycling": {
-   "status": "active",
+   "status": "external",
    "attempts": 0,
    "last_error": "run 47630887480 ended failure (kernel still queued at Kaggle after the queue limit)",
    "run_id": "47652870237",
    "result": null,
-   "reason": null,
+   "reason": "runs on colab since 2026-12-06T19:15:00Z: Spur 1 (Delta-Experten) in einer interaktiven Colab-Sitzung auf Tesla T4; der erste Colab-Lauf (Commit f2dce0761b79) fiel im CUDA-Smoke-Test durch (Speicher voll, Logits der vollen Verlustfunktion), der Lauf mit selektivem Verlust startet auf Commit ebdce040c034; der Kaggle-Kernel vyvy-research-9f79127e68 trägt den alten Code und wird abgebrochen",
    "not_before": null,
    "failure_class": "provider_queue",
    "queue_cycles": 1,
@@ -301,7 +301,7 @@
    "last_error": "run 47517571238 ended failure (step 'Wait for the kernel')",
    "run_id": "47517571238",
    "result": null,
-   "reason": "waits until 2026-12-06T12:55:26Z (locked)",
+   "reason": "disabled: locked for 24 h after its queued kernel was cancelled by hand on 05.12.2026; queued again as T-206",
    "not_before": "2026-12-06T12:55:26Z",
    "failure_class": "step_failed"
   },
@@ -1016,14 +1016,14 @@
    "failure_class": null
   },
   "T-206-lora-reference-0.5b": {
-   "status": "locked",
-   "attempts": 2,
+   "status": "active",
+   "attempts": 0,
    "last_error": "run 47593026593 ended failure (step 'Wait for the kernel')",
    "run_id": "47593026593",
    "result": null,
-   "reason": "waits until 2026-12-07T03:46:17Z (locked)",
-   "not_before": "2026-12-07T03:46:17Z",
-   "failure_class": "step_failed"
+   "reason": null,
+   "not_before": null,
+   "failure_class": null
   },
   "T-395-conf-ministral-3b-q4km": {
    "status": "completed",
@@ -1058,12 +1058,12 @@
   "total": 1800.0,
   "used": 1371.5102833333333,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T18:46:35Z",
+  "checked_at": "2026-12-06T18:58:57Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-06T18:46:35Z",
- "last_heartbeat_commit": "2026-12-06T18:46:35Z",
+ "last_heartbeat": "2026-12-06T18:58:57Z",
+ "last_heartbeat_commit": "2026-12-06T18:58:57Z",
  "last_benchmark": {
   "task": "T-396-conf-qwen2.5-1.5b-q6k",
   "run": "47642931013",
@@ -1074,15 +1074,15 @@
  },
  "model_version": null,
  "checksums": {
-  "queue_sha256": "c028d7cc760db9aadad3927a819240bc86a76c806b03c741d399c278d8d226b9",
+  "queue_sha256": "3e0adbe385bce2d2aca6feab4ac94bc183bdd6d57fc446942e5c78fb43529765",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "5b5f4288fa62dc2bf7c23d4d5a8c76a4aa65cd86"
+  "code_commit": "f64a8c6ef7504fd1f12a8874770858c196c18caf"
  },
- "next_task": null,
+ "next_task": "T-332-import-t205",
  "resume": {
-  "task": "T-301-micromoe-upcycling",
+  "task": "T-206-lora-reference-0.5b",
   "reason": "claimed",
-  "at": "2026-12-06T13:04:42Z"
+  "at": "2026-12-06T18:58:57Z"
  },
  "last_error": {
   "task": "T-301-micromoe-upcycling",
@@ -1309,37 +1309,26 @@
  ],
  "tasks_blocked": {
   "T-112-selftest-fail": "waits until 2026-12-07T07:50:13Z (locked)",
-  "T-101-ministral-3b": "waits until 2026-12-07T10:18:05Z (locked)",
-  "T-101-qwen3.5-0.8b": "waits until 2026-12-07T10:19:10Z (locked)",
-  "T-101-smollm3-3b": "waits until 2026-12-07T10:20:22Z (locked)",
-  "T-382-spec-decode-qwen2.5-0.5b-q8": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
-  "T-383-spec-decode-qwen2.5-1.5b-q6k": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
-  "T-340-office-qa-qwen2.5-0.5b-q8": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
-  "T-341-office-qa-qwen2.5-1.5b-q6k": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
-  "T-101-bitnet-2b": "waits until 2026-12-07T09:00:27Z (locked)",
-  "T-103-bitnet-2b-next": "disabled: the i2_s file needs bitnet.cpp kernels (measured: T-322, T-328); a repeat in llama-cpp-python cannot differ",
-  "T-101-apertus-8b": "disabled: measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-apertus-8b-next"
+  "T-205-lora-reference-0.5b": "disabled: locked for 24 h after its queued kernel was cancelled by hand on 05.12.2026; queued again as T-206"
  },
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 428.4897166666667,
-   "checked": "2026-12-06T18:46:35Z"
+   "checked": "2026-12-06T18:58:57Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T18:46:35Z"
+   "checked": "2026-12-06T18:58:57Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T18:46:35Z"
+   "checked": "2026-12-06T18:58:57Z"
   }
  },
- "notebooks": [
-  "T-301-micromoe-upcycling"
- ],
+ "notebooks": [],
  "data_quality": {
   "distinct_lines": 16644,
   "duplicate_share": 0.0,
@@ -1349,19 +1338,13 @@
   "reason": "every intent has at least 30 training lines"
  },
  "active_gpu": {
-  "task": "T-301-micromoe-upcycling",
-  "lease": "8edc400edf53",
+  "task": "T-206-lora-reference-0.5b",
+  "lease": "d67c9c2a7a53",
   "kind": "gpu_train",
   "attempt": 1,
-  "claimed_at": "2026-12-06T13:04:42Z",
-  "expires_at": "2026-12-06T15:54:42Z",
-  "run_id": "47652870237",
-  "kernel": {
-   "slug": "vyvy-research-9f79127e68",
-   "state": "QUEUED",
-   "checked_at": "2026-12-06T18:46:35Z",
-   "pushed_at": "2026-12-06T13:05:17Z"
-  }
+  "claimed_at": "2026-12-06T18:58:57Z",
+  "expires_at": "2026-12-06T21:48:57Z",
+  "run_id": null
  },
  "champions": {},
  "cloud": {
@@ -1408,7 +1391,7 @@
      },
      {
       "ref": "theosmi/vyvy-research-9f79127e68",
-      "state": "QUEUED"
+      "state": "CANCELLED"
      },
      {
       "ref": "theosmi/vyvy-research-525e892179",
@@ -1429,14 +1412,12 @@
     ]
    },
    "running": [],
-   "queued": [
-    "theosmi/vyvy-research-9f79127e68"
-   ],
-   "slots_taken": 1,
+   "queued": [],
+   "slots_taken": 0,
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T18:46:35Z"
+   "checked_at": "2026-12-06T18:58:57Z"
   },
   "github": {
    "state": "READ",
@@ -1446,12 +1427,12 @@
     "Heartbeat": 1
    },
    "active_total": 3,
-   "checked_at": "2026-12-06T18:46:35Z"
+   "checked_at": "2026-12-06T18:58:57Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T18:46:35Z"
+   "checked_at": "2026-12-06T18:58:57Z"
   }
  },
  "active_tpu": null,
