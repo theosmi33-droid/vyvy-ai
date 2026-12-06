@@ -2297,6 +2297,52 @@
     "source": "T-360-dual-class-pilot"
    },
    "note": "the same ladder for the Vyvy AI 4GB pilot (1.5B, delta experts); every eighth development question. The 8GB pilot (7B) is not rounded on a hosted runner."
+  },
+  {
+   "id": "T-430-bonsai2-2b-q2-0",
+   "exp": "EXP-101",
+   "priority": 2,
+   "kind": "cpu_bench",
+   "models": [
+    "bonsai2-2b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 120,
+   "params": {
+    "label": "bonsai2-2b-q2_0",
+    "repo": "prism-ml/Ternary-Bonsai-2-2B-gguf",
+    "files": [
+     "Ternary-Bonsai-2-2B-Q2_0.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "next"
+   },
+   "note": "Bonsai 2 2B as a compression challenger: the Q2_0 file (547 MB, runs on upstream llama.cpp b11556 or newer according to the model card) in the candidate runtime (llama-cpp-python 0.3.38), the same 280 German questions, size, peak memory, speed and first token. Whether the runtime loads the Q2_0 type and the hybrid-attention architecture is part of the result; a load failure is recorded, not repeated. PQ2_0 and PTQ1_0 need the PrismML fork and are a separate task."
+  },
+  {
+   "id": "T-431-bonsai2-4b-q2-0",
+   "exp": "EXP-101",
+   "priority": 2,
+   "kind": "cpu_bench",
+   "models": [
+    "bonsai2-4b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 140,
+   "params": {
+    "label": "bonsai2-4b-q2_0",
+    "repo": "prism-ml/Ternary-Bonsai-2-4B-gguf",
+    "files": [
+     "Ternary-Bonsai-2-4B-Q2_0.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "next"
+   },
+   "note": "Bonsai 2 4B (Q2_0, 1212 MB) on the same questions and runtime: the direct challenger of the 4GB class by size. Compared only within the runtime track, against Ministral 3B and Qwen2.5 1.5B of the same track (T-103)."
   }
  ]
 }

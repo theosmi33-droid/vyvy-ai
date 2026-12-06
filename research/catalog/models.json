@@ -477,15 +477,130 @@
    "params_active_b": 3.8,
    "hf_id": "Qwen/Qwen4-35B-A3B",
    "licence": {
-    "status": "unverified",
-    "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B (model card, license tag apache-2.0, no license file linked on the page) and https://huggingface.co/blog/qwen4",
-    "commercial": "the model card lists Apache-2.0; the license text itself was not read",
-    "derivatives": "not read",
-    "distillation_allowed": "not read",
-    "checked_on": "2026-12-05"
+    "status": "verified_commercial_ok",
+    "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/LICENSE",
+    "commercial": "yes (Apache-2.0)",
+    "derivatives": "yes (Apache-2.0)",
+    "distillation_allowed": "the Apache-2.0 text has no clause on training with outputs; no restriction found",
+    "checked_on": "2026-12-06"
    },
-   "source_of_facts": "Hugging Face blog https://huggingface.co/blog/qwen4 (published 2026-12-04), read live in Chrome on 2026-12-05 with its benchmark image: ~35B main parameters, ~3.8B active per token, ~20.5B per-layer n-gram embedding parameters (~56B stored), 256 routed experts (eight routed plus one shared per MoE block), three Gated DeltaNet layers then one Qwen Sparse Attention layer repeated ten times, four gated residual streams, text, image and video input, 1M token context, GGUF Q4_K_M, Q6_K, Q8_0 and an MTP drafter; model card read 2026-12-05: vocabulary 248,320 (padded), 256 experts with 8 routed plus 1 shared, 40 layers, hidden size 2048, one MTP layer (2B parameters), 1,048,576 tokens of context, no statement on German",
+   "source_of_facts": "Hugging Face blog https://huggingface.co/blog/qwen4 (published 2026-12-04), read live in Chrome on 2026-12-05 with its benchmark image: ~35B main parameters, ~3.8B active per token, ~20.5B per-layer n-gram embedding parameters (~56B stored), 256 routed experts (eight routed plus one shared per MoE block), three Gated DeltaNet layers then one Qwen Sparse Attention layer repeated ten times, four gated residual streams, text, image and video input, 1M token context, GGUF Q4_K_M, Q6_K, Q8_0 and an MTP drafter; model card read 2026-12-05: vocabulary 248,320 (padded), 256 experts with 8 routed plus 1 shared, 40 layers, hidden size 2048, one MTP layer (2B parameters), 1,048,576 tokens of context, no statement on German; 06.12.2026: LICENSE file of the repository is the Apache License 2.0 text (first lines read); the Qwen organisation publishes exactly two Qwen4 repositories (Qwen4-35B-A3B and Qwen4-35B-A3B-FP8), no small Qwen4 exists, so Qwen4 is a teacher and an architecture reference, not a runnable base of either product class; GGUF conversions by third parties exist (for example unsloth, ggml-org)",
    "note": "A ceiling and an architecture reference, far outside both product classes (the 4-bit GGUF alone is many times the 8 GB budget of the 8GB class). Not a candidate, not a teacher for a T4 (a 35B does not run on a T4). Its published benchmarks are agent and coding tests, none of them German or office language."
+  },
+  {
+   "id": "bonsai2-2b",
+   "name": "Ternary Bonsai 2 2B (Prism ML)",
+   "roles": [
+    "compression-reference",
+    "direct-competitor"
+   ],
+   "params_total_b": null,
+   "params_active_b": null,
+   "hf_id": "prism-ml/Ternary-Bonsai-2-2B-gguf",
+   "licence": {
+    "status": "verified_commercial_ok",
+    "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-2-2B-gguf/blob/main/LICENSE",
+    "commercial": "yes (Apache-2.0)",
+    "derivatives": "yes (Apache-2.0)",
+    "distillation_allowed": "the Apache-2.0 text has no clause on training with outputs; no restriction found",
+    "checked_on": "2026-12-06"
+   },
+   "source_of_facts": "model card and file list read through the Hugging Face API on 2026-12-06 (license tag apache-2.0, base_model Qwen/Qwen3.5-2B, LICENSE file is the Apache License 2.0 text, first lines read); sizes: Q2_0 547 MB, PQ2_0 517 MB, PTQ1_0 429 MB, mmproj Q8_0 365 MB",
+   "note": "Q2_0 also runs on upstream llama.cpp b11556 or newer (model card); PQ2_0 and PTQ1_0 need the PrismML fork. Post-training ternarisation of the Qwen3.5 base (architecture unchanged) with blockwise Hadamard rotation and group-wise FP16 scales; vision through a separate projector. A compression challenger and a source of methods, not a Vyvy base: Vyvy uses Qwen4 as its technology reference.",
+   "gguf": {
+    "repo": "prism-ml/Ternary-Bonsai-2-2B-gguf",
+    "files": {
+     "Q2_0": "Ternary-Bonsai-2-2B-Q2_0.gguf",
+     "PQ2_0": "Ternary-Bonsai-2-2B-PQ2_0.gguf",
+     "PTQ1_0": "Ternary-Bonsai-2-2B-PTQ1_0.gguf"
+    }
+   }
+  },
+  {
+   "id": "bonsai2-4b",
+   "name": "Ternary Bonsai 2 4B (Prism ML)",
+   "roles": [
+    "compression-reference",
+    "direct-competitor"
+   ],
+   "params_total_b": null,
+   "params_active_b": null,
+   "hf_id": "prism-ml/Ternary-Bonsai-2-4B-gguf",
+   "licence": {
+    "status": "verified_commercial_ok",
+    "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-2-4B-gguf/blob/main/LICENSE",
+    "commercial": "yes (Apache-2.0)",
+    "derivatives": "yes (Apache-2.0)",
+    "distillation_allowed": "the Apache-2.0 text has no clause on training with outputs; no restriction found",
+    "checked_on": "2026-12-06"
+   },
+   "source_of_facts": "model card and file list read through the Hugging Face API on 2026-12-06 (license tag apache-2.0, base_model Qwen/Qwen3.5-4B, LICENSE file is the Apache License 2.0 text, first lines read); sizes: Q2_0 1212 MB, PQ2_0 1147 MB, PTQ1_0 950 MB, MTP variant 1275 MB, DFlash2 draft 1575 MB, mmproj Q8_0 367 MB",
+   "note": "Q2_0 also runs on upstream llama.cpp b11556 or newer (model card); PQ2_0 and PTQ1_0 need the PrismML fork. Post-training ternarisation of the Qwen3.5 base (architecture unchanged) with blockwise Hadamard rotation and group-wise FP16 scales; vision through a separate projector. A compression challenger and a source of methods, not a Vyvy base: Vyvy uses Qwen4 as its technology reference. The repository also ships a multi-token-prediction file and a speculative-decoding draft model.",
+   "gguf": {
+    "repo": "prism-ml/Ternary-Bonsai-2-4B-gguf",
+    "files": {
+     "Q2_0": "Ternary-Bonsai-2-4B-Q2_0.gguf",
+     "PQ2_0": "Ternary-Bonsai-2-4B-PQ2_0.gguf",
+     "PTQ1_0": "Ternary-Bonsai-2-4B-PTQ1_0.gguf"
+    }
+   }
+  },
+  {
+   "id": "bonsai2-9b",
+   "name": "Ternary Bonsai 2 9B (Prism ML)",
+   "roles": [
+    "compression-reference",
+    "direct-competitor"
+   ],
+   "params_total_b": null,
+   "params_active_b": null,
+   "hf_id": "prism-ml/Ternary-Bonsai-2-9B-gguf",
+   "licence": {
+    "status": "verified_commercial_ok",
+    "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-2-9B-gguf/blob/main/LICENSE",
+    "commercial": "yes (Apache-2.0)",
+    "derivatives": "yes (Apache-2.0)",
+    "distillation_allowed": "the Apache-2.0 text has no clause on training with outputs; no restriction found",
+    "checked_on": "2026-12-06"
+   },
+   "source_of_facts": "model card and file list read through the Hugging Face API on 2026-12-06 (license tag apache-2.0, base_model Qwen/Qwen3.5-9B, LICENSE file is the Apache License 2.0 text, first lines read); sizes: about 2 GB language model (model card figure, not re-read per file)",
+   "note": "Q2_0 also runs on upstream llama.cpp b11556 or newer (model card); PQ2_0 and PTQ1_0 need the PrismML fork. Post-training ternarisation of the Qwen3.5 base (architecture unchanged) with blockwise Hadamard rotation and group-wise FP16 scales; vision through a separate projector. A compression challenger and a source of methods, not a Vyvy base: Vyvy uses Qwen4 as its technology reference.",
+   "gguf": {
+    "repo": "prism-ml/Ternary-Bonsai-2-9B-gguf",
+    "files": {
+     "Q2_0": "Ternary-Bonsai-2-9B-Q2_0.gguf",
+     "PQ2_0": "Ternary-Bonsai-2-9B-PQ2_0.gguf",
+     "PTQ1_0": "Ternary-Bonsai-2-9B-PTQ1_0.gguf"
+    }
+   }
+  },
+  {
+   "id": "micro-terse",
+   "name": "Micro-Terse (M. Romero Chisco)",
+   "roles": [
+    "moe-reference",
+    "ternary-reference",
+    "architecture-reference"
+   ],
+   "params_total_b": 0.423,
+   "params_active_b": 0.32,
+   "hf_id": "MicheRomChis/micro-terse",
+   "licence": {
+    "status": "verified_commercial_ok",
+    "source": "https://github.com/michelangeloromerochisco/micro-terse/blob/main/LICENSE",
+    "commercial": "yes (Apache-2.0)",
+    "derivatives": "yes (Apache-2.0)",
+    "distillation_allowed": "the Apache-2.0 text has no clause on training with outputs; no restriction found",
+    "checked_on": "2026-12-06"
+   },
+   "source_of_facts": "GitHub API and README, Hugging Face API and card read on 2026-12-06: Apache-2.0 (GitHub licence detection and LICENSE file), 423M total and about 320M active parameters, ternary weights packed exactly into TQ2_0, three GGUF files of 190.8 MB (base, sft, orpo), custom `terse` architecture that needs the author's llama.cpp fork (branch terse-arch), PyTorch training code in the repository (terse/, scripts/, configs/), model card languages en and es, no standard benchmark run by the author, described by the author as a research proof-of-concept, near chance on knowledge benchmarks",
+   "note": "the only open from-scratch ternary MoE with a published training path found so far; no German; the architecture and the ternary training operator are a study for Vyvy, the weights are not a base",
+   "gguf": {
+    "repo": "MicheRomChis/micro-terse",
+    "files": {
+     "TQ2_0_sft": "terse-micro-sft.TQ2_0.gguf"
+    }
+   }
   }
  ]
 }
