@@ -69,6 +69,11 @@ INFRASTRUCTURE_MARKERS = ("received a shutdown signal", "lost communication with
 TIMEOUT_MARKERS = ("exceeded the maximum execution time", "timed out")
 #: The worker's own annotation when its kernel stood QUEUED at Kaggle for the whole queue limit: the provider did not start it, the task did nothing wrong.
 PROVIDER_QUEUE_MARKER = "provider_queue"
+#: A GPU worker no longer waits for its kernel for hours: after the push it waits HANDOVER_MIN (research-gpu.yml), writes research/kernels/<task>.json (kernel, lease,
+#: push time) and ends. The controller then follows the kernel by its provider state at every reconcile (Collect wakes it about every 15 minutes while a kernel is
+#: queued or running) and sends one short collect worker when the kernel is COMPLETE.
+HANDOVERS = RESEARCH / "kernels"
+KERNEL_RUNNING = ("QUEUED", "RUNNING", "STARTING")
 #: How often one task may wait out the provider's queue without being charged (each cycle is one worker run of at most 4 h of queue time).
 PROVIDER_QUEUE_CYCLES = 8
 HEARTBEAT_COMMIT_HOURS = 6
@@ -134,6 +139,22 @@ def gpu_free_minutes(gpu: dict, control: dict) -> float | None:
     left = gpu["total"] - gpu["used"] - gpu.get("reserved", 0)
     keep = control.get("loop_gpu_reserve_min", 0) if gpu.get("loop_open", True) else 0
     return max(0.0, left - keep)
+
+
+def kernel_slug(task_id: str) -> str:
+    return "vyvy-research-" + hashlib.sha256(task_id.encode()).hexdigest()[:10]
+
+
+def load_handovers() -> dict[str, dict]:
+    out = {}
+    for f in sorted(HANDOVERS.glob("*.json")) if HANDOVERS.exists() else []:
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if isinstance(d, dict) and d.get("task") and d.get("lease"):
+            out[d["task"]] = d
+    return out
 
 
 def lift_lock(task: dict, tst: dict) -> bool:
@@ -296,7 +317,7 @@ def classify_failure(run: dict, found: list[dict]) -> tuple[str, str]:
     if any(m in notes for m in TIMEOUT_MARKERS) or run["conclusion"] == "timed_out":
         return "timeout", "time limit of the job"
     if step:
-        return "step_failed", f"step '{step}'"
+        return "step_failed", f"step '{step}'" + (f": {' '.join(diag.get('annotations') or [])[:200]}" if notes else "")
     return "unknown", ""
 
 
@@ -309,17 +330,19 @@ def lane_of(task: dict) -> str:
     return "active_gpu" if task["kind"].startswith("gpu") else "active"
 
 
-def reconcile(state: dict, queue: dict, now: dt.datetime, run_of: Callable[[str], dict | None], results: dict[str, dict]) -> list[str]:
+def reconcile(state: dict, queue: dict, now: dt.datetime, run_of: Callable[[str], dict | None], results: dict[str, dict],
+              handovers: dict[str, dict] | None = None, kernel_state: Callable[[str], str | None] | None = None) -> list[str]:
     """Settle both leases. Returns log lines. run_of(lease) -> {"id","status","conclusion"} or None when no such run."""
     state.setdefault("active_gpu", None)
     state.setdefault("active_tpu", None)
     log: list[str] = []
     for lane in LANES:
-        log += _settle(state, lane, queue, now, run_of, results)
+        log += _settle(state, lane, queue, now, run_of, results, handovers or {}, kernel_state)
     return log
 
 
-def _settle(state: dict, lane: str, queue: dict, now: dt.datetime, run_of: Callable[[str], dict | None], results: dict[str, dict]) -> list[str]:
+def _settle(state: dict, lane: str, queue: dict, now: dt.datetime, run_of: Callable[[str], dict | None], results: dict[str, dict],
+            handovers: dict[str, dict] | None = None, kernel_state: Callable[[str], str | None] | None = None) -> list[str]:
     log: list[str] = []
     act = state[lane]
     if not act:
@@ -347,6 +370,23 @@ def _settle(state: dict, lane: str, queue: dict, now: dt.datetime, run_of: Calla
         log.append(f"{tid}: claim released, no run appeared")
         return log
     found = find_result(run["id"], results) if run["conclusion"] == "success" else []
+    hand = (handovers or {}).get(tid)
+    if run["conclusion"] == "success" and not found and hand and hand.get("lease") == act["lease"] and kernel_state is not None:
+        ks = kernel_state(kernel_slug(tid))
+        if ks in KERNEL_RUNNING:
+            act["kernel"] = {"slug": kernel_slug(tid), "state": ks, "checked_at": iso(now), "pushed_at": hand.get("pushed_at")}
+            log.append(f"{tid}: worker handed the kernel over; it is {ks} at the provider; lease kept")
+            return log
+        if ks == "COMPLETE" and not act.get("collects"):
+            act["collect"] = True  # plan() sends the collect worker once
+            act["kernel"] = {"slug": kernel_slug(tid), "state": ks, "checked_at": iso(now), "pushed_at": hand.get("pushed_at")}
+            log.append(f"{tid}: kernel COMPLETE at the provider; the collect worker follows")
+            return log
+        if ks is None:
+            log.append(f"{tid}: handed-over kernel state not readable now; lease kept")
+            return log
+        # FAILED, CANCELLED, ERROR, or COMPLETE with an already collected run that wrote nothing: a failure of the task, charged below
+        run = dict(run, conclusion="failure", diagnosis={"failed_step": "Wait for the kernel", "annotations": [f"kernel {kernel_slug(tid)} ended {ks} at the provider"]})
     if run["conclusion"] == "success" and found:
         tst.update(status="completed", result=sorted(f"{r['experiment']}_{r['label']}_{r['workflow_run']}.json" for r in found), reason=None,
                    last_error=None, failure_class=None, provider_queue=None, queue_cycles=0)
@@ -472,10 +512,11 @@ def workflow_of(task: dict) -> str:
 
 def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: dict[str, dict], quota: dict | None,
          run_of: Callable[[str], dict | None], results: dict[str, dict], gpu_busy: bool, loop_open: bool,
-         checksums: dict | None = None, data_ready: tuple[bool, str] = (True, "")) -> tuple[dict, dict, list[str]]:
+         checksums: dict | None = None, data_ready: tuple[bool, str] = (True, ""), handovers: dict[str, dict] | None = None,
+         kernel_state: Callable[[str], str | None] | None = None) -> tuple[dict, dict, list[str]]:
     """One controller step. Returns (new state, action, log). The action is {"do": "dispatch"|"wait"|"idle"|"stopped", ...}."""
     state = json.loads(json.dumps(state))
-    log = reconcile(state, queue, now, run_of, results)
+    log = reconcile(state, queue, now, run_of, results, handovers, kernel_state)
     # results of earlier runs that were collected by hand or by an older controller still count for the champion
     ents = [e for e in (entry(r) for r in results.values()) if e]
     update_champion(state, ents)
@@ -497,6 +538,15 @@ def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: d
         log.append("global stop switch set in research/control.json: nothing is started")
         return state, {"do": "stopped"}, log
     state["mode"] = "paused" if control.get("pause_cpu") and control.get("pause_gpu") else "auto"
+    for lane in LANES:  # a finished kernel of a handed-over task: one short collect worker with the same lease (it reads the output, keeps the numbers, tells the controller)
+        act = state.get(lane)
+        if act and act.get("collect"):
+            task = next((t for t in queue["tasks"] if t["id"] == act["task"]), None)
+            act["collect"], act["collects"] = False, act.get("collects", 0) + 1
+            if task is not None:
+                inputs = dict(worker_inputs(task, act["lease"], act.get("attempt", 1)), collect="true")
+                log.append(f"{act['task']}: collect worker dispatched")
+                return state, {"do": "dispatch", "workflow": workflow_of(task), "task": act["task"], "lease": act["lease"], "inputs": inputs}, log
     busy = {lane for lane in LANES if state.get(lane)}
     if len(busy) == len(LANES):
         state["next_task"] = None
@@ -601,6 +651,17 @@ def kaggle_quota_now() -> dict | None:
     except Exception:  # noqa: BLE001
         return None
     return None if q is None else {"used": q[0], "total": q[1], "refresh": q[2]}
+
+
+def kernel_state_of(kg: dict) -> Callable[[str], str | None]:
+    """slug -> provider state (QUEUED, RUNNING, COMPLETE, FAILED, CANCELLED, ...) from the cloud snapshot; None when the list was not read or the kernel is not in it."""
+    kernels = (kg.get("sessions") or {}).get("kernels") if kg.get("state") == "READ" and (kg.get("sessions") or {}).get("state") == "READ" else None
+    by_slug = {k["ref"].rsplit("/", 1)[-1]: k["state"] for k in kernels or []}
+
+    def state_of(slug: str) -> str | None:
+        return by_slug.get(slug) if kernels is not None else None
+
+    return state_of
 
 
 def parked_kernels(state: dict, queued: list[str]) -> list[str]:
@@ -710,6 +771,7 @@ def main(argv: list[str] | None = None) -> int:
     pl.add_argument("--simulate-quota-minutes", type=float, default=None, help="pretend this many GPU minutes are left (test)")
     pl.add_argument("--no-kaggle", action="store_true", help="no Kaggle call (CPU-only run)")
     sub.add_parser("status")
+    sub.add_parser("has-handover", help="exit 0 when a leased task has handed its kernel over (Collect then wakes the controller at every beat)")
     v = sub.add_parser("verify")
     v.add_argument("--task", required=True)
     v.add_argument("--lease", required=True)
@@ -741,6 +803,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "status":
         print(status_text(state, queue, control))
         return 0
+    if args.cmd == "has-handover":
+        hand = load_handovers()
+        held = [state[lane]["task"] for lane in LANES if state.get(lane) and (hand.get(state[lane]["task"]) or {}).get("lease") == state[lane]["lease"]]
+        print(", ".join(held) or "none")
+        return 0 if held else 1
     now = dt.datetime.now(dt.timezone.utc)
     if args.simulate_quota_minutes is not None:
         quota = {"used": 1800 - args.simulate_quota_minutes, "total": 1800, "refresh": None}
@@ -761,7 +828,7 @@ def main(argv: list[str] | None = None) -> int:
 
     new, action, log = plan(now=now, control=control, state=state, queue=queue, models=models_by_id(), quota=quota, run_of=run_of_lease,
                             results=load_results(), gpu_busy=busy, loop_open=loop_open_now(), checksums=sums,
-                            data_ready=(data_ok := train_coverage.check()))
+                            data_ready=(data_ok := train_coverage.check()), handovers=load_handovers(), kernel_state=kernel_state_of(kg))
     import train_quality
 
     quality = train_quality.analyse()

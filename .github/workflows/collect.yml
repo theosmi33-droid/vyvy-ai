@@ -57,6 +57,11 @@ jobs:
           busy=$(python tools/kaggle_busy.py | tr '\n' ' ')
           if [ -n "${busy// /}" ]; then
             echo "Still running: $busy; next Collect run in 15 minutes." >> "$GITHUB_STEP_SUMMARY"
+            # a research GPU task that handed its kernel over is followed by the controller at every beat (tools/research_controller.py has-handover)
+            if held=$(python tools/research_controller.py has-handover); then
+              echo "Handed-over kernel(s): $held; waking the research controller." >> "$GITHUB_STEP_SUMMARY"
+              gh workflow run research-controller.yml --repo "$GITHUB_REPOSITORY" --ref main || echo "research controller not started" >> "$GITHUB_STEP_SUMMARY"
+            fi
             sleep 900
             gh workflow run collect.yml --repo "$GITHUB_REPOSITORY" --ref main
           else

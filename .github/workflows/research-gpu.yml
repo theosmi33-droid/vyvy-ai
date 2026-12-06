@@ -85,6 +85,10 @@ on:
       attempt:
         type: string
         default: "1"
+      collect:
+        description: "true: the controller found this task's kernel COMPLETE; no push, no gates, only read the output and keep the numbers"
+        type: string
+        default: "false"
 
 permissions:
   contents: write
@@ -123,6 +127,7 @@ jobs:
       TEACHER: ${{ inputs.teacher }}
       TEACHER_PER_INTENT: ${{ inputs.teacher_per_intent }}
       LANE2: ${{ inputs.lane2 }}
+      COLLECT: ${{ inputs.collect }}
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
       KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
       KAGGLE_EXTERNAL_GPU_MIN: ${{ vars.KAGGLE_EXTERNAL_GPU_MIN }}
@@ -152,6 +157,7 @@ jobs:
           [[ "$TEACHER_PER_INTENT" =~ ^[0-9]{1,3}$ ]] || { echo "invalid teacher sentence count" >&2; exit 1; }
           [[ "$EPOCHS" =~ ^[0-9.]+$ && "$BUDGET" =~ ^[0-9.]+$ && "$BATCH" =~ ^[0-9]+$ && "$ACCUM" =~ ^[0-9]+$ ]] || { echo "invalid number" >&2; exit 1; }
           python -c "import json, os; v = os.environ['LANE2']; assert not v or isinstance(json.loads(v), dict)" || { echo "invalid lane2" >&2; exit 1; }
+          [[ "$COLLECT" =~ ^(true|false)$ ]] || { echo "invalid collect" >&2; exit 1; }
           [[ "$SWEEP" =~ ^[a-z0-9=.,\;e+-]*$ ]] || { echo "invalid sweep" >&2; exit 1; }
           if python tools/research_controller.py verify --task "$TASK" --lease "$LEASE" --run-id "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"; then
             echo "held=true" >> "$GITHUB_OUTPUT"
@@ -169,11 +175,19 @@ jobs:
           kid="$KAGGLE_USERNAME/$(python -c "import hashlib, os; print('vyvy-research-' + hashlib.sha256(os.environ['TASK'].encode()).hexdigest()[:10])")"
           st=$(kaggle kernels status "$kid" 2>&1 | tr 'A-Z' 'a-z' || true)
           echo "$kid: $st"
+          started=$(date +%s)
+          if [ -f "research/kernels/$TASK.json" ]; then started=$(python -c "import json, os, datetime as dt; d = json.load(open('research/kernels/' + os.environ['TASK'] + '.json')); print(int(dt.datetime.fromisoformat(d['pushed_at'].replace('Z', '+00:00')).timestamp()))" 2>/dev/null || echo "$started"); fi
           case "$st" in
-            *queued*|*running*|*starting*) echo "adopt=true" >> "$GITHUB_OUTPUT"; echo "kernel=$kid" >> "$GITHUB_OUTPUT"; echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
-              echo "Adopted $kid for $TASK (state: $st); nothing is pushed, the gates of a new start do not apply to a kernel that already holds its place." | tee -a "$GITHUB_STEP_SUMMARY" ;;
-            *) echo "adopt=false" >> "$GITHUB_OUTPUT" ;;
+            *queued*|*running*|*starting*) take=true ;;
+            *complete*) take=$([ "$COLLECT" = "true" ] && echo true || echo false) ;;
+            *) take=false ;;
           esac
+          if [ "$take" = "true" ]; then
+            echo "adopt=true" >> "$GITHUB_OUTPUT"; echo "kernel=$kid" >> "$GITHUB_OUTPUT"; echo "started=$started" >> "$GITHUB_OUTPUT"
+            echo "Adopted $kid for $TASK (state: $st); nothing is pushed, the gates of a new start do not apply to a kernel that already holds its place." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "adopt=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Gates before any GPU time (data coverage, holdout lock, quota, free GPU)
         if: ${{ steps.lease.outputs.held == 'true' && steps.adopt.outputs.adopt != 'true' }}
@@ -206,32 +220,37 @@ jobs:
           kaggle kernels push -p job --timeout "$(python -c "print((int(float('$BUDGET')) + 60) * 60)")"
           echo "Started $kid for $TASK (variant $VARIANT)." >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Wait for the kernel
+      - name: Wait for the kernel (a short while; a kernel that is still queued or running is handed over to the controller)
+        id: wait
         if: ${{ steps.lease.outputs.held == 'true' }}
         env:
           KERNEL: ${{ steps.push.outputs.kernel || steps.adopt.outputs.kernel }}
+          STARTED: ${{ steps.push.outputs.started || steps.adopt.outputs.started }}
+          HANDOVER_MIN: "25"
         run: |
           set -uo pipefail
-          # The run limit counts from the moment Kaggle shows the kernel RUNNING; time in the provider's queue is waited for separately
-          # (QUEUE_MAX_MIN) and is written down, because a kernel that is still QUEUED holds a session slot and is not started twice.
-          limit=$(( $(python -c "print(int(float('$BUDGET')) + 70)") * 60 )); queue_max=$(( 240 * 60 )); begin=$(date +%s); run_start=""
+          # No runner waits hours for an external queue (06.12.2026). After HANDOVER_MIN the worker writes research/kernels/<task>.json (kernel, lease, push time) and ends;
+          # the controller follows the kernel by its provider state and sends a collect worker when it is COMPLETE. A kernel that fails inside the window fails this worker as before.
+          limit=$(( $(python -c "print(int(float('$BUDGET')) + 70)") * 60 )); begin=$(date +%s); run_start=""
           while true; do
             st=$(kaggle kernels status "$KERNEL" 2>&1 | tr 'A-Z' 'a-z')
             echo "$(date -u +%H:%M) $st"
-            case "$st" in *complete*) exit 0 ;; *error*|*cancel*|*fail*) echo "kernel ended badly" >&2; exit 1 ;; esac
+            case "$st" in *complete*) echo "handover=false" >> "$GITHUB_OUTPUT"; exit 0 ;; *error*|*cancel*|*fail*) echo "kernel ended badly" >&2; exit 1 ;; esac
             case "$st" in *running*) [ -z "$run_start" ] && { run_start=$(date +%s); echo "RUNNING since $(date -u +%H:%M)" | tee -a "$GITHUB_STEP_SUMMARY"; } ;; esac
-            if [ -z "$run_start" ]; then
-              [ $(( $(date +%s) - begin )) -gt "$queue_max" ] && { echo "kernel still queued after $(( queue_max / 60 )) min: the provider did not start it (the kernel keeps its place; the controller does not charge an attempt, the next worker run adopts the kernel)" | tee -a "$GITHUB_STEP_SUMMARY" >&2; echo "::error::provider_queue: $KERNEL still queued after $(( queue_max / 60 )) min"; exit 1; }
-            else
-              [ $(( $(date +%s) - run_start )) -gt "$limit" ] && { echo "kernel did not end inside its limit" >&2; exit 1; }
-              # a GitHub job lives 6 h at most, a kernel may run longer: hand over before the job is cut (the kernel goes on, the next worker run adopts it)
-              [ $(( $(date +%s) - begin )) -gt $(( 330 * 60 )) ] && { echo "kernel still running after 330 min of this worker: handed over to the next worker run" | tee -a "$GITHUB_STEP_SUMMARY" >&2; echo "::error::provider_queue: handover, $KERNEL still running"; exit 1; }
+            if [ -n "$run_start" ] && [ $(( $(date +%s) - run_start )) -gt "$limit" ]; then echo "kernel did not end inside its limit" >&2; exit 1; fi
+            if [ "$COLLECT" = "true" ]; then echo "collect mode but the kernel is not complete: $st" >&2; exit 1; fi
+            if [ $(( $(date +%s) - begin )) -gt $(( HANDOVER_MIN * 60 )) ]; then
+              mkdir -p research/kernels
+              PUSHED="${STARTED:-}" ST="$st" python -c "import json, os, datetime as dt; json.dump({'task': os.environ['TASK'], 'lease': os.environ['LEASE'], 'kernel': os.environ['KERNEL'], 'pushed_at': dt.datetime.fromtimestamp(int(os.environ.get('PUSHED') or 0) or dt.datetime.now().timestamp(), dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'commit': os.environ['GITHUB_SHA'], 'handed_over_by_run': os.environ['GITHUB_RUN_ID'], 'state_at_handover': os.environ['ST']}, open('research/kernels/' + os.environ['TASK'] + '.json', 'w'), indent=1)"
+              echo "handover=true" >> "$GITHUB_OUTPUT"
+              echo "kernel $KERNEL still not complete after ${HANDOVER_MIN} min (state: $st): handed over to the controller, this worker ends. The controller follows it and sends a collect worker." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
             fi
             sleep 120
           done
 
       - name: Read the numbers from the kernel output
-        if: ${{ steps.lease.outputs.held == 'true' }}
+        if: ${{ steps.lease.outputs.held == 'true' && steps.wait.outputs.handover != 'true' }}
         env:
           KERNEL: ${{ steps.push.outputs.kernel || steps.adopt.outputs.kernel }}
           STARTED: ${{ steps.push.outputs.started || steps.adopt.outputs.started }}
@@ -268,17 +287,21 @@ jobs:
           for f in kfail/*.log; do [ -f "$f" ] && { echo "--- tail of $f"; tail -n 60 "$f"; } | tee -a "$GITHUB_STEP_SUMMARY"; done
           exit 0
 
-      - name: Keep the results (numbers only) on main
+      - name: Keep the results (numbers only) and the kernel handover record on main
         if: ${{ always() && steps.lease.outputs.held == 'true' }}
         run: |
           set -euo pipefail
-          ls out/*.json >/dev/null 2>&1 || exit 0
-          mkdir -p research/results
-          cp out/*.json research/results/
+          mkdir -p research/results research/kernels
+          if ls out/*.json >/dev/null 2>&1; then
+            cp out/*.json research/results/
+            # the numbers are in: the handover record of this task has done its work
+            python -c "import os; p = 'research/kernels/' + os.environ['TASK'] + '.json'; os.path.exists(p) and os.remove(p)"
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add research/results
-          git commit -m "Research GPU ${TASK} (run $GITHUB_RUN_ID), numbers only"
+          git add -A research/results research/kernels
+          git diff --cached --quiet && exit 0
+          git commit -m "Research GPU ${TASK} (run $GITHUB_RUN_ID), numbers or handover record only"
           for attempt in 1 2 3 4 5; do
             git pull --rebase origin main && git push origin HEAD:main && exit 0
             sleep $((attempt * 5))

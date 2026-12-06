@@ -370,10 +370,9 @@ def test_a_queued_kernel_of_a_parked_task_is_not_counted_against_that_task():
     assert rc.parked_kernels({"tasks": {"T-200-g": {"status": "retry"}}, "active_gpu": {"task": "T-200-g"}}, [f"u/{slug}"]) == []
 
 
-def test_the_gpu_worker_adopts_a_queued_kernel_of_its_task_and_names_the_provider_queue():
+def test_the_gpu_worker_adopts_a_queued_kernel_of_its_task():
     wf = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "research-gpu.yml").read_text(encoding="utf-8")
-    assert "id: adopt" in wf and "steps.adopt.outputs.adopt != 'true'" in wf and "::error::provider_queue" in wf
-    assert "handed over to the next worker run" in wf  # a kernel that outlives the 6 h job is handed over, not cut
+    assert "id: adopt" in wf and "steps.adopt.outputs.adopt != 'true'" in wf
     assert wf.count("steps.adopt.outputs.adopt != 'true'") == 2  # the gates and the push are skipped for an adopted kernel
 
 
@@ -474,3 +473,68 @@ def test_each_product_class_gets_its_own_champion_judged_only_against_its_own_mo
     assert st["champions"]["vyvy-4gb"]["label"] == "export-p4-q8_0" and st["champions"]["vyvy-8gb"]["label"] == "p8"  # a prefix matches the exports; the reference model is in neither class
     assert rc.class_of("ministral-3b", rc.label_classes(q)) is None
     assert "champions" in rc.new_state()
+
+
+def handover_steps():
+    q = [gpu_task("T-200-g")]
+
+    def go(state, now, runs=None, ks=None, hand=None, results=None):
+        return rc.plan(now=now, control=CONTROL, state=state, queue={"tasks": q}, models=MODELS, quota={"used": 0, "total": 1800}, run_of=lambda lease: (runs or {}).get(lease),
+                       results=results or {}, gpu_busy=False, loop_open=False, data_ready=(True, "ok"), handovers=hand, kernel_state=(lambda slug: ks))
+
+    st, act, _ = go(rc.new_state(), T0)
+    return q, go, st, act
+
+
+def test_a_worker_may_end_while_its_kernel_waits_the_controller_follows_the_kernel_and_sends_one_collect_worker():
+    q, go, st, act = handover_steps()
+    lease = st["active_gpu"]["lease"]
+    hand = {"T-200-g": {"task": "T-200-g", "lease": lease, "kernel": "u/" + rc.kernel_slug("T-200-g"), "pushed_at": "2026-12-04T10:00:00Z"}}
+    ended = {lease: {"id": 5, "status": "completed", "conclusion": "success"}}
+    now = T0
+    for state_name in ("QUEUED", "RUNNING", "QUEUED"):  # the worker ended; no result, no failure, no new dispatch, the lease stays
+        now += dt.timedelta(minutes=15)
+        st, act, _ = go(st, now, ended, state_name, hand)
+        assert st["active_gpu"]["lease"] == lease and st["tasks"]["T-200-g"]["attempts"] == 0 and st["active_gpu"]["kernel"]["state"] == state_name
+        assert act["do"] != "dispatch" or act["task"] != "T-200-g"
+    now += dt.timedelta(minutes=15)
+    st, act, _ = go(st, now, ended, None, hand)  # state not readable: still no verdict
+    assert st["active_gpu"]["lease"] == lease and st["tasks"]["T-200-g"]["attempts"] == 0
+    now += dt.timedelta(minutes=15)
+    st, act, log = go(st, now, ended, "COMPLETE", hand)  # complete: exactly one collect dispatch with the same lease
+    assert act["do"] == "dispatch" and act["task"] == "T-200-g" and act["lease"] == lease and act["inputs"]["collect"] == "true" and st["active_gpu"]["collects"] == 1
+    now += dt.timedelta(minutes=15)
+    st, act, _ = go(st, now, {lease: {"id": 6, "status": "in_progress", "conclusion": None}}, "COMPLETE", hand)  # the collect worker runs: wait for it
+    assert st["active_gpu"]["lease"] == lease and not (act["do"] == "dispatch" and act["task"] == "T-200-g")
+    now += dt.timedelta(minutes=15)
+    st, act, _ = go(st, now, {lease: {"id": 6, "status": "completed", "conclusion": "success"}}, "COMPLETE", hand, {"r.json": result("x", 6)})
+    assert st["tasks"]["T-200-g"]["status"] == "completed" and not st["active_gpu"]
+
+
+def test_a_handed_over_kernel_that_failed_or_a_collect_that_found_nothing_is_a_charged_failure_and_a_foreign_record_is_ignored():
+    q, go, st, act = handover_steps()
+    lease = st["active_gpu"]["lease"]
+    hand = {"T-200-g": {"task": "T-200-g", "lease": lease, "kernel": "u/k", "pushed_at": "2026-12-04T10:00:00Z"}}
+    ended = {lease: {"id": 5, "status": "completed", "conclusion": "success"}}
+    st2, _, _ = go(st, T0 + dt.timedelta(minutes=30), ended, "FAILED", hand)
+    tst = st2["tasks"]["T-200-g"]
+    assert tst["attempts"] == 1 and tst["failure_class"] == "step_failed" and "FAILED" in tst["last_error"]
+    assert not (st2["active_gpu"] and st2["active_gpu"]["task"] == "T-200-g" and st2["active_gpu"]["lease"] == lease)  # the old lease is settled
+    # a record of an older lease is not this lease's kernel: the worker that ended without a result is a plain failure
+    foreign = {"T-200-g": dict(hand["T-200-g"], lease="aaaaaaaaaaaa")}
+    st3, _, _ = go(st, T0 + dt.timedelta(minutes=30), ended, "RUNNING", foreign)
+    assert st3["tasks"]["T-200-g"]["attempts"] == 1
+    # collect already sent once and the kernel is COMPLETE but nothing was written: charged, no endless collect loop
+    st4, act4, _ = go(st, T0 + dt.timedelta(minutes=30), ended, "COMPLETE", hand)
+    assert act4["inputs"]["collect"] == "true"
+    st5, act5, _ = go(st4, T0 + dt.timedelta(minutes=60), {lease: {"id": 6, "status": "completed", "conclusion": "success"}}, "COMPLETE", hand)
+    assert st5["tasks"]["T-200-g"]["attempts"] == 1
+
+
+def test_the_worker_hands_the_kernel_over_and_the_collect_beat_wakes_the_controller():
+    root = Path(__file__).resolve().parents[1]
+    wf = (root / ".github" / "workflows" / "research-gpu.yml").read_text(encoding="utf-8")
+    assert "HANDOVER_MIN" in wf and "research/kernels/" in wf and "collect:" in wf and "steps.wait.outputs.handover != 'true'" in wf
+    assert "240 * 60" not in wf  # no runner waits hours for the provider's queue any more
+    coll = (root / ".github" / "workflows" / "collect.yml").read_text(encoding="utf-8")
+    assert "has-handover" in coll and "research-controller.yml" in coll

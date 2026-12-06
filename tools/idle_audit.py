@@ -3,8 +3,10 @@
 
 Reads only `research/state.json` and `research/queue.json` (what the controller wrote at its last heartbeat) and names one state per resource:
 
-RUNNING, WAITING_FOR_QUOTA, WAITING_FOR_GPU (the account's batch slots are taken), WAITING_FOR_DEPENDENCY, WAITING_FOR_HEARTBEAT, STALE_LEASE,
-IDLE_WITH_ELIGIBLE_WORK (a task could start and has not), IDLE_NO_ELIGIBLE_WORK (everything left is locked, blocked or finished), UNKNOWN.
+RUNNING, PROVIDER_QUEUE (the kernel waits at Kaggle for a start), WAITING_FOR_ARTIFACT (the kernel is COMPLETE, the collect worker has not kept the numbers yet),
+WAITING_FOR_QUOTA, WAITING_FOR_GPU (the account's batch slots are taken), WAITING_FOR_DEPENDENCY, WAITING_FOR_HEARTBEAT, WAITING_FOR_INTERACTION (a prepared Colab notebook
+waits for a person), FAILED (the last attempt failed and a retry is due), STALE_LEASE, STOPPED (locked), IDLE_WITH_ELIGIBLE_WORK (a task could start and has not;
+an execution fault to investigate), IDLE_NO_ELIGIBLE_WORK (everything left is locked, blocked or finished), UNKNOWN.
 
 A value the state does not hold stays UNKNOWN; nothing here is measured on Kaggle itself. The age of the heartbeat says how old the picture is.
 
@@ -58,6 +60,8 @@ def waiting_reason(task: dict, state: dict, queue_ids: set[str], now: dt.datetim
         if dep in queue_ids and task_status(state, dep) != "completed":
             return "WAITING_FOR_DEPENDENCY", f"wartet auf {dep} ({task_status(state, dep)})"
     until = parse(entry.get("not_before"))
+    if entry.get("status") == "retry" and entry.get("failure_class") and entry.get("failure_class") != "provider_queue":
+        return "FAILED", f"letzter Versuch fehlgeschlagen ({entry.get('failure_class')}): {str(entry.get('last_error'))[:140]}; Wiederholung ab {entry.get('not_before')}"
     if until and until > now:
         return "WAITING_FOR_HEARTBEAT" if entry.get("status") == "retry" else "STOPPED", f"Sperre bis {entry['not_before']} ({entry.get('failure_class') or entry.get('status')})"
     if blocked:
@@ -103,8 +107,14 @@ def audit(state: dict, queue: dict, now: dt.datetime | None = None) -> dict:
             expires = parse(lease.get("expires_at"))
             if expires is not None and now > expires:
                 status, why = "STALE_LEASE", f"Lease {lease.get('lease')} ({lease.get('task')}) über die Frist {lease.get('expires_at')}"
+            elif (lease.get("kernel") or {}).get("state") == "COMPLETE":
+                status, why = "WAITING_FOR_ARTIFACT", f"{lease.get('task')}: Kernel fertig, der Abhol-Worker hält die Zahlen noch nicht fest (seit {lease['kernel'].get('checked_at')})"
+            elif (lease.get("kernel") or {}).get("state") in ("QUEUED", "STARTING"):
+                status, why = "PROVIDER_QUEUE", f"{lease.get('task')}: Kernel {lease['kernel']['slug']} übergeben, wartet bei Kaggle, Lease seit {age} min, Worker beendet"
+            elif (lease.get("kernel") or {}).get("state") == "RUNNING":
+                status, why = "RUNNING", f"{lease.get('task')}: Kernel {lease['kernel']['slug']} läuft bei Kaggle (übergeben), Lease seit {age} min"
             elif queued_here:
-                status = "WAITING_FOR_PROVIDER" if age is not None and age > QUEUE_WAIT_MIN else "QUEUED"
+                status = "PROVIDER_QUEUE" if age is not None and age > QUEUE_WAIT_MIN else "QUEUED"
                 why = f"{lease.get('task')}: Kernel {queued_here[0]} wartet bei Kaggle auf einen Start, Lease seit {age} min"
             else:
                 status, why = "RUNNING", f"{lease.get('task')} (Lease {lease.get('lease')}, seit {age} min)"

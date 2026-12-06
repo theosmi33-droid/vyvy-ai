@@ -76,7 +76,7 @@ def test_a_queued_research_kernel_is_queued_and_after_twenty_minutes_waits_for_t
     s = state(active_gpu={"task": "G", "lease": "ab", "claimed_at": "2026-12-05T11:55:00Z", "expires_at": "2026-12-05T15:00:00Z"}, cloud=cloud)
     assert by(idle_audit.audit(s, queue(g), NOW), "Kaggle")["state"] == "QUEUED"
     s["active_gpu"]["claimed_at"] = "2026-12-05T11:00:00Z"
-    assert by(idle_audit.audit(s, queue(g), NOW), "Kaggle")["state"] == "WAITING_FOR_PROVIDER"
+    assert by(idle_audit.audit(s, queue(g), NOW), "Kaggle")["state"] == "PROVIDER_QUEUE"
 
 
 def test_the_tpu_lane_has_its_own_state():
@@ -88,3 +88,15 @@ def test_the_tpu_lane_has_its_own_state():
     assert by(idle_audit.audit(s, queue(tpu), NOW), "Kaggle TPU")["state"] == "WAITING_FOR_QUOTA"
     s["cloud"] = {}
     assert by(idle_audit.audit(s, queue(tpu), NOW), "Kaggle TPU")["state"] == "UNKNOWN"
+
+
+def test_a_handed_over_kernel_is_named_by_its_provider_state_and_a_complete_one_waits_for_its_artifact():
+    base = {"last_heartbeat": "2026-12-05T11:50:00Z", "tasks": {}, "resources": {"kaggle": {"available": "yes", "free_min": 500}},
+            "active_gpu": {"task": "T-9", "lease": "a" * 12, "claimed_at": "2026-12-05T11:00:00Z", "expires_at": "2026-12-05T15:00:00Z", "kernel": {"slug": "vyvy-research-x", "state": "QUEUED"}}}
+    q = {"tasks": [{"id": "T-9", "kind": "gpu_train", "priority": 0}]}
+    gpu = lambda st: [r for r in idle_audit.audit(st, q, NOW)["resources"] if r["resource"].startswith("Kaggle GPU")][0]  # noqa: E731
+    assert gpu(base)["state"] == "PROVIDER_QUEUE"
+    base["active_gpu"]["kernel"]["state"] = "COMPLETE"
+    assert gpu(base)["state"] == "WAITING_FOR_ARTIFACT"
+    base["active_gpu"]["kernel"]["state"] = "RUNNING"
+    assert gpu(base)["state"] == "RUNNING"
