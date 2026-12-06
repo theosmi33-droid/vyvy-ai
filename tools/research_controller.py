@@ -560,7 +560,9 @@ def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: d
     state["resources"] = {k: {"available": v["available"], "free_min": v["free_min"], "checked": iso(now)} for k, v in snap.items()}
     task, skipped = select(queue, state, control, models, now, snap=snap, data_ready=data_ready, busy_lanes=busy)
     # a Colab notebook is prepared for every GPU task that waits for the GPU or the quota (not for one that waits for a dependency or a lock)
-    state["notebooks"] = sorted(tid for tid, why in skipped.items() if why.startswith(("NOTEBOOK", "GPU:")))
+    # and for a GPU training that waits for another task: it is prepared in advance (06.12.2026, T-360 waits for T-301), so a person can start it the moment its parent is done
+    gpu_train = {t["id"] for t in queue["tasks"] if t["kind"] == "gpu_train" and t.get("worker_ready") and not t.get("disabled")}
+    state["notebooks"] = sorted(tid for tid, why in skipped.items() if why.startswith(("NOTEBOOK", "GPU:")) or (tid in gpu_train and why.startswith("waits for")))
     for tid, why in skipped.items():
         task_state(state, tid)["reason"] = why
         if why.startswith(("licence", "no research GPU worker", "model ", "training data not ready")) and task_state(state, tid)["status"] == "pending":
