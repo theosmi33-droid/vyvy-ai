@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 160,
+ "rev": 161,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -18,15 +18,7 @@
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
- "active": {
-  "task": "T-396-conf-qwen2.5-1.5b-q6k",
-  "lease": "fbd9b9eb1034",
-  "kind": "cpu_bench",
-  "attempt": 1,
-  "claimed_at": "2026-12-06T11:16:19Z",
-  "expires_at": "2026-12-06T13:36:19Z",
-  "run_id": null
- },
+ "active": null,
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "completed",
@@ -286,7 +278,7 @@
    "last_error": "run 47511111110 ended failure (step 'Measure every file on this runner, one after the other')",
    "run_id": "47511111110",
    "result": null,
-   "reason": "waits until 2026-12-06T10:51:38Z (locked)",
+   "reason": "disabled: the i2_s file needs bitnet.cpp kernels (measured: T-322, T-328); a repeat in llama-cpp-python cannot differ",
    "not_before": "2026-12-06T10:51:38Z",
    "failure_class": "step_failed"
   },
@@ -1046,40 +1038,45 @@
    "queue_cycles": 0
   },
   "T-396-conf-qwen2.5-1.5b-q6k": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47642931013",
+   "result": [
+    "EXP-101_v2c-qwen1.5b-next-qwen2.5-1.5b-instruct-q6_k_47642931013.json"
+   ],
    "reason": null,
-   "not_before": null
+   "not_before": null,
+   "failure_class": null,
+   "provider_queue": null,
+   "queue_cycles": 0
   }
  },
  "gpu": {
   "total": 1800.0,
   "used": 1371.5102833333333,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T11:16:19Z",
+  "checked_at": "2026-12-06T11:22:25Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-06T11:16:19Z",
- "last_heartbeat_commit": "2026-12-06T11:16:19Z",
+ "last_heartbeat": "2026-12-06T11:22:25Z",
+ "last_heartbeat_commit": "2026-12-06T11:22:25Z",
  "last_benchmark": {
-  "task": "T-395-conf-ministral-3b-q4km",
-  "run": "47641882210",
-  "at": "2026-12-06T11:16:19Z",
+  "task": "T-396-conf-qwen2.5-1.5b-q6k",
+  "run": "47642931013",
+  "at": "2026-12-06T11:22:25Z",
   "labels": [
-   "v2c-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m"
+   "v2c-qwen1.5b-next-qwen2.5-1.5b-instruct-q6_k"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "bdb128144da6d6e40f7c4060cdf3eb5245aadf3ae5804af8d18fe8368f359a64",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "eaee83c0c632b6eae5d15c8c20e8dac7c470bcc3"
+  "code_commit": "954aa35c85cc10097fd9baf482d6eb1099380e92"
  },
- "next_task": "T-332-import-t205",
+ "next_task": null,
  "resume": {
   "task": "T-396-conf-qwen2.5-1.5b-q6k",
   "reason": "claimed",
@@ -1316,23 +1313,26 @@
   "T-382-spec-decode-qwen2.5-0.5b-q8": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
   "T-383-spec-decode-qwen2.5-1.5b-q6k": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
   "T-340-office-qa-qwen2.5-0.5b-q8": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
-  "T-341-office-qa-qwen2.5-1.5b-q6k": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x"
+  "T-341-office-qa-qwen2.5-1.5b-q6k": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
+  "T-101-bitnet-2b": "waits until 2026-12-07T09:00:27Z (locked)",
+  "T-103-bitnet-2b-next": "disabled: the i2_s file needs bitnet.cpp kernels (measured: T-322, T-328); a repeat in llama-cpp-python cannot differ",
+  "T-101-apertus-8b": "waits until 2026-12-06T16:41:56Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 428.4897166666667,
-   "checked": "2026-12-06T11:16:19Z"
+   "checked": "2026-12-06T11:22:25Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T11:16:19Z"
+   "checked": "2026-12-06T11:22:25Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T11:16:19Z"
+   "checked": "2026-12-06T11:22:25Z"
   }
  },
  "notebooks": [],
@@ -1426,24 +1426,23 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T11:16:19Z"
+   "checked_at": "2026-12-06T11:22:25Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
     "Collect": 1,
-    "Bench": 1,
     "Heartbeat": 1,
     "research-gpu": 1
    },
-   "active_total": 5,
-   "checked_at": "2026-12-06T11:16:19Z"
+   "active_total": 4,
+   "checked_at": "2026-12-06T11:22:25Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T11:16:19Z"
+   "checked_at": "2026-12-06T11:22:25Z"
   }
  },
  "active_tpu": null
