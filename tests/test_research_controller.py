@@ -555,3 +555,17 @@ def test_the_observed_kernel_transitions_are_kept_as_measurements_and_unknown_va
     row = rep["kernel_metrics"][0]
     assert row["task"] == "T-200-g" and row["provider_wait_min"] is not None and row["run_observed_min"] is None  # no COMPLETE seen yet: unknown, not zero
     assert "vermeidbare Leerlaufminuten" in rep["unmeasured"]
+
+
+def test_a_handed_over_kernel_that_waits_gets_a_notebook_pinned_to_the_commit_of_the_kernel(tmp_path, monkeypatch):
+    pinned, current = "b" * 40, "c" * 40
+    monkeypatch.setattr(rc, "RESEARCH", tmp_path)
+    monkeypatch.setattr(rc, "HANDOVERS", tmp_path / "kernels")
+    (tmp_path / "kernels").mkdir()
+    (tmp_path / "kernels" / "T-200-g.json").write_text(json.dumps({"task": "T-200-g", "lease": "a" * 12, "commit": pinned}))
+    other = gpu_task("T-201-h")
+    state = {"active_gpu": {"task": "T-200-g", "lease": "a" * 12, "kernel": {"slug": "vyvy-research-x", "state": "QUEUED"}}, "notebooks": ["T-201-h"]}
+    rc.write_notebooks(state, {"tasks": [gpu_task(), other]}, current)
+    assert state["notebooks"] == ["T-200-g", "T-201-h"]
+    assert pinned in (tmp_path / "notebooks" / "T-200-g.ipynb").read_text() and current not in (tmp_path / "notebooks" / "T-200-g.ipynb").read_text()
+    assert current in (tmp_path / "notebooks" / "T-201-h.ipynb").read_text()

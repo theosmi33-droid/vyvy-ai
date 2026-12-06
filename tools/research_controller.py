@@ -722,15 +722,21 @@ def write_notebooks(state: dict, queue: dict, commit: str) -> None:
 
     folder = RESEARCH / "notebooks"
     repo = os.environ.get("GITHUB_REPOSITORY", "theosmi33-droid/vyvy-ai")
+    # a handed-over kernel that still waits at the provider also gets its notebook, pinned to the commit the kernel was pushed with (same code, same data, same settings)
+    handed = load_handovers()
+    parked = {act["task"] for lane in LANES if (act := state.get(lane)) and (act.get("kernel") or {}).get("state") in ("QUEUED", "STARTING")}
+    state["notebooks"] = sorted(set(state.get("notebooks", [])) | parked)
     for t in queue["tasks"]:
-        if t["id"] in state.get("notebooks", []) and t["kind"] == "gpu_train" and len(commit) == 40:
+        pin = str((handed.get(t["id"]) or {}).get("commit", "")) if t["id"] in parked else ""
+        use = pin if len(pin) == 40 else commit
+        if t["id"] in state.get("notebooks", []) and t["kind"] == "gpu_train" and len(use) == 40:
             p = t["params"]
             folder.mkdir(exist_ok=True)
             jobs = [(t["id"], p)]
             if p.get("lane2"):
                 jobs.append((t["id"] + "-lane2", {**p, **p["lane2"], "moe": p["lane2"].get("moe", p.get("moe"))}))
             for tid, q in jobs:
-                research_gpu_job.write_colab_notebook(folder / f"{tid}.ipynb", repo, commit, tid, q["base"], q.get("variant", "lora"), q.get("epochs", 3), q.get("sweep", "rank=16;lr=2e-4"),
+                research_gpu_job.write_colab_notebook(folder / f"{tid}.ipynb", repo, use, tid, q["base"], q.get("variant", "lora"), q.get("epochs", 3), q.get("sweep", "rank=16;lr=2e-4"),
                                                       q.get("budget", 60), q.get("batch", 8), q.get("accum", 2), q.get("trainer", "lora"), q.get("moe"))
 
 

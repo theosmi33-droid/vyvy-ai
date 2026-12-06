@@ -233,7 +233,8 @@ def write_kaggle(folder: Path, owner: str, repo: str, commit: str, task: str, ba
 
 def write_colab_notebook(path: Path, repo: str, commit: str, task: str, base: str, variant: str, epochs: float, sweep: str,
                          budget: float, batch: int, accum: int, trainer: str = "lora", moe: dict | None = None) -> Path:
-    """A notebook a person opens in Colab and runs top to bottom. Nothing starts it unattended and nothing keeps it alive."""
+    """A notebook a person opens in Colab and runs top to bottom. Nothing starts it unattended and nothing keeps it alive.
+    It runs the arguments of the Kaggle kernel, measures the GPU like the kernel (training/telemetry.py), and ends with the content record of every file (sha256) and one result bundle."""
     check(repo, commit, task, base, variant, epochs, sweep, budget, batch, accum, trainer, moe)
     cmds = commands(src="/content/vyvy", out="/content/out", task=task, base=base, variant=variant, epochs=epochs, sweep=sweep, budget=budget,
                     batch=batch, accum=accum, trainer=trainer, moe=moe)
@@ -242,15 +243,34 @@ def write_colab_notebook(path: Path, repo: str, commit: str, task: str, base: st
     intro = (f"# Vyvy research task {task}\n\nOpen this notebook in Colab, choose Runtime > Change runtime type > T4 GPU, "
              "then Runtime > Run all and stay with it. Colab free tier is not guaranteed and can end the session at any time; "
              "nothing here keeps it alive. If the session ends, the task stays open: start it again later.\n\n"
-             f"Code: {repo} at commit {commit}; the same arguments as the Kaggle kernel of this task (tools/research_gpu_job.py).\n")
-    show = ("import json\nm = json.load(open('/content/out/manifest.json'))\n"
+             f"Code: {repo} at commit {commit}; the same arguments as the Kaggle kernel of this task (tools/research_gpu_job.py).\n\n"
+             "Cell 1 stops the run when the session has no GPU with at least 14 GB. Cell 2 clones the pinned commit, estimates the memory, trains "
+             "(CUDA smoke test first), and measures the GPU. Cell 3 lists every output file with size and sha256 and builds one result bundle. "
+             "Cell 4 stays inactive until you remove the leading # (your decision): it downloads the bundle to your computer. No credential is asked for, nothing is uploaded, no Drive is mounted.\n")
+    gate = ("%%bash\nset -e\nnvidia-smi --query-gpu=name,memory.total,driver_version --format=csv\n"
+            "nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | awk '{ if ($1 + 0 < 14000) { print \"fewer than 14 GB of GPU memory: stop\"; exit 1 } }'\n")
+    sampler = ("mkdir -p /content/out\n"
+               "python -c \"import sys, time, signal; sys.path.insert(0, '/content/vyvy/training'); import telemetry; "
+               "s = telemetry.Sampler('/content/out'); s.start(); "
+               "signal.signal(signal.SIGTERM, lambda *a: (s.stop(), sys.exit(0))); time.sleep(10**6)\" &\n"
+               "SAMPLER=$!\ntrap 'kill -TERM $SAMPLER 2>/dev/null; wait $SAMPLER 2>/dev/null; true' EXIT\n")
+    run = f"%%bash\nset -euo pipefail\nexport VYVY_COMMIT={commit}\n" + steps.replace("python /content/vyvy/", sampler + "python /content/vyvy/", 1)
+    show = ("import json, hashlib, sys, tarfile\nfrom pathlib import Path\nsys.path.insert(0, '/content/vyvy/tools')\nimport research_gpu_job\n"
+            "OUT = Path('/content/out')\nrec = research_gpu_job.artifact_record(OUT)\n"
+            "for f in rec['files']:\n    print('artifact', f['sha256'], f['bytes'], f['path'])\n"
+            f"BUNDLE = Path('/content/{task}-result.tar.gz')\n"
+            "with tarfile.open(BUNDLE, 'w:gz') as t:\n    t.add(OUT, arcname='out')\n"
+            "h = hashlib.sha256()\nwith BUNDLE.open('rb') as fh:\n    for chunk in iter(lambda: fh.read(1 << 20), b''):\n        h.update(chunk)\nh = h.hexdigest()\n"
+            "print('bundle', h, BUNDLE.stat().st_size, BUNDLE)\n"
+            "Path('/content/SHA256SUMS.txt').write_text(''.join(f\"{f['sha256']}  {f['path']}\\n\" for f in rec['files']) + f'{h}  {BUNDLE.name}\\n')\n"
+            "print('log tail:'); print('\\n'.join(rec['log_tail'] or ['no log']))\n"
+            "m = json.load(open('/content/out/manifest.json'))\n"
             f"print(json.dumps({{'task': {json.dumps(task)}, 'variant': m.get('variant'), 'dev_eval': m.get('dev_eval'), "
             "'val_accuracy': m.get('val_accuracy'), 'rank': m.get('rank'), 'lr': m.get('lr'), 'parameters': m.get('parameters')}, indent=1))\n"
-            "# Send this JSON to the owner. Nothing is uploaded from this notebook and no credential is asked for.\n")
+            "# Send this output to the owner. Nothing is uploaded from this notebook and no credential is asked for.\n")
+    download = (f"# Optional and inactive: remove the leading # of the last line to download the result bundle to your computer.\nfrom google.colab import files\n# files.download('/content/{task}-result.tar.gz')\n")
     code = lambda src: {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": src.splitlines(True)}  # noqa: E731
-    cells = [{"cell_type": "markdown", "metadata": {}, "source": intro.splitlines(True)},
-             code("%%bash\nnvidia-smi --query-gpu=name,memory.total --format=csv\n"),
-             code(f"%%bash\nexport VYVY_COMMIT={commit}\n{steps}"), code(show)]
+    cells = [{"cell_type": "markdown", "metadata": {}, "source": intro.splitlines(True)}, code(gate), code(run), code(show), code(download)]
     path.write_text(json.dumps({"cells": cells, "metadata": {"accelerator": "GPU", "colab": {"provenance": []},
                                                               "kernelspec": {"name": "python3", "display_name": "Python 3"}},
                                 "nbformat": 4, "nbformat_minor": 5}, indent=1) + "\n", encoding="utf-8")
