@@ -248,3 +248,19 @@ OLMoE read at the sources (`research/reports/OLMOE.md`): 6.9 B total, 1.3 B acti
 | Defect 3 | the loop's reserve of 700 min turned 561 free GPU minutes into "0 free" although `own_pilots_first` holds the loop back (fix b8579b4: no reserve kept while the pilots are held first) | same |
 | Handover | a kernel that outlives the 6 h GitHub job is handed over after 330 min of the worker (`provider_queue`, no charge) and adopted by the next worker run | `research-gpu.yml` |
 | Not yet shown | an adopted kernel collected end to end (T-301's numbers on main, the import tasks starting by themselves) | next runs |
+
+## Update 06.12.2026, 10:30 UTC: why the GPU tasks failed, and the asynchronous hand-over
+
+| What | State | Evidence |
+|---|---|---|
+| T-301 (run 47570289769, kernel `vyvy-research-9f79127e68` Version 1) | started 21:11 UTC, **failed after 349 s** with CUDA out of memory in `validation_accuracy` (full logits of all candidates, 6.69 GiB tried on a 14.56 GiB T4) | Kaggle log lines 25-52 |
+| T-302 (kernel `vyvy-research-525e892179`) | failed after 2287 s at the same line | Kaggle log |
+| T-206 (kernel `vyvy-research-420809ab1a`) | failed after 217 s: `KeyError 'Qwen/Qwen2.5-0.5B-Instruct'`, `train_lora.py` read only `models.json`; the pin lives in `research/catalog/base_revisions.json` (T-205 would have failed the same way) | Kaggle log |
+| Fix | `logits_to_keep`, candidates in chunks of 8, both pin files read; `fixed_at` lifts the 24 h locks of T-301, T-302, T-206 | commits e255cd7, 1a1f3e2 |
+| Static preflight | `tests/test_gpu_preflight_static.py` builds every real GPU task: scripts exist, flags are declared, bases pinned, kernel script compiles. It is no replacement for the CUDA smoke test in the kernel | 4 tests |
+| Asynchronous hand-over | the GPU worker waits 25 min, writes `research/kernels/<task>.json` and ends; the controller follows the kernel by its provider state (QUEUED/RUNNING keep the lease, COMPLETE sends one collect worker with the same lease, FAILED is charged); Collect wakes the controller every beat while a hand-over is open | commit 437e3c6, `tests/test_research_controller.py` |
+| Idle control | states PROVIDER_QUEUE, WAITING_FOR_ARTIFACT, FAILED added; observed kernel transitions kept as measurements; **not measured and said so**: avoidable idle minutes, productive and lost GPU minutes, time to the follow-up dispatch | `tools/idle_audit.py` |
+| CPU noise removed | six CPU tasks with a measured outcome (architecture not in llama-cpp-python 0.3.16, bitnet needs bitnet.cpp) were restarted every 24 h and failed each time; disabled with the reason | commit 21d2819 |
+| Seen in the cloud | while T-301 waits at Kaggle the CPU lane runs (`T-101-qwen3.5-0.8b`, run 47637728834); the product loop's new Kaggle run is held by `own_pilots_first` (Train run 47637688341: push step skipped) | runs |
+| Not yet shown | a handed-over kernel followed to COMPLETE and collected; T-301 trained weights; the validation fix on the GPU | next runs |
+| EuroEval / SuperGLEBer | **not integrated**: the documentation pages could not be read by the fetch tool (client-rendered), backends and local-model support are therefore unverified | this session |
