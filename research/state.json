@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 156,
+ "rev": 157,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -18,15 +18,7 @@
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
- "active": {
-  "task": "T-101-smollm3-3b",
-  "lease": "a63a27b1b03b",
-  "kind": "cpu_bench",
-  "attempt": 5,
-  "claimed_at": "2026-12-06T10:19:10Z",
-  "expires_at": "2026-12-06T12:39:10Z",
-  "run_id": null
- },
+ "active": null,
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "completed",
@@ -136,13 +128,13 @@
    "failure_class": "step_failed"
   },
   "T-101-smollm3-3b": {
-   "status": "active",
-   "attempts": 4,
-   "last_error": "run 47505357660 ended failure (step 'Measure every file on this runner, one after the other')",
-   "run_id": "47505357660",
+   "status": "locked",
+   "attempts": 5,
+   "last_error": "run 47637825032 ended failure (step 'Measure every file on this runner, one after the other': Process completed with exit code 1.)",
+   "run_id": "47637825032",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-06T09:54:07Z",
+   "reason": "waits until 2026-12-07T10:20:22Z (locked)",
+   "not_before": "2026-12-07T10:20:22Z",
    "failure_class": "step_failed"
   },
   "T-105-tokenizer-efficiency": {
@@ -971,7 +963,7 @@
    "last_error": "run 47508355979 ended failure (step 'Speculative decoding by prompt lookup against plain greedy decoding (German office questions)')",
    "run_id": "47508355979",
    "result": null,
-   "reason": "waits until 2026-12-06T10:18:36Z (locked)",
+   "reason": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
    "not_before": "2026-12-06T10:18:36Z",
    "failure_class": "step_failed"
   },
@@ -1036,12 +1028,12 @@
   "total": 1800.0,
   "used": 1371.5102833333333,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T10:19:10Z",
+  "checked_at": "2026-12-06T10:20:22Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-06T10:19:10Z",
- "last_heartbeat_commit": "2026-12-06T10:19:10Z",
+ "last_heartbeat": "2026-12-06T10:20:22Z",
+ "last_heartbeat_commit": "2026-12-06T10:20:22Z",
  "last_benchmark": {
   "task": "T-385-spec-decode-qwen2.5-1.5b-q6k",
   "run": "47519358112",
@@ -1054,21 +1046,21 @@
  "checksums": {
   "queue_sha256": "799d63317d86242932bf276815c392b769d4ae6ba1531c92f76aa9b84c9d6ff0",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "c2bd89ee0a7fc0b3b1b201396f81ca07e9162dc8"
+  "code_commit": "35b910acddd531beb4c879b14476d62c81da67c6"
  },
- "next_task": "T-332-import-t205",
+ "next_task": null,
  "resume": {
   "task": "T-101-smollm3-3b",
   "reason": "claimed",
   "at": "2026-12-06T10:19:10Z"
  },
  "last_error": {
-  "task": "T-101-qwen3.5-0.8b",
-  "error": "run 47637728834 ended failure (step 'Measure every file on this runner, one after the other': Process completed with exit code 1.)",
+  "task": "T-101-smollm3-3b",
+  "error": "run 47637825032 ended failure (step 'Measure every file on this runner, one after the other': Process completed with exit code 1.)",
   "class": "step_failed",
-  "at": "2026-12-06T10:19:10Z"
+  "at": "2026-12-06T10:20:22Z"
  },
- "retries_total": 54,
+ "retries_total": 55,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -1237,6 +1229,12 @@
    "at": "2026-12-06T10:19:10Z",
    "need": "look at the failure of T-101-qwen3.5-0.8b: run 47637728834 ended failure (step 'Measure every file on this runner, one after the other': Process completed with exit code 1.)",
    "state": "open"
+  },
+  {
+   "task": "T-101-smollm3-3b",
+   "at": "2026-12-06T10:20:22Z",
+   "need": "look at the failure of T-101-smollm3-3b: run 47637825032 ended failure (step 'Measure every file on this runner, one after the other': Process completed with exit code 1.)",
+   "state": "open"
   }
  ],
  "history": [
@@ -1282,23 +1280,31 @@
  "tasks_blocked": {
   "T-112-selftest-fail": "waits until 2026-12-07T07:50:13Z (locked)",
   "T-101-ministral-3b": "waits until 2026-12-07T10:18:05Z (locked)",
-  "T-101-qwen3.5-0.8b": "waits until 2026-12-07T10:19:10Z (locked)"
+  "T-101-qwen3.5-0.8b": "waits until 2026-12-07T10:19:10Z (locked)",
+  "T-101-smollm3-3b": "waits until 2026-12-07T10:20:22Z (locked)",
+  "T-382-spec-decode-qwen2.5-0.5b-q8": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
+  "T-383-spec-decode-qwen2.5-1.5b-q6k": "waits until 2026-12-06T10:46:42Z (locked)",
+  "T-340-office-qa-qwen2.5-0.5b-q8": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
+  "T-341-office-qa-qwen2.5-1.5b-q6k": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
+  "T-101-bitnet-2b": "waits until 2026-12-07T09:00:27Z (locked)",
+  "T-103-bitnet-2b-next": "waits until 2026-12-06T10:51:38Z (locked)",
+  "T-101-apertus-8b": "waits until 2026-12-06T16:41:56Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 428.4897166666667,
-   "checked": "2026-12-06T10:19:10Z"
+   "checked": "2026-12-06T10:20:22Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T10:19:10Z"
+   "checked": "2026-12-06T10:20:22Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T10:19:10Z"
+   "checked": "2026-12-06T10:20:22Z"
   }
  },
  "notebooks": [],
@@ -1392,25 +1398,24 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T10:19:10Z"
+   "checked_at": "2026-12-06T10:20:22Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
-    "Tests": 3,
-    "Train": 1,
+    "Tests": 1,
     "Collect": 1,
     "research-gpu": 1,
     "Heartbeat": 1
    },
-   "active_total": 8,
-   "checked_at": "2026-12-06T10:19:10Z"
+   "active_total": 5,
+   "checked_at": "2026-12-06T10:20:22Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T10:19:10Z"
+   "checked_at": "2026-12-06T10:20:22Z"
   }
  },
  "active_tpu": null
