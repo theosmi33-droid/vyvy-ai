@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 187,
+ "rev": 188,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -222,7 +222,7 @@
    "last_error": "run 47630887480 ended failure (kernel still queued at Kaggle after the queue limit)",
    "run_id": "47652870237",
    "result": null,
-   "reason": "runs on colab since 2026-12-06T19:15:00Z: Spur 1 (Delta-Experten) in einer interaktiven Colab-Sitzung auf Tesla T4; der erste Colab-Lauf (Commit f2dce0761b79) fiel im CUDA-Smoke-Test durch (Speicher voll, Logits der vollen Verlustfunktion), der Lauf mit selektivem Verlust startet auf Commit ebdce040c034; der Kaggle-Kernel vyvy-research-9f79127e68 trägt den alten Code und wird abgebrochen",
+   "reason": "runs on colab since 2026-12-06T19:15:00Z: Spur 1 (Delta-Experten) läuft in einer interaktiven Colab-Sitzung auf Tesla T4, Code-Commit d054786952cf (selektiver Verlust, Batch 4 x 4). CUDA-Smoke-Test um 19:23 UTC bestanden (Spitze 7,91 GB gemessen, 9,18 GB geschätzt). Der Kaggle-Kernel vyvy-research-9f79127e68 mit altem Code wurde abgebrochen. Ergebnis: Ergebnisdatei per tools/research_gpu_job.py result, danach result_run hier eintragen",
    "not_before": null,
    "failure_class": "provider_queue",
    "queue_cycles": 1,
@@ -1019,7 +1019,7 @@
    "status": "active",
    "attempts": 0,
    "last_error": "run 47593026593 ended failure (step 'Wait for the kernel')",
-   "run_id": "47593026593",
+   "run_id": "47688568337",
    "result": null,
    "reason": null,
    "not_before": null,
@@ -1056,14 +1056,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 1371.5102833333333,
+  "used": 1397.9321818666665,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T18:58:57Z",
+  "checked_at": "2026-12-06T19:27:47Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-06T18:58:57Z",
- "last_heartbeat_commit": "2026-12-06T18:58:57Z",
+ "last_heartbeat": "2026-12-06T19:27:47Z",
+ "last_heartbeat_commit": "2026-12-06T19:27:47Z",
  "last_benchmark": {
   "task": "T-396-conf-qwen2.5-1.5b-q6k",
   "run": "47642931013",
@@ -1074,11 +1074,11 @@
  },
  "model_version": null,
  "checksums": {
-  "queue_sha256": "3e0adbe385bce2d2aca6feab4ac94bc183bdd6d57fc446942e5c78fb43529765",
+  "queue_sha256": "41f208206fe3bedd44c85f940d6eb81be0db59a2580483cba8a45d545a1557cd",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "f64a8c6ef7504fd1f12a8874770858c196c18caf"
+  "code_commit": "c674f4eba57d829d6ec94326d880eba8a9c9ff07"
  },
- "next_task": "T-332-import-t205",
+ "next_task": null,
  "resume": {
   "task": "T-206-lora-reference-0.5b",
   "reason": "claimed",
@@ -1309,23 +1309,32 @@
  ],
  "tasks_blocked": {
   "T-112-selftest-fail": "waits until 2026-12-07T07:50:13Z (locked)",
-  "T-205-lora-reference-0.5b": "disabled: locked for 24 h after its queued kernel was cancelled by hand on 05.12.2026; queued again as T-206"
+  "T-101-ministral-3b": "waits until 2026-12-07T10:18:05Z (locked)",
+  "T-101-qwen3.5-0.8b": "waits until 2026-12-07T10:19:10Z (locked)",
+  "T-101-smollm3-3b": "waits until 2026-12-07T10:20:22Z (locked)",
+  "T-382-spec-decode-qwen2.5-0.5b-q8": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
+  "T-383-spec-decode-qwen2.5-1.5b-q6k": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
+  "T-340-office-qa-qwen2.5-0.5b-q8": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
+  "T-341-office-qa-qwen2.5-1.5b-q6k": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
+  "T-101-bitnet-2b": "waits until 2026-12-07T09:00:27Z (locked)",
+  "T-103-bitnet-2b-next": "disabled: the i2_s file needs bitnet.cpp kernels (measured: T-322, T-328); a repeat in llama-cpp-python cannot differ",
+  "T-101-apertus-8b": "disabled: measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-apertus-8b-next"
  },
  "resources": {
   "kaggle": {
    "available": "yes",
-   "free_min": 428.4897166666667,
-   "checked": "2026-12-06T18:58:57Z"
+   "free_min": 402.0678181333335,
+   "checked": "2026-12-06T19:27:47Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T18:58:57Z"
+   "checked": "2026-12-06T19:27:47Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T18:58:57Z"
+   "checked": "2026-12-06T19:27:47Z"
   }
  },
  "notebooks": [],
@@ -1344,7 +1353,13 @@
   "attempt": 1,
   "claimed_at": "2026-12-06T18:58:57Z",
   "expires_at": "2026-12-06T21:48:57Z",
-  "run_id": null
+  "run_id": "47688568337",
+  "kernel": {
+   "slug": "vyvy-research-420809ab1a",
+   "state": "RUNNING",
+   "checked_at": "2026-12-06T19:27:47Z",
+   "pushed_at": "2026-12-06T19:01:19Z"
+  }
  },
  "champions": {},
  "cloud": {
@@ -1354,7 +1369,7 @@
     "state": "READ",
     "refresh": "2026-12-12T00:00:00",
     "gpu": {
-     "used_min": 1371.5,
+     "used_min": 1397.9,
      "total_min": 1800.0
     },
     "tpu": {
@@ -1387,7 +1402,7 @@
      },
      {
       "ref": "theosmi/vyvy-research-420809ab1a",
-      "state": "FAILED"
+      "state": "RUNNING"
      },
      {
       "ref": "theosmi/vyvy-research-9f79127e68",
@@ -1411,28 +1426,31 @@
      }
     ]
    },
-   "running": [],
+   "running": [
+    "theosmi/vyvy-research-420809ab1a"
+   ],
    "queued": [],
-   "slots_taken": 0,
+   "slots_taken": 1,
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T18:58:57Z"
+   "checked_at": "2026-12-06T19:27:47Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
-    "Collect": 1,
-    "Heartbeat": 1
+    "Heartbeat": 1,
+    "Tests": 1,
+    "Collect": 1
    },
-   "active_total": 3,
-   "checked_at": "2026-12-06T18:58:57Z"
+   "active_total": 4,
+   "checked_at": "2026-12-06T19:27:47Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T18:58:57Z"
+   "checked_at": "2026-12-06T19:27:47Z"
   }
  },
  "active_tpu": null,
@@ -1441,6 +1459,10 @@
    "T-301-micromoe-upcycling": {
     "pushed_at": "2026-12-06T13:05:17Z",
     "first_queued_seen": "2026-12-06T13:31:49Z"
+   },
+   "T-206-lora-reference-0.5b": {
+    "pushed_at": "2026-12-06T19:01:19Z",
+    "first_running_seen": "2026-12-06T19:27:47Z"
    }
   }
  }
