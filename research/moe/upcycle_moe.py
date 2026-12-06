@@ -84,7 +84,7 @@ def eval_loss(model, state, loader, device, loss_fn=None) -> float:
 
 def run_training(model, state, train_data: list[dict], eval_data: list[dict], *, collator, device, epochs: float, batch: int,
                  accum: int, lr: float, router_lr: float, aux: float, seed: int, stop_at: float | None = None,
-                 scaler_on: bool = False, log=print, kd=None, kd_weight: float = 0.0, loss_mode: str = "full", checkpointer=None) -> dict:
+                 scaler_on: bool = False, log=print, kd=None, kd_weight: float = 0.0, loss_mode: str = "full", checkpointer=None, progress_every: int = 50) -> dict:
     """The training loop: AdamW on router and experts, cosine schedule, auxiliary load-balance loss, early stopping on the
     validation loss with the best weights kept. Returns the history; the model ends with its best weights.
     With a checkpointer (research/moe/checkpointing.py) the run saves its complete state every few minutes and resumes from the newest verified checkpoint of the same run."""
@@ -106,6 +106,7 @@ def run_training(model, state, train_data: list[dict], eval_data: list[dict], *,
     history, best, best_loss, bad, stopped = [], None, float("inf"), 0, False
     step = 0
     t_start = time.monotonic()
+    win_t, win_real, win_padded = t_start, 0, 0
     start_epoch, skip, carry, elapsed0, resumed = 0, 0, (0.0, 0.0, 0.0, 0), 0.0, None
     if checkpointer is not None and checkpointer.resume_allowed:
         found = checkpointer.latest()
@@ -150,6 +151,8 @@ def run_training(model, state, train_data: list[dict], eval_data: list[dict], *,
         for i, b in enumerate(loader):
             if i < skip_i:
                 continue  # the batches this epoch had already consumed before the session ended (same shuffle: the generator state was restored)
+            real_tokens, padded_tokens = int(b["attention_mask"].sum()), int(b["input_ids"].numel())
+            win_real, win_padded = win_real + real_tokens, win_padded + padded_tokens
             b = to_device(b, device)
             state.reset()
             state.mask = b["attention_mask"]
@@ -171,6 +174,12 @@ def run_training(model, state, train_data: list[dict], eval_data: list[dict], *,
                 opt.zero_grad(set_to_none=True)
                 sched.step()
                 step += 1
+                if progress_every and step % progress_every == 0:
+                    now = time.monotonic()
+                    span = max(now - win_t, 1e-9)
+                    log(json.dumps({"progress": {"step": step, "of": steps, "epoch": epoch + 1, "train_loss": round(run_loss / max(seen, 1), 5), "real_tokens_per_s": round(win_real / span, 1),
+                                                 "padding_share": round(1 - win_real / max(win_padded, 1), 4), "minutes": round((elapsed0 + now - t_start) / 60, 1)}}), flush=True)
+                    win_t, win_real, win_padded = now, 0, 0
                 if checkpointer is not None and checkpointer.due():
                     snapshot(epoch, i + 1, gen0, (run_loss, run_aux, run_kd, seen))
             if stop_at is not None and time.monotonic() >= stop_at:
@@ -232,6 +241,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--load-4bit", action="store_true", help="frozen base weights in 4 bit (bitsandbytes NF4): the 7B class on one T4; router and experts stay full precision")
     p.add_argument("--smoke", action="store_true", help="a few real optimiser steps first (research/moe/cuda_smoke.py): devices, dtypes, gradients, frozen base, checkpoint, VRAM peak; exit 3 on failure")
     p.add_argument("--grad-checkpointing", action="store_true", help="recompute activations in the backward pass: less VRAM, more time")
+    p.add_argument("--profile-steps", type=int, default=0, help="before the training: time the phases of this many real micro-batches and profile the operators (research/moe/profile_steps.py); nothing is trained")
+    p.add_argument("--progress-every", type=int, default=50, help="a progress line with tokens per second every this many optimiser steps (0 = off)")
     p.add_argument("--checkpoint-dir", type=Path, help="save the complete training state here every few minutes and resume from the newest verified checkpoint of the same run (research/moe/checkpointing.py)")
     p.add_argument("--checkpoint-minutes", type=float, default=8.0, help="minutes between checkpoints (never more often than twenty times the time one save takes)")
     p.add_argument("--no-resume", action="store_true", help="write checkpoints but do not resume from an earlier one")
@@ -308,6 +319,19 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({k: smoke.get(k) for k in ("passed", "checks", "peak_reserved_gb", "calibration", "error", "skipped")}), flush=True)
         if not smoke["passed"]:
             raise SystemExit(3)
+    import profile_steps
+
+    efficiency = {"tokens": profile_steps.token_stats(data)}
+    print(json.dumps({"token_stats": efficiency["tokens"]}), flush=True)
+    if args.profile_steps > 0 and not (smoke and not smoke.get("passed")):
+        try:
+            efficiency["profile"] = profile_steps.profile(model, state, data, collator=collator, device=device, batch=args.batch, loss_fn=lean_loss.LOSSES[args.loss], aux=args.aux, steps=args.profile_steps)
+            print(json.dumps({"profile": {k: v for k, v in efficiency["profile"].items() if k != "top_operators"}}), flush=True)
+            for o in efficiency["profile"]["top_operators"][:8]:
+                print("  ", json.dumps(o), flush=True)
+        except Exception as exc:  # noqa: BLE001  (a profile that fails must not stop the training)
+            efficiency["profile"] = {"error": f"{type(exc).__name__}: {str(exc)[:200]}"}
+            print(json.dumps({"profile_error": efficiency["profile"]["error"]}), flush=True)
     checkpointer = None
     if args.checkpoint_dir is not None:
         import checkpointing
@@ -320,7 +344,7 @@ def main(argv: list[str] | None = None) -> int:
                                                   info={"code_commit": os.environ.get("VYVY_COMMIT"), "device": str(device), "name": args.name})
     result = run_training(model, state, data, eval_data, collator=collator, device=device, epochs=args.epochs, batch=args.batch,
                           accum=args.grad_accum, lr=args.lr, router_lr=args.router_lr, aux=args.aux, seed=args.seed, stop_at=stop_at,
-                          scaler_on=dtype == torch.float16, kd=kd, kd_weight=args.kd_weight if kd else 0.0, loss_mode=args.loss, checkpointer=checkpointer)
+                          scaler_on=dtype == torch.float16, kd=kd, kd_weight=args.kd_weight if kd else 0.0, loss_mode=args.loss, checkpointer=checkpointer, progress_every=args.progress_every)
     model.eval()
     state.clear_stats()
     state.collect = True
@@ -349,7 +373,7 @@ def main(argv: list[str] | None = None) -> int:
         "dev_eval": ({"n": len(dev_rows), "sha256": hashlib.sha256(args.dev_eval.read_bytes()).hexdigest(), "base_accuracy": base_dev,
                       "trained_accuracy": dev_acc, "note": "route decision as the benchmark; the dense base on the same questions; not used to choose anything"}
                      if dev_rows else None),
-        "holdout_lock": "passed", "smoke": smoke, "resume": {"resumed": result.get("resumed"), "checkpoints_written": result.get("checkpoints")},
+        "holdout_lock": "passed", "smoke": smoke, "efficiency": efficiency, "resume": {"resumed": result.get("resumed"), "checkpoints_written": result.get("checkpoints")},
     }
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
