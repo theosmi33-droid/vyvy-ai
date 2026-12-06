@@ -168,6 +168,9 @@ def pick_best(results: list[dict]) -> int:
     return min(range(len(results)), key=key)
 
 
+CANDIDATE_CHUNK = 8
+
+
 def validation_accuracy(model, tok, rows: list[dict], system: str, intents: tuple[str, ...],
                         misses: list | None = None) -> float:
     """Share of validation sentences whose expected intent scores highest after '{"intent": '.
@@ -202,18 +205,22 @@ def validation_accuracy(model, tok, rows: list[dict], system: str, intents: tupl
             ids = torch.tensor([[pad] * (width - len(x)) + x for x in seqs], device=device)
             mask = torch.tensor([[0] * (width - len(x)) + [1] * len(x) for x in seqs], device=device)
             pos = (mask.cumsum(-1) - 1).clamp(min=0)
-            # only the last `keep` positions are scored: ask the head for exactly those (the full [candidates, width, vocab] logits were 6.7 GiB on a T4 for a 0.5B model, 05.12.2026, T-301)
-            try:
-                logits = model(input_ids=ids, attention_mask=mask, position_ids=pos, logits_to_keep=keep).logits[:, -keep:].float()
-            except TypeError:  # a model class without logits_to_keep
-                logits = model(input_ids=ids, attention_mask=mask, position_ids=pos).logits[:, -keep:].float()
-            logp = torch.log_softmax(logits, dim=-1)
             scores = []
-            for j, (x, k) in enumerate(zip(seqs, spans)):
-                total = 0.0
-                for q in range(width - len(x) + k, width):  # padded positions of the candidate tokens
-                    total += logp[j, (q - 1) - (width - keep), ids[j, q]].item()
-                scores.append(total)
+            # the candidates go through the model in chunks: one forward over all of them at once holds every candidate's activations together (a 7B in 4 bit on a T4 is the tight case)
+            for lo in range(0, len(seqs), CANDIDATE_CHUNK):
+                sl = slice(lo, lo + CANDIDATE_CHUNK)
+                # only the last `keep` positions are scored: ask the head for exactly those (the full [candidates, width, vocab] logits were 6.7 GiB on a T4 for a 0.5B model, 05.12.2026, T-301)
+                try:
+                    logits = model(input_ids=ids[sl], attention_mask=mask[sl], position_ids=pos[sl], logits_to_keep=keep).logits[:, -keep:].float()
+                except TypeError:  # a model class without logits_to_keep
+                    logits = model(input_ids=ids[sl], attention_mask=mask[sl], position_ids=pos[sl]).logits[:, -keep:].float()
+                logp = torch.log_softmax(logits, dim=-1)
+                for j in range(lo, min(lo + CANDIDATE_CHUNK, len(seqs))):
+                    x, k = seqs[j], spans[j]
+                    total = 0.0
+                    for q in range(width - len(x) + k, width):  # padded positions of the candidate tokens
+                        total += logp[j - lo, (q - 1) - (width - keep), ids[j, q]].item()
+                    scores.append(total)
             best = max(range(len(cands)), key=lambda j: scores[j])
             expected = json.loads(r["answer"])["intent"]
             correct += intents[best] == expected

@@ -122,7 +122,7 @@ def test_the_validation_asks_the_head_only_for_the_scored_positions_and_research
     from pathlib import Path
 
     src = (Path(__file__).resolve().parents[1] / "training" / "train_lora.py").read_text(encoding="utf-8")
-    assert "logits_to_keep=keep" in src
+    assert "logits_to_keep=keep" in src and "CANDIDATE_CHUNK" in src  # the candidates also go through the model in chunks (the 4-bit 7B of T-360 is the tight case)
     assert "base_revisions.json" in src
     import json
 
