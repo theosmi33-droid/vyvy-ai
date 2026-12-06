@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 198,
+ "rev": 199,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -25,7 +25,7 @@
   "attempt": 1,
   "claimed_at": "2026-12-06T21:07:38Z",
   "expires_at": "2026-12-06T23:27:38Z",
-  "run_id": null
+  "run_id": "47701940800"
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
@@ -197,14 +197,14 @@
    "provider_queue": true
   },
   "T-302-sequence-distillation": {
-   "status": "active",
-   "attempts": 0,
-   "last_error": "run 47571201366 ended failure (step 'Wait for the kernel')",
+   "status": "retry",
+   "attempts": 1,
+   "last_error": "run 47701888153 ended failure (step 'Wait for the kernel (a short while; a kernel that is still queued or running is handed over to the controller)': Process completed with exit code 1.)",
    "run_id": "47701888153",
    "result": null,
-   "reason": null,
-   "not_before": null,
-   "failure_class": null
+   "reason": "retry after 10 min: run 47701888153 ended failure (step 'Wait for the kernel (a short while; a kernel that is still queued or running is handed over to the controller)': Process completed with exit code 1.)",
+   "not_before": "2026-12-06T21:43:19Z",
+   "failure_class": "step_failed"
   },
   "T-202-rslora-1.5b": {
    "status": "blocked",
@@ -304,14 +304,14 @@
    "not_before": null
   },
   "T-205-lora-reference-0.5b": {
-   "status": "locked",
-   "attempts": 2,
+   "status": "pending",
+   "attempts": 0,
    "last_error": "run 47517571238 ended failure (step 'Wait for the kernel')",
    "run_id": "47517571238",
    "result": null,
    "reason": "disabled: locked for 24 h after its queued kernel was cancelled by hand on 05.12.2026; queued again as T-206",
-   "not_before": "2026-12-06T12:55:26Z",
-   "failure_class": "step_failed"
+   "not_before": null,
+   "failure_class": null
   },
   "T-306-micromoe-full-0.5b": {
    "status": "pending",
@@ -1024,12 +1024,12 @@
    "failure_class": null
   },
   "T-206-lora-reference-0.5b": {
-   "status": "retry",
+   "status": "active",
    "attempts": 1,
    "last_error": "run 47688568337 ended failure (step 'Wait for the kernel': kernel vyvy-research-420809ab1a ended CANCELLED at the provider)",
    "run_id": "47688568337",
    "result": null,
-   "reason": "waits until 2026-12-06T21:17:05Z (retry)",
+   "reason": null,
    "not_before": "2026-12-06T21:17:05Z",
    "failure_class": "step_failed"
   },
@@ -1083,7 +1083,7 @@
    "status": "active",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
+   "run_id": "47701940800",
    "result": null,
    "reason": null,
    "not_before": null
@@ -1102,12 +1102,12 @@
   "total": 1800.0,
   "used": 1491.7204666666667,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T21:07:38Z",
+  "checked_at": "2026-12-06T21:33:19Z",
   "loop_open": true,
-  "reserved": 120
+  "reserved": 90
  },
- "last_heartbeat": "2026-12-06T21:07:38Z",
- "last_heartbeat_commit": "2026-12-06T21:07:38Z",
+ "last_heartbeat": "2026-12-06T21:33:19Z",
+ "last_heartbeat_commit": "2026-12-06T21:33:19Z",
  "last_benchmark": {
   "task": "T-396-conf-qwen2.5-1.5b-q6k",
   "run": "47642931013",
@@ -1118,23 +1118,23 @@
  },
  "model_version": null,
  "checksums": {
-  "queue_sha256": "db78b645250bcf9771f1a69a37a79333191df8ee20ede8b8ec6dad8a38ddd682",
+  "queue_sha256": "d5d91605a8c70b1180754f65e5c70c918baccf3edbed493098ab7370da75a920",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "1136888156248fb3d3bfc4984e57eeee804610ed"
+  "code_commit": "0b5e2b2842c78183dca69128b8da6a7942366ed8"
  },
- "next_task": "T-206-lora-reference-0.5b",
+ "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-430-bonsai2-2b-q2-0",
+  "task": "T-206-lora-reference-0.5b",
   "reason": "claimed",
-  "at": "2026-12-06T21:07:38Z"
+  "at": "2026-12-06T21:33:19Z"
  },
  "last_error": {
-  "task": "T-206-lora-reference-0.5b",
-  "error": "run 47688568337 ended failure (step 'Wait for the kernel': kernel vyvy-research-420809ab1a ended CANCELLED at the provider)",
+  "task": "T-302-sequence-distillation",
+  "error": "run 47701888153 ended failure (step 'Wait for the kernel (a short while; a kernel that is still queued or running is handed over to the controller)': Process completed with exit code 1.)",
   "class": "step_failed",
-  "at": "2026-12-06T21:07:05Z"
+  "at": "2026-12-06T21:33:19Z"
  },
- "retries_total": 57,
+ "retries_total": 58,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -1351,29 +1351,22 @@
    "new": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m"
   }
  ],
- "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-07T07:50:13Z (locked)",
-  "T-101-ministral-3b": "waits until 2026-12-07T10:18:05Z (locked)",
-  "T-101-qwen3.5-0.8b": "waits until 2026-12-07T10:19:10Z (locked)",
-  "T-101-smollm3-3b": "waits until 2026-12-07T10:20:22Z (locked)",
-  "T-382-spec-decode-qwen2.5-0.5b-q8": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
-  "T-383-spec-decode-qwen2.5-1.5b-q6k": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385"
- },
+ "tasks_blocked": {},
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 308.27953333333335,
-   "checked": "2026-12-06T21:07:38Z"
+   "checked": "2026-12-06T21:33:19Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T21:07:38Z"
+   "checked": "2026-12-06T21:33:19Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T21:07:38Z"
+   "checked": "2026-12-06T21:33:19Z"
   }
  },
  "notebooks": [],
@@ -1386,13 +1379,13 @@
   "reason": "every intent has at least 30 training lines"
  },
  "active_gpu": {
-  "task": "T-302-sequence-distillation",
-  "lease": "75d5997c4f82",
+  "task": "T-206-lora-reference-0.5b",
+  "lease": "2bdf5b34e127",
   "kind": "gpu_train",
-  "attempt": 1,
-  "claimed_at": "2026-12-06T21:07:05Z",
-  "expires_at": "2026-12-07T01:27:05Z",
-  "run_id": "47701888153"
+  "attempt": 2,
+  "claimed_at": "2026-12-06T21:33:19Z",
+  "expires_at": "2026-12-07T00:23:19Z",
+  "run_id": null
  },
  "champions": {},
  "cloud": {
@@ -1443,7 +1436,7 @@
      },
      {
       "ref": "theosmi/vyvy-research-525e892179",
-      "state": "FAILED"
+      "state": "CANCELLED"
      },
      {
       "ref": "theosmi/vyvy-research-9f4ffd53c9",
@@ -1465,23 +1458,23 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T21:07:38Z"
+   "checked_at": "2026-12-06T21:33:19Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
-    "research-gpu": 1,
     "Collect": 1,
+    "research-worker": 1,
     "Heartbeat": 1
    },
    "active_total": 4,
-   "checked_at": "2026-12-06T21:07:38Z"
+   "checked_at": "2026-12-06T21:33:19Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T21:07:38Z"
+   "checked_at": "2026-12-06T21:33:19Z"
   }
  },
  "active_tpu": null,
