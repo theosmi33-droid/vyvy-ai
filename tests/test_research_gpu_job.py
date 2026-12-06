@@ -179,7 +179,7 @@ def test_the_result_names_every_artifact_by_checksum_and_keeps_the_log_tail(tmp_
     (tmp_path / "lane2").mkdir()
     (tmp_path / "lane2" / "x.bin").write_bytes(b"lane2")
     (tmp_path / "run.log").write_text("\n".join(f"line {i}" for i in range(100)), encoding="utf-8")
-    rec = gjob.artifact_record(tmp_path)
+    rec = j.artifact_record(tmp_path)
     by_path = {f["path"]: f for f in rec["files"]}
     assert by_path["adapter/w.safetensors"]["sha256"] == hashlib.sha256(b"weights").hexdigest() and by_path["adapter/w.safetensors"]["bytes"] == 7
     assert "lane2/x.bin" in by_path and "run.log" not in by_path
