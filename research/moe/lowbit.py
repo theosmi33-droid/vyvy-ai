@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import math
 
-SCHEMES = ("int8", "int4", "int3", "int2", "ternary", "binary", "billm_like")
+SCHEMES = ("int8", "int4", "int3", "int2", "ternary", "binary", "billm_like", "int3_had", "int2_had", "ternary_had", "binary_had")
 SCALE_BITS = 16  # one float16 scale per group
 LOG2_3 = math.log2(3)
 
@@ -36,7 +36,8 @@ def _groups(w, group: int):
 
 
 def effective_bits(scheme: str, n: int, *, group: int = 64, salient_share: float = 0.1) -> float:
-    """Bits per weight of a tensor with n weights, scales and masks included."""
+    """Bits per weight of a tensor with n weights, scales and masks included. A rotated scheme (`_had`) stores the same bits as its base: the rotation is fixed, not stored."""
+    scheme = scheme.removesuffix("_had")
     g = max(1, min(group, n))
     scales = SCALE_BITS / g
     if scheme.startswith("int"):
@@ -53,10 +54,39 @@ def effective_bits(scheme: str, n: int, *, group: int = 64, salient_share: float
     raise ValueError(f"unknown scheme {scheme}")
 
 
-def fake_quant(w, scheme: str, *, group: int = 64, salient_share: float = 0.1):
-    """w quantised and dequantised (same shape and dtype), the same weights a low-bit kernel would compute with."""
+def hadamard(n: int):
+    """The orthonormal Walsh-Hadamard matrix of order n (a power of two): symmetric, so it is its own inverse."""
     import torch
 
+    if n < 1 or n & (n - 1):
+        raise ValueError("the order must be a power of two")
+    h = torch.ones(1, 1)
+    while h.shape[0] < n:
+        h = torch.cat([torch.cat([h, h], 1), torch.cat([h, -h], 1)], 0)
+    return h / math.sqrt(n)
+
+
+def rotate_blocks(x, block: int):
+    """Every consecutive block of `block` entries of the last dimension multiplied by the Hadamard matrix."""
+    shape = x.shape
+    return (x.float().reshape(-1, block) @ hadamard(block)).reshape(shape)
+
+
+def fake_quant(w, scheme: str, *, group: int = 64, salient_share: float = 0.1):
+    """w quantised and dequantised (same shape and dtype), the same weights a low-bit kernel would compute with.
+
+    `<scheme>_had` follows the idea of Bonsai 2 (Prism ML model card, 06.12.2026): the weights are rotated in blocks by a Hadamard matrix along the INPUT dimension (the last
+    dimension of an [out, in] matrix) before rounding, which spreads outliers over the block; the kernel then applies the same rotation to the activations (a fast transform,
+    n log n additions per block, not counted in the bits). The result here is rotated back, so it can be compared in the original basis. A tensor whose last dimension is no
+    multiple of the block (the rank-16 expert factors) is rounded without rotation."""
+    import torch
+
+    if scheme.endswith("_had"):
+        base = scheme.removesuffix("_had")
+        if w.dim() < 2 or w.shape[-1] % group or group & (group - 1):
+            return fake_quant(w, base, group=group, salient_share=salient_share)
+        rotated = rotate_blocks(w, group)
+        return rotate_blocks(fake_quant(rotated, base, group=group, salient_share=salient_share), group).to(w.dtype)
     if scheme == "fp16":
         return w.detach().clone()
     if scheme == "billm_like":
