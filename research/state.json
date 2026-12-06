@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 154,
+ "rev": 155,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-101-ministral-3b",
-  "lease": "a76f7cba103d",
+  "task": "T-101-qwen3.5-0.8b",
+  "lease": "010245df57fc",
   "kind": "cpu_bench",
   "attempt": 5,
-  "claimed_at": "2026-12-06T10:17:04Z",
-  "expires_at": "2026-12-06T12:37:04Z",
+  "claimed_at": "2026-12-06T10:18:05Z",
+  "expires_at": "2026-12-06T12:38:05Z",
   "run_id": null
  },
  "tasks": {
@@ -116,22 +116,22 @@
    "not_before": null
   },
   "T-101-ministral-3b": {
-   "status": "active",
-   "attempts": 4,
-   "last_error": "run 47504782316 ended failure (step 'Measure every file on this runner, one after the other')",
-   "run_id": "47504782316",
+   "status": "locked",
+   "attempts": 5,
+   "last_error": "run 47637640854 ended failure (step 'Measure every file on this runner, one after the other': Process completed with exit code 1.)",
+   "run_id": "47637640854",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-06T09:33:25Z",
+   "reason": "waits until 2026-12-07T10:18:05Z (locked)",
+   "not_before": "2026-12-07T10:18:05Z",
    "failure_class": "step_failed"
   },
   "T-101-qwen3.5-0.8b": {
-   "status": "locked",
+   "status": "active",
    "attempts": 4,
    "last_error": "run 47505287983 ended failure (step 'Measure every file on this runner, one after the other')",
    "run_id": "47505287983",
    "result": null,
-   "reason": "waits until 2026-12-06T09:39:11Z (locked)",
+   "reason": null,
    "not_before": "2026-12-06T09:39:11Z",
    "failure_class": "step_failed"
   },
@@ -1036,12 +1036,12 @@
   "total": 1800.0,
   "used": 1371.5102833333333,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T10:17:04Z",
+  "checked_at": "2026-12-06T10:18:05Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-06T10:17:04Z",
- "last_heartbeat_commit": "2026-12-06T10:17:04Z",
+ "last_heartbeat": "2026-12-06T10:18:05Z",
+ "last_heartbeat_commit": "2026-12-06T10:18:05Z",
  "last_benchmark": {
   "task": "T-385-spec-decode-qwen2.5-1.5b-q6k",
   "run": "47519358112",
@@ -1054,21 +1054,21 @@
  "checksums": {
   "queue_sha256": "799d63317d86242932bf276815c392b769d4ae6ba1531c92f76aa9b84c9d6ff0",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "437e3c63bca7b68fd2d5eb1d8c4766c41bc8ae33"
+  "code_commit": "5c14500ae6fdd7f83e0cae7318ddd7a9a2d9f015"
  },
  "next_task": "T-332-import-t205",
  "resume": {
-  "task": "T-101-ministral-3b",
+  "task": "T-101-qwen3.5-0.8b",
   "reason": "claimed",
-  "at": "2026-12-06T10:17:04Z"
+  "at": "2026-12-06T10:18:05Z"
  },
  "last_error": {
-  "task": "T-201-lora-reference-1.5b",
-  "error": "run 47624827300 ended failure (step 'Wait for the kernel')",
+  "task": "T-101-ministral-3b",
+  "error": "run 47637640854 ended failure (step 'Measure every file on this runner, one after the other': Process completed with exit code 1.)",
   "class": "step_failed",
-  "at": "2026-12-06T09:01:09Z"
+  "at": "2026-12-06T10:18:05Z"
  },
- "retries_total": 52,
+ "retries_total": 53,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -1225,6 +1225,12 @@
    "at": "2026-12-06T09:00:27Z",
    "need": "look at the failure of T-101-bitnet-2b: run 47630724790 ended failure (step 'Measure every file on this runner, one after the other')",
    "state": "open"
+  },
+  {
+   "task": "T-101-ministral-3b",
+   "at": "2026-12-06T10:18:05Z",
+   "need": "look at the failure of T-101-ministral-3b: run 47637640854 ended failure (step 'Measure every file on this runner, one after the other': Process completed with exit code 1.)",
+   "state": "open"
   }
  ],
  "history": [
@@ -1268,23 +1274,24 @@
   }
  ],
  "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-07T07:50:13Z (locked)"
+  "T-112-selftest-fail": "waits until 2026-12-07T07:50:13Z (locked)",
+  "T-101-ministral-3b": "waits until 2026-12-07T10:18:05Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 428.4897166666667,
-   "checked": "2026-12-06T10:17:04Z"
+   "checked": "2026-12-06T10:18:05Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T10:17:04Z"
+   "checked": "2026-12-06T10:18:05Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T10:17:04Z"
+   "checked": "2026-12-06T10:18:05Z"
   }
  },
  "notebooks": [],
@@ -1378,24 +1385,25 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T10:17:04Z"
+   "checked_at": "2026-12-06T10:18:05Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
+    "Tests": 2,
+    "Train": 1,
     "Research": 1,
-    "Tests": 1,
     "Collect": 1,
     "research-gpu": 1,
     "Heartbeat": 1
    },
-   "active_total": 5,
-   "checked_at": "2026-12-06T10:17:04Z"
+   "active_total": 7,
+   "checked_at": "2026-12-06T10:18:05Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T10:17:04Z"
+   "checked_at": "2026-12-06T10:18:05Z"
   }
  },
  "active_tpu": null
