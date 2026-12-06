@@ -1,31 +1,31 @@
 {
  "schema": 1,
- "rev": 207,
+ "rev": 208,
  "mode": "auto",
  "champion": {
-  "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
-  "exp": "EXP-101",
-  "run": "47327565406",
-  "measured_at": "2026-12-04T11:51:15Z",
-  "accuracy": 0.8107,
-  "n": 280,
-  "correct": 227,
-  "size_mb": 2047.1,
-  "peak_gb": 3.67,
-  "data_sha256": "2b7879e607ca079e884912949400de9c14d73baeeef6b6525130d06bae423d92",
-  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "label": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
+  "exp": "EXP-102",
+  "run": "47310529752",
+  "measured_at": "2026-12-04T10:04:46Z",
+  "accuracy": 0.8163,
+  "n": 245,
+  "correct": 200,
+  "size_mb": 1868.5,
+  "peak_gb": 2.14,
+  "data_sha256": "5c81acc12c2d0fc78f5777b339cb9356f8c74796d89ea1a32484abd9dd50190f",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
   "runtime": "next",
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
  "active": {
-  "task": "T-430-bonsai2-2b-q2-0",
-  "lease": "fffa1eebb42f",
+  "task": "T-431-bonsai2-4b-q2-0",
+  "lease": "c27ef517a7a0",
   "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-06T21:07:38Z",
-  "expires_at": "2026-12-06T23:27:38Z",
-  "run_id": "47701940800"
+  "claimed_at": "2026-12-06T23:37:39Z",
+  "expires_at": "2026-12-07T02:17:39Z",
+  "run_id": null
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
@@ -1080,16 +1080,21 @@
    "not_before": null
   },
   "T-430-bonsai2-2b-q2-0": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
    "run_id": "47701940800",
-   "result": null,
+   "result": [
+    "EXP-101_bonsai2-2b-q2_0-ternary-bonsai-2-2b-q2_0_47701940800.json"
+   ],
    "reason": null,
-   "not_before": null
+   "not_before": null,
+   "failure_class": null,
+   "provider_queue": null,
+   "queue_cycles": 0
   },
   "T-431-bonsai2-4b-q2-0": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -1102,31 +1107,31 @@
   "total": 1800.0,
   "used": 1569.8683333333333,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T23:29:57Z",
+  "checked_at": "2026-12-06T23:37:39Z",
   "loop_open": true,
   "reserved": 110
  },
- "last_heartbeat": "2026-12-06T23:29:57Z",
- "last_heartbeat_commit": "2026-12-06T23:29:57Z",
+ "last_heartbeat": "2026-12-06T23:37:39Z",
+ "last_heartbeat_commit": "2026-12-06T23:37:39Z",
  "last_benchmark": {
-  "task": "T-396-conf-qwen2.5-1.5b-q6k",
-  "run": "47642931013",
-  "at": "2026-12-06T11:22:25Z",
+  "task": "T-430-bonsai2-2b-q2-0",
+  "run": "47701940800",
+  "at": "2026-12-06T23:37:39Z",
   "labels": [
-   "v2c-qwen1.5b-next-qwen2.5-1.5b-instruct-q6_k"
+   "bonsai2-2b-q2_0-ternary-bonsai-2-2b-q2_0"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "d5d91605a8c70b1180754f65e5c70c918baccf3edbed493098ab7370da75a920",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "78eb2086595418338e274ccb06db81a87dbe6c82"
+  "code_commit": "5e232ae1a82558b196722e6aff62b53bc7321130"
  },
- "next_task": null,
+ "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-201-lora-reference-1.5b",
+  "task": "T-431-bonsai2-4b-q2-0",
   "reason": "claimed",
-  "at": "2026-12-06T23:28:10Z"
+  "at": "2026-12-06T23:37:39Z"
  },
  "last_error": {
   "task": "T-206-lora-reference-0.5b",
@@ -1355,24 +1360,71 @@
     "is_product_release": false
    },
    "new": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m"
+  },
+  {
+   "event": "champion_replaced",
+   "old": {
+    "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
+    "exp": "EXP-101",
+    "run": "47327565406",
+    "measured_at": "2026-12-04T11:51:15Z",
+    "accuracy": 0.8107,
+    "n": 280,
+    "correct": 227,
+    "size_mb": 2047.1,
+    "peak_gb": 3.67,
+    "data_sha256": "2b7879e607ca079e884912949400de9c14d73baeeef6b6525130d06bae423d92",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "runtime": "next",
+    "llama_cpp_python": "0.3.38",
+    "is_product_release": false
+   },
+   "new": "bonsai2-2b-q2_0-ternary-bonsai-2-2b-q2_0"
+  },
+  {
+   "event": "champion_replaced",
+   "old": {
+    "label": "bonsai2-2b-q2_0-ternary-bonsai-2-2b-q2_0",
+    "exp": "EXP-101",
+    "run": "47701940800",
+    "measured_at": "2026-12-06T23:37:24Z",
+    "accuracy": 0.4245,
+    "n": 245,
+    "correct": 104,
+    "size_mb": 521.4,
+    "peak_gb": 0.72,
+    "data_sha256": "5c81acc12c2d0fc78f5777b339cb9356f8c74796d89ea1a32484abd9dd50190f",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "runtime": "next",
+    "llama_cpp_python": "0.3.38",
+    "is_product_release": false
+   },
+   "new": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs"
   }
  ],
- "tasks_blocked": {},
+ "tasks_blocked": {
+  "T-112-selftest-fail": "waits until 2026-12-07T07:50:13Z (locked)",
+  "T-101-ministral-3b": "waits until 2026-12-07T10:18:05Z (locked)",
+  "T-101-qwen3.5-0.8b": "waits until 2026-12-07T10:19:10Z (locked)",
+  "T-101-smollm3-3b": "waits until 2026-12-07T10:20:22Z (locked)",
+  "T-382-spec-decode-qwen2.5-0.5b-q8": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
+  "T-383-spec-decode-qwen2.5-1.5b-q6k": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385"
+ },
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 230.13166666666666,
-   "checked": "2026-12-06T23:29:57Z"
+   "checked": "2026-12-06T23:37:39Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T23:29:57Z"
+   "checked": "2026-12-06T23:37:39Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T23:29:57Z"
+   "checked": "2026-12-06T23:37:39Z"
   }
  },
  "notebooks": [],
@@ -1430,7 +1482,7 @@
      },
      {
       "ref": "theosmi/vyvy-research-81a40d4ebb",
-      "state": "CANCELLED"
+      "state": "QUEUED"
      },
      {
       "ref": "theosmi/vyvy-research-420809ab1a",
@@ -1459,28 +1511,29 @@
     ]
    },
    "running": [],
-   "queued": [],
-   "slots_taken": 0,
+   "queued": [
+    "theosmi/vyvy-research-81a40d4ebb"
+   ],
+   "slots_taken": 1,
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T23:29:57Z"
+   "checked_at": "2026-12-06T23:37:39Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
     "research-gpu": 1,
-    "Heartbeat": 1,
-    "research-worker": 1
+    "Heartbeat": 1
    },
-   "active_total": 4,
-   "checked_at": "2026-12-06T23:29:57Z"
+   "active_total": 3,
+   "checked_at": "2026-12-06T23:37:39Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T23:29:57Z"
+   "checked_at": "2026-12-06T23:37:39Z"
   }
  },
  "active_tpu": null,
