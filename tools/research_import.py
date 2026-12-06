@@ -76,11 +76,24 @@ def weights_folder(task: str, work: Path) -> Path:
     return work / "lane2" if task.endswith("-lane2") else work
 
 
+REPO_SOURCE = re.compile(r"^repo:(research/artifacts/[A-Za-z0-9._-]+)$")
+
+
 def fetch(kernel: str, folder: Path) -> dict:
-    """`kaggle kernels output`; the answer of the CLI is recorded, the credentials are not (they live in KAGGLE_* of the environment)."""
+    """`kaggle kernels output`; the answer of the CLI is recorded, the credentials are not (they live in KAGGLE_* of the environment).
+    A source "repo:research/artifacts/<name>" is a folder of the checkout instead: the output of a run that was not a Kaggle kernel (an interactive Colab run), kept small in the repository."""
+    folder.mkdir(parents=True, exist_ok=True)
+    held = REPO_SOURCE.match(kernel)
+    if held:
+        import shutil
+
+        source = ROOT / held.group(1)
+        if not source.is_dir():
+            return {"ok": False, "exit": 1, "files": 0, "stderr_tail": f"{held.group(1)} is not in the checkout"}
+        shutil.copytree(source, folder, dirs_exist_ok=True)
+        return {"ok": True, "exit": 0, "files": sum(1 for p in folder.rglob("*") if p.is_file()), "stderr_tail": "", "source": kernel}
     if not re.match(r"^[A-Za-z0-9_-]+/[A-Za-z0-9._-]+$", kernel):
         raise SystemExit("kernel must be owner/slug")
-    folder.mkdir(parents=True, exist_ok=True)
     proc = subprocess.run(["kaggle", "kernels", "output", kernel, "-p", str(folder)], capture_output=True, text=True, timeout=1800)
     files = sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file())
     return {"ok": proc.returncode == 0 and bool(files), "exit": proc.returncode, "files": len(files), "stderr_tail": proc.stderr.strip()[-300:] if proc.returncode else ""}

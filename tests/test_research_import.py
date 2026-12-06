@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
@@ -169,3 +171,16 @@ def test_product_bases_are_pinned_in_models_json_and_a_big_base_is_not_answered_
     assert ri.pinned_revision("Qwen/Qwen2.5-1.5B-Instruct") and ri.pinned_revision("Qwen/Qwen2.5-7B-Instruct") and ri.pinned_revision("x/unknown") is None
     assert ri.verify_base("Qwen/Qwen2.5-7B-Instruct")["ok"] and ri.verify_base("Qwen/Qwen2.5-1.5B-Instruct")["ok"]
     assert ri.too_big_for_cpu("Qwen/Qwen2.5-7B-Instruct") and not ri.too_big_for_cpu("Qwen/Qwen2.5-1.5B-Instruct") and not ri.too_big_for_cpu(None)
+
+
+def test_a_repo_source_copies_the_checked_in_output_of_a_run_that_was_not_a_kaggle_kernel(tmp_path, monkeypatch):
+    src = tmp_path / "research" / "artifacts" / "T-301-x"
+    (src / "micromoe").mkdir(parents=True)
+    (src / "micromoe" / "micromoe.safetensors").write_bytes(b"w")
+    monkeypatch.setattr(ri, "ROOT", tmp_path)
+    got = ri.fetch("repo:research/artifacts/T-301-x", tmp_path / "work")
+    assert got["ok"] and got["files"] == 1 and (tmp_path / "work" / "micromoe" / "micromoe.safetensors").read_bytes() == b"w"
+    assert not ri.fetch("repo:research/artifacts/missing", tmp_path / "w2")["ok"]
+    for bad in ("repo:../etc", "repo:research/artifacts/../x", "repo:other/dir"):
+        with pytest.raises(SystemExit):
+            ri.fetch(bad, tmp_path / "w3")
