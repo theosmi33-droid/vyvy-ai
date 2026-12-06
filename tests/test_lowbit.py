@@ -41,7 +41,6 @@ def test_fewer_bits_mean_more_error_and_the_shape_and_dtype_stay():
         q = lb.fake_quant(w.half(), s)
         assert q.shape == w.shape and q.dtype == torch.float16
     assert torch.equal(lb.fake_quant(w, "fp16"), w)
-    assert set(lb.fake_quant(torch.randn(8, 64), "ternary", group=64).unique().numel() for _ in range(1)) <= {3 * 8 // 8 + 21}  # three levels per group at most: checked below
     q = lb.fake_quant(w, "ternary", group=64).reshape(-1, 64)
     assert all(len(torch.unique(r)) <= 3 for r in q)
     b = lb.fake_quant(w, "binary", group=64).reshape(-1, 64)
