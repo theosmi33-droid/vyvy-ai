@@ -22,7 +22,8 @@ from pathlib import Path
 def extract(result: dict, label: str, run: str, data_sha256: str) -> dict:
     """Compact predictions from a bench.py --json result (its `items`: id, expected, got)."""
     return {"format": "vyvy-predictions-1", "label": label, "run": run, "data_sha256": data_sha256,
-            "items": [{"id": it["id"], "expected": it["expected"], "got": it["got"]} for it in result["items"]]}
+            "items": [{"id": it["id"], "expected": it["expected"], "got": it["got"], **({"confidence": it["confidence"], "intent": it["intent"]} if "confidence" in it else {})}
+                      for it in result["items"]]}
 
 
 def mcnemar_exact(only_a: int, only_b: int) -> float:

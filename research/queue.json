@@ -2193,6 +2193,54 @@
    "note": "dense reference for the MicroMoE runs: same 0.5B, same data, same decision Priority raised on 04.12.2026: the first GPU run is the 0.5B dense reference every MicroMoE result is compared with (small budget, 60 minutes of training), before the 1.5B LoRA family. Since 05.12.2026 a second training runs on the second T4 of the same kernel (lane 2: rsLoRA, same data, same budget): two dense references for the quota of one. The kernel starts lane 2 only when nvidia-smi lists two GPUs. Queued again as T-206: T-205 was locked for 24 hours after its first kernel was cancelled in Kaggle by hand (a research kernel that waited 47 minutes in the provider queue).",
    "fixed_at": "2026-12-06T08:58:53Z",
    "fixed_note": "0.5B base revision now found in research/catalog/base_revisions.json (KeyError in train_lora.py)"
+  },
+  {
+   "id": "T-395-conf-ministral-3b-q4km",
+   "exp": "EXP-101",
+   "priority": 3,
+   "kind": "cpu_bench",
+   "models": [
+    "mistral-ministral"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 120,
+   "params": {
+    "label": "v2c-ministral-3b",
+    "repo": "unsloth/Ministral-3-3B-Instruct-2512-GGUF",
+    "files": [
+     "Ministral-3-3B-Instruct-2512-Q4_K_M.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "next",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "Reliability Lab part 2 (06.12.2026): the same measurement as T-313-v2-ministral-3b-q4km on the same 280 questions, repeated because the benchmark now stores the model's own confidence per question (runner/bench.py); gives the first risk-coverage curve and calibration error for Ministral 3B Q4_K_M. Nothing else changed."
+  },
+  {
+   "id": "T-396-conf-qwen2.5-1.5b-q6k",
+   "exp": "EXP-101",
+   "priority": 3,
+   "kind": "cpu_bench",
+   "models": [
+    "qwen2.5-1.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 120,
+   "params": {
+    "label": "v2c-qwen1.5b-next",
+    "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "files": [
+     "qwen2.5-1.5b-instruct-q6_k.gguf"
+    ],
+    "bench": true,
+    "sample": 0,
+    "threads": 4,
+    "runtime": "next",
+    "data": "data/devset_c2_v2.json"
+   },
+   "note": "Reliability Lab part 2 (06.12.2026): the same measurement as T-315-v2-qwen2.5-1.5b-q6k-next on the same 280 questions, repeated because the benchmark now stores the model's own confidence per question (runner/bench.py); gives the first risk-coverage curve and calibration error for Qwen2.5 1.5B Q6_K. Nothing else changed."
   }
  ]
 }

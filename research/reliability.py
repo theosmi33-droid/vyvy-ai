@@ -8,8 +8,9 @@ Accuracy alone rewards guessing. For a decision with a refusal class (the intent
   unjustified_refusal   a real intent expected, `unknown` given (a task the user asked for is not done)
   missed_refusal        `unknown` expected, a real intent given (an answer invented where none exists: uncertainty that was not recognised)
 
-The stored predictions carry the intent and no confidence value, so what can be measured now is these outcomes; a risk-coverage curve and calibration need the scores per question,
-which the route runs do not store yet. The statistics part answers "how many error-free tests would we need?": an upper confidence bound on the error rate (Clopper-Pearson, exact)
+Predictions stored since 06.12.2026 also carry the model's own confidence and the intent it named (older files do not: they have the outcomes only, never an invented confidence).
+With them the risk-coverage curve (answer only when the confidence is at least t: how many questions are still answered, and how wrong are those) and the calibration (does a
+confidence of 0.9 mean right 90 % of the time: expected calibration error over ten equal-width bins) are measured; both are descriptions of one question set, not a guarantee. The statistics part answers "how many error-free tests would we need?": an upper confidence bound on the error rate (Clopper-Pearson, exact)
 and the number of tests with zero errors that proves a given bound. Zero errors in n tests never proves error-freeness: they bound the rate for the task distribution the tests were
 drawn from, under independence.
 """
@@ -77,6 +78,54 @@ def tests_needed(max_error: float, confidence: float = 0.95) -> int:
     return math.ceil(math.log(1 - confidence) / math.log1p(-max_error))
 
 
+def _scored(items: list[dict]) -> list[tuple[float, bool]]:
+    """(confidence, intent right) of every item that carries a confidence. The named intent is what the model decided; a refusal that is right counts as right."""
+    out = []
+    for it in items:
+        if "confidence" in it and isinstance(it["confidence"], int | float) and not isinstance(it["confidence"], bool):
+            out.append((float(it["confidence"]), it.get("intent", it["got"]) == it["expected"]))
+    return out
+
+
+def risk_coverage(items: list[dict], points: int = 10) -> list[dict]:
+    """The risk-coverage curve: for each threshold t over the observed confidences, the share of all questions still answered (confidence >= t) and the error rate among them.
+    Items without a stored confidence are ignored; fewer than 2 scored items give an empty curve."""
+    scored = _scored(items)
+    n = len(scored)
+    if n < 2:
+        return []
+    ordered = sorted(scored, key=lambda x: -x[0])
+    cuts = sorted({max(1, round(n * (i + 1) / points)) for i in range(points)})
+    out = []
+    for k in cuts:
+        top = ordered[:k]
+        # ties at the threshold stay together: the threshold is the confidence of the last kept item and everything at or above it is answered
+        t = top[-1][0]
+        kept = [x for x in ordered if x[0] >= t]
+        wrong = sum(not r for _, r in kept)
+        out.append({"threshold": round(t, 4), "answered": len(kept), "coverage": round(len(kept) / n, 4), "error_rate": round(wrong / len(kept), 4)})
+    return out
+
+
+def calibration(items: list[dict], bins: int = 10) -> dict | None:
+    """Expected calibration error over equal-width confidence bins and the per-bin table (mean confidence, accuracy, count). None when no item carries a confidence."""
+    scored = _scored(items)
+    if not scored:
+        return None
+    rows = []
+    ece = 0.0
+    for b in range(bins):
+        lo, hi = b / bins, (b + 1) / bins
+        inside = [x for x in scored if (lo <= x[0] < hi) or (b == bins - 1 and x[0] == 1.0)]
+        if not inside:
+            continue
+        conf = sum(c for c, _ in inside) / len(inside)
+        acc = sum(r for _, r in inside) / len(inside)
+        ece += len(inside) / len(scored) * abs(conf - acc)
+        rows.append({"bin": f"{lo:.1f}-{hi:.1f}", "n": len(inside), "mean_confidence": round(conf, 4), "accuracy": round(acc, 4)})
+    return {"n": len(scored), "ece": round(ece, 4), "bins": rows}
+
+
 def load_predictions(folder: Path) -> list[dict]:
     out = []
     for p in sorted(folder.glob("*.json")):
@@ -96,4 +145,11 @@ def table(predictions: list[dict]) -> list[dict]:
         key = (d["label"], d.get("data_sha256"))
         if key not in newest or str(d.get("run")) > str(newest[key].get("run")):
             newest[key] = d
-    return [{"label": d["label"], "sha": d.get("data_sha256"), "run": d.get("run"), **tally(d["items"])} for d in newest.values()]
+    rows = []
+    for d in newest.values():
+        cal, rc = calibration(d["items"]), risk_coverage(d["items"])
+        best = [p for p in rc if p["error_rate"] <= 0.05]
+        rows.append({"label": d["label"], "sha": d.get("data_sha256"), "run": d.get("run"), **tally(d["items"]),
+                     "ece": None if cal is None else cal["ece"],  # None: no confidence stored in this file (unknown, not zero)
+                     "coverage_at_5pct_error": (max(p["coverage"] for p in best) if best else 0.0) if rc else None})
+    return rows

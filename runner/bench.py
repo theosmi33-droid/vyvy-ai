@@ -750,11 +750,14 @@ def run_benchmark(items: list[dict], model: Model, grammar: str, intents: tuple[
         raw, stats = model(system, f'Question: "{item["text"]}"', grammar)
         ms = (clock() - t0) * 1000
         steal = steal_pct(c0, cpu())
-        got = outcome(parse_output(raw, intents, fields), min_confidence)
+        parsed = parse_output(raw, intents, fields)
+        got = outcome(parsed, min_confidence)
         ok = got == item["expected_intent"]
         timed_out = ms > timeout_s * 1000
         rec = {"id": item["id"], "expected": item["expected_intent"], "got": got, "ms": round(ms),
                "timeout": timed_out, **{k: stats.get(k) for k in TIMING_KEYS}}
+        if parsed is not None:  # the model's own confidence and the intent it named, kept for the Reliability Lab (calibration, risk-coverage); `got` may be a low-confidence label
+            rec["confidence"], rec["intent"] = parsed["confidence"], parsed["intent"]
         if rec["prompt_ms"] is not None and rec["gen_ms"] is not None:
             rec["other_ms"] = round(ms - rec["prompt_ms"] - rec["gen_ms"])
         if steal is not None:

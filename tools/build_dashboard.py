@@ -170,11 +170,12 @@ def sections(state: dict, queue: dict, results: list[dict]) -> list[tuple[str, s
         rows_ = sorted(reliability.table(reliability.load_predictions(RESEARCH / "predictions")), key=lambda r: (str(r["sha"]), r["error_rate_among_answered"] if r["error_rate_among_answered"] is not None else 1))
         for r in rows_:
             rel.append([f"<code>{esc((r['sha'] or '')[:8])}</code>", esc(r["label"]), esc(r["n"]), esc(r["correct"]), esc(r["wrong_answer"]), esc(r["missed_refusal"]), esc(r["justified_refusal"]),
-                        esc(r["unjustified_refusal"]), pct(r["error_rate_among_answered"]), pct(r["error_upper_95"])])
+                        esc(r["unjustified_refusal"]), pct(r["error_rate_among_answered"]), pct(r["error_upper_95"]),
+                        "nicht gespeichert" if r.get("ece") is None else pct(r["ece"]), "nicht gespeichert" if r.get("coverage_at_5pct_error") is None else pct(r["coverage_at_5pct_error"])])
     except Exception as exc:  # noqa: BLE001  (a report never stops the controller)
-        rel = [[esc(f"nicht erzeugt: {type(exc).__name__}"), "", "", "", "", "", "", "", "", ""]]
-    out.append(("Zuverlässigkeit der Entscheidung: Fehler, Verweigerungen, Reichweite des Belegs", "Je Frage ein Ausgang. Falsch beantwortet und erfundene Antwort (kein Aufgabenfall erkannt) zählen als Fehler unter den beantworteten; unberechtigte Verweigerungen sind Aufgaben, die nicht erledigt wurden. Die obere Grenze ist das einseitige exakte 95-%-Konfidenzintervall der Fehlerrate unter den beantworteten Fragen, für die Aufgabenverteilung dieser Menge und unter Unabhängigkeit; sie belegt keine Fehlerfreiheit. Vertrauenswerte je Frage werden nicht gespeichert, deshalb gibt es noch keine Kalibrierung.",
-                table(["Menge", "Modell", "Fragen", "Richtig", "Falsch", "Erfunden", "Berechtigt verweigert", "Unberechtigt verweigert", "Fehlerrate (beantwortet)", "Obere Grenze 95 %"], rel, {2, 3, 4, 5, 6, 7, 8, 9})))
+        rel = [[esc(f"nicht erzeugt: {type(exc).__name__}"), "", "", "", "", "", "", "", "", "", "", ""]]
+    out.append(("Zuverlässigkeit der Entscheidung: Fehler, Verweigerungen, Reichweite des Belegs", "Je Frage ein Ausgang. Falsch beantwortet und erfundene Antwort (kein Aufgabenfall erkannt) zählen als Fehler unter den beantworteten; unberechtigte Verweigerungen sind Aufgaben, die nicht erledigt wurden. Die obere Grenze ist das einseitige exakte 95-%-Konfidenzintervall der Fehlerrate unter den beantworteten Fragen, für die Aufgabenverteilung dieser Menge und unter Unabhängigkeit; sie belegt keine Fehlerfreiheit. Kalibrierungsfehler (ECE) und Abdeckung bei höchstens 5 % Fehlern stehen nur dort, wo der Lauf das Vertrauen des Modells je Frage gespeichert hat (seit 06.12.2026); ältere Läufe zeigen „nicht gespeichert“, nie einen erfundenen Wert.",
+                table(["Menge", "Modell", "Fragen", "Richtig", "Falsch", "Erfunden", "Berechtigt verweigert", "Unberechtigt verweigert", "Fehlerrate (beantwortet)", "Obere Grenze 95 %", "Kalibrierungsfehler", "Abdeckung bei ≤ 5 % Fehler"], rel, {2, 3, 4, 5, 6, 7, 8, 9, 10, 11})))
     voc = []
     for r in latest(results, "vocab_prune"):
         v = r["vocab_prune"]
