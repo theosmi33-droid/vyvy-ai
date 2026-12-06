@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 150,
+ "rev": 151,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -18,15 +18,7 @@
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
- "active": {
-  "task": "T-101-bitnet-2b",
-  "lease": "576f6110f503",
-  "kind": "cpu_bench",
-  "attempt": 3,
-  "claimed_at": "2026-12-06T08:59:30Z",
-  "expires_at": "2026-12-06T11:19:30Z",
-  "run_id": null
- },
+ "active": null,
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "completed",
@@ -165,13 +157,13 @@
    "not_before": null
   },
   "T-101-bitnet-2b": {
-   "status": "active",
-   "attempts": 2,
-   "last_error": "run 47496400262 ended failure (step 'Measure every file on this runner, one after the other')",
-   "run_id": "47496400262",
+   "status": "locked",
+   "attempts": 3,
+   "last_error": "run 47630724790 ended failure (step 'Measure every file on this runner, one after the other')",
+   "run_id": "47630724790",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-06T07:55:24Z",
+   "reason": "waits until 2026-12-07T09:00:27Z (locked)",
+   "not_before": "2026-12-07T09:00:27Z",
    "failure_class": "step_failed"
   },
   "T-101-apertus-8b": {
@@ -1036,12 +1028,12 @@
   "total": 1800.0,
   "used": 1371.5102833333333,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T08:59:30Z",
+  "checked_at": "2026-12-06T09:00:27Z",
   "loop_open": true,
   "reserved": 110
  },
- "last_heartbeat": "2026-12-06T08:59:30Z",
- "last_heartbeat_commit": "2026-12-06T08:59:30Z",
+ "last_heartbeat": "2026-12-06T09:00:27Z",
+ "last_heartbeat_commit": "2026-12-06T09:00:27Z",
  "last_benchmark": {
   "task": "T-385-spec-decode-qwen2.5-1.5b-q6k",
   "run": "47519358112",
@@ -1054,21 +1046,21 @@
  "checksums": {
   "queue_sha256": "799d63317d86242932bf276815c392b769d4ae6ba1531c92f76aa9b84c9d6ff0",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "e255cd73dceb07e72c865f1ea262f108457297d0"
+  "code_commit": "daa3c931166bcf2db11d3536ded441128491f15b"
  },
- "next_task": "T-332-import-t205",
+ "next_task": null,
  "resume": {
   "task": "T-101-bitnet-2b",
   "reason": "claimed",
   "at": "2026-12-06T08:59:30Z"
  },
  "last_error": {
-  "task": "T-112-selftest-fail",
-  "error": "run 47624779858 ended failure (step 'Self-test')",
+  "task": "T-101-bitnet-2b",
+  "error": "run 47630724790 ended failure (step 'Measure every file on this runner, one after the other')",
   "class": "step_failed",
-  "at": "2026-12-06T07:50:13Z"
+  "at": "2026-12-06T09:00:27Z"
  },
- "retries_total": 50,
+ "retries_total": 51,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -1219,6 +1211,12 @@
    "at": "2026-12-06T07:50:13Z",
    "need": "look at the failure of T-112-selftest-fail: run 47624779858 ended failure (step 'Self-test')",
    "state": "open"
+  },
+  {
+   "task": "T-101-bitnet-2b",
+   "at": "2026-12-06T09:00:27Z",
+   "need": "look at the failure of T-101-bitnet-2b: run 47630724790 ended failure (step 'Measure every file on this runner, one after the other')",
+   "state": "open"
   }
  ],
  "history": [
@@ -1269,23 +1267,26 @@
   "T-382-spec-decode-qwen2.5-0.5b-q8": "waits until 2026-12-06T10:18:36Z (locked)",
   "T-383-spec-decode-qwen2.5-1.5b-q6k": "waits until 2026-12-06T10:46:42Z (locked)",
   "T-340-office-qa-qwen2.5-0.5b-q8": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
-  "T-341-office-qa-qwen2.5-1.5b-q6k": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x"
+  "T-341-office-qa-qwen2.5-1.5b-q6k": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
+  "T-101-bitnet-2b": "waits until 2026-12-07T09:00:27Z (locked)",
+  "T-103-bitnet-2b-next": "waits until 2026-12-06T10:51:38Z (locked)",
+  "T-101-apertus-8b": "waits until 2026-12-06T16:41:56Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 428.4897166666667,
-   "checked": "2026-12-06T08:59:30Z"
+   "checked": "2026-12-06T09:00:27Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T08:59:30Z"
+   "checked": "2026-12-06T09:00:27Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T08:59:30Z"
+   "checked": "2026-12-06T09:00:27Z"
   }
  },
  "notebooks": [],
@@ -1343,7 +1344,7 @@
      },
      {
       "ref": "theosmi/vyvy-research-81a40d4ebb",
-      "state": "QUEUED"
+      "state": "CANCELLED"
      },
      {
       "ref": "theosmi/vyvy-research-420809ab1a",
@@ -1372,14 +1373,12 @@
     ]
    },
    "running": [],
-   "queued": [
-    "theosmi/vyvy-research-81a40d4ebb"
-   ],
-   "slots_taken": 1,
+   "queued": [],
+   "slots_taken": 0,
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T08:59:30Z"
+   "checked_at": "2026-12-06T09:00:27Z"
   },
   "github": {
    "state": "READ",
@@ -1392,12 +1391,12 @@
     "Heartbeat": 1
    },
    "active_total": 6,
-   "checked_at": "2026-12-06T08:59:30Z"
+   "checked_at": "2026-12-06T09:00:27Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T08:59:30Z"
+   "checked_at": "2026-12-06T09:00:27Z"
   }
  },
  "active_tpu": null
