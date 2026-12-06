@@ -108,14 +108,24 @@ def test_the_hadamard_matrix_is_orthonormal_and_its_own_inverse():
     assert torch.allclose(lb.rotate_blocks(lb.rotate_blocks(x, 64), 64), x, atol=1e-5)
 
 
-def test_the_rotation_helps_a_weight_with_outliers_and_costs_no_bits():
+def test_the_rotation_costs_no_bits_keeps_shape_and_leaves_gaussian_weights_as_they_are():
     torch.manual_seed(1)
     w = torch.randn(128, 256) * 0.02
-    w[:, ::37] *= 30  # a few outlier input channels, as in transformer weights
     for base in ("ternary", "int2", "binary"):
-        assert lb.relative_error(w, base + "_had") < lb.relative_error(w, base)
+        plain, rotated = lb.relative_error(w, base), lb.relative_error(w, base + "_had")
+        assert rotated == pytest.approx(plain, rel=0.08)  # a rotation of i.i.d. Gaussian weights is i.i.d. Gaussian again
     assert lb.effective_bits("ternary_had", 10 ** 6) == lb.effective_bits("ternary", 10 ** 6)
     q = lb.fake_quant(w.half(), "ternary_had")
     assert q.shape == w.shape and q.dtype == torch.float16
     small = gauss(16, 16)  # the last dimension is no multiple of the block: no rotation, the base rounding
     assert torch.equal(lb.fake_quant(small, "ternary_had"), lb.fake_quant(small, "ternary"))
+
+
+def test_a_weight_with_a_few_huge_channels_is_NOT_rounded_better_by_the_rotation_in_relative_error():
+    """Measured 06.12.2026 (Colab VM): a few input channels 30 times larger carry most of the energy and are met well without rotation (relative error 0.095 for ternary),
+    the rotation spreads them over the block and the ternary error of a Gaussian block (0.188) appears. The error of the weight matrix is therefore no argument for the
+    rotation; whether it helps a real model is decided by the accuracy rows of the low-bit ladder."""
+    torch.manual_seed(1)
+    w = torch.randn(128, 256) * 0.02
+    w[:, ::37] *= 30
+    assert lb.relative_error(w, "ternary_had") > lb.relative_error(w, "ternary")
