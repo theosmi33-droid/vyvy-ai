@@ -20,7 +20,7 @@ Fragen zu ausgedachten Rechnungen mit festgelegter Antwort (research/office_qa.p
 
 ## Zuverlässigkeit der Entscheidung: Fehler, Verweigerungen, Reichweite des Belegs
 
-Je Frage ein Ausgang. Falsch beantwortet und erfundene Antwort (kein Aufgabenfall erkannt) zählen als Fehler unter den beantworteten; unberechtigte Verweigerungen sind Aufgaben, die nicht erledigt wurden. Die obere Grenze ist das einseitige exakte 95-%-Konfidenzintervall der Fehlerrate unter den beantworteten Fragen, für die Aufgabenverteilung dieser Menge und unter Unabhängigkeit; sie belegt keine Fehlerfreiheit. Vertrauenswerte je Frage werden nicht gespeichert, deshalb gibt es noch keine Kalibrierung.
+Je Frage ein Ausgang. Falsch beantwortet und erfundene Antwort (kein Aufgabenfall erkannt) zählen als Fehler unter den beantworteten; unberechtigte Verweigerungen sind Aufgaben, die nicht erledigt wurden. Die obere Grenze ist das einseitige exakte 95-%-Konfidenzintervall der Fehlerrate unter den beantworteten Fragen, für die Aufgabenverteilung dieser Menge und unter Unabhängigkeit; sie belegt keine Fehlerfreiheit. Kalibrierungsfehler (ECE) und Abdeckung bei höchstens 5 % Fehlern stehen nur dort, wo der Lauf das Vertrauen des Modells je Frage gespeichert hat (seit 06.12.2026); ältere Läufe zeigen „nicht gespeichert“, nie einen erfundenen Wert.
 
 ## Vokabular-Beschneidung (VQ4-001)
 
@@ -64,11 +64,11 @@ Wörtlich aus dem Lauf; Fragen aus research/preview/questions_de.json (keine Kun
 
 ## Leerlaufkontrolle
 
-Stand 2026-12-06T10:27:24Z, Heartbeat OK. Gelesen aus dem Zustand des Controllers, nicht aus Kaggle selbst: ein Wert ohne Quelle bleibt „nicht gemessen“. Die Aufteilung in produktive und verlorene GPU-Minuten wird nicht geführt, weil der Zustand keine Minuten je Lauf hält.
+Stand 2026-12-06T11:05:05Z, Heartbeat OK. Gelesen aus dem Zustand des Controllers, nicht aus Kaggle selbst: ein Wert ohne Quelle bleibt „nicht gemessen“. Die Aufteilung in produktive und verlorene GPU-Minuten wird nicht geführt, weil der Zustand keine Minuten je Lauf hält.
 
 ## Controller
 
-Letzter Heartbeat: 2026-12-06T10:27:14Z. Aktiv: keine Aufgabe. Nächste: keine.
+Letzter Heartbeat: 2026-12-06T11:04:53Z. Aktiv: T-395-conf-ministral-3b-q4km. Nächste: T-332-import-t205.
 
 ## Blocker und Sperren
 
