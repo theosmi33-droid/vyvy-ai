@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 153,
+ "rev": 154,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -18,7 +18,15 @@
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
- "active": null,
+ "active": {
+  "task": "T-101-ministral-3b",
+  "lease": "a76f7cba103d",
+  "kind": "cpu_bench",
+  "attempt": 5,
+  "claimed_at": "2026-12-06T10:17:04Z",
+  "expires_at": "2026-12-06T12:37:04Z",
+  "run_id": null
+ },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "completed",
@@ -108,12 +116,12 @@
    "not_before": null
   },
   "T-101-ministral-3b": {
-   "status": "locked",
+   "status": "active",
    "attempts": 4,
    "last_error": "run 47504782316 ended failure (step 'Measure every file on this runner, one after the other')",
    "run_id": "47504782316",
    "result": null,
-   "reason": "waits until 2026-12-06T09:33:25Z (locked)",
+   "reason": null,
    "not_before": "2026-12-06T09:33:25Z",
    "failure_class": "step_failed"
   },
@@ -1028,12 +1036,12 @@
   "total": 1800.0,
   "used": 1371.5102833333333,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T09:01:39Z",
+  "checked_at": "2026-12-06T10:17:04Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-06T09:01:39Z",
- "last_heartbeat_commit": "2026-12-06T09:01:39Z",
+ "last_heartbeat": "2026-12-06T10:17:04Z",
+ "last_heartbeat_commit": "2026-12-06T10:17:04Z",
  "last_benchmark": {
   "task": "T-385-spec-decode-qwen2.5-1.5b-q6k",
   "run": "47519358112",
@@ -1046,13 +1054,13 @@
  "checksums": {
   "queue_sha256": "799d63317d86242932bf276815c392b769d4ae6ba1531c92f76aa9b84c9d6ff0",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "1d4ec1a9a45bae9f3b77077a2f016c6d322cea52"
+  "code_commit": "437e3c63bca7b68fd2d5eb1d8c4766c41bc8ae33"
  },
- "next_task": null,
+ "next_task": "T-332-import-t205",
  "resume": {
-  "task": "T-301-micromoe-upcycling",
+  "task": "T-101-ministral-3b",
   "reason": "claimed",
-  "at": "2026-12-06T09:01:09Z"
+  "at": "2026-12-06T10:17:04Z"
  },
  "last_error": {
   "task": "T-201-lora-reference-1.5b",
@@ -1260,33 +1268,23 @@
   }
  ],
  "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-07T07:50:13Z (locked)",
-  "T-101-ministral-3b": "waits until 2026-12-06T09:33:25Z (locked)",
-  "T-101-qwen3.5-0.8b": "waits until 2026-12-06T09:39:11Z (locked)",
-  "T-101-smollm3-3b": "waits until 2026-12-06T09:54:07Z (locked)",
-  "T-382-spec-decode-qwen2.5-0.5b-q8": "waits until 2026-12-06T10:18:36Z (locked)",
-  "T-383-spec-decode-qwen2.5-1.5b-q6k": "waits until 2026-12-06T10:46:42Z (locked)",
-  "T-340-office-qa-qwen2.5-0.5b-q8": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
-  "T-341-office-qa-qwen2.5-1.5b-q6k": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
-  "T-101-bitnet-2b": "waits until 2026-12-07T09:00:27Z (locked)",
-  "T-103-bitnet-2b-next": "waits until 2026-12-06T10:51:38Z (locked)",
-  "T-101-apertus-8b": "waits until 2026-12-06T16:41:56Z (locked)"
+  "T-112-selftest-fail": "waits until 2026-12-07T07:50:13Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 428.4897166666667,
-   "checked": "2026-12-06T09:01:39Z"
+   "checked": "2026-12-06T10:17:04Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T09:01:39Z"
+   "checked": "2026-12-06T10:17:04Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T09:01:39Z"
+   "checked": "2026-12-06T10:17:04Z"
   }
  },
  "notebooks": [],
@@ -1352,7 +1350,7 @@
      },
      {
       "ref": "theosmi/vyvy-research-9f79127e68",
-      "state": "FAILED"
+      "state": "QUEUED"
      },
      {
       "ref": "theosmi/vyvy-research-525e892179",
@@ -1373,27 +1371,31 @@
     ]
    },
    "running": [],
-   "queued": [],
-   "slots_taken": 0,
+   "queued": [
+    "theosmi/vyvy-research-9f79127e68"
+   ],
+   "slots_taken": 1,
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T09:01:39Z"
+   "checked_at": "2026-12-06T10:17:04Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
-    "research-gpu": 1,
     "Research": 1,
+    "Tests": 1,
+    "Collect": 1,
+    "research-gpu": 1,
     "Heartbeat": 1
    },
-   "active_total": 3,
-   "checked_at": "2026-12-06T09:01:39Z"
+   "active_total": 5,
+   "checked_at": "2026-12-06T10:17:04Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T09:01:39Z"
+   "checked_at": "2026-12-06T10:17:04Z"
   }
  },
  "active_tpu": null
