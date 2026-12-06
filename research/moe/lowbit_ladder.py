@@ -36,8 +36,9 @@ for sub in ("", "runner", "tools", "training", "research/moe"):
 
 import lowbit  # noqa: E402
 
-SCOPE_SCHEMES = {"experts": list(lowbit.SCHEMES), "shared": ["int8", "int4", "int3", "int2", "ternary", "binary"], "mlp": ["int8", "int4", "int3", "int2", "ternary", "binary"],
-                 "attention": ["int8", "int4", "int3", "ternary"], "embed": ["int8", "int4", "int3"], "router": ["int8", "int4"], "linear": ["int8", "int4", "int3", "ternary"],
+SCOPE_SCHEMES = {"experts": list(lowbit.SCHEMES), "shared": ["int8", "int4", "int3", "int2", "ternary", "binary", "int2_had", "ternary_had"],
+                 "mlp": ["int8", "int4", "int3", "int2", "ternary", "binary", "int2_had", "ternary_had", "binary_had"],
+                 "attention": ["int8", "int4", "int3", "ternary"], "embed": ["int8", "int4", "int3"], "router": ["int8", "int4"], "linear": ["int8", "int4", "int3", "ternary", "ternary_had"],
                  "all": ["int4", "int3", "ternary"]}
 GEMQ_OPTIONS = ["int4", "int3", "int2", "ternary", "binary"]
 GEMQ_BUDGETS = [4.0, 3.0, 2.0, 1.5]

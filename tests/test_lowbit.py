@@ -34,7 +34,7 @@ def test_the_effective_bits_count_scales_and_masks():
 
 def test_fewer_bits_mean_more_error_and_the_shape_and_dtype_stay():
     w = gauss(64, 256)
-    err = {s: lb.relative_error(w, s) for s in lb.SCHEMES}
+    err = {s: lb.relative_error(w, s) for s in lb.SCHEMES if not s.endswith("_had")}
     assert err["int8"] < err["int4"] < err["int3"] < err["int2"]
     assert err["ternary"] < err["binary"] and err["billm_like"] < err["binary"]
     for s in lb.SCHEMES:
@@ -96,3 +96,26 @@ def test_every_scope_picks_its_own_tensors():
     assert len(n["all"]) >= len(n["linear"]) + len(n["embed"])
     full, _s, _ = st.attached("full", seed=2, layers="even")
     assert ladder.items_of(full, "shared") == []
+
+
+def test_the_hadamard_matrix_is_orthonormal_and_its_own_inverse():
+    for n in (2, 8, 64):
+        h = lb.hadamard(n)
+        assert torch.allclose(h @ h.T, torch.eye(n), atol=1e-5) and torch.equal(h, h.T)
+    with pytest.raises(ValueError):
+        lb.hadamard(48)
+    x = gauss(4, 128)
+    assert torch.allclose(lb.rotate_blocks(lb.rotate_blocks(x, 64), 64), x, atol=1e-5)
+
+
+def test_the_rotation_helps_a_weight_with_outliers_and_costs_no_bits():
+    torch.manual_seed(1)
+    w = torch.randn(128, 256) * 0.02
+    w[:, ::37] *= 30  # a few outlier input channels, as in transformer weights
+    for base in ("ternary", "int2", "binary"):
+        assert lb.relative_error(w, base + "_had") < lb.relative_error(w, base)
+    assert lb.effective_bits("ternary_had", 10 ** 6) == lb.effective_bits("ternary", 10 ** 6)
+    q = lb.fake_quant(w.half(), "ternary_had")
+    assert q.shape == w.shape and q.dtype == torch.float16
+    small = gauss(16, 16)  # the last dimension is no multiple of the block: no rotation, the base rounding
+    assert torch.equal(lb.fake_quant(small, "ternary_had"), lb.fake_quant(small, "ternary"))
