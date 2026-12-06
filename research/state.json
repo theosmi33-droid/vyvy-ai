@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 178,
+ "rev": 179,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -172,7 +172,7 @@
    "last_error": "run 47543435579 ended failure (step 'Measure every file on this runner, one after the other')",
    "run_id": "47543435579",
    "result": null,
-   "reason": "waits until 2026-12-06T16:41:56Z (locked)",
+   "reason": "disabled: measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-apertus-8b-next",
    "not_before": "2026-12-06T16:41:56Z",
    "failure_class": "step_failed"
   },
@@ -1058,12 +1058,12 @@
   "total": 1800.0,
   "used": 1371.5102833333333,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T16:35:33Z",
+  "checked_at": "2026-12-06T16:51:50Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-06T16:35:33Z",
- "last_heartbeat_commit": "2026-12-06T16:35:33Z",
+ "last_heartbeat": "2026-12-06T16:51:50Z",
+ "last_heartbeat_commit": "2026-12-06T16:51:50Z",
  "last_benchmark": {
   "task": "T-396-conf-qwen2.5-1.5b-q6k",
   "run": "47642931013",
@@ -1076,7 +1076,7 @@
  "checksums": {
   "queue_sha256": "bdb128144da6d6e40f7c4060cdf3eb5245aadf3ae5804af8d18fe8368f359a64",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "b6eba97cd649d89e2fef5a31d1fbda3ac530f9c4"
+  "code_commit": "4bf1e68a108033edbb139a9f8d6f4f119479b9bc"
  },
  "next_task": null,
  "resume": {
@@ -1318,23 +1318,23 @@
   "T-341-office-qa-qwen2.5-1.5b-q6k": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
   "T-101-bitnet-2b": "waits until 2026-12-07T09:00:27Z (locked)",
   "T-103-bitnet-2b-next": "disabled: the i2_s file needs bitnet.cpp kernels (measured: T-322, T-328); a repeat in llama-cpp-python cannot differ",
-  "T-101-apertus-8b": "waits until 2026-12-06T16:41:56Z (locked)"
+  "T-101-apertus-8b": "disabled: measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-apertus-8b-next"
  },
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 428.4897166666667,
-   "checked": "2026-12-06T16:35:33Z"
+   "checked": "2026-12-06T16:51:50Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T16:35:33Z"
+   "checked": "2026-12-06T16:51:50Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T16:35:33Z"
+   "checked": "2026-12-06T16:51:50Z"
   }
  },
  "notebooks": [],
@@ -1357,7 +1357,7 @@
   "kernel": {
    "slug": "vyvy-research-9f79127e68",
    "state": "QUEUED",
-   "checked_at": "2026-12-06T16:35:33Z",
+   "checked_at": "2026-12-06T16:51:50Z",
    "pushed_at": "2026-12-06T13:05:17Z"
   }
  },
@@ -1434,7 +1434,7 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T16:35:33Z"
+   "checked_at": "2026-12-06T16:51:50Z"
   },
   "github": {
    "state": "READ",
@@ -1444,12 +1444,12 @@
     "Heartbeat": 1
    },
    "active_total": 3,
-   "checked_at": "2026-12-06T16:35:33Z"
+   "checked_at": "2026-12-06T16:51:50Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T16:35:33Z"
+   "checked_at": "2026-12-06T16:51:50Z"
   }
  },
  "active_tpu": null,
