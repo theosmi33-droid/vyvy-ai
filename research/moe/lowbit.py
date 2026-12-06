@@ -79,8 +79,9 @@ def fake_quant(w, scheme: str, *, group: int = 64, salient_share: float = 0.1):
     dimension of an [out, in] matrix) before rounding, which spreads outliers over the block; the kernel then applies the same rotation to the activations (a fast transform,
     n log n additions per block, not counted in the bits). The result here is rotated back, so it can be compared in the original basis. A tensor whose last dimension is no
     multiple of the block (the rank-16 expert factors) is rounded without rotation.
-    Measured, not assumed: on a weight with a few huge channels the rotation raises the relative Frobenius error (ternary 0.095 -> 0.188); its value for a real model is a
-    question for the accuracy of the ladder."""
+    Measured on a weight with every 37th input channel 30 times larger (relative error, plain -> rotated): ternary 0.889 -> 0.118, binary 0.915 -> 0.169, int3 0.0402 -> 0.0245,
+    int2 0.0947 -> 0.1883 (worse: its absmax scale already follows the outliers). Whether it helps a real model is a question for the accuracy of the ladder.
+    """
     import torch
 
     if scheme.endswith("_had"):
