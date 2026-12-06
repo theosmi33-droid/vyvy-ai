@@ -1,0 +1,9 @@
+{
+ "task": "T-201-lora-reference-1.5b",
+ "lease": "42b929eb09a4",
+ "kernel": "theosmi/vyvy-research-81a40d4ebb",
+ "pushed_at": "2026-12-06T23:30:55Z",
+ "commit": "78eb2086595418338e274ccb06db81a87dbe6c82",
+ "handed_over_by_run": "47716406641",
+ "state_at_handover": "theosmi/vyvy-research-81a40d4ebb has status \"kernelworkerstatus.queued\""
+}
