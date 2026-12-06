@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 175,
+ "rev": 176,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -1058,12 +1058,12 @@
   "total": 1800.0,
   "used": 1371.5102833333333,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T16:02:11Z",
+  "checked_at": "2026-12-06T16:18:55Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-06T16:02:11Z",
- "last_heartbeat_commit": "2026-12-06T16:02:11Z",
+ "last_heartbeat": "2026-12-06T16:18:55Z",
+ "last_heartbeat_commit": "2026-12-06T16:18:55Z",
  "last_benchmark": {
   "task": "T-396-conf-qwen2.5-1.5b-q6k",
   "run": "47642931013",
@@ -1076,7 +1076,7 @@
  "checksums": {
   "queue_sha256": "bdb128144da6d6e40f7c4060cdf3eb5245aadf3ae5804af8d18fe8368f359a64",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "2de8c01df38b19abbc60e29237c501d755731cf2"
+  "code_commit": "afca6ed9f8c0edbe0e0286ad67ed6f2d81cf78ae"
  },
  "next_task": null,
  "resume": {
@@ -1324,17 +1324,17 @@
   "kaggle": {
    "available": "yes",
    "free_min": 428.4897166666667,
-   "checked": "2026-12-06T16:02:11Z"
+   "checked": "2026-12-06T16:18:55Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T16:02:11Z"
+   "checked": "2026-12-06T16:18:55Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T16:02:11Z"
+   "checked": "2026-12-06T16:18:55Z"
   }
  },
  "notebooks": [],
@@ -1357,7 +1357,7 @@
   "kernel": {
    "slug": "vyvy-research-9f79127e68",
    "state": "QUEUED",
-   "checked_at": "2026-12-06T16:02:11Z",
+   "checked_at": "2026-12-06T16:18:55Z",
    "pushed_at": "2026-12-06T13:05:17Z"
   }
  },
@@ -1434,7 +1434,7 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T16:02:11Z"
+   "checked_at": "2026-12-06T16:18:55Z"
   },
   "github": {
    "state": "READ",
@@ -1444,12 +1444,12 @@
     "Heartbeat": 1
    },
    "active_total": 3,
-   "checked_at": "2026-12-06T16:02:11Z"
+   "checked_at": "2026-12-06T16:18:55Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T16:02:11Z"
+   "checked_at": "2026-12-06T16:18:55Z"
   }
  },
  "active_tpu": null,
