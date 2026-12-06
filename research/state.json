@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 188,
+ "rev": 189,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -1056,14 +1056,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 1397.9321818666665,
+  "used": 1398.45819375,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T19:27:47Z",
+  "checked_at": "2026-12-06T19:28:18Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-06T19:27:47Z",
- "last_heartbeat_commit": "2026-12-06T19:27:47Z",
+ "last_heartbeat": "2026-12-06T19:28:18Z",
+ "last_heartbeat_commit": "2026-12-06T19:28:18Z",
  "last_benchmark": {
   "task": "T-396-conf-qwen2.5-1.5b-q6k",
   "run": "47642931013",
@@ -1323,18 +1323,18 @@
  "resources": {
   "kaggle": {
    "available": "yes",
-   "free_min": 402.0678181333335,
-   "checked": "2026-12-06T19:27:47Z"
+   "free_min": 401.54180625000004,
+   "checked": "2026-12-06T19:28:18Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T19:27:47Z"
+   "checked": "2026-12-06T19:28:18Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T19:27:47Z"
+   "checked": "2026-12-06T19:28:18Z"
   }
  },
  "notebooks": [],
@@ -1357,7 +1357,7 @@
   "kernel": {
    "slug": "vyvy-research-420809ab1a",
    "state": "RUNNING",
-   "checked_at": "2026-12-06T19:27:47Z",
+   "checked_at": "2026-12-06T19:28:18Z",
    "pushed_at": "2026-12-06T19:01:19Z"
   }
  },
@@ -1369,7 +1369,7 @@
     "state": "READ",
     "refresh": "2026-12-12T00:00:00",
     "gpu": {
-     "used_min": 1397.9,
+     "used_min": 1398.5,
      "total_min": 1800.0
     },
     "tpu": {
@@ -1434,7 +1434,7 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T19:27:47Z"
+   "checked_at": "2026-12-06T19:28:18Z"
   },
   "github": {
    "state": "READ",
@@ -1445,12 +1445,12 @@
     "Collect": 1
    },
    "active_total": 4,
-   "checked_at": "2026-12-06T19:27:47Z"
+   "checked_at": "2026-12-06T19:28:18Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T19:27:47Z"
+   "checked_at": "2026-12-06T19:28:18Z"
   }
  },
  "active_tpu": null,
