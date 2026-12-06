@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 152,
+ "rev": 153,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -220,7 +220,7 @@
    "status": "active",
    "attempts": 0,
    "last_error": "run 47570289769 ended failure (step 'Wait for the kernel')",
-   "run_id": "47570289769",
+   "run_id": "47630887480",
    "result": null,
    "reason": null,
    "not_before": null,
@@ -1028,12 +1028,12 @@
   "total": 1800.0,
   "used": 1371.5102833333333,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T09:01:09Z",
+  "checked_at": "2026-12-06T09:01:39Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-06T09:01:09Z",
- "last_heartbeat_commit": "2026-12-06T09:01:09Z",
+ "last_heartbeat": "2026-12-06T09:01:39Z",
+ "last_heartbeat_commit": "2026-12-06T09:01:39Z",
  "last_benchmark": {
   "task": "T-385-spec-decode-qwen2.5-1.5b-q6k",
   "run": "47519358112",
@@ -1048,7 +1048,7 @@
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
   "code_commit": "1d4ec1a9a45bae9f3b77077a2f016c6d322cea52"
  },
- "next_task": "T-332-import-t205",
+ "next_task": null,
  "resume": {
   "task": "T-301-micromoe-upcycling",
   "reason": "claimed",
@@ -1259,22 +1259,34 @@
    "new": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m"
   }
  ],
- "tasks_blocked": {},
+ "tasks_blocked": {
+  "T-112-selftest-fail": "waits until 2026-12-07T07:50:13Z (locked)",
+  "T-101-ministral-3b": "waits until 2026-12-06T09:33:25Z (locked)",
+  "T-101-qwen3.5-0.8b": "waits until 2026-12-06T09:39:11Z (locked)",
+  "T-101-smollm3-3b": "waits until 2026-12-06T09:54:07Z (locked)",
+  "T-382-spec-decode-qwen2.5-0.5b-q8": "waits until 2026-12-06T10:18:36Z (locked)",
+  "T-383-spec-decode-qwen2.5-1.5b-q6k": "waits until 2026-12-06T10:46:42Z (locked)",
+  "T-340-office-qa-qwen2.5-0.5b-q8": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
+  "T-341-office-qa-qwen2.5-1.5b-q6k": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
+  "T-101-bitnet-2b": "waits until 2026-12-07T09:00:27Z (locked)",
+  "T-103-bitnet-2b-next": "waits until 2026-12-06T10:51:38Z (locked)",
+  "T-101-apertus-8b": "waits until 2026-12-06T16:41:56Z (locked)"
+ },
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 428.4897166666667,
-   "checked": "2026-12-06T09:01:09Z"
+   "checked": "2026-12-06T09:01:39Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T09:01:09Z"
+   "checked": "2026-12-06T09:01:39Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T09:01:09Z"
+   "checked": "2026-12-06T09:01:39Z"
   }
  },
  "notebooks": [],
@@ -1293,7 +1305,7 @@
   "attempt": 1,
   "claimed_at": "2026-12-06T09:01:09Z",
   "expires_at": "2026-12-06T11:51:09Z",
-  "run_id": null
+  "run_id": "47630887480"
  },
  "champions": {},
  "cloud": {
@@ -1366,22 +1378,22 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T09:01:09Z"
+   "checked_at": "2026-12-06T09:01:39Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
+    "research-gpu": 1,
     "Research": 1,
-    "Train": 1,
     "Heartbeat": 1
    },
    "active_total": 3,
-   "checked_at": "2026-12-06T09:01:09Z"
+   "checked_at": "2026-12-06T09:01:39Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T09:01:09Z"
+   "checked_at": "2026-12-06T09:01:39Z"
   }
  },
  "active_tpu": null
