@@ -485,9 +485,10 @@
      "accum": 4
     }
    },
-   "note": "decision-level distillation: the unchanged 7B base scores a stratified sample of the training split (40 per intent), the 0.5B MicroMoE follows those scores next to the gold labels; compare with T-301 (same student without the teacher). The 7B teacher's disagreement with the labels is written to the result. Capacity-gap pair (05.12.2026): lane 2 trains the same student with the 1.5B base as teacher, lane 1 with the 7B: does a larger teacher help a 0.5B student, or does a smaller one transfer better (ACL 2025, aclanthology.org/2025.acl-long.1097, not read here beyond its title)? The comparison with the gold-label run T-301 is the third arm.",
+   "note": "decision-level distillation: the unchanged 7B base scores a stratified sample of the training split (40 per intent), the 0.5B MicroMoE follows those scores next to the gold labels; compare with T-301 (same student without the teacher). The 7B teacher's disagreement with the labels is written to the result. Capacity-gap pair (05.12.2026): lane 2 trains the same student with the 1.5B base as teacher, lane 1 with the 7B: does a larger teacher help a 0.5B student, or does a smaller one transfer better (ACL 2025, aclanthology.org/2025.acl-long.1097, not read here beyond its title)? The comparison with the gold-label run T-301 is the third arm. 06.12.2026 21:25 UTC: runs only after T-360 (owner priority P2; Kaggle week 1491.7 of 1800 minutes used, 308 left, T-360 needs about 120 and T-206 about 90 again).",
    "depends_on": [
-    "T-304-micromoe-selftest"
+    "T-304-micromoe-selftest",
+    "T-360-dual-class-pilot"
    ],
    "fixed_at": "2026-12-06T08:58:53Z",
    "fixed_note": "same OOM in validation_accuracy fixed with logits_to_keep"
