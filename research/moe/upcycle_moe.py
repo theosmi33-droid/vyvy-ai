@@ -84,9 +84,10 @@ def eval_loss(model, state, loader, device, loss_fn=None) -> float:
 
 def run_training(model, state, train_data: list[dict], eval_data: list[dict], *, collator, device, epochs: float, batch: int,
                  accum: int, lr: float, router_lr: float, aux: float, seed: int, stop_at: float | None = None,
-                 scaler_on: bool = False, log=print, kd=None, kd_weight: float = 0.0, loss_mode: str = "full") -> dict:
+                 scaler_on: bool = False, log=print, kd=None, kd_weight: float = 0.0, loss_mode: str = "full", checkpointer=None) -> dict:
     """The training loop: AdamW on router and experts, cosine schedule, auxiliary load-balance loss, early stopping on the
-    validation loss with the best weights kept. Returns the history; the model ends with its best weights."""
+    validation loss with the best weights kept. Returns the history; the model ends with its best weights.
+    With a checkpointer (research/moe/checkpointing.py) the run saves its complete state every few minutes and resumes from the newest verified checkpoint of the same run."""
     import torch
     from torch.utils.data import DataLoader
 
@@ -104,11 +105,51 @@ def run_training(model, state, train_data: list[dict], eval_data: list[dict], *,
     scaler = torch.amp.GradScaler("cuda", enabled=scaler_on)
     history, best, best_loss, bad, stopped = [], None, float("inf"), 0, False
     step = 0
-    for epoch in range(math.ceil(epochs)):
+    t_start = time.monotonic()
+    start_epoch, skip, carry, elapsed0, resumed = 0, 0, (0.0, 0.0, 0.0, 0), None
+    if checkpointer is not None and checkpointer.resume_allowed:
+        found = checkpointer.latest()
+        if found is not None:
+            tensors, best_t, st = checkpointer.load(found)
+            with torch.no_grad():
+                for n, p in params.items():
+                    p.copy_(tensors[n].to(device=p.device, dtype=p.dtype))
+            opt.load_state_dict(st["opt"])
+            sched.load_state_dict(st["sched"])
+            scaler.load_state_dict(st["scaler"])
+            history, best_loss, bad, step = st["history"], st["best_loss"], st["bad"], st["step"]
+            best = best_t
+            start_epoch, skip, carry, elapsed0 = st["epoch"], st["i_done"], tuple(st["carry"]), st["elapsed_s"]
+            torch.set_rng_state(st["rng_cpu"])
+            if torch.cuda.is_available() and st.get("rng_cuda"):
+                torch.cuda.set_rng_state_all(st["rng_cuda"])
+            loader.generator.set_state(st["gen_epoch_start"])
+            if stop_at is not None:
+                stop_at -= elapsed0  # the time budget counts the time the earlier sessions already used
+            resumed = {"from": found.name, "step": step, "epoch": start_epoch, "batches_done_in_epoch": skip, "elapsed_s": round(elapsed0, 1)}
+            log(json.dumps({"resumed": resumed}), flush=True)
+
+    def snapshot(epoch_next: int, i_done: int, gen_state, sums: tuple) -> None:
+        st = {"opt": opt.state_dict(), "sched": sched.state_dict(), "scaler": scaler.state_dict(), "history": history, "best_loss": best_loss, "bad": bad, "step": step,
+              "epoch": epoch_next, "i_done": i_done, "carry": list(sums), "elapsed_s": elapsed0 + time.monotonic() - t_start,
+              "rng_cpu": torch.get_rng_state(), "rng_cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else [], "gen_epoch_start": gen_state}
+        folder = checkpointer.save(tensors=params, best=best, state=st, step=step)
+        log(json.dumps({"checkpoint": folder.name, "seconds": round(checkpointer.last_save_s, 2)}), flush=True)
+
+    for epoch in range(start_epoch, math.ceil(epochs)):
         model.train()
-        run_loss = run_aux = run_kd = 0.0
-        seen = 0
+        gen0 = loader.generator.get_state()
+        if resumed and epoch == start_epoch:
+            run_loss, run_aux, run_kd, seen = carry
+            seen = int(seen)
+            skip_i = skip
+        else:
+            run_loss = run_aux = run_kd = 0.0
+            seen = 0
+            skip_i = 0
         for i, b in enumerate(loader):
+            if i < skip_i:
+                continue  # the batches this epoch had already consumed before the session ended (same shuffle: the generator state was restored)
             b = to_device(b, device)
             state.reset()
             state.mask = b["attention_mask"]
@@ -130,6 +171,8 @@ def run_training(model, state, train_data: list[dict], eval_data: list[dict], *,
                 opt.zero_grad(set_to_none=True)
                 sched.step()
                 step += 1
+                if checkpointer is not None and checkpointer.due():
+                    snapshot(epoch, i + 1, gen0, (run_loss, run_aux, run_kd, seen))
             if stop_at is not None and time.monotonic() >= stop_at:
                 stopped = True
                 break
@@ -149,11 +192,14 @@ def run_training(model, state, train_data: list[dict], eval_data: list[dict], *,
             bad += 1
         if stopped or bad >= 1 and eval_loader is not None:
             break
+        if checkpointer is not None and epoch + 1 < math.ceil(epochs):
+            snapshot(epoch + 1, 0, loader.generator.get_state(), (0.0, 0.0, 0.0, 0))
     if best is not None:
         with torch.no_grad():
             for n, p in params.items():
                 p.copy_(best[n].to(p.device))
-    return {"history": history, "best_loss": best_loss, "stopped_at_time": stopped, "steps": step}
+    return {"history": history, "best_loss": best_loss, "stopped_at_time": stopped, "steps": step, "resumed": resumed,
+            "checkpoints": checkpointer.saves if checkpointer is not None else 0}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -186,6 +232,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--load-4bit", action="store_true", help="frozen base weights in 4 bit (bitsandbytes NF4): the 7B class on one T4; router and experts stay full precision")
     p.add_argument("--smoke", action="store_true", help="a few real optimiser steps first (research/moe/cuda_smoke.py): devices, dtypes, gradients, frozen base, checkpoint, VRAM peak; exit 3 on failure")
     p.add_argument("--grad-checkpointing", action="store_true", help="recompute activations in the backward pass: less VRAM, more time")
+    p.add_argument("--checkpoint-dir", type=Path, help="save the complete training state here every few minutes and resume from the newest verified checkpoint of the same run (research/moe/checkpointing.py)")
+    p.add_argument("--checkpoint-minutes", type=float, default=8.0, help="minutes between checkpoints (never more often than twenty times the time one save takes)")
+    p.add_argument("--no-resume", action="store_true", help="write checkpoints but do not resume from an earlier one")
+    p.add_argument("--keep-checkpoints", action="store_true", help="keep the checkpoint folder after a finished run (default: removed, the result is the weights and the manifest)")
     p.add_argument("--dev-eval", type=Path, help="development set; base model and trained model are measured on it, never used for choices")
     args = p.parse_args(argv)
     stop_at = time.monotonic() + args.stop_after * 60 if args.stop_after > 0 else None
@@ -258,9 +308,19 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({k: smoke.get(k) for k in ("passed", "checks", "peak_reserved_gb", "calibration", "error", "skipped")}), flush=True)
         if not smoke["passed"]:
             raise SystemExit(3)
+    checkpointer = None
+    if args.checkpoint_dir is not None:
+        import checkpointing
+
+        train_hash = hashlib.sha256(json.dumps({x.name: hashlib.sha256(x.read_bytes()).hexdigest() for x in [*paths, *([relabel_v2.OUT] if relabel_v2.OUT.exists() else [])]}, sort_keys=True).encode()).hexdigest()
+        identity = {"base": args.base, "base_revision": revision, "kind": args.kind, "experts": args.experts, "topk": args.topk, "rank": args.rank, "layers": args.layers,
+                    "lr": args.lr, "router_lr": args.router_lr, "aux": args.aux, "batch": args.batch, "accum": args.grad_accum, "epochs": args.epochs, "seed": args.seed,
+                    "loss": args.loss, "load_4bit": args.load_4bit, "train_data_sha256": train_hash, "kd": bool(kd)}
+        checkpointer = checkpointing.Checkpointer(args.checkpoint_dir, identity, every_s=args.checkpoint_minutes * 60, resume=not args.no_resume,
+                                                  info={"code_commit": os.environ.get("VYVY_COMMIT"), "device": str(device), "name": args.name})
     result = run_training(model, state, data, eval_data, collator=collator, device=device, epochs=args.epochs, batch=args.batch,
                           accum=args.grad_accum, lr=args.lr, router_lr=args.router_lr, aux=args.aux, seed=args.seed, stop_at=stop_at,
-                          scaler_on=dtype == torch.float16, kd=kd, kd_weight=args.kd_weight if kd else 0.0, loss_mode=args.loss)
+                          scaler_on=dtype == torch.float16, kd=kd, kd_weight=args.kd_weight if kd else 0.0, loss_mode=args.loss, checkpointer=checkpointer)
     model.eval()
     state.clear_stats()
     state.collect = True
@@ -289,11 +349,13 @@ def main(argv: list[str] | None = None) -> int:
         "dev_eval": ({"n": len(dev_rows), "sha256": hashlib.sha256(args.dev_eval.read_bytes()).hexdigest(), "base_accuracy": base_dev,
                       "trained_accuracy": dev_acc, "note": "route decision as the benchmark; the dense base on the same questions; not used to choose anything"}
                      if dev_rows else None),
-        "holdout_lock": "passed", "smoke": smoke,
+        "holdout_lock": "passed", "smoke": smoke, "resume": {"resumed": result.get("resumed"), "checkpoints_written": result.get("checkpoints")},
     }
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: manifest[k] for k in ("variant", "val_accuracy", "parameters", "dev_eval")}, indent=1), flush=True)
+    if checkpointer is not None and not args.keep_checkpoints:
+        checkpointer.clear()  # the weights and the manifest are written: the checkpoints have done their job
     del model
     gc.collect()
     return 0
