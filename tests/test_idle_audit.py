@@ -100,3 +100,15 @@ def test_a_handed_over_kernel_is_named_by_its_provider_state_and_a_complete_one_
     assert gpu(base)["state"] == "WAITING_FOR_ARTIFACT"
     base["active_gpu"]["kernel"]["state"] = "RUNNING"
     assert gpu(base)["state"] == "RUNNING"
+
+
+def test_a_handed_over_kernel_keeps_its_lease_past_the_worker_limit():
+    st = {"last_heartbeat": "2026-12-05T11:50:00Z", "tasks": {}, "resources": {"kaggle": {"available": "yes", "free_min": 500}},
+          "active_gpu": {"task": "T-9", "lease": "a" * 12, "claimed_at": "2026-12-05T01:00:00Z", "expires_at": "2026-12-05T03:50:00Z",
+                         "kernel": {"slug": "vyvy-research-x", "state": "QUEUED"}}}
+    q = {"tasks": [{"id": "T-9", "kind": "gpu_train", "priority": 0}]}
+    gpu = [r for r in idle_audit.audit(st, q, NOW)["resources"] if r["resource"].startswith("Kaggle GPU")][0]
+    assert gpu["state"] == "PROVIDER_QUEUE"
+    del st["active_gpu"]["kernel"]
+    gpu = [r for r in idle_audit.audit(st, q, NOW)["resources"] if r["resource"].startswith("Kaggle GPU")][0]
+    assert gpu["state"] == "STALE_LEASE"

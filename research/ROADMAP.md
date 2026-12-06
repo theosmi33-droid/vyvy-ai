@@ -264,3 +264,10 @@ OLMoE read at the sources (`research/reports/OLMOE.md`): 6.9 B total, 1.3 B acti
 | Seen in the cloud | while T-301 waits at Kaggle the CPU lane runs (`T-101-qwen3.5-0.8b`, run 47637728834); the product loop's new Kaggle run is held by `own_pilots_first` (Train run 47637688341: push step skipped) | runs |
 | Not yet shown | a handed-over kernel followed to COMPLETE and collected; T-301 trained weights; the validation fix on the GPU | next runs |
 | EuroEval / SuperGLEBer | **not integrated**: the documentation pages could not be read by the fetch tool (client-rendered), backends and local-model support are therefore unverified | this session |
+
+
+## 06.12.2026 17:45 UTC – erste Vertrauenswerte, Stand der GPU-Warteschlange
+
+- Gemessen (Cloud-Runner, 280 Fragen, nicht Büro-PC): Ministral 3B Q4_K_M, Läufe 47641882210: 80,7 % Absicht richtig, Fehlerrate unter den Beantworteten 20,5 % (obere Grenze 25,0 %), Kalibrierungsfehler 0,062, Abdeckung bei höchstens 5 % Fehlern 50 %. Qwen2.5 1.5B Q6_K, Lauf 47642931013: 56,1 % richtig, Fehlerrate 45,2 % (obere Grenze 50,4 %), Kalibrierungsfehler 0,200, Abdeckung bei höchstens 5 % Fehlern 0 %. Das Vertrauen des 1.5B taugt nicht zum Aussortieren; beim 3B ist es nutzbar, aber nicht ausreichend. Kein Beleg für Fehlerfreiheit.
+- T-301: Kernel vyvy-research-9f79127e68 (Version vom 06.12. 13:05 UTC) steht bei Kaggle seit rund 4,5 h auf „Queued“, Übergabe läuft wie vorgesehen (Worker beendet, Lease beim Controller). Noch keine eigenen Gewichte.
+- Fehler im Audit behoben: eine Lease über der Workerfrist wurde auch dann „STALE_LEASE“ genannt, wenn ein übergebener Kernel sie hält.

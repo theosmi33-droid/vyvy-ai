@@ -112,7 +112,7 @@ def audit(state: dict, queue: dict, now: dt.datetime | None = None) -> dict:
         if lease:
             age = minutes_since(lease.get("claimed_at"), now)
             expires = parse(lease.get("expires_at"))
-            if expires is not None and now > expires:
+            if expires is not None and now > expires and not (lease.get("kernel") or {}).get("state"):
                 status, why = "STALE_LEASE", f"Lease {lease.get('lease')} ({lease.get('task')}) über die Frist {lease.get('expires_at')}"
             elif (lease.get("kernel") or {}).get("state") == "COMPLETE":
                 status, why = "WAITING_FOR_ARTIFACT", f"{lease.get('task')}: Kernel fertig, der Abhol-Worker hält die Zahlen noch nicht fest (seit {lease['kernel'].get('checked_at')})"
