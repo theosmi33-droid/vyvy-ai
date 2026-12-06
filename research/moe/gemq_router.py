@@ -30,12 +30,12 @@ def only_routers_train(model):
 
 
 def finetune_router(model, state, train: list[dict], held: list[dict], *, collator, device, epochs: float, batch: int, accum: int, lr: float, aux: float, seed: int,
-                    loss_mode: str = "full", stop_at: float | None = None) -> dict:
+                    loss_mode: str = "full", stop_at: float | None = None, scaler_on: bool = False) -> dict:
     import upcycle_moe
 
     with only_routers_train(model):
         return upcycle_moe.run_training(model, state, train, held, collator=collator, device=device, epochs=epochs, batch=batch, accum=accum, lr=lr, router_lr=lr, aux=aux,
-                                        seed=seed, stop_at=stop_at, loss_mode=loss_mode, log=lambda *a, **k: None, progress_every=0)
+                                        seed=seed, stop_at=stop_at, loss_mode=loss_mode, scaler_on=scaler_on, log=lambda *a, **k: None, progress_every=0)
 
 
 def routing_share(model, state, run_pass) -> dict[int, list[float]]:
