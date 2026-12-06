@@ -121,11 +121,14 @@ def test_the_rotation_costs_no_bits_keeps_shape_and_leaves_gaussian_weights_as_t
     assert torch.equal(lb.fake_quant(small, "ternary_had"), lb.fake_quant(small, "ternary"))
 
 
-def test_a_weight_with_a_few_huge_channels_is_NOT_rounded_better_by_the_rotation_in_relative_error():
-    """Measured 06.12.2026 (Colab VM): a few input channels 30 times larger carry most of the energy and are met well without rotation (relative error 0.095 for ternary),
-    the rotation spreads them over the block and the ternary error of a Gaussian block (0.188) appears. The error of the weight matrix is therefore no argument for the
-    rotation; whether it helps a real model is decided by the accuracy rows of the low-bit ladder."""
+def test_the_rotation_rescues_ternary_and_binary_rounding_of_a_weight_with_huge_channels_but_not_int2():
+    """Measured 06.12.2026 on the Colab VM, a weight with every 37th input channel 30 times larger (relative error, plain -> rotated): ternary 0.889 -> 0.118, binary 0.915 -> 0.169,
+    int3 0.0402 -> 0.0245, but int2 0.0947 -> 0.1883 (its absmax scale already follows the outliers). The idea of Bonsai 2 holds for the absmean-scaled ternary and binary
+    rounding on such a weight; whether it holds for the weights of a real model is decided by the accuracy rows of the low-bit ladder."""
     torch.manual_seed(1)
     w = torch.randn(128, 256) * 0.02
     w[:, ::37] *= 30
-    assert lb.relative_error(w, "ternary_had") > lb.relative_error(w, "ternary")
+    for base in ("ternary", "binary", "int3"):
+        assert lb.relative_error(w, base + "_had") < lb.relative_error(w, base)
+    assert lb.relative_error(w, "ternary") > 0.5 and lb.relative_error(w, "ternary_had") < 0.2
+    assert lb.relative_error(w, "int2_had") > lb.relative_error(w, "int2")
