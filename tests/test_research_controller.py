@@ -208,7 +208,7 @@ def test_the_real_queue_is_consistent():
         assert t["kind"] in ("cpu_bench", "cpu_tool", "cpu_selftest", "gpu_selftest", "gpu_train", "cpu_model", "gpu_tpu")
         if t["kind"] == "cpu_model":
             # a step on trained weights names the GPU task whose kernel output it reads, and waits for exactly that task
-            assert t["params"]["tool"] in ("model-import", "model-export", "model-ablate", "model-base")
+            assert t["params"]["tool"] in ("model-import", "model-export", "model-ablate", "model-lowbit", "model-base")
             if t["params"]["tool"] != "model-base":
                 src = t["params"]["source"].removesuffix("-lane2")  # a second lane of a two-GPU kernel is the result of its first lane's task
                 assert src in ids and src in t["depends_on"]

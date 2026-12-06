@@ -48,3 +48,12 @@ def test_the_ablation_tool_stops_with_a_result_file_when_there_is_no_source(tmp_
     code = ra.main(["run", "--task", "T-404-none", "--out", str(tmp_path), "--exp", "EXP-007", "--label", "ab", "--run", "5"])
     doc = json.loads((tmp_path / "EXP-007_ab_5.json").read_text(encoding="utf-8"))
     assert code == 2 and doc["ablation"]["stage"] == "find" and doc["workflow_run"] == "5"
+
+
+def test_the_lowbit_tool_stops_with_a_result_file_when_there_is_no_source(tmp_path, monkeypatch):
+    import research_lowbit as rl
+
+    monkeypatch.setattr(rl.ri, "kernel_of", lambda task: None)
+    code = rl.main(["run", "--task", "T-404-none", "--out", str(tmp_path), "--exp", "EXP-007", "--label", "lb", "--run", "6"])
+    doc = json.loads((tmp_path / "EXP-007_lb_6.json").read_text(encoding="utf-8"))
+    assert code == 2 and doc["lowbit"]["stage"] == "find" and doc["workflow_run"] == "6"

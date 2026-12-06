@@ -2255,6 +2255,48 @@
     "data": "data/devset_c2_v2.json"
    },
    "note": "Reliability Lab part 2 (06.12.2026): the same measurement as T-315-v2-qwen2.5-1.5b-q6k-next on the same 280 questions, repeated because the benchmark now stores the model's own confidence per question (runner/bench.py); gives the first risk-coverage curve and calibration error for Qwen2.5 1.5B Q6_K. Nothing else changed."
+  },
+  {
+   "id": "T-410-lowbit-t301",
+   "exp": "EXP-007",
+   "priority": 1,
+   "kind": "cpu_model",
+   "models": [
+    "qwen2.5-0.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 140,
+   "depends_on": [
+    "T-301-micromoe-upcycling",
+    "T-333-import-t301"
+   ],
+   "params": {
+    "label": "lowbit-micromoe-delta-0.5b",
+    "tool": "model-lowbit",
+    "source": "T-301-micromoe-upcycling"
+   },
+   "note": "how far can the first trained MicroMoE be rounded? 8, 4, 3, 2, ternary (BitNet b1.58) and binary for the experts, the feed-forward weights and all linear weights, effective bits with scales and masks, accuracy with 95 % intervals against 16 bit; plus a GEMQ-style global allocation of bits over all experts (routing share times quantisation error) against the uniform scheme at the same average. Fake quantisation: quality, not speed. Router fine-tuning after quantisation is the next step and is not part of this task."
+  },
+  {
+   "id": "T-411-lowbit-4gb",
+   "exp": "EXP-007",
+   "priority": 1,
+   "kind": "cpu_model",
+   "models": [
+    "qwen2.5-1.5b"
+   ],
+   "max_attempts": 2,
+   "max_minutes": 140,
+   "depends_on": [
+    "T-360-dual-class-pilot",
+    "T-361-import-4gb"
+   ],
+   "params": {
+    "label": "lowbit-vyvy-4gb-pilot",
+    "tool": "model-lowbit",
+    "source": "T-360-dual-class-pilot"
+   },
+   "note": "the same ladder for the Vyvy AI 4GB pilot (1.5B, delta experts); every eighth development question. The 8GB pilot (7B) is not rounded on a hosted runner."
   }
  ]
 }
