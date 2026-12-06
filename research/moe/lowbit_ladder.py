@@ -3,8 +3,13 @@
 
 Scopes (what is rounded; everything else stays at 16 bit):
   experts   the expert parts only (delta: the low-rank a and b of every expert; full: the expert MLPs) - small in this architecture
+  shared    the dense feed-forward the delta experts share (the shared expert weights); none for full experts
   mlp       every feed-forward weight of the decoder layers, the experts included (the bulk of the model)
+  attention the attention projections
+  embed     the input embedding, which is also the output matrix (tied)
+  router    the routers (small, sensitive)
   linear    all linear weights of the decoder layers (attention and feed-forward); embeddings, output head and routers stay at 16 bit
+  all       every weight matrix of the model
 
 Variants: every scheme of research/moe/lowbit.py per scope, plus a GEMQ-style GLOBAL mixed allocation over all experts at several average-bit budgets (importance = routing
 share on the same questions times the quantisation error of each option) against the uniform scheme at the same budget. Router fine-tuning after quantisation (the second
@@ -31,30 +36,40 @@ for sub in ("", "runner", "tools", "training", "research/moe"):
 
 import lowbit  # noqa: E402
 
-SCOPE_SCHEMES = {"experts": list(lowbit.SCHEMES), "mlp": ["int8", "int4", "int3", "int2", "ternary", "binary"], "linear": ["int8", "int4", "int3", "ternary"]}
+SCOPE_SCHEMES = {"experts": list(lowbit.SCHEMES), "shared": ["int8", "int4", "int3", "int2", "ternary", "binary"], "mlp": ["int8", "int4", "int3", "int2", "ternary", "binary"],
+                 "attention": ["int8", "int4", "int3", "ternary"], "embed": ["int8", "int4", "int3"], "router": ["int8", "int4"], "linear": ["int8", "int4", "int3", "ternary"],
+                 "all": ["int4", "int3", "ternary"]}
 GEMQ_OPTIONS = ["int4", "int3", "int2", "ternary", "binary"]
 GEMQ_BUDGETS = [4.0, 3.0, 2.0, 1.5]
 
 
 def items_of(model, scope: str) -> list[dict]:
     """The tensors of a scope as items {name, param, index}: an expert-stacked parameter (delta kind) is split per expert."""
-    import micromoe
-
     out: list[dict] = []
     for name, p in model.named_parameters():
-        if p.dim() < 2 or ".layers." not in name or ".router." in name:
+        if p.dim() < 2:
             continue
+        in_layers, router = ".layers." in name, ".router." in name
         stacked = name.endswith(".a") or name.endswith(".b")
         is_expert = stacked or ".moe_experts." in name
-        if scope == "experts" and not is_expert:
-            continue
-        if scope == "mlp" and ".mlp." not in name:
+        keep = {
+            "experts": in_layers and is_expert,
+            "shared": in_layers and ".mlp.dense." in name,  # the dense feed-forward the delta experts share (full experts have none)
+            "mlp": in_layers and ".mlp." in name and not router,
+            "attention": in_layers and ".self_attn." in name,
+            "embed": "embed_tokens" in name or "lm_head" in name,  # the tied input embedding and output matrix are one tensor
+            "router": in_layers and router,
+            "linear": in_layers and not router and not stacked and (".mlp." in name or ".self_attn." in name),
+            "all": True,
+        }[scope]
+        if scope == "linear" and (".mlp." in name):
+            keep = in_layers and not router
+        if not keep:
             continue
         if stacked:
             out += [{"name": f"{name}[{e}]", "param": p, "index": e, "weights": p[e].numel()} for e in range(p.shape[0])]
         else:
             out.append({"name": name, "param": p, "index": None, "weights": p.numel()})
-    assert micromoe is not None
     return out
 
 
@@ -95,7 +110,7 @@ def model_size(model, items: list[dict], schemes: dict[str, str], group: int) ->
     return {"rounded_weights": q, "all_weights": total, "bits_of_rounded": round(bits_q / q, 4) if q else None, "bits_overall": round(bits / total, 4), "model_mb": round(bits / 8 / 1e6, 2)}
 
 
-def run(base: str, micromoe_dir: Path, dev: Path, every: int, device: str = "cpu", group: int = 64, scopes: tuple[str, ...] = ("experts", "mlp", "linear")) -> dict:
+def run(base: str, micromoe_dir: Path, dev: Path, every: int, device: str = "cpu", group: int = 64, scopes: tuple[str, ...] = tuple(SCOPE_SCHEMES)) -> dict:
     import ablate
     import bench
     import micromoe
@@ -163,9 +178,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--base", required=True)
     p.add_argument("--micromoe", type=Path, required=True)
     p.add_argument("--dev", type=Path, default=ROOT / "data" / "holdout_dev_c2.json")
-    p.add_argument("--every", type=int, default=4)
+    p.add_argument("--every", type=int, default=5)
     p.add_argument("--group", type=int, default=64)
-    p.add_argument("--scopes", default="experts,mlp,linear")
+    p.add_argument("--scopes", default=",".join(SCOPE_SCHEMES))
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--exp", default="EXP-140")
     p.add_argument("--label", required=True)

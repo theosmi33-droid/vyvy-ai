@@ -82,3 +82,17 @@ def test_a_measurement_leaves_the_model_untouched_and_counts_the_bits_of_the_who
     size = ladder.model_size(model, exp, schemes, 64)
     assert size["bits_of_rounded"] == pytest.approx(lb.effective_bits("ternary", 10 ** 9, group=64), abs=1e-3)
     assert size["bits_overall"] < 16.0 and size["bits_overall"] > size["bits_of_rounded"]
+
+
+def test_every_scope_picks_its_own_tensors():
+    model, _state, _ = st.attached("delta", seed=2, layers="even")
+    n = {sc: ladder.items_of(model, sc) for sc in ladder.SCOPE_SCHEMES}
+    assert len(n["router"]) == 2 and all(".router." in i["name"] for i in n["router"])
+    assert all("embed_tokens" in i["name"] or "lm_head" in i["name"] for i in n["embed"]) and 1 <= len(n["embed"]) <= 2
+    assert all(".self_attn." in i["name"] for i in n["attention"]) and len(n["attention"]) > 0
+    assert all(".mlp.dense." in i["name"] for i in n["shared"]) and len(n["shared"]) == 2 * 3  # gate, up, down of the two MoE layers
+    assert len(n["mlp"]) > len(n["shared"]) and len(n["linear"]) >= len(n["mlp"]) + len(n["attention"]) - len(n["experts"])
+    assert not any(".router." in i["name"] or "embed" in i["name"] for i in n["linear"])
+    assert len(n["all"]) >= len(n["linear"]) + len(n["embed"])
+    full, _s, _ = st.attached("full", seed=2, layers="even")
+    assert ladder.items_of(full, "shared") == []

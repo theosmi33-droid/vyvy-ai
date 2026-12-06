@@ -34,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--exp", required=True)
     r.add_argument("--label", required=True)
     r.add_argument("--run", required=True)
-    r.add_argument("--every", type=int, default=0, help="every n-th development question; 0 = 4 for a model up to 0.6B parameters, 8 above")
+    r.add_argument("--every", type=int, default=0, help="every n-th development question; 0 = 5 for a model up to 0.6B parameters, 8 above")
     a = p.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     doc: dict = {"experiment": a.exp, "label": a.label, "kind": "low-bit ladder of a trained MicroMoE on the development set (fake quantisation, CPU runner, a subsample); not an acceptance result",
@@ -61,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
     import lowbit_ladder
     import time
 
-    every = a.every or (4 if "0.5B" in report["base"] else 8)
+    every = a.every or (5 if "0.5B" in report["base"] else 8)
     t0 = time.perf_counter()
     try:
         result = lowbit_ladder.run(report["base"], folder / report["weights_dir"], ROOT / "data" / "holdout_dev_c2.json", every)
