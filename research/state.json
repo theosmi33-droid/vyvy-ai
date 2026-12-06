@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 204,
+ "rev": 205,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -1100,14 +1100,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 1567.9870940166666,
+  "used": 1569.8683333333333,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T22:52:00Z",
+  "checked_at": "2026-12-06T23:08:38Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-06T22:52:00Z",
- "last_heartbeat_commit": "2026-12-06T22:52:00Z",
+ "last_heartbeat": "2026-12-06T23:08:38Z",
+ "last_heartbeat_commit": "2026-12-06T23:08:38Z",
  "last_benchmark": {
   "task": "T-396-conf-qwen2.5-1.5b-q6k",
   "run": "47642931013",
@@ -1120,7 +1120,7 @@
  "checksums": {
   "queue_sha256": "d5d91605a8c70b1180754f65e5c70c918baccf3edbed493098ab7370da75a920",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "5f1476c50a2df320e834978172468d1ea6cebf01"
+  "code_commit": "ed7f6c8cb74c8a9c050ef7121111615ba9c9ab97"
  },
  "next_task": null,
  "resume": {
@@ -1388,10 +1388,12 @@
   "run_id": "47704647649",
   "kernel": {
    "slug": "vyvy-research-420809ab1a",
-   "state": "RUNNING",
-   "checked_at": "2026-12-06T22:52:00Z",
+   "state": "COMPLETE",
+   "checked_at": "2026-12-06T23:08:38Z",
    "pushed_at": "2026-12-06T21:35:43Z"
-  }
+  },
+  "collect": false,
+  "collects": 1
  },
  "champions": {},
  "cloud": {
@@ -1401,7 +1403,7 @@
     "state": "READ",
     "refresh": "2026-12-12T00:00:00",
     "gpu": {
-     "used_min": 1568.0,
+     "used_min": 1569.9,
      "total_min": 1800.0
     },
     "tpu": {
@@ -1434,7 +1436,7 @@
      },
      {
       "ref": "theosmi/vyvy-research-420809ab1a",
-      "state": "RUNNING"
+      "state": "COMPLETE"
      },
      {
       "ref": "theosmi/vyvy-research-9f79127e68",
@@ -1458,31 +1460,28 @@
      }
     ]
    },
-   "running": [
-    "theosmi/vyvy-research-420809ab1a"
-   ],
+   "running": [],
    "queued": [],
-   "slots_taken": 1,
+   "slots_taken": 0,
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T22:52:00Z"
+   "checked_at": "2026-12-06T23:08:38Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
-    "Collect": 1,
     "research-worker": 1,
     "Heartbeat": 1
    },
-   "active_total": 4,
-   "checked_at": "2026-12-06T22:52:00Z"
+   "active_total": 3,
+   "checked_at": "2026-12-06T23:08:38Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T22:52:00Z"
+   "checked_at": "2026-12-06T23:08:38Z"
   }
  },
  "active_tpu": null,
@@ -1494,7 +1493,8 @@
    },
    "T-206-lora-reference-0.5b": {
     "pushed_at": "2026-12-06T21:35:43Z",
-    "first_running_seen": "2026-12-06T19:27:47Z"
+    "first_running_seen": "2026-12-06T19:27:47Z",
+    "complete_seen": "2026-12-06T23:08:38Z"
    }
   }
  }
