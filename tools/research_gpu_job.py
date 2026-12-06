@@ -152,7 +152,7 @@ def check(repo: str, commit: str, task: str, base: str, variant: str, epochs: fl
 
 
 def commands(*, src: str, out: str, task: str, base: str, variant: str, epochs: float, sweep: str, budget: float, batch: int,
-             accum: int, trainer: str, moe: dict | None) -> list[list[str]]:
+             accum: int, trainer: str, moe: dict | None, checkpoint_dir: str = "") -> list[list[str]]:
     """The argument lists of one task; the same for Kaggle and Colab. src and out are the checkout and the output folder."""
     dev = f"{src}/data/holdout_dev_c2.json"
     if trainer == "lora":
@@ -180,6 +180,8 @@ def commands(*, src: str, out: str, task: str, base: str, variant: str, epochs: 
     if m.get("lr"):
         student += ["--lr", f"{float(m['lr']):g}"]
     student.append("--smoke")  # a few real optimiser steps before the budget is spent (research/moe/cuda_smoke.py)
+    if checkpoint_dir:  # the complete training state every few minutes, resumed from the newest verified checkpoint of the same run (research/moe/checkpointing.py)
+        student += ["--checkpoint-dir", checkpoint_dir]
     if m.get("loss"):
         student += ["--loss", str(m["loss"])]
     if m.get("load_4bit"):
@@ -213,7 +215,7 @@ def lane2_commands(lane2: dict | None, *, task: str, base: str, budget: float, e
     ep, ba, ac = float(l.get("epochs", epochs)), int(l.get("batch", batch)), int(l.get("accum", accum))
     check(repo, commit, task + "-lane2", b, l.get("variant", "lora"), ep, l.get("sweep", "rank=16;lr=2e-4"), budget, ba, ac, l.get("trainer", "lora"), l.get("moe"))
     return commands(src="$SRC", out="$OUT/lane2", task=task + "-lane2", base=b, variant=l.get("variant", "lora"), epochs=ep, sweep=l.get("sweep", "rank=16;lr=2e-4"),
-                    budget=budget, batch=ba, accum=ac, trainer=l.get("trainer", "lora"), moe=l.get("moe"))
+                    budget=budget, batch=ba, accum=ac, trainer=l.get("trainer", "lora"), moe=l.get("moe"), checkpoint_dir="$OUT/lane2/ckpt")
 
 
 def write_kaggle(folder: Path, owner: str, repo: str, commit: str, task: str, base: str, variant: str, epochs: float,
@@ -223,7 +225,7 @@ def write_kaggle(folder: Path, owner: str, repo: str, commit: str, task: str, ba
         raise SystemExit("owner must be a Kaggle user name")
     folder.mkdir(parents=True, exist_ok=True)
     cmds = commands(src="$SRC", out="$OUT", task=task, base=base, variant=variant, epochs=epochs, sweep=sweep, budget=budget, batch=batch,
-                    accum=accum, trainer=trainer, moe=moe)
+                    accum=accum, trainer=trainer, moe=moe, checkpoint_dir="$OUT/ckpt")
     # "$SRC/..." at the front of each list is the script path; the entry joins it with the checkout at run time
     cmds2 = lane2_commands(lane2, task=task, base=base, budget=budget, epochs=epochs, batch=batch, accum=accum, repo=repo, commit=commit)
     (folder / "train.py").write_text(KAGGLE_ENTRY.format(repo=json.dumps(repo), commit=json.dumps(commit), commands=json.dumps(cmds), commands2=json.dumps(cmds2)), encoding="utf-8")
@@ -238,8 +240,8 @@ def write_colab_notebook(path: Path, repo: str, commit: str, task: str, base: st
     It runs the arguments of the Kaggle kernel, measures the GPU like the kernel (training/telemetry.py), and ends with the content record of every file (sha256) and one result bundle."""
     check(repo, commit, task, base, variant, epochs, sweep, budget, batch, accum, trainer, moe)
     cmds = commands(src="/content/vyvy", out="/content/out", task=task, base=base, variant=variant, epochs=epochs, sweep=sweep, budget=budget,
-                    batch=batch, accum=accum, trainer=trainer, moe=moe)
-    lines = "\n".join("python " + " ".join(shlex.quote(a) for a in c) for c in cmds)
+                    batch=batch, accum=accum, trainer=trainer, moe=moe, checkpoint_dir="$VYVY_CKPT_DIR")
+    lines = "\n".join("python " + " ".join('"$VYVY_CKPT_DIR"' if a == "$VYVY_CKPT_DIR" else shlex.quote(a) for a in c) for c in cmds)
     steps = COLAB_STEPS.format(repo=repo, commit=commit, commands=lines)
     intro = (f"# Vyvy research task {task}\n\nOpen this notebook in Colab, choose Runtime > Change runtime type > T4 GPU, "
              "then Runtime > Run all and stay with it. Colab free tier is not guaranteed and can end the session at any time; "
@@ -247,6 +249,7 @@ def write_colab_notebook(path: Path, repo: str, commit: str, task: str, base: st
              f"Code: {repo} at commit {commit}; the same arguments as the Kaggle kernel of this task (tools/research_gpu_job.py).\n\n"
              "Cell 1 stops the run when the session has no GPU with at least 14 GB. Cell 2 clones the pinned commit, estimates the memory, trains "
              "(CUDA smoke test first), and measures the GPU. Cell 3 lists every output file with size and sha256 and builds one result bundle. "
+             "The training saves a verified checkpoint every few minutes (research/moe/checkpointing.py) in /content/ckpt and resumes from it when the cell is run again in the same session; to keep checkpoints when the session ends, mount your own Drive and set VYVY_CKPT_DIR before running. "
              "Cell 4 stays inactive until you remove the leading # (your decision): it downloads the bundle to your computer. No credential is asked for, nothing is uploaded, no Drive is mounted.\n")
     gate = ("%%bash\nset -e\nnvidia-smi --query-gpu=name,memory.total,driver_version --format=csv\n"
             "nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | awk '{ if ($1 + 0 < 14000) { print \"fewer than 14 GB of GPU memory: stop\"; exit 1 } }'\n")
@@ -255,7 +258,7 @@ def write_colab_notebook(path: Path, repo: str, commit: str, task: str, base: st
                "s = telemetry.Sampler('/content/out'); s.start(); "
                "signal.signal(signal.SIGTERM, lambda *a: (s.stop(), sys.exit(0))); time.sleep(10**6)\" &\n"
                "SAMPLER=$!\ntrap 'kill -TERM $SAMPLER 2>/dev/null; wait $SAMPLER 2>/dev/null; true' EXIT\n")
-    run = f"%%bash\nset -euo pipefail\nexec > >(tee -a /content/run.log) 2>&1  # the same lines in /content/run.log: a terminal can follow them while the cell runs\nexport VYVY_COMMIT={commit}\n" + steps.replace("python /content/vyvy/", sampler + "python /content/vyvy/", 1)
+    run = f"%%bash\nset -euo pipefail\nexec > >(tee -a /content/run.log) 2>&1  # the same lines in /content/run.log: a terminal can follow them while the cell runs\nexport VYVY_COMMIT={commit}\nexport VYVY_CKPT_DIR=\"${{VYVY_CKPT_DIR:-/content/ckpt}}\"  # checkpoints: set VYVY_CKPT_DIR to a folder of a Drive that YOU mounted to keep them when the session ends\n" + steps.replace("python /content/vyvy/", sampler + "python /content/vyvy/", 1)
     show = ("import json, hashlib, sys, tarfile\nfrom pathlib import Path\nsys.path.insert(0, '/content/vyvy/tools')\nimport research_gpu_job\n"
             "OUT = Path('/content/out')\nrec = research_gpu_job.artifact_record(OUT)\n"
             "for f in rec['files']:\n    print('artifact', f['sha256'], f['bytes'], f['path'])\n"

@@ -184,3 +184,14 @@ def test_the_result_names_every_artifact_by_checksum_and_keeps_the_log_tail(tmp_
     assert by_path["adapter/w.safetensors"]["sha256"] == hashlib.sha256(b"weights").hexdigest() and by_path["adapter/w.safetensors"]["bytes"] == 7
     assert "lane2/x.bin" in by_path and "run.log" not in by_path
     assert rec["log_tail"][-1] == "line 99" and len(rec["log_tail"]) == 40
+
+
+def test_a_micromoe_lane_saves_and_resumes_checkpoints_on_kaggle_and_colab(tmp_path):
+    j.write_kaggle(tmp_path, "user", *MOE_ARGS, MOE, {"trainer": "micromoe", "moe": MOE})
+    code = (tmp_path / "train.py").read_text()
+    assert '"--checkpoint-dir", "$OUT/ckpt"' in code and '"--checkpoint-dir", "$OUT/lane2/ckpt"' in code
+    nb = json.loads(j.write_colab_notebook(tmp_path / "n.ipynb", *MOE_ARGS, MOE).read_text())
+    run = "".join(nb["cells"][2]["source"])
+    assert '--checkpoint-dir "$VYVY_CKPT_DIR"' in run and "${VYVY_CKPT_DIR:-/content/ckpt}" in run and "drive.mount" not in run
+    plain = j.commands(src="/s", out="/o", task="T-206-x", base="Qwen/Qwen2.5-0.5B-Instruct", variant="lora", epochs=3, sweep="", budget=60, batch=8, accum=2, trainer="lora", moe=None, checkpoint_dir="/c")
+    assert "--checkpoint-dir" not in plain[0]  # the LoRA trainer has no checkpoint option
