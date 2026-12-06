@@ -585,3 +585,21 @@ def test_the_restart_block_names_leases_kernels_next_tasks_errors_and_acceptance
     assert "Next three tasks that can start: T-201-c (P4)" in text and "T-203-e" not in text.split("Next three")[1].splitlines()[0]
     assert "boom" not in text  # a disabled task is no open error
     assert "T-200-g (1)" in text and "Acceptance T-200-g: weights with sha256" in text
+
+
+def test_a_task_that_runs_on_colab_is_released_never_dispatched_again_and_completed_from_its_result():
+    now = dt.datetime(2026, 12, 6, 20, 0, tzinfo=dt.timezone.utc)
+    q = {"tasks": [gpu_task("T-200-g"), task("T-201-c", 4, depends_on=["T-200-g"])]}
+    st = rc.new_state()
+    st["active_gpu"] = {"task": "T-200-g", "lease": "a" * 12, "claimed_at": "2026-12-06T13:04:42Z", "expires_at": "2026-12-06T15:00:00Z", "run_id": None,
+                        "kernel": {"slug": "vyvy-research-x", "state": "QUEUED"}}
+    rc.task_state(st, "T-200-g")["status"] = "active"
+    ext = {"T-200-g": {"provider": "colab", "started_at": "2026-12-06T19:50:00Z", "note": "Kaggle kernel cancelled", "result_run": "colab-1"}}
+    log = rc.apply_external(st, q, {k: {**v, "result_run": None} for k, v in ext.items()}, {}, now)
+    assert st["active_gpu"] is None and st["tasks"]["T-200-g"]["status"] == "external" and "colab" in st["tasks"]["T-200-g"]["reason"] and log
+    assert rc.runnable(q["tasks"][0], st["tasks"]["T-200-g"], st, {}, MODELS, now, snap={}) and "colab" in rc.runnable(q["tasks"][0], st["tasks"]["T-200-g"], st, {}, MODELS, now, snap={})
+    assert rc.runnable(q["tasks"][1], rc.task_state(st, "T-201-c"), st, {}, MODELS, now, snap={}) == "waits for T-200-g"
+    res = {"r": {"experiment": "EXP-007", "label": "x", "workflow_run": "colab-1", "data_sha256": "d", "kind": "k", "measured_at": "2026-12-06T21:00:00Z"}}
+    rc.apply_external(st, q, ext, res, now)
+    assert st["tasks"]["T-200-g"]["status"] == "completed" and st["tasks"]["T-200-g"]["result"] == ["EXP-007_x_colab-1.json"]
+    assert rc.runnable(q["tasks"][1], rc.task_state(st, "T-201-c"), st, {}, MODELS, now, snap={}) is None

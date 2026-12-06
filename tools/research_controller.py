@@ -157,6 +157,45 @@ def load_handovers() -> dict[str, dict]:
     return out
 
 
+EXTERNAL = RESEARCH / "external.json"
+
+
+def load_external() -> dict[str, dict]:
+    """research/external.json (written by the owner side, never by the controller): tasks that run outside the controller's providers, for example a Colab session
+    started by hand. {"T-301-x": {"provider": "colab", "started_at": "...", "note": "...", "result_run": "colab-20261206"}}; result_run appears when the numbers are kept."""
+    try:
+        d = json.loads(EXTERNAL.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {k: v for k, v in d.items() if isinstance(v, dict) and k != "_comment"}
+
+
+def apply_external(state: dict, queue: dict, external: dict[str, dict], results: dict[str, dict], now: dt.datetime) -> list[str]:
+    """A task that runs elsewhere is never dispatched again: its lease is released, the task is `external` (dependents keep waiting), and when its
+    result file exists the task is completed like a finished worker would complete it."""
+    log: list[str] = []
+    for tid, ext in sorted(external.items()):
+        if not any(t["id"] == tid for t in queue["tasks"]):
+            continue
+        tst = task_state(state, tid)
+        if tst["status"] == "completed":
+            continue
+        for lane in LANES:
+            if state.get(lane) and state[lane]["task"] == tid:
+                state[lane] = None
+                log.append(f"{tid}: lease released, the task runs on {ext.get('provider', 'another provider')}")
+        found = find_result(ext["result_run"], results) if ext.get("result_run") else []
+        if found:
+            tst.update(status="completed", result=sorted(f"{r['experiment']}_{r['label']}_{r['workflow_run']}.json" for r in found), reason=None,
+                       last_error=None, failure_class=None, provider_queue=None, queue_cycles=0, run_id=str(ext["result_run"]))
+            state["last_benchmark"] = {"task": tid, "run": str(ext["result_run"]), "at": iso(now), "labels": [r["label"] for r in found]}
+            update_champion(state, [e for e in (entry(r) for r in found) if e])
+            log.append(f"{tid}: completed from the external run {ext['result_run']}")
+        else:
+            tst.update(status="external", reason=f"runs on {ext.get('provider', 'another provider')} since {ext.get('started_at', 'unknown')}: {ext.get('note', '')}".strip(), not_before=None)
+    return log
+
+
 def lift_lock(task: dict, tst: dict) -> bool:
     """A 24 h lock after repeated failures is lifted when the cause was fixed after the last failure: queue.json carries `fixed_at` (ISO time, with the reason in
     `fixed_note`) on the task. The failure time is the lock's start (not_before minus LOCK_HOURS). The attempts start again; a later failure locks again."""
@@ -174,6 +213,8 @@ def runnable(task: dict, tst: dict, state: dict, control: dict, models: dict[str
     """None when the task may start now, otherwise why not (recorded in the state)."""
     if tst["status"] == "completed":
         return "done"
+    if tst["status"] == "external":
+        return tst.get("reason") or "runs on another provider"
     nb = parse(tst.get("not_before"))
     if nb and nb > now:
         return f"waits until {tst['not_before']} ({tst['status']})"
@@ -521,10 +562,11 @@ def workflow_of(task: dict) -> str:
 def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: dict[str, dict], quota: dict | None,
          run_of: Callable[[str], dict | None], results: dict[str, dict], gpu_busy: bool, loop_open: bool,
          checksums: dict | None = None, data_ready: tuple[bool, str] = (True, ""), handovers: dict[str, dict] | None = None,
-         kernel_state: Callable[[str], str | None] | None = None) -> tuple[dict, dict, list[str]]:
+         kernel_state: Callable[[str], str | None] | None = None, external: dict[str, dict] | None = None) -> tuple[dict, dict, list[str]]:
     """One controller step. Returns (new state, action, log). The action is {"do": "dispatch"|"wait"|"idle"|"stopped", ...}."""
     state = json.loads(json.dumps(state))
-    log = reconcile(state, queue, now, run_of, results, handovers, kernel_state)
+    log = apply_external(state, queue, external or {}, results, now)
+    log += reconcile(state, queue, now, run_of, results, handovers, kernel_state)
     # results of earlier runs that were collected by hand or by an older controller still count for the champion
     ents = [e for e in (entry(r) for r in results.values()) if e]
     update_champion(state, ents)
@@ -877,7 +919,7 @@ def main(argv: list[str] | None = None) -> int:
 
     new, action, log = plan(now=now, control=control, state=state, queue=queue, models=models_by_id(), quota=quota, run_of=run_of_lease,
                             results=load_results(), gpu_busy=busy, loop_open=loop_open_now(), checksums=sums,
-                            data_ready=(data_ok := train_coverage.check()), handovers=load_handovers(), kernel_state=kernel_state_of(kg))
+                            data_ready=(data_ok := train_coverage.check()), handovers=load_handovers(), kernel_state=kernel_state_of(kg), external=load_external())
     import train_quality
 
     quality = train_quality.analyse()
