@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 200,
+ "rev": 201,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -1100,14 +1100,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 1491.7204666666667,
+  "used": 1518.1690211333334,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T21:33:53Z",
+  "checked_at": "2026-12-06T22:02:11Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-06T21:33:53Z",
- "last_heartbeat_commit": "2026-12-06T21:33:53Z",
+ "last_heartbeat": "2026-12-06T22:02:11Z",
+ "last_heartbeat_commit": "2026-12-06T22:02:11Z",
  "last_benchmark": {
   "task": "T-396-conf-qwen2.5-1.5b-q6k",
   "run": "47642931013",
@@ -1120,7 +1120,7 @@
  "checksums": {
   "queue_sha256": "d5d91605a8c70b1180754f65e5c70c918baccf3edbed493098ab7370da75a920",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "0b5e2b2842c78183dca69128b8da6a7942366ed8"
+  "code_commit": "a15877921f5b9b124a4cc5298b982d1e99706bbf"
  },
  "next_task": null,
  "resume": {
@@ -1355,18 +1355,18 @@
  "resources": {
   "kaggle": {
    "available": "yes",
-   "free_min": 308.27953333333335,
-   "checked": "2026-12-06T21:33:53Z"
+   "free_min": 281.83097886666656,
+   "checked": "2026-12-06T22:02:11Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T21:33:53Z"
+   "checked": "2026-12-06T22:02:11Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T21:33:53Z"
+   "checked": "2026-12-06T22:02:11Z"
   }
  },
  "notebooks": [],
@@ -1385,7 +1385,13 @@
   "attempt": 2,
   "claimed_at": "2026-12-06T21:33:19Z",
   "expires_at": "2026-12-07T00:23:19Z",
-  "run_id": "47704647649"
+  "run_id": "47704647649",
+  "kernel": {
+   "slug": "vyvy-research-420809ab1a",
+   "state": "RUNNING",
+   "checked_at": "2026-12-06T22:02:11Z",
+   "pushed_at": "2026-12-06T21:35:43Z"
+  }
  },
  "champions": {},
  "cloud": {
@@ -1395,7 +1401,7 @@
     "state": "READ",
     "refresh": "2026-12-12T00:00:00",
     "gpu": {
-     "used_min": 1491.7,
+     "used_min": 1518.2,
      "total_min": 1800.0
     },
     "tpu": {
@@ -1428,7 +1434,7 @@
      },
      {
       "ref": "theosmi/vyvy-research-420809ab1a",
-      "state": "CANCELLED"
+      "state": "RUNNING"
      },
      {
       "ref": "theosmi/vyvy-research-9f79127e68",
@@ -1452,30 +1458,31 @@
      }
     ]
    },
-   "running": [],
+   "running": [
+    "theosmi/vyvy-research-420809ab1a"
+   ],
    "queued": [],
-   "slots_taken": 0,
+   "slots_taken": 1,
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T21:33:53Z"
+   "checked_at": "2026-12-06T22:02:11Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
-    "research-gpu": 1,
     "Research": 1,
     "Collect": 1,
     "research-worker": 1,
     "Heartbeat": 1
    },
-   "active_total": 5,
-   "checked_at": "2026-12-06T21:33:53Z"
+   "active_total": 4,
+   "checked_at": "2026-12-06T22:02:11Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T21:33:53Z"
+   "checked_at": "2026-12-06T22:02:11Z"
   }
  },
  "active_tpu": null,
@@ -1486,7 +1493,7 @@
     "first_queued_seen": "2026-12-06T13:31:49Z"
    },
    "T-206-lora-reference-0.5b": {
-    "pushed_at": "2026-12-06T19:01:19Z",
+    "pushed_at": "2026-12-06T21:35:43Z",
     "first_running_seen": "2026-12-06T19:27:47Z"
    }
   }
