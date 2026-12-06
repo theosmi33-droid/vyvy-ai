@@ -171,19 +171,90 @@ def pick_best(results: list[dict]) -> int:
 CANDIDATE_CHUNK = 8
 
 
+def _common_prefix(a: list[int], b: list[int]) -> int:
+    k = 0
+    while k < min(len(a), len(b)) and a[k] == b[k]:
+        k += 1
+    return k
+
+
+def candidate_scores_reference(model, tok, prompt: str, cands: list[str]) -> list[float]:
+    """Summed log-probability of every candidate after the prompt, every candidate as a full sequence (the prompt is run once per candidate). Left padding with explicit positions."""
+    import torch
+
+    device = next(model.parameters()).device
+    pad = tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id
+    p_ids = tok(prompt, add_special_tokens=False)["input_ids"]
+    seqs, spans = [], []
+    for c in cands:
+        f_ids = tok(prompt + c, add_special_tokens=False)["input_ids"]
+        seqs.append(f_ids)
+        spans.append(_common_prefix(p_ids, f_ids))
+    width = max(len(x) for x in seqs)
+    keep = max(len(x) - k for x, k in zip(seqs, spans)) + 1
+    ids = torch.tensor([[pad] * (width - len(x)) + x for x in seqs], device=device)
+    mask = torch.tensor([[0] * (width - len(x)) + [1] * len(x) for x in seqs], device=device)
+    pos = (mask.cumsum(-1) - 1).clamp(min=0)
+    scores = []
+    # the candidates go through the model in chunks: one forward over all of them at once holds every candidate's activations together (a 7B in 4 bit on a T4 is the tight case)
+    for lo in range(0, len(seqs), CANDIDATE_CHUNK):
+        sl = slice(lo, lo + CANDIDATE_CHUNK)
+        # only the last `keep` positions are scored: ask the head for exactly those (the full [candidates, width, vocab] logits were 6.7 GiB on a T4 for a 0.5B model, 05.12.2026, T-301)
+        try:
+            logits = model(input_ids=ids[sl], attention_mask=mask[sl], position_ids=pos[sl], logits_to_keep=keep).logits[:, -keep:].float()
+        except TypeError:  # a model class without logits_to_keep
+            logits = model(input_ids=ids[sl], attention_mask=mask[sl], position_ids=pos[sl]).logits[:, -keep:].float()
+        logp = torch.log_softmax(logits, dim=-1)
+        for j in range(lo, min(lo + CANDIDATE_CHUNK, len(seqs))):
+            x, k = seqs[j], spans[j]
+            total = 0.0
+            for q in range(width - len(x) + k, width):  # padded positions of the candidate tokens
+                total += logp[j - lo, (q - 1) - (width - keep), ids[j, q]].item()
+            scores.append(total)
+    return scores
+
+
+def candidate_scores_cached(model, tok, prompt: str, cands: list[str]) -> list[float] | None:
+    """The same scores with the shared start of all candidates (the prompt, about a thousand tokens) run ONCE: its key/value cache is copied for the candidates, which then
+    run only their own few tokens. Right padding (the causal mask keeps the real positions clean). None when the common start is too short or the cache cannot be copied."""
+    import torch
+
+    device = next(model.parameters()).device
+    pad = tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id
+    p_ids = tok(prompt, add_special_tokens=False)["input_ids"]
+    fulls = [tok(prompt + c, add_special_tokens=False)["input_ids"] for c in cands]
+    spans = [_common_prefix(p_ids, f) for f in fulls]
+    cut = min(spans) - 1  # the remainder starts one token early: the logits that predict the first scored token come from it
+    if cut < 1 or any(f[:cut] != fulls[0][:cut] for f in fulls):
+        return None
+    past = model(input_ids=torch.tensor([fulls[0][:cut]], device=device), use_cache=True).past_key_values
+    if not hasattr(past, "batch_repeat_interleave"):
+        return None
+    past.batch_repeat_interleave(len(cands))
+    rems = [f[cut:] for f in fulls]
+    width = max(len(r) for r in rems)
+    ids = torch.tensor([r + [pad] * (width - len(r)) for r in rems], device=device)
+    mask = torch.tensor([[1] * cut + [1] * len(r) + [0] * (width - len(r)) for r in rems], device=device)
+    pos = torch.arange(cut, cut + width, device=device).unsqueeze(0).expand(len(cands), -1)
+    logp = torch.log_softmax(model(input_ids=ids, attention_mask=mask, position_ids=pos, past_key_values=past, use_cache=True).logits.float(), dim=-1)
+    scores = []
+    for j, (f, k) in enumerate(zip(fulls, spans)):
+        scores.append(sum(logp[j, (q - 1) - cut, f[q]].item() for q in range(k, len(f))))
+    return scores
+
+
 def validation_accuracy(model, tok, rows: list[dict], system: str, intents: tuple[str, ...],
-                        misses: list | None = None) -> float:
+                        misses: list | None = None, prefix_cache: bool = True) -> float:
     """Share of validation sentences whose expected intent scores highest after '{"intent": '.
 
     Every intent value is scored by the summed log-probability of its tokens, the
     same decision the benchmark's route mode makes, so selection matches what is
-    later measured. Left padding with explicit positions keeps all endings aligned.
+    later measured. With prefix_cache the prompt is run once per sentence instead of once per intent (about 25 times less work); a sentence the cache cannot
+    take falls back to the reference scoring.
     """
     import torch
 
     model.eval()
-    device = next(model.parameters()).device
-    pad = tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id
     cands = [json.dumps(i) for i in intents]
     correct = 0
     with torch.no_grad():
@@ -191,36 +262,15 @@ def validation_accuracy(model, tok, rows: list[dict], system: str, intents: tupl
             messages = [{"role": "system", "content": system},
                         {"role": "user", "content": f'Question: "{r["text"]}"'}]
             prompt = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True) + '{"intent": '
-            p_ids = tok(prompt, add_special_tokens=False)["input_ids"]
-            seqs, spans = [], []
-            for c in cands:
-                f_ids = tok(prompt + c, add_special_tokens=False)["input_ids"]
-                k = 0
-                while k < min(len(p_ids), len(f_ids)) and p_ids[k] == f_ids[k]:
-                    k += 1
-                seqs.append(f_ids)
-                spans.append(k)
-            width = max(len(x) for x in seqs)
-            keep = max(len(x) - k for x, k in zip(seqs, spans)) + 1
-            ids = torch.tensor([[pad] * (width - len(x)) + x for x in seqs], device=device)
-            mask = torch.tensor([[0] * (width - len(x)) + [1] * len(x) for x in seqs], device=device)
-            pos = (mask.cumsum(-1) - 1).clamp(min=0)
-            scores = []
-            # the candidates go through the model in chunks: one forward over all of them at once holds every candidate's activations together (a 7B in 4 bit on a T4 is the tight case)
-            for lo in range(0, len(seqs), CANDIDATE_CHUNK):
-                sl = slice(lo, lo + CANDIDATE_CHUNK)
-                # only the last `keep` positions are scored: ask the head for exactly those (the full [candidates, width, vocab] logits were 6.7 GiB on a T4 for a 0.5B model, 05.12.2026, T-301)
+            scores = None
+            if prefix_cache:
                 try:
-                    logits = model(input_ids=ids[sl], attention_mask=mask[sl], position_ids=pos[sl], logits_to_keep=keep).logits[:, -keep:].float()
-                except TypeError:  # a model class without logits_to_keep
-                    logits = model(input_ids=ids[sl], attention_mask=mask[sl], position_ids=pos[sl]).logits[:, -keep:].float()
-                logp = torch.log_softmax(logits, dim=-1)
-                for j in range(lo, min(lo + CANDIDATE_CHUNK, len(seqs))):
-                    x, k = seqs[j], spans[j]
-                    total = 0.0
-                    for q in range(width - len(x) + k, width):  # padded positions of the candidate tokens
-                        total += logp[j - lo, (q - 1) - (width - keep), ids[j, q]].item()
-                    scores.append(total)
+                    scores = candidate_scores_cached(model, tok, prompt, cands)
+                except Exception as exc:  # noqa: BLE001 - a cache API that differs between versions must not stop a training
+                    print(f"prefix cache not used ({type(exc).__name__}: {str(exc)[:80]}); reference scoring", flush=True)
+                    prefix_cache = False
+            if scores is None:
+                scores = candidate_scores_reference(model, tok, prompt, cands)
             best = max(range(len(cands)), key=lambda j: scores[j])
             expected = json.loads(r["answer"])["intent"]
             correct += intents[best] == expected
