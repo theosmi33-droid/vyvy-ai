@@ -158,7 +158,7 @@ def commands(*, src: str, out: str, task: str, base: str, variant: str, epochs: 
     if trainer == "lora":
         return [[f"{src}/training/train_lora.py", "--base", base, "--name", adapter_name(task), "--epochs", f"{epochs:g}", "--no-gguf",
                  "--sweep", sweep, "--time-budget", f"{budget:g}", "--stop-after", f"{budget:g}", "--batch", str(batch),
-                 "--grad-accum", str(accum), "--variant", variant, "--dev-eval", dev, "--out", out]]
+                 "--grad-accum", str(accum), "--variant", variant, "--dev-eval", dev, "--out", out, *(["--loss", moe["loss"]] if moe and moe.get("loss") else [])]]
     m = moe or {}
     # VRAM estimate first (training/vram_check.py): a lane that cannot fit one T4 stops here, before the model download, with the numbers written to vram_estimate.json
     vram = [f"{src}/training/vram_check.py", "--base", base, "--batch", str(batch), "--kind", m["kind"], "--experts", str(int(m["experts"])), "--rank", str(int(m["rank"])),

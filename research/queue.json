@@ -302,10 +302,15 @@
     "epochs": 3,
     "sweep": "rank=16;lr=2e-4",
     "budget": 60,
-    "batch": 8,
-    "accum": 2
+    "batch": 2,
+    "accum": 8,
+    "moe": {
+     "loss": "selective"
+    }
    },
-   "note": "reference for EXP-002 and EXP-003: same data, same budget, same decision; dev-set accuracy of the trained adapter and of the untrained base in one run"
+   "note": "reference for EXP-002 and EXP-003: same data, same budget, same decision; dev-set accuracy of the trained adapter and of the untrained base in one run",
+   "fixed_at": "2026-12-06T22:00:00Z",
+   "fixed_note": "kernel cancelled after exactly 2 h (T-206, 06.12.2026): the HF loss asked for 4.5 GiB of logits at batch 8, fell back to batch 1 x 16 (10 s per step) and the old validation took hours; selective loss, no checkpointing for a 0.5B base, prefix-cache validation"
   },
   {
    "id": "T-202-rslora-1.5b",
@@ -333,10 +338,15 @@
     "epochs": 3,
     "sweep": "rank=16;lr=2e-4",
     "budget": 60,
-    "batch": 8,
-    "accum": 2
+    "batch": 2,
+    "accum": 8,
+    "moe": {
+     "loss": "selective"
+    }
    },
-   "note": "rank-stabilised scaling against T-201 (same commit data, rank 16, lr 2e-4)"
+   "note": "rank-stabilised scaling against T-201 (same commit data, rank 16, lr 2e-4)",
+   "fixed_at": "2026-12-06T22:00:00Z",
+   "fixed_note": "kernel cancelled after exactly 2 h (T-206, 06.12.2026): the HF loss asked for 4.5 GiB of logits at batch 8, fell back to batch 1 x 16 (10 s per step) and the old validation took hours; selective loss, no checkpointing for a 0.5B base, prefix-cache validation"
   },
   {
    "id": "T-203-dora-1.5b",
@@ -364,10 +374,15 @@
     "epochs": 3,
     "sweep": "rank=16;lr=2e-4",
     "budget": 60,
-    "batch": 8,
-    "accum": 2
+    "batch": 2,
+    "accum": 8,
+    "moe": {
+     "loss": "selective"
+    }
    },
-   "note": "weight-decomposed adaptation against T-201"
+   "note": "weight-decomposed adaptation against T-201",
+   "fixed_at": "2026-12-06T22:00:00Z",
+   "fixed_note": "kernel cancelled after exactly 2 h (T-206, 06.12.2026): the HF loss asked for 4.5 GiB of logits at batch 8, fell back to batch 1 x 16 (10 s per step) and the old validation took hours; selective loss, no checkpointing for a 0.5B base, prefix-cache validation"
   },
   {
    "id": "T-301-micromoe-upcycling",
@@ -693,16 +708,24 @@
     "epochs": 3,
     "sweep": "rank=16;lr=2e-4",
     "budget": 60,
-    "batch": 8,
-    "accum": 2,
+    "batch": 4,
+    "accum": 4,
     "lane2": {
      "label": "rslora-0.5b",
      "variant": "rslora",
-     "sweep": "rank=16;lr=2e-4"
+     "sweep": "rank=16;lr=2e-4",
+     "moe": {
+      "loss": "selective"
+     }
+    },
+    "moe": {
+     "loss": "selective"
     }
    },
    "note": "dense reference for the MicroMoE runs: same 0.5B, same data, same decision Priority raised on 04.12.2026: the first GPU run is the 0.5B dense reference every MicroMoE result is compared with (small budget, 60 minutes of training), before the 1.5B LoRA family. Since 05.12.2026 a second training runs on the second T4 of the same kernel (lane 2: rsLoRA, same data, same budget): two dense references for the quota of one. The kernel starts lane 2 only when nvidia-smi lists two GPUs.",
-   "disabled": "locked for 24 h after its queued kernel was cancelled by hand on 05.12.2026; queued again as T-206"
+   "disabled": "locked for 24 h after its queued kernel was cancelled by hand on 05.12.2026; queued again as T-206",
+   "fixed_at": "2026-12-06T22:00:00Z",
+   "fixed_note": "kernel cancelled after exactly 2 h (T-206, 06.12.2026): the HF loss asked for 4.5 GiB of logits at batch 8, fell back to batch 1 x 16 (10 s per step) and the old validation took hours; selective loss, no checkpointing for a 0.5B base, prefix-cache validation"
   },
   {
    "id": "T-107-runtime-control-qwen2.5-1.5b-next",
@@ -2197,17 +2220,23 @@
     "epochs": 3,
     "sweep": "rank=16;lr=2e-4",
     "budget": 60,
-    "batch": 8,
-    "accum": 2,
+    "batch": 4,
+    "accum": 4,
     "lane2": {
      "label": "rslora-0.5b",
      "variant": "rslora",
-     "sweep": "rank=16;lr=2e-4"
+     "sweep": "rank=16;lr=2e-4",
+     "moe": {
+      "loss": "selective"
+     }
+    },
+    "moe": {
+     "loss": "selective"
     }
    },
    "note": "dense reference for the MicroMoE runs: same 0.5B, same data, same decision Priority raised on 04.12.2026: the first GPU run is the 0.5B dense reference every MicroMoE result is compared with (small budget, 60 minutes of training), before the 1.5B LoRA family. Since 05.12.2026 a second training runs on the second T4 of the same kernel (lane 2: rsLoRA, same data, same budget): two dense references for the quota of one. The kernel starts lane 2 only when nvidia-smi lists two GPUs. Queued again as T-206: T-205 was locked for 24 hours after its first kernel was cancelled in Kaggle by hand (a research kernel that waited 47 minutes in the provider queue).",
-   "fixed_at": "2026-12-06T08:58:53Z",
-   "fixed_note": "0.5B base revision now found in research/catalog/base_revisions.json (KeyError in train_lora.py)"
+   "fixed_at": "2026-12-06T22:00:00Z",
+   "fixed_note": "kernel cancelled after exactly 2 h (T-206, 06.12.2026): the HF loss asked for 4.5 GiB of logits at batch 8, fell back to batch 1 x 16 (10 s per step) and the old validation took hours; selective loss, no checkpointing for a 0.5B base, prefix-cache validation"
   },
   {
    "id": "T-395-conf-ministral-3b-q4km",

@@ -279,6 +279,17 @@ def validation_accuracy(model, tok, rows: list[dict], system: str, intents: tupl
     return round(correct / len(rows), 4) if rows else None
 
 
+def lean_compute_loss(model, inputs):
+    """The training loss without the (batch, positions, vocabulary) logits tensor: the same value as the Hugging Face loss (mean over labelled tokens, float32), computed only at the
+    labelled positions and in chunks (research/moe/lean_loss.py). `model` may be a PEFT model: the adapters sit inside the decoder, which is called directly. Needed because the
+    full-logits loss of a 0.5B model at batch 8 and about 1000 positions asks for 4.5 GiB on a T4 and fell back to batch 1 (T-206, 06.12.2026: 10 s per step)."""
+    sys.path.insert(0, str(ROOT / "research" / "moe"))
+    import lean_loss
+
+    inner = model.get_base_model() if hasattr(model, "get_base_model") else model
+    return lean_loss.selective_loss(inner, {"input_ids": inputs["input_ids"], "attention_mask": inputs.get("attention_mask"), "labels": inputs["labels"]})
+
+
 def failure_kind(exc: BaseException) -> str:
     """Classify a training failure: out of GPU memory, a CUDA/4-bit kernel error, or other."""
     text = f"{type(exc).__name__}: {exc}"
@@ -338,6 +349,8 @@ def main(argv: list[str] | None = None) -> int:
                    "(one process per GPU; tools/merge_shards.py joins the results)")
     p.add_argument("--batch", type=int, default=8)
     p.add_argument("--grad-accum", type=int, default=2)
+    p.add_argument("--loss", choices=("full", "selective"), default="full",
+                   help="full = the Hugging Face loss (the loop); selective = logits only at the labelled positions (research: same value, far less memory, larger batches)")
     p.add_argument("--variant", choices=("lora", "rslora", "dora"), default="lora",
                    help="adapter type (research: EXP-002 rank-stabilised scaling, EXP-003 weight-decomposed); the loop uses lora")
     p.add_argument("--dev-eval", type=Path,
@@ -367,6 +380,13 @@ def main(argv: list[str] | None = None) -> int:
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
     from transformers import (AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, EarlyStoppingCallback,
                               Trainer, TrainerCallback, TrainingArguments)
+
+    class LeanTrainer(Trainer):
+        """Trainer whose loss is the selective loss (see lean_compute_loss); evaluation computes the loss only (no logits are gathered)."""
+
+        def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+            loss = lean_compute_loss(model, inputs)
+            return (loss, {}) if return_outputs else loss
 
     class StopAt(TrainerCallback):
         """Ends training at stop_at: evaluates and saves once more, so load_best_model_at_end
@@ -402,7 +422,7 @@ def main(argv: list[str] | None = None) -> int:
 
     def train_once(quant: str, batch: int, accum: int, rank: int, lr: float, seed: int, target: Path) -> dict:
         print(f"Config: rank {rank} · lr {lr:g} · seed {seed} · weights {quant} · batch {batch} · "
-              f"accumulation {accum}",
+              f"accumulation {accum} · loss {args.loss}",
               flush=True)
         if quant == "4bit":
             # QLoRA: only needed where fp16 weights would not fit next to the training state (7B).
@@ -433,7 +453,10 @@ def main(argv: list[str] | None = None) -> int:
         model.print_trainable_parameters()
         steps = math.ceil(len(data) / (batch * accum)) * args.epochs
         stopper = StopAt()
-        trainer = Trainer(
+        lean = args.loss == "selective"
+        # a base up to one billion parameters needs no activation checkpointing once the logits tensor is gone (it costs about a third more compute)
+        checkpointing = not (lean and sum(q.numel() for q in model.parameters()) < 1.0e9)
+        trainer = (LeanTrainer if lean else Trainer)(
             model=model,
             train_dataset=data,
             eval_dataset=eval_data,
@@ -448,7 +471,7 @@ def main(argv: list[str] | None = None) -> int:
                 eval_strategy="epoch", load_best_model_at_end=True, metric_for_best_model="eval_loss",
                 greater_is_better=False, per_device_eval_batch_size=batch,
                 optim="paged_adamw_8bit" if quant == "4bit" else "adamw_torch",
-                gradient_checkpointing=True, remove_unused_columns=False,
+                gradient_checkpointing=checkpointing, remove_unused_columns=False, prediction_loss_only=lean,
                 report_to=[], seed=seed,
             ),
         )
