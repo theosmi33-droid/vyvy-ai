@@ -74,3 +74,27 @@ def test_the_scripts_look_the_pin_up_where_the_pin_is():
     for rel in ("training/train_lora.py", "research/moe/upcycle_moe.py"):
         text = (ROOT / rel).read_text(encoding="utf-8")
         assert "base_revisions.json" in text, rel
+
+
+def test_every_micromoe_lane_of_the_queue_fits_one_t4_by_the_calibrated_estimate():
+    """The estimate counts the logits of the loss a lane really uses (06.12.2026, T-301 on a Colab T4: out of memory at a step the old estimate called 5 GB)."""
+    sys.path.insert(0, str(ROOT / "training"))
+    sys.path.insert(0, str(ROOT / "tests"))
+    import vram_check as vc
+    from test_vram_check import QWEN_0_5B, QWEN_1_5B, QWEN_7B
+
+    cfgs = {"Qwen/Qwen2.5-0.5B-Instruct": QWEN_0_5B, "Qwen/Qwen2.5-1.5B-Instruct": QWEN_1_5B, "Qwen/Qwen2.5-7B-Instruct": QWEN_7B}
+    checked = 0
+    for t in GPU_TASKS:
+        p = t["params"]
+        lanes = [(t["id"], p)] + ([(t["id"] + "-lane2", {**p, **p["lane2"], "moe": p["lane2"].get("moe", p.get("moe"))})] if p.get("lane2") else [])
+        for tid, q in lanes:
+            if q.get("trainer") != "micromoe":
+                continue
+            m, cfg = q["moe"], cfgs[q["base"]]
+            layers = (cfg["num_hidden_layers"] + 1) // 2 if m["layers"] == "even" else int(m["layers"].split(":")[1])
+            e = vc.estimate(cfg, batch=q.get("batch", 8), seq=1024, kind=m["kind"], experts=m["experts"], rank=m["rank"], moe_layers=layers,
+                            load_4bit=bool(m.get("load_4bit")), grad_ckpt=bool(m.get("grad_checkpointing")), loss=m.get("loss") or "full")
+            assert e["fits"], f"{tid}: {e['total_gb']} GB over the budget (loss {e['loss']}, logits {e['logits_gb']} GB)"
+            checked += 1
+    assert checked >= 6

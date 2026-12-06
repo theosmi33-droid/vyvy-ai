@@ -1,9 +1,0 @@
-{
- "task": "T-301-micromoe-upcycling",
- "lease": "8edc400edf53",
- "kernel": "theosmi/vyvy-research-9f79127e68",
- "pushed_at": "2026-12-06T13:05:17Z",
- "commit": "f2dce0761b798ebafbc61ac1bd3d5ad802e2636a",
- "handed_over_by_run": "47652870237",
- "state_at_handover": "theosmi/vyvy-research-9f79127e68 has status \"kernelworkerstatus.queued\""
-}

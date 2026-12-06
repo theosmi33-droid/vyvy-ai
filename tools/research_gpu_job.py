@@ -167,6 +167,7 @@ def commands(*, src: str, out: str, task: str, base: str, variant: str, epochs: 
         vram.append("--load-4bit")
     if m.get("grad_checkpointing"):
         vram.append("--grad-checkpointing")
+    vram += ["--loss", str(m.get("loss") or "full")]  # the estimate counts the logits of the loss the trainer will really use
     out_cmds: list[list[str]] = [vram]
     teacher_budget = 0.0
     if m.get("teacher"):
@@ -254,7 +255,7 @@ def write_colab_notebook(path: Path, repo: str, commit: str, task: str, base: st
                "s = telemetry.Sampler('/content/out'); s.start(); "
                "signal.signal(signal.SIGTERM, lambda *a: (s.stop(), sys.exit(0))); time.sleep(10**6)\" &\n"
                "SAMPLER=$!\ntrap 'kill -TERM $SAMPLER 2>/dev/null; wait $SAMPLER 2>/dev/null; true' EXIT\n")
-    run = f"%%bash\nset -euo pipefail\nexport VYVY_COMMIT={commit}\n" + steps.replace("python /content/vyvy/", sampler + "python /content/vyvy/", 1)
+    run = f"%%bash\nset -euo pipefail\nexec > >(tee -a /content/run.log) 2>&1  # the same lines in /content/run.log: a terminal can follow them while the cell runs\nexport VYVY_COMMIT={commit}\n" + steps.replace("python /content/vyvy/", sampler + "python /content/vyvy/", 1)
     show = ("import json, hashlib, sys, tarfile\nfrom pathlib import Path\nsys.path.insert(0, '/content/vyvy/tools')\nimport research_gpu_job\n"
             "OUT = Path('/content/out')\nrec = research_gpu_job.artifact_record(OUT)\n"
             "for f in rec['files']:\n    print('artifact', f['sha256'], f['bytes'], f['path'])\n"

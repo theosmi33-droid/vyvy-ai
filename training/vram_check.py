@@ -19,6 +19,8 @@ GB = 1024 ** 3
 BUDGET_GB = 14.5          # a T4 lists about 15 GB; the CUDA context and the allocator take the rest
 OVERHEAD_GB = 1.2         # CUDA context, cuBLAS workspace, fragmentation
 BYTES_4BIT = 0.56         # NF4 with double quantisation: about 4.5 bits per weight
+LOGIT_BYTES = 12          # bytes per (position, vocabulary entry) of the full-logits loss: 16-bit logits 2, their float32 copy 4, the float32 gradient 4, the 16-bit gradient 2 (measured 06.12.2026 on a T4: batch 8 x 997 positions x 151936 entries needed at least 12.2 GiB, the estimate without this term said 5 GB)
+LOGIT_CHUNK_ROWS = 256    # the selective loss (research/moe/lean_loss.py) holds one chunk of this many labelled rows at a time
 ACT_BYTES_PER_TOKEN_HIDDEN_LAYER = 34  # 16-bit activations stored per token, hidden unit and layer for the backward pass (attention by SDPA: no s^2 term)
 
 
@@ -57,7 +59,7 @@ def accounting(cfg: dict, *, kind: str, experts: int, topk: int, rank: int, moe_
             "active_over_dense_base": round(active / base, 3), "note": "by formula from the model configuration; operator counts and bandwidth need a runtime measurement"}
 
 
-def estimate(cfg: dict, *, batch: int, seq: int, kind: str, experts: int, rank: int, moe_layers: int, load_4bit: bool, grad_ckpt: bool) -> dict:
+def estimate(cfg: dict, *, batch: int, seq: int, kind: str, experts: int, rank: int, moe_layers: int, load_4bit: bool, grad_ckpt: bool, loss: str = "full") -> dict:
     n = model_params(cfg)
     base = n["embedding"] * 2 + n["norm"] * 2 + n["linear"] * (BYTES_4BIT if load_4bit else 2)
     trainable = moe_trainable(cfg, kind=kind, experts=experts, rank=rank, layers=moe_layers)
@@ -68,8 +70,11 @@ def estimate(cfg: dict, *, batch: int, seq: int, kind: str, experts: int, rank: 
     per_layer = tokens * cfg["hidden_size"] * ACT_BYTES_PER_TOKEN_HIDDEN_LAYER
     layers = cfg["num_hidden_layers"]
     acts = per_layer * (1.0 + layers * 0.06) if grad_ckpt else per_layer * layers
-    total = base + state + acts + OVERHEAD_GB * GB
-    return {"weights_gb": round(base / GB, 2), "trained_parameters": trainable, "optimiser_state_gb": round(state / GB, 2), "activations_gb": round(acts / GB, 2),
+    # the output head: logits of every position for the reference loss ("full"), one chunk of labelled rows for the selective loss
+    logit_rows = batch * seq if loss == "full" else LOGIT_CHUNK_ROWS
+    logits = logit_rows * cfg["vocab_size"] * LOGIT_BYTES
+    total = base + state + acts + logits + OVERHEAD_GB * GB
+    return {"weights_gb": round(base / GB, 2), "logits_gb": round(logits / GB, 2), "loss": loss, "trained_parameters": trainable, "optimiser_state_gb": round(state / GB, 2), "activations_gb": round(acts / GB, 2),
             "overhead_gb": OVERHEAD_GB, "total_gb": round(total / GB, 2), "budget_gb": BUDGET_GB, "fits": total / GB <= BUDGET_GB, "estimate_only": True,
             "total_parameters": n["embedding"] + n["linear"] + n["norm"]}
 
@@ -78,7 +83,8 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--base", required=True)
     p.add_argument("--batch", type=int, default=8)
-    p.add_argument("--seq", type=int, default=512)
+    p.add_argument("--seq", type=int, default=1024, help="positions per sentence; the prompt of the product route alone is about 1000 tokens")
+    p.add_argument("--loss", choices=("full", "selective"), default="full", help="the loss the trainer will use (upcycle_moe.py --loss)")
     p.add_argument("--kind", default="delta")
     p.add_argument("--experts", type=int, default=4)
     p.add_argument("--rank", type=int, default=16)
@@ -99,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     chosen = {"all": total, "even": (total + 1) // 2, "odd": total // 2}.get(a.layers)
     if chosen is None:
         chosen = int(a.layers.split(":")[1]) if ":" in a.layers else len(a.layers.split(","))
-    est = estimate(cfg, batch=a.batch, seq=a.seq, kind=a.kind, experts=a.experts, rank=a.rank, moe_layers=chosen, load_4bit=a.load_4bit, grad_ckpt=a.grad_checkpointing)
+    est = estimate(cfg, batch=a.batch, seq=a.seq, kind=a.kind, experts=a.experts, rank=a.rank, moe_layers=chosen, load_4bit=a.load_4bit, grad_ckpt=a.grad_checkpointing, loss=a.loss)
     est.update(base=a.base, batch=a.batch, seq=a.seq, load_4bit=a.load_4bit, grad_checkpointing=a.grad_checkpointing, moe_layers=chosen)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "vram_estimate.json").write_text(json.dumps(est, indent=1) + "\n", encoding="utf-8")

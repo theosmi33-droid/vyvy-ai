@@ -14,7 +14,7 @@ QWEN_0_5B = {"hidden_size": 896, "intermediate_size": 4864, "num_hidden_layers":
 
 
 def est(cfg, **kw):
-    base = dict(batch=8, seq=512, kind="delta", experts=4, rank=16, moe_layers=14, load_4bit=False, grad_ckpt=False)
+    base = dict(batch=8, seq=512, kind="delta", experts=4, rank=16, moe_layers=14, load_4bit=False, grad_ckpt=False, loss="selective")
     base.update(kw)
     return vc.estimate(cfg, **base)
 
@@ -55,3 +55,11 @@ def test_accounting_separates_trainable_from_active_and_says_which_architecture_
     assert f["architecture_class"].startswith("B") and f["stored_parameters"] > f["active_parameters_per_token"] > f["dense_base_parameters"]
     one = vc.accounting(QWEN_0_5B, kind="full", experts=4, topk=1, rank=16, moe_layers=8)
     assert one["active_parameters_per_token"] < f["active_parameters_per_token"] and abs(one["active_parameters_per_token"] - one["dense_base_parameters"] - 8 * 4 * 896) < 1
+
+
+def test_the_logits_of_the_full_loss_are_counted_the_way_t301_met_them_on_the_t4():
+    # 06.12.2026, Colab T4: batch 8 x 997 positions, 0.5B, loss "full": out of memory with 13.7 GiB in use; the estimate without logits said 4.98 GB and "fits"
+    full = est(QWEN_0_5B, batch=8, seq=1024, moe_layers=12, loss="full")
+    assert full["logits_gb"] > 11 and not full["fits"]
+    lean = est(QWEN_0_5B, batch=8, seq=1024, moe_layers=12, loss="selective")
+    assert lean["fits"] and lean["logits_gb"] < 1.0 and lean["loss"] == "selective"

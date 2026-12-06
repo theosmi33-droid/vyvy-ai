@@ -1,0 +1,8 @@
+{
+ "_comment": "Aufgaben, die außerhalb der Anbieter des Controllers laufen. Vom Besitzer geschrieben, nie vom Controller. result_run wird eingetragen, sobald die Ergebnisdatei in research/results liegt.",
+ "T-301-micromoe-upcycling": {
+  "provider": "colab",
+  "started_at": "2026-12-06T18:37:00Z",
+  "note": "Spur 1 (Delta-Experten) in einer interaktiven Colab-Sitzung auf Tesla T4, Notebook auf Commit f2dce0761b79; der Kaggle-Kernel vyvy-research-9f79127e68 war über 5,5 h in der Warteschlange und wird abgebrochen (Freigabe des Eigentümers)"
+ }
+}

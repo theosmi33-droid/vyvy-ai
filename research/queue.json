@@ -401,7 +401,8 @@
      "topk": 2,
      "rank": 16,
      "layers": "even",
-     "lr": 0.001
+     "lr": 0.001,
+     "loss": "selective"
     },
     "lane2": {
      "label": "micromoe-full-0.5b",
@@ -412,7 +413,8 @@
       "topk": 2,
       "rank": 16,
       "layers": "last:8",
-      "lr": 5e-05
+      "lr": 5e-05,
+      "loss": "selective"
      }
     }
    },
@@ -420,8 +422,8 @@
    "depends_on": [
     "T-304-micromoe-selftest"
    ],
-   "fixed_at": "2026-12-06T08:58:53Z",
-   "fixed_note": "OOM in validation_accuracy (full logits 6.7 GiB) fixed with logits_to_keep",
+   "fixed_at": "2026-12-06T19:10:00Z",
+   "fixed_note": "GPU smoke test failed on a T4 (Colab, 06.12.2026): out of memory with the full-logits loss; the estimate had no logits term. Selective loss (lean_loss) and a calibrated estimate",
    "acceptance": "cuda_smoke passes on the T4; validation finishes without out-of-memory; manifest.json holds val_accuracy, dev_eval (own and base accuracy), parameters; micromoe/ weights of lane 1 and lane2/ weights with sha256 in the kept result; telemetry.json and vram_estimate.json present; preview.json written"
   },
   {
@@ -460,7 +462,8 @@
      "layers": "even",
      "lr": 0.001,
      "teacher": "Qwen/Qwen2.5-7B-Instruct",
-     "teacher_per_intent": 40
+     "teacher_per_intent": 40,
+     "loss": "selective"
     },
     "lane2": {
      "label": "micromoe-distill-1.5bteacher-0.5b",
@@ -473,7 +476,8 @@
       "layers": "even",
       "lr": 0.001,
       "teacher": "Qwen/Qwen2.5-1.5B-Instruct",
-      "teacher_per_intent": 40
+      "teacher_per_intent": 40,
+      "loss": "selective"
      }
     }
    },
@@ -1747,7 +1751,8 @@
      "topk": 1,
      "rank": 16,
      "layers": "even",
-     "lr": 0.001
+     "lr": 0.001,
+     "loss": "selective"
     },
     "lane2": {
      "label": "micromoe-delta-rank32-0.5b",
@@ -1758,7 +1763,8 @@
       "topk": 2,
       "rank": 32,
       "layers": "even",
-      "lr": 0.001
+      "lr": 0.001,
+      "loss": "selective"
      }
     }
    },
@@ -1806,8 +1812,8 @@
     "trainer": "micromoe",
     "epochs": 3,
     "budget": 120,
-    "batch": 8,
-    "accum": 2,
+    "batch": 4,
+    "accum": 4,
     "product_class": "vyvy-4gb",
     "moe": {
      "kind": "delta",
