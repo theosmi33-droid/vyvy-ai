@@ -421,7 +421,8 @@
     "T-304-micromoe-selftest"
    ],
    "fixed_at": "2026-12-06T08:58:53Z",
-   "fixed_note": "OOM in validation_accuracy (full logits 6.7 GiB) fixed with logits_to_keep"
+   "fixed_note": "OOM in validation_accuracy (full logits 6.7 GiB) fixed with logits_to_keep",
+   "acceptance": "cuda_smoke passes on the T4; validation finishes without out-of-memory; manifest.json holds val_accuracy, dev_eval (own and base accuracy), parameters; micromoe/ weights of lane 1 and lane2/ weights with sha256 in the kept result; telemetry.json and vram_estimate.json present; preview.json written"
   },
   {
    "id": "T-302-sequence-distillation",
@@ -1837,7 +1838,8 @@
      }
     }
    },
-   "note": "the two product classes at once, one kernel, one T4 each (Nutzerauftrag 05.12.2026): lane 1 = Vyvy AI 4GB pilot (Qwen2.5-1.5B, delta experts, 4 experts top-2, 16 bit base), lane 2 = Vyvy AI 8GB pilot (Qwen2.5-7B, frozen 4-bit base, delta experts, gradient checkpointing, batch 2 x 8). Each lane starts with the VRAM estimate and stops before the download when it cannot fit one T4; a failing lane 2 leaves lane 1 valid. A pilot on the route decision only: it shows whether delta experts learn on each base and what they cost, not a finished assistant. Starts after T-301 has shown that delta experts learn at 0.5B. Since 05.12.2026 each lane starts with a real GPU smoke test (research/moe/cuda_smoke.py) and uses the selective loss; the 7B lane starts at micro-batch 1 with accumulation 16."
+   "note": "the two product classes at once, one kernel, one T4 each (Nutzerauftrag 05.12.2026): lane 1 = Vyvy AI 4GB pilot (Qwen2.5-1.5B, delta experts, 4 experts top-2, 16 bit base), lane 2 = Vyvy AI 8GB pilot (Qwen2.5-7B, frozen 4-bit base, delta experts, gradient checkpointing, batch 2 x 8). Each lane starts with the VRAM estimate and stops before the download when it cannot fit one T4; a failing lane 2 leaves lane 1 valid. A pilot on the route decision only: it shows whether delta experts learn on each base and what they cost, not a finished assistant. Starts after T-301 has shown that delta experts learn at 0.5B. Since 05.12.2026 each lane starts with a real GPU smoke test (research/moe/cuda_smoke.py) and uses the selective loss; the 7B lane starts at micro-batch 1 with accumulation 16.",
+   "acceptance": "both lanes finish (4GB: 1.5B delta experts, 8GB: 7B frozen 4-bit delta experts); each lane's manifest.json with dev_eval, parameters and measured VRAM peak; weights with sha256; preview.json from the GPU; follow-ups T-361 to T-364 can import and export the 4GB result"
   },
   {
    "id": "T-361-import-4gb",

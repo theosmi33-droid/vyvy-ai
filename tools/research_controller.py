@@ -740,6 +740,38 @@ def write_notebooks(state: dict, queue: dict, commit: str) -> None:
                                                       q.get("budget", 60), q.get("batch", 8), q.get("accum", 2), q.get("trainer", "lora"), q.get("moe"))
 
 
+def restart_block(state: dict, queue: dict) -> list[str]:
+    """What a session needs after a compaction or restart, from the persistent state only: active leases with their kernels, the next three tasks that can start, open errors, quota, restart rule, acceptance criteria."""
+    handed = load_handovers()
+    out = ["## Restart point (read this first after a compaction or restart)", "",
+           "- Mission: first own MicroMoE weights (T-301), then the dual-class pilot T-360 (Vyvy AI 4GB and 8GB); both classes trained, exported, compressed, inferred; floor 30 tokens/s on defined office hardware. A research result is not a product release.",
+           "- Rule: `git pull origin main` first; never work on an old checkout; never dispatch a leased task again (the controller follows its kernel); then `python tools/idle_audit.py`."]
+    for lane in LANES:
+        act = state.get(lane)
+        if not act:
+            continue
+        k, h = act.get("kernel") or {}, handed.get(act["task"]) or {}
+        out.append(f"- Active {lane}: {act['task']} lease {act['lease']} since {act['claimed_at']}; kernel {k.get('slug') or h.get('kernel') or 'none yet'} state {k.get('state', 'unknown')} "
+                   f"(checked {k.get('checked_at', 'never')}, pushed {k.get('pushed_at') or h.get('pushed_at') or 'unknown'}, code commit {h.get('commit') or 'unknown'}, handed over by run {h.get('handed_over_by_run') or 'none'})")
+    ready = [t for t in sorted(queue["tasks"], key=lambda t: (t["priority"], t["id"])) if not t.get("disabled") and task_state(state, t["id"])["status"] in ("pending", "retry")
+             and not (task_state(state, t["id"])["reason"] or "").startswith(("waits for", "waits until"))]
+    out.append("- Next three tasks that can start: " + (", ".join(f"{t['id']} (P{t['priority']})" for t in ready[:3]) or "none"))
+    off = {t["id"] for t in queue["tasks"] if t.get("disabled")}
+    errs = [f"{tid}: {(s.get('last_error') or '')[:110]}" for tid, s in sorted(state.get("tasks", {}).items()) if tid not in off and s.get("last_error") and s.get("status") in ("locked", "retry", "active")]
+    out.append("- Open errors: " + ("; ".join(errs[:6]) if errs else "none"))
+    out.append(f"- Quota (Kaggle GPU week): {state.get('gpu')}")
+    waiting: dict[str, int] = {}
+    for t in queue["tasks"]:
+        for d in t.get("depends_on", []):
+            if task_state(state, t["id"])["status"] == "pending" and task_state(state, d)["status"] != "completed":
+                waiting[d] = waiting.get(d, 0) + 1
+    out.append("- Tasks waiting on a parent: " + (", ".join(f"{d} ({n})" for d, n in sorted(waiting.items(), key=lambda kv: -kv[1])[:6]) or "none"))
+    for t in queue["tasks"]:
+        if t.get("acceptance") and task_state(state, t["id"])["status"] != "completed":
+            out.append(f"- Acceptance {t['id']}: {t['acceptance']}")
+    return out + [""]
+
+
 def status_markdown(state: dict, queue: dict, control: dict, results: dict[str, dict]) -> str:
     """research/reports/STATUS.md: regenerated with every state commit; a report is never a stop signal."""
     ents = [e for e in (entry(r) for r in results.values()) if e]
@@ -758,6 +790,7 @@ def status_markdown(state: dict, queue: dict, control: dict, results: dict[str, 
     for t in sorted(queue["tasks"], key=lambda t: (t["priority"], t["id"])):
         s = task_state(state, t["id"])
         out.append(f"| P{t['priority']} | {t['id']} | {s['status']} | {s['attempts']} | {s['reason'] or ''} |")
+    out[out.index("## Queue"):out.index("## Queue")] = restart_block(state, queue)
     out += ["", "## Pareto front (accuracy, file size, RAM; per development-set version)", "", "| Model | Accuracy | 95 % interval | n | MB | Peak GB | Run |", "|---|---:|---|---:|---:|---:|---|"]
     for e in pareto(ents):
         lo, hi = wilson(e["correct"], e["n"])

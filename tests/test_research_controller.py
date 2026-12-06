@@ -569,3 +569,19 @@ def test_a_handed_over_kernel_that_waits_gets_a_notebook_pinned_to_the_commit_of
     assert state["notebooks"] == ["T-200-g", "T-201-h"]
     assert pinned in (tmp_path / "notebooks" / "T-200-g.ipynb").read_text() and current not in (tmp_path / "notebooks" / "T-200-g.ipynb").read_text()
     assert current in (tmp_path / "notebooks" / "T-201-h.ipynb").read_text()
+
+
+def test_the_restart_block_names_leases_kernels_next_tasks_errors_and_acceptance(tmp_path, monkeypatch):
+    monkeypatch.setattr(rc, "HANDOVERS", tmp_path)
+    (tmp_path / "T-200-g.json").write_text(json.dumps({"task": "T-200-g", "lease": "a" * 12, "commit": "d" * 40, "pushed_at": "2026-12-06T13:05:17Z", "handed_over_by_run": "77"}))
+    q = {"tasks": [gpu_task(acceptance="weights with sha256"), task("T-201-c", 4), task("T-202-d", 5, disabled=True, depends_on=["T-200-g"]), task("T-203-e", 6, depends_on=["T-200-g"])]}
+    st = rc.new_state()
+    st["active_gpu"] = {"task": "T-200-g", "lease": "a" * 12, "claimed_at": "2026-12-06T13:04:42Z", "kernel": {"slug": "vyvy-research-x", "state": "QUEUED", "checked_at": "t"}}
+    rc.task_state(st, "T-200-g")["status"] = "active"
+    rc.task_state(st, "T-202-d").update(status="locked", last_error="boom")
+    rc.task_state(st, "T-203-e").update(status="pending", reason="waits for T-200-g")
+    text = "\n".join(rc.restart_block(st, q))
+    assert "vyvy-research-x state QUEUED" in text and "code commit " + "d" * 40 in text and "handed over by run 77" in text
+    assert "Next three tasks that can start: T-201-c (P4)" in text and "T-203-e" not in text.split("Next three")[1].splitlines()[0]
+    assert "boom" not in text  # a disabled task is no open error
+    assert "T-200-g (1)" in text and "Acceptance T-200-g: weights with sha256" in text
