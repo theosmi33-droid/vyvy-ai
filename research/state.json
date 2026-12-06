@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 145,
+ "rev": 146,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -180,7 +180,7 @@
    "status": "active",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
+   "run_id": "47604934002",
    "result": null,
    "reason": null,
    "not_before": null
@@ -1025,12 +1025,12 @@
   "total": 1800.0,
   "used": 1371.5102833333333,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T03:46:17Z",
+  "checked_at": "2026-12-06T05:27:08Z",
   "loop_open": true,
   "reserved": 110
  },
- "last_heartbeat": "2026-12-06T03:46:17Z",
- "last_heartbeat_commit": "2026-12-06T03:46:17Z",
+ "last_heartbeat": "2026-12-06T05:27:08Z",
+ "last_heartbeat_commit": "2026-12-06T05:27:08Z",
  "last_benchmark": {
   "task": "T-385-spec-decode-qwen2.5-1.5b-q6k",
   "run": "47519358112",
@@ -1043,9 +1043,9 @@
  "checksums": {
   "queue_sha256": "c7fd4afa7596a52334c90d26cde56defab2ec73ffbc9a870b921ca8e5512ad9e",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "27f0db235a0fbe758a3f71b0e263481149b78216"
+  "code_commit": "474bdf8d77ca91db7a16e358203f22965f1520e3"
  },
- "next_task": "T-332-import-t205",
+ "next_task": null,
  "resume": {
   "task": "T-201-lora-reference-1.5b",
   "reason": "claimed",
@@ -1245,36 +1245,33 @@
   }
  ],
  "tasks_blocked": {
-  "T-301-micromoe-upcycling": "waits until 2026-12-06T21:19:46Z (locked)",
   "T-112-selftest-fail": "waits until 2026-12-06T07:34:51Z (locked)",
-  "T-205-lora-reference-0.5b": "waits until 2026-12-06T12:55:26Z (locked)",
-  "T-206-lora-reference-0.5b": "waits until 2026-12-07T03:46:17Z (locked)",
   "T-101-ministral-3b": "waits until 2026-12-06T09:33:25Z (locked)",
   "T-101-qwen3.5-0.8b": "waits until 2026-12-06T09:39:11Z (locked)",
   "T-101-smollm3-3b": "waits until 2026-12-06T09:54:07Z (locked)",
-  "T-302-sequence-distillation": "waits until 2026-12-07T01:25:28Z (locked)",
   "T-382-spec-decode-qwen2.5-0.5b-q8": "waits until 2026-12-06T10:18:36Z (locked)",
   "T-383-spec-decode-qwen2.5-1.5b-q6k": "waits until 2026-12-06T10:46:42Z (locked)",
   "T-340-office-qa-qwen2.5-0.5b-q8": "waits until 2026-12-06T07:56:06Z (locked)",
   "T-341-office-qa-qwen2.5-1.5b-q6k": "waits until 2026-12-06T07:56:57Z (locked)",
   "T-101-bitnet-2b": "waits until 2026-12-06T07:55:24Z (locked)",
-  "T-103-bitnet-2b-next": "waits until 2026-12-06T10:51:38Z (locked)"
+  "T-103-bitnet-2b-next": "waits until 2026-12-06T10:51:38Z (locked)",
+  "T-101-apertus-8b": "waits until 2026-12-06T16:41:56Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 428.4897166666667,
-   "checked": "2026-12-06T03:46:17Z"
+   "checked": "2026-12-06T05:27:08Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T03:46:17Z"
+   "checked": "2026-12-06T05:27:08Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T03:46:17Z"
+   "checked": "2026-12-06T05:27:08Z"
   }
  },
  "notebooks": [],
@@ -1293,7 +1290,7 @@
   "attempt": 1,
   "claimed_at": "2026-12-06T03:46:17Z",
   "expires_at": "2026-12-06T06:26:17Z",
-  "run_id": null
+  "run_id": "47604934002"
  },
  "champions": {},
  "cloud": {
@@ -1331,6 +1328,10 @@
       "state": "CANCELLED"
      },
      {
+      "ref": "theosmi/vyvy-research-81a40d4ebb",
+      "state": "QUEUED"
+     },
+     {
       "ref": "theosmi/vyvy-research-420809ab1a",
       "state": "FAILED"
      },
@@ -1357,27 +1358,30 @@
     ]
    },
    "running": [],
-   "queued": [],
-   "slots_taken": 0,
+   "queued": [
+    "theosmi/vyvy-research-81a40d4ebb"
+   ],
+   "slots_taken": 1,
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T03:46:17Z"
+   "checked_at": "2026-12-06T05:27:08Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
+    "Heartbeat": 1,
     "Collect": 1,
-    "Heartbeat": 1
+    "research-gpu": 1
    },
-   "active_total": 3,
-   "checked_at": "2026-12-06T03:46:17Z"
+   "active_total": 4,
+   "checked_at": "2026-12-06T05:27:08Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T03:46:17Z"
+   "checked_at": "2026-12-06T05:27:08Z"
   }
  },
  "active_tpu": null
