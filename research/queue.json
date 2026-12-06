@@ -393,8 +393,8 @@
     "trainer": "micromoe",
     "epochs": 3,
     "budget": 90,
-    "batch": 8,
-    "accum": 2,
+    "batch": 4,
+    "accum": 4,
     "moe": {
      "kind": "delta",
      "experts": 4,
@@ -415,7 +415,9 @@
       "layers": "last:8",
       "lr": 5e-05,
       "loss": "selective"
-     }
+     },
+     "batch": 2,
+     "accum": 8
     }
    },
    "note": "4 experts, top-2, expert deltas rank 16 on every second MLP of the 0.5B; same data, prompt and dev-set decision as the LoRA runs; compare with T-205 (dense LoRA at 0.5B), never with a 1.5B result Lane 2 (second T4 of the same kernel) trains the full-expert MicroMoE of T-306: delta and full experts for the quota of one pilot. Priority 0 (05.12.2026): the first own trained weights come before every other GPU task; Kaggle queues GPU kernels for a long time, so the one place in the queue goes to this task.",
@@ -452,8 +454,8 @@
     "trainer": "micromoe",
     "epochs": 3,
     "budget": 120,
-    "batch": 8,
-    "accum": 2,
+    "batch": 4,
+    "accum": 4,
     "moe": {
      "kind": "delta",
      "experts": 4,
@@ -478,7 +480,9 @@
       "teacher": "Qwen/Qwen2.5-1.5B-Instruct",
       "teacher_per_intent": 40,
       "loss": "selective"
-     }
+     },
+     "batch": 4,
+     "accum": 4
     }
    },
    "note": "decision-level distillation: the unchanged 7B base scores a stratified sample of the training split (40 per intent), the 0.5B MicroMoE follows those scores next to the gold labels; compare with T-301 (same student without the teacher). The 7B teacher's disagreement with the labels is written to the result. Capacity-gap pair (05.12.2026): lane 2 trains the same student with the 1.5B base as teacher, lane 1 with the 7B: does a larger teacher help a 0.5B student, or does a smaller one transfer better (ACL 2025, aclanthology.org/2025.acl-long.1097, not read here beyond its title)? The comparison with the gold-label run T-301 is the third arm.",
@@ -1743,8 +1747,8 @@
     "trainer": "micromoe",
     "epochs": 3,
     "budget": 90,
-    "batch": 8,
-    "accum": 2,
+    "batch": 4,
+    "accum": 4,
     "moe": {
      "kind": "delta",
      "experts": 4,
@@ -1765,7 +1769,9 @@
       "layers": "even",
       "lr": 0.001,
       "loss": "selective"
-     }
+     },
+     "batch": 4,
+     "accum": 4
     }
    },
    "note": "after T-301 has shown that delta experts learn: top-1 against top-2 (lane 1) and rank 32 against rank 16 (lane 2) in one kernel on both T4s, 90 minutes each. Numbers only; weights stay in the kernel output."
@@ -1812,8 +1818,8 @@
     "trainer": "micromoe",
     "epochs": 3,
     "budget": 120,
-    "batch": 4,
-    "accum": 4,
+    "batch": 2,
+    "accum": 8,
     "product_class": "vyvy-4gb",
     "moe": {
      "kind": "delta",

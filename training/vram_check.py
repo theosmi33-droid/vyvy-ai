@@ -21,7 +21,7 @@ OVERHEAD_GB = 1.2         # CUDA context, cuBLAS workspace, fragmentation
 BYTES_4BIT = 0.56         # NF4 with double quantisation: about 4.5 bits per weight
 LOGIT_BYTES = 12          # bytes per (position, vocabulary entry) of the full-logits loss: 16-bit logits 2, their float32 copy 4, the float32 gradient 4, the 16-bit gradient 2 (measured 06.12.2026 on a T4: batch 8 x 997 positions x 151936 entries needed at least 12.2 GiB, the estimate without this term said 5 GB)
 LOGIT_CHUNK_ROWS = 256    # the selective loss (research/moe/lean_loss.py) holds one chunk of this many labelled rows at a time
-ACT_BYTES_PER_TOKEN_HIDDEN_LAYER = 34  # 16-bit activations stored per token, hidden unit and layer for the backward pass (attention by SDPA: no s^2 term)
+ACT_BYTES_PER_TOKEN_HIDDEN_LAYER = 80  # activations stored per token, hidden unit and layer for the backward pass. 34 (16-bit tensors only) was too low: measured 06.12.2026, T-301 on a T4 (batch 8 x 997, 0.5B, delta experts every second layer): the first step peaked near 13.9 GiB, about 78 here
 
 
 def model_params(cfg: dict) -> dict:

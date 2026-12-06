@@ -26,8 +26,8 @@ def test_the_parameter_counts_are_the_published_sizes():
 
 
 def test_the_pilot_classes_fit_one_t4_with_the_settings_the_queue_uses():
-    assert est(QWEN_0_5B)["fits"]
-    assert est(QWEN_1_5B, batch=8)["fits"]
+    assert est(QWEN_0_5B, batch=4, seq=1024)["fits"]
+    assert est(QWEN_1_5B, batch=2, seq=1024)["fits"]
     assert est(QWEN_7B, batch=2, load_4bit=True, grad_ckpt=True)["fits"]
 
 
@@ -62,4 +62,7 @@ def test_the_logits_of_the_full_loss_are_counted_the_way_t301_met_them_on_the_t4
     full = est(QWEN_0_5B, batch=8, seq=1024, moe_layers=12, loss="full")
     assert full["logits_gb"] > 11 and not full["fits"]
     lean = est(QWEN_0_5B, batch=8, seq=1024, moe_layers=12, loss="selective")
-    assert lean["fits"] and lean["logits_gb"] < 1.0 and lean["loss"] == "selective"
+    assert lean["logits_gb"] < 1.0 and lean["loss"] == "selective"
+    # the selective loss at batch 8 ran out of memory too (the second Colab run, 19:09 UTC: 13.93 GiB in use at the second step): the activations were the rest
+    assert not lean["fits"]
+    assert est(QWEN_0_5B, batch=4, seq=1024, moe_layers=12, loss="selective")["fits"]
