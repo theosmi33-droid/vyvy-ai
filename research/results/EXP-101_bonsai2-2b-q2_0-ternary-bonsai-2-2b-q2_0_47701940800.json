@@ -1,0 +1,101 @@
+{
+ "experiment": "EXP-101",
+ "label": "bonsai2-2b-q2_0-ternary-bonsai-2-2b-q2_0",
+ "kind": "runner measurement on the development set (not an office mini PC, not an acceptance result)",
+ "measured_at": "2026-12-06T23:37:24Z",
+ "workflow_run": "47701940800",
+ "code_commit": "7a60bd23b10231fda85ba8187aaf260fca46d792",
+ "data_sha256": "5c81acc12c2d0fc78f5777b339cb9356f8c74796d89ea1a32484abd9dd50190f",
+ "model": {
+  "repo": "prism-ml/Ternary-Bonsai-2-2B-gguf",
+  "file": "Ternary-Bonsai-2-2B-Q2_0.gguf",
+  "revision": "main",
+  "commit": "a6032a5089ac27e96be3a80c7b42d1ad0bd89887",
+  "sha256": "c2893fa6f951daee8b7263d5f49b455e57989ef56417a22125b03566dc560650",
+  "size_bytes": 546689504,
+  "path": "models/Ternary-Bonsai-2-2B-Q2_0.gguf"
+ },
+ "machine": {
+  "cpu_model": "AMD EPYC 7763 64-Core Processor",
+  "logical_cpus": "4",
+  "threads_per_core": "2",
+  "avx2": true,
+  "avx512f": false,
+  "avx512_vnni": false,
+  "amx": false,
+  "llama_cpp_python": "0.3.38",
+  "runtime_track": "next"
+ },
+ "decision": {
+  "platform": "hosted runner",
+  "model": "bonsai2-2b-q2_0-ternary-bonsai-2-2b-q2_0",
+  "cpus": 4,
+  "limit_gb": 0.0,
+  "limited": true,
+  "exit": 0,
+  "oom_killed": false,
+  "measured": true,
+  "n": 245,
+  "contract": 2,
+  "intent_correct": 104,
+  "accuracy": 0.4245,
+  "median_ms": 35224,
+  "p95_ms": 35551,
+  "over_4s": 1.0,
+  "peak_gb": 0.72,
+  "within_class": true,
+  "cpu": "AMD EPYC 7763 64-Core Processor"
+ },
+ "speed": {
+  "threads": 4,
+  "ctx": 1024,
+  "tokens": 96,
+  "repeat": 5,
+  "cold_start_s": 0.35,
+  "median": {
+   "prompt_tokens_per_s": 26.483,
+   "generation_tokens_per_s": 16.99,
+   "first_token_ms": 1548.18,
+   "chars_per_s": 80.524,
+   "generated_tokens": 97
+  },
+  "runs": [
+   {
+    "prompt_tokens_per_s": 26.519225773789813,
+    "generation_tokens_per_s": 16.989595693000915,
+    "first_token_ms": 1546.0481519985478,
+    "chars_per_s": 80.52360458661893,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 26.495684748306775,
+    "generation_tokens_per_s": 17.007152863922954,
+    "first_token_ms": 1547.421793000467,
+    "chars_per_s": 80.6068182613015,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 26.48029594978903,
+    "generation_tokens_per_s": 16.976226845774182,
+    "first_token_ms": 1548.3210639995377,
+    "chars_per_s": 80.46024182111722,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 26.48197091209417,
+    "generation_tokens_per_s": 17.021100922291303,
+    "first_token_ms": 1548.2231339992722,
+    "chars_per_s": 80.67292624627649,
+    "generated_tokens": 97
+   },
+   {
+    "prompt_tokens_per_s": 26.482716529177168,
+    "generation_tokens_per_s": 16.95698031738854,
+    "first_token_ms": 1548.1795439991402,
+    "chars_per_s": 80.3690212959561,
+    "generated_tokens": 97
+   }
+  ]
+ },
+ "size_mb": 521.4
+}
