@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 151,
+ "rev": 152,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -177,14 +177,14 @@
    "failure_class": "step_failed"
   },
   "T-201-lora-reference-1.5b": {
-   "status": "active",
-   "attempts": 0,
-   "last_error": "run 47604934002 ended failure (kernel still queued at Kaggle after the queue limit)",
+   "status": "retry",
+   "attempts": 1,
+   "last_error": "run 47624827300 ended failure (step 'Wait for the kernel')",
    "run_id": "47624827300",
    "result": null,
-   "reason": null,
-   "not_before": null,
-   "failure_class": "provider_queue",
+   "reason": "retry after 10 min: run 47624827300 ended failure (step 'Wait for the kernel')",
+   "not_before": "2026-12-06T09:11:09Z",
+   "failure_class": "step_failed",
    "queue_cycles": 1,
    "provider_queue": true
   },
@@ -217,14 +217,14 @@
    "not_before": null
   },
   "T-301-micromoe-upcycling": {
-   "status": "locked",
-   "attempts": 2,
+   "status": "active",
+   "attempts": 0,
    "last_error": "run 47570289769 ended failure (step 'Wait for the kernel')",
    "run_id": "47570289769",
    "result": null,
-   "reason": "waits until 2026-12-06T21:19:46Z (locked)",
-   "not_before": "2026-12-06T21:19:46Z",
-   "failure_class": "step_failed"
+   "reason": null,
+   "not_before": null,
+   "failure_class": null
   },
   "T-304-micromoe-selftest": {
    "status": "completed",
@@ -1028,12 +1028,12 @@
   "total": 1800.0,
   "used": 1371.5102833333333,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T09:00:27Z",
+  "checked_at": "2026-12-06T09:01:09Z",
   "loop_open": true,
-  "reserved": 110
+  "reserved": 90
  },
- "last_heartbeat": "2026-12-06T09:00:27Z",
- "last_heartbeat_commit": "2026-12-06T09:00:27Z",
+ "last_heartbeat": "2026-12-06T09:01:09Z",
+ "last_heartbeat_commit": "2026-12-06T09:01:09Z",
  "last_benchmark": {
   "task": "T-385-spec-decode-qwen2.5-1.5b-q6k",
   "run": "47519358112",
@@ -1046,21 +1046,21 @@
  "checksums": {
   "queue_sha256": "799d63317d86242932bf276815c392b769d4ae6ba1531c92f76aa9b84c9d6ff0",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "daa3c931166bcf2db11d3536ded441128491f15b"
+  "code_commit": "1d4ec1a9a45bae9f3b77077a2f016c6d322cea52"
  },
- "next_task": null,
+ "next_task": "T-332-import-t205",
  "resume": {
-  "task": "T-101-bitnet-2b",
+  "task": "T-301-micromoe-upcycling",
   "reason": "claimed",
-  "at": "2026-12-06T08:59:30Z"
+  "at": "2026-12-06T09:01:09Z"
  },
  "last_error": {
-  "task": "T-101-bitnet-2b",
-  "error": "run 47630724790 ended failure (step 'Measure every file on this runner, one after the other')",
+  "task": "T-201-lora-reference-1.5b",
+  "error": "run 47624827300 ended failure (step 'Wait for the kernel')",
   "class": "step_failed",
-  "at": "2026-12-06T09:00:27Z"
+  "at": "2026-12-06T09:01:09Z"
  },
- "retries_total": 51,
+ "retries_total": 52,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -1259,34 +1259,22 @@
    "new": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m"
   }
  ],
- "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-07T07:50:13Z (locked)",
-  "T-101-ministral-3b": "waits until 2026-12-06T09:33:25Z (locked)",
-  "T-101-qwen3.5-0.8b": "waits until 2026-12-06T09:39:11Z (locked)",
-  "T-101-smollm3-3b": "waits until 2026-12-06T09:54:07Z (locked)",
-  "T-382-spec-decode-qwen2.5-0.5b-q8": "waits until 2026-12-06T10:18:36Z (locked)",
-  "T-383-spec-decode-qwen2.5-1.5b-q6k": "waits until 2026-12-06T10:46:42Z (locked)",
-  "T-340-office-qa-qwen2.5-0.5b-q8": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
-  "T-341-office-qa-qwen2.5-1.5b-q6k": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
-  "T-101-bitnet-2b": "waits until 2026-12-07T09:00:27Z (locked)",
-  "T-103-bitnet-2b-next": "waits until 2026-12-06T10:51:38Z (locked)",
-  "T-101-apertus-8b": "waits until 2026-12-06T16:41:56Z (locked)"
- },
+ "tasks_blocked": {},
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 428.4897166666667,
-   "checked": "2026-12-06T09:00:27Z"
+   "checked": "2026-12-06T09:01:09Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T09:00:27Z"
+   "checked": "2026-12-06T09:01:09Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T09:00:27Z"
+   "checked": "2026-12-06T09:01:09Z"
   }
  },
  "notebooks": [],
@@ -1299,13 +1287,13 @@
   "reason": "every intent has at least 30 training lines"
  },
  "active_gpu": {
-  "task": "T-201-lora-reference-1.5b",
-  "lease": "8ea464a117b1",
+  "task": "T-301-micromoe-upcycling",
+  "lease": "e94daf6525d2",
   "kind": "gpu_train",
   "attempt": 1,
-  "claimed_at": "2026-12-06T07:50:13Z",
-  "expires_at": "2026-12-06T10:30:13Z",
-  "run_id": "47624827300"
+  "claimed_at": "2026-12-06T09:01:09Z",
+  "expires_at": "2026-12-06T11:51:09Z",
+  "run_id": null
  },
  "champions": {},
  "cloud": {
@@ -1378,25 +1366,22 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T09:00:27Z"
+   "checked_at": "2026-12-06T09:01:09Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
-    "Tests": 1,
     "Train": 1,
-    "Collect": 1,
-    "research-gpu": 1,
     "Heartbeat": 1
    },
-   "active_total": 6,
-   "checked_at": "2026-12-06T09:00:27Z"
+   "active_total": 3,
+   "checked_at": "2026-12-06T09:01:09Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T09:00:27Z"
+   "checked_at": "2026-12-06T09:01:09Z"
   }
  },
  "active_tpu": null
