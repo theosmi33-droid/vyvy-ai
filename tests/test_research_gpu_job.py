@@ -169,3 +169,18 @@ def test_the_research_kernel_does_not_name_a_machine_shape_and_the_push_has_no_a
     assert kid.startswith("theosmi/vyvy-research-") and meta["enable_gpu"] is True and "machine_shape" not in meta
     wf = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "research-gpu.yml").read_text(encoding="utf-8")
     assert "kaggle kernels push -p job --timeout" in wf and "--accelerator" not in wf.split("Push the training kernel")[1].split("Wait for the kernel")[0].replace("# No --accelerator", "")
+
+
+def test_the_result_names_every_artifact_by_checksum_and_keeps_the_log_tail(tmp_path):
+    import hashlib
+
+    (tmp_path / "adapter").mkdir()
+    (tmp_path / "adapter" / "w.safetensors").write_bytes(b"weights")
+    (tmp_path / "lane2").mkdir()
+    (tmp_path / "lane2" / "x.bin").write_bytes(b"lane2")
+    (tmp_path / "run.log").write_text("\n".join(f"line {i}" for i in range(100)), encoding="utf-8")
+    rec = gjob.artifact_record(tmp_path)
+    by_path = {f["path"]: f for f in rec["files"]}
+    assert by_path["adapter/w.safetensors"]["sha256"] == hashlib.sha256(b"weights").hexdigest() and by_path["adapter/w.safetensors"]["bytes"] == 7
+    assert "lane2/x.bin" in by_path and "run.log" not in by_path
+    assert rec["log_tail"][-1] == "line 99" and len(rec["log_tail"]) == 40

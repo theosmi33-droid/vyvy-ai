@@ -244,14 +244,14 @@ jobs:
           tele=(); [ -f kout/telemetry.json ] && tele=(--telemetry kout/telemetry.json)
           python tools/research_gpu_job.py result --manifest kout/manifest.json --out "out/${EXP}_${LABEL}_${GITHUB_RUN_ID}.json" --exp "$EXP" \
             --label "$LABEL" --task "$TASK" --run "$GITHUB_RUN_ID" --kernel "$KERNEL" --commit "$GITHUB_SHA" --minutes "$minutes" "${tele[@]}" \
-            --attach smoke=kout/cuda_smoke.json --attach vram_estimate=kout/vram_estimate.json --attach preview=kout/preview.json | tee -a "$GITHUB_STEP_SUMMARY"
+            --artifacts kout --attach smoke=kout/cuda_smoke.json --attach vram_estimate=kout/vram_estimate.json --attach preview=kout/preview.json | tee -a "$GITHUB_STEP_SUMMARY"
           # the second lane (second T4): its own result file, task "<task>-lane2", the same kernel; tools/research_import.py reads its weights from lane2/
           if [ -f kout/lane2/manifest.json ]; then
             l2=$(python -c "import json, os; print(json.loads(os.environ['LANE2'] or '{}').get('label', ''))")
             [[ "$l2" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,60}$ ]] || l2="${LABEL}-lane2"
             python tools/research_gpu_job.py result --manifest kout/lane2/manifest.json --out "out/${EXP}_${l2}_${GITHUB_RUN_ID}.json" --exp "$EXP" \
               --label "$l2" --task "${TASK}-lane2" --run "$GITHUB_RUN_ID" --kernel "$KERNEL" --commit "$GITHUB_SHA" --minutes "$minutes" "${tele[@]}" \
-              --attach smoke=kout/lane2/cuda_smoke.json --attach vram_estimate=kout/lane2/vram_estimate.json --attach preview=kout/lane2/preview.json | tee -a "$GITHUB_STEP_SUMMARY"
+              --artifacts kout/lane2 --attach smoke=kout/lane2/cuda_smoke.json --attach vram_estimate=kout/lane2/vram_estimate.json --attach preview=kout/lane2/preview.json | tee -a "$GITHUB_STEP_SUMMARY"
           fi
           [ -f kout/lanes.txt ] && { echo "lanes: $(cat kout/lanes.txt)" | tee -a "$GITHUB_STEP_SUMMARY"; } || true
 

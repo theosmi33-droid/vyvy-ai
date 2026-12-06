@@ -275,6 +275,25 @@ def result_from_manifest(manifest: dict, *, exp: str, label: str, task: str, run
                         "moe": manifest.get("moe"), "accounting": manifest.get("accounting"), "routing": manifest.get("routing"), "distillation": manifest.get("distillation")}}
 
 
+def artifact_record(directory: Path, log_lines: int = 40) -> dict:
+    """What the kernel left, by content: path, size and sha256 of every file (the weights included), and the tail of the kernel's own log. Read from disk, never invented."""
+    import hashlib
+
+    files, log_tail = [], None
+    for f in sorted(p for p in directory.rglob("*") if p.is_file()):
+        rel = str(f.relative_to(directory))
+        if f.suffix == ".log":
+            if log_tail is None and "lane2" not in f.parts:
+                log_tail = f.read_text(encoding="utf-8", errors="replace").splitlines()[-log_lines:]
+            continue
+        h = hashlib.sha256()
+        with f.open("rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b""):
+                h.update(chunk)
+        files.append({"path": rel, "bytes": f.stat().st_size, "sha256": h.hexdigest()})
+    return {"files": files, "log_tail": log_tail}
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -308,6 +327,7 @@ def main(argv: list[str] | None = None) -> int:
         r.add_argument(flag, required=True)
     r.add_argument("--minutes", type=float, required=True)
     r.add_argument("--telemetry", type=Path, help="telemetry.json of the kernel (training/telemetry.py), merged into the result")
+    r.add_argument("--artifacts", type=Path, help="the downloaded kernel output directory: path, size and sha256 of every file and the log tail are merged into gpu_run[artifacts]")
     r.add_argument("--attach", action="append", default=[], metavar="NAME=FILE", help="a json file of the lane (cuda_smoke.json, vram_estimate.json, preview.json) merged into gpu_run[NAME]")
     sub.choices["kaggle"].add_argument("--dir", type=Path, required=True)
     sub.choices["kaggle"].add_argument("--owner", required=True)
@@ -323,12 +343,17 @@ def main(argv: list[str] | None = None) -> int:
                                    commit=a.commit)
         if a.telemetry and a.telemetry.exists():
             doc["gpu_run"]["telemetry"] = json.loads(a.telemetry.read_text(encoding="utf-8"))
+        if a.artifacts and a.artifacts.is_dir():
+            doc["gpu_run"]["artifacts"] = artifact_record(a.artifacts)
         for item in a.attach:
             name, _, file = item.partition("=")
             if name and file and Path(file).exists():
                 doc["gpu_run"][name] = json.loads(Path(file).read_text(encoding="utf-8"))
         a.out.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(json.dumps({k: v for k, v in doc["gpu_run"].items() if k not in ("telemetry", "preview")}, indent=1))
+        print(json.dumps({k: v for k, v in doc["gpu_run"].items() if k not in ("telemetry", "preview", "artifacts")}, indent=1))
+        if "artifacts" in doc["gpu_run"]:
+            for f in doc["gpu_run"]["artifacts"]["files"]:
+                print(f"artifact {f['sha256']}  {f['bytes']:>12}  {f['path']}")
         return 0
     if a.cmd == "kaggle":
         print(write_kaggle(a.dir, a.owner, a.repo, a.commit, a.task, a.base, a.variant, a.epochs, a.sweep, a.budget, a.batch, a.grad_accum,
