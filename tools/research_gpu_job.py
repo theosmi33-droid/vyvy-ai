@@ -180,6 +180,7 @@ def commands(*, src: str, out: str, task: str, base: str, variant: str, epochs: 
     if m.get("lr"):
         student += ["--lr", f"{float(m['lr']):g}"]
     student.append("--smoke")  # a few real optimiser steps before the budget is spent (research/moe/cuda_smoke.py)
+    student += ["--profile-steps", "4"]  # the phases and the costliest operators of four real micro-batches, written into the manifest (research/moe/profile_steps.py)
     if checkpoint_dir:  # the complete training state every few minutes, resumed from the newest verified checkpoint of the same run (research/moe/checkpointing.py)
         student += ["--checkpoint-dir", checkpoint_dir]
     if m.get("loss"):
