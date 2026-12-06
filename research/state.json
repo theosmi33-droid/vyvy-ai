@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 159,
+ "rev": 160,
  "mode": "auto",
  "champion": {
   "label": "v2-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m",
@@ -19,12 +19,12 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-395-conf-ministral-3b-q4km",
-  "lease": "4ca75d1de030",
+  "task": "T-396-conf-qwen2.5-1.5b-q6k",
+  "lease": "fbd9b9eb1034",
   "kind": "cpu_bench",
   "attempt": 1,
-  "claimed_at": "2026-12-06T11:04:53Z",
-  "expires_at": "2026-12-06T13:24:53Z",
+  "claimed_at": "2026-12-06T11:16:19Z",
+  "expires_at": "2026-12-06T13:36:19Z",
   "run_id": null
  },
  "tasks": {
@@ -1032,16 +1032,21 @@
    "failure_class": "step_failed"
   },
   "T-395-conf-ministral-3b-q4km": {
-   "status": "active",
+   "status": "completed",
    "attempts": 0,
    "last_error": null,
-   "run_id": null,
-   "result": null,
+   "run_id": "47641882210",
+   "result": [
+    "EXP-101_v2c-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m_47641882210.json"
+   ],
    "reason": null,
-   "not_before": null
+   "not_before": null,
+   "failure_class": null,
+   "provider_queue": null,
+   "queue_cycles": 0
   },
   "T-396-conf-qwen2.5-1.5b-q6k": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": null,
    "run_id": null,
@@ -1054,31 +1059,31 @@
   "total": 1800.0,
   "used": 1371.5102833333333,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-06T11:04:53Z",
+  "checked_at": "2026-12-06T11:16:19Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-06T11:04:53Z",
- "last_heartbeat_commit": "2026-12-06T11:04:53Z",
+ "last_heartbeat": "2026-12-06T11:16:19Z",
+ "last_heartbeat_commit": "2026-12-06T11:16:19Z",
  "last_benchmark": {
-  "task": "T-385-spec-decode-qwen2.5-1.5b-q6k",
-  "run": "47519358112",
-  "at": "2026-12-05T13:10:18Z",
+  "task": "T-395-conf-ministral-3b-q4km",
+  "run": "47641882210",
+  "at": "2026-12-06T11:16:19Z",
   "labels": [
-   "spec-qwen1.5b-qwen2.5-1.5b-instruct-q6_k"
+   "v2c-ministral-3b-ministral-3-3b-instruct-2512-q4_k_m"
   ]
  },
  "model_version": null,
  "checksums": {
   "queue_sha256": "bdb128144da6d6e40f7c4060cdf3eb5245aadf3ae5804af8d18fe8368f359a64",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "a4e29945b8c57ac3144a5c3b893e1f94e81372c7"
+  "code_commit": "eaee83c0c632b6eae5d15c8c20e8dac7c470bcc3"
  },
  "next_task": "T-332-import-t205",
  "resume": {
-  "task": "T-395-conf-ministral-3b-q4km",
+  "task": "T-396-conf-qwen2.5-1.5b-q6k",
   "reason": "claimed",
-  "at": "2026-12-06T11:04:53Z"
+  "at": "2026-12-06T11:16:19Z"
  },
  "last_error": {
   "task": "T-101-smollm3-3b",
@@ -1317,17 +1322,17 @@
   "kaggle": {
    "available": "yes",
    "free_min": 428.4897166666667,
-   "checked": "2026-12-06T11:04:53Z"
+   "checked": "2026-12-06T11:16:19Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-06T11:04:53Z"
+   "checked": "2026-12-06T11:16:19Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-06T11:04:53Z"
+   "checked": "2026-12-06T11:16:19Z"
   }
  },
  "notebooks": [],
@@ -1421,27 +1426,24 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-06T11:04:53Z"
+   "checked_at": "2026-12-06T11:16:19Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
-    "Compare": 1,
-    "Data": 1,
-    "Tests": 1,
-    "Bench": 1,
     "Collect": 1,
+    "Bench": 1,
     "Heartbeat": 1,
     "research-gpu": 1
    },
-   "active_total": 8,
-   "checked_at": "2026-12-06T11:04:53Z"
+   "active_total": 5,
+   "checked_at": "2026-12-06T11:16:19Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-06T11:04:53Z"
+   "checked_at": "2026-12-06T11:16:19Z"
   }
  },
  "active_tpu": null
