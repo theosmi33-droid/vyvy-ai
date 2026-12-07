@@ -1,0 +1,70 @@
+name: Vision bench (CPU, document images)
+
+# Is reading document images feasible on the CPU with the same Qwen3.5-4B base: Q4_K_M text weights plus the matching vision projector (unsloth GGUF, current pinned commit, SHA-256
+# checked), llama-mtmd-cli from the pinned fork. Test images are drawn by tools/vision_bench.py with known values (invoice number, date, gross amount), in four variants (clean, rotated,
+# noisy, low resolution): exact truth, no customer data. Reported: share of correctly read fields per variant, time per image, peak memory. Printed text only. A GitHub runner is a
+# research reference.
+on:
+  workflow_dispatch:
+    inputs:
+      images:
+        type: string
+        default: "12"
+      mmproj:
+        type: string
+        default: "mmproj-F16.gguf"
+      fork_commit:
+        type: string
+        default: "ba8becbe83fc7026ead9775f9f9696b576f64417"
+
+permissions:
+  contents: read
+
+jobs:
+  vision:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    env:
+      N: ${{ inputs.images }}
+      MMPROJ: ${{ inputs.mmproj }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: PrismML-Eng/llama.cpp
+          ref: ${{ inputs.fork_commit }}
+          path: llama
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build llama-mtmd-cli (CPU, AVX2 baseline)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake fonts-dejavu-core
+          pip install pillow==11.* -q
+          cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF 2>&1 | tail -3
+          cmake --build build -j4 --target llama-mtmd-cli 2>&1 | tail -3
+          build/bin/llama-mtmd-cli --help 2>&1 | grep -iE "image|reasoning|think|chat-template" | head -20 | tee -a "$GITHUB_STEP_SUMMARY" || true
+      - name: Model and projector at the current pinned commit (SHA-256 checked)
+        run: |
+          set -euo pipefail
+          [[ "$N" =~ ^[0-9]+$ && "$MMPROJ" =~ ^[A-Za-z0-9._-]+\.gguf$ ]] || exit 2
+          rev=$(python -c "import json,urllib.request; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/unsloth/Qwen3.5-4B-GGUF'))['sha'])")
+          echo "unsloth/Qwen3.5-4B-GGUF@$rev" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/hf_fetch_pinned.py --repo unsloth/Qwen3.5-4B-GGUF --revision "$rev" --pattern "Qwen3.5-4B-Q4_K_M.gguf" --out model --max-bytes 4000000000 --verify-sha --workers 1 | tail -1 | cut -c1-100
+          python tools/hf_fetch_pinned.py --repo unsloth/Qwen3.5-4B-GGUF --revision "$rev" --pattern "$MMPROJ" --out model --max-bytes 4000000000 --verify-sha --workers 1 | tail -1 | cut -c1-100
+      - name: Measure
+        run: |
+          set -euo pipefail
+          lscpu | grep -E "Model name" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/vision_bench.py make --out images --n "$N" --seed 7
+          python tools/vision_bench.py run --cli build/bin/llama-mtmd-cli --model model/Qwen3.5-4B-Q4_K_M.gguf --mmproj "model/$MMPROJ" --images images --out vision-result.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: vision-bench
+          path: |
+            vision-result.json
+            images/*.png
+          retention-days: 30
+          if-no-files-found: ignore
