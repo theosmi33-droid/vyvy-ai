@@ -76,17 +76,16 @@ Zählregeln: Token pro Sekunde zählen nur Token, die in der Antwort landen; ver
 | Dokumente | Docling nur ab gemergtem Stand cefbff1b3 mit Grenze 4 auf Edge; Speicher 2,3 GiB bei 500 Seiten, kein Seitenverlust |
 | Integration | Wissenssuche-Adapter `partner_http.py` gegen den Produktvertrag; Bestandsaufnahme `docs/product-interfaces.md`; Blocker: Mail, Kalender, Rechte-Zähler, Statusabfrage, Annahmekern |
 | Cache | `vyvy_core/cache.py` (Mandant, Rolle, Rechte-Zähler, Objektprüfung, Quellhash, Pipeline); Regressionstest gegen `--ctx-checkpoints 0` |
-| versiegelter Satz | noch nicht gelaufen; einmal je finaler Kandidatenkonfiguration |
+| versiegelter Satz und finale Fälle (Konfiguration eingefroren, `core/candidate_config.json`) | **gelaufen, einmalig:** Professional Q6_K 63/70 versiegelt, 98/100 Fälle; Edge Q4_K_M-mixed 61/70 und 98/100; 0 kritische Fehler, obere Grenze 6,2 % (100 unabhängige Aufgaben); Speicher 4,68 GB bzw. 3,74 GB; Schwächen (Summenspalte, Namensregel, Modellentwürfe) in `DECISIONS.md`; Freigabe beim Eigentümer. Der versiegelte Satz ist verbraucht: neue Formulierungen nötig, bevor eine geänderte Konfiguration erneut versiegelt abgenommen werden darf |
 
 Offen: Zielhardware (Stufe 3), freigegebene echte Scans, Produkt-Verträge (Mail, Kalender, Rechte-Zähler), Video, Dokumentvergleiche, Websuche-Adapter (SearXNG), Audiomodell-Wahl und Stillefilter im Betrieb.
 
 ## 7. Nächste Arbeit, in dieser Reihenfolge
 
-1. Edge-Paketentscheidung nach den Läufen mit Produktflags (q4_0-KV, `--no-repack`): Büroabnahme und Langkontext müssen halten.
-2. 100 unabhängige Fälle (seed 1) fahren, Fehler der Komponente zuordnen und beheben; danach seed 2 einmal.
-3. Konfiguration einfrieren (Professional 4B Q6_K, Edge je Entscheidung, Checkpoints an, ladbare CPU-Varianten, keine Spekulation), dann den versiegelten Satz einmal.
-4. Zielhardware über den Eigentümer, Abnahmeprotokoll beider Klassen vorab festschreiben.
-5. Produkt-Verträge über den Produkt-Executor (Mail, Kalender, Rechte-Zähler, Statusabfrage).
+1. Entscheidung des Eigentümers über den Release Candidate: Stand mit bekannten Schwächen führen oder Befunde 1 und 2 beheben (Wortstämme/Einzelspalte bei der Summenspalte, Namensregel nur nach Anreden), neue Konfiguration einfrieren, NEUE versiegelte Formulierungen schreiben und seed 3 fahren.
+2. Zielhardware über den Eigentümer, Abnahmeprotokoll beider Klassen vorab festschreiben (Stufe 3 der Hardwareabnahme).
+3. Produkt-Verträge über den Produkt-Executor (Mail, Kalender, Rechte-Zähler, Statusabfrage).
+4. Weiter beobachten: Upstream-Scout, whisper.cpp 4229 (Korrektur?), llama.cpp (Prüfpfad der hybriden Zustände).
 
 ## 7a. Upstream-Beobachtung (laufend)
 

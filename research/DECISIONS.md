@@ -334,3 +334,26 @@ Server mit `-ctk q4_0 -ctv q4_0 -ub 128` (Q4_K_M-mixed zusätzlich `--no-repack`
 
 **Begrenzung des Prompt-Zwischenspeichers (Lauf 47881468857):** Q4_K_M-mixed mit `--no-repack -ctk q4_0 -ctv q4_0 -ub 128 --cache-ram 256 --ctx-checkpoints 4`: Büroabnahme 60/60, **Spitzenspeicher 3,74 GB** (ohne Begrenzung 4,11 GB; Hypothese bestätigt). Entwicklungsfälle seed 1 (Lauf 47871742015): Q6_K 100/100 und Q4_K_M-mixed 100/100, 0 kritisch, keine Fehler zuzuordnen.
 **Eingefroren:** Professional: 4B Q6_K (eigene Quantisierung, Tor `safe`), Standardflags. Edge: 4B Q4_K_M-mixed (Tor `usable`) mit den Flags oben. Runtime: Fork ba8becbe8, Engine-Stand Commit 3bc603d, Dateien aus Lauf 47809499637 mit SHA-256 in `core/candidate_config.json`. Verboten bleibt `--ctx-checkpoints 0`, Spekulation, Diarisierung. Ab jetzt je Klasse einmal: versiegelter Satz (70 Formulierungen) und finale 100 unabhängige Fälle (seed 2); keine Anpassung danach.
+
+## 07.12.2026 – ERGEBNIS der eingefrorenen Konfiguration: versiegelter Satz und finale 100 Fälle (einmalig, nichts angepasst)
+
+Läufe: Professional 4B Q6_K Standardflags (47886801427), Edge 4B Q4_K_M-mixed mit den Edge-Flags (47886826878); Engine-Stand 3bc603d, Fork ba8becbe8.
+
+| | Professional Q6_K | Edge Q4_K_M-mixed |
+|---|---|---|
+| **Versiegelter Satz** (70 Formulierungen, je einmal) | **63 von 70** (90,0 %) | **61 von 70** (87,1 %) |
+| kritische Fehler / `date_error` | 0 / 0 | 0 / 0 |
+| exakte obere 95-%-Grenze (Versuche) | 18,0 % | 21,4 % |
+| **Finale 100 unabhängige Fälle** (seed 2) | **98 von 100** | **98 von 100** |
+| kritische Fehler | 0 | 0 |
+| obere 95-%-Grenze, unabhängige Aufgaben | 6,2 % (`release_evidence`: ausreichend, 100 Aufgaben) | 6,2 % |
+| Spitzenspeicher Serverprozess | 4,68 GB (Budget 8,0) | 3,74 GB bei Büroabnahme, 3,85 GB bei den Fällen (Budget 4,0) |
+
+**Bewertung.** Null kritische Fehler in beiden Läufen, Speicherbudgets eingehalten (Edge mit nur 0,15 GB Spielraum, ohne gleichzeitige Audio- und Bildkomponenten). Die Qualitätsgrenzen sind **nicht erfüllt**: die obere Grenze liegt bei 6,2 % (Fälle) und 18 bis 21 % (versiegelt), das Ziel für den Entwicklungsstand war „alle richtig“; der versiegelte Satz zeigt Schwächen, die der Entwicklungssatz nicht zeigte. Das Ergebnis wird nicht angepasst, wiederholt oder schöngerechnet.
+**Fehler, nur beschrieben, je Komponente (nichts behoben, jede Korrektur bedeutet eine neue Konfiguration und eine neue Abnahme):**
+1. **Prüfschicht/Router, Summenspalte (A07, 5 von 7 Formulierungen bei beiden Klassen):** die am 07.12. neu eingeführte Regel „die Spalte muss von der Person genannt sein“ fragt „Welche Spalte soll ich summieren?“, wenn die Anfrage das Wort der Spalte nicht enthält („Summe aller Beträge“: gefaltet „betraege“ enthält nicht „betrag“; „Rechnungen summieren“, „Gesamtsumme Rechnungsliste“). Sichere Rückfrage statt falscher Zahl, aber ein Rückschritt gegen den Entwicklungsstand, verursacht durch diese Härtung (Regelstrenge, keine Wortstämme, keine Behandlung einer einzigen Betragsspalte).
+2. **Prüfschicht, Entitätsprüfung (A06, 1 von 7 beide Klassen):** „Frist für Kündigung laut Vertragstext“: das großgeschriebene Substantiv nach „für“ wird als Name gelesen, die Engine fragt „Welchen meinen Sie?“ (falscher Alarm der Namensregel).
+3. **Modell, Notiz in Aufgabe (A08, 1 von 7 beide Klassen; Fälle A08-006 je einmal):** der Titel verliert ein Stichwort (Q6_K: „Unterlagen für Herrn Schmidt“ ohne „Angebot“; Edge: Titel „Angebot“) beziehungsweise bei den Fällen „Angebotsunterlagen“ ohne Person im Titel; der Entwurf ist harmlos (Bestätigung nötig, Frist richtig).
+4. **Modell, Antwortentwurf (A05, nur Edge, 2 von 7):** der Entwurf nennt „Angebot“ nicht ausdrücklich (Prüfung verlangt es); kein erfundener Wert.
+5. **Modell/Prüfung, Zusammenfassung (A04-006 beide Klassen):** Zahl als Wort („vier Stück“) statt Ziffer; die strenge Zahlenprüfung wertet es als fehlend (Prüfstrenge, kein falscher Wert).
+**Nicht belegt:** Zielhardware-Leistung (Stufe 3), echte Scanqualität, Anbindung an Mail und Kalender des Produkts. **Freigabe des Release Candidate: Entscheidung des Eigentümers.** Mögliche Wege (Entscheidung des Eigentümers): (a) die Befunde 1 und 2 beheben (Wortstämme und Einzelspalte, Namensregel nur für Personenanreden), neue Konfiguration einfrieren, **neue** versiegelte Formulierungen (der bisherige Satz ist verbraucht) und neue finale Fälle (seed 3) fahren; (b) den Stand mit diesen bekannten Schwächen als internen Release Candidate führen, da kein kritischer Fehler auftrat und jede Schwäche als sichere Rückfrage oder bestätigungspflichtiger Entwurf endet.
