@@ -1,0 +1,38 @@
+name: Qwen4 metadata
+
+# Metadata-first import of Qwen4 on a GitHub runner: revisions, file listings with sizes and SHA-256, licence text, config, runtime support (tools/qwen4_metadata.py),
+# and a model build on the meta device from the pinned config with the newest transformers (no weight is downloaded or allocated). Output: one JSON artifact.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install the probe tools (CPU torch, transformers, accelerate)
+        run: pip install -q --index-url https://download.pytorch.org/whl/cpu torch && pip install -q transformers accelerate
+
+      - name: Read the metadata and probe the architecture
+        run: |
+          set -euo pipefail
+          python tools/qwen4_metadata.py --out out/QWEN4_METADATA.json --probe | tee -a "$GITHUB_STEP_SUMMARY"
+          df -h . | tail -1 | tee -a "$GITHUB_STEP_SUMMARY"
+          free -g | head -2 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qwen4-metadata
+          path: out
+          retention-days: 30
