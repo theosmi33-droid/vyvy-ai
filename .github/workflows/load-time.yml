@@ -1,0 +1,72 @@
+name: Model load time (CPU)
+
+# Cold and warm load time of the model file and the first request after start. Hypothesis record in tools/load_time.py. One job per variant, each changes ONE thing:
+#   edge_mmap     Edge file, product flags, default memory mapping
+#   edge_nommap   same with --no-mmap (the file is read into allocated memory)
+#   q6_mmap       Q6_K, default
+# A GitHub runner is a research reference, not the target hardware; its disk is not an office SSD.
+on:
+  workflow_dispatch:
+    inputs:
+      quant_run_id:
+        type: string
+        default: "47809499637"
+      fork_commit:
+        type: string
+        default: "ba8becbe83fc7026ead9775f9f9696b576f64417"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: edge_mmap, file: "qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf", flags: "-t 4 -c 4096 --jinja --no-warmup --no-repack -ctk q4_0 -ctv q4_0 -ub 128 --cache-ram 256 --ctx-checkpoints 4"}
+          - {name: edge_nommap, file: "qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf", flags: "-t 4 -c 4096 --jinja --no-warmup --no-repack -ctk q4_0 -ctv q4_0 -ub 128 --cache-ram 256 --ctx-checkpoints 4 --no-mmap"}
+          - {name: q6_mmap, file: "qwen3.5-4b-Q6_K-imatrix-de.gguf", flags: "-t 4 -c 4096 --jinja --no-warmup"}
+    env:
+      FILE: ${{ matrix.file }}
+      FLAGS: ${{ matrix.flags }}
+      NAME: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: PrismML-Eng/llama.cpp
+          ref: ${{ inputs.fork_commit }}
+          path: llama
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build llama-server (CPU, AVX2 baseline)
+        run: |
+          set -euo pipefail
+          re_flags='^[a-z0-9 _-]*$'; [[ "$FLAGS" =~ $re_flags ]] || exit 2
+          [[ "$FILE" =~ ^[A-Za-z0-9._-]+\.gguf$ ]] || exit 2
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF
+          cmake --build build -j4 --target llama-server
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: quant-ggufs
+          path: ggufs
+          run-id: ${{ inputs.quant_run_id }}
+          github-token: ${{ github.token }}
+      - name: Cold and warm load
+        run: |
+          set -uo pipefail
+          df -h . | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/load_time.py --server build/bin/llama-server --model "ggufs/$FILE" --flags "$FLAGS" --out "load-$NAME.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: load-${{ matrix.name }}
+          path: load-*.json
+          retention-days: 30
+          if-no-files-found: ignore

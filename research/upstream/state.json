@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-12-07T17:18:18Z",
+ "last_run_at": "2026-12-07T22:37:31Z",
  "schema": 1,
  "sources": {
   "PrismML-Eng/llama.cpp": {
@@ -18,6 +18,14 @@
    },
    "last_run": "2026-12-07T12:45:44Z",
    "since": "2026-12-05T17:49:22Z"
+  },
+  "deepset-ai/haystack": {
+   "etags": {
+    "repos/deepset-ai/haystack/issues?state=all&sort=updated&direction=desc&per_page=50&since=2026-11-16T22:37:11Z": "W/\"d9ea3635e25a67a4a98abde6359a4497c81faa057fe263f67acda3a685be9f79\"",
+    "repos/deepset-ai/haystack/pulls?state=all&sort=updated&direction=desc&per_page=50": "W/\"d4a0a39eb17424ee58d2fdb31f5285c35eeb4558233dc6c41faf3c92c74a1290\""
+   },
+   "last_run": "2026-12-07T22:37:21Z",
+   "since": "2026-12-07T22:15:44Z"
   },
   "docling-project/docling": {
    "etags": {
@@ -75,6 +83,14 @@
    "last_run": "2026-12-07T12:45:42Z",
    "since": "2026-12-07T10:59:44Z"
   },
+  "langchain-ai/langgraph": {
+   "etags": {
+    "repos/langchain-ai/langgraph/issues?state=all&sort=updated&direction=desc&per_page=50&since=2026-11-16T22:37:21Z": "W/\"6140feb0178696af52dc7d44033b030e33ff60973795f2dca939943a7eb644ae\"",
+    "repos/langchain-ai/langgraph/pulls?state=all&sort=updated&direction=desc&per_page=50": "W/\"5be2f10583cf5c0cde66ab743f0b0eb0885ffbc2a6d9eb054ad09d4964f2235c\""
+   },
+   "last_run": "2026-12-07T22:37:28Z",
+   "since": "2026-12-07T22:35:20Z"
+  },
   "microsoft/T-MAC": {
    "etags": {
     "issues:2026-11-16": "W/\"032f40896560f0cb6f9f81c7265e27d07c714b7bca017ea7c85e46e4dc3722cd\"",
@@ -83,6 +99,30 @@
    },
    "last_run": "2026-12-07T12:45:54Z",
    "since": "2026-12-04T01:12:01Z"
+  },
+  "ollama/ollama": {
+   "etags": {
+    "repos/ollama/ollama/issues?state=all&sort=updated&direction=desc&per_page=50&since=2026-11-16T22:36:53Z": "W/\"224fe1c694d0980a9738e967267c1f85292c4e92e93c4a4c44d75c119ac59a3e\"",
+    "repos/ollama/ollama/pulls?state=all&sort=updated&direction=desc&per_page=50": "W/\"8da18e438f85ee7a1133c51ced22a940f85a1db381a08973623c5aac059dcdb7\"",
+    "repos/ollama/ollama/releases?per_page=10": "W/\"1369aba5d1209d8308691232fa2d6becaa81453bc3ad726c2995a96e662623dc\""
+   },
+   "last_run": "2026-12-07T22:37:03Z",
+   "since": "2026-12-07T22:21:46Z"
+  },
+  "open-webui/open-webui": {
+   "etags": {
+    "repos/open-webui/open-webui/issues?state=all&sort=updated&direction=desc&per_page=50&since=2026-11-16T22:37:28Z": "W/\"232f3ba5adcb0565fd0de08ceb7cea976446236ded37a564f1e409d46c96414d\""
+   },
+   "last_run": "2026-12-07T22:37:30Z",
+   "since": "2026-12-07T22:09:47Z"
+  },
+  "run-llama/llama_index": {
+   "etags": {
+    "repos/run-llama/llama_index/issues?state=all&sort=updated&direction=desc&per_page=50&since=2026-11-16T22:37:03Z": "W/\"9c0ed96cfbf076f13d31b597f22a87860d71943655ce710a5efcecf198301883\"",
+    "repos/run-llama/llama_index/pulls?state=all&sort=updated&direction=desc&per_page=50": "W/\"754b516000a05cb3ad03fa302e223a5d68cf791f17d8f58d32fc7dab10ab660e\""
+   },
+   "last_run": "2026-12-07T22:37:11Z",
+   "since": "2026-12-07T22:27:26Z"
   },
   "searxng/searxng": {
    "etags": {
