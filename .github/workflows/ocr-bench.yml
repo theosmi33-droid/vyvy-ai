@@ -1,0 +1,54 @@
+name: OCR fast path (CPU, German)
+
+# The vision model needs about 5 GiB and about 50 s per image (vision-bench.yml). For printed documents a classical OCR engine plus deterministic field rules should do the same job in
+# a fraction of memory and time. Tesseract (Apache-2.0, language deu) on the same synthetic invoices (clean, rotated, noisy, low resolution; exact truth, no customer data), strict
+# check of invoice number, date and gross amount, arithmetic cross-check net + VAT = gross, time per image, peak memory. A GitHub runner is a research reference.
+on:
+  workflow_dispatch:
+    inputs:
+      images:
+        type: string
+        default: "40"
+      psm:
+        description: "Tesseract page segmentation modes to compare, comma separated"
+        type: string
+        default: "6,4"
+
+permissions:
+  contents: read
+
+jobs:
+  ocr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      N: ${{ inputs.images }}
+      PSMS: ${{ inputs.psm }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install Tesseract with German data
+        run: |
+          set -euo pipefail
+          [[ "$N" =~ ^[0-9]+$ && "$PSMS" =~ ^[0-9,]+$ ]] || exit 2
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-deu fonts-dejavu-core
+          pip install pillow==11.* -q
+          tesseract --version 2>&1 | head -2 | tee -a "$GITHUB_STEP_SUMMARY"
+          lscpu | grep -E "Model name" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Measure
+        run: |
+          set -euo pipefail
+          python tools/vision_bench.py make --out images --n "$N" --seed 7
+          for psm in ${PSMS//,/ }; do
+            echo "psm $psm" | tee -a "$GITHUB_STEP_SUMMARY"
+            python tools/ocr_bench.py --images images --out "ocr-result-psm$psm.json" --psm "$psm" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ocr-bench
+          path: ocr-result-*.json
+          retention-days: 30
+          if-no-files-found: ignore
