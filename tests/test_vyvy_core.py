@@ -347,3 +347,15 @@ def test_code_resolves_made_up_ids_and_columns_and_matches_salutations():
     assert r.ok is not False and r.data
     ghost = T.task_from_note(acc.ANNA, acc.fixture(), acc.TODAY, text="bis Freitag die Angebotsunterlagen zusammenstellen", fields={"title": "Angebotsunterlagen zusammenstellen", "due": "freitag", "person": "Herr Müller"})
     assert ghost.ok is False and "kommt in der Notiz nicht vor" in ghost.abstain
+
+
+def test_measured_memory_shows_that_repack_decides_the_edge_budget_at_16k():
+    prof = hw.load_profiles()["edge-4gb"] if hasattr(hw, "load_profiles") else None
+    if prof is None:
+        import pytest
+
+        pytest.skip("no profile loader")
+    default = hw.fits_budget(prof, "4B Q4_K_M", 16384, "q4_0", True)
+    lean = hw.fits_budget(prof, "4B Q4_K_M", 16384, "q4_0", False)
+    assert default["measured"] and not default["fits"] and lean["measured"] and lean["fits"] and lean["total_gb"] < default["total_gb"] - 1.0
+    assert hw.fits_budget(prof, "4B Q6_K", 16384, "q4_0", False) == {"measured": False, "fits": None}  # never assumed

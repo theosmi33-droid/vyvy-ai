@@ -1,0 +1,16 @@
+{
+ "schema": 1,
+ "note": "Gemessene Spitzen des Prozessspeichers (llama-bench, Tiefe wie angegeben, 4 Threads, eine GitHub-Läufer-VM je Messung; Forschungsreferenz, keine Zielhardware). Läufe: 47804319054 (erste Kontextmessung), 47840348195 (Runde 1), 47859821321 (Runde 2), 47843769301 (Größenvergleich). KI-Gesamtspeicher einer Klasse = diese Spitze plus alle gleichzeitig geladenen weiteren Komponenten (Audio, Bildmodell, Dokumentadapter): sie werden nacheinander aktiviert (ModelHost), nicht addiert.",
+ "measurements": [
+  {"model": "4B Q4_K_M", "context": 16384, "kv": "q8_0", "ubatch": 512, "repack": true, "peak_gb": 4.883, "tokens_per_s_at_depth": 9.56, "run": 47840348195},
+  {"model": "4B Q4_K_M", "context": 16384, "kv": "q8_0", "ubatch": 128, "repack": true, "peak_gb": 4.80, "tokens_per_s_at_depth": 5.1, "run": 47840348195},
+  {"model": "4B Q4_K_M", "context": 16384, "kv": "q4_0", "ubatch": 128, "repack": true, "peak_gb": 4.537, "tokens_per_s_at_depth": 13.39, "run": 47859821321},
+  {"model": "4B Q4_K_M", "context": 16384, "kv": "q4_0", "ubatch": 128, "repack": false, "peak_gb": 3.208, "tokens_per_s_at_depth": 9.12, "run": 47859821321},
+  {"model": "4B Q4_K_M", "context": 16384, "kv": "q8_0", "ubatch": 128, "repack": false, "peak_gb": 3.471, "tokens_per_s_at_depth": 4.41, "run": 47859821321},
+  {"model": "4B Q4_K_M", "context": 32768, "kv": "q4_0", "ubatch": 128, "repack": true, "peak_gb": 4.838, "tokens_per_s_at_depth": 4.38, "run": 47840348195},
+  {"model": "4B Q5_K_M", "context": 16384, "kv": "q4_0", "ubatch": 128, "repack": true, "peak_gb": 3.601, "tokens_per_s_at_depth": 7.51, "run": 47859821321},
+  {"model": "4B Q5_K_M", "context": 16384, "kv": "q8_0", "ubatch": 128, "repack": true, "peak_gb": 3.865, "tokens_per_s_at_depth": 5.94, "run": 47840348195},
+  {"model": "2B Q4_K_M", "context": 16384, "kv": "q8_0", "ubatch": 128, "repack": true, "peak_gb": 2.13, "tokens_per_s_at_depth": 15.84, "run": 47843769301},
+  {"model": "2B Q8_0", "context": 16384, "kv": "q8_0", "ubatch": 128, "repack": true, "peak_gb": 2.34, "tokens_per_s_at_depth": 12.24, "run": 47843769301}
+ ]
+}

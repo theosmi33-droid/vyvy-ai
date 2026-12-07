@@ -149,3 +149,21 @@ def context_sweep(profile: Profile, base: Package, contexts: tuple[int, ...] = (
         rows.append({"context_tokens": c, "total_gb": round(total / GB, 3), "budget_gb": profile.ai_budget_bytes / GB, "fits": total <= profile.ai_budget_bytes, "source": src,
                      "free_gb": round((profile.ai_budget_bytes - total) / GB, 3)})
     return rows
+
+
+def measured_peaks(path: str | None = None) -> list[dict]:
+    """Measured process memory peaks (core/measured_memory.json): the source of every 'measured' value in a context sweep."""
+    import json
+    from pathlib import Path
+
+    p = Path(path) if path else Path(__file__).resolve().parent.parent / "core" / "measured_memory.json"
+    return json.loads(p.read_text(encoding="utf-8"))["measurements"]
+
+
+def fits_budget(profile: Profile, model: str, context: int, kv: str, repack: bool, ubatch: int = 128, extra_components_bytes: int = 0) -> dict:
+    """Does a measured configuration fit the class budget? No measurement for exactly this combination means `unmeasured`: nothing is assumed."""
+    for m in measured_peaks():
+        if (m["model"], m["context"], m["kv"], m["repack"], m["ubatch"]) == (model, context, kv, repack, ubatch):
+            total = int(m["peak_gb"] * GB) + extra_components_bytes
+            return {"measured": True, "total_gb": round(total / GB, 3), "budget_gb": profile.ai_budget_bytes / GB, "fits": total <= profile.ai_budget_bytes, "tokens_per_s_at_depth": m["tokens_per_s_at_depth"], "run": m["run"]}
+    return {"measured": False, "fits": None}
