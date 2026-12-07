@@ -25,7 +25,7 @@ ORDER = ["Q8_0", "Q6_K", "Q5_K_M", "Q4_K_M-mixed", "Q4_K_M", "Q4_K_M-noimatrix",
 
 
 def name_of(path: Path) -> str:
-    m = re.search(r"qwen3\.5-4b-(.+?)(?:-imatrix-de)?\.(?:json|log)$", path.name)
+    m = re.search(r"qwen3\.5-[0-9.]+b-(.+?)(?:-imatrix-de)?\.(?:json|log)$", path.name)
     return m.group(1) if m else path.stem
 
 
@@ -43,12 +43,13 @@ def build(art: Path) -> list[dict]:
     ref = json.loads((res / "result-reference-F16.json").read_text(encoding="utf-8"))
     rows = [{"variant": "F16-Referenz", "file_gb": ref["file_gb"], "bits_per_weight": ref["effective_bits_per_weight"], "bpc": ref["bits_per_char"], "prefill_tps": ref["bench"]["pp128"],
              "generation_tps": ref["bench"]["tg32"], "rss_after_bench_gb": ref["rss_after_bench_gb"], "gate": "Referenz"}]
-    for f in sorted(res.glob("result-qwen3.5-4b-*.json")):
+    for f in sorted(res.glob("result-qwen3.5-*b-*.json")):
         r = json.loads(f.read_text(encoding="utf-8"))
         name = name_of(f)
-        log = (art / f"kld-qwen3.5-4b-{name}-imatrix-de.log")
+        prefix = re.match(r"result-(qwen3\.5-[0-9.]+b)-", f.name).group(1)
+        log = (art / f"kld-{prefix}-{name}-imatrix-de.log")
         if not log.exists():
-            log = art / f"kld-qwen3.5-4b-{name}.log"
+            log = art / f"kld-{prefix}-{name}.log"
         text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
         kld = qg.parse_kld(text)
         v = qg.verdict(kld, r["bits_per_char"], ref["bits_per_char"])
