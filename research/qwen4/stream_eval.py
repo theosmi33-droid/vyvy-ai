@@ -180,7 +180,29 @@ class FetchingNGram(nn.Module):
             ids = torch.remainder(mixed.unsqueeze(-1), self.ngram_heads_vocab_sizes[a:b].view(1, 1, -1)) + self.ngram_heads_offsets[a:b].view(1, 1, -1)
             blocks.append(ids)
         ngram_ids = torch.cat(blocks, dim=-1)[:, -input_ids.shape[1]:]
-        return FetchingNGram.fetcher.rows_for(ngram_ids).flatten(-2)
+        out = FetchingNGram.fetcher.rows_for(ngram_ids)  # [B, S, heads, dim]
+        if State.ple_bits is not None:
+            bits = torch.tensor(State.ple_bits)
+            for b in {x for x in State.ple_bits if x}:
+                sel = bits == b
+                out[sel] = fake_quant(out[sel], b, out.shape[-1])
+        return out.flatten(-2)
+
+
+def fake_quant(t: torch.Tensor, bits: int, group: int) -> torch.Tensor:
+    """Symmetric absmax quantisation per group along the last dimension, returned as floats. A TOLERANCE measurement, not native inference: the storage cost is
+    bits + 16/group (one fp16 scale per group) and nothing is packed here."""
+    if bits >= 16:
+        return t
+    shape = t.shape
+    g = t.reshape(-1, shape[-1] // group, group)
+    qmax = 2 ** (bits - 1) - 1 if bits > 1 else 1
+    scale = g.abs().amax(dim=-1, keepdim=True).clamp(min=1e-8) / qmax
+    return (torch.round(g / scale).clamp(-qmax - (1 if bits > 1 else 0), qmax) * scale).reshape(shape)
+
+
+QUANT_NAMES = ("gate_proj", "up_proj", "down_proj", "q_proj", "k_proj", "v_proj", "o_proj", "in_proj_qkv", "in_proj_z", "out_proj", "gate_up_proj")
+KEEP_HIGH = ("mlp.gate.weight", "shared_expert_gate", "hyper_connection", "conv1d", "A_log", "dt_bias", "norm", "indexer", "in_proj_a", "in_proj_b", "ple.")  # control tensors, router, PLE parts
 
 
 # ------------------------------------------------------------------ state shared by the patched pieces
@@ -190,6 +212,7 @@ class State:
     layer = -1
     masks: dict[int, torch.Tensor] = {}  # layer -> bool [B, E] kept experts per sample (eval group)
     ple_flag: torch.Tensor | None = None  # float [B,1,1]
+    ple_bits: list[int] | None = None  # per sample precision of the fetched n-gram rows (0: as stored)
     collect: dict | None = None  # calibration statistics of the layer in progress
 
 
@@ -293,6 +316,13 @@ class Streamed:
             ple_ids = torch.where(conv_mask.bool(), ids, eos)
         return {"h": emb.repeat(1, 1, tc.hc_count), "pe": self.rotary(emb, pos), "masks": masks, "conv": conv_mask, "ple_ids": ple_ids}
 
+    wbits = 16
+
+    def quantise_layer(self, layer: nn.Module) -> None:
+        for name, prm in layer.named_parameters():
+            if self.wbits < 16 and prm.dim() >= 2 and any(k in name for k in QUANT_NAMES) and not any(k in name for k in KEEP_HIGH) and prm.shape[-1] % 64 == 0:
+                prm.data = fake_quant(prm.data, self.wbits, 64)
+
     def layer_module(self, i: int) -> nn.Module:
         layer = M.Qwen4MoeTextDecoderLayer(self.tc, i).float()
         pre = f"{self.prefix}layers.{i}."
@@ -300,6 +330,7 @@ class Streamed:
             emb = layer.ple.ple_embedding
             self.ple_check = {n: bool(torch.equal(getattr(emb, n), self.ck.tensor(f"{pre}ple.ple_embedding.{n}"))) for n in ("layer_multipliers", "ngram_heads_vocab_sizes", "ngram_heads_offsets")}
         self._load(layer, pre)
+        self.quantise_layer(layer)
         return layer
 
     @torch.no_grad()
@@ -311,16 +342,18 @@ class Streamed:
         return self.mixer(st["h"])
 
 
-def run(ck: Checkpoint, cfg, prefix: str, fetcher, calib: torch.Tensor, evals: torch.Tensor, variants: list[dict], sizes: list[int], log=print) -> dict:
+def run(ck: Checkpoint, cfg, prefix: str, fetcher, calib: torch.Tensor, evals: torch.Tensor, variants: list[dict], sizes: list[int], log=print, wbits: int = 16) -> dict:
     """calib: [Bc, S] token ids (statistics, unpruned). evals: [Be, S] ids; every eval chunk is run once per variant. variants: dicts {name, ple, rule, k}."""
     torch.set_grad_enabled(False)
     s = Streamed(cfg, ck, prefix, fetcher)
+    s.wbits = wbits
     tc = s.tc
     nb_v, nb_e = len(variants), evals.shape[0]
     ev_ids = evals.repeat(nb_v, 1)  # sample order: variant-major
     ev = s.prepare(ev_ids)
     ca = s.prepare(calib)
     State.ple_flag = torch.tensor([1.0 if v["ple"] else 0.0 for v in variants for _ in range(nb_e)]).view(-1, 1, 1)
+    ple_bits = [v.get("ple_bits", 0) for v in variants for _ in range(nb_e)]
     sel_log: dict[int, dict] = {}
     t0 = time.time()
     for i in range(s.n_layers):
@@ -330,9 +363,9 @@ def run(ck: Checkpoint, cfg, prefix: str, fetcher, calib: torch.Tensor, evals: t
         norms = (layer.mlp.experts.gate_up_proj.float().flatten(1).norm(dim=1) ** 2 + layer.mlp.experts.down_proj.float().flatten(1).norm(dim=1) ** 2).sqrt()
         stats = {k: [0.0] * E for k in ("count", "gate_sum", "out_norm_sum", "reap_sum")}
         State.collect, State.masks = stats, {}
-        State.ple_flag_saved, State.ple_flag = State.ple_flag, None
+        State.ple_flag_saved, State.ple_flag, State.ple_bits = State.ple_flag, None, None
         s.run_layer(layer, ca)  # calibration group: unpruned, PLE on
-        State.collect, State.ple_flag = None, State.ple_flag_saved
+        State.collect, State.ple_flag, State.ple_bits = None, State.ple_flag_saved, ple_bits
         sels = selections(norms, stats, sizes)
         masks = []
         for v in variants:
@@ -363,12 +396,14 @@ def run(ck: Checkpoint, cfg, prefix: str, fetcher, calib: torch.Tensor, evals: t
     return res
 
 
-def build_variants(sizes: list[int], rules: list[str]) -> list[dict]:
+def build_variants(sizes: list[int], rules: list[str], ple_bits: list[int] | None = None) -> list[dict]:
     v = [{"name": "original", "ple": True, "rule": None, "k": None}, {"name": "original_without_ple", "ple": False, "rule": None, "k": None}]
     for k in sizes:
         for r in rules:
             v.append({"name": f"{r}_{k}", "ple": True, "rule": r, "k": k})
-    v.append({"name": f"{rules[-1]}_{sizes[-1]}_without_ple", "ple": False, "rule": rules[-1], "k": sizes[-1]})
+    for b in ple_bits or []:
+        v.append({"name": f"{rules[0]}_{sizes[0]}_ple_int{b}", "ple": True, "rule": rules[0], "k": sizes[0], "ple_bits": b})
+    v.append({"name": f"{rules[0]}_{sizes[-1]}_without_ple", "ple": False, "rule": rules[0], "k": sizes[-1]})
     return v
 
 
@@ -395,6 +430,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--n-eval", type=int, default=3)
     p.add_argument("--sizes", default="128,64,32,16")
     p.add_argument("--rules", default="norm,reap")
+    p.add_argument("--ple-bits", default="", help="n-gram row precisions to measure on the first rule and size, e.g. 8,4,2 (fake quantisation, tolerance only)")
+    p.add_argument("--wbits", type=int, default=16, help="fake-quantise dense and expert weights to this many bits (group 64); router, control tensors and PLE stay high")
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args(argv)
@@ -416,8 +453,8 @@ def main(argv: list[str] | None = None) -> int:
     calib = chunk_ids(tok, texts["calibration"], a.n_calib, a.seq)
     evals = chunk_ids(tok, texts["evaluation"], a.n_eval, a.seq)
     sizes, rules = [int(x) for x in a.sizes.split(",")], a.rules.split(",")
-    rep = run(ck, cfg, a.prefix, fetcher, calib, evals, build_variants(sizes, rules), sizes)
-    rep.update(seq=a.seq, n_calib=a.n_calib, n_eval=a.n_eval, ple_rows_fetched=fetcher.requests if fetcher else 0, uniform_cross_entropy=math.log(tc.vocab_size),
+    rep = run(ck, cfg, a.prefix, fetcher, calib, evals, build_variants(sizes, rules, [int(x) for x in a.ple_bits.split(",") if x]), sizes, wbits=a.wbits)
+    rep.update(wbits=a.wbits, seq=a.seq, n_calib=a.n_calib, n_eval=a.n_eval, ple_rows_fetched=fetcher.requests if fetcher else 0, uniform_cross_entropy=math.log(tc.vocab_size),
                tokenizer_roundtrip=all(tok.decode(tok(t, add_special_tokens=False)["input_ids"]) == t for t in texts["evaluation"][:5]))
     a.out.write_text(json.dumps(rep, indent=1) + "\n", encoding="utf-8")
     for n, v in rep["variants"].items():

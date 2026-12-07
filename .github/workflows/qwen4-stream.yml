@@ -25,6 +25,22 @@ on:
         description: "Selection rules (norm, freq, gate, act, reap)"
         type: string
         default: "norm,reap"
+      wbits_list:
+        description: "Weight precisions to measure, one pass each (16 = as stored; 8, 4, 3, 2 = fake quantisation, tolerance only)"
+        type: string
+        default: "16"
+      ple_bits:
+        description: "n-gram row precisions to measure (fake quantisation), e.g. 8,4,2"
+        type: string
+        default: ""
+      n_eval:
+        description: "Evaluation windows of 192 tokens"
+        type: string
+        default: "3"
+      n_calib:
+        description: "Calibration windows of 192 tokens"
+        type: string
+        default: "6"
 
 permissions:
   contents: read
@@ -38,6 +54,10 @@ jobs:
       REV: ${{ inputs.revision }}
       SIZES: ${{ inputs.sizes }}
       RULES: ${{ inputs.rules }}
+      WBITS: ${{ inputs.wbits_list }}
+      PLEBITS: ${{ inputs.ple_bits }}
+      NEVAL: ${{ inputs.n_eval }}
+      NCALIB: ${{ inputs.n_calib }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -57,7 +77,7 @@ jobs:
       - name: Config, index and tokenizer at the pinned revision (small files, after the preflight)
         run: |
           set -euo pipefail
-          [[ "$REV" =~ ^[0-9a-f]{40}$ && "$SIZES" =~ ^[0-9,]+$ && "$RULES" =~ ^[a-z,]+$ ]] || { echo "invalid input"; exit 2; }
+          [[ "$REV" =~ ^[0-9a-f]{40}$ && "$SIZES" =~ ^[0-9,]+$ && "$RULES" =~ ^[a-z,]+$ && "$WBITS" =~ ^[0-9,]+$ && "$PLEBITS" =~ ^[0-9,]*$ && "$NEVAL" =~ ^[0-9]+$ && "$NCALIB" =~ ^[0-9]+$ ]] || { echo "invalid input"; exit 2; }
           python tools/hf_fetch_pinned.py --repo Qwen/Qwen4-35B-A3B --revision "$REV" --pattern config.json --pattern model.safetensors.index.json \
             --pattern 'tokenizer-compat/*' --out orig --max-bytes 60000000
 
@@ -82,8 +102,12 @@ jobs:
         if: ${{ inputs.mode == 'full' }}
         run: |
           set -euo pipefail
-          python -u research/qwen4/stream_eval.py --ckpt ckpt --url "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/$REV/" --index orig/model.safetensors.index.json \
-            --config orig/config.json --tokenizer orig/tokenizer-compat --texts texts.json --sizes "$SIZES" --rules "$RULES" --out stream-report.json 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          for wb in ${WBITS//,/ }; do
+            echo "=== weights at $wb bit ===" | tee -a "$GITHUB_STEP_SUMMARY"
+            python -u research/qwen4/stream_eval.py --ckpt ckpt --url "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/$REV/" --index orig/model.safetensors.index.json \
+              --config orig/config.json --tokenizer orig/tokenizer-compat --texts texts.json --sizes "$SIZES" --rules "$RULES" --wbits "$wb" --ple-bits "$PLEBITS" \
+              --n-eval "$NEVAL" --n-calib "$NCALIB" --out "stream-report-w$wb.json" 2>&1 | grep -v "^layer " | tee -a "$GITHUB_STEP_SUMMARY"
+          done
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -91,7 +115,7 @@ jobs:
           name: qwen4-stream-${{ inputs.mode }}
           path: |
             selftest.json
-            stream-report.json
+            stream-report-w*.json
             texts.json
           retention-days: 30
           if-no-files-found: ignore
