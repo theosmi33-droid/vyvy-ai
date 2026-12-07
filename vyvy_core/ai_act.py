@@ -134,6 +134,13 @@ def mail_headers(prov: dict) -> dict[str, str]:
     return {"X-Vyvy-AI-Origin": prov["origin"], "X-Vyvy-AI-Model": prov["model_revision"], "X-Vyvy-AI-Content-SHA256": prov["content_sha256"][:32]}
 
 
+def document_properties(prov: dict) -> dict[str, str]:
+    """Custom document properties for an exported file (docx, xlsx, pdf info dictionary): the same mark as the mail headers, so that the AI origin survives saving and sending."""
+    if prov["origin"] == "deterministic":
+        return {}
+    return {"Vyvy-AI-Origin": prov["origin"], "Vyvy-AI-Generator": prov["generator"], "Vyvy-AI-Model": prov["model_revision"], "Vyvy-AI-Created": prov["created_at"], "Vyvy-AI-Content-SHA256": prov["content_sha256"]}
+
+
 def ui_marks(prov: dict) -> dict:
     """What the interface shows: the product notice always, a badge only where the model wrote or a person edited a model draft."""
     badge = {"ai_generated": DRAFT_BADGE, "human_edited": "KI-Entwurf, von Ihnen bearbeitet", "deterministic": ""}[prov["origin"]]

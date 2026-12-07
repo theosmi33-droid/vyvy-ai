@@ -169,3 +169,13 @@ def test_the_interface_shows_the_product_notice_and_a_badge_only_for_model_text_
     assert "KI" not in drafted.text and "Hinweis" not in drafted.text  # no disclaimer inside a business text
     plain = _assistant({"tool": "tasks_overdue"})[0].ask(ANNA, "Was ist überfällig?", {})
     assert plain.provenance["origin"] == "deterministic" and not plain.provenance["ai_generated"]
+
+
+def test_the_mark_survives_export_in_both_forms_and_a_human_edit_keeps_the_origin_hash():
+    ai = ai_act.provenance("ai_generated", "Entwurf", model_revision="qwen3.5-4b-Q6_K", runtime_revision="ba8becbe8")
+    edited = ai_act.human_edited(ai, "Entwurf, geändert")
+    for prov in (ai, edited):
+        props, hdr = ai_act.document_properties(prov), ai_act.mail_headers(prov)
+        assert props["Vyvy-AI-Origin"] == prov["origin"] == hdr["X-Vyvy-AI-Origin"] and props["Vyvy-AI-Model"] == "qwen3.5-4b-Q6_K"
+    assert edited["original_sha256"] == ai["content_sha256"]
+    assert ai_act.document_properties(ai_act.provenance("deterministic", "x")) == {}

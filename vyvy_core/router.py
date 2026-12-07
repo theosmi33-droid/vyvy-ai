@@ -202,7 +202,7 @@ class Assistant:
 
     @staticmethod
     def _parts(utterance: str, commas: bool = True, min_words: int = 2) -> list[str]:
-        sep = r"\s+(?:und|sowie|außerdem|dazu)\s+|\?\s+" + (r"|,\s+(?=(?:was|welche|wie|wann|wo|wer)\b)" if commas else "")
+        sep = r"\s+(?:und|sowie|außerdem|dazu)\s+|\?\s+(?=[^.!?]*\?)" + (r"|,\s+(?=(?:was|welche|wie|wann|wo|wer)\b)" if commas else "")
         return [p.strip(" ,;") for p in re.split(sep, utterance, flags=re.I) if p and len(p.split()) >= min_words]
 
     def _partial_decline(self, who: Identity, utterance: str, catalog: dict, scope: ai_act.Classification) -> Answer | None:

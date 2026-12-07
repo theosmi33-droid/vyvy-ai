@@ -75,3 +75,21 @@ def test_a_task_that_names_nothing_is_not_written_down():
 def test_a_greeting_is_not_the_day_tomorrow(utterance, expect):
     """Edge run 47912585252, H01-005: "Guten Morgen!" counted as a second day and led to a question instead of the answer."""
     assert T.date_cues(utterance, TODAY) == [TODAY + dt.timedelta(days=expect)]
+
+
+def test_a_remark_after_the_question_is_not_a_second_request():
+    """Run 47921311132, H04-002 and H04-009 (Q6_K): the remark "Das brauche ich gleich für ein Gespräch." was routed as a request of its own, the answer became a compound of two writings with invented
+    statements ("Der Absender ist nicht genannt"). A question mark ends a request only when the next sentence is a question too."""
+    fx = _fx()
+    fx.mails = {"m1": {"tenant": "t1", "user": "anna", "from": "fischer@beispiel.de", "subject": "Angebot Modell K-200", "body": "Wir brauchen das Angebot bis zum 12.12.2026. Geliefert werden muss spätestens am 22.12.2026."}}
+
+    def fn(messages, schema):
+        if schema is ROUTE_SCHEMA:
+            return json.dumps({"tool": "calendar_day", "date": "heute"} if messages[-1]["content"].startswith("Das brauche") else {"tool": "mail_summary", "mail_id": "m1"})
+        return "Fischer will das Angebot bis zum 12.12.2026, geliefert werden muss bis zum 22.12.2026."
+
+    a = Assistant(Scripted(fn), fx, Policy({k: set(v) for k, v in GRANTS.items()}, fx.owner_of), Ledger(), today=lambda: TODAY)
+    ans = a.ask(ANNA, "Guten Morgen! Was will Fischer von mir? Das brauche ich gleich für ein Gespräch.", {"mails": {"m1": "E-Mail von Anna Fischer: Angebot Modell K-200"}})
+    assert ans.status == "written" and "compound" not in ans.trace and "12.12.2026" in ans.text and "22.12.2026" in ans.text
+    two = a._parts("Was habe ich morgen? Und was ist überfällig?")
+    assert two == ["Was habe ich morgen", "was ist überfällig?"] or len(two) == 2
