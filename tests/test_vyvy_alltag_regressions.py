@@ -1,0 +1,71 @@
+"""Regressions from the real-model run 47901742569 (everyday cases, development seed 1, Q6_K): each test replays the observed wrong model behaviour (an invented ISO date, the calendar chosen for a
+reminder, a note title cut at "Hr.") and requires the engine to end correctly. Only wordings of development seed 1 were used; the held-out wordings (seed >= 2) were never looked at."""
+
+import datetime as dt
+import json
+
+import pytest
+
+from vyvy_core import tools as T
+from vyvy_core.acceptance import ANNA, GRANTS, TODAY
+from vyvy_core.auth import Ledger, Policy
+from vyvy_core.llm import Scripted
+from vyvy_core.router import NOTE_SCHEMA, ROUTE_SCHEMA, Assistant
+from tests.test_vyvy_checklist import _fx
+
+
+def _assistant(route, note=None):
+    fx = _fx()
+    day = TODAY + dt.timedelta(days=3)
+    fx.events.append({"id": "e9", "tenant": "t1", "user": "anna", "date": day.isoformat(), "start": "16:00", "title": "Abstimmung Nordwind"})
+
+    def fn(messages, schema):
+        if schema is ROUTE_SCHEMA:
+            return json.dumps(route)
+        if schema is NOTE_SCHEMA:
+            return json.dumps(note or {"title": "x", "due": None, "person": None})
+        return "x"
+
+    return Assistant(Scripted(fn), fx, Policy({k: set(v) for k, v in GRANTS.items()}, fx.owner_of), Ledger(), today=lambda: TODAY)
+
+
+@pytest.mark.parametrize("utterance", ["Sorry, ich bin gerade unterwegs. Gestern war ja Chaos. Welche Termine habe ich in drei Tagen? Danke dir!", "Hey, könntest du mal schauen: Heute ist eh alles voll. Welche Termine habe ich in drei Tagen?",
+                                       "Sag mal, heute ist eh alles voll. Welche Termine habe ich in drei Tagen?", "Gestern war ja Chaos. Was liegt in drei Tagen an? Wäre super, wenn das schnell geht."])
+@pytest.mark.parametrize("invented", ["2024-05-23", "2023-10-25"])
+def test_a_remark_about_another_day_and_an_invented_model_date_still_give_the_day_that_was_asked(utterance, invented):
+    ans = _assistant({"tool": "calendar_day", "date": invented}).ask(ANNA, utterance, {})
+    assert ans.status == "answered" and "Abstimmung Nordwind" in ans.text, ans.text
+
+
+@pytest.mark.parametrize("utterance", ["Kurz, erinnere mich am 14.12.2026 an: Jahresbericht für Herrn Fischer.", "Erinenre mich am 14.12.2026 an: Preisliste für Hr. Hoffmann."])
+def test_a_reminder_is_a_task_even_when_the_model_chose_the_calendar(utterance):
+    name = "Fischer" if "Fischer" in utterance else "Hoffmann"
+    a = _assistant({"tool": "calendar_day", "date": "2026-12-14", "text": utterance}, {"title": utterance.split("an: ")[1].rstrip("."), "due": "2026-12-14", "person": name})
+    ans = a.ask(ANNA, utterance, {})
+    assert ans.status == "needs_confirmation" and ans.proposal["action"] == "task.create" and ans.proposal["args"]["due"] == "2026-12-14" and name in ans.proposal["args"]["title"]
+
+
+def test_filler_and_a_title_cut_at_the_salutation_are_repaired_from_the_note():
+    note = "neue aufgabe preisliste für hr. lange übernächsten Montag"
+    a = _assistant({"tool": "task_from_note", "text": note}, {"title": "neue aufgabe preisliste für hr", "due": None, "person": "Lange"})
+    ans = a.ask(ANNA, note, {})
+    assert ans.status == "needs_confirmation" and ans.proposal["args"]["title"].lower() == "preisliste für hr Lange".lower()
+    assert T.clean_title("Erinnere mich an Zahnarzt anrufen", "Erinnere mich an Zahnarzt anrufen") == "Zahnarzt anrufen"
+
+
+def test_a_question_is_never_taken_for_a_reminder():
+    assert not T.reminder_intent("Woran soll ich mich erinnern, was steht heute an?") and not T.reminder_intent("Welche Aufgaben habe ich notiert?")
+    assert T.reminder_intent("Erinnere mich morgen an Anna") and T.reminder_intent("notiere: Angebot Weber bis Freitag")
+
+
+def test_a_reference_to_something_nobody_said_is_asked_about():
+    ans = _assistant({"tool": "calendar_day", "date": "heute"}).ask(ANNA, "Äh, und der andere Termin?", {})
+    assert ans.status == "abstained" and "bezieht" in ans.text
+    a = _assistant({"tool": "calendar_day", "date": "heute"})  # after a real answer the same words are a follow-up, not a dangling reference
+    a.ask(ANNA, "Welche Termine habe ich heute?", {})
+    assert not T.dangling_reference("Und der andere Termin?", True)
+
+
+def test_a_task_that_names_nothing_is_not_written_down():
+    ans = _assistant({"tool": "task_from_note", "text": "Erledge das bitte."}, {"title": "Erledge das bitte", "due": None, "person": None}).ask(ANNA, "Erledge das bitte.", {})
+    assert ans.status == "abstained" and "Was genau" in ans.text

@@ -189,6 +189,9 @@ class Assistant:
         today = self.today()
         route, used = (route_override, 0) if route_override is not None else self._route(utterance, catalog)
         tool = route.get("tool", "none")
+        if route_override is None and tool in ("calendar_day", "tasks_overdue", "time_sum", "none") and T.reminder_intent(utterance):  # "Erinnere mich am 14.12. an …" is a task, not a calendar question
+            route = {"tool": "task_from_note", "text": utterance}
+            tool = "task_from_note"
         trace: dict = {"route": route}
         if tool not in T.TOOLS:
             return Answer("abstained", "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.", trace=trace, completion_tokens=used)
@@ -223,6 +226,8 @@ class Assistant:
         trace["semantic_check"] = sem.reason or "ok"
         if not sem.ok:
             return Answer("abstained", sem.question, trace=trace, completion_tokens=used)
+        if tool in ("calendar_day", "tasks_overdue", "time_sum") and T.dangling_reference(utterance, bool(self.history)):
+            return Answer("abstained", "Worauf bezieht sich das? Bitte nennen Sie den Termin oder Tag, den Sie meinen.", trace=trace, completion_tokens=used)
         if tool == "calendar_day":  # a day the text itself names is read by the code; an ISO date the model made up is never used (measured: Q4_K_M-mixed answered "morgen" with 2023-10-25)
             cues = T.date_cues(utterance, today)
             model_day = str(args.get("date") or "").strip().lower()

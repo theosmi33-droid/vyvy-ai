@@ -231,7 +231,7 @@ _STATEMENT = re.compile(r"\b(?:war|waren|hatte|hatten|lief|gab|ging|bin|ist\s+(?
 
 def _drop_remarks(text: str) -> str:
     """"Gestern war Chaos. Was steht morgen an?": a statement about a day (past or state verb, no request, no question mark) is a remark, not a day asked for. Dropped only when another sentence names a day."""
-    parts = re.split(r"(?<=[.!?])\s+", text.strip())
+    parts = re.split(r"(?<=[.!?:;,])\s+", text.strip())
     if len(parts) < 2:
         return text
     keep = [p for p in parts if not (re.search(_DAYWORD, p, re.I) and not p.rstrip().endswith("?") and _STATEMENT.search(p) and not _REQUESTY.search(p))]
@@ -284,11 +284,46 @@ def date_cues(note: str, today: dt.date) -> list[dt.date]:
     return out
 
 
+def reminder_intent(utterance: str) -> bool:
+    """"Erinnere mich am 14.12. an …", "neue Aufgabe …": the person wants a task written down, whatever tool the model chose (measured: two of ten notes went to the calendar). A question is not a reminder."""
+    import difflib
+
+    if "?" in utterance:
+        return False
+    low = _fold(utterance)
+    if re.search(r"\bneue aufgabe\b|\baufgabe anlegen\b|\blege\b[^.]{0,30}\baufgabe\b[^.]{0,10}\ban\b|\bto-?do\b", low):
+        return True
+    return any(difflib.get_close_matches(w, ["erinnere", "erinner", "notiere", "merke"], n=1, cutoff=0.8) for w in re.findall(r"[a-z]{6,}", low))
+
+
+_DANGLING = re.compile(r"\b(?:der|die|das|den|dem)\s+(?:andere[nrm]?|vorige[nrm]?|selbe[nrm]?)\b|\b(?:dieselbe[nrm]?|davon|dazu|vorhin)\b", re.I)
+
+
+def dangling_reference(utterance: str, has_history: bool) -> bool:
+    """"Und der andere Termin?" as the FIRST words of a conversation points at something nobody said: the person is asked what is meant."""
+    return not has_history and bool(_DANGLING.search(utterance))
+
+
+_VAGUE_TITLE = re.compile(r"^(?:bitte\s+)?(?:erl|mach|kuem|kum|bearb|reg|fert|ueber|uebe|angeh|klaer)\w*\s+(?:das|es|dies|dieses|alles|die\s+sache|den\s+rest)(?:\s+(?:mal|bitte|noch|fertig|eben|schnell))*$")
+_SALUTE = {"hr", "hrn", "fr", "frn", "herr", "herrn", "frau", "dr", "prof"}
+
+
+def clean_title(title: str, note: str) -> str:
+    """Filler in front of the real task ("neue Aufgabe …", "Erinnere mich an …") is cut; a title that ends on a salutation ("… für Hr") is completed with the name that follows it in the note."""
+    t = re.sub(r"^(?:bitte\s+)?(?:neue\s+aufgabe|aufgabe|erinner\w*\s+(?:mich\s+)?(?:an|daran)?|notier\w*)\s*[:,-]?\s*", "", title.strip(), flags=re.I) or title.strip()
+    words = t.split()
+    if words and re.sub(r"\W", "", words[-1]).lower() in _SALUTE:
+        m = re.search(rf"{re.escape(words[-1].rstrip('.'))}\.?\s+([A-ZÄÖÜa-zäöüß][\wäöüß-]+)", note, re.I)
+        if m:
+            t = f"{t} {m.group(1).capitalize()}"
+    return t
+
+
 def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str | None = None, fields: dict | None = None, **_) -> ToolResult:
     """The model extracts title, due date and person from the transcript; the code checks every field against the transcript and only PROPOSES the action."""
     note = (text or "").strip()
     f = fields or {}
-    title = str(f.get("title") or "").strip()
+    title = clean_title(str(f.get("title") or ""), note)
     if not note or not title:
         return ToolResult(ok=False, abstain="Aus der Notiz kann ich keine Aufgabe sicher ableiten.")
     due = f.get("due")
@@ -305,6 +340,8 @@ def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str |
         due_day = None  # no date in the text: a deadline the model made up is dropped
         if due:
             warnings.append("Die Notiz nennt keine Frist; die vom Modell vorgeschlagene wurde nicht übernommen.")
+    if _VAGUE_TITLE.match(_fold(title)):
+        return ToolResult(ok=False, abstain="Was genau soll erledigt werden? Aus „" + title + "“ kann ich keine Aufgabe ableiten.")
     low = note.lower()
     unsupported = [w for w in re.findall(r"\w{5,}", title.lower()) if w[:5] not in low]
     if unsupported:
