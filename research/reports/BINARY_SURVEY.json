@@ -1,0 +1,529 @@
+{
+ "read_at": "2026-12-07T08:59:35Z",
+ "github": [
+  {
+   "repo": "SamsungLabs/LittleBit",
+   "license": "NOASSERTION",
+   "pushed": "2026-12-05T13:51:40Z",
+   "stars": 1225,
+   "archived": false,
+   "description": "Official implementation of LittleBit (NeurIPS 2025) and its follow-up LittleBit-2 (ICML 2026)",
+   "readme_mentions": {
+    "moe": [],
+    "qwen": [
+     "qwen2.5",
+     "qwen3"
+    ],
+    "llama_cpp": [],
+    "kernel": [
+     "cuda"
+    ],
+    "german": [],
+    "bits": [
+     "0.1 bit",
+     "binary",
+     "sub-1"
+    ]
+   },
+   "readme_chars": 5701
+  },
+  {
+   "repo": "IST-DASLab/qmoe",
+   "license": "Apache-2.0",
+   "pushed": "2023-11-03T22:37:27Z",
+   "stars": 280,
+   "archived": false,
+   "description": "Code for the paper \"QMoE: Practical Sub-1-Bit Compression of Trillion-Parameter Models\".",
+   "readme_mentions": {
+    "moe": [],
+    "qwen": [],
+    "llama_cpp": [],
+    "kernel": [
+     "cuda",
+     "kernel"
+    ],
+    "german": [],
+    "bits": [
+     "sub-1",
+     "ternary"
+    ]
+   },
+   "readme_chars": 3092
+  },
+  {
+   "repo": "Aaronhuang-778/BiLLM",
+   "license": "MIT",
+   "pushed": "2025-01-11T17:16:38Z",
+   "stars": 238,
+   "archived": false,
+   "description": "[ICML 2024] BiLLM: Pushing the Limit of Post-Training Quantization for LLMs",
+   "readme_mentions": {
+    "moe": [],
+    "qwen": [],
+    "llama_cpp": [],
+    "kernel": [],
+    "german": [],
+    "bits": [
+     "1 bit",
+     "binary"
+    ]
+   },
+   "readme_chars": 4379
+  },
+  {
+   "repo": "xuyuzhuang11/OneBit",
+   "license": "MIT",
+   "pushed": "2025-02-05T06:49:46Z",
+   "stars": 212,
+   "archived": false,
+   "description": "The homepage of OneBit model quantization framework.",
+   "readme_mentions": {
+    "moe": [],
+    "qwen": [],
+    "llama_cpp": [],
+    "kernel": [
+     "cuda"
+    ],
+    "german": [],
+    "bits": []
+   },
+   "readme_chars": 10093
+  },
+  {
+   "repo": "microsoft/BitNet",
+   "license": "MIT",
+   "pushed": "2026-07-27T05:52:06Z",
+   "stars": 42726,
+   "archived": false,
+   "description": "Official inference framework for 1-bit LLMs",
+   "readme_mentions": {
+    "moe": [],
+    "qwen": [],
+    "llama_cpp": [
+     "llama.cpp"
+    ],
+    "kernel": [
+     "avx",
+     "kernel",
+     "neon"
+    ],
+    "german": [
+     "multilingual"
+    ],
+    "bits": [
+     "1.58 bit",
+     "1.58bit",
+     "1bit",
+     "ternary"
+    ]
+   },
+   "readme_chars": 20570
+  },
+  {
+   "repo": "esokullu/openbonsai",
+   "license": "Apache-2.0",
+   "pushed": "2026-11-04T17:32:08Z",
+   "stars": 37,
+   "archived": false,
+   "description": "Independent experimental ScaleQ-style compression for Qwen3.5, with tests and original paper",
+   "readme_mentions": {
+    "moe": [],
+    "qwen": [
+     "qwen",
+     "qwen2",
+     "qwen2.5",
+     "qwen3",
+     "qwen3.5",
+     "qwen3.5.",
+     "qwen35"
+    ],
+    "llama_cpp": [
+     "llama.cpp"
+    ],
+    "kernel": [
+     "cuda",
+     "kernel"
+    ],
+    "german": [
+     "non-english"
+    ],
+    "bits": [
+     "1.75 bit",
+     "ternary"
+    ]
+   },
+   "readme_chars": 49184
+  },
+  {
+   "repo": "SJTU-IPADS/SmallThinker",
+   "license": "Apache-2.0",
+   "pushed": "2025-07-30T06:21:12Z",
+   "stars": 52,
+   "archived": false,
+   "description": null,
+   "readme_mentions": {
+    "moe": [
+     "mixture-of-experts",
+     "moe"
+    ],
+    "qwen": [],
+    "llama_cpp": [],
+    "kernel": [
+     "cuda"
+    ],
+    "german": [],
+    "bits": []
+   },
+   "readme_chars": 3808
+  },
+  {
+   "repo": "CerebrasResearch/reap",
+   "license": "Apache-2.0",
+   "pushed": "2026-04-17T05:02:18Z",
+   "stars": 550,
+   "archived": false,
+   "description": "REAP: Router-weighted Expert Activation Pruning for SMoE compression",
+   "readme_mentions": {
+    "moe": [
+     "mixture-of-experts",
+     "moe"
+    ],
+    "qwen": [
+     "qwen",
+     "qwen3"
+    ],
+    "llama_cpp": [],
+    "kernel": [
+     "cuda"
+    ],
+    "german": [],
+    "bits": []
+   },
+   "readme_chars": 10959
+  }
+ ],
+ "huggingface": [
+  {
+   "repo": "prism-ml/Bonsai-27B-gguf",
+   "revision": "f10afb355f104535e3e3e98cf7ab7795c72bd292",
+   "license": "apache-2.0",
+   "last_modified": "2026-07-17T16:05:42.000Z",
+   "tags": [
+    "llama.cpp",
+    "gguf",
+    "conversational",
+    "1-bit",
+    "llama-cpp",
+    "cuda",
+    "metal",
+    "on-device",
+    "hybrid-attention",
+    "prismml",
+    "bonsai",
+    "text-generation"
+   ],
+   "base_model": [
+    "Qwen/Qwen3.6-27B"
+   ],
+   "has_license_file": true,
+   "weight_files": [
+    {
+     "file": "Bonsai-27B-F16.gguf",
+     "gb": 53.81
+    },
+    {
+     "file": "Bonsai-27B-Q1_0.gguf",
+     "gb": 3.8
+    },
+    {
+     "file": "Bonsai-27B-dspark-Q4_1.gguf",
+     "gb": 1.79
+    },
+    {
+     "file": "Bonsai-27B-dspark-bf16.gguf",
+     "gb": 7.29
+    },
+    {
+     "file": "Bonsai-27B-mmproj-BF16.gguf",
+     "gb": 0.93
+    },
+    {
+     "file": "Bonsai-27B-mmproj-Q8_0.gguf",
+     "gb": 0.63
+    }
+   ],
+   "weight_gb_total": 68.25
+  },
+  {
+   "repo": "prism-ml/Bonsai-8B-gguf",
+   "revision": "48516770dd04643643e9f9019a2a349cf26c5dbd",
+   "license": "apache-2.0",
+   "last_modified": "2026-04-18T20:45:02.000Z",
+   "tags": [
+    "llama.cpp",
+    "gguf",
+    "1-bit",
+    "llama-cpp",
+    "cuda",
+    "metal",
+    "on-device",
+    "prismml",
+    "bonsai",
+    "text-generation",
+    "base_model:prism-ml/Bonsai-8B-unpacked",
+    "base_model:quantized:prism-ml/Bonsai-8B-unpacked"
+   ],
+   "base_model": [
+    "prism-ml/Bonsai-8B-unpacked"
+   ],
+   "has_license_file": true,
+   "weight_files": [
+    {
+     "file": "Bonsai-8B-Q1_0.gguf",
+     "gb": 1.16
+    },
+    {
+     "file": "Bonsai-8B.gguf",
+     "gb": 1.16
+    }
+   ],
+   "weight_gb_total": 2.32
+  },
+  {
+   "repo": "prism-ml/Bonsai-4B-gguf",
+   "revision": "78f2c2bacd0904ffaba24b4873ed975e5818354a",
+   "license": "apache-2.0",
+   "last_modified": "2026-04-18T20:51:23.000Z",
+   "tags": [
+    "llama.cpp",
+    "gguf",
+    "1-bit",
+    "llama-cpp",
+    "cuda",
+    "metal",
+    "on-device",
+    "prismml",
+    "bonsai",
+    "text-generation",
+    "base_model:prism-ml/Bonsai-4B-unpacked",
+    "base_model:quantized:prism-ml/Bonsai-4B-unpacked"
+   ],
+   "base_model": [
+    "prism-ml/Bonsai-4B-unpacked"
+   ],
+   "has_license_file": true,
+   "weight_files": [
+    {
+     "file": "Bonsai-4B-Q1_0.gguf",
+     "gb": 0.57
+    },
+    {
+     "file": "Bonsai-4B.gguf",
+     "gb": 0.57
+    }
+   ],
+   "weight_gb_total": 1.14
+  },
+  {
+   "repo": "ShoggothAnalytics/Qwen4-35B-A3B-variable-GGUF",
+   "revision": "7e9cfe8772038965062553371a7047cf971ee770",
+   "license": "apache-2.0",
+   "last_modified": "2026-12-06T16:02:34.000Z",
+   "tags": [
+    "gguf",
+    "llama.cpp",
+    "quantized",
+    "qwen4",
+    "moe",
+    "mixed-precision",
+    "security-scanned",
+    "text-generation",
+    "base_model:Qwen/Qwen4-35B-A3B",
+    "base_model:quantized:Qwen/Qwen4-35B-A3B",
+    "license:apache-2.0",
+    "endpoints_compatible"
+   ],
+   "base_model": "Qwen/Qwen4-35B-A3B",
+   "has_license_file": false,
+   "weight_files": [
+    {
+     "file": "Qwen4-35B-A3B-backbone-Q6skel-IQ1experts.gguf",
+     "gb": 10.81
+    },
+    {
+     "file": "Qwen4-35B-A3B-backbone-Q6skel-Q2Kexperts.gguf",
+     "gb": 13.72
+    },
+    {
+     "file": "Qwen4-35B-A3B-backbone-Q8skel-Q4experts.gguf",
+     "gb": 22.06
+    },
+    {
+     "file": "Qwen4-35B-A3B-ple-IQ4_NL.gguf",
+     "gb": 11.52
+    },
+    {
+     "file": "Qwen4-35B-A3B-ple-Q8_0.gguf",
+     "gb": 21.76
+    },
+    {
+     "file": "imatrix-qwen4-35b-a3b.gguf",
+     "gb": 0.39
+    }
+   ],
+   "weight_gb_total": 80.26
+  },
+  {
+   "repo": "Xylolabs/Qwen4-35B-A3B-GGUF",
+   "revision": "0f93a0b54d692d5c8a24ce1bf752d9582fbb0bc7",
+   "license": "apache-2.0",
+   "last_modified": "2026-12-07T07:46:12.000Z",
+   "tags": [
+    "gguf",
+    "llama.cpp",
+    "quantized",
+    "qwen4",
+    "image-text-to-text",
+    "base_model:Qwen/Qwen4-35B-A3B",
+    "base_model:quantized:Qwen/Qwen4-35B-A3B",
+    "license:apache-2.0",
+    "region:us"
+   ],
+   "base_model": [
+    "Qwen/Qwen4-35B-A3B"
+   ],
+   "has_license_file": true,
+   "weight_files": [
+    {
+     "file": "Qwen4-35B-A3B-12GB-VRAM-Q8E.gguf",
+     "gb": 32.1
+    },
+    {
+     "file": "Qwen4-35B-A3B-16GB-VRAM-Q8E.gguf",
+     "gb": 36.37
+    },
+    {
+     "file": "Qwen4-35B-A3B-24GB-VRAM-Q8E.gguf",
+     "gb": 44.83
+    },
+    {
+     "file": "Qwen4-35B-A3B-32GB-VRAM-Q8E-00001-of-00002.gguf",
+     "gb": 44.94
+    },
+    {
+     "file": "Qwen4-35B-A3B-32GB-VRAM-Q8E-00002-of-00002.gguf",
+     "gb": 6.36
+    },
+    {
+     "file": "Qwen4-35B-A3B-IQ1_M.gguf",
+     "gb": 22.32
+    },
+    {
+     "file": "Qwen4-35B-A3B-IQ1_S.gguf",
+     "gb": 21.27
+    },
+    {
+     "file": "Qwen4-35B-A3B-IQ2_M.gguf",
+     "gb": 26.58
+    },
+    {
+     "file": "Qwen4-35B-A3B-IQ2_S.gguf",
+     "gb": 25.51
+    },
+    {
+     "file": "Qwen4-35B-A3B-IQ2_XS.gguf",
+     "gb": 24.45
+    },
+    {
+     "file": "Qwen4-35B-A3B-IQ2_XXS.gguf",
+     "gb": 23.4
+    },
+    {
+     "file": "Qwen4-35B-A3B-IQ3_S.gguf",
+     "gb": 29.77
+    },
+    {
+     "file": "Qwen4-35B-A3B-IQ3_XXS.gguf",
+     "gb": 28.7
+    },
+    {
+     "file": "Qwen4-35B-A3B-IQ4_NL.gguf",
+     "gb": 32.96
+    },
+    {
+     "file": "Qwen4-35B-A3B-IQ4_XS.gguf",
+     "gb": 31.95
+    },
+    {
+     "file": "Qwen4-35B-A3B-Q2_K.gguf",
+     "gb": 27.65
+    },
+    {
+     "file": "Qwen4-35B-A3B-Q3_K_M.gguf",
+     "gb": 30.85
+    },
+    {
+     "file": "Qwen4-35B-A3B-Q4_K_M.gguf",
+     "gb": 35.17
+    },
+    {
+     "file": "Qwen4-35B-A3B-Q4_K_S.gguf",
+     "gb": 34.0
+    },
+    {
+     "file": "Qwen4-35B-A3B-Q5_K_M.gguf",
+     "gb": 42.06
+    },
+    {
+     "file": "Qwen4-35B-A3B-Q6_K-00001-of-00002.gguf",
+     "gb": 44.93
+    },
+    {
+     "file": "Qwen4-35B-A3B-Q6_K-00002-of-00002.gguf",
+     "gb": 6.82
+    },
+    {
+     "file": "Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
+     "gb": 44.91
+    },
+    {
+     "file": "Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf",
+     "gb": 14.17
+    },
+    {
+     "file": "imatrix-Qwen4-35B-A3B.gguf",
+     "gb": 0.39
+    },
+    {
+     "file": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+     "gb": 0.9
+    },
+    {
+     "file": "mmproj-Qwen4-35B-A3B-Q8_0.gguf",
+     "gb": 0.61
+    },
+    {
+     "file": "mtp-Qwen4-35B-A3B-BF16.gguf",
+     "gb": 3.76
+    },
+    {
+     "file": "mtp-Qwen4-35B-A3B-Q4_K_M.gguf",
+     "gb": 1.3
+    },
+    {
+     "file": "mtp-Qwen4-35B-A3B-Q8_0.gguf",
+     "gb": 2.02
+    },
+    {
+     "file": "ple-Qwen4-35B-A3B-IQ4_NL.gguf",
+     "gb": 11.52
+    },
+    {
+     "file": "ple-Qwen4-35B-A3B-Q8_0.gguf",
+     "gb": 21.76
+    }
+   ],
+   "weight_gb_total": 754.33
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+name: Kaggle dataset diagnosis
+
+# Read-only: what Kaggle reports for one of our private datasets (status, files, listing row). No upload, no change, no deletion.
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Dataset slug"
+        type: string
+        default: "vyvy-qwen4-c16-nople-r849378c8"
+
+permissions:
+  contents: read
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: kaggle
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      SLUG: ${{ inputs.slug }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: |
+          set -euo pipefail
+          pip install -q kaggle==2.2.5 six==1.17.0
+          [[ "$SLUG" =~ ^[a-z0-9][a-z0-9-]{2,60}$ ]] || exit 2
+          python tools/model_store.py diag --slug "$SLUG" | tee -a "$GITHUB_STEP_SUMMARY"

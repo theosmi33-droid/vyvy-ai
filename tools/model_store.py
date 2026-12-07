@@ -215,6 +215,8 @@ def main(argv: list[str] | None = None) -> int:
     pu.add_argument("--registry", type=Path)
     pu.add_argument("--id")
     pu.add_argument("--parent", default="{}", help="JSON: base model repo and revision, source runs")
+    dg = sub.add_parser("diag", help="what Kaggle says about a dataset: status, files, listing row")
+    dg.add_argument("--slug", required=True)
     ve = sub.add_parser("verify")
     ve.add_argument("--slug", required=True)
     ve.add_argument("--dest", type=Path, required=True)
@@ -226,6 +228,15 @@ def main(argv: list[str] | None = None) -> int:
         cap = store.capacity()
         print(json.dumps(cap, indent=1))
         return 0 if cap["ok"] else 1
+    if a.cmd == "diag":
+        out = {}
+        for key, args in (("status", ["datasets", "status"]), ("files", ["datasets", "files", "--csv"]), ("list_mine", ["datasets", "list", "--mine", "--csv", "-s", a.slug])):
+            try:
+                out[key] = store.run(["kaggle", *args[:2], *([store.ref(a.slug)] if key != "list_mine" else []), *args[2:]]).strip()[:1500]
+            except StoreError as e:
+                out[key] = f"ERROR {e}"
+        print(json.dumps(out, indent=1))
+        return 0
     if a.cmd == "put":
         manifest = build_manifest(a.dir, parent=json.loads(a.parent), notes=a.notes)
         res = store.put(a.dir, a.slug, a.title, a.notes, manifest)
