@@ -340,3 +340,17 @@ Drei zusammenwirkende Ursachen, aus dem Kaggle-Protokoll (Version 3 von `vyvy-re
 3. **Zeitgrenze:** unser Push gibt `--timeout (Budget + 60) × 60` mit, bei Budget 60 also 7200 s; 60 Minuten Training plus die lange Validierung überschritten sie, Kaggle brach nach 7212,6 s ab (Exit 137), ohne Manifest.
 Behebung (gelandet, `803bd7a`): `training/train_lora.py --loss selective` rechnet den Verlust nur an den beschrifteten Positionen in Blöcken (Wert und LoRA-Gradienten gleich dem Hugging-Face-Verlust: 2 Tests auf der Colab-VM mit echtem peft), ohne Checkpointing bei Basis unter einer Milliarde Parametern; die LoRA-Referenzaufgaben T-201 bis T-206 laufen mit Batch 4 × 4 (0,5B) beziehungsweise 2 × 8 (1,5B) und selektivem Verlust; der Prefix-Cache der Validierung gilt für jeden neuen Pin (seit 0090e60). Nicht gemessen: die Schrittzeit nach der Änderung; sie zeigt der nächste Lauf an den Fortschrittszeilen.
 Blockade der GPU-Spur: der wartende Kernel von T-302 (P2, Version 3 von `vyvy-research-525e892179`, bei Kaggle seit etwa 20 Minuten „Queued“) hält die einzige GPU-Spur des Controllers und verhindert dadurch den Start der Wiederholung von T-206 (P1); er verbraucht noch kein Kontingent. Ein Abbruch in der Kaggle-Oberfläche wurde von der Berechtigungsprüfung abgelehnt und ist nicht ausgeführt; er braucht die ausdrückliche Freigabe des Eigentümers.
+
+## 07.12.2026 07:20 UTC – erste echte Trainingsergebnisse (Kaggle) und Ursache der verlorenen Abholung
+
+- **Ursache** (Protokoll des Abholers, Lauf 47714416768): Der Abholer der fertigen Kernel von T-206 und T-201 wurde von `research_controller.py verify` als „duplicate dispatch: run … already holds lease“ abgewiesen, weil die Lease schon vom Startlauf benutzt war; alle Schritte wurden übersprungen, der Controller sah einen fertigen Kernel ohne Ergebnis und verbuchte beide als Fehlschlag (24 Stunden gesperrt), obwohl die Zahlen bei Kaggle lagen. Dieser Weg war nie in der Cloud gelaufen. Behebung (`5706a0c`): `verify --collect` verlangt die Übergabedatei von Aufgabe und Lease statt der Lease im Zustand und lässt den Abholer auch nach freigegebener Lease zu; Verhaltenstest.
+- **Wiederherstellung:** beide Abholer von Hand mit der Übergabedatei gestartet (Läufe 47765674328 und 47765816923), beide Schritte vollständig grün; die Aufgaben sind über `research/external.json` mit ihren Ergebnisläufen abgeschlossen.
+- **Gemessen, Kaggle T4 ×2, Entwicklungsmenge (n=245 Fragen mit Wertung), dieselbe Entscheidung wie der Benchmark, 3 Epochen geplant:**
+
+| Lauf | Basis | Basis-Genauigkeit | trainiert | Gewinn |
+|---|---|---:|---:|---:|
+| T-206 LoRA Rang 16 | Qwen2.5-0.5B | 0,3959 | 0,6735 | +27,8 Punkte |
+| T-206 rsLoRA Rang 16 | Qwen2.5-0.5B | 0,3959 | 0,6367 | +24,1 Punkte |
+| T-201 LoRA Rang 16 | Qwen2.5-1.5B | 0,5551 | 0,7469 | +19,2 Punkte |
+
+  Validierungsgenauigkeit (Trainingsmenge, 1665 Sätze): 0,8222 (LoRA 0,5B), 0,7952 (rsLoRA 0,5B), 0,8216 (LoRA 1,5B). Laufzeit T-206 4656 s, T-201 4780 s: beide innerhalb der Grenze, nach den Korrekturen (selektiver Verlust, Prefix-Cache). Adapter und Prüfsummen stehen im Ergebnisverzeichnis (35,2 MB je 0,5B-Adapter). Das sind Entwicklungsmengen-Zahlen eines Forschungslaufs, kein Abnahmeergebnis; ein Intervall und die Epochenzahl wurden nicht geprüft, weil das Zeitbudget (60 Minuten) die 3 Epochen nicht abdeckt.
