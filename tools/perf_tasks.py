@@ -34,7 +34,12 @@ def main(argv=None) -> int:
     ap.add_argument("--url", default="http://127.0.0.1:8080")
     ap.add_argument("--n", type=int, default=3)
     ap.add_argument("--out", default="perf.json")
+    ap.add_argument("--schema", choices=["default", "per_tool"], default="default", help="route output schema: the shared one of the engine or one shape per tool (vyvy_core/route_schema.py)")
     a = ap.parse_args(argv)
+    if a.schema == "per_tool":
+        from vyvy_core import route_schema, router
+
+        router.ROUTE_SCHEMA = route_schema.per_tool_schema()  # in this process only: the engine's own constant is not changed on disk
     chat = TimedServer(a.url)
     chat.complete([{"role": "user", "content": "Hallo"}], max_tokens=2)  # warm start, not counted
     per_type: dict[str, list[dict]] = {}
@@ -54,7 +59,7 @@ def main(argv=None) -> int:
                   "write": {"prompt_tokens": med(r["prompt_tokens"] for r in by("write")), "cached": med(r["cache_tokens"] for r in by("write")), "prompt_ms": med(r["prompt_ms"] for r in by("write")), "prefill_tps": med(r["prompt_tps"] for r in by("write")), "gen_tokens": med(r["gen_tokens"] for r in by("write")), "gen_ms": med(r["gen_ms"] for r in by("write")), "gen_tps": med(r["gen_tps"] for r in by("write"))} if by("write") else None}
     allreq = [r for rs in per_type.values() for run in rs for r in run["requests"]]
     summary = {"generation_tps_median": med(r["gen_tps"] for r in allreq), "prefill_tps_median": med(r["prompt_tps"] for r in allreq if (r["prompt_new_tokens"] or 0) >= 50), "ttft_ms_median_route": med(r["prompt_ms"] for r in allreq if r["kind"] == "route")}
-    Path(a.out).write_text(json.dumps({"summary": summary, "per_type": out}, ensure_ascii=False, indent=1), encoding="utf-8")
+    Path(a.out).write_text(json.dumps({"schema": a.schema, "summary": summary, "per_type": out}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(summary))
     for t, v in out.items():
         print(f"{t}: Zeit {v['wall_s_median']} s ({v['requests_per_case']} Modellanfragen), Route: {v['route']['prompt_ms']} ms Prompt ({v['route']['cached']} aus Cache), {v['route']['gen_tokens']} Token in {v['route']['gen_ms']} ms; Schreiben: {v['write']}")

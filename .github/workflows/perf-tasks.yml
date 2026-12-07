@@ -43,6 +43,7 @@ jobs:
       THREADS: ${{ matrix.threads }}
       N: ${{ inputs.n }}
       NAME: ${{ matrix.name }}
+      SCHEMA: ${{ matrix.schema || 'default' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -57,6 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           re_flags='^[a-z0-9 _-]*$'; [[ "$FLAGS" =~ $re_flags ]] || exit 2
+          [[ "$SCHEMA" =~ ^(default|per_tool)$ ]] || exit 2
           [[ "$N" =~ ^[0-9]+$ && "$THREADS" =~ ^[0-9]+$ && "$FILE" =~ ^[A-Za-z0-9._-]+\.gguf$ ]] || exit 2
           sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
           cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF
@@ -72,7 +74,7 @@ jobs:
           set -uo pipefail
           lscpu | grep -E "Model name|^CPU\(s\)|Thread|Core" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "variant $NAME file $FILE threads $THREADS flags [$FLAGS]" | tee -a "$GITHUB_STEP_SUMMARY"
-          python tools/serve_and_run.py --server build/bin/llama-server --port 8084 --log "server-$NAME.log" -- -m "ggufs/$FILE" -c 4096 -t "$THREADS" --jinja --no-warmup $FLAGS -- python tools/perf_tasks.py --url http://127.0.0.1:8084 --n "$N" --out "perf-$NAME.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/serve_and_run.py --server build/bin/llama-server --port 8084 --log "server-$NAME.log" -- -m "ggufs/$FILE" -c 4096 -t "$THREADS" --jinja --no-warmup $FLAGS -- python tools/perf_tasks.py --url http://127.0.0.1:8084 --n "$N" --schema "$SCHEMA" --out "perf-$NAME.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

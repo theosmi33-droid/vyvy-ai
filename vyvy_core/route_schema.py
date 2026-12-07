@@ -1,0 +1,30 @@
+"""Output schema of the routing request with ONE object shape per tool (candidate for the next engine version; not part of the frozen acceptance configuration).
+
+Measured (perf-tasks, Edge Q4_K_M mixed, 4 threads): with the shared schema the model often fills every optional field with null: `{"tool": "tasks_overdue", "date": null, "period": null, ...}` = 75
+generated tokens = 7.7 s at 9.6 tokens/s, where `{"tool": "tasks_overdue"}` is 14 tokens = 1.5 s. Generation is bandwidth bound, so every token not generated is time saved, with no change of weights,
+quantisation or quality gate. With one shape per tool a field that does not belong to the tool cannot be written at all, and a field is a string or absent, never null.
+
+The arguments stay optional: an unknown value is left out and the engine asks the person (it never makes the model guess an identifier). The list of arguments per tool is derived from the tools,
+so a new tool without an entry here fails the test that compares both.
+"""
+
+from __future__ import annotations
+
+from . import tools as T
+
+ARGS_BY_TOOL = {
+    "calendar_day": ["date"], "tasks_overdue": [], "time_sum": ["period"], "mail_summary": ["mail_id"], "mail_draft": ["mail_id"], "pdf_find": ["doc_id", "query"], "doc_compare": ["doc_id", "doc_id2"],
+    "sheet_sum": ["sheet_id", "column"], "project_gaps": ["project_id"], "task_from_note": ["text"], "none": [],
+}
+
+
+def per_tool_schema() -> dict:
+    branches = []
+    for tool, args in ARGS_BY_TOOL.items():
+        props = {"tool": {"type": "string", "enum": [tool]}, **{a: {"type": "string"} for a in args}}
+        branches.append({"type": "object", "properties": props, "required": ["tool"], "additionalProperties": False})
+    return {"anyOf": branches}
+
+
+def covers_every_tool() -> bool:
+    return set(ARGS_BY_TOOL) == {*T.TOOLS, "none"}
