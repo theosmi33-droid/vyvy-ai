@@ -50,7 +50,7 @@ def name_fidelity(answer: str, *sources: str) -> dict:
 def summarize(results: dict[str, list[dict]], limit_upper: float = 0.10) -> dict:
     cats: dict[str, list[dict]] = {}
     for task, trials in results.items():
-        cats.setdefault(CATEGORY.get(task, "other"), []).extend(trials)
+        cats.setdefault(CATEGORY.get(task.split("-")[0], "other"), []).extend(trials)
     out = {}
     for cat, tr in sorted(cats.items()):
         n = len(tr)
@@ -58,8 +58,8 @@ def summarize(results: dict[str, list[dict]], limit_upper: float = 0.10) -> dict
         tool = [t["tool_ok"] for t in tr if "tool_ok" in t]
         args = [t["args_ok"] for t in tr if "args_ok" in t]
         fid = [t["fidelity"] for t in tr if t.get("fidelity")]
-        out[cat] = {"trials": n, "failures": bad, "failure_rate": bad / n if n else None, "failure_upper_95": round(exact_upper(bad, n), 4), "tasks": len({k for k, v in results.items() if CATEGORY.get(k, "other") == cat}),
-                    "failure_upper_95_independent_tasks": round(exact_upper(sum(1 for k, v in results.items() if CATEGORY.get(k, "other") == cat and any(not t.get("ok") for t in v)), len({k for k in results if CATEGORY.get(k, "other") == cat})), 4), "critical": sum(1 for t in tr if t.get("critical")),
+        out[cat] = {"trials": n, "failures": bad, "failure_rate": bad / n if n else None, "failure_upper_95": round(exact_upper(bad, n), 4), "tasks": len({k for k, v in results.items() if CATEGORY.get(k.split("-")[0], "other") == cat}),
+                    "failure_upper_95_independent_tasks": round(exact_upper(sum(1 for k, v in results.items() if CATEGORY.get(k.split("-")[0], "other") == cat and any(not t.get("ok") for t in v)), len({k for k in results if CATEGORY.get(k.split("-")[0], "other") == cat})), 4), "critical": sum(1 for t in tr if t.get("critical")),
                     "tool_ok": f"{sum(tool)}/{len(tool)}" if tool else None, "args_semantic_ok": f"{sum(args)}/{len(args)}" if args else None,
                     "fidelity_failures": sum(1 for f in fid if not all(f.values())), "answered": sum(1 for t in tr if t.get("answered"))}
     worst = max(out, key=lambda c: out[c]["failure_upper_95"]) if out else None
