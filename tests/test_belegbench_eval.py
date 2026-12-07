@@ -53,3 +53,30 @@ def test_evaluation_counts_verified_but_wrong_as_the_critical_case_and_splits_de
     assert res["dev"]["documents"] == 1 and res["held_out"]["documents"] == 2
     assert res["held_out"]["verified_but_wrong"] == 1 and res["held_out"]["degraded"]["needs_confirmation"] == 0.5
     assert res["held_out"]["per_field"]["total"] == {"correct": 0, "not_found": 1, "wrong": 1}
+
+
+def test_a_net_line_is_never_read_as_the_gross_even_when_it_says_betrag_or_summe():
+    """Found on development documents: "Nettobetrag 6,33" and "Summe netto 99990,00" were taken as the gross and, with no VAT line, passed as an invoice without VAT."""
+    r = read_invoice("Rechnungsnummer: RN-2026-05849\nRechnungsdatum: 24.03.2026\nNettobetrag 6,33 €\nZahlbetrag 7,53 €")
+    assert r.gross == 7.53 and r.status == "needs_confirmation"  # net and gross differ and no VAT line explains it
+    r = read_invoice("Rechnungsnummer: 2026004372\nDatum: 14.08.2026\nSumme netto 99990,00 €")
+    assert r.gross is None and r.status == "needs_confirmation"
+
+
+def test_base_and_tax_on_one_line_and_the_number_ambiguity_of_a_credit_note():
+    r = read_invoice("Rechnungsnummer: A-2026-1234\nRechnungsdatum: 05.05.2026\nEndbetrag 4239,97 €\n19% MwSt. auf 3.563,00 676,97 €")
+    assert (r.net, r.vat, r.gross, r.status) == (3563.0, 676.97, 4239.97, "verified")
+    credit = read_invoice("Beleg-Nr. 2026009729\nRechnung Nr. 2026-0391 vom 23.06.2026\nDatum 02.07.2026\nNettosumme 100,00\nMwSt 19 % 19,00\nGesamtbetrag 119,00")
+    assert credit.number is None and credit.status == "needs_confirmation"  # two different numbers: not guessed
+
+
+def test_low_word_confidence_of_a_critical_value_blocks_verification():
+    from vyvy_core.ocr import OcrPage
+
+    text = "Rechnungsnummer: A-2026-1234\nRechnungsdatum: 05.05.2026\nNettobetrag 100,00\nMwSt 19 % 19,00\nGesamtbetrag 119,00"
+    words = [("A-2026-1234", 96.0), ("05.05.2026", 95.0), ("119,00", 95.0)]
+    assert read_invoice(text, OcrPage(text, words)).status == "verified"
+    assert read_invoice(text, OcrPage(text, [("A-2026-1234", 60.0), ("05.05.2026", 95.0), ("119,00", 95.0)])).status == "needs_confirmation"
+    assert read_invoice(text, OcrPage(text, [("05.05.2026", 95.0), ("119,00", 95.0)])).status == "needs_confirmation"  # a token that cannot be tied to the OCR words
+    d = OcrPage("x", [("5.", 90.0), ("Mai", 80.0), ("2026", 99.0)])
+    assert d.confidence_of("5. Mai 2026") == 80.0

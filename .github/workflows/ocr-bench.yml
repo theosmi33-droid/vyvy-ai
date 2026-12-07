@@ -49,6 +49,8 @@ jobs:
           for psm in ${PSMS//,/ }; do
             echo "psm $psm" | tee -a "$GITHUB_STEP_SUMMARY"
             python tools/ocr_bench.py --images images --out "ocr-result-psm$psm.json" --psm "$psm" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "psm $psm with background flattening" | tee -a "$GITHUB_STEP_SUMMARY"
+            python tools/ocr_bench.py --images images --out "ocr-result-psm$psm-prep.json" --psm "$psm" --prep | tee -a "$GITHUB_STEP_SUMMARY"
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

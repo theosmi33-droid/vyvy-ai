@@ -48,13 +48,19 @@ def arithmetic_ok(f: dict) -> bool | None:
     return None if None in (n, u, b) else abs(n + u - b) < 0.015
 
 
-def run(images: str, out: str, tesseract: str, lang: str, psm: int) -> dict:
+def run(images: str, out: str, tesseract: str, lang: str, psm: int, prep: bool = False) -> dict:
     d = Path(images)
     truth = json.loads((d / "truth.json").read_text(encoding="utf-8"))
     rows = []
     for t in truth:
         t0 = time.time()
-        p = subprocess.run([tesseract, str(d / t["file"]), "stdout", "-l", lang, "--psm", str(psm)], capture_output=True, text=True, timeout=300)
+        src = d / t["file"]
+        if prep:
+            from vyvy_core.ocr import flatten_background
+
+            src = d / ("prep-" + t["file"])
+            src.write_bytes(flatten_background((d / t["file"]).read_bytes()))
+        p = subprocess.run([tesseract, str(src), "stdout", "-l", lang, "--psm", str(psm)], capture_output=True, text=True, timeout=300)
         wall = time.time() - t0
         got = parse_invoice(p.stdout)
         core = read_invoice(p.stdout)  # the product rules (vyvy_core/invoice_fields.py): same check, plus the verified/needs_confirmation decision
@@ -88,8 +94,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--tesseract", default="tesseract")
     p.add_argument("--lang", default="deu")
     p.add_argument("--psm", type=int, default=6)
+    p.add_argument("--prep", action="store_true")
     a = p.parse_args(argv)
-    res = run(a.images, a.out, a.tesseract, a.lang, a.psm)
+    res = run(a.images, a.out, a.tesseract, a.lang, a.psm, a.prep)
     print(json.dumps({k: v for k, v in res.items() if k != "rows"}, ensure_ascii=False))
     return 0
 

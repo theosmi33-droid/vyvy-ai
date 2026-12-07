@@ -32,11 +32,13 @@ jobs:
       fail-fast: false
       matrix:
         shard: ${{ fromJSON(inputs.shards) }}
+        prep: ["", "--prep"]
     env:
       REV: ${{ inputs.revision }}
       SHARD: ${{ matrix.shard }}
       N: ${{ inputs.n }}
       PSM: ${{ inputs.psm }}
+      PREP: ${{ matrix.prep }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -47,7 +49,7 @@ jobs:
           set -euo pipefail
           [[ "$REV" =~ ^[0-9a-f]{40}$ && "$SHARD" =~ ^data/[a-z0-9-]+/test-[0-9-]+(of-[0-9]+)?\.parquet$ && "$N" =~ ^[0-9]+$ && "$PSM" =~ ^[0-9]+$ ]] || exit 2
           sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-deu
-          pip install -q pyarrow
+          pip install -q pyarrow pillow
           url="https://huggingface.co/datasets/keyvan-ai/belegbench/resolve/$REV/$SHARD"
           want=$(curl -sIL "$url" | grep -i '^x-linked-etag' | tail -1 | tr -d '\r"' | awk '{print $2}')
           curl -fsSL -o shard.parquet "$url"
@@ -57,8 +59,8 @@ jobs:
       - name: Evaluate
         run: |
           set -euo pipefail
-          name=$(echo "$SHARD" | tr '/' '-')
-          python tools/belegbench_eval.py --parquet shard.parquet --n "$N" --dev 60 --psm "$PSM" --out "belegbench-$name.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          name=$(echo "$SHARD" | tr '/' '-')$(echo "$PREP" | tr -d ' -')
+          python tools/belegbench_eval.py --parquet shard.parquet --n "$N" --dev 60 --dump-dev 60 --psm "$PSM" $PREP --out "belegbench-$name.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

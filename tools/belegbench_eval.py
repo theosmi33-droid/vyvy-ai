@@ -23,6 +23,7 @@ from typing import Callable, Iterable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from vyvy_core.invoice_fields import read_invoice  # noqa: E402
+from vyvy_core.ocr import OcrPage, tesseract_read  # noqa: E402
 
 
 def tesseract_text(image: bytes, psm: int = 4, lang: str = "deu") -> str:
@@ -43,15 +44,22 @@ def judge(reading, gt: dict) -> dict:
     return {"fields": fields, "status": reading.status, "verified_but_wrong": reading.status == "verified" and "wrong" in fields.values(), "notes": reading.notes}
 
 
-def evaluate(rows: Iterable[dict], ocr: Callable[[bytes], str], dev: int) -> dict:
+def evaluate(rows: Iterable[dict], ocr: Callable[[bytes], "OcrPage | str"], dev: int, dump_dev: int = 0) -> dict:
     parts = {"dev": [], "held_out": []}
+    dumps = []
     for i, row in enumerate(rows):
         gt = row["ground_truth"] if isinstance(row["ground_truth"], dict) else json.loads(row["ground_truth"])
-        res = judge(read_invoice(ocr(row["image"])), gt)
+        page = ocr(row["image"])
+        text = page if isinstance(page, str) else page.text
+        reading = read_invoice(text, None if isinstance(page, str) else page)
+        res = judge(reading, gt)
+        if i < dev and i < dump_dev and (res["verified_but_wrong"] or "wrong" in res["fields"].values() or "not_found" in res["fields"].values()):  # only development documents are ever shown
+            dumps.append({"index": i, "gt": {k: gt.get(k) for k in ("invoice_number", "invoice_date", "total", "subtotal", "vat_total")}, "reading": {"number": reading.number, "date": reading.date, "gross": reading.gross, "net": reading.net, "vat": reading.vat,
+                          "status": reading.status, "notes": reading.notes}, "fields": res["fields"], "layout": row.get("layout"), "degraded": bool(row.get("degraded")), "ocr_text": text[:1800]})
         res["degraded"] = bool(row.get("degraded"))
         res["index"] = i
         parts["dev" if i < dev else "held_out"].append(res)
-    return {name: summarise(rs) for name, rs in parts.items()} | {"rows": parts["dev"] + parts["held_out"]}
+    return {name: summarise(rs) for name, rs in parts.items()} | {"rows": parts["dev"] + parts["held_out"], "dev_dump": dumps}
 
 
 def summarise(rs: list[dict]) -> dict:
@@ -81,13 +89,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--n", type=int, default=200)
     p.add_argument("--dev", type=int, default=60)
     p.add_argument("--psm", type=int, default=4)
+    p.add_argument("--prep", action="store_true", help="flatten the background before OCR")
+    p.add_argument("--dump-dev", type=int, default=0, help="write OCR text and readings of failing DEVELOPMENT documents (never of held-out ones)")
     p.add_argument("--out", required=True, type=Path)
     a = p.parse_args(argv)
     table = pq.read_table(a.parquet).slice(0, a.n).to_pylist()
-    rows = [{"image": r["image"]["bytes"] if isinstance(r["image"], dict) else r["image"], "ground_truth": r["ground_truth"], "degraded": r.get("degraded")} for r in table]
-    res = evaluate(rows, lambda img: tesseract_text(img, a.psm), a.dev)
+    rows = [{"image": r["image"]["bytes"] if isinstance(r["image"], dict) else r["image"], "ground_truth": r["ground_truth"], "degraded": r.get("degraded"), "layout": r.get("layout")} for r in table]
+    res = evaluate(rows, lambda img: tesseract_read(img, psm=a.psm, prep=a.prep), a.dev, a.dump_dev)
     a.out.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps({k: v for k, v in res.items() if k != "rows"}, ensure_ascii=False))
+    print(json.dumps({k: v for k, v in res.items() if k not in ("rows", "dev_dump")}, ensure_ascii=False))
     return 0
 
 
