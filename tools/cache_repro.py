@@ -22,7 +22,7 @@ SYSTEM = "Du bist ein Büroassistent. Antworte knapp und nur anhand der Angaben.
 FACTS = " ".join(f"Akte {i}: Projekt {chr(65 + i % 26)}{i}, Frist {1 + i % 28}.{1 + i % 12}.2027, Betrag {100 + i * 7},{i % 100:02d} Euro, Ansprechpartner Frau Beispiel{i}." for i in range(70))
 TOOLS = [{"type": "function", "function": {"name": "tasks_overdue", "description": "Überfällige Aufgaben auflisten", "parameters": {"type": "object", "properties": {"project": {"type": "string"}}, "required": []}}}]
 
-VARIANTS = {"default": [], "ctx-checkpoints-0": ["--ctx-checkpoints", "0"], "cache-reuse-256": ["--cache-reuse", "256"]}
+VARIANTS = {"default": [], "ctx-checkpoints-0": ["--ctx-checkpoints", "0"], "cache-reuse-256": ["--cache-reuse", "256"], "slot-restore": ["--slot-save-path", "slots"]}
 
 
 def chat(port: int, messages: list[dict], n: int = 24) -> dict:
@@ -49,7 +49,67 @@ def turns(port: int) -> dict:
     return {"t1_cold": t1, "t2_follow_up": t2, "t3_tool_call_turn": t3, "t4_after_tool_turn": t4}
 
 
+def post(port: int, path: str, body: dict) -> dict:
+    req = urllib.request.Request(f"http://127.0.0.1:{port}{path}", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=1800) as r:
+        return json.loads(r.read())
+
+
+def wait_healthy(port: int, seconds: int = 400) -> bool:
+    end = time.time() + seconds
+    while time.time() < end:
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=3) as r:
+                if r.status == 200:
+                    return True
+        except OSError:
+            time.sleep(3)
+    return False
+
+
+def slot_restore(server: str, model: str, port: int) -> dict:
+    """A persistent prompt state: the long prefix is evaluated once, its state is saved to a file, the server is stopped, a NEW server restores the file and answers the follow-up.
+    The question is how much of the prompt cost remains after a restart (and how big the file is). The file belongs to the tenant of the prompt: storing, restoring and deleting
+    it is the job of vyvy_core/cache.py, never of the server."""
+    import os
+
+    os.makedirs("slots", exist_ok=True)
+    base_args = [server, "-m", model, "--jinja", "-c", "8192", "-t", "4", "-np", "1", "--host", "127.0.0.1", "--port", str(port), "--no-warmup", "--slot-save-path", "slots"]
+    base = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": f"Hier sind die Akten. {FACTS}\n\nWelche Frist hat Akte 3?"}]
+    out: dict = {}
+    with open("server-slot-1.log", "wb") as lf:
+        proc = subprocess.Popen(base_args, stdout=lf, stderr=subprocess.STDOUT)
+        try:
+            if not wait_healthy(port):
+                return {"error": "first server not healthy"}
+            out["t1_cold"] = chat(port, base)
+            out["save"] = post(port, "/slots/0?action=save", {"filename": "state.bin"})
+        finally:
+            proc.terminate()
+            proc.wait(timeout=30)
+    out["state_file_mb"] = round(os.path.getsize("slots/state.bin") / 1e6, 1) if os.path.exists("slots/state.bin") else None
+    follow = base + [{"role": "assistant", "content": "Die Frist ist im Text genannt."}, {"role": "user", "content": "Und der Betrag von Akte 5?"}]
+    with open("server-slot-2.log", "wb") as lf:
+        proc = subprocess.Popen(base_args, stdout=lf, stderr=subprocess.STDOUT)
+        try:
+            if not wait_healthy(port):
+                return {**out, "error": "second server not healthy"}
+            t0 = time.time()
+            out["restore"] = post(port, "/slots/0?action=restore", {"filename": "state.bin"})
+            out["restore_wall_s"] = round(time.time() - t0, 1)
+            out["t2_after_restart"] = chat(port, follow)
+        finally:
+            proc.terminate()
+            proc.wait(timeout=30)
+    t = out["t2_after_restart"]
+    t["cached_share"] = round((t["cache_n"] or 0) / (t["prompt_tokens"] or 1), 3)
+    out["reuses_cache"] = {"t2_after_restart": t["cached_share"] >= 0.5}
+    return out
+
+
 def run_variant(server: str, model: str, port: int, name: str, flags: list[str]) -> dict:
+    if name == "slot-restore":
+        return slot_restore(server, model, port)
     cmd = [server, "-m", model, "--jinja", "-c", "8192", "-t", "4", "-np", "1", "--host", "127.0.0.1", "--port", str(port), "--no-warmup", *flags]
     with open(f"server-{name}.log", "wb") as lf:
         proc = subprocess.Popen(cmd, stdout=lf, stderr=subprocess.STDOUT)
@@ -93,7 +153,8 @@ def main(argv: list[str] | None = None) -> int:
     out = {}
     for name in ns.variants.split(","):
         out[name] = run_variant(ns.server, ns.model, 8081, name, VARIANTS[name])
-        out[name]["reuses_cache"] = verdict(out[name]) if "error" not in out[name] else None
+        if "reuses_cache" not in out[name]:
+            out[name]["reuses_cache"] = verdict(out[name]) if "error" not in out[name] else None
         print(json.dumps({name: {k: v for k, v in out[name].items() if k.startswith("reuses") or k == "error"} | {t: {x: out[name][t].get(x) for x in ("prompt_tokens", "evaluated_n", "cache_n", "wall_s")} for t in out[name] if t.startswith("t")}}), flush=True)
     Path(ns.out).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     return 0
