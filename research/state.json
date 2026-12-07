@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 228,
+ "rev": 229,
  "mode": "auto",
  "champion": {
   "label": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
@@ -219,12 +219,12 @@
    "not_before": null
   },
   "T-301-micromoe-upcycling": {
-   "status": "pending",
+   "status": "active",
    "attempts": 0,
    "last_error": "run 47630887480 ended failure (kernel still queued at Kaggle after the queue limit)",
    "run_id": "47652870237",
    "result": null,
-   "reason": "GPU: kaggle: 0 min free, 90 needed",
+   "reason": null,
    "not_before": null,
    "failure_class": "provider_queue",
    "queue_cycles": 1,
@@ -1108,12 +1108,12 @@
   "total": 1800.0,
   "used": 1650.0633833333334,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-07T07:28:15Z",
+  "checked_at": "2026-12-07T07:30:04Z",
   "loop_open": true,
-  "reserved": 0
+  "reserved": 90
  },
- "last_heartbeat": "2026-12-07T07:28:15Z",
- "last_heartbeat_commit": "2026-12-07T07:28:15Z",
+ "last_heartbeat": "2026-12-07T07:30:04Z",
+ "last_heartbeat_commit": "2026-12-07T07:30:04Z",
  "last_benchmark": {
   "task": "T-206-lora-reference-0.5b",
   "run": "47765674328",
@@ -1127,13 +1127,13 @@
  "checksums": {
   "queue_sha256": "f69f62eb1ce1cc517fa07a0d683b33d904ec08f80676dcf8e5a4e0ce2227ec07",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "a0810051bbba9818b38ba07bee1fd8f445f3f2a3"
+  "code_commit": "81a2a2a16d100763d991e2ea1d651f6fbcb7445d"
  },
- "next_task": null,
+ "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-332-import-t205",
+  "task": "T-301-micromoe-upcycling",
   "reason": "claimed",
-  "at": "2026-12-07T06:42:56Z"
+  "at": "2026-12-07T07:30:04Z"
  },
  "last_error": {
   "task": "T-332-import-t205",
@@ -1422,48 +1422,25 @@
    "new": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs"
   }
  ],
- "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-07T07:50:13Z (locked)",
-  "T-332-import-t205": "waits until 2026-12-08T06:44:15Z (locked)",
-  "T-101-ministral-3b": "waits until 2026-12-07T10:18:05Z (locked)",
-  "T-101-qwen3.5-0.8b": "waits until 2026-12-07T10:19:10Z (locked)",
-  "T-101-smollm3-3b": "waits until 2026-12-07T10:20:22Z (locked)",
-  "T-382-spec-decode-qwen2.5-0.5b-q8": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
-  "T-383-spec-decode-qwen2.5-1.5b-q6k": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
-  "T-431-bonsai2-4b-q2-0": "waits until 2026-12-08T04:59:05Z (locked)",
-  "T-340-office-qa-qwen2.5-0.5b-q8": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
-  "T-341-office-qa-qwen2.5-1.5b-q6k": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
-  "T-101-bitnet-2b": "waits until 2026-12-07T09:00:27Z (locked)",
-  "T-103-bitnet-2b-next": "disabled: the i2_s file needs bitnet.cpp kernels (measured: T-322, T-328); a repeat in llama-cpp-python cannot differ",
-  "T-202-rslora-1.5b": "NOTEBOOK: kaggle: 0 min free, 110 needed; colab: quota unknown, a person starts the prepared notebook",
-  "T-203-dora-1.5b": "NOTEBOOK: kaggle: 0 min free, 110 needed; colab: quota unknown, a person starts the prepared notebook",
-  "T-101-apertus-8b": "disabled: measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-apertus-8b-next"
- },
+ "tasks_blocked": {},
  "resources": {
   "kaggle": {
-   "available": "no quota",
-   "free_min": 0.0,
-   "checked": "2026-12-07T07:28:15Z"
+   "available": "yes",
+   "free_min": 149.93661666666662,
+   "checked": "2026-12-07T07:30:04Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-07T07:28:15Z"
+   "checked": "2026-12-07T07:30:04Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-07T07:28:15Z"
+   "checked": "2026-12-07T07:30:04Z"
   }
  },
- "notebooks": [
-  "T-202-rslora-1.5b",
-  "T-203-dora-1.5b",
-  "T-301-micromoe-upcycling",
-  "T-302-sequence-distillation",
-  "T-355-micromoe-top1-rank32-0.5b",
-  "T-360-dual-class-pilot"
- ],
+ "notebooks": [],
  "data_quality": {
   "distinct_lines": 16644,
   "duplicate_share": 0.0,
@@ -1472,7 +1449,15 @@
   "ready_for_gpu": true,
   "reason": "every intent has at least 30 training lines"
  },
- "active_gpu": null,
+ "active_gpu": {
+  "task": "T-301-micromoe-upcycling",
+  "lease": "b0f40be8481c",
+  "kind": "gpu_train",
+  "attempt": 1,
+  "claimed_at": "2026-12-07T07:30:04Z",
+  "expires_at": "2026-12-07T10:00:04Z",
+  "run_id": null
+ },
  "champions": {},
  "cloud": {
   "kaggle": {
@@ -1544,22 +1529,22 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-07T07:28:15Z"
+   "checked_at": "2026-12-07T07:30:04Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
-    "Tests": 1,
+    "Tests": 2,
     "Heartbeat": 1
    },
-   "active_total": 3,
-   "checked_at": "2026-12-07T07:28:15Z"
+   "active_total": 4,
+   "checked_at": "2026-12-07T07:30:04Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-07T07:28:15Z"
+   "checked_at": "2026-12-07T07:30:04Z"
   }
  },
  "active_tpu": null,
