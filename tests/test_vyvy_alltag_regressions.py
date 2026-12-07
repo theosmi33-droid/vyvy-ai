@@ -69,3 +69,9 @@ def test_a_reference_to_something_nobody_said_is_asked_about():
 def test_a_task_that_names_nothing_is_not_written_down():
     ans = _assistant({"tool": "task_from_note", "text": "Erledge das bitte."}, {"title": "Erledge das bitte", "due": None, "person": None}).ask(ANNA, "Erledge das bitte.", {})
     assert ans.status == "abstained" and "Was genau" in ans.text
+
+
+@pytest.mark.parametrize("utterance,expect", [("Guten Morgen! Was steht übermorgen bei mir im Kalender? Das brauche ich gleich für ein Gespräch.", 2), ("Schönen Morgen, welche Termine habe ich in drei Tagen?", 3), ("Guten Morgen, was ist morgen los?", 1)])
+def test_a_greeting_is_not_the_day_tomorrow(utterance, expect):
+    """Edge run 47912585252, H01-005: "Guten Morgen!" counted as a second day and led to a question instead of the answer."""
+    assert T.date_cues(utterance, TODAY) == [TODAY + dt.timedelta(days=expect)]

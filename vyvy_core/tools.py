@@ -289,10 +289,13 @@ def denies_a_day(note: str) -> bool:
     return bool(_NOT_DAY.search(note))
 
 
+_GREETING = re.compile(r"\b(?:guten|schönen|einen\s+schönen|wunderschönen)\s+morgen\b", re.I)  # "Guten Morgen!" is a greeting, not the day tomorrow (measured: Edge, H01-005)
+
+
 def retract(note: str) -> str:
     """What the person took back is not asked for: "nicht morgen, sondern übermorgen" and "Dienstag, nein, Mittwoch" name ONE day. The text is cut, never reinterpreted; a day that is only denied
     leaves no day, so the person is asked which day is meant."""
-    text = _drop_remarks(note)
+    text = _GREETING.sub(" ", _drop_remarks(note))
     for rx in _NOT_BUT:
         text = rx.sub(" ", text)
     marks = list(_CORRECTION.finditer(text))
