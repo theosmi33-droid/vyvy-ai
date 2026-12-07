@@ -220,7 +220,7 @@ def test_backends_are_offered_only_when_their_requirements_are_known_and_experim
     assert a["llama.cpp"]["offered"] and not a["strata"]["offered"] and any("no supported GPU" in r for r in a["strata"]["reasons"])
     for host in (mac, gpu_pc):
         s = bk.offered(host, prof["professional-8gb"])["strata"]
-        assert not s["offered"] and s["reasons"] == ["experimental: only by explicit configuration after its own acceptance, never selected automatically"]  # hardware fits, status does not
+        assert not s["offered"] and s["reasons"] == ["parked: only by explicit configuration after its own acceptance, never selected automatically"]  # hardware fits, status does not
     assert any("below" in r for r in bk.offered(mac, prof["edge-4gb"])["strata"]["reasons"])
     assert bk.automatic_choice(gpu_pc, prof["professional-8gb"]) == "llama.cpp"
     assert all(len(b.pinned) == 40 and b.licence == "MIT" for b in bk.BACKENDS.values())

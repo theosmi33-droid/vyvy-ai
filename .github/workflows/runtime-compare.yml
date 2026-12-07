@@ -1,0 +1,83 @@
+name: Runtime compare (CPU)
+
+# Same package, same German text, same machine class: the CPU kernels of three open engines built from pinned source (no downloaded programs): the PrismML fork of llama.cpp (the
+# reference of all earlier results), upstream llama.cpp, and ik_llama.cpp. Qwen3.5-4B Q4_K_M at its current pinned commit with SHA-256 check. Speed (prompt and generation, several
+# repetitions), bits per character on the German text, German samples, peak memory. A GitHub runner is a research reference, not the released hardware. A faster engine is only a
+# candidate: it needs the ten office tasks and the speed protocol on the target hardware before the runtime manager may select it.
+on:
+  workflow_dispatch:
+    inputs:
+      engines:
+        description: "JSON list of {name, repo, commit}"
+        type: string
+        default: '[{"name":"prism-fork","repo":"PrismML-Eng/llama.cpp","commit":"ba8becbe83fc7026ead9775f9f9696b576f64417"},{"name":"upstream","repo":"ggml-org/llama.cpp","commit":"8387d233a5c1024f236c53ce6d9dea8087deb535"},{"name":"ik-llama","repo":"ikawrakow/ik_llama.cpp","commit":"c1ff7dc1a9967d4d3750ed4b7225dc21054e715d"}]'
+      repo:
+        type: string
+        default: "unsloth/Qwen3.5-4B-GGUF"
+      file:
+        type: string
+        default: "Qwen3.5-4B-Q4_K_M.gguf"
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.engines) }}
+    env:
+      REPO: ${{ inputs.repo }}
+      FILE: ${{ inputs.file }}
+      ENGINE: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.commit }}
+          path: engine
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build from the pinned source (CPU, AVX2 baseline)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          cmake -S engine -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF 2>&1 | tail -3
+          targets=""
+          for t in llama-bench llama-perplexity llama-completion llama-cli llama-tokenize; do
+            if ninja -C build -t targets all 2>/dev/null | grep -q "^$t:"; then targets="$targets $t"; fi
+          done
+          echo "targets:$targets" | tee -a "$GITHUB_STEP_SUMMARY"
+          cmake --build build -j4 --target $targets 2>&1 | tail -3
+      - name: Model at its current pinned commit
+        run: |
+          set -euo pipefail
+          [[ "$REPO" =~ ^[A-Za-z0-9._/-]+$ && "$FILE" =~ ^[A-Za-z0-9._-]+\.gguf$ ]] || exit 2
+          rev=$(python -c "import json,urllib.request,os; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/'+os.environ['REPO']))['sha'])")
+          echo "$rev" > revision.txt
+          python tools/fetch_german_texts.py --out texts.json
+          python -c "
+          import json
+          t = json.load(open('texts.json'))['evaluation'][:3]
+          open('eval.txt', 'w', encoding='utf-8').write('\n\n'.join(x[:3000] for x in t))
+          "
+          python tools/hf_fetch_pinned.py --repo "$REPO" --revision "$rev" --pattern "$FILE" --out model --max-bytes 7000000000 --verify-sha --workers 1 | tail -1 | cut -c1-120
+      - name: Measure (five speed repetitions)
+        run: |
+          set -euo pipefail
+          lscpu | grep -E "Model name" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/llama_bench_de.py --bin build/bin --model "model/$FILE" --text eval.txt --out "result-$ENGINE.json" --threads 4 --reps 5 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: runtime-compare-${{ matrix.name }}
+          path: |
+            result-*.json
+            revision.txt
+          retention-days: 30
+          if-no-files-found: ignore

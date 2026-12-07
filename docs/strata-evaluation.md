@@ -19,7 +19,7 @@ Eine Inferenz-Engine und ein Server (C++ mit CUDA, HIP, SYCL und Metal, Python-S
 
 ## Entscheidung
 
-1. Strata wird als **optionaler, experimenteller Rechenkern** in die Rückendarstellung der Engine aufgenommen (`vyvy_core/backends.py`): fester Commit, Quellbau, nicht für Edge, nur auf Rechnern mit bekannter Grafikkarte oder Apple Silicon, nie automatisch gewählt. Standard bleibt llama.cpp.
+1. (Aktualisiert: Strata ist **zurückgestellt**, siehe docs/runtime-alternatives.md.) Strata wird als **optionaler Rechenkern** in die Rückendarstellung der Engine aufgenommen (`vyvy_core/backends.py`): fester Commit, Quellbau, nicht für Edge, nur auf Rechnern mit bekannter Grafikkarte oder Apple Silicon, nie automatisch gewählt. Standard bleibt llama.cpp.
 2. Freigabe als Rechenkern nur nach demselben Test wie jeder andere Kern: die zehn Büroaufgaben, die Geschwindigkeitsmessung mit demselben Paket auf derselben Zielhardware, Speicher- und Sicherheitsprüfung; keine Mischung von Qualität des einen mit Geschwindigkeit des anderen.
 3. Zu übernehmende Idee, unabhängig vom Einbau: MTP-Entwurf der Modellschicht statt eines eigenen Entwurfsmodells (Messung mit Qwen3.5-4B im llama.cpp-Pfad), Prüfsumme je Datei und signierte Aktualisierung, die auch Vyvy für Modellupdates verlangt.
 4. Offene Prüfung (Cloud, kostenlos): ob die Engine Qwen3.5-4B als Q4_K_M lädt und wie schnell sie es auf einer Kaggle-T4 (Turing, gehört zu den unterstützten RTX-20-Karten) ausführt. Das ist nur eine Machbarkeitsmessung; ein Ergebnis auf dieser Karte sagt nichts über Bürorechner.

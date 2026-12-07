@@ -50,11 +50,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--chunks", type=int, default=6)
     p.add_argument("--n-gen", type=int, default=48)
+    p.add_argument("--reps", type=int, default=2, help="repetitions of the speed measurement (the runner is shared: more repetitions, less noise)")
     a = p.parse_args(argv)
     b, m, t = a.bin, str(a.model), str(a.threads)
     text = a.text.read_text(encoding="utf-8")
     res: dict = {"model": a.model.name, "file_gb": round(a.model.stat().st_size / 1e9, 3), "threads": a.threads, "chars": len(text)}
-    out, _ = sh([str(b / "llama-bench"), "-m", m, "-t", t, "-p", "128", "-n", "32", "-r", "2", "-o", "json"])
+    out, _ = sh([str(b / "llama-bench"), "-m", m, "-t", t, "-p", "128", "-n", "32", "-r", str(a.reps), "-o", "json"])
     try:
         rows = json.loads(out[out.index("["):out.rindex("]") + 1])
         res["params"] = rows[0].get("model_n_params")
@@ -79,7 +80,10 @@ def main(argv: list[str] | None = None) -> int:
     res["rss_after_perplexity_gb"] = peak_gb()
     res["answers"] = []
     for prompt in PROMPTS:
-        o, secs = sh([str(b / "llama-completion"), "-m", m, "-p", prompt, "-n", str(a.n_gen), "--temp", "0", "-t", t, "--no-display-prompt"], timeout=900)
+        comp = b / "llama-completion"
+        cmd = [str(comp), "-m", m, "-p", prompt, "-n", str(a.n_gen), "--temp", "0", "-t", t, "--no-display-prompt"] if comp.exists() else \
+              [str(b / "llama-cli"), "-m", m, "-p", prompt, "-n", str(a.n_gen), "--temp", "0", "-t", t, "-no-cnv", "--no-display-prompt"]
+        o, secs = sh(cmd, timeout=900)
         gen = re.sub(r"(?s)\n?llama_perf.*$", "", o).strip()
         padded = f" {gen.lower()} "
         res["answers"].append({"prompt": prompt.split("\n")[1][:70], "text": gen[:400], "german_function_words": sum(w in padded for w in GERMAN), "seconds": round(secs, 1)})

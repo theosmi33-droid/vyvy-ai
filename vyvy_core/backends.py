@@ -21,7 +21,7 @@ class BackendSpec:
     pinned: str  # commit the engine is built from (source build in CI, never a downloaded binary)
     needs_gpu_or_apple_silicon: bool
     min_ai_budget_bytes: int
-    status: str  # default | experimental
+    status: str  # default | candidate | parked
     api: str = "openai-compatible"
     note: str = ""
 
@@ -30,7 +30,7 @@ BACKENDS: dict[str, BackendSpec] = {b.name: b for b in [
     BackendSpec("llama.cpp", "llama.cpp server (PrismML fork, MIT, built from source)", "MIT", "https://github.com/PrismML-Eng/llama.cpp", "ba8becbe83fc7026ead9775f9f9696b576f64417",
                 False, 0, "default", note="CPU path of the product; the measured reference of every result so far"),
     BackendSpec("strata", "Strata engine and server (MIT, built from source)", "MIT", "https://github.com/niko1221/strata", "209be8e612f987e3f1ccb76f74e2dd16368106eb",
-                True, 8 * GB, "experimental", note="large-MoE engine for graphics cards and Apple silicon; its model catalogue does not list the Qwen3.5-4B base; not offered on the Edge class; "
+                True, 8 * GB, "parked", note="large-MoE engine for graphics cards and Apple silicon; its model catalogue does not list the Qwen3.5-4B base; not offered on the Edge class; "
                 "evaluation first (docs/strata-evaluation.md)"),
 ]}
 
@@ -46,7 +46,7 @@ def offered(host: Host, profile: Profile, backends: dict[str, BackendSpec] = BAC
         if profile.ai_budget_bytes < b.min_ai_budget_bytes:
             why.append(f"profile {profile.key} is below the {b.min_ai_budget_bytes / GB:.0f} GB the backend is meant for")
         if b.status != "default":
-            why.append("experimental: only by explicit configuration after its own acceptance, never selected automatically")
+            why.append(f"{b.status}: only by explicit configuration after its own acceptance, never selected automatically")
         out[name] = {"offered": not why, "reasons": why, "status": b.status, "pinned": b.pinned, "licence": b.licence}
     return out
 
