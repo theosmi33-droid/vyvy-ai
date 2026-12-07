@@ -1,0 +1,68 @@
+name: BelegBench through the OCR fast path
+
+# Third-party public benchmark (keyvan-ai/belegbench, Apache-2.0, 100 % synthetic, DACH invoices, JPEG scan degradations with noise, skew, stamps, stains, ballpoint), pinned to one
+# dataset revision, files checked against the SHA-256 the hub reports (x-linked-etag). Tesseract (deu) plus the field rules of vyvy_core/invoice_fields.py. First 60 documents of a shard
+# are the development part (the only ones the rules may be tuned on), the rest is held out. Reported: correct / not found / WRONG per critical field and, above all, documents that the rules
+# called verified while a critical field was wrong. Synthetic data: no claim about real scan quality. No customer data.
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        type: string
+        default: "81a6cfd0d3120c1948529c1fd03493573a4e2e02"
+      shards:
+        description: "JSON list of data paths in the dataset"
+        type: string
+        default: '["data/de/test-00000-of-00009.parquet","data/at/test-00000-of-00009.parquet"]'
+      n:
+        type: string
+        default: "370"
+      psm:
+        type: string
+        default: "4"
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.shards) }}
+    env:
+      REV: ${{ inputs.revision }}
+      SHARD: ${{ matrix.shard }}
+      N: ${{ inputs.n }}
+      PSM: ${{ inputs.psm }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Tools and the pinned shard (SHA-256 checked)
+        run: |
+          set -euo pipefail
+          [[ "$REV" =~ ^[0-9a-f]{40}$ && "$SHARD" =~ ^data/[a-z0-9-]+/test-[0-9-]+(of-[0-9]+)?\.parquet$ && "$N" =~ ^[0-9]+$ && "$PSM" =~ ^[0-9]+$ ]] || exit 2
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-deu
+          pip install -q pyarrow
+          url="https://huggingface.co/datasets/keyvan-ai/belegbench/resolve/$REV/$SHARD"
+          want=$(curl -sIL "$url" | grep -i '^x-linked-etag' | tail -1 | tr -d '\r"' | awk '{print $2}')
+          curl -fsSL -o shard.parquet "$url"
+          got=$(sha256sum shard.parquet | awk '{print $1}')
+          echo "shard $SHARD sha256 $got (hub: $want)" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$got" = "$want" ] || { echo "hash mismatch"; exit 3; }
+      - name: Evaluate
+        run: |
+          set -euo pipefail
+          name=$(echo "$SHARD" | tr '/' '-')
+          python tools/belegbench_eval.py --parquet shard.parquet --n "$N" --dev 60 --psm "$PSM" --out "belegbench-$name.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: belegbench-${{ strategy.job-index }}
+          path: belegbench-*.json
+          retention-days: 30
+          if-no-files-found: ignore
