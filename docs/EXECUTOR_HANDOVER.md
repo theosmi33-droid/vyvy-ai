@@ -70,15 +70,19 @@ Zählregeln: Token pro Sekunde zählen nur Token, die in der Antwort landen; ver
 | Erzeugung 4B Q4_K_M auf dem Läufer | 11 Token/s (Ziel 30 nicht erreicht) | derselbe Ordner |
 | Rechenkerne CPU auf dem Läufer | Prism-Fork 11,3, aktuelles llama.cpp 8,9, ik_llama.cpp 8,9 Token/s; kein Kern zeigt einen Vorteil | Lauf 47808187598 |
 | Ternäres Bonsai 2 4B gegen seine Basis | 0,872 gegen 0,604 Bits je Zeichen: etwa 44 % schlechter | `DECISIONS.md` |
-| Quantisierung, Kontext, Spekulation | Läufe offen oder neu: 47809499637 (Quantisierung mit Referenz und Tor), 47804319054 (Kontext) | Actions |
+| Quantisierung | Lauf 47809499637 (Referenz und festes Tor) läuft noch; Auswertung folgt | Actions |
+| Kontext | Spitzenspeicher 4,6 / 5,4 / 6,5 GB (f16) und 4,5 / 4,9 / 5,5 GB (q8_0) bei 4K / 16K / 32K; Erzeugung 12,6 / 3,5 / 1,8 und 10,4 / 4,8 / 2,9 Token/s: Langkontext ist auf 4 Kernen zu langsam und im Edge-Budget zu groß | Lauf 47804319054 |
+| Spekulative Dekodierung | kein Gewinn auf 4 Kernen: Entwurfsmodell 0,15- bis 0,45-fach, ngram-mod 1,03-fach, MTP (Bonsai) 0,92-fach; längere Entwürfe ändern Antworttexte | Lauf 47817119944, `DECISIONS.md` |
+| Audio, CPU (FLEURS Deutsch, whisper.cpp) | base 16,7 % WER; small q8 9,8 % bei Faktor 0,5 und 540 MiB; medium q5 5,6 % bei Faktor 1,23 | Lauf 47817635127 |
+| Vision, CPU (synthetische Rechnungen, Qwen3.5-4B mit Projektor) | 34 von 36 Feldern richtig; 89 s je Bild und 13 GiB Spitze bei voller Auflösung: Bildtoken müssen begrenzt werden | Lauf 47817457233 |
 
-Offen, nicht gebaut: PDF-Text, OCR, Bilder, Audio, Video, Websuche, Dokumentvergleiche (Adapter nur vorbereitet), Langkontext-Recall, Anbindung an die echte Aktionsschnittstelle und den RAG-Server der Partneranwendung (der Vertrag steht, die Umsetzung liegt dort und braucht die Schnittstellenbeschreibung des Eigentümers), Zielhardware-Abnahme (es fehlt eine autorisierte Testumgebung), 30 Token/s.
+Offen: Bildtoken-Grenze und Speicher der Vision, Audiomodell-Wahl (Large-v3-turbo steht aus), Video, Dokumentvergleiche; gebaut und getestet, aber ohne echte Anbindung: kontrollierte Websuche (`vyvy_core/websearch.py`, Adapter für eine selbst betriebene Metasuche fehlt), Langkontext-Recall, Anbindung an die echte Aktionsschnittstelle und den RAG-Server der Partneranwendung (der Vertrag steht, die Umsetzung liegt dort und braucht die Schnittstellenbeschreibung des Eigentümers), Zielhardware-Abnahme (es fehlt eine autorisierte Testumgebung), 30 Token/s.
 
 ## 7. Nächste Arbeit, in dieser Reihenfolge
 
 1. Kandidat festschreiben, Entwicklungssatz erneut laufen lassen (Routing-Ausgabe wurde verkürzt, Objektprüfung neu), danach den versiegelten Satz einmal.
 2. Ergebnis des Quantisierungslaufs mit dem Tor lesen; die höchste Variante wählen, die Speicher und Geschwindigkeit erlaubt und das Tor besteht; gemischte Präzision auswerten.
-3. Geschwindigkeit verlustfrei: Prompt-Zwischenspeicher, kürzere Prompts, Spekulation (`spec-bench.yml`), MTP prüfen; erst danach Bits senken.
+3. Geschwindigkeit verlustfrei: Prompt-Zwischenspeicher, kürzere Prompts, Kernel und Threads, KV-Cache klein halten; Spekulation mit Entwurfsmodell ist gemessen und verworfen, MTP nur mit eigenem GGUF aus den Originalgewichten; erst danach Bits senken.
 4. Kontextmessung auswerten, Speicherrechnung mit gemessenen Werten füllen.
 5. PDF, Tabellen, Office, Audio, Vision, kontrollierte Websuche entsprechend dem Aufwand.
 6. Zielhardware beschaffen (nur über den Eigentümer), Abnahmeprotokoll beider Klassen vorab festschreiben.
