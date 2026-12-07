@@ -4,12 +4,7 @@
  "pause_cpu": false,
  "pause_gpu": false,
  "loop_gpu_reserve_min": 700,
- "note": "Owner switches. stop: nothing new is started (running work finishes). pause_cpu / pause_gpu: that lane waits. loop_gpu_reserve_min: GPU minutes of the Kaggle week the product loop keeps while it may still start a round (7B about 600, 1.5B about 100). Only a person edits this file; the controller never does. own_pilots_first (set 05.12.2026 on the owner's order): the product loop starts no new Kaggle training while one of own_pilot_tasks waits (tools/own_pilots_first.py).",
- "own_pilots_first": true,
- "own_pilot_tasks": [
-  "T-206-lora-reference-0.5b",
-  "T-301-micromoe-upcycling",
-  "T-360-dual-class-pilot",
-  "T-302-sequence-distillation"
- ]
+ "note": "Owner switches. stop: nothing new is started (running work finishes). pause_cpu / pause_gpu: that lane waits. loop_gpu_reserve_min: GPU minutes of the Kaggle week the product loop keeps while it may still start a round (7B about 600, 1.5B about 100). Only a person edits this file; the controller never does. own_pilots_first (set 05.12.2026 on the owner's order): the product loop starts no new Kaggle training while one of own_pilot_tasks waits (tools/own_pilots_first.py). 07.12.2026 (owner order): the MicroMoE/Qwen2.5 pilots are archived; own_pilot_tasks is empty and own_pilots_first is off, so the loop reserve no longer waits for them.",
+ "own_pilots_first": false,
+ "own_pilot_tasks": []
 }

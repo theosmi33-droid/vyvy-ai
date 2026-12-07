@@ -310,7 +310,8 @@
    },
    "note": "reference for EXP-002 and EXP-003: same data, same budget, same decision; dev-set accuracy of the trained adapter and of the untrained base in one run",
    "fixed_at": "2026-12-06T22:00:00Z",
-   "fixed_note": "kernel cancelled after exactly 2 h (T-206, 06.12.2026): the HF loss asked for 4.5 GiB of logits at batch 8, fell back to batch 1 x 16 (10 s per step) and the old validation took hours; selective loss, no checkpointing for a 0.5B base, prefix-cache validation"
+   "fixed_note": "kernel cancelled after exactly 2 h (T-206, 06.12.2026): the HF loss asked for 4.5 GiB of logits at batch 8, fell back to batch 1 x 16 (10 s per step) and the old validation took hours; selective loss, no checkpointing for a 0.5B base, prefix-cache validation",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-202-rslora-1.5b",
@@ -346,7 +347,8 @@
    },
    "note": "rank-stabilised scaling against T-201 (same commit data, rank 16, lr 2e-4)",
    "fixed_at": "2026-12-06T22:00:00Z",
-   "fixed_note": "kernel cancelled after exactly 2 h (T-206, 06.12.2026): the HF loss asked for 4.5 GiB of logits at batch 8, fell back to batch 1 x 16 (10 s per step) and the old validation took hours; selective loss, no checkpointing for a 0.5B base, prefix-cache validation"
+   "fixed_note": "kernel cancelled after exactly 2 h (T-206, 06.12.2026): the HF loss asked for 4.5 GiB of logits at batch 8, fell back to batch 1 x 16 (10 s per step) and the old validation took hours; selective loss, no checkpointing for a 0.5B base, prefix-cache validation",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-203-dora-1.5b",
@@ -382,7 +384,8 @@
    },
    "note": "weight-decomposed adaptation against T-201",
    "fixed_at": "2026-12-06T22:00:00Z",
-   "fixed_note": "kernel cancelled after exactly 2 h (T-206, 06.12.2026): the HF loss asked for 4.5 GiB of logits at batch 8, fell back to batch 1 x 16 (10 s per step) and the old validation took hours; selective loss, no checkpointing for a 0.5B base, prefix-cache validation"
+   "fixed_note": "kernel cancelled after exactly 2 h (T-206, 06.12.2026): the HF loss asked for 4.5 GiB of logits at batch 8, fell back to batch 1 x 16 (10 s per step) and the old validation took hours; selective loss, no checkpointing for a 0.5B base, prefix-cache validation",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-301-micromoe-upcycling",
@@ -441,7 +444,8 @@
    ],
    "fixed_at": "2026-12-06T19:10:00Z",
    "fixed_note": "GPU smoke test failed on a T4 (Colab, 06.12.2026): out of memory with the full-logits loss; the estimate had no logits term. Selective loss (lean_loss) and a calibrated estimate",
-   "acceptance": "cuda_smoke passes on the T4; validation finishes without out-of-memory; manifest.json holds val_accuracy, dev_eval (own and base accuracy), parameters; micromoe/ weights of lane 1 and lane2/ weights with sha256 in the kept result; telemetry.json and vram_estimate.json present; preview.json written"
+   "acceptance": "cuda_smoke passes on the T4; validation finishes without out-of-memory; manifest.json holds val_accuracy, dev_eval (own and base accuracy), parameters; micromoe/ weights of lane 1 and lane2/ weights with sha256 in the kept result; telemetry.json and vram_estimate.json present; preview.json written",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-302-sequence-distillation",
@@ -506,7 +510,8 @@
     "T-360-dual-class-pilot"
    ],
    "fixed_at": "2026-12-06T08:58:53Z",
-   "fixed_note": "same OOM in validation_accuracy fixed with logits_to_keep"
+   "fixed_note": "same OOM in validation_accuracy fixed with logits_to_keep",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-103-qwen3.5-0.8b-next",
@@ -1291,7 +1296,8 @@
     "tool": "model-import",
     "source": "T-206-lora-reference-0.5b"
    },
-   "note": "model import of the first trained model (dense LoRA reference): kernel output fetched, verified (no pickle, licence, pinned base, training files equal the commit and none an evaluation set, adapter base), answered with PyTorch on the 24 German preview questions (decision, free answer, tokens per second). Starts by itself when T-206 is completed."
+   "note": "model import of the first trained model (dense LoRA reference): kernel output fetched, verified (no pickle, licence, pinned base, training files equal the commit and none an evaluation set, adapter base), answered with PyTorch on the 24 German preview questions (decision, free answer, tokens per second). Starts by itself when T-206 is completed.",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-333-import-t301",
@@ -1311,7 +1317,8 @@
     "tool": "model-import",
     "source": "T-301-micromoe-upcycling"
    },
-   "note": "model import of the first trained MicroMoE (delta experts): as T-332, plus the model specification (hashes, tensor shapes) and the routing share per expert and layer for every preview question."
+   "note": "model import of the first trained MicroMoE (delta experts): as T-332, plus the model specification (hashes, tensor shapes) and the routing share per expert and layer for every preview question.",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-334-export-t301",
@@ -1338,7 +1345,8 @@
      "iq3_m"
     ]
    },
-   "note": "export of the trained delta MicroMoE: float32 GGUF (architecture llama with experts), parity against PyTorch on the preview prompts, then quantised files (Q8_0, Q4_K_M, IQ4_XS, IQ3_M; a type the quantiser refuses is recorded with its reason) and the development-set measurement of every file with the ruler of the table (accuracy, speed, memory)"
+   "note": "export of the trained delta MicroMoE: float32 GGUF (architecture llama with experts), parity against PyTorch on the preview prompts, then quantised files (Q8_0, Q4_K_M, IQ4_XS, IQ3_M; a type the quantiser refuses is recorded with its reason) and the development-set measurement of every file with the ruler of the table (accuracy, speed, memory)",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-335-import-t306",
@@ -1358,7 +1366,8 @@
     "tool": "model-import",
     "source": "T-301-micromoe-upcycling-lane2"
    },
-   "note": "model import of the first trained MicroMoE with full experts (see T-333)."
+   "note": "model import of the first trained MicroMoE with full experts (see T-333).",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-336-export-t306",
@@ -1384,7 +1393,8 @@
      "iq4_xs"
     ]
    },
-   "note": "export of the trained full-expert MicroMoE (see T-334); the file is larger than the delta one: the comparison of size, accuracy and speed with T-334 is the point."
+   "note": "export of the trained full-expert MicroMoE (see T-334); the file is larger than the delta one: the comparison of size, accuracy and speed with T-334 is the point.",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-337-import-t302",
@@ -1404,7 +1414,8 @@
     "tool": "model-import",
     "source": "T-302-sequence-distillation"
    },
-   "note": "model import of the distilled MicroMoE (see T-333); the manifest names the teacher and its disagreement with the labels."
+   "note": "model import of the distilled MicroMoE (see T-333); the manifest names the teacher and its disagreement with the labels.",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-338-export-t302",
@@ -1430,7 +1441,8 @@
      "iq4_xs"
     ]
    },
-   "note": "export of the distilled MicroMoE (see T-334)."
+   "note": "export of the distilled MicroMoE (see T-334).",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-339-preview-base-0.5b",
@@ -1586,7 +1598,8 @@
     "tool": "model-ablate",
     "source": "T-301-micromoe-upcycling"
    },
-   "note": "does the routing of the trained delta MicroMoE earn anything? learned top-2 against top-1, all experts, random routing, each expert switched off and the untouched base, on every third question of the development set with 95 % intervals"
+   "note": "does the routing of the trained delta MicroMoE earn anything? learned top-2 against top-1, all experts, random routing, each expert switched off and the untouched base, on every third question of the development set with 95 % intervals",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-346-ablate-t306",
@@ -1607,7 +1620,8 @@
     "tool": "model-ablate",
     "source": "T-301-micromoe-upcycling-lane2"
    },
-   "note": "the same ablations for the full-expert MicroMoE"
+   "note": "the same ablations for the full-expert MicroMoE",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-347-ablate-t302",
@@ -1628,7 +1642,8 @@
     "tool": "model-ablate",
     "source": "T-302-sequence-distillation"
    },
-   "note": "the same ablations for the distilled MicroMoE"
+   "note": "the same ablations for the distilled MicroMoE",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-348-micromoe-smoke-native",
@@ -1798,7 +1813,8 @@
      "accum": 4
     }
    },
-   "note": "after T-301 has shown that delta experts learn: top-1 against top-2 (lane 1) and rank 32 against rank 16 (lane 2) in one kernel on both T4s, 90 minutes each. Numbers only; weights stay in the kernel output."
+   "note": "after T-301 has shown that delta experts learn: top-1 against top-2 (lane 1) and rank 32 against rank 16 (lane 2) in one kernel on both T4s, 90 minutes each. Numbers only; weights stay in the kernel output.",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-349-micromoe-smoke-device",
@@ -1875,7 +1891,8 @@
     }
    },
    "note": "the two product classes at once, one kernel, one T4 each (Nutzerauftrag 05.12.2026): lane 1 = Vyvy AI 4GB pilot (Qwen2.5-1.5B, delta experts, 4 experts top-2, 16 bit base), lane 2 = Vyvy AI 8GB pilot (Qwen2.5-7B, frozen 4-bit base, delta experts, gradient checkpointing, batch 2 x 8). Each lane starts with the VRAM estimate and stops before the download when it cannot fit one T4; a failing lane 2 leaves lane 1 valid. A pilot on the route decision only: it shows whether delta experts learn on each base and what they cost, not a finished assistant. Starts after T-301 has shown that delta experts learn at 0.5B. Since 05.12.2026 each lane starts with a real GPU smoke test (research/moe/cuda_smoke.py) and uses the selective loss; the 7B lane starts at micro-batch 1 with accumulation 16.",
-   "acceptance": "both lanes finish (4GB: 1.5B delta experts, 8GB: 7B frozen 4-bit delta experts); each lane's manifest.json with dev_eval, parameters and measured VRAM peak; weights with sha256; preview.json from the GPU; follow-ups T-361 to T-364 can import and export the 4GB result"
+   "acceptance": "both lanes finish (4GB: 1.5B delta experts, 8GB: 7B frozen 4-bit delta experts); each lane's manifest.json with dev_eval, parameters and measured VRAM peak; weights with sha256; preview.json from the GPU; follow-ups T-361 to T-364 can import and export the 4GB result",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-361-import-4gb",
@@ -1896,7 +1913,8 @@
     "source": "T-360-dual-class-pilot",
     "product_class": "vyvy-4gb"
    },
-   "note": "import of the Vyvy AI 4GB pilot (lane 1): verified, answered with PyTorch on the preview questions (1.5B in float32 fits a hosted runner)."
+   "note": "import of the Vyvy AI 4GB pilot (lane 1): verified, answered with PyTorch on the preview questions (1.5B in float32 fits a hosted runner).",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-362-import-8gb",
@@ -1917,7 +1935,8 @@
     "source": "T-360-dual-class-pilot-lane2",
     "product_class": "vyvy-8gb"
    },
-   "note": "import of the Vyvy AI 8GB pilot (lane 2): verified only; a 7B in float32 needs more RAM than a hosted runner has, so no inference there (the result says so)."
+   "note": "import of the Vyvy AI 8GB pilot (lane 2): verified only; a 7B in float32 needs more RAM than a hosted runner has, so no inference there (the result says so).",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-363-export-4gb",
@@ -1945,7 +1964,8 @@
     ],
     "product_class": "vyvy-4gb"
    },
-   "note": "export and compression of the 4GB pilot: GGUF, parity, quantised files, development-set accuracy and speed with the table's ruler (the file size against the 0.5 to 1.5 GB goal)."
+   "note": "export and compression of the 4GB pilot: GGUF, parity, quantised files, development-set accuracy and speed with the table's ruler (the file size against the 0.5 to 1.5 GB goal).",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-364-ablate-4gb",
@@ -1967,7 +1987,8 @@
     "source": "T-360-dual-class-pilot",
     "product_class": "vyvy-4gb"
    },
-   "note": "routing ablations of the 4GB pilot (learned, top-1, all, random, one expert off, the dense base)."
+   "note": "routing ablations of the 4GB pilot (learned, top-1, all, random, one expert off, the dense base).",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "kind": "cpu_bench",
@@ -2236,7 +2257,8 @@
    },
    "note": "dense reference for the MicroMoE runs: same 0.5B, same data, same decision Priority raised on 04.12.2026: the first GPU run is the 0.5B dense reference every MicroMoE result is compared with (small budget, 60 minutes of training), before the 1.5B LoRA family. Since 05.12.2026 a second training runs on the second T4 of the same kernel (lane 2: rsLoRA, same data, same budget): two dense references for the quota of one. The kernel starts lane 2 only when nvidia-smi lists two GPUs. Queued again as T-206: T-205 was locked for 24 hours after its first kernel was cancelled in Kaggle by hand (a research kernel that waited 47 minutes in the provider queue).",
    "fixed_at": "2026-12-06T22:00:00Z",
-   "fixed_note": "kernel cancelled after exactly 2 h (T-206, 06.12.2026): the HF loss asked for 4.5 GiB of logits at batch 8, fell back to batch 1 x 16 (10 s per step) and the old validation took hours; selective loss, no checkpointing for a 0.5B base, prefix-cache validation"
+   "fixed_note": "kernel cancelled after exactly 2 h (T-206, 06.12.2026): the HF loss asked for 4.5 GiB of logits at batch 8, fell back to batch 1 x 16 (10 s per step) and the old validation took hours; selective loss, no checkpointing for a 0.5B base, prefix-cache validation",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-395-conf-ministral-3b-q4km",
@@ -2305,7 +2327,8 @@
     "tool": "model-lowbit",
     "source": "T-301-micromoe-upcycling"
    },
-   "note": "how far can the first trained MicroMoE be rounded? 8, 4, 3, 2, ternary (BitNet b1.58) and binary for the experts, the feed-forward weights and all linear weights, effective bits with scales and masks, accuracy with 95 % intervals against 16 bit; plus a GEMQ-style global allocation of bits over all experts (routing share times quantisation error) against the uniform scheme at the same average. Fake quantisation: quality, not speed. Router fine-tuning after quantisation is the next step and is not part of this task."
+   "note": "how far can the first trained MicroMoE be rounded? 8, 4, 3, 2, ternary (BitNet b1.58) and binary for the experts, the feed-forward weights and all linear weights, effective bits with scales and masks, accuracy with 95 % intervals against 16 bit; plus a GEMQ-style global allocation of bits over all experts (routing share times quantisation error) against the uniform scheme at the same average. Fake quantisation: quality, not speed. Router fine-tuning after quantisation is the next step and is not part of this task.",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-411-lowbit-4gb",
@@ -2326,7 +2349,8 @@
     "tool": "model-lowbit",
     "source": "T-360-dual-class-pilot"
    },
-   "note": "the same ladder for the Vyvy AI 4GB pilot (1.5B, delta experts); every eighth development question. The 8GB pilot (7B) is not rounded on a hosted runner."
+   "note": "the same ladder for the Vyvy AI 4GB pilot (1.5B, delta experts); every eighth development question. The 8GB pilot (7B) is not rounded on a hosted runner.",
+   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
   },
   {
    "id": "T-430-bonsai2-2b-q2-0",
