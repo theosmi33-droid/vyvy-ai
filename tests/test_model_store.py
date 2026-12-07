@@ -12,7 +12,7 @@ class Fake:
     """Stands in for the kaggle CLI: a dict of datasets, each a dict file -> bytes."""
 
     def __init__(self, listing_pages=None):
-        self.calls, self.remote, self.pages = [], {}, listing_pages or [[]]
+        self.calls, self.remote, self.pages, self.not_ready_for = [], {}, listing_pages or [[]], 0
 
     def __call__(self, args):
         self.calls.append(args)
@@ -21,6 +21,9 @@ class Fake:
             page = int(args[args.index("--page") + 1]) - 1
             rows = self.pages[page] if page < len(self.pages) else []
             return "ref,title,size,lastUpdated\n" + "".join(f"{r},t,{s},x\n" for r, s in rows)
+        if sub == "status":
+            self.status_calls = getattr(self, "status_calls", 0) + 1
+            return "ready" if self.status_calls > self.not_ready_for else "queued"
         if sub == "files":
             ref = args[3]
             if ref not in self.remote:
@@ -75,6 +78,7 @@ def test_roundtrip_verifies_hashes_and_repairs_a_damaged_file(tmp_path):
     (src / "sub__b.bin").write_bytes(b"beta" * 100)
     fake = Fake()
     store = m.KaggleDatasets("a", fake)
+    store.wait_ready = lambda slug, **k: "ready"  # noqa: ARG005
     man = m.build_manifest(src, parent={"repo": "Qwen/Qwen4-35B-A3B", "revision": "r" * 40})
     res = store.put(src, "qwen4-test", "t", "n", man)
     assert res["mode"] == "create" and res["ref"] == "a/qwen4-test"
@@ -118,3 +122,14 @@ def test_put_refuses_a_nested_payload(tmp_path):
     (tmp_path / "sub" / "a").write_bytes(b"1")
     with pytest.raises(m.StoreError, match="flat"):
         m.KaggleDatasets("a", Fake()).put(tmp_path, "model-one", "t", "n", m.build_manifest(tmp_path))
+
+
+def test_wait_ready_waits_for_processing_and_gives_up():
+    fake = Fake()
+    fake.not_ready_for = 2
+    slept = []
+    assert m.KaggleDatasets("a", fake).wait_ready("qwen4-test", sleep=slept.append) == "ready" and len(slept) == 2
+    never = Fake()
+    never.not_ready_for = 10**6
+    with pytest.raises(m.StoreError, match="not ready"):
+        m.KaggleDatasets("a", never).wait_ready("qwen4-test", timeout_s=60, every_s=30, sleep=lambda _: None)

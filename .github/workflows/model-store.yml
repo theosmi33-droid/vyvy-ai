@@ -25,6 +25,10 @@ on:
         description: "qwen4: run id of the candidate build (qwen4-vyvy-candidate-*, qwen4-reports)"
         type: string
         default: ""
+      reuse_run_id:
+        description: "Verify only: run id of an earlier run whose put job succeeded (its registry-entry artifact is reused, nothing is uploaded again)"
+        type: string
+        default: ""
       entry_id:
         description: "Registry id, e.g. qwen4-c16-noPLE-r849378c8"
         type: string
@@ -44,6 +48,7 @@ concurrency:
 
 jobs:
   put:
+    if: ${{ inputs.reuse_run_id == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
     environment: kaggle
@@ -139,6 +144,7 @@ jobs:
 
   verify:
     needs: put
+    if: ${{ always() && (needs.put.result == 'success' || needs.put.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
     environment: kaggle
@@ -162,6 +168,8 @@ jobs:
         with:
           name: registry-entry
           path: reg
+          run-id: ${{ inputs.reuse_run_id || github.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Fetch again from Kaggle and compare every file with the registry hashes (fresh runner)
         run: |

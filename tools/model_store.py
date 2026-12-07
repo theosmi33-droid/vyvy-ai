@@ -27,6 +27,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Callable
 
@@ -131,6 +132,20 @@ class KaggleDatasets:
         out = self.run(["kaggle", "datasets", "status", self.ref(slug)])
         return [{"status": out.strip()}]
 
+    def wait_ready(self, slug: str, timeout_s: int = 3600, every_s: int = 30, sleep: Callable[[float], None] = time.sleep) -> str:
+        """A freshly created dataset is not downloadable until Kaggle has processed it (a 9.6 GB dataset answered 404 right after the upload): wait for 'ready'."""
+        waited, last = 0, ""
+        while waited <= timeout_s:
+            try:
+                last = self.run(["kaggle", "datasets", "status", self.ref(slug)]).strip().lower()
+            except StoreError as e:
+                last = str(e).lower()
+            if "ready" in last:
+                return last
+            sleep(every_s)
+            waited += every_s
+        raise StoreError(f"dataset {self.ref(slug)} not ready after {timeout_s} s (last answer: {last[:120]})")
+
     def exists(self, slug: str) -> bool:
         try:
             self.run(["kaggle", "datasets", "files", self.ref(slug), "--csv"])
@@ -163,6 +178,7 @@ class KaggleDatasets:
         """Fetch the dataset, then re-fetch single files that are missing or wrong (resume at file granularity) until the manifest matches or the tries are used."""
         ref = self.ref(slug)
         dest.mkdir(parents=True, exist_ok=True)
+        self.wait_ready(slug)
         self.run(["kaggle", "datasets", "download", ref, "-p", str(dest), "--unzip"])
         mf = manifest or json.loads((dest / MANIFEST).read_text(encoding="utf-8"))
         report = check_files(dest, mf)
