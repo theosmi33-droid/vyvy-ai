@@ -28,7 +28,11 @@ def euro(v: float) -> str:
     return f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def make(out: str, n: int, seed: int) -> list[dict]:
+BASE_VARIANTS = ["clean", "rotated", "noisy", "lowres"]
+HARD_VARIANTS = ["blur", "shadow", "stamp", "lowcontrast", "table", "handwriting"]  # synthetic scan degradations; the printed values stay the truth, stamps and notes add distractors
+
+
+def make(out: str, n: int, seed: int, variants: list[str] | None = None) -> list[dict]:
     from PIL import Image, ImageDraw, ImageFilter, ImageFont  # imported here: only this command needs Pillow
 
     rnd = random.Random(seed)
@@ -36,7 +40,9 @@ def make(out: str, n: int, seed: int) -> list[dict]:
     dest.mkdir(parents=True, exist_ok=True)
     font_path = next((p for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/System/Library/Fonts/Supplemental/Arial.ttf") if Path(p).exists()), None)
     big, small = (ImageFont.truetype(font_path, 34), ImageFont.truetype(font_path, 24)) if font_path else (ImageFont.load_default(), ImageFont.load_default())
-    variants = ["clean", "rotated", "noisy", "lowres"]
+    variants = variants or BASE_VARIANTS
+    oblique = next((p for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf", "/System/Library/Fonts/Supplemental/Arial Italic.ttf") if Path(p).exists()), font_path)
+    note_font = ImageFont.truetype(oblique, 30) if oblique else ImageFont.load_default()
     truth = []
     for i in range(n):
         nr = f"RE-2026-{rnd.randint(1000, 9999)}"
@@ -62,6 +68,30 @@ def make(out: str, n: int, seed: int) -> list[dict]:
             img = img.filter(ImageFilter.GaussianBlur(0.8))
         elif v == "lowres":
             img = img.resize((620, 450)).filter(ImageFilter.GaussianBlur(0.5))
+        elif v == "blur":
+            img = img.filter(ImageFilter.GaussianBlur(2.2))
+        elif v == "shadow":  # a dark gradient from the left edge, as from a folded sheet on a scanner
+            shade = Image.new("L", img.size, 0)
+            sd = ImageDraw.Draw(shade)
+            for x in range(0, 620):
+                sd.line([(x, 0), (x, img.height)], fill=int(150 * (1 - x / 620)))
+            img = Image.composite(Image.new("RGB", img.size, (30, 30, 30)), img, shade)
+        elif v == "lowcontrast":
+            img = Image.blend(img, Image.new("RGB", img.size, (170, 170, 170)), 0.55)
+        elif v == "stamp":  # a rubber stamp with a DIFFERENT date over the page: a distractor that must not be read as the invoice date
+            stamp = Image.new("RGBA", img.size, (0, 0, 0, 0))
+            sd = ImageDraw.Draw(stamp)
+            sd.ellipse((700, 330, 1120, 520), outline=(190, 20, 20, 200), width=6)
+            sd.text((745, 390), f"BEZAHLT {rnd.randint(1, 28):02d}.{rnd.randint(1, 12):02d}.2027", fill=(190, 20, 20, 210), font=small)
+            img = Image.alpha_composite(img.convert("RGBA"), stamp.rotate(12, resample=Image.BICUBIC)).convert("RGB")
+        elif v == "table":  # line items with their own dates and amounts around the totals
+            dt = ImageDraw.Draw(img)
+            for k in range(4):
+                dt.text((640, 150 + k * 52), f"Pos {k + 1}  {rnd.randint(1, 28):02d}.{rnd.randint(1, 12):02d}.2026  {euro(rnd.uniform(10, 900))}", fill="black", font=small)
+        elif v == "handwriting":  # a handwritten-looking note with another amount next to the total
+            note = Image.new("RGBA", img.size, (0, 0, 0, 0))
+            ImageDraw.Draw(note).text((660, 560), f"ok, lt. Tel. {euro(brutto * 0.98)} zahlen", fill=(20, 40, 160, 230), font=note_font)
+            img = Image.alpha_composite(img.convert("RGBA"), note.rotate(-4, resample=Image.BICUBIC)).convert("RGB")
         name = f"inv{i:02d}-{v}.png"
         img.save(dest / name)
         truth.append({"file": name, "variant": v, "rechnungsnummer": nr, "datum": datum, "brutto": euro(brutto)})
@@ -118,13 +148,14 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--out", required=True)
     a.add_argument("--n", type=int, default=12)
     a.add_argument("--seed", type=int, default=7)
+    a.add_argument("--variants", default="", help="comma separated: clean,rotated,noisy,lowres,blur,shadow,stamp,lowcontrast,table,handwriting (default: the first four)")
     b = sub.add_parser("run")
     for k in ("--cli", "--model", "--mmproj", "--images", "--out"):
         b.add_argument(k, required=True)
     b.add_argument("--threads", type=int, default=4)
     ns, rest = p.parse_known_args(argv)
     if ns.cmd == "make":
-        make(ns.out, ns.n, ns.seed)
+        make(ns.out, ns.n, ns.seed, [v for v in ns.variants.split(",") if v] or None)
         print(json.dumps({"made": ns.n}))
     else:
         res = run(ns.cli, ns.model, ns.mmproj, ns.images, ns.out, ns.threads, rest)

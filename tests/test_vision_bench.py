@@ -21,3 +21,14 @@ def test_field_check_requires_whole_token():
 def test_amount_by_value_accepts_missing_thousands_dot_only():
     assert vb.amount_value_ok("5368,32", "5.368,32")
     assert not vb.amount_value_ok("5368,33", "5.368,32")
+
+
+def test_hard_scan_variants_are_produced_with_exact_truth(tmp_path):
+    import json
+
+    import pytest
+
+    pytest.importorskip("PIL")
+    truth = vb.make(str(tmp_path), 10, 3, vb.BASE_VARIANTS + vb.HARD_VARIANTS)
+    assert {t["variant"] for t in truth} == set(vb.BASE_VARIANTS + vb.HARD_VARIANTS)
+    assert all((tmp_path / t["file"]).exists() for t in truth) and json.loads((tmp_path / "truth.json").read_text())[0]["brutto"]
