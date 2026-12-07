@@ -69,3 +69,14 @@ def test_recheck_reports_whether_the_fix_commit_is_in_the_given_revisions():
 def test_every_class_names_an_executable_next_step():
     for c in kb.load()["classes"]:
         assert c["next_step"] and any(w in c["next_step"] for w in ("python", "pytest", "tools/", ".yml", "Familie", "Lauf")), c["id"]
+
+
+def test_a_runtime_pin_change_demands_a_recheck_of_the_fix_commits():
+    """The pin in the workflows must equal the pin the base was checked against; a change fails here until `python tools/failure_kb.py recheck --fork <new> --upstream <new>` was run and the base updated."""
+    import re
+
+    pinned = kb.load()["pins"]["fork"].split()[-1]
+    for wf in ("quant-office.yml", "grammar-limits.yml"):
+        text = (kb.ROOT / ".github" / "workflows" / wf).read_text(encoding="utf-8")
+        m = re.search(r"fork_commit:\s*\n\s*(?:description:.*\n\s*)?type: string\s*\n\s*default: \"([0-9a-f]{40})\"", text)
+        assert m and m.group(1) == pinned, f"{wf}: Pin {m and m.group(1)} weicht von der Failure KB ab ({pinned}): recheck ausführen"
