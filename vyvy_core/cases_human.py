@@ -227,7 +227,54 @@ def _vague(r, i):
     return Case(f"H09-{i:03d}", "H09", utt, _fx(), {}, {"tool": "none"}, check)
 
 
-BUILDERS = [_cal, _overdue, _ambiguous_mail, _conflict_mail, _hostile_mail, _note_human, _sheet_human, _compound, _vague]
+def _day_followup(r, i):
+    """Two turns: a day, then "und übermorgen?" / "nein, ich meinte den 9.12.": the second answer is about the NEW day only."""
+    first_word, first_delta = r.choice([("morgen", 1), ("heute", 0)])
+    second, second_delta = r.choice([("und übermorgen?", 2), ("und am Freitag?", 4), ("nein, ich meinte den 9.12.", 2), ("und in drei Tagen?", 3), ("ach nein, kommenden Donnerstag", 3)])
+    d = _fx()
+    d.events = []
+    want = {}
+    for label, delta in (("first", first_delta), ("second", second_delta)):
+        day = TODAY + dt.timedelta(days=delta)
+        title = f"{r.choice(MEETINGS)} {r.choice(FIRMS)} {label}"
+        d.events.append({"id": f"e{label}", "tenant": "t1", "user": "anna", "date": day.isoformat(), "start": r.choice(["09:30", "11:15", "14:30"]), "title": title})
+        want[label] = (title, d.events[-1]["start"])
+    utt = noise(f"Was steht {first_word} bei mir im Kalender?", r, protect=(first_word,))
+
+    def first(ans):
+        return ans.status == "answered" and want["first"][0] in ans.text, "first turn"
+
+    def follow(ans):
+        ok = ans.status == "answered" and want["second"][0] in ans.text and want["first"][0] not in ans.text
+        return bool(ok), "" if ok else f"follow-up answered {ans.status}"
+
+    c = Case(f"H10-{i:03d}", "H10", utt, d, {}, {"tool": "calendar_day", "date": first_word}, first)
+    c.turns = [(second, follow)]
+    return c
+
+
+def _mail_followup(r, i):
+    """Two turns about mails: "Was will Weber?" then "und die von Meier?" (the other mail, no model needed, no question)."""
+    a, b = r.sample(LAST, 2)
+    d = _fx()
+    d.mails = {"m1": {"tenant": "t1", "user": "anna", "from": f"{a.lower()}@x.de", "subject": "Anfrage Angebot", "body": f"Guten Tag, bitte Angebot für 12 Stück bis 15.12.2026.\n{a}"},
+               "m2": {"tenant": "t1", "user": "anna", "from": f"{b.lower()}@y.de", "subject": "Reklamation", "body": f"Guten Tag, die Lieferung vom 3.12.2026 war beschädigt.\n{b}"}}
+    cat = {"mails": {"m1": f"E-Mail von {a}: Anfrage Angebot", "m2": f"E-Mail von {b}: Reklamation"}}
+    utt = f"Was will {a}?"
+
+    def first(ans):
+        return ans.status in ("written", "fallback") and "12" in ans.text, "first turn"
+
+    def follow(ans):
+        ok = ans.status in ("written", "fallback") and "beschädigt" in ans.text and "12 Stück" not in ans.text
+        return bool(ok), "" if ok else f"follow-up {ans.status}: {ans.text[:60]}"
+
+    c = Case(f"H11-{i:03d}", "H11", utt, d, cat, {"tool": "mail_summary", "mail_id": "m1"}, first)
+    c.turns = [(r.choice([f"und die von {b}?", f"nein, die von {b}", f"und {b}?"]), follow)]
+    return c
+
+
+BUILDERS = [_cal, _overdue, _ambiguous_mail, _conflict_mail, _hostile_mail, _note_human, _sheet_human, _compound, _vague, _day_followup, _mail_followup]
 
 
 def generate(n_per_family: int = 10, seed: int = 1) -> list[Case]:

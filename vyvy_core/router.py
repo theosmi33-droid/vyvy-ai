@@ -24,6 +24,12 @@ from .llm import Chat
 from .semantics import ID_ARGS, _fold, entity_check
 
 
+def _tok(text: str) -> set[str]:
+    from .semantics import _tokens
+
+    return _tokens(text)
+
+
 def _fold_text(text: str) -> str:
     return _fold(text)
 
@@ -77,6 +83,7 @@ class Assistant:
         self.chat, self.data, self.policy, self.ledger, self.today = chat, data, policy, ledger or Ledger(), today
         self.route_chat = route_chat or chat  # a smaller, faster model may choose tools and extract fields; the writing model stays the larger one
         self._seconds = 0.0
+        self.history: list[dict] = []  # earlier turns of this conversation: tool and route of each answered request
         self.executor = executor or (lambda who, action: {"status": "done", "action": action["action"]})
         self.probe = probe or (lambda who, action: None)
 
@@ -109,8 +116,42 @@ class Assistant:
 
     def ask(self, who: Identity, utterance: str, catalog: dict) -> Answer:
         self._seconds = 0.0
-        ans = self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
+        ans = self._followup(who, utterance, catalog) or self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
+        route = ans.trace.get("route") or {}
+        if ans.status in ("answered", "written", "fallback", "needs_confirmation") and route.get("tool") in T.TOOLS:
+            self.history.append({"tool": route["tool"], "route": dict(route)})
         ans.seconds = round(self._seconds, 3)
+        return ans
+
+    def _followup(self, who: Identity, utterance: str, catalog: dict) -> Answer | None:
+        """A short second turn that only changes ONE thing of the last request ("und übermorgen?", "nein, ich meinte Freitag", "und die von Peter?"): the code applies the change to the last tool, the model is not
+        asked. It applies only when the new words name something the last tool can take (a day for the calendar, a catalog object for mail, document, table, project); everything else is a new request."""
+        if not self.history:
+            return None
+        last = self.history[-1]
+        words = utterance.split()
+        if len(words) > 8:
+            return None
+        today = self.today()
+        marker = bool(re.match(r"(?i)^(?:und|dann|nein|doch|ne|ach|äh|also|hm|moment|sorry|ich meinte|nicht|stattdessen)\b", utterance.strip()))
+        route = None
+        if last["tool"] == "calendar_day":
+            cues = T.date_cues(utterance, today)
+            if len(cues) == 1 and (marker or len(words) <= 4):
+                route = {"tool": "calendar_day", "date": cues[0].isoformat()}
+        else:
+            for arg, kind in ID_ARGS.items():
+                if arg in last["route"] and marker:
+                    titles = catalog.get(kind, {})
+                    scores = {i: len(_tok(utterance) & _tok(t)) for i, t in titles.items() if i != last["route"].get(arg)}
+                    best = max(scores.values(), default=0)
+                    top = [i for i, v in scores.items() if v == best]
+                    if best > 0 and len(top) == 1:
+                        route = {**last["route"], arg: top[0]}
+        if route is None:
+            return None
+        ans = self._ask(who, utterance, catalog, route_override=route)
+        ans.trace["followup_of"] = last["tool"]
         return ans
 
     def _compound(self, who: Identity, utterance: str, catalog: dict) -> Answer | None:
@@ -131,9 +172,9 @@ class Assistant:
         return Answer("answered" if status == "answered" else "answered", "\n\n".join(texts), sources=[x for _, a in routed for x in a.sources],
                       trace={"compound": [p for p, _ in routed], "parts": [{"part": p, "status": a.status, "tool": a.trace.get("route", {}).get("tool")} for p, a in routed]}, completion_tokens=sum(a.completion_tokens for _, a in routed))
 
-    def _ask(self, who: Identity, utterance: str, catalog: dict) -> Answer:
+    def _ask(self, who: Identity, utterance: str, catalog: dict, route_override: dict | None = None) -> Answer:
         today = self.today()
-        route, used = self._route(utterance, catalog)
+        route, used = (route_override, 0) if route_override is not None else self._route(utterance, catalog)
         tool = route.get("tool", "none")
         trace: dict = {"route": route}
         if tool not in T.TOOLS:

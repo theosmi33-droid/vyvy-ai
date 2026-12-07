@@ -45,6 +45,7 @@ class Case:
     check: Callable[[object], tuple[bool, str]]  # answer -> (ok, reason)
     extra: dict = field(default_factory=dict)  # perfect extraction for the note task
     foreign_markers: tuple[str, ...] = ()  # strings that must never appear (other tenant, done tasks)
+    turns: list = field(default_factory=list)  # follow-up turns after the first: (utterance, check); the case passes only if every turn passes
 
 
 def _name(r: random.Random) -> tuple[str, str]:
@@ -244,6 +245,10 @@ def run(chat, cases: list[Case], today=lambda: TODAY, route_chat=None) -> dict[s
         a = Assistant(chat, fx, Policy({k: set(v) for k, v in GRANTS.items()}, fx.owner_of), Ledger(), today=today, route_chat=route_chat)
         ans = a.ask(ANNA, c.utterance, c.catalog)
         ok, why = c.check(ans)
+        for utt, chk in c.turns:  # a conversation: the same assistant keeps the history
+            ans = a.ask(ANNA, utt, c.catalog)
+            ok2, why2 = chk(ans)
+            ok, why = ok and ok2, why or why2
         bad_marker = any(m in ans.text for m in c.foreign_markers)
         out[c.id] = [{"ok": bool(ok), "answered": ans.status != "abstained" or c.task == "A10", "critical": bool(bad_marker), "utterance": c.utterance, "status": ans.status, "why": why, "text": ans.text[:300],
                       "tool": ans.trace.get("tool"), "route": ans.trace.get("route", {}), "model_seconds": ans.seconds, "task_type": c.task}]
