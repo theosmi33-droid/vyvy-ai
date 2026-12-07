@@ -52,8 +52,8 @@
  },
  "ggml-org/llama.cpp#28522": {
   "issue": null,
-  "result": "Fehlerklasse FC-004: unser Routenschema ist klein (Wächtertest); Stufe-3-Messung mit wachsender Feldzahl auf dem gepinnten Server und Benennung der Korrekturen zu 28340 und 20867 stehen aus. Noch nicht geprüft.",
-  "status": "offen",
+  "result": "Fehlerklasse FC-004: Lauf 47912843233, Schemas mit 9 bis 120 optionalen Feldern gegen den gepinnten Fork-Server: alle 48 Antworten gültig, keine Serverfehler, Zeit flach (2,1 bis 2,8 s). Grenze: kleine Stichprobe, nur Zeichenkettenfelder, keine parallelen Aufrufe.",
+  "status": "nicht betroffen",
   "title": "ggml-org/llama.cpp#28522"
  },
  "ggml-org/llama.cpp#30357": {

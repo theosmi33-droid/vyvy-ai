@@ -124,3 +124,15 @@ def test_neg_the_opposite_of_a_supported_question_is_not_answered_with_the_suppo
 
 def test_neg_the_plain_question_still_gets_the_list():
     assert "Angebot Weber" in _ask("Was ist überfällig?", {"tool": "tasks_overdue"}).text
+
+
+def test_every_wording_rule_of_the_engine_is_registered_with_its_family_and_documented():
+    """A new phrase list must name the failure family it guards and appear in docs/engine-layers.md; no silent growth of hard-coded wordings."""
+    from pathlib import Path
+
+    from vyvy_core import tools as T
+
+    doc = (Path(__file__).resolve().parent.parent / "docs" / "engine-layers.md").read_text(encoding="utf-8")
+    for name, family in T.LEXICAL_FALLBACKS.items():
+        assert family[:3] in doc and name in doc, name
+    assert len(T.LEXICAL_FALLBACKS) <= 8, "mehr Wortregeln: zuerst prüfen, ob Prompt, Schema oder eine Invariante die Familie löst"

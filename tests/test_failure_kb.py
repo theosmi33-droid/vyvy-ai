@@ -46,8 +46,26 @@ def test_not_applicable_needs_a_reason_not_yet_checked_needs_a_next_step_already
     d["classes"][3].pop("next_step")
     d["classes"][5]["upstream_fixes"][0]["evidence"] = ""
     msgs = kb.validate(d)
-    assert any("Begründung" in b for b in msgs) and any("nächsten Schritt" in b for b in msgs) and any("Beleg" in b for b in msgs)
+    assert any("Begründung" in b for b in msgs) and any("next_step" in b for b in msgs) and any("Beleg" in b for b in msgs)
 
 
 def test_a_status_outside_the_vocabulary_is_rejected():
     assert any("nicht erlaubt" in b for b in _bad(lambda c: c.update(status="wohl in Ordnung")))
+
+
+def test_recheck_reports_whether_the_fix_commit_is_in_the_given_revisions():
+    data = kb.load()
+
+    def api(path):
+        if "/pulls/" in path:
+            return {"merged": True, "merge_commit_sha": "abc"}
+        return {"status": "ahead" if "ggml-org/llama.cpp/compare" in path else "diverged"}
+
+    rows = kb.recheck(data, "forkpin", "uppin", api)
+    r33701 = next(r for r in rows if r["fix"].endswith("#33701"))
+    assert r33701["upstream"] == "ahead" and r33701["fork"] == "diverged" and r33701["recorded_in_pin"] is False
+
+
+def test_every_class_names_an_executable_next_step():
+    for c in kb.load()["classes"]:
+        assert c["next_step"] and any(w in c["next_step"] for w in ("python", "pytest", "tools/", ".yml", "Familie", "Lauf")), c["id"]

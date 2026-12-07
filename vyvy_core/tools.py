@@ -284,6 +284,12 @@ def date_cues(note: str, today: dt.date) -> list[dt.date]:
     return out
 
 
+LEXICAL_FALLBACKS = {  # every wording rule of the engine is a FALLBACK behind the model (docs/engine-layers.md): name -> failure family it guards
+    "retract": "H12 negation and self-correction of a day", "_drop_remarks": "H01 remark about another day", "reminder_intent": "H06 reminder routed to the calendar",
+    "dangling_reference": "H09 reference to nothing", "_VAGUE_TITLE": "H09 task without an object", "clean_title": "H06 filler and title cut at a salutation", "denies_a_day": "H12 only a denied day",
+}
+
+
 def reminder_intent(utterance: str) -> bool:
     """"Erinnere mich am 14.12. an …", "neue Aufgabe …": the person wants a task written down, whatever tool the model chose (measured: two of ten notes went to the calendar). A question is not a reminder."""
     import difflib

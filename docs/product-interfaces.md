@@ -18,3 +18,8 @@ Quelle: der maschinenlesbare API-Vertrag der Partneranwendung (`schema.d.ts`, er
 | Cache-Invalidierung | kein Ereignis, kein Rechte-Zähler im gelesenen Vertrag | Blocker: Vyvy braucht einen Rechte-Zähler je Mandant oder ein Änderungsereignis; bis dahin nur kurze Lebensdauer und erneute Objektprüfung bei jedem Lesen (`vyvy_core/cache.py`) |
 
 **Offene Blocker für den Produkt-Executor (kein Eingriff durch Vyvy):** (1) Mail-Vertrag, (2) Kalender-Lese- und Schreibvertrag, (3) Rechte-Zähler oder Änderungsereignis je Mandant, (4) Statusabfrage nach unklarem Ausgang für Nicht-Aufgaben-Aktionen, (5) Landung des Annahmekerns für die Dokumentannahme. Unabhängig davon baut Vyvy weiter: Adapter und Verträge stehen, Tests laufen gegen Attrappen.
+
+## Kennzeichnung und Protokoll (Vertrag mit der Partneranwendung)
+
+- Jede `Answer` trägt `provenance` (`origin`: `ai_generated`, `deterministic` oder `human_edited`, Modell- und Laufzeitrevision, Zeit, Hash). Die Oberfläche zeigt den festen Hinweis „Vyvy AI – lokaler KI-Assistent.“ am Assistenten und die Marke „KI-Entwurf – bitte vor der Verwendung prüfen“ nur an Entwürfen mit `ai_generated` (`ai_act.ui_marks`). Ändert eine Person den Entwurf, ruft die Partneranwendung `ai_act.human_edited(provenance, neuer_text)` auf; die Marke bleibt als Metadatum am Entwurf (Dokumenteigenschaft, Mailkopf `X-Vyvy-AI-Origin` aus `ai_act.mail_headers`). In den Text einer Mail wird nichts eingefügt.
+- Der Audit-Speicher (`vyvy_core/audit.py`) gehört der Partneranwendung zu betreiben: Speicherverzeichnis, HMAC-Schlüssel aus ihrem Geheimnisspeicher, Aufbewahrung je Strom, Rolle `audit` für das Lesen, Sicherung und Wiederherstellung. Die Engine schreibt je Anfrage und je Bestätigung eine Zeile ohne Text.

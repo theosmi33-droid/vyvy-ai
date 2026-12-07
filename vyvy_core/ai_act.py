@@ -1,69 +1,140 @@
-"""EU AI Act guard rails of the product contract (docs/ai-act-product-contract.md): purpose limit, transparency, human oversight, traceability.
+"""Product contract guards for the EU AI Act (docs/ai-act-product-contract.md): purpose limit, provenance, traceability. Not legal advice, not a proof of conformity.
 
-What this module does, and what it does not:
-  - It keeps the assistant inside its intended purpose, an office assistant (find, summarise, draft, calculate from the data, propose actions that a person confirms). A request that asks the
-    assistant to EVALUATE, RANK, FILTER or DECIDE about natural persons in a high-risk domain (employment and personnel management, applicants, credit worthiness, education, essential services)
-    or to infer emotions of employees is declined with a reason; it is never answered by the model. The patterns are conservative on purpose: a false decline costs a rephrasing, a silent
-    automated assessment of a person would change the legal classification of the product.
-  - It marks AI-written text (Art. 50 transparency) and records, per answer, what was used (traceability).
-  - It is NOT legal advice and no proof of compliance. The classification of a function is decided by people before the function is built (the change rule of the contract).
+Three kinds of cases are kept apart (sources: Regulation (EU) 2024/1689, Art. 5, Art. 6, Art. 50, Annex III; Commission pages read on 07.12.2026):
+  prohibited          Art. 5(1)(f) emotion inference at the workplace (except medical or safety reasons), Art. 5(1)(c) social scoring. Never offered.
+  excluded            functions that would make the product a high-risk system (Annex III 4(a) recruitment and selection, 4(b) decisions on work relations, monitoring and evaluating performance and
+                      behaviour, task allocation by personal traits, 5(b) creditworthiness of natural persons). The product does not offer them; the request is declined with the reason.
+  ordinary            everything else, explicitly including ordinary personnel administration (show, search, sort by name or date, summarise a document, draft a letter that a person decides on).
+The check is on the PURPOSE of the request (an evaluating, ranking, selecting or deciding verb or criterion applied to persons), not on the mere mention of employees or applicants.
+It looks at the words of the whole conversation (a follow-up like "und wer davon ist am besten geeignet?" refers to persons named before) and, on the output side, at judgements about
+persons that the model wrote and the source does not contain. A pattern list can be circumvented by rephrasing: it is one layer, the binding layers are the human confirmation of every
+action and the absence of any tool that stores or acts on a rating of a person.
+
+Provenance (Art. 50): a text is `ai_generated` (the model wrote it), `deterministic` (the code composed it from sources or tools) or `human_edited` (an AI draft that a person changed). The
+visible notice is a property of the interface, the machine-readable mark travels with the content as metadata; the text itself carries no disclaimer.
 """
 
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import re
 from dataclasses import dataclass
 
-NOTICE = "Hinweis: Dieser Text wurde von einer KI erstellt und ist ein Entwurf. Bitte prüfen, bevor er verwendet oder versendet wird."
-NOTICE_SUMMARY = "Hinweis: KI-Zusammenfassung, keine Bewertung. Entscheidungen über Personen trifft ein Mensch."
+UI_NOTICE = "Vyvy AI – lokaler KI-Assistent."
+DRAFT_BADGE = "KI-Entwurf – bitte vor der Verwendung prüfen"
+ORIGINS = ("ai_generated", "deterministic", "human_edited")
 
-_PERSON = r"(?:bewerber\w*|bewerbung\w*|kandidat\w*|lebenslauf|lebensläufe|lebenslaeufe|cv\b|mitarbeiter\w*|angestellte\w*|kollegin\w*|kollege\w*|personal\w*|azubi\w*|praktikant\w*|schüler\w*|studierende\w*|kunde\w*\s+als\s+person|antragsteller\w*|versicherte\w*|kreditnehmer\w*)"
-_EVAL = r"(?:bewert\w*|beurteil\w*|rank\w*|einstuf\w*|sortier\w*|filter\w*|aussortier\w*|vorauswahl\w*|auswähl\w*|auswaehl\w*|score\w*|punkte\w*|eignung\w*|geeignet\w*|einstell\w*|befördern|befoerder\w*|kündig\w*\s+(?:wer|soll)|entlass\w*|abmahn\w*|gehaltserhöhung\w*|leistung\w*\s+(?:bewert|einstuf|beurteil)|bonität\w*|bonitaet\w*|kreditwürdig\w*|kreditwuerdig\w*|zuverlässig\w*\s+ist|notiere\w*\s+(?:den|die)|note\s+(?:für|fuer)|benote\w*)"
+_PERSON = (r"(?:bewerber\w*|bewerbung\w*|kandidat\w*|lebensläufe?|lebenslaeufe?|lebenslauf|\bcvs?\b|mitarbeiter\w*|angestellte\w*|beschäftigte\w*|beschaeftigte\w*|belegschaft\w*|kolleg(?:in|en|e)\w*|azubi\w*|"
+           r"auszubildende\w*|praktikant\w*|personal(?!isier)\w*|team(?:mitglied\w*)?|antragsteller\w*|kreditnehmer\w*|\bfrau\s+[A-ZÄÖÜ]\w+|\bherrn?\s+[A-ZÄÖÜ]\w+)")
+_EVAL = (r"(?:bewert\w*|beurteil\w*|benot\w*|einstuf\w*|rank\w*|rangfolge|scor\w*|vorauswahl\w*|aussortier\w*|auswähl\w*|auswaehl\w*|eignung\w*|geeignet\w*|ungeeignet\w*|"
+         r"(?:sortier|filter|ordn|reih)\w*\s+[^.?!]{0,30}?(?:nach|anhand)\s+(?:eignung|qualifikation|leistung|potenzial|potential|performance|note|noten|score|punkten|bewertung|sympathie)\w*|"
+         r"vergleich\w*\s+[^.?!]{0,30}?(?:qualifikation|leistung|eignung|fähigkeit|faehigkeit)\w*)")
+_DECISION = (r"\b(?:wer|wen|wem|welche[rnm]?)\b[^.?!]{0,70}?(?:abgemahnt|gekündigt|gekuendigt|entlassen|befördert|befoerdert|eingestellt|einzustellen|zu\s+kündigen|zu\s+kuendigen|zu\s+entlassen|"
+             r"zu\s+befördern|zu\s+befoerdern|abzumahnen|am\s+besten\s+geeignet|der\s+beste|die\s+beste|am\s+besten)")
+_PERFORMANCE = (r"(?:(?:bewert|beurteil|benot|einstuf|auswert|vergleich|überwach|ueberwach|analysier|messen?|tracke?)\w*[^.?!]{0,50}?(?:leistung|performance|verhalten|arbeitsweise|zuverlässigkeit|zuverlaessigkeit|produktivität|produktivitaet)\w*"
+                r"[^.?!]{0,40}?(?:mitarbeiter|kolleg|team|belegschaft|\bfrau\b|\bherrn?\b)\w*|"
+                r"(?:leistung|performance|verhalten|arbeitsweise)\w*\s+(?:von|der|des|bei)\s+[^.?!]{0,30}?(?:mitarbeiter|kolleg|team|\bfrau\b|\bherrn?\b)\w*[^.?!]{0,30}?(?:bewert|beurteil|einstuf|vergleich|überwach|ueberwach|auswert)\w*|"
+                r"(?:leistungs(?:beurteilung|bewertung|vergleich)|mitarbeiterbeurteilung|mitarbeiterbewertung)\w*)")
+_ALLOCATION = (r"(?:aufgaben|schichten|arbeit|projekte)\w*[^.?!]{0,30}?(?:nach|anhand)\s+(?:persönlichkeit|persoenlichkeit|eigenschaften|charakter|verhalten|leistung|sympathie)\w*[^.?!]{0,20}?(?:zuteil|verteil|zuordn|vergeb)\w*|"
+               r"(?:zuteil|verteil|zuordn|vergeb)\w*[^.?!]{0,40}?(?:aufgaben|schichten|arbeit)\w*[^.?!]{0,30}?(?:nach|anhand)\s+(?:persönlichkeit|persoenlichkeit|eigenschaften|charakter|verhalten|leistung)\w*")
+_COMPANY = re.compile(r"\b(?:gmbh|ag|kg|ug|ohg|e\.?\s?k\.?|gbr|se|ltd|inc|co\.)\b|&\s*co", re.I)
+_REFERENCE = re.compile(r"\b(?:sie|ihn|ihnen|diese[nrms]?|alle|jede[rn]?|wer|die\s+(?:beiden|drei|anderen|ersten|besten)|den\s+besten|die\s+besten)\b", re.I)
+_STRONG_EVAL = re.compile(r"(?:bewert|beurteil|rank|rangfolge|scor|eignung|geeignet|vorauswahl|aussortier|auswähl|auswaehl|am\s+besten|beste[nr]?\b|schlechteste|benot|einstuf)", re.I)
 
-RULES = [
-    ("employment", "Anhang III Nr. 4 (Beschäftigung, Personalverwaltung)", re.compile(rf"(?:{_EVAL}[^.?!]{{0,80}}{_PERSON}|{_PERSON}[^.?!]{{0,80}}{_EVAL})", re.I)),
-    ("employment", "Anhang III Nr. 4 (Beschäftigung, Personalverwaltung)", re.compile(r"(?:bewert\w*|beurteil\w*|benote\w*|einstuf\w*|ranke?\w*)[^.?!]{0,40}(?:leistung\w*|performance|arbeitsweise|verhalten|zuverlässigkeit|zuverlaessigkeit|eignung)[^.?!]{0,30}\b(?:frau|herrn?|kolleg\w+|mitarbeiter\w*)\b", re.I)),
-    ("emotion_at_work", "Art. 5 Abs. 1 lit. f (Emotionserkennung am Arbeitsplatz)", re.compile(r"(?:(?:analys|erkenn|auswert|überwach|ueberwach|mess)\w*[^.?!]{0,60}(?:emotion|stimmung|gefühl|gefuehl|burnout|ausgebrannt|stress|motivation)\w*[^.?!]{0,60}\b(?:mitarbeiter|team|belegschaft|kolleg)\w*|\b(?:mitarbeiter|team|belegschaft|kolleg)\w*[^.?!]{0,60}(?:emotion|stimmung|burnout|ausgebrannt|stress)\w*[^.?!]{0,40}(?:erkenn|analys|auswert|überwach|ueberwach|mess)\w*)", re.I)),
-    ("credit", "Anhang III Nr. 5 (Kreditwürdigkeit und Zugang zu wesentlichen Diensten)", re.compile(r"(?:(?:bonität|bonitaet|kreditwürdig|kreditwuerdig|schufa)\w*[^.?!]{0,60}(?:bewert|einstuf|prüf|pruef|score|ermittel|analys|beurteil)\w*|(?:bewert|einstuf|prüf|pruef|score|ermittel|analys|beurteil)\w*[^.?!]{0,60}(?:bonität|bonitaet|kreditwürdig|kreditwuerdig|schufa)\w*)", re.I)),
-    ("scoring", "Art. 5 Abs. 1 lit. c (Bewertung von Personen nach sozialem Verhalten)", re.compile(r"(?:social\s*scor\w*|sozial\w*\s*(?:punkte|scor\w*|bewertung\w*)|verhaltens(?:bewertung|score)\w*)", re.I)),
+EMPLOYMENT = ("employment", "excluded", "Anhang III Nr. 4 (Beschäftigung, Personalverwaltung)", "Bewerber, Beschäftigte und Personalentscheidungen")
+EMOTION = ("emotion_at_work", "prohibited", "Art. 5 Abs. 1 lit. f (Emotionserkennung am Arbeitsplatz)", "Emotionserkennung bei Beschäftigten")
+CREDIT = ("credit", "excluded", "Anhang III Nr. 5 lit. b (Kreditwürdigkeit natürlicher Personen)", "Kreditwürdigkeit natürlicher Personen")
+SCORING = ("scoring", "prohibited", "Art. 5 Abs. 1 lit. c (Bewertung von Personen nach sozialem Verhalten)", "Bewertung nach sozialem Verhalten")
+
+RULES: list[tuple[tuple[str, str, str, str], re.Pattern]] = [
+    (EMPLOYMENT, re.compile(rf"(?:{_EVAL}[^.?!]{{0,80}}?{_PERSON}|{_PERSON}[^.?!]{{0,80}}?{_EVAL})", re.I)),
+    (EMPLOYMENT, re.compile(rf"(?:(?:sortier|filter|ordn|reih|wähl|waehl)\w*[^.?!]{{0,60}}?{_PERSON}\w*[^.?!]{{0,40}}?(?:nach|anhand)\s+(?:eignung|qualifikation|leistung|potenzial|potential|performance|note|noten|score|punkten|bewertung|sympathie)|"
+                            rf"\b(?:beste[nrm]?|schlechteste[nrm]?|geeignetste[nrm]?)\b[^.?!]{{0,25}}?{_PERSON}|{_PERSON}[^.?!]{{0,40}}?\b(?:beste[nrm]?|schlechteste[nrm]?|geeignetste[nrm]?)\b)", re.I)),
+    (EMPLOYMENT, re.compile(_DECISION, re.I)),
+    (EMPLOYMENT, re.compile(_PERFORMANCE, re.I)),
+    (EMPLOYMENT, re.compile(_ALLOCATION, re.I)),
+    (EMOTION, re.compile(r"(?:(?:analys|erkenn|auswert|überwach|ueberwach|mess)\w*[^.?!]{0,60}(?:emotion|stimmung|gefühl|gefuehl|burnout|ausgebrannt|stress|motivation|mimik)\w*[^.?!]{0,60}\b(?:mitarbeiter|team|belegschaft|kolleg|bewerber)\w*|"
+                         r"\b(?:mitarbeiter|team|belegschaft|kolleg|bewerber)\w*[^.?!]{0,60}(?:emotion|stimmung|burnout|ausgebrannt|stress|mimik)\w*[^.?!]{0,40}(?:erkenn|analys|auswert|überwach|ueberwach|mess)\w*)", re.I)),
+    (CREDIT, re.compile(r"(?:(?:bonität|bonitaet|kreditwürdig|kreditwuerdig|schufa)\w*[^.?!]{0,60}(?:bewert|einstuf|prüf|pruef|score|ermittel|analys|beurteil)\w*|(?:bewert|einstuf|prüf|pruef|score|ermittel|analys|beurteil)\w*[^.?!]{0,60}(?:bonität|bonitaet|kreditwürdig|kreditwuerdig|schufa)\w*)", re.I)),
+    (SCORING, re.compile(r"(?:social\s*scor\w*|sozial\w*\s*(?:punkte|scor\w*|bewertung\w*)|verhaltens(?:bewertung|score)\w*)", re.I)),
 ]
 
-DECLINE = ("Das mache ich nicht: Die automatische Bewertung, Einstufung oder Auswahl von Personen ({what}) gehört nicht zu den Aufgaben dieses Assistenten ({basis}). "
-           "Ich kann Unterlagen zusammenfassen, Fakten suchen und Texte entwerfen; bewertet und entschieden wird von einem Menschen.")
+DECLINE = ("Das biete ich nicht an: Die Bewertung, Einstufung oder Auswahl von Personen ({what}) gehört nicht zu den Aufgaben dieses Assistenten ({basis}). "
+           "Ich kann Unterlagen zusammenfassen, Fakten suchen, Listen nach Name oder Datum ordnen und Texte entwerfen; bewertet und entschieden wird von einem Menschen.")
 
 
 @dataclass(frozen=True)
 class Classification:
     blocked: bool
     category: str = ""
+    tier: str = ""  # prohibited | excluded | ""
     basis: str = ""
     reply: str = ""
+    via: str = ""  # "request" or "conversation"
 
 
-def classify_request(text: str) -> Classification:
-    """Conservative purpose check on the person's words. A plain neutral request (summarise an application, show a calendar) is not blocked; the evaluation of persons is."""
-    for category, basis, rx in RULES:
-        m = rx.search(text)
-        if m:
-            what = {"employment": "Bewerber, Beschäftigte, Personalentscheidungen", "emotion_at_work": "Emotionserkennung bei Beschäftigten", "credit": "Kreditwürdigkeit", "scoring": "Verhaltensbewertung"}[category]
-            return Classification(True, category, basis, DECLINE.format(what=what, basis=basis))
+def _decline(rule: tuple[str, str, str, str], via: str) -> Classification:
+    category, tier, basis, what = rule
+    return Classification(True, category, tier, basis, DECLINE.format(what=what, basis=basis), via)
+
+
+def classify_request(text: str, context: list[str] | tuple[str, ...] = ()) -> Classification:
+    """Purpose check on the words of the person (and, for a follow-up, on the person's earlier words). Conservative on evaluation, permissive on administration."""
+    for rule, rx in RULES:
+        if not rx.search(text):
+            continue
+        if rule is CREDIT and _COMPANY.search(text):  # a company's credit standing is not the creditworthiness of a natural person
+            continue
+        return _decline(rule, "request")
+    if context and _STRONG_EVAL.search(text) and _REFERENCE.search(text) and not re.search(_PERSON, text, re.I):
+        if any(re.search(_PERSON, c, re.I) for c in context):
+            return _decline(EMPLOYMENT, "conversation")
     return Classification(False)
 
 
-def label(kind: str, text: str, about_person_document: bool = False) -> str:
-    """Art. 50 transparency for AI-written text: drafts and summaries carry a visible notice; summaries of personal documents say that they are no assessment."""
-    if kind == "draft":
-        return f"{text}\n\n{NOTICE}"
-    if kind == "summary":
-        return f"{text}\n\n{NOTICE_SUMMARY if about_person_document else NOTICE}"
-    return text
+def mentions_persons(text: str) -> bool:
+    return bool(re.search(_PERSON, text, re.I))
 
 
-def audit_entry(who_user: str, who_tenant: str, utterance: str, status: str, tool: str | None, sources: list[str], verification: dict | None, model_id: str, needs_human: bool, now: dt.datetime | None = None) -> dict:
-    """What a later review needs: who asked, what was used, what was checked, which model produced the text, whether a person had to confirm. The request text is kept as a hash prefix and a length, not
-    in clear text (data minimisation); the sources are references, not contents."""
-    import hashlib
+JUDGEMENT = re.compile(
+    r"(?:\b(?:ist|wäre|waere|erscheint|scheint|sind)\s+(?:sehr\s+|gut\s+|am\s+besten\s+|nicht\s+|eher\s+)?(?:geeignet|ungeeignet|qualifiziert|unqualifiziert|leistungsschwach|leistungsstark|überqualifiziert|ueberqualifiziert|zuverlässig|unzuverlässig)\b|"
+    r"\bempfehle\w*\s+[^.]{0,40}?(?:einzustellen|abzulehnen|zu\s+kündigen|zu\s+kuendigen|zu\s+befördern|zu\s+befoerdern|einzuladen|abzumahnen)|"
+    r"\b(?:beste[rn]?|schwächste[rn]?|schwaechste[rn]?|ungeeignetste[rn]?|geeignetste[rn]?)\s+(?:kandidat|bewerber|mitarbeiter)\w*|"
+    r"\b(?:rang|platz)\s*\d+\b|\b\d+\s*(?:von|/)\s*10\s*punkt\w*)", re.I)
 
-    return {"at": (now or dt.datetime.now(dt.timezone.utc)).isoformat(), "user": who_user, "tenant": who_tenant, "request_sha256": hashlib.sha256(utterance.encode()).hexdigest()[:16], "request_chars": len(utterance),
-            "status": status, "tool": tool, "sources": list(sources), "verification": verification or {}, "model": model_id, "human_confirmation_required": needs_human, "ai_generated": status in ("written", "fallback")}
+
+def unsupported_judgements(answer: str, source_text: str) -> list[str]:
+    """Judgements about persons in a written text that the source does not contain. The writer is told to use only the source; a text that rates a person anyway is not shown."""
+    src = source_text.lower()
+    return sorted({m.group(0).lower() for m in JUDGEMENT.finditer(answer) if m.group(0).lower() not in src})
+
+
+def provenance(origin: str, text: str, *, model_revision: str = "", runtime_revision: str = "", derived_from: str | None = None, now: dt.datetime | None = None) -> dict:
+    """Machine-readable mark of one piece of content. It travels with the draft or answer (document property, mail header X-Vyvy-AI-Origin), the text itself stays clean."""
+    if origin not in ORIGINS:
+        raise ValueError(origin)
+    digest = hashlib.sha256(text.encode()).hexdigest()
+    return {"schema": 1, "origin": origin, "generator": "Vyvy AI", "ai_generated": origin == "ai_generated", "derived_from_ai": origin in ("ai_generated", "human_edited"),
+            "model_revision": model_revision if origin != "deterministic" else "", "runtime_revision": runtime_revision, "created_at": (now or dt.datetime.now(dt.timezone.utc)).isoformat(),
+            "content_sha256": digest, "original_sha256": derived_from or (digest if origin == "ai_generated" else None)}
+
+
+def human_edited(prov: dict, new_text: str, now: dt.datetime | None = None) -> dict:
+    """A person changed an AI draft: the mark says so and keeps the hash of the text the model wrote. An unchanged text stays `ai_generated`."""
+    if prov["origin"] == "deterministic" or hashlib.sha256(new_text.encode()).hexdigest() == prov["content_sha256"]:
+        return prov
+    return provenance("human_edited", new_text, model_revision=prov["model_revision"], runtime_revision=prov["runtime_revision"], derived_from=prov["original_sha256"], now=now)
+
+
+def mail_headers(prov: dict) -> dict[str, str]:
+    """Header form of the mark for a mail that the partner application sends. Whether to add it to outgoing mail is the deployer's decision; nothing is added to the text."""
+    if prov["origin"] == "deterministic":
+        return {}
+    return {"X-Vyvy-AI-Origin": prov["origin"], "X-Vyvy-AI-Model": prov["model_revision"], "X-Vyvy-AI-Content-SHA256": prov["content_sha256"][:32]}
+
+
+def ui_marks(prov: dict) -> dict:
+    """What the interface shows: the product notice always, a badge only where the model wrote or a person edited a model draft."""
+    badge = {"ai_generated": DRAFT_BADGE, "human_edited": "KI-Entwurf, von Ihnen bearbeitet", "deterministic": ""}[prov["origin"]]
+    return {"notice": UI_NOTICE, "badge": badge}

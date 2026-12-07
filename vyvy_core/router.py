@@ -18,6 +18,8 @@ from typing import Callable
 
 from . import tools as T
 from . import ai_act
+from . import audit as audit_mod
+from .audit import AuditStore
 from . import verify as V
 from .auth import Identity, Ledger, Policy, canonical
 from .data import PartnerData
@@ -47,7 +49,7 @@ NOTE_SCHEMA = {"type": "object", "properties": {"title": {"type": "string"}, "du
                "required": ["title", "due", "person"], "additionalProperties": False}
 ROUTE_PROMPT = """Du wählst für eine deutsche Büroanfrage genau ein Werkzeug. Du rechnest nichts und beantwortest nichts selbst.
 Werkzeuge:
-- calendar_day: Termine eines Tages (date: heute, morgen, übermorgen oder JJJJ-MM-TT)
+- calendar_day: Termine eines Tages (date: der gemeinte Tag genau so, wie er im Text steht, z. B. morgen, nächsten Dienstag, in drei Tagen, 9.12.; bei einer Korrektur wie „nein, ich meinte …“ der zuletzt gemeinte Tag; nie ein selbst gerechnetes Datum)
 - tasks_overdue: überfällige Aufgaben
 - time_sum: gearbeitete Stunden (period: woche, monat oder JJJJ-MM-TT..JJJJ-MM-TT)
 - mail_summary: E-Mail verstehen oder zusammenfassen (mail_id aus der Liste)
@@ -76,14 +78,18 @@ class Answer:
     trace: dict = field(default_factory=dict)
     completion_tokens: int = 0
     seconds: float = 0.0
+    provenance: dict = field(default_factory=dict)  # machine-readable mark (ai_act.provenance): ai_generated, deterministic or human_edited
 
 
 class Assistant:
     def __init__(self, chat: Chat, data: PartnerData, policy: Policy, ledger: Ledger | None = None, today: Callable[[], dt.date] = T.local_today,
-                 executor: Callable[[Identity, dict], dict] | None = None, probe: Callable[[Identity, dict], dict | None] | None = None, route_chat: Chat | None = None) -> None:
+                 executor: Callable[[Identity, dict], dict] | None = None, probe: Callable[[Identity, dict], dict | None] | None = None, route_chat: Chat | None = None,
+                 audit: AuditStore | None = None, model_revision: str = "", runtime_revision: str = "") -> None:
         self.chat, self.data, self.policy, self.ledger, self.today = chat, data, policy, ledger or Ledger(), today
         self.route_chat = route_chat or chat  # a smaller, faster model may choose tools and extract fields; the writing model stays the larger one
         self._seconds = 0.0
+        self.audit, self.model_revision, self.runtime_revision = audit, model_revision, runtime_revision
+        self.user_turns: list[str] = []  # the person's own earlier words of this conversation (for the purpose check of a follow-up)
         self.history: list[dict] = []  # earlier turns of this conversation: tool and route of each answered request
         self.executor = executor or (lambda who, action: {"status": "done", "action": action["action"]})
         self.probe = probe or (lambda who, action: None)
@@ -117,23 +123,43 @@ class Assistant:
             out = self._complete([{"role": "system", "content": WRITE_PROMPT + strict}, {"role": "user", "content": f"{task}\nAnfrage der Person: {utterance}\n<daten>\n{r.allowed_text}\n</daten>"}], max_tokens=350)
             used += out.completion_tokens or 0
             last = V.unsupported(out.text, r.allowed_text)
+            judged = ai_act.unsupported_judgements(out.text, r.allowed_text)  # a rating of a person that the source does not contain is not shown
+            if judged:
+                last = {**last, "ok": False, "judgements": judged}
             if last["ok"]:
                 return out.text.strip(), used, {"verification": last, "attempts": attempt + 1}
         return "", used, {"verification": last, "attempts": 2}
 
     def ask(self, who: Identity, utterance: str, catalog: dict) -> Answer:
         self._seconds = 0.0
-        scope = ai_act.classify_request(utterance)  # purpose limit first: the evaluation of persons is never routed, never written, never remembered as a conversation turn
+        scope = ai_act.classify_request(utterance, self.user_turns[-3:])  # purpose limit first: the evaluation of persons is never routed, never written, never remembered as a conversation turn
+        self.user_turns = (self.user_turns + [utterance])[-6:]
         if scope.blocked:
-            return Answer("refused", scope.reply, trace={"ai_act": scope.category, "basis": scope.basis})
+            ans = Answer("refused", scope.reply, trace={"ai_act": scope.category, "basis": scope.basis, "tier": scope.tier, "via": scope.via})
+            return self._finish(who, ans, event="purpose_declined")
         try:
             ans = self._followup(who, utterance, catalog) or self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
         except (TimeoutError, OSError, KeyError, IndexError, ValueError) as e:  # the model did not answer, answered incompletely or the connection broke: reading has no effect, so nothing was executed
-            return Answer("unavailable", "Das Sprachmodell hat nicht vollständig geantwortet, es wurde nichts ausgeführt. Bitte noch einmal versuchen.", trace={"error": type(e).__name__})
+            return self._finish(who, Answer("unavailable", "Das Sprachmodell hat nicht vollständig geantwortet, es wurde nichts ausgeführt. Bitte noch einmal versuchen.", trace={"error": type(e).__name__}), event="model_unavailable")
         route = ans.trace.get("route") or {}
         if ans.status in ("answered", "written", "fallback", "needs_confirmation") and route.get("tool") in T.TOOLS:
             self.history.append({"tool": route["tool"], "route": dict(route)})
         ans.seconds = round(self._seconds, 3)
+        event = "authorization_denied" if ans.status == "refused" else "injection_marker" if ans.trace.get("injection_markers") else ""
+        return self._finish(who, ans, event=event)
+
+    def _finish(self, who: Identity, ans: Answer, event: str = "") -> Answer:
+        """Provenance of the content and one data-sparing audit row; neither stores or adds any text of the answer."""
+        origin = "ai_generated" if ans.status == "written" else "deterministic"
+        ans.provenance = ai_act.provenance(origin, ans.text, model_revision=self.model_revision, runtime_revision=self.runtime_revision)
+        if self.audit is not None:
+            route = ans.trace.get("route") or {}
+            tool = ans.trace.get("tool") or (route.get("tool") if route.get("tool") in T.TOOLS else "")
+            auth = ans.trace.get("authorization", "")
+            decision = "denied" if ans.status == "refused" and "authorization" in ans.trace else "granted" if auth == "granted" else "not_applicable"
+            error = f"ai_act_{ans.trace['ai_act']}" if ans.trace.get("ai_act") else str(ans.trace.get("error", "")).lower()
+            error = re.sub(r"[^a-z_]", "_", error)[:40] if error and not error.startswith("fc-") else error
+            self.audit.record(who, model_revision=self.model_revision, runtime_revision=self.runtime_revision, tool_id=tool or "", decision=decision, status=ans.status if ans.status in audit_mod.STATUSES else "abstained", error_class=error, event=event)
         return ans
 
     def _followup(self, who: Identity, utterance: str, catalog: dict) -> Answer | None:
@@ -285,17 +311,24 @@ class Assistant:
         trace.update(info)
         used += more
         if text:
-            kind = "summary" if r.data["kind"] == "summary" else "draft"
-            return Answer("written", ai_act.label(kind, text), sources=r.sources, trace=trace, completion_tokens=used)
+            return Answer("written", text, sources=r.sources, trace=trace, completion_tokens=used)
         facts = f"Betreff: {r.data['subject']}\nVon: {r.data['from']}\n\n{r.data['body']}"
         return Answer("fallback", "Ich konnte keinen geprüften Text schreiben. Hier ist die Quelle selbst:\n" + facts, sources=r.sources, trace=trace, completion_tokens=used)
 
     def confirm(self, who: Identity, proposal: dict, confirmed_data: dict) -> dict:
-        """The person confirms EXACTLY the shown data. The action is authorised again right now and runs at most once."""
+        """The person confirms EXACTLY the shown data. The action is authorised AGAIN right now and runs at most once."""
+        out, decision, event = self._confirm(who, proposal, confirmed_data)
+        if self.audit is not None:
+            status = out.get("status", "")
+            self.audit.record(who, model_revision=self.model_revision, runtime_revision=self.runtime_revision, tool_id=re.sub(r"[^a-z_.]", "", str(proposal.get("action", "")).lower())[:40], decision=decision,
+                              status=status if status in audit_mod.STATUSES else "abstained", error_class="", event=event)
+        return out
+
+    def _confirm(self, who: Identity, proposal: dict, confirmed_data: dict) -> tuple[dict, str, str]:
         if confirmed_data != proposal["args"]:
-            return {"status": "refused", "message": "Die bestätigten Angaben weichen vom Entwurf ab."}
+            return {"status": "refused", "message": "Die bestätigten Angaben weichen vom Entwurf ab."}, "not_applicable", "confirmation_mismatch"
         d = self.policy.authorize(who, proposal["action"], proposal["args"])
         if not d.allowed:
-            return {"status": "refused", "message": d.reason}
+            return {"status": "refused", "message": d.reason}, "denied", "authorization_denied"
         key = canonical(who, proposal["action"], proposal["args"])
-        return self.ledger.execute_once(key, lambda: self.executor(who, proposal), lambda: self.probe(who, proposal))
+        return self.ledger.execute_once(key, lambda: self.executor(who, proposal), lambda: self.probe(who, proposal)), "granted", ""

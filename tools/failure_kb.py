@@ -83,8 +83,8 @@ def validate(kb: dict, tests_dir: Path = TESTS) -> list[str]:
             bad.append(f"{cid}: 'nicht betroffen' ohne Test ist nicht belegt")
         if st == "Nicht anwendbar" and len(c.get("not_applicable_reason", "")) < 40:
             bad.append(f"{cid}: 'nicht anwendbar' braucht eine Begründung (not_applicable_reason)")
-        if st == "Noch nicht geprüft" and not c.get("next_step"):
-            bad.append(f"{cid}: 'noch nicht geprüft' braucht den nächsten Schritt (next_step)")
+        if not c.get("next_step") or not re.search(r"python|pytest|tools/|\.yml|Familie|Lauf", c.get("next_step", "")):
+            bad.append(f"{cid}: next_step fehlt oder nennt keinen ausführbaren Befehl, Test, Lauf oder Familie")
         if st == "Betroffen" and not (c.get("own_fix") or c.get("next_step")):
             bad.append(f"{cid}: 'betroffen' braucht own_fix oder next_step")
         if st == "Bereits korrigiert" and not any(f.get("in_pin") for f in c.get("upstream_fixes", [])):
@@ -109,6 +109,8 @@ def render(kb: dict) -> str:
             out.append(f"- **Warum nicht anwendbar:** {c['not_applicable_reason']}")
         if c.get("next_step"):
             out.append(f"- **Nächster Schritt:** {c['next_step']}")
+        for m in c.get("measurements", []):
+            out.append(f"- **Messung (Lauf {m['run']}):** {m['what']}: {m['result']}. Grenze: {m['limit']}")
         out.append("- **Fixes upstream:** " + ("; ".join(f"{f['ref']} ({f['state']}{', in unserem Stand' if f.get('in_pin') else ', nicht in unserem Stand' if 'in_pin' in f else ''})" for f in c["upstream_fixes"]) or "keine"))
         out.append("- **Regressionstests:** " + (", ".join(f"`{t}`" for t in c["tests"]) or "keine"))
         out.append(f"- **Eigene Korrektur:** {c['own_fix'] or 'keine nötig'}")
@@ -117,9 +119,37 @@ def render(kb: dict) -> str:
     return "\n".join(out) + "\n"
 
 
+def recheck(kb: dict, fork: str, upstream: str, api=None) -> list[dict]:
+    """For every upstream fix named in the base: is its merge commit contained in the given revisions? (GitHub compare, read only.) The result is printed, never written back by itself."""
+    import subprocess
+
+    def default_api(path: str) -> dict:
+        r = subprocess.run(["gh", "api", path], capture_output=True, text=True)
+        return json.loads(r.stdout) if r.returncode == 0 else {"error": r.stderr.strip()[:120]}
+
+    api = api or default_api
+    out = []
+    for c in kb["classes"]:
+        for f in c.get("upstream_fixes", []):
+            m = re.fullmatch(r"([\w.-]+/[\w.-]+)#(\d+)", f.get("ref", ""))
+            if not m or "in_pin" not in f:
+                continue
+            repo, n = m.groups()
+            pr = api(f"repos/{repo}/pulls/{n}")
+            sha = pr.get("merge_commit_sha") if pr.get("merged") else None
+            row = {"class": c["id"], "fix": f["ref"], "recorded_in_pin": f["in_pin"], "merged": bool(sha)}
+            for name, pin in (("fork", fork), ("upstream", upstream)):
+                cmp = api(f"repos/{'PrismML-Eng/llama.cpp' if name == 'fork' else repo}/compare/{sha}...{pin}") if sha else {}
+                row[name] = cmp.get("status", "unbekannt")  # ahead or identical: contained; diverged or behind: not contained
+            out.append(row)
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("cmd", choices=["validate", "report", "status"])
+    ap.add_argument("cmd", choices=["validate", "report", "status", "recheck"])
+    ap.add_argument("--fork", default="")
+    ap.add_argument("--upstream", default="")
     a = ap.parse_args(argv)
     kb = load()
     bad = validate(kb)
@@ -133,6 +163,12 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "report":
         REPORT.write_text(render(kb), encoding="utf-8")
         print(f"geschrieben: {REPORT.relative_to(ROOT)}")
+    if a.cmd == "recheck":
+        if not (a.fork and a.upstream):
+            print("--fork und --upstream angeben")
+            return 2
+        for row in recheck(kb, a.fork, a.upstream):
+            print(json.dumps(row, ensure_ascii=False))
     if a.cmd == "status":
         print(json.dumps(Counter(c["status"] for c in kb["classes"]), ensure_ascii=False, indent=1))
     return 0

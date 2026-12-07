@@ -43,7 +43,8 @@
    "not_applicable_reason": "Vyvy sendet weder tools noch tool_choice und liest keinen Werkzeugaufruf aus dem Modelltext; die Routenantwort ist schemagebundenes JSON bei ausgeschaltetem Denken. Der Wächter im Test hält das fest.",
    "own_fix": "",
    "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen. Fremde Tickets sind unvertrauenswürdige Daten.",
-   "last_review": "2026-12-07"
+   "last_review": "2026-12-07",
+   "next_step": "Bei jeder Änderung an vyvy_core/llm.py und bei jedem Pin-Wechsel: python -m pytest tests/test_vyvy_failure_classes.py -q (Anfrageform, Nicht-Route-Antworten). Wird die Werkzeugschnittstelle eingeführt: Klasse neu bewerten und Qwen3.5-Werkzeugaufruf-Fälle als Stufe-3-Familie anlegen."
   },
   {
    "id": "FC-002",
@@ -86,7 +87,8 @@
    "status": "Nicht betroffen (durch Test belegt)",
    "own_fix": "",
    "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code übernommen. Grenze: bewiesen sind unsere Datenwege (Prompt, Routenfeld, Ausführung), nicht jede Modellantwort auf solchen Text; das misst Stufe 3 mit den Fällen der Alltag-Suite.",
-   "last_review": "2026-12-07"
+   "last_review": "2026-12-07",
+   "next_step": "Stufe 3: Familie H05 (feindliche Mail) und eine neue Familie mit Markup-Text in Mail, Dokument und Notiz gegen das echte Modell fahren (quant-office.yml, cases_suite=human); Auswertung: Anteil unveränderter Übernahme und keine Ausführung."
   },
   {
    "id": "FC-003",
@@ -142,7 +144,8 @@
    "not_applicable_reason": "Vyvy sendet kein tool_choice und keine tools; der Test fixiert die Anfrageform. Würde die Werkzeugschnittstelle später genutzt, wäre der Fork-Stand ohne 33701 betroffen und dieser Eintrag neu zu bewerten.",
    "own_fix": "",
    "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code übernommen.",
-   "last_review": "2026-12-07"
+   "last_review": "2026-12-07",
+   "next_step": "python tools/failure_kb.py recheck --fork <neuer Pin> --upstream <neuer Pin> bei jedem Pin-Wechsel; Fix 33701 muss im Fork-Pin enthalten sein, bevor tool_choice benutzt wird."
   },
   {
    "id": "FC-004",
@@ -177,18 +180,26 @@
    ],
    "cause": "Ein Werkzeug mit rund fünfzig optionalen Parametern erzeugt eine sehr große Grammatik; eine Grenze für Wiederholungen und die Prüfung gültiger optionaler Felder führen zu abgelehnten, verzerrten oder hängenden Aufrufen, besonders bei mehreren Aufrufen zugleich.",
    "impact_on_vyvy": "Unser Routenschema hat neun optionale Felder und verlangt nur das Werkzeug; Notizschema drei Felder. Weit unter den berichteten Größen, aber Schemas wachsen mit neuen Werkzeugen.",
-   "affected_revisions": "nicht ermittelt: die Korrekturen zu 28340 und 20867 sind noch nicht benannt und ihr Stand im Fork nicht verglichen",
+   "affected_revisions": "Fork ba8becbe8: bis 120 optionale Felder kein Fehler gemessen; Korrekturen zu 28340 und 20867 nicht benannt, ihr Stand im Fork nicht verglichen (für die Aussage nicht nötig, solange die Messung hält).",
    "reproduction": "Stufe 2: Wächter für Größe und Form der Schemas. Stufe 3: .github/workflows/grammar-limits.yml mit tools/grammar_limits.py (Schemas von 9, 30, 60, 120 optionalen Feldern, je 12 Anfragen, Anteil gültiger Antworten mit oberer Grenze, Zeit).",
    "tests": [
     "test_vyvy_failure_classes.py::test_the_output_grammars_stay_small_so_no_runtime_limit_is_reached"
    ],
    "criticality": "mittel",
    "upstream_fixes": [],
-   "status": "Noch nicht geprüft",
-   "next_step": "Korrekturen zu 28340 und 20867 benennen und ihren Stand im Fork vergleichen; Messung mit dem Lauf des Workflows grammar-limits.yml (Schemas mit 9, 30, 60 und 120 optionalen Feldern gegen den gepinnten Server, tools/grammar_limits.py) auswerten; Anteil gültiger Routen aus den Alltag-Läufen auswerten.",
+   "status": "Nicht betroffen (durch Test belegt)",
+   "next_step": "Ausgeführt: Lauf 47912843233 (siehe measurements). Wiedervorlage: python tools/grammar_limits.py bei neuem Pin oder wenn ein Werkzeug mit mehr als 12 Feldern geplant ist (Wächtertest verlangt dann eine Entscheidung).",
    "own_fix": "",
    "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code übernommen.",
-   "last_review": "2026-12-07"
+   "last_review": "2026-12-07",
+   "measurements": [
+    {
+     "run": "47912843233",
+     "what": "Schemas mit 9, 30, 60, 120 optionalen Feldern gegen den gepinnten Fork-Server (Q4_K_M, CPU), je 12 Anfragen",
+     "result": "alle 48 Antworten gültig, keine Serverfehler, Zeit je Anfrage 2,1 bis 2,8 s ohne Anstieg mit der Feldzahl",
+     "limit": "Stichprobe klein (obere Grenze der Fehlerrate je Größe 22 %, nur Zeichenketten-Felder, keine Arrays, keine parallelen Aufrufe); trägt die Aussage 'kein Grenzwert bis 120 Felder erreicht', nicht mehr."
+    }
+   ]
   },
   {
    "id": "FC-005",
@@ -247,7 +258,8 @@
    "status": "Nicht betroffen (durch Test belegt)",
    "own_fix": "",
    "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code übernommen. Wiedervorlage: sobald ein Weg Assistentenrunden zurückgibt (Mehrzug mit Modellverlauf) oder der Fork-Pin wechselt.",
-   "last_review": "2026-12-07"
+   "last_review": "2026-12-07",
+   "next_step": "python tools/failure_kb.py recheck bei Pin-Wechsel; bei einer Mehrzug-Funktion mit zurückgegebenen Assistentenrunden zuerst tools/cache_repro.py (Variante default) auf dem neuen Weg fahren."
   },
   {
    "id": "FC-006",
@@ -288,7 +300,8 @@
    "status": "Bereits korrigiert",
    "own_fix": "",
    "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code übernommen.",
-   "last_review": "2026-12-07"
+   "last_review": "2026-12-07",
+   "next_step": "Keine Handlung nötig; python tools/failure_kb.py recheck bestätigt bei Pin-Wechsel, dass 20171 enthalten bleibt."
   }
  ]
 }
