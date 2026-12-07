@@ -1,0 +1,16 @@
+{
+ "schema": 1,
+ "frozen_on": "2026-12-07",
+ "note": "Eingefrorene Kandidatenkonfiguration vor der versiegelten Abnahme und den finalen 100 Fällen (seed 2). Danach keine Änderung an vyvy_core/, den Abnahmewerkzeugen, den Dateien oder den Flags; jede Änderung macht die Ergebnisse ungültig und eine neue Konfiguration nötig. Der Quellstand der Engine ist der Commit unten (die Einfrierung selbst ändert nur diese Datei und das Entscheidungsprotokoll).",
+ "engine_commit": "3bc603dac67260b012c911859bd243392bcc8b66",
+ "runtime": {"repo": "PrismML-Eng/llama.cpp", "commit": "ba8becbe83fc7026ead9775f9f9696b576f64417", "build": "CPU, ladbare Varianten (GGML_CPU_ALL_VARIANTS + GGML_BACKEND_DL) für die Auslieferung; die Abnahme lief mit AVX2-Bau (gemessen gleichwertig)"},
+ "weights_source": {"run": 47809499637, "artifact": "quant-ggufs", "original": "Qwen/Qwen3.5-4B", "original_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a", "recipe": "eigene Umwandlung, deutsche Importance-Matrix (research/DECISIONS.md)"},
+ "common_flags": ["--jinja", "-c 4096 (Abnahme), Kontextziel je Klasse laut Profil"],
+ "forbidden": ["--ctx-checkpoints 0 (tests/test_runtime_flags.py)", "spekulative Dekodierung", "Diarisierung, whisper-server"],
+ "classes": {
+  "professional-8gb": {"model": "qwen3.5-4b-Q6_K-imatrix-de.gguf", "sha256": "07d2237bada7b176775cd52f3debf1496d89ba1065825fdf4b1a784135f501b8", "gate": "safe", "server_flags": ""},
+  "edge-4gb": {"model": "qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf", "sha256": "428acc6868deafac46d87538e9bbc0fb16c4c82a458df93335855bd90fff6951", "gate": "usable", "server_flags": "--no-repack -ctk q4_0 -ctv q4_0 -ub 128 --cache-ram 256 --ctx-checkpoints 4",
+                  "evidence": "Lauf 47881468857: Büroabnahme 60/60, Spitzenspeicher 3,74 GB (ohne Begrenzung 4,11 GB); Langkontext 6/6 bei 4K/8K/16K (Lauf 47871276642)"}
+ },
+ "development_evidence": {"cases_seed1": "100/100 beide Konfigurationen (Lauf 47871742015)", "office_dev_6x10": "60/60 beide"}
+}
