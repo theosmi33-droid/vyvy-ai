@@ -459,8 +459,11 @@ def test_a_cpu_task_and_a_gpu_task_hold_a_lease_each_and_neither_waits_for_the_o
 
 
 def test_the_worker_check_accepts_the_lease_of_either_lane():
-    src = (ROOT / "tools" / "research_controller.py").read_text(encoding="utf-8")
-    assert "for lane in LANES" in src and 'state.get(lane) and state[lane]["task"] == args.task' in src
+    st = rc.new_state()
+    st["active_gpu"] = {"task": "T-200-g", "lease": "a" * 12}
+    st["active"] = {"task": "T-100-c", "lease": "c" * 12}
+    assert rc.lease_check(st, "T-200-g", "a" * 12, False, {})[0] and rc.lease_check(st, "T-100-c", "c" * 12, False, {})[0]
+    assert not rc.lease_check(st, "T-100-c", "a" * 12, False, {})[0]
 
 
 def test_each_product_class_gets_its_own_champion_judged_only_against_its_own_models():
