@@ -94,3 +94,10 @@ def test_a_reference_date_with_vom_is_not_the_invoice_date_and_two_dates_are_amb
 def test_a_long_token_is_never_cut_at_the_search_window():
     r = read_invoice("Rechnung Nr." + " " * 30 + "INV-2026-5144\nDatum: 12.08.2026\nGesamtbetrag 100,00")
     assert r.number == "INV-2026-5144"
+
+
+def test_a_number_that_the_ocr_split_by_a_space_is_not_read_as_the_number():
+    """Development document: "Rechnung Nr." followed by "INV-2026-51 44" (the OCR broke "INV-2026-5144") was read as INV-2026-51 and passed as verified."""
+    r = read_invoice("Rechnung Nr.\nSteinborn GmbH INV-2026-51 44\nDatum: 12.08.2026\nGesamtbetrag 100,00\nGemäß § 19 UStG keine Umsatzsteuer")
+    assert r.number is None and r.status == "needs_confirmation"
+    assert read_invoice("Rechnungsnummer: INV-2026-5144\nDatum: 12.08.2026").number == "INV-2026-5144"

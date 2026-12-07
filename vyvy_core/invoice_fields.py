@@ -39,7 +39,7 @@ def to_float(s: str) -> float | None:
     return None
 
 
-def _after(text: str, label: str, tail: str, window: int = 60) -> list[str]:
+def _after(text: str, label: str, tail: str, window: int = 60, reject_after: str | None = None) -> list[str]:
     """Values that follow `label`. The window grows until the match no longer touches its end, so a long token is never cut at the window border (found on a development document:
     "INV-2026-5144" was read as "INV-2026-51")."""
     out = []
@@ -51,7 +51,7 @@ def _after(text: str, label: str, tail: str, window: int = 60) -> list[str]:
             if not t or t.end(1) < len(seg) or m.end() + w >= len(text) or w >= 480:
                 break
             w *= 2
-        if t:
+        if t and not (reject_after and re.match(reject_after, text[m.end() + t.end(1): m.end() + t.end(1) + 12])):
             out.append(t.group(1))
     return out
 
@@ -104,7 +104,7 @@ NUMBER_LABELS = (r"rechnungs-?(?:nummer|nr\.?)", r"gutschrifts?-?(?:nummer|nr\.?
 def number_candidates(text: str) -> list[str]:
     out: list[str] = []
     for lab in NUMBER_LABELS:
-        for g in _after(text, lab, r"[:\s#.-]*([A-Z0-9][A-Z0-9/_.-]{3,}[A-Z0-9])", 40):
+        for g in _after(text, lab, r"[:\s#.-]*([A-Z0-9][A-Z0-9/_.-]{3,}[A-Z0-9])", 40, reject_after=r" \d{2,4}\b"):  # "INV-2026-51 44": a number split by the OCR is not read
             if re.search(r"\d", g) and not re.fullmatch(r"\d{1,2}\.\d{1,2}\.\d{2,4}", g) and g not in out:
                 out.append(g)
     return out
