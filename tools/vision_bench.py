@@ -2,7 +2,7 @@
 """Reading German documents from images on the CPU: do the numbers come out right, how long does it take, how much memory does it need.
 
 `make` draws synthetic invoice images with known field values (clean, slightly rotated, noisy, low resolution) so that the truth is exact and no customer data is involved. `run` asks
-the multimodal model for three fields per image through llama-mtmd-cli and checks each against the truth after normalisation of the digits (decimal comma, thousands dot). A field counts
+the multimodal model (context fixed at 4096: the first run left the model default of 262144 and measured 13 GiB of memory that belonged to the context, not to the image) for three fields per image through llama-mtmd-cli and checks each against the truth after normalisation of the digits (decimal comma, thousands dot). A field counts
 only when its value is found as a whole token. The figure measures reading of printed text, not handwriting or arbitrary photos.
 
     python tools/vision_bench.py make --out images --n 12 --seed 7
@@ -90,7 +90,7 @@ def run(cli: str, model: str, mmproj: str, images: str, out: str, threads: int, 
     rows = []
     for t in truth:
         t0 = time.time()
-        p = subprocess.run([cli, "-m", model, "--mmproj", mmproj, "--image", str(d / t["file"]), "-p", PROMPT, "-n", "160", "--temp", "0", "-t", str(threads), *extra],
+        p = subprocess.run([cli, "-m", model, "--mmproj", mmproj, "--image", str(d / t["file"]), "-p", PROMPT, "-n", "160", "--temp", "0", "-t", str(threads), "-c", "4096", *extra],
                            capture_output=True, text=True, timeout=1800)
         wall = time.time() - t0
         ok = {k: field_ok(p.stdout, k, t[k]) for k in FIELDS}

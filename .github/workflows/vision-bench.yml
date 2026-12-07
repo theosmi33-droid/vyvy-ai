@@ -16,7 +16,7 @@ on:
       image_max_tokens:
         description: "JSON list of caps on tokens per image (0 = model default)"
         type: string
-        default: '[0,256,512,1024]'
+        default: '[512,1024]'
       fork_commit:
         type: string
         default: "ba8becbe83fc7026ead9775f9f9696b576f64417"
