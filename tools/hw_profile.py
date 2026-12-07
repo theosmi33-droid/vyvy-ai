@@ -43,6 +43,11 @@ def bandwidth_needed(tokens_per_s: float, bytes_per_token: float) -> float:
     return tokens_per_s * bytes_per_token / 1e9
 
 
+def max_bytes_for(ref: dict, profile: str, tokens_per_s: float, efficiency: float, model_over_stream: float = 1.0) -> float:
+    """Largest number of weight bytes read per token at which the profile still reaches `tokens_per_s` (efficiency = share of the theoretical peak)."""
+    return theoretical_gb_s(ref["profiles"][profile]) * 1e9 * efficiency * model_over_stream / tokens_per_s
+
+
 def parse_stream(text: str) -> dict:
     """STREAM prints `Copy:  12345.6  0.01 ...` lines (MB/s best rate)."""
     out = {}

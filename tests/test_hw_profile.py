@@ -30,3 +30,9 @@ def test_stream_parse_and_summary():
     bench = json.dumps([{"n_prompt": 0, "n_gen": 32, "avg_ts": 11.0}])
     s = hp.summarize(text, '{"threads": 4, "mib": 2048, "best_read_gb_s": 25.0, "check": 1}\n', bench, 2_783_000_000, "Q4_K_M", REF)
     assert s["model_effective_gb_s"] == 30.6 and s["model_over_best_read"] == 1.22 and "Cloud-Messung" in s["evidence"]
+
+
+def test_largest_model_that_still_reaches_the_floor():
+    gb = {k: hp.max_bytes_for(REF, k, 30, 0.70, 0.85) / 1e9 for k in "ABC"}
+    assert round(gb["A"], 2) == 0.51 and round(gb["B"], 2) == 1.02 and round(gb["C"], 2) == 1.78
+    assert gb["C"] < 2.783  # the 4B Q4_K_M weights do not fit this limit even on profile C
