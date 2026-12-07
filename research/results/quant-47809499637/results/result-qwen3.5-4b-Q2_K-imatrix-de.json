@@ -1,0 +1,40 @@
+{
+ "model": "qwen3.5-4b-Q2_K-imatrix-de.gguf",
+ "file_gb": 1.959,
+ "threads": 4,
+ "chars": 7994,
+ "params": 4326350848,
+ "bench": {
+  "pp128": 35.3,
+  "tg32": 12.4
+ },
+ "effective_bits_per_weight": 3.623,
+ "rss_after_bench_gb": 2.23,
+ "perplexity": 7.9287,
+ "tokens_in_text": 1884,
+ "chars_per_token": 4.243,
+ "bits_per_char": 0.704,
+ "perplexity_seconds": 49.3,
+ "rss_after_perplexity_gb": 3.63,
+ "answers": [
+  {
+   "prompt": "Frage: Was ist eine Kündigungsfrist in einem Mietvertrag?",
+   "text": "<think>\nThinking Process:\n\n1.  **Analyze the Request:**\n    *   Language: German (\"Antworte auf Deutsch\").\n    *   Question: \"Was ist eine Kündigungsfrist in einem Mietvertrag?\"\n> EOF by user\n\n\n\n0.00.000.867 I llama_completion: llama backend init\n0.00.001.742 I llama_completion: load the model and apply lora adapter, if any\n0.00.520.319 W model has unused tensor blk.32.attn_norm.weight (size = 102",
+   "german_function_words": 1,
+   "seconds": 11.2
+  },
+  {
+   "prompt": "Frage: Nenne drei Pflichtangaben einer Rechnung nach deutschem Recht.",
+   "text": "<think>\nThinking Process:\n\n1.  **Analyze the Request:**\n    *   Language: German (\"Antworte auf Deutsch\").\n    *   Task: Answer a specific question (\"Nenne drei Pflichtangaben einer Rechnung nach\n> EOF by user\n\n\n\n0.00.001.021 I llama_completion: llama backend init\n0.00.001.910 I llama_completion: load the model and apply lora adapter, if any\n0.00.553.423 W model has unused tensor blk.32.attn_norm.",
+   "german_function_words": 0,
+   "seconds": 10.4
+  },
+  {
+   "prompt": "Satz:",
+   "text": "<think>\nThinking Process:\n\n1.  **Analyze the Request:**\n    *   Language: German (\"auf Deutsch\").\n    *   Task: Write a polite sentence (\"höflichen Satz\").\n    *   Content:\n> EOF by user\n\n\n\n0.00.000.841 I llama_completion: llama backend init\n0.00.001.740 I llama_completion: load the model and apply lora adapter, if any\n0.00.510.089 W model has unused tensor blk.32.attn_norm.weight (size = 10240 by",
+   "german_function_words": 0,
+   "seconds": 10.4
+  }
+ ],
+ "rss_peak_gb": 10.23
+}

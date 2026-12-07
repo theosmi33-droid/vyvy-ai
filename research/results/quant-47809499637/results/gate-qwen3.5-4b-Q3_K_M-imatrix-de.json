@@ -1,0 +1,20 @@
+{
+ "verdict": "rejected",
+ "values": {
+  "mean_kld": 0.098978,
+  "same_top": 0.8549,
+  "delta_bpc_rel": 0.046864576384256194
+ },
+ "limits": {
+  "safe": {
+   "mean_kld": 0.02,
+   "same_top": 0.95,
+   "delta_bpc_rel": 0.02
+  },
+  "usable": {
+   "mean_kld": 0.05,
+   "same_top": 0.92,
+   "delta_bpc_rel": 0.05
+  }
+ }
+}

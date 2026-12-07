@@ -1,0 +1,20 @@
+{
+ "verdict": "usable",
+ "values": {
+  "mean_kld": 0.007826,
+  "same_top": 0.9372499999999999,
+  "delta_bpc_rel": 0.002334889926617673
+ },
+ "limits": {
+  "safe": {
+   "mean_kld": 0.02,
+   "same_top": 0.95,
+   "delta_bpc_rel": 0.02
+  },
+  "usable": {
+   "mean_kld": 0.05,
+   "same_top": 0.92,
+   "delta_bpc_rel": 0.05
+  }
+ }
+}
