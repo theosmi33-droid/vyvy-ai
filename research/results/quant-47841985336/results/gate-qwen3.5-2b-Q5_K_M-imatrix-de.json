@@ -1,0 +1,34 @@
+{
+ "verdict": "usable",
+ "values": {
+  "mean_kld": 0.012029,
+  "same_top": 0.9228799999999999,
+  "delta_bpc_rel": 0.009759650400582723,
+  "p95_kld": 0.033715,
+  "p99_kld": 0.082352
+ },
+ "limits": {
+  "safe": {
+   "mean_kld": 0.02,
+   "same_top": 0.95,
+   "delta_bpc_rel": 0.02
+  },
+  "usable": {
+   "mean_kld": 0.05,
+   "same_top": 0.92,
+   "delta_bpc_rel": 0.05
+  }
+ },
+ "tail_limits": {
+  "safe": {
+   "p95_kld": 0.06,
+   "p99_kld": 0.25
+  },
+  "usable": {
+   "p95_kld": 0.15,
+   "p99_kld": 0.6
+  }
+ },
+ "max_kld": 0.383957,
+ "p999_kld": 0.302391
+}
