@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 210,
+ "rev": 211,
  "mode": "auto",
  "champion": {
   "label": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
@@ -18,7 +18,15 @@
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
- "active": null,
+ "active": {
+  "task": "T-431-bonsai2-4b-q2-0",
+  "lease": "f6f8feb5bcd1",
+  "kind": "cpu_bench",
+  "attempt": 2,
+  "claimed_at": "2026-12-07T02:28:26Z",
+  "expires_at": "2026-12-07T05:08:26Z",
+  "run_id": null
+ },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "completed",
@@ -1086,12 +1094,12 @@
    "queue_cycles": 0
   },
   "T-431-bonsai2-4b-q2-0": {
-   "status": "retry",
+   "status": "active",
    "attempts": 1,
    "last_error": "run 47717361293 ended cancelled (time limit of the job)",
    "run_id": "47717361293",
    "result": null,
-   "reason": "waits until 2026-12-07T02:18:22Z (retry)",
+   "reason": null,
    "not_before": "2026-12-07T02:18:22Z",
    "failure_class": "timeout"
   }
@@ -1100,12 +1108,12 @@
   "total": 1800.0,
   "used": 1569.8683333333333,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-07T02:08:22Z",
+  "checked_at": "2026-12-07T02:28:26Z",
   "loop_open": true,
   "reserved": 110
  },
- "last_heartbeat": "2026-12-07T02:08:22Z",
- "last_heartbeat_commit": "2026-12-07T02:08:22Z",
+ "last_heartbeat": "2026-12-07T02:28:26Z",
+ "last_heartbeat_commit": "2026-12-07T02:28:26Z",
  "last_benchmark": {
   "task": "T-430-bonsai2-2b-q2-0",
   "run": "47701940800",
@@ -1118,13 +1126,13 @@
  "checksums": {
   "queue_sha256": "d5d91605a8c70b1180754f65e5c70c918baccf3edbed493098ab7370da75a920",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "6b8abd41558dcbd95199617528aa6b98481dc9bd"
+  "code_commit": "6c3fa87ea2e67cba54982976a24d9cd265b25672"
  },
- "next_task": null,
+ "next_task": "T-205-lora-reference-0.5b",
  "resume": {
   "task": "T-431-bonsai2-4b-q2-0",
-  "reason": "interrupted (run cancelled)",
-  "at": "2026-12-07T02:08:22Z"
+  "reason": "claimed",
+  "at": "2026-12-07T02:28:26Z"
  },
  "last_error": {
   "task": "T-431-bonsai2-4b-q2-0",
@@ -1401,28 +1409,23 @@
   "T-101-qwen3.5-0.8b": "waits until 2026-12-07T10:19:10Z (locked)",
   "T-101-smollm3-3b": "waits until 2026-12-07T10:20:22Z (locked)",
   "T-382-spec-decode-qwen2.5-0.5b-q8": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
-  "T-383-spec-decode-qwen2.5-1.5b-q6k": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
-  "T-340-office-qa-qwen2.5-0.5b-q8": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
-  "T-341-office-qa-qwen2.5-1.5b-q6k": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
-  "T-101-bitnet-2b": "waits until 2026-12-07T09:00:27Z (locked)",
-  "T-103-bitnet-2b-next": "disabled: the i2_s file needs bitnet.cpp kernels (measured: T-322, T-328); a repeat in llama-cpp-python cannot differ",
-  "T-101-apertus-8b": "disabled: measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-apertus-8b-next"
+  "T-383-spec-decode-qwen2.5-1.5b-q6k": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385"
  },
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 230.13166666666666,
-   "checked": "2026-12-07T02:08:22Z"
+   "checked": "2026-12-07T02:28:26Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-07T02:08:22Z"
+   "checked": "2026-12-07T02:28:26Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-07T02:08:22Z"
+   "checked": "2026-12-07T02:28:26Z"
   }
  },
  "notebooks": [
@@ -1447,7 +1450,7 @@
   "kernel": {
    "slug": "vyvy-research-81a40d4ebb",
    "state": "QUEUED",
-   "checked_at": "2026-12-07T02:08:22Z",
+   "checked_at": "2026-12-07T02:28:26Z",
    "pushed_at": "2026-12-06T23:30:55Z"
   }
  },
@@ -1524,21 +1527,22 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-07T02:08:22Z"
+   "checked_at": "2026-12-07T02:28:26Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
-    "Heartbeat": 1
+    "Heartbeat": 1,
+    "Collect": 1
    },
-   "active_total": 2,
-   "checked_at": "2026-12-07T02:08:22Z"
+   "active_total": 3,
+   "checked_at": "2026-12-07T02:28:26Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-07T02:08:22Z"
+   "checked_at": "2026-12-07T02:28:26Z"
   }
  },
  "active_tpu": null,
