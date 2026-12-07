@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Fetch only the files that match allow-patterns from a pinned Hugging Face revision, after tools/hf_preflight.py has approved the plan (size, disk, budget).
+
+    python tools/hf_fetch_pinned.py --repo Qwen/Qwen4-35B-A3B --revision <40 hex> --pattern config.json --pattern 'tokenizer-compat/*' --out DIR --max-bytes 50000000
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import urllib.request
+from pathlib import Path
+
+import hf_preflight
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--repo", required=True)
+    p.add_argument("--revision", required=True)
+    p.add_argument("--pattern", action="append", required=True)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--max-bytes", type=int, required=True)
+    a = p.parse_args(argv)
+    a.out.mkdir(parents=True, exist_ok=True)
+    with urllib.request.urlopen(f"https://huggingface.co/api/models/{a.repo}/revision/{a.revision}?blobs=true", timeout=60) as r:
+        info = json.loads(r.read())
+    plan = hf_preflight.plan_download(info["siblings"], a.pattern, revision=a.revision, free_disk=shutil.disk_usage(a.out).free, byte_budget=a.max_bytes)
+    print(json.dumps({k: plan[k] for k in ("ok", "why", "bytes", "files")}))
+    if not plan["ok"]:
+        return 2
+    for f in plan["files"]:
+        dest = a.out / f
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(f"https://huggingface.co/{a.repo}/resolve/{a.revision}/{f}", timeout=120) as r, dest.open("wb") as o:
+            shutil.copyfileobj(r, o)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
