@@ -208,3 +208,19 @@ def test_a_smaller_model_can_route_while_the_larger_one_writes():
     a = Assistant(big, d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY, route_chat=small)
     a.ask(acc.ANNA, "Fasse die Mail von Peter Weber zusammen.", acc.CATALOG)
     assert len(small.calls) == 1 and small.calls[0]["schema"] is ROUTE_SCHEMA and len(big.calls) == 1 and big.calls[0]["schema"] is None
+
+
+def test_backends_are_offered_only_when_their_requirements_are_known_and_experimental_ones_never_automatically():
+    from vyvy_core import backends as bk
+    prof = hw.load_profiles()
+    cpu_pc = hw.Host(8_000_000_000, "Intel i5", 4, 8, ("avx2",), None, None, "Windows 11")
+    mac = hw.Host(16_000_000_000, "Apple M2", 8, 8, (), None, None, "Darwin 25")
+    gpu_pc = hw.Host(16_000_000_000, "AMD", 8, 16, ("avx2",), "NVIDIA RTX 3060", 12_000_000_000, "Windows 11")
+    a = bk.offered(cpu_pc, prof["edge-4gb"])
+    assert a["llama.cpp"]["offered"] and not a["strata"]["offered"] and any("no supported GPU" in r for r in a["strata"]["reasons"])
+    for host in (mac, gpu_pc):
+        s = bk.offered(host, prof["professional-8gb"])["strata"]
+        assert not s["offered"] and s["reasons"] == ["experimental: only by explicit configuration after its own acceptance, never selected automatically"]  # hardware fits, status does not
+    assert any("below" in r for r in bk.offered(mac, prof["edge-4gb"])["strata"]["reasons"])
+    assert bk.automatic_choice(gpu_pc, prof["professional-8gb"]) == "llama.cpp"
+    assert all(len(b.pinned) == 40 and b.licence == "MIT" for b in bk.BACKENDS.values())
