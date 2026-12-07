@@ -14,6 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 MAX_SECONDS = 4 * 3600
+MIN_SECONDS = 0.1  # whisper.cpp issue 3923 (open, fix PR 3925 not merged): fewer than 201 samples read past the buffer
 MAX_BYTES = 2_000_000_000
 PCM, FLOAT = 1, 3
 
@@ -79,4 +80,6 @@ def check_wav(data: bytes, *, max_seconds: int = MAX_SECONDS, max_bytes: int = M
         return _refuse(f"Dauer {seconds:.0f} s über der Grenze von {max_seconds} s")
     if seconds <= 0:
         return _refuse("keine Audiodaten")
+    if seconds < MIN_SECONDS:
+        return _refuse(f"Aufnahme zu kurz ({seconds * 1000:.0f} ms, mindestens {MIN_SECONDS * 1000:.0f} ms)")
     return AudioVerdict(True, "", seconds, rate, channels)

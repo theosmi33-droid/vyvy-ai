@@ -1,0 +1,99 @@
+name: Audio safety (pinned whisper.cpp)
+
+# Vyvy ticket 39 and the VAD questions of the sprint, one cause per probe, nothing mixed:
+#  cli: crafted files (inflated header, 64-bit size claims, too short, empty, truncated, garbage, huge fmt block, stereo wrap) through whisper-cli built with address and
+#       undefined-behaviour sanitisers, WITHOUT the Vyvy gate. Shows which causes really fault in the pinned revision (upstream issues 4229 and 3923).
+#  vad: whisper-server, requests in sequence with different VAD settings; the request without VAD must give the same segment times as a fresh server (issue 4113, fixed by pull
+#       request 4122, merged 28.10.2026); plausible times for 20 s silence plus a known sample.
+# The pinned commit and the merge commit of pull request 4122 are compared by the job (ancestor check). Synthetic files only.
+on:
+  workflow_dispatch:
+    inputs:
+      whisper_commit:
+        type: string
+        default: "86c489069618fb6e6cad02d0aa05f29e2e9a6726"
+
+permissions:
+  contents: read
+
+jobs:
+  cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ggml-org/whisper.cpp
+          ref: ${{ inputs.whisper_commit }}
+          fetch-depth: 0
+          path: whisper
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Is the VAD fix (pull request 4122) in the pinned commit
+        run: |
+          set -euo pipefail
+          cd whisper
+          if git merge-base --is-ancestor 284029c07012d2000941a08d38a31ffb71f4734e HEAD; then echo "pull request 4122 (284029c07) is an ancestor of $(git rev-parse --short HEAD): yes" | tee -a "$GITHUB_STEP_SUMMARY"; else echo "pull request 4122 is NOT in $(git rev-parse --short HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"; fi
+      - name: Build whisper-cli with sanitisers
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          cmake -S whisper -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DBUILD_SHARED_LIBS=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_SERVER=OFF -DWHISPER_SANITIZE_ADDRESS=ON -DWHISPER_SANITIZE_UNDEFINED=ON -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" 2>&1 | tail -3
+          cmake --build build-asan -j4 --target whisper-cli 2>&1 | tail -3
+      - name: Model
+        run: |
+          set -euo pipefail
+          rev=$(python -c "import json,urllib.request; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/ggerganov/whisper.cpp'))['sha'])")
+          python tools/hf_fetch_pinned.py --repo ggerganov/whisper.cpp --revision "$rev" --pattern ggml-tiny-q5_1.bin --out model --max-bytes 200000000 --verify-sha --workers 1 | tail -1 | cut -c1-100
+      - name: Crafted files through the unguarded decoder
+        run: python tools/audio_safety.py cli --bin build-asan/bin/whisper-cli --model model/ggml-tiny-q5_1.bin --out audio-safety-cli.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Per case
+        if: always()
+        run: python -c "import json; [print(r['case'], r['cause'], r['outcome'], r['sanitizer_line'][:140]) for r in json.load(open('audio-safety-cli.json'))['results']]" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: audio-safety-cli
+          path: audio-safety-cli.json
+          retention-days: 30
+          if-no-files-found: ignore
+
+  vad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ggml-org/whisper.cpp
+          ref: ${{ inputs.whisper_commit }}
+          path: whisper
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build whisper-server
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          cmake -S whisper -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DWHISPER_BUILD_TESTS=OFF 2>&1 | tail -3
+          cmake --build build -j4 --target whisper-server 2>&1 | tail -3
+      - name: Models
+        run: |
+          set -euo pipefail
+          rev=$(python -c "import json,urllib.request; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/ggerganov/whisper.cpp'))['sha'])")
+          python tools/hf_fetch_pinned.py --repo ggerganov/whisper.cpp --revision "$rev" --pattern ggml-tiny-q5_1.bin --out model --max-bytes 200000000 --verify-sha --workers 1 | tail -1 | cut -c1-100
+          vrev=$(python -c "import json,urllib.request; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/ggml-org/whisper-vad'))['sha'])")
+          python tools/hf_fetch_pinned.py --repo ggml-org/whisper-vad --revision "$vrev" --pattern ggml-silero-v6.2.0.bin --out model --max-bytes 100000000 --verify-sha --workers 1 | tail -1 | cut -c1-100
+      - name: Requests in sequence with different VAD settings
+        run: python tools/audio_safety.py vad --server build/bin/whisper-server --model model/ggml-tiny-q5_1.bin --vad-model model/ggml-silero-v6.2.0.bin --sample whisper/samples/jfk.wav --out audio-safety-vad.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: audio-safety-vad
+          path: |
+            audio-safety-vad.json
+            server-*.log
+          retention-days: 30
+          if-no-files-found: ignore

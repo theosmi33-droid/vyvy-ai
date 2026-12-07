@@ -55,3 +55,26 @@ def test_input_pipeline_refuses_inflated_wav_before_any_decoder():
     assert ex.status == "dangerous" and "Audiodatei abgelehnt" in ex.reason
     ok = inputs.extract(wav(), "notiz.wav")
     assert ok.status == "adapter_missing"
+
+
+def test_every_crafted_case_is_refused_for_its_own_reason_and_the_control_passes():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import audio_cases
+
+    seen_causes = set()
+    for c in audio_cases.cases():
+        v = check_wav(c["data"])
+        assert v.ok == c["accepted"], (c["name"], v.reason)
+        if not c["accepted"]:
+            assert v.reason, c["name"]
+            seen_causes.add(c["cause"])
+    assert {"header_inflated", "header_64bit_claim", "too_short", "empty", "truncated", "wrong_container", "fmt_block_huge", "stereo_wrap"} <= seen_causes
+
+
+def test_too_short_recordings_are_refused_with_the_length_in_the_reason():
+    v = check_wav(wav(frames=100))
+    assert not v.ok and "zu kurz" in v.reason
+    assert check_wav(wav(frames=1600)).ok
