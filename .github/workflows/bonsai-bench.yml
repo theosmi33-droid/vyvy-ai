@@ -30,8 +30,8 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
           cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF
-          cmake --build build -j4 --target llama-bench llama-perplexity llama-cli llama-tokenize
-          mkdir bin && cp build/bin/llama-bench build/bin/llama-perplexity build/bin/llama-cli build/bin/llama-tokenize bin/
+          cmake --build build -j4 --target llama-bench llama-perplexity llama-completion llama-tokenize
+          mkdir bin && cp build/bin/llama-bench build/bin/llama-perplexity build/bin/llama-completion build/bin/llama-tokenize bin/
           ls -la bin | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

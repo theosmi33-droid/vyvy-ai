@@ -5,7 +5,7 @@ Measures (all on the machine that runs it, 4 threads unless told otherwise):
   perplexity       llama-perplexity on a fixed German text; bits per character = ln(PPL) / (ln 2 x characters per token), characters per token from the model's own tokenizer
                    (llama-perplexity scores the second half of every window, so this is an approximation that is the same for every model; compare models on the SAME text)
   speed            llama-bench prompt processing and token generation, tokens per second
-  generation       llama-cli, greedy, a few German prompts, the raw text kept for reading
+  generation       llama-completion, greedy, a few German prompts, the raw text kept for reading
   memory, size     peak resident set of the child processes, file size, effective bits per weight (file bits / parameter count from llama-bench)
 No number is taken from a model card. The effective bit count is the whole file (scales, masks, embeddings and higher-precision parts included) divided by the parameters.
 
@@ -79,7 +79,7 @@ def main(argv: list[str] | None = None) -> int:
     res["rss_after_perplexity_gb"] = peak_gb()
     res["answers"] = []
     for prompt in PROMPTS:
-        o, secs = sh([str(b / "llama-cli"), "-m", m, "-p", prompt, "-n", str(a.n_gen), "--temp", "0", "-t", t, "-no-cnv", "--no-display-prompt"], timeout=900)
+        o, secs = sh([str(b / "llama-completion"), "-m", m, "-p", prompt, "-n", str(a.n_gen), "--temp", "0", "-t", t, "--no-display-prompt"], timeout=900)
         gen = re.sub(r"(?s)\n?llama_perf.*$", "", o).strip()
         padded = f" {gen.lower()} "
         res["answers"].append({"prompt": prompt.split("\n")[1][:70], "text": gen[:400], "german_function_words": sum(w in padded for w in GERMAN), "seconds": round(secs, 1)})
