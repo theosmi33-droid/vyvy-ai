@@ -1,0 +1,94 @@
+name: Binary Bonsai bench
+
+# German measurement of the finished 1-bit and ternary models, on the same CPU runner class and the same German text, with the PrismML llama.cpp fork (MIT) built from a pinned commit:
+# Binary Bonsai 4B and 8B (Q1_0, 1-bit groups of 128), Ternary Bonsai 2 4B (Q2_0) and a conventional control (Qwen3 4B Q4_K_M).
+# Reports file size, effective bits per weight of the whole file, German cross-entropy (bits per character), prompt and generation speed, German samples, peak memory.
+# Vendor numbers are not used. Cloud runner only, no cost.
+on:
+  workflow_dispatch:
+    inputs:
+      fork_commit:
+        description: "PrismML-Eng/llama.cpp commit"
+        type: string
+        default: "ba8becbe83fc7026ead9775f9f9696b576f64417"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: PrismML-Eng/llama.cpp
+          ref: ${{ inputs.fork_commit }}
+          path: llama
+      - name: Build (CPU, AVX2 baseline, static)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF
+          cmake --build build -j4 --target llama-bench llama-perplexity llama-cli llama-tokenize
+          mkdir bin && cp build/bin/llama-bench build/bin/llama-perplexity build/bin/llama-cli build/bin/llama-tokenize bin/
+          ls -la bin | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: llama-prism-bin
+          path: bin
+          retention-days: 7
+
+  bench:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: bonsai-4b-q1_0, repo: prism-ml/Bonsai-4B-gguf, file: Bonsai-4B-Q1_0.gguf}
+          - {name: bonsai-8b-q1_0, repo: prism-ml/Bonsai-8B-gguf, file: Bonsai-8B-Q1_0.gguf}
+          - {name: bonsai2-4b-ternary-q2_0, repo: prism-ml/Ternary-Bonsai-2-4B-gguf, file: Ternary-Bonsai-2-4B-Q2_0.gguf}
+          - {name: control-qwen3-4b-q4_k_m, repo: unsloth/Qwen3-4B-GGUF, file: Qwen3-4B-Q4_K_M.gguf}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: llama-prism-bin
+          path: bin
+      - name: German text (Wikipedia, CC BY-SA) and the model file at its current pinned commit
+        env:
+          REPO: ${{ matrix.repo }}
+          FILE: ${{ matrix.file }}
+        run: |
+          set -euo pipefail
+          chmod +x bin/*
+          python research/qwen4/fetch_german_texts.py --out texts.json
+          python -c "
+          import json
+          t = json.load(open('texts.json'))['evaluation'][:3]
+          open('eval.txt', 'w', encoding='utf-8').write('\n\n'.join(x[:3000] for x in t))
+          "
+          rev=$(python -c "import json,urllib.request,os; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/'+os.environ['REPO']))['sha'])")
+          echo "revision $rev" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/hf_fetch_pinned.py --repo "$REPO" --revision "$rev" --pattern "$FILE" --out model --max-bytes 6000000000 --verify-sha --workers 1 | tail -2 | cut -c1-200
+          echo "$rev" > revision.txt
+      - name: Measure
+        run: |
+          set -euo pipefail
+          nproc | tee -a "$GITHUB_STEP_SUMMARY"
+          lscpu | grep -E "Model name|Flags" | cut -c1-120 | head -1 | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/llama_bench_de.py --bin bin --model "model/${{ matrix.file }}" --text eval.txt --out "result-${{ matrix.name }}.json" --threads 4 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: bonsai-bench-${{ matrix.name }}
+          path: |
+            result-*.json
+            revision.txt
+          retention-days: 30
+          if-no-files-found: ignore
