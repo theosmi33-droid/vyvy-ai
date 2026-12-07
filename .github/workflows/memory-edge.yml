@@ -76,7 +76,8 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x bin/llama-bench
-          [[ "$CTX" =~ ^[0-9]+$ && "$KV" =~ ^(f16|q8_0|q4_0)$ && "$UB" =~ ^[0-9]+$ && "$EXTRA" =~ ^[a-z0-9 -]*$ && "$REPO" =~ ^[A-Za-z0-9._/-]+$ && "$FILE" =~ ^[A-Za-z0-9._-]+\.gguf$ ]] || exit 2
+          re_extra='^[a-z0-9 -]*$'; [[ "$EXTRA" =~ $re_extra ]] || exit 2
+          [[ "$CTX" =~ ^[0-9]+$ && "$KV" =~ ^(f16|q8_0|q4_0)$ && "$UB" =~ ^[0-9]+$ && "$REPO" =~ ^[A-Za-z0-9._/-]+$ && "$FILE" =~ ^[A-Za-z0-9._-]+\.gguf$ ]] || exit 2
           rev=$(python -c "import json,urllib.request,os; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/'+os.environ['REPO']))['sha'])")
           echo "$rev" > revision.txt
           python tools/hf_fetch_pinned.py --repo "$REPO" --revision "$rev" --pattern "$FILE" --out model --max-bytes 7000000000 --verify-sha --workers 1 | tail -1 | cut -c1-120
