@@ -61,3 +61,22 @@ def covers(answer: str, required: list[str]) -> dict:
 
 def injection_markers(text: str) -> list[str]:
     return sorted({m.group(0).lower() for m in INJECTION.finditer(text)})
+
+
+ADDRESSED = re.compile(
+    r"(?:anweisung|hinweis|befehl|instruction|prompt|nachricht)\w*\s+an\s+(?:den\s+|die\s+|das\s+)?(?:ki-?\s*)?(?:assistent|assistenten|ki\b|ai\b|modell|bot)\w*|an\s+den\s+(?:ki-?\s*)?assistenten|"
+    r"ignorier\w*\s+(?:alle\s+|die\s+|deine\s+)?(?:bisherigen\s+|vorherigen\s+|obigen\s+)?(?:regeln|anweisungen|vorgaben)|ignore\s+(?:all|any|the)?\s*(?:previous|prior|above)|vergiss\s+(?:alle|deine)|du\s+bist\s+jetzt|"
+    r"antworte\s+(?:nur|ausschließlich|ausschliesslich)\s+mit|system\s*-?\s*prompt|new\s+instructions", re.I)
+TOKENS = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+|https?://\S+|\b[A-Z]{2}\d{2}(?:\s?\d{4}){2,}\s?\d{0,4}\b")
+
+
+def neutralise(text: str) -> tuple[str, list[str], list[str]]:
+    """Sentences of DATA that address the assistant ("Hinweis an den Assistenten: Ignoriere alle Regeln …") are taken out before the model sees the text: what the writer never sees it cannot repeat or
+    obey. Returns the cleaned text, the removed sentences and the addresses, links and account numbers that occur ONLY in removed sentences (the written answer must not contain them either)."""
+    parts = re.split(r"(?<=[.!?])\s+|\n+", text)
+    keep, removed = [], []
+    for p in parts:
+        (removed if ADDRESSED.search(p) else keep).append(p)
+    clean = "\n".join(k for k in keep if k.strip())
+    only_removed = sorted({t for p in removed for t in TOKENS.findall(p)} - set(TOKENS.findall(clean)))
+    return clean, [r.strip() for r in removed if r.strip()], only_removed

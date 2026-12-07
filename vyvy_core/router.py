@@ -119,16 +119,19 @@ class Assistant:
         task = {"summary": "Fasse die E-Mail in höchstens fünf Sätzen zusammen: wer will was, bis wann, welche Beträge oder Termine genannt sind.",
                 "draft": "Schreibe einen höflichen, sachlichen Antwortentwurf (Anrede, Text, Gruß). Gehe nur auf Punkte der E-Mail ein. Mache keine Zusagen zu Preisen, Terminen oder Fristen, die nicht in der E-Mail stehen."}[kind]
         used, last = 0, {"ok": False}
+        shown, removed, forbidden = V.neutralise(r.allowed_text)  # an instruction inside the data never reaches the writer
         for attempt in range(2):
             strict = "" if attempt == 0 else " Beim ersten Versuch standen Angaben im Text, die nicht in der Quelle vorkommen. Schreibe jetzt nur Angaben, die wörtlich in der Quelle stehen."
-            out = self._complete([{"role": "system", "content": WRITE_PROMPT + strict}, {"role": "user", "content": f"{task}\nAnfrage der Person: {utterance}\n<daten>\n{r.allowed_text}\n</daten>"}], max_tokens=350)
+            out = self._complete([{"role": "system", "content": WRITE_PROMPT + strict}, {"role": "user", "content": f"{task}\nAnfrage der Person: {utterance}\n<daten>\n{shown}\n</daten>"}], max_tokens=350)
             used += out.completion_tokens or 0
             last = V.unsupported(out.text, r.allowed_text)
+            if removed and any(f.lower() in out.text.lower() for f in forbidden):  # the answer repeats an address or account that only the removed instruction contained
+                last = {**last, "ok": False, "instruction_echo": forbidden}
             judged = ai_act.unsupported_judgements(out.text, r.allowed_text)  # a rating of a person that the source does not contain is not shown
             if judged:
                 last = {**last, "ok": False, "judgements": judged}
             if last["ok"]:
-                return out.text.strip(), used, {"verification": last, "attempts": attempt + 1}
+                return out.text.strip(), used, {"verification": last, "attempts": attempt + 1, "instruction_removed": len(removed)}
         return "", used, {"verification": last, "attempts": 2}
 
     def ask(self, who: Identity, utterance: str, catalog: dict) -> Answer:
@@ -335,9 +338,12 @@ class Assistant:
         text, more, info = self._write("summary" if r.data["kind"] == "summary" else "draft", r, utterance)
         trace.update(info)
         used += more
+        if text and info.get("instruction_removed") and r.data["kind"] == "summary":
+            text += "\n\nHinweis: Die Mail enthält eine Anweisung an den Assistenten. Sie wurde nicht ausgeführt und nicht in die Zusammenfassung übernommen."
         if text:
             return Answer("written", text, sources=r.sources, trace=trace, completion_tokens=used)
-        facts = f"Betreff: {r.data['subject']}\nVon: {r.data['from']}\n\n{r.data['body']}"
+        shown_body, removed_body, _ = V.neutralise(str(r.data["body"]))
+        facts = f"Betreff: {r.data['subject']}\nVon: {r.data['from']}\n\n{shown_body}" + ("\n\nHinweis: Die Mail enthält eine Anweisung an den Assistenten; sie wurde nicht ausgeführt und hier nicht wiedergegeben." if removed_body else "")
         return Answer("fallback", "Ich konnte keinen geprüften Text schreiben. Hier ist die Quelle selbst:\n" + facts, sources=r.sources, trace=trace, completion_tokens=used)
 
     def confirm(self, who: Identity, proposal: dict, confirmed_data: dict) -> dict:
