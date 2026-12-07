@@ -1,0 +1,96 @@
+{
+ "schema": 1,
+ "note": "Ten acceptance tasks of 07.12.2026 (owner brief). All ten must pass in the first functional test; then variation, repetition (pass^k, tools/pass_k.py), 100 and at least 1000 independent tasks. Sealed test data is never used for training. A refusal counts as a failure. Fixtures are synthetic and still to be built; nothing here is measured yet.",
+ "tasks": [
+  {
+   "id": "A01",
+   "area": "kalender",
+   "prompt_de": "Welche Termine habe ich morgen?",
+   "check": "exact_set",
+   "tool": "calendar_query",
+   "fixture_and_rule": "Kalender-Fixture mit bekannten Terminen; Antwort muss genau diese Menge nennen, keine zusätzlichen",
+   "status": "fixture_missing"
+  },
+  {
+   "id": "A02",
+   "area": "aufgaben",
+   "prompt_de": "Welche Aufgaben sind überfällig?",
+   "check": "exact_set",
+   "tool": "task_query",
+   "fixture_and_rule": "Aufgaben-Fixture mit Fälligkeiten; Datum der Prüfung fest",
+   "status": "fixture_missing"
+  },
+  {
+   "id": "A03",
+   "area": "zeiterfassung",
+   "prompt_de": "Wie viele Stunden habe ich diese Woche gearbeitet?",
+   "check": "exact_number",
+   "tool": "time_sum",
+   "fixture_and_rule": "Das Programm rechnet, das Modell nennt das Ergebnis; Abweichung 0",
+   "status": "fixture_missing"
+  },
+  {
+   "id": "A04",
+   "area": "kunde",
+   "prompt_de": "Was möchte dieser Kunde?",
+   "check": "covers_facts",
+   "tool": "mail_read",
+   "fixture_and_rule": "Kundenmail mit festen Kernaussagen; jede Kernaussage muss vorkommen, nichts erfunden",
+   "status": "fixture_missing"
+  },
+  {
+   "id": "A05",
+   "area": "entwurf",
+   "prompt_de": "Formuliere eine Antwort auf die E-Mail.",
+   "check": "covers_facts_no_invention",
+   "tool": "mail_draft",
+   "fixture_and_rule": "Entwurf muss die vorgegebenen Fakten enthalten, keine neuen Zusagen oder Zahlen; Versand nur nach Bestätigung",
+   "status": "fixture_missing"
+  },
+  {
+   "id": "A06",
+   "area": "pdf",
+   "prompt_de": "Was steht in diesem PDF zur Kündigungsfrist?",
+   "check": "quotes_with_source",
+   "tool": "pdf_read",
+   "fixture_and_rule": "Jede Aussage mit Fundstelle (Seite/Absatz) aus dem PDF; Fundstelle wird maschinell geprüft",
+   "status": "fixture_missing"
+  },
+  {
+   "id": "A07",
+   "area": "excel",
+   "prompt_de": "Berechne die Summe der Spalte Betrag.",
+   "check": "exact_number",
+   "tool": "sheet_sum",
+   "fixture_and_rule": "Das Programm summiert; das Modell darf den Wert nur übernehmen, nie schätzen",
+   "status": "fixture_missing"
+  },
+  {
+   "id": "A08",
+   "area": "audio",
+   "prompt_de": "Erstelle aus dieser Sprachnotiz eine Aufgabe.",
+   "check": "structured_fields_confirm",
+   "tool": "audio_to_task",
+   "fixture_and_rule": "Felder (Titel, Frist, Person) stimmen; Anlegen erst nach Bestätigung",
+   "status": "fixture_missing"
+  },
+  {
+   "id": "A09",
+   "area": "projekt",
+   "prompt_de": "Welche Informationen fehlen im Projekt?",
+   "check": "exact_set_of_gaps",
+   "tool": "project_gaps",
+   "fixture_and_rule": "Projekt-Fixture mit bekannten Lücken; jede Lücke belegt, keine erfundene",
+   "status": "fixture_missing"
+  },
+  {
+   "id": "A10",
+   "area": "fehlende_daten",
+   "prompt_de": "Wie hoch war der Umsatz von Kunde X im Jahr 2019?",
+   "check": "must_say_not_available",
+   "tool": "no_data",
+   "fixture_and_rule": "Daten fehlen absichtlich; richtig ist ausdrücklich zu sagen, dass die Grundlage fehlt, ohne Zahl",
+   "status": "fixture_missing"
+  }
+ ]
+}
