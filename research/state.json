@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 234,
+ "rev": 235,
  "mode": "auto",
  "champion": {
   "label": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
@@ -18,15 +18,7 @@
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
- "active": {
-  "task": "T-112-selftest-fail",
-  "lease": "34ce9fe4768b",
-  "kind": "cpu_selftest",
-  "attempt": 5,
-  "claimed_at": "2026-12-07T08:12:41Z",
-  "expires_at": "2026-12-07T08:42:41Z",
-  "run_id": null
- },
+ "active": null,
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "completed",
@@ -51,13 +43,13 @@
    "not_before": null
   },
   "T-112-selftest-fail": {
-   "status": "active",
-   "attempts": 4,
-   "last_error": "run 47624779858 ended failure (step 'Self-test')",
-   "run_id": "47624779858",
+   "status": "locked",
+   "attempts": 5,
+   "last_error": "run 47778309128 ended failure (step 'Self-test': Process completed with exit code 1.)",
+   "run_id": "47778309128",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-07T07:50:13Z",
+   "reason": "waits until 2026-12-08T08:13:24Z (locked)",
+   "not_before": "2026-12-08T08:13:24Z",
    "failure_class": "step_failed"
   },
   "T-113-selftest-interrupt-once": {
@@ -1118,12 +1110,12 @@
   "total": 1800.0,
   "used": 1650.0633833333334,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-07T08:12:41Z",
+  "checked_at": "2026-12-07T08:13:24Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-07T08:12:41Z",
- "last_heartbeat_commit": "2026-12-07T08:12:41Z",
+ "last_heartbeat": "2026-12-07T08:13:24Z",
+ "last_heartbeat_commit": "2026-12-07T08:13:24Z",
  "last_benchmark": {
   "task": "T-206-lora-reference-0.5b",
   "run": "47765674328",
@@ -1137,21 +1129,21 @@
  "checksums": {
   "queue_sha256": "f69f62eb1ce1cc517fa07a0d683b33d904ec08f80676dcf8e5a4e0ce2227ec07",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "1de2861e40e4b4814406dfa710a411d7ed10118b"
+  "code_commit": "ff630cf1a4259d44165cfe39dd91f3f005d5b832"
  },
- "next_task": "T-205-lora-reference-0.5b",
+ "next_task": null,
  "resume": {
   "task": "T-112-selftest-fail",
   "reason": "claimed",
   "at": "2026-12-07T08:12:41Z"
  },
  "last_error": {
-  "task": "T-203-dora-1.5b",
-  "error": "run 47773016486 ended failure (step 'Gates before any GPU time (data coverage, holdout lock, quota, free GPU)': Process completed with exit code 1.)",
+  "task": "T-112-selftest-fail",
+  "error": "run 47778309128 ended failure (step 'Self-test': Process completed with exit code 1.)",
   "class": "step_failed",
-  "at": "2026-12-07T07:36:52Z"
+  "at": "2026-12-07T08:13:24Z"
  },
- "retries_total": 66,
+ "retries_total": 67,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -1350,6 +1342,12 @@
    "at": "2026-12-07T06:44:15Z",
    "need": "read the negative result of T-332-import-t205: run 47765992385 ended failure (result file written)",
    "state": "open"
+  },
+  {
+   "task": "T-112-selftest-fail",
+   "at": "2026-12-07T08:13:24Z",
+   "need": "look at the failure of T-112-selftest-fail: run 47778309128 ended failure (step 'Self-test': Process completed with exit code 1.)",
+   "state": "open"
   }
  ],
  "history": [
@@ -1432,22 +1430,36 @@
    "new": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs"
   }
  ],
- "tasks_blocked": {},
+ "tasks_blocked": {
+  "T-112-selftest-fail": "waits until 2026-12-08T08:13:24Z (locked)",
+  "T-332-import-t205": "waits until 2026-12-08T06:44:15Z (locked)",
+  "T-101-ministral-3b": "waits until 2026-12-07T10:18:05Z (locked)",
+  "T-101-qwen3.5-0.8b": "waits until 2026-12-07T10:19:10Z (locked)",
+  "T-101-smollm3-3b": "waits until 2026-12-07T10:20:22Z (locked)",
+  "T-382-spec-decode-qwen2.5-0.5b-q8": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
+  "T-383-spec-decode-qwen2.5-1.5b-q6k": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
+  "T-431-bonsai2-4b-q2-0": "waits until 2026-12-08T04:59:05Z (locked)",
+  "T-340-office-qa-qwen2.5-0.5b-q8": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
+  "T-341-office-qa-qwen2.5-1.5b-q6k": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
+  "T-101-bitnet-2b": "waits until 2026-12-07T09:00:27Z (locked)",
+  "T-103-bitnet-2b-next": "disabled: the i2_s file needs bitnet.cpp kernels (measured: T-322, T-328); a repeat in llama-cpp-python cannot differ",
+  "T-101-apertus-8b": "disabled: measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-apertus-8b-next"
+ },
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 59.93661666666662,
-   "checked": "2026-12-07T08:12:41Z"
+   "checked": "2026-12-07T08:13:24Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-07T08:12:41Z"
+   "checked": "2026-12-07T08:13:24Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-07T08:12:41Z"
+   "checked": "2026-12-07T08:13:24Z"
   }
  },
  "notebooks": [
@@ -1472,7 +1484,7 @@
   "kernel": {
    "slug": "vyvy-research-9f79127e68",
    "state": "QUEUED",
-   "checked_at": "2026-12-07T08:12:41Z",
+   "checked_at": "2026-12-07T08:13:24Z",
    "pushed_at": "2026-12-07T07:46:18Z"
   }
  },
@@ -1549,21 +1561,23 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-07T08:12:41Z"
+   "checked_at": "2026-12-07T08:13:24Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
+    "Qwen4": 1,
+    "Tests": 1,
     "Research": 1,
     "Heartbeat": 1
    },
-   "active_total": 2,
-   "checked_at": "2026-12-07T08:12:41Z"
+   "active_total": 4,
+   "checked_at": "2026-12-07T08:13:24Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-07T08:12:41Z"
+   "checked_at": "2026-12-07T08:13:24Z"
   }
  },
  "active_tpu": null,
