@@ -94,10 +94,9 @@ def probe_meta_model(repo: str, rev: str) -> dict:
     """Build the model on the meta device from the pinned config: parameter count of the real code, per top-level group, no weight allocated."""
     import torch  # noqa: PLC0415
     import transformers  # noqa: PLC0415
-    from accelerate import init_empty_weights  # noqa: PLC0415
 
     cfg = transformers.AutoConfig.from_pretrained(repo, revision=rev)
-    with init_empty_weights():
+    with torch.device("meta"):  # every parameter and buffer created in the constructor lands on the meta device: no memory
         model = transformers.AutoModelForCausalLM.from_config(cfg)
     groups: dict[str, int] = {}
     kinds: dict[str, int] = {}
