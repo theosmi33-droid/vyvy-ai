@@ -22,6 +22,7 @@ import json
 import math
 import struct
 import time
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -58,6 +59,7 @@ class Checkpoint:
     def __init__(self, weight_map: dict[str, str], source: str, fallback_url: str = "") -> None:
         self.map, self.source, self.fallback = weight_map, source, fallback_url
         self.headers: dict[str, tuple[dict, int]] = {}
+        self.resolved: dict[str, str] = {}
 
     def _read(self, file: str, start: int, n: int) -> bytes:
         local = Path(self.source) / file if self.source and not self.source.startswith("http") else None
@@ -68,16 +70,26 @@ class Checkpoint:
         base = self.source if self.source.startswith("http") else self.fallback
         if not base:
             raise FileNotFoundError(file)
-        req = urllib.request.Request(base + file, headers={"Range": f"bytes={start}-{start + n - 1}"})
-        for attempt in range(5):
+        last = ""
+        for attempt in range(8):
+            url = self.resolved.get(file) or base + file
+            req = urllib.request.Request(url, headers={"Range": f"bytes={start}-{start + n - 1}"})
             try:
                 with urllib.request.urlopen(req, timeout=300) as r:
                     data = r.read()
+                    if file not in self.resolved and r.geturl() != url:
+                        self.resolved[file] = r.geturl()  # the CDN address behind the hub redirect: later ranges skip the hub (and its rate limit)
                 if len(data) == n:
                     return data
-            except OSError:
-                time.sleep(1 + attempt)
-        raise RuntimeError(f"range read failed: {file} {start}+{n}")
+                last = f"short read {len(data)} of {n}"
+            except urllib.error.HTTPError as e:
+                last = f"HTTP {e.code}"
+                if e.code in (401, 403):
+                    self.resolved.pop(file, None)  # signed address expired: resolve again through the hub
+            except OSError as e:
+                last = f"{type(e).__name__}: {e}"
+            time.sleep(min(60, 2 ** attempt))
+        raise RuntimeError(f"range read failed: {file} {start}+{n} ({last})")
 
     def header(self, file: str) -> tuple[dict, int]:
         if file not in self.headers:
@@ -102,7 +114,7 @@ class Checkpoint:
 class RowFetcher:
     """Rows of the concatenated n-gram table: global row r -> shard j = r // rows_per_shard, local row; 16 heads x 128 values per token."""
 
-    def __init__(self, ck: Checkpoint, prefix: str, n_shards: int, rows_per_shard: int, dim: int, threads: int = 32) -> None:
+    def __init__(self, ck: Checkpoint, prefix: str, n_shards: int, rows_per_shard: int, dim: int, threads: int = 8) -> None:
         self.ck, self.prefix, self.n, self.rows, self.dim, self.threads = ck, prefix, n_shards, rows_per_shard, dim, threads
         self.cache: dict[int, torch.Tensor] = {}
         self.requests = 0
