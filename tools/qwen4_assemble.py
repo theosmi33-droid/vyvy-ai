@@ -167,8 +167,8 @@ def main(argv: list[str] | None = None) -> int:
     shards, kept = load_manifests(a.parts)
     index_map = json.loads(a.index.read_text(encoding="utf-8"))["weight_map"]
     cov = coverage(index_map, shards, a.parts)
-    report = {"shards_processed": len(shards), "shards_in_original": len(set(index_map.values())), "coverage": cov}
-    if cov["ok"] and len(shards) == len(set(index_map.values())):
+    report = {"shards_processed": sum(not x["shard"].startswith("joint-") for x in shards), "joint_units": [x["shard"] for x in shards if x["shard"].startswith("joint-")], "shards_in_original": len(set(index_map.values())), "coverage": cov}
+    if cov["ok"] and sum(not x["shard"].startswith("joint-") for x in shards) == len(set(index_map.values())):
         report["written"] = write_checkpoint(a.parts, a.out, json.loads(a.config.read_text(encoding="utf-8")), kept, a.keep_experts, a.topk, no_ple=a.no_ple, revision=a.revision)
         report["verify"] = verify_against_original_code(a.out)
     a.report.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")

@@ -128,26 +128,35 @@ def fetch_json(url: str):
 
 
 def process_shard(path: Path, out: Path, name: str, keep: int) -> dict:
-    header, base = read_header(path)
-    header.pop("__metadata__", None)
+    return process_shards([path], out, name, keep)
+
+
+def process_shards(paths: list[Path], out: Path, name: str, keep: int, *, write_backbone: bool = True) -> dict:
+    """One or several shards as one unit. Several are needed when the two fused expert tensors of a layer (gate_up and down) lie in neighbouring shards:
+    the kept expert indices must come from both, so both must be seen together (layer 0 of Qwen4: shards 11 and 12)."""
     backbone: dict = {}
     experts: dict[str, np.ndarray] = {}
-    dropped = 0
-    for tname, meta in header.items():
-        kind = classify(tname)
-        nbytes = meta["data_offsets"][1] - meta["data_offsets"][0]
-        if kind == "drop":
-            dropped += nbytes
-        elif kind == "backbone":
-            backbone[tname] = (meta["dtype"], meta["shape"], bytes(read_raw(path, base, meta)))
-        else:
-            assert meta["dtype"] == "BF16", f"{tname}: expert tensors are expected in bf16"
-            experts[tname] = np.frombuffer(read_raw(path, base, meta), dtype=np.uint16).reshape(meta["shape"])
+    dropped = tensors = 0
+    for path in paths:
+        header, base = read_header(path)
+        header.pop("__metadata__", None)
+        tensors += len(header)
+        for tname, meta in header.items():
+            kind = classify(tname)
+            nbytes = meta["data_offsets"][1] - meta["data_offsets"][0]
+            if kind == "drop":
+                dropped += nbytes
+            elif kind == "backbone":
+                backbone[tname] = (meta["dtype"], meta["shape"], bytes(read_raw(path, base, meta)))
+            else:
+                assert meta["dtype"] == "BF16", f"{tname}: expert tensors are expected in bf16"
+                experts[tname] = np.frombuffer(read_raw(path, base, meta), dtype=np.uint16).reshape(meta["shape"])
     stats, kept_idx, kept_tensors = {}, {}, {}
     by_layer: dict[str, dict[str, str]] = {}
     for tname in experts:
         layer, which = EXPERT.search(tname).groups()
         by_layer.setdefault(layer, {})[which] = tname
+    incomplete = sorted(layer for layer, parts in by_layer.items() if len(parts) != 2)
     for layer, parts in sorted(by_layer.items(), key=lambda kv: int(kv[0])):
         norms = {}
         for which, tname in parts.items():
@@ -160,12 +169,14 @@ def process_shard(path: Path, out: Path, name: str, keep: int) -> dict:
             for tname in parts.values():
                 raw = np.ascontiguousarray(experts[tname][idx])
                 kept_tensors[tname] = ("BF16", list(raw.shape), raw.tobytes())
+    if not write_backbone:
+        backbone = {}  # the backbone tensors of these shards are already in the parts of the normal run
     sizes = {"backbone_bytes": write_safetensors(out / f"{name}.backbone.safetensors", backbone) if backbone else 0,
              "experts_bytes": write_safetensors(out / f"{name}.experts.safetensors", kept_tensors) if kept_tensors else 0}
     if stats:
         np.savez_compressed(out / f"{name}.stats.npz", **stats)
-    return {"shard": name, "tensors": len(header), "backbone": sorted(backbone), "dropped_bytes": dropped, "kept_experts": kept_idx,
-            "expert_layers": sorted(int(k) for k in by_layer), **sizes}
+    return {"shard": name, "tensors": tensors, "backbone": sorted(backbone), "dropped_bytes": dropped, "kept_experts": kept_idx,
+            "expert_layers": sorted(int(k) for k in by_layer), "incomplete_layers": incomplete, **sizes}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -177,6 +188,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--groups", type=int, default=1)
     p.add_argument("--keep-experts", type=int, default=16)
     p.add_argument("--max-shard-bytes", type=int, default=4_500_000_000, help="one shard at a time; the largest of Qwen4 is 3.99 GB")
+    p.add_argument("--joint", default="", help="comma-separated shard file names processed together as one unit (a layer whose two expert tensors lie in different shards)")
     p.add_argument("--limit-shards", type=int, default=0, help="test: only the first N shards of this group")
     a = p.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
@@ -187,6 +199,12 @@ def main(argv: list[str] | None = None) -> int:
     files = {s["rfilename"]: s for s in info["siblings"]}
     shards = sorted({v for v in fetch_json(base + "model.safetensors.index.json")["weight_map"].values()})
     mine = [s for i, s in enumerate(shards) if i % a.groups == a.group]
+    joint = [x for x in a.joint.split(",") if x]
+    if joint:
+        unknown = [x for x in joint if x not in shards]
+        if unknown:
+            raise SystemExit(f"unknown shards: {unknown}")
+        mine = []
     if a.limit_shards:
         mine = mine[: a.limit_shards]
     report = {"repo": a.repo, "revision": revision, "group": a.group, "groups": a.groups, "keep_experts": a.keep_experts,
@@ -206,6 +224,20 @@ def main(argv: list[str] | None = None) -> int:
         dest.unlink()
         print(f"{s}: backbone {res['backbone_bytes'] / 1e9:.2f} GB, experts {res['experts_bytes'] / 1e9:.2f} GB, dropped {res['dropped_bytes'] / 1e9:.2f} GB, "
               f"{res['download_s']} s download, {res['process_s']} s processing", flush=True)
+    if joint:
+        paths = []
+        for s in joint:
+            plan = hf_preflight.plan_download(info["siblings"], [s], revision=revision, free_disk=shutil.disk_usage(a.work).free, byte_budget=a.max_shard_bytes * len(joint))
+            if not plan["ok"]:
+                raise SystemExit(f"{s}: refused before the download: {plan['why']}")
+            download(base + s, a.work / s, files[s]["size"], (files[s].get("lfs") or {}).get("sha256"))
+            paths.append(a.work / s)
+        res = process_shards(paths, a.out, "joint-" + "-".join(x.split("-")[1] for x in joint), a.keep_experts, write_backbone=False)
+        res.update(sha256={x: (files[x].get("lfs") or {}).get("sha256") for x in joint}, size=sum(files[x]["size"] for x in joint))
+        report["shards"].append(res)
+        for pth in paths:
+            pth.unlink()
+        print(f"joint {joint}: kept layers {sorted(res['kept_experts'])}, incomplete {res['incomplete_layers']}", flush=True)
     (a.out / f"manifest-group{a.group}.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     return 0
 

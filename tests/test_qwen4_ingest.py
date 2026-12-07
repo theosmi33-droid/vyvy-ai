@@ -74,3 +74,18 @@ def test_written_file_is_valid_safetensors(tmp_path):
     assert h["a"]["shape"] == [2] and base % 8 == 0
     assert np.frombuffer(q.read_raw(tmp_path / "x.safetensors", base, h["a"]), np.float32).tolist() == [1.0, 2.0]
     json.dumps(h)
+
+
+def test_two_expert_tensors_in_neighbouring_shards_are_selected_together(tmp_path):
+    gu, dn = make_shard(tmp_path / "full.safetensors")
+    a, b = {}, {}
+    h, base = q.read_header(tmp_path / "full.safetensors")
+    for k, m in h.items():
+        raw = bytes(q.read_raw(tmp_path / "full.safetensors", base, m))
+        (a if k.endswith("gate_up_proj") else b)[k] = (m["dtype"], m["shape"], raw)
+    q.write_safetensors(tmp_path / "s1.safetensors", a)
+    q.write_safetensors(tmp_path / "s2.safetensors", b)
+    alone = q.process_shard(tmp_path / "s1.safetensors", tmp_path, "alone", keep=3)
+    assert alone["kept_experts"] == {} and alone["incomplete_layers"] == ["0"]  # one tensor alone cannot decide: nothing kept, and it says so
+    both = q.process_shards([tmp_path / "s1.safetensors", tmp_path / "s2.safetensors"], tmp_path, "both", keep=3, write_backbone=False)
+    assert both["kept_experts"] == {"0": [5, 6, 7]} and both["incomplete_layers"] == [] and both["backbone_bytes"] == 0
