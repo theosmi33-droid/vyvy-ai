@@ -1,0 +1,95 @@
+name: Qwen4 stream
+
+# Layer-streamed reference of the ORIGINAL Qwen4 (research/qwen4/stream_eval.py): cross-entropy, perplexity and agreement on German text for the unchanged model,
+# for the model without the n-gram module (PLE) and for expert reductions chosen by different rules, plus per-expert calibration statistics. One layer at a time
+# is built from the checkpoint files; the 20.5 B-parameter n-gram table is never loaded (rows by byte range). Cloud runner only, CPU, no cost.
+#   selftest: tiny random model of the same architecture, streamed == stock transformers (minutes)
+#   full:     the 22 layer shards (88 GB, SHA-256 checked) on the runner disk, then the measurement
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "selftest or full"
+        type: choice
+        options: [selftest, full]
+        default: selftest
+      revision:
+        description: "Pinned Qwen4 commit"
+        type: string
+        default: "849378c8db0d4537b7c6731738147378729d8920"
+      sizes:
+        description: "Expert counts per layer to measure (comma separated)"
+        type: string
+        default: "128,64,32,16"
+      rules:
+        description: "Selection rules (norm, freq, gate, act, reap)"
+        type: string
+        default: "norm,reap"
+
+permissions:
+  contents: read
+
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      MODE: ${{ inputs.mode }}
+      REV: ${{ inputs.revision }}
+      SIZES: ${{ inputs.sizes }}
+      RULES: ${{ inputs.rules }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Free disk and show the machine
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android
+          df -h / | tail -1 | tee -a "$GITHUB_STEP_SUMMARY"
+          nproc | tee -a "$GITHUB_STEP_SUMMARY"
+          free -g | head -2 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - run: pip install -q --index-url https://download.pytorch.org/whl/cpu torch && pip install -q transformers numpy tiktoken safetensors
+
+      - name: Config, index and tokenizer at the pinned revision (small files, after the preflight)
+        run: |
+          set -euo pipefail
+          [[ "$REV" =~ ^[0-9a-f]{40}$ && "$SIZES" =~ ^[0-9,]+$ && "$RULES" =~ ^[a-z,]+$ ]] || { echo "invalid input"; exit 2; }
+          python tools/hf_fetch_pinned.py --repo Qwen/Qwen4-35B-A3B --revision "$REV" --pattern config.json --pattern model.safetensors.index.json \
+            --pattern 'tokenizer-compat/*' --out orig --max-bytes 60000000
+
+      - name: Self-test on a tiny random model (streamed forward == stock forward)
+        run: python research/qwen4/stream_selftest.py --config orig --out selftest.json | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: German texts (Wikipedia, CC BY-SA), calibration and evaluation disjoint
+        if: ${{ inputs.mode == 'full' }}
+        run: python research/qwen4/fetch_german_texts.py --out texts.json | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: The 22 layer shards at the pinned revision (preflight, SHA-256 verified)
+        if: ${{ inputs.mode == 'full' }}
+        run: |
+          set -euo pipefail
+          pats=(); for i in $(seq 12 33); do pats+=(--pattern "$(printf 'model-%05d-of-00033.safetensors' "$i")"); done
+          python tools/hf_fetch_pinned.py --repo Qwen/Qwen4-35B-A3B --revision "$REV" "${pats[@]}" --out ckpt --max-bytes 92000000000 --verify-sha --workers 3 | tail -3 | cut -c1-300
+          df -h / | tail -1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Measure the original and the reductions
+        if: ${{ inputs.mode == 'full' }}
+        run: |
+          set -euo pipefail
+          python -u research/qwen4/stream_eval.py --ckpt ckpt --url "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/$REV/" --index orig/model.safetensors.index.json \
+            --config orig/config.json --tokenizer orig/tokenizer-compat --texts texts.json --sizes "$SIZES" --rules "$RULES" --out stream-report.json 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: qwen4-stream-${{ inputs.mode }}
+          path: |
+            selftest.json
+            stream-report.json
+            texts.json
+          retention-days: 30
+          if-no-files-found: ignore

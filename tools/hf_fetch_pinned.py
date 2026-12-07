@@ -7,9 +7,11 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import hf_preflight
@@ -22,6 +24,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--pattern", action="append", required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--max-bytes", type=int, required=True)
+    p.add_argument("--verify-sha", action="store_true", help="compare the SHA-256 of every LFS file with the one the Hugging Face API publishes")
+    p.add_argument("--workers", type=int, default=3)
     a = p.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     with urllib.request.urlopen(f"https://huggingface.co/api/models/{a.repo}/revision/{a.revision}?blobs=true", timeout=60) as r:
@@ -30,11 +34,27 @@ def main(argv: list[str] | None = None) -> int:
     print(json.dumps({k: plan[k] for k in ("ok", "why", "bytes", "files")}))
     if not plan["ok"]:
         return 2
-    for f in plan["files"]:
+    lfs = {x["rfilename"]: (x.get("lfs") or {}).get("sha256") for x in info["siblings"]}
+
+    def one(f: str) -> str | None:
         dest = a.out / f
         dest.parent.mkdir(parents=True, exist_ok=True)
         with urllib.request.urlopen(f"https://huggingface.co/{a.repo}/resolve/{a.revision}/{f}", timeout=120) as r, dest.open("wb") as o:
-            shutil.copyfileobj(r, o)
+            shutil.copyfileobj(r, o, 1 << 24)
+        if a.verify_sha and lfs.get(f):
+            h = hashlib.sha256()
+            with dest.open("rb") as fh:
+                while chunk := fh.read(1 << 24):
+                    h.update(chunk)
+            if h.hexdigest() != lfs[f]:
+                return f
+        return None
+
+    with ThreadPoolExecutor(a.workers) as ex:
+        bad = [f for f in ex.map(one, plan["files"]) if f]
+    if bad:
+        print(json.dumps({"sha_mismatch": bad}))
+        return 3
     return 0
 
 
