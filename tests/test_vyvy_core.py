@@ -231,7 +231,7 @@ def test_trials_carry_semantic_route_checks_and_the_report_is_by_category():
     res = acc.run(Scripted(oracle), repeat=3)
     assert all("tool_ok" in x and "args_ok" in x for t in res.values() for x in t)
     assert all(x["tool_ok"] and x["args_ok"] for t in res.values() for x in t)
-    rep = quality.summarize(res, limit_upper=0.5)
+    rep = quality.summarize(res, limit_upper=0.7)  # exact bound: three clean trials still allow a failure rate of 63 %
     assert set(rep["categories"]) == {"exact_data", "writing", "documents", "actions", "analysis", "abstention"} and rep["clean"] and rep["worst_category"]
     wrong = {"A04": [{"ok": True, "answered": True, "tool_ok": True, "args_ok": False, "fidelity": {"numbers": True, "dates": True, "names": False}}] * 5}
     assert not quality.summarize(wrong, limit_upper=0.9)["clean"]  # an invented name in an otherwise 'correct' answer
@@ -321,3 +321,12 @@ def test_calendar_day_is_read_by_code_from_the_utterance_not_taken_from_the_mode
     assert unnamed.status == "abstained" and "Für welchen Tag" in unnamed.text
     typo = make(Scripted(lambda m, s: json.dumps({"tool": "calendar_day", "date": "morgen"}) if s is ROUTE_SCHEMA else "x"))[0].ask(acc.ANNA, "termine morgn", {})
     assert typo.trace["date_read_by_code"] == "morgen"  # a relative word from the model is resolved by the code and stays allowed
+
+
+def test_quality_report_separates_repetition_reliability_from_independent_coverage():
+    from vyvy_core import quality
+
+    res = {f"A{i:02d}": [{"ok": True, "answered": True, "utterance": f"u{i}-{j}"} for j in range(6)] for i in range(1, 11)}
+    rep = quality.summarize(res)
+    assert rep["independent_tasks"] == 10 and rep["distinct_phrasings"] == 60 and round(rep["failure_upper_95_independent_tasks"] * 100, 1) == 25.9
+    assert rep["release_evidence"].startswith("not sufficient") and round(quality.exact_upper(0, 60) * 100, 2) == 4.87

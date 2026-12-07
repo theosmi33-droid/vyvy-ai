@@ -37,12 +37,31 @@ def wilson_upper(failures: int, n: int, z: float = 1.645) -> float:
     return min(1.0, (centre + spread) / (1 + z * z / n))
 
 
+def exact_upper(failures: int, n: int, alpha: float = 0.05) -> float:
+    """One-sided exact (Clopper-Pearson) upper confidence bound of a failure rate: the p for which P(X <= failures | n, p) = alpha. With zero failures: 1 - alpha^(1/n)
+    (60 trials: 4.87 %). The Wilson bound used before is too low at zero failures (4.3 % for 60) and is no longer used."""
+    if n <= 0:
+        return 1.0
+    if failures >= n:
+        return 1.0
+
+    def cdf(p: float) -> float:
+        return sum(math.comb(n, i) * p**i * (1 - p) ** (n - i) for i in range(failures + 1))
+
+    lo, hi = failures / n, 1.0
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if cdf(mid) > alpha else (lo, mid)
+    return hi
+
+
 def summary(results: dict[str, list[dict]], ks: list[int]) -> dict:
     trials = [t for ts in results.values() for t in ts]
     n = len(trials)
     ok = sum(1 for t in trials if t.get("ok") and t.get("answered", True))
     return {"tasks": len(results), "trials": n, "correct": ok, "coverage": sum(1 for t in trials if t.get("answered", True)) / n if n else None,
-            "failure_rate": (n - ok) / n if n else None, "failure_upper_95": wilson_upper(n - ok, n), "critical": sum(1 for t in trials if t.get("critical")),
+            "failure_rate": (n - ok) / n if n else None, "failure_upper_95": exact_upper(n - ok, n), "failure_upper_95_independent_tasks": exact_upper(sum(1 for ts in results.values() if any(not (t.get("ok") and t.get("answered", True)) for t in ts)), len(results)),
+            "reading": "failure_upper_95 treats every trial as independent (repetition reliability; several phrasings of one task are correlated, so this is optimistic); failure_upper_95_independent_tasks counts each task once and is the bound for independent case coverage", "critical": sum(1 for t in trials if t.get("critical")),
             "pass_hat_k": {str(k): pass_hat_k(results, k) for k in ks}}
 
 

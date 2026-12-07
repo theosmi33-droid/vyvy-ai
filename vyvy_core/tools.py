@@ -41,6 +41,17 @@ def de_number(x: Decimal, unit: str = "") -> str:
     return f"{s} {unit}".strip()
 
 
+def local_today(now: dt.datetime | None = None, tz: str = "Europe/Berlin") -> dt.date:
+    """Today's date in the tenant's time zone, never the host's: a host that runs on UTC would answer "heute" with yesterday between 00:00 and 01:00 (02:00 in summer) local time.
+    `now` must be timezone-aware (UTC when omitted)."""
+    from zoneinfo import ZoneInfo
+
+    moment = now or dt.datetime.now(dt.timezone.utc)
+    if moment.tzinfo is None:
+        raise ValueError("local_today needs a timezone-aware datetime")
+    return moment.astimezone(ZoneInfo(tz)).date()
+
+
 def resolve_day(token: str | None, today: dt.date) -> dt.date | None:
     t = (token or "").strip().lower()
     rel = {"heute": 0, "morgen": 1, "übermorgen": 2, "uebermorgen": 2, "gestern": -1}

@@ -66,7 +66,7 @@ Alle Werte stammen von GitHub-Läufern mit 4 Threads. Sie sind Forschungsreferen
 
 | Messung | Ergebnis | Beleg |
 |---|---|---|
-| Zehn Büroaufgaben, Entwicklungssatz, Qwen3.5-4B Q4_K_M allein (zweiter Lauf, nach Korrektur der Fristen) | 100 von 100 Versuchen richtig, 0 kritische Fehler beobachtet, obere Grenze der Fehlerrate 2,6 %; erster Lauf zuvor 97 von 100 | Workflow-Läufe 47806875171, 47802294457 |
+| Zehn Büroaufgaben, Entwicklungssatz, Qwen3.5-4B Q4_K_M allein (zweiter Lauf, nach Korrektur der Fristen) | 100 von 100 Versuchen richtig, 0 kritische Fehler beobachtet, obere Grenze der Fehlerrate 3,0 % (exakte Grenze, bezogen auf Wiederholungen derselben zehn Aufgaben; als unabhängige Fallabdeckung gilt nur die Zahl der Aufgaben: zehn); erster Lauf zuvor 97 von 100 | Workflow-Läufe 47806875171, 47802294457 |
 | Derselbe Satz mit Qwen3.5-2B als Werkzeugwähler | 70 von 100: fällt durch, bleibt aus dem Produkt | Lauf 47806882793 |
 | Antwortzeit auf dem Läufer (Entwicklungssatz) | deterministische Aufgaben P50 7 s, geschriebene Antworten P50 17 s: weit über dem Ziel, in Arbeit | `research/results/bench-de/` |
 | Deutsche Sprachmodellierung, Bits je Zeichen, gleicher Text | Qwen3.5 9B 0,545; Qwen3.5 4B 0,604; Granite 4.0 H Tiny 0,639; Ling 3.0 Tiny 0,786 (alle Q4_K_M) | `research/results/bench-de/` |
