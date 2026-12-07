@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 220,
+ "rev": 221,
  "mode": "auto",
  "champion": {
   "label": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
@@ -18,15 +18,7 @@
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
- "active": {
-  "task": "T-431-bonsai2-4b-q2-0",
-  "lease": "f6f8feb5bcd1",
-  "kind": "cpu_bench",
-  "attempt": 2,
-  "claimed_at": "2026-12-07T02:28:26Z",
-  "expires_at": "2026-12-07T05:08:26Z",
-  "run_id": "47735857522"
- },
+ "active": null,
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "completed",
@@ -185,13 +177,13 @@
    "failure_class": "step_failed"
   },
   "T-201-lora-reference-1.5b": {
-   "status": "active",
-   "attempts": 1,
-   "last_error": "run 47624827300 ended failure (step 'Wait for the kernel')",
-   "run_id": "47716406641",
+   "status": "locked",
+   "attempts": 2,
+   "last_error": "run 47749218774 ended failure (step 'Wait for the kernel': kernel vyvy-research-81a40d4ebb ended COMPLETE at the provider)",
+   "run_id": "47749218774",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-06T09:11:09Z",
+   "reason": "waits until 2026-12-08T04:59:05Z (locked)",
+   "not_before": "2026-12-08T04:59:05Z",
    "failure_class": "step_failed",
    "queue_cycles": 1,
    "provider_queue": true
@@ -212,7 +204,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
+   "reason": "NOTEBOOK: kaggle: 0 min free, 110 needed; colab: quota unknown, a person starts the prepared notebook",
    "not_before": null
   },
   "T-203-dora-1.5b": {
@@ -221,7 +213,7 @@
    "last_error": null,
    "run_id": null,
    "result": null,
-   "reason": "NOTEBOOK: kaggle: a kernel of the account is running; colab: quota unknown, a person starts the prepared notebook",
+   "reason": "NOTEBOOK: kaggle: 0 min free, 110 needed; colab: quota unknown, a person starts the prepared notebook",
    "not_before": null
   },
   "T-301-micromoe-upcycling": {
@@ -1094,13 +1086,13 @@
    "queue_cycles": 0
   },
   "T-431-bonsai2-4b-q2-0": {
-   "status": "active",
-   "attempts": 1,
-   "last_error": "run 47717361293 ended cancelled (time limit of the job)",
+   "status": "locked",
+   "attempts": 2,
+   "last_error": "run 47735857522 ended cancelled (time limit of the job)",
    "run_id": "47735857522",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-07T02:18:22Z",
+   "reason": "waits until 2026-12-08T04:59:05Z (locked)",
+   "not_before": "2026-12-08T04:59:05Z",
    "failure_class": "timeout"
   }
  },
@@ -1108,12 +1100,12 @@
   "total": 1800.0,
   "used": 1650.0633833333334,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-07T04:25:36Z",
+  "checked_at": "2026-12-07T04:59:05Z",
   "loop_open": true,
-  "reserved": 110
+  "reserved": 0
  },
- "last_heartbeat": "2026-12-07T04:25:36Z",
- "last_heartbeat_commit": "2026-12-07T04:25:36Z",
+ "last_heartbeat": "2026-12-07T04:59:05Z",
+ "last_heartbeat_commit": "2026-12-07T04:59:05Z",
  "last_benchmark": {
   "task": "T-430-bonsai2-2b-q2-0",
   "run": "47701940800",
@@ -1126,21 +1118,21 @@
  "checksums": {
   "queue_sha256": "d5d91605a8c70b1180754f65e5c70c918baccf3edbed493098ab7370da75a920",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "f5e1c49b29770153bb2619a975d35ce9e300e152"
+  "code_commit": "52b379387d9b3a8dbd9ef3af6ab8429a5eeb6ec9"
  },
  "next_task": null,
  "resume": {
   "task": "T-431-bonsai2-4b-q2-0",
-  "reason": "claimed",
-  "at": "2026-12-07T02:28:26Z"
+  "reason": "interrupted (run cancelled)",
+  "at": "2026-12-07T04:59:05Z"
  },
  "last_error": {
-  "task": "T-431-bonsai2-4b-q2-0",
-  "error": "run 47717361293 ended cancelled (time limit of the job)",
-  "class": "timeout",
-  "at": "2026-12-07T02:08:22Z"
+  "task": "T-201-lora-reference-1.5b",
+  "error": "run 47749218774 ended failure (step 'Wait for the kernel': kernel vyvy-research-81a40d4ebb ended COMPLETE at the provider)",
+  "class": "step_failed",
+  "at": "2026-12-07T04:59:05Z"
  },
- "retries_total": 60,
+ "retries_total": 62,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -1321,6 +1313,18 @@
    "at": "2026-12-06T23:28:10Z",
    "need": "look at the failure of T-206-lora-reference-0.5b: run 47714416768 ended failure (step 'Wait for the kernel': kernel vyvy-research-420809ab1a ended COMPLETE at the provider)",
    "state": "open"
+  },
+  {
+   "task": "T-431-bonsai2-4b-q2-0",
+   "at": "2026-12-07T04:59:05Z",
+   "need": "look at the failure of T-431-bonsai2-4b-q2-0: run 47735857522 ended cancelled (time limit of the job)",
+   "state": "open"
+  },
+  {
+   "task": "T-201-lora-reference-1.5b",
+   "at": "2026-12-07T04:59:05Z",
+   "need": "look at the failure of T-201-lora-reference-1.5b: run 47749218774 ended failure (step 'Wait for the kernel': kernel vyvy-research-81a40d4ebb ended COMPLETE at the provider)",
+   "state": "open"
   }
  ],
  "history": [
@@ -1403,25 +1407,48 @@
    "new": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs"
   }
  ],
- "tasks_blocked": {},
+ "tasks_blocked": {
+  "T-112-selftest-fail": "waits until 2026-12-07T07:50:13Z (locked)",
+  "T-206-lora-reference-0.5b": "waits until 2026-12-07T23:28:10Z (locked)",
+  "T-101-ministral-3b": "waits until 2026-12-07T10:18:05Z (locked)",
+  "T-101-qwen3.5-0.8b": "waits until 2026-12-07T10:19:10Z (locked)",
+  "T-101-smollm3-3b": "waits until 2026-12-07T10:20:22Z (locked)",
+  "T-382-spec-decode-qwen2.5-0.5b-q8": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
+  "T-383-spec-decode-qwen2.5-1.5b-q6k": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
+  "T-431-bonsai2-4b-q2-0": "waits until 2026-12-08T04:59:05Z (locked)",
+  "T-340-office-qa-qwen2.5-0.5b-q8": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
+  "T-341-office-qa-qwen2.5-1.5b-q6k": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
+  "T-101-bitnet-2b": "waits until 2026-12-07T09:00:27Z (locked)",
+  "T-103-bitnet-2b-next": "disabled: the i2_s file needs bitnet.cpp kernels (measured: T-322, T-328); a repeat in llama-cpp-python cannot differ",
+  "T-201-lora-reference-1.5b": "waits until 2026-12-08T04:59:05Z (locked)",
+  "T-202-rslora-1.5b": "NOTEBOOK: kaggle: 0 min free, 110 needed; colab: quota unknown, a person starts the prepared notebook",
+  "T-203-dora-1.5b": "NOTEBOOK: kaggle: 0 min free, 110 needed; colab: quota unknown, a person starts the prepared notebook",
+  "T-101-apertus-8b": "disabled: measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-apertus-8b-next"
+ },
  "resources": {
   "kaggle": {
-   "available": "yes",
-   "free_min": 162.58212320000007,
-   "checked": "2026-12-07T04:08:54Z"
+   "available": "no quota",
+   "free_min": 0.0,
+   "checked": "2026-12-07T04:59:05Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-07T04:08:54Z"
+   "checked": "2026-12-07T04:59:05Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-07T04:08:54Z"
+   "checked": "2026-12-07T04:59:05Z"
   }
  },
- "notebooks": [],
+ "notebooks": [
+  "T-202-rslora-1.5b",
+  "T-203-dora-1.5b",
+  "T-302-sequence-distillation",
+  "T-355-micromoe-top1-rank32-0.5b",
+  "T-360-dual-class-pilot"
+ ],
  "data_quality": {
   "distinct_lines": 16644,
   "duplicate_share": 0.0,
@@ -1430,23 +1457,7 @@
   "ready_for_gpu": true,
   "reason": "every intent has at least 30 training lines"
  },
- "active_gpu": {
-  "task": "T-201-lora-reference-1.5b",
-  "lease": "42b929eb09a4",
-  "kind": "gpu_train",
-  "attempt": 2,
-  "claimed_at": "2026-12-06T23:28:10Z",
-  "expires_at": "2026-12-07T02:08:10Z",
-  "run_id": "47716406641",
-  "kernel": {
-   "slug": "vyvy-research-81a40d4ebb",
-   "state": "COMPLETE",
-   "checked_at": "2026-12-07T04:25:36Z",
-   "pushed_at": "2026-12-06T23:30:55Z"
-  },
-  "collect": false,
-  "collects": 1
- },
+ "active_gpu": null,
  "champions": {},
  "cloud": {
   "kaggle": {
@@ -1518,22 +1529,21 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-07T04:25:36Z"
+   "checked_at": "2026-12-07T04:59:05Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
-    "research-worker": 1,
     "Heartbeat": 1
    },
-   "active_total": 3,
-   "checked_at": "2026-12-07T04:25:36Z"
+   "active_total": 2,
+   "checked_at": "2026-12-07T04:59:05Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-07T04:25:36Z"
+   "checked_at": "2026-12-07T04:59:05Z"
   }
  },
  "active_tpu": null,
