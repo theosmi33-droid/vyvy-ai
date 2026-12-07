@@ -62,8 +62,8 @@ Stand 2026-12-07. Erzeugt von `tools/failure_kb.py report`; Quelle ist `research
 - **Ursache:** Ein Werkzeug mit rund fünfzig optionalen Parametern erzeugt eine sehr große Grammatik; eine Grenze für Wiederholungen und die Prüfung gültiger optionaler Felder führen zu abgelehnten, verzerrten oder hängenden Aufrufen, besonders bei mehreren Aufrufen zugleich.
 - **Folge für Vyvy:** Unser Routenschema hat neun optionale Felder und verlangt nur das Werkzeug; Notizschema drei Felder. Weit unter den berichteten Größen, aber Schemas wachsen mit neuen Werkzeugen.
 - **Betroffene Stände:** nicht ermittelt: die Korrekturen zu 28340 und 20867 sind noch nicht benannt und ihr Stand im Fork nicht verglichen
-- **Nachstellung:** Stufe 2: Wächter für Größe und Form der Schemas. Stufe 3 (offen): Server aus dem gepinnten Fork mit Schemas von 10, 30 und 60 optionalen Feldern, je 20 Anfragen, Anteil gültigen JSON und Zeit.
-- **Nächster Schritt:** Korrekturen zu 28340 und 20867 benennen, Stand im Fork vergleichen; Stufe-3-Messung mit wachsender Feldzahl auf dem gepinnten Server (CPU, kein Zusatzaufwand an Rechenzeit über einen Lauf); Anteil gültiger Routen aus den Alltag-Läufen auswerten.
+- **Nachstellung:** Stufe 2: Wächter für Größe und Form der Schemas. Stufe 3: .github/workflows/grammar-limits.yml mit tools/grammar_limits.py (Schemas von 9, 30, 60, 120 optionalen Feldern, je 12 Anfragen, Anteil gültiger Antworten mit oberer Grenze, Zeit).
+- **Nächster Schritt:** Korrekturen zu 28340 und 20867 benennen und ihren Stand im Fork vergleichen; Messung mit dem Lauf des Workflows grammar-limits.yml (Schemas mit 9, 30, 60 und 120 optionalen Feldern gegen den gepinnten Server, tools/grammar_limits.py) auswerten; Anteil gültiger Routen aus den Alltag-Läufen auswerten.
 - **Fixes upstream:** keine
 - **Regressionstests:** `test_vyvy_failure_classes.py::test_the_output_grammars_stay_small_so_no_runtime_limit_is_reached`
 - **Eigene Korrektur:** keine nötig

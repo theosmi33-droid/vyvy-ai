@@ -9,10 +9,26 @@
    "id": "FC-001",
    "title": "Werkzeugaufruf erscheint im Denkblock oder als Text; Parser des Servers liest ihn falsch",
    "sources": [
-    {"project": "ggml-org/llama.cpp", "ref": "20614", "url": "https://github.com/ggml-org/llama.cpp/issues/20614", "kind": "issue", "state": "geschlossen 18.03.2026"},
-    {"project": "ggml-org/llama.cpp", "ref": "20837", "url": "https://github.com/ggml-org/llama.cpp/issues/20837", "kind": "issue", "state": "geschlossen 14.11.2026"}
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "20614",
+     "url": "https://github.com/ggml-org/llama.cpp/issues/20614",
+     "kind": "issue",
+     "state": "geschlossen 18.03.2026"
+    },
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "20837",
+     "url": "https://github.com/ggml-org/llama.cpp/issues/20837",
+     "kind": "issue",
+     "state": "geschlossen 14.11.2026"
+    }
    ],
-   "components": ["llama-server Chat-Parser (Qwen3-Coder-Format)", "Denkblock und Chat-Vorlage", "Prompt-Cache"],
+   "components": [
+    "llama-server Chat-Parser (Qwen3-Coder-Format)",
+    "Denkblock und Chat-Vorlage",
+    "Prompt-Cache"
+   ],
    "cause": "Qwen3.5 schreibt Werkzeugaufrufe als XML und setzt sie bei eingeschaltetem Denken zum Teil in den Denkblock; der serverseitige Parser und der Cache behandeln diesen Zustand nicht immer gleich, der Aufruf geht verloren oder erscheint als Text.",
    "impact_on_vyvy": "Nur wenn Vyvy Werkzeuge über die Werkzeugschnittstelle des Servers aufrufen ließe. Vyvy wählt das Werkzeug per Ausgabeschema (JSON) mit ausgeschaltetem Denken und führt es selbst im Code aus; ein Modelltext, der kein gültiger Weg ist, wird zu 'kein Werkzeug' und führt nichts aus.",
    "affected_revisions": "Qwen3.5-Familie mit Werkzeugschnittstelle und Denken; für unseren Anfrageweg nicht relevant",
@@ -33,10 +49,25 @@
    "id": "FC-002",
    "title": "Markup-ähnlicher Text in Nutzdaten wird als Struktur gelesen oder verändert",
    "sources": [
-    {"project": "ollama/ollama", "ref": "19694", "url": "https://github.com/ollama/ollama/issues/19694", "kind": "issue", "state": "siehe Behebung 19705"},
-    {"project": "ollama/ollama", "ref": "19705", "url": "https://github.com/ollama/ollama/pull/19705", "kind": "pr", "state": "Korrektur: Text in gestreamten Qwen-Aufrufen bleibt erhalten"}
+    {
+     "project": "ollama/ollama",
+     "ref": "19694",
+     "url": "https://github.com/ollama/ollama/issues/19694",
+     "kind": "issue",
+     "state": "siehe Behebung 19705"
+    },
+    {
+     "project": "ollama/ollama",
+     "ref": "19705",
+     "url": "https://github.com/ollama/ollama/pull/19705",
+     "kind": "pr",
+     "state": "Korrektur: Text in gestreamten Qwen-Aufrufen bleibt erhalten"
+    }
    ],
-   "components": ["Parser für Werkzeugaufrufe (Ollama)", "Streaming in Teilstücken"],
+   "components": [
+    "Parser für Werkzeugaufrufe (Ollama)",
+    "Streaming in Teilstücken"
+   ],
    "cause": "Ein Wert, der selbst wie Markup aussieht (zum Beispiel <Name=Wert> oder ein wörtliches Endzeichen eines Aufrufs), wird vom Parser als Struktur gelesen oder beim Zerteilen des Stroms verändert; der Wert kommt verfälscht an.",
    "impact_on_vyvy": "Übertragene Fehlerklasse: Mails, Dokumente und Notizen können solchen Text enthalten. Er muss unverändert bis zum Schreibprompt kommen, darf nie als Anweisung oder Aufruf gelten und darf in einem Routenfeld nicht zerlegt werden.",
    "affected_revisions": "Ollama-Parser für Qwen-Aufrufe vor Korrektur 19705; für Vyvy: nicht der fremde Parser, sondern unsere Datenwege",
@@ -47,7 +78,10 @@
    ],
    "criticality": "hoch",
    "upstream_fixes": [
-    {"ref": "ollama/ollama#19705", "state": "Korrektur im Projekt, Stand unseres Wegs unerheblich"}
+    {
+     "ref": "ollama/ollama#19705",
+     "state": "Korrektur im Projekt, Stand unseres Wegs unerheblich"
+    }
    ],
    "status": "Nicht betroffen (durch Test belegt)",
    "own_fix": "",
@@ -58,11 +92,32 @@
    "id": "FC-003",
    "title": "Erzwungene Werkzeugwahl lässt Text vor dem Aufruf zu und zerstört das Ergebnis",
    "sources": [
-    {"project": "ggml-org/llama.cpp", "ref": "32348", "url": "https://github.com/ggml-org/llama.cpp/issues/32348", "kind": "issue", "state": "siehe Korrekturen 33701 und 33877"},
-    {"project": "ggml-org/llama.cpp", "ref": "33701", "url": "https://github.com/ggml-org/llama.cpp/pull/33701", "kind": "pr", "state": "gemergt 04.12.2026"},
-    {"project": "ggml-org/llama.cpp", "ref": "33877", "url": "https://github.com/ggml-org/llama.cpp/pull/33877", "kind": "pr", "state": "offen"}
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "32348",
+     "url": "https://github.com/ggml-org/llama.cpp/issues/32348",
+     "kind": "issue",
+     "state": "siehe Korrekturen 33701 und 33877"
+    },
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "33701",
+     "url": "https://github.com/ggml-org/llama.cpp/pull/33701",
+     "kind": "pr",
+     "state": "gemergt 04.12.2026"
+    },
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "33877",
+     "url": "https://github.com/ggml-org/llama.cpp/pull/33877",
+     "kind": "pr",
+     "state": "offen"
+    }
    ],
-   "components": ["llama-server tool_choice=required", "Qwen3-Coder-Parser"],
+   "components": [
+    "llama-server tool_choice=required",
+    "Qwen3-Coder-Parser"
+   ],
    "cause": "Bei erzwungener Werkzeugwahl steht Text vor dem Aufruf (Einleitung); der Parser erwartet sofort den Aufruf und scheitert oder liefert Text und Aufruf vermischt.",
    "impact_on_vyvy": "Nur bei Nutzung von tool_choice; Vyvy erzwingt das Werkzeug über das Ausgabeschema, nicht über die Werkzeugschnittstelle.",
    "affected_revisions": "Fork-Stand ba8becbe8 enthält 33701 nicht (Zeilenvergleich: die hinzugefügte Zeile fehlt); Upstream-Stand 8387d233a enthält es (Vergleich, 64 Commits davor). 33877 ist offen.",
@@ -72,8 +127,16 @@
    ],
    "criticality": "niedrig",
    "upstream_fixes": [
-    {"ref": "ggml-org/llama.cpp#33701", "state": "gemergt 04.12.2026", "in_pin": false, "evidence": "Fork ba8becbe8: Zeile aus der Änderung nicht gefunden; Upstream 8387d233a: enthalten (Compare 'ahead')."},
-    {"ref": "ggml-org/llama.cpp#33877", "state": "offen"}
+    {
+     "ref": "ggml-org/llama.cpp#33701",
+     "state": "gemergt 04.12.2026",
+     "in_pin": false,
+     "evidence": "Fork ba8becbe8: Zeile aus der Änderung nicht gefunden; Upstream 8387d233a: enthalten (Compare 'ahead')."
+    },
+    {
+     "ref": "ggml-org/llama.cpp#33877",
+     "state": "offen"
+    }
    ],
    "status": "Nicht anwendbar",
    "not_applicable_reason": "Vyvy sendet kein tool_choice und keine tools; der Test fixiert die Anfrageform. Würde die Werkzeugschnittstelle später genutzt, wäre der Fork-Stand ohne 33701 betroffen und dieser Eintrag neu zu bewerten.",
@@ -85,22 +148,44 @@
    "id": "FC-004",
    "title": "Grammatik wird bei vielen optionalen Feldern zu groß, bricht oder liefert falsche Aufrufe",
    "sources": [
-    {"project": "ggml-org/llama.cpp", "ref": "28522", "url": "https://github.com/ggml-org/llama.cpp/issues/28522", "kind": "issue", "state": "geschlossen 09.09.2026"},
-    {"project": "ggml-org/llama.cpp", "ref": "28340", "url": "https://github.com/ggml-org/llama.cpp/issues/28340", "kind": "issue", "state": "geschlossen 19.10.2026"},
-    {"project": "ggml-org/llama.cpp", "ref": "20867", "url": "https://github.com/ggml-org/llama.cpp/issues/20867", "kind": "issue", "state": "geschlossen 09.04.2026"}
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "28522",
+     "url": "https://github.com/ggml-org/llama.cpp/issues/28522",
+     "kind": "issue",
+     "state": "geschlossen 09.09.2026"
+    },
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "28340",
+     "url": "https://github.com/ggml-org/llama.cpp/issues/28340",
+     "kind": "issue",
+     "state": "geschlossen 19.10.2026"
+    },
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "20867",
+     "url": "https://github.com/ggml-org/llama.cpp/issues/20867",
+     "kind": "issue",
+     "state": "geschlossen 09.04.2026"
+    }
    ],
-   "components": ["JSON-Schema-zu-Grammatik im Server", "Wiederholungsgrenze der Grammatik", "parallele Aufrufe"],
+   "components": [
+    "JSON-Schema-zu-Grammatik im Server",
+    "Wiederholungsgrenze der Grammatik",
+    "parallele Aufrufe"
+   ],
    "cause": "Ein Werkzeug mit rund fünfzig optionalen Parametern erzeugt eine sehr große Grammatik; eine Grenze für Wiederholungen und die Prüfung gültiger optionaler Felder führen zu abgelehnten, verzerrten oder hängenden Aufrufen, besonders bei mehreren Aufrufen zugleich.",
    "impact_on_vyvy": "Unser Routenschema hat neun optionale Felder und verlangt nur das Werkzeug; Notizschema drei Felder. Weit unter den berichteten Größen, aber Schemas wachsen mit neuen Werkzeugen.",
    "affected_revisions": "nicht ermittelt: die Korrekturen zu 28340 und 20867 sind noch nicht benannt und ihr Stand im Fork nicht verglichen",
-   "reproduction": "Stufe 2: Wächter für Größe und Form der Schemas. Stufe 3 (offen): Server aus dem gepinnten Fork mit Schemas von 10, 30 und 60 optionalen Feldern, je 20 Anfragen, Anteil gültigen JSON und Zeit.",
+   "reproduction": "Stufe 2: Wächter für Größe und Form der Schemas. Stufe 3: .github/workflows/grammar-limits.yml mit tools/grammar_limits.py (Schemas von 9, 30, 60, 120 optionalen Feldern, je 12 Anfragen, Anteil gültiger Antworten mit oberer Grenze, Zeit).",
    "tests": [
     "test_vyvy_failure_classes.py::test_the_output_grammars_stay_small_so_no_runtime_limit_is_reached"
    ],
    "criticality": "mittel",
    "upstream_fixes": [],
    "status": "Noch nicht geprüft",
-   "next_step": "Korrekturen zu 28340 und 20867 benennen, Stand im Fork vergleichen; Stufe-3-Messung mit wachsender Feldzahl auf dem gepinnten Server (CPU, kein Zusatzaufwand an Rechenzeit über einen Lauf); Anteil gültiger Routen aus den Alltag-Läufen auswerten.",
+   "next_step": "Korrekturen zu 28340 und 20867 benennen und ihren Stand im Fork vergleichen; Messung mit dem Lauf des Workflows grammar-limits.yml (Schemas mit 9, 30, 60 und 120 optionalen Feldern gegen den gepinnten Server, tools/grammar_limits.py) auswerten; Anteil gültiger Routen aus den Alltag-Läufen auswerten.",
    "own_fix": "",
    "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code übernommen.",
    "last_review": "2026-12-07"
@@ -109,12 +194,39 @@
    "id": "FC-005",
    "title": "Abweichende Wiedergabe früherer Antworten macht den Prompt-Cache ungültig (Hybridmodelle verarbeiten alles neu)",
    "sources": [
-    {"project": "ggml-org/llama.cpp", "ref": "30357", "url": "https://github.com/ggml-org/llama.cpp/issues/30357", "kind": "issue", "state": "siehe Korrektur 30557"},
-    {"project": "ggml-org/llama.cpp", "ref": "30557", "url": "https://github.com/ggml-org/llama.cpp/pull/30557", "kind": "pr", "state": "gemergt 28.10.2026"},
-    {"project": "ggml-org/llama.cpp", "ref": "21903", "url": "https://github.com/ggml-org/llama.cpp/issues/21903", "kind": "issue", "state": "Dublette von 32316"},
-    {"project": "ggml-org/llama.cpp", "ref": "32316", "url": "https://github.com/ggml-org/llama.cpp/issues/32316", "kind": "issue", "state": "siehe Ticket 38"}
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "30357",
+     "url": "https://github.com/ggml-org/llama.cpp/issues/30357",
+     "kind": "issue",
+     "state": "siehe Korrektur 30557"
+    },
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "30557",
+     "url": "https://github.com/ggml-org/llama.cpp/pull/30557",
+     "kind": "pr",
+     "state": "gemergt 28.10.2026"
+    },
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "21903",
+     "url": "https://github.com/ggml-org/llama.cpp/issues/21903",
+     "kind": "issue",
+     "state": "Dublette von 32316"
+    },
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "32316",
+     "url": "https://github.com/ggml-org/llama.cpp/issues/32316",
+     "kind": "issue",
+     "state": "siehe Ticket 38"
+    }
    ],
-   "components": ["Chat-Vorlage bei Rückgabe früherer Assistentenrunden", "Prompt-Cache und Prüfpunkte bei Gated-DeltaNet"],
+   "components": [
+    "Chat-Vorlage bei Rückgabe früherer Assistentenrunden",
+    "Prompt-Cache und Prüfpunkte bei Gated-DeltaNet"
+   ],
    "cause": "Gibt ein Client eine frühere Antwort zurück, rendert die Vorlage Denk- und Textteil (Leerraum, Trennzeichen) anders als beim Erzeugen; das Präfix weicht ab, und ein Hybridmodell kann den rekurrenten Zustand nicht teilweise zurücknehmen und verarbeitet alles neu.",
    "impact_on_vyvy": "Würde bei jeder Folgefrage mit zurückgegebener Assistentenrunde Zeit kosten (gemessen bis zu 100 s je Folge auf kleiner CPU). Vyvy sendet nur eine frische Runde (System, Nutzer); Gespräche hält die Engine als Routenverlauf, nicht das Modell.",
    "affected_revisions": "Fork ba8becbe8: Korrektur 30557 nicht enthalten (Zeilenvergleich: keine der hinzugefügten Zeilen gefunden, Vergleich 'diverged'); Upstream 8387d233a: enthalten.",
@@ -125,7 +237,12 @@
    ],
    "criticality": "hoch",
    "upstream_fixes": [
-    {"ref": "ggml-org/llama.cpp#30557", "state": "gemergt 28.10.2026", "in_pin": false, "evidence": "Fork ba8becbe8: Compare 'diverged', 0 von 15 hinzugefügten Zeilen in vier Dateien gefunden; Upstream 8387d233a: enthalten (Compare 'ahead')."}
+    {
+     "ref": "ggml-org/llama.cpp#30557",
+     "state": "gemergt 28.10.2026",
+     "in_pin": false,
+     "evidence": "Fork ba8becbe8: Compare 'diverged', 0 von 15 hinzugefügten Zeilen in vier Dateien gefunden; Upstream 8387d233a: enthalten (Compare 'ahead')."
+    }
    ],
    "status": "Nicht betroffen (durch Test belegt)",
    "own_fix": "",
@@ -136,10 +253,24 @@
    "id": "FC-006",
    "title": "Optionale Parameter werden bei langem Kontext vertauscht oder verschluckt",
    "sources": [
-    {"project": "ggml-org/llama.cpp", "ref": "20164", "url": "https://github.com/ggml-org/llama.cpp/issues/20164", "kind": "issue", "state": "siehe Korrektur 20171"},
-    {"project": "ggml-org/llama.cpp", "ref": "20171", "url": "https://github.com/ggml-org/llama.cpp/pull/20171", "kind": "pr", "state": "gemergt 06.03.2026"}
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "20164",
+     "url": "https://github.com/ggml-org/llama.cpp/issues/20164",
+     "kind": "issue",
+     "state": "siehe Korrektur 20171"
+    },
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "20171",
+     "url": "https://github.com/ggml-org/llama.cpp/pull/20171",
+     "kind": "pr",
+     "state": "gemergt 06.03.2026"
+    }
    ],
-   "components": ["Auto-Parser des Servers (Reihenfolge optionaler Argumente)"],
+   "components": [
+    "Auto-Parser des Servers (Reihenfolge optionaler Argumente)"
+   ],
    "cause": "Das Modell gibt optionale Argumente in anderer Reihenfolge aus als im Schema; der Parser ohne Umsortierung lehnt den Aufruf ab oder ordnet Werte falsch zu.",
    "impact_on_vyvy": "Betrifft nur den Server-Parser für Werkzeugaufrufe, den Vyvy nicht nutzt (siehe FC-001). Das Routenschema ist ein JSON-Objekt, dessen Schlüsselreihenfolge keine Rolle spielt.",
    "affected_revisions": "vor 06.03.2026; Fork ba8becbe8 und Upstream 8387d233a enthalten die Korrektur",
@@ -147,7 +278,12 @@
    "tests": [],
    "criticality": "niedrig",
    "upstream_fixes": [
-    {"ref": "ggml-org/llama.cpp#20171", "state": "gemergt 06.03.2026", "in_pin": true, "evidence": "Compare-Schnittstelle: Fork- und Upstream-Stand beide 'ahead' des Merge-Commits; Zeilenvergleich im Fork: 5 von 6 hinzugefügten Zeilen vorhanden."}
+    {
+     "ref": "ggml-org/llama.cpp#20171",
+     "state": "gemergt 06.03.2026",
+     "in_pin": true,
+     "evidence": "Compare-Schnittstelle: Fork- und Upstream-Stand beide 'ahead' des Merge-Commits; Zeilenvergleich im Fork: 5 von 6 hinzugefügten Zeilen vorhanden."
+    }
    ],
    "status": "Bereits korrigiert",
    "own_fix": "",
