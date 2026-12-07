@@ -1,7 +1,9 @@
 name: Speculative decoding bench
 
-# Qwen3.5-4B Q4_K_M with and without a Qwen3.5-0.8B draft model, same prompts, greedy, one server at a time on the same machine (llama-server of the pinned PrismML fork).
-# Counted: emitted tokens only. Reported: speed ratio, draft acceptance, whether the answers are identical, wall time. A GitHub runner is a research reference.
+# Qwen3.5-4B Q4_K_M with and without speculation, same prompts, greedy, one server at a time on the same machine (llama-server of the pinned PrismML fork). Variants: a Qwen3.5-0.8B
+# draft model (draft-simple, several draft lengths), the n-gram pool (ngram-mod, no second model) and, for the MTP effect, the Ternary Bonsai 2 4B file that ships MTP heads against its
+# own baseline (the standard Qwen3.5-4B GGUF has no MTP heads). The server default is NO speculation: every variant sets --spec-type explicitly (the first attempt did not, and measured nothing).
+# Counted: emitted tokens only. Reported: speed ratio, draft acceptance, identical answers, wall time. A GitHub runner is a research reference.
 on:
   workflow_dispatch:
     inputs:
@@ -19,7 +21,7 @@ permissions:
 jobs:
   spec:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 170
     env:
       DRAFTS: ${{ inputs.draft_max }}
     steps:
@@ -38,56 +40,25 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
           cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF
           cmake --build build -j4 --target llama-server
-      - name: Target and draft model at their current pinned commits (SHA-256 checked)
+      - name: Models at their current pinned commits (SHA-256 checked)
         run: |
           set -euo pipefail
           [[ "$DRAFTS" =~ ^[0-9,]+$ ]] || exit 2
-          for spec in "unsloth/Qwen3.5-4B-GGUF:Qwen3.5-4B-Q4_K_M.gguf:target" "unsloth/Qwen3.5-0.8B-GGUF:Qwen3.5-0.8B-Q4_K_M.gguf:draft"; do
+          for spec in "unsloth/Qwen3.5-4B-GGUF:Qwen3.5-4B-Q4_K_M.gguf:target" "unsloth/Qwen3.5-0.8B-GGUF:Qwen3.5-0.8B-Q4_K_M.gguf:draft" "prism-ml/Ternary-Bonsai-2-4B-gguf:Ternary-Bonsai-2-4B-PQ2_0-MTP-Q8_0.gguf:mtp"; do
             repo=${spec%%:*}; rest=${spec#*:}; file=${rest%%:*}; dir=${rest##*:}
             rev=$(python -c "import json,urllib.request,sys; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/'+sys.argv[1]))['sha'])" "$repo")
             echo "$repo@$rev $file" | tee -a "$GITHUB_STEP_SUMMARY"
             python tools/hf_fetch_pinned.py --repo "$repo" --revision "$rev" --pattern "$file" --out "$dir" --max-bytes 4000000000 --verify-sha --workers 1 | tail -1 | cut -c1-100
           done
-      - name: Baseline server, then each draft length
-        run: |
-          set -euo pipefail
-          lscpu | grep -E "Model name" | tee -a "$GITHUB_STEP_SUMMARY"
-          wait_for() { for i in $(seq 1 120); do curl -sf "http://127.0.0.1:$1/health" >/dev/null && return 0; sleep 3; done; return 1; }
-          ./build/bin/llama-server -m target/Qwen3.5-4B-Q4_K_M.gguf -c 2048 -t 4 --host 127.0.0.1 --port 8080 --no-warmup > base.log 2>&1 &
-          bp=$!; wait_for 8080
-          python - <<'PY'
-          import sys, json
-          sys.path.insert(0, "tools")
-          import spec_bench as sb
-          rows = [sb.ask("http://127.0.0.1:8080", q, 128) for q in sb.PROMPTS]
-          json.dump(rows, open("rows-base.json", "w"))
-          print(json.dumps(sb.summarize(rows)))
-          PY
-          kill $bp; wait $bp 2>/dev/null || true
-          for d in ${DRAFTS//,/ }; do
-            ./build/bin/llama-server -m target/Qwen3.5-4B-Q4_K_M.gguf -md draft/Qwen3.5-0.8B-Q4_K_M.gguf --spec-draft-n-max "$d" -c 2048 -t 4 --host 127.0.0.1 --port 8081 --no-warmup > "spec-$d.log" 2>&1 &
-            sp=$!; wait_for 8081
-            DRAFT_MAX=$d python - <<'PY'
-          import sys, json, os
-          sys.path.insert(0, "tools")
-          import spec_bench as sb
-          base = json.load(open("rows-base.json"))
-          rows = [sb.ask("http://127.0.0.1:8081", q, 128) for q in sb.PROMPTS]
-          res = sb.compare(base, rows)
-          res["draft_max"] = int(os.environ["DRAFT_MAX"])
-          json.dump(res, open(f"spec-result-{os.environ['DRAFT_MAX']}.json", "w"), ensure_ascii=False, indent=1)
-          print(json.dumps({k: v for k, v in res.items() if k != "differences"}, ensure_ascii=False))
-          PY
-            kill $sp; wait $sp 2>/dev/null || true
-          done | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Measure every variant against its own baseline
+        run: python tools/spec_matrix.py --target target/Qwen3.5-4B-Q4_K_M.gguf --draft draft/Qwen3.5-0.8B-Q4_K_M.gguf --mtp mtp/Ternary-Bonsai-2-4B-PQ2_0-MTP-Q8_0.gguf --drafts "$DRAFTS" --server build/bin/llama-server | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: spec-bench
           path: |
             spec-result-*.json
-            rows-base.json
-            base.log
-            spec-*.log
+            rows-*.json
+            server-*.log
           retention-days: 30
           if-no-files-found: ignore
