@@ -1,0 +1,40 @@
+{
+ "model": "Ternary-Bonsai-2-4B-PQ2_0.gguf",
+ "file_gb": 1.146,
+ "threads": 4,
+ "chars": 7994,
+ "params": 4205751296,
+ "bench": {
+  "pp128": 27.92,
+  "tg32": 7.09
+ },
+ "effective_bits_per_weight": 2.181,
+ "rss_after_bench_gb": 1.25,
+ "perplexity": 13.0186,
+ "tokens_in_text": 1884,
+ "chars_per_token": 4.243,
+ "bits_per_char": 0.8726,
+ "perplexity_seconds": 77.9,
+ "rss_after_perplexity_gb": 2.69,
+ "answers": [
+  {
+   "prompt": "Frage: Was ist eine Kündigungsfrist in einem Mietvertrag?",
+   "text": "<think>\n\n</think>\n\nEine Kündigungsfrist ist die Zeitdauer, die ein Mieter oder ein Vermieter nach der Einreichung der Kündigungserklärung vorliegen muss, bevor der Vertrag tatsächlich beendet wird.\n\nIm Mietvertrag sind die K\n> EOF by user\n\n\n\n0.00.000.729 I llama_completion: llama backend init\n0.00.001.389 I llama_completion: load the model and apply lora adapter, if any\n0.05.055.884 I cmn         ",
+   "german_function_words": 4,
+   "seconds": 14.6
+  },
+  {
+   "prompt": "Frage: Nenne drei Pflichtangaben einer Rechnung nach deutschem Recht.",
+   "text": "<think>\n\n</think>\n\nNach deutschem Recht (BGB und Steuerrecht) sind folgende drei Pflichtangaben auf einer Rechnung zwingend erforderlich:\n\n1.  **Name und Anschrift des Verfassers** (Unternehmersbezeichnung\n> EOF by user\n\n\n\n0.00.000.734 I llama_completion: llama backend init\n0.00.001.425 I llama_completion: load the model and apply lora adapter, if any\n0.05.079.024 I cmn          init: llama thread",
+   "german_function_words": 1,
+   "seconds": 14.2
+  },
+  {
+   "prompt": "Satz:",
+   "text": "<think>\n\n</think>\n\nGerne bestätige ich Ihren Termin am Montag um 10 Uhr.\n\n> EOF by user\n\n\n\n0.00.000.736 I llama_completion: llama backend init\n0.00.001.437 I llama_completion: load the model and apply lora adapter, if any\n0.05.078.240 I cmn          init: llama threadpool init, n_threads = 4\n0.05.555.845 I llama_completion: chat template is available, enabling conversation mode (disable it with -n",
+   "german_function_words": 0,
+   "seconds": 9.9
+  }
+ ],
+ "rss_peak_gb": 9.25
+}

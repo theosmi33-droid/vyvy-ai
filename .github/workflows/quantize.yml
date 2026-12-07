@@ -1,0 +1,115 @@
+name: Quantize Qwen3.5-4B (own pipeline)
+
+# Reproducible quantisation from the ORIGINAL higher-precision weights (not from an already quantised file): Hugging Face original at a pinned commit (SHA-256 checked)
+# -> GGUF F16 (converter of the pinned llama.cpp fork) -> Q8_0 -> German importance matrix (calibration articles disjoint from the evaluation articles) -> the variants.
+# Every variant is measured on the same German text and the same machine (bits per character, speed, samples); manifest with hashes and effective bits per weight.
+# Cloud runner only. Nothing here is released; the weights are stored privately afterwards by model-store.yml (artifact -> private Kaggle dataset -> fetched again and verified).
+on:
+  workflow_dispatch:
+    inputs:
+      variants:
+        description: "Quantisation types (comma separated; those the architecture does not support fail and are reported)"
+        type: string
+        default: "Q4_K_M,Q3_K_M,IQ3_XXS,IQ2_XS,Q2_K"
+      imatrix_chunks:
+        description: "Chunks of 512 tokens for the importance matrix"
+        type: string
+        default: "100"
+      fork_commit:
+        description: "PrismML-Eng/llama.cpp commit (converter and tools)"
+        type: string
+        default: "ba8becbe83fc7026ead9775f9f9696b576f64417"
+
+permissions:
+  contents: read
+
+jobs:
+  quantize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      VARIANTS: ${{ inputs.variants }}
+      CHUNKS: ${{ inputs.imatrix_chunks }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: PrismML-Eng/llama.cpp
+          ref: ${{ inputs.fork_commit }}
+          path: llama
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Free disk, tools
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android
+          df -h / | tail -1 | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF
+          cmake --build build -j4 --target llama-quantize llama-imatrix llama-perplexity llama-bench llama-tokenize llama-completion
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -q -r llama/requirements/requirements-convert_hf_to_gguf.txt numpy
+      - name: Original weights at the pinned commit (SHA-256 checked) and the German texts
+        run: |
+          set -euo pipefail
+          [[ "$VARIANTS" =~ ^[A-Za-z0-9_,]+$ && "$CHUNKS" =~ ^[0-9]+$ ]] || exit 2
+          rev=$(python -c "import json,urllib.request; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/Qwen/Qwen3.5-4B'))['sha'])")
+          echo "$rev" > revision.txt
+          echo "source Qwen/Qwen3.5-4B@$rev" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/hf_fetch_pinned.py --repo Qwen/Qwen3.5-4B --revision "$rev" --pattern '*.safetensors' --pattern '*.json' --pattern '*.txt' --pattern '*.jinja' --pattern 'tokenizer*' \
+            --out orig --max-bytes 12000000000 --verify-sha --workers 2 | tail -2 | cut -c1-200
+          python research/qwen4/fetch_german_texts.py --out texts.json --quant-calibration calib.txt
+          python -c "
+          import json
+          t = json.load(open('texts.json'))['evaluation'][:3]
+          open('eval.txt', 'w', encoding='utf-8').write('\n\n'.join(x[:3000] for x in t))
+          "
+      - name: Convert to GGUF F16, Q8_0 for the importance matrix
+        run: |
+          set -euo pipefail
+          python llama/convert_hf_to_gguf.py orig --outtype f16 --outfile model-f16.gguf 2>&1 | tail -3
+          ./build/bin/llama-quantize model-f16.gguf model-q8_0.gguf Q8_0 2>&1 | tail -2
+          ls -la *.gguf | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: German importance matrix
+        run: |
+          set -euo pipefail
+          ./build/bin/llama-imatrix -m model-q8_0.gguf -f calib.txt -o imatrix-de.gguf -c 512 --chunks "$CHUNKS" -t 4 2>&1 | tail -4
+          ls -la imatrix-de.gguf | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Quantise every variant (with the German matrix; Q4_K_M also without it) and measure each on the same text
+        run: |
+          set -uo pipefail
+          mkdir -p out results
+          python -c "
+          import subprocess,re
+          out=subprocess.run(['./build/bin/llama-bench','-m','model-q8_0.gguf','-p','1','-n','1','-r','1','-o','json'],capture_output=True,text=True).stdout
+          import json; print(json.loads(out[out.index('['):out.rindex(']')+1])[0]['model_n_params'])
+          " > params.txt
+          ./build/bin/llama-quantize model-f16.gguf out/qwen3.5-4b-Q4_K_M-noimatrix.gguf Q4_K_M > /dev/null 2>&1 || echo "Q4_K_M without matrix failed"
+          for v in ${VARIANTS//,/ }; do
+            if ./build/bin/llama-quantize --imatrix imatrix-de.gguf model-f16.gguf "out/qwen3.5-4b-$v-imatrix-de.gguf" "$v" > "quant-$v.log" 2>&1; then echo "$v ok"; else echo "$v FAILED: $(tail -2 quant-$v.log | tr '\n' ' ')"; rm -f "out/qwen3.5-4b-$v-imatrix-de.gguf"; fi
+          done | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in out/*.gguf; do
+            n=$(basename "$f" .gguf)
+            python tools/llama_bench_de.py --bin build/bin --model "$f" --text eval.txt --out "results/result-$n.json" --threads 4 || echo "$n measurement failed"
+          done 2>&1 | grep -v "^\[" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/quant_manifest.py out/*.gguf --out out/manifest.json --source-repo Qwen/Qwen3.5-4B --source-revision "$(cat revision.txt)" --fork-commit "${{ inputs.fork_commit }}" --calibration calib.txt --params "$(cat params.txt)"
+          cp imatrix-de.gguf out/
+          du -sh out | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: quant-ggufs
+          path: out
+          retention-days: 30
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: quant-results
+          path: |
+            results
+            revision.txt
+            quant-*.log
+          retention-days: 30
+          if-no-files-found: ignore
