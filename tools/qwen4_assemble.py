@@ -64,6 +64,7 @@ def coverage(index_map: dict[str, str], shards: list[dict], parts_root: Path) ->
 
 def tensors_of(parts_root: Path, kept: dict[str, list[int]], keep_experts: int, drop_ple: bool):
     """Yield (new name, dtype, shape, raw bytes, source shard, source name) for the reduced model."""
+    seen: dict[str, str] = {}
     for f in sorted(parts_root.glob("**/*.safetensors")):
         header, base = ing.read_header(f)
         header.pop("__metadata__", None)
@@ -79,6 +80,12 @@ def tensors_of(parts_root: Path, kept: dict[str, list[int]], keep_experts: int, 
                 raw, shape = np.ascontiguousarray(arr).tobytes(), list(arr.shape)
             elif m and shape[0] != keep_experts:
                 raise ValueError(f"{name}: {shape[0]} experts in the part file, expected {keep_experts}")
+            digest = hashlib.sha256(raw).hexdigest()
+            if name in seen:  # the joint repair run recomputes layers of its neighbour shards: identical bytes are taken once, different bytes are an error
+                if seen[name] != digest:
+                    raise ValueError(f"{name}: two parts hold different bytes")
+                continue
+            seen[name] = digest
             yield rename(name), meta["dtype"], shape, raw, src, name
 
 

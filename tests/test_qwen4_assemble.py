@@ -64,3 +64,15 @@ def test_router_rows_are_the_kept_experts(tmp_path):
     h, base = ing.read_header(next(parts.glob("*.backbone.safetensors")))
     src = np.frombuffer(bytes(ing.read_raw(next(parts.glob("*.backbone.safetensors")), base, h[P + "mlp.gate.weight"])), dtype=np.uint16).reshape(8, 4)
     assert full == np.ascontiguousarray(src[kept["0"]]).tobytes()
+
+
+def test_identical_duplicate_tensors_from_a_repair_part_are_taken_once(tmp_path):
+    parts, _, _ = build(tmp_path)
+    shards, kept = a.load_manifests(parts)
+    before = [n for n, *_ in a.tensors_of(parts, kept, 3, True)]
+    h, base = ing.read_header(next(parts.glob("*.experts.safetensors")))
+    src = next(parts.glob("*.experts.safetensors"))
+    t = {k: (m["dtype"], m["shape"], bytes(ing.read_raw(src, base, m))) for k, m in h.items()}
+    ing.write_safetensors(parts / "joint-x.experts.safetensors", t)
+    after = [n for n, *_ in a.tensors_of(parts, kept, 3, True)]
+    assert sorted(after) == sorted(before) and len(after) == len(set(after))
