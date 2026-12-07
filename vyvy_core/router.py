@@ -20,10 +20,11 @@ from . import verify as V
 from .auth import Identity, Ledger, Policy, canonical
 from .data import PartnerData
 from .llm import Chat
+from .semantics import entity_check
 
 ARG_FIELDS = ["date", "period", "mail_id", "doc_id", "query", "sheet_id", "column", "project_id", "text"]
 ROUTE_SCHEMA = {"type": "object", "properties": {"tool": {"type": "string", "enum": [*T.TOOLS, "none"]}, **{k: {"type": ["string", "null"]} for k in ARG_FIELDS}},
-                "required": ["tool", *ARG_FIELDS], "additionalProperties": False}
+                "required": ["tool"], "additionalProperties": False}  # only the tool is required: fewer generated tokens (null fields cost about 60 % of the route output)
 NOTE_SCHEMA = {"type": "object", "properties": {"title": {"type": "string"}, "due": {"type": ["string", "null"]}, "person": {"type": ["string", "null"]}},
                "required": ["title", "due", "person"], "additionalProperties": False}
 ROUTE_PROMPT = """Du wählst für eine deutsche Büroanfrage genau ein Werkzeug. Du rechnest nichts und beantwortest nichts selbst.
@@ -109,6 +110,10 @@ class Assistant:
         if tool not in T.TOOLS:
             return Answer("abstained", "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.", trace=trace, completion_tokens=used)
         args = {k: route.get(k) for k in ARG_FIELDS if route.get(k) is not None}
+        sem = entity_check(utterance, args, catalog)
+        trace["semantic_check"] = sem.reason or "ok"
+        if not sem.ok:
+            return Answer("abstained", sem.question, trace=trace, completion_tokens=used)
         objects = {typ: args[arg] for arg, typ in T.OBJECT_ARGS.get(tool, {}).items() if arg in args}
         decision = self.policy.authorize(who, T.READ_ACTIONS[tool], args, objects)
         trace["authorization"] = decision.reason

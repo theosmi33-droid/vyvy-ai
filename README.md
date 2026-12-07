@@ -66,8 +66,9 @@ Alle Werte stammen von GitHub-Läufern mit 4 Threads. Sie sind Forschungsreferen
 
 | Messung | Ergebnis | Beleg |
 |---|---|---|
-| Zehn Büroaufgaben, erster Lauf mit Qwen3.5-4B Q4_K_M | 52 von 60 Versuchen richtig, 0 kritische Fehler beobachtet, obere Grenze der Fehlerrate 22 % (kleine Stichprobe) | Workflow-Lauf 47799951683 |
-| Ursachen der acht Fehlversuche | Werkzeugargument (Umlaute in der Suche), Werkzeugauswahl, Prüfregel; behoben | `research/DECISIONS.md` |
+| Zehn Büroaufgaben, Entwicklungssatz, Qwen3.5-4B Q4_K_M allein (zweiter Lauf, nach Korrektur der Fristen) | 100 von 100 Versuchen richtig, 0 kritische Fehler beobachtet, obere Grenze der Fehlerrate 2,6 %; erster Lauf zuvor 97 von 100 | Workflow-Läufe 47806875171, 47802294457 |
+| Derselbe Satz mit Qwen3.5-2B als Werkzeugwähler | 70 von 100: fällt durch, bleibt aus dem Produkt | Lauf 47806882793 |
+| Antwortzeit auf dem Läufer (Entwicklungssatz) | deterministische Aufgaben P50 7 s, geschriebene Antworten P50 17 s: weit über dem Ziel, in Arbeit | `research/results/bench-de/` |
 | Deutsche Sprachmodellierung, Bits je Zeichen, gleicher Text | Qwen3.5 9B 0,545; Qwen3.5 4B 0,604; Granite 4.0 H Tiny 0,639; Ling 3.0 Tiny 0,786 (alle Q4_K_M) | `research/results/bench-de/` |
 | Erzeugung, Qwen3.5-4B Q4_K_M | 11 Token/s auf dem Läufer, Ziel 30 Token/s noch nicht erreicht | `research/results/bench-de/` |
 | Ternäres Bonsai 2 4B gegen seine eigene Basis | 0,872 gegen 0,604 Bits je Zeichen: etwa 44 % schlechter | `research/DECISIONS.md` |
@@ -75,6 +76,10 @@ Alle Werte stammen von GitHub-Läufern mit 4 Threads. Sie sind Forschungsreferen
 ## Stand der Freigabe
 
 Interner Release Candidate: 31.12.2026. Auslieferungsziel: Q1 2027, spätestens 31.03.2027, nur nach bestandener Abnahme. Offen und für eine Freigabe zwingend: Abnahme beider Klassen auf repräsentativer Zielhardware, 30 Token/s ausgegebene Modell-Token, Audio-, Vision- und Websuche-Abnahmen, Installations-, Update- und Rückwegtest. Die Produktfreigabe liegt beim Eigentümer des Projekts.
+
+## Für alle, die weiterarbeiten
+
+Ziel, Entscheidungen, Qualitätstore, Stand und nächste Schritte stehen in [docs/EXECUTOR_HANDOVER.md](docs/EXECUTOR_HANDOVER.md). Es ist die gemeinsame Wahrheit; bitte zuerst lesen.
 
 ## Repository
 

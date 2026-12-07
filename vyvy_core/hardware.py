@@ -134,3 +134,18 @@ def decide(host: Host, profiles: dict[str, Profile], profile_key: str, pkg: Pack
                        f"reserve for system, database and partner application, the package needs {pkg.total() / GB:.1f} GB")
     offers = sorted((p.key for p in profiles.values() if p.released and p.ai_budget_bytes < prof.ai_budget_bytes and p.key != profile_key), key=lambda k: -profiles[k].ai_budget_bytes)
     return {"accepted": not reasons, "reasons": reasons, "report": rep, "offer_released_smaller_profiles": offers if reasons else [], "silent_downgrade": False}
+
+
+def context_sweep(profile: Profile, base: Package, contexts: tuple[int, ...] = (4096, 8192, 16384, 32768, 65536), measured_total: dict[int, int] | None = None) -> list[dict]:
+    """The whole AI memory at each context size against the profile budget. A value from a measurement (peak memory of the process at that fill level) is marked 'measured', a value
+    computed from the per-token cache size is marked 'computed': computed values never stand in for a measurement in a release report."""
+    rows = []
+    for c in contexts:
+        pkg = Package(base.name, base.weights, base.kv_cache_per_token, c, base.inference_buffers, base.file_cache, base.draft_model, dict(base.components), base.concurrent_users)
+        if measured_total and c in measured_total:
+            total, src = measured_total[c], "measured"
+        else:
+            total, src = pkg.total(), "computed"
+        rows.append({"context_tokens": c, "total_gb": round(total / GB, 3), "budget_gb": profile.ai_budget_bytes / GB, "fits": total <= profile.ai_budget_bytes, "source": src,
+                     "free_gb": round((profile.ai_budget_bytes - total) / GB, 3)})
+    return rows

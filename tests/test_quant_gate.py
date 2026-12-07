@@ -12,6 +12,9 @@ Mean PPL(Q)/PPL(base)         :   1.015432 ±   0.001
 ====== KL divergence statistics ======
 Mean    KLD:   0.012345 ±   0.000100
 Maximum KLD:   4.100000
+99.9%   KLD:   1.200000
+99.0%   KLD:   0.150000
+95.0%   KLD:   0.040000
 ====== Token probability statistics ======
 Mean    Δp: -0.012 ± 0.003 %
 RMS Δp    :  3.456 ± 0.090 %
@@ -31,3 +34,12 @@ def test_parse_and_verdicts():
 def test_missing_values_are_not_guessed():
     assert g.verdict({"mean_kld": None, "same_top": 0.99}, 0.6, 0.6)["verdict"] == "not_assessable"
     assert g.verdict(g.parse_kld(LOG))["verdict"] == "not_assessable"  # no bits-per-character values given
+
+
+def test_a_good_average_cannot_hide_severe_single_errors():
+    k = g.parse_kld(LOG)
+    assert k["p99_kld"] == 0.15 and k["p95_kld"] == 0.04 and g.verdict(k, 0.605, 0.6)["verdict"] == "safe"
+    heavy = g.verdict({**k, "p99_kld": 0.9}, 0.605, 0.6)  # mean and top-token are fine, one in a hundred positions is badly wrong
+    assert heavy["verdict"] == "rejected" and heavy["values"]["p99_kld"] == 0.9
+    assert g.verdict({**k, "p95_kld": 0.1}, 0.605, 0.6)["verdict"] == "usable"
+    assert g.verdict({**k, "p99_kld": None}, 0.605, 0.6)["verdict"] == "not_assessable"

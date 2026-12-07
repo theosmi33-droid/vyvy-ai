@@ -1,0 +1,39 @@
+{
+ "model": "Qwen3.5-4B-Q4_K_M.gguf",
+ "file_gb": 2.741,
+ "threads": 4,
+ "chars": 7994,
+ "params": 4205751296,
+ "bench": {
+  "pp128": 37.41,
+  "tg32": 8.93
+ },
+ "effective_bits_per_weight": 5.214,
+ "rss_after_bench_gb": 2.73,
+ "perplexity": null,
+ "tokens_in_text": 4,
+ "perplexity_log_tail": "0.55 minutes\n\nllama_print_timings:        load time =     320.86 ms\nllama_print_timings:      sample time =       0.00 ms /     1 runs   (    0.00 ms per token,      inf tokens per second)\nllama_print_timings: prompt eval time =   45290.12 ms /  1536 tokens (   29.49 ms per token,    33.91 tokens per second)\nllama_print_timings:        eval time =       0.00 ms /     1 runs   (    0.00 ms per token,      inf tokens per second)\nllama_print_timings:       total time =   45591.87 ms /  1537 tokens\n",
+ "perplexity_seconds": 46.4,
+ "rss_after_perplexity_gb": 3.86,
+ "answers": [
+  {
+   "prompt": "Frage: Was ist eine Kündigungsfrist in einem Mietvertrag?",
+   "text": "usage: build/bin/llama-cli [options]\n\ngeneral:\n\n  -h,    --help, --usage          print usage and exit\n         --version                show version and build info\n  -v,    --verbose                print verbose information\n         --minilog                print important information\n         --verbosity N            set specific verbosity level (default: 0)\n         --verbose-prompt         pri",
+   "german_function_words": 0,
+   "seconds": 0.0
+  },
+  {
+   "prompt": "Frage: Nenne drei Pflichtangaben einer Rechnung nach deutschem Recht.",
+   "text": "usage: build/bin/llama-cli [options]\n\ngeneral:\n\n  -h,    --help, --usage          print usage and exit\n         --version                show version and build info\n  -v,    --verbose                print verbose information\n         --minilog                print important information\n         --verbosity N            set specific verbosity level (default: 0)\n         --verbose-prompt         pri",
+   "german_function_words": 0,
+   "seconds": 0.0
+  },
+  {
+   "prompt": "Satz:",
+   "text": "usage: build/bin/llama-cli [options]\n\ngeneral:\n\n  -h,    --help, --usage          print usage and exit\n         --version                show version and build info\n  -v,    --verbose                print verbose information\n         --minilog                print important information\n         --verbosity N            set specific verbosity level (default: 0)\n         --verbose-prompt         pri",
+   "german_function_words": 0,
+   "seconds": 0.0
+  }
+ ],
+ "rss_peak_gb": 3.86
+}

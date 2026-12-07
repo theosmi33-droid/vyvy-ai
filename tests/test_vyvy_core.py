@@ -224,3 +224,86 @@ def test_backends_are_offered_only_when_their_requirements_are_known_and_experim
     assert any("below" in r for r in bk.offered(mac, prof["edge-4gb"])["strata"]["reasons"])
     assert bk.automatic_choice(gpu_pc, prof["professional-8gb"]) == "llama.cpp"
     assert all(len(b.pinned) == 40 and b.licence == "MIT" for b in bk.BACKENDS.values())
+
+
+def test_trials_carry_semantic_route_checks_and_the_report_is_by_category():
+    from vyvy_core import quality
+    res = acc.run(Scripted(oracle), repeat=3)
+    assert all("tool_ok" in x and "args_ok" in x for t in res.values() for x in t)
+    assert all(x["tool_ok"] and x["args_ok"] for t in res.values() for x in t)
+    rep = quality.summarize(res, limit_upper=0.5)
+    assert set(rep["categories"]) == {"exact_data", "writing", "documents", "actions", "analysis", "abstention"} and rep["clean"] and rep["worst_category"]
+    wrong = {"A04": [{"ok": True, "answered": True, "tool_ok": True, "args_ok": False, "fidelity": {"numbers": True, "dates": True, "names": False}}] * 5}
+    assert not quality.summarize(wrong, limit_upper=0.9)["clean"]  # an invented name in an otherwise 'correct' answer
+
+
+def test_name_fidelity_catches_an_invented_person():
+    from vyvy_core import quality
+    assert quality.name_fidelity("Sehr geehrter Herr Weber, danke.", acc.MAIL, "Antwort an Herrn Weber")["ok"]
+    r = quality.name_fidelity("Sehr geehrter Herr Müller, danke.", acc.MAIL, "Antwort an Herrn Weber")
+    assert not r["ok"] and r["invented"] == ["müller"]
+
+
+def test_entity_check_catches_the_wrong_or_missing_customer_object():
+    from vyvy_core.semantics import entity_check
+    cat = {"mails": {"m1": "E-Mail von Peter Weber: Anfrage", "m2": "E-Mail von Anna Müller: Reklamation"}, "projects": {"p1": "Projekt Neubau Weber"}}
+    assert entity_check("Fasse die Mail von Herrn Weber zusammen", {"mail_id": "m1"}, cat).ok
+    wrong = entity_check("Fasse die Mail von Frau Müller zusammen", {"mail_id": "m1"}, cat)  # schema-valid, wrong object
+    assert not wrong.ok and "Müller" in wrong.question
+    missing = entity_check("Fasse die Mail von Herrn Lehmann zusammen", {"mail_id": "m1"}, cat)
+    assert not missing.ok and "Lehmann" in missing.question
+    assert entity_check("Was fehlt im Projekt?", {"project_id": "p1"}, cat).ok and entity_check("Termine morgen", {}, cat).ok
+
+
+def test_router_asks_instead_of_using_a_neighbouring_object():
+    def pick_m1(messages, schema):
+        if schema is ROUTE_SCHEMA:
+            return json.dumps({k: None for k in ROUTE_SCHEMA["properties"]} | {"tool": "mail_summary", "mail_id": "m1"})
+        return "x"
+    a, _ = make(Scripted(pick_m1))
+    cat = {**acc.CATALOG, "mails": {**acc.CATALOG["mails"], "m3": "E-Mail von Anna Müller: Reklamation"}}
+    ans = a.ask(acc.ANNA, "Fasse die Mail von Frau Müller zusammen", cat)
+    assert ans.status == "abstained" and "Meinen Sie" in ans.text and ans.trace["semantic_check"] != "ok"
+
+
+def test_canary_passes_a_correct_router_fails_a_damaged_one_and_fallback_respects_release_and_budget():
+    from vyvy_core import canary as cn
+    good = Scripted(lambda m, s: json.dumps({k: None for k in ROUTE_SCHEMA["properties"]} | next({"tool": t, **a} for u, t, a in cn.CANARY if u == m[-1]["content"])))
+    assert cn.run_canary(good).passed
+    damaged = Scripted(lambda m, s: json.dumps({k: None for k in ROUTE_SCHEMA["properties"]} | {"tool": "calendar_day", "date": "morgen"}))
+    r = cn.run_canary(damaged)
+    assert not r.passed and len(r.failures) >= 8
+    prof = hw.load_profiles()
+    host = hw.Host(8_000_000_000, "x", 4, 8, ("avx2",), None, None, "Windows 11")
+    small = hw.Package("qwen3.5-4b-q4_k_m", weights=2_741_000_000, kv_cache_per_token=40_000, context_tokens=4096, inference_buffers=300_000_000)
+    big = hw.Package("qwen3.5-4b-q8_0", weights=4_500_000_000, kv_cache_per_token=40_000, context_tokens=4096, inference_buffers=300_000_000)
+    cands = [cn.ReleasedPackage(big, "Q8_0", True), cn.ReleasedPackage(small, "Q4_K_M", False)]
+    assert cn.fallback_after_failure(host, prof, "edge-4gb", "qwen3.5-4b-q3_k_m", cands)["action"] == "refuse"  # the big one does not fit 4 GB, the small one is not released
+    cands2 = [cn.ReleasedPackage(big, "Q8_0", True), cn.ReleasedPackage(small, "Q4_K_M", True)]
+    fb = cn.fallback_after_failure(host, prof, "edge-4gb", "qwen3.5-4b-q3_k_m", cands2)
+    assert fb["action"] == "fallback" and fb["package"] == "qwen3.5-4b-q4_k_m" and fb["visible_to_user"]
+
+
+def test_canary_cases_are_disjoint_from_development_and_sealed_phrasings():
+    from vyvy_core import canary as cn
+    sealed = json.loads(acc.SEALED_FILE.read_text(encoding="utf-8"))["cases"]
+    used = {u.lower() for _, ph in acc.TASKS for u in ph} | {u.lower() for v in sealed.values() for u in v}
+    assert not {u.lower() for u, _, _ in cn.CANARY} & used
+
+
+def test_context_sweep_marks_measured_and_computed_and_shows_where_the_budget_breaks():
+    prof = hw.load_profiles()["edge-4gb"]
+    pkg = hw.Package("p", weights=2_741_000_000, kv_cache_per_token=40_000, context_tokens=4096, inference_buffers=300_000_000, components={"embeddings": 200_000_000})
+    rows = hw.context_sweep(prof, pkg, measured_total={16384: 3_900_000_000})
+    by = {r["context_tokens"]: r for r in rows}
+    assert by[4096]["source"] == "computed" and by[16384]["source"] == "measured" and by[16384]["fits"]
+    assert by[4096]["fits"] and not by[65536]["fits"] and by[65536]["free_gb"] < 0  # 64K does not fit 4 GB with these numbers
+    assert [r["context_tokens"] for r in rows] == [4096, 8192, 16384, 32768, 65536]
+
+
+def test_route_schema_needs_only_the_tool_and_still_forbids_unknown_fields():
+    assert ROUTE_SCHEMA["required"] == ["tool"] and ROUTE_SCHEMA["additionalProperties"] is False
+    sparse = Scripted(lambda m, s: json.dumps({"tool": "calendar_day", "date": "morgen"}) if s is ROUTE_SCHEMA else "x")  # a model that omits the null fields
+    a, _ = make(sparse)
+    ans = a.ask(acc.ANNA, "Welche Termine habe ich morgen?", acc.CATALOG)
+    assert ans.status == "answered" and "Teambesprechung" in ans.text

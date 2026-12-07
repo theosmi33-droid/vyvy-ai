@@ -1,6 +1,6 @@
 # Vyvy AI – Arbeitsregeln für jede Claude-Code-Session in diesem Repository
 
-Zuerst lesen, nie aus dem Chatverlauf rekonstruieren.
+Zuerst lesen, nie aus dem Chatverlauf rekonstruieren. **Vor jeder Arbeit `docs/EXECUTOR_HANDOVER.md` lesen**: Ziel, verbindliche Entscheidungen, Qualitätstore, Stand, nächste Schritte und die Lehren aus früheren Fehlern.
 
 ## Wiederanlauf (nach Neustart, Komprimierung, neuer Session)
 1. `git pull --ff-only origin main` (nie auf altem Stand arbeiten).
