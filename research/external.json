@@ -1,10 +1,5 @@
 {
  "_comment": "Aufgaben, die außerhalb der Anbieter des Controllers laufen. Vom Besitzer geschrieben, nie vom Controller. result_run wird eingetragen, sobald die Ergebnisdatei in research/results liegt.",
- "T-301-micromoe-upcycling": {
-  "provider": "colab",
-  "started_at": "2026-12-07T07:35:00Z",
-  "note": "Spur 1 zum zweiten Mal in einer interaktiven Colab-Sitzung: die erste VM war nach der Nacht beendet (Keine aktiven Sitzungen), ohne Gewichte und ohne Checkpoints; neuer Lauf mit Prefix-Cache, Checkpoints, Profil, Budget 140 Minuten, Commit 634486a94db8"
- },
  "T-206-lora-reference-0.5b": {
   "provider": "kaggle",
   "started_at": "2026-12-06T21:35:43Z",

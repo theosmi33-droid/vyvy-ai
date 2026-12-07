@@ -393,7 +393,7 @@
     "qwen2.5-0.5b"
    ],
    "max_attempts": 2,
-   "max_minutes": 150,
+   "max_minutes": 130,
    "est_gpu_minutes": 90,
    "worker_ready": true,
    "providers": [
@@ -406,8 +406,8 @@
     "label": "micromoe-delta-0.5b",
     "base": "Qwen/Qwen2.5-0.5B-Instruct",
     "trainer": "micromoe",
-    "epochs": 3,
-    "budget": 90,
+    "epochs": 1,
+    "budget": 70,
     "batch": 4,
     "accum": 4,
     "moe": {
@@ -435,7 +435,7 @@
      "accum": 8
     }
    },
-   "note": "4 experts, top-2, expert deltas rank 16 on every second MLP of the 0.5B; same data, prompt and dev-set decision as the LoRA runs; compare with T-205 (dense LoRA at 0.5B), never with a 1.5B result Lane 2 (second T4 of the same kernel) trains the full-expert MicroMoE of T-306: delta and full experts for the quota of one pilot. Priority 0 (05.12.2026): the first own trained weights come before every other GPU task; Kaggle queues GPU kernels for a long time, so the one place in the queue goes to this task.",
+   "note": "4 experts, top-2, expert deltas rank 16 on every second MLP of the 0.5B; same data, prompt and dev-set decision as the LoRA runs; compare with T-205 (dense LoRA at 0.5B), never with a 1.5B result Lane 2 (second T4 of the same kernel) trains the full-expert MicroMoE of T-306: delta and full experts for the quota of one pilot. Priority 0 (05.12.2026): the first own trained weights come before every other GPU task; Kaggle queues GPU kernels for a long time, so the one place in the queue goes to this task. 07.12.2026 decision: Colab has no GPU (\"Kein Backend mit GPU verfuegbar\") and no persistent store; the run is a short complete experiment on Kaggle (1 epoch so the schedule ends, budget 70 minutes, both lanes in one session, about 90 of the 150 minutes left of the week); the kernel output is the persistent store (it survives a cancelled version, measured on T-206).",
    "depends_on": [
     "T-304-micromoe-selftest"
    ],

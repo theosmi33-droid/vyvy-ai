@@ -623,3 +623,13 @@ def test_a_collect_worker_needs_the_handover_record_and_may_run_after_the_lease_
     assert rc.lease_check(st, "T-200-g", "b" * 12, True, rec)[0] is False  # another lease
     wf = (ROOT / ".github" / "workflows" / "research-gpu.yml").read_text(encoding="utf-8")
     assert '$([ "$COLLECT" = true ] && echo --collect)' in wf
+
+
+def test_a_task_no_longer_listed_as_external_returns_to_the_queue():
+    q = {"tasks": [gpu_task("T-200-g")]}
+    st = rc.new_state()
+    rc.task_state(st, "T-200-g").update(status="external", reason="runs on colab")
+    log = rc.apply_external(st, q, {}, {}, dt.datetime(2026, 12, 7, 8, 0, tzinfo=dt.timezone.utc))
+    assert st["tasks"]["T-200-g"]["status"] == "pending" and log
+    rc.apply_external(st, q, {"T-200-g": {"provider": "colab"}}, {}, dt.datetime(2026, 12, 7, 8, 0, tzinfo=dt.timezone.utc))
+    assert st["tasks"]["T-200-g"]["status"] == "external"

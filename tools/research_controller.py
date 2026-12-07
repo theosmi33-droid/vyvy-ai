@@ -174,6 +174,11 @@ def apply_external(state: dict, queue: dict, external: dict[str, dict], results:
     """A task that runs elsewhere is never dispatched again: its lease is released, the task is `external` (dependents keep waiting), and when its
     result file exists the task is completed like a finished worker would complete it."""
     log: list[str] = []
+    for t in queue["tasks"]:  # a task the owner side no longer lists as external goes back to the queue (a dead Colab session, 07.12.2026)
+        tst = task_state(state, t["id"])
+        if tst["status"] == "external" and t["id"] not in external:
+            tst.update(status="pending", reason="returned from external: no longer listed in research/external.json", not_before=None)
+            log.append(f"{t['id']}: returned to the queue")
     for tid, ext in sorted(external.items()):
         if not any(t["id"] == tid for t in queue["tasks"]):
             continue
