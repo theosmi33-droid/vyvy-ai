@@ -1,0 +1,201 @@
+"""Deterministic office tools. Numbers, dates, sums, deadlines, lists and references come from here, never from the language model.
+
+Each tool gets the identity, the data provider and today's date from the CODE (the model supplies only a tool name and plain arguments), validates its arguments strictly
+and returns a ToolResult: German text where the answer is exact, the facts and sources behind it, and an abstention reason where the data are missing. Tools that need
+a written answer (summary, draft, explanation) hand their facts to the language model and the result is checked against them (verify.py).
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import re
+from dataclasses import dataclass, field
+from decimal import Decimal, InvalidOperation
+
+from .auth import Identity
+from .data import PartnerData
+
+WEEKDAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+
+
+@dataclass
+class ToolResult:
+    ok: bool = True
+    text_de: str = ""  # exact answer when the tool is deterministic
+    facts: list[str] = field(default_factory=list)  # statements the answer may use (each traceable)
+    sources: list[str] = field(default_factory=list)
+    allowed_text: str = ""  # the raw source text numbers and dates of a written answer must come from
+    needs_llm: bool = False
+    abstain: str | None = None
+    proposed_action: dict | None = None  # needs a confirmation of exactly these data
+    data: dict = field(default_factory=dict)
+
+
+def de_date(d: dt.date) -> str:
+    return f"{WEEKDAYS[d.weekday()]}, {d.day:02d}.{d.month:02d}.{d.year}"
+
+
+def de_number(x: Decimal, unit: str = "") -> str:
+    s = f"{x:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    s = s[:-3] if s.endswith(",00") else s
+    return f"{s} {unit}".strip()
+
+
+def resolve_day(token: str | None, today: dt.date) -> dt.date | None:
+    t = (token or "").strip().lower()
+    rel = {"heute": 0, "morgen": 1, "übermorgen": 2, "uebermorgen": 2, "gestern": -1}
+    if t in rel:
+        return today + dt.timedelta(days=rel[t])
+    names = {n.lower(): i for i, n in enumerate(WEEKDAYS)}
+    if t in names:  # a weekday name means its next occurrence after today
+        return today + dt.timedelta(days=(names[t] - today.weekday()) % 7 or 7)
+    for fmt in ("%Y-%m-%d", "%d.%m.%Y"):
+        try:
+            return dt.datetime.strptime(t, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def calendar_day(who: Identity, data: PartnerData, today: dt.date, date: str | None = None, **_) -> ToolResult:
+    day = resolve_day(date, today)
+    if day is None:
+        return ToolResult(ok=False, abstain=f"Das Datum „{date}“ kann ich nicht eindeutig lesen.")
+    events = data.calendar(who, day)
+    if not events:
+        return ToolResult(text_de=f"Für {de_date(day)} sind keine Termine eingetragen.", sources=[f"Kalender {day.isoformat()}"], data={"date": day.isoformat(), "events": []})
+    lines = [f"{e['start']} Uhr: {e['title']}" for e in events]
+    return ToolResult(text_de=f"Termine am {de_date(day)}:\n" + "\n".join(lines), facts=lines, sources=[f"Kalender {day.isoformat()}, Termin {e['id']}" for e in events],
+                      data={"date": day.isoformat(), "events": [e["id"] for e in events]})
+
+
+def tasks_overdue(who: Identity, data: PartnerData, today: dt.date, **_) -> ToolResult:
+    rows = [t for t in data.tasks(who) if not t["done"] and t["due"] < today.isoformat()]
+    rows.sort(key=lambda t: (t["due"], t["id"]))
+    if not rows:
+        return ToolResult(text_de="Es sind keine Aufgaben überfällig.", sources=["Aufgabenliste"], data={"tasks": []})
+    lines = [f"{t['title']} (fällig am {dt.date.fromisoformat(t['due']).strftime('%d.%m.%Y')})" for t in rows]
+    return ToolResult(text_de=f"{len(rows)} überfällige Aufgabe{'n' if len(rows) != 1 else ''}:\n" + "\n".join(lines), facts=lines, sources=[f"Aufgabe {t['id']}" for t in rows],
+                      data={"tasks": [t["id"] for t in rows]})
+
+
+def period_range(period: str | None, today: dt.date) -> tuple[dt.date, dt.date, str] | None:
+    p = (period or "").strip().lower()
+    if p in ("woche", "diese woche"):
+        start = today - dt.timedelta(days=today.weekday())
+        return start, start + dt.timedelta(days=6), "in dieser Woche"
+    if p in ("monat", "diesen monat", "dieser monat"):
+        start = today.replace(day=1)
+        nxt = (start + dt.timedelta(days=32)).replace(day=1)
+        return start, nxt - dt.timedelta(days=1), "in diesem Monat"
+    m = re.fullmatch(r"(\d{4}-\d{2}-\d{2})\.\.(\d{4}-\d{2}-\d{2})", p)
+    if m:
+        a, b = dt.date.fromisoformat(m.group(1)), dt.date.fromisoformat(m.group(2))
+        return (a, b, f"vom {a.strftime('%d.%m.%Y')} bis {b.strftime('%d.%m.%Y')}") if a <= b else None
+    return None
+
+
+def time_sum(who: Identity, data: PartnerData, today: dt.date, period: str | None = None, **_) -> ToolResult:
+    rng = period_range(period, today)
+    if rng is None:
+        return ToolResult(ok=False, abstain="Den Zeitraum kann ich nicht eindeutig bestimmen (Woche, Monat oder von..bis).")
+    start, end, label = rng
+    rows = data.time_entries(who, start, end)
+    total = sum((Decimal(str(r["hours"])) for r in rows), Decimal(0))
+    return ToolResult(text_de=f"Gearbeitet {label}: {de_number(total, 'Stunden')} ({len(rows)} Einträge, {start.strftime('%d.%m.%Y')} bis {end.strftime('%d.%m.%Y')}).",
+                      sources=[f"Zeiteintrag {r['id']}" for r in rows], data={"hours": str(total), "entries": len(rows)})
+
+
+def mail_summary(who: Identity, data: PartnerData, today: dt.date, mail_id: str | None = None, **_) -> ToolResult:
+    m = data.mail(who, mail_id or "")
+    if not m:
+        return ToolResult(ok=False, abstain="Diese E-Mail finde ich nicht oder darf sie nicht öffnen.")
+    return ToolResult(needs_llm=True, facts=[m["subject"], m["body"]], sources=[f"E-Mail {m['id']} von {m['from']}"], allowed_text=m["subject"] + "\n" + m["body"],
+                      data={"kind": "summary", "mail": m["id"], "from": m["from"], "subject": m["subject"], "body": m["body"]})
+
+
+def mail_draft(who: Identity, data: PartnerData, today: dt.date, mail_id: str | None = None, **_) -> ToolResult:
+    r = mail_summary(who, data, today, mail_id)
+    if r.ok:
+        r.data["kind"] = "draft"
+        r.proposed_action = None  # a draft lands in the reply window; sending is a separate confirmed action
+    return r
+
+
+def pdf_find(who: Identity, data: PartnerData, today: dt.date, doc_id: str | None = None, query: str | None = None, **_) -> ToolResult:
+    pages = data.document_pages(who, doc_id or "")
+    if pages is None:
+        return ToolResult(ok=False, abstain="Dieses Dokument finde ich nicht oder darf es nicht öffnen.")
+    words = [w for w in re.findall(r"\w{4,}", (query or "").lower())]
+    hits = []
+    for n, page in enumerate(pages, 1):
+        for sent in re.split(r"(?<=[.!?])\s+", page):
+            if words and any(w[:6] in sent.lower() for w in words):
+                hits.append((n, sent.strip()))
+    if not hits:
+        return ToolResult(text_de="In diesem Dokument finde ich dazu keine Stelle.", abstain="no_passage", sources=[f"Dokument {doc_id}"], data={"hits": []})
+    lines = [f"Seite {n}: „{s}“" for n, s in hits[:5]]
+    return ToolResult(text_de="Fundstellen:\n" + "\n".join(lines), facts=[s for _, s in hits[:5]], sources=[f"Dokument {doc_id}, Seite {n}" for n, _ in hits[:5]],
+                      allowed_text="\n".join(s for _, s in hits[:5]), needs_llm=False, data={"hits": [(n, s) for n, s in hits[:5]]})
+
+
+def sheet_sum(who: Identity, data: PartnerData, today: dt.date, sheet_id: str | None = None, column: str | None = None, **_) -> ToolResult:
+    rows = data.sheet(who, sheet_id or "")
+    if rows is None:
+        return ToolResult(ok=False, abstain="Diese Tabelle finde ich nicht oder darf sie nicht öffnen.")
+    col = next((c for c in (rows[0] if rows else {}) if c.lower() == (column or "").lower()), None)
+    if col is None:
+        return ToolResult(ok=False, abstain=f"Die Spalte „{column}“ gibt es in dieser Tabelle nicht.")
+    total, cells = Decimal(0), []
+    for i, r in enumerate(rows, 2):
+        v = r.get(col)
+        if v is None or str(v).strip() == "":
+            continue
+        try:
+            total += Decimal(str(v).replace(".", "").replace(",", ".") if isinstance(v, str) else str(v))
+        except InvalidOperation:
+            return ToolResult(ok=False, abstain=f"Zelle {col}{i} enthält keinen lesbaren Betrag („{v}“); ich rechne nicht mit geratenen Werten.")
+        cells.append(f"{col}{i}")
+    return ToolResult(text_de=f"Summe der Spalte {col}: {de_number(total)} ({len(cells)} Zellen)", sources=[f"Tabelle {sheet_id}, Zellen {cells[0]}:{cells[-1]}"] if cells else [],
+                      data={"sum": str(total), "cells": len(cells)})
+
+
+def project_gaps(who: Identity, data: PartnerData, today: dt.date, project_id: str | None = None, **_) -> ToolResult:
+    p = data.project(who, project_id or "")
+    if not p:
+        return ToolResult(ok=False, abstain="Dieses Projekt finde ich nicht oder darf es nicht öffnen.")
+    gaps = [f for f in p["required"] if not str(p["known"].get(f, "")).strip()]
+    src = [f"Projekt {p['name']}, Feld {f}" for f in p["required"]]
+    if not gaps:
+        return ToolResult(text_de=f"Im Projekt {p['name']} sind alle erwarteten Angaben vorhanden.", sources=src, data={"gaps": []})
+    return ToolResult(text_de=f"Im Projekt {p['name']} fehlen: " + ", ".join(gaps) + ".", facts=gaps, sources=[s for s in src if any(s.endswith(g) for g in gaps)], data={"gaps": gaps})
+
+
+def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str | None = None, fields: dict | None = None, **_) -> ToolResult:
+    """The model extracts title, due date and person from the transcript; the code checks every field against the transcript and only PROPOSES the action."""
+    note = (text or "").strip()
+    f = fields or {}
+    title = str(f.get("title") or "").strip()
+    if not note or not title:
+        return ToolResult(ok=False, abstain="Aus der Notiz kann ich keine Aufgabe sicher ableiten.")
+    due = f.get("due")
+    due_day = resolve_day(str(due), today) if due else None
+    if due and due_day is None:
+        return ToolResult(ok=False, abstain=f"Die Frist „{due}“ kann ich nicht eindeutig lesen.")
+    low = note.lower()
+    unsupported = [w for w in re.findall(r"\w{5,}", title.lower()) if w[:5] not in low]
+    if unsupported:
+        return ToolResult(ok=False, abstain=f"Der Titel enthält Angaben, die in der Notiz nicht vorkommen ({', '.join(unsupported[:3])}).")
+    person = str(f.get("person") or "").strip() or None
+    if person and person.lower() not in low:
+        return ToolResult(ok=False, abstain=f"Die Person „{person}“ kommt in der Notiz nicht vor.")
+    action = {"action": "task.create", "args": {"title": title, "due": due_day.isoformat() if due_day else None, "person": person}}
+    shown = f"Aufgabe: {title}" + (f"; Frist {de_date(due_day)}" if due_day else "; ohne Frist") + (f"; Person {person}" if person else "")
+    return ToolResult(text_de=f"Entwurf einer Aufgabe, noch nicht angelegt:\n{shown}\nBitte bestätigen.", proposed_action=action, sources=["Sprachnotiz"], data={"proposed": action["args"]})
+
+
+TOOLS = {"calendar_day": calendar_day, "tasks_overdue": tasks_overdue, "time_sum": time_sum, "mail_summary": mail_summary, "mail_draft": mail_draft, "pdf_find": pdf_find,
+         "sheet_sum": sheet_sum, "project_gaps": project_gaps, "task_from_note": task_from_note}
+READ_ACTIONS = {"calendar_day": "calendar.read", "tasks_overdue": "tasks.read", "time_sum": "time.read", "mail_summary": "mail.read", "mail_draft": "mail.read", "pdf_find": "doc.read",
+                "sheet_sum": "sheet.read", "project_gaps": "project.read", "task_from_note": "task.propose"}
+OBJECT_ARGS = {"mail_summary": {"mail_id": "mail"}, "mail_draft": {"mail_id": "mail"}, "pdf_find": {"doc_id": "doc"}, "sheet_sum": {"sheet_id": "sheet"}, "project_gaps": {"project_id": "project"}}
