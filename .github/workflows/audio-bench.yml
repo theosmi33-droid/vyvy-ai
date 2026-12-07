@@ -1,0 +1,75 @@
+name: Audio bench (CPU, German)
+
+# German speech recognition without a GPU: whisper.cpp (MIT) built from a pinned commit, ggml models of several sizes at their current pinned commit (SHA-256 checked), FLEURS German
+# dev split (CC BY 4.0, Google) at its pinned dataset commit. Reported per model: word error rate (strict normalisation, see tools/audio_bench.py), real-time factor of the whole process,
+# peak memory. A GitHub runner is a research reference. The result decides which size enters the Edge and the Professional package, not the release.
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: "JSON list of ggml file names in ggerganov/whisper.cpp"
+        type: string
+        default: '["ggml-base-q5_1.bin","ggml-small-q5_1.bin","ggml-small-q8_0.bin","ggml-medium-q5_0.bin","ggml-large-v3-turbo-q5_0.bin"]'
+      utterances:
+        type: string
+        default: "60"
+      whisper_commit:
+        type: string
+        default: "86c489069618fb6e6cad02d0aa05f29e2e9a6726"
+
+permissions:
+  contents: read
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON(inputs.models) }}
+    env:
+      MODEL: ${{ matrix.model }}
+      N: ${{ inputs.utterances }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ggml-org/whisper.cpp
+          ref: ${{ inputs.whisper_commit }}
+          path: whisper
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build whisper-cli (CPU, AVX2 baseline)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          cmake -S whisper -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_SERVER=OFF 2>&1 | tail -3
+          cmake --build build -j4 --target whisper-cli 2>&1 | tail -3
+      - name: Model and German test data at their current pinned commits
+        run: |
+          set -euo pipefail
+          [[ "$MODEL" =~ ^[A-Za-z0-9._-]+\.bin$ && "$N" =~ ^[0-9]+$ ]] || exit 2
+          rev=$(python -c "import json,urllib.request; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/ggerganov/whisper.cpp'))['sha'])")
+          echo "ggerganov/whisper.cpp@$rev $MODEL" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/hf_fetch_pinned.py --repo ggerganov/whisper.cpp --revision "$rev" --pattern "$MODEL" --out model --max-bytes 4000000000 --verify-sha --workers 1 | tail -1 | cut -c1-100
+          drev=$(python -c "import json,urllib.request; print(json.load(urllib.request.urlopen('https://huggingface.co/api/datasets/google/fleurs'))['sha'])")
+          echo "google/fleurs@$drev data/de_de dev" | tee -a "$GITHUB_STEP_SUMMARY"
+          curl -fsSL -o dev.tsv "https://huggingface.co/datasets/google/fleurs/resolve/$drev/data/de_de/dev.tsv"
+          curl -fsSL -o dev.tar.gz "https://huggingface.co/datasets/google/fleurs/resolve/$drev/data/de_de/audio/dev.tar.gz"
+          sha256sum dev.tar.gz | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/audio_bench.py prepare --tar dev.tar.gz --tsv dev.tsv --n "$N" --out audio
+          rm dev.tar.gz
+      - name: Measure
+        run: |
+          set -euo pipefail
+          lscpu | grep -E "Model name" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/audio_bench.py run --cli build/bin/whisper-cli --model "model/$MODEL" --audio audio --out "audio-result-$MODEL.json" --threads 4 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: audio-bench-${{ matrix.model }}
+          path: audio-result-*.json
+          retention-days: 30
+          if-no-files-found: ignore
