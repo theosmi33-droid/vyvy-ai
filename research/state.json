@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 231,
+ "rev": 232,
  "mode": "auto",
  "champion": {
   "label": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
@@ -211,13 +211,14 @@
    "failure_class": "step_failed"
   },
   "T-203-dora-1.5b": {
-   "status": "active",
-   "attempts": 0,
-   "last_error": null,
-   "run_id": null,
+   "status": "retry",
+   "attempts": 1,
+   "last_error": "run 47773016486 ended failure (step 'Gates before any GPU time (data coverage, holdout lock, quota, free GPU)': Process completed with exit code 1.)",
+   "run_id": "47773016486",
    "result": null,
-   "reason": null,
-   "not_before": null
+   "reason": "waits until 2026-12-07T07:46:52Z (retry)",
+   "not_before": "2026-12-07T07:46:52Z",
+   "failure_class": "step_failed"
   },
   "T-301-micromoe-upcycling": {
    "status": "retry",
@@ -1109,12 +1110,12 @@
   "total": 1800.0,
   "used": 1650.0633833333334,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-07T07:34:54Z",
+  "checked_at": "2026-12-07T07:36:52Z",
   "loop_open": true,
-  "reserved": 110
+  "reserved": 0
  },
- "last_heartbeat": "2026-12-07T07:34:54Z",
- "last_heartbeat_commit": "2026-12-07T07:34:54Z",
+ "last_heartbeat": "2026-12-07T07:36:52Z",
+ "last_heartbeat_commit": "2026-12-07T07:36:52Z",
  "last_benchmark": {
   "task": "T-206-lora-reference-0.5b",
   "run": "47765674328",
@@ -1128,21 +1129,21 @@
  "checksums": {
   "queue_sha256": "f69f62eb1ce1cc517fa07a0d683b33d904ec08f80676dcf8e5a4e0ce2227ec07",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "fdbbb75fbd05851c2f2ac24d46eea673f3eac6d5"
+  "code_commit": "b64a10524df45ee24e9bac97886ddc3f3275d2a6"
  },
- "next_task": "T-301-micromoe-upcycling",
+ "next_task": null,
  "resume": {
   "task": "T-203-dora-1.5b",
   "reason": "claimed",
   "at": "2026-12-07T07:34:54Z"
  },
  "last_error": {
-  "task": "T-202-rslora-1.5b",
-  "error": "run 47772643901 ended failure (step 'Gates before any GPU time (data coverage, holdout lock, quota, free GPU)': Process completed with exit code 1.)",
+  "task": "T-203-dora-1.5b",
+  "error": "run 47773016486 ended failure (step 'Gates before any GPU time (data coverage, holdout lock, quota, free GPU)': Process completed with exit code 1.)",
   "class": "step_failed",
-  "at": "2026-12-07T07:34:54Z"
+  "at": "2026-12-07T07:36:52Z"
  },
- "retries_total": 65,
+ "retries_total": 66,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -1435,23 +1436,24 @@
   "T-340-office-qa-qwen2.5-0.5b-q8": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
   "T-341-office-qa-qwen2.5-1.5b-q6k": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
   "T-101-bitnet-2b": "waits until 2026-12-07T09:00:27Z (locked)",
-  "T-103-bitnet-2b-next": "disabled: the i2_s file needs bitnet.cpp kernels (measured: T-322, T-328); a repeat in llama-cpp-python cannot differ"
+  "T-103-bitnet-2b-next": "disabled: the i2_s file needs bitnet.cpp kernels (measured: T-322, T-328); a repeat in llama-cpp-python cannot differ",
+  "T-101-apertus-8b": "disabled: measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-apertus-8b-next"
  },
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 149.93661666666662,
-   "checked": "2026-12-07T07:34:54Z"
+   "checked": "2026-12-07T07:36:52Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-07T07:34:54Z"
+   "checked": "2026-12-07T07:36:52Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-07T07:34:54Z"
+   "checked": "2026-12-07T07:36:52Z"
   }
  },
  "notebooks": [
@@ -1467,15 +1469,7 @@
   "ready_for_gpu": true,
   "reason": "every intent has at least 30 training lines"
  },
- "active_gpu": {
-  "task": "T-203-dora-1.5b",
-  "lease": "f4aeee453d8c",
-  "kind": "gpu_train",
-  "attempt": 1,
-  "claimed_at": "2026-12-07T07:34:54Z",
-  "expires_at": "2026-12-07T10:14:54Z",
-  "run_id": null
- },
+ "active_gpu": null,
  "champions": {},
  "cloud": {
   "kaggle": {
@@ -1547,7 +1541,7 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-07T07:34:54Z"
+   "checked_at": "2026-12-07T07:36:52Z"
   },
   "github": {
    "state": "READ",
@@ -1556,12 +1550,12 @@
     "Heartbeat": 1
    },
    "active_total": 2,
-   "checked_at": "2026-12-07T07:34:54Z"
+   "checked_at": "2026-12-07T07:36:52Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-07T07:34:54Z"
+   "checked_at": "2026-12-07T07:36:52Z"
   }
  },
  "active_tpu": null,
