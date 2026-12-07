@@ -2,8 +2,8 @@
  "docling-project/docling#4705": {
   "duplicate_of": "docling-project/docling#4706",
   "issue": 40,
-  "result": "gehört zu #4706 (Fehlerbericht zur gemergten Korrektur)",
-  "status": "offen",
+  "result": "siehe 4706",
+  "status": "reproduziert",
   "title": "Threaded PDF pipeline renders pages far ahead of the models, so peak memory grows with document length"
  },
  "docling-project/docling#4706": {
@@ -15,8 +15,8 @@
    "upstream"
   ],
   "next_step": "docs_probe",
-  "result": "gemergt am 07.12.2026; Messung des Spitzenspeichers an synthetischen PDFs offen",
-  "status": "offen",
+  "result": "Lauf 47834059256: Spitzenspeicher bei 500 Seiten 8,0 GiB vorher, 2,6 GiB nachher (2,3 mit Grenze 4); Zeit je Seite +40 bis 70 %; kein Seitenverlust in 12 Läufen. Übernahme ab Commit cefbff1b3 mit Grenze 4 auf Edge.",
+  "status": "reproduziert",
   "title": "Upstream: perf(pdf): bound pages in flight in the threaded pipeline (docling-project/docling#4706)"
  },
  "ggml-org/llama.cpp#20436": {
