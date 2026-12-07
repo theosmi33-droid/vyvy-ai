@@ -1,7 +1,8 @@
 name: Binary Bonsai bench
 
 # German measurement of the finished 1-bit and ternary models, on the same CPU runner class and the same German text, with the PrismML llama.cpp fork (MIT) built from a pinned commit:
-# Binary Bonsai 4B and 8B (Q1_0, 1-bit groups of 128), Ternary Bonsai 2 4B (Q2_0) and a conventional control (Qwen3 4B Q4_K_M).
+# Binary Bonsai 4B and 8B (Q1_0, 1-bit groups of 128), Ternary Bonsai 2 4B (Q2_0), a conventional control (Qwen3 4B Q4_K_M) and the product-base candidates
+# Qwen3.5 4B and 9B (dense), IBM Granite 4.0 H Tiny (7B total, 1B active MoE) and Ling 3.0 Tiny (7.9B total, 1.3B active MoE), all Q4_K_M.
 # Reports file size, effective bits per weight of the whole file, German cross-entropy (bits per character), prompt and generation speed, German samples, peak memory.
 # Vendor numbers are not used. Cloud runner only, no cost.
 on:
@@ -51,6 +52,10 @@ jobs:
           - {name: bonsai-8b-q1_0, repo: prism-ml/Bonsai-8B-gguf, file: Bonsai-8B-Q1_0.gguf}
           - {name: bonsai2-4b-ternary-q2_0, repo: prism-ml/Ternary-Bonsai-2-4B-gguf, file: Ternary-Bonsai-2-4B-Q2_0.gguf}
           - {name: control-qwen3-4b-q4_k_m, repo: unsloth/Qwen3-4B-GGUF, file: Qwen3-4B-Q4_K_M.gguf}
+          - {name: qwen3_5-4b-q4_k_m, repo: unsloth/Qwen3.5-4B-GGUF, file: Qwen3.5-4B-Q4_K_M.gguf}
+          - {name: qwen3_5-9b-q4_k_m, repo: unsloth/Qwen3.5-9B-GGUF, file: Qwen3.5-9B-Q4_K_M.gguf}
+          - {name: granite-4-h-tiny-q4_k_m, repo: ibm-granite/granite-4.0-h-tiny-GGUF, file: granite-4.0-h-tiny-Q4_K_M.gguf}
+          - {name: ling-3-tiny-q4_k_m, repo: inclusionAI/Ling-3.0-tiny-GGUF, file: Ling-3.0-tiny-Q4_K_M.gguf}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
