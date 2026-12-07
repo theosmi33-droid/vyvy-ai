@@ -854,6 +854,19 @@ def status_text(state: dict, queue: dict, control: dict) -> str:
     return "\n".join(lines)
 
 
+def lease_check(state: dict, task: str, lease: str, collect: bool, handovers: dict[str, dict]) -> tuple[bool, str]:
+    """May a worker with this lease run? A normal worker needs the lease in the state. A COLLECT worker only reads the output of a kernel that was handed over and writes numbers,
+    so it needs the handover record of that task and lease (kept until the numbers are in), and it may run when the lease has already been released after a failed collect:
+    that is how a finished kernel whose first collect was refused (06.12.2026, 'duplicate dispatch') is recovered."""
+    held = any(state.get(lane) and state[lane]["task"] == task and state[lane]["lease"] == lease for lane in LANES)
+    if collect:
+        rec = handovers.get(task)
+        if rec and rec.get("lease") == lease:
+            return True, "collect lease ok (handover record)"
+        return False, f"stale collect: no handover record of {task} with lease {lease}"
+    return (True, "lease ok") if held else (False, f"stale dispatch: {task} {lease} does not hold the lease")
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -867,6 +880,7 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--task", required=True)
     v.add_argument("--lease", required=True)
     v.add_argument("--run-id", default="")
+    v.add_argument("--collect", action="store_true", help="a collect worker: needs the handover record of the task and lease, not the lease in the state")
     st = sub.add_parser("selftest-result")
     st.add_argument("--exp", required=True)
     st.add_argument("--label", required=True)
@@ -874,17 +888,17 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     state, queue, control = load(STATE, new_state()), load(QUEUE, {"tasks": []}), load(CONTROL, {})
     if args.cmd == "verify":
-        ok = any(state.get(lane) and state[lane]["task"] == args.task and state[lane]["lease"] == args.lease for lane in LANES)
+        ok, why = lease_check(state, args.task, args.lease, args.collect, load_handovers())
         if not ok:
-            print(f"stale dispatch: {args.task} {args.lease} does not hold the lease")
+            print(why)
             return 3
-        if args.run_id:  # a lease is used once: an older run with the same token holds it
+        if args.run_id and not args.collect:  # a lease is used once by its dispatch worker: an older run with the same token holds it (a collect worker is the one allowed second user)
             for wf in WORKERS:
                 for r in gh_json(["run", "list", "--workflow", wf, "--limit", "50", "--json", "databaseId,displayTitle"]) or []:
                     if args.lease in (r.get("displayTitle") or "") and int(r["databaseId"]) < int(args.run_id):
                         print(f"duplicate dispatch: run {r['databaseId']} already holds lease {args.lease}")
                         return 3
-        print("lease ok")
+        print(why)
         return 0
     if args.cmd == "selftest-result":
         now = dt.datetime.now(dt.timezone.utc)

@@ -159,7 +159,7 @@ jobs:
           python -c "import json, os; v = os.environ['LANE2']; assert not v or isinstance(json.loads(v), dict)" || { echo "invalid lane2" >&2; exit 1; }
           [[ "$COLLECT" =~ ^(true|false)$ ]] || { echo "invalid collect" >&2; exit 1; }
           [[ "$SWEEP" =~ ^[a-z0-9=.,\;e+-]*$ ]] || { echo "invalid sweep" >&2; exit 1; }
-          if python tools/research_controller.py verify --task "$TASK" --lease "$LEASE" --run-id "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"; then
+          if python tools/research_controller.py verify --task "$TASK" --lease "$LEASE" --run-id "$GITHUB_RUN_ID" $([ "$COLLECT" = true ] && echo --collect) | tee -a "$GITHUB_STEP_SUMMARY"; then
             echo "held=true" >> "$GITHUB_OUTPUT"
           else
             echo "held=false" >> "$GITHUB_OUTPUT"

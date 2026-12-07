@@ -603,3 +603,20 @@ def test_a_task_that_runs_on_colab_is_released_never_dispatched_again_and_comple
     rc.apply_external(st, q, ext, res, now)
     assert st["tasks"]["T-200-g"]["status"] == "completed" and st["tasks"]["T-200-g"]["result"] == ["EXP-007_x_colab-1.json"]
     assert rc.runnable(q["tasks"][1], rc.task_state(st, "T-201-c"), st, {}, MODELS, now, snap={}) is None
+
+
+def test_a_collect_worker_needs_the_handover_record_and_may_run_after_the_lease_was_released():
+    """06.12.2026: the collect worker of a finished kernel was refused as 'duplicate dispatch' and T-206 and T-201 were charged a failure with their numbers lying at Kaggle."""
+    st = rc.new_state()
+    st["active_gpu"] = {"task": "T-200-g", "lease": "a" * 12}
+    rec = {"T-200-g": {"task": "T-200-g", "lease": "a" * 12}}
+    assert rc.lease_check(st, "T-200-g", "a" * 12, False, {})[0] is True
+    assert rc.lease_check(st, "T-200-g", "b" * 12, False, rec)[0] is False  # a normal worker needs the lease in the state
+    assert rc.lease_check(st, "T-200-g", "a" * 12, True, rec)[0] is True
+    st["active_gpu"] = None  # the lease was released after the failed first collect
+    assert rc.lease_check(st, "T-200-g", "a" * 12, False, rec)[0] is False
+    assert rc.lease_check(st, "T-200-g", "a" * 12, True, rec)[0] is True
+    assert rc.lease_check(st, "T-200-g", "a" * 12, True, {})[0] is False  # no record, no collect
+    assert rc.lease_check(st, "T-200-g", "b" * 12, True, rec)[0] is False  # another lease
+    wf = (ROOT / ".github" / "workflows" / "research-gpu.yml").read_text(encoding="utf-8")
+    assert '$([ "$COLLECT" = true ] && echo --collect)' in wf
