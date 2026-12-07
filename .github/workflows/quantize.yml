@@ -10,7 +10,7 @@ on:
       variants:
         description: "Quantisation types (comma separated; those the architecture does not support fail and are reported)"
         type: string
-        default: "Q4_K_M,Q3_K_M,IQ3_XXS,IQ2_XS,Q2_K"
+        default: "Q8_0,Q6_K,Q5_K_M,Q4_K_M,Q3_K_M,IQ3_XXS,IQ2_XS,Q2_K"
       imatrix_chunks:
         description: "Chunks of 512 tokens for the importance matrix"
         type: string
@@ -60,6 +60,8 @@ jobs:
           python tools/hf_fetch_pinned.py --repo Qwen/Qwen3.5-4B --revision "$rev" --pattern '*.safetensors' --pattern '*.json' --pattern '*.txt' --pattern '*.jinja' --pattern 'tokenizer*' \
             --out orig --max-bytes 12000000000 --verify-sha --workers 2 | tail -2 | cut -c1-200
           python tools/fetch_german_texts.py --out texts.json --quant-calibration calib.txt
+          python tools/office_calibration.py --out office-calib.txt --items 500
+          cat calib.txt office-calib.txt > calib-all.txt
           python -c "
           import json
           t = json.load(open('texts.json'))['evaluation'][:3]
@@ -74,7 +76,7 @@ jobs:
       - name: German importance matrix
         run: |
           set -euo pipefail
-          ./build/bin/llama-imatrix -m model-q8_0.gguf -f calib.txt -o imatrix-de.gguf -c 512 --chunks "$CHUNKS" -t 4 2>&1 | tail -4
+          ./build/bin/llama-imatrix -m model-q8_0.gguf -f calib-all.txt -o imatrix-de.gguf -c 512 --chunks "$CHUNKS" -t 4 2>&1 | tail -4
           ls -la imatrix-de.gguf | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Quantise every variant (with the German matrix; Q4_K_M also without it) and measure each on the same text
         run: |
@@ -89,11 +91,21 @@ jobs:
           for v in ${VARIANTS//,/ }; do
             if ./build/bin/llama-quantize --imatrix imatrix-de.gguf model-f16.gguf "out/qwen3.5-4b-$v-imatrix-de.gguf" "$v" > "quant-$v.log" 2>&1; then echo "$v ok"; else echo "$v FAILED: $(tail -2 quant-$v.log | tr '\n' ' ')"; rm -f "out/qwen3.5-4b-$v-imatrix-de.gguf"; fi
           done | tee -a "$GITHUB_STEP_SUMMARY"
+          # reference: the F16 model, its bits per character and its token distributions on the evaluation text (base for the KL divergence of every variant)
+          python tools/llama_bench_de.py --bin build/bin --model model-f16.gguf --text eval.txt --out results/result-reference-F16.json --threads 4 --reps 2 | grep -v "^\[" || echo "reference measurement failed"
+          ./build/bin/llama-perplexity -m model-f16.gguf -f eval.txt -c 512 --chunks 6 -t 4 --kl-divergence-base base.kld > base.log 2>&1 || echo "base logits failed"
+          # mixed precision: Q4_K_M with output and embedding tensors at Q8_0 (protects the most sensitive tensors)
+          ./build/bin/llama-quantize --imatrix imatrix-de.gguf --output-tensor-type q8_0 --token-embedding-type q8_0 model-f16.gguf out/qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf Q4_K_M > quant-mixed.log 2>&1 || echo "mixed variant failed"
+          ref_bpc=$(python -c "import json; print(json.load(open('results/result-reference-F16.json')).get('bits_per_char') or '')" 2>/dev/null || true)
           for f in out/*.gguf; do
             n=$(basename "$f" .gguf)
             python tools/llama_bench_de.py --bin build/bin --model "$f" --text eval.txt --out "results/result-$n.json" --threads 4 || echo "$n measurement failed"
+            ./build/bin/llama-perplexity -m "$f" -f eval.txt -c 512 --chunks 6 -t 4 --kl-divergence-base base.kld --kl-divergence > "kld-$n.log" 2>&1 || echo "$n kld failed"
+            bpc=$(python -c "import json; print(json.load(open('results/result-$n.json')).get('bits_per_char') or '')" 2>/dev/null || true)
+            if [ -n "$ref_bpc" ] && [ -n "$bpc" ]; then python tools/quant_gate.py "kld-$n.log" --bpc "$bpc" --reference-bpc "$ref_bpc" > "results/gate-$n.json"; else python tools/quant_gate.py "kld-$n.log" > "results/gate-$n.json"; fi
+            echo "$n: $(python -c "import json; print(json.load(open('results/gate-$n.json'))['verdict'])")" | tee -a "$GITHUB_STEP_SUMMARY"
           done 2>&1 | grep -v "^\[" | tee -a "$GITHUB_STEP_SUMMARY"
-          python tools/quant_manifest.py out/*.gguf --out out/manifest.json --source-repo Qwen/Qwen3.5-4B --source-revision "$(cat revision.txt)" --fork-commit "${{ inputs.fork_commit }}" --calibration calib.txt --params "$(cat params.txt)"
+          python tools/quant_manifest.py out/*.gguf --out out/manifest.json --source-repo Qwen/Qwen3.5-4B --source-revision "$(cat revision.txt)" --fork-commit "${{ inputs.fork_commit }}" --calibration calib-all.txt --params "$(cat params.txt)"
           cp imatrix-de.gguf out/
           du -sh out | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -111,5 +123,7 @@ jobs:
             results
             revision.txt
             quant-*.log
+            kld-*.log
+            base.log
           retention-days: 30
           if-no-files-found: ignore
