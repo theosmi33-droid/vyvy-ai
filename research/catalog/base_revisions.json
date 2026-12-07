@@ -1,9 +1,15 @@
 {
  "note": "Pinned Hugging Face commits of research base models that are not product bases (models.json). Read by training/upcycle_moe.py; never 'latest'.",
  "base": {
-  "Qwen/Qwen2.5-0.5B-Instruct": "7ae557604adf67be50417f59c2c2f167def9a775"
+  "Qwen/Qwen2.5-0.5B-Instruct": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "Qwen/Qwen4-35B-A3B": "849378c8db0d4537b7c6731738147378729d8920",
+  "Qwen/Qwen4-35B-A3B-FP8": "4d35041fcd017a5608bd83bb65388757919d029c",
+  "ggml-org/Qwen4-35B-A3B-GGUF": "d41263c4956a3c8eaec6b6f3b7139b0f82fb7f2e"
  },
  "license": {
-  "Qwen/Qwen2.5-0.5B-Instruct": "Apache-2.0"
+  "Qwen/Qwen2.5-0.5B-Instruct": "Apache-2.0",
+  "Qwen/Qwen4-35B-A3B": "Apache-2.0",
+  "Qwen/Qwen4-35B-A3B-FP8": "Apache-2.0",
+  "ggml-org/Qwen4-35B-A3B-GGUF": "apache-2.0 (card tag; no LICENSE file)"
  }
 }

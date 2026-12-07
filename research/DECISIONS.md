@@ -21,3 +21,11 @@ Form: Entscheidung, Alternativen, erwarteter Nutzen, tatsächliches Ergebnis. Me
 ## 06.12.2026 – Speicherschätzung und Verlust
 - Der volle Verlust und eine zu niedrige Aktivierungsschätzung ließen den ersten Smoke-Test von T-301 auf einer T4 platzen; selektiver Verlust, Schätzung an Messungen kalibriert (80 Byte je Token, Hidden-Einheit und Schicht), Batch 4 × 4. Ergebnis: Smoke-Test bestanden, Spitze 7,91 GB gegen 9,18 GB geschätzt.
 - LoRA-Trainer ebenso (`--loss selective`): der Hugging-Face-Verlust fiel bei Batch 8 auf Batch 1 zurück und lief in die Zeitgrenze (T-206, 7212 s). Prefix-Cache der Validierung: 25-mal weniger Rechnung.
+
+## 07.12.2026 – Qwen4 in die Forschungsarchitektur (Cloud-only)
+**Entscheidung:** Qwen4-35B-A3B bleibt Lehrer- und Architekturquelle, keine Produktbasis. Es liegt nicht in Git (113,7 GB; Dateigrenze 100 MB), sondern wird auf GitHub-Läufern shardweise verarbeitet (`tools/qwen4_ingest.py`, Revision gepinnt, SHA-256 je Shard, Vorprüfung `tools/hf_preflight.py` vor jedem Transfer).
+**Belegt (Lauf 47776109226):** Revisionen Original 849378c8, FP8 4d35041f, GGUF d41263c4 (alle Apache-2.0; GGUF-Repo ohne LICENSE-Datei, nur Tag). Modell auf dem meta-Gerät gebaut: 55.518.065.792 Parameter = `total` des GGUF-Kopfs; davon 32,21 Mrd. geroutete Experten, 20,48 Mrd. N-Gramm-Einbettungen. Q4_K_M 32,9 GB: passt in keine der beiden Klassen. 18 Tests grün, darunter exakte Parität des eigenen SharedGatedMoE und der Gated-Delta-Rule gegen den Originalcode in transformers 5.26.0.
+**Berichtigt:** mein Safetensors-Budget (56,82 Mrd.) enthielt Sehturm und MTP (1,3 Mrd.); der Textteil hat 55,52 Mrd.
+**Alternativen:** Vollmodell auf Kaggle laden (113 GB, kein Gewinn vor Tensor-Auswahl); Qwen3.5 als Basis (bleibt Kandidat, eigener Vergleich).
+**Erwartung:** Rückgrat (ca. 5,7 GB bf16) plus 16 Experten je Schicht (ca. 4 GB) ergeben einen Schüler-Ausgangspunkt von rund 4 Mrd. Parametern; ob er nach Destillation trägt, zeigt nur ein Training. Auswahl der Experten nach Gewichtsnorm ist ein Platzhalter.
+**Ergebnis:** offen.

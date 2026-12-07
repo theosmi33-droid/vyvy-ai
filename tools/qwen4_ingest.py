@@ -21,12 +21,15 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 import struct
 import time
 import urllib.request
 from pathlib import Path
 
 import numpy as np
+
+import hf_preflight
 
 REPO = "Qwen/Qwen4-35B-A3B"
 DROP = re.compile(r"visual|vision|\.mtp\b|^mtp|ngram_|\.ple\.")
@@ -173,22 +176,27 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--group", type=int, default=0)
     p.add_argument("--groups", type=int, default=1)
     p.add_argument("--keep-experts", type=int, default=16)
+    p.add_argument("--max-shard-bytes", type=int, default=4_500_000_000, help="one shard at a time; the largest of Qwen4 is 3.99 GB")
     p.add_argument("--limit-shards", type=int, default=0, help="test: only the first N shards of this group")
     a = p.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     a.work.mkdir(parents=True, exist_ok=True)
-    base = f"https://huggingface.co/{a.repo}/resolve/main/"
     info = fetch_json(f"https://huggingface.co/api/models/{a.repo}?blobs=true")
+    revision = info["sha"]
+    base = f"https://huggingface.co/{a.repo}/resolve/{revision}/"  # the pinned commit, never "main"
     files = {s["rfilename"]: s for s in info["siblings"]}
     shards = sorted({v for v in fetch_json(base + "model.safetensors.index.json")["weight_map"].values()})
     mine = [s for i, s in enumerate(shards) if i % a.groups == a.group]
     if a.limit_shards:
         mine = mine[: a.limit_shards]
-    report = {"repo": a.repo, "revision": info.get("sha"), "group": a.group, "groups": a.groups, "keep_experts": a.keep_experts,
+    report = {"repo": a.repo, "revision": revision, "group": a.group, "groups": a.groups, "keep_experts": a.keep_experts,
               "selection": "weight norm (placeholder, not a quality claim)", "shards": []}
     for s in mine:
         meta = files[s]
         dest = a.work / s
+        plan = hf_preflight.plan_download(info["siblings"], [s], revision=revision, free_disk=shutil.disk_usage(a.work).free, byte_budget=a.max_shard_bytes)
+        if not plan["ok"]:
+            raise SystemExit(f"{s}: refused before the download: {plan['why']}")
         t0 = time.time()
         download(base + s, dest, meta["size"], (meta.get("lfs") or {}).get("sha256"))
         t1 = time.time()

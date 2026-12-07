@@ -473,7 +473,7 @@
     "frontier-reference",
     "architecture-reference"
    ],
-   "params_total_b": 56.0,
+   "params_total_b": 55.52,
    "params_active_b": 3.8,
    "hf_id": "Qwen/Qwen4-35B-A3B",
    "licence": {
@@ -482,10 +482,84 @@
     "commercial": "yes (Apache-2.0)",
     "derivatives": "yes (Apache-2.0)",
     "distillation_allowed": "the Apache-2.0 text has no clause on training with outputs; no restriction found",
-    "checked_on": "2026-12-06"
+    "checked_on": "2026-12-06",
+    "gguf_repo_note": "ggml-org/Qwen4-35B-A3B-GGUF: licence tag apache-2.0, no LICENSE file in the repository (the original repository carries the Apache-2.0 text)"
    },
    "source_of_facts": "Hugging Face blog https://huggingface.co/blog/qwen4 (published 2026-12-04), read live in Chrome on 2026-12-05 with its benchmark image: ~35B main parameters, ~3.8B active per token, ~20.5B per-layer n-gram embedding parameters (~56B stored), 256 routed experts (eight routed plus one shared per MoE block), three Gated DeltaNet layers then one Qwen Sparse Attention layer repeated ten times, four gated residual streams, text, image and video input, 1M token context, GGUF Q4_K_M, Q6_K, Q8_0 and an MTP drafter; model card read 2026-12-05: vocabulary 248,320 (padded), 256 experts with 8 routed plus 1 shared, 40 layers, hidden size 2048, one MTP layer (2B parameters), 1,048,576 tokens of context, no statement on German; 06.12.2026: LICENSE file of the repository is the Apache License 2.0 text (first lines read); the Qwen organisation publishes exactly two Qwen4 repositories (Qwen4-35B-A3B and Qwen4-35B-A3B-FP8), no small Qwen4 exists, so Qwen4 is a teacher and an architecture reference, not a runnable base of either product class; GGUF conversions by third parties exist (for example unsloth, ggml-org)",
-   "note": "A ceiling and an architecture reference, far outside both product classes (the 4-bit GGUF alone is many times the 8 GB budget of the 8GB class). Not a candidate, not a teacher for a T4 (a 35B does not run on a T4). Its published benchmarks are agent and coding tests, none of them German or office language."
+   "note": "A ceiling and an architecture reference, far outside both product classes (the 4-bit GGUF alone is many times the 8 GB budget of the 8GB class). Not a candidate, not a teacher for a T4 (a 35B does not run on a T4). Its published benchmarks are agent and coding tests, none of them German or office language.",
+   "revision": {
+    "original": "849378c8db0d4537b7c6731738147378729d8920",
+    "fp8": "4d35041fcd017a5608bd83bb65388757919d029c",
+    "gguf": "d41263c4956a3c8eaec6b6f3b7139b0f82fb7f2e",
+    "read_at": "2026-12-07T07:56:39Z",
+    "rule": "pinned commits only; allow_patterns and tools/hf_preflight.py before any transfer; never the whole GGUF repository (150.1 GB)"
+   },
+   "architecture": {
+    "model_type": "qwen4_moe",
+    "text": {
+     "model_type": "qwen4_moe_text",
+     "num_hidden_layers": 40,
+     "hidden_size": 2048,
+     "num_experts": 256,
+     "num_experts_per_tok": 8,
+     "moe_intermediate_size": 512,
+     "shared_expert_intermediate_size": 512,
+     "vocab_size": 248320,
+     "full_attention_interval": 4,
+     "ngram_size": 3,
+     "mtp_num_hidden_layers": 1,
+     "max_position_embeddings": 1048576,
+     "num_attention_heads": 16,
+     "num_key_value_heads": 2,
+     "head_dim": 256
+    },
+    "components_params": {
+     "routed_experts": 32212254720,
+     "ngram_embedding": 20480458752,
+     "linear_attention": 1011553920,
+     "mtp": 858624768,
+     "lm_head": 508559360,
+     "embed_tokens": 508559360,
+     "vision": 446571248,
+     "norms_and_rest": 343023616,
+     "full_attention": 285744640,
+     "shared_expert": 125911040,
+     "ple_other": 21028899,
+     "router": 20971520
+    },
+    "source": "safetensors headers of all 33 shards (research/qwen4_budget.py) and config.json at the pinned revision",
+    "text_model_params": 55518065792,
+    "verification": "text model built on the meta device from the pinned config with transformers 5.26.0 (Qwen4MoeForCausalLM): 55,518,065,792 parameters = the 'total' of the GGUF header; of these routed experts 32.21 B, n-gram/PLE embeddings 20.48 B, embeddings and lm_head 0.51 B each; the safetensors count of 56.82 B additionally contains vision tower and MTP layer (1.3 B). GitHub Actions run 47776109226",
+    "blocks": "Gated DeltaNet x30, sparse attention with indexer (QSA) x10, sparse MoE x40 (256 experts, shared expert with sigmoid gate), gated residual streams (hyper connections, hc_count 4), n-gram PLE embeddings"
+   },
+   "files": {
+    "original_bytes": 113675734287,
+    "original_files": 55,
+    "fp8_bytes": 60201793333,
+    "gguf_repo_bytes": 150136814830,
+    "gguf_quantisations_bytes": {
+     "text:Q2_K": 27864673920,
+     "text:Q4_K": 32897838496,
+     "text:Q4_K_M": 32897838496,
+     "text:Q8_0": 49003965856,
+     "mmproj:Q8_0": 614194208,
+     "mtp:BF16": 3763560128,
+     "mtp:Q4_0": 1087188640,
+     "mtp:Q8_0": 2006806176
+    },
+    "checksums": "SHA-256 per file in research/reports/QWEN4_METADATA.json (listing)"
+   },
+   "runtime": {
+    "transformers": "qwen4, qwen4_exp, qwen4_moe in release v5.26.0 (2026-12-04), read from the repository",
+    "llama_cpp": "architecture qwen4exp in ggml-org/llama.cpp since commit 6c84c7d (2026-08-27), current release b13043; the GGUF of ggml-org declares architecture qwen4exp",
+    "llama_cpp_python_in_our_runtime": "0.3.38: not verified for qwen4exp (a load test is a task, not an assumption)",
+    "github_QwenLM_qwen4": "README and tech report only, no modelling code"
+   },
+   "memory_need": {
+    "full_bf16_gb": 113.7,
+    "Q4_K_M_gb": 32.9,
+    "verdict": "neither the 4GB nor the 8GB class can run it; teacher and architecture source only (not a product base)"
+   }
   },
   {
    "id": "bonsai2-2b",
