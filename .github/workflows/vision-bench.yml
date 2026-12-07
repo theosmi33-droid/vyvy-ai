@@ -13,6 +13,10 @@ on:
       mmproj:
         type: string
         default: "mmproj-F16.gguf"
+      image_max_tokens:
+        description: "JSON list of caps on tokens per image (0 = model default)"
+        type: string
+        default: '[0,256,512,1024]'
       fork_commit:
         type: string
         default: "ba8becbe83fc7026ead9775f9f9696b576f64417"
@@ -24,7 +28,12 @@ jobs:
   vision:
     runs-on: ubuntu-latest
     timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        cap: ${{ fromJSON(inputs.image_max_tokens) }}
     env:
+      CAP: ${{ matrix.cap }}
       N: ${{ inputs.images }}
       MMPROJ: ${{ inputs.mmproj }}
     steps:
@@ -58,13 +67,15 @@ jobs:
           set -euo pipefail
           lscpu | grep -E "Model name" | tee -a "$GITHUB_STEP_SUMMARY"
           python tools/vision_bench.py make --out images --n "$N" --seed 7
-          python tools/vision_bench.py run --cli build/bin/llama-mtmd-cli --model model/Qwen3.5-4B-Q4_K_M.gguf --mmproj "model/$MMPROJ" --images images --out vision-result.json | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ "$CAP" =~ ^[0-9]+$ ]] || exit 2
+          extra=()
+          if [ "$CAP" != "0" ]; then extra=(--image-max-tokens "$CAP"); fi
+          echo "cap=$CAP" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/vision_bench.py run --cli build/bin/llama-mtmd-cli --model model/Qwen3.5-4B-Q4_K_M.gguf --mmproj "model/$MMPROJ" --images images --out "vision-result-$CAP.json" "${extra[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: vision-bench
-          path: |
-            vision-result.json
-            images/*.png
+          name: vision-bench-${{ matrix.cap }}
+          path: vision-result-*.json
           retention-days: 30
           if-no-files-found: ignore

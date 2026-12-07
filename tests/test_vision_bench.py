@@ -16,3 +16,8 @@ def test_field_check_requires_whole_token():
     assert vb.field_ok("brutto 1.190,00", "brutto", "1.190,00")
     assert not vb.field_ok("brutto 11.190,00", "brutto", "1.190,00")
     assert not vb.field_ok("brutto 1190.00", "brutto", "1.190,00")
+
+
+def test_amount_by_value_accepts_missing_thousands_dot_only():
+    assert vb.amount_value_ok("5368,32", "5.368,32")
+    assert not vb.amount_value_ok("5368,33", "5.368,32")

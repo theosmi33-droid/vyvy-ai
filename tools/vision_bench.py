@@ -77,6 +77,13 @@ def field_ok(answer: str, key: str, want: str) -> bool:
     return re.search(rf"(?<![\w-]){re.escape(want)}(?![\w-])", text) is not None
 
 
+def amount_value_ok(answer: str, want: str) -> bool:
+    """Looser second reading: the amount is right even if the thousands dot was left out (the strict figure stays the primary one)."""
+    def val(t: str) -> str:
+        return t.replace(".", "")
+    return val(want) in {val(f) for f in re.findall(r"\d[\d.]*,\d{2}", answer)}
+
+
 def run(cli: str, model: str, mmproj: str, images: str, out: str, threads: int, extra: list[str]) -> dict:
     d = Path(images)
     truth = json.loads((d / "truth.json").read_text(encoding="utf-8"))
@@ -87,7 +94,7 @@ def run(cli: str, model: str, mmproj: str, images: str, out: str, threads: int, 
                            capture_output=True, text=True, timeout=1800)
         wall = time.time() - t0
         ok = {k: field_ok(p.stdout, k, t[k]) for k in FIELDS}
-        rows.append({"file": t["file"], "variant": t["variant"], "wall_s": round(wall, 1), "returncode": p.returncode, "fields_ok": ok, "answer": p.stdout.strip()[:300], "stderr_tail": p.stderr[-300:] if p.returncode else ""})
+        rows.append({"file": t["file"], "variant": t["variant"], "wall_s": round(wall, 1), "returncode": p.returncode, "fields_ok": ok, "brutto_value_ok": amount_value_ok(p.stdout, t["brutto"]), "answer": p.stdout.strip()[:300], "stderr_tail": p.stderr[-300:] if p.returncode else ""})
     total = sum(len(r["fields_ok"]) for r in rows)
     right = sum(sum(r["fields_ok"].values()) for r in rows)
     by_variant: dict[str, list[int]] = {}
@@ -96,7 +103,8 @@ def run(cli: str, model: str, mmproj: str, images: str, out: str, threads: int, 
         by_variant[r["variant"]][0] += sum(r["fields_ok"].values())
         by_variant[r["variant"]][1] += len(r["fields_ok"])
     res = {"images": len(rows), "fields_right": right, "fields_total": total, "field_accuracy": round(right / total, 4) if total else None,
-           "all_three_right": sum(all(r["fields_ok"].values()) for r in rows), "by_variant": {k: f"{a}/{b}" for k, (a, b) in by_variant.items()},
+           "all_three_right": sum(all(r["fields_ok"].values()) for r in rows),
+           "all_three_right_amount_by_value": sum(r["fields_ok"]["rechnungsnummer"] and r["fields_ok"]["datum"] and r["brutto_value_ok"] for r in rows), "extra_args": extra, "by_variant": {k: f"{a}/{b}" for k, (a, b) in by_variant.items()},
            "wall_s_median": sorted(r["wall_s"] for r in rows)[len(rows) // 2] if rows else None, "peak_rss_mib_children": round(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024),
            "failed_runs": sum(r["returncode"] != 0 for r in rows), "rows": rows}
     Path(out).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -114,13 +122,12 @@ def main(argv: list[str] | None = None) -> int:
     for k in ("--cli", "--model", "--mmproj", "--images", "--out"):
         b.add_argument(k, required=True)
     b.add_argument("--threads", type=int, default=4)
-    b.add_argument("extra", nargs="*")
-    ns = p.parse_args(argv)
+    ns, rest = p.parse_known_args(argv)
     if ns.cmd == "make":
         make(ns.out, ns.n, ns.seed)
         print(json.dumps({"made": ns.n}))
     else:
-        res = run(ns.cli, ns.model, ns.mmproj, ns.images, ns.out, ns.threads, ns.extra)
+        res = run(ns.cli, ns.model, ns.mmproj, ns.images, ns.out, ns.threads, rest)
         print(json.dumps({k: v for k, v in res.items() if k != "rows"}, ensure_ascii=False))
     return 0
 
