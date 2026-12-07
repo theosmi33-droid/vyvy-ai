@@ -580,16 +580,16 @@
   {
    "id": "quant.binary-bonsai-q1_0",
    "name": "Binary Bonsai Q1_0 (Prism ML, 1 bit per weight, groups of 128, scale per group)",
-   "family": "quant",
+   "family": "quantization",
    "priority": "P0",
-   "where": "github-cpu",
+   "where": "cpu-actions",
    "state": "not_tested",
    "note": "Finished models Bonsai 4B (0.57 GB), 8B (1.16 GB), 27B (3.8 GB), Apache-2.0, dense Qwen3 family; needs the PrismML llama.cpp fork (MIT). German measurement: workflow bonsai-bench.yml. Vendor numbers are not ours."
   },
   {
    "id": "quant.littlebit",
    "name": "LittleBit / LittleBit-2 (Samsung, sub-1-bit by latent factorisation, QAT)",
-   "family": "quant",
+   "family": "quantization",
    "priority": "P1",
    "where": "kaggle-gpu",
    "state": "blocked",
@@ -598,7 +598,7 @@
   {
    "id": "quant.qmoe",
    "name": "QMoE (IST-DASLab, sub-1-bit compression of MoE experts)",
-   "family": "quant",
+   "family": "quantization",
    "priority": "P0",
    "where": "kaggle-gpu",
    "state": "not_tested",
@@ -607,7 +607,7 @@
   {
    "id": "quant.billm",
    "name": "BiLLM (1.08-bit post-training binarisation of dense LLMs)",
-   "family": "quant",
+   "family": "quantization",
    "priority": "P1",
    "where": "kaggle-gpu",
    "state": "not_tested",
@@ -616,7 +616,7 @@
   {
    "id": "quant.onebit",
    "name": "OneBit (1-bit with value vectors, QAT with distillation)",
-   "family": "quant",
+   "family": "quantization",
    "priority": "P1",
    "where": "kaggle-gpu",
    "state": "not_tested",
@@ -625,7 +625,7 @@
   {
    "id": "quant.openbonsai",
    "name": "OpenBonsai (open ternary pipeline in Prism's PTQ1_0 format)",
-   "family": "quant",
+   "family": "quantization",
    "priority": "P0",
    "where": "kaggle-gpu",
    "state": "not_tested",
@@ -634,9 +634,9 @@
   {
    "id": "quant.qwen4-variable-gguf",
    "name": "ShoggothAnalytics Qwen4 variable GGUF (mixed Q6/Q8 backbone, IQ1/Q2K/Q4 experts, PLE separate)",
-   "family": "quant",
+   "family": "quantization",
    "priority": "P0",
-   "where": "github-cpu",
+   "where": "cpu-actions",
    "state": "not_tested",
    "note": "Apache-2.0 card tag, no LICENSE file; recipes and imatrix published; smallest backbone 10.8 GB plus PLE 11.5 GB; read-only reference for which tensors stay in higher precision."
   }
