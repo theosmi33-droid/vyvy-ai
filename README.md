@@ -22,13 +22,15 @@ Nothing below is a finished Vyvy product model yet. What exists, measured, and w
 | Shipping today | LoRA adapters on Qwen 2.5 that turn German office requests into one fixed JSON action (see "What the shipped adapters do"). Measured on the holdout sets below. |
 | Learning effect of our training | Development set, executor measurement, not independently confirmed: Qwen 2.5 0.5B 39.59 % to 67.35 %, 1.5B 55.51 % to 74.69 % on German office intents. |
 | Own MoE (MicroMoE) | Sparse upcycling of a dense model into experts behind a router (own code, `research/moe/`). First real training run (T-301) is queued on Kaggle; no trained MicroMoE weights yet. |
-| Qwen4 study | Qwen4-35B-A3B (Apache-2.0) is the architecture and teacher reference, not a product base (32.9 GB even at 4 bit). Imported shard by shard on GitHub runners, pinned to one revision; the first loadable reduction (4.80 B parameters, 16 of 256 experts, no n-gram module) loads and runs but produces no German text: kept as a negative reference. Next: activation-based expert selection, keeping the n-gram information, layer-wise reconstruction. |
+| Base model: Qwen4 | Since 07.12.2026 Qwen4-35B-A3B (Apache-2.0) is the primary base of both classes: the Vyvy models are derived from its pretrained weights (reduction, reconstruction, distillation, compression), not trained from another family. Qwen4 itself (32.9 GB even at 4 bit) fits neither class. Imported shard by shard on GitHub runners, pinned to one revision; the first loadable reduction (4.80 B parameters, 16 of 256 experts, no n-gram module) loads and runs but produces no German text: kept as a negative reference. Next: activation-based expert selection, keeping the n-gram information, layer-wise reconstruction. |
 | Native low bit | Fake-quantisation ladder, ternary packed kernel with exact parity and the GEMQ and Bonsai ideas as experiments. No native 1-bit model with usable German yet. |
 
-Two tracks run independently, so research on one never blocks the other:
-
-- **Track A, product models:** modern small base models (Qwen 2.5 reference, Qwen 3.5 and native low-bit models as candidates), our own neural experts, native low-bit compression.
-- **Track B, Qwen4 reduction:** structural reduction and reconstruction of Qwen4 with distillation, measured against Track A under identical conditions. A newer base replaces an older one only with a measured advantage.
+Development line (decision of 07.12.2026): **Qwen4 is the primary base model** of Vyvy AI 4GB and Vyvy AI 8GB, taken over as far as possible through its real
+pretrained weights. Order of work: secure a usable German language ability first (activation-based expert selection, keeping or replacing the n-gram module,
+layer-wise reconstruction, distillation), then reduce step by step to 4, 3, 2, 1.58 and possibly 1 bit, each step only if German quality survives. Qwen 2.5
+and Qwen 3.5 remain scientific references and possible intermediate teachers; the earlier results (data, holdouts, adapters, MicroMoE work, T-301) are kept. If
+direct reduction of Qwen4 proves uneconomic, distillation into a smaller own architecture is the fallback. The state before this decision is archived on the
+branch `lokal/archiv-vor-qwen4-2026-12-07`; nothing was deleted.
 
 How the work is done: cloud only (GitHub Actions, Kaggle, interactive Colab), no paid resources, nothing runs on a personal computer. Model weights never enter
 git: they live in private Kaggle storage and count as secured only after they were fetched again and every SHA-256 matched (`tools/model_store.py`,

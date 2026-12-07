@@ -6,7 +6,9 @@
    "id": "qwen2.5-0.5b",
    "name": "Qwen 2.5 0.5B Instruct",
    "roles": [
-    "direct-competitor"
+    "direct-competitor",
+    "intermediate-teacher",
+    "reference"
    ],
    "params_total_b": 0.5,
    "params_active_b": 0.5,
@@ -27,6 +29,7 @@
    "name": "Qwen 2.5 1.5B Instruct",
    "roles": [
     "champion-base",
+    "intermediate-teacher",
     "reference"
    ],
    "params_total_b": 1.5,
@@ -48,8 +51,10 @@
    "name": "Qwen 2.5 7B Instruct",
    "roles": [
     "champion-base",
-    "teacher",
-    "quality-reference"
+    "intermediate-teacher",
+    "quality-reference",
+    "reference",
+    "teacher"
    ],
    "params_total_b": 7.0,
    "params_active_b": 7.0,
@@ -95,7 +100,9 @@
    "id": "qwen3.5-0.8b",
    "name": "Qwen 3.5 0.8B",
    "roles": [
-    "direct-competitor"
+    "direct-competitor",
+    "intermediate-teacher",
+    "reference"
    ],
    "params_total_b": 0.8,
    "params_active_b": 0.8,
@@ -470,7 +477,8 @@
    "id": "qwen4-35b-a3b",
    "name": "Qwen4-35B-A3B (Alibaba Qwen Team)",
    "roles": [
-    "frontier-reference",
+    "primary-base",
+    "teacher",
     "architecture-reference"
    ],
    "params_total_b": 55.52,
@@ -486,7 +494,7 @@
     "gguf_repo_note": "ggml-org/Qwen4-35B-A3B-GGUF: licence tag apache-2.0, no LICENSE file in the repository (the original repository carries the Apache-2.0 text)"
    },
    "source_of_facts": "Hugging Face blog https://huggingface.co/blog/qwen4 (published 2026-12-04), read live in Chrome on 2026-12-05 with its benchmark image: ~35B main parameters, ~3.8B active per token, ~20.5B per-layer n-gram embedding parameters (~56B stored), 256 routed experts (eight routed plus one shared per MoE block), three Gated DeltaNet layers then one Qwen Sparse Attention layer repeated ten times, four gated residual streams, text, image and video input, 1M token context, GGUF Q4_K_M, Q6_K, Q8_0 and an MTP drafter; model card read 2026-12-05: vocabulary 248,320 (padded), 256 experts with 8 routed plus 1 shared, 40 layers, hidden size 2048, one MTP layer (2B parameters), 1,048,576 tokens of context, no statement on German; 06.12.2026: LICENSE file of the repository is the Apache License 2.0 text (first lines read); the Qwen organisation publishes exactly two Qwen4 repositories (Qwen4-35B-A3B and Qwen4-35B-A3B-FP8), no small Qwen4 exists, so Qwen4 is a teacher and an architecture reference, not a runnable base of either product class; GGUF conversions by third parties exist (for example unsloth, ggml-org)",
-   "note": "A ceiling and an architecture reference, far outside both product classes (the 4-bit GGUF alone is many times the 8 GB budget of the 8GB class). Not a candidate, not a teacher for a T4 (a 35B does not run on a T4). Its published benchmarks are agent and coding tests, none of them German or office language.",
+   "note": "Primary base of both product classes since 07.12.2026 (owner decision): the Vyvy models are derived from its pretrained weights. Qwen4 itself fits neither class (Q4_K_M 32.9 GB). First reduction c16 without n-gram module: loadable, no German text, negative reference. A ceiling and an architecture reference, far outside both product classes (the 4-bit GGUF alone is many times the 8 GB budget of the 8GB class). Not a candidate, not a teacher for a T4 (a 35B does not run on a T4). Its published benchmarks are agent and coding tests, none of them German or office language.",
    "revision": {
     "original": "849378c8db0d4537b7c6731738147378729d8920",
     "fp8": "4d35041fcd017a5608bd83bb65388757919d029c",
