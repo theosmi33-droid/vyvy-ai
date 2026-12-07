@@ -1,0 +1,40 @@
+{
+ "model": "Bonsai-8B-Q1_0.gguf",
+ "file_gb": 1.159,
+ "threads": 4,
+ "chars": 7994,
+ "params": 8188548096,
+ "bench": {
+  "pp128": 14.76,
+  "tg32": 10.46
+ },
+ "effective_bits_per_weight": 1.132,
+ "rss_after_bench_gb": 2.11,
+ "perplexity": 8.7626,
+ "tokens_in_text": 2367,
+ "chars_per_token": 3.377,
+ "bits_per_char": 0.9272,
+ "perplexity_seconds": 152.6,
+ "rss_after_perplexity_gb": 3.23,
+ "answers": [
+  {
+   "prompt": "Frage: Was ist eine Kündigungsfrist in einem Mietvertrag?",
+   "text": "<think>\nOkay, the user is asking about the notice period in a lease agreement. Let me think about how to explain this clearly. First, I need to define what a notice period is. It's the time a tenant has to give\n> EOF by user\n\n\n\n0.00.000.882 I llama_completion: llama backend init\n0.00.001.981 I llama_completion: load the model and apply lora adapter, if any\n0.00.224.436 W load: control-looking toke",
+   "german_function_words": 0,
+   "seconds": 15.4
+  },
+  {
+   "prompt": "Frage: Nenne drei Pflichtangaben einer Rechnung nach deutschem Recht.",
+   "text": "<think>\nOkay, the user is asking for three mandatory items on a German invoice. Let me think about this. In Germany, when you send an invoice, there are specific requirements that must be included. I remember that the German tax law\n> EOF by user\n\n\n\n0.00.000.878 I llama_completion: llama backend init\n0.00.001.955 I llama_completion: load the model and apply lora adapter, if any\n0.00.223.716 W load",
+   "german_function_words": 0,
+   "seconds": 14.3
+  },
+  {
+   "prompt": "Satz:",
+   "text": "<think>\nOkay, the user wants a polite sentence in German confirming a Monday 10 AM meeting. Let me think about how to structure that. First, I need to make sure the sentence is formal and appropriate for a professional context.\n> EOF by user\n\n\n\n0.00.000.889 I llama_completion: llama backend init\n0.00.001.935 I llama_completion: load the model and apply lora adapter, if any\n0.00.231.609 W load: con",
+   "german_function_words": 0,
+   "seconds": 14.0
+  }
+ ],
+ "rss_peak_gb": 11.06
+}
