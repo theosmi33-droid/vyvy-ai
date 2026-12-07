@@ -1,0 +1,421 @@
+{
+ "repo": "Qwen/Qwen4-35B-A3B",
+ "tensors": 1466,
+ "total_params": 56823261843,
+ "components": {
+  "routed_experts": {
+   "params": 32212254720,
+   "share": 0.5669,
+   "bf16_gb": 64.42
+  },
+  "ngram_embedding": {
+   "params": 20480458752,
+   "share": 0.3604,
+   "bf16_gb": 40.96
+  },
+  "linear_attention": {
+   "params": 1011553920,
+   "share": 0.0178,
+   "bf16_gb": 2.02
+  },
+  "mtp": {
+   "params": 858624768,
+   "share": 0.0151,
+   "bf16_gb": 1.72
+  },
+  "lm_head": {
+   "params": 508559360,
+   "share": 0.0089,
+   "bf16_gb": 1.02
+  },
+  "embed_tokens": {
+   "params": 508559360,
+   "share": 0.0089,
+   "bf16_gb": 1.02
+  },
+  "vision": {
+   "params": 446571248,
+   "share": 0.0079,
+   "bf16_gb": 0.89
+  },
+  "norms_and_rest": {
+   "params": 343023616,
+   "share": 0.006,
+   "bf16_gb": 0.69
+  },
+  "full_attention": {
+   "params": 285744640,
+   "share": 0.005,
+   "bf16_gb": 0.57
+  },
+  "shared_expert": {
+   "params": 125911040,
+   "share": 0.0022,
+   "bf16_gb": 0.25
+  },
+  "ple_other": {
+   "params": 21028899,
+   "share": 0.0004,
+   "bf16_gb": 0.04
+  },
+  "router": {
+   "params": 20971520,
+   "share": 0.0004,
+   "bf16_gb": 0.04
+  }
+ },
+ "config": {
+  "num_hidden_layers": 40,
+  "hidden_size": 2048,
+  "num_experts": 256,
+  "num_experts_per_tok": 8,
+  "moe_intermediate_size": 512,
+  "vocab_size": 248320,
+  "full_attention_interval": 4,
+  "ngram_size": 3,
+  "mtp_num_hidden_layers": 1
+ },
+ "derived_shapes": [
+  {
+   "name": "Qwen4 unchanged",
+   "layers": 40,
+   "experts": 256,
+   "vocab": 248320,
+   "ngram_embeddings": true,
+   "params": 56823261843,
+   "weight_gb": {
+    "bf16": 113.65,
+    "int4": 30.19,
+    "int3": 23.08,
+    "int2": 15.98,
+    "ternary": 13.03,
+    "binary": 8.88
+   },
+   "fits": {
+    "4GB class (3.4 GB weights, rest for context and runtime)": {
+     "bf16": false,
+     "int4": false,
+     "int3": false,
+     "int2": false,
+     "ternary": false,
+     "binary": false
+    },
+    "8GB class (7.0 GB weights)": {
+     "bf16": false,
+     "int4": false,
+     "int3": false,
+     "int2": false,
+     "ternary": false,
+     "binary": false
+    }
+   }
+  },
+  {
+   "name": "without the n-gram embeddings",
+   "layers": 40,
+   "experts": 256,
+   "vocab": 248320,
+   "ngram_embeddings": false,
+   "params": 36321774192,
+   "weight_gb": {
+    "bf16": 72.64,
+    "int4": 19.3,
+    "int3": 14.76,
+    "int2": 10.22,
+    "ternary": 8.33,
+    "binary": 5.68
+   },
+   "fits": {
+    "4GB class (3.4 GB weights, rest for context and runtime)": {
+     "bf16": false,
+     "int4": false,
+     "int3": false,
+     "int2": false,
+     "ternary": false,
+     "binary": false
+    },
+    "8GB class (7.0 GB weights)": {
+     "bf16": false,
+     "int4": false,
+     "int3": false,
+     "int2": false,
+     "ternary": false,
+     "binary": true
+    }
+   }
+  },
+  {
+   "name": "text only, no n-gram, no MTP",
+   "layers": 40,
+   "experts": 256,
+   "vocab": 248320,
+   "ngram_embeddings": false,
+   "params": 35016578176,
+   "weight_gb": {
+    "bf16": 70.03,
+    "int4": 18.6,
+    "int3": 14.23,
+    "int2": 9.85,
+    "ternary": 8.03,
+    "binary": 5.47
+   },
+   "fits": {
+    "4GB class (3.4 GB weights, rest for context and runtime)": {
+     "bf16": false,
+     "int4": false,
+     "int3": false,
+     "int2": false,
+     "ternary": false,
+     "binary": false
+    },
+    "8GB class (7.0 GB weights)": {
+     "bf16": false,
+     "int4": false,
+     "int3": false,
+     "int2": false,
+     "ternary": false,
+     "binary": true
+    }
+   }
+  },
+  {
+   "name": "text only, 64 of 256 experts, 40 layers, vocabulary 48k",
+   "layers": 40,
+   "experts": 64,
+   "vocab": 48000,
+   "ngram_embeddings": false,
+   "params": 10021147776,
+   "weight_gb": {
+    "bf16": 20.04,
+    "int4": 5.32,
+    "int3": 4.07,
+    "int2": 2.82,
+    "ternary": 2.3,
+    "binary": 1.57
+   },
+   "fits": {
+    "4GB class (3.4 GB weights, rest for context and runtime)": {
+     "bf16": false,
+     "int4": false,
+     "int3": false,
+     "int2": true,
+     "ternary": true,
+     "binary": true
+    },
+    "8GB class (7.0 GB weights)": {
+     "bf16": false,
+     "int4": true,
+     "int3": true,
+     "int2": true,
+     "ternary": true,
+     "binary": true
+    }
+   }
+  },
+  {
+   "name": "text only, 32 of 256 experts, 40 layers, vocabulary 48k",
+   "layers": 40,
+   "experts": 32,
+   "vocab": 48000,
+   "ngram_embeddings": false,
+   "params": 5991994496,
+   "weight_gb": {
+    "bf16": 11.98,
+    "int4": 3.18,
+    "int3": 2.43,
+    "int2": 1.69,
+    "ternary": 1.37,
+    "binary": 0.94
+   },
+   "fits": {
+    "4GB class (3.4 GB weights, rest for context and runtime)": {
+     "bf16": false,
+     "int4": true,
+     "int3": true,
+     "int2": true,
+     "ternary": true,
+     "binary": true
+    },
+    "8GB class (7.0 GB weights)": {
+     "bf16": false,
+     "int4": true,
+     "int3": true,
+     "int2": true,
+     "ternary": true,
+     "binary": true
+    }
+   }
+  },
+  {
+   "name": "text only, 16 of 256 experts, 40 layers, vocabulary 48k",
+   "layers": 40,
+   "experts": 16,
+   "vocab": 48000,
+   "ngram_embeddings": false,
+   "params": 3977417856,
+   "weight_gb": {
+    "bf16": 7.95,
+    "int4": 2.11,
+    "int3": 1.62,
+    "int2": 1.12,
+    "ternary": 0.91,
+    "binary": 0.62
+   },
+   "fits": {
+    "4GB class (3.4 GB weights, rest for context and runtime)": {
+     "bf16": false,
+     "int4": true,
+     "int3": true,
+     "int2": true,
+     "ternary": true,
+     "binary": true
+    },
+    "8GB class (7.0 GB weights)": {
+     "bf16": false,
+     "int4": true,
+     "int3": true,
+     "int2": true,
+     "ternary": true,
+     "binary": true
+    }
+   }
+  },
+  {
+   "name": "text only, 8 of 256 experts, 40 layers, vocabulary 48k",
+   "layers": 40,
+   "experts": 8,
+   "vocab": 48000,
+   "ngram_embeddings": false,
+   "params": 2970129536,
+   "weight_gb": {
+    "bf16": 5.94,
+    "int4": 1.58,
+    "int3": 1.21,
+    "int2": 0.84,
+    "ternary": 0.68,
+    "binary": 0.46
+   },
+   "fits": {
+    "4GB class (3.4 GB weights, rest for context and runtime)": {
+     "bf16": false,
+     "int4": true,
+     "int3": true,
+     "int2": true,
+     "ternary": true,
+     "binary": true
+    },
+    "8GB class (7.0 GB weights)": {
+     "bf16": true,
+     "int4": true,
+     "int3": true,
+     "int2": true,
+     "ternary": true,
+     "binary": true
+    }
+   }
+  },
+  {
+   "name": "text only, 16 experts, 20 layers, vocabulary 48k",
+   "layers": 20,
+   "experts": 16,
+   "vocab": 48000,
+   "ngram_embeddings": false,
+   "params": 2087012928,
+   "weight_gb": {
+    "bf16": 4.17,
+    "int4": 1.11,
+    "int3": 0.85,
+    "int2": 0.59,
+    "ternary": 0.48,
+    "binary": 0.33
+   },
+   "fits": {
+    "4GB class (3.4 GB weights, rest for context and runtime)": {
+     "bf16": false,
+     "int4": true,
+     "int3": true,
+     "int2": true,
+     "ternary": true,
+     "binary": true
+    },
+    "8GB class (7.0 GB weights)": {
+     "bf16": true,
+     "int4": true,
+     "int3": true,
+     "int2": true,
+     "ternary": true,
+     "binary": true
+    }
+   }
+  },
+  {
+   "name": "text only, 8 experts, 20 layers, vocabulary 48k",
+   "layers": 20,
+   "experts": 8,
+   "vocab": 48000,
+   "ngram_embeddings": false,
+   "params": 1583368768,
+   "weight_gb": {
+    "bf16": 3.17,
+    "int4": 0.84,
+    "int3": 0.64,
+    "int2": 0.45,
+    "ternary": 0.36,
+    "binary": 0.25
+   },
+   "fits": {
+    "4GB class (3.4 GB weights, rest for context and runtime)": {
+     "bf16": true,
+     "int4": true,
+     "int3": true,
+     "int2": true,
+     "ternary": true,
+     "binary": true
+    },
+    "8GB class (7.0 GB weights)": {
+     "bf16": true,
+     "int4": true,
+     "int3": true,
+     "int2": true,
+     "ternary": true,
+     "binary": true
+    }
+   }
+  },
+  {
+   "name": "text only, 8 experts, 12 layers, vocabulary 32k",
+   "layers": 12,
+   "experts": 8,
+   "vocab": 32000,
+   "ngram_embeddings": false,
+   "params": 963128460,
+   "weight_gb": {
+    "bf16": 1.93,
+    "int4": 0.51,
+    "int3": 0.39,
+    "int2": 0.27,
+    "ternary": 0.22,
+    "binary": 0.15
+   },
+   "fits": {
+    "4GB class (3.4 GB weights, rest for context and runtime)": {
+     "bf16": true,
+     "int4": true,
+     "int3": true,
+     "int2": true,
+     "ternary": true,
+     "binary": true
+    },
+    "8GB class (7.0 GB weights)": {
+     "bf16": true,
+     "int4": true,
+     "int3": true,
+     "int2": true,
+     "ternary": true,
+     "binary": true
+    }
+   }
+  }
+ ],
+ "note": "weight bytes of the component sizes, pruned by arithmetic; scales included in the bit widths (group 64); no quality statement"
+}

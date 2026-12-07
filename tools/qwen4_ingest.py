@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Qwen4-35B-A3B shard by shard onto a GitHub runner: keep what a Vyvy student can start from, measure the experts, drop the rest.
+
+The full checkpoint (113.7 GB bf16, 33 shards) fits neither into a git repository nor into one runner's disk, so no shard is kept. Each shard is downloaded
+(checked against the SHA-256 that the Hugging Face API publishes), its tensors are sorted, and the shard is deleted before the next one:
+
+  backbone  every dense text tensor (attention, Gated DeltaNet, hyper-connections, routers, shared experts, embeddings, norms, lm_head), unchanged bf16 bytes
+  experts   the K routed experts per layer that the selection keeps (fused tensors sliced along the expert axis, bytes unchanged)
+  stats     per layer: Frobenius norm of every expert and the cosine similarity matrix of all 256 experts (float16) - the data-free basis for merging or pruning
+  dropped   vision tower, MTP layer, n-gram embeddings and PLE (20.5 B parameters that only work together with the n-gram lookup of the full model)
+
+The selection here is by weight norm. That is a placeholder, not a quality claim: which experts matter for German office text only a calibration on real
+text with the router can show (a separate experiment). Only numpy is needed: safetensors is read and written by hand.
+
+    python tools/qwen4_ingest.py --out out --group 0 --groups 3 [--keep-experts 16] [--limit-shards 1]
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import struct
+import time
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+
+REPO = "Qwen/Qwen4-35B-A3B"
+DROP = re.compile(r"visual|vision|\.mtp\b|^mtp|ngram_|\.ple\.")
+EXPERT = re.compile(r"layers\.(\d+)\.mlp\.experts\.(gate_up_proj|down_proj)$")
+DTYPES = {"BF16": np.uint16, "F16": np.float16, "F32": np.float32, "I64": np.int64, "I32": np.int32, "U8": np.uint8, "BOOL": np.bool_}
+
+
+def classify(name: str) -> str:
+    if DROP.search(name):
+        return "drop"
+    return "expert" if EXPERT.search(name) else "backbone"
+
+
+def read_header(path: Path) -> tuple[dict, int]:
+    with path.open("rb") as f:
+        n = struct.unpack("<Q", f.read(8))[0]
+        return json.loads(f.read(n)), 8 + n
+
+
+def read_raw(path: Path, base: int, meta: dict) -> memoryview:
+    a, b = meta["data_offsets"]
+    with path.open("rb") as f:
+        f.seek(base + a)
+        return memoryview(bytearray(f.read(b - a)))
+
+
+def write_safetensors(path: Path, tensors: dict[str, tuple[str, list[int], bytes]]) -> int:
+    """tensors: name -> (dtype string of safetensors, shape, raw bytes)."""
+    header, off = {}, 0
+    for name, (dt, shape, raw) in tensors.items():
+        header[name] = {"dtype": dt, "shape": shape, "data_offsets": [off, off + len(raw)]}
+        off += len(raw)
+    blob = json.dumps(header, separators=(",", ":")).encode()
+    blob += b" " * (-len(blob) % 8)
+    with path.open("wb") as f:
+        f.write(struct.pack("<Q", len(blob)))
+        f.write(blob)
+        for _, _, raw in tensors.values():
+            f.write(raw)
+    return 8 + len(blob) + off
+
+
+def bf16_to_f32(u16: np.ndarray) -> np.ndarray:
+    return (u16.astype(np.uint32) << 16).view(np.float32)
+
+
+def expert_stats(raw: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """raw: uint16 bf16 bits [experts, ...]. Returns (norms [E] float32, cosine [E, E] float16). One expert at a time, so memory stays near one float32 copy."""
+    e = raw.shape[0]
+    x = np.empty((e, int(np.prod(raw.shape[1:]))), dtype=np.float32)
+    for i in range(e):
+        x[i] = bf16_to_f32(raw[i].reshape(-1))
+    norms = np.linalg.norm(x, axis=1)
+    x /= np.maximum(norms, 1e-12)[:, None]
+    return norms.astype(np.float32), (x @ x.T).astype(np.float16)
+
+
+def select_experts(norms: dict[str, np.ndarray], keep: int) -> list[int]:
+    """Placeholder selection: the experts with the largest summed norm of their two fused tensors (gate_up and down)."""
+    total = sum(norms.values())
+    return sorted(int(i) for i in np.argsort(-total)[:keep])
+
+
+def sha256_of(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        while chunk := f.read(1 << 24):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def download(url: str, dest: Path, size: int, expect_sha: str | None, tries: int = 4) -> None:
+    for attempt in range(tries):
+        have = dest.stat().st_size if dest.exists() else 0
+        if have > size:
+            dest.unlink()
+            have = 0
+        if have < size:
+            req = urllib.request.Request(url, headers={"Range": f"bytes={have}-"} if have else {})
+            try:
+                with urllib.request.urlopen(req, timeout=120) as r, dest.open("ab" if have else "wb") as f:
+                    while chunk := r.read(1 << 22):
+                        f.write(chunk)
+            except OSError:
+                time.sleep(5 * (attempt + 1))
+                continue
+        if dest.stat().st_size == size and (expect_sha is None or sha256_of(dest) == expect_sha):
+            return
+        dest.unlink(missing_ok=True)
+    raise RuntimeError(f"{dest.name}: download not complete or SHA-256 differs after {tries} tries")
+
+
+def fetch_json(url: str):
+    with urllib.request.urlopen(url, timeout=60) as r:
+        return json.loads(r.read())
+
+
+def process_shard(path: Path, out: Path, name: str, keep: int) -> dict:
+    header, base = read_header(path)
+    header.pop("__metadata__", None)
+    backbone: dict = {}
+    experts: dict[str, np.ndarray] = {}
+    dropped = 0
+    for tname, meta in header.items():
+        kind = classify(tname)
+        nbytes = meta["data_offsets"][1] - meta["data_offsets"][0]
+        if kind == "drop":
+            dropped += nbytes
+        elif kind == "backbone":
+            backbone[tname] = (meta["dtype"], meta["shape"], bytes(read_raw(path, base, meta)))
+        else:
+            assert meta["dtype"] == "BF16", f"{tname}: expert tensors are expected in bf16"
+            experts[tname] = np.frombuffer(read_raw(path, base, meta), dtype=np.uint16).reshape(meta["shape"])
+    stats, kept_idx, kept_tensors = {}, {}, {}
+    by_layer: dict[str, dict[str, str]] = {}
+    for tname in experts:
+        layer, which = EXPERT.search(tname).groups()
+        by_layer.setdefault(layer, {})[which] = tname
+    for layer, parts in sorted(by_layer.items(), key=lambda kv: int(kv[0])):
+        norms = {}
+        for which, tname in parts.items():
+            n, cos = expert_stats(experts[tname])
+            norms[which] = n
+            stats[f"L{layer}.{which}.norms"], stats[f"L{layer}.{which}.cos"] = n, cos
+        if len(parts) == 2:
+            idx = select_experts(norms, keep)
+            kept_idx[layer] = idx
+            for tname in parts.values():
+                raw = np.ascontiguousarray(experts[tname][idx])
+                kept_tensors[tname] = ("BF16", list(raw.shape), raw.tobytes())
+    sizes = {"backbone_bytes": write_safetensors(out / f"{name}.backbone.safetensors", backbone) if backbone else 0,
+             "experts_bytes": write_safetensors(out / f"{name}.experts.safetensors", kept_tensors) if kept_tensors else 0}
+    if stats:
+        np.savez_compressed(out / f"{name}.stats.npz", **stats)
+    return {"shard": name, "tensors": len(header), "backbone": sorted(backbone), "dropped_bytes": dropped, "kept_experts": kept_idx,
+            "expert_layers": sorted(int(k) for k in by_layer), **sizes}
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--repo", default=REPO)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--work", type=Path, default=Path("work"))
+    p.add_argument("--group", type=int, default=0)
+    p.add_argument("--groups", type=int, default=1)
+    p.add_argument("--keep-experts", type=int, default=16)
+    p.add_argument("--limit-shards", type=int, default=0, help="test: only the first N shards of this group")
+    a = p.parse_args(argv)
+    a.out.mkdir(parents=True, exist_ok=True)
+    a.work.mkdir(parents=True, exist_ok=True)
+    base = f"https://huggingface.co/{a.repo}/resolve/main/"
+    info = fetch_json(f"https://huggingface.co/api/models/{a.repo}?blobs=true")
+    files = {s["rfilename"]: s for s in info["siblings"]}
+    shards = sorted({v for v in fetch_json(base + "model.safetensors.index.json")["weight_map"].values()})
+    mine = [s for i, s in enumerate(shards) if i % a.groups == a.group]
+    if a.limit_shards:
+        mine = mine[: a.limit_shards]
+    report = {"repo": a.repo, "revision": info.get("sha"), "group": a.group, "groups": a.groups, "keep_experts": a.keep_experts,
+              "selection": "weight norm (placeholder, not a quality claim)", "shards": []}
+    for s in mine:
+        meta = files[s]
+        dest = a.work / s
+        t0 = time.time()
+        download(base + s, dest, meta["size"], (meta.get("lfs") or {}).get("sha256"))
+        t1 = time.time()
+        res = process_shard(dest, a.out, s.removesuffix(".safetensors"), a.keep_experts)
+        res.update(sha256=(meta.get("lfs") or {}).get("sha256"), size=meta["size"], download_s=round(t1 - t0, 1), process_s=round(time.time() - t1, 1))
+        report["shards"].append(res)
+        dest.unlink()
+        print(f"{s}: backbone {res['backbone_bytes'] / 1e9:.2f} GB, experts {res['experts_bytes'] / 1e9:.2f} GB, dropped {res['dropped_bytes'] / 1e9:.2f} GB, "
+              f"{res['download_s']} s download, {res['process_s']} s processing", flush=True)
+    (a.out / f"manifest-group{a.group}.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,54 @@
+name: Qwen4 ingest
+
+# Qwen4-35B-A3B (Apache-2.0, 113.7 GB) cannot live in a git repository or on one runner's disk. This workflow streams its shards through public GitHub runners
+# (free for a public repository), keeps the dense text backbone and a slice of the routed experts, measures all experts (norms, cosine similarity) and drops the
+# rest (tools/qwen4_ingest.py). The result is stored as workflow artifacts, not in git. Nothing here trains, and nothing is published as a release.
+on:
+  workflow_dispatch:
+    inputs:
+      keep_experts:
+        description: "Routed experts kept per layer (of 256)"
+        type: string
+        default: "16"
+      smoke:
+        description: "Test: only the first shard of every group"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Stream the shards of this group
+        env:
+          KEEP: ${{ inputs.keep_experts }}
+          SMOKE: ${{ inputs.smoke }}
+        run: |
+          set -euo pipefail
+          pip install -q numpy
+          [[ "$KEEP" =~ ^[0-9]+$ ]] || { echo "keep_experts must be a number"; exit 2; }
+          df -h . | tail -1
+          limit=0; [ "$SMOKE" = true ] && limit=1
+          python tools/qwen4_ingest.py --out out --work work --group ${{ matrix.group }} --groups 3 --keep-experts "$KEEP" --limit-shards "$limit" | tee -a "$GITHUB_STEP_SUMMARY"
+          du -sh out
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qwen4-group-${{ matrix.group }}
+          path: out
+          retention-days: 30
+          if-no-files-found: error
