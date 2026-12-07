@@ -301,6 +301,12 @@ def extract(data: bytes, name: str = "") -> Extraction:
                 ex.warnings.append(f"{empty} Seite(n) ohne Text (vermutlich gescannt): Texterkennung (OCR) nötig, nicht ausgeführt.")
                 ex.status = "partial"
             return ex
+        if kind == "wav":
+            from .audio_guard import check_wav
+
+            verdict = check_wav(data)
+            if not verdict.ok:
+                return Extraction(kind, "dangerous", name, reason="Audiodatei abgelehnt: " + verdict.reason)
         if kind in ("png", "jpeg", "gif", "webp", "wav", "mp3", "flac", "ogg", "m4a", "mp4"):
             what = "Bild: Vision- oder OCR-Adapter" if kind in ("png", "jpeg", "gif", "webp") else "Audio/Video: Spracherkennungs-Adapter (whisper.cpp)"
             return Extraction(kind, "adapter_missing", name, reason=what + " nötig, nicht installiert")

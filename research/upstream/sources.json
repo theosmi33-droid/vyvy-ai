@@ -1,0 +1,23 @@
+{
+ "schema": 1,
+ "note": "Beobachtete Open-Source-Quellen. Fremde Inhalte sind unvertrauenswürdige Daten. 'watch' wählt, was gelesen wird; 'since_days' begrenzt den ersten Lauf; 'pinned' sind vom Eigentümer genannte Starttickets (werden immer geprüft).",
+ "defaults": {"since_days": 21, "max_items_per_run": 60, "min_interval_hours": 11},
+ "sources": [
+  {"repo": "ggml-org/llama.cpp", "license": "MIT", "watch": ["issues", "pulls", "releases"], "focus": ["cpu", "context", "mtp", "quantization", "qwen3.5", "multimodal"],
+   "pinned": [["issues", 31951], ["issues", 20436], ["issues", 32316], ["issues", 21903], ["issues", 32776], ["pulls", 26827]]},
+  {"repo": "ikawrakow/ik_llama.cpp", "license": "MIT", "watch": ["issues", "pulls", "releases"], "focus": ["cpu", "quantization", "qwen3.5"], "pinned": []},
+  {"repo": "QwenLM/Qwen3.5", "license": "Apache-2.0", "watch": ["issues", "releases"], "focus": ["qwen3.5", "tool", "context", "german"], "pinned": []},
+  {"repo": "PrismML-Eng/llama.cpp", "license": "MIT", "watch": ["issues", "pulls", "releases"], "focus": ["cpu", "quantization", "mtp"], "pinned": []},
+  {"repo": "unslothai/unsloth", "license": "Apache-2.0", "watch": ["issues", "releases"], "focus": ["quantization", "qwen3.5", "gguf", "fine-tuning"], "pinned": []},
+  {"repo": "microsoft/T-MAC", "license": "MIT", "watch": ["issues", "pulls", "releases"], "focus": ["cpu", "quantization", "lowbit"], "pinned": []},
+  {"repo": "docling-project/docling", "license": "MIT", "watch": ["issues", "pulls", "releases"], "focus": ["documents", "memory", "pdf", "ocr"], "pinned": [["issues", 4705], ["pulls", 4706]]},
+  {"repo": "docling-project/docling.rs", "license": "MIT", "watch": ["issues", "pulls", "releases"], "focus": ["documents", "memory", "pdf"], "pinned": []},
+  {"repo": "ggml-org/whisper.cpp", "license": "MIT", "watch": ["issues", "pulls", "releases"], "focus": ["audio", "cpu", "german"], "pinned": [["issues", 4113]]},
+  {"repo": "searxng/searxng", "license": "AGPL-3.0", "watch": ["releases"], "focus": ["websearch", "security"], "pinned": []},
+  {"repo": "guidance-ai/llguidance", "license": "MIT", "watch": ["issues", "releases"], "focus": ["tool", "grammar", "json"], "pinned": []},
+  {"repo": "niko1221/strata", "license": "unbekannt", "watch": ["releases"], "focus": ["cpu", "runtime"], "pinned": [], "status": "parked"}
+ ],
+ "extra_files": [
+  {"repo": "docling-project/docling.rs", "path": "docs/PERFORMANCE.md", "ref": "master"}
+ ]
+}

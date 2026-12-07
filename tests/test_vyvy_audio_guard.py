@@ -1,0 +1,57 @@
+from vyvy_core.audio_guard import check_wav
+
+
+def wav(tag=1, channels=1, rate=16000, bits=16, frames=1600, declared=None, riff=b"RIFF", extra_fmt=b""):
+    align = channels * bits // 8
+    body = frames * align
+    fmt = tag.to_bytes(2, "little") + channels.to_bytes(2, "little") + rate.to_bytes(4, "little") + (rate * align).to_bytes(4, "little") + align.to_bytes(2, "little") + bits.to_bytes(2, "little") + extra_fmt
+    data_size = body if declared is None else declared
+    payload = b"WAVE" + b"fmt " + len(fmt).to_bytes(4, "little") + fmt + b"data" + data_size.to_bytes(4, "little") + bytes(body)
+    return riff + len(payload).to_bytes(4, "little") + payload
+
+
+def test_plain_pcm_and_float_pass():
+    v = check_wav(wav())
+    assert v.ok and abs(v.seconds - 0.1) < 1e-9 and v.channels == 1
+    assert check_wav(wav(tag=3, bits=32, channels=2)).ok
+
+
+def test_header_longer_than_data_is_refused():
+    v = check_wav(wav(frames=100, declared=4_000_000_000))
+    assert not v.ok and "größer als die vorhandenen Daten" in v.reason
+
+
+def test_other_containers_and_encodings_are_refused():
+    assert not check_wav(wav(riff=b"RF64")).ok
+    assert not check_wav(b"RIFX" + bytes(60)).ok
+    assert not check_wav(wav(tag=0xFFFE)).ok
+    assert not check_wav(wav(tag=85)).ok  # mp3 in wav
+    assert not check_wav(b"fLaC" + bytes(100)).ok
+
+
+def test_odd_parameters_are_refused():
+    assert not check_wav(wav(channels=6)).ok
+    assert not check_wav(wav(rate=192000)).ok
+    assert not check_wav(wav(bits=12)).ok
+    assert not check_wav(wav(tag=3, bits=16)).ok
+
+
+def test_duration_and_size_limits():
+    assert not check_wav(wav(frames=16000 * 10), max_seconds=5).ok
+    assert not check_wav(wav(), max_bytes=100).ok
+    assert not check_wav(b"RIFF").ok
+
+
+def test_block_length_beyond_file_stops_the_walk():
+    data = bytearray(wav())
+    data[16:20] = (0xFFFFFFF0).to_bytes(4, "little")  # fmt block claims a huge size
+    assert not check_wav(bytes(data)).ok
+
+
+def test_input_pipeline_refuses_inflated_wav_before_any_decoder():
+    from vyvy_core import inputs
+
+    ex = inputs.extract(wav(frames=100, declared=4_000_000_000), "notiz.wav")
+    assert ex.status == "dangerous" and "Audiodatei abgelehnt" in ex.reason
+    ok = inputs.extract(wav(), "notiz.wav")
+    assert ok.status == "adapter_missing"
