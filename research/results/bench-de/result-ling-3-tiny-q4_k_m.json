@@ -1,0 +1,40 @@
+{
+ "model": "Ling-3.0-tiny-Q4_K_M.gguf",
+ "file_gb": 4.824,
+ "threads": 4,
+ "chars": 7994,
+ "params": 7893392800,
+ "bench": {
+  "pp128": 130.6,
+  "tg32": 44.73
+ },
+ "effective_bits_per_weight": 4.889,
+ "rss_after_bench_gb": 7.83,
+ "perplexity": 6.4171,
+ "tokens_in_text": 2342,
+ "chars_per_token": 3.413,
+ "bits_per_char": 0.7857,
+ "perplexity_seconds": 21.5,
+ "rss_after_perplexity_gb": 8.81,
+ "answers": [
+  {
+   "prompt": "Frage: Was ist eine Kündigungsfrist in einem Mietvertrag?",
+   "text": "Eine Kündigungsfrist in einem Mietvertrag ist die im Vertrag festgelegte Frist, innerhalb derer der Mieter oder der Vermieter den Mietvertrag fristgerecht kündigen\n> EOF by user\n\n\n\n0.00.000.711 I llama_completion: llama backend init\n0.00.001.362 I llama_completion: load the model and apply lora adapter, if any\n0.00.192.827 W load: special_eos_id is not in special_eog_ids - the tokenizer config may",
+   "german_function_words": 3,
+   "seconds": 4.6
+  },
+  {
+   "prompt": "Frage: Nenne drei Pflichtangaben einer Rechnung nach deutschem Recht.",
+   "text": "Nehmen Sie die drei Pflichtangaben einer Rechnung nach deutschem Recht:\n\n1. **Name und Anschrift des Verkäufers** (§ 145 Abs. 1 HGB)\n\n> EOF by user\n\n\n\n0.00.000.747 I llama_completion: llama backend init\n0.00.001.452 I llama_completion: load the model and apply lora adapter, if any\n0.00.196.617 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect\n0.02.914.545 I c",
+   "german_function_words": 2,
+   "seconds": 5.2
+  },
+  {
+   "prompt": "Satz:",
+   "text": "Hier ist ein höflicher Satz auf Deutsch:\n\n„Sehr geehrte/r [Name],\nvielen Dank für Ihre Nachricht. Ich möchte den Termin am Montag um 10 Uhr noch einmal\n> EOF by user\n\n\n\n0.00.000.709 I llama_completion: llama backend init\n0.00.001.375 I llama_completion: load the model and apply lora adapter, if any\n0.00.201.198 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrec",
+   "german_function_words": 3,
+   "seconds": 4.9
+  }
+ ],
+ "rss_peak_gb": 8.81
+}

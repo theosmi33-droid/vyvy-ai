@@ -8,6 +8,10 @@ name: Binary Bonsai bench
 on:
   workflow_dispatch:
     inputs:
+      models:
+        description: "JSON list of {name, repo, file} (GGUF files at the current pinned commit of their repository)"
+        type: string
+        default: '[{"name": "bonsai-4b-q1_0", "repo": "prism-ml/Bonsai-4B-gguf", "file": "Bonsai-4B-Q1_0.gguf"}, {"name": "bonsai-8b-q1_0", "repo": "prism-ml/Bonsai-8B-gguf", "file": "Bonsai-8B-Q1_0.gguf"}, {"name": "bonsai2-4b-ternary-q2_0", "repo": "prism-ml/Ternary-Bonsai-2-4B-gguf", "file": "Ternary-Bonsai-2-4B-Q2_0.gguf"}, {"name": "control-qwen3-4b-q4_k_m", "repo": "unsloth/Qwen3-4B-GGUF", "file": "Qwen3-4B-Q4_K_M.gguf"}, {"name": "qwen3_5-4b-q4_k_m", "repo": "unsloth/Qwen3.5-4B-GGUF", "file": "Qwen3.5-4B-Q4_K_M.gguf"}, {"name": "qwen3_5-9b-q4_k_m", "repo": "unsloth/Qwen3.5-9B-GGUF", "file": "Qwen3.5-9B-Q4_K_M.gguf"}, {"name": "granite-4-h-tiny-q4_k_m", "repo": "ibm-granite/granite-4.0-h-tiny-GGUF", "file": "granite-4.0-h-tiny-Q4_K_M.gguf"}, {"name": "ling-3-tiny-q4_k_m", "repo": "inclusionAI/Ling-3.0-tiny-GGUF", "file": "Ling-3.0-tiny-Q4_K_M.gguf"}]'
       fork_commit:
         description: "PrismML-Eng/llama.cpp commit"
         type: string
@@ -47,15 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {name: bonsai-4b-q1_0, repo: prism-ml/Bonsai-4B-gguf, file: Bonsai-4B-Q1_0.gguf}
-          - {name: bonsai-8b-q1_0, repo: prism-ml/Bonsai-8B-gguf, file: Bonsai-8B-Q1_0.gguf}
-          - {name: bonsai2-4b-ternary-q2_0, repo: prism-ml/Ternary-Bonsai-2-4B-gguf, file: Ternary-Bonsai-2-4B-Q2_0.gguf}
-          - {name: control-qwen3-4b-q4_k_m, repo: unsloth/Qwen3-4B-GGUF, file: Qwen3-4B-Q4_K_M.gguf}
-          - {name: qwen3_5-4b-q4_k_m, repo: unsloth/Qwen3.5-4B-GGUF, file: Qwen3.5-4B-Q4_K_M.gguf}
-          - {name: qwen3_5-9b-q4_k_m, repo: unsloth/Qwen3.5-9B-GGUF, file: Qwen3.5-9B-Q4_K_M.gguf}
-          - {name: granite-4-h-tiny-q4_k_m, repo: ibm-granite/granite-4.0-h-tiny-GGUF, file: granite-4.0-h-tiny-Q4_K_M.gguf}
-          - {name: ling-3-tiny-q4_k_m, repo: inclusionAI/Ling-3.0-tiny-GGUF, file: Ling-3.0-tiny-Q4_K_M.gguf}
+        include: ${{ fromJSON(inputs.models) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
