@@ -18,7 +18,6 @@ import resource
 import subprocess
 import tarfile
 import time
-import wave
 from pathlib import Path
 
 
@@ -64,8 +63,22 @@ def prepare(tar_path: str, tsv: str, n: int, out: str) -> dict:
 
 
 def seconds(path: Path) -> float:
-    with wave.open(str(path)) as w:
-        return w.getnframes() / w.getframerate()
+    """Length from the RIFF header; reads PCM and IEEE-float files (FLEURS ships float, which the wave module refuses)."""
+    data = path.read_bytes()
+    if data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+        raise ValueError(f"{path.name}: not a WAV file")
+    pos, rate, frame = 12, 0, 0
+    while pos + 8 <= len(data):
+        cid, size = data[pos:pos + 4], int.from_bytes(data[pos + 4:pos + 8], "little")
+        body = pos + 8
+        if cid == b"fmt ":
+            channels, rate = int.from_bytes(data[body + 2:body + 4], "little"), int.from_bytes(data[body + 4:body + 8], "little")
+            frame = channels * int.from_bytes(data[body + 14:body + 16], "little") // 8
+        elif cid == b"data":
+            n = min(size, len(data) - body)
+            return n / (rate * frame)
+        pos = body + size + (size & 1)
+    raise ValueError(f"{path.name}: no data chunk")
 
 
 def run(cli: str, model: str, audio: str, out: str, threads: int) -> dict:
