@@ -1,0 +1,76 @@
+name: Variants on one machine, ABBA (CPU)
+
+# Every variant runs on the SAME virtual machine, in the order A B B A (tools/perf_matrix.py), because a comparison between jobs measures the CPU that GitHub happened to assign (measured:
+# three different EPYC generations in one workflow run). Hypothesis records: docs/hypothesis-record.md and tools/perf_tasks.py. The sealed and external cases are NOT used.
+on:
+  workflow_dispatch:
+    inputs:
+      quant_run_id:
+        type: string
+        default: "47809499637"
+      n:
+        description: "cases per task type"
+        type: string
+        default: "3"
+      variants:
+        description: "JSON list of variants: name, file, threads, flags, schema (default or per_tool)"
+        type: string
+        required: true
+      fork_commit:
+        type: string
+        default: "ba8becbe83fc7026ead9775f9f9696b576f64417"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      VARIANTS: ${{ inputs.variants }}
+      N: ${{ inputs.n }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: PrismML-Eng/llama.cpp
+          ref: ${{ inputs.fork_commit }}
+          path: llama
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build llama-server (CPU, AVX2 baseline)
+        run: |
+          set -euo pipefail
+          [[ "$N" =~ ^[0-9]+$ ]] || exit 2
+          python - <<'PY'
+          import json, os, re
+          vs = json.loads(os.environ["VARIANTS"])
+          for v in vs:
+              assert re.fullmatch(r"[A-Za-z0-9_-]{1,24}", v["name"]) and re.fullmatch(r"[A-Za-z0-9._-]+\.gguf", v["file"]), v
+              assert re.fullmatch(r"[a-z0-9 _-]*", v.get("flags", "")) and re.fullmatch(r"\d{1,2}", str(v.get("threads", 4))) and v.get("schema", "default") in ("default", "per_tool"), v
+          open("variants.json", "w").write(json.dumps(vs))
+          PY
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF
+          cmake --build build -j4 --target llama-server
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: quant-ggufs
+          path: ggufs
+          run-id: ${{ inputs.quant_run_id }}
+          github-token: ${{ github.token }}
+      - name: ABBA
+        run: |
+          set -uo pipefail
+          lscpu | grep -E "Model name|^CPU\(s\)|Thread|Core|L3" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/perf_matrix.py --server build/bin/llama-server --variants variants.json --n "$N" --out perf-matrix | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: perf-matrix
+          path: perf-matrix
+          retention-days: 30
+          if-no-files-found: ignore
