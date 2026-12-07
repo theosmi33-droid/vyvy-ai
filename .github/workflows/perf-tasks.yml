@@ -5,6 +5,7 @@ name: Time of complete office tasks (CPU)
 #   edge_repack   same, but weight repacking on (no --no-repack): faster prefill expected, about 1.3 GB more memory
 #   edge_t2       same flags, 2 threads (the runner has 2 physical cores): does generation, which is bandwidth bound, lose anything?
 #   q6_ref        Q6_K, standard flags of the Professional class
+#   edge_np1, q6_np1  the same with ONE server slot (-np 1): the server default splits the context over several slots and keeps one prompt state per slot (measured: cache hits of the 500-token system prompt drop to 25 tokens in some task types, a 15 s prefill)
 # The sealed and external cases are NOT used. A GitHub runner is a research reference, not the target hardware.
 on:
   workflow_dispatch:
@@ -19,6 +20,10 @@ on:
       fork_commit:
         type: string
         default: "ba8becbe83fc7026ead9775f9f9696b576f64417"
+      only:
+        description: "variant names to run (space separated) or all"
+        type: string
+        default: "all"
 
 permissions:
   contents: read
@@ -26,6 +31,7 @@ permissions:
 
 jobs:
   perf:
+    if: ${{ inputs.only == 'all' || contains(inputs.only, matrix.name) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -36,6 +42,8 @@ jobs:
           - {name: edge_repack, file: "qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf", threads: "4", flags: "-ctk q4_0 -ctv q4_0 -ub 128 --cache-ram 256 --ctx-checkpoints 4"}
           - {name: edge_t2, file: "qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf", threads: "2", flags: "--no-repack -ctk q4_0 -ctv q4_0 -ub 128 --cache-ram 256 --ctx-checkpoints 4"}
           - {name: q6_ref, file: "qwen3.5-4b-Q6_K-imatrix-de.gguf", threads: "4", flags: ""}
+          - {name: edge_np1, file: "qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf", threads: "4", flags: "--no-repack -ctk q4_0 -ctv q4_0 -ub 128 --cache-ram 256 --ctx-checkpoints 4 -np 1"}
+          - {name: q6_np1, file: "qwen3.5-4b-Q6_K-imatrix-de.gguf", threads: "4", flags: "-np 1"}
     env:
       FILE: ${{ matrix.file }}
       FLAGS: ${{ matrix.flags }}
