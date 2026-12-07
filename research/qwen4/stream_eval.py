@@ -199,7 +199,7 @@ def experts_forward(self, hidden_states, top_k_index, top_k_weights):
     out = torch.zeros_like(hidden_states)
     stats = State.collect
     for e in sorted({int(x) for x in top_k_index.unique().tolist()}):
-        slot, tok = torch.where(top_k_index == e)
+        tok, slot = torch.where(top_k_index == e)
         cur = hidden_states[tok]
         gate, up = F.linear(cur, self.gate_up_proj[e]).chunk(2, dim=-1)
         y = F.linear(self.act_fn(gate) * up, self.down_proj[e])
