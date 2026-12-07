@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 226,
+ "rev": 227,
  "mode": "auto",
  "champion": {
   "label": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
@@ -18,15 +18,7 @@
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
- "active": {
-  "task": "T-332-import-t205",
-  "lease": "197f808f61bc",
-  "kind": "cpu_model",
-  "attempt": 1,
-  "claimed_at": "2026-12-07T06:42:56Z",
-  "expires_at": "2026-12-07T08:32:56Z",
-  "run_id": null
- },
+ "active": null,
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "completed",
@@ -641,13 +633,14 @@
    "failure_class": null
   },
   "T-332-import-t205": {
-   "status": "active",
-   "attempts": 0,
-   "last_error": null,
-   "run_id": null,
+   "status": "locked",
+   "attempts": 1,
+   "last_error": "run 47765992385 ended failure (result file written)",
+   "run_id": "47765992385",
    "result": null,
-   "reason": null,
-   "not_before": null
+   "reason": "waits until 2026-12-08T06:44:15Z (locked)",
+   "not_before": "2026-12-08T06:44:15Z",
+   "failure_class": "measured_negative"
   },
   "T-333-import-t301": {
    "status": "pending",
@@ -1115,12 +1108,12 @@
   "total": 1800.0,
   "used": 1650.0633833333334,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-07T06:42:56Z",
+  "checked_at": "2026-12-07T06:44:15Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-07T06:42:56Z",
- "last_heartbeat_commit": "2026-12-07T06:42:56Z",
+ "last_heartbeat": "2026-12-07T06:44:15Z",
+ "last_heartbeat_commit": "2026-12-07T06:44:15Z",
  "last_benchmark": {
   "task": "T-206-lora-reference-0.5b",
   "run": "47765674328",
@@ -1134,21 +1127,21 @@
  "checksums": {
   "queue_sha256": "d5d91605a8c70b1180754f65e5c70c918baccf3edbed493098ab7370da75a920",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "6f7f956ac80e640335725e2df3328ec806820d25"
+  "code_commit": "f25a7c7a682ded3949f110f27ca8e508909812bc"
  },
- "next_task": "T-205-lora-reference-0.5b",
+ "next_task": null,
  "resume": {
   "task": "T-332-import-t205",
   "reason": "claimed",
   "at": "2026-12-07T06:42:56Z"
  },
  "last_error": {
-  "task": "T-201-lora-reference-1.5b",
-  "error": "run 47749218774 ended failure (step 'Wait for the kernel': kernel vyvy-research-81a40d4ebb ended COMPLETE at the provider)",
-  "class": "step_failed",
-  "at": "2026-12-07T04:59:05Z"
+  "task": "T-332-import-t205",
+  "error": "run 47765992385 ended failure (result file written)",
+  "class": "measured_negative",
+  "at": "2026-12-07T06:44:15Z"
  },
- "retries_total": 62,
+ "retries_total": 63,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -1341,6 +1334,12 @@
    "at": "2026-12-07T04:59:05Z",
    "need": "look at the failure of T-201-lora-reference-1.5b: run 47749218774 ended failure (step 'Wait for the kernel': kernel vyvy-research-81a40d4ebb ended COMPLETE at the provider)",
    "state": "open"
+  },
+  {
+   "task": "T-332-import-t205",
+   "at": "2026-12-07T06:44:15Z",
+   "need": "read the negative result of T-332-import-t205: run 47765992385 ended failure (result file written)",
+   "state": "open"
   }
  ],
  "history": [
@@ -1424,26 +1423,46 @@
   }
  ],
  "tasks_blocked": {
-  "T-112-selftest-fail": "waits until 2026-12-07T07:50:13Z (locked)"
+  "T-112-selftest-fail": "waits until 2026-12-07T07:50:13Z (locked)",
+  "T-332-import-t205": "waits until 2026-12-08T06:44:15Z (locked)",
+  "T-101-ministral-3b": "waits until 2026-12-07T10:18:05Z (locked)",
+  "T-101-qwen3.5-0.8b": "waits until 2026-12-07T10:19:10Z (locked)",
+  "T-101-smollm3-3b": "waits until 2026-12-07T10:20:22Z (locked)",
+  "T-382-spec-decode-qwen2.5-0.5b-q8": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
+  "T-383-spec-decode-qwen2.5-1.5b-q6k": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
+  "T-431-bonsai2-4b-q2-0": "waits until 2026-12-08T04:59:05Z (locked)",
+  "T-340-office-qa-qwen2.5-0.5b-q8": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
+  "T-341-office-qa-qwen2.5-1.5b-q6k": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
+  "T-101-bitnet-2b": "waits until 2026-12-07T09:00:27Z (locked)",
+  "T-103-bitnet-2b-next": "disabled: the i2_s file needs bitnet.cpp kernels (measured: T-322, T-328); a repeat in llama-cpp-python cannot differ",
+  "T-202-rslora-1.5b": "NOTEBOOK: kaggle: 0 min free, 110 needed; colab: quota unknown, a person starts the prepared notebook",
+  "T-203-dora-1.5b": "NOTEBOOK: kaggle: 0 min free, 110 needed; colab: quota unknown, a person starts the prepared notebook",
+  "T-101-apertus-8b": "disabled: measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-apertus-8b-next"
  },
  "resources": {
   "kaggle": {
    "available": "no quota",
    "free_min": 0.0,
-   "checked": "2026-12-07T06:42:56Z"
+   "checked": "2026-12-07T06:44:15Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-07T06:42:56Z"
+   "checked": "2026-12-07T06:44:15Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-07T06:42:56Z"
+   "checked": "2026-12-07T06:44:15Z"
   }
  },
- "notebooks": [],
+ "notebooks": [
+  "T-202-rslora-1.5b",
+  "T-203-dora-1.5b",
+  "T-302-sequence-distillation",
+  "T-355-micromoe-top1-rank32-0.5b",
+  "T-360-dual-class-pilot"
+ ],
  "data_quality": {
   "distinct_lines": 16644,
   "duplicate_share": 0.0,
@@ -1524,22 +1543,21 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-07T06:42:56Z"
+   "checked_at": "2026-12-07T06:44:15Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
-    "Tests": 1,
     "Heartbeat": 1
    },
-   "active_total": 3,
-   "checked_at": "2026-12-07T06:42:56Z"
+   "active_total": 2,
+   "checked_at": "2026-12-07T06:44:15Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-07T06:42:56Z"
+   "checked_at": "2026-12-07T06:44:15Z"
   }
  },
  "active_tpu": null,
