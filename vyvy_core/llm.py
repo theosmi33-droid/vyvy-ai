@@ -30,7 +30,7 @@ class LlamaServer:
         self.url, self.timeout = url.rstrip("/"), timeout
 
     def complete(self, messages, *, schema=None, max_tokens=300) -> Completion:
-        body = {"messages": messages, "max_tokens": max_tokens, "temperature": 0, "seed": 1, "chat_template_kwargs": {"enable_thinking": False}}
+        body = {"messages": messages, "max_tokens": max_tokens, "temperature": 0, "seed": 1, "cache_prompt": True, "chat_template_kwargs": {"enable_thinking": False}}
         if schema is not None:
             body["response_format"] = {"type": "json_schema", "json_schema": {"name": "out", "strict": True, "schema": schema}}
         req = urllib.request.Request(self.url + "/v1/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})

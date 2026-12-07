@@ -164,3 +164,17 @@ def test_acceptance_results_feed_pass_k():
     assert s["pass_hat_k"]["3"] == 1.0 and s["critical"] == 0 and s["failure_upper_95"] > 0
     assert pytest.approx(s["coverage"]) == 1.0
     assert dt.date(2026, 12, 7).weekday() == 0
+
+
+def test_pdf_search_finds_the_passage_however_umlauts_are_written():
+    a, d = make()
+    for q in ("Kündigungsfrist", "kuendigungsfrist", "KUENDIGUNGSFRIST"):
+        r = __import__("vyvy_core.tools", fromlist=["pdf_find"]).pdf_find(acc.ANNA, d, acc.TODAY, doc_id="vertrag", query=q)
+        assert r.ok and "Seite 2" in r.text_de and "drei Monate" in r.text_de
+
+
+def test_sealed_phrasings_are_present_unchanged_in_count_and_cover_every_task():
+    doc = json.loads(acc.SEALED_FILE.read_text(encoding="utf-8"))["cases"]
+    assert set(doc) == {t for t, _ in acc.TASKS} and all(len(v) == 7 for v in doc.values())
+    dev = {u for _, ph in acc.TASKS for u in ph}
+    assert not dev & {u for v in doc.values() for u in v}  # sealed phrasings are disjoint from the development phrasings

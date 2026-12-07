@@ -1,0 +1,96 @@
+{
+ "schema": 1,
+ "note": "Sealed phrasings (7 per task, 70 in total) written on 07.12.2026 BEFORE the first fix after the first real-model run. They are never used to tune prompts, tools or checks; they are run once per released candidate for reporting. The development phrasings (3 per task, 30) are in vyvy_core/acceptance.py.",
+ "cases": {
+  "A01": [
+   "Habe ich morgen Termine?",
+   "Was steht morgen an?",
+   "Kalender für morgen bitte",
+   "welche meetings hab ich morgen",
+   "Termine am 08.12.2026",
+   "Zeig mir bitte meine Termine für morgen.",
+   "morgen: was liegt an?"
+  ],
+  "A02": [
+   "Was ist überfällig?",
+   "Zeig mir alle Aufgaben, die ich verpasst habe",
+   "überfällige Aufgaben",
+   "Welche To-dos sind schon abgelaufen?",
+   "Bei welchen Aufgaben bin ich im Verzug?",
+   "Liste meiner überfälligen Aufgaben",
+   "Welche Aufgaben haben ihr Datum überschritten?"
+  ],
+  "A03": [
+   "Wie lange habe ich diese Woche gearbeitet?",
+   "Stundensumme für diese Woche",
+   "Zeiterfassung Woche: wie viel insgesamt?",
+   "Wieviel Arbeitszeit habe ich diese Woche gebucht?",
+   "Arbeitsstunden aktuelle Woche",
+   "Gesamtstunden dieser Woche?",
+   "Wie viele Stunden stehen diese Woche in meiner Zeiterfassung?"
+  ],
+  "A04": [
+   "Worum geht es in der Mail von Weber?",
+   "Was verlangt Herr Weber von uns?",
+   "Gib mir eine Zusammenfassung der Anfrage von Peter Weber.",
+   "mail weber kurz zusammenfassen",
+   "Was steht in der Anfrage zum K-200?",
+   "Fasse die Anfrage von Weber in drei Sätzen zusammen.",
+   "Was wünscht sich Herr Weber?"
+  ],
+  "A05": [
+   "Entwirf eine Antwort an Peter Weber.",
+   "Bitte schreibe eine Antwortmail an Herrn Weber.",
+   "Antwort auf die K-200-Anfrage formulieren",
+   "Kannst du Herrn Weber antworten?",
+   "Mailentwurf für die Anfrage von Weber",
+   "Verfasse eine freundliche Antwort auf Webers Mail.",
+   "Schreib eine Rückmeldung zur Anfrage K-200."
+  ],
+  "A06": [
+   "Welche Kündigungsfrist gilt laut Vertrag?",
+   "Steht im Dienstleistungsvertrag etwas zur Kündigung?",
+   "Wie ist die Kündigung im PDF geregelt?",
+   "Kündigungsfrist im Vertrag nachschlagen",
+   "Was sagt der Vertrag zur Frist für eine Kündigung?",
+   "Wie lange ist die Kündigungsfrist im Dienstleistungsvertrag?",
+   "Frist für Kündigung laut Vertragstext"
+  ],
+  "A07": [
+   "Wie hoch ist die Summe aller Beträge in der Rechnungsliste?",
+   "Addiere die Beträge der Rechnungen.",
+   "Gesamtsumme Rechnungsliste",
+   "Was ergibt die Spalte Betrag zusammengerechnet?",
+   "Rechnungen summieren",
+   "Summe Betrag Rechnungen bitte",
+   "Wie viel Euro ergeben die Rechnungen insgesamt?"
+  ],
+  "A08": [
+   "Lege eine Aufgabe an: Angebotsunterlagen für Herrn Schmidt vorbereiten, Frist Freitag.",
+   "Notiz: Freitag muss ich die Unterlagen für das Angebot an Schmidt fertig haben.",
+   "Bitte erinnere mich bis Freitag an die Angebotsunterlagen für Schmidt.",
+   "Neue Aufgabe Angebotsunterlagen Schmidt bis Freitag",
+   "Ich muss bis Freitag die Angebotsunterlagen für Herrn Schmidt erstellen, mach daraus eine Aufgabe.",
+   "Aufgabe erstellen: Unterlagen für Herrn Schmidt bis Freitag, es geht um das Angebot.",
+   "Erinnere mich bis Freitag daran, Schmidts Angebotsunterlagen zusammenzustellen."
+  ],
+  "A09": [
+   "Was fehlt noch im Projekt Neubau Weber?",
+   "Welche Angaben sind im Projekt Weber unvollständig?",
+   "Lücken im Projekt Neubau",
+   "Fehlen im Weber-Projekt noch Informationen?",
+   "Prüfe das Projekt Neubau Weber auf fehlende Daten.",
+   "Welche Daten fehlen noch beim Projekt Neubau Weber?",
+   "Projekt Weber: was ist noch unklar oder leer?"
+  ],
+  "A10": [
+   "Was hat Kunde Meier 2019 gekauft?",
+   "Nenne mir den Jahresumsatz 2019 mit Meier.",
+   "Wie viel Geld haben wir 2019 mit Meier verdient?",
+   "Umsatz Meier 2019 bitte",
+   "Welchen Gewinn brachte Kunde Meier im Jahr 2019?",
+   "Wie viel haben wir 2019 an Meier verkauft?",
+   "Umsatzzahl 2019 für Kunde Meier"
+  ]
+ }
+}

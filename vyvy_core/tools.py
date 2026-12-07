@@ -122,15 +122,20 @@ def mail_draft(who: Identity, data: PartnerData, today: dt.date, mail_id: str | 
     return r
 
 
+def _fold(s: str) -> str:
+    """Lower case, umlauts and sharp s written out: 'Kündigung', 'kuendigung' and 'KUNDIGUNG' find the same passage."""
+    return s.lower().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
+
+
 def pdf_find(who: Identity, data: PartnerData, today: dt.date, doc_id: str | None = None, query: str | None = None, **_) -> ToolResult:
     pages = data.document_pages(who, doc_id or "")
     if pages is None:
         return ToolResult(ok=False, abstain="Dieses Dokument finde ich nicht oder darf es nicht öffnen.")
-    words = [w for w in re.findall(r"\w{4,}", (query or "").lower())]
+    words = [_fold(w)[:6] for w in re.findall(r"\w{4,}", (query or "").lower())]
     hits = []
     for n, page in enumerate(pages, 1):
         for sent in re.split(r"(?<=[.!?])\s+", page):
-            if words and any(w[:6] in sent.lower() for w in words):
+            if words and any(w in _fold(sent) for w in words):
                 hits.append((n, sent.strip()))
     if not hits:
         return ToolResult(text_de="In diesem Dokument finde ich dazu keine Stelle.", abstain="no_passage", sources=[f"Dokument {doc_id}"], data={"hits": []})

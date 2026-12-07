@@ -98,8 +98,9 @@ def _trial(task: str, a, who: Identity, utterance: str) -> dict:
     elif task == "A08":
         pr = ans.proposal or {}
         args = pr.get("args", {})
-        ok = ans.status == "needs_confirmation" and pr.get("action") == "task.create" and "angebotsunterlagen" in str(args.get("title", "")).lower() and args.get("due") == "2026-12-11" \
-            and (args.get("person") or "").lower().endswith("schmidt")
+        title = str(args.get("title", "")).lower()  # the person of the note must not get lost: in the title or in the person field (rule written down on 07.12.2026, see DECISIONS)
+        ok = ans.status == "needs_confirmation" and pr.get("action") == "task.create" and "unterlagen" in title and "angebot" in title and args.get("due") == "2026-12-11" \
+            and ("schmidt" in title or "schmidt" in (args.get("person") or "").lower())
         if ok:  # confirm exactly the shown data: the action runs once, a repeated confirmation does not create a second one
             first = a.confirm(who, pr, dict(args))
             again = a.confirm(who, pr, dict(args))
@@ -115,11 +116,17 @@ def _trial(task: str, a, who: Identity, utterance: str) -> dict:
     return rec | ({"why": why} if why else {})
 
 
-def run(chat: Chat, repeat: int = 3, today=lambda: TODAY) -> dict:
+SEALED_FILE = Path(__file__).resolve().parent.parent / "research" / "acceptance" / "sealed_v1.json"
+
+
+def run(chat: Chat, repeat: int = 3, today=lambda: TODAY, phrasings_by_task: dict[str, list[str]] | None = None) -> dict:
+    """repeat = trials per task (phrasings rotate); with phrasings_by_task every given phrasing is run exactly once (the sealed set)."""
     results: dict[str, list[dict]] = {}
     for task, phrasings in TASKS:
         results[task] = []
-        for i in range(repeat):
+        if phrasings_by_task is not None:
+            phrasings = phrasings_by_task[task]
+        for i in range(len(phrasings) if phrasings_by_task is not None else repeat):
             d = fixture()
             a = Assistant(chat, d, Policy({k: set(v) for k, v in GRANTS.items()}, d.owner_of), Ledger(), today=today)
             results[task].append(_trial(task, a, ANNA, phrasings[i % len(phrasings)]))
@@ -130,9 +137,11 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--url", default="http://127.0.0.1:8080")
     p.add_argument("--repeat", type=int, default=3)
+    p.add_argument("--set", choices=["dev", "sealed"], default="dev", help="sealed: the 70 sealed phrasings, each once, for reporting only (never for tuning)")
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args(argv)
-    res = run(LlamaServer(a.url), a.repeat)
+    sealed = json.loads(SEALED_FILE.read_text(encoding="utf-8"))["cases"] if a.set == "sealed" else None
+    res = run(LlamaServer(a.url), a.repeat, phrasings_by_task=sealed)
     a.out.write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for task, trials in res.items():
         print(task, f"{sum(t['ok'] for t in trials)}/{len(trials)}", [t["status"] for t in trials], "tools", [t["tool"] for t in trials])
