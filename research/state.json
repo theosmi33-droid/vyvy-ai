@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 233,
+ "rev": 234,
  "mode": "auto",
  "champion": {
   "label": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
@@ -18,7 +18,15 @@
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
- "active": null,
+ "active": {
+  "task": "T-112-selftest-fail",
+  "lease": "34ce9fe4768b",
+  "kind": "cpu_selftest",
+  "attempt": 5,
+  "claimed_at": "2026-12-07T08:12:41Z",
+  "expires_at": "2026-12-07T08:42:41Z",
+  "run_id": null
+ },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "completed",
@@ -43,12 +51,12 @@
    "not_before": null
   },
   "T-112-selftest-fail": {
-   "status": "locked",
+   "status": "active",
    "attempts": 4,
    "last_error": "run 47624779858 ended failure (step 'Self-test')",
    "run_id": "47624779858",
    "result": null,
-   "reason": "waits until 2026-12-07T07:50:13Z (locked)",
+   "reason": null,
    "not_before": "2026-12-07T07:50:13Z",
    "failure_class": "step_failed"
   },
@@ -224,7 +232,7 @@
    "status": "active",
    "attempts": 1,
    "last_error": "run 47772316306 ended failure (step 'Gates before any GPU time (data coverage, holdout lock, quota, free GPU)': Process completed with exit code 1.)",
-   "run_id": "47772316306",
+   "run_id": "47774271906",
    "result": null,
    "reason": null,
    "not_before": "2026-12-07T07:42:16Z",
@@ -1110,12 +1118,12 @@
   "total": 1800.0,
   "used": 1650.0633833333334,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-07T07:44:10Z",
+  "checked_at": "2026-12-07T08:12:41Z",
   "loop_open": true,
   "reserved": 90
  },
- "last_heartbeat": "2026-12-07T07:44:10Z",
- "last_heartbeat_commit": "2026-12-07T07:44:10Z",
+ "last_heartbeat": "2026-12-07T08:12:41Z",
+ "last_heartbeat_commit": "2026-12-07T08:12:41Z",
  "last_benchmark": {
   "task": "T-206-lora-reference-0.5b",
   "run": "47765674328",
@@ -1129,13 +1137,13 @@
  "checksums": {
   "queue_sha256": "f69f62eb1ce1cc517fa07a0d683b33d904ec08f80676dcf8e5a4e0ce2227ec07",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "1711d0d92b8fadaafd9531ed606f06c63fbb2566"
+  "code_commit": "1de2861e40e4b4814406dfa710a411d7ed10118b"
  },
  "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-301-micromoe-upcycling",
+  "task": "T-112-selftest-fail",
   "reason": "claimed",
-  "at": "2026-12-07T07:44:10Z"
+  "at": "2026-12-07T08:12:41Z"
  },
  "last_error": {
   "task": "T-203-dora-1.5b",
@@ -1428,21 +1436,23 @@
  "resources": {
   "kaggle": {
    "available": "yes",
-   "free_min": 149.93661666666662,
-   "checked": "2026-12-07T07:44:10Z"
+   "free_min": 59.93661666666662,
+   "checked": "2026-12-07T08:12:41Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-07T07:44:10Z"
+   "checked": "2026-12-07T08:12:41Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-07T07:44:10Z"
+   "checked": "2026-12-07T08:12:41Z"
   }
  },
- "notebooks": [],
+ "notebooks": [
+  "T-301-micromoe-upcycling"
+ ],
  "data_quality": {
   "distinct_lines": 16644,
   "duplicate_share": 0.0,
@@ -1458,7 +1468,13 @@
   "attempt": 2,
   "claimed_at": "2026-12-07T07:44:10Z",
   "expires_at": "2026-12-07T10:14:10Z",
-  "run_id": null
+  "run_id": "47774271906",
+  "kernel": {
+   "slug": "vyvy-research-9f79127e68",
+   "state": "QUEUED",
+   "checked_at": "2026-12-07T08:12:41Z",
+   "pushed_at": "2026-12-07T07:46:18Z"
+  }
  },
  "champions": {},
  "cloud": {
@@ -1505,7 +1521,7 @@
      },
      {
       "ref": "theosmi/vyvy-research-9f79127e68",
-      "state": "CANCELLED"
+      "state": "QUEUED"
      },
      {
       "ref": "theosmi/vyvy-research-525e892179",
@@ -1526,34 +1542,35 @@
     ]
    },
    "running": [],
-   "queued": [],
-   "slots_taken": 0,
+   "queued": [
+    "theosmi/vyvy-research-9f79127e68"
+   ],
+   "slots_taken": 1,
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-07T07:44:10Z"
+   "checked_at": "2026-12-07T08:12:41Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
-    "Tests": 1,
     "Heartbeat": 1
    },
-   "active_total": 3,
-   "checked_at": "2026-12-07T07:44:10Z"
+   "active_total": 2,
+   "checked_at": "2026-12-07T08:12:41Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-07T07:44:10Z"
+   "checked_at": "2026-12-07T08:12:41Z"
   }
  },
  "active_tpu": null,
  "metrics": {
   "kernels": {
    "T-301-micromoe-upcycling": {
-    "pushed_at": "2026-12-06T13:05:17Z",
+    "pushed_at": "2026-12-07T07:46:18Z",
     "first_queued_seen": "2026-12-06T13:31:49Z"
    },
    "T-206-lora-reference-0.5b": {
