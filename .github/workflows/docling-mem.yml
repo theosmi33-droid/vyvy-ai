@@ -7,8 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       pages:
+        description: "Page counts, comma separated, run one after the other"
         type: string
-        default: "60"
+        default: "10,50,100,500"
       configs:
         description: "JSON list of {name, ref, in_flight}"
         type: string
@@ -20,7 +21,7 @@ permissions:
 jobs:
   docling:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 175
     strategy:
       fail-fast: false
       matrix:
@@ -32,26 +33,35 @@ jobs:
       IN_FLIGHT: ${{ matrix.in_flight }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: docling-project/docling
+          ref: ${{ matrix.ref }}
+          fetch-depth: 0
+          fetch-tags: true
+          path: docling-src
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Install docling from the pinned commit
         run: |
           set -euo pipefail
-          [[ "$PAGES" =~ ^[0-9]+$ && "$REF" =~ ^[0-9a-f]{40}$ && "$IN_FLIGHT" =~ ^[0-9]*$ ]] || exit 2
+          [[ "$PAGES" =~ ^[0-9,]+$ && "$REF" =~ ^[0-9a-f]{40}$ && "$IN_FLIGHT" =~ ^[0-9]*$ ]] || exit 2
           python -m venv env
           env/bin/pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchvision
-          env/bin/pip install -q reportlab "docling @ git+https://github.com/docling-project/docling@$REF"
+          env/bin/pip install -q reportlab ./docling-src
           env/bin/pip list 2>/dev/null | grep -iE "^(docling|torch|reportlab) " | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Measure
         run: |
           set -euo pipefail
           lscpu | grep -E "Model name" | tee -a "$GITHUB_STEP_SUMMARY"
-          env/bin/python tools/docling_mem.py make --pages "$PAGES" --out synthetic.pdf
           extra=()
           if [ -n "$IN_FLIGHT" ]; then extra=(--pages-in-flight "$IN_FLIGHT"); fi
           echo "$NAME ($REF)" | tee -a "$GITHUB_STEP_SUMMARY"
-          env/bin/python tools/docling_mem.py run --pdf synthetic.pdf --out "docling-$NAME.json" "${extra[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          for n in ${PAGES//,/ }; do
+            env/bin/python tools/docling_mem.py make --pages "$n" --out "synthetic-$n.pdf"
+            env/bin/python tools/docling_mem.py run --pdf "synthetic-$n.pdf" --out "docling-$NAME-$n.json" "${extra[@]}" | tee -a "$GITHUB_STEP_SUMMARY" || echo "run with $n pages failed" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
