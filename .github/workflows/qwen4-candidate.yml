@@ -10,6 +10,10 @@ on:
         description: "Run id of qwen4-ingest.yml with all 33 shards"
         type: string
         required: true
+      joint_run_id:
+        description: "Run id of the qwen4-ingest.yml repair run (joint_shards), empty if none"
+        type: string
+        default: ""
       keep_experts:
         description: "Experts per layer in the ingest parts"
         type: string
@@ -55,6 +59,14 @@ jobs:
           pattern: qwen4-group-*
           path: parts
           run-id: ${{ inputs.ingest_run_id }}
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: ${{ inputs.joint_run_id != '' }}
+        with:
+          pattern: qwen4-group-joint
+          path: parts
+          run-id: ${{ inputs.joint_run_id }}
           github-token: ${{ github.token }}
 
       - name: Original index, config and tokenizer at the pinned revision (small files only, after the preflight)
