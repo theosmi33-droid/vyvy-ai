@@ -5,7 +5,7 @@ Owner switch: research/control.json `own_pilots_first` (true/false) and `own_pil
 run while T-205, T-301, T-360 and T-302 wait for their first training. A run that is already going is never touched; this only decides about starting a new one.
 
 Exit 0 = hold back (the reason is printed), exit 1 = go ahead. It never holds back when the week has fewer than MIN_FREE_MIN GPU minutes left (the pilots could not
-start either, and both would starve), and never when the state cannot be read.
+start either, and both would starve; the loop could not start a round of 600 minutes with 150 left, so its reserve must not keep the pilots out), and never when the state cannot be read.
 
     python tools/own_pilots_first.py
 """
@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MIN_FREE_MIN = 150
+MIN_FREE_MIN = 90  # the smallest pilot needs about 90 minutes; below that the pilots could not start either. 150 was too high: with 149.9 minutes left (07.12.2026) the loop reserve of 700 kept the pilots at "0 free"
 WAITING = ("pending", "retry", "blocked", "queued", "active")
 
 

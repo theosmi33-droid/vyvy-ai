@@ -31,7 +31,12 @@ def test_the_owner_switch_and_missing_quota_never_hold():
 
 
 def test_a_nearly_empty_week_does_not_starve_both_sides():
-    assert not opf.hold_back(CONTROL, state(used=1700.0), {"tasks": []})[0]
+    assert not opf.hold_back(CONTROL, state(used=1750.0), {"tasks": []})[0]  # 50 minutes left: no pilot could start
+
+
+def test_a_week_with_one_pilot_run_left_holds_the_loop_back():
+    # 07.12.2026: 149.9 minutes were left, the loop reserve of 700 turned them into "0 free" and T-301 (90 minutes) could not start
+    assert opf.hold_back(CONTROL, state(used=1650.06), {"tasks": []})[0]
 
 
 def test_the_train_gate_and_the_collect_scheduler_ask():
