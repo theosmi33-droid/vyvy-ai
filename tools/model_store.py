@@ -175,20 +175,24 @@ class KaggleDatasets:
         return {"backend": self.name, "ref": ref, "mode": mode, "bytes": need}
 
     def get(self, slug: str, dest: Path, manifest: dict | None = None) -> dict:
-        """Fetch the dataset, then re-fetch single files that are missing or wrong (resume at file granularity) until the manifest matches or the tries are used."""
+        """Fetch file by file (the bulk download of a large dataset answered 404 while the files were listed): the manifest first, then every file it names,
+        then single files that are missing or wrong again, until the manifest matches or the tries are used. Per-file transfer is also the resume granularity."""
         ref = self.ref(slug)
         dest.mkdir(parents=True, exist_ok=True)
         self.wait_ready(slug)
-        self.run(["kaggle", "datasets", "download", ref, "-p", str(dest), "--unzip"])
-        mf = manifest or json.loads((dest / MANIFEST).read_text(encoding="utf-8"))
-        report = check_files(dest, mf)
+        if manifest is None:
+            self.run(["kaggle", "datasets", "download", ref, "-f", MANIFEST, "-p", str(dest), "--unzip"])
+            manifest = json.loads((dest / MANIFEST).read_text(encoding="utf-8"))
+        for f in manifest["files"]:
+            self.run(["kaggle", "datasets", "download", ref, "-f", f["name"], "-p", str(dest), "--unzip"])
+        report = check_files(dest, manifest)
         for _ in range(2):
             if report["ok"]:
                 break
             for name in report["missing"] + report["wrong"]:
                 (dest / name).unlink(missing_ok=True)
                 self.run(["kaggle", "datasets", "download", ref, "-f", name, "-p", str(dest), "--unzip"])
-            report = check_files(dest, mf)
+            report = check_files(dest, manifest)
         return report
 
 
