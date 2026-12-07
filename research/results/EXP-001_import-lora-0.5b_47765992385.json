@@ -1,0 +1,151 @@
+{
+ "experiment": "EXP-001",
+ "label": "import-lora-0.5b",
+ "kind": "model import: weights of a Kaggle training run fetched, checked and answered with on a CPU runner (PyTorch, no GGUF); not a benchmark, not an acceptance result",
+ "measured_at": "2026-12-07T06:43:56Z",
+ "workflow_run": "47765992385",
+ "code_commit": "46b5557f4bed73b3c8b51f7fad52a77742edf108",
+ "task": "T-332-import-t205",
+ "decision": null,
+ "speed": null,
+ "model_import": {
+  "source_task": "EXP-001_lora-reference-0.5b_47765674328.json",
+  "kernel": "theosmi/vyvy-research-420809ab1a",
+  "fetched": {
+   "ok": true,
+   "exit": 0,
+   "files": 13,
+   "stderr_tail": ""
+  },
+  "verify": {
+   "ok": false,
+   "kind": "lora",
+   "base": "Qwen/Qwen2.5-0.5B-Instruct",
+   "base_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+   "weights_dir": "adapter",
+   "training_commit": "4e98b4788a82eeb06f223ddeaa68774af20d1e33",
+   "checks": [
+    {
+     "name": "manifest",
+     "status": "ok",
+     "detail": "manifest.json"
+    },
+    {
+     "name": "no_pickle_files",
+     "status": "ok",
+     "detail": ""
+    },
+    {
+     "name": "weights_present",
+     "status": "ok",
+     "detail": "lora: adapter"
+    },
+    {
+     "name": "base_matches_result",
+     "status": "ok",
+     "detail": "manifest Qwen/Qwen2.5-0.5B-Instruct, result Qwen/Qwen2.5-0.5B-Instruct"
+    },
+    {
+     "name": "licence",
+     "status": "ok",
+     "detail": "Qwen/Qwen2.5-0.5B-Instruct: verified_commercial_ok"
+    },
+    {
+     "name": "base_revision_pinned",
+     "status": "ok",
+     "detail": "manifest 7ae557604adf67be50417f59c2c2f167def9a775, catalogue 7ae557604adf67be50417f59c2c2f167def9a775"
+    },
+    {
+     "name": "train_files_not_evaluation_data",
+     "status": "fail",
+     "detail": "vyvy_retired_blind_v2.jsonl"
+    },
+    {
+     "name": "train_files_equal_committed",
+     "status": "ok",
+     "detail": "same 18, different [], not reachable at the commit 0"
+    },
+    {
+     "name": "adapter_base",
+     "status": "ok",
+     "detail": "adapter Qwen/Qwen2.5-0.5B-Instruct, manifest Qwen/Qwen2.5-0.5B-Instruct"
+    },
+    {
+     "name": "development_set_version",
+     "status": "ok",
+     "detail": "run used 5c81acc12c2d; the repository's data/holdout_dev_c2.json is 5c81acc12c2d"
+    }
+   ],
+   "files": [
+    {
+     "path": "adapter/README.md",
+     "bytes": 5206,
+     "sha256": "42d0e4793306462ecc78650475691804993198c54c89f51becd388224322453f"
+    },
+    {
+     "path": "adapter/adapter_config.json",
+     "bytes": 938,
+     "sha256": "e4a73046b30623c580b3d405f65ec19f9d56177869c0e365acfed0632840c1ca"
+    },
+    {
+     "path": "adapter/adapter_model.safetensors",
+     "bytes": 35237104,
+     "sha256": "6847d81eaf28e8aa812f14cf9c1d435c62c48c24ee1cb70f8c2b58e8a6e5524d"
+    },
+    {
+     "path": "lane2/adapter/README.md",
+     "bytes": 5206,
+     "sha256": "42d0e4793306462ecc78650475691804993198c54c89f51becd388224322453f"
+    },
+    {
+     "path": "lane2/adapter/adapter_config.json",
+     "bytes": 937,
+     "sha256": "d02898c51295cb3c66565cbcc4e531499c0bb5a58359010d99e063b398bb042c"
+    },
+    {
+     "path": "lane2/adapter/adapter_model.safetensors",
+     "bytes": 35237104,
+     "sha256": "96edcb010e6607ad07ae25c913e0280f832c577c1967ef827b13a09fc4a92f72"
+    },
+    {
+     "path": "lane2/manifest.json",
+     "bytes": 55282,
+     "sha256": "ab0eb4ae314decde7728c54cf2cf41f89fdafc6db8b841b937b7e14adce8da40"
+    },
+    {
+     "path": "lane2/sweep.json",
+     "bytes": 53679,
+     "sha256": "5adff3c8e8ef00424b6029f4d04def9b0406eadb4ec26a49c21359947c93ab27"
+    },
+    {
+     "path": "lanes.txt",
+     "bytes": 25,
+     "sha256": "140497d0ebacbbcabb97be5e2d6d77549320672c5e92917d3ce95bc80ebc4d90"
+    },
+    {
+     "path": "manifest.json",
+     "bytes": 48016,
+     "sha256": "f11517cf322f42440613396e6c49f910c18b803ca5905157557d5756d5a1134d"
+    },
+    {
+     "path": "sweep.json",
+     "bytes": 46196,
+     "sha256": "1c07b8c1814cc3ffa858012ee2faaff2c65078fa9401ecd7aa57d0f141aebd19"
+    },
+    {
+     "path": "telemetry.json",
+     "bytes": 1138,
+     "sha256": "76b16a471a76a9f51f0562c8d18f6165cd6cf4fbe916071e66ef8e1ad2e4386a"
+    },
+    {
+     "path": "vyvy-research-420809ab1a.log",
+     "bytes": 626660,
+     "sha256": "9cadfcc65b908f2c7520c484f241864f983fc94793041e00bdac6685cc5ffa09"
+    }
+   ]
+  },
+  "inference_error": "verification failed; no inference on files that did not pass",
+  "summary": null,
+  "answers": null
+ }
+}
