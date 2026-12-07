@@ -85,7 +85,7 @@ def test_dangerous_encrypted_corrupt_and_unsupported_files_are_refused_with_a_re
 
 def test_media_files_need_adapters_and_say_so():
     fmt = (1).to_bytes(2, "little") + (1).to_bytes(2, "little") + (16000).to_bytes(4, "little") + (32000).to_bytes(4, "little") + (2).to_bytes(2, "little") + (16).to_bytes(2, "little")
-    valid = b"RIFF" + (4 + 24 + 8 + 3200).to_bytes(4, "little") + b"WAVEfmt " + (16).to_bytes(4, "little") + fmt + b"data" + (3200).to_bytes(4, "little") + bytes(3200)
+    valid = b"RIFF" + (4 + 24 + 8 + 3200).to_bytes(4, "little") + b"WAVEfmt " + (16).to_bytes(4, "little") + fmt + b"data" + (3200).to_bytes(4, "little") + bytes([10, 40] * 1600)
     assert inputs.extract(valid, "notiz.wav").status == "adapter_missing"
     assert inputs.extract(b"RIFF\0\0\0\0WAVEfmt ", "kaputt.wav").status == "dangerous"  # a stub header is refused by the audio gate
     assert "OCR" in inputs.extract(b"\xff\xd8\xff\xe0....", "scan.jpg").reason or "Vision" in inputs.extract(b"\xff\xd8\xff\xe0....", "scan.jpg").reason

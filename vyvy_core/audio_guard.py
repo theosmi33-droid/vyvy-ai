@@ -83,3 +83,38 @@ def check_wav(data: bytes, *, max_seconds: int = MAX_SECONDS, max_bytes: int = M
     if seconds < MIN_SECONDS:
         return _refuse(f"Aufnahme zu kurz ({seconds * 1000:.0f} ms, mindestens {MIN_SECONDS * 1000:.0f} ms)")
     return AudioVerdict(True, "", seconds, rate, channels)
+
+
+def sounds_like_something(data: bytes, verdict: AudioVerdict, *, floor: float = 0.004, max_samples: int = 200_000) -> tuple[bool, str]:
+    """Second, separate question after the header check: is there any signal at all? Measured on the pinned whisper.cpp (audio-safety run, 07.12.2026): without VAD the recogniser
+    returns a text segment for 20 s of digital silence. Reading is bounded (evenly spaced samples), so this stays cheap for long files."""
+    import array
+
+    if not verdict.ok:
+        return False, verdict.reason
+    pos, body = 12, None
+    while pos + 8 <= len(data):
+        cid, size = data[pos:pos + 4], int.from_bytes(data[pos + 4:pos + 8], "little")
+        if cid == b"fmt ":
+            tag, bits = int.from_bytes(data[pos + 8:pos + 10], "little"), int.from_bytes(data[pos + 22:pos + 24], "little")
+        elif cid == b"data":
+            body = data[pos + 8:pos + 8 + size]
+            break
+        pos += 8 + size + (size & 1)
+    if body is None:
+        return False, "keine Audiodaten"
+    if bits == 16 and tag == PCM:
+        a, scale = array.array("h"), 32768.0
+    elif bits == 32 and tag == FLOAT:
+        a, scale = array.array("f"), 1.0
+    elif bits == 32 and tag == PCM:
+        a, scale = array.array("i"), 2147483648.0
+    elif bits == 8:
+        peak8 = max((abs(b - 128) for b in body[:: max(1, len(body) // max_samples)]), default=0) / 128.0
+        return (True, "") if peak8 >= floor else (False, f"kein Signal (Spitzenpegel {peak8:.5f})")
+    else:
+        return True, ""  # 24 bit: not inspected, passed on
+    a.frombytes(body[: len(body) - len(body) % a.itemsize])
+    step = max(1, len(a) // max_samples)
+    peak = max((abs(a[i]) for i in range(0, len(a), step)), default=0) / scale
+    return (True, "") if peak >= floor else (False, f"kein Signal (Spitzenpegel {peak:.5f} unter {floor}): Stille wird nicht erkannt, sonst entsteht Text ohne Sprache")

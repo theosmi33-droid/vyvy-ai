@@ -53,8 +53,13 @@ def test_input_pipeline_refuses_inflated_wav_before_any_decoder():
 
     ex = inputs.extract(wav(frames=100, declared=4_000_000_000), "notiz.wav")
     assert ex.status == "dangerous" and "Audiodatei abgelehnt" in ex.reason
-    ok = inputs.extract(wav(), "notiz.wav")
-    assert ok.status == "adapter_missing"
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import audio_cases
+
+    assert inputs.extract(audio_cases.valid(1.0), "notiz.wav").status == "adapter_missing"
 
 
 def test_every_crafted_case_is_refused_for_its_own_reason_and_the_control_passes():
@@ -78,3 +83,26 @@ def test_too_short_recordings_are_refused_with_the_length_in_the_reason():
     v = check_wav(wav(frames=100))
     assert not v.ok and "zu kurz" in v.reason
     assert check_wav(wav(frames=1600)).ok
+
+
+def test_digital_silence_is_not_passed_to_the_recogniser_but_a_tone_is():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import audio_cases
+    from vyvy_core.audio_guard import sounds_like_something
+
+    silent = wav(frames=16000)  # zeros
+    ok, why = sounds_like_something(silent, check_wav(silent))
+    assert not ok and "kein Signal" in why
+    tone = audio_cases.valid(1.0)
+    assert sounds_like_something(tone, check_wav(tone)) == (True, "")
+    assert not sounds_like_something(b"junk", check_wav(b"junk"))[0]
+
+
+def test_input_pipeline_names_silence_as_its_own_reason():
+    from vyvy_core import inputs
+
+    ex = inputs.extract(wav(frames=16000), "leer.wav")
+    assert ex.status == "unsupported" and "ohne Sprachsignal" in ex.reason
