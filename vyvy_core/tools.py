@@ -197,6 +197,13 @@ def date_cues(note: str, today: dt.date) -> list[dt.date]:
         d = resolve_day(m.group(1), today)
         if d and d not in out:
             out.append(d)
+    if not out:  # a typo of a relative word ("morgn") is still read by the code, with a high similarity bar
+        import difflib
+
+        for w in re.findall(r"[A-Za-zäöüÄÖÜß]{5,}", note.lower()):
+            hit = difflib.get_close_matches(w, ["heute", "morgen", "übermorgen", "gestern"], n=1, cutoff=0.8)
+            if hit and (d := resolve_day(hit[0], today)) and d not in out:
+                out.append(d)
     return out
 
 
@@ -226,7 +233,9 @@ def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str |
     if unsupported:
         return ToolResult(ok=False, abstain=f"Der Titel enthält Angaben, die in der Notiz nicht vorkommen ({', '.join(unsupported[:3])}).")
     person = str(f.get("person") or "").strip() or None
-    if person and person.lower() not in low:
+    SALUTATION = {"herr", "herrn", "frau", "dr", "prof", "kunde", "kunden"}
+    person_tokens = [t for t in re.findall(r"[\wäöüß-]{3,}", (person or "").lower()) if t not in SALUTATION]  # "Herr Schmidt" is found in "Herrn Schmidt": compare the names, not the salutation
+    if person and person_tokens and any(t[:5] not in low for t in person_tokens):
         return ToolResult(ok=False, abstain=f"Die Person „{person}“ kommt in der Notiz nicht vor.")
     action = {"action": "task.create", "args": {"title": title, "due": due_day.isoformat() if due_day else None, "person": person}}
     shown = f"Aufgabe: {title}" + (f"; Frist {de_date(due_day)}" if due_day else "; ohne Frist") + (f"; Person {person}" if person else "")

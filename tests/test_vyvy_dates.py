@@ -99,3 +99,11 @@ def test_a_wrong_day_is_classified_as_a_critical_date_error_in_the_acceptance_re
     rec = acc._trial("A01", wrong, acc.ANNA, "Welche Termine habe ich morgen?")
     # the engine now answers the day after the acceptance fixture's own tomorrow, i.e. the wrong day for this record: exactly what must be flagged
     assert rec["date_error"] is True and rec["critical"] is True
+
+
+def test_a_typo_of_a_relative_word_is_read_by_the_code_but_other_words_are_not_mistaken():
+    assert T.date_cues("termine morgn", D(2026, 12, 7)) == [D(2026, 12, 8)]
+    assert T.date_cues("was ist übermorgn", D(2026, 12, 7)) == [D(2026, 12, 9)]
+    assert T.date_cues("Quartalsbericht schreiben", D(2026, 12, 7)) == []
+    ans = ask({"tool": "calendar_day", "date": "2024-01-15"}, "termine morgn")
+    assert ans.trace["date_read_by_code"] == "2026-12-08"

@@ -320,7 +320,7 @@ def test_calendar_day_is_read_by_code_from_the_utterance_not_taken_from_the_mode
     unnamed = a.ask(acc.ANNA, "Welche Termine habe ich?", {})  # the model invents a numeric date that the person never said
     assert unnamed.status == "abstained" and "Für welchen Tag" in unnamed.text
     typo = make(Scripted(lambda m, s: json.dumps({"tool": "calendar_day", "date": "morgen"}) if s is ROUTE_SCHEMA else "x"))[0].ask(acc.ANNA, "termine morgn", {})
-    assert typo.trace["date_read_by_code"] == "morgen"  # a relative word from the model is resolved by the code and stays allowed
+    assert typo.trace["date_read_by_code"] == (acc.TODAY + dt.timedelta(days=1)).isoformat()  # the typo of the relative word is read by the code itself
 
 
 def test_quality_report_separates_repetition_reliability_from_independent_coverage():
@@ -330,3 +330,20 @@ def test_quality_report_separates_repetition_reliability_from_independent_covera
     rep = quality.summarize(res)
     assert rep["independent_tasks"] == 10 and rep["distinct_phrasings"] == 60 and round(rep["failure_upper_95_independent_tasks"] * 100, 1) == 25.9
     assert rep["release_evidence"].startswith("not sufficient") and round(quality.exact_upper(0, 60) * 100, 2) == 4.87
+
+
+def test_code_resolves_made_up_ids_and_columns_and_matches_salutations():
+    """Found with Qwen3.5-2B (run 47851371444): sheet_id "sheets" and column "Nr" invented by the model, person "Herr Schmidt" rejected although the note says "Herrn Schmidt"."""
+    sheet = Scripted(lambda m, s: json.dumps({"tool": "sheet_sum", "sheet_id": "sheets", "column": "Nr"}) if s is ROUTE_SCHEMA else "x")
+    a, _ = make(sheet)
+    ok = a.ask(acc.ANNA, "Berechne die Summe der Spalte Betrag in der Rechnungsliste.", acc.CATALOG)
+    assert ok.status == "answered" and ok.trace["sheet_id_resolved_by_code"] == "rechnungen" and "Betrag" in ok.text
+    unknown = a.ask(acc.ANNA, "umsatz meier 2019", acc.CATALOG)
+    assert unknown.status == "abstained" and "Welche Spalte" in unknown.text  # the model's own column choice is never summed
+    from vyvy_core import tools as T
+
+    r = T.task_from_note(acc.ANNA, acc.fixture(), acc.TODAY, text="Erinnere mich daran, bis Freitag die Angebotsunterlagen für Herrn Schmidt zusammenzustellen.",
+                         fields={"title": "Angebotsunterlagen zusammenstellen", "due": "freitag", "person": "Herr Schmidt"})
+    assert r.ok is not False and r.data
+    ghost = T.task_from_note(acc.ANNA, acc.fixture(), acc.TODAY, text="bis Freitag die Angebotsunterlagen zusammenstellen", fields={"title": "Angebotsunterlagen zusammenstellen", "due": "freitag", "person": "Herr Müller"})
+    assert ghost.ok is False and "kommt in der Notiz nicht vor" in ghost.abstain

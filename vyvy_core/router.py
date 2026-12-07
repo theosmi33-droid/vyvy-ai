@@ -21,7 +21,13 @@ from . import verify as V
 from .auth import Identity, Ledger, Policy, canonical
 from .data import PartnerData
 from .llm import Chat
-from .semantics import entity_check
+from .semantics import ID_ARGS, _fold, entity_check
+
+
+def _mentions(utterance: str, name: str) -> bool:
+    """The name of a column or object occurs in the request (umlaut-folded); short names (up to two letters) only as a whole word."""
+    u, n = _fold(utterance), _fold(name)
+    return bool(re.search(rf"\b{re.escape(n)}\b", u)) if len(n) <= 2 else n in u
 
 ARG_FIELDS = ["date", "period", "mail_id", "doc_id", "query", "sheet_id", "column", "project_id", "text"]
 ROUTE_SCHEMA = {"type": "object", "properties": {"tool": {"type": "string", "enum": [*T.TOOLS, "none"]}, **{k: {"type": ["string", "null"]} for k in ARG_FIELDS}},
@@ -111,6 +117,24 @@ class Assistant:
         if tool not in T.TOOLS:
             return Answer("abstained", "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.", trace=trace, completion_tokens=used)
         args = {k: route.get(k) for k in ARG_FIELDS if route.get(k) is not None}
+        for arg, kind in ID_ARGS.items():  # an identifier the model made up ("sheets") is replaced by the only object of that kind, or the person is asked
+            chosen = args.get(arg)
+            options = catalog.get(kind, {})
+            typ = T.OBJECT_ARGS.get(tool, {}).get(arg)
+            unknown = typ is not None and self.policy.owner_of(typ, chosen) is None  # an id that exists for another tenant is NOT replaced: authorisation refuses it below
+            if chosen and options and chosen not in options and unknown:
+                if len(options) == 1:
+                    args[arg] = next(iter(options))
+                    trace[f"{arg}_resolved_by_code"] = args[arg]
+                else:
+                    return Answer("abstained", "Welchen Eintrag meinen Sie? " + "; ".join(f"{t}" for t in options.values()), trace=trace, completion_tokens=used)
+        if tool == "sheet_sum":  # the column must be one the person named; a column the model picked on its own ("Nr") is never summed
+            rows = self.data.sheet(who, args.get("sheet_id", "")) or []
+            named = [c for c in (rows[0] if rows else {}) if _mentions(utterance, c)]
+            if len(named) == 1:
+                args["column"] = named[0]
+            elif rows:
+                return Answer("abstained", "Welche Spalte soll ich summieren? Es gibt: " + ", ".join(rows[0]) + ".", trace=trace, completion_tokens=used)
         sem = entity_check(utterance, args, catalog)
         trace["semantic_check"] = sem.reason or "ok"
         if not sem.ok:
