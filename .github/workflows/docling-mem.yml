@@ -1,0 +1,61 @@
+name: Docling memory (CPU, text PDFs)
+
+# Upstream docling issue 4705 / pull request 4706 (merged 07.12.2026): peak memory of the threaded PDF pipeline grows with the number of pages; the fix bounds the pages in flight.
+# Question for Vyvy (document adapter, Edge budget 4 GB): how much memory and time does a 60-page text PDF need on 4 CPU cores, before the fix (parent commit), after it, and with a
+# small bound. docling is installed from the pinned commit (MIT) in an isolated environment; the PDF is synthetic. A GitHub runner is a research reference.
+on:
+  workflow_dispatch:
+    inputs:
+      pages:
+        type: string
+        default: "60"
+      configs:
+        description: "JSON list of {name, ref, in_flight}"
+        type: string
+        default: '[{"name":"before-fix","ref":"a0bd0155522ad8d058d78a642f65b7fb4335a652","in_flight":""},{"name":"after-fix-default","ref":"cefbff1b37784ad2df425ef6e3e0fc08d700f564","in_flight":""},{"name":"after-fix-bound-4","ref":"cefbff1b37784ad2df425ef6e3e0fc08d700f564","in_flight":"4"}]'
+
+permissions:
+  contents: read
+
+jobs:
+  docling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.configs) }}
+    env:
+      PAGES: ${{ inputs.pages }}
+      REF: ${{ matrix.ref }}
+      NAME: ${{ matrix.name }}
+      IN_FLIGHT: ${{ matrix.in_flight }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install docling from the pinned commit
+        run: |
+          set -euo pipefail
+          [[ "$PAGES" =~ ^[0-9]+$ && "$REF" =~ ^[0-9a-f]{40}$ && "$IN_FLIGHT" =~ ^[0-9]*$ ]] || exit 2
+          python -m venv env
+          env/bin/pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchvision
+          env/bin/pip install -q reportlab "docling @ git+https://github.com/docling-project/docling@$REF"
+          env/bin/pip list 2>/dev/null | grep -iE "^(docling|torch|reportlab) " | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Measure
+        run: |
+          set -euo pipefail
+          lscpu | grep -E "Model name" | tee -a "$GITHUB_STEP_SUMMARY"
+          env/bin/python tools/docling_mem.py make --pages "$PAGES" --out synthetic.pdf
+          extra=()
+          if [ -n "$IN_FLIGHT" ]; then extra=(--pages-in-flight "$IN_FLIGHT"); fi
+          echo "$NAME ($REF)" | tee -a "$GITHUB_STEP_SUMMARY"
+          env/bin/python tools/docling_mem.py run --pdf synthetic.pdf --out "docling-$NAME.json" "${extra[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: docling-${{ matrix.name }}
+          path: docling-*.json
+          retention-days: 30
+          if-no-files-found: ignore

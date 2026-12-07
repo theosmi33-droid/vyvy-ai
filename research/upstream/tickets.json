@@ -28,8 +28,8 @@
  "ggml-org/llama.cpp#21903": {
   "duplicate_of": "ggml-org/llama.cpp#32316",
   "issue": 38,
-  "result": "wird in derselben Messung (Werkzeugaufruf-Folgeanfragen t3/t4) geprüft",
-  "status": "offen",
+  "result": "Werkzeugaufruf-Folgeanfragen (t3/t4) werden mit Standardflags aus dem Cache bedient (66 bzw. 92 neue Token von 3146 bzw. 3172).",
+  "status": "nicht betroffen",
   "title": "Eval bug: Tool calling on qwen3.5 often triggers a promp reprocessing in the next turn"
  },
  "ggml-org/llama.cpp#26827": {
@@ -53,8 +53,8 @@
    "upstream"
   ],
   "next_step": "cache_repro",
-  "result": "Reproduktion läuft: cache-repro.yml (Lauf 47824653174)",
-  "status": "offen",
+  "result": "Auf der CPU nur mit --ctx-checkpoints 0 reproduzierbar (Lauf 47824653174): Standardflags 98,6 % aus dem Cache, Folgeanfrage 3 s gegen 80 s; mit Checkpoints aus wertet jede Runde alles neu aus. Fork und Upstream gleich. Regressionstest tests/test_runtime_flags.py.",
+  "status": "nicht betroffen",
   "title": "Upstream: Server bug: cache reuse disabled for IMROPE models (Qwen3.5), full re-prefill on every fol (ggml-org/llama.cpp#32316)"
  },
  "ggml-org/llama.cpp#32776": {
