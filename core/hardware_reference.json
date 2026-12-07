@@ -1,0 +1,14 @@
+{
+ "schema": 1,
+ "note": "Referenzprofile für die Abnahme. Jede Zahl trägt ihre Herkunft: 'Herstellerangabe' (Datenblatt des Prozessors bzw. des Speicherstandards), 'Rechnung' (daraus abgeleitet), 'Annahme' (nicht gemessen, mit Bandbreite) und später 'Cloud-Messung' und 'Zielhardware-Messung'. Keine Hardware wurde angeschafft; die Hardwareabnahme bleibt offen, bis eine autorisierte repräsentative Zielhardware gemessen wurde.",
+ "profiles": {
+  "A": {"name": "Günstiger Mini-PC, Intel N100, 8 GB", "class": "edge-4gb", "cpu": "Intel N100 (4 Kerne Gracemont, ohne Hyper-Threading)", "simd": "AVX2, AVX-VNNI; kein AVX-512, kein AMX", "memory_type": "DDR4-3200 oder LPDDR5-4800", "channels": 1, "bus_bits": 64, "mega_transfers": 3200,
+        "system_ram_gb": 8, "source": "Herstellerangabe (Intel ARK: maximal ein Kanal) und Rechnung"},
+  "B": {"name": "Typischer Büro-PC, Zweikanal-DDR4, 16 GB", "class": "professional-8gb", "cpu": "z. B. Intel Core i5 der 10. bis 12. Generation oder AMD Ryzen 5 3000/5000", "simd": "AVX2 (Intel 10. Gen. teils AVX-512 nicht, AMD Zen 2/3 AVX2)", "memory_type": "DDR4-3200", "channels": 2, "bus_bits": 64, "mega_transfers": 3200,
+        "system_ram_gb": 16, "source": "Annahme über übliche Bürogeräte; Bandbreite nach Speicherstandard gerechnet"},
+  "C": {"name": "Moderner Büro-PC, Zweikanal-DDR5, 16 GB", "class": "professional-8gb", "cpu": "z. B. Intel Core Ultra / 13. Gen. oder AMD Ryzen 7000", "simd": "AVX2, AVX-VNNI (Intel) bzw. AVX-512 (Zen 4)", "memory_type": "DDR5-5600", "channels": 2, "bus_bits": 64, "mega_transfers": 5600,
+        "system_ram_gb": 16, "source": "Annahme über moderne Bürogeräte; Bandbreite nach Speicherstandard gerechnet"}
+ },
+ "assumptions": {"effective_over_theoretical": {"low": 0.55, "typical": 0.70, "high": 0.82}, "basis": "Annahme für den Anteil der Spitzenbandbreite, den ein streamender Lesezugriff erreicht; durch die Cloud-Messung (STREAM gegen Datenblatt der Läufer-VM nicht prüfbar) nur eingegrenzt, daher Spanne"},
+ "memory_bytes_per_token": {"Q4_K_M": 2783000000, "Q4_K_M-mixed": 2937000000, "Q5_K_M": 3161000000, "Q6_K": 3563000000, "Q8_0": 4611000000, "basis": "Dateigröße der eigenen Quantisierung (Lauf 47809499637); Lesen von Zustand und KV kommt hinzu"}
+}
