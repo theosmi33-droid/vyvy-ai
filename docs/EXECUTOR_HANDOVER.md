@@ -59,33 +59,34 @@ Die Spalten P95 und P99 wurden am 07.12.2026 vor dem Lesen der Ergebnisse hinzug
 
 Zählregeln: Token pro Sekunde zählen nur Token, die in der Antwort landen; verworfene Entwurfs-Token zählen nie. Die Speicherrechnung zählt Gewichte, Kontextspeicher, Rechenpuffer, zugerechneten Dateicache, Entwurfsmodell und alle gleichzeitig aktiven Komponenten; eine Gewichtsdatei unter 4 GB beweist nichts. Berechnete Werte und gemessene Werte sind getrennt zu kennzeichnen. Runner-Messungen und Zielhardware-Messungen werden nie vermischt; Qualität eines Pakets wird nie mit der Geschwindigkeit eines anderen kombiniert.
 
-## 6. Stand am 07.12.2026 (gemessen auf GitHub-Läufern mit 4 Threads, keine Zielhardware)
+## 6. Stand am 07.12.2026 (gemessen auf GitHub-Läufern mit 4 Threads, keine Zielhardware; Einzelheiten und Laufnummern in `research/DECISIONS.md`)
 
-| Messung | Ergebnis | Beleg |
-|---|---|---|
-| Büroabnahme, Entwicklungssatz, Qwen3.5-4B Q4_K_M allein, nach Korrektur der Fristen | 100 von 100, Abdeckung 100 %, kritische Fehler 0, obere Grenze der Fehlerrate 2,6 %, pass^10 gleich 1,0; Antwortzeit deterministisch P50 7 s, geschrieben P50 17 s | Lauf 47806875171 |
-| derselbe Satz mit Qwen3.5-2B als Router | 70 von 100: Routing mit 2B fällt durch (A01, A08 0 von 10, A10 erfindet Umsatz aus Tabelle) | Lauf 47806882793 |
-| versiegelter Satz (70 Formulierungen) | noch nicht gelaufen; einmal je Kandidat, nur zum Berichten | – |
-| Sprachqualität Bits je Zeichen (Q4_K_M) | 9B 0,545; 4B 0,604; 2B 0,692; 0.8B 0,861; Granite 0,639; Ling 0,786 | `research/results/bench-de/` |
-| Erzeugung 4B Q4_K_M auf dem Läufer | 11 Token/s (Ziel 30 nicht erreicht) | derselbe Ordner |
-| Rechenkerne CPU auf dem Läufer | Prism-Fork 11,3, aktuelles llama.cpp 8,9, ik_llama.cpp 8,9 Token/s; kein Kern zeigt einen Vorteil | Lauf 47808187598 |
-| Ternäres Bonsai 2 4B gegen seine Basis | 0,872 gegen 0,604 Bits je Zeichen: etwa 44 % schlechter | `DECISIONS.md` |
-| Quantisierung | Lauf 47809499637 (Referenz und festes Tor) läuft noch; Auswertung folgt | Actions |
-| Kontext | Spitzenspeicher 4,6 / 5,4 / 6,5 GB (f16) und 4,5 / 4,9 / 5,5 GB (q8_0) bei 4K / 16K / 32K; Erzeugung 12,6 / 3,5 / 1,8 und 10,4 / 4,8 / 2,9 Token/s: Langkontext ist auf 4 Kernen zu langsam und im Edge-Budget zu groß | Lauf 47804319054 |
-| Spekulative Dekodierung | kein Gewinn auf 4 Kernen: Entwurfsmodell 0,15- bis 0,45-fach, ngram-mod 1,03-fach, MTP (Bonsai) 0,92-fach; längere Entwürfe ändern Antworttexte | Lauf 47817119944, `DECISIONS.md` |
-| Audio, CPU (FLEURS Deutsch, whisper.cpp) | base 16,7 % WER; small q8 9,8 % bei Faktor 0,5 und 540 MiB; medium q5 5,6 % bei Faktor 1,23 | Lauf 47817635127 |
-| Vision, CPU (synthetische Rechnungen, Qwen3.5-4B mit Projektor) | 34 von 36 Feldern richtig; 89 s je Bild und 13 GiB Spitze bei voller Auflösung: Bildtoken müssen begrenzt werden | Lauf 47817457233 |
+| Bereich | Stand |
+|---|---|
+| Basis | Qwen3.5-4B. Qwen3.5-2B ist gemessen und **nicht übernommen** (Büroabnahme 55 bis 56 von 60, Fehler bei Sprachnotiz-zu-Aufgabe; 2,4- bis 2,7-fach schneller, 2,1 GB bei 16K); dokumentierter Rückfall, Basiswechsel nur durch den Eigentümer |
+| Quantisierung 4B | Tor gegen eigenes F16 (Lauf 47809499637, `research/results/quant-47809499637/matrix.md`): Q8_0 und Q6_K `safe`; Q5_K_M, Q4_K_M-mixed, Q4_K_M `usable`; Q4_K_M ohne Matrix, Q3_K_M, Q2_K abgelehnt. 2B: Q8_0 `safe`, Q6_K/Q5_K_M `usable`, Q4_K_M abgelehnt |
+| Büroabnahme 4B (Entwicklungssatz, 10 Aufgaben × 6) | alle vier Varianten 60/60, 0 kritische Fehler, 0 `date_error`; obere Grenze 4,87 % (Wiederholungen) bzw. 25,9 % (zehn unabhängige Aufgaben). Freigabeaussage braucht 100 unabhängige Aufgaben: `vyvy_core/cases.py` (seed 1 Entwicklung, seed 2 final, einmal) |
+| Statistik | exakte Clopper-Pearson-Grenze (nicht Wilson); `release_evidence` meldet „nicht ausreichend“ unter 100 unabhängigen Aufgaben |
+| Geschwindigkeit | Erzeugung ist bandbreitenbegrenzt (31 GB/s auf der VM = 85 % STREAM): 4B Q4_K_M 10 bis 11 Token/s dort; geschätzt A (N100) 5,5, B (DDR4 zweikanal) 10,9, C (DDR5 zweikanal) 19,2 Token/s; 30 Token/s brauchen mit 4B rund 84 GB/s oder die 2B-Basis (`core/hardware_reference.json`, `tools/hw_profile.py`). Zielhardware-Stufe offen |
+| Prefill | 25 bis 27 Token/s auf 2 Kernen, unabhängig vom Befehlssatz (AMX hilft, AVX2 nicht); 3063 Token ≈ 100 s dort, auf 6 Kernen grob 40 bis 50 s; Abhilfe: Cache (98,6 %, Folgeanfrage 3 s), gespeicherter Prompt-Zustand (0,1 s Wiederherstellung, 3,6 s statt 103 s), RAG-Auswahl, OCR-Schnellweg |
+| Speicher Edge 16K | 4B Q4_K_M mit Repack 4,5 GB, **ohne Repack (`--no-repack`) mit KV q4_0 3,2 GB**; Q5_K_M 3,6 GB; `core/measured_memory.json`, `hardware.fits_budget`; Qualität mit q4_0-KV in Prüfung (Läufe 47871276642, 47871285169) |
+| Spekulation | MTP, Entwurfsmodell, ngram: kein Gewinn auf 4 Kernen (auch mit eigenem MTP-Kopf); aus |
+| Audio | small q8 9,8 % WER; Gate `audio_guard` (nur einfaches RIFF/WAVE, ≥ 0,1 s, Signal), isolierter Pfad `audio_pipeline` (ffmpeg, whisper, Grenzen); bestätigter Heap-Überlauf im gepinnten whisper.cpp (RF64, Diarisierung): keine Diarisierung, kein Server |
+| Vision/OCR | Tiefenweg Bildmodell 47 bis 51 s und 5 GiB; Schnellweg Tesseract + Regeln (`vyvy_core/ocr.py`, `invoice_fields.py`): synthetisch 99 von 100; BelegBench unabhängige Shards: verified-aber-falsch 0 bis 1 von 400 (obere Grenze 0,75 bis 1,18 %): immer bestätigungspflichtig; adaptive Wahl `vyvy_core/vision.py` |
+| Dokumente | Docling nur ab gemergtem Stand cefbff1b3 mit Grenze 4 auf Edge; Speicher 2,3 GiB bei 500 Seiten, kein Seitenverlust |
+| Integration | Wissenssuche-Adapter `partner_http.py` gegen den Produktvertrag; Bestandsaufnahme `docs/product-interfaces.md`; Blocker: Mail, Kalender, Rechte-Zähler, Statusabfrage, Annahmekern |
+| Cache | `vyvy_core/cache.py` (Mandant, Rolle, Rechte-Zähler, Objektprüfung, Quellhash, Pipeline); Regressionstest gegen `--ctx-checkpoints 0` |
+| versiegelter Satz | noch nicht gelaufen; einmal je finaler Kandidatenkonfiguration |
 
-Offen: Bildtoken-Grenze und Speicher der Vision, Audiomodell-Wahl (Large-v3-turbo steht aus), Video, Dokumentvergleiche; gebaut und getestet, aber ohne echte Anbindung: kontrollierte Websuche (`vyvy_core/websearch.py`, Adapter für eine selbst betriebene Metasuche fehlt), Langkontext-Recall, Anbindung an die echte Aktionsschnittstelle und den RAG-Server der Partneranwendung (der Vertrag steht, die Umsetzung liegt dort und braucht die Schnittstellenbeschreibung des Eigentümers), Zielhardware-Abnahme (es fehlt eine autorisierte Testumgebung), 30 Token/s.
+Offen: Zielhardware (Stufe 3), freigegebene echte Scans, Produkt-Verträge (Mail, Kalender, Rechte-Zähler), Video, Dokumentvergleiche, Websuche-Adapter (SearXNG), Audiomodell-Wahl und Stillefilter im Betrieb.
 
 ## 7. Nächste Arbeit, in dieser Reihenfolge
 
-1. Kandidat festschreiben, Entwicklungssatz erneut laufen lassen (Routing-Ausgabe wurde verkürzt, Objektprüfung neu), danach den versiegelten Satz einmal.
-2. Ergebnis des Quantisierungslaufs mit dem Tor lesen; die höchste Variante wählen, die Speicher und Geschwindigkeit erlaubt und das Tor besteht; gemischte Präzision auswerten.
-3. Geschwindigkeit verlustfrei: Prompt-Zwischenspeicher, kürzere Prompts, Kernel und Threads, KV-Cache klein halten; Spekulation mit Entwurfsmodell ist gemessen und verworfen, MTP nur mit eigenem GGUF aus den Originalgewichten; erst danach Bits senken.
-4. Kontextmessung auswerten, Speicherrechnung mit gemessenen Werten füllen.
-5. PDF, Tabellen, Office, Audio, Vision, kontrollierte Websuche entsprechend dem Aufwand.
-6. Zielhardware beschaffen (nur über den Eigentümer), Abnahmeprotokoll beider Klassen vorab festschreiben.
+1. Edge-Paketentscheidung nach den Läufen mit Produktflags (q4_0-KV, `--no-repack`): Büroabnahme und Langkontext müssen halten.
+2. 100 unabhängige Fälle (seed 1) fahren, Fehler der Komponente zuordnen und beheben; danach seed 2 einmal.
+3. Konfiguration einfrieren (Professional 4B Q6_K, Edge je Entscheidung, Checkpoints an, ladbare CPU-Varianten, keine Spekulation), dann den versiegelten Satz einmal.
+4. Zielhardware über den Eigentümer, Abnahmeprotokoll beider Klassen vorab festschreiben.
+5. Produkt-Verträge über den Produkt-Executor (Mail, Kalender, Rechte-Zähler, Statusabfrage).
 
 ## 7a. Upstream-Beobachtung (laufend)
 
