@@ -35,23 +35,29 @@ def classify(rc: int, err: str) -> str:
     return "ok" if rc == 0 else "clean_rejection"
 
 
+MODES = {"plain": [], "diarize": ["-di"]}  # issue 4229 names the diarisation path (stereo buffer sized from the header frame count)
+
+
 def cli(binary: str, model: str, out: str) -> dict:
     results = []
     with tempfile.TemporaryDirectory() as d:
         for c in audio_cases.cases():
             f = Path(d) / f"{c['name']}.wav"
             f.write_bytes(c["data"])
-            try:
-                p = subprocess.run([binary, "-m", model, "-f", str(f), "-nt", "-l", "de", "-t", "2"], capture_output=True, text=True, timeout=300,
-                                   env={"ASAN_OPTIONS": "detect_leaks=0:abort_on_error=0", "UBSAN_OPTIONS": "print_stacktrace=1", "PATH": "/usr/bin:/bin"})
-                outcome, rc, err = classify(p.returncode, p.stderr), p.returncode, p.stderr
-            except subprocess.TimeoutExpired:
-                outcome, rc, err = "timeout", None, ""
-            first = next((ln for ln in err.splitlines() if "ERROR: AddressSanitizer" in ln or "runtime error" in ln), "")
-            results.append({"case": c["name"], "cause": c["cause"], "gate_accepts": c["accepted"], "outcome": outcome, "returncode": rc, "sanitizer_line": first[:240]})
-    summary = {"cases": len(results), "sanitizer_reports": sum(r["outcome"] == "sanitizer_report" for r in results), "crashes": sum(r["outcome"] == "crash_signal" for r in results),
-               "control_ok": next(r["outcome"] for r in results if r["case"] == "control_valid") == "ok",
-               "gate_would_have_stopped_every_fault": all(not r["gate_accepts"] for r in results if r["outcome"] in ("sanitizer_report", "crash_signal", "timeout"))}
+            for mode, flags in MODES.items():
+                try:
+                    p = subprocess.run([binary, "-m", model, "-f", str(f), "-nt", "-l", "de", "-t", "2", *flags], capture_output=True, text=True, timeout=300,
+                                       env={"ASAN_OPTIONS": "detect_leaks=0:abort_on_error=0", "UBSAN_OPTIONS": "print_stacktrace=1", "PATH": "/usr/bin:/bin"})
+                    outcome, rc, err = classify(p.returncode, p.stderr), p.returncode, p.stderr
+                except subprocess.TimeoutExpired:
+                    outcome, rc, err = "timeout", None, ""
+                first = next((ln for ln in err.splitlines() if "ERROR: AddressSanitizer" in ln or "runtime error" in ln or "terminate called" in ln or "what()" in ln), "")
+                results.append({"case": c["name"], "mode": mode, "cause": c["cause"], "gate_accepts": c["accepted"], "outcome": outcome, "returncode": rc, "reason_line": first[:240]})
+    bad = ("sanitizer_report", "crash_signal", "timeout")
+    summary = {"runs": len(results), "sanitizer_reports": sum(r["outcome"] == "sanitizer_report" for r in results), "crashes": sum(r["outcome"] == "crash_signal" for r in results),
+               "control_ok": all(r["outcome"] == "ok" for r in results if r["case"] == "control_valid"),
+               "faulting_cases": sorted({f"{r['case']}/{r['mode']}" for r in results if r["outcome"] in bad}),
+               "gate_would_have_stopped_every_fault": all(not r["gate_accepts"] for r in results if r["outcome"] in bad)}
     Path(out).write_text(json.dumps({"summary": summary, "results": results}, indent=1), encoding="utf-8")
     return summary
 

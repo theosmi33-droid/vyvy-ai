@@ -51,7 +51,7 @@ jobs:
         run: python tools/audio_safety.py cli --bin build-asan/bin/whisper-cli --model model/ggml-tiny-q5_1.bin --out audio-safety-cli.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Per case
         if: always()
-        run: python -c "import json; [print(r['case'], r['cause'], r['outcome'], r['sanitizer_line'][:140]) for r in json.load(open('audio-safety-cli.json'))['results']]" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python -c "import json; [print(r['case'], r['mode'], r['cause'], r['outcome'], r['reason_line'][:140]) for r in json.load(open('audio-safety-cli.json'))['results']]" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
