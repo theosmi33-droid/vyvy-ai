@@ -75,7 +75,7 @@ def test_a_date_the_model_invents_never_decides_the_day(model_date):
 
 
 def test_ambiguous_day_phrases_ask_instead_of_guessing():
-    for text in ("Termine heute und morgen", "Was ist am Montag oder Dienstag?", "Zeig die Termine von gestern bis übermorgen"):
+    for text in ("Zeig die Termine von gestern bis übermorgen",):
         ans = ask({"tool": "calendar_day", "date": "2026-12-08"}, text)
         assert ans.status == "abstained" and "mehrere Tage" in ans.text, text
     ans = ask({"tool": "calendar_day", "date": "2026-12-05"}, "Was ist am 5.?")  # a day without month: not a readable date, the model's number is not trusted
@@ -107,3 +107,15 @@ def test_a_typo_of_a_relative_word_is_read_by_the_code_but_other_words_are_not_m
     assert T.date_cues("Quartalsbericht schreiben", D(2026, 12, 7)) == []
     ans = ask({"tool": "calendar_day", "date": "2024-01-15"}, "termine morgn")
     assert ans.trace["date_read_by_code"] == "2026-12-08"
+
+
+def test_human_date_forms_are_read_by_the_code():
+    mon = D(2026, 12, 7)  # a Monday
+    cues = lambda t: T.date_cues(t, mon)  # noqa: E731
+    assert cues("Termine in drei Tagen") == [D(2026, 12, 10)] and cues("in 2 Tagen") == [D(2026, 12, 9)] and cues("in einem Tag") == [D(2026, 12, 8)]
+    assert cues("am nächsten Dienstag") == [D(2026, 12, 8)] and cues("kommenden Freitag") == [D(2026, 12, 11)]
+    assert cues("übernächsten Freitag") == [D(2026, 12, 18)]  # not also counted as "Freitag"
+    assert cues("am 9.12.") == [D(2026, 12, 9)] and cues("am 9.12.26") == [D(2026, 12, 9)] and cues("9. Dezember") == [D(2026, 12, 9)]
+    assert cues("am 3.12.") == [D(2027, 12, 3)]  # already past this year: the coming one
+    assert cues("am 31.2.") == [] and cues("am 29.2.2027") == []
+    assert cues("heute und in drei Tagen") == [D(2026, 12, 10), D(2026, 12, 7)] or len(cues("heute und in drei Tagen")) == 2

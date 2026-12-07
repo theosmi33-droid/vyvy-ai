@@ -25,14 +25,43 @@ def _fold(s: str) -> str:
     return s.lower().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
 
 
-def names_in_request(utterance: str) -> list[str]:
-    return [m.group(1) for m in NAME_CUE.finditer(utterance) if m.group(1) not in STOP]
+BOILERPLATE = {"mail", "email", "von", "pdf", "dokument", "datei", "spalten", "spalte", "projekt", "und", "die", "der", "das", "den", "dem", "ein", "eine", "mir", "mal", "was", "will", "bitte"}
+
+
+def _tokens(text: str) -> set[str]:
+    return set(re.findall(r"[a-z0-9]{3,}", _fold(text))) - BOILERPLATE
+
+
+def _tied(utterance: str, titles: dict) -> list[str]:
+    """Objects whose titles share the MOST words with the request, when that is more than one and the best overlap is not zero: nothing in the request tells them apart."""
+    if len(titles) < 2:
+        return []
+    u = _tokens(utterance)
+    score = {i: len(u & _tokens(t)) for i, t in titles.items()}
+    best = max(score.values())
+    return [i for i, v in score.items() if v == best] if best > 0 else []
+
+
+def names_in_request(utterance: str, catalog: dict | None = None) -> list[str]:
+    """Names the request mentions. After a form of address (Herr, Frau, Kunde) every capitalised word is a name; after a plain preposition ("für Kündigung", "von Vertrag") only a word that occurs in some
+    catalog title is taken as a name, otherwise it is an ordinary noun and not checked (measured: "Frist für Kündigung" was taken as a person)."""
+    known = set()
+    for titles in (catalog or {}).values():
+        for t in titles.values():
+            known |= _tokens(t)
+    out = []
+    for m in NAME_CUE.finditer(utterance):
+        word = m.group(1)
+        if word in STOP:
+            continue
+        salutation = bool(re.search(r"\b(?:Herr|Herrn|Frau|Kunde|Kunden)\b", m.group(0)))
+        if salutation or catalog is None or _fold(word) in known:
+            out.append(word)
+    return out
 
 
 def entity_check(utterance: str, args: dict, catalog: dict) -> Check:
-    names = names_in_request(utterance)
-    if not names:
-        return Check(True)
+    names = names_in_request(utterance, catalog)
     for arg, kind in ID_ARGS.items():
         chosen = args.get(arg)
         if not chosen:
@@ -47,4 +76,8 @@ def entity_check(utterance: str, args: dict, catalog: dict) -> Check:
                 return Check(False, f"request names '{n}', chosen {chosen} does not match, {others[0]} does", f"Meinen Sie „{titles[others[0]]}“ statt „{titles.get(chosen, chosen)}“?")
             if titles:
                 return Check(False, f"request names '{n}', no object of kind {kind} carries that name", f"Ich finde dazu keinen Eintrag mit dem Namen „{n}“. Welchen meinen Sie?")
+        tied = _tied(utterance, titles)
+        if len(tied) > 1:  # several objects fit the request equally well (two senders called Weber): the person is asked, nothing is picked silently
+            opts = " oder ".join(f"„{titles[i]}“" for i in tied[:3])
+            return Check(False, f"request fits {len(tied)} objects of kind {kind} equally", f"Meinen Sie {opts}?")
     return Check(True)

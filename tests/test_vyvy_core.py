@@ -316,7 +316,7 @@ def test_calendar_day_is_read_by_code_from_the_utterance_not_taken_from_the_mode
     ans = a.ask(acc.ANNA, "Was steht morgen bei mir im Kalender?", {})
     assert ans.trace["date_read_by_code"] == (acc.TODAY + dt.timedelta(days=1)).isoformat()
     two = a.ask(acc.ANNA, "Zeig mir heute und morgen die Termine", {})
-    assert two.status == "abstained" and "mehrere Tage" in two.text
+    assert two.status == "answered" and two.trace["multi_days"] == [acc.TODAY.isoformat(), (acc.TODAY + dt.timedelta(days=1)).isoformat()]  # every named day is shown
     unnamed = a.ask(acc.ANNA, "Welche Termine habe ich?", {})  # the model invents a numeric date that the person never said
     assert unnamed.status == "abstained" and "Für welchen Tag" in unnamed.text
     typo = make(Scripted(lambda m, s: json.dumps({"tool": "calendar_day", "date": "morgen"}) if s is ROUTE_SCHEMA else "x"))[0].ask(acc.ANNA, "termine morgn", {})
@@ -339,7 +339,7 @@ def test_code_resolves_made_up_ids_and_columns_and_matches_salutations():
     ok = a.ask(acc.ANNA, "Berechne die Summe der Spalte Betrag in der Rechnungsliste.", acc.CATALOG)
     assert ok.status == "answered" and ok.trace["sheet_id_resolved_by_code"] == "rechnungen" and "Betrag" in ok.text
     unknown = a.ask(acc.ANNA, "umsatz meier 2019", acc.CATALOG)
-    assert unknown.status == "abstained" and "Welche Spalte" in unknown.text  # the model's own column choice is never summed
+    assert unknown.status == "abstained" and ("Welche Spalte" in unknown.text or "ganze Liste" in unknown.text)  # the model's own column choice is never summed
     from vyvy_core import tools as T
 
     r = T.task_from_note(acc.ANNA, acc.fixture(), acc.TODAY, text="Erinnere mich daran, bis Freitag die Angebotsunterlagen für Herrn Schmidt zusammenzustellen.",

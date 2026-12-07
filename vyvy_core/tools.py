@@ -188,12 +188,42 @@ def project_gaps(who: Identity, data: PartnerData, today: dt.date, project_id: s
 
 
 _DATE_CUES = re.compile(r"\b(heute|morgen|übermorgen|uebermorgen|gestern|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.\d{4})\b", re.I)
+_NUMWORD = {"einem": 1, "einen": 1, "ein": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "zehn": 10, "vierzehn": 14}
+_MONTH = {"januar": 1, "jänner": 1, "februar": 2, "märz": 3, "april": 4, "mai": 5, "juni": 6, "juli": 7, "august": 8, "september": 9, "oktober": 10, "november": 11, "dezember": 12}
+_WD = r"(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)"
+_HUMAN_DATES = [  # (regex, resolver) in the order they are tried; each match is cut out of the text so that the plain weekday rule does not read it a second time
+    (re.compile(r"\bin\s+(\d{1,2}|" + "|".join(_NUMWORD) + r")\s+tag(?:en|e)?\b", re.I), lambda m, t: t + dt.timedelta(days=int(m.group(1)) if m.group(1).isdigit() else _NUMWORD[m.group(1).lower()])),
+    (re.compile(r"\bübernächsten?\s+" + _WD + r"\b", re.I), lambda m, t: (resolve_day(m.group(1), t) or t) + dt.timedelta(days=7)),
+    (re.compile(r"\b(?:nächsten?|kommenden?|diesen)\s+" + _WD + r"\b", re.I), lambda m, t: resolve_day(m.group(1), t)),
+    (re.compile(r"\b(\d{1,2})\.\s*(" + "|".join(_MONTH) + r")(?:\s+(\d{4}))?\b", re.I), lambda m, t: _dm(int(m.group(1)), _MONTH[m.group(2).lower()], m.group(3), t)),
+    (re.compile(r"\b(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})?(?!\d)"), lambda m, t: _dm(int(m.group(1)), int(m.group(2)), m.group(3), t)),
+]
+
+
+def _dm(day: int, month: int, year: str | None, today: dt.date) -> dt.date | None:
+    """Day and month, optionally a year (two digits mean 20xx). Without a year: the next occurrence from today on (a human saying "am 9.12." means the coming one). Impossible dates give None."""
+    try:
+        if year:
+            y = int(year)
+            return dt.date(y + 2000 if y < 100 else y, month, day)
+        d = dt.date(today.year, month, day)
+        return d if d >= today else dt.date(today.year + 1, month, day)
+    except ValueError:
+        return None
 
 
 def date_cues(note: str, today: dt.date) -> list[dt.date]:
-    """Dates the TEXT itself names (weekday, today/tomorrow, written date). The code reads them; the model's own arithmetic is never trusted."""
+    """Dates the TEXT itself names: today/tomorrow, weekdays ("nächsten Dienstag", "übernächsten Freitag"), "in drei Tagen", "am 9.12.", "9. Dezember", written dates. The code reads them; the model's own
+    arithmetic is never trusted. Each human form is cut out after it was read, so that "übernächsten Freitag" does not also count as "Freitag"."""
     out: list[dt.date] = []
-    for m in _DATE_CUES.finditer(note):
+    text = note
+    for rx, resolve in _HUMAN_DATES:
+        for m in rx.finditer(text):
+            d = resolve(m, today)
+            if d and d not in out:
+                out.append(d)
+        text = rx.sub(" ", text)
+    for m in _DATE_CUES.finditer(text):
         d = resolve_day(m.group(1), today)
         if d and d not in out:
             out.append(d)

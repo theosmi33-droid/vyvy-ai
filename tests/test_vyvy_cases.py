@@ -1,4 +1,5 @@
 import json
+import re
 
 from vyvy_core import cases, quality
 from vyvy_core.llm import Scripted
@@ -11,7 +12,13 @@ def perfect_router(case_list):
     def chat(messages, schema):
         user = messages[-1]["content"]
         if schema is ROUTE_SCHEMA:
-            c = by_utterance[user]
+            c = by_utterance.get(user)
+            if c is None:  # a PART of a compound request: found in its parent case; overdue questions are told by their words
+                part = user.lower().strip(" ?")
+                parent = next((x for x in case_list if part in x.utterance.lower()), None)
+                if re.search(r"überf|verzug", part):
+                    return json.dumps({k: None for k in ROUTE_SCHEMA["properties"]} | {"tool": "tasks_overdue"})
+                return json.dumps({k: None for k in ROUTE_SCHEMA["properties"]} | (parent.route if parent and parent.task == "H08" else {"tool": "none"}))
             return json.dumps({k: None for k in ROUTE_SCHEMA["properties"]} | c.route)
         if schema is NOTE_SCHEMA:
             c = next(c for c in case_list if c.task == "A08" and c.utterance in user or c.route.get("text", "") == user)

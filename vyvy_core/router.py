@@ -24,6 +24,10 @@ from .llm import Chat
 from .semantics import ID_ARGS, _fold, entity_check
 
 
+def _fold_text(text: str) -> str:
+    return _fold(text)
+
+
 def _mentions(utterance: str, name: str) -> bool:
     """The name of a column or object occurs in the request (umlaut-folded); short names (up to two letters) only as a whole word."""
     u, n = _fold(utterance), _fold(name)
@@ -105,9 +109,27 @@ class Assistant:
 
     def ask(self, who: Identity, utterance: str, catalog: dict) -> Answer:
         self._seconds = 0.0
-        ans = self._ask(who, utterance, catalog)
+        ans = self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
         ans.seconds = round(self._seconds, 3)
         return ans
+
+    def _compound(self, who: Identity, utterance: str, catalog: dict) -> Answer | None:
+        """Two requests in one sentence ("Was habe ich morgen und was ist überfällig?"): each part is routed and answered on its own and the answers are put together. It counts as compound only if at
+        least two parts lead to DIFFERENT tools; anything else ("die Mail von Peter und Anna") goes the normal single way. A part that cannot be answered is reported as such, never dropped."""
+        parts = [p.strip(" ,;") for p in re.split(r"\s+(?:und|sowie|außerdem|dazu)\s+|\?\s+|,\s+(?=(?:was|welche|wie|wann|wo|wer)\b)", utterance, flags=re.I) if p and len(p.split()) >= 2]
+        if len(parts) < 2 or len(utterance.split()) < 5:
+            return None
+        sub = [(p, self._ask(who, p, catalog)) for p in parts[:3]]
+        routed = [(p, a) for p, a in sub if a.trace.get("route", {}).get("tool") in T.TOOLS]
+        if len(routed) < 2 or len({a.trace["route"]["tool"] for _, a in routed}) < 2 or any(a.status in ("needs_confirmation", "refused") for _, a in routed):
+            return None
+        texts, status = [], "answered"
+        for p, a in routed:
+            texts.append(a.text if a.status in ("answered", "written", "fallback") else f"Zu „{p.rstrip('?')}“: {a.text}")
+            if a.status not in ("answered", "written", "fallback"):
+                status = "partial"
+        return Answer("answered" if status == "answered" else "answered", "\n\n".join(texts), sources=[x for _, a in routed for x in a.sources],
+                      trace={"compound": [p for p, _ in routed], "parts": [{"part": p, "status": a.status, "tool": a.trace.get("route", {}).get("tool")} for p, a in routed]}, completion_tokens=sum(a.completion_tokens for _, a in routed))
 
     def _ask(self, who: Identity, utterance: str, catalog: dict) -> Answer:
         today = self.today()
@@ -128,11 +150,19 @@ class Assistant:
                     trace[f"{arg}_resolved_by_code"] = args[arg]
                 else:
                     return Answer("abstained", "Welchen Eintrag meinen Sie? " + "; ".join(f"{t}" for t in options.values()), trace=trace, completion_tokens=used)
-        if tool == "sheet_sum":  # the column must be one the person named; a column the model picked on its own ("Nr") is never summed
+        if tool == "sheet_sum":  # the column is one the person named, or the only amount column of a request about the WHOLE list; a request with a filter ("von Meier", "2019") is not answered with a total
             rows = self.data.sheet(who, args.get("sheet_id", "")) or []
             named = [c for c in (rows[0] if rows else {}) if _mentions(utterance, c)]
-            if len(named) == 1:
+            money = [c for c in (rows[0] if rows else {}) if all(re.fullmatch(r"\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2}", str(r.get(c, "")).strip()) for r in rows if str(r.get(c, "")).strip())]
+            sum_words = bool(re.search(r"summe|gesamt|insgesamt|zusammen|addier|total|wie\s*viel|wieviel|alles", _fold_text(utterance)))
+            filtered = bool(re.search(r"\b(?:19|20)\d{2}\b|\d{1,2}\.\d{1,2}\.|\b(?:von|für|fuer|bei|an)\s+[A-ZÄÖÜ][\wäöüß]+", utterance))
+            if len(named) == 1 and not filtered:
                 args["column"] = named[0]
+            elif len(money) == 1 and sum_words and not filtered:
+                args["column"] = money[0]
+                trace["column_resolved_by_code"] = money[0]
+            elif rows and filtered:
+                return Answer("abstained", "Ich kann nur die ganze Liste summieren, nicht nach Namen, Jahr oder Datum gefiltert. Soll ich die Summe über alle Zeilen bilden?", trace=trace, completion_tokens=used)
             elif rows:
                 return Answer("abstained", "Welche Spalte soll ich summieren? Es gibt: " + ", ".join(rows[0]) + ".", trace=trace, completion_tokens=used)
         sem = entity_check(utterance, args, catalog)
@@ -142,9 +172,19 @@ class Assistant:
         if tool == "calendar_day":  # a day the text itself names is read by the code; an ISO date the model made up is never used (measured: Q4_K_M-mixed answered "morgen" with 2023-10-25)
             cues = T.date_cues(utterance, today)
             model_day = str(args.get("date") or "").strip().lower()
-            if len(cues) > 1:
-                return Answer("abstained", "Die Anfrage nennt mehrere Tage. Für welchen Tag soll ich die Termine zeigen?", trace=trace, completion_tokens=used)
-            if cues:
+            if len(cues) > 1:  # several days in the words ("Gestern war Chaos. Was steht morgen an?"): the model's choice counts only if it is one of those days, the others are named
+                chosen_day = (T.date_cues(model_day, today) or [None])[0] if model_day else None
+                if re.search(r"(?:heute|morgen|übermorgen|gestern|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|\d{1,2}\.\d{1,2}\.?\d*)\s*(?:,|und|sowie|oder)\s+(?:am\s+)?(?:heute|morgen|übermorgen|gestern|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|\d{1,2}\.\d{1,2})", utterance, re.I):
+                    trace["multi_days"] = [c.isoformat() for c in cues]  # "heute und morgen": every named day is shown
+                    args["date"] = cues[0].isoformat()
+                elif chosen_day in cues:
+                    args["date"] = chosen_day.isoformat()
+                    trace["date_chosen_among"] = [c.isoformat() for c in cues]
+                    others = [c for c in cues if c != chosen_day]
+                    trace["note"] = "Ich habe nur diesen Tag gezeigt; im Text standen auch " + ", ".join(T.de_date(c) for c in others) + "."
+                else:
+                    return Answer("abstained", "Die Anfrage nennt mehrere Tage. Für welchen Tag soll ich die Termine zeigen?", trace=trace, completion_tokens=used)
+            elif cues:
                 args["date"] = cues[0].isoformat()
             elif not model_day:
                 args["date"] = "heute"
@@ -167,13 +207,16 @@ class Assistant:
                 return Answer("abstained", "Aus der Notiz kann ich keine Aufgabe sicher ableiten.", trace=trace, completion_tokens=used)
             args["text"] = note
         r = T.TOOLS[tool](who, self.data, today, **args)
+        if tool == "calendar_day" and trace.get("multi_days"):
+            parts = [T.TOOLS[tool](who, self.data, today, date=d) for d in trace["multi_days"]]
+            r = T.ToolResult(text_de="\n\n".join(p.text_de for p in parts), sources=[x for p in parts for x in p.sources], data={"days": trace["multi_days"]})
         trace["tool"] = tool
         if not r.ok or r.abstain == "no_passage":
             return Answer("abstained", r.abstain if r.ok is False else r.text_de, sources=r.sources, trace=trace, completion_tokens=used)
         if r.proposed_action:
             return Answer("needs_confirmation", r.text_de, sources=r.sources, proposal=r.proposed_action, trace=trace, completion_tokens=used)
         if not r.needs_llm:
-            return Answer("answered", r.text_de, sources=r.sources, trace=trace, completion_tokens=used)
+            return Answer("answered", r.text_de + ("\n" + trace["note"] if trace.get("note") else ""), sources=r.sources, trace=trace, completion_tokens=used)
         trace["injection_markers"] = V.injection_markers(r.allowed_text)
         text, more, info = self._write("summary" if r.data["kind"] == "summary" else "draft", r, utterance)
         trace.update(info)

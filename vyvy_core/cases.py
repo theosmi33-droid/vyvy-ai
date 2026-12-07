@@ -260,10 +260,16 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--url", default="http://127.0.0.1:8080")
     p.add_argument("--n", type=int, default=10, help="cases per task type (10 -> 100 independent cases)")
+    p.add_argument("--suite", choices=["clean", "human"], default="clean", help="clean: the ten tasks with clear requests; human: noisy, ambiguous, compound, hostile requests (cases_human.py)")
     p.add_argument("--seed", type=int, default=1, help="1 = development cases (may be used for tuning), 2 = final cases (once, for the release statement)")
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args(argv)
-    cs = generate(a.n, a.seed)
+    if a.suite == "human":
+        from . import cases_human
+
+        cs = cases_human.generate(a.n, a.seed)
+    else:
+        cs = generate(a.n, a.seed)
     res = run(LlamaServer(a.url), cs)
     a.out.write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     rep = quality.summarize(res, limit_upper=1.0)
