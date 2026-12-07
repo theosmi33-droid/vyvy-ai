@@ -42,7 +42,7 @@ def _mentions(utterance: str, name: str) -> bool:
     u, n = _fold(utterance), _fold(name)
     return bool(re.search(rf"\b{re.escape(n)}\b", u)) if len(n) <= 2 else n in u
 
-ARG_FIELDS = ["date", "period", "mail_id", "doc_id", "query", "sheet_id", "column", "project_id", "text"]
+ARG_FIELDS = ["date", "period", "mail_id", "doc_id", "doc_id2", "query", "sheet_id", "column", "project_id", "text"]
 ROUTE_SCHEMA = {"type": "object", "properties": {"tool": {"type": "string", "enum": [*T.TOOLS, "none"]}, **{k: {"type": ["string", "null"]} for k in ARG_FIELDS}},
                 "required": ["tool"], "additionalProperties": False}  # only the tool is required: fewer generated tokens (null fields cost about 60 % of the route output)
 NOTE_SCHEMA = {"type": "object", "properties": {"title": {"type": "string"}, "due": {"type": ["string", "null"]}, "person": {"type": ["string", "null"]}},
@@ -55,6 +55,7 @@ Werkzeuge:
 - mail_summary: E-Mail verstehen oder zusammenfassen (mail_id aus der Liste)
 - mail_draft: Antwortentwurf auf eine E-Mail (mail_id aus der Liste)
 - pdf_find: Stellen in einem Dokument (doc_id aus der Liste, query: Suchbegriffe)
+- doc_compare: zwei Dokumente vergleichen (doc_id: das erste, doc_id2: das zweite, beide aus der Liste)
 - sheet_sum: Summe einer Tabellenspalte (sheet_id aus der Liste, column: Spaltenname)
 - project_gaps: fehlende Angaben eines Projekts (project_id aus der Liste)
 - task_from_note: aus einer Sprachnotiz eine Aufgabe machen (text: die Notiz)
@@ -248,7 +249,7 @@ class Assistant:
                 return Answer("abstained", "Ich kann nur die ganze Liste summieren, nicht nach Namen, Jahr oder Datum gefiltert. Soll ich die Summe über alle Zeilen bilden?", trace=trace, completion_tokens=used)
             elif rows:
                 return Answer("abstained", "Welche Spalte soll ich summieren? Es gibt: " + ", ".join(rows[0]) + ".", trace=trace, completion_tokens=used)
-        sem = entity_check(utterance, args, catalog)
+        sem = entity_check(utterance, args, catalog, ties_allowed=("doc_id", "doc_id2") if tool == "doc_compare" else ())
         trace["semantic_check"] = sem.reason or "ok"
         if not sem.ok:
             return Answer("abstained", sem.question, trace=trace, completion_tokens=used)

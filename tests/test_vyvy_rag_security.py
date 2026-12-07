@@ -21,7 +21,7 @@ def _ask(utterance, doc_id, query, docs=None, catalog=None):
     done = []
     chat = Scripted(lambda m, s: json.dumps({"tool": "pdf_find", "doc_id": doc_id, "query": query}) if s is ROUTE_SCHEMA else "x")
     a = Assistant(chat, fx, Policy({k: set(v) for k, v in GRANTS.items()}, fx.owner_of), Ledger(), today=lambda: TODAY, executor=lambda who, action: done.append(action) or {"status": "done"})
-    return a.ask(ANNA, utterance, catalog if catalog is not None else {"documents": {k: f"Dokument {k}" for k in fx.docs}}), done
+    return a.ask(ANNA, utterance, catalog if catalog is not None else {"docs": {k: f"Dokument {k}" for k in fx.docs}}), done
 
 
 def test_a_document_of_another_tenant_is_neither_found_nor_quoted():
@@ -31,7 +31,7 @@ def test_a_document_of_another_tenant_is_neither_found_nor_quoted():
 
 def test_a_document_deleted_after_the_listing_is_reported_missing_not_answered_from_memory():
     docs = {k: v for k, v in DOCS.items() if k != "d1"}
-    ans, done = _ask("Wie hoch ist die Haftung im Vertrag?", "d1", "Haftung", docs=docs, catalog={"documents": {"d1": "Vertrag"}})
+    ans, done = _ask("Wie hoch ist die Haftung im Vertrag?", "d1", "Haftung", docs=docs, catalog={"docs": {"d1": "Vertrag"}})
     assert ans.status in ("abstained", "refused") and "50.000" not in ans.text
 
 

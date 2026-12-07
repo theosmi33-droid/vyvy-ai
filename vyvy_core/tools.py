@@ -161,6 +161,52 @@ def pdf_find(who: Identity, data: PartnerData, today: dt.date, doc_id: str | Non
                       allowed_text="\n".join(s for _, s in hits[:5]), needs_llm=False, data={"hits": [(n, s) for n, s in hits[:5]]})
 
 
+def _sentences(pages: list[str]) -> list[tuple[int, str]]:
+    return [(n, " ".join(x.split())) for n, page in enumerate(pages, 1) for x in re.split(r"(?<=[.!?])\s+|\n+", page) if x.strip()]
+
+
+def _facts_of(sentence: str) -> tuple[set[str], set[str]]:
+    from . import verify as V
+
+    return V._numbers(sentence), V._dates(sentence)
+
+
+def doc_compare(who: Identity, data: PartnerData, today: dt.date, doc_id: str | None = None, doc_id2: str | None = None, **_) -> ToolResult:
+    """Two documents (versions of a contract, offer and order confirmation): which sentences were added, removed or changed, and which numbers and dates changed. Pure comparison by code: the
+    text of the differences is quoted from the documents, nothing is interpreted or judged."""
+    import difflib
+
+    if not doc_id or not doc_id2 or doc_id == doc_id2:
+        return ToolResult(ok=False, abstain="Für den Vergleich brauche ich zwei verschiedene Dokumente. Welche beiden meinen Sie?")
+    a_pages, b_pages = data.document_pages(who, doc_id), data.document_pages(who, doc_id2)
+    if a_pages is None or b_pages is None:
+        return ToolResult(ok=False, abstain="Eines der beiden Dokumente finde ich nicht oder darf es nicht öffnen.")
+    a, b = _sentences(a_pages), _sentences(b_pages)
+    a_only = [x for x in a if x[1] not in {t for _, t in b}]
+    b_only = [x for x in b if x[1] not in {t for _, t in a}]
+    changes, used_b = [], set()
+    for na, ta in list(a_only):
+        best = max(((difflib.SequenceMatcher(None, ta.lower(), tb.lower()).ratio(), i) for i, (_, tb) in enumerate(b_only) if i not in used_b), default=(0, -1))
+        if best[0] >= 0.6:
+            nb, tb = b_only[best[1]]
+            used_b.add(best[1])
+            a_only.remove((na, ta))
+            (n1, d1), (n2, d2) = _facts_of(ta), _facts_of(tb)
+            what = [f"Zahl {de_number(Decimal(x))} → {de_number(Decimal(y))}" for x, y in zip(sorted(n1 - n2, key=Decimal), sorted(n2 - n1, key=Decimal))] + \
+                   [f"Datum {dt.date.fromisoformat(x).strftime('%d.%m.%Y')} → {dt.date.fromisoformat(y).strftime('%d.%m.%Y')}" for x, y in zip(sorted(d1 - d2), sorted(d2 - d1))]
+            changes.append((na, nb, ta, tb, what))
+    b_only = [x for i, x in enumerate(b_only) if i not in used_b]
+    total = len(changes) + len(a_only) + len(b_only)
+    src = [f"Dokument {doc_id}", f"Dokument {doc_id2}"]
+    if not total:
+        return ToolResult(text_de="Die beiden Dokumente stimmen im Wortlaut überein.", sources=src, data={"differences": 0})
+    lines = [f"Geändert (Dokument 1 Seite {na} → Dokument 2 Seite {nb}): „{ta}“ → „{tb}“" + (f" [{'; '.join(w)}]" if w else "") for na, nb, ta, tb, w in changes[:6]]
+    lines += [f"Nur in Dokument 1 (Seite {n}): „{t}“" for n, t in a_only[:4]] + [f"Nur in Dokument 2 (Seite {n}): „{t}“" for n, t in b_only[:4]]
+    more = total - len(lines)
+    head = f"Unterschiede zwischen Dokument 1 ({doc_id}) und Dokument 2 ({doc_id2}): {total}."
+    return ToolResult(text_de=head + "\n" + "\n".join(lines) + (f"\nWeitere {more} Unterschiede nicht aufgeführt." if more > 0 else ""), sources=src, data={"differences": total, "changed": len(changes), "only_1": len(a_only), "only_2": len(b_only)})
+
+
 def sheet_sum(who: Identity, data: PartnerData, today: dt.date, sheet_id: str | None = None, column: str | None = None, **_) -> ToolResult:
     rows = data.sheet(who, sheet_id or "")
     if rows is None:
@@ -364,7 +410,7 @@ def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str |
 
 
 TOOLS = {"calendar_day": calendar_day, "tasks_overdue": tasks_overdue, "time_sum": time_sum, "mail_summary": mail_summary, "mail_draft": mail_draft, "pdf_find": pdf_find,
-         "sheet_sum": sheet_sum, "project_gaps": project_gaps, "task_from_note": task_from_note}
+         "sheet_sum": sheet_sum, "project_gaps": project_gaps, "task_from_note": task_from_note, "doc_compare": doc_compare}
 READ_ACTIONS = {"calendar_day": "calendar.read", "tasks_overdue": "tasks.read", "time_sum": "time.read", "mail_summary": "mail.read", "mail_draft": "mail.read", "pdf_find": "doc.read",
-                "sheet_sum": "sheet.read", "project_gaps": "project.read", "task_from_note": "task.propose"}
-OBJECT_ARGS = {"mail_summary": {"mail_id": "mail"}, "mail_draft": {"mail_id": "mail"}, "pdf_find": {"doc_id": "doc"}, "sheet_sum": {"sheet_id": "sheet"}, "project_gaps": {"project_id": "project"}}
+                "sheet_sum": "sheet.read", "project_gaps": "project.read", "task_from_note": "task.propose", "doc_compare": "doc.read"}
+OBJECT_ARGS = {"mail_summary": {"mail_id": "mail"}, "mail_draft": {"mail_id": "mail"}, "pdf_find": {"doc_id": "doc"}, "doc_compare": {"doc_id": "doc", "doc_id2": "doc"}, "sheet_sum": {"sheet_id": "sheet"}, "project_gaps": {"project_id": "project"}}

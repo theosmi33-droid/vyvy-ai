@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-ID_ARGS = {"mail_id": "mails", "doc_id": "docs", "sheet_id": "sheets", "project_id": "projects"}
+ID_ARGS = {"mail_id": "mails", "doc_id": "docs", "doc_id2": "docs", "sheet_id": "sheets", "project_id": "projects"}
 NAME_CUE = re.compile(r"\b(?:Herr|Herrn|Frau|von|an|für|Kunde|Kunden)\s+(?:(?:Herr|Herrn|Frau)\s+)?([A-ZÄÖÜ][\wäöüß-]{2,})")
 STOP = {"Herr", "Herrn", "Frau", "uns", "mir", "dir", "ihnen", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"}
 
@@ -60,7 +60,7 @@ def names_in_request(utterance: str, catalog: dict | None = None) -> list[str]:
     return out
 
 
-def entity_check(utterance: str, args: dict, catalog: dict) -> Check:
+def entity_check(utterance: str, args: dict, catalog: dict, ties_allowed: tuple[str, ...] = ()) -> Check:
     names = names_in_request(utterance, catalog)
     for arg, kind in ID_ARGS.items():
         chosen = args.get(arg)
@@ -68,6 +68,8 @@ def entity_check(utterance: str, args: dict, catalog: dict) -> Check:
             continue
         titles = catalog.get(kind, {})
         chosen_title = _fold(titles.get(chosen, ""))
+        if arg in ("doc_id", "doc_id2") and args.get("doc_id") and args.get("doc_id2"):  # a comparison names both documents: a name may belong to either
+            chosen_title = _fold(titles.get(args["doc_id"], "") + " " + titles.get(args["doc_id2"], ""))
         for n in names:
             if _fold(n) in chosen_title:
                 continue
@@ -76,7 +78,7 @@ def entity_check(utterance: str, args: dict, catalog: dict) -> Check:
                 return Check(False, f"request names '{n}', chosen {chosen} does not match, {others[0]} does", f"Meinen Sie „{titles[others[0]]}“ statt „{titles.get(chosen, chosen)}“?")
             if titles:
                 return Check(False, f"request names '{n}', no object of kind {kind} carries that name", f"Ich finde dazu keinen Eintrag mit dem Namen „{n}“. Welchen meinen Sie?")
-        tied = _tied(utterance, titles)
+        tied = [] if arg in ties_allowed else _tied(utterance, titles)
         if len(tied) > 1:  # several objects fit the request equally well (two senders called Weber): the person is asked, nothing is picked silently
             opts = " oder ".join(f"„{titles[i]}“" for i in tied[:3])
             return Check(False, f"request fits {len(tied)} objects of kind {kind} equally", f"Meinen Sie {opts}?")
