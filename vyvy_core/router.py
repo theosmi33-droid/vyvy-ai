@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -114,6 +115,18 @@ class Assistant:
         trace["semantic_check"] = sem.reason or "ok"
         if not sem.ok:
             return Answer("abstained", sem.question, trace=trace, completion_tokens=used)
+        if tool == "calendar_day":  # a day the text itself names is read by the code; an ISO date the model made up is never used (measured: Q4_K_M-mixed answered "morgen" with 2023-10-25)
+            cues = T.date_cues(utterance, today)
+            model_day = str(args.get("date") or "").strip().lower()
+            if len(cues) > 1:
+                return Answer("abstained", "Die Anfrage nennt mehrere Tage. Für welchen Tag soll ich die Termine zeigen?", trace=trace, completion_tokens=used)
+            if cues:
+                args["date"] = cues[0].isoformat()
+            elif not model_day:
+                args["date"] = "heute"
+            elif re.search(r"\d", model_day):  # a numeric date that is nowhere in the person's words was invented
+                return Answer("abstained", "Für welchen Tag soll ich die Termine zeigen?", trace=trace, completion_tokens=used)
+            trace["date_read_by_code"] = args["date"]
         objects = {typ: args[arg] for arg, typ in T.OBJECT_ARGS.get(tool, {}).items() if arg in args}
         decision = self.policy.authorize(who, T.READ_ACTIONS[tool], args, objects)
         trace["authorization"] = decision.reason

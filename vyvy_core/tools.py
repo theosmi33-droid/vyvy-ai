@@ -176,7 +176,7 @@ def project_gaps(who: Identity, data: PartnerData, today: dt.date, project_id: s
     return ToolResult(text_de=f"Im Projekt {p['name']} fehlen: " + ", ".join(gaps) + ".", facts=gaps, sources=[s for s in src if any(s.endswith(g) for g in gaps)], data={"gaps": gaps})
 
 
-_DATE_CUES = re.compile(r"\b(heute|morgen|übermorgen|uebermorgen|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.\d{4})\b", re.I)
+_DATE_CUES = re.compile(r"\b(heute|morgen|übermorgen|uebermorgen|gestern|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.\d{4})\b", re.I)
 
 
 def date_cues(note: str, today: dt.date) -> list[dt.date]:

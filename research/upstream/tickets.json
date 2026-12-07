@@ -63,11 +63,23 @@
   "status": "reproduziert",
   "title": "Eval bug: draft-model speculative decoding ~2.2–2.4× slower on Qwen3.5 (Gated DeltaNet hybrid), CUDA — non-hybrid Qwen3 control loses only 10–18% at same acceptance"
  },
+ "ggml-org/whisper.cpp#3923": {
+  "issue": null,
+  "result": "Zu kurze Aufnahmen (100 und 4 Float-Samples) ergeben im gepinnten whisper-cli keinen Sanitizer-Fund; PR 3925 nicht gemergt, Gate verlangt mindestens 0,1 s.",
+  "status": "nicht reproduziert",
+  "title": "ggml-org/whisper.cpp#3923"
+ },
  "ggml-org/whisper.cpp#4113": {
   "issue": null,
   "result": "Betrifft nur einen langlebigen Kontext, der Aufrufe mit und ohne VAD mischt (whisper-server). Vyvy startet je Datei einen eigenen Prozess (whisper-cli) ohne VAD; kein Handlungsbedarf, Wiedervorlage falls ein Dauerserver oder VAD eingeführt wird.",
   "status": "nicht betroffen",
   "title": "whisper_full: the VAD time mapping of one call is applied to a later call made without VAD (whisper-server returns shifted timestamps)"
+ },
+ "ggml-org/whisper.cpp#4122": {
+  "issue": 39,
+  "result": "PR 4122 (284029c07) ist Vorfahre von 86c489069; Anfragen mit wechselnden VAD-Einstellungen liefern gleiche Zeiten wie ein frischer Server (Lauf 47833271254).",
+  "status": "behoben vor unserer Revision",
+  "title": "ggml-org/whisper.cpp#4122"
  },
  "ggml-org/whisper.cpp#4229": {
   "body_file": "research/upstream/outbox/ggml-org-whisper-cpp-4229.md",
@@ -77,8 +89,8 @@
    "upstream"
   ],
   "next_step": "security_review",
-  "result": "Sofortmaßnahme umgesetzt (audio_guard); Betroffenheit der gepinnten Revision noch offen",
-  "status": "offen",
+  "result": "Mit Sanitizer im gepinnten Stand 86c489069 reproduziert (Lauf 47834164229): RF64-Anspruch 2^63+1 Bilder, Diarisierungspfad heap-buffer-overflow, einfacher Pfad std::length_error-Abbruch. Alle anderen 12 Fälle ohne Sanitizer-Fund. Abgesichert durch vyvy_core/audio_guard.py (nur einfaches RIFF/WAVE), keine Diarisierung, kein whisper-server im Produktpfad.",
+  "status": "reproduziert",
   "title": "Upstream: Heap buffer overflow in remote, unauthenticated request using diarize via read_audio_from_ (ggml-org/whisper.cpp#4229)"
  }
 }

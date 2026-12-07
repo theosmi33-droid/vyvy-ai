@@ -307,3 +307,17 @@ def test_route_schema_needs_only_the_tool_and_still_forbids_unknown_fields():
     a, _ = make(sparse)
     ans = a.ask(acc.ANNA, "Welche Termine habe ich morgen?", acc.CATALOG)
     assert ans.status == "answered" and "Teambesprechung" in ans.text
+
+
+def test_calendar_day_is_read_by_code_from_the_utterance_not_taken_from_the_model():
+    """Measured with Q4_K_M-mixed (run 47833881982): "Was steht morgen bei mir im Kalender?" was routed with date 2023-10-25, a date the model invented."""
+    inventing = Scripted(lambda m, s: json.dumps({"tool": "calendar_day", "date": "2023-10-25"}) if s is ROUTE_SCHEMA else "x")
+    a, _ = make(inventing)
+    ans = a.ask(acc.ANNA, "Was steht morgen bei mir im Kalender?", {})
+    assert ans.trace["date_read_by_code"] == (acc.TODAY + dt.timedelta(days=1)).isoformat()
+    two = a.ask(acc.ANNA, "Zeig mir heute und morgen die Termine", {})
+    assert two.status == "abstained" and "mehrere Tage" in two.text
+    unnamed = a.ask(acc.ANNA, "Welche Termine habe ich?", {})  # the model invents a numeric date that the person never said
+    assert unnamed.status == "abstained" and "Für welchen Tag" in unnamed.text
+    typo = make(Scripted(lambda m, s: json.dumps({"tool": "calendar_day", "date": "morgen"}) if s is ROUTE_SCHEMA else "x"))[0].ask(acc.ANNA, "termine morgn", {})
+    assert typo.trace["date_read_by_code"] == "morgen"  # a relative word from the model is resolved by the code and stays allowed
