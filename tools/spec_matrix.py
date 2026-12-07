@@ -51,16 +51,23 @@ def run_server(server: str, port: int, args: list[str], log: Path) -> list[dict]
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--target", required=True)
-    p.add_argument("--draft", required=True)
+    p.add_argument("--target", default="")
+    p.add_argument("--draft", default="")
+    p.add_argument("--self-mtp", default="", help="a GGUF that carries its own MTP head (converted from the original weights): baseline against draft-mtp at --mtp-drafts lengths")
+    p.add_argument("--mtp-drafts", default="1,2,3")
     p.add_argument("--mtp", default="")
     p.add_argument("--drafts", default="2,4,8")
     p.add_argument("--server", required=True)
     a = p.parse_args(argv)
-    variants: list[tuple[str, list[str], list[str]]] = [("baseline", ["-m", a.target], [])]
-    for d in a.drafts.split(","):
+    variants: list[tuple[str, list[str], list[str]]] = [("baseline", ["-m", a.target], [])] if a.target else []
+    if a.self_mtp:
+        variants.append(("self-baseline", ["-m", a.self_mtp], []))
+        for d in a.mtp_drafts.split(","):
+            variants.append((f"self-mtp-{d}", ["-m", a.self_mtp, "--spec-type", "draft-mtp", "--spec-draft-n-max", d], ["self-baseline"]))
+    for d in (a.drafts.split(",") if a.draft and a.target else []):
         variants.append((f"draft-simple-{d}", ["-m", a.target, "-md", a.draft, "--spec-type", "draft-simple", "--spec-draft-n-max", d], ["baseline"]))
-    variants.append(("ngram-mod", ["-m", a.target, "--spec-type", "ngram-mod", "--spec-ngram-mod-n-match", "24", "--spec-ngram-mod-n-min", "48", "--spec-ngram-mod-n-max", "64"], ["baseline"]))
+    if a.target:
+        variants.append(("ngram-mod", ["-m", a.target, "--spec-type", "ngram-mod", "--spec-ngram-mod-n-match", "24", "--spec-ngram-mod-n-min", "48", "--spec-ngram-mod-n-max", "64"], ["baseline"]))
     if a.mtp:
         variants.append(("mtp-baseline", ["-m", a.mtp], []))
         variants.append(("mtp-bonsai-ternary", ["-m", a.mtp, "--spec-type", "draft-mtp", "--spec-draft-n-max", "3"], ["mtp-baseline"]))

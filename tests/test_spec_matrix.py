@@ -27,3 +27,18 @@ def test_failed_server_is_reported_and_matrix_continues(monkeypatch, tmp_path, c
     monkeypatch.chdir(tmp_path)
     assert sm.main(["--target", "t", "--draft", "d", "--drafts", "2", "--server", "x"]) == 0
     assert capsys.readouterr().out.count("failed") == 3
+
+
+def test_self_mtp_variants_compare_against_the_same_file(monkeypatch, tmp_path):
+    seen = []
+
+    def fake(server, port, args, log):
+        seen.append(args)
+        return [{"text": "a", "predicted_n": 10, "predicted_ms": 1000.0, "prompt_n": 5, "prompt_ms": 100.0, "draft_n": 4, "draft_accepted": 3, "wall_s": 1.0}]
+
+    monkeypatch.setattr(sm, "run_server", fake)
+    monkeypatch.chdir(tmp_path)
+    assert sm.main(["--self-mtp", "own.gguf", "--mtp-drafts", "1,3", "--server", "x"]) == 0
+    assert [a for a in seen if "--spec-type" not in a] == [["-m", "own.gguf"]]
+    assert sorted(a[-1] for a in seen if "draft-mtp" in a) == ["1", "3"]
+    assert (tmp_path / "spec-result-self-mtp-3.json").exists()
