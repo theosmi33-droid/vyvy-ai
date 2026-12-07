@@ -1,14 +1,49 @@
 # Vyvy AI
 
-Vyvy AI is a local language model for German office work. It understands
-requests the way people actually phrase them, in regional dialect, everyday
-speech or with typos, and turns each one into a structured action that an
-application can carry out: show today's appointments, list overdue tasks,
-create a task.
+**Goal.** Two complete, self-owned German language models that run locally on office computers, as small neural mixture-of-experts (MoE) models with free text
+generation, understanding of PDF, Excel and Word documents, speech, images and web search, with no mandatory proprietary AI service and full technical
+control (weights, architecture, training, runtime are ours and modifiable).
 
-It runs entirely on the user's own computer, without a cloud service and
-without a graphics card. It does not chat and does not answer questions itself;
-it decides what is being asked and hands that decision over in a fixed format.
+| Class | AI memory | Target hardware | Speed target | Research goal |
+|---|---|---|---|---|
+| Vyvy AI 4GB | at most 4 GB | computers with 8 GB RAM | at least 30 tokens/s | 150+ tokens/s |
+| Vyvy AI 8GB | at most 8 GB | computers with 12 to 16 GB RAM | at least 30 tokens/s | 100+ tokens/s |
+
+The long-term research aim is native 1-bit and 1.58-bit weights (packed, with native kernels, effective bit count including scales and metadata reported).
+The acceptance target is zero observed critical errors at high answer coverage. That is a measurement goal, not a claim: every report carries the error
+rate with an upper confidence bound, and no model is called error-free. Low bit width is no success if German language quality is unusable.
+
+## Where the work stands (07.12.2026)
+
+Nothing below is a finished Vyvy product model yet. What exists, measured, and what does not:
+
+| Area | State |
+|---|---|
+| Shipping today | LoRA adapters on Qwen 2.5 that turn German office requests into one fixed JSON action (see "What the shipped adapters do"). Measured on the holdout sets below. |
+| Learning effect of our training | Development set, executor measurement, not independently confirmed: Qwen 2.5 0.5B 39.59 % to 67.35 %, 1.5B 55.51 % to 74.69 % on German office intents. |
+| Own MoE (MicroMoE) | Sparse upcycling of a dense model into experts behind a router (own code, `research/moe/`). First real training run (T-301) is queued on Kaggle; no trained MicroMoE weights yet. |
+| Qwen4 study | Qwen4-35B-A3B (Apache-2.0) is the architecture and teacher reference, not a product base (32.9 GB even at 4 bit). Imported shard by shard on GitHub runners, pinned to one revision; the first loadable reduction (4.80 B parameters, 16 of 256 experts, no n-gram module) loads and runs but produces no German text: kept as a negative reference. Next: activation-based expert selection, keeping the n-gram information, layer-wise reconstruction. |
+| Native low bit | Fake-quantisation ladder, ternary packed kernel with exact parity and the GEMQ and Bonsai ideas as experiments. No native 1-bit model with usable German yet. |
+
+Two tracks run independently, so research on one never blocks the other:
+
+- **Track A, product models:** modern small base models (Qwen 2.5 reference, Qwen 3.5 and native low-bit models as candidates), our own neural experts, native low-bit compression.
+- **Track B, Qwen4 reduction:** structural reduction and reconstruction of Qwen4 with distillation, measured against Track A under identical conditions. A newer base replaces an older one only with a measured advantage.
+
+How the work is done: cloud only (GitHub Actions, Kaggle, interactive Colab), no paid resources, nothing runs on a personal computer. Model weights never enter
+git: they live in private Kaggle storage and count as secured only after they were fetched again and every SHA-256 matched (`tools/model_store.py`,
+`research/models/registry.json`). Decisions and measured results: `research/DECISIONS.md`; plan and queue: `research/ROADMAP.md`, `research/queue.json`.
+
+## What the shipped adapters do
+
+Today's shipped adapters are a local intent router for German office work. They understand
+requests the way people actually phrase them, in regional dialect, everyday
+speech or with typos, and turn each one into a structured action that an
+application can carry out: show today's appointments, list overdue tasks,
+create a task. They run on the user's own computer, without a cloud service and
+without a graphics card. They do not chat and do not answer questions themselves;
+they decide what is being asked and hand that decision over in a fixed format.
+This is the first step toward the goal above, not the goal itself.
 
 ## What it does
 
