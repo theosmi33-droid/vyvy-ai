@@ -1,0 +1,86 @@
+name: Model size comparison on one VM (4B base against 2B candidate)
+
+# One-time feasibility comparison inside the master order: Qwen3.5-2B (same family, Apache-2.0) against the product base Qwen3.5-4B, SAME runner VM for everything (the CPU model
+# changes between jobs). Speed apart for prefill and generation, generation at 16K depth with q8_0 KV, peak memory, request time for 3063 prompt + 120 answer tokens, and long-context recall
+# on look-alike German file records (4K, 8K, 16K tokens; strict amount and deadline). Weights: unsloth GGUF at their current pinned commit, SHA-256 checked. The 4B stays the product base until
+# the 2B passes quality (quality gate against its own F16, office tasks, recall, vision) AND shows an essential speed advantage; the office tasks run in quant-office.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      files_4b:
+        type: string
+        default: "Qwen3.5-4B-Q4_K_M.gguf,Qwen3.5-4B-Q6_K.gguf"
+      files_2b:
+        type: string
+        default: "Qwen3.5-2B-Q4_K_M.gguf,Qwen3.5-2B-Q5_K_M.gguf,Qwen3.5-2B-Q6_K.gguf,Qwen3.5-2B-Q8_0.gguf"
+      depth_models:
+        type: string
+        default: "Qwen3.5-4B-Q4_K_M.gguf,Qwen3.5-2B-Q4_K_M.gguf,Qwen3.5-2B-Q8_0.gguf"
+      needle_models:
+        type: string
+        default: "Qwen3.5-4B-Q4_K_M.gguf,Qwen3.5-2B-Q4_K_M.gguf,Qwen3.5-2B-Q8_0.gguf"
+      fork_commit:
+        type: string
+        default: "ba8becbe83fc7026ead9775f9f9696b576f64417"
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 175
+    env:
+      F4: ${{ inputs.files_4b }}
+      F2: ${{ inputs.files_2b }}
+      DEPTH: ${{ inputs.depth_models }}
+      NEEDLE: ${{ inputs.needle_models }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: PrismML-Eng/llama.cpp
+          ref: ${{ inputs.fork_commit }}
+          path: llama
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine and build
+        run: |
+          set -euo pipefail
+          for v in "$F4" "$F2" "$DEPTH" "$NEEDLE"; do [[ "$v" =~ ^[A-Za-z0-9._,-]+$ ]] || exit 2; done
+          lscpu | grep -E "Model name" | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF 2>&1 | tail -1
+          cmake --build build -j4 --target llama-bench llama-server 2>&1 | tail -1
+      - name: Weights at their current pinned commits (SHA-256 checked)
+        run: |
+          set -euo pipefail
+          for spec in "unsloth/Qwen3.5-4B-GGUF:$F4" "unsloth/Qwen3.5-2B-GGUF:$F2"; do
+            repo=${spec%%:*}; files=${spec#*:}
+            rev=$(python -c "import json,urllib.request,sys; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/'+sys.argv[1]))['sha'])" "$repo")
+            echo "$repo@$rev $files" | tee -a "$GITHUB_STEP_SUMMARY"
+            for f in ${files//,/ }; do python tools/hf_fetch_pinned.py --repo "$repo" --revision "$rev" --pattern "$f" --out model --max-bytes 6000000000 --verify-sha --workers 1 | tail -1 | cut -c1-80; done
+          done
+      - name: Speed, depth and memory
+        run: |
+          set -euo pipefail
+          models=$(for f in ${F4//,/ } ${F2//,/ }; do printf 'model/%s,' "$f"; done); models=${models%,}
+          depth=$(for f in ${DEPTH//,/ }; do printf 'model/%s,' "$f"; done); depth=${depth%,}
+          python tools/size_compare.py --bench build/bin/llama-bench --models "$models" --depth-models "$depth" --out sizes.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Long-context recall
+        run: |
+          set -uo pipefail
+          for f in ${NEEDLE//,/ }; do
+            echo "== recall $f" | tee -a "$GITHUB_STEP_SUMMARY"
+            python tools/serve_and_run.py --server build/bin/llama-server --port 8080 --log "server-$f.log" -- -m "model/$f" -c 17408 -np 1 -t 4 -ub 128 -ctk q8_0 -ctv q8_0 --jinja --no-warmup -- python tools/needle.py --url http://127.0.0.1:8080 --tokens 4000,8000,16000 --questions 6 --out "needle-$f.json" | tee -a "$GITHUB_STEP_SUMMARY" || true
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: size-compare
+          path: |
+            sizes.json
+            needle-*.json
+          retention-days: 30
+          if-no-files-found: ignore
