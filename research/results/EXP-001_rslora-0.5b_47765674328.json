@@ -1,0 +1,141 @@
+{
+ "experiment": "EXP-001",
+ "label": "rslora-0.5b",
+ "kind": "Kaggle GPU training; development-set accuracy by the route decision (transformers, the benchmark's decision; not comparable to the CPU GGUF table)",
+ "measured_at": "2026-12-07T06:41:11Z",
+ "workflow_run": "47765674328",
+ "code_commit": "5706a0c7526d394a374bd5e650c90f5765aac681",
+ "task": "T-206-lora-reference-0.5b-lane2",
+ "decision": null,
+ "speed": null,
+ "gpu_run": {
+  "kernel": "theosmi/vyvy-research-420809ab1a",
+  "wall_minutes": 545.5,
+  "base": "Qwen/Qwen2.5-0.5B-Instruct",
+  "variant": "rslora",
+  "rank": 16,
+  "lr": 0.0002,
+  "epochs": 3.0,
+  "train_sentences": 16644,
+  "val_accuracy": 0.7952,
+  "dev_n": 245,
+  "dev_sha256": "5c81acc12c2d0fc78f5777b339cb9356f8c74796d89ea1a32484abd9dd50190f",
+  "base_dev_accuracy": 0.3959,
+  "dev_accuracy": 0.6367,
+  "gain_points": 24.1,
+  "train_files": {
+   "vyvy_c2_det_v1.jsonl": "9d2c3329243a7e2eeb3d761f71d84b750d99484a21771509d7532814e17d613a",
+   "vyvy_create_boundary_v1.jsonl": "fb4dc674ba154383a195f6bb77c00dfbe2b63693692873d214e2f4c6398c552b",
+   "vyvy_foreign_text_v1.jsonl": "13351b9e01867fdcc98c9213f1d05b20a5dc6e7a2199c0c2ef5d13dae9e08a5a",
+   "vyvy_others_calendar_v1.jsonl": "fec749975bd2776129b069cdaf77d900d5374dcec9ce9e203c83199148c90b8d",
+   "vyvy_partner_af84f746d.jsonl": "b22a88e4765e319f1568e2d1e8b1edbc5b37b5a7ef30b78c89a46356213dfbad",
+   "vyvy_person_calendar_v1.jsonl": "1b0f5bd3395ba4722f8426495d05f06ae9a7b0b6fdf242d1e821cac377aa67e7",
+   "vyvy_retired_blind_v2.jsonl": "99a42c020f878aa51dbaaecd3ffde7e5a9d0037fc3d68500c3acbcd533b767a8",
+   "vyvy_synth_01ba17a81_2026-11-07-b.jsonl": "2135b45825d4162458c1d9e07a298ec81c95de8d9832bd66d9c583e7a6530a20",
+   "vyvy_synth_01ba17a81_2026-11-14.jsonl": "e17408efa1cac6dd232135b6c81ba769ef64de3292fd90597478d62608581692",
+   "vyvy_synth_01ba17a81_2026-11-21-c00.jsonl": "21d289756c84134c61aa318987e21a392c1e8f56597d2f410bfb09df40b0cce7",
+   "vyvy_synth_2e53bbfc8_real-01.jsonl": "2fcbfea160ceb79e2a107740882c4b65fd3871960fb37c6dc9bcf02e20772db7",
+   "vyvy_synth_2e53bbfc8_test-04.jsonl": "1c026fa2d9674ce6c47fcbf9559ba7cd8ec05ee9dacc74219c20a17845559c19",
+   "vyvy_synth_9c0fcc500_2026-W45.jsonl": "ec331d48e90749c083b744bda15bc7b54de33a920675749c8deca4b8e8e0427d",
+   "vyvy_synth_ef8deff16_2026-12-03-c00.jsonl": "4bd2778ccd5f88fe1ecf5b2f4d9a816c017bca6f06e8695817637e96d9453d20",
+   "vyvy_train_v1.jsonl": "b6f892fa074a14650adb349fce8e594d8aece467581b257612ed9c1f485783f4",
+   "vyvy_unknown_hard_v1.jsonl": "ac9c15c64d7e8972ce6e5ba926da061acf88ca19fafc94ab0aeedccea8c931b7",
+   "relabel_v2.json": "dc38bb5deb8cf4a76b23623dc3e5990459bc3b0183433900183aab59adcdfb4e",
+   "quarantine_c2_sets.json": "b51df52becdea7315266dc78318feebc4d5b8d9a1d3274f89cab89c122e91e42"
+  },
+  "architecture": null,
+  "parameters": null,
+  "moe": null,
+  "accounting": null,
+  "routing": null,
+  "distillation": null,
+  "telemetry": {
+   "nvidia_smi": true,
+   "devices_listed": 2,
+   "device_lines": [
+    "GPU 0: Tesla T4 (UUID: GPU-30ff01b6-6618-4028-7e73-db68f36a02ba)",
+    "GPU 1: Tesla T4 (UUID: GPU-1fc2967f-ba20-e701-31aa-80e74b666725)"
+   ],
+   "interval_s": 5.0,
+   "wall_seconds": 4655.9,
+   "ticks": 920,
+   "per_gpu": {
+    "0": {
+     "name": "Tesla T4",
+     "memory_total_mb": 15360.0,
+     "ticks": 920,
+     "util_gpu": {
+      "mean": 88.1,
+      "max": 100.0
+     },
+     "util_memory": {
+      "mean": 66.0,
+      "max": 81.0
+     },
+     "memory_used_mb": {
+      "mean": 3197.5,
+      "max": 6047.0
+     },
+     "power_w": {
+      "mean": 63.1,
+      "max": 105.4
+     },
+     "idle_share": 0.072
+    },
+    "1": {
+     "name": "Tesla T4",
+     "memory_total_mb": 15360.0,
+     "ticks": 920,
+     "util_gpu": {
+      "mean": 88.5,
+      "max": 100.0
+     },
+     "util_memory": {
+      "mean": 64.5,
+      "max": 81.0
+     },
+     "memory_used_mb": {
+      "mean": 3218.7,
+      "max": 6047.0
+     },
+     "power_w": {
+      "mean": 62.0,
+      "max": 98.2
+     },
+     "idle_share": 0.066
+    }
+   },
+   "note": "utilisation.gpu is the share of the sampling window in which a kernel ran, not the share of the peak throughput; a busy GPU is not a fast one"
+  },
+  "artifacts": {
+   "files": [
+    {
+     "path": "adapter/README.md",
+     "bytes": 5206,
+     "sha256": "42d0e4793306462ecc78650475691804993198c54c89f51becd388224322453f"
+    },
+    {
+     "path": "adapter/adapter_config.json",
+     "bytes": 937,
+     "sha256": "d02898c51295cb3c66565cbcc4e531499c0bb5a58359010d99e063b398bb042c"
+    },
+    {
+     "path": "adapter/adapter_model.safetensors",
+     "bytes": 35237104,
+     "sha256": "96edcb010e6607ad07ae25c913e0280f832c577c1967ef827b13a09fc4a92f72"
+    },
+    {
+     "path": "manifest.json",
+     "bytes": 55282,
+     "sha256": "ab0eb4ae314decde7728c54cf2cf41f89fdafc6db8b841b937b7e14adce8da40"
+    },
+    {
+     "path": "sweep.json",
+     "bytes": 53679,
+     "sha256": "5adff3c8e8ef00424b6029f4d04def9b0406eadb4ec26a49c21359947c93ab27"
+    }
+   ],
+   "log_tail": null
+  }
+ }
+}

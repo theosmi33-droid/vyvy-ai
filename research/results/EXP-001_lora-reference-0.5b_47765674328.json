@@ -1,0 +1,217 @@
+{
+ "experiment": "EXP-001",
+ "label": "lora-reference-0.5b",
+ "kind": "Kaggle GPU training; development-set accuracy by the route decision (transformers, the benchmark's decision; not comparable to the CPU GGUF table)",
+ "measured_at": "2026-12-07T06:41:10Z",
+ "workflow_run": "47765674328",
+ "code_commit": "5706a0c7526d394a374bd5e650c90f5765aac681",
+ "task": "T-206-lora-reference-0.5b",
+ "decision": null,
+ "speed": null,
+ "gpu_run": {
+  "kernel": "theosmi/vyvy-research-420809ab1a",
+  "wall_minutes": 545.5,
+  "base": "Qwen/Qwen2.5-0.5B-Instruct",
+  "variant": "lora",
+  "rank": 16,
+  "lr": 0.0002,
+  "epochs": 3.0,
+  "train_sentences": 16644,
+  "val_accuracy": 0.8222,
+  "dev_n": 245,
+  "dev_sha256": "5c81acc12c2d0fc78f5777b339cb9356f8c74796d89ea1a32484abd9dd50190f",
+  "base_dev_accuracy": 0.3959,
+  "dev_accuracy": 0.6735,
+  "gain_points": 27.8,
+  "train_files": {
+   "vyvy_c2_det_v1.jsonl": "9d2c3329243a7e2eeb3d761f71d84b750d99484a21771509d7532814e17d613a",
+   "vyvy_create_boundary_v1.jsonl": "fb4dc674ba154383a195f6bb77c00dfbe2b63693692873d214e2f4c6398c552b",
+   "vyvy_foreign_text_v1.jsonl": "13351b9e01867fdcc98c9213f1d05b20a5dc6e7a2199c0c2ef5d13dae9e08a5a",
+   "vyvy_others_calendar_v1.jsonl": "fec749975bd2776129b069cdaf77d900d5374dcec9ce9e203c83199148c90b8d",
+   "vyvy_partner_af84f746d.jsonl": "b22a88e4765e319f1568e2d1e8b1edbc5b37b5a7ef30b78c89a46356213dfbad",
+   "vyvy_person_calendar_v1.jsonl": "1b0f5bd3395ba4722f8426495d05f06ae9a7b0b6fdf242d1e821cac377aa67e7",
+   "vyvy_retired_blind_v2.jsonl": "99a42c020f878aa51dbaaecd3ffde7e5a9d0037fc3d68500c3acbcd533b767a8",
+   "vyvy_synth_01ba17a81_2026-11-07-b.jsonl": "2135b45825d4162458c1d9e07a298ec81c95de8d9832bd66d9c583e7a6530a20",
+   "vyvy_synth_01ba17a81_2026-11-14.jsonl": "e17408efa1cac6dd232135b6c81ba769ef64de3292fd90597478d62608581692",
+   "vyvy_synth_01ba17a81_2026-11-21-c00.jsonl": "21d289756c84134c61aa318987e21a392c1e8f56597d2f410bfb09df40b0cce7",
+   "vyvy_synth_2e53bbfc8_real-01.jsonl": "2fcbfea160ceb79e2a107740882c4b65fd3871960fb37c6dc9bcf02e20772db7",
+   "vyvy_synth_2e53bbfc8_test-04.jsonl": "1c026fa2d9674ce6c47fcbf9559ba7cd8ec05ee9dacc74219c20a17845559c19",
+   "vyvy_synth_9c0fcc500_2026-W45.jsonl": "ec331d48e90749c083b744bda15bc7b54de33a920675749c8deca4b8e8e0427d",
+   "vyvy_synth_ef8deff16_2026-12-03-c00.jsonl": "4bd2778ccd5f88fe1ecf5b2f4d9a816c017bca6f06e8695817637e96d9453d20",
+   "vyvy_train_v1.jsonl": "b6f892fa074a14650adb349fce8e594d8aece467581b257612ed9c1f485783f4",
+   "vyvy_unknown_hard_v1.jsonl": "ac9c15c64d7e8972ce6e5ba926da061acf88ca19fafc94ab0aeedccea8c931b7",
+   "relabel_v2.json": "dc38bb5deb8cf4a76b23623dc3e5990459bc3b0183433900183aab59adcdfb4e",
+   "quarantine_c2_sets.json": "b51df52becdea7315266dc78318feebc4d5b8d9a1d3274f89cab89c122e91e42"
+  },
+  "architecture": null,
+  "parameters": null,
+  "moe": null,
+  "accounting": null,
+  "routing": null,
+  "distillation": null,
+  "telemetry": {
+   "nvidia_smi": true,
+   "devices_listed": 2,
+   "device_lines": [
+    "GPU 0: Tesla T4 (UUID: GPU-30ff01b6-6618-4028-7e73-db68f36a02ba)",
+    "GPU 1: Tesla T4 (UUID: GPU-1fc2967f-ba20-e701-31aa-80e74b666725)"
+   ],
+   "interval_s": 5.0,
+   "wall_seconds": 4655.9,
+   "ticks": 920,
+   "per_gpu": {
+    "0": {
+     "name": "Tesla T4",
+     "memory_total_mb": 15360.0,
+     "ticks": 920,
+     "util_gpu": {
+      "mean": 88.1,
+      "max": 100.0
+     },
+     "util_memory": {
+      "mean": 66.0,
+      "max": 81.0
+     },
+     "memory_used_mb": {
+      "mean": 3197.5,
+      "max": 6047.0
+     },
+     "power_w": {
+      "mean": 63.1,
+      "max": 105.4
+     },
+     "idle_share": 0.072
+    },
+    "1": {
+     "name": "Tesla T4",
+     "memory_total_mb": 15360.0,
+     "ticks": 920,
+     "util_gpu": {
+      "mean": 88.5,
+      "max": 100.0
+     },
+     "util_memory": {
+      "mean": 64.5,
+      "max": 81.0
+     },
+     "memory_used_mb": {
+      "mean": 3218.7,
+      "max": 6047.0
+     },
+     "power_w": {
+      "mean": 62.0,
+      "max": 98.2
+     },
+     "idle_share": 0.066
+    }
+   },
+   "note": "utilisation.gpu is the share of the sampling window in which a kernel ran, not the share of the peak throughput; a busy GPU is not a fast one"
+  },
+  "artifacts": {
+   "files": [
+    {
+     "path": "adapter/README.md",
+     "bytes": 5206,
+     "sha256": "42d0e4793306462ecc78650475691804993198c54c89f51becd388224322453f"
+    },
+    {
+     "path": "adapter/adapter_config.json",
+     "bytes": 938,
+     "sha256": "e4a73046b30623c580b3d405f65ec19f9d56177869c0e365acfed0632840c1ca"
+    },
+    {
+     "path": "adapter/adapter_model.safetensors",
+     "bytes": 35237104,
+     "sha256": "6847d81eaf28e8aa812f14cf9c1d435c62c48c24ee1cb70f8c2b58e8a6e5524d"
+    },
+    {
+     "path": "lane2/adapter/README.md",
+     "bytes": 5206,
+     "sha256": "42d0e4793306462ecc78650475691804993198c54c89f51becd388224322453f"
+    },
+    {
+     "path": "lane2/adapter/adapter_config.json",
+     "bytes": 937,
+     "sha256": "d02898c51295cb3c66565cbcc4e531499c0bb5a58359010d99e063b398bb042c"
+    },
+    {
+     "path": "lane2/adapter/adapter_model.safetensors",
+     "bytes": 35237104,
+     "sha256": "96edcb010e6607ad07ae25c913e0280f832c577c1967ef827b13a09fc4a92f72"
+    },
+    {
+     "path": "lane2/manifest.json",
+     "bytes": 55282,
+     "sha256": "ab0eb4ae314decde7728c54cf2cf41f89fdafc6db8b841b937b7e14adce8da40"
+    },
+    {
+     "path": "lane2/sweep.json",
+     "bytes": 53679,
+     "sha256": "5adff3c8e8ef00424b6029f4d04def9b0406eadb4ec26a49c21359947c93ab27"
+    },
+    {
+     "path": "lanes.txt",
+     "bytes": 25,
+     "sha256": "140497d0ebacbbcabb97be5e2d6d77549320672c5e92917d3ce95bc80ebc4d90"
+    },
+    {
+     "path": "manifest.json",
+     "bytes": 48016,
+     "sha256": "f11517cf322f42440613396e6c49f910c18b803ca5905157557d5756d5a1134d"
+    },
+    {
+     "path": "sweep.json",
+     "bytes": 46196,
+     "sha256": "1c07b8c1814cc3ffa858012ee2faaff2c65078fa9401ecd7aa57d0f141aebd19"
+    },
+    {
+     "path": "telemetry.json",
+     "bytes": 1138,
+     "sha256": "76b16a471a76a9f51f0562c8d18f6165cd6cf4fbe916071e66ef8e1ad2e4386a"
+    }
+   ],
+   "log_tail": [
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206357289,\"data\":\"   \\\"text\\\": \\\"Kannst mir grad mal sag'n, wie hoch de Preis f\\\\u00fcr ne neue Lichtlampe bei Siemens in Traunreut is?\\\",\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206361516,\"data\":\"   \\\"expected\\\": \\\"web_search\\\",\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206365266,\"data\":\"   \\\"got\\\": \\\"unknown\\\"\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206368838,\"data\":\"  }\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206372227,\"data\":\" ],\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206375528,\"data\":\" \\\"sweep\\\": [\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.20637906,\"data\":\"  {\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206382388,\"data\":\"   \\\"rank\\\": 16,\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206396326,\"data\":\"   \\\"lr\\\": 0.0002,\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206399277,\"data\":\"   \\\"seed\\\": 0,\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206402429,\"data\":\"   \\\"phase\\\": \\\"grid\\\",\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206405608,\"data\":\"   \\\"minutes\\\": 72.8,\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206408926,\"data\":\"   \\\"val_accuracy\\\": 0.7952,\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206412066,\"data\":\"   \\\"eval_loss\\\": 0.05981,\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206415179,\"data\":\"   \\\"stopped_at_time\\\": true\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206418685,\"data\":\"  }\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206421723,\"data\":\" ],\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.20642466,\"data\":\" \\\"time_budget_min\\\": 60.0,\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206427822,\"data\":\" \\\"stop_after_min\\\": 60.0,\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206430798,\"data\":\" \\\"shard\\\": \\\"0/1\\\",\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206434267,\"data\":\" \\\"target_confidence\\\": 0.9,\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206437537,\"data\":\" \\\"holdout_lock\\\": \\\"passed\\\",\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206440711,\"data\":\" \\\"variant\\\": \\\"rslora\\\",\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206443664,\"data\":\" \\\"dev_eval\\\": {\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206453377,\"data\":\"  \\\"n\\\": 245,\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206456606,\"data\":\"  \\\"sha256\\\": \\\"5c81acc12c2d0fc78f5777b339cb9356f8c74796d89ea1a32484abd9dd50190f\\\",\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206459852,\"data\":\"  \\\"base_accuracy\\\": 0.3959,\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206462903,\"data\":\"  \\\"trained_accuracy\\\": 0.6367,\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206466103,\"data\":\"  \\\"note\\\": \\\"route decision as the benchmark, base model on the same questions; not used to choose the config\\\"\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206469586,\"data\":\" }\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.206472631,\"data\":\"}\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4681.484532176,\"data\":\"\\n\"}",
+    ",{\"stream_name\":\"stdout\",\"time\":4684.02009017,\"data\":\"lane exit codes: {'lane1': 0, 'lane2': 0}\\n\"}",
+    ",{\"stream_name\":\"stderr\",\"time\":4686.432601586,\"data\":\"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\\\|'\\n\"}",
+    ",{\"stream_name\":\"stderr\",\"time\":4686.432646994,\"data\":\"  cells[i][c] = re.sub('\\\\\\\\\\\\\\\\\\\\|', '|', cell)\\n\"}",
+    ",{\"stream_name\":\"stderr\",\"time\":4686.839142649,\"data\":\"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\\\_'\\n\"}",
+    ",{\"stream_name\":\"stderr\",\"time\":4686.839173472,\"data\":\"  text = re.sub(r'_', '\\\\_', text) # Escape underscores in display text\\n\"}",
+    ",{\"stream_name\":\"stderr\",\"time\":4687.770190961,\"data\":\"[NbConvertApp] Converting notebook __script__.ipynb to html\\n\"}",
+    ",{\"stream_name\":\"stderr\",\"time\":4688.314460312,\"data\":\"[NbConvertApp] Writing 291000 bytes to __results__.html\\n\"}",
+    "]"
+   ]
+  }
+ }
+}
