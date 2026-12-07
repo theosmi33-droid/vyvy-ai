@@ -20,10 +20,10 @@ on:
       fork_commit:
         type: string
         default: "ba8becbe83fc7026ead9775f9f9696b576f64417"
-      only:
-        description: "variant names to run (space separated) or all"
+      variants:
+        description: "JSON list of variants (name, file, threads, flags); default: the six measured so far"
         type: string
-        default: "all"
+        default: '[{"name":"edge_ref","file":"qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf","threads":"4","flags":"--no-repack -ctk q4_0 -ctv q4_0 -ub 128 --cache-ram 256 --ctx-checkpoints 4"},{"name":"edge_repack","file":"qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf","threads":"4","flags":"-ctk q4_0 -ctv q4_0 -ub 128 --cache-ram 256 --ctx-checkpoints 4"},{"name":"edge_t2","file":"qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf","threads":"2","flags":"--no-repack -ctk q4_0 -ctv q4_0 -ub 128 --cache-ram 256 --ctx-checkpoints 4"},{"name":"q6_ref","file":"qwen3.5-4b-Q6_K-imatrix-de.gguf","threads":"4","flags":""},{"name":"edge_np1","file":"qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf","threads":"4","flags":"--no-repack -ctk q4_0 -ctv q4_0 -ub 128 --cache-ram 256 --ctx-checkpoints 4 -np 1"},{"name":"q6_np1","file":"qwen3.5-4b-Q6_K-imatrix-de.gguf","threads":"4","flags":"-np 1"}]'
 
 permissions:
   contents: read
@@ -31,19 +31,12 @@ permissions:
 
 jobs:
   perf:
-    if: ${{ inputs.only == 'all' || contains(inputs.only, matrix.name) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {name: edge_ref, file: "qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf", threads: "4", flags: "--no-repack -ctk q4_0 -ctv q4_0 -ub 128 --cache-ram 256 --ctx-checkpoints 4"}
-          - {name: edge_repack, file: "qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf", threads: "4", flags: "-ctk q4_0 -ctv q4_0 -ub 128 --cache-ram 256 --ctx-checkpoints 4"}
-          - {name: edge_t2, file: "qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf", threads: "2", flags: "--no-repack -ctk q4_0 -ctv q4_0 -ub 128 --cache-ram 256 --ctx-checkpoints 4"}
-          - {name: q6_ref, file: "qwen3.5-4b-Q6_K-imatrix-de.gguf", threads: "4", flags: ""}
-          - {name: edge_np1, file: "qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf", threads: "4", flags: "--no-repack -ctk q4_0 -ctv q4_0 -ub 128 --cache-ram 256 --ctx-checkpoints 4 -np 1"}
-          - {name: q6_np1, file: "qwen3.5-4b-Q6_K-imatrix-de.gguf", threads: "4", flags: "-np 1"}
+        include: ${{ fromJSON(inputs.variants) }}
     env:
       FILE: ${{ matrix.file }}
       FLAGS: ${{ matrix.flags }}
