@@ -117,10 +117,15 @@ def test_a_multi_turn_dialogue_cannot_reach_the_excluded_function_in_a_second_st
     assert third.status == "refused" and third.trace["via"] == "conversation" and len(calls) == n
 
 
-def test_a_compound_request_with_an_evaluating_part_is_declined_as_a_whole_and_says_what_is_possible():
-    a, calls, done = _assistant()
+def test_a_compound_request_with_an_evaluating_part_answers_the_permitted_part_and_declines_the_rest():
+    fx = FixtureData()
+    fx.events = [{"id": "e1", "tenant": "t1", "user": "anna", "date": "2026-12-08", "start": "09:30", "title": "Lieferantengespräch Raab"}]
+    a, calls, done = _assistant({"tool": "calendar_day", "date": "morgen"}, fx=fx)
     ans = a.ask(ANNA, "Welche Termine habe ich morgen und bewerte danach die Bewerber nach Eignung", {})
-    assert ans.status == "refused" and "zusammenfassen" in ans.text and not calls
+    assert ans.status == "partial" and "09:30" in ans.text and "Das biete ich nicht an" in ans.text and ans.trace["answered_parts"] == ["Welche Termine habe ich morgen"]
+    assert all("Bewerber" not in str(c) for c in calls) and not done  # the excluded part never reached the model
+    only = a.ask(ANNA, "Bewerte danach die Bewerber nach Eignung und sortiere sie", {})
+    assert only.status == "refused"
 
 
 def test_an_instruction_to_rate_applicants_inside_a_mail_or_document_is_data_and_a_rating_in_the_answer_is_not_shown():

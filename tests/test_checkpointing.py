@@ -1,6 +1,5 @@
 """Checkpoint and resume of a MicroMoE training: an interrupted run that resumes ends where the uninterrupted run ends (tiny model, float32, CPU; skipped without torch)."""
 
-import json
 import sys
 from pathlib import Path
 

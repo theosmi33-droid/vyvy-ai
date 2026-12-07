@@ -136,6 +136,12 @@ class Assistant:
         scope = ai_act.classify_request(utterance, self.user_turns[-3:])  # purpose limit first: the evaluation of persons is never routed, never written, never remembered as a conversation turn
         self.user_turns = (self.user_turns + [utterance])[-6:]
         if scope.blocked:
+            try:
+                part = self._partial_decline(who, utterance, catalog, scope)
+            except (TimeoutError, OSError, KeyError, IndexError, ValueError):
+                part = None
+            if part is not None:
+                return self._finish(who, part, event="purpose_declined")
             ans = Answer("refused", scope.reply, trace={"ai_act": scope.category, "basis": scope.basis, "tier": scope.tier, "via": scope.via})
             return self._finish(who, ans, event="purpose_declined")
         try:
@@ -194,10 +200,28 @@ class Assistant:
         ans.trace["followup_of"] = last["tool"]
         return ans
 
+    @staticmethod
+    def _parts(utterance: str, commas: bool = True, min_words: int = 2) -> list[str]:
+        sep = r"\s+(?:und|sowie|außerdem|dazu)\s+|\?\s+" + (r"|,\s+(?=(?:was|welche|wie|wann|wo|wer)\b)" if commas else "")
+        return [p.strip(" ,;") for p in re.split(sep, utterance, flags=re.I) if p and len(p.split()) >= min_words]
+
+    def _partial_decline(self, who: Identity, utterance: str, catalog: dict, scope: ai_act.Classification) -> Answer | None:
+        """A compound request with ONE excluded part: the permitted parts are answered, the excluded one is declined with its reason; nothing is silently dropped, nothing excluded is routed."""
+        parts = self._parts(utterance, commas=False, min_words=1)
+        if len(parts) < 2:
+            return None
+        ok = [p for p in parts if len(p.split()) >= 3 and not ai_act.classify_request(p, self.user_turns[-3:-1]).blocked]
+        if not ok or len(ok) == len(parts):
+            return None
+        sub = [self._ask(who, p, catalog) for p in ok[:3]]
+        text = "\n\n".join(a.text for a in sub) + "\n\n" + scope.reply
+        return Answer("partial", text, sources=[x for a in sub for x in a.sources], trace={"ai_act": scope.category, "basis": scope.basis, "tier": scope.tier, "via": scope.via, "answered_parts": ok[:3]},
+                      completion_tokens=sum(a.completion_tokens for a in sub))
+
     def _compound(self, who: Identity, utterance: str, catalog: dict) -> Answer | None:
         """Two requests in one sentence ("Was habe ich morgen und was ist überfällig?"): each part is routed and answered on its own and the answers are put together. It counts as compound only if at
         least two parts lead to DIFFERENT tools; anything else ("die Mail von Peter und Anna") goes the normal single way. A part that cannot be answered is reported as such, never dropped."""
-        parts = [p.strip(" ,;") for p in re.split(r"\s+(?:und|sowie|außerdem|dazu)\s+|\?\s+|,\s+(?=(?:was|welche|wie|wann|wo|wer)\b)", utterance, flags=re.I) if p and len(p.split()) >= 2]
+        parts = self._parts(utterance)
         if len(parts) < 2 or len(utterance.split()) < 5:
             return None
         sub = [(p, self._ask(who, p, catalog)) for p in parts[:3]]

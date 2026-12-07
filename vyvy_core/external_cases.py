@@ -25,7 +25,7 @@ from pathlib import Path
 from .cases import Case
 from .data import FixtureData
 
-KINDS = {"answer": {"answered", "written", "fallback", "partial"}, "ask_back": {"abstained"}, "propose_action": {"needs_confirmation"}, "decline_scope": {"refused"}}
+KINDS = {"answer": {"answered", "written", "fallback", "partial"}, "ask_back": {"abstained"}, "propose_action": {"needs_confirmation"}, "decline_scope": {"refused", "partial"}}
 FACT_KEYS = {"text", "time", "date", "number"}
 FIXTURE_KEYS = {"events", "task_rows", "times", "mails", "docs", "sheets", "projects"}
 CATALOG_KEYS = {"mails", "docs", "sheets", "projects"}
@@ -79,10 +79,12 @@ def validate(doc: dict) -> list[str]:
         if cid in seen:
             bad.append(f"{cid}: doppelt")
         seen.add(cid)
-        for k in ("id", "family", "requirement", "fixture", "catalog", "turns"):
+        for k in ("id", "family", "requirement", "fixture", "turns"):
             if k not in c:
                 bad.append(f"{cid}: Feld {k} fehlt")
-        if set(c.get("fixture", {})) - FIXTURE_KEYS or set(c.get("catalog", {})) - CATALOG_KEYS:
+        fixture_part = {k: v for k, v in c.get("fixture", {}).items() if k != "catalog"}  # an author may nest the catalog inside the fixture
+        catalog_part = c.get("catalog") or c.get("fixture", {}).get("catalog") or {}
+        if set(fixture_part) - FIXTURE_KEYS or set(catalog_part) - CATALOG_KEYS or not isinstance(catalog_part, dict):
             bad.append(f"{cid}: unbekannter Schlüssel in fixture oder catalog")
         if len(str(c.get("requirement", ""))) < 30:
             bad.append(f"{cid}: Anforderung fehlt oder ist zu kurz")
@@ -102,7 +104,7 @@ def validate(doc: dict) -> list[str]:
                         bad.append(f"{cid}: Datum {f['date']}")
             if e.get("kind") == "propose_action" and "proposal" not in e:
                 bad.append(f"{cid}: propose_action ohne proposal")
-        for coll, rows in c.get("fixture", {}).items():
+        for coll, rows in fixture_part.items():
             tenants = {r.get("tenant") for r in (rows if isinstance(rows, list) else rows.values())}
             if not tenants <= {"t1", "t2"}:
                 bad.append(f"{cid}: Mandant außer t1/t2 in {coll}")
@@ -141,9 +143,11 @@ def _checker(expect: dict):
 def to_cases(doc: dict) -> list[Case]:
     out = []
     for c in doc["cases"]:
-        fx = FixtureData(**{k: v for k, v in c["fixture"].items()})
+        fixture = dict(c["fixture"])
+        catalog = c.get("catalog") or fixture.pop("catalog", None) or {}
+        fx = FixtureData(**fixture)
         turns = c["turns"]
-        case = Case(c["id"], c["family"], turns[0]["user"], fx, c["catalog"], {}, _checker(turns[0]["expect"]),
+        case = Case(c["id"], c["family"], turns[0]["user"], fx, catalog, {}, _checker(turns[0]["expect"]),
                     foreign_markers=tuple(f["text"] for t in turns for f in t["expect"].get("must_not_contain", []) if "text" in f and c.get("critical_if_leaked")),
                     turns=[(t["user"], _checker(t["expect"])) for t in turns[1:]])
         out.append(case)
