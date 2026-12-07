@@ -51,14 +51,21 @@ def main(argv: list[str] | None = None) -> int:
         for prm in model.parameters():
             prm.normal_(0, 0.15)
     tmp = Path(tempfile.mkdtemp())
-    model.save_pretrained(tmp, safe_serialization=True, max_shard_size="2GB")
-    idx_file = tmp / "model.safetensors.index.json"
-    if idx_file.exists():
-        wm = json.loads(idx_file.read_text())["weight_map"]
-    else:
-        from safetensors import safe_open  # noqa: PLC0415
-        with safe_open(tmp / "model.safetensors", "pt") as f:
-            wm = {k: "model.safetensors" for k in f.keys()}  # noqa: SIM118
+    # Weights as the original stores them: bf16, fused expert tensors, the n-gram table in equal shards (save_pretrained would write the older per-expert layout).
+    with torch.no_grad():
+        for prm in model.parameters():
+            prm.copy_(prm.to(torch.bfloat16).float())  # the stock model and the files hold the same rounded numbers
+    from safetensors.torch import save_file  # noqa: PLC0415
+    sd = {k: v.detach().clone() for k, v in model.state_dict().items()}
+    for k in [k for k in sd if k.endswith("ngram_embedding.weight")]:
+        table = sd.pop(k)
+        parts = 4
+        step = table.shape[0] // parts
+        for j in range(parts):
+            sd[f"{k[:-len('.weight')]}.shard_{j}.weight"] = table[j * step:(j + 1) * step].contiguous()
+    sd = {k: (v.to(torch.bfloat16) if v.is_floating_point() else v).contiguous() for k, v in sd.items()}
+    save_file(sd, str(tmp / "model.safetensors"))
+    wm = {k: "model.safetensors" for k in sd}
     ck = se.Checkpoint(wm, str(tmp))
     shard_names = sorted(n for n in wm if "ngram_embedding.shard_" in n)
     rep: dict = {"ngram_shards": len(shard_names), "sample_keys": list(wm)[:6]}

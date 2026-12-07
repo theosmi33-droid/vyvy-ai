@@ -62,7 +62,9 @@ jobs:
             --pattern 'tokenizer-compat/*' --out orig --max-bytes 60000000
 
       - name: Self-test on a tiny random model (streamed forward == stock forward)
-        run: python research/qwen4/stream_selftest.py --config orig --out selftest.json | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          set -euo pipefail
+          python research/qwen4/stream_selftest.py --config orig --out selftest.json | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: German texts (Wikipedia, CC BY-SA), calibration and evaluation disjoint
         if: ${{ inputs.mode == 'full' }}
