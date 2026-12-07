@@ -144,3 +144,13 @@ def test_report_lists_tickets_and_scores(tmp_path):
     tr.report(rows, {"x#1": {"issue": 5, "title": "T", "status": "offen"}}, out)
     text = out.read_text(encoding="utf-8")
     assert "Vyvy-Ticket 5" in text and "a/b#9" in text
+
+
+def test_a_find_inherits_the_status_of_its_error_class_and_a_tool_or_cache_find_without_one_is_a_candidate():
+    item = {"title": "tool_choice=required lets text through before the call", "body": "", "labels": []}
+    kb = {"classes": [{"id": "FC-003", "status": "Nicht anwendbar"}]}
+    fc = tr.failure_class(item, kb)
+    assert fc["classes"] == ["FC-003"] and fc["known_status"] == {"FC-003": "Nicht anwendbar"} and not fc["new_class_candidate"]
+    other = tr.failure_class({"title": "Stale index returned after the document was deleted", "body": "stale index", "labels": []}, kb)
+    assert other["classes"] == [] and other["new_class_candidate"]
+    assert tr.failure_class({"title": "Faster AVX2 kernel", "body": "", "labels": []}, kb) == {"classes": [], "known_status": {}, "new_class_candidate": False}

@@ -6,7 +6,7 @@
  "runtime": {"repo": "PrismML-Eng/llama.cpp", "commit": "ba8becbe83fc7026ead9775f9f9696b576f64417", "build": "CPU, ladbare Varianten (GGML_CPU_ALL_VARIANTS + GGML_BACKEND_DL) für die Auslieferung; die Abnahme lief mit AVX2-Bau (gemessen gleichwertig)"},
  "weights_source": {"run": 47809499637, "artifact": "quant-ggufs", "original": "Qwen/Qwen3.5-4B", "original_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a", "recipe": "eigene Umwandlung, deutsche Importance-Matrix (research/DECISIONS.md)"},
  "common_flags": ["--jinja", "-c 4096 (Abnahme), Kontextziel je Klasse laut Profil"],
- "forbidden": ["--ctx-checkpoints 0 (tests/test_runtime_flags.py)", "spekulative Dekodierung", "Diarisierung, whisper-server"],
+ "forbidden": ["Kontext-Prüfpunkte abschalten (tests/test_runtime_flags.py)", "spekulative Dekodierung", "Diarisierung, whisper-server"],
  "classes": {
   "professional-8gb": {"model": "qwen3.5-4b-Q6_K-imatrix-de.gguf", "sha256": "07d2237bada7b176775cd52f3debf1496d89ba1065825fdf4b1a784135f501b8", "gate": "safe", "server_flags": ""},
   "edge-4gb": {"model": "qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf", "sha256": "428acc6868deafac46d87538e9bbc0fb16c4c82a458df93335855bd90fff6951", "gate": "usable", "server_flags": "--no-repack -ctk q4_0 -ctv q4_0 -ub 128 --cache-ram 256 --ctx-checkpoints 4",

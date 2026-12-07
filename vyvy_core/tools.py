@@ -138,11 +138,17 @@ def _fold(s: str) -> str:
     return s.lower().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
 
 
+def _stem(word: str) -> str:
+    """Search stem of a query word: short words by their first six letters (inflection), long compounds almost whole, so that "Schadensersatzpauschale" does not find "Schadensfall"."""
+    w = _fold(word)
+    return w[:6] if len(w) < 8 else w[:len(w) - 2]
+
+
 def pdf_find(who: Identity, data: PartnerData, today: dt.date, doc_id: str | None = None, query: str | None = None, **_) -> ToolResult:
     pages = data.document_pages(who, doc_id or "")
     if pages is None:
         return ToolResult(ok=False, abstain="Dieses Dokument finde ich nicht oder darf es nicht öffnen.")
-    words = [_fold(w)[:6] for w in re.findall(r"\w{4,}", (query or "").lower())]
+    words = [_stem(w) for w in re.findall(r"\w{4,}", (query or "").lower())]
     hits = []
     for n, page in enumerate(pages, 1):
         for sent in re.split(r"(?<=[.!?])\s+", page):
@@ -212,10 +218,51 @@ def _dm(day: int, month: int, year: str | None, today: dt.date) -> dt.date | Non
         return None
 
 
+_DAYWORD = r"(?:heute|übermorgen|uebermorgen|morgen|gestern|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|(?:nächsten?|naechsten?|übernächsten?|kommenden?)\s+\w+|in\s+\w+\s+tagen|\d{1,2}\.\d{1,2}\.(?:\d{2,4})?)"
+_CORRECTION = re.compile(r"(?:\bach\s+nein\b|\bnein\b|\bne\b|\bsorry\b|\bpardon\b|\bich\s+meinte?\b|\bmeinte\s+ich\b|\bich\s+meine\b|\bkorrektur\b|\bbesser\b|\boder\s+doch\b|\blieber\b|\bdoch\b)", re.I)
+_NOT_BUT = [re.compile(rf"\bnicht\s+(?:am\s+|für\s+|den\s+)?{_DAYWORD}[^,.;?!]{{0,12}}[,;]?\s*(?:sondern|dafür|stattdessen)\b", re.I),  # "nicht morgen, sondern übermorgen"
+            re.compile(rf"{_DAYWORD}\s+nicht[,;]?\s*(?:sondern|dafür|stattdessen)\b", re.I)]  # "morgen nicht, sondern übermorgen"
+_NOT_DAY = re.compile(rf"\bnicht\s+(?:am\s+|für\s+|den\s+|auf\s+)?{_DAYWORD}", re.I)  # "Dienstag nicht Montag"
+
+
+_REQUESTY = re.compile(r"\b(?:zeig\w*|sag\w*|nenn\w*|gib\w*|such\w*|list\w*|bitte|kannst|könntest|koenntest|brauch\w*|will|möchte|moechte|erinner\w*|mach\w*|schreib\w*|fass\w*)\b", re.I)
+_STATEMENT = re.compile(r"\b(?:war|waren|hatte|hatten|lief|gab|ging|bin|ist\s+(?:eh|ja|schon|wieder|echt)|sind\s+(?:eh|ja|schon|wieder))\b", re.I)
+
+
+def _drop_remarks(text: str) -> str:
+    """"Gestern war Chaos. Was steht morgen an?": a statement about a day (past or state verb, no request, no question mark) is a remark, not a day asked for. Dropped only when another sentence names a day."""
+    parts = re.split(r"(?<=[.!?])\s+", text.strip())
+    if len(parts) < 2:
+        return text
+    keep = [p for p in parts if not (re.search(_DAYWORD, p, re.I) and not p.rstrip().endswith("?") and _STATEMENT.search(p) and not _REQUESTY.search(p))]
+    return " ".join(keep) if keep and any(re.search(_DAYWORD, p, re.I) for p in keep) else text
+
+
+def denies_a_day(note: str) -> bool:
+    """The person only said which day NOT to show ("Termine nicht morgen"): nothing to read, the day is asked."""
+    return bool(_NOT_DAY.search(note))
+
+
+def retract(note: str) -> str:
+    """What the person took back is not asked for: "nicht morgen, sondern übermorgen" and "Dienstag, nein, Mittwoch" name ONE day. The text is cut, never reinterpreted; a day that is only denied
+    leaves no day, so the person is asked which day is meant."""
+    text = _drop_remarks(note)
+    for rx in _NOT_BUT:
+        text = rx.sub(" ", text)
+    marks = list(_CORRECTION.finditer(text))
+    for m in reversed(marks):  # the last correction counts: what stands before it and names a day is replaced by what stands after it
+        before, after = text[:m.start()], text[m.end():]
+        if re.search(_DAYWORD, before, re.I) and re.search(_DAYWORD, after, re.I):
+            text = after
+            break
+    return _NOT_DAY.sub(" ", text)  # a day that was only denied ("nicht morgen") leaves no day: the question about the day is asked, the denied day is not shown
+
+
 def date_cues(note: str, today: dt.date) -> list[dt.date]:
     """Dates the TEXT itself names: today/tomorrow, weekdays ("nächsten Dienstag", "übernächsten Freitag"), "in drei Tagen", "am 9.12.", "9. Dezember", written dates. The code reads them; the model's own
     arithmetic is never trusted. Each human form is cut out after it was read, so that "übernächsten Freitag" does not also count as "Freitag"."""
     out: list[dt.date] = []
+    note = retract(note)
     text = note
     for rx, resolve in _HUMAN_DATES:
         for m in rx.finditer(text):

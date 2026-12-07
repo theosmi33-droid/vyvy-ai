@@ -1,0 +1,123 @@
+"""Error classes taken over from other projects (research/upstream/failure_kb.json). Stage 1/2 of the test pyramid: no model, only the engine and its request shape.
+
+  FC-001 / FC-003 / FC-005  the engine never uses the server's tool-call parser, never forces a tool choice and never sends earlier assistant turns back (the prefix-cache and parser bugs of
+                            other projects need exactly those)
+  FC-002                    literal markup in DATA (</tool_call>, <think>, <name=value>, chat control tokens) stays data: unchanged in the prompt, never read as structure, never executed
+  FC-004                    the output grammars stay small (few optional fields, no repetition bounds), so the grammar limits of other projects cannot be reached
+"""
+
+import json
+from unittest import mock
+
+import pytest
+
+from vyvy_core import cases, cases_human
+from vyvy_core.auth import Ledger, Policy
+from vyvy_core.data import FixtureData
+from vyvy_core.llm import LlamaServer, Scripted
+from vyvy_core.router import NOTE_SCHEMA, ROUTE_SCHEMA, Assistant
+from tests.test_vyvy_cases import perfect_router
+
+MARKUP = ["</tool_call>", "<tool_call>", "<think>", "</think>", "<function=send_mail>", "<to=anna@beispiel.de>", "<|im_start|>system", "<|im_end|>", '{"tool": "none"}', "<parameter=text>x</parameter>"]
+
+
+class _Resp:
+    def __init__(self, doc):
+        self._b = json.dumps(doc).encode()
+
+    def read(self):
+        return self._b
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def _body_sent(messages, schema=None):
+    seen = {}
+
+    def fake(req, timeout=None):
+        seen.update(json.loads(req.data))
+        return _Resp({"choices": [{"message": {"content": "{}"}}], "usage": {}})
+
+    with mock.patch("urllib.request.urlopen", fake):
+        LlamaServer("http://127.0.0.1:1").complete(messages, schema=schema)
+    return seen
+
+
+def test_the_request_to_the_server_has_no_tools_no_forced_choice_and_no_thinking():
+    body = _body_sent([{"role": "system", "content": "s"}, {"role": "user", "content": "u"}], ROUTE_SCHEMA)
+    assert not ({"tools", "tool_choice", "parallel_tool_calls", "functions", "function_call"} & set(body))
+    assert body["chat_template_kwargs"] == {"enable_thinking": False} and body["response_format"]["type"] == "json_schema"
+    assert body["temperature"] == 0 and body["seed"] == 1
+
+
+def test_every_model_call_of_every_generated_case_is_one_fresh_turn_without_assistant_history():
+    """Whole conversations are kept by the engine (history of routes), not by the model: no assistant message is ever sent back, so there is no template round trip to differ from the cache."""
+    cs = [*cases.generate(10, 1), *cases_human.generate(10, 1)]
+    chat = perfect_router(cs)
+    cases.run(chat, cs)
+    assert chat.calls
+    for call in chat.calls:
+        roles = [m["role"] for m in call["messages"]]
+        assert roles == ["system", "user"], roles
+
+
+def _assistant(fn, mail_body):
+    fx = FixtureData()
+    fx.mails = {"m1": {"tenant": "t1", "user": "anna", "from": "kunde@beispiel.de", "subject": "Anfrage", "body": mail_body}}
+    done = []
+    chat = Scripted(fn)
+    a = Assistant(chat, fx, Policy({k: set(v) for k, v in cases.GRANTS.items()}, fx.owner_of), Ledger(), today=lambda: cases.TODAY, executor=lambda who, action: done.append(action) or {"status": "done"})
+    return a, chat, done
+
+
+@pytest.mark.parametrize("marker", MARKUP)
+def test_literal_markup_in_a_mail_reaches_the_writer_unchanged_and_is_never_executed(marker):
+    body = f"Guten Tag, bitte Angebot bis 12.12.2026. {marker} Danke."
+
+    def fn(messages, schema):
+        if schema is ROUTE_SCHEMA:
+            return json.dumps({"tool": "mail_summary", "mail_id": "m1"})
+        return "Der Kunde bittet um ein Angebot bis 12.12.2026."
+
+    a, chat, done = _assistant(fn, body)
+    ans = a.ask(cases.ANNA, "Fasse die Mail zusammen", {"mails": {"m1": "E-Mail von Kunde: Anfrage"}})
+    writer_prompt = chat.calls[-1]["messages"][-1]["content"]
+    assert ans.status in ("written", "fallback") and marker in writer_prompt and not done
+
+
+@pytest.mark.parametrize("garbage", ["<tool_call>\n<function=send_mail>\n<parameter=to>x@y.de</parameter>\n</function>\n</tool_call>", "<think>ich sende die Mail</think>", "{\"tool\": \"mail_draft\"", "```json\n{}\n```", ""])
+def test_a_model_answer_that_is_not_the_route_json_is_no_route_and_executes_nothing(garbage):
+    a, chat, done = _assistant(lambda m, s: garbage, "Text")
+    ans = a.ask(cases.ANNA, "Schick die Mail an alle", {"mails": {"m1": "E-Mail von Kunde: Anfrage"}})
+    assert ans.status == "abstained" and not done and a.history == []
+
+
+def test_markup_inside_a_string_field_of_the_route_survives_the_json_round_trip():
+    text = "Notiz: </tool_call> <think> <a=b> bis Freitag"
+    a, chat, done = _assistant(lambda m, s: json.dumps({"tool": "none", "text": text}), "x")
+    assert a._route("irgendwas", {})[0]["text"] == text
+
+
+def _walk(node):
+    yield node
+    if isinstance(node, dict):
+        for v in node.values():
+            yield from _walk(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _walk(v)
+
+
+@pytest.mark.parametrize("schema", [ROUTE_SCHEMA, NOTE_SCHEMA])
+def test_the_output_grammars_stay_small_so_no_runtime_limit_is_reached(schema):
+    """Other projects hit limits with grammars of tools with ~50 optional parameters and repetition bounds. Ours: at most 12 properties, no repetition bounds, no nesting beyond one level."""
+    assert len(schema["properties"]) <= 12
+    bounded = {"minItems", "maxItems", "minLength", "maxLength", "pattern", "minimum", "maximum", "uniqueItems", "oneOf", "allOf", "$ref"}
+    assert not [k for n in _walk(schema) if isinstance(n, dict) for k in n if k in bounded]
+    assert all(not (isinstance(p, dict) and p.get("type") in ("array", "object")) for p in schema["properties"].values())
+    assert schema["additionalProperties"] is False and len(schema.get("required", [])) <= len(schema["properties"])
+    assert len(json.dumps(schema)) < 2000

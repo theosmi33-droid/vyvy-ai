@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 from . import tools as T
+from . import ai_act
 from . import verify as V
 from .auth import Identity, Ledger, Policy, canonical
 from .data import PartnerData
@@ -97,8 +98,14 @@ class Assistant:
         out = self._complete([{"role": "system", "content": ROUTE_PROMPT + "\nVerfügbar für diese Person:\n" + listing}, {"role": "user", "content": utterance}], schema=ROUTE_SCHEMA, max_tokens=160, fast=True)
         try:
             doc = json.loads(out.text)
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, TypeError):
             return {"tool": "none"}, out.completion_tokens or 0
+        if not isinstance(doc, dict) or not isinstance(doc.get("tool"), str):  # null, a list, a number, a bare string, a tool that is no string: no route
+            return {"tool": "none"}, out.completion_tokens or 0
+        doc["tool"] = doc["tool"].strip().lower()
+        for k in ARG_FIELDS:  # a value of the wrong type is a value that was not given; the code reads the words itself
+            if k in doc and not isinstance(doc[k], str):
+                doc[k] = None
         return doc, out.completion_tokens or 0
 
     def _write(self, kind: str, r: T.ToolResult, utterance: str) -> tuple[str, int, dict]:
@@ -116,7 +123,13 @@ class Assistant:
 
     def ask(self, who: Identity, utterance: str, catalog: dict) -> Answer:
         self._seconds = 0.0
-        ans = self._followup(who, utterance, catalog) or self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
+        scope = ai_act.classify_request(utterance)  # purpose limit first: the evaluation of persons is never routed, never written, never remembered as a conversation turn
+        if scope.blocked:
+            return Answer("refused", scope.reply, trace={"ai_act": scope.category, "basis": scope.basis})
+        try:
+            ans = self._followup(who, utterance, catalog) or self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
+        except (TimeoutError, OSError, KeyError, IndexError, ValueError) as e:  # the model did not answer, answered incompletely or the connection broke: reading has no effect, so nothing was executed
+            return Answer("unavailable", "Das Sprachmodell hat nicht vollständig geantwortet, es wurde nichts ausgeführt. Bitte noch einmal versuchen.", trace={"error": type(e).__name__})
         route = ans.trace.get("route") or {}
         if ans.status in ("answered", "written", "fallback", "needs_confirmation") and route.get("tool") in T.TOOLS:
             self.history.append({"tool": route["tool"], "route": dict(route)})
@@ -227,11 +240,15 @@ class Assistant:
                     return Answer("abstained", "Die Anfrage nennt mehrere Tage. Für welchen Tag soll ich die Termine zeigen?", trace=trace, completion_tokens=used)
             elif cues:
                 args["date"] = cues[0].isoformat()
+            elif T.denies_a_day(utterance):  # "Termine nicht morgen": the model's "morgen" is exactly what was denied
+                return Answer("abstained", "Für welchen Tag soll ich die Termine zeigen?", trace=trace, completion_tokens=used)
             elif not model_day:
                 args["date"] = "heute"
             elif re.search(r"\d", model_day):  # a numeric date that is nowhere in the person's words was invented
                 return Answer("abstained", "Für welchen Tag soll ich die Termine zeigen?", trace=trace, completion_tokens=used)
             trace["date_read_by_code"] = args["date"]
+        if tool == "tasks_overdue" and re.search(r"\b(?:nicht|kein\w*|ohne)\s+(?:mehr\s+)?(?:überfällig|ueberfaellig|fällig|faellig|im\s+verzug|verspätet|verspaetet|abgelaufen)", utterance, re.I):
+            return Answer("abstained", "Ich kann nur die überfälligen Aufgaben zeigen, nicht die übrigen. Soll ich die überfälligen zeigen?", trace=trace, completion_tokens=used)  # the opposite of the supported question
         objects = {typ: args[arg] for arg, typ in T.OBJECT_ARGS.get(tool, {}).items() if arg in args}
         decision = self.policy.authorize(who, T.READ_ACTIONS[tool], args, objects)
         trace["authorization"] = decision.reason
@@ -263,7 +280,8 @@ class Assistant:
         trace.update(info)
         used += more
         if text:
-            return Answer("written", text, sources=r.sources, trace=trace, completion_tokens=used)
+            kind = "summary" if r.data["kind"] == "summary" else "draft"
+            return Answer("written", ai_act.label(kind, text), sources=r.sources, trace=trace, completion_tokens=used)
         facts = f"Betreff: {r.data['subject']}\nVon: {r.data['from']}\n\n{r.data['body']}"
         return Answer("fallback", "Ich konnte keinen geprüften Text schreiben. Hier ist die Quelle selbst:\n" + facts, sources=r.sources, trace=trace, completion_tokens=used)
 

@@ -19,11 +19,23 @@
   "status": "reproduziert",
   "title": "Upstream: perf(pdf): bound pages in flight in the threaded pipeline (docling-project/docling#4706)"
  },
+ "ggml-org/llama.cpp#20164": {
+  "issue": null,
+  "result": "Fehlerklasse FC-006: Korrektur 20171 (06.03.2026) ist im Fork- und im Upstream-Stand enthalten (Compare ahead; 5 von 6 Zeilen im Fork). Unser Weg nutzt den Parser ohnehin nicht.",
+  "status": "behoben vor unserer Revision",
+  "title": "ggml-org/llama.cpp#20164"
+ },
  "ggml-org/llama.cpp#20436": {
   "issue": null,
   "result": "Korrektur 'graph : remove redundant GDN state transposes' (#20443, Merge e30f1fdf7, 13.03.2026) ist in unserem Fork-Stand ba8becbe8 und im Upstream-Stand 8387d233a enthalten (Vergleich über die GitHub-Schnittstelle: beide 'ahead'). Der Transpositions-PR #20437 selbst wurde nicht gemergt. Kein Handlungsbedarf; Fremdwerte (Metal) gelten nicht für die CPU.",
   "status": "behoben vor unserer Revision",
   "title": "Fused GDN kernel: column-wise state access causes cache thrashing on Metal/CUDA/CPU"
+ },
+ "ggml-org/llama.cpp#20614": {
+  "issue": null,
+  "result": "Fehlerklasse FC-001 (Failure KB): Vyvy nutzt weder die Werkzeugschnittstelle noch den Parser des Servers; Anfrageform und Nicht-Route-Antworten sind durch Tests gesichert. Nicht anwendbar.",
+  "status": "nicht betroffen",
+  "title": "ggml-org/llama.cpp#20614"
  },
  "ggml-org/llama.cpp#21903": {
   "duplicate_of": "ggml-org/llama.cpp#32316",
@@ -37,6 +49,18 @@
   "result": "Fehler liegt im Tensor-Split der GPU-Backends bei MTP-Vorbefüllung (CUDA, zwei GPUs); die CPU-Runtime und Qwen3.5-4B auf einem Gerät sind nicht beteiligt. Wiedervorlage, sobald MTP für unsere Basis eingeführt wird.",
   "status": "nicht betroffen",
   "title": "fix(mtp): serialize multi-ubatch decode execution"
+ },
+ "ggml-org/llama.cpp#28522": {
+  "issue": null,
+  "result": "Fehlerklasse FC-004: unser Routenschema ist klein (Wächtertest); Stufe-3-Messung mit wachsender Feldzahl auf dem gepinnten Server und Benennung der Korrekturen zu 28340 und 20867 stehen aus. Noch nicht geprüft.",
+  "status": "offen",
+  "title": "ggml-org/llama.cpp#28522"
+ },
+ "ggml-org/llama.cpp#30357": {
+  "issue": null,
+  "result": "Fehlerklasse FC-005: unsere Anfragen enthalten nie eine frühere Assistentenrunde (Test über alle erzeugten Fälle); Messung Ticket 38 zeigt Cache-Treffer. Korrektur 30557 fehlt im Fork-Stand, steckt im Upstream-Stand. Wiedervorlage bei Mehrzug mit Modellverlauf oder Pin-Wechsel.",
+  "status": "nicht betroffen",
+  "title": "ggml-org/llama.cpp#30357"
  },
  "ggml-org/llama.cpp#31951": {
   "issue": null,
@@ -56,6 +80,12 @@
   "result": "Auf der CPU nur mit --ctx-checkpoints 0 reproduzierbar (Lauf 47824653174): Standardflags 98,6 % aus dem Cache, Folgeanfrage 3 s gegen 80 s; mit Checkpoints aus wertet jede Runde alles neu aus. Fork und Upstream gleich. Regressionstest tests/test_runtime_flags.py.",
   "status": "nicht betroffen",
   "title": "Upstream: Server bug: cache reuse disabled for IMROPE models (Qwen3.5), full re-prefill on every fol (ggml-org/llama.cpp#32316)"
+ },
+ "ggml-org/llama.cpp#32348": {
+  "issue": null,
+  "result": "Fehlerklasse FC-003: kein tool_choice in unseren Anfragen (Test). Korrektur 33701 steckt im Upstream-Stand, nicht im Fork-Stand ba8becbe8; relevant, sobald die Werkzeugschnittstelle genutzt wird. Nicht anwendbar.",
+  "status": "nicht betroffen",
+  "title": "ggml-org/llama.cpp#32348"
  },
  "ggml-org/llama.cpp#32776": {
   "issue": null,
@@ -92,5 +122,11 @@
   "result": "Mit Sanitizer im gepinnten Stand 86c489069 reproduziert (Lauf 47834164229): RF64-Anspruch 2^63+1 Bilder, Diarisierungspfad heap-buffer-overflow, einfacher Pfad std::length_error-Abbruch. Alle anderen 12 Fälle ohne Sanitizer-Fund. Abgesichert durch vyvy_core/audio_guard.py (nur einfaches RIFF/WAVE), keine Diarisierung, kein whisper-server im Produktpfad.",
   "status": "reproduziert",
   "title": "Upstream: Heap buffer overflow in remote, unauthenticated request using diarize via read_audio_from_ (ggml-org/whisper.cpp#4229)"
+ },
+ "ollama/ollama#19694": {
+  "issue": null,
+  "result": "Fehlerklasse FC-002: Markup-Text in Nutzdaten bleibt in unserem Weg unverändert und wird nie ausgeführt (zehn Muster, Test). Der fremde Parser wird nicht benutzt.",
+  "status": "nicht betroffen",
+  "title": "ollama/ollama#19694"
  }
 }

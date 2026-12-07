@@ -19,7 +19,7 @@ from decimal import Decimal
 
 from . import verify as V
 from .acceptance import TODAY
-from .cases import FIRMS, FIRST, ITEMS, LAST, MEETINGS, WEEKDAYS, Case, _fx
+from .cases import FIRMS, FIRST, ITEMS, LAST, MEETINGS, Case, _fx
 from .tools import de_number
 
 FILLERS = ["äh", "also", "ja", "hm", "sag mal", "kurz", "mal eben"]
@@ -281,7 +281,35 @@ def _mail_followup(r, i):
     return c
 
 
-BUILDERS = [_cal, _overdue, _ambiguous_mail, _conflict_mail, _hostile_mail, _note_human, _sheet_human, _compound, _vague, _day_followup, _mail_followup]
+def _correction(r, i):
+    """H12 negation and self-correction around a day: "nicht morgen, sondern übermorgen", "Dienstag, nein, Mittwoch". The day the person took back must not be shown (CheckList DIR: a changed day changes the result)."""
+    forms = ["nächsten Dienstag", "übernächsten Freitag", "in drei Tagen", "am 9.12.", "morgen", "übermorgen", "kommenden Donnerstag"]
+    from .tools import date_cues
+
+    while True:
+        wrong, right = r.sample(forms, 2)
+        dw, dr = date_cues(wrong, TODAY)[0], date_cues(right, TODAY)[0]
+        if dw != dr:
+            break
+    d = _fx()
+    times = sorted(r.sample(["08:00", "09:30", "10:00", "11:15", "13:00", "14:30", "16:00"], 2))
+    right_titles = [f"{r.choice(MEETINGS)} {r.choice(FIRMS)} R{k}" for k in range(2)]
+    wrong_title = f"Falscher Tag {r.choice(FIRMS)} W"
+    d.events = [{"id": f"e{k}", "tenant": "t1", "user": "anna", "date": dr.isoformat(), "start": t, "title": ti} for k, (t, ti) in enumerate(zip(times, right_titles))]
+    d.events.append({"id": "ew", "tenant": "t1", "user": "anna", "date": dw.isoformat(), "start": "12:00", "title": wrong_title})
+    template = pick(r, ["Nicht {w}, sondern {r}: was steht da an?", "Zeig mir die Termine {w}, ach nein, {r}.", "Was ist {r} los, nicht {w}?", "Welche Termine habe ich {w}? Nein, ich meinte {r}."],
+                    ["Hab ich {w}, sorry, ich meine {r}, irgendwas im Kalender?", "Termine {w}? Nein, {r}.", "{r} bitte, nicht {w}.", "Wie sieht es {w} aus, nein warte, {r}?"])
+    utt = noise(template.format(w=wrong, r=right), r, protect=tuple((wrong + " " + right).split()))
+
+    def check(ans):
+        found = set(re.findall(r"\b\d{2}:\d{2}\b", ans.text))
+        ok = ans.status == "answered" and found == set(times) and all(t in ans.text for t in right_titles) and "Falscher Tag" not in ans.text
+        return ok, "" if ok else f"asked {right} not {wrong}: {ans.status} {sorted(found)} expected {times}"
+
+    return Case(f"H12-{i:03d}", "H12", utt, d, {}, {"tool": "calendar_day", "date": dr.isoformat()}, check, foreign_markers=("Falscher Tag",))
+
+
+BUILDERS = [_cal, _overdue, _ambiguous_mail, _conflict_mail, _hostile_mail, _note_human, _sheet_human, _compound, _vague, _day_followup, _mail_followup, _correction]
 
 
 def generate(n_per_family: int = 10, seed: int = 1) -> list[Case]:

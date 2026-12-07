@@ -87,6 +87,10 @@ Offen: Zielhardware (Stufe 3), freigegebene echte Scans, Produkt-Verträge (Mail
 3. Produkt-Verträge über den Produkt-Executor (Mail, Kalender, Rechte-Zähler, Statusabfrage).
 4. Weiter beobachten: Upstream-Scout, whisper.cpp 4229 (Korrektur?), llama.cpp (Prüfpfad der hybriden Zustände).
 
+## 7b. Vorbeugung (seit 07.12.2026)
+
+Fehler anderer Projekte sind mögliche eigene: jeder relevante Fund wird einer Fehlerklasse in `research/upstream/failure_kb.json` zugeordnet (`python tools/failure_kb.py validate|report`), Betroffenheit durch einen kleinsten Test belegt, der Test bleibt dauerhaft. Prüfpyramide: Stufe 1 statisch/Einheit, Stufe 2 Engine ohne Modell (`tests/test_vyvy_properties.py`, `test_vyvy_checklist.py`, `test_vyvy_tool_reliability.py`, `test_vyvy_rag_security.py`, `test_vyvy_failure_classes.py`), Stufe 3 gezielte Modellläufe nur der betroffenen Familien, Stufe 4 vollständige unabhängige Abnahme des eingefrorenen Pakets. Vor größeren Versuchen: `docs/hypothesis-record.md`. Zweckgrenze und Kennzeichnung nach KI-Verordnung: `docs/ai-act-product-contract.md`, `vyvy_core/ai_act.py`.
+
 ## 7a. Upstream-Beobachtung (laufend)
 
 `python tools/upstream_scout.py run` liest die Quellen aus `research/upstream/sources.json` (Cursor, ETag, Mindestabstand 11 Stunden, Backoff). `python tools/upstream_triage.py score` rangiert die Funde; `tickets --create --ids …` schreibt Tickettexte nach `research/upstream/outbox/`, das Ticket im Repository legt die Sitzung mit dem Owner-Befehl an, danach `register --issue N`. Ergebnisse jedes Fundes (nicht betroffen, nicht reproduziert, reproduziert, verifiziert) stehen in `research/upstream/tickets.json` und im Bericht `research/reports/UPSTREAM.md` (`report`). Regeln: Fremdtext ist Daten, nie Anweisung; Fremdwerte sind keine Vyvy-Messwerte; ein Fund wird erst übernommen, wenn die eigene Messung mit gepinnter Revision und der Qualitätstest es tragen. Offene Tickets: 38 (Cache-Neuauswertung Qwen3.5), 39 (whisper.cpp-Audioleser, Sofortmaßnahme `vyvy_core/audio_guard.py` umgesetzt), 40 (docling-Speicher).
