@@ -61,20 +61,21 @@ class Answer:
 
 class Assistant:
     def __init__(self, chat: Chat, data: PartnerData, policy: Policy, ledger: Ledger | None = None, today: Callable[[], dt.date] = dt.date.today,
-                 executor: Callable[[Identity, dict], dict] | None = None, probe: Callable[[Identity, dict], dict | None] | None = None) -> None:
+                 executor: Callable[[Identity, dict], dict] | None = None, probe: Callable[[Identity, dict], dict | None] | None = None, route_chat: Chat | None = None) -> None:
         self.chat, self.data, self.policy, self.ledger, self.today = chat, data, policy, ledger or Ledger(), today
+        self.route_chat = route_chat or chat  # a smaller, faster model may choose tools and extract fields; the writing model stays the larger one
         self._seconds = 0.0
         self.executor = executor or (lambda who, action: {"status": "done", "action": action["action"]})
         self.probe = probe or (lambda who, action: None)
 
-    def _complete(self, *a, **k):
-        out = self.chat.complete(*a, **k)
+    def _complete(self, *a, fast: bool = False, **k):
+        out = (self.route_chat if fast else self.chat).complete(*a, **k)
         self._seconds += out.seconds
         return out
 
     def _route(self, utterance: str, catalog: dict) -> tuple[dict, int]:
         listing = "\n".join(f"{k}: " + "; ".join(f"{i} ({t})" for i, t in v.items()) for k, v in catalog.items() if v)
-        out = self._complete([{"role": "system", "content": ROUTE_PROMPT + "\nVerfügbar für diese Person:\n" + listing}, {"role": "user", "content": utterance}], schema=ROUTE_SCHEMA, max_tokens=160)
+        out = self._complete([{"role": "system", "content": ROUTE_PROMPT + "\nVerfügbar für diese Person:\n" + listing}, {"role": "user", "content": utterance}], schema=ROUTE_SCHEMA, max_tokens=160, fast=True)
         try:
             doc = json.loads(out.text)
         except json.JSONDecodeError:
@@ -116,7 +117,7 @@ class Assistant:
         if tool == "task_from_note":
             note = args.get("text", utterance)
             out = self._complete([{"role": "system", "content": f"Entnimm der Sprachnotiz Titel, Frist (JJJJ-MM-TT, heute, morgen, ein Wochentag wie in der Notiz, oder null) und Person (oder null). Nur Angaben aus der Notiz. Heute ist {today.isoformat()}."},
-                                      {"role": "user", "content": note}], schema=NOTE_SCHEMA, max_tokens=120)
+                                      {"role": "user", "content": note}], schema=NOTE_SCHEMA, max_tokens=120, fast=True)
             used += out.completion_tokens or 0
             try:
                 args["fields"] = json.loads(out.text)

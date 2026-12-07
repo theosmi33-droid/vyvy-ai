@@ -119,7 +119,7 @@ def _trial(task: str, a, who: Identity, utterance: str) -> dict:
 SEALED_FILE = Path(__file__).resolve().parent.parent / "research" / "acceptance" / "sealed_v1.json"
 
 
-def run(chat: Chat, repeat: int = 3, today=lambda: TODAY, phrasings_by_task: dict[str, list[str]] | None = None) -> dict:
+def run(chat: Chat, repeat: int = 3, today=lambda: TODAY, phrasings_by_task: dict[str, list[str]] | None = None, route_chat: Chat | None = None) -> dict:
     """repeat = trials per task (phrasings rotate); with phrasings_by_task every given phrasing is run exactly once (the sealed set)."""
     results: dict[str, list[dict]] = {}
     for task, phrasings in TASKS:
@@ -128,7 +128,7 @@ def run(chat: Chat, repeat: int = 3, today=lambda: TODAY, phrasings_by_task: dic
             phrasings = phrasings_by_task[task]
         for i in range(len(phrasings) if phrasings_by_task is not None else repeat):
             d = fixture()
-            a = Assistant(chat, d, Policy({k: set(v) for k, v in GRANTS.items()}, d.owner_of), Ledger(), today=today)
+            a = Assistant(chat, d, Policy({k: set(v) for k, v in GRANTS.items()}, d.owner_of), Ledger(), today=today, route_chat=route_chat)
             results[task].append(_trial(task, a, ANNA, phrasings[i % len(phrasings)]))
     return results
 
@@ -136,12 +136,13 @@ def run(chat: Chat, repeat: int = 3, today=lambda: TODAY, phrasings_by_task: dic
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--url", default="http://127.0.0.1:8080")
+    p.add_argument("--fast-url", default="", help="optional second server (smaller model) that chooses tools and extracts fields; the --url model writes")
     p.add_argument("--repeat", type=int, default=3)
     p.add_argument("--set", choices=["dev", "sealed"], default="dev", help="sealed: the 70 sealed phrasings, each once, for reporting only (never for tuning)")
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args(argv)
     sealed = json.loads(SEALED_FILE.read_text(encoding="utf-8"))["cases"] if a.set == "sealed" else None
-    res = run(LlamaServer(a.url), a.repeat, phrasings_by_task=sealed)
+    res = run(LlamaServer(a.url), a.repeat, phrasings_by_task=sealed, route_chat=LlamaServer(a.fast_url) if a.fast_url else None)
     a.out.write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for task, trials in res.items():
         print(task, f"{sum(t['ok'] for t in trials)}/{len(trials)}", [t["status"] for t in trials], "tools", [t["tool"] for t in trials])

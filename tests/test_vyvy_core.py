@@ -185,3 +185,26 @@ def test_profile_targets_are_data_and_the_floor_stays_30():
     assert p["edge-4gb"].target_avg_tokens_per_s == 50 and p["professional-8gb"].target_avg_tokens_per_s == 80
     assert p["edge-4gb"].native_context_target_tokens == (16384, 32768) and p["professional-8gb"].native_context_target_tokens == (32768, 65536)
     assert p["edge-4gb"].min_tokens_per_s == p["professional-8gb"].min_tokens_per_s == 30 and p["edge-4gb"].warm_ttft_target_ms == 500
+
+
+def test_deadline_comes_from_the_text_not_from_the_models_arithmetic():
+    a, d = make()
+    import vyvy_core.tools as tools
+
+    def propose(note, due):
+        return tools.task_from_note(acc.ANNA, d, acc.TODAY, text=note, fields={"title": "Angebotsunterlagen Schmidt", "due": due, "person": "Schmidt"})
+
+    ok = propose("Aufgabe Angebotsunterlagen Schmidt bis Freitag", "2026-12-14")  # the model computed the wrong day
+    assert ok.proposed_action["args"]["due"] == "2026-12-11" and "aus dem Text abgeleitet" in ok.text_de
+    invented = propose("Aufgabe Angebotsunterlagen Schmidt", "2026-12-14")  # the text names no date: the model's deadline is dropped
+    assert invented.proposed_action["args"]["due"] is None and "keine Frist" in invented.text_de
+    two = propose("Aufgabe Angebotsunterlagen Schmidt von Montag bis Freitag", "freitag")
+    assert not two.ok and "mehrere Daten" in two.abstain
+
+
+def test_a_smaller_model_can_route_while_the_larger_one_writes():
+    big, small = Scripted(oracle), Scripted(oracle)
+    d = acc.fixture()
+    a = Assistant(big, d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY, route_chat=small)
+    a.ask(acc.ANNA, "Fasse die Mail von Peter Weber zusammen.", acc.CATALOG)
+    assert len(small.calls) == 1 and small.calls[0]["schema"] is ROUTE_SCHEMA and len(big.calls) == 1 and big.calls[0]["schema"] is None

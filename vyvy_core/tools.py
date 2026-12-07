@@ -176,6 +176,19 @@ def project_gaps(who: Identity, data: PartnerData, today: dt.date, project_id: s
     return ToolResult(text_de=f"Im Projekt {p['name']} fehlen: " + ", ".join(gaps) + ".", facts=gaps, sources=[s for s in src if any(s.endswith(g) for g in gaps)], data={"gaps": gaps})
 
 
+_DATE_CUES = re.compile(r"\b(heute|morgen|übermorgen|uebermorgen|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.\d{4})\b", re.I)
+
+
+def date_cues(note: str, today: dt.date) -> list[dt.date]:
+    """Dates the TEXT itself names (weekday, today/tomorrow, written date). The code reads them; the model's own arithmetic is never trusted."""
+    out: list[dt.date] = []
+    for m in _DATE_CUES.finditer(note):
+        d = resolve_day(m.group(1), today)
+        if d and d not in out:
+            out.append(d)
+    return out
+
+
 def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str | None = None, fields: dict | None = None, **_) -> ToolResult:
     """The model extracts title, due date and person from the transcript; the code checks every field against the transcript and only PROPOSES the action."""
     note = (text or "").strip()
@@ -184,9 +197,19 @@ def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str |
     if not note or not title:
         return ToolResult(ok=False, abstain="Aus der Notiz kann ich keine Aufgabe sicher ableiten.")
     due = f.get("due")
-    due_day = resolve_day(str(due), today) if due else None
-    if due and due_day is None:
-        return ToolResult(ok=False, abstain=f"Die Frist „{due}“ kann ich nicht eindeutig lesen.")
+    cues = date_cues(note, today)
+    warnings: list[str] = []
+    if len(cues) == 1:  # the text names exactly one date: that date is the deadline, whatever the model computed
+        due_day = cues[0]
+        model_day = resolve_day(str(due), today) if due else None
+        if model_day != due_day and due:
+            warnings.append(f"Frist aus dem Text abgeleitet ({de_date(due_day)}); die Angabe des Modells wurde nicht übernommen.")
+    elif len(cues) > 1:
+        return ToolResult(ok=False, abstain="Die Notiz nennt mehrere Daten; welches die Frist ist, kann ich nicht sicher sagen.")
+    else:
+        due_day = None  # no date in the text: a deadline the model made up is dropped
+        if due:
+            warnings.append("Die Notiz nennt keine Frist; die vom Modell vorgeschlagene wurde nicht übernommen.")
     low = note.lower()
     unsupported = [w for w in re.findall(r"\w{5,}", title.lower()) if w[:5] not in low]
     if unsupported:
@@ -196,7 +219,8 @@ def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str |
         return ToolResult(ok=False, abstain=f"Die Person „{person}“ kommt in der Notiz nicht vor.")
     action = {"action": "task.create", "args": {"title": title, "due": due_day.isoformat() if due_day else None, "person": person}}
     shown = f"Aufgabe: {title}" + (f"; Frist {de_date(due_day)}" if due_day else "; ohne Frist") + (f"; Person {person}" if person else "")
-    return ToolResult(text_de=f"Entwurf einer Aufgabe, noch nicht angelegt:\n{shown}\nBitte bestätigen.", proposed_action=action, sources=["Sprachnotiz"], data={"proposed": action["args"]})
+    note_w = ("\n" + " ".join(warnings)) if warnings else ""
+    return ToolResult(text_de=f"Entwurf einer Aufgabe, noch nicht angelegt:\n{shown}{note_w}\nBitte bestätigen.", proposed_action=action, sources=["Sprachnotiz"], data={"proposed": action["args"]})
 
 
 TOOLS = {"calendar_day": calendar_day, "tasks_overdue": tasks_overdue, "time_sum": time_sum, "mail_summary": mail_summary, "mail_draft": mail_draft, "pdf_find": pdf_find,
