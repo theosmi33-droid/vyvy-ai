@@ -1,0 +1,44 @@
+{
+ "shards_processed": 33,
+ "joint_units": [
+  "joint-00011-00012"
+ ],
+ "shards_in_original": 33,
+ "coverage": {
+  "index_tensors": 1466,
+  "backbone_expected": 885,
+  "backbone_found": 885,
+  "backbone_missing": [],
+  "backbone_extra": [],
+  "expert_expected": 80,
+  "expert_found": 80,
+  "expert_missing": [],
+  "dropped": 501,
+  "ok": true
+ },
+ "written": {
+  "revision": "849378c8db0d4537b7c6731738147378729d8920",
+  "keep_experts": 16,
+  "topk": 8,
+  "no_ple": true,
+  "selection": "weight norm (placeholder, not a quality claim)",
+  "tensors": 965,
+  "bytes": 9595857152,
+  "sha256": {
+   "model-00001.safetensors": "d005151210580c2181fb4f095f11eb85fabfb51218d8d9ef717a0eb87eae1435",
+   "model-00002.safetensors": "6682dcfafbb94aa63ba70d2196b6815e2c6fcab3d1a403d6a305b1bb0658581a",
+   "model-00003.safetensors": "36cda8379f14c70f07006c32ea8ba4e0bb1e31ed888490024bdb3eb4f99820bc",
+   "model-00004.safetensors": "e66f111c8ea56cd9520414206aa450ed059a58fe87745e6e233cf45bd95e096f",
+   "model-00005.safetensors": "19108ced5b1f0960b8cc479af9384fabc3d56b053cd6ff5a1c76b7cf4eabe838"
+  }
+ },
+ "verify": {
+  "model_params": 4797928576,
+  "missing": [],
+  "extra": [],
+  "shape_diff": {},
+  "dtype_diff_count": 0,
+  "dtype_diff_sample": {},
+  "ok": true
+ }
+}

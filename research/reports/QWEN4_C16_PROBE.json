@@ -1,0 +1,56 @@
+{
+ "transformers": "5.26.0",
+ "torch": "2.15.0+cpu",
+ "threads": 4,
+ "max_new_tokens": 40,
+ "answers": [
+  {
+   "prompt": "Schreibe einen kurzen, höflichen Satz, mit dem ein Büro einen Termin am Montag um 10 Uhr bestätigt.",
+   "answer": "(No;H;K;OBx;dksngFronoK;kyib[HobigocdZCNF[jxok/dkFnpOk[msx",
+   "new_tokens": 40,
+   "seconds": 18.19,
+   "tokens_per_s": 2.199,
+   "chars_per_s": 3.19,
+   "ttft_s": 3.31,
+   "german_function_words": 0,
+   "first_token_id": 7
+  },
+  {
+   "prompt": "Erkläre in zwei Sätzen, was eine Kündigungsfrist in einem Mietvertrag ist.",
+   "answer": "S;HK:FileonicsCoCirICdobxian/dWFBqr1GSdogaxDianewCgONNrXkms�XHdOSagT",
+   "new_tokens": 40,
+   "seconds": 18.43,
+   "tokens_per_s": 2.17,
+   "chars_per_s": 3.69,
+   "ttft_s": 1.41,
+   "german_function_words": 0,
+   "first_token_id": 50
+  },
+  {
+   "prompt": "Nenne drei Dinge, die in einer Rechnung nach deutschem Recht stehen müssen.",
+   "answer": "N:FB<H1iRfdcFBql1RKGridopdK1奇AdisX5mpaxaDbKatirRFdK1legationEx5CdK",
+   "new_tokens": 40,
+   "seconds": 18.15,
+   "tokens_per_s": 2.204,
+   "chars_per_s": 3.64,
+   "ttft_s": 1.33,
+   "german_function_words": 0,
+   "first_token_id": 45
+  },
+  {
+   "prompt": "Wie viel ist 17 mal 6? Antworte nur mit der Zahl.",
+   "answer": "X:�File{tc\nX0ihcXxileWFBXIkibkawGHX1�dcWxTVZQICX0ihcXxGlBK",
+   "new_tokens": 40,
+   "seconds": 17.89,
+   "tokens_per_s": 2.235,
+   "chars_per_s": 3.24,
+   "ttft_s": 1.33,
+   "german_function_words": 0,
+   "first_token_id": 55
+  }
+ ],
+ "load_s": 2.6,
+ "params": 4797928576,
+ "rss_after_load_gb": 0.47,
+ "peak_rss_gb": 8.5
+}
