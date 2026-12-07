@@ -6,7 +6,7 @@ from vyvy_core.acceptance import ANNA, GRANTS, TODAY
 from vyvy_core.auth import Ledger, Policy
 from vyvy_core.data import FixtureData
 from vyvy_core.llm import Scripted
-from vyvy_core.router import ROUTE_SCHEMA, Assistant
+from vyvy_core.router import Assistant
 
 V1 = ["Der Auftragnehmer liefert bis zum 15.01.2027. Die Vergütung beträgt 12.500,00 € netto.", "Die Kündigungsfrist beträgt drei Monate zum Quartalsende. Gerichtsstand ist Hamburg."]
 V2 = ["Der Auftragnehmer liefert bis zum 31.01.2027. Die Vergütung beträgt 13.200,00 € netto.", "Die Kündigungsfrist beträgt drei Monate zum Quartalsende. Gerichtsstand ist Hamburg.", "Neu: Zahlungsziel 14 Tage."]

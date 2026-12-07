@@ -22,7 +22,6 @@ import json
 import re
 from pathlib import Path
 
-from .acceptance import TODAY
 from .cases import Case
 from .data import FixtureData
 
