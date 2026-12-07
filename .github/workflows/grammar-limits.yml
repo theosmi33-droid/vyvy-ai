@@ -13,6 +13,10 @@ on:
       file:
         type: string
         default: "qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf"
+      mode:
+        description: "fields (N optional fields in one object) or anyof (N branches, one shape per tool)"
+        type: string
+        default: "fields"
       fork_commit:
         type: string
         default: "ba8becbe83fc7026ead9775f9f9696b576f64417"
@@ -27,6 +31,7 @@ jobs:
     timeout-minutes: 60
     env:
       FILE: ${{ inputs.file }}
+      MODE: ${{ inputs.mode }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,7 +45,7 @@ jobs:
       - name: Build llama-server (CPU, AVX2 baseline)
         run: |
           set -euo pipefail
-          [[ "$FILE" =~ ^[A-Za-z0-9._-]+\.gguf$ ]] || exit 2
+          [[ "$FILE" =~ ^[A-Za-z0-9._-]+\.gguf$ && "$MODE" =~ ^(fields|anyof)$ ]] || exit 2
           sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
           cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF
           cmake --build build -j4 --target llama-server
@@ -53,7 +58,7 @@ jobs:
       - name: Schemas of growing size against the pinned server
         run: |
           set -uo pipefail
-          python tools/serve_and_run.py --server build/bin/llama-server --port 8083 --log server-grammar.log -- -m "ggufs/$FILE" -c 4096 -t 4 --jinja --no-warmup --no-repack -- python tools/grammar_limits.py --url http://127.0.0.1:8083 --sizes 9,30,60,120 --n 12 --out grammar-limits.json | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/serve_and_run.py --server build/bin/llama-server --port 8083 --log server-grammar.log -- -m "ggufs/$FILE" -c 4096 -t 4 --jinja --no-warmup --no-repack -- python tools/grammar_limits.py --url http://127.0.0.1:8083 --sizes 11,30,60,120 --n 12 --mode "$MODE" --out grammar-limits.json | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

@@ -27,3 +27,12 @@ def test_a_refused_schema_aborts_the_larger_sizes_and_the_verdict_names_the_fail
     res = g.run("http://x", [9, 30, 60, 120], 6)
     assert res["aborted_at"] == 60 and "120" not in res["sizes"] and res["sizes"]["60"]["errors"] == ["HTTP 400: grammar too large"]
     assert res["verdict"]["all_valid_up_to_60"] is False and res["sizes"]["9"]["invalid"] == 0
+
+
+def test_the_anyof_schema_has_one_shape_per_tool_and_validity_follows_it():
+    s = g.schema_anyof(11)
+    assert len(s["anyOf"]) == 11 and all(b["additionalProperties"] is False for b in s["anyOf"])
+    assert g.valid('{"tool": "calendar_day", "arg_a": "morgen"}', s) and g.valid('{"tool": "none"}', s)
+    for bad in ('{"tool": "calendar_day", "arg_a": null}', '{"tool": "nope"}', '{"tool": "none", "x": "y"}'):
+        assert not g.valid(bad, s)
+    assert len(g.schema_anyof(60)["anyOf"]) == 60
