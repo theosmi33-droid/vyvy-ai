@@ -35,6 +35,9 @@ class Profile:
     concurrent_users: int
     released: bool = False
     planned: bool = False
+    target_avg_tokens_per_s: float | None = None
+    native_context_target_tokens: tuple[int, ...] = ()
+    warm_ttft_target_ms: int | None = None
 
 
 @dataclass(frozen=True)
@@ -77,7 +80,8 @@ def load_profiles(path: Path = PROFILES_FILE) -> dict[str, Profile]:
     out = {}
     for key, p in doc["profiles"].items():
         out[key] = Profile(key, p["label"], int(p["ai_budget_gb"] * GB), int(p["target_system_ram_gb"] * GB), p["min_tokens_per_s"], p["context_tokens"], p["concurrent_users"],
-                           bool(p.get("released", False)), bool(p.get("planned", False)))
+                           bool(p.get("released", False)), bool(p.get("planned", False)),
+                           p.get("target_avg_tokens_per_s"), tuple(p.get("native_context_target_tokens", ())), p.get("warm_ttft_target_ms"))
     return out
 
 

@@ -178,3 +178,10 @@ def test_sealed_phrasings_are_present_unchanged_in_count_and_cover_every_task():
     assert set(doc) == {t for t, _ in acc.TASKS} and all(len(v) == 7 for v in doc.values())
     dev = {u for _, ph in acc.TASKS for u in ph}
     assert not dev & {u for v in doc.values() for u in v}  # sealed phrasings are disjoint from the development phrasings
+
+
+def test_profile_targets_are_data_and_the_floor_stays_30():
+    p = hw.load_profiles()
+    assert p["edge-4gb"].target_avg_tokens_per_s == 50 and p["professional-8gb"].target_avg_tokens_per_s == 80
+    assert p["edge-4gb"].native_context_target_tokens == (16384, 32768) and p["professional-8gb"].native_context_target_tokens == (32768, 65536)
+    assert p["edge-4gb"].min_tokens_per_s == p["professional-8gb"].min_tokens_per_s == 30 and p["edge-4gb"].warm_ttft_target_ms == 500

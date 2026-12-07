@@ -1,12 +1,67 @@
 {
-  "schema": 1,
-  "note": "Hardware profiles of the one Vyvy engine. GB means 10^9 bytes, GiB 2^30 bytes; the budgets are decimal as agreed. The engine reads this file; no memory class is written into code. Classes beyond the first two are placeholders and not released.",
-  "unit": "decimal GB (10^9 bytes)",
-  "profiles": {
-    "edge-4gb": {"label": "Vyvy AI Edge", "ai_budget_gb": 4.0, "target_system_ram_gb": 8.0, "min_tokens_per_s": 30, "context_tokens": 4096, "concurrent_users": 1, "released": false},
-    "professional-8gb": {"label": "Vyvy AI Professional", "ai_budget_gb": 8.0, "target_system_ram_gb": 12.0, "min_tokens_per_s": 30, "context_tokens": 8192, "concurrent_users": 2, "released": false},
-    "advanced-16gb": {"label": "Vyvy Advanced", "ai_budget_gb": 16.0, "target_system_ram_gb": 24.0, "min_tokens_per_s": 30, "context_tokens": 16384, "concurrent_users": 4, "released": false, "planned": true},
-    "expert-32gb": {"label": "Vyvy Expert", "ai_budget_gb": 32.0, "target_system_ram_gb": 48.0, "min_tokens_per_s": 30, "context_tokens": 32768, "concurrent_users": 8, "released": false, "planned": true},
-    "enterprise-64gb": {"label": "Vyvy Enterprise", "ai_budget_gb": 64.0, "target_system_ram_gb": 96.0, "min_tokens_per_s": 30, "context_tokens": 65536, "concurrent_users": 16, "released": false, "planned": true}
+ "schema": 1,
+ "note": "Hardware profiles of the one Vyvy engine. GB means 10^9 bytes, GiB 2^30 bytes; the budgets are decimal as agreed. The engine reads this file; no memory class is written into code. Classes beyond the first two are placeholders and not released. Targets (owner brief 07.12.2026): minimum 30 emitted tokens/s is the acceptance floor; the average target (50 and 80), the native context target and the warm time-to-first-token target are development goals and are only ever reported with measurements.",
+ "unit": "decimal GB (10^9 bytes)",
+ "profiles": {
+  "edge-4gb": {
+   "label": "Vyvy AI Edge",
+   "ai_budget_gb": 4.0,
+   "target_system_ram_gb": 8.0,
+   "min_tokens_per_s": 30,
+   "context_tokens": 4096,
+   "concurrent_users": 1,
+   "released": false,
+   "target_avg_tokens_per_s": 50,
+   "native_context_target_tokens": [
+    16384,
+    32768
+   ],
+   "warm_ttft_target_ms": 500
+  },
+  "professional-8gb": {
+   "label": "Vyvy AI Professional",
+   "ai_budget_gb": 8.0,
+   "target_system_ram_gb": 12.0,
+   "min_tokens_per_s": 30,
+   "context_tokens": 8192,
+   "concurrent_users": 2,
+   "released": false,
+   "target_avg_tokens_per_s": 80,
+   "native_context_target_tokens": [
+    32768,
+    65536
+   ],
+   "warm_ttft_target_ms": 500
+  },
+  "advanced-16gb": {
+   "label": "Vyvy Advanced",
+   "ai_budget_gb": 16.0,
+   "target_system_ram_gb": 24.0,
+   "min_tokens_per_s": 30,
+   "context_tokens": 16384,
+   "concurrent_users": 4,
+   "released": false,
+   "planned": true
+  },
+  "expert-32gb": {
+   "label": "Vyvy Expert",
+   "ai_budget_gb": 32.0,
+   "target_system_ram_gb": 48.0,
+   "min_tokens_per_s": 30,
+   "context_tokens": 32768,
+   "concurrent_users": 8,
+   "released": false,
+   "planned": true
+  },
+  "enterprise-64gb": {
+   "label": "Vyvy Enterprise",
+   "ai_budget_gb": 64.0,
+   "target_system_ram_gb": 96.0,
+   "min_tokens_per_s": 30,
+   "context_tokens": 65536,
+   "concurrent_users": 16,
+   "released": false,
+   "planned": true
   }
+ }
 }
