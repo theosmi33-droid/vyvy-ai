@@ -41,7 +41,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import cloud_resources  # noqa: E402
+import cloud_resources
+import quota_plan  # noqa: E402
 import own_pilots_first  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -611,7 +612,9 @@ def plan(*, now: dt.datetime, control: dict, state: dict, queue: dict, models: d
     held, held_why = own_pilots_first.hold_back(control, state, queue)
     if held and loop_open:
         log.append(f"loop reserve of {control.get('loop_gpu_reserve_min', 0)} min not kept: {held_why}")
-    snap = cloud_resources.snapshot(quota, loop_open and not held, control.get("loop_gpu_reserve_min", 0), gpu_busy)
+    snap = cloud_resources.snapshot(quota, loop_open and not held, control.get("loop_gpu_reserve_min", 0), gpu_busy, reserved=state["gpu"].get("reserved", 0))
+    # the need of a GPU task is its measured wall time of an earlier run (plus a margin), else its estimate (tools/quota_plan.py)
+    queue = {**queue, "tasks": [{**t, "need_min": quota_plan.need_minutes(t, list(results.values()))} if t["kind"].startswith("gpu") else t for t in queue["tasks"]]}
     state["resources"] = {k: {"available": v["available"], "free_min": v["free_min"], "checked": iso(now)} for k, v in snap.items()}
     task, skipped = select(queue, state, control, models, now, snap=snap, data_ready=data_ready, busy_lanes=busy)
     # a Colab notebook is prepared for every GPU task that waits for the GPU or the quota (not for one that waits for a dependency or a lock)

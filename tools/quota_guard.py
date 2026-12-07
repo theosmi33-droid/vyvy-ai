@@ -24,6 +24,9 @@ import os
 import subprocess
 import sys
 from collections.abc import Callable
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 KAGGLE_STEPS = ("Push the training job to Kaggle", "Watch the Kaggle run", "Wait for Kaggle")
 
@@ -84,6 +87,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--limit", type=float, default=30 * 60, help="weekly GPU minutes")
     p.add_argument("--reserve", type=float, default=120, help="minutes that must remain after the run")
     p.add_argument("--need", type=float, default=0, help="minutes the planned run will use")
+    p.add_argument("--task", default="", help="a research task id: the run is judged by that task's own need (tools/quota_plan.py) instead of --need and --reserve")
     p.add_argument("--external", type=float, default=float(os.environ.get("KAGGLE_EXTERNAL_GPU_MIN") or 0),
                    help="GPU minutes used this week outside this pipeline")
     args = p.parse_args(argv)
@@ -102,12 +106,25 @@ def main(argv: list[str] | None = None) -> int:
         limit, refresh = args.limit, (since + dt.timedelta(days=7)).isoformat()
         source = f"this pipeline, incl. {args.external:.0f} min external"
     left = limit - used
-    paused = left < args.reserve + args.need
-    msg = (f"Kaggle GPU this week ({source}): {used:.0f} of {limit:.0f} min used, "
-           f"{left:.0f} left; this run needs {args.need:.0f} plus a reserve of {args.reserve:.0f}.")
+    if args.task:
+        import quota_plan
+
+        root = quota_plan.ROOT / "research"
+        queue = json.loads((root / "queue.json").read_text(encoding="utf-8"))
+        control = json.loads((root / "control.json").read_text(encoding="utf-8"))
+        task = next((t for t in queue["tasks"] if t["id"] == args.task), {"id": args.task, "est_gpu_minutes": args.need})
+        pilots = bool(control.get("own_pilots_first")) and args.task in control.get("own_pilot_tasks", [])
+        d = quota_plan.decide(total=limit, used=used, reserved=0.0, need=quota_plan.need_minutes(task, quota_plan.results_of()), loop_reserve=float(control.get("loop_gpu_reserve_min", 0)),
+                              loop_open=True, pilots_waiting=pilots)
+        paused = not d["ok"]
+        msg = f"Kaggle GPU this week ({source}): {used:.0f} of {limit:.0f} min used, {left:.0f} left; task {args.task}: {d['why']}."
+    else:
+        paused = left < args.reserve + args.need
+        msg = (f"Kaggle GPU this week ({source}): {used:.0f} of {limit:.0f} min used, "
+               f"{left:.0f} left; this run needs {args.need:.0f} plus a reserve of {args.reserve:.0f}.")
     # The fallback only sees GitHub step times (the kernel runs on its own), so it counts
     # seconds for hours of GPU: good enough for a status line, never to start a run.
-    if not live and args.need > 0:
+    if not live and (args.need > 0 or args.task):
         paused = True
         msg += " Quota paused: Kaggle's own figure could not be read, so no GPU run starts (fail closed)."
     elif paused:

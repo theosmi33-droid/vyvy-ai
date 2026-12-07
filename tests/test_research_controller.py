@@ -333,15 +333,22 @@ def test_a_kernel_that_waits_in_the_providers_queue_costs_no_attempt_and_is_adop
 def test_the_loops_reserve_is_not_kept_against_the_own_pilots_the_owner_put_first():
     q = [gpu_task("T-301-p", params={"label": "x", "base": "a/b", "variant": "lora", "budget": 60})]
     ctl = dict(CONTROL, own_pilots_first=True, own_pilot_tasks=["T-301-p"])
-    quota = {"used": 1239, "total": 1800}  # 561 free: the 700 minute reserve of the loop would turn that into 0
 
-    def go(control):
-        return rc.plan(now=T0, control=control, state=rc.new_state(), queue={"tasks": q}, models=MODELS, quota=quota, run_of=lambda lease: None,
+    def go(control, free):
+        return rc.plan(now=T0, control=control, state=rc.new_state(), queue={"tasks": q}, models=MODELS, quota={"used": 1800 - free, "total": 1800}, run_of=lambda lease: None,
                        results={}, gpu_busy=False, loop_open=True, data_ready=(True, "ok"))
 
-    st, act, log = go(ctl)
+    # 750 minutes free, the loop's reserve is 700 and CAN still be used (a round fits): without the owner's order it is kept, 50 usable minutes do not pay 100
+    st, act, _ = go(dict(CONTROL), 750)
+    assert act["do"] != "dispatch"
+    # with the owner's order the reserve is not kept against the pilot
+    st, act, log = go(ctl, 750)
     assert act["do"] == "dispatch" and act["task"] == "T-301-p" and any("reserve" in line for line in log)
-    st, act, _ = go(dict(CONTROL))  # without the owner's order the loop keeps its share
+    # 561 minutes free: the reserve of 700 cannot be used by the loop any more, so it keeps nothing, with or without the order (07.12.2026: 150 free, reserve 700, "0 free")
+    for control in (dict(CONTROL), ctl):
+        st, act, _ = go(control, 561)
+        assert act["do"] == "dispatch" and act["task"] == "T-301-p"
+    st, act, _ = go(ctl, 99)  # 99 minutes do not pay a pilot of 100
     assert act["do"] != "dispatch"
 
 

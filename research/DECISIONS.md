@@ -1,5 +1,11 @@
 # Entscheidungen des Forschungsleiters (neueste zuerst)
 
+## 07.12.2026 – Kontingent als Entscheidung je Aufgabe statt fester Schwellen
+- **Entscheidung:** `tools/quota_plan.py` ersetzt die festen Zahlen (150 und 90 in `own_pilots_first`, Reserve 120 und Budget + 30 im Worker-Tor, Reserve 700 der Produktschleife als Pauschale). Frei = Gesamt − verbraucht − für Läufe mit Lease reserviert; Bedarf = gemessene Wandzeit der Aufgabe (+ 15 %) sonst die Schätzung; die Reserve der Produktschleife zählt nur, solange eine Runde von ihr in die freien Minuten passt und kein eigener Pilot wartet.
+- **Anlass (gemessen):** Das Worker-Tor lehnte T-301 ab („needs 100 plus a reserve of 120“, 150 frei), obwohl die Pilotensperre gerade auf 90 gesenkt worden war: das Verschieben fester Schwellen reparierte nur eine von drei Stellen.
+- **Grenzwerttests:** frei knapp unter, gleich und über dem Bedarf; Reserve knapp unter, gleich und über den freien Minuten; reservierte Minuten laufender Läufe; gemessener gegen geschätzten Bedarf; Controller-Planung bei 750, 561 und 99 freien Minuten. **Ergebnis:** offen (T-301 neu dispatcht).
+
+
 Form: Entscheidung, Alternativen, erwarteter Nutzen, tatsächliches Ergebnis. Messwerte stehen in `research/results`, Hintergründe in `research/ROADMAP.md`.
 
 ## 07.12.2026 – T-301 als kurzer, vollständig abschließbarer Lauf auf Kaggle

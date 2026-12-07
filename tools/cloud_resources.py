@@ -12,6 +12,10 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import quota_plan  # noqa: E402
 
 #: Facts. "checked" is the day the statement was read at its source; a statement without a source is not here.
 PROVIDERS: dict[str, dict] = {
@@ -51,7 +55,7 @@ PROVIDERS: dict[str, dict] = {
 }
 
 
-def snapshot(kaggle: dict | None, loop_open: bool, loop_reserve_min: float = 0.0, kaggle_busy: bool = False) -> dict:
+def snapshot(kaggle: dict | None, loop_open: bool, loop_reserve_min: float = 0.0, kaggle_busy: bool = False, reserved: float = 0.0) -> dict:
     """The facts plus what is known right now. kaggle = {"used", "total"} minutes or None when the API did not answer."""
     snap = json.loads(json.dumps(PROVIDERS))
     k = snap["kaggle"]
@@ -59,8 +63,9 @@ def snapshot(kaggle: dict | None, loop_open: bool, loop_reserve_min: float = 0.0
         k["free_min"] = None
         k["available"] = "unknown"
     else:
-        keep = loop_reserve_min if loop_open else 0.0
-        k["free_min"] = max(0.0, kaggle["total"] - kaggle["used"] - keep)
+        free = quota_plan.free_minutes(kaggle["total"], kaggle["used"], reserved)
+        keep = quota_plan.effective_loop_reserve(free, loop_reserve_min, loop_open, False)  # the loop's reserve counts only while the week can still pay a round of it
+        k["free_min"] = max(0.0, free - keep)
         k["available"] = "busy" if kaggle_busy else ("yes" if k["free_min"] > 0 else "no quota")
     snap["colab"]["free_min"] = None
     snap["colab"]["available"] = "unknown"
@@ -87,8 +92,8 @@ def choose(task: dict, snap: dict) -> tuple[str | None, str, str]:
             why.append("kaggle: quota unknown")
         elif k["available"] == "busy":
             why.append("kaggle: a kernel of the account is running")
-        elif k["free_min"] < task.get("est_gpu_minutes", 0):
-            why.append(f"kaggle: {k['free_min']:.0f} min free, {task.get('est_gpu_minutes', 0)} needed")
+        elif k["free_min"] < task.get("need_min", task.get("est_gpu_minutes", 0)):
+            why.append(f"kaggle: {k['free_min']:.0f} min free, {task.get('need_min', task.get('est_gpu_minutes', 0))} needed")
         else:
             return "kaggle", "dispatch", f"{k['free_min']:.0f} min free"
     if "colab" in allowed and task.get("notebook_ok", True) and need_gb <= snap["colab"]["vram_gb"]:
