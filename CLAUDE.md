@@ -11,6 +11,7 @@ Zuerst lesen, nie aus dem Chatverlauf rekonstruieren.
 Eine Aufgabe mit Lease nie neu starten: der Controller (`tools/research_controller.py`, Heartbeat und Abholer auf GitHub Actions) folgt ihrem Kernel.
 
 ## Verbindliche Regeln
+- Qwen4 ist archiviert und abgeschaltet (Nutzerentscheid 07.12.2026): keine Läufe, keine Workflows, keine Arbeit daran; Basismodell ist Qwen3.5-4B. Details und Wiederinbetriebnahme: `research/archive/qwen4/README.md`.
 - Kein langes Training ohne geprüften persistenten Speicher. Ein Checkpoint unter `/content/ckpt` ist kein gesicherter Checkpoint; die Kernel-Ausgabe bei Kaggle ist es (sie bleibt auch bei abgebrochenen Versionen erhalten). Ohne persistenten Speicher: kurze, vollständig abschließbare Läufe.
 - Vor jedem GPU-Lauf: `training/vram_check.py` (kalibriert), CUDA-Smoke-Test (`research/moe/cuda_smoke.py`), Zeitgrenze des Kernels = (Budget + 60) Minuten, also Budget so wählen, dass Training, Validierung und Export hineinpassen.
 - Landen nur über den vorgeschriebenen Push-Wrapper nach grünen gezielten Tests; GitHub-Schreibzugriffe (Workflows starten, Läufe wiederholen, Issues) nur über dessen Befehle.

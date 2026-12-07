@@ -88,7 +88,7 @@ jobs:
 
       - name: German texts (Wikipedia, CC BY-SA), calibration and evaluation disjoint
         if: ${{ inputs.mode == 'full' }}
-        run: python research/qwen4/fetch_german_texts.py --out texts.json | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python tools/fetch_german_texts.py --out texts.json | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: The 22 layer shards at the pinned revision (preflight, SHA-256 verified)
         if: ${{ inputs.mode == 'full' }}

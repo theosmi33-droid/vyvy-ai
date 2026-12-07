@@ -59,7 +59,7 @@ jobs:
           echo "source Qwen/Qwen3.5-4B@$rev" | tee -a "$GITHUB_STEP_SUMMARY"
           python tools/hf_fetch_pinned.py --repo Qwen/Qwen3.5-4B --revision "$rev" --pattern '*.safetensors' --pattern '*.json' --pattern '*.txt' --pattern '*.jinja' --pattern 'tokenizer*' \
             --out orig --max-bytes 12000000000 --verify-sha --workers 2 | tail -2 | cut -c1-200
-          python research/qwen4/fetch_german_texts.py --out texts.json --quant-calibration calib.txt
+          python tools/fetch_german_texts.py --out texts.json --quant-calibration calib.txt
           python -c "
           import json
           t = json.load(open('texts.json'))['evaluation'][:3]

@@ -68,7 +68,7 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x bin/*
-          python research/qwen4/fetch_german_texts.py --out texts.json
+          python tools/fetch_german_texts.py --out texts.json
           python -c "
           import json
           t = json.load(open('texts.json'))['evaluation'][:3]
