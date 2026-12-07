@@ -40,21 +40,43 @@ def to_float(s: str) -> float | None:
 
 
 def _after(text: str, label: str, tail: str, window: int = 60) -> list[str]:
+    """Values that follow `label`. The window grows until the match no longer touches its end, so a long token is never cut at the window border (found on a development document:
+    "INV-2026-5144" was read as "INV-2026-51")."""
     out = []
     for m in re.finditer(label, text, re.I):
-        seg = text[m.end(): m.end() + window]
-        t = re.search(tail, seg)
+        w = window
+        while True:
+            seg = text[m.end(): m.end() + w]
+            t = re.search(tail, seg)
+            if not t or t.end(1) < len(seg) or m.end() + w >= len(text) or w >= 480:
+                break
+            w *= 2
         if t:
             out.append(t.group(1))
     return out
 
 
 def read_date(text: str, raw: list | None = None) -> str | None:
-    cands = []
-    for lab in (r"rechnungs-?datum", r"beleg-?datum", r"gutschrifts-?datum", r"ausstellungs-?datum", r"datum der rechnung", r"rechnung\s+vom", r"\bdatum\b", r"ausgestellt am", r"\bvom\b"):
-        cands += _after(text, lab, r"[:\s]*(\d{1,2}\.\d{1,2}\.(?:\d{4}|\d{2})(?!\d)|\d{4}-\d{2}-\d{2}|\d{1,2}\.\s*[A-Za-zäöü]+\s+\d{4})")
+    cands: list[str] = []
+    tail = r"[:\s]*(\d{1,2}\.\d{1,2}\.(?:\d{4}|\d{2})(?!\d)|\d{4}-\d{2}-\d{2}|\d{1,2}\.\s*[A-Za-zäöü]+\s+\d{4})"
+    for group in ((r"rechnungs-?datum", r"beleg-?datum", r"gutschrifts-?datum", r"ausstellungs-?datum", r"datum der rechnung", r"rechnung\s+vom"), (r"\bdatum\b", r"ausgestellt am")):
+        for lab in group:  # all specific labels count together (two different dates among them are ambiguous); the generic ones only when no specific label gave a date
+            cands += _after(text, lab, tail)
         if cands:
             break
+    def iso_of(c: str) -> str | None:
+        m = re.fullmatch(r"(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})", c)
+        if m:
+            d, mo, y = map(int, m.groups())
+            y = y + 2000 if y < 100 else y
+            return f"{y:04d}-{mo:02d}-{d:02d}" if 1 <= mo <= 12 and 1 <= d <= 31 else None
+        m = re.fullmatch(r"(\d{1,2})\.\s*([A-Za-zäöü]+)\s+(\d{4})", c)
+        if m and m.group(2).lower() in MONTHS:
+            return f"{int(m.group(3)):04d}-{MONTHS[m.group(2).lower()]:02d}-{int(m.group(1)):02d}"
+        return c if re.fullmatch(r"\d{4}-\d{2}-\d{2}", c) else None
+
+    if len({iso_of(c) for c in cands if iso_of(c)}) > 1:  # two different dates under the date labels: not guessed
+        return None
     for c in cands:
         m = re.fullmatch(r"(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})", c)
         if m:

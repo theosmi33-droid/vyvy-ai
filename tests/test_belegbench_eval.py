@@ -80,3 +80,17 @@ def test_low_word_confidence_of_a_critical_value_blocks_verification():
     assert read_invoice(text, OcrPage(text, [("05.05.2026", 95.0), ("119,00", 95.0)])).status == "needs_confirmation"  # a token that cannot be tied to the OCR words
     d = OcrPage("x", [("5.", 90.0), ("Mai", 80.0), ("2026", 99.0)])
     assert d.confidence_of("5. Mai 2026") == 80.0
+
+
+def test_a_reference_date_with_vom_is_not_the_invoice_date_and_two_dates_are_ambiguous():
+    """Development documents: "unsere Rechnung 26-0955 vom 15.04.2026" and "Ihre Bestellung vom 21.03.2026" were read as the invoice date."""
+    text = "Rechnungsnummer: A-2026-2082\nnach Rücknahme korrigieren wir unsere Rechnung 26-0955 vom 15.04.2026\nGesamtbetrag 119,00"
+    assert read_invoice(text).date is None
+    two = "Rechnungsdatum: 03.05.2026\nBelegdatum: 04.05.2026\nRechnungsnummer: A-2026-2082"
+    assert read_invoice(two).date is None  # two different dates under the labels
+    assert read_invoice("Rechnungsdatum: 03.05.2026\nBelegdatum 03.05.2026\nRechnungsnummer: A-2026-2082").date == "2026-05-03"
+
+
+def test_a_long_token_is_never_cut_at_the_search_window():
+    r = read_invoice("Rechnung Nr." + " " * 30 + "INV-2026-5144\nDatum: 12.08.2026\nGesamtbetrag 100,00")
+    assert r.number == "INV-2026-5144"
