@@ -1,0 +1,85 @@
+name: Prefill bench (CPU)
+
+# Ticket "80 s for 3063 prompt tokens": prompt processing and generation measured apart, over instruction-set flavour of the build (AVX2 baseline against the native build of the runner,
+# which exposes what the machine really offers: AVX-512, VNNI, AMX), thread count (4 vCPU of a runner are 2 physical cores) and micro-batch size, for several quantisation formats of
+# the same model (unsloth GGUF at their current pinned commit, SHA-256 checked). Output: prefill tokens/s, generation tokens/s and the resulting seconds of one request with 3063
+# prompt tokens and 120 answer tokens. A GitHub runner is a research reference; the CPU model of every job is printed, because it changes from job to job.
+on:
+  workflow_dispatch:
+    inputs:
+      engines:
+        type: string
+        default: '[{"name":"prism-fork","repo":"PrismML-Eng/llama.cpp","commit":"ba8becbe83fc7026ead9775f9f9696b576f64417"}]'
+      flavours:
+        description: "JSON list: avx2 (portable baseline) and/or native"
+        type: string
+        default: '["avx2","native"]'
+      files:
+        description: "JSON list of GGUF file names in unsloth/Qwen3.5-4B-GGUF"
+        type: string
+        default: '["Qwen3.5-4B-Q4_K_M.gguf","Qwen3.5-4B-Q4_0.gguf","Qwen3.5-4B-IQ4_XS.gguf","Qwen3.5-4B-Q8_0.gguf"]'
+      threads:
+        type: string
+        default: "2,4"
+      ubatch:
+        type: string
+        default: "128,512"
+
+permissions:
+  contents: read
+
+jobs:
+  prefill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: ${{ fromJSON(inputs.engines) }}
+        flavour: ${{ fromJSON(inputs.flavours) }}
+    env:
+      FILES: ${{ join(fromJSON(inputs.files), ',') }}
+      THREADS: ${{ inputs.threads }}
+      UBATCH: ${{ inputs.ubatch }}
+      FLAVOUR: ${{ matrix.flavour }}
+      ENGINE: ${{ matrix.engine.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ matrix.engine.repo }}
+          ref: ${{ matrix.engine.commit }}
+          path: engine
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build llama-bench (flavour)
+        run: |
+          set -euo pipefail
+          [[ "$FILES" =~ ^[A-Za-z0-9._,-]+$ && "$THREADS" =~ ^[0-9,]+$ && "$UBATCH" =~ ^[0-9,]+$ ]] || exit 2
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          lscpu | grep -E "Model name|Flags" | sed -E 's/(Flags:).*(avx512[a-z_0-9]*|amx[a-z_0-9]*).*/\1 (siehe unten)/' | head -1 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "instruction sets offered:" "$(grep -o -E 'avx2|avx512f|avx512_vnni|avx_vnni|amx_tile|amx_int8|amx_bf16|fma|f16c' /proc/cpuinfo | sort -u | tr '\n' ' ')" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$FLAVOUR" = "native" ]; then NATIVE=ON; ISA=""; else NATIVE=OFF; ISA="-DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON"; fi
+          cmake -S engine -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=$NATIVE $ISA -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF 2>&1 | tail -2
+          cmake --build build -j4 --target llama-bench 2>&1 | tail -2
+      - name: Models at the current pinned commit (SHA-256 checked)
+        run: |
+          set -euo pipefail
+          rev=$(python -c "import json,urllib.request; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/unsloth/Qwen3.5-4B-GGUF'))['sha'])")
+          echo "unsloth/Qwen3.5-4B-GGUF@$rev" | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in ${FILES//,/ }; do
+            python tools/hf_fetch_pinned.py --repo unsloth/Qwen3.5-4B-GGUF --revision "$rev" --pattern "$f" --out model --max-bytes 6000000000 --verify-sha --workers 1 | tail -1 | cut -c1-90
+          done
+      - name: Measure
+        run: |
+          set -euo pipefail
+          models=$(for f in ${FILES//,/ }; do printf 'model/%s,' "$f"; done); models=${models%,}
+          python tools/prefill_bench.py --bench build/bin/llama-bench --models "$models" --threads "$THREADS" --ubatch "$UBATCH" --out "prefill-$ENGINE-$FLAVOUR.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: prefill-${{ matrix.engine.name }}-${{ matrix.flavour }}
+          path: prefill-*.json
+          retention-days: 30
+          if-no-files-found: ignore
