@@ -21,6 +21,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import vision_bench as vb  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from vyvy_core.invoice_fields import read_invoice  # noqa: E402
 
 AMOUNT = r"(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})"
 
@@ -55,8 +57,11 @@ def run(images: str, out: str, tesseract: str, lang: str, psm: int) -> dict:
         p = subprocess.run([tesseract, str(d / t["file"]), "stdout", "-l", lang, "--psm", str(psm)], capture_output=True, text=True, timeout=300)
         wall = time.time() - t0
         got = parse_invoice(p.stdout)
+        core = read_invoice(p.stdout)  # the product rules (vyvy_core/invoice_fields.py): same check, plus the verified/needs_confirmation decision
+        core_date = f"{core.date[8:10]}.{core.date[5:7]}.{core.date[:4]}" if core.date else None
+        core_ok = {"rechnungsnummer": core.number == t["rechnungsnummer"], "datum": core_date == t["datum"], "brutto": (vb.euro(core.gross) if core.gross is not None else None) == t["brutto"]}
         ok = {k: got.get(k) == t[k] for k in vb.FIELDS}
-        rows.append({"file": t["file"], "variant": t["variant"], "wall_s": round(wall, 2), "returncode": p.returncode, "fields_ok": ok, "arithmetic_ok": arithmetic_ok(got),
+        rows.append({"file": t["file"], "variant": t["variant"], "wall_s": round(wall, 2), "returncode": p.returncode, "fields_ok": ok, "core_fields_ok": core_ok, "core_status": core.status, "core_verified_but_wrong": core.status == "verified" and not all(core_ok.values()), "arithmetic_ok": arithmetic_ok(got),
                      "brutto_value_ok": vb.amount_value_ok(got.get("brutto") or "", t["brutto"]), "parsed": got})
     total = sum(len(r["fields_ok"]) for r in rows)
     right = sum(sum(r["fields_ok"].values()) for r in rows)
@@ -69,7 +74,9 @@ def run(images: str, out: str, tesseract: str, lang: str, psm: int) -> dict:
     res = {"images": len(rows), "fields_right": right, "fields_total": total, "field_accuracy": round(right / total, 4) if total else None, "all_three_right": sum(all(r["fields_ok"].values()) for r in rows),
            "by_variant": {k: f"{a}/{b}" for k, (a, b) in by_variant.items()}, "wall_s_median": sorted(r["wall_s"] for r in rows)[len(rows) // 2] if rows else None,
            "peak_rss_mib_children": round(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024), "failed_runs": sum(r["returncode"] != 0 for r in rows),
-           "wrong_fields_that_pass_the_arithmetic_check": wrong_but_consistent, "rows": rows}
+           "wrong_fields_that_pass_the_arithmetic_check": wrong_but_consistent,
+           "core_rules": {"all_three_right": sum(all(r["core_fields_ok"].values()) for r in rows), "verified": sum(r["core_status"] == "verified" for r in rows), "verified_but_wrong": sum(r["core_verified_but_wrong"] for r in rows),
+                          "by_variant_all_three": {v: f"{sum(all(r['core_fields_ok'].values()) for r in rows if r['variant'] == v)}/{sum(1 for r in rows if r['variant'] == v)}" for v in sorted({r['variant'] for r in rows})}}, "rows": rows}
     Path(out).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     return res
 
