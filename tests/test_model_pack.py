@@ -50,6 +50,7 @@ def test_the_battery_scores_answers_and_names_loops_cuts_and_non_german():
     good = ["28", "Donnerstag", "297,50 €", "Rechnungen", "Bitte rufen Sie mich zurück, ich bitte um Rückruf.", "zum Beispiel", "Herren", "Bern", "Angebot, Mahnung, Zahlung", "Rechnung", "03.03.2027", "Ja"]
     tm = {"prompt_n": 20, "prompt_ms": 800.0, "predicted_n": 10, "predicted_ms": 1000.0}
     r = mq.evaluate([{"text": t, "finish": "stop", "timings": tm} for t in good])
+    assert r["answers"][0] == "28" and r["empty"] == 0 and r["reasoning_answers"] == 0
     assert r["german_passed"] == 12 and r["loops"] == 0 and r["cut_off"] == 0 and r["generation_tps"] == 10.0 and r["prefill_tps"] == 25.0
     bad = mq.evaluate([{"text": "the answer is twenty eight and the answer is twenty eight and the answer is twenty eight and the answer is twenty eight", "finish": "length", "timings": {}}] * 12)
     assert bad["german_passed"] == 0 and bad["loops"] == 12 and bad["cut_off"] == 12 and bad["german_language_share"] == 0.0
@@ -82,7 +83,8 @@ def test_every_pack_starts_its_server_with_the_slot_actions_the_cache_isolation_
     for p in packs.values():
         for prof in p.files:
             assert "--slot-save-path" in p.flags_for(prof), (p.id, prof)  # without it the erase of the prompt cache is answered with HTTP 501
-    assert model_pack.RUNTIME_REQUIRED in packs["qwen3.5-4b"].flags_for("edge-4gb") and packs["qwen3.5-4b"].flags_for("edge-4gb").count("--slot-save-path") == 1
+    f = packs["qwen3.5-4b"].flags_for("edge-4gb")
+    assert f.count("--slot-save-path") == 1 and f.count("--reasoning off") == 1 and all(p.flags_for(prof).count("--reasoning off") == 1 for p in packs.values() for prof in p.files)  # no model thinks in the product
 
 
 def test_a_server_without_slot_actions_is_reported_with_its_reason_and_not_as_isolated(monkeypatch):
