@@ -86,6 +86,11 @@
    "status": "done",
    "workflow": "quant-office.yml"
   },
+  "p003-datafirst-ab-clean-q6k": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
   "p003-fast-ab-human-q6k": {
    "attempts": 1,
    "claim_id": "p003-fast-ab-human-q6k.1.a4d5cbb4",
@@ -98,14 +103,21 @@
    "status": "running",
    "workflow": "quant-office.yml"
   },
+  "p003-mailtrim-ab-clean-q6k": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
   "p004-lab-q6k-00of16": {
    "attempts": 1,
    "claim_id": "p004-lab-q6k-00of16.1.22b2ba94",
    "claimed_at": "2026-12-08T12:59:15Z",
    "commit": "10073e4d6265ed7284bcd2a8abe53af959cb8280",
    "config_id": "d29ffde5fd5d",
-   "run_id": null,
-   "status": "claimed",
+   "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt ca6fdb3e73",
+   "run_commit": "ca6fdb3e73bc43abe12103e50c2c3f2aae5fcf96",
+   "run_id": 48065304750,
+   "status": "running",
    "workflow": "quant-office.yml"
   },
   "p004-lab-q6k-01of16": {
@@ -250,5 +262,5 @@
   }
  },
  "schema": 1,
- "updated_at": "2026-12-08T12:59:15Z"
+ "updated_at": "2026-12-08T13:06:12Z"
 }
