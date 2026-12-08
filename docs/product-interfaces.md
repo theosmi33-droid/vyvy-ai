@@ -91,3 +91,10 @@ An den Produkt-Auditor der Partneranwendung gesendet (Sitzungsnachricht, nur Anf
 ### Antwort des Produkt-Auditors (08.12.2026)
 
 Verbindliche Verträge für die neun Bereiche und eine Testinstanz mit synthetischen Daten sind **nicht zugesagt**: Der Auditor prüft, besitzt die Schnittstellen nicht und leitet die Anfrage nicht selbst an den Schreiber des Produkts weiter; der Schreiber arbeitet im befristeten Beschleunigungsmodus an anderen Paketen. Die Testinstanz (Zwilling, Laborserver) ist für den Referenznachweis reserviert und nicht für fremde Daten frei. Die Stabilität der vier bestätigten Pfade ist ein Hinweis, keine Zusicherung. **Alle neun Punkte bleiben offen, bis der Nutzer entscheidet**, ob und wann die Arbeit eingeschoben wird. Folge für Vyvy: Die Lese-Adapter für Kalender, Mail und Ablage bleiben ohne Vertrag; „Auslieferungsfähig“ ist nicht belegbar; der Vertragstest gegen die API-Beschreibung bleibt der einzige Beleg, bis eine Entscheidung vorliegt.
+
+
+## Offene Zusagen als Freigabe-Blocker (08.12.2026)
+
+`python tools/host_contract.py status` führt die 15 Zusagen auf, auf die sich die Maschine verlässt, mit Beleg und offener Frage; `gate` endet mit 1, solange eine nicht durch einen Lauf gegen eine autorisierte
+Testinstanz belegt ist. Die Prüfungen dazu stehen in `tests/test_host_contract.py` (Simulation mit Negativproben; echte Instanz über `VYVY_HOST_FIXTURE`). Wichtig: Die Trennung zwischen Personen hängt bei der
+Hostanbindung allein am Filter des Hosts (der Adapter stempelt jede Zeile mit der fragenden Sitzung); sie ist ohne Instanz unbelegt.
