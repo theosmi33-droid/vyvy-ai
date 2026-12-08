@@ -24,12 +24,31 @@ class Completion:
 
 
 class Chat(Protocol):
+    def reset_cache(self) -> bool: ...  # optional: drop every cached prompt state of the runtime (another person, another set of rights); True when it is certain that nothing is left
+
     def complete(self, messages: list[dict], *, schema: dict | None = None, max_tokens: int = 300) -> Completion: ...
 
 
 class LlamaServer:
     def __init__(self, url: str = "http://127.0.0.1:8080", timeout: int = 600) -> None:
         self.url, self.timeout = url.rstrip("/"), timeout
+
+    def reset_cache(self) -> bool:
+        """Erase the prompt cache of every slot (`POST /slots/<id>?action=erase`, pinned runtime). The runtime keeps prompt states across requests and may restore one into another conversation (llama.cpp #27148): when
+        the person or the set of rights changes, nothing of the earlier conversation may stay in it. False when the slots cannot be listed or one of them cannot be erased: the caller must treat that as `not isolated`."""
+        try:
+            with urllib.request.urlopen(self.url + "/slots", timeout=10) as r:
+                slots = json.loads(r.read())
+            ids = [s["id"] for s in slots if isinstance(s, dict) and isinstance(s.get("id"), int)]
+            if not ids:
+                return False
+            for i in ids:
+                req = urllib.request.Request(f"{self.url}/slots/{i}?action=erase", data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    r.read()
+        except (OSError, ValueError, KeyError):
+            return False
+        return True
 
     def complete(self, messages, *, schema=None, max_tokens=300) -> Completion:
         body = {"messages": messages, "max_tokens": max_tokens, "temperature": 0, "seed": 1, "cache_prompt": True, "chat_template_kwargs": {"enable_thinking": False}}
@@ -52,6 +71,11 @@ class Scripted:
 
     fn: Callable[[list[dict], dict | None], str]
     calls: list[dict] = field(default_factory=list)
+    resets: int = 0
+
+    def reset_cache(self) -> bool:
+        self.resets += 1
+        return True
 
     def complete(self, messages, *, schema=None, max_tokens=300) -> Completion:
         self.calls.append({"messages": messages, "schema": schema})

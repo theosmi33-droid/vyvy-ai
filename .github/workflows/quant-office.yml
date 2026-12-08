@@ -158,8 +158,8 @@ jobs:
           ROUTE_ARGS=(); ROUTE_URL=()
           if [[ -n "$ROUTE_FILE" ]]; then [[ "$ROUTE_FILE" =~ ^[A-Za-z0-9._-]+\.gguf$ ]] || exit 2; ROUTE_ARGS=(--route-args "-m ggufs-route/$ROUTE_FILE -c 4096 -t 4 --jinja --no-warmup"); ROUTE_URL=(--route-url http://127.0.0.1:8083); fi
           if [[ -n "$AB" ]]; then
-            [[ "$AB" =~ ^(fast|ctx|enum)$ ]] || exit 2
-            KEY=VYVY_FAST; [[ "$AB" == "ctx" ]] && KEY=VYVY_CTX; [[ "$AB" == "enum" ]] && KEY=VYVY_ENUM
+            [[ "$AB" =~ ^(fast|ctx|enum|datafirst|mailtrim)$ ]] || exit 2
+            KEY=VYVY_FAST; [[ "$AB" == "ctx" ]] && KEY=VYVY_CTX; [[ "$AB" == "enum" ]] && KEY=VYVY_ENUM; [[ "$AB" == "datafirst" ]] && KEY=VYVY_DATAFIRST; [[ "$AB" == "mailtrim" ]] && KEY=VYVY_MAILTRIM
             python tools/serve_and_run.py --server build/bin/llama-server --port 8082 --log "server-cases.log" --telemetry-out "telemetry-$CASES_SUITE-$FILE.json" "${ROUTE_ARGS[@]}" -- -m "ggufs/$FILE" -c 4096 -t 4 --jinja --no-warmup $FLAGS -- python tools/ab_run.py --variants "A:$KEY=0" "B:$KEY=1" "A2:$KEY=0" --out-prefix "cases-$CASES_SUITE-$FILE" -- python -m vyvy_core.cases --url http://127.0.0.1:8082 "${ROUTE_URL[@]}" --n 5 --suite "$CASES_SUITE" --seed "$CASES_SEED" --files $CASE_FILES --shard "$SHARD" | tee -a "$GITHUB_STEP_SUMMARY"
           else
           python tools/serve_and_run.py --server build/bin/llama-server --port 8082 --log "server-cases.log" --telemetry-out "telemetry-$CASES_SUITE-$FILE.json" "${ROUTE_ARGS[@]}" -- -m "ggufs/$FILE" -c 4096 -t 4 --jinja --no-warmup $FLAGS -- python -m vyvy_core.cases --url http://127.0.0.1:8082 "${ROUTE_URL[@]}" --n 10 --suite "$CASES_SUITE" --seed "$CASES_SEED" --files $CASE_FILES --shard "$SHARD" --out "cases-$CASES_SUITE-$FILE.json" | tee -a "$GITHUB_STEP_SUMMARY"

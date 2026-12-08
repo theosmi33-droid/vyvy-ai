@@ -1,0 +1,65 @@
+name: Upstream reproduction – cache contamination between conversations (CPU)
+
+# llama.cpp #27148: the RAM prompt cache (--cache-ram / --cache-idle-slots, on by default) was reported to restore an unrelated finished conversation into a fresh slot under concurrent load. Question for Vyvy: does it
+# show on the CPU runtime with the pinned fork and the current upstream, and does a slot erase between persons (what the product does) remove it? tools/cache_contamination.py; a clean result proves nothing about the code.
+on:
+  workflow_dispatch:
+    inputs:
+      engines:
+        type: string
+        default: '[{"name":"prism-fork","repo":"PrismML-Eng/llama.cpp","commit":"ba8becbe83fc7026ead9775f9f9696b576f64417"},{"name":"upstream","repo":"ggml-org/llama.cpp","commit":"8387d233a5c1024f236c53ce6d9dea8087deb535"}]'
+      variants:
+        type: string
+        default: "np1-default,np2-default,np2-no-idle,np2-cache-ram-0,np2-erase-between"
+
+permissions:
+  contents: read
+
+jobs:
+  repro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.engines) }}
+    env:
+      ENGINE: ${{ matrix.name }}
+      VARIANTS: ${{ inputs.variants }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.commit }}
+          path: engine
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build llama-server from the pinned source (CPU, AVX2 baseline)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          cmake -S engine -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF 2>&1 | tail -3
+          cmake --build build -j4 --target llama-server 2>&1 | tail -3
+      - name: Model at its current pinned commit (SHA-256 checked)
+        run: |
+          set -euo pipefail
+          [[ "$VARIANTS" =~ ^[a-z0-9,-]+$ ]] || exit 2
+          rev=$(python -c "import json,urllib.request; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/unsloth/Qwen3.5-4B-GGUF'))['sha'])")
+          echo "unsloth/Qwen3.5-4B-GGUF@$rev" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/hf_fetch_pinned.py --repo unsloth/Qwen3.5-4B-GGUF --revision "$rev" --pattern "Qwen3.5-4B-Q4_K_M.gguf" --out model --max-bytes 4000000000 --verify-sha --workers 1 | tail -1 | cut -c1-100
+      - name: Reproduce
+        run: |
+          set -euo pipefail
+          lscpu | grep -E "Model name" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/cache_contamination.py --model model/Qwen3.5-4B-Q4_K_M.gguf --server build/bin/llama-server --out "cache-contamination-$ENGINE.json" --variants "$VARIANTS" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: cache-contamination-${{ matrix.name }}
+          path: |
+            cache-contamination-*.json
+            server-*.log
+          retention-days: 30
+          if-no-files-found: ignore

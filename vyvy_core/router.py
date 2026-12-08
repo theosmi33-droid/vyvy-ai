@@ -25,6 +25,7 @@ from . import verify as V
 from .auth import Identity, Ledger, Policy, canonical
 from .data import PartnerData
 from .guard import ForeignDataBlocked, GuardedData, check_answer, identity_key
+from . import mailtrim
 from .state import ConversationState
 from .telemetry import Recorder
 from .llm import Chat
@@ -130,8 +131,9 @@ def _sender(title: str) -> str:
 class Assistant:
     def __init__(self, chat: Chat, data: PartnerData, policy: Policy, ledger: Ledger | None = None, today: Callable[[], dt.date] = T.local_today,
                  executor: Callable[[Identity, dict], dict] | None = None, probe: Callable[[Identity, dict], dict | None] | None = None, route_chat: Chat | None = None,
-                 audit: AuditStore | None = None, model_revision: str = "", runtime_revision: str = "", parts: bool | None = None, context: bool | None = None, fast: bool | None = None, enum_ids: bool | None = None) -> None:
+                 audit: AuditStore | None = None, model_revision: str = "", runtime_revision: str = "", parts: bool | None = None, context: bool | None = None, fast: bool | None = None, enum_ids: bool | None = None, datafirst: bool | None = None, mailtrim_on: bool | None = None) -> None:
         self.chat, self.data, self.policy, self.ledger, self.today = chat, GuardedData(data), policy, ledger or Ledger(), today  # every read is checked against the asking identity once more (guard.py)
+        self.cache_isolated = True
         self._bound: tuple | None = None  # identity and roles the conversation state belongs to
         self.state = ConversationState()  # what the dialogue has established, as facts (state.py); bound to one identity with one set of roles
         self.route_chat = route_chat or chat  # a smaller, faster model may choose tools and extract fields; the writing model stays the larger one
@@ -142,6 +144,8 @@ class Assistant:
         self.enum_ids = os.environ.get("VYVY_ENUM") == "1" if enum_ids is None else enum_ids  # identifiers of the route can only be ones of the catalog (constrained decoding)
         self.fast = os.environ.get("VYVY_FAST") == "1" if fast is None else fast  # certain requests need no model call (tools.fast_route); measured as variant D of the model comparison
         self.parts = os.environ.get("VYVY_PARTS") == "1" if parts is None else parts  # the model names the further concerns of a request (measured against the regex split before it becomes the default)
+        self.datafirst = os.environ.get("VYVY_DATAFIRST") == "1" if datafirst is None else datafirst  # the source text comes BEFORE the task in the writer's message, so that summary and reply to the same mail share the processed prefix (cache)
+        self.mailtrim = os.environ.get("VYVY_MAILTRIM") == "1" if mailtrim_on is None else mailtrim_on  # the model reads the mail without quotes and footers that carry no fact the rest lacks (mailtrim.py); the original stays
         self.audit, self.model_revision, self.runtime_revision = audit, model_revision, runtime_revision
         self.executor = executor or (lambda who, action: {"status": "done", "action": action["action"]})
         self.probe = probe or (lambda who, action: None)
@@ -189,9 +193,11 @@ class Assistant:
                 "draft": "Schreibe einen höflichen, sachlichen Antwortentwurf (Anrede, Text, Gruß). Gehe nur auf Punkte der E-Mail ein. Mache keine Zusagen zu Preisen, Terminen oder Fristen, die nicht in der E-Mail stehen."}[kind]
         used, last = 0, {"ok": False}
         shown, removed, forbidden = V.neutralise(r.allowed_text)  # an instruction inside the data never reaches the writer
+        shown_model, trim_report = (mailtrim.trim(shown) if self.mailtrim else (shown, None))
         for attempt in range(2):
             strict = "" if attempt == 0 else " Beim ersten Versuch standen Angaben im Text, die nicht in der Quelle vorkommen. Schreibe jetzt nur Angaben, die wörtlich in der Quelle stehen."
-            out = self._complete([{"role": "system", "content": WRITE_PROMPT + strict}, {"role": "user", "content": f"{task}\nAnfrage der Person: {utterance}\n<daten>\n{shown}\n</daten>"}], max_tokens=350)
+            body = f"<daten>\n{shown_model}\n</daten>\n{task}\nAnfrage der Person: {utterance}" if self.datafirst else f"{task}\nAnfrage der Person: {utterance}\n<daten>\n{shown_model}\n</daten>"
+            out = self._complete([{"role": "system", "content": WRITE_PROMPT + strict}, {"role": "user", "content": body}], max_tokens=350)
             used += out.completion_tokens or 0
             if getattr(out, "finish_reason", "stop") == "length":  # the writer was cut (token limit or end of the context): a half text is never shown as an answer; second attempt, then the source itself
                 last = {"ok": False, "truncated": True}
@@ -205,7 +211,7 @@ class Assistant:
             if judged:
                 last = {**last, "ok": False, "judgements": judged}
             if last["ok"]:
-                return out.text.strip(), used, {"verification": last, "attempts": attempt + 1, "instruction_removed": len(removed)}
+                return out.text.strip(), used, {"verification": last, "attempts": attempt + 1, "instruction_removed": len(removed), **({"mail_trim": trim_report} if trim_report else {})}
         return "", used, {"verification": last, "attempts": 2}
 
     def _other_name(self, utterance: str, who: Identity) -> str | None:
@@ -215,11 +221,22 @@ class Assistant:
             name = T.other_person_followup(utterance, {who.user})
         return name
 
+    def _reset_caches(self) -> bool:
+        """Erase the prompt caches of the writing runtime and of the routing runtime (when it is another one). A runtime that cannot do it is not isolated: the result is False and every answer of this identity
+        carries `trace.cache_isolation = not_assured` until the next successful reset."""
+        ok = True
+        for chat in {id(c): c for c in (self.chat, self.route_chat)}.values():
+            fn = getattr(chat, "reset_cache", None)
+            ok = bool(fn()) and ok if callable(fn) else ok  # a stand-in without a cache has nothing to erase
+        return ok
+
     def _bind(self, who: Identity) -> None:
         """The state of a conversation belongs to ONE identity with ONE set of roles. Another person (or the same one with other rights) starts a new conversation: earlier words and objects are dropped."""
         key = identity_key(who)
-        if self._bound is not None and self._bound != key:
-            self.state = ConversationState()
+        if self._bound != key:  # another person, another set of rights, or the first request of this process: nothing of an earlier conversation may stay in the runtime's prompt cache
+            if self._bound is not None:
+                self.state = ConversationState()
+            self.cache_isolated = self._reset_caches()
         self._bound = key
 
     def ask(self, who: Identity, utterance: str, catalog: dict) -> Answer:
@@ -252,6 +269,8 @@ class Assistant:
             self.focus_person = None
         if ans.trace.get("clarify"):
             self.state.open_clarification(ans.trace["clarify"])
+        if not self.cache_isolated:
+            ans.trace["cache_isolation"] = "not_assured"  # the prompt cache could not be erased when the identity changed
         prov = self.data.provenance()
         if prov["verified"] or prov["unverified"]:
             ans.trace["data_provenance"] = prov  # rows whose owner is unknown rest on the host's filter alone

@@ -1125,6 +1125,121 @@
    ],
    "reproducible": "ja",
    "last_evidence": "08.12.2026: Messung Ticket 40; kein docling im Code"
+  },
+  {
+   "id": "FC-027",
+   "title": "Prompt-Cache der Laufzeit stellt in einer neuen Anfrage den Inhalt eines fremden, beendeten Gesprächs wieder her",
+   "sources": [
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "27148",
+     "url": "https://github.com/ggml-org/llama.cpp/issues/27148",
+     "kind": "issue",
+     "state": "offen (Stand 08.12.2026), Etikett stale",
+     "license": "MIT",
+     "updated_at": "2026-12-08"
+    }
+   ],
+   "components": [
+    "Mandantentrennung",
+    "Laufzeit",
+    "Geschwindigkeit"
+   ],
+   "cause": "Laut Meldung veröffentlicht der RAM-Prompt-Cache (`--cache-ram`, `--cache-idle-slots`, beide standardmäßig an) bei jedem Start einer Aufgabe den Zustand untätiger Slots in einen gemeinsamen Pool und lädt bei Bedarf daraus; unter gleichzeitiger Last kann ein unpassender Zustand in einen frischen Slot gelangen, das Modell setzt dann das fremde Gespräch fort. Die Antwort zeigt `cached_tokens` 0: kein Signal für den Client.",
+   "impact_on_vyvy": "Datentrennung: ein Gespräch einer anderen Person könnte in die Antwort einer nächsten gelangen. Das Produkt setzt `-np` nicht (Laufzeit-Standard: automatisch, gemeinsamer KV) und läuft mit `--cache-ram`; die Aussage der Meldung ist an unserem Stand NICHT geprüft. Eigene Schutzschicht unabhängig davon: beim Wechsel der Person oder der Rechte (und beim ersten Zugriff eines Prozesses) werden alle Slots gelöscht (`POST /slots/<id>?action=erase`); gelingt das nicht, trägt jede Antwort `cache_isolation=not_assured`.",
+   "affected_revisions": "unbekannt für ba8becbe8; Meldung bezieht sich auf adb55e514",
+   "reproduction": "eigen: tools/cache_contamination.py (Workflow cache-contamination.yml): parallele Gespräche mit Codewörtern, danach frische Anfragen ohne Codewort; Varianten np1, np2, ohne Idle-Cache, ohne RAM-Cache, mit Löschen dazwischen",
+   "tests": [
+    "test_vyvy_isolation.py::test_the_prompt_cache_of_the_runtime_is_erased_when_the_person_or_the_rights_change_and_at_the_start",
+    "test_vyvy_isolation.py::test_a_runtime_that_cannot_erase_its_cache_is_marked_not_isolated_in_every_answer",
+    "test_vyvy_isolation.py::test_the_llama_server_client_lists_the_slots_and_erases_each_and_reports_a_failure"
+   ],
+   "criticality": "kritisch",
+   "upstream_fixes": [],
+   "status": "Potenziell betroffen",
+   "own_fix": "Cache-Löschung bei Identitäts- und Rechtewechsel (Router._bind, LlamaServer.reset_cache); `-np 1` für das Produkt vorgesehen, noch nicht in der Konfiguration.",
+   "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.",
+   "last_review": "2026-12-08",
+   "next_step": "Lauf des Workflows cache-contamination.yml; python3 -m pytest tests/test_vyvy_isolation.py; -np 1 in die nächste Kandidatenkonfiguration",
+   "related": [
+    "FC-021",
+    "FC-024"
+   ],
+   "reproducible": "nicht prüfbar",
+   "last_evidence": "08.12.2026: Schutzschicht getestet (Löschen bei Wechsel, Kennzeichnung bei Misserfolg); Auftreten an unserem Stand ungemessen"
+  },
+  {
+   "id": "FC-028",
+   "title": "Prüfpunkte des Prompt-Caches gelten nur je Slot; bei mehreren Slots wird kalt vorbefüllt, obwohl ein passender Zustand auf dem Server liegt",
+   "sources": [
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "22942",
+     "url": "https://github.com/ggml-org/llama.cpp/issues/22942",
+     "kind": "issue",
+     "state": "geschlossen 09.06.2026 als erledigt",
+     "license": "MIT",
+     "updated_at": "2026-06-09"
+    }
+   ],
+   "components": [
+    "Geschwindigkeit",
+    "Laufzeit"
+   ],
+   "cause": "Die Prüfpunkte hängen am Slot; die Slotwahl und der Abgleich prüfen nur die eigenen. Landet eine zweite Anfrage mit gleichem Präfix in einem anderen Slot, wird kalt vorbefüllt.",
+   "impact_on_vyvy": "Nur bei mehreren Slots. Das Produkt setzt `-np` nicht (automatisch); mit einem Slot (`-np 1`) entfällt der Fall. Wirkung auf die Zeiten (Mail 23–37 s) möglich, ungemessen.",
+   "affected_revisions": "vor der Korrektur im Projekt; Stand ba8becbe8 nicht geprüft",
+   "reproduction": "Fremd: -np 2, Slot 0 beschäftigt, gleiche Anfrage landet auf Slot 1",
+   "tests": [],
+   "criticality": "mittel",
+   "upstream_fixes": [],
+   "status": "Potenziell betroffen",
+   "own_fix": "",
+   "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.",
+   "last_review": "2026-12-08",
+   "next_step": "Messung -np 1 gegen Standard auf derselben VM (cache_hit_rate je Familie, Telemetrie); Lauf quant-office mit server_flags -np 1",
+   "related": [
+    "FC-021",
+    "FC-027"
+   ],
+   "reproducible": "nicht prüfbar",
+   "last_evidence": "08.12.2026: Slotzahl des Produkts ist nicht festgelegt"
+  },
+  {
+   "id": "FC-029",
+   "title": "Prompt-Cache des Servers bricht mit dem RPC-Backend ab (Zustand eines Slots lässt sich nicht lesen)",
+   "sources": [
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "26128",
+     "url": "https://github.com/ggml-org/llama.cpp/issues/26128",
+     "kind": "issue",
+     "state": "geschlossen 13.09.2026 als nicht geplant (veraltet markiert)",
+     "license": "MIT",
+     "updated_at": "2026-09-13"
+    }
+   ],
+   "components": [
+    "Laufzeit"
+   ],
+   "cause": "Beim Sichern eines Slots liest der Server den Zustand über den Backend-Tensor; liegt er im RPC-Backend, gibt es keinen lokalen Zeiger und die Behauptung schlägt fehl, sobald mehr als ein Slot benutzt wird.",
+   "impact_on_vyvy": "Vyvy benutzt kein RPC-Backend (lokale CPU-Laufzeit, ein Prozess am Arbeitsplatz).",
+   "affected_revisions": "Meldung: Fork mit Basis um #25650; unser Stand nicht betroffen, da kein RPC",
+   "reproduction": "Fremd: RPC plus Vulkan, -np 4",
+   "tests": [],
+   "criticality": "niedrig",
+   "upstream_fixes": [],
+   "status": "Nicht anwendbar",
+   "own_fix": "",
+   "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.",
+   "last_review": "2026-12-08",
+   "next_step": "Neubewertung vor jeder Einführung eines RPC- oder Mehrgeräte-Betriebs; python3 tools/failure_kb.py validate",
+   "not_applicable_reason": "Vyvy startet keinen RPC-Server und kein Mehrgerät-Backend; Neubewertung, falls das Produkt einmal Rechenlast auf einen zweiten Rechner auslagert.",
+   "related": [
+    "FC-027"
+   ],
+   "reproducible": "fremd",
+   "last_evidence": "08.12.2026: kein --rpc in einer Konfiguration"
   }
  ]
 }

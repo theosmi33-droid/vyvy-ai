@@ -37,7 +37,7 @@ CLAIM_ID = r"[A-Za-z0-9._-]{1,80}"
 CLAIM = re.compile(r"\[claim:(" + CLAIM_ID + r")\]")
 ALLOWED = {
     "quant-office.yml": {"cases_suite": r"clean|human|external|lab|isolation", "cases_seed": r"[123]", "repeat": r"\d{1,2}", "files": r"\[(?:\"[A-Za-z0-9._-]+\.gguf\"(?:,\s*)?)+\]", "server_flags": r"[a-z0-9 _-]{0,200}", "shard": r"\d{1,2}/\d{1,2}",
-                       "ab": r"fast|ctx|enum", "engine_parts": r"1|", "engine_ctx": r"1|", "engine_fast": r"1|", "route_run_id": r"\d{6,14}|", "route_file": r"[A-Za-z0-9._-]+\.gguf|", "quant_run_id": r"\d{6,14}", "needle": r"true|false", "claim_id": CLAIM_ID},
+                       "ab": r"fast|ctx|enum|datafirst|mailtrim", "engine_parts": r"1|", "engine_ctx": r"1|", "engine_fast": r"1|", "route_run_id": r"\d{6,14}|", "route_file": r"[A-Za-z0-9._-]+\.gguf|", "quant_run_id": r"\d{6,14}", "needle": r"true|false", "claim_id": CLAIM_ID},
     "model-compare.yml": {"run_big": r"\d{6,14}", "file_big": r"[A-Za-z0-9._-]+\.gguf", "run_small": r"\d{6,14}", "file_small": r"[A-Za-z0-9._-]+\.gguf", "flags": r"[a-z0-9 _-]{0,200}", "suite": r"clean|human|lab|isolation", "n": r"\d{1,2}", "claim_id": CLAIM_ID, "variants": r"[ABCD]{1,4}"},
 }
 BACKOFF_MINUTES = 90

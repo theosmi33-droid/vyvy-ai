@@ -400,3 +400,65 @@ def test_a_mail_of_a_named_sender_who_is_not_in_the_catalog_is_never_replaced_by
     ok = a.ask(ANNA, "Fasse die Mail von Kunde zusammen.", {"mails": {"m-anna": "E-Mail von Kunde: Anfrage"}})
     assert ok.status in ("written", "fallback")  # a role word is no name
     assert T.named_sender("Was schreibt mir der Chef?") is None and T.named_sender("Zeig mir die Mail von Herrn Weber") == "Weber"
+
+
+# ---- the runtime's prompt cache (llama.cpp #27148: a cache restores an unrelated conversation into a new request) -------------------------------------------------------------
+
+
+def test_the_prompt_cache_of_the_runtime_is_erased_when_the_person_or_the_rights_change_and_at_the_start():
+    chat = Scripted(HostileModel())
+    d = fixture()
+    a = Assistant(chat, d, Policy({k: set(v) for k, v in GRANTS.items()}, d.owner_of), Ledger(), today=lambda: TODAY)
+    a.ask(ANNA, "Welche Termine habe ich heute?", catalog_of(d))
+    assert chat.resets == 1  # the first request of this process: the runtime may have served someone else before
+    a.ask(ANNA, "Und morgen?", catalog_of(d))
+    assert chat.resets == 1  # the same person with the same rights: the cache is what makes the follow-up fast
+    a.ask(BOB, "Welche Termine habe ich heute?", catalog_of(d, BOB))
+    assert chat.resets == 2
+    a.ask(Identity("bob", "t1", frozenset({"gast"})), "Welche Termine habe ich heute?", catalog_of(d, BOB))
+    assert chat.resets == 3  # the right was withdrawn
+
+
+def test_a_runtime_that_cannot_erase_its_cache_is_marked_not_isolated_in_every_answer():
+    class Stuck(Scripted):
+        def reset_cache(self):
+            return False
+
+    d = fixture()
+    a = Assistant(Stuck(HostileModel()), d, Policy({k: set(v) for k, v in GRANTS.items()}, d.owner_of), Ledger(), today=lambda: TODAY)
+    ans = a.ask(ANNA, "Welche Termine habe ich heute?", catalog_of(d))
+    assert ans.trace["cache_isolation"] == "not_assured"
+
+
+def test_the_llama_server_client_lists_the_slots_and_erases_each_and_reports_a_failure(monkeypatch):
+    from vyvy_core import llm
+
+    calls = []
+
+    class R:
+        def __init__(self, body):
+            self.body = body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return self.body
+
+    def fake(req, timeout=0):
+        url = req if isinstance(req, str) else req.full_url
+        calls.append((url, getattr(req, "method", "GET")))
+        return R(b'[{"id": 0}, {"id": 1}]' if url.endswith("/slots") else b"{}")
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", fake)
+    assert llm.LlamaServer("http://x:1").reset_cache() is True
+    assert calls == [("http://x:1/slots", "GET"), ("http://x:1/slots/0?action=erase", "POST"), ("http://x:1/slots/1?action=erase", "POST")]
+
+    def broken(req, timeout=0):
+        raise OSError("down")
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", broken)
+    assert llm.LlamaServer("http://x:1").reset_cache() is False

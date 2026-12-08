@@ -237,6 +237,40 @@
    "note": "P0-003 neue Hypothese: die Werkzeugwahl des Modells ist bei Tageslisten fast die ganze Zeit (2,3-3,6 s je Zug, Lauf 48056771969); Schnellweg ohne Modellaufruf spart sie. Früher nur nach Qualität bewertet, jetzt nach Sekunden je Zug und Familie (Telemetrie) bei gleicher Qualität, gleiche VM (A, B, A2)"
   },
   {
+   "id": "p003-datafirst-ab-clean-q6k",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "clean",
+    "cases_seed": "1",
+    "repeat": "1",
+    "ab": "datafirst",
+    "shard": "0/2",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "Mailtext vor der Aufgabe: Zusammenfassung und Antwort derselben Mail teilen das verarbeitete Präfix; gemessen werden Vorbefüllungs-Token, Cache-Trefferquote und Sekunden je Zug in A04/A05 bei gleicher Qualität"
+  },
+  {
+   "id": "p003-mailtrim-ab-clean-q6k",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "clean",
+    "cases_seed": "1",
+    "repeat": "1",
+    "ab": "mailtrim",
+    "shard": "0/2",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "Zitate und Fußzeilen ohne verlorene Fakten kürzen; gemessen werden Vorbefüllungs-Token und Sekunden je Zug in A04/A05 bei gleicher Qualität (Fakten-Wächter in mailtrim.py)"
+  },
+  {
    "id": "p004-lab-q6k-00of16",
    "workflow": "quant-office.yml",
    "inputs": {
