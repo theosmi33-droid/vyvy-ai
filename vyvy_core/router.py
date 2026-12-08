@@ -715,13 +715,18 @@ class Assistant:
             return Answer("refused", f"Das darf ich nicht ausführen: {decision.reason}.", trace=trace, completion_tokens=used)
         if tool == "task_from_note":
             note = args.get("text", utterance)
-            out = self._complete([{"role": "system", "content": f"Entnimm der Sprachnotiz Titel, Frist (JJJJ-MM-TT, heute, morgen, ein Wochentag wie in der Notiz, oder null) und Person (oder null). Nur Angaben aus der Notiz. Heute ist {today.isoformat()}."},
-                                      {"role": "user", "content": note}], schema=NOTE_SCHEMA, max_tokens=120, fast=True, role="extract")
-            used += out.completion_tokens or 0
-            try:
-                args["fields"] = _loads_lenient(out.text)
-            except json.JSONDecodeError:
-                trace["extract_raw"] = out.text[:200]  # what the model answered instead of the JSON (a new model's habit shows here first)
+            extract_messages = [{"role": "system", "content": f"Entnimm der Sprachnotiz Titel, Frist (JJJJ-MM-TT, heute, morgen, ein Wochentag wie in der Notiz, oder null) und Person (oder null). Nur Angaben aus der Notiz. Heute ist {today.isoformat()}."},
+                                {"role": "user", "content": note}]
+            for attempt, limit in enumerate((120, 240)):  # a model that does not close the JSON within the budget gets ONE more try with twice the room (a cut-off object is never read as a task)
+                out = self._complete(extract_messages, schema=NOTE_SCHEMA, max_tokens=limit, fast=True, role="extract")
+                used += out.completion_tokens or 0
+                try:
+                    args["fields"] = _loads_lenient(out.text)
+                    break
+                except json.JSONDecodeError:
+                    trace.setdefault("extract_raw", []).append(out.text[:200])  # what the model answered instead of the JSON (a new model's habit shows here first)
+                    trace.setdefault("extract_finish", []).append(getattr(out, "finish_reason", None))
+            else:
                 return Answer("abstained", "Aus der Notiz kann ich keine Aufgabe sicher ableiten.", trace=trace, completion_tokens=used)
             args["text"] = note
         try:

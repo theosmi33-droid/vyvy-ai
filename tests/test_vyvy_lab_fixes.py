@@ -135,3 +135,26 @@ def test_a_task_note_answered_with_json_in_a_fence_or_a_sentence_is_still_read_a
 
     with pytest.raises(json.JSONDecodeError):
         _loads_lenient("Ich weiß nicht.")
+
+
+def test_a_note_extraction_that_is_cut_off_gets_one_more_try_and_the_raw_answers_are_traced():
+    from vyvy_core.router import NOTE_SCHEMA
+
+    calls = {"n": 0}
+
+    def chat(messages, schema):
+        if schema is ROUTE_SCHEMA:
+            return json.dumps({k: None for k in ROUTE_FIELDS} | {"tool": "task_from_note", "text": messages[-1]["content"]})
+        if schema is NOTE_SCHEMA:
+            calls["n"] += 1
+            return '{"title": "Angebotsunt' if calls["n"] == 1 else json.dumps({"title": "Angebotsunterlagen Becker", "due": "2026-12-09", "person": "Becker"})
+        return "x"
+
+    d = acc.fixture()
+    a = Assistant(Scripted(chat), d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY)
+    ans = a.ask(ANNA, "Mach daraus eine Aufgabe: Angebotsunterlagen für Herrn Becker bis Mittwoch.", {})
+    assert calls["n"] == 2 and ans.status == "needs_confirmation" and "Angebotsunterlagen" in ans.text
+    calls["n"] = -5  # never valid: both tries are traced and the note is not read as a task
+    b = Assistant(Scripted(lambda m, s: '{"title": "x' if s is NOTE_SCHEMA else chat(m, s)), d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY)
+    ans2 = b.ask(ANNA, "Mach daraus eine Aufgabe: Angebotsunterlagen für Herrn Becker bis Mittwoch.", {})
+    assert ans2.status == "abstained" and len(ans2.trace["extract_raw"]) == 2
