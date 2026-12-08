@@ -97,8 +97,13 @@
    "workflow": "quant-office.yml"
   },
   "p003-datafirst-ab-clean-q6k": {
-   "attempts": 0,
-   "status": "pending",
+   "attempts": 1,
+   "claim_id": "p003-datafirst-ab-clean-q6k.1.208ad88c",
+   "claimed_at": "2026-12-08T13:32:23Z",
+   "commit": "79c55ed6f523264d03ab77b3b89516637e1f5fe7",
+   "config_id": "2fe8fc45c26b",
+   "run_id": null,
+   "status": "claimed",
    "workflow": "quant-office.yml"
   },
   "p003-fast-ab-human-q6k": {
@@ -107,15 +112,21 @@
    "claimed_at": "2026-12-08T12:55:30Z",
    "commit": "3df0c6bf78df39215c9f4c0ee2edc0f7cd756d21",
    "config_id": "370373367b50",
+   "finished_at": "2026-12-08T13:29:50Z",
    "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt 10073e4d62",
    "run_commit": "10073e4d6265ed7284bcd2a8abe53af959cb8280",
    "run_id": 48064692079,
-   "status": "running",
+   "status": "done",
    "workflow": "quant-office.yml"
   },
   "p003-mailtrim-ab-clean-q6k": {
-   "attempts": 0,
-   "status": "pending",
+   "attempts": 1,
+   "claim_id": "p003-mailtrim-ab-clean-q6k.1.57e47ed8",
+   "claimed_at": "2026-12-08T13:32:23Z",
+   "commit": "79c55ed6f523264d03ab77b3b89516637e1f5fe7",
+   "config_id": "873640d83c7f",
+   "run_id": null,
+   "status": "claimed",
    "workflow": "quant-office.yml"
   },
   "p004-lab-q6k-00of16": {
@@ -124,10 +135,11 @@
    "claimed_at": "2026-12-08T12:59:15Z",
    "commit": "10073e4d6265ed7284bcd2a8abe53af959cb8280",
    "config_id": "d29ffde5fd5d",
+   "finished_at": "2026-12-08T13:26:17Z",
    "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt ca6fdb3e73",
    "run_commit": "ca6fdb3e73bc43abe12103e50c2c3f2aae5fcf96",
    "run_id": 48065304750,
-   "status": "running",
+   "status": "done",
    "workflow": "quant-office.yml"
   },
   "p004-lab-q6k-01of16": {
@@ -205,6 +217,16 @@
    "status": "pending",
    "workflow": "quant-office.yml"
   },
+  "p005-dach-edge": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p005-dach-q6k": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
   "verify-clean-edge-acaffa4": {
    "attempts": 1,
    "claimed_at": "2026-12-08T10:38:14Z",
@@ -272,5 +294,5 @@
   }
  },
  "schema": 1,
- "updated_at": "2026-12-08T13:10:48Z"
+ "updated_at": "2026-12-08T13:32:23Z"
 }
