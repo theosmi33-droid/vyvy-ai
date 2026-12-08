@@ -12,6 +12,10 @@ on:
         type: string
         default: '[{"pack":"qwen3.5-4b","profile":"edge-4gb"},{"pack":"granite-4.0-h-tiny","profile":"edge-4gb"},{"pack":"granite-4.0-h-tiny","profile":"professional-8gb"},{"pack":"ling-3.0-tiny","profile":"professional-8gb"},{"pack":"olala-v1.0-mini-7a1b","profile":"professional-8gb"},{"pack":"qwen3.5-4b","profile":"professional-8gb"}]'
 
+      extra_flags:
+        description: "Server flags added to EVERY candidate of this run, the reference included (comparable memory: e.g. --cache-ram 256 --ctx-checkpoints 4 bounds the prompt cache, which is 8 GiB by default and counts into the resident memory); letters, digits, dot, dash, underscore, space"
+        type: string
+        default: ""
       extra_suites:
         description: "Further engine suites per candidate as suite:cases_per_family, e.g. human:2,dach:1 (stage 2 diagnosis; empty = only the clean suite)"
         type: string
@@ -27,6 +31,7 @@ jobs:
     env:
       CANDIDATES: ${{ inputs.candidates }}
       EXTRA_SUITES: ${{ inputs.extra_suites }}
+      EXTRA_FLAGS: ${{ inputs.extra_flags }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -46,6 +51,8 @@ jobs:
           while IFS='|' read -r name pack profile repo file rrepo rcommit flags; do
             n=$((n+1))
             echo "::group::$name"
+            [[ "$EXTRA_FLAGS" =~ ^[A-Za-z0-9._\ -]*$ ]] || { echo "unzulässiges Zeichen in extra_flags"; exit 1; }
+            flags="$flags $EXTRA_FLAGS"
             [[ "$name$pack$profile$repo$file$rrepo$rcommit$flags" =~ ^[A-Za-z0-9._/:=@+\ \|-]*$ ]] || { echo "unzulässiges Zeichen"; continue; }
             rt="runtime-$(echo "$rrepo-$rcommit" | tr '/ ()' '____' | cut -c1-60)"
             if [ ! -x "$rt/build/bin/llama-server" ]; then
