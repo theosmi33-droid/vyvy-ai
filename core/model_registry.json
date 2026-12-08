@@ -64,11 +64,6 @@
      "pack": "gemma-4-e4b-qat",
      "profile": "professional-8gb",
      "state": "gemessen (Lauf 48160929051): Qualität 98,97 % (human 56/57, dach 10/10, clean 30/30), 0 kritisch, Zeit je Zug −54 % gegen die Referenz; kein Wechsel, weil Gesamtspeicher 8149 MB über der Klasse 8000 MB liegt: eigene Quantisierung der Per-Layer-Einbettungen offen"
-    },
-    {
-     "pack": "qwen3.5-9b",
-     "profile": "professional-8gb",
-     "state": "Messung läuft: bester deutscher Wert der Klasse im unabhängigen Maßstab (EuroEval 1,97 gegen 2,31), Zeitziele fraglich (Vorbefüllung 22 t/s)"
     }
    ],
    "fallback": {
@@ -100,6 +95,11 @@
      "pack": "nemotron-3.5-bolt-e4b",
      "profile": "professional-8gb",
      "reason": "Qualität 95,9 %, Gesamtspeicher 8831 MB über der Klasse; kein Vorsprung gegenüber der Basis Gemma"
+    },
+    {
+     "pack": "qwen3.5-9b",
+     "profile": "professional-8gb",
+     "reason": "Lauf 48166097758: Gesamtspeicher 9290 MB über der Klasse, Engine 28/30, Erzeugung 5,8 t/s (Ziel 30), Vorbefüllung 12 t/s; Deutsch alt 10/12 gegen 7/12, aber Qualität insgesamt 94,8 % unter der Referenz"
     }
    ]
   }
