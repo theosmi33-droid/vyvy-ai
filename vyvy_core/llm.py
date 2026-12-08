@@ -19,6 +19,7 @@ class Completion:
     completion_tokens: int | None = None
     prompt_tokens: int | None = None
     seconds: float = 0.0
+    timings: dict | None = None  # the server's own measurement of this call: prompt_n, prompt_ms, predicted_n, predicted_ms (prefill and generation apart)
 
 
 class Chat(Protocol):
@@ -38,7 +39,9 @@ class LlamaServer:
         with urllib.request.urlopen(req, timeout=self.timeout) as r:
             doc = json.loads(r.read())
         usage = doc.get("usage", {})
-        return Completion(doc["choices"][0]["message"]["content"], usage.get("completion_tokens"), usage.get("prompt_tokens"), time.time() - t0)
+        tm = doc.get("timings") if isinstance(doc.get("timings"), dict) else None
+        keep = {k: tm[k] for k in ("prompt_n", "prompt_ms", "predicted_n", "predicted_ms", "cache_n") if k in tm and isinstance(tm[k], (int, float))} if tm else None
+        return Completion(doc["choices"][0]["message"]["content"], usage.get("completion_tokens"), usage.get("prompt_tokens"), time.time() - t0, keep)
 
 
 @dataclass

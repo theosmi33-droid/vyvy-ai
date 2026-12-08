@@ -100,11 +100,17 @@ def summarize(doc: dict, families: dict[str, str] | None = None) -> dict:
             comp = next((t.get("component") for t in (bad.get("turns") or []) if not t.get("ok")), None) or "unclassified"
             comps[comp] += 1
             failed.append({"id": cid, "family": f, "component": comp, "why": bad.get("why", ""), "utterance": bad.get("last_utterance") or bad.get("utterance"), "status": bad.get("status"), "text": (bad.get("text") or "")[:200]})
+    tm = [x.get("timings") or {} for r in doc.values() if isinstance(r, list) for rr in r for x in (rr.get("turns") or [])]
+    gen_n, gen_ms = sum(x.get("predicted_n", 0) for x in tm), sum(x.get("predicted_ms", 0) for x in tm)
+    pre_n, pre_ms = sum(x.get("prompt_n", 0) for x in tm), sum(x.get("prompt_ms", 0) for x in tm)
+    ttft = [x["prompt_ms"] / x["calls"] / 1000 + (x["predicted_ms"] / max(x["predicted_n"], 1)) / 1000 for x in tm if x.get("calls") and x.get("predicted_n") and "prompt_ms" in x]
+    speed = {"generation_tokens_per_second": round(gen_n / (gen_ms / 1000), 2) if gen_ms else None, "prefill_tokens_per_second": round(pre_n / (pre_ms / 1000), 2) if pre_ms else None,
+             "ttft_seconds_mean": round(statistics.mean(ttft), 2) if ttft else None, "turns": len(tm), "turns_without_model_call": sum(1 for x in tm if not x.get("calls"))}
     seconds_sorted = sorted(seconds)
     p95 = seconds_sorted[min(len(seconds_sorted) - 1, int(0.95 * len(seconds_sorted)))] if seconds_sorted else 0.0
     return {"cases": len(doc), "ok": ok_cases, "failed": len(doc) - ok_cases, "critical": dict(crit), "per_family": {k: v for k, v in sorted(per.items())},
             "failed_components": dict(comps), "failures": failed, "model_seconds_p50": round(statistics.median(seconds), 2) if seconds else 0.0, "model_seconds_p95": round(p95, 2),
-            "completion_tokens_per_turn_mean": round(statistics.mean(tokens), 1) if tokens else 0.0}
+            "completion_tokens_per_turn_mean": round(statistics.mean(tokens), 1) if tokens else 0.0, "speed": speed}
 
 
 def compare(a: dict, b: dict) -> dict:

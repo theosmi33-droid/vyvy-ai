@@ -1,0 +1,101 @@
+name: Model comparison A to D (one machine)
+
+# Bounded comparison, one job so that all variants share the machine: A 4B alone, B 2B alone, C 2B routes and 4B writes, D fast paths and 4B (tools/model_compare.py). Same cases, same engine commit,
+# same flags. Result: out/compare.json (quality per family, generation and prefill speed, time to first token, task time, load times, peak memory of all processes summed, idle memory at 16K and 32K
+# context) and the decision rule: the FASTEST variant that meets every requirement. The CPU model is printed; a result is only valid for this machine type. Free runner only, nothing is billed.
+on:
+  workflow_dispatch:
+    inputs:
+      run_big:
+        description: "Run id of the quantize run with the 4B file (artifact quant-ggufs)"
+        type: string
+        default: "47809499637"
+      file_big:
+        type: string
+        default: "qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf"
+      run_small:
+        description: "Run id of the quantize run with the 2B file (artifact quant-ggufs)"
+        type: string
+        default: ""
+      file_small:
+        type: string
+        default: "qwen3.5-2b-Q4_K_M-imatrix-de.gguf"
+      flags:
+        description: "Extra llama-server flags (the product configuration under test)"
+        type: string
+        default: "--no-repack -ctk q4_0 -ctv q4_0 -ub 32 --cache-ram 256 --ctx-checkpoints 4"
+      suite:
+        type: string
+        default: "human"
+      n:
+        description: "Cases per family"
+        type: string
+        default: "5"
+      variants:
+        type: string
+        default: "ABCD"
+      fork_commit:
+        type: string
+        default: "ba8becbe83fc7026ead9775f9f9696b576f64417"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      FILE_BIG: ${{ inputs.file_big }}
+      FILE_SMALL: ${{ inputs.file_small }}
+      FLAGS: ${{ inputs.flags }}
+      SUITE: ${{ inputs.suite }}
+      N: ${{ inputs.n }}
+      VARIANTS: ${{ inputs.variants }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: PrismML-Eng/llama.cpp
+          ref: ${{ inputs.fork_commit }}
+          path: llama
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build llama-server (CPU, AVX2 baseline)
+        run: |
+          set -euo pipefail
+          [[ "$FILE_BIG" =~ ^[A-Za-z0-9._-]+\.gguf$ && "$FILE_SMALL" =~ ^[A-Za-z0-9._-]+\.gguf$ && "$N" =~ ^[0-9]+$ && "$SUITE" =~ ^(clean|human|lab)$ && "$VARIANTS" =~ ^[ABCD]+$ ]] || exit 2
+          re_flags='^[a-z0-9 _-]*$'; [[ "$FLAGS" =~ $re_flags ]] || exit 2
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF
+          cmake --build build -j4 --target llama-server
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: quant-ggufs
+          path: ggufs
+          run-id: ${{ inputs.run_big }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: quant-ggufs
+          path: ggufs-small
+          run-id: ${{ inputs.run_small }}
+          github-token: ${{ github.token }}
+      - name: Compare
+        run: |
+          set -uo pipefail
+          lscpu | grep -E "Model name" | tee -a "$GITHUB_STEP_SUMMARY"
+          sha256sum "ggufs/$FILE_BIG" "ggufs-small/$FILE_SMALL" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/model_compare.py run --server build/bin/llama-server --big "ggufs/$FILE_BIG" --small "ggufs-small/$FILE_SMALL" --suite "$SUITE" --n "$N" --flags "$FLAGS" --variants "$VARIANTS" --out-dir out | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: model-compare
+          path: out/
+          retention-days: 90
+          if-no-files-found: ignore

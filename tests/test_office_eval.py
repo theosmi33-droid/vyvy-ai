@@ -102,3 +102,11 @@ def test_the_variant_files_of_an_ab_run_are_evaluated_each_with_its_name(tmp_pat
     res = oe.evaluate_dir(tmp_path)
     assert sorted(r["run"]["file"] for r in res) == ["f.gguf.A.json".replace(".json", ""), "f.gguf.A2", "f.gguf.B"] or len(res) == 3
     assert sorted(r["summary"]["ok"] for r in res) == [0, 1, 1]
+
+
+def test_generation_and_prefill_speed_come_from_the_servers_own_timings():
+    doc = _doc({"H01-000": True, "H01-001": True})
+    doc["H01-000"][0]["turns"][0]["timings"] = {"prompt_n": 300, "prompt_ms": 10000.0, "predicted_n": 30, "predicted_ms": 4000.0, "calls": 1}
+    doc["H01-001"][0]["turns"][0]["timings"] = {}  # a fast path: no model call
+    sp = oe.summarize(doc)["speed"]
+    assert sp["generation_tokens_per_second"] == 7.5 and sp["prefill_tokens_per_second"] == 30.0 and sp["turns_without_model_call"] == 1 and sp["ttft_seconds_mean"] == 10.13

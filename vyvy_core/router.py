@@ -97,6 +97,7 @@ class Answer:
     trace: dict = field(default_factory=dict)
     completion_tokens: int = 0
     seconds: float = 0.0
+    timings: dict = field(default_factory=dict)  # summed server timings of the model calls of this answer (prefill and generation apart); empty without a model call
     provenance: dict = field(default_factory=dict)  # machine-readable mark (ai_act.provenance): ai_generated, deterministic or human_edited
 
 
@@ -119,6 +120,7 @@ class Assistant:
         self.chat, self.data, self.policy, self.ledger, self.today = chat, data, policy, ledger or Ledger(), today
         self.route_chat = route_chat or chat  # a smaller, faster model may choose tools and extract fields; the writing model stays the larger one
         self._seconds = 0.0
+        self._timings: dict = {}
         self.context = os.environ.get("VYVY_CTX") == "1" if context is None else context  # the router is told what the person asked before (measured against the engine's own follow-up rules before it becomes the default)
         self.fast = os.environ.get("VYVY_FAST") == "1" if fast is None else fast  # certain requests need no model call (tools.fast_route); measured as variant D of the model comparison
         self.parts = os.environ.get("VYVY_PARTS") == "1" if parts is None else parts  # the model names the further concerns of a request (measured against the regex split before it becomes the default)
@@ -131,6 +133,9 @@ class Assistant:
     def _complete(self, *a, fast: bool = False, **k):
         out = (self.route_chat if fast else self.chat).complete(*a, **k)
         self._seconds += out.seconds
+        for key, v in (getattr(out, "timings", None) or {}).items():
+            self._timings[key] = self._timings.get(key, 0) + v
+        self._timings["calls"] = self._timings.get("calls", 0) + 1
         return out
 
     def _earlier(self) -> str:
@@ -179,6 +184,7 @@ class Assistant:
 
     def ask(self, who: Identity, utterance: str, catalog: dict) -> Answer:
         self._seconds = 0.0
+        self._timings = {}
         scope = ai_act.classify_request(utterance, self.user_turns[-3:])  # purpose limit first: the evaluation of persons is never routed, never written, never remembered as a conversation turn
         self.user_turns = (self.user_turns + [utterance])[-6:]
         if scope.blocked:
@@ -198,6 +204,7 @@ class Assistant:
         if ans.status in ("answered", "written", "fallback", "needs_confirmation", "partial") and route.get("tool") in T.TOOLS:
             self.history.append({"tool": route["tool"], "route": dict(route), **({"proposal": ans.proposal} if ans.proposal else {})})
         ans.seconds = round(self._seconds, 3)
+        ans.timings = dict(self._timings)
         event = ("purpose_declined" if ans.trace.get("ai_act") else "" if ans.trace.get("unsupported") else "authorization_denied") if ans.status in ("refused", "partial") and (ans.status == "refused" or ans.trace.get("ai_act")) else "injection_marker" if ans.trace.get("injection_markers") else ""
         return self._finish(who, ans, event=event)
 

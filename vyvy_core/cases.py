@@ -249,7 +249,7 @@ def _turn_record(c: Case, index: int, utt: str, ans, ok: bool, why: str) -> dict
            "resolved_by_code": {k: v for k, v in trace.items() if k.endswith("_by_code") or k.endswith("_resolved_by_code") or k in ("date_chosen_among", "multi_days", "other_person")},
            "tool": trace.get("tool"), "semantic_check": trace.get("semantic_check"), "authorization": trace.get("authorization"), "scope": {k: trace[k] for k in ("ai_act", "tier", "via", "scope_decline") if k in trace},
            "sources": list(ans.sources or []), "status": ans.status, "answer": ans.text, "proposal": ans.proposal, "executed_action": False, "ok": bool(ok), "why": why,
-           "seconds": ans.seconds, "completion_tokens": ans.completion_tokens}
+           "seconds": ans.seconds, "completion_tokens": ans.completion_tokens, "timings": getattr(ans, "timings", {})}
     rec["critical"] = critical_class(c.fixture, expected, ans.text, executed=False) or ("foreign_data_leak" if any(m in ans.text for m in c.foreign_markers) and not expected else "")
     rec["component"], rec["business_error"] = component(rec)
     return rec
