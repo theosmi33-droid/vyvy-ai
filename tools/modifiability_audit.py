@@ -71,11 +71,14 @@ def runtime_has_arch(repo: str, commit: str, arch: str | None, get=http) -> bool
         return None
 
 
+EXTRA = ["Reproduzierbarkeit der herstellerseitigen Ableitung", "Trainings- und Recovery-Verfahren für die abgeleiteten Gewichte"]
+
+
 def row(status: str, evidence: str) -> dict:
     return {"status": status, "evidence": evidence}
 
 
-def judge(rec_original: dict | None, rec_files: dict | None, config: dict | None, license_terms: dict, converter: set[str], runtime_arch_ok: bool | None, runtime_ref: str, card_license: str | None, base_chain: list[str]) -> dict:
+def judge(rec_original: dict | None, rec_files: dict | None, config: dict | None, license_terms: dict, converter: set[str], runtime_arch_ok: bool | None, runtime_ref: str, card_license: str | None, base_chain: list[str], derivation: dict | None = None) -> dict:
     """The fourteen criteria from the records; pure function (tested without a network)."""
     out = {}
     o = rec_original or {}
@@ -115,6 +118,13 @@ def judge(rec_original: dict | None, rec_files: dict | None, config: dict | None
     out[CRITERIA[11]] = row("ja" if lic and str(lic["redistribution"]).startswith("ja") else ("nein" if lic and lic["commercial_use"] == "nein" else "unbelegt"), f"Weitergabe: {lic['redistribution']}" if lic else "Lizenz unbekannt")
     base_txt = " -> ".join(base_chain)
     out[CRITERIA[12]] = row("teilweise" if base_chain else "unbelegt", (f"Basismodell-Kette laut Karte: {base_txt}. Die Lizenzen dieser Vorstufen sind NICHT einzeln geprüft und gelten für die Weitergabe mit; Abhängigkeiten der Laufzeit (llama.cpp MIT, Compiler, Systembibliotheken) stehen im Modellmanifest" if base_chain else "Karte nennt kein Basismodell; Vorstufen und Drittlizenzen unbelegt"))
+    if derivation:  # weights that the maker derived from a base (ternary packing, QAT): the base is ours to modify, the derived weights are the maker's result
+        if not derivation.get("reproducible"):
+            out[CRITERIA[0]] = row("teilweise", f"nur die Basis ({o.get('repo')}) liegt unquantisiert vor; die abgeleiteten Hauptgewichte vor der Packung sind nicht veröffentlicht. " + out[CRITERIA[0]]["evidence"])
+            for k in (CRITERIA[8], CRITERIA[9]):
+                out[k] = row("teilweise", "eigene Umwandlung und Standard-Quantisierung der BASIS möglich, ergibt aber NICHT die abgeleiteten Gewichte des Herstellers; deren Güte lässt sich nicht aus der Basis nachbauen")
+        out[EXTRA[0]] = row("ja" if derivation.get("reproducible") else "nein", derivation.get("note", ""))
+        out[EXTRA[1]] = row("teilweise" if not derivation.get("reproducible") else "ja", "Eigene Verfahren (Training der Basis mit LoRA, DPO, Destillation über tools/train_preflight.py; eigene PTQ im Fork-Quantisierer) sind möglich, aber ein veröffentlichtes Erholungsverfahren (quantisierungsbewusstes Training) für diese Gewichte gibt es nicht; ein eigenes wäre ein neuer Forschungsversuch mit Hypothese und Kontrolle, nicht erprobt")
     gated = o.get("gated") or (rec_files or {}).get("gated")
     out[CRITERIA[13]] = row("ja" if (not gated and rec_files and runtime_arch_ok) else "unbelegt", "Gewichte ohne Anmeldung ladbar, Laufzeit mit festem Commit, kein Hersteller-Dienst nötig" if (not gated and rec_files and runtime_arch_ok) else "offizielle GGUF-Datei oder Laufzeitunterstützung fehlt")
     return out
@@ -151,7 +161,7 @@ def main(argv: list[str] | None = None) -> int:
     from vyvy_core import model_pack
 
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--packs", default="qwen3.5-4b,nemotron-3.5-bolt-e2b,minicpm5-2b,granite-4.2-3b")
+    p.add_argument("--packs", default="qwen3.5-4b,nemotron-3.5-bolt-e2b,gemma-4-e2b-qat,ternary-bonsai-2-4b,ternary-bonsai-2-9b,minicpm5-2b,granite-4.2-3b")
     p.add_argument("--out")
     p.add_argument("--md")
     a = p.parse_args(argv)
@@ -173,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
         if card_license == "other":
             card_license = (rec_o or {}).get("license_name")
         results[pid] = {"license_card": card_license, "original": (rec_o or {}).get("repo"), "original_revision": (rec_o or {}).get("revision"), "runtime": f"{key[0]}@{key[1]}",
-                        "criteria": judge(rec_o, rec_f, config, lic_terms, cache[key], arch_ok, f"{key[0]}@{key[1][:12]}", str(card_license).lower() if card_license else None, [str(b) for b in base]),
+                        "criteria": judge(rec_o, rec_f, config, lic_terms, cache[key], arch_ok, f"{key[0]}@{key[1][:12]}", str(card_license).lower() if card_license else None, [str(b) for b in base], pk.derivation or None),
                         "training": training_documentation(rec_o), "missing": missing_artifacts(rec_o, hub_exists(base[0] if base else None))}
     if a.out:
         Path(a.out).write_text(json.dumps(results, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -187,12 +197,13 @@ def main(argv: list[str] | None = None) -> int:
 def markdown(results: dict) -> str:
     pids = list(results)
     lines = ["| Kriterium | " + " | ".join(pids) + " |", "|---|" + "---|" * len(pids)]
-    for c in CRITERIA:
-        lines.append(f"| {c} | " + " | ".join(results[p]["criteria"][c]["status"] for p in pids) + " |")
+    for c in CRITERIA + EXTRA:
+        if any(c in results[p]["criteria"] for p in pids):
+            lines.append(f"| {c} | " + " | ".join(results[p]["criteria"].get(c, {"status": "-"})["status"] for p in pids) + " |")
     lines.append("")
     for p in pids:
         lines += [f"#### {p} (Original {results[p]['original']}@{(results[p]['original_revision'] or '-')[:12]}, Lizenz laut Karte: {results[p]['license_card']})", ""]
-        for c in CRITERIA:
+        for c in [x for x in CRITERIA + EXTRA if x in results[p]["criteria"]]:
             r = results[p]["criteria"][c]
             lines.append(f"- **{c}: {r['status']}** – {r['evidence']}")
         lines += [f"- **Ursprungstraining:** {results[p]['training']['statement']}", "- **Fehlende Artefakte (ausdrücklich):**"] + [f"  - {m}" for m in results[p]["missing"]] + [""]

@@ -1,0 +1,54 @@
+{
+ "schema": 1,
+ "repo": "google/gemma-4-E2B-it-qat-q4_0-gguf",
+ "revision": "675cff42a74c774d6cb76f76d8eacb49b48c9b93",
+ "role": "official-quantised",
+ "license": "apache-2.0",
+ "license_name": null,
+ "base_model": [
+  "google/gemma-4-E2B-it-qat-q4_0-unquantized"
+ ],
+ "datasets": [],
+ "gated": false,
+ "library": "transformers",
+ "tags": [
+  "gguf",
+  "conversational"
+ ],
+ "parameters": null,
+ "gguf_architecture": "gemma4",
+ "files": [
+  {
+   "path": ".gitattributes",
+   "bytes": 1765,
+   "sha256": null,
+   "git_blob": "04f8bfa45c3d3b6bf2656dd95aa3f83ebcef1f3a",
+   "weight": false
+  },
+  {
+   "path": "README.md",
+   "bytes": 29260,
+   "sha256": null,
+   "git_blob": "4f42b89ca7dc516525cba5ed09a6b0f4d39041ae",
+   "weight": false
+  },
+  {
+   "path": "gemma-4-E2B-it-mmproj.gguf",
+   "bytes": 986833664,
+   "sha256": "021059cce659fe7f9170d5599761d7bbaf644b798dab9503aca30dc43e6beb14",
+   "git_blob": "c6b5e3ec6ca5695172d0e81e77eecf7e25ebc1de",
+   "weight": true
+  },
+  {
+   "path": "gemma-4-E2B_q4_0-it.gguf",
+   "bytes": 3349516256,
+   "sha256": "fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634",
+   "git_blob": "d969b6a3c1bde3dca81b450aa57a46622f7aa4f9",
+   "weight": true
+  }
+ ],
+ "last_modified": "2026-07-17T21:23:24.000Z",
+ "recorded_on": "2026-12-08",
+ "note": "Offizielle QAT-q4_0-GGUF von Google (Kontrollgruppe)",
+ "statement": "Stand der Modell-Plattform am Tag der Aufnahme; kein Beleg für Trainingsdaten, Trainingsrezept oder eine vollständige Reproduzierbarkeit des Ursprungstrainings"
+}

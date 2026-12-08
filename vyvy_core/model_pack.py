@@ -34,6 +34,7 @@ class ModelPack:
     qualification: dict = field(default_factory=dict)
     revision: str = ""  # commit id of the weight repository (immutable); empty = "latest at the time of the run", which is no reference for an acceptance run
     provenance: dict = field(default_factory=dict)  # paths of the provenance records (tools/provenance.py): the files that are used and the unquantised original
+    derivation: dict = field(default_factory=dict)  # a vendor-side derivation of the weights (ternary, QAT) with whether it is reproducible by us
 
     def file_for(self, profile: str) -> str | None:
         return self.files.get(profile)
@@ -56,7 +57,7 @@ def load(path: Path = PATH) -> dict[str, ModelPack]:
     out = {}
     for pid, p in doc["packs"].items():
         out[pid] = ModelPack(pid, p["family"], p["status"], p["architecture"], p["total_b"], p["active_b_declared"], p["license"], p["repo"], p.get("files", {}), p.get("runtime", {}), p.get("template_kwargs", {}),
-                             p.get("server_flags", {}), p.get("qualification", {}), p.get("revision", ""), p.get("provenance", {}))
+                             p.get("server_flags", {}), p.get("qualification", {}), p.get("revision", ""), p.get("provenance", {}), p.get("derivation", {}))
     return out
 
 

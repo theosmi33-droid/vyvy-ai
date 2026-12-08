@@ -1,0 +1,96 @@
+{
+ "schema": 1,
+ "repo": "prism-ml/Ternary-Bonsai-2-2B-gguf",
+ "revision": "a6032a5089ac27e96be3a80c7b42d1ad0bd89887",
+ "role": "official-quantised",
+ "license": "apache-2.0",
+ "license_name": null,
+ "base_model": [
+  "Qwen/Qwen3.5-2B"
+ ],
+ "datasets": [],
+ "gated": false,
+ "library": "llama.cpp",
+ "tags": [
+  "gguf",
+  "conversational"
+ ],
+ "parameters": null,
+ "gguf_architecture": "qwen35",
+ "files": [
+  {
+   "path": ".gitattributes",
+   "bytes": 1866,
+   "sha256": null,
+   "git_blob": "573d87f0fd7779f07d938014affe6f9d872667cd",
+   "weight": false
+  },
+  {
+   "path": "LICENSE",
+   "bytes": 10174,
+   "sha256": null,
+   "git_blob": "66a27ec5ff940d3a9652d2948746ebac4c9d0188",
+   "weight": false
+  },
+  {
+   "path": "NOTICE.txt",
+   "bytes": 409,
+   "sha256": null,
+   "git_blob": "f90179ad7823ab0d98f31490f50aa160870543b1",
+   "weight": false
+  },
+  {
+   "path": "README.md",
+   "bytes": 8755,
+   "sha256": null,
+   "git_blob": "db50fc8994ea72d45da4db87b94cdd56d270fea9",
+   "weight": false
+  },
+  {
+   "path": "SHA256SUMS",
+   "bytes": 497,
+   "sha256": null,
+   "git_blob": "9969084986c7d59ea03062ef8bacde84c9bbe2f8",
+   "weight": false
+  },
+  {
+   "path": "Ternary-Bonsai-2-2B-PQ2_0.gguf",
+   "bytes": 517312992,
+   "sha256": "d5f01a4ecaf49239653308ee732ad1a0c5f802c0ddb997549fc7b694c8b45928",
+   "git_blob": "e134b65808960d9a271aa6e2e923a43bb07e87bf",
+   "weight": true
+  },
+  {
+   "path": "Ternary-Bonsai-2-2B-PTQ1_0.gguf",
+   "bytes": 429183456,
+   "sha256": "36061ad406df8a4903a6db005be350c50fabfaf717f9ef0acf4b76adcd9929fa",
+   "git_blob": "0db3716c9a1cdbaa18aab47af5aeb47df5ecf710",
+   "weight": true
+  },
+  {
+   "path": "Ternary-Bonsai-2-2B-Q2_0.gguf",
+   "bytes": 546689504,
+   "sha256": "c2893fa6f951daee8b7263d5f49b455e57989ef56417a22125b03566dc560650",
+   "git_blob": "c8e0bca94070bf0e3e5f31cadfa498fdda863754",
+   "weight": true
+  },
+  {
+   "path": "Ternary-Bonsai-2-2B-mmproj-BF16.gguf",
+   "bytes": 671372832,
+   "sha256": "b48586d703bb776ad6f2e82e018d571e4e7aa12f3c1a9098d93db15f87008f5b",
+   "git_blob": "ccf80a27782dab3856d7fee6d0c9c925191fa4bb",
+   "weight": true
+  },
+  {
+   "path": "Ternary-Bonsai-2-2B-mmproj-Q8_0.gguf",
+   "bytes": 364664352,
+   "sha256": "ac9934e8d7966d0d62442c202ec8fdad99a045dea79366c1a4a246a46f5c0533",
+   "git_blob": "dcbcf14edfc851c585f3ce255dc09b05221964d3",
+   "weight": true
+  }
+ ],
+ "last_modified": "2026-11-04T22:31:37.000Z",
+ "recorded_on": "2026-12-08",
+ "note": "Ternary Bonsai 2 2B (PrismML, abgeleitet von Qwen3.5-2B): Dateien PQ2_0, PTQ1_0, Q2_0, Vision-Projektor",
+ "statement": "Stand der Modell-Plattform am Tag der Aufnahme; kein Beleg für Trainingsdaten, Trainingsrezept oder eine vollständige Reproduzierbarkeit des Ursprungstrainings"
+}

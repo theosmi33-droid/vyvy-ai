@@ -151,6 +151,246 @@
    "Basisgewichte vor dem Nachtraining: unter dem genannten Basismodell veröffentlicht (Revision nicht aufgenommen)"
   ]
  },
+ "gemma-4-e2b-qat": {
+  "license_card": "apache-2.0",
+  "original": "google/gemma-4-E2B-it-qat-q4_0-unquantized",
+  "original_revision": "6befbaca7398925921802abd1f277b495b78b738",
+  "runtime": "ggml-org/llama.cpp@8387d233a5c1024f236c53ce6d9dea8087deb535",
+  "criteria": {
+   "unquantisierte Originalgewichte": {
+    "status": "ja",
+    "evidence": "model.safetensors (bfloat16) bei google/gemma-4-E2B-it-qat-q4_0-unquantized@6befbaca7398"
+   },
+   "vollständige Tensorstruktur": {
+    "status": "ja",
+    "evidence": "Safetensors-Dateien mit Index oder als Einzeldatei"
+   },
+   "Modellkonfiguration": {
+    "status": "ja",
+    "evidence": "config.json"
+   },
+   "Tokenizer und Vokabular": {
+    "status": "ja",
+    "evidence": "tokenizer.json, tokenizer_config.json"
+   },
+   "Architekturimplementierung (Bibliothek)": {
+    "status": "ja",
+    "evidence": "Klasse Gemma4ForConditionalGeneration in der Transformers-Bibliothek (kein Modellcode aus dem Repository)"
+   },
+   "Architektur in der Laufzeit": {
+    "status": "ja",
+    "evidence": "GGUF-Architektur 'gemma4' in src/llama-arch.cpp von ggml-org/llama.cpp@8387d233a5c1"
+   },
+   "Trainingsunterstützung": {
+    "status": "ja",
+    "evidence": "Transformers-Klasse mit Originalgewichten: SFT, LoRA und volles Fine-Tuning sind technisch möglich, hier NICHT erprobt (Speicherbedarf vor dem Lauf prüfen)"
+   },
+   "Exportierbarkeit": {
+    "status": "ja",
+    "evidence": "Gemma4ForConditionalGeneration ist im Konverter ggml-org/llama.cpp@8387d233a5c1 registriert"
+   },
+   "eigene GGUF-Konvertierung": {
+    "status": "ja",
+    "evidence": "Konverter, Originalgewichte und Laufzeit passen zusammen"
+   },
+   "eigene Quantisierung": {
+    "status": "ja",
+    "evidence": "llama-quantize arbeitet auf der eigenen F16/BF16-GGUF-Datei (Tensortypen, Wichtungsmatrix, Per-Tensor-Überschreibungen); setzt die Umwandlung voraus"
+   },
+   "kommerzielle Modifikationsrechte": {
+    "status": "ja",
+    "evidence": "Apache License 2.0: Nutzung ja, Änderung ja; Bedingungen: Lizenztext und NOTICE beilegen; Änderungen kenntlich machen; Patentklage beendet die Rechte"
+   },
+   "kommerzielle Weitervertriebsrechte": {
+    "status": "ja",
+    "evidence": "Weitergabe: ja"
+   },
+   "Abhängigkeiten und Drittlizenzen": {
+    "status": "teilweise",
+    "evidence": "Basismodell-Kette laut Karte: ['google/gemma-4-E2B-it']. Die Lizenzen dieser Vorstufen sind NICHT einzeln geprüft und gelten für die Weitergabe mit; Abhängigkeiten der Laufzeit (llama.cpp MIT, Compiler, Systembibliotheken) stehen im Modellmanifest"
+   },
+   "lokale Inferenz ohne Herstellerdienste": {
+    "status": "ja",
+    "evidence": "Gewichte ohne Anmeldung ladbar, Laufzeit mit festem Commit, kein Hersteller-Dienst nötig"
+   }
+  },
+  "training": {
+   "named_datasets": [],
+   "statement": "Trainingsdaten und Rezept des Ursprungstrainings sind nicht belegt; offene Gewichte sind keine reproduzierbare Ursprungsausbildung"
+  },
+  "missing": [
+   "Trainingsdaten des Ursprungstrainings (Rohdaten, Auswahl, Menge): nicht im Repository; die Karte nennt keine",
+   "Trainingsrezept und Trainingscode des Ursprungstrainings (Hyperparameter, Schedule, Mischung): nicht im Repository",
+   "Zwischen-Checkpoints und Optimiererzustände: nicht im Repository",
+   "Basisgewichte vor dem Nachtraining: unter dem genannten Namen nicht auffindbar"
+  ]
+ },
+ "ternary-bonsai-2-4b": {
+  "license_card": "apache-2.0",
+  "original": "Qwen/Qwen3.5-4B",
+  "original_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "runtime": "PrismML-Eng/llama.cpp@ba8becbe83fc7026ead9775f9f9696b576f64417",
+  "criteria": {
+   "unquantisierte Originalgewichte": {
+    "status": "teilweise",
+    "evidence": "nur die Basis (Qwen/Qwen3.5-4B) liegt unquantisiert vor; die abgeleiteten Hauptgewichte vor der Packung sind nicht veröffentlicht. model.safetensors-00001-of-00002.safetensors, model.safetensors-00002-of-00002.safetensors (bfloat16) bei Qwen/Qwen3.5-4B@851bf6e806ef"
+   },
+   "vollständige Tensorstruktur": {
+    "status": "ja",
+    "evidence": "Safetensors-Dateien mit Index oder als Einzeldatei"
+   },
+   "Modellkonfiguration": {
+    "status": "ja",
+    "evidence": "config.json"
+   },
+   "Tokenizer und Vokabular": {
+    "status": "ja",
+    "evidence": "tokenizer.json, tokenizer_config.json, vocab.json"
+   },
+   "Architekturimplementierung (Bibliothek)": {
+    "status": "ja",
+    "evidence": "Klasse Qwen3_5ForConditionalGeneration in der Transformers-Bibliothek (kein Modellcode aus dem Repository)"
+   },
+   "Architektur in der Laufzeit": {
+    "status": "ja",
+    "evidence": "GGUF-Architektur 'dflash' in src/llama-arch.cpp von PrismML-Eng/llama.cpp@ba8becbe83fc"
+   },
+   "Trainingsunterstützung": {
+    "status": "ja",
+    "evidence": "Transformers-Klasse mit Originalgewichten: SFT, LoRA und volles Fine-Tuning sind technisch möglich, hier NICHT erprobt (Speicherbedarf vor dem Lauf prüfen)"
+   },
+   "Exportierbarkeit": {
+    "status": "ja",
+    "evidence": "Qwen3_5ForConditionalGeneration ist im Konverter PrismML-Eng/llama.cpp@ba8becbe83fc registriert"
+   },
+   "eigene GGUF-Konvertierung": {
+    "status": "teilweise",
+    "evidence": "eigene Umwandlung und Standard-Quantisierung der BASIS möglich, ergibt aber NICHT die abgeleiteten Gewichte des Herstellers; deren Güte lässt sich nicht aus der Basis nachbauen"
+   },
+   "eigene Quantisierung": {
+    "status": "teilweise",
+    "evidence": "eigene Umwandlung und Standard-Quantisierung der BASIS möglich, ergibt aber NICHT die abgeleiteten Gewichte des Herstellers; deren Güte lässt sich nicht aus der Basis nachbauen"
+   },
+   "kommerzielle Modifikationsrechte": {
+    "status": "ja",
+    "evidence": "Apache License 2.0: Nutzung ja, Änderung ja; Bedingungen: Lizenztext und NOTICE beilegen; Änderungen kenntlich machen; Patentklage beendet die Rechte"
+   },
+   "kommerzielle Weitervertriebsrechte": {
+    "status": "ja",
+    "evidence": "Weitergabe: ja"
+   },
+   "Abhängigkeiten und Drittlizenzen": {
+    "status": "teilweise",
+    "evidence": "Basismodell-Kette laut Karte: ['Qwen/Qwen3.5-4B-Base']. Die Lizenzen dieser Vorstufen sind NICHT einzeln geprüft und gelten für die Weitergabe mit; Abhängigkeiten der Laufzeit (llama.cpp MIT, Compiler, Systembibliotheken) stehen im Modellmanifest"
+   },
+   "Reproduzierbarkeit der herstellerseitigen Ableitung": {
+    "status": "nein",
+    "evidence": "Die ternären Hauptgewichte (vor der Packung) und das Verfahren der Ableitung (Hadamard-Rotation, gruppenweise Skalen, etwaiges quantisierungsbewusstes Training zur Erholung) sind nicht veröffentlicht; veröffentlicht sind nur die gepackten GGUF-Dateien, die Basis Qwen3.5 und der Quantisierer des Forks (PTQ-Typen PQ2_0, PTQ1_0, Q2_0). Eigene Reproduktion der Qualität der Ableitung ist damit nicht belegt."
+   },
+   "Trainings- und Recovery-Verfahren für die abgeleiteten Gewichte": {
+    "status": "teilweise",
+    "evidence": "Eigene Verfahren (Training der Basis mit LoRA, DPO, Destillation über tools/train_preflight.py; eigene PTQ im Fork-Quantisierer) sind möglich, aber ein veröffentlichtes Erholungsverfahren (quantisierungsbewusstes Training) für diese Gewichte gibt es nicht; ein eigenes wäre ein neuer Forschungsversuch mit Hypothese und Kontrolle, nicht erprobt"
+   },
+   "lokale Inferenz ohne Herstellerdienste": {
+    "status": "ja",
+    "evidence": "Gewichte ohne Anmeldung ladbar, Laufzeit mit festem Commit, kein Hersteller-Dienst nötig"
+   }
+  },
+  "training": {
+   "named_datasets": [],
+   "statement": "Trainingsdaten und Rezept des Ursprungstrainings sind nicht belegt; offene Gewichte sind keine reproduzierbare Ursprungsausbildung"
+  },
+  "missing": [
+   "Trainingsdaten des Ursprungstrainings (Rohdaten, Auswahl, Menge): nicht im Repository; die Karte nennt keine",
+   "Trainingsrezept und Trainingscode des Ursprungstrainings (Hyperparameter, Schedule, Mischung): nicht im Repository",
+   "Zwischen-Checkpoints und Optimiererzustände: nicht im Repository",
+   "generation_config.json (empfohlene Sampling-Parameter): fehlt",
+   "Basisgewichte vor dem Nachtraining: unter dem genannten Namen nicht auffindbar"
+  ]
+ },
+ "ternary-bonsai-2-9b": {
+  "license_card": "apache-2.0",
+  "original": "Qwen/Qwen3.5-9B",
+  "original_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+  "runtime": "PrismML-Eng/llama.cpp@ba8becbe83fc7026ead9775f9f9696b576f64417",
+  "criteria": {
+   "unquantisierte Originalgewichte": {
+    "status": "teilweise",
+    "evidence": "nur die Basis (Qwen/Qwen3.5-9B) liegt unquantisiert vor; die abgeleiteten Hauptgewichte vor der Packung sind nicht veröffentlicht. model.safetensors-00001-of-00004.safetensors, model.safetensors-00002-of-00004.safetensors, model.safetensors-00003-of-00004.safetensors, model.safetensors-00004-of-00004.safetensors (bfloat16) bei Qwen/Qwen3.5-9B@c20223623576"
+   },
+   "vollständige Tensorstruktur": {
+    "status": "ja",
+    "evidence": "Safetensors-Dateien mit Index oder als Einzeldatei"
+   },
+   "Modellkonfiguration": {
+    "status": "ja",
+    "evidence": "config.json"
+   },
+   "Tokenizer und Vokabular": {
+    "status": "ja",
+    "evidence": "tokenizer.json, tokenizer_config.json, vocab.json"
+   },
+   "Architekturimplementierung (Bibliothek)": {
+    "status": "ja",
+    "evidence": "Klasse Qwen3_5ForConditionalGeneration in der Transformers-Bibliothek (kein Modellcode aus dem Repository)"
+   },
+   "Architektur in der Laufzeit": {
+    "status": "ja",
+    "evidence": "GGUF-Architektur 'dflash' in src/llama-arch.cpp von PrismML-Eng/llama.cpp@ba8becbe83fc"
+   },
+   "Trainingsunterstützung": {
+    "status": "ja",
+    "evidence": "Transformers-Klasse mit Originalgewichten: SFT, LoRA und volles Fine-Tuning sind technisch möglich, hier NICHT erprobt (Speicherbedarf vor dem Lauf prüfen)"
+   },
+   "Exportierbarkeit": {
+    "status": "ja",
+    "evidence": "Qwen3_5ForConditionalGeneration ist im Konverter PrismML-Eng/llama.cpp@ba8becbe83fc registriert"
+   },
+   "eigene GGUF-Konvertierung": {
+    "status": "teilweise",
+    "evidence": "eigene Umwandlung und Standard-Quantisierung der BASIS möglich, ergibt aber NICHT die abgeleiteten Gewichte des Herstellers; deren Güte lässt sich nicht aus der Basis nachbauen"
+   },
+   "eigene Quantisierung": {
+    "status": "teilweise",
+    "evidence": "eigene Umwandlung und Standard-Quantisierung der BASIS möglich, ergibt aber NICHT die abgeleiteten Gewichte des Herstellers; deren Güte lässt sich nicht aus der Basis nachbauen"
+   },
+   "kommerzielle Modifikationsrechte": {
+    "status": "ja",
+    "evidence": "Apache License 2.0: Nutzung ja, Änderung ja; Bedingungen: Lizenztext und NOTICE beilegen; Änderungen kenntlich machen; Patentklage beendet die Rechte"
+   },
+   "kommerzielle Weitervertriebsrechte": {
+    "status": "ja",
+    "evidence": "Weitergabe: ja"
+   },
+   "Abhängigkeiten und Drittlizenzen": {
+    "status": "teilweise",
+    "evidence": "Basismodell-Kette laut Karte: ['Qwen/Qwen3.5-9B-Base']. Die Lizenzen dieser Vorstufen sind NICHT einzeln geprüft und gelten für die Weitergabe mit; Abhängigkeiten der Laufzeit (llama.cpp MIT, Compiler, Systembibliotheken) stehen im Modellmanifest"
+   },
+   "Reproduzierbarkeit der herstellerseitigen Ableitung": {
+    "status": "nein",
+    "evidence": "Die ternären Hauptgewichte (vor der Packung) und das Verfahren der Ableitung (Hadamard-Rotation, gruppenweise Skalen, etwaiges quantisierungsbewusstes Training zur Erholung) sind nicht veröffentlicht; veröffentlicht sind nur die gepackten GGUF-Dateien, die Basis Qwen3.5 und der Quantisierer des Forks (PTQ-Typen PQ2_0, PTQ1_0, Q2_0). Eigene Reproduktion der Qualität der Ableitung ist damit nicht belegt."
+   },
+   "Trainings- und Recovery-Verfahren für die abgeleiteten Gewichte": {
+    "status": "teilweise",
+    "evidence": "Eigene Verfahren (Training der Basis mit LoRA, DPO, Destillation über tools/train_preflight.py; eigene PTQ im Fork-Quantisierer) sind möglich, aber ein veröffentlichtes Erholungsverfahren (quantisierungsbewusstes Training) für diese Gewichte gibt es nicht; ein eigenes wäre ein neuer Forschungsversuch mit Hypothese und Kontrolle, nicht erprobt"
+   },
+   "lokale Inferenz ohne Herstellerdienste": {
+    "status": "ja",
+    "evidence": "Gewichte ohne Anmeldung ladbar, Laufzeit mit festem Commit, kein Hersteller-Dienst nötig"
+   }
+  },
+  "training": {
+   "named_datasets": [],
+   "statement": "Trainingsdaten und Rezept des Ursprungstrainings sind nicht belegt; offene Gewichte sind keine reproduzierbare Ursprungsausbildung"
+  },
+  "missing": [
+   "Trainingsdaten des Ursprungstrainings (Rohdaten, Auswahl, Menge): nicht im Repository; die Karte nennt keine",
+   "Trainingsrezept und Trainingscode des Ursprungstrainings (Hyperparameter, Schedule, Mischung): nicht im Repository",
+   "Zwischen-Checkpoints und Optimiererzustände: nicht im Repository",
+   "generation_config.json (empfohlene Sampling-Parameter): fehlt",
+   "Basisgewichte vor dem Nachtraining: unter dem genannten Namen nicht auffindbar"
+  ]
+ },
  "minicpm5-2b": {
   "license_card": "apache-2.0",
   "original": "openbmb/MiniCPM5-2B",

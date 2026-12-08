@@ -444,6 +444,171 @@
     "stage1": "ausgeschlossen",
     "note": "Owner-Entscheid 09.12.2026: beobachten, nicht als Produktionsbasis (nichtkommerzielle Lizenz, Zugriff auf Antrag, 7,3 Mrd. Parameter)"
    }
+  },
+  "ternary-bonsai-2-2b": {
+   "family": "Ternary Bonsai 2",
+   "status": "candidate",
+   "architecture": "ternär (2B, abgeleitet von Qwen3.5-2B, Architektur unverändert: hybride Aufmerksamkeit, Hadamard-Rotation in die Gewichte eingerechnet)",
+   "total_b": 2.0,
+   "active_b_declared": 2.0,
+   "license": "Apache-2.0",
+   "german_note": "Deutsch wie die Qwen3.5-Basis; die ternäre Ableitung kostet nach früherer Messung auf deutschem Text Qualität (4B Q2_0: 0,872 gegen 0,604 Bits je Zeichen beim Qwen3.5-4B Q4_K_M)",
+   "repo": "prism-ml/Ternary-Bonsai-2-2B-gguf",
+   "revision": "a6032a5089ac27e96be3a80c7b42d1ad0bd89887",
+   "files": {
+    "edge-4gb": "Ternary-Bonsai-2-2B-PQ2_0.gguf",
+    "edge-4gb-ptq1_0": "Ternary-Bonsai-2-2B-PTQ1_0.gguf",
+    "edge-4gb-q2_0": "Ternary-Bonsai-2-2B-Q2_0.gguf"
+   },
+   "runtime": {
+    "repo": "PrismML-Eng/llama.cpp",
+    "commit": "ba8becbe83fc7026ead9775f9f9696b576f64417"
+   },
+   "template_kwargs": {
+    "enable_thinking": false
+   },
+   "server_flags": {
+    "edge-4gb": "-ub 32",
+    "edge-4gb-ptq1_0": "-ub 32",
+    "edge-4gb-q2_0": "-ub 32"
+   },
+   "provenance": {
+    "files": "research/provenance/ternary-bonsai-2-2b-gguf.json",
+    "original": "research/provenance/qwen3.5-2b-original.json"
+   },
+   "derivation": {
+    "kind": "herstellerseitige ternäre Ableitung",
+    "reproducible": false,
+    "note": "Die ternären Hauptgewichte (vor der Packung) und das Verfahren der Ableitung (Hadamard-Rotation, gruppenweise Skalen, etwaiges quantisierungsbewusstes Training zur Erholung) sind nicht veröffentlicht; veröffentlicht sind nur die gepackten GGUF-Dateien, die Basis Qwen3.5 und der Quantisierer des Forks (PTQ-Typen PQ2_0, PTQ1_0, Q2_0). Eigene Reproduktion der Qualität der Ableitung ist damit nicht belegt."
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "Owner-Entscheid 09.12.2026 (Linie A): PQ2_0 mit eigenen AVX2-Kernen (Fork, am festgelegten Commit vorhanden: x86-Repack-Kernel gemv_pq2_0_4x8_q8_0), PTQ1_0 und Q2_0 als Vergleich, MTP-Fassung mit eigenem Entwurfskopf (--spec-type draft-mtp, Tiefe 2)"
+   }
+  },
+  "ternary-bonsai-2-4b": {
+   "family": "Ternary Bonsai 2",
+   "status": "candidate",
+   "architecture": "ternär (4B, abgeleitet von Qwen3.5-4B, Architektur unverändert: hybride Aufmerksamkeit, Hadamard-Rotation in die Gewichte eingerechnet)",
+   "total_b": 4.2,
+   "active_b_declared": 4.2,
+   "license": "Apache-2.0",
+   "german_note": "Deutsch wie die Qwen3.5-Basis; die ternäre Ableitung kostet nach früherer Messung auf deutschem Text Qualität (4B Q2_0: 0,872 gegen 0,604 Bits je Zeichen beim Qwen3.5-4B Q4_K_M)",
+   "repo": "prism-ml/Ternary-Bonsai-2-4B-gguf",
+   "revision": "50ebba61be85e5be07e8083db468ace0fc1bac43",
+   "files": {
+    "edge-4gb": "Ternary-Bonsai-2-4B-PQ2_0.gguf",
+    "edge-4gb-mtp": "Ternary-Bonsai-2-4B-PQ2_0-MTP-Q8_0.gguf",
+    "edge-4gb-ptq1_0": "Ternary-Bonsai-2-4B-PTQ1_0.gguf",
+    "edge-4gb-q2_0": "Ternary-Bonsai-2-4B-Q2_0.gguf"
+   },
+   "runtime": {
+    "repo": "PrismML-Eng/llama.cpp",
+    "commit": "ba8becbe83fc7026ead9775f9f9696b576f64417"
+   },
+   "template_kwargs": {
+    "enable_thinking": false
+   },
+   "server_flags": {
+    "edge-4gb": "-ub 32",
+    "edge-4gb-mtp": "-ub 32 --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-min 0 --spec-draft-p-min 0",
+    "edge-4gb-ptq1_0": "-ub 32",
+    "edge-4gb-q2_0": "-ub 32"
+   },
+   "provenance": {
+    "files": "research/provenance/ternary-bonsai-2-4b-gguf.json",
+    "original": "research/provenance/qwen3.5-4b-original.json"
+   },
+   "derivation": {
+    "kind": "herstellerseitige ternäre Ableitung",
+    "reproducible": false,
+    "note": "Die ternären Hauptgewichte (vor der Packung) und das Verfahren der Ableitung (Hadamard-Rotation, gruppenweise Skalen, etwaiges quantisierungsbewusstes Training zur Erholung) sind nicht veröffentlicht; veröffentlicht sind nur die gepackten GGUF-Dateien, die Basis Qwen3.5 und der Quantisierer des Forks (PTQ-Typen PQ2_0, PTQ1_0, Q2_0). Eigene Reproduktion der Qualität der Ableitung ist damit nicht belegt."
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "Owner-Entscheid 09.12.2026 (Linie A): PQ2_0 mit eigenen AVX2-Kernen (Fork, am festgelegten Commit vorhanden: x86-Repack-Kernel gemv_pq2_0_4x8_q8_0), PTQ1_0 und Q2_0 als Vergleich, MTP-Fassung mit eigenem Entwurfskopf (--spec-type draft-mtp, Tiefe 2)"
+   }
+  },
+  "ternary-bonsai-2-9b": {
+   "family": "Ternary Bonsai 2",
+   "status": "candidate",
+   "architecture": "ternär (9B, abgeleitet von Qwen3.5-9B, Architektur unverändert: hybride Aufmerksamkeit, Hadamard-Rotation in die Gewichte eingerechnet)",
+   "total_b": 9.0,
+   "active_b_declared": 9.0,
+   "license": "Apache-2.0",
+   "german_note": "Deutsch wie die Qwen3.5-Basis; die ternäre Ableitung kostet nach früherer Messung auf deutschem Text Qualität (4B Q2_0: 0,872 gegen 0,604 Bits je Zeichen beim Qwen3.5-4B Q4_K_M)",
+   "repo": "prism-ml/Ternary-Bonsai-2-9B-gguf",
+   "revision": "82265ccc78ddaac4700286a35e9badcc32376dd9",
+   "files": {
+    "edge-4gb": "Ternary-Bonsai-2-9B-PQ2_0.gguf",
+    "edge-4gb-mtp": "Ternary-Bonsai-2-9B-PQ2_0-MTP-Q8_0.gguf",
+    "edge-4gb-ptq1_0": "Ternary-Bonsai-2-9B-PTQ1_0.gguf",
+    "edge-4gb-q2_0": "Ternary-Bonsai-2-9B-Q2_0.gguf",
+    "professional-8gb": "Ternary-Bonsai-2-9B-PQ2_0.gguf",
+    "professional-8gb-mtp": "Ternary-Bonsai-2-9B-PQ2_0-MTP-Q8_0.gguf"
+   },
+   "runtime": {
+    "repo": "PrismML-Eng/llama.cpp",
+    "commit": "ba8becbe83fc7026ead9775f9f9696b576f64417"
+   },
+   "template_kwargs": {
+    "enable_thinking": false
+   },
+   "server_flags": {
+    "edge-4gb": "-ub 32",
+    "edge-4gb-mtp": "-ub 32 --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-min 0 --spec-draft-p-min 0",
+    "edge-4gb-ptq1_0": "-ub 32",
+    "edge-4gb-q2_0": "-ub 32",
+    "professional-8gb": "-ub 32",
+    "professional-8gb-mtp": "-ub 32 --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-min 0 --spec-draft-p-min 0"
+   },
+   "provenance": {
+    "files": "research/provenance/ternary-bonsai-2-9b-gguf.json",
+    "original": "research/provenance/qwen3.5-9b-original.json"
+   },
+   "derivation": {
+    "kind": "herstellerseitige ternäre Ableitung",
+    "reproducible": false,
+    "note": "Die ternären Hauptgewichte (vor der Packung) und das Verfahren der Ableitung (Hadamard-Rotation, gruppenweise Skalen, etwaiges quantisierungsbewusstes Training zur Erholung) sind nicht veröffentlicht; veröffentlicht sind nur die gepackten GGUF-Dateien, die Basis Qwen3.5 und der Quantisierer des Forks (PTQ-Typen PQ2_0, PTQ1_0, Q2_0). Eigene Reproduktion der Qualität der Ableitung ist damit nicht belegt."
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "Owner-Entscheid 09.12.2026 (Linie A): PQ2_0 mit eigenen AVX2-Kernen (Fork, am festgelegten Commit vorhanden: x86-Repack-Kernel gemv_pq2_0_4x8_q8_0), PTQ1_0 und Q2_0 als Vergleich, MTP-Fassung mit eigenem Entwurfskopf (--spec-type draft-mtp, Tiefe 2)"
+   }
+  },
+  "gemma-4-e2b-qat": {
+   "family": "Gemma 4",
+   "status": "candidate",
+   "architecture": "dicht, Gemma-4-E2B (gemma4), 5 Mrd. gesamt, 2 Mrd. wirksam; quantisierungsbewusst trainiert (QAT) auf q4_0",
+   "total_b": 5.0,
+   "active_b_declared": 2.0,
+   "license": "Apache-2.0",
+   "german_note": "Gemma-Familie, mehrsprachig; zu prüfen",
+   "repo": "google/gemma-4-E2B-it-qat-q4_0-gguf",
+   "revision": "675cff42a74c774d6cb76f76d8eacb49b48c9b93",
+   "files": {
+    "edge-4gb": "gemma-4-E2B_q4_0-it.gguf",
+    "professional-8gb": "gemma-4-E2B_q4_0-it.gguf"
+   },
+   "runtime": {
+    "repo": "ggml-org/llama.cpp",
+    "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535"
+   },
+   "template_kwargs": {
+    "enable_thinking": false
+   },
+   "server_flags": {
+    "edge-4gb": "-ub 32",
+    "professional-8gb": "-ub 32"
+   },
+   "provenance": {
+    "files": "research/provenance/gemma-4-e2b-it-qat-gguf-official.json",
+    "original": "research/provenance/gemma-4-e2b-it-qat-unquantized.json"
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "Owner-Entscheid 09.12.2026 (Linie B): direkte Architekturkontrolle zu Nemotron 3.5 Bolt E2B (selbe Basis Gemma-4-E2B): was bringt die QAT-Quantisierung des Herstellers gegenüber dem Q4_K_M der Nvidia-Fassung bei gleicher Architektur; Original und die unquantisierten QAT-Gewichte sind aufgenommen (Ausgangspunkt eigener Per-Tensor-Quantisierung und eigenen QAT)"
+   }
   }
  }
 }
