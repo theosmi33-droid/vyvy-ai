@@ -63,3 +63,14 @@ def test_the_run_record_carries_commit_and_switch(tmp_path):
     (d / "run-meta-f.gguf.json").write_text(json.dumps(r), encoding="utf-8")
     res = oe.evaluate_dir(tmp_path)
     assert res[0]["run"]["commit"] == "abc" and res[0]["summary"]["ok"] == 1 and res[0]["defects"]
+
+
+def test_a_shard_of_a_long_suite_is_complete_when_it_has_its_share(tmp_path):
+    r = oe.meta("f.gguf", "lab", "1", "", "", env={}, shard="1/8", context="1")
+    assert r["shard"] == "1/8" and r["context"] is True
+    d = tmp_path / "office-f"
+    d.mkdir()
+    share = len(range(1, 1125, 8))
+    (d / "cases-lab-f.gguf.json").write_text(json.dumps(_doc({f"L01-{k:03d}": True for k in range(share)})), encoding="utf-8")
+    (d / "run-meta-f.gguf.json").write_text(json.dumps(r), encoding="utf-8")
+    assert oe.evaluate_dir(tmp_path)[0]["defects"] == []

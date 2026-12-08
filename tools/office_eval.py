@@ -24,13 +24,13 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EXPECTED_CASES = {"human": 190, "clean": 100, "external": 324}  # the size of the suites as the runner builds them; a result with fewer cases is incomplete, not "passed"
+EXPECTED_CASES = {"human": 190, "clean": 100, "external": 324, "lab": 1125}  # the size of the suites as the runner builds them; a result with fewer cases is incomplete, not "passed"
 TURN_KEYS = {"ok", "status", "tool", "component", "critical"}
 
 
-def meta(file: str, suite: str, seed: str, flags: str, parts: str, env: dict | None = None) -> dict:
+def meta(file: str, suite: str, seed: str, flags: str, parts: str, env: dict | None = None, shard: str = "", context: str = "") -> dict:
     e = env if env is not None else os.environ
-    return {"file": file, "suite": suite, "seed": seed, "server_flags": flags, "parts": parts == "1", "commit": e.get("GITHUB_SHA", ""), "run_id": e.get("GITHUB_RUN_ID", ""),
+    return {"file": file, "suite": suite, "seed": seed, "server_flags": flags, "parts": parts == "1", "context": context == "1", "shard": shard, "commit": e.get("GITHUB_SHA", ""), "run_id": e.get("GITHUB_RUN_ID", ""),
             "run_attempt": e.get("GITHUB_RUN_ATTEMPT", ""), "ref": e.get("GITHUB_REF_NAME", "")}
 
 
@@ -105,7 +105,7 @@ def tickets(summary: dict, run: dict) -> str:
     """One text per family with failures: the cases, the cause the trace names, the next step. Written for a person; nothing here changes code."""
     if not summary["failures"]:
         return f"Keine offenen Fehler in Lauf {run.get('run_id', '?')} ({run.get('suite', '?')}).\n"
-    out = [f"# Folgeaufgaben aus Lauf {run.get('run_id', '?')} ({run.get('suite', '?')}, {run.get('file', '?')}, Commit {str(run.get('commit', ''))[:9]}, parts={run.get('parts')})\n"]
+    out = [f"# Folgeaufgaben aus Lauf {run.get('run_id', '?')} ({run.get('suite', '?')}, {run.get('file', '?')}, Commit {str(run.get('commit', ''))[:9]}, parts={run.get('parts')}, context={run.get('context')}, shard={run.get('shard') or '-'})\n"]
     by: dict[str, list[dict]] = defaultdict(list)
     for f in summary["failures"]:
         by[f["family"]].append(f)
@@ -143,7 +143,11 @@ def evaluate_dir(directory: Path, families: dict[str, str] | None = None) -> lis
         except ValueError as e:
             res.append({"run": run, "defects": [f"nicht lesbar: {e}"], "summary": None})
             continue
-        defects = validate(doc, suite)
+        expected = None
+        if run.get("shard") and EXPECTED_CASES.get(suite):
+            i, k = (int(x) for x in str(run["shard"]).split("/"))
+            expected = len(range(i, EXPECTED_CASES[suite], k))
+        defects = validate(doc, suite, expected)
         res.append({"run": run, "defects": defects, "summary": summarize(doc, families) if isinstance(doc, dict) and doc else None})
     return res
 
@@ -177,7 +181,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     m = sub.add_parser("meta")
-    for k in ("file", "suite", "seed", "flags", "parts", "out"):
+    for k in ("file", "suite", "seed", "flags", "parts", "out", "shard", "context"):
         m.add_argument(f"--{k}", default="")
     e = sub.add_parser("evaluate")
     e.add_argument("--dir", required=True)
@@ -191,7 +195,7 @@ def main(argv: list[str] | None = None) -> int:
     k.add_argument("--out-dir", default=str(ROOT / "research" / "results" / "office"))
     a = ap.parse_args(argv)
     if a.cmd == "meta":
-        Path(a.out).write_text(json.dumps(meta(a.file, a.suite, a.seed, a.flags, a.parts), ensure_ascii=False) + "\n", encoding="utf-8")
+        Path(a.out).write_text(json.dumps(meta(a.file, a.suite, a.seed, a.flags, a.parts, shard=a.shard, context=a.context), ensure_ascii=False) + "\n", encoding="utf-8")
         return 0
     if a.cmd == "evaluate":
         fams = _families_from_files(sorted((ROOT / "research" / "acceptance" / "external").glob("author_*.json")))

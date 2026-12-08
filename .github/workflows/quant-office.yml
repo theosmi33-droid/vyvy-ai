@@ -42,6 +42,10 @@ on:
         description: "1 = the model names the further concerns of a request (VYVY_PARTS), measured against the regex split; empty = off"
         type: string
         default: ""
+      shard:
+        description: "i/k: run only every k-th case starting at i (the Reality Lab has 1125 cases, a run takes about 45 minutes per 190)"
+        type: string
+        default: ""
       engine_ctx:
         description: "1 = the router is told what the person asked before (VYVY_CTX); empty = off"
         type: string
@@ -72,6 +76,7 @@ jobs:
       ACC_SET: ${{ inputs.acceptance_set }}
       VYVY_PARTS: ${{ inputs.engine_parts }}
       VYVY_CTX: ${{ inputs.engine_ctx }}
+      SHARD: ${{ inputs.shard }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -117,10 +122,10 @@ jobs:
           [[ "$CASES_SEED" =~ ^[123]$ && "$CASES_SUITE" =~ ^(clean|human|external|lab)$ ]] || exit 2
           CASE_FILES="research/acceptance/external/*.json"; [[ "$CASES_SUITE" == "lab" ]] && CASE_FILES="research/reality_lab/lab_*.json"
           if [[ "$CASES_SUITE" == "external" ]]; then python tools/freeze.py verify || exit 3; python tools/freeze.py check-run "$FILE" "$FLAGS" || exit 3; fi  # the acceptance runs only on a configuration that was frozen
-          python tools/serve_and_run.py --server build/bin/llama-server --port 8082 --log "server-cases.log" -- -m "ggufs/$FILE" -c 4096 -t 4 --jinja --no-warmup $FLAGS -- python -m vyvy_core.cases --url http://127.0.0.1:8082 --n 10 --suite "$CASES_SUITE" --seed "$CASES_SEED" --files $CASE_FILES --out "cases-$CASES_SUITE-$FILE.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/serve_and_run.py --server build/bin/llama-server --port 8082 --log "server-cases.log" -- -m "ggufs/$FILE" -c 4096 -t 4 --jinja --no-warmup $FLAGS -- python -m vyvy_core.cases --url http://127.0.0.1:8082 --n 10 --suite "$CASES_SUITE" --seed "$CASES_SEED" --files $CASE_FILES --shard "$SHARD" --out "cases-$CASES_SUITE-$FILE.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Run record (commit, suite, flags, switch) next to the results
         if: ${{ always() && inputs.cases_seed != '' }}
-        run: python tools/office_eval.py meta --file "$FILE" --suite "$CASES_SUITE" --seed "$CASES_SEED" --flags "$FLAGS" --parts "$VYVY_PARTS" --out "run-meta-$FILE.json"
+        run: python tools/office_eval.py meta --file "$FILE" --suite "$CASES_SUITE" --seed "$CASES_SEED" --flags "$FLAGS" --parts "$VYVY_PARTS" --shard "$SHARD" --context "$VYVY_CTX" --out "run-meta-$FILE.json"
       - name: Long-context recall with the same flags
         if: ${{ inputs.needle == 'true' }}
         run: |
