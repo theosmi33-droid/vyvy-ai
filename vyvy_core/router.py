@@ -25,6 +25,7 @@ from . import verify as V
 from .auth import Identity, Ledger, Policy, canonical
 from .data import PartnerData
 from .guard import ForeignDataBlocked, GuardedData, check_answer, identity_key
+from .telemetry import Recorder
 from .llm import Chat
 from .route_schema import catalog_schema, per_tool_schema
 from .semantics import _overlap, _tied, _tokens, ID_ARGS, _fold, entity_check
@@ -99,6 +100,7 @@ class Answer:
     completion_tokens: int = 0
     seconds: float = 0.0
     timings: dict = field(default_factory=dict)  # summed server timings of the model calls of this answer (prefill and generation apart); empty without a model call
+    telemetry: dict = field(default_factory=dict)  # where the time and memory of this request went (telemetry.py): spans, model calls, prefill and generation apart, time to first token, cache hit rate, memory
     provenance: dict = field(default_factory=dict)  # machine-readable mark (ai_act.provenance): ai_generated, deterministic or human_edited
 
 
@@ -134,6 +136,7 @@ class Assistant:
         self.route_chat = route_chat or chat  # a smaller, faster model may choose tools and extract fields; the writing model stays the larger one
         self._seconds = 0.0
         self._timings: dict = {}
+        self._rec = Recorder()
         self.context = os.environ.get("VYVY_CTX") == "1" if context is None else context  # the router is told what the person asked before (measured against the engine's own follow-up rules before it becomes the default)
         self.enum_ids = os.environ.get("VYVY_ENUM") == "1" if enum_ids is None else enum_ids  # identifiers of the route can only be ones of the catalog (constrained decoding)
         self.fast = os.environ.get("VYVY_FAST") == "1" if fast is None else fast  # certain requests need no model call (tools.fast_route); measured as variant D of the model comparison
@@ -144,9 +147,10 @@ class Assistant:
         self.executor = executor or (lambda who, action: {"status": "done", "action": action["action"]})
         self.probe = probe or (lambda who, action: None)
 
-    def _complete(self, *a, fast: bool = False, **k):
+    def _complete(self, *a, fast: bool = False, role: str = "", **k):
         out = (self.route_chat if fast else self.chat).complete(*a, **k)
         self._seconds += out.seconds
+        self._rec.call(role or ("router" if fast else "writer"), out.seconds, getattr(out, "timings", None))
         for key, v in (getattr(out, "timings", None) or {}).items():
             self._timings[key] = self._timings.get(key, 0) + v
         self._timings["calls"] = self._timings.get("calls", 0) + 1
@@ -186,10 +190,12 @@ class Assistant:
             strict = "" if attempt == 0 else " Beim ersten Versuch standen Angaben im Text, die nicht in der Quelle vorkommen. Schreibe jetzt nur Angaben, die wörtlich in der Quelle stehen."
             out = self._complete([{"role": "system", "content": WRITE_PROMPT + strict}, {"role": "user", "content": f"{task}\nAnfrage der Person: {utterance}\n<daten>\n{shown}\n</daten>"}], max_tokens=350)
             used += out.completion_tokens or 0
-            last = V.unsupported(out.text, r.allowed_text)
+            with self._rec.span("check"):
+                last = V.unsupported(out.text, r.allowed_text)
             if removed and any(f.lower() in out.text.lower() for f in forbidden):  # the answer repeats an address or account that only the removed instruction contained
                 last = {**last, "ok": False, "instruction_echo": forbidden}
-            judged = ai_act.unsupported_judgements(out.text, r.allowed_text)  # a rating of a person that the source does not contain is not shown
+            with self._rec.span("check"):
+                judged = ai_act.unsupported_judgements(out.text, r.allowed_text)  # a rating of a person that the source does not contain is not shown
             if judged:
                 last = {**last, "ok": False, "judgements": judged}
             if last["ok"]:
@@ -213,6 +219,7 @@ class Assistant:
     def ask(self, who: Identity, utterance: str, catalog: dict) -> Answer:
         self._bind(who)
         self.data.reset()
+        self._rec.reset()
         self._seconds = 0.0
         self._timings = {}
         scope = ai_act.classify_request(utterance, self.user_turns[-3:])  # purpose limit first: the evaluation of persons is never routed, never written, never remembered as a conversation turn
@@ -244,11 +251,14 @@ class Assistant:
             self.history.append({"tool": route["tool"], "route": dict(route), **({"proposal": ans.proposal} if ans.proposal else {})})
         ans.seconds = round(self._seconds, 3)
         ans.timings = dict(self._timings)
+        ans.telemetry = self._rec.summary()
         event = ("purpose_declined" if ans.trace.get("ai_act") else "" if ans.trace.get("unsupported") else "authorization_denied") if ans.status in ("refused", "partial") and (ans.status == "refused" or ans.trace.get("ai_act")) else "injection_marker" if ans.trace.get("injection_markers") else ""
         return self._finish(who, ans, event=event)
 
     def _finish(self, who: Identity, ans: Answer, event: str = "") -> Answer:
         """Provenance of the content and one data-sparing audit row; neither stores or adds any text of the answer."""
+        if not ans.telemetry:
+            ans.telemetry = self._rec.summary()
         origin = "ai_generated" if ans.status == "written" else "deterministic"
         ans.provenance = ai_act.provenance(origin, ans.text, model_revision=self.model_revision, runtime_revision=self.runtime_revision)
         if self.audit is not None:
@@ -420,7 +430,8 @@ class Assistant:
 
     def _ask(self, who: Identity, utterance: str, catalog: dict, route_override: dict | None = None) -> Answer:
         today = self.today()
-        route, used = (route_override, 0) if route_override is not None else self._route(utterance, catalog)
+        with self._rec.span("route"):
+            route, used = (route_override, 0) if route_override is not None else self._route(utterance, catalog)
         tool = route.get("tool", "none")
         if route_override is None and tool in ("calendar_day", "tasks_overdue", "time_sum", "none") and T.reminder_intent(utterance):  # "Erinnere mich am 14.12. an …" is a task, not a calendar question
             route = {"tool": "task_from_note", "text": utterance}
@@ -583,7 +594,7 @@ class Assistant:
         if tool == "task_from_note":
             note = args.get("text", utterance)
             out = self._complete([{"role": "system", "content": f"Entnimm der Sprachnotiz Titel, Frist (JJJJ-MM-TT, heute, morgen, ein Wochentag wie in der Notiz, oder null) und Person (oder null). Nur Angaben aus der Notiz. Heute ist {today.isoformat()}."},
-                                      {"role": "user", "content": note}], schema=NOTE_SCHEMA, max_tokens=120, fast=True)
+                                      {"role": "user", "content": note}], schema=NOTE_SCHEMA, max_tokens=120, fast=True, role="extract")
             used += out.completion_tokens or 0
             try:
                 args["fields"] = json.loads(out.text)
@@ -591,7 +602,8 @@ class Assistant:
                 return Answer("abstained", "Aus der Notiz kann ich keine Aufgabe sicher ableiten.", trace=trace, completion_tokens=used)
             args["text"] = note
         try:
-            r = T.TOOLS[tool](who, self.data, today, **args)
+            with self._rec.span("tool"):
+                r = T.TOOLS[tool](who, self.data, today, **args)
         except (TimeoutError, OSError):
             raise  # the host did not answer: the caller reports it as unavailable
         except ForeignDataBlocked:
@@ -600,10 +612,12 @@ class Assistant:
             trace.update({"error": "tool_error", "tool": tool, "exception": type(e).__name__})
             return Answer("unavailable", "Die Daten konnten nicht gelesen werden, es wurde nichts ausgeführt.", trace=trace, completion_tokens=used)
         if tool == "calendar_day" and trace.get("multi_days"):
-            parts = [T.TOOLS[tool](who, self.data, today, date=d) for d in trace["multi_days"]]
+            with self._rec.span("tool"):
+                parts = [T.TOOLS[tool](who, self.data, today, date=d) for d in trace["multi_days"]]
             r = T.ToolResult(text_de="\n\n".join(p.text_de for p in parts), sources=[x for p in parts for x in p.sources], data={"days": trace["multi_days"]})
         if tool == "time_sum" and len(trace.get("periods_read_by_code", [])) > 1:  # "diese Woche und im Dezember": every named period is answered
-            parts = [T.TOOLS[tool](who, self.data, today, period=f"{a}..{b}") for a, b in trace["periods_read_by_code"]]
+            with self._rec.span("tool"):
+                parts = [T.TOOLS[tool](who, self.data, today, period=f"{a}..{b}") for a, b in trace["periods_read_by_code"]]
             r = T.ToolResult(text_de="\n".join(p.text_de for p in parts), sources=[x for p in parts for x in p.sources], data={"periods": trace["periods_read_by_code"]})
         trace["tool"] = tool
         if not r.ok or r.abstain == "no_passage":

@@ -110,7 +110,50 @@ def summarize(doc: dict, families: dict[str, str] | None = None) -> dict:
     p95 = seconds_sorted[min(len(seconds_sorted) - 1, int(0.95 * len(seconds_sorted)))] if seconds_sorted else 0.0
     return {"cases": len(doc), "ok": ok_cases, "failed": len(doc) - ok_cases, "critical": dict(crit), "per_family": {k: v for k, v in sorted(per.items())},
             "failed_components": dict(comps), "failures": failed, "model_seconds_p50": round(statistics.median(seconds), 2) if seconds else 0.0, "model_seconds_p95": round(p95, 2),
-            "completion_tokens_per_turn_mean": round(statistics.mean(tokens), 1) if tokens else 0.0, "speed": speed, "independence": _independence(list(doc))}
+            "completion_tokens_per_turn_mean": round(statistics.mean(tokens), 1) if tokens else 0.0, "speed": speed, "independence": _independence(list(doc)), "telemetry": telemetry_by_family(doc, families)}
+
+
+def telemetry_by_family(doc: dict, families: dict[str, str] | None = None) -> dict:
+    """Where the time of a request goes, per task family (vyvy_core/telemetry.py): seconds per turn of the router model, the writing model, the tools (retrieval, calculation), the checks, the rest of the engine, and
+    the overhead between client and server (queueing, transport); the dominant consumer is the largest of them. Only turns that carry telemetry count; a run before the telemetry has none and says so."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from vyvy_core.telemetry import speed
+
+    acc: dict[str, dict] = defaultdict(lambda: defaultdict(float))
+    seen: list[dict] = []
+    for cid, rounds in doc.items():
+        for r in rounds if isinstance(rounds, list) else []:
+            for t in r.get("turns") or []:
+                tel = t.get("telemetry")
+                if not tel or "total_s" not in tel:
+                    continue
+                seen.append(tel)
+                a = acc[family(cid, families)]
+                calls = tel.get("calls") or []
+                router = sum(c["wall_s"] for c in calls if c.get("role") in ("router", "extract"))
+                writer = sum(c["wall_s"] for c in calls if c.get("role") == "writer")
+                tool, check = (tel.get("spans") or {}).get("tool", 0.0), (tel.get("spans") or {}).get("check", 0.0)
+                overhead = sum(c.get("overhead_s", 0.0) for c in calls)
+                for k, v in (("turns", 1), ("total_s", tel["total_s"]), ("router_model_s", router), ("writer_model_s", writer), ("tool_s", tool), ("check_s", check), ("overhead_s", overhead),
+                             ("engine_other_s", max(tel["total_s"] - router - writer - tool - check, 0.0)), ("prefill_tokens", tel["prefill"]["tokens"]), ("prefill_s", tel["prefill"]["seconds"]),
+                             ("generation_tokens", tel["generation"]["tokens"]), ("generation_s", tel["generation"]["seconds"]), ("model_calls", len(calls))):
+                    a[k] += v
+                if tel.get("rss_mb"):
+                    a["rss_mb_max"] = max(a["rss_mb_max"], tel["rss_mb"])
+                if tel.get("cache_hit_rate") is not None:
+                    a["cache_rate_sum"] += tel["cache_hit_rate"]
+                    a["cache_rate_n"] += 1
+    if not seen:
+        return {"available": False, "note": "no turn of this run carries telemetry (run before P0-003)"}
+    parts = ("router_model_s", "writer_model_s", "tool_s", "check_s", "engine_other_s")
+    out = {}
+    for fam, a in sorted(acc.items()):
+        n = a["turns"] or 1
+        out[fam] = {"turns": int(a["turns"]), "seconds_per_turn": round(a["total_s"] / n, 3), **{k: round(a[k] / n, 3) for k in parts}, "overhead_s": round(a["overhead_s"] / n, 3),
+                    "dominant": max(parts, key=lambda k: a[k]), "share": round(max(a[k] for k in parts) / a["total_s"], 2) if a["total_s"] else None, "model_calls_per_turn": round(a["model_calls"] / n, 2),
+                    "prefill_tokens_per_turn": round(a["prefill_tokens"] / n, 1), "generation_tokens_per_turn": round(a["generation_tokens"] / n, 1), "rss_mb_max": a.get("rss_mb_max") or None,
+                    "cache_hit_rate": round(a["cache_rate_sum"] / a["cache_rate_n"], 3) if a["cache_rate_n"] else None}
+    return {"available": True, "speed": speed(seen), "per_family": out}
 
 
 def _independence(case_ids: list[str]) -> dict:

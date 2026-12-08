@@ -9,6 +9,9 @@ Everything between the first `--` and the second `--` goes to the server, everyt
 from __future__ import annotations
 
 import argparse
+import json
+import os
+import re
 import subprocess
 import sys
 import time
@@ -25,6 +28,34 @@ def healthy(port: int, seconds: int) -> bool:
         except OSError:
             time.sleep(3)
     return False
+
+
+METRIC_KEYS = ("prompt_tokens_total", "prompt_seconds_total", "tokens_predicted_total", "tokens_predicted_seconds_total", "n_decode_total", "n_tokens_max", "requests_processing", "requests_deferred")
+
+
+def scrape_metrics(port: int) -> dict[str, float]:
+    """The server's own counters (`--metrics`, Prometheus text): what it processed, per second of its own work. {} when the endpoint is not there."""
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/metrics", timeout=5) as r:
+            text = r.read().decode("utf-8", "replace")
+    except OSError:
+        return {}
+    out = {}
+    for m in re.finditer(r"^llamacpp:([a-z_]+)(?:\{[^}]*\})?\s+([0-9.eE+-]+)\s*$", text, re.M):
+        if m.group(1) in METRIC_KEYS:
+            out[m.group(1)] = float(m.group(2))
+    return out
+
+
+def metrics_report(before: dict, after: dict) -> dict:
+    """What the server did during the run: deltas of the counters and the throughputs derived from them (generation and prompt processing apart)."""
+    d = {k: round(after.get(k, 0) - before.get(k, 0), 3) for k in METRIC_KEYS if k in after and k not in ("n_tokens_max", "requests_processing", "requests_deferred")}
+    d["n_tokens_max"] = after.get("n_tokens_max")
+    d["requests_deferred_last"] = after.get("requests_deferred")
+    gen_s, pre_s = d.get("tokens_predicted_seconds_total") or 0, d.get("prompt_seconds_total") or 0
+    d["generation_tps_server"] = round(d.get("tokens_predicted_total", 0) / gen_s, 2) if gen_s else None
+    d["prefill_tps_server"] = round(d.get("prompt_tokens_total", 0) / pre_s, 2) if pre_s else None
+    return d
 
 
 def peak_rss_gb(pid: int) -> float | None:
@@ -52,21 +83,37 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--wait", type=int, default=600)
     p.add_argument("--route-args", default="", help="arguments of a SECOND server (a smaller model that only chooses tools); the sum of both is the total memory of the AI part")
     p.add_argument("--route-port", type=int, default=8083)
+    p.add_argument("--telemetry-out", default="", help="a JSON file: load time of each server, the server's own counters during the command (--metrics is added to the server), peak and final memory")
     a = p.parse_args(opts)
+    if a.telemetry_out and "--metrics" not in server_args:
+        server_args = [*server_args, "--metrics"]
     import shlex
 
     procs = []
     with open(a.log, "wb") as lf:
         try:
+            started = time.time()
             procs.append(subprocess.Popen([a.server, *server_args, "--host", "127.0.0.1", "--port", str(a.port)], stdout=lf, stderr=subprocess.STDOUT))
             ports = [a.port]
             if a.route_args:
                 procs.append(subprocess.Popen([a.server, *shlex.split(a.route_args), "--host", "127.0.0.1", "--port", str(a.route_port)], stdout=lf, stderr=subprocess.STDOUT))
                 ports.append(a.route_port)
-            if not all(healthy(port, a.wait) for port in ports):
-                print("server did not become healthy", file=sys.stderr)
-                return 3
-            rc = subprocess.run(command).returncode
+            load_seconds = []
+            for port in ports:
+                ok = healthy(port, a.wait)
+                load_seconds.append(round(time.time() - started, 1) if ok else None)
+                if not ok:
+                    print("server did not become healthy", file=sys.stderr)
+                    return 3
+            before = scrape_metrics(a.port) if a.telemetry_out else {}
+            rc = subprocess.run(command, env={**os.environ, "VYVY_SERVER_PIDS": ",".join(str(pr.pid) for pr in procs)}).returncode
+            if a.telemetry_out:
+                after = scrape_metrics(a.port)
+                report = {"load_seconds": load_seconds, "server_counters": metrics_report(before, after) if after else None, "peak_rss_gb": [peak_rss_gb(pr.pid) for pr in procs], "command_exit": rc}
+                with open(a.telemetry_out, "w", encoding="utf-8") as f:
+                    json.dump(report, f, ensure_ascii=False, indent=1)
+                c = report["server_counters"] or {}
+                print(f"server telemetry: load {load_seconds} s, generation {c.get('generation_tps_server')} tok/s, prompt processing {c.get('prefill_tps_server')} tok/s, peak context {c.get('n_tokens_max')} tokens, peak memory {report['peak_rss_gb']} GB")
             rss = [peak_rss_gb(pr.pid) for pr in procs]
             print(f"server peak resident memory: {rss[0]} GB" if len(rss) == 1 else f"server peak resident memory: writing {rss[0]} GB + routing {rss[1]} GB = {round(sum(x or 0 for x in rss), 2)} GB total")
             return rc
