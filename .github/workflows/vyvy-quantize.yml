@@ -39,6 +39,22 @@ on:
       kld_chunks:
         type: string
         default: "4"
+      engine_check:
+        description: "Recipes whose file is also run through the engine (battery, clean suite and the extra suites) before it is deleted, comma separated (empty = none)"
+        type: string
+        default: ""
+      engine_pack:
+        description: "Model pack whose template parameters the engine check uses (core/model_packs.json)"
+        type: string
+        default: "gemma-4-e2b-qat"
+      engine_extra:
+        description: "Extra suites of the engine check, suite:cases_per_family,..."
+        type: string
+        default: "human:2,dach:1"
+      engine_flags:
+        description: "Server flags of the engine check"
+        type: string
+        default: "-ub 32 --reasoning-budget 0 --slot-save-path slots --reasoning off --cache-ram 256 --ctx-checkpoints 4 --lazy-mode off"
       transformers_spec:
         description: "pip requirement for transformers after the converter requirements (the maker's tokenizer files are written for transformers 5; the converter pins 4.57.6); empty = keep the converter pin"
         type: string
@@ -61,6 +77,10 @@ jobs:
       BUDGET: ${{ inputs.budget_mb }}
       KLD_CHUNKS: ${{ inputs.kld_chunks }}
       TRANSFORMERS_SPEC: ${{ inputs.transformers_spec }}
+      ENGINE_CHECK: ${{ inputs.engine_check }}
+      ENGINE_PACK: ${{ inputs.engine_pack }}
+      ENGINE_EXTRA: ${{ inputs.engine_extra }}
+      ENGINE_FLAGS: ${{ inputs.engine_flags }}
     steps:
       - name: Validate every input
         run: |
@@ -68,6 +88,8 @@ jobs:
           [[ "$ORIGINAL" =~ ^[a-z0-9.-]+$ && "$RECIPES" =~ ^[a-z0-9,.-]+$ && "$CONTROL" =~ ^[A-Za-z0-9._:,-]*$ && "$RUNTIME_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$RUNTIME_COMMIT" =~ ^[0-9a-f]{40}$ && "$CHUNKS" =~ ^[0-9]+$ && "$BUDGET" =~ ^[0-9]+$ && "$KLD_CHUNKS" =~ ^[0-9]+$ ]] || { echo "unzulässige Eingabe (die Laufzeit braucht einen Commit mit 40 Hexziffern)"; exit 2; }
           spec_re='^[A-Za-z0-9.,<>=!~_-]*$'
           [[ "$TRANSFORMERS_SPEC" =~ $spec_re ]] || { echo "unzulässiges Zeichen in transformers_spec"; exit 2; }
+          flags_re='^[A-Za-z0-9._+ -]*$'
+          [[ "$ENGINE_CHECK" =~ ^[a-z0-9,.-]*$ && "$ENGINE_PACK" =~ ^[a-z0-9.-]*$ && "$ENGINE_EXTRA" =~ ^[a-z0-9:,]*$ && "$ENGINE_FLAGS" =~ $flags_re ]] || { echo "unzulässiges Zeichen in den Eingaben des Modelltests"; exit 2; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -84,8 +106,8 @@ jobs:
           df -h / | tail -1 | tee -a "$GITHUB_STEP_SUMMARY"
           sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
           { echo "### Build"; gcc --version | head -1; cmake --version | head -1; echo "runtime $RUNTIME_REPO@$RUNTIME_COMMIT"; echo "flags: Release, GGML_NATIVE=OFF, AVX2=ON, FMA=ON, F16C=ON, static"; } | tee build-info.txt | tee -a "$GITHUB_STEP_SUMMARY"
-          cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF > /dev/null
-          cmake --build build -j4 --target llama-quantize llama-imatrix llama-perplexity llama-bench llama-tokenize
+          cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=ON > /dev/null
+          cmake --build build -j4 --target llama-quantize llama-imatrix llama-perplexity llama-bench llama-tokenize llama-completion llama-server
           pip install -q --index-url https://download.pytorch.org/whl/cpu torch
           pip install -q -r llama/requirements/requirements-convert_hf_to_gguf.txt numpy
           pip install -q ./llama/gguf-py
@@ -179,6 +201,11 @@ jobs:
             bpc=$(python -c "import json; print(json.load(open('results/result-$n.json')).get('bits_per_char') or '')" 2>/dev/null || true)
             if [ -n "$ref" ] && [ -n "$bpc" ]; then python tools/quant_gate.py "results/kld-$n.log" --bpc "$bpc" --reference-bpc "$ref" > "results/gate-$n.json"; else python tools/quant_gate.py "results/kld-$n.log" > "results/gate-$n.json"; fi
             echo "$n: $(python -c "import json; d=json.load(open('results/gate-$n.json')); print(d['verdict'], d.get('values'))") size $(python -c "import json; print(round(json.load(open('results/size-$n.json'))['bytes']/1e6))") MB" | tee -a "$GITHUB_STEP_SUMMARY"
+            if [[ ",$ENGINE_CHECK," == *",$n,"* ]]; then
+              echo "Modelltest der Engine für $n" | tee -a "$GITHUB_STEP_SUMMARY"
+              python tools/serve_and_run.py --server build/bin/llama-server --port 8082 --log "results/server-$n.log" --telemetry-out "results/telemetry-engine-$n.json" -- -m "$f" -c 4096 -t 4 --jinja --no-warmup $ENGINE_FLAGS -- python tools/model_qualify.py inner --url http://127.0.0.1:8082 --pack "$ENGINE_PACK" --name "$n" --extra "$ENGINE_EXTRA" < /dev/null || echo "Modelltest endete mit Fehler: $n"
+              mv qualify-"$n".json cases-*-"$n".json cases-"$n".json results/ 2>/dev/null || true
+            fi
             rm -f "$f"
           done
       - name: Selection within the budget and the run record

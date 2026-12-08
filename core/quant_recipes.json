@@ -1,20 +1,144 @@
 {
  "schema": 1,
  "note": "Quantisierungsrezepte der Vyvy-Pipeline (Entscheid 09.12.2026, technologische Souveränität). Jedes Rezept ist eine Hypothese mit Kontrolle: es wird aus hochpräzisen Originalgewichten gebaut (nie aus einer schon quantisierten Datei), mit demselben Gate gemessen (tools/quant_gate.py) und nur bei gemessenem Vorteil weiterverfolgt. Die Argumente sind Optionen von llama-quantize an der festgelegten Laufzeitrevision (tools/runtime_flags_audit.py liest dort nur die Laufzeit, die Optionen des Quantisierers stehen in tools/quantize/quantize.cpp: --tensor-type, --output-tensor-type, --token-embedding-type, --target-size, --target-bpw).",
- "types": ["Q2_K", "Q3_K_S", "Q3_K_M", "Q3_K_L", "Q4_0", "Q4_K_S", "Q4_K_M", "Q5_K_S", "Q5_K_M", "Q6_K", "Q8_0", "IQ3_XXS", "IQ3_S", "IQ4_NL", "IQ4_XS"],
+ "types": [
+  "Q2_K",
+  "Q3_K_S",
+  "Q3_K_M",
+  "Q3_K_L",
+  "Q4_0",
+  "Q4_K_S",
+  "Q4_K_M",
+  "Q5_K_S",
+  "Q5_K_M",
+  "Q6_K",
+  "Q8_0",
+  "IQ3_XXS",
+  "IQ3_S",
+  "IQ4_NL",
+  "IQ4_XS"
+ ],
  "recipes": {
-  "q4km-plain": {"type": "Q4_K_M", "imatrix": false, "args": [], "hypothesis": "Kontrolle: Standardrezept ohne Wichtungsmatrix (so entsteht typischerweise die Herstellerdatei)"},
-  "q4km-imatrix-de": {"type": "Q4_K_M", "imatrix": true, "args": [], "hypothesis": "Eine deutsche Büro-Wichtungsmatrix senkt die Abweichung gegenüber dem Standardrezept bei gleicher Größe"},
-  "q4km-embd-out-q8": {"type": "Q4_K_M", "imatrix": true, "args": ["--output-tensor-type", "q8_0", "--token-embedding-type", "q8_0"], "hypothesis": "Hohe Präzision für Ausgabeschicht und Token-Einbettung schützt die empfindlichsten Tensoren"},
-  "q4km-attn-hi": {"type": "Q4_K_M", "imatrix": true, "args": ["--tensor-type", "attn_v=q6_k", "--tensor-type", "attn_output=q6_k"], "hypothesis": "Höhere Präzision der Aufmerksamkeitsgewichte (Werte und Ausgabe) senkt die Abweichung stärker als sie Größe kostet"},
-  "q4km-ffn-down-hi": {"type": "Q4_K_M", "imatrix": true, "args": ["--tensor-type", "ffn_down=q5_k"], "hypothesis": "Höhere Präzision der Feed-Forward-Rückprojektion"},
-  "q4km-ple-q8": {"type": "Q4_K_M", "imatrix": true, "args": ["--tensor-type", "per_layer_token_embd=q8_0"], "hypothesis": "Per-Layer-Embeddings (Gemma-Familie) in hoher Präzision: Qualität gegen Größe"},
-  "q4km-ple-q3": {"type": "Q4_K_M", "imatrix": true, "args": ["--tensor-type", "per_layer_token_embd=q3_k"], "hypothesis": "Per-Layer-Embeddings stark verdichtet: Größe für die Klasse Edge, wenn die Abweichung klein bleibt"},
-  "q3km-imatrix-de": {"type": "Q3_K_M", "imatrix": true, "args": [], "hypothesis": "Untergrenze der Größe für die Klasse Edge"},
-  "q5km-imatrix-de": {"type": "Q5_K_M", "imatrix": true, "args": [], "hypothesis": "Qualitätsobergrenze der K-Quanten innerhalb der Klasse Professional"},
-  "q6k-imatrix-de": {"type": "Q6_K", "imatrix": true, "args": [], "hypothesis": "Nahezu verlustfrei innerhalb der Klasse Professional"},
-  "size-3p0g": {"type": "Q4_K_M", "imatrix": true, "args": ["--target-size", "3.0GiB"], "hypothesis": "Automatische Zielgröße: der Quantisierer wählt die Typen je Tensor, um 3,0 GiB zu erreichen (Edge-Budget)"},
-  "size-2p5g": {"type": "Q4_K_M", "imatrix": true, "args": ["--target-size", "2.5GiB"], "hypothesis": "Automatische Zielgröße 2,5 GiB (Edge mit Spielraum für KV-Speicher)"},
-  "size-4p5g": {"type": "Q4_K_M", "imatrix": true, "args": ["--target-size", "4.5GiB"], "hypothesis": "Automatische Zielgröße 4,5 GiB (Professional mit großem Kontext)"}
+  "q4km-plain": {
+   "type": "Q4_K_M",
+   "imatrix": false,
+   "args": [],
+   "hypothesis": "Kontrolle: Standardrezept ohne Wichtungsmatrix (so entsteht typischerweise die Herstellerdatei)"
+  },
+  "q4km-imatrix-de": {
+   "type": "Q4_K_M",
+   "imatrix": true,
+   "args": [],
+   "hypothesis": "Eine deutsche Büro-Wichtungsmatrix senkt die Abweichung gegenüber dem Standardrezept bei gleicher Größe"
+  },
+  "q4km-embd-out-q8": {
+   "type": "Q4_K_M",
+   "imatrix": true,
+   "args": [
+    "--output-tensor-type",
+    "q8_0",
+    "--token-embedding-type",
+    "q8_0"
+   ],
+   "hypothesis": "Hohe Präzision für Ausgabeschicht und Token-Einbettung schützt die empfindlichsten Tensoren"
+  },
+  "q4km-attn-hi": {
+   "type": "Q4_K_M",
+   "imatrix": true,
+   "args": [
+    "--tensor-type",
+    "attn_v=q6_k",
+    "--tensor-type",
+    "attn_output=q6_k"
+   ],
+   "hypothesis": "Höhere Präzision der Aufmerksamkeitsgewichte (Werte und Ausgabe) senkt die Abweichung stärker als sie Größe kostet"
+  },
+  "q4km-ffn-down-hi": {
+   "type": "Q4_K_M",
+   "imatrix": true,
+   "args": [
+    "--tensor-type",
+    "ffn_down=q5_k"
+   ],
+   "hypothesis": "Höhere Präzision der Feed-Forward-Rückprojektion"
+  },
+  "q4km-ple-q8": {
+   "type": "Q4_K_M",
+   "imatrix": true,
+   "args": [
+    "--tensor-type",
+    "per_layer_token_embd=q8_0"
+   ],
+   "hypothesis": "Per-Layer-Embeddings (Gemma-Familie) in hoher Präzision: Qualität gegen Größe"
+  },
+  "q4km-ple-q3": {
+   "type": "Q4_K_M",
+   "imatrix": true,
+   "args": [
+    "--tensor-type",
+    "per_layer_token_embd=q3_k"
+   ],
+   "hypothesis": "Per-Layer-Embeddings stark verdichtet: Größe für die Klasse Edge, wenn die Abweichung klein bleibt"
+  },
+  "q3km-imatrix-de": {
+   "type": "Q3_K_M",
+   "imatrix": true,
+   "args": [],
+   "hypothesis": "Untergrenze der Größe für die Klasse Edge"
+  },
+  "q5km-imatrix-de": {
+   "type": "Q5_K_M",
+   "imatrix": true,
+   "args": [],
+   "hypothesis": "Qualitätsobergrenze der K-Quanten innerhalb der Klasse Professional"
+  },
+  "q6k-imatrix-de": {
+   "type": "Q6_K",
+   "imatrix": true,
+   "args": [],
+   "hypothesis": "Nahezu verlustfrei innerhalb der Klasse Professional"
+  },
+  "size-3p0g": {
+   "type": "Q4_K_M",
+   "imatrix": true,
+   "args": [
+    "--target-size",
+    "3.0GiB"
+   ],
+   "hypothesis": "Automatische Zielgröße: der Quantisierer wählt die Typen je Tensor, um 3,0 GiB zu erreichen (Edge-Budget)"
+  },
+  "size-2p5g": {
+   "type": "Q4_K_M",
+   "imatrix": true,
+   "args": [
+    "--target-size",
+    "2.5GiB"
+   ],
+   "hypothesis": "Automatische Zielgröße 2,5 GiB (Edge mit Spielraum für KV-Speicher)"
+  },
+  "size-4p5g": {
+   "type": "Q4_K_M",
+   "imatrix": true,
+   "args": [
+    "--target-size",
+    "4.5GiB"
+   ],
+   "hypothesis": "Automatische Zielgröße 4,5 GiB (Professional mit großem Kontext)"
+  },
+  "q40-plain": {
+   "type": "Q4_0",
+   "imatrix": false,
+   "args": [],
+   "hypothesis": "Quantisierungsbewusst trainierte Gewichte (QAT) sind für q4_0 trainiert: die schlichte q4_0-Quantisierung ohne Wichtungsmatrix reproduziert das Trainingsziel (Kontrolle gegen die Herstellerdatei)"
+  },
+  "q40-ple-q3": {
+   "type": "Q4_0",
+   "imatrix": false,
+   "args": [
+    "--tensor-type",
+    "per_layer_token_embd=q3_k"
+   ],
+   "hypothesis": "q4_0 wie beim QAT-Training, nur die Per-Layer-Einbettungen (rund 60 % der Datei) auf 3 Bit: Größe für Edge bei kleiner Abweichung"
+  }
  }
 }
