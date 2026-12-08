@@ -1,0 +1,88 @@
+{
+ "schema": 1,
+ "repo": "google/gemma-4-E4B-it",
+ "revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+ "role": "original",
+ "license": "apache-2.0",
+ "license_name": null,
+ "base_model": [
+  "google/gemma-4-E4B"
+ ],
+ "datasets": [],
+ "gated": false,
+ "library": "transformers",
+ "tags": [
+  "safetensors"
+ ],
+ "parameters": 7996156490,
+ "gguf_architecture": null,
+ "files": [
+  {
+   "path": ".gitattributes",
+   "bytes": 1570,
+   "sha256": null,
+   "git_blob": "52373fe24473b1aa44333d318f578ae6bf04b49b",
+   "weight": false
+  },
+  {
+   "path": "README.md",
+   "bytes": 27956,
+   "sha256": null,
+   "git_blob": "0a4a3bf163f3a4248d7c46ca32b96dcabd1ab2f4",
+   "weight": false
+  },
+  {
+   "path": "chat_template.jinja",
+   "bytes": 18569,
+   "sha256": null,
+   "git_blob": "fbe3b59b625cd1b8850ea592d4203df6ec04684b",
+   "weight": false
+  },
+  {
+   "path": "config.json",
+   "bytes": 5145,
+   "sha256": null,
+   "git_blob": "d68960fdcce766f2bfe41436325a8a483a74d125",
+   "weight": false
+  },
+  {
+   "path": "generation_config.json",
+   "bytes": 208,
+   "sha256": null,
+   "git_blob": "e605bb4523b1462ea9d9a3810b9e3ecf7ab7b1f6",
+   "weight": false
+  },
+  {
+   "path": "model.safetensors",
+   "bytes": 15992595884,
+   "sha256": "cfbd3d2f1cd71bd471c37fe2bf8546d5028d41e5736f64e1ca6c6b8893125503",
+   "git_blob": "80f2abf077d9a1a8ac61833d372ef77085cc9864",
+   "weight": true
+  },
+  {
+   "path": "processor_config.json",
+   "bytes": 1689,
+   "sha256": null,
+   "git_blob": "5465974d23e1eca2c46c2809b26c997946ce0d90",
+   "weight": false
+  },
+  {
+   "path": "tokenizer.json",
+   "bytes": 32156428,
+   "sha256": "91d9cf86906f78e197021fda88214d448e5c120665d0243a8e776e046986c6bc",
+   "git_blob": "0e3703ae5fe4459202ad171ccb127b4fcfb7f275",
+   "weight": false
+  },
+  {
+   "path": "tokenizer_config.json",
+   "bytes": 3082,
+   "sha256": null,
+   "git_blob": "6068e357379d36f823c377e30efb101fa2c67fe4",
+   "weight": false
+  }
+ ],
+ "last_modified": "2026-11-03T16:13:15.000Z",
+ "recorded_on": "2026-12-08",
+ "note": "Originalgewichte Gemma 4 E4B instruct (BF16), Basis von Nemotron 3.5 Bolt E4B",
+ "statement": "Stand der Modell-Plattform am Tag der Aufnahme; kein Beleg für Trainingsdaten, Trainingsrezept oder eine vollständige Reproduzierbarkeit des Ursprungstrainings"
+}

@@ -609,6 +609,70 @@
     "stage1": "offen",
     "note": "Owner-Entscheid 09.12.2026 (Linie B): direkte Architekturkontrolle zu Nemotron 3.5 Bolt E2B (selbe Basis Gemma-4-E2B): was bringt die QAT-Quantisierung des Herstellers gegenüber dem Q4_K_M der Nvidia-Fassung bei gleicher Architektur; Original und die unquantisierten QAT-Gewichte sind aufgenommen (Ausgangspunkt eigener Per-Tensor-Quantisierung und eigenen QAT)"
    }
+  },
+  "gemma-4-e4b-qat": {
+   "family": "Gemma 4",
+   "status": "candidate",
+   "architecture": "dicht, Gemma-4-E4B (gemma4), 8 Mrd. gesamt, 4 Mrd. wirksam; quantisierungsbewusst trainiert (QAT) auf q4_0",
+   "total_b": 8.0,
+   "active_b_declared": 4.0,
+   "license": "Apache-2.0",
+   "german_note": "Gemma-Familie, mehrsprachig; zu prüfen",
+   "repo": "google/gemma-4-E4B-it-qat-q4_0-gguf",
+   "revision": "4b4a2c1d584be7264f87aac328a1bc739ce81b6c",
+   "files": {
+    "professional-8gb": "gemma-4-E4B_q4_0-it.gguf"
+   },
+   "runtime": {
+    "repo": "ggml-org/llama.cpp",
+    "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535"
+   },
+   "template_kwargs": {
+    "enable_thinking": false
+   },
+   "server_flags": {
+    "professional-8gb": "-ub 32 --reasoning-budget 0"
+   },
+   "provenance": {
+    "files": "research/provenance/gemma-4-e4b-it-qat-gguf-official.json",
+    "original": "research/provenance/gemma-4-e4b-it-qat-unquantized.json"
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "Owner-Auftrag 09.12.2026 (neueste Technologie, volle Modifizierbarkeit, Klasse Professional): größere Schwester des Gemma-4-E2B mit denselben offenen Artefakten (Original BF16, unquantisierter QAT-Checkpoint, Assistenzmodell für spekulatives Dekodieren, Konverter im festgelegten Commit); QAT-q4_0-Datei 5,15 GB"
+   }
+  },
+  "nemotron-3.5-bolt-e4b": {
+   "family": "Nemotron 3.5 Bolt",
+   "status": "candidate",
+   "architecture": "dicht, Gemma-4-E4B (gemma4), 8 Mrd. gesamt, 4 Mrd. wirksam",
+   "total_b": 8.0,
+   "active_b_declared": 4.0,
+   "license": "OpenMDW-1.1",
+   "german_note": "35 Sprachen laut Karte; zu prüfen",
+   "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB",
+   "revision": "f42033d1f1cbbb6c01610ee05d33644e7a611f49",
+   "files": {
+    "professional-8gb": "Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf"
+   },
+   "runtime": {
+    "repo": "ggml-org/llama.cpp",
+    "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535"
+   },
+   "template_kwargs": {
+    "enable_thinking": false
+   },
+   "server_flags": {
+    "professional-8gb": "-ub 32 --reasoning-budget 0"
+   },
+   "provenance": {
+    "files": "research/provenance/nemotron-3.5-bolt-e4b-gguf-official.json",
+    "original": "research/provenance/nemotron-3.5-bolt-e4b-bf16.json"
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "Kontrolle zu gemma-4-e4b-qat bei gleicher Architektur: was bringt das Nachtraining von Nvidia bei 4 Mrd. wirksamen Parametern; Datei 6,18 GB, Gesamtspeicher gegen 8 GB zu messen"
+   }
   }
  }
 }

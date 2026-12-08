@@ -1,0 +1,88 @@
+{
+ "schema": 1,
+ "repo": "google/gemma-4-E4B-it-qat-q4_0-unquantized",
+ "revision": "476025a01dbf99361c062bbeca3d6a76bb4c4566",
+ "role": "original",
+ "license": "apache-2.0",
+ "license_name": null,
+ "base_model": [
+  "google/gemma-4-E4B-it"
+ ],
+ "datasets": [],
+ "gated": false,
+ "library": "transformers",
+ "tags": [
+  "safetensors"
+ ],
+ "parameters": 7941100874,
+ "gguf_architecture": null,
+ "files": [
+  {
+   "path": ".gitattributes",
+   "bytes": 1570,
+   "sha256": null,
+   "git_blob": "52373fe24473b1aa44333d318f578ae6bf04b49b",
+   "weight": false
+  },
+  {
+   "path": "README.md",
+   "bytes": 29351,
+   "sha256": null,
+   "git_blob": "f7e272509a8b8de2be38d669d091368c8b78e440",
+   "weight": false
+  },
+  {
+   "path": "chat_template.jinja",
+   "bytes": 18569,
+   "sha256": null,
+   "git_blob": "fbe3b59b625cd1b8850ea592d4203df6ec04684b",
+   "weight": false
+  },
+  {
+   "path": "config.json",
+   "bytes": 5137,
+   "sha256": null,
+   "git_blob": "e75194d99d93d7fdfdf3aed30ac8102d075c26d6",
+   "weight": false
+  },
+  {
+   "path": "generation_config.json",
+   "bytes": 203,
+   "sha256": null,
+   "git_blob": "5a376e9fca28bfac73fe81b623bd6e4d00bb0817",
+   "weight": false
+  },
+  {
+   "path": "model.safetensors",
+   "bytes": 15882477468,
+   "sha256": "ad8ef515194b15ab13b6f98d54d37652b691c9a2c787cdf7ed5f951f5ed2c7fa",
+   "git_blob": "8f5f6ec50bc0cf44fa1469435fbca908b7214e1d",
+   "weight": true
+  },
+  {
+   "path": "processor_config.json",
+   "bytes": 1689,
+   "sha256": null,
+   "git_blob": "5465974d23e1eca2c46c2809b26c997946ce0d90",
+   "weight": false
+  },
+  {
+   "path": "tokenizer.json",
+   "bytes": 32169626,
+   "sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+   "git_blob": "1ff9f3e3439a939b971f9919e821bf87e835a503",
+   "weight": false
+  },
+  {
+   "path": "tokenizer_config.json",
+   "bytes": 3729,
+   "sha256": null,
+   "git_blob": "bd297dce3d66737f7d6f9136691db3ad05991a2f",
+   "weight": false
+  }
+ ],
+ "last_modified": "2026-07-20T16:42:36.000Z",
+ "recorded_on": "2026-12-08",
+ "note": "Quantisierungsbewusst trainierte, unquantisierte Gewichte von Gemma 4 E4B: Ausgangspunkt eigener Per-Tensor-Quantisierung und eigenen QAT",
+ "statement": "Stand der Modell-Plattform am Tag der Aufnahme; kein Beleg für Trainingsdaten, Trainingsrezept oder eine vollständige Reproduzierbarkeit des Ursprungstrainings"
+}
