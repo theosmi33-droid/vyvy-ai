@@ -620,11 +620,29 @@ _WEEKDAY_BEFORE_DATE = re.compile(r"\b(?:Montag|Dienstag|Mittwoch|Donnerstag|Fre
 _CONTRADICTION = re.compile(r"(?i)\b(?:aber|jedoch|dagegen|laut|widerspr\w*|sagt\w*|besagt\w*|stand|steht)\b")  # words that set one statement against another
 
 
+_DAY_WORDS = ("übermorgen", "vorgestern", "gestern", "morgen", "heute")
+
+
+def fix_day_typos(text: str) -> str:
+    """A day word with a typo ("mrgen", "morgn", "heut", "uebermorgen" stays as it is) is read as the day word it is closest to. Capitalised words in the middle of a sentence are names ("Morgan") and stay. The cut-off is high on
+    purpose: a wrong day is worse than an unread one."""
+    import difflib
+
+    words = text.split(" ")
+    for i, w in enumerate(words):
+        core = re.sub(r"^\W+|\W+$", "", w)
+        if 4 <= len(core) <= 11 and core.islower() and core not in _DAY_WORDS and core not in ("morgens", "morgenstern", "heutige", "heutigen"):
+            near = difflib.get_close_matches(core, _DAY_WORDS, n=1, cutoff=0.88)
+            if near:
+                words[i] = w.replace(core, near[0])
+    return " ".join(words)
+
+
 def date_cues(note: str, today: dt.date) -> list[dt.date]:
     """Dates the TEXT itself names: today/tomorrow, weekdays ("nächsten Dienstag", "übernächsten Freitag"), "in drei Tagen", "am 9.12.", "9. Dezember", written dates. The code reads them; the model's own
     arithmetic is never trusted. Each human form is cut out after it was read, so that "übernächsten Freitag" does not also count as "Freitag"."""
     out: list[dt.date] = []
-    note = _WEEKDAY_BEFORE_DATE.sub("", retract(note))  # "Mittwoch den 16.12.": the weekday only describes the written date, it is not a second date
+    note = _WEEKDAY_BEFORE_DATE.sub("", retract(fix_day_typos(note)))  # "Mittwoch den 16.12.": the weekday only describes the written date, it is not a second date
     text = note
     for rx, resolve in _HUMAN_DATES:
         for m in rx.finditer(text):
@@ -730,6 +748,20 @@ def draft_person(utterance: str) -> str | None:
 
 _PRONOUN_OTHER = re.compile(r"(?i)\b(?:bei|von|für|mit)\s+(?:ihm|ihr)\b|\b(?:sein|seine|seinen|seiner|seinem|ihre|ihren|ihrer|ihrem)\s+(?:\w+\s+)?(?:Termine?|Aufgaben?|Stunden|Kalender|Mails?|E-Mails?|Postfach|Zeiten)\b|\b(?:hat|macht|ist|hätte|hat\s+denn)\s+(?:er|sie)\b")
 _OWN_CUE = re.compile(r"(?i)\b(?:mein\w*|bei\s+mir|ich|unser\w*)\b")  # "zeig mir seine Aufgaben": the "mir" is the one who asks, not an own cue
+
+
+def name_in(utterance: str, own_names: set[str]) -> str | None:
+    """A capitalised word in the middle of the sentence that is no day, month, sentence opener or own name: probably a person ("Ist Peter morgen im Haus? Sag mir seine Termine.")."""
+    own = {n.lower() for n in own_names}
+    for m in re.finditer(r"(?<=[\s,;:])([A-ZÄÖÜ][a-zäöüß]{2,})\b", utterance):
+        w = m.group(1)
+        if w.lower() not in own and w.lower() not in _NOT_A_NAME and w.lower() not in _NAME_STOP:
+            return w
+    return None
+
+
+_NAME_STOP = {"ich", "mir", "mich", "sie", "ihnen", "termine", "termin", "aufgaben", "aufgabe", "kalender", "mail", "mails", "bitte", "danke", "dann", "sag", "zeig", "kannst", "könntest", "hallo", "guten", "morgen", "heute",
+              "gestern", "stunden", "woche", "monat", "jahr", "freitag", "montag", "dienstag", "mittwoch", "donnerstag", "samstag", "sonntag", "haus", "büro", "was", "wer", "wann", "wie", "wo"}
 
 
 def refers_to_other_person(utterance: str) -> bool:

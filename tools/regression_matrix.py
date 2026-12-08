@@ -25,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MATRIX = {
     "Datumsverständnis": ["tests/test_vyvy_dates.py", "tests/test_vyvy_dach.py", "tests/test_vyvy_periods.py", "tests/test_vyvy_task_dates.py"],
-    "Gesprächskorrekturen": ["tests/test_vyvy_dialogs.py", "tests/test_vyvy_scope_followup.py", "tests/test_vyvy_alltag_regressions.py"],
+    "Gesprächskorrekturen": ["tests/test_vyvy_dialogs.py", "tests/test_vyvy_scope_followup.py", "tests/test_vyvy_lab_fixes.py", "tests/test_vyvy_alltag_regressions.py"],
     "Zusammengesetzte Anfragen": ["tests/test_vyvy_parts.py", "tests/test_vyvy_engine_rc3.py"],
     "Dokumentbezüge": ["tests/test_vyvy_attachments.py", "tests/test_vyvy_doc_compare.py", "tests/test_vyvy_sheets.py", "tests/test_vyvy_inputs.py", "tests/test_mailtrim.py"],
     "Werkzeugwahl": ["tests/test_vyvy_cases.py", "tests/test_vyvy_cases_human.py", "tests/test_vyvy_tool_reliability.py", "tests/test_model_pack.py"],

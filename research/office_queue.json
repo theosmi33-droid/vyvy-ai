@@ -237,6 +237,40 @@
    "note": "P0-003 neue Hypothese: die Werkzeugwahl des Modells ist bei Tageslisten fast die ganze Zeit (2,3-3,6 s je Zug, Lauf 48056771969); Schnellweg ohne Modellaufruf spart sie. Früher nur nach Qualität bewertet, jetzt nach Sekunden je Zug und Familie (Telemetrie) bei gleicher Qualität, gleiche VM (A, B, A2)"
   },
   {
+   "id": "p003-fast-ab-human-q6k-1of3",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "human",
+    "cases_seed": "1",
+    "repeat": "1",
+    "ab": "fast",
+    "shard": "1/3",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "Bestätigung des Schnellwegs über die übrigen zwei Drittel der Human-Suite (erstes Drittel: Lauf 48064692079, Qualität gleich, Sekunden je Zug in vier Familien niedriger)"
+  },
+  {
+   "id": "p003-fast-ab-human-q6k-2of3",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "human",
+    "cases_seed": "1",
+    "repeat": "1",
+    "ab": "fast",
+    "shard": "2/3",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "Bestätigung des Schnellwegs über die übrigen zwei Drittel der Human-Suite (erstes Drittel: Lauf 48064692079, Qualität gleich, Sekunden je Zug in vier Familien niedriger)"
+  },
+  {
    "id": "p003-datafirst-ab-clean-q6k",
    "workflow": "quant-office.yml",
    "inputs": {

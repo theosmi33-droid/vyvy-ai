@@ -218,6 +218,8 @@ class Assistant:
     def _other_name(self, utterance: str, who: Identity) -> str | None:
         """Another person that the words name: by a calendar, task or hours phrase, or (after a personal question) by a short continuation."""
         name = T.other_person(utterance, {who.user})
+        if name is None and T.refers_to_other_person(utterance):  # a pronoun on a person named in the SAME request: "Ist Peter morgen im Haus? Sag mir seine Termine."
+            name = T.name_in(utterance, {who.user})
         if name is None and self.history and self.history[-1]["tool"] in ("calendar_day", "tasks_overdue", "time_sum", "tasks_find", "calendar_find"):
             name = T.other_person_followup(utterance, {who.user})
         return name
@@ -326,6 +328,34 @@ class Assistant:
         return Answer("needs_confirmation", f"Entwurf einer Aufgabe, noch nicht angelegt:\n{shown}\nBitte bestätigen.", sources=["Sprachnotiz"], proposal={"action": "task.create", "args": draft.args()},
                       trace={"route": {"tool": "task_from_note", "text": utterance}, "tool": "task_from_note", "followup_of": "task_from_note", "draft_update": changes, **({"date_read_by_code": draft.due} if "due" in changes else {})})
 
+    _FOLLOW_CUE = re.compile(r"(?i)^(?:und|dann|nein|doch|ne|nee|ach|äh|also|hm|moment|warte|halt|sorry|ich meinte|nicht|stattdessen)\b")
+
+    @staticmethod
+    def _asks_for_other(u: str) -> bool:
+        """"die andere" (also with a typo: "die adnere") as a reference to another object of the same kind."""
+        import difflib
+
+        for m in re.finditer(r"(?i)\b(?:die|der|den|das)\s+([a-zäöüß]{4,9})\b", u):
+            w = m.group(1).lower()
+            if w.startswith("ander") or difflib.get_close_matches(w, ["andere", "anderen", "anderer", "anderes"], n=1, cutoff=0.8):
+                return True
+        return False
+
+    @classmethod
+    def _followup_core(cls, utterance: str) -> str:
+        """The part of a short sentence that carries the follow-up: a preamble before a colon ("Ich bräuchte kurz was: Dann noch Freitag.") and chatter before or after ("Sorry, ich bin gerade unterwegs. Und die andere von dem? Danke dir!") are
+        not part of it. Only when exactly one sentence carries the cue; otherwise the words stay as they are."""
+        u = utterance.strip()
+        m = re.match(r"^[^:]{0,45}:\s+(.{3,})$", u)
+        if m and len(m.group(1).split()) <= 8:
+            u = m.group(1)
+        sents = [x.strip() for x in re.split(r"(?<=[.!?])\s+", u) if x.strip()]
+        if len(sents) > 1:
+            cued = [x for x in sents if re.match(r"(?i)^(?:und|dann|nein|doch|ne|nee|moment|warte|halt|ich meinte|nicht|stattdessen)\b", x) or cls._asks_for_other(x)]  # fillers (sorry, äh, hm, also) are chatter, not cues
+            if len(cued) == 1 and not any(_request_like(x) for x in sents if x != cued[0]):  # the other sentences must be chatter: a second QUESTION is a second request and is never dropped
+                return cued[0]
+        return u
+
     def _followup(self, who: Identity, utterance: str, catalog: dict) -> Answer | None:
         """A short second turn that only changes ONE thing of the last request ("und übermorgen?", "nein, ich meinte Freitag", "und die von Peter?"): the code applies the change to the last tool, the model is not
         asked. It applies only when the new words name something the last tool can take (a day for the calendar, a catalog object for mail, document, table, project); everything else is a new request."""
@@ -337,6 +367,7 @@ class Assistant:
                           trace={"route": {"tool": "task_from_note", "text": utterance}, "tool": "task_from_note", "followup_of": "clarification", "date_read_by_code": args["due"], "clarified": {"field": clar["field"], "chosen": args["due"], "options": clar["options"]}})
         if not self.history:
             return None
+        utterance = self._followup_core(utterance)
         last = self.history[-1]
         words = utterance.split()
         draft = self.state.active_draft() if last["tool"] == "task_from_note" else None
@@ -358,11 +389,11 @@ class Assistant:
                 route = {"tool": "calendar_day", "date": cues[0].isoformat()}
         else:
             for arg, kind in ID_ARGS.items():
-                if arg in last["route"] and re.search(r"(?i)\b(?:die|der|den|das)\s+ander\w+\b", utterance):  # "und die andere?": the other object of that kind, when there is exactly one; several are asked
+                if arg in last["route"] and self._asks_for_other(utterance):  # "und die andere?": the other object of that kind, when there is exactly one; several are asked
                     titles = catalog.get(kind, {})
                     seen = {h["route"].get(arg) for h in self.history if h["route"].get(arg)}  # "the other one" is one that was not talked about yet, not only a different one than the last
                     others = {i: t for i, t in titles.items() if i not in seen} or {i: t for i, t in titles.items() if i != last["route"].get(arg)}
-                    if len(others) > 1 and re.search(r"(?i)\b(?:ihr|ihm|ihn|ihrer|seiner|derselben|demselben|selben)\b", utterance):  # "die andere von ihr": the same sender as the one just read
+                    if len(others) > 1 and re.search(r"(?i)\b(?:ihr|ihm|ihn|ihrer|seiner|derselben|demselben|selben)\b|\bvon\s+dem\b", utterance):  # "die andere von ihr": the same sender as the one just read
                         who_was = _sender(titles.get(last["route"].get(arg), ""))
                         same = {i: t for i, t in others.items() if who_was and _sender(t) == who_was}
                         others = same or others
@@ -612,6 +643,10 @@ class Assistant:
                 return Answer("abstained", "Welchen Eintrag meinen Sie? " + "; ".join(list(options.values())[:3]), trace=trace, completion_tokens=used)
         if tool in ("calendar_day", "tasks_overdue", "time_sum") and T.dangling_reference(utterance, bool(self.history)):
             return Answer("abstained", "Worauf bezieht sich das? Bitte nennen Sie den Termin oder Tag, den Sie meinen.", trace=trace, completion_tokens=used)
+        if tool == "calendar_day" and not T.date_cues(utterance, today) and re.search(r"(?i)\bwann\b", utterance) and (who_named := T.name_in(utterance, {who.user})):  # "wann war das nochmal mit Fischer": no day is asked, an appointment is searched
+            args = {"query": who_named}
+            tool = "calendar_find"
+            trace["calendar_find_by_code"] = who_named
         if tool == "calendar_day":  # a day the text itself names is read by the code; an ISO date the model made up is never used (measured: Q4_K_M-mixed answered "morgen" with 2023-10-25)
             cues = T.date_cues(utterance, today)
             model_day = str(args.get("date") or "").strip().lower()
