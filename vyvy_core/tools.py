@@ -483,11 +483,14 @@ def retract(note: str) -> str:
     return _NOT_DAY.sub(" ", text)  # a day that was only denied ("nicht morgen") leaves no day: the question about the day is asked, the denied day is not shown
 
 
+_WEEKDAY_BEFORE_DATE = re.compile(r"\b(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag),?\s+(?:(?:den|der)\s+)?(?=\d{1,2}\.)", re.I)
+
+
 def date_cues(note: str, today: dt.date) -> list[dt.date]:
     """Dates the TEXT itself names: today/tomorrow, weekdays ("nächsten Dienstag", "übernächsten Freitag"), "in drei Tagen", "am 9.12.", "9. Dezember", written dates. The code reads them; the model's own
     arithmetic is never trusted. Each human form is cut out after it was read, so that "übernächsten Freitag" does not also count as "Freitag"."""
     out: list[dt.date] = []
-    note = retract(note)
+    note = _WEEKDAY_BEFORE_DATE.sub("", retract(note))  # "Mittwoch den 16.12.": the weekday only describes the written date, it is not a second date
     text = note
     for rx, resolve in _HUMAN_DATES:
         for m in rx.finditer(text):

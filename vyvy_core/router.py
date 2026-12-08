@@ -197,12 +197,17 @@ class Assistant:
             return None
         last = self.history[-1]
         words = utterance.split()
-        if len(words) > 8:
+        task_open = last["tool"] == "task_from_note" and bool(last.get("proposal"))
+        if len(words) > (16 if task_open else 8):
             return None
         today = self.today()
-        marker = bool(re.match(r"(?i)^(?:und|dann|nein|doch|ne|ach|äh|also|hm|moment|sorry|ich meinte|nicht|stattdessen)\b", utterance.strip()))
+        marker = bool(re.match(r"(?i)^(?:und|dann|nein|doch|ne|nee|ach|äh|also|hm|moment|warte|halt|sorry|ich meinte|nicht|stattdessen)\b", utterance.strip()))
+        if task_open and len(words) <= 16 and not marker:  # "das war falsch, es reicht bis Mittwoch": the correction is said in the first words
+            marker = bool(T._CORRECTION.search(" ".join(words[:5])) or re.search(r"(?i)\b(?:das\s+war\s+)?falsch\b", " ".join(words[:6])))
+        if len(words) > 8 and not task_open:
+            return None
         route = None
-        if last["tool"] == "task_from_note" and last.get("proposal") and marker:  # "nee warte, doch erst bis Mittwoch nächste Woche": the same task with the new date
+        if task_open and marker:  # "nee warte, doch erst bis Mittwoch nächste Woche": the same task with the new date
             cues = T.date_cues(T.retract(utterance), today)
             if len(cues) == 1:
                 args = {**last["proposal"]["args"], "due": cues[0].isoformat()}
