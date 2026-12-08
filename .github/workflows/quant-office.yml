@@ -105,7 +105,7 @@ jobs:
         run: |
           set -uo pipefail
           [[ "$CASES_SEED" =~ ^[123]$ && "$CASES_SUITE" =~ ^(clean|human|external)$ ]] || exit 2
-          if [[ "$CASES_SUITE" == "external" ]]; then python tools/freeze.py verify || exit 3; fi  # the acceptance runs only on a configuration that was frozen
+          if [[ "$CASES_SUITE" == "external" ]]; then python tools/freeze.py verify || exit 3; python tools/freeze.py check-run "$FILE" "$FLAGS" || exit 3; fi  # the acceptance runs only on a configuration that was frozen
           python tools/serve_and_run.py --server build/bin/llama-server --port 8082 --log "server-cases.log" -- -m "ggufs/$FILE" -c 4096 -t 4 --jinja --no-warmup $FLAGS -- python -m vyvy_core.cases --url http://127.0.0.1:8082 --n 10 --suite "$CASES_SUITE" --seed "$CASES_SEED" --files research/acceptance/external/*.json --out "cases-$CASES_SUITE-$FILE.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Long-context recall with the same flags
         if: ${{ inputs.needle == 'true' }}

@@ -3,6 +3,7 @@
 
   python tools/freeze.py build      write core/candidate_config.json (manifest) for the current checkout
   python tools/freeze.py verify     recompute every hash and compare with the manifest; exit 1 on any difference
+  python tools/freeze.py check-run <model file> <flags>   the run must use a frozen class: same model file, same server flags; exit 1 otherwise
 
 The manifest names: engine commit, the modules of the engine that the acceptance run really imports (content hash of each), the evaluation code, tool functions (source hash each), prompts and
 output schemas, the security configuration (grants, purpose rules, retention profiles), model files with SHA-256 and quantisation, runtime commit and flags, the workflow file, and the hash of every
@@ -115,11 +116,30 @@ def verify() -> list[str]:
     return bad
 
 
+def check_run(model: str, flags: str) -> list[str]:
+    """The run under test must use the frozen class: the model file by name and exactly the frozen server flags (order does not matter). Without this the manifest would only describe a configuration, not bind the run to it."""
+    import shlex
+
+    cfg = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    for name, c in cfg.get("classes", {}).items():
+        if c["model"] == model:
+            want, got = sorted(shlex.split(c["server_flags"])), sorted(shlex.split(flags))
+            return [] if want == got else [f"Klasse {name}: Flags {got} weichen von der eingefrorenen Konfiguration {want} ab"]
+    return [f"Modelldatei {model} gehört zu keiner eingefrorenen Klasse"]
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "verify"
     if cmd == "build":
         c = build()
         print(f"Manifest geschrieben: {len(c['engine_modules'])} Module, {c['acceptance_data']['cases']} Fälle, {c['acceptance_data']['turns']} Runden")
+    elif cmd == "check-run":
+        if len(sys.argv) != 4:
+            sys.exit("check-run <Modelldatei> <Flags>")
+        problems = check_run(sys.argv[2], sys.argv[3])
+        for p in problems:
+            print("ABWEICHUNG", p)
+        sys.exit(1 if problems else 0)
     elif cmd == "verify":
         problems = verify()
         for p in problems:
@@ -127,4 +147,4 @@ if __name__ == "__main__":
         print("Konfiguration unverändert" if not problems else f"{len(problems)} Abweichung(en)")
         sys.exit(1 if problems else 0)
     else:
-        sys.exit("build oder verify")
+        sys.exit("build, verify oder check-run")
