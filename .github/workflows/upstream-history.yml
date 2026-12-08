@@ -47,13 +47,14 @@ jobs:
           if [[ -n "$ONLY" ]]; then [[ "$ONLY" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || exit 2; python tools/upstream_scout.py backfill --max-requests "$MAX_REQUESTS" --only "$ONLY" | tee -a "$GITHUB_STEP_SUMMARY"
           else python tools/upstream_scout.py backfill --max-requests "$MAX_REQUESTS" | tee -a "$GITHUB_STEP_SUMMARY"; fi
           python tools/upstream_scout.py coverage | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/model_watch.py | tee -a "$GITHUB_STEP_SUMMARY" || echo "Modellbeobachtung nicht erreichbar"
           python tools/dependency_audit.py | tee -a "$GITHUB_STEP_SUMMARY" || echo "OSV nicht erreichbar: Prüfbericht unverändert"
       - name: Commit the cursors, the lean history and the coverage
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add research/upstream/state.json research/upstream/history research/upstream/index research/reports/UPSTREAM_COVERAGE.md research/reports/UPSTREAM_COVERAGE.json research/reports/DEPENDENCY_AUDIT.md research/reports/DEPENDENCY_AUDIT.json
+          git add research/upstream/state.json research/upstream/history research/upstream/index research/reports/UPSTREAM_COVERAGE.md research/reports/UPSTREAM_COVERAGE.json research/upstream/model_watch.json research/reports/MODEL_WATCH.md research/reports/DEPENDENCY_AUDIT.md research/reports/DEPENDENCY_AUDIT.json
           git diff --cached --quiet && { echo "Nichts Neues."; exit 0; }
           git commit -m "Upstream-Historie: Cursor, relevante Meldungen, Abdeckung (Lauf $GITHUB_RUN_ID)"
           for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep 5; done
