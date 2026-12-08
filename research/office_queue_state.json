@@ -3,8 +3,9 @@
   "compare-professional": {
    "attempts": 1,
    "claimed_at": "2026-12-08T11:06:05Z",
+   "finished_at": "2026-12-08T11:56:47Z",
    "run_id": 48046383576,
-   "status": "running",
+   "status": "done",
    "workflow": "model-compare.yml"
   },
   "enum-ab-lab-q6k": {
@@ -31,6 +32,86 @@
    "workflow": "quant-office.yml"
   },
   "p001-isolation-q6k": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p004-lab-q6k-00of16": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p004-lab-q6k-01of16": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p004-lab-q6k-02of16": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p004-lab-q6k-03of16": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p004-lab-q6k-04of16": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p004-lab-q6k-05of16": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p004-lab-q6k-06of16": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p004-lab-q6k-07of16": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p004-lab-q6k-08of16": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p004-lab-q6k-09of16": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p004-lab-q6k-10of16": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p004-lab-q6k-11of16": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p004-lab-q6k-12of16": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p004-lab-q6k-13of16": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p004-lab-q6k-14of16": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p004-lab-q6k-15of16": {
    "attempts": 0,
    "status": "pending",
    "workflow": "quant-office.yml"
@@ -68,22 +149,24 @@
    "workflow": "quant-office.yml"
   },
   "verify2-clean-edge": {
-   "attempts": 0,
-   "status": "pending",
+   "attempts": 1,
+   "claimed_at": "2026-12-08T12:09:32Z",
+   "run_id": null,
+   "status": "claimed",
    "workflow": "quant-office.yml"
   },
   "verify2-clean-q6k": {
    "attempts": 1,
    "claimed_at": "2026-12-08T11:46:00Z",
-   "run_id": null,
-   "status": "claimed",
+   "run_id": 48052927322,
+   "status": "running",
    "workflow": "quant-office.yml"
   },
   "verify2-human-edge": {
    "attempts": 1,
    "claimed_at": "2026-12-08T11:46:00Z",
-   "run_id": null,
-   "status": "claimed",
+   "run_id": 48052931953,
+   "status": "running",
    "workflow": "quant-office.yml"
   },
   "verify2-human-q6k": {
@@ -95,5 +178,5 @@
   }
  },
  "schema": 1,
- "updated_at": "2026-12-08T11:46:00Z"
+ "updated_at": "2026-12-08T12:09:32Z"
 }
