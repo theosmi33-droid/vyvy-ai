@@ -32,7 +32,7 @@ def test_a_stable_entry_needs_an_independent_acceptance_and_the_old_stable_becom
     assert REG["classes"]["professional-8gb"]["stable"] is None  # the original is untouched
     r2 = mr.promote(r1, "professional-8gb", "challenger", "stable", acceptance="ABN-002")
     r2roles = r2["classes"]["professional-8gb"]
-    assert r2roles["stable"]["pack"] == "gemma-4-e4b-qat" and r2roles["fallback"]["pack"] == "gemma-4-e2b-qat" and r2roles["fallback"]["acceptance"] == "ABN-001" and [c["pack"] for c in r2roles["challenger"]] == ["qwen3.5-9b"]
+    assert r2roles["stable"]["pack"] == "gemma-4-e4b-qat" and r2roles["fallback"]["pack"] == "gemma-4-e2b-qat" and r2roles["fallback"]["acceptance"] == "ABN-001" and r2roles["challenger"] == []
 
 
 def test_rollback_restores_the_accepted_fallback_and_refuses_an_unaccepted_one():
