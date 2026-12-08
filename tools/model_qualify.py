@@ -19,6 +19,7 @@ import json
 import re
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -59,8 +60,11 @@ def ask(url: str, question: str, max_tokens: int = 120, template_kwargs: dict | 
     body = {"messages": [{"role": "user", "content": question}], "max_tokens": max_tokens, "temperature": 0, "seed": 1, "chat_template_kwargs": {"enable_thinking": False} if template_kwargs is None else template_kwargs}
     req = urllib.request.Request(url.rstrip("/") + "/v1/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     t0 = time.time()
-    with urllib.request.urlopen(req, timeout=900) as r:
-        d = json.loads(r.read())
+    try:
+        with urllib.request.urlopen(req, timeout=900) as r:
+            d = json.loads(r.read())
+    except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError) as e:  # a server error is an answer that failed (and is counted), not the end of the battery (Olala: HTTP 500 on unparsed output, run 48096954739)
+        return {"text": "", "reasoning_chars": 0, "finish": "error", "timings": {}, "wall_s": round(time.time() - t0, 2), "error": f"{type(e).__name__}: {str(e)[:120]}"}
     msg = d["choices"][0]["message"]
     return {"text": msg.get("content") or "", "reasoning_chars": len(msg.get("reasoning_content") or ""), "finish": d["choices"][0].get("finish_reason"), "timings": d.get("timings") or {}, "wall_s": round(time.time() - t0, 2)}
 
@@ -73,7 +77,7 @@ def evaluate(answers: list[dict]) -> dict:
     pre_n, pre_ms = sum(t.get("prompt_n", 0) for t in tm), sum(t.get("prompt_ms", 0) for t in tm)
     ttft = [t["prompt_ms"] / 1000 for t in tm if "prompt_ms" in t]
     return {"ok_flags": ok, "german_passed": sum(ok), "german_of": len(ok), "failed": [BATTERY[i][0][:60] for i, v in enumerate(ok) if not v], "german_language_share": round(sum(is_german(a["text"]) for a in answers) / max(len(answers), 1), 3),
-            "loops": sum(has_loop(a["text"]) for a in answers), "cut_off": sum(a["finish"] == "length" for a in answers), "empty": sum(not a["text"].strip() for a in answers), "reasoning_answers": sum(a.get("reasoning_chars", 0) > 0 for a in answers),
+            "loops": sum(has_loop(a["text"]) for a in answers), "cut_off": sum(a["finish"] == "length" for a in answers), "empty": sum(not a["text"].strip() for a in answers), "server_errors": sum(a.get("finish") == "error" for a in answers), "reasoning_answers": sum(a.get("reasoning_chars", 0) > 0 for a in answers),
             "answers": [a["text"].strip()[:160] for a in answers], "generation_tps": round(gen_n / (gen_ms / 1000), 2) if gen_ms else None,
             "prefill_tps": round(pre_n / (pre_ms / 1000), 2) if pre_ms else None, "ttft_s_mean": round(sum(ttft) / len(ttft), 2) if ttft else None}
 

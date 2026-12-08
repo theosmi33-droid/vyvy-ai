@@ -105,3 +105,28 @@ def test_the_second_table_shows_categories_times_and_cold_and_warm_load(tmp_path
     v2["responsiveness"] = {"ratio": 0.8}
     t = mq.table_ux([{"pack": "p", "profile": "edge-4gb", "v2": v2, "load_cold_s": 9.1, "load_warm_s": 3.0}, {"pack": "old", "profile": "edge-4gb"}])
     assert "| p | edge-4gb |" in t and "0.6/0.6/0.6" in t and "9.1/3.0" in t and "old" not in t and mq.table_ux([{"pack": "old", "profile": "x"}]) == ""
+
+
+def test_a_server_error_is_a_failed_answer_and_counted_not_the_end_of_the_battery():
+    class Broken(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_POST(self):
+            self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            self.send_response(500)
+            self.end_headers()
+            self.wfile.write(b'{"error":{"code":500,"message":"unparsed"}}')
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Broken)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        url = f"http://127.0.0.1:{srv.server_address[1]}"
+        r = mb.stream_ask(url, [{"role": "user", "content": "x"}], 10)
+        legacy = mq.ask(url, "x")
+    finally:
+        srv.shutdown()
+    assert r["finish"] == "error" and r["text"] == "" and legacy["finish"] == "error"
+    row = mb.judge(mb.ITEMS[0], r)
+    assert not row["ok"] and mb.summarise([row])["server_errors"] == 1
+    assert mq.evaluate([legacy] * 12)["server_errors"] == 12

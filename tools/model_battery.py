@@ -22,6 +22,7 @@ import os
 import re
 import threading
 import time
+import urllib.error
 import urllib.request
 
 CATEGORIES = ["Sprachverständnis", "Deutscher Freitext", "Anweisungsbefolgung", "Werkzeugauswahl", "Rohmodell-Rechnen", "Rohmodell-Kalenderwissen", "Mehrzug-Dialog"]
@@ -145,7 +146,11 @@ def stream_ask(url: str, messages: list[dict], max_tokens: int, schema: dict | N
     req = urllib.request.Request(url.rstrip("/") + "/v1/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     t0 = time.time()
     text, reasoning, first, first_meaningful, finish, timings = [], 0, None, None, None, {}
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    try:
+        r = urllib.request.urlopen(req, timeout=timeout)
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as e:  # a server error is an answer that failed, not the end of the battery
+        return {"text": "", "ttft_s": None, "ttfmt_s": None, "wall_s": round(time.time() - t0, 3), "finish": "error", "reasoning_chars": 0, "timings": {}, "error": f"{type(e).__name__}: {str(e)[:120]}"}
+    with r:
         for raw in r:
             line = raw.decode("utf-8", "replace").strip()
             if not line.startswith("data:") or line.endswith("[DONE]"):
@@ -154,6 +159,8 @@ def stream_ask(url: str, messages: list[dict], max_tokens: int, schema: dict | N
                 d = json.loads(line[5:])
             except ValueError:
                 continue
+            if d.get("error"):  # the server reports a failure inside the stream
+                finish = "error"
             if d.get("timings"):
                 timings = d["timings"]
             for ch in d.get("choices") or []:
@@ -194,7 +201,7 @@ def summarise(rows: list[dict], legacy_ok: list[bool] | None = None) -> dict:
     tm = [r for r in rows]
     return {"categories": {c: f"{p}/{n}" for c, (p, n) in cats.items() if n}, "category_counts": {c: [p, n] for c, (p, n) in cats.items() if n},
             "ttfmt_s": stats([r["ttfmt_s"] for r in tm]), "ttft_s": stats([r["ttft_s"] for r in tm]), "task_s": stats([r["wall_s"] for r in tm]),
-            "cut_off": sum(r["finish"] == "length" for r in rows), "empty": sum(not r["text"].strip() for r in rows), "reasoning_chars": sum(r["reasoning_chars"] for r in rows),
+            "cut_off": sum(r["finish"] == "length" for r in rows), "server_errors": sum(r["finish"] == "error" for r in rows), "empty": sum(not r["text"].strip() for r in rows), "reasoning_chars": sum(r["reasoning_chars"] for r in rows),
             "repeated_sentences": sum(r["repeated_sentences"] for r in rows), "clarifying_questions": sum(r["clarifying_question"] for r in rows), "slop_answers": sum(r["slop"] for r in rows),
             "informal_address": sum(r["informal_address"] for r in rows), "completion_tokens_mean": round(sum(r["completion_tokens"] or 0 for r in rows) / max(len(rows), 1), 1)}
 

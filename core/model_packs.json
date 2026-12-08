@@ -99,13 +99,15 @@
     "repo": "OVHai-LLM/llama.cpp",
     "commit": "HEAD"
    },
-   "template_kwargs": {},
+   "template_kwargs": {
+    "reasoning_effort": "disabled"
+   },
    "server_flags": {
-    "professional-8gb": "-ub 32"
+    "professional-8gb": "-fa 1 -nr -ub 32"
    },
    "qualification": {
     "stage1": "offen",
-    "note": "eigener Laufzeit-Fork nötig; die 4-Bit-Datei wurde vom Hersteller zurückgezogen, kleinste verfügbare Q5_K_M (5,99 GB): nicht für Edge Laufzeit: der Lauf klont den aktuellen Stand (HEAD) und trägt den Commit in die Ergebnisse ein."
+    "note": "eigener Laufzeit-Fork nötig; die 4-Bit-Datei wurde vom Hersteller zurückgezogen, kleinste verfügbare Q5_K_M (5,99 GB): nicht für Edge Laufzeit: der Lauf klont den aktuellen Stand (HEAD) und trägt den Commit in die Ergebnisse ein. | Befund 09.12.2026 (Lauf 48096954739): mit nur --reasoning off und der Standardvorlage denkt das Modell im Kanal analysis weiter, der Server antwortet auf die dritte Batteriefrage mit HTTP 500 (peg-native-Format), die Batterie brach ab; die Modellkarte kennt das Vorlagenargument reasoning_effort (disabled, low, medium, high): jetzt disabled"
    }
   },
   "smallthinker-4b-a0.6b": {
