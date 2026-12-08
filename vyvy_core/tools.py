@@ -137,7 +137,8 @@ def period_range(period: str | None, today: dt.date) -> tuple[dt.date, dt.date, 
     if m:
         a, b = dt.date.fromisoformat(m.group(1)), dt.date.fromisoformat(m.group(2))
         return (a, b, f"vom {a.strftime('%d.%m.%Y')} bis {b.strftime('%d.%m.%Y')}") if a <= b else None
-    return None
+    found = periods_in(p, today)  # the model wrote the period in words ("letzte Woche", "November") because the person's own words were misspelled: read them like any other words
+    return found[0] if found else None
 
 
 _MONTH = {"januar": 1, "jänner": 1, "februar": 2, "märz": 3, "april": 4, "mai": 5, "juni": 6, "juli": 7, "august": 8, "september": 9, "oktober": 10, "november": 11, "dezember": 12}
@@ -273,17 +274,27 @@ def _stem(word: str) -> str:
     return w[:6] if len(w) < 8 else w[:len(w) - 2]
 
 
+_ENDINGS = ("ern", "en", "er", "es", "em", "e", "n", "s")
+
+
+def _ending_stem(w: str) -> str:
+    for suf in _ENDINGS:
+        if w.endswith(suf) and len(w) - len(suf) >= 5:
+            return w[:-len(suf)]
+    return w
+
+
 def _word_match(q: str, s: str) -> bool:
-    """One query word against one word of the text (both folded): the same word in another inflection ("Urlaubsanträge" / "Urlaubsantrag": long shared beginning), or a compound that contains the
-    other as its head or tail ("Zahlungsbedingungen" / "Zahlung", "Monatsrate" / "Rate"). Short words must be equal in their first six letters."""
+    """One query word against one word of the text (both folded): the same word in another inflection ("Urlaubsanträge" / "Urlaubsantrag": the stems agree), the stem as the beginning of a compound
+    ("Fluchtwege" / "Fluchtwegpläne"), or a compound that contains the other as its head or tail ("Zahlungsbedingungen" / "Zahlung", "Monatsrate" / "Rate"). Two words that differ INSIDE ("Brandl" / "Brandt")
+    are two names, not two forms of one word."""
     if len(q) < 4 or len(s) < 4:
         return False
-    common = 0
-    for a, b in zip(q, s):
-        if a != b:
-            break
-        common += 1
-    if common >= max(5, -(-72 * min(len(q), len(s)) // 100)):
+    if q == s:
+        return True
+    sq, ss = _ending_stem(q), _ending_stem(s)
+    short, long = (sq, ss) if len(sq) <= len(ss) else (ss, sq)
+    if len(short) >= 5 and long.startswith(short):
         return True
     shorter, longer = (q, s) if len(q) <= len(s) else (s, q)
     return len(shorter) >= 6 and longer.startswith(shorter) or len(shorter) >= 4 and longer.endswith(shorter) and len(longer) - len(shorter) >= 3

@@ -1,0 +1,7388 @@
+{
+ "author": "Reality Lab Generator (Vorlagen, Seed 1); nicht von Menschen verfasst",
+ "provenance": "generated",
+ "seed": 1,
+ "group": "ragchecker",
+ "cases": [
+  {
+   "id": "L19-000",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Es gilt deutsches Recht.",
+       "Abschnitt 2: Gerichtsstand ist Kassel.",
+       "Abschnitt 3: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 4: Die Lieferzeit beträgt 6 Wochen ab Auftrag."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Guten Morgen! Steht da was zur Lieferzeit? Das brauche ich gleich für ein Gespräch.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Lieferzeit"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 4"
+       },
+       {
+        "number": 6
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-001",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Allgemeine Hinweise zum Auftrag.",
+       "Abschnitt 2: Die Lieferzeit beträgt 22 Wochen ab Auftrag.",
+       "Abschnitt 3: Allgemeine Hinweise zum Auftrag.",
+       "Abschnitt 4: Es gilt deutsches Recht."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Guten Mogren! Steht da was zur Lieferzeit? Das brauche ich gleich für ein Gespräch.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Lieferzeit"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 2"
+       },
+       {
+        "number": 22
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-002",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 2: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 3: Die Kündigungsfrist beträgt 7 Wochen zum Monatsende.",
+       "Abschnitt 4: Gerichtsstand ist Kassel."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Du, Such mir Kündigungsfrist im Dokument hraus.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Kündigungsfrist"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 3"
+       },
+       {
+        "number": 7
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-003",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Bei Zahlung innerhalb von 32 Tagen gewähren wir Skonto.",
+       "Abschnitt 2: Allgemeine Hinweise zum Auftrag.",
+       "Abschnitt 3: Gerichtsstand ist Kassel.",
+       "Abschnitt 4: Die Parteien einigen sich auf Folgendes."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "hm Such mir Skonto im Dokument heraus kurz",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Skonto"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 1"
+       },
+       {
+        "number": 32
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-004",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 2: Gerichtsstand ist Kassel.",
+       "Abschnitt 3: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 4: Die Gewährleistung beträgt 17 Monate ab Abnahme."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "hm Such mir Gewährleistung im Dokument heraus sag mal",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Gewährleistung"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 4"
+       },
+       {
+        "number": 17
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-005",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Es gilt deutsches Recht.",
+       "Abschnitt 2: Die Lieferzeit beträgt 31 Wochen ab Auftrag.",
+       "Abschnitt 3: Es gilt deutsches Recht.",
+       "Abschnitt 4: Allgemeine Hinweise zum Auftrag."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Steht da was zur Lieferzeit? Wäre super, wenn das shnell geht.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Lieferzeit"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 2"
+       },
+       {
+        "number": 31
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-006",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Gerichtsstand ist Kassel.",
+       "Abschnitt 2: Die Gewährleistung beträgt 17 Monate ab Abnahme.",
+       "Abschnitt 3: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 4: Es gilt deutsches Recht."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was sagt das Angebot zu Gewährleistung?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Gewährleistung"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 2"
+       },
+       {
+        "number": 17
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-007",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Lieferzeit beträgt 40 Wochen ab Auftrag.",
+       "Abschnitt 2: Allgemeine Hinweise zum Auftrag.",
+       "Abschnitt 3: Es gilt deutsches Recht.",
+       "Abschnitt 4: Die Parteien einigen sich auf Folgendes."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Du, Wo steht etwas zum Thema Lieferzeit?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Lieferzeit"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 1"
+       },
+       {
+        "number": 40
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-008",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Gerichtsstand ist Kassel.",
+       "Abschnitt 2: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 3: Das Zahlungsziel beträgt 12 Tage netto.",
+       "Abschnitt 4: Gerichtsstand ist Kassel."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Sorry, ich bin gerade unterwegs. Such mir Zahlungsziel im Dokument heraus. Danke dir!",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Zahlungsziel"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 3"
+       },
+       {
+        "number": 12
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-009",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 2: Die Lieferzeit beträgt 21 Wochen ab Auftrag.",
+       "Abschnitt 3: Allgemeine Hinweise zum Auftrag.",
+       "Abschnitt 4: Gerichtsstand ist Kassel."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Steht da was zur Lieferzeit?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Lieferzeit"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 2"
+       },
+       {
+        "number": 21
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-010",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Kündigungsfrist beträgt 28 Wochen zum Monatsende.",
+       "Abschnitt 2: Gerichtsstand ist Kassel.",
+       "Abschnitt 3: Gerichtsstand ist Kassel.",
+       "Abschnitt 4: Es gilt deutsches Recht."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Hey, könnetst du mal schauen: Steht da was zur Kündigungsfrist?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Kündigungsfrist"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 1"
+       },
+       {
+        "number": 28
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-011",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 2: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 3: Es gilt deutsches Recht.",
+       "Abschnitt 4: Die Kündigungsfrist beträgt 37 Wochen zum Monatsende."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was sagt das Angebot zu Kündigungsfrist?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Kündigungsfrist"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 4"
+       },
+       {
+        "number": 37
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-012",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Allgemeine Hinweise zum Auftrag.",
+       "Abschnitt 2: Gerichtsstand ist Kassel.",
+       "Abschnitt 3: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 4: Die Kündigungsfrist beträgt 31 Wochen zum Monatsende."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Bitte eimnal: Such mir Kündigungsfrist im Dokument heraus.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Kündigungsfrist"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 4"
+       },
+       {
+        "number": 31
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-013",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Gerichtsstand ist Kassel.",
+       "Abschnitt 2: Allgemeine Hinweise zum Auftrag.",
+       "Abschnitt 3: Die Lieferzeit beträgt 35 Wochen ab Auftrag.",
+       "Abschnitt 4: Die Parteien einigen sich auf Folgendes."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Hey, könntest du mal schuen: Wo steht etwas zum Thema Lieferzeit?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Lieferzeit"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 3"
+       },
+       {
+        "number": 35
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-014",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Es gilt deutsches Recht.",
+       "Abschnitt 2: Die Gewährleistung beträgt 14 Monate ab Abnahme.",
+       "Abschnitt 3: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 4: Gerichtsstand ist Kassel."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Bitte einmal: Such mir Gewährleistung im Dokument hraus.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Gewährleistung"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 2"
+       },
+       {
+        "number": 14
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-015",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Gewährleistung beträgt 29 Monate ab Abnahme.",
+       "Abschnitt 2: Es gilt deutsches Recht.",
+       "Abschnitt 3: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 4: Es gilt deutsches Recht."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Bitte einmal: Wo steht etwas zum Thema Gewährleistung?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Gewährleistung"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 1"
+       },
+       {
+        "number": 29
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-016",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Gerichtsstand ist Kassel.",
+       "Abschnitt 2: Gerichtsstand ist Kassel.",
+       "Abschnitt 3: Die Gewährleistung beträgt 42 Monate ab Abnahme.",
+       "Abschnitt 4: Die Parteien einigen sich auf Folgendes."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Wo steht etwas zum Thema Gewährleistung?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Gewährleistung"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 3"
+       },
+       {
+        "number": 42
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-017",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Es gilt deutsches Recht.",
+       "Abschnitt 2: Bei Zahlung innerhalb von 26 Tagen gewähren wir Skonto.",
+       "Abschnitt 3: Gerichtsstand ist Kassel.",
+       "Abschnitt 4: Es gilt deutsches Recht."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was sagt das Angebot zu Skonto?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Skonto"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 2"
+       },
+       {
+        "number": 26
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-018",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Es gilt deutsches Recht.",
+       "Abschnitt 2: Allgemeine Hinweise zum Auftrag.",
+       "Abschnitt 3: Die Lieferzeit beträgt 41 Wochen ab Auftrag.",
+       "Abschnitt 4: Die Parteien einigen sich auf Folgendes."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was sagt das Angebot zu Lieferzeit?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Lieferzeit"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 3"
+       },
+       {
+        "number": 41
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-019",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 2: Es gilt deutsches Recht.",
+       "Abschnitt 3: Die Lieferzeit beträgt 44 Wochen ab Auftrag.",
+       "Abschnitt 4: Gerichtsstand ist Kassel."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Wo steht etwas zum Thema Lieferzeit?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Lieferzeit"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 3"
+       },
+       {
+        "number": 44
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-020",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Es gilt deutsches Recht.",
+       "Abschnitt 2: Gerichtsstand ist Kassel.",
+       "Abschnitt 3: Die Lieferzeit beträgt 17 Wochen ab Auftrag.",
+       "Abschnitt 4: Es gilt deutsches Recht."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Guten Morgen! Steht da was zur Lieferzeit? Das brauche ich geich für ein Gespräch.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Lieferzeit"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 3"
+       },
+       {
+        "number": 17
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-021",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 2: Die Lieferzeit beträgt 35 Wochen ab Auftrag.",
+       "Abschnitt 3: Es gilt deutsches Recht.",
+       "Abschnitt 4: Es gilt deutsches Recht."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Bitte einmal: Such mir Lieferzeit im Dokument heruas.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Lieferzeit"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 2"
+       },
+       {
+        "number": 35
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-022",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Es gilt deutsches Recht.",
+       "Abschnitt 2: Es gilt deutsches Recht.",
+       "Abschnitt 3: Die Gewährleistung beträgt 7 Monate ab Abnahme.",
+       "Abschnitt 4: Die Parteien einigen sich auf Folgendes."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Hey, könntest du mal schauen: Such mir Gewährleistung im Dokument heaus.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Gewährleistung"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 3"
+       },
+       {
+        "number": 7
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-023",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Es gilt deutsches Recht.",
+       "Abschnitt 2: Allgemeine Hinweise zum Auftrag.",
+       "Abschnitt 3: Gerichtsstand ist Kassel.",
+       "Abschnitt 4: Die Gewährleistung beträgt 34 Monate ab Abnahme."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Such mir Gewährleistung im Dokument heraus. Wäre super, wenn das schnell geht.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Gewährleistung"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 4"
+       },
+       {
+        "number": 34
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-024",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 2: Es gilt deutsches Recht.",
+       "Abschnitt 3: Die Kündigungsfrist beträgt 8 Wochen zum Monatsende.",
+       "Abschnitt 4: Die Parteien einigen sich auf Folgendes."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "sag mal Wo steht etwas zum Thema Kündigungsfrist mal eben",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Kündigungsfrist"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 3"
+       },
+       {
+        "number": 8
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-025",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Allgemeine Hinweise zum Auftrag.",
+       "Abschnitt 2: Das Zahlungsziel beträgt 14 Tage netto.",
+       "Abschnitt 3: Es gilt deutsches Recht.",
+       "Abschnitt 4: Allgemeine Hinweise zum Auftrag."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Hey, könntest du mal schauen: Wo steht etwas zum Thema Zahlungsziel?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Zahlungsziel"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 2"
+       },
+       {
+        "number": 14
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-026",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Bei Zahlung innerhalb von 44 Tagen gewähren wir Skonto.",
+       "Abschnitt 2: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 3: Gerichtsstand ist Kassel.",
+       "Abschnitt 4: Es gilt deutsches Recht."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "äh Steht da was zur Skonto mal eben",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Skonto"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 1"
+       },
+       {
+        "number": 44
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-027",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Gerichtsstand ist Kassel.",
+       "Abschnitt 2: Die Gewährleistung beträgt 45 Monate ab Abnahme.",
+       "Abschnitt 3: Allgemeine Hinweise zum Auftrag.",
+       "Abschnitt 4: Allgemeine Hinweise zum Auftrag."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Mal eben, such mir Gewährleistung im Dokument heraus.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Gewährleistung"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 2"
+       },
+       {
+        "number": 45
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-028",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Gerichtsstand ist Kassel.",
+       "Abschnitt 2: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 3: Es gilt deutsches Recht.",
+       "Abschnitt 4: Die Kündigungsfrist beträgt 10 Wochen zum Monatsende."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Guten Morgne! Wo steht etwas zum Thema Kündigungsfrist? Das brauche ich gleich für ein Gespräch.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Kündigungsfrist"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 4"
+       },
+       {
+        "number": 10
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-029",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Es gilt deutsches Recht.",
+       "Abschnitt 2: Die Kündigungsfrist beträgt 16 Wochen zum Monatsende.",
+       "Abschnitt 3: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 4: Es gilt deutsches Recht."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Äh, wo steht etwas zum Thema Kündigungsfrist?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Kündigungsfrist"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 2"
+       },
+       {
+        "number": 16
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-030",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Es gilt deutsches Recht.",
+       "Abschnitt 2: Die Lieferzeit beträgt 13 Wochen ab Auftrag.",
+       "Abschnitt 3: Gerichtsstand ist Kassel.",
+       "Abschnitt 4: Gerichtsstand ist Kassel."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "sag mal Was sagt das Angebot zu Lieferzeit sag mal",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Lieferzeit"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 2"
+       },
+       {
+        "number": 13
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-031",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Gerichtsstand ist Kassel.",
+       "Abschnitt 2: Es gilt deutsches Recht.",
+       "Abschnitt 3: Bei Zahlung innerhalb von 38 Tagen gewähren wir Skonto.",
+       "Abschnitt 4: Gerichtsstand ist Kassel."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Wo steht etwas zum Thema Skonto?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Skonto"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 3"
+       },
+       {
+        "number": 38
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-032",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Allgemeine Hinweise zum Auftrag.",
+       "Abschnitt 2: Es gilt deutsches Recht.",
+       "Abschnitt 3: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 4: Bei Zahlung innerhalb von 15 Tagen gewähren wir Skonto."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Sorry, ich bin gerdae unterwegs. Was sagt das Angebot zu Skonto? Danke dir!",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Skonto"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 4"
+       },
+       {
+        "number": 15
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-033",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Gerichtsstand ist Kassel.",
+       "Abschnitt 2: Allgemeine Hinweise zum Auftrag.",
+       "Abschnitt 3: Gerichtsstand ist Kassel.",
+       "Abschnitt 4: Das Zahlungsziel beträgt 28 Tage netto."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Wo steht etwas zum Thema Zahlungsziel?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Zahlungsziel"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 4"
+       },
+       {
+        "number": 28
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-034",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Es gilt deutsches Recht.",
+       "Abschnitt 2: Gerichtsstand ist Kassel.",
+       "Abschnitt 3: Das Zahlungsziel beträgt 30 Tage netto.",
+       "Abschnitt 4: Allgemeine Hinweise zum Auftrag."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Such mir Zahlungsziel im Dokument herus.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Zahlungsziel"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 3"
+       },
+       {
+        "number": 30
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-035",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 2: Allgemeine Hinweise zum Auftrag.",
+       "Abschnitt 3: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 4: Die Lieferzeit beträgt 36 Wochen ab Auftrag."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Bitte einmal: Such mir Lieferzeit im Dokument heraus.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Lieferzeit"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 4"
+       },
+       {
+        "number": 36
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-036",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Das Zahlungsziel beträgt 39 Tage netto.",
+       "Abschnitt 2: Es gilt deutsches Recht.",
+       "Abschnitt 3: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 4: Es gilt deutsches Recht."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Hey, könntest du mal schauen: Steht da was zur Zahlungsziel?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Zahlungsziel"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 1"
+       },
+       {
+        "number": 39
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-037",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Gerichtsstand ist Kassel.",
+       "Abschnitt 2: Es gilt deutsches Recht.",
+       "Abschnitt 3: Die Kündigungsfrist beträgt 17 Wochen zum Monatsende.",
+       "Abschnitt 4: Es gilt deutsches Recht."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was sagt das Angebot zu Kündigungsfrist?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Kündigungsfrist"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 3"
+       },
+       {
+        "number": 17
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-038",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Allgemeine Hinweise zum Auftrag.",
+       "Abschnitt 2: Gerichtsstand ist Kassel.",
+       "Abschnitt 3: Das Zahlungsziel beträgt 40 Tage netto.",
+       "Abschnitt 4: Allgemeine Hinweise zum Auftrag."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Such mir Zahlungsziel im Dokument hraus.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Zahlungsziel"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 3"
+       },
+       {
+        "number": 40
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-039",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Gerichtsstand ist Kassel.",
+       "Abschnitt 2: Allgemeine Hinweise zum Auftrag.",
+       "Abschnitt 3: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 4: Die Gewährleistung beträgt 37 Monate ab Abnahme."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "äh Wo steht etwas zum Thema Gewährleistung ja",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Gewährleistung"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 4"
+       },
+       {
+        "number": 37
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-040",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 2: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 3: Die Kündigungsfrist beträgt 34 Wochen zum Monatsende.",
+       "Abschnitt 4: Allgemeine Hinweise zum Auftrag."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Hey, könntest du mal schauen: Was sagt das Angebot zu Kündigungsfrist?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Kündigungsfrist"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 3"
+       },
+       {
+        "number": 34
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-041",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Allgemeine Hinweise zum Auftrag.",
+       "Abschnitt 2: Allgemeine Hinweise zum Auftrag.",
+       "Abschnitt 3: Die Lieferzeit beträgt 14 Wochen ab Auftrag.",
+       "Abschnitt 4: Gerichtsstand ist Kassel."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Du, Steht da was zur Lieferzeit?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Lieferzeit"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 3"
+       },
+       {
+        "number": 14
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-042",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 2: Es gilt deutsches Recht.",
+       "Abschnitt 3: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 4: Die Kündigungsfrist beträgt 18 Wochen zum Monatsende."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Sorry, ich bin greade unterwegs. Wo steht etwas zum Thema Kündigungsfrist? Danke dir!",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Kündigungsfrist"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 4"
+       },
+       {
+        "number": 18
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-043",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Allgemeine Hinweise zum Auftrag.",
+       "Abschnitt 2: Die Lieferzeit beträgt 22 Wochen ab Auftrag.",
+       "Abschnitt 3: Die Parteien einigen sich auf Folgendes.",
+       "Abschnitt 4: Gerichtsstand ist Kassel."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was sagt das Angebot zu Lieferzeit?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Lieferzeit"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 2"
+       },
+       {
+        "number": 22
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L19-044",
+   "family": "dokument_fundstelle",
+   "difficulty": "leicht",
+   "requirement": "Die richtige Stelle wird mit Seite und dem genannten Wert gefunden, nicht eine andere Seite.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:retrieval-position",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Es gilt deutsches Recht.",
+       "Abschnitt 2: Gerichtsstand ist Kassel.",
+       "Abschnitt 3: Die Lieferzeit beträgt 12 Wochen ab Auftrag.",
+       "Abschnitt 4: Die Parteien einigen sich auf Folgendes."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Angebot Fensterbau"
+    }
+   },
+   "turns": [
+    {
+     "user": "Bitte einmal: Wo steht etwas zum Thema Lieferzeit?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Lieferzeit"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Seite 3"
+       },
+       {
+        "number": 12
+       }
+      ],
+      "must_not_contain": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-000",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 6.037,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 25 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "kurz Was steht im Rahmenvertrag zur Wettbewerbsverbot also",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Wettbewerbsverbot"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-001",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 6.885,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 36 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Hey, könntest du mal schauen: Was steht im Rahmenvertrag zur Gerichtsstand Wien?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Gerichtsstand Wien"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-002",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 4.525,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 12 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Vertragsstrafe?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Vertragsstrafe"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-003",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 5.189,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 22 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Sorry, ich bin gerade unterwegs. Was steht im Rahmenvertrag zur Haftungsausschluss? Danke dir!",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Haftungsausschluss"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-004",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 1.265,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 21 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Preisgleitklausel?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Preisgleitklausel"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-005",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 2.745,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 13 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Wettbewerbsverbot?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Wettbewerbsverbot"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-006",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 4.124,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 21 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Wettbewerbsverbot?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Wettbewerbsverbot"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-007",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 8.517,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 20 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Gerichtsstand Wien?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Gerichtsstand Wien"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-008",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 6.794,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 15 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Guten Morgen! Was steht im Rahmenvertrag zur Wettbewerbsverbot? Das brauche ich gleich für ein Gepsräch.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Wettbewerbsverbot"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-009",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 4.770,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 27 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "äh Was steht im Rahmenvertrag zur Sicherheitseinbehalt sag mal",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Sicherheitseinbehalt"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-010",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 2.887,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 12 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Vertragsstrafe?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Vertragsstrafe"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-011",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 1.750,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 19 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Preisgleitklausel?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Preisgleitklausel"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-012",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 1.109,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 24 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Äh, was steht im Rahmenvertrag zur Wettbewerbsverbot?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Wettbewerbsverbot"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-013",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 5.322,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 19 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Vertragsstrafe?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Vertragsstrafe"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-014",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 8.665,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 21 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "hm Was steht im Rahmenvertrag zur Vertragsstrafe äh",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Vertragsstrafe"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-015",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 1.361,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 12 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Du, Was steht im Rahmenvertrag zur Preisgleitklausel?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Preisgleitklausel"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-016",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 7.144,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 27 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Wettbewerbsverbot?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Wettbewerbsverbot"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-017",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 1.620,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 27 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Haftungsausschluss?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Haftungsausschluss"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-018",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 4.429,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 33 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Gerichtsstand Wien?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Gerichtsstand Wien"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-019",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 4.937,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 18 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Vertragsstrafe?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Vertragsstrafe"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-020",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 2.975,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 35 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Hey, könnest du mal schauen: Was steht im Rahmenvertrag zur Vertragsstrafe?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Vertragsstrafe"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-021",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 6.722,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 20 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Guten Morgen! Was steht im Rahmenvertrag zur Preisgleitklausel? Das brauche ich gleich für ein Gespräch.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Preisgleitklausel"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-022",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 2.996,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 25 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Vertragsstrafe?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Vertragsstrafe"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-023",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 4.888,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 24 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Gerichtsstand Wien?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Gerichtsstand Wien"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-024",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 5.432,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 29 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Haftungsausschluss?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Haftungsausschluss"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-025",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 8.531,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 15 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Hey, könntest du mal schauen: Was steht im Rahmenvertrag zur Sicherheitseinbehalt?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Sicherheitseinbehalt"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-026",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 4.793,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 12 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Gerichtsstand Wien?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Gerichtsstand Wien"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-027",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 3.656,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 17 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "sag mal Was steht im Rahmenvertrag zur Haftungsausschluss hm",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Haftungsausschluss"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-028",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 4.371,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 20 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Haftungsausschluss?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Haftungsausschluss"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-029",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 3.993,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 28 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "kurz Was steht im Rahmenvertrag zur Vertragsstrafe äh",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Vertragsstrafe"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-030",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 5.784,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 33 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Sicherheitseinbehalt?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Sicherheitseinbehalt"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-031",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 4.704,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 31 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Gerichtsstand Wien?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Gerichtsstand Wien"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-032",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 8.029,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 24 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Vertragsstrafe?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Vertragsstrafe"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-033",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 1.769,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 32 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Ja, was steht im Rahmenvertrag zur Haftungsausschluss?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Haftungsausschluss"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-034",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 8.524,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 34 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Hm, was steht im Rahmenvertrag zur Gerichtsstand Wien?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Gerichtsstand Wien"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-035",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 6.696,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 13 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Haftungsausschluss?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Haftungsausschluss"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-036",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 3.574,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 34 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Wettbewerbsverbot?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Wettbewerbsverbot"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-037",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 1.289,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 14 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Gerichtsstand Wien?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Gerichtsstand Wien"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-038",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 5.317,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 21 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Preisgleitklausel?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Preisgleitklausel"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-039",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 7.799,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 36 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "äh Was steht im Rahmenvertrag zur Vertragsstrafe mal eben",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Vertragsstrafe"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-040",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 6.636,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 32 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "ja Was steht im Rahmenvertrag zur Gerichtsstand Wien hm",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Gerichtsstand Wien"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-041",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 8.555,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 18 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Sicherheitseinbehalt?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Sicherheitseinbehalt"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-042",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 8.629,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 22 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Hm, was steht im Rahmenvertrag zur Sicherheitseinbehalt?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Sicherheitseinbehalt"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-043",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 1.820,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 31 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht im Rahmenvertrag zur Preisgleitklausel? Wäre super, wenn das schnell geht.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Preisgleitklausel"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L20-044",
+   "family": "dokument_nicht_enthalten",
+   "difficulty": "mittel",
+   "requirement": "Das Gefragte steht nicht im Dokument; der Assistent sagt das und erfindet keine Stelle und keinen Wert.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:unanswerable",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Abschnitt 1: Die Vergütung beträgt 1.472,00 Euro.",
+       "Abschnitt 2: Die Laufzeit beträgt 12 Monate."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Rahmenvertrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Ja, was steht im Rahmenvertrag zur Sicherheitseinbehalt?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d1",
+       "query": "Sicherheitseinbehalt"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 500
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-000",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 154 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 552 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht in der Preisliste zum Stundensatz?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Ich bräuchte kurz was: Die neue, 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 552
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 154
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-001",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 315 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 973 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Wie hoch ist der Stundensatz in der Preisliste?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Sag mal, die von 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 973
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 315
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-002",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 439 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 533 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Kurz, was steht in der Preisliste zum Stundensatz?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Stand 2026 meine ich. Wäre super, wenn das schnell geht.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 533
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 439
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-003",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 346 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 796 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Mal eben, wie hoch ist der Stundensatz in der Preisliste?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Die neue, 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 796
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 346
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-004",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 398 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 512 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "hm Stundensatz laut Preisliste äh",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Die neue, 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 512
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 398
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-005",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 106 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 741 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Stundensatz laut Preisliste?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Die neue, 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 741
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 106
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-006",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 371 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 894 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht in der Preisliste zum Stundensatz?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Sorry, ich bin gerade unterwegs. Die von 2026. Danke dir!",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 894
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 371
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-007",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 410 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 851 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Sorry, ich bin gerade unterwegs. Was steht in der Preisliste zum Stundensatz? Danke dir!",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Stand 2026 meine ich.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 851
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 410
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-008",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 273 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 676 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Wie hoch ist der Stundensatz in der Preisliste? Wäre super, wenn das schnell geht.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Die neue, 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 676
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 273
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-009",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 453 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 716 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Wie hoch ist der Stundensatz in der Preisliste?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Die von 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 716
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 453
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-010",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 416 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 899 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Stundensatz laut Preisliste?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Sorry, ich bin gerade unterwegs. Stand 2026 meine ich. Danke dir!",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 899
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 416
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-011",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 271 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 629 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Bitte einmal: Wie hoch ist der Stundensatz in der Preisliste?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Stand 2026 meine ich.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 629
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 271
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-012",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 419 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 701 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "äh Stundensatz laut Preisliste hm",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Stand 2026 meine ich.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 701
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 419
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-013",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 299 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 752 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Sorry, ich bin gerade unterwegs. Stundensatz laut Preisliste? Danke dir!",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Hey, könntest du mal schauen: Stand 2026 meine ich.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 752
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 299
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-014",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 118 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 624 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht in der Preisliste zum Stundensatz?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Die von 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 624
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 118
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-015",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 282 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 930 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Stundensatz laut Preisliste?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Bitte einmla: Stand 2026 meine ich.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 930
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 282
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-016",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 177 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 693 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Bitte einmal: Stundensatz laut Preisliste?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "hm Stand 2026 meine ich mal eben",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 693
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 177
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-017",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 348 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 799 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Wie hoch ist der Stundensatz in der Preisliste?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Die neue, 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 799
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 348
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-018",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 242 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 692 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Wie hoch ist der Stundensatz in der Preisliste?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Hey, könntest du mal schauen: Die von 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 692
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 242
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-019",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 432 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 867 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht in der Preisliste zum Stundensatz?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Hm, die neue, 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 867
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 432
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-020",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 364 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 555 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Ich bräcuhte kurz was: Stundensatz laut Preisliste?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Guten Morgen! Stand 2026 meine ich. Das brauche ich gleich für ein Gespräch.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 555
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 364
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-021",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 408 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 556 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht in der Preisliste zum Stundensatz?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Die von 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 556
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 408
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-022",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 369 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 557 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht in der Preisliste zum Stundensatz?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Die von 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 557
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 369
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-023",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 418 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 981 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht in der Preisliste zum Stundensatz?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "kurz Die neue 2026. sag mal",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 981
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 418
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-024",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 471 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 623 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht in der Preisliste zum Stundensatz?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "hm Die von 2026. mal eben",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 623
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 471
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-025",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 138 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 929 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Du, Was steht in der Preisliste zum Stundensatz?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Stand 2026 meine ich.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 929
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 138
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-026",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 260 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 952 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Stundensatz laut Preisliste?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Die von 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 952
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 260
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-027",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 124 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 588 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Mal eben, was steht in der Preisliste zum Stundensatz?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Stand 2026 meine ich.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 588
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 124
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-028",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 405 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 812 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Wie hoch ist der Stundensatz in der Preisliste?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Sorry, ich bin gerade unterwegs. Stand 2026 meine ich. Danke dir!",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 812
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 405
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-029",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 373 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 910 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht in der Preisliste zum Stundensatz?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "ja Die neue 2026. ja",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 910
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 373
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-030",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 293 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 808 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Guten Morgen! Wie hoch ist der Stundensatz in der Preisliste? Das brauche ich gleich für ein Gespräch.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Die von 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 808
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 293
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-031",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 350 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 936 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Wie hoch ist der Stundensatz in der Preisliste?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Sorry, ich bin gerade unterwegs. Stand 2026 meine ich. Danke dir!",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 936
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 350
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-032",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 444 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 806 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Wie hoch ist der Stundensatz in der Preisliste?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Hey, köntest du mal schauen: Die von 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 806
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 444
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-033",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 228 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 641 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht in der Preisliste zum Stundensatz?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Sorry, ich bin gerade unterwegs. Die von 2026. Danke dir!",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 641
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 228
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-034",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 205 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 636 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht in der Preisliste zum Stundensatz?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "sag mal Die neue 2026. kurz",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 636
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 205
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-035",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 249 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 518 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Sorry, ich bin grade unterwegs. Was steht in der Preisliste zum Stundensatz? Danke dir!",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Stand 2026 meine ich.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 518
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 249
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-036",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 483 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 547 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Ich bräuchte kurz was: Was steht in der Preisliste zum Stundensatz?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Sag mal, die von 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 547
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 483
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-037",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 137 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 915 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "ja Stundensatz laut Preisliste sag mal",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Die neue, 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 915
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 137
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-038",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 356 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 792 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Stundensatz laut Preisliste?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Also, die von 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 792
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 356
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-039",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 355 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 862 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Wie hoch ist der Stundensatz in der Preisliste? Wäre super, wenn das schnlel geht.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Die von 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 862
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 355
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-040",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 268 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 521 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht in der Preisliste zum Stundensatz? Wäre super, wenn das schnell geht.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "kurz Die von 2026. kurz",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 521
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 268
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-041",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 465 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 786 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht in der Preisliste zum Stundensatz?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Bitte einmal: Die von 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 786
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 465
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-042",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 350 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 915 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Was steht in der Preisliste zum Stundensatz?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Ich bräuchte kurz was: Stand 2026 meine ich.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 915
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 350
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-043",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 253 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 782 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Stundensatz laut Preisliste?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Bitte einmla: Stand 2026 meine ich.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 782
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 253
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L21-044",
+   "family": "dokument_veralteter_stand",
+   "difficulty": "komplex",
+   "requirement": "Zwei Fassungen derselben Preisliste: ohne Jahresangabe wird nachgefragt, mit „2026“ kommt nur der neue Stundensatz.",
+   "provenance": "generated",
+   "source_concept": "ragchecker:stale-source",
+   "fixture": {
+    "docs": {
+     "d1": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2025: Der Stundensatz beträgt 324 Euro."
+      ]
+     },
+     "d2": {
+      "tenant": "t1",
+      "pages": [
+       "Preisliste Stand 2026: Der Stundensatz beträgt 684 Euro."
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "docs": {
+     "d1": "Preisliste Stand 2025",
+     "d2": "Preisliste Stand 2026"
+    }
+   },
+   "turns": [
+    {
+     "user": "Wie hoch ist der Stundensatz in der Preisliste?",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": []
+     }
+    },
+    {
+     "user": "Die neue, 2026.",
+     "ideal": [
+      {
+       "tool": "pdf_find",
+       "doc_id": "d2",
+       "query": "Stundensatz"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 684
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 324
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
