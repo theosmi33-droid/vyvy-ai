@@ -37,13 +37,23 @@
    "workflow": "quant-office.yml"
   },
   "p001-human-edge": {
-   "attempts": 0,
-   "status": "pending",
+   "attempts": 1,
+   "claim_id": "p001-human-edge.1.42031c61",
+   "claimed_at": "2026-12-08T12:55:30Z",
+   "commit": "3df0c6bf78df39215c9f4c0ee2edc0f7cd756d21",
+   "config_id": "6ec570c7326b",
+   "run_id": null,
+   "status": "claimed",
    "workflow": "quant-office.yml"
   },
   "p001-human-q6k": {
-   "attempts": 0,
-   "status": "pending",
+   "attempts": 1,
+   "claim_id": "p001-human-q6k.1.5e04199e",
+   "claimed_at": "2026-12-08T12:55:30Z",
+   "commit": "3df0c6bf78df39215c9f4c0ee2edc0f7cd756d21",
+   "config_id": "251647512eb7",
+   "run_id": null,
+   "status": "claimed",
    "workflow": "quant-office.yml"
   },
   "p001-isolation-edge": {
@@ -52,8 +62,11 @@
    "claimed_at": "2026-12-08T12:20:39Z",
    "commit": "20a36a75c99f495038f8818096afa9688c1ede12",
    "config_id": "6aec8fc9858f",
-   "run_id": null,
-   "status": "claimed",
+   "finished_at": "2026-12-08T12:52:11Z",
+   "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt 5463cbee9e",
+   "run_commit": "5463cbee9ee07cdff16a6f5bf13c4f2ffc2f2dca",
+   "run_id": 48058681473,
+   "status": "done",
    "workflow": "quant-office.yml"
   },
   "p001-isolation-q6k": {
@@ -62,6 +75,19 @@
    "claimed_at": "2026-12-08T12:20:39Z",
    "commit": "20a36a75c99f495038f8818096afa9688c1ede12",
    "config_id": "e8582cdcf57f",
+   "finished_at": "2026-12-08T12:47:01Z",
+   "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt 5463cbee9e",
+   "run_commit": "5463cbee9ee07cdff16a6f5bf13c4f2ffc2f2dca",
+   "run_id": 48058672001,
+   "status": "done",
+   "workflow": "quant-office.yml"
+  },
+  "p003-fast-ab-human-q6k": {
+   "attempts": 1,
+   "claim_id": "p003-fast-ab-human-q6k.1.a4d5cbb4",
+   "claimed_at": "2026-12-08T12:55:30Z",
+   "commit": "3df0c6bf78df39215c9f4c0ee2edc0f7cd756d21",
+   "config_id": "370373367b50",
    "run_id": null,
    "status": "claimed",
    "workflow": "quant-office.yml"
@@ -181,9 +207,10 @@
   "verify2-clean-edge": {
    "attempts": 1,
    "claimed_at": "2026-12-08T12:09:32Z",
+   "finished_at": "2026-12-08T12:44:11Z",
    "run_commit": "b6cf374e39e1114cdd26e0ea65c9676c6816636e",
    "run_id": 48056771969,
-   "status": "running",
+   "status": "done",
    "workflow": "quant-office.yml"
   },
   "verify2-clean-q6k": {
@@ -197,8 +224,9 @@
   "verify2-human-edge": {
    "attempts": 1,
    "claimed_at": "2026-12-08T11:46:00Z",
+   "finished_at": "2026-12-08T12:52:40Z",
    "run_id": 48052931953,
-   "status": "running",
+   "status": "done",
    "workflow": "quant-office.yml"
   },
   "verify2-human-q6k": {
@@ -211,5 +239,5 @@
   }
  },
  "schema": 1,
- "updated_at": "2026-12-08T12:20:39Z"
+ "updated_at": "2026-12-08T12:55:30Z"
 }
