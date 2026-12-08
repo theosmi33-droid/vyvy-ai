@@ -43,7 +43,7 @@ class ModelPack:
         """The flags of the pack for this class plus what the engine needs from EVERY runtime (RUNTIME_REQUIRED)."""
         flags = self.server_flags.get(profile, "")
         for flag in ("--slot-save-path slots", "--reasoning off"):
-            if flag.split()[0] not in flags:
+            if flag.split()[0] not in flags.split():  # whole words: `--reasoning-budget 0` is no `--reasoning off`
                 flags = f"{flags} {flag}".strip()
         return flags
 
