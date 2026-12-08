@@ -412,11 +412,11 @@
     "enable_thinking": false
    },
    "server_flags": {
-    "professional-8gb": "-ub 32"
+    "professional-8gb": "-ub 32 --reasoning-budget 0"
    },
    "qualification": {
     "stage1": "offen",
-    "note": "Owner-Entscheid 09.12.2026 (P1 Professional). Offizielle GGUF-Datei von NVIDIA, Q4_K_M 4,09 GB; Basis Gemma-4-E2B nachtrainiert; Lizenz OpenMDW-1.1 (laut Karte kommerziell nutzbar; Rechtsprüfung vor jeder Produktentscheidung durch den Besitzer); die Karte nennt als Laufzeit llama.cpp mit ausstehendem Rezept: die Architektur gemma4 steht in der festgelegten Laufzeit, ob sie auf der CPU trägt, zeigt die Messung; Empfehlung der Karte Temperatur 1,0, die Batterie misst mit 0; Chat-Vorlage kennt enable_thinking und conversational_mode"
+    "note": "Owner-Entscheid 09.12.2026 (P1 Professional). Offizielle GGUF-Datei von NVIDIA, Q4_K_M 4,09 GB; Basis Gemma-4-E2B nachtrainiert; Lizenz OpenMDW-1.1 (laut Karte kommerziell nutzbar; Rechtsprüfung vor jeder Produktentscheidung durch den Besitzer); die Karte nennt als Laufzeit llama.cpp mit ausstehendem Rezept: die Architektur gemma4 steht in der festgelegten Laufzeit, ob sie auf der CPU trägt, zeigt die Messung; Empfehlung der Karte Temperatur 1,0, die Batterie misst mit 0; Chat-Vorlage kennt enable_thinking und conversational_mode | Befund 09.12.2026: das Modell denkt auch bei enable_thinking=false und --reasoning off im Denkkanal weiter (Notizextraktion: leerer Inhalt, Abschlussgrund length); Abhilfe --reasoning-budget 0 im Paket (Lauf 48149593447: clean 30/30, dach 10/10, human 50/57)."
    },
    "revision": "2d9e14bfc11f514814d65fd3c1f7126ded6cc524",
    "provenance": {
@@ -598,8 +598,8 @@
     "enable_thinking": false
    },
    "server_flags": {
-    "edge-4gb": "-ub 32",
-    "professional-8gb": "-ub 32"
+    "edge-4gb": "-ub 32 --reasoning-budget 0",
+    "professional-8gb": "-ub 32 --reasoning-budget 0"
    },
    "provenance": {
     "files": "research/provenance/gemma-4-e2b-it-qat-gguf-official.json",
