@@ -86,6 +86,16 @@
    "status": "done",
    "workflow": "quant-office.yml"
   },
+  "p001b-isolation-edge": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p001b-isolation-q6k": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
   "p003-datafirst-ab-clean-q6k": {
    "attempts": 0,
    "status": "pending",
@@ -262,5 +272,5 @@
   }
  },
  "schema": 1,
- "updated_at": "2026-12-08T13:06:12Z"
+ "updated_at": "2026-12-08T13:10:48Z"
 }
