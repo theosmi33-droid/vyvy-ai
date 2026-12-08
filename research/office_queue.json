@@ -38,6 +38,66 @@
    ],
    "max_attempts": 1,
    "note": "Modellvergleich A–D mit der Professional-Konfiguration (Q6_K), erst wenn der Vergleich mit der Edge-Konfiguration (Lauf 48029615905) erfolgreich beendet ist"
+  },
+  {
+   "id": "verify-human-q6k-acaffa4",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "human",
+    "cases_seed": "1",
+    "repeat": "1",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "Echtlauf nach den Korrekturen der Zerlegung (Regressionen aus c0cb9e2: 1 kritischer Fremddatenfall, Geplauder als unbeantwortbar, Notiz als Aufgabensuche)"
+  },
+  {
+   "id": "verify-human-edge-acaffa4",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "human",
+    "cases_seed": "1",
+    "repeat": "1",
+    "files": "[\"qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf\"]",
+    "server_flags": "--no-repack -ctk q4_0 -ctv q4_0 -ub 32 --cache-ram 256 --ctx-checkpoints 4"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "wie oben, Edge"
+  },
+  {
+   "id": "verify-clean-q6k-acaffa4",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "clean",
+    "cases_seed": "1",
+    "repeat": "1",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "wie oben, clean (A08 Notiz-Diktat)"
+  },
+  {
+   "id": "verify-clean-edge-acaffa4",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "clean",
+    "cases_seed": "1",
+    "repeat": "1",
+    "files": "[\"qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf\"]",
+    "server_flags": "--no-repack -ctk q4_0 -ctv q4_0 -ub 32 --cache-ram 256 --ctx-checkpoints 4"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "wie oben, clean, Edge"
   }
  ]
 }
