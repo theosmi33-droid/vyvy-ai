@@ -296,6 +296,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--seed", type=int, default=1, help="1 = development cases (may be used for tuning), 2 = final cases (once, for the release statement)")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--files", type=Path, nargs="*", default=[], help="case files of the external suite")
+    p.add_argument("--route-url", default="", help="a second server (smaller model) that only chooses the tool; the writing model stays the one of --url")
     p.add_argument("--shard", default="", help="i/k: only every k-th case starting at i (a long suite is split over several runs; the results are merged by tools/office_eval.py)")
     a = p.parse_args(argv)
     if a.suite in ("external", "lab"):
@@ -312,7 +313,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.shard:
         i, k = (int(x) for x in a.shard.split("/"))
         cs = cs[i::k]
-    res = run(LlamaServer(a.url), cs)
+    res = run(LlamaServer(a.url), cs, route_chat=LlamaServer(a.route_url) if a.route_url else None)
     a.out.write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     rep = quality.summarize(res, limit_upper=1.0)
     by_type: dict[str, list[int]] = {}

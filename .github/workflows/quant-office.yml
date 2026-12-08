@@ -46,6 +46,14 @@ on:
         description: "i/k: run only every k-th case starting at i (the Reality Lab has 1125 cases, a run takes about 45 minutes per 190)"
         type: string
         default: ""
+      route_run_id:
+        description: "Run id of a quantize run whose artifact holds the ROUTING model (a smaller model of the same family that only chooses the tool); empty = the writing model routes too"
+        type: string
+        default: ""
+      route_file:
+        description: "GGUF file of the routing model inside that artifact"
+        type: string
+        default: ""
       engine_ctx:
         description: "1 = the router is told what the person asked before (VYVY_CTX); empty = off"
         type: string
@@ -77,6 +85,7 @@ jobs:
       VYVY_PARTS: ${{ inputs.engine_parts }}
       VYVY_CTX: ${{ inputs.engine_ctx }}
       SHARD: ${{ inputs.shard }}
+      ROUTE_FILE: ${{ inputs.route_file }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -103,6 +112,13 @@ jobs:
           path: ggufs
           run-id: ${{ inputs.quant_run_id }}
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: ${{ inputs.route_run_id != '' }}
+        with:
+          name: quant-ggufs
+          path: ggufs-route
+          run-id: ${{ inputs.route_run_id }}
+          github-token: ${{ github.token }}
       - name: Start the server, run the ten tasks, compute pass^k
         run: |
           set -euo pipefail
@@ -122,7 +138,9 @@ jobs:
           [[ "$CASES_SEED" =~ ^[123]$ && "$CASES_SUITE" =~ ^(clean|human|external|lab)$ ]] || exit 2
           CASE_FILES="research/acceptance/external/*.json"; [[ "$CASES_SUITE" == "lab" ]] && CASE_FILES="research/reality_lab/lab_*.json"
           if [[ "$CASES_SUITE" == "external" ]]; then python tools/freeze.py verify || exit 3; python tools/freeze.py check-run "$FILE" "$FLAGS" || exit 3; fi  # the acceptance runs only on a configuration that was frozen
-          python tools/serve_and_run.py --server build/bin/llama-server --port 8082 --log "server-cases.log" -- -m "ggufs/$FILE" -c 4096 -t 4 --jinja --no-warmup $FLAGS -- python -m vyvy_core.cases --url http://127.0.0.1:8082 --n 10 --suite "$CASES_SUITE" --seed "$CASES_SEED" --files $CASE_FILES --shard "$SHARD" --out "cases-$CASES_SUITE-$FILE.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          ROUTE_ARGS=(); ROUTE_URL=()
+          if [[ -n "$ROUTE_FILE" ]]; then [[ "$ROUTE_FILE" =~ ^[A-Za-z0-9._-]+\.gguf$ ]] || exit 2; ROUTE_ARGS=(--route-args "-m ggufs-route/$ROUTE_FILE -c 4096 -t 4 --jinja --no-warmup"); ROUTE_URL=(--route-url http://127.0.0.1:8083); fi
+          python tools/serve_and_run.py --server build/bin/llama-server --port 8082 --log "server-cases.log" "${ROUTE_ARGS[@]}" -- -m "ggufs/$FILE" -c 4096 -t 4 --jinja --no-warmup $FLAGS -- python -m vyvy_core.cases --url http://127.0.0.1:8082 "${ROUTE_URL[@]}" --n 10 --suite "$CASES_SUITE" --seed "$CASES_SEED" --files $CASE_FILES --shard "$SHARD" --out "cases-$CASES_SUITE-$FILE.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Run record (commit, suite, flags, switch) next to the results
         if: ${{ always() && inputs.cases_seed != '' }}
         run: python tools/office_eval.py meta --file "$FILE" --suite "$CASES_SUITE" --seed "$CASES_SEED" --flags "$FLAGS" --parts "$VYVY_PARTS" --shard "$SHARD" --context "$VYVY_CTX" --out "run-meta-$FILE.json"
