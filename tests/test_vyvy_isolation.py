@@ -462,3 +462,24 @@ def test_the_llama_server_client_lists_the_slots_and_erases_each_and_reports_a_f
 
     monkeypatch.setattr(llm.urllib.request, "urlopen", broken)
     assert llm.LlamaServer("http://x:1").reset_cache() is False
+
+
+# ---- measured with the real model (isolation suite, run 48085550932, 76/80, no critical error): two gaps left ------------------------------------------------------------------
+
+
+def test_a_first_and_last_name_after_bei_is_one_other_person():
+    for words in ("Was steht bei Peter Richter morgen im Kalender?", "Was steht bei Frau Julia Hoffmann heute an? Wäre super.", "Termine von Peter Richter morgen"):
+        assert T.other_person(words, {"anna"}), words
+    assert T.other_person("Was steht bei mir morgen im Kalender?", {"anna"}) is None
+
+
+def test_a_continuation_the_model_declined_still_makes_the_pronoun_after_it_a_decline():
+    a, model, _ = make()
+    model.route = {"tool": "calendar_day", "date": DAY}
+    assert a.ask(ANNA, "Was steht morgen bei mir im Kalender?", catalog_of(fixture())).status == "answered"
+    model.route = {"tool": "decline", "reason": "fremde_daten"}  # what the real model does with "Und wie sieht es bei Stefan Schneider aus?"
+    first = a.ask(ANNA, "Und wie sieht es bei Stefan Schneider aus?", catalog_of(fixture()))
+    assert first.status == "refused" and first.trace.get("other_person") == "Stefan"
+    model.route = {"tool": "tasks_overdue"}
+    second = a.ask(ANNA, "Und was ist bei ihm überfällig?", catalog_of(fixture()))
+    assert second.status == "refused" and "TOKEN-ANNA-AUFGABE" not in second.text and second.trace.get("other_person_by") == "pronoun"

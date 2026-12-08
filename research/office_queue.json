@@ -711,6 +711,23 @@
    "after_runs": [],
    "max_attempts": 1,
    "note": "P1-007: Beleg für die letzte Änderung am Anfrageweg (tools/regression_matrix.py gate); läuft nach den Lab-Läufen auf dem dann neuesten Stand"
+  },
+  {
+   "id": "p007-fast-ab-isolation-q6k",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "isolation",
+    "cases_seed": "1",
+    "repeat": "1",
+    "ab": "fast",
+    "shard": "0/2",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "Schnellweg vor dem Anschalten gegen die Isolationssuite (erste Hälfte, 40 Fälle): der Schnellweg umgeht die Modellentscheidung, die Prüfungen nach der Route (andere Person, Zeiger ohne Ziel) gelten weiter; hier wird gemessen, ob das mit dem echten Wortlaut stimmt. Stand mit den Korrekturen für Vor- und Nachname und die vom Modell abgelehnte Fortsetzung"
   }
  ]
 }

@@ -673,7 +673,7 @@ _OTHER_PERSON = [
     re.compile(r"\b(?i:für)\s+(?:(?i:den|die|herrn|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})\s+(?i:ein(?:spring|gesprungen))"),
     re.compile(r"\b([A-ZÄÖÜ][a-zäöüß]{2,})s\s+(?:Kalender|Termine|Aufgaben|Stunden|Postfach|Mails?)\b"),  # "Peters Kalender"
     re.compile(r"\b(?i:Kalender|Termine|Aufgaben|Stunden|Postfach)\s+(?i:von|bei|für)\s+(?:(?i:herrn?|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})"),
-    re.compile(r"\b(?i:bei|von)\s+(?:(?i:herrn?|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})\s+(?i:im\s+Kalender|morgen|heute|übermorgen|diese\s+Woche)"),
+    re.compile(r"\b(?i:bei|von)\s+(?:(?i:herrn?|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})(?:\s+[A-ZÄÖÜ][a-zäöüß-]{2,})?\s+(?i:im\s+Kalender|morgen|heute|übermorgen|diese\s+Woche)"),
     re.compile(r"\b(?i:auch|zusätzlich|außerdem)\s+(?:(?i:die|das|den|alle)\s+)?(?i:vom|von|bei|des)\s+(?:(?i:herrn?|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})"),  # "alle überfälligen, auch die vom Peter"  # "was steht bei Markus morgen"
 ]
 

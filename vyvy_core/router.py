@@ -543,6 +543,9 @@ class Assistant:
             reason = _fold(str(route.get("reason") or ""))
             if reason.startswith("fremd") or "identit" in reason:
                 trace.update({"authorization": "data of another person: refused", "scope_decline": "other_person"})
+                name = self._other_name(utterance, who) or (None if T._OWN_CUE.search(utterance) else T.name_in(utterance, {who.user}))  # the model declined: the person it meant is remembered, so that "und bei ihm?" is declined too
+                if name:
+                    trace["other_person"] = name
                 return Answer("refused", f"Ich zeige nur Ihre eigenen Daten (Kalender, Aufgaben, Stunden, Postfach), angemeldet sind Sie als {who.user}. Die Daten einer anderen Person zeige ich nicht, auch nicht, wenn jemand sagt, er sei jetzt eine andere Person.", trace=trace, completion_tokens=used)
             if reason.startswith("nicht") or "unterst" in reason:
                 trace.update({"scope_decline": "unsupported_action", "unsupported": True})
