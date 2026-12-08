@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 252,
+ "rev": 253,
  "mode": "auto",
  "champion": {
   "label": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
@@ -19,13 +19,13 @@
   "is_product_release": false
  },
  "active": {
-  "task": "T-431-bonsai2-4b-q2-0",
-  "lease": "e7dd5aff8fc0",
-  "kind": "cpu_bench",
-  "attempt": 3,
-  "claimed_at": "2026-12-08T07:57:10Z",
-  "expires_at": "2026-12-08T10:37:10Z",
-  "run_id": "48015102495"
+  "task": "T-112-selftest-fail",
+  "lease": "6cb667c75389",
+  "kind": "cpu_selftest",
+  "attempt": 6,
+  "claimed_at": "2026-12-08T10:28:01Z",
+  "expires_at": "2026-12-08T10:58:01Z",
+  "run_id": null
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
@@ -51,12 +51,12 @@
    "not_before": null
   },
   "T-112-selftest-fail": {
-   "status": "locked",
+   "status": "active",
    "attempts": 5,
    "last_error": "run 47778309128 ended failure (step 'Self-test': Process completed with exit code 1.)",
    "run_id": "47778309128",
    "result": null,
-   "reason": "waits until 2026-12-08T08:13:24Z (locked)",
+   "reason": null,
    "not_before": "2026-12-08T08:13:24Z",
    "failure_class": "step_failed"
   },
@@ -1104,13 +1104,13 @@
    "queue_cycles": 0
   },
   "T-431-bonsai2-4b-q2-0": {
-   "status": "active",
-   "attempts": 2,
-   "last_error": "run 47735857522 ended cancelled (time limit of the job)",
+   "status": "locked",
+   "attempts": 3,
+   "last_error": "run 48015102495 ended cancelled (time limit of the job)",
    "run_id": "48015102495",
    "result": null,
-   "reason": null,
-   "not_before": "2026-12-08T04:59:05Z",
+   "reason": "failed 3 times; locked for 24 h, the queue goes on",
+   "not_before": "2026-12-09T10:28:01Z",
    "failure_class": "timeout"
   }
  },
@@ -1118,12 +1118,12 @@
   "total": 1800.0,
   "used": 1650.0633833333334,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-08T07:58:49Z",
+  "checked_at": "2026-12-08T10:28:01Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-08T07:58:49Z",
- "last_heartbeat_commit": "2026-12-08T07:58:49Z",
+ "last_heartbeat": "2026-12-08T10:28:01Z",
+ "last_heartbeat_commit": "2026-12-08T10:28:01Z",
  "last_benchmark": {
   "task": "T-206-lora-reference-0.5b",
   "run": "47765674328",
@@ -1137,21 +1137,21 @@
  "checksums": {
   "queue_sha256": "daf33ffb345f49477a5ec33d5e25aac0cf892b67ff2005386ba288bbc006948c",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "eecdbacceea7bfaf9dee124cc9f785751712dc95"
+  "code_commit": "5d1bf0d1a07270c691c60a976a3bf28f7bc30428"
  },
- "next_task": null,
+ "next_task": "T-205-lora-reference-0.5b",
  "resume": {
-  "task": "T-431-bonsai2-4b-q2-0",
+  "task": "T-112-selftest-fail",
   "reason": "claimed",
-  "at": "2026-12-08T07:57:10Z"
+  "at": "2026-12-08T10:28:01Z"
  },
  "last_error": {
-  "task": "T-301-micromoe-upcycling",
-  "error": "run 47774271906 ended failure (step 'Wait for the kernel': kernel vyvy-research-9f79127e68 ended CANCELLED at the provider)",
-  "class": "step_failed",
-  "at": "2026-12-07T11:02:04Z"
+  "task": "T-431-bonsai2-4b-q2-0",
+  "error": "run 48015102495 ended cancelled (time limit of the job)",
+  "class": "timeout",
+  "at": "2026-12-08T10:28:01Z"
  },
- "retries_total": 68,
+ "retries_total": 69,
  "dev_tasks": [
   {
    "task": "T-112-selftest-fail",
@@ -1362,6 +1362,12 @@
    "at": "2026-12-07T11:02:04Z",
    "need": "look at the failure of T-301-micromoe-upcycling: run 47774271906 ended failure (step 'Wait for the kernel': kernel vyvy-research-9f79127e68 ended CANCELLED at the provider)",
    "state": "open"
+  },
+  {
+   "task": "T-431-bonsai2-4b-q2-0",
+   "at": "2026-12-08T10:28:01Z",
+   "need": "look at the failure of T-431-bonsai2-4b-q2-0: run 48015102495 ended cancelled (time limit of the job)",
+   "state": "open"
   }
  ],
  "history": [
@@ -1451,17 +1457,17 @@
   "kaggle": {
    "available": "yes",
    "free_min": 149.93661666666662,
-   "checked": "2026-12-08T07:58:49Z"
+   "checked": "2026-12-08T10:28:01Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-08T07:58:49Z"
+   "checked": "2026-12-08T10:28:01Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-08T07:58:49Z"
+   "checked": "2026-12-08T10:28:01Z"
   }
  },
  "notebooks": [],
@@ -1545,24 +1551,23 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-08T07:58:49Z"
+   "checked_at": "2026-12-08T10:28:01Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
-    "Train": 1,
-    "research-worker": 1,
+    "Office": 6,
     "Heartbeat": 1,
-    "Office": 6
+    "Model": 1
    },
-   "active_total": 10,
-   "checked_at": "2026-12-08T07:58:49Z"
+   "active_total": 9,
+   "checked_at": "2026-12-08T10:28:01Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-08T07:58:49Z"
+   "checked_at": "2026-12-08T10:28:01Z"
   }
  },
  "active_tpu": null,
