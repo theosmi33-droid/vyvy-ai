@@ -74,3 +74,21 @@ def test_a_shard_of_a_long_suite_is_complete_when_it_has_its_share(tmp_path):
     (d / "cases-lab-f.gguf.json").write_text(json.dumps(_doc({f"L01-{k:03d}": True for k in range(share)})), encoding="utf-8")
     (d / "run-meta-f.gguf.json").write_text(json.dumps(r), encoding="utf-8")
     assert oe.evaluate_dir(tmp_path)[0]["defects"] == []
+
+
+def test_text_from_an_artifact_cannot_carry_a_workflow_command_or_a_path():
+    assert "::" not in oe.clean("::error::boom\n::set-output name=x::y")
+    assert "\n" not in oe.clean("a\nb\x00c") and len(oe.clean("x" * 5000)) == 200
+    assert "/" not in oe.safe_name("../../etc/passwd") and not oe.safe_name("..hidden").startswith(".")
+
+
+def test_a_hostile_artifact_is_reported_not_followed(tmp_path):
+    d = tmp_path / "office-x"
+    d.mkdir()
+    (d / "cases-human-f.gguf.json").write_text(json.dumps(_doc({"H01-000": True})), encoding="utf-8")
+    (d / "run-meta-f.gguf.json").write_text(json.dumps({"file": "::error::x\n../../w", "suite": "human", "commit": "a" * 500, "evil": "ignored"}), encoding="utf-8")
+    (d / "cases-human-link.json").symlink_to(tmp_path / "nowhere")
+    res = oe.evaluate_dir(tmp_path)
+    assert all("::" not in str(r["run"]) and "evil" not in r["run"] for r in res)
+    assert any("übersprungen" in "".join(r["defects"]) for r in res)
+    assert len(res[0]["run"]["commit"]) <= 120

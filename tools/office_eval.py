@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import statistics
 import subprocess
 import sys
@@ -26,6 +27,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EXPECTED_CASES = {"human": 190, "clean": 100, "external": 324, "lab": 1125}  # the size of the suites as the runner builds them; a result with fewer cases is incomplete, not "passed"
 TURN_KEYS = {"ok", "status", "tool", "component", "critical"}
+MAX_BYTES = 60_000_000  # a result file of the largest suite is a few megabytes; more is not ours
+SAFE_NAME = re.compile(r"[^A-Za-z0-9._-]")
+
+
+def clean(s: object, limit: int = 200) -> str:
+    """Text from an artifact is data and may carry workflow commands ("::error::…") or control characters: one line, no command prefix, bounded."""
+    return re.sub(r"::+", ":", re.sub(r"[\x00-\x1f\x7f]+", " ", str(s)))[:limit]
+
+
+def safe_name(s: object) -> str:
+    """A file name part from an artifact: no path, no dots at the start, bounded."""
+    return SAFE_NAME.sub("_", str(s))[:80].lstrip(".") or "x"
 
 
 def meta(file: str, suite: str, seed: str, flags: str, parts: str, env: dict | None = None, shard: str = "", context: str = "") -> dict:
@@ -111,9 +124,9 @@ def tickets(summary: dict, run: dict) -> str:
         by[f["family"]].append(f)
     for fam, rows in sorted(by.items(), key=lambda kv: -len(kv[1])):
         comp = Counter(r["component"] for r in rows).most_common(1)[0][0]
-        out.append(f"## {fam}: {len(rows)} Fälle, überwiegend Komponente {comp}\n")
+        out.append(f"## {clean(fam, 40)}: {len(rows)} Fälle, überwiegend Komponente {comp}\n")
         for r in rows[:6]:
-            out.append(f"- {r['id']}: „{r['utterance']}“ → {r['status']}; {r['why']}")
+            out.append(f"- {clean(r['id'], 20)}: „{clean(r['utterance'], 160)}“ → {clean(r['status'], 30)}; {clean(r['why'], 160)}")
         out.append("- Nächster Schritt: Ursache im Rundenprotokoll bestimmen (model_decision gegen resolved_by_code), allgemein beheben, Regressionstest ergänzen; kein Wortlaut-Eintrag.\n")
     return "\n".join(out)
 
@@ -134,10 +147,20 @@ def _families_from_files(paths: list[Path]) -> dict[str, str]:
 def evaluate_dir(directory: Path, families: dict[str, str] | None = None) -> list[dict]:
     res = []
     for f in sorted(directory.rglob("cases-*.json")):
+        if f.is_symlink() or not f.is_file() or f.stat().st_size > MAX_BYTES:
+            res.append({"run": {"file": safe_name(f.name)}, "defects": ["Datei übersprungen: Verknüpfung, keine Datei oder zu groß"], "summary": None})
+            continue
         name = f.name.removeprefix("cases-").removesuffix(".json")
         suite = name.split("-", 1)[0]
         meta_file = next(iter(sorted(f.parent.glob("run-meta-*.json"))), None)
-        run = json.loads(meta_file.read_text(encoding="utf-8")) if meta_file else {"suite": suite, "file": name.split("-", 1)[-1]}
+        run = {"suite": suite, "file": name.split("-", 1)[-1]}
+        if meta_file and not meta_file.is_symlink() and meta_file.stat().st_size < 100_000:
+            try:
+                loaded = json.loads(meta_file.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict):
+                    run = {k: (v if isinstance(v, bool) else clean(v, 120)) for k, v in loaded.items() if k in ("file", "suite", "seed", "server_flags", "parts", "context", "shard", "commit", "run_id", "run_attempt", "ref")}
+            except ValueError:
+                pass
         try:
             doc = json.loads(f.read_text(encoding="utf-8"))
         except ValueError as e:
@@ -170,7 +193,7 @@ def collect(run_ids: list[str], out_dir: Path) -> list[Path]:
             for r in evaluate_dir(Path(tmp), families):
                 r["run"].setdefault("commit", info.get("head_sha", ""))
                 r["run"].setdefault("run_id", rid)
-                target = out_dir / f"{rid}_{r['run'].get('suite')}_{str(r['run'].get('file', '')).split('-imatrix')[0]}.json"
+                target = out_dir / f"{safe_name(rid)}_{safe_name(r['run'].get('suite'))}_{safe_name(str(r['run'].get('file', '')).split('-imatrix')[0])}.json"
                 target.write_text(json.dumps(r, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
                 (target.with_suffix(".md")).write_text(tickets(r["summary"], r["run"]) if r["summary"] else "Keine auswertbare Ergebnisdatei.\n", encoding="utf-8")
                 written.append(target)
@@ -206,7 +229,7 @@ def main(argv: list[str] | None = None) -> int:
             Path(a.tickets).write_text(text, encoding="utf-8")
         for r in res:
             s = r["summary"]
-            print(f"{r['run'].get('suite')} {r['run'].get('file')}: " + (f"{s['ok']}/{s['cases']} kritisch {sum(s['critical'].values())}" if s else "nicht auswertbar") + (f" DEFEKTE {r['defects'][:3]}" if r["defects"] else ""))
+            print(clean(f"{r['run'].get('suite')} {r['run'].get('file')}: " + (f"{s['ok']}/{s['cases']} kritisch {sum(s['critical'].values())}" if s else "nicht auswertbar") + (f" DEFEKTE {r['defects'][:3]}" if r["defects"] else ""), 600))
         return 1 if any(r["defects"] or r["summary"] is None for r in res) else 0
     if a.cmd == "compare":
         sa, sb = (json.loads(Path(p).read_text(encoding="utf-8")) for p in (a.a, a.b))

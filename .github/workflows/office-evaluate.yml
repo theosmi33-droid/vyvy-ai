@@ -8,21 +8,36 @@ on:
     workflows: ["Office competence per quantisation (CPU)"]
     types: [completed]
 
-permissions:
-  contents: read
-  actions: read
+# Security (GitHub: Secure use reference). workflow_run runs with the rights of THIS repository whoever started the other run, so the job only runs for a run that
+#  - was started by hand (workflow_dispatch) in this very repository and on main, and
+#  - is not cancelled.
+# The code that is executed is the checkout of main (never the head of the other run); the artifacts are data: size-bounded, no symlinks, parsed as JSON, printed without workflow
+# commands (tools/office_eval.py clean/safe_name). No secret is used; the token can read contents and actions and nothing else; event data reaches the shell only through env.
+permissions: {}
 
 jobs:
   evaluate:
+    if: >-
+      github.event.workflow_run.event == 'workflow_dispatch' &&
+      github.event.workflow_run.head_repository.id == github.repository_id &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.conclusion != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    env:
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ env.RUN_ID }}
           github-token: ${{ github.token }}
           pattern: office-*
           path: office-artifacts
@@ -30,14 +45,15 @@ jobs:
       - name: Evaluate (the artifacts are data, only parsed as JSON)
         run: |
           set -uo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || exit 2
           mkdir -p out
-          if [ ! -d office-artifacts ]; then echo "Keine Ergebnisartefakte im Lauf ${{ github.event.workflow_run.id }} (Status: ${{ github.event.workflow_run.conclusion }})" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
-          python tools/office_eval.py evaluate --dir office-artifacts --out "out/eval-${{ github.event.workflow_run.id }}.json" --tickets "out/tickets-${{ github.event.workflow_run.id }}.md" | tee -a "$GITHUB_STEP_SUMMARY"
-          cat "out/tickets-${{ github.event.workflow_run.id }}.md" >> "$GITHUB_STEP_SUMMARY" || true
+          if [ ! -d office-artifacts ]; then echo "Keine Ergebnisartefakte im Lauf $RUN_ID (Status: $RUN_CONCLUSION)" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          python tools/office_eval.py evaluate --dir office-artifacts --out "out/eval-$RUN_ID.json" --tickets "out/tickets-$RUN_ID.md" | tee -a "$GITHUB_STEP_SUMMARY"
+          cat "out/tickets-$RUN_ID.md" >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: office-eval-${{ github.event.workflow_run.id }}
+          name: office-eval-${{ env.RUN_ID }}
           path: out/
           retention-days: 90
           if-no-files-found: ignore
