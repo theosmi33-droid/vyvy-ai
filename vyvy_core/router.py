@@ -24,6 +24,7 @@ from . import verify as V
 from .auth import Identity, Ledger, Policy, canonical
 from .data import PartnerData
 from .llm import Chat
+from .route_schema import per_tool_schema
 from .semantics import ID_ARGS, _fold, entity_check
 
 
@@ -43,8 +44,8 @@ def _mentions(utterance: str, name: str) -> bool:
     return bool(re.search(rf"\b{re.escape(n)}\b", u)) if len(n) <= 2 else n in u
 
 ARG_FIELDS = ["date", "period", "mail_id", "doc_id", "doc_id2", "query", "sheet_id", "column", "project_id", "text"]
-ROUTE_SCHEMA = {"type": "object", "properties": {"tool": {"type": "string", "enum": [*T.TOOLS, "none"]}, **{k: {"type": ["string", "null"]} for k in ARG_FIELDS}},
-                "required": ["tool"], "additionalProperties": False}  # only the tool is required: fewer generated tokens (null fields cost about 60 % of the route output)
+ROUTE_FIELDS = ("tool", *ARG_FIELDS)  # every field the engine reads from a route
+ROUTE_SCHEMA = per_tool_schema()  # one object shape per tool (route_schema.py): a field that does not belong to the tool cannot be written, a field is a string or absent, never null (measured on Edge: 75 generated tokens became 14)
 NOTE_SCHEMA = {"type": "object", "properties": {"title": {"type": "string"}, "due": {"type": ["string", "null"]}, "person": {"type": ["string", "null"]}},
                "required": ["title", "due", "person"], "additionalProperties": False}
 ROUTE_PROMPT = """Du wählst für eine deutsche Büroanfrage genau ein Werkzeug. Du rechnest nichts und beantwortest nichts selbst.

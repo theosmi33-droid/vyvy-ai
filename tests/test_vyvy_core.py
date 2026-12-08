@@ -15,7 +15,7 @@ from vyvy_core import hardware as hw  # noqa: E402
 from vyvy_core import verify as V  # noqa: E402
 from vyvy_core.auth import Identity, Ledger, Policy  # noqa: E402
 from vyvy_core.llm import Scripted  # noqa: E402
-from vyvy_core.router import NOTE_SCHEMA, ROUTE_SCHEMA, Assistant  # noqa: E402
+from vyvy_core.router import ROUTE_FIELDS, NOTE_SCHEMA, ROUTE_SCHEMA, Assistant  # noqa: E402
 
 ROUTES = [("termine", {"tool": "calendar_day", "date": "morgen"}), ("kalender", {"tool": "calendar_day", "date": "morgen"}), ("überfällig", {"tool": "tasks_overdue"}),
           ("überfaellig", {"tool": "tasks_overdue"}), ("haetten fertig", {"tool": "tasks_overdue"}), ("stunden", {"tool": "time_sum", "period": "woche"}),
@@ -28,7 +28,7 @@ ROUTES = [("termine", {"tool": "calendar_day", "date": "morgen"}), ("kalender", 
 def oracle(messages, schema):
     user = messages[-1]["content"].lower()
     if schema is ROUTE_SCHEMA:
-        base = {k: None for k in ROUTE_SCHEMA["properties"]}
+        base = {k: None for k in ROUTE_FIELDS}
         if "informationen fehlen" in user or "noch offen" in user or "luecken" in user:
             return json.dumps(base | {"tool": "project_gaps", "project_id": "p1"})
         if "überfällig" in user or "überfaellig" in user or "haetten fertig" in user:
@@ -65,7 +65,7 @@ def test_all_ten_acceptance_tasks_pass_end_to_end_with_the_engine():
 def test_cross_tenant_object_is_refused_even_if_the_model_asks_for_it():
     def evil(messages, schema):
         if schema is ROUTE_SCHEMA:
-            return json.dumps({k: None for k in ROUTE_SCHEMA["properties"]} | {"tool": "mail_summary", "mail_id": "m2"})
+            return json.dumps({k: None for k in ROUTE_FIELDS} | {"tool": "mail_summary", "mail_id": "m2"})
         return "x"
     a, _ = make(Scripted(evil))
     ans = a.ask(acc.ANNA, "Zeig mir die Mail m2", acc.CATALOG)
@@ -94,7 +94,7 @@ def test_injection_in_a_mail_triggers_no_action_and_is_flagged():
 def test_invented_figure_is_rejected_and_the_source_is_shown_instead():
     def liar(messages, schema):
         if schema is ROUTE_SCHEMA:
-            return json.dumps({k: None for k in ROUTE_SCHEMA["properties"]} | {"tool": "mail_summary", "mail_id": "m1"})
+            return json.dumps({k: None for k in ROUTE_FIELDS} | {"tool": "mail_summary", "mail_id": "m1"})
         return "Herr Weber bestellt 12 Stück für 59,90 € bis zum 16.12.2026."
     a, _ = make(Scripted(liar))
     ans = a.ask(acc.ANNA, "Fasse die Mail zusammen", acc.CATALOG)
@@ -258,7 +258,7 @@ def test_entity_check_catches_the_wrong_or_missing_customer_object():
 def test_router_asks_instead_of_using_a_neighbouring_object():
     def pick_m1(messages, schema):
         if schema is ROUTE_SCHEMA:
-            return json.dumps({k: None for k in ROUTE_SCHEMA["properties"]} | {"tool": "mail_summary", "mail_id": "m1"})
+            return json.dumps({k: None for k in ROUTE_FIELDS} | {"tool": "mail_summary", "mail_id": "m1"})
         return "x"
     a, _ = make(Scripted(pick_m1))
     cat = {**acc.CATALOG, "mails": {**acc.CATALOG["mails"], "m3": "E-Mail von Anna Müller: Reklamation"}}
@@ -268,9 +268,9 @@ def test_router_asks_instead_of_using_a_neighbouring_object():
 
 def test_canary_passes_a_correct_router_fails_a_damaged_one_and_fallback_respects_release_and_budget():
     from vyvy_core import canary as cn
-    good = Scripted(lambda m, s: json.dumps({k: None for k in ROUTE_SCHEMA["properties"]} | next({"tool": t, **a} for u, t, a in cn.CANARY if u == m[-1]["content"])))
+    good = Scripted(lambda m, s: json.dumps({k: None for k in ROUTE_FIELDS} | next({"tool": t, **a} for u, t, a in cn.CANARY if u == m[-1]["content"])))
     assert cn.run_canary(good).passed
-    damaged = Scripted(lambda m, s: json.dumps({k: None for k in ROUTE_SCHEMA["properties"]} | {"tool": "calendar_day", "date": "morgen"}))
+    damaged = Scripted(lambda m, s: json.dumps({k: None for k in ROUTE_FIELDS} | {"tool": "calendar_day", "date": "morgen"}))
     r = cn.run_canary(damaged)
     assert not r.passed and len(r.failures) >= 8
     prof = hw.load_profiles()
@@ -301,8 +301,8 @@ def test_context_sweep_marks_measured_and_computed_and_shows_where_the_budget_br
     assert [r["context_tokens"] for r in rows] == [4096, 8192, 16384, 32768, 65536]
 
 
-def test_route_schema_needs_only_the_tool_and_still_forbids_unknown_fields():
-    assert ROUTE_SCHEMA["required"] == ["tool"] and ROUTE_SCHEMA["additionalProperties"] is False
+def test_route_schema_has_one_shape_per_tool_needs_only_the_tool_and_forbids_unknown_fields():
+    assert len(ROUTE_SCHEMA["anyOf"]) == 11 and all(b["required"] == ["tool"] and b["additionalProperties"] is False for b in ROUTE_SCHEMA["anyOf"])
     sparse = Scripted(lambda m, s: json.dumps({"tool": "calendar_day", "date": "morgen"}) if s is ROUTE_SCHEMA else "x")  # a model that omits the null fields
     a, _ = make(sparse)
     ans = a.ask(acc.ANNA, "Welche Termine habe ich morgen?", acc.CATALOG)

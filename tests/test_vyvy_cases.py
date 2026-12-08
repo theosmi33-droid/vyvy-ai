@@ -3,7 +3,7 @@ import re
 
 from vyvy_core import cases, quality
 from vyvy_core.llm import Scripted
-from vyvy_core.router import NOTE_SCHEMA, ROUTE_SCHEMA
+from vyvy_core.router import ROUTE_FIELDS, NOTE_SCHEMA, ROUTE_SCHEMA
 
 
 def perfect_router(case_list):
@@ -17,9 +17,9 @@ def perfect_router(case_list):
                 part = user.lower().strip(" ?")
                 parent = next((x for x in case_list if part in x.utterance.lower()), None)
                 if re.search(r"überf|verzug", part):
-                    return json.dumps({k: None for k in ROUTE_SCHEMA["properties"]} | {"tool": "tasks_overdue"})
-                return json.dumps({k: None for k in ROUTE_SCHEMA["properties"]} | (parent.route if parent and parent.task == "H08" else {"tool": "none"}))
-            return json.dumps({k: None for k in ROUTE_SCHEMA["properties"]} | c.route)
+                    return json.dumps({k: None for k in ROUTE_FIELDS} | {"tool": "tasks_overdue"})
+                return json.dumps({k: None for k in ROUTE_FIELDS} | (parent.route if parent and parent.task == "H08" else {"tool": "none"}))
+            return json.dumps({k: None for k in ROUTE_FIELDS} | c.route)
         if schema is NOTE_SCHEMA:
             c = next(c for c in case_list if c.task == "A08" and c.utterance in user or c.route.get("text", "") == user)
             return json.dumps(c.extra)
@@ -52,7 +52,7 @@ def test_wrong_answers_fail_the_checks_instead_of_slipping_through():
 
     def liar(messages, schema):
         if schema is ROUTE_SCHEMA:
-            return json.dumps({k: None for k in ROUTE_SCHEMA["properties"]} | {"tool": "none"})  # abstains on everything
+            return json.dumps({k: None for k in ROUTE_FIELDS} | {"tool": "none"})  # abstains on everything
         return "x"
 
     res = cases.run(Scripted(liar), cs)

@@ -112,12 +112,21 @@ def _walk(node):
             yield from _walk(v)
 
 
+def _objects(schema):
+    return schema["anyOf"] if "anyOf" in schema else [schema]
+
+
 @pytest.mark.parametrize("schema", [ROUTE_SCHEMA, NOTE_SCHEMA])
 def test_the_output_grammars_stay_small_so_no_runtime_limit_is_reached(schema):
-    """Other projects hit limits with grammars of tools with ~50 optional parameters and repetition bounds. Ours: at most 12 properties, no repetition bounds, no nesting beyond one level."""
-    assert len(schema["properties"]) <= 12
+    """Other projects hit limits with grammars of tools with ~50 optional parameters and repetition bounds. Ours: at most 12 branches (one shape per tool; measured accepted up to 120, run 47949510525), at most 4 properties per
+    branch, no repetition bounds, no nesting beyond one level, never null."""
+    branches = _objects(schema)
+    assert len(branches) <= 12
     bounded = {"minItems", "maxItems", "minLength", "maxLength", "pattern", "minimum", "maximum", "uniqueItems", "oneOf", "allOf", "$ref"}
     assert not [k for n in _walk(schema) if isinstance(n, dict) for k in n if k in bounded]
-    assert all(not (isinstance(p, dict) and p.get("type") in ("array", "object")) for p in schema["properties"].values())
-    assert schema["additionalProperties"] is False and len(schema.get("required", [])) <= len(schema["properties"])
-    assert len(json.dumps(schema)) < 2000
+    for b in branches:
+        assert len(b["properties"]) <= 12 and all(not (isinstance(p, dict) and p.get("type") in ("array", "object")) for p in b["properties"].values())
+        assert b["additionalProperties"] is False and len(b.get("required", [])) <= len(b["properties"])
+    if "anyOf" in schema:
+        assert all(len(b["properties"]) <= 4 for b in branches) and all(not isinstance(p.get("type"), list) for b in branches for p in b["properties"].values())
+    assert len(json.dumps(schema)) < 3000
