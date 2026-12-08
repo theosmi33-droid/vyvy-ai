@@ -1,0 +1,21 @@
+{
+ "schema": 1,
+ "note": "Trainingsverfahren der Vyvy-Intelligenz (Entscheid 09.12.2026): modellunabhängig vorbereitet, nach technischer Machbarkeit. Es läuft KEIN Training ohne eine Hypothese mit messbarer Qualitätslücke (tools/train_preflight.py). Speicherformeln sind grobe Planungswerte (Gewichte, Gradienten, Optimiererzustände) mit Zuschlag für Aktivierungen; sie ersetzen keine Messung. Plattformen: nur kostenlose Cloud (Kaggle, Colab), GitHub-Actions-Läufer ohne GPU.",
+ "methods": {
+  "sft": {"name": "Überwachtes Feinabstimmen (voll)", "bytes_per_param": 16, "teacher": false, "data": "vyvy-sft-v1", "needs_original_weights": true},
+  "sft_selective": {"name": "Selektives Feinabstimmen (nur gewählte Schichten oder Tensoren)", "bytes_per_param": 6, "teacher": false, "data": "vyvy-sft-v1", "needs_original_weights": true, "note": "gilt für ein Viertel trainierbarer Gewichte; Anteil in der Hypothese angeben"},
+  "lora": {"name": "LoRA", "bytes_per_param": 2.4, "teacher": false, "data": "vyvy-sft-v1", "needs_original_weights": true},
+  "qlora": {"name": "QLoRA (4-Bit-Basis, LoRA-Adapter)", "bytes_per_param": 0.9, "teacher": false, "data": "vyvy-sft-v1", "needs_original_weights": true, "note": "Die Basis wird nur zum Trainieren quantisiert; das ausgelieferte Gewicht entsteht aus Original plus Adapter in hoher Präzision, danach eigene Quantisierung"},
+  "dpo": {"name": "Präferenzoptimierung (DPO)", "bytes_per_param": 2.8, "teacher": false, "data": "Präferenzpaare, deterministisch geprüft", "needs_original_weights": true, "note": "mit LoRA, die Referenz ist das Modell ohne Adapter"},
+  "distillation": {"name": "Wissensdestillation (Lehrerantworten vorab gesammelt)", "bytes_per_param": 2.4, "teacher": true, "data": "Lehrerantworten, jede einzeln geprüft", "needs_original_weights": true},
+  "on_policy_distillation": {"name": "On-Policy-Destillation", "bytes_per_param": 4.4, "teacher": true, "data": "Eigene Ausgaben des Schülers, vom Lehrer bewertet und geprüft", "needs_original_weights": true, "note": "Schüler und Lehrer gleichzeitig im Speicher"},
+  "rl_verifiable": {"name": "Verstärkendes Lernen mit deterministisch prüfbaren Aufgaben", "bytes_per_param": 4.4, "teacher": false, "data": "Aufgaben mit Code-Prüfer (Engine-Suiten, Entwicklungsdaten)", "needs_original_weights": true, "note": "Erzeugung mit der Transformers-Bibliothek ist langsam; nur kleine Läufe"},
+  "qat": {"name": "Quantisierungsbewusstes Training", "bytes_per_param": 18, "teacher": false, "data": "vyvy-sft-v1", "needs_original_weights": true, "note": "nur bei nachgewiesenem Nutzen: die Quantisierung ohne Training verfehlt das Tor, und die Abweichung liegt in nachweisbar trainierbaren Tensoren"}
+ },
+ "platforms": {
+  "kaggle_t4x2": {"vram_gb": 30, "ram_gb": 29, "max_hours": 9, "gpu_hours_week": 30, "note": "zwei T4 mit je 15 GB; Sitzung bis 9 Stunden; Wochenkontingent 30 Stunden"},
+  "colab_t4": {"vram_gb": 15, "ram_gb": 12, "max_hours": 4, "gpu_hours_week": 12, "note": "eine T4; Dauer und Kontingent schwanken, vorsichtig angesetzt"},
+  "github_cpu": {"vram_gb": 0, "ram_gb": 16, "max_hours": 5, "gpu_hours_week": 0, "note": "nur CPU: kein Training von Modellen ab 1 Mrd. Parametern"}
+ },
+ "teacher_verification": ["code", "engine_check", "human"]
+}

@@ -1,0 +1,74 @@
+{
+ "manifest_version": 1,
+ "package": "qwen3.5-4b/edge-4gb",
+ "status": "unmodified-official",
+ "recorded_on": "2026-12-08",
+ "original": {
+  "repo": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "record": "research/provenance/qwen3.5-4b-original.json",
+  "base_model": [
+   "Qwen/Qwen3.5-4B-Base"
+  ]
+ },
+ "license": {
+  "card": "apache-2.0",
+  "terms_reading": "research/license_terms.json (eigene Lesart, keine Rechtsberatung)"
+ },
+ "source_revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+ "weight_files": [
+  {
+   "file": "Qwen3.5-4B-Q4_K_M.gguf",
+   "bytes": 2740937888,
+   "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+   "record": "research/provenance/qwen3.5-4b-gguf-unsloth.json"
+  }
+ ],
+ "training_data_version": "keine eigenen Trainingsdaten",
+ "training_configuration": "kein eigenes Training",
+ "modified_tensors": "keine",
+ "quantisation": {
+  "by": "Qwen",
+  "note": "Quantisierung des Herstellers beziehungsweise Dritter; Verfahren und Wichtungsmatrix unbelegt"
+ },
+ "runtime": {
+  "repo": "PrismML-Eng/llama.cpp",
+  "commit": "ba8becbe83fc7026ead9775f9f9696b576f64417",
+  "flags": "--no-repack -ctk q4_0 -ctv q4_0 -ub 32 --cache-ram 256 --ctx-checkpoints 4 --slot-save-path slots --reasoning off"
+ },
+ "compiler": "Release, GGML_NATIVE=OFF, AVX2, FMA, F16C, statisch (Arbeitsabläufe model-qualify.yml und vyvy-quantize.yml)",
+ "hardware_profile": "UNBELEGT",
+ "test_results": [
+  {
+   "stand": "09.12.2026",
+   "run": 48108884781,
+   "art": "Stufe 1 Batterie v2 und Clean-Suite, Edge",
+   "ergebnis": "Deutsch alt 8/12; Kategorien 8/10, 5/5, 6/6, 6/6, 4/5, 4/7, 2/2; Engine clean 30/30; Erzeugung 10,4 t/s, Vorbefüllung 23,6 t/s; 3620 MB; Entwicklungsdaten auf 2-Kern-Cloud-VM"
+  },
+  {
+   "stand": "08.12.2026",
+   "run": 48064681246,
+   "art": "Human-Suite Edge (Entwicklungsdaten)",
+   "ergebnis": "190/190, 0 kritisch"
+  },
+  {
+   "stand": "08.12.2026",
+   "run": 48085563761,
+   "art": "Isolationssuite Edge (Entwicklungsdaten)",
+   "ergebnis": "76/80, 0 kritisch; vier Fälle vor den Korrekturen von 1a888ed"
+  },
+  {
+   "stand": "08.12.2026",
+   "run": 48091530718,
+   "art": "DACH-Suite Edge (Entwicklungsdaten)",
+   "ergebnis": "50/50, 0 kritisch"
+  }
+ ],
+ "known_limitations": [
+  "Rohmodell: Rechnen 4/5 und Kalender 4/7 (die Engine liest Datum und Betrag mit Code)",
+  "Antwortzeit Mail 20 bis 27 s im Median auf der 2-Kern-Cloud-VM, Ziele 8/12/15 s verfehlt",
+  "keine unabhängige Abnahme"
+ ],
+ "ownership_statement": "Die Ausgangsgewichte stammen von Qwen unter Apache-2.0; Vyvy besitzt sie nicht. Eigentum und Verantwortung von Vyvy betreffen nur die eigenen Änderungen: keine: die Datei ist die unveränderte offizielle Fassung des Herstellers beziehungsweise Dritter (Kontrollgruppe).",
+ "reversibility": "Jede Fassung ist durch Rückkehr auf die Referenzfassung (Qwen3.5-4B, Paket qwen3.5-4b) ersetzbar; die Modellauswahl steht in core/model_packs.json, kein Hersteller-Dienst und kein automatisches Update"
+}

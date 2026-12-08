@@ -1,0 +1,57 @@
+{
+ "manifest_version": 1,
+ "package": "nemotron-3.5-bolt-e2b/professional-8gb",
+ "status": "unmodified-official",
+ "recorded_on": "2026-12-08",
+ "original": {
+  "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16",
+  "revision": "a72c56a64fbff24246ca8ffb44e7e445c1d08631",
+  "record": "research/provenance/nemotron-3.5-bolt-e2b-bf16.json",
+  "base_model": "google/gemma-4-E2B-it"
+ },
+ "license": {
+  "card": "openmdw-1.1",
+  "terms_reading": "research/license_terms.json (eigene Lesart, keine Rechtsberatung)"
+ },
+ "source_revision": "2d9e14bfc11f514814d65fd3c1f7126ded6cc524",
+ "weight_files": [
+  {
+   "file": "Nemotron-3.5-Bolt-E2B-Q4_K_M.gguf",
+   "bytes": 4094252352,
+   "sha256": "ca72b685d193c997f7a118aa00d95bf82b6ca69de7b91e540b4b602ac570c014",
+   "record": "research/provenance/nemotron-3.5-bolt-e2b-gguf-official.json"
+  }
+ ],
+ "training_data_version": "keine eigenen Trainingsdaten",
+ "training_configuration": "kein eigenes Training",
+ "modified_tensors": "keine",
+ "quantisation": {
+  "by": "nvidia",
+  "note": "Quantisierung des Herstellers beziehungsweise Dritter; Verfahren und Wichtungsmatrix unbelegt"
+ },
+ "runtime": {
+  "repo": "ggml-org/llama.cpp",
+  "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535",
+  "flags": "-ub 32 --slot-save-path slots --reasoning off"
+ },
+ "compiler": "Release, GGML_NATIVE=OFF, AVX2, FMA, F16C, statisch (Arbeitsabläufe model-qualify.yml und vyvy-quantize.yml)",
+ "hardware_profile": "UNBELEGT",
+ "test_results": [
+  {
+   "stand": "09.12.2026",
+   "run": 48109080918,
+   "art": "Stufe 1 Batterie v2 und Clean-Suite, Professional",
+   "ergebnis": "Deutsch alt 9/12; Kategorien 10/10, 5/5, 5/6, 6/6, 4/5, 4/7, 2/2; Engine clean 27/30; Erzeugung 17,9 t/s, Vorbefüllung 110,0 t/s, erstes sinnvolles Token 0,40 s; 5270 MB; kalt 12 s, warm 3 s"
+  }
+ ],
+ "known_limitations": [
+  "Stufe 2 (human, dach) läuft (Lauf 48119493574), keine Aussage über Alltag und Mehrzug",
+  "Engine clean 27/30: Notizextraktion (A08) fiel aus, tolerantes JSON-Lesen inzwischen eingebaut, nicht erneut gemessen",
+  "Freitext mit Platzhaltern wie [Name]",
+  "Lizenz OpenMDW-1.1: Rechtsprüfung durch den Besitzer offen",
+  "CPU-Tragfähigkeit auf AVX2-Zielrechner (i5-8500) nicht gemessen",
+  "keine unabhängige Abnahme"
+ ],
+ "ownership_statement": "Die Ausgangsgewichte stammen von nvidia unter openmdw-1.1; Vyvy besitzt sie nicht. Eigentum und Verantwortung von Vyvy betreffen nur die eigenen Änderungen: keine: die Datei ist die unveränderte offizielle Fassung des Herstellers beziehungsweise Dritter (Kontrollgruppe).",
+ "reversibility": "Jede Fassung ist durch Rückkehr auf die Referenzfassung (Qwen3.5-4B, Paket qwen3.5-4b) ersetzbar; die Modellauswahl steht in core/model_packs.json, kein Hersteller-Dienst und kein automatisches Update"
+}

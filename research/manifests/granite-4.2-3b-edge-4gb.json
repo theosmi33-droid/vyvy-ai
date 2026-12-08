@@ -1,0 +1,55 @@
+{
+ "manifest_version": 1,
+ "package": "granite-4.2-3b/edge-4gb",
+ "status": "unmodified-official",
+ "recorded_on": "2026-12-08",
+ "original": {
+  "repo": "ibm-granite/granite-4.2-3b",
+  "revision": "4e9c275e232f10211ec88644d106a1f6a1b60e06",
+  "record": "research/provenance/granite-4.2-3b-original.json",
+  "base_model": [
+   "ibm-granite/granite-4.1-3b-base"
+  ]
+ },
+ "license": {
+  "card": "apache-2.0",
+  "terms_reading": "research/license_terms.json (eigene Lesart, keine Rechtsberatung)"
+ },
+ "source_revision": "c40945d71cd90f249a56985e8155551a9188dc30",
+ "weight_files": [
+  {
+   "file": "granite-4.2-3b-Q4_K_M.gguf",
+   "bytes": 2244011552,
+   "sha256": "e0406663965846ae22a403456eb826ccce5f450840491f71952f18a7cb78e7d5",
+   "record": "research/provenance/granite-4.2-3b-gguf-official.json"
+  }
+ ],
+ "training_data_version": "keine eigenen Trainingsdaten",
+ "training_configuration": "kein eigenes Training",
+ "modified_tensors": "keine",
+ "quantisation": {
+  "by": "ibm-granite",
+  "note": "Quantisierung des Herstellers beziehungsweise Dritter; Verfahren und Wichtungsmatrix unbelegt"
+ },
+ "runtime": {
+  "repo": "ggml-org/llama.cpp",
+  "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535",
+  "flags": "-ub 32 --slot-save-path slots --reasoning off"
+ },
+ "compiler": "Release, GGML_NATIVE=OFF, AVX2, FMA, F16C, statisch (Arbeitsabläufe model-qualify.yml und vyvy-quantize.yml)",
+ "hardware_profile": "UNBELEGT",
+ "test_results": [
+  {
+   "stand": "09.12.2026",
+   "run": 48108884781,
+   "art": "Stufe 1",
+   "ergebnis": "Deutsch alt 7/12; Engine clean 29/30; 17,0 t/s, Vorbefüllung 31,5 t/s; 4430 MB ohne Cache-Begrenzung"
+  }
+ ],
+ "known_limitations": [
+  "Freitext erfindet ein Datum",
+  "kein Sprung gegenüber der Referenz"
+ ],
+ "ownership_statement": "Die Ausgangsgewichte stammen von ibm-granite unter Apache-2.0; Vyvy besitzt sie nicht. Eigentum und Verantwortung von Vyvy betreffen nur die eigenen Änderungen: keine: die Datei ist die unveränderte offizielle Fassung des Herstellers beziehungsweise Dritter (Kontrollgruppe).",
+ "reversibility": "Jede Fassung ist durch Rückkehr auf die Referenzfassung (Qwen3.5-4B, Paket qwen3.5-4b) ersetzbar; die Modellauswahl steht in core/model_packs.json, kein Hersteller-Dienst und kein automatisches Update"
+}

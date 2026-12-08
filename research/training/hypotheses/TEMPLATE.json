@@ -1,0 +1,13 @@
+{
+ "id": "t-YYYYMMDD-kurzname",
+ "method": "lora",
+ "base_pack": "qwen3.5-4b",
+ "profile": "edge-4gb",
+ "hypothesis": "Ein Satz: welche Änderung bringt welche messbare Verbesserung, und warum",
+ "quality_gap": {"metric": "Fälle ok in Suite X oder Rohkategorie Y", "suite": "human", "baseline_value": 0.0, "target_value": 0.0, "evidence_run": "Lauf-ID oder Berichtsdatei, in der die Lücke gemessen ist"},
+ "control": "unverändertes Basismodell auf denselben Suiten und derselben Maschine (Lauf-ID)",
+ "data": {"path": "data/train/xyz.jsonl", "format": "vyvy-sft-v1", "version": "v1", "teacher": null, "teacher_verification": null},
+ "compute": {"platform": "kaggle_t4x2", "hours": 2, "trainable_fraction": 0.01},
+ "stop_rule": "Abbruch, wenn die Kontrollmessung nach N Schritten nicht besser ist; keine Qualitätsverschlechterung in einer Dimension der Regressionsmatrix",
+ "protected_data": "nicht verwendet (geprüft von tools/train_preflight.py)"
+}

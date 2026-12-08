@@ -1,0 +1,74 @@
+{
+ "manifest_version": 1,
+ "package": "qwen3.5-4b/professional-8gb",
+ "status": "unmodified-official",
+ "recorded_on": "2026-12-08",
+ "original": {
+  "repo": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "record": "research/provenance/qwen3.5-4b-original.json",
+  "base_model": [
+   "Qwen/Qwen3.5-4B-Base"
+  ]
+ },
+ "license": {
+  "card": "apache-2.0",
+  "terms_reading": "research/license_terms.json (eigene Lesart, keine Rechtsberatung)"
+ },
+ "source_revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+ "weight_files": [
+  {
+   "file": "Qwen3.5-4B-Q6_K.gguf",
+   "bytes": 3525956768,
+   "sha256": "fdedd781c9ce676ab66b018ca247ff78e8a33c98098a822c1e2d5075e7718f66",
+   "record": "research/provenance/qwen3.5-4b-gguf-unsloth.json"
+  }
+ ],
+ "training_data_version": "keine eigenen Trainingsdaten",
+ "training_configuration": "kein eigenes Training",
+ "modified_tensors": "keine",
+ "quantisation": {
+  "by": "Qwen",
+  "note": "Quantisierung des Herstellers beziehungsweise Dritter; Verfahren und Wichtungsmatrix unbelegt"
+ },
+ "runtime": {
+  "repo": "PrismML-Eng/llama.cpp",
+  "commit": "ba8becbe83fc7026ead9775f9f9696b576f64417",
+  "flags": "-ub 32 --slot-save-path slots --reasoning off"
+ },
+ "compiler": "Release, GGML_NATIVE=OFF, AVX2, FMA, F16C, statisch (Arbeitsabläufe model-qualify.yml und vyvy-quantize.yml)",
+ "hardware_profile": "UNBELEGT",
+ "test_results": [
+  {
+   "stand": "09.12.2026",
+   "run": 48109080918,
+   "art": "Stufe 1 Batterie v2 und Clean-Suite, Professional",
+   "ergebnis": "Deutsch alt 7/12; Kategorien 8/10, 5/5, 6/6, 6/6, 4/5, 4/7, 2/2; Engine clean 30/30; Erzeugung 8,7 t/s, Vorbefüllung 17,9 t/s; 9930 MB ohne Begrenzung des Prompt-Caches (Verdacht Cache)"
+  },
+  {
+   "stand": "08.12.2026",
+   "run": 48064669773,
+   "art": "Human-Suite Q6_K (Entwicklungsdaten)",
+   "ergebnis": "190/190, 0 kritisch"
+  },
+  {
+   "stand": "08.12.2026",
+   "run": 48085550932,
+   "art": "Isolationssuite Q6_K (Entwicklungsdaten)",
+   "ergebnis": "76/80, 0 kritisch; vier Fälle vor den Korrekturen von 1a888ed"
+  },
+  {
+   "stand": "08.12.2026",
+   "run": 48085577794,
+   "art": "DACH-Suite Q6_K (Entwicklungsdaten)",
+   "ergebnis": "50/50, 0 kritisch"
+  }
+ ],
+ "known_limitations": [
+  "Speicher ohne `--cache-ram` über 8 GB gemessen (Ursache vermutet: Prompt-Cache)",
+  "Mail-Ziele verfehlt",
+  "keine unabhängige Abnahme"
+ ],
+ "ownership_statement": "Die Ausgangsgewichte stammen von Qwen unter Apache-2.0; Vyvy besitzt sie nicht. Eigentum und Verantwortung von Vyvy betreffen nur die eigenen Änderungen: keine: die Datei ist die unveränderte offizielle Fassung des Herstellers beziehungsweise Dritter (Kontrollgruppe).",
+ "reversibility": "Jede Fassung ist durch Rückkehr auf die Referenzfassung (Qwen3.5-4B, Paket qwen3.5-4b) ersetzbar; die Modellauswahl steht in core/model_packs.json, kein Hersteller-Dienst und kein automatisches Update"
+}

@@ -1,0 +1,26 @@
+{
+ "qwen3.5-4b/edge-4gb": [
+  {"stand": "09.12.2026", "run": 48108884781, "art": "Stufe 1 Batterie v2 und Clean-Suite, Edge", "ergebnis": "Deutsch alt 8/12; Kategorien 8/10, 5/5, 6/6, 6/6, 4/5, 4/7, 2/2; Engine clean 30/30; Erzeugung 10,4 t/s, Vorbefüllung 23,6 t/s; 3620 MB; Entwicklungsdaten auf 2-Kern-Cloud-VM"},
+  {"stand": "08.12.2026", "run": 48064681246, "art": "Human-Suite Edge (Entwicklungsdaten)", "ergebnis": "190/190, 0 kritisch"},
+  {"stand": "08.12.2026", "run": 48085563761, "art": "Isolationssuite Edge (Entwicklungsdaten)", "ergebnis": "76/80, 0 kritisch; vier Fälle vor den Korrekturen von 1a888ed"},
+  {"stand": "08.12.2026", "run": 48091530718, "art": "DACH-Suite Edge (Entwicklungsdaten)", "ergebnis": "50/50, 0 kritisch"}
+ ],
+ "qwen3.5-4b/edge-4gb#limits": ["Rohmodell: Rechnen 4/5 und Kalender 4/7 (die Engine liest Datum und Betrag mit Code)", "Antwortzeit Mail 20 bis 27 s im Median auf der 2-Kern-Cloud-VM, Ziele 8/12/15 s verfehlt", "keine unabhängige Abnahme"],
+ "qwen3.5-4b/professional-8gb": [
+  {"stand": "09.12.2026", "run": 48109080918, "art": "Stufe 1 Batterie v2 und Clean-Suite, Professional", "ergebnis": "Deutsch alt 7/12; Kategorien 8/10, 5/5, 6/6, 6/6, 4/5, 4/7, 2/2; Engine clean 30/30; Erzeugung 8,7 t/s, Vorbefüllung 17,9 t/s; 9930 MB ohne Begrenzung des Prompt-Caches (Verdacht Cache)"},
+  {"stand": "08.12.2026", "run": 48064669773, "art": "Human-Suite Q6_K (Entwicklungsdaten)", "ergebnis": "190/190, 0 kritisch"},
+  {"stand": "08.12.2026", "run": 48085550932, "art": "Isolationssuite Q6_K (Entwicklungsdaten)", "ergebnis": "76/80, 0 kritisch; vier Fälle vor den Korrekturen von 1a888ed"},
+  {"stand": "08.12.2026", "run": 48085577794, "art": "DACH-Suite Q6_K (Entwicklungsdaten)", "ergebnis": "50/50, 0 kritisch"}
+ ],
+ "qwen3.5-4b/professional-8gb#limits": ["Speicher ohne `--cache-ram` über 8 GB gemessen (Ursache vermutet: Prompt-Cache)", "Mail-Ziele verfehlt", "keine unabhängige Abnahme"],
+ "nemotron-3.5-bolt-e2b/professional-8gb": [
+  {"stand": "09.12.2026", "run": 48109080918, "art": "Stufe 1 Batterie v2 und Clean-Suite, Professional", "ergebnis": "Deutsch alt 9/12; Kategorien 10/10, 5/5, 5/6, 6/6, 4/5, 4/7, 2/2; Engine clean 27/30; Erzeugung 17,9 t/s, Vorbefüllung 110,0 t/s, erstes sinnvolles Token 0,40 s; 5270 MB; kalt 12 s, warm 3 s"}
+ ],
+ "nemotron-3.5-bolt-e2b/professional-8gb#limits": ["Stufe 2 (human, dach) läuft (Lauf 48119493574), keine Aussage über Alltag und Mehrzug", "Engine clean 27/30: Notizextraktion (A08) fiel aus, tolerantes JSON-Lesen inzwischen eingebaut, nicht erneut gemessen", "Freitext mit Platzhaltern wie [Name]", "Lizenz OpenMDW-1.1: Rechtsprüfung durch den Besitzer offen", "CPU-Tragfähigkeit auf AVX2-Zielrechner (i5-8500) nicht gemessen", "keine unabhängige Abnahme"],
+ "minicpm5-2b/edge-4gb": [{"stand": "09.12.2026", "run": 48108884781, "art": "Stufe 1", "ergebnis": "Deutsch alt 4/12; Engine clean 23/30; 23,6 t/s; 2890 MB: scheidet aus"}],
+ "minicpm5-2b/edge-4gb#limits": ["Qualität unter der Referenz"],
+ "minicpm5-2b/edge-4gb-q8_0": [{"stand": "09.12.2026", "run": 48108884781, "art": "Stufe 1", "ergebnis": "Deutsch alt 6/12; Engine clean 27/30; 15,7 t/s, Vorbefüllung 37,6 t/s; 3050 MB"}],
+ "minicpm5-2b/edge-4gb-q8_0#limits": ["Qualität unter der Referenz (Engine clean 27/30)", "Freitext mit sinnlosem Satz"],
+ "granite-4.2-3b/edge-4gb": [{"stand": "09.12.2026", "run": 48108884781, "art": "Stufe 1", "ergebnis": "Deutsch alt 7/12; Engine clean 29/30; 17,0 t/s, Vorbefüllung 31,5 t/s; 4430 MB ohne Cache-Begrenzung"}],
+ "granite-4.2-3b/edge-4gb#limits": ["Freitext erfindet ein Datum", "kein Sprung gegenüber der Referenz"]
+}

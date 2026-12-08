@@ -1,0 +1,53 @@
+{
+ "manifest_version": 1,
+ "package": "minicpm5-2b/edge-4gb-q8_0",
+ "status": "unmodified-official",
+ "recorded_on": "2026-12-08",
+ "original": {
+  "repo": "openbmb/MiniCPM5-2B",
+  "revision": "42433e90dad95123ab87729fd7011e7110629556",
+  "record": "research/provenance/minicpm5-2b-original.json",
+  "base_model": "UNBELEGT"
+ },
+ "license": {
+  "card": "apache-2.0",
+  "terms_reading": "research/license_terms.json (eigene Lesart, keine Rechtsberatung)"
+ },
+ "source_revision": "8ad02b786ab81e33d465e1c80562640c55ab2877",
+ "weight_files": [
+  {
+   "file": "MiniCPM5-2B-Q8_0.gguf",
+   "bytes": 2679710688,
+   "sha256": "c5415f8989bf88a8288f1b55a3cc371af53c07b0faa220a63bd7a990cfaba078",
+   "record": "research/provenance/minicpm5-2b-gguf-official.json"
+  }
+ ],
+ "training_data_version": "keine eigenen Trainingsdaten",
+ "training_configuration": "kein eigenes Training",
+ "modified_tensors": "keine",
+ "quantisation": {
+  "by": "openbmb",
+  "note": "Quantisierung des Herstellers beziehungsweise Dritter; Verfahren und Wichtungsmatrix unbelegt"
+ },
+ "runtime": {
+  "repo": "ggml-org/llama.cpp",
+  "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535",
+  "flags": "-ub 32 --slot-save-path slots --reasoning off"
+ },
+ "compiler": "Release, GGML_NATIVE=OFF, AVX2, FMA, F16C, statisch (Arbeitsabläufe model-qualify.yml und vyvy-quantize.yml)",
+ "hardware_profile": "UNBELEGT",
+ "test_results": [
+  {
+   "stand": "09.12.2026",
+   "run": 48108884781,
+   "art": "Stufe 1",
+   "ergebnis": "Deutsch alt 6/12; Engine clean 27/30; 15,7 t/s, Vorbefüllung 37,6 t/s; 3050 MB"
+  }
+ ],
+ "known_limitations": [
+  "Qualität unter der Referenz (Engine clean 27/30)",
+  "Freitext mit sinnlosem Satz"
+ ],
+ "ownership_statement": "Die Ausgangsgewichte stammen von openbmb unter Apache-2.0; Vyvy besitzt sie nicht. Eigentum und Verantwortung von Vyvy betreffen nur die eigenen Änderungen: keine: die Datei ist die unveränderte offizielle Fassung des Herstellers beziehungsweise Dritter (Kontrollgruppe).",
+ "reversibility": "Jede Fassung ist durch Rückkehr auf die Referenzfassung (Qwen3.5-4B, Paket qwen3.5-4b) ersetzbar; die Modellauswahl steht in core/model_packs.json, kein Hersteller-Dienst und kein automatisches Update"
+}

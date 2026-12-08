@@ -206,3 +206,89 @@ def test_the_tensor_table_sorts_tensors_into_classes_and_shows_the_precision_per
     assert t["total_bytes"] == 2034 and t["by_class"]["per_layer"]["types"] == {"Q3_K": 1} and list(t["by_class"])[0] == "per_layer"
     assert {gtt.classify(n) for n in ("blk.3.ffn_up_exps.weight", "blk.3.attn_output.weight", "blk.3.ffn_gate.weight", "foo.bar")} == {"moe", "attn_output", "ffn_gate", "other"}
     assert "| per_layer | 1 | 0 | 44.2% | Q3_K×1 |" in gtt.markdown(t)
+
+
+# ---- training preflight and manifests ------------------------------------------------------------------------------------------------------------------------------------------------------
+import train_preflight as tp  # noqa: E402
+
+METHODS = json.loads((ROOT / "core" / "training_methods.json").read_text(encoding="utf-8"))
+PACKS = model_pack.load()
+
+
+class NoHits:
+    def fragment_hits(self, raw):
+        return []
+
+
+class Hits:
+    def fragment_hits(self, raw):
+        return ["gruppe-x"]
+
+
+def good_hypothesis(tmp_path, records=None, **kw):
+    (tmp_path / "research" / "provenance").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "research" / "provenance" / "o.json").write_text(json.dumps({"license_name": "apache-2.0", "files": []}))
+    data = tmp_path / "d.jsonl"
+    data.write_text("\n".join(json.dumps(r) for r in (records or [{"id": "1", "source": "generator:human:seed3"}])) + "\n")
+    h = {"id": "t-1", "method": "lora", "base_pack": "qwen3.5-4b", "hypothesis": "LoRA auf Rückfragen hebt H16 von 0 auf 2 von 2", "quality_gap": {"metric": "H16 ok", "suite": "human", "baseline_value": 0.0, "target_value": 1.0, "evidence_run": "48119502400"},
+         "control": "Basismodell unverändert, Lauf 48119502400", "data": {"path": "d.jsonl", "format": "vyvy-sft-v1", "version": "v1"}, "compute": {"platform": "kaggle_t4x2", "hours": 2}, "stop_rule": "Abbruch bei fehlender Besserung"}
+    h.update(kw)
+    return h
+
+
+def packs_with_original(tmp_path):
+    p = PACKS["qwen3.5-4b"]
+    return {"qwen3.5-4b": model_pack.ModelPack(p.id, p.family, p.status, p.architecture, p.total_b, p.active_b_declared, p.license, p.repo, p.files, p.runtime, p.template_kwargs, p.server_flags, p.qualification, p.revision, {"original": "research/provenance/o.json"})}
+
+
+def test_a_complete_hypothesis_is_go_and_the_template_is_no_go(tmp_path):
+    r = tp.check(good_hypothesis(tmp_path), METHODS, packs_with_original(tmp_path), tmp_path, NoHits(), LIC)
+    assert r["go"], r["problems"]
+    assert not tp.check(json.loads((ROOT / "research" / "training" / "hypotheses" / "TEMPLATE.json").read_text(encoding="utf-8")), METHODS, PACKS, ROOT, NoHits(), LIC)["go"]
+
+
+def test_no_training_without_a_measured_gap_a_control_or_a_stop_rule(tmp_path):
+    packs = packs_with_original(tmp_path)
+    for patch, word in (({"quality_gap": {"metric": "x"}}, "messbare Qualitätslücke"), ({"quality_gap": {"metric": "x", "suite": "s", "baseline_value": 1.0, "target_value": 0.5, "evidence_run": "r"}}, "nicht über dem gemessenen"), ({"control": ""}, "Kontrolle"),
+                        ({"stop_rule": ""}, "Abbruchregel"), ({"hypothesis": ""}, "keine Hypothese"), ({"method": "magic"}, "unbekannt")):
+        r = tp.check(good_hypothesis(tmp_path, **patch), METHODS, packs, tmp_path, NoHits(), LIC)
+        assert not r["go"] and any(word in p for p in r["problems"]), (patch, r["problems"])
+
+
+def test_protected_sentences_unchecked_teacher_answers_and_missing_originals_block_the_training(tmp_path):
+    packs = packs_with_original(tmp_path)
+    assert any("geschützter" in p for p in tp.check(good_hypothesis(tmp_path), METHODS, packs, tmp_path, Hits(), LIC)["problems"])
+    d = {"path": "d.jsonl", "format": "x", "version": "v1", "teacher": "gross-modell", "teacher_verification": "code"}
+    r = tp.check(good_hypothesis(tmp_path, method="distillation", data=d), METHODS, packs, tmp_path, NoHits(), LIC)
+    assert any("ohne Prüfung" in p for p in r["problems"])
+    ok = tp.check(good_hypothesis(tmp_path, [{"id": "1", "verified_by": "code"}], method="distillation", data=d), METHODS, packs, tmp_path, NoHits(), LIC)
+    assert ok["go"], ok["problems"]
+    sealed = tp.check(good_hypothesis(tmp_path, [{"id": "1", "source": "sealed:A"}]), METHODS, packs, tmp_path, NoHits(), LIC)
+    assert any("Abnahmedaten" in p for p in sealed["problems"])
+    assert any("Originalgewichte" in p for p in tp.check(good_hypothesis(tmp_path), METHODS, PACKS, tmp_path, NoHits(), LIC)["problems"])  # the package of the repository has no original record under tmp_path
+
+
+def test_memory_and_hours_must_fit_the_free_platform_and_cpu_runners_do_not_train_billions(tmp_path):
+    packs = packs_with_original(tmp_path)
+    assert any("übersteigt" in p for p in tp.check(good_hypothesis(tmp_path, method="sft", compute={"platform": "colab_t4", "hours": 2}), METHODS, packs, tmp_path, NoHits(), LIC)["problems"])
+    assert any("Sitzung" in p for p in tp.check(good_hypothesis(tmp_path, compute={"platform": "kaggle_t4x2", "hours": 20}), METHODS, packs, tmp_path, NoHits(), LIC)["problems"])
+    assert any("kein Training" in p for p in tp.check(good_hypothesis(tmp_path, compute={"platform": "github_cpu", "hours": 1}), METHODS, packs, tmp_path, NoHits(), LIC)["problems"])
+    assert tp.memory_gb(4.2, 0.9, None, "qlora") < tp.memory_gb(4.2, 2.4, None, "lora") < tp.memory_gb(4.2, 16, None, "sft")
+
+
+def test_every_manifest_in_the_repository_is_complete_and_says_that_the_starting_weights_are_not_ours():
+    import model_manifest as mm
+
+    files = sorted((ROOT / "research" / "manifests").glob("*-*.json"))
+    assert len(files) >= 6
+    for f in files:
+        if f.name == "test_results.json":
+            continue
+        m = json.loads(f.read_text(encoding="utf-8"))
+        assert mm.validate(m) == [], (f.name, mm.validate(m))
+        assert "besitzt sie nicht" in m["ownership_statement"] and len(m["runtime"]["commit"]) == 40
+    broken = json.loads(files[0].read_text(encoding="utf-8"))
+    broken["ownership_statement"] = "Vyvy besitzt das Modell."
+    broken["runtime"]["commit"] = "HEAD"
+    msgs = " ".join(mm.validate(broken))
+    assert "ownership_statement" in msgs and "unveränderlicher Commit" in msgs
