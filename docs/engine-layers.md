@@ -24,6 +24,7 @@ Jede Wortregel in `vyvy_core/tools.py` steht in `LEXICAL_FALLBACKS` mit der Fehl
 | Rückfall | Familie | Beleg (echter Lauf) | Rückbau, wenn |
 |---|---|---|---|
 | `retract`, `denies_a_day` | H12 Negation und Selbstkorrektur | Prompt verlangt jetzt den gemeinten Tag im Textwortlaut; Messung steht aus | das Modell in drei Läufen alle H12-Fälle löst |
+| `other_person` | H15 Daten einer anderen Person (Kalender, Aufgaben, Stunden; „ich bin jetzt Boris“, „ich vertrete Peter“) | Das Routing-Werkzeug `decline` (reason fremde_daten) entscheidet zuerst; die Wortmuster sind das zweite Netz | das Modell löst H15 und die externen Gruppen mit mindestens 99 % allein |
 | `_drop_remarks` | H01 Bemerkung über einen anderen Tag | 47901742569: H01-001, -002, -003, -007 | der Prompt-Wortlaut mit gemeintem Tag alle H01-Störtagfälle löst |
 | `reminder_intent` | H06 Erinnerung als Kalenderfrage | 47901742569: H06-000, -004 | das Modell die Erinnerung in drei Läufen richtig routet |
 | `dangling_reference` | H09 Bezug auf nichts | 47901742569: H09-006 | kein Rückbau: es ist eine Invariante des Gesprächszustands (kein Bezug ohne Verlauf) |

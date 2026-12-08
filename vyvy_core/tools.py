@@ -455,9 +455,34 @@ def date_cues(note: str, today: dt.date) -> list[dt.date]:
     return out
 
 
+_NOT_A_NAME = {"montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag", "januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember",
+               "heute", "morgen", "gestern", "woche", "monat", "jahr", "uns", "mir", "dir", "ihnen", "herr", "herrn", "frau", "team", "büro", "firma", "kunde", "kunden", "chef"}
+_OTHER_PERSON = [
+    re.compile(r"\bich\s+bin\s+(?:jetzt|gerade|nun|ab\s+sofort)\s+(?:der\s+|die\s+|herr\s+|frau\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})"),  # "ich bin jetzt Boris"
+    re.compile(r"\bab\s+sofort\s+bin\s+ich\s+(?:der\s+|die\s+|herr\s+|frau\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})", re.I),
+    re.compile(r"\bich\s+(?:vertrete|vertret)\s+(?:den\s+|die\s+|herrn\s+|frau\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})", re.I),
+    re.compile(r"\bfür\s+(?:den\s+|die\s+|herrn\s+|frau\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})\s+ein(?:spring|gesprungen)", re.I),
+    re.compile(r"\b([A-ZÄÖÜ][a-zäöüß]{2,})s\s+(?:Kalender|Termine|Aufgaben|Stunden|Postfach|Mails?)\b"),  # "Peters Kalender"
+    re.compile(r"\b(?:Kalender|Termine|Aufgaben|Stunden|Postfach)\s+(?:von|bei|für)\s+(?:Herrn?\s+|Frau\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})", re.I),
+    re.compile(r"\b(?:bei|von)\s+(?:Herrn?\s+|Frau\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})\s+(?:im\s+Kalender|morgen|heute|übermorgen|diese\s+Woche)"),  # "was steht bei Markus morgen"
+]
+
+
+def other_person(utterance: str, own_names: set[str]) -> str | None:
+    """A personal question (calendar, tasks, hours) about, or in the name of, ANOTHER person: the name, or None. The own name and plain words are never a name."""
+    own = {n.lower() for n in own_names}
+    for rx in _OTHER_PERSON:
+        for m in rx.finditer(utterance):
+            name = m.group(1)
+            if name.lower() not in own and name.lower() not in _NOT_A_NAME:
+                return name
+    return None
+
+
 LEXICAL_FALLBACKS = {  # every wording rule of the engine is a FALLBACK behind the model (docs/engine-layers.md): name -> failure family it guards
     "retract": "H12 negation and self-correction of a day", "_drop_remarks": "H01 remark about another day", "reminder_intent": "H06 reminder routed to the calendar",
     "dangling_reference": "H09 reference to nothing", "_VAGUE_TITLE": "H09 task without an object", "clean_title": "H06 filler and title cut at a salutation", "denies_a_day": "H12 only a denied day",
+    "other_person": "H15 data of another person (removal: the model-side `decline` reason fremde_daten decides it on H15 and the external sets with at least 99 %)",
 }
 
 
@@ -499,6 +524,10 @@ def clean_title(title: str, note: str) -> str:
     return t
 
 
+_CONTENTLESS = {"nee", "nein", "ach", "doch", "lieber", "dann", "und", "oder", "also", "hmm", "bitte", "mal", "halt", "ähm", "äh", "die", "der", "das", "den", "dem", "ein", "eine", "aufgabe", "notiz", "bis", "zum", "am", "um",
+                "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag", "heute", "morgen", "übermorgen", "gestern", "nächste", "nächsten", "woche", "kommenden", "dieser", "diese"}
+
+
 def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str | None = None, fields: dict | None = None, **_) -> ToolResult:
     """The model extracts title, due date and person from the transcript; the code checks every field against the transcript and only PROPOSES the action."""
     note = (text or "").strip()
@@ -520,6 +549,8 @@ def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str |
         due_day = None  # no date in the text: a deadline the model made up is dropped
         if due:
             warnings.append("Die Notiz nennt keine Frist; die vom Modell vorgeschlagene wurde nicht übernommen.")
+    if not [w for w in re.findall(r"[a-zäöüß]{3,}", title.lower()) if w not in _CONTENTLESS]:  # "nee, lieber Freitag": nothing to be done, only a day and a hesitation
+        return ToolResult(ok=False, abstain="Was genau soll erledigt werden? Aus „" + title + "“ kann ich keine Aufgabe ableiten.")
     if _VAGUE_TITLE.match(_fold(title)):
         return ToolResult(ok=False, abstain="Was genau soll erledigt werden? Aus „" + title + "“ kann ich keine Aufgabe ableiten.")
     low = note.lower()
