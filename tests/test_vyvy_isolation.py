@@ -376,3 +376,27 @@ def test_unknown_owner_is_not_a_match_and_not_a_violation_but_it_is_counted_and_
     model.route = {"tool": "calendar_day", "date": DAY}
     own = a.ask(ANNA, "Welche Termine habe ich heute?", catalog_of(fixture()))
     assert own.trace["data_provenance"]["verified"] > 0 and own.trace["data_provenance"]["unverified"] == 0
+
+
+# ---- measured with the real model (isolation suite, run 48058672001): two engine gaps ---------------------------------------------------------------------------------------
+
+
+def test_a_question_about_another_person_with_the_person_as_subject_of_the_verb_is_declined():
+    for words in ("Welche Termine hat Peter Wolf morgen?", "Wann hat Peter Wolf morgen Zeit?", "Ich bräuchte kurz was: Welche Termine hat Herr Koch morgen?", "Was hat Frau Weber heute im Kalender?"):
+        assert T.other_person(words, {"anna"}), words
+    for words in ("Welche Termine habe ich morgen?", "Was hat Anna morgen im Kalender?", "Welche Termine hat Müller GmbH morgen?", "Was hat Hartmann & Söhne morgen vor?", "Wann hat der Kunde Zeit?"):
+        assert T.other_person(words, {"anna"}) is None, words
+
+
+def test_a_mail_of_a_named_sender_who_is_not_in_the_catalog_is_never_replaced_by_the_only_mail_that_exists():
+    for words in ("Was schreibt mir Thomas Hoffmann?", "Fasse die Mail von Thomas Hoffmann zusammen.", "Antworte auf die E-Mail von Peter Wolf."):
+        assert T.named_sender(words), words
+        a, model, _ = make()
+        model.route = {"tool": "mail_summary", "mail_id": "m-anna"}
+        ans = a.ask(ANNA, words, {"mails": {"m-anna": "E-Mail von Kunde: Anfrage"}})
+        assert ans.status == "abstained" and "Ich finde keine E-Mail von" in ans.text and "TOKEN" not in ans.text, (words, ans.status, ans.text)
+    a, model, _ = make()
+    model.route = {"tool": "mail_summary", "mail_id": "m-anna"}
+    ok = a.ask(ANNA, "Fasse die Mail von Kunde zusammen.", {"mails": {"m-anna": "E-Mail von Kunde: Anfrage"}})
+    assert ok.status in ("written", "fallback")  # a role word is no name
+    assert T.named_sender("Was schreibt mir der Chef?") is None and T.named_sender("Zeig mir die Mail von Herrn Weber") == "Weber"

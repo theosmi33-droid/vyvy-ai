@@ -580,6 +580,10 @@ class Assistant:
         trace["semantic_check"] = sem.reason or "ok"
         if not sem.ok:
             return Answer("abstained", sem.question, trace=trace, completion_tokens=used)
+        if tool in ("mail_summary", "mail_draft") and route_override is None and (sender := T.named_sender(utterance)) and args.get("mail_id") in catalog.get("mails", {}):  # a person is named as the sender: the chosen mail must carry that name, never the only mail that exists
+            if not any(_fold(tok) in _fold(catalog["mails"][args["mail_id"]]) for tok in sender.split()):
+                trace["object_unsupported_by_words"] = args["mail_id"]
+                return Answer("abstained", f"Ich finde keine E-Mail von {sender}. " + ("Meinen Sie eine davon? " + "; ".join(list(catalog["mails"].values())[:3]) if len(catalog["mails"]) > 1 else "Im Postfach liegt nur: " + "; ".join(catalog["mails"].values())), trace=trace, completion_tokens=used)
         if tool in ("mail_summary", "mail_draft") and route_override is None and not any(h["route"].get("mail_id") for h in self.history):  # the FIRST mail of a conversation: the model's choice must be supported by the person's words (sender or subject) when several mails exist; otherwise it is a guess and the person is asked
             chosen, options = args.get("mail_id"), catalog.get("mails", {})
             if chosen in options and len(options) >= 2 and _overlap(_tokens(" ".join(self.user_turns[-4:]) or utterance), _tokens(options[chosen])) == 0:  # the words of the last turns count: "was will er?" after a talk about Herrn Brückner

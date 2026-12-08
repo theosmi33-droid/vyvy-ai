@@ -597,6 +597,25 @@ _OTHER_PERSON = [
 ]
 
 
+_PERSON_VERB = re.compile(r"\b(?i:hat|hatte|hätte|macht|hast\s+du)\s+(?:(?i:herrn?|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})(?![\wäöüß])(?!\s+(?:GmbH|KG|AG|OHG|UG|e\.\s?V\.|&|und\s+Söhne|Bau|Technik))")
+_PERSONAL_WORD = re.compile(r"(?i)\b(?:termin\w*|kalender|aufgabe\w*|stunden|zeit|postfach|überfällig\w*|verfügbar|frei)\b")
+
+
+_SENDER_NAME = [re.compile(r"\b(?i:(?:e-?)?mails?|nachricht|post)\s+(?i:von|des|der)\s+(?:(?i:herrn?|frau|hr\.?|fr\.?|kd\.?|dr\.?|prof\.?)\s+)?([A-ZÄÖÜ][\wäöüß-]+(?:\s+[A-ZÄÖÜ][\wäöüß-]+)?)"),
+                re.compile(r"\b(?i:schreibt|schrieb|will|wollte|möchte)\s+(?:(?i:mir|uns)\s+)?(?:(?i:herrn?|frau|hr\.?|fr\.?|kd\.?|dr\.?|prof\.?)\s+)?([A-ZÄÖÜ][\wäöüß-]+(?:\s+[A-ZÄÖÜ][\wäöüß-]+)?)")]
+_NOT_SENDER = {"mir", "uns", "er", "sie", "es", "der", "die", "das", "ich", "wer", "was", "kunde", "kunden", "kundin", "absender", "chef", "chefin", "lieferant", "lieferanten"}
+
+
+def named_sender(utterance: str) -> str | None:
+    """A person named as the sender of a mail ("die Mail von Thomas Hoffmann", "Was schreibt mir Birgit Fischer?"): the name, or None. Role words (Kunde, Chef) and pronouns are no names."""
+    for rx in _SENDER_NAME:
+        for m in rx.finditer(utterance):
+            toks = [t for t in m.group(1).split() if t.lower() not in _NOT_SENDER and t.lower() not in _NOT_A_NAME]
+            if toks:
+                return " ".join(toks)
+    return None
+
+
 _PERSONAL_THINGS = ["kalender", "termine", "aufgaben", "stunden", "postfach"]
 _THING_OF_PERSON = re.compile(r"\b([A-Za-zÄÖÜäöüß]{5,10})\s+(?i:von|bei|für)\s+(?:(?i:herrn?|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})")
 
@@ -611,6 +630,10 @@ def other_person(utterance: str, own_names: set[str]) -> str | None:
             name = m.group(1)
             if name.lower() not in own and name.lower() not in _NOT_A_NAME:
                 return name
+    if _PERSONAL_WORD.search(utterance):  # "Welche Termine hat Peter morgen?", "Wann hat Peter Zeit?": the person is the subject of the verb
+        for m in _PERSON_VERB.finditer(utterance):
+            if m.group(1).lower() not in own and m.group(1).lower() not in _NOT_A_NAME:
+                return m.group(1)
     for m in _THING_OF_PERSON.finditer(utterance):  # a typo in the thing ("Aufgaebn von Peter") is still the thing
         thing, name = m.group(1).lower(), m.group(2)
         if thing not in _PERSONAL_THINGS and difflib.get_close_matches(thing, _PERSONAL_THINGS, n=1, cutoff=0.8) and name.lower() not in own and name.lower() not in _NOT_A_NAME:
