@@ -1,6 +1,7 @@
 """Historischer Import des Scouts: Seiten, Cursor, Haushalt, Wiederaufnahme, Rate-Limit, schlanke Ablage, Abdeckung. Mit einem erfundenen Client, ohne Netz."""
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -34,17 +35,20 @@ class Fake:
             return 200, {}, [{"tag_name": "v1", "name": "v1", "published_at": "2020-03-01T00:00:00Z", "body": "Breaking change: x", "html_url": "u"}]
         if "/security-advisories" in path:
             return 404, {}, None
-        if "per_page=1&" in path or path.endswith("per_page=1"):
-            return 200, {"link": f'<https://api.github.com/x?page={len(self.items)}&per_page=1>; rel="last"', "etag": 'W/"1"'}, self.items[:1]
-        page = int(path.split("&page=")[1])
-        return 200, {}, self.items[(page - 1) * 100:page * 100]
+        if path.startswith("search/issues"):
+            return 200, {}, {"total_count": len(self.items) if "type:issue" in path else 0}
+        m = re.search(r"after=c(\d+)", path)
+        page = int(m.group(1)) if m else 0  # cursor c<n> = the n-th page after the first
+        chunk = self.items[page * 100:(page + 1) * 100]
+        more = (page + 1) * 100 < len(self.items)
+        return 200, ({"link": f'<https://api.github.com/x?after=c{page + 1}&page={page + 2}>; rel="next"'} if more else {}), chunk
 
 
 def test_the_import_pages_through_everything_keeps_only_relevant_items_lean_and_counts_the_rest(tmp_path):
     state, gh = {}, Fake(250)
     rep = us.backfill(SOURCES, state, gh, max_requests=50, store=tmp_path)
     s = state["history"]["o/r"]["issues"]
-    assert s["done"] and s["seen"] == 250 and s["total"] == 250 and s["next_page"] == 4 and rep["stopped"] is None
+    assert s["done"] and s["seen"] == 250 and s["total"] == 250 and s["next_page"] == 4 and rep["stopped"] is None and s["mode"] == "cursor"
     rows = [json.loads(line) for line in (tmp_path / "o__r.jsonl").read_text(encoding="utf-8").splitlines()]
     issues = [r for r in rows if r["kind"] in ("issue", "pr")]
     assert 0 < len(issues) < 250 and all(r["why"] for r in issues)
@@ -55,7 +59,7 @@ def test_the_import_pages_through_everything_keeps_only_relevant_items_lean_and_
 def test_the_budget_stops_the_import_and_the_next_run_continues_at_the_cursor_without_duplicates(tmp_path):
     state, gh = {}, Fake(250)
     r1 = us.backfill(SOURCES, state, gh, max_requests=3, store=tmp_path)
-    assert r1["stopped"] == "request budget used" and not state["history"]["o/r"]["issues"]["done"] and state["history"]["o/r"]["issues"]["next_page"] == 3
+    assert r1["stopped"] == "request budget used" and not state["history"]["o/r"]["issues"]["done"] and state["history"]["o/r"]["issues"]["after"]
     us.backfill(SOURCES, state, gh, max_requests=50, store=tmp_path)
     ids = [json.loads(line)["id"] for line in (tmp_path / "o__r.jsonl").read_text(encoding="utf-8").splitlines()]
     assert len(ids) == len(set(ids)) and state["history"]["o/r"]["issues"]["seen"] == 250
@@ -72,10 +76,10 @@ def test_a_rate_limit_sets_a_backoff_and_nothing_is_marked_complete(tmp_path):
 def test_a_failed_page_is_recorded_and_retried_not_skipped(tmp_path):
     state, gh = {}, Fake(250)
     orig = gh.get
-    gh.get = lambda path, etag=None: (500, {}, None) if "&page=2" in path and "/issues" in path else orig(path, etag)
+    gh.get = lambda path, etag=None: (500, {}, None) if "after=c1" in path and "/issues" in path else orig(path, etag)
     us.backfill(SOURCES, state, gh, max_requests=50, store=tmp_path)
     s = state["history"]["o/r"]["issues"]
-    assert not s["done"] and s["next_page"] == 2 and any("page 2 status 500" in e for e in s["errors"])
+    assert not s["done"] and s["next_page"] == 2 and any("page 2 status 500" in e for e in s["errors"]) and s["after"] == "c1"
 
 
 def test_the_coverage_never_claims_more_than_the_cursors_prove(tmp_path):
@@ -83,7 +87,7 @@ def test_the_coverage_never_claims_more_than_the_cursors_prove(tmp_path):
     us.backfill(SOURCES, state, gh, max_requests=3, store=tmp_path)
     cov = us.coverage(SOURCES, state, {"classes": [{"sources": [{"project": "o/r"}]}]})
     row = {r["repo"]: r for r in cov["repos"]}
-    assert row["o/r"]["done"] is False and 0 < row["o/r"]["captured_share"] < 1 and row["o/r"]["kb_references"] == 1 and "Seiten ab" in row["o/r"]["not_captured"]
+    assert row["o/r"]["done"] is False and 0 < row["o/r"]["captured_share"] < 1 and row["o/r"]["kb_references"] == 1 and "Cursor" in row["o/r"]["not_captured"]
     assert row["o/ext"]["not_captured"].startswith("Tracker außerhalb") and cov["summary"]["complete"] == 0
     assert "nein" in us.coverage_markdown(cov)
 
@@ -96,3 +100,21 @@ def test_keys_tokens_private_keys_and_mail_addresses_of_foreign_texts_are_never_
     out = us.lean(item, ["label"])
     blob = json.dumps(out, ensure_ascii=False)
     assert all(f.split("\n")[0][:12] not in blob for f in fake) and "ganz normaler Satz" in blob and "[entfernt]" in blob
+
+
+def test_only_strong_failure_words_keep_an_item_and_the_compaction_applies_the_rule_to_what_is_stored(tmp_path):
+    src = {"repo": "o/r", "focus": ["cache"]}
+    assert not us.relevance({"labels": [], "title": "Error when installing, slow startup", "body": "cache error memory"}, src)
+    assert us.relevance({"labels": [], "title": "Crash in cache", "body": ""}, src) and us.relevance({"labels": ["bug"], "title": "x", "body": ""}, src)
+    f = tmp_path / "o__r.jsonl"
+    rows = [{"id": "o/r#1", "repo": "o/r", "kind": "issue", "title": "Error when installing", "labels": [], "excerpt": "memory"}, {"id": "o/r#2", "repo": "o/r", "kind": "issue", "title": "Segfault on start", "labels": [], "excerpt": ""},
+            {"id": "o/r@v1", "repo": "o/r", "kind": "release", "title": "v1", "labels": [], "excerpt": ""}]
+    f.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    assert us.compact(tmp_path, {"sources": [src]}) == {"kept": 2, "removed": 1}
+    assert [json.loads(line)["id"] for line in f.read_text(encoding="utf-8").splitlines()] == ["o/r#2", "o/r@v1"]
+
+
+def test_a_line_separator_character_inside_a_title_does_not_break_the_stored_lines(tmp_path):
+    f = tmp_path / "o__r.jsonl"
+    f.write_text(json.dumps({"id": "o/r#1", "repo": "o/r", "kind": "issue", "title": "Absturz\u2028bei Start", "labels": ["bug"], "excerpt": ""}, ensure_ascii=False) + "\n", encoding="utf-8")
+    assert us.compact(tmp_path, {"sources": [{"repo": "o/r"}]}) == {"kept": 1, "removed": 0}

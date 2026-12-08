@@ -103,7 +103,7 @@ def load_json(path: Path, default):
 def append_findings(path: Path, items: list[dict]) -> int:
     seen = set()
     if path.exists():
-        for line in path.read_text(encoding="utf-8").splitlines():
+        for line in path.read_text(encoding="utf-8").split("\n"):
             if line.strip():
                 r = json.loads(line)
                 seen.add((r["id"], r["updated_at"]))
@@ -194,9 +194,9 @@ def scout(sources: dict, state: dict, gh, *, force: bool = False, only: str | No
 
 
 HISTORY = UP / "history"
-FAILURE_WORDS = re.compile(r"(?i)\b(?:crash\w*|segfault\w*|regress\w*|wrong|incorrect\w*|missing|hang\w*|freez\w*|leak\w*|overflow\w*|corrupt\w*|truncat\w*|hallucinat\w*|duplicat\w*|ignor\w*|silent\w*|race|deadlock\w*|data\s+loss|security|injection|cve-\d+|vulnerab\w*|exploit\w*|oom|out\s+of\s+memory|garbage|nan|infinite|broken|fails?|failure|error|breaking|slow\w*|perf\w*|memory)\b")
+FAILURE_WORDS = re.compile(r"(?i)\b(?:crash\w*|segfault\w*|regress\w*|wrong|incorrect\w*|hang\w*|freez\w*|leak\w*|overflow\w*|corrupt\w*|truncat\w*|hallucinat\w*|duplicat\w*|silent\w*|race\s+condition|deadlock\w*|data\s+loss|security|injection|cve-\d+|vulnerab\w*|exploit\w*|oom|out\s+of\s+memory|garbage|infinite|breaking)\b")  # strong words only: error, fail, memory, slow and perf are in a third of all titles
 BUG_LABELS = {"bug", "regression", "crash", "security", "performance", "memory", "critical", "high priority", "data loss", "type: bug", "kind/bug", "bug report"}
-EXCERPT = 700
+EXCERPT = 300
 
 
 def link_last_page(headers: dict) -> int | None:
@@ -285,24 +285,35 @@ def backfill(sources: dict, state: dict, gh, *, max_requests: int = 400, reserve
             continue
         h = hist.setdefault(repo, {})
         f = store / (repo.replace("/", "__") + ".jsonl")
-        known = {json.loads(line)["id"] for line in f.read_text(encoding="utf-8").splitlines() if line.strip()} if f.exists() else set()
-        # 1. issues and pull requests, oldest first, page by page
-        s = h.setdefault("issues", {"next_page": 1, "done": False, "seen": 0, "kept": 0, "oldest": None, "newest": None, "total": None, "errors": [], "etag_probe": None})
-        if s["total"] is None or not s["done"]:
+        known = {json.loads(line)["id"] for line in f.read_text(encoding="utf-8").split("\n") if line.strip()} if f.exists() else set()
+        # 1. issues and pull requests, oldest first, with the cursor of the Link header (the page number is capped at about 10,000 results by the host: HTTP 422)
+        s = h.setdefault("issues", {})
+        if s.get("mode") != "cursor" and s.get("done"):  # a repository that was read to the end by the page-number version stays complete
+            s["mode"] = "cursor"
+            s.setdefault("after", None)
+            s.setdefault("total", None)
+        if s.get("mode") != "cursor":  # an unfinished state of the page-number version: restart, the ids already stored are not stored twice
+            s.clear()
+            s.update({"mode": "cursor", "after": None, "next_page": 1, "done": False, "seen": 0, "kept": 0, "oldest": None, "newest": None, "total": None, "errors": []})
+        if s["total"] is None:
             if not budget_left():
                 return report
-            status, headers, data = get(f"repos/{repo}/issues?state=all&per_page=1", s.get("etag_probe"))
-            if report["stopped"]:
-                return report
-            if status == 200:
-                s["total"] = link_last_page(headers) or (len(data) if isinstance(data, list) else 0)
-                s["etag_probe"] = headers.get("etag")
-            elif status not in (304,):
-                s["errors"] = (s["errors"] + [f"probe status {status}"])[-5:]
+            counts = 0
+            for kind in ("issue", "pr"):
+                status, headers, data = get(f"search/issues?q=repo:{repo}+type:{kind}&per_page=1")
+                if report["stopped"] and report["stopped"].startswith("rate limited"):
+                    return report
+                if status == 200 and isinstance(data, dict) and isinstance(data.get("total_count"), int):
+                    counts += data["total_count"]
+                else:
+                    counts = None
+                    s["errors"] = (s["errors"] + [f"count {kind} status {status}"])[-5:]
+                    break
+            s["total"] = counts
         while not s["done"]:
             if not budget_left():
                 return report
-            status, headers, data = get(f"repos/{repo}/issues?state=all&sort=created&direction=asc&per_page=100&page={s['next_page']}")
+            status, headers, data = get(f"repos/{repo}/issues?state=all&sort=created&direction=asc&per_page=100" + (f"&after={s['after']}" if s["after"] else ""))
             if report["stopped"] and report["stopped"].startswith("rate limited"):
                 return report
             if status != 200 or not isinstance(data, list):
@@ -329,7 +340,10 @@ def backfill(sources: dict, state: dict, gh, *, max_requests: int = 400, reserve
                     for r in fresh:
                         fh.write(json.dumps(r, ensure_ascii=False) + "\n")
             s["next_page"] += 1
-            if len(data) < 100:
+            nxt = re.search(r'[?&]after=([^&>]+)[^>]*>;\s*rel="next"', headers.get("link", ""))
+            if nxt and data:
+                s["after"] = nxt.group(1)
+            else:
                 s["done"] = True
         # 2. releases (all)
         r = h.setdefault("releases", {"next_page": 1, "done": False, "seen": 0, "errors": []})
@@ -381,6 +395,23 @@ def backfill(sources: dict, state: dict, gh, *, max_requests: int = 400, reserve
     return report
 
 
+def compact(directory: Path = HISTORY, sources: dict | None = None) -> dict:
+    """Applies the current relevance rule to what is stored: a record whose title and excerpt no longer qualify is removed (the first import was too generous). Releases and advisories stay."""
+    focus = {s["repo"]: s for s in (sources or {"sources": []})["sources"]}
+    removed = kept = 0
+    for f in sorted(directory.glob("*.jsonl")):
+        rows = [json.loads(line) for line in f.read_text(encoding="utf-8").split("\n") if line.strip()]
+        keep = []
+        for r in rows:
+            if r.get("kind") in ("release", "advisory") or relevance({"labels": r.get("labels", []), "title": r.get("title", ""), "body": r.get("excerpt", "")}, focus.get(r.get("repo"), {})):
+                r = {**r, "excerpt": (r.get("excerpt") or "")[:EXCERPT if r.get("kind") != "release" else 400]}
+                keep.append(r)
+        removed += len(rows) - len(keep)
+        kept += len(keep)
+        f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in keep), encoding="utf-8")
+    return {"kept": kept, "removed": removed}
+
+
 def coverage(sources: dict, state: dict, kb: dict | None = None) -> dict:
     """What the cursors prove, per repository. Never more: `captured_share` is seen / total from the probe; a repository without a probe has no share."""
     rows = []
@@ -394,10 +425,10 @@ def coverage(sources: dict, state: dict, kb: dict | None = None) -> dict:
         i = h.get("issues") or {}
         total = i.get("total")
         rows.append({"repo": repo, "license": src.get("license"), "tracker": src.get("tracker", "github"), "status": src.get("status", "active"), "total_issues_and_prs": total, "seen": i.get("seen", 0), "kept_relevant": i.get("kept", 0),
-                     "captured_share": round(i["seen"] / total, 3) if total and i.get("seen") is not None else None, "period": [i.get("oldest"), i.get("newest")], "next_page": i.get("next_page"), "done": bool(i.get("done")),
+                     "captured_share": round(min(i["seen"] / total, 1.0), 3) if total and i.get("seen") is not None else None, "period": [i.get("oldest"), i.get("newest")], "next_page": i.get("next_page"), "done": bool(i.get("done")),
                      "releases_seen": (h.get("releases") or {}).get("seen", 0), "releases_done": bool((h.get("releases") or {}).get("done")), "advisories_seen": (h.get("advisories") or {}).get("seen", 0),
                      "advisories_status": (h.get("advisories") or {}).get("status"), "errors": (i.get("errors") or []) + ((h.get("releases") or {}).get("errors") or []), "last_update": h.get("updated_at"),
-                     "kb_references": kb_refs.get(repo, 0), "not_captured": (None if i.get("done") else (f"Seiten ab {i.get('next_page', 1)}" if h else "noch nicht begonnen")) if src.get("tracker", "github") == "github" else f"Tracker außerhalb von GitHub: {src['tracker']}"})
+                     "kb_references": kb_refs.get(repo, 0), "not_captured": (None if i.get("done") else (f"ab Seite {i.get('next_page', 1)} (Cursor)" if h else "noch nicht begonnen")) if src.get("tracker", "github") == "github" else f"Tracker außerhalb von GitHub: {src['tracker']}"})
     cap = [r for r in rows if r["tracker"] == "github" and r["status"] != "parked"]
     return {"generated_at": iso(now()), "repos": rows, "summary": {"repos": len(rows), "github_repos": len(cap), "complete": sum(1 for r in cap if r["done"]), "started": sum(1 for r in cap if r["seen"]), "not_started": sum(1 for r in cap if not r["seen"]),
                                                                        "external_trackers": sum(1 for r in rows if r["tracker"] != "github"), "kept_relevant_total": sum(r["kept_relevant"] for r in rows)}}
@@ -425,6 +456,7 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--max-requests", type=int, default=400)
     b.add_argument("--only")
     sub.add_parser("coverage")
+    sub.add_parser("compact")
     ns = p.parse_args(argv)
     sources = load_json(UP / "sources.json", None)
     state = load_json(UP / "state.json", {"schema": 1})
@@ -434,6 +466,9 @@ def main(argv: list[str] | None = None) -> int:
         state["last_backfill_at"] = iso(now())
         (UP / "state.json").write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
         print(json.dumps({**rep, "api_calls": gh.calls, "rate_remaining": gh.remaining}, ensure_ascii=False))
+        return 0
+    if ns.cmd == "compact":
+        print(json.dumps(compact(HISTORY, sources)))
         return 0
     if ns.cmd == "coverage":
         cov = coverage(sources, state, load_json(UP / "failure_kb.json", {}))
