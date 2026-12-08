@@ -160,13 +160,17 @@ def evaluate_dir(directory: Path, families: dict[str, str] | None = None) -> lis
         suite = name.split("-", 1)[0]
         meta_file = next(iter(sorted(f.parent.glob("run-meta-*.json"))), None)
         run = {"suite": suite, "file": name.split("-", 1)[-1]}
+        vm = re.search(r"\.gguf\.([A-Za-z0-9_]{1,12})$", name)
+        variant = vm.group(1) if vm else ""  # a run with several variants on one machine (ab_run.py): the variant is part of the name
         if meta_file and not meta_file.is_symlink() and meta_file.stat().st_size < 100_000:
             try:
                 loaded = json.loads(meta_file.read_text(encoding="utf-8"))
                 if isinstance(loaded, dict):
-                    run = {k: (v if isinstance(v, bool) else clean(v, 120)) for k, v in loaded.items() if k in ("file", "suite", "seed", "server_flags", "parts", "context", "shard", "commit", "run_id", "run_attempt", "ref")}
+                    run = {k: (v if isinstance(v, bool) else clean(v, 120)) for k, v in loaded.items() if k in ("variant", "file", "suite", "seed", "server_flags", "parts", "context", "shard", "commit", "run_id", "run_attempt", "ref")}
             except ValueError:
                 pass
+        if variant:
+            run["variant"] = variant
         try:
             doc = json.loads(f.read_text(encoding="utf-8"))
         except ValueError as e:
@@ -199,7 +203,7 @@ def collect(run_ids: list[str], out_dir: Path) -> list[Path]:
             for r in evaluate_dir(Path(tmp), families):
                 r["run"].setdefault("commit", info.get("head_sha", ""))
                 r["run"].setdefault("run_id", rid)
-                target = out_dir / f"{safe_name(rid)}_{safe_name(r['run'].get('suite'))}_{safe_name(str(r['run'].get('file', '')).split('-imatrix')[0])}.json"
+                target = out_dir / f"{safe_name(rid)}_{safe_name(r['run'].get('suite'))}_{safe_name(str(r['run'].get('file', '')).split('-imatrix')[0])}{('_' + safe_name(r['run']['variant'])) if r['run'].get('variant') else ''}.json"
                 target.write_text(json.dumps(r, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
                 (target.with_suffix(".md")).write_text(tickets(r["summary"], r["run"]) if r["summary"] else "Keine auswertbare Ergebnisdatei.\n", encoding="utf-8")
                 written.append(target)
