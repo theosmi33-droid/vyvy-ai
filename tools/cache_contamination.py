@@ -68,6 +68,7 @@ def wave(port: int, w: int, parallel: int, erase: bool) -> dict:
 
 
 def run_variant(server: str, model: str, port: int, name: str, flags: list[str], waves: int) -> dict:
+    Path("slots").mkdir(mode=0o700, exist_ok=True)  # the server refuses to start when the directory of --slot-save-path does not exist
     cmd = [server, "-m", model, "-c", "8192", "-t", "4", "--no-warmup", "--jinja", "--host", "127.0.0.1", "--port", str(port), *flags]
     with open(f"server-contamination-{name}.log", "wb") as lf:
         proc = subprocess.Popen(cmd, stdout=lf, stderr=subprocess.STDOUT)

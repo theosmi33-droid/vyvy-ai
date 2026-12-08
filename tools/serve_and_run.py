@@ -92,6 +92,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--route-port", type=int, default=8083)
     p.add_argument("--telemetry-out", default="", help="a JSON file: load time of each server, the server's own counters during the command (--metrics is added to the server), peak and final memory")
     a = p.parse_args(opts)
+    for i, arg in enumerate(server_args[:-1]):  # the runtime refuses to start when the directory of --slot-save-path does not exist ("not a directory"): created private here (the product's installer does the same)
+        if arg == "--slot-save-path":
+            os.makedirs(server_args[i + 1], mode=0o700, exist_ok=True)
     if a.telemetry_out and "--metrics" not in server_args:
         server_args = [*server_args, "--metrics"]
     import shlex

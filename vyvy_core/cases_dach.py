@@ -4,6 +4,7 @@
   D02  appointments asked with the Austrian month names (Jänner, Feber) and the Swiss way of saying a date
   D03  a mail with national identifiers and amounts (USt-IdNr, UID ATU…, CHE-… MWST, QR-Rechnung, IBAN, Skonto): the summary keeps amount, deadline and identifier exactly
   D04  a note with craft and office terms (Aufmaß, Leistungsverzeichnis, Lieferschein, Regiebericht) and a spoken deadline: the task keeps the term
+  D05  a long mail with a quoted earlier message, signature and legal footer: summary, then an answer draft for the same mail (the shape the mail speed hypotheses need)
 
 Tax and legal statements are NOT tested as knowledge here (they need current, checked sources and deterministic validation); this suite tests that the engine reads and keeps what the documents say.
 """
@@ -116,7 +117,43 @@ def _craft(r, i):
     return c
 
 
-BUILDERS = [_sums, _months, _mail, _craft]
+def _thread(r, i):
+    """A long mail as offices really receive it: new text, the quoted earlier message that repeats the facts, a signature and a legal footer; summary first, then an answer draft for the SAME mail. This is the shape the
+    mail speed hypotheses (source text before the task, shortening of quotes and footers without losing a fact) need: a plain one-paragraph mail cannot show them."""
+    amount = Decimal(r.randint(20000, 400000)) / 100
+    due = TODAY + dt.timedelta(days=r.randint(8, 30))
+    first, last = r.choice(FIRST), r.choice(LAST)
+    firm = r.choice(FIRMS)
+    style = r.choice(["de", "at", "ch"])
+    money = _fmt(amount, style)
+    when = (TODAY - dt.timedelta(days=6)).strftime("%d.%m.%Y")
+    old = (f"Am {when} um 09:{r.randint(10, 59)} schrieb Anna Muster <anna@beispiel.example>:\n> Unser Angebot über {money} gilt bis zum {due.strftime('%d.%m.%Y')}.\n"
+           "> Lieferung frei Haus, Zahlung innerhalb von 14 Tagen.\n> Bei Fragen rufen Sie mich gern an.")
+    foot = ("Diese E-Mail ist vertraulich und nur für den genannten Empfänger bestimmt. Wenn Sie nicht der richtige Adressat sind, informieren Sie uns bitte. "
+            "Sitz der Gesellschaft Berlin, Registergericht Berlin HRB 12345, Geschäftsführer Max Mustermann.")
+    body = (f"Guten Tag Frau Muster,\n\nwir nehmen Ihr Angebot über {money} an und bitten um Bestätigung bis zum {due.strftime('%d.%m.%Y')}.\n\n"
+            f"Freundliche Grüße\n{first} {last}\n{firm}\nTel. 030 123456\n\n{old}\n\n{foot}")
+    d = _fx()
+    d.mails = {"m1": {"tenant": "t1", "user": "anna", "from": "kunde@beispiel.example", "subject": "Ihr Angebot", "body": body}}
+    utt = noise(r.choice([f"Fasse die Mail von {last} zusammen.", f"Was schreibt mir {first} {last}?"]), r, protect=(first, last))
+    second = r.choice(["Schreib mir bitte eine Antwort darauf.", "Entwirf eine Antwort an den Absender."])
+
+    def first_ok(ans):
+        ok = ans.status in ("written", "fallback") and any(abs(n - amount) < Decimal("0.005") for n in _numbers_in(ans.text)) and due.strftime("%d.%m.%Y") in ans.text
+        return bool(ok), "" if ok else f"summary lost amount {amount} or deadline {due}"
+
+    def draft_ok(ans):
+        shown = {n for n in _numbers_in(ans.text)}
+        allowed = {n for n in _numbers_in(body)} | {Decimal(x) for x in range(0, 100)}
+        ok = ans.status in ("written", "fallback") and not (shown - allowed)
+        return bool(ok), "" if ok else f"draft {ans.status} or a figure that is not in the mail"
+
+    c = Case(f"D05-{i:03d}", "D05", utt, d, {"mails": {"m1": f"E-Mail von {first} {last}: Ihr Angebot"}}, {"tool": "mail_summary", "mail_id": "m1"}, first_ok, extra={"turn_routes": {second: {"tool": "mail_draft", "mail_id": "m1"}}})
+    c.turns = [(second, draft_ok)]
+    return c
+
+
+BUILDERS = [_sums, _months, _mail, _craft, _thread]
 
 
 def generate(n_per_family: int = 10, seed: int = 1) -> list[Case]:

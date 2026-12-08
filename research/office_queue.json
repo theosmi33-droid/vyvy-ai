@@ -365,6 +365,38 @@
    "note": "DACH-Entwicklungssuite (40 synthetische Fälle: Zahlenformate DE/AT/CH, Jänner/Feber, nationale Kennungen, Handwerksbegriffe) mit dem Referenzmodell; Entwicklungsdaten"
   },
   {
+   "id": "p006-datafirst-ab-dach-q6k",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "dach",
+    "cases_seed": "1",
+    "repeat": "1",
+    "ab": "datafirst",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "Neumessung auf der DACH-Suite mit langen Mailketten (Zitat, Fußzeile, Signatur; Zusammenfassung und Antwortentwurf derselben Mail, Familie D05): die Messung auf der Clean-Suite (Läufe 48071262351, 48071273619) war nicht aussagekräftig, weil ihre Mails weder Zitate noch Fußzeilen haben und keine Mail zweimal gelesen wird"
+  },
+  {
+   "id": "p006-mailtrim-ab-dach-q6k",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "dach",
+    "cases_seed": "1",
+    "repeat": "1",
+    "ab": "mailtrim",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "Neumessung auf der DACH-Suite mit langen Mailketten (Zitat, Fußzeile, Signatur; Zusammenfassung und Antwortentwurf derselben Mail, Familie D05): die Messung auf der Clean-Suite (Läufe 48071262351, 48071273619) war nicht aussagekräftig, weil ihre Mails weder Zitate noch Fußzeilen haben und keine Mail zweimal gelesen wird"
+  },
+  {
    "id": "p004-lab-q6k-00of16",
    "workflow": "quant-office.yml",
    "inputs": {

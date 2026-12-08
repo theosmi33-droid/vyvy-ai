@@ -49,12 +49,12 @@ def test_austrian_month_names_and_the_numeric_column_check():
     assert T._NUMBERISH.fullmatch("CHF 1'234.50") and T._NUMBERISH.fullmatch("€ 1.234,56") and not T._NUMBERISH.fullmatch("Müller GmbH")
 
 
-def test_the_dach_suite_is_deterministic_has_forty_cases_and_a_perfect_router_passes_it():
+def test_the_dach_suite_is_deterministic_has_fifty_cases_and_a_perfect_router_passes_it():
     from test_vyvy_cases import perfect_router
     from vyvy_core import cases, cases_dach
 
     a, b = cases_dach.generate(10, 1), cases_dach.generate(10, 1)
-    assert len(a) == 40 and [c.utterance for c in a] == [c.utterance for c in b] and {c.task for c in a} == {"D01", "D02", "D03", "D04"}
+    assert len(a) == 50 and [c.utterance for c in a] == [c.utterance for c in b] and {c.task for c in a} == {"D01", "D02", "D03", "D04", "D05"}
     res = cases.run(perfect_router(a), a)
     failed = {k: v[0]["turns"][0]["why"] for k, v in res.items() if not v[0]["ok"]}
     assert failed == {}, failed

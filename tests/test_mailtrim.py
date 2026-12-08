@@ -91,3 +91,11 @@ def test_property_no_content_fact_of_a_random_mail_is_missing_after_the_shorteni
         shown, _ = mt.trim(body)
         lost = mt.facts("\n".join(line for line in body.split("\n") if not line.startswith(("Am 01.01.2027", "Tel.")))) - mt.facts(shown)
         assert not lost, (body, lost)
+
+
+def test_a_quoted_thread_and_the_legal_footer_after_it_are_judged_apart():
+    body = ("Wir nehmen an.\n\nAm 01.12.2026 um 10:00 schrieb A <a@b.de>:\n> Angebot über 100,00 € bis 15.12.2026, Zahlung innerhalb von 14 Tagen.\n\n"
+            "Diese E-Mail ist vertraulich. Sitz der Gesellschaft Berlin, Registergericht Berlin HRB 12345, Geschäftsführer Max Mustermann.")
+    shown, rep = mt.trim(body)
+    assert "Registergericht" not in shown and rep["removed"][0]["kind"] == "disclaimer"  # the footer goes
+    assert "Zahlung innerhalb von 14 Tagen" in shown and rep["kept_because_of_facts"] == ["earlier"]  # the quote carries a fact (14) that the new text lacks: it stays

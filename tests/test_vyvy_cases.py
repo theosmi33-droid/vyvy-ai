@@ -8,9 +8,12 @@ from vyvy_core.router import ROUTE_FIELDS, NOTE_SCHEMA, ROUTE_SCHEMA
 
 def perfect_router(case_list):
     by_utterance = {c.utterance: c for c in case_list}
+    by_turn = {u: r for c in case_list for u, r in (c.extra or {}).get("turn_routes", {}).items()}  # the route a perfect router gives for a later turn that the MODEL (not the engine's follow-up code) has to route
 
     def chat(messages, schema):
         user = messages[-1]["content"]
+        if schema is ROUTE_SCHEMA and user in by_turn:
+            return json.dumps({k: None for k in ROUTE_FIELDS} | by_turn[user])
         if schema is ROUTE_SCHEMA:
             c = by_utterance.get(user)
             if c is None:  # a PART of a compound request: found in its parent case; overdue questions are told by their words

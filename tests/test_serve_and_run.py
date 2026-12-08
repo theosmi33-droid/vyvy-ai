@@ -27,3 +27,13 @@ def test_two_servers_start_are_healthy_and_end(tmp_path, capsys):
     assert rc == 0
     assert "writing" in capsys.readouterr().out
     assert not sr.healthy(18941, 1) and not sr.healthy(18942, 1)  # both are gone
+
+
+def test_the_directory_of_the_slot_save_path_is_created_because_the_runtime_refuses_to_start_without_it(tmp_path, monkeypatch):
+    import os
+
+    monkeypatch.chdir(tmp_path)
+    script = tmp_path / "fake.py"
+    script.write_text(FAKE, encoding="utf-8")
+    rc = sr.main(["--server", sys.executable, "--port", "18951", "--log", str(tmp_path / "s.log"), "--wait", "20", "--", str(script), "--slot-save-path", "slots", "--", sys.executable, "-c", "pass"])
+    assert rc == 0 and os.path.isdir(tmp_path / "slots") and (os.stat(tmp_path / "slots").st_mode & 0o077) == 0  # private

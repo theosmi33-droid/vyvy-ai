@@ -65,8 +65,16 @@ def _segments(body: str) -> list[tuple[str, str]]:
     while i < len(lines):
         line = lines[i]
         if _REPLY.match(line) or (_REPLY.match(line + "\n" + lines[i + 1] if i + 1 < len(lines) else line)):
-            segs.append(("earlier", lines[i:]))  # a reply header: everything below is the earlier thread
-            break
+            nxt = next((x for x in lines[i + 1:] if x.strip()), "")
+            if not nxt.lstrip().startswith(">"):
+                segs.append(("earlier", lines[i:]))  # a reply header without quote marks (forwarded or Outlook style): everything below is the earlier thread
+                break
+            add("earlier", line)  # a quoted thread: its lines carry the marks; what follows the quote (a legal footer, a signature) is judged on its own
+            i += 1
+            while i < len(lines) and (lines[i].lstrip().startswith(">") or not lines[i].strip()):
+                add("earlier", lines[i])
+                i += 1
+            continue
         if _SIG.match(line):
             segs.append(("signature", lines[i:]))
             break
