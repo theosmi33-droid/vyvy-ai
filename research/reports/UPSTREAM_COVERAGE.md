@@ -1,16 +1,16 @@
 # Upstream-Abdeckung
 
-Stand 2026-12-08T10:22:57Z. Zahlen kommen aus den Cursorn des Scouts: erfasst heißt gelesen und gezählt; „relevant“ heißt mit Auszug gespeichert. Nichts hier belegt Vollständigkeit außer der Spalte „fertig“.
+Stand 2026-12-08T10:40:37Z. Zahlen kommen aus den Cursorn des Scouts: erfasst heißt gelesen und gezählt; „relevant“ heißt mit Auszug gespeichert. Nichts hier belegt Vollständigkeit außer der Spalte „fertig“.
 
-Quellen: 57 (GitHub: 52, davon vollständig 9, begonnen 15, nicht begonnen 37; außerhalb von GitHub: 4).
+Quellen: 57 (GitHub: 52, davon vollständig 9, begonnen 14, nicht begonnen 38; außerhalb von GitHub: 4).
 
 | Quelle | Lizenz | Meldungen gesamt | erfasst | relevant | Zeitraum | fertig | Releases | Sicherheitsmeldungen | KB-Verweise | nicht erfasst / Fehler |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ggml-org/llama.cpp | MIT | 1 | 9900 | 3459 | 2023-03-10 bis 2025-02-22 | nein | 8541 | 13 (200) | 16 | Seiten ab 100; page 100 status 422 |
+| ggml-org/llama.cpp | MIT | 29699 | 0 | 0 | - | nein | 8541 | 13 (200) | 16 | ab Seite 1 (Cursor) |
 | ikawrakow/ik_llama.cpp | MIT | 1 | 2881 | 1167 | 2024-07-26 bis 2026-12-08 | ja | 1 | 0 (200) | 0 |  |
 | QwenLM/Qwen3.5 | Apache-2.0 | 1 | 114 | 60 | 2026-02-16 bis 2026-12-05 | ja | 0 | 0 (200) | 0 |  |
 | PrismML-Eng/llama.cpp | MIT | 1 | 519 | 227 | 2026-03-19 bis 2026-12-08 | ja | 50 | 0 (200) | 0 |  |
-| unslothai/unsloth | Apache-2.0 | 1 | 9900 | 3459 | 2023-12-01 bis 2026-09-03 | nein | 100 | 0 (200) | 0 | Seiten ab 100; page 100 status 422 |
+| unslothai/unsloth | Apache-2.0 | 1 | 9900 | 3459 | 2023-12-01 bis 2026-09-03 | nein | 100 | 0 (200) | 0 | ab Seite 100 (Cursor); page 100 status 422 |
 | microsoft/T-MAC | MIT | 1 | 99 | 35 | 2024-02-03 bis 2026-08-24 | ja | 1 | 0 (200) | 0 |  |
 | docling-project/docling | MIT | 1 | 5246 | 2831 | 2024-07-15 bis 2026-12-08 | ja | 248 | 43 (200) | 2 |  |
 | docling-project/docling.rs | MIT | 1 | 1344 | 493 | 2026-06-27 bis 2026-12-08 | ja | 523 | 0 (200) | 0 |  |
@@ -18,10 +18,10 @@ Quellen: 57 (GitHub: 52, davon vollständig 9, begonnen 15, nicht begonnen 37; a
 | searxng/searxng | AGPL-3.0 | 1 | 5726 | 1321 | 2021-04-12 bis 2026-12-08 | ja | 0 | 0 (200) | 0 |  |
 | guidance-ai/llguidance | MIT | 1 | 467 | 139 | 2024-07-26 bis 2026-12-08 | ja | 0 | 0 (200) | 0 |  |
 | niko1221/strata | unbekannt | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | noch nicht begonnen |
-| ollama/ollama | MIT | 1 | 9900 | 3893 | 2023-06-27 bis 2025-04-08 | nein | 280 | 0 (200) | 5 | Seiten ab 100; page 100 status 422 |
-| run-llama/llama_index | MIT | 1 | 9900 | 2765 | 2022-11-06 bis 2024-07-25 | nein | 435 | 0 (200) | 2 | Seiten ab 100; page 100 status 422 |
-| deepset-ai/haystack | Apache-2.0 | 1 | 9900 | 1924 | 2020-01-13 bis 2026-03-30 | nein | 256 | 1 (200) | 0 | Seiten ab 100; page 100 status 422 |
-| langchain-ai/langgraph | MIT | 1 | 5100 | 1231 | 2023-08-15 bis 2025-12-17 | nein | 0+ | 0 (-) | 0 | Seiten ab 52 |
+| ollama/ollama | MIT | 1 | 9900 | 3893 | 2023-06-27 bis 2025-04-08 | nein | 280 | 0 (200) | 5 | ab Seite 100 (Cursor); page 100 status 422 |
+| run-llama/llama_index | MIT | 1 | 9900 | 2765 | 2022-11-06 bis 2024-07-25 | nein | 435 | 0 (200) | 2 | ab Seite 100 (Cursor); page 100 status 422 |
+| deepset-ai/haystack | Apache-2.0 | 1 | 9900 | 1924 | 2020-01-13 bis 2026-03-30 | nein | 256 | 1 (200) | 0 | ab Seite 100 (Cursor); page 100 status 422 |
+| langchain-ai/langgraph | MIT | 1 | 5100 | 1231 | 2023-08-15 bis 2025-12-17 | nein | 0+ | 0 (-) | 0 | ab Seite 52 (Cursor) |
 | open-webui/open-webui | eigene Lizenz, nicht geprüft | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | noch nicht begonnen |
 | openvinotoolkit/openvino | Apache-2.0 | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | noch nicht begonnen |
 | openvinotoolkit/openvino.genai | Apache-2.0 | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | noch nicht begonnen |

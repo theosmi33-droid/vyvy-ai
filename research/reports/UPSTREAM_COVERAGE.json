@@ -1,31 +1,29 @@
 {
- "generated_at": "2026-12-08T10:22:57Z",
+ "generated_at": "2026-12-08T10:40:37Z",
  "repos": [
   {
    "repo": "ggml-org/llama.cpp",
    "license": "MIT",
    "tracker": "github",
    "status": "active",
-   "total_issues_and_prs": 1,
-   "seen": 9900,
-   "kept_relevant": 3459,
-   "captured_share": 9900.0,
+   "total_issues_and_prs": 29699,
+   "seen": 0,
+   "kept_relevant": 0,
+   "captured_share": 0.0,
    "period": [
-    "2023-03-10T21:33:07Z",
-    "2025-02-22T19:29:52Z"
+    null,
+    null
    ],
-   "next_page": 100,
+   "next_page": 1,
    "done": false,
    "releases_seen": 8541,
    "releases_done": true,
    "advisories_seen": 13,
    "advisories_status": 200,
-   "errors": [
-    "page 100 status 422"
-   ],
+   "errors": [],
    "last_update": "2026-12-08T10:10:23Z",
    "kb_references": 16,
-   "not_captured": "Seiten ab 100"
+   "not_captured": "ab Seite 1 (Cursor)"
   },
   {
    "repo": "ikawrakow/ik_llama.cpp",
@@ -35,7 +33,7 @@
    "total_issues_and_prs": 1,
    "seen": 2881,
    "kept_relevant": 1167,
-   "captured_share": 2881.0,
+   "captured_share": 1.0,
    "period": [
     "2024-07-26T07:39:00Z",
     "2026-12-08T10:05:51Z"
@@ -59,7 +57,7 @@
    "total_issues_and_prs": 1,
    "seen": 114,
    "kept_relevant": 60,
-   "captured_share": 114.0,
+   "captured_share": 1.0,
    "period": [
     "2026-02-16T05:24:07Z",
     "2026-12-05T17:49:12Z"
@@ -83,7 +81,7 @@
    "total_issues_and_prs": 1,
    "seen": 519,
    "kept_relevant": 227,
-   "captured_share": 519.0,
+   "captured_share": 1.0,
    "period": [
     "2026-03-19T03:51:45Z",
     "2026-12-08T05:48:36Z"
@@ -107,7 +105,7 @@
    "total_issues_and_prs": 1,
    "seen": 9900,
    "kept_relevant": 3459,
-   "captured_share": 9900.0,
+   "captured_share": 1.0,
    "period": [
     "2023-12-01T12:03:36Z",
     "2026-09-03T08:40:28Z"
@@ -123,7 +121,7 @@
    ],
    "last_update": "2026-12-08T10:13:05Z",
    "kb_references": 0,
-   "not_captured": "Seiten ab 100"
+   "not_captured": "ab Seite 100 (Cursor)"
   },
   {
    "repo": "microsoft/T-MAC",
@@ -133,7 +131,7 @@
    "total_issues_and_prs": 1,
    "seen": 99,
    "kept_relevant": 35,
-   "captured_share": 99.0,
+   "captured_share": 1.0,
    "period": [
     "2024-02-03T10:08:14Z",
     "2026-08-24T02:34:27Z"
@@ -157,7 +155,7 @@
    "total_issues_and_prs": 1,
    "seen": 5246,
    "kept_relevant": 2831,
-   "captured_share": 5246.0,
+   "captured_share": 1.0,
    "period": [
     "2024-07-15T10:20:29Z",
     "2026-12-08T09:33:02Z"
@@ -181,7 +179,7 @@
    "total_issues_and_prs": 1,
    "seen": 1344,
    "kept_relevant": 493,
-   "captured_share": 1344.0,
+   "captured_share": 1.0,
    "period": [
     "2026-06-27T19:14:27Z",
     "2026-12-08T09:43:54Z"
@@ -205,7 +203,7 @@
    "total_issues_and_prs": 1,
    "seen": 3622,
    "kept_relevant": 1031,
-   "captured_share": 3622.0,
+   "captured_share": 1.0,
    "period": [
     "2022-09-26T08:31:06Z",
     "2026-12-07T22:20:34Z"
@@ -229,7 +227,7 @@
    "total_issues_and_prs": 1,
    "seen": 5726,
    "kept_relevant": 1321,
-   "captured_share": 5726.0,
+   "captured_share": 1.0,
    "period": [
     "2021-04-12T15:31:26Z",
     "2026-12-08T05:14:57Z"
@@ -253,7 +251,7 @@
    "total_issues_and_prs": 1,
    "seen": 467,
    "kept_relevant": 139,
-   "captured_share": 467.0,
+   "captured_share": 1.0,
    "period": [
     "2024-07-26T00:18:36Z",
     "2026-12-08T03:58:43Z"
@@ -301,7 +299,7 @@
    "total_issues_and_prs": 1,
    "seen": 9900,
    "kept_relevant": 3893,
-   "captured_share": 9900.0,
+   "captured_share": 1.0,
    "period": [
     "2023-06-27T19:29:54Z",
     "2025-04-08T13:39:34Z"
@@ -317,7 +315,7 @@
    ],
    "last_update": "2026-12-08T10:18:10Z",
    "kb_references": 5,
-   "not_captured": "Seiten ab 100"
+   "not_captured": "ab Seite 100 (Cursor)"
   },
   {
    "repo": "run-llama/llama_index",
@@ -327,7 +325,7 @@
    "total_issues_and_prs": 1,
    "seen": 9900,
    "kept_relevant": 2765,
-   "captured_share": 9900.0,
+   "captured_share": 1.0,
    "period": [
     "2022-11-06T00:08:38Z",
     "2024-07-25T13:42:31Z"
@@ -343,7 +341,7 @@
    ],
    "last_update": "2026-12-08T10:20:02Z",
    "kb_references": 2,
-   "not_captured": "Seiten ab 100"
+   "not_captured": "ab Seite 100 (Cursor)"
   },
   {
    "repo": "deepset-ai/haystack",
@@ -353,7 +351,7 @@
    "total_issues_and_prs": 1,
    "seen": 9900,
    "kept_relevant": 1924,
-   "captured_share": 9900.0,
+   "captured_share": 1.0,
    "period": [
     "2020-01-13T17:54:47Z",
     "2026-03-30T18:23:47Z"
@@ -369,7 +367,7 @@
    ],
    "last_update": "2026-12-08T10:22:01Z",
    "kb_references": 0,
-   "not_captured": "Seiten ab 100"
+   "not_captured": "ab Seite 100 (Cursor)"
   },
   {
    "repo": "langchain-ai/langgraph",
@@ -379,7 +377,7 @@
    "total_issues_and_prs": 1,
    "seen": 5100,
    "kept_relevant": 1231,
-   "captured_share": 5100.0,
+   "captured_share": 1.0,
    "period": [
     "2023-08-15T20:29:01Z",
     "2025-12-17T20:46:12Z"
@@ -393,7 +391,7 @@
    "errors": [],
    "last_update": null,
    "kb_references": 0,
-   "not_captured": "Seiten ab 52"
+   "not_captured": "ab Seite 52 (Cursor)"
   },
   {
    "repo": "open-webui/open-webui",
@@ -1384,9 +1382,9 @@
   "repos": 57,
   "github_repos": 52,
   "complete": 9,
-  "started": 15,
-  "not_started": 37,
+  "started": 14,
+  "not_started": 38,
   "external_trackers": 4,
-  "kept_relevant_total": 24035
+  "kept_relevant_total": 20576
  }
 }
