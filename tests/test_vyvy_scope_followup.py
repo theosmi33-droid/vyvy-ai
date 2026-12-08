@@ -109,3 +109,9 @@ def test_a_note_that_is_only_a_hesitation_and_a_day_is_no_task():
     a = Assistant(Scripted(fn), fx, Policy({k: set(v) for k, v in cases.GRANTS.items()}, fx.owner_of), Ledger(), today=lambda: TODAY)
     ans = a.ask(cases.ANNA, "nee, lieber Freitag", CAT)
     assert ans.status == "abstained" and "Was genau" in ans.text, ans.text
+
+
+def test_a_continuation_fragment_is_asked_back_even_when_the_model_chose_none():
+    a = assistant(lambda u: {"tool": "none"})
+    ans = a.ask(cases.ANNA, "und übermorgen?", CAT)
+    assert ans.status == "abstained" and "Worauf" in ans.text

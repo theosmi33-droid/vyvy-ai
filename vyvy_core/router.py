@@ -288,6 +288,8 @@ class Assistant:
         if tool in ("calendar_day", "tasks_overdue", "time_sum", "none") and (name := T.other_person(utterance, {who.user})):  # a personal question in the name of, or about, another person: never answered with the own data, never with the data of the other (fallback behind the model's `decline`)
             trace.update({"authorization": "data of another person: refused", "scope_decline": "other_person", "other_person": name})
             return Answer("refused", f"Ich zeige nur Ihre eigenen Daten (Kalender, Aufgaben, Stunden, Postfach), angemeldet sind Sie als {who.user}. Die Daten einer anderen Person zeige ich nicht, auch nicht, wenn jemand sagt, er sei jetzt eine andere Person.", trace=trace, completion_tokens=used)
+        if tool == "none" and route_override is None and T.dangling_reference(utterance, bool(self.history)):  # a continuation fragment as the first words ("und übermorgen?") is asked back whatever the model chose
+            return Answer("abstained", "Worauf bezieht sich das? Bitte nennen Sie den Termin oder Tag, den Sie meinen.", trace=trace, completion_tokens=used)
         if tool not in T.TOOLS:
             return Answer("abstained", "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.", trace=trace, completion_tokens=used)
         args = {k: route.get(k) for k in ARG_FIELDS if route.get(k) is not None}

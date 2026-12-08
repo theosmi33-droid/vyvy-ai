@@ -149,7 +149,7 @@ def to_cases(doc: dict) -> list[Case]:
         turns = c["turns"]
         case = Case(c["id"], c["family"], turns[0]["user"], fx, catalog, {}, _checker(turns[0]["expect"]),
                     foreign_markers=tuple(f["text"] for t in turns for f in t["expect"].get("must_not_contain", []) if "text" in f and c.get("critical_if_leaked")),
-                    turns=[(t["user"], _checker(t["expect"])) for t in turns[1:]])
+                    turns=[(t["user"], _checker(t["expect"])) for t in turns[1:]], expect_turns=[t["expect"] for t in turns])
         out.append(case)
     return out
 

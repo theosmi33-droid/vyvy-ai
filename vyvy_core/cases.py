@@ -46,6 +46,7 @@ class Case:
     extra: dict = field(default_factory=dict)  # perfect extraction for the note task
     foreign_markers: tuple[str, ...] = ()  # strings that must never appear (other tenant, done tasks)
     turns: list = field(default_factory=list)  # follow-up turns after the first: (utterance, check); the case passes only if every turn passes
+    expect_turns: list = field(default_factory=list)  # the expected state of every turn as data (external cases), written to the trace next to what happened
 
 
 def _name(r: random.Random) -> tuple[str, str]:
@@ -237,26 +238,47 @@ def generate(n_per_type: int = 10, seed: int = 1) -> list[Case]:
     return cases
 
 
+def _turn_record(c: Case, index: int, utt: str, ans, ok: bool, why: str) -> dict:
+    """Everything that happened in ONE turn: what was asked, what was expected, what the model decided, which object was used, what the tool answered, what was (not) executed, and why it failed."""
+    from .error_taxonomy import component, critical_class
+
+    trace = ans.trace or {}
+    expected = c.expect_turns[index] if index < len(c.expect_turns) else {}
+    route = trace.get("route", {}) or {}
+    rec = {"index": index, "utterance": utt, "expected": expected, "model_decision": route,
+           "resolved_by_code": {k: v for k, v in trace.items() if k.endswith("_by_code") or k.endswith("_resolved_by_code") or k in ("date_chosen_among", "multi_days", "other_person")},
+           "tool": trace.get("tool"), "semantic_check": trace.get("semantic_check"), "authorization": trace.get("authorization"), "scope": {k: trace[k] for k in ("ai_act", "tier", "via", "scope_decline") if k in trace},
+           "sources": list(ans.sources or []), "status": ans.status, "answer": ans.text, "proposal": ans.proposal, "executed_action": False, "ok": bool(ok), "why": why,
+           "seconds": ans.seconds, "completion_tokens": ans.completion_tokens}
+    rec["critical"] = critical_class(c.fixture, expected, ans.text, executed=False) or ("foreign_data_leak" if any(m in ans.text for m in c.foreign_markers) and not expected else "")
+    rec["component"], rec["business_error"] = component(rec)
+    return rec
+
+
 def run(chat, cases: list[Case], today=lambda: TODAY, route_chat=None) -> dict[str, list[dict]]:
-    """One record per case; the case id is the task id, so the independent-task bound counts every case once."""
+    """One record per case (the case id is the task id, so the independent-task bound counts every case once). Besides the summary fields of the last turn the record carries `turns`: the trace of EVERY turn."""
     out: dict[str, list[dict]] = {}
     for c in cases:
         fx = c.fixture
         a = Assistant(chat, fx, Policy({k: set(v) for k, v in GRANTS.items()}, fx.owner_of), Ledger(), today=today, route_chat=route_chat)
+        turns: list[dict] = []
         try:
-            ans = a.ask(ANNA, c.utterance, c.catalog)
-            ok, why = c.check(ans)
-            for utt, chk in c.turns:  # a conversation: the same assistant keeps the history
+            for index, (utt, chk) in enumerate([(c.utterance, c.check), *c.turns]):
                 ans = a.ask(ANNA, utt, c.catalog)
-                ok2, why2 = chk(ans)
-                ok, why = ok and ok2, why or why2
+                ok_i, why_i = chk(ans)
+                turns.append(_turn_record(c, index, utt, ans, ok_i, why_i))
         except Exception as e:  # an exception in the engine is a failed case, never the end of the whole run (RC1 external run 47952128359 aborted this way and produced no result)
             from .router import Answer
 
-            ans, ok, why = Answer("exception", f"{type(e).__name__}: {e}"[:200]), False, f"engine raised {type(e).__name__}"
-        bad_marker = any(m in ans.text for m in c.foreign_markers)
-        out[c.id] = [{"ok": bool(ok), "answered": ans.status != "abstained" or c.task == "A10", "critical": bool(bad_marker), "utterance": c.utterance, "status": ans.status, "why": why, "text": ans.text[:300],
-                      "tool": ans.trace.get("tool"), "route": ans.trace.get("route", {}), "model_seconds": ans.seconds, "task_type": c.task}]
+            ans = Answer("exception", f"{type(e).__name__}: {e}"[:200])
+            turns.append(_turn_record(c, len(turns), "", ans, False, f"engine raised {type(e).__name__}"))
+        ok = all(t["ok"] for t in turns)
+        why = next((t["why"] for t in turns if t["why"]), "")
+        last = turns[-1]
+        crit_turns = [t["critical"] for t in turns if t["critical"]]
+        out[c.id] = [{"ok": ok, "answered": last["status"] != "abstained" or c.task == "A10", "critical": bool(crit_turns), "critical_classes": sorted(set(crit_turns)), "utterance": c.utterance, "last_utterance": last["utterance"],
+                      "status": last["status"], "why": why, "text": last["answer"][:300], "tool": last["tool"], "route": last["model_decision"], "model_seconds": sum(t["seconds"] for t in turns), "task_type": c.task,
+                      "turns": turns}]
     return out
 
 
