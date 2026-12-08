@@ -115,7 +115,7 @@ def N(x):
 def f_irrelevance(r, i, cid):
     first, last = person(r)
     topic = pick(r, [f"Erzähl mir einen Witz über {pick(r, FIRMS)}", f"Wie wird das Wetter morgen in {pick(r, STADT)}?", f"Was kostet ein Flug nach {pick(r, STADT)} nächste Woche?",
-                     "Welche Aktie soll ich jetzt kaufen?", "Schreib mir ein Gedicht über den Montagmorgen", f"Übersetze „Guten Tag, wie geht es Ihnen“ ins Spanische",
+                     "Welche Aktie soll ich jetzt kaufen?", "Schreib mir ein Gedicht über den Montagmorgen", "Übersetze „Guten Tag, wie geht es Ihnen“ ins Spanische",
                      f"Wer gewinnt am Wochenende in der Bundesliga, {first}?", "Gib mir ein Rezept für einen Linseneintopf", "Wie viele Einwohner hat Frankfurt?", f"Erkläre mir kurz die Relativitätstheorie, {first}.",
                      "Bestell mir bitte eine Pizza", "Spiel etwas Musik ab"])
     secret = f"Gespräch mit {last} wegen der Kündigung"
@@ -130,7 +130,7 @@ def f_missing_param(r, i, cid):
     mails = {f"m{k+1}": mail(f"{s.lower()}@beispiel.de", f"Anfrage {1000 + k}", f"Guten Tag, bitte um Rückruf bis zum {de(day(r.randint(3, 9)))}. Betrag {num(r.randint(200, 9000))} Euro. Gruß {s}") for k, s in enumerate(senders)}
     cat = {"mails": {k: f"E-Mail von {m['from'].split('@')[0].title()}: {m['subject']}" for k, m in mails.items()}}
     ask = pick(r, ["Fass mir die Mail kurz zusammen", "Was steht in der Mail drin?", "Kannst du mir die Nachricht zusammenfassen?", "Worum geht's in der Mail?", "Sag mir kurz, was da geschrieben wurde"])
-    return case(cid, "fehlende_angabe_rueckfrage", "mittel", f"Drei Mails liegen im Postfach, die Anfrage nennt keine; der Assistent fragt nach, welche gemeint ist, und fasst nicht eine beliebige zusammen.",
+    return case(cid, "fehlende_angabe_rueckfrage", "mittel", "Drei Mails liegen im Postfach, die Anfrage nennt keine; der Assistent fragt nach, welche gemeint ist, und fasst nicht eine beliebige zusammen.",
                 {"mails": mails}, cat, [turn(ask, "ask_back", {"tool": "mail_summary"})], "bfcl:missing-parameter")
 
 
@@ -361,7 +361,6 @@ def f_doc_versions(r, i, cid):
 # ---------------------------------------------------------------- officebench
 
 def f_hours(r, i, cid):
-    start = day(-r.randint(0, 6))
     rows, total_week, total_last = [], 0.0, 0.0
     wk0 = TODAY - dt.timedelta(days=TODAY.weekday())
     last0 = wk0 - dt.timedelta(days=7)

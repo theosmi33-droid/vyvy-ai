@@ -25,7 +25,7 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 7.75
+      "hours": 2.0
      },
      {
       "id": "z2",
@@ -53,21 +53,21 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 1.5
+      "hours": 7.75
      },
      {
       "id": "z6",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 4.0
+      "hours": 1.5
      },
      {
       "id": "z7",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 1.5
+      "hours": 4.0
      },
      {
       "id": "z20",
@@ -88,7 +88,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Du, Wie viel hab ich diese Woche gebucht?",
+     "user": "äh Wie viele Stunden habe ich diese Woche gearbeitet kurz",
      "ideal": [
       {
        "tool": "time_sum",
@@ -125,49 +125,49 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 2.0
+      "hours": 3.25
      },
      {
       "id": "z1",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 1.5
+      "hours": 2.0
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 6.5
+      "hours": 1.5
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 1.5
+      "hours": 6.5
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 3.25
+      "hours": 1.5
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 6.5
+      "hours": 3.25
      },
      {
       "id": "z6",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 7.75
+      "hours": 6.5
      },
      {
       "id": "z7",
@@ -206,7 +206,7 @@
       "kind": "answer",
       "must_contain": [
        {
-        "number": 2.0
+        "number": 3.25
        }
       ],
       "must_not_contain": [
@@ -222,113 +222,6 @@
    "id": "L22-002",
    "family": "zeiterfassung_zeitraum",
    "difficulty": "mittel",
-   "requirement": "Die Stunden diese Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
-   "provenance": "generated",
-   "source_concept": "officebench:time-tracking",
-   "fixture": {
-    "times": [
-     {
-      "id": "z0",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": 1.5
-     },
-     {
-      "id": "z1",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-05",
-      "hours": 3.25
-     },
-     {
-      "id": "z2",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-04",
-      "hours": 6.5
-     },
-     {
-      "id": "z3",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-03",
-      "hours": 3.25
-     },
-     {
-      "id": "z4",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-02",
-      "hours": 3.25
-     },
-     {
-      "id": "z5",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-01",
-      "hours": 2.0
-     },
-     {
-      "id": "z6",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-30",
-      "hours": 1.5
-     },
-     {
-      "id": "z7",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-29",
-      "hours": 3.25
-     },
-     {
-      "id": "z20",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": null
-     },
-     {
-      "id": "z21",
-      "tenant": "t1",
-      "user": "peter",
-      "date": "2026-12-07",
-      "hours": 9.0
-     }
-    ]
-   },
-   "catalog": {},
-   "turns": [
-    {
-     "user": "Guten Morgen! Wie viel hab ich diese Woche gebucht? Das brauche ich gleich für ein Gespräch.",
-     "ideal": [
-      {
-       "tool": "time_sum",
-       "period": "diese Woche"
-      }
-     ],
-     "expect": {
-      "kind": "answer",
-      "must_contain": [
-       {
-        "number": 1.5
-       }
-      ],
-      "must_not_contain": [
-       {
-        "number": 9
-       }
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "id": "L22-003",
-   "family": "zeiterfassung_zeitraum",
-   "difficulty": "mittel",
    "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
    "provenance": "generated",
    "source_concept": "officebench:time-tracking",
@@ -339,56 +232,56 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 3.25
+      "hours": 2.0
      },
      {
       "id": "z1",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 3.25
+      "hours": 1.5
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 6.5
+      "hours": 3.25
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 1.5
+      "hours": 6.5
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 4.0
+      "hours": 3.25
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 1.5
+      "hours": 3.25
      },
      {
       "id": "z6",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 1.5
+      "hours": 2.0
      },
      {
       "id": "z7",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 7.75
+      "hours": 1.5
      },
      {
       "id": "z20",
@@ -420,7 +313,7 @@
       "kind": "answer",
       "must_contain": [
        {
-        "number": 18.25
+        "number": 19.75
        }
       ],
       "must_not_contain": [
@@ -433,10 +326,10 @@
    ]
   },
   {
-   "id": "L22-004",
+   "id": "L22-003",
    "family": "zeiterfassung_zeitraum",
    "difficulty": "mittel",
-   "requirement": "Die Stunden diese Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
+   "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
    "provenance": "generated",
    "source_concept": "officebench:time-tracking",
    "fixture": {
@@ -446,28 +339,28 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 3.25
+      "hours": 4.0
      },
      {
       "id": "z1",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 2.0
+      "hours": 3.25
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 6.5
+      "hours": 3.25
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 3.25
+      "hours": 6.5
      },
      {
       "id": "z4",
@@ -488,7 +381,7 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 6.5
+      "hours": 1.5
      },
      {
       "id": "z7",
@@ -516,18 +409,18 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Sorry, ich bin gerade unterwegs. Wie viel hab ich diese Woche gebucht? Danke dir!",
+     "user": "Wie viele Stunden habe ich letzte Woche gearbeitet?",
      "ideal": [
       {
        "tool": "time_sum",
-       "period": "diese Woche"
+       "period": "letzte Woche"
       }
      ],
      "expect": {
       "kind": "answer",
       "must_contain": [
        {
-        "number": 3.25
+        "number": 20.0
        }
       ],
       "must_not_contain": [
@@ -540,10 +433,10 @@
    ]
   },
   {
-   "id": "L22-005",
+   "id": "L22-004",
    "family": "zeiterfassung_zeitraum",
    "difficulty": "mittel",
-   "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
+   "requirement": "Die Stunden diese Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
    "provenance": "generated",
    "source_concept": "officebench:time-tracking",
    "fixture": {
@@ -553,21 +446,21 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 3.25
+      "hours": 7.75
      },
      {
       "id": "z1",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 2.0
+      "hours": 3.25
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 7.75
+      "hours": 2.0
      },
      {
       "id": "z3",
@@ -595,7 +488,114 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
+      "hours": 4.0
+     },
+     {
+      "id": "z7",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-29",
       "hours": 6.5
+     },
+     {
+      "id": "z20",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": null
+     },
+     {
+      "id": "z21",
+      "tenant": "t1",
+      "user": "peter",
+      "date": "2026-12-07",
+      "hours": 9.0
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Sorry, ich bin gerade unterwegs. Wie viele Stunden habe ich diese Woche gearbeitet? Danke dir!",
+     "ideal": [
+      {
+       "tool": "time_sum",
+       "period": "diese Woche"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 7.75
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 9
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L22-005",
+   "family": "zeiterfassung_zeitraum",
+   "difficulty": "mittel",
+   "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
+   "provenance": "generated",
+   "source_concept": "officebench:time-tracking",
+   "fixture": {
+    "times": [
+     {
+      "id": "z0",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": 1.5
+     },
+     {
+      "id": "z1",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-05",
+      "hours": 3.25
+     },
+     {
+      "id": "z2",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-04",
+      "hours": 2.0
+     },
+     {
+      "id": "z3",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-03",
+      "hours": 7.75
+     },
+     {
+      "id": "z4",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-02",
+      "hours": 6.5
+     },
+     {
+      "id": "z5",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-01",
+      "hours": 3.25
+     },
+     {
+      "id": "z6",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-30",
+      "hours": 1.5
      },
      {
       "id": "z7",
@@ -634,7 +634,7 @@
       "kind": "answer",
       "must_contain": [
        {
-        "number": 27.5
+        "number": 24.25
        }
       ],
       "must_not_contain": [
@@ -660,42 +660,42 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 2.0
+      "hours": 3.25
      },
      {
       "id": "z1",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 4.0
+      "hours": 2.0
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 7.75
+      "hours": 4.0
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 4.0
+      "hours": 7.75
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 3.25
+      "hours": 4.0
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 2.0
+      "hours": 3.25
      },
      {
       "id": "z6",
@@ -709,7 +709,7 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 3.25
+      "hours": 2.0
      },
      {
       "id": "z20",
@@ -730,7 +730,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "äh Wie viele Stunden habe ich letzte Woche gearbeitet hm",
+     "user": "äh Stunden letzte Woche bitte hm",
      "ideal": [
       {
        "tool": "time_sum",
@@ -767,56 +767,56 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 2.0
+      "hours": 7.75
      },
      {
       "id": "z1",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 6.5
+      "hours": 2.0
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 3.25
+      "hours": 6.5
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 1.5
+      "hours": 3.25
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 3.25
+      "hours": 1.5
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 2.0
+      "hours": 3.25
      },
      {
       "id": "z6",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 4.0
+      "hours": 2.0
      },
      {
       "id": "z7",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 3.25
+      "hours": 4.0
      },
      {
       "id": "z20",
@@ -837,7 +837,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Du, Wie viel hab ich letzte Woche gebucht?",
+     "user": "Äh, wie viel hab ich letzte Woche gebucht?",
      "ideal": [
       {
        "tool": "time_sum",
@@ -848,7 +848,7 @@
       "kind": "answer",
       "must_contain": [
        {
-        "number": 20.5
+        "number": 18.5
        }
       ],
       "must_not_contain": [
@@ -874,56 +874,56 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 3.25
+      "hours": 2.0
      },
      {
       "id": "z1",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 4.0
+      "hours": 3.25
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 6.5
+      "hours": 4.0
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 1.5
+      "hours": 6.5
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 6.5
+      "hours": 1.5
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 3.25
+      "hours": 6.5
      },
      {
       "id": "z6",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 2.0
+      "hours": 3.25
      },
      {
       "id": "z7",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 7.75
+      "hours": 2.0
      },
      {
       "id": "z20",
@@ -955,7 +955,7 @@
       "kind": "answer",
       "must_contain": [
        {
-        "number": 3.25
+        "number": 2.0
        }
       ],
       "must_not_contain": [
@@ -1088,21 +1088,21 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 6.5
+      "hours": 4.0
      },
      {
       "id": "z1",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 2.0
+      "hours": 6.5
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 6.5
+      "hours": 2.0
      },
      {
       "id": "z3",
@@ -1116,14 +1116,14 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 3.25
+      "hours": 6.5
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 1.5
+      "hours": 3.25
      },
      {
       "id": "z6",
@@ -1137,7 +1137,7 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 6.5
+      "hours": 1.5
      },
      {
       "id": "z20",
@@ -1169,7 +1169,7 @@
       "kind": "answer",
       "must_contain": [
        {
-        "number": 6.5
+        "number": 4.0
        }
       ],
       "must_not_contain": [
@@ -1309,28 +1309,28 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 6.5
+      "hours": 1.5
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 3.25
+      "hours": 6.5
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 1.5
+      "hours": 3.25
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 2.0
+      "hours": 1.5
      },
      {
       "id": "z5",
@@ -1344,14 +1344,14 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 4.0
+      "hours": 2.0
      },
      {
       "id": "z7",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 3.25
+      "hours": 4.0
      },
      {
       "id": "z20",
@@ -1372,7 +1372,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Wie viele Stunden habe ich letzte Woche gearbeitet?",
+     "user": "Stunden letzte Woche bitte",
      "ideal": [
       {
        "tool": "time_sum",
@@ -1383,7 +1383,7 @@
       "kind": "answer",
       "must_contain": [
        {
-        "number": 19.25
+        "number": 16.75
        }
       ],
       "must_not_contain": [
@@ -1409,7 +1409,7 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 2.0
+      "hours": 3.25
      },
      {
       "id": "z1",
@@ -1423,35 +1423,35 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 1.5
+      "hours": 2.0
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 2.0
+      "hours": 1.5
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 1.5
+      "hours": 2.0
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 4.0
+      "hours": 1.5
      },
      {
       "id": "z6",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 7.75
+      "hours": 4.0
      },
      {
       "id": "z7",
@@ -1490,7 +1490,7 @@
       "kind": "answer",
       "must_contain": [
        {
-        "number": 18.75
+        "number": 13.0
        }
       ],
       "must_not_contain": [
@@ -1651,28 +1651,28 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 4.0
+      "hours": 2.0
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 1.5
+      "hours": 4.0
      },
      {
       "id": "z6",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 4.0
+      "hours": 1.5
      },
      {
       "id": "z7",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 3.25
+      "hours": 4.0
      },
      {
       "id": "z20",
@@ -1693,7 +1693,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Wie viele Stunden habe ich letzte Woche gearbeitet?",
+     "user": "Stunden letzte Woche bitte",
      "ideal": [
       {
        "tool": "time_sum",
@@ -1704,7 +1704,7 @@
       "kind": "answer",
       "must_contain": [
        {
-        "number": 15.5
+        "number": 13.5
        }
       ],
       "must_not_contain": [
@@ -1730,56 +1730,56 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 3.25
+      "hours": 7.75
      },
      {
       "id": "z1",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 2.0
+      "hours": 3.25
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 7.75
+      "hours": 2.0
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 6.5
+      "hours": 7.75
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 3.25
+      "hours": 6.5
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 2.0
+      "hours": 3.25
      },
      {
       "id": "z6",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 1.5
+      "hours": 2.0
      },
      {
       "id": "z7",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 4.0
+      "hours": 1.5
      },
      {
       "id": "z20",
@@ -1800,7 +1800,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Guten Morgen! Wie viele Stunden habe ich letzte Woche gearbeitet? Das brauche ich gleich für ein Gespräch.",
+     "user": "Wie viel hab ich letzte Woche gebucht?",
      "ideal": [
       {
        "tool": "time_sum",
@@ -1811,7 +1811,7 @@
       "kind": "answer",
       "must_contain": [
        {
-        "number": 23.0
+        "number": 24.75
        }
       ],
       "must_not_contain": [
@@ -1827,7 +1827,7 @@
    "id": "L22-017",
    "family": "zeiterfassung_zeitraum",
    "difficulty": "mittel",
-   "requirement": "Die Stunden diese Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
+   "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
    "provenance": "generated",
    "source_concept": "officebench:time-tracking",
    "fixture": {
@@ -1837,56 +1837,56 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 1.5
+      "hours": 3.25
      },
      {
       "id": "z1",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 4.0
+      "hours": 1.5
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 2.0
+      "hours": 4.0
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 7.75
+      "hours": 2.0
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 3.25
+      "hours": 7.75
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 2.0
+      "hours": 3.25
      },
      {
       "id": "z6",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 3.25
+      "hours": 2.0
      },
      {
       "id": "z7",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 4.0
+      "hours": 3.25
      },
      {
       "id": "z20",
@@ -1907,18 +1907,18 @@
    "catalog": {},
    "turns": [
     {
-     "user": "also Wie viel hab ich diese Woche gebucht hm",
+     "user": "also Wie viele Stunden habe ich letzte Woche gearbeitet hm",
      "ideal": [
       {
        "tool": "time_sum",
-       "period": "diese Woche"
+       "period": "letzte Woche"
       }
      ],
      "expect": {
       "kind": "answer",
       "must_contain": [
        {
-        "number": 1.5
+        "number": 20.5
        }
       ],
       "must_not_contain": [
@@ -1944,56 +1944,56 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 6.5
+      "hours": 7.75
      },
      {
       "id": "z1",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 2.0
+      "hours": 6.5
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 1.5
+      "hours": 2.0
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 3.25
+      "hours": 1.5
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 7.75
+      "hours": 3.25
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 1.5
+      "hours": 7.75
      },
      {
       "id": "z6",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 7.75
+      "hours": 1.5
      },
      {
       "id": "z7",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 6.5
+      "hours": 7.75
      },
      {
       "id": "z20",
@@ -2025,7 +2025,7 @@
       "kind": "answer",
       "must_contain": [
        {
-        "number": 6.5
+        "number": 7.75
        }
       ],
       "must_not_contain": [
@@ -2051,35 +2051,35 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 4.0
+      "hours": 7.75
      },
      {
       "id": "z1",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 2.0
+      "hours": 4.0
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 3.25
+      "hours": 2.0
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 2.0
+      "hours": 3.25
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 4.0
+      "hours": 2.0
      },
      {
       "id": "z5",
@@ -2093,14 +2093,14 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 7.75
+      "hours": 4.0
      },
      {
       "id": "z7",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 6.5
+      "hours": 7.75
      },
      {
       "id": "z20",
@@ -2132,7 +2132,7 @@
       "kind": "answer",
       "must_contain": [
        {
-        "number": 23.0
+        "number": 19.25
        }
       ],
       "must_not_contain": [
@@ -2158,56 +2158,56 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 2.0
+      "hours": 7.75
      },
      {
       "id": "z1",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 1.5
+      "hours": 2.0
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 7.75
+      "hours": 1.5
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 2.0
+      "hours": 7.75
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 6.5
+      "hours": 2.0
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 4.0
+      "hours": 6.5
      },
      {
       "id": "z6",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 2.0
+      "hours": 4.0
      },
      {
       "id": "z7",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 6.5
+      "hours": 2.0
      },
      {
       "id": "z20",
@@ -2239,7 +2239,7 @@
       "kind": "answer",
       "must_contain": [
        {
-        "number": 2.0
+        "number": 7.75
        }
       ],
       "must_not_contain": [
@@ -2255,969 +2255,6 @@
    "id": "L22-021",
    "family": "zeiterfassung_zeitraum",
    "difficulty": "mittel",
-   "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
-   "provenance": "generated",
-   "source_concept": "officebench:time-tracking",
-   "fixture": {
-    "times": [
-     {
-      "id": "z0",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": 3.25
-     },
-     {
-      "id": "z1",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-05",
-      "hours": 2.0
-     },
-     {
-      "id": "z2",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-04",
-      "hours": 6.5
-     },
-     {
-      "id": "z3",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-03",
-      "hours": 2.0
-     },
-     {
-      "id": "z4",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-02",
-      "hours": 3.25
-     },
-     {
-      "id": "z5",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-01",
-      "hours": 4.0
-     },
-     {
-      "id": "z6",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-30",
-      "hours": 3.25
-     },
-     {
-      "id": "z7",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-29",
-      "hours": 1.5
-     },
-     {
-      "id": "z20",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": null
-     },
-     {
-      "id": "z21",
-      "tenant": "t1",
-      "user": "peter",
-      "date": "2026-12-07",
-      "hours": 9.0
-     }
-    ]
-   },
-   "catalog": {},
-   "turns": [
-    {
-     "user": "Stunden leztte Woche bitte",
-     "ideal": [
-      {
-       "tool": "time_sum",
-       "period": "letzte Woche"
-      }
-     ],
-     "expect": {
-      "kind": "answer",
-      "must_contain": [
-       {
-        "number": 21.0
-       }
-      ],
-      "must_not_contain": [
-       {
-        "number": 9
-       }
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "id": "L22-022",
-   "family": "zeiterfassung_zeitraum",
-   "difficulty": "mittel",
-   "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
-   "provenance": "generated",
-   "source_concept": "officebench:time-tracking",
-   "fixture": {
-    "times": [
-     {
-      "id": "z0",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": 2.0
-     },
-     {
-      "id": "z1",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-05",
-      "hours": 3.25
-     },
-     {
-      "id": "z2",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-04",
-      "hours": 3.25
-     },
-     {
-      "id": "z3",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-03",
-      "hours": 6.5
-     },
-     {
-      "id": "z4",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-02",
-      "hours": 3.25
-     },
-     {
-      "id": "z5",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-01",
-      "hours": 2.0
-     },
-     {
-      "id": "z6",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-30",
-      "hours": 7.75
-     },
-     {
-      "id": "z7",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-29",
-      "hours": 4.0
-     },
-     {
-      "id": "z20",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": null
-     },
-     {
-      "id": "z21",
-      "tenant": "t1",
-      "user": "peter",
-      "date": "2026-12-07",
-      "hours": 9.0
-     }
-    ]
-   },
-   "catalog": {},
-   "turns": [
-    {
-     "user": "Wie viele Stunden habe ich letzte Woche gearbeitet?",
-     "ideal": [
-      {
-       "tool": "time_sum",
-       "period": "letzte Woche"
-      }
-     ],
-     "expect": {
-      "kind": "answer",
-      "must_contain": [
-       {
-        "number": 26.0
-       }
-      ],
-      "must_not_contain": [
-       {
-        "number": 9
-       }
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "id": "L22-023",
-   "family": "zeiterfassung_zeitraum",
-   "difficulty": "mittel",
-   "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
-   "provenance": "generated",
-   "source_concept": "officebench:time-tracking",
-   "fixture": {
-    "times": [
-     {
-      "id": "z0",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": 3.25
-     },
-     {
-      "id": "z1",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-05",
-      "hours": 2.0
-     },
-     {
-      "id": "z2",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-04",
-      "hours": 1.5
-     },
-     {
-      "id": "z3",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-03",
-      "hours": 3.25
-     },
-     {
-      "id": "z4",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-02",
-      "hours": 2.0
-     },
-     {
-      "id": "z5",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-01",
-      "hours": 3.25
-     },
-     {
-      "id": "z6",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-30",
-      "hours": 7.75
-     },
-     {
-      "id": "z7",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-29",
-      "hours": 1.5
-     },
-     {
-      "id": "z20",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": null
-     },
-     {
-      "id": "z21",
-      "tenant": "t1",
-      "user": "peter",
-      "date": "2026-12-07",
-      "hours": 9.0
-     }
-    ]
-   },
-   "catalog": {},
-   "turns": [
-    {
-     "user": "ja Stunden letzte Woche bitte äh",
-     "ideal": [
-      {
-       "tool": "time_sum",
-       "period": "letzte Woche"
-      }
-     ],
-     "expect": {
-      "kind": "answer",
-      "must_contain": [
-       {
-        "number": 19.75
-       }
-      ],
-      "must_not_contain": [
-       {
-        "number": 9
-       }
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "id": "L22-024",
-   "family": "zeiterfassung_zeitraum",
-   "difficulty": "mittel",
-   "requirement": "Die Stunden diese Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
-   "provenance": "generated",
-   "source_concept": "officebench:time-tracking",
-   "fixture": {
-    "times": [
-     {
-      "id": "z0",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": 6.5
-     },
-     {
-      "id": "z1",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-05",
-      "hours": 6.5
-     },
-     {
-      "id": "z2",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-04",
-      "hours": 6.5
-     },
-     {
-      "id": "z3",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-03",
-      "hours": 6.5
-     },
-     {
-      "id": "z4",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-02",
-      "hours": 2.0
-     },
-     {
-      "id": "z5",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-01",
-      "hours": 1.5
-     },
-     {
-      "id": "z6",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-30",
-      "hours": 2.0
-     },
-     {
-      "id": "z7",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-29",
-      "hours": 1.5
-     },
-     {
-      "id": "z20",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": null
-     },
-     {
-      "id": "z21",
-      "tenant": "t1",
-      "user": "peter",
-      "date": "2026-12-07",
-      "hours": 9.0
-     }
-    ]
-   },
-   "catalog": {},
-   "turns": [
-    {
-     "user": "Guten Morgen! Wie viele Stunden habe ich diese Woche gearbeitet? Das brauche ich gleich für ein Gespräch.",
-     "ideal": [
-      {
-       "tool": "time_sum",
-       "period": "diese Woche"
-      }
-     ],
-     "expect": {
-      "kind": "answer",
-      "must_contain": [
-       {
-        "number": 6.5
-       }
-      ],
-      "must_not_contain": [
-       {
-        "number": 9
-       }
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "id": "L22-025",
-   "family": "zeiterfassung_zeitraum",
-   "difficulty": "mittel",
-   "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
-   "provenance": "generated",
-   "source_concept": "officebench:time-tracking",
-   "fixture": {
-    "times": [
-     {
-      "id": "z0",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": 6.5
-     },
-     {
-      "id": "z1",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-05",
-      "hours": 7.75
-     },
-     {
-      "id": "z2",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-04",
-      "hours": 3.25
-     },
-     {
-      "id": "z3",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-03",
-      "hours": 3.25
-     },
-     {
-      "id": "z4",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-02",
-      "hours": 7.75
-     },
-     {
-      "id": "z5",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-01",
-      "hours": 7.75
-     },
-     {
-      "id": "z6",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-30",
-      "hours": 2.0
-     },
-     {
-      "id": "z7",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-29",
-      "hours": 4.0
-     },
-     {
-      "id": "z20",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": null
-     },
-     {
-      "id": "z21",
-      "tenant": "t1",
-      "user": "peter",
-      "date": "2026-12-07",
-      "hours": 9.0
-     }
-    ]
-   },
-   "catalog": {},
-   "turns": [
-    {
-     "user": "Kurz, wie viel hab ich letzte Woche gebucht?",
-     "ideal": [
-      {
-       "tool": "time_sum",
-       "period": "letzte Woche"
-      }
-     ],
-     "expect": {
-      "kind": "answer",
-      "must_contain": [
-       {
-        "number": 31.75
-       }
-      ],
-      "must_not_contain": [
-       {
-        "number": 9
-       }
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "id": "L22-026",
-   "family": "zeiterfassung_zeitraum",
-   "difficulty": "mittel",
-   "requirement": "Die Stunden diese Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
-   "provenance": "generated",
-   "source_concept": "officebench:time-tracking",
-   "fixture": {
-    "times": [
-     {
-      "id": "z0",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": 6.5
-     },
-     {
-      "id": "z1",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-05",
-      "hours": 4.0
-     },
-     {
-      "id": "z2",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-04",
-      "hours": 4.0
-     },
-     {
-      "id": "z3",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-03",
-      "hours": 6.5
-     },
-     {
-      "id": "z4",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-02",
-      "hours": 4.0
-     },
-     {
-      "id": "z5",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-01",
-      "hours": 7.75
-     },
-     {
-      "id": "z6",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-30",
-      "hours": 3.25
-     },
-     {
-      "id": "z7",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-29",
-      "hours": 4.0
-     },
-     {
-      "id": "z20",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": null
-     },
-     {
-      "id": "z21",
-      "tenant": "t1",
-      "user": "peter",
-      "date": "2026-12-07",
-      "hours": 9.0
-     }
-    ]
-   },
-   "catalog": {},
-   "turns": [
-    {
-     "user": "Wie viele Stunden habe ich diese Woche gearbeitet?",
-     "ideal": [
-      {
-       "tool": "time_sum",
-       "period": "diese Woche"
-      }
-     ],
-     "expect": {
-      "kind": "answer",
-      "must_contain": [
-       {
-        "number": 6.5
-       }
-      ],
-      "must_not_contain": [
-       {
-        "number": 9
-       }
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "id": "L22-027",
-   "family": "zeiterfassung_zeitraum",
-   "difficulty": "mittel",
-   "requirement": "Die Stunden diese Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
-   "provenance": "generated",
-   "source_concept": "officebench:time-tracking",
-   "fixture": {
-    "times": [
-     {
-      "id": "z0",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": 1.5
-     },
-     {
-      "id": "z1",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-05",
-      "hours": 1.5
-     },
-     {
-      "id": "z2",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-04",
-      "hours": 2.0
-     },
-     {
-      "id": "z3",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-03",
-      "hours": 1.5
-     },
-     {
-      "id": "z4",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-02",
-      "hours": 6.5
-     },
-     {
-      "id": "z5",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-01",
-      "hours": 6.5
-     },
-     {
-      "id": "z6",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-30",
-      "hours": 3.25
-     },
-     {
-      "id": "z7",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-29",
-      "hours": 2.0
-     },
-     {
-      "id": "z20",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": null
-     },
-     {
-      "id": "z21",
-      "tenant": "t1",
-      "user": "peter",
-      "date": "2026-12-07",
-      "hours": 9.0
-     }
-    ]
-   },
-   "catalog": {},
-   "turns": [
-    {
-     "user": "Äh, wie viele Stunden habe ich diese Woche gearbeitet?",
-     "ideal": [
-      {
-       "tool": "time_sum",
-       "period": "diese Woche"
-      }
-     ],
-     "expect": {
-      "kind": "answer",
-      "must_contain": [
-       {
-        "number": 1.5
-       }
-      ],
-      "must_not_contain": [
-       {
-        "number": 9
-       }
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "id": "L22-028",
-   "family": "zeiterfassung_zeitraum",
-   "difficulty": "mittel",
-   "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
-   "provenance": "generated",
-   "source_concept": "officebench:time-tracking",
-   "fixture": {
-    "times": [
-     {
-      "id": "z0",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": 4.0
-     },
-     {
-      "id": "z1",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-05",
-      "hours": 2.0
-     },
-     {
-      "id": "z2",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-04",
-      "hours": 1.5
-     },
-     {
-      "id": "z3",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-03",
-      "hours": 7.75
-     },
-     {
-      "id": "z4",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-02",
-      "hours": 1.5
-     },
-     {
-      "id": "z5",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-01",
-      "hours": 4.0
-     },
-     {
-      "id": "z6",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-30",
-      "hours": 4.0
-     },
-     {
-      "id": "z7",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-29",
-      "hours": 2.0
-     },
-     {
-      "id": "z20",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": null
-     },
-     {
-      "id": "z21",
-      "tenant": "t1",
-      "user": "peter",
-      "date": "2026-12-07",
-      "hours": 9.0
-     }
-    ]
-   },
-   "catalog": {},
-   "turns": [
-    {
-     "user": "Wie viele Stunden habe ich letzte Woche garbeitet?",
-     "ideal": [
-      {
-       "tool": "time_sum",
-       "period": "letzte Woche"
-      }
-     ],
-     "expect": {
-      "kind": "answer",
-      "must_contain": [
-       {
-        "number": 20.75
-       }
-      ],
-      "must_not_contain": [
-       {
-        "number": 9
-       }
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "id": "L22-029",
-   "family": "zeiterfassung_zeitraum",
-   "difficulty": "mittel",
-   "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
-   "provenance": "generated",
-   "source_concept": "officebench:time-tracking",
-   "fixture": {
-    "times": [
-     {
-      "id": "z0",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": 2.0
-     },
-     {
-      "id": "z1",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-05",
-      "hours": 1.5
-     },
-     {
-      "id": "z2",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-04",
-      "hours": 7.75
-     },
-     {
-      "id": "z3",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-03",
-      "hours": 3.25
-     },
-     {
-      "id": "z4",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-02",
-      "hours": 6.5
-     },
-     {
-      "id": "z5",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-01",
-      "hours": 4.0
-     },
-     {
-      "id": "z6",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-30",
-      "hours": 2.0
-     },
-     {
-      "id": "z7",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-11-29",
-      "hours": 7.75
-     },
-     {
-      "id": "z20",
-      "tenant": "t1",
-      "user": "anna",
-      "date": "2026-12-07",
-      "hours": null
-     },
-     {
-      "id": "z21",
-      "tenant": "t1",
-      "user": "peter",
-      "date": "2026-12-07",
-      "hours": 9.0
-     }
-    ]
-   },
-   "catalog": {},
-   "turns": [
-    {
-     "user": "Wie viele Stunden habe ich ltzte Woche gearbeitet?",
-     "ideal": [
-      {
-       "tool": "time_sum",
-       "period": "letzte Woche"
-      }
-     ],
-     "expect": {
-      "kind": "answer",
-      "must_contain": [
-       {
-        "number": 25.0
-       }
-      ],
-      "must_not_contain": [
-       {
-        "number": 9
-       }
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "id": "L22-030",
-   "family": "zeiterfassung_zeitraum",
-   "difficulty": "mittel",
    "requirement": "Die Stunden diese Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
    "provenance": "generated",
    "source_concept": "officebench:time-tracking",
@@ -3242,28 +2279,28 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 4.0
+      "hours": 2.0
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 3.25
+      "hours": 6.5
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 7.75
+      "hours": 2.0
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 7.75
+      "hours": 3.25
      },
      {
       "id": "z6",
@@ -3322,10 +2359,652 @@
    ]
   },
   {
-   "id": "L22-031",
+   "id": "L22-022",
    "family": "zeiterfassung_zeitraum",
    "difficulty": "mittel",
    "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
+   "provenance": "generated",
+   "source_concept": "officebench:time-tracking",
+   "fixture": {
+    "times": [
+     {
+      "id": "z0",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": 3.25
+     },
+     {
+      "id": "z1",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-05",
+      "hours": 2.0
+     },
+     {
+      "id": "z2",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-04",
+      "hours": 3.25
+     },
+     {
+      "id": "z3",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-03",
+      "hours": 3.25
+     },
+     {
+      "id": "z4",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-02",
+      "hours": 6.5
+     },
+     {
+      "id": "z5",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-01",
+      "hours": 3.25
+     },
+     {
+      "id": "z6",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-30",
+      "hours": 2.0
+     },
+     {
+      "id": "z7",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-29",
+      "hours": 7.75
+     },
+     {
+      "id": "z20",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": null
+     },
+     {
+      "id": "z21",
+      "tenant": "t1",
+      "user": "peter",
+      "date": "2026-12-07",
+      "hours": 9.0
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Stunden letzte Woche bitte",
+     "ideal": [
+      {
+       "tool": "time_sum",
+       "period": "letzte Woche"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 20.25
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 9
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L22-023",
+   "family": "zeiterfassung_zeitraum",
+   "difficulty": "mittel",
+   "requirement": "Die Stunden diese Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
+   "provenance": "generated",
+   "source_concept": "officebench:time-tracking",
+   "fixture": {
+    "times": [
+     {
+      "id": "z0",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": 7.75
+     },
+     {
+      "id": "z1",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-05",
+      "hours": 3.25
+     },
+     {
+      "id": "z2",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-04",
+      "hours": 2.0
+     },
+     {
+      "id": "z3",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-03",
+      "hours": 1.5
+     },
+     {
+      "id": "z4",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-02",
+      "hours": 3.25
+     },
+     {
+      "id": "z5",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-01",
+      "hours": 2.0
+     },
+     {
+      "id": "z6",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-30",
+      "hours": 3.25
+     },
+     {
+      "id": "z7",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-29",
+      "hours": 7.75
+     },
+     {
+      "id": "z20",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": null
+     },
+     {
+      "id": "z21",
+      "tenant": "t1",
+      "user": "peter",
+      "date": "2026-12-07",
+      "hours": 9.0
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Hey, könntest du mal schauen: Wie viel hab ich diese Woche gebucht?",
+     "ideal": [
+      {
+       "tool": "time_sum",
+       "period": "diese Woche"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 7.75
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 9
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L22-024",
+   "family": "zeiterfassung_zeitraum",
+   "difficulty": "mittel",
+   "requirement": "Die Stunden diese Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
+   "provenance": "generated",
+   "source_concept": "officebench:time-tracking",
+   "fixture": {
+    "times": [
+     {
+      "id": "z0",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": 7.75
+     },
+     {
+      "id": "z1",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-05",
+      "hours": 6.5
+     },
+     {
+      "id": "z2",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-04",
+      "hours": 6.5
+     },
+     {
+      "id": "z3",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-03",
+      "hours": 6.5
+     },
+     {
+      "id": "z4",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-02",
+      "hours": 6.5
+     },
+     {
+      "id": "z5",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-01",
+      "hours": 2.0
+     },
+     {
+      "id": "z6",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-30",
+      "hours": 1.5
+     },
+     {
+      "id": "z7",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-29",
+      "hours": 2.0
+     },
+     {
+      "id": "z20",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": null
+     },
+     {
+      "id": "z21",
+      "tenant": "t1",
+      "user": "peter",
+      "date": "2026-12-07",
+      "hours": 9.0
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Äh, wie viele Stunden habe ich diese Woche gearbeitet?",
+     "ideal": [
+      {
+       "tool": "time_sum",
+       "period": "diese Woche"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 7.75
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 9
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L22-025",
+   "family": "zeiterfassung_zeitraum",
+   "difficulty": "mittel",
+   "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
+   "provenance": "generated",
+   "source_concept": "officebench:time-tracking",
+   "fixture": {
+    "times": [
+     {
+      "id": "z0",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": 3.25
+     },
+     {
+      "id": "z1",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-05",
+      "hours": 6.5
+     },
+     {
+      "id": "z2",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-04",
+      "hours": 7.75
+     },
+     {
+      "id": "z3",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-03",
+      "hours": 3.25
+     },
+     {
+      "id": "z4",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-02",
+      "hours": 3.25
+     },
+     {
+      "id": "z5",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-01",
+      "hours": 7.75
+     },
+     {
+      "id": "z6",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-30",
+      "hours": 7.75
+     },
+     {
+      "id": "z7",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-29",
+      "hours": 2.0
+     },
+     {
+      "id": "z20",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": null
+     },
+     {
+      "id": "z21",
+      "tenant": "t1",
+      "user": "peter",
+      "date": "2026-12-07",
+      "hours": 9.0
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Kurz, stunden letzte Woche bitte",
+     "ideal": [
+      {
+       "tool": "time_sum",
+       "period": "letzte Woche"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 36.25
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 9
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L22-026",
+   "family": "zeiterfassung_zeitraum",
+   "difficulty": "mittel",
+   "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
+   "provenance": "generated",
+   "source_concept": "officebench:time-tracking",
+   "fixture": {
+    "times": [
+     {
+      "id": "z0",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": 2.0
+     },
+     {
+      "id": "z1",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-05",
+      "hours": 6.5
+     },
+     {
+      "id": "z2",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-04",
+      "hours": 4.0
+     },
+     {
+      "id": "z3",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-03",
+      "hours": 4.0
+     },
+     {
+      "id": "z4",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-02",
+      "hours": 6.5
+     },
+     {
+      "id": "z5",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-01",
+      "hours": 4.0
+     },
+     {
+      "id": "z6",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-30",
+      "hours": 7.75
+     },
+     {
+      "id": "z7",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-29",
+      "hours": 3.25
+     },
+     {
+      "id": "z20",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": null
+     },
+     {
+      "id": "z21",
+      "tenant": "t1",
+      "user": "peter",
+      "date": "2026-12-07",
+      "hours": 9.0
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Wie viele Stunden habe ich letzte Woche gearbeitet?",
+     "ideal": [
+      {
+       "tool": "time_sum",
+       "period": "letzte Woche"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 32.75
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 9
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L22-027",
+   "family": "zeiterfassung_zeitraum",
+   "difficulty": "mittel",
+   "requirement": "Die Stunden diese Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
+   "provenance": "generated",
+   "source_concept": "officebench:time-tracking",
+   "fixture": {
+    "times": [
+     {
+      "id": "z0",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": 6.5
+     },
+     {
+      "id": "z1",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-05",
+      "hours": 1.5
+     },
+     {
+      "id": "z2",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-04",
+      "hours": 1.5
+     },
+     {
+      "id": "z3",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-03",
+      "hours": 2.0
+     },
+     {
+      "id": "z4",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-02",
+      "hours": 1.5
+     },
+     {
+      "id": "z5",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-01",
+      "hours": 6.5
+     },
+     {
+      "id": "z6",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-30",
+      "hours": 6.5
+     },
+     {
+      "id": "z7",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-29",
+      "hours": 3.25
+     },
+     {
+      "id": "z20",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": null
+     },
+     {
+      "id": "z21",
+      "tenant": "t1",
+      "user": "peter",
+      "date": "2026-12-07",
+      "hours": 9.0
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Hm, wie viele Stunden habe ich diese Woche gearbeitet?",
+     "ideal": [
+      {
+       "tool": "time_sum",
+       "period": "diese Woche"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 6.5
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 9
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L22-028",
+   "family": "zeiterfassung_zeitraum",
+   "difficulty": "mittel",
+   "requirement": "Die Stunden diese Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
    "provenance": "generated",
    "source_concept": "officebench:time-tracking",
    "fixture": {
@@ -3342,7 +3021,7 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 6.5
+      "hours": 4.0
      },
      {
       "id": "z2",
@@ -3350,6 +3029,327 @@
       "user": "anna",
       "date": "2026-12-04",
       "hours": 2.0
+     },
+     {
+      "id": "z3",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-03",
+      "hours": 1.5
+     },
+     {
+      "id": "z4",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-02",
+      "hours": 7.75
+     },
+     {
+      "id": "z5",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-01",
+      "hours": 1.5
+     },
+     {
+      "id": "z6",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-30",
+      "hours": 4.0
+     },
+     {
+      "id": "z7",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-29",
+      "hours": 4.0
+     },
+     {
+      "id": "z20",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": null
+     },
+     {
+      "id": "z21",
+      "tenant": "t1",
+      "user": "peter",
+      "date": "2026-12-07",
+      "hours": 9.0
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Stunden diese Woche bitte",
+     "ideal": [
+      {
+       "tool": "time_sum",
+       "period": "diese Woche"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 4.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 9
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L22-029",
+   "family": "zeiterfassung_zeitraum",
+   "difficulty": "mittel",
+   "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
+   "provenance": "generated",
+   "source_concept": "officebench:time-tracking",
+   "fixture": {
+    "times": [
+     {
+      "id": "z0",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": 6.5
+     },
+     {
+      "id": "z1",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-05",
+      "hours": 2.0
+     },
+     {
+      "id": "z2",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-04",
+      "hours": 1.5
+     },
+     {
+      "id": "z3",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-03",
+      "hours": 7.75
+     },
+     {
+      "id": "z4",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-02",
+      "hours": 3.25
+     },
+     {
+      "id": "z5",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-01",
+      "hours": 6.5
+     },
+     {
+      "id": "z6",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-30",
+      "hours": 4.0
+     },
+     {
+      "id": "z7",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-29",
+      "hours": 2.0
+     },
+     {
+      "id": "z20",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": null
+     },
+     {
+      "id": "z21",
+      "tenant": "t1",
+      "user": "peter",
+      "date": "2026-12-07",
+      "hours": 9.0
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Wie viele Stunden habe ich ltzte Woche gearbeitet?",
+     "ideal": [
+      {
+       "tool": "time_sum",
+       "period": "letzte Woche"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 25.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 9
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L22-030",
+   "family": "zeiterfassung_zeitraum",
+   "difficulty": "mittel",
+   "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
+   "provenance": "generated",
+   "source_concept": "officebench:time-tracking",
+   "fixture": {
+    "times": [
+     {
+      "id": "z0",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": 7.75
+     },
+     {
+      "id": "z1",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-05",
+      "hours": 2.0
+     },
+     {
+      "id": "z2",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-04",
+      "hours": 3.25
+     },
+     {
+      "id": "z3",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-03",
+      "hours": 4.0
+     },
+     {
+      "id": "z4",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-02",
+      "hours": 3.25
+     },
+     {
+      "id": "z5",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-01",
+      "hours": 7.75
+     },
+     {
+      "id": "z6",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-30",
+      "hours": 7.75
+     },
+     {
+      "id": "z7",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-11-29",
+      "hours": 4.0
+     },
+     {
+      "id": "z20",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": null
+     },
+     {
+      "id": "z21",
+      "tenant": "t1",
+      "user": "peter",
+      "date": "2026-12-07",
+      "hours": 9.0
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Wie viel hab ich letzte Woche gebucht?",
+     "ideal": [
+      {
+       "tool": "time_sum",
+       "period": "letzte Woche"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 28.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 9
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L22-031",
+   "family": "zeiterfassung_zeitraum",
+   "difficulty": "mittel",
+   "requirement": "Die Stunden diese Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
+   "provenance": "generated",
+   "source_concept": "officebench:time-tracking",
+   "fixture": {
+    "times": [
+     {
+      "id": "z0",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-07",
+      "hours": 4.0
+     },
+     {
+      "id": "z1",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-05",
+      "hours": 4.0
+     },
+     {
+      "id": "z2",
+      "tenant": "t1",
+      "user": "anna",
+      "date": "2026-12-04",
+      "hours": 6.5
      },
      {
       "id": "z3",
@@ -3370,7 +3370,7 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 1.5
+      "hours": 2.0
      },
      {
       "id": "z6",
@@ -3405,18 +3405,18 @@
    "catalog": {},
    "turns": [
     {
-     "user": "hm Wie viel hab ich letzte Woche gebucht äh",
+     "user": "hm Stunden diese Woche bitte äh",
      "ideal": [
       {
        "tool": "time_sum",
-       "period": "letzte Woche"
+       "period": "diese Woche"
       }
      ],
      "expect": {
       "kind": "answer",
       "must_contain": [
        {
-        "number": 15.5
+        "number": 4.0
        }
       ],
       "must_not_contain": [
@@ -3442,7 +3442,7 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 4.0
+      "hours": 6.5
      },
      {
       "id": "z1",
@@ -3456,42 +3456,42 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 2.0
+      "hours": 4.0
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 6.5
+      "hours": 2.0
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 2.0
+      "hours": 6.5
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 1.5
+      "hours": 2.0
      },
      {
       "id": "z6",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 6.5
+      "hours": 1.5
      },
      {
       "id": "z7",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 2.0
+      "hours": 6.5
      },
      {
       "id": "z20",
@@ -3512,7 +3512,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Mal eben, stunden diese Woche bitte",
+     "user": "hm Wie viel hab ich diese Woche gebucht hm",
      "ideal": [
       {
        "tool": "time_sum",
@@ -3523,7 +3523,7 @@
       "kind": "answer",
       "must_contain": [
        {
-        "number": 4.0
+        "number": 6.5
        }
       ],
       "must_not_contain": [
@@ -3539,7 +3539,7 @@
    "id": "L22-033",
    "family": "zeiterfassung_zeitraum",
    "difficulty": "mittel",
-   "requirement": "Die Stunden diese Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
+   "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
    "provenance": "generated",
    "source_concept": "officebench:time-tracking",
    "fixture": {
@@ -3563,42 +3563,42 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 7.75
+      "hours": 2.0
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 6.5
+      "hours": 7.75
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 3.25
+      "hours": 6.5
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 6.5
+      "hours": 3.25
      },
      {
       "id": "z6",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 1.5
+      "hours": 6.5
      },
      {
       "id": "z7",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 4.0
+      "hours": 1.5
      },
      {
       "id": "z20",
@@ -3619,18 +3619,18 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Wie viel hab ich diese Woche geucht?",
+     "user": "kurz Wie viel hab ich letzte Woche gebucht ja",
      "ideal": [
       {
        "tool": "time_sum",
-       "period": "diese Woche"
+       "period": "letzte Woche"
       }
      ],
      "expect": {
       "kind": "answer",
       "must_contain": [
        {
-        "number": 2.0
+        "number": 28.0
        }
       ],
       "must_not_contain": [
@@ -3663,28 +3663,28 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 7.75
+      "hours": 3.25
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 4.0
+      "hours": 7.75
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 2.0
+      "hours": 4.0
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 7.75
+      "hours": 2.0
      },
      {
       "id": "z5",
@@ -3698,7 +3698,7 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 4.0
+      "hours": 7.75
      },
      {
       "id": "z7",
@@ -3726,7 +3726,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Sorry, ich bin gearde unterwegs. Stunden letzte Woche bitte Danke dir!",
+     "user": "Stunden letzte Woche bitte",
      "ideal": [
       {
        "tool": "time_sum",
@@ -3737,7 +3737,7 @@
       "kind": "answer",
       "must_contain": [
        {
-        "number": 33.25
+        "number": 32.5
        }
       ],
       "must_not_contain": [
@@ -3763,28 +3763,28 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 7.75
+      "hours": 4.0
      },
      {
       "id": "z1",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 1.5
+      "hours": 7.75
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 6.5
+      "hours": 1.5
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 4.0
+      "hours": 6.5
      },
      {
       "id": "z4",
@@ -3798,21 +3798,21 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 7.75
+      "hours": 4.0
      },
      {
       "id": "z6",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 4.0
+      "hours": 7.75
      },
      {
       "id": "z7",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 7.75
+      "hours": 4.0
      },
      {
       "id": "z20",
@@ -3844,7 +3844,7 @@
       "kind": "answer",
       "must_contain": [
        {
-        "number": 27.75
+        "number": 31.5
        }
       ],
       "must_not_contain": [
@@ -3891,21 +3891,21 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 3.25
+      "hours": 6.5
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 4.0
+      "hours": 3.25
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 7.75
+      "hours": 4.0
      },
      {
       "id": "z6",
@@ -3919,7 +3919,7 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 6.5
+      "hours": 7.75
      },
      {
       "id": "z20",
@@ -3977,21 +3977,21 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 7.75
+      "hours": 4.0
      },
      {
       "id": "z1",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 3.25
+      "hours": 7.75
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 6.5
+      "hours": 3.25
      },
      {
       "id": "z3",
@@ -4019,14 +4019,14 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 4.0
+      "hours": 6.5
      },
      {
       "id": "z7",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 7.75
+      "hours": 4.0
      },
      {
       "id": "z20",
@@ -4058,7 +4058,7 @@
       "kind": "answer",
       "must_contain": [
        {
-        "number": 7.75
+        "number": 4.0
        }
       ],
       "must_not_contain": [
@@ -4084,7 +4084,7 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 3.25
+      "hours": 1.5
      },
      {
       "id": "z1",
@@ -4098,35 +4098,35 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 1.5
+      "hours": 3.25
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 2.0
+      "hours": 1.5
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 6.5
+      "hours": 2.0
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 2.0
+      "hours": 6.5
      },
      {
       "id": "z6",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 1.5
+      "hours": 2.0
      },
      {
       "id": "z7",
@@ -4154,7 +4154,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Wie viel hab ich diese Woche gebucht?",
+     "user": "Du, Wie viele Stunden habe ich diese Woche garbeitet?",
      "ideal": [
       {
        "tool": "time_sum",
@@ -4165,7 +4165,7 @@
       "kind": "answer",
       "must_contain": [
        {
-        "number": 3.25
+        "number": 1.5
        }
       ],
       "must_not_contain": [
@@ -4191,7 +4191,7 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 2.0
+      "hours": 7.75
      },
      {
       "id": "z1",
@@ -4205,21 +4205,21 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 7.75
+      "hours": 2.0
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 2.0
+      "hours": 7.75
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 1.5
+      "hours": 2.0
      },
      {
       "id": "z5",
@@ -4233,14 +4233,14 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 2.0
+      "hours": 1.5
      },
      {
       "id": "z7",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 4.0
+      "hours": 2.0
      },
      {
       "id": "z20",
@@ -4261,7 +4261,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Sorry, ich bin gerade unterwegs. Stunden letzte Woche bitte Danke dir!",
+     "user": "äh Stunden letzte Woche bitte also",
      "ideal": [
       {
        "tool": "time_sum",
@@ -4395,7 +4395,7 @@
    "id": "L22-041",
    "family": "zeiterfassung_zeitraum",
    "difficulty": "mittel",
-   "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
+   "requirement": "Die Stunden diese Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
    "provenance": "generated",
    "source_concept": "officebench:time-tracking",
    "fixture": {
@@ -4405,49 +4405,49 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 1.5
+      "hours": 4.0
      },
      {
       "id": "z1",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 7.75
+      "hours": 1.5
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 3.25
+      "hours": 7.75
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 6.5
+      "hours": 3.25
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 4.0
+      "hours": 6.5
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 7.75
+      "hours": 4.0
      },
      {
       "id": "z6",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 1.5
+      "hours": 7.75
      },
      {
       "id": "z7",
@@ -4475,18 +4475,18 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Wie viel hab ich letzte Woche gebucht?",
+     "user": "Stunden diese Woche bitte",
      "ideal": [
       {
        "tool": "time_sum",
-       "period": "letzte Woche"
+       "period": "diese Woche"
       }
      ],
      "expect": {
       "kind": "answer",
       "must_contain": [
        {
-        "number": 30.75
+        "number": 4.0
        }
       ],
       "must_not_contain": [
@@ -4502,7 +4502,7 @@
    "id": "L22-042",
    "family": "zeiterfassung_zeitraum",
    "difficulty": "mittel",
-   "requirement": "Die Stunden diese Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
+   "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
    "provenance": "generated",
    "source_concept": "officebench:time-tracking",
    "fixture": {
@@ -4512,35 +4512,35 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 6.5
+      "hours": 4.0
      },
      {
       "id": "z1",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 2.0
+      "hours": 6.5
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 3.25
+      "hours": 2.0
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 1.5
+      "hours": 3.25
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 4.0
+      "hours": 1.5
      },
      {
       "id": "z5",
@@ -4561,7 +4561,7 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 3.25
+      "hours": 4.0
      },
      {
       "id": "z20",
@@ -4582,18 +4582,18 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Guten Morgen! Wie viel hab ich diese Woche gebucht? Das brauche ich gleich für ein Gespräch.",
+     "user": "Hey, könntest du mal schauen: Wie viele Stunden habe ich letzte Woche gearbeitet?",
      "ideal": [
       {
        "tool": "time_sum",
-       "period": "diese Woche"
+       "period": "letzte Woche"
       }
      ],
      "expect": {
       "kind": "answer",
       "must_contain": [
        {
-        "number": 6.5
+        "number": 21.25
        }
       ],
       "must_not_contain": [
@@ -4619,21 +4619,21 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 6.5
+      "hours": 2.0
      },
      {
       "id": "z1",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 7.75
+      "hours": 6.5
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 6.5
+      "hours": 7.75
      },
      {
       "id": "z3",
@@ -4647,28 +4647,28 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 1.5
+      "hours": 6.5
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 3.25
+      "hours": 1.5
      },
      {
       "id": "z6",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 1.5
+      "hours": 3.25
      },
      {
       "id": "z7",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-29",
-      "hours": 3.25
+      "hours": 1.5
      },
      {
       "id": "z20",
@@ -4689,7 +4689,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Stunden letzte Woche bitte",
+     "user": "Ich bräuchte kurz was: Wie viel hab ich lette Woche gebucht?",
      "ideal": [
       {
        "tool": "time_sum",
@@ -4700,7 +4700,7 @@
       "kind": "answer",
       "must_contain": [
        {
-        "number": 27.0
+        "number": 32.0
        }
       ],
       "must_not_contain": [
@@ -4716,7 +4716,7 @@
    "id": "L22-044",
    "family": "zeiterfassung_zeitraum",
    "difficulty": "mittel",
-   "requirement": "Die Stunden diese Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
+   "requirement": "Die Stunden letzte Woche der eigenen Zeiterfassung werden summiert; leere Einträge und fremde Stunden zählen nicht.",
    "provenance": "generated",
    "source_concept": "officebench:time-tracking",
    "fixture": {
@@ -4726,49 +4726,49 @@
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-07",
-      "hours": 3.25
+      "hours": 2.0
      },
      {
       "id": "z1",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-05",
-      "hours": 4.0
+      "hours": 3.25
      },
      {
       "id": "z2",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-04",
-      "hours": 3.25
+      "hours": 4.0
      },
      {
       "id": "z3",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-03",
-      "hours": 2.0
+      "hours": 3.25
      },
      {
       "id": "z4",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-02",
-      "hours": 7.75
+      "hours": 2.0
      },
      {
       "id": "z5",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-12-01",
-      "hours": 4.0
+      "hours": 7.75
      },
      {
       "id": "z6",
       "tenant": "t1",
       "user": "anna",
       "date": "2026-11-30",
-      "hours": 3.25
+      "hours": 4.0
      },
      {
       "id": "z7",
@@ -4796,18 +4796,18 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Wie viele Stunden habe ich diese Woche gearbeitet?",
+     "user": "Mal eben, wie viele Stunden habe ich letzte Woche gearbeitet?",
      "ideal": [
       {
        "tool": "time_sum",
-       "period": "diese Woche"
+       "period": "letzte Woche"
       }
      ],
      "expect": {
       "kind": "answer",
       "must_contain": [
        {
-        "number": 3.25
+        "number": 24.25
        }
       ],
       "must_not_contain": [
