@@ -11,8 +11,10 @@ answer is 304. The run stops early when fewer than `reserve` requests are left o
                                                                                          all releases, published security advisories; stops at the budget, continues where it stopped
     python tools/upstream_scout.py coverage                                               what was captured, what not, what failed: research/reports/UPSTREAM_COVERAGE.{md,json}
 
-History is stored LEAN (research/upstream/history/<owner>__<repo>.jsonl): a record per relevant item with title, state, dates, labels and a short excerpt; items that are not relevant are only COUNTED
-(no copy of foreign texts, no personal data beyond what GitHub shows as public, no comments). Completeness is claimed only for what the cursor proves.
+Capture is COMPLETE, relevance is DOWNSTREAM (P1-006): research/upstream/index/<owner>__<repo>.jsonl holds one metadata row of EVERY issue and pull request (id, number, kind, state, merged, dates, labels,
+comment count, title cut to 160 characters; no body, no author, no comments); research/upstream/history/<owner>__<repo>.jsonl keeps a short excerpt only for items that the relevance rule selects, plus
+releases and advisories. `select` applies the CURRENT rule to the index (strong, weak, other) without a new import. No personal data beyond what GitHub shows as public. Completeness is claimed only for
+what the cursor proves. GitHub's search returns at most 1000 results: this reader never uses search for capture (only for the total count), it walks the list interface with a cursor.
 """
 
 from __future__ import annotations
@@ -194,6 +196,7 @@ def scout(sources: dict, state: dict, gh, *, force: bool = False, only: str | No
 
 
 HISTORY = UP / "history"
+INDEX = UP / "index"  # metadata of EVERY issue and pull request (complete capture); the relevance rules decide downstream what also gets an excerpt in HISTORY
 FAILURE_WORDS = re.compile(r"(?i)\b(?:crash\w*|segfault\w*|regress\w*|wrong|incorrect\w*|hang\w*|freez\w*|leak\w*|overflow\w*|corrupt\w*|truncat\w*|hallucinat\w*|duplicat\w*|silent\w*|race\s+condition|deadlock\w*|data\s+loss|security|injection|cve-\d+|vulnerab\w*|exploit\w*|oom|out\s+of\s+memory|garbage|infinite|breaking)\b")  # strong words only: error, fail, memory, slow and perf are in a third of all titles
 BUG_LABELS = {"bug", "regression", "crash", "security", "performance", "memory", "critical", "high priority", "data loss", "type: bug", "kind/bug", "bug report"}
 EXCERPT = 300
@@ -238,6 +241,15 @@ def scrub(text: str | None) -> str:
     return out
 
 
+def index_row(item: dict, reasons: list[str]) -> dict:
+    """The metadata of one issue or pull request, whatever its content: no body, no author, no comments; the title is cut and scrubbed. Capture is complete; what counts as relevant is decided later."""
+    out = {k: item.get(k) for k in ("id", "number", "kind", "state", "merged", "created_at", "updated_at", "labels", "comments")}
+    out["closed_at"] = item.get("closed_at")
+    out["title"] = scrub(item.get("title") or "")[:160]
+    out["why"] = reasons
+    return out
+
+
 def lean(item: dict, reasons: list[str]) -> dict:
     out = {k: item.get(k) for k in ("id", "repo", "kind", "number", "title", "url", "state", "merged", "created_at", "updated_at", "labels", "comments")}
     out["title"] = scrub(out["title"])
@@ -247,11 +259,13 @@ def lean(item: dict, reasons: list[str]) -> dict:
     return out
 
 
-def backfill(sources: dict, state: dict, gh, *, max_requests: int = 400, reserve: int = 100, only: str | None = None, clock=now, store: Path | None = None) -> dict:
+def backfill(sources: dict, state: dict, gh, *, max_requests: int = 400, reserve: int = 100, only: str | None = None, clock=now, store: Path | None = None, index_store: Path | None = None) -> dict:
     """One budgeted step of the historical import. Per repository and per stream (issues incl. pull requests, releases, advisories) a cursor says which page is next; a request budget and the rate-limit
     reserve stop the run; a rate-limit answer sets a backoff; a failed page is recorded and retried at the next run, never skipped silently."""
+    index_store = index_store or (INDEX if store is None else store.with_name(store.name + "-index"))
     store = store or HISTORY
     store.mkdir(parents=True, exist_ok=True)
+    index_store.mkdir(parents=True, exist_ok=True)
     hist = state.setdefault("history", {})
     report = {"requests": 0, "stopped": None, "pages": 0, "kept": 0, "counted": 0, "errors": []}
     if (state.get("backoff_until") or "") > iso(clock()):
@@ -286,6 +300,8 @@ def backfill(sources: dict, state: dict, gh, *, max_requests: int = 400, reserve
         h = hist.setdefault(repo, {})
         f = store / (repo.replace("/", "__") + ".jsonl")
         known = {json.loads(line)["id"] for line in f.read_text(encoding="utf-8").split("\n") if line.strip()} if f.exists() else set()
+        fi = index_store / (repo.replace("/", "__") + ".jsonl")
+        known_index = {json.loads(line)["id"] for line in fi.read_text(encoding="utf-8").split("\n") if line.strip()} if fi.exists() else set()
         # 1. issues and pull requests, oldest first, with the cursor of the Link header (the page number is capped at about 10,000 results by the host: HTTP 422)
         s = h.setdefault("issues", {})
         if s.get("mode") != "cursor" and s.get("done"):  # a repository that was read to the end by the page-number version stays complete
@@ -294,7 +310,9 @@ def backfill(sources: dict, state: dict, gh, *, max_requests: int = 400, reserve
             s.setdefault("total", None)
         if s.get("mode") != "cursor":  # an unfinished state of the page-number version: restart, the ids already stored are not stored twice
             s.clear()
-            s.update({"mode": "cursor", "after": None, "next_page": 1, "done": False, "seen": 0, "kept": 0, "oldest": None, "newest": None, "total": None, "errors": []})
+            s.update({"mode": "cursor", "after": None, "next_page": 1, "done": False, "seen": 0, "kept": 0, "oldest": None, "newest": None, "total": None, "errors": [], "index": 1})
+        if s.get("index") != 1:  # the first import kept only what its rules called relevant: read once more from the start so that EVERY item gets its metadata row (ids already in the history are not stored twice)
+            s.update({"after": None, "next_page": 1, "done": False, "seen": 0, "kept": 0, "oldest": None, "newest": None, "errors": [], "index": 1})
         if s["total"] is None:
             if not budget_left():
                 return report
@@ -320,7 +338,7 @@ def backfill(sources: dict, state: dict, gh, *, max_requests: int = 400, reserve
                 s["errors"] = (s["errors"] + [f"page {s['next_page']} status {status}"])[-5:]
                 break  # retried at the next run
             report["pages"] += 1
-            fresh = []
+            fresh, fresh_index = [], []
             for raw in data:
                 item = normalise_item(repo, "issues", raw)
                 item["closed_at"] = raw.get("closed_at")
@@ -328,13 +346,21 @@ def backfill(sources: dict, state: dict, gh, *, max_requests: int = 400, reserve
                 s["seen"] += 1
                 s["oldest"] = min(filter(None, [s["oldest"], item["created_at"]]), default=item["created_at"])
                 s["newest"] = max(filter(None, [s["newest"], item["created_at"]]), default=item["created_at"])
-                if why and item["id"] not in known:
-                    fresh.append(lean(item, why))
-                    known.add(item["id"])
+                if item["id"] not in known_index:
+                    fresh_index.append(index_row(item, why))
+                    known_index.add(item["id"])
+                if why:
                     s["kept"] += 1
-                    report["kept"] += 1
+                    if item["id"] not in known:
+                        fresh.append(lean(item, why))
+                        known.add(item["id"])
+                        report["kept"] += 1
                 else:
                     report["counted"] += 1
+            if fresh_index:
+                with fi.open("a", encoding="utf-8") as fh:
+                    for r in fresh_index:
+                        fh.write(json.dumps(r, ensure_ascii=False) + "\n")
             if fresh:
                 with f.open("a", encoding="utf-8") as fh:
                     for r in fresh:
@@ -395,6 +421,35 @@ def backfill(sources: dict, state: dict, gh, *, max_requests: int = 400, reserve
     return report
 
 
+WEAK_WORDS = re.compile(r"(?i)\b(?:slow\w*|speed\w*|performance|latency|memory|oom|context|token\w*|quant\w*|cache\w*|encod\w*|unicode|umlaut\w*|locale|german|deutsch\w*|table\w*|pdf|ocr|json|schema|grammar|timeout\w*|breaking|deprecat\w*|upgrade|migrat\w*)\b")
+
+
+def tier(row: dict, src: dict | None = None) -> str:
+    """Downstream relevance of an INDEXED item (the capture keeps all): `strong` (the rule of the capture: bug label, failure word in the title, focus word with a failure word), `weak` (a topic of the product:
+    speed, memory, context, encoding, tables, documents, grammar, breaking changes, migration, in the title or a label), `other` (indexed, not selected). The rule can change without a new import."""
+    if relevance({"labels": row.get("labels", []), "title": row.get("title", ""), "body": ""}, src or {}):
+        return "strong"
+    if WEAK_WORDS.search(row.get("title", "")) or any(WEAK_WORDS.search(lb) for lb in row.get("labels", [])):
+        return "weak"
+    return "other"
+
+
+def select(index_dir: Path = INDEX, sources: dict | None = None) -> dict:
+    """Per source: how many items are indexed and how they fall into the tiers of the CURRENT relevance rule."""
+    focus = {x["repo"]: x for x in (sources or {"sources": []})["sources"]}
+    out = {}
+    for f in sorted(index_dir.glob("*.jsonl")) if index_dir.exists() else []:
+        repo = f.stem.replace("__", "/", 1)
+        counts = {"indexed": 0, "strong": 0, "weak": 0, "other": 0}
+        for line in f.read_text(encoding="utf-8").split("\n"):
+            if line.strip():
+                row = json.loads(line)
+                counts["indexed"] += 1
+                counts[tier(row, focus.get(repo))] += 1
+        out[repo] = counts
+    return out
+
+
 def compact(directory: Path = HISTORY, sources: dict | None = None) -> dict:
     """Applies the current relevance rule to what is stored: a record whose title and excerpt no longer qualify is removed (the first import was too generous). Releases and advisories stay."""
     focus = {s["repo"]: s for s in (sources or {"sources": []})["sources"]}
@@ -448,6 +503,7 @@ def coverage_markdown(cov: dict) -> str:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("select")
     r = sub.add_parser("run")
     r.add_argument("--force", action="store_true")
     r.add_argument("--only")
@@ -460,6 +516,9 @@ def main(argv: list[str] | None = None) -> int:
     ns = p.parse_args(argv)
     sources = load_json(UP / "sources.json", None)
     state = load_json(UP / "state.json", {"schema": 1})
+    if ns.cmd == "select":
+        print(json.dumps(select(INDEX, sources), ensure_ascii=False, indent=1))
+        return 0
     if ns.cmd == "backfill":
         gh = GhClient()
         rep = backfill(sources, state, gh, max_requests=ns.max_requests, only=ns.only)

@@ -118,3 +118,37 @@ def test_a_line_separator_character_inside_a_title_does_not_break_the_stored_lin
     f = tmp_path / "o__r.jsonl"
     f.write_text(json.dumps({"id": "o/r#1", "repo": "o/r", "kind": "issue", "title": "Absturz\u2028bei Start", "labels": ["bug"], "excerpt": ""}, ensure_ascii=False) + "\n", encoding="utf-8")
     assert us.compact(tmp_path, {"sources": [{"repo": "o/r"}]}) == {"kept": 1, "removed": 0}
+
+
+def test_capture_is_complete_every_item_has_a_metadata_row_and_relevance_is_decided_downstream(tmp_path):
+    state, gh = {}, Fake(250)
+    us.backfill(SOURCES, state, gh, max_requests=50, store=tmp_path)
+    idx = tmp_path.with_name(tmp_path.name + "-index") / "o__r.jsonl"
+    rows = [json.loads(line) for line in idx.read_text(encoding="utf-8").splitlines()]
+    assert len(rows) == 250 and len({r["number"] for r in rows}) == 250  # every item, not only the relevant ones
+    assert all(set(r) == {"id", "number", "kind", "state", "merged", "created_at", "updated_at", "labels", "comments", "closed_at", "title", "why"} for r in rows)  # no body, no author, no comment text
+    assert any(not r["why"] for r in rows) and any(r["why"] for r in rows)
+    assert "secret body" not in idx.read_text(encoding="utf-8")
+
+
+def test_an_import_of_the_earlier_version_is_read_again_from_the_start_and_adds_the_missing_rows_without_duplicates(tmp_path):
+    state, gh = {}, Fake(250)
+    us.backfill(SOURCES, state, gh, max_requests=50, store=tmp_path)
+    idx = tmp_path.with_name(tmp_path.name + "-index") / "o__r.jsonl"
+    stored = (tmp_path / "o__r.jsonl").read_text(encoding="utf-8")
+    idx.unlink()
+    state["history"]["o/r"]["issues"].pop("index")  # the state of the first import: finished, without the index
+    us.backfill(SOURCES, state, Fake(250), max_requests=50, store=tmp_path)
+    assert len(idx.read_text(encoding="utf-8").splitlines()) == 250 and (tmp_path / "o__r.jsonl").read_text(encoding="utf-8") == stored  # the history gained nothing twice
+    s = state["history"]["o/r"]["issues"]
+    assert s["done"] and s["seen"] == 250 and s["kept"] > 0
+
+
+def test_the_selection_applies_the_current_rule_to_the_index_with_three_tiers(tmp_path):
+    idx = tmp_path / "idx"
+    idx.mkdir()
+    rows = [{"id": 1, "title": "Crash on load", "labels": []}, {"id": 2, "title": "Slow prefill with large context", "labels": []}, {"id": 3, "title": "How do I install?", "labels": []}, {"id": 4, "title": "Question", "labels": ["bug"]},
+            {"id": 5, "title": "Umlaut encoding in tables", "labels": []}]
+    (idx / "o__r.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    assert us.select(idx, SOURCES) == {"o/r": {"indexed": 5, "strong": 2, "weak": 2, "other": 1}}
+    assert us.tier({"title": "Support for new quantization", "labels": []}) == "weak" and us.tier({"title": "hello", "labels": []}) == "other"
