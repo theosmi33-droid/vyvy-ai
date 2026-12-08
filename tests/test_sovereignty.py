@@ -158,3 +158,51 @@ def test_the_converter_registry_reads_register_calls_of_the_package(monkeypatch)
              f"{ma.GH_RAW}/o/r/{'e' * 40}/convert_hf_to_gguf.py": "", f"{ma.GH_RAW}/o/r/{'e' * 40}/conversion/gemma.py": '@ModelBase.register("Gemma4ForConditionalGeneration", "Gemma4ForCausalLM")\nclass G: pass'}
     got = ma.converter_classes("o/r", "e" * 40, get=lambda url, as_json=False: files[url] if not as_json else files[url])
     assert got == {"Gemma4ForConditionalGeneration", "Gemma4ForCausalLM"}
+
+
+# ---- quantisation recipes and tensor table ---------------------------------------------------------------------------------------------------------------------------------------------------
+import gguf_tensor_table as gtt  # noqa: E402
+import quant_recipe as qr  # noqa: E402
+
+
+def test_every_recipe_validates_and_a_bad_one_is_named():
+    doc = qr.load()
+    assert qr.validate(doc) == []
+    bad = json.loads(json.dumps(doc))
+    bad["recipes"]["x"] = {"type": "Q9_Z", "imatrix": False, "args": ["--tensor-type", "attn_v=q6_k; rm", "--evil"], "hypothesis": ""}
+    msgs = " ".join(qr.validate(bad))
+    assert "Typ Q9_Z" in msgs and "ohne Hypothese" in msgs and "--evil" in msgs
+    bad["recipes"]["y"] = {"type": "Q4_K_M", "imatrix": False, "args": ["--target-size", "3GiB", "--target-bpw", "4"], "hypothesis": "h"}
+    assert "schließen sich aus" in " ".join(qr.validate(bad))
+
+
+def test_the_command_line_has_matrix_overrides_and_never_a_quantised_source():
+    doc = qr.load()
+    assert qr.argv(doc, "q4km-plain", "m.gguf", "o.gguf") == ["m.gguf", "o.gguf", "Q4_K_M"]
+    assert qr.argv(doc, "q4km-ple-q8", "m.gguf", "o.gguf", "im.gguf") == ["--imatrix", "im.gguf", "--tensor-type", "per_layer_token_embd=q8_0", "m.gguf", "o.gguf", "Q4_K_M"]
+    assert qr.argv(doc, "size-3p0g", "m.gguf", "", "im.gguf", dry_run=True) == ["--dry-run", "--imatrix", "im.gguf", "--target-size", "3.0GiB", "m.gguf", "Q4_K_M"]
+    with pytest.raises(ValueError, match="nicht hochpräzise"):
+        qr.argv(doc, "q4km-plain", "m-q4.gguf", "o.gguf", source_precision="Q4_K_M")
+    with pytest.raises(ValueError, match="Wichtungsmatrix"):
+        qr.argv(doc, "q4km-imatrix-de", "m.gguf", "o.gguf")
+
+
+def test_selection_takes_the_lowest_kld_that_passes_the_gate_and_fits_the_budget(tmp_path):
+    def put(name, verdict, kld, size):
+        (tmp_path / f"gate-{name}.json").write_text(json.dumps({"verdict": verdict, "values": {"mean_kld": kld}}))
+        (tmp_path / f"size-{name}.json").write_text(json.dumps({"bytes": size}))
+
+    put("a-q4km-plain", "usable", 0.03, 2_800_000_000)
+    put("a-q4km-imatrix-de", "safe", 0.015, 2_800_000_000)
+    put("a-q6k", "safe", 0.002, 4_000_000_000)  # best quality but over the budget
+    put("a-q3km", "rejected", 0.09, 2_000_000_000)
+    r = qr.select(tmp_path, 3000, "a-")
+    assert r["best"]["name"] == "a-q4km-imatrix-de" and [x["reason"] for x in r["table"] if x["name"] == "a-q6k"] == ["über dem Budget (4000 MB)"]
+    assert qr.select(tmp_path, 1000, "a-")["best"] is None
+
+
+def test_the_tensor_table_sorts_tensors_into_classes_and_shows_the_precision_per_class():
+    t = gtt.table([("token_embd.weight", "Q8_0", 500), ("blk.0.attn_q.weight", "Q4_K", 100), ("blk.0.attn_v.weight", "Q6_K", 80), ("blk.0.ffn_down.weight", "Q5_K", 150), ("per_layer_token_embd.weight", "Q3_K", 900), ("blk.0.attn_norm.weight", "F32", 4), ("output.weight", "Q8_0", 300)])
+    assert t["total_bytes"] == 2034 and t["by_class"]["per_layer"]["types"] == {"Q3_K": 1} and list(t["by_class"])[0] == "per_layer"
+    assert {gtt.classify(n) for n in ("blk.3.ffn_up_exps.weight", "blk.3.attn_output.weight", "blk.3.ffn_gate.weight", "foo.bar")} == {"moe", "attn_output", "ffn_gate", "other"}
+    assert "| per_layer | 1 | 0 | 44.2% | Q3_K×1 |" in gtt.markdown(t)

@@ -1,0 +1,193 @@
+name: Vyvy quantisation (own pipeline, any registered original)
+
+# Technological sovereignty (owner decision 09.12.2026): own conversion and own quantisation from the UNQUANTISED original weights of a registered model, with a control group.
+# Original: a record of research/provenance (repository, immutable revision, SHA-256 of every weight file); the files are fetched at exactly that revision and checked against the recorded hashes.
+# Runtime: an immutable commit (40 hex digits). Chain: original (BF16) -> GGUF BF16 (converter of the commit) -> Q8_0 only for the importance matrix -> German importance matrix (calibration texts disjoint from the
+# evaluation text) -> every recipe of core/quant_recipes.json (tools/quant_recipe.py) -> measured against the BF16 model with the quality gate (tools/quant_gate.py). The CONTROL GROUP is the maker's official
+# GGUF file at its recorded revision, measured the same way. Nothing here is released: files are deleted after their measurement (disk), the record keeps size and SHA-256. Cloud runner, no billing.
+run-name: ${{ format('{0} [{1}]', github.workflow, inputs.original) }}
+on:
+  workflow_dispatch:
+    inputs:
+      original:
+        description: "Name of a record in research/provenance/ with role original (e.g. nemotron-3.5-bolt-e2b-bf16)"
+        type: string
+        default: "nemotron-3.5-bolt-e2b-bf16"
+      recipes:
+        description: "Recipes of core/quant_recipes.json, comma separated"
+        type: string
+        default: "q4km-plain,q4km-imatrix-de,q4km-embd-out-q8,q4km-ple-q3"
+      control:
+        description: "Control group: name of the record with the official GGUF file and its file name, record:file (empty = none)"
+        type: string
+        default: "nemotron-3.5-bolt-e2b-gguf-official:Nemotron-3.5-Bolt-E2B-Q4_K_M.gguf"
+      runtime_repo:
+        type: string
+        default: "ggml-org/llama.cpp"
+      runtime_commit:
+        description: "Immutable commit of the runtime (40 hex digits)"
+        type: string
+        default: "8387d233a5c1024f236c53ce6d9dea8087deb535"
+      imatrix_chunks:
+        description: "Chunks of 512 tokens for the importance matrix"
+        type: string
+        default: "60"
+      budget_mb:
+        description: "File size budget for the automatic selection (MB)"
+        type: string
+        default: "4000"
+      kld_chunks:
+        type: string
+        default: "4"
+
+permissions:
+  contents: read
+
+jobs:
+  quantize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    env:
+      ORIGINAL: ${{ inputs.original }}
+      RECIPES: ${{ inputs.recipes }}
+      CONTROL: ${{ inputs.control }}
+      RUNTIME_REPO: ${{ inputs.runtime_repo }}
+      RUNTIME_COMMIT: ${{ inputs.runtime_commit }}
+      CHUNKS: ${{ inputs.imatrix_chunks }}
+      BUDGET: ${{ inputs.budget_mb }}
+      KLD_CHUNKS: ${{ inputs.kld_chunks }}
+    steps:
+      - name: Validate every input
+        run: |
+          set -euo pipefail
+          [[ "$ORIGINAL" =~ ^[a-z0-9.-]+$ && "$RECIPES" =~ ^[a-z0-9,.-]+$ && "$CONTROL" =~ ^[A-Za-z0-9._:,-]*$ && "$RUNTIME_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$RUNTIME_COMMIT" =~ ^[0-9a-f]{40}$ && "$CHUNKS" =~ ^[0-9]+$ && "$BUDGET" =~ ^[0-9]+$ && "$KLD_CHUNKS" =~ ^[0-9]+$ ]] || { echo "unzulässige Eingabe (die Laufzeit braucht einen Commit mit 40 Hexziffern)"; exit 2; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs.runtime_repo }}
+          ref: ${{ inputs.runtime_commit }}
+          path: llama
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Disk, build of the quantisation tools, converter requirements
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          df -h / | tail -1 | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          { echo "### Build"; gcc --version | head -1; cmake --version | head -1; echo "runtime $RUNTIME_REPO@$RUNTIME_COMMIT"; echo "flags: Release, GGML_NATIVE=OFF, AVX2=ON, FMA=ON, F16C=ON, static"; } | tee build-info.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF > /dev/null
+          cmake --build build -j4 --target llama-quantize llama-imatrix llama-perplexity llama-bench llama-tokenize
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -q -r llama/requirements/requirements-convert_hf_to_gguf.txt numpy
+          pip install -q ./llama/gguf-py
+      - name: Original weights at the recorded revision, hashes checked against the record
+        run: |
+          set -euo pipefail
+          read -r repo rev < <(python -c "import json,sys; d=json.load(open('research/provenance/$ORIGINAL.json')); assert d['role']=='original'; print(d['repo'], d['revision'])")
+          echo "original $repo@$rev" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/hf_fetch_pinned.py --repo "$repo" --revision "$rev" --pattern '*.safetensors' --pattern '*.json' --pattern '*.jinja' --pattern 'tokenizer*' --out orig --max-bytes 14000000000 --verify-sha --workers 2 | tail -2 | cut -c1-200
+          python tools/provenance.py verify "research/provenance/$ORIGINAL.json" orig/*.safetensors | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/fetch_german_texts.py --out texts.json --quant-calibration calib.txt
+          python tools/office_calibration.py --out office-calib.txt --items 500
+          cat calib.txt office-calib.txt > calib-all.txt
+          python -c "
+          import json
+          t = json.load(open('texts.json'))['evaluation'][:3]
+          open('eval.txt', 'w', encoding='utf-8').write('\n\n'.join(x[:3000] for x in t))
+          "
+          sha256sum calib-all.txt eval.txt | tee calib-hashes.txt
+      - name: Own conversion to GGUF BF16 and the tensor structure
+        run: |
+          set -euo pipefail
+          python llama/convert_hf_to_gguf.py orig --outtype bf16 --outfile model-bf16.gguf 2>&1 | tail -5
+          rm -rf orig
+          ls -la model-bf16.gguf | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p results out
+          python tools/gguf_tensor_table.py model-bf16.gguf --out results/tensors-bf16.json --md | tee -a "$GITHUB_STEP_SUMMARY"
+          sha256sum model-bf16.gguf | tee results/sha-bf16.txt
+          python -c "
+          import subprocess,json
+          o=subprocess.run(['./build/bin/llama-bench','-m','model-bf16.gguf','-p','1','-n','1','-r','1','-o','json'],capture_output=True,text=True).stdout
+          print(json.loads(o[o.index('['):o.rindex(']')+1])[0]['model_n_params'])
+          " > params.txt || echo 0 > params.txt
+      - name: German importance matrix (from a Q8_0 copy of the BF16 file)
+        run: |
+          set -euo pipefail
+          ./build/bin/llama-quantize model-bf16.gguf model-q8_0.gguf Q8_0 2>&1 | tail -2
+          ./build/bin/llama-imatrix -m model-q8_0.gguf -f calib-all.txt -o imatrix-de.gguf -c 512 --chunks "$CHUNKS" -t 4 2>&1 | tail -4
+          rm -f model-q8_0.gguf
+          ls -la imatrix-de.gguf | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Predicted sizes of every recipe (dry run, no quantisation)
+        run: |
+          set -uo pipefail
+          for r in ${RECIPES//,/ }; do
+            args=$(python tools/quant_recipe.py argv "$r" --in model-bf16.gguf --imatrix imatrix-de.gguf --dry-run) || { echo "$r: Rezept ungültig"; continue; }
+            echo "$r: $(eval "./build/bin/llama-quantize $args" 2>&1 | grep -i -E "final|size|bpw" | tail -1)" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Reference logits of the BF16 model
+        run: |
+          set -uo pipefail
+          ./build/bin/llama-perplexity -m model-bf16.gguf -f eval.txt -c 512 --chunks "$KLD_CHUNKS" -t 4 --kl-divergence-base base.kld > base.log 2>&1 || echo "base logits failed"
+          tail -3 base.log | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/llama_bench_de.py --bin build/bin --model model-bf16.gguf --text eval.txt --out results/result-reference-bf16.json --threads 4 --reps 1 | grep -v "^\[" || echo "reference measurement failed"
+      - name: Control group, the maker's official GGUF
+        if: ${{ inputs.control != '' }}
+        run: |
+          set -uo pipefail
+          rec="${CONTROL%%:*}"; file="${CONTROL#*:}"
+          read -r repo rev < <(python -c "import json; d=json.load(open('research/provenance/$rec.json')); print(d['repo'], d['revision'])")
+          python tools/hf_fetch_pinned.py --repo "$repo" --revision "$rev" --pattern "$file" --out control --max-bytes 8000000000 --verify-sha --workers 1 | tail -1 | cut -c1-160
+          python tools/provenance.py verify "research/provenance/$rec.json" "control/$file" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/gguf_tensor_table.py "control/$file" --out results/tensors-control-official.json --md | tee -a "$GITHUB_STEP_SUMMARY"
+          n=control-official
+          python -c "import os,json; json.dump({'bytes': os.path.getsize('control/$file')}, open('results/size-$n.json','w'))"
+          python tools/llama_bench_de.py --bin build/bin --model "control/$file" --text eval.txt --out "results/result-$n.json" --threads 4 || echo "$n measurement failed"
+          ./build/bin/llama-perplexity -m "control/$file" -f eval.txt -c 512 --chunks "$KLD_CHUNKS" -t 4 --kl-divergence-base base.kld --kl-divergence > "results/kld-$n.log" 2>&1 || echo "$n kld failed"
+          ref=$(python -c "import json; print(json.load(open('results/result-reference-bf16.json')).get('bits_per_char') or '')" 2>/dev/null || true)
+          bpc=$(python -c "import json; print(json.load(open('results/result-$n.json')).get('bits_per_char') or '')" 2>/dev/null || true)
+          if [ -n "$ref" ] && [ -n "$bpc" ]; then python tools/quant_gate.py "results/kld-$n.log" --bpc "$bpc" --reference-bpc "$ref" > "results/gate-$n.json"; else python tools/quant_gate.py "results/kld-$n.log" > "results/gate-$n.json"; fi
+          echo "$n: $(python -c "import json; d=json.load(open('results/gate-$n.json')); print(d['verdict'], d.get('values'))")" | tee -a "$GITHUB_STEP_SUMMARY"
+          sha256sum "control/$file" > "results/sha-$n.txt"; rm -rf control
+      - name: Every recipe, measured on the same text, files deleted after their measurement
+        run: |
+          set -uo pipefail
+          ref=$(python -c "import json; print(json.load(open('results/result-reference-bf16.json')).get('bits_per_char') or '')" 2>/dev/null || true)
+          for r in ${RECIPES//,/ }; do
+            n="$r"; f="out/$n.gguf"
+            args=$(python tools/quant_recipe.py argv "$r" --in model-bf16.gguf --out "$f" --imatrix imatrix-de.gguf) || { echo "$r: Rezept ungültig"; continue; }
+            if ! eval "./build/bin/llama-quantize $args" > "results/quant-$n.log" 2>&1; then echo "$n FAILED: $(tail -2 results/quant-$n.log | tr '\n' ' ')" | tee -a "$GITHUB_STEP_SUMMARY"; rm -f "$f"; continue; fi
+            python -c "import os,json; json.dump({'bytes': os.path.getsize('$f')}, open('results/size-$n.json','w'))"
+            sha256sum "$f" > "results/sha-$n.txt"
+            python tools/gguf_tensor_table.py "$f" --out "results/tensors-$n.json" || echo "$n tensor table failed"
+            python tools/llama_bench_de.py --bin build/bin --model "$f" --text eval.txt --out "results/result-$n.json" --threads 4 || echo "$n measurement failed"
+            ./build/bin/llama-perplexity -m "$f" -f eval.txt -c 512 --chunks "$KLD_CHUNKS" -t 4 --kl-divergence-base base.kld --kl-divergence > "results/kld-$n.log" 2>&1 || echo "$n kld failed"
+            bpc=$(python -c "import json; print(json.load(open('results/result-$n.json')).get('bits_per_char') or '')" 2>/dev/null || true)
+            if [ -n "$ref" ] && [ -n "$bpc" ]; then python tools/quant_gate.py "results/kld-$n.log" --bpc "$bpc" --reference-bpc "$ref" > "results/gate-$n.json"; else python tools/quant_gate.py "results/kld-$n.log" > "results/gate-$n.json"; fi
+            echo "$n: $(python -c "import json; d=json.load(open('results/gate-$n.json')); print(d['verdict'], d.get('values'))") size $(python -c "import json; print(round(json.load(open('results/size-$n.json'))['bytes']/1e6))") MB" | tee -a "$GITHUB_STEP_SUMMARY"
+            rm -f "$f"
+          done
+      - name: Selection within the budget and the run record
+        if: always()
+        run: |
+          set -uo pipefail
+          python tools/quant_recipe.py select --results results --budget-mb "$BUDGET" | tee results/selection.json | tee -a "$GITHUB_STEP_SUMMARY"
+          cp imatrix-de.gguf results/ 2>/dev/null || true
+          python -c "
+          import json,os,hashlib
+          rec={'original':os.environ['ORIGINAL'],'runtime':os.environ['RUNTIME_REPO']+'@'+os.environ['RUNTIME_COMMIT'],'recipes':os.environ['RECIPES'].split(','),'control':os.environ['CONTROL'],'imatrix_chunks':int(os.environ['CHUNKS']),'kld_chunks':int(os.environ['KLD_CHUNKS']),
+               'budget_mb':int(os.environ['BUDGET']),'calibration_hashes':open('calib-hashes.txt').read().split(),'build_info':open('build-info.txt').read(),'imatrix_sha256':hashlib.sha256(open('imatrix-de.gguf','rb').read()).hexdigest() if os.path.exists('imatrix-de.gguf') else None}
+          json.dump(rec,open('results/run-record.json','w'),ensure_ascii=False,indent=1)
+          "
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: vyvy-quant-results
+          path: |
+            results
+            build-info.txt
+            calib-hashes.txt
+            params.txt
+          retention-days: 30
+          if-no-files-found: ignore
