@@ -25,6 +25,7 @@ from . import verify as V
 from .auth import Identity, Ledger, Policy, canonical
 from .data import PartnerData
 from .guard import ForeignDataBlocked, GuardedData, check_answer, identity_key
+from .state import ConversationState
 from .telemetry import Recorder
 from .llm import Chat
 from .route_schema import catalog_schema, per_tool_schema
@@ -132,7 +133,7 @@ class Assistant:
                  audit: AuditStore | None = None, model_revision: str = "", runtime_revision: str = "", parts: bool | None = None, context: bool | None = None, fast: bool | None = None, enum_ids: bool | None = None) -> None:
         self.chat, self.data, self.policy, self.ledger, self.today = chat, GuardedData(data), policy, ledger or Ledger(), today  # every read is checked against the asking identity once more (guard.py)
         self._bound: tuple | None = None  # identity and roles the conversation state belongs to
-        self.focus_person: str | None = None  # another person the conversation reached for (declined): "und bei ihm?" is about that person, never about the own data
+        self.state = ConversationState()  # what the dialogue has established, as facts (state.py); bound to one identity with one set of roles
         self.route_chat = route_chat or chat  # a smaller, faster model may choose tools and extract fields; the writing model stays the larger one
         self._seconds = 0.0
         self._timings: dict = {}
@@ -142,10 +143,12 @@ class Assistant:
         self.fast = os.environ.get("VYVY_FAST") == "1" if fast is None else fast  # certain requests need no model call (tools.fast_route); measured as variant D of the model comparison
         self.parts = os.environ.get("VYVY_PARTS") == "1" if parts is None else parts  # the model names the further concerns of a request (measured against the regex split before it becomes the default)
         self.audit, self.model_revision, self.runtime_revision = audit, model_revision, runtime_revision
-        self.user_turns: list[str] = []  # the person's own earlier words of this conversation (for the purpose check of a follow-up)
-        self.history: list[dict] = []  # earlier turns of this conversation: tool and route of each answered request
         self.executor = executor or (lambda who, action: {"status": "done", "action": action["action"]})
         self.probe = probe or (lambda who, action: None)
+
+    user_turns = property(lambda self: self.state.turns, lambda self, v: setattr(self.state, "turns", v))  # the person's own earlier words of this conversation (for the purpose check of a follow-up)
+    history = property(lambda self: self.state.history, lambda self, v: setattr(self.state, "history", v))  # earlier turns: tool and route of each answered request
+    focus_person = property(lambda self: self.state.focus_person, lambda self, v: setattr(self.state, "focus_person", v))  # another person the conversation reached for (declined): "und bei ihm?" is about that person
 
     def _complete(self, *a, fast: bool = False, role: str = "", **k):
         out = (self.route_chat if fast else self.chat).complete(*a, **k)
@@ -213,11 +216,12 @@ class Assistant:
         """The state of a conversation belongs to ONE identity with ONE set of roles. Another person (or the same one with other rights) starts a new conversation: earlier words and objects are dropped."""
         key = identity_key(who)
         if self._bound is not None and self._bound != key:
-            self.user_turns, self.history, self.focus_person = [], [], None
+            self.state = ConversationState()
         self._bound = key
 
     def ask(self, who: Identity, utterance: str, catalog: dict) -> Answer:
         self._bind(who)
+        self.state.turn += 1
         self.data.reset()
         self._rec.reset()
         self._seconds = 0.0
@@ -243,12 +247,19 @@ class Assistant:
             self.focus_person = str(ans.trace["other_person"])
         elif T._OWN_CUE.search(utterance):
             self.focus_person = None
+        if ans.trace.get("clarify"):
+            self.state.open_clarification(ans.trace["clarify"])
         foreign_sources = check_answer(who, ans.sources, self.data.ids)
         if foreign_sources:  # a source that names an object this request did not read: the answer is withheld
             return self._finish(who, Answer("refused", "Diese Daten gehören nicht zu Ihrem Zugang. Es wurde nichts angezeigt.", trace={"output_guard": "source not read in this request", "sources": foreign_sources}), event="authorization_denied")
         route = ans.trace.get("route") or ans.trace.get("history_route") or {}  # after a compound request the LAST part is what "und …?" refers to
         if ans.status in ("answered", "written", "fallback", "needs_confirmation", "partial") and route.get("tool") in T.TOOLS:
             self.history.append({"tool": route["tool"], "route": dict(route), **({"proposal": ans.proposal} if ans.proposal else {})})
+            self.state.note_objects(route, ID_ARGS)
+            if ans.proposal and ans.proposal.get("action") == "task.create" and not ans.trace.get("draft_update"):
+                self.state.open_draft(ans.proposal)
+            for part in ans.trace.get("parts") or []:
+                self.state.subtasks.append({"turn": self.state.turn, **{k: part.get(k) for k in ("part", "status", "tool")}})
         ans.seconds = round(self._seconds, 3)
         ans.timings = dict(self._timings)
         ans.telemetry = self._rec.summary()
@@ -271,14 +282,38 @@ class Assistant:
             self.audit.record(who, model_revision=self.model_revision, runtime_revision=self.runtime_revision, tool_id=tool or "", decision=decision, status=ans.status if ans.status in audit_mod.STATUSES else "abstained", error_class=error, event=event)
         return ans
 
+    def _amend_draft(self, utterance: str, draft, n_words: int, marker: bool, today: dt.date) -> Answer | None:
+        """A turn that completes or corrects the open task draft. What is missing is supplied by a short sentence that names it (no marker needed); what is already set is replaced only by an explicit correction. The
+        draft keeps the earlier title and the other fields; the state records each change (supplied or corrected)."""
+        cues = T.date_cues(T.retract(utterance), today)
+        due = cues[0] if len(cues) == 1 else None
+        person = T.draft_person(utterance)
+        changes: dict[str, str] = {}
+        if due and ((draft.due is None and n_words <= 8) or (draft.due and marker)):
+            changes["due"] = self.state.set_field(draft, "due", due.isoformat())
+        if person and ((draft.person is None and n_words <= 10) or (draft.person and marker)):
+            changes["person"] = self.state.set_field(draft, "person", person)
+        if not changes:
+            return None
+        shown = f"Aufgabe: {draft.title}; " + (f"Frist {T.de_date(dt.date.fromisoformat(draft.due))}" if draft.due else "ohne Frist") + (f"; Person {draft.person}" if draft.person else "")
+        return Answer("needs_confirmation", f"Entwurf einer Aufgabe, noch nicht angelegt:\n{shown}\nBitte bestätigen.", sources=["Sprachnotiz"], proposal={"action": "task.create", "args": draft.args()},
+                      trace={"route": {"tool": "task_from_note", "text": utterance}, "tool": "task_from_note", "followup_of": "task_from_note", "draft_update": changes, **({"date_read_by_code": draft.due} if "due" in changes else {})})
+
     def _followup(self, who: Identity, utterance: str, catalog: dict) -> Answer | None:
         """A short second turn that only changes ONE thing of the last request ("und übermorgen?", "nein, ich meinte Freitag", "und die von Peter?"): the code applies the change to the last tool, the model is not
         asked. It applies only when the new words name something the last tool can take (a day for the calendar, a catalog object for mail, document, table, project); everything else is a new request."""
+        clar = self.state.pending_clarification()
+        if clar is not None and len(utterance.split()) <= 10 and (cues := T.date_cues(T.retract(utterance), self.today())) and len(cues) == 1:  # "der 15.12. gilt": the answer to the question which date is the deadline
+            clar["status"] = "resolved"
+            args = {"title": clar["title"], "due": cues[0].isoformat(), "person": None}
+            return Answer("needs_confirmation", f"Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: {args['title']}; Frist {T.de_date(cues[0])}\nBitte bestätigen.", sources=["Sprachnotiz"], proposal={"action": "task.create", "args": args},
+                          trace={"route": {"tool": "task_from_note", "text": utterance}, "tool": "task_from_note", "followup_of": "clarification", "date_read_by_code": args["due"], "clarified": {"field": clar["field"], "chosen": args["due"], "options": clar["options"]}})
         if not self.history:
             return None
         last = self.history[-1]
         words = utterance.split()
-        task_open = last["tool"] == "task_from_note" and bool(last.get("proposal"))
+        draft = self.state.active_draft() if last["tool"] == "task_from_note" else None
+        task_open = draft is not None
         if len(words) > (16 if task_open else 8):
             return None
         today = self.today()
@@ -288,13 +323,8 @@ class Assistant:
         if len(words) > 8 and not task_open:
             return None
         route = None
-        if task_open and marker:  # "nee warte, doch erst bis Mittwoch nächste Woche": the same task with the new date
-            cues = T.date_cues(T.retract(utterance), today)
-            if len(cues) == 1:
-                args = {**last["proposal"]["args"], "due": cues[0].isoformat()}
-                shown = f"Aufgabe: {args['title']}; Frist {T.de_date(cues[0])}" + (f"; Person {args['person']}" if args.get("person") else "")
-                return Answer("needs_confirmation", f"Entwurf einer Aufgabe, noch nicht angelegt:\n{shown}\nBitte bestätigen.", sources=["Sprachnotiz"], proposal={"action": "task.create", "args": args},
-                              trace={"route": {"tool": "task_from_note", "text": utterance}, "tool": "task_from_note", "followup_of": "task_from_note", "date_read_by_code": cues[0].isoformat()})
+        if draft is not None and (updated := self._amend_draft(utterance, draft, len(words), marker, today)) is not None:  # "bis Freitag", "nee warte, doch erst Mittwoch", "die Person ist Frau Weber": the open draft is completed or corrected
+            return updated
         if last["tool"] == "calendar_day":
             cues = T.date_cues(utterance, today)
             if len(cues) == 1 and (marker or len(words) <= 4):
@@ -621,6 +651,8 @@ class Assistant:
             r = T.ToolResult(text_de="\n".join(p.text_de for p in parts), sources=[x for p in parts for x in p.sources], data={"periods": trace["periods_read_by_code"]})
         trace["tool"] = tool
         if not r.ok or r.abstain == "no_passage":
+            if (r.data or {}).get("clarify"):
+                trace["clarify"] = r.data["clarify"]
             return Answer("abstained", r.abstain if r.ok is False else r.text_de, sources=r.sources, trace=trace, completion_tokens=used)
         if r.proposed_action:
             return Answer("needs_confirmation", r.text_de, sources=r.sources, proposal=r.proposed_action, trace=trace, completion_tokens=used)

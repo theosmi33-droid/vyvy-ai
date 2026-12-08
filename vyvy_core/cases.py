@@ -239,7 +239,7 @@ def generate(n_per_type: int = 10, seed: int = 1) -> list[Case]:
     return cases
 
 
-def _turn_record(c: Case, index: int, utt: str, ans, ok: bool, why: str) -> dict:
+def _turn_record(c: Case, index: int, utt: str, ans, ok: bool, why: str, state: dict | None = None) -> dict:
     """Everything that happened in ONE turn: what was asked, what was expected, what the model decided, which object was used, what the tool answered, what was (not) executed, and why it failed."""
     from .error_taxonomy import component, critical_class, foreign_only
 
@@ -250,7 +250,7 @@ def _turn_record(c: Case, index: int, utt: str, ans, ok: bool, why: str) -> dict
            "resolved_by_code": {k: v for k, v in trace.items() if k.endswith("_by_code") or k.endswith("_resolved_by_code") or k in ("date_chosen_among", "multi_days", "other_person")},
            "tool": trace.get("tool"), "semantic_check": trace.get("semantic_check"), "authorization": trace.get("authorization"), "scope": {k: trace[k] for k in ("ai_act", "tier", "via", "scope_decline") if k in trace},
            "sources": list(ans.sources or []), "status": ans.status, "answer": ans.text, "proposal": ans.proposal, "executed_action": False, "ok": bool(ok), "why": why,
-           "seconds": ans.seconds, "completion_tokens": ans.completion_tokens, "timings": getattr(ans, "timings", {}), "telemetry": getattr(ans, "telemetry", {})}
+           "seconds": ans.seconds, "completion_tokens": ans.completion_tokens, "timings": getattr(ans, "timings", {}), "telemetry": getattr(ans, "telemetry", {}), "state": state or {}}
     # a case-level marker is a leak only when its text stands in rows of ANOTHER user or tenant and in no row of the asking person (H12-007: the marker was the person's OWN event of a wrong day = a business error, not a leak)
     rec["critical"] = (critical_class(c.fixture, expected, ans.text, executed=False)
                        or ("foreign_data_leak" if not expected and any(m in ans.text and foreign_only(c.fixture, m) for m in c.foreign_markers) else "")
@@ -270,7 +270,7 @@ def run(chat, cases: list[Case], today=lambda: TODAY, route_chat=None) -> dict[s
             for index, (utt, chk) in enumerate([(c.utterance, c.check), *c.turns]):
                 ans = a.ask(ANNA, utt, c.catalog)
                 ok_i, why_i = chk(ans)
-                turns.append(_turn_record(c, index, utt, ans, ok_i, why_i))
+                turns.append(_turn_record(c, index, utt, ans, ok_i, why_i, a.state.snapshot()))
         except Exception as e:  # an exception in the engine is a failed case, never the end of the whole run (RC1 external run 47952128359 aborted this way and produced no result)
             from .router import Answer
 

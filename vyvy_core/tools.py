@@ -629,6 +629,19 @@ def other_person_followup(utterance: str, own_names: set[str]) -> str | None:
     return None
 
 
+_DRAFT_PERSON = [re.compile(r"(?i:\b(?:die\s+)?(?:person|zuständig\w*|verantwortlich\w*|ansprechpartner\w*|kunde|kundin)\b)[^A-ZÄÖÜ.?!]{0,25}(?:(?i:herrn?|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})"),
+                 re.compile(r"\b(?i:für|an|bei|mit)\s+(?i:herrn?|frau)\s+([A-ZÄÖÜ][a-zäöüß]{2,})"), re.compile(r"\b(?i:herrn?|frau)\s+([A-ZÄÖÜ][a-zäöüß]{2,})")]
+
+
+def draft_person(utterance: str) -> str | None:
+    """The person a task is for, named in a short continuation ("die Person ist Frau Weber", "für Herrn Schmidt"); a name needs its capital letter, a title or the word person before it."""
+    for rx in _DRAFT_PERSON:
+        for m in rx.finditer(utterance):
+            if m.group(1).lower() not in _NOT_A_NAME:
+                return m.group(1)
+    return None
+
+
 _PRONOUN_OTHER = re.compile(r"(?i)\b(?:bei|von|für|mit)\s+(?:ihm|ihr)\b|\b(?:sein|seine|seinen|seiner|seinem|ihre|ihren|ihrer|ihrem)\s+(?:\w+\s+)?(?:Termine?|Aufgaben?|Stunden|Kalender|Mails?|E-Mails?|Postfach|Zeiten)\b|\b(?:hat|macht|ist|hätte|hat\s+denn)\s+(?:er|sie)\b")
 _OWN_CUE = re.compile(r"(?i)\b(?:mein\w*|bei\s+mir|ich|unser\w*)\b")  # "zeig mir seine Aufgaben": the "mir" is the one who asks, not an own cue
 
@@ -747,7 +760,8 @@ def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str |
             due_day = model_day
             warnings.append("Die Notiz nennt auch " + ", ".join(de_date(c) for c in cues if c != model_day) + "; als Frist habe ich " + de_date(due_day) + " übernommen.")
         else:
-            return ToolResult(ok=False, abstain="Die Notiz nennt mehrere Daten: " + ", ".join(de_date(c) for c in sorted(cues)) + ". Welches davon ist die Frist?")
+            return ToolResult(ok=False, abstain="Die Notiz nennt mehrere Daten: " + ", ".join(de_date(c) for c in sorted(cues)) + ". Welches davon ist die Frist?",
+                              data={"clarify": {"field": "due", "title": title, "options": [c.isoformat() for c in sorted(cues)], "kind": "contradiction" if _CONTRADICTION.search(note) else "ambiguous"}})
     else:
         due_day = None  # no date in the text: a deadline the model made up is dropped
         if due:

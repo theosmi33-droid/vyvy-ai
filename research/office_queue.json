@@ -218,6 +218,262 @@
    "after_runs": [],
    "max_attempts": 1,
    "note": "wie oben, Edge-Klasse"
+  },
+  {
+   "id": "p004-lab-q6k-00of16",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "lab",
+    "cases_seed": "1",
+    "repeat": "1",
+    "shard": "0/16",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "P0-004: Neumessung der Lab-Familien mit Gesprächszustand, Wächter und Telemetrie (Stand nach Landung); je Familie bestanden, Zeitverbraucher je Familie"
+  },
+  {
+   "id": "p004-lab-q6k-01of16",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "lab",
+    "cases_seed": "1",
+    "repeat": "1",
+    "shard": "1/16",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "P0-004: Neumessung der Lab-Familien mit Gesprächszustand, Wächter und Telemetrie (Stand nach Landung); je Familie bestanden, Zeitverbraucher je Familie"
+  },
+  {
+   "id": "p004-lab-q6k-02of16",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "lab",
+    "cases_seed": "1",
+    "repeat": "1",
+    "shard": "2/16",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "P0-004: Neumessung der Lab-Familien mit Gesprächszustand, Wächter und Telemetrie (Stand nach Landung); je Familie bestanden, Zeitverbraucher je Familie"
+  },
+  {
+   "id": "p004-lab-q6k-03of16",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "lab",
+    "cases_seed": "1",
+    "repeat": "1",
+    "shard": "3/16",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "P0-004: Neumessung der Lab-Familien mit Gesprächszustand, Wächter und Telemetrie (Stand nach Landung); je Familie bestanden, Zeitverbraucher je Familie"
+  },
+  {
+   "id": "p004-lab-q6k-04of16",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "lab",
+    "cases_seed": "1",
+    "repeat": "1",
+    "shard": "4/16",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "P0-004: Neumessung der Lab-Familien mit Gesprächszustand, Wächter und Telemetrie (Stand nach Landung); je Familie bestanden, Zeitverbraucher je Familie"
+  },
+  {
+   "id": "p004-lab-q6k-05of16",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "lab",
+    "cases_seed": "1",
+    "repeat": "1",
+    "shard": "5/16",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "P0-004: Neumessung der Lab-Familien mit Gesprächszustand, Wächter und Telemetrie (Stand nach Landung); je Familie bestanden, Zeitverbraucher je Familie"
+  },
+  {
+   "id": "p004-lab-q6k-06of16",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "lab",
+    "cases_seed": "1",
+    "repeat": "1",
+    "shard": "6/16",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "P0-004: Neumessung der Lab-Familien mit Gesprächszustand, Wächter und Telemetrie (Stand nach Landung); je Familie bestanden, Zeitverbraucher je Familie"
+  },
+  {
+   "id": "p004-lab-q6k-07of16",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "lab",
+    "cases_seed": "1",
+    "repeat": "1",
+    "shard": "7/16",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "P0-004: Neumessung der Lab-Familien mit Gesprächszustand, Wächter und Telemetrie (Stand nach Landung); je Familie bestanden, Zeitverbraucher je Familie"
+  },
+  {
+   "id": "p004-lab-q6k-08of16",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "lab",
+    "cases_seed": "1",
+    "repeat": "1",
+    "shard": "8/16",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "P0-004: Neumessung der Lab-Familien mit Gesprächszustand, Wächter und Telemetrie (Stand nach Landung); je Familie bestanden, Zeitverbraucher je Familie"
+  },
+  {
+   "id": "p004-lab-q6k-09of16",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "lab",
+    "cases_seed": "1",
+    "repeat": "1",
+    "shard": "9/16",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "P0-004: Neumessung der Lab-Familien mit Gesprächszustand, Wächter und Telemetrie (Stand nach Landung); je Familie bestanden, Zeitverbraucher je Familie"
+  },
+  {
+   "id": "p004-lab-q6k-10of16",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "lab",
+    "cases_seed": "1",
+    "repeat": "1",
+    "shard": "10/16",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "P0-004: Neumessung der Lab-Familien mit Gesprächszustand, Wächter und Telemetrie (Stand nach Landung); je Familie bestanden, Zeitverbraucher je Familie"
+  },
+  {
+   "id": "p004-lab-q6k-11of16",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "lab",
+    "cases_seed": "1",
+    "repeat": "1",
+    "shard": "11/16",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "P0-004: Neumessung der Lab-Familien mit Gesprächszustand, Wächter und Telemetrie (Stand nach Landung); je Familie bestanden, Zeitverbraucher je Familie"
+  },
+  {
+   "id": "p004-lab-q6k-12of16",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "lab",
+    "cases_seed": "1",
+    "repeat": "1",
+    "shard": "12/16",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "P0-004: Neumessung der Lab-Familien mit Gesprächszustand, Wächter und Telemetrie (Stand nach Landung); je Familie bestanden, Zeitverbraucher je Familie"
+  },
+  {
+   "id": "p004-lab-q6k-13of16",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "lab",
+    "cases_seed": "1",
+    "repeat": "1",
+    "shard": "13/16",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "P0-004: Neumessung der Lab-Familien mit Gesprächszustand, Wächter und Telemetrie (Stand nach Landung); je Familie bestanden, Zeitverbraucher je Familie"
+  },
+  {
+   "id": "p004-lab-q6k-14of16",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "lab",
+    "cases_seed": "1",
+    "repeat": "1",
+    "shard": "14/16",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "P0-004: Neumessung der Lab-Familien mit Gesprächszustand, Wächter und Telemetrie (Stand nach Landung); je Familie bestanden, Zeitverbraucher je Familie"
+  },
+  {
+   "id": "p004-lab-q6k-15of16",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "lab",
+    "cases_seed": "1",
+    "repeat": "1",
+    "shard": "15/16",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "P0-004: Neumessung der Lab-Familien mit Gesprächszustand, Wächter und Telemetrie (Stand nach Landung); je Familie bestanden, Zeitverbraucher je Familie"
   }
  ]
 }
