@@ -8,10 +8,13 @@
     "status": 200
    },
    "issues": {
+    "after": "Y3Vyc29yOnYyOpLPAAABoj3rAIjPAAAAAZQUT5A%3D",
     "done": true,
     "errors": [],
     "etag_probe": "W/\"0558940dc70107aa712354c7f941cb25136d9c2f67297beb6d79529efab76282\"",
-    "kept": 227,
+    "index": 1,
+    "kept": 99,
+    "mode": "cursor",
     "newest": "2026-12-08T05:48:36Z",
     "next_page": 7,
     "oldest": "2026-03-19T03:51:45Z",
@@ -24,7 +27,7 @@
     "next_page": 2,
     "seen": 50
    },
-   "updated_at": "2026-12-08T10:11:08Z"
+   "updated_at": "2026-12-08T12:42:04Z"
   },
   "QwenLM/Qwen3.5": {
    "advisories": {
@@ -34,10 +37,13 @@
     "status": 200
    },
    "issues": {
+    "after": "Y3Vyc29yOnYyOpLPAAABoHqqqYDPAAAAAUAloJA%3D",
     "done": true,
     "errors": [],
     "etag_probe": "W/\"2bffc69658e76960c9ec9c83e58e6d9058d4e41c3e311db92029ffaea468a44f\"",
-    "kept": 60,
+    "index": 1,
+    "kept": 34,
+    "mode": "cursor",
     "newest": "2026-12-05T17:49:12Z",
     "next_page": 3,
     "oldest": "2026-02-16T05:24:07Z",
@@ -50,7 +56,7 @@
     "next_page": 2,
     "seen": 0
    },
-   "updated_at": "2026-12-08T10:11:01Z"
+   "updated_at": "2026-12-08T12:41:57Z"
   },
   "deepset-ai/haystack": {
    "advisories": {
@@ -140,15 +146,16 @@
     "status": 200
    },
    "issues": {
-    "after": null,
-    "done": false,
+    "after": "Y3Vyc29yOnYyOpLPAAABolUcKpjPAAAAAZleXUc%3D",
+    "done": true,
     "errors": [],
-    "kept": 0,
+    "index": 1,
+    "kept": 6120,
     "mode": "cursor",
-    "newest": null,
-    "next_page": 1,
-    "oldest": null,
-    "seen": 0,
+    "newest": "2026-12-08T12:23:28Z",
+    "next_page": 300,
+    "oldest": "2023-03-10T21:33:07Z",
+    "seen": 29815,
     "total": 29699
    },
    "releases": {
@@ -157,7 +164,7 @@
     "next_page": 87,
     "seen": 8541
    },
-   "updated_at": "2026-12-08T10:10:23Z"
+   "updated_at": "2026-12-08T12:41:11Z"
   },
   "ggml-org/whisper.cpp": {
    "advisories": {
@@ -219,14 +226,17 @@
     "status": 200
    },
    "issues": {
+    "after": "Y3Vyc29yOnYyOpLPAAABoiJRa3jPAAAAAY1NO4U%3D",
     "done": true,
     "errors": [],
     "etag_probe": "W/\"b8927f0d393dabc18486d8ce2aa878fcca1ab9bf4755dc1239f85dbc53165099\"",
-    "kept": 1167,
-    "newest": "2026-12-08T10:05:51Z",
+    "index": 1,
+    "kept": 498,
+    "mode": "cursor",
+    "newest": "2026-12-08T11:54:18Z",
     "next_page": 30,
     "oldest": "2024-07-26T07:39:00Z",
-    "seen": 2881,
+    "seen": 2882,
     "total": 1
    },
    "releases": {
@@ -235,7 +245,7 @@
     "next_page": 2,
     "seen": 1
    },
-   "updated_at": "2026-12-08T10:10:57Z"
+   "updated_at": "2026-12-08T12:41:54Z"
   },
   "langchain-ai/langgraph": {
    "issues": {
@@ -366,17 +376,17 @@
     "status": 200
    },
    "issues": {
+    "after": null,
     "done": false,
-    "errors": [
-     "page 100 status 422"
-    ],
-    "etag_probe": "W/\"e7ddb4f8c4c71a96eb040a8509edd71511b9157ee200ac99ad1393ae584ab7ea\"",
-    "kept": 3459,
-    "newest": "2026-09-03T08:40:28Z",
-    "next_page": 100,
-    "oldest": "2023-12-01T12:03:36Z",
-    "seen": 9900,
-    "total": 1
+    "errors": [],
+    "index": 1,
+    "kept": 0,
+    "mode": "cursor",
+    "newest": null,
+    "next_page": 1,
+    "oldest": null,
+    "seen": 0,
+    "total": 21779
    },
    "releases": {
     "done": true,
@@ -387,7 +397,7 @@
    "updated_at": "2026-12-08T10:13:05Z"
   }
  },
- "last_backfill_at": "2026-12-08T10:40:37Z",
+ "last_backfill_at": "2026-12-08T12:42:06Z",
  "last_run_at": "2026-12-07T22:37:31Z",
  "schema": 1,
  "sources": {

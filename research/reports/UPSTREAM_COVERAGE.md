@@ -1,16 +1,16 @@
 # Upstream-Abdeckung
 
-Stand 2026-12-08T10:40:37Z. Zahlen kommen aus den Cursorn des Scouts: erfasst heißt gelesen und gezählt; „relevant“ heißt mit Auszug gespeichert. Nichts hier belegt Vollständigkeit außer der Spalte „fertig“.
+Stand 2026-12-08T12:42:06Z. Zahlen kommen aus den Cursorn des Scouts: erfasst heißt gelesen und gezählt; „relevant“ heißt mit Auszug gespeichert. Nichts hier belegt Vollständigkeit außer der Spalte „fertig“.
 
-Quellen: 57 (GitHub: 52, davon vollständig 9, begonnen 14, nicht begonnen 38; außerhalb von GitHub: 4).
+Quellen: 57 (GitHub: 52, davon vollständig 10, begonnen 14, nicht begonnen 38; außerhalb von GitHub: 4).
 
 | Quelle | Lizenz | Meldungen gesamt | erfasst | relevant | Zeitraum | fertig | Releases | Sicherheitsmeldungen | KB-Verweise | nicht erfasst / Fehler |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ggml-org/llama.cpp | MIT | 29699 | 0 | 0 | - | nein | 8541 | 13 (200) | 16 | ab Seite 1 (Cursor) |
-| ikawrakow/ik_llama.cpp | MIT | 1 | 2881 | 1167 | 2024-07-26 bis 2026-12-08 | ja | 1 | 0 (200) | 0 |  |
-| QwenLM/Qwen3.5 | Apache-2.0 | 1 | 114 | 60 | 2026-02-16 bis 2026-12-05 | ja | 0 | 0 (200) | 0 |  |
-| PrismML-Eng/llama.cpp | MIT | 1 | 519 | 227 | 2026-03-19 bis 2026-12-08 | ja | 50 | 0 (200) | 0 |  |
-| unslothai/unsloth | Apache-2.0 | 1 | 9900 | 3459 | 2023-12-01 bis 2026-09-03 | nein | 100 | 0 (200) | 0 | ab Seite 100 (Cursor); page 100 status 422 |
+| ggml-org/llama.cpp | MIT | 29699 | 29815 | 6120 | 2023-03-10 bis 2026-12-08 | ja | 8541 | 13 (200) | 16 |  |
+| ikawrakow/ik_llama.cpp | MIT | 1 | 2882 | 498 | 2024-07-26 bis 2026-12-08 | ja | 1 | 0 (200) | 0 |  |
+| QwenLM/Qwen3.5 | Apache-2.0 | 1 | 114 | 34 | 2026-02-16 bis 2026-12-05 | ja | 0 | 0 (200) | 0 |  |
+| PrismML-Eng/llama.cpp | MIT | 1 | 519 | 99 | 2026-03-19 bis 2026-12-08 | ja | 50 | 0 (200) | 0 |  |
+| unslothai/unsloth | Apache-2.0 | 21779 | 0 | 0 | - | nein | 100 | 0 (200) | 0 | ab Seite 1 (Cursor) |
 | microsoft/T-MAC | MIT | 1 | 99 | 35 | 2024-02-03 bis 2026-08-24 | ja | 1 | 0 (200) | 0 |  |
 | docling-project/docling | MIT | 1 | 5246 | 2831 | 2024-07-15 bis 2026-12-08 | ja | 248 | 43 (200) | 2 |  |
 | docling-project/docling.rs | MIT | 1 | 1344 | 493 | 2026-06-27 bis 2026-12-08 | ja | 523 | 0 (200) | 0 |  |

@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-08T10:40:37Z",
+ "generated_at": "2026-12-08T12:42:06Z",
  "repos": [
   {
    "repo": "ggml-org/llama.cpp",
@@ -7,23 +7,23 @@
    "tracker": "github",
    "status": "active",
    "total_issues_and_prs": 29699,
-   "seen": 0,
-   "kept_relevant": 0,
-   "captured_share": 0.0,
+   "seen": 29815,
+   "kept_relevant": 6120,
+   "captured_share": 1.0,
    "period": [
-    null,
-    null
+    "2023-03-10T21:33:07Z",
+    "2026-12-08T12:23:28Z"
    ],
-   "next_page": 1,
-   "done": false,
+   "next_page": 300,
+   "done": true,
    "releases_seen": 8541,
    "releases_done": true,
    "advisories_seen": 13,
    "advisories_status": 200,
    "errors": [],
-   "last_update": "2026-12-08T10:10:23Z",
+   "last_update": "2026-12-08T12:41:11Z",
    "kb_references": 16,
-   "not_captured": "ab Seite 1 (Cursor)"
+   "not_captured": null
   },
   {
    "repo": "ikawrakow/ik_llama.cpp",
@@ -31,12 +31,12 @@
    "tracker": "github",
    "status": "active",
    "total_issues_and_prs": 1,
-   "seen": 2881,
-   "kept_relevant": 1167,
+   "seen": 2882,
+   "kept_relevant": 498,
    "captured_share": 1.0,
    "period": [
     "2024-07-26T07:39:00Z",
-    "2026-12-08T10:05:51Z"
+    "2026-12-08T11:54:18Z"
    ],
    "next_page": 30,
    "done": true,
@@ -45,7 +45,7 @@
    "advisories_seen": 0,
    "advisories_status": 200,
    "errors": [],
-   "last_update": "2026-12-08T10:10:57Z",
+   "last_update": "2026-12-08T12:41:54Z",
    "kb_references": 0,
    "not_captured": null
   },
@@ -56,7 +56,7 @@
    "status": "active",
    "total_issues_and_prs": 1,
    "seen": 114,
-   "kept_relevant": 60,
+   "kept_relevant": 34,
    "captured_share": 1.0,
    "period": [
     "2026-02-16T05:24:07Z",
@@ -69,7 +69,7 @@
    "advisories_seen": 0,
    "advisories_status": 200,
    "errors": [],
-   "last_update": "2026-12-08T10:11:01Z",
+   "last_update": "2026-12-08T12:41:57Z",
    "kb_references": 0,
    "not_captured": null
   },
@@ -80,7 +80,7 @@
    "status": "active",
    "total_issues_and_prs": 1,
    "seen": 519,
-   "kept_relevant": 227,
+   "kept_relevant": 99,
    "captured_share": 1.0,
    "period": [
     "2026-03-19T03:51:45Z",
@@ -93,7 +93,7 @@
    "advisories_seen": 0,
    "advisories_status": 200,
    "errors": [],
-   "last_update": "2026-12-08T10:11:08Z",
+   "last_update": "2026-12-08T12:42:04Z",
    "kb_references": 0,
    "not_captured": null
   },
@@ -102,26 +102,24 @@
    "license": "Apache-2.0",
    "tracker": "github",
    "status": "active",
-   "total_issues_and_prs": 1,
-   "seen": 9900,
-   "kept_relevant": 3459,
-   "captured_share": 1.0,
+   "total_issues_and_prs": 21779,
+   "seen": 0,
+   "kept_relevant": 0,
+   "captured_share": 0.0,
    "period": [
-    "2023-12-01T12:03:36Z",
-    "2026-09-03T08:40:28Z"
+    null,
+    null
    ],
-   "next_page": 100,
+   "next_page": 1,
    "done": false,
    "releases_seen": 100,
    "releases_done": true,
    "advisories_seen": 0,
    "advisories_status": 200,
-   "errors": [
-    "page 100 status 422"
-   ],
+   "errors": [],
    "last_update": "2026-12-08T10:13:05Z",
    "kb_references": 0,
-   "not_captured": "ab Seite 100 (Cursor)"
+   "not_captured": "ab Seite 1 (Cursor)"
   },
   {
    "repo": "microsoft/T-MAC",
@@ -1381,10 +1379,10 @@
  "summary": {
   "repos": 57,
   "github_repos": 52,
-  "complete": 9,
+  "complete": 10,
   "started": 14,
   "not_started": 38,
   "external_trackers": 4,
-  "kept_relevant_total": 20576
+  "kept_relevant_total": 22414
  }
 }
