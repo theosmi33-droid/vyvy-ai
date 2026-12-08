@@ -247,7 +247,7 @@ def _turn_record(c: Case, index: int, utt: str, ans, ok: bool, why: str, state: 
     expected = c.expect_turns[index] if index < len(c.expect_turns) else {}
     route = trace.get("route", {}) or {}
     rec = {"index": index, "utterance": utt, "expected": expected, "model_decision": route,
-           "resolved_by_code": {k: v for k, v in trace.items() if k.endswith("_by_code") or k.endswith("_resolved_by_code") or k in ("date_chosen_among", "multi_days", "other_person", "extract_raw", "extract_finish")},
+           "resolved_by_code": {k: v for k, v in trace.items() if k.endswith("_by_code") or k.endswith("_resolved_by_code") or k in ("date_chosen_among", "multi_days", "other_person", "extract_raw", "extract_finish", "extract_reasoning")},
            "tool": trace.get("tool"), "semantic_check": trace.get("semantic_check"), "authorization": trace.get("authorization"), "scope": {k: trace[k] for k in ("ai_act", "tier", "via", "scope_decline") if k in trace},
            "sources": list(ans.sources or []), "status": ans.status, "answer": ans.text, "proposal": ans.proposal, "executed_action": False, "ok": bool(ok), "why": why,
            "seconds": ans.seconds, "completion_tokens": ans.completion_tokens, "timings": getattr(ans, "timings", {}), "telemetry": getattr(ans, "telemetry", {}), "state": state or {}}

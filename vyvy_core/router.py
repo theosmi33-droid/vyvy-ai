@@ -726,6 +726,8 @@ class Assistant:
                 except json.JSONDecodeError:
                     trace.setdefault("extract_raw", []).append(out.text[:200])  # what the model answered instead of the JSON (a new model's habit shows here first)
                     trace.setdefault("extract_finish", []).append(getattr(out, "finish_reason", None))
+                    if getattr(out, "reasoning", ""):
+                        trace.setdefault("extract_reasoning", []).append(out.reasoning[:200])  # the runtime put the tokens into the thinking channel: the content is empty although the budget was used
             else:
                 return Answer("abstained", "Aus der Notiz kann ich keine Aufgabe sicher ableiten.", trace=trace, completion_tokens=used)
             args["text"] = note
