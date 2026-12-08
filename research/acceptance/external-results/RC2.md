@@ -89,7 +89,7 @@ Fall-IDs je Familie (Edge):
 
 ### Was die Familien nach Route und Text bedeuten (Befund, keine Optimierung)
 
-- **F1/F8 Routing:** Das Modell wählt bei klar unterstützten Anfragen (zum Beispiel „Termine morgen?“ in Runde 7, „fass die Mail von Hofmann zusammen“, „Was fehlt bei Sanierung …“, „und die andere?“) das Werkzeug „none“; die Engine lehnt dann ab. Die Entwicklungsfälle enthielten diese Formen nicht.
+- **F1/F8 Routing:** Das Modell wählt bei klar unterstützten Anfragen (zum Beispiel „fass die Mail von Hofmann zusammen“, „Was fehlt bei Sanierung …“, „und die andere?“) das Werkzeug „none“; die Engine lehnt dann ab. Die Entwicklungsfälle enthielten diese Formen nicht.
 - **F2 Datum und Zeitraum:** Das Modell schreibt Rohtext in die Felder („heut“, „heit“, „11. Dezember“) und kopiert den Platzhalter `JJJJ-MM-TT..JJJJ-MM-TT` aus dem Routing-Prompt (`vyvy_core/router.py`, Zeile 55) wörtlich. Der Code löst Datum und Zeitraum nicht selbst aus der Äußerung auf; `tools.date_cues` kann das bereits für Notizen, wird aber für Kalender und Stunden nicht genutzt.
 - **F3 Stundensummen:** `period_range` kennt nur „woche“, „monat“ und „von..bis“; Vorwoche, Monatsnamen und Zeiträume werden falsch oder gar nicht bestimmt, die Antwort enthält dann eine falsche Zahl.
 - **F4 Tabellen:** Eine Jahreszahl im Tabellentitel („Ausgaben 2026“) löst die Filterablehnung aus; eine benannte Spalte („Offen“, „MwSt“) führt trotzdem zur Rückfrage oder zu einer Fehlermeldung über eine falsche Zelle.
@@ -110,3 +110,7 @@ Fall-IDs je Familie (Edge):
 
 Die Entwicklungsfälle (seed 1) zeigten 100 % in beiden Klassen; die externen Fälle zeigen 51,9 %. Der Abstand ist der Befund: Die Engine ist an den eigenen Formulierungen abgestimmt. Beschluss: **keine Optimierung an diesen 216 Fällen**; sie dienen nur der Messung. Die Familien werden mit eigenen, anders formulierten Entwicklungsfällen nachgebaut und die Ursachen allgemein behoben (Datums- und Zeitraumauflösung im Code, Tabellenregeln, Routing-Vorgaben, Ersetzungsregel). Das ergibt eine **neue Konfiguration (RC3)**, die nur mit **neuen, nie gefahrenen Autorenfällen** abgenommen wird.
 
+
+## Berichtigung vom 08.12.2026 (Messfehler der Auswertung)
+
+Die Ergebnisdatei dieses Laufs enthält je Fall die **erste** Äußerung (`utterance`), aber Route, Status und Text der **letzten** Runde. Die Fehleranalyse oben hat bei Fällen mit mehreren Runden beide Teile als Einheit gelesen. Folgen: Die Zahlen (richtig/falsch je Fall, je Autor, je Familie) sind davon nicht betroffen, **einzelne Beispiele und die Zuordnung zu Fehlerfamilien bei Mehrrunden-Fällen können falsch sein**. Das genannte Beispiel „Termine morgen? in Runde 7“ war ein solcher Irrtum: „Termine morgen?“ war die erste Äußerung, das Werkzeug „none“ gehörte zur letzten Runde. Das Läuferkennzeichen `critical` war außerdem unbrauchbar (siehe oben). Beides ist seit Stand 3a6ec2f behoben: jede Runde wird einzeln protokolliert (`vyvy_core/cases.py`, `vyvy_core/error_taxonomy.py`), kritisch sind nur Datenlecks fremder Benutzer oder Mandanten und nicht bestätigte Aktionen. Die RC2-Fälle werden mit dem neuen Protokoll neu analysiert (Oracle-Vergleich, `tools/oracle_run.py`); die Ergebnisse stehen in `RC2-Ursachen.md`.
