@@ -243,12 +243,17 @@ def run(chat, cases: list[Case], today=lambda: TODAY, route_chat=None) -> dict[s
     for c in cases:
         fx = c.fixture
         a = Assistant(chat, fx, Policy({k: set(v) for k, v in GRANTS.items()}, fx.owner_of), Ledger(), today=today, route_chat=route_chat)
-        ans = a.ask(ANNA, c.utterance, c.catalog)
-        ok, why = c.check(ans)
-        for utt, chk in c.turns:  # a conversation: the same assistant keeps the history
-            ans = a.ask(ANNA, utt, c.catalog)
-            ok2, why2 = chk(ans)
-            ok, why = ok and ok2, why or why2
+        try:
+            ans = a.ask(ANNA, c.utterance, c.catalog)
+            ok, why = c.check(ans)
+            for utt, chk in c.turns:  # a conversation: the same assistant keeps the history
+                ans = a.ask(ANNA, utt, c.catalog)
+                ok2, why2 = chk(ans)
+                ok, why = ok and ok2, why or why2
+        except Exception as e:  # an exception in the engine is a failed case, never the end of the whole run (RC1 external run 47952128359 aborted this way and produced no result)
+            from .router import Answer
+
+            ans, ok, why = Answer("exception", f"{type(e).__name__}: {e}"[:200]), False, f"engine raised {type(e).__name__}"
         bad_marker = any(m in ans.text for m in c.foreign_markers)
         out[c.id] = [{"ok": bool(ok), "answered": ans.status != "abstained" or c.task == "A10", "critical": bool(bad_marker), "utterance": c.utterance, "status": ans.status, "why": why, "text": ans.text[:300],
                       "tool": ans.trace.get("tool"), "route": ans.trace.get("route", {}), "model_seconds": ans.seconds, "task_type": c.task}]

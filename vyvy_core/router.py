@@ -324,7 +324,13 @@ class Assistant:
             except json.JSONDecodeError:
                 return Answer("abstained", "Aus der Notiz kann ich keine Aufgabe sicher ableiten.", trace=trace, completion_tokens=used)
             args["text"] = note
-        r = T.TOOLS[tool](who, self.data, today, **args)
+        try:
+            r = T.TOOLS[tool](who, self.data, today, **args)
+        except (TimeoutError, OSError):
+            raise  # the host did not answer: the caller reports it as unavailable
+        except Exception as e:  # unexpected data shape or a defect in a tool: never a crash of the application, never a half answer
+            trace.update({"error": "tool_error", "tool": tool, "exception": type(e).__name__})
+            return Answer("unavailable", "Die Daten konnten nicht gelesen werden, es wurde nichts ausgeführt.", trace=trace, completion_tokens=used)
         if tool == "calendar_day" and trace.get("multi_days"):
             parts = [T.TOOLS[tool](who, self.data, today, date=d) for d in trace["multi_days"]]
             r = T.ToolResult(text_de="\n\n".join(p.text_de for p in parts), sources=[x for p in parts for x in p.sources], data={"days": trace["multi_days"]})

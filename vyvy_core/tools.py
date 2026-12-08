@@ -81,8 +81,8 @@ def calendar_day(who: Identity, data: PartnerData, today: dt.date, date: str | N
 
 
 def tasks_overdue(who: Identity, data: PartnerData, today: dt.date, **_) -> ToolResult:
-    rows = [t for t in data.tasks(who) if not t["done"] and t["due"] < today.isoformat()]
-    rows.sort(key=lambda t: (t["due"], t["id"]))
+    rows = [t for t in data.tasks(who) if not t.get("done") and t.get("due") and str(t["due"]) < today.isoformat()]  # a task without a deadline is never overdue (the partner data may have none)
+    rows.sort(key=lambda t: (str(t["due"]), str(t.get("id", ""))))
     if not rows:
         return ToolResult(text_de="Es sind keine Aufgaben überfällig.", sources=["Aufgabenliste"], data={"tasks": []})
     lines = [f"{t['title']} (fällig am {dt.date.fromisoformat(t['due']).strftime('%d.%m.%Y')})" for t in rows]
@@ -112,7 +112,7 @@ def time_sum(who: Identity, data: PartnerData, today: dt.date, period: str | Non
         return ToolResult(ok=False, abstain="Den Zeitraum kann ich nicht eindeutig bestimmen (Woche, Monat oder von..bis).")
     start, end, label = rng
     rows = data.time_entries(who, start, end)
-    total = sum((Decimal(str(r["hours"])) for r in rows), Decimal(0))
+    total = sum((Decimal(str(r["hours"])) for r in rows if r.get("hours") is not None), Decimal(0))
     return ToolResult(text_de=f"Gearbeitet {label}: {de_number(total, 'Stunden')} ({len(rows)} Einträge, {start.strftime('%d.%m.%Y')} bis {end.strftime('%d.%m.%Y')}).",
                       sources=[f"Zeiteintrag {r['id']}" for r in rows], data={"hours": str(total), "entries": len(rows)})
 
