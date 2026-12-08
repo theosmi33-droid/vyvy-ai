@@ -81,3 +81,46 @@ def test_when_was_that_with_a_name_is_a_search_not_a_day():
     assert r.status == "answered" and "Fischer" in r.text and r.trace.get("calendar_find_by_code") == "Fischer"
     r2 = a.ask(ANNA, "Welche Termine habe ich morgen?", acc.CATALOG)  # an ordinary day question is not rerouted
     assert "calendar_find_by_code" not in r2.trace
+
+
+# ---- Lab shards 01 and 02 (runs 48100350631, 48100364372): a status question without a tool, a task query that lost a word, interjections before a correction ----------------------
+
+
+def _tasks_data():
+    d = acc.fixture()
+    d.task_rows = [{"id": "k1", "tenant": "t1", "user": "anna", "title": "Lieferung für Okonkwo", "due": "2026-11-24", "done": False},
+                   {"id": "k2", "tenant": "t1", "user": "anna", "title": "Aufmaß auswerten Okonkwo", "due": "2026-12-01", "done": False},
+                   {"id": "k3", "tenant": "t1", "user": "anna", "title": "Mahnung Wolf", "due": "2026-11-20", "done": False},
+                   {"id": "k4", "tenant": "t1", "user": "anna", "title": "Aufmaß auswerten Wolf", "due": "2026-12-01", "done": False}]
+    return d
+
+
+def test_a_status_question_the_model_gave_no_tool_is_answered_by_the_task_that_carries_all_the_words():
+    a, _ = make({}, _tasks_data())  # the model returns `none` for everything
+    ans = a.ask(ANNA, "Wie steht es um Lieferung für Okonkwo?", {})
+    assert ans.status == "answered" and "Lieferung für Okonkwo" in ans.text and "24.11.2026" in ans.text and "überfällig" in ans.text and "Aufmaß" not in ans.text
+    assert ans.trace.get("tasks_find_by_code") == "Lieferung für Okonkwo"
+    nothing = a.ask(ANNA, "Wie steht es um Vertrag für Hoffmann?", {})  # no task carries the words: the model's decision (no tool) stays
+    assert nothing.status == "abstained" and "tasks_find_by_code" not in nothing.trace
+
+
+def test_a_task_query_that_lost_a_word_is_completed_from_the_sentence_and_never_widened_without_a_hit():
+    a, _ = make({"Ist die Aufgabe mit Wolf und dem Mahnung schon überfällig?": {"tool": "tasks_find", "query": "Wolf"}}, _tasks_data())
+    ans = a.ask(ANNA, "Ist die Aufgabe mit Wolf und dem Mahnung schon überfällig?", {})
+    assert ans.status == "answered" and "Mahnung Wolf" in ans.text and "Aufmaß" not in ans.text and ans.trace.get("tasks_query_completed_by") == ["Mahnung"]
+    assert T.extra_task_words("Ist die Aufgabe mit Wolf schon überfällig?", "Wolf") == [] and T.extra_task_words("Wie steht es um Lieferung für Okonkwo?", "Lieferung Okonkwo") == []
+    b, _ = make({"Ist die Aufgabe mit Wolf und dem Zeugnis schon überfällig?": {"tool": "tasks_find", "query": "Wolf"}}, _tasks_data())
+    assert "Zeugnis Wolf" not in b.ask(ANNA, "Ist die Aufgabe mit Wolf und dem Zeugnis schon überfällig?", {}).text  # a word without a task: the model's query stands
+
+
+def test_status_question_words():
+    assert T.status_question_query("Wie steht es um Lieferung für Okonkwo?") == "Lieferung für Okonkwo"
+    assert T.status_question_query("Guten Morgen! Wie steht es um Vertrag für Hoffmann? Das brauche ich gleich.") == "Vertrag für Hoffmann"
+    assert T.status_question_query("Wie ist der Stand von Mahnung Weber?") == "Mahnung Weber" and T.status_question_query("Was steht morgen an?") is None
+
+
+def test_interjections_before_a_correction_are_not_the_cue():
+    a, _ = make({"Termine am Dienstag?": {"tool": "calendar_day", "date": "Dienstag"}})
+    a.ask(ANNA, "Termine am Dienstag?", {})
+    ans = a.ask(ANNA, "Du, Ach, doch lieber Freitag.", {})
+    assert ans.status == "answered" and "Freitag" in ans.text and ans.trace.get("followup_of") == "calendar_day"

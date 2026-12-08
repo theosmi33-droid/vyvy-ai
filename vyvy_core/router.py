@@ -346,6 +346,9 @@ class Assistant:
         """The part of a short sentence that carries the follow-up: a preamble before a colon ("Ich bräuchte kurz was: Dann noch Freitag.") and chatter before or after ("Sorry, ich bin gerade unterwegs. Und die andere von dem? Danke dir!") are
         not part of it. Only when exactly one sentence carries the cue; otherwise the words stay as they are."""
         u = utterance.strip()
+        stripped = re.sub(r"(?i)^(?:(?:du|na|ach|oh|hey|äh+m?|hm+|also|sag\s+mal|hör\s+mal)\b[,.!]*\s*)+", "", u)  # "Du, Ach, doch lieber Freitag.": interjections in front are not the cue
+        if stripped and len(stripped.split()) >= 2:
+            u = stripped
         m = re.match(r"^[^:]{0,45}:\s+(.{3,})$", u)
         if m and len(m.group(1).split()) <= 8:
             u = m.group(1)
@@ -524,6 +527,15 @@ class Assistant:
         if route_override is None and tool in ("calendar_day", "tasks_overdue", "time_sum", "none") and T.reminder_intent(utterance):  # "Erinnere mich am 14.12. an …" is a task, not a calendar question
             route = {"tool": "task_from_note", "text": utterance}
             tool = "task_from_note"
+        if route_override is None and tool == "none" and (sq := T.status_question_query(utterance)) and (probe := T.tasks_find(who, self.data, today, query=sq)).ok:  # "Wie steht es um Lieferung für Okonkwo?": the model named no tool; a task that carries all the words is the answer, none = the model's decision stays
+            route = {"tool": "tasks_find", "query": sq}
+            tool = "tasks_find"
+            probe_note = {"tasks_find_by_code": sq}
+        else:
+            probe_note = {}
+        if route_override is None and tool == "tasks_find" and (extra := T.extra_task_words(utterance, str(route.get("query") or ""))) and T.tasks_find(who, self.data, today, query=f"{route.get('query') or ''} {' '.join(extra)}").ok:  # the model's query lost a word the person said: a task with ALL the words is meant
+            route = {**route, "query": f"{route.get('query') or ''} {' '.join(extra)}".strip()}
+            probe_note = {**probe_note, "tasks_query_completed_by": extra}
         if route_override is None and tool == "tasks_find" and not _request_like(utterance) and T.date_cues(utterance, today):  # "aufgabe lieferplan becker donnerstag": a dictated task, not a question about one
             route = {"tool": "task_from_note", "text": utterance}
             tool = "task_from_note"
@@ -538,7 +550,7 @@ class Assistant:
             finally:
                 self._depth -= 1
             return self._combine(utterance, [(first, a1), (rest, a2)], used)
-        trace: dict = {"route": {k: v for k, v in route.items() if k != "rest"}}
+        trace: dict = {"route": {k: v for k, v in route.items() if k != "rest"}, **probe_note}
         if tool == "decline":  # the model judged the PURPOSE of the request (evaluation of persons, creditworthiness of a private person, data of another person): declined with the reason, nothing routed, nothing executed
             reason = _fold(str(route.get("reason") or ""))
             if reason.startswith("fremd") or "identit" in reason:

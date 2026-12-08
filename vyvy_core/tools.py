@@ -209,6 +209,30 @@ def tasks_find(who: Identity, data: PartnerData, today: dt.date, query: str | No
     return ToolResult(text_de="Gefundene Aufgaben:\n" + "\n".join(lines), facts=lines, sources=[f"Aufgabe {r['id']}" for r in hits[:5]], data={"tasks": [r["id"] for r in hits[:5]]})
 
 
+_STATUS_Q = re.compile(r"(?i)\bwie\s+(?:steht(?:'s|\s+es)?|läuft(?:'s|\s+es)?)\s+(?:es\s+)?um\s+(.+?)\s*(?:[?!.]|$)|\b(?:wie|was)\s+ist\s+der\s+(?:stand|status)\s+(?:von|bei|der|des|vom)\s+(.+?)\s*(?:[?!.]|$)")
+
+
+def status_question_query(utterance: str) -> str | None:
+    """"Wie steht es um Lieferung für Okonkwo?" / "Wie ist der Stand von Mahnung Weber?": the words the state of ONE thing is asked about, or None. The caller only uses it when a task carries all those words."""
+    m = _STATUS_Q.search(utterance)
+    q = (m.group(1) or m.group(2)) if m else None
+    q = re.sub(r"(?i)^(?:die|der|das|den|dem|unsere?n?|meine?n?)\s+", "", q or "").strip()
+    return q if q and len(q.split()) <= 6 else None
+
+
+def extra_task_words(utterance: str, query: str | None) -> list[str]:
+    """Capitalised words of the sentence that the model's task query left out ("Ist die Aufgabe mit Wolf und dem Mahnung schon überfällig?" with query "Wolf": Mahnung). No sentence opener, no stop word."""
+    have = {_fold(w) for w in re.findall(r"\w{3,}", (query or "").lower())}
+    out = []
+    for i, m in enumerate(re.finditer(r"[A-ZÄÖÜ][\wäöüß-]{2,}", utterance)):
+        w = m.group(0)
+        at_start = not utterance[:m.start()].strip() or utterance[:m.start()].rstrip().endswith((".", "!", "?"))
+        if at_start or _fold(w) in _FIND_STOP | {"aufgabe", "aufgaben", "überfällig", "ueberfaellig", "guten", "morgen", "danke", "bitte"} or _fold(w) in have or w.lower() in _NOT_A_NAME:
+            continue
+        out.append(w)
+    return out
+
+
 def period_range(period: str | None, today: dt.date) -> tuple[dt.date, dt.date, str] | None:
     p = (period or "").strip().lower()
     if p in ("woche", "diese woche"):
