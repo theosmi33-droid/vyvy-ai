@@ -183,7 +183,7 @@ def periods_in(text: str, today: dt.date) -> list[tuple[dt.date, dt.date, str]]:
         for m in rx.finditer(rest):
             out.append((m.start(), a, b, label))
             rest = rest[: m.start()] + " " * (m.end() - m.start()) + rest[m.end():]
-    for m in re.finditer(rf"\b({_MONTH_RX})(?:\s+(\d{{4}}))?\b", rest, re.I):
+    for m in re.finditer(rf"\b({_MONTH_RX})(?:stunden|zeiten|arbeitszeit\w*)?(?:\s+(\d{{4}}))?\b", rest, re.I):  # "Novemberstunden" names the month too
         mon = _MONTH[m.group(1).lower()]
         year = int(m.group(2)) if m.group(2) else (today.year if mon <= today.month else today.year - 1)  # a month name without a year is the latest one that is not in the future
         a = dt.date(year, mon, 1)
