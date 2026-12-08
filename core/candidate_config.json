@@ -2,27 +2,28 @@
  "schema": 2,
  "frozen_on": "2026-12-08",
  "note": "Eingefrorene Kandidatenkonfiguration. `python tools/freeze.py verify` prüft jeden Hash; eine Abweichung stoppt die Abnahme. Jede Änderung an einem der Teile macht Ergebnisse ungültig und verlangt eine neue Konfiguration.",
- "engine_commit": "693b65b95a962f34ee2c8088c43eadbb8a1fd7db",
+ "engine_commit": "e9ac848d16b4929d97780051c67a828f6e7c5d51",
  "engine_modules": {
   "vyvy_core": "8cb7558b47855033957c76826abfac8fa51a7706ba6ff7fce7bf16f3916fc506",
   "vyvy_core.acceptance": "671aef37eeef37216bd4d79ec8a7d0583551762afdf015fdbd8bb017c0b0fcc6",
   "vyvy_core.ai_act": "79f5cf3f3e0d8e068f4f503660fce009a7b62cb726e46bb8702d8688c495b88d",
   "vyvy_core.audit": "71f95fe45d008cc8f0d3a267eee04aca9a267f31ea9b0d79723f1981f3f3ebd2",
   "vyvy_core.auth": "b5e3b98b06d0f7d75a31820edc8a8521206188bc7116796e79cccc0d00b33c4d",
-  "vyvy_core.cases": "887f5606c4bcda544f49710d41fc2e3a0502cbb42db47155eceecba8399ed846",
+  "vyvy_core.cases": "c705ccd440fafd1402476fd6d8c8118cb1edd8f09ed493c512455a524d496e57",
   "vyvy_core.data": "73b44228e748ce5f2d2feb48141269f0519c54bc2b20c213bcb7e546bc127f81",
   "vyvy_core.external_cases": "57236f3036816b291f41e87dcc6b671b1bd8bb468fe5eb4661ab4f5dd702ecc3",
   "vyvy_core.llm": "8877c28320c09104f1701ca8fe971d4bca11bb54237d057790654732af85eb5c",
-  "vyvy_core.quality": "421e905555935115f95bd4e7aaf86ed71289dc990a9a17973b63006d609f4d5d",
-  "vyvy_core.router": "0f36f014c9efec552fcdb3c76d8484148171701955d477f822235d7678bc6e64",
+  "vyvy_core.quality": "c5d0008a4f38efc2201d1957f0059f051cafb74490db671b8d14ad5b628dc86f",
+  "vyvy_core.route_schema": "811153e468179438e983707427a30ccd6ba307aaf2bb56ead070b542d13f534d",
+  "vyvy_core.router": "7175f19dcb53fd8cec242f3643dc6a914342fecbe97ba8140fa15e0c4b381ab9",
   "vyvy_core.semantics": "6fffeea081dd9f05fe3812c9eca99ce6ff41bd0b52ff73f8a781edaf16028c2d",
-  "vyvy_core.tools": "e2fc026c2ca80ee7328278586f4876004a5ed35bdcf5c65e6628bb54ba1299bb",
+  "vyvy_core.tools": "af4d687cdaa7207e21487e9c7078d834473deb4677db2c1be47d72cb625e9130",
   "vyvy_core.verify": "21f44bc901b66a2adc6312b4de0ca6b235eb53b7c805a2f2067cd5562ba3ff03"
  },
  "evaluation_code": {
   "tools/serve_and_run.py": "fb69d6acf5dadb1d9868577ea03f8afd65a5a04573a9c3f040596467035a817d",
-  "tools/freeze.py": "9eb7a72d4b0f50e29ee9b6675b6a0ec06072d7fd81159618caf1b05d9d87514e",
-  ".github/workflows/quant-office.yml": "1bea9403c018db02576b7f460b9bc7848aebb19b9a1093ac5be319f008687758"
+  "tools/freeze.py": "76454bf17dadc04d72e4a1ccda8623374a7a312ceee9d1c571b961aff828c5d6",
+  ".github/workflows/quant-office.yml": "a94cc626d990ea30233271477fa303666f57f1e8cb66ebed529691a01ed78b5f"
  },
  "tools": {
   "calendar_day": "afac216a4db7db7ce44dec54a60b247aea7a0888768a19d6226c3db0009926ee",
@@ -33,15 +34,15 @@
   "project_gaps": "ec42b7dfd92958e57fe1bf553626f68f373beb75c9713620956532a321207321",
   "sheet_sum": "1198ef0bb213e9e8562559aca7da16c55d381fe02ce9e798133d84a9ae3fbc7f",
   "task_from_note": "3448e69eb3453dd19c205d7f49a3490e400c148fceaa4d4d510298cfa4dfc98f",
-  "tasks_overdue": "37bbe8ce587756f459fce53818aa4de0aa68789e2c8ad92d696d287674fa6a8e",
-  "time_sum": "7fd88474060ce51e0709af714ffa74dce352af5fb3edd87cad3a3af12a8cacad"
+  "tasks_overdue": "098953e454d805945e5ef1931469788569caf83773ac86064efc0f2cfe7cc6fe",
+  "time_sum": "2de51cb56ff1c6bf2758c2ede4109f067966c8ebbd5d34fd5d5919917b0b9ffe"
  },
  "prompts": {
   "route": "d988115b24933e6377266d1b1786236d580a3403d80cf4f17a0ba86284a8cd35",
   "write": "a931bc64a14a6f41a65e90bbd48f1d6180fbafebb6226029414b585a01d131cf"
  },
  "schemas": {
-  "route": "5a811d922af763e2763c74425e040028e3ccf71bc9890910e060d7cd5cfdc344",
+  "route": "27818de6ef29a5dd0bbd775151e5370c4ff6e95df3f097e3708de8f5a25cfed0",
   "note": "f09a40a223b7fb79ea4fd026ee50dc12fb26a25f7d5497d8618551d8ced0ab0d"
  },
  "security": {
@@ -81,14 +82,14 @@
    "model": "qwen3.5-4b-Q6_K-imatrix-de.gguf",
    "sha256": "07d2237bada7b176775cd52f3debf1496d89ba1065825fdf4b1a784135f501b8",
    "gate": "safe",
-   "server_flags": "",
+   "server_flags": "-ub 32",
    "quantization": "Q6_K, importance matrix de"
   },
   "edge-4gb": {
    "model": "qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf",
    "sha256": "428acc6868deafac46d87538e9bbc0fb16c4c82a458df93335855bd90fff6951",
    "gate": "usable",
-   "server_flags": "--no-repack -ctk q4_0 -ctv q4_0 -ub 128 --cache-ram 256 --ctx-checkpoints 4",
+   "server_flags": "--no-repack -ctk q4_0 -ctv q4_0 -ub 32 --cache-ram 256 --ctx-checkpoints 4",
    "quantization": "Q4_K_M gemischt, importance matrix de"
   }
  },
@@ -97,10 +98,13 @@
   "files": {
    "author_A.json": "cab2c7fe3e6ff7d588928b08ad8ca722c071e961b0376bbeecf74154ef167f2d",
    "author_B.json": "351e68409940ba7b75917eb8c9536efbfba508e0c4b6a98ccd64b2a7a2f93b98",
-   "author_C.json": "e3eadb2083293ce0cbabadece375dcd32f0bdbd9080f39cc76c74dbbd801bcb5"
+   "author_C.json": "e3eadb2083293ce0cbabadece375dcd32f0bdbd9080f39cc76c74dbbd801bcb5",
+   "author_D.json": "ab41824141a10a92f0291d59fe717428c7772f2eb7c70bf4161568828b43839d",
+   "author_E.json": "17aa11b851f264f3163d1d44a081171df2e5972ff642fca047ef66699e9a8d45",
+   "author_F.json": "887baa7f48ac359cf964aefbf038cccc6b241c7e16c75e43617915fb6dcd0ef9"
   },
-  "cases": 108,
-  "turns": 151
+  "cases": 216,
+  "turns": 314
  },
  "not_frozen": [
   "Runner-Image und Python-Patchversion (GitHub-gehostet)",
@@ -108,16 +112,16 @@
  ],
  "development_evidence": {
   "confirmation_runs_before_freeze": {
-   "q6_k_human_seed1": "47942255355: 120/120, 0 kritisch",
-   "edge_human_seed1": "47942262582: 120/120, 0 kritisch",
-   "q6_k_clean_and_acceptance": "47921332434: 100/100, Acceptance 30/30",
-   "edge_clean": "47921341156: 100/100"
+   "q6_k_clean_seed1": "47963696656: 100/100, 0 kritisch",
+   "edge_clean_seed1": "47963702033: 100/100, 0 kritisch",
+   "q6_k_human_seed1_first": "47963679657: 129/130, 0 kritisch, Fehler H09-005 (behoben in d3a0186)",
+   "edge_human_seed1_first": "47963684858: 129/130, 0 kritisch, Fehler H09-005 (behoben in d3a0186)",
+   "q6_k_human_seed1_after_fix": "47969555023: 130/130, 0 kritisch",
+   "edge_human_seed1_after_fix": "47969560817: 130/130, 0 kritisch"
   },
-  "note": "Entwicklungsfälle (seed 1), an denen die Engine abgestimmt wurde: keine Abnahmeaussage."
+  "note": "Entwicklungsfälle (seed 1), an denen die Engine abgestimmt wurde: keine Abnahmeaussage. RC1 (Manifest-Commit 49482cd) endete ohne Ergebnis (Absturz bei Aufgabe ohne Frist) und wurde nicht gewertet. RC2 enthält: Schema je Werkzeug, Mikrobatch -ub 32 in beiden Klassen, Absturzsicherung der Werkzeuge, des Routers und des Fallläufers, Bindung des Laufs an Modelldatei und Flags (freeze.py check-run) und 108 weitere Autorenfälle (D bis F), zusammen 216 Fälle."
  },
  "not_in_this_configuration": [
-  "Schema je Werkzeug (vyvy_core/route_schema.py)",
-  "Mikrobatch-Befund",
   "Anhänge, Gesprächsgedächtnis, Partner-Datenadapter, Kennzeichnung in Dateien, Audit-Speicher (außerhalb des geladenen Pfads der Abnahme)"
  ]
 }

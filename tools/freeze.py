@@ -91,6 +91,9 @@ def build() -> dict:
         old = {"classes": old.get("classes", {}), "runtime": old.get("runtime"), "weights_source": old.get("weights_source")}
     old["classes"] = {k: {kk: vv for kk, vv in v.items() if kk != "evidence"} | {"quantization": "Q6_K, importance matrix de" if "Q6_K" in v["model"] else "Q4_K_M gemischt, importance matrix de"} for k, v in old.get("classes", {}).items()}
     cfg = compute(old)
+    for key in ("development_evidence", "not_in_this_configuration"):  # written by hand per candidate (what was measured before the freeze, what is outside it): carried over, never invented
+        if key in old:
+            cfg[key] = old[key]
     import datetime as dt
 
     cfg["frozen_on"] = dt.date.today().isoformat()

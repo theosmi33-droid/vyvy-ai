@@ -29,3 +29,15 @@ def test_no_shipped_server_start_disables_context_checkpoints():
 def test_the_reproduction_keeps_its_deliberate_off_variant():
     text = (ROOT / "tools" / "cache_repro.py").read_text(encoding="utf-8")
     assert OFF.search(text.replace('"--ctx-checkpoints", "0"', "--ctx-checkpoints 0"))
+
+
+def test_every_frozen_class_sets_a_small_micro_batch():
+    """Messung (ABBA je eine VM, Läufe 47952238892 und 47952244311): ein großer Mikrobatch verschlechtert die Wiederverwendung des festen Routing-Anfangs bei dem Hybridmodell (Standard 512 und 128 gegen 32: erstes Routing-Token 4,7 s gegen 1,7 s auf Edge). Jede eingefrorene Klasse nennt -ub ausdrücklich und höchstens 128; ohne Angabe gilt der Serverstandard 512."""
+    import json
+
+    cfg = json.loads((ROOT / "core" / "candidate_config.json").read_text(encoding="utf-8"))
+    assert cfg["classes"]
+    for name, c in cfg["classes"].items():
+        m = re.search(r"(?:^|\s)-ub\s+(\d+)\b", c["server_flags"])
+        assert m, f"Klasse {name} setzt -ub nicht (Serverstandard 512)"
+        assert int(m.group(1)) <= 128, f"Klasse {name}: -ub {m.group(1)} über 128"
