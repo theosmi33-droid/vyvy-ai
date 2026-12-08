@@ -1,0 +1,214 @@
+{
+ "updated": "2026-12-08",
+ "note": "Leistungsideen aus fremden Projekten und eigener Messung, je auf derselben Maschine gegen die Vyvy-Referenz; Fremdwerte sind keine Vyvy-Messwerte.",
+ "items": [
+  {
+   "id": "PK-001",
+   "area": "Prefill",
+   "idea": "Befehlssatz-Varianten (AVX2, native, dl) des Laufzeit-Baus",
+   "sources": [
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "Bau-Optionen"
+    }
+   ],
+   "run": "47839863985",
+   "machine": "GitHub-Läufer AMD EPYC 7763 und 9V74, 2 physische Kerne, 4 Threads, nur AVX2/F16C/FMA",
+   "result": "Vorbefüllung 26,7/26,7/27,2 und 25,5/25,5/25,5 Token/s; kein Unterschied der Varianten ohne weitere Erweiterung; der frühere Unterschied (81 gegen 32) kam von AMX auf einer anderen CPU",
+   "verdict": "verworfen",
+   "quality_effect": "keine",
+   "next_step": "Neubewertung auf Kundenhardware mit AMX oder AVX-512 (Profil, nicht Software)"
+  },
+  {
+   "id": "PK-002",
+   "area": "Erzeugung",
+   "idea": "Spekulative Dekodierung mit Entwurfsmodell (llama.cpp#32776)",
+   "sources": [
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "32776"
+    }
+   ],
+   "run": "47817119944",
+   "machine": "GitHub-Läufer, 4 Threads",
+   "result": "auf der CPU langsamer als ohne Entwurfsmodell bestätigt; Fremdwerte (CUDA) nicht übernommen",
+   "verdict": "verworfen",
+   "quality_effect": "keine",
+   "next_step": "nur mit GPU oder mehr Kernen neu messen"
+  },
+  {
+   "id": "PK-003",
+   "area": "Erzeugung",
+   "idea": "Mehrtoken-Vorhersage mit dem eigenen Kopf des Modells (MTP)",
+   "sources": [
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "26827"
+    }
+   ],
+   "run": "47825210292",
+   "machine": "GitHub-Läufer, 4 Threads, Basis 11,28 Token/s",
+   "result": "Entwurfslänge 1: 0,912-fach (Annahme 69,1 %), Länge 2: 0,743-fach, Länge 3: 0,631-fach; gleiche Antworten 4/4, 4/4, 1/4",
+   "verdict": "verworfen",
+   "quality_effect": "bei Länge 3 Antworten verändert",
+   "next_step": "nur bei größerer Rechenreserve (GPU) neu messen"
+  },
+  {
+   "id": "PK-004",
+   "area": "Erzeugung",
+   "idea": "Rückportierte Kerne der Gabel ik_llama.cpp (llama.cpp#31951)",
+   "sources": [
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "31951"
+    }
+   ],
+   "run": "47808187598",
+   "machine": "GitHub-Läufer, 4 Threads",
+   "result": "kein Vorteil von ik_llama.cpp; der Melder nahm die Beschleunigung als Fehlalarm zurück",
+   "verdict": "verworfen",
+   "quality_effect": "keine",
+   "next_step": "keiner"
+  },
+  {
+   "id": "PK-005",
+   "area": "Kontext",
+   "idea": "Wiederverwendung des Prompt-Zwischenspeichers bei Qwen3.5 (llama.cpp#32316, #20643)",
+   "sources": [
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "32316"
+    },
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "20643"
+    }
+   ],
+   "run": "47824653174",
+   "machine": "GitHub-Läufer, Qwen3.5-4B Q4_K_M, Prompt 3063 Token",
+   "result": "Folgeanfrage wertet 42 von 3101 Token neu aus (98,6 % aus dem Zwischenspeicher), 3,2 s gegen 80,3 s kalt; `--ctx-checkpoints 0` hebt es auf",
+   "verdict": "übernommen",
+   "quality_effect": "keine",
+   "next_step": "Trefferquote im Betrieb je Familie aus der Telemetrie (cache_hit_rate), nicht nur im Einzeltest"
+  },
+  {
+   "id": "PK-006",
+   "area": "Dokumente",
+   "idea": "Begrenzung der Seiten in Arbeit der PDF-Pipeline (docling#4706)",
+   "sources": [
+    {
+     "project": "docling-project/docling",
+     "ref": "4706"
+    }
+   ],
+   "run": "47834059256",
+   "machine": "GitHub-Läufer, synthetische Textseiten, OCR aus",
+   "result": "Spitzenspeicher bei 500 Seiten 8,0 GiB vorher, 2,6 GiB nachher, 2,3 GiB mit Grenze 4; Zeit je Seite 3,7–4,3 s vorher, 6,2–6,4 s nachher, 5,2–5,5 s mit Grenze 4; kein Seitenverlust",
+   "verdict": "verworfen",
+   "quality_effect": "keine (kein docling eingebunden)",
+   "next_step": "bei Einführung eines docling-Adapters Grenze 4 setzen und mit memory_load.py messen"
+  },
+  {
+   "id": "PK-007",
+   "area": "Audio",
+   "idea": "Wahl des Spracherkennungsmodells (whisper.cpp 86c4890, FLEURS Deutsch)",
+   "sources": [
+    {
+     "project": "ggml-org/whisper.cpp",
+     "ref": "Modellgrößen"
+    }
+   ],
+   "run": "47817635127",
+   "machine": "GitHub-Läufer, 4 Threads",
+   "result": "small q8_0: WER 9,8 %, Echtzeitfaktor 0,505, 540 MiB; medium q5_0: 5,6 %, 1,233; base q5_1: 16,7 %, 0,108",
+   "verdict": "übernommen",
+   "quality_effect": "small q8_0 vorläufig (WER 9,8 %)",
+   "next_step": "Speicher bei laufendem Sprachmodell unter Last (memory_load.py audio)"
+  },
+  {
+   "id": "PK-008",
+   "area": "Bild",
+   "idea": "Bildtoken-Grenze der Vision-Verarbeitung",
+   "sources": [
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "mtmd"
+    }
+   ],
+   "run": "47824976036",
+   "machine": "GitHub-Läufer, Kontext 4096",
+   "result": "Spitzenspeicher 5,0–5,1 GiB (über dem Edge-Budget), Zeit je Bild 47 s (Grenze 512) und 51 s (1024), Feldtreffer streng 88,9 % und 94,4 %",
+   "verdict": "übernommen",
+   "quality_effect": "Grenze 512 kostet Feldtreffer",
+   "next_step": "Edge: Bildmodell nur nacheinander mit dem Sprachmodell (kein gleichzeitiger Betrieb)"
+  },
+  {
+   "id": "PK-009",
+   "area": "Kerne",
+   "idea": "Native CPU-Kerne für Gated DeltaNet (llama.cpp#20436 behoben im Stand), QKV-Fusion, weitere Kernel",
+   "sources": [
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "20436"
+    }
+   ],
+   "run": "",
+   "machine": "",
+   "result": "Korrektur #20443 ist im Fork-Stand enthalten (FC-025); QKV-Fusion und weitere native Kerne sind NICHT geprüft",
+   "verdict": "ungeprüft",
+   "quality_effect": "",
+   "next_step": "Fusion und Kerne gegen die Referenz auf derselben Maschine messen (llama-bench, ein Job)"
+  },
+  {
+   "id": "PK-010",
+   "area": "Kontext",
+   "idea": "Persistente Prüfpunkte des Gesprächszustands über Neustarts",
+   "sources": [
+    {
+     "project": "ggml-org/llama.cpp",
+     "ref": "Slot-Speicher"
+    }
+   ],
+   "run": "",
+   "machine": "",
+   "result": "nicht geprüft (Slot-Speichern vorhanden: `/slots?action=save|restore`)",
+   "verdict": "ungeprüft",
+   "quality_effect": "",
+   "next_step": "Ladezeit des Prüfpunkts gegen Neuberechnung messen"
+  },
+  {
+   "id": "PK-011",
+   "area": "Routing",
+   "idea": "Kleineres Modell als Router (2B)",
+   "sources": [
+    {
+     "project": "Qwen",
+     "ref": "Qwen3.5-2B"
+    }
+   ],
+   "run": "48029615905",
+   "machine": "gleiche VM, Edge",
+   "result": "2B allein und als Router verworfen (Modellvergleich A–D)",
+   "verdict": "verworfen",
+   "quality_effect": "unter dem Gate",
+   "next_step": "keiner"
+  },
+  {
+   "id": "PK-012",
+   "area": "Schnittstelle",
+   "idea": "RAG-Latenz und Modellladezeit über die Telemetrie",
+   "sources": [
+    {
+     "project": "vyvy-ai",
+     "ref": "telemetry"
+    }
+   ],
+   "run": "",
+   "machine": "",
+   "result": "Telemetrie je Anfrage und je Familie ist gebaut; Messwerte je Familie stehen aus",
+   "verdict": "ungeprüft",
+   "quality_effect": "",
+   "next_step": "erste Läufe mit Telemetrie (p001-*, confirm-*) auswerten"
+  }
+ ]
+}

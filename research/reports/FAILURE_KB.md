@@ -20,13 +20,16 @@ Stand 2026-12-08. Erzeugt von `tools/failure_kb.py report`; Quelle ist `research
 | FC-014 | Erfundene Werkzeuge und Wiederholungsschleifen in Büroabläufen | mittel | Nicht betroffen (durch Test belegt) | arXiv#2407.19056 |
 | FC-015 | Werkzeugaufruf still verworfen: leere Antwort ohne Fehler, Token werden berichtet | hoch | Nicht betroffen (durch Test belegt) | ollama/ollama#17274, ollama/ollama#16932 |
 | FC-016 | Zahlen in Werkzeugargumenten verlieren Genauigkeit | mittel | Nicht betroffen (durch Test belegt) | ollama/ollama#18942 |
-| FC-017 | Tabellenerkennung in PDF verdoppelt oder verliert Zeilen und Spalten bei langen Tabellen | hoch | Nicht anwendbar | docling-project/docling#3401, docling-project/docling#2073 |
+| FC-017 | Tabellenerkennung in PDF verdoppelt oder verliert Zeilen und Spalten bei langen Tabellen | hoch | Nicht anwendbar | docling-project/docling#3401, docling-project/docling#2073, docling-project/docling#2134 |
 | FC-018 | Zeitstempel einzelner Wörter im Zeitraster ohne Stille statt im Original | niedrig | Nicht betroffen (durch Test belegt) | ggml-org/whisper.cpp#4046 |
 | FC-019 | Wiederholungsschleifen und Halluzination der Spracherkennung bei langer Aufnahme | hoch | Regressionstest vorhanden | ggml-org/whisper.cpp#3744 |
 | FC-020 | Reservierter Metadatenname ergibt eine leere Suche ohne Fehler | mittel | Nicht betroffen (durch Test belegt) | run-llama/llama_index#17025 |
-| FC-021 | Prompt-Zwischenspeicher geht bei Qwen3.5 verloren, wenn mitten im Prompt etwas geändert wird | mittel | Potenziell betroffen | ggml-org/llama.cpp#20643 |
+| FC-021 | Prompt-Zwischenspeicher geht bei Qwen3.5 verloren, wenn mitten im Prompt etwas geändert wird | mittel | Potenziell betroffen | ggml-org/llama.cpp#20643, ggml-org/llama.cpp#24587 |
 | FC-022 | Alternative Inferenz-Rückseite (OpenVINO) scheitert an Qwen3.5 | niedrig | Nicht anwendbar | ggml-org/llama.cpp#32291 |
 | FC-023 | Fehlermodi von Abruf und Antwort in RAG-Systemen (Checkliste eines RAG-Projekts) | hoch | Klassifiziert | run-llama/llama_index#docs/…/rag_failure_mode_checklist.md |
+| FC-024 | Geteilter Zustand einer gemeinsamen Pipeline wirkt auf andere Benutzer (Filter und Gesprächszustand je Pipeline statt je Person) | hoch | Regressionstest vorhanden | run-llama/llama_index#17106 |
+| FC-025 | Zustandsspeicher des Gated-DeltaNet-Kerns wird spaltenweise gelesen und verdrängt den Zwischenspeicher der CPU | mittel | Bereits korrigiert | ggml-org/llama.cpp#20436 |
+| FC-026 | Spitzenspeicher der PDF-Pipeline wächst mit der Seitenzahl, weil Seiten der ersten Stufe weit vorauslaufen | mittel | Nicht anwendbar | docling-project/docling#4706 |
 
 ## FC-001 Werkzeugaufruf erscheint im Denkblock oder als Text; Parser des Servers liest ihn falsch
 
@@ -286,7 +289,7 @@ Stand 2026-12-08. Erzeugt von `tools/failure_kb.py report`; Quelle ist `research
 - **Fixes upstream:** keine
 - **Regressionstests:** keine
 - **Eigene Korrektur:** keine nötig
-- **Quellen:** [docling-project/docling#3401](https://github.com/docling-project/docling/issues/3401) (issue, offen; Korrekturentwurf docling-ibm-models#204 offen); [docling-project/docling#2073](https://github.com/docling-project/docling/issues/2073) (issue, offen)
+- **Quellen:** [docling-project/docling#3401](https://github.com/docling-project/docling/issues/3401) (issue, offen; Korrekturentwurf docling-ibm-models#204 offen); [docling-project/docling#2073](https://github.com/docling-project/docling/issues/2073) (issue, offen); [docling-project/docling#2134](https://github.com/docling-project/docling/issues/2134) (issue, geschlossen 14.10.2026 als erledigt, keine verknüpfte Korrektur erkennbar (veraltet markiert))
 - **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
 
 ## FC-018 Zeitstempel einzelner Wörter im Zeitraster ohne Stille statt im Original
@@ -339,14 +342,14 @@ Stand 2026-12-08. Erzeugt von `tools/failure_kb.py report`; Quelle ist `research
 - **Prüfstand:** Potenziell betroffen (zuletzt geprüft 2026-12-08)
 - **Komponenten:** Geschwindigkeit, Router
 - **Ursache:** Das hybride Gedächtnis von Qwen3.5 lässt sich nicht an beliebiger Stelle abschneiden: Ändert sich ein Teil in der Mitte des Prompts, wird der ganze Prompt neu verarbeitet statt nur der Rest.
-- **Folge für Vyvy:** Vyvy ordnet den Routing-Prompt so, dass das Unveränderliche zuerst steht und Wechselndes (Katalog, frühere Anfrage) zuletzt; ob der Zwischenspeicher im Betrieb trägt, ist nicht gemessen (Hypothese H-P1). Die Prüfläufe ändern den Katalog je Fall und zeigen daher mehr Prefill als der Betrieb.
+- **Folge für Vyvy:** Vyvy ordnet den Routing-Prompt so, dass das Unveränderliche zuerst steht und Wechselndes (Katalog, frühere Anfrage) zuletzt; ob der Zwischenspeicher im Betrieb trägt, ist nicht gemessen (Hypothese H-P1). Die Prüfläufe ändern den Katalog je Fall und zeigen daher mehr Prefill als der Betrieb. Gemeldet ist derselbe Mechanismus mit wechselnden RAG-Auszügen mitten im Prompt (#24587): beim Schreiber stehen die wechselnden Quellen zuletzt, beim Router der Katalog nach dem festen Teil.
 - **Betroffene Stände:** llama.cpp Build 8352; Fork ba8becbe8 nicht gesondert geprüft
 - **Nachstellung:** Fremd: Jetson, Qwen3.5-9B, 4000 Token Prompt; eigen: nicht gemessen
-- **Nächster Schritt:** python3 -m pytest tests/test_vyvy_upstream_classes.py; Messung H-P1 in research/DECISIONS.md (Prefill-Zeit bei stabilem gegen wechselnden Katalog, eine VM).
+- **Nächster Schritt:** python3 -m pytest tests/test_vyvy_upstream_classes.py; Messung: cache_hit_rate je Familie aus summary.telemetry der Läufe p001-*/confirm-* (tools/office_eval.py), Hypothese H-P1 in research/DECISIONS.md
 - **Fixes upstream:** keine
-- **Regressionstests:** `test_vyvy_upstream_classes.py::test_fc021_the_routing_prompt_keeps_the_unchanging_part_first_and_the_changing_parts_last`
+- **Regressionstests:** `test_vyvy_upstream_classes.py::test_fc021_the_routing_prompt_keeps_the_unchanging_part_first_and_the_changing_parts_last`, `test_vyvy_upstream_classes.py::test_fc021_the_writing_prompt_puts_the_changing_source_text_last`
 - **Eigene Korrektur:** keine nötig
-- **Quellen:** [ggml-org/llama.cpp#20643](https://github.com/ggml-org/llama.cpp/issues/20643) (issue, geschlossen 16.03.2026, keine verknüpfte Korrektur gefunden)
+- **Quellen:** [ggml-org/llama.cpp#20643](https://github.com/ggml-org/llama.cpp/issues/20643) (issue, geschlossen 16.03.2026, keine verknüpfte Korrektur gefunden); [ggml-org/llama.cpp#24587](https://github.com/ggml-org/llama.cpp/issues/24587) (issue, geschlossen 01.08.2026 als nicht geplant (veraltet markiert), keine Korrektur)
 - **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
 
 ## FC-022 Alternative Inferenz-Rückseite (OpenVINO) scheitert an Qwen3.5
@@ -378,4 +381,50 @@ Stand 2026-12-08. Erzeugt von `tools/failure_kb.py report`; Quelle ist `research
 - **Regressionstests:** keine
 - **Eigene Korrektur:** keine nötig
 - **Quellen:** [run-llama/llama_index#docs/…/rag_failure_mode_checklist.md](https://github.com/run-llama/llama_index/blob/main/docs/src/content/docs/framework/optimizing/rag_failure_mode_checklist.md) (doc, Dokument im Hauptzweig)
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
+
+## FC-024 Geteilter Zustand einer gemeinsamen Pipeline wirkt auf andere Benutzer (Filter und Gesprächszustand je Pipeline statt je Person)
+
+- **Prüfstand:** Regressionstest vorhanden (zuletzt geprüft 2026-12-08)
+- **Komponenten:** Gesprächszustand, Mandantentrennung, RAG
+- **Ursache:** Wird ein Filter oder Zustand an der gemeinsam benutzten Pipeline verändert, gilt er für alle, die sie gleichzeitig benutzen; die Meldung wünscht den Filter je Anfrage statt je Pipeline.
+- **Folge für Vyvy:** Der Assistent hielt Verlauf, Wörter und Bezugsobjekte an der Instanz; bei einer geteilten Instanz hätte eine zweite Person den Zustand der ersten geerbt. Behoben: der Zustand gehört zu einer Identität mit einem Rollensatz (guard.py, state.py).
+- **Betroffene Stände:** Vyvy bis 2f7d816 (08.12.2026)
+- **Nachstellung:** eigen: eine Assistent-Instanz, zwei Personen; Folgefrage der zweiten nach der ersten (tests/test_vyvy_isolation.py)
+- **Nächster Schritt:** python3 -m pytest tests/test_vyvy_isolation.py; Echtlauf der Suite isolation (Einträge p001-isolation-* der Büro-Spur)
+- **Fixes upstream:** keine
+- **Regressionstests:** `test_vyvy_isolation.py::test_the_conversation_state_belongs_to_one_identity`, `test_vyvy_isolation.py::test_a_follow_up_never_reaches_the_object_of_the_earlier_person`
+- **Eigene Korrektur:** Gesprächszustand je Identität und Rollensatz (Router._bind, ConversationState), Wächter der Datenschicht.
+- **Quellen:** [run-llama/llama_index#17106](https://github.com/run-llama/llama_index/issues/17106) (issue, geschlossen 23.04.2025 als nicht geplant (Funktionswunsch))
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
+
+## FC-025 Zustandsspeicher des Gated-DeltaNet-Kerns wird spaltenweise gelesen und verdrängt den Zwischenspeicher der CPU
+
+- **Prüfstand:** Bereits korrigiert (zuletzt geprüft 2026-12-08)
+- **Komponenten:** Geschwindigkeit, Laufzeit
+- **Ursache:** Der Kern des Gated-DeltaNet-Zustands greift spaltenweise auf den Zustand zu; das verdrängt Zwischenspeicherzeilen und kostet Durchsatz auf CPU und GPU.
+- **Folge für Vyvy:** Qwen3.5 nutzt diese Schicht; die Korrektur steckt im gepinnten Fork und im Upstream-Stand.
+- **Betroffene Stände:** vor 13.03.2026
+- **Nachstellung:** Fremd; nicht nötig, Korrektur im Stand enthalten
+- **Nächster Schritt:** python3 tools/failure_kb.py validate; Leistungsvergleich nativer Kerne gegen die eigene Referenz auf derselben Maschine steht in research/upstream/performance_kb.json
+- **Fixes upstream:** ggml-org/llama.cpp#20443 (gemergt 13.03.2026 (Merge e30f1fdf7), in unserem Stand)
+- **Regressionstests:** keine
+- **Eigene Korrektur:** keine nötig
+- **Quellen:** [ggml-org/llama.cpp#20436](https://github.com/ggml-org/llama.cpp/issues/20436) (issue, geschlossen 13.03.2026, behoben durch #20443)
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
+
+## FC-026 Spitzenspeicher der PDF-Pipeline wächst mit der Seitenzahl, weil Seiten der ersten Stufe weit vorauslaufen
+
+- **Prüfstand:** Nicht anwendbar (zuletzt geprüft 2026-12-08)
+- **Komponenten:** Dokumente, Speicher
+- **Ursache:** Auf der CPU rendert die erste Stufe Seiten weit schneller, als Layout, Tabellen und OCR sie verarbeiten; die gerenderten Bilder warten in den Warteschlangen, der Spitzenspeicher wächst mit der Dokumentlänge.
+- **Folge für Vyvy:** Vyvy bindet docling nicht ein (inputs.py: pypdf, Adapter nur wenn installiert); mit einem docling-Adapter und OCR zählt der Speicher gegen das 4-GB-Budget.
+- **Betroffene Stände:** docling vor dem Merge
+- **Nachstellung:** eigen (Ticket 40, Lauf 47834059256): Spitzenspeicher bei 500 Seiten 8,0 GiB vorher, 2,6 GiB nachher, 2,3 GiB mit max_pages_in_flight=4; Zeit je Seite 3,7–4,3 s vorher, 5,2–6,4 s nachher (Messung dieser VM, Fremdwerte nicht übernommen)
+- **Warum nicht anwendbar:** Vyvy bindet docling nicht ein; die Klasse wird mit dem Dokumentadapter neu bewertet, die Messung liegt vor.
+- **Nächster Schritt:** Vor Einführung eines docling-Adapters: memory_load.py documents mit dem Adapter, max_pages_in_flight=4 setzen; Familie `dokument_seitenzahl_speicher` anlegen
+- **Fixes upstream:** keine
+- **Regressionstests:** keine
+- **Eigene Korrektur:** keine nötig
+- **Quellen:** [docling-project/docling#4706](https://github.com/docling-project/docling/pull/4706) (pull, gemergt 07.12.2026 (max_pages_in_flight))
 - **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.

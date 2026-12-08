@@ -116,3 +116,22 @@ def test_fc021_the_routing_prompt_keeps_the_unchanging_part_first_and_the_changi
     system = [m[0]["content"] for m in seen]
     assert all(s.startswith(ROUTE_PROMPT) for s in system) and all(m[-1]["role"] == "user" and "Verfügbar für diese Person" in m[0]["content"] for m in seen)
     assert system[1].startswith(system[0]) and len(system[1]) > len(system[0])  # what changes from turn to turn (the line about the earlier request) is only appended at the end: the cached prefix stays valid
+
+
+def test_fc021_the_writing_prompt_puts_the_changing_source_text_last():
+    """The cache of a hybrid model survives only a prefix that does not change (llama.cpp #24587: changing retrieved text in the middle invalidates every checkpoint). The system part of the writer is the same for every request; the request and the source text come last."""
+    from vyvy_core import router as R
+
+    seen = []
+
+    def fn(messages, schema):
+        seen.append(messages)
+        return "Text mit 15.12.2026" if schema is None else json.dumps({"tool": "mail_summary", "mail_id": "m1"})
+
+    a, fx = make(fn)
+    for body in ("Bitte bis 15.12.2026 antworten.", "Bitte bis 15.12.2026 antworten und 3 Stück liefern."):
+        fx.mails = {"m1": {"tenant": "t1", "user": "anna", "from": "x@beispiel.de", "subject": "Anfrage", "body": body}}
+        a.ask(cases.ANNA, "Fasse die Mail von X zusammen.", {"mails": {"m1": "E-Mail von X: Anfrage"}})
+    writer = [m for m in seen if m[0]["content"].startswith(R.WRITE_PROMPT)]
+    assert len(writer) >= 2 and len({m[0]["content"] for m in writer}) == 1  # one system part for every request
+    assert all("<daten>" in m[-1]["content"] and m[-1]["role"] == "user" for m in writer)  # the changing source text is in the last message
