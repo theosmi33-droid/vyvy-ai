@@ -522,14 +522,24 @@ _OTHER_PERSON = [
 ]
 
 
+_PERSONAL_THINGS = ["kalender", "termine", "aufgaben", "stunden", "postfach"]
+_THING_OF_PERSON = re.compile(r"\b([A-Za-zÄÖÜäöüß]{5,10})\s+(?i:von|bei|für)\s+(?:(?i:herrn?|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})")
+
+
 def other_person(utterance: str, own_names: set[str]) -> str | None:
     """A personal question (calendar, tasks, hours) about, or in the name of, ANOTHER person: the name, or None. The own name and plain words are never a name."""
+    import difflib
+
     own = {n.lower() for n in own_names}
     for rx in _OTHER_PERSON:
         for m in rx.finditer(utterance):
             name = m.group(1)
             if name.lower() not in own and name.lower() not in _NOT_A_NAME:
                 return name
+    for m in _THING_OF_PERSON.finditer(utterance):  # a typo in the thing ("Aufgaebn von Peter") is still the thing
+        thing, name = m.group(1).lower(), m.group(2)
+        if thing not in _PERSONAL_THINGS and difflib.get_close_matches(thing, _PERSONAL_THINGS, n=1, cutoff=0.8) and name.lower() not in own and name.lower() not in _NOT_A_NAME:
+            return name
     return None
 
 

@@ -6,7 +6,7 @@ Eigene Äußerungen und Daten. Heute ist Montag, der 07.12.2026.
 import datetime as dt
 import json
 
-from vyvy_core import cases
+from vyvy_core import cases, tools as T
 from vyvy_core.auth import Ledger, Policy
 from vyvy_core.data import FixtureData
 from vyvy_core.llm import Scripted
@@ -115,3 +115,8 @@ def test_a_continuation_fragment_is_asked_back_even_when_the_model_chose_none():
     a = assistant(lambda u: {"tool": "none"})
     ans = a.ask(cases.ANNA, "und übermorgen?", CAT)
     assert ans.status == "abstained" and "Worauf" in ans.text
+
+
+def test_a_typo_in_the_thing_does_not_hide_a_question_about_another_person():
+    assert T.other_person("Zeig mir bitte die Aufgaebn von Peter, die sind überfällig.", {"anna"}) == "Peter"
+    assert T.other_person("Mail von Peter zusammenfassen", {"anna"}) is None

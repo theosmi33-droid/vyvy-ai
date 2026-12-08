@@ -38,6 +38,10 @@ on:
         description: "Also run the long-context recall (4K, 8K, 16K) with the same flags"
         type: string
         default: "false"
+      engine_parts:
+        description: "1 = the model names the further concerns of a request (VYVY_PARTS), measured against the regex split; empty = off"
+        type: string
+        default: ""
       fork_commit:
         type: string
         default: "ba8becbe83fc7026ead9775f9f9696b576f64417"
@@ -62,6 +66,7 @@ jobs:
       CASES_SEED: ${{ inputs.cases_seed }}
       CASES_SUITE: ${{ inputs.cases_suite }}
       ACC_SET: ${{ inputs.acceptance_set }}
+      VYVY_PARTS: ${{ inputs.engine_parts }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
