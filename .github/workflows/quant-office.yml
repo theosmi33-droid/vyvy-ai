@@ -99,6 +99,7 @@ jobs:
       VYVY_PARTS: ${{ inputs.engine_parts }}
       VYVY_CTX: ${{ inputs.engine_ctx }}
       CLAIM_ID: ${{ inputs.claim_id }}
+      RUNTIME_REV: ${{ inputs.fork_commit }}
       VYVY_FAST: ${{ inputs.engine_fast }}
       SHARD: ${{ inputs.shard }}
       ROUTE_FILE: ${{ inputs.route_file }}

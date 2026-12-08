@@ -1,0 +1,68 @@
+name: Cloud hardware profile – ARM64 (CPU)
+
+# Second CPU architecture in the cloud (P1): the free GitHub ARM64 runner (public repository, no billing). Builds the pinned runtime NATIVELY (no x86 flags), records the machine (tools/env_probe.py:
+# CPU, cores, instruction sets such as neon, i8mm, sve, memory, cgroup limits, model hash) and measures prompt processing and token generation with llama-bench at 1, 2 and 4 threads, for the Edge
+# file (Q4_K_M) and a context of 4096. Result = a Cloud-Hardwareprofil of THIS VM, never a statement about customer hardware, and never merged with x86 results.
+on:
+  workflow_dispatch:
+    inputs:
+      engines:
+        type: string
+        default: '[{"name":"prism-fork","repo":"PrismML-Eng/llama.cpp","commit":"ba8becbe83fc7026ead9775f9f9696b576f64417"}]'
+      variants:
+        type: string
+        default: "default,ctx-checkpoints-0,cache-reuse-256"
+
+permissions:
+  contents: read
+
+jobs:
+  repro:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.engines) }}
+    env:
+      ENGINE: ${{ matrix.name }}
+      VARIANTS: ${{ inputs.variants }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.commit }}
+          path: engine
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build llama-server from the pinned source (CPU, AVX2 baseline)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          cmake -S engine -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF 2>&1 | tail -3
+          cmake --build build -j4 --target llama-bench 2>&1 | tail -3
+      - name: Model at its current pinned commit (SHA-256 checked)
+        run: |
+          set -euo pipefail
+          rev=$(python -c "import json,urllib.request; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/unsloth/Qwen3.5-4B-GGUF'))['sha'])")
+          echo "unsloth/Qwen3.5-4B-GGUF@$rev" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/hf_fetch_pinned.py --repo unsloth/Qwen3.5-4B-GGUF --revision "$rev" --pattern "Qwen3.5-4B-Q4_K_M.gguf" --out model --max-bytes 4000000000 --verify-sha --workers 1 | tail -1 | cut -c1-100
+      - name: Machine and benchmark (same VM, same file, one thread count after the other)
+        run: |
+          set -euo pipefail
+          python tools/env_probe.py --model model/Qwen3.5-4B-Q4_K_M.gguf --runtime-rev "${{ matrix.commit }}" --context 4096 | tee "env-arm64-$ENGINE.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          for t in 1 2 4; do
+            build/bin/llama-bench -m model/Qwen3.5-4B-Q4_K_M.gguf -t "$t" -p 512 -n 128 -r 2 -o json > "bench-arm64-$ENGINE-t$t.json"
+            python -c "import json,sys; d=json.load(open(sys.argv[1])); print('threads', sys.argv[2], [(x.get('n_prompt'), x.get('n_gen'), round(x.get('avg_ts', 0), 2)) for x in d])" "bench-arm64-$ENGINE-t$t.json" "$t" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: arm-profile-${{ matrix.name }}
+          path: |
+            env-arm64-*.json
+            bench-arm64-*.json
+          retention-days: 30
+          if-no-files-found: ignore
