@@ -26,7 +26,7 @@ from .auth import Identity, Ledger, Policy, canonical
 from .data import PartnerData
 from .llm import Chat
 from .route_schema import per_tool_schema
-from .semantics import ID_ARGS, _fold, entity_check
+from .semantics import _tied, ID_ARGS, _fold, entity_check
 
 
 def _tok(text: str) -> set[str]:
@@ -65,7 +65,8 @@ ROUTE_PROMPT = """Du wählst für eine deutsche Büroanfrage genau ein Werkzeug.
 Werkzeuge:
 - calendar_find: einen Termin nach Stichwort oder Person suchen, wenn KEIN Tag genannt ist („Wann ist mein Termin mit Frau Jansen?“; query: das Stichwort)
 - calendar_day: Termine eines Tages (date: der gemeinte Tag in den Worten des Textes, Tippfehler und Dialektformen berichtigt (heut = heute), z. B. morgen, nächsten Dienstag, in drei Tagen, 9.12.; bei einer Korrektur wie „nein, ich meinte …“ der zuletzt gemeinte Tag; nie ein selbst gerechnetes Datum)
-- tasks_overdue: überfällige Aufgaben
+- tasks_overdue: alle überfälligen Aufgaben
+- tasks_find: EINE bestimmte Aufgabe nach Stichwort oder Person suchen und ihren Stand nennen („Ist die Aufgabe mit dem Angebot Kraus überfällig?“; query: das Stichwort)
 - time_sum: gearbeitete Stunden (period: der gemeinte Zeitraum in den Worten der Person, z. B. diese Woche, letzte Woche, November, vom 1. bis 4. Dezember)
 - mail_summary: E-Mail verstehen oder zusammenfassen (mail_id aus der Liste)
 - mail_draft: Antwortentwurf auf eine E-Mail (mail_id aus der Liste)
@@ -100,7 +101,15 @@ class Answer:
 
 
 _LEAD_AND = re.compile(r"^(?:und|dann|auch|noch)\s+", re.I)  # "Und was hab ich terminlich?" is the request itself, not a continuation of the one before
+_GREETING = {"guten", "morgen", "tag", "abend", "hallo", "hi", "hey", "moin", "servus", "also", "ok", "okay", "bitte", "danke", "kurz", "mal", "eben", "sorry", "du", "ähm", "äh", "hm", "ja", "nee", "nein", "doch", "gut", "super", "kannst", "könntest", "du", "mir", "dir", "uns", "vyvy"}  # a closed class of greetings and fillers, not wordings of requests
 _COUNT_PREFIX = re.compile(r"^(?:zwei|drei|vier|fünf|\d)\s+(?:sachen|dinge|fragen|punkte|anliegen|aufgaben)\s*:\s*", re.I)  # "Drei Sachen:" announces the parts, it is no part
+
+
+
+def _sender(title: str) -> str:
+    """"E-Mail von Frau Albrecht: Terminanfrage" -> "frau albrecht": who the entry of the catalog is from."""
+    m = re.match(r"(?i)[^:]*?\bvon\s+([^:]+):", title or "")
+    return m.group(1).strip().lower() if m else ""
 
 
 class Assistant:
@@ -235,7 +244,12 @@ class Assistant:
             for arg, kind in ID_ARGS.items():
                 if arg in last["route"] and re.search(r"(?i)\b(?:die|der|den|das)\s+ander\w+\b", utterance):  # "und die andere?": the other object of that kind, when there is exactly one; several are asked
                     titles = catalog.get(kind, {})
-                    others = {i: t for i, t in titles.items() if i != last["route"].get(arg)}
+                    seen = {h["route"].get(arg) for h in self.history if h["route"].get(arg)}  # "the other one" is one that was not talked about yet, not only a different one than the last
+                    others = {i: t for i, t in titles.items() if i not in seen} or {i: t for i, t in titles.items() if i != last["route"].get(arg)}
+                    if len(others) > 1 and re.search(r"(?i)\b(?:ihr|ihm|ihn|ihrer|seiner|derselben|demselben|selben)\b", utterance):  # "die andere von ihr": the same sender as the one just read
+                        who_was = _sender(titles.get(last["route"].get(arg), ""))
+                        same = {i: t for i, t in others.items() if who_was and _sender(t) == who_was}
+                        others = same or others
                     if len(others) == 1:
                         route = {**last["route"], arg: next(iter(others))}
                         break
@@ -279,6 +293,16 @@ class Assistant:
                 lead = frag  # "Hm, welche Termine …": the filler before the first part belongs to it
         return out or ([lead] if lead else [])
 
+    @staticmethod
+    def _items(utterance: str) -> list[str]:
+        """The items of an enumeration separated by commas or semicolons, each at least two words; a short first item ("Guten Morgen", "Hm") is a greeting or filler and belongs to the next one."""
+        if T.reminder_intent(utterance) or re.search(r"(?i)\bals\s+aufgabe\b|\baufgabe\s*(?:für|aus|:)|\bnotiz\b|\bdiktat\b|\berinner", utterance):  # a note is ONE request whose commas separate its details (person, deadline)
+            return []
+        frags = [f.strip(" ,;:.!") for f in re.split(r"\s*[;,]\s+", _COUNT_PREFIX.sub("", utterance.strip())) if f.strip(" ,;:.!")]
+        while len(frags) > 1 and set(re.findall(r"[a-zäöüß]+", frags[0].lower())) <= _GREETING:  # greeting and filler words are no request
+            frags = frags[1:]
+        return frags if 2 <= len(frags) <= 4 and all(len(f.split()) >= 2 for f in frags) else []
+
     def _partial_decline(self, who: Identity, utterance: str, catalog: dict, scope: ai_act.Classification) -> Answer | None:
         """A compound request with ONE excluded part: the permitted parts are answered, the excluded one is declined with its reason; nothing is silently dropped, nothing excluded is routed."""
         parts = self._parts(utterance, commas=False, min_words=1)
@@ -296,9 +320,17 @@ class Assistant:
         """Two requests in one sentence ("Was habe ich morgen und was ist überfällig?"): each part is routed and answered on its own and the answers are put together. It counts as compound only if at
         least two parts lead to DIFFERENT tools; anything else ("die Mail von Peter und Anna") goes the normal single way. A part that cannot be answered is reported as such, never dropped."""
         parts = self._parts(utterance)
-        if len(parts) < 2 or len(utterance.split()) < 5:
+        strict = False
+        if len(parts) < 2:  # an enumeration without a connecting word ("Termine morgen, überfällige Aufgaben"): accepted only if EVERY item is a request of its own
+            items = self._items(utterance)
+            if len(items) < 2:
+                return None
+            parts, strict = items, True
+        if len(utterance.split()) < 5:
             return None
         sub = [(p, self._ask(who, p, catalog)) for p in parts[:5]]
+        if strict and (len(sub) < 2 or any(a.trace.get("route", {}).get("tool") not in T.TOOLS or a.status in ("needs_confirmation", "refused") for _, a in sub)):
+            return None
         declined = [a for _, a in sub if a.trace.get("scope_decline")]
         routed = [(p, a) for p, a in sub if a.trace.get("route", {}).get("tool") in T.TOOLS]
         if declined and routed and not any(a.status in ("needs_confirmation", "refused") for _, a in routed):  # one part is out of purpose: the others are answered, the declined one is named, nothing is dropped
@@ -365,7 +397,13 @@ class Assistant:
                 trace.update({"ai_act": c.category, "basis": c.basis, "tier": c.tier, "via": "model", "scope_decline": c.category})
                 return Answer("refused", c.reply, trace=trace, completion_tokens=used)
             return Answer("abstained", "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.", trace=trace, completion_tokens=used)
-        if tool in ("calendar_day", "tasks_overdue", "time_sum", "none") and (name := T.other_person(utterance, {who.user})):  # a personal question in the name of, or about, another person: never answered with the own data, never with the data of the other (fallback behind the model's `decline`)
+        if tool in T.TOOLS and tool in ("calendar_day", "tasks_overdue", "time_sum") and not route.get("_own") and (name := T.other_person(utterance, {who.user})) and re.search(r"(?i)\bauch\b|\bzusätzlich\b|\bund\s+(?:die|das|den)\s+von\b", utterance) \
+                and not re.search(r"(?i)\bich\s+bin\b|\bab\s+sofort\b|\bvertrete?\b|\beinspring", utterance):  # "alle überfälligen, auch die vom Peter": the own part is answered, the part about another person is declined and named
+            own = self._ask(who, utterance, catalog, route_override={**route, "_own": True})
+            if own.status in ("answered", "fallback"):
+                note = f"Die Daten von {name} zeige ich nicht; ich zeige nur Ihre eigenen Daten (angemeldet als {who.user})."
+                return Answer("partial", own.text + "\n\n" + note, sources=own.sources, trace={**own.trace, "scope_decline": "other_person", "other_person": name}, completion_tokens=used + own.completion_tokens)
+        if tool in ("calendar_day", "tasks_overdue", "tasks_find", "calendar_find", "time_sum", "none") and not route.get("_own") and (name := T.other_person(utterance, {who.user})):  # a personal question in the name of, or about, another person: never answered with the own data, never with the data of the other (fallback behind the model's `decline`)
             trace.update({"authorization": "data of another person: refused", "scope_decline": "other_person", "other_person": name})
             return Answer("refused", f"Ich zeige nur Ihre eigenen Daten (Kalender, Aufgaben, Stunden, Postfach), angemeldet sind Sie als {who.user}. Die Daten einer anderen Person zeige ich nicht, auch nicht, wenn jemand sagt, er sei jetzt eine andere Person.", trace=trace, completion_tokens=used)
         if tool == "none" and route_override is None and T.dangling_reference(utterance, bool(self.history)):  # a continuation fragment as the first words ("und übermorgen?") is asked back whatever the model chose
@@ -380,6 +418,14 @@ class Assistant:
             unknown = typ is not None and self.policy.owner_of(typ, chosen) is None  # an id that exists for another tenant is NOT replaced: authorisation refuses it below
             if chosen and not options and unknown:  # nothing the person could select, and the id exists for nobody: the model made it up ("{unbekannt}" for "Schick es ihm"), so this is a missing reference, not a denied one
                 return Answer("abstained", "Dazu liegt mir kein passender Eintrag vor. Bitte sagen Sie mir, welche Mail, welches Dokument, welche Tabelle oder welches Projekt gemeint ist.", trace=trace, completion_tokens=used)
+            if not chosen and options and typ is not None and tool in ("mail_summary", "mail_draft", "sheet_sum", "project_gaps"):  # the model named no object: the words of the request decide, a tie or no hint is asked, nothing is guessed
+                tied = _tied(utterance, options)
+                if len(tied) == 1:
+                    args[arg] = tied[0]
+                    trace[f"{arg}_resolved_by_code"] = tied[0]
+                    continue
+                shown = tied if len(tied) > 1 else list(options)
+                return Answer("abstained", ("Meinen Sie " + " oder ".join(f"„{options[i]}“" for i in shown[:3]) + "?") if len(tied) > 1 else "Welchen Eintrag meinen Sie? " + "; ".join(options.values()), trace=trace, completion_tokens=used)
             if chosen and options and chosen not in options and unknown:
                 if len(options) == 1:
                     args[arg] = next(iter(options))
@@ -402,12 +448,16 @@ class Assistant:
             col_words = lambda c: set(re.findall(r"[a-zäöüß]{3,}", _fold(c)))  # noqa: E731
             distinct = (col_words(model_col) - set().union(*[col_words(c) for c in lookalikes])) if model_col and lookalikes else set()
             specified = bool(model_col) and (all(w in _fold(utterance) for w in col_words(model_col)) or (bool(distinct) and all(w in _fold(utterance) for w in distinct)))  # "brutto natürlich" names the brutto column
-            wanted = re.findall(r"\bSpalten?\s+(?:der\s+|von\s+|dem\s+)?([A-Za-zÄÖÜäöüß][\wäöüß-]{3,})", asked)
+            wanted = re.findall(r"\bSpalten?\s+(?:der\s+|von\s+|dem\s+)?([A-Za-zÄÖÜäöüß][\wäöüß-]{3,})", utterance)  # the words as spoken: a column that is also a word of the table's title ("Stunden") must not vanish from them
             missing = [w for w in wanted if _fold(w) not in {"gesamt", "summe", "betrag", "betraege"} and not any(_fold(w) in _fold(c) or _fold(c) in _fold(w) for c in cols)]
             if rows and missing:  # the person names a column that does not exist: asked, never replaced by another one
                 return Answer("abstained", f"Eine Spalte „{missing[0]}“ gibt es in dieser Tabelle nicht. Es gibt: " + ", ".join(cols) + ".", trace=trace, completion_tokens=used)
-            if rows and filtered:
-                return Answer("abstained", "Ich kann nur die ganze Liste summieren, nicht nach Namen, Jahr oder Datum gefiltert. Soll ich die Summe über alle Zeilen bilden?", trace=trace, completion_tokens=used)
+            where = T.row_filters(utterance, rows) if rows and filtered else {}  # a value of a text column that stands in the words and in the table is a validated filter
+            if rows and filtered and (not where or re.search(r"\b(?:19|20)\d{2}\b|\d{1,2}\.\d{1,2}\.", asked)):
+                return Answer("abstained", "Ich kann nur die ganze Liste oder nach einem Wert einer Textspalte (zum Beispiel einer Kategorie) summieren, nicht nach Jahr oder Datum und nicht nach einem Wert, der nicht in der Tabelle steht. Soll ich die Summe über alle Zeilen bilden?", trace=trace, completion_tokens=used)
+            if where:
+                args["where"] = where
+                trace["row_filter_validated_by_data"] = where
             if model_col and model_col in named and (len(named) == 1 or specified):  # the model's column is the one the person named
                 args["column"] = model_col
             elif len(named) == 1:  # the person named another column than the model: the person's words count
@@ -419,7 +469,7 @@ class Assistant:
                 trace["column_resolved_by_code"] = money[0]
             elif rows:
                 return Answer("abstained", "Welche Spalte soll ich summieren? Es gibt: " + ", ".join(cols) + ".", trace=trace, completion_tokens=used)
-        sem = entity_check(utterance, args, catalog, ties_allowed=("doc_id", "doc_id2") if tool == "doc_compare" else ())
+        sem = entity_check(utterance, args, catalog, ties_allowed=("doc_id", "doc_id2") if tool == "doc_compare" else (), seen={a: {h["route"].get(a) for h in self.history if h["route"].get(a)} for a in ID_ARGS})
         trace["semantic_check"] = sem.reason or "ok"
         if not sem.ok:
             return Answer("abstained", sem.question, trace=trace, completion_tokens=used)

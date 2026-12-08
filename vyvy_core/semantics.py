@@ -65,7 +65,7 @@ def names_in_request(utterance: str, catalog: dict | None = None) -> list[str]:
     return out
 
 
-def entity_check(utterance: str, args: dict, catalog: dict, ties_allowed: tuple[str, ...] = ()) -> Check:
+def entity_check(utterance: str, args: dict, catalog: dict, ties_allowed: tuple[str, ...] = (), seen: dict[str, set[str]] | None = None) -> Check:
     names = names_in_request(utterance, catalog)
     for arg, kind in ID_ARGS.items():
         chosen = args.get(arg)
@@ -83,7 +83,8 @@ def entity_check(utterance: str, args: dict, catalog: dict, ties_allowed: tuple[
                 return Check(False, f"request names '{n}', chosen {chosen} does not match, {others[0]} does", f"Meinen Sie „{titles[others[0]]}“ statt „{titles.get(chosen, chosen)}“?")
             if titles:
                 return Check(False, f"request names '{n}', no object of kind {kind} carries that name", f"Ich finde dazu keinen Eintrag mit dem Namen „{n}“. Welchen meinen Sie?")
-        tied = [] if arg in ties_allowed else _tied(utterance, titles)
+        pool = {i: tt for i, tt in titles.items() if i not in (seen or {}).get(arg, set())} if seen and re.search(r"(?i)\bander\w*\b", utterance) and chosen not in (seen or {}).get(arg, set()) else titles  # "the other one" cannot be one that was already talked about
+        tied = [] if arg in ties_allowed else _tied(utterance, pool)
         if len(tied) > 1:  # several objects fit the request equally well (two senders called Weber): the person is asked, nothing is picked silently
             opts = " oder ".join(f"„{titles[i]}“" for i in tied[:3])
             return Check(False, f"request fits {len(tied)} objects of kind {kind} equally", f"Meinen Sie {opts}?")

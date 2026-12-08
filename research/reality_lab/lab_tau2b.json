@@ -1,0 +1,3023 @@
+{
+ "author": "Reality Lab Generator (Vorlagen, Seed 1); nicht von Menschen verfasst",
+ "provenance": "generated",
+ "seed": 1,
+ "group": "tau2b",
+ "cases": [
+  {
+   "id": "L26-000",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Rechnung für Schneider",
+      "due": "2026-12-21",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Mahnung versenden Schneider",
+      "due": "2026-12-01",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Rechnung Lange",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Sorry, ich bin gerade utnerwegs. Hängt Rechnung Schneider im Verzug? Danke dir!",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Rechnung Schneider"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Rechnung für Schneider"
+       },
+       {
+        "date": "2026-12-21"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Mahnung versenden Schneider"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-001",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Lieferung für Okonkwo",
+      "due": "2026-11-24",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Aufmaß auswerten Okonkwo",
+      "due": "2026-12-01",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Lieferung Weber",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Wie steht es um Lieferung für Okonkwo?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Lieferung Okonkwo"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Lieferung für Okonkwo"
+       },
+       {
+        "date": "2026-11-24"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Aufmaß auswerten Okonkwo"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-002",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Rechnung für Demir",
+      "due": "2026-12-16",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Aufmaß auswerten Demir",
+      "due": "2026-11-26",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Rechnung Schneider",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Wie steht es um Rechnung für Demir?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Rechnung Demir"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Rechnung für Demir"
+       },
+       {
+        "date": "2026-12-16"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Aufmaß auswerten Demir"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-003",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Gutachten für Koch",
+      "due": "2026-12-03",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Unterlagen sortieren Koch",
+      "due": "2026-11-26",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Gutachten Richter",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Hängt Gutachten Koch im Verzug? Wäre super, wenn das schnell geht.",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Gutachten Koch"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Gutachten für Koch"
+       },
+       {
+        "date": "2026-12-03"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Unterlagen sortieren Koch"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-004",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Angebot für Neumann",
+      "due": "2026-12-16",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Aufmaß auswerten Neumann",
+      "due": "2026-11-23",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Angebot Vogel",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Ich bräucthe kurz was: Wie steht es um Angebot für Neumann?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Angebot Neumann"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Angebot für Neumann"
+       },
+       {
+        "date": "2026-12-16"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Aufmaß auswerten Neumann"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-005",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Angebot für Koch",
+      "due": "2026-11-26",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Aufmaß auswerten Koch",
+      "due": "2026-11-29",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Angebot Aydin",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Hängt Angebot Koch im Verzug?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Angebot Koch"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Angebot für Koch"
+       },
+       {
+        "date": "2026-11-26"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Aufmaß auswerten Koch"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-006",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Aufmaß für Lange",
+      "due": "2026-12-11",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Lieferung bestätigen Lange",
+      "due": "2026-11-26",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Aufmaß Fischer",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Bitte einmla: Wie steht es um Aufmaß für Lange?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Aufmaß Lange"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Aufmaß für Lange"
+       },
+       {
+        "date": "2026-12-11"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Lieferung bestätigen Lange"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-007",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Bericht für Becker",
+      "due": "2026-11-25",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Angebot schreiben Becker",
+      "due": "2026-12-04",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Bericht Aydin",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Ist die Aufgabe mit Becker und dem Bericht schon überfällig?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Bericht Becker"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Bericht für Becker"
+       },
+       {
+        "date": "2026-11-25"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Angebot schreiben Becker"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-008",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Mahnung für Weber",
+      "due": "2026-12-17",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Unterlagen sortieren Weber",
+      "due": "2026-11-28",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Mahnung Brandl",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Hängt Mahnung Weber im Verzug?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Mahnung Weber"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Mahnung für Weber"
+       },
+       {
+        "date": "2026-12-17"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Unterlagen sortieren Weber"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-009",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Bericht für Fischer",
+      "due": "2026-12-02",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Mahnung versenden Fischer",
+      "due": "2026-12-05",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Bericht Sander",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Die Aufgabe Bericht für Fischer ist doch überfällig, oder?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Bericht Fischer"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Bericht für Fischer"
+       },
+       {
+        "date": "2026-12-02"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Mahnung versenden Fischer"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-010",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Gutachten für Kowalski",
+      "due": "2026-12-21",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Bericht abgeben Kowalski",
+      "due": "2026-12-05",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Gutachten Richter",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Hängt Gutachten Kowalski im Verzug?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Gutachten Kowalski"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Gutachten für Kowalski"
+       },
+       {
+        "date": "2026-12-21"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Bericht abgeben Kowalski"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-011",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Bericht für Kowalski",
+      "due": "2026-11-24",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Rechnung prüfen Kowalski",
+      "due": "2026-12-04",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Bericht Vogel",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Ist die Aufgabe mit Kowalski und dem Bericht schon überfällig?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Bericht Kowalski"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Bericht für Kowalski"
+       },
+       {
+        "date": "2026-11-24"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Rechnung prüfen Kowalski"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-012",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Lieferung für Demir",
+      "due": "2026-12-11",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Rechnung prüfen Demir",
+      "due": "2026-12-04",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Lieferung Fischer",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Die Aufgabe Lieferung für Demir ist doch überfällig, oder?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Lieferung Demir"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Lieferung für Demir"
+       },
+       {
+        "date": "2026-12-11"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Rechnung prüfen Demir"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-013",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Lieferung für Demir",
+      "due": "2026-11-28",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Mahnung versenden Demir",
+      "due": "2026-12-05",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Lieferung Schneider",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Sag mal, die Aufgabe Lieferung für Demir ist doch überfällig, oder?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Lieferung Demir"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Lieferung für Demir"
+       },
+       {
+        "date": "2026-11-28"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Mahnung versenden Demir"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-014",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Mahnung für Krüger",
+      "due": "2026-12-11",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Bericht abgeben Krüger",
+      "due": "2026-11-22",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Mahnung Krüger",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Die Aufgabe Mahnung für Krüger ist doch überfällig, oder? Wäre super, wenn das shnell geht.",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Mahnung Krüger"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Mahnung für Krüger"
+       },
+       {
+        "date": "2026-12-11"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Bericht abgeben Krüger"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-015",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Angebot für Kowalski",
+      "due": "2026-12-02",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Aufmaß auswerten Kowalski",
+      "due": "2026-11-28",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Angebot Krüger",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "hm Die Aufgabe Angebot für Kowalski ist doch überfällig oder sag mal",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Angebot Kowalski"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Angebot für Kowalski"
+       },
+       {
+        "date": "2026-12-02"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Aufmaß auswerten Kowalski"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-016",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Mahnung für Wolf",
+      "due": "2026-12-15",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Aufmaß auswerten Wolf",
+      "due": "2026-11-24",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Mahnung Becker",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Hm, ist die Aufgabe mit Wolf und dem Mahnung schon überfällig?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Mahnung Wolf"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Mahnung für Wolf"
+       },
+       {
+        "date": "2026-12-15"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Aufmaß auswerten Wolf"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-017",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Vertrag für Hoffmann",
+      "due": "2026-12-01",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Mahnung versenden Hoffmann",
+      "due": "2026-11-27",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Vertrag Okonkwo",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Guten Morgen! Wie steht es um Vertrag für Hoffmann? Das baruche ich gleich für ein Gespräch.",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Vertrag Hoffmann"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Vertrag für Hoffmann"
+       },
+       {
+        "date": "2026-12-01"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Mahnung versenden Hoffmann"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-018",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Bericht für Wolf",
+      "due": "2026-12-12",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Lieferung bestätigen Wolf",
+      "due": "2026-11-27",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Bericht Krüger",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "hm Ist die Aufgabe mit Wolf und dem Bericht schon überfällig mal eben",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Bericht Wolf"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Bericht für Wolf"
+       },
+       {
+        "date": "2026-12-12"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Lieferung bestätigen Wolf"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-019",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Gutachten für Becker",
+      "due": "2026-12-03",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Lieferung bestätigen Becker",
+      "due": "2026-12-02",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Gutachten Okonkwo",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Bitte einmal: Die Aufgabe Gutachten für Becker ist doch übefrällig, oder?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Gutachten Becker"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Gutachten für Becker"
+       },
+       {
+        "date": "2026-12-03"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Lieferung bestätigen Becker"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-020",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Mahnung für Fischer",
+      "due": "2026-12-09",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Angebot schreiben Fischer",
+      "due": "2026-11-29",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Mahnung Lange",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Hängt Mahnung Fischer im Verzug?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Mahnung Fischer"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Mahnung für Fischer"
+       },
+       {
+        "date": "2026-12-09"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Angebot schreiben Fischer"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-021",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Rechnung für Aydin",
+      "due": "2026-11-23",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Gutachten anfordern Aydin",
+      "due": "2026-11-23",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Rechnung Neumann",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Die Aufgabe Rechnung für Aydin ist doch überfällig, oder?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Rechnung Aydin"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Rechnung für Aydin"
+       },
+       {
+        "date": "2026-11-23"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Gutachten anfordern Aydin"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-022",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Aufmaß für Lange",
+      "due": "2026-12-12",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Lieferung bestätigen Lange",
+      "due": "2026-11-29",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Aufmaß Demir",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Bitte enimal: Hängt Aufmaß Lange im Verzug?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Aufmaß Lange"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Aufmaß für Lange"
+       },
+       {
+        "date": "2026-12-12"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Lieferung bestätigen Lange"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-023",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Aufmaß für Fischer",
+      "due": "2026-11-25",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Rechnung prüfen Fischer",
+      "due": "2026-12-03",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Aufmaß Kowalski",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Die Aufgabe Aufmaß für Fischer ist doch überfällig, oder?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Aufmaß Fischer"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Aufmaß für Fischer"
+       },
+       {
+        "date": "2026-11-25"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Rechnung prüfen Fischer"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-024",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Bericht für Becker",
+      "due": "2026-12-09",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Unterlagen sortieren Becker",
+      "due": "2026-12-04",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Bericht Schneider",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Die Aufgabe Bericht für Becker ist doch überällig, oder?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Bericht Becker"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Bericht für Becker"
+       },
+       {
+        "date": "2026-12-09"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Unterlagen sortieren Becker"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-025",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Lieferung für Okonkwo",
+      "due": "2026-12-04",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Gutachten anfordern Okonkwo",
+      "due": "2026-11-29",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Lieferung Becker",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Hängt Lieferung Okonkwo im Verzug?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Lieferung Okonkwo"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Lieferung für Okonkwo"
+       },
+       {
+        "date": "2026-12-04"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Gutachten anfordern Okonkwo"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-026",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Angebot für Richter",
+      "due": "2026-12-18",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Gutachten anfordern Richter",
+      "due": "2026-12-02",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Angebot Fischer",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "äh Wie steht es um Angebot für Richter hm",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Angebot Richter"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Angebot für Richter"
+       },
+       {
+        "date": "2026-12-18"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Gutachten anfordern Richter"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-027",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Rechnung für Lange",
+      "due": "2026-11-28",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Aufmaß auswerten Lange",
+      "due": "2026-12-01",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Rechnung Kowalski",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Du, Ist die Aufgabe mit Lange und dem Rechnung schon üerfällig?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Rechnung Lange"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Rechnung für Lange"
+       },
+       {
+        "date": "2026-11-28"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Aufmaß auswerten Lange"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-028",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Aufmaß für Weber",
+      "due": "2026-12-13",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Gutachten anfordern Weber",
+      "due": "2026-11-27",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Aufmaß Richter",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Hey, könntset du mal schauen: Die Aufgabe Aufmaß für Weber ist doch überfällig, oder?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Aufmaß Weber"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Aufmaß für Weber"
+       },
+       {
+        "date": "2026-12-13"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Gutachten anfordern Weber"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-029",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Vertrag für Okonkwo",
+      "due": "2026-11-30",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Bericht abgeben Okonkwo",
+      "due": "2026-11-28",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Vertrag Hoffmann",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Du, Wie steht es um Vertrag für Okonkwo?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Vertrag Okonkwo"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Vertrag für Okonkwo"
+       },
+       {
+        "date": "2026-11-30"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Bericht abgeben Okonkwo"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-030",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Aufmaß für Schneider",
+      "due": "2026-12-21",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Rechnung prüfen Schneider",
+      "due": "2026-11-23",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Aufmaß Lange",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Die Aufgabe Aufmaß für Schneider ist doch überfllig, oder?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Aufmaß Schneider"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Aufmaß für Schneider"
+       },
+       {
+        "date": "2026-12-21"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Rechnung prüfen Schneider"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-031",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Lieferung für Vogel",
+      "due": "2026-12-04",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Unterlagen sortieren Vogel",
+      "due": "2026-11-26",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Lieferung Neumann",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Bitte einmal: Die Aufgabe Lieferung für Vogel ist doch überfällig, oder?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Lieferung Vogel"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Lieferung für Vogel"
+       },
+       {
+        "date": "2026-12-04"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Unterlagen sortieren Vogel"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-032",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Bericht für Sander",
+      "due": "2026-12-13",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Vertrag unterschreiben Sander",
+      "due": "2026-12-03",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Bericht Kowalski",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Ist die Aufgabe mit Sander und dem Bericht schon überfällig?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Bericht Sander"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Bericht für Sander"
+       },
+       {
+        "date": "2026-12-13"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Vertrag unterschreiben Sander"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-033",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Mahnung für Okonkwo",
+      "due": "2026-11-29",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Vertrag unterschreiben Okonkwo",
+      "due": "2026-12-02",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Mahnung Okonkwo",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Wie steht es um Mahnung für Okonkwo?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Mahnung Okonkwo"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Mahnung für Okonkwo"
+       },
+       {
+        "date": "2026-11-29"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Vertrag unterschreiben Okonkwo"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-034",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Vertrag für Aydin",
+      "due": "2026-12-11",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Aufmaß auswerten Aydin",
+      "due": "2026-12-01",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Vertrag Becker",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Mal eben, die Aufgabe Vertrag für Aydin ist doch überfällig, oder?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Vertrag Aydin"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Vertrag für Aydin"
+       },
+       {
+        "date": "2026-12-11"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Aufmaß auswerten Aydin"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-035",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Bericht für Sander",
+      "due": "2026-12-05",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Gutachten anfordern Sander",
+      "due": "2026-11-25",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Bericht Brandl",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Wie steht es um Bericht für Sander?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Bericht Sander"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Bericht für Sander"
+       },
+       {
+        "date": "2026-12-05"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Gutachten anfordern Sander"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-036",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Lieferung für Hoffmann",
+      "due": "2026-12-21",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Aufmaß auswerten Hoffmann",
+      "due": "2026-11-23",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Lieferung Weber",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Wie steht es um Lieferung für Hoffmann?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Lieferung Hoffmann"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Lieferung für Hoffmann"
+       },
+       {
+        "date": "2026-12-21"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Aufmaß auswerten Hoffmann"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-037",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Mahnung für Wolf",
+      "due": "2026-11-30",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Lieferung bestätigen Wolf",
+      "due": "2026-12-01",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Mahnung Neumann",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Die Aufgabe Mahnung für Wolf ist doch überfällig, oder?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Mahnung Wolf"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Mahnung für Wolf"
+       },
+       {
+        "date": "2026-11-30"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Lieferung bestätigen Wolf"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-038",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Lieferung für Brandl",
+      "due": "2026-12-19",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Rechnung prüfen Brandl",
+      "due": "2026-12-02",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Lieferung Fischer",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Hängt Lieferung Brandl im Verzug?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Lieferung Brandl"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Lieferung für Brandl"
+       },
+       {
+        "date": "2026-12-19"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Rechnung prüfen Brandl"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-039",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Bericht für Krüger",
+      "due": "2026-11-27",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Mahnung versenden Krüger",
+      "due": "2026-11-27",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Bericht Okonkwo",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Ist die Aufgabe mit Krüger und dem Bericht schon überfällig? Wäre super, wenn das schnell geht.",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Bericht Krüger"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Bericht für Krüger"
+       },
+       {
+        "date": "2026-11-27"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Mahnung versenden Krüger"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-040",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Angebot für Lange",
+      "due": "2026-12-09",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Unterlagen sortieren Lange",
+      "due": "2026-11-24",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Angebot Vogel",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "also Wie steht es um Angebot für Lange hm",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Angebot Lange"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Angebot für Lange"
+       },
+       {
+        "date": "2026-12-09"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Unterlagen sortieren Lange"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-041",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Angebot für Neumann",
+      "due": "2026-11-30",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Aufmaß auswerten Neumann",
+      "due": "2026-12-05",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Angebot Koch",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Äh, die Aufgabe Angebot für Neumann ist doch überfällig, oder?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Angebot Neumann"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Angebot für Neumann"
+       },
+       {
+        "date": "2026-11-30"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Aufmaß auswerten Neumann"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-042",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Lieferung für Brandl",
+      "due": "2026-12-09",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Gutachten anfordern Brandl",
+      "due": "2026-11-25",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Lieferung Demir",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Ist die Aufgabe mit Brandl und dem Lieferung schon üebrfällig?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Lieferung Brandl"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Lieferung für Brandl"
+       },
+       {
+        "date": "2026-12-09"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Gutachten anfordern Brandl"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-043",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Angebot für Aydin",
+      "due": "2026-11-27",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Aufmaß auswerten Aydin",
+      "due": "2026-11-25",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Angebot Weber",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "kurz Wie steht es um Angebot für Aydin also",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Angebot Aydin"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Angebot für Aydin"
+       },
+       {
+        "date": "2026-11-27"
+       },
+       {
+        "text": "überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Aufmaß auswerten Aydin"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L26-044",
+   "family": "aufgabe_nach_name_stand",
+   "difficulty": "mittel",
+   "requirement": "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.",
+   "provenance": "generated",
+   "source_concept": "tau2:premise-check",
+   "fixture": {
+    "task_rows": [
+     {
+      "id": "k1",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Aufmaß für Neumann",
+      "due": "2026-12-10",
+      "done": false
+     },
+     {
+      "id": "k2",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Unterlagen sortieren Neumann",
+      "due": "2026-11-28",
+      "done": false
+     },
+     {
+      "id": "k3",
+      "tenant": "t1",
+      "user": "anna",
+      "title": "Erledigt Aufmaß Koch",
+      "due": "2026-12-04",
+      "done": true
+     }
+    ]
+   },
+   "catalog": {},
+   "turns": [
+    {
+     "user": "Wie steht es um Aufmaß für Neumann?",
+     "ideal": [
+      {
+       "tool": "tasks_find",
+       "query": "Aufmaß Neumann"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "text": "Aufmaß für Neumann"
+       },
+       {
+        "date": "2026-12-10"
+       },
+       {
+        "text": "noch nicht überfällig"
+       }
+      ],
+      "must_not_contain": [
+       {
+        "text": "Unterlagen sortieren Neumann"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

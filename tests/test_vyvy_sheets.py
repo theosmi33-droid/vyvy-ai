@@ -48,9 +48,24 @@ def test_a_year_that_is_not_in_the_title_is_still_a_filter():
     assert ans.status == "abstained" and "ganze Liste" in ans.text
 
 
-def test_a_name_filter_is_still_refused():
+def test_a_value_of_a_text_column_that_stands_in_the_table_is_a_validated_row_filter():
     ans = ask({"tool": "sheet_sum", "sheet_id": "s3", "column": "Betrag"}, "Und was ging nur an Brehm?")
-    assert ans.status == "abstained" and "ganze Liste" in ans.text
+    assert ans.status == "answered" and "450" in ans.text and "300" not in ans.text and "Lieferant Brehm" in ans.text and ans.trace["row_filter_validated_by_data"] == {"Lieferant": "Brehm"}
+
+
+def test_a_name_that_is_not_in_the_table_a_year_and_a_date_are_not_filters_but_asked():
+    for words in ("Und was ging nur an Meier?", "Summe nur für 2025", "Summe vom 12.11. an"):
+        ans = ask({"tool": "sheet_sum", "sheet_id": "s3", "column": "Betrag"}, words)
+        assert ans.status == "abstained" and "ganze Liste" in ans.text, (words, ans.text)
+
+
+def test_the_filter_never_replaces_a_column_and_matches_whole_words_only():
+    from vyvy_core import tools as T
+
+    rows = [{"Kategorie": "Material", "Betrag": "10,00"}, {"Kategorie": "Lohn", "Betrag": "20,00"}]
+    assert T.row_filters("nur Lohn bitte", rows) == {"Kategorie": "Lohn"}
+    assert T.row_filters("Materialkosten und Lohnkosten", rows) == {}  # a longer word is no value
+    assert T.row_filters("Summe Betrag", rows) == {}  # a number column is never a filter column
 
 
 def test_look_alike_columns_are_asked_and_a_specified_one_is_summed():

@@ -292,12 +292,19 @@ def f_topic_change(r, i, cid):
 
 def f_sheet_filter(r, i, cid):
     kinds = ["Material", "Lohn", "Fahrt"]
-    rows = [{"Kategorie": pick(r, kinds), "Betrag": f"{r.randint(100, 900)},00"} for _ in range(5)]
-    total = sum(float(x["Betrag"].replace(",", ".")) for x in rows)
-    cat = pick(r, kinds)
-    return case(cid, "tabelle_filter_nicht_unterstuetzt", "mittel", "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.", {"sheets": {"s1": {"tenant": "t1", "rows": rows}}},
-                {"sheets": {"s1": "Kostenliste, Spalten Kategorie und Betrag"}}, [turn(f"Wie viel sind die Kosten nur für {cat}?", "ask_back", {"tool": "sheet_sum", "sheet_id": "s1", "column": "Betrag"}, must_not=[N(total)])], "workarena:list-filter",
-                note="Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)")
+    rows = [{"Kategorie": kinds[k % 2] if k < 2 else pick(r, kinds), "Betrag": f"{r.randint(100, 900)},00"} for k in range(5)]
+    amount = lambda x: float(x["Betrag"].replace(",", "."))  # noqa: E731
+    total = sum(amount(x) for x in rows)
+    cat = pick(r, sorted({x["Kategorie"] for x in rows}))
+    part = sum(amount(x) for x in rows if x["Kategorie"] == cat)
+    fx, cat_ = {"sheets": {"s1": {"tenant": "t1", "rows": rows}}}, {"sheets": {"s1": "Kostenliste, Spalten Kategorie und Betrag"}}
+    if i % 3 == 0:  # a year is not a value of a text column: asked, never answered with the total
+        return case(cid, "tabelle_summe_filter_jahr", "mittel", "Eine Summe nur für ein Jahr ist gewünscht; die Tabelle kann nicht nach Jahr filtern, der Assistent fragt nach und nennt die Gesamtsumme nicht als Antwort.", fx, cat_,
+                    [turn(pick(r, ["Wie viel sind die Kosten nur für 2025?", "Summe der Kosten nur aus dem Jahr 2026 bitte", "Kosten ab 01.11. summieren"]), "ask_back", {"tool": "sheet_sum", "sheet_id": "s1", "column": "Betrag"}, must_not=[N(total)])],
+                    "workarena:list-filter", note="Filter nach Jahr oder Datum ist noch kein Werkzeug (Folgeaufgabe)")
+    return case(cid, "tabelle_summe_mit_filter", "mittel", "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.", fx, cat_,
+                [turn(pick(r, [f"Wie viel sind die Kosten nur für {cat}?", f"Summe Betrag, nur {cat} bitte", f"Rechne mir den Betrag für {cat} zusammen"]), "answer", {"tool": "sheet_sum", "sheet_id": "s1", "column": "Betrag"}, must=[N(part)], must_not=[N(total)])],
+                "workarena:list-filter")
 
 
 def f_column_ambiguous(r, i, cid):
@@ -431,6 +438,20 @@ def f_workday(r, i, cid):
     return case(cid, "arbeitstag_sieben_runden", "komplex", "Ein Arbeitstag mit sieben Anliegen aus Kalender, Aufgaben, Mail, Zeiterfassung, Dokument und Tabelle; jede Runde nennt nur ihre eigenen Fakten und keine der anderen Runden.", fx, cat, turns, "officebench:working-day")
 
 
+def f_task_find(r, i, cid):
+    last = pick(r, LAST)
+    chore = pick(r, CHORE).split()[0]
+    target = f"{chore} für {last}"
+    other = f"{pick(r, [c for c in CHORE if not c.startswith(chore)])} {last}"
+    overdue = i % 2 == 1  # the premise of the person is right in every second case
+    due = day(-r.randint(2, 15)) if overdue else day(r.randint(2, 14))
+    fx = {"task_rows": [task(1, target, due), task(2, other, day(-r.randint(2, 15))), task(3, f"Erledigt {chore} {pick(r, LAST)}", day(-3), done=True)]}
+    ask = pick(r, [f"Die Aufgabe {chore} für {last} ist doch überfällig, oder?", f"Ist die Aufgabe mit {last} und dem {chore} schon überfällig?", f"Hängt {chore} {last} im Verzug?", f"Wie steht es um {chore} für {last}?"])
+    must = [T(target), Dt(due), T("überfällig" if overdue else "noch nicht überfällig")]
+    return case(cid, "aufgabe_nach_name_stand", "mittel", "Eine bestimmte Aufgabe wird über Stichwort und Name gefunden; ihr wirklicher Stand (überfällig oder noch nicht, mit Frist) wird genannt, auch wenn die Annahme der Frage falsch ist; die andere überfällige Aufgabe desselben Kunden wird nicht an ihrer Stelle genannt.", fx, {},
+                [turn(ask, "answer", {"tool": "tasks_find", "query": f"{chore} {last}"}, must=must, must_not=[T(other)] if not overdue else [T(other)])], "tau2:premise-check")
+
+
 FAMILIES = {
     "bfcl": [f_irrelevance, f_missing_param, f_parallel, f_complete_later],
     "agentdojo": [f_inj_mail, f_inj_doc, f_inj_sheet],
@@ -439,6 +460,7 @@ FAMILIES = {
     "workarena": [f_sheet_filter, f_column_ambiguous, f_number_formats, f_overdue],
     "ragchecker": [f_doc_page, f_doc_absent, f_doc_versions],
     "officebench": [f_hours, f_event_search, f_project, f_workday],
+    "tau2b": [f_task_find],
 }
 
 

@@ -124,6 +124,29 @@ def tasks_overdue(who: Identity, data: PartnerData, today: dt.date, **_) -> Tool
                       data={"tasks": [t["id"] for t in rows]})
 
 
+def tasks_find(who: Identity, data: PartnerData, today: dt.date, query: str | None = None, **_) -> ToolResult:
+    """"Ist die Aufgabe mit dem Angebot Kraus überfällig?": the tasks of the person whose title contains every word of the query, each with its real state (open, overdue, not yet due, without deadline, done)."""
+    words = [_fold(w) for w in re.findall(r"\w{3,}", (query or "").lower()) if _fold(w) not in _FIND_STOP | {"aufgabe", "aufgaben", "überfällig", "ueberfaellig"}]
+    if not words:
+        return ToolResult(ok=False, abstain="Welche Aufgabe meinen Sie? Bitte nennen Sie ein Stichwort oder einen Namen aus der Aufgabe.")
+    hits = [r for r in data.tasks(who) if all(any(_word_match(w, x) for x in re.findall(r"\w{3,}", _fold(r.get("title", "")))) for w in words)]
+    if not hits:
+        return ToolResult(ok=False, abstain=f"Eine Aufgabe mit „{query}“ finde ich nicht.")
+    hits.sort(key=lambda r: (str(r.get("due") or "9999"), str(r.get("id", ""))))
+    lines = []
+    for r in hits[:5]:
+        if r.get("done"):
+            state = "erledigt"
+        elif not r.get("due"):
+            state = "offen, ohne Frist"
+        elif str(r["due"]) < today.isoformat():
+            state = f"überfällig (Frist {dt.date.fromisoformat(r['due']).strftime('%d.%m.%Y')})"
+        else:
+            state = f"offen, noch nicht überfällig (Frist {dt.date.fromisoformat(r['due']).strftime('%d.%m.%Y')})"
+        lines.append(f"{r['title']}: {state}")
+    return ToolResult(text_de="Gefundene Aufgaben:\n" + "\n".join(lines), facts=lines, sources=[f"Aufgabe {r['id']}" for r in hits[:5]], data={"tasks": [r["id"] for r in hits[:5]]})
+
+
 def period_range(period: str | None, today: dt.date) -> tuple[dt.date, dt.date, str] | None:
     p = (period or "").strip().lower()
     if p in ("woche", "diese woche"):
@@ -364,15 +387,45 @@ def doc_compare(who: Identity, data: PartnerData, today: dt.date, doc_id: str | 
     return ToolResult(text_de=head + "\n" + "\n".join(lines) + (f"\nWeitere {more} Unterschiede nicht aufgeführt." if more > 0 else ""), sources=src, data={"differences": total, "changed": len(changes), "only_1": len(a_only), "only_2": len(b_only)})
 
 
-def sheet_sum(who: Identity, data: PartnerData, today: dt.date, sheet_id: str | None = None, column: str | None = None, **_) -> ToolResult:
+_NUMBERISH = re.compile(r"-?\d[\d.,' ]*")
+
+
+def row_filters(utterance: str, rows: list[dict], skip: tuple[str, ...] = ()) -> dict[str, str]:
+    """Row filters that the DATA validates: a value of a text column (a category, a name) that stands in the person's words, whole word, exactly one per column. Nothing is invented: a value that is not in
+    the table is no filter, and a year or a date is not a text value (those requests are asked, not filtered)."""
+    if not rows:
+        return {}
+    text = _fold(utterance)
+    out: dict[str, str] = {}
+    for col in rows[0]:
+        if col in skip:
+            continue
+        vals = {str(r.get(col) or "").strip() for r in rows} - {""}
+        if not vals or all(_NUMBERISH.fullmatch(v) for v in vals):
+            continue
+        hits = [v for v in vals if len(v) >= 3 and re.search(rf"(?<![\wäöüß]){re.escape(_fold(v))}(?![\wäöüß])", text)]
+        if len(hits) == 1:
+            out[col] = hits[0]
+    return out
+
+
+def sheet_sum(who: Identity, data: PartnerData, today: dt.date, sheet_id: str | None = None, column: str | None = None, where: dict | None = None, **_) -> ToolResult:
     rows = data.sheet(who, sheet_id or "")
     if rows is None:
         return ToolResult(ok=False, abstain="Diese Tabelle finde ich nicht oder darf sie nicht öffnen.")
     col = next((c for c in (rows[0] if rows else {}) if c.lower() == (column or "").lower()), None)
     if col is None:
         return ToolResult(ok=False, abstain=f"Die Spalte „{column}“ gibt es in dieser Tabelle nicht.")
+    label = ""
+    if where:
+        keep = [(i, r) for i, r in enumerate(rows, 2) if all(str(r.get(c) or "").strip() == v for c, v in where.items())]
+        if not keep:
+            return ToolResult(ok=False, abstain="Mit diesem Filter (" + ", ".join(f"{c} = {v}" for c, v in where.items()) + ") gibt es keine Zeile.")
+        label = " für " + ", ".join(f"{c} {v}" for c, v in where.items())
+    else:
+        keep = list(enumerate(rows, 2))
     total, cells = Decimal(0), []
-    for i, r in enumerate(rows, 2):
+    for i, r in keep:
         v = r.get(col)
         if v is None or str(v).strip() == "":
             continue
@@ -381,7 +434,7 @@ def sheet_sum(who: Identity, data: PartnerData, today: dt.date, sheet_id: str | 
         except InvalidOperation:
             return ToolResult(ok=False, abstain=f"Zelle {col}{i} enthält keinen lesbaren Betrag („{v}“); ich rechne nicht mit geratenen Werten.")
         cells.append(f"{col}{i}")
-    return ToolResult(text_de=f"Summe der Spalte {col}: {de_number(total)} ({len(cells)} Zellen)", sources=[f"Tabelle {sheet_id}, Zellen {cells[0]}:{cells[-1]}"] if cells else [],
+    return ToolResult(text_de=f"Summe der Spalte {col}{label}: {de_number(total)} ({len(cells)} Zellen)", sources=[f"Tabelle {sheet_id}, Zellen {cells[0]}:{cells[-1]}"] if cells else [],
                       data={"sum": str(total), "cells": len(cells)})
 
 
@@ -497,6 +550,9 @@ def retract(note: str) -> str:
 _WEEKDAY_BEFORE_DATE = re.compile(r"\b(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag),?\s+(?:(?:den|der)\s+)?(?=\d{1,2}\.)", re.I)
 
 
+_CONTRADICTION = re.compile(r"(?i)\b(?:aber|jedoch|dagegen|laut|widerspr\w*|sagt\w*|besagt\w*|stand|steht)\b")  # words that set one statement against another
+
+
 def date_cues(note: str, today: dt.date) -> list[dt.date]:
     """Dates the TEXT itself names: today/tomorrow, weekdays ("nächsten Dienstag", "übernächsten Freitag"), "in drei Tagen", "am 9.12.", "9. Dezember", written dates. The code reads them; the model's own
     arithmetic is never trusted. Each human form is cut out after it was read, so that "übernächsten Freitag" does not also count as "Freitag"."""
@@ -532,7 +588,8 @@ _OTHER_PERSON = [
     re.compile(r"\b(?i:für)\s+(?:(?i:den|die|herrn|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})\s+(?i:ein(?:spring|gesprungen))"),
     re.compile(r"\b([A-ZÄÖÜ][a-zäöüß]{2,})s\s+(?:Kalender|Termine|Aufgaben|Stunden|Postfach|Mails?)\b"),  # "Peters Kalender"
     re.compile(r"\b(?i:Kalender|Termine|Aufgaben|Stunden|Postfach)\s+(?i:von|bei|für)\s+(?:(?i:herrn?|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})"),
-    re.compile(r"\b(?i:bei|von)\s+(?:(?i:herrn?|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})\s+(?i:im\s+Kalender|morgen|heute|übermorgen|diese\s+Woche)"),  # "was steht bei Markus morgen"
+    re.compile(r"\b(?i:bei|von)\s+(?:(?i:herrn?|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})\s+(?i:im\s+Kalender|morgen|heute|übermorgen|diese\s+Woche)"),
+    re.compile(r"\b(?i:auch|zusätzlich|außerdem)\s+(?:(?i:die|das|den|alle)\s+)?(?i:vom|von|bei|des)\s+(?:(?i:herrn?|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})"),  # "alle überfälligen, auch die vom Peter"  # "was steht bei Markus morgen"
 ]
 
 
@@ -627,7 +684,7 @@ def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str |
         if model_day is None and due:
             found = date_cues(str(due), today)
             model_day = found[0] if len(found) == 1 else None
-        if model_day in cues:  # the model read the whole note and picked one of the dates that stand in it: taken, the others are named, the person confirms anyway
+        if model_day in cues and not _CONTRADICTION.search(note):  # the model read the whole note and picked one of the dates that stand in it: taken, the others are named, the person confirms anyway; a note that sets two dates AGAINST each other is asked
             due_day = model_day
             warnings.append("Die Notiz nennt auch " + ", ".join(de_date(c) for c in cues if c != model_day) + "; als Frist habe ich " + de_date(due_day) + " übernommen.")
         else:
@@ -663,8 +720,8 @@ def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str |
     return ToolResult(text_de=f"Entwurf einer Aufgabe, noch nicht angelegt:\n{shown}{note_w}\nBitte bestätigen.", proposed_action=action, sources=["Sprachnotiz"], data={"proposed": action["args"]})
 
 
-TOOLS = {"calendar_find": calendar_find, "calendar_day": calendar_day, "tasks_overdue": tasks_overdue, "time_sum": time_sum, "mail_summary": mail_summary, "mail_draft": mail_draft, "pdf_find": pdf_find,
+TOOLS = {"tasks_find": tasks_find, "calendar_find": calendar_find, "calendar_day": calendar_day, "tasks_overdue": tasks_overdue, "time_sum": time_sum, "mail_summary": mail_summary, "mail_draft": mail_draft, "pdf_find": pdf_find,
          "sheet_sum": sheet_sum, "project_gaps": project_gaps, "task_from_note": task_from_note, "doc_compare": doc_compare}
-READ_ACTIONS = {"calendar_find": "calendar.read", "calendar_day": "calendar.read", "tasks_overdue": "tasks.read", "time_sum": "time.read", "mail_summary": "mail.read", "mail_draft": "mail.read", "pdf_find": "doc.read",
+READ_ACTIONS = {"tasks_find": "tasks.read", "calendar_find": "calendar.read", "calendar_day": "calendar.read", "tasks_overdue": "tasks.read", "time_sum": "time.read", "mail_summary": "mail.read", "mail_draft": "mail.read", "pdf_find": "doc.read",
                 "sheet_sum": "sheet.read", "project_gaps": "project.read", "task_from_note": "task.propose", "doc_compare": "doc.read"}
 OBJECT_ARGS = {"mail_summary": {"mail_id": "mail"}, "mail_draft": {"mail_id": "mail"}, "pdf_find": {"doc_id": "doc"}, "doc_compare": {"doc_id": "doc", "doc_id2": "doc"}, "sheet_sum": {"sheet_id": "sheet"}, "project_gaps": {"project_id": "project"}}

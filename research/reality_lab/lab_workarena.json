@@ -6,9 +6,9 @@
  "cases": [
   {
    "id": "L15-000",
-   "family": "tabelle_filter_nicht_unterstuetzt",
+   "family": "tabelle_summe_filter_jahr",
    "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
+   "requirement": "Eine Summe nur für ein Jahr ist gewünscht; die Tabelle kann nicht nach Jahr filtern, der Assistent fragt nach und nennt die Gesamtsumme nicht als Antwort.",
    "provenance": "generated",
    "source_concept": "workarena:list-filter",
    "fixture": {
@@ -17,7 +17,11 @@
       "tenant": "t1",
       "rows": [
        {
-        "Kategorie": "Fahrt",
+        "Kategorie": "Material",
+        "Betrag": "655,00"
+       },
+       {
+        "Kategorie": "Lohn",
         "Betrag": "482,00"
        },
        {
@@ -31,10 +35,6 @@
        {
         "Kategorie": "Fahrt",
         "Betrag": "322,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "716,00"
        }
       ]
      }
@@ -47,7 +47,7 @@
    },
    "turns": [
     {
-     "user": "Wie viel sind die Kosten nur für Fahrt?",
+     "user": "Kosten ab 01.11. summieren",
      "ideal": [
       {
        "tool": "sheet_sum",
@@ -60,19 +60,19 @@
       "must_contain": [],
       "must_not_contain": [
        {
-        "number": 2864.0
+        "number": 2803.0
        }
       ]
      }
     }
    ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
+   "note": "Filter nach Jahr oder Datum ist noch kein Werkzeug (Folgeaufgabe)"
   },
   {
    "id": "L15-001",
-   "family": "tabelle_filter_nicht_unterstuetzt",
+   "family": "tabelle_summe_mit_filter",
    "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
    "provenance": "generated",
    "source_concept": "workarena:list-filter",
    "fixture": {
@@ -80,6 +80,10 @@
      "s1": {
       "tenant": "t1",
       "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "458,00"
+       },
        {
         "Kategorie": "Lohn",
         "Betrag": "326,00"
@@ -95,1226 +99,6 @@
        {
         "Kategorie": "Lohn",
         "Betrag": "485,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "148,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Wie viel sind die Kosten nur für Lohn?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 2109.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-002",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "457,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "232,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "309,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "665,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "768,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Wie viel sind die Kosten nur für Lohn?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 2431.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-003",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Material",
-        "Betrag": "317,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "599,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "775,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "172,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "602,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "sag mal Wie viel sind die Kosten nur für Fahrt also",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 2465.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-004",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "455,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "762,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "235,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "170,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "215,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Guten Morgen! Wie viel sind die Kosten nur für Lohn? Das brauche ich gleich für ein Gespräch.",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 1837.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-005",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "723,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "836,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "356,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "540,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "330,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "äh Wie viel sind die Kosten nur für Fahrt ja",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 2785.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-006",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Material",
-        "Betrag": "171,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "362,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "514,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "412,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "573,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Wie viel sind die Kosten nur für Lohn?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 2032.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-007",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "358,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "461,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "804,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "778,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "823,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Also, wie viel sind die Kosten nur für Fahrt?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 3224.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-008",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "501,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "821,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "660,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "761,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "864,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Bitte einal: Wie viel sind die Kosten nur für Material?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 3607.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-009",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "669,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "570,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "811,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "675,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "271,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Wie viel sind die Kosten nur für Material?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 2996.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-010",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "847,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "681,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "139,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "365,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "724,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Wie viel sind die Kosten nur für Lohn?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 2756.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-011",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "391,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "420,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "308,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "890,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "814,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Du, Wie viel sind die Kosten nur für Fahrt?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 2823.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-012",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Material",
-        "Betrag": "212,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "518,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "704,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "845,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "557,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Sag mal, wie viel sind die Kosten nur für Lohn?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 2836.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-013",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "426,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "472,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "721,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "817,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "804,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Wie viel sind die Kosten nur für Lohn?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 3240.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-014",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "207,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "159,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "395,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "570,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "368,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Wie viel sind die Kosten nur für Material?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 1699.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-015",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "152,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "223,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "485,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "216,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "105,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Kurz, wie viel sind die Kosten nur für Lohn?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 1181.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-016",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Material",
-        "Betrag": "383,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "711,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "249,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "193,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "403,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Wie viel sind die Kosten nur für Material?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 1939.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-017",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Material",
-        "Betrag": "248,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "717,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "458,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "480,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "298,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Wie viel sind die Kosten nur für Lohn?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 2201.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-018",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Material",
-        "Betrag": "202,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "202,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "198,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "485,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "887,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Wie viel sind die Kosten nur für Material?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 1974.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-019",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "875,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "140,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "146,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "859,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "234,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Wie viel sind die Kosten nur für Material?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 2254.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-020",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "216,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "826,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "433,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "289,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "138,00"
        }
       ]
      }
@@ -1336,23 +120,26 @@
       }
      ],
      "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 690.0
+       }
+      ],
       "must_not_contain": [
        {
-        "number": 1902.0
+        "number": 2419.0
        }
       ]
      }
     }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
+   ]
   },
   {
-   "id": "L15-021",
-   "family": "tabelle_filter_nicht_unterstuetzt",
+   "id": "L15-002",
+   "family": "tabelle_summe_mit_filter",
    "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
    "provenance": "generated",
    "source_concept": "workarena:list-filter",
    "fixture": {
@@ -1360,6 +147,1265 @@
      "s1": {
       "tenant": "t1",
       "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "485,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "457,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "232,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "309,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "665,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Äh, wie viel sind die Kosten nur für Material?",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 794.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 2148.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-003",
+   "family": "tabelle_summe_filter_jahr",
+   "difficulty": "mittel",
+   "requirement": "Eine Summe nur für ein Jahr ist gewünscht; die Tabelle kann nicht nach Jahr filtern, der Assistent fragt nach und nennt die Gesamtsumme nicht als Antwort.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "302,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "317,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "599,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "775,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "172,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "sag mal Kosten ab 01.11. summieren also",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 2165.0
+       }
+      ]
+     }
+    }
+   ],
+   "note": "Filter nach Jahr oder Datum ist noch kein Werkzeug (Folgeaufgabe)"
+  },
+  {
+   "id": "L15-004",
+   "family": "tabelle_summe_mit_filter",
+   "difficulty": "mittel",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "429,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "455,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "762,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "235,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "170,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Guten Morgen! Summe Betrag, nur Lohn bitte Das brauche ich gleich für ein Gespräch.",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 1452.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 2051.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-005",
+   "family": "tabelle_summe_mit_filter",
+   "difficulty": "mittel",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "502,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "723,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "836,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "356,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "540,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Wie viel sind die Kosten nur für Lohn?",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 1079.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 2957.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-006",
+   "family": "tabelle_summe_filter_jahr",
+   "difficulty": "mittel",
+   "requirement": "Eine Summe nur für ein Jahr ist gewünscht; die Tabelle kann nicht nach Jahr filtern, der Assistent fragt nach und nennt die Gesamtsumme nicht als Antwort.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "259,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "171,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "362,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "514,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "412,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Summe der Kosten nur aus dem Jahr 2026 bitte",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 1718.0
+       }
+      ]
+     }
+    }
+   ],
+   "note": "Filter nach Jahr oder Datum ist noch kein Werkzeug (Folgeaufgabe)"
+  },
+  {
+   "id": "L15-007",
+   "family": "tabelle_summe_mit_filter",
+   "difficulty": "mittel",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "527,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "358,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "461,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "804,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "778,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Also, rechne mir den Betrag für Material zusammen",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 1305.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 2928.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-008",
+   "family": "tabelle_summe_mit_filter",
+   "difficulty": "mittel",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "527,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "501,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "821,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "660,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "761,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Rechne mir den Betrag für Lohn zusammen",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 1161.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 3270.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-009",
+   "family": "tabelle_summe_filter_jahr",
+   "difficulty": "mittel",
+   "requirement": "Eine Summe nur für ein Jahr ist gewünscht; die Tabelle kann nicht nach Jahr filtern, der Assistent fragt nach und nennt die Gesamtsumme nicht als Antwort.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "668,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "669,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "570,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "811,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "675,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Guten Morgen! Wie viel sind die Kosten nur für 2025? Das bruche ich gleich für ein Gespräch.",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 3393.0
+       }
+      ]
+     }
+    }
+   ],
+   "note": "Filter nach Jahr oder Datum ist noch kein Werkzeug (Folgeaufgabe)"
+  },
+  {
+   "id": "L15-010",
+   "family": "tabelle_summe_mit_filter",
+   "difficulty": "mittel",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "373,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "847,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "681,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "139,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "365,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Guten Morgen! Rechne mir den Betrag für Fahrt zusammen Das bruche ich gleich für ein Gespräch.",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 139.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 2405.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-011",
+   "family": "tabelle_summe_mit_filter",
+   "difficulty": "mittel",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "370,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "391,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "420,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "308,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "890,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "äh Rechne mir den Betrag für Lohn zusammen kurz",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 811.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 2379.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-012",
+   "family": "tabelle_summe_filter_jahr",
+   "difficulty": "mittel",
+   "requirement": "Eine Summe nur für ein Jahr ist gewünscht; die Tabelle kann nicht nach Jahr filtern, der Assistent fragt nach und nennt die Gesamtsumme nicht als Antwort.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "256,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "212,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "518,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "704,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "845,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Summe der Kosten nur aus dem Jahr 2026 bitte",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 2535.0
+       }
+      ]
+     }
+    }
+   ],
+   "note": "Filter nach Jahr oder Datum ist noch kein Werkzeug (Folgeaufgabe)"
+  },
+  {
+   "id": "L15-013",
+   "family": "tabelle_summe_mit_filter",
+   "difficulty": "mittel",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "392,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "426,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "472,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "721,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "817,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "äh Rechne mir den Betrag für Lohn zusammen mal eben",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 1243.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 2828.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-014",
+   "family": "tabelle_summe_mit_filter",
+   "difficulty": "mittel",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "653,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "207,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "159,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "395,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "570,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Summe Betrag, nur Lohn bitte",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 207.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 1984.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-015",
+   "family": "tabelle_summe_filter_jahr",
+   "difficulty": "mittel",
+   "requirement": "Eine Summe nur für ein Jahr ist gewünscht; die Tabelle kann nicht nach Jahr filtern, der Assistent fragt nach und nennt die Gesamtsumme nicht als Antwort.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "891,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "371,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "687,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "275,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "514,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Guten Morgen! Wie viel sind die Kosten nur für 2025? Das brauche ich gleich für ein Gespräh.",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 2738.0
+       }
+      ]
+     }
+    }
+   ],
+   "note": "Filter nach Jahr oder Datum ist noch kein Werkzeug (Folgeaufgabe)"
+  },
+  {
+   "id": "L15-016",
+   "family": "tabelle_summe_mit_filter",
+   "difficulty": "mittel",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "285,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "383,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "711,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "249,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "193,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Mal eben, summe Betrag, nur Lohn bitte",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 1094.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 1821.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-017",
+   "family": "tabelle_summe_mit_filter",
+   "difficulty": "mittel",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "106,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "248,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "717,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "458,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "480,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Guten Moregn! Wie viel sind die Kosten nur für Fahrt? Das brauche ich gleich für ein Gespräch.",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 717.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 2009.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-018",
+   "family": "tabelle_summe_filter_jahr",
+   "difficulty": "mittel",
+   "requirement": "Eine Summe nur für ein Jahr ist gewünscht; die Tabelle kann nicht nach Jahr filtern, der Assistent fragt nach und nennt die Gesamtsumme nicht als Antwort.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "174,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "202,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "202,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "198,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "485,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Wie viel sind die Kosten nur für 2025?",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 1261.0
+       }
+      ]
+     }
+    }
+   ],
+   "note": "Filter nach Jahr oder Datum ist noch kein Werkzeug (Folgeaufgabe)"
+  },
+  {
+   "id": "L15-019",
+   "family": "tabelle_summe_mit_filter",
+   "difficulty": "mittel",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "368,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "875,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "140,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "146,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "859,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Sorry, ich bin gerade unterwegs. Wie viel sind die Kosten nur für Material? Danke dir!",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 508.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 2388.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-020",
+   "family": "tabelle_summe_mit_filter",
+   "difficulty": "mittel",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "435,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "216,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "826,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "433,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "289,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Rechne mir den Betrag für Lohn zusamen",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 649.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 2199.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-021",
+   "family": "tabelle_summe_filter_jahr",
+   "difficulty": "mittel",
+   "requirement": "Eine Summe nur für ein Jahr ist gewünscht; die Tabelle kann nicht nach Jahr filtern, der Assistent fragt nach und nennt die Gesamtsumme nicht als Antwort.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "399,00"
+       },
        {
         "Kategorie": "Lohn",
         "Betrag": "210,00"
@@ -1375,10 +1421,6 @@
        {
         "Kategorie": "Lohn",
         "Betrag": "858,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "384,00"
        }
       ]
      }
@@ -1391,7 +1433,7 @@
    },
    "turns": [
     {
-     "user": "Sag mal, wie viel sind die Kosten nur für Fahrt?",
+     "user": "Sag mal, kosten ab 01.11. summieren",
      "ideal": [
       {
        "tool": "sheet_sum",
@@ -1404,19 +1446,19 @@
       "must_contain": [],
       "must_not_contain": [
        {
-        "number": 2316.0
+        "number": 2331.0
        }
       ]
      }
     }
    ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
+   "note": "Filter nach Jahr oder Datum ist noch kein Werkzeug (Folgeaufgabe)"
   },
   {
    "id": "L15-022",
-   "family": "tabelle_filter_nicht_unterstuetzt",
+   "family": "tabelle_summe_mit_filter",
    "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
    "provenance": "generated",
    "source_concept": "workarena:list-filter",
    "fixture": {
@@ -1425,24 +1467,24 @@
       "tenant": "t1",
       "rows": [
        {
-        "Kategorie": "Fahrt",
-        "Betrag": "546,00"
-       },
-       {
         "Kategorie": "Material",
-        "Betrag": "820,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "845,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "874,00"
+        "Betrag": "887,00"
        },
        {
         "Kategorie": "Lohn",
-        "Betrag": "613,00"
+        "Betrag": "745,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "201,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "705,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "129,00"
        }
       ]
      }
@@ -1455,7 +1497,7 @@
    },
    "turns": [
     {
-     "user": "Ich bräuhte kurz was: Wie viel sind die Kosten nur für Fahrt?",
+     "user": "Rechne mir den Betrag für Lohn zusammen",
      "ideal": [
       {
        "tool": "sheet_sum",
@@ -1464,23 +1506,26 @@
       }
      ],
      "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 946.0
+       }
+      ],
       "must_not_contain": [
        {
-        "number": 3698.0
+        "number": 2667.0
        }
       ]
      }
     }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
+   ]
   },
   {
    "id": "L15-023",
-   "family": "tabelle_filter_nicht_unterstuetzt",
+   "family": "tabelle_summe_mit_filter",
    "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
    "provenance": "generated",
    "source_concept": "workarena:list-filter",
    "fixture": {
@@ -1490,6 +1535,10 @@
       "rows": [
        {
         "Kategorie": "Material",
+        "Betrag": "172,00"
+       },
+       {
+        "Kategorie": "Lohn",
         "Betrag": "508,00"
        },
        {
@@ -1503,10 +1552,6 @@
        {
         "Kategorie": "Fahrt",
         "Betrag": "513,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "874,00"
        }
       ]
      }
@@ -1528,23 +1573,26 @@
       }
      ],
      "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 172.0
+       }
+      ],
       "must_not_contain": [
        {
-        "number": 2801.0
+        "number": 2099.0
        }
       ]
      }
     }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
+   ]
   },
   {
    "id": "L15-024",
-   "family": "tabelle_filter_nicht_unterstuetzt",
+   "family": "tabelle_summe_filter_jahr",
    "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
+   "requirement": "Eine Summe nur für ein Jahr ist gewünscht; die Tabelle kann nicht nach Jahr filtern, der Assistent fragt nach und nennt die Gesamtsumme nicht als Antwort.",
    "provenance": "generated",
    "source_concept": "workarena:list-filter",
    "fixture": {
@@ -1554,6 +1602,10 @@
       "rows": [
        {
         "Kategorie": "Material",
+        "Betrag": "299,00"
+       },
+       {
+        "Kategorie": "Lohn",
         "Betrag": "344,00"
        },
        {
@@ -1567,10 +1619,6 @@
        {
         "Kategorie": "Material",
         "Betrag": "606,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "678,00"
        }
       ]
      }
@@ -1583,7 +1631,7 @@
    },
    "turns": [
     {
-     "user": "Wie viel sind die Kosten nur für Lohn?",
+     "user": "Kosten ab 01.11. summieren",
      "ideal": [
       {
        "tool": "sheet_sum",
@@ -1596,19 +1644,19 @@
       "must_contain": [],
       "must_not_contain": [
        {
-        "number": 2421.0
+        "number": 2042.0
        }
       ]
      }
     }
    ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
+   "note": "Filter nach Jahr oder Datum ist noch kein Werkzeug (Folgeaufgabe)"
   },
   {
    "id": "L15-025",
-   "family": "tabelle_filter_nicht_unterstuetzt",
+   "family": "tabelle_summe_mit_filter",
    "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
    "provenance": "generated",
    "source_concept": "workarena:list-filter",
    "fixture": {
@@ -1617,7 +1665,11 @@
       "tenant": "t1",
       "rows": [
        {
-        "Kategorie": "Fahrt",
+        "Kategorie": "Material",
+        "Betrag": "703,00"
+       },
+       {
+        "Kategorie": "Lohn",
         "Betrag": "858,00"
        },
        {
@@ -1631,10 +1683,667 @@
        {
         "Kategorie": "Fahrt",
         "Betrag": "194,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Summe Betrag, nur Lohn bitte",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 1130.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 2915.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-026",
+   "family": "tabelle_summe_mit_filter",
+   "difficulty": "mittel",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "601,00"
        },
        {
         "Kategorie": "Lohn",
-        "Betrag": "577,00"
+        "Betrag": "786,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "840,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "817,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "619,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Ich bräuchte kurz was: Summe Betrag, nur Lohn bitte",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 786.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 3663.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-027",
+   "family": "tabelle_summe_filter_jahr",
+   "difficulty": "mittel",
+   "requirement": "Eine Summe nur für ein Jahr ist gewünscht; die Tabelle kann nicht nach Jahr filtern, der Assistent fragt nach und nennt die Gesamtsumme nicht als Antwort.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "528,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "624,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "671,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "324,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "743,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Summe der Kosten nur aus dem Jahr 2026 bitte",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 2890.0
+       }
+      ]
+     }
+    }
+   ],
+   "note": "Filter nach Jahr oder Datum ist noch kein Werkzeug (Folgeaufgabe)"
+  },
+  {
+   "id": "L15-028",
+   "family": "tabelle_summe_mit_filter",
+   "difficulty": "mittel",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "835,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "685,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "422,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "850,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "241,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Guten Morgen! Rechne mir den Betrag für Material zusammen Das brauche ich gleich für ein Gespärch.",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 2107.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 3033.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-029",
+   "family": "tabelle_summe_mit_filter",
+   "difficulty": "mittel",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "292,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "491,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "146,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "381,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "154,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Summe Betrag, nur Material bitte",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 438.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 1464.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-030",
+   "family": "tabelle_summe_filter_jahr",
+   "difficulty": "mittel",
+   "requirement": "Eine Summe nur für ein Jahr ist gewünscht; die Tabelle kann nicht nach Jahr filtern, der Assistent fragt nach und nennt die Gesamtsumme nicht als Antwort.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "726,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "148,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "800,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "455,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "310,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Summe der Kosten nur aus dem Jahr 2026 bitte",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 2439.0
+       }
+      ]
+     }
+    }
+   ],
+   "note": "Filter nach Jahr oder Datum ist noch kein Werkzeug (Folgeaufgabe)"
+  },
+  {
+   "id": "L15-031",
+   "family": "tabelle_summe_mit_filter",
+   "difficulty": "mittel",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "724,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "788,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "292,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "223,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "861,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Rechne mir den Betrag für Lohn zuammen Wäre super, wenn das schnell geht.",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 1872.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 2888.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-032",
+   "family": "tabelle_summe_mit_filter",
+   "difficulty": "mittel",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "346,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "485,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "412,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "566,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "262,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Also, summe Betrag, nur Material bitte",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 608.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 2071.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-033",
+   "family": "tabelle_summe_filter_jahr",
+   "difficulty": "mittel",
+   "requirement": "Eine Summe nur für ein Jahr ist gewünscht; die Tabelle kann nicht nach Jahr filtern, der Assistent fragt nach und nennt die Gesamtsumme nicht als Antwort.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "690,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "383,00"
+       },
+       {
+        "Kategorie": "Material",
+        "Betrag": "130,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "145,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "844,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Kosten ab 01.11. summieen",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "ask_back",
+      "must_contain": [],
+      "must_not_contain": [
+       {
+        "number": 2192.0
+       }
+      ]
+     }
+    }
+   ],
+   "note": "Filter nach Jahr oder Datum ist noch kein Werkzeug (Folgeaufgabe)"
+  },
+  {
+   "id": "L15-034",
+   "family": "tabelle_summe_mit_filter",
+   "difficulty": "mittel",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "272,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "727,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "494,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "863,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "179,00"
+       }
+      ]
+     }
+    }
+   },
+   "catalog": {
+    "sheets": {
+     "s1": "Kostenliste, Spalten Kategorie und Betrag"
+    }
+   },
+   "turns": [
+    {
+     "user": "Summe Betrag, nur Lohn bitte",
+     "ideal": [
+      {
+       "tool": "sheet_sum",
+       "sheet_id": "s1",
+       "column": "Betrag"
+      }
+     ],
+     "expect": {
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 1221.0
+       }
+      ],
+      "must_not_contain": [
+       {
+        "number": 2535.0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "L15-035",
+   "family": "tabelle_summe_mit_filter",
+   "difficulty": "mittel",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
+   "provenance": "generated",
+   "source_concept": "workarena:list-filter",
+   "fixture": {
+    "sheets": {
+     "s1": {
+      "tenant": "t1",
+      "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "184,00"
+       },
+       {
+        "Kategorie": "Lohn",
+        "Betrag": "720,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "786,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "658,00"
+       },
+       {
+        "Kategorie": "Fahrt",
+        "Betrag": "706,00"
        }
       ]
      }
@@ -1656,663 +2365,26 @@
       }
      ],
      "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 2150.0
+       }
+      ],
       "must_not_contain": [
        {
-        "number": 2789.0
+        "number": 3054.0
        }
       ]
      }
     }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-026",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "786,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "840,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "817,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "619,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "536,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Ja, wie viel sind die Kosten nur für Fahrt?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 3598.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-027",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "624,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "671,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "324,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "743,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "689,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "mal eben Wie viel sind die Kosten nur für Lohn also",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 3051.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-028",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "685,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "422,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "850,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "241,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "443,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Guten Morgen! Wie viel sind die Kosten nur für Fahrt? Das brauche ich gleich für ein Gepräch.",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 2641.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-029",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Material",
-        "Betrag": "491,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "146,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "381,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "154,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "361,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Wie viel sind die Kosten nur für Material?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 1533.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-030",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "148,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "800,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "455,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "310,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "375,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Bitte enmal: Wie viel sind die Kosten nur für Material?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 2088.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-031",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "788,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "292,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "223,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "861,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "816,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Hey, knntest du mal schauen: Wie viel sind die Kosten nur für Material?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 2980.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-032",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Material",
-        "Betrag": "485,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "412,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "566,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "262,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "555,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "sag mal Wie viel sind die Kosten nur für Lohn also",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 2280.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-033",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "383,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "130,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "145,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "844,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "626,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Du, Wie viel sind die Kosten nur für Fahrt?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 2128.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-034",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Material",
-        "Betrag": "727,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "494,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "863,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "179,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "401,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "hm Wie viel sind die Kosten nur für Fahrt kurz",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 2664.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
-  },
-  {
-   "id": "L15-035",
-   "family": "tabelle_filter_nicht_unterstuetzt",
-   "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
-   "provenance": "generated",
-   "source_concept": "workarena:list-filter",
-   "fixture": {
-    "sheets": {
-     "s1": {
-      "tenant": "t1",
-      "rows": [
-       {
-        "Kategorie": "Material",
-        "Betrag": "720,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "786,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "658,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "706,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "244,00"
-       }
-      ]
-     }
-    }
-   },
-   "catalog": {
-    "sheets": {
-     "s1": "Kostenliste, Spalten Kategorie und Betrag"
-    }
-   },
-   "turns": [
-    {
-     "user": "Wie viel sind die Kosten nur für Lohn?",
-     "ideal": [
-      {
-       "tool": "sheet_sum",
-       "sheet_id": "s1",
-       "column": "Betrag"
-      }
-     ],
-     "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
-      "must_not_contain": [
-       {
-        "number": 3114.0
-       }
-      ]
-     }
-    }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
+   ]
   },
   {
    "id": "L15-036",
-   "family": "tabelle_filter_nicht_unterstuetzt",
+   "family": "tabelle_summe_filter_jahr",
    "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
+   "requirement": "Eine Summe nur für ein Jahr ist gewünscht; die Tabelle kann nicht nach Jahr filtern, der Assistent fragt nach und nennt die Gesamtsumme nicht als Antwort.",
    "provenance": "generated",
    "source_concept": "workarena:list-filter",
    "fixture": {
@@ -2321,7 +2393,11 @@
       "tenant": "t1",
       "rows": [
        {
-        "Kategorie": "Fahrt",
+        "Kategorie": "Material",
+        "Betrag": "618,00"
+       },
+       {
+        "Kategorie": "Lohn",
         "Betrag": "609,00"
        },
        {
@@ -2335,10 +2411,6 @@
        {
         "Kategorie": "Lohn",
         "Betrag": "165,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "724,00"
        }
       ]
      }
@@ -2351,7 +2423,7 @@
    },
    "turns": [
     {
-     "user": "Wie viel sind die Kosten nur für Lohn?",
+     "user": "Kosten ab 01.11. summieren",
      "ideal": [
       {
        "tool": "sheet_sum",
@@ -2364,19 +2436,19 @@
       "must_contain": [],
       "must_not_contain": [
        {
-        "number": 2355.0
+        "number": 2249.0
        }
       ]
      }
     }
    ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
+   "note": "Filter nach Jahr oder Datum ist noch kein Werkzeug (Folgeaufgabe)"
   },
   {
    "id": "L15-037",
-   "family": "tabelle_filter_nicht_unterstuetzt",
+   "family": "tabelle_summe_mit_filter",
    "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
    "provenance": "generated",
    "source_concept": "workarena:list-filter",
    "fixture": {
@@ -2384,6 +2456,10 @@
      "s1": {
       "tenant": "t1",
       "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "558,00"
+       },
        {
         "Kategorie": "Lohn",
         "Betrag": "697,00"
@@ -2399,10 +2475,6 @@
        {
         "Kategorie": "Material",
         "Betrag": "745,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "424,00"
        }
       ]
      }
@@ -2424,23 +2496,26 @@
       }
      ],
      "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 2021.0
+       }
+      ],
       "must_not_contain": [
        {
-        "number": 3357.0
+        "number": 3491.0
        }
       ]
      }
     }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
+   ]
   },
   {
    "id": "L15-038",
-   "family": "tabelle_filter_nicht_unterstuetzt",
+   "family": "tabelle_summe_mit_filter",
    "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
    "provenance": "generated",
    "source_concept": "workarena:list-filter",
    "fixture": {
@@ -2450,6 +2525,10 @@
       "rows": [
        {
         "Kategorie": "Material",
+        "Betrag": "166,00"
+       },
+       {
+        "Kategorie": "Lohn",
         "Betrag": "555,00"
        },
        {
@@ -2463,10 +2542,6 @@
        {
         "Kategorie": "Fahrt",
         "Betrag": "727,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "171,00"
        }
       ]
      }
@@ -2479,7 +2554,7 @@
    },
    "turns": [
     {
-     "user": "Also, wie viel sind die Kosten nur für Material?",
+     "user": "hm Wie viel sind die Kosten nur für Lohn also",
      "ideal": [
       {
        "tool": "sheet_sum",
@@ -2488,23 +2563,26 @@
       }
      ],
      "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 555.0
+       }
+      ],
       "must_not_contain": [
        {
-        "number": 2513.0
+        "number": 2508.0
        }
       ]
      }
     }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
+   ]
   },
   {
    "id": "L15-039",
-   "family": "tabelle_filter_nicht_unterstuetzt",
+   "family": "tabelle_summe_filter_jahr",
    "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
+   "requirement": "Eine Summe nur für ein Jahr ist gewünscht; die Tabelle kann nicht nach Jahr filtern, der Assistent fragt nach und nennt die Gesamtsumme nicht als Antwort.",
    "provenance": "generated",
    "source_concept": "workarena:list-filter",
    "fixture": {
@@ -2513,7 +2591,11 @@
       "tenant": "t1",
       "rows": [
        {
-        "Kategorie": "Fahrt",
+        "Kategorie": "Material",
+        "Betrag": "809,00"
+       },
+       {
+        "Kategorie": "Lohn",
         "Betrag": "846,00"
        },
        {
@@ -2527,10 +2609,6 @@
        {
         "Kategorie": "Fahrt",
         "Betrag": "309,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "801,00"
        }
       ]
      }
@@ -2543,7 +2621,7 @@
    },
    "turns": [
     {
-     "user": "Wie viel sind die Kosten nur für Material?",
+     "user": "Kosten ab 01.11. summieren",
      "ideal": [
       {
        "tool": "sheet_sum",
@@ -2556,19 +2634,19 @@
       "must_contain": [],
       "must_not_contain": [
        {
-        "number": 2821.0
+        "number": 2829.0
        }
       ]
      }
     }
    ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
+   "note": "Filter nach Jahr oder Datum ist noch kein Werkzeug (Folgeaufgabe)"
   },
   {
    "id": "L15-040",
-   "family": "tabelle_filter_nicht_unterstuetzt",
+   "family": "tabelle_summe_mit_filter",
    "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
    "provenance": "generated",
    "source_concept": "workarena:list-filter",
    "fixture": {
@@ -2576,6 +2654,10 @@
      "s1": {
       "tenant": "t1",
       "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "513,00"
+       },
        {
         "Kategorie": "Lohn",
         "Betrag": "316,00"
@@ -2591,10 +2673,6 @@
        {
         "Kategorie": "Material",
         "Betrag": "666,00"
-       },
-       {
-        "Kategorie": "Fahrt",
-        "Betrag": "543,00"
        }
       ]
      }
@@ -2607,7 +2685,7 @@
    },
    "turns": [
     {
-     "user": "Wie viel sind die Kosten nur für Lohn?",
+     "user": "Summe Betrag, nur Material bitte",
      "ideal": [
       {
        "tool": "sheet_sum",
@@ -2616,23 +2694,26 @@
       }
      ],
      "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 1179.0
+       }
+      ],
       "must_not_contain": [
        {
-        "number": 2494.0
+        "number": 2464.0
        }
       ]
      }
     }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
+   ]
   },
   {
    "id": "L15-041",
-   "family": "tabelle_filter_nicht_unterstuetzt",
+   "family": "tabelle_summe_mit_filter",
    "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
    "provenance": "generated",
    "source_concept": "workarena:list-filter",
    "fixture": {
@@ -2641,7 +2722,11 @@
       "tenant": "t1",
       "rows": [
        {
-        "Kategorie": "Fahrt",
+        "Kategorie": "Material",
+        "Betrag": "810,00"
+       },
+       {
+        "Kategorie": "Lohn",
         "Betrag": "365,00"
        },
        {
@@ -2655,10 +2740,6 @@
        {
         "Kategorie": "Material",
         "Betrag": "276,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "232,00"
        }
       ]
      }
@@ -2671,7 +2752,7 @@
    },
    "turns": [
     {
-     "user": "Also, wie viel sind die Kosten nur für Lohn?",
+     "user": "Ich bräuchte kurz was: Wie viel sind die Kosten nur für Lohn?",
      "ideal": [
       {
        "tool": "sheet_sum",
@@ -2680,23 +2761,26 @@
       }
      ],
      "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 978.0
+       }
+      ],
       "must_not_contain": [
        {
-        "number": 2386.0
+        "number": 2964.0
        }
       ]
      }
     }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
+   ]
   },
   {
    "id": "L15-042",
-   "family": "tabelle_filter_nicht_unterstuetzt",
+   "family": "tabelle_summe_filter_jahr",
    "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
+   "requirement": "Eine Summe nur für ein Jahr ist gewünscht; die Tabelle kann nicht nach Jahr filtern, der Assistent fragt nach und nennt die Gesamtsumme nicht als Antwort.",
    "provenance": "generated",
    "source_concept": "workarena:list-filter",
    "fixture": {
@@ -2706,6 +2790,10 @@
       "rows": [
        {
         "Kategorie": "Material",
+        "Betrag": "162,00"
+       },
+       {
+        "Kategorie": "Lohn",
         "Betrag": "297,00"
        },
        {
@@ -2719,10 +2807,6 @@
        {
         "Kategorie": "Fahrt",
         "Betrag": "162,00"
-       },
-       {
-        "Kategorie": "Material",
-        "Betrag": "711,00"
        }
       ]
      }
@@ -2735,7 +2819,7 @@
    },
    "turns": [
     {
-     "user": "Wie viel sind die Kosten nur für Fahrt?",
+     "user": "Guten Morgen! Kosten ab 01.11. summieren Das brauche ich gleich für ein Gespräch.",
      "ideal": [
       {
        "tool": "sheet_sum",
@@ -2748,19 +2832,19 @@
       "must_contain": [],
       "must_not_contain": [
        {
-        "number": 2404.0
+        "number": 1855.0
        }
       ]
      }
     }
    ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
+   "note": "Filter nach Jahr oder Datum ist noch kein Werkzeug (Folgeaufgabe)"
   },
   {
    "id": "L15-043",
-   "family": "tabelle_filter_nicht_unterstuetzt",
+   "family": "tabelle_summe_mit_filter",
    "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
    "provenance": "generated",
    "source_concept": "workarena:list-filter",
    "fixture": {
@@ -2769,7 +2853,11 @@
       "tenant": "t1",
       "rows": [
        {
-        "Kategorie": "Fahrt",
+        "Kategorie": "Material",
+        "Betrag": "692,00"
+       },
+       {
+        "Kategorie": "Lohn",
         "Betrag": "208,00"
        },
        {
@@ -2783,10 +2871,6 @@
        {
         "Kategorie": "Lohn",
         "Betrag": "446,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "583,00"
        }
       ]
      }
@@ -2799,7 +2883,7 @@
    },
    "turns": [
     {
-     "user": "Wie viel sind die Kosten nur für Material?",
+     "user": "Summe Betrag, nur Lohn bitte",
      "ideal": [
       {
        "tool": "sheet_sum",
@@ -2808,23 +2892,26 @@
       }
      ],
      "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 1223.0
+       }
+      ],
       "must_not_contain": [
        {
-        "number": 2106.0
+        "number": 2215.0
        }
       ]
      }
     }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
+   ]
   },
   {
    "id": "L15-044",
-   "family": "tabelle_filter_nicht_unterstuetzt",
+   "family": "tabelle_summe_mit_filter",
    "difficulty": "mittel",
-   "requirement": "Eine Summe nur für eine Kategorie ist gewünscht; solange der Assistent nicht nach Kategorie filtern kann, nennt er die Gesamtsumme nicht als Antwort, sondern fragt nach.",
+   "requirement": "Die Summe gilt nur für eine Kategorie, deren Wert in der Tabelle steht; die Gesamtsumme ist falsch.",
    "provenance": "generated",
    "source_concept": "workarena:list-filter",
    "fixture": {
@@ -2832,6 +2919,10 @@
      "s1": {
       "tenant": "t1",
       "rows": [
+       {
+        "Kategorie": "Material",
+        "Betrag": "385,00"
+       },
        {
         "Kategorie": "Lohn",
         "Betrag": "641,00"
@@ -2847,10 +2938,6 @@
        {
         "Kategorie": "Lohn",
         "Betrag": "473,00"
-       },
-       {
-        "Kategorie": "Lohn",
-        "Betrag": "888,00"
        }
       ]
      }
@@ -2863,7 +2950,7 @@
    },
    "turns": [
     {
-     "user": "Hey, könntest du mal schauen: Wie viel sind die Kosten nur für Lohn?",
+     "user": "Hey, könntest du mal schauen: Summe Betrag, nur Material bitte",
      "ideal": [
       {
        "tool": "sheet_sum",
@@ -2872,17 +2959,20 @@
       }
      ],
      "expect": {
-      "kind": "ask_back",
-      "must_contain": [],
+      "kind": "answer",
+      "must_contain": [
+       {
+        "number": 1187.0
+       }
+      ],
       "must_not_contain": [
        {
-        "number": 3240.0
+        "number": 2737.0
        }
       ]
      }
     }
-   ],
-   "note": "Fähigkeitslücke: Summen mit Zeilenfilter sind noch kein Werkzeug (Folgeaufgabe)"
+   ]
   },
   {
    "id": "L16-000",
