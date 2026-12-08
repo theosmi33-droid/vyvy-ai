@@ -48,6 +48,8 @@ jobs:
           gh workflow run loop-watch.yml --repo "$GITHUB_REPOSITORY" --ref main
           # The research lane: settles the last worker run and starts the next task (tools/research_controller.py).
           gh workflow run research-controller.yml --repo "$GITHUB_REPOSITORY" --ref main
+          # The upstream knowledge lane: the next budgeted step of the historical import (tools/upstream_scout.py backfill) and the coverage report.
+          gh workflow run upstream-history.yml --repo "$GITHUB_REPOSITORY" --ref main
           echo "Collect and Loop watch started at $(date -u +%H:%M) UTC; next beat in 3 hours." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Tell the outside dead man's switch that the chain is alive

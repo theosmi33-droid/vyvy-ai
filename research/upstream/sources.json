@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "note": "Beobachtete Open-Source-Quellen. Fremde Inhalte sind unvertrauenswürdige Daten. 'watch' wählt, was gelesen wird; 'since_days' begrenzt den ersten Lauf; 'pinned' sind vom Eigentümer genannte Starttickets (werden immer geprüft).",
+ "note": "Beobachtete Open-Source-Quellen. Fremde Inhalte sind unvertrauenswürdige Daten. 'watch' wählt, was gelesen wird; 'since_days' begrenzt den ersten Lauf; 'pinned' sind vom Eigentümer genannte Starttickets (werden immer geprüft). Feld 'area' ordnet eine Quelle einem Bereich zu; 'tracker' ungleich github heißt: die Tickets liegen anderswo und sind mit der GitHub-API nicht erfassbar (Abdeckungsbericht nennt das).",
  "defaults": {
   "since_days": 21,
   "max_items_per_run": 60,
@@ -100,7 +100,8 @@
      "pulls",
      33877
     ]
-   ]
+   ],
+   "area": "inference"
   },
   {
    "repo": "ikawrakow/ik_llama.cpp",
@@ -115,7 +116,8 @@
     "quantization",
     "qwen3.5"
    ],
-   "pinned": []
+   "pinned": [],
+   "area": "inference"
   },
   {
    "repo": "QwenLM/Qwen3.5",
@@ -130,7 +132,8 @@
     "context",
     "german"
    ],
-   "pinned": []
+   "pinned": [],
+   "area": "inference"
   },
   {
    "repo": "PrismML-Eng/llama.cpp",
@@ -145,7 +148,8 @@
     "quantization",
     "mtp"
    ],
-   "pinned": []
+   "pinned": [],
+   "area": "inference"
   },
   {
    "repo": "unslothai/unsloth",
@@ -160,7 +164,8 @@
     "gguf",
     "fine-tuning"
    ],
-   "pinned": []
+   "pinned": [],
+   "area": "inference"
   },
   {
    "repo": "microsoft/T-MAC",
@@ -175,7 +180,8 @@
     "quantization",
     "lowbit"
    ],
-   "pinned": []
+   "pinned": [],
+   "area": "inference"
   },
   {
    "repo": "docling-project/docling",
@@ -200,7 +206,8 @@
      "pulls",
      4706
     ]
-   ]
+   ],
+   "area": "inference"
   },
   {
    "repo": "docling-project/docling.rs",
@@ -215,7 +222,8 @@
     "memory",
     "pdf"
    ],
-   "pinned": []
+   "pinned": [],
+   "area": "inference"
   },
   {
    "repo": "ggml-org/whisper.cpp",
@@ -235,7 +243,8 @@
      "issues",
      4113
     ]
-   ]
+   ],
+   "area": "inference"
   },
   {
    "repo": "searxng/searxng",
@@ -247,7 +256,8 @@
     "websearch",
     "security"
    ],
-   "pinned": []
+   "pinned": [],
+   "area": "inference"
   },
   {
    "repo": "guidance-ai/llguidance",
@@ -261,7 +271,8 @@
     "grammar",
     "json"
    ],
-   "pinned": []
+   "pinned": [],
+   "area": "inference"
   },
   {
    "repo": "niko1221/strata",
@@ -274,7 +285,8 @@
     "runtime"
    ],
    "pinned": [],
-   "status": "parked"
+   "status": "parked",
+   "area": "inference"
   },
   {
    "repo": "ollama/ollama",
@@ -300,7 +312,8 @@
      19705
     ]
    ],
-   "purpose": "Fehlerklassen für Vyvy ableiten (Failure KB), nichts übernehmen"
+   "purpose": "Fehlerklassen für Vyvy ableiten (Failure KB), nichts übernehmen",
+   "area": "inference"
   },
   {
    "repo": "run-llama/llama_index",
@@ -316,7 +329,8 @@
     "injection"
    ],
    "pinned": [],
-   "purpose": "Fehlerklassen für Vyvy ableiten (Failure KB), nichts übernehmen"
+   "purpose": "Fehlerklassen für Vyvy ableiten (Failure KB), nichts übernehmen",
+   "area": "inference"
   },
   {
    "repo": "deepset-ai/haystack",
@@ -332,7 +346,8 @@
     "injection"
    ],
    "pinned": [],
-   "purpose": "Fehlerklassen für Vyvy ableiten (Failure KB), nichts übernehmen"
+   "purpose": "Fehlerklassen für Vyvy ableiten (Failure KB), nichts übernehmen",
+   "area": "inference"
   },
   {
    "repo": "langchain-ai/langgraph",
@@ -348,7 +363,8 @@
     "interrupt"
    ],
    "pinned": [],
-   "purpose": "Fehlerklassen für Vyvy ableiten (Failure KB), nichts übernehmen"
+   "purpose": "Fehlerklassen für Vyvy ableiten (Failure KB), nichts übernehmen",
+   "area": "inference"
   },
   {
    "repo": "open-webui/open-webui",
@@ -364,7 +380,658 @@
     "injection"
    ],
    "pinned": [],
-   "purpose": "Fehlerklassen für Vyvy ableiten (Failure KB), nichts übernehmen"
+   "purpose": "Fehlerklassen für Vyvy ableiten (Failure KB), nichts übernehmen",
+   "area": "inference"
+  },
+  {
+   "repo": "openvinotoolkit/openvino",
+   "license": "Apache-2.0",
+   "area": "inference",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "cpu",
+    "quantization",
+    "int4",
+    "llm"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "openvinotoolkit/openvino.genai",
+   "license": "Apache-2.0",
+   "area": "inference",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "llm",
+    "cpu",
+    "speculative",
+    "tokenizer"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "microsoft/onnxruntime",
+   "license": "MIT",
+   "area": "inference",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "cpu",
+    "quantization",
+    "memory",
+    "llm"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "mlc-ai/mlc-llm",
+   "license": "Apache-2.0",
+   "area": "inference",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "quantization",
+    "memory",
+    "context"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "QwenLM/Qwen3-VL",
+   "license": "Apache-2.0",
+   "area": "vision",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "ocr",
+    "vision",
+    "document"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "huggingface/transformers",
+   "license": "Apache-2.0",
+   "area": "models",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "qwen",
+    "tokenizer",
+    "chat template",
+    "quantization"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "ggml-org/ggml",
+   "license": "MIT",
+   "area": "inference",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "cpu",
+    "simd",
+    "quantization",
+    "memory"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "microsoft/BitNet",
+   "license": "MIT",
+   "area": "quantization",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "cpu",
+    "ternary",
+    "kernel"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "ModelCloud/GPTQModel",
+   "license": "NOASSERTION (nicht geprüft)",
+   "area": "quantization",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "gptq",
+    "quantization",
+    "qwen"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "Mintplex-Labs/anything-llm",
+   "license": "MIT",
+   "area": "assistants",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "rag",
+    "document",
+    "workspace",
+    "permission"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "mudler/LocalAI",
+   "license": "MIT",
+   "area": "assistants",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "rag",
+    "tool",
+    "grammar",
+    "memory"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "nomic-ai/gpt4all",
+   "license": "MIT",
+   "area": "assistants",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "localdocs",
+    "rag",
+    "memory"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "huggingface/smolagents",
+   "license": "Apache-2.0",
+   "area": "agents",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "tool",
+    "loop",
+    "parsing"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "pydantic/pydantic-ai",
+   "license": "MIT",
+   "area": "agents",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "tool",
+    "schema",
+    "retry"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "infiniflow/ragflow",
+   "license": "Apache-2.0",
+   "area": "rag",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "chunk",
+    "retrieval",
+    "table",
+    "pdf"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "HKUDS/LightRAG",
+   "license": "MIT",
+   "area": "rag",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "retrieval",
+    "index",
+    "tenant"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "Unstructured-IO/unstructured",
+   "license": "Apache-2.0",
+   "area": "documents",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "pdf",
+    "table",
+    "docx",
+    "xlsx",
+    "parser"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "duckdb/duckdb",
+   "license": "MIT",
+   "area": "tables",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "csv",
+    "excel",
+    "decimal",
+    "aggregate"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "pola-rs/polars",
+   "license": "MIT",
+   "area": "tables",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "csv",
+    "excel",
+    "decimal",
+    "aggregate",
+    "null"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "tesseract-ocr/tesseract",
+   "license": "Apache-2.0",
+   "area": "ocr",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "german",
+    "accuracy",
+    "memory",
+    "timeout"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "PaddlePaddle/PaddleOCR",
+   "license": "Apache-2.0",
+   "area": "ocr",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "german",
+    "table",
+    "memory"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "opencv/opencv",
+   "license": "Apache-2.0",
+   "area": "vision",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "image",
+    "decode",
+    "memory",
+    "security"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "SYSTRAN/faster-whisper",
+   "license": "MIT",
+   "area": "audio",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "hallucination",
+    "silence",
+    "timestamp",
+    "vad"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "snakers4/silero-vad",
+   "license": "MIT",
+   "area": "audio",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "silence",
+    "chunk",
+    "threshold"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "unclecode/crawl4ai",
+   "license": "Apache-2.0",
+   "area": "web",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "crawl",
+    "extraction",
+    "timeout"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "adbar/trafilatura",
+   "license": "Apache-2.0",
+   "area": "web",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "extraction",
+    "encoding",
+    "table"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "OWASP/AISVS",
+   "license": "CC-BY-SA-4.0",
+   "area": "security",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "verification",
+    "agent",
+    "rag"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "NVIDIA/garak",
+   "license": "Apache-2.0",
+   "area": "security",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "probe",
+    "injection",
+    "leak"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "microsoft/PyRIT",
+   "license": "MIT",
+   "area": "security",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "red team",
+    "injection",
+    "scorer"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "ethz-spylab/agentdojo",
+   "license": "MIT",
+   "area": "benchmarks",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "injection",
+    "utility",
+    "security",
+    "ground truth"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "ShishirPatil/gorilla",
+   "license": "Apache-2.0",
+   "area": "benchmarks",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "bfcl",
+    "ground truth",
+    "evaluator",
+    "multi_turn"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "ServiceNow/WorkArena",
+   "license": "Apache-2.0 (Datei LICENSE)",
+   "area": "benchmarks",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "validate",
+    "cheat",
+    "filter"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "sierra-research/tau2-bench",
+   "license": "MIT",
+   "area": "benchmarks",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "judge",
+    "reward",
+    "database",
+    "user simulator"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "amazon-science/confetti",
+   "license": "CC-BY-4.0",
+   "area": "benchmarks",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "multi-turn",
+    "dialog act"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "amazon-science/RAGChecker",
+   "license": "Apache-2.0",
+   "area": "benchmarks",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "faithfulness",
+    "metric",
+    "claim"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "zlwang-cs/OfficeBench",
+   "license": "Apache-2.0",
+   "area": "benchmarks",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "office",
+    "apps",
+    "loop"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "apache/tika",
+   "license": "Apache-2.0",
+   "area": "documents",
+   "watch": [],
+   "focus": [
+    "pdf",
+    "parser",
+    "security"
+   ],
+   "pinned": [],
+   "tracker": "Jira des Apache-Projekts (issues.apache.org), nicht über die GitHub-API",
+   "note": "GitHub-Spiegel ohne Tickets; Sicherheitsmeldungen über OSV (Maven org.apache.tika)"
+  },
+  {
+   "repo": "LibreOffice/core",
+   "license": "GPL-3.0",
+   "area": "tables",
+   "watch": [],
+   "focus": [
+    "xlsx",
+    "calc",
+    "format"
+   ],
+   "pinned": [],
+   "tracker": "Bugzilla (bugs.documentfoundation.org), nicht über die GitHub-API",
+   "note": "Spiegel ohne Tickets"
+  },
+  {
+   "repo": "FFmpeg/FFmpeg",
+   "license": "LGPL-2.1+ (GitHub meldet NOASSERTION)",
+   "area": "audio",
+   "watch": [],
+   "focus": [
+    "decoder",
+    "security",
+    "memory"
+   ],
+   "pinned": [],
+   "tracker": "Trac (trac.ffmpeg.org), nicht über die GitHub-API",
+   "note": "Spiegel ohne Tickets; Sicherheitsmeldungen über CVE/OSV"
+  },
+  {
+   "repo": "openpyxl/openpyxl",
+   "license": "MIT",
+   "area": "tables",
+   "watch": [],
+   "focus": [
+    "xlsx",
+    "number format",
+    "merged cells"
+   ],
+   "pinned": [],
+   "tracker": "Heptapod (foss.heptapod.net/openpyxl/openpyxl), nicht über die GitHub-API",
+   "note": "Python-Paket openpyxl; Sicherheitsmeldungen über OSV (PyPI)"
   }
  ],
  "extra_files": [

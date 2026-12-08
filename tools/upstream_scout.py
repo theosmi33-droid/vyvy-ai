@@ -7,6 +7,12 @@ answer is 304. The run stops early when fewer than `reserve` requests are left o
 `min_interval_hours`, unless --force. Only GET requests; nothing here writes to a foreign repository.
 
     python tools/upstream_scout.py run [--force] [--only owner/repo] [--dry-run]
+    python tools/upstream_scout.py backfill [--max-requests 400] [--only owner/repo]      historical import: ALL issues and pull requests (state=all) page by page with a persistent cursor per repository,
+                                                                                         all releases, published security advisories; stops at the budget, continues where it stopped
+    python tools/upstream_scout.py coverage                                               what was captured, what not, what failed: research/reports/UPSTREAM_COVERAGE.{md,json}
+
+History is stored LEAN (research/upstream/history/<owner>__<repo>.jsonl): a record per relevant item with title, state, dates, labels and a short excerpt; items that are not relevant are only COUNTED
+(no copy of foreign texts, no personal data beyond what GitHub shows as public, no comments). Completeness is claimed only for what the cursor proves.
 """
 
 from __future__ import annotations
@@ -187,6 +193,213 @@ def scout(sources: dict, state: dict, gh, *, force: bool = False, only: str | No
     return out, log
 
 
+HISTORY = UP / "history"
+FAILURE_WORDS = re.compile(r"(?i)\b(?:crash\w*|segfault\w*|regress\w*|wrong|incorrect\w*|missing|hang\w*|freez\w*|leak\w*|overflow\w*|corrupt\w*|truncat\w*|hallucinat\w*|duplicat\w*|ignor\w*|silent\w*|race|deadlock\w*|data\s+loss|security|injection|cve-\d+|vulnerab\w*|exploit\w*|oom|out\s+of\s+memory|garbage|nan|infinite|broken|fails?|failure|error|breaking|slow\w*|perf\w*|memory)\b")
+BUG_LABELS = {"bug", "regression", "crash", "security", "performance", "memory", "critical", "high priority", "data loss", "type: bug", "kind/bug", "bug report"}
+EXCERPT = 700
+
+
+def link_last_page(headers: dict) -> int | None:
+    """The number of the last page from the Link header: with per_page=1 that is the number of items."""
+    m = re.search(r'<[^>]*[?&]page=(\d+)[^>]*>;\s*rel="last"', headers.get("link", ""))
+    return int(m.group(1)) if m else None
+
+
+def relevance(item: dict, src: dict) -> list[str]:
+    """Why an item is kept: a bug label, a failure word in the title, or a focus word of the source in title or excerpt together with a failure word. Empty list: counted only."""
+    reasons = []
+    labels = {lb.lower() for lb in item.get("labels", [])}
+    if labels & BUG_LABELS:
+        reasons.append("label")
+    title = item.get("title", "")
+    if FAILURE_WORDS.search(title):
+        reasons.append("titel")
+    focus = [f.lower() for f in src.get("focus", [])]
+    text = (title + " " + item.get("body", "")).lower()
+    if focus and any(f in text for f in focus) and FAILURE_WORDS.search(text):
+        reasons.append("fokus")
+    return reasons
+
+
+def history_path(repo: str) -> Path:
+    return HISTORY / (repo.replace("/", "__") + ".jsonl")
+
+
+def lean(item: dict, reasons: list[str]) -> dict:
+    out = {k: item.get(k) for k in ("id", "repo", "kind", "number", "title", "url", "state", "merged", "created_at", "updated_at", "labels", "comments")}
+    out["closed_at"] = item.get("closed_at")
+    out["why"] = reasons
+    out["excerpt"] = (item.get("body") or "")[:EXCERPT]
+    return out
+
+
+def backfill(sources: dict, state: dict, gh, *, max_requests: int = 400, reserve: int = 100, only: str | None = None, clock=now, store: Path | None = None) -> dict:
+    """One budgeted step of the historical import. Per repository and per stream (issues incl. pull requests, releases, advisories) a cursor says which page is next; a request budget and the rate-limit
+    reserve stop the run; a rate-limit answer sets a backoff; a failed page is recorded and retried at the next run, never skipped silently."""
+    store = store or HISTORY
+    store.mkdir(parents=True, exist_ok=True)
+    hist = state.setdefault("history", {})
+    report = {"requests": 0, "stopped": None, "pages": 0, "kept": 0, "counted": 0, "errors": []}
+    if (state.get("backoff_until") or "") > iso(clock()):
+        report["stopped"] = f"backoff until {state['backoff_until']}"
+        return report
+
+    def budget_left() -> bool:
+        if report["requests"] >= max_requests:
+            report["stopped"] = "request budget used"
+            return False
+        if gh.remaining is not None and gh.remaining < reserve:
+            report["stopped"] = f"rate limit reserve reached ({gh.remaining} left)"
+            return False
+        return True
+
+    def get(path: str, etag: str | None = None):
+        report["requests"] += 1
+        status, headers, data = gh.get(path, etag)
+        if status in (403, 429) and gh.remaining == 0:
+            state["backoff_until"] = iso(dt.datetime.fromtimestamp(gh.reset or time.time() + 3600, dt.timezone.utc))
+            report["stopped"] = f"rate limited, backoff until {state['backoff_until']}"
+        return status, headers, data
+
+    for src in sources["sources"]:
+        repo = src["repo"]
+        if only and repo != only:
+            continue
+        if src.get("status") == "parked" and not only:
+            continue
+        if src.get("tracker", "github") != "github":
+            continue
+        h = hist.setdefault(repo, {})
+        f = store / (repo.replace("/", "__") + ".jsonl")
+        known = {json.loads(line)["id"] for line in f.read_text(encoding="utf-8").splitlines() if line.strip()} if f.exists() else set()
+        # 1. issues and pull requests, oldest first, page by page
+        s = h.setdefault("issues", {"next_page": 1, "done": False, "seen": 0, "kept": 0, "oldest": None, "newest": None, "total": None, "errors": [], "etag_probe": None})
+        if s["total"] is None or not s["done"]:
+            if not budget_left():
+                return report
+            status, headers, data = get(f"repos/{repo}/issues?state=all&per_page=1", s.get("etag_probe"))
+            if report["stopped"]:
+                return report
+            if status == 200:
+                s["total"] = link_last_page(headers) or (len(data) if isinstance(data, list) else 0)
+                s["etag_probe"] = headers.get("etag")
+            elif status not in (304,):
+                s["errors"] = (s["errors"] + [f"probe status {status}"])[-5:]
+        while not s["done"]:
+            if not budget_left():
+                return report
+            status, headers, data = get(f"repos/{repo}/issues?state=all&sort=created&direction=asc&per_page=100&page={s['next_page']}")
+            if report["stopped"] and report["stopped"].startswith("rate limited"):
+                return report
+            if status != 200 or not isinstance(data, list):
+                s["errors"] = (s["errors"] + [f"page {s['next_page']} status {status}"])[-5:]
+                break  # retried at the next run
+            report["pages"] += 1
+            fresh = []
+            for raw in data:
+                item = normalise_item(repo, "issues", raw)
+                item["closed_at"] = raw.get("closed_at")
+                why = relevance(item, src)
+                s["seen"] += 1
+                s["oldest"] = min(filter(None, [s["oldest"], item["created_at"]]), default=item["created_at"])
+                s["newest"] = max(filter(None, [s["newest"], item["created_at"]]), default=item["created_at"])
+                if why and item["id"] not in known:
+                    fresh.append(lean(item, why))
+                    known.add(item["id"])
+                    s["kept"] += 1
+                    report["kept"] += 1
+                else:
+                    report["counted"] += 1
+            if fresh:
+                with f.open("a", encoding="utf-8") as fh:
+                    for r in fresh:
+                        fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+            s["next_page"] += 1
+            if len(data) < 100:
+                s["done"] = True
+        # 2. releases (all)
+        r = h.setdefault("releases", {"next_page": 1, "done": False, "seen": 0, "errors": []})
+        while not r["done"]:
+            if not budget_left():
+                return report
+            status, headers, data = get(f"repos/{repo}/releases?per_page=100&page={r['next_page']}")
+            if report["stopped"] and report["stopped"].startswith("rate limited"):
+                return report
+            if status != 200 or not isinstance(data, list):
+                r["errors"] = (r["errors"] + [f"page {r['next_page']} status {status}"])[-5:]
+                break
+            with f.open("a", encoding="utf-8") as fh:
+                for raw in data:
+                    item = normalise_item(repo, "releases", raw)
+                    if item["id"] not in known:
+                        known.add(item["id"])
+                        fh.write(json.dumps({**lean(item, ["release"]), "excerpt": (item.get("body") or "")[:400]}, ensure_ascii=False) + "\n")
+            r["seen"] += len(data)
+            r["next_page"] += 1
+            if len(data) < 100:
+                r["done"] = True
+        # 3. published security advisories (a 404 or 403 is recorded: not every repository exposes them)
+        a = h.setdefault("advisories", {"done": False, "seen": 0, "errors": [], "status": None})
+        if not a["done"]:
+            if not budget_left():
+                return report
+            status, headers, data = get(f"repos/{repo}/security-advisories?per_page=100&state=published")
+            if report["stopped"] and report["stopped"].startswith("rate limited"):
+                return report
+            a["status"] = status
+            if status == 200 and isinstance(data, list):
+                with f.open("a", encoding="utf-8") as fh:
+                    for raw in data:
+                        rid = f"{repo}!{raw.get('ghsa_id')}"
+                        if rid not in known:
+                            known.add(rid)
+                            fh.write(json.dumps({"id": rid, "repo": repo, "kind": "advisory", "title": sanitise(raw.get("summary"), 200), "url": raw.get("html_url"), "state": raw.get("state"), "severity": raw.get("severity"),
+                                                 "cve": raw.get("cve_id"), "created_at": raw.get("published_at"), "updated_at": raw.get("updated_at"), "why": ["advisory"],
+                                                 "affected": [{"package": (v.get("package") or {}).get("name"), "range": v.get("vulnerable_version_range"), "patched": v.get("patched_versions")} for v in raw.get("vulnerabilities", [])][:5]}, ensure_ascii=False) + "\n")
+                a["seen"] = len(data)
+                a["done"] = True
+            elif status in (403, 404):
+                a["errors"] = (a["errors"] + [f"status {status}: nicht abrufbar"])[-3:]
+                a["done"] = True
+            else:
+                a["errors"] = (a["errors"] + [f"status {status}"])[-3:]
+        h["updated_at"] = iso(clock())
+    return report
+
+
+def coverage(sources: dict, state: dict, kb: dict | None = None) -> dict:
+    """What the cursors prove, per repository. Never more: `captured_share` is seen / total from the probe; a repository without a probe has no share."""
+    rows = []
+    kb_refs: dict[str, int] = {}
+    for c in (kb or {}).get("classes", []):
+        for s in c.get("sources", []):
+            kb_refs[s.get("project", "")] = kb_refs.get(s.get("project", ""), 0) + 1
+    for src in sources["sources"]:
+        repo = src["repo"]
+        h = state.get("history", {}).get(repo, {})
+        i = h.get("issues") or {}
+        total = i.get("total")
+        rows.append({"repo": repo, "license": src.get("license"), "tracker": src.get("tracker", "github"), "status": src.get("status", "active"), "total_issues_and_prs": total, "seen": i.get("seen", 0), "kept_relevant": i.get("kept", 0),
+                     "captured_share": round(i["seen"] / total, 3) if total and i.get("seen") is not None else None, "period": [i.get("oldest"), i.get("newest")], "next_page": i.get("next_page"), "done": bool(i.get("done")),
+                     "releases_seen": (h.get("releases") or {}).get("seen", 0), "releases_done": bool((h.get("releases") or {}).get("done")), "advisories_seen": (h.get("advisories") or {}).get("seen", 0),
+                     "advisories_status": (h.get("advisories") or {}).get("status"), "errors": (i.get("errors") or []) + ((h.get("releases") or {}).get("errors") or []), "last_update": h.get("updated_at"),
+                     "kb_references": kb_refs.get(repo, 0), "not_captured": (None if i.get("done") else (f"Seiten ab {i.get('next_page', 1)}" if h else "noch nicht begonnen")) if src.get("tracker", "github") == "github" else f"Tracker außerhalb von GitHub: {src['tracker']}"})
+    cap = [r for r in rows if r["tracker"] == "github" and r["status"] != "parked"]
+    return {"generated_at": iso(now()), "repos": rows, "summary": {"repos": len(rows), "github_repos": len(cap), "complete": sum(1 for r in cap if r["done"]), "started": sum(1 for r in cap if r["seen"]), "not_started": sum(1 for r in cap if not r["seen"]),
+                                                                       "external_trackers": sum(1 for r in rows if r["tracker"] != "github"), "kept_relevant_total": sum(r["kept_relevant"] for r in rows)}}
+
+
+def coverage_markdown(cov: dict) -> str:
+    out = ["# Upstream-Abdeckung", "", f"Stand {cov['generated_at']}. Zahlen kommen aus den Cursorn des Scouts: erfasst heißt gelesen und gezählt; „relevant“ heißt mit Auszug gespeichert. Nichts hier belegt Vollständigkeit außer der Spalte „fertig“.", "",
+           f"Quellen: {cov['summary']['repos']} (GitHub: {cov['summary']['github_repos']}, davon vollständig {cov['summary']['complete']}, begonnen {cov['summary']['started']}, nicht begonnen {cov['summary']['not_started']}; außerhalb von GitHub: {cov['summary']['external_trackers']}).", "",
+           "| Quelle | Lizenz | Meldungen gesamt | erfasst | relevant | Zeitraum | fertig | Releases | Sicherheitsmeldungen | KB-Verweise | nicht erfasst / Fehler |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for r in cov["repos"]:
+        per = f"{(r['period'][0] or '-')[:10]} bis {(r['period'][1] or '-')[:10]}" if r["period"][0] else "-"
+        err = "; ".join(filter(None, [str(r["not_captured"] or ""), *r["errors"][:2]]))
+        out.append(f"| {r['repo']} | {r['license']} | {r['total_issues_and_prs'] if r['total_issues_and_prs'] is not None else '?'} | {r['seen']} | {r['kept_relevant']} | {per} | {'ja' if r['done'] else 'nein'} | {r['releases_seen']}{'' if r['releases_done'] else '+'} | {r['advisories_seen']} ({r['advisories_status'] or '-'}) | {r['kb_references']} | {err} |")
+    return "\n".join(out) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -194,9 +407,27 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--force", action="store_true")
     r.add_argument("--only")
     r.add_argument("--dry-run", action="store_true")
+    b = sub.add_parser("backfill")
+    b.add_argument("--max-requests", type=int, default=400)
+    b.add_argument("--only")
+    sub.add_parser("coverage")
     ns = p.parse_args(argv)
     sources = load_json(UP / "sources.json", None)
     state = load_json(UP / "state.json", {"schema": 1})
+    if ns.cmd == "backfill":
+        gh = GhClient()
+        rep = backfill(sources, state, gh, max_requests=ns.max_requests, only=ns.only)
+        state["last_backfill_at"] = iso(now())
+        (UP / "state.json").write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
+        print(json.dumps({**rep, "api_calls": gh.calls, "rate_remaining": gh.remaining}, ensure_ascii=False))
+        return 0
+    if ns.cmd == "coverage":
+        cov = coverage(sources, state, load_json(UP / "failure_kb.json", {}))
+        (ROOT / "research" / "reports").mkdir(exist_ok=True)
+        (ROOT / "research" / "reports" / "UPSTREAM_COVERAGE.json").write_text(json.dumps(cov, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        (ROOT / "research" / "reports" / "UPSTREAM_COVERAGE.md").write_text(coverage_markdown(cov), encoding="utf-8")
+        print(json.dumps(cov["summary"], ensure_ascii=False))
+        return 0
     gh = GhClient()
     items, log = scout(sources, state, gh, force=ns.force, only=ns.only)
     added = 0

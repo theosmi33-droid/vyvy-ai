@@ -1,0 +1,59 @@
+name: Upstream history
+
+# The historical import of the Upstream Scout (tools/upstream_scout.py backfill): all issues and pull requests, releases and published security advisories of the registered projects, page by page, with a
+# persistent cursor per repository, a request budget, backoff and deduplication. Each run continues where the last one stopped and writes the coverage report. Foreign text is data: only titles, dates,
+# labels and short excerpts of relevant items are stored; nothing foreign is executed, and no secret is used (the repository token reads public data).
+# It is started by the Heartbeat chain (no session needed), by hand, and by a schedule as a backup.
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      max_requests:
+        description: "Request budget of this run"
+        type: string
+        default: "700"
+      only:
+        description: "Only this repository (owner/name), empty = all"
+        type: string
+        default: ""
+
+permissions:
+  contents: write  # research/upstream/** and the coverage report, nothing else is committed
+
+concurrency:
+  group: upstream-history
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MAX_REQUESTS: ${{ inputs.max_requests || '700' }}
+      ONLY: ${{ inputs.only }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Import one budgeted step and write the coverage
+        run: |
+          set -euo pipefail
+          [[ "$MAX_REQUESTS" =~ ^[0-9]{1,4}$ ]] || exit 2
+          if [[ -n "$ONLY" ]]; then [[ "$ONLY" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || exit 2; python tools/upstream_scout.py backfill --max-requests "$MAX_REQUESTS" --only "$ONLY" | tee -a "$GITHUB_STEP_SUMMARY"
+          else python tools/upstream_scout.py backfill --max-requests "$MAX_REQUESTS" | tee -a "$GITHUB_STEP_SUMMARY"; fi
+          python tools/upstream_scout.py coverage | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit the cursors, the lean history and the coverage
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/upstream/state.json research/upstream/history research/reports/UPSTREAM_COVERAGE.md research/reports/UPSTREAM_COVERAGE.json
+          git diff --cached --quiet && { echo "Nichts Neues."; exit 0; }
+          git commit -m "Upstream-Historie: Cursor, relevante Meldungen, Abdeckung (Lauf $GITHUB_RUN_ID)"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep 5; done
+          exit 1
