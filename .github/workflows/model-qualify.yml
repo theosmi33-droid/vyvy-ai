@@ -13,7 +13,7 @@ on:
         default: '[{"pack":"qwen3.5-4b","profile":"edge-4gb"},{"pack":"granite-4.0-h-tiny","profile":"edge-4gb"},{"pack":"granite-4.0-h-tiny","profile":"professional-8gb"},{"pack":"ling-3.0-tiny","profile":"professional-8gb"},{"pack":"olala-v1.0-mini-7a1b","profile":"professional-8gb"},{"pack":"qwen3.5-4b","profile":"professional-8gb"}]'
 
       extra_flags:
-        description: "Server flags added to EVERY candidate of this run, the reference included (comparable memory: e.g. --cache-ram 256 --ctx-checkpoints 4 bounds the prompt cache, which is 8 GiB by default and counts into the resident memory); letters, digits, dot, dash, underscore, space"
+        description: "Server flags added to EVERY candidate of this run, the reference included (comparable memory: e.g. --cache-ram 256 --ctx-checkpoints 4 bounds the prompt cache, which is 8 GiB by default and counts into the resident memory); letters, digits, dot, dash, underscore, plus, space"
         type: string
         default: ""
       extra_suites:
@@ -51,7 +51,7 @@ jobs:
           while IFS='|' read -r name pack profile repo file rrepo rcommit pinned flags; do
             n=$((n+1))
             echo "::group::$name"
-            [[ "$EXTRA_FLAGS" =~ ^[A-Za-z0-9._\ -]*$ ]] || { echo "unzulässiges Zeichen in extra_flags"; exit 1; }
+            [[ "$EXTRA_FLAGS" =~ ^[A-Za-z0-9._+\ -]*$ ]] || { echo "unzulässiges Zeichen in extra_flags"; exit 1; }
             flags="$flags $EXTRA_FLAGS"
             [[ "$name$pack$profile$repo$file$rrepo$rcommit$pinned$flags" =~ ^[A-Za-z0-9._/:=@+\ \|-]*$ ]] || { echo "unzulässiges Zeichen"; continue; }
             rt="runtime-$(echo "$rrepo-$rcommit" | tr '/ ()' '____' | cut -c1-60)"
