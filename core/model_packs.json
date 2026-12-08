@@ -301,6 +301,127 @@
     "stage1": "nicht vorgesehen",
     "note": "ausdrücklich experimentelle Vorschau: nicht als erste Produktionsbasis; zurückgestellt (P2)"
    }
+  },
+  "minicpm5-2b": {
+   "family": "MiniCPM5",
+   "status": "candidate",
+   "architecture": "dicht (Architektur llama in der GGUF-Datei)",
+   "total_b": 2.0,
+   "active_b_declared": 2.0,
+   "license": "Apache-2.0",
+   "german_note": "Deutsch in der Modellkarte nicht eigens zugesichert: durch die Batterie zu prüfen",
+   "repo": "openbmb/MiniCPM5-2B-GGUF",
+   "files": {
+    "edge-4gb": "MiniCPM5-2B-Q4_K_M.gguf",
+    "edge-4gb-q8_0": "MiniCPM5-2B-Q8_0.gguf"
+   },
+   "runtime": {
+    "repo": "ggml-org/llama.cpp",
+    "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535"
+   },
+   "template_kwargs": {},
+   "server_flags": {
+    "edge-4gb": "-ub 32",
+    "edge-4gb-q8_0": "-ub 32"
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "Owner-Entscheid 09.12.2026 (P0 Edge): offizielle GGUF-Dateien des Herstellers; Q4_K_M 1,56 GB und Q8_0 2,68 GB; Kontext laut Karte 131072; Profil edge-4gb-q8_0 ist dieselbe Klasse (4 GB KI-Speicher) mit der größeren Datei"
+   }
+  },
+  "granite-4.2-3b": {
+   "family": "Granite 4.2",
+   "status": "candidate",
+   "architecture": "dicht (granite)",
+   "total_b": 3.0,
+   "active_b_declared": 3.0,
+   "license": "Apache-2.0",
+   "german_note": "Deutsch laut Granite-Familie unterstützt; zu prüfen",
+   "repo": "ibm-granite/granite-4.2-3b-GGUF",
+   "files": {
+    "edge-4gb": "granite-4.2-3b-Q4_K_M.gguf"
+   },
+   "runtime": {
+    "repo": "ggml-org/llama.cpp",
+    "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535"
+   },
+   "template_kwargs": {},
+   "server_flags": {
+    "edge-4gb": "-ub 32"
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "Owner-Entscheid 09.12.2026 (P0 Edge): offizielle GGUF-Dateien von IBM; Q4_K_M 2,24 GB; andere Größen (Q8_0 3,89 GB) liegen vor, sind aber nicht angefordert"
+   }
+  },
+  "aion-1.0-instruct-2.3b": {
+   "family": "Aion 1.0",
+   "status": "candidate",
+   "architecture": "dicht, Gleitfenster- und volle Aufmerksamkeit gemischt (aion_instruct, eigener Modellcode)",
+   "total_b": 2.3,
+   "active_b_declared": 2.3,
+   "license": "MIT",
+   "german_note": "Deutsch in der Modellkarte ausdrücklich genannt (acht Sprachen); Kontext 32K",
+   "repo": "microsoft/Aion-1.0-Instruct-2.3B",
+   "files": {},
+   "runtime": {
+    "repo": "ggml-org/llama.cpp",
+    "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535"
+   },
+   "template_kwargs": {},
+   "server_flags": {},
+   "qualification": {
+    "stage1": "blockiert",
+    "note": "Owner-Entscheid 09.12.2026 (P0 Edge). Stand 09.12.2026: nur Safetensors (4,58 GB, eigener Modellcode); die Karte kündigt quantisierte Fassungen an, es gibt keine offizielle GGUF-Datei, und die Architektur aion_instruct steht nicht in src/llama-arch.cpp der festgelegten Laufzeit. Das Beispielrepository des Herstellers ist ein Windows-Rahmen (Copilot+ PCs), kein CPU-Weg. Keine eigene Umwandlung vor der Qualifikation (Regel): Freigabe der Prüfung, sobald eine offizielle GGUF- oder CPU-Fassung und Laufzeitunterstützung vorliegen (Modellbeobachtung prüft microsoft täglich)"
+   }
+  },
+  "nemotron-3.5-bolt-e2b": {
+   "family": "Nemotron 3.5 Bolt",
+   "status": "candidate",
+   "architecture": "dicht, Gemma-4-E2B (gemma4), 5 Mrd. gesamt, 2 Mrd. wirksam",
+   "total_b": 5.0,
+   "active_b_declared": 2.0,
+   "license": "OpenMDW-1.1",
+   "german_note": "Deutsch unter den 35 Sprachen der Karte; zu prüfen",
+   "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB",
+   "files": {
+    "professional-8gb": "Nemotron-3.5-Bolt-E2B-Q4_K_M.gguf"
+   },
+   "runtime": {
+    "repo": "ggml-org/llama.cpp",
+    "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535"
+   },
+   "template_kwargs": {
+    "enable_thinking": false
+   },
+   "server_flags": {
+    "professional-8gb": "-ub 32"
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "Owner-Entscheid 09.12.2026 (P1 Professional). Offizielle GGUF-Datei von NVIDIA, Q4_K_M 4,09 GB; Basis Gemma-4-E2B nachtrainiert; Lizenz OpenMDW-1.1 (laut Karte kommerziell nutzbar; Rechtsprüfung vor jeder Produktentscheidung durch den Besitzer); die Karte nennt als Laufzeit llama.cpp mit ausstehendem Rezept: die Architektur gemma4 steht in der festgelegten Laufzeit, ob sie auf der CPU trägt, zeigt die Messung; Empfehlung der Karte Temperatur 1,0, die Batterie misst mit 0; Chat-Vorlage kennt enable_thinking und conversational_mode"
+   }
+  },
+  "lara-4-mini": {
+   "family": "Lara 4 Mini",
+   "status": "excluded",
+   "architecture": "dicht (Basis von Qwen und DeepSeek laut Lizenzdateien)",
+   "total_b": 7.3,
+   "active_b_declared": 7.3,
+   "license": "CC-BY-NC-SA-4.0 (nichtkommerziell)",
+   "german_note": "nur beobachtet",
+   "repo": "translated/Lara-4-Mini-Base",
+   "files": {},
+   "runtime": {
+    "repo": "ggml-org/llama.cpp",
+    "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535"
+   },
+   "template_kwargs": {},
+   "server_flags": {},
+   "qualification": {
+    "stage1": "ausgeschlossen",
+    "note": "Owner-Entscheid 09.12.2026: beobachten, nicht als Produktionsbasis (nichtkommerzielle Lizenz, Zugriff auf Antrag, 7,3 Mrd. Parameter)"
+   }
   }
  }
 }

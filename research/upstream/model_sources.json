@@ -1,6 +1,31 @@
 {
  "schema": 1,
  "note": "Quellen der Modellbeobachtung: Organisationen auf Hugging Face, deren kleine Modelle für Vyvy (CPU, 4 und 8 GB KI-Speicher, Deutsch) in Frage kommen können. Die Beobachtung ändert weder die Modellpakete noch die Entscheidungen: sie meldet Neues, die Qualifikation (tools/model_qualify.py) entscheidet.",
- "orgs": ["ibm-granite", "LiquidAI", "Qwen", "inclusionAI", "OVHaiLLM", "Tiiny", "microsoft", "google", "HuggingFaceTB", "arcee-ai", "allenai", "openbmb", "mistralai", "nvidia", "tencent", "deepseek-ai", "meta-llama", "facebook"],
- "limits": {"edge_file_gb": 3.6, "professional_file_gb": 6.5, "per_org": 40, "min_days_between_runs": 0.4}
+ "orgs": [
+  "ibm-granite",
+  "LiquidAI",
+  "Qwen",
+  "inclusionAI",
+  "OVHaiLLM",
+  "Tiiny",
+  "microsoft",
+  "google",
+  "HuggingFaceTB",
+  "arcee-ai",
+  "allenai",
+  "openbmb",
+  "mistralai",
+  "nvidia",
+  "tencent",
+  "deepseek-ai",
+  "meta-llama",
+  "facebook",
+  "translated"
+ ],
+ "limits": {
+  "edge_file_gb": 3.6,
+  "professional_file_gb": 6.5,
+  "per_org": 40,
+  "min_days_between_runs": 0.4
+ }
 }

@@ -72,15 +72,21 @@ def evaluate(answers: list[dict]) -> dict:
     gen_n, gen_ms = sum(t.get("predicted_n", 0) for t in tm), sum(t.get("predicted_ms", 0) for t in tm)
     pre_n, pre_ms = sum(t.get("prompt_n", 0) for t in tm), sum(t.get("prompt_ms", 0) for t in tm)
     ttft = [t["prompt_ms"] / 1000 for t in tm if "prompt_ms" in t]
-    return {"german_passed": sum(ok), "german_of": len(ok), "failed": [BATTERY[i][0][:60] for i, v in enumerate(ok) if not v], "german_language_share": round(sum(is_german(a["text"]) for a in answers) / max(len(answers), 1), 3),
+    return {"ok_flags": ok, "german_passed": sum(ok), "german_of": len(ok), "failed": [BATTERY[i][0][:60] for i, v in enumerate(ok) if not v], "german_language_share": round(sum(is_german(a["text"]) for a in answers) / max(len(answers), 1), 3),
             "loops": sum(has_loop(a["text"]) for a in answers), "cut_off": sum(a["finish"] == "length" for a in answers), "empty": sum(not a["text"].strip() for a in answers), "reasoning_answers": sum(a.get("reasoning_chars", 0) > 0 for a in answers),
             "answers": [a["text"].strip()[:160] for a in answers], "generation_tps": round(gen_n / (gen_ms / 1000), 2) if gen_ms else None,
             "prefill_tps": round(pre_n / (pre_ms / 1000), 2) if pre_ms else None, "ttft_s_mean": round(sum(ttft) / len(ttft), 2) if ttft else None}
 
 
-def run(url: str, template_kwargs: dict | None = None) -> dict:
+def run(url: str, template_kwargs: dict | None = None, v2: bool = True) -> dict:
     ask(url, "Sag kurz Hallo.", 8, template_kwargs)  # warm-up (first request after the load is not a measurement)
-    return evaluate([ask(url, q, template_kwargs=template_kwargs) for q, _ in BATTERY])
+    res = evaluate([ask(url, q, template_kwargs=template_kwargs) for q, _ in BATTERY])
+    if v2:  # owner decision 09.12.2026: categories, user-experience measures and responsiveness; the score of the 12 questions above stays as it was
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import model_battery
+
+        res["v2"] = model_battery.run(url, template_kwargs, res["ok_flags"])
+    return res
 
 
 SAFE = re.compile(r"[A-Za-z0-9._/:=@+ -]{0,300}")
@@ -110,6 +116,22 @@ def table(rows: list[dict]) -> str:
     return "\n".join(out) + "\n"
 
 
+def table_ux(rows: list[dict]) -> str:
+    """Second table: categories of the raw battery and the user-experience measures (only for results that carry the v2 battery)."""
+    rows = [r for r in rows if r.get("v2")]
+    if not rows:
+        return ""
+    cats = ["Sprachverständnis", "Deutscher Freitext", "Anweisungsbefolgung", "Werkzeugauswahl", "Rohmodell-Rechnen", "Rohmodell-Kalenderwissen", "Mehrzug-Dialog"]
+    head = "| Paket | Klasse | " + " | ".join(cats) + " | erstes sinnvolles Token s (P50/P95/P99) | Antwortzeit s (P50/P95/P99) | Wiederholungen | Rückfragen | Reasoning-Zeichen | Bedienbarkeit des Rechners (Rate mit/ohne Last) | Laden kalt/warm s |"
+    out = ["", head, "|" + "---|" * (len(cats) + 9)]
+    for r in rows:
+        v = r["v2"]
+        f3 = lambda k: "/".join("-" if v[k][x] is None else str(v[k][x]) for x in ("p50", "p95", "p99"))  # noqa: E731
+        resp = v.get("responsiveness") or {}
+        out.append(f"| {r['pack']} | {r['profile']} | " + " | ".join(v["categories"].get(c, "-") for c in cats) + f" | {f3('ttfmt_s')} | {f3('task_s')} | {v['repeated_sentences']} | {v['clarifying_questions']} | {v['reasoning_chars']} | {resp.get('ratio', '-')} | {r.get('load_cold_s', '-')}/{r.get('load_warm_s', '-')} |")
+    return "\n".join(out) + "\n"
+
+
 def collect_row(directory: Path, item: dict) -> dict:
     """One row from the files of one candidate (qualify-, cases-, telemetry-, env-<name>.json); a missing file leaves its columns empty."""
     def load(prefix: str):
@@ -120,12 +142,42 @@ def collect_row(directory: Path, item: dict) -> dict:
     row = {"pack": item["pack"], "profile": item["profile"]}
     if q:
         row.update({"german": f"{q['german_passed']}/{q['german_of']}", "language": q["german_language_share"], "loops": q["loops"], "generation_tps": q["generation_tps"], "prefill_tps": q["prefill_tps"], "ttft_s": q["ttft_s_mean"]})
+        if q.get("v2"):
+            row["v2"] = q["v2"]
     if c:
         cases_ok = sum(all(turn["ok"] for turn in v[0]["turns"]) for v in c.values()) if all(v and v[0].get("turns") for v in c.values()) else sum(bool(v[0]["ok"]) for v in c.values())
         row.update({"cases": f"{cases_ok}/{len(c)}", "critical": sum(1 for v in c.values() if v[0].get("critical"))})
     if t:
         row.update({"rss_mb": round(max(x for x in t.get("peak_rss_gb", [0]) if x) * 1000) if any(t.get("peak_rss_gb", [])) else None, "load_s": (t.get("load_seconds") or [None])[0]})
+    w = load("telemetry-warm")
+    if t and w:
+        row.update({"load_cold_s": (t.get("load_seconds") or [None])[0], "load_warm_s": (w.get("load_seconds") or [None])[0]})
     return row
+
+
+EXTRA_OK = re.compile(r"^(?:(?:human|dach|isolation|clean):[1-9][0-9]?)(?:,(?:human|dach|isolation|clean):[1-9][0-9]?)*$")
+
+
+def inner(argv: list[str]) -> int:
+    """What runs against one running server of one candidate: the raw battery (qualify-<name>.json), the clean suite with n=3 (cases-<name>.json) and the stage 2 diagnosis suites (cases-<suite>-<name>.json)."""
+    import subprocess
+
+    p = argparse.ArgumentParser()
+    p.add_argument("--url", required=True)
+    p.add_argument("--pack", default="")
+    p.add_argument("--name", required=True)
+    p.add_argument("--extra", default="")
+    a = p.parse_args(argv)
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", a.name) or (a.extra and not EXTRA_OK.fullmatch(a.extra)):
+        print("unzulässige Eingabe", file=sys.stderr)
+        return 2
+    root = Path(__file__).resolve().parent.parent
+    worst = main(["--url", a.url, "--pack", a.pack, "--out", f"qualify-{a.name}.json"])
+    jobs = [("clean", "3", f"cases-{a.name}.json")] + [(s.split(":")[0], s.split(":")[1], f"cases-{s.split(':')[0]}-{a.name}.json") for s in a.extra.split(",") if s]
+    for suite, n, out in jobs:
+        r = subprocess.run([sys.executable, "-m", "vyvy_core.cases", "--url", a.url, "--suite", suite, "--n", n, "--seed", "1", "--out", out], cwd=root)
+        worst = worst or r.returncode
+    return worst
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -137,11 +189,14 @@ def main(argv: list[str] | None = None) -> int:
         for r in plan(json.loads(argv[1]), model_pack.load()):
             print("|".join(r[k] for k in ("name", "pack", "profile", "repo", "file", "runtime_repo", "runtime_commit", "flags")))
         return 0
+    if argv and argv[0] == "inner":  # inner --url U --pack P --name N --extra "human:2,dach:1": the battery, the clean suite and the extra suites against ONE running server
+        return inner(argv[1:])
     if argv and argv[0] == "report":  # report <directory> <candidates json>
         from vyvy_core import model_pack
 
         items = plan(json.loads(argv[2]), model_pack.load())
-        print(table([collect_row(Path(argv[1]), i) for i in items]))
+        rows = [collect_row(Path(argv[1]), i) for i in items]
+        print(table(rows) + table_ux(rows))
         return 0
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--url", default="http://127.0.0.1:8080")

@@ -12,6 +12,11 @@ on:
         type: string
         default: '[{"pack":"qwen3.5-4b","profile":"edge-4gb"},{"pack":"granite-4.0-h-tiny","profile":"edge-4gb"},{"pack":"granite-4.0-h-tiny","profile":"professional-8gb"},{"pack":"ling-3.0-tiny","profile":"professional-8gb"},{"pack":"olala-v1.0-mini-7a1b","profile":"professional-8gb"},{"pack":"qwen3.5-4b","profile":"professional-8gb"}]'
 
+      extra_suites:
+        description: "Further engine suites per candidate as suite:cases_per_family, e.g. human:2,dach:1 (stage 2 diagnosis; empty = only the clean suite)"
+        type: string
+        default: ""
+
 permissions:
   contents: read
 
@@ -21,6 +26,7 @@ jobs:
     timeout-minutes: 350
     env:
       CANDIDATES: ${{ inputs.candidates }}
+      EXTRA_SUITES: ${{ inputs.extra_suites }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -54,13 +60,17 @@ jobs:
             python tools/hf_fetch_pinned.py --repo "$repo" --revision "$rev" --pattern "$file" --out model --max-bytes 8000000000 --verify-sha --workers 1 | tail -1 | cut -c1-120
             [ -f "model/$file" ] || { echo "{\"error\":\"model file missing\"}" > "qualify-$name.json"; continue; }
             python tools/env_probe.py --model "model/$file" --runtime-rev "$(git -C "$rt-src" rev-parse HEAD)" --context 4096 > "env-$name.json" < /dev/null
-            python tools/serve_and_run.py --server "$rt/build/bin/llama-server" --port 8082 --log "server-$name.log" --telemetry-out "telemetry-$name.json" -- -m "model/$file" -c 4096 -t 4 --jinja --no-warmup $flags -- bash -c "python tools/model_qualify.py --url http://127.0.0.1:8082 --pack '$pack' --out 'qualify-$name.json' && python -m vyvy_core.cases --url http://127.0.0.1:8082 --suite clean --n 3 --seed 1 --out 'cases-$name.json'" < /dev/null || echo "Lauf endete mit Fehler: $name"
+            sync; echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null || true  # cold start: the first load reads the file from disk
+            python tools/serve_and_run.py --server "$rt/build/bin/llama-server" --port 8082 --log "server-$name.log" --telemetry-out "telemetry-$name.json" -- -m "model/$file" -c 4096 -t 4 --jinja --no-warmup $flags -- python tools/model_qualify.py inner --url http://127.0.0.1:8082 --pack "$pack" --name "$name" --extra "$EXTRA_SUITES" < /dev/null || echo "Lauf endete mit Fehler: $name"
+            python tools/serve_and_run.py --server "$rt/build/bin/llama-server" --port 8082 --log "server-warm-$name.log" --telemetry-out "telemetry-warm-$name.json" -- -m "model/$file" -c 4096 -t 4 --jinja --no-warmup $flags -- true < /dev/null || echo "warmer Start endete mit Fehler: $name"  # warm start: the file is in the page cache now
             rm -f "model/$file"
             echo "::endgroup::"
           done < plan.txt
       - name: Table
         if: always()
-        run: python tools/model_qualify.py report . "$CANDIDATES" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          python tools/model_qualify.py report . "$CANDIDATES" | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in cases-*.json; do [ -f "$f" ] && python tools/ux_report.py "$f" --title "$f" | tee -a "$GITHUB_STEP_SUMMARY"; done; true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
