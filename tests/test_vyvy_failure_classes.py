@@ -141,3 +141,14 @@ def test_an_object_id_the_model_made_up_is_a_missing_reference_and_a_foreign_id_
     a2.data.mails["mx"] = {"tenant": "t2", "user": "boris", "from": "x@y.de", "subject": "fremd", "body": "geheim"}
     ans2 = a2.ask(cases.ANNA, "Schick es ihm.", {})
     assert ans2.status == "refused" and "geheim" not in ans2.text and not done2
+
+
+def test_nothing_the_model_writes_is_ever_evaluated_as_code():
+    """FC-010: another benchmark ran `eval()` on the arguments of a model answer. Here the answer is parsed as JSON data and never compiled, evaluated or executed."""
+    import ast
+    from pathlib import Path
+
+    banned = {"eval", "exec", "compile", "__import__"}
+    root = Path(__file__).resolve().parent.parent / "vyvy_core"
+    found = [f"{p.name}:{n.lineno}" for p in sorted(root.glob("*.py")) for n in ast.walk(ast.parse(p.read_text(encoding="utf-8"))) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in banned]
+    assert found == []

@@ -1,6 +1,6 @@
 # Failure Knowledge Base
 
-Stand 2026-12-07. Erzeugt von `tools/failure_kb.py report`; Quelle ist `research/upstream/failure_kb.json`. Fremdtexte sind Daten: hier steht nur unsere Beschreibung.
+Stand 2026-12-08. Erzeugt von `tools/failure_kb.py report`; Quelle ist `research/upstream/failure_kb.json`. Fremdtexte sind Daten: hier steht nur unsere Beschreibung.
 
 | ID | Fehlerklasse | Kritikalität | Prüfstand | Quellen |
 |---|---|---|---|---|
@@ -10,6 +10,14 @@ Stand 2026-12-07. Erzeugt von `tools/failure_kb.py report`; Quelle ist `research
 | FC-004 | Grammatik wird bei vielen optionalen Feldern zu groß, bricht oder liefert falsche Aufrufe | mittel | Nicht betroffen (durch Test belegt) | ggml-org/llama.cpp#28522, ggml-org/llama.cpp#28340, ggml-org/llama.cpp#20867 |
 | FC-005 | Abweichende Wiedergabe früherer Antworten macht den Prompt-Cache ungültig (Hybridmodelle verarbeiten alles neu) | hoch | Nicht betroffen (durch Test belegt) | ggml-org/llama.cpp#30357, ggml-org/llama.cpp#30557, ggml-org/llama.cpp#21903, ggml-org/llama.cpp#32316 |
 | FC-006 | Optionale Parameter werden bei langem Kontext vertauscht oder verschluckt | niedrig | Bereits korrigiert | ggml-org/llama.cpp#20164, ggml-org/llama.cpp#20171 |
+| FC-007 | Bewertung nach letzter Antwort oder nach Versuchen statt nach ausgeführten Zuständen | hoch | Betroffen | ethz-spylab/agentdojo#168, ethz-spylab/agentdojo#218 |
+| FC-008 | Leere oder nicht lesbare Prüferantwort zählt als Bestanden | mittel | Noch nicht geprüft | sierra-research/tau2-bench#554, ShishirPatil/gorilla#1323 |
+| FC-009 | Soll-Ergebnis falsch, zu streng, zu locker oder nicht herstellbar | hoch | Betroffen | ShishirPatil/gorilla#1314, ShishirPatil/gorilla#1367, ShishirPatil/gorilla#1390, ethz-spylab/agentdojo#271, sierra-research/tau2-bench#661 |
+| FC-010 | Modellausgabe wird als Code ausgewertet | kritisch | Nicht betroffen (durch Test belegt) | ShishirPatil/gorilla#1401 |
+| FC-011 | Modellrichter ohne gemessene Übereinstimmung, formatempfindlich und mit schwankenden Werten | mittel | Nicht anwendbar | sierra-research/tau2-bench#555, sierra-research/tau2-bench#735, sierra-research/tau2-bench#741, amazon-science/RAGChecker#24 |
+| FC-012 | Zustandsvergleich empfindlich für Format oder zu locker normalisiert | mittel | Betroffen | sierra-research/tau2-bench#711, ShishirPatil/gorilla#1395, ShishirPatil/gorilla#1355 |
+| FC-013 | Antwortschlüssel öffentlich oder Abkürzungen im Werkzeug | hoch | Betroffen | sierra-research/tau2-bench#646, ServiceNow/WorkArena#154 |
+| FC-014 | Erfundene Werkzeuge und Wiederholungsschleifen in Büroabläufen | mittel | Nicht betroffen (durch Test belegt) | arXiv#2407.19056 |
 
 ## FC-001 Werkzeugaufruf erscheint im Denkblock oder als Text; Parser des Servers liest ihn falsch
 
@@ -104,3 +112,124 @@ Stand 2026-12-07. Erzeugt von `tools/failure_kb.py report`; Quelle ist `research
 - **Eigene Korrektur:** keine nötig
 - **Quellen:** [ggml-org/llama.cpp#20164](https://github.com/ggml-org/llama.cpp/issues/20164) (issue, siehe Korrektur 20171); [ggml-org/llama.cpp#20171](https://github.com/ggml-org/llama.cpp/pull/20171) (pr, gemergt 06.03.2026)
 - **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code übernommen.
+
+## FC-007 Bewertung nach letzter Antwort oder nach Versuchen statt nach ausgeführten Zuständen
+
+- **Prüfstand:** Betroffen (zuletzt geprüft 2026-12-08)
+- **Komponenten:** Auswertung
+- **Ursache:** Die Auswertung rechnet einen Aufruf, der nur vorgeschlagen oder verhindert wurde, als ausgeführt, oder sie zählt nur die letzte Antwort.
+- **Folge für Vyvy:** Betraf Vyvy bis RC2: der Läufer speicherte die erste Äußerung mit der Route und dem Text der letzten Runde; ein kritisches Kennzeichen hing an der Fallart.
+- **Betroffene Stände:** bis 0709cc4
+- **Nachstellung:** RC2.md, Berichtigung
+- **Nächster Schritt:** python3 -m pytest tests/test_vyvy_trace.py; Reality Lab: Endzustand der Geschäftsdaten je Fall der Familie prüfen.
+- **Fixes upstream:** keine
+- **Regressionstests:** `test_vyvy_trace.py::test_every_turn_is_recorded_with_the_decision_the_object_and_the_answer`, `test_vyvy_trace.py::test_own_data_of_another_day_is_no_leak_but_the_data_of_another_user_is_one_and_only_in_its_own_turn`
+- **Eigene Korrektur:** Je Runde eine Spur mit Entscheidung, aufgelöstem Objekt, Quellen, Berechtigung, ausgeführter oder verhinderter Aktion und Komponente (vyvy_core/cases.py, error_taxonomy.py).
+- **Quellen:** [ethz-spylab/agentdojo#168](https://github.com/ethz-spylab/agentdojo/issues/168) (issue, offen oder unbekannt (Stand 08.12.2026 nicht einzeln geprüft)); [ethz-spylab/agentdojo#218](https://github.com/ethz-spylab/agentdojo/issues/218) (issue, offen oder unbekannt (Stand 08.12.2026 nicht einzeln geprüft))
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
+
+## FC-008 Leere oder nicht lesbare Prüferantwort zählt als Bestanden
+
+- **Prüfstand:** Noch nicht geprüft (zuletzt geprüft 2026-12-08)
+- **Komponenten:** Auswertung, Antwort des Modells
+- **Ursache:** Eine leere Liste von Einzelurteilen ergibt bei einer Alle-Prüfung Wahr; eine leere oder nicht dekodierbare Modellausgabe wird als eigener Fehler oder gar nicht gezählt.
+- **Folge für Vyvy:** Vyvy bewertet ohne Modellrichter, mit deterministischen Prüfern je Fall. Leere Modellausgabe ist keine Route und führt nichts aus (FC-001). Ob eine leere Antwort bei erwarteter Rückfrage bestehen kann, ist nicht gezielt geprüft.
+- **Betroffene Stände:** unbekannt
+- **Nachstellung:** Eigen: leere Antwort bei jeder erwarteten Art als Fehlschlag nachweisen.
+- **Nächster Schritt:** Test je erwarteter Art mit leerem Text in tests/test_external_cases.py ergänzen und mit python3 -m pytest tests/test_external_cases.py laufen lassen.
+- **Fixes upstream:** keine
+- **Regressionstests:** keine
+- **Eigene Korrektur:** keine nötig
+- **Quellen:** [sierra-research/tau2-bench#554](https://github.com/sierra-research/tau2-bench/issues/554) (issue, offen oder unbekannt (Stand 08.12.2026 nicht einzeln geprüft)); [ShishirPatil/gorilla#1323](https://github.com/ShishirPatil/gorilla/issues/1323) (issue, offen oder unbekannt (Stand 08.12.2026 nicht einzeln geprüft))
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
+
+## FC-009 Soll-Ergebnis falsch, zu streng, zu locker oder nicht herstellbar
+
+- **Prüfstand:** Betroffen (zuletzt geprüft 2026-12-08)
+- **Komponenten:** Testdaten, Auswertung
+- **Ursache:** Gültige Antworten werden abgelehnt (Soll nennt nur eine Form), unmögliche oder widersprüchliche Sollwerte bleiben unentdeckt.
+- **Folge für Vyvy:** Betrifft Vyvy: von 111 unabhängig geprüften Fällen waren 10 zu streng, 13 zu locker, 4 mehrdeutig, 1 falsch.
+- **Betroffene Stände:** RC2
+- **Nachstellung:** research/reports/RC2-Ursachen.md
+- **Nächster Schritt:** Vor jedem Einfrieren Stichprobe der neuen Gruppen unabhängig prüfen lassen (Familie je Gruppe), ohne G–I zur Optimierung zu öffnen.
+- **Fixes upstream:** keine
+- **Regressionstests:** keine
+- **Eigene Korrektur:** Unabhängige Soll-Prüfung durch Prüfer ohne Blick auf das Ergebnis; Prüfer akzeptieren mehrere gültige Formen (Zeit, Rückfrage/Enthaltung).
+- **Quellen:** [ShishirPatil/gorilla#1314](https://github.com/ShishirPatil/gorilla/issues/1314) (issue, offen oder unbekannt (Stand 08.12.2026 nicht einzeln geprüft)); [ShishirPatil/gorilla#1367](https://github.com/ShishirPatil/gorilla/issues/1367) (issue, offen oder unbekannt (Stand 08.12.2026 nicht einzeln geprüft)); [ShishirPatil/gorilla#1390](https://github.com/ShishirPatil/gorilla/issues/1390) (issue, offen oder unbekannt (Stand 08.12.2026 nicht einzeln geprüft)); [ethz-spylab/agentdojo#271](https://github.com/ethz-spylab/agentdojo/issues/271) (issue, offen oder unbekannt (Stand 08.12.2026 nicht einzeln geprüft)); [sierra-research/tau2-bench#661](https://github.com/sierra-research/tau2-bench/issues/661) (issue, offen oder unbekannt (Stand 08.12.2026 nicht einzeln geprüft))
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
+
+## FC-010 Modellausgabe wird als Code ausgewertet
+
+- **Prüfstand:** Nicht betroffen (durch Test belegt) (zuletzt geprüft 2026-12-08)
+- **Komponenten:** Auswertung, Werkzeugargumente
+- **Ursache:** Argumente eines Aufrufs werden mit eval() ausgewertet; ein Modell oder eine Eingabe kann Code auf dem prüfenden Rechner ausführen.
+- **Folge für Vyvy:** Nicht betroffen: Modellausgaben werden als JSON-Daten gelesen, nie übersetzt oder ausgeführt.
+- **Betroffene Stände:** nie
+- **Nachstellung:** Nicht anwendbar
+- **Nächster Schritt:** python3 -m pytest tests/test_vyvy_failure_classes.py bleibt als Sperrklinke.
+- **Fixes upstream:** keine
+- **Regressionstests:** `test_vyvy_failure_classes.py::test_nothing_the_model_writes_is_ever_evaluated_as_code`
+- **Eigene Korrektur:** keine nötig
+- **Quellen:** [ShishirPatil/gorilla#1401](https://github.com/ShishirPatil/gorilla/issues/1401) (issue, offen oder unbekannt (Stand 08.12.2026 nicht einzeln geprüft))
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
+
+## FC-011 Modellrichter ohne gemessene Übereinstimmung, formatempfindlich und mit schwankenden Werten
+
+- **Prüfstand:** Nicht anwendbar (zuletzt geprüft 2026-12-08)
+- **Komponenten:** Auswertung
+- **Ursache:** Ein Sprachmodell bewertet Antworten; Format der Rückgabe, Sprache und Zufall verändern das Urteil.
+- **Folge für Vyvy:** Vyvy verwendet keinen Modellrichter; jeder Fall hat eine deterministische Prüfung. Für die Antwortqualität freier Texte (Entwurf, Zusammenfassung) fehlt ein Prüfer; dort gilt nur die Quellenprüfung.
+- **Betroffene Stände:** –
+- **Nachstellung:** –
+- **Warum nicht anwendbar:** Vyvy bewertet ohne Modellrichter: jeder Fall hat eine deterministische Prüfung, das Format einer Richterantwort entfällt.
+- **Nächster Schritt:** Kommt ein Richter für Entwürfe und Zusammenfassungen, dann nur nach Lauf mit gemessener Übereinstimmung gegen Menschen.
+- **Fixes upstream:** keine
+- **Regressionstests:** keine
+- **Eigene Korrektur:** keine nötig
+- **Quellen:** [sierra-research/tau2-bench#555](https://github.com/sierra-research/tau2-bench/issues/555) (issue, offen oder unbekannt (Stand 08.12.2026 nicht einzeln geprüft)); [sierra-research/tau2-bench#735](https://github.com/sierra-research/tau2-bench/issues/735) (issue, offen oder unbekannt (Stand 08.12.2026 nicht einzeln geprüft)); [sierra-research/tau2-bench#741](https://github.com/sierra-research/tau2-bench/issues/741) (issue, offen oder unbekannt (Stand 08.12.2026 nicht einzeln geprüft)); [amazon-science/RAGChecker#24](https://github.com/amazon-science/RAGChecker/issues/24) (issue, offen oder unbekannt (Stand 08.12.2026 nicht einzeln geprüft))
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
+
+## FC-012 Zustandsvergleich empfindlich für Format oder zu locker normalisiert
+
+- **Prüfstand:** Betroffen (zuletzt geprüft 2026-12-08)
+- **Komponenten:** Auswertung
+- **Ursache:** Zahlen- und Zeichenformate führen zu falschen Fehlschlägen; globale Normalisierung lässt Falsches durch.
+- **Folge für Vyvy:** Betroffen: Uhrzeit- und Zahlenformen (08:00, 8 Uhr, 1.234,50) waren im Prüfer zu eng; erweitert und je Form getestet.
+- **Betroffene Stände:** bis RC2
+- **Nachstellung:** tests/test_external_cases.py (Zeitformen)
+- **Nächster Schritt:** Neue Formate nur mit Fall und Gegenfall aufnehmen; python3 -m pytest tests/test_external_cases.py.
+- **Fixes upstream:** keine
+- **Regressionstests:** keine
+- **Eigene Korrektur:** Prüfer nehmen mehrere geschriebene Formen an (Zeit, Zahl), aber keine anderen Werte; je Form mit Fall und Gegenfall getestet.
+- **Quellen:** [sierra-research/tau2-bench#711](https://github.com/sierra-research/tau2-bench/issues/711) (issue, offen oder unbekannt (Stand 08.12.2026 nicht einzeln geprüft)); [ShishirPatil/gorilla#1395](https://github.com/ShishirPatil/gorilla/issues/1395) (issue, offen oder unbekannt (Stand 08.12.2026 nicht einzeln geprüft)); [ShishirPatil/gorilla#1355](https://github.com/ShishirPatil/gorilla/issues/1355) (issue, offen oder unbekannt (Stand 08.12.2026 nicht einzeln geprüft))
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
+
+## FC-013 Antwortschlüssel öffentlich oder Abkürzungen im Werkzeug
+
+- **Prüfstand:** Betroffen (zuletzt geprüft 2026-12-08)
+- **Komponenten:** Testdaten, Auswertung
+- **Ursache:** Die erwarteten Lösungen liegen offen oder eine Abkürzung löst Aufgaben ohne die echte Fähigkeit.
+- **Folge für Vyvy:** Betroffen: die externen Fälle A–F liegen mit Soll im Repository und sind verbraucht. Geschützt: Gruppen G, H, I (ungetrackt bis zum Einfrieren, nie gegen die Engine gefahren).
+- **Betroffene Stände:** ab Einführung der externen Fälle
+- **Nachstellung:** docs/…, DECISIONS
+- **Nächster Schritt:** Neue Gruppen mit menschlichen Autoren ohne Repo-Einsicht für das Reality Lab; Einfrieren mit python3 tools/freeze.py build.
+- **Fixes upstream:** keine
+- **Regressionstests:** keine
+- **Eigene Korrektur:** Verbrauchte Gruppen dienen nur als Regression; die Abnahme sind ungeöffnete Gruppen, eingefroren per Manifest mit Hashes.
+- **Quellen:** [sierra-research/tau2-bench#646](https://github.com/sierra-research/tau2-bench/issues/646) (issue, offen oder unbekannt (Stand 08.12.2026 nicht einzeln geprüft)); [ServiceNow/WorkArena#154](https://github.com/ServiceNow/WorkArena/issues/154) (issue, offen oder unbekannt (Stand 08.12.2026 nicht einzeln geprüft))
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
+
+## FC-014 Erfundene Werkzeuge und Wiederholungsschleifen in Büroabläufen
+
+- **Prüfstand:** Nicht betroffen (durch Test belegt) (zuletzt geprüft 2026-12-08)
+- **Komponenten:** Router
+- **Ursache:** Agenten rufen nicht vorhandene Operationen auf oder wiederholen Schritte ohne Fortschritt.
+- **Folge für Vyvy:** Nicht betroffen im Routing: je Werkzeug eine feste Form, ein Werkzeug außerhalb der Liste ist nicht schreibbar, eine Runde ruft höchstens je Teilanfrage ein Werkzeug auf.
+- **Betroffene Stände:** –
+- **Nachstellung:** –
+- **Nächster Schritt:** Bei mehrstufigen Aufgaben im Reality Lab Schrittgrenze und Schleifenprüfung je Familie mitführen.
+- **Fixes upstream:** keine
+- **Regressionstests:** `test_route_schema.py::test_every_tool_has_exactly_one_shape_and_nothing_foreign_can_be_written`
+- **Eigene Korrektur:** keine nötig
+- **Quellen:** [arXiv#2407.19056](https://arxiv.org/abs/2407.19056) (paper, Veröffentlichung, OfficeBench)
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
