@@ -116,17 +116,190 @@
    "active_b_declared": 0.6,
    "license": "Apache-2.0",
    "german_note": "Deutsch fraglich",
-   "repo": "Tiiny/SmallThinker-4BA0.6B-Instruct",
-   "files": {},
+   "repo": "Tiiny/SmallThinker-4BA0.6B-Instruct-GGUF",
+   "files": {
+    "edge-4gb": "SmallThinker-4B-A0.6B-Instruct.Q4_0.gguf",
+    "professional-8gb": "SmallThinker-4B-A0.6B-Instruct.Q6_K.gguf"
+   },
    "runtime": {
     "repo": "ggml-org/llama.cpp",
-    "commit": "nicht festgelegt"
+    "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535"
+   },
+   "template_kwargs": {},
+   "server_flags": {
+    "edge-4gb": "-ub 32",
+    "professional-8gb": "-ub 32"
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "offizielles GGUF-Repository des Herstellers vorhanden (frühere Angabe „keine offizielle GGUF-Datei“ war falsch: nur das Basis-Repository wurde geprüft); Q4_0 2,47 GB, Q6_K 3,51 GB; Deutsch fraglich"
+   }
+  },
+  "granite-3.1-3b-a800m": {
+   "family": "Granite 3.1",
+   "status": "candidate",
+   "architecture": "Mixture-of-Experts (granitemoe)",
+   "total_b": 3.3,
+   "active_b_declared": 0.8,
+   "license": "Apache-2.0",
+   "german_note": "Deutsch in der Modellkarte ausdrücklich unterstützt",
+   "repo": "bartowski/granite-3.1-3b-a800m-instruct-GGUF",
+   "files": {
+    "edge-4gb": "granite-3.1-3b-a800m-instruct-Q6_K.gguf",
+    "professional-8gb": "granite-3.1-3b-a800m-instruct-Q8_0.gguf"
+   },
+   "runtime": {
+    "repo": "PrismML-Eng/llama.cpp",
+    "commit": "ba8becbe83fc7026ead9775f9f9696b576f64417"
+   },
+   "template_kwargs": {},
+   "server_flags": {
+    "edge-4gb": "-ub 32",
+    "professional-8gb": "-ub 32"
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "GGUF von Dritten (bartowski) aus den offiziellen Gewichten, nicht von IBM; Hash wird geprüft; Q6_K 2,71 GB, Q8_0 3,51 GB; Stand der Gewichte Ende 2024"
+   }
+  },
+  "granite-3.1-1b-a400m": {
+   "family": "Granite 3.1",
+   "status": "candidate",
+   "architecture": "Mixture-of-Experts (granitemoe)",
+   "total_b": 1.33,
+   "active_b_declared": 0.4,
+   "license": "Apache-2.0",
+   "german_note": "Deutsch laut Familie unterstützt, bei 1B fraglich",
+   "repo": "bartowski/granite-3.1-1b-a400m-instruct-GGUF",
+   "files": {
+    "edge-4gb": "granite-3.1-1b-a400m-instruct-Q6_K.gguf"
+   },
+   "runtime": {
+    "repo": "PrismML-Eng/llama.cpp",
+    "commit": "ba8becbe83fc7026ead9775f9f9696b576f64417"
+   },
+   "template_kwargs": {},
+   "server_flags": {
+    "edge-4gb": "-ub 32"
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "Sparstufe für Klassifikation und Werkzeugwahl; GGUF von Dritten (bartowski); Q6_K 1,10 GB"
+   }
+  },
+  "lfm2.5-8b-a1b": {
+   "family": "LFM2.5",
+   "status": "candidate",
+   "architecture": "Mixture-of-Experts, Hybrid (lfm2moe)",
+   "total_b": 8.47,
+   "active_b_declared": 1.5,
+   "license": "LFM Open License v1.0 (kommerzielle Bedingungen vor einem Einsatz rechtlich prüfen)",
+   "german_note": "Deutsch laut Hersteller ungeprüft",
+   "repo": "LiquidAI/LFM2.5-8B-A1B-GGUF",
+   "files": {
+    "professional-8gb": "LFM2.5-8B-A1B-Q4_K_M.gguf"
+   },
+   "runtime": {
+    "repo": "ggml-org/llama.cpp",
+    "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535"
+   },
+   "template_kwargs": {},
+   "server_flags": {
+    "professional-8gb": "-ub 32"
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "offizielle Datei, Q4_K_M 5,16 GB: nur Professional; Lizenz nicht Apache/MIT"
+   }
+  },
+  "lfm3-1.7b": {
+   "family": "LFM3",
+   "status": "candidate",
+   "architecture": "dicht, Hybrid (lfm3), Kontrollmodell",
+   "total_b": 1.73,
+   "active_b_declared": 1.73,
+   "license": "LFM Open License v1.0 (kommerzielle Bedingungen vor einem Einsatz rechtlich prüfen)",
+   "german_note": "Deutsch laut Hersteller ungeprüft",
+   "repo": "LiquidAI/LFM3-1.7B-GGUF",
+   "files": {
+    "edge-4gb": "LFM3-1.7B-Q4_K_M.gguf",
+    "professional-8gb": "LFM3-1.7B-Q8_0.gguf"
+   },
+   "runtime": {
+    "repo": "ggml-org/llama.cpp",
+    "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535"
+   },
+   "template_kwargs": {},
+   "server_flags": {
+    "edge-4gb": "-ub 32",
+    "professional-8gb": "-ub 32"
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "dichtes Kontrollmodell, kein MoE; Q4_K_M 1,10 GB; ob die Architektur (lfm3) im gepinnten Laufzeitstand lädt, zeigt Stufe 1"
+   }
+  },
+  "mobilemoe": {
+   "family": "Meta MobileMoE",
+   "status": "excluded",
+   "architecture": "Mixture-of-Experts",
+   "total_b": 5.3,
+   "active_b_declared": 0.9,
+   "license": "FAIR Noncommercial Research License",
+   "german_note": "Englisch",
+   "repo": "facebook/MobileMoE-L-QAT",
+   "files": {},
+   "runtime": {
+    "repo": "PrismML-Eng/llama.cpp",
+    "commit": "ba8becbe83fc7026ead9775f9f9696b576f64417"
    },
    "template_kwargs": {},
    "server_flags": {},
    "qualification": {
-    "stage1": "zurückgestellt",
-    "note": "keine offizielle GGUF-Datei im Repository: eigene Umwandlung nötig, erst nach Qualifikation der übrigen (P1)"
+    "stage1": "nicht vorgesehen",
+    "note": "ausgeschlossen: keine kommerzielle Nutzung erlaubt (Lizenzfeld der Karte am 08.12.2026 geprüft); keine GGUF-Dateien"
+   }
+  },
+  "phi-tiny-moe": {
+   "family": "Phi-tiny-MoE",
+   "status": "candidate",
+   "architecture": "Mixture-of-Experts",
+   "total_b": 3.8,
+   "active_b_declared": 1.1,
+   "license": "MIT",
+   "german_note": "Englisch-Schwerpunkt, Deutsch fraglich",
+   "repo": "microsoft/Phi-tiny-MoE-instruct",
+   "files": {},
+   "runtime": {
+    "repo": "PrismML-Eng/llama.cpp",
+    "commit": "ba8becbe83fc7026ead9775f9f9696b576f64417"
+   },
+   "template_kwargs": {},
+   "server_flags": {},
+   "qualification": {
+    "stage1": "nicht vorgesehen",
+    "note": "keine offizielle GGUF-Datei (nur Drittumwandlungen ohne Herkunftsnachweis): zurückgestellt (P2)"
+   }
+  },
+  "trinity-nano": {
+   "family": "Arcee Trinity Nano",
+   "status": "candidate",
+   "architecture": "Mixture-of-Experts",
+   "total_b": 6.0,
+   "active_b_declared": 1.0,
+   "license": "andere (OpenMDW laut Quelle, nicht geprüft)",
+   "german_note": "Deutsch ungeprüft",
+   "repo": "arcee-ai/Trinity-Nano-Preview-GGUF",
+   "files": {},
+   "runtime": {
+    "repo": "PrismML-Eng/llama.cpp",
+    "commit": "ba8becbe83fc7026ead9775f9f9696b576f64417"
+   },
+   "template_kwargs": {},
+   "server_flags": {},
+   "qualification": {
+    "stage1": "nicht vorgesehen",
+    "note": "ausdrücklich experimentelle Vorschau: nicht als erste Produktionsbasis; zurückgestellt (P2)"
    }
   }
  }

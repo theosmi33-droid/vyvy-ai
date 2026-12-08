@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 PATH = Path(__file__).resolve().parent.parent / "core" / "model_packs.json"
-STATUS = ("reference", "candidate", "archived")
+STATUS = ("reference", "candidate", "archived", "excluded")
 
 
 @dataclass(frozen=True)

@@ -21,7 +21,9 @@ def test_which_candidate_has_an_official_file_for_which_class():
     packs = model_pack.load()
     assert packs["granite-4.0-h-tiny"].fits_class("edge-4gb") and packs["granite-4.0-h-tiny"].file_for("edge-4gb") == "granite-4.0-h-tiny-Q3_K_M.gguf"
     assert not packs["ling-3.0-tiny"].fits_class("edge-4gb") and not packs["olala-v1.0-mini-7a1b"].fits_class("edge-4gb")  # the smallest official files are larger than the Edge class
-    assert not packs["smallthinker-4b-a0.6b"].files  # no official GGUF: own conversion only after the others are qualified
+    assert packs["smallthinker-4b-a0.6b"].file_for("edge-4gb") == "SmallThinker-4B-A0.6B-Instruct.Q4_0.gguf"  # the maker's own GGUF repository exists (an earlier statement that it did not was wrong)
+    assert packs["mobilemoe"].status == "excluded" and "Noncommercial" in packs["mobilemoe"].license and not packs["mobilemoe"].files  # a licence that forbids commercial use is no candidate
+    assert packs["granite-3.1-3b-a800m"].fits_class("edge-4gb") and packs["lfm2.5-8b-a1b"].fits_class("professional-8gb") and not packs["lfm2.5-8b-a1b"].fits_class("edge-4gb")
 
 
 def test_the_client_takes_the_chat_template_parameters_from_the_pack(monkeypatch):
