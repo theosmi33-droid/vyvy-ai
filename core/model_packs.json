@@ -673,6 +673,38 @@
     "stage1": "offen",
     "note": "Kontrolle zu gemma-4-e4b-qat bei gleicher Architektur: was bringt das Nachtraining von Nvidia bei 4 Mrd. wirksamen Parametern; Datei 6,18 GB, Gesamtspeicher gegen 8 GB zu messen"
    }
+  },
+  "k2-horizon-3.7b": {
+   "family": "K2 Horizon",
+   "status": "candidate",
+   "architecture": "dicht, eigene Architektur k2-horizon (3,7 Mrd. Kern, 5,06 Mrd. gespeichert), Kontext 512K",
+   "total_b": 5.06,
+   "active_b_declared": 3.7,
+   "license": "Apache-2.0",
+   "german_note": "Karte nennt nur Englisch: Deutsch ungeprüft",
+   "repo": "IFM/K2-Horizon-3.7B-GGUF",
+   "revision": "839b82cdd4e8b7c824b509172ae0cd1fab56576e",
+   "files": {
+    "edge-4gb": "K2-Horizon-4B-Q4_K_M.gguf"
+   },
+   "runtime": {
+    "repo": "ggml-org/llama.cpp",
+    "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535"
+   },
+   "template_kwargs": {
+    "enable_thinking": false
+   },
+   "server_flags": {
+    "edge-4gb": "-ub 32 --reasoning-budget 0"
+   },
+   "provenance": {
+    "files": "research/provenance/k2-horizon-3.7b-gguf-official.json",
+    "original": "research/provenance/k2-horizon-3.7b-original.json"
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "Owner-Auftrag 09.12.2026 (vollständige Modifizierbarkeit, neueste Technologie): einzige Familie mit öffentlichen Trainingsdaten, Trainingscode, Rezept und Zwischenprüfpunkten bei kleiner Größe (Apache-2.0); führt die Liste der kleinen und winzigen offenen Modelle von Artificial Analysis an (3,7B: Index 8,0); Architektur steht in src/llama-arch.cpp des festgelegten Commits; Karte nur Englisch: ein einziger Sondierungslauf klärt das Deutsch"
+   }
   }
  }
 }

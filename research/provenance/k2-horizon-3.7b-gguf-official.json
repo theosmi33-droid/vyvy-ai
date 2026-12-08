@@ -1,0 +1,107 @@
+{
+ "schema": 1,
+ "repo": "IFM/K2-Horizon-3.7B-GGUF",
+ "revision": "839b82cdd4e8b7c824b509172ae0cd1fab56576e",
+ "role": "official-quantised",
+ "license": "apache-2.0",
+ "license_name": null,
+ "base_model": [
+  "IFM/K2-Horizon-3.7B"
+ ],
+ "datasets": [
+  "IFM/K2-Horizon-Pretrain-Data",
+  "IFM/K2-Horizon-Midtrain-Data"
+ ],
+ "gated": false,
+ "library": "transformers",
+ "tags": [
+  "gguf",
+  "text-generation",
+  "conversational"
+ ],
+ "parameters": null,
+ "gguf_architecture": "k2-horizon",
+ "files": [
+  {
+   "path": ".gitattributes",
+   "bytes": 2358,
+   "sha256": null,
+   "git_blob": "633797ae111668341572e8d7e20bab45b8120eb3",
+   "weight": false
+  },
+  {
+   "path": "K2-Horizon-4B-BF16.gguf",
+   "bytes": 10128343424,
+   "sha256": "372ecf9977eb22c92739fec478f2c887daef659d7c55a609ac97b905d1a243b1",
+   "git_blob": "39b0cd2df4c743147223897936700994f9704475",
+   "weight": true
+  },
+  {
+   "path": "K2-Horizon-4B-Q4_K_M.gguf",
+   "bytes": 3156598144,
+   "sha256": "07773aed93890d4f5d08b421430000d5c8d73cefc74fbdc32e67d820f23207b2",
+   "git_blob": "ac121bc0655368e290834f0c9b4bc07a494ff44d",
+   "weight": true
+  },
+  {
+   "path": "K2-Horizon-4B-Q5_0.gguf",
+   "bytes": 3574840704,
+   "sha256": "0fe07d750aec041257cf86f16eb489bba1c029773584d7b83385e84a580baf42",
+   "git_blob": "cc34a7b848a8016a7744e6a2f96a4e480ba88c18",
+   "weight": true
+  },
+  {
+   "path": "K2-Horizon-4B-Q5_K_M.gguf",
+   "bytes": 3643776384,
+   "sha256": "944ec9515178a0e138a8951cd53e23967b9d24ff0604e07ca590ac2003f14066",
+   "git_blob": "da169dddc5d9077220b6ec67231a8007b7edb66e",
+   "weight": true
+  },
+  {
+   "path": "K2-Horizon-4B-Q6_K.gguf",
+   "bytes": 4161403264,
+   "sha256": "2180f3ca4eb4906a109b364a98740778fd8dcd9969e270b0d34036d18ee33232",
+   "git_blob": "e48d79f812768d3f5fa6d84c47bad0980d944f5d",
+   "weight": true
+  },
+  {
+   "path": "K2-Horizon-4B-Q8_0.gguf",
+   "bytes": 5386404224,
+   "sha256": "8203991019c36dd618145aa76246097252e45283a4f75c0991a0ce902a0ad7d3",
+   "git_blob": "10d859cd7b3c4fe6476c397cf988d2df4c392e6c",
+   "weight": true
+  },
+  {
+   "path": "LICENSE",
+   "bytes": 11395,
+   "sha256": null,
+   "git_blob": "de1f097226d3ec9b0c8c8602c96992c6041362d4",
+   "weight": false
+  },
+  {
+   "path": "README.md",
+   "bytes": 27996,
+   "sha256": null,
+   "git_blob": "2594a612fbe261a7cafa9f6093f2f362f29f3b80",
+   "weight": false
+  },
+  {
+   "path": "assets/k2-horizon-3-7b-training-loss-vs-tokens.png",
+   "bytes": 556721,
+   "sha256": "a7137b53d28e3199914e4ad2874045ed9bd3212f1ccb66ea9b687b64e1f610a0",
+   "git_blob": "3c913788f9c58df8beb89da5c255b374a6a90336",
+   "weight": false
+  },
+  {
+   "path": "assets/k2-horizon-3.7b-benchmarks.png",
+   "bytes": 1164779,
+   "sha256": "e256eb826b0eb3eae5784bf37afae91684eb298960ab09645b060b42544647be",
+   "git_blob": "d348ec9081711b0fd4fec554464ed31f5bad9939",
+   "weight": false
+  }
+ ],
+ "last_modified": "2026-11-22T01:06:05.000Z",
+ "recorded_on": "2026-12-08",
+ "note": "Offizielle GGUF-Dateien des Herstellers",
+ "statement": "Stand der Modell-Plattform am Tag der Aufnahme; kein Beleg für Trainingsdaten, Trainingsrezept oder eine vollständige Reproduzierbarkeit des Ursprungstrainings"
+}
