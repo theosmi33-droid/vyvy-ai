@@ -705,6 +705,38 @@
     "stage1": "offen",
     "note": "Owner-Auftrag 09.12.2026 (vollständige Modifizierbarkeit, neueste Technologie): einzige Familie mit öffentlichen Trainingsdaten, Trainingscode, Rezept und Zwischenprüfpunkten bei kleiner Größe (Apache-2.0); führt die Liste der kleinen und winzigen offenen Modelle von Artificial Analysis an (3,7B: Index 8,0); Architektur steht in src/llama-arch.cpp des festgelegten Commits; Karte nur Englisch: ein einziger Sondierungslauf klärt das Deutsch"
    }
+  },
+  "qwen3.5-9b": {
+   "family": "Qwen3.5",
+   "status": "candidate",
+   "architecture": "dicht, hybride Aufmerksamkeit (qwen35), 9 Mrd.",
+   "total_b": 9.0,
+   "active_b_declared": 9.0,
+   "license": "Apache-2.0",
+   "german_note": "beste deutsche EuroEval-Bewertung der Klasse bis 10 Mrd. (1,97; mit Denken bewertet); eigene Messung 0,545 Bits je Zeichen gegen 0,604 beim 4B",
+   "repo": "unsloth/Qwen3.5-9B-GGUF",
+   "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+   "files": {
+    "professional-8gb": "Qwen3.5-9B-Q4_K_M.gguf"
+   },
+   "runtime": {
+    "repo": "PrismML-Eng/llama.cpp",
+    "commit": "ba8becbe83fc7026ead9775f9f9696b576f64417"
+   },
+   "template_kwargs": {
+    "enable_thinking": false
+   },
+   "server_flags": {
+    "professional-8gb": "-ub 32"
+   },
+   "provenance": {
+    "files": "research/provenance/qwen3.5-9b-gguf-unsloth.json",
+    "original": "research/provenance/qwen3.5-9b-original.json"
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "Herausforderer nach dem automatischen Vorfilter (unabhängiger zweiter Weg): gleiche Familie wie die Referenz, daher ohne Adapterumbau; Datei 5,68 GB, Gesamtspeicher gegen 8 GB zu messen; früher gemessen: Erzeugung 7,2 und Vorbefüllung 21,7 t/s auf der Cloud-VM"
+   }
   }
  }
 }

@@ -90,3 +90,24 @@ def unpinned(packs: dict[str, ModelPack], statuses: tuple[str, ...] = ("referenc
         if not _HEX40.fullmatch(p.revision):
             out.append(f"{pid}: Gewichte {p.repo} ohne feste Revision")
     return out
+
+
+CLASS_LIMIT_MB = {"edge-4gb": 4000, "professional-8gb": 8000}
+
+
+def class_of(profile: str) -> str:
+    """The hardware class of a profile (`edge-4gb-q8_0` -> `edge-4gb`)."""
+    for cls in CLASS_LIMIT_MB:
+        if profile == cls or profile.startswith(cls + "-"):
+            return cls
+    raise ValueError(f"Profil {profile!r} gehört zu keiner Klasse")
+
+
+def capabilities(pack: ModelPack, profile: str) -> dict:
+    """The capability profile of a package for the unified model interface: what the engine may rely on. Every field comes from the pack or from the runtime contract that every package must meet (the engine talks
+    to an OpenAI-compatible server with JSON-schema constrained output); nothing here names a model family."""
+    flags = pack.flags_for(profile).split()
+    return {"text_generation": True, "streaming": True, "structured_output": "json_schema", "multi_turn": True, "tool_calls": "engine (route schema), not native", "context_note": "per profile flag -c; limit by memory class",
+            "tokenization": "server side (the engine never tokenises)", "vision": any("mmproj" in f for f in (pack.provenance and [pack.provenance.get("files", "")] or [])), "chat_template_kwargs": dict(pack.template_kwargs),
+            "thinking_control": "reasoning-budget 0" if "--reasoning-budget" in flags else ("template kwarg" if "enable_thinking" in pack.template_kwargs or "reasoning_effort" in pack.template_kwargs else "server flag --reasoning off"),
+            "speculative": [f.split("=")[0] for f in flags if f in ("draft-mtp", "draft-dflash")], "memory_limit_mb": CLASS_LIMIT_MB[class_of(profile)], "runtime": dict(pack.runtime), "server_flags": " ".join(flags)}

@@ -1,0 +1,182 @@
+"""Model updates independent of the Vyvy core (owner decision 09.12.2026): signed manifest, integrity check, compatibility check, atomic activation, rollback, safe unloading. Offline: a package is a directory
+that can travel on any medium; nothing here needs a network, a vendor service or a server.
+
+Sequence of an update (`install` then `switch`):
+  1. the manifest is verified against the maker's public key (Ed25519 over the canonical JSON without the signature field); an unsigned or altered manifest stops here
+  2. compatibility: the core API version lies in the manifest's range, the class matches the machine's class, the memory profile fits the class limit
+  3. every file is copied into a STAGING directory and hashed while copying (SHA-256 against the manifest); one wrong byte removes the staging directory and nothing else changes
+  4. the staging directory is renamed to its final place (one atomic rename on the same file system); only then `active.json` is replaced (write a temporary file, then `os.replace`: a power cut leaves the old
+     pointer or the new one, never half of one); the previous pointer is kept as `previous`
+  5. `switch` stops the running model BEFORE the new one starts (one large model in memory on a low-hardware machine), starts the new one, checks its health, and on any failure returns to the previous package
+     and starts that one: the update is visible as failed, the product keeps working
+Weights are never changed silently: an installed package is addressed by its revision and hash, `verify_store` compares the files with the manifest on request, `prune` keeps exactly the active and the previous package.
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import os
+import shutil
+from pathlib import Path
+from typing import Callable
+
+CANONICAL = {"sort_keys": True, "separators": (",", ":"), "ensure_ascii": False}
+
+
+class UpdateError(Exception):
+    pass
+
+
+def canonical(manifest: dict) -> bytes:
+    body = {k: v for k, v in manifest.items() if k != "signature"}
+    return json.dumps(body, **CANONICAL).encode("utf-8")
+
+
+def _ed25519():
+    try:
+        from cryptography.hazmat.primitives.asymmetric import ed25519
+    except ImportError as e:  # pragma: no cover - the product ships the library
+        raise UpdateError("Signaturbibliothek (cryptography) fehlt: ohne sie wird kein Modell aktualisiert") from e
+    return ed25519
+
+
+def sign(manifest: dict, private_key: bytes) -> dict:
+    """The manifest with `signature` = base64 of the Ed25519 signature over the canonical JSON (the signer is the maker's build step, never the customer's machine)."""
+    key = _ed25519().Ed25519PrivateKey.from_private_bytes(private_key)
+    return {**{k: v for k, v in manifest.items() if k != "signature"}, "signature": base64.b64encode(key.sign(canonical(manifest))).decode("ascii")}
+
+
+def verify(manifest: dict, public_key: bytes) -> None:
+    from cryptography.exceptions import InvalidSignature
+
+    sig = manifest.get("signature")
+    if not sig:
+        raise UpdateError("Manifest ist nicht signiert")
+    try:
+        _ed25519().Ed25519PublicKey.from_public_bytes(public_key).verify(base64.b64decode(sig), canonical(manifest))
+    except (InvalidSignature, ValueError) as e:
+        raise UpdateError("Signatur des Manifests ungültig") from e
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        while block := f.read(1 << 22):
+            h.update(block)
+    return h.hexdigest()
+
+
+REQUIRED = ["package", "revision", "files", "core_api", "class", "memory_limit_mb", "runtime", "license"]
+
+
+def check_compatibility(manifest: dict, core_api: int, machine_class: str, memory_limit_mb: int) -> None:
+    missing = [k for k in REQUIRED if k not in manifest]
+    if missing:
+        raise UpdateError("Manifest unvollständig: " + ", ".join(missing))
+    lo, hi = manifest["core_api"]
+    if not lo <= core_api <= hi:
+        raise UpdateError(f"Kern-Schnittstelle {core_api} außerhalb des Bereichs {lo} bis {hi} des Pakets")
+    if manifest["class"] != machine_class:
+        raise UpdateError(f"Paket für die Klasse {manifest['class']}, dieser Rechner ist {machine_class}")
+    if manifest["memory_limit_mb"] > memory_limit_mb:
+        raise UpdateError(f"Speicherprofil {manifest['memory_limit_mb']} MB über der Grenze {memory_limit_mb} MB")
+
+
+def install(manifest: dict, source: Path, store: Path, public_key: bytes, core_api: int, machine_class: str, memory_limit_mb: int) -> Path:
+    """Verify, check, copy with hashing into staging, rename. Returns the final directory; `active.json` is NOT touched (activation is `switch`)."""
+    verify(manifest, public_key)
+    check_compatibility(manifest, core_api, machine_class, memory_limit_mb)
+    final = store / manifest["package"].replace("/", "__") / manifest["revision"][:40]
+    if final.exists():
+        raise UpdateError("diese Revision ist bereits installiert")
+    staging = final.with_name(final.name + ".staging")
+    if staging.exists():
+        shutil.rmtree(staging)
+    staging.mkdir(parents=True)
+    try:
+        for f in manifest["files"]:
+            src = source / f["file"]
+            if not src.exists():
+                raise UpdateError(f"Datei fehlt: {f['file']}")
+            h = hashlib.sha256()
+            with src.open("rb") as i, (staging / f["file"]).open("wb") as o:
+                while block := i.read(1 << 22):
+                    h.update(block)
+                    o.write(block)
+            if h.hexdigest() != f["sha256"]:
+                raise UpdateError(f"SHA-256 weicht ab: {f['file']}")
+        (staging / "manifest.json").write_text(json.dumps(manifest, **{"ensure_ascii": False, "indent": 1}), encoding="utf-8")
+        os.rename(staging, final)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
+    return final
+
+
+def read_active(store: Path) -> dict:
+    p = store / "active.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"active": None, "previous": None}
+
+
+def write_active(store: Path, active: str | None, previous: str | None) -> None:
+    tmp = store / "active.json.tmp"
+    tmp.write_text(json.dumps({"active": active, "previous": previous}), encoding="utf-8")
+    os.replace(tmp, store / "active.json")
+
+
+def switch(store: Path, new_dir: Path, *, stop: Callable[[str | None], None], start: Callable[[str], None], healthy: Callable[[str], bool]) -> dict:
+    """Stop the running model, start the new one, check it; on any failure go back to the previous one and start it. Returns {"active", "previous", "ok", "reason"}. The pointer changes only after the new model
+    is healthy, so a crash in between leaves the pointer on the old, working package."""
+    cur = read_active(store)
+    old = cur["active"]
+    new = str(new_dir.relative_to(store))
+    stop(old)
+    try:
+        start(new)
+        if not healthy(new):
+            raise UpdateError("Gesundheitsprüfung des neuen Modells fehlgeschlagen")
+    except Exception as e:  # noqa: BLE001 - every failure of the new model returns to the old one
+        stop(new)
+        if old:
+            start(old)
+        return {"active": old, "previous": cur["previous"], "ok": False, "reason": str(e)}
+    write_active(store, new, old)
+    return {"active": new, "previous": old, "ok": True, "reason": ""}
+
+
+def rollback(store: Path, *, stop: Callable[[str | None], None], start: Callable[[str], None], healthy: Callable[[str], bool]) -> dict:
+    cur = read_active(store)
+    if not cur["previous"]:
+        raise UpdateError("kein vorheriges Paket")
+    return switch(store, store / cur["previous"], stop=stop, start=start, healthy=healthy)
+
+
+def verify_store(store: Path, deep: bool = False) -> list[str]:
+    """Problems of the installed packages: missing file, wrong size, (deep) wrong hash. A silent change of weights shows here."""
+    bad = []
+    for mf in store.glob("*/*/manifest.json"):
+        m = json.loads(mf.read_text(encoding="utf-8"))
+        for f in m["files"]:
+            p = mf.parent / f["file"]
+            if not p.exists():
+                bad.append(f"{mf.parent.relative_to(store)}: {f['file']} fehlt")
+            elif f.get("bytes") is not None and p.stat().st_size != f["bytes"]:
+                bad.append(f"{mf.parent.relative_to(store)}: {f['file']} hat eine andere Größe")
+            elif deep and sha256_file(p) != f["sha256"]:
+                bad.append(f"{mf.parent.relative_to(store)}: {f['file']} SHA-256 weicht ab")
+    return bad
+
+
+def prune(store: Path) -> list[str]:
+    """Remove every installed package except the active and the previous one (one large model on disk is enough for the rollback; more only costs space on a low-hardware machine)."""
+    cur = read_active(store)
+    keep = {cur["active"], cur["previous"]} - {None}
+    removed = []
+    for mf in store.glob("*/*/manifest.json"):
+        rel = str(mf.parent.relative_to(store))
+        if rel not in keep:
+            shutil.rmtree(mf.parent)
+            removed.append(rel)
+    return removed

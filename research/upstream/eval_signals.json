@@ -1,0 +1,2229 @@
+{
+ "schema": 1,
+ "source": "https://euroeval.com/assets/german_all_models_simplified-CfN0t0J6.js",
+ "kind": "live",
+ "fetched_on": "2026-12-08",
+ "limits": [
+  "Rang über viele Aufgaben, nicht über unsere Büroaufgaben",
+  "Denkmodelle (🤔) werden mit Denken bewertet, das Produkt läuft ohne Denken",
+  "ein nicht gelistetes Modell ist unbekannt, nicht schlecht"
+ ],
+ "benchmark": "EuroEval, deutsche Rangliste (alle Modelle)",
+ "count": 246,
+ "models": [
+  {
+   "name": "gpt-6.2-astra (zero-shot, val)",
+   "score": 1.07,
+   "rank": "1",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "gpt-6-astra (zero-shot, val)",
+   "score": 1.11,
+   "rank": "1",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "gemini/gemini-3.7-flash (zero-shot, val)",
+   "score": 1.12,
+   "rank": "1",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "gpt-6.2-sol (zero-shot, val)",
+   "score": 1.17,
+   "rank": "1",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "gpt-6.1-sol (zero-shot, val)",
+   "score": 1.17,
+   "rank": "2",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "gemini/gemini-3.6-flash (zero-shot, val)",
+   "score": 1.19,
+   "rank": "2",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "gemini/gemini-3-flash-preview#thinking (zero-shot, val)",
+   "score": 1.34,
+   "rank": "3",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "gpt-5.6-sol (zero-shot, val)",
+   "score": 1.41,
+   "rank": "3",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "deepseek/deepseek-flash#low (zero-shot, val)",
+   "score": 1.42,
+   "rank": "3",
+   "type": "🤔",
+   "params_b": 552.0,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "zai-org/GLM-5.3-Flash (val)",
+   "score": 1.42,
+   "rank": "3",
+   "type": "🤔",
+   "params_b": 321.32,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "gpt-6-sol (zero-shot, val)",
+   "score": 1.47,
+   "rank": "3",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "zai-org/GLM-5.3-Flash (zero-shot, val)",
+   "score": 1.51,
+   "rank": "4",
+   "type": "🤔",
+   "params_b": 321.32,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "gpt-5.6-terra (zero-shot, val)",
+   "score": 1.63,
+   "rank": "4",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "deepseek/deepseek-flash#no-thinking (val)",
+   "score": 1.69,
+   "rank": "5",
+   "type": "📝",
+   "params_b": 552.0,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "Qwen/Qwen3.8-27B (val)",
+   "score": 1.71,
+   "rank": "5",
+   "type": "🤔",
+   "params_b": 27.78,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "Qwen/Qwen3.5-35B-A3B-FP8 (val)",
+   "score": 1.72,
+   "rank": "5",
+   "type": "🤔",
+   "params_b": 34.45,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "openai/gpt-5.4-mini-2026-03-17#high (zero-shot, val)",
+   "score": 1.73,
+   "rank": "5",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "Qwen/Qwen3.6-27B-FP8 (val)",
+   "score": 1.75,
+   "rank": "5",
+   "type": "🤔",
+   "params_b": 27.78,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "gemini/gemini-3.1-flash-lite-preview (zero-shot, val)",
+   "score": 1.78,
+   "rank": "5",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "claude-sonnet-4-5-20250929#thinking (zero-shot, val)",
+   "score": 1.78,
+   "rank": "5",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "claude-sonnet-4-5-20250929#no-thinking (zero-shot, val)",
+   "score": 1.81,
+   "rank": "6",
+   "type": "📝",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "google/gemma-4-31B-it (val)",
+   "score": 1.81,
+   "rank": "6",
+   "type": "📝",
+   "params_b": 31.27,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "openai/gpt-5.4-mini-2026-03-17#medium (zero-shot, val)",
+   "score": 1.83,
+   "rank": "6",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "xai/grok-4-1-fast-reasoning (zero-shot, val)",
+   "score": 1.83,
+   "rank": "6",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "claude-sonnet-4-6 (zero-shot, val)",
+   "score": 1.84,
+   "rank": "6",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "mistralai/Mistral-Large-3-675B-Instruct-2512 (val)",
+   "score": 1.86,
+   "rank": "6",
+   "type": "📝",
+   "params_b": 675.0,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "gpt-5-mini-2025-08-07 (zero-shot, val)",
+   "score": 1.87,
+   "rank": "6",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "openai/gpt-5.4-mini-2026-03-17#low (zero-shot, val)",
+   "score": 1.89,
+   "rank": "6",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "typesafe/jev-1.13.0 (zero-shot)",
+   "score": 1.89,
+   "rank": "6",
+   "type": "🎯",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "NbAiLab/borealis2-31b-preview (val)",
+   "score": 1.89,
+   "rank": "6",
+   "type": "📝",
+   "params_b": 31.27,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "mistralai/Mistral-Medium-3.5-128B (val)",
+   "score": 1.9,
+   "rank": "6",
+   "type": "📝",
+   "params_b": 127.7,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "openai/gpt-5.4-2026-03-05#none (zero-shot, val)",
+   "score": 1.96,
+   "rank": "7",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": false,
+   "open": false
+  },
+  {
+   "name": "gemini/gemini-3.5-flash-lite (zero-shot, val)",
+   "score": 1.97,
+   "rank": "7",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "Qwen/Qwen3.5-9B (val)",
+   "score": 1.97,
+   "rank": "7",
+   "type": "🤔",
+   "params_b": 9.65,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "gpt-4.1-2025-04-14 (zero-shot, val)",
+   "score": 1.98,
+   "rank": "7",
+   "type": "📝",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "deepcogito/cogito-v1-preview-qwen-32B",
+   "score": 2.01,
+   "rank": "7",
+   "type": "📝",
+   "params_b": 32.76,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "openai/gpt-5.4-nano-2026-03-17#medium (zero-shot, val)",
+   "score": 2.06,
+   "rank": "7",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "NbAiLab/borealis2-31b-preview (zero-shot, val)",
+   "score": 2.07,
+   "rank": "7",
+   "type": "📝",
+   "params_b": 31.27,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "openai/gpt-oss-120b (val)",
+   "score": 2.07,
+   "rank": "7",
+   "type": "🤔",
+   "params_b": 116.83,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "mistralai/Mistral-Medium-3.5-128B (zero-shot, val)",
+   "score": 2.07,
+   "rank": "8",
+   "type": "📝",
+   "params_b": 127.7,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "openai/gpt-5.6-luna (zero-shot, val)",
+   "score": 2.09,
+   "rank": "8",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "mistralai/Mistral-Small-3.1-24B-Base-2503",
+   "score": 2.09,
+   "rank": "8",
+   "type": "📝",
+   "params_b": 24.01,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "deepcogito/cogito-v2-preview-llama-70B",
+   "score": 2.12,
+   "rank": "8",
+   "type": "📝",
+   "params_b": 70.55,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "openai/gpt-5.4-nano-2026-03-17#high (zero-shot, val)",
+   "score": 2.13,
+   "rank": "8",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "meta-llama/Llama-3.1-70B",
+   "score": 2.14,
+   "rank": "8",
+   "type": "🧠",
+   "params_b": 70.55,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "mistralai/Mistral-Large-3-675B-Instruct-2512 (zero-shot, val)",
+   "score": 2.14,
+   "rank": "8",
+   "type": "📝",
+   "params_b": 675.0,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "mistralai/Mistral-Small-3.1-24B-Instruct-2503",
+   "score": 2.16,
+   "rank": "8",
+   "type": "📝",
+   "params_b": 24.01,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+   "score": 2.17,
+   "rank": "8",
+   "type": "📝",
+   "params_b": 24.01,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "google/gemma-4-12B-it (val)",
+   "score": 2.17,
+   "rank": "8",
+   "type": "📝",
+   "params_b": 11.96,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "gpt-5.2-2025-12-11 (zero-shot, val)",
+   "score": 2.18,
+   "rank": "9",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "gemini/gemini-2.5-flash-lite#thinking (zero-shot, val)",
+   "score": 2.19,
+   "rank": "9",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "openai/gpt-5.4-nano-2026-03-17#low (zero-shot, val)",
+   "score": 2.23,
+   "rank": "9",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "mistralai/Mistral-Small-4-119B-2603 (val)",
+   "score": 2.24,
+   "rank": "9",
+   "type": "📝",
+   "params_b": 119.4,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "google/gemma-3-27b-pt",
+   "score": 2.25,
+   "rank": "9",
+   "type": "🧠",
+   "params_b": 27.43,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "google/gemma-4-26B-A4B-it (val)",
+   "score": 2.25,
+   "rank": "9",
+   "type": "📝",
+   "params_b": 25.81,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "mistralai/Ministral-3-14B-Instruct-2512 (val)",
+   "score": 2.26,
+   "rank": "9",
+   "type": "📝",
+   "params_b": 13.95,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "Qwen/Qwen3-32B#no-thinking",
+   "score": 2.27,
+   "rank": "10",
+   "type": "📝",
+   "params_b": 32.76,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "Aleph-Alpha/Kolibri-1 (val)",
+   "score": 2.27,
+   "rank": "10",
+   "type": "📝",
+   "params_b": 78.1,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "deepcogito/cogito-v1-preview-qwen-14B",
+   "score": 2.29,
+   "rank": "10",
+   "type": "📝",
+   "params_b": 14.77,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "gpt-6-luna (zero-shot, val)",
+   "score": 2.3,
+   "rank": "10",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "nvidia/Nemotron-Cascade-2-30B-A3B (val)",
+   "score": 2.31,
+   "rank": "10",
+   "type": "🤔",
+   "params_b": 31.58,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "Qwen/Qwen3.5-4B (val)",
+   "score": 2.31,
+   "rank": "10",
+   "type": "🤔",
+   "params_b": 4.66,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "mistralai/Ministral-3-14B-Base-2512 (val)",
+   "score": 2.31,
+   "rank": "10",
+   "type": "🧠",
+   "params_b": 13.95,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "Qwen/Qwen3-4B-Thinking-2507",
+   "score": 2.32,
+   "rank": "10",
+   "type": "🤔",
+   "params_b": 4.02,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "claude-haiku-4-5-20251001 (zero-shot, val)",
+   "score": 2.32,
+   "rank": "10",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "NbAiLab/borealis2-26b-a4b-preview (val)",
+   "score": 2.32,
+   "rank": "10",
+   "type": "📝",
+   "params_b": 25.81,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "google/gemma-3-27b-it",
+   "score": 2.35,
+   "rank": "10",
+   "type": "📝",
+   "params_b": 27.43,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "gpt-5-nano-2025-08-07 (zero-shot, val)",
+   "score": 2.37,
+   "rank": "10",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "utter-project/EuroLLM-22B-Instruct-2512",
+   "score": 2.38,
+   "rank": "10",
+   "type": "📝",
+   "params_b": 22.64,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16 (val)",
+   "score": 2.39,
+   "rank": "10",
+   "type": "🤔",
+   "params_b": 31.58,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "danish-foundation-models/DFM-Mimir-v1.8 (val)",
+   "score": 2.39,
+   "rank": "10",
+   "type": "📝",
+   "params_b": 1.79,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "openai/gpt-oss-20b#medium",
+   "score": 2.4,
+   "rank": "10",
+   "type": "🤔",
+   "params_b": 20.91,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "speakleash/Bielik-11B-v3.2-Instruct (val)",
+   "score": 2.41,
+   "rank": "11",
+   "type": "📝",
+   "params_b": 11.17,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "mistralai/Ministral-3-14B-Reasoning-2512 (val)",
+   "score": 2.41,
+   "rank": "11",
+   "type": "📝",
+   "params_b": 13.95,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "Qwen/Qwen3-14B#no-thinking",
+   "score": 2.42,
+   "rank": "11",
+   "type": "📝",
+   "params_b": 14.77,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "GadflyII/GLM-4.7-Flash-NVFP4 (val)",
+   "score": 2.42,
+   "rank": "11",
+   "type": "🤔",
+   "params_b": 18.44,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "NbAiLab/borealis2-26b-a4b-preview (zero-shot, val)",
+   "score": 2.43,
+   "rank": "11",
+   "type": "📝",
+   "params_b": 25.81,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "openai/gpt-5.4-mini-2026-03-17#none (zero-shot, val)",
+   "score": 2.49,
+   "rank": "11",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "mistralai/Ministral-3-8B-Instruct-2512 (val)",
+   "score": 2.5,
+   "rank": "11",
+   "type": "📝",
+   "params_b": 7.42,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "swiss-ai/Apertus-v1.5-70B (val)",
+   "score": 2.51,
+   "rank": "12",
+   "type": "📝",
+   "params_b": 72.01,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "mistralai/Mistral-Small-4-119B-2603 (zero-shot, val)",
+   "score": 2.52,
+   "rank": "12",
+   "type": "📝",
+   "params_b": 119.4,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "danish-foundation-models/DFM-Mimir-v1.8 (zero-shot, val)",
+   "score": 2.53,
+   "rank": "12",
+   "type": "📝",
+   "params_b": 1.79,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "google/gemma-3-12b-pt",
+   "score": 2.53,
+   "rank": "12",
+   "type": "🧠",
+   "params_b": 12.19,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "Aleph-Alpha/Kolibri-1 (zero-shot, val)",
+   "score": 2.55,
+   "rank": "12",
+   "type": "📝",
+   "params_b": 78.1,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "mistralai/Ministral-3-8B-Base-2512 (val)",
+   "score": 2.57,
+   "rank": "12",
+   "type": "🧠",
+   "params_b": 8.92,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "latam-gpt/Llama-3.1-70B-LatamGPT-SFT-1.0 (val)",
+   "score": 2.58,
+   "rank": "12",
+   "type": "📝",
+   "params_b": 70.55,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "openai/gpt-oss-20b#high",
+   "score": 2.58,
+   "rank": "12",
+   "type": "🤔",
+   "params_b": 20.91,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "danish-foundation-models/DFM-Mimir-v1.5 (val)",
+   "score": 2.59,
+   "rank": "12",
+   "type": "📝",
+   "params_b": 1.79,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "openai/gpt-oss-20b#low",
+   "score": 2.59,
+   "rank": "12",
+   "type": "🤔",
+   "params_b": 20.91,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "mistralai/Ministral-3-8B-Reasoning-2512",
+   "score": 2.59,
+   "rank": "12",
+   "type": "📝",
+   "params_b": 8.92,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "google/gemma-3-12b-it",
+   "score": 2.6,
+   "rank": "12",
+   "type": "📝",
+   "params_b": 12.19,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "gemini/gemini-2.5-flash-lite#no-thinking (zero-shot, val)",
+   "score": 2.66,
+   "rank": "12",
+   "type": "📝",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "speakleash/Bielik-11B-v3.0-Instruct (val)",
+   "score": 2.66,
+   "rank": "12",
+   "type": "📝",
+   "params_b": 11.17,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "speakleash/Bielik-Minitron-7B-v3.0-Instruct (val)",
+   "score": 2.68,
+   "rank": "13",
+   "type": "📝",
+   "params_b": 7.48,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "google/gemma-4-E4B-it (val)",
+   "score": 2.69,
+   "rank": "13",
+   "type": "📝",
+   "params_b": 8.0,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "LGAI-EXAONE/EXAONE-4.0-32B (val)",
+   "score": 2.7,
+   "rank": "13",
+   "type": "📝",
+   "params_b": 32.0,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "openeurollm/prelude-base (val)",
+   "score": 2.71,
+   "rank": "13",
+   "type": "🧠",
+   "params_b": 9.09,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "allenai/Olmo-3.1-32B-Instruct-SFT",
+   "score": 2.71,
+   "rank": "13",
+   "type": "📝",
+   "params_b": 32.23,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "allenai/Olmo-3.1-32B-Instruct-DPO",
+   "score": 2.72,
+   "rank": "13",
+   "type": "📝",
+   "params_b": 32.23,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "Qwen/Qwen3-8B#no-thinking",
+   "score": 2.74,
+   "rank": "13",
+   "type": "📝",
+   "params_b": 8.19,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "deepcogito/cogito-v1-preview-llama-8B",
+   "score": 2.76,
+   "rank": "13",
+   "type": "📝",
+   "params_b": 8.03,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "google/gemma-4-31B (val)",
+   "score": 2.76,
+   "rank": "13",
+   "type": "🧠",
+   "params_b": 31.27,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "domyn/Domyn-Small-v1.0 (val)",
+   "score": 2.76,
+   "rank": "13",
+   "type": "📝",
+   "params_b": 9.82,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "mii-llm/nesso-4B",
+   "score": 2.77,
+   "rank": "13",
+   "type": "📝",
+   "params_b": 4.02,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "NbAiLab/borealis2-e4b-preview (val)",
+   "score": 2.78,
+   "rank": "13",
+   "type": "📝",
+   "params_b": 8.0,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "speakleash/Bielik-11B-v2.3-Instruct",
+   "score": 2.78,
+   "rank": "13",
+   "type": "📝",
+   "params_b": 11.17,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "danish-foundation-models/DFM-Mimir-v1.5 (zero-shot, val)",
+   "score": 2.79,
+   "rank": "14",
+   "type": "📝",
+   "params_b": 1.79,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "gemini/gemini-3-flash-preview#no-thinking (zero-shot, val)",
+   "score": 2.8,
+   "rank": "14",
+   "type": "📝",
+   "params_b": null,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "allenai/Olmo-3.1-32B-Instruct",
+   "score": 2.8,
+   "rank": "14",
+   "type": "📝",
+   "params_b": 32.23,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "speakleash/Bielik-One-11B-v3.1-r1@75a2d83890e3c68bf7fac2fe5bbe2bff6372036c (zero-shot)",
+   "score": 2.81,
+   "rank": "14",
+   "type": "🎯",
+   "params_b": 11.17,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "mistralai/Ministral-3-14B-Instruct-2512 (zero-shot, val)",
+   "score": 2.81,
+   "rank": "14",
+   "type": "📝",
+   "params_b": 13.95,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "swiss-ai/Apertus-v1.5-70B (zero-shot, val)",
+   "score": 2.82,
+   "rank": "14",
+   "type": "📝",
+   "params_b": 72.01,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "openeurollm/prelude-long (val)",
+   "score": 2.84,
+   "rank": "14",
+   "type": "🧠",
+   "params_b": 9.09,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-Base-BF16 (val)",
+   "score": 2.84,
+   "rank": "14",
+   "type": "🧠",
+   "params_b": 31.58,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "Qwen/Qwen3-4B#no-thinking",
+   "score": 2.85,
+   "rank": "14",
+   "type": "📝",
+   "params_b": 4.02,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "speakleash/Bielik-One-4B-r1@567d29b0f15df28794acf0f6187f9216860d4551 (zero-shot)",
+   "score": 2.87,
+   "rank": "14",
+   "type": "🎯",
+   "params_b": 4.66,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "speakleash/Bielik-11B-v3.1-Instruct (val)",
+   "score": 2.89,
+   "rank": "15",
+   "type": "📝",
+   "params_b": 11.17,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "mistralai/Ministral-3-3B-Instruct-2512 (val)",
+   "score": 2.93,
+   "rank": "15",
+   "type": "📝",
+   "params_b": 3.85,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "amalia-llm/AMALIA-9B-0626-DPO (val)",
+   "score": 2.95,
+   "rank": "15",
+   "type": "📝",
+   "params_b": 9.15,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "meta-llama/Llama-3.1-8B-Instruct",
+   "score": 2.95,
+   "rank": "15",
+   "type": "📝",
+   "params_b": 8.03,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "allenai/Llama-3.1-Tulu-3-8B-SFT",
+   "score": 2.96,
+   "rank": "15",
+   "type": "📝",
+   "params_b": 8.03,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "amalia-llm/AMALIA-9B-0626-SFT (val)",
+   "score": 3.0,
+   "rank": "15",
+   "type": "📝",
+   "params_b": 9.15,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "OpenLLM-France/Luciole-23B-Instruct-1.1 (val)",
+   "score": 3.01,
+   "rank": "16",
+   "type": "📝",
+   "params_b": 23.22,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "danish-foundation-models/DFM-Mimir (val)",
+   "score": 3.01,
+   "rank": "16",
+   "type": "📝",
+   "params_b": 1.79,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "google/gemma-4-12B (val)",
+   "score": 3.01,
+   "rank": "16",
+   "type": "🧠",
+   "params_b": 11.96,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
+   "score": 3.02,
+   "rank": "16",
+   "type": "🤔",
+   "params_b": 3.97,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "utter-project/EuroLLM-9B-Instruct-2512 (val)",
+   "score": 3.02,
+   "rank": "16",
+   "type": "📝",
+   "params_b": 9.15,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "google/gemma-4-E2B-it@4adf15748de9e1a0097b6274cee9c15836c41c37 (val)",
+   "score": 3.03,
+   "rank": "16",
+   "type": "📝",
+   "params_b": 5.12,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "google/gemma-4-26B-A4B (val)",
+   "score": 3.03,
+   "rank": "16",
+   "type": "🧠",
+   "params_b": 25.81,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "NbAiLab/borealis2-e4b-preview (zero-shot, val)",
+   "score": 3.04,
+   "rank": "16",
+   "type": "📝",
+   "params_b": 8.0,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "amalia-llm/AMALIA-9B-0626-DPO (zero-shot, val)",
+   "score": 3.05,
+   "rank": "16",
+   "type": "📝",
+   "params_b": 9.15,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "google/gemma-3-4b-it",
+   "score": 3.05,
+   "rank": "16",
+   "type": "📝",
+   "params_b": 4.3,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "utter-project/EuroLLM-9B-Instruct",
+   "score": 3.05,
+   "rank": "16",
+   "type": "📝",
+   "params_b": 9.15,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "mistralai/Ministral-3-3B-Reasoning-2512",
+   "score": 3.08,
+   "rank": "16",
+   "type": "📝",
+   "params_b": 3.85,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "meta-llama/Llama-3.1-8B",
+   "score": 3.09,
+   "rank": "16",
+   "type": "🧠",
+   "params_b": 8.03,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "openai/gpt-5.4-nano-2026-03-17#none (zero-shot, val)",
+   "score": 3.09,
+   "rank": "16",
+   "type": "🤔",
+   "params_b": null,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "Qwen/Qwen3.5-2B (val)",
+   "score": 3.09,
+   "rank": "16",
+   "type": "📝",
+   "params_b": 2.27,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "swiss-ai/Apertus-v1.5-8B (val)",
+   "score": 3.09,
+   "rank": "16",
+   "type": "📝",
+   "params_b": 8.9,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "utter-project/EuroLLM-9B",
+   "score": 3.1,
+   "rank": "16",
+   "type": "🧠",
+   "params_b": 9.15,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "CohereLabs/aya-expanse-8b (val)",
+   "score": 3.11,
+   "rank": "16",
+   "type": "📝",
+   "params_b": 8.03,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "intfloat/multilingual-e5-large",
+   "score": 3.12,
+   "rank": "16",
+   "type": "🔍",
+   "params_b": 0.56,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "Qwen/Qwen3-1.7B#no-thinking",
+   "score": 3.13,
+   "rank": "16",
+   "type": "📝",
+   "params_b": 2.03,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "utter-project/EuroLLM-22B-2512",
+   "score": 3.13,
+   "rank": "16",
+   "type": "🧠",
+   "params_b": 22.64,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "LiquidAI/LFM2.5-8B-A1B-Base (val)",
+   "score": 3.19,
+   "rank": "17",
+   "type": "📝",
+   "params_b": 8.47,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "NbAiLab/borealis2-e2b-preview (val)",
+   "score": 3.19,
+   "rank": "17",
+   "type": "📝",
+   "params_b": 5.12,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "HuggingFaceTB/SmolLM3-3B#no-thinking",
+   "score": 3.2,
+   "rank": "17",
+   "type": "📝",
+   "params_b": 3.08,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "nvidia/NVIDIA-Nemotron-3-Nano-4B-FP8 (val)",
+   "score": 3.2,
+   "rank": "17",
+   "type": "🤔",
+   "params_b": 2.68,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "amalia-llm/AMALIA-9B-0626-SFT (zero-shot, val)",
+   "score": 3.23,
+   "rank": "17",
+   "type": "📝",
+   "params_b": 9.15,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "google/gemma-3-4b-pt",
+   "score": 3.23,
+   "rank": "17",
+   "type": "🧠",
+   "params_b": 4.3,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "deepcogito/cogito-v1-preview-llama-3B",
+   "score": 3.25,
+   "rank": "17",
+   "type": "📝",
+   "params_b": 3.61,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "danish-foundation-models/DFM-Mimir (zero-shot, val)",
+   "score": 3.26,
+   "rank": "17",
+   "type": "📝",
+   "params_b": 1.79,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "allenai/Olmo-3-1125-32B",
+   "score": 3.28,
+   "rank": "17",
+   "type": "🧠",
+   "params_b": 32.23,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "swiss-ai/Apertus-v1.5-8B (zero-shot, val)",
+   "score": 3.28,
+   "rank": "17",
+   "type": "📝",
+   "params_b": 8.9,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "HuggingFaceTB/SmolLM3-3B-Base",
+   "score": 3.29,
+   "rank": "17",
+   "type": "🧠",
+   "params_b": 3.08,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "meta-llama/Llama-3.2-3B-Instruct",
+   "score": 3.33,
+   "rank": "18",
+   "type": "📝",
+   "params_b": 3.21,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "JetBrains/Mellum2-12B-A2.5B-Instruct (val)",
+   "score": 3.33,
+   "rank": "18",
+   "type": "📝",
+   "params_b": 12.15,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "JetBrains/Mellum2-12B-A2.5B-Instruct-SFT (val)",
+   "score": 3.33,
+   "rank": "18",
+   "type": "📝",
+   "params_b": 12.15,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "danish-foundation-models/DFM-Mimir-v1.8-Mini (zero-shot, val)",
+   "score": 3.33,
+   "rank": "18",
+   "type": "📝",
+   "params_b": 0.7,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "allenai/Olmo-3-1025-7B",
+   "score": 3.33,
+   "rank": "18",
+   "type": "🧠",
+   "params_b": 7.3,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "NbAiLab/borealis2-e2b-preview (zero-shot, val)",
+   "score": 3.35,
+   "rank": "18",
+   "type": "📝",
+   "params_b": 5.12,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "Qwen/Qwen3.5-9B-Base (val)",
+   "score": 3.36,
+   "rank": "18",
+   "type": "🧠",
+   "params_b": 9.65,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "swiss-ai/Apertus-v1.1-4B (val)",
+   "score": 3.36,
+   "rank": "18",
+   "type": "🧠",
+   "params_b": 3.83,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "AI-Sweden-Models/Llama-3-8B-instruct (val)",
+   "score": 3.36,
+   "rank": "18",
+   "type": "📝",
+   "params_b": 8.03,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "allenai/Olmo-3-7B-Instruct",
+   "score": 3.37,
+   "rank": "18",
+   "type": "📝",
+   "params_b": 7.3,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "occiglot/occiglot-7b-eu5-instruct",
+   "score": 3.37,
+   "rank": "18",
+   "type": "📝",
+   "params_b": 7.24,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "OpenLLM-France/Luciole-8B-Instruct-1.1 (val)",
+   "score": 3.4,
+   "rank": "18",
+   "type": "📝",
+   "params_b": 8.08,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "allenai/Olmo-3-7B-Instruct-DPO",
+   "score": 3.4,
+   "rank": "18",
+   "type": "📝",
+   "params_b": 7.3,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "mistralai/Ministral-3-3B-Instruct-2512 (zero-shot, val)",
+   "score": 3.41,
+   "rank": "18",
+   "type": "📝",
+   "params_b": 3.85,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-FP8 (val)",
+   "score": 3.41,
+   "rank": "18",
+   "type": "🤔",
+   "params_b": 30.49,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "swiss-ai/Apertus-v1.1-4B-Instruct (val)",
+   "score": 3.42,
+   "rank": "18",
+   "type": "📝",
+   "params_b": 3.83,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "occiglot/occiglot-7b-eu5",
+   "score": 3.44,
+   "rank": "18",
+   "type": "🧠",
+   "params_b": 7.24,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "JetBrains/Mellum2-12B-A2.5B-Thinking-SFT (val)",
+   "score": 3.47,
+   "rank": "18",
+   "type": "🤔",
+   "params_b": 12.15,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "speakleash/Bielik-1.5B-v3.0-Instruct",
+   "score": 3.49,
+   "rank": "19",
+   "type": "📝",
+   "params_b": 1.6,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "allenai/Olmo-3-7B-Instruct-SFT",
+   "score": 3.51,
+   "rank": "19",
+   "type": "📝",
+   "params_b": 7.3,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "syvai/claes-v1 (zero-shot)",
+   "score": 3.51,
+   "rank": "19",
+   "type": "🎯",
+   "params_b": 1.11,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "JetBrains/Mellum2-12B-A2.5B-Thinking (val)",
+   "score": 3.55,
+   "rank": "19",
+   "type": "🤔",
+   "params_b": 12.15,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "OmniJev/OneJev1.6-0.8B (zero-shot)",
+   "score": 3.59,
+   "rank": "20",
+   "type": "🎯",
+   "params_b": 0.85,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "JetBrains/Mellum2-12B-A2.5B-Base (val)",
+   "score": 3.59,
+   "rank": "20",
+   "type": "🧠",
+   "params_b": 12.15,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "BSC-LT/salamandra-7b-instruct",
+   "score": 3.6,
+   "rank": "20",
+   "type": "📝",
+   "params_b": 7.77,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "danish-foundation-models/DFM-Mimir-v1.8-Mini (val)",
+   "score": 3.61,
+   "rank": "20",
+   "type": "📝",
+   "params_b": 0.7,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "Qwen/Qwen3.5-0.8B (val)",
+   "score": 3.62,
+   "rank": "20",
+   "type": "📝",
+   "params_b": 0.87,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "google/gemma-3-1b-it",
+   "score": 3.65,
+   "rank": "20",
+   "type": "📝",
+   "params_b": 1.0,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "distilbert/distilbert-base-multilingual-cased",
+   "score": 3.69,
+   "rank": "20",
+   "type": "🔍",
+   "params_b": 0.14,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "openeurollm/oellm-9b-128k-theta32m-v3 (val)",
+   "score": 3.7,
+   "rank": "20",
+   "type": "🧠",
+   "params_b": null,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "yulan-team/YuLan-Mini-Instruct",
+   "score": 3.71,
+   "rank": "20",
+   "type": "📝",
+   "params_b": 2.42,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "LiquidAI/LFM2-1.2B",
+   "score": 3.73,
+   "rank": "20",
+   "type": "📝",
+   "params_b": 1.17,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "OpenLLM-France/Luciole-23B-Base (val)",
+   "score": 3.75,
+   "rank": "21",
+   "type": "🧠",
+   "params_b": 23.22,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "Qwen/Qwen3-0.6B#no-thinking",
+   "score": 3.78,
+   "rank": "21",
+   "type": "📝",
+   "params_b": 0.75,
+   "commercial": true,
+   "open": false
+  },
+  {
+   "name": "CohereLabs/aya-23-8B (val)",
+   "score": 3.79,
+   "rank": "21",
+   "type": "📝",
+   "params_b": 8.03,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "AI-Sweden-Models/Llama-3-8B-instruct (zero-shot, val)",
+   "score": 3.8,
+   "rank": "21",
+   "type": "📝",
+   "params_b": 8.03,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "Qwen/Qwen3.5-4B-Base (val)",
+   "score": 3.82,
+   "rank": "21",
+   "type": "🧠",
+   "params_b": 4.66,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "google/gemma-4-E4B (val)",
+   "score": 3.84,
+   "rank": "21",
+   "type": "🧠",
+   "params_b": 8.0,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "TrustLLMeu/trustllm-v2-8b-sft-8k@2aadff8653393e41abf583222164e279461a619f (zero-shot)",
+   "score": 3.88,
+   "rank": "21",
+   "type": "📝",
+   "params_b": 7.19,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "TrustLLMeu/trustllm-v2-8b-sft-mixb2-exp@f33c260efa853437a55d780ce5b910944b1395f6",
+   "score": 3.89,
+   "rank": "22",
+   "type": "📝",
+   "params_b": 7.19,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "TrustLLMeu/trustllm-v2-8b-sft@f442f651172c1a97143738fc30c3a6342d1e8660",
+   "score": 3.89,
+   "rank": "22",
+   "type": "📝",
+   "params_b": 7.19,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "swiss-ai/Apertus-v1.1-0.5B-Instruct (val)",
+   "score": 3.91,
+   "rank": "22",
+   "type": "📝",
+   "params_b": 0.57,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "utter-project/EuroLLM-1.7B-Instruct (val)",
+   "score": 3.91,
+   "rank": "22",
+   "type": "📝",
+   "params_b": 1.66,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "swiss-ai/Apertus-v1.1-1.5B (val)",
+   "score": 3.93,
+   "rank": "22",
+   "type": "🧠",
+   "params_b": 1.51,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "TrustLLMeu/trustllm-v2-8b@d8cc924fa550fbf9474f5251e8e2f92d1c1bf894",
+   "score": 3.94,
+   "rank": "22",
+   "type": "🧠",
+   "params_b": 7.19,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "openGPT-X/Teuken-7B-instruct-v0.6 (val)",
+   "score": 3.94,
+   "rank": "22",
+   "type": "📝",
+   "params_b": 7.45,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "TrustLLMeu/trustllm-v2-8b-midtrain@3c7af30bc43bb3c8607e0fab6e7f2a23dd64af49",
+   "score": 3.95,
+   "rank": "22",
+   "type": "🧠",
+   "params_b": 7.19,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "TrustLLMeu/trustllm-v2-8b-sft@f442f651172c1a97143738fc30c3a6342d1e8660 (zero-shot)",
+   "score": 3.95,
+   "rank": "22",
+   "type": "📝",
+   "params_b": 7.19,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "TildeAI/TildeOpen-30b (val)",
+   "score": 3.96,
+   "rank": "22",
+   "type": "🧠",
+   "params_b": 30.68,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "TrustLLMeu/trustllm-v2-8b-sft-8k@2aadff8653393e41abf583222164e279461a619f",
+   "score": 3.98,
+   "rank": "22",
+   "type": "📝",
+   "params_b": 7.19,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "google/gemma-3-1b-pt",
+   "score": 3.99,
+   "rank": "22",
+   "type": "🧠",
+   "params_b": 1.0,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "TrustLLMeu/trustllm-v2-8b-sft-mixb2-exp@f33c260efa853437a55d780ce5b910944b1395f6 (zero-shot)",
+   "score": 3.99,
+   "rank": "22",
+   "type": "📝",
+   "params_b": 7.19,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "flwrlabs/Lizzy-7B (val)",
+   "score": 3.99,
+   "rank": "23",
+   "type": "📝",
+   "params_b": 7.3,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "LiquidAI/LFM2-350M",
+   "score": 4.0,
+   "rank": "23",
+   "type": "📝",
+   "params_b": 0.35,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "jaredpalmer/kev-0.5b (zero-shot)",
+   "score": 4.01,
+   "rank": "23",
+   "type": "🎯",
+   "params_b": 0.49,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "inclusionAI/Ling-mini-2.0 (val)",
+   "score": 4.02,
+   "rank": "23",
+   "type": "📝",
+   "params_b": 16.26,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "LiquidAI/LFM2.5-8B-A1B (val)",
+   "score": 4.03,
+   "rank": "23",
+   "type": "🤔",
+   "params_b": 8.47,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "fastino/GLiNER2.5-Decide (zero-shot)",
+   "score": 4.03,
+   "rank": "23",
+   "type": "🎯",
+   "params_b": 0.49,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "OpenLLM-France/Luciole-8B-Base (val)",
+   "score": 4.03,
+   "rank": "23",
+   "type": "🧠",
+   "params_b": 8.08,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "OpenLLM-France/Luciole-1B-Instruct-1.1 (val)",
+   "score": 4.04,
+   "rank": "23",
+   "type": "📝",
+   "params_b": 1.32,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "PleIAs/Pleias-1.2b-Preview",
+   "score": 4.05,
+   "rank": "23",
+   "type": "🧠",
+   "params_b": 1.2,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "swiss-ai/Apertus-v1.1-1.5B-Instruct (val)",
+   "score": 4.07,
+   "rank": "23",
+   "type": "📝",
+   "params_b": 1.51,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "swiss-ai/Apertus-v1.1-0.5B (val)",
+   "score": 4.08,
+   "rank": "23",
+   "type": "🧠",
+   "params_b": 0.44,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "syvai/claes-preview (zero-shot)",
+   "score": 4.08,
+   "rank": "23",
+   "type": "🎯",
+   "params_b": 0.32,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "convaiinnovations/laya-multilingual (zero-shot)",
+   "score": 4.09,
+   "rank": "24",
+   "type": "🎯",
+   "params_b": 0.32,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "meta-llama/Llama-3.2-1B",
+   "score": 4.1,
+   "rank": "24",
+   "type": "🧠",
+   "params_b": 1.24,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "JetBrains/Mellum2-12B-A2.5B-Base-Pretrain (val)",
+   "score": 4.12,
+   "rank": "24",
+   "type": "📝",
+   "params_b": 12.15,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "google/gemma-3-270m",
+   "score": 4.13,
+   "rank": "24",
+   "type": "🧠",
+   "params_b": 0.27,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "google/gemma-3-270m-it",
+   "score": 4.13,
+   "rank": "24",
+   "type": "📝",
+   "params_b": 0.27,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "tiiuae/Falcon-H1-Tiny-Multilingual-100M-Base",
+   "score": 4.13,
+   "rank": "24",
+   "type": "🧠",
+   "params_b": 0.11,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "PleIAs/Pleias-350m-Preview",
+   "score": 4.18,
+   "rank": "25",
+   "type": "🧠",
+   "params_b": 0.35,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "meta-llama/Llama-3.2-1B-Instruct",
+   "score": 4.2,
+   "rank": "25",
+   "type": "📝",
+   "params_b": 1.24,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "google/gemma-4-E2B (val)",
+   "score": 4.22,
+   "rank": "25",
+   "type": "🧠",
+   "params_b": 5.12,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "LiquidAI/LFM2-700M",
+   "score": 4.25,
+   "rank": "25",
+   "type": "📝",
+   "params_b": 0.74,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "Qwen/Qwen3.5-2B-Base (val)",
+   "score": 4.25,
+   "rank": "25",
+   "type": "🧠",
+   "params_b": 2.27,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "Qwen/Qwen3.5-0.8B-Base (val)",
+   "score": 4.26,
+   "rank": "25",
+   "type": "🧠",
+   "params_b": 0.87,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "BSC-LT/salamandra-7b",
+   "score": 4.28,
+   "rank": "25",
+   "type": "🧠",
+   "params_b": 7.77,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "inclusionAI/Ling-mini-base-2.0 (val)",
+   "score": 4.29,
+   "rank": "25",
+   "type": "📝",
+   "params_b": 17.08,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "convaiinnovations/laya (zero-shot)",
+   "score": 4.3,
+   "rank": "25",
+   "type": "🎯",
+   "params_b": 0.42,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "HuggingFaceTB/SmolLM2-360M",
+   "score": 4.3,
+   "rank": "26",
+   "type": "🧠",
+   "params_b": 0.36,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "openbmb/MiniCPM5-1B (val)",
+   "score": 4.35,
+   "rank": "26",
+   "type": "🤔",
+   "params_b": 1.08,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "HuggingFaceTB/SmolLM2-135M-Instruct",
+   "score": 4.37,
+   "rank": "26",
+   "type": "📝",
+   "params_b": 0.13,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "OpenLLM-France/Luciole-1B-Base (val)",
+   "score": 4.38,
+   "rank": "26",
+   "type": "🧠",
+   "params_b": 1.32,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "tiiuae/Falcon-H1-Tiny-Multilingual-100M-Instruct",
+   "score": 4.38,
+   "rank": "26",
+   "type": "📝",
+   "params_b": 0.11,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "utter-project/EuroMoE-2.6B-A0.6B-Instruct-Preview",
+   "score": 4.39,
+   "rank": "26",
+   "type": "📝",
+   "params_b": 2.61,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "HuggingFaceTB/SmolLM2-360M-Instruct",
+   "score": 4.41,
+   "rank": "26",
+   "type": "📝",
+   "params_b": 0.36,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "AIDC-AI/Marco-Mini-Global-Base (val)",
+   "score": 4.42,
+   "rank": "27",
+   "type": "📝",
+   "params_b": 17.41,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "HuggingFaceTB/SmolLM2-135M",
+   "score": 4.42,
+   "rank": "27",
+   "type": "🧠",
+   "params_b": 0.13,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "PleIAs/Monad",
+   "score": 4.47,
+   "rank": "27",
+   "type": "🧠",
+   "params_b": 0.06,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "openGPT-X/Teuken-7B-base-v0.6 (val)",
+   "score": 4.47,
+   "rank": "27",
+   "type": "🧠",
+   "params_b": 7.45,
+   "commercial": false,
+   "open": true
+  },
+  {
+   "name": "PleIAs/Baguettotron@refs/pr/6#no-thinking",
+   "score": 4.48,
+   "rank": "27",
+   "type": "📝",
+   "params_b": 0.32,
+   "commercial": true,
+   "open": true
+  },
+  {
+   "name": "Muse-research/Muse-3B (val)",
+   "score": 4.6,
+   "rank": "28",
+   "type": "📝",
+   "params_b": 2.97,
+   "commercial": true,
+   "open": true
+  }
+ ]
+}

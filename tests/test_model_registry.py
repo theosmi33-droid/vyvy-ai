@@ -1,0 +1,81 @@
+"""Vyvy Model Registry: roles, promotion only with an independent acceptance, rollback, no model name in the core."""
+
+import copy
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from vyvy_core import model_pack, model_registry as mr  # noqa: E402
+
+REG = mr.load()
+PACKS = model_pack.load()
+
+
+def test_the_registry_of_the_repository_is_valid_and_has_no_stable_entry_before_the_acceptance():
+    assert mr.validate(REG, PACKS) == []
+    for cls in REG["classes"]:
+        a = mr.active(REG, cls)
+        assert a["role"] == "fallback" and a["accepted"] is False and a["pack"] == "qwen3.5-4b"  # the reference runs, said unaccepted
+
+
+def test_a_stable_entry_needs_an_independent_acceptance_and_the_old_stable_becomes_the_fallback():
+    with pytest.raises(ValueError, match="unabhängigen Abnahme"):
+        mr.promote(REG, "professional-8gb", "candidate", "stable")
+    r1 = mr.promote(REG, "professional-8gb", "candidate", "stable", acceptance="ABN-001", evidence="Bericht des Auditors")
+    roles = r1["classes"]["professional-8gb"]
+    assert roles["stable"]["pack"] == "gemma-4-e2b-qat" and roles["stable"]["acceptance"] == "ABN-001" and roles["candidate"] is None
+    assert any(a["pack"] == "qwen3.5-4b" and "Rückfall ersetzt" in a["reason"] for a in roles["archived"]) and r1["version"] == REG["version"] + 1 and r1["history"][-1]["acceptance"] == "ABN-001"
+    assert REG["classes"]["professional-8gb"]["stable"] is None  # the original is untouched
+    r2 = mr.promote(r1, "professional-8gb", "challenger", "stable", acceptance="ABN-002")
+    r2roles = r2["classes"]["professional-8gb"]
+    assert r2roles["stable"]["pack"] == "gemma-4-e4b-qat" and r2roles["fallback"]["pack"] == "gemma-4-e2b-qat" and r2roles["fallback"]["acceptance"] == "ABN-001" and [c["pack"] for c in r2roles["challenger"]] == ["qwen3.5-9b"]
+
+
+def test_rollback_restores_the_accepted_fallback_and_refuses_an_unaccepted_one():
+    r2 = mr.promote(mr.promote(REG, "professional-8gb", "candidate", "stable", acceptance="ABN-001"), "professional-8gb", "challenger", "stable", acceptance="ABN-002")
+    back = mr.rollback(r2, "professional-8gb", reason="Qualitätswächter im Betrieb")
+    roles = back["classes"]["professional-8gb"]
+    assert roles["stable"]["pack"] == "gemma-4-e2b-qat" and roles["stable"]["acceptance"] == "ABN-001" and roles["fallback"] is None and any("zurückgenommen" in a["reason"] for a in roles["archived"])
+    with pytest.raises(ValueError, match="kein STABLE"):
+        mr.rollback(REG, "edge-4gb", reason="x")
+    first = mr.promote(REG, "professional-8gb", "candidate", "stable", acceptance="ABN-001")
+    with pytest.raises(ValueError, match="keine eigene Abnahme"):
+        mr.rollback(first, "professional-8gb", reason="x")  # the reference was never accepted on its own
+
+
+def test_validation_names_a_missing_package_a_double_role_and_an_unpinned_fallback():
+    bad = copy.deepcopy(REG)
+    bad["classes"]["edge-4gb"]["challenger"] = [{"pack": "gibt-es-nicht", "profile": "edge-4gb"}, {"pack": "qwen3.5-4b", "profile": "edge-4gb"}]
+    msgs = " ".join(mr.validate(bad, PACKS))
+    assert "gibt-es-nicht" in msgs and "in zwei Rollen" in msgs
+    unpinned = copy.deepcopy(REG)
+    unpinned["classes"]["edge-4gb"]["fallback"] = {"pack": "granite-3.1-3b-a800m", "profile": "edge-4gb"}
+    assert "nicht vollständig festgelegt" in " ".join(mr.validate(unpinned, PACKS))
+    nostable = copy.deepcopy(REG)
+    nostable["classes"]["edge-4gb"]["stable"] = {"pack": "qwen3.5-4b", "profile": "edge-4gb"}
+    assert "ohne Kennung der unabhängigen Abnahme" in " ".join(mr.validate(nostable, PACKS))
+
+
+def test_the_core_names_no_model_family_only_packs_adapters_and_notes_do():
+    allowed = {"model_pack.py", "llm.py", "model_registry.py", "backends.py", "runtime_manager.py"}  # backends and runtime manager mention families only in notes of parked engines
+    for f in (ROOT / "vyvy_core").glob("*.py"):
+        if f.name in allowed:
+            continue
+        code = [line for line in f.read_text(encoding="utf-8").splitlines() if not line.strip().startswith(("#", '"""')) and re.search(r"(?i)\b(gemma|nemotron|qwen|granite|bonsai|minicpm)\b", line)]
+        code = [c for c in code if not re.search(r"(?i)(note|status|Candidate\()", c) and "\"\"\"" not in c]
+        assert code == [] or f.name in {"cases.py", "cases_human.py", "cases_dach.py", "cases_isolation.py", "external_cases.py"}, (f.name, code[:2])
+
+
+def test_every_package_has_a_capability_profile_without_a_model_name_in_the_contract():
+    for pid, pk in PACKS.items():
+        for prof in pk.files:
+            c = model_pack.capabilities(pk, prof)
+            assert c["structured_output"] == "json_schema" and c["memory_limit_mb"] in (4000, 8000) and "--slot-save-path slots" in c["server_flags"], (pid, prof)
+    assert model_pack.capabilities(PACKS["nemotron-3.5-bolt-e2b"], "professional-8gb")["thinking_control"] == "reasoning-budget 0"
+    assert model_pack.class_of("edge-4gb-q8_0") == "edge-4gb"
+    with pytest.raises(ValueError):
+        model_pack.class_of("tiny-1gb")

@@ -1,0 +1,98 @@
+{
+ "schema": 1,
+ "version": 1,
+ "note": "Vyvy Model Registry (Entscheid 09.12.2026): welche Modellpakete in welcher Rolle stehen, getrennt für Edge und Professional. Rollen: STABLE = unabhängig abgenommene Produktionsversion (leer, bis die Abnahme des Qualitätsauditors vorliegt: eine Freigabe aus Entwicklungsdaten gibt es nicht), CANDIDATE = aktuelles Entwicklungsmodell, CHALLENGER = neuer, automatisch vorqualifizierter Kandidat, FALLBACK = letzte kompatible, geprüfte Rückfallversion, ARCHIVED = dokumentierte frühere Modelle. Der Kern kennt nur Rollen, nie einen Modellnamen; Gemma 4 ist heute Entwicklungsbasis, keine Voraussetzung. Die Registry ist eine Datei im Repository und im Modellpaket des Kunden, keine zusätzliche Infrastruktur.",
+ "classes": {
+  "edge-4gb": {
+   "stable": null,
+   "candidate": {
+    "pack": "gemma-4-e2b-qat",
+    "profile": "edge-4gb",
+    "blocked": "Gesamtspeicher 4690 MB gemessen, Grenze 4000 MB: eigene Quantisierung der Per-Layer-Einbettungen aus dem unquantisierten QAT-Prüfpunkt offen"
+   },
+   "challenger": [],
+   "fallback": {
+    "pack": "qwen3.5-4b",
+    "profile": "edge-4gb"
+   },
+   "archived": [
+    {
+     "pack": "ternary-bonsai-2-4b",
+     "profile": "edge-4gb",
+     "reason": "Qualität im Alltag 89 %, Zeiten wie die Referenz; nur Speichervorteil (2180 gegen 3620 MB); als Speicheroption dokumentiert, Wiederaufnahme nur mit neuer technischer Hypothese"
+    },
+    {
+     "pack": "ternary-bonsai-2-9b",
+     "profile": "edge-4gb",
+     "reason": "halbes Tempo, kein Qualitätsgewinn"
+    },
+    {
+     "pack": "ternary-bonsai-2-2b",
+     "profile": "edge-4gb",
+     "reason": "Deutsch 3/12, Kalender 0/7"
+    },
+    {
+     "pack": "minicpm5-2b",
+     "profile": "edge-4gb-q8_0",
+     "reason": "human 82 %, clean 27/30"
+    },
+    {
+     "pack": "granite-4.2-3b",
+     "profile": "edge-4gb",
+     "reason": "human 95 %, Gesamtspeicher 4400 MB über 4 GB, kaum schneller"
+    },
+    {
+     "pack": "granite-3.1-3b-a800m",
+     "profile": "edge-4gb",
+     "reason": "human 79 %, Deutsch 5/12"
+    }
+   ]
+  },
+  "professional-8gb": {
+   "stable": null,
+   "candidate": {
+    "pack": "gemma-4-e2b-qat",
+    "profile": "professional-8gb"
+   },
+   "challenger": [
+    {
+     "pack": "gemma-4-e4b-qat",
+     "profile": "professional-8gb",
+     "state": "Messung läuft (Lauf 48160929051)"
+    },
+    {
+     "pack": "qwen3.5-9b",
+     "profile": "professional-8gb",
+     "state": "Messung läuft: bester deutscher Wert der Klasse im unabhängigen Maßstab (EuroEval 1,97 gegen 2,31), Zeitziele fraglich (Vorbefüllung 22 t/s)"
+    }
+   ],
+   "fallback": {
+    "pack": "qwen3.5-4b",
+    "profile": "professional-8gb"
+   },
+   "archived": [
+    {
+     "pack": "nemotron-3.5-bolt-e2b",
+     "profile": "professional-8gb",
+     "reason": "human 88 %, Gesamtspeicher 5,3 GB; Qualitätsvorsprung gegenüber der Basis Gemma nicht belegt"
+    },
+    {
+     "pack": "olala-v1.0-mini-7a1b",
+     "profile": "professional-8gb",
+     "reason": "nur 42 % deutsche Antworten, Engine 20/30, 9 GB"
+    },
+    {
+     "pack": "granite-4.0-h-tiny",
+     "profile": "professional-8gb",
+     "reason": "Gesamtspeicher 10,3 GB"
+    },
+    {
+     "pack": "ling-3.0-tiny",
+     "profile": "professional-8gb",
+     "reason": "Gesamtspeicher 9,4 GB, Engine 25/30"
+    }
+   ]
+  }
+ },
+ "history": []
+}

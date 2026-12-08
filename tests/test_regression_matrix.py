@@ -26,7 +26,7 @@ def test_the_runner_reports_passed_and_failed_per_dimension_and_never_runs_a_who
 
     res = rm.run_matrix(runner=runner)
     assert res["Gesprächskorrekturen"] == {"ok": False, "passed": 40, "failed": 2, "files": len(rm.MATRIX["Gesprächskorrekturen"])} and res["Datumsverständnis"]["ok"] and len(res) == 8
-    assert all(len(f) <= 10 and all(x.startswith("tests/") for x in f) for f in seen)  # named files only
+    assert all(len(f) <= 14 and all(x.startswith("tests/") for x in f) for f in seen)  # named files only
     assert list(rm.run_matrix(only="Zweckprüfung", runner=runner)) == ["Zweckprüfung"]
 
 
