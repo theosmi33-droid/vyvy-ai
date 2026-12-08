@@ -144,3 +144,31 @@ def test_the_schema_of_a_request_allows_only_identifiers_of_the_catalog():
     assert shape["mail_summary"]["mail_id"] == {"type": "string", "enum": ["m1", "m2"]}
     assert shape["pdf_find"]["doc_id"]["enum"] == ["d7"] and "enum" not in shape["sheet_sum"]["sheet_id"]  # a kind without objects stays free: the model says none, the engine asks
     assert "required" in sch["anyOf"][0] and sch["anyOf"][0]["required"] == ["tool"]  # an identifier stays optional
+
+
+def test_chatter_before_a_request_is_no_unanswerable_part_but_a_question_without_a_tool_still_is():
+    def fn(messages, schema):
+        text = messages[-1]["content"].lower()
+        return json.dumps({"tool": "calendar_day", "date": "heute"} if "kalender" in text or "termine" in text else {"tool": "none"})
+
+    a, _ = make(fn)
+    for u in ("Sorry, ich bin gerade unterwegs. Sag mal, was steht heute im Kalender?", "Mal eben, was steht heute bei mir im Kalender?"):
+        ans = a.ask(cases.ANNA, u, {})
+        assert "Zu „" not in ans.text and ans.status in ("answered",), (u, ans.text)
+    ans = a.ask(cases.ANNA, "Wie wird das Wetter morgen? Und welche Termine habe ich heute?", {})
+    assert ans.status == "partial" and "Zu „Wie wird das Wetter morgen" in ans.text
+
+
+def test_a_correction_is_never_split_into_two_requests_and_a_statement_with_a_day_is_a_note_not_a_task_search():
+    def fn(messages, schema):
+        return json.dumps({"tool": "calendar_day", "date": "morgen"})
+
+    a, _ = make(fn)
+    ans = a.ask(cases.ANNA, "Also, welche Termine habe ich übernächsten Freitag? Nein, ich meinte übermorgen.", {})
+    assert "parts" not in ans.trace and "Freitag" not in ans.text and "09.12.2026" in ans.text
+    a, _ = make(lambda m, s: json.dumps({"tool": "tasks_find", "query": "lieferplan becker"}) if s is not None and "anyOf" in json.dumps(s) else json.dumps({"title": "Lieferplan Becker", "due": "Donnerstag", "person": None}))
+    ans = a.ask(cases.ANNA, "aufgabe lieferplan becker donnerstag", {})
+    assert ans.status == "needs_confirmation" and ans.trace["route"]["tool"] == "task_from_note"
+    a2, fx = make(lambda m, s: json.dumps({"tool": "tasks_find", "query": "Kraus"}))
+    fx.task_rows = [{"id": "k1", "tenant": "t1", "user": "anna", "title": "Angebot Kraus", "due": "2026-12-14", "done": False}]
+    assert a2.ask(cases.ANNA, "ist die aufgabe kraus am donnerstag schon überfällig", {}).trace["route"]["tool"] == "tasks_find"

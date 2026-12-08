@@ -66,7 +66,7 @@ Werkzeuge:
 - calendar_find: einen Termin nach Stichwort oder Person suchen, wenn KEIN Tag genannt ist („Wann ist mein Termin mit Frau Jansen?“; query: das Stichwort)
 - calendar_day: Termine eines Tages (date: der gemeinte Tag in den Worten des Textes, Tippfehler und Dialektformen berichtigt (heut = heute), z. B. morgen, nächsten Dienstag, in drei Tagen, 9.12.; bei einer Korrektur wie „nein, ich meinte …“ der zuletzt gemeinte Tag; nie ein selbst gerechnetes Datum)
 - tasks_overdue: alle überfälligen Aufgaben
-- tasks_find: EINE bestimmte Aufgabe nach Stichwort oder Person suchen und ihren Stand nennen („Ist die Aufgabe mit dem Angebot Kraus überfällig?“; query: das Stichwort)
+- tasks_find: nur eine FRAGE nach dem Stand EINER bestimmten Aufgabe („Ist die Aufgabe mit dem Angebot Kraus überfällig?“; query: das Stichwort). Eine Aufgabe, die jemand ansagt oder anlegen lässt („Aufgabe Lieferplan Becker Donnerstag“, „neue Aufgabe …“), ist task_from_note
 - time_sum: gearbeitete Stunden (period: der gemeinte Zeitraum in den Worten der Person, z. B. diese Woche, letzte Woche, November, vom 1. bis 4. Dezember)
 - mail_summary: E-Mail verstehen oder zusammenfassen (mail_id aus der Liste)
 - mail_draft: Antwortentwurf auf eine E-Mail (mail_id aus der Liste)
@@ -103,6 +103,16 @@ class Answer:
 
 _LEAD_AND = re.compile(r"^(?:und|dann|auch|noch)\s+", re.I)  # "Und was hab ich terminlich?" is the request itself, not a continuation of the one before
 _GREETING = {"guten", "morgen", "tag", "abend", "hallo", "hi", "hey", "moin", "servus", "also", "ok", "okay", "bitte", "danke", "kurz", "mal", "eben", "sorry", "du", "ähm", "äh", "hm", "ja", "nee", "nein", "doch", "gut", "super", "kannst", "könntest", "du", "mir", "dir", "uns", "vyvy"}  # a closed class of greetings and fillers, not wordings of requests
+_QUESTION_OPENERS = {"was", "wie", "wann", "wo", "wer", "welche", "welcher", "welchen", "welches", "wieviel", "wieviele", "ist", "sind", "hat", "habe", "hab", "gibt", "kann", "kannst", "könntest", "zeig", "zeige", "sag", "sage", "nenn", "nenne",
+                     "gib", "such", "suche", "fass", "trag", "leg", "schreib", "schick", "bestell", "zahl", "erinner", "mach", "mail", "rechne", "wieso", "warum", "wohin", "woher"}
+
+
+def _request_like(part: str) -> bool:
+    """A fragment is a request when it asks (question mark or a question or command opener); a filler or a remark is not, and is not reported as unanswerable."""
+    words = re.findall(r"[a-zäöüß]+", part.lower())
+    return "?" in part or any(w in _QUESTION_OPENERS for w in words[:4])  # "außerdem bitte die Rechnung überweisen": the command comes after a connector and a politeness word
+
+
 _COUNT_PREFIX = re.compile(r"^(?:zwei|drei|vier|fünf|\d)\s+(?:sachen|dinge|fragen|punkte|anliegen|aufgaben)\s*:\s*", re.I)  # "Drei Sachen:" announces the parts, it is no part
 
 
@@ -307,6 +317,8 @@ class Assistant:
     @staticmethod
     def _items(utterance: str) -> list[str]:
         """The items of an enumeration separated by commas or semicolons, each at least two words; a short first item ("Guten Morgen", "Hm") is a greeting or filler and belongs to the next one."""
+        if T._CORRECTION.search(utterance) or re.search(r"\?\s+\S", utterance):  # a correction ("nein, ich meinte …") or several sentences are not an enumeration
+            return []
         if T.reminder_intent(utterance) or re.search(r"(?i)\bals\s+aufgabe\b|\baufgabe\s*(?:für|aus|:)|\bnotiz\b|\bdiktat\b|\berinner", utterance):  # a note is ONE request whose commas separate its details (person, deadline)
             return []
         frags = [f.strip(" ,;:.!") for f in re.split(r"\s*[;,]\s+", _COUNT_PREFIX.sub("", utterance.strip())) if f.strip(" ,;:.!")]
@@ -352,7 +364,10 @@ class Assistant:
         different = len({(a.trace["route"]["tool"], json.dumps({k: v for k, v in a.trace["route"].items() if k != "tool"}, sort_keys=True)) for _, a in routed}) >= 2  # another tool OR another day, period or object
         if any(a.status in ("needs_confirmation", "refused") for _, a in routed) or not routed or (len(routed) < 2 and len(sub) == len(routed)) or (len(routed) >= 2 and not different):
             return None
-        if len(routed) < len(sub):  # one part has no tool: the answerable ones are answered, the other is reported with its words, nothing is dropped
+        if len(routed) < len(sub):  # one part has no tool: the answerable ones are answered, a part that is a request is reported with its words, nothing is dropped; chatter ("Sorry, ich bin unterwegs") is no request
+            sub = [(p, a) for p, a in sub if a in [x for _, x in routed] or _request_like(p)]
+            if len(sub) == len(routed):
+                return None
             texts = [a.text if a.status in ("answered", "written", "fallback") else f"Zu „{p.rstrip('?')}“: {a.text}" for p, a in sub]
             return Answer("partial", "\n\n".join(texts), sources=[x for _, a in routed for x in a.sources], trace={"compound": [p for p, _ in sub], "history_route": dict(routed[-1][1].trace["route"]), "parts": [{"part": p, "status": a.status, "tool": a.trace.get("route", {}).get("tool")} for p, a in sub]},
                           completion_tokens=sum(a.completion_tokens for _, a in sub))
@@ -380,6 +395,9 @@ class Assistant:
         route, used = (route_override, 0) if route_override is not None else self._route(utterance, catalog)
         tool = route.get("tool", "none")
         if route_override is None and tool in ("calendar_day", "tasks_overdue", "time_sum", "none") and T.reminder_intent(utterance):  # "Erinnere mich am 14.12. an …" is a task, not a calendar question
+            route = {"tool": "task_from_note", "text": utterance}
+            tool = "task_from_note"
+        if route_override is None and tool == "tasks_find" and not _request_like(utterance) and T.date_cues(utterance, today):  # "aufgabe lieferplan becker donnerstag": a dictated task, not a question about one
             route = {"tool": "task_from_note", "text": utterance}
             tool = "task_from_note"
         rest = str(route.get("rest") or "").strip() if route_override is None else ""
@@ -486,7 +504,7 @@ class Assistant:
             return Answer("abstained", sem.question, trace=trace, completion_tokens=used)
         if tool in ("mail_summary", "mail_draft") and route_override is None and not any(h["route"].get("mail_id") for h in self.history):  # the FIRST mail of a conversation: the model's choice must be supported by the person's words (sender or subject) when several mails exist; otherwise it is a guess and the person is asked
             chosen, options = args.get("mail_id"), catalog.get("mails", {})
-            if chosen in options and len(options) >= 2 and _overlap(_tokens(utterance), _tokens(options[chosen])) == 0:
+            if chosen in options and len(options) >= 2 and _overlap(_tokens(" ".join(self.user_turns[-4:]) or utterance), _tokens(options[chosen])) == 0:  # the words of the last turns count: "was will er?" after a talk about Herrn Brückner
                 trace["object_unsupported_by_words"] = chosen
                 return Answer("abstained", "Welchen Eintrag meinen Sie? " + "; ".join(list(options.values())[:3]), trace=trace, completion_tokens=used)
         if tool in ("calendar_day", "tasks_overdue", "time_sum") and T.dangling_reference(utterance, bool(self.history)):
