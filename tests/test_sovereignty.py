@@ -292,3 +292,11 @@ def test_every_manifest_in_the_repository_is_complete_and_says_that_the_starting
     broken["runtime"]["commit"] = "HEAD"
     msgs = " ".join(mm.validate(broken))
     assert "ownership_statement" in msgs and "unveränderlicher Commit" in msgs
+
+
+def test_a_run_with_a_moving_runtime_reference_is_refused_before_anything_is_built():
+    moving = model_pack.ModelPack("m", "f", "candidate", "a", 1, 1, "MIT", "r/r", {"edge-4gb": "a.gguf"}, {"repo": "o/r", "commit": "HEAD"})
+    with pytest.raises(ValueError, match="kein unveränderlicher Commit"):
+        mq.plan([{"pack": "m", "profile": "edge-4gb"}], {"m": moving})
+    for pid in ("qwen3.5-4b", "nemotron-3.5-bolt-e2b", "olala-v1.0-mini-7a1b", "minicpm5-2b", "granite-4.2-3b"):
+        assert len(PACKS[pid].runtime["commit"]) == 40, pid

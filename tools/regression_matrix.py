@@ -31,7 +31,7 @@ MATRIX = {
     "Werkzeugwahl": ["tests/test_vyvy_cases.py", "tests/test_vyvy_cases_human.py", "tests/test_vyvy_tool_reliability.py", "tests/test_model_pack.py"],
     "Mandantentrennung": ["tests/test_vyvy_isolation.py", "tests/test_vyvy_core.py", "tests/test_vyvy_partner_data_http.py", "tests/test_host_contract.py", "tests/test_cache_contamination.py"],
     "Zweckprüfung": ["tests/test_vyvy_ai_act.py", "tests/test_vyvy_rag_security.py"],
-    "Vollständigkeit": ["tests/test_reality_lab.py", "tests/test_external_cases.py", "tests/test_external_fixture_robustness.py", "tests/test_vyvy_checklist.py", "tests/test_export_training.py", "tests/test_model_watch.py", "tests/test_vyvy_failure_classes.py", "tests/test_vyvy_upstream_classes.py"],
+    "Vollständigkeit": ["tests/test_reality_lab.py", "tests/test_external_cases.py", "tests/test_external_fixture_robustness.py", "tests/test_vyvy_checklist.py", "tests/test_export_training.py", "tests/test_model_watch.py", "tests/test_vyvy_failure_classes.py", "tests/test_vyvy_upstream_classes.py", "tests/test_sovereignty.py", "tests/test_model_battery.py"],
 }
 REQUEST_PATH = ("vyvy_core/router.py", "vyvy_core/tools.py", "vyvy_core/state.py", "vyvy_core/guard.py", "vyvy_core/semantics.py", "vyvy_core/ai_act.py", "vyvy_core/route_schema.py", "vyvy_core/llm.py",
                 "vyvy_core/auth.py", "vyvy_core/data.py", "vyvy_core/partner_data_http.py", "vyvy_core/verify.py")

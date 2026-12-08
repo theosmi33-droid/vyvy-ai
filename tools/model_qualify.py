@@ -102,6 +102,8 @@ def plan(candidates: list[dict], packs: dict) -> list[dict]:
     for c in candidates:
         p = packs[c["pack"]]
         prof = c["profile"]
+        if not re.fullmatch(r"[0-9a-f]{40}", p.runtime.get("commit", "")):  # owner decision 09.12.2026: no moving reference (HEAD, branch, tag) for any run
+            raise ValueError(f"{c['pack']}: Laufzeit {p.runtime.get('repo')}@{p.runtime.get('commit')!r} ist kein unveränderlicher Commit (40 Hexziffern)")
         if not p.fits_class(prof):
             raise ValueError(f"{c['pack']}: keine offizielle Datei für {prof}")
         row = {"name": f"{c['pack']}-{prof}", "pack": c["pack"], "profile": prof, "repo": p.repo, "file": p.file_for(prof), "runtime_repo": p.runtime["repo"], "runtime_commit": p.runtime["commit"], "revision": p.revision or "-", "flags": p.flags_for(prof)}
