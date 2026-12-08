@@ -1,0 +1,61 @@
+name: Office next
+
+# The office lane of the Heartbeat chain (tools/office_next.py): choose the next permitted evaluation run from research/office_queue.json and dispatch it, with no session open. The claim is written into
+# research/office_queue_state.json and committed BEFORE anything is dispatched (the pattern of the research controller); a run is assigned to its entry by workflow and time; a failed run is retried after a
+# back-off and within a limit of attempts; only allow-listed workflows and inputs matching their patterns are ever dispatched. Started by: the Heartbeat (every 3 hours), the end of an evaluation run, a push
+# that changes the queue, and by hand. It changes no code and approves nothing; what it may start is decided by the queue file on main.
+on:
+  workflow_run:
+    workflows: ["Office competence per quantisation (CPU)", "Model comparison A to D (one machine)", "Quantize Qwen3.5 (own pipeline)"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ["research/office_queue.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write  # research/office_queue_state.json only
+  actions: write   # dispatch the allow-listed workflows
+
+concurrency:
+  group: office-next
+  cancel-in-progress: false
+
+jobs:
+  next:
+    # a run that ended is only a trigger when it was started by hand in THIS repository on main (the same origin rule as the evaluation workflow)
+    if: >-
+      github.event_name != 'workflow_run' || (
+      github.event.workflow_run.event == 'workflow_dispatch' &&
+      github.event.workflow_run.head_repository.id == github.repository_id &&
+      github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Choose the next entries and write the claims
+        run: |
+          set -euo pipefail
+          python tools/office_next.py plan --out plan.json --max-dispatch 3 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit the claims (only when that commit is on main is anything dispatched)
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/office_queue_state.json
+          if git diff --cached --quiet; then echo "Zustand unverändert."; else
+            git commit -m "Büro-Warteschlange: Anspruch und Stand (Lauf $GITHUB_RUN_ID)"
+            ok=0; for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && ok=1 && break; sleep 5; done
+            [ "$ok" = 1 ] || { echo "Zustand nicht auf main: nichts wird gestartet"; exit 1; }
+          fi
+      - name: Dispatch what the plan lists
+        run: |
+          set -euo pipefail
+          python tools/office_next.py dispatch plan.json | tee -a "$GITHUB_STEP_SUMMARY"

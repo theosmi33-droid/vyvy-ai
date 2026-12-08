@@ -50,6 +50,8 @@ jobs:
           gh workflow run research-controller.yml --repo "$GITHUB_REPOSITORY" --ref main
           # The upstream knowledge lane: the next budgeted step of the historical import (tools/upstream_scout.py backfill) and the coverage report.
           gh workflow run upstream-history.yml --repo "$GITHUB_REPOSITORY" --ref main
+          # The office lane: choose and dispatch the next permitted evaluation run (tools/office_next.py), no session needed.
+          gh workflow run office-next.yml --repo "$GITHUB_REPOSITORY" --ref main
           echo "Collect and Loop watch started at $(date -u +%H:%M) UTC; next beat in 3 hours." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Tell the outside dead man's switch that the chain is alive

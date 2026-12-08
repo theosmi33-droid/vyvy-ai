@@ -1,0 +1,43 @@
+{
+ "schema": 1,
+ "max_parallel": 4,
+ "note": "Warteschlange der Büro-Spur (tools/office_next.py). Nur erlaubte Workflows und Eingaben. Änderungen nur per Commit auf main.",
+ "entries": [
+  {
+   "id": "enum-ab-lab-q6k",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "lab",
+    "cases_seed": "1",
+    "repeat": "1",
+    "ab": "enum",
+    "shard": "5/16",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "Katalog-Schema (VYVY_ENUM) gegen aus, gleiche VM, Lab-Teillauf 5/16 (Hypothese: erfundene oder falsche Kennungen entfallen, Familien bezug_die_andere, dokument_veralteter_stand, fehlende_angabe_rueckfrage)"
+  },
+  {
+   "id": "compare-professional",
+   "workflow": "model-compare.yml",
+   "inputs": {
+    "run_small": "48022069343",
+    "file_big": "qwen3.5-4b-Q6_K-imatrix-de.gguf",
+    "file_small": "qwen3.5-2b-Q6_K-imatrix-de.gguf",
+    "flags": "-ub 32",
+    "suite": "human",
+    "n": "5",
+    "variants": "ABCD"
+   },
+   "after": [],
+   "after_runs": [
+    48029615905
+   ],
+   "max_attempts": 1,
+   "note": "Modellvergleich A–D mit der Professional-Konfiguration (Q6_K), erst wenn der Vergleich mit der Edge-Konfiguration (Lauf 48029615905) erfolgreich beendet ist"
+  }
+ ]
+}
