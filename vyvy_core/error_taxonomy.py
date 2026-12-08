@@ -15,7 +15,6 @@ The component is assigned from observable facts of the trace (route, status, tex
 from __future__ import annotations
 
 import json
-import re
 
 from .external_cases import fact_in
 

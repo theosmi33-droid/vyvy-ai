@@ -37,6 +37,9 @@ class FixtureData:
     def calendar(self, who, day):
         return sorted((e for e in self.events if e["tenant"] == who.tenant and e["user"] == who.user and e["date"] == day.isoformat()), key=lambda e: e["start"])
 
+    def calendar_range(self, who, start, end):
+        return sorted((e for e in self.events if e["tenant"] == who.tenant and e["user"] == who.user and start.isoformat() <= e["date"] <= end.isoformat()), key=lambda e: (e["date"], e["start"]))
+
     def tasks(self, who):
         return [t for t in self.task_rows if t["tenant"] == who.tenant and t["user"] == who.user]
 

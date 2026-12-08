@@ -118,10 +118,10 @@ def _objects(schema):
 
 @pytest.mark.parametrize("schema", [ROUTE_SCHEMA, NOTE_SCHEMA])
 def test_the_output_grammars_stay_small_so_no_runtime_limit_is_reached(schema):
-    """Other projects hit limits with grammars of tools with ~50 optional parameters and repetition bounds. Ours: at most 12 branches (one shape per tool; measured accepted up to 120, run 47949510525), at most 4 properties per
+    """Other projects hit limits with grammars of tools with ~50 optional parameters and repetition bounds. Ours: at most 14 branches (one shape per tool; measured accepted up to 120, run 47949510525), at most 4 properties per
     branch, no repetition bounds, no nesting beyond one level, never null."""
     branches = _objects(schema)
-    assert len(branches) <= 12
+    assert len(branches) <= 14
     bounded = {"minItems", "maxItems", "minLength", "maxLength", "pattern", "minimum", "maximum", "uniqueItems", "oneOf", "allOf", "$ref"}
     assert not [k for n in _walk(schema) if isinstance(n, dict) for k in n if k in bounded]
     for b in branches:

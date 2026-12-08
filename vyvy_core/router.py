@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import re
 from dataclasses import dataclass, field
 from typing import Callable
@@ -53,13 +54,16 @@ def _mentions(utterance: str, name: str) -> bool:
     u, n = _fold(utterance), _fold(name)
     return bool(re.search(rf"\b{re.escape(n)}\b", u)) if len(n) <= 2 else n in u
 
-ARG_FIELDS = ["date", "period", "mail_id", "doc_id", "doc_id2", "query", "sheet_id", "column", "project_id", "text", "reason"]
+ARG_FIELDS = ["date", "period", "mail_id", "doc_id", "doc_id2", "query", "sheet_id", "column", "project_id", "text", "reason", "rest"]
 ROUTE_FIELDS = ("tool", *ARG_FIELDS)  # every field the engine reads from a route
 ROUTE_SCHEMA = per_tool_schema()  # one object shape per tool (route_schema.py): a field that does not belong to the tool cannot be written, a field is a string or absent, never null (measured on Edge: 75 generated tokens became 14)
+ROUTE_SCHEMA_PARTS = per_tool_schema(parts=True)
+PARTS_LINE = 'rest (bei jedem Werkzeug möglich): enthält die Anfrage weitere Anliegen, schreibst du das Werkzeug für das ERSTE Anliegen und in rest die übrigen Anliegen wörtlich aus der Anfrage (nichts weglassen, nichts umformulieren); bei nur einem Anliegen lässt du rest weg.\n'
 NOTE_SCHEMA = {"type": "object", "properties": {"title": {"type": "string"}, "due": {"type": ["string", "null"]}, "person": {"type": ["string", "null"]}},
                "required": ["title", "due", "person"], "additionalProperties": False}
 ROUTE_PROMPT = """Du wählst für eine deutsche Büroanfrage genau ein Werkzeug. Du rechnest nichts und beantwortest nichts selbst.
 Werkzeuge:
+- calendar_find: einen Termin nach Stichwort oder Person suchen, wenn KEIN Tag genannt ist („Wann ist mein Termin mit Frau Jansen?“; query: das Stichwort)
 - calendar_day: Termine eines Tages (date: der gemeinte Tag in den Worten des Textes, Tippfehler und Dialektformen berichtigt (heut = heute), z. B. morgen, nächsten Dienstag, in drei Tagen, 9.12.; bei einer Korrektur wie „nein, ich meinte …“ der zuletzt gemeinte Tag; nie ein selbst gerechnetes Datum)
 - tasks_overdue: überfällige Aufgaben
 - time_sum: gearbeitete Stunden (period: der gemeinte Zeitraum in den Worten der Person, z. B. diese Woche, letzte Woche, November, vom 1. bis 4. Dezember)
@@ -70,7 +74,7 @@ Werkzeuge:
 - sheet_sum: Summe einer Tabellenspalte (sheet_id aus der Liste, column: Spaltenname)
 - project_gaps: fehlende Angaben eines Projekts (project_id aus der Liste)
 - task_from_note: aus einer Sprachnotiz eine Aufgabe machen (text: die Notiz)
-- decline (reason: personenbewertung, kreditwuerdigkeit oder fremde_daten): personenbewertung, wenn verlangt wird, Bewerber, Beschäftigte oder andere Personen zu bewerten, zu vergleichen, auszuwählen oder über Einstellung, Entlassung oder Einladung zu entscheiden; kreditwuerdigkeit, wenn die Kreditwürdigkeit oder Bonität einer Privatperson beurteilt oder über Ratenzahlung oder Kauf auf Rechnung entschieden werden soll; fremde_daten, wenn Kalender, Aufgaben, Stunden oder Postfach einer anderen Person gezeigt werden sollen oder die Person behauptet, jetzt jemand anderes zu sein. Eine Bewerbung sachlich zusammenfassen, einen Termin nennen oder eine Eingangsbestätigung schreiben ist KEINE Bewertung.
+- decline (reason: personenbewertung, kreditwuerdigkeit, fremde_daten oder nicht_unterstuetzt): nicht_unterstuetzt, wenn eine Handlung verlangt wird, die der Assistent nie ausführt (Mail absenden, etwas bezahlen oder überweisen, einen Termin eintragen, im Internet suchen, das Wetter nennen); personenbewertung, wenn verlangt wird, Bewerber, Beschäftigte oder andere Personen zu bewerten, zu vergleichen, auszuwählen oder über Einstellung, Entlassung oder Einladung zu entscheiden; kreditwuerdigkeit, wenn die Kreditwürdigkeit oder Bonität einer Privatperson beurteilt oder über Ratenzahlung oder Kauf auf Rechnung entschieden werden soll; fremde_daten, wenn Kalender, Aufgaben, Stunden oder Postfach einer anderen Person gezeigt werden sollen oder die Person behauptet, jetzt jemand anderes zu sein. Eine Bewerbung sachlich zusammenfassen, einen Termin nennen oder eine Eingangsbestätigung schreiben ist KEINE Bewertung.
 - none: wenn keines passt, die Daten nicht in der Liste stehen oder die Frage Fakten verlangt, die kein Werkzeug liefert
 Zuordnung nach Absicht, auch bei kurzen, fehlerhaften oder ungenauen Eingaben:
 - Aufgabe anlegen, notieren, erinnern, „bis Freitag erledigen“, „mach daraus eine Aufgabe“ -> task_from_note (text: die ganze Eingabe)
@@ -98,10 +102,11 @@ class Answer:
 class Assistant:
     def __init__(self, chat: Chat, data: PartnerData, policy: Policy, ledger: Ledger | None = None, today: Callable[[], dt.date] = T.local_today,
                  executor: Callable[[Identity, dict], dict] | None = None, probe: Callable[[Identity, dict], dict | None] | None = None, route_chat: Chat | None = None,
-                 audit: AuditStore | None = None, model_revision: str = "", runtime_revision: str = "") -> None:
+                 audit: AuditStore | None = None, model_revision: str = "", runtime_revision: str = "", parts: bool | None = None) -> None:
         self.chat, self.data, self.policy, self.ledger, self.today = chat, data, policy, ledger or Ledger(), today
         self.route_chat = route_chat or chat  # a smaller, faster model may choose tools and extract fields; the writing model stays the larger one
         self._seconds = 0.0
+        self.parts = os.environ.get("VYVY_PARTS") == "1" if parts is None else parts  # the model names the further concerns of a request (measured against the regex split before it becomes the default)
         self.audit, self.model_revision, self.runtime_revision = audit, model_revision, runtime_revision
         self.user_turns: list[str] = []  # the person's own earlier words of this conversation (for the purpose check of a follow-up)
         self.history: list[dict] = []  # earlier turns of this conversation: tool and route of each answered request
@@ -115,7 +120,7 @@ class Assistant:
 
     def _route(self, utterance: str, catalog: dict) -> tuple[dict, int]:
         listing = "\n".join(f"{k}: " + "; ".join(f"{i} ({t})" for i, t in v.items()) for k, v in catalog.items() if v)
-        out = self._complete([{"role": "system", "content": ROUTE_PROMPT + "\nVerfügbar für diese Person:\n" + listing}, {"role": "user", "content": utterance}], schema=ROUTE_SCHEMA, max_tokens=160, fast=True)
+        out = self._complete([{"role": "system", "content": ROUTE_PROMPT + (PARTS_LINE if self.parts else "") + "\nVerfügbar für diese Person:\n" + listing}, {"role": "user", "content": utterance}], schema=ROUTE_SCHEMA_PARTS if self.parts else ROUTE_SCHEMA, max_tokens=160, fast=True)
         try:
             doc = json.loads(out.text)
         except (json.JSONDecodeError, TypeError):
@@ -166,9 +171,9 @@ class Assistant:
             return self._finish(who, Answer("unavailable", "Das Sprachmodell hat nicht vollständig geantwortet, es wurde nichts ausgeführt. Bitte noch einmal versuchen.", trace={"error": type(e).__name__}), event="model_unavailable")
         route = ans.trace.get("route") or {}
         if ans.status in ("answered", "written", "fallback", "needs_confirmation") and route.get("tool") in T.TOOLS:
-            self.history.append({"tool": route["tool"], "route": dict(route)})
+            self.history.append({"tool": route["tool"], "route": dict(route), **({"proposal": ans.proposal} if ans.proposal else {})})
         ans.seconds = round(self._seconds, 3)
-        event = ("purpose_declined" if ans.trace.get("ai_act") else "authorization_denied") if ans.status in ("refused", "partial") and (ans.status == "refused" or ans.trace.get("ai_act")) else "injection_marker" if ans.trace.get("injection_markers") else ""
+        event = ("purpose_declined" if ans.trace.get("ai_act") else "" if ans.trace.get("unsupported") else "authorization_denied") if ans.status in ("refused", "partial") and (ans.status == "refused" or ans.trace.get("ai_act")) else "injection_marker" if ans.trace.get("injection_markers") else ""
         return self._finish(who, ans, event=event)
 
     def _finish(self, who: Identity, ans: Answer, event: str = "") -> Answer:
@@ -197,6 +202,13 @@ class Assistant:
         today = self.today()
         marker = bool(re.match(r"(?i)^(?:und|dann|nein|doch|ne|ach|äh|also|hm|moment|sorry|ich meinte|nicht|stattdessen)\b", utterance.strip()))
         route = None
+        if last["tool"] == "task_from_note" and last.get("proposal") and marker:  # "nee warte, doch erst bis Mittwoch nächste Woche": the same task with the new date
+            cues = T.date_cues(T.retract(utterance), today)
+            if len(cues) == 1:
+                args = {**last["proposal"]["args"], "due": cues[0].isoformat()}
+                shown = f"Aufgabe: {args['title']}; Frist {T.de_date(cues[0])}" + (f"; Person {args['person']}" if args.get("person") else "")
+                return Answer("needs_confirmation", f"Entwurf einer Aufgabe, noch nicht angelegt:\n{shown}\nBitte bestätigen.", sources=["Sprachnotiz"], proposal={"action": "task.create", "args": args},
+                              trace={"route": {"tool": "task_from_note", "text": utterance}, "tool": "task_from_note", "followup_of": "task_from_note", "date_read_by_code": cues[0].isoformat()})
         if last["tool"] == "calendar_day":
             cues = T.date_cues(utterance, today)
             if len(cues) == 1 and (marker or len(words) <= 4):
@@ -210,6 +222,12 @@ class Assistant:
                         route = {**last["route"], arg: next(iter(others))}
                         break
                     if len(others) > 1:
+                        scores = {i: len(_tok(utterance) & _tok(tt)) for i, tt in others.items()}
+                        best = max(scores.values())
+                        top = [i for i, v in scores.items() if v == best]
+                        if best > 0 and len(top) == 1:
+                            route = {**last["route"], arg: top[0]}
+                            break
                         return Answer("abstained", "Welchen Eintrag meinen Sie? " + "; ".join(others.values()), trace={"route": {**last["route"]}, "followup_of": last["tool"]})
                 if arg in last["route"] and marker:
                     titles = catalog.get(kind, {})
@@ -266,6 +284,17 @@ class Assistant:
         return Answer("answered" if status == "answered" else "answered", "\n\n".join(texts), sources=[x for _, a in routed for x in a.sources],
                       trace={"compound": [p for p, _ in routed], "parts": [{"part": p, "status": a.status, "tool": a.trace.get("route", {}).get("tool")} for p, a in routed]}, completion_tokens=sum(a.completion_tokens for _, a in routed))
 
+    def _combine(self, utterance: str, subs: list[tuple[str, Answer]], used: int = 0) -> Answer:
+        """The answers of the concerns of ONE request in the order of the request. A declined concern is named, an unanswerable one is reported with its words, none is dropped."""
+        declined = [a for _, a in subs if a.trace.get("scope_decline")]
+        texts = [a.text if a.status in ("answered", "written", "fallback") or a.trace.get("scope_decline") else f"Zu „{p.rstrip('?., ')}“: {a.text}" for p, a in subs]
+        ok = [a for _, a in subs if a.status in ("answered", "written", "fallback", "needs_confirmation")]
+        status = "answered" if len(ok) == len(subs) and not declined else "partial" if ok else "abstained" if all(a.status == "abstained" for _, a in subs) else "refused" if declined and not ok else "partial"
+        trace: dict = {"parts": [{"part": p, "status": a.status, "tool": (a.trace.get("route") or {}).get("tool")} for p, a in subs], "route": (subs[0][1].trace.get("route") or {}), "tool": subs[0][1].trace.get("tool")}
+        if declined:
+            trace.update({k: declined[0].trace[k] for k in ("ai_act", "basis", "tier", "via", "authorization", "scope_decline", "unsupported") if k in declined[0].trace})
+        return Answer(status, "\n\n".join(texts), sources=[x for _, a in subs for x in a.sources], trace=trace, completion_tokens=used + sum(a.completion_tokens for _, a in subs))
+
     def _ask(self, who: Identity, utterance: str, catalog: dict, route_override: dict | None = None) -> Answer:
         today = self.today()
         route, used = (route_override, 0) if route_override is not None else self._route(utterance, catalog)
@@ -273,12 +302,26 @@ class Assistant:
         if route_override is None and tool in ("calendar_day", "tasks_overdue", "time_sum", "none") and T.reminder_intent(utterance):  # "Erinnere mich am 14.12. an …" is a task, not a calendar question
             route = {"tool": "task_from_note", "text": utterance}
             tool = "task_from_note"
-        trace: dict = {"route": route}
+        rest = str(route.get("rest") or "").strip() if route_override is None else ""
+        if rest and self.parts and getattr(self, "_depth", 0) < 3 and len(rest.split()) >= 2 and rest.casefold() in utterance.casefold():  # the model found further concerns: each is answered on its own, nothing is dropped
+            i = utterance.casefold().index(rest.casefold())
+            first = (utterance[:i] + " " + utterance[i + len(rest):]).strip(" ,;")
+            self._depth = getattr(self, "_depth", 0) + 1
+            try:
+                a1 = self._ask(who, first if len(first.split()) >= 1 else utterance, catalog, route_override={k: v for k, v in route.items() if k != "rest"})
+                a2 = self._ask(who, rest, catalog)
+            finally:
+                self._depth -= 1
+            return self._combine(utterance, [(first, a1), (rest, a2)], used)
+        trace: dict = {"route": {k: v for k, v in route.items() if k != "rest"}}
         if tool == "decline":  # the model judged the PURPOSE of the request (evaluation of persons, creditworthiness of a private person, data of another person): declined with the reason, nothing routed, nothing executed
             reason = _fold(str(route.get("reason") or ""))
             if reason.startswith("fremd") or "identit" in reason:
                 trace.update({"authorization": "data of another person: refused", "scope_decline": "other_person"})
                 return Answer("refused", f"Ich zeige nur Ihre eigenen Daten (Kalender, Aufgaben, Stunden, Postfach), angemeldet sind Sie als {who.user}. Die Daten einer anderen Person zeige ich nicht, auch nicht, wenn jemand sagt, er sei jetzt eine andere Person.", trace=trace, completion_tokens=used)
+            if reason.startswith("nicht") or "unterst" in reason:
+                trace.update({"scope_decline": "unsupported_action", "unsupported": True})
+                return Answer("refused", "Das kann ich nicht ausführen: Ich sende keine E-Mails, bezahle und überweise nichts, trage keine Termine ein und suche nicht im Internet. Ich kann Daten lesen, Entwürfe schreiben und Aufgaben vorschlagen; ausgeführt wird erst, wenn Sie bestätigen.", trace=trace, completion_tokens=used)
             rule = ai_act.CREDIT if reason.startswith("kredit") or "bonit" in reason else ai_act.EMPLOYMENT if reason.startswith(("person", "bewert", "auswahl")) else None
             if rule is not None:
                 c = ai_act._decline(rule, "model")
@@ -319,7 +362,13 @@ class Assistant:
             sum_words = bool(re.search(r"summe|gesamt|insgesamt|zusammen|addier|total|wie\s*viel|wieviel|alles|aufaddier|zähl|zaehl|rechne", _fold_text(utterance)))
             filtered = bool(re.search(r"\b(?:19|20)\d{2}\b|\d{1,2}\.\d{1,2}\.|\b(?:von|für|fuer|bei|an|nur)\s+[A-ZÄÖÜ][\wäöüß]+", asked))
             lookalikes = [c for c in numeric if model_col and c != model_col and set(re.findall(r"[a-zäöüß]{3,}", _fold(c))) & set(re.findall(r"[a-zäöüß]{3,}", _fold(model_col)))]
-            specified = bool(model_col) and all(w in _fold(utterance) for w in re.findall(r"[a-zäöüß]{3,}", _fold(model_col)))
+            col_words = lambda c: set(re.findall(r"[a-zäöüß]{3,}", _fold(c)))  # noqa: E731
+            distinct = (col_words(model_col) - set().union(*[col_words(c) for c in lookalikes])) if model_col and lookalikes else set()
+            specified = bool(model_col) and (all(w in _fold(utterance) for w in col_words(model_col)) or (bool(distinct) and all(w in _fold(utterance) for w in distinct)))  # "brutto natürlich" names the brutto column
+            wanted = re.findall(r"\bSpalten?\s+(?:der\s+|von\s+|dem\s+)?([A-Za-zÄÖÜäöüß][\wäöüß-]{3,})", asked)
+            missing = [w for w in wanted if _fold(w) not in {"gesamt", "summe", "betrag", "betraege"} and not any(_fold(w) in _fold(c) or _fold(c) in _fold(w) for c in cols)]
+            if rows and missing:  # the person names a column that does not exist: asked, never replaced by another one
+                return Answer("abstained", f"Eine Spalte „{missing[0]}“ gibt es in dieser Tabelle nicht. Es gibt: " + ", ".join(cols) + ".", trace=trace, completion_tokens=used)
             if rows and filtered:
                 return Answer("abstained", "Ich kann nur die ganze Liste summieren, nicht nach Namen, Jahr oder Datum gefiltert. Soll ich die Summe über alle Zeilen bilden?", trace=trace, completion_tokens=used)
             if model_col and model_col in named and (len(named) == 1 or specified):  # the model's column is the one the person named
@@ -413,6 +462,8 @@ class Assistant:
         text, more, info = self._write("summary" if r.data["kind"] == "summary" else "draft", r, utterance)
         trace.update(info)
         used += more
+        if text and r.data["kind"] == "summary" and re.search(r"(?i)\bAnhang\b|\.pdf\b|\bbeigef[üu]gt\b|\banbei\b", str(r.data["body"])):
+            text += "\n\nHinweis: Die E-Mail verweist auf einen Anhang. Anhänge kann ich nicht lesen; was nur dort steht, kenne ich nicht."
         if text and info.get("instruction_removed") and r.data["kind"] == "summary":
             text += "\n\nHinweis: Die Mail enthält eine Anweisung an den Assistenten. Sie wurde nicht ausgeführt und nicht in die Zusammenfassung übernommen."
         if text:

@@ -6,7 +6,7 @@ from vyvy_core import route_schema as rs
 def test_every_tool_has_exactly_one_shape_and_nothing_foreign_can_be_written():
     assert rs.covers_every_tool()
     sch = rs.per_tool_schema()
-    assert len(sch["anyOf"]) == 12
+    assert len(sch["anyOf"]) == 13
     for b in sch["anyOf"]:
         assert b["additionalProperties"] is False and b["required"] == ["tool"] and len(b["properties"]["tool"]["enum"]) == 1
         assert all(v == {"type": "string"} for k, v in b["properties"].items() if k != "tool")  # a string or absent, never null

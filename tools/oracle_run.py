@@ -63,7 +63,7 @@ def main(argv: list[str] | None = None) -> int:
                 routes = (labels.get(self.case.id) or [[{"tool": "none"}]])[min(k, len(labels.get(self.case.id) or [[{}]]) - 1)] or [{"tool": "none"}]
                 r = dict(routes[min(part, len(routes) - 1)])
                 if r.get("tool") == "task_from_note":
-                    r.setdefault("text", user)
+                    r["text"] = user  # the model copies the whole utterance
                 r.pop("note", None)
                 return json.dumps(r, ensure_ascii=False)
             if schema is not None and "title" in str(schema):

@@ -29,7 +29,12 @@ BOILERPLATE = {"mail", "email", "von", "pdf", "dokument", "datei", "spalten", "s
 
 
 def _tokens(text: str) -> set[str]:
-    return set(re.findall(r"[a-z0-9]{3,}", _fold(text))) - BOILERPLATE
+    return (set(re.findall(r"[a-z]{3,}", _fold(text))) | set(re.findall(r"(?<![a-z0-9])\d{1,6}(?![a-z0-9])", _fold(text)))) - BOILERPLATE  # a number is a token even when short ("Halle 3" against "Halle 1")
+
+
+def _overlap(u: set[str], t: set[str]) -> int:
+    """How many words of the request stand in the title: equal, or a compound that begins with the other ("Reklamationsmail" / "Reklamation")."""
+    return sum(1 for w in u if w in t or any(len(w) >= 6 and len(x) >= 6 and (w.startswith(x) or x.startswith(w)) for x in t))
 
 
 def _tied(utterance: str, titles: dict) -> list[str]:
@@ -37,7 +42,7 @@ def _tied(utterance: str, titles: dict) -> list[str]:
     if len(titles) < 2:
         return []
     u = _tokens(utterance)
-    score = {i: len(u & _tokens(t)) for i, t in titles.items()}
+    score = {i: _overlap(u, _tokens(t)) for i, t in titles.items()}
     best = max(score.values())
     return [i for i, v in score.items() if v == best] if best > 0 else []
 

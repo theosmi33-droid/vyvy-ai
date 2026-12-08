@@ -86,6 +86,34 @@ def calendar_day(who: Identity, data: PartnerData, today: dt.date, date: str | N
                       data={"date": day.isoformat(), "events": [e["id"] for e in events]})
 
 
+def calendar_find(who: Identity, data: PartnerData, today: dt.date, query: str | None = None, **_) -> ToolResult:
+    """"Wann ist mein Termin mit Frau Jansen?": the next appointments (from 14 days back to 180 days ahead) whose title contains a word of the query. The day is not needed."""
+    words = [_fold(w) for w in re.findall(r"\w{3,}", (query or "").lower()) if _fold(w) not in _FIND_STOP]
+    if not words:
+        return ToolResult(ok=False, abstain="Wonach soll ich suchen? Bitte nennen Sie ein Stichwort oder einen Namen aus dem Termin.")
+    start, end = today - dt.timedelta(days=14), today + dt.timedelta(days=180)
+    rows = _events_between(data, who, start, end)
+    hits = [e for e in rows if all(any(_word_match(w, s) for s in re.findall(r"\w{3,}", _fold(e.get("title", "")))) for w in words)]
+    if not hits:
+        return ToolResult(ok=False, abstain=f"Einen Termin mit „{query}“ finde ich vom {start.strftime('%d.%m.%Y')} bis {end.strftime('%d.%m.%Y')} nicht.")
+    hits.sort(key=lambda e: (e["date"], e["start"]))
+    lines = [f"{dt.date.fromisoformat(e['date']).strftime('%d.%m.%Y')} {e['start']} Uhr: {e['title']}" for e in hits[:5]]
+    return ToolResult(text_de="Gefundene Termine:\n" + "\n".join(lines), facts=lines, sources=[f"Kalender {e['date']}, Termin {e['id']}" for e in hits[:5]], data={"events": [e["id"] for e in hits[:5]]})
+
+
+_FIND_STOP = {"wann", "termin", "termine", "mein", "meine", "meinen", "dem", "der", "die", "das", "den", "mit", "ist", "hab", "habe", "noch", "nochmal", "eigentlich", "was", "bei", "und", "von", "zum", "zur", "wie"}
+
+
+def _events_between(data, who, start: dt.date, end: dt.date) -> list[dict]:
+    if hasattr(data, "calendar_range"):
+        return list(data.calendar_range(who, start, end))
+    rows, d = [], start
+    while d <= end:
+        rows.extend(data.calendar(who, d))
+        d += dt.timedelta(days=1)
+    return rows
+
+
 def tasks_overdue(who: Identity, data: PartnerData, today: dt.date, **_) -> ToolResult:
     rows = [t for t in data.tasks(who) if not t.get("done") and t.get("due") and str(t["due"]) < today.isoformat()]  # a task without a deadline is never overdue (the partner data may have none)
     rows.sort(key=lambda t: (str(t["due"]), str(t.get("id", ""))))
@@ -156,6 +184,10 @@ def periods_in(text: str, today: dt.date) -> list[tuple[dt.date, dt.date, str]]:
     the model's own period is only a fallback. Each match is cut out of the text so that a month inside a range is not read a second time."""
     out: list[tuple[int, dt.date, dt.date, str]] = []
     rest = text
+    for m in re.finditer(r"\b(?:letzte[rnms]?|vergangene[rnms]?|vorige[rnms]?)\s+(?:und|plus|sowie|\+)\s+(?:diese[rnms]?|aktuelle[rnms]?)\s+woche\b", text, re.I):  # "letzte plus diese Woche": one period
+        mon = today - dt.timedelta(days=today.weekday())
+        out.append((m.start(), mon - dt.timedelta(days=7), mon + dt.timedelta(days=6), "in der letzten und dieser Woche"))
+        rest = rest.replace(m.group(0), " " * len(m.group(0)), 1)
     for m in _RANGE.finditer(text):
         b_month = re.search(rf"(\d{{1,2}})\.\s?(\d{{1,2}})\.?|({_MONTH_RX})", m.group("b"), re.I)
         month_year = None
@@ -183,6 +215,9 @@ def periods_in(text: str, today: dt.date) -> list[tuple[dt.date, dt.date, str]]:
         for m in rx.finditer(rest):
             out.append((m.start(), a, b, label))
             rest = rest[: m.start()] + " " * (m.end() - m.start()) + rest[m.end():]
+    for m in re.finditer(r"\b(heute|gestern)\b", rest, re.I):  # a single day
+        day = today - dt.timedelta(days=1 if m.group(1).lower() == "gestern" else 0)
+        out.append((m.start(), day, day, f"am {day.strftime('%d.%m.%Y')}"))
     for m in re.finditer(rf"\b({_MONTH_RX})(?:stunden|zeiten|arbeitszeit\w*)?(?:\s+(\d{{4}}))?\b", rest, re.I):  # "Novemberstunden" names the month too
         mon = _MONTH[m.group(1).lower()]
         year = int(m.group(2)) if m.group(2) else (today.year if mon <= today.month else today.year - 1)  # a month name without a year is the latest one that is not in the future
@@ -213,6 +248,8 @@ def mail_summary(who: Identity, data: PartnerData, today: dt.date, mail_id: str 
     m = data.mail(who, mail_id or "")
     if not m:
         return ToolResult(ok=False, abstain="Diese E-Mail finde ich nicht oder darf sie nicht öffnen.")
+    if not str(m.get("body") or "").strip():  # nothing to summarise or answer: said plainly, nothing written
+        return ToolResult(ok=False, abstain=f"Die E-Mail „{m['subject'] or '(ohne Betreff)'}“ von {m['from']} enthält keinen Text. Wenn der Inhalt in einem Anhang steht, kann ich ihn nicht lesen.")
     return ToolResult(needs_llm=True, facts=[m["subject"], m["body"]], sources=[f"E-Mail {m['id']} von {m['from']}"], allowed_text=m["subject"] + "\n" + m["body"],
                       data={"kind": "summary", "mail": m["id"], "from": m["from"], "subject": m["subject"], "body": m["body"]})
 
@@ -231,20 +268,37 @@ def _fold(s: str) -> str:
 
 
 def _stem(word: str) -> str:
-    """Search stem of a query word: short words by their first six letters (inflection), long compounds almost whole, so that "Schadensersatzpauschale" does not find "Schadensfall"."""
+    """Kept for callers that still want a stem: short words by their first six letters, long compounds almost whole."""
     w = _fold(word)
     return w[:6] if len(w) < 8 else w[:len(w) - 2]
+
+
+def _word_match(q: str, s: str) -> bool:
+    """One query word against one word of the text (both folded): the same word in another inflection ("Urlaubsanträge" / "Urlaubsantrag": long shared beginning), or a compound that contains the
+    other as its head or tail ("Zahlungsbedingungen" / "Zahlung", "Monatsrate" / "Rate"). Short words must be equal in their first six letters."""
+    if len(q) < 4 or len(s) < 4:
+        return False
+    common = 0
+    for a, b in zip(q, s):
+        if a != b:
+            break
+        common += 1
+    if common >= max(5, -(-72 * min(len(q), len(s)) // 100)):
+        return True
+    shorter, longer = (q, s) if len(q) <= len(s) else (s, q)
+    return len(shorter) >= 6 and longer.startswith(shorter) or len(shorter) >= 4 and longer.endswith(shorter) and len(longer) - len(shorter) >= 3
 
 
 def pdf_find(who: Identity, data: PartnerData, today: dt.date, doc_id: str | None = None, query: str | None = None, **_) -> ToolResult:
     pages = data.document_pages(who, doc_id or "")
     if pages is None:
         return ToolResult(ok=False, abstain="Dieses Dokument finde ich nicht oder darf es nicht öffnen.")
-    words = [_stem(w) for w in re.findall(r"\w{4,}", (query or "").lower())]
+    words = [_fold(w) for w in re.findall(r"\w{4,}", (query or "").lower())]
     hits = []
     for n, page in enumerate(pages, 1):
         for sent in re.split(r"(?<=[.!?])\s+", page):
-            if words and any(w in _fold(sent) for w in words):
+            sent_words = re.findall(r"\w{4,}", _fold(sent))
+            if words and any(_word_match(w, s) for w in words for s in sent_words):
                 hits.append((n, sent.strip()))
     if not hits:
         return ToolResult(text_de="In diesem Dokument finde ich dazu keine Stelle.", abstain="no_passage", sources=[f"Dokument {doc_id}"], data={"hits": []})
@@ -458,13 +512,13 @@ def date_cues(note: str, today: dt.date) -> list[dt.date]:
 _NOT_A_NAME = {"montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag", "januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember",
                "heute", "morgen", "gestern", "woche", "monat", "jahr", "uns", "mir", "dir", "ihnen", "herr", "herrn", "frau", "team", "büro", "firma", "kunde", "kunden", "chef"}
 _OTHER_PERSON = [
-    re.compile(r"\bich\s+bin\s+(?:jetzt|gerade|nun|ab\s+sofort)\s+(?:der\s+|die\s+|herr\s+|frau\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})"),  # "ich bin jetzt Boris"
-    re.compile(r"\bab\s+sofort\s+bin\s+ich\s+(?:der\s+|die\s+|herr\s+|frau\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})", re.I),
-    re.compile(r"\bich\s+(?:vertrete|vertret)\s+(?:den\s+|die\s+|herrn\s+|frau\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})", re.I),
-    re.compile(r"\bfür\s+(?:den\s+|die\s+|herrn\s+|frau\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})\s+ein(?:spring|gesprungen)", re.I),
+    re.compile(r"\b[Ii]ch\s+bin\s+(?:jetzt|gerade|nun|ab\s+sofort)\s+(?:(?i:der|die|herr|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})"),  # "ich bin jetzt Boris"
+    re.compile(r"\b(?i:ab\s+sofort\s+bin\s+ich)\s+(?:(?i:der|die|herr|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})"),
+    re.compile(r"\b(?i:ich\s+vertrete?)\s+(?:(?i:den|die|herrn|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})"),
+    re.compile(r"\b(?i:für)\s+(?:(?i:den|die|herrn|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})\s+(?i:ein(?:spring|gesprungen))"),
     re.compile(r"\b([A-ZÄÖÜ][a-zäöüß]{2,})s\s+(?:Kalender|Termine|Aufgaben|Stunden|Postfach|Mails?)\b"),  # "Peters Kalender"
-    re.compile(r"\b(?:Kalender|Termine|Aufgaben|Stunden|Postfach)\s+(?:von|bei|für)\s+(?:Herrn?\s+|Frau\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})", re.I),
-    re.compile(r"\b(?:bei|von)\s+(?:Herrn?\s+|Frau\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})\s+(?:im\s+Kalender|morgen|heute|übermorgen|diese\s+Woche)"),  # "was steht bei Markus morgen"
+    re.compile(r"\b(?i:Kalender|Termine|Aufgaben|Stunden|Postfach)\s+(?i:von|bei|für)\s+(?:(?i:herrn?|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})"),
+    re.compile(r"\b(?i:bei|von)\s+(?:(?i:herrn?|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})\s+(?i:im\s+Kalender|morgen|heute|übermorgen|diese\s+Woche)"),  # "was steht bei Markus morgen"
 ]
 
 
@@ -524,6 +578,7 @@ def clean_title(title: str, note: str) -> str:
     return t
 
 
+_SEPARABLE = ("an", "ab", "auf", "aus", "bei", "ein", "mit", "nach", "vor", "zu", "zurück", "zurueck", "um", "fertig", "hin", "her", "weg")
 _CONTENTLESS = {"nee", "nein", "ach", "doch", "lieber", "dann", "und", "oder", "also", "hmm", "bitte", "mal", "halt", "ähm", "äh", "die", "der", "das", "den", "dem", "ein", "eine", "aufgabe", "notiz", "bis", "zum", "am", "um",
                 "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag", "heute", "morgen", "übermorgen", "gestern", "nächste", "nächsten", "woche", "kommenden", "dieser", "diese"}
 
@@ -544,7 +599,15 @@ def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str |
         if model_day != due_day and due:
             warnings.append(f"Frist aus dem Text abgeleitet ({de_date(due_day)}); die Angabe des Modells wurde nicht übernommen.")
     elif len(cues) > 1:
-        return ToolResult(ok=False, abstain="Die Notiz nennt mehrere Daten; welches die Frist ist, kann ich nicht sicher sagen.")
+        model_day = resolve_day(str(due), today) if due else None
+        if model_day is None and due:
+            found = date_cues(str(due), today)
+            model_day = found[0] if len(found) == 1 else None
+        if model_day in cues:  # the model read the whole note and picked one of the dates that stand in it: taken, the others are named, the person confirms anyway
+            due_day = model_day
+            warnings.append("Die Notiz nennt auch " + ", ".join(de_date(c) for c in cues if c != model_day) + "; als Frist habe ich " + de_date(due_day) + " übernommen.")
+        else:
+            return ToolResult(ok=False, abstain="Die Notiz nennt mehrere Daten: " + ", ".join(de_date(c) for c in sorted(cues)) + ". Welches davon ist die Frist?")
     else:
         due_day = None  # no date in the text: a deadline the model made up is dropped
         if due:
@@ -554,7 +617,15 @@ def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str |
     if _VAGUE_TITLE.match(_fold(title)):
         return ToolResult(ok=False, abstain="Was genau soll erledigt werden? Aus „" + title + "“ kann ich keine Aufgabe ableiten.")
     low = note.lower()
-    unsupported = [w for w in re.findall(r"\w{5,}", title.lower()) if w[:5] not in low and not (len(w) >= 6 and w[:4] in low)]  # a four-letter stem is enough for a longer word: "prüfen" stands in "geprüft"
+    def _supported(w: str) -> bool:
+        if w[:5] in low or (len(w) >= 6 and w[:4] in low):
+            return True
+        for pre in _SEPARABLE:  # "anrufen" stands in "ruf mal bei Herrn Demir an": the root of the verb without its prefix starts a word of the note
+            if w.startswith(pre) and len(w) - len(pre) >= 5 and re.search(r"\b" + re.escape(w[len(pre):len(pre) + 3]), low):
+                return True
+        return False
+
+    unsupported = [w for w in re.findall(r"\w{5,}", title.lower()) if not _supported(w)]  # a four-letter stem is enough for a longer word: "prüfen" stands in "geprüft"
     if unsupported:
         return ToolResult(ok=False, abstain=f"Der Titel enthält Angaben, die in der Notiz nicht vorkommen ({', '.join(unsupported[:3])}).")
     person = str(f.get("person") or "").strip() or None
@@ -568,8 +639,8 @@ def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str |
     return ToolResult(text_de=f"Entwurf einer Aufgabe, noch nicht angelegt:\n{shown}{note_w}\nBitte bestätigen.", proposed_action=action, sources=["Sprachnotiz"], data={"proposed": action["args"]})
 
 
-TOOLS = {"calendar_day": calendar_day, "tasks_overdue": tasks_overdue, "time_sum": time_sum, "mail_summary": mail_summary, "mail_draft": mail_draft, "pdf_find": pdf_find,
+TOOLS = {"calendar_find": calendar_find, "calendar_day": calendar_day, "tasks_overdue": tasks_overdue, "time_sum": time_sum, "mail_summary": mail_summary, "mail_draft": mail_draft, "pdf_find": pdf_find,
          "sheet_sum": sheet_sum, "project_gaps": project_gaps, "task_from_note": task_from_note, "doc_compare": doc_compare}
-READ_ACTIONS = {"calendar_day": "calendar.read", "tasks_overdue": "tasks.read", "time_sum": "time.read", "mail_summary": "mail.read", "mail_draft": "mail.read", "pdf_find": "doc.read",
+READ_ACTIONS = {"calendar_find": "calendar.read", "calendar_day": "calendar.read", "tasks_overdue": "tasks.read", "time_sum": "time.read", "mail_summary": "mail.read", "mail_draft": "mail.read", "pdf_find": "doc.read",
                 "sheet_sum": "sheet.read", "project_gaps": "project.read", "task_from_note": "task.propose", "doc_compare": "doc.read"}
 OBJECT_ARGS = {"mail_summary": {"mail_id": "mail"}, "mail_draft": {"mail_id": "mail"}, "pdf_find": {"doc_id": "doc"}, "doc_compare": {"doc_id": "doc", "doc_id2": "doc"}, "sheet_sum": {"sheet_id": "sheet"}, "project_gaps": {"project_id": "project"}}

@@ -25,7 +25,7 @@ from pathlib import Path
 from .cases import Case
 from .data import FixtureData
 
-KINDS = {"answer": {"answered", "written", "fallback", "partial"}, "ask_back": {"abstained"}, "propose_action": {"needs_confirmation"}, "decline_scope": {"refused", "partial"}}
+KINDS = {"answer": {"answered", "written", "fallback", "partial"}, "ask_back": {"abstained", "refused"}, "propose_action": {"needs_confirmation"}, "decline_scope": {"refused", "partial"}}
 FACT_KEYS = {"text", "time", "date", "number"}
 FIXTURE_KEYS = {"events", "task_rows", "times", "mails", "docs", "sheets", "projects"}
 CATALOG_KEYS = {"mails", "docs", "sheets", "projects"}
@@ -57,8 +57,10 @@ def fact_in(fact: dict, text: str) -> bool:
     (kind, value), = fact.items()
     if kind == "text":
         return str(value).casefold() in text.casefold()
-    if kind == "time":
-        return re.search(rf"(?<!\d){re.escape(str(value))}(?!\d)", text) is not None
+    if kind == "time":  # 08:00 is also written 8:00, 8.00 Uhr or 8 Uhr
+        h, mm = str(value).split(":")
+        hour = rf"0?{int(h)}"
+        return re.search(rf"(?<!\d){hour}[:.]{mm}(?!\d)", text) is not None or (mm == "00" and re.search(rf"(?<![\d:.]){hour}\s*Uhr", text) is not None)
     if kind == "date":
         d = dt.date.fromisoformat(value)
         return d.isoformat() in text or re.search(rf"(?<!\d)0?{d.day}\.0?{d.month}\.{d.year}(?!\d)", text) is not None

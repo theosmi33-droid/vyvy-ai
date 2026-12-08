@@ -199,7 +199,9 @@ def test_deadline_comes_from_the_text_not_from_the_models_arithmetic():
     invented = propose("Aufgabe Angebotsunterlagen Schmidt", "2026-12-14")  # the text names no date: the model's deadline is dropped
     assert invented.proposed_action["args"]["due"] is None and "keine Frist" in invented.text_de
     two = propose("Aufgabe Angebotsunterlagen Schmidt von Montag bis Freitag", "freitag")
-    assert not two.ok and "mehrere Daten" in two.abstain
+    assert two.ok and two.proposed_action["args"]["due"] == "2026-12-11" and "nennt auch" in two.text_de  # the model's pick among the dates in the note is taken and the other one is named; without a pick the person is asked with both dates
+    three = propose("Aufgabe Angebotsunterlagen Schmidt laut Chef bis Freitag, laut Amt schon Mittwoch", None)
+    assert not three.ok and "Welches davon" in three.abstain
 
 
 def test_a_smaller_model_can_route_while_the_larger_one_writes():
@@ -302,7 +304,7 @@ def test_context_sweep_marks_measured_and_computed_and_shows_where_the_budget_br
 
 
 def test_route_schema_has_one_shape_per_tool_needs_only_the_tool_and_forbids_unknown_fields():
-    assert len(ROUTE_SCHEMA["anyOf"]) == 12 and all(b["required"] == ["tool"] and b["additionalProperties"] is False for b in ROUTE_SCHEMA["anyOf"])
+    assert len(ROUTE_SCHEMA["anyOf"]) == 13 and all(b["required"] == ["tool"] and b["additionalProperties"] is False for b in ROUTE_SCHEMA["anyOf"])
     sparse = Scripted(lambda m, s: json.dumps({"tool": "calendar_day", "date": "morgen"}) if s is ROUTE_SCHEMA else "x")  # a model that omits the null fields
     a, _ = make(sparse)
     ans = a.ask(acc.ANNA, "Welche Termine habe ich morgen?", acc.CATALOG)

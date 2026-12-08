@@ -13,15 +13,15 @@ from __future__ import annotations
 from . import tools as T
 
 ARGS_BY_TOOL = {
-    "calendar_day": ["date"], "tasks_overdue": [], "time_sum": ["period"], "mail_summary": ["mail_id"], "mail_draft": ["mail_id"], "pdf_find": ["doc_id", "query"], "doc_compare": ["doc_id", "doc_id2"],
+    "calendar_find": ["query"], "calendar_day": ["date"], "tasks_overdue": [], "time_sum": ["period"], "mail_summary": ["mail_id"], "mail_draft": ["mail_id"], "pdf_find": ["doc_id", "query"], "doc_compare": ["doc_id", "doc_id2"],
     "sheet_sum": ["sheet_id", "column"], "project_gaps": ["project_id"], "task_from_note": ["text"], "none": [], "decline": ["reason"],
 }
 
 
-def per_tool_schema() -> dict:
+def per_tool_schema(parts: bool = False) -> dict:
     branches = []
     for tool, args in ARGS_BY_TOOL.items():
-        props = {"tool": {"type": "string", "enum": [tool]}, **{a: {"type": "string"} for a in args}}
+        props = {"tool": {"type": "string", "enum": [tool]}, **{a: {"type": "string"} for a in [*args, *(["rest"] if parts else [])]}}  # `rest` (only with parts): the words of the request that this route does NOT cover (further concerns), copied verbatim; absent for a single concern
         branches.append({"type": "object", "properties": props, "required": ["tool"], "additionalProperties": False})
     return {"anyOf": branches}
 
