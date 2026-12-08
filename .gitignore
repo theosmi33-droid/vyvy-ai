@@ -3,3 +3,6 @@ results*.json
 __pycache__/
 .venv/
 !research/models/
+
+# versiegelte Abnahmegruppen: bis zum Einfrieren nie in die Versionsverwaltung (git add -A darf sie nicht aufnehmen)
+research/acceptance/sealed/
