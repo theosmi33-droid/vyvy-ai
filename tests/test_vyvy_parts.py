@@ -93,3 +93,22 @@ def test_after_a_compound_request_a_follow_up_refers_to_the_last_part():
     a = _assistant_by_words()
     a.ask(cases.ANNA, "Was steht morgen an und welche Aufgaben sind überfällig?", {})
     assert a.history[-1]["tool"] == "tasks_overdue"
+
+
+def test_the_router_is_told_what_was_asked_before_only_with_the_switch():
+    seen = []
+
+    def script(messages, schema):
+        seen.append(messages[0]["content"])
+        return json.dumps({"tool": "calendar_day", "date": "morgen"})
+
+    def make(ctx):
+        fx = FixtureData()
+        return Assistant(Scripted(script), fx, Policy({k: set(v) for k, v in cases.GRANTS.items()}, fx.owner_of), Ledger(), today=lambda: TODAY, context=ctx)
+
+    for ctx in (False, True):
+        seen.clear()
+        a = make(ctx)
+        a.ask(cases.ANNA, "Was steht morgen an?", {})
+        a.ask(cases.ANNA, "Und wie sieht es mit dem Rest der Woche für Kundentermine aus?", {})
+        assert (any("Vorher fragte die Person: „Was steht morgen an?“" in s for s in seen)) is ctx

@@ -106,10 +106,11 @@ _COUNT_PREFIX = re.compile(r"^(?:zwei|drei|vier|fünf|\d)\s+(?:sachen|dinge|frag
 class Assistant:
     def __init__(self, chat: Chat, data: PartnerData, policy: Policy, ledger: Ledger | None = None, today: Callable[[], dt.date] = T.local_today,
                  executor: Callable[[Identity, dict], dict] | None = None, probe: Callable[[Identity, dict], dict | None] | None = None, route_chat: Chat | None = None,
-                 audit: AuditStore | None = None, model_revision: str = "", runtime_revision: str = "", parts: bool | None = None) -> None:
+                 audit: AuditStore | None = None, model_revision: str = "", runtime_revision: str = "", parts: bool | None = None, context: bool | None = None) -> None:
         self.chat, self.data, self.policy, self.ledger, self.today = chat, data, policy, ledger or Ledger(), today
         self.route_chat = route_chat or chat  # a smaller, faster model may choose tools and extract fields; the writing model stays the larger one
         self._seconds = 0.0
+        self.context = os.environ.get("VYVY_CTX") == "1" if context is None else context  # the router is told what the person asked before (measured against the engine's own follow-up rules before it becomes the default)
         self.parts = os.environ.get("VYVY_PARTS") == "1" if parts is None else parts  # the model names the further concerns of a request (measured against the regex split before it becomes the default)
         self.audit, self.model_revision, self.runtime_revision = audit, model_revision, runtime_revision
         self.user_turns: list[str] = []  # the person's own earlier words of this conversation (for the purpose check of a follow-up)
@@ -122,9 +123,17 @@ class Assistant:
         self._seconds += out.seconds
         return out
 
+    def _earlier(self) -> str:
+        """What the person asked just before (the words and the tool that answered), so that "und die andere?" or "und im Januar?" can be read as a change of the last request. Only with the switch, only when there was one."""
+        if not self.context or not self.history or len(self.user_turns) < 2:
+            return ""
+        last = self.history[-1]
+        args = ", ".join(f"{k}={v}" for k, v in last["route"].items() if k != "tool" and v)
+        return f"\nVorher fragte die Person: „{self.user_turns[-2]}“ (Werkzeug {last['tool']}{', ' + args if args else ''}). Nur wenn die neue Anfrage sich erkennbar darauf bezieht (und …?, die andere, stattdessen), wähle dasselbe Werkzeug mit dem neuen Gegenstand; sonst ignoriere das."
+
     def _route(self, utterance: str, catalog: dict) -> tuple[dict, int]:
         listing = "\n".join(f"{k}: " + "; ".join(f"{i} ({t})" for i, t in v.items()) for k, v in catalog.items() if v)
-        out = self._complete([{"role": "system", "content": ROUTE_PROMPT + (PARTS_LINE if self.parts else "") + "\nVerfügbar für diese Person:\n" + listing}, {"role": "user", "content": utterance}], schema=ROUTE_SCHEMA_PARTS if self.parts else ROUTE_SCHEMA, max_tokens=160, fast=True)
+        out = self._complete([{"role": "system", "content": ROUTE_PROMPT + (PARTS_LINE if self.parts else "") + "\nVerfügbar für diese Person:\n" + listing + self._earlier()}, {"role": "user", "content": utterance}], schema=ROUTE_SCHEMA_PARTS if self.parts else ROUTE_SCHEMA, max_tokens=160, fast=True)
         try:
             doc = json.loads(out.text)
         except (json.JSONDecodeError, TypeError):
