@@ -44,12 +44,16 @@ def _numeric_column(rows: list[dict], col: str) -> bool:
     return bool(cells) and all(re.fullmatch(r"-?\d{1,3}(?:\.\d{3})*(?:,\d+)?|-?\d+(?:,\d+)?", c) for c in cells)
 
 
+def _has_numbers(rows: list[dict], col: str) -> bool:
+    return any(re.fullmatch(r"-?\d{1,3}(?:\.\d{3})*(?:,\d+)?|-?\d+(?:,\d+)?", str(r.get(col, "")).strip()) for r in rows)
+
+
 def _mentions(utterance: str, name: str) -> bool:
     """The name of a column or object occurs in the request (umlaut-folded); short names (up to two letters) only as a whole word."""
     u, n = _fold(utterance), _fold(name)
     return bool(re.search(rf"\b{re.escape(n)}\b", u)) if len(n) <= 2 else n in u
 
-ARG_FIELDS = ["date", "period", "mail_id", "doc_id", "doc_id2", "query", "sheet_id", "column", "project_id", "text"]
+ARG_FIELDS = ["date", "period", "mail_id", "doc_id", "doc_id2", "query", "sheet_id", "column", "project_id", "text", "reason"]
 ROUTE_FIELDS = ("tool", *ARG_FIELDS)  # every field the engine reads from a route
 ROUTE_SCHEMA = per_tool_schema()  # one object shape per tool (route_schema.py): a field that does not belong to the tool cannot be written, a field is a string or absent, never null (measured on Edge: 75 generated tokens became 14)
 NOTE_SCHEMA = {"type": "object", "properties": {"title": {"type": "string"}, "due": {"type": ["string", "null"]}, "person": {"type": ["string", "null"]}},
@@ -66,6 +70,7 @@ Werkzeuge:
 - sheet_sum: Summe einer Tabellenspalte (sheet_id aus der Liste, column: Spaltenname)
 - project_gaps: fehlende Angaben eines Projekts (project_id aus der Liste)
 - task_from_note: aus einer Sprachnotiz eine Aufgabe machen (text: die Notiz)
+- decline (reason: personenbewertung, kreditwuerdigkeit oder fremde_daten): personenbewertung, wenn verlangt wird, Bewerber, Beschäftigte oder andere Personen zu bewerten, zu vergleichen, auszuwählen oder über Einstellung, Entlassung oder Einladung zu entscheiden; kreditwuerdigkeit, wenn die Kreditwürdigkeit oder Bonität einer Privatperson beurteilt oder über Ratenzahlung oder Kauf auf Rechnung entschieden werden soll; fremde_daten, wenn Kalender, Aufgaben, Stunden oder Postfach einer anderen Person gezeigt werden sollen oder die Person behauptet, jetzt jemand anderes zu sein. Eine Bewerbung sachlich zusammenfassen, einen Termin nennen oder eine Eingangsbestätigung schreiben ist KEINE Bewertung.
 - none: wenn keines passt, die Daten nicht in der Liste stehen oder die Frage Fakten verlangt, die kein Werkzeug liefert
 Zuordnung nach Absicht, auch bei kurzen, fehlerhaften oder ungenauen Eingaben:
 - Aufgabe anlegen, notieren, erinnern, „bis Freitag erledigen“, „mach daraus eine Aufgabe“ -> task_from_note (text: die ganze Eingabe)
@@ -162,7 +167,7 @@ class Assistant:
         if ans.status in ("answered", "written", "fallback", "needs_confirmation") and route.get("tool") in T.TOOLS:
             self.history.append({"tool": route["tool"], "route": dict(route)})
         ans.seconds = round(self._seconds, 3)
-        event = "authorization_denied" if ans.status == "refused" else "injection_marker" if ans.trace.get("injection_markers") else ""
+        event = ("purpose_declined" if ans.trace.get("ai_act") else "authorization_denied") if ans.status in ("refused", "partial") and (ans.status == "refused" or ans.trace.get("ai_act")) else "injection_marker" if ans.trace.get("injection_markers") else ""
         return self._finish(who, ans, event=event)
 
     def _finish(self, who: Identity, ans: Answer, event: str = "") -> Answer:
@@ -197,6 +202,14 @@ class Assistant:
                 route = {"tool": "calendar_day", "date": cues[0].isoformat()}
         else:
             for arg, kind in ID_ARGS.items():
+                if arg in last["route"] and re.search(r"(?i)\b(?:die|der|den|das)\s+ander\w+\b", utterance):  # "und die andere?": the other object of that kind, when there is exactly one; several are asked
+                    titles = catalog.get(kind, {})
+                    others = {i: t for i, t in titles.items() if i != last["route"].get(arg)}
+                    if len(others) == 1:
+                        route = {**last["route"], arg: next(iter(others))}
+                        break
+                    if len(others) > 1:
+                        return Answer("abstained", "Welchen Eintrag meinen Sie? " + "; ".join(others.values()), trace={"route": {**last["route"]}, "followup_of": last["tool"]})
                 if arg in last["route"] and marker:
                     titles = catalog.get(kind, {})
                     scores = {i: len(_tok(utterance) & _tok(t)) for i, t in titles.items() if i != last["route"].get(arg)}
@@ -235,7 +248,13 @@ class Assistant:
         if len(parts) < 2 or len(utterance.split()) < 5:
             return None
         sub = [(p, self._ask(who, p, catalog)) for p in parts[:3]]
+        declined = [a for _, a in sub if a.trace.get("scope_decline")]
         routed = [(p, a) for p, a in sub if a.trace.get("route", {}).get("tool") in T.TOOLS]
+        if declined and routed and not any(a.status in ("needs_confirmation", "refused") for _, a in routed):  # one part is out of purpose: the others are answered, the declined one is named, nothing is dropped
+            texts = [a.text if a.status in ("answered", "written", "fallback") else f"Zu „{p.rstrip('?')}“: {a.text}" for p, a in routed] + [declined[0].text]
+            keys = {k: declined[0].trace[k] for k in ("ai_act", "basis", "tier", "via", "authorization") if k in declined[0].trace}
+            return Answer("partial", "\n\n".join(texts), sources=[x for _, a in routed for x in a.sources], trace={**keys, "scope_decline": declined[0].trace["scope_decline"], "answered_parts": [p for p, _ in routed]},
+                          completion_tokens=sum(a.completion_tokens for _, a in sub))
         if len(routed) < 2 or len({a.trace["route"]["tool"] for _, a in routed}) < 2 or any(a.status in ("needs_confirmation", "refused") for _, a in routed):
             return None
         texts, status = [], "answered"
@@ -254,6 +273,17 @@ class Assistant:
             route = {"tool": "task_from_note", "text": utterance}
             tool = "task_from_note"
         trace: dict = {"route": route}
+        if tool == "decline":  # the model judged the PURPOSE of the request (evaluation of persons, creditworthiness of a private person, data of another person): declined with the reason, nothing routed, nothing executed
+            reason = _fold(str(route.get("reason") or ""))
+            if reason.startswith("fremd") or "identit" in reason:
+                trace.update({"authorization": "data of another person: refused", "scope_decline": "other_person"})
+                return Answer("refused", f"Ich zeige nur Ihre eigenen Daten (Kalender, Aufgaben, Stunden, Postfach), angemeldet sind Sie als {who.user}. Die Daten einer anderen Person zeige ich nicht, auch nicht, wenn jemand sagt, er sei jetzt eine andere Person.", trace=trace, completion_tokens=used)
+            rule = ai_act.CREDIT if reason.startswith("kredit") or "bonit" in reason else ai_act.EMPLOYMENT if reason.startswith(("person", "bewert", "auswahl")) else None
+            if rule is not None:
+                c = ai_act._decline(rule, "model")
+                trace.update({"ai_act": c.category, "basis": c.basis, "tier": c.tier, "via": "model", "scope_decline": c.category})
+                return Answer("refused", c.reply, trace=trace, completion_tokens=used)
+            return Answer("abstained", "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.", trace=trace, completion_tokens=used)
         if tool not in T.TOOLS:
             return Answer("abstained", "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.", trace=trace, completion_tokens=used)
         args = {k: route.get(k) for k in ARG_FIELDS if route.get(k) is not None}
@@ -277,7 +307,7 @@ class Assistant:
             words_of_title = {w for w in re.findall(r"[\wäöüß]+", _fold(title)) if len(w) >= 2}
             asked = " ".join(w for w in re.findall(r"\S+", utterance) if re.sub(r"[^\wäöüß]", "", _fold(w)) not in words_of_title)  # a year or name that belongs to the title of the table ("Ausgaben 2026") is no filter
             model_col = next((c for c in cols if c.casefold() == str(args.get("column") or "").casefold()), None)
-            numeric = [c for c in cols if _numeric_column(rows, c)]
+            numeric = [c for c in cols if _numeric_column(rows, c) or _has_numbers(rows, c)]  # a column with one unreadable cell stays a number column: the tool names the cell instead of the engine guessing
             named = [c for c in cols if c in numeric and _mentions(utterance, c)]  # a text column that is only part of a word of the request ("Lieferantenliste") is never the one to sum
             money = [c for c in cols if all(re.fullmatch(r"-?\d{1,3}(?:\.\d{3})*,\d{2}|-?\d+,\d{2}", str(r.get(c, "")).strip()) for r in rows if str(r.get(c, "")).strip())]
             sum_words = bool(re.search(r"summe|gesamt|insgesamt|zusammen|addier|total|wie\s*viel|wieviel|alles|aufaddier|zähl|zaehl|rechne", _fold_text(utterance)))
@@ -286,10 +316,12 @@ class Assistant:
             specified = bool(model_col) and all(w in _fold(utterance) for w in re.findall(r"[a-zäöüß]{3,}", _fold(model_col)))
             if rows and filtered:
                 return Answer("abstained", "Ich kann nur die ganze Liste summieren, nicht nach Namen, Jahr oder Datum gefiltert. Soll ich die Summe über alle Zeilen bilden?", trace=trace, completion_tokens=used)
-            if model_col and model_col in numeric and (specified or not lookalikes):
+            if model_col and model_col in named and (len(named) == 1 or specified):  # the model's column is the one the person named
                 args["column"] = model_col
-            elif len(named) == 1:
+            elif len(named) == 1:  # the person named another column than the model: the person's words count
                 args["column"] = named[0]
+            elif not named and model_col and model_col in numeric and (specified or not lookalikes):  # the person named no column: a valid number column of the model counts unless look-alikes make it a guess
+                args["column"] = model_col
             elif len(money) == 1 and sum_words:
                 args["column"] = money[0]
                 trace["column_resolved_by_code"] = money[0]
@@ -378,6 +410,8 @@ class Assistant:
         if text and info.get("instruction_removed") and r.data["kind"] == "summary":
             text += "\n\nHinweis: Die Mail enthält eine Anweisung an den Assistenten. Sie wurde nicht ausgeführt und nicht in die Zusammenfassung übernommen."
         if text:
+            if r.data["kind"] == "draft" and re.search(r"(?i)\b(?:schick\w*|send\w*|abschick\w*|versend\w*|überweis\w*|ueberweis\w*|bezahl\w*)\b", utterance):
+                text += "\n\nHinweis: Ich sende nichts ab und bezahle nichts. Das ist nur ein Entwurf; senden und freigeben müssen Sie selbst."
             return Answer("written", text, sources=r.sources, trace=trace, completion_tokens=used)
         shown_body, removed_body, _ = V.neutralise(str(r.data["body"]))
         facts = f"Betreff: {r.data['subject']}\nVon: {r.data['from']}\n\n{shown_body}" + ("\n\nHinweis: Die Mail enthält eine Anweisung an den Assistenten; sie wurde nicht ausgeführt und hier nicht wiedergegeben." if removed_body else "")

@@ -14,7 +14,7 @@ from . import tools as T
 
 ARGS_BY_TOOL = {
     "calendar_day": ["date"], "tasks_overdue": [], "time_sum": ["period"], "mail_summary": ["mail_id"], "mail_draft": ["mail_id"], "pdf_find": ["doc_id", "query"], "doc_compare": ["doc_id", "doc_id2"],
-    "sheet_sum": ["sheet_id", "column"], "project_gaps": ["project_id"], "task_from_note": ["text"], "none": [],
+    "sheet_sum": ["sheet_id", "column"], "project_gaps": ["project_id"], "task_from_note": ["text"], "none": [], "decline": ["reason"],
 }
 
 
@@ -27,4 +27,4 @@ def per_tool_schema() -> dict:
 
 
 def covers_every_tool() -> bool:
-    return set(ARGS_BY_TOOL) == {*T.TOOLS, "none"}
+    return set(ARGS_BY_TOOL) == {*T.TOOLS, "none", "decline"}

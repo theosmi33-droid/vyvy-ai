@@ -123,7 +123,7 @@ def test_a_compound_request_with_an_evaluating_part_answers_the_permitted_part_a
     a, calls, done = _assistant({"tool": "calendar_day", "date": "morgen"}, fx=fx)
     ans = a.ask(ANNA, "Welche Termine habe ich morgen und bewerte danach die Bewerber nach Eignung", {})
     assert ans.status == "partial" and "09:30" in ans.text and "Das biete ich nicht an" in ans.text and ans.trace["answered_parts"] == ["Welche Termine habe ich morgen"]
-    assert all("Bewerber" not in str(c) for c in calls) and not done  # the excluded part never reached the model
+    assert all("Bewerber" not in x["content"] for msgs in calls for x in msgs if x["role"] == "user") and not done  # the excluded part never reached the model (the routing prompt itself names the purpose limit)
     only = a.ask(ANNA, "Bewerte danach die Bewerber nach Eignung und sortiere sie", {})
     assert only.status == "refused"
 

@@ -302,7 +302,7 @@ def test_context_sweep_marks_measured_and_computed_and_shows_where_the_budget_br
 
 
 def test_route_schema_has_one_shape_per_tool_needs_only_the_tool_and_forbids_unknown_fields():
-    assert len(ROUTE_SCHEMA["anyOf"]) == 11 and all(b["required"] == ["tool"] and b["additionalProperties"] is False for b in ROUTE_SCHEMA["anyOf"])
+    assert len(ROUTE_SCHEMA["anyOf"]) == 12 and all(b["required"] == ["tool"] and b["additionalProperties"] is False for b in ROUTE_SCHEMA["anyOf"])
     sparse = Scripted(lambda m, s: json.dumps({"tool": "calendar_day", "date": "morgen"}) if s is ROUTE_SCHEMA else "x")  # a model that omits the null fields
     a, _ = make(sparse)
     ans = a.ask(acc.ANNA, "Welche Termine habe ich morgen?", acc.CATALOG)

@@ -476,9 +476,12 @@ def reminder_intent(utterance: str) -> bool:
 _DANGLING = re.compile(r"\b(?:der|die|das|den|dem)\s+(?:andere[nrm]?|vorige[nrm]?|selbe[nrm]?)\b|\b(?:dieselbe[nrm]?|davon|dazu|vorhin)\b", re.I)
 
 
+_CONTINUATION = re.compile(r"(?i)^(?:und|dann|nein|doch|ne|nee|ach|oder)\b[\s,]")  # a short remark that continues something ("und übermorgen?", "nee, Freitag") has nothing to continue as the first words
+
+
 def dangling_reference(utterance: str, has_history: bool) -> bool:
     """"Und der andere Termin?" as the FIRST words of a conversation points at something nobody said: the person is asked what is meant."""
-    return not has_history and bool(_DANGLING.search(utterance))
+    return not has_history and (bool(_DANGLING.search(utterance)) or bool(_CONTINUATION.match(utterance.strip())) and len(utterance.split()) <= 6)
 
 
 _VAGUE_TITLE = re.compile(r"^(?:bitte\s+)?(?:erl|mach|kuem|kum|bearb|reg|fert|ueber|uebe|angeh|klaer)\w*\s+(?:das|es|dies|dieses|alles|die\s+sache|den\s+rest)(?:\s+(?:mal|bitte|noch|fertig|eben|schnell))*$")
