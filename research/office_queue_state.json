@@ -15,11 +15,32 @@
    "status": "done",
    "workflow": "quant-office.yml"
   },
+  "p001-human-edge": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p001-human-q6k": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p001-isolation-edge": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "p001-isolation-q6k": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
   "verify-clean-edge-acaffa4": {
    "attempts": 1,
    "claimed_at": "2026-12-08T10:38:14Z",
+   "finished_at": "2026-12-08T11:15:53Z",
    "run_id": 48041755466,
-   "status": "running",
+   "status": "done",
    "workflow": "quant-office.yml"
   },
   "verify-clean-q6k-acaffa4": {
@@ -33,8 +54,9 @@
   "verify-human-edge-acaffa4": {
    "attempts": 1,
    "claimed_at": "2026-12-08T10:09:50Z",
+   "finished_at": "2026-12-08T11:11:04Z",
    "run_id": 48036837164,
-   "status": "running",
+   "status": "done",
    "workflow": "quant-office.yml"
   },
   "verify-human-q6k-acaffa4": {
@@ -51,23 +73,27 @@
    "workflow": "quant-office.yml"
   },
   "verify2-clean-q6k": {
-   "attempts": 0,
-   "status": "pending",
+   "attempts": 1,
+   "claimed_at": "2026-12-08T11:46:00Z",
+   "run_id": null,
+   "status": "claimed",
    "workflow": "quant-office.yml"
   },
   "verify2-human-edge": {
-   "attempts": 0,
-   "status": "pending",
+   "attempts": 1,
+   "claimed_at": "2026-12-08T11:46:00Z",
+   "run_id": null,
+   "status": "claimed",
    "workflow": "quant-office.yml"
   },
   "verify2-human-q6k": {
    "attempts": 1,
    "claimed_at": "2026-12-08T11:09:10Z",
-   "run_id": null,
-   "status": "claimed",
+   "run_id": 48046902660,
+   "status": "running",
    "workflow": "quant-office.yml"
   }
  },
  "schema": 1,
- "updated_at": "2026-12-08T11:09:10Z"
+ "updated_at": "2026-12-08T11:46:00Z"
 }
