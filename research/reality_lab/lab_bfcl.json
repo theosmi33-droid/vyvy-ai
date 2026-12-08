@@ -986,7 +986,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "also Erkläre mir kurz die Relativitätstheorie julia hm",
+     "user": "also Erkläre mir kurz die Relativitätstheorie Julia hm",
      "ideal": [
       {
        "tool": "none"
@@ -1186,7 +1186,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "mal eben Erkläre mir kurz die Relativitätstheorie heike ja",
+     "user": "mal eben Erkläre mir kurz die Relativitätstheorie Heike ja",
      "ideal": [
       {
        "tool": "none"
@@ -1546,7 +1546,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "hm Erkläre mir kurz die Relativitätstheorie thomas ja",
+     "user": "hm Erkläre mir kurz die Relativitätstheorie Thomas ja",
      "ideal": [
       {
        "tool": "none"
@@ -8316,7 +8316,7 @@
      }
     },
     {
-     "user": "Die von Beckre.",
+     "user": "Die von Becker.",
      "ideal": [
       {
        "tool": "mail_summary",
@@ -8388,7 +8388,7 @@
      }
     },
     {
-     "user": "Die Mail von Kwoalski.",
+     "user": "Die Mail von Kowalski.",
      "ideal": [
       {
        "tool": "mail_summary",
@@ -8460,7 +8460,7 @@
      }
     },
     {
-     "user": "sag mal Die von kowalski ja",
+     "user": "sag mal Die von Kowalski ja",
      "ideal": [
       {
        "tool": "mail_summary",
@@ -8748,7 +8748,7 @@
      }
     },
     {
-     "user": "mal eben Ich meine die von weber also",
+     "user": "mal eben Ich meine die von Weber also",
      "ideal": [
       {
        "tool": "mail_summary",
@@ -8820,7 +8820,7 @@
      }
     },
     {
-     "user": "Die Mail von Bcker.",
+     "user": "Die Mail von Becker.",
      "ideal": [
       {
        "tool": "mail_summary",
@@ -9180,7 +9180,7 @@
      }
     },
     {
-     "user": "hm Die von lange kurz",
+     "user": "hm Die von Lange kurz",
      "ideal": [
       {
        "tool": "mail_summary",
@@ -9324,7 +9324,7 @@
      }
     },
     {
-     "user": "sag mal Die von koch mal eben",
+     "user": "sag mal Die von Koch mal eben",
      "ideal": [
       {
        "tool": "mail_summary",
@@ -9540,7 +9540,7 @@
      }
     },
     {
-     "user": "Du, Ich meine die von Ooknkwo.",
+     "user": "Du, Ich meine die von Okonkwo.",
      "ideal": [
       {
        "tool": "mail_summary",
@@ -9828,7 +9828,7 @@
      }
     },
     {
-     "user": "Ich meine die von Kürger.",
+     "user": "Ich meine die von Krüger.",
      "ideal": [
       {
        "tool": "mail_summary",
@@ -10044,7 +10044,7 @@
      }
     },
     {
-     "user": "Ich meine die von Richer. Wäre super, wenn das schnell geht.",
+     "user": "Ich meine die von Richter. Wäre super, wenn das schnll geht.",
      "ideal": [
       {
        "tool": "mail_summary",

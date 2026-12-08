@@ -117,3 +117,30 @@ def test_with_the_fast_path_no_model_is_called_for_a_certain_request_and_the_eng
     assert calls == [1] and "Lieferantenrunde" not in ans.text  # a name is never a certain request: the model decides, the own calendar is not shown in its place
     ans = a.ask(cases.ANNA, "Ich vertrete Peter, was steht morgen an?", {})
     assert calls == [1, 1]
+
+
+def _mails():
+    fx = FixtureData()
+    fx.mails = {"m1": {"tenant": "t1", "user": "anna", "from": "weber@beispiel.de", "subject": "Dachsanierung", "body": "Betrag 3.000 Euro."}, "m2": {"tenant": "t1", "user": "anna", "from": "koch@beispiel.de", "subject": "Rechnung", "body": "Betrag 900 Euro."}}
+    return fx, {"mails": {"m1": "E-Mail von Weber: Dachsanierung", "m2": "E-Mail von Koch: Rechnung"}}
+
+
+def test_the_first_mail_the_model_picks_must_be_supported_by_the_words_else_the_person_is_asked():
+    fx, cat = _mails()
+    a, _ = make(lambda m, s: json.dumps({"tool": "mail_summary", "mail_id": "m1"}), fx)
+    ans = a.ask(cases.ANNA, "Fass die Mail kurz zusammen", cat)
+    assert ans.status == "abstained" and ans.trace["object_unsupported_by_words"] == "m1" and "Koch" in ans.text
+    a, _ = make(lambda m, s: json.dumps({"tool": "mail_summary", "mail_id": "m1"}), fx)
+    assert a.ask(cases.ANNA, "Was schreibt Weber?", cat).status in ("written", "answered")
+    ans = a.ask(cases.ANNA, "und worum geht es da genau", cat)
+    assert ans.status != "abstained" or "Eintrag" not in ans.text  # once a mail was talked about, "da" may mean it
+
+
+def test_the_schema_of_a_request_allows_only_identifiers_of_the_catalog():
+    from vyvy_core.route_schema import catalog_schema
+
+    sch = catalog_schema({"mails": {"m1": "x", "m2": "y"}, "docs": {"d7": "z"}})
+    shape = {b["properties"]["tool"]["enum"][0]: b["properties"] for b in sch["anyOf"]}
+    assert shape["mail_summary"]["mail_id"] == {"type": "string", "enum": ["m1", "m2"]}
+    assert shape["pdf_find"]["doc_id"]["enum"] == ["d7"] and "enum" not in shape["sheet_sum"]["sheet_id"]  # a kind without objects stays free: the model says none, the engine asks
+    assert "required" in sch["anyOf"][0] and sch["anyOf"][0]["required"] == ["tool"]  # an identifier stays optional

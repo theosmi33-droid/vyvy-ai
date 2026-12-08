@@ -434,7 +434,7 @@
      }
     },
     {
-     "user": "Du, Dann noch Fritag.",
+     "user": "Du, Dann noch Freitag.",
      "ideal": [
       {
        "tool": "calendar_day",
@@ -979,7 +979,7 @@
      }
     },
     {
-     "user": "Nee, ich meinte Donenrstag.",
+     "user": "Nee, ich miente Donnerstag.",
      "ideal": [
       {
        "tool": "calendar_day",
@@ -1688,7 +1688,7 @@
      }
     },
     {
-     "user": "also Dann noch freitag hm",
+     "user": "also Dann noch Freitag hm",
      "ideal": [
       {
        "tool": "calendar_day",
@@ -1980,7 +1980,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "ja Zeig mir freitag sag mal",
+     "user": "ja Zeig mir Freitag sag mal",
      "ideal": [
       {
        "tool": "calendar_day",
@@ -2030,7 +2030,7 @@
      }
     },
     {
-     "user": "äh Dann noch dienstag sag mal",
+     "user": "äh Dann noch Dienstag sag mal",
      "ideal": [
       {
        "tool": "calendar_day",
@@ -2233,7 +2233,7 @@
      }
     },
     {
-     "user": "Sorry, Donnrstag.",
+     "user": "Sorry, Donnerstag.",
      "ideal": [
       {
        "tool": "calendar_day",
@@ -2258,7 +2258,7 @@
      }
     },
     {
-     "user": "Sorry, ich bin gerade unterwegs. Und Mittwoch? Danke dir!",
+     "user": "Und Mittwoch?",
      "ideal": [
       {
        "tool": "calendar_day",
@@ -2486,7 +2486,7 @@
      }
     },
     {
-     "user": "Dann noch Mitwtoch.",
+     "user": "Dann noch Mittwoch.",
      "ideal": [
       {
        "tool": "calendar_day",
@@ -3487,7 +3487,7 @@
      }
     },
     {
-     "user": "Hey, könntest du mal schauen: Sorry, Freiag.",
+     "user": "Hey, könntest du mal scahuen: Sorry, Freitag.",
      "ideal": [
       {
        "tool": "calendar_day",
@@ -3512,7 +3512,7 @@
      }
     },
     {
-     "user": "Dann noch Mitwoch.",
+     "user": "Sorry, ich bin gerade unterwegs. Dann noch Mittwoch. Danke dir!",
      "ideal": [
       {
        "tool": "calendar_day",
@@ -3854,7 +3854,7 @@
      }
     },
     {
-     "user": "kurz Dann noch freitag mal eben",
+     "user": "kurz Dann noch Freitag mal eben",
      "ideal": [
       {
        "tool": "calendar_day",
@@ -4146,7 +4146,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Ich bräuchte kurz was: Zeig mir Feritag.",
+     "user": "Ich bäruchte kurz was: Zeig mir Freitag.",
      "ideal": [
       {
        "tool": "calendar_day",
@@ -4627,7 +4627,7 @@
      }
     },
     {
-     "user": "äh Nee ich meinte donnerstag kurz",
+     "user": "äh Nee ich meinte Donnerstag kurz",
      "ideal": [
       {
        "tool": "calendar_day",
@@ -4652,7 +4652,7 @@
      }
     },
     {
-     "user": "Dann noch Feritag.",
+     "user": "Dann noch Freitag.",
      "ideal": [
       {
        "tool": "calendar_day",

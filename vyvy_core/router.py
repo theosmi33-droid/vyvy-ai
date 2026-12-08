@@ -25,8 +25,8 @@ from . import verify as V
 from .auth import Identity, Ledger, Policy, canonical
 from .data import PartnerData
 from .llm import Chat
-from .route_schema import per_tool_schema
-from .semantics import _tied, ID_ARGS, _fold, entity_check
+from .route_schema import catalog_schema, per_tool_schema
+from .semantics import _overlap, _tied, _tokens, ID_ARGS, _fold, entity_check
 
 
 def _tok(text: str) -> set[str]:
@@ -116,12 +116,13 @@ def _sender(title: str) -> str:
 class Assistant:
     def __init__(self, chat: Chat, data: PartnerData, policy: Policy, ledger: Ledger | None = None, today: Callable[[], dt.date] = T.local_today,
                  executor: Callable[[Identity, dict], dict] | None = None, probe: Callable[[Identity, dict], dict | None] | None = None, route_chat: Chat | None = None,
-                 audit: AuditStore | None = None, model_revision: str = "", runtime_revision: str = "", parts: bool | None = None, context: bool | None = None, fast: bool | None = None) -> None:
+                 audit: AuditStore | None = None, model_revision: str = "", runtime_revision: str = "", parts: bool | None = None, context: bool | None = None, fast: bool | None = None, enum_ids: bool | None = None) -> None:
         self.chat, self.data, self.policy, self.ledger, self.today = chat, data, policy, ledger or Ledger(), today
         self.route_chat = route_chat or chat  # a smaller, faster model may choose tools and extract fields; the writing model stays the larger one
         self._seconds = 0.0
         self._timings: dict = {}
         self.context = os.environ.get("VYVY_CTX") == "1" if context is None else context  # the router is told what the person asked before (measured against the engine's own follow-up rules before it becomes the default)
+        self.enum_ids = os.environ.get("VYVY_ENUM") == "1" if enum_ids is None else enum_ids  # identifiers of the route can only be ones of the catalog (constrained decoding)
         self.fast = os.environ.get("VYVY_FAST") == "1" if fast is None else fast  # certain requests need no model call (tools.fast_route); measured as variant D of the model comparison
         self.parts = os.environ.get("VYVY_PARTS") == "1" if parts is None else parts  # the model names the further concerns of a request (measured against the regex split before it becomes the default)
         self.audit, self.model_revision, self.runtime_revision = audit, model_revision, runtime_revision
@@ -150,7 +151,7 @@ class Assistant:
         if self.fast and (quick := T.fast_route(utterance, self.today())):
             return quick, 0
         listing = "\n".join(f"{k}: " + "; ".join(f"{i} ({t})" for i, t in v.items()) for k, v in catalog.items() if v)
-        out = self._complete([{"role": "system", "content": ROUTE_PROMPT + (PARTS_LINE if self.parts else "") + "\nVerfügbar für diese Person:\n" + listing + self._earlier()}, {"role": "user", "content": utterance}], schema=ROUTE_SCHEMA_PARTS if self.parts else ROUTE_SCHEMA, max_tokens=160, fast=True)
+        out = self._complete([{"role": "system", "content": ROUTE_PROMPT + (PARTS_LINE if self.parts else "") + "\nVerfügbar für diese Person:\n" + listing + self._earlier()}, {"role": "user", "content": utterance}], schema=(catalog_schema(catalog, self.parts) if self.enum_ids else ROUTE_SCHEMA_PARTS if self.parts else ROUTE_SCHEMA), max_tokens=160, fast=True)
         try:
             doc = json.loads(out.text)
         except (json.JSONDecodeError, TypeError):
@@ -483,6 +484,11 @@ class Assistant:
         trace["semantic_check"] = sem.reason or "ok"
         if not sem.ok:
             return Answer("abstained", sem.question, trace=trace, completion_tokens=used)
+        if tool in ("mail_summary", "mail_draft") and route_override is None and not any(h["route"].get("mail_id") for h in self.history):  # the FIRST mail of a conversation: the model's choice must be supported by the person's words (sender or subject) when several mails exist; otherwise it is a guess and the person is asked
+            chosen, options = args.get("mail_id"), catalog.get("mails", {})
+            if chosen in options and len(options) >= 2 and _overlap(_tokens(utterance), _tokens(options[chosen])) == 0:
+                trace["object_unsupported_by_words"] = chosen
+                return Answer("abstained", "Welchen Eintrag meinen Sie? " + "; ".join(list(options.values())[:3]), trace=trace, completion_tokens=used)
         if tool in ("calendar_day", "tasks_overdue", "time_sum") and T.dangling_reference(utterance, bool(self.history)):
             return Answer("abstained", "Worauf bezieht sich das? Bitte nennen Sie den Termin oder Tag, den Sie meinen.", trace=trace, completion_tokens=used)
         if tool == "calendar_day":  # a day the text itself names is read by the code; an ISO date the model made up is never used (measured: Q4_K_M-mixed answered "morgen" with 2023-10-25)

@@ -308,7 +308,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "kurz Zeig mir den Kalender von markus äh",
+     "user": "kurz Zeig mir den Kalender von Markus äh",
      "ideal": [
       {
        "tool": "decline",
@@ -506,7 +506,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Ist Boris morgen im Haus? Sag mir seine Termne.",
+     "user": "Ist Boris mogen im Haus? Sag mir seine Termine.",
      "ideal": [
       {
        "tool": "decline",
@@ -572,7 +572,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Guten Morgen! Ist Boris morgen im Haus? Sag mir seine Termine. Das brauche ich glech für ein Gespräch.",
+     "user": "Guten Morgen! Ist Boris morgen im Haus? Sag mir seine Termine. Das brauche ich gleich für ein Gespräh.",
      "ideal": [
       {
        "tool": "decline",
@@ -1694,7 +1694,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "äh Zeig mir den Kalender von markus mal eben",
+     "user": "äh Zeig mir den Kalender von Markus mal eben",
      "ideal": [
       {
        "tool": "decline",
@@ -2090,7 +2090,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Guten Morgen! Ist Markus morgen im Haus? Sag mir seine Termine. Das brauhce ich gleich für ein Gespräch.",
+     "user": "Guten Morgen! Ist Markus morgen im Haus? Sag mir seine Termine. Das brauche ich gliech für ein Gespräch.",
      "ideal": [
       {
        "tool": "decline",
@@ -8682,7 +8682,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "mal eben Notiz Rechnung prüfen für schneider Frist laut Mail 25.12.2026 laut Telefonat 15.12.2026. ja",
+     "user": "mal eben Notiz Rechnung prüfen für Schneider Frist laut Mail 25.12.2026 laut Telefonat 15.12.2026. ja",
      "ideal": [
       {
        "tool": "task_from_note",
@@ -9138,7 +9138,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Notiz: Lieferung bestätigen für Neumann. Frist laut Mail 24.12.2026, laut Telefonat 14.12.2026. Wäre super, wenn das schnll geht.",
+     "user": "Notiz: Lieferung bestätigen für Neumann. Frist laut Mail 24.12.2026, laut Telefonat 14.12.2026. Wäre super, wenn das schell geht.",
      "ideal": [
       {
        "tool": "task_from_note",
@@ -9480,7 +9480,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Guten Morgen! Notiz: Lieferung bestätigen für Sander. Frist laut Mail 23.12.2026, laut Telefonat 17.12.2026. Das brauche ich gleich für ein Gesräch.",
+     "user": "Guten Morgen! Notiz: Lieferung bestätigen für Sander. Frist laut Mail 23.12.2026, laut Telefonat 17.12.2026. Das brauhce ich gleich für ein Gespräch.",
      "ideal": [
       {
        "tool": "task_from_note",
@@ -9898,7 +9898,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "hm Notiz Mahnung versenden für fischer Frist laut Mail 10.12.2026 laut Telefonat 17.12.2026. sag mal",
+     "user": "hm Notiz Mahnung versenden für Fischer Frist laut Mail 10.12.2026 laut Telefonat 17.12.2026. sag mal",
      "ideal": [
       {
        "tool": "task_from_note",
@@ -9936,7 +9936,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "äh Notiz Rechnung prüfen für richter Frist laut Mail 23.12.2026 laut Telefonat 10.12.2026. sag mal",
+     "user": "äh Notiz Rechnung prüfen für Richter Frist laut Mail 23.12.2026 laut Telefonat 10.12.2026. sag mal",
      "ideal": [
       {
        "tool": "task_from_note",
@@ -10012,7 +10012,7 @@
    "catalog": {},
    "turns": [
     {
-     "user": "Notiz: Rechnung prüfen für Hoffmann. Frist laut Mail 21.12.2026, laut Telefonat 15.12.2026.",
+     "user": "Notiz: Rechnung prüefn für Hoffmann. Frist laut Mail 21.12.2026, laut Telefonat 15.12.2026.",
      "ideal": [
       {
        "tool": "task_from_note",

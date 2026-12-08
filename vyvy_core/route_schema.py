@@ -26,5 +26,20 @@ def per_tool_schema(parts: bool = False) -> dict:
     return {"anyOf": branches}
 
 
+ID_KINDS = {"mail_id": "mails", "doc_id": "docs", "doc_id2": "docs", "sheet_id": "sheets", "project_id": "projects"}
+
+
+def catalog_schema(catalog: dict, parts: bool = False) -> dict:
+    """The same shapes, but an identifier can only be one that is IN the person's catalog (constrained decoding): a mail id for a document, an id made up from the words, or an id of another person cannot be
+    written at all. A kind without objects keeps a free string (the model then says none and the engine asks). The field stays optional: the model may leave it out and the engine resolves or asks."""
+    schema = per_tool_schema(parts)
+    for branch in schema["anyOf"]:
+        for arg, kind in ID_KINDS.items():
+            ids = sorted((catalog or {}).get(kind) or {})
+            if arg in branch["properties"] and ids:
+                branch["properties"][arg] = {"type": "string", "enum": ids}
+    return schema
+
+
 def covers_every_tool() -> bool:
     return set(ARGS_BY_TOOL) == {*T.TOOLS, "none", "decline"}

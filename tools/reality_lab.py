@@ -475,7 +475,7 @@ def build(seed: int = 1, per_family: int = 45) -> dict[str, dict]:
                 r = random.Random(seed * 1_000_003 + n * 10_007 + i)
                 c = b(r, i, f"L{n:02d}-{i:03d}")
                 for t in c["turns"]:  # the habits of real writing (filler, dictation, a typo, a greeting); names, numbers and dates stay as they are
-                    protect = tuple(w for w in re.findall(r"[\wäöüÄÖÜß.]+", t["user"]) if w[:1].isupper() or any(ch.isdigit() for ch in w)) + tuple(c["protect"])
+                    protect = tuple(w.strip(".") for w in re.findall(r"[\wäöüÄÖÜß.]+", t["user"]) if w[:1].isupper() or any(ch.isdigit() for ch in w)) + tuple(c["protect"])
                     t["user"] = noise(t["user"], r, protect) if r.random() < 0.75 else t["user"]
                 c.pop("protect", None)
                 cases.append(c)
