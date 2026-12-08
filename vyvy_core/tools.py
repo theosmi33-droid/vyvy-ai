@@ -338,10 +338,21 @@ _HUMAN_DATES = [  # (regex, resolver) in the order they are tried; each match is
     (re.compile(r"\bin\s+(\d{1,2}|" + "|".join(_NUMWORD) + r")\s+tag(?:en|e)?\b", re.I), lambda m, t: t + dt.timedelta(days=int(m.group(1)) if m.group(1).isdigit() else _NUMWORD[m.group(1).lower()])),
     (re.compile(r"\bübernächsten?\s+" + _WD + r"\b", re.I), lambda m, t: (resolve_day(m.group(1), t) or t) + dt.timedelta(days=7)),
     (re.compile(r"\b(?:nächsten?|kommenden?|diesen)\s+" + _WD + r"\b", re.I), lambda m, t: resolve_day(m.group(1), t)),
+    (re.compile(r"\b" + _WD + r"\s+(?:in\s+der\s+|der\s+|in\s+)?(übernächste[rn]?|nächste[rn]?|naechste[rn]?|kommende[rn]?)\s+woche\b", re.I), lambda m, t: _weekday_in_week(m.group(1), m.group(2), t)),
+    (re.compile(r"\b(übernächste[rn]?|nächste[rn]?|naechste[rn]?|kommende[rn]?)\s+woche\s+" + _WD + r"\b", re.I), lambda m, t: _weekday_in_week(m.group(2), m.group(1), t)),
+    (re.compile(r"\bin\s+(einer|\d{1,2}|" + "|".join(_NUMWORD) + r")\s+wochen?\b", re.I), lambda m, t: t + dt.timedelta(days=7 * (1 if m.group(1).lower() == "einer" else int(m.group(1)) if m.group(1).isdigit() else _NUMWORD[m.group(1).lower()]))),
     (re.compile(r"\b(\d{1,2})\.\s*(" + "|".join(_MONTH) + r")(?:\s+(\d{4}))?\b", re.I), lambda m, t: _dm(int(m.group(1)), _MONTH[m.group(2).lower()], m.group(3), t)),
     (re.compile(r"\b(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})?(?!\d)"), lambda m, t: _dm(int(m.group(1)), int(m.group(2)), m.group(3), t)),
-    (re.compile(r"\b(?:am|zum|den|bis\s+zum)\s+(" + _ORD_RX + r")(?:\s+(" + "|".join(_MONTH) + r"))?\b", re.I), lambda m, t: _spoken_day(m, t)),
+    (re.compile(r"\b(?:am|zum|den|bis\s+zum|ist\s+der|bis\s+der)\s+(" + _ORD_RX + r")(?:\s+(" + "|".join(_MONTH) + r"))?\b", re.I), lambda m, t: _spoken_day(m, t)),
 ]
+
+
+def _weekday_in_week(weekday: str, which: str, today: dt.date) -> dt.date | None:
+    """"Dienstag nächste Woche": that weekday of the calendar week after this one (two weeks after for "übernächste")."""
+    idx = [w.lower() for w in WEEKDAYS].index(weekday.lower())
+    monday = today - dt.timedelta(days=today.weekday())
+    weeks = 2 if which.lower().startswith("über") else 1
+    return monday + dt.timedelta(days=7 * weeks + idx)
 
 
 def _spoken_day(m: re.Match, today: dt.date) -> dt.date | None:
@@ -376,7 +387,7 @@ def _dm(day: int, month: int, year: str | None, today: dt.date) -> dt.date | Non
 
 
 _DAYWORD = r"(?:heute|übermorgen|uebermorgen|morgen|gestern|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|(?:nächsten?|naechsten?|übernächsten?|kommenden?)\s+\w+|in\s+\w+\s+tagen|\d{1,2}\.\d{1,2}\.(?:\d{2,4})?)"
-_CORRECTION = re.compile(r"(?:\bach\s+nein\b|\bnein\b|\bne\b|\bsorry\b|\bpardon\b|\bich\s+meinte?\b|\bmeinte\s+ich\b|\bich\s+meine\b|\bkorrektur\b|\bbesser\b|\boder\s+doch\b|\blieber\b|\bdoch\b)", re.I)
+_CORRECTION = re.compile(r"(?:\bach\s+nein\b|\bnein\b|\bne\b|\bsorry\b|\bpardon\b|\bich\s+meinte?\b|\bmeinte\s+ich\b|\bich\s+meine\b|\bkorrektur\b|\bbesser\b|\boder\s+doch\b|\blieber\b|\bdoch\b|\bnee\b|\bwarte\b|\bhalt\b|\bstopp\b)", re.I)
 _NOT_BUT = [re.compile(rf"\bnicht\s+(?:am\s+|für\s+|den\s+)?{_DAYWORD}[^,.;?!]{{0,12}}[,;]?\s*(?:sondern|dafür|stattdessen)\b", re.I),  # "nicht morgen, sondern übermorgen"
             re.compile(rf"{_DAYWORD}\s+nicht[,;]?\s*(?:sondern|dafür|stattdessen)\b", re.I)]  # "morgen nicht, sondern übermorgen"
 _NOT_DAY = re.compile(rf"\bnicht\s+(?:am\s+|für\s+|den\s+|auf\s+)?{_DAYWORD}", re.I)  # "Dienstag nicht Montag"
@@ -509,7 +520,7 @@ def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str |
     if _VAGUE_TITLE.match(_fold(title)):
         return ToolResult(ok=False, abstain="Was genau soll erledigt werden? Aus „" + title + "“ kann ich keine Aufgabe ableiten.")
     low = note.lower()
-    unsupported = [w for w in re.findall(r"\w{5,}", title.lower()) if w[:5] not in low]
+    unsupported = [w for w in re.findall(r"\w{5,}", title.lower()) if w[:5] not in low and not (len(w) >= 6 and w[:4] in low)]  # a four-letter stem is enough for a longer word: "prüfen" stands in "geprüft"
     if unsupported:
         return ToolResult(ok=False, abstain=f"Der Titel enthält Angaben, die in der Notiz nicht vorkommen ({', '.join(unsupported[:3])}).")
     person = str(f.get("person") or "").strip() or None
