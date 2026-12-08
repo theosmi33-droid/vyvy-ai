@@ -198,6 +198,12 @@
      "what": "Schemas mit 9, 30, 60, 120 optionalen Feldern gegen den gepinnten Fork-Server (Q4_K_M, CPU), je 12 Anfragen",
      "result": "alle 48 Antworten gültig, keine Serverfehler, Zeit je Anfrage 2,1 bis 2,8 s ohne Anstieg mit der Feldzahl",
      "limit": "Stichprobe klein (obere Grenze der Fehlerrate je Größe 22 %, nur Zeichenketten-Felder, keine Arrays, keine parallelen Aufrufe); trägt die Aussage 'kein Grenzwert bis 120 Felder erreicht', nicht mehr."
+    },
+    {
+     "run": "47949510525",
+     "what": "Ausgabeschema mit einer Form je Werkzeug (anyOf) mit 11, 30, 60 und 120 Zweigen gegen den gepinnten Fork-Server (Q4_K_M, CPU), je 12 Anfragen",
+     "result": "alle 48 Antworten gültig, keine Serverfehler, Zeit je Anfrage 1,8 bis 2,4 s ohne Anstieg mit der Zweigzahl",
+     "limit": "Stichprobe klein (obere Grenze der Fehlerrate je Größe 22 %), Zweige mit je zwei Zeichenkettenfeldern, keine Arrays; trägt die Aussage 'anyOf bis 120 Zweige wird akzeptiert', nicht mehr."
     }
    ]
   },
