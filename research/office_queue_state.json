@@ -8,11 +8,11 @@
   "enum-ab-lab-q6k": {
    "attempts": 1,
    "claimed_at": "2026-12-08T09:58:46Z",
-   "run_id": null,
-   "status": "claimed",
+   "run_id": 48034913567,
+   "status": "running",
    "workflow": "quant-office.yml"
   }
  },
  "schema": 1,
- "updated_at": "2026-12-08T09:58:46Z"
+ "updated_at": "2026-12-08T09:59:36Z"
 }
