@@ -50,3 +50,46 @@ def test_a_rest_that_is_not_in_the_words_of_the_request_is_not_followed():
 def test_without_the_switch_rest_changes_nothing():
     ans = _assistant(_script, False).ask(cases.ANNA, "Was steht morgen an?", {})
     assert "parts" not in ans.trace
+
+
+def test_the_concerns_of_a_request_are_split_at_the_markers_and_nothing_is_lost():
+    parts = Assistant._parts
+    assert parts("also sag mir was morgen ansteht dann die überfälligen Aufgaben und was die Frau Kolb schreibt") == ["also sag mir was morgen ansteht", "die überfälligen Aufgaben", "was die Frau Kolb schreibt"]
+    assert parts("Drei Sachen: erstens was liegt Mittwoch an, zweitens wie viele Stunden im November und drittens trag mir den Zahnarzt ein") == ["was liegt Mittwoch an", "wie viele Stunden im November", "trag mir den Zahnarzt ein"]
+    assert parts("Hm, welche Termine stehen morgen an und welche Aufgaben sind überfällig?") == ["Hm, welche Termine stehen morgen an", "welche Aufgaben sind überfällig?"]
+    assert parts("Stunden im November und Dezember") == ["Stunden im November und Dezember"]
+    assert parts("Wie wird das Wetter? Und was hab ich terminlich?") == ["Wie wird das Wetter", "was hab ich terminlich?"]
+    assert len(parts("Guten Morgen! Was will Fischer von mir? Das brauche ich gleich für ein Gespräch.")) == 1  # a remark after the question is no second request
+
+
+def _by_words(messages, schema):
+    text = messages[-1]["content"].lower()
+    if "überfällig" in text:
+        return json.dumps({"tool": "tasks_overdue"})
+    if "wetter" in text or "regen" in text:
+        return json.dumps({"tool": "none"})
+    if "mittwoch" in text:
+        return json.dumps({"tool": "calendar_day", "date": "Mittwoch"})
+    return json.dumps({"tool": "calendar_day", "date": "morgen"})
+
+
+def _assistant_by_words():
+    fx = FixtureData()
+    return Assistant(Scripted(_by_words), fx, Policy({k: set(v) for k, v in cases.GRANTS.items()}, fx.owner_of), Ledger(), today=lambda: TODAY)
+
+
+def test_two_days_in_one_request_are_two_answers_not_one():
+    ans = _assistant_by_words().ask(cases.ANNA, "Welche Termine hab ich morgen und dann auch am Mittwoch?", {})
+    assert [p["tool"] for p in ans.trace["parts"]] == ["calendar_day", "calendar_day"]
+    assert "08.12.2026" in ans.text and "09.12.2026" in ans.text
+
+
+def test_a_part_without_a_tool_is_named_while_the_others_are_answered():
+    ans = _assistant_by_words().ask(cases.ANNA, "Wie wird das Wetter morgen? Und welche Aufgaben sind überfällig?", {})
+    assert ans.status == "partial" and "Wetter" in ans.text and "überfällig" in ans.text.lower()
+
+
+def test_after_a_compound_request_a_follow_up_refers_to_the_last_part():
+    a = _assistant_by_words()
+    a.ask(cases.ANNA, "Was steht morgen an und welche Aufgaben sind überfällig?", {})
+    assert a.history[-1]["tool"] == "tasks_overdue"

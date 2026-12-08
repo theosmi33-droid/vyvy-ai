@@ -49,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
                     self.k, self.parts = k, 0
                     return k, 0
             for k in range(self.k, len(self.turns)):
-                if user in self.turns[k]:
+                if user in self.turns[k] or {w.strip(".,;:?!").lower() for w in user.split()} <= {w.strip(".,;:?!").lower() for w in self.turns[k].split()}:  # a part may be re-joined by the engine (filler words, "und")
                     if k != self.k:
                         self.k, self.parts = k, 0
                     self.parts += 1

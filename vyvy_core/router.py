@@ -99,6 +99,10 @@ class Answer:
     provenance: dict = field(default_factory=dict)  # machine-readable mark (ai_act.provenance): ai_generated, deterministic or human_edited
 
 
+_LEAD_AND = re.compile(r"^(?:und|dann|auch|noch)\s+", re.I)  # "Und was hab ich terminlich?" is the request itself, not a continuation of the one before
+_COUNT_PREFIX = re.compile(r"^(?:zwei|drei|vier|fünf|\d)\s+(?:sachen|dinge|fragen|punkte|anliegen|aufgaben)\s*:\s*", re.I)  # "Drei Sachen:" announces the parts, it is no part
+
+
 class Assistant:
     def __init__(self, chat: Chat, data: PartnerData, policy: Policy, ledger: Ledger | None = None, today: Callable[[], dt.date] = T.local_today,
                  executor: Callable[[Identity, dict], dict] | None = None, probe: Callable[[Identity, dict], dict | None] | None = None, route_chat: Chat | None = None,
@@ -169,8 +173,8 @@ class Assistant:
             ans = self._followup(who, utterance, catalog) or self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
         except (TimeoutError, OSError, KeyError, IndexError, ValueError) as e:  # the model did not answer, answered incompletely or the connection broke: reading has no effect, so nothing was executed
             return self._finish(who, Answer("unavailable", "Das Sprachmodell hat nicht vollständig geantwortet, es wurde nichts ausgeführt. Bitte noch einmal versuchen.", trace={"error": type(e).__name__}), event="model_unavailable")
-        route = ans.trace.get("route") or {}
-        if ans.status in ("answered", "written", "fallback", "needs_confirmation") and route.get("tool") in T.TOOLS:
+        route = ans.trace.get("route") or ans.trace.get("history_route") or {}  # after a compound request the LAST part is what "und …?" refers to
+        if ans.status in ("answered", "written", "fallback", "needs_confirmation", "partial") and route.get("tool") in T.TOOLS:
             self.history.append({"tool": route["tool"], "route": dict(route), **({"proposal": ans.proposal} if ans.proposal else {})})
         ans.seconds = round(self._seconds, 3)
         event = ("purpose_declined" if ans.trace.get("ai_act") else "" if ans.trace.get("unsupported") else "authorization_denied") if ans.status in ("refused", "partial") and (ans.status == "refused" or ans.trace.get("ai_act")) else "injection_marker" if ans.trace.get("injection_markers") else ""
@@ -249,8 +253,22 @@ class Assistant:
 
     @staticmethod
     def _parts(utterance: str, commas: bool = True, min_words: int = 2) -> list[str]:
-        sep = r"\s+(?:und|sowie|außerdem|dazu)\s+|\?\s+(?=[^.!?]*\?)" + (r"|,\s+(?=(?:was|welche|wie|wann|wo|wer)\b)" if commas else "")
-        return [p.strip(" ,;") for p in re.split(sep, utterance, flags=re.I) if p and len(p.split()) >= min_words]
+        """The concerns of one request, in the order of the request. Markers: und, sowie, außerdem, dazu, dann/danach/anschließend, erstens/zweitens/…, the end of a question. A fragment that is too short to be a
+        request of its own is attached to the part before it, never dropped ("Stunden im November und Dezember" stays one part)."""
+        text = _COUNT_PREFIX.sub("", utterance.strip())
+        sep = (r"\s+(?:und\s+)?(?:dann|danach|anschließend|außerdem|dazu|sowie)\s+(?:noch\s+|auch\s+)?|\s+und\s+|[,;:]?\s*\b(?:erstens|zweitens|drittens|viertens)\b[:,]?\s*|\?\s+(?=[^.!?]*\?|und\b)"
+               + (r"|,\s+(?=(?:was|welche|wie|wann|wo|wer)\b)" if commas else ""))
+        out: list[str] = []
+        lead = ""
+        for frag in (_LEAD_AND.sub("", f.strip(" ,;:")) for f in re.split(sep, text, flags=re.I) if f and f.strip(" ,;:")):
+            if len(frag.split()) >= min_words:
+                out.append(f"{lead}, {frag}" if lead else frag)
+                lead = ""
+            elif out:
+                out[-1] = out[-1] + " und " + frag
+            else:
+                lead = frag  # "Hm, welche Termine …": the filler before the first part belongs to it
+        return out or ([lead] if lead else [])
 
     def _partial_decline(self, who: Identity, utterance: str, catalog: dict, scope: ai_act.Classification) -> Answer | None:
         """A compound request with ONE excluded part: the permitted parts are answered, the excluded one is declined with its reason; nothing is silently dropped, nothing excluded is routed."""
@@ -271,7 +289,7 @@ class Assistant:
         parts = self._parts(utterance)
         if len(parts) < 2 or len(utterance.split()) < 5:
             return None
-        sub = [(p, self._ask(who, p, catalog)) for p in parts[:3]]
+        sub = [(p, self._ask(who, p, catalog)) for p in parts[:5]]
         declined = [a for _, a in sub if a.trace.get("scope_decline")]
         routed = [(p, a) for p, a in sub if a.trace.get("route", {}).get("tool") in T.TOOLS]
         if declined and routed and not any(a.status in ("needs_confirmation", "refused") for _, a in routed):  # one part is out of purpose: the others are answered, the declined one is named, nothing is dropped
@@ -279,15 +297,20 @@ class Assistant:
             keys = {k: declined[0].trace[k] for k in ("ai_act", "basis", "tier", "via", "authorization") if k in declined[0].trace}
             return Answer("partial", "\n\n".join(texts), sources=[x for _, a in routed for x in a.sources], trace={**keys, "scope_decline": declined[0].trace["scope_decline"], "answered_parts": [p for p, _ in routed]},
                           completion_tokens=sum(a.completion_tokens for _, a in sub))
-        if len(routed) < 2 or len({a.trace["route"]["tool"] for _, a in routed}) < 2 or any(a.status in ("needs_confirmation", "refused") for _, a in routed):
+        different = len({(a.trace["route"]["tool"], json.dumps({k: v for k, v in a.trace["route"].items() if k != "tool"}, sort_keys=True)) for _, a in routed}) >= 2  # another tool OR another day, period or object
+        if any(a.status in ("needs_confirmation", "refused") for _, a in routed) or not routed or (len(routed) < 2 and len(sub) == len(routed)) or (len(routed) >= 2 and not different):
             return None
+        if len(routed) < len(sub):  # one part has no tool: the answerable ones are answered, the other is reported with its words, nothing is dropped
+            texts = [a.text if a.status in ("answered", "written", "fallback") else f"Zu „{p.rstrip('?')}“: {a.text}" for p, a in sub]
+            return Answer("partial", "\n\n".join(texts), sources=[x for _, a in routed for x in a.sources], trace={"compound": [p for p, _ in sub], "history_route": dict(routed[-1][1].trace["route"]), "parts": [{"part": p, "status": a.status, "tool": a.trace.get("route", {}).get("tool")} for p, a in sub]},
+                          completion_tokens=sum(a.completion_tokens for _, a in sub))
         texts, status = [], "answered"
         for p, a in routed:
             texts.append(a.text if a.status in ("answered", "written", "fallback") else f"Zu „{p.rstrip('?')}“: {a.text}")
             if a.status not in ("answered", "written", "fallback"):
                 status = "partial"
         return Answer("answered" if status == "answered" else "answered", "\n\n".join(texts), sources=[x for _, a in routed for x in a.sources],
-                      trace={"compound": [p for p, _ in routed], "parts": [{"part": p, "status": a.status, "tool": a.trace.get("route", {}).get("tool")} for p, a in routed]}, completion_tokens=sum(a.completion_tokens for _, a in routed))
+                      trace={"compound": [p for p, _ in routed], "history_route": dict(routed[-1][1].trace["route"]), "parts": [{"part": p, "status": a.status, "tool": a.trace.get("route", {}).get("tool")} for p, a in routed]}, completion_tokens=sum(a.completion_tokens for _, a in routed))
 
     def _combine(self, utterance: str, subs: list[tuple[str, Answer]], used: int = 0) -> Answer:
         """The answers of the concerns of ONE request in the order of the request. A declined concern is named, an unanswerable one is reported with its words, none is dropped."""
@@ -295,7 +318,7 @@ class Assistant:
         texts = [a.text if a.status in ("answered", "written", "fallback") or a.trace.get("scope_decline") else f"Zu „{p.rstrip('?., ')}“: {a.text}" for p, a in subs]
         ok = [a for _, a in subs if a.status in ("answered", "written", "fallback", "needs_confirmation")]
         status = "answered" if len(ok) == len(subs) and not declined else "partial" if ok else "abstained" if all(a.status == "abstained" for _, a in subs) else "refused" if declined and not ok else "partial"
-        trace: dict = {"parts": [{"part": p, "status": a.status, "tool": (a.trace.get("route") or {}).get("tool")} for p, a in subs], "route": (subs[0][1].trace.get("route") or {}), "tool": subs[0][1].trace.get("tool")}
+        trace: dict = {"parts": [{"part": p, "status": a.status, "tool": (a.trace.get("route") or {}).get("tool")} for p, a in subs], "route": (subs[0][1].trace.get("route") or {}), "history_route": (subs[-1][1].trace.get("route") or {}), "tool": subs[0][1].trace.get("tool")}
         if declined:
             trace.update({k: declined[0].trace[k] for k in ("ai_act", "basis", "tier", "via", "authorization", "scope_decline", "unsupported") if k in declined[0].trace})
         return Answer(status, "\n\n".join(texts), sources=[x for _, a in subs for x in a.sources], trace=trace, completion_tokens=used + sum(a.completion_tokens for _, a in subs))
