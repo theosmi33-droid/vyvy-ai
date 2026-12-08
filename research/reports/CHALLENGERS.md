@@ -68,7 +68,6 @@ Das Ergebnis empfiehlt nur den kurzen Vergleich (`tools/champion_challenger.py`)
 
 | Modell | EuroEval deutsch | Rang | Parameter Mrd. | Hinweis |
 |---|---|---|---|---|
-| Qwen/Qwen3.5-9B (val) | 1.97 (besser als der Champion) | 7 | 9.65 | mit Denken bewertet, das Produkt läuft ohne Denken |
 | danish-foundation-models/DFM-Mimir-v1.8 (val) | 2.39 | 10 | 1.79 | Instruktionsmodell ohne Denken |
 | mistralai/Ministral-3-8B-Instruct-2512 (val) | 2.5 | 11 | 7.42 | Instruktionsmodell ohne Denken |
 | mistralai/Ministral-3-8B-Base-2512 (val) | 2.57 | 12 | 8.92 | Basismodell, kein Assistent |
