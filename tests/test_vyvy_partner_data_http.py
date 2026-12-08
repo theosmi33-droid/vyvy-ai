@@ -135,5 +135,68 @@ def test_a_host_error_other_than_not_visible_is_not_hidden():
     h, data = _setup()
     h.routes.pop("/api/v1/tasks")
     assert data.tasks(ANNA) == []  # 404 = not visible
-    with pytest.raises(HostError):
+    with pytest.raises(HostUnavailable):  # an unavailable host is an OSError the engine reports, never an empty result and never an uncaught exception
         PartnerHttpData(lambda p, q: (_ for _ in ()).throw(HostError(500, "internal_error")), h.fetch, "t1").tasks(ANNA)
+
+
+# ---- review of the host's read interfaces (08.12.2026, read from the code of the host, not from a running instance: simulation fixtures) ----------------------------------------------------------------
+
+def _raising(status, code=""):
+    def transport(path, params):
+        raise HostError(status, code)
+    return transport
+
+
+def test_the_error_answers_of_the_host_mean_not_visible_or_unavailable_never_a_crash():
+    from vyvy_core.partner_data_http import error_code
+
+    assert error_code({"ok": False, "error": "mandate_root_missing"}) == "mandate_root_missing" and error_code({"ok": False, "error": {"code": "device_revoked", "message": "x"}}) == "device_revoked"
+    assert error_code("Anhang nicht gefunden") == "" and error_code(None) == ""
+    gone = PartnerHttpData(_raising(503, "mandate_root_missing"), lambda p, q: (_ for _ in ()).throw(HostError(503, "mandate_root_missing")), "t1")
+    assert gone.sheet(ANNA, "x") is None and gone.document_pages(ANNA, "d") is None  # a storage that does not exist for this office: not there, existence of a foreign one is not revealed
+    for status, code in ((503, "ablage_getrennt"), (401, ""), (429, "rate_limited"), (400, "page_invalid")):
+        with pytest.raises(HostUnavailable):
+            PartnerHttpData(_raising(status, code), lambda p, q: b"", "t1").sheet(ANNA, "x")
+    with pytest.raises(HostUnavailable, match="Sitzung"):
+        PartnerHttpData(_raising(401), lambda p, q: b"", "t1").tasks(ANNA)
+
+
+def test_a_period_of_events_is_one_request_per_360_days_with_local_times_and_without_cancelled_ones():
+    calls = []
+
+    def transport(path, params):
+        calls.append(dict(params))
+        return {"ok": True, "events": [{"event_id": "a", "title": "Spät", "start_at": "2026-12-08T22:30:00Z", "all_day": False, "status": "confirmed"}, {"event_id": "b", "title": "Weg", "start_at": "2026-12-09T08:00:00Z", "status": "cancelled"},
+                                       {"event_id": "c", "title": "Messe", "start_date": "2026-12-10", "end_date": "2026-12-12", "all_day": True}, {"event_id": "d", "title": 5}]}
+
+    h = PartnerHttpData(transport, lambda p, q: b"", "t1")
+    rows = h.calendar_range(ANNA, dt.date(2026, 12, 7), dt.date(2026, 12, 31))
+    assert len(calls) == 1 and [(r["date"], r["start"], r["title"]) for r in rows] == [("2026-12-08", "23:30", "Spät"), ("2026-12-10", "00:00", "Messe")] and h.dropped == 2
+    calls.clear()
+    h.calendar_range(ANNA, dt.date(2026, 1, 1), dt.date(2027, 12, 31))
+    assert len(calls) == 3 and all((dt.date.fromisoformat(c["end"]) - dt.date.fromisoformat(c["start"])).days <= 362 for c in calls)  # the host refuses windows over 400 days
+
+
+def test_a_server_path_of_an_attachment_never_reaches_the_engine():
+    thread = {"ok": True, "messages": [{"id": 1, "direction": "inbound", "from_redacted": "kunde@beispiel.de", "subject": "Anfrage", "body": "Text", "attachments": [
+        {"id": 5, "filename_redacted": "a.docx", "is_inline": 0, "content_ref_json": {"status": "accepted", "storage_path": "/srv/privat/mandant-7/a.docx"}, "content_ref": "{\"storage_path\": \"/srv/privat\"}"}]}]}
+    h = PartnerHttpData(lambda p, q: thread, lambda p, q: b"x", "t1")
+    mail = h.mail(ANNA, "m1")
+    assert "/srv" not in json.dumps(mail) and "storage_path" not in json.dumps(mail)
+    assert [n for n, _ in h.mail_files(ANNA, "m1")] == ["a.docx"]
+
+
+def test_the_catalog_comes_from_the_lists_the_host_answers_for_this_session():
+    routes = {"/api/mailbox/mailbox": {"ok": True, "threads": [{"id": 11, "from_redacted": "Frau Köhler", "subject": "Lieferverzug"}, {"id": "t/../x", "subject": "böse"}], "has_more": False},
+              "/api/v1/projects": {"items": [{"id": "p1", "name": "Neubau Kita"}, {"id": 3, "name": 5}], "total": 2},
+              "/api/upload-v2/mandate": {"ok": True, "data": {"files": [{"id": "ZG9j", "name": "vertrag.pdf", "display_name": "Mietvertrag Gewerbestraße", "extension": "PDF"}, {"id": "dGFi", "name": "kosten.xlsx", "extension": "xlsx"}, {"name": "ohne-id.txt"}]}}}
+    seen = []
+
+    def transport(path, params):
+        seen.append((path, dict(params)))
+        return routes[path]
+
+    h = PartnerHttpData(transport, lambda p, q: b"", "t1")
+    cat = h.catalog(ANNA)
+    assert cat == {"mails": {"11": "E-Mail von Frau Köhler: Lieferverzug"}, "docs": {"ZG9j": "Mietvertrag Gewerbestraße"}, "sheets": {"dGFi": "kosten.xlsx"}, "projects": {"p1": "Neubau Kita"}} and h.dropped == 3
+    assert not any(k in {"tenant", "tenant_id", "user", "role"} for _, q in seen for k in q)  # no identity travels as a parameter

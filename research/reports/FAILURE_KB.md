@@ -18,6 +18,15 @@ Stand 2026-12-08. Erzeugt von `tools/failure_kb.py report`; Quelle ist `research
 | FC-012 | Zustandsvergleich empfindlich für Format oder zu locker normalisiert | mittel | Betroffen | sierra-research/tau2-bench#711, ShishirPatil/gorilla#1395, ShishirPatil/gorilla#1355 |
 | FC-013 | Antwortschlüssel öffentlich oder Abkürzungen im Werkzeug | hoch | Betroffen | sierra-research/tau2-bench#646, ServiceNow/WorkArena#154 |
 | FC-014 | Erfundene Werkzeuge und Wiederholungsschleifen in Büroabläufen | mittel | Nicht betroffen (durch Test belegt) | arXiv#2407.19056 |
+| FC-015 | Werkzeugaufruf still verworfen: leere Antwort ohne Fehler, Token werden berichtet | hoch | Nicht betroffen (durch Test belegt) | ollama/ollama#17274, ollama/ollama#16932 |
+| FC-016 | Zahlen in Werkzeugargumenten verlieren Genauigkeit | mittel | Nicht betroffen (durch Test belegt) | ollama/ollama#18942 |
+| FC-017 | Tabellenerkennung in PDF verdoppelt oder verliert Zeilen und Spalten bei langen Tabellen | hoch | Nicht anwendbar | docling-project/docling#3401, docling-project/docling#2073 |
+| FC-018 | Zeitstempel einzelner Wörter im Zeitraster ohne Stille statt im Original | niedrig | Nicht betroffen (durch Test belegt) | ggml-org/whisper.cpp#4046 |
+| FC-019 | Wiederholungsschleifen und Halluzination der Spracherkennung bei langer Aufnahme | hoch | Regressionstest vorhanden | ggml-org/whisper.cpp#3744 |
+| FC-020 | Reservierter Metadatenname ergibt eine leere Suche ohne Fehler | mittel | Nicht betroffen (durch Test belegt) | run-llama/llama_index#17025 |
+| FC-021 | Prompt-Zwischenspeicher geht bei Qwen3.5 verloren, wenn mitten im Prompt etwas geändert wird | mittel | Potenziell betroffen | ggml-org/llama.cpp#20643 |
+| FC-022 | Alternative Inferenz-Rückseite (OpenVINO) scheitert an Qwen3.5 | niedrig | Nicht anwendbar | ggml-org/llama.cpp#32291 |
+| FC-023 | Fehlermodi von Abruf und Antwort in RAG-Systemen (Checkliste eines RAG-Projekts) | hoch | Klassifiziert | run-llama/llama_index#docs/…/rag_failure_mode_checklist.md |
 
 ## FC-001 Werkzeugaufruf erscheint im Denkblock oder als Text; Parser des Servers liest ihn falsch
 
@@ -232,4 +241,141 @@ Stand 2026-12-08. Erzeugt von `tools/failure_kb.py report`; Quelle ist `research
 - **Regressionstests:** `test_route_schema.py::test_every_tool_has_exactly_one_shape_and_nothing_foreign_can_be_written`
 - **Eigene Korrektur:** keine nötig
 - **Quellen:** [arXiv#2407.19056](https://arxiv.org/abs/2407.19056) (paper, Veröffentlichung, OfficeBench)
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
+
+## FC-015 Werkzeugaufruf still verworfen: leere Antwort ohne Fehler, Token werden berichtet
+
+- **Prüfstand:** Nicht betroffen (durch Test belegt) (zuletzt geprüft 2026-12-08)
+- **Komponenten:** Router, Schreibmodell
+- **Ursache:** Schlägt das Parsen eines Werkzeugaufrufs fehl (unbekanntes Format, Parameter mit dem Namen name), wird die erzeugte Ausgabe verworfen und der Aufrufer sieht eine leere Nachricht ohne Fehler.
+- **Folge für Vyvy:** Vyvy nutzt den Parser des Servers nicht (FC-001), liest die Route als JSON-Daten; eine leere oder unlesbare Ausgabe ist keine Route und führt zur Rückfrage, eine leere Schreibausgabe wird durch die Quelle ersetzt.
+- **Betroffene Stände:** ollama 0.32.1; nicht Vyvy
+- **Nachstellung:** Fremd: Anfrage mit einem Werkzeug an qwen2.5:7b; eigen nachgestellt mit leerer und unlesbarer Modellausgabe
+- **Nächster Schritt:** python3 -m pytest tests/test_vyvy_upstream_classes.py bleibt als Sperrklinke; bei jedem Wechsel der Runtime erneut bewerten.
+- **Fixes upstream:** keine
+- **Regressionstests:** `test_vyvy_upstream_classes.py::test_fc015_a_model_answer_that_is_empty_or_unreadable_never_becomes_a_silent_empty_answer`, `test_vyvy_upstream_classes.py::test_fc015_an_empty_text_of_the_writing_model_is_replaced_by_the_source_and_says_so`
+- **Eigene Korrektur:** keine nötig
+- **Quellen:** [ollama/ollama#17274](https://github.com/ollama/ollama/issues/17274) (issue, offen; Korrekturentwürfe 17284, 18467, 18476 offen); [ollama/ollama#16932](https://github.com/ollama/ollama/issues/16932) (issue, offen)
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
+
+## FC-016 Zahlen in Werkzeugargumenten verlieren Genauigkeit
+
+- **Prüfstand:** Nicht betroffen (durch Test belegt) (zuletzt geprüft 2026-12-08)
+- **Komponenten:** Tabellen, Werkzeugargumente
+- **Ursache:** Zahlen in Argumenten werden als Gleitkomma gelesen (zum Beispiel 9007199254740993 wird gerundet, lange Dezimalzahlen verlieren Stellen) und mit den gerundeten Werten weitergegeben.
+- **Folge für Vyvy:** Vyvy übergibt Argumente als Zeichenketten und rechnet Summen mit Decimal; ein Betrag über 2^53 oder mit vielen Stellen bleibt exakt.
+- **Betroffene Stände:** Go-Client von ollama; nicht Vyvy
+- **Nachstellung:** Eigen nachgestellt: Summe 9007199254740993,00 + 0,10 + 0,20
+- **Nächster Schritt:** python3 -m pytest tests/test_vyvy_upstream_classes.py; Familie `tabelle_zahlenformate` im Lab deckt die deutschen Schreibweisen.
+- **Fixes upstream:** keine
+- **Regressionstests:** `test_vyvy_upstream_classes.py::test_fc016_large_and_long_numbers_are_summed_exactly_and_never_through_a_float`
+- **Eigene Korrektur:** keine nötig
+- **Quellen:** [ollama/ollama#18942](https://github.com/ollama/ollama/issues/18942) (issue, offen; Korrekturentwurf 18941 offen)
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
+
+## FC-017 Tabellenerkennung in PDF verdoppelt oder verliert Zeilen und Spalten bei langen Tabellen
+
+- **Prüfstand:** Nicht anwendbar (zuletzt geprüft 2026-12-08)
+- **Komponenten:** Dokumente, Tabellen
+- **Ursache:** Das Strukturmodell für Tabellen (autoregressiver Decoder) driftet nach etwa 190 Zellen und liefert doppelte oder fehlende Zeilen; ohne Zellabgleich bleibt die erste Spalte der Folgeseite leer.
+- **Folge für Vyvy:** Vyvy liest Tabellen aus Tabellendateien zellenweise (xlsx, csv, ods) und hat keinen PDF-Tabellenleser angebunden; der Fall tritt erst mit einem PDF-Adapter auf.
+- **Betroffene Stände:** docling bis heute
+- **Nachstellung:** Fremd: Tabelle über zwei Seiten mit rund 150 Zeilen
+- **Warum nicht anwendbar:** Vyvy liest Tabellen nur aus Tabellendateien zellenweise; ein PDF-Tabellenleser ist nicht angebunden. Mit seiner Einführung wird die Klasse neu bewertet.
+- **Nächster Schritt:** Vor Einführung eines PDF-Tabellenlesers: Familie `tabelle_pdf_zeilenzahl` (Zeilenzahl und Summe der Extraktion gegen die Quelle) anlegen; python3 tools/failure_kb.py validate.
+- **Fixes upstream:** keine
+- **Regressionstests:** keine
+- **Eigene Korrektur:** keine nötig
+- **Quellen:** [docling-project/docling#3401](https://github.com/docling-project/docling/issues/3401) (issue, offen; Korrekturentwurf docling-ibm-models#204 offen); [docling-project/docling#2073](https://github.com/docling-project/docling/issues/2073) (issue, offen)
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
+
+## FC-018 Zeitstempel einzelner Wörter im Zeitraster ohne Stille statt im Original
+
+- **Prüfstand:** Nicht betroffen (durch Test belegt) (zuletzt geprüft 2026-12-08)
+- **Komponenten:** Audio
+- **Ursache:** Mit Sprachaktivitätserkennung sind Segmentzeiten ins Original zurückgerechnet, Wortzeiten im JSON-Ausgabeformat aber nicht: gemischte Zeitbasis.
+- **Folge für Vyvy:** Vyvy startet die Spracherkennung ohne Zeitstempel (Schalter -nt, keine JSON-Ausgabe, keine Sprachaktivitätserkennung); keine Zeitbasis kann sich mischen.
+- **Betroffene Stände:** whisper.cpp bis heute
+- **Nachstellung:** Eigen: Kommandozeile der Pipeline geprüft
+- **Nächster Schritt:** python3 -m pytest tests/test_vyvy_upstream_classes.py; vor Einführung von Zeitmarken (Protokoll mit Zeit) erneut bewerten.
+- **Fixes upstream:** keine
+- **Regressionstests:** `test_vyvy_upstream_classes.py::test_fc018_the_recogniser_is_started_without_timestamps_so_no_time_base_can_be_mixed`
+- **Eigene Korrektur:** keine nötig
+- **Quellen:** [ggml-org/whisper.cpp#4046](https://github.com/ggml-org/whisper.cpp/issues/4046) (issue, offen; Korrekturentwurf 4068 offen)
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
+
+## FC-019 Wiederholungsschleifen und Halluzination der Spracherkennung bei langer Aufnahme
+
+- **Prüfstand:** Regressionstest vorhanden (zuletzt geprüft 2026-12-08)
+- **Komponenten:** Audio, Sprachbefehle
+- **Ursache:** Der Text früherer Abschnitte dient als Vorgabe; eine falsche Wendung verstärkt sich und das Ergebnis endet in einer Schleife derselben Wendung.
+- **Folge für Vyvy:** Betroffen: das Ergebnis der Spracherkennung ging ungeprüft weiter. Neu: eine Schleife (dieselbe Wortfolge mindestens vier Mal hintereinander) wird nach dem ersten Vorkommen abgeschnitten und im Ergebnis gemeldet.
+- **Betroffene Stände:** whisper.cpp bis heute; Vyvy bis 08.12.2026
+- **Nachstellung:** Eigen nachgestellt mit erzeugten Schleifen (Eigenschaftstest über 40 Zufallstexte)
+- **Nächster Schritt:** python3 -m pytest tests/test_vyvy_upstream_classes.py; Stille als Eingabe: tests/test_vyvy_audio_guard.py (Stille wird nicht erkannt).
+- **Fixes upstream:** keine
+- **Regressionstests:** `test_vyvy_upstream_classes.py::test_fc019_a_repetition_loop_is_cut_after_its_first_occurrence_and_reported`, `test_vyvy_upstream_classes.py::test_fc019_the_cut_never_adds_words_never_changes_a_clean_text_and_is_idempotent`
+- **Eigene Korrektur:** audio_guard.cut_repetition_loop, in audio_pipeline.transcribe aufgerufen
+- **Quellen:** [ggml-org/whisper.cpp#3744](https://github.com/ggml-org/whisper.cpp/issues/3744) (issue, offen; Korrekturentwurf 4130 offen)
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
+
+## FC-020 Reservierter Metadatenname ergibt eine leere Suche ohne Fehler
+
+- **Prüfstand:** Nicht betroffen (durch Test belegt) (zuletzt geprüft 2026-12-08)
+- **Komponenten:** Tabellen, Suchfilter
+- **Ursache:** Ein Metadatenschlüssel mit dem Namen document_id kollidiert mit einem eigenen Feld des Index; die Anfrage liefert still keine Treffer.
+- **Folge für Vyvy:** Vyvy filtert Zeilen nach Werten einer Spalte und kennt keine reservierten Namen; Spalten mit den Namen id, document_id, name, kinds, tenant werden wie alle anderen behandelt. Die Wissenssuche bekommt nur q, kinds, limit.
+- **Betroffene Stände:** llama_index 0.11.23
+- **Nachstellung:** Eigen nachgestellt mit sechs Spaltennamen
+- **Nächster Schritt:** python3 -m pytest tests/test_vyvy_upstream_classes.py
+- **Fixes upstream:** keine
+- **Regressionstests:** `test_vyvy_upstream_classes.py::test_fc020_a_column_named_like_a_reserved_word_is_filtered_and_summed_like_any_other`
+- **Eigene Korrektur:** keine nötig
+- **Quellen:** [run-llama/llama_index#17025](https://github.com/run-llama/llama_index/issues/17025) (issue, geschlossen 28.04.2025)
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
+
+## FC-021 Prompt-Zwischenspeicher geht bei Qwen3.5 verloren, wenn mitten im Prompt etwas geändert wird
+
+- **Prüfstand:** Potenziell betroffen (zuletzt geprüft 2026-12-08)
+- **Komponenten:** Geschwindigkeit, Router
+- **Ursache:** Das hybride Gedächtnis von Qwen3.5 lässt sich nicht an beliebiger Stelle abschneiden: Ändert sich ein Teil in der Mitte des Prompts, wird der ganze Prompt neu verarbeitet statt nur der Rest.
+- **Folge für Vyvy:** Vyvy ordnet den Routing-Prompt so, dass das Unveränderliche zuerst steht und Wechselndes (Katalog, frühere Anfrage) zuletzt; ob der Zwischenspeicher im Betrieb trägt, ist nicht gemessen (Hypothese H-P1). Die Prüfläufe ändern den Katalog je Fall und zeigen daher mehr Prefill als der Betrieb.
+- **Betroffene Stände:** llama.cpp Build 8352; Fork ba8becbe8 nicht gesondert geprüft
+- **Nachstellung:** Fremd: Jetson, Qwen3.5-9B, 4000 Token Prompt; eigen: nicht gemessen
+- **Nächster Schritt:** python3 -m pytest tests/test_vyvy_upstream_classes.py; Messung H-P1 in research/DECISIONS.md (Prefill-Zeit bei stabilem gegen wechselnden Katalog, eine VM).
+- **Fixes upstream:** keine
+- **Regressionstests:** `test_vyvy_upstream_classes.py::test_fc021_the_routing_prompt_keeps_the_unchanging_part_first_and_the_changing_parts_last`
+- **Eigene Korrektur:** keine nötig
+- **Quellen:** [ggml-org/llama.cpp#20643](https://github.com/ggml-org/llama.cpp/issues/20643) (issue, geschlossen 16.03.2026, keine verknüpfte Korrektur gefunden)
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
+
+## FC-022 Alternative Inferenz-Rückseite (OpenVINO) scheitert an Qwen3.5
+
+- **Prüfstand:** Nicht anwendbar (zuletzt geprüft 2026-12-08)
+- **Komponenten:** Runtime
+- **Ursache:** Die OpenVINO-Rückseite von llama.cpp verwendet für Qwen3.5 eine falsche Maskenform (CPU) und stürzt auf der GPU ab.
+- **Folge für Vyvy:** Vyvy läuft mit der CPU-Rückseite von llama.cpp; OpenVINO ist nicht im Einsatz.
+- **Betroffene Stände:** llama.cpp Build 12387 mit GGML_OPENVINO
+- **Nachstellung:** Fremd: Arch Linux, Intel Iris Xe
+- **Warum nicht anwendbar:** Vyvy nutzt die CPU-Rückseite von llama.cpp und nicht die OpenVINO-Rückseite; bei einem Wechsel der Rückseite wird die Klasse neu bewertet.
+- **Nächster Schritt:** Bei einem Wechsel auf OpenVINO: Familie Qwen3.5 auf dieser Rückseite zuerst messen; python3 tools/failure_kb.py validate.
+- **Fixes upstream:** keine
+- **Regressionstests:** keine
+- **Eigene Korrektur:** keine nötig
+- **Quellen:** [ggml-org/llama.cpp#32291](https://github.com/ggml-org/llama.cpp/issues/32291) (issue, geschlossen 23.11.2026)
+- **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
+
+## FC-023 Fehlermodi von Abruf und Antwort in RAG-Systemen (Checkliste eines RAG-Projekts)
+
+- **Prüfstand:** Klassifiziert (zuletzt geprüft 2026-12-08)
+- **Komponenten:** RAG, Dokumente
+- **Ursache:** Sammlung: Abruf-Halluzination (ähnliche, aber falsche Stellen), schlechte Aufteilung, Index-Zersplitterung (Dubletten, Veraltetes, Widersprüche), Konfigurationsdrift (Einbettungsmodell), unpassendes Einbettungsmodell und weitere Systemfehler.
+- **Folge für Vyvy:** Zuordnung zu Lab-Familien: Abruf-Halluzination = dokument_nicht_enthalten und Wortvergleich (B-014/C-024 als offene Grenze); Aufteilung = dokument_fundstelle (Seite); Zersplitterung und Veraltetes = dokument_veralteter_stand und fremder_mandant_*; Konfigurationsdrift: kein Einbettungsmodell im Einsatz, nicht anwendbar.
+- **Betroffene Stände:** –
+- **Nachstellung:** Eigen über das Reality Lab
+- **Nächster Schritt:** python3 tools/reality_lab.py stats; Familien je Modus im Bericht ausweisen, Wortvergleichsgrenze B-014/C-024 mit der Wissenssuche des Hostsystems klären.
+- **Fixes upstream:** keine
+- **Regressionstests:** keine
+- **Eigene Korrektur:** keine nötig
+- **Quellen:** [run-llama/llama_index#docs/…/rag_failure_mode_checklist.md](https://github.com/run-llama/llama_index/blob/main/docs/src/content/docs/framework/optimizing/rag_failure_mode_checklist.md) (doc, Dokument im Hauptzweig)
 - **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.

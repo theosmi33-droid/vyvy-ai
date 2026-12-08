@@ -23,7 +23,9 @@ KB = ROOT / "research" / "upstream" / "failure_kb.json"
 REPORT = ROOT / "research" / "reports" / "FAILURE_KB.md"
 TESTS = ROOT / "tests"
 
-STATUS = ["Betroffen", "Nicht betroffen (durch Test belegt)", "Noch nicht geprüft", "Bereits korrigiert", "Nicht anwendbar"]
+STATUS = ["Betroffen", "Nicht betroffen (durch Test belegt)", "Noch nicht geprüft", "Bereits korrigiert", "Nicht anwendbar",
+          "Neu", "Klassifiziert", "Potenziell betroffen", "Reproduziert", "Korrektur verfügbar", "Korrektur geprüft", "Korrigiert", "Regressionstest vorhanden", "Blockiert"]  # the lifecycle of a finding; the first five are the older vocabulary
+NEW_SCHEMA_FROM = 15  # classes from FC-015 on carry per source the licence and the time of the last update, and the fields related, reproducible and last_evidence
 CRITICALITY = ["kritisch", "hoch", "mittel", "niedrig"]
 REQUIRED = ["id", "title", "sources", "components", "cause", "impact_on_vyvy", "affected_revisions", "reproduction", "tests", "criticality", "upstream_fixes", "status", "own_fix", "license_provenance", "last_review"]
 SOURCE_FIELDS = ["project", "ref", "url", "kind", "state"]
@@ -79,6 +81,14 @@ def validate(kb: dict, tests_dir: Path = TESTS) -> list[str]:
             if not _test_exists(t, tests_dir):
                 bad.append(f"{cid}: Test {t} existiert nicht")
         st = c.get("status")
+        if int(re.sub(r"\D", "", cid) or 0) >= NEW_SCHEMA_FROM:
+            for s in c.get("sources", []):
+                if not s.get("license") or not s.get("updated_at"):
+                    bad.append(f"{cid}: Quelle {s.get('project')}#{s.get('ref')} ohne Lizenz oder Aktualisierungszeit")
+            if not isinstance(c.get("related"), list) or c.get("reproducible") not in ("ja", "nein", "fremd", "nicht prüfbar") or not c.get("last_evidence"):
+                bad.append(f"{cid}: related (Liste), reproducible (ja|nein|fremd|nicht prüfbar) und last_evidence fehlen")
+        if st in ("Korrigiert", "Regressionstest vorhanden", "Korrektur geprüft", "Reproduziert") and not c.get("tests"):
+            bad.append(f"{cid}: Status {st} braucht mindestens einen verknüpften Test")
         if st == "Nicht betroffen (durch Test belegt)" and not c.get("tests"):
             bad.append(f"{cid}: 'nicht betroffen' ohne Test ist nicht belegt")
         if st == "Nicht anwendbar" and len(c.get("not_applicable_reason", "")) < 40:

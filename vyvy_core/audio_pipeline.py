@@ -18,7 +18,7 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .audio_guard import check_wav, sounds_like_something
+from .audio_guard import cut_repetition_loop, check_wav, sounds_like_something
 from .inputs import detect
 
 ALLOWED_KINDS = {"wav", "mp3", "flac", "ogg", "m4a", "mp4"}
@@ -119,4 +119,5 @@ def transcribe(wav: bytes, *, whisper_cli: str, model: str, language: str = "de"
             return AudioResult(False, reason="Spracherkenner nicht installiert")
     if p.returncode != 0:
         return AudioResult(False, reason=f"Spracherkennung fehlgeschlagen (Code {p.returncode})")
-    return AudioResult(True, text=p.stdout.decode("utf-8", "replace").strip(), steps=["whisper isolated"])
+    text, looped = cut_repetition_loop(p.stdout.decode("utf-8", "replace").strip())
+    return AudioResult(True, text=text, steps=["whisper isolated"] + (["Wiederholungsschleife der Spracherkennung abgeschnitten: der Text kann unvollständig sein"] if looped else []))

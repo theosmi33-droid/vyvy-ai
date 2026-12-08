@@ -118,3 +118,22 @@ def sounds_like_something(data: bytes, verdict: AudioVerdict, *, floor: float = 
     step = max(1, len(a) // max_samples)
     peak = max((abs(a[i]) for i in range(0, len(a), step)), default=0) / scale
     return (True, "") if peak >= floor else (False, f"kein Signal (Spitzenpegel {peak:.5f} unter {floor}): Stille wird nicht erkannt, sonst entsteht Text ohne Sprache")
+
+
+def cut_repetition_loop(text: str, *, min_repeats: int = 4, max_ngram: int = 8) -> tuple[str, bool]:
+    """A recogniser that feeds its own output back can fall into a loop ("Vielen Dank. Vielen Dank. Vielen Dank. …", a phrase that repeats again and again). Whatever stands before the loop is kept, the loop is cut
+    after its first occurrence, and the caller is told (True): a transcript with a loop is not delivered as if it were complete. Detection: the same word sequence of 1 to `max_ngram` words repeats at least
+    `min_repeats` times directly after itself."""
+    words = text.split()
+    n = len(words)
+    for size in range(1, max_ngram + 1):
+        i = 0
+        while i + size * min_repeats <= n:
+            unit = [w.strip(".,;:!?").lower() for w in words[i:i + size]]
+            reps = 1
+            while i + size * (reps + 1) <= n and [w.strip(".,;:!?").lower() for w in words[i + size * reps:i + size * (reps + 1)]] == unit:
+                reps += 1
+            if reps >= min_repeats:
+                return " ".join(words[:i + size]), True
+            i += 1
+    return text, False

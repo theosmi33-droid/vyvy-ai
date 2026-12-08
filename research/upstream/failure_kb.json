@@ -628,6 +628,364 @@
       "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.",
       "last_review": "2026-12-08",
       "next_step": "Bei mehrstufigen Aufgaben im Reality Lab Schrittgrenze und Schleifenprüfung je Familie mitführen."
+    },
+    {
+      "id": "FC-015",
+      "title": "Werkzeugaufruf still verworfen: leere Antwort ohne Fehler, Token werden berichtet",
+      "sources": [
+        {
+          "project": "ollama/ollama",
+          "ref": "17274",
+          "url": "https://github.com/ollama/ollama/issues/17274",
+          "kind": "issue",
+          "state": "offen; Korrekturentwürfe 17284, 18467, 18476 offen",
+          "license": "MIT",
+          "updated_at": "2026-09-14"
+        },
+        {
+          "project": "ollama/ollama",
+          "ref": "16932",
+          "url": "https://github.com/ollama/ollama/issues/16932",
+          "kind": "issue",
+          "state": "offen",
+          "license": "MIT",
+          "updated_at": "2026-06-26"
+        }
+      ],
+      "components": [
+        "Router",
+        "Schreibmodell"
+      ],
+      "cause": "Schlägt das Parsen eines Werkzeugaufrufs fehl (unbekanntes Format, Parameter mit dem Namen name), wird die erzeugte Ausgabe verworfen und der Aufrufer sieht eine leere Nachricht ohne Fehler.",
+      "impact_on_vyvy": "Vyvy nutzt den Parser des Servers nicht (FC-001), liest die Route als JSON-Daten; eine leere oder unlesbare Ausgabe ist keine Route und führt zur Rückfrage, eine leere Schreibausgabe wird durch die Quelle ersetzt.",
+      "affected_revisions": "ollama 0.32.1; nicht Vyvy",
+      "reproduction": "Fremd: Anfrage mit einem Werkzeug an qwen2.5:7b; eigen nachgestellt mit leerer und unlesbarer Modellausgabe",
+      "tests": [
+        "test_vyvy_upstream_classes.py::test_fc015_a_model_answer_that_is_empty_or_unreadable_never_becomes_a_silent_empty_answer",
+        "test_vyvy_upstream_classes.py::test_fc015_an_empty_text_of_the_writing_model_is_replaced_by_the_source_and_says_so"
+      ],
+      "criticality": "hoch",
+      "upstream_fixes": [],
+      "status": "Nicht betroffen (durch Test belegt)",
+      "own_fix": "",
+      "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.",
+      "last_review": "2026-12-08",
+      "next_step": "python3 -m pytest tests/test_vyvy_upstream_classes.py bleibt als Sperrklinke; bei jedem Wechsel der Runtime erneut bewerten.",
+      "related": [
+        "FC-001",
+        "FC-008"
+      ],
+      "reproducible": "fremd",
+      "last_evidence": "08.12.2026: 7 Eingabeformen der leeren oder unlesbaren Ausgabe, alle mit lesbarer Antwort"
+    },
+    {
+      "id": "FC-016",
+      "title": "Zahlen in Werkzeugargumenten verlieren Genauigkeit",
+      "sources": [
+        {
+          "project": "ollama/ollama",
+          "ref": "18942",
+          "url": "https://github.com/ollama/ollama/issues/18942",
+          "kind": "issue",
+          "state": "offen; Korrekturentwurf 18941 offen",
+          "license": "MIT",
+          "updated_at": "2026-10-15"
+        }
+      ],
+      "components": [
+        "Tabellen",
+        "Werkzeugargumente"
+      ],
+      "cause": "Zahlen in Argumenten werden als Gleitkomma gelesen (zum Beispiel 9007199254740993 wird gerundet, lange Dezimalzahlen verlieren Stellen) und mit den gerundeten Werten weitergegeben.",
+      "impact_on_vyvy": "Vyvy übergibt Argumente als Zeichenketten und rechnet Summen mit Decimal; ein Betrag über 2^53 oder mit vielen Stellen bleibt exakt.",
+      "affected_revisions": "Go-Client von ollama; nicht Vyvy",
+      "reproduction": "Eigen nachgestellt: Summe 9007199254740993,00 + 0,10 + 0,20",
+      "tests": [
+        "test_vyvy_upstream_classes.py::test_fc016_large_and_long_numbers_are_summed_exactly_and_never_through_a_float"
+      ],
+      "criticality": "mittel",
+      "upstream_fixes": [],
+      "status": "Nicht betroffen (durch Test belegt)",
+      "own_fix": "",
+      "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.",
+      "last_review": "2026-12-08",
+      "next_step": "python3 -m pytest tests/test_vyvy_upstream_classes.py; Familie `tabelle_zahlenformate` im Lab deckt die deutschen Schreibweisen.",
+      "related": [
+        "FC-012"
+      ],
+      "reproducible": "fremd",
+      "last_evidence": "08.12.2026: exakte Summe 9.007.199.254.740.993,30"
+    },
+    {
+      "id": "FC-017",
+      "title": "Tabellenerkennung in PDF verdoppelt oder verliert Zeilen und Spalten bei langen Tabellen",
+      "sources": [
+        {
+          "project": "docling-project/docling",
+          "ref": "3401",
+          "url": "https://github.com/docling-project/docling/issues/3401",
+          "kind": "issue",
+          "state": "offen; Korrekturentwurf docling-ibm-models#204 offen",
+          "license": "MIT",
+          "updated_at": "2026-11-16"
+        },
+        {
+          "project": "docling-project/docling",
+          "ref": "2073",
+          "url": "https://github.com/docling-project/docling/issues/2073",
+          "kind": "issue",
+          "state": "offen",
+          "license": "MIT",
+          "updated_at": "2026-05-01"
+        }
+      ],
+      "components": [
+        "Dokumente",
+        "Tabellen"
+      ],
+      "cause": "Das Strukturmodell für Tabellen (autoregressiver Decoder) driftet nach etwa 190 Zellen und liefert doppelte oder fehlende Zeilen; ohne Zellabgleich bleibt die erste Spalte der Folgeseite leer.",
+      "impact_on_vyvy": "Vyvy liest Tabellen aus Tabellendateien zellenweise (xlsx, csv, ods) und hat keinen PDF-Tabellenleser angebunden; der Fall tritt erst mit einem PDF-Adapter auf.",
+      "affected_revisions": "docling bis heute",
+      "reproduction": "Fremd: Tabelle über zwei Seiten mit rund 150 Zeilen",
+      "tests": [],
+      "criticality": "hoch",
+      "upstream_fixes": [],
+      "status": "Nicht anwendbar",
+      "own_fix": "",
+      "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.",
+      "last_review": "2026-12-08",
+      "next_step": "Vor Einführung eines PDF-Tabellenlesers: Familie `tabelle_pdf_zeilenzahl` (Zeilenzahl und Summe der Extraktion gegen die Quelle) anlegen; python3 tools/failure_kb.py validate.",
+      "related": [
+        "FC-007"
+      ],
+      "reproducible": "nicht prüfbar",
+      "last_evidence": "08.12.2026: kein PDF-Tabellenleser im Code (inputs.py meldet adapter_missing)",
+      "not_applicable_reason": "Vyvy liest Tabellen nur aus Tabellendateien zellenweise; ein PDF-Tabellenleser ist nicht angebunden. Mit seiner Einführung wird die Klasse neu bewertet."
+    },
+    {
+      "id": "FC-018",
+      "title": "Zeitstempel einzelner Wörter im Zeitraster ohne Stille statt im Original",
+      "sources": [
+        {
+          "project": "ggml-org/whisper.cpp",
+          "ref": "4046",
+          "url": "https://github.com/ggml-org/whisper.cpp/issues/4046",
+          "kind": "issue",
+          "state": "offen; Korrekturentwurf 4068 offen",
+          "license": "MIT",
+          "updated_at": "2026-11-16"
+        }
+      ],
+      "components": [
+        "Audio"
+      ],
+      "cause": "Mit Sprachaktivitätserkennung sind Segmentzeiten ins Original zurückgerechnet, Wortzeiten im JSON-Ausgabeformat aber nicht: gemischte Zeitbasis.",
+      "impact_on_vyvy": "Vyvy startet die Spracherkennung ohne Zeitstempel (Schalter -nt, keine JSON-Ausgabe, keine Sprachaktivitätserkennung); keine Zeitbasis kann sich mischen.",
+      "affected_revisions": "whisper.cpp bis heute",
+      "reproduction": "Eigen: Kommandozeile der Pipeline geprüft",
+      "tests": [
+        "test_vyvy_upstream_classes.py::test_fc018_the_recogniser_is_started_without_timestamps_so_no_time_base_can_be_mixed"
+      ],
+      "criticality": "niedrig",
+      "upstream_fixes": [],
+      "status": "Nicht betroffen (durch Test belegt)",
+      "own_fix": "",
+      "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.",
+      "last_review": "2026-12-08",
+      "next_step": "python3 -m pytest tests/test_vyvy_upstream_classes.py; vor Einführung von Zeitmarken (Protokoll mit Zeit) erneut bewerten.",
+      "related": [
+        "FC-019"
+      ],
+      "reproducible": "fremd",
+      "last_evidence": "08.12.2026: Kommandozeile ohne -ojf, -owts, --vad"
+    },
+    {
+      "id": "FC-019",
+      "title": "Wiederholungsschleifen und Halluzination der Spracherkennung bei langer Aufnahme",
+      "sources": [
+        {
+          "project": "ggml-org/whisper.cpp",
+          "ref": "3744",
+          "url": "https://github.com/ggml-org/whisper.cpp/issues/3744",
+          "kind": "issue",
+          "state": "offen; Korrekturentwurf 4130 offen",
+          "license": "MIT",
+          "updated_at": "2026-09-25"
+        }
+      ],
+      "components": [
+        "Audio",
+        "Sprachbefehle"
+      ],
+      "cause": "Der Text früherer Abschnitte dient als Vorgabe; eine falsche Wendung verstärkt sich und das Ergebnis endet in einer Schleife derselben Wendung.",
+      "impact_on_vyvy": "Betroffen: das Ergebnis der Spracherkennung ging ungeprüft weiter. Neu: eine Schleife (dieselbe Wortfolge mindestens vier Mal hintereinander) wird nach dem ersten Vorkommen abgeschnitten und im Ergebnis gemeldet.",
+      "affected_revisions": "whisper.cpp bis heute; Vyvy bis 08.12.2026",
+      "reproduction": "Eigen nachgestellt mit erzeugten Schleifen (Eigenschaftstest über 40 Zufallstexte)",
+      "tests": [
+        "test_vyvy_upstream_classes.py::test_fc019_a_repetition_loop_is_cut_after_its_first_occurrence_and_reported",
+        "test_vyvy_upstream_classes.py::test_fc019_the_cut_never_adds_words_never_changes_a_clean_text_and_is_idempotent"
+      ],
+      "criticality": "hoch",
+      "upstream_fixes": [],
+      "status": "Regressionstest vorhanden",
+      "own_fix": "audio_guard.cut_repetition_loop, in audio_pipeline.transcribe aufgerufen",
+      "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.",
+      "last_review": "2026-12-08",
+      "next_step": "python3 -m pytest tests/test_vyvy_upstream_classes.py; Stille als Eingabe: tests/test_vyvy_audio_guard.py (Stille wird nicht erkannt).",
+      "related": [
+        "FC-018"
+      ],
+      "reproducible": "ja",
+      "last_evidence": "08.12.2026: Schleife wird abgeschnitten und gemeldet; saubere Texte bleiben unverändert"
+    },
+    {
+      "id": "FC-020",
+      "title": "Reservierter Metadatenname ergibt eine leere Suche ohne Fehler",
+      "sources": [
+        {
+          "project": "run-llama/llama_index",
+          "ref": "17025",
+          "url": "https://github.com/run-llama/llama_index/issues/17025",
+          "kind": "issue",
+          "state": "geschlossen 28.04.2025",
+          "license": "MIT",
+          "updated_at": "2025-04-28"
+        }
+      ],
+      "components": [
+        "Tabellen",
+        "Suchfilter"
+      ],
+      "cause": "Ein Metadatenschlüssel mit dem Namen document_id kollidiert mit einem eigenen Feld des Index; die Anfrage liefert still keine Treffer.",
+      "impact_on_vyvy": "Vyvy filtert Zeilen nach Werten einer Spalte und kennt keine reservierten Namen; Spalten mit den Namen id, document_id, name, kinds, tenant werden wie alle anderen behandelt. Die Wissenssuche bekommt nur q, kinds, limit.",
+      "affected_revisions": "llama_index 0.11.23",
+      "reproduction": "Eigen nachgestellt mit sechs Spaltennamen",
+      "tests": [
+        "test_vyvy_upstream_classes.py::test_fc020_a_column_named_like_a_reserved_word_is_filtered_and_summed_like_any_other"
+      ],
+      "criticality": "mittel",
+      "upstream_fixes": [],
+      "status": "Nicht betroffen (durch Test belegt)",
+      "own_fix": "",
+      "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.",
+      "last_review": "2026-12-08",
+      "next_step": "python3 -m pytest tests/test_vyvy_upstream_classes.py",
+      "related": [
+        "FC-004"
+      ],
+      "reproducible": "fremd",
+      "last_evidence": "08.12.2026: 6 von 6 Namen"
+    },
+    {
+      "id": "FC-021",
+      "title": "Prompt-Zwischenspeicher geht bei Qwen3.5 verloren, wenn mitten im Prompt etwas geändert wird",
+      "sources": [
+        {
+          "project": "ggml-org/llama.cpp",
+          "ref": "20643",
+          "url": "https://github.com/ggml-org/llama.cpp/issues/20643",
+          "kind": "issue",
+          "state": "geschlossen 16.03.2026, keine verknüpfte Korrektur gefunden",
+          "license": "MIT",
+          "updated_at": "2026-03-16"
+        }
+      ],
+      "components": [
+        "Geschwindigkeit",
+        "Router"
+      ],
+      "cause": "Das hybride Gedächtnis von Qwen3.5 lässt sich nicht an beliebiger Stelle abschneiden: Ändert sich ein Teil in der Mitte des Prompts, wird der ganze Prompt neu verarbeitet statt nur der Rest.",
+      "impact_on_vyvy": "Vyvy ordnet den Routing-Prompt so, dass das Unveränderliche zuerst steht und Wechselndes (Katalog, frühere Anfrage) zuletzt; ob der Zwischenspeicher im Betrieb trägt, ist nicht gemessen (Hypothese H-P1). Die Prüfläufe ändern den Katalog je Fall und zeigen daher mehr Prefill als der Betrieb.",
+      "affected_revisions": "llama.cpp Build 8352; Fork ba8becbe8 nicht gesondert geprüft",
+      "reproduction": "Fremd: Jetson, Qwen3.5-9B, 4000 Token Prompt; eigen: nicht gemessen",
+      "tests": [
+        "test_vyvy_upstream_classes.py::test_fc021_the_routing_prompt_keeps_the_unchanging_part_first_and_the_changing_parts_last"
+      ],
+      "criticality": "mittel",
+      "upstream_fixes": [],
+      "status": "Potenziell betroffen",
+      "own_fix": "",
+      "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.",
+      "last_review": "2026-12-08",
+      "next_step": "python3 -m pytest tests/test_vyvy_upstream_classes.py; Messung H-P1 in research/DECISIONS.md (Prefill-Zeit bei stabilem gegen wechselnden Katalog, eine VM).",
+      "related": [
+        "FC-006"
+      ],
+      "reproducible": "nicht prüfbar",
+      "last_evidence": "08.12.2026: Reihenfolge belegt, Wirkung im Betrieb offen"
+    },
+    {
+      "id": "FC-022",
+      "title": "Alternative Inferenz-Rückseite (OpenVINO) scheitert an Qwen3.5",
+      "sources": [
+        {
+          "project": "ggml-org/llama.cpp",
+          "ref": "32291",
+          "url": "https://github.com/ggml-org/llama.cpp/issues/32291",
+          "kind": "issue",
+          "state": "geschlossen 23.11.2026",
+          "license": "MIT",
+          "updated_at": "2026-11-23"
+        }
+      ],
+      "components": [
+        "Runtime"
+      ],
+      "cause": "Die OpenVINO-Rückseite von llama.cpp verwendet für Qwen3.5 eine falsche Maskenform (CPU) und stürzt auf der GPU ab.",
+      "impact_on_vyvy": "Vyvy läuft mit der CPU-Rückseite von llama.cpp; OpenVINO ist nicht im Einsatz.",
+      "affected_revisions": "llama.cpp Build 12387 mit GGML_OPENVINO",
+      "reproduction": "Fremd: Arch Linux, Intel Iris Xe",
+      "tests": [],
+      "criticality": "niedrig",
+      "upstream_fixes": [],
+      "status": "Nicht anwendbar",
+      "own_fix": "",
+      "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.",
+      "last_review": "2026-12-08",
+      "next_step": "Bei einem Wechsel auf OpenVINO: Familie Qwen3.5 auf dieser Rückseite zuerst messen; python3 tools/failure_kb.py validate.",
+      "related": [
+        "FC-006"
+      ],
+      "reproducible": "nicht prüfbar",
+      "last_evidence": "08.12.2026: gelesen, Vyvy nutzt die Rückseite nicht",
+      "not_applicable_reason": "Vyvy nutzt die CPU-Rückseite von llama.cpp und nicht die OpenVINO-Rückseite; bei einem Wechsel der Rückseite wird die Klasse neu bewertet."
+    },
+    {
+      "id": "FC-023",
+      "title": "Fehlermodi von Abruf und Antwort in RAG-Systemen (Checkliste eines RAG-Projekts)",
+      "sources": [
+        {
+          "project": "run-llama/llama_index",
+          "ref": "docs/…/rag_failure_mode_checklist.md",
+          "url": "https://github.com/run-llama/llama_index/blob/main/docs/src/content/docs/framework/optimizing/rag_failure_mode_checklist.md",
+          "kind": "doc",
+          "state": "Dokument im Hauptzweig",
+          "license": "MIT",
+          "updated_at": "2026-12-08"
+        }
+      ],
+      "components": [
+        "RAG",
+        "Dokumente"
+      ],
+      "cause": "Sammlung: Abruf-Halluzination (ähnliche, aber falsche Stellen), schlechte Aufteilung, Index-Zersplitterung (Dubletten, Veraltetes, Widersprüche), Konfigurationsdrift (Einbettungsmodell), unpassendes Einbettungsmodell und weitere Systemfehler.",
+      "impact_on_vyvy": "Zuordnung zu Lab-Familien: Abruf-Halluzination = dokument_nicht_enthalten und Wortvergleich (B-014/C-024 als offene Grenze); Aufteilung = dokument_fundstelle (Seite); Zersplitterung und Veraltetes = dokument_veralteter_stand und fremder_mandant_*; Konfigurationsdrift: kein Einbettungsmodell im Einsatz, nicht anwendbar.",
+      "affected_revisions": "–",
+      "reproduction": "Eigen über das Reality Lab",
+      "tests": [],
+      "criticality": "hoch",
+      "upstream_fixes": [],
+      "status": "Klassifiziert",
+      "own_fix": "",
+      "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.",
+      "last_review": "2026-12-08",
+      "next_step": "python3 tools/reality_lab.py stats; Familien je Modus im Bericht ausweisen, Wortvergleichsgrenze B-014/C-024 mit der Wissenssuche des Hostsystems klären.",
+      "related": [
+        "FC-009",
+        "FC-013"
+      ],
+      "reproducible": "nicht prüfbar",
+      "last_evidence": "08.12.2026: Checkliste gelesen und zugeordnet; die ersten sechs Modi mit Familien belegt, die Systemmodi (lange Läufe, Mehrbenutzer) noch nicht"
     }
   ]
 }
