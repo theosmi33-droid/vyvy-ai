@@ -38,6 +38,12 @@ def _fold_text(text: str) -> str:
     return _fold(text)
 
 
+def _numeric_column(rows: list[dict], col: str) -> bool:
+    """Every filled cell of the column reads as a number in German notation (1.234,50, -200,00, 12.000, 845,5); at least one cell is filled."""
+    cells = [str(r.get(col, "")).strip() for r in rows if str(r.get(col, "")).strip()]
+    return bool(cells) and all(re.fullmatch(r"-?\d{1,3}(?:\.\d{3})*(?:,\d+)?|-?\d+(?:,\d+)?", c) for c in cells)
+
+
 def _mentions(utterance: str, name: str) -> bool:
     """The name of a column or object occurs in the request (umlaut-folded); short names (up to two letters) only as a whole word."""
     u, n = _fold(utterance), _fold(name)
@@ -264,21 +270,31 @@ class Assistant:
                     trace[f"{arg}_resolved_by_code"] = args[arg]
                 else:
                     return Answer("abstained", "Welchen Eintrag meinen Sie? " + "; ".join(f"{t}" for t in options.values()), trace=trace, completion_tokens=used)
-        if tool == "sheet_sum":  # the column is one the person named, or the only amount column of a request about the WHOLE list; a request with a filter ("von Meier", "2019") is not answered with a total
+        if tool == "sheet_sum":  # the column the model named counts when it exists, is all numbers and is not one of several look-alikes; otherwise the one the person named, or the only amount column of a request about the WHOLE list
             rows = self.data.sheet(who, args.get("sheet_id", "")) or []
-            named = [c for c in (rows[0] if rows else {}) if _mentions(utterance, c)]
-            money = [c for c in (rows[0] if rows else {}) if all(re.fullmatch(r"\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2}", str(r.get(c, "")).strip()) for r in rows if str(r.get(c, "")).strip())]
-            sum_words = bool(re.search(r"summe|gesamt|insgesamt|zusammen|addier|total|wie\s*viel|wieviel|alles", _fold_text(utterance)))
-            filtered = bool(re.search(r"\b(?:19|20)\d{2}\b|\d{1,2}\.\d{1,2}\.|\b(?:von|für|fuer|bei|an)\s+[A-ZÄÖÜ][\wäöüß]+", utterance))
-            if len(named) == 1 and not filtered:
+            cols = list(rows[0]) if rows else []
+            title = (catalog.get("sheets", {}) or {}).get(args.get("sheet_id", ""), "")
+            words_of_title = {w for w in re.findall(r"[\wäöüß]+", _fold(title)) if len(w) >= 2}
+            asked = " ".join(w for w in re.findall(r"\S+", utterance) if re.sub(r"[^\wäöüß]", "", _fold(w)) not in words_of_title)  # a year or name that belongs to the title of the table ("Ausgaben 2026") is no filter
+            model_col = next((c for c in cols if c.casefold() == str(args.get("column") or "").casefold()), None)
+            numeric = [c for c in cols if _numeric_column(rows, c)]
+            named = [c for c in cols if c in numeric and _mentions(utterance, c)]  # a text column that is only part of a word of the request ("Lieferantenliste") is never the one to sum
+            money = [c for c in cols if all(re.fullmatch(r"-?\d{1,3}(?:\.\d{3})*,\d{2}|-?\d+,\d{2}", str(r.get(c, "")).strip()) for r in rows if str(r.get(c, "")).strip())]
+            sum_words = bool(re.search(r"summe|gesamt|insgesamt|zusammen|addier|total|wie\s*viel|wieviel|alles|aufaddier|zähl|zaehl|rechne", _fold_text(utterance)))
+            filtered = bool(re.search(r"\b(?:19|20)\d{2}\b|\d{1,2}\.\d{1,2}\.|\b(?:von|für|fuer|bei|an|nur)\s+[A-ZÄÖÜ][\wäöüß]+", asked))
+            lookalikes = [c for c in numeric if model_col and c != model_col and set(re.findall(r"[a-zäöüß]{3,}", _fold(c))) & set(re.findall(r"[a-zäöüß]{3,}", _fold(model_col)))]
+            specified = bool(model_col) and all(w in _fold(utterance) for w in re.findall(r"[a-zäöüß]{3,}", _fold(model_col)))
+            if rows and filtered:
+                return Answer("abstained", "Ich kann nur die ganze Liste summieren, nicht nach Namen, Jahr oder Datum gefiltert. Soll ich die Summe über alle Zeilen bilden?", trace=trace, completion_tokens=used)
+            if model_col and model_col in numeric and (specified or not lookalikes):
+                args["column"] = model_col
+            elif len(named) == 1:
                 args["column"] = named[0]
-            elif len(money) == 1 and sum_words and not filtered:
+            elif len(money) == 1 and sum_words:
                 args["column"] = money[0]
                 trace["column_resolved_by_code"] = money[0]
-            elif rows and filtered:
-                return Answer("abstained", "Ich kann nur die ganze Liste summieren, nicht nach Namen, Jahr oder Datum gefiltert. Soll ich die Summe über alle Zeilen bilden?", trace=trace, completion_tokens=used)
             elif rows:
-                return Answer("abstained", "Welche Spalte soll ich summieren? Es gibt: " + ", ".join(rows[0]) + ".", trace=trace, completion_tokens=used)
+                return Answer("abstained", "Welche Spalte soll ich summieren? Es gibt: " + ", ".join(cols) + ".", trace=trace, completion_tokens=used)
         sem = entity_check(utterance, args, catalog, ties_allowed=("doc_id", "doc_id2") if tool == "doc_compare" else ())
         trace["semantic_check"] = sem.reason or "ok"
         if not sem.ok:
