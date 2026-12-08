@@ -256,6 +256,8 @@ class Assistant:
             options = catalog.get(kind, {})
             typ = T.OBJECT_ARGS.get(tool, {}).get(arg)
             unknown = typ is not None and self.policy.owner_of(typ, chosen) is None  # an id that exists for another tenant is NOT replaced: authorisation refuses it below
+            if chosen and not options and unknown:  # nothing the person could select, and the id exists for nobody: the model made it up ("{unbekannt}" for "Schick es ihm"), so this is a missing reference, not a denied one
+                return Answer("abstained", "Dazu liegt mir kein passender Eintrag vor. Bitte sagen Sie mir, welche Mail, welches Dokument, welche Tabelle oder welches Projekt gemeint ist.", trace=trace, completion_tokens=used)
             if chosen and options and chosen not in options and unknown:
                 if len(options) == 1:
                     args[arg] = next(iter(options))

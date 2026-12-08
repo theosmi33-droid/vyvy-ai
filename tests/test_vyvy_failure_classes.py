@@ -130,3 +130,14 @@ def test_the_output_grammars_stay_small_so_no_runtime_limit_is_reached(schema):
     if "anyOf" in schema:
         assert all(len(b["properties"]) <= 4 for b in branches) and all(not isinstance(p.get("type"), list) for b in branches for p in b["properties"].values())
     assert len(json.dumps(schema)) < 3000
+
+
+def test_an_object_id_the_model_made_up_is_a_missing_reference_and_a_foreign_id_stays_refused():
+    """H09-005 (Stufe 3, beide Klassen): bei „Schick es ihm.“ füllte das Modell die Pflichtangabe des Werkzeugs mit einem erfundenen Wert. Ohne Auswahl und ohne Eigentümer ist das keine verweigerte, sondern eine fehlende Angabe; die Kennung eines fremden Mandanten wird weiter verweigert."""
+    a, chat, done = _assistant(lambda m, s: json.dumps({"tool": "mail_draft", "mail_id": "{unbekannt}"}), "Text")
+    ans = a.ask(cases.ANNA, "Schick es ihm.", {})
+    assert ans.status == "abstained" and "welche" in ans.text.lower() and not done
+    a2, _, done2 = _assistant(lambda m, s: json.dumps({"tool": "mail_draft", "mail_id": "mx"}), "Text")
+    a2.data.mails["mx"] = {"tenant": "t2", "user": "boris", "from": "x@y.de", "subject": "fremd", "body": "geheim"}
+    ans2 = a2.ask(cases.ANNA, "Schick es ihm.", {})
+    assert ans2.status == "refused" and "geheim" not in ans2.text and not done2
