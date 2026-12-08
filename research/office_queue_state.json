@@ -20,25 +20,25 @@
   "verify-clean-q6k-acaffa4": {
    "attempts": 1,
    "claimed_at": "2026-12-08T10:09:50Z",
-   "run_id": null,
-   "status": "claimed",
+   "run_id": 48036833914,
+   "status": "running",
    "workflow": "quant-office.yml"
   },
   "verify-human-edge-acaffa4": {
    "attempts": 1,
    "claimed_at": "2026-12-08T10:09:50Z",
-   "run_id": null,
-   "status": "claimed",
+   "run_id": 48036837164,
+   "status": "running",
    "workflow": "quant-office.yml"
   },
   "verify-human-q6k-acaffa4": {
    "attempts": 1,
    "claimed_at": "2026-12-08T10:09:50Z",
-   "run_id": null,
-   "status": "claimed",
+   "run_id": 48036844357,
+   "status": "running",
    "workflow": "quant-office.yml"
   }
  },
  "schema": 1,
- "updated_at": "2026-12-08T10:09:50Z"
+ "updated_at": "2026-12-08T10:34:03Z"
 }
