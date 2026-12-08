@@ -1,0 +1,43 @@
+name: Office run evaluation
+
+# The evaluation lane of the office runs: when a run of "Office competence per quantisation (CPU)" ends, its artifacts are downloaded, checked for completeness, assigned to the commit
+# of the run, counted per family and turned into follow-up tickets (tools/office_eval.py). Nothing is committed and nothing is fixed here: the result is the artifact
+# office-eval-<run id> and the job summary, so no session has to stay open. The controller of the research queue (research-controller.yml) is not duplicated.
+on:
+  workflow_run:
+    workflows: ["Office competence per quantisation (CPU)"]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          pattern: office-*
+          path: office-artifacts
+        continue-on-error: true
+      - name: Evaluate (the artifacts are data, only parsed as JSON)
+        run: |
+          set -uo pipefail
+          mkdir -p out
+          if [ ! -d office-artifacts ]; then echo "Keine Ergebnisartefakte im Lauf ${{ github.event.workflow_run.id }} (Status: ${{ github.event.workflow_run.conclusion }})" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          python tools/office_eval.py evaluate --dir office-artifacts --out "out/eval-${{ github.event.workflow_run.id }}.json" --tickets "out/tickets-${{ github.event.workflow_run.id }}.md" | tee -a "$GITHUB_STEP_SUMMARY"
+          cat "out/tickets-${{ github.event.workflow_run.id }}.md" >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: office-eval-${{ github.event.workflow_run.id }}
+          path: out/
+          retention-days: 90
+          if-no-files-found: ignore
