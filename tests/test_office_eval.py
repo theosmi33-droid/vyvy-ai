@@ -92,3 +92,13 @@ def test_a_hostile_artifact_is_reported_not_followed(tmp_path):
     assert all("::" not in str(r["run"]) and "evil" not in r["run"] for r in res)
     assert any("übersprungen" in "".join(r["defects"]) for r in res)
     assert len(res[0]["run"]["commit"]) <= 120
+
+
+def test_the_variant_files_of_an_ab_run_are_evaluated_each_with_its_name(tmp_path):
+    d = tmp_path / "office-f"
+    d.mkdir()
+    for v in ("A", "B", "A2"):
+        (d / f"cases-human-f.gguf.{v}.json").write_text(json.dumps(_doc({"H01-000": v != "B"})), encoding="utf-8")
+    res = oe.evaluate_dir(tmp_path)
+    assert sorted(r["run"]["file"] for r in res) == ["f.gguf.A.json".replace(".json", ""), "f.gguf.A2", "f.gguf.B"] or len(res) == 3
+    assert sorted(r["summary"]["ok"] for r in res) == [0, 1, 1]

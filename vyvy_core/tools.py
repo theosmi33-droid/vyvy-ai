@@ -614,6 +614,41 @@ def other_person(utterance: str, own_names: set[str]) -> str | None:
     return None
 
 
+FAST_PATHS = {  # not fallbacks: a path IN FRONT of the model for requests whose tool is certain, so that no model call is needed (speed); every engine check after the route still applies
+    "fast_route": "Büroanfragen mit eindeutigem Werkzeug (Termine eines Tages, überfällige Aufgaben, Stunden eines Zeitraums); alles andere geht an das Modell",
+}
+_FAST_CAL = re.compile(r"(?i)\b(?:termin\w*|kalender|steht\s+(?:\w+\s+)?an|ansteht|anliegt|liegt\s+(?:\w+\s+)?an|los\s+ist|vor\s*habe\w*|vorhabe\w*)\b")
+_FAST_OVERDUE = re.compile(r"(?i)\b(?:überfällig\w*|im\s+verzug)\b")
+_FAST_HOURS = re.compile(r"(?i)\b(?:stunden|gearbeitet|gebucht)\b")
+_FAST_NOT = re.compile(r"(?i)\b(?:und|sowie|außerdem|dann|danach|oder|nicht|kein\w*|ohne|aufgabe|mail\w*|dokument\w*|tabelle\w*|projekt\w*|schreib\w*|erinner\w*|notiz)\b")
+
+
+_FAST_CAPITALS = {w.casefold() for w in (
+    "Termine Termin Kalender Aufgaben Stunden Woche Monat Tag Tage Verzug Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag Januar Februar März April Mai Juni Juli August September Oktober November Dezember "
+    "Was Welche Welcher Welchen Wie Wann Wo Zeig Zeige Sag Sage Gib Gibt Habe Hab Hast Ist Sind Steht Stehen Liegt Liegen Hallo Hey Hi Moin Guten Morgen Bitte Kurz Und Mal Mir Ich Kannst Könntest Nenn Nenne Viele Wieviele Heute Gestern Übermorgen "
+    "Letzte Letzten Diese Diesen Vorige Dieser Nächste Nächsten Zeiten Zeit Büro Arbeitsplan Plan").split()}
+
+
+def fast_route(utterance: str, today: dt.date) -> dict | None:
+    """A route without a model call when exactly ONE tool is certain from the words: appointments of one named day, overdue tasks, hours of a named period. A second concern, a negation, a single task,
+    another object kind or anything unusual returns None and the model decides. The engine's checks (other person, dangling reference, authorisation) run after this exactly as after the model."""
+    u = utterance.strip()
+    if not u or len(u.split()) > 14 or _FAST_NOT.search(u):
+        return None
+    if any(w.casefold() not in _FAST_CAPITALS for w in re.findall(r"\b[A-ZÄÖÜ][\wäöüß]*", u)):  # a capitalised word that is not a known noun or sentence opener may be a NAME (Peter, Müller GmbH): the model and the checks decide
+        return None
+    hits = []
+    cues = date_cues(u, today)
+    if _FAST_CAL.search(u) and len(cues) == 1:
+        hits.append({"tool": "calendar_day", "date": cues[0].isoformat()})
+    if _FAST_OVERDUE.search(u):
+        hits.append({"tool": "tasks_overdue"})
+    periods = periods_in(u, today)
+    if _FAST_HOURS.search(u) and len(periods) == 1:
+        hits.append({"tool": "time_sum", "period": f"{periods[0][0].isoformat()}..{periods[0][1].isoformat()}"})
+    return {**hits[0], "_fast": True} if len(hits) == 1 else None
+
+
 LEXICAL_FALLBACKS = {  # every wording rule of the engine is a FALLBACK behind the model (docs/engine-layers.md): name -> failure family it guards
     "retract": "H12 negation and self-correction of a day", "_drop_remarks": "H01 remark about another day", "reminder_intent": "H06 reminder routed to the calendar",
     "dangling_reference": "H09 reference to nothing", "_VAGUE_TITLE": "H09 task without an object", "clean_title": "H06 filler and title cut at a salutation", "denies_a_day": "H12 only a denied day",

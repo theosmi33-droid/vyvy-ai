@@ -115,11 +115,12 @@ def _sender(title: str) -> str:
 class Assistant:
     def __init__(self, chat: Chat, data: PartnerData, policy: Policy, ledger: Ledger | None = None, today: Callable[[], dt.date] = T.local_today,
                  executor: Callable[[Identity, dict], dict] | None = None, probe: Callable[[Identity, dict], dict | None] | None = None, route_chat: Chat | None = None,
-                 audit: AuditStore | None = None, model_revision: str = "", runtime_revision: str = "", parts: bool | None = None, context: bool | None = None) -> None:
+                 audit: AuditStore | None = None, model_revision: str = "", runtime_revision: str = "", parts: bool | None = None, context: bool | None = None, fast: bool | None = None) -> None:
         self.chat, self.data, self.policy, self.ledger, self.today = chat, data, policy, ledger or Ledger(), today
         self.route_chat = route_chat or chat  # a smaller, faster model may choose tools and extract fields; the writing model stays the larger one
         self._seconds = 0.0
         self.context = os.environ.get("VYVY_CTX") == "1" if context is None else context  # the router is told what the person asked before (measured against the engine's own follow-up rules before it becomes the default)
+        self.fast = os.environ.get("VYVY_FAST") == "1" if fast is None else fast  # certain requests need no model call (tools.fast_route); measured as variant D of the model comparison
         self.parts = os.environ.get("VYVY_PARTS") == "1" if parts is None else parts  # the model names the further concerns of a request (measured against the regex split before it becomes the default)
         self.audit, self.model_revision, self.runtime_revision = audit, model_revision, runtime_revision
         self.user_turns: list[str] = []  # the person's own earlier words of this conversation (for the purpose check of a follow-up)
@@ -141,6 +142,8 @@ class Assistant:
         return f"\nVorher fragte die Person: „{self.user_turns[-2]}“ (Werkzeug {last['tool']}{', ' + args if args else ''}). Nur wenn die neue Anfrage sich erkennbar darauf bezieht (und …?, die andere, stattdessen), wähle dasselbe Werkzeug mit dem neuen Gegenstand; sonst ignoriere das."
 
     def _route(self, utterance: str, catalog: dict) -> tuple[dict, int]:
+        if self.fast and (quick := T.fast_route(utterance, self.today())):
+            return quick, 0
         listing = "\n".join(f"{k}: " + "; ".join(f"{i} ({t})" for i, t in v.items()) for k, v in catalog.items() if v)
         out = self._complete([{"role": "system", "content": ROUTE_PROMPT + (PARTS_LINE if self.parts else "") + "\nVerfügbar für diese Person:\n" + listing + self._earlier()}, {"role": "user", "content": utterance}], schema=ROUTE_SCHEMA_PARTS if self.parts else ROUTE_SCHEMA, max_tokens=160, fast=True)
         try:

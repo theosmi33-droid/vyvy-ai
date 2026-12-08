@@ -30,3 +30,7 @@ Jede Wortregel in `vyvy_core/tools.py` steht in `LEXICAL_FALLBACKS` mit der Fehl
 | `dangling_reference` | H09 Bezug auf nichts | 47901742569: H09-006 | kein Rückbau: es ist eine Invariante des Gesprächszustands (kein Bezug ohne Verlauf) |
 | `_VAGUE_TITLE` | H09 Aufgabe ohne Gegenstand | 47901742569: H09-009 | kein Rückbau: Invariante der Argumentprüfung (Titel braucht einen Gegenstand) |
 | `clean_title` | H06 Füllwörter, Titel an der Anrede abgeschnitten | 47901742569: H06-009 | der Notizauszug den Titel in drei Läufen vollständig liefert |
+
+## Schnellwege vor dem Modell (Variante D, Geschwindigkeit)
+
+`tools.FAST_PATHS` / `fast_route`: für Anfragen, deren Werkzeug aus den Worten sicher ist (Termine eines genannten Tages, überfällige Aufgaben, Stunden eines genannten Zeitraums), entfällt der Modellaufruf des Routings. Das ist kein Rückfall hinter dem Modell, sondern eine Abkürzung davor; sie ist abgeschaltet (`VYVY_FAST`), bis ein Lauf zeigt, dass sie keinen Fall verschlechtert. Jede Prüfung der Engine nach dem Routing (andere Person, Bezug ins Leere, Berechtigung, Negation) gilt unverändert. Eine zweite Sache, eine Verneinung, eine einzelne Aufgabe oder ein anderer Objekttyp führt zum Modell. Höchstens drei Schnellwege; Rückbau, wenn das Modell dieselben Anfragen gleich schnell und gleich zuverlässig routet (Messung: Variante D gegen A).

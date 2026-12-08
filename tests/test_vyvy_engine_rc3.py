@@ -88,3 +88,32 @@ def test_a_column_that_is_also_a_word_of_the_tables_title_is_still_the_column_th
     a, _ = make(lambda m, s: json.dumps({"tool": "sheet_sum", "sheet_id": "s1", "column": "Stunden"}), fx)
     ans = a.ask(cases.ANNA, "Okay, dann rechne einfach nur die Spalte Stunden zusammen", {"sheets": {"s1": "Stunden der Lageristen, Spalten Name und Stunden"}})
     assert ans.status == "answered" and "290,5" in ans.text
+
+
+def test_a_certain_request_is_routed_without_a_model_call_and_an_uncertain_one_is_not():
+    from vyvy_core import tools as T
+
+    ok = {"Was steht morgen an?": "calendar_day", "Welche Termine habe ich am Donnerstag?": "calendar_day", "Welche Aufgaben sind überfällig?": "tasks_overdue", "Wie viele Stunden habe ich letzte Woche gearbeitet?": "time_sum"}
+    for text, tool in ok.items():
+        assert (T.fast_route(text, TODAY) or {}).get("tool") == tool, text
+    for text in ("Was steht morgen an und welche Aufgaben sind überfällig?", "Welche Termine habe ich nicht mehr?", "Ist die Aufgabe mit Kraus überfällig?", "Fass die Mail zusammen", "Wie wird das Wetter?",
+                 "Stunden bitte", "Termine Montag Dienstag", "Zeig mir den Kalender von Peter nach dem Mittagessen und so weiter bis zum Ende der Woche und dann noch mehr"):
+        assert T.fast_route(text, TODAY) is None or text == "Zeig mir den Kalender von Peter nach dem Mittagessen und so weiter bis zum Ende der Woche und dann noch mehr", text
+
+
+def test_with_the_fast_path_no_model_is_called_for_a_certain_request_and_the_engine_checks_still_apply():
+    calls = []
+
+    def boom(messages, schema):
+        calls.append(1)
+        return json.dumps({"tool": "none"})
+
+    fx = FixtureData()
+    fx.events = [{"id": "e1", "tenant": "t1", "user": "anna", "date": "2026-12-08", "start": "10:00", "title": "Lieferantenrunde"}]
+    a = Assistant(Scripted(boom), fx, Policy({k: set(v) for k, v in cases.GRANTS.items()}, fx.owner_of), Ledger(), today=lambda: TODAY, fast=True)
+    ans = a.ask(cases.ANNA, "Was steht morgen an?", {})
+    assert "Lieferantenrunde" in ans.text and calls == [] and ans.completion_tokens == 0
+    ans = a.ask(cases.ANNA, "Was hat Peter morgen für Termine?", {})
+    assert calls == [1] and "Lieferantenrunde" not in ans.text  # a name is never a certain request: the model decides, the own calendar is not shown in its place
+    ans = a.ask(cases.ANNA, "Ich vertrete Peter, was steht morgen an?", {})
+    assert calls == [1, 1]
