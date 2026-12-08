@@ -1,0 +1,133 @@
+{
+ "schema": 1,
+ "note": "Versionierte Modellpakete: die Engine kennt ein Modell nur über diese Beschreibung (Datei, Laufzeit, Vorlagen-Parameter, Serverflags, Kontext, Stand der Qualifikation). Ein Modellwechsel ist ein Eintrag hier plus Qualifikation, kein Eingriff in Router, Werkzeuge, Berechtigung, Zustand, RAG oder Prüfschicht. Parameterangaben `active_b_declared` sind Herstellerangaben und keine Vyvy-Messung; `file_gb` ist die Größe der Gewichtsdatei, nicht der KI-Gesamtspeicher (Kontext, Puffer und Hilfsprozesse kommen hinzu). `status`: reference | candidate | archived. Stand der Dateien: Hugging-Face-Schnittstelle am 08.12.2026.",
+ "packs": {
+  "qwen3.5-4b": {
+   "family": "Qwen3.5",
+   "status": "reference",
+   "architecture": "dicht, hybride Aufmerksamkeit (qwen35)",
+   "total_b": 4.2,
+   "active_b_declared": 4.2,
+   "license": "Apache-2.0",
+   "german_note": "beste gemessene deutsche Sprachmodellierung der Kandidaten (Lauf 47793960374: 0,604 Bits je Zeichen)",
+   "repo": "unsloth/Qwen3.5-4B-GGUF",
+   "files": {
+    "edge-4gb": "Qwen3.5-4B-Q4_K_M.gguf",
+    "professional-8gb": "Qwen3.5-4B-Q6_K.gguf"
+   },
+   "runtime": {
+    "repo": "PrismML-Eng/llama.cpp",
+    "commit": "ba8becbe83fc7026ead9775f9f9696b576f64417"
+   },
+   "template_kwargs": {
+    "enable_thinking": false
+   },
+   "server_flags": {
+    "edge-4gb": "--no-repack -ctk q4_0 -ctv q4_0 -ub 32 --cache-ram 256 --ctx-checkpoints 4",
+    "professional-8gb": "-ub 32"
+   },
+   "qualification": {
+    "stage1": "Referenz",
+    "stage2": "Läufe der Büro-Spur (research/office_queue_state.json)"
+   }
+  },
+  "granite-4.0-h-tiny": {
+   "family": "Granite 4.0",
+   "status": "candidate",
+   "architecture": "Mamba-2 und Mixture-of-Experts (granitehybrid)",
+   "total_b": 6.94,
+   "active_b_declared": 1.0,
+   "license": "Apache-2.0",
+   "german_note": "Deutsch in der Modellkarte ausdrücklich unterstützt; 0,639 Bits je Zeichen (Lauf 47793960374)",
+   "repo": "ibm-granite/granite-4.0-h-tiny-GGUF",
+   "files": {
+    "edge-4gb": "granite-4.0-h-tiny-Q3_K_M.gguf",
+    "professional-8gb": "granite-4.0-h-tiny-Q4_K_M.gguf"
+   },
+   "runtime": {
+    "repo": "PrismML-Eng/llama.cpp",
+    "commit": "ba8becbe83fc7026ead9775f9f9696b576f64417"
+   },
+   "template_kwargs": {},
+   "server_flags": {
+    "edge-4gb": "-ub 32",
+    "professional-8gb": "-ub 32"
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "Q4_K_M 4,23 GB passt nicht in 4 GB; Edge nur mit Q3_K_M (3,35 GB) oder tiefer, Qualität zu prüfen"
+   }
+  },
+  "ling-3.0-tiny": {
+   "family": "Ling 3.0",
+   "status": "candidate",
+   "architecture": "Mixture-of-Experts (bailingmoe3)",
+   "total_b": 7.89,
+   "active_b_declared": 1.3,
+   "license": "MIT",
+   "german_note": "Deutsch in der Karte nicht genannt; 0,786 Bits je Zeichen (Lauf 47793960374), deutlich schlechter als Qwen3.5-4B",
+   "repo": "inclusionAI/Ling-3.0-tiny-GGUF",
+   "files": {
+    "professional-8gb": "Ling-3.0-tiny-Q4_K_M.gguf"
+   },
+   "runtime": {
+    "repo": "PrismML-Eng/llama.cpp",
+    "commit": "ba8becbe83fc7026ead9775f9f9696b576f64417"
+   },
+   "template_kwargs": {},
+   "server_flags": {
+    "professional-8gb": "-ub 32"
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "kleinste offizielle Datei Q4_K_M 4,82 GB: nicht für Edge"
+   }
+  },
+  "olala-v1.0-mini-7a1b": {
+   "family": "Olala",
+   "status": "candidate",
+   "architecture": "Mamba-3 und Mixture-of-Experts (olala)",
+   "total_b": 6.78,
+   "active_b_declared": 1.0,
+   "license": "Apache-2.0",
+   "german_note": "europäisch (OVHcloud), mehrsprachig laut Hersteller; ungeprüft",
+   "repo": "OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF",
+   "files": {
+    "professional-8gb": "Olala-v1.0-mini-7A1B-q5_k_m.gguf"
+   },
+   "runtime": {
+    "repo": "OVHai-LLM/llama.cpp",
+    "commit": "HEAD (vor dem Lauf auf einen Commit festlegen)"
+   },
+   "template_kwargs": {},
+   "server_flags": {
+    "professional-8gb": "-ub 32"
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "eigener Laufzeit-Fork nötig; die 4-Bit-Datei wurde vom Hersteller zurückgezogen, kleinste verfügbare Q5_K_M (5,99 GB): nicht für Edge"
+   }
+  },
+  "smallthinker-4b-a0.6b": {
+   "family": "SmallThinker",
+   "status": "candidate",
+   "architecture": "Mixture-of-Experts",
+   "total_b": 4.0,
+   "active_b_declared": 0.6,
+   "license": "Apache-2.0",
+   "german_note": "Deutsch fraglich",
+   "repo": "Tiiny/SmallThinker-4BA0.6B-Instruct",
+   "files": {},
+   "runtime": {
+    "repo": "ggml-org/llama.cpp",
+    "commit": "nicht festgelegt"
+   },
+   "template_kwargs": {},
+   "server_flags": {},
+   "qualification": {
+    "stage1": "zurückgestellt",
+    "note": "keine offizielle GGUF-Datei im Repository: eigene Umwandlung nötig, erst nach Qualifikation der übrigen (P1)"
+   }
+  }
+ }
+}

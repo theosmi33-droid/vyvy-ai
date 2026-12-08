@@ -1,0 +1,65 @@
+"""Model packs: the only place where the engine learns what a language model needs (core/model_packs.json).
+
+Router, tools, authorisation, conversation state, RAG, the verification layer and the telemetry know no model. What differs from model to model lives here: the file per hardware class, the runtime and its revision,
+the parameters of the chat template (Qwen3.5 switches thinking off with `enable_thinking`; another family has other parameters or none), the server flags per class. A change of the base model is one entry
+in the file and a qualification (tools/model_qualify.py, then the office lane), never a change of the engine. Declared parameter counts are the maker's statement, not a Vyvy measurement.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+
+PATH = Path(__file__).resolve().parent.parent / "core" / "model_packs.json"
+STATUS = ("reference", "candidate", "archived")
+
+
+@dataclass(frozen=True)
+class ModelPack:
+    id: str
+    family: str
+    status: str
+    architecture: str
+    total_b: float
+    active_b_declared: float
+    license: str
+    repo: str
+    files: dict = field(default_factory=dict)
+    runtime: dict = field(default_factory=dict)
+    template_kwargs: dict = field(default_factory=dict)
+    server_flags: dict = field(default_factory=dict)
+    qualification: dict = field(default_factory=dict)
+
+    def file_for(self, profile: str) -> str | None:
+        return self.files.get(profile)
+
+    def flags_for(self, profile: str) -> str:
+        return self.server_flags.get(profile, "")
+
+    def fits_class(self, profile: str) -> bool:
+        """Has an official file for that hardware class (the file size alone does not say it fits: total memory is measured)."""
+        return profile in self.files
+
+
+def load(path: Path = PATH) -> dict[str, ModelPack]:
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    out = {}
+    for pid, p in doc["packs"].items():
+        out[pid] = ModelPack(pid, p["family"], p["status"], p["architecture"], p["total_b"], p["active_b_declared"], p["license"], p["repo"], p.get("files", {}), p.get("runtime", {}), p.get("template_kwargs", {}),
+                             p.get("server_flags", {}), p.get("qualification", {}))
+    return out
+
+
+def validate(packs: dict[str, ModelPack]) -> list[str]:
+    bad = []
+    for pid, p in packs.items():
+        if p.status not in STATUS:
+            bad.append(f"{pid}: Status {p.status!r}")
+        if not p.license or not p.repo or not p.runtime.get("repo"):
+            bad.append(f"{pid}: Lizenz, Repository oder Laufzeit fehlt")
+        if p.active_b_declared > p.total_b:
+            bad.append(f"{pid}: mehr aktive als gesamte Parameter")
+    if sum(p.status == "reference" for p in packs.values()) != 1:
+        bad.append("genau ein Paket ist die Referenz")
+    return bad

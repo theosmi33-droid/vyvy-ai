@@ -30,8 +30,13 @@ class Chat(Protocol):
 
 
 class LlamaServer:
-    def __init__(self, url: str = "http://127.0.0.1:8080", timeout: int = 600) -> None:
+    def __init__(self, url: str = "http://127.0.0.1:8080", timeout: int = 600, template_kwargs: dict | None = None) -> None:
         self.url, self.timeout = url.rstrip("/"), timeout
+        self.template_kwargs = {"enable_thinking": False} if template_kwargs is None else template_kwargs  # from the model pack (vyvy_core/model_pack.py); the default is the reference model's
+
+    @classmethod
+    def for_pack(cls, pack, url: str = "http://127.0.0.1:8080", timeout: int = 600) -> "LlamaServer":
+        return cls(url, timeout, dict(pack.template_kwargs))
 
     def reset_cache(self) -> bool:
         """Erase the prompt cache of every slot (`POST /slots/<id>?action=erase`, pinned runtime). The runtime keeps prompt states across requests and may restore one into another conversation (llama.cpp #27148): when
@@ -51,7 +56,7 @@ class LlamaServer:
         return True
 
     def complete(self, messages, *, schema=None, max_tokens=300) -> Completion:
-        body = {"messages": messages, "max_tokens": max_tokens, "temperature": 0, "seed": 1, "cache_prompt": True, "chat_template_kwargs": {"enable_thinking": False}}
+        body = {"messages": messages, "max_tokens": max_tokens, "temperature": 0, "seed": 1, "cache_prompt": True, "chat_template_kwargs": self.template_kwargs}
         if schema is not None:
             body["response_format"] = {"type": "json_schema", "json_schema": {"name": "out", "strict": True, "schema": schema}}
         req = urllib.request.Request(self.url + "/v1/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})

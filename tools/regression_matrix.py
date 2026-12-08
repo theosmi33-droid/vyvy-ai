@@ -28,7 +28,7 @@ MATRIX = {
     "Gesprächskorrekturen": ["tests/test_vyvy_dialogs.py", "tests/test_vyvy_scope_followup.py", "tests/test_vyvy_alltag_regressions.py"],
     "Zusammengesetzte Anfragen": ["tests/test_vyvy_parts.py", "tests/test_vyvy_engine_rc3.py"],
     "Dokumentbezüge": ["tests/test_vyvy_attachments.py", "tests/test_vyvy_doc_compare.py", "tests/test_vyvy_sheets.py", "tests/test_vyvy_inputs.py", "tests/test_mailtrim.py"],
-    "Werkzeugwahl": ["tests/test_vyvy_cases.py", "tests/test_vyvy_cases_human.py", "tests/test_vyvy_tool_reliability.py"],
+    "Werkzeugwahl": ["tests/test_vyvy_cases.py", "tests/test_vyvy_cases_human.py", "tests/test_vyvy_tool_reliability.py", "tests/test_model_pack.py"],
     "Mandantentrennung": ["tests/test_vyvy_isolation.py", "tests/test_vyvy_core.py", "tests/test_vyvy_partner_data_http.py", "tests/test_host_contract.py", "tests/test_cache_contamination.py"],
     "Zweckprüfung": ["tests/test_vyvy_ai_act.py", "tests/test_vyvy_rag_security.py"],
     "Vollständigkeit": ["tests/test_reality_lab.py", "tests/test_external_cases.py", "tests/test_external_fixture_robustness.py", "tests/test_vyvy_checklist.py", "tests/test_vyvy_failure_classes.py", "tests/test_vyvy_upstream_classes.py"],
