@@ -416,7 +416,8 @@
     "ffed713abf4e945b"
    ],
    "origin": "developer",
-   "public_overlap": 3
+   "public_overlap": 3,
+   "role": "entwicklung_und_regression_zurueckgehalten"
   },
   "K": {
    "blob_ids": [
@@ -765,7 +766,8 @@
     "fff440bdf8390b13"
    ],
    "origin": "developer",
-   "public_overlap": 3
+   "public_overlap": 3,
+   "role": "entwicklung_und_regression_zurueckgehalten"
   },
   "L": {
    "blob_ids": [
@@ -1104,7 +1106,8 @@
     "fee67a3a9f7d4681"
    ],
    "origin": "developer",
-   "public_overlap": 3
+   "public_overlap": 3,
+   "role": "entwicklung_und_regression_zurueckgehalten"
   }
  },
  "path_patterns": [

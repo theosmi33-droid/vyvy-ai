@@ -32,6 +32,7 @@ CONTRACTS = [
     ("HC-REC-2", "objektrechte", "Die Sichtbarkeit je Termin („privat“) verbirgt Einzelheiten, wo sie das verspricht.", "Quelltext: je Termin nicht ausgewertet (UNBELEGT)", "Wirkung von „privat“"),
     ("HC-AKT-1", "aktionen", "Eine Aufgabe mit demselben Idempotenzschlüssel wird genau einmal angelegt; eine zweite Anfrage liefert dieselbe Kennung; nach einer Zeitüberschreitung lässt sich der Ausgang abfragen.", "Quelltext: Schreiben nur bei Aufgaben mit Schlüssel", "Statusabfrage nach Zeitüberschreitung"),
     ("HC-CAC-1", "cache", "Nach einem Rechteentzug oder Löschen eines Objekts ist es im Katalog (Auswahl der Objekte) bei der nächsten Abfrage nicht mehr enthalten.", "UNBELEGT", "Lebensdauer von Katalog-Zwischenspeichern im Host"),
+    ("HC-PRV-1", "objektrechte", "Jede gelieferte Zeile (Termin, Faden, Aufgabe, Zeiteintrag) nennt ihren Eigentümer (Benutzer) und den Mandanten, damit Vyvy die Trennung je Zeile prüfen kann; heute nennt der Host keinen, die Zeilen haben „Eigentümer unbekannt“ und stützen sich allein auf den Filter des Hosts.", "Quelltext und Adapter: Zeilen ohne Eigentümerfeld (assigned_user nur bei Aufgaben)", "Kann der Host das Eigentümerfeld in den Lese-Antworten ergänzen?"),
     ("HC-AUD-1", "audit", "Jede Aktion liefert einen Prüfschlüssel (Anfragekennung), unter dem sie im Host nachschlagbar ist; Vyvy speichert nur diesen Schlüssel, nie Inhalt.", "UNBELEGT", "Format und Abfrageweg des Prüfschlüssels"),
 ]
 

@@ -180,7 +180,7 @@ def check_aud_1(fx):
 
 CHECKS = {"HC-KAL-1": check_kal_1, "HC-KAL-2": check_kal_2, "HC-MAIL-1": check_mail_1, "HC-MAIL-2": check_mail_2, "HC-ABL-1": check_abl_1, "HC-ANM-1": check_anm_1, "HC-RAG-1": check_rag_1,
           "HC-REC-1": check_rec_1, "HC-AKT-1": check_akt_1, "HC-CAC-1": check_cac_1, "HC-AUD-1": check_aud_1}
-HOST_ONLY = {"HC-KAL-3", "HC-ABL-2", "HC-ANM-2", "HC-REC-2"}  # statements about the host alone (limits, offsets, service accounts, privacy flags): no simulation can say anything about them
+HOST_ONLY = {"HC-KAL-3", "HC-ABL-2", "HC-ANM-2", "HC-REC-2", "HC-PRV-1"}  # statements about the host alone (limits, offsets, service accounts, privacy flags): no simulation can say anything about them
 LEAK = {"HC-KAL-1": "KAL", "HC-MAIL-1": "MAIL", "HC-ABL-1": "ABL", "HC-RAG-1": "RAG", "HC-AKT-1": "AKT", "HC-AUD-1": "AUD"}
 
 

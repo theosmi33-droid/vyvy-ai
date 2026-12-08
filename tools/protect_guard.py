@@ -112,7 +112,7 @@ class Index:
         self.fragments: dict[str, str] = {}
         self.allowed_paths: set[str] = set()
         for g, info in (m.get("groups") or {}).items():
-            if info.get("class") == "sealed":
+            if info.get("class") in ("sealed", "independent") and (info.get("blob_ids") or info.get("fragments")):  # protected material: never in this repository
                 for b in info.get("blob_ids", []):
                     self.blobs[b] = g
                 for h in info.get("fragments", []):
@@ -234,7 +234,7 @@ def register(group: str, cls: str, origin: str, files: list[Path], paths: list[s
     m.setdefault("path_patterns", DEFAULT_PATTERNS)
     g = m.setdefault("groups", {}).setdefault(group, {})
     g.update({"class": cls, "origin": origin})
-    if cls == "sealed":
+    if cls == "sealed" or (cls == "independent" and files):
         blobs, frags = set(), set()
         for f in files:
             data = f.read_bytes()
@@ -250,7 +250,7 @@ def register(group: str, cls: str, origin: str, files: list[Path], paths: list[s
 
 
 CLASSES = {
-    "independent": "geschrieben von jemand anderem als dem Entwicklungsausführer, von ihm nie gesehen, einmal je eingefrorener Konfiguration gelaufen: einzige Klasse, die eine Qualitätsaussage tragen darf (derzeit KEINE Gruppe)",
+    "independent": "vom separaten Qualitätsauditor geschrieben und verwaltet (nicht vom Entwicklungsausführer), von ihm nie gesehen, einmal je eingefrorener Konfiguration gelaufen: einzige Klasse, die eine Qualitätsaussage tragen darf. Der Auditor trägt nur Prüfsummen ein (`register --class independent <Datei>`), der Wächter blockiert diese Daten dann in diesem Repository (derzeit KEINE Gruppe)",
     "sealed": "wartet auf das Einfrieren; darf nicht versioniert oder veröffentlicht werden (dieser Wächter); Herkunft `developer` = vom Entwicklungsausführer geschrieben, damit NICHT unabhängig",
     "regression": "veröffentlicht oder verbraucht (A–F zum Beheben benutzt, G–I in 0709cc4 veröffentlicht): nur Regression, nie eine unabhängige Qualitätsaussage",
 }

@@ -348,3 +348,31 @@ def test_the_pronoun_rule_does_not_fire_without_a_person_declined_before():
     assert T.other_person_followup("Und wie sieht es bei Peter aus?", {"anna"}) == "Peter" and T.other_person_followup("Wie sieht es bei Peter aus?", {"anna"}) is None  # a continuation only
     assert T.refers_to_other_person("Und bei ihm?")  # the phrase alone is not enough: it also needs the focus (the test above)
     assert T.refers_to_other_person("Dann zeig mir seine Termine.") and not T.refers_to_other_person("Zeig mir meine und seine Termine.")
+
+
+# ---- provenance: a missing owner is never replaced by the identity of the asker ---------------------------------------------------------------------------------------------
+
+
+def test_the_host_adapter_does_not_stamp_the_asking_identity_on_rows_whose_owner_it_does_not_know():
+    from tests.test_vyvy_partner_data_http import _setup
+
+    h, data = _setup()
+    rows = data.calendar(ANNA, dt.date(2026, 12, 8))
+    assert rows and all(r["user"] is None and r["user_source"] == "host_filter_unverified" and r["tenant_source"] == "session" for r in rows)
+    mail = data.mail(ANNA, "m1")
+    assert mail["user"] is None and data.tasks(ANNA) and all(t["user"] is None for t in data.tasks(ANNA))
+
+
+def test_unknown_owner_is_not_a_match_and_not_a_violation_but_it_is_counted_and_shown_in_the_trace():
+    check_rows(ANNA, [{"id": 1, "tenant": "t1", "user": None}])  # no raise
+    with pytest.raises(ForeignDataBlocked):
+        check_rows(ANNA, [{"id": 1, "tenant": "t1", "user": "bob"}])
+    from tests.test_vyvy_partner_data_http import _ask, _setup
+
+    h, data = _setup()
+    ans = _ask(data, "Was ist überfällig?", {"tool": "tasks_overdue"})
+    assert ans.trace["data_provenance"]["unverified"] > 0 and ans.trace["data_provenance"]["verified"] == 0
+    a, model, _ = make()
+    model.route = {"tool": "calendar_day", "date": DAY}
+    own = a.ask(ANNA, "Welche Termine habe ich heute?", catalog_of(fixture()))
+    assert own.trace["data_provenance"]["verified"] > 0 and own.trace["data_provenance"]["unverified"] == 0

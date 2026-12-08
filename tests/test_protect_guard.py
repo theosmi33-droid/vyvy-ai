@@ -142,3 +142,14 @@ def test_the_tracked_tree_of_this_repository_holds_no_sealed_data():
     if not (root / ".git").exists():
         pytest.skip("no git checkout")
     assert pg.check_tree("HEAD") == []
+
+
+def test_data_the_quality_auditor_registers_as_independent_is_blocked_here_like_sealed_data(repo):
+    f = repo / "auditor.json"
+    f.write_text(json.dumps({"cases": [{"user": "Welche Verträge laufen im nächsten Quartal aus und wer ist zuständig"}]}, ensure_ascii=False), encoding="utf-8")
+    pg.register("Q", "independent", "auditor", [f], [])
+    f.unlink()
+    base = run(repo, "rev-parse", "HEAD")
+    commit(repo, "tests/copy.py", 'x = "Welche Verträge laufen im nächsten Quartal aus und wer ist zuständig"\n')
+    hits = pg.check_range(base, "HEAD")
+    assert hits and hits[0]["group"] == "Q" and pg.independence(["Q-1"])["independent"] == 1

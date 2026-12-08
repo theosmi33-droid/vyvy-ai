@@ -252,6 +252,9 @@ class Assistant:
             self.focus_person = None
         if ans.trace.get("clarify"):
             self.state.open_clarification(ans.trace["clarify"])
+        prov = self.data.provenance()
+        if prov["verified"] or prov["unverified"]:
+            ans.trace["data_provenance"] = prov  # rows whose owner is unknown rest on the host's filter alone
         foreign_sources = check_answer(who, ans.sources, self.data.ids)
         if foreign_sources:  # a source that names an object this request did not read: the answer is withheld
             return self._finish(who, Answer("refused", "Diese Daten gehören nicht zu Ihrem Zugang. Es wurde nichts angezeigt.", trace={"output_guard": "source not read in this request", "sources": foreign_sources}), event="authorization_denied")

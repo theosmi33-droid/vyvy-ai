@@ -38,7 +38,7 @@ def check_rows(who: Identity, value, where: str = "", depth: int = 0) -> None:
         return
     if isinstance(value, dict):
         for key, expected in (("tenant", who.tenant), ("user", who.user)):
-            if key in value and value[key] != expected:
+            if key in value and value[key] is not None and value[key] != expected:  # None = the owner is UNKNOWN (host rows): not a match and not a violation, counted as unverified
                 raise ForeignDataBlocked(f"{where or 'data'}: row of another {'tenant' if key == 'tenant' else 'user'}")
         for v in value.values():
             if isinstance(v, (dict, list, tuple)):
@@ -64,6 +64,21 @@ def _collect_ids(value, into: set, depth: int = 0) -> None:
                 _collect_ids(v, into, depth + 1)
 
 
+def _count_rows(value, into: dict, depth: int = 0) -> None:
+    if depth > 4:
+        return
+    if isinstance(value, dict):
+        if "user" in value and "id" in value:
+            into["unverified" if value["user"] is None else "verified"] += 1
+        for v in value.values():
+            if isinstance(v, (dict, list, tuple)):
+                _count_rows(v, into, depth + 1)
+    elif isinstance(value, (list, tuple)):
+        for v in value:
+            if isinstance(v, (dict, list, tuple)):
+                _count_rows(v, into, depth + 1)
+
+
 class GuardedData:
     """Wraps the data layer. Every method that takes the identity as its first argument is checked on the way back; everything else is passed through unchanged. Counts what it blocked."""
 
@@ -72,12 +87,18 @@ class GuardedData:
         object.__setattr__(self, "blocked", [])
         object.__setattr__(self, "read", [])
         object.__setattr__(self, "ids", set())
+        object.__setattr__(self, "rows", {"verified": 0, "unverified": 0})
 
     def reset(self) -> None:
         """A new request: what was read before does not count for the answer of this one."""
         self.blocked.clear()
         self.read.clear()
         self.ids.clear()
+        self.rows.update(verified=0, unverified=0)
+
+    def provenance(self) -> dict:
+        """Rows of this request whose owner the data layer named (verified against the asker) and rows whose owner is unknown (the host's filter is the only protection)."""
+        return dict(self.rows)
 
     def __getattr__(self, name: str):
         attr = getattr(self._inner, name)
@@ -96,6 +117,7 @@ class GuardedData:
                     raise
                 self.read.append(name)
                 _collect_ids(result, self.ids)
+                _count_rows(result, self.rows)
             return result
 
         return guarded

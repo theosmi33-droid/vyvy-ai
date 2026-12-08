@@ -74,6 +74,11 @@ class PartnerHttpData:
         self.project_required = project_required or PROJECT_REQUIRED
         self.dropped = 0  # rows the host delivered in a shape that was not understood
 
+    def _origin(self) -> dict:
+        """What is known about WHOSE a row is. The host filters by the session; it does not name an owner in these rows. So the owner stays UNKNOWN (`user` None, `user_source` says why) and is never replaced by the
+        identity of the person who asked: a host that returned someone else's row would otherwise look like the asker's own. The tenant is the session's (a fact of the session, labelled as such)."""
+        return {"tenant": self.tenant, "tenant_source": "session", "user": None, "user_source": "host_filter_unverified"}
+
     def _get(self, path: str, params: dict | None = None):
         try:
             return self.transport(path, params or {})
@@ -100,7 +105,7 @@ class PartnerHttpData:
             for t in page["items"]:
                 if isinstance(t, dict) and isinstance(t.get("id"), str) and isinstance(t.get("title"), str):
                     due = t.get("due_date")
-                    rows.append({"id": t["id"], "tenant": self.tenant, "user": who.user, "title": t["title"], "due": due if isinstance(due, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", due) else None, "done": t.get("status") == "DONE"})
+                    rows.append({"id": t["id"], **self._origin(), "title": t["title"], "due": due if isinstance(due, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", due) else None, "done": t.get("status") == "DONE"})
                 else:
                     self.dropped += 1
             if not page.get("has_more"):
@@ -121,7 +126,7 @@ class PartnerHttpData:
                 if local is None or not isinstance(secs, (int, float)):  # a running timer (no duration yet) or an unreadable row is not a booked time
                     self.dropped += 1
                     continue
-                rows.append({"id": str(e.get("id")), "tenant": self.tenant, "user": who.user, "date": local.date().isoformat(), "hours": round(secs / 3600, 4)})
+                rows.append({"id": str(e.get("id")), **self._origin(), "date": local.date().isoformat(), "hours": round(secs / 3600, 4)})
             if len(entries) < 2000:
                 break
             offset += 2000
@@ -145,7 +150,7 @@ class PartnerHttpData:
                 if local is None or local.date() != day:
                     continue
                 start = local.strftime("%H:%M")
-            out.append({"id": str(e.get("event_id") or e.get("id")), "tenant": self.tenant, "user": who.user, "date": day.isoformat(), "start": start, "title": e["title"]})
+            out.append({"id": str(e.get("event_id") or e.get("id")), **self._origin(), "date": day.isoformat(), "start": start, "title": e["title"]})
         return sorted(out, key=lambda r: (r["start"], r["title"]))
 
     def calendar_range(self, who: Identity, start: dt.date, end: dt.date) -> list[dict]:
@@ -169,7 +174,7 @@ class PartnerHttpData:
                         continue
                     d, clock = local.date().isoformat(), local.strftime("%H:%M")
                 if day.isoformat() <= d <= stop.isoformat():
-                    out.append({"id": str(e.get("event_id") or e.get("id")), "tenant": self.tenant, "user": who.user, "date": d, "start": clock, "title": e["title"]})
+                    out.append({"id": str(e.get("event_id") or e.get("id")), **self._origin(), "date": d, "start": clock, "title": e["title"]})
             day = stop + dt.timedelta(days=1)
         return sorted(out, key=lambda r: (r["date"], r["start"], r["title"]))
 
@@ -187,7 +192,7 @@ class PartnerHttpData:
             return None
         inbound = [m for m in msgs if m.get("direction") == "inbound"] or msgs
         last = inbound[-1]
-        return {"id": mail_id, "tenant": self.tenant, "user": who.user, "from": str(last.get("from_redacted", "")), "subject": str(last.get("subject") or last.get("subject_redacted") or ""), "body": str(last.get("body") or last.get("redacted_text") or "")}
+        return {"id": mail_id, **self._origin(), "from": str(last.get("from_redacted", "")), "subject": str(last.get("subject") or last.get("subject_redacted") or ""), "body": str(last.get("body") or last.get("redacted_text") or "")}
 
     def mail_files(self, who: Identity, mail_id: str) -> list[tuple[str, bytes]]:
         """For `AttachmentData`: (file name, bytes) of every non-inline attachment of the thread; an attachment the host cannot deliver is skipped (the report of AttachmentData says so)."""
