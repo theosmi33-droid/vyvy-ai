@@ -110,7 +110,11 @@ jobs:
       - name: Own conversion to GGUF BF16 and the tensor structure
         run: |
           set -euo pipefail
-          python llama/convert_hf_to_gguf.py orig --outtype bf16 --outfile model-bf16.gguf 2>&1 | tail -5
+          # the conversion of a 10 GB checkpoint can exceed the 16 GB of the runner (exit 143 = the runner ended the step): a swap file on the runner's second disk and the converter's temporary-file mode (CI only, never the product)
+          sudo fallocate -l 14G /mnt/convert.swap && sudo chmod 600 /mnt/convert.swap && sudo mkswap /mnt/convert.swap > /dev/null && sudo swapon /mnt/convert.swap || echo "kein Swap möglich"
+          free -m | tee -a "$GITHUB_STEP_SUMMARY"
+          python llama/convert_hf_to_gguf.py orig --outtype bf16 --use-temp-file --outfile model-bf16.gguf > convert.log 2>&1 || { tail -30 convert.log; exit 1; }
+          tail -5 convert.log
           rm -rf orig
           ls -la model-bf16.gguf | tee -a "$GITHUB_STEP_SUMMARY"
           mkdir -p results out
@@ -195,6 +199,7 @@ jobs:
           name: vyvy-quant-results
           path: |
             results
+            convert.log
             build-info.txt
             calib-hashes.txt
             params.txt
