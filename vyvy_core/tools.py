@@ -35,6 +35,68 @@ def de_date(d: dt.date) -> str:
     return f"{WEEKDAYS[d.weekday()]}, {d.day:02d}.{d.month:02d}.{d.year}"
 
 
+_CURRENCY = re.compile(r"(?i)€|\$|\b(?:eur|euro|chf|usd|franken)\b|\bs?fr\.(?=\s*[\d-])")
+
+
+def parse_amount(value) -> Decimal | None:
+    """An amount in the way DACH offices write it, or None when it is not unambiguous (never a guess): German and Austrian 1.234,56 and € 1.234,56, Swiss CHF 1'234.50 and 1’234.50 (apostrophe or space as the
+    thousands sign, point as the decimal sign), plain 1234.5, a minus sign in front. With both separators the LAST one is the decimal sign. A single comma is the decimal sign; a single point is a thousands
+    sign only in the shape 1.234 (three digits after it, one to three before) and not in a Swiss notation, otherwise a decimal point."""
+    if isinstance(value, (int, float, Decimal)):
+        return Decimal(str(value))
+    s = _CURRENCY.sub("", str(value)).strip().replace("\u2019", "'").replace("\u00a0", " ").replace("\u202f", " ").replace("\u2212", "-")
+    if not s or re.search(r"[^0-9.,' +-]", s):
+        return None
+    swiss = "'" in s or bool(re.search(r"\d \d{3}(?!\d)", s))
+    s = s.replace("'", "").replace(" ", "")
+    if not re.fullmatch(r"[+-]?[\d.,]*\d[\d.,]*", s):
+        return None
+    neg = s.startswith("-")
+    s = s.lstrip("+-")
+    if "," in s and "." in s:
+        dec = "," if s.rfind(",") > s.rfind(".") else "."
+        thou = "." if dec == "," else ","
+        if s.count(dec) != 1 or s.rfind(thou) > s.rfind(dec):
+            return None
+        s = s.replace(thou, "").replace(dec, ".")
+    elif "," in s:
+        parts = s.split(",")
+        if len(parts) == 2:
+            s = parts[0] + "." + parts[1]
+        elif all(len(x) == 3 for x in parts[1:]) and 1 <= len(parts[0]) <= 3:
+            s = "".join(parts)  # 1,234,567
+        else:
+            return None
+    elif "." in s:
+        parts = s.split(".")
+        if len(parts) > 2:
+            if not (all(len(x) == 3 for x in parts[1:]) and 1 <= len(parts[0]) <= 3):
+                return None
+            s = "".join(parts)
+        elif len(parts[1]) == 3 and 1 <= len(parts[0]) <= 3 and not swiss:
+            s = "".join(parts)  # German 1.234 is one thousand two hundred thirty-four
+    try:
+        out = Decimal(s)
+    except InvalidOperation:
+        return None
+    return -out if neg else out
+
+
+def money_like(value) -> bool:
+    """A cell that is an amount of money in the notation of one of the three countries: readable without a guess, and written with two decimals or a currency sign or code (a plain whole number may be an item number)."""
+    text = str(value).strip()
+    return parse_amount(text) is not None and bool(re.search(r"(?i)[.,]\d{2}(?!\d)|€|\bchf\b|\beur(?:o)?\b|\bs?fr\.", text))
+
+
+def swiss_style(values) -> bool:
+    return any("'" in str(v) or "’" in str(v) or re.search(r"(?i)\bchf\b|\bs?fr\.", str(v)) for v in values)
+
+
+def ch_number(x: Decimal) -> str:
+    """1'234.56 (Swiss) from a Decimal."""
+    return f"{x:,.2f}".replace(",", "'")
+
+
 def de_number(x: Decimal, unit: str = "") -> str:
     s = f"{x:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
     s = s[:-3] if s.endswith(",00") else s
@@ -168,7 +230,7 @@ def period_range(period: str | None, today: dt.date) -> tuple[dt.date, dt.date, 
     return found[0] if found else None
 
 
-_MONTH = {"januar": 1, "jänner": 1, "februar": 2, "märz": 3, "april": 4, "mai": 5, "juni": 6, "juli": 7, "august": 8, "september": 9, "oktober": 10, "november": 11, "dezember": 12}
+_MONTH = {"januar": 1, "jänner": 1, "feber": 2, "februar": 2, "märz": 3, "april": 4, "mai": 5, "juni": 6, "juli": 7, "august": 8, "september": 9, "oktober": 10, "november": 11, "dezember": 12}
 _MONTH_NAMES = {1: "Januar", 2: "Februar", 3: "März", 4: "April", 5: "Mai", 6: "Juni", 7: "Juli", 8: "August", 9: "September", 10: "Oktober", 11: "November", 12: "Dezember"}
 _UNITS = {"ein": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9}
 _ORD_BASE = ["erste", "zweite", "dritte", "vierte", "fünfte", "sechste", "siebte", "achte", "neunte", "zehnte", "elfte", "zwölfte", "dreizehnte", "vierzehnte", "fünfzehnte", "sechzehnte", "siebzehnte", "achtzehnte", "neunzehnte", "zwanzigste"]
@@ -391,7 +453,7 @@ def doc_compare(who: Identity, data: PartnerData, today: dt.date, doc_id: str | 
     return ToolResult(text_de=head + "\n" + "\n".join(lines) + (f"\nWeitere {more} Unterschiede nicht aufgeführt." if more > 0 else ""), sources=src, data={"differences": total, "changed": len(changes), "only_1": len(a_only), "only_2": len(b_only)})
 
 
-_NUMBERISH = re.compile(r"-?\d[\d.,' ]*")
+_NUMBERISH = re.compile(r"(?i)(?:€|chf|eur|s?fr\.)?\s*-?\d[\d.,'’ ]*\s*(?:€|chf|eur)?")
 
 
 def row_filters(utterance: str, rows: list[dict], skip: tuple[str, ...] = ()) -> dict[str, str]:
@@ -433,12 +495,13 @@ def sheet_sum(who: Identity, data: PartnerData, today: dt.date, sheet_id: str | 
         v = r.get(col)
         if v is None or str(v).strip() == "":
             continue
-        try:
-            total += Decimal(str(v).replace(".", "").replace(",", ".") if isinstance(v, str) else str(v))
-        except InvalidOperation:
-            return ToolResult(ok=False, abstain=f"Zelle {col}{i} enthält keinen lesbaren Betrag („{v}“); ich rechne nicht mit geratenen Werten.")
+        amount = parse_amount(v)
+        if amount is None:
+            return ToolResult(ok=False, abstain=f"Zelle {col}{i} enthält keinen eindeutig lesbaren Betrag („{v}“); ich rechne nicht mit geratenen Werten.")
+        total += amount
         cells.append(f"{col}{i}")
-    return ToolResult(text_de=f"Summe der Spalte {col}{label}: {de_number(total)} ({len(cells)} Zellen)", sources=[f"Tabelle {sheet_id}, Zellen {cells[0]}:{cells[-1]}"] if cells else [],
+    swiss = swiss_style(r.get(col) for _, r in keep)
+    return ToolResult(text_de=f"Summe der Spalte {col}{label}: {ch_number(total) if swiss else de_number(total)} ({len(cells)} Zellen)", sources=[f"Tabelle {sheet_id}, Zellen {cells[0]}:{cells[-1]}"] if cells else [],
                       data={"sum": str(total), "cells": len(cells)})
 
 

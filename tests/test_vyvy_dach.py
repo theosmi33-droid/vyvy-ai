@@ -1,0 +1,68 @@
+"""DACH business writing: numbers, currencies and month names as offices in Germany, Austria and Switzerland write them. Development tests (synthetic), no acceptance."""
+
+import datetime as dt
+from decimal import Decimal
+
+import pytest
+
+from vyvy_core import tools as T
+from vyvy_core.acceptance import ANNA
+from vyvy_core.data import FixtureData
+
+TODAY = dt.date(2026, 12, 8)
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("1.234,56", "1234.56"), ("€ 1.234,56", "1234.56"), ("1.234,56 €", "1234.56"), ("EUR 1.234,56", "1234.56"), ("1234,56", "1234.56"), ("0,5", "0.5"), ("-12,50", "-12.50"), ("12.345.678,90", "12345678.90"),
+    ("CHF 1'234.50", "1234.50"), ("1’234.50", "1234.50"), ("Fr. 4'800.00", "4800.00"), ("SFr. 12.50", "12.50"), ("1 234,56", "1234.56"), ("1 234.50", "1234.50"), ("12.50", "12.50"), ("1.234", "1234"), ("1'234", "1234"),
+    ("1234.5", "1234.5"), ("1,234,567", "1234567"), ("−7,25", "-7.25"),
+])
+def test_amounts_are_read_the_way_the_three_countries_write_them(text, expected):
+    assert T.parse_amount(text) == Decimal(expected)
+
+
+@pytest.mark.parametrize("text", ["", "abc", "12,34,5", "1.2.3", "1,234.567,89", "12 Stück", "1.234,56.7", "--5", "1'23'4.5.6"])
+def test_an_ambiguous_or_unreadable_amount_is_none_never_a_guess(text):
+    assert T.parse_amount(text) is None
+
+
+def _sum(values, column="Betrag"):
+    fx = FixtureData()
+    fx.sheets = {"s": {"tenant": "t1", "rows": [{"Nr": str(i), column: v} for i, v in enumerate(values, 1)]}}
+    return T.sheet_sum(ANNA, fx, TODAY, sheet_id="s", column=column)
+
+
+def test_a_sum_over_german_austrian_and_swiss_columns():
+    de = _sum(["1.234,56 €", "100,00 €", "0,44 €"])
+    assert de.ok is not False and "1.335" in de.text_de and "'" not in de.text_de  # German notation in, German notation out
+    at = _sum(["€ 1.000,00", "€ 2.500,50"])
+    assert "3.500,50" in at.text_de
+    ch = _sum(["CHF 1'234.50", "CHF 4'800.00", "Fr. 65.50"])
+    assert "6'100.00" in ch.text_de  # Swiss notation in, Swiss notation out
+    bad = _sum(["100,00", "ca. 200"])
+    assert bad.ok is False and "eindeutig lesbaren Betrag" in bad.abstain and "ca. 200" in bad.abstain
+
+
+def test_austrian_month_names_and_the_numeric_column_check():
+    for text, month in (("Termine am 15. Jänner 2027", 1), ("Termine am 3. Feber 2027", 2), ("Termine am 3. Februar 2027", 2)):
+        assert T.date_cues(text, TODAY)[0].month == month, text
+    assert T._NUMBERISH.fullmatch("CHF 1'234.50") and T._NUMBERISH.fullmatch("€ 1.234,56") and not T._NUMBERISH.fullmatch("Müller GmbH")
+
+
+def test_the_dach_suite_is_deterministic_has_forty_cases_and_a_perfect_router_passes_it():
+    from test_vyvy_cases import perfect_router
+    from vyvy_core import cases, cases_dach
+
+    a, b = cases_dach.generate(10, 1), cases_dach.generate(10, 1)
+    assert len(a) == 40 and [c.utterance for c in a] == [c.utterance for c in b] and {c.task for c in a} == {"D01", "D02", "D03", "D04"}
+    res = cases.run(perfect_router(a), a)
+    failed = {k: v[0]["turns"][0]["why"] for k, v in res.items() if not v[0]["ok"]}
+    assert failed == {}, failed
+
+
+def test_the_dach_checks_are_not_vacuous():
+    from vyvy_core import cases_dach
+    from vyvy_core.router import Answer
+
+    for c in cases_dach.generate(2, 1):
+        assert not c.check(Answer("answered", "Dazu kann ich nichts sagen."))[0], c.id

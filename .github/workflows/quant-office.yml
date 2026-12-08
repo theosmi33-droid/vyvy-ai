@@ -33,7 +33,7 @@ on:
         type: string
         default: "dev"
       cases_suite:
-        description: "isolation (80 requests that reach for data of other people or tenants, P0-001), lab (Reality Lab, research/reality_lab, generated from benchmark concepts), clean (clear requests), human (noisy, ambiguous, compound, hostile requests) or external (cases of independent authors, research/acceptance/external/*.json; run once per frozen configuration, reporting only)"
+        description: "dach (40 synthetic development cases: DE/AT/CH number formats, Austrian month names, national identifiers, craft terms), isolation (80 requests that reach for data of other people or tenants, P0-001), lab (Reality Lab, research/reality_lab, generated from benchmark concepts), clean (clear requests), human (noisy, ambiguous, compound, hostile requests) or external (cases of independent authors, research/acceptance/external/*.json; run once per frozen configuration, reporting only)"
         type: string
         default: "clean"
       cases_seed:
@@ -153,7 +153,7 @@ jobs:
         if: ${{ inputs.cases_seed != '' }}
         run: |
           set -uo pipefail
-          [[ "$CASES_SEED" =~ ^[123]$ && "$CASES_SUITE" =~ ^(clean|human|external|lab|isolation)$ ]] || exit 2
+          [[ "$CASES_SEED" =~ ^[123]$ && "$CASES_SUITE" =~ ^(clean|human|external|lab|isolation|dach)$ ]] || exit 2
           CASE_FILES="research/acceptance/external/*.json"; [[ "$CASES_SUITE" == "lab" ]] && CASE_FILES="research/reality_lab/lab_*.json"
           if [[ "$CASES_SUITE" == "external" ]]; then python tools/freeze.py verify || exit 3; python tools/freeze.py check-run "$FILE" "$FLAGS" || exit 3; fi  # the acceptance runs only on a configuration that was frozen
           ROUTE_ARGS=(); ROUTE_URL=()

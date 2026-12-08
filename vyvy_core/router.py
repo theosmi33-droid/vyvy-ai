@@ -567,7 +567,7 @@ class Assistant:
             model_col = next((c for c in cols if c.casefold() == str(args.get("column") or "").casefold()), None)
             numeric = [c for c in cols if _numeric_column(rows, c) or _has_numbers(rows, c)]  # a column with one unreadable cell stays a number column: the tool names the cell instead of the engine guessing
             named = [c for c in cols if c in numeric and _mentions(utterance, c)]  # a text column that is only part of a word of the request ("Lieferantenliste") is never the one to sum
-            money = [c for c in cols if all(re.fullmatch(r"-?\d{1,3}(?:\.\d{3})*,\d{2}|-?\d+,\d{2}", str(r.get(c, "")).strip()) for r in rows if str(r.get(c, "")).strip())]
+            money = [c for c in cols if any(str(r.get(c, "")).strip() for r in rows) and all(T.money_like(r.get(c, "")) for r in rows if str(r.get(c, "")).strip())]  # German, Austrian and Swiss notation (tools.parse_amount)
             sum_words = bool(re.search(r"summe|gesamt|insgesamt|zusammen|addier|total|wie\s*viel|wieviel|alles|aufaddier|zähl|zaehl|rechne", _fold_text(utterance)))
             filtered = bool(re.search(r"\b(?:19|20)\d{2}\b|\d{1,2}\.\d{1,2}\.|\b(?:von|für|fuer|bei|an|nur)\s+[A-ZÄÖÜ][\wäöüß]+", asked))
             lookalikes = [c for c in numeric if model_col and c != model_col and set(re.findall(r"[a-zäöüß]{3,}", _fold(c))) & set(re.findall(r"[a-zäöüß]{3,}", _fold(model_col)))]
