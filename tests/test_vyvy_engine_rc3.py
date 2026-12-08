@@ -172,3 +172,18 @@ def test_a_correction_is_never_split_into_two_requests_and_a_statement_with_a_da
     a2, fx = make(lambda m, s: json.dumps({"tool": "tasks_find", "query": "Kraus"}))
     fx.task_rows = [{"id": "k1", "tenant": "t1", "user": "anna", "title": "Angebot Kraus", "due": "2026-12-14", "done": False}]
     assert a2.ask(cases.ANNA, "ist die aufgabe kraus am donnerstag schon überfällig", {}).trace["route"]["tool"] == "tasks_find"
+
+
+def test_a_model_period_that_only_says_week_or_month_means_the_running_one_and_never_a_silent_other():
+    from vyvy_core import tools as T
+
+    assert T.period_range("woche gesamt", TODAY)[:2] == (dt.date(2026, 12, 7), dt.date(2026, 12, 13))
+    assert T.period_range("Monat insgesamt", TODAY)[:2] == (dt.date(2026, 12, 1), dt.date(2026, 12, 31))
+    assert T.period_range("letzte woche", TODAY)[:2] == (dt.date(2026, 11, 30), dt.date(2026, 12, 6))
+    assert T.period_range("vorige Woche", TODAY)[:2] == (dt.date(2026, 11, 30), dt.date(2026, 12, 6))
+
+
+def test_a_two_word_filler_that_starts_with_a_command_word_is_no_request():
+    from vyvy_core.router import _request_like
+
+    assert not _request_like("Sag mal") and not _request_like("Mal eben") and _request_like("Sag mir die Termine von morgen") and _request_like("Termine morgen?")

@@ -110,7 +110,7 @@ _QUESTION_OPENERS = {"was", "wie", "wann", "wo", "wer", "welche", "welcher", "we
 def _request_like(part: str) -> bool:
     """A fragment is a request when it asks (question mark or a question or command opener); a filler or a remark is not, and is not reported as unanswerable."""
     words = re.findall(r"[a-zäöüß]+", part.lower())
-    return "?" in part or any(w in _QUESTION_OPENERS for w in words[:4])  # "außerdem bitte die Rechnung überweisen": the command comes after a connector and a politeness word
+    return "?" in part or (len(words) >= 3 and any(w in _QUESTION_OPENERS for w in words[:4]))  # "außerdem bitte die Rechnung überweisen": the command comes after a connector and a politeness word
 
 
 _COUNT_PREFIX = re.compile(r"^(?:zwei|drei|vier|fünf|\d)\s+(?:sachen|dinge|fragen|punkte|anliegen|aufgaben)\s*:\s*", re.I)  # "Drei Sachen:" announces the parts, it is no part

@@ -6,3 +6,4 @@ __pycache__/
 
 # versiegelte Abnahmegruppen: bis zum Einfrieren nie in die Versionsverwaltung (git add -A darf sie nicht aufnehmen)
 research/acceptance/sealed/
+research/results/office/

@@ -160,6 +160,10 @@ def period_range(period: str | None, today: dt.date) -> tuple[dt.date, dt.date, 
     if m:
         a, b = dt.date.fromisoformat(m.group(1)), dt.date.fromisoformat(m.group(2))
         return (a, b, f"vom {a.strftime('%d.%m.%Y')} bis {b.strftime('%d.%m.%Y')}") if a <= b else None
+    if re.search(r"\bwoche\b", p) and not re.search(r"letzt|vorig|vergangen|n[aä]chst|kommend|vor\s", p):  # "woche gesamt": the week that is running; the model writes the word in many forms
+        return period_range("woche", today)
+    if re.search(r"\bmonat\b", p) and not re.search(r"letzt|vorig|vergangen|n[aä]chst|kommend|vor\s", p):
+        return period_range("monat", today)
     found = periods_in(p, today)  # the model wrote the period in words ("letzte Woche", "November") because the person's own words were misspelled: read them like any other words
     return found[0] if found else None
 

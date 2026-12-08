@@ -71,10 +71,12 @@ def validate(queue: dict) -> list[str]:
     return bad
 
 
-def settle(state: dict, runs: list[dict], waited_for: frozenset = frozenset(), clock=now) -> dict:
+def settle(state: dict, runs: list[dict], waited_for: frozenset = frozenset(), clock=now, order: list[str] | None = None) -> dict:
     """Assigns finished and running runs to the entries that claimed them (same workflow, created after the claim, not yet assigned), and records the outcome."""
     taken = {s.get("run_id") for s in state["entries"].values() if s.get("run_id")}
-    for eid, s in state["entries"].items():
+    ranked = sorted(state["entries"], key=lambda k: ((order or []).index(k) if k in (order or []) else 10**6, k))  # claims of one tick were dispatched in queue order: the earliest run belongs to the first
+    for eid in ranked:
+        s = state["entries"][eid]
         if s["status"] == "claimed" and not s.get("run_id"):
             cand = [r for r in runs if r["workflow"] == s["workflow"] and r["event"] == "workflow_dispatch" and r["createdAt"] >= s["claimed_at"] and r["id"] not in taken and r["id"] not in waited_for]
             if cand:
@@ -105,7 +107,7 @@ def plan(queue: dict, state: dict, runs: list[dict], *, max_dispatch: int = 3, c
     state.setdefault("entries", {})
     for e in queue["entries"]:
         state["entries"].setdefault(e["id"], {"status": "pending", "attempts": 0, "workflow": e["workflow"]})
-    settle(state, runs, frozenset(int(r) for e in queue["entries"] for r in e.get("after_runs", [])), clock)
+    settle(state, runs, frozenset(int(r) for e in queue["entries"] for r in e.get("after_runs", [])), clock, [e["id"] for e in queue["entries"]])
     active = sum(1 for s in state["entries"].values() if s["status"] in ("claimed", "running"))
     free = max(0, queue.get("max_parallel", 4) - active)
     picked = []

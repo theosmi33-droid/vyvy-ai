@@ -81,3 +81,11 @@ def test_the_committed_queue_is_valid():
     import json
 
     assert on.validate(json.loads(on.QUEUE.read_text(encoding="utf-8"))) == []
+
+
+def test_runs_of_one_tick_are_assigned_in_queue_order_not_in_alphabetical_order():
+    queue = q(e("zeta"), e("alpha"))  # queue order: zeta first, although alpha sorts first
+    state, picked = on.plan(queue, {}, [], clock=lambda: T0)
+    assert [p["id"] for p in picked] == ["zeta", "alpha"]
+    state, _ = on.plan(queue, state, [run(11, created="2026-12-08T12:00:03Z"), run(10, created="2026-12-08T12:00:01Z")], clock=lambda: T0)
+    assert state["entries"]["zeta"]["run_id"] == 10 and state["entries"]["alpha"]["run_id"] == 11
