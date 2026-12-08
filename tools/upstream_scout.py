@@ -225,11 +225,25 @@ def history_path(repo: str) -> Path:
     return HISTORY / (repo.replace("/", "__") + ".jsonl")
 
 
+SECRETS = [re.compile(p) for p in (
+    r"hf_[A-Za-z0-9]{16,}", r"gh[pousr]_[A-Za-z0-9]{16,}", r"github_pat_[A-Za-z0-9_]{20,}", r"sk-[A-Za-z0-9_-]{16,}", r"AKIA[0-9A-Z]{12,}", r"AIza[0-9A-Za-z_-]{20,}", r"xox[baprs]-[A-Za-z0-9-]{10,}",
+    r"eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}", r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)", r"(?i)\b(?:password|passwd|secret|token|api[_-]?key)\s*[:=]\s*\S{6,}",
+    r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")]  # keys, tokens, private keys and e-mail addresses of foreign texts are never stored (push protection rejected a token-like string in an issue on 08.12.2026)
+
+
+def scrub(text: str | None) -> str:
+    out = text or ""
+    for rx in SECRETS:
+        out = rx.sub("[entfernt]", out)
+    return out
+
+
 def lean(item: dict, reasons: list[str]) -> dict:
     out = {k: item.get(k) for k in ("id", "repo", "kind", "number", "title", "url", "state", "merged", "created_at", "updated_at", "labels", "comments")}
+    out["title"] = scrub(out["title"])
     out["closed_at"] = item.get("closed_at")
     out["why"] = reasons
-    out["excerpt"] = (item.get("body") or "")[:EXCERPT]
+    out["excerpt"] = scrub((item.get("body") or ""))[:EXCERPT]
     return out
 
 
@@ -333,7 +347,7 @@ def backfill(sources: dict, state: dict, gh, *, max_requests: int = 400, reserve
                     item = normalise_item(repo, "releases", raw)
                     if item["id"] not in known:
                         known.add(item["id"])
-                        fh.write(json.dumps({**lean(item, ["release"]), "excerpt": (item.get("body") or "")[:400]}, ensure_ascii=False) + "\n")
+                        fh.write(json.dumps({**lean(item, ["release"]), "excerpt": scrub(item.get("body") or "")[:400]}, ensure_ascii=False) + "\n")
             r["seen"] += len(data)
             r["next_page"] += 1
             if len(data) < 100:
@@ -353,7 +367,7 @@ def backfill(sources: dict, state: dict, gh, *, max_requests: int = 400, reserve
                         rid = f"{repo}!{raw.get('ghsa_id')}"
                         if rid not in known:
                             known.add(rid)
-                            fh.write(json.dumps({"id": rid, "repo": repo, "kind": "advisory", "title": sanitise(raw.get("summary"), 200), "url": raw.get("html_url"), "state": raw.get("state"), "severity": raw.get("severity"),
+                            fh.write(json.dumps({"id": rid, "repo": repo, "kind": "advisory", "title": scrub(sanitise(raw.get("summary"), 200)), "url": raw.get("html_url"), "state": raw.get("state"), "severity": raw.get("severity"),
                                                  "cve": raw.get("cve_id"), "created_at": raw.get("published_at"), "updated_at": raw.get("updated_at"), "why": ["advisory"],
                                                  "affected": [{"package": (v.get("package") or {}).get("name"), "range": v.get("vulnerable_version_range"), "patched": v.get("patched_versions")} for v in raw.get("vulnerabilities", [])][:5]}, ensure_ascii=False) + "\n")
                 a["seen"] = len(data)

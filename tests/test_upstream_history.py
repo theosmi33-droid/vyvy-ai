@@ -86,3 +86,13 @@ def test_the_coverage_never_claims_more_than_the_cursors_prove(tmp_path):
     assert row["o/r"]["done"] is False and 0 < row["o/r"]["captured_share"] < 1 and row["o/r"]["kb_references"] == 1 and "Seiten ab" in row["o/r"]["not_captured"]
     assert row["o/ext"]["not_captured"].startswith("Tracker außerhalb") and cov["summary"]["complete"] == 0
     assert "nein" in us.coverage_markdown(cov)
+
+
+def test_keys_tokens_private_keys_and_mail_addresses_of_foreign_texts_are_never_stored():
+    fake = ["hf_" + "a" * 34, "ghp_" + "b" * 30, "sk-" + "c" * 30, "AKIA" + "D" * 16, "eyJ" + "e" * 12 + "." + "f" * 12 + "." + "g" * 12, "password: " + "h" * 10, "name.surname@beispiel.example",
+            "-----BEGIN RSA PRIVATE KEY-----\nxx\n-----END RSA PRIVATE KEY-----"]
+    item = {"id": "o/r#1", "repo": "o/r", "kind": "issue", "number": 1, "title": "Crash " + fake[0], "url": "u", "state": "open", "merged": False, "created_at": "2020-01-01T00:00:00Z", "updated_at": "2020-01-01T00:00:00Z", "labels": ["bug"],
+            "comments": 0, "body": " ".join(fake) + " und ein ganz normaler Satz über den Absturz."}
+    out = us.lean(item, ["label"])
+    blob = json.dumps(out, ensure_ascii=False)
+    assert all(f.split("\n")[0][:12] not in blob for f in fake) and "ganz normaler Satz" in blob and "[entfernt]" in blob
