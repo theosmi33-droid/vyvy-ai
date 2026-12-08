@@ -83,3 +83,7 @@ die die Adapter senden und lesen. Stand der Beschreibung: Entwicklungsstrang vom
 Das ist ein Vertragsbeleg gegen die Beschreibung, **kein** Lauf gegen den laufenden Dienst. Ein Lauf gegen den Dienst braucht eine Testinstanz mit erfundenen Daten und ihre Anmeldung; beides liegt beim Produkt-Executor
 (offene Fragen 1 und 3 oben). Die Prüfung bleibt als Sperrklinke: ändert sich die Beschreibung, schlägt der Test mit `VYVY_PARTNER_SCHEMA` an, bevor ein Adapter falsch läuft.
 Die Simulation (Attrappen in `vyvy_core/data.py`, Reality Lab) ist in allen Berichten als Simulation zu führen; „Auslieferungsfähig“ ist ohne den Lauf gegen den Dienst nicht belegt.
+
+## Vertragsanfrage vom 08.12.2026
+
+An den Produkt-Auditor der Partneranwendung gesendet (Sitzungsnachricht, nur Anfrage, keine Eingriffe): verbindliche Verträge für Kalender lesen, E-Mail lesen, Dokumentenablage, Authentifizierung des Arbeitsplatzdienstes, RAG (reicht die Wissenssuche?), Objektberechtigungen, Aktionen (Statusabfrage, Mailentwurf), Cache-Invalidierung, Audit-Schlüsselverwaltung; dazu eine autorisierte Testinstanz mit synthetischen Betriebsdaten. Die vier bestätigten Verträge (Aufgaben, Zeit, Projekt, Wissenssuche) bleiben unverändert. Eine Antwort liegt noch nicht vor; bis dahin gilt keine Schnittstelle außer diesen vier als vereinbart.

@@ -25,3 +25,8 @@ letzte Route; die erste Äußerung wurde nicht je Runde gesichert (Berichtigung 
    Eine Trainingsdatenvorbereitung beginnt erst, wenn H1 und H2 gemessen sind und danach noch Fehler der Gruppen 1 und 2 bleiben. Trainingsdaten dürfen nie aus G, H oder I stammen.
 4. Der Vergleich mit Gorilla/BFCL stützt das: dort sind „irrelevante“ Anfragen (Gegenstand fehlt) und mehrrundige Fälle mit fehlenden Angaben die Klassen, in denen kleine Modelle
    am meisten verlieren; die Gegenmittel der Auswertung sind Zustand und Prüfung außerhalb des Modells.
+
+## Entscheidung zu gezieltem deutschem Nachtraining (08.12.2026)
+
+**Heute nicht gerechtfertigt.** Von den 39 Fehlern liegen 13 im fehlenden Gesprächsbezug und 7 in übereifriger Werkzeugwahl; beide sind Fragen der Aufgabendarstellung (Hypothesen H1 und H2) und durch Engine-Prüfungen gedeckt (6 fremde Person, 2 Datum bereits behoben). Auf dem Entwicklungsstand e2bb4c1 erreichen beide Klassen mit dem unveränderten Modell 190/190 (human) und 100/100 (clean). Ein Nachtraining würde ohne konkrete Lücke nur auf bekannte Formulierungen abgestimmt (verboten).
+**Auslöser, der neu zu prüfen wäre:** nach den Läufen mit `VYVY_CTX` und den Lab-Läufen bleiben in einer Familie mindestens 5 Prozent Fehler mit Ursache Modellentscheidung (Komponente model_routing in der Rundenspur), die weder Kontext noch Prompt noch Engine beheben. Dann: Hypothese, Datenmenge, Erfolgskriterium vor dem Lauf, nur Daten aus Entwicklungsfamilien und aus freigegebenen öffentlichen Quellen (nie G, H, I), Vergleich auf denselben Fällen gegen das unveränderte Modell.
