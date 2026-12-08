@@ -3,6 +3,40 @@
  "items": [
   {
    "kind": "git",
+   "name": "ggml-org/llama.cpp",
+   "version": "8387d233a5c1024f236c53ce6d9dea8087deb535",
+   "where": [
+    ".github/workflows/vyvy-quantize.yml"
+   ],
+   "scope": "product",
+   "status": "none_known",
+   "advisories": [],
+   "kb_classes": [
+    "FC-001",
+    "FC-001",
+    "FC-003",
+    "FC-003",
+    "FC-003",
+    "FC-004",
+    "FC-004",
+    "FC-004",
+    "FC-005",
+    "FC-005",
+    "FC-005",
+    "FC-005",
+    "FC-006",
+    "FC-006",
+    "FC-021",
+    "FC-021",
+    "FC-022",
+    "FC-025",
+    "FC-027",
+    "FC-028",
+    "FC-029"
+   ]
+  },
+  {
+   "kind": "git",
    "name": "PrismML-Eng/llama.cpp",
    "version": "ba8becbe83fc7026ead9775f9f9696b576f64417",
    "where": [
@@ -479,11 +513,11 @@
   }
  ],
  "summary": {
-  "items": 17,
+  "items": 18,
   "unpinned": 1,
   "with_findings": 7,
   "advisories": 178,
-  "product_items": 3,
+  "product_items": 4,
   "product_with_findings": 0
  }
 }

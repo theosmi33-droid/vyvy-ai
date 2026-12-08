@@ -2,10 +2,11 @@
 
 Quelle: OSV (api.osv.dev). Geprüft wird die genau festgelegte Version oder der genau festgelegte Commit; eine Anforderung ohne Version wird gemeldet, nicht geraten.
 
-Einträge: 17, ohne festgelegte Version: 1, mit Befund: 7 (178 Meldungen). Davon Produkt (Anforderungsdatei der Anwendung und Laufzeit): 3 Einträge, 0 mit Befund; der Rest sind Test-, Mess- und Forschungsumgebungen (`ci`), die nicht ausgeliefert werden.
+Einträge: 18, ohne festgelegte Version: 1, mit Befund: 7 (178 Meldungen). Davon Produkt (Anforderungsdatei der Anwendung und Laufzeit): 4 Einträge, 0 mit Befund; der Rest sind Test-, Mess- und Forschungsumgebungen (`ci`), die nicht ausgeliefert werden.
 
 | Bereich | Art | Name | Version | Stand | Meldungen | Fundort |
 |---|---|---|---|---|---|---|
+| product | git | ggml-org/llama.cpp | 8387d233a5c1024f236c53ce6d9dea8087deb535 | none_known | - | .github/workflows/vyvy-quantize.yml |
 | product | git | PrismML-Eng/llama.cpp | ba8becbe83fc7026ead9775f9f9696b576f64417 | none_known | - | .github/workflows/acceptance.yml, .github/workflows/bonsai-bench.yml |
 | ci | pypi | gguf | 0.17.1 | none_known | - | .github/workflows/research-model.yml, .github/workflows/research-worker.yml |
 | product | pypi | huggingface_hub | 0.36.2 | none_known | - | .github/workflows/bench-client.yml, .github/workflows/collect.yml |
