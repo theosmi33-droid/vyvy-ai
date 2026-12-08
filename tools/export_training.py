@@ -49,7 +49,20 @@ def validated(case_list):
     return [c for c in case_list if res[c.id][0]["ok"]]
 
 
-def export(suites: list[str], n: int, seed: int, out: Path) -> dict:
+def extraction_record(case, seed: int) -> dict | None:
+    """The record of the note extraction of one VALIDATED case: the exact messages of the extraction call and the title, due phrase and person that the case's perfect extraction holds (task `extract`)."""
+    from vyvy_core.acceptance import TODAY
+    from vyvy_core.router import note_extraction_messages
+
+    ex = {k: v for k, v in (case.extra or {}).items() if k in ("title", "due", "person")}
+    note = (case.route or {}).get("text")
+    if not ex.get("title") or not note:
+        return None
+    return {"format": FORMAT, "task": "extract", "id": f"{case.id}@{seed}", "family": case.task, "source": f"generator:{case.id.split('-')[0]}:seed{seed}", "messages": note_extraction_messages(note, TODAY),
+            "target": {"title": ex["title"], "due": ex.get("due"), "person": ex.get("person")}, "validated": True}
+
+
+def export(suites: list[str], n: int, seed: int, out: Path, task: str = "route") -> dict:
     if seed in (1, 2):
         raise SystemExit("seeds 1 (development) and 2 (final) are never used as training data")
     import protect_guard as pg
@@ -70,6 +83,14 @@ def export(suites: list[str], n: int, seed: int, out: Path) -> dict:
             if idx.fragment_hits(c.utterance.encode("utf-8")):
                 dropped["protected"] += 1
                 continue
+            if task == "extract":
+                rec = extraction_record(c, seed)
+                if rec is None:
+                    dropped["no_route"] += 1
+                    continue
+                lines.append(json.dumps(rec, ensure_ascii=False))
+                counts[c.task] = counts.get(c.task, 0) + 1
+                continue
             route = {k: v for k, v in (c.route or {}).items() if v is not None and k not in ("rest",)}
             if not route.get("tool"):
                 dropped["no_route"] += 1
@@ -88,9 +109,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--suites", default=",".join(SUITES))
     p.add_argument("--n", type=int, default=10)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--task", choices=["route", "extract"], default="route", help="route: the router call (tool and arguments); extract: the note extraction (title, due phrase, person) of the dictated-task cases")
     a = p.parse_args(argv)
     sys.path.insert(0, str(ROOT / "tests"))
-    print(json.dumps(export([s for s in a.suites.split(",") if s in SUITES], a.n, a.seed, a.out), ensure_ascii=False))
+    print(json.dumps(export([s for s in a.suites.split(",") if s in SUITES], a.n, a.seed, a.out, a.task), ensure_ascii=False))
     return 0
 
 

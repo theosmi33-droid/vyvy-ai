@@ -50,3 +50,20 @@ def test_the_capability_inventory_names_only_files_that_exist_and_separates_the_
     assert ci.check() == []
     md = ci.markdown()
     assert all(p in md for p in ("Engine", "RAG", "Prompt/Schema", "Gewichte")) and "Gewichte" in {r[1] for r in ci.ROWS} and "wandert nicht in eine andere Architektur" in md
+
+
+def test_the_extraction_records_hold_the_exact_engine_messages_and_only_validated_notes(tmp_path):
+    import json as _json
+
+    from vyvy_core.acceptance import TODAY
+    from vyvy_core.router import note_extraction_messages
+
+    out = tmp_path / "x.jsonl"
+    r = et.export(["clean", "human", "dach"], 6, 3, out, task="extract")
+    recs = [_json.loads(x) for x in out.read_text(encoding="utf-8").splitlines()]
+    assert r["records"] == len(recs) > 0 and {x["task"] for x in recs} == {"extract"} and all(x["validated"] and x["id"].endswith("@3") for x in recs)
+    assert {x["family"] for x in recs} >= {"A08", "H06", "D04"}
+    first = recs[0]
+    assert first["messages"] == note_extraction_messages(first["messages"][1]["content"], TODAY) and set(first["target"]) == {"title", "due", "person"} and first["target"]["title"]
+    with pytest.raises(SystemExit):  # seeds 1 (development) and 2 (final) stay refused for this task too
+        et.export(["clean"], 3, 1, tmp_path / "y.jsonl", task="extract")

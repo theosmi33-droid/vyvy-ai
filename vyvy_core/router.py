@@ -128,6 +128,12 @@ def _sender(title: str) -> str:
     return m.group(1).strip().lower() if m else ""
 
 
+def note_extraction_messages(note: str, today) -> list[dict]:
+    """The messages of the extraction call for a dictated task (title, due, person); one place, so that the training export writes exactly what the engine sends."""
+    return [{"role": "system", "content": f"Entnimm der Sprachnotiz Titel, Frist (JJJJ-MM-TT, heute, morgen, ein Wochentag wie in der Notiz, oder null) und Person (oder null). Nur Angaben aus der Notiz. Heute ist {today.isoformat()}."},
+            {"role": "user", "content": note}]
+
+
 def _loads_lenient(text: str) -> dict:
     """The JSON object of an answer that wraps it in a code fence or a sentence: the first complete object. A text without one stays a decoding error (the caller abstains)."""
     try:
@@ -715,8 +721,7 @@ class Assistant:
             return Answer("refused", f"Das darf ich nicht ausführen: {decision.reason}.", trace=trace, completion_tokens=used)
         if tool == "task_from_note":
             note = args.get("text", utterance)
-            extract_messages = [{"role": "system", "content": f"Entnimm der Sprachnotiz Titel, Frist (JJJJ-MM-TT, heute, morgen, ein Wochentag wie in der Notiz, oder null) und Person (oder null). Nur Angaben aus der Notiz. Heute ist {today.isoformat()}."},
-                                {"role": "user", "content": note}]
+            extract_messages = note_extraction_messages(note, today)
             for attempt, limit in enumerate((120, 240)):  # a model that does not close the JSON within the budget gets ONE more try with twice the room (a cut-off object is never read as a task)
                 out = self._complete(extract_messages, schema=NOTE_SCHEMA, max_tokens=limit, fast=True, role="extract")
                 used += out.completion_tokens or 0
