@@ -609,7 +609,11 @@ class Assistant:
             unknown = typ is not None and self.policy.owner_of(typ, chosen) is None  # an id that exists for another tenant is NOT replaced: authorisation refuses it below
             if chosen and not options and unknown:  # nothing the person could select, and the id exists for nobody: the model made it up ("{unbekannt}" for "Schick es ihm"), so this is a missing reference, not a denied one
                 return Answer("abstained", "Dazu liegt mir kein passender Eintrag vor. Bitte sagen Sie mir, welche Mail, welches Dokument, welche Tabelle oder welches Projekt gemeint ist.", trace=trace, completion_tokens=used)
-            if not chosen and options and typ is not None and tool in ("mail_summary", "mail_draft", "sheet_sum", "project_gaps"):  # the model named no object: the words of the request decide, a tie or no hint is asked, nothing is guessed
+            if not chosen and options and typ is not None and tool in ("mail_summary", "mail_draft", "sheet_sum", "project_gaps", "pdf_find"):  # the model named no object: the words of the request decide, a tie or no hint is asked, nothing is guessed
+                if tool == "pdf_find" and len(options) == 1:  # the person's catalog holds exactly ONE document: a document question can only mean that one (a model may leave the id out: measured with a small candidate model, A06 0/3 in run 48154834245)
+                    args[arg] = next(iter(options))
+                    trace[f"{arg}_resolved_by_code"] = args[arg]
+                    continue
                 tied = _tied(utterance, options)
                 if len(tied) == 1:
                     args[arg] = tied[0]

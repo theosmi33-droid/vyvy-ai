@@ -158,3 +158,18 @@ def test_a_note_extraction_that_is_cut_off_gets_one_more_try_and_the_raw_answers
     b = Assistant(Scripted(lambda m, s: '{"title": "x' if s is NOTE_SCHEMA else chat(m, s)), d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY)
     ans2 = b.ask(ANNA, "Mach daraus eine Aufgabe: Angebotsunterlagen für Herrn Becker bis Mittwoch.", {})
     assert ans2.status == "abstained" and len(ans2.trace["extract_raw"]) == 2
+
+
+def test_a_document_question_without_a_document_id_uses_the_only_document_of_the_person_and_asks_when_there_are_several():
+    one = {"docs": {"vertrag": "Dienstleistungsvertrag, PDF"}}
+    routes = {"Was steht im Vertrag zur Kündigungsfrist?": {"tool": "pdf_find", "query": "Kündigungsfrist"}}
+    a, d = make(routes)
+    d.docs = {"vertrag": {"tenant": "t1", "pages": ["Seite eins. Die Kündigungsfrist beträgt drei Monate."]}}
+    ans = a.ask(ANNA, "Was steht im Vertrag zur Kündigungsfrist?", one)
+    assert ans.status == "answered" and "drei Monate" in ans.text and ans.trace.get("doc_id_resolved_by_code") == "vertrag"
+    d.docs["angebot"] = {"tenant": "t1", "pages": ["Anderes Dokument."]}
+    hintless = {"Was steht denn dazu?": {"tool": "pdf_find", "query": "Kündigungsfrist"}}
+    b, d2 = make(hintless)
+    d2.docs = d.docs
+    ans2 = b.ask(ANNA, "Was steht denn dazu?", {"docs": {"vertrag": "Dienstleistungsvertrag, PDF", "angebot": "Angebot, PDF"}})
+    assert ans2.status == "abstained" and "Welchen Eintrag" in ans2.text and "doc_id_resolved_by_code" not in ans2.trace  # two documents and no hint: asked, nothing is guessed
