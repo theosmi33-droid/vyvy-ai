@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 250,
+ "rev": 252,
  "mode": "auto",
  "champion": {
   "label": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
@@ -18,7 +18,15 @@
   "llama_cpp_python": "0.3.38",
   "is_product_release": false
  },
- "active": null,
+ "active": {
+  "task": "T-431-bonsai2-4b-q2-0",
+  "lease": "e7dd5aff8fc0",
+  "kind": "cpu_bench",
+  "attempt": 3,
+  "claimed_at": "2026-12-08T07:57:10Z",
+  "expires_at": "2026-12-08T10:37:10Z",
+  "run_id": "48015102495"
+ },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
    "status": "completed",
@@ -640,7 +648,7 @@
    "last_error": "run 47765992385 ended failure (result file written)",
    "run_id": "47765992385",
    "result": null,
-   "reason": "waits until 2026-12-08T06:44:15Z (locked)",
+   "reason": "disabled: archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation",
    "not_before": "2026-12-08T06:44:15Z",
    "failure_class": "measured_negative"
   },
@@ -1096,12 +1104,12 @@
    "queue_cycles": 0
   },
   "T-431-bonsai2-4b-q2-0": {
-   "status": "locked",
+   "status": "active",
    "attempts": 2,
    "last_error": "run 47735857522 ended cancelled (time limit of the job)",
-   "run_id": "47735857522",
+   "run_id": "48015102495",
    "result": null,
-   "reason": "waits until 2026-12-08T04:59:05Z (locked)",
+   "reason": null,
    "not_before": "2026-12-08T04:59:05Z",
    "failure_class": "timeout"
   }
@@ -1110,12 +1118,12 @@
   "total": 1800.0,
   "used": 1650.0633833333334,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-08T04:58:56Z",
+  "checked_at": "2026-12-08T07:58:49Z",
   "loop_open": true,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-08T04:58:56Z",
- "last_heartbeat_commit": "2026-12-08T04:58:56Z",
+ "last_heartbeat": "2026-12-08T07:58:49Z",
+ "last_heartbeat_commit": "2026-12-08T07:58:49Z",
  "last_benchmark": {
   "task": "T-206-lora-reference-0.5b",
   "run": "47765674328",
@@ -1129,13 +1137,13 @@
  "checksums": {
   "queue_sha256": "daf33ffb345f49477a5ec33d5e25aac0cf892b67ff2005386ba288bbc006948c",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "12acbf5fe32d85b736871bf4fc5eda5b7848b037"
+  "code_commit": "eecdbacceea7bfaf9dee124cc9f785751712dc95"
  },
  "next_task": null,
  "resume": {
-  "task": "T-112-selftest-fail",
+  "task": "T-431-bonsai2-4b-q2-0",
   "reason": "claimed",
-  "at": "2026-12-07T08:12:41Z"
+  "at": "2026-12-08T07:57:10Z"
  },
  "last_error": {
   "task": "T-301-micromoe-upcycling",
@@ -1437,36 +1445,23 @@
   }
  ],
  "tasks_blocked": {
-  "T-301-micromoe-upcycling": "waits until 2026-12-08T11:02:04Z (locked)",
-  "T-112-selftest-fail": "waits until 2026-12-08T08:13:24Z (locked)",
-  "T-332-import-t205": "waits until 2026-12-08T06:44:15Z (locked)",
-  "T-101-ministral-3b": "disabled: measured 04.12.2026: the architecture is not in llama-cpp-python 0.3.16; the same model ran in the next runtime (T-103-ministral-3b-next); a repeat in the pinned runtime cannot differ",
-  "T-101-qwen3.5-0.8b": "disabled: measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-qwen3.5-0.8b-next",
-  "T-101-smollm3-3b": "disabled: measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-smollm3-3b-next",
-  "T-382-spec-decode-qwen2.5-0.5b-q8": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
-  "T-383-spec-decode-qwen2.5-1.5b-q6k": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
-  "T-431-bonsai2-4b-q2-0": "waits until 2026-12-08T04:59:05Z (locked)",
-  "T-340-office-qa-qwen2.5-0.5b-q8": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
-  "T-341-office-qa-qwen2.5-1.5b-q6k": "disabled: first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x",
-  "T-101-bitnet-2b": "disabled: the i2_s file needs bitnet.cpp kernels (measured: T-322, T-328); a repeat in llama-cpp-python cannot differ",
-  "T-103-bitnet-2b-next": "disabled: the i2_s file needs bitnet.cpp kernels (measured: T-322, T-328); a repeat in llama-cpp-python cannot differ",
-  "T-101-apertus-8b": "disabled: measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-apertus-8b-next"
+  "T-301-micromoe-upcycling": "waits until 2026-12-08T11:02:04Z (locked)"
  },
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 149.93661666666662,
-   "checked": "2026-12-08T04:58:56Z"
+   "checked": "2026-12-08T07:58:49Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-08T04:58:56Z"
+   "checked": "2026-12-08T07:58:49Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-08T04:58:56Z"
+   "checked": "2026-12-08T07:58:49Z"
   }
  },
  "notebooks": [],
@@ -1550,22 +1545,24 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-08T04:58:56Z"
+   "checked_at": "2026-12-08T07:58:49Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
     "Train": 1,
-    "Heartbeat": 1
+    "research-worker": 1,
+    "Heartbeat": 1,
+    "Office": 6
    },
-   "active_total": 3,
-   "checked_at": "2026-12-08T04:58:56Z"
+   "active_total": 10,
+   "checked_at": "2026-12-08T07:58:49Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-08T04:58:56Z"
+   "checked_at": "2026-12-08T07:58:49Z"
   }
  },
  "active_tpu": null,
