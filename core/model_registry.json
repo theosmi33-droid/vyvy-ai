@@ -45,6 +45,11 @@
      "pack": "granite-3.1-3b-a800m",
      "profile": "edge-4gb",
      "reason": "human 79 %, Deutsch 5/12"
+    },
+    {
+     "pack": "k2-horizon-3.7b",
+     "profile": "edge-4gb",
+     "reason": "Gesamtspeicher 6143 MB (Edge 4000), Sondertoken </ifm|think> im Antworttext, Deutsch nur 67 % der Antworten; Qualität 97,3 % gegen 100 %. Interessant bleibt die vollständig offene Trainingskette (Daten, Code, Rezept, Zwischenprüfpunkte): nur als Beobachtung"
     }
    ]
   },
