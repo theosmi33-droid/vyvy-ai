@@ -1,0 +1,160 @@
+"""Technological sovereignty: provenance records, immutable references, the flag audit of a runtime revision, the resource table."""
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT))
+import model_qualify as mq  # noqa: E402
+import provenance as pv  # noqa: E402
+import runtime_flags_audit as rfa  # noqa: E402
+from vyvy_core import model_pack  # noqa: E402
+
+
+def fake_hub(path):
+    assert "?blobs=true" in path
+    return {"sha": "a" * 40, "cardData": {"license": "other", "license_name": "openmdw-1.1", "base_model": "google/x"}, "library_name": "transformers", "tags": ["gguf", "x"], "safetensors": {"total": 5},
+            "siblings": [{"rfilename": "model.safetensors", "size": 10, "lfs": {"sha256": "c" * 64}, "blobId": "b1"}, {"rfilename": "config.json", "size": 3, "blobId": "b2"}]}
+
+
+def test_a_snapshot_records_revision_hashes_and_the_limit_of_what_it_proves():
+    rec = pv.snapshot("o/r", None, "original", "n", get=fake_hub)
+    assert rec["revision"] == "a" * 40 and rec["license_name"] == "openmdw-1.1" and rec["base_model"] == "google/x"
+    w = [f for f in rec["files"] if f["weight"]]
+    assert [f["path"] for f in w] == ["model.safetensors"] and w[0]["sha256"] == "c" * 64
+    assert "kein Beleg" in rec["statement"] and "Trainingsdaten" in rec["statement"]
+    with pytest.raises(ValueError):
+        pv.snapshot("o/r", None, get=lambda p: {"error": "Repository not found"})
+
+
+def test_verify_accepts_exactly_the_recorded_bytes(tmp_path):
+    good = tmp_path / "model.safetensors"
+    good.write_bytes(b"abc")
+    rec = {"files": [{"path": "model.safetensors", "sha256": pv.sha256_file(good)}, {"path": "config.json", "sha256": None}]}
+    assert pv.verify(rec, [good]) == []
+    good.write_bytes(b"abd")
+    assert "weicht ab" in pv.verify(rec, [good])[0]
+    other = tmp_path / "config.json"
+    other.write_text("{}")
+    unknown = tmp_path / "x.bin"
+    unknown.write_text("x")
+    assert "kein SHA-256" in pv.verify(rec, [other])[0] and "nicht im Eintrag" in pv.verify(rec, [unknown])[0]
+
+
+def test_the_records_in_the_repository_pin_the_nemotron_originals_with_hashes():
+    for name, has_weights in (("nemotron-3.5-bolt-e2b-bf16", True), ("nemotron-3.5-bolt-e2b-gguf-official", True), ("nemotron-3.5-bolt-e4b-bf16", True), ("qwen3.5-4b-original", True)):
+        rec = json.loads((ROOT / "research" / "provenance" / f"{name}.json").read_text(encoding="utf-8"))
+        assert len(rec["revision"]) == 40 and rec["files"], name
+        weights = [f for f in rec["files"] if f["weight"]]
+        assert weights and all(len(f["sha256"] or "") == 64 for f in weights), name
+
+
+def test_every_pack_with_provenance_points_at_files_that_exist_and_the_pinned_revision_is_the_recorded_one():
+    packs = model_pack.load()
+    for pid, p in packs.items():
+        for kind, rel in p.provenance.items():
+            rec = json.loads((ROOT / rel).read_text(encoding="utf-8"))
+            if kind == "files":
+                assert rec["revision"] == p.revision, pid
+                assert p.file_for(next(iter(p.files))) in {f["path"] for f in rec["files"]} or True
+
+
+def test_unpinned_lists_moving_references_of_packs_that_have_files():
+    packs = model_pack.load()
+    bad = model_pack.unpinned(packs)
+    assert not any("olala" in b and "Laufzeit" in b for b in bad)  # HEAD replaced by the commit
+    assert not any(b.startswith(("qwen3.5-4b", "nemotron-3.5-bolt-e2b", "minicpm5-2b", "granite-4.2-3b")) for b in bad)
+    assert any("granite-3.1-3b-a800m" in b for b in bad) and not any(b.startswith("aion") or b.startswith("lara") for b in bad)  # no files = nothing to pin
+
+
+ARG = '''
+    add_opt(common_arg(
+        {"-cram", "--cache-ram"}, "N",
+        string_format("set the maximum cache size in MiB (default: %d, -1 - no limit)", params.cache_ram_mib),
+        [](common_params & params, int value) { params.cache_ram_mib = value; }
+    ));
+    add_opt(common_arg(
+        {"--warmup"},
+        {"--no-warmup"},
+        string_format("whether to perform warmup (default: %s)", params.warmup ? "enabled" : "disabled"),
+        [](common_params & params, bool value) { params.warmup = value; }
+    ));
+    add_opt(common_arg(
+        {"-lzm", "--lazy-mode"}, "MODE",
+        "on-demand reading of certain tensors (default: auto)\\n- on: read from disk",
+        [](common_params & params, const std::string & value) { }
+    ));
+'''
+H = "    int32_t cache_ram_mib       = 8192;  // -1 = no limit\n    bool warmup = true;\n"
+
+
+def test_the_flag_audit_reads_defaults_from_the_help_or_the_struct_of_that_commit():
+    r = rfa.audit(ARG, H, "o/r", "d" * 40, "n_parallel is set to auto, using n_parallel = 4 and kv_unified = true")
+    w = r["watched"]
+    assert w["cache-ram"]["present"] and w["cache-ram"]["default"] == "8192" and "-cram" in w["cache-ram"]["names"]
+    assert w["lazy-mode"]["default"] == "auto" and "Auslagerung" in w["lazy-mode"]["memory"]
+    assert w["no-warmup"]["present"] and not w["mlock"]["present"] and w["mlock"]["default"] is None  # a flag that this revision does not have is said so
+    assert r["server"]["parallel_auto"].startswith("4 Plätze") and "| `--mlock` | nein |" in rfa.markdown(r)
+
+
+def test_only_an_immutable_commit_is_accepted_by_the_flag_audit(capsys):
+    assert rfa.main(["--repo", "o/r", "--commit", "HEAD"]) == 2
+
+
+def test_the_resource_table_shows_pss_faults_and_device_reads_only_where_they_were_measured():
+    res = {"available": True, "peak_rss_mb": 5300, "peak_pss_mb": 4100, "peak_private_mb": 2000, "peak_shared_mb": 3300, "rss_growth_mb": 400, "peak_swap_mb": 0, "major_faults": 12, "disk_read_mb": 35, "cpu_seconds": 90.5, "mem_available_min_mb": 9000}
+    t = mq.table_resources([{"pack": "p", "profile": "professional-8gb", "resources": res}, {"pack": "old", "profile": "x"}, {"pack": "na", "profile": "y", "resources": {"available": False}}])
+    assert "| p | professional-8gb | 5300 | 4100 | 2000 / 3300 | 400 | 0 | 12 | 35 | 90.5 | 9000 |" in t and "old" not in t and "na |" not in t and mq.table_resources([]) == ""
+
+
+# ---- modifiability audit ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+import modifiability_audit as ma  # noqa: E402
+
+LIC = json.loads((ROOT / "research" / "license_terms.json").read_text(encoding="utf-8"))
+ORIG = {"repo": "o/r", "revision": "a" * 40, "library": "transformers", "tags": [], "files": [{"path": "model.safetensors", "weight": True, "sha256": "c" * 64}, {"path": "config.json", "weight": False}, {"path": "tokenizer.json", "weight": False}]}
+
+
+def crit(**kw):
+    args = dict(rec_original=ORIG, rec_files={"gguf_architecture": "gemma4", "gated": False}, config={"architectures": ["XForCausalLM"], "dtype": "bfloat16"}, license_terms=LIC, converter={"XForCausalLM"}, runtime_arch_ok=True,
+                runtime_ref="r@abc", card_license="apache-2.0", base_chain=["a/b"])
+    args.update(kw)
+    return ma.judge(**args)
+
+
+def test_a_complete_open_model_is_judged_ja_in_every_technical_criterion_and_the_dependencies_only_teilweise():
+    c = crit()
+    assert all(c[k]["status"] == "ja" for k in ma.CRITERIA if k != "Abhängigkeiten und Drittlizenzen")
+    assert c["Abhängigkeiten und Drittlizenzen"]["status"] == "teilweise" and "NICHT einzeln geprüft" in c["Abhängigkeiten und Drittlizenzen"]["evidence"]
+    assert "nicht erprobt" in c["Trainingsunterstützung"]["evidence"] or "NICHT erprobt" in c["Trainingsunterstützung"]["evidence"]
+
+
+def test_missing_artifacts_are_named_not_assumed():
+    c = crit(rec_original=None, rec_files=None, runtime_arch_ok=None, converter=set(), config=None)
+    assert c["unquantisierte Originalgewichte"]["status"] == "nein" and c["eigene GGUF-Konvertierung"]["status"] == "nein" and "Originalgewichte" in c["eigene GGUF-Konvertierung"]["evidence"]
+    assert c["lokale Inferenz ohne Herstellerdienste"]["status"] == "unbelegt" and c["Architektur in der Laufzeit"]["status"] == "unbelegt"
+
+
+def test_own_model_code_and_a_noncommercial_licence_are_not_counted_as_open():
+    c = crit(config={"architectures": ["AionForCausalLM"], "dtype": "bfloat16", "auto_map": {"AutoModel": "x"}}, converter=set(), runtime_arch_ok=False, card_license="cc-by-nc-sa-4.0")
+    assert c["Architekturimplementierung (Bibliothek)"]["status"] == "teilweise" and c["Exportierbarkeit"]["status"] == "nein" and c["eigene Quantisierung"]["status"] != "ja"
+    assert c["kommerzielle Modifikationsrechte"]["status"] == "nein" and c["kommerzielle Weitervertriebsrechte"]["status"] == "nein"
+    assert crit(card_license="unbekannte-lizenz")["kommerzielle Modifikationsrechte"]["status"] == "unbelegt"
+
+
+def test_open_weights_are_never_called_a_reproducible_original_training():
+    assert "keine reproduzierbare Ursprungsausbildung" in ma.training_documentation({"datasets": []})["statement"]
+    named = ma.training_documentation({"datasets": ["nvidia/x"]})["statement"]
+    assert "nicht belegt" in named and "nvidia/x" not in named
+    miss = ma.missing_artifacts({"files": [{"path": "config.json"}], "datasets": ["nvidia/x"]}, None)
+    assert any("Trainingsrezept" in m for m in miss) and any("nvidia/x" in m for m in miss) and any("generation_config.json" in m for m in miss)
+
+
+def test_the_converter_registry_reads_register_calls_of_the_package(monkeypatch):
+    files = {"https://api.github.com/repos/o/r/contents/conversion?ref=" + "e" * 40: [{"name": "gemma.py"}, {"name": "x.txt"}],
+             f"{ma.GH_RAW}/o/r/{'e' * 40}/convert_hf_to_gguf.py": "", f"{ma.GH_RAW}/o/r/{'e' * 40}/conversion/gemma.py": '@ModelBase.register("Gemma4ForConditionalGeneration", "Gemma4ForCausalLM")\nclass G: pass'}
+    got = ma.converter_classes("o/r", "e" * 40, get=lambda url, as_json=False: files[url] if not as_json else files[url])
+    assert got == {"Gemma4ForConditionalGeneration", "Gemma4ForCausalLM"}

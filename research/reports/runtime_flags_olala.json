@@ -1,0 +1,317 @@
+{
+ "repo": "OVHai-LLM/llama.cpp",
+ "commit": "7c8d1e7d9b1fa76ec29b5cbe11db19c360a6007a",
+ "server": {
+  "parallel_auto": "4 Plätze, gemeinsamer KV-Speicher"
+ },
+ "options_total": 354,
+ "watched": {
+  "cache-ram": {
+   "present": true,
+   "names": [
+    "-cram",
+    "--cache-ram"
+   ],
+   "default": "8192",
+   "help": "N set the maximum cache size in MiB (default: %d, -1 - no limit, 0 - disable) [(more info)](https://github.com/ggml-org/llama.cpp/pull/16391)",
+   "memory": "Obergrenze des RAM-Prompt-Caches (zählt in den belegten Speicher)"
+  },
+  "ctx-checkpoints": {
+   "present": true,
+   "names": [
+    "-ctxcp",
+    "--ctx-checkpoints",
+    "--swa-checkpoints"
+   ],
+   "default": "32",
+   "help": "N max number of context checkpoints to create per slot (default: %d) [(more info)](https://github.com/ggml-org/llama.cpp/pull/15293)",
+   "memory": "Prüfpunkte je Platz (je Prüfpunkt Speicher)"
+  },
+  "cache-idle-slots": {
+   "present": true,
+   "names": [
+    "--cache-idle-slots",
+    "--no-cache-idle-slots"
+   ],
+   "default": "enabled, requires cache-ram",
+   "help": "save idle slots to the prompt cache on new task, and clear them when using unified KV (default: enabled, requires cache-ram)",
+   "memory": null
+  },
+  "kv-unified": {
+   "present": true,
+   "names": [
+    "-kvu",
+    "--kv-unified",
+    "-no-kvu",
+    "--no-kv-unified"
+   ],
+   "default": "enabled if number of slots is auto",
+   "help": "use single unified KV buffer shared across all sequences (default: enabled if number of slots is auto)",
+   "memory": "gemeinsamer KV-Speicher aller Plätze"
+  },
+  "parallel": {
+   "present": true,
+   "names": [
+    "-np",
+    "--parallel"
+   ],
+   "default": "1",
+   "help": "N number of parallel sequences to decode (default: %d)",
+   "memory": "Anzahl paralleler Plätze (je Platz KV-Speicher)"
+  },
+  "mlock": {
+   "present": false,
+   "names": [],
+   "default": null,
+   "help": null,
+   "memory": "Modell im RAM festhalten"
+  },
+  "no-mmap": {
+   "present": false,
+   "names": [],
+   "default": null,
+   "help": null,
+   "memory": "ohne Speicherabbildung laden"
+  },
+  "mmap": {
+   "present": false,
+   "names": [],
+   "default": null,
+   "help": null,
+   "memory": null
+  },
+  "load-mode": {
+   "present": true,
+   "names": [
+    "-lm",
+    "--load-mode"
+   ],
+   "default": "auto",
+   "help": "MODE model loading mode (default: auto)\\n - auto: mmap, unless a device does not support it\\n - none: no special loading mode\\n - mmap: memory-map model (if mmap disabled, slower load but may reduce pageouts if not using",
+   "memory": "mmap, mlock oder Direct-IO beim Laden"
+  },
+  "lazy-mode": {
+   "present": true,
+   "names": [
+    "-lzm",
+    "--lazy-mode"
+   ],
+   "default": "auto",
+   "help": "MODE on-demand reading of certain tensors, for example per-layer embeddings (default: auto)\\n - on: read the rows of such tensors from disk on demand instead of keeping them resident (requires mmap)\\n - auto: on, but onl",
+   "memory": "Tensoren (z. B. Per-Layer-Embeddings) bei Bedarf von der SSD lesen statt resident halten: Auslagerung"
+  },
+  "direct-io": {
+   "present": false,
+   "names": [],
+   "default": null,
+   "help": null,
+   "memory": null
+  },
+  "swa-full": {
+   "present": true,
+   "names": [
+    "--swa-full"
+   ],
+   "default": "false",
+   "help": "use full-size SWA cache (default: %s)\\n [(more info)](https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055) true false",
+   "memory": "volle KV-Größe bei Gleitfenster-Aufmerksamkeit"
+  },
+  "cache-type-k": {
+   "present": true,
+   "names": [
+    "-ctk",
+    "--cache-type-k"
+   ],
+   "default": "GGML_TYPE_F16",
+   "help": "TYPE KV cache data type for K\\n allowed values: %s\\n (default: %s)",
+   "memory": "Genauigkeit des KV-Caches (Schlüssel)"
+  },
+  "cache-type-v": {
+   "present": true,
+   "names": [
+    "-ctv",
+    "--cache-type-v"
+   ],
+   "default": "GGML_TYPE_F16",
+   "help": "TYPE KV cache data type for V\\n allowed values: %s\\n (default: %s)",
+   "memory": "Genauigkeit des KV-Caches (Werte)"
+  },
+  "flash-attn": {
+   "present": true,
+   "names": [
+    "-fa",
+    "--flash-attn"
+   ],
+   "default": "LLAMA_FLASH_ATTN_TYPE_AUTO",
+   "help": "[on|off|auto] set Flash Attention use ('on', 'off', or 'auto', default: '%s')",
+   "memory": null
+  },
+  "threads": {
+   "present": true,
+   "names": [
+    "-t",
+    "--threads"
+   ],
+   "default": "unbekannt",
+   "help": "N number of CPU threads to use during generation (default: %d)",
+   "memory": null
+  },
+  "threads-batch": {
+   "present": true,
+   "names": [
+    "-tb",
+    "--threads-batch"
+   ],
+   "default": "same as --threads",
+   "help": "N number of threads to use during batch and prompt processing (default: same as --threads)",
+   "memory": null
+  },
+  "batch-size": {
+   "present": true,
+   "names": [
+    "-b",
+    "--batch-size"
+   ],
+   "default": "2048",
+   "help": "N logical maximum batch size (default: %d)",
+   "memory": null
+  },
+  "ubatch-size": {
+   "present": true,
+   "names": [
+    "-ub",
+    "--ubatch-size"
+   ],
+   "default": "512",
+   "help": "N physical maximum batch size (default: %d)",
+   "memory": null
+  },
+  "numa": {
+   "present": true,
+   "names": [
+    "--numa"
+   ],
+   "default": "unbekannt",
+   "help": "TYPE attempt optimizations that help on some NUMA systems\\n - distribute: spread execution evenly over all nodes\\n - isolate: only spawn threads on CPUs on the node that execution started on\\n - numactl: use the CPU map ",
+   "memory": null
+  },
+  "slot-save-path": {
+   "present": true,
+   "names": [
+    "--slot-save-path"
+   ],
+   "default": "disabled",
+   "help": "PATH path to save slot kv cache (default: disabled)",
+   "memory": null
+  },
+  "reasoning": {
+   "present": true,
+   "names": [
+    "-rea",
+    "--reasoning"
+   ],
+   "default": "unbekannt",
+   "help": "[on|off|auto] Use reasoning/thinking in the chat ('on', 'off', or 'auto', default: 'auto' (detect from template))",
+   "memory": null
+  },
+  "ctx-size": {
+   "present": true,
+   "names": [
+    "-c",
+    "--ctx-size"
+   ],
+   "default": "0",
+   "help": "N size of the prompt context (default: %d, 0 = loaded from model)",
+   "memory": "Kontextlänge (KV-Speicher)"
+  },
+  "no-warmup": {
+   "present": true,
+   "names": [
+    "--warmup",
+    "--no-warmup"
+   ],
+   "default": "true",
+   "help": "whether to perform warmup with an empty run (default: %s) enabled disabled",
+   "memory": null
+  },
+  "context-shift": {
+   "present": true,
+   "names": [
+    "--context-shift",
+    "--no-context-shift"
+   ],
+   "default": "false",
+   "help": "whether to use context shift on infinite text generation (default: %s) enabled disabled",
+   "memory": null
+  },
+  "no-context-shift": {
+   "present": true,
+   "names": [
+    "--context-shift",
+    "--no-context-shift"
+   ],
+   "default": "false",
+   "help": "whether to use context shift on infinite text generation (default: %s) enabled disabled",
+   "memory": null
+  },
+  "repack": {
+   "present": true,
+   "names": [
+    "--repack",
+    "-nr",
+    "--no-repack"
+   ],
+   "default": "false",
+   "help": "whether to enable weight repacking (default: %s) disabled enabled",
+   "memory": null
+  },
+  "no-repack": {
+   "present": true,
+   "names": [
+    "--repack",
+    "-nr",
+    "--no-repack"
+   ],
+   "default": "false",
+   "help": "whether to enable weight repacking (default: %s) disabled enabled",
+   "memory": null
+  },
+  "fit": {
+   "present": true,
+   "names": [
+    "-fit",
+    "--fit"
+   ],
+   "default": "true",
+   "help": "[on|off] whether to adjust unset arguments to fit in device memory ('on' or 'off', default: '%s') on off",
+   "memory": null
+  },
+  "no-host": {
+   "present": true,
+   "names": [
+    "--no-host"
+   ],
+   "default": "unbekannt",
+   "help": "bypass host buffer allowing extra buffers to be used",
+   "memory": null
+  },
+  "cpu-strict": {
+   "present": true,
+   "names": [
+    "--cpu-strict"
+   ],
+   "default": "unbekannt",
+   "help": "<0|1> use strict CPU placement (default: %u)\\n",
+   "memory": null
+  },
+  "prio": {
+   "present": true,
+   "names": [
+    "--prio"
+   ],
+   "default": "unbekannt",
+   "help": "N set process/thread priority : low(-1), normal(0), medium(1), high(2), realtime(3) (default: %d)\\n",
+   "memory": null
+  }
+ }
+}

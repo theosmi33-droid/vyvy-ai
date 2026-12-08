@@ -48,12 +48,12 @@ jobs:
           set -uo pipefail
           lscpu | grep -E "Model name|Flags" | cut -c1-200 | tee -a "$GITHUB_STEP_SUMMARY"
           n=0
-          while IFS='|' read -r name pack profile repo file rrepo rcommit flags; do
+          while IFS='|' read -r name pack profile repo file rrepo rcommit pinned flags; do
             n=$((n+1))
             echo "::group::$name"
             [[ "$EXTRA_FLAGS" =~ ^[A-Za-z0-9._\ -]*$ ]] || { echo "unzulässiges Zeichen in extra_flags"; exit 1; }
             flags="$flags $EXTRA_FLAGS"
-            [[ "$name$pack$profile$repo$file$rrepo$rcommit$flags" =~ ^[A-Za-z0-9._/:=@+\ \|-]*$ ]] || { echo "unzulässiges Zeichen"; continue; }
+            [[ "$name$pack$profile$repo$file$rrepo$rcommit$pinned$flags" =~ ^[A-Za-z0-9._/:=@+\ \|-]*$ ]] || { echo "unzulässiges Zeichen"; continue; }
             rt="runtime-$(echo "$rrepo-$rcommit" | tr '/ ()' '____' | cut -c1-60)"
             if [ ! -x "$rt/build/bin/llama-server" ]; then
               git clone -q "https://github.com/$rrepo" "$rt-src" || { echo "Laufzeit nicht erreichbar"; echo "{\"error\":\"runtime clone failed\"}" > "qualify-$name.json"; continue; }
@@ -62,7 +62,8 @@ jobs:
               cmake -S "$rt-src" -B "$rt/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF > /dev/null 2>&1
               cmake --build "$rt/build" -j4 --target llama-server 2>&1 | tail -2
             fi
-            rev=$(python -c "import json,sys,urllib.request; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/'+sys.argv[1]))['sha'])" "$repo")
+            if [[ "$pinned" =~ ^[0-9a-f]{40}$ ]]; then rev="$pinned"; echo "feste Revision $rev" | tee -a "$GITHUB_STEP_SUMMARY"; else
+              rev=$(python -c "import json,sys,urllib.request; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/'+sys.argv[1]))['sha'])" "$repo"); echo "BEWEGLICHE Revision (kein Abnahmebezug): $rev" | tee -a "$GITHUB_STEP_SUMMARY"; fi
             echo "$repo@$rev $file" | tee -a "$GITHUB_STEP_SUMMARY"
             python tools/hf_fetch_pinned.py --repo "$repo" --revision "$rev" --pattern "$file" --out model --max-bytes 8000000000 --verify-sha --workers 1 | tail -1 | cut -c1-120
             [ -f "model/$file" ] || { echo "{\"error\":\"model file missing\"}" > "qualify-$name.json"; continue; }

@@ -31,6 +31,8 @@ class ModelPack:
     template_kwargs: dict = field(default_factory=dict)
     server_flags: dict = field(default_factory=dict)
     qualification: dict = field(default_factory=dict)
+    revision: str = ""  # commit id of the weight repository (immutable); empty = "latest at the time of the run", which is no reference for an acceptance run
+    provenance: dict = field(default_factory=dict)  # paths of the provenance records (tools/provenance.py): the files that are used and the unquantised original
 
     def file_for(self, profile: str) -> str | None:
         return self.files.get(profile)
@@ -53,7 +55,7 @@ def load(path: Path = PATH) -> dict[str, ModelPack]:
     out = {}
     for pid, p in doc["packs"].items():
         out[pid] = ModelPack(pid, p["family"], p["status"], p["architecture"], p["total_b"], p["active_b_declared"], p["license"], p["repo"], p.get("files", {}), p.get("runtime", {}), p.get("template_kwargs", {}),
-                             p.get("server_flags", {}), p.get("qualification", {}))
+                             p.get("server_flags", {}), p.get("qualification", {}), p.get("revision", ""), p.get("provenance", {}))
     return out
 
 
@@ -69,3 +71,20 @@ def validate(packs: dict[str, ModelPack]) -> list[str]:
     if sum(p.status == "reference" for p in packs.values()) != 1:
         bad.append("genau ein Paket ist die Referenz")
     return bad
+
+
+_HEX40 = __import__("re").compile(r"[0-9a-f]{40}")
+
+
+def unpinned(packs: dict[str, ModelPack], statuses: tuple[str, ...] = ("reference", "candidate")) -> list[str]:
+    """What is not an immutable reference yet: a runtime commit that is no 40-digit hash (HEAD, a branch, a tag) and a weight repository without a revision. An acceptance run needs both; a qualification run
+    may start from a moving reference but says so. Excluded and archived packs are not listed."""
+    out = []
+    for pid, p in packs.items():
+        if p.status not in statuses or not p.files:
+            continue
+        if not _HEX40.fullmatch(p.runtime.get("commit", "")):
+            out.append(f"{pid}: Laufzeit {p.runtime.get('repo')}@{p.runtime.get('commit')!r} ist kein unveränderlicher Commit")
+        if not _HEX40.fullmatch(p.revision):
+            out.append(f"{pid}: Gewichte {p.repo} ohne feste Revision")
+    return out

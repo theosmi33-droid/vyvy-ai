@@ -1,0 +1,311 @@
+{
+ "qwen3.5-4b": {
+  "license_card": "apache-2.0",
+  "original": "Qwen/Qwen3.5-4B",
+  "original_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "runtime": "PrismML-Eng/llama.cpp@ba8becbe83fc7026ead9775f9f9696b576f64417",
+  "criteria": {
+   "unquantisierte Originalgewichte": {
+    "status": "ja",
+    "evidence": "model.safetensors-00001-of-00002.safetensors, model.safetensors-00002-of-00002.safetensors (bfloat16) bei Qwen/Qwen3.5-4B@851bf6e806ef"
+   },
+   "vollständige Tensorstruktur": {
+    "status": "ja",
+    "evidence": "Safetensors-Dateien mit Index oder als Einzeldatei"
+   },
+   "Modellkonfiguration": {
+    "status": "ja",
+    "evidence": "config.json"
+   },
+   "Tokenizer und Vokabular": {
+    "status": "ja",
+    "evidence": "tokenizer.json, tokenizer_config.json, vocab.json"
+   },
+   "Architekturimplementierung (Bibliothek)": {
+    "status": "ja",
+    "evidence": "Klasse Qwen3_5ForConditionalGeneration in der Transformers-Bibliothek (kein Modellcode aus dem Repository)"
+   },
+   "Architektur in der Laufzeit": {
+    "status": "ja",
+    "evidence": "GGUF-Architektur 'qwen35' in src/llama-arch.cpp von PrismML-Eng/llama.cpp@ba8becbe83fc"
+   },
+   "Trainingsunterstützung": {
+    "status": "ja",
+    "evidence": "Transformers-Klasse mit Originalgewichten: SFT, LoRA und volles Fine-Tuning sind technisch möglich, hier NICHT erprobt (Speicherbedarf vor dem Lauf prüfen)"
+   },
+   "Exportierbarkeit": {
+    "status": "ja",
+    "evidence": "Qwen3_5ForConditionalGeneration ist im Konverter PrismML-Eng/llama.cpp@ba8becbe83fc registriert"
+   },
+   "eigene GGUF-Konvertierung": {
+    "status": "ja",
+    "evidence": "Konverter, Originalgewichte und Laufzeit passen zusammen"
+   },
+   "eigene Quantisierung": {
+    "status": "ja",
+    "evidence": "llama-quantize arbeitet auf der eigenen F16/BF16-GGUF-Datei (Tensortypen, Wichtungsmatrix, Per-Tensor-Überschreibungen); setzt die Umwandlung voraus"
+   },
+   "kommerzielle Modifikationsrechte": {
+    "status": "ja",
+    "evidence": "Apache License 2.0: Nutzung ja, Änderung ja; Bedingungen: Lizenztext und NOTICE beilegen; Änderungen kenntlich machen; Patentklage beendet die Rechte"
+   },
+   "kommerzielle Weitervertriebsrechte": {
+    "status": "ja",
+    "evidence": "Weitergabe: ja"
+   },
+   "Abhängigkeiten und Drittlizenzen": {
+    "status": "teilweise",
+    "evidence": "Basismodell-Kette laut Karte: ['Qwen/Qwen3.5-4B-Base']. Die Lizenzen dieser Vorstufen sind NICHT einzeln geprüft und gelten für die Weitergabe mit; Abhängigkeiten der Laufzeit (llama.cpp MIT, Compiler, Systembibliotheken) stehen im Modellmanifest"
+   },
+   "lokale Inferenz ohne Herstellerdienste": {
+    "status": "ja",
+    "evidence": "Gewichte ohne Anmeldung ladbar, Laufzeit mit festem Commit, kein Hersteller-Dienst nötig"
+   }
+  },
+  "training": {
+   "named_datasets": [],
+   "statement": "Trainingsdaten und Rezept des Ursprungstrainings sind nicht belegt; offene Gewichte sind keine reproduzierbare Ursprungsausbildung"
+  },
+  "missing": [
+   "Trainingsdaten des Ursprungstrainings (Rohdaten, Auswahl, Menge): nicht im Repository; die Karte nennt keine",
+   "Trainingsrezept und Trainingscode des Ursprungstrainings (Hyperparameter, Schedule, Mischung): nicht im Repository",
+   "Zwischen-Checkpoints und Optimiererzustände: nicht im Repository",
+   "generation_config.json (empfohlene Sampling-Parameter): fehlt",
+   "Basisgewichte vor dem Nachtraining: unter dem genannten Namen nicht auffindbar"
+  ]
+ },
+ "nemotron-3.5-bolt-e2b": {
+  "license_card": "openmdw-1.1",
+  "original": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16",
+  "original_revision": "a72c56a64fbff24246ca8ffb44e7e445c1d08631",
+  "runtime": "ggml-org/llama.cpp@8387d233a5c1024f236c53ce6d9dea8087deb535",
+  "criteria": {
+   "unquantisierte Originalgewichte": {
+    "status": "ja",
+    "evidence": "model-00001-of-00001.safetensors, model-frozen-shared-kv.safetensors (bfloat16) bei nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16@a72c56a64fbf"
+   },
+   "vollständige Tensorstruktur": {
+    "status": "ja",
+    "evidence": "Safetensors-Dateien mit Index oder als Einzeldatei"
+   },
+   "Modellkonfiguration": {
+    "status": "ja",
+    "evidence": "config.json"
+   },
+   "Tokenizer und Vokabular": {
+    "status": "ja",
+    "evidence": "tokenizer.json, tokenizer_config.json"
+   },
+   "Architekturimplementierung (Bibliothek)": {
+    "status": "ja",
+    "evidence": "Klasse Gemma4ForConditionalGeneration in der Transformers-Bibliothek (kein Modellcode aus dem Repository)"
+   },
+   "Architektur in der Laufzeit": {
+    "status": "ja",
+    "evidence": "GGUF-Architektur 'gemma4' in src/llama-arch.cpp von ggml-org/llama.cpp@8387d233a5c1"
+   },
+   "Trainingsunterstützung": {
+    "status": "ja",
+    "evidence": "Transformers-Klasse mit Originalgewichten: SFT, LoRA und volles Fine-Tuning sind technisch möglich, hier NICHT erprobt (Speicherbedarf vor dem Lauf prüfen)"
+   },
+   "Exportierbarkeit": {
+    "status": "ja",
+    "evidence": "Gemma4ForConditionalGeneration ist im Konverter ggml-org/llama.cpp@8387d233a5c1 registriert"
+   },
+   "eigene GGUF-Konvertierung": {
+    "status": "ja",
+    "evidence": "Konverter, Originalgewichte und Laufzeit passen zusammen"
+   },
+   "eigene Quantisierung": {
+    "status": "ja",
+    "evidence": "llama-quantize arbeitet auf der eigenen F16/BF16-GGUF-Datei (Tensortypen, Wichtungsmatrix, Per-Tensor-Überschreibungen); setzt die Umwandlung voraus"
+   },
+   "kommerzielle Modifikationsrechte": {
+    "status": "ja",
+    "evidence": "OpenMDW License Agreement 1.1: Nutzung ja, Änderung ja; Bedingungen: Lizenztext und Herkunftsvermerke bei jeder Weitergabe beilegen; Patent- oder Urheberrechtsklage gegen Dritte wegen der Modellmaterialien beendet die Rechte (außer als Antwort auf eine Klage gegen einen selbst); keine Beschränkung für Ausgaben des Modells"
+   },
+   "kommerzielle Weitervertriebsrechte": {
+    "status": "ja",
+    "evidence": "Weitergabe: ja"
+   },
+   "Abhängigkeiten und Drittlizenzen": {
+    "status": "teilweise",
+    "evidence": "Basismodell-Kette laut Karte: google/gemma-4-E2B-it. Die Lizenzen dieser Vorstufen sind NICHT einzeln geprüft und gelten für die Weitergabe mit; Abhängigkeiten der Laufzeit (llama.cpp MIT, Compiler, Systembibliotheken) stehen im Modellmanifest"
+   },
+   "lokale Inferenz ohne Herstellerdienste": {
+    "status": "ja",
+    "evidence": "Gewichte ohne Anmeldung ladbar, Laufzeit mit festem Commit, kein Hersteller-Dienst nötig"
+   }
+  },
+  "training": {
+   "named_datasets": [
+    "nvidia/nemotron-post-training-datasets",
+    "nvidia/nemotron-pre-training-datasets"
+   ],
+   "statement": "Datensätze werden genannt (Auswahl, Menge und Rezept des Ursprungstrainings sind damit nicht belegt)"
+  },
+  "missing": [
+   "Trainingsdaten des Ursprungstrainings (Rohdaten, Auswahl, Menge): nicht im Repository; die Karte nennt Datensätze: nvidia/nemotron-post-training-datasets, nvidia/nemotron-pre-training-datasets",
+   "Trainingsrezept und Trainingscode des Ursprungstrainings (Hyperparameter, Schedule, Mischung): nicht im Repository",
+   "Zwischen-Checkpoints und Optimiererzustände: nicht im Repository",
+   "Basisgewichte vor dem Nachtraining: unter dem genannten Basismodell veröffentlicht (Revision nicht aufgenommen)"
+  ]
+ },
+ "minicpm5-2b": {
+  "license_card": "apache-2.0",
+  "original": "openbmb/MiniCPM5-2B",
+  "original_revision": "42433e90dad95123ab87729fd7011e7110629556",
+  "runtime": "ggml-org/llama.cpp@8387d233a5c1024f236c53ce6d9dea8087deb535",
+  "criteria": {
+   "unquantisierte Originalgewichte": {
+    "status": "ja",
+    "evidence": "model-00000-of-00001.safetensors (bfloat16) bei openbmb/MiniCPM5-2B@42433e90dad9"
+   },
+   "vollständige Tensorstruktur": {
+    "status": "ja",
+    "evidence": "Safetensors-Dateien mit Index oder als Einzeldatei"
+   },
+   "Modellkonfiguration": {
+    "status": "ja",
+    "evidence": "config.json"
+   },
+   "Tokenizer und Vokabular": {
+    "status": "ja",
+    "evidence": "tokenizer.json, tokenizer_config.json"
+   },
+   "Architekturimplementierung (Bibliothek)": {
+    "status": "ja",
+    "evidence": "Klasse LlamaForCausalLM in der Transformers-Bibliothek (kein Modellcode aus dem Repository)"
+   },
+   "Architektur in der Laufzeit": {
+    "status": "ja",
+    "evidence": "GGUF-Architektur 'llama' in src/llama-arch.cpp von ggml-org/llama.cpp@8387d233a5c1"
+   },
+   "Trainingsunterstützung": {
+    "status": "ja",
+    "evidence": "Transformers-Klasse mit Originalgewichten: SFT, LoRA und volles Fine-Tuning sind technisch möglich, hier NICHT erprobt (Speicherbedarf vor dem Lauf prüfen)"
+   },
+   "Exportierbarkeit": {
+    "status": "ja",
+    "evidence": "LlamaForCausalLM ist im Konverter ggml-org/llama.cpp@8387d233a5c1 registriert"
+   },
+   "eigene GGUF-Konvertierung": {
+    "status": "ja",
+    "evidence": "Konverter, Originalgewichte und Laufzeit passen zusammen"
+   },
+   "eigene Quantisierung": {
+    "status": "ja",
+    "evidence": "llama-quantize arbeitet auf der eigenen F16/BF16-GGUF-Datei (Tensortypen, Wichtungsmatrix, Per-Tensor-Überschreibungen); setzt die Umwandlung voraus"
+   },
+   "kommerzielle Modifikationsrechte": {
+    "status": "ja",
+    "evidence": "Apache License 2.0: Nutzung ja, Änderung ja; Bedingungen: Lizenztext und NOTICE beilegen; Änderungen kenntlich machen; Patentklage beendet die Rechte"
+   },
+   "kommerzielle Weitervertriebsrechte": {
+    "status": "ja",
+    "evidence": "Weitergabe: ja"
+   },
+   "Abhängigkeiten und Drittlizenzen": {
+    "status": "unbelegt",
+    "evidence": "Karte nennt kein Basismodell; Vorstufen und Drittlizenzen unbelegt"
+   },
+   "lokale Inferenz ohne Herstellerdienste": {
+    "status": "ja",
+    "evidence": "Gewichte ohne Anmeldung ladbar, Laufzeit mit festem Commit, kein Hersteller-Dienst nötig"
+   }
+  },
+  "training": {
+   "named_datasets": [
+    "openbmb/Ultra-FineWeb",
+    "openbmb/UltraX-Preview",
+    "openbmb/Ultra-FineWeb-L3",
+    "openbmb/UltraData-Math",
+    "openbmb/UltraData-Code",
+    "openbmb/UltraData-SFT-2605",
+    "openbmb/UltraData-SFT-Agent-2609",
+    "openbmb/UltraData-RL-2609"
+   ],
+   "statement": "Datensätze werden genannt (Auswahl, Menge und Rezept des Ursprungstrainings sind damit nicht belegt)"
+  },
+  "missing": [
+   "Trainingsdaten des Ursprungstrainings (Rohdaten, Auswahl, Menge): nicht im Repository; die Karte nennt Datensätze: openbmb/Ultra-FineWeb, openbmb/UltraX-Preview, openbmb/Ultra-FineWeb-L3, openbmb/UltraData-Math, openbmb/UltraData-Code, openbmb/UltraData-SFT-2605, openbmb/UltraData-SFT-Agent-2609, openbmb/UltraData-RL-2609",
+   "Trainingsrezept und Trainingscode des Ursprungstrainings (Hyperparameter, Schedule, Mischung): nicht im Repository",
+   "Zwischen-Checkpoints und Optimiererzustände: nicht im Repository",
+   "Basisgewichte vor dem Nachtraining: kein Basismodell genannt oder nicht prüfbar"
+  ]
+ },
+ "granite-4.2-3b": {
+  "license_card": "apache-2.0",
+  "original": "ibm-granite/granite-4.2-3b",
+  "original_revision": "4e9c275e232f10211ec88644d106a1f6a1b60e06",
+  "runtime": "ggml-org/llama.cpp@8387d233a5c1024f236c53ce6d9dea8087deb535",
+  "criteria": {
+   "unquantisierte Originalgewichte": {
+    "status": "ja",
+    "evidence": "model-00001-of-00002.safetensors, model-00002-of-00002.safetensors (bfloat16) bei ibm-granite/granite-4.2-3b@4e9c275e232f"
+   },
+   "vollständige Tensorstruktur": {
+    "status": "ja",
+    "evidence": "Safetensors-Dateien mit Index oder als Einzeldatei"
+   },
+   "Modellkonfiguration": {
+    "status": "ja",
+    "evidence": "config.json"
+   },
+   "Tokenizer und Vokabular": {
+    "status": "ja",
+    "evidence": "tokenizer.json, tokenizer_config.json, vocab.json"
+   },
+   "Architekturimplementierung (Bibliothek)": {
+    "status": "ja",
+    "evidence": "Klasse GraniteForCausalLM in der Transformers-Bibliothek (kein Modellcode aus dem Repository)"
+   },
+   "Architektur in der Laufzeit": {
+    "status": "ja",
+    "evidence": "GGUF-Architektur 'granite' in src/llama-arch.cpp von ggml-org/llama.cpp@8387d233a5c1"
+   },
+   "Trainingsunterstützung": {
+    "status": "ja",
+    "evidence": "Transformers-Klasse mit Originalgewichten: SFT, LoRA und volles Fine-Tuning sind technisch möglich, hier NICHT erprobt (Speicherbedarf vor dem Lauf prüfen)"
+   },
+   "Exportierbarkeit": {
+    "status": "ja",
+    "evidence": "GraniteForCausalLM ist im Konverter ggml-org/llama.cpp@8387d233a5c1 registriert"
+   },
+   "eigene GGUF-Konvertierung": {
+    "status": "ja",
+    "evidence": "Konverter, Originalgewichte und Laufzeit passen zusammen"
+   },
+   "eigene Quantisierung": {
+    "status": "ja",
+    "evidence": "llama-quantize arbeitet auf der eigenen F16/BF16-GGUF-Datei (Tensortypen, Wichtungsmatrix, Per-Tensor-Überschreibungen); setzt die Umwandlung voraus"
+   },
+   "kommerzielle Modifikationsrechte": {
+    "status": "ja",
+    "evidence": "Apache License 2.0: Nutzung ja, Änderung ja; Bedingungen: Lizenztext und NOTICE beilegen; Änderungen kenntlich machen; Patentklage beendet die Rechte"
+   },
+   "kommerzielle Weitervertriebsrechte": {
+    "status": "ja",
+    "evidence": "Weitergabe: ja"
+   },
+   "Abhängigkeiten und Drittlizenzen": {
+    "status": "teilweise",
+    "evidence": "Basismodell-Kette laut Karte: ['ibm-granite/granite-4.1-3b-base']. Die Lizenzen dieser Vorstufen sind NICHT einzeln geprüft und gelten für die Weitergabe mit; Abhängigkeiten der Laufzeit (llama.cpp MIT, Compiler, Systembibliotheken) stehen im Modellmanifest"
+   },
+   "lokale Inferenz ohne Herstellerdienste": {
+    "status": "ja",
+    "evidence": "Gewichte ohne Anmeldung ladbar, Laufzeit mit festem Commit, kein Hersteller-Dienst nötig"
+   }
+  },
+  "training": {
+   "named_datasets": [],
+   "statement": "Trainingsdaten und Rezept des Ursprungstrainings sind nicht belegt; offene Gewichte sind keine reproduzierbare Ursprungsausbildung"
+  },
+  "missing": [
+   "Trainingsdaten des Ursprungstrainings (Rohdaten, Auswahl, Menge): nicht im Repository; die Karte nennt keine",
+   "Trainingsrezept und Trainingscode des Ursprungstrainings (Hyperparameter, Schedule, Mischung): nicht im Repository",
+   "Zwischen-Checkpoints und Optimiererzustände: nicht im Repository",
+   "Basisgewichte vor dem Nachtraining: unter dem genannten Namen nicht auffindbar"
+  ]
+ }
+}

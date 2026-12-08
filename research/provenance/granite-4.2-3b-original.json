@@ -1,0 +1,132 @@
+{
+ "schema": 1,
+ "repo": "ibm-granite/granite-4.2-3b",
+ "revision": "4e9c275e232f10211ec88644d106a1f6a1b60e06",
+ "role": "original",
+ "license": "apache-2.0",
+ "license_name": null,
+ "base_model": [
+  "ibm-granite/granite-4.1-3b-base"
+ ],
+ "datasets": [],
+ "gated": false,
+ "library": "transformers",
+ "tags": [
+  "safetensors",
+  "text-generation",
+  "conversational"
+ ],
+ "parameters": 3659737600,
+ "gguf_architecture": null,
+ "files": [
+  {
+   "path": ".gitattributes",
+   "bytes": 1519,
+   "sha256": null,
+   "git_blob": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+   "weight": false
+  },
+  {
+   "path": "README.md",
+   "bytes": 35640,
+   "sha256": null,
+   "git_blob": "26e90eb5ad43785e15c9a5d4f7b3bd36e97d233a",
+   "weight": false
+  },
+  {
+   "path": "chat_template.jinja",
+   "bytes": 9013,
+   "sha256": null,
+   "git_blob": "e5c9466d5347257b44a8991b3d24219bf9c0ad1b",
+   "weight": false
+  },
+  {
+   "path": "config.json",
+   "bytes": 905,
+   "sha256": null,
+   "git_blob": "ba851b4006e1396ef971f090787b839874fb6105",
+   "weight": false
+  },
+  {
+   "path": "generation_config.json",
+   "bytes": 207,
+   "sha256": null,
+   "git_blob": "f1d6b1b535c3ea39049147eed933e58ed696bf0c",
+   "weight": false
+  },
+  {
+   "path": "granite_thinking_parser.py",
+   "bytes": 4649,
+   "sha256": null,
+   "git_blob": "92f1f87e36d9fddc44330340f5487a3cbbd0901e",
+   "weight": false
+  },
+  {
+   "path": "merges.txt",
+   "bytes": 916646,
+   "sha256": null,
+   "git_blob": "354558edcdbd64ca7abd407b8be3d5d09d39d781",
+   "weight": false
+  },
+  {
+   "path": "model-00001-of-00002.safetensors",
+   "bytes": 5358533712,
+   "sha256": "db39eb2776b5404dbfd0696cf7fe5ec671f0dad0e0918c62c5aea9e2eb5825d7",
+   "git_blob": "099789d8509b001c15aa1a39ff61bc5b821b9d1a",
+   "weight": true
+  },
+  {
+   "path": "model-00002-of-00002.safetensors",
+   "bytes": 1960983408,
+   "sha256": "8fba6ea17551d5d129eac519dbd70237139221c7fd0b89623ef54d9711062505",
+   "git_blob": "37df9b1330353c74e11701108daa061de587ba2d",
+   "weight": true
+  },
+  {
+   "path": "model.safetensors.index.json",
+   "bytes": 29893,
+   "sha256": null,
+   "git_blob": "21440c626d430d5d1738b0b59f8ad38b55e948c3",
+   "weight": false
+  },
+  {
+   "path": "model.sig",
+   "bytes": 10791,
+   "sha256": null,
+   "git_blob": "d348a8314d5562b9e1562a9b6ea6fbb774e11208",
+   "weight": false
+  },
+  {
+   "path": "special_tokens_map.json",
+   "bytes": 563,
+   "sha256": null,
+   "git_blob": "0451f37912edb7f8a4bf04d77eef13f6130f0515",
+   "weight": false
+  },
+  {
+   "path": "tokenizer.json",
+   "bytes": 7153414,
+   "sha256": null,
+   "git_blob": "109016081083c2a3bba91a2111acb68656426fde",
+   "weight": false
+  },
+  {
+   "path": "tokenizer_config.json",
+   "bytes": 17677,
+   "sha256": null,
+   "git_blob": "57e792da3e95fb4b48532fd6f477d35ebd479947",
+   "weight": false
+  },
+  {
+   "path": "vocab.json",
+   "bytes": 1612694,
+   "sha256": null,
+   "git_blob": "84ef8a6659903667ca5f5787624f4ed8b05ef7c1",
+   "weight": false
+  }
+ ],
+ "last_modified": "2026-10-20T20:44:28.000Z",
+ "recorded_on": "2026-12-08",
+ "note": "Originalgewichte des Kandidaten (Modifizierbarkeitsvergleich)",
+ "statement": "Stand der Modell-Plattform am Tag der Aufnahme; kein Beleg für Trainingsdaten, Trainingsrezept oder eine vollständige Reproduzierbarkeit des Ursprungstrainings"
+}

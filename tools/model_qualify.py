@@ -104,7 +104,7 @@ def plan(candidates: list[dict], packs: dict) -> list[dict]:
         prof = c["profile"]
         if not p.fits_class(prof):
             raise ValueError(f"{c['pack']}: keine offizielle Datei für {prof}")
-        row = {"name": f"{c['pack']}-{prof}", "pack": c["pack"], "profile": prof, "repo": p.repo, "file": p.file_for(prof), "runtime_repo": p.runtime["repo"], "runtime_commit": p.runtime["commit"], "flags": p.flags_for(prof)}
+        row = {"name": f"{c['pack']}-{prof}", "pack": c["pack"], "profile": prof, "repo": p.repo, "file": p.file_for(prof), "runtime_repo": p.runtime["repo"], "runtime_commit": p.runtime["commit"], "revision": p.revision or "-", "flags": p.flags_for(prof)}
         for k, v in row.items():
             if not SAFE.fullmatch(v):
                 raise ValueError(f"{row['name']}: Wert von {k} enthält unzulässige Zeichen")
@@ -136,6 +136,18 @@ def table_ux(rows: list[dict]) -> str:
     return "\n".join(out) + "\n"
 
 
+def table_resources(rows: list[dict]) -> str:
+    """Third table: what the AI processes took (tools/proc_resources.py): resident, proportional and private memory, growth after the load (cache), swap, major page faults and megabytes read from the device while the model worked."""
+    rows = [r for r in rows if (r.get("resources") or {}).get("available")]
+    if not rows:
+        return ""
+    out = ["", "| Paket | Klasse | RSS Spitze MB | PSS Spitze MB | privat / gemeinsam MB | Zuwachs nach dem Laden MB | Swap Spitze MB | große Seitenfehler | von der SSD gelesen MB | CPU-Sekunden | Systemspeicher frei (Minimum) MB |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        x = r["resources"]
+        out.append(f"| {r['pack']} | {r['profile']} | {x['peak_rss_mb']} | {x.get('peak_pss_mb') or '-'} | {x.get('peak_private_mb') or '-'} / {x.get('peak_shared_mb') or '-'} | {x['rss_growth_mb']} | {x['peak_swap_mb']} | {x['major_faults']} | {x['disk_read_mb']} | {x['cpu_seconds']} | {x.get('mem_available_min_mb') or '-'} |")
+    return "\n".join(out) + "\n"
+
+
 def collect_row(directory: Path, item: dict) -> dict:
     """One row from the files of one candidate (qualify-, cases-, telemetry-, env-<name>.json); a missing file leaves its columns empty."""
     def load(prefix: str):
@@ -153,6 +165,8 @@ def collect_row(directory: Path, item: dict) -> dict:
         row.update({"cases": f"{cases_ok}/{len(c)}", "critical": sum(1 for v in c.values() if v[0].get("critical"))})
     if t:
         row.update({"rss_mb": round(max(x for x in t.get("peak_rss_gb", [0]) if x) * 1000) if any(t.get("peak_rss_gb", [])) else None, "load_s": (t.get("load_seconds") or [None])[0]})
+    if t and t.get("resources"):
+        row["resources"] = t["resources"]
     w = load("telemetry-warm")
     if t and w:
         row.update({"load_cold_s": (t.get("load_seconds") or [None])[0], "load_warm_s": (w.get("load_seconds") or [None])[0]})
@@ -187,11 +201,11 @@ def inner(argv: list[str]) -> int:
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    if argv and argv[0] == "plan":  # prints one line per candidate: name|pack|profile|repo|file|runtime_repo|runtime_commit|flags
+    if argv and argv[0] == "plan":  # prints one line per candidate: name|pack|profile|repo|file|runtime_repo|runtime_commit|revision|flags
         from vyvy_core import model_pack
 
         for r in plan(json.loads(argv[1]), model_pack.load()):
-            print("|".join(r[k] for k in ("name", "pack", "profile", "repo", "file", "runtime_repo", "runtime_commit", "flags")))
+            print("|".join(r[k] for k in ("name", "pack", "profile", "repo", "file", "runtime_repo", "runtime_commit", "revision", "flags")))
         return 0
     if argv and argv[0] == "inner":  # inner --url U --pack P --name N --extra "human:2,dach:1": the battery, the clean suite and the extra suites against ONE running server
         return inner(argv[1:])
@@ -200,7 +214,7 @@ def main(argv: list[str] | None = None) -> int:
 
         items = plan(json.loads(argv[2]), model_pack.load())
         rows = [collect_row(Path(argv[1]), i) for i in items]
-        print(table(rows) + table_ux(rows))
+        print(table(rows) + table_ux(rows) + table_resources(rows))
         return 0
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--url", default="http://127.0.0.1:8080")

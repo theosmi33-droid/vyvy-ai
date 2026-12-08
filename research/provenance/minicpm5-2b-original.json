@@ -1,0 +1,111 @@
+{
+ "schema": 1,
+ "repo": "openbmb/MiniCPM5-2B",
+ "revision": "42433e90dad95123ab87729fd7011e7110629556",
+ "role": "original",
+ "license": "apache-2.0",
+ "license_name": null,
+ "base_model": null,
+ "datasets": [
+  "openbmb/Ultra-FineWeb",
+  "openbmb/UltraX-Preview",
+  "openbmb/Ultra-FineWeb-L3",
+  "openbmb/UltraData-Math",
+  "openbmb/UltraData-Code",
+  "openbmb/UltraData-SFT-2605",
+  "openbmb/UltraData-SFT-Agent-2609",
+  "openbmb/UltraData-RL-2609"
+ ],
+ "gated": false,
+ "library": "transformers",
+ "tags": [
+  "safetensors",
+  "text-generation",
+  "conversational"
+ ],
+ "parameters": 2516756480,
+ "gguf_architecture": null,
+ "files": [
+  {
+   "path": ".gitattributes",
+   "bytes": 1519,
+   "sha256": null,
+   "git_blob": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+   "weight": false
+  },
+  {
+   "path": "README-cn.md",
+   "bytes": 110251,
+   "sha256": null,
+   "git_blob": "acaee37d6747f06977104eae6cf4ae15642c7602",
+   "weight": false
+  },
+  {
+   "path": "README.md",
+   "bytes": 112168,
+   "sha256": null,
+   "git_blob": "8870a24344c68e71cc10b9c9803af782254cd8a9",
+   "weight": false
+  },
+  {
+   "path": "chat_template.jinja",
+   "bytes": 5435,
+   "sha256": null,
+   "git_blob": "603f4c287d9346b8a6d58d794af5d47aee827826",
+   "weight": false
+  },
+  {
+   "path": "config.json",
+   "bytes": 704,
+   "sha256": null,
+   "git_blob": "9860d7132a243c1c9ce58e39a2704c3f52ad6ea1",
+   "weight": false
+  },
+  {
+   "path": "generation_config.json",
+   "bytes": 213,
+   "sha256": null,
+   "git_blob": "be1cb19dd96be786cf0dd4ee45630afe1c81238b",
+   "weight": false
+  },
+  {
+   "path": "model-00000-of-00001.safetensors",
+   "bytes": 5033557096,
+   "sha256": "14fb8e7f0a18d53d1f239773758bf581cee7e456a4523a54622c3a245b64402c",
+   "git_blob": "e9aecaf1e9466b87ffee9ba1b8e0fb69acc9b17c",
+   "weight": true
+  },
+  {
+   "path": "model.safetensors.index.json",
+   "bytes": 31378,
+   "sha256": null,
+   "git_blob": "6133ebe3ac1d320b6671b9c8d8dde62d859c7f5e",
+   "weight": false
+  },
+  {
+   "path": "special_tokens_map.json",
+   "bytes": 551,
+   "sha256": null,
+   "git_blob": "492d4b2966a1763442d426d880dbc29f94906e4c",
+   "weight": false
+  },
+  {
+   "path": "tokenizer.json",
+   "bytes": 9894271,
+   "sha256": null,
+   "git_blob": "ec0bf9a34dc884738494ed1f74d0c5327b06d690",
+   "weight": false
+  },
+  {
+   "path": "tokenizer_config.json",
+   "bytes": 94391,
+   "sha256": null,
+   "git_blob": "9df89e3f645a975cf87bd22379e9f77b28a1cf02",
+   "weight": false
+  }
+ ],
+ "last_modified": "2026-11-09T08:14:20.000Z",
+ "recorded_on": "2026-12-08",
+ "note": "Originalgewichte des Kandidaten (Modifizierbarkeitsvergleich)",
+ "statement": "Stand der Modell-Plattform am Tag der Aufnahme; kein Beleg für Trainingsdaten, Trainingsrezept oder eine vollständige Reproduzierbarkeit des Ursprungstrainings"
+}

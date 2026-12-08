@@ -1,0 +1,154 @@
+{
+ "schema": 1,
+ "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
+ "revision": "45cdd367821cb229f1484dfa665954f738f710dc",
+ "role": "original",
+ "license": "other",
+ "license_name": "openmdw-1.1",
+ "base_model": "google/gemma-4-E4B-it",
+ "datasets": [
+  "nvidia/nemotron-post-training-v3",
+  "nvidia/nemotron-pre-training-datasets"
+ ],
+ "gated": false,
+ "library": "transformers",
+ "tags": [
+  "safetensors",
+  "text-generation",
+  "conversational"
+ ],
+ "parameters": 7996156490,
+ "gguf_architecture": null,
+ "files": [
+  {
+   "path": ".gitattributes",
+   "bytes": 1749,
+   "sha256": null,
+   "git_blob": "99779639adf5ddea4f5721b72cd116a9d58e76ce",
+   "weight": false
+  },
+  {
+   "path": "README.md",
+   "bytes": 65999,
+   "sha256": null,
+   "git_blob": "6cdc32f24e03b7ddf4785c4f976a1861ab41d9e5",
+   "weight": false
+  },
+  {
+   "path": "bias.md",
+   "bytes": 3254,
+   "sha256": null,
+   "git_blob": "9363fe5c01f6cd4ce23709896010462a16c07e81",
+   "weight": false
+  },
+  {
+   "path": "bolt-smart-and-fast.png",
+   "bytes": 444073,
+   "sha256": "244b8a0f465c13fbfa81c8046b0bd4471d2202c275ea950c4845374788852145",
+   "git_blob": "1b59e55e347ff6603b24bec5e80a58670a70d845",
+   "weight": false
+  },
+  {
+   "path": "chat_template.jinja",
+   "bytes": 20555,
+   "sha256": null,
+   "git_blob": "fb46975486e95751b21092e50f87c3944551a140",
+   "weight": false
+  },
+  {
+   "path": "config.json",
+   "bytes": 5144,
+   "sha256": null,
+   "git_blob": "5995d63328df28d8a550259760af58ec0df997bc",
+   "weight": false
+  },
+  {
+   "path": "explainability.md",
+   "bytes": 2674,
+   "sha256": null,
+   "git_blob": "ba8928174c74d1e8cd53960df1eb4c2f09356440",
+   "weight": false
+  },
+  {
+   "path": "generation_config.json",
+   "bytes": 208,
+   "sha256": null,
+   "git_blob": "e605bb4523b1462ea9d9a3810b9e3ecf7ab7b1f6",
+   "weight": false
+  },
+  {
+   "path": "handler.py",
+   "bytes": 7165,
+   "sha256": null,
+   "git_blob": "42bfed0081b5dc16d4d55b951abeb38d7ffa4473",
+   "weight": false
+  },
+  {
+   "path": "model-00001-of-00001.safetensors",
+   "bytes": 15882494698,
+   "sha256": "15006dbbfc99dbde9cc3fb5742b08976837b6ddc9db05b1ceb8b223de8cfc520",
+   "git_blob": "7f114772d443f020d9c8d2c14adfb98012daf98b",
+   "weight": true
+  },
+  {
+   "path": "model-frozen-shared-kv.safetensors",
+   "bytes": 110118048,
+   "sha256": "32aaa38402af5a51c6d6b27aeb8a26d3e6964e5590330f0e7b2f546608da4023",
+   "git_blob": "d077cee1ebd3a8afc16fdb2de41f68053f89328f",
+   "weight": true
+  },
+  {
+   "path": "model.safetensors.index.json",
+   "bytes": 217801,
+   "sha256": null,
+   "git_blob": "ee2521c3cecdebbeb104faae6a9d228521eaf11f",
+   "weight": false
+  },
+  {
+   "path": "privacy.md",
+   "bytes": 1671,
+   "sha256": null,
+   "git_blob": "34ae94eed1aa623d152261ba4b9952d6cbec42f1",
+   "weight": false
+  },
+  {
+   "path": "processor_config.json",
+   "bytes": 1689,
+   "sha256": null,
+   "git_blob": "5465974d23e1eca2c46c2809b26c997946ce0d90",
+   "weight": false
+  },
+  {
+   "path": "reachy-bolt.gif",
+   "bytes": 29796429,
+   "sha256": "446ab42f5a52e2d9d2bb09a76efa4439d96929090eaab0f3d2fce4f9e330cd75",
+   "git_blob": "66ca0b2c71416e73fcf35dc2a3fdfd536fbe07dc",
+   "weight": false
+  },
+  {
+   "path": "safety.md",
+   "bytes": 2292,
+   "sha256": null,
+   "git_blob": "6e72aa753fc6e89f1e205a1fb2bffec8f61c7a8d",
+   "weight": false
+  },
+  {
+   "path": "tokenizer.json",
+   "bytes": 32169626,
+   "sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+   "git_blob": "1ff9f3e3439a939b971f9919e821bf87e835a503",
+   "weight": false
+  },
+  {
+   "path": "tokenizer_config.json",
+   "bytes": 24119,
+   "sha256": null,
+   "git_blob": "90099f455351c4b7160cee4ff9641aaa70fe8b10",
+   "weight": false
+  }
+ ],
+ "last_modified": "2026-12-04T18:28:16.000Z",
+ "recorded_on": "2026-12-08",
+ "note": "Größere Schwester (8 Mrd. Parameter), nur dokumentiert: Q4_K_M 6,18 GB passt mit Kontext nicht in 8 GB KI-Speicher",
+ "statement": "Stand der Modell-Plattform am Tag der Aufnahme; kein Beleg für Trainingsdaten, Trainingsrezept oder eine vollständige Reproduzierbarkeit des Ursprungstrainings"
+}

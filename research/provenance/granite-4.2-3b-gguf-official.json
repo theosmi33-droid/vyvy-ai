@@ -1,0 +1,159 @@
+{
+ "schema": 1,
+ "repo": "ibm-granite/granite-4.2-3b-GGUF",
+ "revision": "c40945d71cd90f249a56985e8155551a9188dc30",
+ "role": "official-quantised",
+ "license": "apache-2.0",
+ "license_name": null,
+ "base_model": [
+  "ibm-granite/granite-4.2-3b"
+ ],
+ "datasets": [],
+ "gated": false,
+ "library": "transformers",
+ "tags": [
+  "gguf",
+  "conversational"
+ ],
+ "parameters": null,
+ "gguf_architecture": "granite",
+ "files": [
+  {
+   "path": ".gitattributes",
+   "bytes": 2448,
+   "sha256": null,
+   "git_blob": "07f4b7107595f4e6f5b96fa5f5cb98dd6b06286f",
+   "weight": false
+  },
+  {
+   "path": "README.md",
+   "bytes": 368,
+   "sha256": null,
+   "git_blob": "a08faed3119ee5d92fdf0f0e07438c65de8c91dc",
+   "weight": false
+  },
+  {
+   "path": "granite-4.2-3b-Q2_K.gguf",
+   "bytes": 1455736352,
+   "sha256": "a66f94672d05104517ae844664cac86086f627e29f8e6410bce4c42849afc71b",
+   "git_blob": "46c91364b0f80c1da3f2553f9d35e66e9d2d9789",
+   "weight": true
+  },
+  {
+   "path": "granite-4.2-3b-Q3_K_L.gguf",
+   "bytes": 1974576672,
+   "sha256": "99f8a87638f740420b415017901e1b23a3701e4f12b76cf42518bdaa01482e83",
+   "git_blob": "d896145c5049fd8923c580ea8e5f42c101bb446f",
+   "weight": true
+  },
+  {
+   "path": "granite-4.2-3b-Q3_K_M.gguf",
+   "bytes": 1835968032,
+   "sha256": "cf620d4d440f544ece5e6257ed86539d7729d75c3585c9e17dd74d2632a34322",
+   "git_blob": "aefa197d09d3e40f59b12d7b4d56ccd47dba5334",
+   "weight": true
+  },
+  {
+   "path": "granite-4.2-3b-Q3_K_S.gguf",
+   "bytes": 1677207072,
+   "sha256": "cd7dd8e5c38523514d70083e4cbd88a0cecb5c8f86ef57cd0b80c15b84aa369e",
+   "git_blob": "02fba27b685f19f9dbb95d16f37cfa733422a2c0",
+   "weight": true
+  },
+  {
+   "path": "granite-4.2-3b-Q4_0.gguf",
+   "bytes": 2129118752,
+   "sha256": "d34a4a7c0b230d3f544eca502beb7e04efc3a0ebd59e2f2df50058f23cc20711",
+   "git_blob": "b80ce96c1a771f71aded755276dc2d3ba63cb6d4",
+   "weight": true
+  },
+  {
+   "path": "granite-4.2-3b-Q4_1.gguf",
+   "bytes": 2341783072,
+   "sha256": "2fe0f96ec5c7aff6f0713e5970ec68a1066231b78d5a48783338106a90abfb7e",
+   "git_blob": "5f490cff52833078691bc26b76b0b36d5fb2528f",
+   "weight": true
+  },
+  {
+   "path": "granite-4.2-3b-Q4_K_M.gguf",
+   "bytes": 2244011552,
+   "sha256": "e0406663965846ae22a403456eb826ccce5f450840491f71952f18a7cb78e7d5",
+   "git_blob": "76152e8b5ee8e6e8c67a1bfa17648c540c473418",
+   "weight": true
+  },
+  {
+   "path": "granite-4.2-3b-Q4_K_S.gguf",
+   "bytes": 2142881312,
+   "sha256": "2719546cd7202b70099aa6b9e03b4d4d69851bef12089bcf5c351a72b61a1de9",
+   "git_blob": "1f5c0479d1971be21979cf1638aa952449f5d393",
+   "weight": true
+  },
+  {
+   "path": "granite-4.2-3b-Q5_0.gguf",
+   "bytes": 2554447392,
+   "sha256": "edf6a67910492f875646347fe9df5a1ca584831c1acde19923ba9a73b145d951",
+   "git_blob": "273728f700e7493f98013b699c299b3c676564da",
+   "weight": true
+  },
+  {
+   "path": "granite-4.2-3b-Q5_1.gguf",
+   "bytes": 2767111712,
+   "sha256": "42804ba675926aeacb4c5940d656caaa3869667fdaf42e5966244c1ab10c973d",
+   "git_blob": "534ccfcbe44af68222b19423f01f273eda15fd7b",
+   "weight": true
+  },
+  {
+   "path": "granite-4.2-3b-Q5_K_M.gguf",
+   "bytes": 2613634592,
+   "sha256": "982e797413f842329266a00c2a85ce540bb5c1b65ac4646276bfb9d2886c5efe",
+   "git_blob": "908b286507793f413e3408ea7f37e2153531b217",
+   "weight": true
+  },
+  {
+   "path": "granite-4.2-3b-Q5_K_S.gguf",
+   "bytes": 2554447392,
+   "sha256": "345c66d60ca7a7b43e2cde9b8876cf06bf47775ba9cc23253a3235afd0d72726",
+   "git_blob": "68d233c9855385d53ddb2b135c7e242e9be70539",
+   "weight": true
+  },
+  {
+   "path": "granite-4.2-3b-Q6_K.gguf",
+   "bytes": 3006359072,
+   "sha256": "2e08e2790489162105be79b7f26a81fde28ea30119fa6df12594acd59f12dd96",
+   "git_blob": "1eadfd945eeda67c1255662c236e447320f4f0b3",
+   "weight": true
+  },
+  {
+   "path": "granite-4.2-3b-Q8_0.gguf",
+   "bytes": 3892651552,
+   "sha256": "fbe986738041418e26de9e123ba740cb654931f85bf572a71bd01f9e6b85e53d",
+   "git_blob": "0c8a706fd3fc28f5e17149fbec941da87a30dc1b",
+   "weight": true
+  },
+  {
+   "path": "granite-4.2-3b-bf16.gguf",
+   "bytes": 7323461152,
+   "sha256": "8aad15f38ab5796190c9701b1913fd8f0bef01968a42cd16ffe469831564ef47",
+   "git_blob": "339c05ef0a17fd4a6800b68a1d2b3319c3318c57",
+   "weight": true
+  },
+  {
+   "path": "granite_thinking_parser.py",
+   "bytes": 4649,
+   "sha256": null,
+   "git_blob": "92f1f87e36d9fddc44330340f5487a3cbbd0901e",
+   "weight": false
+  },
+  {
+   "path": "model.sig",
+   "bytes": 12072,
+   "sha256": null,
+   "git_blob": "ddf37ed98559bb2af5776a900778c07c6bd069f3",
+   "weight": false
+  }
+ ],
+ "last_modified": "2026-09-02T22:06:48.000Z",
+ "recorded_on": "2026-12-08",
+ "note": "Offizielle GGUF-Dateien von IBM",
+ "statement": "Stand der Modell-Plattform am Tag der Aufnahme; kein Beleg für Trainingsdaten, Trainingsrezept oder eine vollständige Reproduzierbarkeit des Ursprungstrainings"
+}

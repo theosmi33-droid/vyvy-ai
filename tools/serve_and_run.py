@@ -116,12 +116,19 @@ def main(argv: list[str] | None = None) -> int:
                     print("server did not become healthy", file=sys.stderr)
                     return 3
             before = scrape_metrics(a.port) if a.telemetry_out else {}
+            sampler = None
+            if a.telemetry_out:
+                import proc_resources  # same folder: sampled from the moment the server is healthy (the load is over), so major faults and device reads from here on are paging while the model WORKS
+
+                sampler = proc_resources.Sampler([pr.pid for pr in procs]).start()
             stat0 = open("/proc/stat").readline() if os.path.exists("/proc/stat") else ""
             rc = subprocess.run(command, env={**os.environ, "VYVY_SERVER_PIDS": ",".join(str(pr.pid) for pr in procs)}).returncode
             if a.telemetry_out:
+                if sampler:
+                    sampler.stop()
                 after = scrape_metrics(a.port)
                 report = {"load_seconds": load_seconds, "server_counters": metrics_report(before, after) if after else None, "peak_rss_gb": [peak_rss_gb(pr.pid) for pr in procs], "command_exit": rc,
-                          "cpu_busy_fraction": _busy(stat0)}
+                          "cpu_busy_fraction": _busy(stat0), "resources": sampler.summary() if sampler else None}
                 with open(a.telemetry_out, "w", encoding="utf-8") as f:
                     json.dump(report, f, ensure_ascii=False, indent=1)
                 c = report["server_counters"] or {}

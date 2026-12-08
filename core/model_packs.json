@@ -29,6 +29,11 @@
    "qualification": {
     "stage1": "Referenz",
     "stage2": "Läufe der Büro-Spur (research/office_queue_state.json)"
+   },
+   "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+   "provenance": {
+    "files": "research/provenance/qwen3.5-4b-gguf-unsloth.json",
+    "original": "research/provenance/qwen3.5-4b-original.json"
    }
   },
   "granite-4.0-h-tiny": {
@@ -97,7 +102,7 @@
    },
    "runtime": {
     "repo": "OVHai-LLM/llama.cpp",
-    "commit": "HEAD"
+    "commit": "7c8d1e7d9b1fa76ec29b5cbe11db19c360a6007a"
    },
    "template_kwargs": {
     "reasoning_effort": "disabled"
@@ -329,6 +334,11 @@
    "qualification": {
     "stage1": "offen",
     "note": "Owner-Entscheid 09.12.2026 (P0 Edge): offizielle GGUF-Dateien des Herstellers; Q4_K_M 1,56 GB und Q8_0 2,68 GB; Kontext laut Karte 131072; Profil edge-4gb-q8_0 ist dieselbe Klasse (4 GB KI-Speicher) mit der größeren Datei"
+   },
+   "revision": "8ad02b786ab81e33d465e1c80562640c55ab2877",
+   "provenance": {
+    "files": "research/provenance/minicpm5-2b-gguf-official.json",
+    "original": "research/provenance/minicpm5-2b-original.json"
    }
   },
   "granite-4.2-3b": {
@@ -354,6 +364,11 @@
    "qualification": {
     "stage1": "offen",
     "note": "Owner-Entscheid 09.12.2026 (P0 Edge): offizielle GGUF-Dateien von IBM; Q4_K_M 2,24 GB; andere Größen (Q8_0 3,89 GB) liegen vor, sind aber nicht angefordert"
+   },
+   "revision": "c40945d71cd90f249a56985e8155551a9188dc30",
+   "provenance": {
+    "files": "research/provenance/granite-4.2-3b-gguf-official.json",
+    "original": "research/provenance/granite-4.2-3b-original.json"
    }
   },
   "aion-1.0-instruct-2.3b": {
@@ -402,6 +417,11 @@
    "qualification": {
     "stage1": "offen",
     "note": "Owner-Entscheid 09.12.2026 (P1 Professional). Offizielle GGUF-Datei von NVIDIA, Q4_K_M 4,09 GB; Basis Gemma-4-E2B nachtrainiert; Lizenz OpenMDW-1.1 (laut Karte kommerziell nutzbar; Rechtsprüfung vor jeder Produktentscheidung durch den Besitzer); die Karte nennt als Laufzeit llama.cpp mit ausstehendem Rezept: die Architektur gemma4 steht in der festgelegten Laufzeit, ob sie auf der CPU trägt, zeigt die Messung; Empfehlung der Karte Temperatur 1,0, die Batterie misst mit 0; Chat-Vorlage kennt enable_thinking und conversational_mode"
+   },
+   "revision": "2d9e14bfc11f514814d65fd3c1f7126ded6cc524",
+   "provenance": {
+    "files": "research/provenance/nemotron-3.5-bolt-e2b-gguf-official.json",
+    "original": "research/provenance/nemotron-3.5-bolt-e2b-bf16.json"
    }
   },
   "lara-4-mini": {

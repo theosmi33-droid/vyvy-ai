@@ -1,0 +1,98 @@
+{
+ "schema": 1,
+ "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB",
+ "revision": "f42033d1f1cbbb6c01610ee05d33644e7a611f49",
+ "role": "official-quantised",
+ "license": "other",
+ "license_name": "openmdw-1.1",
+ "base_model": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
+ "datasets": [
+  "nvidia/nemotron-post-training-v3",
+  "nvidia/nemotron-pre-training-datasets"
+ ],
+ "gated": false,
+ "library": "transformers",
+ "tags": [
+  "gguf",
+  "text-generation",
+  "conversational"
+ ],
+ "parameters": null,
+ "gguf_architecture": "gemma4",
+ "files": [
+  {
+   "path": ".gitattributes",
+   "bytes": 1843,
+   "sha256": null,
+   "git_blob": "76ea365c6b9cc9c4b81ee8c4041b6d0e75880fe9",
+   "weight": false
+  },
+  {
+   "path": "Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf",
+   "bytes": 6180446624,
+   "sha256": "813360d24b7a366bd376f6ad479d4064d33c00568a9ca69eee514832f31f6514",
+   "git_blob": "bf75f0bb3227178b1b1dfed6a55018c726dc5755",
+   "weight": true
+  },
+  {
+   "path": "Nemotron-3.5-Bolt-E4B-mmproj-BF16.gguf",
+   "bytes": 991551840,
+   "sha256": "c63a6789192d19d8880b0a63c2d56cbda10a3e8f647ed3fd25deceb0bd00244b",
+   "git_blob": "1e7e7a7199a19672f0b68166db99320cc1075deb",
+   "weight": true
+  },
+  {
+   "path": "README.md",
+   "bytes": 59009,
+   "sha256": null,
+   "git_blob": "4d4885185be7604a1efb9267c567eb4a3ce658ec",
+   "weight": false
+  },
+  {
+   "path": "bias.md",
+   "bytes": 3254,
+   "sha256": null,
+   "git_blob": "9363fe5c01f6cd4ce23709896010462a16c07e81",
+   "weight": false
+  },
+  {
+   "path": "bolt-smart-and-fast.png",
+   "bytes": 444073,
+   "sha256": "244b8a0f465c13fbfa81c8046b0bd4471d2202c275ea950c4845374788852145",
+   "git_blob": "1b59e55e347ff6603b24bec5e80a58670a70d845",
+   "weight": false
+  },
+  {
+   "path": "explainability.md",
+   "bytes": 3315,
+   "sha256": null,
+   "git_blob": "d414423a76ee510683f75fb48b7fda7b3aef2a00",
+   "weight": false
+  },
+  {
+   "path": "privacy.md",
+   "bytes": 1671,
+   "sha256": null,
+   "git_blob": "34ae94eed1aa623d152261ba4b9952d6cbec42f1",
+   "weight": false
+  },
+  {
+   "path": "reachy-bolt.gif",
+   "bytes": 29796429,
+   "sha256": "446ab42f5a52e2d9d2bb09a76efa4439d96929090eaab0f3d2fce4f9e330cd75",
+   "git_blob": "66ca0b2c71416e73fcf35dc2a3fdfd536fbe07dc",
+   "weight": false
+  },
+  {
+   "path": "safety.md",
+   "bytes": 2292,
+   "sha256": null,
+   "git_blob": "6e72aa753fc6e89f1e205a1fb2bffec8f61c7a8d",
+   "weight": false
+  }
+ ],
+ "last_modified": "2026-12-04T18:28:15.000Z",
+ "recorded_on": "2026-12-08",
+ "note": "Offizielles GGUF Q4_K_M (6,18 GB) mit mmproj",
+ "statement": "Stand der Modell-Plattform am Tag der Aufnahme; kein Beleg für Trainingsdaten, Trainingsrezept oder eine vollständige Reproduzierbarkeit des Ursprungstrainings"
+}

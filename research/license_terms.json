@@ -1,0 +1,64 @@
+{
+ "schema": 1,
+ "note": "Eigene Lesart der Lizenztexte für die technische Planung, KEINE Rechtsberatung. Jede Produktentscheidung braucht die Prüfung durch den Besitzer. Schlüssel = Lizenzkennung der Modellkarte.",
+ "licenses": {
+  "apache-2.0": {
+   "name": "Apache License 2.0",
+   "commercial_use": "ja",
+   "modification": "ja",
+   "redistribution": "ja",
+   "conditions": [
+    "Lizenztext und NOTICE beilegen",
+    "Änderungen kenntlich machen",
+    "Patentklage beendet die Rechte"
+   ],
+   "restrictions": []
+  },
+  "mit": {
+   "name": "MIT License",
+   "commercial_use": "ja",
+   "modification": "ja",
+   "redistribution": "ja",
+   "conditions": [
+    "Urheberrechtsvermerk und Lizenztext beilegen"
+   ],
+   "restrictions": []
+  },
+  "openmdw-1.1": {
+   "name": "OpenMDW License Agreement 1.1",
+   "commercial_use": "ja",
+   "modification": "ja",
+   "redistribution": "ja",
+   "conditions": [
+    "Lizenztext und Herkunftsvermerke bei jeder Weitergabe beilegen",
+    "Patent- oder Urheberrechtsklage gegen Dritte wegen der Modellmaterialien beendet die Rechte (außer als Antwort auf eine Klage gegen einen selbst)",
+    "keine Beschränkung für Ausgaben des Modells"
+   ],
+   "restrictions": [],
+   "source": "https://openmdw.ai/license/1-1/ (Text am 09.12.2026 gelesen); Karte des Modells nennt die Basis Gemma-4-E2B unter Apache-2.0"
+  },
+  "cc-by-nc-sa-4.0": {
+   "name": "CC BY-NC-SA 4.0",
+   "commercial_use": "nein",
+   "modification": "ja (nichtkommerziell)",
+   "redistribution": "nur nichtkommerziell, gleiche Bedingungen",
+   "conditions": [
+    "Namensnennung",
+    "Weitergabe unter gleicher Lizenz"
+   ],
+   "restrictions": [
+    "keine kommerzielle Nutzung"
+   ]
+  },
+  "other": {
+   "name": "eigene Lizenz der Karte, siehe license_name",
+   "commercial_use": "unbelegt",
+   "modification": "unbelegt",
+   "redistribution": "unbelegt",
+   "conditions": [],
+   "restrictions": [
+    "Lizenztext lesen"
+   ]
+  }
+ }
+}

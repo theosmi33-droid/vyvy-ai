@@ -1,0 +1,91 @@
+{
+ "schema": 1,
+ "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB",
+ "revision": "2d9e14bfc11f514814d65fd3c1f7126ded6cc524",
+ "role": "official-quantised",
+ "license": "other",
+ "license_name": "openmdw-1.1",
+ "base_model": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16",
+ "datasets": [
+  "nvidia/nemotron-post-training-datasets",
+  "nvidia/nemotron-pre-training-datasets"
+ ],
+ "gated": false,
+ "library": "transformers",
+ "tags": [
+  "gguf",
+  "text-generation",
+  "conversational"
+ ],
+ "parameters": null,
+ "gguf_architecture": "gemma4",
+ "files": [
+  {
+   "path": ".gitattributes",
+   "bytes": 1705,
+   "sha256": null,
+   "git_blob": "e3dcd93df55b8e57b8402e2c0f5290041ddaa36f",
+   "weight": false
+  },
+  {
+   "path": "Nemotron-3.5-Bolt-E2B-Q4_K_M.gguf",
+   "bytes": 4094252352,
+   "sha256": "ca72b685d193c997f7a118aa00d95bf82b6ca69de7b91e540b4b602ac570c014",
+   "git_blob": "010129c96a9701a7d2686ba084366ebb238ebc41",
+   "weight": true
+  },
+  {
+   "path": "README.md",
+   "bytes": 57023,
+   "sha256": null,
+   "git_blob": "8b1cafeed65b2cc9a57c99232251d1d91c2b517d",
+   "weight": false
+  },
+  {
+   "path": "bias.md",
+   "bytes": 3254,
+   "sha256": null,
+   "git_blob": "9363fe5c01f6cd4ce23709896010462a16c07e81",
+   "weight": false
+  },
+  {
+   "path": "bolt-smart-and-fast-e2b.png",
+   "bytes": 277697,
+   "sha256": "8cdf42bd84fe2c7598b5274c84731461a22d54e6cce4298af90a37bc92eb5441",
+   "git_blob": "7edf174defcf00c3ef413a0c61b3c3acb2fe2002",
+   "weight": false
+  },
+  {
+   "path": "explainability.md",
+   "bytes": 2674,
+   "sha256": null,
+   "git_blob": "ba8928174c74d1e8cd53960df1eb4c2f09356440",
+   "weight": false
+  },
+  {
+   "path": "privacy.md",
+   "bytes": 320,
+   "sha256": null,
+   "git_blob": "54d1bb40b246dd4dcece88e8cf6bbb30bd05db5c",
+   "weight": false
+  },
+  {
+   "path": "reachy-bolt.gif",
+   "bytes": 29796429,
+   "sha256": "446ab42f5a52e2d9d2bb09a76efa4439d96929090eaab0f3d2fce4f9e330cd75",
+   "git_blob": "66ca0b2c71416e73fcf35dc2a3fdfd536fbe07dc",
+   "weight": false
+  },
+  {
+   "path": "safety.md",
+   "bytes": 2299,
+   "sha256": null,
+   "git_blob": "b2890ee853384e8df7b4ef986964a938a9d8ad64",
+   "weight": false
+  }
+ ],
+ "last_modified": "2026-12-04T21:38:43.000Z",
+ "recorded_on": "2026-12-08",
+ "note": "Offizielles GGUF Q4_K_M, Kontrollgruppe der eigenen Quantisierung",
+ "statement": "Stand der Modell-Plattform am Tag der Aufnahme; kein Beleg für Trainingsdaten, Trainingsrezept oder eine vollständige Reproduzierbarkeit des Ursprungstrainings"
+}

@@ -1,0 +1,76 @@
+{
+ "schema": 1,
+ "repo": "openbmb/MiniCPM5-2B-GGUF",
+ "revision": "8ad02b786ab81e33d465e1c80562640c55ab2877",
+ "role": "official-quantised",
+ "license": "apache-2.0",
+ "license_name": null,
+ "base_model": null,
+ "datasets": [
+  "openbmb/Ultra-FineWeb",
+  "openbmb/UltraX-Preview",
+  "openbmb/Ultra-FineWeb-L3",
+  "openbmb/UltraData-Math",
+  "openbmb/UltraData-Code",
+  "openbmb/UltraData-SFT-2605",
+  "openbmb/UltraData-SFT-Agent-2609",
+  "openbmb/UltraData-RL-2609"
+ ],
+ "gated": false,
+ "library": "llama.cpp",
+ "tags": [
+  "gguf",
+  "text-generation",
+  "conversational"
+ ],
+ "parameters": null,
+ "gguf_architecture": "llama",
+ "files": [
+  {
+   "path": ".gitattributes",
+   "bytes": 1694,
+   "sha256": null,
+   "git_blob": "70ee4314dd1cac85fd42a36ceedcd2248dbc5e17",
+   "weight": false
+  },
+  {
+   "path": "MiniCPM5-2B-F16.gguf",
+   "bytes": 5039006688,
+   "sha256": "0ffba3682a853295566b98bc38c0ab755d6b2d91b994bc031ed727a08cfcdf25",
+   "git_blob": "e7988735f0337322229ec6b1a487723e848de454",
+   "weight": true
+  },
+  {
+   "path": "MiniCPM5-2B-Q4_K_M.gguf",
+   "bytes": 1561318368,
+   "sha256": "ec2d5801640099e97d8d7e8003ad4d81f336e757811f03a26173dddf386602fd",
+   "git_blob": "684873ba4c1c67e62372c817e7391485bd29be83",
+   "weight": true
+  },
+  {
+   "path": "MiniCPM5-2B-Q8_0.gguf",
+   "bytes": 2679710688,
+   "sha256": "c5415f8989bf88a8288f1b55a3cc371af53c07b0faa220a63bd7a990cfaba078",
+   "git_blob": "fbb8d35b32dc6447be79c09285ccfb30d4258eae",
+   "weight": true
+  },
+  {
+   "path": "README-cn.md",
+   "bytes": 110408,
+   "sha256": null,
+   "git_blob": "1cd8ff968ec4934e1509d95150963ffffcb4844e",
+   "weight": false
+  },
+  {
+   "path": "README.md",
+   "bytes": 112758,
+   "sha256": null,
+   "git_blob": "e9f10446ada9c81305d3a1a7f457d1379cc6d002",
+   "weight": false
+  }
+ ],
+ "last_modified": "2026-11-11T03:36:23.000Z",
+ "recorded_on": "2026-12-08",
+ "note": "Offizielle GGUF-Dateien des Herstellers",
+ "statement": "Stand der Modell-Plattform am Tag der Aufnahme; kein Beleg für Trainingsdaten, Trainingsrezept oder eine vollständige Reproduzierbarkeit des Ursprungstrainings"
+}

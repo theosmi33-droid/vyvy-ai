@@ -1,0 +1,154 @@
+{
+ "schema": 1,
+ "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16",
+ "revision": "a72c56a64fbff24246ca8ffb44e7e445c1d08631",
+ "role": "original",
+ "license": "other",
+ "license_name": "openmdw-1.1",
+ "base_model": "google/gemma-4-E2B-it",
+ "datasets": [
+  "nvidia/nemotron-post-training-datasets",
+  "nvidia/nemotron-pre-training-datasets"
+ ],
+ "gated": false,
+ "library": "transformers",
+ "tags": [
+  "safetensors",
+  "text-generation",
+  "conversational"
+ ],
+ "parameters": 5123178051,
+ "gguf_architecture": null,
+ "files": [
+  {
+   "path": ".gitattributes",
+   "bytes": 1686,
+   "sha256": null,
+   "git_blob": "aa06c983adb211ada34c99c7a198b41155fc8192",
+   "weight": false
+  },
+  {
+   "path": "README.md",
+   "bytes": 64067,
+   "sha256": null,
+   "git_blob": "17277e389e9aeadf2893d8f933e0d3a7b6ab27f9",
+   "weight": false
+  },
+  {
+   "path": "bias.md",
+   "bytes": 3254,
+   "sha256": null,
+   "git_blob": "9363fe5c01f6cd4ce23709896010462a16c07e81",
+   "weight": false
+  },
+  {
+   "path": "bolt-smart-and-fast-e2b.png",
+   "bytes": 277697,
+   "sha256": "8cdf42bd84fe2c7598b5274c84731461a22d54e6cce4298af90a37bc92eb5441",
+   "git_blob": "7edf174defcf00c3ef413a0c61b3c3acb2fe2002",
+   "weight": false
+  },
+  {
+   "path": "chat_template.jinja",
+   "bytes": 20555,
+   "sha256": null,
+   "git_blob": "fb46975486e95751b21092e50f87c3944551a140",
+   "weight": false
+  },
+  {
+   "path": "config.json",
+   "bytes": 4954,
+   "sha256": null,
+   "git_blob": "923b5e9405e7d319572b0c1b1a89291512262aa3",
+   "weight": false
+  },
+  {
+   "path": "explainability.md",
+   "bytes": 2674,
+   "sha256": null,
+   "git_blob": "ba8928174c74d1e8cd53960df1eb4c2f09356440",
+   "weight": false
+  },
+  {
+   "path": "generation_config.json",
+   "bytes": 208,
+   "sha256": null,
+   "git_blob": "e605bb4523b1462ea9d9a3810b9e3ecf7ab7b1f6",
+   "weight": false
+  },
+  {
+   "path": "handler.py",
+   "bytes": 7099,
+   "sha256": null,
+   "git_blob": "369cee399a40c829a2e9064110cde294053ae713",
+   "weight": false
+  },
+  {
+   "path": "model-00001-of-00001.safetensors",
+   "bytes": 10208869044,
+   "sha256": "c6781838e60447855dd8e56f5de8f887d7a574c1ed411b91a59306481f7c1ee9",
+   "git_blob": "ab920c38c6c706d5d6178214b1a49ab68aef3d03",
+   "weight": true
+  },
+  {
+   "path": "model-frozen-shared-kv.safetensors",
+   "bytes": 37768568,
+   "sha256": "d2bc44c8d46c59de46f8a6c8ecd1db734a7292e812e14cd066b478352b52148e",
+   "git_blob": "b7abd013baa394888b2815a1c9ecf3728d6a8ddf",
+   "weight": true
+  },
+  {
+   "path": "model.safetensors.index.json",
+   "bytes": 206004,
+   "sha256": null,
+   "git_blob": "0369259ac1fc5b039953bfc24618676c235360b4",
+   "weight": false
+  },
+  {
+   "path": "privacy.md",
+   "bytes": 320,
+   "sha256": null,
+   "git_blob": "54d1bb40b246dd4dcece88e8cf6bbb30bd05db5c",
+   "weight": false
+  },
+  {
+   "path": "processor_config.json",
+   "bytes": 1689,
+   "sha256": null,
+   "git_blob": "5465974d23e1eca2c46c2809b26c997946ce0d90",
+   "weight": false
+  },
+  {
+   "path": "reachy-bolt.gif",
+   "bytes": 29796429,
+   "sha256": "446ab42f5a52e2d9d2bb09a76efa4439d96929090eaab0f3d2fce4f9e330cd75",
+   "git_blob": "66ca0b2c71416e73fcf35dc2a3fdfd536fbe07dc",
+   "weight": false
+  },
+  {
+   "path": "safety.md",
+   "bytes": 2299,
+   "sha256": null,
+   "git_blob": "b2890ee853384e8df7b4ef986964a938a9d8ad64",
+   "weight": false
+  },
+  {
+   "path": "tokenizer.json",
+   "bytes": 32169626,
+   "sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+   "git_blob": "1ff9f3e3439a939b971f9919e821bf87e835a503",
+   "weight": false
+  },
+  {
+   "path": "tokenizer_config.json",
+   "bytes": 23132,
+   "sha256": null,
+   "git_blob": "2118a096ae4b75f7f58fb61f8f2b383c2eb7b3ae",
+   "weight": false
+  }
+ ],
+ "last_modified": "2026-12-04T21:37:56.000Z",
+ "recorded_on": "2026-12-08",
+ "note": "Unquantisierte Originalgewichte (BF16, Safetensors) des Professional-Herausforderers; Ausgangspunkt für eigene GGUF-Umwandlung und Quantisierung",
+ "statement": "Stand der Modell-Plattform am Tag der Aufnahme; kein Beleg für Trainingsdaten, Trainingsrezept oder eine vollständige Reproduzierbarkeit des Ursprungstrainings"
+}
