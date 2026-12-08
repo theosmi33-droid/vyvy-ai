@@ -5,6 +5,11 @@ It follows the pattern of the research controller (tools/research_controller.py)
 workflow and time, a failed run is retried with a back-off and a limit, nothing starts twice. It does not replace the controller: that one keeps the research experiments (leases, GPU quota); this lane keeps
 the evaluation runs of the product (quant-office, model-compare), which need no lease because they run on the free hosted runners.
 
+Identity of a run (P1-008): every claim has its own CLAIM ID (entry, attempt, hash of entry, attempt, time and configuration), passed to the workflow as input `claim_id` and shown in the run name as
+`[claim:<id>]`. A run belongs to the claim that names it, never to "the earliest run of that workflow after the claim": a run started by hand, two claims of one tick, a run that is late or comes
+twice cannot be mixed up. The state records per claim: task (entry id), lease (claim id and time), run (id), commit (main at the claim and the commit the run used), configuration (hash of the inputs).
+A claim without a run after 30 minutes is retired (its id is kept): a late run with that id is still attributed to the entry. Dispatch is idempotent: a claim id that already has a run is not started again.
+
 Safety: only workflows of ALLOWED, only inputs of that workflow that match their pattern, values without newlines; the queue is a file in the repository, so only a commit on main (owner rules apply)
 changes what is dispatched. Nothing here writes code, edits a workflow or approves anything.
 
@@ -17,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import re
 import subprocess
@@ -27,12 +33,22 @@ ROOT = Path(__file__).resolve().parent.parent
 QUEUE = ROOT / "research" / "office_queue.json"
 STATE = ROOT / "research" / "office_queue_state.json"
 VALUE = r"[A-Za-z0-9._,:/=\-\[\]\" '+@]{0,400}"
+CLAIM_ID = r"[A-Za-z0-9._-]{1,80}"
+CLAIM = re.compile(r"\[claim:(" + CLAIM_ID + r")\]")
 ALLOWED = {
     "quant-office.yml": {"cases_suite": r"clean|human|external|lab|isolation", "cases_seed": r"[123]", "repeat": r"\d{1,2}", "files": r"\[(?:\"[A-Za-z0-9._-]+\.gguf\"(?:,\s*)?)+\]", "server_flags": r"[a-z0-9 _-]{0,200}", "shard": r"\d{1,2}/\d{1,2}",
-                       "ab": r"fast|ctx|enum", "engine_parts": r"1|", "engine_ctx": r"1|", "engine_fast": r"1|", "route_run_id": r"\d{6,14}|", "route_file": r"[A-Za-z0-9._-]+\.gguf|", "quant_run_id": r"\d{6,14}", "needle": r"true|false"},
-    "model-compare.yml": {"run_big": r"\d{6,14}", "file_big": r"[A-Za-z0-9._-]+\.gguf", "run_small": r"\d{6,14}", "file_small": r"[A-Za-z0-9._-]+\.gguf", "flags": r"[a-z0-9 _-]{0,200}", "suite": r"clean|human|lab|isolation", "n": r"\d{1,2}", "variants": r"[ABCD]{1,4}"},
+                       "ab": r"fast|ctx|enum", "engine_parts": r"1|", "engine_ctx": r"1|", "engine_fast": r"1|", "route_run_id": r"\d{6,14}|", "route_file": r"[A-Za-z0-9._-]+\.gguf|", "quant_run_id": r"\d{6,14}", "needle": r"true|false", "claim_id": CLAIM_ID},
+    "model-compare.yml": {"run_big": r"\d{6,14}", "file_big": r"[A-Za-z0-9._-]+\.gguf", "run_small": r"\d{6,14}", "file_small": r"[A-Za-z0-9._-]+\.gguf", "flags": r"[a-z0-9 _-]{0,200}", "suite": r"clean|human|lab|isolation", "n": r"\d{1,2}", "claim_id": CLAIM_ID, "variants": r"[ABCD]{1,4}"},
 }
 BACKOFF_MINUTES = 90
+
+
+def config_id(inputs: dict) -> str:
+    return hashlib.sha256(json.dumps(inputs or {}, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:12]
+
+
+def make_claim_id(entry_id: str, attempt: int, claimed_at: str, config: str) -> str:
+    return f"{entry_id}.{attempt}.{hashlib.sha256(f'{entry_id}|{attempt}|{claimed_at}|{config}'.encode()).hexdigest()[:8]}"
 
 
 def now() -> dt.datetime:
@@ -55,7 +71,9 @@ def validate_entry(e: dict) -> list[str]:
     if not re.fullmatch(r"[a-z0-9-]{1,60}", e.get("id", "")):
         bad.append(f"{e.get('id')}: ungültige Kennung")
     for k, v in (e.get("inputs") or {}).items():
-        if k not in spec:
+        if k == "claim_id":
+            bad.append(f"{e['id']}: claim_id vergibt nur die Spur, nie die Warteschlange")
+        elif k not in spec:
             bad.append(f"{e['id']}: Eingabe {k!r} gehört nicht zu {e['workflow']}")
         elif not isinstance(v, str) or not re.fullmatch(spec[k], v) or "\n" in v:
             bad.append(f"{e['id']}: Wert von {k} passt nicht zum Muster")
@@ -72,18 +90,36 @@ def validate(queue: dict) -> list[str]:
 
 
 def settle(state: dict, runs: list[dict], waited_for: frozenset = frozenset(), clock=now, order: list[str] | None = None) -> dict:
-    """Assigns finished and running runs to the entries that claimed them (same workflow, created after the claim, not yet assigned), and records the outcome."""
+    """Assigns runs to the claims that name them (claim id in the run name) and records the outcome. A claim made before claim ids existed (no `claim_id` in the state) is still matched by workflow and time, in
+    queue order; every new claim is matched by its id only."""
     taken = {s.get("run_id") for s in state["entries"].values() if s.get("run_id")}
-    ranked = sorted(state["entries"], key=lambda k: ((order or []).index(k) if k in (order or []) else 10**6, k))  # claims of one tick were dispatched in queue order: the earliest run belongs to the first
+    by_claim = {m.group(1): r for r in runs if (m := CLAIM.search(r.get("displayTitle") or ""))}
+    ranked = sorted(state["entries"], key=lambda k: ((order or []).index(k) if k in (order or []) else 10**6, k))
     for eid in ranked:
         s = state["entries"][eid]
+        for old_claim in list(s.get("retired_claims", [])):  # a late run of a claim that was given up: attributed by its id, never to another claim
+            r = by_claim.get(old_claim)
+            if r and r["status"] == "completed":
+                s.setdefault("late_runs", {})[str(r["id"])] = r["conclusion"]
+                s["retired_claims"].remove(old_claim)
+                if r["conclusion"] == "success" and s["status"] != "done" and r["id"] not in taken:
+                    s.update({"status": "done", "run_id": r["id"], "run_commit": r.get("headSha", ""), "finished_at": r.get("updatedAt") or iso(clock()), "note": f"spätes Ergebnis des Anspruchs {old_claim}"})
+                    taken.add(r["id"])
         if s["status"] == "claimed" and not s.get("run_id"):
-            cand = [r for r in runs if r["workflow"] == s["workflow"] and r["event"] == "workflow_dispatch" and r["createdAt"] >= s["claimed_at"] and r["id"] not in taken and r["id"] not in waited_for]
+            cid = s.get("claim_id")
+            cand = [by_claim[cid]] if cid and cid in by_claim and by_claim[cid]["id"] not in taken else []
+            if not cid:  # legacy claim
+                cand = [r for r in runs if r["workflow"] == s["workflow"] and r["event"] == "workflow_dispatch" and r["createdAt"] >= s["claimed_at"] and r["id"] not in taken and r["id"] not in waited_for]
+                cand = [min(cand, key=lambda r: r["createdAt"])] if cand else []
             if cand:
-                r = min(cand, key=lambda r: r["createdAt"])
-                s["run_id"] = r["id"]
+                r = cand[0]
+                s["run_id"], s["run_commit"] = r["id"], r.get("headSha", "")
                 taken.add(r["id"])
+                if s.get("commit") and s["run_commit"] and s["run_commit"] != s["commit"]:
+                    s["note"] = "main wechselte zwischen Anspruch und Start: der Lauf nutzt " + s["run_commit"][:10]
             elif parse(s["claimed_at"]) < clock() - dt.timedelta(minutes=30):
+                if cid:
+                    s.setdefault("retired_claims", []).append(cid)
                 s["status"], s["note"] = "pending", "kein Lauf zum Anspruch gefunden, wird neu versucht"
         if s.get("run_id") and s["status"] in ("claimed", "running"):
             r = next((x for x in runs if x["id"] == s["run_id"]), None)
@@ -98,7 +134,7 @@ def settle(state: dict, runs: list[dict], waited_for: frozenset = frozenset(), c
     return state
 
 
-def plan(queue: dict, state: dict, runs: list[dict], *, max_dispatch: int = 3, clock=now) -> tuple[dict, list[dict]]:
+def plan(queue: dict, state: dict, runs: list[dict], *, max_dispatch: int = 3, clock=now, head: str = "") -> tuple[dict, list[dict]]:
     """The next entries to dispatch. An entry is eligible when it is pending (or failed with attempts left and the back-off over), every entry it follows is done, every run it waits for is completed
     successfully, and fewer than `max_parallel` runs of this lane are active. Eligible entries are taken in queue order."""
     bad = validate(queue)
@@ -125,8 +161,9 @@ def plan(queue: dict, state: dict, runs: list[dict], *, max_dispatch: int = 3, c
             continue
         if any(int(r) not in done_runs for r in e.get("after_runs", [])):
             continue
-        s.update({"status": "claimed", "claimed_at": iso(clock()), "attempts": s["attempts"] + 1, "run_id": None, "workflow": e["workflow"]})
-        picked.append({"id": e["id"], "workflow": e["workflow"], "inputs": e.get("inputs", {})})
+        s.update({"status": "claimed", "claimed_at": iso(clock()), "attempts": s["attempts"] + 1, "run_id": None, "workflow": e["workflow"], "commit": head, "config_id": config_id(e.get("inputs", {}))})
+        s["claim_id"] = make_claim_id(e["id"], s["attempts"], s["claimed_at"], s["config_id"])
+        picked.append({"id": e["id"], "workflow": e["workflow"], "inputs": e.get("inputs", {}), "claim_id": s["claim_id"]})
     state["updated_at"] = iso(clock())
     return state, picked
 
@@ -134,8 +171,8 @@ def plan(queue: dict, state: dict, runs: list[dict], *, max_dispatch: int = 3, c
 def list_runs() -> list[dict]:
     out = []
     for wf in ALLOWED:
-        p = subprocess.run(["gh", "run", "list", "--workflow", wf, "--limit", "60", "--json", "databaseId,status,conclusion,createdAt,updatedAt,event"], capture_output=True, text=True, check=True)
-        out += [{"id": r["databaseId"], "workflow": wf, "status": r["status"], "conclusion": r["conclusion"], "createdAt": r["createdAt"], "updatedAt": r.get("updatedAt"), "event": r["event"]} for r in json.loads(p.stdout)]
+        p = subprocess.run(["gh", "run", "list", "--workflow", wf, "--limit", "60", "--json", "databaseId,status,conclusion,createdAt,updatedAt,event,displayTitle,headSha"], capture_output=True, text=True, check=True)
+        out += [{"id": r["databaseId"], "workflow": wf, "status": r["status"], "conclusion": r["conclusion"], "createdAt": r["createdAt"], "updatedAt": r.get("updatedAt"), "event": r["event"], "displayTitle": r.get("displayTitle", ""), "headSha": r.get("headSha", "")} for r in json.loads(p.stdout)]
     return out
 
 
@@ -158,7 +195,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"queue": [e["id"] for e in queue["entries"]], "state": state.get("entries", {})}, ensure_ascii=False, indent=1))
         return 0
     if a.cmd == "plan":
-        state, picked = plan(queue, state, list_runs(), max_dispatch=a.max_dispatch)
+        state, picked = plan(queue, state, list_runs(), max_dispatch=a.max_dispatch, head=subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip())
         STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         Path(a.out).write_text(json.dumps({"dispatch": picked}, ensure_ascii=False) + "\n", encoding="utf-8")
         print(json.dumps({"claimed": [x["id"] for x in picked], "states": {k: v["status"] for k, v in state["entries"].items()}}, ensure_ascii=False))
@@ -169,11 +206,18 @@ def main(argv: list[str] | None = None) -> int:
         if bad:
             print("abgelehnt:", bad, file=sys.stderr)
             return 2
+        claim = e.get("claim_id", "")
+        if claim and not re.fullmatch(CLAIM_ID, claim):
+            print("abgelehnt: ungültige Anspruchskennung", file=sys.stderr)
+            return 2
+        if claim and any(f"[claim:{claim}]" in (r.get("displayTitle") or "") for r in list_runs()):  # idempotent: this claim already has a run (a repeated dispatch step)
+            print("schon gestartet:", e["id"], claim)
+            continue
         cmd = ["gh", "workflow", "run", e["workflow"], "--ref", "main"]
-        for k, v in e["inputs"].items():
+        for k, v in {**e["inputs"], **({"claim_id": claim} if claim else {})}.items():
             cmd += ["-f", f"{k}={v}"]
         subprocess.run(cmd, check=True)
-        print("gestartet:", e["id"])
+        print("gestartet:", e["id"], claim)
     return 0
 
 

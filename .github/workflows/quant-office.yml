@@ -4,9 +4,15 @@ name: Office competence per quantisation (CPU)
 # conversion of the original weights with the German importance matrix) and runs the ten office tasks (development set, vyvy_core/acceptance.py) with every chosen variant behind the
 # same engine, same server flags, same phrasings. Reported per variant: pass^k, failure rate with upper bound, critical errors, time per task; the speed of the server of this very job
 # (so the variants share a job type, not necessarily a machine: the CPU model is printed). The sealed set is NOT used here. A GitHub runner is a research reference.
+run-name: ${{ inputs.claim_id != '' && format('{0} [claim:{1}]', github.workflow, inputs.claim_id) || github.workflow }}
+
 on:
   workflow_dispatch:
     inputs:
+      claim_id:
+        description: "Set by the office lane (tools/office_next.py): identifies the claim this run belongs to; shown in the run name"
+        type: string
+        default: ""
       quant_run_id:
         description: "Run id of the quantize workflow whose artifact quant-ggufs is used"
         type: string
@@ -92,6 +98,7 @@ jobs:
       ACC_SET: ${{ inputs.acceptance_set }}
       VYVY_PARTS: ${{ inputs.engine_parts }}
       VYVY_CTX: ${{ inputs.engine_ctx }}
+      CLAIM_ID: ${{ inputs.claim_id }}
       VYVY_FAST: ${{ inputs.engine_fast }}
       SHARD: ${{ inputs.shard }}
       ROUTE_FILE: ${{ inputs.route_file }}
@@ -159,7 +166,7 @@ jobs:
           fi
       - name: Run record (commit, suite, flags, switch) next to the results
         if: ${{ always() && inputs.cases_seed != '' }}
-        run: python tools/office_eval.py meta --file "$FILE" --suite "$CASES_SUITE" --seed "$CASES_SEED" --flags "$FLAGS" --parts "$VYVY_PARTS" --shard "$SHARD" --context "$VYVY_CTX" --out "run-meta-$FILE.json"
+        run: python tools/office_eval.py meta --file "$FILE" --suite "$CASES_SUITE" --seed "$CASES_SEED" --flags "$FLAGS" --parts "$VYVY_PARTS" --shard "$SHARD" --context "$VYVY_CTX" --claim "$CLAIM_ID" --out "run-meta-$FILE.json"
       - name: Long-context recall with the same flags
         if: ${{ inputs.needle == 'true' }}
         run: |

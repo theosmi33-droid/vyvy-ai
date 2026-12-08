@@ -41,10 +41,10 @@ def safe_name(s: object) -> str:
     return SAFE_NAME.sub("_", str(s))[:80].lstrip(".") or "x"
 
 
-def meta(file: str, suite: str, seed: str, flags: str, parts: str, env: dict | None = None, shard: str = "", context: str = "") -> dict:
+def meta(file: str, suite: str, seed: str, flags: str, parts: str, env: dict | None = None, shard: str = "", context: str = "", claim: str = "") -> dict:
     e = env if env is not None else os.environ
     return {"file": file, "suite": suite, "seed": seed, "server_flags": flags, "parts": parts == "1", "context": context == "1", "shard": shard, "commit": e.get("GITHUB_SHA", ""), "run_id": e.get("GITHUB_RUN_ID", ""),
-            "run_attempt": e.get("GITHUB_RUN_ATTEMPT", ""), "ref": e.get("GITHUB_REF_NAME", "")}
+            "run_attempt": e.get("GITHUB_RUN_ATTEMPT", ""), "ref": e.get("GITHUB_REF_NAME", ""), "claim_id": claim}
 
 
 def validate(doc: object, suite: str, expected: int | None = None) -> list[str]:
@@ -265,7 +265,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     m = sub.add_parser("meta")
-    for k in ("file", "suite", "seed", "flags", "parts", "out", "shard", "context"):
+    for k in ("file", "suite", "seed", "flags", "parts", "out", "shard", "context", "claim"):
         m.add_argument(f"--{k}", default="")
     e = sub.add_parser("evaluate")
     e.add_argument("--dir", required=True)
@@ -279,7 +279,7 @@ def main(argv: list[str] | None = None) -> int:
     k.add_argument("--out-dir", default=str(ROOT / "research" / "results" / "office"))
     a = ap.parse_args(argv)
     if a.cmd == "meta":
-        Path(a.out).write_text(json.dumps(meta(a.file, a.suite, a.seed, a.flags, a.parts, shard=a.shard, context=a.context), ensure_ascii=False) + "\n", encoding="utf-8")
+        Path(a.out).write_text(json.dumps(meta(a.file, a.suite, a.seed, a.flags, a.parts, shard=a.shard, context=a.context, claim=a.claim), ensure_ascii=False) + "\n", encoding="utf-8")
         return 0
     if a.cmd == "evaluate":
         fams = _families_from_files(sorted((ROOT / "research" / "acceptance" / "external").glob("author_*.json")))

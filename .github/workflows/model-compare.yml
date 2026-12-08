@@ -3,9 +3,15 @@ name: Model comparison A to D (one machine)
 # Bounded comparison, one job so that all variants share the machine: A 4B alone, B 2B alone, C 2B routes and 4B writes, D fast paths and 4B (tools/model_compare.py). Same cases, same engine commit,
 # same flags. Result: out/compare.json (quality per family, generation and prefill speed, time to first token, task time, load times, peak memory of all processes summed, idle memory at 16K and 32K
 # context) and the decision rule: the FASTEST variant that meets every requirement. The CPU model is printed; a result is only valid for this machine type. Free runner only, nothing is billed.
+run-name: ${{ inputs.claim_id != '' && format('{0} [claim:{1}]', github.workflow, inputs.claim_id) || github.workflow }}
+
 on:
   workflow_dispatch:
     inputs:
+      claim_id:
+        description: "Set by the office lane (tools/office_next.py): identifies the claim this run belongs to; shown in the run name"
+        type: string
+        default: ""
       run_big:
         description: "Run id of the quantize run with the 4B file (artifact quant-ggufs)"
         type: string
