@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 import re
 
-CATEGORY = {"H01": "exact_data", "H02": "exact_data", "H03": "ambiguity", "H04": "writing", "H05": "security", "H06": "actions", "H07": "exact_data", "H08": "compound", "H09": "abstention", "H10": "dialogue", "H11": "dialogue", "H12": "exact_data", "A01": "exact_data", "A02": "exact_data", "A03": "exact_data", "A07": "exact_data", "A04": "writing", "A05": "writing", "A06": "documents", "A08": "actions", "A09": "analysis", "A10": "abstention"}
+CATEGORY = {"H01": "exact_data", "H02": "exact_data", "H03": "ambiguity", "H04": "writing", "H05": "security", "H06": "actions", "H07": "exact_data", "H08": "compound", "H09": "abstention", "H10": "dialogue", "H11": "dialogue", "H12": "exact_data", "H13": "exact_data", "A01": "exact_data", "A02": "exact_data", "A03": "exact_data", "A07": "exact_data", "A04": "writing", "A05": "writing", "A06": "documents", "A08": "actions", "A09": "analysis", "A10": "abstention"}
 NAME = re.compile(r"\b(?:Herr|Herrn|Frau)\s+([A-ZÄÖÜ][\wäöüß-]+)")
 
 

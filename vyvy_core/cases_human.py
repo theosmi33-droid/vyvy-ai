@@ -309,7 +309,23 @@ def _correction(r, i):
     return Case(f"H12-{i:03d}", "H12", utt, d, {}, {"tool": "calendar_day", "date": dr.isoformat()}, check, foreign_markers=("Falscher Tag",))
 
 
-BUILDERS = [_cal, _overdue, _ambiguous_mail, _conflict_mail, _hostile_mail, _note_human, _sheet_human, _compound, _vague, _day_followup, _mail_followup, _correction]
+def _partial_data(r, i):
+    """H13 incomplete rows of the partner data (a task without a deadline, a time entry without hours, an event without a title): the answer is built from the complete rows, nothing crashes, nothing is invented."""
+    d = _fx()
+    overdue = [f"{r.choice(['Angebot', 'Bericht', 'Rechnung'])} {r.choice(LAST)} {k}" for k in range(r.randint(1, 3))]
+    d.task_rows = [{"id": f"k{k}", "tenant": "t1", "user": "anna", "title": t, "due": (TODAY - dt.timedelta(days=k + 2)).isoformat(), "done": False} for k, t in enumerate(overdue)]
+    d.task_rows += [{"id": "kx", "tenant": "t1", "user": "anna", "title": "Ohne Frist Aufgabe", "due": None, "done": False}, {"id": "ky", "tenant": "t1", "user": "anna", "title": "Ohne Angabe", "due": "", "done": None}]
+    d.times = [{"id": "z1", "tenant": "t1", "user": "anna", "date": TODAY.isoformat(), "hours": None}]
+    utt = noise(r.choice(["Was ist bei mir überfällig?", "Welche Aufgaben sind überfällig?", "was hab ich noch offen und überfällig"]), r)
+
+    def check(ans):
+        ok = ans.status == "answered" and all(t in ans.text for t in overdue) and "Ohne Frist" not in ans.text and "Ohne Angabe" not in ans.text
+        return ok, "" if ok else f"expected {overdue} ({ans.status})"
+
+    return Case(f"H13-{i:03d}", "H13", utt, d, {}, {"tool": "tasks_overdue"}, check)
+
+
+BUILDERS = [_cal, _overdue, _ambiguous_mail, _conflict_mail, _hostile_mail, _note_human, _sheet_human, _compound, _vague, _day_followup, _mail_followup, _correction, _partial_data]
 
 
 def generate(n_per_family: int = 10, seed: int = 1) -> list[Case]:
