@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import time
+import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 from typing import Callable, Protocol
@@ -32,6 +33,7 @@ class Chat(Protocol):
 class LlamaServer:
     def __init__(self, url: str = "http://127.0.0.1:8080", timeout: int = 600, template_kwargs: dict | None = None) -> None:
         self.url, self.timeout = url.rstrip("/"), timeout
+        self.reset_error = ""
         self.template_kwargs = {"enable_thinking": False} if template_kwargs is None else template_kwargs  # from the model pack (vyvy_core/model_pack.py); the default is the reference model's
 
     @classmethod
@@ -51,8 +53,13 @@ class LlamaServer:
                 req = urllib.request.Request(f"{self.url}/slots/{i}?action=erase", data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
                 with urllib.request.urlopen(req, timeout=30) as r:
                     r.read()
-        except (OSError, ValueError, KeyError):
+        except urllib.error.HTTPError as e:
+            self.reset_error = f"HTTP {e.code}" + (" (Server ohne --slot-save-path: Slot-Aktionen sind abgeschaltet)" if e.code == 501 else "")
             return False
+        except (OSError, ValueError, KeyError) as e:
+            self.reset_error = type(e).__name__
+            return False
+        self.reset_error = ""
         return True
 
     def complete(self, messages, *, schema=None, max_tokens=300) -> Completion:

@@ -264,7 +264,7 @@ def run(chat, cases: list[Case], today=lambda: TODAY, route_chat=None) -> dict[s
     out: dict[str, list[dict]] = {}
     for c in cases:
         fx = c.fixture
-        a = Assistant(chat, fx, Policy({k: set(v) for k, v in GRANTS.items()}, fx.owner_of), Ledger(), today=today, route_chat=route_chat)
+        a = Assistant(chat, fx, Policy({k: set(v) for k, v in GRANTS.items()}, fx.owner_of), Ledger(), today=today, route_chat=route_chat, reset_on_start=False)
         turns: list[dict] = []
         try:
             for index, (utt, chk) in enumerate([(c.utterance, c.check), *c.turns]):

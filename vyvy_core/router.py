@@ -131,9 +131,10 @@ def _sender(title: str) -> str:
 class Assistant:
     def __init__(self, chat: Chat, data: PartnerData, policy: Policy, ledger: Ledger | None = None, today: Callable[[], dt.date] = T.local_today,
                  executor: Callable[[Identity, dict], dict] | None = None, probe: Callable[[Identity, dict], dict | None] | None = None, route_chat: Chat | None = None,
-                 audit: AuditStore | None = None, model_revision: str = "", runtime_revision: str = "", parts: bool | None = None, context: bool | None = None, fast: bool | None = None, enum_ids: bool | None = None, datafirst: bool | None = None, mailtrim_on: bool | None = None) -> None:
+                 audit: AuditStore | None = None, model_revision: str = "", runtime_revision: str = "", parts: bool | None = None, context: bool | None = None, fast: bool | None = None, enum_ids: bool | None = None, datafirst: bool | None = None, mailtrim_on: bool | None = None, reset_on_start: bool = True) -> None:
         self.chat, self.data, self.policy, self.ledger, self.today = chat, GuardedData(data), policy, ledger or Ledger(), today  # every read is checked against the asking identity once more (guard.py)
         self.cache_isolated = True
+        self.reset_on_start = reset_on_start  # False only in a benchmark that creates an Assistant per case on one server: every case would otherwise start cold and the cache figures would not describe the product
         self._bound: tuple | None = None  # identity and roles the conversation state belongs to
         self.state = ConversationState()  # what the dialogue has established, as facts (state.py); bound to one identity with one set of roles
         self.route_chat = route_chat or chat  # a smaller, faster model may choose tools and extract fields; the writing model stays the larger one
@@ -236,7 +237,8 @@ class Assistant:
         if self._bound != key:  # another person, another set of rights, or the first request of this process: nothing of an earlier conversation may stay in the runtime's prompt cache
             if self._bound is not None:
                 self.state = ConversationState()
-            self.cache_isolated = self._reset_caches()
+            if self._bound is not None or self.reset_on_start:
+                self.cache_isolated = self._reset_caches()
         self._bound = key
 
     def ask(self, who: Identity, utterance: str, catalog: dict) -> Answer:

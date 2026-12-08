@@ -97,7 +97,7 @@
    },
    "runtime": {
     "repo": "OVHai-LLM/llama.cpp",
-    "commit": "HEAD (vor dem Lauf auf einen Commit festlegen)"
+    "commit": "HEAD"
    },
    "template_kwargs": {},
    "server_flags": {
@@ -105,7 +105,7 @@
    },
    "qualification": {
     "stage1": "offen",
-    "note": "eigener Laufzeit-Fork nötig; die 4-Bit-Datei wurde vom Hersteller zurückgezogen, kleinste verfügbare Q5_K_M (5,99 GB): nicht für Edge"
+    "note": "eigener Laufzeit-Fork nötig; die 4-Bit-Datei wurde vom Hersteller zurückgezogen, kleinste verfügbare Q5_K_M (5,99 GB): nicht für Edge Laufzeit: der Lauf klont den aktuellen Stand (HEAD) und trägt den Commit in die Ergebnisse ein."
    }
   },
   "smallthinker-4b-a0.6b": {

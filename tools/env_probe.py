@@ -31,6 +31,17 @@ def _read(path: str) -> str:
 
 def parse_cpuinfo(text: str) -> dict:
     model = next((m.group(1).strip() for m in re.finditer(r"(?m)^(?:model name|Model name|Hardware|Processor)\s*:\s*(.+)$", text)), "unbekannt")
+    if model == "unbekannt":  # ARM: no model name in /proc/cpuinfo; implementer and part identify the core (0x41 = Arm Ltd., 0xd49 = Neoverse N2, 0xd4f = Neoverse V2, and so on)
+        impl = next((m.group(1) for m in re.finditer(r"(?m)^CPU implementer\s*:\s*(\S+)", text)), None)
+        part = next((m.group(1) for m in re.finditer(r"(?m)^CPU part\s*:\s*(\S+)", text)), None)
+        if impl and part:
+            model = f"ARM implementer {impl} part {part}"
+        else:
+            try:
+                out = subprocess.run(["lscpu"], capture_output=True, text=True, timeout=10).stdout
+                model = next((m.group(1).strip() for m in re.finditer(r"(?m)^Model name:\s*(.+)$", out)), model)
+            except (OSError, subprocess.SubprocessError):
+                pass
     flags_line = next((m.group(1) for m in re.finditer(r"(?m)^(?:flags|Features)\s*:\s*(.+)$", text)), "")
     flags = set(flags_line.split())
     physical = {(m.group(1), m.group(2)) for m in re.finditer(r"(?m)^physical id\s*:\s*(\d+)\n(?:.*\n)*?core id\s*:\s*(\d+)", text)}

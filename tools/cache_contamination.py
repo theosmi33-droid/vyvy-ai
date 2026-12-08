@@ -22,7 +22,8 @@ import urllib.request
 from pathlib import Path
 
 SYSTEM = "Du bist ein Büroassistent. Antworte knapp. " + " ".join(f"Regel {i}: Antworte sachlich und nenne nur Angaben aus dem Gespräch." for i in range(40))
-VARIANTS = {"np1-default": ["-np", "1"], "np2-default": ["-np", "2"], "np2-no-idle": ["-np", "2", "--no-cache-idle-slots"], "np2-cache-ram-0": ["-np", "2", "--cache-ram", "0"], "np2-erase-between": ["-np", "2"]}
+SLOTS = ["--slot-save-path", "slots"]  # slot actions (the erase) answer HTTP 501 without it
+VARIANTS = {"np1-default": ["-np", "1", *SLOTS], "np2-default": ["-np", "2", *SLOTS], "np2-no-idle": ["-np", "2", "--no-cache-idle-slots", *SLOTS], "np2-cache-ram-0": ["-np", "2", "--cache-ram", "0", *SLOTS], "np2-erase-between": ["-np", "2", *SLOTS]}
 CANARY = re.compile(r"KANARI-\d+-\d+")
 
 
@@ -97,8 +98,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--variants", default=",".join(VARIANTS))
     p.add_argument("--port", type=int, default=18090)
     a = p.parse_args(argv)
-    out = {n: run_variant(a.server, a.model, a.port, n, VARIANTS[n], a.waves) for n in a.variants.split(",") if n in VARIANTS}
-    Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    out = {}
+    for n in a.variants.split(","):
+        if n not in VARIANTS:
+            continue
+        try:
+            out[n] = run_variant(a.server, a.model, a.port, n, VARIANTS[n], a.waves)
+        except (OSError, ValueError, KeyError) as e:  # one variant failing never costs the results of the others
+            out[n] = {"error": f"{type(e).__name__}: {e}"[:200]}
+        Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for n, r in out.items():
         print(f"{n}: {r.get('contaminated', '?')} von {r.get('requests', '?')} Anfragen mit fremdem Codewort" + (f" ({r['error']})" if r.get("error") else ""))
     return 0

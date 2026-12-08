@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 PATH = Path(__file__).resolve().parent.parent / "core" / "model_packs.json"
+RUNTIME_REQUIRED = "--slot-save-path slots"  # without it the server answers EVERY slot action, the erase of the prompt cache included, with HTTP 501 (measured on the pinned fork and on upstream, run 48066479455, and read in the server source); the engine's cache isolation (Assistant._bind) needs it. The directory holds nothing unless a client asks for a save: the product starts the server on the loopback address only and never calls save or restore.
 STATUS = ("reference", "candidate", "archived", "excluded")
 
 
@@ -35,7 +36,9 @@ class ModelPack:
         return self.files.get(profile)
 
     def flags_for(self, profile: str) -> str:
-        return self.server_flags.get(profile, "")
+        """The flags of the pack for this class plus what the engine needs from EVERY runtime (RUNTIME_REQUIRED)."""
+        flags = self.server_flags.get(profile, "")
+        return flags if "--slot-save-path" in flags else f"{flags} {RUNTIME_REQUIRED}".strip()
 
     def fits_class(self, profile: str) -> bool:
         """Has an official file for that hardware class (the file size alone does not say it fits: total memory is measured)."""

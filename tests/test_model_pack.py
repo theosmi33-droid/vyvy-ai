@@ -75,3 +75,24 @@ def test_the_report_row_is_built_from_the_files_of_one_candidate(tmp_path):
     (tmp_path / "telemetry-granite-edge.json").write_text(json.dumps({"peak_rss_gb": [3.4], "load_seconds": [6.1]}), encoding="utf-8")
     r = mq.collect_row(tmp_path, item)
     assert r["german"] == "10/12" and r["cases"] == "1/2" and r["rss_mb"] == 3400 and r["load_s"] == 6.1 and "| granite-4.0-h-tiny | edge-4gb | 10/12 |" in mq.table([r])
+
+
+def test_every_pack_starts_its_server_with_the_slot_actions_the_cache_isolation_needs():
+    packs = model_pack.load()
+    for p in packs.values():
+        for prof in p.files:
+            assert "--slot-save-path" in p.flags_for(prof), (p.id, prof)  # without it the erase of the prompt cache is answered with HTTP 501
+    assert model_pack.RUNTIME_REQUIRED in packs["qwen3.5-4b"].flags_for("edge-4gb") and packs["qwen3.5-4b"].flags_for("edge-4gb").count("--slot-save-path") == 1
+
+
+def test_a_server_without_slot_actions_is_reported_with_its_reason_and_not_as_isolated(monkeypatch):
+    import urllib.error
+
+    from vyvy_core import llm
+
+    def refuse(req, timeout=0):
+        raise urllib.error.HTTPError("http://x/slots", 501, "Not Implemented", {}, None)
+
+    monkeypatch.setattr(llm.urllib.request, "urlopen", refuse)
+    c = llm.LlamaServer("http://x:1")
+    assert c.reset_cache() is False and "501" in c.reset_error and "--slot-save-path" in c.reset_error
