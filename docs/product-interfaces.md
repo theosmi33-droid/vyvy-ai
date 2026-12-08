@@ -66,3 +66,20 @@ Quelle: Lesung von Code und Dokumentation der Partneranwendung durch einen lesen
 2. Je Lesewerkzeug ein dünner Adapter hinter `PartnerData`, der die Pfade oben über denselben `transport` aufruft und Mandant und Person nie selbst setzt; Anhänge laufen durch `AttachmentData`. Reihenfolge nach Nutzen und Reife: Aufgaben, Zeit, Projekte (Pfade unter `/api/v1`), dann Kalender, Mail, Ablage-Dateien und -Tabellen (ältere Pfade).
 3. Schreibaktionen: Vyvy schlägt vor, die Person bestätigt die genauen Angaben, `Assistant.confirm` berechtigt erneut und führt einmal aus; die Ausführung selbst übernimmt die typisierte Schnittstelle der Partneranwendung mit `Idempotency-Key`.
 4. Vor jeder Anbindung ein Vertragstest gegen die veröffentlichte Beschreibung der Schnittstelle (Form, Größen, Fehlerfälle: nicht erreichbar, Frist überschritten, Quelle nicht verfügbar wird als solche genannt, nie als „nichts gefunden“).
+
+## Vertragsprüfung der Lese-Adapter gegen die erzeugte API-Beschreibung (08.12.2026)
+
+`tools/partner_contract_check.py --schema <schema.d.ts>` liest die erzeugte Beschreibung der Partneranwendung (nur lesend, der Pfad steht nicht im Repository) und vergleicht Parameter und Antwortfelder,
+die die Adapter senden und lesen. Stand der Beschreibung: Entwicklungsstrang vom 08.12.2026. Ergebnis, mit der echten Datei über `VYVY_PARTNER_SCHEMA` im Test belegt:
+
+| Schnittstelle | Ergebnis |
+|---|---|
+| `GET /api/v1/tasks` (scope, status, limit, offset; items mit id, title, due_date, status, assigned_user) | stimmt |
+| `GET /api/v1/zeit/entries` (start, end, limit, offset; entries mit id, start_at, duration_seconds) | stimmt |
+| `GET /api/v1/projects/{project_id}` (Feld name) | stimmt |
+| `GET /api/v1/assistant/knowledge` (q, kinds, limit; hits mit kind, id, title, excerpt, location, date, module) | stimmt |
+| `/api/calendar/events`, `/api/mailbox/mailbox/thread`, `/api/upload-v2/mandate/datei`, `/api/upload-v2/mandate/tabelle` | **nicht in der Beschreibung**: ältere Pfade, nicht prüfbar; als integriert gilt nur, was ein Vertragstest gegen eine Beschreibung oder den laufenden Dienst belegt |
+
+Das ist ein Vertragsbeleg gegen die Beschreibung, **kein** Lauf gegen den laufenden Dienst. Ein Lauf gegen den Dienst braucht eine Testinstanz mit erfundenen Daten und ihre Anmeldung; beides liegt beim Produkt-Executor
+(offene Fragen 1 und 3 oben). Die Prüfung bleibt als Sperrklinke: ändert sich die Beschreibung, schlägt der Test mit `VYVY_PARTNER_SCHEMA` an, bevor ein Adapter falsch läuft.
+Die Simulation (Attrappen in `vyvy_core/data.py`, Reality Lab) ist in allen Berichten als Simulation zu führen; „Auslieferungsfähig“ ist ohne den Lauf gegen den Dienst nicht belegt.
