@@ -1,5 +1,11 @@
 # Entscheidungen des Forschungsleiters (neueste zuerst)
 
+## 08.12.2026 – DACH-Entwicklungssuite (50 Fälle) auf beiden Klassen und Daten-zuerst-A/B auf der DACH-Suite
+- **DACH-Suite, Referenzmodell, Stand fbb5308 (Läufe 48085577794 Q6_K, 48091530718 Edge Q4_K_M; Entwicklungsdaten, Cloud-Hardwareprofil 2 Kerne):** Q6_K **50/50**, Edge **50/50**, 0 kritisch, alle Familien D01 bis D05 vollständig (Summen DE/AT/CH, Jänner/Feber, Kennungen, Handwerksbegriffe, lange Mailkette mit Antwortentwurf). Das ist eine **Sättigung der eigenen Entwicklungsdaten**: sie zeigt, dass die Lesewege für Zahlen und Daten tragen, sagt aber nichts über unbekannte DACH-Anfragen; die unabhängige Prüfung bleibt beim Qualitätsauditor.
+- **Zeit je Zug (der eigentliche Befund):** Q6_K im Mittel 24,1 s je Zug, P95 95,6 s, Erzeugung 6,5 t/s; Edge 20,1 s, P95 83,4 s, 9,4 t/s. **D05 (lange Mail mit Zusammenfassung und Entwurf) kostet 37,2 s (Q6_K) und 33,8 s (Edge) je Zug**: die Vorbefüllung der Mailtexte auf der 2-Kern-VM (≈22–27 t/s) bleibt der Engpass, nicht die Erzeugung und nicht die Engine (<1 %).
+- **Daten-zuerst (VYVY_DATAFIRST), A/B auf der DACH-Suite (Lauf 48091543208, Q6_K, 25 Fälle je Variante, A, A2, B auf derselben VM; die Suite enthält jetzt den Gegenstand: dieselbe Mail zweimal in D05):** Qualität 25/25 in allen drei Varianten, 0 kritisch. Mittel je Zug A 16,7 s, A2 15,9 s, **B 16,7 s**; D05 je Zug A 23,2, A2 20,8, **B 22,8 s**; P95 44,1 / 40,2 / 42,9 s. **Kein Gewinn (B nicht besser als A2, in D05 sogar 2 s langsamer)** → Hypothese widerlegt, Schalter bleibt aus, kein Weiterverfolgen. Mailkürzung (p006-mailtrim-ab-dach-q6k, Lauf 48100338156) läuft noch.
+- **Folge für die Arbeit am Engpass:** Die Zeit je Mailzug sinkt nur durch weniger Vorbefüllung (kürzere Eingabe ohne Faktenverlust, wiederverwendeter Cache über Züge derselben Mail) oder schnellere Vorbefüllung (Threads, Batch, ARM-Profil). Cache-Wiederverwendung über Zug 1 und 2 derselben Mail ist bereits Standard (cache_n im Telemetriebericht); der Hebel Thread- und Batchmatrix je VM (llama-bench) ist als nächster offen.
+
 ## 08.12.2026 – Qualifikation Runde 3 (Edge, `--reasoning off`, Lauf 48085500087) und Isolation Edge (Lauf 48085563761)
 - **Ergebnis Runde 3, eine VM nacheinander (Entwicklungsdaten, Cloud-Hardwareprofil, kein Kundengerät):**
 
