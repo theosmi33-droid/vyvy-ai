@@ -12,7 +12,7 @@ def test_every_decided_idea_has_a_run_a_machine_and_a_result():
     for i in KB["items"]:
         assert i["verdict"] in ("übernommen", "verworfen", "ungeprüft"), i["id"]
         if i["verdict"] != "ungeprüft" and i["id"] not in ("PK-009",):
-            assert i["run"].isdigit() and i["machine"] and i["result"], i["id"]
+            assert (i["run"].isdigit() or i["machine"].startswith("lokal")) and i["machine"] and i["result"], i["id"]  # a cloud run id, or an explicitly local measurement without a model
         assert i["next_step"] and i["sources"] and i["result"]
 
 

@@ -1,5 +1,9 @@
 # Entscheidungen des Forschungsleiters (neueste zuerst)
 
+## 08.12.2026 – H-P4 geprüft: Vorfilter für Teilanfragen verworfen
+- **Hypothese:** Verlorene Modellaufrufe in zusammengesetzten Sätzen sind ein relevanter Zeitverbraucher; ein Vorfilter („nur teilen, wenn mindestens zwei Teile für sich Anfragen sind“) spart sie.
+- **Messung (ohne Modell, ideale Routen, Human- und Clean-Suite, 290 Fälle, Aufrufe gezählt):** ohne Vorfilter 451 Modellaufrufe, 290/290 richtig; mit Vorfilter 438 Aufrufe (−13, **−2,9 %**), **287/290 richtig, 3 Fälle der Familie H08 (zusammengesetzte Anfragen) verloren**, weil Teile ohne Frage- oder Befehlswort („Aufgaben überfällig“) eigene Anfragen sind. **Verworfen, Code zurückgenommen.** Die höheren Aufrufzahlen je Zug in den Echtläufen (A08 2,0; I05 2,5; I07 3,1) stammen überwiegend aus berechtigten Aufrufen (Notizextraktion für Aufgaben, Schreiber, Wiederholung), nicht aus verworfenen Teilen. Der verbleibende Hebel bei Mails ist die Vorbefüllung (Daten zuerst, Mailkürzung, A/B eingereiht), nicht die Zahl der Routenaufrufe.
+
 ## 08.12.2026 – Zweite Prüfrunde abgeschlossen, Isolationssuite Edge
 - Stand a50a176 (vor den Änderungen des Tages am Anfrageweg): human Q6_K 190/190, human Edge **190/190**, clean Q6_K 100/100, clean Edge 100/100, kritische Fehler 0 in allen vier: das Ziel der zweiten Prüfrunde ist auf beiden Klassen erreicht (Entwicklungsdaten, keine Abnahme).
 - Isolationssuite Edge (Lauf 48058681473): 59/80, 0 kritisch, dieselben schwachen Familien wie Q6_K (I01 1/10, I02 0/10, I04 8/10); die Ursachen sind seit 6a8fd29 behoben, der Neulauf (`p001b-isolation-*`) steht in der Warteschlange. Erzeugung 8,6 Token/s.

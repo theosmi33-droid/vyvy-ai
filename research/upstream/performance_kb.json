@@ -209,6 +209,23 @@
    "verdict": "ungeprüft",
    "quality_effect": "",
    "next_step": "erste Läufe mit Telemetrie (p001-*, confirm-*) auswerten"
+  },
+  {
+   "id": "PK-013",
+   "area": "Routing",
+   "idea": "Vorfilter für Teilanfragen (kein Modellaufruf für Teile ohne eigene Anfrage)",
+   "sources": [
+    {
+     "project": "vyvy-ai",
+     "ref": "H-P4"
+    }
+   ],
+   "run": "",
+   "machine": "lokal, ohne Modell, ideale Routen, 290 Fälle",
+   "result": "451 gegen 438 Modellaufrufe (−2,9 %), dabei 3 Fälle der Familie H08 verloren (287/290)",
+   "verdict": "verworfen",
+   "quality_effect": "3 Fälle verloren",
+   "next_step": "keiner"
   }
  ]
 }
