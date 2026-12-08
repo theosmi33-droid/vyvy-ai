@@ -8,6 +8,26 @@
    "status": "done",
    "workflow": "model-compare.yml"
   },
+  "confirm-human-edge": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "confirm-human-q6k": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "confirm-isolation-edge": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "confirm-isolation-q6k": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
   "enum-ab-lab-q6k": {
    "attempts": 1,
    "claimed_at": "2026-12-08T09:58:46Z",
@@ -27,13 +47,23 @@
    "workflow": "quant-office.yml"
   },
   "p001-isolation-edge": {
-   "attempts": 0,
-   "status": "pending",
+   "attempts": 1,
+   "claim_id": "p001-isolation-edge.1.f85a38af",
+   "claimed_at": "2026-12-08T12:20:39Z",
+   "commit": "20a36a75c99f495038f8818096afa9688c1ede12",
+   "config_id": "6aec8fc9858f",
+   "run_id": null,
+   "status": "claimed",
    "workflow": "quant-office.yml"
   },
   "p001-isolation-q6k": {
-   "attempts": 0,
-   "status": "pending",
+   "attempts": 1,
+   "claim_id": "p001-isolation-q6k.1.aa090852",
+   "claimed_at": "2026-12-08T12:20:39Z",
+   "commit": "20a36a75c99f495038f8818096afa9688c1ede12",
+   "config_id": "e8582cdcf57f",
+   "run_id": null,
+   "status": "claimed",
    "workflow": "quant-office.yml"
   },
   "p004-lab-q6k-00of16": {
@@ -151,15 +181,17 @@
   "verify2-clean-edge": {
    "attempts": 1,
    "claimed_at": "2026-12-08T12:09:32Z",
-   "run_id": null,
-   "status": "claimed",
+   "run_commit": "b6cf374e39e1114cdd26e0ea65c9676c6816636e",
+   "run_id": 48056771969,
+   "status": "running",
    "workflow": "quant-office.yml"
   },
   "verify2-clean-q6k": {
    "attempts": 1,
    "claimed_at": "2026-12-08T11:46:00Z",
+   "finished_at": "2026-12-08T12:12:52Z",
    "run_id": 48052927322,
-   "status": "running",
+   "status": "done",
    "workflow": "quant-office.yml"
   },
   "verify2-human-edge": {
@@ -172,11 +204,12 @@
   "verify2-human-q6k": {
    "attempts": 1,
    "claimed_at": "2026-12-08T11:09:10Z",
+   "finished_at": "2026-12-08T12:13:05Z",
    "run_id": 48046902660,
-   "status": "running",
+   "status": "done",
    "workflow": "quant-office.yml"
   }
  },
  "schema": 1,
- "updated_at": "2026-12-08T12:09:32Z"
+ "updated_at": "2026-12-08T12:20:39Z"
 }
