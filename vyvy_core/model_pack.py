@@ -8,6 +8,7 @@ in the file and a qualification (tools/model_qualify.py, then the office lane), 
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -73,7 +74,7 @@ def validate(packs: dict[str, ModelPack]) -> list[str]:
     return bad
 
 
-_HEX40 = __import__("re").compile(r"[0-9a-f]{40}")
+_HEX40 = re.compile(r"[0-9a-f]{40}")
 
 
 def unpinned(packs: dict[str, ModelPack], statuses: tuple[str, ...] = ("reference", "candidate")) -> list[str]:
