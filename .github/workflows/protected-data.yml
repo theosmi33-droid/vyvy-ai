@@ -1,0 +1,39 @@
+name: Protected data
+
+# Independent guard for protected acceptance data (tools/protect_guard.py, P0-002). It does not rely on .gitignore, on the push tool or on the person: every commit that arrives on main (or in a pull
+# request) is checked for files under the protected paths, for the exact bytes of a registered sealed file under any name, and for sentences of a sealed file in any added file. The register holds hashes only.
+# A hit fails the run; nothing is rewritten. Started by every push and pull request, and by hand (history report).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: The commits of this push or pull request
+        if: ${{ github.event_name != 'workflow_dispatch' }}
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "kein Vergleichsstand: ganzer Baum wird geprüft"; python tools/protect_guard.py check-tree "$HEAD_SHA"; exit $?; }
+          python tools/protect_guard.py check-range "$BASE" "$HEAD_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The tree of this commit
+        run: python tools/protect_guard.py check-tree HEAD | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: History report (by hand only; reports, never rewrites)
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: python tools/protect_guard.py history | tee -a "$GITHUB_STEP_SUMMARY"

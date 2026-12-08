@@ -110,7 +110,15 @@ def summarize(doc: dict, families: dict[str, str] | None = None) -> dict:
     p95 = seconds_sorted[min(len(seconds_sorted) - 1, int(0.95 * len(seconds_sorted)))] if seconds_sorted else 0.0
     return {"cases": len(doc), "ok": ok_cases, "failed": len(doc) - ok_cases, "critical": dict(crit), "per_family": {k: v for k, v in sorted(per.items())},
             "failed_components": dict(comps), "failures": failed, "model_seconds_p50": round(statistics.median(seconds), 2) if seconds else 0.0, "model_seconds_p95": round(p95, 2),
-            "completion_tokens_per_turn_mean": round(statistics.mean(tokens), 1) if tokens else 0.0, "speed": speed}
+            "completion_tokens_per_turn_mean": round(statistics.mean(tokens), 1) if tokens else 0.0, "speed": speed, "independence": _independence(list(doc))}
+
+
+def _independence(case_ids: list[str]) -> dict:
+    """How many cases of this run stand on independent acceptance data (tools/protect_guard.py): a pass rate on consumed, published or developer-written data is a regression result, never an acceptance."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import protect_guard
+
+    return protect_guard.independence(case_ids)
 
 
 def compare(a: dict, b: dict) -> dict:
@@ -239,7 +247,7 @@ def main(argv: list[str] | None = None) -> int:
             Path(a.tickets).write_text(text, encoding="utf-8")
         for r in res:
             s = r["summary"]
-            print(clean(f"{r['run'].get('suite')} {r['run'].get('file')}: " + (f"{s['ok']}/{s['cases']} kritisch {sum(s['critical'].values())}" if s else "nicht auswertbar") + (f" DEFEKTE {r['defects'][:3]}" if r["defects"] else ""), 600))
+            print(clean(f"{r['run'].get('suite')} {r['run'].get('file')}: " + (f"{s['ok']}/{s['cases']} kritisch {sum(s['critical'].values())}, unabhängige Fälle {s['independence']['independent']}/{s['independence']['of']}" if s else "nicht auswertbar") + (f" DEFEKTE {r['defects'][:3]}" if r["defects"] else ""), 600))
         return 1 if any(r["defects"] or r["summary"] is None for r in res) else 0
     if a.cmd == "compare":
         sa, sb = (json.loads(Path(p).read_text(encoding="utf-8")) for p in (a.a, a.b))
