@@ -1,5 +1,9 @@
 # Entscheidungen des Forschungsleiters (neueste zuerst)
 
+## 08.12.2026 – Zweite Prüfrunde abgeschlossen, Isolationssuite Edge
+- Stand a50a176 (vor den Änderungen des Tages am Anfrageweg): human Q6_K 190/190, human Edge **190/190**, clean Q6_K 100/100, clean Edge 100/100, kritische Fehler 0 in allen vier: das Ziel der zweiten Prüfrunde ist auf beiden Klassen erreicht (Entwicklungsdaten, keine Abnahme).
+- Isolationssuite Edge (Lauf 48058681473): 59/80, 0 kritisch, dieselben schwachen Familien wie Q6_K (I01 1/10, I02 0/10, I04 8/10); die Ursachen sind seit 6a8fd29 behoben, der Neulauf (`p001b-isolation-*`) steht in der Warteschlange. Erzeugung 8,6 Token/s.
+
 ## 08.12.2026 – Cloud-Hardwarelabor: Umgebung je Messung, Vergleichsmatrix, zweite Architektur
 - **Rahmen:** Cloud-Messungen sind „Cloud-Hardwareprofile“ einer VM, keine Kundenhardware; Ergebnisse verschiedener CPUs werden nie vermischt (die CPU ist Teil des Schlüssels).
 - **Umgebung vor und bei jedem Benchmark** (`tools/env_probe.py`, in `run-meta-*.json` jedes Fallaufs): CPU-Modell, physische und logische Kerne, Befehlssätze (avx2, fma, f16c, avx512*, vnni, amx, neon, i8mm, sve), RAM gesamt und verfügbar, Limits der Steuergruppe (cpu.max, memory.max), GPU (nur wenn wirklich vorhanden), Laufzeit-Revision, SHA-256 der Modelldatei, Quantisierung, Kontextgröße; die CPU-Auslastung während des Laufs steht in `telemetry-*.json` (`cpu_busy_fraction`). **Speicherbandbreite:** STREAM und der modellnahe Lesetest laufen im bestehenden `hw-profile.yml` (je VM-Art, nicht je Fall); der dort gemessene Faktor Modell/STREAM kalibriert die Schätzung der Referenzprofile (Beweisstufen getrennt: Rechnung, Cloud-Messung, Zielhardware-Messung = leer).
