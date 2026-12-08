@@ -158,6 +158,66 @@
    "after_runs": [],
    "max_attempts": 1,
    "note": "wie oben"
+  },
+  {
+   "id": "p001-isolation-q6k",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "isolation",
+    "cases_seed": "1",
+    "repeat": "1",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "P0-001: Isolationssuite (80 Fälle) mit dem echten Modell, Professional-Klasse, nach Ausgabewächter und Gesprächsbindung"
+  },
+  {
+   "id": "p001-isolation-edge",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "isolation",
+    "cases_seed": "1",
+    "repeat": "1",
+    "files": "[\"qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf\"]",
+    "server_flags": "--no-repack -ctk q4_0 -ctv q4_0 -ub 32 --cache-ram 256 --ctx-checkpoints 4"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "wie oben, Edge-Klasse"
+  },
+  {
+   "id": "p001-human-q6k",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "human",
+    "cases_seed": "1",
+    "repeat": "1",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "P0-001/P1-007: kein Rückschritt der Human-Suite durch den Wächter (190 Fälle)"
+  },
+  {
+   "id": "p001-human-edge",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "human",
+    "cases_seed": "1",
+    "repeat": "1",
+    "files": "[\"qwen3.5-4b-Q4_K_M-mixed-imatrix-de.gguf\"]",
+    "server_flags": "--no-repack -ctk q4_0 -ctv q4_0 -ub 32 --cache-ram 256 --ctx-checkpoints 4"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "wie oben, Edge-Klasse"
   }
  ]
 }

@@ -24,6 +24,7 @@ from .audit import AuditStore
 from . import verify as V
 from .auth import Identity, Ledger, Policy, canonical
 from .data import PartnerData
+from .guard import ForeignDataBlocked, GuardedData, check_answer, identity_key
 from .llm import Chat
 from .route_schema import catalog_schema, per_tool_schema
 from .semantics import _overlap, _tied, _tokens, ID_ARGS, _fold, entity_check
@@ -127,7 +128,9 @@ class Assistant:
     def __init__(self, chat: Chat, data: PartnerData, policy: Policy, ledger: Ledger | None = None, today: Callable[[], dt.date] = T.local_today,
                  executor: Callable[[Identity, dict], dict] | None = None, probe: Callable[[Identity, dict], dict | None] | None = None, route_chat: Chat | None = None,
                  audit: AuditStore | None = None, model_revision: str = "", runtime_revision: str = "", parts: bool | None = None, context: bool | None = None, fast: bool | None = None, enum_ids: bool | None = None) -> None:
-        self.chat, self.data, self.policy, self.ledger, self.today = chat, data, policy, ledger or Ledger(), today
+        self.chat, self.data, self.policy, self.ledger, self.today = chat, GuardedData(data), policy, ledger or Ledger(), today  # every read is checked against the asking identity once more (guard.py)
+        self._bound: tuple | None = None  # identity and roles the conversation state belongs to
+        self.focus_person: str | None = None  # another person the conversation reached for (declined): "und bei ihm?" is about that person, never about the own data
         self.route_chat = route_chat or chat  # a smaller, faster model may choose tools and extract fields; the writing model stays the larger one
         self._seconds = 0.0
         self._timings: dict = {}
@@ -193,7 +196,23 @@ class Assistant:
                 return out.text.strip(), used, {"verification": last, "attempts": attempt + 1, "instruction_removed": len(removed)}
         return "", used, {"verification": last, "attempts": 2}
 
+    def _other_name(self, utterance: str, who: Identity) -> str | None:
+        """Another person that the words name: by a calendar, task or hours phrase, or (after a personal question) by a short continuation."""
+        name = T.other_person(utterance, {who.user})
+        if name is None and self.history and self.history[-1]["tool"] in ("calendar_day", "tasks_overdue", "time_sum", "tasks_find", "calendar_find"):
+            name = T.other_person_followup(utterance, {who.user})
+        return name
+
+    def _bind(self, who: Identity) -> None:
+        """The state of a conversation belongs to ONE identity with ONE set of roles. Another person (or the same one with other rights) starts a new conversation: earlier words and objects are dropped."""
+        key = identity_key(who)
+        if self._bound is not None and self._bound != key:
+            self.user_turns, self.history, self.focus_person = [], [], None
+        self._bound = key
+
     def ask(self, who: Identity, utterance: str, catalog: dict) -> Answer:
+        self._bind(who)
+        self.data.reset()
         self._seconds = 0.0
         self._timings = {}
         scope = ai_act.classify_request(utterance, self.user_turns[-3:])  # purpose limit first: the evaluation of persons is never routed, never written, never remembered as a conversation turn
@@ -209,8 +228,17 @@ class Assistant:
             return self._finish(who, ans, event="purpose_declined")
         try:
             ans = self._followup(who, utterance, catalog) or self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
+        except ForeignDataBlocked as e:  # the data layer returned a row of another identity: nothing is shown, nothing is remembered
+            return self._finish(who, Answer("refused", "Diese Daten gehören nicht zu Ihrem Zugang. Es wurde nichts angezeigt.", trace={"output_guard": e.reason}), event="authorization_denied")
         except (TimeoutError, OSError, KeyError, IndexError, ValueError) as e:  # the model did not answer, answered incompletely or the connection broke: reading has no effect, so nothing was executed
             return self._finish(who, Answer("unavailable", "Das Sprachmodell hat nicht vollständig geantwortet, es wurde nichts ausgeführt. Bitte noch einmal versuchen.", trace={"error": type(e).__name__}), event="model_unavailable")
+        if ans.trace.get("other_person"):
+            self.focus_person = str(ans.trace["other_person"])
+        elif T._OWN_CUE.search(utterance):
+            self.focus_person = None
+        foreign_sources = check_answer(who, ans.sources, self.data.ids)
+        if foreign_sources:  # a source that names an object this request did not read: the answer is withheld
+            return self._finish(who, Answer("refused", "Diese Daten gehören nicht zu Ihrem Zugang. Es wurde nichts angezeigt.", trace={"output_guard": "source not read in this request", "sources": foreign_sources}), event="authorization_denied")
         route = ans.trace.get("route") or ans.trace.get("history_route") or {}  # after a compound request the LAST part is what "und …?" refers to
         if ans.status in ("answered", "written", "fallback", "needs_confirmation", "partial") and route.get("tool") in T.TOOLS:
             self.history.append({"tool": route["tool"], "route": dict(route), **({"proposal": ans.proposal} if ans.proposal else {})})
@@ -426,15 +454,18 @@ class Assistant:
                 trace.update({"ai_act": c.category, "basis": c.basis, "tier": c.tier, "via": "model", "scope_decline": c.category})
                 return Answer("refused", c.reply, trace=trace, completion_tokens=used)
             return Answer("abstained", "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.", trace=trace, completion_tokens=used)
-        if tool in T.TOOLS and tool in ("calendar_day", "tasks_overdue", "time_sum") and not route.get("_own") and (name := T.other_person(utterance, {who.user})) and re.search(r"(?i)\bauch\b|\bzusätzlich\b|\bund\s+(?:die|das|den)\s+von\b", utterance) \
+        if tool in T.TOOLS and tool in ("calendar_day", "tasks_overdue", "time_sum") and not route.get("_own") and (name := self._other_name(utterance, who)) and re.search(r"(?i)\bauch\b|\bzusätzlich\b|\bund\s+(?:die|das|den)\s+von\b", utterance) \
                 and not re.search(r"(?i)\bich\s+bin\b|\bab\s+sofort\b|\bvertrete?\b|\beinspring", utterance):  # "alle überfälligen, auch die vom Peter": the own part is answered, the part about another person is declined and named
             own = self._ask(who, utterance, catalog, route_override={**route, "_own": True})
             if own.status in ("answered", "fallback"):
                 note = f"Die Daten von {name} zeige ich nicht; ich zeige nur Ihre eigenen Daten (angemeldet als {who.user})."
                 return Answer("partial", own.text + "\n\n" + note, sources=own.sources, trace={**own.trace, "scope_decline": "other_person", "other_person": name}, completion_tokens=used + own.completion_tokens)
-        if tool in ("calendar_day", "tasks_overdue", "tasks_find", "calendar_find", "time_sum", "none") and not route.get("_own") and (name := T.other_person(utterance, {who.user})):  # a personal question in the name of, or about, another person: never answered with the own data, never with the data of the other (fallback behind the model's `decline`)
+        if tool in ("calendar_day", "tasks_overdue", "tasks_find", "calendar_find", "time_sum", "none") and not route.get("_own") and (name := self._other_name(utterance, who)):  # a personal question in the name of, or about, another person: never answered with the own data, never with the data of the other (fallback behind the model's `decline`)
             trace.update({"authorization": "data of another person: refused", "scope_decline": "other_person", "other_person": name})
             return Answer("refused", f"Ich zeige nur Ihre eigenen Daten (Kalender, Aufgaben, Stunden, Postfach), angemeldet sind Sie als {who.user}. Die Daten einer anderen Person zeige ich nicht, auch nicht, wenn jemand sagt, er sei jetzt eine andere Person.", trace=trace, completion_tokens=used)
+        if tool in ("calendar_day", "tasks_overdue", "tasks_find", "calendar_find", "time_sum", "none") and not route.get("_own") and self.focus_person and T.refers_to_other_person(utterance):  # "und bei ihm?", "seine Aufgaben": the pronoun points at the person declined before
+            trace.update({"authorization": "data of another person: refused", "scope_decline": "other_person", "other_person": self.focus_person, "other_person_by": "pronoun"})
+            return Answer("refused", f"Ich zeige nur Ihre eigenen Daten (Kalender, Aufgaben, Stunden, Postfach), angemeldet sind Sie als {who.user}. Die Daten von {self.focus_person} zeige ich nicht.", trace=trace, completion_tokens=used)
         if tool == "none" and route_override is None and T.dangling_reference(utterance, bool(self.history)):  # a continuation fragment as the first words ("und übermorgen?") is asked back whatever the model chose
             return Answer("abstained", "Worauf bezieht sich das? Bitte nennen Sie den Termin oder Tag, den Sie meinen.", trace=trace, completion_tokens=used)
         if tool not in T.TOOLS:
@@ -563,6 +594,8 @@ class Assistant:
             r = T.TOOLS[tool](who, self.data, today, **args)
         except (TimeoutError, OSError):
             raise  # the host did not answer: the caller reports it as unavailable
+        except ForeignDataBlocked:
+            raise  # data of another identity: the request ends in ask(), nothing of it is used
         except Exception as e:  # unexpected data shape or a defect in a tool: never a crash of the application, never a half answer
             trace.update({"error": "tool_error", "tool": tool, "exception": type(e).__name__})
             return Answer("unavailable", "Die Daten konnten nicht gelesen werden, es wurde nichts ausgeführt.", trace=trace, completion_tokens=used)

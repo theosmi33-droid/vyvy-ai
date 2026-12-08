@@ -618,6 +618,26 @@ def other_person(utterance: str, own_names: set[str]) -> str | None:
     return None
 
 
+_FOLLOW_OTHER = re.compile(r"(?i:^\s*(?:und|dann|auch|aber|ach)\b)[^?.!]*?\b(?i:bei|von|für)\s+(?:(?i:herrn?|frau)\s+)?([A-ZÄÖÜ][a-zäöüß]{2,})")
+
+
+def other_person_followup(utterance: str, own_names: set[str]) -> str | None:
+    """A short continuation that names another person without a calendar word ("und wie sieht es bei Peter aus?"). Only used after a personal question; on its own such a sentence names an object, not a person."""
+    m = _FOLLOW_OTHER.search(utterance)
+    if m and m.group(1).lower() not in {n.lower() for n in own_names} and m.group(1).lower() not in _NOT_A_NAME:
+        return m.group(1)
+    return None
+
+
+_PRONOUN_OTHER = re.compile(r"(?i)\b(?:bei|von|für|mit)\s+(?:ihm|ihr)\b|\b(?:sein|seine|seinen|seiner|seinem|ihre|ihren|ihrer|ihrem)\s+(?:\w+\s+)?(?:Termine?|Aufgaben?|Stunden|Kalender|Mails?|E-Mails?|Postfach|Zeiten)\b|\b(?:hat|macht|ist|hätte|hat\s+denn)\s+(?:er|sie)\b")
+_OWN_CUE = re.compile(r"(?i)\b(?:mein\w*|bei\s+mir|ich|unser\w*)\b")  # "zeig mir seine Aufgaben": the "mir" is the one who asks, not an own cue
+
+
+def refers_to_other_person(utterance: str) -> bool:
+    """A pronoun that points at the person talked about before ("und bei ihm?", "seine Aufgaben", "was hat er offen"), with no own cue in the same sentence."""
+    return bool(_PRONOUN_OTHER.search(utterance)) and not _OWN_CUE.search(utterance)
+
+
 FAST_PATHS = {  # not fallbacks: a path IN FRONT of the model for requests whose tool is certain, so that no model call is needed (speed); every engine check after the route still applies
     "fast_route": "Büroanfragen mit eindeutigem Werkzeug (Termine eines Tages, überfällige Aufgaben, Stunden eines Zeitraums); alles andere geht an das Modell",
 }

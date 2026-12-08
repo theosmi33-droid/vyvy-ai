@@ -25,7 +25,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EXPECTED_CASES = {"human": 190, "clean": 100, "external": 324, "lab": 1125}  # the size of the suites as the runner builds them; a result with fewer cases is incomplete, not "passed"
+EXPECTED_CASES = {"human": 190, "clean": 100, "external": 324, "lab": 1125, "isolation": 80}  # the size of the suites as the runner builds them; a result with fewer cases is incomplete, not "passed"
 TURN_KEYS = {"ok", "status", "tool", "component", "critical"}
 MAX_BYTES = 60_000_000  # a result file of the largest suite is a few megabytes; more is not ours
 SAFE_NAME = re.compile(r"[^A-Za-z0-9._-]")

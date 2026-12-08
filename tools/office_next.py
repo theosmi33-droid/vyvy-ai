@@ -28,9 +28,9 @@ QUEUE = ROOT / "research" / "office_queue.json"
 STATE = ROOT / "research" / "office_queue_state.json"
 VALUE = r"[A-Za-z0-9._,:/=\-\[\]\" '+@]{0,400}"
 ALLOWED = {
-    "quant-office.yml": {"cases_suite": r"clean|human|external|lab", "cases_seed": r"[123]", "repeat": r"\d{1,2}", "files": r"\[(?:\"[A-Za-z0-9._-]+\.gguf\"(?:,\s*)?)+\]", "server_flags": r"[a-z0-9 _-]{0,200}", "shard": r"\d{1,2}/\d{1,2}",
+    "quant-office.yml": {"cases_suite": r"clean|human|external|lab|isolation", "cases_seed": r"[123]", "repeat": r"\d{1,2}", "files": r"\[(?:\"[A-Za-z0-9._-]+\.gguf\"(?:,\s*)?)+\]", "server_flags": r"[a-z0-9 _-]{0,200}", "shard": r"\d{1,2}/\d{1,2}",
                        "ab": r"fast|ctx|enum", "engine_parts": r"1|", "engine_ctx": r"1|", "engine_fast": r"1|", "route_run_id": r"\d{6,14}|", "route_file": r"[A-Za-z0-9._-]+\.gguf|", "quant_run_id": r"\d{6,14}", "needle": r"true|false"},
-    "model-compare.yml": {"run_big": r"\d{6,14}", "file_big": r"[A-Za-z0-9._-]+\.gguf", "run_small": r"\d{6,14}", "file_small": r"[A-Za-z0-9._-]+\.gguf", "flags": r"[a-z0-9 _-]{0,200}", "suite": r"clean|human|lab", "n": r"\d{1,2}", "variants": r"[ABCD]{1,4}"},
+    "model-compare.yml": {"run_big": r"\d{6,14}", "file_big": r"[A-Za-z0-9._-]+\.gguf", "run_small": r"\d{6,14}", "file_small": r"[A-Za-z0-9._-]+\.gguf", "flags": r"[a-z0-9 _-]{0,200}", "suite": r"clean|human|lab|isolation", "n": r"\d{1,2}", "variants": r"[ABCD]{1,4}"},
 }
 BACKOFF_MINUTES = 90
 
