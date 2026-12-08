@@ -220,6 +220,23 @@
    "note": "wie oben, Edge-Klasse"
   },
   {
+   "id": "p003-fast-ab-human-q6k",
+   "workflow": "quant-office.yml",
+   "inputs": {
+    "cases_suite": "human",
+    "cases_seed": "1",
+    "repeat": "1",
+    "ab": "fast",
+    "shard": "0/3",
+    "files": "[\"qwen3.5-4b-Q6_K-imatrix-de.gguf\"]",
+    "server_flags": "-ub 32"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 1,
+   "note": "P0-003 neue Hypothese: die Werkzeugwahl des Modells ist bei Tageslisten fast die ganze Zeit (2,3-3,6 s je Zug, Lauf 48056771969); Schnellweg ohne Modellaufruf spart sie. Früher nur nach Qualität bewertet, jetzt nach Sekunden je Zug und Familie (Telemetrie) bei gleicher Qualität, gleiche VM (A, B, A2)"
+  },
+  {
    "id": "p004-lab-q6k-00of16",
    "workflow": "quant-office.yml",
    "inputs": {
