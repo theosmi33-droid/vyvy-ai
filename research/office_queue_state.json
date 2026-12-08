@@ -94,8 +94,10 @@
    "claimed_at": "2026-12-08T14:47:05Z",
    "commit": "fbb5308ed7f9435ea1faf7333a320b489f66f35a",
    "config_id": "6aec8fc9858f",
-   "run_id": null,
-   "status": "claimed",
+   "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt c260a62d08",
+   "run_commit": "c260a62d08c7947e5aff5d7f3d71b91bc221cc47",
+   "run_id": 48085563761,
+   "status": "running",
    "workflow": "quant-office.yml"
   },
   "p001b-isolation-q6k": {
@@ -104,8 +106,11 @@
    "claimed_at": "2026-12-08T14:47:05Z",
    "commit": "fbb5308ed7f9435ea1faf7333a320b489f66f35a",
    "config_id": "e8582cdcf57f",
-   "run_id": null,
-   "status": "claimed",
+   "finished_at": "2026-12-08T15:13:57Z",
+   "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt c260a62d08",
+   "run_commit": "c260a62d08c7947e5aff5d7f3d71b91bc221cc47",
+   "run_id": 48085550932,
+   "status": "done",
    "workflow": "quant-office.yml"
   },
   "p003-datafirst-ab-clean-q6k": {
@@ -262,8 +267,13 @@
    "workflow": "quant-office.yml"
   },
   "p005-dach-edge": {
-   "attempts": 0,
-   "status": "pending",
+   "attempts": 1,
+   "claim_id": "p005-dach-edge.1.f44fe94d",
+   "claimed_at": "2026-12-08T15:16:27Z",
+   "commit": "1a888ed155e7c6fb8e16ec2249399f225a1b9149",
+   "config_id": "90d0d6ae3d81",
+   "run_id": null,
+   "status": "claimed",
    "workflow": "quant-office.yml"
   },
   "p005-dach-q6k": {
@@ -272,16 +282,28 @@
    "claimed_at": "2026-12-08T14:47:05Z",
    "commit": "fbb5308ed7f9435ea1faf7333a320b489f66f35a",
    "config_id": "639dafa90bec",
+   "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt c260a62d08",
+   "run_commit": "c260a62d08c7947e5aff5d7f3d71b91bc221cc47",
+   "run_id": 48085577794,
+   "status": "running",
+   "workflow": "quant-office.yml"
+  },
+  "p006-datafirst-ab-dach-q6k": {
+   "attempts": 1,
+   "claim_id": "p006-datafirst-ab-dach-q6k.1.34559b4f",
+   "claimed_at": "2026-12-08T15:16:27Z",
+   "commit": "1a888ed155e7c6fb8e16ec2249399f225a1b9149",
+   "config_id": "83f91fda8a35",
    "run_id": null,
    "status": "claimed",
    "workflow": "quant-office.yml"
   },
-  "p006-datafirst-ab-dach-q6k": {
+  "p006-mailtrim-ab-dach-q6k": {
    "attempts": 0,
    "status": "pending",
    "workflow": "quant-office.yml"
   },
-  "p006-mailtrim-ab-dach-q6k": {
+  "p007-fast-ab-isolation-q6k": {
    "attempts": 0,
    "status": "pending",
    "workflow": "quant-office.yml"
@@ -353,5 +375,5 @@
   }
  },
  "schema": 1,
- "updated_at": "2026-12-08T14:47:05Z"
+ "updated_at": "2026-12-08T15:16:27Z"
 }
