@@ -193,6 +193,9 @@ class Assistant:
             strict = "" if attempt == 0 else " Beim ersten Versuch standen Angaben im Text, die nicht in der Quelle vorkommen. Schreibe jetzt nur Angaben, die wörtlich in der Quelle stehen."
             out = self._complete([{"role": "system", "content": WRITE_PROMPT + strict}, {"role": "user", "content": f"{task}\nAnfrage der Person: {utterance}\n<daten>\n{shown}\n</daten>"}], max_tokens=350)
             used += out.completion_tokens or 0
+            if getattr(out, "finish_reason", "stop") == "length":  # the writer was cut (token limit or end of the context): a half text is never shown as an answer; second attempt, then the source itself
+                last = {"ok": False, "truncated": True}
+                continue
             with self._rec.span("check"):
                 last = V.unsupported(out.text, r.allowed_text)
             if removed and any(f.lower() in out.text.lower() for f in forbidden):  # the answer repeats an address or account that only the removed instruction contained
