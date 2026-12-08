@@ -25,7 +25,7 @@ def test_the_runner_reports_passed_and_failed_per_dimension_and_never_runs_a_who
         return SimpleNamespace(returncode=1 if "tests/test_vyvy_dialogs.py" in files else 0, stdout="2 failed, 40 passed in 1.2s" if "tests/test_vyvy_dialogs.py" in files else "55 passed in 1s")
 
     res = rm.run_matrix(runner=runner)
-    assert res["Gesprächskorrekturen"] == {"ok": False, "passed": 40, "failed": 2, "files": 3} and res["Datumsverständnis"]["ok"] and len(res) == 8
+    assert res["Gesprächskorrekturen"] == {"ok": False, "passed": 40, "failed": 2, "files": len(rm.MATRIX["Gesprächskorrekturen"])} and res["Datumsverständnis"]["ok"] and len(res) == 8
     assert all(len(f) <= 10 and all(x.startswith("tests/") for x in f) for f in seen)  # named files only
     assert list(rm.run_matrix(only="Zweckprüfung", runner=runner)) == ["Zweckprüfung"]
 
