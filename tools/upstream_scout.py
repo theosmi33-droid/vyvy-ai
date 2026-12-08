@@ -312,8 +312,8 @@ def backfill(sources: dict, state: dict, gh, *, max_requests: int = 400, reserve
             s.clear()
             s.update({"mode": "cursor", "after": None, "next_page": 1, "done": False, "seen": 0, "kept": 0, "oldest": None, "newest": None, "total": None, "errors": [], "index": 1})
         if s.get("index") != 1:  # the first import kept only what its rules called relevant: read once more from the start so that EVERY item gets its metadata row (ids already in the history are not stored twice)
-            s.update({"after": None, "next_page": 1, "done": False, "seen": 0, "kept": 0, "oldest": None, "newest": None, "errors": [], "index": 1})
-        if s["total"] is None:
+            s.update({"after": None, "next_page": 1, "done": False, "seen": 0, "kept": 0, "oldest": None, "newest": None, "errors": [], "index": 1, "total": None})  # the total is probed again: an earlier version stored wrong sums (1)
+        if s["total"] is None or s["total"] < max(s["seen"], 2):  # a sum below what was already read is wrong: probe again
             if not budget_left():
                 return report
             counts = 0
@@ -496,7 +496,7 @@ def coverage_markdown(cov: dict) -> str:
     for r in cov["repos"]:
         per = f"{(r['period'][0] or '-')[:10]} bis {(r['period'][1] or '-')[:10]}" if r["period"][0] else "-"
         err = "; ".join(filter(None, [str(r["not_captured"] or ""), *r["errors"][:2]]))
-        out.append(f"| {r['repo']} | {r['license']} | {r['total_issues_and_prs'] if r['total_issues_and_prs'] is not None else '?'} | {r['seen']} | {r['kept_relevant']} | {per} | {'ja' if r['done'] else 'nein'} | {r['releases_seen']}{'' if r['releases_done'] else '+'} | {r['advisories_seen']} ({r['advisories_status'] or '-'}) | {r['kb_references']} | {err} |")
+        out.append(f"| {r['repo']} | {r['license']} | {r['total_issues_and_prs'] if r['total_issues_and_prs'] is not None else '?'} | {r['seen']} | {r['kept_relevant']} | {per} | {('ja, Summe belegt' if r['total_issues_and_prs'] and r['seen'] >= r['total_issues_and_prs'] else 'ja, Summe unbelegt') if r['done'] else 'nein'} | {r['releases_seen']}{'' if r['releases_done'] else '+'} | {r['advisories_seen']} ({r['advisories_status'] or '-'}) | {r['kb_references']} | {err} |")
     return "\n".join(out) + "\n"
 
 

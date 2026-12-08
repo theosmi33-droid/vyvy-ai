@@ -152,3 +152,16 @@ def test_the_selection_applies_the_current_rule_to_the_index_with_three_tiers(tm
     (idx / "o__r.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
     assert us.select(idx, SOURCES) == {"o/r": {"indexed": 5, "strong": 2, "weak": 2, "other": 1}}
     assert us.tier({"title": "Support for new quantization", "labels": []}) == "weak" and us.tier({"title": "hello", "labels": []}) == "other"
+
+
+def test_a_wrong_stored_total_is_probed_again_and_a_finished_read_is_only_proven_against_a_correct_total(tmp_path):
+    state, gh = {}, Fake(250)
+    us.backfill(SOURCES, state, gh, max_requests=50, store=tmp_path)
+    state["history"]["o/r"]["issues"].update({"total": 1, "done": False, "seen": 0, "next_page": 1, "after": None})  # the state of an earlier version: wrong sum, read again
+    us.backfill(SOURCES, state, Fake(250), max_requests=50, store=tmp_path)
+    s = state["history"]["o/r"]["issues"]
+    assert s["total"] == 250 and s["seen"] == 250 and s["done"]
+    md = us.coverage_markdown(us.coverage(SOURCES, state))
+    assert "ja, Summe belegt" in md
+    state["history"]["o/r"]["issues"]["total"] = 9999
+    assert "ja, Summe unbelegt" in us.coverage_markdown(us.coverage(SOURCES, state))
