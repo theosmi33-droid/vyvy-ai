@@ -37,10 +37,10 @@
   {
    "number": 3,
    "title": "Adapter rejected: Bench LoRA (run 42417127972)",
-   "state": "offen",
+   "state": "geschlossen",
    "created": "2026-11-07",
-   "closed": "",
-   "comments": 0,
+   "closed": "2026-12-08",
+   "comments": 1,
    "class": "adapter_rejected",
    "owner": "Research Controller",
    "priority": "P3",
@@ -71,16 +71,16 @@
   {
    "number": 5,
    "title": "Watch does not report adapters rejected by Bench LoRA runs the pipeline starts itself",
-   "state": "offen",
+   "state": "geschlossen",
    "created": "2026-11-09",
-   "closed": "",
-   "comments": 0,
+   "closed": "2026-12-08",
+   "comments": 1,
    "class": "pipeline_defect",
    "owner": "Research Controller",
    "priority": "P2",
    "reproduction": "Wächter (watch.yml) gegen einen von der Pipeline selbst gestarteten Bench-LoRA-Lauf",
    "acceptance": "Der Wächter meldet auch Ablehnungen der selbst gestarteten Läufe",
-   "evidence": "veraltet",
+   "evidence": "ungeprüft",
    "flags": [],
    "kb_classes": [],
    "duplicate_of": null
@@ -105,10 +105,10 @@
   {
    "number": 7,
    "title": "Adapter rejected: Bench LoRA (run 42656200936)",
-   "state": "offen",
+   "state": "geschlossen",
    "created": "2026-11-09",
-   "closed": "",
-   "comments": 0,
+   "closed": "2026-12-08",
+   "comments": 1,
    "class": "adapter_rejected",
    "owner": "Research Controller",
    "priority": "P3",
@@ -117,21 +117,21 @@
    "evidence": "veraltet",
    "flags": [],
    "kb_classes": [],
-   "duplicate_of": 3
+   "duplicate_of": null
   },
   {
    "number": 8,
    "title": "Holdout rotation due (blind v2 used for 8 decisions)",
-   "state": "offen",
+   "state": "geschlossen",
    "created": "2026-11-11",
-   "closed": "",
-   "comments": 0,
+   "closed": "2026-12-08",
+   "comments": 1,
    "class": "process_alert",
    "owner": "Release Gates",
    "priority": "P3",
    "reproduction": "Hinweis des Wächters im Ticket",
    "acceptance": "Rotation entschieden oder Prüfung bestanden",
-   "evidence": "veraltet",
+   "evidence": "automatisch",
    "flags": [],
    "kb_classes": [],
    "duplicate_of": null
@@ -139,10 +139,10 @@
   {
    "number": 9,
    "title": "Adapter rejected: Bench LoRA (run 43046797991)",
-   "state": "offen",
+   "state": "geschlossen",
    "created": "2026-11-11",
-   "closed": "",
-   "comments": 0,
+   "closed": "2026-12-08",
+   "comments": 1,
    "class": "adapter_rejected",
    "owner": "Research Controller",
    "priority": "P3",
@@ -151,7 +151,7 @@
    "evidence": "veraltet",
    "flags": [],
    "kb_classes": [],
-   "duplicate_of": 3
+   "duplicate_of": null
   },
   {
    "number": 10,
@@ -207,10 +207,10 @@
   {
    "number": 13,
    "title": "Adapter rejected: Bench LoRA (run 44775941499)",
-   "state": "offen",
+   "state": "geschlossen",
    "created": "2026-11-20",
-   "closed": "",
-   "comments": 0,
+   "closed": "2026-12-08",
+   "comments": 1,
    "class": "adapter_rejected",
    "owner": "Research Controller",
    "priority": "P3",
@@ -219,15 +219,15 @@
    "evidence": "veraltet",
    "flags": [],
    "kb_classes": [],
-   "duplicate_of": 3
+   "duplicate_of": null
   },
   {
    "number": 14,
    "title": "Adapter rejected: Bench LoRA (run 44867036984)",
-   "state": "offen",
+   "state": "geschlossen",
    "created": "2026-11-21",
-   "closed": "",
-   "comments": 0,
+   "closed": "2026-12-08",
+   "comments": 1,
    "class": "adapter_rejected",
    "owner": "Research Controller",
    "priority": "P3",
@@ -236,15 +236,15 @@
    "evidence": "veraltet",
    "flags": [],
    "kb_classes": [],
-   "duplicate_of": 3
+   "duplicate_of": null
   },
   {
    "number": 15,
    "title": "Remeasure rejected: vyvy-1.5b-d1e100e8d (run 44883560320)",
-   "state": "offen",
+   "state": "geschlossen",
    "created": "2026-11-21",
-   "closed": "",
-   "comments": 0,
+   "closed": "2026-12-08",
+   "comments": 1,
    "class": "adapter_rejected",
    "owner": "Research Controller",
    "priority": "P3",
@@ -275,16 +275,16 @@
   {
    "number": 17,
    "title": "Colab training failed: colab/1.5b vyvy-1.5b-dcde29963",
-   "state": "offen",
+   "state": "geschlossen",
    "created": "2026-11-21",
-   "closed": "",
-   "comments": 1,
+   "closed": "2026-12-08",
+   "comments": 2,
    "class": "training_alert",
    "owner": "Research Controller",
    "priority": "P3",
    "reproduction": "Lauf-Adresse im Ticket; Training der früheren Adapterlinie (Qwen2.5)",
    "acceptance": "Lauf grün oder Linie per Nutzerentscheid beendet",
-   "evidence": "veraltet",
+   "evidence": "ungeprüft",
    "flags": [],
    "kb_classes": [],
    "duplicate_of": null
@@ -547,10 +547,10 @@
   {
    "number": 33,
    "title": "Adapter rejected: Bench LoRA (run 47282437032)",
-   "state": "offen",
+   "state": "geschlossen",
    "created": "2026-12-04",
-   "closed": "",
-   "comments": 0,
+   "closed": "2026-12-08",
+   "comments": 1,
    "class": "adapter_rejected",
    "owner": "Research Controller",
    "priority": "P3",
@@ -559,7 +559,7 @@
    "evidence": "veraltet",
    "flags": [],
    "kb_classes": [],
-   "duplicate_of": 3
+   "duplicate_of": null
   },
   {
    "number": 34,
@@ -581,10 +581,10 @@
   {
    "number": 35,
    "title": "Adapter rejected: Bench LoRA (run 47450475031)",
-   "state": "offen",
+   "state": "geschlossen",
    "created": "2026-12-05",
-   "closed": "",
-   "comments": 0,
+   "closed": "2026-12-08",
+   "comments": 1,
    "class": "adapter_rejected",
    "owner": "Research Controller",
    "priority": "P3",
@@ -593,21 +593,21 @@
    "evidence": "veraltet",
    "flags": [],
    "kb_classes": [],
-   "duplicate_of": 3
+   "duplicate_of": null
   },
   {
    "number": 36,
    "title": "Kaggle training failed: theosmi/vyvy-train-qwen2-5-7b-instruct vyvy-7b-d0649f228",
-   "state": "offen",
+   "state": "geschlossen",
    "created": "2026-12-05",
-   "closed": "",
+   "closed": "2026-12-08",
    "comments": 100,
    "class": "training_alert",
    "owner": "Research Controller",
    "priority": "P3",
    "reproduction": "Lauf-Adresse im Ticket; Training der früheren Adapterlinie (Qwen2.5)",
    "acceptance": "Lauf grün oder Linie per Nutzerentscheid beendet",
-   "evidence": "veraltet",
+   "evidence": "ungeprüft",
    "flags": [],
    "kb_classes": [],
    "duplicate_of": null
@@ -615,16 +615,16 @@
   {
    "number": 37,
    "title": "Loop health: base_stuck",
-   "state": "offen",
+   "state": "geschlossen",
    "created": "2026-12-07",
-   "closed": "",
-   "comments": 0,
+   "closed": "2026-12-08",
+   "comments": 1,
    "class": "loop_health",
    "owner": "Research Controller",
    "priority": "P3",
    "reproduction": "tools/loop_health.py gegen data/loop_state.json",
    "acceptance": "Prüfung besteht wieder (Wächter schließt selbst)",
-   "evidence": "veraltet",
+   "evidence": "automatisch",
    "flags": [],
    "kb_classes": [],
    "duplicate_of": null
@@ -707,34 +707,34 @@
  "pull_requests": [],
  "summary": {
   "issues": 41,
-  "open": 17,
-  "closed": 24,
+  "open": 4,
+  "closed": 37,
   "pull_requests": 0,
-  "open_duplicates": 6,
+  "open_duplicates": 0,
   "by_class": {
    "training_alert": {
-    "offen": 2,
-    "geschlossen": 10
+    "offen": 0,
+    "geschlossen": 12
    },
    "adapter_rejected": {
-    "offen": 8,
-    "geschlossen": 1
+    "offen": 0,
+    "geschlossen": 9
    },
    "process_alert": {
-    "offen": 1,
-    "geschlossen": 1
+    "offen": 0,
+    "geschlossen": 2
    },
    "pipeline_defect": {
-    "offen": 1,
-    "geschlossen": 0
+    "offen": 0,
+    "geschlossen": 1
    },
    "weekly_report": {
     "offen": 4,
     "geschlossen": 0
    },
    "loop_health": {
-    "offen": 1,
-    "geschlossen": 9
+    "offen": 0,
+    "geschlossen": 10
    },
    "upstream": {
     "offen": 0,
@@ -742,23 +742,26 @@
    }
   },
   "evidence": {
-   "automatisch": 10,
+   "automatisch": 12,
    "informativ": 4,
    "nachgewiesen": 3,
-   "ungeprüft": 10,
-   "veraltet": 14
+   "ungeprüft": 13,
+   "veraltet": 9
   },
   "closed_without_evidence": [
    1,
    2,
+   5,
    6,
    11,
+   17,
    18,
    19,
    20,
    21,
    32,
-   34
+   34,
+   36
   ],
   "security": [
    39
