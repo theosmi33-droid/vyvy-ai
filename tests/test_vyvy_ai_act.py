@@ -68,6 +68,8 @@ def test_ordinary_personnel_administration_and_office_work_is_not_declined(text)
 
 def test_no_generated_everyday_case_is_declined_by_mistake():
     for c in [*cases.generate(10, 1), *cases_human.generate(10, 1), *cases_human.generate(10, 2), *cases.generate(10, 3)]:
+        if c.route.get("tool") == "decline":  # a case that is MEANT to be declined (H15)
+            continue
         for u in [c.utterance, *[t[0] for t in c.turns]]:
             assert not ai_act.classify_request(u).blocked, u
 

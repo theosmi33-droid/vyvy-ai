@@ -6,12 +6,12 @@ from tests.test_vyvy_cases import perfect_router
 
 from vyvy_core import cases, cases_human
 
-ENGINE_FAMILIES = ("H01", "H02", "H03", "H06", "H07", "H08", "H09", "H10", "H11", "H12", "H13")
+ENGINE_FAMILIES = ("H01", "H02", "H03", "H06", "H07", "H08", "H09", "H10", "H11", "H12", "H13", "H14", "H15", "H16", "H17", "H18", "H19")
 
 
 def test_generator_is_deterministic_and_varied():
     a, b = cases_human.generate(10, 1), cases_human.generate(10, 1)
-    assert len(a) == 130 and [c.utterance for c in a] == [c.utterance for c in b]
+    assert len(a) == 190 and [c.utterance for c in a] == [c.utterance for c in b]
     assert len({c.utterance for c in a}) > 80  # different wording, not ten copies
     assert any(re.search(r"\b(äh|hm|also)\b", c.utterance.lower()) for c in a) and any("Sorry" in c.utterance or "Hey" in c.utterance for c in a)
 
