@@ -124,3 +124,14 @@ def test_interjections_before_a_correction_are_not_the_cue():
     a.ask(ANNA, "Termine am Dienstag?", {})
     ans = a.ask(ANNA, "Du, Ach, doch lieber Freitag.", {})
     assert ans.status == "answered" and "Freitag" in ans.text and ans.trace.get("followup_of") == "calendar_day"
+
+
+def test_a_task_note_answered_with_json_in_a_fence_or_a_sentence_is_still_read_and_other_text_is_traced():
+    from vyvy_core.router import _loads_lenient
+
+    assert _loads_lenient('```json\n{"title": "Angebot", "due": "mittwoch", "person": "Becker"}\n```')["title"] == "Angebot"
+    assert _loads_lenient('Hier ist das Ergebnis: {"title": "Bericht", "due": null, "person": null} Viel Erfolg.')["title"] == "Bericht"
+    import pytest
+
+    with pytest.raises(json.JSONDecodeError):
+        _loads_lenient("Ich weiß nicht.")

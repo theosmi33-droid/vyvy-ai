@@ -128,6 +128,17 @@ def _sender(title: str) -> str:
     return m.group(1).strip().lower() if m else ""
 
 
+def _loads_lenient(text: str) -> dict:
+    """The JSON object of an answer that wraps it in a code fence or a sentence: the first complete object. A text without one stays a decoding error (the caller abstains)."""
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        m = re.search(r"\{.*\}", text or "", re.S)
+        if not m:
+            raise
+        return json.loads(m.group(0))
+
+
 class Assistant:
     def __init__(self, chat: Chat, data: PartnerData, policy: Policy, ledger: Ledger | None = None, today: Callable[[], dt.date] = T.local_today,
                  executor: Callable[[Identity, dict], dict] | None = None, probe: Callable[[Identity, dict], dict | None] | None = None, route_chat: Chat | None = None,
@@ -708,8 +719,9 @@ class Assistant:
                                       {"role": "user", "content": note}], schema=NOTE_SCHEMA, max_tokens=120, fast=True, role="extract")
             used += out.completion_tokens or 0
             try:
-                args["fields"] = json.loads(out.text)
+                args["fields"] = _loads_lenient(out.text)
             except json.JSONDecodeError:
+                trace["extract_raw"] = out.text[:200]  # what the model answered instead of the JSON (a new model's habit shows here first)
                 return Answer("abstained", "Aus der Notiz kann ich keine Aufgabe sicher ableiten.", trace=trace, completion_tokens=used)
             args["text"] = note
         try:
