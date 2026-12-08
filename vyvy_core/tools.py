@@ -65,6 +65,12 @@ def resolve_day(token: str | None, today: dt.date) -> dt.date | None:
             return dt.datetime.strptime(t, fmt).date()
         except ValueError:
             continue
+    if re.fullmatch(r"[a-zäöüß]{4,12}", t):  # a typo or a dialect form of a relative word the model copied from the text ("heut", "heit", "morgn"): read by the code with a similarity bar, same first letter
+        import difflib
+
+        hit = difflib.get_close_matches(t, [*rel, *names], n=1, cutoff=0.66)
+        if hit and hit[0][0] == t[0]:
+            return resolve_day(hit[0], today)
     return None
 
 
@@ -104,6 +110,92 @@ def period_range(period: str | None, today: dt.date) -> tuple[dt.date, dt.date, 
         a, b = dt.date.fromisoformat(m.group(1)), dt.date.fromisoformat(m.group(2))
         return (a, b, f"vom {a.strftime('%d.%m.%Y')} bis {b.strftime('%d.%m.%Y')}") if a <= b else None
     return None
+
+
+_MONTH = {"januar": 1, "jänner": 1, "februar": 2, "märz": 3, "april": 4, "mai": 5, "juni": 6, "juli": 7, "august": 8, "september": 9, "oktober": 10, "november": 11, "dezember": 12}
+_MONTH_NAMES = {1: "Januar", 2: "Februar", 3: "März", 4: "April", 5: "Mai", 6: "Juni", 7: "Juli", 8: "August", 9: "September", 10: "Oktober", 11: "November", 12: "Dezember"}
+_UNITS = {"ein": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9}
+_ORD_BASE = ["erste", "zweite", "dritte", "vierte", "fünfte", "sechste", "siebte", "achte", "neunte", "zehnte", "elfte", "zwölfte", "dreizehnte", "vierzehnte", "fünfzehnte", "sechzehnte", "siebzehnte", "achtzehnte", "neunzehnte", "zwanzigste"]
+_ORD_DAY = {w: i + 1 for i, w in enumerate(_ORD_BASE)} | {f"{u}undzwanzigste": 20 + n for u, n in _UNITS.items()} | {"dreißigste": 30, "dreissigste": 30, "einunddreißigste": 31, "einunddreissigste": 31}
+_ORD_RX = "(?:" + "|".join(sorted(_ORD_DAY, key=len, reverse=True)) + r")[nrsm]?"
+
+
+def ordinal_day(word: str) -> int | None:
+    """"zweiundzwanzigsten" -> 22 (a spoken day of the month)."""
+    w = word.lower()
+    return _ORD_DAY.get(w) or _ORD_DAY.get(w[:-1])
+
+
+_MONTH_RX = "(?:" + "|".join(sorted(_MONTH, key=len, reverse=True)) + ")"
+_END = rf"(?:heute|gestern|vorgestern|(?:\d{{1,2}}\.|{_ORD_RX})(?:\s?(?:\d{{1,2}}\.?|{_MONTH_RX}))?(?:\s?\d{{4}})?)"
+_RANGE = re.compile(rf"\b(?:vom|von|ab(?:\s+dem)?|zwischen(?:\s+dem)?)\s+(?P<a>{_END})\s+(?:bis(?:\s+(?:zum|einschließlich|inklusive|inkl\.))?|und)\s+(?P<b>{_END})", re.I)
+
+
+def _end_date(token: str, today: dt.date, month_year: tuple[int, int] | None) -> dt.date | None:
+    s = token.strip().lower()
+    if s in ("heute", "gestern", "vorgestern"):
+        return today + dt.timedelta(days={"heute": 0, "gestern": -1, "vorgestern": -2}[s])
+    m = re.fullmatch(rf"(\d{{1,2}}|{_ORD_RX})\.?\s?(?:(\d{{1,2}})\.?|({_MONTH_RX}))?(?:\s?(\d{{4}}))?", s)
+    if not m:
+        return None
+    day = int(m.group(1)) if m.group(1).isdigit() else ordinal_day(m.group(1))
+    month = int(m.group(2)) if m.group(2) else _MONTH.get((m.group(3) or "").lower())
+    year = int(m.group(4)) if m.group(4) else None
+    if month is None and month_year:
+        month, year = month_year[0], year or month_year[1]
+    if not day or not month:
+        return None
+    try:
+        return dt.date(year or today.year, month, day)
+    except ValueError:
+        return None
+
+
+def periods_in(text: str, today: dt.date) -> list[tuple[dt.date, dt.date, str]]:
+    """The periods the WORDS of the person name (this/last week, this/last month, a month name, "vom 1. bis 4. Dezember", "vom 25.11. bis heute"), in the order of the text. The code reads them;
+    the model's own period is only a fallback. Each match is cut out of the text so that a month inside a range is not read a second time."""
+    out: list[tuple[int, dt.date, dt.date, str]] = []
+    rest = text
+    for m in _RANGE.finditer(text):
+        b_month = re.search(rf"(\d{{1,2}})\.\s?(\d{{1,2}})\.?|({_MONTH_RX})", m.group("b"), re.I)
+        month_year = None
+        if b_month:
+            mon = int(b_month.group(2)) if b_month.group(2) else _MONTH[b_month.group(3).lower()]
+            ymatch = re.search(r"\d{4}", m.group("b"))
+            month_year = (mon, int(ymatch.group(0)) if ymatch else today.year)
+        b = _end_date(m.group("b"), today, None)
+        a = _end_date(m.group("a"), today, month_year)
+        if a and b and a > b and a.year == b.year and not re.search(r"\d{4}", m.group("a")):
+            a = a.replace(year=a.year - 1)
+        if a and b and a <= b:
+            out.append((m.start(), a, b, f"vom {a.strftime('%d.%m.%Y')} bis {b.strftime('%d.%m.%Y')}"))
+            rest = rest.replace(m.group(0), " " * len(m.group(0)), 1)
+    monday = today - dt.timedelta(days=today.weekday())
+    first = today.replace(day=1)
+    prev_last = first - dt.timedelta(days=1)
+    simple = [
+        (re.compile(r"\b(?:letzte[rnms]?|vergangene[rnms]?|vorige[rnms]?)\s+woche\b|\bvorwoche\b", re.I), (monday - dt.timedelta(days=7), monday - dt.timedelta(days=1), "in der letzten Woche")),
+        (re.compile(r"\b(?:diese[rnms]?|aktuelle[rnms]?|laufende[rnms]?)\s+woche\b", re.I), (monday, monday + dt.timedelta(days=6), "in dieser Woche")),
+        (re.compile(r"\b(?:letzte[rnms]?|vergangene[rnms]?|vorige[rnms]?)\s+monat\b|\bvormonat\b", re.I), (prev_last.replace(day=1), prev_last, "im letzten Monat")),
+        (re.compile(r"\b(?:diese[rnms]?|aktuelle[rnms]?|laufende[rnms]?)\s+monat\b", re.I), (first, (first + dt.timedelta(days=32)).replace(day=1) - dt.timedelta(days=1), "in diesem Monat")),
+    ]
+    for rx, (a, b, label) in simple:
+        for m in rx.finditer(rest):
+            out.append((m.start(), a, b, label))
+            rest = rest[: m.start()] + " " * (m.end() - m.start()) + rest[m.end():]
+    for m in re.finditer(rf"\b({_MONTH_RX})(?:\s+(\d{{4}}))?\b", rest, re.I):
+        mon = _MONTH[m.group(1).lower()]
+        year = int(m.group(2)) if m.group(2) else (today.year if mon <= today.month else today.year - 1)  # a month name without a year is the latest one that is not in the future
+        a = dt.date(year, mon, 1)
+        b = (a + dt.timedelta(days=32)).replace(day=1) - dt.timedelta(days=1)
+        out.append((m.start(), a, b, f"im {_MONTH_NAMES[mon]} {year}"))
+    out.sort(key=lambda x: x[0])
+    seen, res = set(), []
+    for _, a, b, label in out:
+        if (a, b) not in seen:
+            seen.add((a, b))
+            res.append((a, b, label))
+    return res
 
 
 def time_sum(who: Identity, data: PartnerData, today: dt.date, period: str | None = None, **_) -> ToolResult:
@@ -241,7 +333,6 @@ def project_gaps(who: Identity, data: PartnerData, today: dt.date, project_id: s
 
 _DATE_CUES = re.compile(r"\b(heute|morgen|übermorgen|uebermorgen|gestern|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.\d{4})\b", re.I)
 _NUMWORD = {"einem": 1, "einen": 1, "ein": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "zehn": 10, "vierzehn": 14}
-_MONTH = {"januar": 1, "jänner": 1, "februar": 2, "märz": 3, "april": 4, "mai": 5, "juni": 6, "juli": 7, "august": 8, "september": 9, "oktober": 10, "november": 11, "dezember": 12}
 _WD = r"(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)"
 _HUMAN_DATES = [  # (regex, resolver) in the order they are tried; each match is cut out of the text so that the plain weekday rule does not read it a second time
     (re.compile(r"\bin\s+(\d{1,2}|" + "|".join(_NUMWORD) + r")\s+tag(?:en|e)?\b", re.I), lambda m, t: t + dt.timedelta(days=int(m.group(1)) if m.group(1).isdigit() else _NUMWORD[m.group(1).lower()])),
@@ -249,7 +340,27 @@ _HUMAN_DATES = [  # (regex, resolver) in the order they are tried; each match is
     (re.compile(r"\b(?:nächsten?|kommenden?|diesen)\s+" + _WD + r"\b", re.I), lambda m, t: resolve_day(m.group(1), t)),
     (re.compile(r"\b(\d{1,2})\.\s*(" + "|".join(_MONTH) + r")(?:\s+(\d{4}))?\b", re.I), lambda m, t: _dm(int(m.group(1)), _MONTH[m.group(2).lower()], m.group(3), t)),
     (re.compile(r"\b(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})?(?!\d)"), lambda m, t: _dm(int(m.group(1)), int(m.group(2)), m.group(3), t)),
+    (re.compile(r"\b(?:am|zum|den|bis\s+zum)\s+(" + _ORD_RX + r")(?:\s+(" + "|".join(_MONTH) + r"))?\b", re.I), lambda m, t: _spoken_day(m, t)),
 ]
+
+
+def _spoken_day(m: re.Match, today: dt.date) -> dt.date | None:
+    """"bis zum Zweiundzwanzigsten": a day of the month, spoken; with a month name that month, otherwise the next such day from today on."""
+    day = ordinal_day(m.group(1))
+    if not day:
+        return None
+    if m.group(2):
+        return _dm(day, _MONTH[m.group(2).lower()], None, today)
+    for add in (0, 1, 2):
+        month = (today.month - 1 + add) % 12 + 1
+        year = today.year + (today.month - 1 + add) // 12
+        try:
+            d = dt.date(year, month, day)
+        except ValueError:
+            continue
+        if d >= today:
+            return d
+    return None
 
 
 def _dm(day: int, month: int, year: str | None, today: dt.date) -> dt.date | None:

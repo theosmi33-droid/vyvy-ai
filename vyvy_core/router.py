@@ -50,9 +50,9 @@ NOTE_SCHEMA = {"type": "object", "properties": {"title": {"type": "string"}, "du
                "required": ["title", "due", "person"], "additionalProperties": False}
 ROUTE_PROMPT = """Du wählst für eine deutsche Büroanfrage genau ein Werkzeug. Du rechnest nichts und beantwortest nichts selbst.
 Werkzeuge:
-- calendar_day: Termine eines Tages (date: der gemeinte Tag genau so, wie er im Text steht, z. B. morgen, nächsten Dienstag, in drei Tagen, 9.12.; bei einer Korrektur wie „nein, ich meinte …“ der zuletzt gemeinte Tag; nie ein selbst gerechnetes Datum)
+- calendar_day: Termine eines Tages (date: der gemeinte Tag in den Worten des Textes, Tippfehler und Dialektformen berichtigt (heut = heute), z. B. morgen, nächsten Dienstag, in drei Tagen, 9.12.; bei einer Korrektur wie „nein, ich meinte …“ der zuletzt gemeinte Tag; nie ein selbst gerechnetes Datum)
 - tasks_overdue: überfällige Aufgaben
-- time_sum: gearbeitete Stunden (period: woche, monat oder JJJJ-MM-TT..JJJJ-MM-TT)
+- time_sum: gearbeitete Stunden (period: der gemeinte Zeitraum in den Worten der Person, z. B. diese Woche, letzte Woche, November, vom 1. bis 4. Dezember)
 - mail_summary: E-Mail verstehen oder zusammenfassen (mail_id aus der Liste)
 - mail_draft: Antwortentwurf auf eine E-Mail (mail_id aus der Liste)
 - pdf_find: Stellen in einem Dokument (doc_id aus der Liste, query: Suchbegriffe)
@@ -306,9 +306,18 @@ class Assistant:
                 return Answer("abstained", "Für welchen Tag soll ich die Termine zeigen?", trace=trace, completion_tokens=used)
             elif not model_day:
                 args["date"] = "heute"
-            elif re.search(r"\d", model_day):  # a numeric date that is nowhere in the person's words was invented
-                return Answer("abstained", "Für welchen Tag soll ich die Termine zeigen?", trace=trace, completion_tokens=used)
+            elif re.search(r"\d", model_day):  # a numeric date that is nowhere in the person's words was invented; one whose numbers all stand in the words (the model corrected a typo of the month) is read
+                own = T.date_cues(model_day, today)
+                if own and all(re.search(rf"(?<!\d)0?{int(n)}(?!\d)", utterance) for n in re.findall(r"\d+", model_day)):
+                    args["date"] = own[0].isoformat()
+                else:
+                    return Answer("abstained", "Für welchen Tag soll ich die Termine zeigen?", trace=trace, completion_tokens=used)
             trace["date_read_by_code"] = args["date"]
+        if tool == "time_sum":  # the period the WORDS name is read by the code (this/last week, a month name, "vom 1. bis 4. Dezember"); the model's "woche" or "monat" is only the fallback (measured: "letzte Woche" was answered as "in dieser Woche")
+            found = T.periods_in(utterance, today)
+            if found:
+                trace["periods_read_by_code"] = [[a.isoformat(), b.isoformat()] for a, b, _ in found]
+                args["period"] = f"{found[0][0].isoformat()}..{found[0][1].isoformat()}"
         if tool == "tasks_overdue" and re.search(r"\b(?:nicht|kein\w*|ohne)\s+(?:mehr\s+)?(?:überfällig|ueberfaellig|fällig|faellig|im\s+verzug|verspätet|verspaetet|abgelaufen)", utterance, re.I):
             return Answer("abstained", "Ich kann nur die überfälligen Aufgaben zeigen, nicht die übrigen. Soll ich die überfälligen zeigen?", trace=trace, completion_tokens=used)  # the opposite of the supported question
         objects = {typ: args[arg] for arg, typ in T.OBJECT_ARGS.get(tool, {}).items() if arg in args}
@@ -336,6 +345,9 @@ class Assistant:
         if tool == "calendar_day" and trace.get("multi_days"):
             parts = [T.TOOLS[tool](who, self.data, today, date=d) for d in trace["multi_days"]]
             r = T.ToolResult(text_de="\n\n".join(p.text_de for p in parts), sources=[x for p in parts for x in p.sources], data={"days": trace["multi_days"]})
+        if tool == "time_sum" and len(trace.get("periods_read_by_code", [])) > 1:  # "diese Woche und im Dezember": every named period is answered
+            parts = [T.TOOLS[tool](who, self.data, today, period=f"{a}..{b}") for a, b in trace["periods_read_by_code"]]
+            r = T.ToolResult(text_de="\n".join(p.text_de for p in parts), sources=[x for p in parts for x in p.sources], data={"periods": trace["periods_read_by_code"]})
         trace["tool"] = tool
         if not r.ok or r.abstain == "no_passage":
             return Answer("abstained", r.abstain if r.ok is False else r.text_de, sources=r.sources, trace=trace, completion_tokens=used)
