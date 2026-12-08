@@ -3,15 +3,16 @@
   "compare-professional": {
    "attempts": 1,
    "claimed_at": "2026-12-08T11:06:05Z",
-   "run_id": null,
-   "status": "claimed",
+   "run_id": 48046383576,
+   "status": "running",
    "workflow": "model-compare.yml"
   },
   "enum-ab-lab-q6k": {
    "attempts": 1,
    "claimed_at": "2026-12-08T09:58:46Z",
+   "finished_at": "2026-12-08T11:06:19Z",
    "run_id": 48034913567,
-   "status": "running",
+   "status": "done",
    "workflow": "quant-office.yml"
   },
   "verify-clean-edge-acaffa4": {
@@ -43,8 +44,30 @@
    "run_id": 48036844357,
    "status": "done",
    "workflow": "quant-office.yml"
+  },
+  "verify2-clean-edge": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "verify2-clean-q6k": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "verify2-human-edge": {
+   "attempts": 0,
+   "status": "pending",
+   "workflow": "quant-office.yml"
+  },
+  "verify2-human-q6k": {
+   "attempts": 1,
+   "claimed_at": "2026-12-08T11:09:10Z",
+   "run_id": null,
+   "status": "claimed",
+   "workflow": "quant-office.yml"
   }
  },
  "schema": 1,
- "updated_at": "2026-12-08T11:06:05Z"
+ "updated_at": "2026-12-08T11:09:10Z"
 }
