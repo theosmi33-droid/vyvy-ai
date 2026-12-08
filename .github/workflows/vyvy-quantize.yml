@@ -65,7 +65,9 @@ jobs:
       - name: Validate every input
         run: |
           set -euo pipefail
-          [[ "$ORIGINAL" =~ ^[a-z0-9.-]+$ && "$RECIPES" =~ ^[a-z0-9,.-]+$ && "$CONTROL" =~ ^[A-Za-z0-9._:,-]*$ && "$RUNTIME_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$RUNTIME_COMMIT" =~ ^[0-9a-f]{40}$ && "$CHUNKS" =~ ^[0-9]+$ && "$BUDGET" =~ ^[0-9]+$ && "$KLD_CHUNKS" =~ ^[0-9]+$ && "$TRANSFORMERS_SPEC" =~ ^[A-Za-z0-9.,<>=!~_-]*$ ]] || { echo "unzulässige Eingabe (die Laufzeit braucht einen Commit mit 40 Hexziffern)"; exit 2; }
+          [[ "$ORIGINAL" =~ ^[a-z0-9.-]+$ && "$RECIPES" =~ ^[a-z0-9,.-]+$ && "$CONTROL" =~ ^[A-Za-z0-9._:,-]*$ && "$RUNTIME_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$RUNTIME_COMMIT" =~ ^[0-9a-f]{40}$ && "$CHUNKS" =~ ^[0-9]+$ && "$BUDGET" =~ ^[0-9]+$ && "$KLD_CHUNKS" =~ ^[0-9]+$ ]] || { echo "unzulässige Eingabe (die Laufzeit braucht einen Commit mit 40 Hexziffern)"; exit 2; }
+          spec_re='^[A-Za-z0-9.,<>=!~_-]*$'
+          [[ "$TRANSFORMERS_SPEC" =~ $spec_re ]] || { echo "unzulässiges Zeichen in transformers_spec"; exit 2; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
