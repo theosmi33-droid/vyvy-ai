@@ -49,7 +49,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
           git clone -q https://github.com/ggml-org/llama.cpp /mnt/work/llama
           git -C /mnt/work/llama checkout -q "$COMMIT"
-          cmake -S /mnt/work/llama -B /mnt/work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF 2>&1 | tail -1
+          cmake -S /mnt/work/llama -B /mnt/work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF 2>&1 | tail -1  # the build flags of the operating profile (a native build changed the extraction output in the first run)
           cmake --build /mnt/work/build -j4 --target llama-server 2>&1 | tail -1
           mkdir -p /mnt/work/own
           gh run download 48203573862 -n vyvy-quant-files -D /mnt/work/own --repo "${{ github.repository }}"
@@ -72,7 +72,7 @@ jobs:
         run: |
           set -uo pipefail
           MODEL="$(cat model-id.txt)"
-          nohup /mnt/work/build/bin/llama-server -m /mnt/work/own/q40-ple-q3.gguf -c 4096 -t 2 --jinja --no-warmup -np 1 --host 127.0.0.1 --port 8083 > llama-route.log 2>&1 &
+          nohup /mnt/work/build/bin/llama-server -m /mnt/work/own/q40-ple-q3.gguf -c 4096 -t 4 --jinja --no-warmup -np 1 --host 127.0.0.1 --port 8083 > llama-route.log 2>&1 &
           for i in $(seq 1 120); do curl -fs http://127.0.0.1:8083/health > /dev/null && break; sleep 2; done
           IFS=',' read -ra LIST <<< "$SUITES"
           for s in "${LIST[@]}"; do
