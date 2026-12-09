@@ -165,3 +165,41 @@ def test_active_bytes_counts_the_lookup_table_as_one_row_and_the_budget_names_wh
     two = rows[1]
     assert two["ceiling_tokens_per_s"] == 40.0 and two["expected_tokens_per_s"] == 26.0 and not two["ceiling_reaches_target"] and two["needed_tokens_per_read"] == 1.92  # even 100 % of the bandwidth misses 50 without more than one token per read
     assert "nein" in bb.render(rows, 0.65, 50.0)
+
+
+def test_router_training_data_is_valid_disjoint_between_splits_and_free_of_acceptance_requests():
+    import collections
+
+    from tools.router_train import generate as g
+    from tools.router_train import kaggle_job
+    from vyvy_core import route_schema as RS
+    from vyvy_core.router import tuned_messages
+
+    ex = g.acceptance_utterances()
+    assert len(ex) > 500
+    sets = {split: g.generate(split, 400, 1, ex) for split in ("train", "val", "test")}
+    for split, rows in sets.items():
+        assert len(rows) == 400
+        for s in rows:
+            r = RS.parse_compact(s["target"], s["catalog"])
+            assert r and r["tool"] == s["target"].split("|")[0]  # every target is a line the grammar and the parser accept
+            assert g.normalise(s["utterance"]) not in ex  # no request of the acceptance suites
+    assert {s["group"] for s in sets["train"]} >= {"calendar_day", "mail_summary", "pdf_find", "sheet_sum", "none", "decline_foreign", "task_from_note"}
+    pool = {k: {x for x in g._pool(v, k2)} for k, v in (("s", g.SURNAMES),) for k2 in ("train", "val", "test")}
+    assert not (set(g._pool(g.SURNAMES, "train")) & set(g._pool(g.SURNAMES, "val"))) and not (set(g._pool(g.SURNAMES, "val")) & set(g._pool(g.SURNAMES, "test"))) and not (set(g._pool(g.SURNAMES, "train")) & set(g._pool(g.SURNAMES, "test")))
+    train_tpl = {s["utterance"] for s in sets["train"]}
+    assert len({s["utterance"] for s in sets["test"]} & train_tpl) < 25  # wording of the test split is not the training wording (templates are held out)
+    assert sets["train"] == g.generate("train", 400, 1, ex)  # deterministic
+    m = g.messages(sets["train"][0])
+    assert [x["role"] for x in m] == ["system", "user", "assistant"] and m[:2] == tuned_messages(sets["train"][0]["utterance"], sets["train"][0]["catalog"], sets["train"][0]["earlier"])
+    assert collections.Counter(s["target"].split("|")[0] for s in sets["train"])["decline"] > 20
+    d = kaggle_job
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        kid = d.write(Path(tmp), "vyvyowner", "theosmi33-droid/vyvy-ai", "a" * 40, "LiquidAI/LFM2.5-350M", "b" * 40, "vyvy-router-v1")
+        meta = json.loads((Path(tmp) / "kernel-metadata.json").read_text(encoding="utf-8"))
+        script = (Path(tmp) / "script.py").read_text(encoding="utf-8")
+    assert kid == "vyvyowner/vyvy-router-v1" and meta["enable_gpu"] is True and meta["is_private"] is True and "token" not in script.lower() and "KAGGLE" not in script
+    with pytest.raises(ValueError):
+        d.write(Path("/tmp/x"), "o", "r/r", "zz", "a/b", "b" * 40, "n")

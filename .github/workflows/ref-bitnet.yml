@@ -51,7 +51,7 @@ jobs:
         run: |
           set -uo pipefail
           cd /mnt/work/BitNet
-          for t in 1 2 4; do echo "== threads $t"; python utils/e2e_benchmark.py -m models/BitNet-b1.58-2B-4T/ggml-model-i2_s.gguf -n 128 -p 16 -t "$t" 2>&1 | tail -8; done | tee bench-bitnet.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          for t in 1 2 4; do echo "== threads $t"; python utils/e2e_benchmark.py -m models/BitNet-b1.58-2B-4T/ggml-model-i2_s.gguf -n 128 -p 16 -t "$t" 2>&1 | tail -8 || true; done  # the script exits 1 even on success (its sys.exit sits outside the except block) | tee bench-bitnet.txt | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

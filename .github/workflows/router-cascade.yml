@@ -8,17 +8,25 @@ on:
   workflow_dispatch:
     inputs:
       router_repo:
-        description: "Hugging Face repository of the router GGUF (owner/name)"
+        description: "Hugging Face repository of the router GGUF (owner/name); empty when router_artifact_run is given"
         type: string
-        required: true
+        default: ""
       router_revision:
         description: "Pinned revision of that repository (40 hex digits)"
         type: string
-        required: true
+        default: ""
       router_file:
-        description: "GGUF file name inside the repository"
+        description: "GGUF file name (inside the repository or inside the artifact router-gguf)"
         type: string
         required: true
+      router_artifact_run:
+        description: "Run id of router-train.yml (collect) that holds the artifact router-gguf (digits); empty = Hugging Face"
+        type: string
+        default: ""
+      router_prompt:
+        description: "tuned = the short prompt of a fine-tuned router (VYVY_ROUTER_PROMPT=tuned); empty = the long compact prompt"
+        type: string
+        default: ""
       router_max_mb:
         description: "Upper limit of the download in MB"
         type: string
@@ -46,14 +54,17 @@ jobs:
       ROUTER_REV: ${{ inputs.router_revision }}
       ROUTER_FILE: ${{ inputs.router_file }}
       ROUTER_MAX_MB: ${{ inputs.router_max_mb }}
+      ROUTER_RUN: ${{ inputs.router_artifact_run }}
+      ROUTER_PROMPT: ${{ inputs.router_prompt }}
       SUITES: ${{ inputs.suites }}
       COMMIT: ${{ inputs.runtime_commit }}
       VYVY_COMPACT_ROUTE: "1"
+      VYVY_ROUTER_PROMPT: ${{ inputs.router_prompt }}
     steps:
       - name: Validate the inputs
         run: |
           set -euo pipefail
-          [[ "$ROUTER_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$ROUTER_REV" =~ ^[0-9a-f]{40}$ && "$ROUTER_FILE" =~ ^[A-Za-z0-9._-]+\.gguf$ && "$ROUTER_MAX_MB" =~ ^[0-9]{1,4}$ && "$SUITES" =~ ^(clean|human|dach|lab)(,(clean|human|dach|lab))*$ && "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+          [[ ( -z "$ROUTER_RUN" && "$ROUTER_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$ROUTER_REV" =~ ^[0-9a-f]{40}$ ) || "$ROUTER_RUN" =~ ^[0-9]{6,20}$ ]] && [[ "$ROUTER_PROMPT" =~ ^(tuned)?$ && "$ROUTER_FILE" =~ ^[A-Za-z0-9._-]+\.gguf$ && "$ROUTER_MAX_MB" =~ ^[0-9]{1,4}$ && "$SUITES" =~ ^(clean|human|dach|lab)(,(clean|human|dach|lab))*$ && "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -73,7 +84,7 @@ jobs:
           mkdir -p ggufs route
           gh run download 48203573862 -n vyvy-quant-files -D ggufs --repo "${{ github.repository }}"
           python tools/hw_own_model.py check --profile "edge-4gb/main/gemma-4-e2b-q40-ple-q3" --file ggufs/q40-ple-q3.gguf
-          python tools/hf_fetch_pinned.py --repo "$ROUTER_REPO" --revision "$ROUTER_REV" --pattern "$ROUTER_FILE" --out route --max-bytes "$((ROUTER_MAX_MB * 1000000))" --verify-sha --workers 1 | tail -2
+          if [ -n "$ROUTER_RUN" ]; then gh run download "$ROUTER_RUN" -n router-gguf -D route --repo "${{ github.repository }}"; else python tools/hf_fetch_pinned.py --repo "$ROUTER_REPO" --revision "$ROUTER_REV" --pattern "$ROUTER_FILE" --out route --max-bytes "$((ROUTER_MAX_MB * 1000000))" --verify-sha --workers 1 | tail -2; fi
           ls -la route; sha256sum "route/$ROUTER_FILE" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Suites of the engine with the cascade
         run: |

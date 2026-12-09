@@ -1,0 +1,107 @@
+name: Router training – fine-tune the small router on synthetic data (Kaggle T4, free) and convert it
+
+# Mission 50, phase 4. Mode `push`: the quota of the free GPU is checked (tools/quota_guard.py, tools/kaggle_busy.py), a private script kernel is written (tools/router_train/kaggle_job.py) and pushed; it
+# clones this public repository at the commit of this run, generates the data from fixed seeds (no acceptance request, no customer data) and fine-tunes LFM2.5-350M at a pinned revision. Mode `collect`: the
+# finished kernel's output is downloaded, converted to GGUF with the pinned llama.cpp converter and quantised (Q4_K_M); the artifact `router-gguf` feeds router-cascade.yml. No credential and no weight is
+# written into the kernel. Nothing here is the product.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "push or collect"
+        type: string
+        default: "push"
+      kernel:
+        description: "collect: the kernel id printed by the push run (owner/slug)"
+        type: string
+        default: ""
+      train_n:
+        description: "number of training samples"
+        type: string
+        default: "12000"
+      epochs:
+        description: "epochs"
+        type: string
+        default: "3"
+      slug:
+        description: "kernel name (letters, digits, dash)"
+        type: string
+        default: "vyvy-router-v1"
+      runtime_commit:
+        description: "llama.cpp commit for the converter (40 hex digits)"
+        type: string
+        default: "8387d233a5c1024f236c53ce6d9dea8087deb535"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      MODE: ${{ inputs.mode }}
+      KERNEL: ${{ inputs.kernel }}
+      TRAIN_N: ${{ inputs.train_n }}
+      EPOCHS: ${{ inputs.epochs }}
+      SLUG: ${{ inputs.slug }}
+      COMMIT: ${{ inputs.runtime_commit }}
+      BASE_REV: 9921cd4d82c0e3986887aa4b376f9446729ef8a3
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_EXTERNAL_GPU_MIN: ${{ vars.KAGGLE_EXTERNAL_GPU_MIN }}
+    steps:
+      - name: Validate the inputs
+        run: |
+          set -euo pipefail
+          [[ "$MODE" =~ ^(push|collect)$ && "$TRAIN_N" =~ ^[0-9]{3,6}$ && "$EPOCHS" =~ ^[0-9](\.[0-9])?$ && "$SLUG" =~ ^[a-z0-9][a-z0-9-]{2,40}$ && "$COMMIT" =~ ^[0-9a-f]{40}$ && "$KERNEL" =~ ^([A-Za-z0-9_-]+/[a-z0-9-]+)?$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Gates before any GPU time and push
+        if: ${{ inputs.mode == 'push' }}
+        run: |
+          set -euo pipefail
+          pip install -q kaggle==2.2.5 six==1.17.0
+          python tools/router_train/train.py --revision "$BASE_REV" --out /tmp/dry --train-n 300 --val-n 50 --dry-run
+          python tools/quota_guard.py --repo "$GITHUB_REPOSITORY" --need 150 | tee guard.txt
+          if grep -q "Quota paused" guard.txt; then echo "Quota paused: no GPU run." >&2; exit 1; fi
+          if ! python tools/kaggle_busy.py --slots > /dev/null; then echo "GPU busy: both batch slots taken." >&2; exit 1; fi
+          kid="$(python tools/router_train/kaggle_job.py --dir job --owner "$KAGGLE_USERNAME" --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" --revision "$BASE_REV" --name "$SLUG" --train-n "$TRAIN_N" --epochs "$EPOCHS")"
+          kaggle kernels push -p job --timeout 7200
+          echo "Kernel: $kid (collect with this id when it is complete)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Output of the finished kernel
+        if: ${{ inputs.mode == 'collect' }}
+        run: |
+          set -euo pipefail
+          [ -n "$KERNEL" ] || { echo "kernel fehlt"; exit 1; }
+          pip install -q kaggle==2.2.5 six==1.17.0
+          st="$(kaggle kernels status "$KERNEL" 2>&1 | tr 'A-Z' 'a-z')"; echo "$st"
+          case "$st" in *complete*) ;; *) echo "kernel nicht fertig: $st" >&2; exit 1 ;; esac
+          kaggle kernels output "$KERNEL" -p kout
+          ls -la kout kout/router | head -20
+          cat kout/run.json | python -c "import json,sys; d=json.load(sys.stdin); print(json.dumps({k: d[k] for k in ('base','revision','epochs','lr','gpu','data','train_seconds','final_eval')}, ensure_ascii=False, indent=1))" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Convert to GGUF and quantise (pinned converter)
+        if: ${{ inputs.mode == 'collect' }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          git clone -q https://github.com/ggml-org/llama.cpp llama
+          git -C llama checkout -q "$COMMIT"
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r llama/requirements/requirements-convert_hf_to_gguf.txt
+          python llama/convert_hf_to_gguf.py kout/router --outtype f16 --outfile router-f16.gguf
+          cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF 2>&1 | tail -1
+          cmake --build build -j4 --target llama-quantize 2>&1 | tail -1
+          build/bin/llama-quantize router-f16.gguf router-q4km.gguf Q4_K_M
+          sha256sum router-f16.gguf router-q4km.gguf | tee -a "$GITHUB_STEP_SUMMARY"; ls -la router-*.gguf
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ inputs.mode == 'collect' }}
+        with:
+          name: router-gguf
+          path: |
+            router-q4km.gguf
+            kout/run.json
+          retention-days: 30
