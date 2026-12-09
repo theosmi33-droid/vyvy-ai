@@ -7,12 +7,29 @@ name: Hardware reality (cloud VM)
 on:
   workflow_dispatch:
     inputs:
+      engine_repo:
+        description: "Runtime repository (owner/name); the Gemma profiles use ggml-org/llama.cpp at the commit of their operating profile"
+        type: string
+        default: "PrismML-Eng/llama.cpp"
       engine_commit:
         type: string
         default: "ba8becbe83fc7026ead9775f9f9696b576f64417"
+      own_run:
+        description: "Optional: run id that holds an own model file as artifact vyvy-quant-files (digits); empty = only the Qwen reference"
+        type: string
+        default: ""
+      own_file:
+        description: "File name inside that artifact (the SHA-256 is compared with the operating profile)"
+        type: string
+        default: "q40-ple-q3.gguf"
+      own_profile:
+        description: "Operating profile id that names the file hash"
+        type: string
+        default: "edge-4gb/main/gemma-4-e2b-q40-ple-q3"
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   hw:
@@ -22,7 +39,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: PrismML-Eng/llama.cpp
+          repository: ${{ inputs.engine_repo }}
           ref: ${{ inputs.engine_commit }}
           path: llama
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -56,6 +73,25 @@ jobs:
           ./build/bin/llama-bench -m model/Qwen3.5-4B-Q4_K_M.gguf -p 0 -n 64 -t 4 -r 3 -o json > bench.json
           size=$(stat -c %s model/Qwen3.5-4B-Q4_K_M.gguf)
           python tools/hw_profile.py summarize --stream stream-4.txt --readbw readbw.txt --bench bench.json --model-bytes "$size" --format Q4_K_M | tee hw-summary.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Own model file, token generation and prompt processing by thread count (the bytes one token really reads)
+        if: ${{ inputs.own_run != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWN_RUN: ${{ inputs.own_run }}
+          OWN_FILE: ${{ inputs.own_file }}
+          OWN_PROFILE: ${{ inputs.own_profile }}
+        run: |
+          set -euo pipefail
+          [[ "$OWN_RUN" =~ ^[0-9]{6,20}$ && "$OWN_FILE" =~ ^[A-Za-z0-9._-]{3,80}\.gguf$ && "$OWN_PROFILE" =~ ^[a-z0-9./-]{3,80}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+          mkdir -p own-dl
+          gh run download "$OWN_RUN" -n vyvy-quant-files -D own-dl --repo "${{ github.repository }}"
+          python tools/hw_own_model.py check --profile "$OWN_PROFILE" --file "own-dl/$OWN_FILE"
+          : > own-bench.jsonl
+          for t in 1 2 4; do
+            ./build/bin/llama-bench -m "own-dl/$OWN_FILE" -p 0 -n 64 -t $t -r 3 -o json >> own-bench.jsonl
+            ./build/bin/llama-bench -m "own-dl/$OWN_FILE" -p 256 -n 0 -t $t -r 2 -o json >> own-bench.jsonl
+          done
+          python tools/hw_own_model.py summarize --bench own-bench.jsonl --readbw readbw.txt --file "own-dl/$OWN_FILE" --profile "$OWN_PROFILE" | tee hw-own.json | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -65,5 +101,6 @@ jobs:
             stream-all.txt
             readbw.txt
             bench.json
+            hw-own.json
           retention-days: 30
           if-no-files-found: ignore
