@@ -28,7 +28,7 @@ class Completion:
 class Chat(Protocol):
     def reset_cache(self) -> bool: ...  # optional: drop every cached prompt state of the runtime (another person, another set of rights); True when it is certain that nothing is left
 
-    def complete(self, messages: list[dict], *, schema: dict | None = None, max_tokens: int = 300) -> Completion: ...
+    def complete(self, messages: list[dict], *, schema: dict | None = None, max_tokens: int = 300, grammar: str | None = None) -> Completion: ...
 
 
 class LlamaServer:
@@ -63,9 +63,11 @@ class LlamaServer:
         self.reset_error = ""
         return True
 
-    def complete(self, messages, *, schema=None, max_tokens=300) -> Completion:
+    def complete(self, messages, *, schema=None, max_tokens=300, grammar=None) -> Completion:
         body = {"messages": messages, "max_tokens": max_tokens, "temperature": 0, "seed": 1, "cache_prompt": True, "chat_template_kwargs": self.template_kwargs}
-        if schema is not None:
+        if grammar is not None:
+            body["grammar"] = grammar  # GBNF of the runtime: used for the compact route (a schema and a grammar are never sent together)
+        elif schema is not None:
             body["response_format"] = {"type": "json_schema", "json_schema": {"name": "out", "strict": True, "schema": schema}}
         req = urllib.request.Request(self.url + "/v1/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
         t0 = time.time()
@@ -91,7 +93,7 @@ class Scripted:
         self.resets += 1
         return True
 
-    def complete(self, messages, *, schema=None, max_tokens=300) -> Completion:
-        self.calls.append({"messages": messages, "schema": schema})
-        text = self.fn(messages, schema)
+    def complete(self, messages, *, schema=None, max_tokens=300, grammar=None) -> Completion:
+        self.calls.append({"messages": messages, "schema": schema, "grammar": grammar})
+        text = self.fn(messages, {"grammar": grammar} if grammar is not None else schema)  # a function that serves the compact route sees the grammar as {"grammar": ...}
         return Completion(text, completion_tokens=len(text.split()))

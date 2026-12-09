@@ -135,6 +135,7 @@ def main(argv: list[str] | None = None) -> int:
         return finish()
     ans = ask()
     step("echte Frage beantwortet", "ja" in ans.lower(), ans)
+    route_ab(rt, chat, step, rep)
     group = Path(rt.protection["group"]) if rt.protection.get("group") else None
     # a REAL workload before anything is measured: the engine's own clean suite (30 office tasks, tool choice and structured output) runs against the server started by the product path, in its own
     # process. Without it the memory-mapped model is barely touched and any peak would be far too low (measured: 1.2 GB after one question against 3.9 GB under the suites).
@@ -252,6 +253,41 @@ def long_step(a, rt, rep: dict, step, proc_resources) -> None:
     peak = res.get("peak_pss_mb") or res.get("peak_rss_mb") or 0
     step("langer Kontext: Speicher des Servers unter dem Klassenbudget (der Engine-Prozess läuft in diesem Schritt nicht), kein Swap", 0 < peak <= budget and (res.get("peak_swap_mb") or 0) == 0,
          {"server_pss_mb": res.get("peak_pss_mb"), "server_rss_mb": res.get("peak_rss_mb"), "budget_mb": budget, "swap_mb": res.get("peak_swap_mb")})
+
+
+ROUTE_SAMPLES = [("Welche Termine habe ich morgen?", "calendar_day"), ("Fass die Mail von Herrn Weber zusammen", "mail_summary"), ("Was steht in der Preisliste zum Stundensatz?", "pdf_find"), ("Welche Aufgaben sind überfällig?", "tasks_overdue"),
+                 ("Summiere die Spalte Betrag in der Kasse", "sheet_sum"), ("Aufgabe für mich: Angebot schreiben bis Freitag", "task_from_note")]
+ROUTE_CATALOG = {"mails": {"m1": "E-Mail von Herrn Weber: Angebot Hubwagen"}, "docs": {"d1": "Preisliste Stand 2026"}, "sheets": {"s1": "Kasse, Spalten Nr und Betrag"}}
+
+
+def route_ab(rt, chat, step, rep: dict) -> None:
+    """The same routing requests once with the JSON schema and once with the compact grammar on the REAL model: the grammar is accepted by the server, the line parses, the chosen tool agrees, and the generated model tokens
+    (the server's own count) differ. Only model tokens are counted."""
+    from vyvy_core import route_schema as RS
+    from vyvy_core.router import ROUTE_PROMPT, ROUTE_PROMPT_COMPACT, ROUTE_SCHEMA
+
+    listing = "\n".join(f"{k}: " + "; ".join(f"{i} ({t})" for i, t in v.items()) for k, v in ROUTE_CATALOG.items())
+    rows = []
+    err = None
+    for utt, expect in ROUTE_SAMPLES:
+        try:
+            j = chat.complete([{"role": "system", "content": ROUTE_PROMPT + "\nVerfügbar für diese Person:\n" + listing}, {"role": "user", "content": utt}], schema=ROUTE_SCHEMA, max_tokens=160)
+            c = chat.complete([{"role": "system", "content": ROUTE_PROMPT_COMPACT + "\nVerfügbar für diese Person:\n" + listing}, {"role": "user", "content": utt}], grammar=RS.compact_grammar(ROUTE_CATALOG), max_tokens=48)
+        except OSError as e:
+            err = f"{type(e).__name__}: {e}"
+            break
+        try:
+            jt = json.loads(j.text).get("tool")
+        except (ValueError, AttributeError):
+            jt = None
+        ct = (RS.parse_compact(c.text, ROUTE_CATALOG) or {}).get("tool")
+        rows.append({"utterance": utt, "expected": expect, "json_tool": jt, "json_tokens": j.completion_tokens, "compact_text": c.text, "compact_tool": ct, "compact_tokens": c.completion_tokens})
+    rep["route_ab"] = {"rows": rows, "error": err}
+    ok = err is None and len(rows) == len(ROUTE_SAMPLES) and all(r["compact_tool"] for r in rows)
+    jt_sum = sum(r["json_tokens"] or 0 for r in rows)
+    ct_sum = sum(r["compact_tokens"] or 0 for r in rows)
+    step("Routing: die kompakte Grammatik wird vom echten Server angenommen, jede Zeile ist lesbar",
+         ok, {"json_tokens": jt_sum, "compact_tokens": ct_sum, "gleiches_werkzeug": sum(1 for r in rows if r["compact_tool"] == r["json_tool"]), "von": len(rows), "fehler": err})
 
 
 def model_pack_of(rt: Runtime):

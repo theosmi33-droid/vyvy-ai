@@ -157,3 +157,44 @@ def test_the_answer_to_which_document_picks_one_and_the_original_question_runs_w
     assert first.status == "abstained" and "Preisliste Stand 2026" in first.text
     second = a.ask(ANNA, "Ich bräuchte kurz was: Die neue, 2026.", cat)
     assert "552" in second.text and "154" not in second.text and second.trace.get("followup_of") == "object_clarification"
+
+
+# ---- compact route (grammar), feature flag VYVY_COMPACT_ROUTE
+
+def test_the_compact_grammar_names_every_tool_and_only_the_catalog_ids_and_the_parser_reads_a_line_back():
+    from vyvy_core import route_schema as RS
+
+    cat = {"mails": {"m1": "A", "m2": "B"}, "docs": {"d1": "Preisliste 2025", "d2": "Preisliste 2026"}}
+    g = RS.compact_grammar(cat)
+    assert all(f'"{t}"' in g for t in RS.ARGS_BY_TOOL) and '"m1" | "m2"' in g and '"d1" | "d2"' in g and "val ::= [^|\\n\\r]+" in g
+    assert RS.parse_compact("calendar_day|morgen", cat) == {"tool": "calendar_day", "date": "morgen"}
+    assert RS.parse_compact("pdf_find|d2|Stundensatz", cat) == {"tool": "pdf_find", "doc_id": "d2", "query": "Stundensatz"}
+    assert RS.parse_compact("pdf_find||Stundensatz", cat) == {"tool": "pdf_find", "query": "Stundensatz"}
+    assert RS.parse_compact("mail_summary|zz", cat) == {"tool": "mail_summary"}  # an identifier outside the catalog is left out, never trusted
+    assert RS.parse_compact("tasks_overdue", cat) == {"tool": "tasks_overdue"} and RS.parse_compact("erfunden|x", cat) is None and RS.parse_compact("", cat) is None
+
+
+def test_with_the_flag_the_router_asks_for_one_line_and_the_whole_engine_works_on_it():
+    d = acc.fixture()
+    seen = []
+
+    def chat(messages, schema):
+        seen.append(schema)
+        if isinstance(schema, dict) and "grammar" in schema:
+            return "calendar_day|morgen"
+        return "x"
+
+    a = Assistant(Scripted(chat), d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY, fast=False, compact_route=True)
+    r = a.ask(ANNA, "Was steht an morgen bei mir an, ich meine so allgemein", acc.CATALOG)
+    assert r.status == "answered" and r.trace["route"] == {"tool": "calendar_day", "date": "morgen"} and "Teambesprechung" in r.text
+    assert isinstance(seen[0], dict) and "root ::=" in seen[0]["grammar"]
+    a2 = Assistant(Scripted(chat), d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY, fast=False, compact_route=False)
+    a2.ask(ANNA, "Was steht an morgen bei mir an, ich meine so allgemein", acc.CATALOG)
+    assert seen[-1] is not None and not (isinstance(seen[-1], dict) and "grammar" in seen[-1])  # without the flag the JSON schema is used as before
+
+
+def test_a_line_that_names_no_tool_is_none_and_executes_nothing():
+    d = acc.fixture()
+    a = Assistant(Scripted(lambda m, s: "irgendwas anderes"), d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY, fast=False, compact_route=True)
+    r = a.ask(ANNA, "Erzähl mir einen Witz bitte jetzt", acc.CATALOG)
+    assert r.status == "abstained" and not r.proposal

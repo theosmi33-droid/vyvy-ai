@@ -23,7 +23,7 @@ class TimedServer(LlamaServer):
         super().__init__(*a, **k)
         self.records: list[dict] = []
 
-    def complete(self, messages, *, schema=None, max_tokens=300) -> TimedCompletion:
+    def complete(self, messages, *, schema=None, max_tokens=300, grammar=None) -> TimedCompletion:
         body = {"messages": messages, "max_tokens": max_tokens, "temperature": 0, "seed": 1, "cache_prompt": True, "chat_template_kwargs": {"enable_thinking": False}}
         if schema is not None:
             body["response_format"] = {"type": "json_schema", "json_schema": {"name": "out", "strict": True, "schema": schema}}

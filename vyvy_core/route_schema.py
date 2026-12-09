@@ -43,3 +43,46 @@ def catalog_schema(catalog: dict, parts: bool = False) -> dict:
 
 def covers_every_tool() -> bool:
     return set(ARGS_BY_TOOL) == {*T.TOOLS, "none", "decline"}
+
+
+def compact_grammar(catalog: dict | None) -> str:
+    """GBNF for the COMPACT route: one line `tool|argument|argument` instead of a JSON object (`{"tool": "calendar_day", "date": "morgen"}` is 28 generated tokens, `calendar_day|morgen` about 6). Arguments are
+    optional and in the order of ARGS_BY_TOOL; an identifier can only be one of the person's catalog (kinds without objects take free text, as in the JSON schema); a value cannot contain the separator or a line
+    break. Constrained decoding: nothing outside this grammar can be generated, so the parser below never sees an unknown tool."""
+    rules = [r'val ::= [^|\n\r]+']
+    names = []
+    for tool, args in ARGS_BY_TOOL.items():
+        slots = []
+        for a in args:
+            kind = ID_KINDS.get(a)
+            ids = sorted((catalog or {}).get(kind) or {}) if kind else []
+            slots.append(" | ".join(json_str(i) for i in ids) if ids else "val")
+        rule = f"t-{tool.replace('_', '-')} ::= " + json_str(tool)
+        tail = ""
+        for slot in reversed(slots):
+            tail = f' ("|" ({slot})?{tail})?'
+        rules.append(rule + tail)
+        names.append(f"t-{tool.replace('_', '-')}")
+    return "root ::= " + " | ".join(names) + "\n" + "\n".join(rules) + "\n"
+
+
+def json_str(v: str) -> str:
+    return '"' + v.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def parse_compact(text: str, catalog: dict | None = None) -> dict | None:
+    """The route dict of a compact line, or None when the line names no tool (then the caller treats it as `none`)."""
+    parts = (text or "").strip().split("|")
+    tool = parts[0].strip().lower()
+    if tool not in ARGS_BY_TOOL:
+        return None
+    route: dict = {"tool": tool}
+    for name, value in zip(ARGS_BY_TOOL[tool], parts[1:]):
+        value = value.strip()
+        if not value:
+            continue
+        kind = ID_KINDS.get(name)
+        if kind and (catalog or {}).get(kind) and value not in catalog[kind]:
+            continue  # an identifier that is not in the catalog is left out: the engine resolves or asks
+        route[name] = value
+    return route
