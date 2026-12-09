@@ -8,7 +8,11 @@ Stand 09.12.2026. Jede Zeile nennt Messwert, Quelle (Lauf) und Status: **impleme
 |---|---|---|---|---|
 | x86-64, AMD EPYC 7763 | 30,8 GB/s (1 Thread), 38,1 GB/s (4) | 9,1 / 17,0 / 18,9 | 4,78 / 8,53 / 8,89 | ab 2 Threads kein Gewinn: Speicher begrenzt (rund 2 GB je Token bei 38 GB/s) |
 | ARM64, Neoverse N2 | 31,3 GB/s (1 Thread), 112,9 GB/s (4) | 6,7 / 11,9 / 21,0 | 3,39 / 6,21 / 11,1 | fast linear mit den Threads trotz 113 GB/s: Rechenleistung je Kern begrenzt |
-| Apple Silicon (macos-26) | – | – | – | Läufer wurde am 09.12.2026 nach 15 Minuten ohne Runner abgebrochen (zweimal); Wiederholung über `compute-matrix.yml` offen |
+| Apple Silicon, Apple M1 (virtuell, 3 Kerne, 7 GB, macos-26, nur CPU, Lauf 48384341057) | nicht gemessen | 16,0 / 24,0 / 27,1 (1 / 2 / 3 Threads); 4 Threads auf 3 Kernen brechen auf 0,55 ein (Überbelegung) | 7,6 / 13,3 / 13,9 | bester Messwert bisher: 27,1 tok/s mit nur 3 Kernen, aber keine Büro-Zielhardware; je Kern doppelt so schnell wie x86 und ARM-Neoverse |
+| x86-64, Intel Xeon 6975P-C (ubuntu-24.04, Lauf 48384341057, anderer Läufer als oben) | nicht gemessen | 7,5 / 12,2 / 14,8 | 3,9 / 6,6 / 7,7 | der Läufer wechselt die CPU von Lauf zu Lauf: Werte nur innerhalb eines Laufs vergleichbar |
+| x86-64, Intel Core i7-8700B (macos-26-intel, Büro-CPU von 2018, 4 Kerne, Lauf 48384341057) | nicht gemessen | 4,75 / 7,9 / 4,6 (1 / 2 / 4 Threads) | 2,4 / 3,8 / 5,4 | der 4-Thread-Wert von E2B bricht ein (Nachbarn auf dem Wirt); ein Einzellauf, Wiederholung nötig |
+
+Der Apple-M1-Wert (27,1 tok/s mit 3 Kernen und rund 68 GB/s Speicherbandbreite laut Hersteller) ist die Messung, die dem Ziel am nächsten kommt; eine Hochrechnung auf M-Pro/Max (mehr Kerne, 200 bis 400 GB/s) ist nur eine Schätzung, nicht gemessen. Entscheid vom 08.12.2026: Vyvy wird nicht für Apple Silicon entwickelt, sondern für günstige Büro-Hardware.
 
 Rechnung (keine Messung): bei der ARM-Skalierung wären für 50 tok/s mit E2B rund zehn Kerne dieser Klasse nötig; auf x86 mit 38 GB/s ist die Grenze bei etwa 19 tok/s erreicht und nur mit deutlich höherer Bandbreite überwindbar. Fremdmessung (nicht von uns): Gemma 4 E2B Q4_0 auf einem Ryzen 5 7530U, 6 Threads, llama.cpp: 25,7 tok/s (AMD-Community-Beitrag, siehe Quellen im Bericht).
 

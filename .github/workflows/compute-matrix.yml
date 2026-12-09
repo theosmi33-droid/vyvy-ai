@@ -84,7 +84,7 @@ jobs:
           for pair in "own-e2b gemma-4-e2b" "own-e4b gemma-4-e4b"; do
             set -- $pair
             python tools/benchmark/run_benchmark.py --bench build/bin/llama-bench --model "$1/q40-ple-q3.gguf" --model-name "$2" --quantisation q40-ple-q3 --provider github-actions --runner-type "$RUNNER_LABEL" \
-              --git-commit "${{ github.sha }}" --runtime-commit "$COMMIT" --compiler "cmake-default" --compiler-flags "$FLAGS" --variant "$VARIANT" --threads "1,2,4,$cores" --bandwidth --out "result/$2"
+              --git-commit "${{ github.sha }}" --runtime-commit "$COMMIT" --compiler "cmake-default" --compiler-flags="$FLAGS" --variant "$VARIANT" --threads "1,2,4,$cores" --bandwidth --out "result/$2"
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
