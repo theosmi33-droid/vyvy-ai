@@ -62,3 +62,16 @@ def test_a_readiness_entry_that_claims_verification_without_measured_runs_or_wit
     msgs = " ".join(cc.check_readiness(r))
     assert "VERIFIED braucht Nachweis" in msgs and "braucht die Angabe, was fehlt" in msgs and "BLOCKED braucht blocked_by" in msgs and "enthält" in msgs
 
+
+
+def test_every_requirement_names_its_legal_source_and_the_legal_release_stays_open():
+    import json as _json
+    from pathlib import Path as _P
+
+    reg = _json.loads((_P(__file__).resolve().parent.parent / "core" / "compliance_register.json").read_text(encoding="utf-8"))
+    assert cc.check_sources(reg) == []
+    assert all(q["needs_legal_release"] is True for q in reg["requirements"]) and not any(q["legal_review"] == "bestätigt" for q in reg["requirements"])  # no self-certification
+    assert all(ls["valid_as_of"].startswith("UNBELEGT") for q in reg["requirements"] for ls in q["legal_sources"])  # the validity of a version is not claimed
+    bad = _json.loads(_json.dumps(reg))
+    bad["requirements"][0]["legal_sources"] = [{"instrument": "x", "article": "", "url": "http://x", "valid_as_of": ""}]
+    assert any("Rechtsquelle unvollständig" in p for p in cc.check_sources(bad))

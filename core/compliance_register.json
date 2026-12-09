@@ -22,7 +22,24 @@
      "contains": "127.0.0.1"
     }
    ],
-   "legal_review": "offen"
+   "legal_review": "offen",
+   "legal_sources": [
+    {
+     "instrument": "Verordnung (EU) 2016/679 (DSGVO)",
+     "article": "Art. 25",
+     "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Datenschutzgesetz (Schweiz)",
+     "article": "Art. 7",
+     "url": "https://www.fedlex.admin.ch/",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": false,
+   "needs_legal_release": true
   },
   {
    "id": "DS-02",
@@ -44,7 +61,24 @@
     }
    ],
    "legal_review": "offen",
-   "note": "Die Leistungsmessung bleibt lokal an der Antwort und wird nirgends hin gesendet."
+   "note": "Die Leistungsmessung bleibt lokal an der Antwort und wird nirgends hin gesendet.",
+   "legal_sources": [
+    {
+     "instrument": "Verordnung (EU) 2016/679 (DSGVO)",
+     "article": "Art. 5 Abs. 1 lit. a und c",
+     "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Verordnung (EU) 2016/679 (DSGVO)",
+     "article": "Art. 25",
+     "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": true,
+   "needs_legal_release": true
   },
   {
    "id": "DS-03",
@@ -66,7 +100,30 @@
      "contains": "def test_"
     }
    ],
-   "legal_review": "offen"
+   "legal_review": "offen",
+   "legal_sources": [
+    {
+     "instrument": "Verordnung (EU) 2016/679 (DSGVO)",
+     "article": "Art. 5 Abs. 1 lit. f",
+     "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Verordnung (EU) 2016/679 (DSGVO)",
+     "article": "Art. 32",
+     "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Datenschutzgesetz (Schweiz)",
+     "article": "Art. 8",
+     "url": "https://www.fedlex.admin.ch/",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": true,
+   "needs_legal_release": true
   },
   {
    "id": "DS-04",
@@ -83,7 +140,24 @@
      "contains": "Never prompts, answers, document or mail contents"
     }
    ],
-   "legal_review": "offen"
+   "legal_review": "offen",
+   "legal_sources": [
+    {
+     "instrument": "Verordnung (EU) 2016/679 (DSGVO)",
+     "article": "Art. 5 Abs. 1 lit. c",
+     "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Verordnung (EU) 2016/679 (DSGVO)",
+     "article": "Art. 25",
+     "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": false,
+   "needs_legal_release": true
   },
   {
    "id": "DS-05",
@@ -122,7 +196,30 @@
     }
    ],
    "legal_review": "offen",
-   "gap": "Ein Aufbewahrungs- und Löschkonzept je Datenart liegt als Entwurf vor (docs/data-retention-concept.md); Bestätigungen verfallen, und das Löschen abgeschlossener Ledger-Ergebnisse ist daran gebunden (keine doppelte Ausführung nach dem Löschen). Offen: rechtlich festgelegte Fristen (alle Fristen sind Entwicklungsprofile), ob die Hash-Kette einer Löschanfrage genügt, Schlüsselverwaltung und Speicherort in der Partneranwendung, Rotation des Protokolls des Modellprozesses, rechtliche Prüfung."
+   "gap": "Ein Aufbewahrungs- und Löschkonzept je Datenart liegt als Entwurf vor (docs/data-retention-concept.md); Bestätigungen verfallen, und das Löschen abgeschlossener Ledger-Ergebnisse ist daran gebunden (keine doppelte Ausführung nach dem Löschen). Offen: rechtlich festgelegte Fristen (alle Fristen sind Entwicklungsprofile), ob die Hash-Kette einer Löschanfrage genügt, Schlüsselverwaltung und Speicherort in der Partneranwendung, Rotation des Protokolls des Modellprozesses, rechtliche Prüfung.",
+   "legal_sources": [
+    {
+     "instrument": "Verordnung (EU) 2016/679 (DSGVO)",
+     "article": "Art. 5 Abs. 1 lit. e",
+     "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Verordnung (EU) 2016/679 (DSGVO)",
+     "article": "Art. 17",
+     "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Datenschutzgesetz (Schweiz)",
+     "article": "Art. 32",
+     "url": "https://www.fedlex.admin.ch/",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": true,
+   "needs_legal_release": true
   },
   {
    "id": "DS-06",
@@ -140,7 +237,30 @@
      "contains": "only after the person confirmed exactly the shown data"
     }
    ],
-   "legal_review": "offen"
+   "legal_review": "offen",
+   "legal_sources": [
+    {
+     "instrument": "Verordnung (EU) 2016/679 (DSGVO)",
+     "article": "Art. 22",
+     "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Datenschutzgesetz (Schweiz)",
+     "article": "Art. 21",
+     "url": "https://www.fedlex.admin.ch/",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Verordnung (EU) 2024/1689 (KI-Verordnung)",
+     "article": "Art. 14 (sinngemäß)",
+     "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": false,
+   "needs_legal_release": true
   },
   {
    "id": "DS-07",
@@ -159,7 +279,30 @@
     }
    ],
    "legal_review": "offen",
-   "gap": "Zweckwächter ist eine Musterliste und lässt sich durch Umformulierung umgehen; bindend sind die menschliche Bestätigung und das Fehlen jedes Werkzeugs, das eine Bewertung einer Person speichert oder auslöst. Für Hochrisiko-Funktionen braucht es vor einer Aufnahme eine gesonderte rechtliche und technische Prüfung."
+   "gap": "Zweckwächter ist eine Musterliste und lässt sich durch Umformulierung umgehen; bindend sind die menschliche Bestätigung und das Fehlen jedes Werkzeugs, das eine Bewertung einer Person speichert oder auslöst. Für Hochrisiko-Funktionen braucht es vor einer Aufnahme eine gesonderte rechtliche und technische Prüfung.",
+   "legal_sources": [
+    {
+     "instrument": "Verordnung (EU) 2016/679 (DSGVO)",
+     "article": "Art. 22",
+     "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Bundesdatenschutzgesetz (Deutschland)",
+     "article": "§ 31",
+     "url": "https://www.gesetze-im-internet.de/bdsg_2018/",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Datenschutzgesetz (Schweiz)",
+     "article": "Art. 21",
+     "url": "https://www.fedlex.admin.ch/",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": false,
+   "needs_legal_release": true
   },
   {
    "id": "DS-08",
@@ -178,7 +321,30 @@
     }
    ],
    "legal_review": "offen",
-   "gap": "Der Schutz der Abnahmedaten ist technisch erzwungen (Trefferprüfung im Vorlauf). Eine Prüfung der Rechtsgrundlage für Kundendaten gibt es nicht, weil bisher keine Kundendaten für Training vorgesehen sind: vor einer ersten Verwendung Rechtsgrundlage und Auftragsverarbeitung schriftlich klären."
+   "gap": "Der Schutz der Abnahmedaten ist technisch erzwungen (Trefferprüfung im Vorlauf). Eine Prüfung der Rechtsgrundlage für Kundendaten gibt es nicht, weil bisher keine Kundendaten für Training vorgesehen sind: vor einer ersten Verwendung Rechtsgrundlage und Auftragsverarbeitung schriftlich klären.",
+   "legal_sources": [
+    {
+     "instrument": "Verordnung (EU) 2016/679 (DSGVO)",
+     "article": "Art. 6",
+     "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Verordnung (EU) 2016/679 (DSGVO)",
+     "article": "Art. 28",
+     "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Verordnung (EU) 2024/1689 (KI-Verordnung)",
+     "article": "Art. 10 (sinngemäß)",
+     "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": false,
+   "needs_legal_release": true
   },
   {
    "id": "KI-01",
@@ -195,7 +361,18 @@
     }
    ],
    "legal_review": "offen",
-   "gap": "Der Hinweistext liegt im Kern; die sichtbare Darstellung gehört zur Oberfläche der Partneranwendung und ist dort nachzuweisen."
+   "gap": "Der Hinweistext liegt im Kern; die sichtbare Darstellung gehört zur Oberfläche der Partneranwendung und ist dort nachzuweisen.",
+   "legal_sources": [
+    {
+     "instrument": "Verordnung (EU) 2024/1689 (KI-Verordnung)",
+     "article": "Art. 50 Abs. 1 und 5",
+     "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": false,
+   "needs_legal_release": true
   },
   {
    "id": "KI-02",
@@ -212,7 +389,18 @@
     }
    ],
    "legal_review": "offen",
-   "gap": "Ob Metadaten eine wirksame Technik im Sinn des Verhaltenskodex zur Kennzeichnung sind, ist nicht entschieden; Metadaten lassen sich entfernen (Fachprüfung)."
+   "gap": "Ob Metadaten eine wirksame Technik im Sinn des Verhaltenskodex zur Kennzeichnung sind, ist nicht entschieden; Metadaten lassen sich entfernen (Fachprüfung).",
+   "legal_sources": [
+    {
+     "instrument": "Verordnung (EU) 2024/1689 (KI-Verordnung)",
+     "article": "Art. 50 Abs. 2",
+     "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": false,
+   "needs_legal_release": true
   },
   {
    "id": "KI-03",
@@ -234,7 +422,24 @@
     }
    ],
    "legal_review": "offen",
-   "gap": "Siehe DS-07: Musterliste ist eine Schicht, keine Garantie. Rechtliche Einstufung bleibt der qualifizierten Prüfung vorbehalten."
+   "gap": "Siehe DS-07: Musterliste ist eine Schicht, keine Garantie. Rechtliche Einstufung bleibt der qualifizierten Prüfung vorbehalten.",
+   "legal_sources": [
+    {
+     "instrument": "Verordnung (EU) 2024/1689 (KI-Verordnung)",
+     "article": "Art. 5",
+     "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Verordnung (EU) 2024/1689 (KI-Verordnung)",
+     "article": "Art. 6 und Anhang III",
+     "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": true,
+   "needs_legal_release": true
   },
   {
    "id": "KI-04",
@@ -252,7 +457,24 @@
     }
    ],
    "legal_review": "offen",
-   "gap": "Einordnung ist eine technische Festlegung, keine rechtliche Bewertung; Bestätigung durch Fachpersonal offen."
+   "gap": "Einordnung ist eine technische Festlegung, keine rechtliche Bewertung; Bestätigung durch Fachpersonal offen.",
+   "legal_sources": [
+    {
+     "instrument": "Verordnung (EU) 2024/1689 (KI-Verordnung)",
+     "article": "Art. 6",
+     "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Verordnung (EU) 2024/1689 (KI-Verordnung)",
+     "article": "Anhang III",
+     "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": false,
+   "needs_legal_release": true
   },
   {
    "id": "KI-05",
@@ -270,7 +492,24 @@
     }
    ],
    "legal_review": "offen",
-   "gap": "Rollenzuordnung offen bis zur Prüfung durch Fachpersonal, insbesondere ob eine Änderung der Gewichte die Anbieterrolle für das Modell selbst auslöst (bisher nur Quantisierung, kein Nachtraining)."
+   "gap": "Rollenzuordnung offen bis zur Prüfung durch Fachpersonal, insbesondere ob eine Änderung der Gewichte die Anbieterrolle für das Modell selbst auslöst (bisher nur Quantisierung, kein Nachtraining).",
+   "legal_sources": [
+    {
+     "instrument": "Verordnung (EU) 2024/1689 (KI-Verordnung)",
+     "article": "Art. 3 (Begriffe Anbieter und Betreiber)",
+     "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Verordnung (EU) 2024/1689 (KI-Verordnung)",
+     "article": "Art. 26",
+     "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": false,
+   "needs_legal_release": true
   },
   {
    "id": "KI-06",
@@ -282,7 +521,18 @@
    "status": "offen",
    "evidence": [],
    "legal_review": "offen",
-   "gap": "Kein Nutzerhinweis- oder Schulungsmaterial im Repository; in der Oberfläche der Partneranwendung zu liefern."
+   "gap": "Kein Nutzerhinweis- oder Schulungsmaterial im Repository; in der Oberfläche der Partneranwendung zu liefern.",
+   "legal_sources": [
+    {
+     "instrument": "Verordnung (EU) 2024/1689 (KI-Verordnung)",
+     "article": "Art. 4",
+     "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": false,
+   "needs_legal_release": true
   },
   {
    "id": "KI-07",
@@ -303,7 +553,18 @@
     }
    ],
    "legal_review": "offen",
-   "gap": "Die Zusammenfassung der Trainingsdaten des Modellanbieters wird bisher nicht je Paket erfasst (Manifest führt sie als UNBELEGT)."
+   "gap": "Die Zusammenfassung der Trainingsdaten des Modellanbieters wird bisher nicht je Paket erfasst (Manifest führt sie als UNBELEGT).",
+   "legal_sources": [
+    {
+     "instrument": "Verordnung (EU) 2024/1689 (KI-Verordnung)",
+     "article": "Art. 53 (Pflichten der Modellanbieter, hier als Eingangsprüfung)",
+     "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": false,
+   "needs_legal_release": true
   },
   {
    "id": "LI-01",
@@ -326,7 +587,24 @@
     }
    ],
    "legal_review": "offen",
-   "note": "Lesart der Lizenztexte ist eigene Lesart, keine Rechtsberatung (research/license_terms.json)."
+   "note": "Lesart der Lizenztexte ist eigene Lesart, keine Rechtsberatung (research/license_terms.json).",
+   "legal_sources": [
+    {
+     "instrument": "Apache License 2.0",
+     "article": "gesamt",
+     "url": "https://spdx.org/licenses/Apache-2.0.html",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "MIT License",
+     "article": "gesamt",
+     "url": "https://spdx.org/licenses/MIT.html",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": false,
+   "needs_legal_release": true
   },
   {
    "id": "LI-02",
@@ -347,7 +625,18 @@
     }
    ],
    "legal_review": "offen",
-   "gap": "Das Paketformat des Modell-Updates verlangt jetzt LICENSE und NOTICE als signierte, gehashte Dateien und lehnt ein Paket ohne sie ab. Offen: der Text der NOTICE je Modell (Basismodell, Änderung, Quantisierung) ist für die echten Pakete noch zu schreiben und beim Bau mitzugeben; das Paket des Installers des Wirts ist dort zu prüfen; die rechtliche Prüfung steht aus."
+   "gap": "Das Paketformat des Modell-Updates verlangt jetzt LICENSE und NOTICE als signierte, gehashte Dateien und lehnt ein Paket ohne sie ab. Offen: der Text der NOTICE je Modell (Basismodell, Änderung, Quantisierung) ist für die echten Pakete noch zu schreiben und beim Bau mitzugeben; das Paket des Installers des Wirts ist dort zu prüfen; die rechtliche Prüfung steht aus.",
+   "legal_sources": [
+    {
+     "instrument": "Apache License 2.0",
+     "article": "(Lizenztext, NOTICE, Änderungskennzeichnung)",
+     "url": "https://spdx.org/licenses/Apache-2.0.html",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": true,
+   "needs_legal_release": true
   },
   {
    "id": "UR-01",
@@ -365,7 +654,24 @@
     }
    ],
    "legal_review": "offen",
-   "gap": "Für die deutsche Wichtungsmatrix werden öffentliche Texte und synthetische Büroaufgaben verwendet; die Lizenz je Textquelle ist nicht je Datei im Manifest erfasst."
+   "gap": "Für die deutsche Wichtungsmatrix werden öffentliche Texte und synthetische Büroaufgaben verwendet; die Lizenz je Textquelle ist nicht je Datei im Manifest erfasst.",
+   "legal_sources": [
+    {
+     "instrument": "Urheberrechtsgesetz (Deutschland)",
+     "article": "§ 44b (Text und Data Mining)",
+     "url": "https://www.gesetze-im-internet.de/urhg/",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Verordnung (EU) 2024/1689 (KI-Verordnung)",
+     "article": "Art. 53 Abs. 1 lit. c",
+     "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": false,
+   "needs_legal_release": true
   },
   {
    "id": "DA-01",
@@ -387,7 +693,11 @@
     }
    ],
    "legal_review": "offen",
-   "gap": "Rechts- und Steuerauskünfte werden kontrolliert abgelehnt (Musterliste, durch Umformulierung umgehbar). Eine Antwort aus geprüften, datierten Quellen gibt es noch nicht: dafür fehlt eine gepflegte Wissensbasis im lokalen RAG mit Quelle und Stand in der Antwort."
+   "gap": "Rechts- und Steuerauskünfte werden kontrolliert abgelehnt (Musterliste, durch Umformulierung umgehbar). Eine Antwort aus geprüften, datierten Quellen gibt es noch nicht: dafür fehlt eine gepflegte Wissensbasis im lokalen RAG mit Quelle und Stand in der Antwort.",
+   "legal_sources": [],
+   "applicability": "keine Rechtsquelle im Sinn des Registers (Eigentümerentscheid oder Auskunftsgrenze)",
+   "technically_tested": true,
+   "needs_legal_release": true
   },
   {
    "id": "DA-02",
@@ -406,7 +716,30 @@
     }
    ],
    "legal_review": "offen",
-   "gap": "Die vorhandene DACH-Suite deckt Deutschland breit ab; Österreich- und Schweiz-Fälle (Zahlenformate, Steuerkennungen, Rechnungsformate, Terminologie) sind Ausbau. Zuordnung der nationalen Datenschutzregeln durch Fachpersonal offen."
+   "gap": "Die vorhandene DACH-Suite deckt Deutschland breit ab; Österreich- und Schweiz-Fälle (Zahlenformate, Steuerkennungen, Rechnungsformate, Terminologie) sind Ausbau. Zuordnung der nationalen Datenschutzregeln durch Fachpersonal offen.",
+   "legal_sources": [
+    {
+     "instrument": "Bundesdatenschutzgesetz (Deutschland)",
+     "article": "§ 26",
+     "url": "https://www.gesetze-im-internet.de/bdsg_2018/",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Datenschutzgesetz (Österreich)",
+     "article": "gesamt",
+     "url": "https://www.ris.bka.gv.at/",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Datenschutzgesetz (Schweiz)",
+     "article": "gesamt",
+     "url": "https://www.fedlex.admin.ch/",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": false,
+   "needs_legal_release": true
   },
   {
    "id": "DA-03",
@@ -420,7 +753,30 @@
    "status": "offen",
    "evidence": [],
    "legal_review": "offen",
-   "gap": "Keine Vorlagen im Repository."
+   "gap": "Keine Vorlagen im Repository.",
+   "legal_sources": [
+    {
+     "instrument": "Verordnung (EU) 2016/679 (DSGVO)",
+     "article": "Art. 30",
+     "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Verordnung (EU) 2016/679 (DSGVO)",
+     "article": "Art. 35",
+     "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Datenschutzgesetz (Schweiz)",
+     "article": "Art. 12 und 22",
+     "url": "https://www.fedlex.admin.ch/",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": false,
+   "needs_legal_release": true
   },
   {
    "id": "SO-01",
@@ -441,7 +797,11 @@
      "contains": "vyvy-modified"
     }
    ],
-   "legal_review": "offen"
+   "legal_review": "offen",
+   "legal_sources": [],
+   "applicability": "keine Rechtsquelle im Sinn des Registers (Eigentümerentscheid oder Auskunftsgrenze)",
+   "technically_tested": false,
+   "needs_legal_release": true
   },
   {
    "id": "SO-02",
@@ -458,7 +818,11 @@
     }
    ],
    "legal_review": "offen",
-   "gap": "Repository ist öffentlich; Lauf-Artefakte (vyvy-quant-files, sieben Tage, Ablauf 16.12.2026) sind für angemeldete GitHub-Konten abrufbar, das ist faktisch eine Veröffentlichung auf Zeit. Owner-Entscheid 09.12.2026: Sicherung in der GitHub-Cloud, privat (privates Repository, Release; Arbeitsablauf docs/private-archive/ bereit, noch nicht gelaufen). Keine weiteren keep-Läufe im öffentlichen Repository; EU-Datenresidenz bei GitHub nicht zugesagt."
+   "gap": "Repository ist öffentlich; Lauf-Artefakte (vyvy-quant-files, sieben Tage, Ablauf 16.12.2026) sind für angemeldete GitHub-Konten abrufbar, das ist faktisch eine Veröffentlichung auf Zeit. Owner-Entscheid 09.12.2026: Sicherung in der GitHub-Cloud, privat (privates Repository, Release; Arbeitsablauf docs/private-archive/ bereit, noch nicht gelaufen). Keine weiteren keep-Läufe im öffentlichen Repository; EU-Datenresidenz bei GitHub nicht zugesagt.",
+   "legal_sources": [],
+   "applicability": "keine Rechtsquelle im Sinn des Registers (Eigentümerentscheid oder Auskunftsgrenze)",
+   "technically_tested": false,
+   "needs_legal_release": true
   },
   {
    "id": "CR-01",
@@ -487,7 +851,18 @@
     }
    ],
    "gap": "Maschinenlesbare Software-Stückliste (CycloneDX 1.5) für Kern, Laufzeiten und Modelldateien liegt vor und ist per Test aktuell gehalten (ohne Abhängigkeiten der Partneranwendung). Offen: kein Prozess für die Meldung von Schwachstellen (Meldeweg und Ansprechperson sind eine Entscheidung des Owners), keine Zusage von Sicherheitsupdates und Dauer; ob und in welcher Rolle Vyvy AI als Hersteller erfasst ist, ist Fachprüfung.",
-   "legal_review": "offen"
+   "legal_review": "offen",
+   "legal_sources": [
+    {
+     "instrument": "Verordnung (EU) 2024/2847 (Cyber Resilience Act)",
+     "article": "(Cyber Resilience Act)",
+     "url": "https://digital-strategy.ec.europa.eu/en/policies/cra-summary",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": false,
+   "needs_legal_release": true
   }
  ]
 }

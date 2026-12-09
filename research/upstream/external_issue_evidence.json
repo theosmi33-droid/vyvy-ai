@@ -1,0 +1,16 @@
+{
+ "schema": 1,
+ "note": "Nachweis je Klasse: Commit und öffentlicher Testlauf (alle Tests des Verzeichnisses tests/), in dem die genannten eigenen Tests bestanden. Von Hand gesetzt, nur mit gelesenem Lauf; VERIFIED nur für Klassen mit eigener Korrektur und vorhandenem Test.",
+ "classes": {
+  "FC-019": {
+   "status": "VERIFIED",
+   "commit": "e2bccec0df481b30f967336dfb46ba71080600c6",
+   "run_id": "48312491596"
+  },
+  "FC-024": {
+   "status": "VERIFIED",
+   "commit": "e2bccec0df481b30f967336dfb46ba71080600c6",
+   "run_id": "48312491596"
+  }
+ }
+}

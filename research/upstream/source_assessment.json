@@ -1,0 +1,239 @@
+{
+ "schema": 1,
+ "assessed": "2026-12-09",
+ "note": "Erreichbarkeit, Lizenz und letzte Aktivität je Quelle; Relevanz und Erkenntniswert stellt erst die Sichtung eines Fundes fest. Öffentliche Verfügbarkeit ist keine Nutzungserlaubnis; Code, Daten und Dokumente werden getrennt lizenziert. Von Quellen wird nichts automatisch installiert oder übernommen.",
+ "sources": [
+  {
+   "source": "ggml-org/llama.cpp",
+   "area": "KI-Inferenz und Runtime",
+   "kind": "github",
+   "reachable": true,
+   "license": "MIT",
+   "archived": false,
+   "last_push": "2026-12-09",
+   "open_issues": 2954
+  },
+  {
+   "source": "huggingface/transformers",
+   "area": "KI-Inferenz und Runtime",
+   "kind": "github",
+   "reachable": true,
+   "license": "Apache-2.0",
+   "archived": false,
+   "last_push": "2026-12-09",
+   "open_issues": 1273
+  },
+  {
+   "source": "ethz-spylab/agentdojo",
+   "area": "Sicherheit und KI-Agenten",
+   "kind": "github",
+   "reachable": true,
+   "license": "MIT",
+   "archived": false,
+   "last_push": "2026-06-02",
+   "open_issues": 122
+  },
+  {
+   "source": "EuroEval/leaderboards",
+   "area": "Europäische Sprachqualität",
+   "kind": "github",
+   "reachable": true,
+   "license": "MIT",
+   "archived": true,
+   "last_push": "2026-04-20",
+   "open_issues": 0
+  },
+  {
+   "source": "Telefonica-Scientific-Research/european-ifeval",
+   "area": "Europäische Sprachqualität",
+   "kind": "github",
+   "reachable": true,
+   "license": "Apache-2.0",
+   "archived": false,
+   "last_push": "2026-11-04",
+   "open_issues": 0
+  },
+  {
+   "source": "LibreOffice/core",
+   "area": "Bürosoftware",
+   "kind": "github",
+   "reachable": true,
+   "license": "GPL-3.0",
+   "archived": false,
+   "last_push": "2026-12-09",
+   "open_issues": 3
+  },
+  {
+   "source": "py-pdf/pypdf",
+   "area": "Dokumentenverarbeitung",
+   "kind": "github",
+   "reachable": true,
+   "license": "NOASSERTION",
+   "archived": false,
+   "last_push": "2026-12-09",
+   "open_issues": 169
+  },
+  {
+   "source": "tesseract-ocr/tesseract",
+   "area": "Dokumentenverarbeitung",
+   "kind": "github",
+   "reachable": true,
+   "license": "Apache-2.0",
+   "archived": false,
+   "last_push": "2026-12-09",
+   "open_issues": 505
+  },
+  {
+   "source": "ZUGFeRD/mustangproject",
+   "area": "E-Rechnung",
+   "kind": "github",
+   "reachable": true,
+   "license": "Apache-2.0",
+   "archived": false,
+   "last_push": "2026-12-04",
+   "open_issues": 159
+  },
+  {
+   "source": "itplr-kosit/xrechnung-testsuite",
+   "area": "E-Rechnung DE",
+   "kind": "github",
+   "reachable": true,
+   "license": "Apache-2.0",
+   "archived": false,
+   "last_push": "2026-09-08",
+   "open_issues": 0
+  },
+  {
+   "source": "itplr-kosit/validator",
+   "area": "E-Rechnung DE",
+   "kind": "github",
+   "reachable": true,
+   "license": "Apache-2.0",
+   "archived": false,
+   "last_push": "2026-11-17",
+   "open_issues": 42
+  },
+  {
+   "source": "austriapro/ebinterface-standards",
+   "area": "E-Rechnung AT",
+   "kind": "github",
+   "reachable": true,
+   "license": "UNBELEGT",
+   "archived": false,
+   "last_push": "2026-10-07",
+   "open_issues": 2
+  },
+  {
+   "source": "OSV",
+   "url": "https://osv.dev/",
+   "kind": "web",
+   "reachable": true,
+   "http": 200
+  },
+  {
+   "source": "GitHub Advisories",
+   "url": "https://github.com/advisories",
+   "kind": "web",
+   "reachable": true,
+   "http": 200
+  },
+  {
+   "source": "OWASP GenAI",
+   "url": "https://genai.owasp.org/",
+   "kind": "web",
+   "reachable": true,
+   "http": 200
+  },
+  {
+   "source": "Gorilla Leaderboard",
+   "url": "https://gorilla.cs.berkeley.edu/leaderboard.html",
+   "kind": "web",
+   "reachable": true,
+   "http": 200
+  },
+  {
+   "source": "NIST AI RMF",
+   "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+   "kind": "web",
+   "reachable": true,
+   "http": 200
+  },
+  {
+   "source": "EuroEval",
+   "url": "https://euroeval.com/",
+   "kind": "web",
+   "reachable": true,
+   "http": 200
+  },
+  {
+   "source": "Document Foundation Bugzilla",
+   "url": "https://bugs.documentfoundation.org/",
+   "kind": "web",
+   "reachable": true,
+   "http": 200
+  },
+  {
+   "source": "e-Rechnung Österreich",
+   "url": "https://www.erechnung.gv.at/",
+   "kind": "web",
+   "reachable": true,
+   "http": 200
+  },
+  {
+   "source": "SIX Zahlungsverkehr",
+   "url": "https://www.six-group.com/de/products-services/banking-services/payment-standardization.html",
+   "kind": "web",
+   "reachable": true,
+   "http": 200
+  },
+  {
+   "source": "EU AI Act (EUR-Lex)",
+   "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+   "kind": "web",
+   "reachable": true,
+   "http": 202
+  },
+  {
+   "source": "DSGVO (EUR-Lex)",
+   "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+   "kind": "web",
+   "reachable": true,
+   "http": 202
+  },
+  {
+   "source": "BDSG",
+   "url": "https://www.gesetze-im-internet.de/bdsg_2018/",
+   "kind": "web",
+   "reachable": true,
+   "http": 200
+  },
+  {
+   "source": "RIS Österreich",
+   "url": "https://www.ris.bka.gv.at/",
+   "kind": "web",
+   "reachable": true,
+   "http": 200
+  },
+  {
+   "source": "Fedlex",
+   "url": "https://www.fedlex.admin.ch/",
+   "kind": "web",
+   "reachable": true,
+   "http": 200
+  },
+  {
+   "source": "EDÖB",
+   "url": "https://www.edoeb.admin.ch/",
+   "kind": "web",
+   "reachable": true,
+   "http": 200
+  },
+  {
+   "source": "Cyber Resilience Act",
+   "url": "https://digital-strategy.ec.europa.eu/en/policies/cra-summary",
+   "kind": "web",
+   "reachable": true,
+   "http": 200
+  }
+ ]
+}

@@ -20,3 +20,38 @@ Aufgabenarten: 5 mit Entwicklungsfällen, 3 teilweise, 2 offen (zehn Arten, nich
 | Mehrzug-Dialoge | entwicklungsfaelle | Bezüge, Korrekturen, „die andere Mail“, Themenwechsel; Gesprächsbezüge überleben einen Neustart, Wortlaut nicht | lange Dialoge über viele Züge und mehrere Personen am Gerät nicht gemessen |
 | DACH-Geschäftssprache | entwicklungsfaelle | Zahlen- und Datumsformate, Monatsnamen, österreichische und schweizerische Schreibweisen, Handwerksmails (dach 10/10 Entwicklungsdaten) | nur zehn Fälle je Lauf, Dialekt und Branchensprache breiter nicht geprüft; unabhängige Bewertung durch DACH-Muttersprachler offen |
 | Arbeitsabläufe der Partneranwendung | offen | Schnittstellen sind beschrieben (docs/product-interfaces.md); Mail, Kalender, Rechte-Zähler und Statusabfrage sind auf der Seite der Partneranwendung offen | Ende-zu-Ende-Lauf mit der Partneranwendung fehlt; Bedienung und Oberfläche gehören dazu |
+
+## DACH je Land
+
+Deutschland, Österreich und Schweiz getrennt; nationale Unterschiede werden weder vereinheitlicht noch geraten. Fachquellen: xrechnung-testsuite und validator (KoSIT), mustangproject (ZUGFeRD), ebinterface-standards und erechnung.gv.at (AT), SIX (CH QR-Rechnung). Zustand je Punkt: implementiert und getestet | teilweise | offen.
+
+### Deutschland: 3 implementiert und getestet, 2 offen
+
+| Punkt | Zustand | Beleg |
+|---|---|---|
+| Zahlen- und Datumsformate (1.234,56; TT.MM.JJJJ) | implementiert und getestet | tests/test_vyvy_dates.py, dach-Suite |
+| XRechnung und ZUGFeRD lesen, Rechenprobe Netto + Steuer = Brutto | implementiert und getestet | vyvy_core/einvoice.py, tests/test_vyvy_inputs.py |
+| USt-IdNr und IBAN formal prüfen (Prüfziffer) | implementiert und getestet | vyvy_core/dach_ids.py, tests/test_dach_ids.py |
+| Validierung gegen die Prüfwerkzeuge der KoSIT (Schema, Schematron) mit gültigen und ungültigen Dokumenten der Testsuite | offen | nicht begonnen; Testsuite und Prüfer (Apache-2.0) sind erreichbar, nichts wird automatisch installiert |
+| Angebote, Rechnungen, Mahnungen und Lieferscheine erzeugen | offen | kein Erzeugungsweg |
+
+### Österreich: 2 implementiert und getestet, 2 offen
+
+| Punkt | Zustand | Beleg |
+|---|---|---|
+| Monatsnamen Jänner und Feber | implementiert und getestet | vyvy_core/tools.py (_MONTH), vyvy_core/cases_dach.py (D02), tests/test_vyvy_dach.py |
+| UID (ATU) formal prüfen | implementiert und getestet | vyvy_core/dach_ids.py, tests/test_dach_ids.py |
+| ebInterface lesen und validieren | offen | nicht begonnen; die Quelle austriapro/ebinterface-standards trägt keine erkennbare Lizenz (UNBELEGT): vor einer Übernahme von Daten zu klären |
+| Österreichische Rechnungs- und Verwaltungsanforderungen (e-Rechnung an den Bund) | offen | nicht begonnen |
+
+### Schweiz: 2 teilweise, 2 implementiert und getestet, 2 offen
+
+| Punkt | Zustand | Beleg |
+|---|---|---|
+| CHF und Schweizer Zahlenformate (1'234.50) | teilweise | vyvy_core/tools.py (swiss_style, ch_number) für Tabellensummen; Rechnungsfelder nicht geprüft |
+| UID/CHE-MWST formal prüfen | implementiert und getestet | vyvy_core/dach_ids.py, tests/test_dach_ids.py |
+| QR-IBAN und QR-Referenz (Prüfziffer) formal prüfen | implementiert und getestet | vyvy_core/dach_ids.py, tests/test_dach_ids.py |
+| QR-Rechnung lesen (Zahlteil) und gegen die Anforderungen von SIX prüfen | offen | nicht begonnen |
+| Schweizer Hochdeutsch mit ss statt ß; Schweizerdeutsche Eingaben im vorgesehenen Funktionsumfang | offen | keine eigene Prüfmenge; ob die dach-Suite ss-Schreibung abdeckt, ist nicht belegt |
+| Schweizer Datenschutzanforderungen (DSG) | teilweise | Register DS-05, DA-03: Entwurf und Verweise, rechtliche Prüfung offen |
+

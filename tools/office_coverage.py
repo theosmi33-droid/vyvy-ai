@@ -16,6 +16,7 @@ import importlib
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -59,6 +60,19 @@ def check(doc: dict) -> list[str]:
             bad.append(f"{cid}: keine offenen Punkte genannt")
         if FORBIDDEN.search(json.dumps(c, ensure_ascii=False)):
             bad.append(f"{cid}: Gleichwertigkeitsbehauptung")
+    ok = {"implementiert und getestet", "teilweise", "offen"}
+    for land in ("DE", "AT", "CH"):
+        items = doc.get("dach_countries", {}).get(land)
+        if not items:
+            bad.append(f"dach_countries: {land} fehlt")
+            continue
+        for it in items:
+            if it.get("state") not in ok or not it.get("evidence"):
+                bad.append(f"{land}: {it.get('item', '?')[:40]}: Zustand oder Beleg")
+            if it.get("state") == "implementiert und getestet":
+                m = re.search(r"tests/[\w./]+\.py", it["evidence"])
+                if not m or not (ROOT / m.group(0)).is_file():
+                    bad.append(f"{land}: {it['item'][:40]}: genannter Test fehlt")
     return bad
 
 
@@ -71,6 +85,12 @@ def markdown(doc: dict) -> str:
            "| Aufgabenart | Zustand | Beleg (Entwicklungsdaten) | Offen |", "|---|---|---|---|"]
     for c in doc["categories"]:
         out.append(f"| {c['name']} | {c['state']} | {c['result']} | {'; '.join(c.get('gaps', [])) or '-'} |")
+    land = doc.get("dach_countries")
+    if land:
+        out += ["", "## DACH je Land", "", land["note"], ""]
+        for k, name in (("DE", "Deutschland"), ("AT", "Österreich"), ("CH", "Schweiz")):
+            n = Counter(i["state"] for i in land[k])
+            out += [f"### {name}: " + ", ".join(f"{v} {s}" for s, v in n.items()), "", "| Punkt | Zustand | Beleg |", "|---|---|---|"] + [f"| {i['item']} | {i['state']} | {i['evidence']} |" for i in land[k]] + [""]
     return "\n".join(out) + "\n"
 
 

@@ -23,6 +23,56 @@ STATUS = ("umgesetzt", "teilweise", "offen")
 REVIEW = ("offen", "bestätigt")
 
 
+INSTRUMENTS = [  # (reference prefix, instrument, official source); the article is the rest of the reference text
+    ("DSGVO", "Verordnung (EU) 2016/679 (DSGVO)", "https://eur-lex.europa.eu/eli/reg/2016/679/oj"),
+    ("KI-VO", "Verordnung (EU) 2024/1689 (KI-Verordnung)", "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"),
+    ("Verordnung (EU) 2024/2847", "Verordnung (EU) 2024/2847 (Cyber Resilience Act)", "https://digital-strategy.ec.europa.eu/en/policies/cra-summary"),
+    ("BDSG", "Bundesdatenschutzgesetz (Deutschland)", "https://www.gesetze-im-internet.de/bdsg_2018/"),
+    ("DSG (AT)", "Datenschutzgesetz (Österreich)", "https://www.ris.bka.gv.at/"),
+    ("DSG-CH", "Datenschutzgesetz (Schweiz)", "https://www.fedlex.admin.ch/"),
+    ("DSG (CH)", "Datenschutzgesetz (Schweiz)", "https://www.fedlex.admin.ch/"),
+    ("UrhG", "Urheberrechtsgesetz (Deutschland)", "https://www.gesetze-im-internet.de/urhg/"),
+    ("Apache-2.0", "Apache License 2.0", "https://spdx.org/licenses/Apache-2.0.html"),
+    ("MIT", "MIT License", "https://spdx.org/licenses/MIT.html"),
+]
+VALID_AS_OF = "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+
+
+def enrich(reg: dict) -> dict:
+    """Derive per requirement the legal sources (instrument, article, official URL, validity), the applicability and whether a technical test backs it. Nothing here is a legal finding: applicability and validity say
+    what is still to be confirmed, and `legal_review` is never touched."""
+    for q in reg["requirements"]:
+        srcs = []
+        for ref in q["refs"]:
+            for prefix, name, url in INSTRUMENTS:
+                if ref.startswith(prefix):
+                    srcs.append({"instrument": name, "article": ref[len(prefix):].strip(" ;,") or "gesamt", "url": url, "valid_as_of": VALID_AS_OF})
+                    break
+        q["legal_sources"] = srcs
+        q["applicability"] = "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)" if srcs else "keine Rechtsquelle im Sinn des Registers (Eigentümerentscheid oder Auskunftsgrenze)"
+        q["technically_tested"] = any(str(e.get("file", "")).startswith("tests/") for e in q.get("evidence", []))
+        q["needs_legal_release"] = True
+    return reg
+
+
+def check_sources(reg: dict) -> list[str]:
+    """Legal sources, applicability and test relation of every requirement of the compliance register (not of the readiness register)."""
+    bad = []
+    for q in reg.get("requirements", []):
+        i = q.get("id", "?")
+        for k in ("legal_sources", "applicability", "technically_tested", "needs_legal_release"):
+            if k not in q:
+                bad.append(f"{i}: Feld {k} fehlt (python3 tools/compliance_check.py --enrich)")
+        for ls in q.get("legal_sources", []):
+            if not str(ls.get("url", "")).startswith("https://") or not ls.get("instrument") or not ls.get("article") or not ls.get("valid_as_of"):
+                bad.append(f"{i}: Rechtsquelle unvollständig")
+        if q.get("technically_tested") is True and not any(str(e.get("file", "")).startswith("tests/") for e in q.get("evidence", [])):
+            bad.append(f"{i}: technically_tested ohne Test als Nachweis")
+        if q.get("needs_legal_release") is not True or q.get("legal_review") == "bestätigt" and not q.get("confirmed_by"):
+            bad.append(f"{i}: rechtliche Freigabe nicht als erforderlich geführt oder ohne Bestätiger")
+    return bad
+
+
 def check(reg: dict, root: Path = ROOT) -> list[str]:
     bad, seen = [], set()
     for q in reg.get("requirements", []):
@@ -56,8 +106,9 @@ def markdown(reg: dict) -> str:
     rs = reg["requirements"]
     n = {s: sum(q["status"] == s for q in rs) for s in STATUS}
     out = ["# Compliance-Register", "", f"Stand {reg['stand']}. {reg['note']}", "", f"{len(rs)} Anforderungen: {n['umgesetzt']} umgesetzt, {n['teilweise']} teilweise, {n['offen']} offen. Rechtsprüfung bestätigt: "
-           f"{sum(q['legal_review'] == 'bestätigt' for q in rs)} von {len(rs)}.", "", "| Kennung | Bereich | Bezug | Status | Was fehlt |", "|---|---|---|---|---|"]
-    out += [f"| {q['id']} | {q['area']} | {'; '.join(q['refs'])} | {q['status']} | {q.get('gap', '-')} |" for q in rs]
+           f"{sum(q['legal_review'] == 'bestätigt' for q in rs)} von {len(rs)}.", "", "| Kennung | Bereich | Rechtsquelle (Artikel) | Status | Durch Test gesichert | Rechtliche Freigabe | Was fehlt |", "|---|---|---|---|---|---|---|"]
+    out += [f"| {q['id']} | {q['area']} | " + ("; ".join(f"[{ls['instrument']}]({ls['url']}): {ls['article']}" for ls in q.get("legal_sources", [])) or "; ".join(q["refs"])) + f" | {q['status']} | {'ja' if q.get('technically_tested') else 'nein'} | {q['legal_review']} | {q.get('gap', '-')} |" for q in rs]
+    out += ["", "Gültigkeitsstand der Fassungen: nicht belegt, vor der Freigabe durch die Fachstelle zu bestätigen. Kein Eintrag ist eine juristische Selbstzertifizierung; grüne Tests belegen nur die technische Seite."]
     return "\n".join(out) + "\n"
 
 
@@ -103,10 +154,13 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--md", type=Path)
     ap.add_argument("--register", type=Path, default=ROOT / "core" / "compliance_register.json")
+    ap.add_argument("--enrich", action="store_true", help="write legal sources, applicability and test relation into the compliance register")
     a = ap.parse_args(argv)
     reg = json.loads(a.register.read_text(encoding="utf-8"))
     readiness = "items" in reg
-    bad = check_readiness(reg) if readiness else check(reg)
+    if a.enrich and not readiness:
+        a.register.write_text(json.dumps(enrich(reg), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    bad = check_readiness(reg) if readiness else check(reg) + check_sources(reg)
     if a.md:
         a.md.write_text(markdown_readiness(reg) if readiness else markdown(reg), encoding="utf-8")
     print(json.dumps({("items" if readiness else "requirements"): len(reg["items" if readiness else "requirements"]), "problems": bad}, ensure_ascii=False))
