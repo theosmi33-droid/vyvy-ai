@@ -221,3 +221,37 @@ def test_human_latency_classifies_turns_and_flags_a_missed_budget(tmp_path):
     rows = {r["class"]: r for r in hl.evaluate(hl.collect(tmp_path))}
     assert any("total_p50" in v for v in rows["lookup"]["violations"]) and any("ttft_p50" in v for v in rows["writing"]["violations"]) and any("Stream" in v for v in rows["writing"]["violations"])
     assert hl.main([str(tmp_path)]) == 1
+
+
+def test_the_openai_backend_sends_only_plain_fields_and_cannot_claim_cache_isolation():
+    import http.server
+    import threading
+
+    from vyvy_core.llm import OpenAiServer
+
+    seen = {}
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            seen.update(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+            body = json.dumps({"choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}], "usage": {"completion_tokens": 3, "prompt_tokens": 9}}).encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *a):
+            pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        chat = OpenAiServer(f"http://127.0.0.1:{srv.server_port}", "m1")
+        c = chat.complete([{"role": "user", "content": "x"}], grammar="root ::= a", max_tokens=5)
+        assert c.text == "ok" and c.completion_tokens == 3 and c.prompt_tokens == 9
+        assert "grammar" not in seen and "cache_prompt" not in seen and "chat_template_kwargs" not in seen and seen["model"] == "m1" and seen["stream"] is False  # no llama.cpp extras
+        chat.complete([{"role": "user", "content": "x"}], schema={"type": "object"})
+        assert seen["response_format"]["type"] == "json_schema"
+        assert chat.reset_cache() is False and chat.reset_error  # it cannot prove isolation
+    finally:
+        srv.shutdown()

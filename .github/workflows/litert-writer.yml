@@ -1,0 +1,113 @@
+name: LiteRT-LM as the writing engine – quality of the four suites (experiment, routing stays on llama.cpp)
+
+# Mission 50, phase 5. LiteRT-LM decodes Gemma 4 E2B 1.24 to 1.65 times faster than llama.cpp on the same VM (same-vm-engines.yml). Before any switch the QUALITY must be known: here the engine's own suites run with
+# LiteRT-LM (`litert-lm serve`, plain OpenAI endpoint, Google's E2B file, pinned revision) as the WRITING model, while routing and extraction stay on a llama.cpp server with the frozen own file (compact route with
+# constrained decoding, which LiteRT-LM does not offer). Isolated experiment: the product is unchanged; the owner decides about any engine switch after the numbers. LiteRT-LM has no prompt-state erase, so the
+# answers carry `cache_isolation: not_assured` (a known property of this path, not hidden).
+on:
+  workflow_dispatch:
+    inputs:
+      suites:
+        description: "Comma list of suites: clean, human, dach, lab"
+        type: string
+        default: "clean,human,dach,lab"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  writer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      SUITES: ${{ inputs.suites }}
+      COMMIT: 8387d233a5c1024f236c53ce6d9dea8087deb535
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      VYVY_COMPACT_ROUTE: "1"
+    steps:
+      - name: Validate the input
+        run: |
+          set -euo pipefail
+          [[ "$SUITES" =~ ^(clean|human|dach|lab)(,(clean|human|dach|lab))*$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine
+        run: |
+          set -uo pipefail
+          { lscpu | grep -E "Model name|Architecture|Thread|Core" | cut -c1-200; grep MemTotal /proc/meminfo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+      - name: llama.cpp server (routing) and the frozen own file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          git clone -q https://github.com/ggml-org/llama.cpp /mnt/work/llama
+          git -C /mnt/work/llama checkout -q "$COMMIT"
+          cmake -S /mnt/work/llama -B /mnt/work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF 2>&1 | tail -1
+          cmake --build /mnt/work/build -j4 --target llama-server 2>&1 | tail -1
+          mkdir -p /mnt/work/own
+          gh run download 48203573862 -n vyvy-quant-files -D /mnt/work/own --repo "${{ github.repository }}"
+          python tools/hw_own_model.py check --profile "edge-4gb/main/gemma-4-e2b-q40-ple-q3" --file /mnt/work/own/q40-ple-q3.gguf
+      - name: LiteRT-LM, Google's E2B file (pinned revision, hash recorded), import and serve
+        run: |
+          set -euo pipefail
+          pip install -q litert-lm
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+          sha256sum /mnt/work/model/gemma-4-E2B-it.litertlm | tee -a "$GITHUB_STEP_SUMMARY"
+          litert-lm import --help 2>&1 | head -30 | tee -a "$GITHUB_STEP_SUMMARY" || true
+          litert-lm import /mnt/work/model/gemma-4-E2B-it.litertlm 2>&1 | tail -5 | tee -a "$GITHUB_STEP_SUMMARY" || true
+          litert-lm list 2>&1 | tee -a "$GITHUB_STEP_SUMMARY" || true
+          nohup litert-lm serve --port 9379 > serve.log 2>&1 &
+          for i in $(seq 1 60); do curl -fs http://127.0.0.1:9379/v1/models > models.json && break; sleep 2; done
+          cat models.json | tee -a "$GITHUB_STEP_SUMMARY"
+          python -c "import json; d=json.load(open('models.json')); print(d['data'][0]['id'])" > model-id.txt
+          cat model-id.txt
+      - name: Suites, LiteRT-LM writes, llama.cpp routes
+        run: |
+          set -uo pipefail
+          MODEL="$(cat model-id.txt)"
+          nohup /mnt/work/build/bin/llama-server -m /mnt/work/own/q40-ple-q3.gguf -c 4096 -t 2 --jinja --no-warmup -np 1 --host 127.0.0.1 --port 8083 > llama-route.log 2>&1 &
+          for i in $(seq 1 120); do curl -fs http://127.0.0.1:8083/health > /dev/null && break; sleep 2; done
+          IFS=',' read -ra LIST <<< "$SUITES"
+          for s in "${LIST[@]}"; do
+            case "$s" in
+              clean) ARGS=(--suite clean --n 3 --seed 1) ;;
+              human) ARGS=(--suite human --n 3 --seed 1) ;;
+              dach) ARGS=(--suite dach --n 2 --seed 1) ;;
+              lab) ARGS=(--suite lab --n 1 --seed 1 --stratify 40 --files research/reality_lab/lab_*.json) ;;
+            esac
+            python -m vyvy_core.cases --url http://127.0.0.1:9379 --writer-model "$MODEL" --route-url http://127.0.0.1:8083 "${ARGS[@]}" --out "cases-$s.json" 2>&1 | tail -3 | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Quality and the latency a person feels
+        if: always()
+        run: |
+          set -uo pipefail
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, json
+          print("| Suite | richtig | von | davon kritisch |\n|---|---:|---:|---:|")
+          for f in sorted(glob.glob("cases-*.json")):
+              c = json.load(open(f)); n = ok = crit = 0
+              for runs in c.values():
+                  for r in runs:
+                      n += 1; ok += bool(r.get("ok")); crit += bool(r.get("critical"))
+              print(f"| {f[6:-5]} | {ok} | {n} | {crit} |")
+          PY
+          mkdir -p hl && cp cases-*.json hl/ && python tools/benchmark/human_latency.py hl | tee -a "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: litert-writer
+          path: |
+            machine.txt
+            cases-*.json
+            serve.log
+            models.json
+            llama-route.log
+          retention-days: 30
+          if-no-files-found: ignore

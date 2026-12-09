@@ -81,6 +81,32 @@ class LlamaServer:
         return Completion(msg["content"], usage.get("completion_tokens"), usage.get("prompt_tokens"), time.time() - t0, keep, reason if isinstance(reason, str) else "stop", str(msg.get("reasoning_content") or ""))
 
 
+class OpenAiServer:
+    """Any runtime with the plain OpenAI chat endpoint (LiteRT-LM `serve`, vLLM, ...): no llama.cpp extras (no grammar, no slot actions). A schema is sent as `response_format`, a runtime that ignores it just answers
+    free text; a grammar is not sent (the caller gets unconstrained text and must parse). It cannot erase the prompt state of another conversation: `reset_cache` says False, so the answer carries `cache_isolation:
+    not_assured` as with any runtime that cannot prove it. For experiments and a possible writer role; the product's routing stays on a runtime with constrained decoding."""
+
+    def __init__(self, url: str, model: str, timeout: int = 600) -> None:
+        self.url, self.model, self.timeout = url.rstrip("/"), model, timeout
+        self.reset_error = "Laufzeit ohne Zustandsfreigabe"
+
+    def reset_cache(self) -> bool:
+        return False
+
+    def complete(self, messages, *, schema=None, max_tokens=300, grammar=None) -> Completion:
+        body = {"model": self.model, "messages": messages, "max_tokens": max_tokens, "temperature": 0, "stream": False}
+        if schema is not None and grammar is None:
+            body["response_format"] = {"type": "json_schema", "json_schema": {"name": "out", "strict": True, "schema": schema}}
+        req = urllib.request.Request(self.url + "/v1/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+        t0 = time.time()
+        with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            doc = json.loads(r.read())
+        usage = doc.get("usage", {})
+        reason = doc["choices"][0].get("finish_reason")
+        msg = doc["choices"][0]["message"]
+        return Completion(msg.get("content") or "", usage.get("completion_tokens"), usage.get("prompt_tokens"), time.time() - t0, None, reason if isinstance(reason, str) else "stop", "")
+
+
 @dataclass
 class Scripted:
     """Answers from a function (messages, schema) -> str. Records every call."""
