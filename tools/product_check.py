@@ -41,6 +41,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--model", required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--port", type=int, default=8090)
+    ap.add_argument("--context", type=int, default=0, help="context tokens for this measurement (0 = the profile's own); the profile file is not changed")
+    ap.add_argument("--long-prompt-tokens", type=int, default=0, help="after the clean suite one request with a prompt of about this many tokens and a planted fact (0 = off)")
     a = ap.parse_args(argv)
     rep: dict = {"platform": platform.platform(), "profile": a.profile, "steps": [], "verified": False}
 
@@ -70,7 +72,12 @@ def main(argv: list[str] | None = None) -> int:
         return finish()
     pr = os_guard.Probe("Linux", True, "/", True, True, True, True)
     try:
-        rt = Runtime(load_profile(a.profile), a.server, a.model, a.port, allow_development=True, consent_cgroup=True, probe_fn=lambda: pr, cgroup_root=root, server_log=str(a.out.with_name('server.log')), workdir=a.out.parent / 'vyvy-run')
+        prof = load_profile(a.profile)
+        if a.context:
+            prof = json.loads(json.dumps(prof))
+            prof["context"]["tokens"] = a.context  # a measurement only: qualified_tokens in the profile stays what was measured before
+        rep["context_tokens"] = prof["context"]["tokens"]
+        rt = Runtime(prof, a.server, a.model, a.port, allow_development=True, consent_cgroup=True, probe_fn=lambda: pr, cgroup_root=root, server_log=str(a.out.with_name('server.log')), workdir=a.out.parent / 'vyvy-run')
         rep["prepare"] = rt.prepare()
     except StartRefused as e:
         step("Vorbereitung (Profil, Prüfsumme, Ressourcen)", False, str(e))
@@ -132,6 +139,9 @@ def main(argv: list[str] | None = None) -> int:
     h0 = rt.sup._handle
     rep["server_rss_after_suite_mb"] = round(proc_reading(h0.pid).rss_mb or 0, 1) if h0 is not None else None
 
+    if a.long_prompt_tokens:
+        long_step(a, rt, rep, step, proc_resources)
+
     pid1 = rt.sup._handle.pid
     os.kill(pid1, signal.SIGKILL)
     ok = wait_normal(300, pid1)
@@ -168,6 +178,58 @@ def main(argv: list[str] | None = None) -> int:
     rt.stop("Ende des Tests")
     rep["supervisor_events"] = [{"kind": e.kind, "to": e.to_state, "reason": e.reason} for e in rt.sup.events]
     return finish()
+
+
+NEEDLE = "LX-7316-QB"
+_PARAGRAPHS = [
+    "Der Außendienst meldet, dass die Lieferung für das Lager Süd am {n}. des Monats eingetroffen ist und noch geprüft wird. Die Rechnung zu Auftrag {n}{n} liegt der Buchhaltung vor, die Zahlung ist für die folgende Woche vorgesehen.",
+    "Im Protokoll der Besprechung {n} steht, dass die Geschäftsführung die Anschaffung eines zweiten Hubwagens zurückgestellt hat. Offen bleibt, ob der Lieferant einen Preisnachlass gewährt, wenn mehrere Geräte zugleich bestellt werden.",
+    "Frau Winkler aus der Personalabteilung bittet darum, die Urlaubsplanung für das nächste Quartal bis Freitag einzureichen. Wer Überstunden abbauen möchte, soll das mit der Teamleitung abstimmen und im Kalender eintragen.",
+]
+
+
+def build_long_prompt(url: str, target_tokens: int) -> tuple[str, int]:
+    """German office text of about `target_tokens` tokens (counted by the server's own tokenizer) with ONE planted fact in the middle. Generic text, no customer and no acceptance data."""
+    import urllib.request
+
+    def count(text: str) -> int:
+        req = urllib.request.Request(url + "/tokenize", data=json.dumps({"content": text}).encode(), headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return len(json.loads(r.read())["tokens"])
+
+    unit = [p.format(n=i) for i in range(1, 7) for p in _PARAGRAPHS]
+    per = max(1, count("\n\n".join(unit)) // len(unit))
+    n_par = max(4, (target_tokens - 120) // per)
+    paras = [unit[i % len(unit)] for i in range(n_par)]
+    paras[len(paras) // 2] = f"Die Ablagenummer des Vorgangs lautet {NEEDLE}. Sie steht auf dem Deckblatt der Akte."
+    text = "\n\n".join(paras)
+    while count(text) > target_tokens and len(paras) > 4:  # shorten until the count fits (the planted paragraph stays in the middle)
+        del paras[1]
+        text = "\n\n".join(paras)
+    return text, count(text)
+
+
+def long_step(a, rt, rep: dict, step, proc_resources) -> None:
+    """One request with a prompt that fills the context: the planted fact must be found, the whole AI memory at that moment stays under the class budget, no swap."""
+    chat = LlamaServer.for_pack(model_pack_of(rt), rt.url, timeout=1500)
+    text, n_tok = build_long_prompt(rt.url, a.long_prompt_tokens)
+    sampler = proc_resources.Sampler([rt.sup._handle.pid], interval=0.5).start()
+    t0 = time.monotonic()
+    err = None
+    try:
+        out = chat.complete([{"role": "user", "content": f"<text>\n{text}\n</text>\nWie lautet die Ablagenummer des Vorgangs im Text? Antworte nur mit der Nummer."}], max_tokens=24)
+        answer, prompt_n = out.text.strip(), out.prompt_tokens
+    except OSError as e:
+        answer, prompt_n, err = "", None, type(e).__name__
+    finally:
+        sampler.stop()
+    res = {k: v for k, v in sampler.summary().items() if k != "timeline_rss_mb"}
+    rep["long_prompt"] = {"requested_tokens": a.long_prompt_tokens, "counted_tokens": n_tok, "server_prompt_tokens": prompt_n, "seconds": round(time.monotonic() - t0, 1), "answer": answer, "error": err, **{k: res.get(k) for k in ("peak_pss_mb", "peak_rss_mb", "peak_swap_mb", "major_faults")}}
+    budget = rt.classes[rt.profile["class"]].ai_budget_bytes // 1_000_000
+    step(f"langer Kontext: Prompt von {prompt_n or n_tok} Token, die eingefügte Angabe wird gefunden", NEEDLE in answer, {"antwort": answer, "fehler": err, "sekunden": rep["long_prompt"]["seconds"]})
+    peak = res.get("peak_pss_mb") or res.get("peak_rss_mb") or 0
+    step("langer Kontext: Speicher des Servers unter dem Klassenbudget (der Engine-Prozess läuft in diesem Schritt nicht), kein Swap", 0 < peak <= budget and (res.get("peak_swap_mb") or 0) == 0,
+         {"server_pss_mb": res.get("peak_pss_mb"), "server_rss_mb": res.get("peak_rss_mb"), "budget_mb": budget, "swap_mb": res.get("peak_swap_mb")})
 
 
 def model_pack_of(rt: Runtime):

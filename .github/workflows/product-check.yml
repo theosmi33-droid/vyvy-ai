@@ -18,6 +18,14 @@ on:
         description: "File name inside the artifact"
         type: string
         default: "q40-ple-q3.gguf"
+      context:
+        description: "Context tokens for this measurement (digits, 0 = the profile's own); the profile file is not changed"
+        type: string
+        default: "0"
+      long_prompt_tokens:
+        description: "One request with a prompt of about this many tokens and a planted fact after the clean suite (digits, 0 = off)"
+        type: string
+        default: "0"
 
 permissions:
   contents: read
@@ -31,12 +39,14 @@ jobs:
       PROFILE: ${{ inputs.profile }}
       ARTIFACT_RUN: ${{ inputs.artifact_run }}
       MODEL_FILE: ${{ inputs.model_file }}
+      CONTEXT: ${{ inputs.context }}
+      LONG_PROMPT: ${{ inputs.long_prompt_tokens }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Validate the inputs
         run: |
           set -euo pipefail
-          [[ "$PROFILE" =~ ^[a-z0-9./-]{3,80}$ && "$ARTIFACT_RUN" =~ ^[0-9]{6,20}$ && "$MODEL_FILE" =~ ^[A-Za-z0-9._-]{3,80}\.gguf$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+          [[ "$PROFILE" =~ ^[a-z0-9./-]{3,80}$ && "$ARTIFACT_RUN" =~ ^[0-9]{6,20}$ && "$MODEL_FILE" =~ ^[A-Za-z0-9._-]{3,80}\.gguf$ && "$CONTEXT" =~ ^[0-9]{1,5}$ && "$LONG_PROMPT" =~ ^[0-9]{1,5}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -65,7 +75,7 @@ jobs:
           gh run download "$ARTIFACT_RUN" -n vyvy-quant-files -D model-dl --repo "${{ github.repository }}"
           ls -la model-dl
       - name: Start path with the real model, crash and hang injected
-        run: sudo env "PATH=$PATH" python tools/product_check.py --profile "$PROFILE" --server "$PWD/build/bin/llama-server" --model "$PWD/model-dl/$MODEL_FILE" --out product-check.json
+        run: sudo env "PATH=$PATH" python tools/product_check.py --profile "$PROFILE" --server "$PWD/build/bin/llama-server" --model "$PWD/model-dl/$MODEL_FILE" --context "$CONTEXT" --long-prompt-tokens "$LONG_PROMPT" --out product-check.json
       - name: Report
         if: always()
         run: python -c "import json; d=json.load(open('product-check.json')); print(json.dumps(d, ensure_ascii=False, indent=1, default=str))" | tee -a "$GITHUB_STEP_SUMMARY"
