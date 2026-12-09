@@ -25,11 +25,28 @@ def theoretical_gb_s(p: dict) -> float:
     return p["channels"] * p["bus_bits"] / 8 * p["mega_transfers"] / 1000
 
 
+def variants(ref: dict) -> dict:
+    """Every reference profile in every channel configuration it can be bought in: `A` stays the first-assumed configuration, `A-1K` and `A-2K` name the single- and dual-channel ones."""
+    out = {}
+    for name, p in ref["profiles"].items():
+        out[name] = p
+        for ch in p.get("channel_variants", []):
+            out[f"{name}-{ch}K"] = {**p, "channels": ch, "name": f"{p['name']} ({'Einkanal' if ch == 1 else 'Zweikanal'})"}
+    return out
+
+
+def ram_headroom_gb(ref: dict, profile: str, ram_gb: float | None = None) -> float:
+    """RAM left for the AI after the office load (assumption values of `office_load`, not measured): what the class budget has to fit into."""
+    p = ref["profiles"][profile]
+    ram = ram_gb if ram_gb is not None else float(str(p["system_ram_gb"]).split()[-1])
+    return round(ram - sum(ref["office_load"]["components_gb"].values()), 2)
+
+
 def predict(ref: dict, fmt: str = "Q4_K_M", model_over_stream: float | None = None) -> dict:
     size = ref["memory_bytes_per_token"][fmt]
     eff = ref["assumptions"]["effective_over_theoretical"]
     out = {}
-    for name, p in ref["profiles"].items():
+    for name, p in variants(ref).items():
         peak = theoretical_gb_s(p)
         row = {"profile": p["name"], "theoretical_gb_s": round(peak, 1), "evidence": "Rechnung/Annahme, nicht gemessen",
                "tokens_per_s_estimate": {k: round(peak * 1e9 * v / size, 1) for k, v in eff.items()}}

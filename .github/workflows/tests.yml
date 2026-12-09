@@ -4,8 +4,13 @@ name: Tests
 on:
   push:
     branches: [main]
-    paths: ["tools/**", "training/**", "runner/**", "tests/**", ".github/workflows/tests.yml"]
+    paths: ["vyvy_core/**", "core/**", "vsae/**", "tools/**", "training/**", "runner/**", "tests/**", "docs/**", "requirements.txt", "research/manifests/**", "research/provenance/**", "research/sbom/**", ".github/workflows/**"]
   workflow_dispatch:
+
+# A newer push to main contains everything of the older one: its still-running test run is obsolete. Only this development check is cancelled this way; acceptance and measurement runs never are.
+concurrency:
+  group: tests-main
+  cancel-in-progress: true
 
 permissions:
   contents: read

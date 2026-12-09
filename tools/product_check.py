@@ -41,10 +41,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--model", required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--port", type=int, default=8090)
+    ap.add_argument("--provenance", type=Path, default=None, help="runtime-provenance.json written by the workflow (commit, cache key, cache hit, toolchain, binary hash); copied into the report")
     ap.add_argument("--context", type=int, default=0, help="context tokens for this measurement (0 = the profile's own); the profile file is not changed")
     ap.add_argument("--long-prompt-tokens", type=int, default=0, help="after the clean suite one request with a prompt of about this many tokens and a planted fact (0 = off)")
     a = ap.parse_args(argv)
     rep: dict = {"platform": platform.platform(), "profile": a.profile, "steps": [], "verified": False}
+    import hashlib
+
+    srv = Path(a.server)
+    rep["server_binary"] = {"path": str(srv), "sha256": hashlib.sha256(srv.read_bytes()).hexdigest() if srv.is_file() else None, "bytes": srv.stat().st_size if srv.is_file() else None}  # the binary this run really starts
+    if a.provenance and a.provenance.is_file():
+        rep["runtime_provenance"] = json.loads(a.provenance.read_text(encoding="utf-8"))
 
     def step(name: str, ok: bool, detail=None) -> bool:
         rep["steps"].append({"step": name, "ok": ok, "detail": detail})
@@ -58,6 +65,11 @@ def main(argv: list[str] | None = None) -> int:
         rep["verified"] = bool(rep["steps"]) and all(s["ok"] for s in rep["steps"])
         a.out.write_text(json.dumps(rep, ensure_ascii=False, indent=1, default=str) + "\n", encoding="utf-8")
         return 0 if rep["verified"] else 1
+
+    prov = rep.get("runtime_provenance")
+    if prov is not None:
+        step("Herkunft: das gestartete Programm ist das aufgezeichnete (Hash des Binaries), am festgelegten Commit des Betriebsprofils", prov.get("binary_sha256") == rep["server_binary"]["sha256"],
+             {"cache_hit": prov.get("cache_hit"), "commit": prov.get("runtime_repo_commit"), "binary_sha256": rep["server_binary"]["sha256"], "cache_key": prov.get("cache_key")})
 
     root = os_guard.CGROUP_ROOT
     if platform.system() != "Linux" or os.geteuid() != 0 or not (root / "cgroup.controllers").is_file():

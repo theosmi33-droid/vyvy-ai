@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 
 from . import tools as T
 from .actions import CATALOGUE, PartnerActions, ValidationError, validate
-from .auth import Identity, Ledger, Policy, canonical
+from .auth import ConfirmationSeal, Identity, Ledger, Policy, canonical
 from .data import PartnerData
 from .llm import Chat
 
@@ -38,6 +38,8 @@ class Proposal:
     description: str
     risk: str
     key: str
+    issued: str = ""  # time of issue and MAC of an expiring confirmation (auth.ConfirmationSeal); empty without a seal
+    mac: str = ""
 
 
 @dataclass
@@ -51,8 +53,10 @@ class AgentResult:
 
 
 class Agent:
-    def __init__(self, chat: Chat, data: PartnerData, policy: Policy, partner: PartnerActions, ledger: Ledger | None = None, today=dt.date.today) -> None:
+    def __init__(self, chat: Chat, data: PartnerData, policy: Policy, partner: PartnerActions, ledger: Ledger | None = None, today=dt.date.today, seal: ConfirmationSeal | None = None) -> None:
         self.chat, self.data, self.policy, self.partner, self.ledger, self.today = chat, data, policy, partner, ledger or Ledger(), today
+        self.seal = seal
+        self.ledger.register_confirmer(seal)
         self.audit: list[dict] = []
 
     def run(self, who: Identity, utterance: str, catalog: dict) -> AgentResult:
@@ -102,7 +106,7 @@ class Agent:
         if not d.allowed:
             res.problems.append(f"{name}: {d.reason}")
             return
-        res.proposals.append(Proposal(name, clean, spec.describe(clean), spec.risk, canonical(who, name, clean)))
+        res.proposals.append(Proposal(name, clean, spec.describe(clean), spec.risk, canonical(who, name, clean), **(self.seal.issue(who, name, clean) if self.seal else {})))
 
     def _text(self, res: AgentResult) -> str:
         parts = [r["text"] for r in res.reads if r["text"]]
@@ -122,6 +126,9 @@ class Agent:
                 break
             if p.risk == "irreversible" and p.key not in (acknowledge_irreversible or set()):
                 outcomes.append({"action": p.action, "status": "refused", "message": "Nicht rückgängig zu machende Aktion: ausdrückliche zusätzliche Bestätigung fehlt."})
+                break
+            if self.seal is not None and (why := self.seal.check(who, p.action, p.args, p.issued, p.mac)):
+                outcomes.append({"action": p.action, "status": "refused", "message": why})
                 break
             d = self.policy.authorize(who, CATALOGUE[p.action].authorisation, p.args)  # again, right before the effect
             if not d.allowed:

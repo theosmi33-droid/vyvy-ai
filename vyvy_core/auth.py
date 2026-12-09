@@ -62,6 +62,47 @@ def canonical(who: Identity, action: str, args: dict) -> str:
     return hashlib.sha256(json.dumps({"u": who.user, "t": who.tenant, "a": action, "args": args}, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
+class ReplayRisk(Exception):
+    """Raised when a finished outcome would be forgotten while an old confirmation could still run the same action again."""
+
+
+class ConfirmationSeal:
+    """A confirmation is only valid for a limited time. The proposal carries the time it was issued and a MAC over identity, action, arguments and that time (HMAC-SHA256, key held by the product, never by the
+    model or the client). A confirmation that is older than `ttl_minutes`, was altered or comes from another person is refused BEFORE the ledger is asked, so forgetting a finished outcome (`Ledger.purge`)
+    can never let an old confirmation run again."""
+
+    def __init__(self, key: bytes, ttl_minutes: int = 30, now=None) -> None:
+        if not isinstance(key, (bytes, bytearray)) or len(key) < 16:
+            raise ValueError("Schlüssel für Bestätigungen: mindestens 16 Byte")
+        if not 1 <= ttl_minutes <= 24 * 60:
+            raise ValueError("Gültigkeit einer Bestätigung zwischen 1 Minute und 24 Stunden")
+        self._key, self.ttl, self._now = bytes(key), dt.timedelta(minutes=ttl_minutes), now or _now
+
+    def _mac(self, who: Identity, action: str, args: dict, issued: str) -> str:
+        import hmac
+
+        text = json.dumps({"t": who.tenant, "u": who.user, "a": action, "g": args, "i": issued}, sort_keys=True, ensure_ascii=False)
+        return hmac.new(self._key, text.encode(), hashlib.sha256).hexdigest()
+
+    def issue(self, who: Identity, action: str, args: dict) -> dict:
+        issued = self._now().isoformat()
+        return {"issued": issued, "mac": self._mac(who, action, args, issued)}
+
+    def check(self, who: Identity, action: str, args: dict, issued, mac) -> str | None:
+        """None when the confirmation is valid, else the reason (a sentence for the person)."""
+        import hmac
+
+        if not isinstance(issued, str) or not isinstance(mac, str) or not hmac.compare_digest(mac, self._mac(who, action, args, issued)):
+            return "Die Bestätigung gehört nicht zu diesem Vorschlag oder wurde verändert. Bitte den Vorschlag neu anfordern."
+        try:
+            age = self._now() - dt.datetime.fromisoformat(issued)
+        except ValueError:
+            return "Die Bestätigung hat keine gültige Zeitangabe. Bitte den Vorschlag neu anfordern."
+        if age > self.ttl or age < -dt.timedelta(minutes=1):
+            return "Die Bestätigung ist abgelaufen. Bitte den Vorschlag neu anfordern und erneut bestätigen."
+        return None
+
+
 class NotExecuted(Exception):
     """Raised by an executor that is SURE nothing happened (refused before the first effect). Any other exception leaves the outcome unknown."""
 
@@ -111,6 +152,9 @@ class Ledger:
     done: dict[str, dict] = field(default_factory=dict)
     unknown: set[str] = field(default_factory=set)
     store: SqliteLedgerStore | None = None
+    confirmers: int = 0
+    guarded: int = 0
+    guard_ttl: dt.timedelta = dt.timedelta(0)
 
     def __post_init__(self) -> None:
         if self.store is not None:
@@ -120,8 +164,20 @@ class Ledger:
                 else:  # in_flight after a restart means the process died in the middle of the action
                     self.unknown.add(key)
 
+    def register_confirmer(self, seal: "ConfirmationSeal | None") -> None:
+        """Every component that confirms actions through this ledger says whether its confirmations expire (a seal) or not."""
+        self.confirmers += 1
+        if seal is not None:
+            self.guarded += 1
+            self.guard_ttl = max(self.guard_ttl, seal.ttl)
+
     def purge(self, older_than_days: int, now: dt.datetime | None = None) -> int:
-        """Forget finished outcomes older than the window (store and memory). A repeated identical request after that is a new action again; `in_flight` and `unknown` stay."""
+        """Forget finished outcomes older than the window (store and memory). `in_flight` and `unknown` stay. Refused (`ReplayRisk`) unless EVERY confirmer of this ledger issues expiring confirmations and the
+        window is longer than twice their validity: otherwise an old confirmation of the same action would run again after the outcome is gone (double execution of a confirmed write)."""
+        if self.confirmers == 0 or self.guarded != self.confirmers:
+            raise ReplayRisk("Es gibt Bestätigungen ohne Ablauf an diesem Ledger: Löschen abgeschlossener Ergebnisse würde eine doppelte Ausführung erlauben.")
+        if dt.timedelta(days=older_than_days) <= 2 * self.guard_ttl:
+            raise ReplayRisk("Die Frist muss länger sein als das Doppelte der Gültigkeit einer Bestätigung.")
         if self.store is None:
             return 0
         keys = self.store.purge_done(older_than_days, now)

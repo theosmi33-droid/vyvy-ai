@@ -22,7 +22,7 @@ from . import ai_act
 from . import audit as audit_mod
 from .audit import AuditStore
 from . import verify as V
-from .auth import Identity, Ledger, Policy, canonical
+from .auth import ConfirmationSeal, Identity, Ledger, Policy, canonical
 from .data import PartnerData
 from .guard import ForeignDataBlocked, GuardedData, check_answer, identity_key
 from . import mailtrim
@@ -147,7 +147,7 @@ def _loads_lenient(text: str) -> dict:
 
 
 class Assistant:
-    def __init__(self, chat: Chat, data: PartnerData, policy: Policy, ledger: Ledger | None = None, today: Callable[[], dt.date] = T.local_today,
+    def __init__(self, chat: Chat, data: PartnerData, policy: Policy, ledger: Ledger | None = None, today: Callable[[], dt.date] = T.local_today, seal: ConfirmationSeal | None = None,
                  executor: Callable[[Identity, dict], dict] | None = None, probe: Callable[[Identity, dict], dict | None] | None = None, route_chat: Chat | None = None,
                  audit: AuditStore | None = None, model_revision: str = "", runtime_revision: str = "", parts: bool | None = None, context: bool | None = None, fast: bool | None = None, enum_ids: bool | None = None, datafirst: bool | None = None, mailtrim_on: bool | None = None, reset_on_start: bool = True) -> None:
         self.chat, self.data, self.policy, self.ledger, self.today = chat, GuardedData(data), policy, ledger or Ledger(), today  # every read is checked against the asking identity once more (guard.py)
@@ -166,6 +166,8 @@ class Assistant:
         self.datafirst = os.environ.get("VYVY_DATAFIRST") == "1" if datafirst is None else datafirst  # the source text comes BEFORE the task in the writer's message, so that summary and reply to the same mail share the processed prefix (cache)
         self.mailtrim = os.environ.get("VYVY_MAILTRIM") == "1" if mailtrim_on is None else mailtrim_on  # the model reads the mail without quotes and footers that carry no fact the rest lacks (mailtrim.py); the original stays
         self.audit, self.model_revision, self.runtime_revision = audit, model_revision, runtime_revision
+        self.seal = seal  # expiring confirmations (auth.ConfirmationSeal); without it the confirmation does not expire and the ledger refuses to forget outcomes
+        self.ledger.register_confirmer(seal)
         self.executor = executor or (lambda who, action: {"status": "done", "action": action["action"]})
         self.probe = probe or (lambda who, action: None)
 
@@ -317,6 +319,8 @@ class Assistant:
         """Provenance of the content and one data-sparing audit row; neither stores or adds any text of the answer."""
         if not ans.telemetry:
             ans.telemetry = self._rec.summary()
+        if self.seal is not None and ans.proposal and "mac" not in ans.proposal:
+            ans.proposal = {**ans.proposal, **self.seal.issue(who, ans.proposal["action"], ans.proposal["args"])}  # the time of issue and its MAC travel with the proposal
         origin = "ai_generated" if ans.status == "written" else "deterministic"
         ans.provenance = ai_act.provenance(origin, ans.text, model_revision=self.model_revision, runtime_revision=self.runtime_revision)
         if self.audit is not None:
@@ -802,6 +806,8 @@ class Assistant:
     def _confirm(self, who: Identity, proposal: dict, confirmed_data: dict) -> tuple[dict, str, str]:
         if confirmed_data != proposal["args"]:
             return {"status": "refused", "message": "Die bestätigten Angaben weichen vom Entwurf ab."}, "not_applicable", "confirmation_mismatch"
+        if self.seal is not None and (why := self.seal.check(who, proposal["action"], proposal["args"], proposal.get("issued"), proposal.get("mac"))):
+            return {"status": "refused", "message": why}, "not_applicable", "confirmation_expired"  # before the ledger: an old confirmation never reaches it
         d = self.policy.authorize(who, proposal["action"], proposal["args"])
         if not d.allowed:
             return {"status": "refused", "message": d.reason}, "denied", "authorization_denied"

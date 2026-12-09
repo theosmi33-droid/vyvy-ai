@@ -64,13 +64,22 @@ jobs:
           read -r repo commit < runtime.txt
           [[ "$repo" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$commit" =~ ^[0-9a-f]{40}$ ]]
           echo "RT_COMMIT=$commit" >> "$GITHUB_ENV"
-      - name: Runtime build from the cache (keyed by pinned commit and build flags)
+      - name: Build identity (commit, architecture, system, toolchain, build flags)
+        run: |
+          set -euo pipefail
+          flags="-DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF"
+          tool="$(gcc -dumpfullversion)-$(cmake --version | head -1 | awk '{print $3}')-${ImageVersion:-unknown}"
+          ident="$(printf '%s|%s|%s|%s|%s' "$RT_COMMIT" "$(uname -m)" "$(uname -s)" "$tool" "$flags" | sha256sum | cut -c1-40)"
+          echo "BUILD_FLAGS=$flags" >> "$GITHUB_ENV"
+          echo "BUILD_TOOLCHAIN=$tool" >> "$GITHUB_ENV"
+          echo "BUILD_IDENT=$ident" >> "$GITHUB_ENV"
+      - name: Runtime build from the cache (exact key only, no fallback to another key)
         id: rtcache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: build
-          key: llama-server-${{ runner.os }}-${{ env.RT_COMMIT }}-avx2-fma-f16c-static
-      - name: Runtime at the commit of the profile (build, only without a cache hit)
+          key: llama-server-${{ env.BUILD_IDENT }}
+      - name: Runtime at the commit of the profile (build, only without an exact cache hit)
         if: steps.rtcache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
@@ -78,8 +87,21 @@ jobs:
           read -r repo commit < runtime.txt
           git clone -q "https://github.com/$repo" llama
           git -C llama checkout -q "$commit"
-          cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF > /dev/null
+          cmake -S llama -B build -G Ninja $BUILD_FLAGS > /dev/null
           cmake --build build -j4 --target llama-server 2>&1 | tail -2
+          printf '%s\n' "$commit" > build/COMMIT
+          sha256sum build/bin/llama-server | cut -d' ' -f1 > build/BINARY_SHA256
+      - name: Runtime provenance (binary actually used) and public-cache guard
+        run: |
+          set -euo pipefail
+          [ "$(cat build/COMMIT)" = "$RT_COMMIT" ] || { echo "Cache-Treffer gehört zu einem anderen Commit"; exit 1; }
+          [ "$(sha256sum build/bin/llama-server | cut -d' ' -f1)" = "$(cat build/BINARY_SHA256)" ] || { echo "Binary weicht vom aufgezeichneten Hash ab"; exit 1; }
+          if find build -type f \( -name '*.gguf' -o -name '*.safetensors' -o -name '*.bin' -size +50M \) | grep -q .; then echo "Gewichte im öffentlichen Cache-Verzeichnis"; exit 1; fi
+          python - <<'PY'
+          import json, os
+          json.dump({"runtime_repo_commit": os.environ["RT_COMMIT"], "cache_key": "llama-server-" + os.environ["BUILD_IDENT"], "cache_hit": "${{ steps.rtcache.outputs.cache-hit }}" == "true",
+                     "toolchain": os.environ["BUILD_TOOLCHAIN"], "build_flags": os.environ["BUILD_FLAGS"], "binary_sha256": open("build/BINARY_SHA256").read().strip(), "workflow_run": os.environ["GITHUB_RUN_ID"]}, open("runtime-provenance.json", "w"), indent=1)
+          PY
       - name: Model file from the artifact (hash is checked by the start path)
         run: |
           set -euo pipefail
@@ -87,7 +109,7 @@ jobs:
           gh run download "$ARTIFACT_RUN" -n vyvy-quant-files -D model-dl --repo "${{ github.repository }}"
           ls -la model-dl
       - name: Start path with the real model, crash and hang injected
-        run: sudo env "PATH=$PATH" python tools/product_check.py --profile "$PROFILE" --server "$PWD/build/bin/llama-server" --model "$PWD/model-dl/$MODEL_FILE" --context "$CONTEXT" --long-prompt-tokens "$LONG_PROMPT" --out product-check.json
+        run: sudo env "PATH=$PATH" python tools/product_check.py --profile "$PROFILE" --server "$PWD/build/bin/llama-server" --model "$PWD/model-dl/$MODEL_FILE" --context "$CONTEXT" --long-prompt-tokens "$LONG_PROMPT" --provenance runtime-provenance.json --out product-check.json
       - name: Report
         if: always()
         run: python -c "import json; d=json.load(open('product-check.json')); print(json.dumps(d, ensure_ascii=False, indent=1, default=str))" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -97,5 +119,6 @@ jobs:
           name: product-check
           path: |
             product-check.json
+            runtime-provenance.json
             server.log
           retention-days: 14

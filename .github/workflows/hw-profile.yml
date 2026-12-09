@@ -3,7 +3,7 @@ name: Hardware reality (cloud VM)
 # Memory bandwidth of the runner VM, three ways, and what token generation really reaches on it: (1) STREAM, the standard benchmark (source from its official page,
 # https://www.cs.virginia.edu/stream/, compiled here, hash printed), (2) a model-like read benchmark (tools/read_bw.c: sequential read of 2 GiB, what generation does with the weights),
 # (3) llama-bench token generation of Qwen3.5-4B Q4_K_M with the weight bytes, giving the bandwidth the model run reaches. The ratio model/STREAM calibrates the estimates for the
-# reference profiles A (N100, 8 GB), B (dual-channel DDR4), C (dual-channel DDR5) of core/hardware_reference.json. Evidence level: CLOUD MEASUREMENT of one VM, not target hardware.
+# reference profiles A (Core i5-8250U, 8 GB DDR4), B (Core i5-8500, 8 to 16 GB DDR4), C (Ryzen 5 PRO 4650G, 16 GB DDR4), each single- and dual-channel of core/hardware_reference.json. Evidence level: CLOUD MEASUREMENT of one VM, not target hardware.
 on:
   workflow_dispatch:
     inputs:

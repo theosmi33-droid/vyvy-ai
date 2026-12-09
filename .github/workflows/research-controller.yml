@@ -63,7 +63,10 @@ jobs:
           [ "$NO_KAGGLE" = true ] && flags+=(--no-kaggle)
           python tools/research_controller.py plan --out plan.json "${flags[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "do=$(python -c "import json; print(json.load(open('plan.json'))['action']['do'])")" >> "$GITHUB_OUTPUT"
-          echo "commit=$(python -c "import json; p=json.load(open('plan.json')); print('true' if p['commit'] or p['action']['do']=='dispatch' else 'false')")" >> "$GITHUB_OUTPUT"
+          want="$(python -c "import json; p=json.load(open('plan.json')); print('true' if p['commit'] or p['action']['do']=='dispatch' else 'false')")"
+          # no commit for a state that differs only by counters, time stamps and checksums (a dispatch always commits: the claim must reach main)
+          if [ "$want" = true ] && [ "$(python -c "import json; print(json.load(open('plan.json'))['action']['do'])")" != dispatch ] && ! python tools/state_commit_gate.py research/state.json > gate.txt; then want=false; echo "State unchanged apart from time stamps: no commit." >> "$GITHUB_STEP_SUMMARY"; fi
+          echo "commit=$want" >> "$GITHUB_OUTPUT"
 
       - name: Commit the state (the claim comes before the dispatch)
         id: commit
