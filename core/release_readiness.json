@@ -70,7 +70,7 @@
     48239859800,
     48246938362
    ],
-   "gap": "Gemessen ist nur die Server-Spitze: Edge 3892 MB (108 MB Reserve), Professional 6992 MB (1008 MB Reserve). Prozess der Engine, Hilfsdienste (OCR, Audio, Einbettungen) und Hülle nicht im selben Lauf gemessen. Professional-MAIN und -FALLBACK sind nur mit Kontext 4096 gemessen, das Klassenziel ist 8192 (Qualifikation fehlt).",
+   "gap": "Gemessen ist nur die Server-Spitze: Edge 3892 MB (108 MB Reserve), Professional 6992 MB (1008 MB Reserve). Prozess der Engine, Hilfsdienste (OCR, Audio, Einbettungen) und Hülle nicht im selben Lauf gemessen. Professional-MAIN und -FALLBACK sind nur mit Kontext 4096 gemessen, das Klassenziel ist 8192 (Qualifikation fehlt). Der erste Echtlauf zeigte nach EINER Frage nur 1,2 GB Gruppenspitze: die Gewichte sind eingeblendet und werden erst unter Last gelesen, ein solcher Wert ist kein Nachweis. Der Folgelauf misst unter der Clean-Suite der Engine; Hilfsdienste (OCR, Audio, Vision, Einbettungen) fehlen weiter.",
    "next": "Gesamtstack-Messung (Server plus Engine plus Hilfsdienste gleichzeitig)"
   },
   {
@@ -148,10 +148,11 @@
     }
    ],
    "runs": [
-    48260684806
+    48260684806,
+    48275816081
    ],
-   "gap": "Wächter, Zustände NORMAL, PROTECTION, CORE_ONLY und Kernel-Schutz sind an echten Prozessen und am Linux-Kernel bestanden. Der Produktstartweg (vyvy_core/runtime_launcher.py: Profil, Prüfsumme, Ressourcenprüfung, Befehl aus dem Profil, begrenzte Gruppe, Wächter) ist gebaut und mit Hilfsprozessen getestet; der Echtlauf mit echtem Modell (Arbeitsablauf product-check.yml: Absturz und Hängen am laufenden Modell) steht noch aus.",
-   "next": "product-check.yml auswerten; Anbindung an den Wirt (Partneranwendung) ist deren Startweg"
+   "gap": "Echtlauf mit echtem Modell bestanden (Lauf 48275816081, Gemma E2B über den Produktstartweg in der begrenzten Gruppe): Absturz (SIGKILL) erkannt, neu gestartet, der neue Prozess sofort in derselben Gruppe, NORMAL, Frage beantwortet; hängender Prozess (SIGSTOP) nach drei verfehlten Prüfungen kontrolliert gestoppt, neu gestartet, NORMAL. Offen: Windows ohne jeden Schutz, Speicherdruck am echten Modell nicht eingespritzt, Anbindung des Startwegs an den Wirt (Partneranwendung), kein Lauf mit Professional (E4B).",
+   "next": "Speicherdruck am echten Modell einspritzen (Gruppe unter der Spitze), Professional-Lauf, Windows, Anbindung an den Wirt"
   },
   {
    "dod": 9,
