@@ -22,6 +22,14 @@ on:
         description: "Context tokens for this measurement (digits, 0 = the profile's own); the profile file is not changed"
         type: string
         default: "0"
+      runtime_repo:
+        description: "Experiment: another runtime repository instead of the profile's (owner/name); empty = the profile's"
+        type: string
+        default: ""
+      runtime_commit:
+        description: "Experiment: immutable commit (40 hex digits) of that runtime; empty = the profile's"
+        type: string
+        default: ""
       extra_flag:
         description: "One extra server flag for this measurement only (for example: -np 1); empty = none"
         type: string
@@ -46,12 +54,14 @@ jobs:
       CONTEXT: ${{ inputs.context }}
       LONG_PROMPT: ${{ inputs.long_prompt_tokens }}
       EXTRA_FLAG: ${{ inputs.extra_flag }}
+      RT_REPO_OVERRIDE: ${{ inputs.runtime_repo }}
+      RT_COMMIT_OVERRIDE: ${{ inputs.runtime_commit }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Validate the inputs
         run: |
           set -euo pipefail
-          [[ "$PROFILE" =~ ^[a-z0-9./-]{3,80}$ && "$ARTIFACT_RUN" =~ ^[0-9]{6,20}$ && "$MODEL_FILE" =~ ^[A-Za-z0-9._-]{3,80}\.gguf$ && "$CONTEXT" =~ ^[0-9]{1,5}$ && "$LONG_PROMPT" =~ ^[0-9]{1,5}$ && "$EXTRA_FLAG" =~ ^(-{1,2}[A-Za-z][A-Za-z0-9-]*( [A-Za-z0-9._-]+)?)?$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+          [[ "$PROFILE" =~ ^[a-z0-9./-]{3,80}$ && "$ARTIFACT_RUN" =~ ^[0-9]{6,20}$ && "$MODEL_FILE" =~ ^[A-Za-z0-9._-]{3,80}\.gguf$ && "$CONTEXT" =~ ^[0-9]{1,5}$ && "$LONG_PROMPT" =~ ^[0-9]{1,5}$ && "$EXTRA_FLAG" =~ ^(-{1,2}[A-Za-z][A-Za-z0-9-]*( [A-Za-z0-9._-]+)?)?$ && "$RT_REPO_OVERRIDE" =~ ^([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)?$ && "$RT_COMMIT_OVERRIDE" =~ ^([0-9a-f]{40})?$ ]] || { echo "unzulässige Eingabe"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -67,6 +77,7 @@ jobs:
           print(p["runtime"]["repo"], p["runtime"]["commit"])
           PY
           read -r repo commit < runtime.txt
+          if [ -n "$RT_REPO_OVERRIDE" ] && [ -n "$RT_COMMIT_OVERRIDE" ]; then repo="$RT_REPO_OVERRIDE"; commit="$RT_COMMIT_OVERRIDE"; echo "$repo $commit" > runtime.txt; echo "Experiment: Laufzeit $repo@$commit statt der des Profils" | tee -a "$GITHUB_STEP_SUMMARY"; fi
           [[ "$repo" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$commit" =~ ^[0-9a-f]{40}$ ]]
           echo "RT_COMMIT=$commit" >> "$GITHUB_ENV"
       - name: Build identity (commit, architecture, system, toolchain, build flags)
