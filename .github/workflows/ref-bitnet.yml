@@ -1,0 +1,63 @@
+name: Reference D – bitnet.cpp (ternary 2B, AVX2 kernels) on a free x86 runner
+
+# Mission 50, phase 2. Reproduction of Microsoft's bitnet.cpp (MIT, pinned commit, source built here) with the published BitNet-b1.58-2B-4T GGUF (MIT, not gated, pinned revision) and its own benchmark script
+# (utils/e2e_benchmark.py = llama-bench -ngl 0 -b 1 -r 5). A DIFFERENT model with ternary weights (1.2 GB file): this is evidence for what low-bit kernels reach on this machine, not a replacement for E2B/E4B
+# (an isolated experimental path; no model change without approval). Third-party build and benchmark code runs on an ephemeral runner without credentials in the checkout.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      BITNET_COMMIT: 0b341e582afbf9e1011f24744b554c96a3477eb5
+      MODEL_REV: a1f2f1c765812aa8af3f6eda4a313707064bba15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.10"
+      - name: Machine
+        run: |
+          set -uo pipefail
+          { lscpu | grep -E "Model name|Architecture|Thread|Core|L3|Flags" | cut -c1-240; grep MemTotal /proc/meminfo; clang --version | head -1; cmake --version | head -1; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+      - name: bitnet.cpp at the pinned commit
+        run: |
+          set -euo pipefail
+          git clone -q --recursive https://github.com/microsoft/BitNet.git /mnt/work/BitNet
+          git -C /mnt/work/BitNet checkout -q "$BITNET_COMMIT"
+          git -C /mnt/work/BitNet submodule update --init --recursive -q
+          cd /mnt/work/BitNet
+          pip install -q -r requirements.txt
+      - name: Model (pinned revision, hash checked)
+        run: |
+          set -euo pipefail
+          python tools/hf_fetch_pinned.py --repo microsoft/BitNet-b1.58-2B-4T-gguf --revision "$MODEL_REV" --pattern ggml-model-i2_s.gguf --out /mnt/work/BitNet/models/BitNet-b1.58-2B-4T --max-bytes 1300000000 --verify-sha --workers 1 | tail -2
+          sha256sum /mnt/work/BitNet/models/BitNet-b1.58-2B-4T/ggml-model-i2_s.gguf | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Build (setup_env.py, i2_s)
+        run: |
+          set -euo pipefail
+          cd /mnt/work/BitNet
+          python setup_env.py -md models/BitNet-b1.58-2B-4T -q i2_s 2>&1 | tail -15
+      - name: Benchmark with the project's own script (decode 128, repetitions 5, threads 1, 2, 4)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          cd /mnt/work/BitNet
+          for t in 1 2 4; do echo "== threads $t"; python utils/e2e_benchmark.py -m models/BitNet-b1.58-2B-4T/ggml-model-i2_s.gguf -n 128 -p 16 -t "$t" 2>&1 | tail -8; done | tee bench-bitnet.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ref-bitnet
+          path: |
+            machine.txt
+            /mnt/work/BitNet/bench-bitnet.txt
+          retention-days: 30
+          if-no-files-found: ignore

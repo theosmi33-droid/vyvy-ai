@@ -1,0 +1,98 @@
+name: Reference C – the published E2B AVX2 CPU engine against llama.cpp on the same machine
+
+# Mission 50, phase 2. Reproduction, not adoption: the engine of dayaswaroopchavali/gemma4-e2b-laptop-cpu (MIT, pinned commit, hand-written AVX2 INT4 kernels, int8 activations, certified head screen, Google
+# drafter, prompt lookup, persistent thread pool, split-KV attention) is built from the pinned source and measured with its own bench scripts; llama.cpp (pinned) measures the OFFICIAL Google QAT Q4_0 GGUF of the
+# same model on the same VM with the standard decode command. Weights of the engine: google/gemma-4-E2B-it-qat-w4a16-ct (apache-2.0, not gated) and the assistant (apache-2.0, not gated), pinned revisions.
+# Two different quantisation containers of the same QAT model: the comparison is of ENGINES at equal bit width, not a statement about our own q40-ple-q3 file. The engine's int8 decode path is lossy
+# (one near-tie token can differ); its output is not accepted for the product without the quality gates. The engine supports no tool calling.
+on:
+  workflow_dispatch:
+    inputs:
+      runtime_commit:
+        description: "llama.cpp commit (40 hex digits)"
+        type: string
+        default: "8387d233a5c1024f236c53ce6d9dea8087deb535"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      COMMIT: ${{ inputs.runtime_commit }}
+      ENGINE_COMMIT: cbb49efe315e3049b90b2a30526c179deca4138c
+      WEIGHTS_REV: 971342c08f607aa7779983f6b5289778b5d271a7
+      DRAFTER_REV: 2d874ef7d29f9a30599a1e4b3c1cbc9595f005df
+      GGUF_REV: 675cff42a74c774d6cb76f76d8eacb49b48c9b93
+    steps:
+      - name: Validate the input
+        run: |
+          set -euo pipefail
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false  # third-party code runs below: no token in the checkout
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine and room
+        run: |
+          set -uo pipefail
+          { lscpu | grep -E "Model name|Architecture|Thread|Core|L3|Flags" | cut -c1-240; grep MemTotal /proc/meminfo; df -h / /mnt | cat; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+      - name: Engine at the pinned commit (built from source, no binary download)
+        run: |
+          set -euo pipefail
+          git clone -q https://github.com/dayaswaroopchavali/gemma4-e2b-laptop-cpu /mnt/work/engine
+          git -C /mnt/work/engine checkout -q "$ENGINE_COMMIT"
+          cd /mnt/work/engine
+          head -c 600 LICENSE | head -3
+          pip install -q transformers fastapi uvicorn openai huggingface_hub numpy matplotlib
+          ./build.sh
+          ls -la bin/gemma4_engine
+      - name: Weights at pinned revisions (not gated, apache-2.0 per the Hugging Face metadata)
+        run: |
+          set -euo pipefail
+          cd /mnt/work/engine
+          python "$GITHUB_WORKSPACE/tools/hf_fetch_pinned.py" --repo google/gemma-4-E2B-it-qat-w4a16-ct --revision "$WEIGHTS_REV" --pattern "*" --out models/gemma-4-E2B-it-qat --max-bytes 9000000000 --verify-sha --workers 1 | tail -2
+          python "$GITHUB_WORKSPACE/tools/hf_fetch_pinned.py" --repo google/gemma-4-E2B-it-assistant --revision "$DRAFTER_REV" --pattern "*" --out models/gemma-4-E2B-it-assistant --max-bytes 400000000 --verify-sha --workers 1 | tail -2
+          du -sh models/*
+          python tools/make_index.py models/gemma-4-E2B-it-qat/model.safetensors models/engine_index.tsv
+          python tools/make_index.py models/gemma-4-E2B-it-assistant/model.safetensors models/drafter_index.tsv
+      - name: Engine bench scripts (the engine's own procedure)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          cd /mnt/work/engine
+          g++ -O3 -march=native bench/stream_bw.cpp -o /tmp/stream_bw -lpthread && for t in 1 2 4; do /tmp/stream_bw $t; done | tee stream-engine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          python bench/make_prompts.py 2>&1 | tail -3
+          python bench/run_engine.py 2>&1 | tee run-engine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          python bench/int8_vs_exact.py 2>&1 | tee int8-vs-exact.txt | tail -20 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: llama.cpp on the same machine (official QAT Q4_0 GGUF, the standard decode command)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          git clone -q https://github.com/ggml-org/llama.cpp /mnt/work/llama
+          git -C /mnt/work/llama checkout -q "$COMMIT"
+          cmake -S /mnt/work/llama -B /mnt/work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF 2>&1 | tail -1
+          cmake --build /mnt/work/build -j4 --target llama-bench 2>&1 | tail -1
+          python tools/hf_fetch_pinned.py --repo google/gemma-4-E2B-it-qat-q4_0-gguf --revision "$GGUF_REV" --pattern "gemma-4-E2B_q4_0-it.gguf" --out /mnt/work/gguf --max-bytes 3500000000 --verify-sha --workers 1 | tail -1
+          sha256sum /mnt/work/gguf/gemma-4-E2B_q4_0-it.gguf | tee -a "$GITHUB_STEP_SUMMARY"
+          /mnt/work/build/bin/llama-bench -m /mnt/work/gguf/gemma-4-E2B_q4_0-it.gguf -ngl 0 -p 0 -n 128 -t 1,2,4 -r 5 -o md | tee llama-bench.md | tee -a "$GITHUB_STEP_SUMMARY"
+          /mnt/work/build/bin/llama-bench -m /mnt/work/gguf/gemma-4-E2B_q4_0-it.gguf -ngl 0 -p 0 -n 128 -t 1,2,4 -r 5 -o json > llama-bench.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ref-e2b-avx2
+          path: |
+            machine.txt
+            llama-bench.md
+            llama-bench.json
+            /mnt/work/engine/run-engine.txt
+            /mnt/work/engine/int8-vs-exact.txt
+            /mnt/work/engine/stream-engine.txt
+          retention-days: 30
+          if-no-files-found: ignore
