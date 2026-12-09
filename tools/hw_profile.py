@@ -56,12 +56,12 @@ def predict(ref: dict, fmt: str = "Q4_K_M", model_over_stream: float | None = No
     return out
 
 
-def predict_from_measured_bytes(ref: dict, key: str) -> dict:
-    """Bandwidth-limited generation rate of every reference configuration with the measured upper bound of bytes read per token (`measured_bytes_per_token_upper`). It holds if generation on the target is
-    bandwidth-bound; a CPU that is slower than its memory (compute-bound) stays below it. Evidence: CLOUD measurement of the bytes, calculated bandwidth of the target, never a target measurement."""
-    m = ref["measured_bytes_per_token_upper"][key]
+def predict_from_implicit_bytes(ref: dict, key: str) -> dict:
+    """Bandwidth-limited generation rate of every reference configuration with the IMPLICIT estimate of bytes read per token (`implicit_bytes_per_token_estimate`: VM read bandwidth divided by the VM's generation
+    rate, not a measurement of the bytes). It is an estimate only if generation is bandwidth-bound; it is no final statement about hardware. Evidence: estimate from a cloud measurement, never a target measurement."""
+    m = ref["implicit_bytes_per_token_estimate"][key]
     eff = ref["assumptions"]["effective_over_theoretical"]
-    return {name: {"profile": p["name"], "theoretical_gb_s": round(theoretical_gb_s(p), 1), "evidence": "Rechnung aus Cloud-Messung der Bytes, nicht gemessen auf Zielhardware",
+    return {name: {"profile": p["name"], "theoretical_gb_s": round(theoretical_gb_s(p), 1), "evidence": "implizite Schätzung (Cloud-VM, Bandbreite durch Rate), nicht gemessen auf Zielhardware",
                    "tokens_per_s_if_bandwidth_bound": {k: round(theoretical_gb_s(p) * 1e9 * v / m["bytes"], 1) for k, v in eff.items()}} for name, p in variants(ref).items()}
 
 

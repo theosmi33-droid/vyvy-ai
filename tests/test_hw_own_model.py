@@ -20,8 +20,13 @@ def test_the_implied_bytes_per_token_and_the_thread_scaling():
     r = h.summarize(rows, h.parse_readbw(READ), 2_432_011_808)
     assert r["by_threads"]["4"]["implied_bytes_per_token_if_bandwidth_bound"] == 2_000_000_000
     assert r["by_threads"]["4"]["implied_share_of_file"] == 0.822 and r["tg_scaling_last_over_first_thread_count"] == 2.33
-    assert "Cloud-Messung" in r["evidence"] and r["by_threads"]["2"]["pp_tokens_per_s"] == 38.0
+    assert "implizite Schätzung" in r["evidence"] and r["by_threads"]["2"]["pp_tokens_per_s"] == 38.0
 
 
 def test_garbage_between_the_outputs_is_skipped():
     assert len(h.parse_bench("log line [not json\n" + BENCH)) == 6
+
+
+def test_the_batch_size_sweep_is_read_by_micro_batch_size():
+    rows = h.parse_bench("\n".join(json.dumps([r]) for r in ({"n_ubatch": 32, "n_prompt": 256, "n_gen": 0, "avg_ts": 100.0}, {"n_ubatch": 128, "n_prompt": 256, "n_gen": 0, "avg_ts": 140.0}, {"n_ubatch": 512, "n_prompt": 256, "n_gen": 0, "avg_ts": 150.0})))
+    assert h.ubatch_sweep(rows) == {"32": 100.0, "128": 140.0, "512": 150.0}

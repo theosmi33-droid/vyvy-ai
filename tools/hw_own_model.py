@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Bytes one generated token really reads, measured on the cloud VM with an OWN model file (owner decision 09.12.2026: measure before deciding the 30 tokens/s question).
+"""Implicit estimate of the bytes one generated token reads, derived on the cloud VM with an OWN model file (owner decision 09.12.2026: measure before deciding the 30 tokens/s question).
 
 For every thread count, `llama-bench` gives the token generation rate `tg` and the prompt processing rate `pp`; `read_bw` gives the best sequential read bandwidth of the same VM. If generation were purely
-bandwidth-bound, `implied_bytes_per_token = read_bw / tg`; a value far below the file size means the file is not read completely per token (the per-layer embedding tables are looked up, not streamed). Whether
+bandwidth-bound, `implied_bytes_per_token = read_bw / tg`; a value below the file size is a hint, not a proof, that the file is not read completely per token (the per-layer embedding tables are looked up, not streamed): it is an ESTIMATE that depends on the access pattern of `read_bw` and on the generation being bandwidth-bound. Whether
 generation is bandwidth-bound shows in the thread scaling (`tg` that stops growing with threads while `read_bw` does not shrink). The result is a CLOUD measurement of one VM, never target hardware.
 
     python tools/hw_own_model.py check --profile <id> --file <gguf>
@@ -73,8 +73,13 @@ def summarize(rows: list[dict], readbw: dict[int, float], file_bytes: int) -> di
             row["implied_share_of_file"] = round(row["implied_bytes_per_token_if_bandwidth_bound"] / file_bytes, 3)
     tgs = [by_t[t]["tg_tokens_per_s"] for t in sorted(by_t) if "tg_tokens_per_s" in by_t[t]]
     scaling = round(tgs[-1] / tgs[0], 2) if len(tgs) >= 2 and tgs[0] else None
-    return {"evidence": "Cloud-Messung (eine Runner-VM, nicht Zielhardware)", "file_bytes": file_bytes, "by_threads": {str(t): by_t[t] for t in sorted(by_t)}, "tg_scaling_last_over_first_thread_count": scaling,
+    return {"evidence": "Cloud-Messung der Raten, implizite Schätzung der Bytes (eine Runner-VM, nicht Zielhardware; keine Hardwareaussage allein daraus)", "file_bytes": file_bytes, "by_threads": {str(t): by_t[t] for t in sorted(by_t)}, "tg_scaling_last_over_first_thread_count": scaling,
             "reading": "Wächst die Erzeugung mit den Fäden fast linear, ist sie rechengebunden und die Bandbreite begrenzt hier nicht; stagniert sie bei gleicher Lesebandbreite, ist sie bandbreitengebunden und `implied_*` ist belastbar."}
+
+
+def ubatch_sweep(rows: list[dict]) -> dict:
+    """Prompt processing rate by micro-batch size (one change at a time: threads fixed)."""
+    return {str(int(r["n_ubatch"])): round(float(r["avg_ts"]), 2) for r in rows if r.get("n_prompt") and not r.get("n_gen") and r.get("n_ubatch")}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -86,6 +91,7 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("summarize")
     s.add_argument("--bench", type=Path, required=True)
     s.add_argument("--readbw", type=Path, required=True)
+    s.add_argument("--ub", type=Path, default=None, help="llama-bench outputs of a batch-size sweep (prompt processing at fixed threads)")
     s.add_argument("--file", type=Path, required=True)
     s.add_argument("--profile", required=True)
     a = ap.parse_args(argv)
@@ -95,6 +101,8 @@ def main(argv: list[str] | None = None) -> int:
         print("Prüfsumme stimmt mit dem Betriebsprofil" if ok else "PRÜFSUMME WEICHT AB")
         return 0 if ok else 1
     res = summarize(parse_bench(a.bench.read_text(encoding="utf-8")), parse_readbw(a.readbw.read_text(encoding="utf-8")), a.file.stat().st_size)
+    if a.ub and a.ub.is_file():
+        res["ubatch_sweep_pp_tokens_per_s"] = ubatch_sweep(parse_bench(a.ub.read_text(encoding="utf-8")))
     res["profile"] = a.profile
     print(json.dumps(res, ensure_ascii=False, indent=1))
     return 0

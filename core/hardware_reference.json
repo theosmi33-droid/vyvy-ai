@@ -79,8 +79,8 @@
   },
   "note": "Windows 11 und Linux-Arbeitsplatz mit Desktop; Werte sind Größenordnungen für ein Büro, keine Messung. Der KI-Gesamtspeicher der Klasse kommt darauf."
  },
- "measured_bytes_per_token_upper": {
-  "evidence": "Cloud-Messung (eine Runner-VM mit 2 Kernen, nicht Zielhardware): Lesebandbreite der VM geteilt durch die gemessene Erzeugungsrate bei 4 Fäden. Ein Token kann nicht mehr Bytes lesen als Bandbreite durch Rate; die Zahl ist eine Obergrenze der je Token gelesenen Bytes. Eine Untergrenze ist nicht gemessen. Die Läufe zeigen Streuung zwischen VMs (Lesebandbreite 13,9 bis 38 GB/s, Erzeugung E4B 7,5 gegenüber 10,6 bis 13,8 t/s in früheren Läufen): jede Zahl ist ein Entwicklungswert.",
+ "implicit_bytes_per_token_estimate": {
+  "evidence": "IMPLIZITE SCHÄTZUNG, keine Messung der gelesenen Bytes: Lesebandbreite der Cloud-VM (Programm `read_bw`, eine Zugriffsart) geteilt durch die gemessene Erzeugungsrate bei 4 Fäden. Das Ergebnis hängt davon ab, dass die VM mit dieser Zugriffsart ihre Bandbreite ausschöpft und dass die Erzeugung bandbreitengebunden ist (andere Zugriffsarten erreichen auf derselben VM mehr, z. B. STREAM Copy 51 GB/s); es ist weder eine Ober- noch eine Untergrenze. Keine endgültige Hardwareaussage allein aus Bandbreite geteilt durch Tokenrate: dafür gilt nur eine Messung auf der Zielhardware. Streuung zwischen VMs (Lesebandbreite 13,9 bis 38 GB/s; E4B 7,5 gegenüber 10,6 bis 13,8 t/s in früheren Läufen): jede Zahl ist ein Entwicklungswert.",
   "gemma-4-e2b-q40-ple-q3": {
    "bytes": 1812915479,
    "share_of_file": 0.745,

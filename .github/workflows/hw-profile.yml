@@ -91,7 +91,9 @@ jobs:
             ./build/bin/llama-bench -m "own-dl/$OWN_FILE" -p 0 -n 64 -t $t -r 3 -o json >> own-bench.jsonl
             ./build/bin/llama-bench -m "own-dl/$OWN_FILE" -p 256 -n 0 -t $t -r 2 -o json >> own-bench.jsonl
           done
-          python tools/hw_own_model.py summarize --bench own-bench.jsonl --readbw readbw.txt --file "own-dl/$OWN_FILE" --profile "$OWN_PROFILE" | tee hw-own.json | tee -a "$GITHUB_STEP_SUMMARY"
+          : > own-ub.jsonl
+          for ub in 32 128 512; do ./build/bin/llama-bench -m "own-dl/$OWN_FILE" -p 256 -n 0 -t 4 -ub $ub -r 2 -o json >> own-ub.jsonl; done  # one change: the batch size of the prompt processing, threads fixed
+          python tools/hw_own_model.py summarize --bench own-bench.jsonl --ub own-ub.jsonl --readbw readbw.txt --file "own-dl/$OWN_FILE" --profile "$OWN_PROFILE" | tee hw-own.json | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
