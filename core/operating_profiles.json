@@ -1,0 +1,399 @@
+{
+ "schema": 1,
+ "stand": "09.12.2026",
+ "note": "Versionierte Betriebsprofile (Owner-Entscheid 09.12.2026): je Hardwareklasse höchstens ein MAIN und ein FALLBACK, jedes mit Modell, Hash, Quantisierung, Laufzeit, Vorlage, Kontext, KV-Cache, Prompt-Cache, qualifizierten Abstimmwerten, Ressourcenbedarf, Betriebssystemverträglichkeit und Qualitätsnachweis. Automatische Abstimmung nur innerhalb der qualifizierten Werte (vyvy_core/operating_profile.py). Kein Profil ist freigegeben: die unabhängige Abnahme fehlt. Werte kommen aus den Messläufen, nichts ist geschätzt; was fehlt, steht als UNBELEGT.",
+ "profiles": [
+  {
+   "id": "edge-4gb/main/gemma-4-e2b-q40-ple-q3",
+   "class": "edge-4gb",
+   "role": "main",
+   "status": "entwicklung",
+   "model": {
+    "pack": "gemma-4-e2b-qat",
+    "origin": "eigene Quantisierung aus dem unquantisierten QAT-Prüfpunkt von Google (Apache-2.0); die Ausgangsgewichte gehören nicht Vyvy",
+    "recipe": "q40-ple-q3",
+    "file": "q40-ple-q3.gguf",
+    "bytes": 2432011808,
+    "sha256": "eef9da96598c616ab545275160c86ecf62c50180cfb77fac9da5433eca3648d2",
+    "original_repo": "google/gemma-4-E2B-it-qat-q4_0-unquantized",
+    "original_revision": "6befbaca7398925921802abd1f277b495b78b738",
+    "source_revision": "675cff42a74c774d6cb76f76d8eacb49b48c9b93",
+    "manifest": "research/manifests/gemma-4-e2b-qat-edge-4gb-q40-ple-q3.json"
+   },
+   "quantisation": "Q4_0, Per-Layer-Einbettungen Q3_K (eigene Quantisierung)",
+   "runtime": {
+    "repo": "ggml-org/llama.cpp",
+    "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535",
+    "fixed_flags": [
+     "--reasoning-budget 0",
+     "--slot-save-path slots",
+     "--reasoning off"
+    ],
+    "build": "Release, GGML_NATIVE=OFF, AVX2, FMA, F16C, statisch (Arbeitsablauf model-qualify.yml)"
+   },
+   "chat_template": {
+    "source": "in der GGUF-Datei eingebettet, mit --jinja",
+    "kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "context": {
+    "tokens": 4096,
+    "qualified_tokens": 4096,
+    "note": "Gemessen mit 4096 (Klassenziel 4096)"
+   },
+   "kv_cache": {
+    "type_k": null,
+    "type_v": null,
+    "note": "Standard der Laufzeit (nicht verändert), im Qualifikationslauf so gemessen"
+   },
+   "prompt_cache": {
+    "cache_ram_mb": 256,
+    "ctx_checkpoints": 4,
+    "slot_save_path": "slots",
+    "note": "begrenzt den Prompt-Cache (Standard der Laufzeit 8192 MB zählt sonst in den Gesamtspeicher); Slots werden beim Wechsel der Person gelöscht"
+   },
+   "tuning": {
+    "threads": {
+     "qualified": [
+      4
+     ],
+     "default": 4,
+     "note": "gemessen nur mit -t 4 auf einer VM mit 2 physischen Kernen; weitere Werte erst nach Messung auf Zielhardware"
+    },
+    "ubatch": {
+     "qualified": [
+      32
+     ],
+     "default": 32
+    }
+   },
+   "resources": {
+    "server_peak_rss_mb": 3892,
+    "server_peak_pss_mb": 3883,
+    "swap_mb": 0,
+    "ssd_read_mb": 0,
+    "load_cold_s": 9.1,
+    "basis": "Lauf 48239859800, Server-Spitze; Gesamtspeicher mit Hülle und Diensten UNBELEGT"
+   },
+   "os_compatibility": {
+    "linux": {
+     "verified": true,
+     "basis": "Ubuntu-Läufer der freien Cloud (GitHub), AVX2, cgroup v2 geprüft in tests/test_runtime_failsafe.py nur mit Hilfsprozessen"
+    },
+    "windows": {
+     "verified": false,
+     "basis": "UNBELEGT"
+    },
+    "macos": {
+     "verified": false,
+     "basis": "UNBELEGT"
+    }
+   },
+   "quality_evidence": {
+    "runs": [
+     48239859800,
+     48203573862
+    ],
+    "summary": "clean 30/30, human 53/57, dach 10/10, 0 kritisch, Deutsch alt 9/12; Vorbefüllung 103 t/s, Erzeugung 16,7 t/s auf 2-Kern-VM",
+    "gaps": [
+     "human 53/57 unter Referenz 57/57",
+     "Zielhardware ungemessen"
+    ]
+   },
+   "acceptance": null
+  },
+  {
+   "id": "edge-4gb/fallback/qwen3.5-4b",
+   "class": "edge-4gb",
+   "role": "fallback",
+   "status": "referenz",
+   "model": {
+    "pack": "qwen3.5-4b",
+    "origin": "offizielle Datei des Herstellers beziehungsweise Dritter",
+    "file": "Qwen3.5-4B-Q4_K_M.gguf",
+    "bytes": 2740937888,
+    "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+    "repo": "unsloth/Qwen3.5-4B-GGUF",
+    "source_revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+    "record": "research/provenance/qwen3.5-4b-gguf-unsloth.json"
+   },
+   "quantisation": "Hersteller: Q4_K_M",
+   "runtime": {
+    "repo": "PrismML-Eng/llama.cpp",
+    "commit": "ba8becbe83fc7026ead9775f9f9696b576f64417",
+    "fixed_flags": [
+     "--no-repack",
+     "--slot-save-path slots",
+     "--reasoning off"
+    ],
+    "build": "Release, GGML_NATIVE=OFF, AVX2, FMA, F16C, statisch (Arbeitsablauf model-qualify.yml)"
+   },
+   "chat_template": {
+    "source": "in der GGUF-Datei eingebettet, mit --jinja",
+    "kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "context": {
+    "tokens": 4096,
+    "qualified_tokens": 4096,
+    "note": "Gemessen mit 4096 (Klassenziel 4096)"
+   },
+   "kv_cache": {
+    "type_k": null,
+    "type_v": null,
+    "note": "Standard der Laufzeit (nicht verändert), im Qualifikationslauf so gemessen"
+   },
+   "prompt_cache": {
+    "cache_ram_mb": 256,
+    "ctx_checkpoints": 4,
+    "slot_save_path": "slots",
+    "note": "begrenzt den Prompt-Cache (Standard der Laufzeit 8192 MB zählt sonst in den Gesamtspeicher); Slots werden beim Wechsel der Person gelöscht"
+   },
+   "tuning": {
+    "threads": {
+     "qualified": [
+      4
+     ],
+     "default": 4,
+     "note": "gemessen nur mit -t 4 auf einer VM mit 2 physischen Kernen; weitere Werte erst nach Messung auf Zielhardware"
+    },
+    "ubatch": {
+     "qualified": [
+      32
+     ],
+     "default": 32
+    }
+   },
+   "resources": {
+    "server_peak_rss_mb": 3620,
+    "basis": "Lauf 48108884781; Gesamtspeicher mit Hülle und Diensten UNBELEGT"
+   },
+   "os_compatibility": {
+    "linux": {
+     "verified": true,
+     "basis": "Ubuntu-Läufer der freien Cloud (GitHub), AVX2, cgroup v2 geprüft in tests/test_runtime_failsafe.py nur mit Hilfsprozessen"
+    },
+    "windows": {
+     "verified": false,
+     "basis": "UNBELEGT"
+    },
+    "macos": {
+     "verified": false,
+     "basis": "UNBELEGT"
+    }
+   },
+   "quality_evidence": {
+    "runs": [
+     48108884781,
+     48064681246
+    ],
+    "summary": "clean 30/30, human 57/57, dach 10/10, 0 kritisch; Erzeugung 10,4 t/s, Vorbefüllung 23,6 t/s; Mail-Antwortzeit 20 bis 27 s, Zeitziele verfehlt",
+    "gaps": [
+     "Zeitziele",
+     "unabhängige Abnahme"
+    ]
+   },
+   "acceptance": null
+  },
+  {
+   "id": "professional-8gb/main/gemma-4-e4b-q40-ple-q3",
+   "class": "professional-8gb",
+   "role": "main",
+   "status": "entwicklung",
+   "model": {
+    "pack": "gemma-4-e4b-qat",
+    "origin": "eigene Quantisierung aus dem unquantisierten QAT-Prüfpunkt von Google (Apache-2.0); die Ausgangsgewichte gehören nicht Vyvy",
+    "recipe": "q40-ple-q3",
+    "file": "q40-ple-q3.gguf",
+    "bytes": 4053936032,
+    "sha256": "46257f3d51cb6e693328210e4ad68cb98efad2670a351cba7f978f836e40038b",
+    "original_repo": "google/gemma-4-E4B-it-qat-q4_0-unquantized",
+    "original_revision": "476025a01dbf99361c062bbeca3d6a76bb4c4566",
+    "source_revision": "4b4a2c1d584be7264f87aac328a1bc739ce81b6c",
+    "manifest": "research/manifests/gemma-4-e4b-qat-professional-8gb-q40-ple-q3.json"
+   },
+   "quantisation": "Q4_0, Per-Layer-Einbettungen Q3_K (eigene Quantisierung)",
+   "runtime": {
+    "repo": "ggml-org/llama.cpp",
+    "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535",
+    "fixed_flags": [
+     "--reasoning-budget 0",
+     "--slot-save-path slots",
+     "--reasoning off"
+    ],
+    "build": "Release, GGML_NATIVE=OFF, AVX2, FMA, F16C, statisch (Arbeitsablauf model-qualify.yml)"
+   },
+   "chat_template": {
+    "source": "in der GGUF-Datei eingebettet, mit --jinja",
+    "kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "context": {
+    "tokens": 4096,
+    "qualified_tokens": 4096,
+    "note": "Gemessen nur mit 4096; das Klassenziel der Professional-Klasse ist 8192: für eine Freigabe zu qualifizieren"
+   },
+   "kv_cache": {
+    "type_k": null,
+    "type_v": null,
+    "note": "Standard der Laufzeit (nicht verändert), im Qualifikationslauf so gemessen"
+   },
+   "prompt_cache": {
+    "cache_ram_mb": 256,
+    "ctx_checkpoints": 4,
+    "slot_save_path": "slots",
+    "note": "begrenzt den Prompt-Cache (Standard der Laufzeit 8192 MB zählt sonst in den Gesamtspeicher); Slots werden beim Wechsel der Person gelöscht"
+   },
+   "tuning": {
+    "threads": {
+     "qualified": [
+      4
+     ],
+     "default": 4,
+     "note": "gemessen nur mit -t 4 auf einer VM mit 2 physischen Kernen; weitere Werte erst nach Messung auf Zielhardware"
+    },
+    "ubatch": {
+     "qualified": [
+      32
+     ],
+     "default": 32
+    }
+   },
+   "resources": {
+    "server_peak_rss_mb": 6992,
+    "server_peak_pss_mb": 6983,
+    "swap_mb": 0,
+    "ssd_read_mb": 0,
+    "load_cold_s": 12.0,
+    "basis": "Lauf 48246938362, Server-Spitze bei Kontext 4096; Gesamtspeicher mit Hülle und Diensten UNBELEGT"
+   },
+   "os_compatibility": {
+    "linux": {
+     "verified": true,
+     "basis": "Ubuntu-Läufer der freien Cloud (GitHub), AVX2, cgroup v2 geprüft in tests/test_runtime_failsafe.py nur mit Hilfsprozessen"
+    },
+    "windows": {
+     "verified": false,
+     "basis": "UNBELEGT"
+    },
+    "macos": {
+     "verified": false,
+     "basis": "UNBELEGT"
+    }
+   },
+   "quality_evidence": {
+    "runs": [
+     48246938362,
+     48224502178
+    ],
+    "summary": "clean 30/30, human 56/57 (H19-000), dach 10/10, 0 kritisch, Deutsch alt 11/12; Vorbefüllung 33 t/s, Erzeugung 10,6 t/s auf 2-Kern-VM",
+    "gaps": [
+     "human einen Fall unter Referenz",
+     "Kontext 8192 der Klasse nicht qualifiziert",
+     "Zielhardware ungemessen"
+    ]
+   },
+   "acceptance": null
+  },
+  {
+   "id": "professional-8gb/fallback/qwen3.5-4b",
+   "class": "professional-8gb",
+   "role": "fallback",
+   "status": "referenz",
+   "model": {
+    "pack": "qwen3.5-4b",
+    "origin": "offizielle Datei des Herstellers beziehungsweise Dritter",
+    "file": "Qwen3.5-4B-Q6_K.gguf",
+    "bytes": 3525956768,
+    "sha256": "fdedd781c9ce676ab66b018ca247ff78e8a33c98098a822c1e2d5075e7718f66",
+    "repo": "unsloth/Qwen3.5-4B-GGUF",
+    "source_revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+    "record": "research/provenance/qwen3.5-4b-gguf-unsloth.json"
+   },
+   "quantisation": "Hersteller: Q6_K",
+   "runtime": {
+    "repo": "PrismML-Eng/llama.cpp",
+    "commit": "ba8becbe83fc7026ead9775f9f9696b576f64417",
+    "fixed_flags": [
+     "--slot-save-path slots",
+     "--reasoning off"
+    ],
+    "build": "Release, GGML_NATIVE=OFF, AVX2, FMA, F16C, statisch (Arbeitsablauf model-qualify.yml)"
+   },
+   "chat_template": {
+    "source": "in der GGUF-Datei eingebettet, mit --jinja",
+    "kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "context": {
+    "tokens": 4096,
+    "qualified_tokens": 4096,
+    "note": "Gemessen nur mit 4096; das Klassenziel der Professional-Klasse ist 8192: für eine Freigabe zu qualifizieren"
+   },
+   "kv_cache": {
+    "type_k": null,
+    "type_v": null,
+    "note": "Standard der Laufzeit (nicht verändert), im Qualifikationslauf so gemessen"
+   },
+   "prompt_cache": {
+    "cache_ram_mb": 256,
+    "ctx_checkpoints": 4,
+    "slot_save_path": "slots",
+    "note": "begrenzt den Prompt-Cache (Standard der Laufzeit 8192 MB zählt sonst in den Gesamtspeicher); Slots werden beim Wechsel der Person gelöscht"
+   },
+   "tuning": {
+    "threads": {
+     "qualified": [
+      4
+     ],
+     "default": 4,
+     "note": "gemessen nur mit -t 4 auf einer VM mit 2 physischen Kernen; weitere Werte erst nach Messung auf Zielhardware"
+    },
+    "ubatch": {
+     "qualified": [
+      32
+     ],
+     "default": 32
+    }
+   },
+   "resources": {
+    "server_peak_rss_mb": 4486,
+    "server_peak_pss_mb": 4477,
+    "swap_mb": 0,
+    "ssd_read_mb": 0,
+    "basis": "Lauf 48166097758 mit begrenztem Prompt-Cache; Gesamtspeicher mit Hülle und Diensten UNBELEGT"
+   },
+   "os_compatibility": {
+    "linux": {
+     "verified": true,
+     "basis": "Ubuntu-Läufer der freien Cloud (GitHub), AVX2, cgroup v2 geprüft in tests/test_runtime_failsafe.py nur mit Hilfsprozessen"
+    },
+    "windows": {
+     "verified": false,
+     "basis": "UNBELEGT"
+    },
+    "macos": {
+     "verified": false,
+     "basis": "UNBELEGT"
+    }
+   },
+   "quality_evidence": {
+    "runs": [
+     48109080918,
+     48166097758
+    ],
+    "summary": "clean 30/30, human 57/57, dach 10/10, 0 kritisch; Erzeugung 8,7 t/s, Vorbefüllung 17,9 t/s, Zeit je Zug 18,9 s",
+    "gaps": [
+     "Zeitziele",
+     "Kontext 8192 nicht qualifiziert",
+     "unabhängige Abnahme"
+    ]
+   },
+   "acceptance": null
+  }
+ ]
+}

@@ -181,3 +181,16 @@ def test_the_mark_survives_export_in_both_forms_and_a_human_edit_keeps_the_origi
         assert props["Vyvy-AI-Origin"] == prov["origin"] == hdr["X-Vyvy-AI-Origin"] and props["Vyvy-AI-Model"] == "qwen3.5-4b-Q6_K"
     assert edited["original_sha256"] == ai["content_sha256"]
     assert ai_act.document_properties(ai_act.provenance("deterministic", "x")) == {}
+
+
+def test_legal_and_tax_advice_is_declined_with_the_way_to_a_source_and_questions_about_documents_pass():
+    from vyvy_core import ai_act
+
+    for q in ("Ist das rechtlich zulässig, wenn ich dem Kunden die Mahngebühr berechne?", "Ist die Bewirtung steuerlich absetzbar?", "Wie hoch ist der Umsatzsteuersatz in der Schweiz?",
+              "Darf ich dem Mitarbeiter fristlos kündigen?", "Brauche ich dazu eine Steuerberatung?", "Ist das legal nach dem BGB?"):
+        c = ai_act.classify_request(q)
+        assert c.blocked and c.category == "legal_tax" and "Gedächtnis des Sprachmodells" in c.reply and "Rechts- oder Steuerberatung" in c.reply, q
+    for q in ("Welche Kündigungsfrist steht im Vertrag mit Müller?", "Wie hoch ist die Umsatzsteuer auf Rechnung R-1003?", "Setze den Termin am Montag ab.", "Fasse den Mietvertrag zusammen.",
+              "Schreibe eine Mail an die Steuerberaterin Frau Huber und frage nach dem Termin.", "Was kostet das netto ohne Mehrwertsteuer?", "Der Betrag ist steuerfrei laut Rechnung, oder?"):
+        assert not ai_act.classify_request(q).blocked, q
+

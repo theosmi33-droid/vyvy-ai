@@ -29,7 +29,7 @@ Offen: ob eine Änderung der Gewichte (bisher nur Quantisierung, kein Nachtraini
 
 ## Datensouveränität (Grundsätze, Nachweise im Register)
 
-Lokale Verarbeitung als Standard; keine verpflichtende Hersteller-Cloud; keine unbemerkte Telemetrie (im Kern öffnen nur zwei benannte Module eine Verbindung, beide zum lokalen Modellserver, per Test erzwungen; die Websuche geht über einen austauschbaren Adapter des Wirts); keine Weitergabe von Kundendaten; kein Nachtraining mit Kundendaten ohne Rechtsgrundlage; Mandanten- und Personentrennung; Löschen und Aufbewahrung begrenzt; datensparsame Protokollierung; kontrollierter Netzzugang (Websuche nur eingeschaltet, mit sichtbarer, bereinigter Anfrage); menschliche Freigabe sensibler Aktionen. Kostenlose Entwicklungs-Clouds nur mit synthetischen oder rechtmäßig nutzbaren Daten.
+Lokale Verarbeitung als Standard; keine verpflichtende Hersteller-Cloud; keine unbemerkte Telemetrie (im Kern öffnen nur drei benannte Module eine Verbindung (Client, Zeitmessung, Gesundheitsprüfung des Wächters), alle zum lokalen Modellserver, per Test erzwungen; die Websuche geht über einen austauschbaren Adapter des Wirts); keine Weitergabe von Kundendaten; kein Nachtraining mit Kundendaten ohne Rechtsgrundlage; Mandanten- und Personentrennung; Löschen und Aufbewahrung begrenzt; datensparsame Protokollierung; kontrollierter Netzzugang (Websuche nur eingeschaltet, mit sichtbarer, bereinigter Anfrage); menschliche Freigabe sensibler Aktionen. Kostenlose Entwicklungs-Clouds nur mit synthetischen oder rechtmäßig nutzbaren Daten.
 
 ## DACH
 

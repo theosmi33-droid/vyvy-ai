@@ -1,0 +1,61 @@
+"""A stand-in for llama-server in the fault tests: a real process that answers /health the way the real one does, or fails in a chosen way.
+
+    python fake_llama_server.py --port N --mode ok|crash|load-fail|hang|hang-once|never-ready [--after S] [--marker FILE] [--hog-mb N]
+
+ok           healthy at once
+crash        healthy, exits with code 139 after --after seconds (a segmentation fault)
+load-fail    exits with code 1 at once (model file broken, not enough memory to load)
+hang         accepts the connection and never answers (a deadlocked server)
+hang-once    hangs when the marker file does not exist yet (creates it), healthy on the next start
+never-ready  answers 503 for ever (the model never finishes loading)
+--hog-mb     touches that many megabytes (a memory hungry process)
+"""
+
+import argparse
+import http.server
+import os
+import sys
+import threading
+import time
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--port", type=int, required=True)
+ap.add_argument("--mode", default="ok")
+ap.add_argument("--after", type=float, default=1.0)
+ap.add_argument("--marker", default="")
+ap.add_argument("--hog-mb", type=int, default=0)
+a = ap.parse_args()
+
+mode = a.mode
+if mode == "hang-once":
+    if a.marker and not os.path.exists(a.marker):
+        open(a.marker, "w").write("hung once")
+        mode = "hang"
+    else:
+        mode = "ok"
+if mode == "load-fail":
+    sys.exit(1)
+ballast = bytearray(a.hog_mb * 1024 * 1024) if a.hog_mb else None
+if ballast:
+    for i in range(0, len(ballast), 4096):
+        ballast[i] = 1
+
+
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def do_GET(self):
+        if mode == "hang":
+            time.sleep(3600)
+        code = 503 if mode == "never-ready" else 200
+        self.send_response(code)
+        self.end_headers()
+        self.wfile.write(b'{"status":"ok"}' if code == 200 else b'{"status":"loading"}')
+
+
+if mode == "crash":
+    threading.Timer(a.after, lambda: os._exit(139)).start()
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", a.port), H)
+srv.daemon_threads = True
+srv.serve_forever()

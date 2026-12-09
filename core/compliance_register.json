@@ -350,10 +350,19 @@
     "Steuerauskunft"
    ],
    "requirement": "Rechtliche und steuerliche Aussagen kommen aus aktuellen, geprüften Quellen, nie aus den Modellgewichten.",
-   "status": "offen",
-   "evidence": [],
+   "status": "teilweise",
+   "evidence": [
+    {
+     "file": "vyvy_core/ai_act.py",
+     "contains": "LEGAL_TAX = re.compile("
+    },
+    {
+     "file": "tests/test_vyvy_ai_act.py",
+     "contains": "test_legal_and_tax_advice_is_declined_with_the_way_to_a_source"
+    }
+   ],
    "legal_review": "offen",
-   "gap": "Es gibt keine erzwungene Quellenbindung oder Ablehnung für Rechts- und Steuerfragen in der Engine. Vor Aufnahme solcher Funktionen: Quellenbindung (lokales RAG mit gepflegter Wissensbasis, Stand und Quelle in der Antwort) oder Ablehnung."
+   "gap": "Rechts- und Steuerauskünfte werden kontrolliert abgelehnt (Musterliste, durch Umformulierung umgehbar). Eine Antwort aus geprüften, datierten Quellen gibt es noch nicht: dafür fehlt eine gepflegte Wissensbasis im lokalen RAG mit Quelle und Stand in der Antwort."
   },
   {
    "id": "DA-02",

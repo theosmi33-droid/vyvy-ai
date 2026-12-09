@@ -32,8 +32,8 @@ def test_a_broken_entry_is_found():
 
 
 def test_only_the_named_modules_may_open_a_network_connection():
-    """Data sovereignty (DS-02): outgoing network traffic exists only in the module that talks to the local model server and its timing wrapper; the controlled web search goes through an exchangeable adapter that the host provides."""
+    """Data sovereignty (DS-02): outgoing network traffic exists only in the modules that talk to the local model server (its client, its timing wrapper, the supervisor's health probe); the controlled web search goes through an exchangeable adapter that the host provides."""
     network = re.compile(r"^\s*(?:import|from)\s+(?:urllib\.request|urllib3|requests|socket|http\.client|httpx|aiohttp|ftplib|smtplib)\b", re.M)
     found = sorted(p.stem for p in (ROOT / "vyvy_core").glob("*.py") if network.search(p.read_text(encoding="utf-8")))
-    assert found == ["llm", "timed_llm"], found  # the web search talks to an exchangeable adapter and opens no connection itself
+    assert found == ["llm", "supervisor", "timed_llm"], found  # the supervisor asks the local model server for its health (loopback only, tested in test_runtime_failsafe); the web search talks to an exchangeable adapter and opens no connection itself
     assert "127.0.0.1" in (ROOT / "vyvy_core" / "llm.py").read_text(encoding="utf-8")  # the model server is the local one

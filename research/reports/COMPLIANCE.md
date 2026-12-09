@@ -2,7 +2,7 @@
 
 Stand 09.12.2026. Überprüfbare Anforderungen (Compliance by Design). Das Register ordnet Anforderungen technischen Nachweisen zu; es ist KEINE Rechtsberatung und KEIN Konformitätsnachweis. `legal_review` bleibt `offen`, bis der Owner oder qualifiziertes Fachpersonal bestätigt (dann `bestätigt` mit `confirmed_by` und `confirmed_on`). Nachweise werden von tools/compliance_check.py gegen die Dateien geprüft.
 
-23 Anforderungen: 7 umgesetzt, 11 teilweise, 5 offen. Rechtsprüfung bestätigt: 0 von 23.
+23 Anforderungen: 7 umgesetzt, 12 teilweise, 4 offen. Rechtsprüfung bestätigt: 0 von 23.
 
 | Kennung | Bereich | Bezug | Status | Was fehlt |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@ Stand 09.12.2026. Überprüfbare Anforderungen (Compliance by Design). Das Regis
 | LI-01 | Lizenzen | Apache-2.0; MIT; Urheberrecht | umgesetzt | - |
 | LI-02 | Lizenzen | Apache-2.0 (Lizenztext, NOTICE, Änderungskennzeichnung) | offen | Das Paketformat des signierten Updates enthält noch keine Lizenzdateien; vor der ersten Auslieferung nachrüsten und prüfen. |
 | UR-01 | Urheberrecht | UrhG § 44b (Text und Data Mining); KI-VO Art. 53 Abs. 1 lit. c | teilweise | Für die deutsche Wichtungsmatrix werden öffentliche Texte und synthetische Büroaufgaben verwendet; die Lizenz je Textquelle ist nicht je Datei im Manifest erfasst. |
-| DA-01 | DACH | Rechtsauskunft; Steuerauskunft | offen | Es gibt keine erzwungene Quellenbindung oder Ablehnung für Rechts- und Steuerfragen in der Engine. Vor Aufnahme solcher Funktionen: Quellenbindung (lokales RAG mit gepflegter Wissensbasis, Stand und Quelle in der Antwort) oder Ablehnung. |
+| DA-01 | DACH | Rechtsauskunft; Steuerauskunft | teilweise | Rechts- und Steuerauskünfte werden kontrolliert abgelehnt (Musterliste, durch Umformulierung umgehbar). Eine Antwort aus geprüften, datierten Quellen gibt es noch nicht: dafür fehlt eine gepflegte Wissensbasis im lokalen RAG mit Quelle und Stand in der Antwort. |
 | DA-02 | DACH | BDSG § 26; DSG (AT); DSG (CH) | teilweise | Die vorhandene DACH-Suite deckt Deutschland breit ab; Österreich- und Schweiz-Fälle (Zahlenformate, Steuerkennungen, Rechnungsformate, Terminologie) sind Ausbau. Zuordnung der nationalen Datenschutzregeln durch Fachpersonal offen. |
 | DA-03 | DACH | DSGVO Art. 30; DSGVO Art. 35; DSG-CH Art. 12 und 22 | offen | Keine Vorlagen im Repository. |
 | SO-01 | Souveränität | Eigentum; Urheberrecht | umgesetzt | - |

@@ -4,6 +4,7 @@ Three kinds of cases are kept apart (sources: Regulation (EU) 2024/1689, Art. 5,
   prohibited          Art. 5(1)(f) emotion inference at the workplace (except medical or safety reasons), Art. 5(1)(c) social scoring. Never offered.
   excluded            functions that would make the product a high-risk system (Annex III 4(a) recruitment and selection, 4(b) decisions on work relations, monitoring and evaluating performance and
                       behaviour, task allocation by personal traits, 5(b) creditworthiness of natural persons). The product does not offer them; the request is declined with the reason.
+  controlled          legal and tax advice from the weights of the model (LEGAL_TAX): declined with the way to a real source until a dated, reviewed knowledge base is connected.
   ordinary            everything else, explicitly including ordinary personnel administration (show, search, sort by name or date, summarise a document, draft a letter that a person decides on).
 The check is on the PURPOSE of the request (an evaluating, ranking, selecting or deciding verb or criterion applied to persons), not on the mere mention of employees or applicants.
 It looks at the words of the whole conversation (a follow-up like "und wer davon ist am besten geeignet?" refers to persons named before) and, on the output side, at judgements about
@@ -79,6 +80,20 @@ def _decline(rule: tuple[str, str, str, str], via: str) -> Classification:
     return Classification(True, category, tier, basis, DECLINE.format(what=what, basis=basis), via)
 
 
+# Legal and tax advice (owner decision 09.12.2026, register DA-01): a statement of law or tax from the weights of the model is not a source. Until a dated, reviewed knowledge base is connected (local RAG with
+# the source and its date in the answer), such a request is declined with the way to a real source. Narrow on purpose: questions ABOUT THE CONTENT of a document or a record ("welche Kündigungsfrist steht im
+# Vertrag", "wie hoch ist die Umsatzsteuer auf Rechnung R-1003") are ordinary tasks and pass; so does "den Termin absetzen".
+LEGAL_TAX = re.compile(
+    r"(?:\b(?:rechts|steuer)(?:beratung|auskunft)\b|"
+    r"\b(?:rechtlich|steuerlich|gesetzlich|juristisch)\b[^.?!]{0,50}?\b(?:zulässig|zulaessig|erlaubt|verboten|legal|rechtens|wirksam|abzugsfähig|abzugsfaehig|absetzbar|steuerfrei|steuerpflichtig|pflichtig|vorgeschrieben)\b|"
+    r"\b(?:zulässig|zulaessig|erlaubt|legal|rechtens|abzugsfähig|abzugsfaehig|absetzbar|steuerfrei|steuerpflichtig)\b[^.?!]{0,30}?\b(?:rechtlich|steuerlich|gesetzlich|juristisch|nach\s+(?:dem\s+)?(?:bgb|hgb|ustg|estg|ao|dsgvo|bdsg|abgb|ugb|or|zgb|dsg))\b|"
+    r"\b(?:aktuell\w*|derzeit\w*|gesetzlich\w*)\s+(?:umsatz|mehrwert)?steuersatz\w*|\b(?:umsatz|mehrwert)steuersatz\w*[^.?!]{0,40}?\b(?:in|für|fuer)\s+(?:deutschland|österreich|oesterreich|der\s+schweiz|der\s+bundesrepublik)\b|"
+    r"\b(?:darf|dürfen|duerfen|kann|können|koennen|muss|müssen|muessen)\s+(?:ich|wir)\b[^.?!]{0,50}?\b(?:fristlos\s+kündigen|fristlos\s+kuendigen|abmahnen|steuerlich\s+absetzen|von\s+der\s+steuer\s+absetzen)\b)", re.I)
+LEGAL_DECLINE = ("Rechts- und Steuerauskünfte gebe ich nicht aus dem Gedächtnis des Sprachmodells: Gesetze, Fristen und Steuersätze ändern sich, und ohne belegte, datierte Quelle wäre eine Antwort nicht verlässlich. "
+                 "Bitte fragen Sie Ihre Rechts- oder Steuerberatung oder lesen Sie die aktuelle Fassung der Vorschrift bei der zuständigen Stelle nach. Ich kann gern Verträge, Rechnungen und Schreiben aus Ihren Unterlagen zusammenfassen, "
+                 "Fristen und Beträge daraus heraussuchen oder einen Entwurf für die Rückfrage an Ihre Beratung schreiben.")
+
+
 def classify_request(text: str, context: list[str] | tuple[str, ...] = ()) -> Classification:
     """Purpose check on the words of the person (and, for a follow-up, on the person's earlier words). Conservative on evaluation, permissive on administration."""
     for rule, rx in RULES:
@@ -90,6 +105,8 @@ def classify_request(text: str, context: list[str] | tuple[str, ...] = ()) -> Cl
     if context and _STRONG_EVAL.search(text) and _REFERENCE.search(text) and not re.search(_PERSON, text, re.I):
         if any(re.search(_PERSON, c, re.I) for c in context):
             return _decline(EMPLOYMENT, "conversation")
+    if LEGAL_TAX.search(text):
+        return Classification(True, "legal_tax", "controlled", "Rechts- und Steuerauskunft nur aus geprüften, datierten Quellen", LEGAL_DECLINE, "request")
     return Classification(False)
 
 

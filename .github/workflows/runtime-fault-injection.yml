@@ -1,0 +1,37 @@
+name: Runtime fault injection (real operating-system limits, Linux runner)
+
+# Owner decision 09.12.2026 (adaptive runtime, fail-safe core): no release rests on green unit tests alone. This job runs the fault tests against real processes AND lets the Linux kernel enforce a
+# memory limit on a hungry process (cgroup v2, run as root on the free runner; never on a customer machine). Free runner, no billing, no model files, no customer data.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inject:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install test tools
+        run: python -m pip install -q pytest
+      - name: Fault tests against real processes
+        run: python -m pytest -q tests/test_runtime_failsafe.py tests/test_model_update.py tests/test_vyvy_isolation.py 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Operating-system facts of this runner
+        run: |
+          { echo '### Betriebssystem'; stat -fc %T /sys/fs/cgroup; cat /sys/fs/cgroup/cgroup.controllers; cat /proc/self/cgroup; free -m | head -2; cat /proc/pressure/memory 2>&1 | head -2; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Kernel-enforced memory limit on a hungry process
+        run: sudo -E env "PATH=$PATH" python tools/fault_injection_cgroup.py --out fault-injection.json --limit-mb 300 --hog-mb 900
+      - name: Report
+        if: always()
+        run: python -c "import json; d=json.load(open('fault-injection.json')); print(json.dumps(d, ensure_ascii=False, indent=1))" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: fault-injection
+          path: fault-injection.json
+          retention-days: 14

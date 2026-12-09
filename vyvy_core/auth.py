@@ -57,12 +57,54 @@ def canonical(who: Identity, action: str, args: dict) -> str:
     return hashlib.sha256(json.dumps({"u": who.user, "t": who.tenant, "a": action, "args": args}, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
+class NotExecuted(Exception):
+    """Raised by an executor that is SURE nothing happened (refused before the first effect). Any other exception leaves the outcome unknown."""
+
+
+class SqliteLedgerStore:
+    """Durable outcome store (write-ahead): an action is recorded `in_flight` BEFORE it runs, so a crash or power loss in the middle of a write leaves a trace and the same action is never repeated unchecked.
+    In the product the partner application can provide its own store; this one is the local contract (one SQLite file, `synchronous=FULL`)."""
+
+    def __init__(self, path) -> None:
+        import sqlite3
+
+        self._con = sqlite3.connect(str(path), isolation_level=None)
+        self._con.execute("PRAGMA synchronous=FULL")
+        self._con.execute("CREATE TABLE IF NOT EXISTS ledger (key TEXT PRIMARY KEY, state TEXT NOT NULL, outcome TEXT)")
+
+    def put(self, key: str, state: str, outcome: dict | None = None) -> None:
+        self._con.execute("INSERT INTO ledger (key, state, outcome) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET state=excluded.state, outcome=excluded.outcome",
+                          (key, state, json.dumps(outcome, ensure_ascii=False) if outcome is not None else None))
+
+    def drop(self, key: str) -> None:
+        self._con.execute("DELETE FROM ledger WHERE key=?", (key,))
+
+    def load(self) -> list[tuple[str, str, dict | None]]:
+        return [(k, st, json.loads(o) if o else None) for k, st, o in self._con.execute("SELECT key, state, outcome FROM ledger")]
+
+
 @dataclass
 class Ledger:
-    """Outcome store keyed by the canonical action. In the product this is a table of the partner application; here it is the contract."""
+    """Outcome store keyed by the canonical action. In the product this is a table of the partner application; here it is the contract.
+
+    States of one action: `in_flight` (recorded before the executor is called), `done` (outcome stored), `unknown` (timeout, unexpected exception, or found `in_flight` after a restart). An action in
+    `in_flight` or `unknown` is never run again: the real status is asked first (`probe`), and when it stays unclear the person is told to check. `store` makes the states survive a crash."""
 
     done: dict[str, dict] = field(default_factory=dict)
     unknown: set[str] = field(default_factory=set)
+    store: SqliteLedgerStore | None = None
+
+    def __post_init__(self) -> None:
+        if self.store is not None:
+            for key, state, outcome in self.store.load():
+                if state == "done" and outcome is not None:
+                    self.done[key] = outcome
+                else:  # in_flight after a restart means the process died in the middle of the action
+                    self.unknown.add(key)
+
+    def _record(self, key: str, state: str, outcome: dict | None = None) -> None:
+        if self.store is not None:
+            self.store.put(key, state, outcome)
 
     def execute_once(self, key: str, run: Callable[[], dict], probe: Callable[[], dict | None]) -> dict:
         if key in self.done:
@@ -72,12 +114,24 @@ class Ledger:
             if status is not None:
                 self.unknown.discard(key)
                 self.done[key] = status
+                self._record(key, "done", status)
                 return {**status, "repeat": True, "recovered": True}
             return {"status": "unknown", "message": "Ausgang unklar, bitte im Programm prüfen; es wird nicht automatisch wiederholt."}
+        self._record(key, "in_flight")
         try:
             out = run()
         except TimeoutError:
             self.unknown.add(key)
+            self._record(key, "unknown")
             return {"status": "unknown", "message": "Zeitüberschreitung, Ausgang unklar; es wird nicht automatisch wiederholt."}
+        except NotExecuted:
+            if self.store is not None:
+                self.store.drop(key)
+            raise
+        except Exception:
+            self.unknown.add(key)
+            self._record(key, "unknown")
+            raise
         self.done[key] = out
+        self._record(key, "done", out)
         return out
