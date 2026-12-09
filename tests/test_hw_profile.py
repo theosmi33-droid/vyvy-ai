@@ -42,3 +42,12 @@ def test_largest_bytes_read_per_token_that_still_reach_the_floor():
     gb = {k: hp.max_bytes_for({"profiles": hp.variants(REF)}, k, 30, 0.70, 0.85) / 1e9 for k in ("A-1K", "B-2K", "C-2K")}
     assert {k: round(v, 2) for k, v in gb.items()} == {"A-1K": 0.38, "B-2K": 0.85, "C-2K": 1.02}
     assert gb["C-2K"] < 2.432  # the whole E2B file does not fit this limit even on the fastest reference configuration
+
+
+def test_rates_from_the_measured_bytes_and_what_it_takes_to_reach_the_floor():
+    e2b, e4b = (hp.predict_from_measured_bytes(REF, k) for k in ("gemma-4-e2b-q40-ple-q3", "gemma-4-e4b-q40-ple-q3"))
+    assert all("nicht gemessen" in r["evidence"] for r in e2b.values())
+    assert e2b["C-2K"]["tokens_per_s_if_bandwidth_bound"]["typical"] == 19.8 and e4b["C-2K"]["tokens_per_s_if_bandwidth_bound"]["high"] == 11.6
+    assert max(r["tokens_per_s_if_bandwidth_bound"]["high"] for r in e4b.values()) < 30  # the E4B reads about its whole file per token: 30 t/s is out of reach on every reference configuration
+    needed = hp.max_bytes_for({"profiles": hp.variants(REF)}, "C-2K", 30, 0.70) / 1e9
+    assert round(needed, 2) == 1.19 and needed < REF["measured_bytes_per_token_upper"]["gemma-4-e2b-q40-ple-q3"]["bytes"] / 1e9  # for the E2B only the unmeasured lower part of the bytes could make it
