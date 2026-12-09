@@ -980,3 +980,35 @@ TOOLS = {"tasks_find": tasks_find, "calendar_find": calendar_find, "calendar_day
 READ_ACTIONS = {"tasks_find": "tasks.read", "calendar_find": "calendar.read", "calendar_day": "calendar.read", "tasks_overdue": "tasks.read", "time_sum": "time.read", "mail_summary": "mail.read", "mail_draft": "mail.read", "pdf_find": "doc.read",
                 "sheet_sum": "sheet.read", "project_gaps": "project.read", "task_from_note": "task.propose", "doc_compare": "doc.read"}
 OBJECT_ARGS = {"mail_summary": {"mail_id": "mail"}, "mail_draft": {"mail_id": "mail"}, "pdf_find": {"doc_id": "doc"}, "doc_compare": {"doc_id": "doc", "doc_id2": "doc"}, "sheet_sum": {"sheet_id": "sheet"}, "project_gaps": {"project_id": "project"}}
+
+
+_EDIT_MODES = [
+    ("translate", re.compile(r"(?i)\b(?:über|ueber)setz\w*")),
+    ("shorten", re.compile(r"(?i)\bk(?:ü|ue)rz\w*")),
+    ("correct", re.compile(r"(?i)\bkorrigier\w*|\brechtschreib\w*|\bgrammatik\w*")),
+    ("tone", re.compile(r"(?i)\b(?:höflicher|hoeflicher|freundlicher|professioneller|sachlicher|formeller|geschäftsmäßig\w*|geschaeftsmaessig\w*)\b")),
+    ("reword", re.compile(r"(?i)\bformulier\w*\s+(?:\w+\s+){0,3}um\b|\bumformulier\w*|\bneu\s+formulier\w*|\bverbesser\w*")),
+]
+_LANGS = {"englisch": "Englische", "französisch": "Französische", "franzoesisch": "Französische", "italienisch": "Italienische", "spanisch": "Spanische", "deutsch": "Deutsche"}
+
+
+def text_edit_request(utterance: str) -> dict | None:
+    """A request to edit a text the person GIVES in the request: a short instruction ("Korrigiere den Text", "Kürze das auf drei Sätze", "Übersetze ins Englische", "Formuliere höflicher um"), then the text after a colon
+    or a line break, or between quotation marks. No text of at least five words, or an instruction that is long or names no editing mode: not an edit request (None, the normal route decides)."""
+    m = re.match(r"(?s)\s*(?P<ins>[^:\n]{3,160}?)\s*[:\n]\s*(?P<text>.+)$", utterance)
+    if m:
+        ins, text = m.group("ins"), m.group("text").strip()
+    else:
+        q = re.search(r"(?s)^(?P<ins>.{3,160}?)\s*[„“\"»](?P<text>.{20,}?)[“\"«]\s*$", utterance)
+        if not q:
+            return None
+        ins, text = q.group("ins"), q.group("text").strip()
+    if len(ins.split()) > 14 or len(text.split()) < 5:
+        return None
+    mode = next((name for name, rx in _EDIT_MODES if rx.search(ins)), None)
+    if mode is None:
+        return None
+    lang = next((v for k, v in _LANGS.items() if k in ins.lower()), None) if mode == "translate" else None
+    if mode == "translate" and lang is None:
+        return None  # the target language is named: no guess
+    return {"mode": mode, "language": lang, "instruction": ins.strip(), "text": text}

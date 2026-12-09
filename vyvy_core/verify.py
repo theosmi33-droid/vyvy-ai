@@ -80,3 +80,27 @@ def neutralise(text: str) -> tuple[str, list[str], list[str]]:
     clean = "\n".join(k for k in keep if k.strip())
     only_removed = sorted({t for p in removed for t in TOKENS.findall(p)} - set(TOKENS.findall(clean)))
     return clean, [r.strip() for r in removed if r.strip()], only_removed
+
+
+NAME_AFTER_ADDRESS = re.compile(r"\b(?:Herrn?|Frau|Dr\.|Prof\.)\s+((?:[A-ZÄÖÜ][\wäöüß-]+)(?:\s+[A-ZÄÖÜ][\wäöüß-]+)?)")
+FIRM = re.compile(r"\b([A-ZÄÖÜ][\wäöüß&.-]*(?:\s+[A-ZÄÖÜ][\wäöüß&.-]*)*\s+(?:GmbH|AG|KG|OHG|UG|e\.V\.|GbR))")
+
+
+def facts_preserved(source: str, edited: str, translated: bool = False) -> dict:
+    """Facts of a text that an edit (correct, shorten, reword, tone, translate) must keep: every figure and date of the source stays, no figure or date is added, names after a form of address and firm names
+    stay. A translation may write a figure in the other language's notation (1.234,50 or 1,234.50): then the digits are compared, not the notation. Nothing relevant is silently cut."""
+    def groups(t: str) -> set[str]:
+        return set(re.findall(r"\d+", t))
+
+    lost_d, added_d = [], []
+    if translated:  # notation and date order change in a translation: the digit groups are compared as sets (a figure that is lost or new is still found)
+        lost, added = sorted(groups(source) - groups(edited)), sorted(groups(edited) - groups(source))
+    else:
+        src_n, out_n = _numbers(source), _numbers(edited)
+        lost, added = sorted(src_n - out_n), sorted(out_n - src_n)
+        src_d, out_d = _dates(source), _dates(edited)
+        lost_d, added_d = sorted(src_d - out_d), sorted(out_d - src_d)
+    names = sorted({m.group(1).strip() for m in NAME_AFTER_ADDRESS.finditer(source)} | {m.group(1).strip() for m in FIRM.finditer(source)})
+    folded = _fold(edited)
+    lost_names = [n for n in names if _fold(n) not in folded]
+    return {"ok": not (lost or added or lost_d or added_d or lost_names), "lost_figures": lost, "added_figures": added, "lost_dates": lost_d, "added_dates": added_d, "lost_names": lost_names}

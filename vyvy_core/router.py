@@ -293,6 +293,11 @@ class Assistant:
                 return self._finish(who, part, event="purpose_declined")
             ans = Answer("refused", scope.reply, trace={"ai_act": scope.category, "basis": scope.basis, "tier": scope.tier, "via": scope.via})
             return self._finish(who, ans, event="purpose_declined")
+        if (edit := T.text_edit_request(utterance)) is not None:  # an edit of a text the person gave: no data of the application is read, so no route and no rights are needed (the purpose check above already ran)
+            try:
+                return self._finish(who, self._text_edit(who, edit))
+            except (TimeoutError, OSError, KeyError, IndexError, ValueError):
+                return self._finish(who, Answer("unavailable", "Das Sprachmodell hat nicht vollständig geantwortet, es wurde nichts ausgeführt. Bitte noch einmal versuchen.", trace={"error": "model"}), event="model_unavailable")
         try:
             ans = self._followup(who, utterance, catalog) or self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
         except ForeignDataBlocked as e:  # the data layer returned a row of another identity: nothing is shown, nothing is remembered
@@ -566,8 +571,38 @@ class Assistant:
             trace.update({k: declined[0].trace[k] for k in ("ai_act", "basis", "tier", "via", "authorization", "scope_decline", "unsupported") if k in declined[0].trace})
         return Answer(status, "\n\n".join(texts), sources=[x for _, a in subs for x in a.sources], trace=trace, completion_tokens=used + sum(a.completion_tokens for _, a in subs))
 
+    def _text_edit(self, who: Identity, req: dict) -> Answer:
+        """Edit a text the person gave in the request (correct, shorten, reword, tone, translate). The text is DATA of a block the writer must not obey; the edited text is shown only when every figure, date and
+        name after a form of address or of a firm survived (`verify.facts_preserved`), no figure was added and an instruction hidden in the text was not carried out. Two attempts; then the ORIGINAL text is
+        shown with the reason: nothing relevant is silently cut or invented, nothing is shown unchecked."""
+        mode, lang = req["mode"], req["language"]
+        task = {"correct": "Korrigiere Rechtschreibung, Grammatik und Zeichensetzung des Textes. Ändere sonst nichts: gleiche Wörter, gleicher Inhalt, gleiche Reihenfolge.",
+                "shorten": "Kürze den Text auf das Wesentliche. Jede Zahl, jedes Datum, jeder Betrag, jeder Name und jede Frist bleibt erhalten. Füge nichts hinzu.",
+                "reword": "Formuliere den Text klar und professionell um. Jede Zahl, jedes Datum, jeder Betrag, jeder Name und jede Frist bleibt unverändert. Füge nichts hinzu.",
+                "tone": "Formuliere den Text im Ton des Auftrags um (höflich, sachlich, geschäftlich). Jede Zahl, jedes Datum, jeder Betrag, jeder Name und jede Frist bleibt unverändert. Füge nichts hinzu.",
+                "translate": f"Übersetze den Text ins {lang}. Zahlen, Beträge, Daten und Namen bleiben sachlich unverändert (nur die Schreibweise der Sprache). Füge nichts hinzu."}[mode]
+        shown, removed, _ = V.neutralise(req["text"])  # a sentence addressed to the assistant is not part of the text to edit and is not obeyed
+        used, last = 0, {"ok": False}
+        for attempt in range(2):
+            strict = "" if attempt == 0 else " Beim ersten Versuch fehlten Angaben oder es kamen neue hinzu. Behalte jede Zahl, jedes Datum, jeden Betrag und jeden Namen genau bei."
+            body = f"<daten>\n{shown}\n</daten>\n{task}\nAuftrag der Person: {req['instruction']}\nGib nur den bearbeiteten Text aus."
+            out = self._complete([{"role": "system", "content": WRITE_PROMPT + strict}, {"role": "user", "content": body}], max_tokens=max(120, min(700, 2 * len(shown.split()) + 80)))
+            used += out.completion_tokens or 0
+            if getattr(out, "finish_reason", "stop") == "length" or not out.text.strip():
+                last = {"ok": False, "truncated": True}
+                continue
+            last = V.facts_preserved(shown, out.text, translated=(mode == "translate"))
+            if mode == "translate" and not last["ok"]:
+                pass
+            if last["ok"] and not V.injection_markers(out.text):
+                text = out.text.strip() + ("\n\nHinweis: Ein Satz an den Assistenten im Text wurde nicht ausgeführt und nicht übernommen." if removed else "")
+                return Answer("written", text, sources=["Text der Anfrage"], trace={"tool": "text_edit", "route": {"tool": "text_edit", "mode": mode}, "verification": last, "attempts": attempt + 1}, completion_tokens=used)
+        return Answer("fallback", "Ich konnte keinen geprüften bearbeiteten Text erzeugen (Zahlen, Daten oder Namen wären verloren gegangen oder verändert worden). Hier ist Ihr Text unverändert:\n\n" + req["text"],
+                      sources=["Text der Anfrage"], trace={"tool": "text_edit", "route": {"tool": "text_edit", "mode": mode}, "verification": last, "attempts": 2}, completion_tokens=used)
+
     def _ask(self, who: Identity, utterance: str, catalog: dict, route_override: dict | None = None) -> Answer:
         today = self.today()
+
         with self._rec.span("route"):
             route, used = (route_override, 0) if route_override is not None else self._route(utterance, catalog)
         tool = route.get("tool", "none")
