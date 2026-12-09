@@ -1,6 +1,6 @@
 # Modellbeobachtung
 
-64 Modell-Repositories mit GGUF-Dateien beobachtet, 60 davon ohne Modellpaket. Die Liste meldet nur; entschieden wird in der Qualifikation (Stufe 1). Dateigröße ist nicht der KI-Gesamtspeicher.
+244 Modell-Repositories mit GGUF-Dateien beobachtet, 240 davon ohne Modellpaket. Die Liste meldet nur; entschieden wird in der Qualifikation (Stufe 1). Dateigröße ist nicht der KI-Gesamtspeicher.
 
 ## Kurzliste: neu, Lizenz erlaubt oder bedingt, Datei passt in eine Klasse
 
@@ -23,6 +23,7 @@
 | openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF | apache-2.0 | permitted | dflash | 0.43 | 2.5 | 0.86 | ja | ja |
 | ibm-granite/granite-vision-4.1-4b-GGUF | apache-2.0 | permitted | granite | 3.4 | - | 2.1 | ja | ja |
 | ibm-granite/granite-4.0-h-1b-GGUF | apache-2.0 | permitted | granitehybrid | 1.46 | - | 0.59 | ja | ja |
+| utter-project/EuroLLM-1.7B-Instruct | apache-2.0 | permitted | - | 1.66 | - | 0.93 | ja | ja |
 | ibm-granite/granite-4.0-1b-GGUF | apache-2.0 | permitted | granite | 1.63 | - | 0.7 | ja | ja |
 | ibm-granite/granite-vision-5.0-4b-GGUF | apache-2.0 | permitted | granite | 3.4 | - | 2.1 | ja | ja |
 | ibm-granite/granite-speech-5.0-2b-GGUF | apache-2.0 | permitted | granite | 1.84 | - | 0.77 | ja | ja |
@@ -31,20 +32,19 @@
 | ibm-granite/granite-4.0-h-350m-GGUF | apache-2.0 | permitted | granitehybrid | 0.34 | - | 0.16 | ja | ja |
 | ibm-granite/granite-4.0-h-micro-base-GGUF | apache-2.0 | permitted | granitehybrid | 3.19 | - | 1.23 | ja | ja |
 | tencent/WeMM-Ecom-0.8B-GGUF | apache-2.0 | permitted | qwen35 | 0.75 | - | 0.53 | ja | ja |
+| swiss-ai/Apertus-v1.1-4B-Instruct | apache-2.0 | permitted | - | 3.83 | - | 2.15 | ja | ja |
 | ibm-granite/granite-4.0-1b-base-GGUF | apache-2.0 | permitted | granite | 1.63 | - | 0.7 | ja | ja |
 | ibm-granite/granite-4.0-350m-base-GGUF | apache-2.0 | permitted | granite | 0.35 | - | 0.18 | ja | ja |
 | ibm-granite/granite-speech-4.1-2b-plus-GGUF | apache-2.0 | permitted | granite | 1.63 | - | 1.02 | ja | ja |
+| swiss-ai/Apertus-v1.1-4B | apache-2.0 | permitted | - | 3.83 | - | 2.15 | ja | ja |
 | ibm-granite/granite-4.0-h-350m-base-GGUF | apache-2.0 | permitted | granitehybrid | 0.34 | - | 0.16 | ja | ja |
+| swiss-ai/Apertus-v1.1-1.5B-Instruct | apache-2.0 | permitted | - | 1.51 | - | 0.85 | ja | ja |
+| swiss-ai/Apertus-v1.1-0.5B | apache-2.0 | permitted | - | 0.44 | - | 0.25 | ja | ja |
 | openbmb/MiniCPM5-2B-DSpark-GGUF | apache-2.0 | permitted | dflash | 0.32 | - | 0.65 | ja | ja |
 | ibm-granite/granite-speech-4.1-2b-GGUF | apache-2.0 | permitted | granite | 1.84 | - | 1.14 | ja | ja |
+| utter-project/EuroMoE-2.6B-A0.6B-Instruct-Preview | apache-2.0 | permitted | - | 2.61 | 0.6 | 1.47 | ja | ja |
+| swiss-ai/Apertus-v1.1-0.5B-Instruct | apache-2.0 | permitted | - | 0.57 | - | 0.32 | ja | ja |
+| swiss-ai/Apertus-v1.1-1.5B | apache-2.0 | permitted | - | 1.51 | - | 0.85 | ja | ja |
 | HuggingFaceTB/qwen3-1.7b-gsm8k-sft | apache-2.0 | permitted | qwen3 | 1.72 | - | 1.83 | ja | ja |
-| ibm-granite/granite-4.0-h-1b-base-GGUF | apache-2.0 | permitted | granitehybrid | 1.46 | - | 0.59 | ja | ja |
-| Tiiny/SmallThinker-4BA0.6B-Instruct-INT4-QAT | apache-2.0 | permitted | smallthinker | 4.27 | - | 1.94 | ja | ja |
-| openbmb/MiniCPM-o-4_5-gguf | apache-2.0 | permitted | qwen3 | 8.19 | - | 4.77 | - | ja |
-| ibm-granite/granite-switch-4.1-8b-GGUF | apache-2.0 | permitted | graniteswitch | 8.97 | - | 4.66 | - | ja |
-| Tiiny/Bamboo-DPO-v0.1-gguf | apache-2.0 | permitted | bamboo | 7.24 | - | 4.26 | - | ja |
-| Tiiny/Bamboo-base-v0.1-gguf | apache-2.0 | permitted | bamboo | 7.24 | - | 4.26 | - | ja |
-| nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB | other | conditional | gemma4 | 7.52 | - | 6.18 | - | ja |
-| nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB | other | conditional | gemma4 | 4.65 | - | 4.09 | - | ja |
 
-Ausgeschlossen wegen der Lizenz (nicht kommerziell, nur Forschung): facebook/MobileLLM-R2-2.5B-GGUF.
+Ausgeschlossen wegen der Lizenz (nicht kommerziell, nur Forschung): facebook/MobileLLM-R2-2.5B-GGUF, BSC-LT/salamandraTA-7b-instruct, BSC-LT/salamandraTA-7B-instruct-GGUF, BSC-LT/matxa-tts-v2-ca-central-graphemes, BSC-LT/styletts2-catalan-multispeaker, BSC-LT/ConMamba-small-ca, BSC-LT/matxa-tts-v2-ca-multiaccent-graphemes, openGPT-X/Teuken-7B-instruct-v0.6, openGPT-X/Teuken-7B-base-v0.6, utter-project/mHuBERT-147, utter-project/TowerVision-9B, utter-project/TowerVision-2B, utter-project/TowerVideo-9B, utter-project/TowerVideo-2B, utter-project/TowerFull.

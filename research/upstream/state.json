@@ -156,7 +156,7 @@
     "next_page": 300,
     "oldest": "2023-03-10T21:33:07Z",
     "seen": 29815,
-    "total": 29781
+    "total": 29787
    },
    "releases": {
     "done": true,
@@ -164,7 +164,7 @@
     "next_page": 87,
     "seen": 8541
    },
-   "updated_at": "2026-12-09T06:47:59Z"
+   "updated_at": "2026-12-09T09:48:16Z"
   },
   "ggml-org/whisper.cpp": {
    "advisories": {
@@ -397,7 +397,7 @@
    "updated_at": "2026-12-08T10:13:05Z"
   }
  },
- "last_backfill_at": "2026-12-09T06:47:59Z",
+ "last_backfill_at": "2026-12-09T09:48:16Z",
  "last_run_at": "2026-12-07T22:37:31Z",
  "schema": 1,
  "sources": {

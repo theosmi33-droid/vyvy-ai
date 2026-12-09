@@ -4,65 +4,68 @@ Quelle der unabhängigen Signale: EuroEval, deutsche Rangliste (alle Modelle) (l
 
 Das Ergebnis empfiehlt nur den kurzen Vergleich (`tools/champion_challenger.py`); eine Produktentscheidung entsteht daraus nie.
 
-| Repository | Urteil | EuroEval deutsch | Lizenz | Laufzeit | Speicher | Original | Deutsch |
-|---|---|---|---|---|---|---|---|
-| ibm-granite/granite-vision-5.0-4b-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| ibm-granite/granite-4.2-8b-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| ibm-granite/granite-vision-4.1-4b-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| ibm-granite/granite-speech-5.0-2b-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| ibm-granite/granite-speech-4.1-2b-plus-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| ibm-granite/granite-speech-4.1-2b-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| ibm-granite/granite-4.0-1b-base-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| ibm-granite/granite-4.0-h-micro-base-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| ibm-granite/granite-4.0-350m-base-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| ibm-granite/granite-4.0-h-1b-base-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| ibm-granite/granite-4.0-h-micro-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| ibm-granite/granite-4.0-h-tiny-base-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| ibm-granite/granite-4.0-h-350m-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| ibm-granite/granite-4.0-micro-base-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| ibm-granite/granite-4.0-micro-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| ibm-granite/granite-4.0-h-1b-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| ibm-granite/granite-4.0-1b-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| ibm-granite/granite-4.0-h-350m-base-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| ibm-granite/granite-4.0-350m-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| ibm-granite/granite-switch-4.1-8b-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| Tiiny/SmallThinker-4BA0.6B-Instruct-INT4-QAT | **beobachten** | - | ja | ja | ja | offen | offen |
-| HuggingFaceTB/qwen3-1.7b-gsm8k-sft | **beobachten** | - | ja | ja | ja | ja | offen |
-| openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF | **beobachten** | - | ja | ja | ja | offen | offen |
-| openbmb/MiniCPM-V-4.6-gguf | **beobachten** | - | ja | ja | ja | ja | offen |
-| openbmb/MiniCPM-V-4.7-1B-gguf | **beobachten** | - | ja | ja | ja | ja | offen |
-| openbmb/MiniCPM-OCR-1.0-DSpark-gguf | **beobachten** | - | ja | ja | ja | ja | offen |
-| openbmb/MiniCPM-OCR-1.0-gguf | **beobachten** | - | ja | ja | ja | ja | offen |
-| openbmb/MiniCPM5-2B-DSpark-GGUF | **beobachten** | - | ja | ja | ja | offen | offen |
-| openbmb/MiniCPM-o-4_5-gguf | **beobachten** | - | ja | ja | ja | offen | offen |
-| tencent/WeMM-Ecom-0.8B-GGUF | **beobachten** | - | ja | ja | ja | ja | offen |
-| openbmb/MiniCPM5-1B-GGUF | **archivieren** | 4.35 | ja | ja | ja | offen | nein |
-| ibm-granite/granite-4.2-30b-GGUF | **archivieren** | - | ja | ja | nein | ja | offen |
-| ibm-granite/granite-switch-4.1-30b-GGUF | **archivieren** | - | ja | ja | nein | ja | offen |
-| LiquidAI/LFM2.5-24B-A2B-GGUF | **archivieren** | - | offen | ja | nein | ja | offen |
-| inclusionAI/ZwZ2-27B-Qwen3.8-GGUF | **archivieren** | - | ja | ja | nein | ja | offen |
-| inclusionAI/SingVL_S1_27B_GGUF | **archivieren** | - | nein | ja | nein | offen | offen |
-| Tiiny/SmallThinker-21BA3B-Instruct-GGUF | **archivieren** | - | ja | ja | nein | ja | offen |
-| Tiiny/Bamboo-DPO-v0.1-gguf | **archivieren** | - | ja | nein | ja | offen | offen |
-| Tiiny/Bamboo-base-v0.1-gguf | **archivieren** | - | ja | nein | ja | offen | offen |
-| Tiiny/prosparse-llama-2-7b-gguf | **archivieren** | - | offen | offen | nein | offen | offen |
-| Tiiny/prosparse-llama-2-13b-gguf | **archivieren** | - | offen | offen | nein | offen | offen |
-| Tiiny/ReluLLaMA-70B-PowerInfer-GGUF | **archivieren** | - | offen | offen | nein | offen | offen |
-| Tiiny/ReluLLaMA-13B-PowerInfer-GGUF | **archivieren** | - | offen | offen | nein | offen | offen |
-| Tiiny/ReluFalcon-40B-PowerInfer-GGUF | **archivieren** | - | ja | offen | nein | offen | offen |
-| Tiiny/ReluLLaMA-7B-PowerInfer-GGUF | **archivieren** | - | offen | offen | nein | offen | offen |
-| arcee-ai/Trinity-Large-Thinking-GGUF | **archivieren** | - | offen | ja | nein | offen | offen |
-| arcee-ai/Trinity-Large-Preview-GGUF | **archivieren** | - | offen | offen | nein | offen | offen |
-| arcee-ai/Trinity-Mini-GGUF | **archivieren** | - | offen | ja | nein | offen | offen |
-| openbmb/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF | **archivieren** | - | ja | nein | nein | offen | offen |
-| openbmb/MiniCPM5-15B-A2.5B-Q4_K_M-LCO-GGUF | **archivieren** | - | ja | nein | nein | offen | offen |
-| openbmb/MiniCPM5-15B-A2.5B-GGUF | **archivieren** | - | ja | nein | nein | offen | offen |
-| openbmb/MiniCPM-V-4.7-35B-A3B-gguf | **archivieren** | - | ja | ja | nein | ja | offen |
-| tencent/WeMM-Video-35BA3B-GGUF | **archivieren** | - | ja | nein | ja | offen | offen |
-| tencent/WeMM-Video-9B-GGUF | **archivieren** | - | ja | nein | ja | offen | offen |
-| tencent/WeMM-Video-4B-GGUF | **archivieren** | - | ja | nein | ja | offen | offen |
-| tencent/WeMM-Video-2B-GGUF | **archivieren** | - | ja | nein | ja | offen | offen |
-| facebook/MobileLLM-R2-2.5B-GGUF | **archivieren** | - | nein | ja | ja | offen | offen |
+| Repository | Urteil | Europa | EuroEval deutsch | Lizenz | Laufzeit | Speicher | Original | Deutsch |
+|---|---|---|---|---|---|---|---|---|
+| Aleph-Alpha/llama-tfree-hat-pretrained-7b-dpo | **kurzer Test** | ja | - | offen | offen | ja | offen | offen |
+| Aleph-Alpha/llama-3_1-8b-tfree-hat-dpo | **kurzer Test** | ja | - | offen | offen | ja | offen | offen |
+| Aleph-Alpha/llama-3_1-8b-tfree-hat-base | **kurzer Test** | ja | - | offen | offen | ja | offen | offen |
+| Aleph-Alpha/llama-3_1-8b-tfree-hat-sft | **kurzer Test** | ja | - | offen | offen | ja | offen | offen |
+| Aleph-Alpha/Aleph-Alpha-GermanWeb-Quality-Classifier-BERT | **kurzer Test** | ja | - | offen | offen | ja | offen | offen |
+| Aleph-Alpha/Aleph-Alpha-GermanWeb-Grammar-Classifier-BERT | **kurzer Test** | ja | - | offen | offen | ja | offen | offen |
+| BSC-LT/mRoBERTa | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
+| BSC-LT/MrBERT | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
+| BSC-LT/salamandraTA-2B-instruct-GGUF | **kurzer Test** | ja | - | ja | ja | ja | offen | offen |
+| BSC-LT/salamandraTA-2b-instruct | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
+| DiscoResearch/Llama3-DiscoLeo-Instruct-8B-32k-v0.1-4bit-awq | **kurzer Test** | ja | - | offen | offen | ja | offen | offen |
+| DiscoResearch/Llama3-DiscoLeo-Instruct-8B-v0.1-4bit-awq | **kurzer Test** | ja | - | offen | offen | ja | offen | offen |
+| DiscoResearch/Llama3-DiscoLeo-Instruct-8B-32k-v0.1 | **kurzer Test** | ja | - | offen | offen | ja | offen | offen |
+| DiscoResearch/Llama3-DiscoLeo-Instruct-8B-v0.1 | **kurzer Test** | ja | - | offen | offen | ja | offen | offen |
+| DiscoResearch/Llama3-German-8B-32k | **kurzer Test** | ja | - | offen | offen | ja | offen | offen |
+| DiscoResearch/Llama3-German-8B | **kurzer Test** | ja | - | offen | offen | ja | offen | offen |
+| DiscoResearch/Llama3-DiscoLeo-8B-DARE-Experimental-4bit-awq | **kurzer Test** | ja | - | offen | offen | ja | offen | offen |
+| DiscoResearch/DiscoLM_German_7b_v1 | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
+| occiglot/occiglot-7b-de-en-instruct | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
+| occiglot/occiglot-7b-de-en | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
+| openGPT-X/Teuken-7B-instruct-research-v0.4 | **kurzer Test** | ja | - | offen | offen | ja | offen | offen |
+| openGPT-X/Teuken-7B-instruct-commercial-v0.4 | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
+| utter-project/EuroLLM1.5-9B-Base | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
+| utter-project/EuroLLM-9B-2512 | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
+| utter-project/EuroMoE-2.6B-A0.6B-Instruct-2512 | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
+| utter-project/EuroMoE-2.6B-A0.6B-2512 | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
+| utter-project/EuroVLM-9B-Preview | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
+| utter-project/EuroVLM-1.7B-Preview | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
+| utter-project/EuroLLM-9B-Instruct-2512 | **beobachten** | ja | 3.02 | ja | offen | ja | offen | ja |
+| utter-project/EuroLLM-9B-Instruct | **beobachten** | ja | 3.05 | ja | offen | ja | offen | ja |
+| swiss-ai/Apertus-v1.5-8B | **beobachten** | ja | 3.09 | ja | offen | ja | offen | ja |
+| utter-project/EuroLLM-9B | **beobachten** | ja | 3.1 | ja | offen | ja | offen | ja |
+| ibm-granite/granite-vision-5.0-4b-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| ibm-granite/granite-vision-4.1-4b-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| ibm-granite/granite-speech-5.0-2b-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| ibm-granite/granite-speech-4.1-2b-plus-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| ibm-granite/granite-speech-4.1-2b-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| ibm-granite/granite-4.0-1b-base-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| ibm-granite/granite-4.0-h-micro-base-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| ibm-granite/granite-4.0-350m-base-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| ibm-granite/granite-4.0-h-1b-base-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| ibm-granite/granite-4.0-h-micro-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| ibm-granite/granite-4.0-h-tiny-base-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| ibm-granite/granite-4.0-h-350m-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| ibm-granite/granite-4.0-micro-base-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| ibm-granite/granite-4.0-micro-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| ibm-granite/granite-4.0-h-1b-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| ibm-granite/granite-4.0-1b-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| ibm-granite/granite-4.0-h-350m-base-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| ibm-granite/granite-4.0-350m-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| ibm-granite/granite-switch-4.1-8b-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| Tiiny/SmallThinker-4BA0.6B-Instruct-INT4-QAT | **beobachten** | - | - | ja | ja | ja | offen | offen |
+| HuggingFaceTB/qwen3-1.7b-gsm8k-sft | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF | **beobachten** | - | - | ja | ja | ja | offen | offen |
+| openbmb/MiniCPM-V-4.6-gguf | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| openbmb/MiniCPM-V-4.7-1B-gguf | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| openbmb/MiniCPM-OCR-1.0-DSpark-gguf | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| openbmb/MiniCPM-OCR-1.0-gguf | **beobachten** | - | - | ja | ja | ja | ja | offen |
+| openbmb/MiniCPM5-2B-DSpark-GGUF | **beobachten** | - | - | ja | ja | ja | offen | offen |
+| openbmb/MiniCPM-o-4_5-gguf | **beobachten** | - | - | ja | ja | ja | offen | offen |
 
 ## Modelle, die ein unabhängiger Maßstab nahe am Champion sieht (zweiter Weg, unabhängig von der Beobachtungsliste)
 

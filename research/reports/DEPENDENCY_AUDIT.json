@@ -64,6 +64,26 @@
   },
   {
    "kind": "pypi",
+   "name": "cryptography",
+   "version": "48.0.1",
+   "where": [
+    "requirements.txt",
+    ".github/workflows/tests.yml"
+   ],
+   "scope": "product",
+   "status": "findings",
+   "advisories": [
+    "GHSA-g6cj-pr64-35w5",
+    "GHSA-jwv3-5hgf-82ww",
+    "GHSA-m2h6-j472-rp4c",
+    "PYSEC-2026-3552",
+    "PYSEC-2026-3553",
+    "PYSEC-2026-3554"
+   ],
+   "kb_classes": []
+  },
+  {
+   "kind": "pypi",
    "name": "gguf",
    "version": "0.17.1",
    "where": [
@@ -513,11 +533,11 @@
   }
  ],
  "summary": {
-  "items": 18,
+  "items": 19,
   "unpinned": 1,
-  "with_findings": 7,
-  "advisories": 178,
-  "product_items": 4,
-  "product_with_findings": 0
+  "with_findings": 8,
+  "advisories": 184,
+  "product_items": 5,
+  "product_with_findings": 1
  }
 }
