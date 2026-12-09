@@ -148,3 +148,20 @@ def test_notebook_run_refuses_a_wrong_hash_and_unsafe_build_options(tmp_path):
         notebook_run.main([*base, "--cmake-flag", "-DX=1; rm -rf /"])
     with pytest.raises(SystemExit):
         notebook_run.main([*base[:1], "zz", *base[2:]])
+
+
+def test_active_bytes_counts_the_lookup_table_as_one_row_and_the_budget_names_what_the_memory_allows():
+    from tools.benchmark import active_bytes as ab
+    from tools.benchmark import bandwidth_budget as bb
+
+    t = [("blk.0.ffn_up.weight", 400, (10, 40)), ("token_embd.weight", 300, (100, 3)), ("per_layer_token_embd.weight", 1000, (100, 10))]
+    r = ab.active_bytes(t)
+    assert r["file_bytes"] == 1700 and r["lookup_table_bytes"] == 1000 and r["lookup_row_bytes"] == 10 and r["bytes_read_per_token"] == 710  # the whole output matrix, one row of the lookup table
+    assert ab.effective_bandwidth_gb_s(1_300_000_000, 20.0) == 26.0
+    assert ab.kv_bytes_per_token(4, 2, 64, 1000) == 2 * 4 * 2 * 64 * 1000 * 2
+    prof = {"X": {"bus_bits": 64, "mega_transfers": 3200, "channel_variants": [1, 2]}}
+    rows = bb.table({"m": 1_280_000_000}, 0.65, 50.0, prof)
+    assert [r["peak_gb_s"] for r in rows] == [25.6, 51.2]
+    two = rows[1]
+    assert two["ceiling_tokens_per_s"] == 40.0 and two["expected_tokens_per_s"] == 26.0 and not two["ceiling_reaches_target"] and two["needed_tokens_per_read"] == 1.92  # even 100 % of the bandwidth misses 50 without more than one token per read
+    assert "nein" in bb.render(rows, 0.65, 50.0)

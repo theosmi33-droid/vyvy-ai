@@ -1,0 +1,101 @@
+name: Phase 1 – baseline and physical limits (own E2B and E4B, CPU only)
+
+# Mission 50 (research/FINAL_EVIDENCE.md): the frozen baseline measured with the standard decode command of the order (llama-bench -ngl 0 -p 0 -n 128 -t 1,2,4 -r 5 -o json), the bytes one token really reads
+# (tools/benchmark/active_bytes.py: the Per-Layer-Embedding table is a lookup, not a full read), STREAM, the effective bandwidth of the decode and the budget per reference profile A, B, C. GitHub runners change
+# their CPU from run to run: the numbers are orientation and a functional check, no proof for the target hardware (the target hardware has to run tools/benchmark/community).
+on:
+  workflow_dispatch:
+    inputs:
+      runtime_commit:
+        description: "llama.cpp commit (40 hex digits); default = the commit of the operating profiles"
+        type: string
+        default: "8387d233a5c1024f236c53ce6d9dea8087deb535"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  baseline:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: x86-linux, runner: ubuntu-24.04, flags: "-DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON"}
+          - {name: arm64-linux, runner: ubuntu-24.04-arm, flags: "-DGGML_NATIVE=ON"}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      COMMIT: ${{ inputs.runtime_commit }}
+      FLAGS: ${{ matrix.flags }}
+      NAME: ${{ matrix.name }}
+    steps:
+      - name: Validate the input
+        run: |
+          set -euo pipefail
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine and STREAM
+        run: |
+          set -uo pipefail
+          { lscpu | grep -E "Model name|Architecture|Thread|Core|L3|Flags" | cut -c1-240; grep MemTotal /proc/meminfo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          curl -fsSL -o stream.c https://www.cs.virginia.edu/stream/FTP/Code/stream.c
+          gcc -O3 -march=native -fopenmp -DSTREAM_ARRAY_SIZE=100000000 -DNTIMES=20 stream.c -o stream
+          for t in 1 2 4; do echo "== threads $t"; OMP_NUM_THREADS=$t ./stream | grep -E "^(Copy|Triad):"; done | tee stream.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Runtime at the pinned commit (CPU only)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          git clone -q https://github.com/ggml-org/llama.cpp llama
+          git -C llama checkout -q "$COMMIT"
+          cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release $FLAGS -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF 2>&1 | tail -2
+          cmake --build build -j4 --target llama-bench 2>&1 | tail -2
+          build/bin/llama-bench --help | grep -E "^\s+-(r|t|p|n|o|ngl),|repetitions|output" | head -12
+      - name: Own model files, bytes per token and the standard decode measurement
+        run: |
+          set -euo pipefail
+          pip install -q gguf numpy
+          mkdir -p own-e2b own-e4b out
+          gh run download 48203573862 -n vyvy-quant-files -D own-e2b --repo "${{ github.repository }}"
+          gh run download 48224502178 -n vyvy-quant-files -D own-e4b --repo "${{ github.repository }}"
+          python tools/hw_own_model.py check --profile "edge-4gb/main/gemma-4-e2b-q40-ple-q3" --file own-e2b/q40-ple-q3.gguf
+          python tools/hw_own_model.py check --profile "professional-8gb/main/gemma-4-e4b-q40-ple-q3" --file own-e4b/q40-ple-q3.gguf
+          for m in e2b e4b; do
+            python tools/benchmark/active_bytes.py "own-$m/q40-ple-q3.gguf" --out "out/active-$m.json" | tee -a "$GITHUB_STEP_SUMMARY"
+            build/bin/llama-bench -m "own-$m/q40-ple-q3.gguf" -ngl 0 -p 0 -n 128 -t 1,2,4 -r 5 -o json > "out/bench-$m.json"
+            python tools/benchmark/run_benchmark.py --bench build/bin/llama-bench --model "own-$m/q40-ple-q3.gguf" --model-name "gemma-4-$m" --quantisation q40-ple-q3 --provider github-actions --runner-type "$NAME" \
+              --git-commit "${{ github.sha }}" --runtime-commit "$COMMIT" --compiler cmake-default --compiler-flags="$FLAGS" --variant base --threads 1,2,4 --n-gen 128 --reps 5 --out "out/schema-$m"
+          done
+          python - <<'PY'
+          import json
+          rows = []
+          for m in ("e2b", "e4b"):
+              act = json.load(open(f"out/active-{m}.json"))
+              for r in json.load(open(f"out/schema-{m}/summary.json")):
+                  rows.append({"model": m, "threads": r["threads"], "decode_tokens_per_s": r["decode_tokens_per_s"], "stddev": r["stddev_decode"], "bytes_read_per_token": act["bytes_read_per_token"],
+                               "effective_bandwidth_gb_s": round(act["bytes_read_per_token"] * r["decode_tokens_per_s"] / 1e9, 2)})
+          json.dump(rows, open("out/effective-bandwidth.json", "w"), indent=1)
+          print("| Modell | Threads | Erzeugung tok/s | Streuung | gelesene Bytes/Token | effektive Bandbreite GB/s |\n|---|---:|---:|---:|---:|---:|")
+          for r in rows:
+              print(f"| {r['model']} | {r['threads']} | {r['decode_tokens_per_s']} | {r['stddev']} | {r['bytes_read_per_token'] / 1e9:.2f} GB | {r['effective_bandwidth_gb_s']} |")
+          PY
+      - name: Budget per reference profile
+        run: |
+          set -euo pipefail
+          e2b="$(python -c "import json; print(json.load(open('out/active-e2b.json'))['bytes_read_per_token'])")"
+          e4b="$(python -c "import json; print(json.load(open('out/active-e4b.json'))['bytes_read_per_token'])")"
+          python tools/benchmark/bandwidth_budget.py --bytes "e2b=$e2b" --bytes "e4b=$e4b" --md out/budget.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: phase1-${{ matrix.name }}
+          path: |
+            out
+            machine.txt
+            stream.txt
+          retention-days: 30
+          if-no-files-found: ignore
