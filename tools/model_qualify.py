@@ -183,7 +183,7 @@ def collect_row(directory: Path, item: dict) -> dict:
     return row
 
 
-EXTRA_OK = re.compile(r"^(?:(?:human|dach|isolation|clean|lab):[1-9][0-9]?)(?:,(?:human|dach|isolation|clean|lab):[1-9][0-9]?)*$")  # lab:K = the Reality Lab (research/reality_lab), every K-th of its 1170 cases
+EXTRA_OK = re.compile(r"^(?:(?:human|dach|isolation|clean|lab):[1-9][0-9]?)(?:,(?:human|dach|isolation|clean|lab):[1-9][0-9]?)*$")  # lab:K = the Reality Lab (research/reality_lab) as a stratified smoke sample: per family the distinct wordings, every K-th, all security and data-integrity cases always
 
 
 def server_peak_rss_mb() -> float | None:
@@ -238,7 +238,7 @@ def inner(argv: list[str]) -> int:
         return 3
     jobs = [("clean", "3", f"cases-{a.name}.json")] + [(s.split(":")[0], s.split(":")[1], f"cases-{s.split(':')[0]}-{a.name}.json") for s in a.extra.split(",") if s]
     for suite, n, out in jobs:
-        lab = ["--files", *sorted(str(f) for f in (root / "research" / "reality_lab").glob("lab_*.json")), "--shard", f"0/{n}"] if suite == "lab" else []  # the same loader and runner as the other suites; `n` thins the generated cases
+        lab = ["--files", *sorted(str(f) for f in (root / "research" / "reality_lab").glob("lab_*.json")), "--stratify", n] if suite == "lab" else []  # the same loader and runner as the other suites; `n` is the stratified sample step
         r = subprocess.run([sys.executable, "-m", "vyvy_core.cases", "--url", a.url, "--suite", suite, "--n", "1" if suite == "lab" else n, "--seed", "1", "--out", out, *lab], cwd=root)
         worst = worst or r.returncode
     return worst

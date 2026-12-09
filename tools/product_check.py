@@ -42,6 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--port", type=int, default=8090)
     ap.add_argument("--provenance", type=Path, default=None, help="runtime-provenance.json written by the workflow (commit, cache key, cache hit, toolchain, binary hash); copied into the report")
+    ap.add_argument("--fixed-flag", action="append", default=[], help="one extra server flag for this measurement only, e.g. '-np 1' (the profile file is not changed); letters, digits, dash, space")
     ap.add_argument("--context", type=int, default=0, help="context tokens for this measurement (0 = the profile's own); the profile file is not changed")
     ap.add_argument("--long-prompt-tokens", type=int, default=0, help="after the clean suite one request with a prompt of about this many tokens and a planted fact (0 = off)")
     a = ap.parse_args(argv)
@@ -88,6 +89,15 @@ def main(argv: list[str] | None = None) -> int:
         if a.context:
             prof = json.loads(json.dumps(prof))
             prof["context"]["tokens"] = a.context  # a measurement only: qualified_tokens in the profile stays what was measured before
+        import re as _re
+
+        for fl in a.fixed_flag:
+            if not _re.fullmatch(r"-{1,2}[A-Za-z][A-Za-z0-9-]*(?: [A-Za-z0-9._-]+)?", fl):
+                raise SystemExit(f"unzulässiges Flag: {fl!r}")
+        if a.fixed_flag:
+            prof = json.loads(json.dumps(prof))
+            prof["runtime"]["fixed_flags"] = [*prof["runtime"]["fixed_flags"], *a.fixed_flag]  # a measurement only: the file keeps its flags
+        rep["extra_flags"] = list(a.fixed_flag)
         rep["context_tokens"] = prof["context"]["tokens"]
         rt = Runtime(prof, a.server, a.model, a.port, allow_development=True, consent_cgroup=True, probe_fn=lambda: pr, cgroup_root=root, server_log=str(a.out.with_name('server.log')), workdir=a.out.parent / 'vyvy-run')
         rep["prepare"] = rt.prepare()

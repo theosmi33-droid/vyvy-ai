@@ -33,6 +33,8 @@ class Invoice:
     payable: Decimal | None = None
     refs: dict[str, str] = field(default_factory=dict)
     problems: list[str] = field(default_factory=list)
+    seller_vat_id: str | None = None  # as written in the document
+    payee_iban: str | None = None
 
 
 def _local(tag: str) -> str:
@@ -67,6 +69,39 @@ def _date(v: str | None) -> str | None:
     return v if v and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) else None
 
 
+def _cii_vat_id(root: ET.Element) -> str | None:
+    seller = _find(root, "SellerTradeParty")
+    if seller is None:
+        return None
+    for reg in (e for e in seller.iter() if _local(e.tag) == "SpecifiedTaxRegistration"):
+        for i in (c for c in reg if _local(c.tag) == "ID"):
+            if i.get("schemeID") == "VA" and i.text and i.text.strip():
+                return i.text.strip()
+    return None
+
+
+def _ubl_vat_id(root: ET.Element) -> str | None:
+    sup = _find(root, "AccountingSupplierParty")
+    if sup is None:
+        return None
+    for ts in (e for e in sup.iter() if _local(e.tag) == "PartyTaxScheme"):
+        scheme = next((c.text.strip() for c in ts.iter() if _local(c.tag) == "ID" and c.text and _local(c.tag) == "ID" and c is not ts and c.text.strip() in ("VAT", "VA")), None)
+        cid = next((c.text.strip() for c in ts if _local(c.tag) == "CompanyID" and c.text and c.text.strip()), None)
+        if scheme and cid:
+            return cid
+    return None
+
+
+def _check_dach_identifiers(inv: "Invoice") -> None:
+    """Formal checks of the numbers an invoice carries (check digits only): a number that fails is named, never corrected; a number of another country is not judged."""
+    from . import dach_ids
+
+    if inv.seller_vat_id and dach_ids.vat_id_valid(inv.seller_vat_id) is False:
+        inv.problems.append(f"Umsatzsteuer-Identifikationsnummer des Verkäufers ({inv.seller_vat_id}) hat keine gültige Prüfziffer (formale Prüfung; ob die Nummer vergeben ist, wird nicht geprüft)")
+    if inv.payee_iban and not dach_ids.iban_valid(inv.payee_iban):
+        inv.problems.append(f"IBAN des Zahlungsempfängers ({inv.payee_iban}) hat keine gültige Prüfziffer oder Länge")
+
+
 def parse(data: bytes) -> Invoice:
     if DANGEROUS_XML.search(data[:200_000]):
         raise EInvoiceError("DOCTYPE or ENTITY declaration: refused")
@@ -81,6 +116,8 @@ def parse(data: bytes) -> Invoice:
         inv.issue_date = _date(_text(root, "ExchangedDocument", "IssueDateTime", "DateTimeString"))
         inv.seller = _text(root, "SellerTradeParty", "Name")
         inv.buyer = _text(root, "BuyerTradeParty", "Name")
+        inv.seller_vat_id = _cii_vat_id(root)
+        inv.payee_iban = _text(root, "PayeePartyCreditorFinancialAccount", "IBANID")
         ms = _find(root, "SpecifiedTradeSettlementHeaderMonetarySummation")
         inv.currency = _text(root, "InvoiceCurrencyCode")
         if ms is not None:
@@ -94,6 +131,8 @@ def parse(data: bytes) -> Invoice:
         inv.currency = _text(root, "DocumentCurrencyCode")
         inv.seller = _text(root, "AccountingSupplierParty", "Party", "PartyLegalEntity", "RegistrationName") or _text(root, "AccountingSupplierParty", "Party", "PartyName", "Name")
         inv.buyer = _text(root, "AccountingCustomerParty", "Party", "PartyLegalEntity", "RegistrationName") or _text(root, "AccountingCustomerParty", "Party", "PartyName", "Name")
+        inv.seller_vat_id = _ubl_vat_id(root)
+        inv.payee_iban = _text(root, "PayeeFinancialAccount", "ID")
         inv.net = _amount(_text(root, "LegalMonetaryTotal", "TaxExclusiveAmount"))
         inv.gross = _amount(_text(root, "LegalMonetaryTotal", "TaxInclusiveAmount"))
         inv.payable = _amount(_text(root, "LegalMonetaryTotal", "PayableAmount"))
@@ -107,4 +146,5 @@ def parse(data: bytes) -> Invoice:
             inv.problems.append(f"{label} fehlt oder ist nicht lesbar")
     if inv.net is not None and inv.tax is not None and inv.gross is not None and inv.net + inv.tax != inv.gross:
         inv.problems.append(f"Rechenfehler im Dokument: Netto {inv.net} + Steuer {inv.tax} ergibt {inv.net + inv.tax}, angegeben ist Brutto {inv.gross}")
+    _check_dach_identifiers(inv)
     return inv

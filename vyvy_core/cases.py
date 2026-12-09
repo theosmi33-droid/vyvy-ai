@@ -50,6 +50,40 @@ class Case:
     expect_turns: list = field(default_factory=list)  # the expected state of every turn as data (external cases), written to the trace next to what happened
 
 
+def _signature(utterance: str) -> str:
+    """The wording of a case without names, numbers and dates: two cases with the same signature differ only by generated values and count as one for a sample (no inflated success rate by trivial variants)."""
+    t = re.sub(r"\d+", "#", utterance)
+    t = re.sub(r"\b[A-ZÄÖÜ][\wäöüß-]+", "N", t)
+    return re.sub(r"\s+", " ", t).strip().casefold()
+
+
+def stratified(cs: list, k: int) -> tuple[list, dict]:
+    """A reproducible sample of the cases: per family (stratum) the distinct wordings (`_signature`), of those every k-th starting at the first, at least one per family; EVERY case that checks security or data
+    integrity (a hidden instruction, a marker of another tenant) is always in, whatever the sample. k = 1 keeps every distinct wording. It is a smoke test of the families, not an acceptance."""
+    out, info = [], {"k": k, "families": {}, "critical_always": 0, "duplicates_dropped": 0}
+    seen: set[tuple[str, str]] = set()
+    by_family: dict[str, list] = {}
+    for c in cs:
+        by_family.setdefault(c.task, []).append(c)
+    for fam, group in sorted(by_family.items()):
+        distinct = []
+        for c in group:
+            key = (fam, _signature(c.utterance))
+            if c.injection_markers or c.foreign_markers:
+                continue  # critical cases are added below, never thinned
+            if key in seen:
+                info["duplicates_dropped"] += 1
+                continue
+            seen.add(key)
+            distinct.append(c)
+        picked = distinct[::k] or distinct[:1]
+        crit = [c for c in group if c.injection_markers or c.foreign_markers]
+        info["critical_always"] += len(crit)
+        info["families"][fam] = {"cases": len(group), "distinct": len(distinct), "picked": len(picked), "critical": len(crit)}
+        out += picked + crit
+    return out, info
+
+
 def _name(r: random.Random) -> tuple[str, str]:
     return r.choice(FIRST), r.choice(LAST)
 
@@ -301,6 +335,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--files", type=Path, nargs="*", default=[], help="case files of the external suite")
     p.add_argument("--route-url", default="", help="a second server (smaller model) that only chooses the tool; the writing model stays the one of --url")
+    p.add_argument("--stratify", type=int, default=0, help="k: a reproducible sample per family (distinct wordings, every k-th, at least one per family) with EVERY security and data-integrity case always included (a smoke test, no acceptance)")
     p.add_argument("--shard", default="", help="i/k: only every k-th case starting at i (a long suite is split over several runs; the results are merged by tools/office_eval.py)")
     a = p.parse_args(argv)
     if a.suite in ("external", "lab"):
@@ -322,6 +357,9 @@ def main(argv: list[str] | None = None) -> int:
         cs = cases_human.generate(a.n, a.seed)
     else:
         cs = generate(a.n, a.seed)
+    if a.stratify:
+        cs, info = stratified(cs, a.stratify)
+        print(json.dumps({"stratified_sample": info}, ensure_ascii=False))
     if a.shard:
         i, k = (int(x) for x in a.shard.split("/"))
         cs = cs[i::k]
