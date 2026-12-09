@@ -4,6 +4,12 @@ Lokale deutsche Büro-KI. Vyvy versteht Anfragen auf Deutsch, lässt Zahlen, Ter
 
 Vyvy ersetzt nicht das Programm, in dem die Daten liegen. Es ist die Sprachschicht davor: Es versteht, was gemeint ist, wählt das passende Werkzeug und formuliert das Ergebnis. Was exakt sein muss, kommt nie vom Sprachmodell.
 
+## Was gilt, was ist alt
+
+**Aktuell** (Stand 09.12.2026): modellunabhängiger Kern, Modellbasis eingefroren bis zum internen Release Candidate am 31.12.2026, eigene Quantisierung, Betriebsprofile, Produktstartweg mit Wächter. Maßgeblich sind `core/model_registry.json` (Rollen und Freeze), `core/operating_profiles.json` (Betriebsprofile), `core/release_readiness.json` (Stand der Freigabe, Bericht `research/reports/READINESS.md`) und `research/DECISIONS.md` (Entscheidungen mit Messwerten, neueste zuerst). **Noch nicht freigegeben:** kein Modell ist STABLE, kein Betriebsprofil freigegeben; Zielhardware und unabhängige Abnahme stehen aus.
+
+**Altbestand:** die frühere Adapterlinie (LoRA auf Qwen2.5, Intent-Benchmark, Kaggle-Training) und Messungen der Qwen-Phase vom 07.12.2026. Sie bleiben als Nachweis, werden nicht weiterentwickelt und sind in [docs/REPO_MAP.md](docs/REPO_MAP.md) je Ordner und je Arbeitsablauf gekennzeichnet.
+
 ## Was Vyvy erledigt
 
 | Aufgabe | Wer liefert das Ergebnis |
@@ -69,7 +75,9 @@ Das Verfahren der Pipeline, ursprünglich für Qwen3.5-4B (Apache-2.0) beschrieb
 
 Fremde Basisgewichte und eigene Anpassungen werden getrennt ausgewiesen. Ternäre und binäre Verfahren (Bonsai, BitNet, BiLLM, OneBit) werden als Forschung und Vergleich geführt, nicht als Voraussetzung für die Auslieferung.
 
-## Messwerte (Stand 07.12.2026)
+## Messwerte der Qwen-Phase (Stand 07.12.2026, überholt)
+
+**Überholt für die Modellwahl:** Diese Tabelle misst Qwen3.5 als Basis. Seit dem Freeze vom 09.12.2026 stehen Gemma 4 E2B und E4B mit eigener Quantisierung als MAIN in der Registry, Qwen3.5-4B ist FALLBACK. Aktuelle Messungen (Qualifikation, Echtläufe über den Produktstartweg, Gesamtspeicher) stehen in `research/DECISIONS.md` und `core/measured_memory.json`. Die Werte unten bleiben als Vergleichsbasis stehen.
 
 Alle Werte stammen von GitHub-Läufern mit 4 Threads. Sie sind Forschungsreferenzen und ersetzen keine Abnahme auf der Zielhardware.
 
@@ -92,19 +100,20 @@ Ziel, Entscheidungen, Qualitätstore, Stand und nächste Schritte stehen in [doc
 
 ## Repository
 
+Vollständige Karte mit Zustand je Ordner, Datei und Arbeitsablauf (aktuell, Messlauf, Forschung, Altbestand): [docs/REPO_MAP.md](docs/REPO_MAP.md). Kurzfassung der aktuellen Linie:
+
 | Pfad | Inhalt |
 |---|---|
-| `vyvy_core/` | Engine: Hardwareprofile, Berechtigung, Werkzeuge, Prüfschicht, Router, Abnahmetests |
-| `core/profiles.json` | Hardwareklassen als Konfiguration |
-| `research/acceptance/` | Aufgabenbeschreibung und versiegelte Formulierungen |
-| `research/DECISIONS.md` | Entscheidungen mit Messwerten und Berichtigungen |
-| `research/results/` | Rohdaten der Messungen |
-| `tools/` | Quantisierung, Messwerkzeuge, Modellablage, pass^k |
-| `.github/workflows/` | Cloud-Läufe: Abnahme, Quantisierung, Messung, Modellablage |
-| `docs/benchmark-legacy.md` | Frühere Fassung: Intent-Benchmark mit Adaptern |
+| `vyvy_core/` | Engine: Router, Werkzeuge, Prüfschicht, Berechtigung, Wächter und Produktstartweg |
+| `core/` | Registry, Betriebsprofile, Hardwareklassen, Messwerte, Reife- und Compliance-Register |
+| `research/DECISIONS.md`, `research/reports/` | Entscheidungen mit Messwerten, Berichte |
+| `research/manifests/`, `research/provenance/`, `research/sbom/` | Herkunft und Prüfsummen der Modelldateien, Stückliste |
+| `tools/` | Qualifikation, Quantisierung, Echtläufe, Prüfer |
+| `docs/private-archive/` | Sicherung der eigenen Artefakte (Arbeitsablauf für ein privates Repository) |
+| `docs/benchmark-legacy.md` | Altbestand: frühere Fassung mit Intent-Benchmark und Adaptern |
 
 Tests der Engine: `python -m pytest tests/test_vyvy_core.py tests/test_pass_k.py`.
 
 ## Lizenz und Bestandteile
 
-Qwen3.5 steht unter Apache-2.0, llama.cpp unter MIT. Für Kalibrierung und Messung dienen Artikel der deutschsprachigen Wikipedia (CC BY-SA 4.0); die Fassungen stehen in den Messdateien. Forschungscode mit nichtkommerzieller Lizenz wird nicht in den Produktpfad übernommen.
+Gemma 4 (Basis der eigenen Quantisierung) und Qwen3.5 (Rückfall) stehen unter Apache-2.0, llama.cpp unter MIT; die Quellen und Prüfsummen stehen in `research/provenance/` und `research/sbom/vyvy-core.cdx.json`. Die Ausgangsgewichte gehören nicht Vyvy. Für Kalibrierung und Messung dienen Artikel der deutschsprachigen Wikipedia (CC BY-SA 4.0); die Fassungen stehen in den Messdateien. Forschungscode mit nichtkommerzieller Lizenz wird nicht in den Produktpfad übernommen.

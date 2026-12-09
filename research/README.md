@@ -1,3 +1,5 @@
+> **Hinweis (09.12.2026):** Dieser Text beschreibt die Forschungslinie der Adapterzeit. Aktuell gelten die Regeln der Registry, der Betriebsprofile und `research/DECISIONS.md`; welcher Teil von `research/` aktuell oder Forschung ist, steht in `docs/REPO_MAP.md`.
+
 # Vyvy research lab
 
 Everything that is not the product loop: which small model, which architecture, which

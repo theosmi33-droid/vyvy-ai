@@ -2,6 +2,8 @@
 
 Lesen Sie dieses Dokument zuerst, vollständig, bevor Sie etwas ändern. Es ist die gemeinsame Wahrheit über Ziel, Entscheidungen, Regeln und Stand; Chatverläufe, Zusammenfassungen und Erinnerung sind es nicht. Wenn Sie dieses Dokument ändern, aktualisieren Sie es und tragen Sie Datum und Anlass ein. Stand: 07.12.2026.
 
+> **Gültigkeit (Stand 09.12.2026):** Die Abschnitte 6 und 7 beschreiben den Stand vom 07.12.2026 in der Qwen-Phase und sind **überholt**. Seit dem Beschluss des Eigentümers vom 09.12.2026 gilt der Modellfreeze bis zum internen Release Candidate (31.12.2026). Aktuell maßgeblich: `core/model_registry.json`, `core/operating_profiles.json`, `core/release_readiness.json`, `research/DECISIONS.md` (neueste zuerst) und die Karte `docs/REPO_MAP.md` (aktuell, Messlauf, Forschung, Altbestand).
+
 ## 1. Wozu es Vyvy gibt
 
 Vyvy ist die lokale deutsche Sprachschicht einer Büroanwendung (im Repository „Partneranwendung“ genannt; ihr Name steht nie in diesem Repository). Es soll Menschen im Büro täglich Arbeitszeit sparen und einen großen Teil dessen ersetzen, wofür sie sonst einen externen KI-Chatdienst öffnen: Termine, Aufgaben, Zeiten, Excel-Summen, PDF-Fragen, E-Mails verstehen und beantworten, Sprachnotizen in Aufgaben verwandeln, Dokumente vergleichen, Informationen aus dem Datenbestand finden. Alles lokal, ohne Pflicht zu einem Anbieter, auf gewöhnlichen Bürorechnern.
@@ -16,7 +18,7 @@ Das Sprachmodell versteht, wählt ein Werkzeug, formuliert. Es liefert nie eine 
 
 | Entscheidung | Inhalt |
 |---|---|
-| Modellbasis | ausschließlich Qwen3.5-4B (Apache-2.0); Qwen2.5, MicroMoE, Granite, Ling und Bonsai nur als Referenz |
+| Modellbasis (Freeze 09.12.2026 bis 31.12.2026) | modellunabhängiger Kern; Registry `core/model_registry.json`: Edge MAIN Gemma 4 E2B und Professional MAIN Gemma 4 E4B, je eigene Quantisierung `q40-ple-q3`; FALLBACK Qwen3.5-4B (Edge Q4_K_M, Professional Q6_K); STABLE leer bis zur unabhängigen Abnahme; Granite, Ling, Bonsai, Qwen2.5 und MicroMoE nur als Referenz oder archiviert. Frühere Fassung „ausschließlich Qwen3.5-4B“ gilt nicht mehr |
 | Qwen4 | archiviert und abgeschaltet (`research/archive/qwen4/`), nie wieder aktivieren ohne Anweisung |
 | Zwei Klassen, eine Engine | Edge: höchstens 4.000.000.000 Bytes KI-Gesamtspeicher, 8 GB Rechner; Professional: 8.000.000.000 Bytes, 12 bis 16 GB; weitere Klassen sind Daten in `core/profiles.json`, nie Code |
 | Geschwindigkeit | verbindliche Untergrenze 30 ausgegebene Token/s; Ziele 50 (Edge) und 80 (Professional) im Durchschnitt; Kontext 16K–32K und 32K–64K; warmes erstes Token unter 500 ms; nur auf Zielhardware zählt es |
@@ -59,7 +61,9 @@ Die Spalten P95 und P99 wurden am 07.12.2026 vor dem Lesen der Ergebnisse hinzug
 
 Zählregeln: Token pro Sekunde zählen nur Token, die in der Antwort landen; verworfene Entwurfs-Token zählen nie. Die Speicherrechnung zählt Gewichte, Kontextspeicher, Rechenpuffer, zugerechneten Dateicache, Entwurfsmodell und alle gleichzeitig aktiven Komponenten; eine Gewichtsdatei unter 4 GB beweist nichts. Berechnete Werte und gemessene Werte sind getrennt zu kennzeichnen. Runner-Messungen und Zielhardware-Messungen werden nie vermischt; Qualität eines Pakets wird nie mit der Geschwindigkeit eines anderen kombiniert.
 
-## 6. Stand am 07.12.2026 (gemessen auf GitHub-Läufern mit 4 Threads, keine Zielhardware; Einzelheiten und Laufnummern in `research/DECISIONS.md`)
+## 6. ÜBERHOLT: Stand am 07.12.2026, Qwen-Phase (gemessen auf GitHub-Läufern mit 4 Threads, keine Zielhardware; Einzelheiten und Laufnummern in `research/DECISIONS.md`)
+
+Diese Tabelle bleibt als Nachweis der Qwen-Phase stehen. Basis, Quantisierung, Konfiguration und Speicherwerte gelten seit dem Freeze vom 09.12.2026 nicht mehr in dieser Form; der aktuelle Stand steht in den oben genannten Quellen.
 
 | Bereich | Stand |
 |---|---|
@@ -80,7 +84,9 @@ Zählregeln: Token pro Sekunde zählen nur Token, die in der Antwort landen; ver
 
 Offen: Zielhardware (Stufe 3), freigegebene echte Scans, Produkt-Verträge (Mail, Kalender, Rechte-Zähler), Video, Dokumentvergleiche, Websuche-Adapter (SearXNG), Audiomodell-Wahl und Stillefilter im Betrieb.
 
-## 7. Nächste Arbeit, in dieser Reihenfolge
+## 7. ÜBERHOLT: Nächste Arbeit am 07.12.2026
+
+Die aktuelle Arbeitsliste ist der verbindliche Entwicklungsfokus des Eigentümers vom 09.12.2026; ihr Stand je Punkt steht in `core/release_readiness.json` und im obersten Eintrag von `research/DECISIONS.md`. Die Liste unten ist die frühere.
 
 1. Entscheidung des Eigentümers über den Release Candidate: Stand mit bekannten Schwächen führen oder Befunde 1 und 2 beheben (Wortstämme/Einzelspalte bei der Summenspalte, Namensregel nur nach Anreden), neue Konfiguration einfrieren, NEUE versiegelte Formulierungen schreiben und seed 3 fahren.
 2. Zielhardware über den Eigentümer, Abnahmeprotokoll beider Klassen vorab festschreiben (Stufe 3 der Hardwareabnahme).

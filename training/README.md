@@ -1,3 +1,5 @@
+> **Altbestand (Adapterlinie vor dem Freeze vom 09.12.2026).** Das aktuelle Produkt trainiert nicht; es nutzt eigene Quantisierung fertiger Gewichte. Siehe `docs/REPO_MAP.md`.
+
 # Training a Vyvy AI adapter
 
 `train_lora.py` trains a LoRA adapter on `data/train/*.jsonl` and exports only
