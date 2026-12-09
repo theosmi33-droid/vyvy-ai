@@ -28,6 +28,7 @@ def per_tool_schema(parts: bool = False) -> dict:
     return {"anyOf": branches}
 
 
+TOOL_NEEDS = {"mail_summary": "mails", "mail_draft": "mails", "pdf_find": "docs", "doc_compare": "docs", "sheet_sum": "sheets", "project_gaps": "projects"}
 ID_KINDS = {"mail_id": "mails", "doc_id": "docs", "doc_id2": "docs", "sheet_id": "sheets", "project_id": "projects"}
 
 
@@ -57,6 +58,9 @@ def compact_grammar(catalog: dict | None) -> str:
     rules = [r'val ::= [^|\n\r]+']
     names = []
     for tool, args in COMPACT_ARGS.items():
+        needs = TOOL_NEEDS.get(tool)
+        if catalog is not None and needs and not catalog.get(needs):
+            continue  # a tool for objects of a kind the person has none of cannot be chosen: measured, the model wrote a free-text identifier ("mail_id:none") for a mail tool when there was no mail
         slots = []
         for a in args:
             kind = ID_KINDS.get(a)

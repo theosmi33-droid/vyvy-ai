@@ -166,7 +166,10 @@ def test_the_compact_grammar_names_every_tool_and_only_the_catalog_ids_and_the_p
 
     cat = {"mails": {"m1": "A", "m2": "B"}, "docs": {"d1": "Preisliste 2025", "d2": "Preisliste 2026"}}
     g = RS.compact_grammar(cat)
-    assert all(f'"{t}"' in g for t in RS.ARGS_BY_TOOL) and '"m1" | "m2"' in g and '"d1" | "d2"' in g and "val ::= [^|\\n\\r]+" in g
+    absent = {t for t, kind in RS.TOOL_NEEDS.items() if not cat.get(kind)}  # tools for objects the person has none of (sheets, projects here) cannot be chosen
+    assert absent == {"sheet_sum", "project_gaps"} and all((f'"{t}"' in g) != (t in absent) for t in RS.ARGS_BY_TOOL)
+    assert all(f'"{t}"' in RS.compact_grammar(None) for t in RS.ARGS_BY_TOOL)  # without a catalog every tool stays
+    assert '"m1" | "m2"' in g and '"d1" | "d2"' in g and "val ::= [^|\\n\\r]+" in g
     assert RS.parse_compact("calendar_day|morgen", cat) == {"tool": "calendar_day", "date": "morgen"}
     assert RS.parse_compact("pdf_find|d2|Stundensatz", cat) == {"tool": "pdf_find", "doc_id": "d2", "query": "Stundensatz"}
     assert RS.parse_compact("pdf_find||Stundensatz", cat) == {"tool": "pdf_find", "query": "Stundensatz"}
