@@ -1,12 +1,12 @@
 {
- "generated_at": "2026-12-09T03:17:29Z",
+ "generated_at": "2026-12-09T06:47:59Z",
  "repos": [
   {
    "repo": "ggml-org/llama.cpp",
    "license": "MIT",
    "tracker": "github",
    "status": "active",
-   "total_issues_and_prs": 29764,
+   "total_issues_and_prs": 29781,
    "seen": 29815,
    "kept_relevant": 6120,
    "captured_share": 1.0,
@@ -21,7 +21,7 @@
    "advisories_seen": 13,
    "advisories_status": 200,
    "errors": [],
-   "last_update": "2026-12-09T03:17:29Z",
+   "last_update": "2026-12-09T06:47:59Z",
    "kb_references": 21,
    "not_captured": null
   },
