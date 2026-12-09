@@ -16,6 +16,19 @@ Der Apple-M1-Wert (27,1 tok/s mit 3 Kernen und rund 68 GB/s Speicherbandbreite l
 
 Rechnung (keine Messung): bei der ARM-Skalierung wären für 50 tok/s mit E2B rund zehn Kerne dieser Klasse nötig; auf x86 mit 38 GB/s ist die Grenze bei etwa 19 tok/s erreicht und nur mit deutlich höherer Bandbreite überwindbar. Fremdmessung (nicht von uns): Gemma 4 E2B Q4_0 auf einem Ryzen 5 7530U, 6 Threads, llama.cpp: 25,7 tok/s (AMD-Community-Beitrag, siehe Quellen im Bericht).
 
+## Engines auf derselben VM (Lauf 48403398142, LOKAL REPRODUZIERT; E2B, nur CPU, Decode in tok/s, 4 Threads)
+
+Jede Zeile ist eine eigene VM, auf der beide Engines nacheinander liefen (Wiederholung 5 bei llama.cpp, 3 bei LiteRT-LM). Die Läufer bekommen von Lauf zu Lauf eine andere CPU: nur Vergleiche innerhalb einer Zeile gelten. Die Dateien sind zwei Behälter derselben QAT-int4-Basis (Google-GGUF, eigene `q40-ple-q3`, Google-`.litertlm`), ein Vergleich der Engines, keine Qualitätsaussage zur LiteRT-Datei.
+
+| VM (4 vCPU, 2 echte Kerne bei x86) | STREAM Triad (4 Threads) | llama.cpp offizielle Q4_0 | llama.cpp eigene Datei | LiteRT-LM | LiteRT-LM gegen llama.cpp | Prefill llama.cpp / LiteRT-LM |
+|---|---:|---:|---:|---:|---:|---:|
+| Intel Xeon 6975P-C | 35,3 GB/s | 17,9 | 17,8 | 28,0 | 1,57 | 438 / 372 |
+| Intel Xeon Platinum 8370C | 29,2 GB/s | 14,1 | 14,0 | 17,5 | 1,24 | 180 / 269 |
+| AMD EPYC 9V45 (Zen 5) | 46,5 GB/s | 24,5 | 24,3 | 40,3 bis 41,2 (2 Threads: 41,8) | 1,65 | 382 / 590 |
+| ARM Neoverse V3 (4 echte Kerne) | 154,4 GB/s | 22,3 | 20,9 | 28,3 | 1,27 | 121 / 244 |
+
+Befunde: (1) Die eigene Datei decodiert gleich schnell wie Googles offizielle Q4_0-Datei (innerhalb von 1 bis 6 %): die Eigenquantisierung kostet kein Tempo. (2) LiteRT-LM decodiert 1,24- bis 1,65-mal schneller als llama.cpp bei demselben Modell und nur 2 echten Kernen. Der Höchstwert 41,8 tok/s auf dem Zen-5-Läufer liegt bei etwa 85 bis 100 % der gemessenen Bandbreite der VM: die Kernel nutzen den Speicher fast vollständig, weiteres Tempo kommt dann nur aus weniger Bytes je Token oder mehr Tokens je Lesevorgang (Spekulation). (3) Hochrechnung (HYPOTHESE, nicht gemessen): auf Zweikanal-DDR5 (rund 90 GB/s Spitze) reichen die Kernel für 50 tok/s und mehr; auf Zweikanal-DDR4-3200 liegt die Grenze bei etwa 39 tok/s ohne und, mit einem Spekulationsgewinn von 1,15 (Herstellerangabe auf einem Telefon), bei etwa 45. (4) Beim Prefill gewinnt LiteRT-LM auf drei von vier VMs (Faktor 1,5 bis 2), llama.cpp auf dem Xeon 6975P-C.
+
 ## Maßnahmen
 
 | Optimierung | Ausgangswert | Neuer Messwert | Verbesserung | RAM | Qualität | Sicherheit | Status |
