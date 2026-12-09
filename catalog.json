@@ -121,7 +121,7 @@
   "rejected": "decided against",
   "planned": "listed only, never selectable"
  },
- "snapshot_fetched": "2026-12-06T11:17:14Z",
+ "snapshot_fetched": "2026-12-09T09:31:11Z",
  "base_measurements": {
   "Vyvy AI 4GB": [
    {
@@ -137,21 +137,21 @@
     "n_runs": 3,
     "basis": "median over the newest 3 runs",
     "runs": [
+     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/48267289260",
      "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/47641837859",
-     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/47283305116",
-     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/47212568645"
+     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/47283305116"
     ],
     "measured_at": [
+     "2026-12-09T09:06:14Z",
      "2026-12-06T11:04:40Z",
-     "2026-12-04T06:41:38Z",
-     "2026-12-03T21:59:33Z"
+     "2026-12-04T06:41:38Z"
     ],
     "intent_correct": 60,
-    "decision_ms_median": 1453,
+    "decision_ms_median": 1146,
     "decision_ms_p95": 2267,
-    "load_s": 15.29,
+    "load_s": 14.97,
     "first_decision_s": 22.43,
-    "peak_memory_mb": 2098.5,
+    "peak_memory_mb": 2092.3,
     "spread": {
      "intent_correct": [
       60,
@@ -159,23 +159,23 @@
      ],
      "decision_ms_median": [
       1082,
-      1778
+      1453
      ],
      "decision_ms_p95": [
       1867,
-      2980
+      2481
      ],
      "load_s": [
       11.34,
-      16.17
+      15.29
      ],
      "first_decision_s": [
       16.75,
-      24.82
+      25.84
      ],
      "peak_memory_mb": [
       2079.1,
-      2101.3
+      2098.5
      ]
     },
     "peak_memory_note": "peak during the measurement, whole process (model, adapter, context, runtime and Python); maximum resident set; memory on the graphics side (Metal) is not included - not comparable across platforms"
@@ -252,21 +252,21 @@
     "n_runs": 3,
     "basis": "median over the newest 3 runs",
     "runs": [
+     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/48267289260",
      "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/47641837859",
-     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/47283305116",
-     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/47212568645"
+     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/47283305116"
     ],
     "measured_at": [
+     "2026-12-09T09:06:14Z",
      "2026-12-06T11:04:40Z",
-     "2026-12-04T06:41:38Z",
-     "2026-12-03T21:59:33Z"
+     "2026-12-04T06:41:38Z"
     ],
     "intent_correct": 77,
-    "decision_ms_median": 4761,
+    "decision_ms_median": 4366,
     "decision_ms_p95": 10105,
     "load_s": 11.55,
-    "first_decision_s": 82.64,
-    "peak_memory_mb": 4588.9,
+    "first_decision_s": 68.21,
+    "peak_memory_mb": 4588.2,
     "spread": {
      "intent_correct": [
       77,
@@ -278,18 +278,18 @@
      ],
      "decision_ms_p95": [
       5754,
-      11789
+      11395
      ],
      "load_s": [
       10.8,
-      13.66
+      12.38
      ],
      "first_decision_s": [
-      68.21,
-      88.32
+      65.01,
+      82.64
      ],
      "peak_memory_mb": [
-      4588.2,
+      4559.3,
       4605.6
      ]
     },
