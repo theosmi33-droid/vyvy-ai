@@ -68,7 +68,7 @@ def main(argv: list[str] | None = None) -> int:
         return finish()
     pr = os_guard.Probe("Linux", True, "/", True, True, True, True)
     try:
-        rt = Runtime(load_profile(a.profile), a.server, a.model, a.port, allow_development=True, consent_cgroup=True, probe_fn=lambda: pr, cgroup_root=root, server_log=str(a.out.with_name('server.log')))
+        rt = Runtime(load_profile(a.profile), a.server, a.model, a.port, allow_development=True, consent_cgroup=True, probe_fn=lambda: pr, cgroup_root=root, server_log=str(a.out.with_name('server.log')), workdir=a.out.parent / 'vyvy-run')
         rep["prepare"] = rt.prepare()
     except StartRefused as e:
         step("Vorbereitung (Profil, Prüfsumme, Ressourcen)", False, str(e))

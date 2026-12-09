@@ -90,6 +90,7 @@ class Supervisor:
     fallback: ModelSpec | None = None
     clock: Callable[[], float] = time.monotonic
     sink: Callable[[Event], None] | None = None
+    explain: Callable[[], str] | None = None  # the server's own last words (its log), added to the reason of a crash
     state: str = PROTECTION
     events: list[Event] = field(default_factory=list)
     current: ModelSpec | None = None
@@ -203,7 +204,7 @@ class Supervisor:
         if self._handle is not None and self._handle.poll() is not None:
             code = self._handle.poll()
             self._handle = None
-            self._to(PROTECTION, "crashed", f"Modellprozess beendet (Code {code})")
+            self._to(PROTECTION, "crashed", f"Modellprozess beendet (Code {code})" + (f": {self.explain()}" if self.explain and self.explain() else ""))
             self._recover(now)
             return self.state
         if self.alive():
@@ -323,7 +324,7 @@ def proc_reading(pid: int, healthy: bool | None = None, proc: str = "/proc") -> 
     return Reading(healthy, rss, swap, pressure, io)
 
 
-def popen_launcher(argv: list[str], nice: int = 5, log_path: str | None = None) -> Handle:
+def popen_launcher(argv: list[str], nice: int = 5, log_path: str | None = None, cwd: str | None = None) -> Handle:
     """Start the model process with a LOWER priority than the office applications (nice +5 on POSIX; no effect without contention, protects their responsiveness under load). Its output goes to
     `log_path` when given (diagnosis of a failed load: the server's own error message), else to the null device; no input."""
     import os
@@ -331,4 +332,4 @@ def popen_launcher(argv: list[str], nice: int = 5, log_path: str | None = None) 
 
     kw = {"preexec_fn": (lambda: os.nice(nice))} if hasattr(os, "nice") and nice else {}
     out = open(log_path, "ab") if log_path else subprocess.DEVNULL  # noqa: SIM115  (the process owns the file for its lifetime)
-    return subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT if log_path else subprocess.DEVNULL, **kw)  # noqa: S603  (argv comes from a qualified operating profile)
+    return subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT if log_path else subprocess.DEVNULL, cwd=cwd, **kw)  # noqa: S603  (argv comes from a qualified operating profile)

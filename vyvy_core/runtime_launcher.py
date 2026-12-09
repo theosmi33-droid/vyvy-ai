@@ -68,6 +68,7 @@ class Runtime:
     _group: Path | None = None
     _probe: object = None
     server_log: str | None = None  # file for the server's own output (diagnosis); None = discarded
+    workdir: Path | None = None  # the product's own working directory: the slot directory the server needs lives here (relative path of the profile's flag)
 
     @property
     def url(self) -> str:
@@ -93,6 +94,10 @@ class Runtime:
             raise StartRefused(f"Modelldatei fehlt: {mp}")
         if self.verify_hash and file_sha256(mp) != p["model"]["sha256"]:
             raise StartRefused("Modelldatei weicht von der Prüfsumme des Betriebsprofils ab: stille Änderung der Gewichte, nicht gestartet")
+        self.workdir = Path(self.workdir) if self.workdir else mp.parent / "vyvy-run"
+        slots = self.workdir / p["prompt_cache"]["slot_save_path"]
+        slots.mkdir(parents=True, exist_ok=True)  # the server refuses to start without this directory (measured: exit code 1); it holds nothing unless a client asks for a save, owner only
+        slots.chmod(0o700)
         pr = self._probe = self.probe_fn()
         check = install_check.check(p, self.host, cls, pr, shutil.disk_usage(mp.parent).free, None, mp.stat().st_size)
         main = self._spec(p, str(mp), check, self.port, qualified=True)
@@ -101,7 +106,7 @@ class Runtime:
             fp, fpath = self.fallback
             fb = self._spec(fp, fpath, install_check.check(fp, self.host, self.classes[fp["class"]], pr, shutil.disk_usage(Path(fpath).parent).free, None, Path(fpath).stat().st_size), self.port,
                             qualified=fp["status"] in ("referenz", "freigegeben") and fp["os_compatibility"].get("linux", {}).get("verified") is True)
-        self.sup = Supervisor(main, self._launch_and_confine, policy_for(p, cls), fb)
+        self.sup = Supervisor(main, self._launch_and_confine, policy_for(p, cls), fb, explain=self._server_words)
         self.report = {"profile": p["id"], "status": p["status"], "development": p["status"] != "freigegeben", "check": check, "protection_probe": {"can_confine": pr.can_confine, "problems": pr.problems},
                        "tuning": op.autotune(p, self.host.physical_cores, self.host.logical_cores), "policy": self.sup.policy.__dict__}
         return self.report
@@ -119,7 +124,8 @@ class Runtime:
             self._group = Path(out["group"])
 
     def _launch_and_confine(self, argv: list[str]):
-        h = self.launch(argv, log_path=self.server_log) if self.server_log else self.launch(argv)
+        kw = {k: v for k, v in (('log_path', self.server_log), ('cwd', str(self.workdir))) if v}
+        h = self.launch(argv, **kw)
         self._confine(h.pid)
         return h
 
@@ -140,6 +146,13 @@ class Runtime:
             snap = os_guard.snapshot(self._group)
             pressure = snap["pressure"].get("some_avg10", pressure)
         return sup.tick(Reading(r.healthy, r.rss_mb, r.swap_mb, pressure, r.io_read_mb))
+
+    def _server_words(self) -> str:
+        """The last lines of the server's own log (why it ended), for the event of a crash."""
+        if not self.server_log or not Path(self.server_log).is_file():
+            return ""
+        lines = [x.strip() for x in Path(self.server_log).read_text(encoding="utf-8", errors="replace").splitlines() if x.strip() and not x.lstrip().startswith(("usage:", "--", "(env:"))]
+        return " | ".join(lines[-2:])[:300]
 
     def admit(self) -> tuple[bool, str]:
         return self.sup.admit()

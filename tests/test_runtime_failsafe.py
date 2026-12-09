@@ -531,3 +531,37 @@ def test_the_private_archive_workflow_refuses_a_public_repository_flattens_paths
     names = ["runtime-ggml-org__llama.cpp-8387d233a5c1.tar.gz", "official/edge-4gb__fallback__qwen3.5-4b/Qwen3.5-4B-Q4_K_M.gguf", "artifact-48203573862/q40-ple-q3.gguf"]
     assert all("+++" not in n for n in names) and [n.replace("/", "+++").replace("+++", "/") for n in names] == names
 
+
+def test_the_start_path_prepares_the_private_slot_directory_and_a_server_that_still_cannot_start_names_its_reason(tmp_path):
+    rl, p, model, server, host = start_fixture(tmp_path)
+    nc = os_guard.Probe("Linux")
+    rt = rl.Runtime(p, str(server), str(model), free_port(), host=host, allow_development=True, probe_fn=lambda: nc, server_log=str(tmp_path / "server.log"), workdir=tmp_path / "work")
+    rt.prepare()
+    slots = tmp_path / "work" / "slots"
+    assert slots.is_dir() and (slots.stat().st_mode & 0o777) == 0o700  # the server needs it (measured: exit code 1 without), the directory is the owner's only
+    rt.start()
+    try:
+        end = time.monotonic() + 25
+        while time.monotonic() < end and rt.sup.state != NORMAL:
+            rt.tick()
+            time.sleep(0.2)
+        assert rt.sup.state == NORMAL
+    finally:
+        rt.stop()
+    # without the directory the stand-in server ends like the real one, and the crash event carries the server's own words
+    rt2 = rl.Runtime(p, str(server), str(model), free_port(), host=host, allow_development=True, probe_fn=lambda: nc, server_log=str(tmp_path / "server2.log"), workdir=tmp_path / "work2")
+    rt2.prepare()
+    import shutil
+
+    shutil.rmtree(tmp_path / "work2" / "slots")
+    rt2.start()
+    try:
+        end = time.monotonic() + 15
+        while time.monotonic() < end and not any(e.kind == "crashed" for e in rt2.sup.events):
+            rt2.tick()
+            time.sleep(0.2)
+        crash = next(e for e in rt2.sup.events if e.kind == "crashed")
+        assert "Code 1" in crash.reason and "not a directory" in crash.reason
+    finally:
+        rt2.stop()
+

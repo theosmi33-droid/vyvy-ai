@@ -24,9 +24,13 @@ ap.add_argument("--mode", default=os.environ.get("FAKE_MODE", "ok"))
 ap.add_argument("--after", type=float, default=1.0)
 ap.add_argument("--marker", default="")
 ap.add_argument("--hog-mb", type=int, default=0)
+ap.add_argument("--slot-save-path", default="")
 a, _unknown = ap.parse_known_args()  # the real server's own flags (-m, -c, -t, --jinja ...) are accepted and ignored
 
 mode = a.mode
+if a.slot_save_path and not os.path.isdir(a.slot_save_path):  # like the real server (measured on the CI runner: exit code 1)
+    print(f'error while handling argument "--slot-save-path": not a directory: {a.slot_save_path}', file=sys.stderr)
+    sys.exit(1)
 if mode == "hang-once":
     if a.marker and not os.path.exists(a.marker):
         open(a.marker, "w").write("hung once")
