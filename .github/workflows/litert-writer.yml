@@ -72,7 +72,17 @@ jobs:
         run: |
           set -uo pipefail
           MODEL="$(cat model-id.txt)"
-          nohup /mnt/work/build/bin/llama-server -m /mnt/work/own/q40-ple-q3.gguf -c 4096 -t 4 --jinja --no-warmup -np 1 --host 127.0.0.1 --port 8083 > llama-route.log 2>&1 &
+          # the command line of the operating profile (reasoning off, batch, prompt cache, one slot): the first runs lacked `--reasoning off` and the extraction ran into its token limit
+          python - <<'PY' > route-argv.txt
+          import sys
+          sys.path.insert(0, ".")
+          from vyvy_core import operating_profile as op
+          from vyvy_core.runtime_launcher import load_profile
+          p = load_profile("edge-4gb/main/gemma-4-e2b-q40-ple-q3")
+          print(" ".join(op.compose_argv(p, op.autotune(p, 4, 8), "/mnt/work/build/bin/llama-server", "/mnt/work/own/q40-ple-q3.gguf", 8083)))
+          PY
+          mkdir -p slots; read -ra ROUTE_ARGV < route-argv.txt; cat route-argv.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          nohup "${ROUTE_ARGV[@]}" > llama-route.log 2>&1 &
           for i in $(seq 1 120); do curl -fs http://127.0.0.1:8083/health > /dev/null && break; sleep 2; done
           IFS=',' read -ra LIST <<< "$SUITES"
           for s in "${LIST[@]}"; do
