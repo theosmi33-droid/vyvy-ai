@@ -103,10 +103,18 @@
     {
      "file": "vyvy_core/audit.py",
      "contains": "enforced retention"
+    },
+    {
+     "file": "vyvy_core/auth.py",
+     "contains": "def purge_done"
+    },
+    {
+     "file": "tests/test_retention_ds05.py",
+     "contains": "test_finished_outcomes_expire"
     }
    ],
    "legal_review": "offen",
-   "gap": "Die Fristen sind ein Entwicklungsprofil, keine rechtlich festgelegten Zeiträume. Ob ein Löschverlangen einzelne Protokollzeilen entfernen muss (das bräche die Hash-Kette), ist ungeklärt (docs/ai-act-product-contract.md, „Offen“). Lösch- und Aufbewahrungskonzept je Datenart fehlt als Dokument."
+   "gap": "Das Ledger der Idempotenz (abgeschlossene Ergebnisse der bestätigten Aktionen) hat jetzt eine Frist (`Ledger.purge`, nie für unklare Aktionen; die Frist bestimmt der Betreiber, sie wird nicht von selbst aufgerufen). Die Fristen sind ein Entwicklungsprofil, keine rechtlich festgelegten Zeiträume. Ob ein Löschverlangen einzelne Protokollzeilen entfernen muss (das bräche die Hash-Kette), ist ungeklärt (docs/ai-act-product-contract.md, „Offen“). Lösch- und Aufbewahrungskonzept je Datenart fehlt als Dokument."
   },
   {
    "id": "DS-06",

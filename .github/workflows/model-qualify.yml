@@ -60,6 +60,13 @@ jobs:
           python tools/model_qualify.py plan "$CANDIDATES" > plan.txt
           cat plan.txt | tee -a "$GITHUB_STEP_SUMMARY"
           sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+      - name: Runtime builds from the cache (keyed by the runtime pins of the model packs and the build flags)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: runtime-*/build
+          key: llama-rt-${{ runner.os }}-${{ hashFiles('core/model_packs.json') }}-avx2-fma-f16c-static
+          restore-keys: |
+            llama-rt-${{ runner.os }}-
       - name: Qualify every candidate in turn
         run: |
           set -uo pipefail
@@ -93,7 +100,7 @@ jobs:
               mv "model-own/$ofile" "model/$ofile"; file="$ofile"; echo "eigene Datei $ofile aus Lauf $orun, sha256 $osha" | tee -a "$GITHUB_STEP_SUMMARY"
             fi
             [ -f "model/$file" ] || { echo "{\"error\":\"model file missing\"}" > "qualify-$name.json"; continue; }
-            python tools/env_probe.py --model "model/$file" --runtime-rev "$(git -C "$rt-src" rev-parse HEAD)" --context 4096 > "env-$name.json" < /dev/null
+            python tools/env_probe.py --model "model/$file" --runtime-rev "$rcommit" --context 4096 > "env-$name.json" < /dev/null
             sync; echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null || true  # cold start: the first load reads the file from disk
             timeout -s INT -k 120 "${CAND_TIMEOUT_MIN}m" python tools/serve_and_run.py --server "$rt/build/bin/llama-server" --port 8082 --log "server-$name.log" --telemetry-out "telemetry-$name.json" -- -m "model/$file" -c 4096 -t 4 --jinja --no-warmup $flags -- python tools/model_qualify.py inner --url http://127.0.0.1:8082 --pack "$pack" --name "$name" --extra "$EXTRA_SUITES" --abort-min-tps "$ABORT_MIN_TPS" --abort-max-rss-mb "$ABORT_MAX_RSS_MB" < /dev/null || echo "Lauf endete mit Fehler: $name"
             python tools/serve_and_run.py --server "$rt/build/bin/llama-server" --port 8082 --log "server-warm-$name.log" --telemetry-out "telemetry-warm-$name.json" -- -m "model/$file" -c 4096 -t 4 --jinja --no-warmup $flags -- true < /dev/null || echo "warmer Start endete mit Fehler: $name"  # warm start: the file is in the page cache now

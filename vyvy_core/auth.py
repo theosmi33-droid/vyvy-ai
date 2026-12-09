@@ -10,10 +10,15 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import hashlib
 import json
 from dataclasses import dataclass, field
 from typing import Callable
+
+
+def _now() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc)
 
 FORBIDDEN_ARG_KEYS = frozenset({"user", "user_id", "tenant", "tenant_id", "mandant", "role", "roles", "session", "token", "identity", "permissions", "authorized", "is_admin"})
 
@@ -70,11 +75,24 @@ class SqliteLedgerStore:
 
         self._con = sqlite3.connect(str(path), isolation_level=None)
         self._con.execute("PRAGMA synchronous=FULL")
-        self._con.execute("CREATE TABLE IF NOT EXISTS ledger (key TEXT PRIMARY KEY, state TEXT NOT NULL, outcome TEXT)")
+        self._con.execute("CREATE TABLE IF NOT EXISTS ledger (key TEXT PRIMARY KEY, state TEXT NOT NULL, outcome TEXT, updated TEXT)")
+        if "updated" not in {r[1] for r in self._con.execute("PRAGMA table_info(ledger)")}:  # a store written before the retention rule: its rows count as written now (nothing is purged by surprise)
+            self._con.execute("ALTER TABLE ledger ADD COLUMN updated TEXT")
+            self._con.execute("UPDATE ledger SET updated=?", (_now().isoformat(),))
 
     def put(self, key: str, state: str, outcome: dict | None = None) -> None:
-        self._con.execute("INSERT INTO ledger (key, state, outcome) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET state=excluded.state, outcome=excluded.outcome",
-                          (key, state, json.dumps(outcome, ensure_ascii=False) if outcome is not None else None))
+        self._con.execute("INSERT INTO ledger (key, state, outcome, updated) VALUES (?, ?, ?, ?) ON CONFLICT(key) DO UPDATE SET state=excluded.state, outcome=excluded.outcome, updated=excluded.updated",
+                          (key, state, json.dumps(outcome, ensure_ascii=False) if outcome is not None else None, _now().isoformat()))
+
+    def purge_done(self, older_than_days: int, now: dt.datetime | None = None) -> list[str]:
+        """DS-05: remove finished outcomes older than the window and return their keys. Rows that are `in_flight` or `unknown` are never removed (the real status is still unclear). The window is a decision of the
+        operator and of the partner application (development profile, not a legal period); nothing calls this by itself."""
+        if older_than_days < 1:
+            raise ValueError("Frist von mindestens einem Tag")
+        cut = ((now or _now()) - dt.timedelta(days=older_than_days)).isoformat()
+        keys = [r[0] for r in self._con.execute("SELECT key FROM ledger WHERE state='done' AND updated < ?", (cut,))]
+        self._con.execute("DELETE FROM ledger WHERE state='done' AND updated < ?", (cut,))
+        return keys
 
     def drop(self, key: str) -> None:
         self._con.execute("DELETE FROM ledger WHERE key=?", (key,))
@@ -101,6 +119,15 @@ class Ledger:
                     self.done[key] = outcome
                 else:  # in_flight after a restart means the process died in the middle of the action
                     self.unknown.add(key)
+
+    def purge(self, older_than_days: int, now: dt.datetime | None = None) -> int:
+        """Forget finished outcomes older than the window (store and memory). A repeated identical request after that is a new action again; `in_flight` and `unknown` stay."""
+        if self.store is None:
+            return 0
+        keys = self.store.purge_done(older_than_days, now)
+        for k in keys:
+            self.done.pop(k, None)
+        return len(keys)
 
     def _record(self, key: str, state: str, outcome: dict | None = None) -> None:
         if self.store is not None:
