@@ -14,8 +14,11 @@
    "claimed_at": "2026-12-09T06:48:02Z",
    "commit": "01b04ba06fc1d2f8ffa24e89370671ead5e51643",
    "config_id": "6ec570c7326b",
-   "run_id": null,
-   "status": "claimed",
+   "finished_at": "2026-12-09T07:44:14Z",
+   "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt 83e93d8e53",
+   "run_commit": "83e93d8e53725f86e8ac0d78a0cc69b168608cd0",
+   "run_id": 48246644253,
+   "status": "done",
    "workflow": "quant-office.yml"
   },
   "confirm-human-q6k": {
@@ -24,18 +27,31 @@
    "claimed_at": "2026-12-09T06:48:02Z",
    "commit": "01b04ba06fc1d2f8ffa24e89370671ead5e51643",
    "config_id": "251647512eb7",
+   "finished_at": "2026-12-09T07:37:07Z",
+   "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt 2bd4ac8fb8",
+   "run_commit": "2bd4ac8fb802ab9253586bcc1b2c1f459435f87d",
+   "run_id": 48246636030,
+   "status": "done",
+   "workflow": "quant-office.yml"
+  },
+  "confirm-isolation-edge": {
+   "attempts": 1,
+   "claim_id": "confirm-isolation-edge.1.31b81bec",
+   "claimed_at": "2026-12-09T09:48:18Z",
+   "commit": "49119ab9d85422f02360f7661743f33835a77d57",
+   "config_id": "6aec8fc9858f",
    "run_id": null,
    "status": "claimed",
    "workflow": "quant-office.yml"
   },
-  "confirm-isolation-edge": {
-   "attempts": 0,
-   "status": "pending",
-   "workflow": "quant-office.yml"
-  },
   "confirm-isolation-q6k": {
-   "attempts": 0,
-   "status": "pending",
+   "attempts": 1,
+   "claim_id": "confirm-isolation-q6k.1.afe707da",
+   "claimed_at": "2026-12-09T09:48:18Z",
+   "commit": "49119ab9d85422f02360f7661743f33835a77d57",
+   "config_id": "e8582cdcf57f",
+   "run_id": null,
+   "status": "claimed",
    "workflow": "quant-office.yml"
   },
   "enum-ab-lab-q6k": {
@@ -390,8 +406,11 @@
    "claimed_at": "2026-12-09T06:48:02Z",
    "commit": "01b04ba06fc1d2f8ffa24e89370671ead5e51643",
    "config_id": "0d14e471aa5e",
-   "run_id": null,
-   "status": "claimed",
+   "finished_at": "2026-12-09T07:17:33Z",
+   "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt 2bd4ac8fb8",
+   "run_commit": "2bd4ac8fb802ab9253586bcc1b2c1f459435f87d",
+   "run_id": 48246628378,
+   "status": "done",
    "workflow": "quant-office.yml"
   },
   "p005-dach-edge": {
@@ -447,8 +466,13 @@
    "workflow": "quant-office.yml"
   },
   "p007-fast-ab-isolation-q6k": {
-   "attempts": 0,
-   "status": "pending",
+   "attempts": 1,
+   "claim_id": "p007-fast-ab-isolation-q6k.1.86c04ce1",
+   "claimed_at": "2026-12-09T09:48:18Z",
+   "commit": "49119ab9d85422f02360f7661743f33835a77d57",
+   "config_id": "89a5e3bb4288",
+   "run_id": null,
+   "status": "claimed",
    "workflow": "quant-office.yml"
   },
   "verify-clean-edge-acaffa4": {
@@ -518,5 +542,5 @@
   }
  },
  "schema": 1,
- "updated_at": "2026-12-09T06:48:02Z"
+ "updated_at": "2026-12-09T09:48:18Z"
 }
