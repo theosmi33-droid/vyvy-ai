@@ -51,6 +51,7 @@ def records(args: argparse.Namespace, probe: dict, model_sha: str, raw: list[dic
         pp = [r for r in mine if r["kind"] == "prefill"]
         tg = [r for r in mine if r["kind"] == "decode"]
         gen = [x["tokens_per_s"] for x in tg]
+        # stddev_decode is the spread over the repetitions that llama-bench itself measured
         rec = {"schema_version": schema.SCHEMA_VERSION, "experiment_id": "", "git_commit": args.git_commit, "runtime_commit": args.runtime_commit, "model_name": args.model_name, "model_sha256": model_sha,
                "quantisation": args.quantisation, "provider": args.provider, "runner_type": args.runner_type, "cpu_model": probe["cpu_model"] or "unbekannt", "architecture": probe["architecture"],
                "physical_cores": probe["physical_cores"], "virtual_cores": probe["virtual_cores"], "threads": t, "ram_mb": probe["ram_mb"], "memory_bandwidth_gb_s": probe["memory_bandwidth_gb_s"], "simd": probe["simd"],
@@ -58,7 +59,7 @@ def records(args: argparse.Namespace, probe: dict, model_sha: str, raw: list[dic
                "prefill_tokens_per_s": round(sum(x["tokens_per_s"] for x in pp) / len(pp), 2) if pp else None,
                "decode_tokens_per_s": round(sum(gen) / len(gen), 2) if gen else None,
                "time_to_first_token_s": round(args.n_prompt / (sum(x["tokens_per_s"] for x in pp) / len(pp)), 3) if pp and args.n_prompt else None,
-               "stddev_decode": schema.summarise(gen)["stddev"] if gen else None, "repetitions": len(gen), "quality_status": "not_run", "security_status": None, "cost_eur": schema.COST_EUR,
+               "stddev_decode": round(sum(x["stddev_ts"] for x in tg) / len(tg), 3) if tg else None, "repetitions": len(gen), "quality_status": "not_run", "security_status": None, "cost_eur": schema.COST_EUR,
                "measured_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
         rec["experiment_id"] = schema.content_key(rec)
         out.append(schema.validate(rec))

@@ -75,6 +75,7 @@ def test_run_benchmark_writes_valid_records_raw_data_apart_and_the_comparison_ne
         assert rc == 0
     recs = json.loads((tmp_path / "base" / "summary.json").read_text(encoding="utf-8"))
     assert [r["threads"] for r in recs] == [1, 2] and recs[0]["decode_tokens_per_s"] == 10.0 and recs[1]["prefill_tokens_per_s"] == 100.0 and all(r["cost_eur"] == 0.0 for r in recs)
+    assert recs[0]["stddev_decode"] == 0.5  # llama-bench's own spread, not a spread over one value
     assert (tmp_path / "base" / "raw.jsonl").exists() and len((tmp_path / "base" / "raw.jsonl").read_text().splitlines()) == 4  # raw apart from the summary
     assert recs[0]["time_to_first_token_s"] == round(256 / 50.0, 3) and recs[0]["model_sha256"] and len(recs[0]["model_sha256"]) == 64
     a = [tmp_path / "base" / "summary.json", tmp_path / "spec" / "summary.json"]

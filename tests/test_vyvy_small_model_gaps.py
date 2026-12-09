@@ -219,3 +219,15 @@ def test_a_compact_route_is_repaired_by_code_only_where_the_code_can_decide():
     for copied in ("calendar_day|morgen", "pdf_find|d2|Stundensatz", "mail_summary|m1", "Frau Jansen", "Angebot Kraus"):
         assert copied not in ROUTE_PROMPT_COMPACT  # sentences of the instructions were copied into search words (measured)
     assert "was steht heute an" not in ROUTE_PROMPT_COMPACT  # a rule for "heute" turned "was steht an?" without a day into a calendar request (L08, measured)
+
+
+def test_the_compact_grammar_requires_the_search_word_where_a_search_is_asked_for():
+    from vyvy_core import route_schema as RS
+
+    cat = {"docs": {"d1": "A", "vertrag": "B"}, "mails": {"m1": "M"}}
+    g = RS.compact_grammar(cat)
+    assert 't-pdf-find ::= "pdf_find" "|" ("d1" | "vertrag")? "|" (val)' in g  # identifier optional, the word mandatory
+    assert 't-calendar-find ::= "calendar_find" "|" (val)' in g and 't-tasks-find ::= "tasks_find" "|" (val)' in g
+    assert 't-mail-summary ::= "mail_summary" ("|" ("m1")?)?' in g  # tools without a required word keep the optional chain
+    assert RS.parse_compact("pdf_find|vertrag|kuendigungsfrist", cat) == {"tool": "pdf_find", "doc_id": "vertrag", "query": "kuendigungsfrist"}
+    assert RS.parse_compact("pdf_find||kuendigungsfrist", cat) == {"tool": "pdf_find", "query": "kuendigungsfrist"}

@@ -29,6 +29,7 @@ def per_tool_schema(parts: bool = False) -> dict:
 
 
 TOOL_NEEDS = {"mail_summary": "mails", "mail_draft": "mails", "pdf_find": "docs", "doc_compare": "docs", "sheet_sum": "sheets", "project_gaps": "projects"}
+REQUIRED_ARGS = {"calendar_find": ("query",), "tasks_find": ("query",), "pdf_find": ("query",)}
 ID_KINDS = {"mail_id": "mails", "doc_id": "docs", "doc_id2": "docs", "sheet_id": "sheets", "project_id": "projects"}
 
 
@@ -66,11 +67,12 @@ def compact_grammar(catalog: dict | None) -> str:
             kind = ID_KINDS.get(a)
             ids = sorted((catalog or {}).get(kind) or {}) if kind else []
             slots.append(" | ".join(json_str(i) for i in ids) if ids else "val")
-        rule = f"t-{tool.replace('_', '-')} ::= " + json_str(tool)
+        last = max((i for i, a in enumerate(args) if a in REQUIRED_ARGS.get(tool, ())), default=-1)  # a search word is not optional: "pdf_find|vertrag" without it was measured (the identifier was named, the word was left out)
+        head = "".join(f' "|" ({slots[i]})' + ("" if args[i] in REQUIRED_ARGS.get(tool, ()) else "?") for i in range(last + 1))
         tail = ""
-        for slot in reversed(slots):
+        for slot in reversed(slots[last + 1:]):
             tail = f' ("|" ({slot})?{tail})?'
-        rules.append(rule + tail)
+        rules.append(f"t-{tool.replace('_', '-')} ::= " + json_str(tool) + head + tail)
         names.append(f"t-{tool.replace('_', '-')}")
     return "root ::= " + " | ".join(names) + "\n" + "\n".join(rules) + "\n"
 
