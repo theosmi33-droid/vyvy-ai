@@ -111,10 +111,18 @@
     {
      "file": "tests/test_retention_ds05.py",
      "contains": "test_finished_outcomes_expire"
+    },
+    {
+     "file": "docs/data-retention-concept.md",
+     "contains": "Doppelte Ausführung und Löschen"
+    },
+    {
+     "file": "vyvy_core/auth.py",
+     "contains": "class ConfirmationSeal"
     }
    ],
    "legal_review": "offen",
-   "gap": "Das Ledger der Idempotenz (abgeschlossene Ergebnisse der bestätigten Aktionen) hat jetzt eine Frist (`Ledger.purge`, nie für unklare Aktionen; die Frist bestimmt der Betreiber, sie wird nicht von selbst aufgerufen). Die Fristen sind ein Entwicklungsprofil, keine rechtlich festgelegten Zeiträume. Ob ein Löschverlangen einzelne Protokollzeilen entfernen muss (das bräche die Hash-Kette), ist ungeklärt (docs/ai-act-product-contract.md, „Offen“). Lösch- und Aufbewahrungskonzept je Datenart fehlt als Dokument."
+   "gap": "Ein Aufbewahrungs- und Löschkonzept je Datenart liegt als Entwurf vor (docs/data-retention-concept.md); Bestätigungen verfallen, und das Löschen abgeschlossener Ledger-Ergebnisse ist daran gebunden (keine doppelte Ausführung nach dem Löschen). Offen: rechtlich festgelegte Fristen (alle Fristen sind Entwicklungsprofile), ob die Hash-Kette einer Löschanfrage genügt, Schlüsselverwaltung und Speicherort in der Partneranwendung, Rotation des Protokolls des Modellprozesses, rechtliche Prüfung."
   },
   {
    "id": "DS-06",

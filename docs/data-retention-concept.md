@@ -1,0 +1,35 @@
+# Aufbewahrungs- und Löschkonzept (Entwurf, Stand 09.12.2026)
+
+Gilt für das, was der Kern selbst speichert. Alle Fristen sind **Entwicklungsprofile, keine rechtlich festgelegten Zeiträume**; sie sind vor der Auslieferung mit einer qualifizierten Stelle festzulegen. Die rechtliche Prüfung (Register: `legal_review`) steht aus und wird nicht von diesem Dokument ersetzt. Daten der Partneranwendung (Mails, Kalender, Aufgaben, Dokumente) speichert der Kern nicht; sie bleiben dort.
+
+## Was der Kern speichert
+
+| Datenart | Inhalt | Ort | Frist (Entwicklungsprofil) | Löschen |
+|---|---|---|---|---|
+| Gesprächsbezüge | nur Werkzeug und kennungsartige Felder der letzten Antworten, keine Wörter | `ConversationStore` (SQLite) | 24 Stunden ohne Zugriff (1 bis 720 einstellbar) | von selbst beim nächsten Zugriff; sofort mit `forget` (eine Sitzung) und `forget_user` (alle Sitzungen einer Person) |
+| Nachvollziehbarkeit | je Anfrage eine Zeile ohne Text: Zeit, pseudonyme Nutzerreferenz, Modell- und Laufzeitstand, Werkzeug, Entscheidung, Status, Fehlerklasse, Ereignis | `AuditStore`, getrennt je Mandant, Hash-Kette mit beglaubigten Ankern | Betrieb 30 Tage, Sicherheit 90 Tage | `purge` je Mandant, die Schnittstelle schneidet die Kette und versiegelt den Schnitt |
+| Ergebnisse bestätigter Aktionen | Schlüssel (Hash über Person, Mandant, Aktion, Angaben), Zustand, Ergebnis, Zeitpunkt | `SqliteLedgerStore` | Frist bestimmt der Betreiber; mindestens das Doppelte der Gültigkeit einer Bestätigung | `Ledger.purge`, nur für abgeschlossene Einträge; unklare (`in_flight`, `unknown`) bleiben |
+| Prompt-Zustände des Modellprozesses | Zwischenzustand der Sitzung im Arbeitsspeicher des Servers | Prozess, kein Datenträger (das Verzeichnis für gespeicherte Zustände bleibt leer, solange kein Client speichert) | Lebensdauer des Prozesses | Wechsel der Person oder der Rechte löscht den Zustand (`reset_cache`); gelingt das nicht, trägt die Antwort `cache_isolation: not_assured` |
+| Protokoll des Modellprozesses | Zeitmessungen und Zustände | `server.log` im Arbeitsverzeichnis | bis zur Rotation oder Löschung durch den Betreiber | Betreiber |
+| Modellpakete | Dateien mit Prüfsumme, Manifest, Lizenzen | Speicher der Aktualisierung | die aktive und die vorherige Fassung | `prune` |
+
+## Was bewusst nicht gespeichert wird
+
+Wortlaut von Anfragen und Antworten, Mail- und Dokumentinhalte, Suchwörter, Notiztexte. Belegt für das Protokoll des Modellprozesses: im Echtlauf 48299734991 enthält `server.log` (403 Zeilen, Prompt von 7488 Token) weder Text des Prompts noch der Antwort (Suche nach der eingefügten Ablagenummer und nach Wörtern des Prompts: 0 Treffer). Das gilt für die Standardeinstellung des Modellprozesses; ein Betreiber, der ausführliche Protokolle einschaltet, ändert das.
+
+## Löschverlangen einer Person (DSGVO Art. 17)
+
+1. Gesprächsbezüge: `forget_user` entfernt alle Zeilen sofort.
+2. Nachvollziehbarkeit: einzelne Zeilen werden nicht entfernt, weil das die Hash-Kette bräche. Die Nutzerreferenz ist pseudonym (HMAC über Mandant und Person), die Zeilen enthalten keinen Text und laufen mit der Frist ab. **Ob das für eine Löschanfrage genügt, ist rechtlich zu klären** (offen, `docs/ai-act-product-contract.md`).
+3. Ergebnisse bestätigter Aktionen: der Schlüssel ist ein Hash, das Ergebnis kann personenbezogene Angaben der Aktion enthalten. Löschen nach der Frist mit `Ledger.purge`; ein früheres Löschen einzelner Einträge ist nicht vorgesehen, weil es die Sperre gegen doppelte Ausführung aufhöbe.
+
+## Doppelte Ausführung und Löschen
+
+Ein gelöschtes Ergebnis darf keine alte Bestätigung wieder wirksam machen. Darum verfällt jede Bestätigung (`ConfirmationSeal`: Ausgabezeit und MAC über Person, Mandant, Aktion, Angaben; Standard 30 Minuten) und wird vor dem Ledger geprüft. `Ledger.purge` verweigert sich (`ReplayRisk`), wenn ein Bestätigender des Ledgers keine ablaufenden Bestätigungen hat oder die Frist nicht länger ist als das Doppelte der Gültigkeit. Der Siegelschlüssel gehört dem Produkt, nicht dem Modell und nicht dem Client; ihn und die Gültigkeit setzt die Partneranwendung beim Aufbau des Assistenten.
+
+## Offen
+
+- Rechtlich festgelegte Fristen je Datenart und die Antwort auf die Frage zur Hash-Kette (qualifizierte Stelle).
+- Schlüsselverwaltung und Speicherort in der Partneranwendung.
+- Rotation und Löschung des Protokolls des Modellprozesses im Betrieb (Betreiberaufgabe, keine Funktion des Kerns).
+- Messung auf Zielhardware, ob ein Neustart des Modellprozesses alle Zustände verwirft (Echtlauf: neuer Prozess in derselben Gruppe, Zustand nicht geprüft).
