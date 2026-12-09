@@ -8,7 +8,7 @@
    "candidate": {
     "pack": "gemma-4-e2b-qat",
     "profile": "edge-4gb",
-    "blocked": "Gesamtspeicher 4690 MB gemessen, Grenze 4000 MB: eigene Quantisierung der Per-Layer-Einbettungen aus dem unquantisierten QAT-Prüfpunkt offen"
+    "blocked": "Herstellerdatei: Gesamtspeicher 4690 MB gemessen, Grenze 4000 MB. Eigene Quantisierung q40-ple-q3 (Per-Layer-Einbettungen Q3_K, sonst Q4_0, 2432 MB) im Engine-Test (Lauf 48203573862) mit identischem Ergebnis wie die Herstellerdatei (clean 30/30, human 53/57 mit denselben vier Fehlern, dach 10/10, 0 kritisch) bei 3,8 GB Spitze; vollständige Qualifikation (kalt/warm, Ressourcentabelle) und Quelle der Datei (Veröffentlichung nur mit Freigabe des Nutzers) offen"
    },
    "challenger": [],
    "fallback": {
