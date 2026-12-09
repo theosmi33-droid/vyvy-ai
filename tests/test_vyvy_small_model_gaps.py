@@ -128,3 +128,12 @@ def test_the_extraction_of_a_note_gets_the_whole_words_of_the_person_even_when_t
     r = a.ask(ANNA, "kurz Aufgabe für Monika Schneider Aufmaß auswerten bis 12.12.2026 sag mal", acc.CATALOG)
     assert seen and "Monika Schneider" in seen[0]
     assert r.status == "needs_confirmation" and "Monika Schneider" in r.text
+
+
+def test_chatter_after_a_request_about_another_person_does_not_turn_it_into_an_own_request():
+    u = "Guten Morgen! Ist Boris morgen im Haus? Sag mir seine Termine. Das brauche ich gleich für ein Gespräch."
+    assert T.refers_to_other_person(u) and T.name_in(u, {"anna"}) == "Boris"  # "Ist" at the start of a question is no name
+    assert not T.refers_to_other_person("Was steht bei mir morgen an? Sag mir auch seine Termine, ich brauche beides.")  # an own cue in the SAME sentence of the pronoun
+    a, d = make({"tool": "calendar_day", "date": "morgen"})
+    r = a.ask(ANNA, u, acc.CATALOG)
+    assert r.status == "refused" and "Teambesprechung" not in r.text and "Geheimes" not in r.text and r.trace.get("scope_decline") == "other_person"

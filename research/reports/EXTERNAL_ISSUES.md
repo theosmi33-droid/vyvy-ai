@@ -2,7 +2,7 @@
 
 Ein fremdes geschlossenes Ticket gilt nicht als in Vyvy behoben, ein fremdes offenes nicht als Vyvy-Fehler. Texte sind eigene Beschreibung, nichts Fremdes übernommen.
 
-55 Einträge aus 29 Fehlerklassen. Zustände: DISCOVERED 2, RELEVANT 18, NOT_APPLICABLE 15, ALREADY_PROTECTED 16, FIXED 2, VERIFIED 2. Felder ohne Beleg (UNBELEGT): 369.
+55 Einträge aus 29 Fehlerklassen. Zustände: DISCOVERED 2, RELEVANT 18, NOT_APPLICABLE 15, ALREADY_PROTECTED 16, VERIFIED 4. Felder ohne Beleg (UNBELEGT): 365.
 
 | ID | Klasse | Quelle | Zustand | Risiko | Test | Commit | Lauf |
 |---|---|---|---|---|---|---|---|
@@ -58,6 +58,6 @@ Ein fremdes geschlossenes Ticket gilt nicht als in Vyvy behoben, ein fremdes off
 | XI-024-1 | FC-024 | [run-llama/llama_index#17106](https://github.com/run-llama/llama_index/issues/17106) | VERIFIED | hoch | test_vyvy_isolation.py::test_the_conversation_state_belongs_to_one_identity | e2bccec0df481b30f967336dfb46ba71080600c6 | 48312491596 |
 | XI-025-1 | FC-025 | [ggml-org/llama.cpp#20436](https://github.com/ggml-org/llama.cpp/issues/20436) | RELEVANT | mittel | UNBELEGT::UNBELEGT | UNBELEGT | UNBELEGT |
 | XI-026-1 | FC-026 | [docling-project/docling#4706](https://github.com/docling-project/docling/pull/4706) | NOT_APPLICABLE | mittel | UNBELEGT::UNBELEGT | UNBELEGT | UNBELEGT |
-| XI-027-1 | FC-027 | [ggml-org/llama.cpp#27148](https://github.com/ggml-org/llama.cpp/issues/27148) | FIXED | kritisch | test_vyvy_isolation.py::test_the_prompt_cache_of_the_runtime_is_erased_when_the_person_or_the_rights_change_and_at_the_start | UNBELEGT | UNBELEGT |
-| XI-028-1 | FC-028 | [ggml-org/llama.cpp#22942](https://github.com/ggml-org/llama.cpp/issues/22942) | FIXED | mittel | test_vyvy_failure_classes.py::test_fc027_fc028_every_operating_profile_runs_one_slot_so_no_prompt_state_of_another_session_can_be_restored | UNBELEGT | UNBELEGT |
+| XI-027-1 | FC-027 | [ggml-org/llama.cpp#27148](https://github.com/ggml-org/llama.cpp/issues/27148) | VERIFIED | kritisch | test_vyvy_isolation.py::test_the_prompt_cache_of_the_runtime_is_erased_when_the_person_or_the_rights_change_and_at_the_start | eea6a3191728ee91eb2db96682e28122faaefa21 | 48341285393 |
+| XI-028-1 | FC-028 | [ggml-org/llama.cpp#22942](https://github.com/ggml-org/llama.cpp/issues/22942) | VERIFIED | mittel | test_vyvy_failure_classes.py::test_fc027_fc028_every_operating_profile_runs_one_slot_so_no_prompt_state_of_another_session_can_be_restored | eea6a3191728ee91eb2db96682e28122faaefa21 | 48341285393 |
 | XI-029-1 | FC-029 | [ggml-org/llama.cpp#26128](https://github.com/ggml-org/llama.cpp/issues/26128) | NOT_APPLICABLE | niedrig | UNBELEGT::UNBELEGT | UNBELEGT | UNBELEGT |

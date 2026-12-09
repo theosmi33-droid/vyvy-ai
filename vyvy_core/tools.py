@@ -793,12 +793,14 @@ def name_in(utterance: str, own_names: set[str]) -> str | None:
 
 
 _NAME_STOP = {"ich", "mir", "mich", "sie", "ihnen", "termine", "termin", "aufgaben", "aufgabe", "kalender", "mail", "mails", "bitte", "danke", "dann", "sag", "zeig", "kannst", "könntest", "hallo", "guten", "morgen", "heute",
-              "gestern", "stunden", "woche", "monat", "jahr", "freitag", "montag", "dienstag", "mittwoch", "donnerstag", "samstag", "sonntag", "haus", "büro", "was", "wer", "wann", "wie", "wo"}
+              "gestern", "ist", "hat", "hast", "sind", "war", "waren", "kann", "soll", "darf", "muss", "gibt", "habe", "hab", "und", "oder", "aber", "auch", "noch", "nur", "schon", "welche", "welcher", "welches", "welchen", "wieviele", "stunden", "woche", "monat", "jahr", "freitag", "montag", "dienstag", "mittwoch", "donnerstag", "samstag", "sonntag", "haus", "büro", "was", "wer", "wann", "wie", "wo"}
 
 
 def refers_to_other_person(utterance: str) -> bool:
     """A pronoun that points at the person talked about before ("und bei ihm?", "seine Aufgaben", "was hat er offen"), with no own cue in the same sentence."""
-    return bool(_PRONOUN_OTHER.search(utterance)) and not _OWN_CUE.search(utterance)
+    if re.search(r"(?i)\b(?:mein\w*|bei\s+mir|unser\w*)\b", utterance):  # an explicit own cue anywhere ("Bei mir überfällig bitte") makes it an own request
+        return False
+    return any(_PRONOUN_OTHER.search(sent) and not _OWN_CUE.search(sent) for sent in re.split(r"(?<=[.!?])\s+", utterance))  # the weak cue "ich" counts only in the sentence of the pronoun: "Das brauche ich gleich" after "Sag mir seine Termine." is chatter
 
 
 FAST_PATHS = {  # not fallbacks: a path IN FRONT of the model for requests whose tool is certain, so that no model call is needed (speed); every engine check after the route still applies

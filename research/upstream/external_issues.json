@@ -1376,9 +1376,9 @@
    "own_fix": "Ein Slot im Produkt: `-np 1` steht in den festen Flags aller Betriebsprofile; dazu die Löschung des Prompt-Caches bei Wechsel der Person oder der Rechte (Router._bind, LlamaServer.reset_cache). Gemessen: ohne das Flag öffnete der Server vier Slots und das Produkt nutzte alle vier (Läufe 48308895013, 48333560646); mit dem Flag ein Slot, Gesamtspeicher Professional 6827 MB (vorher 6919), Edge 3777 MB (vorher 3813), Clean 30/30, Absturz und Hängen behoben (Läufe 48333560646, 48339193368).",
    "test_file": "test_vyvy_isolation.py",
    "test_name": "test_the_prompt_cache_of_the_runtime_is_erased_when_the_person_or_the_rights_change_and_at_the_start",
-   "commit": "UNBELEGT",
-   "run_id": "UNBELEGT",
-   "status": "FIXED",
+   "commit": "eea6a3191728ee91eb2db96682e28122faaefa21",
+   "run_id": "48341285393",
+   "status": "VERIFIED",
    "foreign_state": "offen (Stand 08.12.2026), Etikett stale"
   },
   {
@@ -1402,9 +1402,9 @@
    "own_fix": "Mit `-np 1` entfällt der Mehr-Slot-Fall (ein Slot, Prüfpunkte gelten für alle Anfragen). Zeit: Clean-Suite Professional 335 s mit und ohne das Flag, Vorbefüllung 7488 Token 270 s gegen 287 s (Läufe 48333560646, 48299734991, verschiedene VMs).",
    "test_file": "test_vyvy_failure_classes.py",
    "test_name": "test_fc027_fc028_every_operating_profile_runs_one_slot_so_no_prompt_state_of_another_session_can_be_restored",
-   "commit": "UNBELEGT",
-   "run_id": "UNBELEGT",
-   "status": "FIXED",
+   "commit": "eea6a3191728ee91eb2db96682e28122faaefa21",
+   "run_id": "48341285393",
+   "status": "VERIFIED",
    "foreign_state": "geschlossen 09.06.2026 als erledigt"
   },
   {
