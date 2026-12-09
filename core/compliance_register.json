@@ -319,10 +319,19 @@
     "Apache-2.0 (Lizenztext, NOTICE, Änderungskennzeichnung)"
    ],
    "requirement": "Lizenztext, NOTICE und Kennzeichnung der Änderungen werden jedem ausgelieferten Modellpaket beigelegt.",
-   "status": "offen",
-   "evidence": [],
+   "status": "teilweise",
+   "evidence": [
+    {
+     "file": "vyvy_core/model_update.py",
+     "contains": "def license_problems"
+    },
+    {
+     "file": "tests/test_model_update.py",
+     "contains": "li02"
+    }
+   ],
    "legal_review": "offen",
-   "gap": "Das Paketformat des signierten Updates enthält noch keine Lizenzdateien; vor der ersten Auslieferung nachrüsten und prüfen."
+   "gap": "Das Paketformat des Modell-Updates verlangt jetzt LICENSE und NOTICE als signierte, gehashte Dateien und lehnt ein Paket ohne sie ab. Offen: der Text der NOTICE je Modell (Basismodell, Änderung, Quantisierung) ist für die echten Pakete noch zu schreiben und beim Bau mitzugeben; das Paket des Installers des Wirts ist dort zu prüfen; die rechtliche Prüfung steht aus."
   },
   {
    "id": "UR-01",
@@ -451,9 +460,17 @@
     {
      "file": "NOTICE",
      "contains": ""
+    },
+    {
+     "file": "tools/sbom.py",
+     "contains": "CycloneDX"
+    },
+    {
+     "file": "research/sbom/vyvy-core.cdx.json",
+     "contains": "CycloneDX"
     }
    ],
-   "gap": "Kein Prozess für die Meldung von Schwachstellen, keine maschinenlesbare Software-Stückliste (SBOM) für Kern und Laufzeit, keine Zusage von Sicherheitsupdates und Dauer; ob und in welcher Rolle Vyvy AI als Hersteller erfasst ist, ist Fachprüfung.",
+   "gap": "Maschinenlesbare Software-Stückliste (CycloneDX 1.5) für Kern, Laufzeiten und Modelldateien liegt vor und ist per Test aktuell gehalten (ohne Abhängigkeiten der Partneranwendung). Offen: kein Prozess für die Meldung von Schwachstellen (Meldeweg und Ansprechperson sind eine Entscheidung des Owners), keine Zusage von Sicherheitsupdates und Dauer; ob und in welcher Rolle Vyvy AI als Hersteller erfasst ist, ist Fachprüfung.",
    "legal_review": "offen"
   }
  ]

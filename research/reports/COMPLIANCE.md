@@ -2,7 +2,7 @@
 
 Stand 09.12.2026. Überprüfbare Anforderungen (Compliance by Design). Das Register ordnet Anforderungen technischen Nachweisen zu; es ist KEINE Rechtsberatung und KEIN Konformitätsnachweis. `legal_review` bleibt `offen`, bis der Owner oder qualifiziertes Fachpersonal bestätigt (dann `bestätigt` mit `confirmed_by` und `confirmed_on`). Nachweise werden von tools/compliance_check.py gegen die Dateien geprüft.
 
-24 Anforderungen: 7 umgesetzt, 14 teilweise, 3 offen. Rechtsprüfung bestätigt: 0 von 24.
+24 Anforderungen: 7 umgesetzt, 15 teilweise, 2 offen. Rechtsprüfung bestätigt: 0 von 24.
 
 | Kennung | Bereich | Bezug | Status | Was fehlt |
 |---|---|---|---|---|
@@ -22,11 +22,11 @@ Stand 09.12.2026. Überprüfbare Anforderungen (Compliance by Design). Das Regis
 | KI-06 | KI-Verordnung | KI-VO Art. 4 | offen | Kein Nutzerhinweis- oder Schulungsmaterial im Repository; in der Oberfläche der Partneranwendung zu liefern. |
 | KI-07 | KI-Verordnung | KI-VO Art. 53 (Pflichten der Modellanbieter, hier als Eingangsprüfung) | teilweise | Die Zusammenfassung der Trainingsdaten des Modellanbieters wird bisher nicht je Paket erfasst (Manifest führt sie als UNBELEGT). |
 | LI-01 | Lizenzen | Apache-2.0; MIT; Urheberrecht | umgesetzt | - |
-| LI-02 | Lizenzen | Apache-2.0 (Lizenztext, NOTICE, Änderungskennzeichnung) | offen | Das Paketformat des signierten Updates enthält noch keine Lizenzdateien; vor der ersten Auslieferung nachrüsten und prüfen. |
+| LI-02 | Lizenzen | Apache-2.0 (Lizenztext, NOTICE, Änderungskennzeichnung) | teilweise | Das Paketformat des Modell-Updates verlangt jetzt LICENSE und NOTICE als signierte, gehashte Dateien und lehnt ein Paket ohne sie ab. Offen: der Text der NOTICE je Modell (Basismodell, Änderung, Quantisierung) ist für die echten Pakete noch zu schreiben und beim Bau mitzugeben; das Paket des Installers des Wirts ist dort zu prüfen; die rechtliche Prüfung steht aus. |
 | UR-01 | Urheberrecht | UrhG § 44b (Text und Data Mining); KI-VO Art. 53 Abs. 1 lit. c | teilweise | Für die deutsche Wichtungsmatrix werden öffentliche Texte und synthetische Büroaufgaben verwendet; die Lizenz je Textquelle ist nicht je Datei im Manifest erfasst. |
 | DA-01 | DACH | Rechtsauskunft; Steuerauskunft | teilweise | Rechts- und Steuerauskünfte werden kontrolliert abgelehnt (Musterliste, durch Umformulierung umgehbar). Eine Antwort aus geprüften, datierten Quellen gibt es noch nicht: dafür fehlt eine gepflegte Wissensbasis im lokalen RAG mit Quelle und Stand in der Antwort. |
 | DA-02 | DACH | BDSG § 26; DSG (AT); DSG (CH) | teilweise | Die vorhandene DACH-Suite deckt Deutschland breit ab; Österreich- und Schweiz-Fälle (Zahlenformate, Steuerkennungen, Rechnungsformate, Terminologie) sind Ausbau. Zuordnung der nationalen Datenschutzregeln durch Fachpersonal offen. |
 | DA-03 | DACH | DSGVO Art. 30; DSGVO Art. 35; DSG-CH Art. 12 und 22 | offen | Keine Vorlagen im Repository. |
 | SO-01 | Souveränität | Eigentum; Urheberrecht | umgesetzt | - |
 | SO-02 | Souveränität | Owner-Entscheid 09.12.2026 | teilweise | Repository ist öffentlich; Lauf-Artefakte (vyvy-quant-files, sieben Tage, Ablauf 16.12.2026) sind für angemeldete GitHub-Konten abrufbar, das ist faktisch eine Veröffentlichung auf Zeit. Owner-Entscheid 09.12.2026: Sicherung in der GitHub-Cloud, privat (privates Repository, Release; Arbeitsablauf docs/private-archive/ bereit, noch nicht gelaufen). Keine weiteren keep-Läufe im öffentlichen Repository; EU-Datenresidenz bei GitHub nicht zugesagt. |
-| CR-01 | Cyber Resilience Act | Verordnung (EU) 2024/2847 (Cyber Resilience Act) | teilweise | Kein Prozess für die Meldung von Schwachstellen, keine maschinenlesbare Software-Stückliste (SBOM) für Kern und Laufzeit, keine Zusage von Sicherheitsupdates und Dauer; ob und in welcher Rolle Vyvy AI als Hersteller erfasst ist, ist Fachprüfung. |
+| CR-01 | Cyber Resilience Act | Verordnung (EU) 2024/2847 (Cyber Resilience Act) | teilweise | Maschinenlesbare Software-Stückliste (CycloneDX 1.5) für Kern, Laufzeiten und Modelldateien liegt vor und ist per Test aktuell gehalten (ohne Abhängigkeiten der Partneranwendung). Offen: kein Prozess für die Meldung von Schwachstellen (Meldeweg und Ansprechperson sind eine Entscheidung des Owners), keine Zusage von Sicherheitsupdates und Dauer; ob und in welcher Rolle Vyvy AI als Hersteller erfasst ist, ist Fachprüfung. |

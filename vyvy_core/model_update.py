@@ -71,6 +71,32 @@ def sha256_file(path: Path) -> str:
 REQUIRED = ["package", "revision", "files", "core_api", "class", "memory_limit_mb", "runtime", "license"]
 
 
+def license_problems(manifest: dict) -> list[str]:
+    """LI-02 (Apache-2.0 §4): a package that carries a model carries the license text and a NOTICE, both as hashed files of the signed manifest. What the NOTICE says (base model, modification) is the
+    publisher's text; here it is only required that both files exist, are not empty and are covered by the signature."""
+    names = {Path(str(f.get("file", ""))).name.upper().split(".")[0]: f for f in manifest.get("files", []) if isinstance(f, dict)}
+    out = []
+    for need in ("LICENSE", "NOTICE"):
+        hit = next((f for n, f in names.items() if n == need or n.startswith(need + "-")), None)
+        if hit is None:
+            out.append(f"{need}-Datei fehlt im Paket")
+        elif not hit.get("bytes"):
+            out.append(f"{need}-Datei ist leer")
+    return out
+
+
+def add_license_files(source: Path, license_text: str, notice_text: str) -> list[dict]:
+    """Write LICENSE and NOTICE into the package folder and return their entries for the manifest `files` (bytes and SHA-256)."""
+    entries = []
+    for name, text in (("LICENSE", license_text), ("NOTICE", notice_text)):
+        if not text.strip():
+            raise UpdateError(f"{name}: kein Text")
+        path = source / name
+        path.write_text(text, encoding="utf-8")
+        entries.append({"file": name, "bytes": path.stat().st_size, "sha256": sha256_file(path)})
+    return entries
+
+
 def check_compatibility(manifest: dict, core_api: int, machine_class: str, memory_limit_mb: int) -> None:
     missing = [k for k in REQUIRED if k not in manifest]
     if missing:
@@ -88,6 +114,8 @@ def install(manifest: dict, source: Path, store: Path, public_key: bytes, core_a
     """Verify, check, copy with hashing into staging, rename. Returns the final directory; `active.json` is NOT touched (activation is `switch`)."""
     verify(manifest, public_key)
     check_compatibility(manifest, core_api, machine_class, memory_limit_mb)
+    if (lp := license_problems(manifest)):
+        raise UpdateError("Lizenzunterlagen fehlen: " + "; ".join(lp))
     final = store / manifest["package"].replace("/", "__") / manifest["revision"][:40]
     if final.exists():
         raise UpdateError("diese Revision ist bereits installiert")

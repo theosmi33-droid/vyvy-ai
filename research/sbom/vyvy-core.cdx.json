@@ -1,0 +1,213 @@
+{
+ "bomFormat": "CycloneDX",
+ "components": [
+  {
+   "bom-ref": "pkg:pypi/cryptography@48.0.1",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR BSD-3-Clause"
+    }
+   ],
+   "name": "cryptography",
+   "purl": "pkg:pypi/cryptography@48.0.1",
+   "type": "library",
+   "version": "48.0.1"
+  },
+  {
+   "bom-ref": "pkg:pypi/huggingface_hub@0.36.2",
+   "licenses": [
+    {
+     "expression": "Apache-2.0"
+    }
+   ],
+   "name": "huggingface_hub",
+   "purl": "pkg:pypi/huggingface_hub@0.36.2",
+   "type": "library",
+   "version": "0.36.2"
+  },
+  {
+   "bom-ref": "pkg:pypi/llama-cpp-python@0.3.16",
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "llama-cpp-python",
+   "purl": "pkg:pypi/llama-cpp-python@0.3.16",
+   "type": "library",
+   "version": "0.3.16"
+  },
+  {
+   "bom-ref": "pkg:github/PrismML-Eng/llama.cpp@ba8becbe83fc7026ead9775f9f9696b576f64417",
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "PrismML-Eng/llama.cpp",
+   "purl": "pkg:github/PrismML-Eng/llama.cpp@ba8becbe83fc7026ead9775f9f9696b576f64417",
+   "type": "library",
+   "version": "ba8becbe83fc7026ead9775f9f9696b576f64417"
+  },
+  {
+   "bom-ref": "model:00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "name": "qwen3.5-4b / Qwen3.5-4B-Q4_K_M.gguf",
+   "properties": [
+    {
+     "name": "vyvy:profile",
+     "value": "edge-4gb/fallback/qwen3.5-4b"
+    },
+    {
+     "name": "vyvy:origin",
+     "value": "offizielle Datei des Herstellers beziehungsweise Dritter"
+    },
+    {
+     "name": "vyvy:bytes",
+     "value": "2740937888"
+    }
+   ],
+   "type": "machine-learning-model",
+   "version": "00fe7986ff5f"
+  },
+  {
+   "bom-ref": "pkg:github/ggml-org/llama.cpp@8387d233a5c1024f236c53ce6d9dea8087deb535",
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "ggml-org/llama.cpp",
+   "purl": "pkg:github/ggml-org/llama.cpp@8387d233a5c1024f236c53ce6d9dea8087deb535",
+   "type": "library",
+   "version": "8387d233a5c1024f236c53ce6d9dea8087deb535"
+  },
+  {
+   "bom-ref": "model:eef9da96598c616ab545275160c86ecf62c50180cfb77fac9da5433eca3648d2",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "eef9da96598c616ab545275160c86ecf62c50180cfb77fac9da5433eca3648d2"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "name": "gemma-4-e2b-qat / q40-ple-q3.gguf",
+   "properties": [
+    {
+     "name": "vyvy:profile",
+     "value": "edge-4gb/main/gemma-4-e2b-q40-ple-q3"
+    },
+    {
+     "name": "vyvy:origin",
+     "value": "eigene Quantisierung aus dem unquantisierten QAT-Prüfpunkt von Google (Apache-2.0); die Ausgangsgewichte gehören nicht Vyvy"
+    },
+    {
+     "name": "vyvy:bytes",
+     "value": "2432011808"
+    }
+   ],
+   "type": "machine-learning-model",
+   "version": "eef9da96598c"
+  },
+  {
+   "bom-ref": "model:fdedd781c9ce676ab66b018ca247ff78e8a33c98098a822c1e2d5075e7718f66",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "fdedd781c9ce676ab66b018ca247ff78e8a33c98098a822c1e2d5075e7718f66"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "name": "qwen3.5-4b / Qwen3.5-4B-Q6_K.gguf",
+   "properties": [
+    {
+     "name": "vyvy:profile",
+     "value": "professional-8gb/fallback/qwen3.5-4b"
+    },
+    {
+     "name": "vyvy:origin",
+     "value": "offizielle Datei des Herstellers beziehungsweise Dritter"
+    },
+    {
+     "name": "vyvy:bytes",
+     "value": "3525956768"
+    }
+   ],
+   "type": "machine-learning-model",
+   "version": "fdedd781c9ce"
+  },
+  {
+   "bom-ref": "model:46257f3d51cb6e693328210e4ad68cb98efad2670a351cba7f978f836e40038b",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "46257f3d51cb6e693328210e4ad68cb98efad2670a351cba7f978f836e40038b"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "name": "gemma-4-e4b-qat / q40-ple-q3.gguf",
+   "properties": [
+    {
+     "name": "vyvy:profile",
+     "value": "professional-8gb/main/gemma-4-e4b-q40-ple-q3"
+    },
+    {
+     "name": "vyvy:origin",
+     "value": "eigene Quantisierung aus dem unquantisierten QAT-Prüfpunkt von Google (Apache-2.0); die Ausgangsgewichte gehören nicht Vyvy"
+    },
+    {
+     "name": "vyvy:bytes",
+     "value": "4053936032"
+    }
+   ],
+   "type": "machine-learning-model",
+   "version": "46257f3d51cb"
+  }
+ ],
+ "metadata": {
+  "component": {
+   "bom-ref": "vyvy-core",
+   "name": "vyvy-core",
+   "type": "application"
+  },
+  "properties": [
+   {
+    "name": "vyvy:scope",
+    "value": "Kern, Laufzeiten und Modelldateien der Betriebsprofile; ohne Abhängigkeiten der Partneranwendung"
+   }
+  ]
+ },
+ "serialNumber": "urn:uuid:fd49f229-530a-5a2d-ae49-f4544be4d758",
+ "specVersion": "1.5",
+ "version": 1
+}

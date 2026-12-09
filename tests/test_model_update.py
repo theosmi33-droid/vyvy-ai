@@ -16,11 +16,12 @@ PRIV = KEY.private_bytes(serialization.Encoding.Raw, serialization.PrivateFormat
 PUB = KEY.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
 
 
-def package(tmp_path, name="p", rev="a" * 40, payload=b"weights", **kw):
+def package(tmp_path, name="p", rev="a" * 40, payload=b"weights", with_license=True, **kw):
     src = tmp_path / f"src-{rev[:4]}"
     src.mkdir(exist_ok=True)
     (src / "model.gguf").write_bytes(payload)
-    m = {"package": f"{name}/professional-8gb", "revision": rev, "files": [{"file": "model.gguf", "bytes": len(payload), "sha256": mu.sha256_file(src / "model.gguf")}], "core_api": [1, 3], "class": "professional-8gb", "memory_limit_mb": 8000,
+    lic = mu.add_license_files(src, "Apache License, Version 2.0 (Testtext)", "Basismodell, Änderung: Quantisierung (Testtext)") if with_license else []
+    m = {"package": f"{name}/professional-8gb", "revision": rev, "files": [{"file": "model.gguf", "bytes": len(payload), "sha256": mu.sha256_file(src / "model.gguf")}, *lic], "core_api": [1, 3], "class": "professional-8gb", "memory_limit_mb": 8000,
          "runtime": "r@" + "c" * 40, "license": "apache-2.0", **kw}
     return mu.sign(m, PRIV), src
 
@@ -122,3 +123,25 @@ def test_the_store_shows_a_silent_change_of_weights_and_keeps_only_the_active_an
     mu.switch(store, dirs[2], stop=rt.stop, start=rt.start, healthy=lambda p: True)
     removed = mu.prune(store)
     assert removed == [str(dirs[0].relative_to(store))] and not dirs[0].exists() and dirs[1].exists() and dirs[2].exists()
+
+
+def test_a_package_without_license_text_or_notice_is_not_installed_li02(tmp_path):
+    m, src = package(tmp_path, with_license=False)
+    assert mu.license_problems(m) == ["LICENSE-Datei fehlt im Paket", "NOTICE-Datei fehlt im Paket"]
+    with pytest.raises(mu.UpdateError, match="Lizenzunterlagen fehlen"):
+        mu.install(m, src, tmp_path / "store", PUB, 2, "professional-8gb", 8000)
+    assert not (tmp_path / "store").exists() or not any((tmp_path / "store").iterdir())
+    only_license, src2 = package(tmp_path, rev="b" * 40, with_license=False)
+    (src2 / "LICENSE").write_text("Apache License", encoding="utf-8")
+    only_license = mu.sign({**only_license, "files": [*only_license["files"], {"file": "LICENSE", "bytes": 14, "sha256": mu.sha256_file(src2 / "LICENSE")}]}, PRIV)
+    assert mu.license_problems(only_license) == ["NOTICE-Datei fehlt im Paket"]
+
+
+def test_a_package_with_both_files_installs_and_the_files_are_part_of_the_signature_li02(tmp_path):
+    m, src = package(tmp_path)
+    assert mu.license_problems(m) == []
+    final = mu.install(m, src, tmp_path / "store", PUB, 2, "professional-8gb", 8000)
+    assert (final / "LICENSE").is_file() and (final / "NOTICE").is_file()
+    stripped = {**m, "files": [f for f in m["files"] if f["file"] != "NOTICE"]}
+    with pytest.raises(mu.UpdateError, match="ungültig"):
+        mu.verify(stripped, PUB)
