@@ -1,0 +1,87 @@
+name: Same-VM engine comparison – llama.cpp against LiteRT-LM with Gemma 4 E2B (CPU, three repetitions)
+
+# Mission 50, phase 2 and 5. A comparison between runners measures the runner (each job gets another CPU model). Here every job measures BOTH engines on ITS OWN VM, one after the other: STREAM, llama.cpp
+# (pinned commit) with Google's official QAT Q4_0 GGUF and with the frozen own file, LiteRT-LM (official package, Google's E2B .litertlm) with the benchmark command (1024 prefill, 256 decode tokens,
+# threads 2 and 4, speculative decoding off). Three repetitions on x86 and one on ARM64. The files are different containers of the same E2B base: a comparison of ENGINES, not a quality statement (the
+# own file stays the product; a switch of engine needs the qualification suites and the owner's decision). Decode and prefill rates are reported apart; nothing is summed across requests.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: x86-1, runner: ubuntu-24.04}
+          - {name: x86-2, runner: ubuntu-24.04}
+          - {name: x86-3, runner: ubuntu-24.04}
+          - {name: arm64-1, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    env:
+      NAME: ${{ matrix.name }}
+      COMMIT: 8387d233a5c1024f236c53ce6d9dea8087deb535
+      GGUF_REV: 675cff42a74c774d6cb76f76d8eacb49b48c9b93
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine, STREAM, room
+        run: |
+          set -uo pipefail
+          { lscpu | grep -E "Model name|Architecture|Thread|Core|L3|Flags" | cut -c1-240; grep MemTotal /proc/meminfo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          curl -fsSL -o stream.c https://www.cs.virginia.edu/stream/FTP/Code/stream.c
+          gcc -O3 -march=native -fopenmp -DSTREAM_ARRAY_SIZE=100000000 -DNTIMES=20 stream.c -o stream
+          for t in 1 2 4; do echo "== threads $t"; OMP_NUM_THREADS=$t ./stream | grep -E "^(Copy|Triad):"; done | tee stream.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+      - name: llama.cpp and its two files
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          git clone -q https://github.com/ggml-org/llama.cpp /mnt/work/llama
+          git -C /mnt/work/llama checkout -q "$COMMIT"
+          cmake -S /mnt/work/llama -B /mnt/work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF 2>&1 | tail -1
+          cmake --build /mnt/work/build -j4 --target llama-bench 2>&1 | tail -1
+          python tools/hf_fetch_pinned.py --repo google/gemma-4-E2B-it-qat-q4_0-gguf --revision "$GGUF_REV" --pattern "gemma-4-E2B_q4_0-it.gguf" --out /mnt/work/gguf --max-bytes 3500000000 --verify-sha --workers 1 | tail -1
+          mkdir -p /mnt/work/own
+          gh run download 48203573862 -n vyvy-quant-files -D /mnt/work/own --repo "${{ github.repository }}"
+          python tools/hw_own_model.py check --profile "edge-4gb/main/gemma-4-e2b-q40-ple-q3" --file /mnt/work/own/q40-ple-q3.gguf
+      - name: LiteRT-LM and its file
+        run: |
+          set -euo pipefail
+          pip install -q litert-lm
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+          sha256sum /mnt/work/model/gemma-4-E2B-it.litertlm | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Measurements, engines one after the other on this VM
+        run: |
+          set -uo pipefail
+          B=/mnt/work/build/bin/llama-bench
+          {
+            echo "## $NAME: llama.cpp, decode 128, 5 repetitions"
+            $B -m /mnt/work/gguf/gemma-4-E2B_q4_0-it.gguf -ngl 0 -p 0 -n 128 -t 1,2,4 -r 5 -o md
+            $B -m /mnt/work/own/q40-ple-q3.gguf -ngl 0 -p 0 -n 128 -t 1,2,4 -r 5 -o md
+            echo "## $NAME: llama.cpp, prefill 1024"
+            $B -m /mnt/work/gguf/gemma-4-E2B_q4_0-it.gguf -ngl 0 -p 1024 -n 0 -t 4 -r 3 -o md
+            echo "## $NAME: LiteRT-LM, benchmark 1024/256"
+            for t in 2 4; do for rep in 1 2 3; do echo "threads $t run $rep"; litert-lm benchmark /mnt/work/model/gemma-4-E2B-it.litertlm --backend cpu --cpu-thread-count "$t" --speculative-decoding off -p 1024 -d 256 2>&1 | grep -E "Prefill speed|Decode speed|Time to first token"; done; done
+          } 2>&1 | tee measurements.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: same-vm-${{ matrix.name }}
+          path: |
+            machine.txt
+            stream.txt
+            measurements.txt
+          retention-days: 30
+          if-no-files-found: ignore
