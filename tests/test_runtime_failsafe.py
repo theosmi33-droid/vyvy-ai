@@ -517,11 +517,10 @@ def test_the_archive_plan_lists_every_own_file_both_runtime_commits_and_the_rest
 
 
 def test_the_private_archive_workflow_refuses_a_public_repository_flattens_paths_reversibly_and_proves_the_restore():
-    import yaml
+    import re
 
     text = (ROOT / "docs" / "private-archive" / "private-archive.yml").read_text(encoding="utf-8")
-    doc = yaml.safe_load(text)
-    assert list(doc["jobs"]) == ["archive", "restore"] and doc["jobs"]["restore"]["needs"] == "archive"
+    assert re.findall(r"^  ([a-z]+):\n(?:    needs: [a-z]+\n)?    runs-on", text, re.M) == ["archive", "restore"] and "    needs: archive" in text  # no YAML library in the CI image of this repository
     assert '.private)" = "true"' in text and "Gewichte werden hier nie veröffentlicht" in text  # a public repository is refused before anything is fetched
     assert "s#/#+++#g" in text and "s#+++#/#g" in text and "s#/#__#g" not in text  # `__` occurs in real file names (repository and profile names), +++ does not
     assert "verify --dest restore" in text and "sha256sum -c SHA256SUMS.txt" in text and "gh release create" in text
