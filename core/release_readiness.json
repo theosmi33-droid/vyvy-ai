@@ -166,12 +166,16 @@
     {
      "file": "tools/archive_artifacts.py",
      "contains": "def verify"
+    },
+    {
+     "file": "docs/private-archive/private-archive.yml",
+     "contains": "restore:"
     }
    ],
    "runs": [],
-   "gap": "Eigene Dateien liegen nur als Lauf-Artefakte (öffentliches Repository, sieben Tage, Ablauf 16.12.2026). Herkunft und Prüfsummen sind aufgezeichnet, die Dateien selbst sind nicht gesichert.",
-   "blocked_by": "Freigabe des Owners für private Speicherung",
-   "next": "tools/archive_artifacts.py (plan, fetch --dest DIR [--with-official], verify): lädt eigene Dateien, offizielle Fallback-Dateien und beide Laufzeit-Quelltexte in ein Verzeichnis, das der Owner nennt, mit Prüfsummen und Wiederherstellungsprüfung; nichts wird hochgeladen"
+   "gap": "Owner-Entscheid 09.12.2026: alles in der GitHub-Cloud, privat. Die eigenen Dateien liegen bis dahin nur als Lauf-Artefakte im öffentlichen Projektrepository (Ablauf 16.12.2026). Der Arbeitsablauf für das private Archiv samt Wiederherstellungsbeweis ist bereit (docs/private-archive/), braucht aber ein privates Repository des Owners; bis dessen Lauf grün ist, ist nichts gesichert. EU-Datenresidenz von GitHub ist nicht zugesagt.",
+   "blocked_by": "privates GitHub-Repository des Owners (drei Handgriffe, docs/private-archive/README.md)",
+   "next": "Owner legt das private Repository an und startet den Arbeitsablauf; der Lauf des Wiederherstellungsauftrags ist der Nachweis"
   },
   {
    "dod": 10,

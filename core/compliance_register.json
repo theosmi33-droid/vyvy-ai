@@ -425,10 +425,15 @@
     "Owner-Entscheid 09.12.2026"
    ],
    "requirement": "Keine öffentliche Veröffentlichung eigener Modellartefakte ohne Freigabe des Owners.",
-   "status": "offen",
-   "evidence": [],
+   "status": "teilweise",
+   "evidence": [
+    {
+     "file": "docs/private-archive/private-archive.yml",
+     "contains": "Gewichte werden hier nie veröffentlicht"
+    }
+   ],
    "legal_review": "offen",
-   "gap": "Das Repository ist öffentlich; Lauf-Artefakte (vyvy-quant-files, sieben Tage) sind für angemeldete GitHub-Konten abrufbar, das ist faktisch eine Veröffentlichung auf Zeit. Entscheidung des Owners: Artefakte löschen, Repository nicht für Modelldateien verwenden oder privater Speicher."
+   "gap": "Repository ist öffentlich; Lauf-Artefakte (vyvy-quant-files, sieben Tage, Ablauf 16.12.2026) sind für angemeldete GitHub-Konten abrufbar, das ist faktisch eine Veröffentlichung auf Zeit. Owner-Entscheid 09.12.2026: Sicherung in der GitHub-Cloud, privat (privates Repository, Release; Arbeitsablauf docs/private-archive/ bereit, noch nicht gelaufen). Keine weiteren keep-Läufe im öffentlichen Repository; EU-Datenresidenz bei GitHub nicht zugesagt."
   },
   {
    "id": "CR-01",

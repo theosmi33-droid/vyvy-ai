@@ -515,3 +515,18 @@ def test_the_archive_plan_lists_every_own_file_both_runtime_commits_and_the_rest
     msgs = " ".join(aa.verify(tmp_path, DOC))
     assert "gone.tar.gz: fehlt" in msgs and "weicht vom Betriebsprofil ab" in msgs and "professional-8gb/main/gemma-4-e4b-q40-ple-q3: eigene Datei nicht im Archiv" in msgs
 
+
+def test_the_private_archive_workflow_refuses_a_public_repository_flattens_paths_reversibly_and_proves_the_restore():
+    import yaml
+
+    text = (ROOT / "docs" / "private-archive" / "private-archive.yml").read_text(encoding="utf-8")
+    doc = yaml.safe_load(text)
+    assert list(doc["jobs"]) == ["archive", "restore"] and doc["jobs"]["restore"]["needs"] == "archive"
+    assert '.private)" = "true"' in text and "Gewichte werden hier nie veröffentlicht" in text  # a public repository is refused before anything is fetched
+    assert "s#/#+++#g" in text and "s#+++#/#g" in text and "s#/#__#g" not in text  # `__` occurs in real file names (repository and profile names), +++ does not
+    assert "verify --dest restore" in text and "sha256sum -c SHA256SUMS.txt" in text and "gh release create" in text
+    for rel in ("docs/private-archive/README.md",):
+        assert "privat" in (ROOT / rel).read_text(encoding="utf-8").lower()
+    names = ["runtime-ggml-org__llama.cpp-8387d233a5c1.tar.gz", "official/edge-4gb__fallback__qwen3.5-4b/Qwen3.5-4B-Q4_K_M.gguf", "artifact-48203573862/q40-ple-q3.gguf"]
+    assert all("+++" not in n for n in names) and [n.replace("/", "+++").replace("+++", "/") for n in names] == names
+

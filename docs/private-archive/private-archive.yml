@@ -1,0 +1,124 @@
+name: Private archive of the own model artifacts (copy this file into the PRIVATE archive repository)
+
+# Owner decision 09.12.2026: everything stays in the GitHub cloud, private, no public publication of weights. This workflow belongs into a PRIVATE repository of the owner (for example `vyvy-archive`),
+# NOT into the public project repository: it refuses to run in a public repository. It fetches the own model files from the artifacts of the project's runs (they expire on 16.12.2026), the official
+# files of the fallback profiles at their pinned revision and the exact runtime sources of both runtimes, checks every SHA-256 against the operating profiles, splits the files into parts below the
+# 2 GiB limit of a release asset, publishes them as ONE release of this private repository and then proves the restore: a second job downloads the release, reassembles the files and verifies them again.
+# Free runner, no billing, no secret: only the repository's own GITHUB_TOKEN (contents: write on this private repository, actions: read for the public project's artifacts).
+on:
+  workflow_dispatch:
+    inputs:
+      project_repo:
+        description: "Public project repository that holds the runs"
+        type: string
+        default: "theosmi33-droid/vyvy-ai"
+      project_ref:
+        description: "Commit or branch of the project (tools and operating profiles are read from it)"
+        type: string
+        default: "main"
+      tag:
+        description: "Release tag of this archive (letters, digits, dash)"
+        type: string
+        default: "archiv-2026-12-09"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PROJECT_REPO: ${{ inputs.project_repo }}
+      PROJECT_REF: ${{ inputs.project_ref }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: This repository must be private, inputs must be plain
+        run: |
+          set -euo pipefail
+          [ "$(gh api "repos/${{ github.repository }}" --jq .private)" = "true" ] || { echo "Dieses Repository ist öffentlich: Gewichte werden hier nie veröffentlicht."; exit 1; }
+          [[ "$PROJECT_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$PROJECT_REF" =~ ^[A-Za-z0-9._/-]{1,80}$ && "$TAG" =~ ^[A-Za-z0-9-]{3,60}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          df -h / | tail -1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs.project_repo }}
+          ref: ${{ inputs.project_ref }}
+          path: src
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Fetch, hash and compare with the operating profiles
+        working-directory: src
+        run: |
+          set -euo pipefail
+          python -m pip install -q huggingface_hub==0.36.2
+          python tools/archive_artifacts.py plan > ../plan.json
+          python tools/archive_artifacts.py fetch --dest ../archive --with-official
+          python tools/archive_artifacts.py verify --dest ../archive
+      - name: Split below the asset limit and publish ONE release of this private repository
+        run: |
+          set -euo pipefail
+          mkdir parts
+          cd archive
+          find . -type f ! -name ARCHIVE_MANIFEST.json -size +1900M | while read -r f; do
+            n="$(echo "$f" | sed 's#^\./##; s#/#+++#g')"
+            split -b 1900M -d -a 2 "$f" "../parts/$n.part-"
+            echo "$n" >> ../parts/PARTS.txt
+          done
+          find . -type f ! -name ARCHIVE_MANIFEST.json -size -1901M | while read -r f; do
+            n="$(echo "$f" | sed 's#^\./##; s#/#+++#g')"
+            cp "$f" "../parts/$n"
+          done
+          cp ARCHIVE_MANIFEST.json ../parts/
+          cd ../parts
+          sha256sum * > SHA256SUMS.txt
+          ls -la | tee -a "$GITHUB_STEP_SUMMARY"
+          gh release create "$TAG" --repo "${{ github.repository }}" --title "Privates Archiv $TAG" --notes "Eigene Modellartefakte, offizielle Fallback-Dateien und Laufzeit-Quelltexte mit Prüfsummen. Die Ausgangsgewichte gehören nicht Vyvy; nicht öffentlich." ./*
+
+  restore:
+    needs: archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PROJECT_REPO: ${{ inputs.project_repo }}
+      PROJECT_REF: ${{ inputs.project_ref }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs.project_repo }}
+          ref: ${{ inputs.project_ref }}
+          path: src
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Restore from the release, reassemble, verify against the manifest and the operating profiles
+        run: |
+          set -euo pipefail
+          mkdir restore dl
+          cd dl
+          gh release download "$TAG" --repo "${{ github.repository }}"
+          sha256sum -c SHA256SUMS.txt
+          cp ARCHIVE_MANIFEST.json ../restore/
+          # a file name in the release is its path inside the archive with / written as +++ (the names themselves contain no +++)
+          for n in $(cat PARTS.txt 2>/dev/null); do
+            p="$(echo "$n" | sed 's#+++#/#g')"
+            mkdir -p "../restore/$(dirname "$p")"
+            cat "$n".part-* > "../restore/$p"
+          done
+          for f in *; do
+            case "$f" in SHA256SUMS.txt|PARTS.txt|ARCHIVE_MANIFEST.json|*.part-*) continue;; esac
+            p="$(echo "$f" | sed 's#+++#/#g')"
+            mkdir -p "../restore/$(dirname "$p")"
+            cp "$f" "../restore/$p"
+          done
+          cd ..
+          python src/tools/archive_artifacts.py verify --dest restore | tee -a "$GITHUB_STEP_SUMMARY"
