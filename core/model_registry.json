@@ -96,6 +96,11 @@
      "pack": "qwen3.5-9b",
      "profile": "professional-8gb",
      "reason": "Lauf 48166097758: Gesamtspeicher 9290 MB über der Klasse, Engine 28/30, Erzeugung 5,8 t/s (Ziel 30), Vorbefüllung 12 t/s; Deutsch alt 10/12 gegen 7/12, aber Qualität insgesamt 94,8 % unter der Referenz"
+    },
+    {
+     "pack": "granite-4.2-8b",
+     "profile": "professional-8gb",
+     "reason": "Lauf 48253420518, früher Abbruch nach der Rohbatterie: Server-Spitze 9709 bis 9940 MB (Grenze 8000), Erzeugung 4,6 t/s (Referenz im selben Lauf 7,0), Vorbefüllung 10,2 t/s; Deutsch alt 8/12 (Referenz 7/12), Freitext 4/5, Mehrzug 2/2, Werkzeugauswahl 6/6; Engine-Suiten und H19-000 nicht gelaufen (Abbruchregel)"
     }
    ]
   }

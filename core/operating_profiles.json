@@ -79,7 +79,7 @@
    "os_compatibility": {
     "linux": {
      "verified": true,
-     "basis": "Ubuntu-Läufer der freien Cloud (GitHub), AVX2, cgroup v2 geprüft in tests/test_runtime_failsafe.py nur mit Hilfsprozessen"
+     "basis": "Ubuntu-Läufer der freien Cloud (GitHub), AVX2; cgroup v2 mit memory.max, memory.high, memory.swap.max und PSI am Kernel geprüft (Lauf 48260684806: der Kernel beendet einen Prozess an der harten Grenze, der Wächter stoppt ihn vorher kontrolliert); Schutz noch nicht im Produktstartweg verdrahtet"
     },
     "windows": {
      "verified": false,
@@ -173,7 +173,7 @@
    "os_compatibility": {
     "linux": {
      "verified": true,
-     "basis": "Ubuntu-Läufer der freien Cloud (GitHub), AVX2, cgroup v2 geprüft in tests/test_runtime_failsafe.py nur mit Hilfsprozessen"
+     "basis": "Ubuntu-Läufer der freien Cloud (GitHub), AVX2; cgroup v2 mit memory.max, memory.high, memory.swap.max und PSI am Kernel geprüft (Lauf 48260684806: der Kernel beendet einen Prozess an der harten Grenze, der Wächter stoppt ihn vorher kontrolliert); Schutz noch nicht im Produktstartweg verdrahtet"
     },
     "windows": {
      "verified": false,
@@ -273,7 +273,7 @@
    "os_compatibility": {
     "linux": {
      "verified": true,
-     "basis": "Ubuntu-Läufer der freien Cloud (GitHub), AVX2, cgroup v2 geprüft in tests/test_runtime_failsafe.py nur mit Hilfsprozessen"
+     "basis": "Ubuntu-Läufer der freien Cloud (GitHub), AVX2; cgroup v2 mit memory.max, memory.high, memory.swap.max und PSI am Kernel geprüft (Lauf 48260684806: der Kernel beendet einen Prozess an der harten Grenze, der Wächter stoppt ihn vorher kontrolliert); Schutz noch nicht im Produktstartweg verdrahtet"
     },
     "windows": {
      "verified": false,
@@ -370,7 +370,7 @@
    "os_compatibility": {
     "linux": {
      "verified": true,
-     "basis": "Ubuntu-Läufer der freien Cloud (GitHub), AVX2, cgroup v2 geprüft in tests/test_runtime_failsafe.py nur mit Hilfsprozessen"
+     "basis": "Ubuntu-Läufer der freien Cloud (GitHub), AVX2; cgroup v2 mit memory.max, memory.high, memory.swap.max und PSI am Kernel geprüft (Lauf 48260684806: der Kernel beendet einen Prozess an der harten Grenze, der Wächter stoppt ihn vorher kontrolliert); Schutz noch nicht im Produktstartweg verdrahtet"
     },
     "windows": {
      "verified": false,
