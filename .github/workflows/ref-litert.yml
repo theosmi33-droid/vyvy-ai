@@ -31,8 +31,10 @@ jobs:
         run: |
           set -uo pipefail
           pip install -q litert-lm 2>&1 | tail -2
-          pip show litert-lm | head -4 | tee -a "$GITHUB_STEP_SUMMARY"
-          { litert-lm --help; litert-lm run --help; } 2>&1 | head -80 | tee litert-help.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          pip show litert-lm > pip-show.txt 2>&1 || true
+          head -4 pip-show.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          { litert-lm --help; litert-lm run --help; } > litert-help-full.txt 2>&1 || true
+          head -80 litert-help-full.txt | tee litert-help.txt | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Model file (pinned revision, hash recorded)
         run: |
           set -euo pipefail

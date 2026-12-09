@@ -57,8 +57,8 @@ jobs:
         run: |
           set -euo pipefail
           cd /mnt/work/engine
-          python "$GITHUB_WORKSPACE/tools/hf_fetch_pinned.py" --repo google/gemma-4-E2B-it-qat-w4a16-ct --revision "$WEIGHTS_REV" --pattern "*" --out models/gemma-4-E2B-it-qat --max-bytes 9000000000 --verify-sha --workers 1 | tail -2
-          python "$GITHUB_WORKSPACE/tools/hf_fetch_pinned.py" --repo google/gemma-4-E2B-it-assistant --revision "$DRAFTER_REV" --pattern "*" --out models/gemma-4-E2B-it-assistant --max-bytes 400000000 --verify-sha --workers 1 | tail -2
+          python "$GITHUB_WORKSPACE/tools/hf_fetch_pinned.py" --repo google/gemma-4-E2B-it-qat-w4a16-ct --revision "$WEIGHTS_REV" --pattern model.safetensors --pattern config.json --pattern generation_config.json --pattern tokenizer.json --pattern tokenizer_config.json --pattern chat_template.jinja --pattern processor_config.json --out models/gemma-4-E2B-it-qat --max-bytes 9000000000 --verify-sha --workers 1 | tail -2
+          python "$GITHUB_WORKSPACE/tools/hf_fetch_pinned.py" --repo google/gemma-4-E2B-it-assistant --revision "$DRAFTER_REV" --pattern model.safetensors --pattern config.json --pattern generation_config.json --pattern tokenizer.json --pattern tokenizer_config.json --out models/gemma-4-E2B-it-assistant --max-bytes 400000000 --verify-sha --workers 1 | tail -2
           du -sh models/*
           python tools/make_index.py models/gemma-4-E2B-it-qat/model.safetensors models/engine_index.tsv
           python tools/make_index.py models/gemma-4-E2B-it-assistant/model.safetensors models/drafter_index.tsv
