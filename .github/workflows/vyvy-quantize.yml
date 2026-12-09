@@ -123,7 +123,7 @@ jobs:
           set -euo pipefail
           read -r repo rev < <(python -c "import json,sys; d=json.load(open('research/provenance/$ORIGINAL.json')); assert d['role']=='original'; print(d['repo'], d['revision'])")
           echo "original $repo@$rev" | tee -a "$GITHUB_STEP_SUMMARY"
-          python tools/hf_fetch_pinned.py --repo "$repo" --revision "$rev" --pattern '*.safetensors' --pattern '*.json' --pattern '*.jinja' --pattern 'tokenizer*' --out orig --max-bytes 14000000000 --verify-sha --workers 2 | tail -2 | cut -c1-200
+          python tools/hf_fetch_pinned.py --repo "$repo" --revision "$rev" --pattern '*.safetensors' --pattern '*.json' --pattern '*.jinja' --pattern 'tokenizer*' --out orig --max-bytes 20000000000 --verify-sha --workers 2 | tail -2 | cut -c1-200
           python tools/provenance.py verify "research/provenance/$ORIGINAL.json" orig/*.safetensors | tee -a "$GITHUB_STEP_SUMMARY"
           python tools/fetch_german_texts.py --out texts.json --quant-calibration calib.txt
           python tools/office_calibration.py --out office-calib.txt --items 500
