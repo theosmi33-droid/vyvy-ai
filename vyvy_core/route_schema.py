@@ -10,6 +10,8 @@ so a new tool without an entry here fails the test that compares both.
 
 from __future__ import annotations
 
+import re
+
 from . import tools as T
 
 ARGS_BY_TOOL = {
@@ -89,3 +91,19 @@ def parse_compact(text: str, catalog: dict | None = None) -> dict | None:
             continue  # an identifier that is not in the catalog is left out: the engine resolves or asks
         route[name] = value
     return route
+
+
+def repair_compact(route: dict, utterance: str, catalog: dict | None) -> dict:
+    """Two repairs of a compact route that the code can decide without the model (measured on the real model: it copies a sentence of the instructions into a search word, and leaves out the identifier when the request says
+    only "the sender"). (1) A search word whose words do not occur in the person's own request is dropped. (2) A mail, document or sheet tool without an identifier gets the only one of the person's catalog."""
+    out = dict(route)
+    low = (utterance or "").casefold()
+    q = out.get("query")
+    if q and any(len(w) >= 3 and w.casefold() not in low for w in re.findall(r"[\wäöüß]+", q)):
+        del out["query"]
+    wanted = {"mail_summary": "mail_id", "mail_draft": "mail_id", "pdf_find": "doc_id", "sheet_sum": "sheet_id", "project_gaps": "project_id"}.get(out.get("tool", ""))
+    if wanted and not out.get(wanted):
+        ids = list((catalog or {}).get(ID_KINDS[wanted]) or {})
+        if len(ids) == 1:
+            out[wanted] = ids[0]
+    return out

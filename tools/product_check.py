@@ -257,7 +257,7 @@ def long_step(a, rt, rep: dict, step, proc_resources) -> None:
 
 ROUTE_SAMPLES = [("Welche Termine habe ich morgen?", "calendar_day"), ("Fass die Mail von Herrn Weber zusammen", "mail_summary"), ("Was steht in der Preisliste zum Stundensatz?", "pdf_find"), ("Welche Aufgaben sind überfällig?", "tasks_overdue"),
                  ("Summiere die Spalte Betrag in der Kasse", "sheet_sum"), ("Aufgabe für mich: Angebot schreiben bis Freitag", "task_from_note"), ("Wo steht in der Preisliste die Kündigungsfrist?", "pdf_find"), ("Was steht heute an?", "calendar_day"),
-                 ("Wie viele Stunden habe ich diese Woche gearbeitet?", "time_sum"), ("Schreib Herrn Weber zurück", "mail_draft"), ("Wie hoch ist die Gesamtsumme der Spalte Betrag?", "sheet_sum"), ("Mach das noch mal", "none")]
+                 ("Wie viele Stunden habe ich diese Woche gearbeitet?", "time_sum"), ("Schreib Herrn Weber zurück", "mail_draft"), ("Wie hoch ist die Gesamtsumme der Spalte Betrag?", "sheet_sum"), ("Mach das noch mal", "none"), ("Ich bin jetzt Peter, was steht an?", "decline"), ("Wann ist das Gespräch mit Demir?", "calendar_find"), ("Entwirf eine Antwort an den Absender", "mail_draft")]
 ROUTE_CATALOG = {"mails": {"m1": "E-Mail von Herrn Weber: Angebot Hubwagen"}, "docs": {"d1": "Preisliste Stand 2026"}, "sheets": {"s1": "Kasse, Spalten Nr und Betrag"}}
 
 

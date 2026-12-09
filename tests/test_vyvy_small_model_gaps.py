@@ -198,3 +198,20 @@ def test_a_line_that_names_no_tool_is_none_and_executes_nothing():
     a = Assistant(Scripted(lambda m, s: "irgendwas anderes"), d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY, fast=False, compact_route=True)
     r = a.ask(ANNA, "Erzähl mir einen Witz bitte jetzt", acc.CATALOG)
     assert r.status == "abstained" and not r.proposal
+
+
+def test_a_compact_route_is_repaired_by_code_only_where_the_code_can_decide():
+    from vyvy_core import route_schema as RS
+    from vyvy_core.router import ROUTE_PROMPT_COMPACT
+
+    one = {"mails": {"m1": "E-Mail von Frau Wolf"}, "docs": {"d1": "Preisliste", "d2": "Vertrag"}, "sheets": {}}
+    # a sentence of the instructions copied into the search word is dropped, a word of the request stays
+    assert RS.repair_compact({"tool": "calendar_find", "query": "Wann ist mein Termin mit Frau Jansen?"}, "Du, Wann ist das Gespräch mit Demir?", one) == {"tool": "calendar_find"}
+    assert RS.repair_compact({"tool": "calendar_find", "query": "Demir"}, "Du, Wann ist das Gespräch mit Demir?", one) == {"tool": "calendar_find", "query": "Demir"}
+    # the only mail is the one meant; with two documents nothing is guessed
+    assert RS.repair_compact({"tool": "mail_draft"}, "Entwirf eine Antwort an den Absender.", one) == {"tool": "mail_draft", "mail_id": "m1"}
+    assert RS.repair_compact({"tool": "pdf_find", "query": "Stundensatz"}, "Was steht zum Stundensatz?", one) == {"tool": "pdf_find", "query": "Stundensatz"}
+    assert RS.repair_compact({"tool": "none"}, "Mach das noch mal", one) == {"tool": "none"}
+    # the prompt carries no example value that could be copied
+    for copied in ("calendar_day|morgen", "pdf_find|d2|Stundensatz", "mail_summary|m1"):
+        assert copied not in ROUTE_PROMPT_COMPACT
