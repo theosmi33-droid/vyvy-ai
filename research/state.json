@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 274,
+ "rev": 275,
  "mode": "auto",
  "champion": {
   "label": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
@@ -25,7 +25,7 @@
   "attempt": 4,
   "claimed_at": "2026-12-09T11:49:41Z",
   "expires_at": "2026-12-09T14:29:41Z",
-  "run_id": null
+  "run_id": "48295367003"
  },
  "tasks": {
   "T-111-selftest-gpu-reserve": {
@@ -1107,7 +1107,7 @@
    "status": "active",
    "attempts": 3,
    "last_error": "run 48015102495 ended cancelled (time limit of the job)",
-   "run_id": "48015102495",
+   "run_id": "48295367003",
    "result": null,
    "reason": null,
    "not_before": "2026-12-09T10:28:01Z",
@@ -1118,12 +1118,12 @@
   "total": 1800.0,
   "used": 1650.0633833333334,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-09T11:49:41Z",
+  "checked_at": "2026-12-09T12:48:35Z",
   "loop_open": false,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-09T11:49:41Z",
- "last_heartbeat_commit": "2026-12-09T11:49:41Z",
+ "last_heartbeat": "2026-12-09T12:48:35Z",
+ "last_heartbeat_commit": "2026-12-09T12:48:35Z",
  "last_benchmark": {
   "task": "T-206-lora-reference-0.5b",
   "run": "47765674328",
@@ -1137,9 +1137,9 @@
  "checksums": {
   "queue_sha256": "daf33ffb345f49477a5ec33d5e25aac0cf892b67ff2005386ba288bbc006948c",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "6755f45fa648b95575a090f1bdc14c083249d0ee"
+  "code_commit": "865caa58535a8a2f6bfaa54f465ff45552952b1c"
  },
- "next_task": "T-205-lora-reference-0.5b",
+ "next_task": null,
  "resume": {
   "task": "T-431-bonsai2-4b-q2-0",
   "reason": "claimed",
@@ -1463,30 +1463,23 @@
   }
  ],
  "tasks_blocked": {
-  "T-301-micromoe-upcycling": "disabled: archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation",
-  "T-112-selftest-fail": "waits until 2026-12-10T11:49:41Z (locked)",
-  "T-332-import-t205": "disabled: archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation",
-  "T-101-ministral-3b": "disabled: measured 04.12.2026: the architecture is not in llama-cpp-python 0.3.16; the same model ran in the next runtime (T-103-ministral-3b-next); a repeat in the pinned runtime cannot differ",
-  "T-101-qwen3.5-0.8b": "disabled: measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-qwen3.5-0.8b-next",
-  "T-101-smollm3-3b": "disabled: measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-smollm3-3b-next",
-  "T-382-spec-decode-qwen2.5-0.5b-q8": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385",
-  "T-383-spec-decode-qwen2.5-1.5b-q6k": "disabled: first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385"
+  "T-301-micromoe-upcycling": "disabled: archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
  },
  "resources": {
   "kaggle": {
    "available": "yes",
    "free_min": 149.93661666666662,
-   "checked": "2026-12-09T11:49:41Z"
+   "checked": "2026-12-09T12:48:35Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-09T11:49:41Z"
+   "checked": "2026-12-09T12:48:35Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-09T11:49:41Z"
+   "checked": "2026-12-09T12:48:35Z"
   }
  },
  "notebooks": [],
@@ -1570,21 +1563,25 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-09T11:49:41Z"
+   "checked_at": "2026-12-09T12:48:35Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
+    "Upstream": 1,
     "Research": 1,
-    "Heartbeat": 1
+    "Heartbeat": 1,
+    "Collect": 1,
+    "Product": 1,
+    "research-worker": 1
    },
-   "active_total": 2,
-   "checked_at": "2026-12-09T11:49:41Z"
+   "active_total": 6,
+   "checked_at": "2026-12-09T12:48:35Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-09T11:49:41Z"
+   "checked_at": "2026-12-09T12:48:35Z"
   }
  },
  "active_tpu": null,
