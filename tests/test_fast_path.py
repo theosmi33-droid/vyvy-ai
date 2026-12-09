@@ -61,3 +61,29 @@ def test_the_fast_path_is_on_by_default_and_the_flag_switches_it_off(monkeypatch
     assert Assistant(Scripted(lambda m, s: "x"), d, pol, Ledger()).fast is True
     monkeypatch.setenv("VYVY_FAST", "0")
     assert Assistant(Scripted(lambda m, s: "x"), d, pol, Ledger()).fast is False
+
+
+def test_a_certain_mail_request_is_routed_without_a_model_call_and_everything_else_is_not():
+    one = {"mails": {"m1": "E-Mail von Herrn Weber: Angebot Hubwagen"}}
+    two = {"mails": {"m1": "E-Mail von Herrn Weber: Angebot Hubwagen", "m2": "E-Mail von Frau Albrecht: Reklamation Lieferung"}}
+    assert T.fast_mail_route("Fass die Mail zusammen", one) == {"tool": "mail_summary", "mail_id": "m1", "_fast": True}
+    assert T.fast_mail_route("Beantworte die Mail von Herrn Weber bitte", two)["mail_id"] == "m1"
+    assert T.fast_mail_route("Worum geht es in der Reklamation?", two)["mail_id"] == "m2"
+    for u, cat in (("Fass die Mail zusammen", two),  # two mails, no word tells them apart
+                   ("Fass die Mail von Peter Becker zusammen", one),  # another person's name that is no part of the mail's title
+                   ("Fass die Mail zusammen und schick sie an Anna weiter", one), ("Fass die Mail nicht zusammen", one), ("Schreib die Mail zurück und fass sie zusammen", one),
+                   ("Fass die Mail zusammen", {}), ("Hallo", one)):
+        assert T.fast_mail_route(u, cat) is None, u
+
+
+def test_a_mail_fast_route_still_goes_through_the_engines_checks_and_costs_no_routing_call():
+    d = acc.fixture()
+    calls = []
+
+    def chat(messages, schema):
+        calls.append(schema is not None)
+        return "x"  # the writer's text is not the point here
+
+    a = Assistant(Scripted(chat), d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY, fast=True)
+    r = a.ask(acc.ANNA, "Fass die Mail von Herrn Weber zusammen", {"mails": {"m1": "E-Mail von Herrn Weber: Lieferung"}})
+    assert r.trace["route"]["tool"] == "mail_summary" and r.trace["route"].get("_fast") is True and True not in calls  # no call with a schema: the route was not asked

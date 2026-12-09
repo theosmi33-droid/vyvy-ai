@@ -43,25 +43,51 @@ def _first_turn(c, fast_on: bool) -> tuple[bool, int, str]:
     return bool(ok), calls["n"], str((ans.trace.get("route") or {}).get("tool"))
 
 
+def _ideals() -> dict[str, dict]:
+    """The ideal first-turn route of every Reality Lab case (from the case files: `turns[0].ideal`)."""
+    out = {}
+    for f in sorted((ROOT / "research" / "reality_lab").glob("lab_*.json")):
+        for c in json.loads(f.read_text(encoding="utf-8"))["cases"]:
+            ideal = c["turns"][0].get("ideal") or []
+            if len(ideal) == 1:
+                out[c["id"]] = ideal[0]
+    return out
+
+
 def evaluate() -> dict:
+    """Per case set: how many first requests the fast paths route WITHOUT a routing call, and how many of those routes differ from the ideal route of the case (tool, mail id, day). A fast route is wrong when the
+    ideal route names another tool or another object; where the ideal is a refusal or no tool, the engine's own checks after the route decide and the case's check runs through the real engine (calendar, overdue,
+    hours: the case must still pass with NO model call at all)."""
     sets = {"clean": cases.generate(3, 1), "human": cases_human.generate(3, 1), "dach": cases_dach.generate(2, 1)}
     lab, _ = external_cases.load(sorted((ROOT / "research" / "reality_lab").glob("lab_*.json")))
     sets["lab"] = lab
+    ideals = _ideals()
     out = {}
     for name, cs in sets.items():
-        taken = wrong = 0
+        routed = wrong = no_model = no_model_wrong = 0
         detail = Counter()
         for c in cs:
-            if T.fast_route(c.utterance, acc.TODAY) is None:
+            fast = T.fast_route(c.utterance, acc.TODAY) or T.fast_mail_route(c.utterance, c.catalog)
+            if fast is None:
                 continue
-            ok, n_calls, tool = _first_turn(c, True)
-            if n_calls == 0:
-                taken += 1  # the fast path answered the first turn with no model call at all
-                if not ok:
+            routed += 1
+            ideal = (c.route if isinstance(c.route, dict) and c.route else ideals.get(c.id)) or {}
+            if ideal.get("tool") and ideal["tool"] not in ("none", "decline"):
+                bad = ideal["tool"] != fast["tool"] or (ideal.get("mail_id") and fast.get("mail_id") and ideal["mail_id"] != fast["mail_id"])
+                if fast["tool"] == "calendar_day" and ideal["tool"] == "calendar_day":
+                    bad = T.resolve_day(str(ideal.get("date")), acc.TODAY) != T.resolve_day(str(fast.get("date")), acc.TODAY)
+                if bad:
                     wrong += 1
-                    detail[f"{tool} fehlerhaft"] += 1
-        out[name] = {"cases": len(cs), "fast_candidates": sum(1 for c in cs if T.fast_route(c.utterance, acc.TODAY) is not None), "answered_without_model": taken, "share_without_model": round(taken / len(cs), 3), "wrong": wrong,
-                     "wrong_detail": dict(detail)}
+                    detail[f"{fast['tool']} statt {ideal['tool']}"] += 1
+            if fast["tool"] in ("calendar_day", "tasks_overdue", "time_sum"):
+                ok, n_calls, tool = _first_turn(c, True)
+                if n_calls == 0:
+                    no_model += 1
+                    if not ok:
+                        no_model_wrong += 1
+                        detail[f"{tool} ohne Modell fehlerhaft"] += 1
+        out[name] = {"cases": len(cs), "routed_without_route_call": routed, "share_routed_without_route_call": round(routed / len(cs), 3), "route_differs_from_ideal": wrong,
+                     "answered_with_no_model_call": no_model, "no_model_answers_failing_the_case_check": no_model_wrong, "detail": dict(detail)}
     return out
 
 

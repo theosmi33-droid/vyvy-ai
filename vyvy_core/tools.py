@@ -1012,3 +1012,40 @@ def text_edit_request(utterance: str) -> dict | None:
     if mode == "translate" and lang is None:
         return None  # the target language is named: no guess
     return {"mode": mode, "language": lang, "instruction": ins.strip(), "text": text}
+
+
+_MAIL_SUMMARY = re.compile(r"(?i)\b(?:fass\w*|zusammenfass\w*|worum\s+geht|was\s+will\w*|was\s+steht\s+in|was\s+schreibt)\b")
+_MAIL_DRAFT = re.compile(r"(?i)\b(?:beantwort\w*|antwort\w*|entwurf|zurück\s*schreib\w*|schreib\w*\s+(?:\w+\s+){0,3}zurück)\b")
+_MAIL_WORD = re.compile(r"(?i)\b(?:e-?mails?|mails?|nachricht\w*)\b")
+_MAIL_NOT = re.compile(r"(?i)\b(?:und|sowie|außerdem|dann|danach|oder|nicht|kein\w*|ohne|aufgabe\w*|dokument\w*|tabelle\w*|projekt\w*|erinner\w*|notiz|termin\w*|überfällig\w*|stunden|senden|schick\w*|absend\w*|weiterleit\w*|löschen)\b")
+
+
+def fast_mail_route(utterance: str, catalog: dict | None) -> dict | None:
+    """A request about THE mail with no model call for the route: a summary or a reply draft of a mail that is certain (the person's only mail, or exactly one mail whose title carries the words of the request).
+    Anything with a second concern, a negation, an unknown capitalised word that is no part of the mail's title (it may name ANOTHER person), a send or forward verb, or both intents at once goes to the model.
+    The engine's checks after the route (sender named in the words, other person, authorisation) apply as after a model route."""
+    mails = (catalog or {}).get("mails") or {}
+    u = utterance.strip()
+    if not mails or not u or len(u.split()) > 18 or _MAIL_NOT.search(u):
+        return None
+    summary, draft, word = bool(_MAIL_SUMMARY.search(u)), bool(_MAIL_DRAFT.search(u)), bool(_MAIL_WORD.search(u))
+    if summary == draft or not (word or len(mails) > 1 and (summary or draft)):
+        return None
+    from .semantics import _overlap, _tokens
+
+    if len(mails) == 1:
+        mail_id = next(iter(mails))
+    else:
+        score = {i: _overlap(_tokens(u), _tokens(title)) for i, title in mails.items()}
+        best = max(score.values())
+        winners = [i for i, v in score.items() if v == best]
+        if best <= 0 or len(winners) != 1:
+            return None
+        mail_id = winners[0]
+    known = {w.casefold() for w in re.findall(r"[A-Za-zÄÖÜäöüß]+", mails[mail_id])}
+    for m in re.finditer(r"\b[A-ZÄÖÜ][\wäöüß]*", u):
+        w = m.group(0).casefold()
+        sentence_start = m.start() == 0 or bool(re.search(r"[.!?]\s+$", u[:m.start()]))  # the first word of a sentence is capitalised anyway
+        if not sentence_start and w not in _FAST_CAPITALS and w not in known and w not in ("mail", "mails", "e-mail", "nachricht", "nachrichten", "herr", "herrn", "frau"):
+            return None
+    return {"tool": "mail_draft" if draft else "mail_summary", "mail_id": mail_id, "_fast": True}

@@ -202,7 +202,7 @@ class Assistant:
         return f"\nVorher fragte die Person: „{self.user_turns[-2]}“ (Werkzeug {last['tool']}{', ' + args if args else ''}). Nur wenn die neue Anfrage sich erkennbar darauf bezieht (und …?, die andere, stattdessen), wähle dasselbe Werkzeug mit dem neuen Gegenstand; sonst ignoriere das."
 
     def _route(self, utterance: str, catalog: dict) -> tuple[dict, int]:
-        if self.fast and (quick := T.fast_route(utterance, self.today())):
+        if self.fast and (quick := T.fast_route(utterance, self.today()) or T.fast_mail_route(utterance, catalog)):
             return quick, 0
         listing = "\n".join(f"{k}: " + "; ".join(f"{i} ({t})" for i, t in v.items()) for k, v in catalog.items() if v)
         if self.compact and not self.parts:
