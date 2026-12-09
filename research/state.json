@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 267,
+ "rev": 268,
  "mode": "auto",
  "champion": {
   "label": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
@@ -1110,12 +1110,12 @@
   "total": 1800.0,
   "used": 1650.0633833333334,
   "refresh": "2026-12-12T00:00:00",
-  "checked_at": "2026-12-09T03:19:06Z",
+  "checked_at": "2026-12-09T06:02:46Z",
   "loop_open": false,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-09T03:19:06Z",
- "last_heartbeat_commit": "2026-12-09T03:19:06Z",
+ "last_heartbeat": "2026-12-09T06:02:46Z",
+ "last_heartbeat_commit": "2026-12-09T06:02:46Z",
  "last_benchmark": {
   "task": "T-206-lora-reference-0.5b",
   "run": "47765674328",
@@ -1129,7 +1129,7 @@
  "checksums": {
   "queue_sha256": "daf33ffb345f49477a5ec33d5e25aac0cf892b67ff2005386ba288bbc006948c",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "535639803e7efa369bd3fbd1ad3a223b962fd828"
+  "code_commit": "82729782f7467969ac738073d1105e415e21e803"
  },
  "next_task": null,
  "resume": {
@@ -1468,17 +1468,17 @@
   "kaggle": {
    "available": "yes",
    "free_min": 149.93661666666662,
-   "checked": "2026-12-09T03:19:06Z"
+   "checked": "2026-12-09T06:02:46Z"
   },
   "colab": {
    "available": "unknown",
    "free_min": null,
-   "checked": "2026-12-09T03:19:06Z"
+   "checked": "2026-12-09T06:02:46Z"
   },
   "github-actions": {
    "available": "yes",
    "free_min": null,
-   "checked": "2026-12-09T03:19:06Z"
+   "checked": "2026-12-09T06:02:46Z"
   }
  },
  "notebooks": [],
@@ -1562,22 +1562,22 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-09T03:19:06Z"
+   "checked_at": "2026-12-09T06:02:46Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
-    "Office": 3,
+    "Base": 1,
     "Heartbeat": 1
    },
-   "active_total": 5,
-   "checked_at": "2026-12-09T03:19:06Z"
+   "active_total": 3,
+   "checked_at": "2026-12-09T06:02:46Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-09T03:19:06Z"
+   "checked_at": "2026-12-09T06:02:46Z"
   }
  },
  "active_tpu": null,
