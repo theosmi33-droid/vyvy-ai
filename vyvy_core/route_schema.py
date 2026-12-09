@@ -45,13 +45,16 @@ def covers_every_tool() -> bool:
     return set(ARGS_BY_TOOL) == {*T.TOOLS, "none", "decline"}
 
 
+COMPACT_ARGS = {**ARGS_BY_TOOL, "task_from_note": []}  # the engine hands the extraction the person's own words: the model need not copy the note into the route
+
+
 def compact_grammar(catalog: dict | None) -> str:
     """GBNF for the COMPACT route: one line `tool|argument|argument` instead of a JSON object (`{"tool": "calendar_day", "date": "morgen"}` is 28 generated tokens, `calendar_day|morgen` about 6). Arguments are
     optional and in the order of ARGS_BY_TOOL; an identifier can only be one of the person's catalog (kinds without objects take free text, as in the JSON schema); a value cannot contain the separator or a line
     break. Constrained decoding: nothing outside this grammar can be generated, so the parser below never sees an unknown tool."""
     rules = [r'val ::= [^|\n\r]+']
     names = []
-    for tool, args in ARGS_BY_TOOL.items():
+    for tool, args in COMPACT_ARGS.items():
         slots = []
         for a in args:
             kind = ID_KINDS.get(a)
@@ -74,10 +77,10 @@ def parse_compact(text: str, catalog: dict | None = None) -> dict | None:
     """The route dict of a compact line, or None when the line names no tool (then the caller treats it as `none`)."""
     parts = (text or "").strip().split("|")
     tool = parts[0].strip().lower()
-    if tool not in ARGS_BY_TOOL:
+    if tool not in COMPACT_ARGS:
         return None
     route: dict = {"tool": tool}
-    for name, value in zip(ARGS_BY_TOOL[tool], parts[1:]):
+    for name, value in zip(COMPACT_ARGS[tool], parts[1:]):
         value = value.strip()
         if not value:
             continue
