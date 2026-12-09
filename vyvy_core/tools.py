@@ -807,7 +807,7 @@ FAST_PATHS = {  # not fallbacks: a path IN FRONT of the model for requests whose
     "fast_route": "Büroanfragen mit eindeutigem Werkzeug (Termine eines Tages, überfällige Aufgaben, Stunden eines Zeitraums); alles andere geht an das Modell",
 }
 _FAST_CAL = re.compile(r"(?i)\b(?:termin\w*|kalender|steht\s+(?:\w+\s+)?an|ansteht|anliegt|liegt\s+(?:(?:heute|morgen|übermorgen|bei|mir|uns|eigentlich|denn|so|noch|alles|überhaupt|jetzt|genau|da)\s+){0,4}an|los\s+ist|vor\s*habe\w*|vorhabe\w*)\b")
-_FAST_OVERDUE = re.compile(r"(?i)\b(?:überfällig\w*|im\s+verzug)\b")
+_FAST_OVERDUE = re.compile(r"(?i)\b(?:überfällig\w*|im\s+verzug|über\s+der\s+zeit|längst\s+fällig|ueberfaellig\w*)\b")
 _FAST_HOURS = re.compile(r"(?i)\b(?:stunden|gearbeitet|gebucht)\b")
 _FAST_NOT = re.compile(r"(?i)\b(?:und|sowie|außerdem|dann|danach|oder|nicht|kein\w*|ohne|aufgabe|mail\w*|dokument\w*|tabelle\w*|projekt\w*|schreib\w*|erinner\w*|notiz)\b")
 
@@ -815,20 +815,34 @@ _FAST_NOT = re.compile(r"(?i)\b(?:und|sowie|außerdem|dann|danach|oder|nicht|kei
 _FAST_CAPITALS = {w.casefold() for w in (
     "Termine Termin Kalender Aufgaben Stunden Woche Monat Tag Tage Verzug Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag Januar Februar März April Mai Juni Juli August September Oktober November Dezember "
     "Was Welche Welcher Welchen Wie Wann Wo Zeig Zeige Sag Sage Gib Gibt Habe Hab Hast Ist Sind Steht Stehen Liegt Liegen Hallo Hey Hi Moin Guten Morgen Bitte Kurz Und Mal Mir Ich Kannst Könntest Nenn Nenne Viele Wieviele Heute Gestern Übermorgen "
-    "Letzte Letzten Diese Diesen Vorige Dieser Nächste Nächsten Zeiten Zeit Büro Arbeitsplan Plan").split()}
+    "Letzte Letzten Diese Diesen Vorige Dieser Nächste Nächsten Zeiten Zeit Büro Arbeitsplan Plan "
+    "Sorry Danke Hey Hm Äh Ähm Du Zähl Ach Okay Also Tagen Tage Wochen Vorwoche Hab Kommenden Übernächsten Nächsten Freitag Gearbeitet Wiegeht").split()}
+
+
+_FAST_NOUNS = ("termine", "termin", "kalender", "aufgaben", "stunden", "überfällig")
+
+
+def _near_noun(word: str) -> bool:
+    """A misspelt known noun ("Kalenedr", "Afgaben") is that noun, not a name."""
+    import difflib
+
+    return bool(difflib.get_close_matches(word.casefold(), _FAST_NOUNS, n=1, cutoff=0.78))
 
 
 def fast_route(utterance: str, today: dt.date) -> dict | None:
     """A route without a model call when exactly ONE tool is certain from the words: appointments of one named day, overdue tasks, hours of a named period. A second concern, a negation, a single task,
     another object kind or anything unusual returns None and the model decides. The engine's checks (other person, dangling reference, authorisation) run after this exactly as after the model."""
     u = utterance.strip()
-    if not u or len(u.split()) > 14 or _FAST_NOT.search(u):
+    if not u or len(u.split()) > 20 or _FAST_NOT.search(u):
         return None
-    if any(w.casefold() not in _FAST_CAPITALS for w in re.findall(r"\b[A-ZÄÖÜ][\wäöüß]*", u)):  # a capitalised word that is not a known noun or sentence opener may be a NAME (Peter, Müller GmbH): the model and the checks decide
+    if any(w.casefold() not in _FAST_CAPITALS and not _near_noun(w) for w in re.findall(r"\b[A-ZÄÖÜ][\wäöüß]*", u)):  # a capitalised word that is not a known noun or sentence opener may be a NAME (Peter, Müller GmbH): the model and the checks decide
         return None
     hits = []
     cues = date_cues(u, today)
-    if _FAST_CAL.search(u) and len(cues) == 1:
+    import difflib
+
+    cal_word = _FAST_CAL.search(u) or any(difflib.get_close_matches(w.casefold(), ("kalender", "termine"), n=1, cutoff=0.78) for w in re.findall(r"[A-Za-zÄÖÜäöüß]{6,}", u))  # "Kalenedr", "Kaleder"
+    if cal_word and len(cues) == 1:
         hits.append({"tool": "calendar_day", "date": cues[0].isoformat()})
     if _FAST_OVERDUE.search(u):
         hits.append({"tool": "tasks_overdue"})
