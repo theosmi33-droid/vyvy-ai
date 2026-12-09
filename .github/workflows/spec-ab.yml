@@ -1,0 +1,167 @@
+name: Speculative decoding A/B (own model, official Gemma 4 assistant, n-gram families)
+
+# Owner order 09.12.2026 (massive acceleration): the product's own model file and server flags (operating profile), German office writing tasks, variants against the baseline in the order A B B A on ONE VM.
+# Variants of the pinned llama.cpp commit: ngram-simple, ngram-map-k, ngram-mod and draft-mtp with the OFFICIAL Gemma 4 assistant (record in research/provenance, hashes checked, converted here with the converter of
+# the same commit). Records decode rate (server's own), acceptance, answers identical to the baseline, peak memory. Cloud runner, no billing, no customer data, the private model file is never cached.
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "Operating profile id (core/operating_profiles.json)"
+        type: string
+        default: "edge-4gb/main/gemma-4-e2b-q40-ple-q3"
+      artifact_run:
+        description: "Run id that holds the model file as artifact vyvy-quant-files (digits)"
+        type: string
+        default: "48203573862"
+      model_file:
+        type: string
+        default: "q40-ple-q3.gguf"
+      assistant_record:
+        description: "Record in research/provenance with the official assistant (role original)"
+        type: string
+        default: "gemma-4-e2b-it-qat-assistant-original"
+      variants:
+        description: "Comma separated: base, ngram-simple, ngram-map-k, ngram-mod, ngram-default, mtp1, mtp2, mtp4, mtp8"
+        type: string
+        default: "base,ngram-mod,ngram-map-k,ngram-simple,mtp2,mtp4"
+      reps:
+        description: "ABBA repetitions per variant"
+        type: string
+        default: "1"
+      prompts:
+        description: "Number of writing tasks per server run"
+        type: string
+        default: "8"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  ab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PROFILE: ${{ inputs.profile }}
+      ARTIFACT_RUN: ${{ inputs.artifact_run }}
+      MODEL_FILE: ${{ inputs.model_file }}
+      ASSISTANT_RECORD: ${{ inputs.assistant_record }}
+      VARIANTS: ${{ inputs.variants }}
+      REPS: ${{ inputs.reps }}
+      PROMPTS: ${{ inputs.prompts }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Validate the inputs
+        run: |
+          set -euo pipefail
+          [[ "$PROFILE" =~ ^[a-z0-9./-]{3,80}$ && "$ARTIFACT_RUN" =~ ^[0-9]{6,20}$ && "$MODEL_FILE" =~ ^[A-Za-z0-9._-]{3,80}\.gguf$ && "$ASSISTANT_RECORD" =~ ^[a-z0-9.-]{3,80}$ && "$VARIANTS" =~ ^[a-z0-9,-]{3,200}$ && "$REPS" =~ ^[1-4]$ && "$PROMPTS" =~ ^[0-9]{1,2}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Runtime pin from the profile and source of the converter
+        run: |
+          set -euo pipefail
+          python - <<'PY' > runtime.txt
+          import json, sys
+          sys.path.insert(0, ".")
+          from vyvy_core import runtime_launcher as rl
+          p = rl.load_profile(__import__("os").environ["PROFILE"])
+          print(p["runtime"]["repo"], p["runtime"]["commit"])
+          PY
+          read -r repo commit < runtime.txt
+          [[ "$repo" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$commit" =~ ^[0-9a-f]{40}$ ]]
+          echo "RT_COMMIT=$commit" >> "$GITHUB_ENV"
+          mkdir llama
+          git -C llama init -q
+          git -C llama remote add origin "https://github.com/$repo"
+          git -C llama fetch -q --depth 1 origin "$commit"
+          git -C llama checkout -q FETCH_HEAD
+      - name: Build identity (commit, architecture, system, toolchain, build flags)
+        run: |
+          set -euo pipefail
+          flags="-DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF"
+          tool="$(gcc -dumpfullversion)-$(cmake --version | head -1 | awk '{print $3}')-${ImageVersion:-unknown}"
+          ident="$(printf '%s|%s|%s|%s|%s' "$RT_COMMIT" "$(uname -m)" "$(uname -s)" "$tool" "$flags" | sha256sum | cut -c1-40)"
+          echo "BUILD_FLAGS=$flags" >> "$GITHUB_ENV"
+          echo "BUILD_IDENT=$ident" >> "$GITHUB_ENV"
+      - name: Runtime build from the cache (exact key only, shared with the product check)
+        id: rtcache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build
+          key: llama-server-${{ env.BUILD_IDENT }}
+      - name: Runtime build (only without an exact cache hit)
+        if: steps.rtcache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          cmake -S llama -B build -G Ninja $BUILD_FLAGS > /dev/null
+          cmake --build build -j4 --target llama-server 2>&1 | tail -2
+          printf '%s\n' "$RT_COMMIT" > build/COMMIT
+          sha256sum build/bin/llama-server | cut -d' ' -f1 > build/BINARY_SHA256
+      - name: Cache guard (no weights in the public cache directory, binary equals its record)
+        run: |
+          set -euo pipefail
+          [ "$(cat build/COMMIT)" = "$RT_COMMIT" ] || { echo "Cache-Treffer gehört zu einem anderen Commit"; exit 1; }
+          [ "$(sha256sum build/bin/llama-server | cut -d' ' -f1)" = "$(cat build/BINARY_SHA256)" ] || { echo "Binary weicht vom Hash ab"; exit 1; }
+          if find build -type f \( -name '*.gguf' -o -name '*.safetensors' \) | grep -q .; then echo "Gewichte im Cache-Verzeichnis"; exit 1; fi
+          echo "cache_hit=${{ steps.rtcache.outputs.cache-hit }} binary=$(cat build/BINARY_SHA256)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Own model file from the artifact
+        run: |
+          set -euo pipefail
+          mkdir -p model-dl
+          gh run download "$ARTIFACT_RUN" -n vyvy-quant-files -D model-dl --repo "${{ github.repository }}"
+          python - <<'PY'
+          import hashlib, json, os, sys
+          sys.path.insert(0, ".")
+          from vyvy_core import runtime_launcher as rl
+          p = rl.load_profile(os.environ["PROFILE"])
+          h = hashlib.sha256()
+          with open("model-dl/" + os.environ["MODEL_FILE"], "rb") as f:
+              for b in iter(lambda: f.read(1 << 22), b""):
+                  h.update(b)
+          assert h.hexdigest() == p["model"]["sha256"], "Prüfsumme der Modelldatei weicht vom Betriebsprofil ab"
+          print("Prüfsumme der Modelldatei stimmt mit dem Betriebsprofil")
+          PY
+      - name: Official assistant at the recorded revision, hashes checked, converted with the converter of the pinned commit
+        if: contains(env.VARIANTS, 'mtp')
+        run: |
+          set -euo pipefail
+          read -r repo rev < <(python -c "import json; d=json.load(open('research/provenance/$ASSISTANT_RECORD.json')); assert d['role']=='original'; print(d['repo'], d['revision'])")
+          mkdir assistant-src
+          python - "$repo" "$rev" <<'PY'
+          import json, os, sys, urllib.request
+          repo, rev = sys.argv[1], sys.argv[2]
+          rec = json.load(open("research/provenance/" + os.environ["ASSISTANT_RECORD"] + ".json"))
+          for f in rec["files"]:
+              if f["path"] in (".gitattributes", "README.md"):
+                  continue
+              url = f"https://huggingface.co/{repo}/resolve/{rev}/{f['path']}"
+              urllib.request.urlretrieve(url, "assistant-src/" + f["path"])
+          PY
+          python tools/provenance.py verify "research/provenance/$ASSISTANT_RECORD.json" assistant-src/model.safetensors
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -q -r llama/requirements/requirements-convert_hf_to_gguf.txt numpy
+          pip install -q ./llama/gguf-py
+          pip install -q -U "transformers>=5.5,<6"
+          python llama/convert_hf_to_gguf.py assistant-src --outtype f16 --outfile assistant.gguf > convert-assistant.log 2>&1 || { tail -30 convert-assistant.log; exit 1; }
+          sha256sum assistant.gguf | tee -a "$GITHUB_STEP_SUMMARY"
+          ls -l assistant.gguf | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: A/B on one VM, order A B B A
+        run: |
+          set -euo pipefail
+          extra=""
+          [ -f assistant.gguf ] && extra="--assistant $PWD/assistant.gguf"
+          python tools/spec_ab.py --profile "$PROFILE" --server "$PWD/build/bin/llama-server" --model "$PWD/model-dl/$MODEL_FILE" $extra --variants "$VARIANTS" --reps "$REPS" --prompts "$PROMPTS" --out spec-ab.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: spec-ab
+          path: |
+            spec-ab.json
+            spec-ab-server.log
+            convert-assistant.log
+          retention-days: 30
+          if-no-files-found: ignore

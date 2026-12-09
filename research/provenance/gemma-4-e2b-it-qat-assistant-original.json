@@ -1,0 +1,82 @@
+{
+ "schema": 1,
+ "repo": "google/gemma-4-E2B-it-qat-q4_0-unquantized-assistant",
+ "revision": "ebc7e1a211354561464cb82ed6d886792138dcb6",
+ "role": "original",
+ "license": "apache-2.0",
+ "license_name": null,
+ "base_model": [
+  "google/gemma-4-E2B-it-assistant"
+ ],
+ "datasets": [],
+ "gated": false,
+ "library": "transformers",
+ "tags": [
+  "safetensors",
+  "text-generation"
+ ],
+ "parameters": 77993476,
+ "gguf_architecture": null,
+ "files": [
+  {
+   "path": ".gitattributes",
+   "bytes": 1570,
+   "sha256": null,
+   "git_blob": "52373fe24473b1aa44333d318f578ae6bf04b49b",
+   "weight": false
+  },
+  {
+   "path": "README.md",
+   "bytes": 29361,
+   "sha256": null,
+   "git_blob": "aff0d84ce8e861dc90d732b3bfad13abd3080002",
+   "weight": false
+  },
+  {
+   "path": "chat_template.jinja",
+   "bytes": 18569,
+   "sha256": null,
+   "git_blob": "fbe3b59b625cd1b8850ea592d4203df6ec04684b",
+   "weight": false
+  },
+  {
+   "path": "config.json",
+   "bytes": 2356,
+   "sha256": null,
+   "git_blob": "13f891161eb408f4ad34ab90c7def55ddfda567b",
+   "weight": false
+  },
+  {
+   "path": "generation_config.json",
+   "bytes": 209,
+   "sha256": null,
+   "git_blob": "76d3a00538aca6a1b85db3328e1b0f4e93316420",
+   "weight": false
+  },
+  {
+   "path": "model.safetensors",
+   "bytes": 157565344,
+   "sha256": "28b11aa1fef73e655107984e0024ed1b149df4b8b36dcb95f27cca603eabc960",
+   "git_blob": "3ca04a81a4386ebab871aecbe41e62bf6f446d30",
+   "weight": true
+  },
+  {
+   "path": "tokenizer.json",
+   "bytes": 32169440,
+   "sha256": "75a6583c1a418e2bbd79c60d95d28e0f5bf549ad3f2990b5bdb5238c6c2bf70c",
+   "git_blob": "24aa4244652e010036db5fdd29ed39b9428e6e19",
+   "weight": false
+  },
+  {
+   "path": "tokenizer_config.json",
+   "bytes": 3023,
+   "sha256": null,
+   "git_blob": "0672fbe45a4922b10e6ccd13947ecdb166bead28",
+   "weight": false
+  }
+ ],
+ "last_modified": "2026-07-20T16:42:53.000Z",
+ "recorded_on": "2026-12-09",
+ "note": "Offizieller MTP-Entwurfsassistent (4 Schichten) zum QAT-Ziel; Spekulatives Dekodieren, Apache-2.0",
+ "statement": "Stand der Modell-Plattform am Tag der Aufnahme; kein Beleg für Trainingsdaten, Trainingsrezept oder eine vollständige Reproduzierbarkeit des Ursprungstrainings"
+}
