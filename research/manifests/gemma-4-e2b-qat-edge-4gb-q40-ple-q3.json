@@ -1,0 +1,183 @@
+{
+ "manifest_version": 1,
+ "package": "gemma-4-e2b-qat/edge-4gb",
+ "status": "vyvy-modified",
+ "recorded_on": "2026-12-09",
+ "original": {
+  "repo": "google/gemma-4-E2B-it-qat-q4_0-unquantized",
+  "revision": "6befbaca7398925921802abd1f277b495b78b738",
+  "record": "research/provenance/gemma-4-e2b-it-qat-unquantized.json",
+  "base_model": [
+   "google/gemma-4-E2B-it"
+  ]
+ },
+ "license": {
+  "card": "apache-2.0",
+  "terms_reading": "research/license_terms.json (eigene Lesart, keine Rechtsberatung)"
+ },
+ "source_revision": "675cff42a74c774d6cb76f76d8eacb49b48c9b93",
+ "weight_files": [
+  {
+   "file": "q40-ple-q3.gguf",
+   "bytes": 2432011808,
+   "sha256": "eef9da96598c616ab545275160c86ecf62c50180cfb77fac9da5433eca3648d2",
+   "origin": "Artefakt vyvy-quant-files des Laufs 48203573862 (7 Tage bis 16.12.2026), nicht veröffentlicht"
+  }
+ ],
+ "training_data_version": "UNBELEGT",
+ "training_configuration": "UNBELEGT",
+ "modified_tensors": {
+  "recipe": "q40-ple-q3",
+  "table": {
+   "tensor_count": 541,
+   "total_bytes": 2416195724,
+   "by_class": {
+    "per_layer": {
+     "tensors": 3,
+     "bytes": 1036780544,
+     "share": 0.4291,
+     "types": {
+      "BF16": 1,
+      "F32": 1,
+      "Q3_K": 1
+     }
+    },
+    "token_embd": {
+     "tensors": 1,
+     "bytes": 330301440,
+     "share": 0.1367,
+     "types": {
+      "Q6_K": 1
+     }
+    },
+    "ffn_down": {
+     "tensors": 35,
+     "bytes": 291962880,
+     "share": 0.1208,
+     "types": {
+      "Q4_0": 35
+     }
+    },
+    "ffn_gate": {
+     "tensors": 35,
+     "bytes": 291962880,
+     "share": 0.1208,
+     "types": {
+      "Q4_0": 35
+     }
+    },
+    "ffn_up": {
+     "tensors": 35,
+     "bytes": 291962880,
+     "share": 0.1208,
+     "types": {
+      "Q4_0": 35
+     }
+    },
+    "attn_output": {
+     "tensors": 35,
+     "bytes": 74317824,
+     "share": 0.0308,
+     "types": {
+      "Q4_0": 35
+     }
+    },
+    "attn_q": {
+     "tensors": 35,
+     "bytes": 74317824,
+     "share": 0.0308,
+     "types": {
+      "Q4_0": 35
+     }
+    },
+    "other": {
+     "tensors": 106,
+     "bytes": 15484044,
+     "share": 0.0064,
+     "types": {
+      "F32": 36,
+      "Q4_0": 70
+     }
+    },
+    "attn_k": {
+     "tensors": 15,
+     "bytes": 3981312,
+     "share": 0.0016,
+     "types": {
+      "Q4_0": 15
+     }
+    },
+    "attn_v": {
+     "tensors": 15,
+     "bytes": 3981312,
+     "share": 0.0016,
+     "types": {
+      "Q4_0": 15
+     }
+    },
+    "norm": {
+     "tensors": 226,
+     "bytes": 1142784,
+     "share": 0.0005,
+     "types": {
+      "F32": 226
+     }
+    }
+   }
+  }
+ },
+ "quantisation": {
+  "recipe": "q40-ple-q3",
+  "run_record": {
+   "original": "gemma-4-e2b-it-qat-unquantized",
+   "runtime": "ggml-org/llama.cpp@8387d233a5c1024f236c53ce6d9dea8087deb535",
+   "recipes": [
+    "q40-ple-q3",
+    "q4km-ple-q3"
+   ],
+   "control": "gemma-4-e2b-it-qat-gguf-official:gemma-4-E2B_q4_0-it.gguf",
+   "imatrix_chunks": 60,
+   "kld_chunks": 4,
+   "budget_mb": 4000,
+   "calibration_hashes": [
+    "dafbb440414076c5c69a4794efa1f8e77916a5a0ee895ebc429aa2a33ec08e25",
+    "calib-all.txt",
+    "b962c49a248db7e5c28ea5d6ba9a0b83d58221c28956f8968b6e05e0739bf327",
+    "eval.txt"
+   ],
+   "build_info": "### Build\ngcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0\ncmake version 4.5.1\nruntime ggml-org/llama.cpp@8387d233a5c1024f236c53ce6d9dea8087deb535\nflags: Release, GGML_NATIVE=OFF, AVX2=ON, FMA=ON, F16C=ON, static\ngguf               0.19.0\nnumpy              2.2.6\nsentencepiece      0.2.3\ntorch              2.11.0+cpu\ntransformers       5.27.0\n",
+   "imatrix_sha256": "d426e0e39c822aa78f678f3df3d843105cbd41752511b5ab62c7289de93adf2e"
+  }
+ },
+ "runtime": {
+  "repo": "ggml-org/llama.cpp",
+  "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535",
+  "flags": "-ub 32 --reasoning-budget 0 --slot-save-path slots --reasoning off"
+ },
+ "compiler": "### Build\ngcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0\ncmake version 4.5.1\nruntime ggml-org/llama.cpp@8387d233a5c1024f236c53ce6d9dea8087deb535\nflags: Release, GGML_NATIVE=OFF, AVX2=ON, FMA=ON, F16C=ON, static\ngguf               0.19.0\nnumpy              2.2.6\nsentencepiece      0.2.3\ntorch              2.11.0+cpu\ntransformers       5.27.0\n",
+ "hardware_profile": "UNBELEGT",
+ "test_results": [
+  {
+   "stand": "09.12.2026",
+   "run": 48239859800,
+   "art": "Stufe 1 Batterie v2, Clean-Suite, human 3, dach 2, Kalt- und Warmstart, Ressourcentabelle (Entwicklungsdaten, 2-Kern-Cloud-VM, Herstellerdatei im selben Lauf als Kontrolle)",
+   "ergebnis": "Deutsch alt 9/12 (Kontrolle 10/12); Kategorien 9/10, 5/5, 5/6, 6/6, 4/5, 5/7, 2/2; Engine clean 30/30; Erzeugung 16,7 t/s (Kontrolle 17,9), Vorbefüllung 103 t/s (102); erstes Token 0,31 s; Antwortzeit P50 1,08 s, P95 4,21 s; RSS Spitze 3892 MB, PSS 3883 MB (Kontrolle 4805/4797); Laden kalt 9,1 s (12,0); Swap 0, SSD-Lesen 0 MB"
+  },
+  {
+   "stand": "09.12.2026",
+   "run": 48203573862,
+   "art": "Engine-Test in der Quantisierung, clean 30, human 3, dach 2",
+   "ergebnis": "clean 30/30, human 53/57 (dieselben vier Fehler wie die Herstellerdatei: H05-001, H06-002, H15-002, H19-000), dach 10/10, 0 kritisch; KLD gegen BF16 0,0701 (Herstellerdatei 0,0597), gleiches Top-Token 89,0 % (89,8 %)"
+  }
+ ],
+ "known_limitations": [
+  "Verlustmaß KLD 17 % schlechter als die Herstellerdatei (Aufgabentest ohne Unterschied, außerhalb der Suiten ungeprüft)",
+  "Deutsch alt 9/12 gegen 10/12 der Herstellerdatei (ein Fall, im Rauschen)",
+  "Qualität der Familie unter dem 98-Prozent-Tor (human 53/57)",
+  "Server-Spitze 3892 MB bei Grenze 4000 MB: 108 MB Luft, Gesamtspeicher mit Hülle und Diensten nicht gemessen",
+  "Datei liegt nur als Lauf-Artefakt (Lauf 48203573862, bis 16.12.2026), nicht veröffentlicht",
+  "keine unabhängige Abnahme"
+ ],
+ "ownership_statement": "Die Ausgangsgewichte stammen von google unter Apache-2.0; Vyvy besitzt sie nicht. Eigentum und Verantwortung von Vyvy betreffen nur die eigenen Änderungen: eigene Quantisierung (q40-ple-q3) ohne Wichtungsmatrix.",
+ "reversibility": "Jede Fassung ist durch Rückkehr auf die Referenzfassung (Qwen3.5-4B, Paket qwen3.5-4b) ersetzbar; die Modellauswahl steht in core/model_packs.json, kein Hersteller-Dienst und kein automatisches Update"
+}

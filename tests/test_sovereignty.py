@@ -300,3 +300,14 @@ def test_a_run_with_a_moving_runtime_reference_is_refused_before_anything_is_bui
         mq.plan([{"pack": "m", "profile": "edge-4gb"}], {"m": moving})
     for pid in ("qwen3.5-4b", "nemotron-3.5-bolt-e2b", "olala-v1.0-mini-7a1b", "minicpm5-2b", "granite-4.2-3b"):
         assert len(PACKS[pid].runtime["commit"]) == 40, pid
+
+def test_a_manifest_of_an_own_quantisation_names_the_own_file_and_claims_a_calibration_matrix_only_when_the_recipe_used_one():
+    import model_manifest as mm
+
+    packs = model_pack.load()
+    own = {"file": "q40-ple-q3.gguf", "bytes": 2432011808, "sha256": "e" * 64, "origin": "Artefakt vyvy-quant-files, Lauf 48203573862"}
+    plain = mm.build("gemma-4-e2b-qat", "edge-4gb", packs, {}, {"build_info": "x"}, "q40-ple-q3", {"by_class": {}}, own_file=own, uses_imatrix=False)
+    assert plain["weight_files"][0]["sha256"] == "e" * 64 and "ohne Wichtungsmatrix" in plain["ownership_statement"] and "deutsche Wichtungsmatrix" not in plain["ownership_statement"] and "besitzt sie nicht" in plain["ownership_statement"]
+    assert "deutsche Wichtungsmatrix" in mm.build("gemma-4-e2b-qat", "edge-4gb", packs, {}, {"build_info": "x"}, "q4km-imatrix-de", {"by_class": {}}, own_file=own, uses_imatrix=True)["ownership_statement"]
+    no_file = mm.build("gemma-4-e2b-qat", "edge-4gb", packs, {}, {"build_info": "x"}, "q40-ple-q3", {"by_class": {}})
+    assert any("eigene Datei" in b for b in mm.validate(no_file))  # the maker's file must not stand for the own one

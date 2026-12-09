@@ -8,7 +8,7 @@
    "candidate": {
     "pack": "gemma-4-e2b-qat",
     "profile": "edge-4gb",
-    "blocked": "Herstellerdatei: Gesamtspeicher 4690 MB gemessen, Grenze 4000 MB. Eigene Quantisierung q40-ple-q3 (Per-Layer-Einbettungen Q3_K, sonst Q4_0, 2432 MB) im Engine-Test (Lauf 48203573862) mit identischem Ergebnis wie die Herstellerdatei (clean 30/30, human 53/57 mit denselben vier Fehlern, dach 10/10, 0 kritisch) bei 3,8 GB Spitze; vollständige Qualifikation (kalt/warm, Ressourcentabelle) und Quelle der Datei (Veröffentlichung nur mit Freigabe des Nutzers) offen"
+    "blocked": "Herstellerdatei: Server-Spitze 4805 MB gemessen, Grenze 4000 MB. Eigene Quantisierung q40-ple-q3 (2432 MB; Manifest research/manifests/gemma-4-e2b-qat-edge-4gb-q40-ple-q3.json) in der vollständigen Qualifikation (Lauf 48239859800) bei 3892 MB Spitze (PSS 3883, Swap 0, SSD-Lesen 0), Qualität gleich der Herstellerdatei (clean 30/30, 0 kritisch, Deutsch 9/12 gegen 10/12); offen: Qualität der Familie unter dem 98-Prozent-Tor (human 53/57), Gesamtspeicher mit Hülle und Diensten, Quelle der Datei, unabhängige Abnahme"
    },
    "challenger": [],
    "fallback": {
