@@ -11,7 +11,8 @@ from vyvy_core import acceptance as acc  # noqa: E402
 from vyvy_core import tools as T  # noqa: E402
 from vyvy_core.auth import Ledger, Policy  # noqa: E402
 from vyvy_core.llm import Scripted  # noqa: E402
-from vyvy_core.router import ROUTE_FIELDS, ROUTE_SCHEMA, WRITE_PROMPT, Assistant  # noqa: E402
+from vyvy_core import router as R  # noqa: E402
+from vyvy_core.router import NOTE_SCHEMA, ROUTE_FIELDS, ROUTE_SCHEMA, ROUTE_PROMPT, WRITE_PROMPT, Assistant  # noqa: E402
 
 ANNA = acc.ANNA
 TODAY = acc.TODAY
@@ -76,3 +77,36 @@ def test_the_fallback_does_not_touch_what_the_words_do_not_make_certain():
 
 def test_the_writer_keeps_the_figures_of_the_source_as_they_are_written():
     assert "Ziffern bleiben Ziffern" in WRITE_PROMPT
+
+
+# ---- Reality Lab, Lauf 48320600679 (Gemma E4B, jeder 20. Fall, 52 von 59): allgemeine Ursachen statt Sonderlösungen
+
+def test_a_fragment_with_an_opener_but_no_object_is_no_request_of_its_own():
+    for part in ("Bitte einmal: Sag mir kurz", "Du, Sag mir kurz", "also zeig mir mal"):
+        assert R._request_like(part) is False
+    for part in ("was da geschrieben wurde", "Zeig mir die Mail von Peter", "Sag mir kurz?"):
+        assert R._request_like(part) is True
+
+
+def test_a_comma_inside_one_request_does_not_make_a_second_request_that_is_declined():
+    a, _ = make({"tool": "none"})
+    assert a._compound(ANNA, "Bitte einmal: Sag mir kurz, was da geschrieben wurde", acc.CATALOG) is None  # not "Zu „Sag mir kurz“: Dazu habe ich keine Datengrundlage"
+
+
+def test_the_code_reads_the_persons_words_when_the_model_rewrote_the_note_so_two_deadlines_stay_a_contradiction():
+    d = acc.fixture()
+
+    def chat(messages, schema):
+        if schema is ROUTE_SCHEMA:
+            return json.dumps({k: None for k in ROUTE_FIELDS} | {"tool": "task_from_note", "text": "Angebot schreiben Vogel, Frist Chef 11.12.2026, Frist Kunde 21.12.2026"})  # "laut" and "schon" are gone
+        if schema is NOTE_SCHEMA:
+            return json.dumps({"title": "Angebot schreiben Vogel", "due": "2026-12-11", "person": None})
+        return "x"
+
+    a = Assistant(Scripted(chat), d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY)
+    r = a.ask(ANNA, "Aufgabe für mich: Angebot schreiben Vogel, laut Chef bis 11.12.2026, laut Kunde schon bis 21.12.2026", acc.CATALOG)
+    assert r.status == "abstained" and "11.12.2026" in r.text and "21.12.2026" in r.text and not r.proposal
+
+
+def test_the_route_prompt_says_that_several_matching_entries_are_no_reason_for_none():
+    assert "none ist dafür falsch" in ROUTE_PROMPT and "der Code fragt dann nach" in ROUTE_PROMPT

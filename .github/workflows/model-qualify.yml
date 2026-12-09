@@ -68,6 +68,7 @@ jobs:
           ident="$(printf '%s|%s|%s|%s|%s' "$(sha256sum core/model_packs.json | cut -d' ' -f1)" "$(uname -m)" "$(uname -s)" "$tool" "$flags" | sha256sum | cut -c1-40)"
           echo "BUILD_IDENT=$ident" >> "$GITHUB_ENV"
       - name: Runtime builds from the cache (exact key only, no fallback to another key)
+        id: rtcache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: runtime-*/build
@@ -113,6 +114,18 @@ jobs:
             rm -f "model/$file"
             echo "::endgroup::"
           done < plan.txt
+      - name: Runtime provenance (cache result, commit and hash of every binary that was used)
+        if: always()
+        run: |
+          python - <<'PY'
+          import glob, hashlib, json, os
+          out = {"cache_key": "llama-rt-" + os.environ.get("BUILD_IDENT", ""), "cache_hit": "${{ steps.rtcache.outputs.cache-hit }}" == "true", "workflow_run": os.environ["GITHUB_RUN_ID"], "runtimes": []}
+          for d in sorted(glob.glob("runtime-*/build")):
+              b = os.path.join(d, "bin", "llama-server")
+              if os.path.isfile(b):
+                  out["runtimes"].append({"dir": d, "commit_file": open(os.path.join(d, "COMMIT")).read().strip() if os.path.isfile(os.path.join(d, "COMMIT")) else None, "binary_sha256": hashlib.sha256(open(b, "rb").read()).hexdigest()})
+          json.dump(out, open("runtime-provenance.json", "w"), indent=1)
+          PY
       - name: Table
         if: always()
         run: |
@@ -129,5 +142,6 @@ jobs:
             telemetry-*.json
             env-*.json
             server-*.log
+            runtime-provenance.json
           retention-days: 30
           if-no-files-found: ignore
