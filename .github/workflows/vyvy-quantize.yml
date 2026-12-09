@@ -43,6 +43,10 @@ on:
         description: "Recipes whose file is also run through the engine (battery, clean suite and the extra suites) before it is deleted, comma separated (empty = none)"
         type: string
         default: ""
+      keep:
+        description: "Recipes whose file is kept as a second artifact (vyvy-quant-files, 7 days) for a later qualification run, comma separated (empty = none)"
+        type: string
+        default: ""
       engine_pack:
         description: "Model pack whose template parameters the engine check uses (core/model_packs.json)"
         type: string
@@ -79,6 +83,7 @@ jobs:
       TRANSFORMERS_SPEC: ${{ inputs.transformers_spec }}
       ENGINE_CHECK: ${{ inputs.engine_check }}
       ENGINE_PACK: ${{ inputs.engine_pack }}
+      KEEP: ${{ inputs.keep }}
       ENGINE_EXTRA: ${{ inputs.engine_extra }}
       ENGINE_FLAGS: ${{ inputs.engine_flags }}
     steps:
@@ -89,7 +94,7 @@ jobs:
           spec_re='^[A-Za-z0-9.,<>=!~_-]*$'
           [[ "$TRANSFORMERS_SPEC" =~ $spec_re ]] || { echo "unzulässiges Zeichen in transformers_spec"; exit 2; }
           flags_re='^[A-Za-z0-9._+ -]*$'
-          [[ "$ENGINE_CHECK" =~ ^[a-z0-9,.-]*$ && "$ENGINE_PACK" =~ ^[a-z0-9.-]*$ && "$ENGINE_EXTRA" =~ ^[a-z0-9:,]*$ && "$ENGINE_FLAGS" =~ $flags_re ]] || { echo "unzulässiges Zeichen in den Eingaben des Modelltests"; exit 2; }
+          [[ "$KEEP" =~ ^[a-z0-9,.-]*$ && "$ENGINE_CHECK" =~ ^[a-z0-9,.-]*$ && "$ENGINE_PACK" =~ ^[a-z0-9.-]*$ && "$ENGINE_EXTRA" =~ ^[a-z0-9:,]*$ && "$ENGINE_FLAGS" =~ $flags_re ]] || { echo "unzulässiges Zeichen in den Eingaben des Modelltests"; exit 2; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -184,7 +189,13 @@ jobs:
           bpc=$(python -c "import json; print(json.load(open('results/result-$n.json')).get('bits_per_char') or '')" 2>/dev/null || true)
           if [ -n "$ref" ] && [ -n "$bpc" ]; then python tools/quant_gate.py "results/kld-$n.log" --bpc "$bpc" --reference-bpc "$ref" > "results/gate-$n.json"; else python tools/quant_gate.py "results/kld-$n.log" > "results/gate-$n.json"; fi
           echo "$n: $(python -c "import json; d=json.load(open('results/gate-$n.json')); print(d['verdict'], d.get('values'))")" | tee -a "$GITHUB_STEP_SUMMARY"
-          sha256sum "control/$file" > "results/sha-$n.txt"; rm -rf control
+          sha256sum "control/$file" > "results/sha-$n.txt"
+          if [[ ",$ENGINE_CHECK," == *",$n,"* ]]; then
+            echo "Modelltest der Engine für die Kontrolle" | tee -a "$GITHUB_STEP_SUMMARY"
+            python tools/serve_and_run.py --server build/bin/llama-server --port 8082 --log "results/server-$n.log" --telemetry-out "results/telemetry-engine-$n.json" -- -m "control/$file" -c 4096 -t 4 --jinja --no-warmup $ENGINE_FLAGS -- python tools/model_qualify.py inner --url http://127.0.0.1:8082 --pack "$ENGINE_PACK" --name "$n" --extra "$ENGINE_EXTRA" < /dev/null || echo "Modelltest endete mit Fehler: $n"
+            mv qualify-"$n".json cases-*-"$n".json cases-"$n".json results/ 2>/dev/null || true
+          fi
+          rm -rf control
       - name: Every recipe, measured on the same text, files deleted after their measurement
         run: |
           set -uo pipefail
@@ -206,6 +217,7 @@ jobs:
               python tools/serve_and_run.py --server build/bin/llama-server --port 8082 --log "results/server-$n.log" --telemetry-out "results/telemetry-engine-$n.json" -- -m "$f" -c 4096 -t 4 --jinja --no-warmup $ENGINE_FLAGS -- python tools/model_qualify.py inner --url http://127.0.0.1:8082 --pack "$ENGINE_PACK" --name "$n" --extra "$ENGINE_EXTRA" < /dev/null || echo "Modelltest endete mit Fehler: $n"
               mv qualify-"$n".json cases-*-"$n".json cases-"$n".json results/ 2>/dev/null || true
             fi
+            if [[ ",$KEEP," == *",$n,"* ]]; then mkdir -p keep && cp "$f" "keep/$n.gguf"; fi
             rm -f "$f"
           done
       - name: Selection within the budget and the run record
@@ -220,6 +232,14 @@ jobs:
                'budget_mb':int(os.environ['BUDGET']),'calibration_hashes':open('calib-hashes.txt').read().split(),'build_info':open('build-info.txt').read(),'imatrix_sha256':hashlib.sha256(open('imatrix-de.gguf','rb').read()).hexdigest() if os.path.exists('imatrix-de.gguf') else None}
           json.dump(rec,open('results/run-record.json','w'),ensure_ascii=False,indent=1)
           "
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() && inputs.keep != '' }}
+        with:
+          name: vyvy-quant-files
+          path: keep
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
