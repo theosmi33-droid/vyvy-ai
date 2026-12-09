@@ -63,7 +63,7 @@
     {
      "pack": "gemma-4-e4b-qat",
      "profile": "professional-8gb",
-     "state": "gemessen (Lauf 48160929051): Qualität 98,97 % (human 56/57, dach 10/10, clean 30/30), 0 kritisch, Zeit je Zug −54 % gegen die Referenz; kein Wechsel, weil Gesamtspeicher 8149 MB über der Klasse 8000 MB liegt: eigene Quantisierung der Per-Layer-Einbettungen offen"
+     "state": "Herstellerdatei: Qualität 98,97 %, Zeit je Zug −54 % gegen die Referenz, aber Gesamtspeicher 8149 MB über der Klasse. Eigene Quantisierung q40-ple-q3 (4054 MB Datei, Lauf 48224502178) im Engine-Test mit identischem Ergebnis wie die Herstellerdatei (clean 30/30, human 56/57 mit demselben Fehler H19-000, dach 10/10, 0 kritisch) bei 6,84 GB Server-Spitze (Herstellerdatei im selben Lauf 7,91 GB); vollständige Qualifikation, Quelle der Datei und unabhängige Abnahme offen"
     }
    ],
    "fallback": {
