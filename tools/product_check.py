@@ -27,6 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
 from vyvy_core import hardware, os_guard  # noqa: E402
 from vyvy_core.llm import LlamaServer  # noqa: E402
 from vyvy_core.runtime_launcher import Runtime, StartRefused, load_profile  # noqa: E402
@@ -109,10 +110,19 @@ def main(argv: list[str] | None = None) -> int:
     # a REAL workload before anything is measured: the engine's own clean suite (30 office tasks, tool choice and structured output) runs against the server started by the product path, in its own
     # process. Without it the memory-mapped model is barely touched and any peak would be far too low (measured: 1.2 GB after one question against 3.9 GB under the suites).
     out_json = a.out.with_name("clean-via-product-path.json")
+    import proc_resources  # same folder: the sampler the qualification runs use (RSS and PSS of the processes at the same moments, swap, reads from the device)
+
     t1 = time.monotonic()
-    proc = subprocess.run([sys.executable, "-m", "vyvy_core.cases", "--url", rt.url, "--suite", "clean", "--n", "1", "--seed", "1", "--out", str(out_json)], cwd=ROOT, timeout=1500, capture_output=True, text=True)
+    child = subprocess.Popen([sys.executable, "-m", "vyvy_core.cases", "--url", rt.url, "--suite", "clean", "--n", "3", "--seed", "1", "--out", str(out_json)], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    sampler = proc_resources.Sampler([rt.sup._handle.pid, child.pid], interval=0.5).start()  # the server AND the engine process, summed at every sample
+    try:
+        child.communicate(timeout=1500)
+    finally:
+        sampler.stop()
+    proc = child
     rep["clean_suite_seconds"] = round(time.monotonic() - t1, 1)
-    rep["engine_rss_mb"] = round(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024, 1)  # the engine process of the suite (the only child that has ended)
+    rep["resources_under_load"] = {k: v for k, v in sampler.summary().items() if k != "timeline_rss_mb"}
+    rep["engine_rss_mb"] = round(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024, 1)  # the engine process of the suite alone (the only child that has ended)
     ok_n = tot_n = crit = 0
     if out_json.is_file():
         runs = [r for v in json.loads(out_json.read_text(encoding="utf-8")).values() for r in v]
@@ -146,9 +156,15 @@ def main(argv: list[str] | None = None) -> int:
         rep["group_memory_peak_mb"] = int(peak.read_text()) // (1024 * 1024) if peak.is_file() else None
         rep["events"] = os_guard.read_events((group / "memory.events").read_text())
     budget = rt.classes[rt.profile["class"]].ai_budget_bytes // 1_000_000
-    total = (rep.get("group_memory_peak_mb") or rep.get("group_memory_current_mb") or 0) + rep["engine_rss_mb"]
-    rep["ai_total_mb"], rep["budget_mb"] = round(total), budget
-    step("3. gesamter KI-Speicher unter der Last der Clean-Suite (Gruppenspitze samt Dateicache plus Engine-Prozess) unter dem Klassenbudget", total <= budget, {"gesamt_mb": round(total), "budget_mb": budget, "engine_mb": rep["engine_rss_mb"]})
+    res = rep.get("resources_under_load", {})
+    # the AI memory as the product counts it: resident memory of the server and the engine at the same moments (PSS where the kernel gives it); the cgroup's own peak is kept as a figure but is NOT the
+    # budget: the memory-mapped model pages that were read before the process joined the group (the hash check of the file) are charged to another group
+    total = res.get("peak_pss_mb") or res.get("peak_rss_mb") or 0
+    rep["ai_total_mb"], rep["budget_mb"] = total, budget
+    step("3. gesamter KI-Speicher unter der Last der Clean-Suite (Server plus Engine-Prozess gleichzeitig gemessen, PSS) unter dem Klassenbudget", 0 < total <= budget,
+         {"gesamt_pss_mb": res.get("peak_pss_mb"), "gesamt_rss_mb": res.get("peak_rss_mb"), "budget_mb": budget, "gruppenspitze_mb_nicht_massgeblich": rep.get("group_memory_peak_mb"), "swap_mb": res.get("peak_swap_mb"),
+          "von_der_platte_gelesen_mb": res.get("disk_read_mb"), "grosse_seitenfehler": res.get("major_faults")})
+    step("3. kein Swap und keine laufende Auslagerung unter Last", (res.get("peak_swap_mb") or 0) == 0, {"swap_mb": res.get("peak_swap_mb"), "grosse_seitenfehler": res.get("major_faults")})
     rt.stop("Ende des Tests")
     rep["supervisor_events"] = [{"kind": e.kind, "to": e.to_state, "reason": e.reason} for e in rt.sup.events]
     return finish()
