@@ -256,38 +256,44 @@ def long_step(a, rt, rep: dict, step, proc_resources) -> None:
 
 
 ROUTE_SAMPLES = [("Welche Termine habe ich morgen?", "calendar_day"), ("Fass die Mail von Herrn Weber zusammen", "mail_summary"), ("Was steht in der Preisliste zum Stundensatz?", "pdf_find"), ("Welche Aufgaben sind überfällig?", "tasks_overdue"),
-                 ("Summiere die Spalte Betrag in der Kasse", "sheet_sum"), ("Aufgabe für mich: Angebot schreiben bis Freitag", "task_from_note")]
+                 ("Summiere die Spalte Betrag in der Kasse", "sheet_sum"), ("Aufgabe für mich: Angebot schreiben bis Freitag", "task_from_note"), ("Wo steht in der Preisliste die Kündigungsfrist?", "pdf_find"), ("Was steht heute an?", "calendar_day"),
+                 ("Wie viele Stunden habe ich diese Woche gearbeitet?", "time_sum"), ("Schreib Herrn Weber zurück", "mail_draft"), ("Wie hoch ist die Gesamtsumme der Spalte Betrag?", "sheet_sum"), ("Mach das noch mal", "none")]
 ROUTE_CATALOG = {"mails": {"m1": "E-Mail von Herrn Weber: Angebot Hubwagen"}, "docs": {"d1": "Preisliste Stand 2026"}, "sheets": {"s1": "Kasse, Spalten Nr und Betrag"}}
 
 
 def route_ab(rt, chat, step, rep: dict) -> None:
-    """The same routing requests once with the JSON schema and once with the compact grammar on the REAL model: the grammar is accepted by the server, the line parses, the chosen tool agrees, and the generated model tokens
-    (the server's own count) differ. Only model tokens are counted."""
+    """The same routing requests with the JSON schema and with the compact grammar under each prompt variant (`ROUTE_PROMPT_COMPACT_VARIANTS`) on the REAL model: the grammar is accepted by the server, the line parses,
+    and per variant the number of requests that chose the expected tool and the generated model tokens (the server's own count) are recorded. Only model tokens are counted."""
     from vyvy_core import route_schema as RS
-    from vyvy_core.router import ROUTE_PROMPT, ROUTE_PROMPT_COMPACT, ROUTE_SCHEMA
+    from vyvy_core.router import ROUTE_PROMPT, ROUTE_PROMPT_COMPACT_VARIANTS, ROUTE_SCHEMA
 
     listing = "\n".join(f"{k}: " + "; ".join(f"{i} ({t})" for i, t in v.items()) for k, v in ROUTE_CATALOG.items())
     rows = []
     err = None
+    grammar = RS.compact_grammar(ROUTE_CATALOG)
     for utt, expect in ROUTE_SAMPLES:
+        row = {"utterance": utt, "expected": expect}
         try:
             j = chat.complete([{"role": "system", "content": ROUTE_PROMPT + "\nVerfügbar für diese Person:\n" + listing}, {"role": "user", "content": utt}], schema=ROUTE_SCHEMA, max_tokens=160)
-            c = chat.complete([{"role": "system", "content": ROUTE_PROMPT_COMPACT + "\nVerfügbar für diese Person:\n" + listing}, {"role": "user", "content": utt}], grammar=RS.compact_grammar(ROUTE_CATALOG), max_tokens=48)
+            try:
+                row["json_tool"] = json.loads(j.text).get("tool")
+            except (ValueError, AttributeError):
+                row["json_tool"] = None
+            row["json_tokens"] = j.completion_tokens
+            for name, prompt in ROUTE_PROMPT_COMPACT_VARIANTS.items():
+                c = chat.complete([{"role": "system", "content": prompt + "\nVerfügbar für diese Person:\n" + listing}, {"role": "user", "content": utt}], grammar=grammar, max_tokens=48)
+                row[name] = {"text": c.text, "tool": (RS.parse_compact(c.text, ROUTE_CATALOG) or {}).get("tool"), "tokens": c.completion_tokens}
         except OSError as e:
             err = f"{type(e).__name__}: {e}"
             break
-        try:
-            jt = json.loads(j.text).get("tool")
-        except (ValueError, AttributeError):
-            jt = None
-        ct = (RS.parse_compact(c.text, ROUTE_CATALOG) or {}).get("tool")
-        rows.append({"utterance": utt, "expected": expect, "json_tool": jt, "json_tokens": j.completion_tokens, "compact_text": c.text, "compact_tool": ct, "compact_tokens": c.completion_tokens})
+        rows.append(row)
     rep["route_ab"] = {"rows": rows, "error": err}
-    ok = err is None and len(rows) == len(ROUTE_SAMPLES) and all(r["compact_tool"] for r in rows)
-    jt_sum = sum(r["json_tokens"] or 0 for r in rows)
-    ct_sum = sum(r["compact_tokens"] or 0 for r in rows)
-    step("Routing: die kompakte Grammatik wird vom echten Server angenommen, jede Zeile ist lesbar",
-         ok, {"json_tokens": jt_sum, "compact_tokens": ct_sum, "gleiches_werkzeug": sum(1 for r in rows if r["compact_tool"] == r["json_tool"]), "von": len(rows), "fehler": err})
+    names = list(ROUTE_PROMPT_COMPACT_VARIANTS)
+    ok = err is None and len(rows) == len(ROUTE_SAMPLES) and all(r[n]["tool"] for r in rows for n in names)
+    summary = {"json_richtig": sum(1 for r in rows if r.get("json_tool") == r["expected"]), "json_tokens": sum(r.get("json_tokens") or 0 for r in rows), "von": len(rows), "fehler": err}
+    for n in names:
+        summary[n] = {"richtig": sum(1 for r in rows if r[n]["tool"] == r["expected"]), "tokens": sum(r[n]["tokens"] or 0 for r in rows)}
+    step("Routing: die kompakte Grammatik wird vom echten Server angenommen, jede Zeile ist lesbar; je Prompt-Variante richtige Werkzeuge und Modell-Tokens", ok, summary)
 
 
 def model_pack_of(rt: Runtime):
