@@ -64,13 +64,18 @@
     {
      "file": "core/operating_profiles.json",
      "contains": "server_peak_rss_mb"
+    },
+    {
+     "file": "tools/product_check.py",
+     "contains": "resources_under_load"
     }
    ],
    "runs": [
     48239859800,
-    48246938362
+    48246938362,
+    48280020274
    ],
-   "gap": "Gemessen ist nur die Server-Spitze: Edge 3892 MB (108 MB Reserve), Professional 6992 MB (1008 MB Reserve). Prozess der Engine, Hilfsdienste (OCR, Audio, Einbettungen) und Hülle nicht im selben Lauf gemessen. Professional-MAIN und -FALLBACK sind nur mit Kontext 4096 gemessen, das Klassenziel ist 8192 (Qualifikation fehlt). Der erste Echtlauf zeigte nach EINER Frage nur 1,2 GB Gruppenspitze: die Gewichte sind eingeblendet und werden erst unter Last gelesen, ein solcher Wert ist kein Nachweis. Der Folgelauf misst unter der Clean-Suite der Engine; Hilfsdienste (OCR, Audio, Vision, Einbettungen) fehlen weiter.",
+   "gap": "Edge, Gemma E2B über den Produktstartweg unter der Clean-Suite (30 Aufgaben, alle richtig, 0 kritisch; Lauf 48280020274): Server plus Engine-Prozess gleichzeitig PSS-Spitze 3813 MB (RSS 3833 MB) gegen 4000 MB, also 187 MB Reserve; Swap 0, große Seitenfehler 0, von der Platte gelesen 0 MB. Professional-Echtlauf (E4B) und alle weiteren Lasten (human- und dach-Suite, lange Dokumente, Kontext über 4096) fehlen. Nicht im Lauf: Hilfsdienste (OCR, Audio, Vision, Einbettungen), Partneranwendung und Hülle. Professional-MAIN und -FALLBACK nur mit Kontext 4096 gemessen, Klassenziel 8192.",
    "next": "Gesamtstack-Messung (Server plus Engine plus Hilfsdienste gleichzeitig)"
   },
   {
@@ -104,10 +109,11 @@
     }
    ],
    "runs": [
+    48239859800,
     48260684806,
-    48239859800
+    48280020274
    ],
-   "gap": "In allen Qualifikationsläufen Swap 0 und SSD-Lesen 0 MB nach dem Laden; auf dem Linux-Läufer mit Kernel verboten (memory.swap.max 0) und im Wächter überwacht. Nicht auf Zielhardware unter echtem Speicherdruck und nicht auf Windows."
+   "gap": "Gemessen: in allen Qualifikationsläufen und im Echtlauf des Produktstartwegs unter 30 Aufgaben (Lauf 48280020274) Swap 0, große Seitenfehler 0, von der Platte gelesen 0 MB; auf dem Linux-Läufer verbietet der Kernel Swap in der begrenzten Gruppe (memory.swap.max 0) und der Wächter überwacht die Leserate. Nicht belegt: Zielhardware unter echtem Speicherdruck mit knappem Arbeitsspeicher, Windows."
   },
   {
    "dod": 7,
@@ -149,7 +155,8 @@
    ],
    "runs": [
     48260684806,
-    48275816081
+    48275816081,
+    48280020274
    ],
    "gap": "Echtlauf mit echtem Modell bestanden (Lauf 48275816081, Gemma E2B über den Produktstartweg in der begrenzten Gruppe): Absturz (SIGKILL) erkannt, neu gestartet, der neue Prozess sofort in derselben Gruppe, NORMAL, Frage beantwortet; hängender Prozess (SIGSTOP) nach drei verfehlten Prüfungen kontrolliert gestoppt, neu gestartet, NORMAL. Offen: Windows ohne jeden Schutz, Speicherdruck am echten Modell nicht eingespritzt, Anbindung des Startwegs an den Wirt (Partneranwendung), kein Lauf mit Professional (E4B).",
    "next": "Speicherdruck am echten Modell einspritzen (Gruppe unter der Spitze), Professional-Lauf, Windows, Anbindung an den Wirt"
