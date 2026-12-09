@@ -203,3 +203,21 @@ def test_router_training_data_is_valid_disjoint_between_splits_and_free_of_accep
     assert kid == "vyvyowner/vyvy-router-v1" and meta["enable_gpu"] is True and meta["is_private"] is True and "token" not in script.lower() and "KAGGLE" not in script
     with pytest.raises(ValueError):
         d.write(Path("/tmp/x"), "o", "r/r", "zz", "a/b", "b" * 40, "n")
+
+
+def test_human_latency_classifies_turns_and_flags_a_missed_budget(tmp_path):
+    from tools.benchmark import human_latency as hl
+
+    def turn(tool, status, total, ttft=None, tokens=0, gen_s=0.0):
+        return {"tool": tool, "status": status, "telemetry": {"total_s": total, "ttft_s": ttft, "generation": {"tokens": tokens, "seconds": gen_s}}}
+
+    runs = {"A-000": [{"turns": [turn("calendar_day", "answered", 0.4), turn("calendar_day", "answered", 0.6), turn("mail_summary", "answered", 6.0, 1.0, 60, 4.0), turn(None, "refused", 0.3)]}]}
+    (tmp_path / "cases-x.json").write_text(json.dumps(runs), encoding="utf-8")
+    rows = {r["class"]: r for r in hl.evaluate(hl.collect(tmp_path))}
+    assert rows["lookup"]["turns"] == 2 and rows["writing"]["turns"] == 1 and rows["refusal_or_question"]["turns"] == 1
+    assert rows["writing"]["stream_median"] == 15.0 and not any(r["violations"] for r in rows.values())
+    slow = {"A-000": [{"turns": [turn("calendar_day", "answered", 2.5)] * 3 + [turn("mail_draft", "answered", 9.0, 3.0, 40, 8.0)]}]}
+    (tmp_path / "cases-x.json").write_text(json.dumps(slow), encoding="utf-8")
+    rows = {r["class"]: r for r in hl.evaluate(hl.collect(tmp_path))}
+    assert any("total_p50" in v for v in rows["lookup"]["violations"]) and any("ttft_p50" in v for v in rows["writing"]["violations"]) and any("Stream" in v for v in rows["writing"]["violations"])
+    assert hl.main([str(tmp_path)]) == 1
