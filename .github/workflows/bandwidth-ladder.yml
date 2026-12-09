@@ -54,6 +54,7 @@ jobs:
             fi
           } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
       - name: STREAM (official source), one core and all cores
+        continue-on-error: true
         run: |
           set -uo pipefail
           curl -fsSL -o stream.c https://www.cs.virginia.edu/stream/FTP/Code/stream.c
