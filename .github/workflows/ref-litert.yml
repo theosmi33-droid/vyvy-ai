@@ -43,7 +43,7 @@ jobs:
       - name: Full command line help (run, benchmark)
         run: |
           set -uo pipefail
-          { echo "=== run"; litert-lm run --help; echo "=== benchmark"; litert-lm benchmark --help; } > litert-help-full.txt 2>&1 || true
+          { echo "=== run"; litert-lm run --help; echo "=== benchmark"; litert-lm benchmark --help; echo "=== serve"; litert-lm serve --help; } > litert-help-full.txt 2>&1 || true
           sed -n 1,200p litert-help-full.txt | tee -a "$GITHUB_STEP_SUMMARY"
       - name: CPU run (best effort, the message is the result)
         continue-on-error: true
