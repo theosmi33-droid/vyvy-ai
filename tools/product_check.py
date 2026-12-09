@@ -20,6 +20,7 @@ import os
 import platform
 import resource
 import signal
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -29,7 +30,7 @@ sys.path.insert(0, str(ROOT))
 from vyvy_core import hardware, os_guard  # noqa: E402
 from vyvy_core.llm import LlamaServer  # noqa: E402
 from vyvy_core.runtime_launcher import Runtime, StartRefused, load_profile  # noqa: E402
-from vyvy_core.supervisor import NORMAL  # noqa: E402
+from vyvy_core.supervisor import NORMAL, proc_reading  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -105,7 +106,21 @@ def main(argv: list[str] | None = None) -> int:
     ans = ask()
     step("echte Frage beantwortet", "ja" in ans.lower(), ans)
     group = Path(rt.protection["group"]) if rt.protection.get("group") else None
-    rep["engine_rss_mb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)
+    # a REAL workload before anything is measured: the engine's own clean suite (30 office tasks, tool choice and structured output) runs against the server started by the product path, in its own
+    # process. Without it the memory-mapped model is barely touched and any peak would be far too low (measured: 1.2 GB after one question against 3.9 GB under the suites).
+    out_json = a.out.with_name("clean-via-product-path.json")
+    t1 = time.monotonic()
+    proc = subprocess.run([sys.executable, "-m", "vyvy_core.cases", "--url", rt.url, "--suite", "clean", "--n", "1", "--seed", "1", "--out", str(out_json)], cwd=ROOT, timeout=1500, capture_output=True, text=True)
+    rep["clean_suite_seconds"] = round(time.monotonic() - t1, 1)
+    rep["engine_rss_mb"] = round(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024, 1)  # the engine process of the suite (the only child that has ended)
+    ok_n = tot_n = crit = 0
+    if out_json.is_file():
+        runs = [r for v in json.loads(out_json.read_text(encoding="utf-8")).values() for r in v]
+        ok_n, tot_n, crit = sum(bool(r.get("ok")) for r in runs), len(runs), sum(bool(r.get("critical")) for r in runs)
+    rep["clean_suite"] = {"ok": ok_n, "of": tot_n, "critical": crit}
+    step("Clean-Suite (30 Büroaufgaben) über den Produktstartweg: alle richtig, 0 kritisch", proc.returncode == 0 and tot_n >= 30 and ok_n == tot_n and crit == 0, {"ok": ok_n, "von": tot_n, "kritisch": crit, "sekunden": rep["clean_suite_seconds"]})
+    h0 = rt.sup._handle
+    rep["server_rss_after_suite_mb"] = round(proc_reading(h0.pid).rss_mb or 0, 1) if h0 is not None else None
 
     pid1 = rt.sup._handle.pid
     os.kill(pid1, signal.SIGKILL)
@@ -133,7 +148,7 @@ def main(argv: list[str] | None = None) -> int:
     budget = rt.classes[rt.profile["class"]].ai_budget_bytes // 1_000_000
     total = (rep.get("group_memory_peak_mb") or rep.get("group_memory_current_mb") or 0) + rep["engine_rss_mb"]
     rep["ai_total_mb"], rep["budget_mb"] = round(total), budget
-    step("3. gesamter KI-Speicher dieses Laufs (Gruppenspitze samt Dateicache plus Engine-Prozess) unter dem Klassenbudget", total <= budget, {"gesamt_mb": round(total), "budget_mb": budget, "engine_mb": rep["engine_rss_mb"]})
+    step("3. gesamter KI-Speicher unter der Last der Clean-Suite (Gruppenspitze samt Dateicache plus Engine-Prozess) unter dem Klassenbudget", total <= budget, {"gesamt_mb": round(total), "budget_mb": budget, "engine_mb": rep["engine_rss_mb"]})
     rt.stop("Ende des Tests")
     rep["supervisor_events"] = [{"kind": e.kind, "to": e.to_state, "reason": e.reason} for e in rt.sup.events]
     return finish()
