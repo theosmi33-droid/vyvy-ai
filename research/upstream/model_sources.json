@@ -27,5 +27,27 @@
   "professional_file_gb": 6.5,
   "per_org": 40,
   "min_days_between_runs": 0.4
- }
+ },
+ "european_orgs": [
+  "swiss-ai",
+  "utter-project",
+  "openGPT-X",
+  "BSC-LT",
+  "occiglot",
+  "DiscoResearch",
+  "Aleph-Alpha"
+ ],
+ "european_hints": [
+  "apertus",
+  "ministral",
+  "mistral",
+  "teuken",
+  "eurollm",
+  "salamandra",
+  "pharia",
+  "occiglot",
+  "leo-",
+  "disco"
+ ],
+ "european_note": "Beobachtung des Vorfilters für europäische und DACH-orientierte Veröffentlichungen (Owner-Entscheid 09.12.2026): Schweizer KI-Initiative (Apertus), Mistral (Ministral), OpenGPT-X, EuroLLM, Barcelona Supercomputing Center, Occiglot, DiscoResearch, Aleph Alpha. Diese Organisationen werden auch ohne GGUF-Datei geführt (Originalgewichte als Safetensors sind für die eigene Quantisierung der Ausgangspunkt); die Größe ist dann aus der Parameterzahl geschätzt und ausdrücklich nicht gemessen. Die Liste ist eine Beobachtung, keine Vorauswahl eines Herstellers: dieselben Tore gelten für alle, keine dauerhafte Herstellerbindung."
 }

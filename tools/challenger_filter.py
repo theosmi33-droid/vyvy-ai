@@ -56,6 +56,9 @@ def gates(entry: dict, champion_score: float | None, signal: dict | None, arch_k
         g["dach"] = gate("offen", "Karte nennt Deutsch, kein unabhängiges Signal")
     else:
         g["dach"] = gate("offen", "kein Signal und keine Angabe zu Deutsch")
+    if entry.get("european") or entry.get("languages") is not None:
+        doc = entry.get("license_class") == "permitted" and bool(entry.get("languages"))
+        g["eu_dokumentation"] = gate("ja" if doc else "offen", ("Lizenz erlaubt und Sprachangabe der Karte vorhanden" if doc else "Lizenz oder Sprachangabe fehlt") + "; Zusammenfassung der Trainingsdaten und Urheberrechtsstrategie des Anbieters (Art. 53 KI-VO) sind nicht automatisch prüfbar: Fachprüfung vor jeder Verwendung")
     g["pinnable"] = gate("ja", "Revision der Plattform")
     return g
 
@@ -86,7 +89,7 @@ def run(watch: dict, signals: dict, registry: dict, packs: dict, arch_names: set
         base = re.sub(r"(?i)[-_]?gguf$", "", e["repo"])
         sig = lookup(signals, base)
         g = gates(e, champion, sig, (e.get("architecture") in arch_names) if e.get("architecture") else None, original_of(e))
-        out.append({"repo": e["repo"], "gates": g, "verdict": verdict(g, sig, champion), "euroeval": sig and {"score": sig["score"], "type": sig["type"], "rank": sig["rank"]}})
+        out.append({"repo": e["repo"], "european": bool(e.get("european")), "gates": g, "verdict": verdict(g, sig, champion), "euroeval": sig and {"score": sig["score"], "type": sig["type"], "rank": sig["rank"]}})
     return sorted(out, key=lambda r: ({"kurzer Test": 0, "beobachten": 1, "archivieren": 2}[r["verdict"]], (r["euroeval"] or {"score": 99})["score"]))
 
 
@@ -109,11 +112,11 @@ def signal_candidates(signals: dict, known_ids: set[str], champion: float | None
 
 def markdown(rows: list[dict], champion: float | None, signals: dict, extra: list[dict] | None = None) -> str:
     lines = ["# Herausforderer: automatischer Vorfilter", "", f"Quelle der unabhängigen Signale: {signals['benchmark']} ({signals['kind']}, abgerufen am {signals['fetched_on']}). Stärkster Champion in der deutschen Bewertung: {champion}. Grenzen: " + "; ".join(signals["limits"]) + ".", "",
-             "Das Ergebnis empfiehlt nur den kurzen Vergleich (`tools/champion_challenger.py`); eine Produktentscheidung entsteht daraus nie.", "", "| Repository | Urteil | EuroEval deutsch | Lizenz | Laufzeit | Speicher | Original | Deutsch |", "|---|---|---|---|---|---|---|---|"]
+             "Das Ergebnis empfiehlt nur den kurzen Vergleich (`tools/champion_challenger.py`); eine Produktentscheidung entsteht daraus nie.", "", "| Repository | Urteil | Europa | EuroEval deutsch | Lizenz | Laufzeit | Speicher | Original | Deutsch |", "|---|---|---|---|---|---|---|---|---|"]
     for r in rows[:60]:
         g = r["gates"]
         e = r["euroeval"]
-        lines.append(f"| {r['repo']} | **{r['verdict']}** | {e['score'] if e else '-'} | {g['licence']['status']} | {g['runtime']['status']} | {g['memory']['status']} | {g['modifiable']['status']} | {g['dach']['status']} |")
+        lines.append(f"| {r['repo']} | **{r['verdict']}** | {'ja' if r.get('european') else '-'} | {e['score'] if e else '-'} | {g['licence']['status']} | {g['runtime']['status']} | {g['memory']['status']} | {g['modifiable']['status']} | {g['dach']['status']} |")
     if extra is not None:
         lines += ["", "## Modelle, die ein unabhängiger Maßstab nahe am Champion sieht (zweiter Weg, unabhängig von der Beobachtungsliste)", "", "| Modell | EuroEval deutsch | Rang | Parameter Mrd. | Hinweis |", "|---|---|---|---|---|"]
         lines += [f"| {x['model']} | {x['score']}{' (besser als der Champion)' if x['better_than_champion'] else ''} | {x['rank']} | {x['params_b']} | {x['note']} |" for x in extra]

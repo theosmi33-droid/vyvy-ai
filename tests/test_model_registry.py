@@ -15,6 +15,11 @@ REG = mr.load()
 PACKS = model_pack.load()
 
 
+# The promotion tests need a class with a candidate and a challenger; the live roles move with every decision, so they run on this fixed copy.
+TWO = copy.deepcopy(REG)
+TWO["classes"]["professional-8gb"]["candidate"] = {"pack": "gemma-4-e2b-qat", "profile": "professional-8gb"}
+TWO["classes"]["professional-8gb"]["challenger"] = [{"pack": "gemma-4-e4b-qat", "profile": "professional-8gb"}]
+
 def test_the_registry_of_the_repository_is_valid_and_has_no_stable_entry_before_the_acceptance():
     assert mr.validate(REG, PACKS) == []
     for cls in REG["classes"]:
@@ -24,25 +29,25 @@ def test_the_registry_of_the_repository_is_valid_and_has_no_stable_entry_before_
 
 def test_a_stable_entry_needs_an_independent_acceptance_and_the_old_stable_becomes_the_fallback():
     with pytest.raises(ValueError, match="unabhängigen Abnahme"):
-        mr.promote(REG, "professional-8gb", "candidate", "stable")
-    r1 = mr.promote(REG, "professional-8gb", "candidate", "stable", acceptance="ABN-001", evidence="Bericht des Auditors")
+        mr.promote(TWO, "professional-8gb", "candidate", "stable")
+    r1 = mr.promote(TWO, "professional-8gb", "candidate", "stable", acceptance="ABN-001", evidence="Bericht des Auditors")
     roles = r1["classes"]["professional-8gb"]
     assert roles["stable"]["pack"] == "gemma-4-e2b-qat" and roles["stable"]["acceptance"] == "ABN-001" and roles["candidate"] is None
-    assert any(a["pack"] == "qwen3.5-4b" and "Rückfall ersetzt" in a["reason"] for a in roles["archived"]) and r1["version"] == REG["version"] + 1 and r1["history"][-1]["acceptance"] == "ABN-001"
-    assert REG["classes"]["professional-8gb"]["stable"] is None  # the original is untouched
+    assert any(a["pack"] == "qwen3.5-4b" and "Rückfall ersetzt" in a["reason"] for a in roles["archived"]) and r1["version"] == TWO["version"] + 1 and r1["history"][-1]["acceptance"] == "ABN-001"
+    assert TWO["classes"]["professional-8gb"]["stable"] is None  # the original is untouched
     r2 = mr.promote(r1, "professional-8gb", "challenger", "stable", acceptance="ABN-002")
     r2roles = r2["classes"]["professional-8gb"]
     assert r2roles["stable"]["pack"] == "gemma-4-e4b-qat" and r2roles["fallback"]["pack"] == "gemma-4-e2b-qat" and r2roles["fallback"]["acceptance"] == "ABN-001" and r2roles["challenger"] == []
 
 
 def test_rollback_restores_the_accepted_fallback_and_refuses_an_unaccepted_one():
-    r2 = mr.promote(mr.promote(REG, "professional-8gb", "candidate", "stable", acceptance="ABN-001"), "professional-8gb", "challenger", "stable", acceptance="ABN-002")
+    r2 = mr.promote(mr.promote(TWO, "professional-8gb", "candidate", "stable", acceptance="ABN-001"), "professional-8gb", "challenger", "stable", acceptance="ABN-002")
     back = mr.rollback(r2, "professional-8gb", reason="Qualitätswächter im Betrieb")
     roles = back["classes"]["professional-8gb"]
     assert roles["stable"]["pack"] == "gemma-4-e2b-qat" and roles["stable"]["acceptance"] == "ABN-001" and roles["fallback"] is None and any("zurückgenommen" in a["reason"] for a in roles["archived"])
     with pytest.raises(ValueError, match="kein STABLE"):
-        mr.rollback(REG, "edge-4gb", reason="x")
-    first = mr.promote(REG, "professional-8gb", "candidate", "stable", acceptance="ABN-001")
+        mr.rollback(TWO, "edge-4gb", reason="x")
+    first = mr.promote(TWO, "professional-8gb", "candidate", "stable", acceptance="ABN-001")
     with pytest.raises(ValueError, match="keine eigene Abnahme"):
         mr.rollback(first, "professional-8gb", reason="x")  # the reference was never accepted on its own
 

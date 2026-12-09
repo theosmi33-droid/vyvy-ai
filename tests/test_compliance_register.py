@@ -1,0 +1,39 @@
+"""The compliance register names evidence that exists, says what is missing, and never sets the legal review itself."""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import compliance_check as cc  # noqa: E402
+
+REG = json.loads((ROOT / "core" / "compliance_register.json").read_text(encoding="utf-8"))
+
+
+def test_every_requirement_of_the_register_has_evidence_that_exists_and_says_what_is_missing():
+    assert cc.check(REG) == []
+    assert len(REG["requirements"]) >= 20 and {q["area"] for q in REG["requirements"]} >= {"Datensouveränität", "KI-Verordnung", "Lizenzen", "Urheberrecht", "DACH", "Souveränität"}
+    assert all(q["legal_review"] == "offen" for q in REG["requirements"])  # only the owner or qualified staff may confirm, never this tool or a session
+
+
+def test_a_broken_entry_is_found():
+    import copy
+
+    r = copy.deepcopy(REG)
+    r["requirements"][0]["evidence"] = [{"file": "vyvy_core/does_not_exist.py", "contains": "x"}]
+    r["requirements"][1]["evidence"] = [{"file": "vyvy_core/guard.py", "contains": "this text is not in the file"}]
+    r["requirements"][2]["status"] = "teilweise"
+    r["requirements"][2].pop("gap", None)
+    r["requirements"][3]["legal_review"] = "bestätigt"
+    msgs = " ".join(cc.check(r))
+    assert "fehlt" in msgs and "enthält" in msgs and "braucht die Angabe" in msgs and "confirmed_by" in msgs
+
+
+def test_only_the_named_modules_may_open_a_network_connection():
+    """Data sovereignty (DS-02): outgoing network traffic exists only in the module that talks to the local model server and its timing wrapper; the controlled web search goes through an exchangeable adapter that the host provides."""
+    network = re.compile(r"^\s*(?:import|from)\s+(?:urllib\.request|urllib3|requests|socket|http\.client|httpx|aiohttp|ftplib|smtplib)\b", re.M)
+    found = sorted(p.stem for p in (ROOT / "vyvy_core").glob("*.py") if network.search(p.read_text(encoding="utf-8")))
+    assert found == ["llm", "timed_llm"], found  # the web search talks to an exchangeable adapter and opens no connection itself
+    assert "127.0.0.1" in (ROOT / "vyvy_core" / "llm.py").read_text(encoding="utf-8")  # the model server is the local one

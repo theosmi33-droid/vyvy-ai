@@ -58,3 +58,12 @@ def test_without_any_signal_a_model_is_only_watched_unless_the_card_names_german
     assert cf.verdict(g2, None, 2.31) == "kurzer Test"
     own = cf.gates(entry(), 2.31, None, True, {"safetensors": True, "custom": True})  # custom model code: the original is modifiable only in part
     assert own["modifiable"]["status"] == "offen"
+
+
+def test_a_european_entry_gets_a_documentation_gate_that_is_open_for_what_only_a_person_can_check_and_never_fails():
+    e = {"repo": "eu-org/x", "license": "apache-2.0", "license_class": "permitted", "architecture": None, "edge": True, "professional": True, "smallest_file_gb": 4.5, "european": True, "languages": ["de", "en"], "german_card": True}
+    g = cf.gates(e, 2.31, None, None, None)
+    assert g["eu_dokumentation"]["status"] == "ja" and "Art. 53" in g["eu_dokumentation"]["why"] and "Fachprüfung" in g["eu_dokumentation"]["why"]
+    g2 = cf.gates({**e, "languages": [], "license_class": "conditional"}, 2.31, None, None, None)
+    assert g2["eu_dokumentation"]["status"] == "offen" and cf.verdict(g2, None, 2.31) != "archivieren"
+    assert "eu_dokumentation" not in cf.gates({k: v for k, v in e.items() if k not in ("european", "languages")}, 2.31, None, None, None)

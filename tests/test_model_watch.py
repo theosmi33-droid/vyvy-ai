@@ -47,3 +47,20 @@ def test_the_scan_marks_known_new_and_excluded_and_the_shortlist_keeps_only_what
 def test_a_vision_projector_a_draft_head_or_a_shard_is_not_the_model_file():
     tree = [{"path": "mmproj-F16.gguf", "size": 600_000_000}, {"path": "m-draft.gguf", "size": 200_000_000}, {"path": "m-Q4_K_M-00001-of-00004.gguf", "size": 5_000_000_000}, {"path": "m-Q4_K_M.gguf", "size": 20_000_000_000}]
     assert mw.sizes_gb(tree) == {"m-Q4_K_M.gguf": 20.0} and mw.fits(mw.sizes_gb(tree), LIMITS)["professional"] is False
+
+
+def fake_eu(url):
+    if "/models?author=eu-org" in url:
+        return [{"id": "eu-org/Apertus-Test-8B", "tags": ["safetensors"], "lastModified": "2026-12-05", "downloads": 3}]
+    if url.endswith("/models/eu-org/Apertus-Test-8B"):
+        return {"cardData": {"license": "apache-2.0", "language": ["de", "fr", "en"]}, "safetensors": {"total": 8_000_000_000}, "config": {"model_type": "apertus"}}
+    return None
+
+
+def test_european_organisations_are_followed_without_a_gguf_file_and_the_size_is_an_estimate_that_says_so():
+    sources = {"orgs": [], "european_orgs": ["eu-org"], "european_hints": ["apertus"], "limits": LIMITS}
+    out = mw.scan(sources, set(), {}, fetch=fake_eu)
+    e = out["eu-org/Apertus-Test-8B"]
+    assert e["european"] is True and e["source_format"] == "safetensors" and e["german_card"] is True and e["languages"] == ["de", "fr", "en"] and e["config_model_type"] == "apertus"
+    assert e["smallest_file_gb"] == 4.5 and list(e["files_gb"]) == ["geschätzt (4,5 Bit je Gewicht)"]  # 8 Mrd. x 0,5625 GB: an estimate, labelled as such
+    assert mw.scan({"orgs": ["eu-org"], "limits": LIMITS}, set(), {}, fetch=fake_eu) == {}  # an ordinary organisation without a GGUF file stays out, as before

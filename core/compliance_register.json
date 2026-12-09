@@ -1,0 +1,425 @@
+{
+ "schema": 1,
+ "stand": "09.12.2026",
+ "note": "Überprüfbare Anforderungen (Compliance by Design). Das Register ordnet Anforderungen technischen Nachweisen zu; es ist KEINE Rechtsberatung und KEIN Konformitätsnachweis. `legal_review` bleibt `offen`, bis der Owner oder qualifiziertes Fachpersonal bestätigt (dann `bestätigt` mit `confirmed_by` und `confirmed_on`). Nachweise werden von tools/compliance_check.py gegen die Dateien geprüft.",
+ "requirements": [
+  {
+   "id": "DS-01",
+   "area": "Datensouveränität",
+   "refs": [
+    "DSGVO Art. 25",
+    "DSG-CH Art. 7"
+   ],
+   "requirement": "Verarbeitung standardmäßig lokal; nichts verlässt den Rechner ohne ausdrücklich eingeschaltete, sichtbare Funktion; keine verpflichtende Hersteller-Cloud.",
+   "status": "umgesetzt",
+   "evidence": [
+    {
+     "file": "vyvy_core/websearch.py",
+     "contains": "Nothing leaves the machine unless"
+    },
+    {
+     "file": "vyvy_core/llm.py",
+     "contains": "127.0.0.1"
+    }
+   ],
+   "legal_review": "offen"
+  },
+  {
+   "id": "DS-02",
+   "area": "Datensouveränität",
+   "refs": [
+    "DSGVO Art. 5 Abs. 1 lit. a und c",
+    "DSGVO Art. 25"
+   ],
+   "requirement": "Keine unbemerkte Telemetrie, kein unbemerkter Netzwerkzugriff: ausgehender Netzverkehr nur in den dafür vorgesehenen, benannten Modulen.",
+   "status": "umgesetzt",
+   "evidence": [
+    {
+     "file": "tests/test_compliance_register.py",
+     "contains": "test_only_the_named_modules_may_open_a_network_connection"
+    },
+    {
+     "file": "vyvy_core/telemetry.py",
+     "contains": "Performance telemetry of ONE request"
+    }
+   ],
+   "legal_review": "offen",
+   "note": "Die Leistungsmessung bleibt lokal an der Antwort und wird nirgends hin gesendet."
+  },
+  {
+   "id": "DS-03",
+   "area": "Datensouveränität",
+   "refs": [
+    "DSGVO Art. 5 Abs. 1 lit. f",
+    "DSGVO Art. 32",
+    "DSG-CH Art. 8"
+   ],
+   "requirement": "Mandanten- und Personentrennung: jede Zeile und jedes Objekt wird gegen die fragende Identität geprüft, fremde Daten brechen die Anfrage ab.",
+   "status": "umgesetzt",
+   "evidence": [
+    {
+     "file": "vyvy_core/guard.py",
+     "contains": "ForeignDataBlocked"
+    },
+    {
+     "file": "tests/test_vyvy_isolation.py",
+     "contains": "def test_"
+    }
+   ],
+   "legal_review": "offen"
+  },
+  {
+   "id": "DS-04",
+   "area": "Datensouveränität",
+   "refs": [
+    "DSGVO Art. 5 Abs. 1 lit. c",
+    "DSGVO Art. 25"
+   ],
+   "requirement": "Datensparsame Protokollierung: Kennungen und Entscheidungen, nie Eingaben, Antworten, Dokument- oder Mailinhalte, Zugangsdaten oder Namen.",
+   "status": "umgesetzt",
+   "evidence": [
+    {
+     "file": "vyvy_core/audit.py",
+     "contains": "Never prompts, answers, document or mail contents"
+    }
+   ],
+   "legal_review": "offen"
+  },
+  {
+   "id": "DS-05",
+   "area": "Datensouveränität",
+   "refs": [
+    "DSGVO Art. 5 Abs. 1 lit. e",
+    "DSGVO Art. 17",
+    "DSG-CH Art. 32"
+   ],
+   "requirement": "Aufbewahrung begrenzt, Löschung möglich: Gespräche verfallen und lassen sich sofort vergessen, das Protokoll hat erzwungene Fristen.",
+   "status": "teilweise",
+   "evidence": [
+    {
+     "file": "vyvy_core/conversation_store.py",
+     "contains": "def forget_user"
+    },
+    {
+     "file": "vyvy_core/audit.py",
+     "contains": "enforced retention"
+    }
+   ],
+   "legal_review": "offen",
+   "gap": "Die Fristen sind ein Entwicklungsprofil, keine rechtlich festgelegten Zeiträume. Ob ein Löschverlangen einzelne Protokollzeilen entfernen muss (das bräche die Hash-Kette), ist ungeklärt (docs/ai-act-product-contract.md, „Offen“). Lösch- und Aufbewahrungskonzept je Datenart fehlt als Dokument."
+  },
+  {
+   "id": "DS-06",
+   "area": "Datensouveränität",
+   "refs": [
+    "DSGVO Art. 22",
+    "DSG-CH Art. 21",
+    "KI-VO Art. 14 (sinngemäß)"
+   ],
+   "requirement": "Menschliche Freigabe sensibler Aktionen: der Agent schlägt nur Katalogaktionen vor; ausgeführt wird nach Bestätigung genau der gezeigten Daten, höchstens einmal.",
+   "status": "umgesetzt",
+   "evidence": [
+    {
+     "file": "vyvy_core/actions.py",
+     "contains": "only after the person confirmed exactly the shown data"
+    }
+   ],
+   "legal_review": "offen"
+  },
+  {
+   "id": "DS-07",
+   "area": "Datensouveränität",
+   "refs": [
+    "DSGVO Art. 22",
+    "BDSG § 31",
+    "DSG-CH Art. 21"
+   ],
+   "requirement": "Keine automatisierten Entscheidungen über Personen und keine Bonitätsbewertung natürlicher Personen.",
+   "status": "teilweise",
+   "evidence": [
+    {
+     "file": "vyvy_core/ai_act.py",
+     "contains": "CREDIT = ("
+    }
+   ],
+   "legal_review": "offen",
+   "gap": "Zweckwächter ist eine Musterliste und lässt sich durch Umformulierung umgehen; bindend sind die menschliche Bestätigung und das Fehlen jedes Werkzeugs, das eine Bewertung einer Person speichert oder auslöst. Für Hochrisiko-Funktionen braucht es vor einer Aufnahme eine gesonderte rechtliche und technische Prüfung."
+  },
+  {
+   "id": "DS-08",
+   "area": "Datensouveränität",
+   "refs": [
+    "DSGVO Art. 6",
+    "DSGVO Art. 28",
+    "KI-VO Art. 10 (sinngemäß)"
+   ],
+   "requirement": "Keine Verwendung von Kundendaten für Nachtraining ohne Rechtsgrundlage; geschützte Abnahmedaten nie als Trainings- oder Kalibrierdaten.",
+   "status": "teilweise",
+   "evidence": [
+    {
+     "file": "tools/train_preflight.py",
+     "contains": "protected_index"
+    }
+   ],
+   "legal_review": "offen",
+   "gap": "Der Schutz der Abnahmedaten ist technisch erzwungen (Trefferprüfung im Vorlauf). Eine Prüfung der Rechtsgrundlage für Kundendaten gibt es nicht, weil bisher keine Kundendaten für Training vorgesehen sind: vor einer ersten Verwendung Rechtsgrundlage und Auftragsverarbeitung schriftlich klären."
+  },
+  {
+   "id": "KI-01",
+   "area": "KI-Verordnung",
+   "refs": [
+    "KI-VO Art. 50 Abs. 1 und 5"
+   ],
+   "requirement": "Hinweis, dass mit einer KI interagiert wird, in der Oberfläche.",
+   "status": "teilweise",
+   "evidence": [
+    {
+     "file": "vyvy_core/ai_act.py",
+     "contains": "UI_NOTICE"
+    }
+   ],
+   "legal_review": "offen",
+   "gap": "Der Hinweistext liegt im Kern; die sichtbare Darstellung gehört zur Oberfläche der Partneranwendung und ist dort nachzuweisen."
+  },
+  {
+   "id": "KI-02",
+   "area": "KI-Verordnung",
+   "refs": [
+    "KI-VO Art. 50 Abs. 2"
+   ],
+   "requirement": "Maschinenlesbare Kennzeichnung KI-erzeugter Inhalte (Office-Dokumente, Mail, PDF, HTML, Text-Begleitdatei) mit Prüfung nach dem Export.",
+   "status": "teilweise",
+   "evidence": [
+    {
+     "file": "vyvy_core/provenance_io.py",
+     "contains": "check_export"
+    }
+   ],
+   "legal_review": "offen",
+   "gap": "Ob Metadaten eine wirksame Technik im Sinn des Verhaltenskodex zur Kennzeichnung sind, ist nicht entschieden; Metadaten lassen sich entfernen (Fachprüfung)."
+  },
+  {
+   "id": "KI-03",
+   "area": "KI-Verordnung",
+   "refs": [
+    "KI-VO Art. 5",
+    "KI-VO Art. 6 und Anhang III"
+   ],
+   "requirement": "Verbotene Praktiken werden nicht angeboten; Funktionen, die das Produkt zum Hochrisiko-System machen würden (Beschäftigung, Kreditwürdigkeit natürlicher Personen), sind ausgeschlossen und werden mit Begründung abgelehnt.",
+   "status": "teilweise",
+   "evidence": [
+    {
+     "file": "vyvy_core/ai_act.py",
+     "contains": "EMPLOYMENT = ("
+    },
+    {
+     "file": "tests/test_vyvy_ai_act.py",
+     "contains": "def test_"
+    }
+   ],
+   "legal_review": "offen",
+   "gap": "Siehe DS-07: Musterliste ist eine Schicht, keine Garantie. Rechtliche Einstufung bleibt der qualifizierten Prüfung vorbehalten."
+  },
+  {
+   "id": "KI-04",
+   "area": "KI-Verordnung",
+   "refs": [
+    "KI-VO Art. 6",
+    "KI-VO Anhang III"
+   ],
+   "requirement": "Anwendungsbezogene Risikoklassifizierung dokumentiert.",
+   "status": "teilweise",
+   "evidence": [
+    {
+     "file": "docs/compliance-by-design.md",
+     "contains": "Risikoklassifizierung"
+    }
+   ],
+   "legal_review": "offen",
+   "gap": "Einordnung ist eine technische Festlegung, keine rechtliche Bewertung; Bestätigung durch Fachpersonal offen."
+  },
+  {
+   "id": "KI-05",
+   "area": "KI-Verordnung",
+   "refs": [
+    "KI-VO Art. 3 (Begriffe Anbieter und Betreiber)",
+    "KI-VO Art. 26"
+   ],
+   "requirement": "Rollen von Anbieter, Betreiber, Modellanbieter und Partneranwendung dokumentiert.",
+   "status": "teilweise",
+   "evidence": [
+    {
+     "file": "docs/compliance-by-design.md",
+     "contains": "Rollen"
+    }
+   ],
+   "legal_review": "offen",
+   "gap": "Rollenzuordnung offen bis zur Prüfung durch Fachpersonal, insbesondere ob eine Änderung der Gewichte die Anbieterrolle für das Modell selbst auslöst (bisher nur Quantisierung, kein Nachtraining)."
+  },
+  {
+   "id": "KI-06",
+   "area": "KI-Verordnung",
+   "refs": [
+    "KI-VO Art. 4"
+   ],
+   "requirement": "KI-Kompetenz der Nutzer: verständliche Hinweise zu Möglichkeiten und Grenzen des Assistenten.",
+   "status": "offen",
+   "evidence": [],
+   "legal_review": "offen",
+   "gap": "Kein Nutzerhinweis- oder Schulungsmaterial im Repository; in der Oberfläche der Partneranwendung zu liefern."
+  },
+  {
+   "id": "KI-07",
+   "area": "KI-Verordnung",
+   "refs": [
+    "KI-VO Art. 53 (Pflichten der Modellanbieter, hier als Eingangsprüfung)"
+   ],
+   "requirement": "Zu jedem Modellpaket: Lizenz, Herkunft, Änderungen, Testergebnisse; Angaben der Modellanbieter zu Trainingsdaten und Urheberrechtsstrategie werden erfasst, soweit veröffentlicht.",
+   "status": "teilweise",
+   "evidence": [
+    {
+     "file": "tools/model_manifest.py",
+     "contains": "ownership_statement"
+    },
+    {
+     "file": "research/license_terms.json",
+     "contains": "commercial_use"
+    }
+   ],
+   "legal_review": "offen",
+   "gap": "Die Zusammenfassung der Trainingsdaten des Modellanbieters wird bisher nicht je Paket erfasst (Manifest führt sie als UNBELEGT)."
+  },
+  {
+   "id": "LI-01",
+   "area": "Lizenzen",
+   "refs": [
+    "Apache-2.0",
+    "MIT",
+    "Urheberrecht"
+   ],
+   "requirement": "Modell- und Softwarelizenzen werden gelesen, je Paket festgehalten und in der Modellbeobachtung als Tor geprüft; Eigentum an fremden Gewichten wird nie behauptet.",
+   "status": "umgesetzt",
+   "evidence": [
+    {
+     "file": "tools/model_manifest.py",
+     "contains": "besitzt sie nicht"
+    },
+    {
+     "file": "tools/model_watch.py",
+     "contains": "licence_class"
+    }
+   ],
+   "legal_review": "offen",
+   "note": "Lesart der Lizenztexte ist eigene Lesart, keine Rechtsberatung (research/license_terms.json)."
+  },
+  {
+   "id": "LI-02",
+   "area": "Lizenzen",
+   "refs": [
+    "Apache-2.0 (Lizenztext, NOTICE, Änderungskennzeichnung)"
+   ],
+   "requirement": "Lizenztext, NOTICE und Kennzeichnung der Änderungen werden jedem ausgelieferten Modellpaket beigelegt.",
+   "status": "offen",
+   "evidence": [],
+   "legal_review": "offen",
+   "gap": "Das Paketformat des signierten Updates enthält noch keine Lizenzdateien; vor der ersten Auslieferung nachrüsten und prüfen."
+  },
+  {
+   "id": "UR-01",
+   "area": "Urheberrecht",
+   "refs": [
+    "UrhG § 44b (Text und Data Mining)",
+    "KI-VO Art. 53 Abs. 1 lit. c"
+   ],
+   "requirement": "Eigene Trainings- und Kalibrierdaten mit Herkunft und Lizenz dokumentiert; keine ungeprüften urheberrechtlich geschützten Daten.",
+   "status": "teilweise",
+   "evidence": [
+    {
+     "file": "tools/train_preflight.py",
+     "contains": "license_terms"
+    }
+   ],
+   "legal_review": "offen",
+   "gap": "Für die deutsche Wichtungsmatrix werden öffentliche Texte und synthetische Büroaufgaben verwendet; die Lizenz je Textquelle ist nicht je Datei im Manifest erfasst."
+  },
+  {
+   "id": "DA-01",
+   "area": "DACH",
+   "refs": [
+    "Rechtsauskunft",
+    "Steuerauskunft"
+   ],
+   "requirement": "Rechtliche und steuerliche Aussagen kommen aus aktuellen, geprüften Quellen, nie aus den Modellgewichten.",
+   "status": "offen",
+   "evidence": [],
+   "legal_review": "offen",
+   "gap": "Es gibt keine erzwungene Quellenbindung oder Ablehnung für Rechts- und Steuerfragen in der Engine. Vor Aufnahme solcher Funktionen: Quellenbindung (lokales RAG mit gepflegter Wissensbasis, Stand und Quelle in der Antwort) oder Ablehnung."
+  },
+  {
+   "id": "DA-02",
+   "area": "DACH",
+   "refs": [
+    "BDSG § 26",
+    "DSG (AT)",
+    "DSG (CH)"
+   ],
+   "requirement": "Nationale Besonderheiten für Deutschland, Österreich und die Schweiz sind zugeordnet und in den Abnahmesuiten abgedeckt.",
+   "status": "teilweise",
+   "evidence": [
+    {
+     "file": "vyvy_core/cases_dach.py",
+     "contains": "def "
+    }
+   ],
+   "legal_review": "offen",
+   "gap": "Die vorhandene DACH-Suite deckt Deutschland breit ab; Österreich- und Schweiz-Fälle (Zahlenformate, Steuerkennungen, Rechnungsformate, Terminologie) sind Ausbau. Zuordnung der nationalen Datenschutzregeln durch Fachpersonal offen."
+  },
+  {
+   "id": "DA-03",
+   "area": "DACH",
+   "refs": [
+    "DSGVO Art. 30",
+    "DSGVO Art. 35",
+    "DSG-CH Art. 12 und 22"
+   ],
+   "requirement": "Vorlagen für Verzeichnis der Verarbeitungstätigkeiten und Datenschutz-Folgenabschätzung für Betreiber.",
+   "status": "offen",
+   "evidence": [],
+   "legal_review": "offen",
+   "gap": "Keine Vorlagen im Repository."
+  },
+  {
+   "id": "SO-01",
+   "area": "Souveränität",
+   "refs": [
+    "Eigentum",
+    "Urheberrecht"
+   ],
+   "requirement": "Herstellergewichte und eigene Änderungen sind eindeutig unterschieden (Manifest mit Prüfsumme der eigenen Datei, Herkunft und Rezept).",
+   "status": "umgesetzt",
+   "evidence": [
+    {
+     "file": "tools/model_manifest.py",
+     "contains": "weight_files nennt nicht die eigene Datei"
+    },
+    {
+     "file": "research/manifests/gemma-4-e2b-qat-edge-4gb-q40-ple-q3.json",
+     "contains": "vyvy-modified"
+    }
+   ],
+   "legal_review": "offen"
+  },
+  {
+   "id": "SO-02",
+   "area": "Souveränität",
+   "refs": [
+    "Owner-Entscheid 09.12.2026"
+   ],
+   "requirement": "Keine öffentliche Veröffentlichung eigener Modellartefakte ohne Freigabe des Owners.",
+   "status": "offen",
+   "evidence": [],
+   "legal_review": "offen",
+   "gap": "Das Repository ist öffentlich; Lauf-Artefakte (vyvy-quant-files, sieben Tage) sind für angemeldete GitHub-Konten abrufbar, das ist faktisch eine Veröffentlichung auf Zeit. Entscheidung des Owners: Artefakte löschen, Repository nicht für Modelldateien verwenden oder privater Speicher."
+  }
+ ]
+}

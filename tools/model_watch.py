@@ -63,11 +63,14 @@ def get_json(url: str):
 
 def scan(sources: dict, known_repos: set[str], seen: dict, fetch=get_json) -> dict:
     out = dict(seen)
-    for org in sources["orgs"]:
+    european = set(sources.get("european_orgs", []))
+    hints = tuple(h.lower() for h in sources.get("european_hints", []))
+    for org in [*sources["orgs"], *[o for o in sorted(european) if o not in sources["orgs"]]]:
         models = fetch(f"{HF}/models?author={urllib.parse.quote(org)}&sort=lastModified&direction=-1&limit={sources['limits']['per_org']}") or []
         for m in models if isinstance(models, list) else []:
             rid = m.get("id", "")
-            if not rid or "gguf" not in json.dumps(m.get("tags", [])).lower() and "gguf" not in rid.lower():
+            is_gguf = bool(rid) and ("gguf" in json.dumps(m.get("tags", [])).lower() or "gguf" in rid.lower())
+            if not rid or not (is_gguf or org in european):  # European organisations are also followed without a GGUF file: the original (safetensors) is the start of an own quantisation
                 continue
             if rid in out and out[rid].get("last_modified") == m.get("lastModified"):
                 continue
@@ -78,7 +81,14 @@ def scan(sources: dict, known_repos: set[str], seen: dict, fetch=get_json) -> di
             sz = sizes_gb(tree if isinstance(tree, list) else [])
             if g.get("total"):  # a file far smaller than even a 1-bit packing of the header's parameter count belongs to another part (projector, adapter, draft head)
                 sz = {k: v for k, v in sz.items() if v >= g["total"] / 1e9 * 0.1}
-            out[rid] = {"repo": rid, "org": org, "license": card.get("license"), "license_class": licence_class(card.get("license"), card.get("license_name")), "architecture": g.get("architecture"),
+            lang = card.get("language")
+            lang = [lang] if isinstance(lang, str) else [x for x in (lang or []) if isinstance(x, str)]
+            if not is_gguf:  # no file list to read the size from: estimated from the parameter count at about 4.5 bits per weight, said so and never taken for a measurement
+                total = ((info.get("safetensors") or {}).get("total")) or 0
+                sz = {"geschätzt (4,5 Bit je Gewicht)": round(total / 1e9 * 0.5625, 2)} if total else {}
+                g = {"total": total, "architecture": None}
+            out[rid] = {"repo": rid, "org": org, "european": org in european or any(h in rid.lower() for h in hints), "source_format": "gguf" if is_gguf else "safetensors", "languages": lang[:12], "german_card": "de" in [x.lower() for x in lang],
+                        "config_model_type": (info.get("config") or {}).get("model_type"), "license": card.get("license"), "license_class": licence_class(card.get("license"), card.get("license_name")), "architecture": g.get("architecture"),
                         "total_b": round(g["total"] / 1e9, 2) if g.get("total") else None, "active_b_hint_from_name": active_hint(rid.split("/")[-1]), "last_modified": m.get("lastModified"), "downloads": m.get("downloads"),
                         "files_gb": dict(sorted(sz.items(), key=lambda kv: kv[1])[:6]), **fits(sz, sources["limits"]), "status": "bekannt (Modellpaket)" if rid in known_repos else "neu"}
     return out
