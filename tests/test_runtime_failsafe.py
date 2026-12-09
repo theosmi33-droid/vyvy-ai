@@ -277,7 +277,9 @@ def test_with_consent_and_delegation_one_child_group_gets_exactly_the_four_value
     pr = os_guard.probe(root, proc, "Linux")
     assert pr.can_confine
     limits = os_guard.plan_limits(4000)
-    assert limits == {"memory.max": str(4000 * 1024 * 1024), "memory.high": str(int(4000 * 1024 * 1024 * 0.9)), "memory.swap.max": "0"}
+    assert limits == {"memory.max": "4000000000", "memory.high": "3600000000", "memory.swap.max": "0"}  # decimal: 4 GB = 4,000,000,000 bytes
+    tight = os_guard.plan_limits(4000, measured_peak_mb=3892)  # a profile at 97 % of its budget must not be throttled below its own measured peak
+    assert 3892 * 1_000_000 < int(tight["memory.high"]) <= int(0.995 * 4000 * 1_000_000) < int(tight["memory.max"])  # above the measured peak, below the hard limit
     out = os_guard.apply(pr, "vyvy-ai", limits, 4242, consent=True, root=root)
     g = Path(out["group"])
     assert out["applied"] and g.parent == own and (g / "memory.max").read_text() == limits["memory.max"] and (g / "memory.swap.max").read_text() == "0" and (g / "cgroup.procs").read_text() == "4242"
@@ -451,7 +453,7 @@ def test_with_consent_and_a_delegated_controller_the_model_is_put_into_a_confine
     out = rt.start()
     try:
         g = Path(out["group"])
-        assert out["applied"] and (g / "memory.max").read_text() == str(4000 * 1024 * 1024) and (g / "memory.swap.max").read_text() == "0" and (g / "cgroup.procs").read_text() == str(rt.sup._handle.pid)
+        assert out["applied"] and (g / "memory.max").read_text() == "4000000000" and (g / "memory.swap.max").read_text() == "0" and (g / "cgroup.procs").read_text() == str(rt.sup._handle.pid)
     finally:
         rt.stop()
 

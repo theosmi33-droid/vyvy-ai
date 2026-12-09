@@ -323,11 +323,12 @@ def proc_reading(pid: int, healthy: bool | None = None, proc: str = "/proc") -> 
     return Reading(healthy, rss, swap, pressure, io)
 
 
-def popen_launcher(argv: list[str], nice: int = 5) -> Handle:
-    """Start the model process with a LOWER priority than the office applications (nice +5 on POSIX; no effect without contention, protects their responsiveness under load). Its output goes to the null
-    device (the supervisor reads health and /proc, not the log); no input; not part of the supervisor's process group handling."""
+def popen_launcher(argv: list[str], nice: int = 5, log_path: str | None = None) -> Handle:
+    """Start the model process with a LOWER priority than the office applications (nice +5 on POSIX; no effect without contention, protects their responsiveness under load). Its output goes to
+    `log_path` when given (diagnosis of a failed load: the server's own error message), else to the null device; no input."""
     import os
     import subprocess
 
     kw = {"preexec_fn": (lambda: os.nice(nice))} if hasattr(os, "nice") and nice else {}
-    return subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **kw)  # noqa: S603  (argv comes from a qualified operating profile)
+    out = open(log_path, "ab") if log_path else subprocess.DEVNULL  # noqa: SIM115  (the process owns the file for its lifetime)
+    return subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT if log_path else subprocess.DEVNULL, **kw)  # noqa: S603  (argv comes from a qualified operating profile)

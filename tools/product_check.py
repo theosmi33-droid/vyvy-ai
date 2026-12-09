@@ -48,6 +48,9 @@ def main(argv: list[str] | None = None) -> int:
         return ok
 
     def finish() -> int:
+        sup = globals().get("_SUP")
+        if sup is not None:
+            rep["supervisor_events"] = [{"kind": e.kind, "to": e.to_state, "reason": e.reason} for e in sup.events]
         rep["verified"] = bool(rep["steps"]) and all(s["ok"] for s in rep["steps"])
         a.out.write_text(json.dumps(rep, ensure_ascii=False, indent=1, default=str) + "\n", encoding="utf-8")
         return 0 if rep["verified"] else 1
@@ -65,12 +68,13 @@ def main(argv: list[str] | None = None) -> int:
         return finish()
     pr = os_guard.Probe("Linux", True, "/", True, True, True, True)
     try:
-        rt = Runtime(load_profile(a.profile), a.server, a.model, a.port, allow_development=True, consent_cgroup=True, probe_fn=lambda: pr, cgroup_root=root)
+        rt = Runtime(load_profile(a.profile), a.server, a.model, a.port, allow_development=True, consent_cgroup=True, probe_fn=lambda: pr, cgroup_root=root, server_log=str(a.out.with_name('server.log')))
         rep["prepare"] = rt.prepare()
     except StartRefused as e:
         step("Vorbereitung (Profil, Prüfsumme, Ressourcen)", False, str(e))
         return finish()
     step("Vorbereitung: Profil, Prüfsumme der Datei, Ressourcenprüfung, Befehl aus dem Profil", rep["prepare"]["check"]["ok"], rep["prepare"]["check"]["problems"])
+    globals()["_SUP"] = rt.sup
     chat = LlamaServer.for_pack(model_pack_of(rt), rt.url, timeout=300)
 
     def ask() -> str:

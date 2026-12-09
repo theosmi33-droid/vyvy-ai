@@ -67,6 +67,7 @@ class Runtime:
     protection: dict = field(default_factory=dict)
     _group: Path | None = None
     _probe: object = None
+    server_log: str | None = None  # file for the server's own output (diagnosis); None = discarded
 
     @property
     def url(self) -> str:
@@ -112,13 +113,13 @@ class Runtime:
             (self._group / "cgroup.procs").write_text(str(pid))
             self.protection = {**self.protection, "pid": pid}
             return
-        out = os_guard.apply(self._probe, f"vyvy-ai-{pid}", os_guard.plan_limits(budget_mb), pid, consent=self.consent_cgroup, root=self.cgroup_root)
+        out = os_guard.apply(self._probe, f"vyvy-ai-{pid}", os_guard.plan_limits(budget_mb, measured_peak_mb=self.profile['resources'].get('server_peak_rss_mb')), pid, consent=self.consent_cgroup, root=self.cgroup_root)
         self.protection = out
         if out.get("applied"):
             self._group = Path(out["group"])
 
     def _launch_and_confine(self, argv: list[str]):
-        h = self.launch(argv)
+        h = self.launch(argv, log_path=self.server_log) if self.server_log else self.launch(argv)
         self._confine(h.pid)
         return h
 

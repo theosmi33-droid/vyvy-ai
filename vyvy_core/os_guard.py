@@ -24,7 +24,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 CGROUP_ROOT = Path("/sys/fs/cgroup")
-MB = 1024 * 1024
+MIB = 1024 * 1024  # what the kernel files are read in
+MB = 1_000_000  # the class budgets are decimal (4 GB = 4000 MB): limits are planned in these
 
 
 @dataclass
@@ -79,11 +80,17 @@ def probe(root: Path = CGROUP_ROOT, proc_cgroup: Path = Path("/proc/self/cgroup"
     return p
 
 
-def plan_limits(budget_mb: int, high_ratio: float = 0.9) -> dict[str, str]:
-    """The values to write: the hard limit is the class budget (the measured server peak has to stay below it), the throttle starts at `high_ratio` of it, swap is forbidden."""
+def plan_limits(budget_mb: int, high_ratio: float = 0.9, measured_peak_mb: float | None = None) -> dict[str, str]:
+    """The values to write. The hard limit is the class budget (decimal MB: 4 GB = 4,000,000,000 bytes), swap is forbidden. The throttle `memory.high` starts at `high_ratio` of the budget, but NEVER below
+    the measured server peak plus 3 %: a profile that needs 97 % of its class budget would otherwise be throttled all the time, and a throttled process that has to stay under the limit is a hung one
+    (measured on the CI runner: memory.high freezes instead of ending). The controlling layer is the supervisor's own limit; the kernel's `memory.max` is the last one."""
     if budget_mb <= 0 or not 0.5 <= high_ratio < 1:
         raise ValueError("Budget und Anteil unzulässig")
-    return {"memory.max": str(budget_mb * MB), "memory.high": str(int(budget_mb * MB * high_ratio)), "memory.swap.max": "0"}
+    high = budget_mb * high_ratio
+    if measured_peak_mb:
+        high = max(high, measured_peak_mb * 1.03)
+    high = min(high, budget_mb * 0.995)
+    return {"memory.max": str(budget_mb * MB), "memory.high": str(int(high * MB)), "memory.swap.max": "0"}
 
 
 def apply(pr: Probe, name: str, limits: dict[str, str], pid: int, *, consent: bool, root: Path = CGROUP_ROOT) -> dict:
@@ -134,7 +141,7 @@ def snapshot(group: Path) -> dict:
             return None
     cur = rd("memory.current")
     swap = rd("memory.swap.current")
-    return {"current_mb": round(int(cur) / MB, 1) if cur and cur.strip().isdigit() else None, "swap_mb": round(int(swap) / MB, 1) if swap and swap.strip().isdigit() else None,
+    return {"current_mb": round(int(cur) / MIB, 1) if cur and cur.strip().isdigit() else None, "swap_mb": round(int(swap) / MIB, 1) if swap and swap.strip().isdigit() else None,
             "pressure": read_pressure(rd("memory.pressure") or ""), "events": read_events(rd("memory.events") or "")}
 
 

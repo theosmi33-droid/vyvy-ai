@@ -73,5 +73,7 @@ jobs:
         if: always()
         with:
           name: product-check
-          path: product-check.json
+          path: |
+            product-check.json
+            server.log
           retention-days: 14
