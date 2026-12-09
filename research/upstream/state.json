@@ -164,7 +164,7 @@
     "next_page": 87,
     "seen": 8541
    },
-   "updated_at": "2026-12-09T18:49:10Z"
+   "updated_at": "2026-12-09T23:51:40Z"
   },
   "ggml-org/whisper.cpp": {
    "advisories": {
@@ -237,7 +237,7 @@
     "next_page": 30,
     "oldest": "2024-07-26T07:39:00Z",
     "seen": 2882,
-    "total": 1
+    "total": 2889
    },
    "releases": {
     "done": true,
@@ -245,7 +245,7 @@
     "next_page": 2,
     "seen": 1
    },
-   "updated_at": "2026-12-08T12:41:54Z"
+   "updated_at": "2026-12-09T23:51:41Z"
   },
   "langchain-ai/langgraph": {
    "issues": {
@@ -397,7 +397,7 @@
    "updated_at": "2026-12-08T10:13:05Z"
   }
  },
- "last_backfill_at": "2026-12-09T18:49:10Z",
+ "last_backfill_at": "2026-12-09T23:51:41Z",
  "last_run_at": "2026-12-07T22:37:31Z",
  "schema": 1,
  "sources": {

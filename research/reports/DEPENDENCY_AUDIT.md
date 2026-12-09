@@ -7,7 +7,7 @@ Einträge: 20, ohne festgelegte Version: 1, mit Befund: 8 (184 Meldungen). Davon
 | Bereich | Art | Name | Version | Stand | Meldungen | Fundort |
 |---|---|---|---|---|---|---|
 | product | git | ggml-org/llama.cpp | 6a5d03ca8e7db71cac7dd60e3c2e3bd9f768e29f | none_known | - | .github/workflows/backend-ab.yml |
-| product | git | ggml-org/llama.cpp | 8387d233a5c1024f236c53ce6d9dea8087deb535 | none_known | - | .github/workflows/bandwidth-ladder.yml, .github/workflows/vyvy-quantize.yml |
+| product | git | ggml-org/llama.cpp | 8387d233a5c1024f236c53ce6d9dea8087deb535 | none_known | - | .github/workflows/bandwidth-ladder.yml, .github/workflows/compute-matrix.yml |
 | product | git | PrismML-Eng/llama.cpp | ba8becbe83fc7026ead9775f9f9696b576f64417 | none_known | - | .github/workflows/acceptance.yml, .github/workflows/bonsai-bench.yml |
 | product | pypi | cryptography | 48.0.1 | findings | GHSA-g6cj-pr64-35w5, GHSA-jwv3-5hgf-82ww, GHSA-m2h6-j472-rp4c, PYSEC-2026-3552, PYSEC-2026-3553, PYSEC-2026-3554 | .github/workflows/tests.yml, requirements.txt |
 | ci | pypi | gguf | 0.17.1 | none_known | - | .github/workflows/research-model.yml, .github/workflows/research-worker.yml |
