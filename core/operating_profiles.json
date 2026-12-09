@@ -27,7 +27,8 @@
     "fixed_flags": [
      "--reasoning-budget 0",
      "--slot-save-path slots",
-     "--reasoning off"
+     "--reasoning off",
+     "-np 1"
     ],
     "build": "Release, GGML_NATIVE=OFF, AVX2, FMA, F16C, statisch (Arbeitsablauf model-qualify.yml)"
    },
@@ -92,11 +93,12 @@
    },
    "quality_evidence": {
     "runs": [
+     48339193368,
      48288475411,
      48239859800,
      48203573862
     ],
-    "summary": "Stand nach den Engine-Regeln (Lauf 48288475411, Commit 962c287): clean 30/30, human 57/57, dach 10/10, 0 kritisch; zuvor human 53/57 (Lauf 48239859800). clean 30/30, human 53/57, dach 10/10, 0 kritisch, Deutsch alt 9/12; Vorbefüllung 103 t/s, Erzeugung 16,7 t/s auf 2-Kern-VM",
+    "summary": "Ein Slot (-np 1, Lauf 48339193368): Gesamtspeicher PSS 3777 MB (vorher 3813), Prompt 3459 Token gefunden, Clean 30/30. Stand nach den Engine-Regeln (Lauf 48288475411, Commit 962c287): clean 30/30, human 57/57, dach 10/10, 0 kritisch; zuvor human 53/57 (Lauf 48239859800). clean 30/30, human 53/57, dach 10/10, 0 kritisch, Deutsch alt 9/12; Vorbefüllung 103 t/s, Erzeugung 16,7 t/s auf 2-Kern-VM",
     "gaps": [
      "human 57/57 nur auf dem Entwicklungssatz, dessen Fehlfälle die Engine-Regeln vom 09.12.2026 veranlassten; unabhängig unbestätigt",
      "Zielhardware ungemessen"
@@ -126,7 +128,8 @@
     "fixed_flags": [
      "--no-repack",
      "--slot-save-path slots",
-     "--reasoning off"
+     "--reasoning off",
+     "-np 1"
     ],
     "build": "Release, GGML_NATIVE=OFF, AVX2, FMA, F16C, statisch (Arbeitsablauf model-qualify.yml)"
    },
@@ -193,7 +196,8 @@
     "summary": "clean 30/30, human 57/57, dach 10/10, 0 kritisch; Erzeugung 10,4 t/s, Vorbefüllung 23,6 t/s; Mail-Antwortzeit 20 bis 27 s, Zeitziele verfehlt",
     "gaps": [
      "Zeitziele",
-     "unabhängige Abnahme"
+     "unabhängige Abnahme",
+     "-np 1 gesetzt (Isolation der Sitzungen), im Echtlauf mit diesem Fallback nicht gemessen"
     ]
    },
    "acceptance": null
@@ -222,7 +226,8 @@
     "fixed_flags": [
      "--reasoning-budget 0",
      "--slot-save-path slots",
-     "--reasoning off"
+     "--reasoning off",
+     "-np 1"
     ],
     "build": "Release, GGML_NATIVE=OFF, AVX2, FMA, F16C, statisch (Arbeitsablauf model-qualify.yml)"
    },
@@ -287,12 +292,13 @@
    },
    "quality_evidence": {
     "runs": [
+     48333560646,
      48299734991,
      48288482271,
      48246938362,
      48224502178
     ],
-    "summary": "Kontext 8192 gemessen (Lauf 48299734991): Prompt 7488 Token, Angabe gefunden, Server-PSS 6915 MB von 8000, Clean 30/30. Stand nach den Engine-Regeln (Lauf 48288482271, Commit 962c287): clean 30/30, human 57/57, dach 10/10, 0 kritisch; zuvor human 56/57, H19-000 (Lauf 48246938362). clean 30/30, human 56/57 (H19-000), dach 10/10, 0 kritisch, Deutsch alt 11/12; Vorbefüllung 33 t/s, Erzeugung 10,6 t/s auf 2-Kern-VM",
+    "summary": "Ein Slot (-np 1, Lauf 48333560646): Gesamtspeicher PSS 6827 MB (vorher 6919), Prompt 7488 Token gefunden, Clean 30/30. Kontext 8192 gemessen (Lauf 48299734991): Prompt 7488 Token, Angabe gefunden, Server-PSS 6915 MB von 8000, Clean 30/30. Stand nach den Engine-Regeln (Lauf 48288482271, Commit 962c287): clean 30/30, human 57/57, dach 10/10, 0 kritisch; zuvor human 56/57, H19-000 (Lauf 48246938362). clean 30/30, human 56/57 (H19-000), dach 10/10, 0 kritisch, Deutsch alt 11/12; Vorbefüllung 33 t/s, Erzeugung 10,6 t/s auf 2-Kern-VM",
     "gaps": [
      "human 57/57 nur auf dem Entwicklungssatz, dessen Fehlfälle die Engine-Regeln vom 09.12.2026 veranlassten; unabhängig unbestätigt",
      "Zielhardware ungemessen"
@@ -321,7 +327,8 @@
     "commit": "ba8becbe83fc7026ead9775f9f9696b576f64417",
     "fixed_flags": [
      "--slot-save-path slots",
-     "--reasoning off"
+     "--reasoning off",
+     "-np 1"
     ],
     "build": "Release, GGML_NATIVE=OFF, AVX2, FMA, F16C, statisch (Arbeitsablauf model-qualify.yml)"
    },
@@ -392,7 +399,8 @@
     "gaps": [
      "Zeitziele",
      "Kontext 8192 nicht qualifiziert",
-     "unabhängige Abnahme"
+     "unabhängige Abnahme",
+     "-np 1 gesetzt (Isolation der Sitzungen), im Echtlauf mit diesem Fallback nicht gemessen"
     ]
    },
    "acceptance": null

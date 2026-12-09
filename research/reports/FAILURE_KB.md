@@ -30,8 +30,8 @@ Stand 2026-12-08. Erzeugt von `tools/failure_kb.py report`; Quelle ist `research
 | FC-024 | Geteilter Zustand einer gemeinsamen Pipeline wirkt auf andere Benutzer (Filter und Gesprächszustand je Pipeline statt je Person) | hoch | Regressionstest vorhanden | run-llama/llama_index#17106 |
 | FC-025 | Zustandsspeicher des Gated-DeltaNet-Kerns wird spaltenweise gelesen und verdrängt den Zwischenspeicher der CPU | mittel | Bereits korrigiert | ggml-org/llama.cpp#20436 |
 | FC-026 | Spitzenspeicher der PDF-Pipeline wächst mit der Seitenzahl, weil Seiten der ersten Stufe weit vorauslaufen | mittel | Nicht anwendbar | docling-project/docling#4706 |
-| FC-027 | Prompt-Cache der Laufzeit stellt in einer neuen Anfrage den Inhalt eines fremden, beendeten Gesprächs wieder her | kritisch | Potenziell betroffen | ggml-org/llama.cpp#27148 |
-| FC-028 | Prüfpunkte des Prompt-Caches gelten nur je Slot; bei mehreren Slots wird kalt vorbefüllt, obwohl ein passender Zustand auf dem Server liegt | mittel | Potenziell betroffen | ggml-org/llama.cpp#22942 |
+| FC-027 | Prompt-Cache der Laufzeit stellt in einer neuen Anfrage den Inhalt eines fremden, beendeten Gesprächs wieder her | kritisch | Korrigiert | ggml-org/llama.cpp#27148 |
+| FC-028 | Prüfpunkte des Prompt-Caches gelten nur je Slot; bei mehreren Slots wird kalt vorbefüllt, obwohl ein passender Zustand auf dem Server liegt | mittel | Korrigiert | ggml-org/llama.cpp#22942 |
 | FC-029 | Prompt-Cache des Servers bricht mit dem RPC-Backend ab (Zustand eines Slots lässt sich nicht lesen) | niedrig | Nicht anwendbar | ggml-org/llama.cpp#26128 |
 
 ## FC-001 Werkzeugaufruf erscheint im Denkblock oder als Text; Parser des Servers liest ihn falsch
@@ -434,22 +434,22 @@ Stand 2026-12-08. Erzeugt von `tools/failure_kb.py report`; Quelle ist `research
 
 ## FC-027 Prompt-Cache der Laufzeit stellt in einer neuen Anfrage den Inhalt eines fremden, beendeten Gesprächs wieder her
 
-- **Prüfstand:** Potenziell betroffen (zuletzt geprüft 2026-12-08)
+- **Prüfstand:** Korrigiert (zuletzt geprüft 2026-12-08)
 - **Komponenten:** Mandantentrennung, Laufzeit, Geschwindigkeit
 - **Ursache:** Laut Meldung veröffentlicht der RAM-Prompt-Cache (`--cache-ram`, `--cache-idle-slots`, beide standardmäßig an) bei jedem Start einer Aufgabe den Zustand untätiger Slots in einen gemeinsamen Pool und lädt bei Bedarf daraus; unter gleichzeitiger Last kann ein unpassender Zustand in einen frischen Slot gelangen, das Modell setzt dann das fremde Gespräch fort. Die Antwort zeigt `cached_tokens` 0: kein Signal für den Client.
 - **Folge für Vyvy:** Datentrennung: ein Gespräch einer anderen Person könnte in die Antwort einer nächsten gelangen. Das Produkt setzt `-np` nicht (Laufzeit-Standard: automatisch, gemeinsamer KV) und läuft mit `--cache-ram`; die Aussage der Meldung ist an unserem Stand NICHT geprüft. Eigene Schutzschicht unabhängig davon: beim Wechsel der Person oder der Rechte (und beim ersten Zugriff eines Prozesses) werden alle Slots gelöscht (`POST /slots/<id>?action=erase`); gelingt das nicht, trägt jede Antwort `cache_isolation=not_assured`.
 - **Betroffene Stände:** unbekannt für ba8becbe8; Meldung bezieht sich auf adb55e514
 - **Nachstellung:** eigen: tools/cache_contamination.py (Workflow cache-contamination.yml): parallele Gespräche mit Codewörtern, danach frische Anfragen ohne Codewort; Varianten np1, np2, ohne Idle-Cache, ohne RAM-Cache, mit Löschen dazwischen
-- **Nächster Schritt:** Lauf des Workflows cache-contamination.yml; python3 -m pytest tests/test_vyvy_isolation.py; -np 1 in die nächste Kandidatenkonfiguration
+- **Nächster Schritt:** Qwen-Fallbacks im Echtlauf mit -np 1 messen; Lauf des Workflows cache-contamination.yml mit dem Produktflag
 - **Fixes upstream:** keine
-- **Regressionstests:** `test_vyvy_isolation.py::test_the_prompt_cache_of_the_runtime_is_erased_when_the_person_or_the_rights_change_and_at_the_start`, `test_vyvy_isolation.py::test_a_runtime_that_cannot_erase_its_cache_is_marked_not_isolated_in_every_answer`, `test_vyvy_isolation.py::test_the_llama_server_client_lists_the_slots_and_erases_each_and_reports_a_failure`
-- **Eigene Korrektur:** Cache-Löschung bei Identitäts- und Rechtewechsel (Router._bind, LlamaServer.reset_cache); `-np 1` für das Produkt vorgesehen, noch nicht in der Konfiguration.
+- **Regressionstests:** `test_vyvy_isolation.py::test_the_prompt_cache_of_the_runtime_is_erased_when_the_person_or_the_rights_change_and_at_the_start`, `test_vyvy_isolation.py::test_a_runtime_that_cannot_erase_its_cache_is_marked_not_isolated_in_every_answer`, `test_vyvy_isolation.py::test_the_llama_server_client_lists_the_slots_and_erases_each_and_reports_a_failure`, `test_vyvy_failure_classes.py::test_fc027_fc028_every_operating_profile_runs_one_slot_so_no_prompt_state_of_another_session_can_be_restored`
+- **Eigene Korrektur:** Ein Slot im Produkt: `-np 1` steht in den festen Flags aller Betriebsprofile; dazu die Löschung des Prompt-Caches bei Wechsel der Person oder der Rechte (Router._bind, LlamaServer.reset_cache). Gemessen: ohne das Flag öffnete der Server vier Slots und das Produkt nutzte alle vier (Läufe 48308895013, 48333560646); mit dem Flag ein Slot, Gesamtspeicher Professional 6827 MB (vorher 6919), Edge 3777 MB (vorher 3813), Clean 30/30, Absturz und Hängen behoben (Läufe 48333560646, 48339193368).
 - **Quellen:** [ggml-org/llama.cpp#27148](https://github.com/ggml-org/llama.cpp/issues/27148) (issue, offen (Stand 08.12.2026), Etikett stale)
 - **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
 
 ## FC-028 Prüfpunkte des Prompt-Caches gelten nur je Slot; bei mehreren Slots wird kalt vorbefüllt, obwohl ein passender Zustand auf dem Server liegt
 
-- **Prüfstand:** Potenziell betroffen (zuletzt geprüft 2026-12-08)
+- **Prüfstand:** Korrigiert (zuletzt geprüft 2026-12-08)
 - **Komponenten:** Geschwindigkeit, Laufzeit
 - **Ursache:** Die Prüfpunkte hängen am Slot; die Slotwahl und der Abgleich prüfen nur die eigenen. Landet eine zweite Anfrage mit gleichem Präfix in einem anderen Slot, wird kalt vorbefüllt.
 - **Folge für Vyvy:** Nur bei mehreren Slots. Das Produkt setzt `-np` nicht (automatisch); mit einem Slot (`-np 1`) entfällt der Fall. Wirkung auf die Zeiten (Mail 23–37 s) möglich, ungemessen.
@@ -457,8 +457,8 @@ Stand 2026-12-08. Erzeugt von `tools/failure_kb.py report`; Quelle ist `research
 - **Nachstellung:** Fremd: -np 2, Slot 0 beschäftigt, gleiche Anfrage landet auf Slot 1
 - **Nächster Schritt:** Messung -np 1 gegen Standard auf derselben VM (cache_hit_rate je Familie, Telemetrie); Lauf quant-office mit server_flags -np 1
 - **Fixes upstream:** keine
-- **Regressionstests:** keine
-- **Eigene Korrektur:** keine nötig
+- **Regressionstests:** `test_vyvy_failure_classes.py::test_fc027_fc028_every_operating_profile_runs_one_slot_so_no_prompt_state_of_another_session_can_be_restored`
+- **Eigene Korrektur:** Mit `-np 1` entfällt der Mehr-Slot-Fall (ein Slot, Prüfpunkte gelten für alle Anfragen). Zeit: Clean-Suite Professional 335 s mit und ohne das Flag, Vorbefüllung 7488 Token 270 s gegen 287 s (Läufe 48333560646, 48299734991, verschiedene VMs).
 - **Quellen:** [ggml-org/llama.cpp#22942](https://github.com/ggml-org/llama.cpp/issues/22942) (issue, geschlossen 09.06.2026 als erledigt)
 - **Lizenz und Herkunft:** Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.
 

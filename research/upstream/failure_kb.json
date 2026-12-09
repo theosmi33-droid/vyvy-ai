@@ -1152,21 +1152,22 @@
    "tests": [
     "test_vyvy_isolation.py::test_the_prompt_cache_of_the_runtime_is_erased_when_the_person_or_the_rights_change_and_at_the_start",
     "test_vyvy_isolation.py::test_a_runtime_that_cannot_erase_its_cache_is_marked_not_isolated_in_every_answer",
-    "test_vyvy_isolation.py::test_the_llama_server_client_lists_the_slots_and_erases_each_and_reports_a_failure"
+    "test_vyvy_isolation.py::test_the_llama_server_client_lists_the_slots_and_erases_each_and_reports_a_failure",
+    "test_vyvy_failure_classes.py::test_fc027_fc028_every_operating_profile_runs_one_slot_so_no_prompt_state_of_another_session_can_be_restored"
    ],
    "criticality": "kritisch",
    "upstream_fixes": [],
-   "status": "Potenziell betroffen",
-   "own_fix": "Cache-Löschung bei Identitäts- und Rechtewechsel (Router._bind, LlamaServer.reset_cache); `-np 1` für das Produkt vorgesehen, noch nicht in der Konfiguration.",
+   "status": "Korrigiert",
+   "own_fix": "Ein Slot im Produkt: `-np 1` steht in den festen Flags aller Betriebsprofile; dazu die Löschung des Prompt-Caches bei Wechsel der Person oder der Rechte (Router._bind, LlamaServer.reset_cache). Gemessen: ohne das Flag öffnete der Server vier Slots und das Produkt nutzte alle vier (Läufe 48308895013, 48333560646); mit dem Flag ein Slot, Gesamtspeicher Professional 6827 MB (vorher 6919), Edge 3777 MB (vorher 3813), Clean 30/30, Absturz und Hängen behoben (Läufe 48333560646, 48339193368).",
    "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.",
    "last_review": "2026-12-08",
-   "next_step": "Lauf des Workflows cache-contamination.yml; python3 -m pytest tests/test_vyvy_isolation.py; -np 1 in die nächste Kandidatenkonfiguration",
+   "next_step": "Qwen-Fallbacks im Echtlauf mit -np 1 messen; Lauf des Workflows cache-contamination.yml mit dem Produktflag",
    "related": [
     "FC-021",
     "FC-024"
    ],
    "reproducible": "nicht prüfbar",
-   "last_evidence": "08.12.2026: Schutzschicht getestet (Löschen bei Wechsel, Kennzeichnung bei Misserfolg); Auftreten an unserem Stand ungemessen"
+   "last_evidence": "09.12.2026: Slots im Produktlauf gezählt (4 ohne, 1 mit Flag); die fremde Meldung selbst ist an unserem Stand nicht nachgestellt"
   },
   {
    "id": "FC-028",
@@ -1190,11 +1191,13 @@
    "impact_on_vyvy": "Nur bei mehreren Slots. Das Produkt setzt `-np` nicht (automatisch); mit einem Slot (`-np 1`) entfällt der Fall. Wirkung auf die Zeiten (Mail 23–37 s) möglich, ungemessen.",
    "affected_revisions": "vor der Korrektur im Projekt; Stand ba8becbe8 nicht geprüft",
    "reproduction": "Fremd: -np 2, Slot 0 beschäftigt, gleiche Anfrage landet auf Slot 1",
-   "tests": [],
+   "tests": [
+    "test_vyvy_failure_classes.py::test_fc027_fc028_every_operating_profile_runs_one_slot_so_no_prompt_state_of_another_session_can_be_restored"
+   ],
    "criticality": "mittel",
    "upstream_fixes": [],
-   "status": "Potenziell betroffen",
-   "own_fix": "",
+   "status": "Korrigiert",
+   "own_fix": "Mit `-np 1` entfällt der Mehr-Slot-Fall (ein Slot, Prüfpunkte gelten für alle Anfragen). Zeit: Clean-Suite Professional 335 s mit und ohne das Flag, Vorbefüllung 7488 Token 270 s gegen 287 s (Läufe 48333560646, 48299734991, verschiedene VMs).",
    "license_provenance": "Nur Beschreibung in eigenen Worten und Verweise; kein Code und kein Text übernommen.",
    "last_review": "2026-12-08",
    "next_step": "Messung -np 1 gegen Standard auf derselben VM (cache_hit_rate je Familie, Telemetrie); Lauf quant-office mit server_flags -np 1",
@@ -1203,7 +1206,7 @@
     "FC-027"
    ],
    "reproducible": "nicht prüfbar",
-   "last_evidence": "08.12.2026: Slotzahl des Produkts ist nicht festgelegt"
+   "last_evidence": "09.12.2026: ein Slot gemessen; Wirkung auf die Zeiten im Betrieb ohne Unterschied in den Läufen"
   },
   {
    "id": "FC-029",

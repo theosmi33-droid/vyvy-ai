@@ -152,3 +152,19 @@ def test_nothing_the_model_writes_is_ever_evaluated_as_code():
     root = Path(__file__).resolve().parent.parent / "vyvy_core"
     found = [f"{p.name}:{n.lineno}" for p in sorted(root.glob("*.py")) for n in ast.walk(ast.parse(p.read_text(encoding="utf-8"))) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in banned]
     assert found == []
+
+
+def test_fc027_fc028_every_operating_profile_runs_one_slot_so_no_prompt_state_of_another_session_can_be_restored():
+    """Real run 48308895013/48333560646: without the flag the server opened four slots and the product used all of them (slot ids 0 to 3); with `-np 1` one slot of the whole context. The flag stands in the profile, not
+    in a script, and the command line built from the profile carries it."""
+    import json as _json
+    from pathlib import Path as _P
+
+    from vyvy_core import operating_profile as _op
+
+    doc = _json.loads((_P(__file__).resolve().parent.parent / "core" / "operating_profiles.json").read_text(encoding="utf-8"))
+    for p in doc["profiles"]:
+        assert "-np 1" in p["runtime"]["fixed_flags"], p["id"]
+        tune = _op.autotune(p, 4, 4)
+        argv = _op.compose_argv(p, tune, "/x/llama-server", "/x/m.gguf")
+        assert argv[argv.index("-np") + 1] == "1"
