@@ -737,6 +737,37 @@
     "stage1": "offen",
     "note": "Herausforderer nach dem automatischen Vorfilter (unabhängiger zweiter Weg): gleiche Familie wie die Referenz, daher ohne Adapterumbau; Datei 5,68 GB, Gesamtspeicher gegen 8 GB zu messen; früher gemessen: Erzeugung 7,2 und Vorbefüllung 21,7 t/s auf der Cloud-VM"
    }
+  },
+  "granite-4.2-8b": {
+   "family": "Granite 4.2",
+   "status": "candidate",
+   "architecture": "dicht (granite)",
+   "total_b": 8.79,
+   "active_b_declared": 8.79,
+   "license": "Apache-2.0",
+   "german_note": "Deutsch laut Granite-Familie unterstützt; zu prüfen",
+   "repo": "ibm-granite/granite-4.2-8b-GGUF",
+   "files": {
+    "professional-8gb": "granite-4.2-8b-Q4_K_M.gguf"
+   },
+   "runtime": {
+    "repo": "ggml-org/llama.cpp",
+    "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535"
+   },
+   "template_kwargs": {
+    "enable_thinking": false
+   },
+   "server_flags": {
+    "professional-8gb": "-ub 32"
+   },
+   "qualification": {
+    "stage1": "offen",
+    "note": "Owner-Entscheid 09.12.2026: einmaliger begrenzter Professional-Herausfordererlauf, offizielles Q4_K_M (5,35 GB), keine eigene Quantisierung und kein Nachtraining vor nachgewiesenem Produktvorteil; früher Abbruch bei Verletzung des Speichers (8 GB) oder des Tempos"
+   },
+   "revision": "40810e10af3567962da08f06a982d795f4238bd5",
+   "provenance": {
+    "files": "research/provenance/granite-4.2-8b-gguf-official.json"
+   }
   }
  }
 }

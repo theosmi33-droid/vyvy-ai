@@ -186,6 +186,34 @@ def collect_row(directory: Path, item: dict) -> dict:
 EXTRA_OK = re.compile(r"^(?:(?:human|dach|isolation|clean):[1-9][0-9]?)(?:,(?:human|dach|isolation|clean):[1-9][0-9]?)*$")
 
 
+def server_peak_rss_mb() -> float | None:
+    """Peak resident memory (VmHWM) of the running llama-server process, from /proc (Linux runner); None when there is none or the platform has no /proc."""
+    proc = Path("/proc")
+    if not proc.is_dir():
+        return None
+    best = None
+    for d in proc.iterdir():
+        try:
+            if d.name.isdigit() and (d / "comm").read_text().strip().startswith("llama-server"):
+                m = re.search(r"VmHWM:\s+(\d+) kB", (d / "status").read_text())
+                if m:
+                    best = max(best or 0.0, int(m.group(1)) / 1024)
+        except OSError:
+            continue
+    return best
+
+
+def early_abort(battery: dict, rss_mb: float | None, min_tps: float, max_rss_mb: float) -> str:
+    """The reason to stop a candidate after the raw battery, or an empty string: decode speed below the floor, resident memory above the class limit. A missing value never aborts."""
+    why = []
+    tps = battery.get("generation_tps")
+    if min_tps and isinstance(tps, (int, float)) and tps < min_tps:
+        why.append(f"Erzeugung {tps:.1f} t/s unter der Untergrenze {min_tps:g} t/s")
+    if max_rss_mb and rss_mb is not None and rss_mb > max_rss_mb:
+        why.append(f"Speicherspitze {rss_mb:.0f} MB über der Grenze {max_rss_mb:g} MB")
+    return "; ".join(why)
+
+
 def inner(argv: list[str]) -> int:
     """What runs against one running server of one candidate: the raw battery (qualify-<name>.json), the clean suite with n=3 (cases-<name>.json) and the stage 2 diagnosis suites (cases-<suite>-<name>.json)."""
     import subprocess
@@ -195,12 +223,19 @@ def inner(argv: list[str]) -> int:
     p.add_argument("--pack", default="")
     p.add_argument("--name", required=True)
     p.add_argument("--extra", default="")
+    p.add_argument("--abort-min-tps", type=float, default=0.0, help="stop after the battery when the decode speed is below this (0 = off)")
+    p.add_argument("--abort-max-rss-mb", type=float, default=0.0, help="stop after the battery when the server's resident memory is above this (0 = off, Linux only)")
     a = p.parse_args(argv)
     if not re.fullmatch(r"[A-Za-z0-9._-]+", a.name) or (a.extra and not EXTRA_OK.fullmatch(a.extra)):
         print("unzulässige Eingabe", file=sys.stderr)
         return 2
     root = Path(__file__).resolve().parent.parent
     worst = main(["--url", a.url, "--pack", a.pack, "--out", f"qualify-{a.name}.json"])
+    reason = early_abort(json.loads(Path(f"qualify-{a.name}.json").read_text(encoding="utf-8")), server_peak_rss_mb(), a.abort_min_tps, a.abort_max_rss_mb)
+    if reason:  # a basic requirement is violated: the long suites would only cost time (owner decision 09.12.2026: abort early and archive)
+        Path(f"abort-{a.name}.json").write_text(json.dumps({"name": a.name, "reason": reason}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"FRÜHER ABBRUCH {a.name}: {reason}", file=sys.stderr)
+        return 3
     jobs = [("clean", "3", f"cases-{a.name}.json")] + [(s.split(":")[0], s.split(":")[1], f"cases-{s.split(':')[0]}-{a.name}.json") for s in a.extra.split(",") if s]
     for suite, n, out in jobs:
         r = subprocess.run([sys.executable, "-m", "vyvy_core.cases", "--url", a.url, "--suite", suite, "--n", n, "--seed", "1", "--out", out], cwd=root)
@@ -224,7 +259,8 @@ def main(argv: list[str] | None = None) -> int:
 
         items = plan(json.loads(argv[2]), model_pack.load())
         rows = [collect_row(Path(argv[1]), i) for i in items]
-        print(table(rows) + table_ux(rows) + table_resources(rows))
+        aborted = [json.loads(f.read_text(encoding="utf-8")) for i in items for f in [Path(argv[1]) / f"abort-{i['name']}.json"] if f.exists()]
+        print(table(rows) + table_ux(rows) + table_resources(rows) + "".join(f"\nFrüher Abbruch {a['name']}: {a['reason']}\n" for a in aborted))
         return 0
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--url", default="http://127.0.0.1:8080")

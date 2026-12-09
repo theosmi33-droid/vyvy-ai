@@ -16,6 +16,18 @@ on:
         description: "Server flags added to EVERY candidate of this run, the reference included (comparable memory: e.g. --cache-ram 256 --ctx-checkpoints 4 bounds the prompt cache, which is 8 GiB by default and counts into the resident memory); letters, digits, dot, dash, underscore, plus, space"
         type: string
         default: ""
+      abort_min_tps:
+        description: "Stop a candidate after the raw battery when its decode speed (tokens per second) is below this value (0 = off)"
+        type: string
+        default: "0"
+      abort_max_rss_mb:
+        description: "Stop a candidate after the raw battery when the server's peak resident memory (MB) is above this value (0 = off)"
+        type: string
+        default: "0"
+      candidate_timeout_min:
+        description: "Time box per candidate in minutes (the cold run; a candidate that exceeds it is stopped, the next one starts)"
+        type: string
+        default: "150"
       extra_suites:
         description: "Further engine suites per candidate as suite:cases_per_family, e.g. human:2,dach:1 (stage 2 diagnosis; empty = only the clean suite)"
         type: string
@@ -33,6 +45,9 @@ jobs:
       CANDIDATES: ${{ inputs.candidates }}
       EXTRA_SUITES: ${{ inputs.extra_suites }}
       EXTRA_FLAGS: ${{ inputs.extra_flags }}
+      ABORT_MIN_TPS: ${{ inputs.abort_min_tps }}
+      ABORT_MAX_RSS_MB: ${{ inputs.abort_max_rss_mb }}
+      CAND_TIMEOUT_MIN: ${{ inputs.candidate_timeout_min }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -41,6 +56,7 @@ jobs:
       - name: Plan (every value checked against the model packs)
         run: |
           set -euo pipefail
+          [[ "$ABORT_MIN_TPS" =~ ^[0-9]+([.][0-9]+)?$ && "$ABORT_MAX_RSS_MB" =~ ^[0-9]+$ && "$CAND_TIMEOUT_MIN" =~ ^[0-9]{1,3}$ ]] || { echo "unzulässige Grenzwerte"; exit 1; }
           python tools/model_qualify.py plan "$CANDIDATES" > plan.txt
           cat plan.txt | tee -a "$GITHUB_STEP_SUMMARY"
           sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
@@ -79,7 +95,7 @@ jobs:
             [ -f "model/$file" ] || { echo "{\"error\":\"model file missing\"}" > "qualify-$name.json"; continue; }
             python tools/env_probe.py --model "model/$file" --runtime-rev "$(git -C "$rt-src" rev-parse HEAD)" --context 4096 > "env-$name.json" < /dev/null
             sync; echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null || true  # cold start: the first load reads the file from disk
-            python tools/serve_and_run.py --server "$rt/build/bin/llama-server" --port 8082 --log "server-$name.log" --telemetry-out "telemetry-$name.json" -- -m "model/$file" -c 4096 -t 4 --jinja --no-warmup $flags -- python tools/model_qualify.py inner --url http://127.0.0.1:8082 --pack "$pack" --name "$name" --extra "$EXTRA_SUITES" < /dev/null || echo "Lauf endete mit Fehler: $name"
+            timeout -s INT -k 120 "${CAND_TIMEOUT_MIN}m" python tools/serve_and_run.py --server "$rt/build/bin/llama-server" --port 8082 --log "server-$name.log" --telemetry-out "telemetry-$name.json" -- -m "model/$file" -c 4096 -t 4 --jinja --no-warmup $flags -- python tools/model_qualify.py inner --url http://127.0.0.1:8082 --pack "$pack" --name "$name" --extra "$EXTRA_SUITES" --abort-min-tps "$ABORT_MIN_TPS" --abort-max-rss-mb "$ABORT_MAX_RSS_MB" < /dev/null || echo "Lauf endete mit Fehler: $name"
             python tools/serve_and_run.py --server "$rt/build/bin/llama-server" --port 8082 --log "server-warm-$name.log" --telemetry-out "telemetry-warm-$name.json" -- -m "model/$file" -c 4096 -t 4 --jinja --no-warmup $flags -- true < /dev/null || echo "warmer Start endete mit Fehler: $name"  # warm start: the file is in the page cache now
             rm -f "model/$file"
             echo "::endgroup::"
@@ -95,6 +111,7 @@ jobs:
           name: model-qualify
           path: |
             qualify-*.json
+            abort-*.json
             cases-*.json
             telemetry-*.json
             env-*.json

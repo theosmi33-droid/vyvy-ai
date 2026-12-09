@@ -114,3 +114,12 @@ def test_an_own_file_is_a_labelled_candidate_with_a_fixed_hash_and_never_replace
         mq.plan([{"pack": "gemma-4-e2b-qat", "profile": "edge-4gb", "own": own}], packs)
     with pytest.raises(ValueError):  # a label alone names nothing
         mq.plan([{"pack": "gemma-4-e2b-qat", "profile": "edge-4gb", "label": "q40-ple-q3"}], packs)
+
+
+def test_the_early_abort_stops_a_candidate_on_a_basic_violation_and_never_on_a_missing_value():
+    assert mq.early_abort({"generation_tps": 4.2}, 6100.0, 5.0, 8000.0) == "Erzeugung 4.2 t/s unter der Untergrenze 5 t/s"
+    assert "Speicherspitze 8300 MB über der Grenze 8000 MB" in mq.early_abort({"generation_tps": 9.0}, 8300.0, 5.0, 8000.0)
+    assert mq.early_abort({"generation_tps": 9.0}, 6100.0, 5.0, 8000.0) == ""
+    assert mq.early_abort({}, None, 5.0, 8000.0) == "" and mq.early_abort({"generation_tps": 1.0}, 99999.0, 0.0, 0.0) == ""  # off or unknown: no abort
+    both = mq.early_abort({"generation_tps": 2.0}, 9000.0, 5.0, 8000.0)
+    assert "t/s" in both and "MB" in both
