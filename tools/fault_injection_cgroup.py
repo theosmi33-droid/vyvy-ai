@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from vyvy_core import os_guard  # noqa: E402
-from vyvy_core.supervisor import CORE_ONLY, ModelSpec, Policy, Reading, Supervisor, popen_launcher  # noqa: E402
+from vyvy_core.supervisor import ModelSpec, Policy, Reading, Supervisor, http_health, popen_launcher, proc_reading  # noqa: E402
 
 
 def free_port() -> int:
@@ -61,29 +61,43 @@ def main(argv: list[str] | None = None) -> int:
     except OSError as e:
         step("memory-Controller in der Wurzel", False, f"{type(e).__name__}: {e}")
         return finish(0)
-    pr = os_guard.Probe("Linux", True, "/", True, True, (root / "memory.pressure").is_file() or Path("/proc/pressure/memory").is_file(), True)
-    name = f"vyvy-fault-{os.getpid()}"
-    group = root / name
-    group.mkdir()
-    limits = os_guard.plan_limits(a.limit_mb)
-    for k, v in limits.items():
-        (group / k).write_text(v)
-    step("Gruppe mit Grenzen angelegt", (group / "memory.max").read_text().strip() == limits["memory.max"], limits)
-    port = free_port()
+    pressure_ok = (root / "memory.pressure").is_file() or Path("/proc/pressure/memory").is_file()
+    step("Druckanzeige (PSI) vorhanden", pressure_ok, None)
     stub = ROOT / "tests" / "fixtures" / "fake_llama_server.py"
-    # the process is moved into the group BEFORE it allocates: the shell writes its own pid into cgroup.procs and then becomes the stub
-    cmd = ["sh", "-c", f'echo $$ > {group}/cgroup.procs && exec "{sys.executable}" "{stub}" --port {port} --mode ok --hog-mb {a.hog_mb}']
-    sup = Supervisor(ModelSpec("main", cmd, True, True), popen_launcher, Policy(start_timeout_s=20, stop_grace_s=2, max_restarts=1, restart_window_s=120, recover_after_s=0.1))
-    sup.start()
-    end = time.monotonic() + 90
-    while time.monotonic() < end and sup.state != CORE_ONLY:
-        sup.tick(Reading())
-        time.sleep(0.3)
-    ev = os_guard.read_events((group / "memory.events").read_text())
-    step("der Kernel hat den Prozess an der Grenze beendet (oom_kill)", ev.get("oom_kill", 0) >= 1, ev)
-    step("der Wächter außerhalb der Gruppe hat den Absturz gesehen", any(e.kind == "crashed" for e in sup.events), [e.reason for e in sup.events if e.kind == "crashed"][:3])
-    step("nach dem Wiederholungsbudget CORE_ONLY mit Grund", sup.state == CORE_ONLY and "Starts" in sup.reason, sup.reason)
-    os_guard.release(group)
+
+    def group_run(label: str, limits: dict, policy: Policy, seconds: float = 60.0):
+        """One confined run: the group with `limits`, the stand-in server started INSIDE it (the shell moves itself in before it allocates), the supervisor outside with the group's own readings."""
+        group = root / f"vyvy-fault-{label}-{os.getpid()}"
+        group.mkdir()
+        for k, v in limits.items():
+            (group / k).write_text(v)
+        port = free_port()
+        cmd = ["sh", "-c", f'echo $$ > {group}/cgroup.procs && exec "{sys.executable}" "{stub}" --port {port} --mode ok --hog-mb {a.hog_mb}']
+        sup = Supervisor(ModelSpec("main", cmd, True, True), popen_launcher, policy)
+        sup.start()
+        end = time.monotonic() + seconds
+        while time.monotonic() < end and not any(e.kind in ("stopped", "crashed", "restart_budget") for e in sup.events):
+            h = sup._handle
+            r = proc_reading(h.pid, http_health(f"http://127.0.0.1:{port}", 0.4)) if h is not None and h.poll() is None else Reading()
+            snap = os_guard.snapshot(group)
+            sup.tick(Reading(r.healthy, r.rss_mb, r.swap_mb, snap["pressure"].get("some_avg10"), r.io_read_mb))
+            time.sleep(0.2)
+        events = os_guard.read_events((group / "memory.events").read_text())
+        sup.stop("Ende des Tests")
+        os_guard.release(group)
+        return sup, events
+
+    # A: hard limit only (memory.max, no swap): the KERNEL ends the hungry process, the supervisor outside sees the crash
+    hard = {"memory.max": str(a.limit_mb * 1024 * 1024), "memory.swap.max": "0"}
+    sup, ev = group_run("hart", hard, Policy(start_timeout_s=20, stop_grace_s=2, max_restarts=1, restart_window_s=120, recover_after_s=0.1), 60)
+    step("A: der Kernel hat den Prozess an der harten Grenze beendet (oom_kill)", ev.get("oom_kill", 0) >= 1, ev)
+    step("A: der Wächter außerhalb der Gruppe hat den Absturz gesehen", any(e.kind == "crashed" for e in sup.events), [e.reason for e in sup.events][:4])
+    # B: the layers as the product configures them (memory.high below memory.max, no swap): the process is throttled, the supervisor stops it in a CONTROLLED way before the kernel has to act
+    soft = os_guard.plan_limits(a.limit_mb)
+    sup, ev = group_run("weich", soft, Policy(start_timeout_s=40, stop_grace_s=2, max_restarts=0, rss_limit_mb=a.limit_mb * 0.9, pressure_some_avg10_limit=5.0, recover_after_s=30.0), 60)
+    stopped = [e for e in sup.events if e.kind == "stopped"]
+    step("B: der Wächter hat das Modell kontrolliert gestoppt (Speicher, Druck oder keine Antwort)", bool(stopped), [e.reason for e in stopped][:2])
+    step("B: der Kernel musste nicht eingreifen (oom_kill 0), der Speicher wurde gedrosselt (memory.high)", ev.get("oom_kill", 1) == 0 and ev.get("high", 0) > 0, ev)
     rep["verified"] = all(s["ok"] for s in rep["steps"])
     return finish(0 if rep["verified"] else 1)
 

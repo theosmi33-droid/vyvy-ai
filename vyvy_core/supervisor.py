@@ -211,9 +211,14 @@ class Supervisor:
                 if reading.healthy:
                     self._loading = False
                     self._to(NORMAL, "ready", f"{self.current.model_id if self.current else '?'} bereit")
-                elif now - self._started_at > p.start_timeout_s:
-                    self.stop(f"Laden dauerte länger als {p.start_timeout_s:g} s (Modellladefehler)")
-                    self._recover(now)
+                else:
+                    why = self._limit_violation(reading)  # a load that eats more memory than allowed is stopped while it loads, not after
+                    if why:
+                        self.stop(why + " (beim Laden)")
+                        self._hold, self._clean_since = True, None
+                    elif now - self._started_at > p.start_timeout_s:
+                        self.stop(f"Laden dauerte länger als {p.start_timeout_s:g} s (Modellladefehler)")
+                        self._recover(now)
                 return self.state
             if reading.healthy is False:
                 self._failures += 1

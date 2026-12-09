@@ -171,6 +171,14 @@ def test_paging_of_the_model_from_the_ssd_is_recognised_by_the_read_rate_after_l
     assert s.tick(Reading(True, io_read_mb=2400)) == PROTECTION and "von der SSD" in s.reason  # 350 MB in a minute: the model is paged in from the disk
 
 
+def test_a_load_that_eats_more_memory_than_allowed_is_stopped_while_it_loads(sups):
+    port = free_port()
+    s = make(sups, port, "never-ready", Policy(start_timeout_s=60, stop_grace_s=2, rss_limit_mb=500, recover_after_s=30.0))
+    s.start()
+    first = s._handle
+    assert s.tick(Reading(healthy=False, rss_mb=900)) == PROTECTION and "beim Laden" in s.reason and first.poll() is not None
+
+
 def test_a_request_over_the_time_limit_is_reported_and_a_silent_server_is_stopped(sups):
     port = free_port()
     now = [0.0]
