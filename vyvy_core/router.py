@@ -740,9 +740,7 @@ class Assistant:
         if not decision.allowed:
             return Answer("refused", f"Das darf ich nicht ausführen: {decision.reason}.", trace=trace, completion_tokens=used)
         if tool == "task_from_note":
-            note = args.get("text") or utterance
-            if re.sub(r"\W+", " ", note).strip().casefold() not in re.sub(r"\W+", " ", utterance).casefold():  # the model rewrote the note: the code reads the person's own words (a dropped "laut Chef … laut Kunde …" would hide a contradiction of two deadlines)
-                note = utterance
+            note = utterance  # the code hands the extraction the person's own words, whole: a model that trims or rewrites the note ("Aufmaß auswerten bis 12.12.") drops the person ("für Monika Schneider") or turns "laut Chef … laut Kunde …" into one date
             extract_messages = note_extraction_messages(note, today)
             for attempt, limit in enumerate((120, 240)):  # a model that does not close the JSON within the budget gets ONE more try with twice the room (a cut-off object is never read as a task)
                 out = self._complete(extract_messages, schema=NOTE_SCHEMA, max_tokens=limit, fast=True, role="extract")

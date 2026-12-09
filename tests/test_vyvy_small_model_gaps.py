@@ -110,3 +110,21 @@ def test_the_code_reads_the_persons_words_when_the_model_rewrote_the_note_so_two
 
 def test_the_route_prompt_says_that_several_matching_entries_are_no_reason_for_none():
     assert "none ist dafür falsch" in ROUTE_PROMPT and "der Code fragt dann nach" in ROUTE_PROMPT
+
+
+def test_the_extraction_of_a_note_gets_the_whole_words_of_the_person_even_when_the_model_trimmed_the_note():
+    d = acc.fixture()
+    seen = []
+
+    def chat(messages, schema):
+        if schema is ROUTE_SCHEMA:
+            return json.dumps({k: None for k in ROUTE_FIELDS} | {"tool": "task_from_note", "text": "Aufmaß auswerten bis 12.12.2026"})  # the model dropped "für Monika Schneider"
+        if schema is NOTE_SCHEMA:
+            seen.append(" ".join(m["content"] for m in messages))
+            return json.dumps({"title": "Aufmaß auswerten", "due": "2026-12-12", "person": "Monika Schneider"})
+        return "x"
+
+    a = Assistant(Scripted(chat), d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY)
+    r = a.ask(ANNA, "kurz Aufgabe für Monika Schneider Aufmaß auswerten bis 12.12.2026 sag mal", acc.CATALOG)
+    assert seen and "Monika Schneider" in seen[0]
+    assert r.status == "needs_confirmation" and "Monika Schneider" in r.text
