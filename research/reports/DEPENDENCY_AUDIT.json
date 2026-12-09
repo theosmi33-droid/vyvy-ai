@@ -4,8 +4,43 @@
   {
    "kind": "git",
    "name": "ggml-org/llama.cpp",
+   "version": "6a5d03ca8e7db71cac7dd60e3c2e3bd9f768e29f",
+   "where": [
+    ".github/workflows/backend-ab.yml"
+   ],
+   "scope": "product",
+   "status": "none_known",
+   "advisories": [],
+   "kb_classes": [
+    "FC-001",
+    "FC-001",
+    "FC-003",
+    "FC-003",
+    "FC-003",
+    "FC-004",
+    "FC-004",
+    "FC-004",
+    "FC-005",
+    "FC-005",
+    "FC-005",
+    "FC-005",
+    "FC-006",
+    "FC-006",
+    "FC-021",
+    "FC-021",
+    "FC-022",
+    "FC-025",
+    "FC-027",
+    "FC-028",
+    "FC-029"
+   ]
+  },
+  {
+   "kind": "git",
+   "name": "ggml-org/llama.cpp",
    "version": "8387d233a5c1024f236c53ce6d9dea8087deb535",
    "where": [
+    ".github/workflows/bandwidth-ladder.yml",
     ".github/workflows/vyvy-quantize.yml"
    ],
    "scope": "product",
@@ -533,11 +568,11 @@
   }
  ],
  "summary": {
-  "items": 19,
+  "items": 20,
   "unpinned": 1,
   "with_findings": 8,
   "advisories": 184,
-  "product_items": 5,
+  "product_items": 6,
   "product_with_findings": 1
  }
 }
