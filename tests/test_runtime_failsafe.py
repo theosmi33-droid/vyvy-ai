@@ -389,3 +389,129 @@ def test_the_installation_check_reads_llama_bench_names_every_problem_with_numbe
     msgs = " ".join(bad["problems"])
     assert not bad["ok"] and "Arbeitsspeicher" in msgs and "AVX2" in msgs and "Plattenplatz" in msgs and "physischer Kern" in msgs
     assert any("Geschwindigkeit nicht gemessen" in n for n in bad["notes"]) and any("cgroup v2 nicht eingehängt" in n for n in bad["notes"])
+
+
+# ----- the product start path: profile, hash, resources, protection, supervisor in one place ---------------------------------------------------------------------------------------------------
+def start_fixture(tmp_path, status="entwicklung"):
+    import copy
+    import hashlib
+
+    from vyvy_core import hardware, runtime_launcher as rl
+
+    model = tmp_path / "model.gguf"
+    model.write_bytes(b"not a real model" * 64)
+    p = copy.deepcopy(next(x for x in DOC["profiles"] if x["id"].startswith("edge-4gb/main")))
+    p["model"]["sha256"], p["model"]["bytes"], p["status"] = hashlib.sha256(model.read_bytes()).hexdigest(), model.stat().st_size, status
+    server = tmp_path / "llama-server"
+    server.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{STUB}" "$@"\n')
+    server.chmod(0o755)
+    host = hardware.Host(9 * 10**9, "Intel i5-8500", 6, 6, ("avx2", "fma"), None, None, "Linux 6.8")
+    return rl, p, model, server, host
+
+
+def test_a_profile_that_is_not_released_is_not_started_in_product_mode_and_a_changed_weight_file_is_refused(tmp_path):
+    rl, p, model, server, host = start_fixture(tmp_path)
+    with pytest.raises(rl.StartRefused, match="nicht freigegeben"):
+        rl.Runtime(p, str(server), str(model), free_port(), host=host).prepare()
+    model.write_bytes(b"changed")
+    with pytest.raises(rl.StartRefused, match="stille Änderung der Gewichte"):
+        rl.Runtime(p, str(server), str(model), free_port(), host=host, allow_development=True).prepare()
+    with pytest.raises(rl.StartRefused, match="fehlt"):
+        rl.Runtime(p, str(server), str(tmp_path / "nothing.gguf"), free_port(), host=host, allow_development=True).prepare()
+
+
+def test_the_start_path_builds_the_command_from_the_profile_and_runs_the_model_under_the_watchdog(tmp_path):
+    rl, p, model, server, host = start_fixture(tmp_path)
+    port = free_port()
+    nc = os_guard.Probe("Linux", problems=["cgroup v2 nicht eingehängt"])
+    rt = rl.Runtime(p, str(server), str(model), port, host=host, allow_development=True, probe_fn=lambda: nc)
+    rep = rt.prepare()
+    assert rep["development"] is True and rep["check"]["ok"] is True and rep["tuning"]["threads"] == 4 and rep["protection_probe"]["can_confine"] is False
+    assert any("cgroup v2 nicht eingehängt" in n for n in rep["check"]["notes"])  # the missing protection is named, not hidden
+    argv = rt.sup.main.argv
+    assert argv[argv.index("-c") + 1] == "4096" and argv[argv.index("--host") + 1] == "127.0.0.1" and op.unchanged(p, argv, str(model)) == []
+    assert rt.start()["applied"] is False  # no consent and no prerequisites: nothing was written
+    try:
+        end = time.monotonic() + 25
+        while time.monotonic() < end and rt.sup.state != NORMAL:
+            rt.tick()
+            time.sleep(0.2)
+        assert rt.sup.state == NORMAL and rt.admit() == (True, "")
+    finally:
+        rt.stop()
+    assert not rt.sup.alive() and rt.admit()[0] is False
+
+
+def test_with_consent_and_a_delegated_controller_the_model_is_put_into_a_confined_group_at_the_class_budget(tmp_path):
+    rl, p, model, server, host = start_fixture(tmp_path)
+    root, proc, own = fake_cgroup(tmp_path)
+    pr = os_guard.probe(root, proc, "Linux")
+    rt = rl.Runtime(p, str(server), str(model), free_port(), host=host, allow_development=True, probe_fn=lambda: pr, consent_cgroup=True, cgroup_root=root)
+    rt.prepare()
+    out = rt.start()
+    try:
+        g = Path(out["group"])
+        assert out["applied"] and (g / "memory.max").read_text() == str(4000 * 1024 * 1024) and (g / "memory.swap.max").read_text() == "0" and (g / "cgroup.procs").read_text() == str(rt.sup._handle.pid)
+    finally:
+        rt.stop()
+
+
+def test_the_fallback_is_prepared_only_when_it_is_fully_qualified_and_the_two_never_run_together(tmp_path):
+    rl, p, model, server, host = start_fixture(tmp_path)
+    fb = next(x for x in DOC["profiles"] if x["id"].startswith("edge-4gb/fallback"))
+    import copy
+    import hashlib
+
+    fbm = tmp_path / "fallback.gguf"
+    fbm.write_bytes(b"fallback" * 100)
+    fb = copy.deepcopy(fb)
+    fb["model"]["sha256"] = hashlib.sha256(fbm.read_bytes()).hexdigest()
+    nc = os_guard.Probe("Linux")
+    rt = rl.Runtime(p, str(server), str(model), free_port(), host=host, allow_development=True, probe_fn=lambda: nc, fallback=(fb, str(fbm)))
+    rt.prepare()
+    assert rt.sup.fallback.qualified is True and rt.sup.fallback.model_id.startswith("edge-4gb/fallback")  # reference profile, Linux measured
+    fb["os_compatibility"]["linux"]["verified"] = False
+    rt2 = rl.Runtime(p, str(server), str(model), free_port(), host=host, allow_development=True, probe_fn=lambda: nc, fallback=(fb, str(fbm)))
+    rt2.prepare()
+    assert rt2.sup.fallback.qualified is False
+    assert rt2.sup.use_fallback("Test") is False and rt2.sup.events[-1].kind == "fallback_refused"
+
+
+def test_a_restart_after_a_crash_joins_the_same_confined_group(tmp_path, monkeypatch):
+    rl, p, model, server, host = start_fixture(tmp_path)
+    root, proc, own = fake_cgroup(tmp_path)
+    pr = os_guard.probe(root, proc, "Linux")
+    monkeypatch.setenv("FAKE_MODE", "crash")
+    rt = rl.Runtime(p, str(server), str(model), free_port(), host=host, allow_development=True, probe_fn=lambda: pr, consent_cgroup=True, cgroup_root=root)
+    rt.prepare()
+    rt.sup.policy = Policy(start_timeout_s=8, stop_grace_s=2, max_restarts=2, restart_window_s=60, recover_after_s=0.1, rss_limit_mb=rt.sup.policy.rss_limit_mb)
+    rt.start()
+    try:
+        first = rt.sup._handle.pid
+        g = Path(rt.protection["group"])
+        end = time.monotonic() + 30
+        while time.monotonic() < end and not (rt.sup._handle is not None and rt.sup._handle.pid != first):
+            rt.tick()
+            time.sleep(0.2)
+        assert rt.sup._handle.pid != first and (g / "cgroup.procs").read_text() == str(rt.sup._handle.pid)  # the new process is in the group at once, not unconfined
+    finally:
+        rt.stop()
+
+
+def test_the_archive_plan_lists_every_own_file_both_runtime_commits_and_the_restore_check_finds_a_missing_or_changed_file(tmp_path):
+    sys.path.insert(0, str(ROOT / "tools"))
+    import archive_artifacts as aa
+
+    pl = aa.plan(DOC, aa.runs_of(DOC))
+    assert [m["profile"].split("/")[0] for m in pl["models"]] == ["edge-4gb", "professional-8gb"] and all(m["run"] for m in pl["models"])
+    assert {r["repo"] for r in pl["runtimes"]} == {"ggml-org/llama.cpp", "PrismML-Eng/llama.cpp"}  # both runtimes: the Gemma one and the fallback's fork
+    assert {o["profile"].split("/")[1] for o in pl["official_files"]} == {"fallback"}
+    assert aa.verify(tmp_path, DOC) == ["ARCHIVE_MANIFEST.json fehlt"]
+    f = tmp_path / "a.bin"
+    f.write_bytes(b"x" * 10)
+    own = pl["models"][0]
+    man = {"entries": [{"kind": "model", "profile": own["profile"], "path": "a.bin", "bytes": 10, "sha256": aa.sha256(f)}, {"kind": "runtime-source", "path": "gone.tar.gz", "bytes": 1, "sha256": "0" * 64}]}
+    (tmp_path / "ARCHIVE_MANIFEST.json").write_text(json.dumps(man), encoding="utf-8")
+    msgs = " ".join(aa.verify(tmp_path, DOC))
+    assert "gone.tar.gz: fehlt" in msgs and "weicht vom Betriebsprofil ab" in msgs and "professional-8gb/main/gemma-4-e4b-q40-ple-q3: eigene Datei nicht im Archiv" in msgs
+

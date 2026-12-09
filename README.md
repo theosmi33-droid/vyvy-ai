@@ -56,7 +56,16 @@ Ein Wert wie 98 Prozent je Aufgabe klingt hoch, ergibt aber bei zehn Aufgaben hi
 
 ## Modellbasis und eigene Quantisierung
 
-Gemeinsame Basis ist Qwen3.5-4B (Apache-2.0). Die auszuliefernden Gewichte entstehen in einer reproduzierbaren Pipeline aus den Originalgewichten, nicht aus bereits quantisierten Dateien: Original bei fester Revision, Umwandlung nach GGUF, deutsche Importance-Matrix aus Kalibrierungstexten, die zu den Messtexten disjunkt sind, danach Q4_K_M, Q3_K_M, IQ3_XXS, IQ2_XS und Q2_K im gleichen Vergleich (`.github/workflows/quantize.yml`, `tools/quant_manifest.py`). Jede Variante bekommt ein Manifest mit Prüfsumme und effektiven Bits je Gewicht einschließlich Skalen und Metadaten. Gewichte liegen nicht im Repository, sondern in einer privaten Modellablage und gelten erst als gesichert, wenn sie von dort erneut geholt und Byte für Byte geprüft wurden (`tools/model_store.py`, `research/models/registry.json`).
+**Verbindliche Quelle der Rollen ist die Registry `core/model_registry.json`** (Entwicklungsfreeze bis zum internen Release Candidate am 31.12.2026; Änderungen nur durch den Eigentümer, Ausnahmen bei Sicherheits- oder Lizenzproblemen):
+
+| Klasse | MAIN-Kandidat (noch nicht freigegeben) | Optionaler FALLBACK | Gesamtspeicher-Grenze |
+|---|---|---|---|
+| Edge | Gemma 4 E2B, eigene Quantisierung `q40-ple-q3` | Qwen3.5-4B Q4_K_M | 4 GB |
+| Professional | Gemma 4 E4B, eigene Quantisierung `q40-ple-q3` | Qwen3.5-4B Q6_K | 8 GB |
+
+`STABLE` bleibt in beiden Klassen leer, bis die unabhängige Abnahme vorliegt; ausgeschiedene Modelle stehen archiviert in der Registry. Die Betriebsprofile (`core/operating_profiles.json`) legen je Klasse Modell, Prüfsumme, Quantisierung, Laufzeit-Commit, Kontext und die qualifizierten Abstimmwerte fest, der Stand der Release-Reife steht in `research/reports/READINESS.md`. **Die beiden eingesetzten Laufzeitstände sind verschieden** (Gemma: `ggml-org/llama.cpp`, Qwen-Rückfall: Fork `PrismML-Eng/llama.cpp`, jeweils fester Commit) und gehören beide in das Archiv und den Offline-Wiederaufbau.
+
+Das Verfahren der Pipeline, ursprünglich für Qwen3.5-4B (Apache-2.0) beschrieben und für die Gemma-Pakete mit anderen Rezepten verwendet: Die auszuliefernden Gewichte entstehen in einer reproduzierbaren Pipeline aus den Originalgewichten, nicht aus bereits quantisierten Dateien: Original bei fester Revision, Umwandlung nach GGUF, deutsche Importance-Matrix aus Kalibrierungstexten, die zu den Messtexten disjunkt sind, danach Q4_K_M, Q3_K_M, IQ3_XXS, IQ2_XS und Q2_K im gleichen Vergleich (`.github/workflows/quantize.yml`, `tools/quant_manifest.py`). Jede Variante bekommt ein Manifest mit Prüfsumme und effektiven Bits je Gewicht einschließlich Skalen und Metadaten. Gewichte liegen nicht im Repository, sondern in einer privaten Modellablage und gelten erst als gesichert, wenn sie von dort erneut geholt und Byte für Byte geprüft wurden (`tools/model_store.py`, `research/models/registry.json`).
 
 Fremde Basisgewichte und eigene Anpassungen werden getrennt ausgewiesen. Ternäre und binäre Verfahren (Bonsai, BitNet, BiLLM, OneBit) werden als Forschung und Vergleich geführt, nicht als Voraussetzung für die Auslieferung.
 

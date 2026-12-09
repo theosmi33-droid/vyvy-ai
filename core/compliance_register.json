@@ -429,6 +429,27 @@
    "evidence": [],
    "legal_review": "offen",
    "gap": "Das Repository ist öffentlich; Lauf-Artefakte (vyvy-quant-files, sieben Tage) sind für angemeldete GitHub-Konten abrufbar, das ist faktisch eine Veröffentlichung auf Zeit. Entscheidung des Owners: Artefakte löschen, Repository nicht für Modelldateien verwenden oder privater Speicher."
+  },
+  {
+   "id": "CR-01",
+   "area": "Cyber Resilience Act",
+   "refs": [
+    "Verordnung (EU) 2024/2847 (Cyber Resilience Act)"
+   ],
+   "requirement": "Produkte mit digitalen Elementen: Sicherheit in Entwurf und Betrieb, Umgang mit Schwachstellen (Meldepflichten, Sicherheitsupdates), Stückliste der Software, Dokumentation. Fristen nach dem Owner-Auftrag vom 09.12.2026: Meldepflichten seit 11.09.2026, Hauptpflichten ab 11.12.2027 (durch Fachprüfung zu bestätigen).",
+   "status": "teilweise",
+   "evidence": [
+    {
+     "file": "vyvy_core/model_update.py",
+     "contains": "def verify_store"
+    },
+    {
+     "file": "NOTICE",
+     "contains": ""
+    }
+   ],
+   "gap": "Kein Prozess für die Meldung von Schwachstellen, keine maschinenlesbare Software-Stückliste (SBOM) für Kern und Laufzeit, keine Zusage von Sicherheitsupdates und Dauer; ob und in welcher Rolle Vyvy AI als Hersteller erfasst ist, ist Fachprüfung.",
+   "legal_review": "offen"
   }
  ]
 }

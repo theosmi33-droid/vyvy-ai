@@ -8,6 +8,8 @@ checkpoint) is research/moe/cuda_smoke.py inside the kernel.
 from __future__ import annotations
 
 import json
+
+import pytest
 import re
 import sys
 from pathlib import Path
@@ -45,6 +47,8 @@ def kernel_commands(task: dict, tmp: Path) -> tuple[list, list]:
 
 
 def test_the_queue_has_gpu_tasks_to_check():
+    if not GPU_TASKS:
+        pytest.skip("alle GPU-Aufgaben der Warteschlange sind archiviert (Owner-Auftrag 07.12.2026: MicroMoE und Qwen2.5 gehören nicht zum Produktweg); die Schätzung selbst prüft tests/test_vram_check.py")
     assert len(GPU_TASKS) >= 4
 
 
@@ -83,6 +87,8 @@ def test_every_micromoe_lane_of_the_queue_fits_one_t4_by_the_calibrated_estimate
     import vram_check as vc
     from test_vram_check import QWEN_0_5B, QWEN_1_5B, QWEN_7B
 
+    if not GPU_TASKS:
+        pytest.skip("alle GPU-Aufgaben der Warteschlange sind archiviert (Owner-Auftrag 07.12.2026)")
     cfgs = {"Qwen/Qwen2.5-0.5B-Instruct": QWEN_0_5B, "Qwen/Qwen2.5-1.5B-Instruct": QWEN_1_5B, "Qwen/Qwen2.5-7B-Instruct": QWEN_7B}
     checked = 0
     for t in GPU_TASKS:

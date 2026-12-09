@@ -105,5 +105,26 @@
    ]
   }
  },
- "history": []
+ "history": [],
+ "freeze": {
+  "until": "2026-12-31",
+  "decided": "2026-12-09",
+  "decision": "Owner-Entscheid 09.12.2026 (Architecture Freeze & Product Maturity): die aktive breite Modellsuche ist abgeschlossen, die Modellbasis ist bis zum internen Release Candidate eingefroren. Kein Wechsel wegen neuer Veröffentlichungen, Beliebtheit, Herstellerversprechen oder allgemeiner Benchmarks. Ausnahmen: kritische Sicherheits- oder Lizenzprobleme (sofortige Prüfung, Eintrag in research/DECISIONS.md mit Grund).",
+  "base": {
+   "edge-4gb": {
+    "main": "gemma-4-e2b-qat",
+    "fallback": "qwen3.5-4b"
+   },
+   "professional-8gb": {
+    "main": "gemma-4-e4b-qat",
+    "fallback": "qwen3.5-4b"
+   }
+  },
+  "switch_criteria": {
+   "note": "Nach dem Freeze oder mit begründeter Ausnahme darf eine Qualifikation erwogen werden bei: nachweislich 25 % kürzerer Aufgabenlaufzeit, nachweislich 20 % weniger Speicher oder höherer Büroqualität bei vergleichbaren Ressourcen; Voraussetzung immer: keine Qualitätsverschlechterung und alle Freigabetore bestanden. Die Schwellen sind dieselben wie in tools/champion_challenger.py (Test).",
+   "time_gain": 0.25,
+   "memory_gain": 0.2
+  },
+  "market_watch": "läuft weiter (Heartbeat, Vorfilter, europäische Quellen), meldet nur; keine neuen umfangreichen Qualifikationsrunden im Freeze ohne begründete Ausnahme"
+ }
 }

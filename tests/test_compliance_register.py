@@ -37,3 +37,28 @@ def test_only_the_named_modules_may_open_a_network_connection():
     found = sorted(p.stem for p in (ROOT / "vyvy_core").glob("*.py") if network.search(p.read_text(encoding="utf-8")))
     assert found == ["llm", "supervisor", "timed_llm"], found  # the supervisor asks the local model server for its health (loopback only, tested in test_runtime_failsafe); the web search talks to an exchangeable adapter and opens no connection itself
     assert "127.0.0.1" in (ROOT / "vyvy_core" / "llm.py").read_text(encoding="utf-8")  # the model server is the local one
+
+
+READY = json.loads((ROOT / "core" / "release_readiness.json").read_text(encoding="utf-8"))
+
+
+def test_the_release_readiness_register_covers_the_17_points_with_evidence_and_never_claims_more_than_it_shows():
+    assert cc.check_readiness(READY) == []
+    assert [q["dod"] for q in READY["items"]] == list(range(1, 18))
+    assert {q["status"] for q in READY["items"]} <= {"VERIFIED", "PARTIAL", "OPEN", "BLOCKED"}
+    assert all(q["blocked_by"] for q in READY["items"] if q["status"] == "BLOCKED")
+    assert not [q for q in READY["items"] if q["status"] == "VERIFIED" and not q["runs"]]  # a point is verified only with measured runs
+    assert [q["dod"] for q in READY["items"] if q["status"] == "BLOCKED"] == [3, 9, 15, 16]  # hardware, private archive, legal review, independent acceptance: nothing the development can decide
+
+
+def test_a_readiness_entry_that_claims_verification_without_measured_runs_or_with_an_open_gap_is_found():
+    import copy
+
+    r = copy.deepcopy(READY)
+    r["items"][0].update(status="VERIFIED", runs=[])
+    r["items"][1].update(status="OPEN", gap="")
+    r["items"][2].update(blocked_by="")
+    r["items"][3]["evidence"] = [{"file": "vyvy_core/guard.py", "contains": "kommt nicht vor"}]
+    msgs = " ".join(cc.check_readiness(r))
+    assert "VERIFIED braucht Nachweis" in msgs and "braucht die Angabe, was fehlt" in msgs and "BLOCKED braucht blocked_by" in msgs and "enthält" in msgs
+

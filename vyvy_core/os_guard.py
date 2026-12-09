@@ -141,4 +141,4 @@ def snapshot(group: Path) -> dict:
 def windows_status() -> dict:
     return {"verified": False, "status": "Windows: Job Objects mit Speicherbegrenzung und LowMemoryResourceNotification sind als Schutz vorgesehen, aber hier nicht umgesetzt und nicht auf Windows geprüft",
             "plan": ["Job Object je Modellprozess, JOB_OBJECT_LIMIT_PROCESS_MEMORY oder JOB_OBJECT_LIMIT_JOB_MEMORY auf das Klassenbudget", "JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE: stirbt der Wächter, stirbt das Modell",
-                     "CreateMemoryResourceNotification(LowMemoryResourceNotification) als Drucksignal", "Prüfung auf einem Windows-Läufer der freien Cloud, bevor Windows als geschützt gilt"]}
+                     "CreateMemoryResourceNotification(LowMemoryResourceNotification) als Drucksignal", "Prüfung auf einem Windows-Läufer der freien Cloud, bevor Windows als geschützt gilt", "ein Limit für zugesagten Speicher (Committed Memory) misst die tatsächlich belegte Spitze nicht: im Echtlauf Arbeitsmenge (Working Set) und Spitze des Jobs auslesen (PeakJobMemoryUsed, Prozess-Zähler)"]}

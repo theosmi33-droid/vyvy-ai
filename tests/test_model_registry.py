@@ -84,3 +84,39 @@ def test_every_package_has_a_capability_profile_without_a_model_name_in_the_cont
     assert model_pack.class_of("edge-4gb-q8_0") == "edge-4gb"
     with pytest.raises(ValueError):
         model_pack.class_of("tiny-1gb")
+
+
+def test_the_development_freeze_holds_the_frozen_base_and_a_change_of_it_is_found():
+    import datetime as dt
+    import sys
+    from pathlib import Path
+
+    fz = REG["freeze"]
+    assert fz["until"] == "2026-12-31" and fz["base"]["edge-4gb"] == {"main": "gemma-4-e2b-qat", "fallback": "qwen3.5-4b"} and fz["base"]["professional-8gb"]["main"] == "gemma-4-e4b-qat"
+    assert mr.freeze_problems(REG, dt.date(2026, 12, 10)) == [] and mr.validate(REG, PACKS) == []
+    changed = copy.deepcopy(REG)
+    changed["classes"]["edge-4gb"]["candidate"] = {"pack": "qwen3.5-4b", "profile": "edge-4gb"}
+    changed["classes"]["professional-8gb"]["challenger"] = [{"pack": "granite-4.2-8b", "profile": "professional-8gb"}]
+    changed["classes"]["professional-8gb"]["fallback"] = {"pack": "gemma-4-e2b-qat", "profile": "professional-8gb"}
+    msgs = " ".join(mr.freeze_problems(changed, dt.date(2026, 12, 10)))
+    assert "MAIN 'qwen3.5-4b' weicht" in msgs and "Herausforderer im Entwicklungsfreeze" in msgs and "FALLBACK 'gemma-4-e2b-qat' weicht" in msgs
+    assert mr.freeze_problems(changed, dt.date(2027, 1, 2)) == []  # after the release candidate the freeze is over
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import champion_challenger as cc
+
+    assert fz["switch_criteria"]["time_gain"] == cc.TIME_GAIN and fz["switch_criteria"]["memory_gain"] == cc.MEMORY_GAIN  # the table of the owner and the code agree
+
+
+def test_the_readme_names_the_registry_as_the_source_and_agrees_with_it_on_main_and_fallback():
+    from pathlib import Path
+
+    text = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+    assert "core/model_registry.json" in text and "Gemeinsame Basis ist Qwen3.5-4B" not in text
+    for cls, family in (("edge-4gb", "Gemma 4 E2B"), ("professional-8gb", "Gemma 4 E4B")):
+        main = (REG["classes"][cls]["stable"] or REG["classes"][cls]["candidate"])["pack"]
+        assert PACKS[main].file_for(REG["classes"][cls]["candidate"]["profile"])  # the MAIN of the class exists as a file of its pack
+        assert family in text
+    for cls, fname in (("edge-4gb", "Q4_K_M"), ("professional-8gb", "Q6_K")):
+        fb = REG["classes"][cls]["fallback"]
+        assert PACKS[fb["pack"]].file_for(fb["profile"]).endswith(f"{fname}.gguf") and f"Qwen3.5-4B {fname}" in text  # the fallback files named in the README are the ones of the pack
+

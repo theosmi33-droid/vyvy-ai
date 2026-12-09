@@ -1,0 +1,320 @@
+{
+ "schema": 1,
+ "stand": "09.12.2026",
+ "note": "Bestandsprüfung gegen die verbindliche Definition of Done (17 Punkte, Owner-Entscheid 09.12.2026, Architecture Freeze & Product Maturity). VERIFIED nur mit Nachweis in der Datei und gemessenen Läufen und ohne offene Lücke; grüne Unit-Tests sind kein Ersatz für Echtläufe oder Produktabnahmen. PARTIAL = Teile nachgewiesen, Lücke benannt; OPEN = nicht begonnen oder ohne Nachweis; BLOCKED = hängt an einer Entscheidung, Hardware oder Prüfung außerhalb der Entwicklung (blocked_by). Geprüft von tools/compliance_check.py --register core/release_readiness.json.",
+ "items": [
+  {
+   "dod": 1,
+   "group": "Modell und Hardware",
+   "requirement": "Mindestens 98 % repräsentative Büroqualität",
+   "status": "PARTIAL",
+   "evidence": [
+    {
+     "file": "core/operating_profiles.json",
+     "contains": "56/57"
+    }
+   ],
+   "runs": [
+    48246938362,
+    48239859800
+   ],
+   "gap": "Gemma E4B (Professional): 96 von 97 Fällen = 99,0 % auf Entwicklungsdaten, Gemma E2B (Edge): 93 von 97 = 95,9 %. Entwicklungsdaten sind keine Abnahme; 97 Fälle sind keine Garantie der Fehlerfreiheit.",
+   "next": "vier E2B-Fälle und H19-000 allgemein untersuchen; Abnahmedaten durch den Qualitätsauditor"
+  },
+  {
+   "dod": 2,
+   "group": "Modell und Hardware",
+   "requirement": "Keine Verschlechterung gegenüber der Referenz",
+   "status": "PARTIAL",
+   "evidence": [
+    {
+     "file": "core/operating_profiles.json",
+     "contains": "human 53/57 unter Referenz 57/57"
+    }
+   ],
+   "runs": [
+    48246938362,
+    48239859800
+   ],
+   "gap": "Referenz Qwen3.5-4B: human 57/57. E4B liegt einen Fall darunter (H19-000), E2B vier Fälle. Beide schneller und kleiner, aber nicht gleich gut.",
+   "next": "Fehlerursachen trennen: Engine, Adapter, Quantisierung, Modell"
+  },
+  {
+   "dod": 3,
+   "group": "Modell und Hardware",
+   "requirement": "Mindestens 30 Decode-TPS auf freigegebener Zielhardware",
+   "status": "BLOCKED",
+   "evidence": [
+    {
+     "file": "tools/hw_profile.py",
+     "contains": "Zielhardware-Messung"
+    }
+   ],
+   "runs": [],
+   "gap": "Auf der 2-Kern-Cloud-VM 10,6 t/s (E4B) und 16,7 t/s (E2B); die Zielhardware (i5-8500-Klasse, AVX2) ist nicht gemessen. Eine Bandbreitenrechnung ist keine Messung.",
+   "blocked_by": "physische Zielhardware des Owners",
+   "next": "llama-bench-Kurzlauf (vyvy_core/install_check.py) auf der Zielhardware"
+  },
+  {
+   "dod": 4,
+   "group": "Modell und Hardware",
+   "requirement": "4 GB (Edge) beziehungsweise 8 GB (Professional) vollständiger KI-Gesamtspeicher",
+   "status": "PARTIAL",
+   "evidence": [
+    {
+     "file": "core/operating_profiles.json",
+     "contains": "server_peak_rss_mb"
+    }
+   ],
+   "runs": [
+    48239859800,
+    48246938362
+   ],
+   "gap": "Gemessen ist nur die Server-Spitze: Edge 3892 MB (108 MB Reserve), Professional 6992 MB (1008 MB Reserve). Prozess der Engine, Hilfsdienste (OCR, Audio, Einbettungen) und Hülle nicht im selben Lauf gemessen. Professional-MAIN und -FALLBACK sind nur mit Kontext 4096 gemessen, das Klassenziel ist 8192 (Qualifikation fehlt).",
+   "next": "Gesamtstack-Messung (Server plus Engine plus Hilfsdienste gleichzeitig)"
+  },
+  {
+   "dod": 5,
+   "group": "Modell und Hardware",
+   "requirement": "Stabiler Betrieb unter typischer Büro-Last",
+   "status": "PARTIAL",
+   "evidence": [
+    {
+     "file": "tools/proc_resources.py",
+     "contains": "Sampler"
+    }
+   ],
+   "runs": [],
+   "gap": "Bedienbarkeit des Rechners unter Last 0,66 bis 0,77 (Rate mit gegenüber ohne Last) in den Qualifikationsläufen; kein Dauerlauf, keine echte Büroanwendung parallel.",
+   "next": "Dauer- und Lastlauf mit parallelen Büroprozessen"
+  },
+  {
+   "dod": 6,
+   "group": "Modell und Hardware",
+   "requirement": "Keine fortlaufende SSD-Auslagerung",
+   "status": "PARTIAL",
+   "evidence": [
+    {
+     "file": "vyvy_core/supervisor.py",
+     "contains": "ssd_read_mb_per_min_limit"
+    },
+    {
+     "file": "tools/fault_injection_cgroup.py",
+     "contains": "memory.swap.max"
+    }
+   ],
+   "runs": [
+    48260684806,
+    48239859800
+   ],
+   "gap": "In allen Qualifikationsläufen Swap 0 und SSD-Lesen 0 MB nach dem Laden; auf dem Linux-Läufer mit Kernel verboten (memory.swap.max 0) und im Wächter überwacht. Nicht auf Zielhardware unter echtem Speicherdruck und nicht auf Windows."
+  },
+  {
+   "dod": 7,
+   "group": "Sicherheit und Souveränität",
+   "requirement": "Unabhängige Mandanten- und Sitzungsisolationstests",
+   "status": "PARTIAL",
+   "evidence": [
+    {
+     "file": "tests/test_vyvy_isolation.py",
+     "contains": "def test_"
+    },
+    {
+     "file": "vyvy_core/guard.py",
+     "contains": "ForeignDataBlocked"
+    }
+   ],
+   "runs": [],
+   "gap": "Eigene Isolationssuiten (Entwicklungsdaten) bestehen; die Laufzeit hat dokumentierte Fälle der Vermischung im Prompt-Cache, der Slot wird bei Personenwechsel gelöscht. Keine unabhängige Sicherheitsabnahme.",
+   "next": "Sicherheitsabnahme durch eine unabhängige Stelle"
+  },
+  {
+   "dod": 8,
+   "group": "Sicherheit und Souveränität",
+   "requirement": "Kontrollierter Prozessabbruch und Wiederherstellung",
+   "status": "PARTIAL",
+   "evidence": [
+    {
+     "file": "tests/test_runtime_failsafe.py",
+     "contains": "def test_"
+    },
+    {
+     "file": "tools/fault_injection_cgroup.py",
+     "contains": "oom_kill"
+    },
+    {
+     "file": "vyvy_core/runtime_launcher.py",
+     "contains": "def _launch_and_confine"
+    }
+   ],
+   "runs": [
+    48260684806
+   ],
+   "gap": "Wächter, Zustände NORMAL, PROTECTION, CORE_ONLY und Kernel-Schutz sind an echten Prozessen und am Linux-Kernel bestanden. Der Produktstartweg (vyvy_core/runtime_launcher.py: Profil, Prüfsumme, Ressourcenprüfung, Befehl aus dem Profil, begrenzte Gruppe, Wächter) ist gebaut und mit Hilfsprozessen getestet; der Echtlauf mit echtem Modell (Arbeitsablauf product-check.yml: Absturz und Hängen am laufenden Modell) steht noch aus.",
+   "next": "product-check.yml auswerten; Anbindung an den Wirt (Partneranwendung) ist deren Startweg"
+  },
+  {
+   "dod": 9,
+   "group": "Sicherheit und Souveränität",
+   "requirement": "Privates vollständiges Modellarchiv",
+   "status": "BLOCKED",
+   "evidence": [
+    {
+     "file": "research/provenance/gemma-4-e2b-it-qat-unquantized.json",
+     "contains": "revision"
+    },
+    {
+     "file": "tools/archive_artifacts.py",
+     "contains": "def verify"
+    }
+   ],
+   "runs": [],
+   "gap": "Eigene Dateien liegen nur als Lauf-Artefakte (öffentliches Repository, sieben Tage, Ablauf 16.12.2026). Herkunft und Prüfsummen sind aufgezeichnet, die Dateien selbst sind nicht gesichert.",
+   "blocked_by": "Freigabe des Owners für private Speicherung",
+   "next": "tools/archive_artifacts.py (plan, fetch --dest DIR [--with-official], verify): lädt eigene Dateien, offizielle Fallback-Dateien und beide Laufzeit-Quelltexte in ein Verzeichnis, das der Owner nennt, mit Prüfsummen und Wiederherstellungsprüfung; nichts wird hochgeladen"
+  },
+  {
+   "dod": 10,
+   "group": "Sicherheit und Souveränität",
+   "requirement": "Netzisolierter Wiederaufbau",
+   "status": "OPEN",
+   "evidence": [
+    {
+     "file": "tools/quant_recipe.py",
+     "contains": "argv"
+    }
+   ],
+   "runs": [],
+   "gap": "Die Quantisierung läuft in der Cloud mit Netz (Gewichte, Pakete, Laufzeit-Quelltext). Es gibt kein Offline-Paket der Bauwerkzeuge, keinen Nachweis eines Aufbaus ohne Netz und keine Prüfung, dass der Bau dieselben Bytes ergibt (die Herstellerdatei wurde in Größe und Maß, nicht bytegleich reproduziert). Es sind ZWEI Laufzeitstände im Einsatz (Gemma: ggml-org/llama.cpp, Qwen-Rückfall: Fork PrismML-Eng/llama.cpp, je fester Commit) plus Unsloth-GGUF für den Rückfall: beide gehören in das Archiv und den Wiederaufbau.",
+   "next": "Bauumgebung festschreiben (Quelltext, Python-Pakete, Laufzeit-Commit), Aufbau ohne Netz auf einem Läufer ohne Zugriff, Prüfsumme vergleichen"
+  },
+  {
+   "dod": 11,
+   "group": "Sicherheit und Souveränität",
+   "requirement": "Signierte Updates und sicherer Rollback",
+   "status": "PARTIAL",
+   "evidence": [
+    {
+     "file": "vyvy_core/model_update.py",
+     "contains": "def switch"
+    },
+    {
+     "file": "tests/test_model_update.py",
+     "contains": "test_switch_stops_the_old_model_first"
+    }
+   ],
+   "runs": [],
+   "gap": "Signatur, Hash beim Kopieren, atomares Umschalten, Rückfall und Prüfung des Speichers sind getestet, aber nur mit Testschlüsseln und kleinen Dateien. Keine echte Signierung mit dem Schlüssel des Owners, keine Wiederherstellung nach unterbrochenem Update eines echten Pakets, Lizenztexte fehlen im Paket (LI-02).",
+   "next": "Probelauf mit einem echten Paket und Testschlüssel des Owners; Schlüssel bleiben beim Owner"
+  },
+  {
+   "dod": 12,
+   "group": "Sicherheit und Souveränität",
+   "requirement": "Vollständige Herkunfts- und Lizenznachweise",
+   "status": "PARTIAL",
+   "evidence": [
+    {
+     "file": "research/manifests/gemma-4-e4b-qat-professional-8gb-q40-ple-q3.json",
+     "contains": "ownership_statement"
+    },
+    {
+     "file": "core/compliance_register.json",
+     "contains": "LI-02"
+    }
+   ],
+   "runs": [],
+   "gap": "Herkunft, Revisionen, Prüfsummen, Manifest je Paket vorhanden. Es fehlen: Lizenztexte und NOTICE im Auslieferungspaket, Zusammenfassung der Trainingsdaten der Modellanbieter, Lizenz je Textquelle der Wichtungsmatrix."
+  },
+  {
+   "dod": 13,
+   "group": "Produkt und DACH",
+   "requirement": "Windows- und Linux-Freigabe",
+   "status": "OPEN",
+   "evidence": [
+    {
+     "file": "vyvy_core/os_guard.py",
+     "contains": "windows_status"
+    },
+    {
+     "file": ".github/workflows/bench-windows.yml",
+     "contains": "Windows runner"
+    }
+   ],
+   "runs": [],
+   "gap": "Linux: Schutz am Kernel bestanden, Modellbetrieb gemessen. Windows: Hardwareerkennung, Job-Objekt-Schutz und jeder Echtlauf fehlen. Für Windows genügt ein Limit für zugesagten Speicher (Committed Memory) im Job-Objekt nicht, um die tatsächlich belegte Spitze zu messen: der Echtlauf muss Arbeitsmenge (Working Set) und Spitze des Jobs auslesen. bench-windows.yml belegt, dass der freie Windows-Läufer nutzbar ist (anderer Pfad, Python-Binding).",
+   "next": "Windows-Implementierung und Echtlauf auf windows-latest"
+  },
+  {
+   "dod": 14,
+   "group": "Produkt und DACH",
+   "requirement": "DACH-Sprach- und Dokumentenkompetenz",
+   "status": "PARTIAL",
+   "evidence": [
+    {
+     "file": "vyvy_core/cases_dach.py",
+     "contains": "def "
+    },
+    {
+     "file": "core/compliance_register.json",
+     "contains": "DA-02"
+    }
+   ],
+   "runs": [],
+   "gap": "DACH-Suite 10/10 (Entwicklungsdaten), aber Deutschland-lastig; Österreich und Schweiz (Zahlenformate, Steuerkennungen, Rechnungen, Terminologie) und Rechts- und Steuerfragen aus geprüften Quellen fehlen.",
+   "next": "Suiten ausbauen, Wissensbasis mit Quelle und Stand"
+  },
+  {
+   "dod": 15,
+   "group": "Produkt und DACH",
+   "requirement": "EU- und Schweizer Rechtsprüfung",
+   "status": "BLOCKED",
+   "evidence": [
+    {
+     "file": "core/compliance_register.json",
+     "contains": "legal_review"
+    }
+   ],
+   "runs": [],
+   "gap": "Register mit 23 Anforderungen und Nachweisen; Rechtsprüfung 0 von 23 bestätigt. Cyber Resilience Act zusätzlich aufgenommen (CR-01).",
+   "blocked_by": "Owner oder qualifiziertes Fachpersonal"
+  },
+  {
+   "dod": 16,
+   "group": "Produkt und DACH",
+   "requirement": "Unabhängige Qualitätsabnahme",
+   "status": "BLOCKED",
+   "evidence": [
+    {
+     "file": "core/model_registry.json",
+     "contains": "stable"
+    }
+   ],
+   "runs": [],
+   "gap": "Es gibt keine Abnahme; STABLE ist in beiden Klassen leer. Kein Betriebsprofil ist freigegeben.",
+   "blocked_by": "separater Qualitätsauditor mit geschützten Abnahmedaten"
+  },
+  {
+   "dod": 17,
+   "group": "Produkt und DACH",
+   "requirement": "Geprüfte Ende-zu-Ende-Nutzererfahrung",
+   "status": "OPEN",
+   "evidence": [
+    {
+     "file": "docs/product-interfaces.md",
+     "contains": "Partner"
+    }
+   ],
+   "runs": [],
+   "gap": "Oberfläche, Hinweise und Bedienung gehören zur Partneranwendung; ein Ende-zu-Ende-Lauf mit Nutzern oder Bedienaufgaben liegt nicht vor.",
+   "next": "Bedienprüfung gemeinsam mit der Partneranwendung"
+  }
+ ],
+ "rc_scope_open": [
+  "Audio-Abnahme",
+  "Vision-Abnahme",
+  "Websuche-Abnahme",
+  "Installations-, Update- und Rückwegtest (README, Stand der Freigabe)",
+  "Schnittstellen der Partneranwendung (docs/product-interfaces.md: Mail, Kalender, Invalidierung des Rechte-Caches)",
+  "Profil Professional mit Kontext 8192"
+ ]
+}

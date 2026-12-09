@@ -20,11 +20,11 @@ import time
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--port", type=int, required=True)
-ap.add_argument("--mode", default="ok")
+ap.add_argument("--mode", default=os.environ.get("FAKE_MODE", "ok"))
 ap.add_argument("--after", type=float, default=1.0)
 ap.add_argument("--marker", default="")
 ap.add_argument("--hog-mb", type=int, default=0)
-a = ap.parse_args()
+a, _unknown = ap.parse_known_args()  # the real server's own flags (-m, -c, -t, --jinja ...) are accepted and ignored
 
 mode = a.mode
 if mode == "hang-once":

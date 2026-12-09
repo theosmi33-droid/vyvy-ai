@@ -2,7 +2,7 @@
 
 Stand 09.12.2026. Überprüfbare Anforderungen (Compliance by Design). Das Register ordnet Anforderungen technischen Nachweisen zu; es ist KEINE Rechtsberatung und KEIN Konformitätsnachweis. `legal_review` bleibt `offen`, bis der Owner oder qualifiziertes Fachpersonal bestätigt (dann `bestätigt` mit `confirmed_by` und `confirmed_on`). Nachweise werden von tools/compliance_check.py gegen die Dateien geprüft.
 
-23 Anforderungen: 7 umgesetzt, 12 teilweise, 4 offen. Rechtsprüfung bestätigt: 0 von 23.
+24 Anforderungen: 7 umgesetzt, 13 teilweise, 4 offen. Rechtsprüfung bestätigt: 0 von 24.
 
 | Kennung | Bereich | Bezug | Status | Was fehlt |
 |---|---|---|---|---|
@@ -29,3 +29,4 @@ Stand 09.12.2026. Überprüfbare Anforderungen (Compliance by Design). Das Regis
 | DA-03 | DACH | DSGVO Art. 30; DSGVO Art. 35; DSG-CH Art. 12 und 22 | offen | Keine Vorlagen im Repository. |
 | SO-01 | Souveränität | Eigentum; Urheberrecht | umgesetzt | - |
 | SO-02 | Souveränität | Owner-Entscheid 09.12.2026 | offen | Das Repository ist öffentlich; Lauf-Artefakte (vyvy-quant-files, sieben Tage) sind für angemeldete GitHub-Konten abrufbar, das ist faktisch eine Veröffentlichung auf Zeit. Entscheidung des Owners: Artefakte löschen, Repository nicht für Modelldateien verwenden oder privater Speicher. |
+| CR-01 | Cyber Resilience Act | Verordnung (EU) 2024/2847 (Cyber Resilience Act) | teilweise | Kein Prozess für die Meldung von Schwachstellen, keine maschinenlesbare Software-Stückliste (SBOM) für Kern und Laufzeit, keine Zusage von Sicherheitsupdates und Dauer; ob und in welcher Rolle Vyvy AI als Hersteller erfasst ist, ist Fachprüfung. |

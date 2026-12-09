@@ -6,6 +6,9 @@ A requirement is `umgesetzt` only with at least one piece of evidence, each a fi
 not legal advice and not a proof of conformity.
 
     python tools/compliance_check.py [--md research/reports/COMPLIANCE.md]      exit 1 on a broken entry
+    python tools/compliance_check.py --register core/release_readiness.json [--md research/reports/READINESS.md]
+        the same evidence check for the release readiness register (definition of done, 17 points): VERIFIED / PARTIAL / OPEN / BLOCKED; VERIFIED needs evidence in the repository AND measured runs
+        and no open gap; every other status says what is missing; BLOCKED names who or what blocks it.
 """
 
 from __future__ import annotations
@@ -58,15 +61,55 @@ def markdown(reg: dict) -> str:
     return "\n".join(out) + "\n"
 
 
+READINESS = ("VERIFIED", "PARTIAL", "OPEN", "BLOCKED")
+
+
+def check_readiness(reg: dict, root: Path = ROOT) -> list[str]:
+    bad, seen = [], set()
+    for q in reg.get("items", []):
+        i = f"DoD {q.get('dod', '?')}"
+        if q.get("dod") in seen:
+            bad.append(f"{i}: doppelt")
+        seen.add(q.get("dod"))
+        for k in ("dod", "group", "requirement", "status", "evidence"):
+            if k not in q:
+                bad.append(f"{i}: Feld {k} fehlt")
+        st = q.get("status")
+        if st not in READINESS:
+            bad.append(f"{i}: Status {st!r} unzulässig")
+        if st == "VERIFIED" and (not q.get("evidence") or not q.get("runs") or q.get("gap")):
+            bad.append(f"{i}: VERIFIED braucht Nachweis, gemessene Läufe und keine offene Lücke")
+        if st in ("PARTIAL", "OPEN", "BLOCKED") and not q.get("gap"):
+            bad.append(f"{i}: {st} braucht die Angabe, was fehlt (gap)")
+        if st == "BLOCKED" and not q.get("blocked_by"):
+            bad.append(f"{i}: BLOCKED braucht blocked_by")
+        if st == "PARTIAL" and not q.get("evidence"):
+            bad.append(f"{i}: PARTIAL braucht den vorhandenen Teil als Nachweis")
+        bad += check({"requirements": [{**q, "id": i, "area": "x", "refs": ["x"], "requirement": "x", "status": "offen", "legal_review": "offen", "gap": "x"}]}, root)
+    if len(reg.get("items", [])) != 17:
+        bad.append(f"{len(reg.get('items', []))} statt 17 Punkte der Definition of Done")
+    return bad
+
+
+def markdown_readiness(reg: dict) -> str:
+    it = reg["items"]
+    n = {s: sum(q["status"] == s for q in it) for s in READINESS}
+    out = ["# Release-Reife (Definition of Done)", "", f"Stand {reg['stand']}. {reg['note']}", "", f"{len(it)} Punkte: " + ", ".join(f"{n[s]} {s}" for s in READINESS) + ".", "", "| Nr. | Bereich | Anforderung | Status | Was fehlt | Blockiert durch |", "|---|---|---|---|---|---|"]
+    out += [f"| {q['dod']} | {q['group']} | {q['requirement']} | {q['status']} | {q.get('gap', '-')} | {q.get('blocked_by', '-')} |" for q in it]
+    return "\n".join(out) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--md", type=Path)
+    ap.add_argument("--register", type=Path, default=ROOT / "core" / "compliance_register.json")
     a = ap.parse_args(argv)
-    reg = json.loads((ROOT / "core" / "compliance_register.json").read_text(encoding="utf-8"))
-    bad = check(reg)
+    reg = json.loads(a.register.read_text(encoding="utf-8"))
+    readiness = "items" in reg
+    bad = check_readiness(reg) if readiness else check(reg)
     if a.md:
-        a.md.write_text(markdown(reg), encoding="utf-8")
-    print(json.dumps({"requirements": len(reg["requirements"]), "problems": bad}, ensure_ascii=False))
+        a.md.write_text(markdown_readiness(reg) if readiness else markdown(reg), encoding="utf-8")
+    print(json.dumps({("items" if readiness else "requirements"): len(reg["items" if readiness else "requirements"]), "problems": bad}, ensure_ascii=False))
     return 1 if bad else 0
 
 

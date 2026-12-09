@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Real run of the PRODUCT START PATH with a REAL model on the Linux runner (owner decision 09.12.2026: no release on green unit tests alone): the operating profile starts the real llama-server through
+`vyvy_core.runtime_launcher`, the process is confined in a cgroup (CI only: this tool enables the memory controller in the root group, the product asks for consent and delegation), a real question is
+answered, then the failures are injected into the running product:
+
+  1. the model process is ended by a signal the process cannot catch   -> the watchdog sees the crash, restarts within its budget, the new process joins the confined group, NORMAL again, a question is answered
+  2. the model process is frozen (SIGSTOP, a hung server)               -> three failed health probes, controlled stop, restart, NORMAL again, a question is answered
+  3. the group's memory peak and the engine's own memory are read     -> the whole AI memory of this run (server group peak incl. file cache, plus the engine process) against the class budget
+
+`verified` is true only when every step happened. Without Linux, root or cgroup v2 the report says so and `verified` stays false.
+
+    sudo python tools/product_check.py --profile <id> --server <llama-server> --model <file.gguf> --out product-check.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import platform
+import resource
+import signal
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from vyvy_core import hardware, os_guard  # noqa: E402
+from vyvy_core.llm import LlamaServer  # noqa: E402
+from vyvy_core.runtime_launcher import Runtime, StartRefused, load_profile  # noqa: E402
+from vyvy_core.supervisor import NORMAL  # noqa: E402
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--profile", required=True)
+    ap.add_argument("--server", required=True)
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--port", type=int, default=8090)
+    a = ap.parse_args(argv)
+    rep: dict = {"platform": platform.platform(), "profile": a.profile, "steps": [], "verified": False}
+
+    def step(name: str, ok: bool, detail=None) -> bool:
+        rep["steps"].append({"step": name, "ok": ok, "detail": detail})
+        print(("OK   " if ok else "FAIL ") + name, flush=True)
+        return ok
+
+    def finish() -> int:
+        rep["verified"] = bool(rep["steps"]) and all(s["ok"] for s in rep["steps"])
+        a.out.write_text(json.dumps(rep, ensure_ascii=False, indent=1, default=str) + "\n", encoding="utf-8")
+        return 0 if rep["verified"] else 1
+
+    root = os_guard.CGROUP_ROOT
+    if platform.system() != "Linux" or os.geteuid() != 0 or not (root / "cgroup.controllers").is_file():
+        step("Voraussetzungen (Linux, Root, cgroup v2)", False, "nicht erfüllt")
+        return finish()
+    try:
+        sub = root / "cgroup.subtree_control"
+        if "memory" not in sub.read_text().split():
+            sub.write_text("+memory")
+    except OSError as e:
+        step("memory-Controller in der Wurzel (nur CI)", False, str(e))
+        return finish()
+    pr = os_guard.Probe("Linux", True, "/", True, True, True, True)
+    try:
+        rt = Runtime(load_profile(a.profile), a.server, a.model, a.port, allow_development=True, consent_cgroup=True, probe_fn=lambda: pr, cgroup_root=root)
+        rep["prepare"] = rt.prepare()
+    except StartRefused as e:
+        step("Vorbereitung (Profil, Prüfsumme, Ressourcen)", False, str(e))
+        return finish()
+    step("Vorbereitung: Profil, Prüfsumme der Datei, Ressourcenprüfung, Befehl aus dem Profil", rep["prepare"]["check"]["ok"], rep["prepare"]["check"]["problems"])
+    chat = LlamaServer.for_pack(model_pack_of(rt), rt.url, timeout=300)
+
+    def ask() -> str:
+        try:
+            return chat.complete([{"role": "user", "content": "Antworte nur mit dem Wort: Ja"}], max_tokens=8).text.strip()
+        except OSError as e:
+            return f"FEHLER {type(e).__name__}"
+
+    def wait_normal(seconds: float, pid_not: int | None = None) -> bool:
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            rt.tick()
+            h = rt.sup._handle
+            if rt.sup.state == NORMAL and h is not None and (pid_not is None or h.pid != pid_not):
+                return True
+            time.sleep(0.5)
+        return False
+
+    t0 = time.monotonic()
+    prot = rt.start()
+    step("Start: das echte Modell läuft in der begrenzten Gruppe", bool(prot.get("applied")), {k: prot.get(k) for k in ("group", "limits")})
+    ok = wait_normal(300)
+    rep["load_to_normal_s"] = round(time.monotonic() - t0, 1)
+    step("NORMAL nach dem Laden (Gesundheitsprüfung des echten Servers)", ok, rt.sup.reason)
+    if not ok:
+        rt.stop("Abbruch")
+        return finish()
+    ans = ask()
+    step("echte Frage beantwortet", "ja" in ans.lower(), ans)
+    group = Path(rt.protection["group"]) if rt.protection.get("group") else None
+    rep["engine_rss_mb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)
+
+    pid1 = rt.sup._handle.pid
+    os.kill(pid1, signal.SIGKILL)
+    ok = wait_normal(300, pid1)
+    pid2 = rt.sup._handle.pid if rt.sup._handle else None
+    step("1. Absturz (SIGKILL): Wächter sieht ihn, startet neu, NORMAL, Frage beantwortet", ok and "ja" in ask().lower(), [e.reason for e in rt.sup.events if e.kind in ("crashed", "ready")][-3:])
+    step("1. der neue Prozess ist in derselben begrenzten Gruppe", group is not None and pid2 is not None and str(pid2) in (group / "cgroup.procs").read_text().split(), pid2)
+
+    pid2 = rt.sup._handle.pid
+    os.kill(pid2, signal.SIGSTOP)
+    end = time.monotonic() + 120
+    while time.monotonic() < end and not any(e.kind == "stopped" and "antwortet nicht" in e.reason for e in rt.sup.events):
+        rt.tick()
+        time.sleep(0.5)
+    step("2. hängender Prozess (SIGSTOP): nach drei verfehlten Prüfungen kontrolliert gestoppt", any(e.kind == "stopped" and "antwortet nicht" in e.reason for e in rt.sup.events), [e.reason for e in rt.sup.events][-3:])
+    ok = wait_normal(300, pid2)
+    step("2. Neustart nach dem Hängen: NORMAL, Frage beantwortet", ok and "ja" in ask().lower(), rt.sup.reason)
+
+    if group is not None:
+        peak = group / "memory.peak"
+        cur = int((group / "memory.current").read_text()) // (1024 * 1024)
+        rep["group_memory_current_mb"] = cur
+        rep["group_memory_peak_mb"] = int(peak.read_text()) // (1024 * 1024) if peak.is_file() else None
+        rep["events"] = os_guard.read_events((group / "memory.events").read_text())
+    budget = rt.classes[rt.profile["class"]].ai_budget_bytes // 1_000_000
+    total = (rep.get("group_memory_peak_mb") or rep.get("group_memory_current_mb") or 0) + rep["engine_rss_mb"]
+    rep["ai_total_mb"], rep["budget_mb"] = round(total), budget
+    step("3. gesamter KI-Speicher dieses Laufs (Gruppenspitze samt Dateicache plus Engine-Prozess) unter dem Klassenbudget", total <= budget, {"gesamt_mb": round(total), "budget_mb": budget, "engine_mb": rep["engine_rss_mb"]})
+    rt.stop("Ende des Tests")
+    rep["supervisor_events"] = [{"kind": e.kind, "to": e.to_state, "reason": e.reason} for e in rt.sup.events]
+    return finish()
+
+
+def model_pack_of(rt: Runtime):
+    from vyvy_core import model_pack
+
+    return model_pack.load()[rt.profile["model"]["pack"]]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

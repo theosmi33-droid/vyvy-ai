@@ -24,6 +24,30 @@ def _ref(x) -> tuple[str, str] | None:
     return (x["pack"], x["profile"]) if isinstance(x, dict) and x.get("pack") else None
 
 
+def freeze_problems(reg: dict, today: dt.date | None = None) -> list[str]:
+    """While the development freeze is active (`freeze.until`), the roles of the registry must still match the frozen base: MAIN (candidate) and FALLBACK per class as decided, no challenger. A change of the base
+    is a decision of the owner: it needs the freeze entry to be changed on purpose (and DECISIONS.md to say why), never a side effect of a measurement or a market report."""
+    fz = reg.get("freeze")
+    if not fz:
+        return []
+    today = today or dt.date.today()
+    if today > dt.date.fromisoformat(fz["until"]):
+        return []
+    bad = []
+    for cls, base in fz["base"].items():
+        roles = reg["classes"].get(cls, {})
+        cand = (roles.get("candidate") or {}).get("pack")
+        stable = (roles.get("stable") or {}).get("pack")
+        fb = (roles.get("fallback") or {}).get("pack")
+        if (stable or cand) != base["main"]:
+            bad.append(f"{cls}: MAIN {stable or cand!r} weicht vom Entwicklungsfreeze ab ({base['main']!r}, bis {fz['until']})")
+        if stable is None and fb != base["fallback"]:
+            bad.append(f"{cls}: FALLBACK {fb!r} weicht vom Entwicklungsfreeze ab ({base['fallback']!r})")
+        if roles.get("challenger"):
+            bad.append(f"{cls}: Herausforderer im Entwicklungsfreeze (nur mit begründeter Ausnahme in DECISIONS.md und geändertem Freeze-Eintrag)")
+    return bad
+
+
 def validate(reg: dict, packs: dict) -> list[str]:
     """Every referenced package exists and has a file for its profile; the fallback and the stable entry are fully pinned; no package is in two roles of one class; a stable entry names its acceptance."""
     bad = []
@@ -53,7 +77,7 @@ def validate(reg: dict, packs: dict) -> list[str]:
             bad.append(f"{cls}/stable: ohne Kennung der unabhängigen Abnahme")
         if not roles.get("fallback") and not roles.get("stable"):
             bad.append(f"{cls}: kein Rückfall")
-    return bad
+    return bad + freeze_problems(reg)
 
 
 def profile_of(cls: str, profile: str) -> bool:
