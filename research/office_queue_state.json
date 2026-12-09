@@ -40,8 +40,11 @@
    "claimed_at": "2026-12-09T09:48:18Z",
    "commit": "49119ab9d85422f02360f7661743f33835a77d57",
    "config_id": "6aec8fc9858f",
-   "run_id": null,
-   "status": "claimed",
+   "finished_at": "2026-12-09T10:14:51Z",
+   "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt 4d6180fe6b",
+   "run_commit": "4d6180fe6bcd4b67125b1d703c2389f6b7d9533f",
+   "run_id": 48274551320,
+   "status": "done",
    "workflow": "quant-office.yml"
   },
   "confirm-isolation-q6k": {
@@ -50,8 +53,11 @@
    "claimed_at": "2026-12-09T09:48:18Z",
    "commit": "49119ab9d85422f02360f7661743f33835a77d57",
    "config_id": "e8582cdcf57f",
-   "run_id": null,
-   "status": "claimed",
+   "finished_at": "2026-12-09T10:18:26Z",
+   "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt 4d6180fe6b",
+   "run_commit": "4d6180fe6bcd4b67125b1d703c2389f6b7d9533f",
+   "run_id": 48274541437,
+   "status": "done",
    "workflow": "quant-office.yml"
   },
   "enum-ab-lab-q6k": {
@@ -471,8 +477,11 @@
    "claimed_at": "2026-12-09T09:48:18Z",
    "commit": "49119ab9d85422f02360f7661743f33835a77d57",
    "config_id": "89a5e3bb4288",
-   "run_id": null,
-   "status": "claimed",
+   "finished_at": "2026-12-09T10:15:46Z",
+   "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt 4d6180fe6b",
+   "run_commit": "4d6180fe6bcd4b67125b1d703c2389f6b7d9533f",
+   "run_id": 48274561346,
+   "status": "done",
    "workflow": "quant-office.yml"
   },
   "verify-clean-edge-acaffa4": {
@@ -542,5 +551,5 @@
   }
  },
  "schema": 1,
- "updated_at": "2026-12-09T09:48:18Z"
+ "updated_at": "2026-12-09T12:48:34Z"
 }
