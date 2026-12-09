@@ -233,9 +233,9 @@
     }
    },
    "context": {
-    "tokens": 4096,
-    "qualified_tokens": 4096,
-    "note": "Gemessen nur mit 4096; das Klassenziel der Professional-Klasse ist 8192: für eine Freigabe zu qualifizieren"
+    "tokens": 8192,
+    "qualified_tokens": 8192,
+    "note": "Klassenziel 8192 im Echtlauf über den Produktstartweg gemessen (Lauf 48299734991, -c 8192): Prompt von 7488 Token, die eingefügte Angabe wird gefunden, Speicher des Servers 6915 MB (PSS) gegen 8000 MB, Clean-Suite im selben Lauf 30/30, kein Swap. Nicht gemessen bei 8192: human- und dach-Suite, mehrere lange Dokumente nacheinander, Hilfsdienste, Hülle; vorher qualifiziert mit 4096 (Lauf 48283013204)."
    },
    "kv_cache": {
     "type_k": null,
@@ -287,14 +287,14 @@
    },
    "quality_evidence": {
     "runs": [
+     48299734991,
      48288482271,
      48246938362,
      48224502178
     ],
-    "summary": "Stand nach den Engine-Regeln (Lauf 48288482271, Commit 962c287): clean 30/30, human 57/57, dach 10/10, 0 kritisch; zuvor human 56/57, H19-000 (Lauf 48246938362). clean 30/30, human 56/57 (H19-000), dach 10/10, 0 kritisch, Deutsch alt 11/12; Vorbefüllung 33 t/s, Erzeugung 10,6 t/s auf 2-Kern-VM",
+    "summary": "Kontext 8192 gemessen (Lauf 48299734991): Prompt 7488 Token, Angabe gefunden, Server-PSS 6915 MB von 8000, Clean 30/30. Stand nach den Engine-Regeln (Lauf 48288482271, Commit 962c287): clean 30/30, human 57/57, dach 10/10, 0 kritisch; zuvor human 56/57, H19-000 (Lauf 48246938362). clean 30/30, human 56/57 (H19-000), dach 10/10, 0 kritisch, Deutsch alt 11/12; Vorbefüllung 33 t/s, Erzeugung 10,6 t/s auf 2-Kern-VM",
     "gaps": [
      "human 57/57 nur auf dem Entwicklungssatz, dessen Fehlfälle die Engine-Regeln vom 09.12.2026 veranlassten; unabhängig unbestätigt",
-     "Kontext 8192 der Klasse nicht qualifiziert",
      "Zielhardware ungemessen"
     ]
    },

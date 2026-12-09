@@ -313,7 +313,8 @@ def test_the_operating_profiles_are_complete_consistent_with_the_packs_and_none_
     for cls in ("edge-4gb", "professional-8gb"):
         assert [p["role"] for p in DOC["profiles"] if p["class"] == cls].count("main") == 1  # one MAIN per class
     prof_e4b = next(p for p in DOC["profiles"] if p["id"].startswith("professional-8gb/main"))
-    assert prof_e4b["context"]["qualified_tokens"] == 4096 and "8192" in prof_e4b["context"]["note"]  # the class target is not qualified: said openly
+    assert prof_e4b["context"]["qualified_tokens"] == prof_e4b["context"]["tokens"] == 8192 and "48299734991" in prof_e4b["context"]["note"] and "Nicht gemessen bei 8192" in prof_e4b["context"]["note"]  # the class target is measured in a real run (7488-token prompt), and what is still not measured is said openly
+    assert next(p for p in DOC["profiles"] if p["id"].startswith("edge-4gb/main"))["context"]["qualified_tokens"] == 4096
 
 
 def test_a_profile_cannot_be_released_without_acceptance_context_and_measured_linux_compatibility():
@@ -322,6 +323,7 @@ def test_a_profile_cannot_be_released_without_acceptance_context_and_measured_li
     d = copy.deepcopy(DOC)
     p = next(x for x in d["profiles"] if x["id"].startswith("professional-8gb/main"))
     p["status"] = "freigegeben"
+    p["context"] = {**p["context"], "qualified_tokens": 4096}  # the rule under test: a class target that is not qualified blocks the release (the live profile has measured 8192 since run 48299734991)
     msgs = " ".join(op.validate(d, PACKS))
     assert "ohne Kennung der unabhängigen Abnahme" in msgs and "UNBELEGT" in msgs and "Kontext der Klasse" in msgs
     p["model"]["sha256"] = "zz"

@@ -78,9 +78,10 @@
     48239859800,
     48246938362,
     48280020274,
-    48283013204
+    48283013204,
+    48299734991
    ],
-   "gap": "Über den Produktstartweg unter der Clean-Suite (30 Aufgaben, alle richtig, 0 kritisch), Server plus Engine-Prozess gleichzeitig, PSS-Spitze: Edge Gemma E2B 3813 MB gegen 4000 MB (187 MB Reserve, Lauf 48280020274); Professional Gemma E4B 6850 MB gegen 8000 MB (1150 MB Reserve, Lauf 48283013204). Swap 0 und Platte 0 MB in beiden. Nicht gemessen: human- und dach-Suite, lange Dokumente, Kontext über 4096 (Klassenziel Professional 8192, Edge 4096), Hilfsdienste (OCR, Audio, Vision, Einbettungen), Partneranwendung und Hülle; Professional-Fallback nicht im Echtlauf.",
+   "gap": "Über den Produktstartweg unter der Clean-Suite (30 Aufgaben, alle richtig, 0 kritisch), Server plus Engine-Prozess gleichzeitig, PSS-Spitze: Edge Gemma E2B 3813 MB gegen 4000 MB (187 MB Reserve, Lauf 48280020274); Professional Gemma E4B 6850 MB gegen 8000 MB (1150 MB Reserve, Lauf 48283013204). Swap 0 und Platte 0 MB in beiden. Mit Kontext 8192 (Klassenziel Professional) gemessen: Server-PSS 6915 MB gegen 8000 MB bei einem Prompt von 7488 Token, Angabe gefunden, Clean 30/30, kein Swap (Lauf 48299734991, 1085 MB Reserve). Nicht gemessen: human- und dach-Suite, mehrere lange Dokumente nacheinander, Hilfsdienste (OCR, Audio, Vision, Einbettungen), Partneranwendung und Hülle; Professional-Fallback nicht im Echtlauf.",
    "next": "Gesamtstack-Messung (Server plus Engine plus Hilfsdienste gleichzeitig)"
   },
   {
@@ -334,6 +335,6 @@
   "Websuche-Abnahme",
   "Installations-, Update- und Rückwegtest (README, Stand der Freigabe)",
   "Schnittstellen der Partneranwendung (docs/product-interfaces.md: Mail, Kalender, Invalidierung des Rechte-Caches)",
-  "Profil Professional mit Kontext 8192"
+  "Profil Professional mit Kontext 8192: human-/dach-Suite, mehrere lange Dokumente und Hilfsdienste bei 8192 (Kontext selbst, Speicher und Fundstelle im Echtlauf 48299734991 gemessen)"
  ]
 }
