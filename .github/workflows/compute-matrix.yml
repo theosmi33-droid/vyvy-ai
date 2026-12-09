@@ -1,0 +1,113 @@
+name: Compute matrix – own models on free standard runners (CPU only)
+
+# Zero-cost rule (research/ZERO_COST_POLICY.md): the first job refuses the whole run when any runner label could cost money (only the free standard runners of a public repository pass,
+# tools/free_compute/cost_guard.py) and prints the matrix for the second job. Second job: build llama-bench from the pinned runtime commit (CPU only), measure the own E2B and E4B files at 1, 2, 4 and all
+# cores with tools/benchmark/run_benchmark.py (common result schema, cost 0 EUR). Third job: one table over all results, never merging different CPUs. Cloud measurements of THESE VMs, no statement
+# about customer hardware. A GitHub runner gets another CPU from run to run, so only variants on the same machine are compared (ABBA lives in tools/perf_matrix.py).
+on:
+  workflow_dispatch:
+    inputs:
+      runners:
+        description: 'JSON list of {"name","runner","flags"}; only free standard runners are accepted'
+        type: string
+        default: '[{"name":"x86-linux","runner":"ubuntu-24.04","flags":"-DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON"},{"name":"arm64-linux","runner":"ubuntu-24.04-arm","flags":"-DGGML_NATIVE=ON"},{"name":"apple-m1","runner":"macos-26","flags":"-DGGML_NATIVE=ON -DGGML_BLAS=OFF"},{"name":"intel-mac","runner":"macos-26-intel","flags":"-DGGML_NATIVE=ON -DGGML_BLAS=OFF"}]'
+      runtime_commit:
+        description: "llama.cpp commit (40 hex digits); default = the commit of the operating profiles"
+        type: string
+        default: "8387d233a5c1024f236c53ce6d9dea8087deb535"
+      variant:
+        description: "Name of this variant in the result (base = defaults); one name, letters, digits, dash"
+        type: string
+        default: "base"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.g.outputs.matrix }}
+    env:
+      RUNNERS: ${{ inputs.runners }}
+      COMMIT: ${{ inputs.runtime_commit }}
+      VARIANT: ${{ inputs.variant }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: g
+        run: |
+          set -euo pipefail
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ && "$VARIANT" =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+          python3 tools/free_compute/registry.py check
+          echo "matrix=$(python3 tools/free_compute/guard_matrix.py "$RUNNERS")" >> "$GITHUB_OUTPUT"
+
+  bench:
+    needs: guard
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.guard.outputs.matrix) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      COMMIT: ${{ inputs.runtime_commit }}
+      VARIANT: ${{ inputs.variant }}
+      NAME: ${{ matrix.name }}
+      RUNNER_LABEL: ${{ matrix.runner }}
+      FLAGS: ${{ matrix.flags }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Runtime at the pinned commit (CPU only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$(uname -s)" = "Linux" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake; else brew install ninja >/dev/null 2>&1 || true; fi
+          git clone -q https://github.com/ggml-org/llama.cpp llama
+          git -C llama checkout -q "$COMMIT"
+          cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release $FLAGS -DGGML_METAL=OFF -DGGML_CUDA=OFF -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF 2>&1 | tail -2
+          cmake --build build -j4 --target llama-bench 2>&1 | tail -2
+      - name: Own model files and measurement
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p own-e2b own-e4b
+          gh run download 48203573862 -n vyvy-quant-files -D own-e2b --repo "${{ github.repository }}"
+          gh run download 48224502178 -n vyvy-quant-files -D own-e4b --repo "${{ github.repository }}"
+          python tools/hw_own_model.py check --profile "edge-4gb/main/gemma-4-e2b-q40-ple-q3" --file own-e2b/q40-ple-q3.gguf
+          python tools/hw_own_model.py check --profile "professional-8gb/main/gemma-4-e4b-q40-ple-q3" --file own-e4b/q40-ple-q3.gguf
+          cores="$(python -c 'import os; print(os.cpu_count())')"
+          for pair in "own-e2b gemma-4-e2b" "own-e4b gemma-4-e4b"; do
+            set -- $pair
+            python tools/benchmark/run_benchmark.py --bench build/bin/llama-bench --model "$1/q40-ple-q3.gguf" --model-name "$2" --quantisation q40-ple-q3 --provider github-actions --runner-type "$RUNNER_LABEL" \
+              --git-commit "${{ github.sha }}" --runtime-commit "$COMMIT" --compiler "cmake-default" --compiler-flags "$FLAGS" --variant "$VARIANT" --threads "1,2,4,$cores" --bandwidth --out "result/$2"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: bench-${{ matrix.name }}
+          path: result
+          retention-days: 30
+          if-no-files-found: ignore
+
+  collect:
+    needs: bench
+    if: always()
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: bench-*
+          path: results
+      - name: One table, rows of different CPUs never merged
+        run: |
+          set -euo pipefail
+          files="$(find results -name summary.json | sort | tr '\n' ' ')"
+          [ -n "$files" ] || { echo "keine Ergebnisse"; exit 1; }
+          python3 tools/benchmark/compare_results.py $files | tee -a "$GITHUB_STEP_SUMMARY"

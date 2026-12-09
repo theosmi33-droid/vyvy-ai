@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "verified_on": "2026-12-09",
+  "note": "Maschinenlesbare Quelle des Verzeichnisses kostenloser Rechenressourcen; research/FREE_COMPUTE_REGISTRY.md wird daraus erzeugt (python tools/free_compute/registry.py render). Ein Anbieter wird nur genutzt, wenn billing_required und credit_card_required beide false sind (nicht null), verified_on gesetzt ist und status 'verfuegbar' lautet (tools/free_compute/cost_guard.py). Belegstufe: O = offizielle Seite oder Dokumentation gelesen, S = nur Suchauszug oder Drittquelle, nichts anderes zählt als belegt. Die Seiten wurden über ein Zusammenfassungswerkzeug gelesen, Zahlen wörtlich übernommen; Einzelwerte, die Entscheidungen tragen, sind vor der Nutzung im Browser gegenzuprüfen. Eigene Lizenz des Repositorys: PolyForm Noncommercial 1.0.0 (keine OSI/FSF-freie Lizenz): Programme, die ein freies/Open-Source-Projekt verlangen, stehen dem Gesamtprojekt NICHT offen.",
+  "providers": {
+    "github-actions": {
+      "name": "GitHub Actions, Standard-Runner öffentlicher Repositories", "url": "https://docs.github.com/en/actions/reference/runners/github-hosted-runners",
+      "free_quota": "kostenlos und unbegrenzt für Standard-Runner in öffentlichen Repositories (O)", "architecture": "x86_64, arm64",
+      "cores": "ubuntu-24.04/windows-2025: 4; ubuntu-24.04-arm/windows-11-arm: 4; macos-26 (arm64): 3; macos-26-intel: 4; ubuntu-slim: 1", "ram": "16 GB (Linux/Windows), 7 GB (macos-26), 14 GB (macos-26-intel), 5 GB (ubuntu-slim)",
+      "storage": "14 GB SSD je Runner; Cache 10 GB je Repository, Artefakte 90 Tage", "max_runtime": "Job 6 Stunden; ubuntu-slim 15 Minuten", "concurrency": "Plan Free: 20 Jobs gesamt, davon 5 macOS; Matrix 256 Jobs je Lauf",
+      "automation": "workflow_dispatch über API/CLI", "persistence": "nein (ephemer), Artefakte und Cache", "network": "Internet", "billing_required": false, "credit_card_required": false,
+      "restrictions": "Larger Runner werden auch in öffentlichen Repositories berechnet. Nutzungsbedingungen: kein Mining, kein Dienstbetrieb, auf GitHub-gehosteten Runnern nur Arbeit für Bau, Test, Bereitstellung und Veröffentlichung des zugehörigen Projekts. macOS startet bei Nachfrage verzögert (am 09.12.2026 wurde ein macos-latest-Job nach 15 Minuten ohne Runner abgebrochen). Öffentliche Repositories: Speicherlimit für Artefakte nicht belegt.",
+      "eligibility": "ja, öffentliches Repository (keine Lizenzbedingung genannt)", "status": "verfuegbar", "sources": ["https://docs.github.com/en/actions/reference/runners/github-hosted-runners", "https://docs.github.com/en/actions/reference/limits", "https://docs.github.com/en/billing/concepts/product-billing/github-actions", "https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features"],
+      "limits": {"max_concurrent": 5, "minutes_per_period": null, "period_days": 7}, "evidence": "O"
+    },
+    "kaggle": {
+      "name": "Kaggle Notebooks (CPU-Sitzung)", "url": "https://www.kaggle.com/docs/notebooks",
+      "free_quota": "GPU-Wochenkontingent 30 Stunden (schwankend); ob eine reine CPU-Sitzung gezählt wird, ist nicht belegt (S)", "architecture": "UNBELEGT (vermutlich x86_64; beim Start mit hardware_probe festhalten)",
+      "cores": "4", "ram": "30 GB (CPU-Sitzung), 29 GB (GPU-Sitzung)", "storage": "20 GB /kaggle/working (bleibt nach 'Save version'), Datasets bis 200 GB, 50 Dateien je Dataset (S)", "max_runtime": "12 Stunden", "concurrency": "offiziell UNBELEGT (Forum: 1 interaktiv + 2 Commit-Sitzungen)",
+      "automation": "kaggle-cli: kernels push, status, output, logs (logs nur im Changelog belegt); Authentifizierung über KAGGLE_API_TOKEN oder KAGGLE_USERNAME/KAGGLE_KEY", "persistence": "Output-Ordner, Datasets, Models", "network": "Internet je Sitzung zuschaltbar (Standard der CLI: aus)",
+      "billing_required": false, "credit_card_required": false,
+      "restrictions": "Plattformzahlen stammen aus Suchauszügen (Seite nur mit JavaScript lesbar). Idle-Timeout widersprüchlich (20 oder 60 Minuten). Missbrauchsregeln (Terms) nicht gelesen. Konto vorhanden, Zugang als Secrets KAGGLE_USERNAME und KAGGLE_API_TOKEN im Repository (nur Namen bekannt).",
+      "eligibility": "ja, eigenes Konto; keine Lizenzbedingung genannt", "status": "verfuegbar", "sources": ["https://www.kaggle.com/docs/notebooks", "https://github.com/Kaggle/kaggle-cli", "https://raw.githubusercontent.com/Kaggle/kaggle-cli/main/docs/kernels.md", "https://raw.githubusercontent.com/Kaggle/kaggle-cli/main/docs/kernels_metadata.md"],
+      "limits": {"max_concurrent": 1, "minutes_per_period": null, "period_days": 7}, "evidence": "S (Plattform) / O (CLI)"
+    },
+    "colab": {
+      "name": "Google Colab (kostenlose CPU-Laufzeit)", "url": "https://research.google.com/colaboratory/faq.html",
+      "free_quota": "kostenlos, Limits schwanken und werden nicht veröffentlicht (O)", "architecture": "UNBELEGT", "cores": "UNBELEGT", "ram": "Standardprofil, Zahl UNBELEGT", "storage": "UNBELEGT", "max_runtime": "höchstens 12 Stunden, Leerlauf beendet die Laufzeit", "concurrency": "UNBELEGT",
+      "automation": "nur manuell: ein vorbereitetes Notebook wird von einer Person gestartet. Das offizielle Colab-CLI und colab-mcp existieren, ihre Eignung für kostenlose Laufzeiten ist UNBELEGT und bleibt ungenutzt", "persistence": "nein", "network": "Internet, keine Proxys",
+      "billing_required": false, "credit_card_required": false,
+      "restrictions": "Verboten: Fernsteuerung (SSH, Remote Desktop) und Umgehung der Notebook-Oberfläche auf kostenlosen Laufzeiten, Mehrfachkonten, verteilte Rechenarbeiter, Mining, Proxys. Kein Keep-Alive, keine künstliche Verlängerung (research/cloud/colab-terms.md).",
+      "eligibility": "ja, eigenes Google-Konto, interaktive Nutzung", "status": "verfuegbar", "sources": ["https://research.google.com/colaboratory/faq.html", "https://github.com/googlecolab/google-colab-cli"],
+      "limits": {"max_concurrent": 1, "minutes_per_period": null, "period_days": 7}, "evidence": "O (FAQ)"
+    },
+    "circleci": {
+      "name": "CircleCI Free Plan mit Open-Source-Credits", "url": "https://circleci.com/pricing/",
+      "free_quota": "30.000 Credits im Monat (bis 6.000 Minuten Docker Small); Open-Source-Projekte bis 400.000 Credits im Monat auf Linux (Preisseite: Linux, Arm, Docker; Dokumentation: Linux) (O)", "architecture": "x86_64, arm64", "cores": "Arm Docker Medium 2 vCPU, Large 4 vCPU; Linux VM Arm Medium 2, Large 4; Docker Large 4; Windows Medium 4, Large 8; macOS M4 Pro Medium 6", "ram": "Arm Medium 8 GB, Arm Large 16 GB, Docker Large 8 GB",
+      "storage": "Arm VM 100 GB, Linux VM 150 GB (Konfigurationsreferenz)", "max_runtime": "UNBELEGT", "concurrency": "30-fach (Preisseite)", "automation": "API und CLI", "persistence": "Caches, Artefakte", "network": "Internet",
+      "billing_required": false, "credit_card_required": false,
+      "restrictions": "Auf dem Free Plan stoppen Jobs bei erschöpften Credits (Dokumentation), Open-Source-Builds laufen weiter. Konto und Projektverbindung legt der Eigentümer an. Die 400.000 Credits gelten für ein Open-Source-Projekt: dieses Repository steht unter PolyForm Noncommercial und ist keines.",
+      "eligibility": "Free Plan ja (nach Anmeldung); Open-Source-Credits nein, solange kein frei lizenziertes Teilprojekt veröffentlicht ist", "status": "anmeldung_erforderlich", "sources": ["https://circleci.com/pricing/", "https://circleci.com/docs/guides/plans-pricing/credits/", "https://circleci.com/docs/reference/configuration-reference/"],
+      "limits": null, "evidence": "O"
+    },
+    "blacksmith": {
+      "name": "Blacksmith", "url": "https://www.blacksmith.sh/pricing",
+      "free_quota": "3.000 x64-2vCPU-Minuten je Monat und Organisation (O); ARM-Minute zählt 0,625, macOS-6vCPU-Minute 20", "architecture": "x86_64, arm64, Apple M4", "cores": "2 bis 32 (Linux), 6 und 12 (macOS)", "ram": "UNBELEGT", "storage": "25 GB Cache je Repository und Woche", "max_runtime": "UNBELEGT", "concurrency": "UNBELEGT",
+      "automation": "Label im GitHub-Workflow (keine eigene API)", "persistence": "Cache", "network": "Internet",
+      "billing_required": true, "credit_card_required": true,
+      "restrictions": "Die Nutzungsbedingungen verlangen bei der Einrichtung ein Zahlungsmittel (Widerspruch zur Preisseite 'No credit card required'). Nach einer Drittquelle mit Zitat des Supports laufen Jobs bei erschöpftem Kontingent weiter und werden zu Listenpreisen berechnet (offizielle Aussage fehlt). Nur GitHub-Organisationen (S). Beides verletzt die Null-Euro-Regel.",
+      "eligibility": "Open-Source-Programm verlangt eine freizügige Lizenz: dieses Repository hat keine", "status": "ausgeschlossen", "sources": ["https://www.blacksmith.sh/pricing", "https://docs.blacksmith.sh/blacksmith-runners/overview", "https://docs.blacksmith.sh/about/terms-of-service"],
+      "limits": null, "evidence": "O (Preise, Bedingungen) / S (Überziehung)"
+    },
+    "travis-ci": {
+      "name": "Travis CI", "url": "https://docs.travis-ci.com/user/billing-overview/",
+      "free_quota": "Free Plan mit 20 gleichzeitigen Jobs, Credits nicht beziffert; Free Trial derzeit nicht verfügbar; Open-Source-Credits nur auf Anfrage beim Support", "architecture": "UNBELEGT", "cores": "UNBELEGT", "ram": "UNBELEGT", "storage": "UNBELEGT", "max_runtime": "UNBELEGT", "concurrency": "20", "automation": "UNBELEGT", "persistence": "UNBELEGT", "network": "UNBELEGT",
+      "billing_required": null, "credit_card_required": true,
+      "restrictions": "Builds nur mit positivem Credit-Saldo; der Testzeitraum verlangt Kartendaten. Die Plans-Seite war nicht lesbar.",
+      "eligibility": "nur auf Anfrage, Anspruch nicht dokumentiert", "status": "ausgeschlossen", "sources": ["https://docs.travis-ci.com/user/billing-overview/"], "limits": null, "evidence": "O (Docs) / Plans-Seite unlesbar"
+    },
+    "github-codespaces": {
+      "name": "GitHub Codespaces (Free-Plan)", "url": "https://docs.github.com/en/billing/concepts/product-billing/github-codespaces",
+      "free_quota": "120 Stunden Compute und 15 GB-Monat Speicher im Monat (O)", "architecture": "x86_64", "cores": "2 bis 32 (der Verbrauch wächst mit der Kernzahl)", "ram": "8 bis 128 GB", "storage": "32 bis 128 GB", "max_runtime": "UNBELEGT", "concurrency": "UNBELEGT", "automation": "interaktiv, gh codespace", "persistence": "ja", "network": "Internet",
+      "billing_required": null, "credit_card_required": null,
+      "restrictions": "Ohne hinterlegtes Zahlungsmittel wird die Nutzung nach dem Kontingent gesperrt (O); ob das Ausgabenlimit standardmäßig 0 USD ist, steht nicht dort. Der Eigentümer muss im Konto Zahlungsmittel und Ausgabenlimit prüfen, bevor es genutzt wird.",
+      "eligibility": "ja, eigenes Konto", "status": "anmeldung_erforderlich", "sources": ["https://docs.github.com/en/billing/concepts/product-billing/github-codespaces", "https://docs.github.com/en/codespaces/overview"], "limits": null, "evidence": "O"
+    },
+    "deepnote": {
+      "name": "Deepnote Free", "url": "https://deepnote.com/pricing",
+      "free_quota": "unbegrenzt Basic-Maschinen, Free 'forever', 3 Editoren und 5 Projekte (O)", "architecture": "UNBELEGT", "cores": "2 vCPU", "ram": "5 GB", "storage": "UNBELEGT", "max_runtime": "Hibernation nach 15 Minuten Leerlauf", "concurrency": "UNBELEGT", "automation": "Notebook-API nicht im Free-Plan; CLI-Cloud-Läufe UNBELEGT", "persistence": "UNBELEGT", "network": "UNBELEGT",
+      "billing_required": null, "credit_card_required": null, "restrictions": "2 vCPU und 5 GB sind für Benchmarks von 4 bis 6 Kernen nicht aussagekräftig; keine Automatisierung im Free-Plan.", "eligibility": "ja, aber ohne Nutzen", "status": "blockiert", "sources": ["https://deepnote.com/pricing"], "limits": null, "evidence": "O"
+    },
+    "datalore": {
+      "name": "JetBrains Datalore Cloud Free", "url": "https://www.jetbrains.com/help/datalore/datalore-plans.html",
+      "free_quota": "120 CPU-S-Maschinenstunden und 10 GB Speicher (O)", "architecture": "UNBELEGT", "cores": "UNBELEGT (CPU S)", "ram": "UNBELEGT", "storage": "10 GB", "max_runtime": "UNBELEGT", "concurrency": "zwei Notebooks parallel", "automation": "Notebook-API laut Plan-Seite", "persistence": "ja", "network": "UNBELEGT",
+      "billing_required": null, "credit_card_required": null, "restrictions": "Maschinendaten der Klasse CPU S nicht lesbar (Seite 404).", "eligibility": "ja", "status": "blockiert", "sources": ["https://www.jetbrains.com/help/datalore/datalore-plans.html"], "limits": null, "evidence": "O"
+    },
+    "lightning-ai": {
+      "name": "Lightning AI Studios (Free)", "url": "https://lightning.ai/pricing",
+      "free_quota": "40 Credits im Monat, ein kostenloses Studio mit 4-Stunden-Neustarts (O)", "architecture": "UNBELEGT", "cores": "bis 32", "ram": "16 GB (Standard-CPU-Studio)", "storage": "10 GB frei, 50 GB persistent", "max_runtime": "4 Stunden je CPU-Sitzung", "concurrency": "UNBELEGT", "automation": "lightning-sdk und CLI", "persistence": "ja", "network": "Internet",
+      "billing_required": false, "credit_card_required": false, "restrictions": "Verlangt eine Telefonnummer gegen Missbrauch (persönliche Angabe: Entscheidung des Eigentümers); Zusatznutzung wird abgerechnet.", "eligibility": "ja", "status": "anmeldung_erforderlich", "sources": ["https://lightning.ai/pricing", "https://lightning.ai/docs/cli/stable/command-details/studio"], "limits": null, "evidence": "S/O gemischt"
+    },
+    "huggingface-spaces": {
+      "name": "Hugging Face Spaces (CPU Basic)", "url": "https://huggingface.co/docs/hub/spaces-gpus",
+      "free_quota": "CPU Basic kostenlos: 2 vCPU, 16 GB RAM, 50 GB (nicht persistent)", "architecture": "x86_64", "cores": "2", "ram": "16 GB", "storage": "50 GB", "max_runtime": "Schlaf nach 48 Stunden Leerlauf", "concurrency": "UNBELEGT", "automation": "git, huggingface_hub, Log-API", "persistence": "nein", "network": "nur Ports 80/443/8080 ausgehend",
+      "billing_required": true, "credit_card_required": null, "restrictions": "Neue Gradio- und Docker-Spaces brauchen einen bezahlten Plan; nur statische Spaces sind frei. Außerdem ein Dienst für Anwendungen, kein Benchmark-Läufer.", "eligibility": "nein", "status": "ausgeschlossen", "sources": ["https://huggingface.co/docs/hub/spaces-overview", "https://huggingface.co/docs/hub/spaces-gpus"], "limits": null, "evidence": "O"
+    },
+    "modal": {
+      "name": "Modal Starter", "url": "https://modal.com/pricing",
+      "free_quota": "30 USD Guthaben im Monat", "architecture": "UNBELEGT", "cores": "nach Verbrauch", "ram": "nach Verbrauch", "storage": "UNBELEGT", "max_runtime": "UNBELEGT", "concurrency": "250 Container", "automation": "Python-SDK", "persistence": "UNBELEGT", "network": "Internet",
+      "billing_required": true, "credit_card_required": true, "restrictions": "Die Abrechnungsdokumentation verlangt ein hinterlegtes Zahlungsmittel für die Nutzung.", "eligibility": "nein", "status": "ausgeschlossen", "sources": ["https://modal.com/pricing", "https://modal.com/docs/guide/billing"], "limits": null, "evidence": "O"
+    },
+    "paperspace-saturn-ona": {
+      "name": "Paperspace Gradient, Saturn Cloud, Ona (Gitpod), Replicate", "url": "https://docs.digitalocean.com/products/paperspace/pricing/index.html.md",
+      "free_quota": "Paperspace Free CPU (C4) mit 6 oder 12 Stunden Auto-Shutdown (widersprüchlich); Saturn Free 30, 100 oder 150 Stunden (widersprüchlich); Ona ohne Free-Plan; Replicate nur Nutzungsabrechnung", "architecture": "UNBELEGT", "cores": "UNBELEGT", "ram": "UNBELEGT", "storage": "5 GB (Paperspace)", "max_runtime": "UNBELEGT", "concurrency": "ein Notebook (Paperspace, S)", "automation": "UNBELEGT", "persistence": "UNBELEGT", "network": "UNBELEGT",
+      "billing_required": null, "credit_card_required": null, "restrictions": "Die Quellen widersprechen sich oder waren nicht lesbar; Saturn Hosted Pro belastet die Karte.", "eligibility": "nicht geprüft", "status": "blockiert", "sources": ["https://docs.digitalocean.com/products/paperspace/pricing/index.html.md", "https://saturncloud.io/plans/hosted/", "https://ona.com/pricing", "https://replicate.com/pricing"], "limits": null, "evidence": "S"
+    },
+    "codeanywhere-glitch": {
+      "name": "Codeanywhere, Glitch", "url": "https://codeanywhere.com/pricing",
+      "free_quota": "eingestellt", "architecture": "-", "cores": "-", "ram": "-", "storage": "-", "max_runtime": "-", "concurrency": "-", "automation": "-", "persistence": "-", "network": "-",
+      "billing_required": null, "credit_card_required": null, "restrictions": "Codeanywhere wird am 1. Juli 2026 abgeschaltet (Neuanmeldungen geschlossen); Glitch-Hosting endete am 8. Juli 2025.", "eligibility": "-", "status": "ausgeschlossen", "sources": ["https://codeanywhere.com/pricing"], "limits": null, "evidence": "O/S"
+    },
+    "works-on-arm": {
+      "name": "Works on Arm (Arm-Entwicklerplattformen, OSU OSL aarch64, GitHub-Runner-Credits)", "url": "https://www.arm.com/markets/computing-infrastructure/works-on-arm",
+      "free_quota": "'free-of-cost access to Arm based developer platforms, cloud instances, and CI/CD environments' (O); die Seite führt teils veraltete Angebote (Equinix Metal eingestellt am 30.06.2026)", "architecture": "aarch64", "cores": "je Anbieter, UNBELEGT", "ram": "UNBELEGT", "storage": "UNBELEGT", "max_runtime": "nicht genannt", "concurrency": "Quota-basiert", "automation": "OpenStack beim OSU Open Source Lab", "persistence": "UNBELEGT", "network": "UNBELEGT",
+      "billing_required": false, "credit_card_required": null, "restrictions": "Das OSU Open Source Lab nennt die aarch64-VMs 'for functional development and continuous integration', nicht für Leistungsmessungen. Aktuelle Antragsbedingungen nach dem Wegfall von Equinix UNBELEGT.",
+      "eligibility": "nein als Gesamtprojekt (Open-Source-Bezug nötig); ein frei lizenziertes Teilprojekt wäre antragsfähig, Bewerbung nur nach Freigabe", "status": "anmeldung_erforderlich", "sources": ["https://www.arm.com/markets/computing-infrastructure/works-on-arm", "https://osuosl.org/services/aarch64/", "https://docs.equinix.com/goodbye-metal/"], "limits": null, "evidence": "O"
+    },
+    "gcc-compile-farm": {
+      "name": "GCC Compile Farm", "url": "https://portal.cfarm.net/",
+      "free_quota": "SSH-Zugang zu allen Maschinen der Farm (O)", "architecture": "x86_64, aarch64, ppc64le, s390x, riscv64, loongarch64 u. a.", "cores": "u. a. aarch64 Neoverse-N1 64 Kerne (cfarm424-426), Apple M1 8 Kerne (cfarm103), GB10 20 Kerne (cfarm107/108), x86_64 EPYC 7773X 128 Kerne (cfarm420-422)", "ram": "bis über 120 GB", "storage": "Home-Verzeichnisse, nicht gesichert", "max_runtime": "nicht genannt", "concurrency": "geteilte Maschinen", "automation": "SSH, cron (Regeln laut Mailingliste, S)", "persistence": "Home-Verzeichnis", "network": "SSH",
+      "billing_required": false, "credit_card_required": false, "restrictions": "Geteilte Maschinen, Messwerte schwanken; ausgelastete Maschinen meiden; Wiki mit den Nutzungsregeln war nicht lesbar.",
+      "eligibility": "nein als Gesamtprojekt ('free software developers'; GPL, BSD, MIT): PolyForm Noncommercial ist keine freie Lizenz; ein Beitrag zu llama.cpp (MIT) über einen eigenen Antrag ist denkbar, Entscheidung des Eigentümers", "status": "anmeldung_erforderlich", "sources": ["https://portal.cfarm.net/", "https://portal.cfarm.net/machines/list/"], "limits": null, "evidence": "O (Portal) / S (Regeln)"
+    },
+    "codeberg-ci": {
+      "name": "Codeberg CI (Woodpecker, Forgejo Actions)", "url": "https://docs.codeberg.org/ci/",
+      "free_quota": "gehostetes Woodpecker CI auf Antrag; Forgejo Actions eingeschränkt (O)", "architecture": "linux/amd64 als einziges Ziel", "cores": "UNBELEGT", "ram": "UNBELEGT", "storage": "UNBELEGT", "max_runtime": "UNBELEGT", "concurrency": "UNBELEGT", "automation": "Woodpecker-Pipelines", "persistence": "nein", "network": "UNBELEGT",
+      "billing_required": false, "credit_card_required": false, "restrictions": "Voraussetzung: frei lizenzierter, öffentlicher Quelltext auf Codeberg; 'as-is, might break at any time'; nur x86_64.", "eligibility": "nein (Lizenz)", "status": "ausgeschlossen", "sources": ["https://docs.codeberg.org/ci/", "https://docs.codeberg.org/ci/actions/"], "limits": null, "evidence": "O"
+    },
+    "openpower-hub": {
+      "name": "OpenPOWER Foundation Hub, OSU Open Source Lab POWER", "url": "https://openpowerfoundation.dev/hub/",
+      "free_quota": "freier Zugang zu POWER-Hardware für qualifizierte Open-Source-Projekte (O)", "architecture": "ppc64le", "cores": "VM bis 32 vCPU / 64 GB", "ram": "bis 64 GB (VM)", "storage": "UNBELEGT", "max_runtime": "nicht genannt", "concurrency": "Quota", "automation": "OpenStack, SSH", "persistence": "UNBELEGT", "network": "SSH",
+      "billing_required": false, "credit_card_required": false, "restrictions": "POWER ist nicht die Zielarchitektur (x86_64 und arm64); 'not ideal for performance testing'.", "eligibility": "nein (Open-Source-Projekt nötig)", "status": "ausgeschlossen", "sources": ["https://openpowerfoundation.dev/hub/", "https://osuosl.org/services/powerdev/"], "limits": null, "evidence": "O"
+    },
+    "ibm-linuxone": {
+      "name": "IBM LinuxONE Community Cloud", "url": "https://community.ibm.com/community/user/ibmz-and-linuxone/blogs/bruce-gilkes1/2023/03/28/get-access-to-linuxone",
+      "free_quota": "bis zu 120 Tage (IBM) bzw. 60 plus 60 Tage (Open Mainframe)", "architecture": "s390x", "cores": "UNBELEGT", "ram": "UNBELEGT", "storage": "UNBELEGT", "max_runtime": "-", "concurrency": "-", "automation": "-", "persistence": "-", "network": "-",
+      "billing_required": false, "credit_card_required": false, "restrictions": "Nach den Bedingungen (Fassung 2021, S) sind Last- und Leistungstests und die Veröffentlichung solcher Ergebnisse verboten; Zielarchitektur ist s390x nicht.", "eligibility": "nein", "status": "ausgeschlossen", "sources": ["https://openmainframeproject.org/news/developer-resources-for-linux-on-s390x/"], "limits": null, "evidence": "O/S"
+    },
+    "equinix-metal": {
+      "name": "Equinix Metal (Open-Source-Programm)", "url": "https://docs.equinix.com/goodbye-metal/",
+      "free_quota": "eingestellt", "architecture": "-", "cores": "-", "ram": "-", "storage": "-", "max_runtime": "-", "concurrency": "-", "automation": "-", "persistence": "-", "network": "-",
+      "billing_required": null, "credit_card_required": null, "restrictions": "Letzter Betriebstag 30.06.2026, Instanzen seit 01.07.2026 nicht mehr erreichbar.", "eligibility": "-", "status": "ausgeschlossen", "sources": ["https://docs.equinix.com/goodbye-metal/"], "limits": null, "evidence": "O"
+    },
+    "vendor-clouds-with-card": {
+      "name": "AWS Free Plan, Azure Free, Google Cloud, Oracle Cloud Always Free, Hetzner, Scaleway, AMD Developer Cloud", "url": "https://docs.cloud.google.com/free/docs/free-cloud-features",
+      "free_quota": "Guthaben oder Kleinstinstanzen; Oracle Always Free: 2 OCPU Ampere A1 und 12 GB (O); Google: 300 USD für 90 Tage, e2-micro (O)", "architecture": "x86_64, aarch64", "cores": "klein", "ram": "klein", "storage": "30 bis 200 GB", "max_runtime": "-", "concurrency": "-", "automation": "API", "persistence": "ja", "network": "Internet",
+      "billing_required": true, "credit_card_required": true, "restrictions": "Google verlangt 'a credit card or other payment method' (O); Oracle verlangt meist Telefonnummer und Karte (O); AMD Developer Cloud verlangt eine Karte bei der Anmeldung (S) und ist ein GPU-Angebot; Hetzner kennt kein Gratisangebot; bei AWS und Azure ist die Kartenpflicht offiziell nicht eindeutig, die Konten werden berechnet-fähig angelegt.", "eligibility": "-", "status": "ausgeschlossen", "sources": ["https://docs.cloud.google.com/free/docs/free-cloud-features", "https://docs.oracle.com/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm"], "limits": null, "evidence": "O/S"
+    },
+    "intel-amd-ampere-qualcomm-nvidia": {
+      "name": "Intel Tiber AI Cloud, Ampere, Qualcomm, NVIDIA Grace (Entwicklerprogramme)", "url": "https://cloud.intel.com/",
+      "free_quota": "kein belegtes kostenloses CPU-Inferenz-Entwicklerprogramm ohne Kreditkarte gefunden", "architecture": "-", "cores": "-", "ram": "-", "storage": "-", "max_runtime": "-", "concurrency": "-", "automation": "-", "persistence": "-", "network": "-",
+      "billing_required": null, "credit_card_required": null, "restrictions": "Intel: Status 2026 offiziell nicht belegt (Seite nur mit Titel lesbar). Hinweis: GB10- und Thor-Maschinen mit Arm-CPUs stehen in der GCC Compile Farm.", "eligibility": "-", "status": "blockiert", "sources": ["https://cloud.intel.com/"], "limits": null, "evidence": "S"
+    }
+  }
+}

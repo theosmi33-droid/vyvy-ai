@@ -1,0 +1,38 @@
+# Leistungsmatrix: Beschleunigung der lokalen KI (nur CPU)
+
+Stand 09.12.2026. Jede Zeile nennt Messwert, Quelle (Lauf) und Status: **implementiert**, **gemessen** (Cloud-Messung auf einer GitHub-VM, keine Zielhardware), **qualifiziert** (mit bestandener Qualitätsprüfung), **geschätzt**, **offen**. Gezählt werden nur vom Modell erzeugte Tokens (die Zahl des Servers). Cloud-Läufer streuen um 25 bis 37 Prozent; Vergleiche gelten nur innerhalb einer Maschine (ABBA). Die Freigaberegel bleibt: mindestens 30 Decode-Tokens pro Sekunde auf der Zielhardware, Qualität unverändert; **50 Tokens pro Sekunde sind Entwicklungsziel, nicht erreicht**.
+
+## Stand gegen das Ziel (Erzeugung, eigene Dateien q40-ple-q3, `llama-bench`, nur CPU, Lauf 48370893088)
+
+| Plattform (Cloud-VM, 4 vCPU) | STREAM Triad | E2B 1 / 2 / 4 Threads (tok/s) | E4B 1 / 2 / 4 Threads (tok/s) | Befund |
+|---|---|---|---|---|
+| x86-64, AMD EPYC 7763 | 30,8 GB/s (1 Thread), 38,1 GB/s (4) | 9,1 / 17,0 / 18,9 | 4,78 / 8,53 / 8,89 | ab 2 Threads kein Gewinn: Speicher begrenzt (rund 2 GB je Token bei 38 GB/s) |
+| ARM64, Neoverse N2 | 31,3 GB/s (1 Thread), 112,9 GB/s (4) | 6,7 / 11,9 / 21,0 | 3,39 / 6,21 / 11,1 | fast linear mit den Threads trotz 113 GB/s: Rechenleistung je Kern begrenzt |
+| Apple Silicon (macos-26) | – | – | – | Läufer wurde am 09.12.2026 nach 15 Minuten ohne Runner abgebrochen (zweimal); Wiederholung über `compute-matrix.yml` offen |
+
+Rechnung (keine Messung): bei der ARM-Skalierung wären für 50 tok/s mit E2B rund zehn Kerne dieser Klasse nötig; auf x86 mit 38 GB/s ist die Grenze bei etwa 19 tok/s erreicht und nur mit deutlich höherer Bandbreite überwindbar. Fremdmessung (nicht von uns): Gemma 4 E2B Q4_0 auf einem Ryzen 5 7530U, 6 Threads, llama.cpp: 25,7 tok/s (AMD-Community-Beitrag, siehe Quellen im Bericht).
+
+## Maßnahmen
+
+| Optimierung | Ausgangswert | Neuer Messwert | Verbesserung | RAM | Qualität | Sicherheit | Status |
+|---|---|---|---|---|---|---|---|
+| Deterministischer Schnellweg (Termine, überfällige Aufgaben, Stunden, Mail zusammenfassen oder beantworten) | jede Anfrage ruft das Modell zur Routenwahl (rund 60 % der Modellzeit) | 14 bis 39 % der Routen ohne Modellaufruf (clean 23 %, human 38,6 %, dach 30 %, lab 14,2 %), 0 Abweichungen vom Ideal | entfallene Aufrufe, Zeit je Anfrage ohne Modell rund 0 s | unverändert | 97/97 erhalten; E2B Lab 159/160, E4B Lab 160/160 | alle Engine-Prüfungen nach der Route laufen unverändert | implementiert, qualifiziert, Standard an (Abschalter `VYVY_FAST=0`) |
+| Kompakte Routenzeile statt JSON (`werkzeug\|angabe`, Grammatik) | 352 bis 363 Modell-Tokens für 12 Beispielanfragen | 89 bis 94 Tokens (E2B 94, E4B 89) | −73 bis −75 % Tokens | unverändert | Route-Probe 12/12 (E2B und E4B); Clean E2B 30/30, E4B 29/30; Qualifikation mit Human, DACH, Lab läuft (E2B zuletzt Lab 144/160, Ursachen behoben, Wiederholung offen) | Berechtigungs- und Kennungsprüfung unverändert; Kennungen nur aus dem Katalog | implementiert, **nicht freigegeben**, Standard aus (`VYVY_COMPACT_ROUTE`) |
+| Gesamtzeit der Clean-Suite E2B mit kompakter Route | 79,0 s (Mainline, JSON-Route, Lauf 48360439520) | 58,0 s (Lauf 48368851404) | −27 % (Einzellauf, Streuung der VM 25 bis 37 %) | – | Clean 30/30 | – | gemessen, nicht abgesichert |
+| Spekulatives Dekodieren, Gemma-Assistent (MTP), E4B | 8,89 tok/s | 8,62 tok/s (mtp1, Annahme 0,838) | −3 % | +275 MB (6489 → 6763 MB) | – | – | gemessen: kein Gewinn auf 2 Kernen, nicht übernommen (Lauf 48366531587) |
+| Spekulation mit N-Gramm-Verfahren | – | kein Gewinn auf 4 Kernen | – | – | – | – | gemessen (früherer Lauf), Standard aus; adaptive Entscheidung `perf_engine.decide_speculation` |
+| Rechenkern ik_llama.cpp statt llama.cpp, E4B (`llama-bench`, ABBA) | 8,59 tok/s Erzeugung, 34,9 tok/s Prompt (4 Threads) | 8,89 tok/s Erzeugung, 43,6 tok/s Prompt | Erzeugung −5,8 / −12,1 / +3,6 % (1 / 2 / 4 Threads), Prompt +29,5 / +29,1 / +25,0 % | – | – | – | gemessen (Lauf 48366504586): Erzeugung im Rauschen, Prompt-Lesen schneller; als Erzeugungshebel verworfen, für lange Prompts offen |
+| ik_llama.cpp im Produktstartweg (E2B, Clean-Suite) | 21,8 tok/s Erzeugung, 79,0 s (Lauf 48360439520) | 24,7 tok/s, 60,5 s (Lauf 48368488101) | +13 % / −23 % Zeit | 2780 MB PSS | Clean 30/30 | – | gemessen, Einzellauf; der Gewinn stammt voraussichtlich aus dem Prompt-Lesen und Cache-Verhalten, nicht aus der Erzeugung |
+| Speicher je Token (Bytes) | E2B rund 2 GB je Token (Rechnung aus 38 GB/s und 18,9 tok/s) | – | – | – | – | – | geschätzt; tiefere Quantisierung ändert die eingefrorene Modellbasis und braucht Genehmigung |
+| Thread-Zahl = physische Kerne | 12 Threads auf 6 Kernen (Fremdmessung): 21,4 tok/s | 6 Threads: 25,7 tok/s | +20 % | – | – | – | Fremdmessung; im Produkt wählt `operating_profile.autotune` nur qualifizierte Werte |
+| `-np 1` (ein Slot, keine Prompt-Zustände zwischen Personen) | – | – | – | gesenkt | – | Isolationsmaßnahme (FC-027/028) | implementiert, Standard in allen Profilen |
+| Build-Cache mit Herkunftsnachweis | Bau bei jedem Lauf | Treffer nur bei gleichem Commit, Toolchain, Betriebssystem, Flags | Wartezeit gespart | – | – | binäre Prüfsumme im Nachweis | implementiert |
+| Weight-Repacking, Kernel-Optimierung (AVX2, VNNI, NEON/SDOT), adaptive Leistungs-Engine, Backends (LiteRT-LM, OpenVINO, geistlib) | – | – | – | – | – | – | offen; Messplattform: `compute-matrix.yml` und Kaggle (siehe Zero-Cost-Politik) |
+
+## Nächste Optimierungen (Reihenfolge nach erwartetem Wert)
+
+1. Kompakte Route freigeben: Qualifikation mit dem behobenen Prompt (E2B und E4B) abwarten; nur bei 97/97 und Lab auf altem Stand Standard an.
+2. Plattformleiter vervollständigen (Apple Silicon, Intel-Mac, später Windows) über `compute-matrix.yml`, danach die Kernel-Frage je Architektur (ARM: Rechenleistung je Kern, x86: Bandbreite).
+3. Weitere Anfragen ohne Modellaufruf (Schnellweg ausbauen), nur mit belegter Null-Abweichung.
+4. Spekulation erneut auf einer CPU mit mehr als 4 Kernen messen (Kaggle: 4 Kerne, 30 GB RAM), bevor sie endgültig verworfen wird.
+5. Repacking und Kernel (ik_llama-Kerne für Q4_0 übernehmen, Ergebnisgleichheit mit festem Seed prüfen).

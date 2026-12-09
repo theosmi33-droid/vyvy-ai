@@ -1,0 +1,149 @@
+"""Benchmark tools, registry of free providers, matrix guard, Kaggle adapter, notebooks and the community package. Nothing is started or downloaded: llama-bench is a small fake script."""
+
+import json
+import re
+import stat
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from tools.benchmark import compare_results, hardware_probe, run_benchmark, schema  # noqa: E402
+from tools.free_compute import cost_guard, guard_matrix, registry  # noqa: E402
+from tools.free_compute.providers.kaggle import KaggleProvider  # noqa: E402
+
+FAKE_BENCH = '''#!/usr/bin/env python3
+import json, sys
+a = sys.argv
+t = int(a[a.index("-t") + 1]); n_p = int(a[a.index("-p") + 1]); n_g = int(a[a.index("-n") + 1])
+rate = 10.0 * t if n_g else 50.0 * t
+print(json.dumps([{"n_prompt": n_p, "n_gen": n_g, "avg_ts": rate, "stddev_ts": 0.5}]))
+'''
+
+
+def test_the_registry_follows_the_zero_cost_rules_and_the_markdown_is_current():
+    doc = registry.load()
+    assert registry.problems(doc) == []
+    assert registry.MD_PATH.read_text(encoding="utf-8") == registry.render(doc)
+    usable = [pid for pid, p in registry.for_guard(doc).items() if _free(p)]
+    assert sorted(usable) == ["colab", "github-actions", "kaggle"]  # nothing else passes the cost guard today
+    assert doc["providers"]["blacksmith"]["status"] == "ausgeschlossen" and doc["providers"]["circleci"]["status"] == "anmeldung_erforderlich"
+    assert set(registry.quota_limits(doc)) <= set(usable)
+
+
+def _free(entry: dict) -> bool:
+    try:
+        cost_guard.check_provider(entry)
+        return True
+    except cost_guard.CostRefused:
+        return False
+
+
+def test_the_matrix_guard_lets_free_runners_through_and_refuses_anything_that_could_cost():
+    ok = guard_matrix.guard([{"name": "arm", "runner": "ubuntu-24.04-arm", "flags": "-DGGML_NATIVE=ON"}, {"name": "mac", "runner": "macos-26"}])
+    assert [e["name"] for e in ok["include"]] == ["arm", "mac"]
+    for bad in ([{"name": "x", "runner": "ubuntu-latest-16-cores"}], [{"name": "x", "runner": "macos-26-xlarge"}], [{"name": "x", "runner": "ubuntu-24.04", "flags": "-DX=1; rm -rf /"}],
+                [{"name": "a", "runner": "ubuntu-24.04"}, {"name": "a", "runner": "ubuntu-24.04"}], [], [{"name": "x", "runner": "ubuntu-24.04", "extra": 1}]):
+        with pytest.raises((cost_guard.CostRefused, ValueError)):
+            guard_matrix.guard(bad)
+
+
+def test_the_hardware_probe_reads_this_machine_without_personal_data():
+    p = hardware_probe.probe(bandwidth=False)
+    assert p["architecture"] and p["virtual_cores"] and "container_limits" in p and p["memory_bandwidth_gb_s"] is None
+    text = json.dumps(p).lower()
+    import getpass
+    import socket
+
+    assert socket.gethostname().lower() not in text or len(socket.gethostname()) < 4  # no host name
+    assert getpass.getuser().lower() not in text or len(getpass.getuser()) < 4  # no user name
+
+
+def test_run_benchmark_writes_valid_records_raw_data_apart_and_the_comparison_never_merges_cpus(tmp_path):
+    bench = tmp_path / "llama-bench"
+    bench.write_text(FAKE_BENCH, encoding="utf-8")
+    bench.chmod(bench.stat().st_mode | stat.S_IEXEC)
+    model = tmp_path / "m.gguf"
+    model.write_bytes(b"x" * 2048)
+    for variant in ("base", "spec"):
+        out = tmp_path / variant
+        rc = run_benchmark.main(["--bench", str(bench), "--model", str(model), "--model-name", "gemma-4-e2b", "--quantisation", "q40-ple-q3", "--provider", "github-actions", "--runner-type", "ubuntu-24.04",
+                                 "--git-commit", "a" * 40, "--runtime-commit", "b" * 40, "--variant", variant, "--threads", "1,2", "--reps", "1", "--out", str(out)])
+        assert rc == 0
+    recs = json.loads((tmp_path / "base" / "summary.json").read_text(encoding="utf-8"))
+    assert [r["threads"] for r in recs] == [1, 2] and recs[0]["decode_tokens_per_s"] == 10.0 and recs[1]["prefill_tokens_per_s"] == 100.0 and all(r["cost_eur"] == 0.0 for r in recs)
+    assert (tmp_path / "base" / "raw.jsonl").exists() and len((tmp_path / "base" / "raw.jsonl").read_text().splitlines()) == 4  # raw apart from the summary
+    assert recs[0]["time_to_first_token_s"] == round(256 / 50.0, 3) and recs[0]["model_sha256"] and len(recs[0]["model_sha256"]) == 64
+    a = [tmp_path / "base" / "summary.json", tmp_path / "spec" / "summary.json"]
+    text = compare_results.table(compare_results.load(a), 50.0)
+    assert "| spec | 2 |" in text and "+0.0 %" in text  # the same machine: the variant is compared with `base` of the same threads
+    other = json.loads(a[0].read_text(encoding="utf-8"))
+    for r in other:
+        r["cpu_model"] = "Andere CPU"
+        r["experiment_id"] = "z"
+    (tmp_path / "other.json").write_text(json.dumps(other), encoding="utf-8")
+    merged = compare_results.table(compare_results.load([*a, tmp_path / "other.json"]), 50.0)
+    assert merged.count("### github-actions") == 2  # two CPU models, two tables
+
+
+def test_the_kaggle_adapter_writes_a_private_cpu_only_kernel_and_reads_the_status(tmp_path):
+    calls = []
+    states = {"running": "KernelWorkerStatus.RUNNING", "done": "KernelWorkerStatus.COMPLETE", "bad": "KernelWorkerStatus.ERROR"}
+
+    def run(argv):
+        calls.append(argv)
+        return 0, states["done"] if argv[2] == "status" else "ok"
+
+    k = KaggleProvider("vyvyowner", tmp_path / "k", run=run)
+    params = {"slug": "vyvy-e2b-cpu", "dataset_slug": "vyvy-models", "model_file": "q40-ple-q3.gguf", "repo_commit": "a" * 40, "runtime_commit": "b" * 40, "sha256": "c" * 64, "model_name": "gemma-4-e2b", "quantisation": "q40-ple-q3"}
+    job = {"id": "J1", "kind": "benchmark", "params": params}
+    assert k.can_run(job)[0] and not k.can_run({**job, "params": {**params, "sha256": "zz"}})[0] and not k.can_run({"id": "J2", "kind": "benchmark", "params": {}})[0]
+    assert k.submit(job) == "vyvyowner/vyvy-e2b-cpu" and calls[0][:3] == ["kaggle", "kernels", "push"]
+    meta = json.loads((tmp_path / "k" / "vyvy-e2b-cpu" / "kernel-metadata.json").read_text(encoding="utf-8"))
+    assert meta["enable_gpu"] is False and meta["is_private"] is True and meta["dataset_sources"] == ["vyvyowner/vyvy-models"]
+    script = (tmp_path / "k" / "vyvy-e2b-cpu" / "script.py").read_text(encoding="utf-8")
+    assert "a" * 40 in script and "KAGGLE" not in script and "token" not in script.lower()  # no credential in the kernel
+    assert k.status("vyvyowner/vyvy-e2b-cpu") == "succeeded"
+    k.run = lambda argv: (0, states["bad"])
+    assert k.status("x/y") == "failed"
+    k.run = lambda argv: (1, "")
+    assert k.status("x/y") == "unknown"
+    with pytest.raises(ValueError):
+        KaggleProvider("../evil", tmp_path)
+
+
+def test_notebooks_are_valid_cpu_only_and_hold_no_secret():
+    for name in ("kaggle_cpu_benchmark.ipynb", "colab_cpu_benchmark.ipynb"):
+        nb = json.loads((ROOT / "research" / "notebooks" / name).read_text(encoding="utf-8"))
+        text = "\n".join("".join(c["source"]) for c in nb["cells"])
+        assert nb["nbformat"] == 4 and "notebook_run.py" in text and "SHA256" in text.upper()
+        assert not re.search(r"(?i)(?:api[_-]?key|secret|password|token)\s*=\s*[\"'][^\"']{6,}|ghp_[A-Za-z0-9]|kaggle_key", text), name  # no credential assigned or pasted
+        assert "Beschleuniger" in text and "cuda" not in text.lower()  # CPU only
+
+
+def test_the_community_package_has_no_network_calls_and_checks_the_model_hash():
+    folder = ROOT / "tools" / "benchmark"
+    code = "\n".join((folder / n).read_text(encoding="utf-8") for n in ("run_benchmark.py", "hardware_probe.py", "schema.py", "compare_results.py")) + (folder / "community" / "run.sh").read_text(encoding="utf-8") \
+        + (folder / "community" / "run.ps1").read_text(encoding="utf-8")
+    for forbidden in ("urllib", "requests", "http://", "https://", "socket", "curl", "wget", "Invoke-WebRequest", "subprocess.Popen(["):
+        assert forbidden not in code, forbidden
+    assert "sha256" in (folder / "community" / "run.sh").read_text(encoding="utf-8").lower() and "SHA256" in (folder / "community" / "run.ps1").read_text(encoding="utf-8")
+    readme = (folder / "community" / "README.md").read_text(encoding="utf-8")
+    assert "Keine Verbindung ins Netz" in readme and "Rechnername" in readme
+
+
+def test_notebook_run_refuses_a_wrong_hash_and_unsafe_build_options(tmp_path):
+    from tools.benchmark import notebook_run
+
+    model = tmp_path / "m.gguf"
+    model.write_bytes(b"abc")
+    base = ["--repo-commit", "a" * 40, "--runtime-commit", "b" * 40, "--model", str(model), "--sha256", "0" * 64, "--model-name", "m", "--quantisation", "q", "--provider", "p", "--runner-type", "r", "--out", str(tmp_path / "o")]
+    with pytest.raises(SystemExit, match="Prüfsumme"):
+        notebook_run.main(base)
+    with pytest.raises(SystemExit, match="CMake"):
+        notebook_run.main([*base, "--cmake-flag", "-DX=1; rm -rf /"])
+    with pytest.raises(SystemExit):
+        notebook_run.main([*base[:1], "zz", *base[2:]])
