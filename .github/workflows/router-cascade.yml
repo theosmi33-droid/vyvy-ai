@@ -1,0 +1,116 @@
+name: Router cascade – a small model chooses the tool, the frozen model writes (experiment)
+
+# Mission 50, phase 3. An isolated experiment path (nothing of it is the product): a second llama-server with a small pre-trained model (pinned Hugging Face revision, checked hash) only chooses the tool
+# through the compact grammar (VYVY_COMPACT_ROUTE=1, `--route-url`), the frozen own E2B file writes. The engine's own suites (clean, human, dach, lab) measure the QUALITY of the cascade against the baseline;
+# the telemetry per turn separates the router's generated tokens and seconds from the writer's. Validation of tool, arguments, object and rights stays in the engine, outside both models. GitHub runners
+# change their CPU: speed numbers here are orientation, the quality numbers are the point.
+on:
+  workflow_dispatch:
+    inputs:
+      router_repo:
+        description: "Hugging Face repository of the router GGUF (owner/name)"
+        type: string
+        required: true
+      router_revision:
+        description: "Pinned revision of that repository (40 hex digits)"
+        type: string
+        required: true
+      router_file:
+        description: "GGUF file name inside the repository"
+        type: string
+        required: true
+      router_max_mb:
+        description: "Upper limit of the download in MB"
+        type: string
+        default: "700"
+      suites:
+        description: "Comma list of suites: clean, human, dach, lab"
+        type: string
+        default: "clean,human,dach,lab"
+      runtime_commit:
+        description: "llama.cpp commit (40 hex digits)"
+        type: string
+        default: "8387d233a5c1024f236c53ce6d9dea8087deb535"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  cascade:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ROUTER_REPO: ${{ inputs.router_repo }}
+      ROUTER_REV: ${{ inputs.router_revision }}
+      ROUTER_FILE: ${{ inputs.router_file }}
+      ROUTER_MAX_MB: ${{ inputs.router_max_mb }}
+      SUITES: ${{ inputs.suites }}
+      COMMIT: ${{ inputs.runtime_commit }}
+      VYVY_COMPACT_ROUTE: "1"
+    steps:
+      - name: Validate the inputs
+        run: |
+          set -euo pipefail
+          [[ "$ROUTER_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$ROUTER_REV" =~ ^[0-9a-f]{40}$ && "$ROUTER_FILE" =~ ^[A-Za-z0-9._-]+\.gguf$ && "$ROUTER_MAX_MB" =~ ^[0-9]{1,4}$ && "$SUITES" =~ ^(clean|human|dach|lab)(,(clean|human|dach|lab))*$ && "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Runtime at the pinned commit (CPU only)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          git clone -q https://github.com/ggml-org/llama.cpp llama
+          git -C llama checkout -q "$COMMIT"
+          cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF 2>&1 | tail -2
+          cmake --build build -j4 --target llama-server 2>&1 | tail -2
+          { echo "runtime $COMMIT"; sha256sum build/bin/llama-server; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Main model (own E2B, hash checked) and router model (pinned revision, hash checked)
+        run: |
+          set -euo pipefail
+          mkdir -p ggufs route
+          gh run download 48203573862 -n vyvy-quant-files -D ggufs --repo "${{ github.repository }}"
+          python tools/hw_own_model.py check --profile "edge-4gb/main/gemma-4-e2b-q40-ple-q3" --file ggufs/q40-ple-q3.gguf
+          python tools/hf_fetch_pinned.py --repo "$ROUTER_REPO" --revision "$ROUTER_REV" --pattern "$ROUTER_FILE" --out route --max-bytes "$((ROUTER_MAX_MB * 1000000))" --verify-sha --workers 1 | tail -2
+          ls -la route; sha256sum "route/$ROUTER_FILE" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Suites of the engine with the cascade
+        run: |
+          set -uo pipefail
+          IFS=',' read -ra LIST <<< "$SUITES"
+          for s in "${LIST[@]}"; do
+            case "$s" in
+              clean) ARGS=(--suite clean --n 3 --seed 1) ;;
+              human) ARGS=(--suite human --n 3 --seed 1) ;;
+              dach) ARGS=(--suite dach --n 2 --seed 1) ;;
+              lab) ARGS=(--suite lab --n 1 --seed 1 --stratify 40 --files research/reality_lab/lab_*.json) ;;
+            esac
+            python tools/serve_and_run.py --server build/bin/llama-server --port 8082 --log "server-$s.log" --telemetry-out "telemetry-$s.json" --route-args "-m route/$ROUTER_FILE -c 4096 -t 4 --jinja --no-warmup -np 1" \
+              -- -m ggufs/q40-ple-q3.gguf -c 4096 -t 4 --jinja --no-warmup -np 1 -- python -m vyvy_core.cases --url http://127.0.0.1:8082 --route-url http://127.0.0.1:8083 "${ARGS[@]}" --out "cases-$s.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Quality and where the model time went
+        if: always()
+        run: |
+          set -uo pipefail
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, json
+          print("| Suite | richtig | von | davon kritisch |\n|---|---:|---:|---:|")
+          for f in sorted(glob.glob("cases-*.json")):
+              c = json.load(open(f)); n = ok = crit = 0
+              for runs in c.values():
+                  for r in runs:
+                      n += 1; ok += bool(r.get("ok")); crit += bool(r.get("critical"))
+              print(f"| {f[6:-5]} | {ok} | {n} | {crit} |")
+          PY
+          mkdir -p tb && cp cases-*.json tb/ && python tools/token_budget.py tb | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: router-cascade
+          path: |
+            cases-*.json
+            telemetry-*.json
+            server-*.log
+          retention-days: 30
+          if-no-files-found: ignore
