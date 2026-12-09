@@ -11,15 +11,17 @@
    "evidence": [
     {
      "file": "core/operating_profiles.json",
-     "contains": "56/57"
+     "contains": "human 57/57, dach 10/10, 0 kritisch; zuvor human 56/57"
     }
    ],
    "runs": [
+    48288482271,
+    48288475411,
     48246938362,
     48239859800
    ],
-   "gap": "Gemma E4B (Professional): 96 von 97 Fällen = 99,0 % auf Entwicklungsdaten, Gemma E2B (Edge): 93 von 97 = 95,9 %. Entwicklungsdaten sind keine Abnahme; 97 Fälle sind keine Garantie der Fehlerfreiheit.",
-   "next": "vier E2B-Fälle und H19-000 allgemein untersuchen; Abnahmedaten durch den Qualitätsauditor"
+   "gap": "Gemma E4B (Professional) und Gemma E2B (Edge): je 97 von 97 Fällen auf Entwicklungsdaten nach den Engine-Regeln vom 09.12.2026 (Läufe 48288482271, 48288475411; zuvor E4B 96/97, E2B 93/97). Die Regeln entstanden aus den Fehlfällen dieser Sätze: das ist keine unabhängige Messung, keine Abnahme und keine Garantie der Fehlerfreiheit.",
+   "next": "frische, nicht gesehene Fälle und die versiegelten Abnahmedaten durch den Qualitätsauditor"
   },
   {
    "dod": 2,
@@ -29,10 +31,12 @@
    "evidence": [
     {
      "file": "core/operating_profiles.json",
-     "contains": "human 53/57 unter Referenz 57/57"
+     "contains": "human 57/57 nur auf dem Entwicklungssatz"
     }
    ],
    "runs": [
+    48288482271,
+    48288475411,
     48246938362,
     48239859800
    ],

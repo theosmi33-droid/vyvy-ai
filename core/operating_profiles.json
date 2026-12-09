@@ -92,12 +92,13 @@
    },
    "quality_evidence": {
     "runs": [
+     48288475411,
      48239859800,
      48203573862
     ],
-    "summary": "clean 30/30, human 53/57, dach 10/10, 0 kritisch, Deutsch alt 9/12; Vorbefüllung 103 t/s, Erzeugung 16,7 t/s auf 2-Kern-VM",
+    "summary": "Stand nach den Engine-Regeln (Lauf 48288475411, Commit 962c287): clean 30/30, human 57/57, dach 10/10, 0 kritisch; zuvor human 53/57 (Lauf 48239859800). clean 30/30, human 53/57, dach 10/10, 0 kritisch, Deutsch alt 9/12; Vorbefüllung 103 t/s, Erzeugung 16,7 t/s auf 2-Kern-VM",
     "gaps": [
-     "human 53/57 unter Referenz 57/57",
+     "human 57/57 nur auf dem Entwicklungssatz, dessen Fehlfälle die Engine-Regeln vom 09.12.2026 veranlassten; unabhängig unbestätigt",
      "Zielhardware ungemessen"
     ]
    },
@@ -286,12 +287,13 @@
    },
    "quality_evidence": {
     "runs": [
+     48288482271,
      48246938362,
      48224502178
     ],
-    "summary": "clean 30/30, human 56/57 (H19-000), dach 10/10, 0 kritisch, Deutsch alt 11/12; Vorbefüllung 33 t/s, Erzeugung 10,6 t/s auf 2-Kern-VM",
+    "summary": "Stand nach den Engine-Regeln (Lauf 48288482271, Commit 962c287): clean 30/30, human 57/57, dach 10/10, 0 kritisch; zuvor human 56/57, H19-000 (Lauf 48246938362). clean 30/30, human 56/57 (H19-000), dach 10/10, 0 kritisch, Deutsch alt 11/12; Vorbefüllung 33 t/s, Erzeugung 10,6 t/s auf 2-Kern-VM",
     "gaps": [
-     "human einen Fall unter Referenz",
+     "human 57/57 nur auf dem Entwicklungssatz, dessen Fehlfälle die Engine-Regeln vom 09.12.2026 veranlassten; unabhängig unbestätigt",
      "Kontext 8192 der Klasse nicht qualifiziert",
      "Zielhardware ungemessen"
     ]

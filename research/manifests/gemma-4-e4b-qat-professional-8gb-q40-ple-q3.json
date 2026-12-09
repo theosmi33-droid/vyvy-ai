@@ -174,15 +174,21 @@
    "run": 48224502178,
    "art": "Verlustmaß in der Quantisierung",
    "ergebnis": "KLD gegen BF16 0,0468 (Herstellerdatei 0,0404), gleiches Top-Token 92,4 % (92,9 %)"
+  },
+  {
+   "stand": "09.12.2026",
+   "run": 48288482271,
+   "art": "Engine-Suiten nach den allgemeinen Engine-Regeln vom 09.12.2026 (Commit 962c287: Terminsuche mit Tagesfilter, Titel hinter dem Einleitungswort, Terminfrage eines Tages hinter dem Modell, Schreibweise der Quelle im Prompt): clean 30, human 3, dach 2 (Entwicklungsdaten, 2-Kern-Cloud-VM)",
+   "ergebnis": "clean 30/30, human 57/57, dach 10/10, 0 kritische Fehler; Erzeugung 13,8 t/s auf der 2-Kern-VM (Ziel 30 t/s dort nicht erreichbar); Speicher dieses Laufs nicht neu ausgewertet. Vorher: human 56/57 (H19-000). Die Regeln entstanden nach dem Lesen genau dieser Fälle: das Ergebnis auf diesen Entwicklungssätzen ist keine unabhängige Messung, die versiegelten Abnahmedaten sind unberührt"
   }
  ],
  "known_limitations": [
   "Verlustmaß KLD 16 % schlechter als die Herstellerdatei (Aufgabentest ohne Unterschied, außerhalb der Suiten ungeprüft)",
-  "human 56/57 gegen 57/57 der Referenz Qwen3.5-4B (ein Fall, H19-000): Qualitätsverschlechterung gegenüber der Referenz ist in der unabhängigen Abnahme zu bewerten",
   "Erzeugung 10,6 t/s und Vorbefüllung 33 t/s auf der 2-Kern-Cloud-VM, Ziele 30 und 100 t/s dort nicht erreichbar, auf Zielhardware ungemessen",
   "Server-Spitze 6992 MB bei Grenze 8000 MB, Gesamtspeicher mit Hülle und Diensten nicht gemessen",
   "Datei liegt nur als Lauf-Artefakt (Lauf 48224502178, bis 16.12.2026), nicht veröffentlicht",
-  "keine unabhängige Abnahme"
+  "keine unabhängige Abnahme",
+  "human 57/57 nur auf dem Entwicklungssatz, nachdem die Regeln aus den Fehlfällen dieses Satzes entstanden; unabhängig zu bestätigen mit frischen Fällen und der versiegelten Abnahme (Auditor)"
  ],
  "ownership_statement": "Die Ausgangsgewichte stammen von google unter Apache-2.0; Vyvy besitzt sie nicht. Eigentum und Verantwortung von Vyvy betreffen nur die eigenen Änderungen: eigene Quantisierung (q40-ple-q3) ohne Wichtungsmatrix.",
  "reversibility": "Jede Fassung ist durch Rückkehr auf die Referenzfassung (Qwen3.5-4B, Paket qwen3.5-4b) ersetzbar; die Modellauswahl steht in core/model_packs.json, kein Hersteller-Dienst und kein automatisches Update"

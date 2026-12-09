@@ -168,15 +168,21 @@
    "run": 48203573862,
    "art": "Engine-Test in der Quantisierung, clean 30, human 3, dach 2",
    "ergebnis": "clean 30/30, human 53/57 (dieselben vier Fehler wie die Herstellerdatei: H05-001, H06-002, H15-002, H19-000), dach 10/10, 0 kritisch; KLD gegen BF16 0,0701 (Herstellerdatei 0,0597), gleiches Top-Token 89,0 % (89,8 %)"
+  },
+  {
+   "stand": "09.12.2026",
+   "run": 48288475411,
+   "art": "Engine-Suiten nach den allgemeinen Engine-Regeln vom 09.12.2026 (Commit 962c287: Terminsuche mit Tagesfilter, Titel hinter dem Einleitungswort, Terminfrage eines Tages hinter dem Modell, Schreibweise der Quelle im Prompt): clean 30, human 3, dach 2 (Entwicklungsdaten, 2-Kern-Cloud-VM)",
+   "ergebnis": "clean 30/30, human 57/57, dach 10/10, 0 kritische Fehler; Erzeugung 16,2 t/s auf der 2-Kern-VM (Ziel 30 t/s dort nicht erreichbar); Speicher dieses Laufs nicht neu ausgewertet. Vorher: human 53/57 (H05-001, H06-002, H15-002, H19-000). Die Regeln entstanden nach dem Lesen genau dieser Fälle: das Ergebnis auf diesen Entwicklungssätzen ist keine unabhängige Messung, die versiegelten Abnahmedaten sind unberührt"
   }
  ],
  "known_limitations": [
   "Verlustmaß KLD 17 % schlechter als die Herstellerdatei (Aufgabentest ohne Unterschied, außerhalb der Suiten ungeprüft)",
   "Deutsch alt 9/12 gegen 10/12 der Herstellerdatei (ein Fall, im Rauschen)",
-  "Qualität der Familie unter dem 98-Prozent-Tor (human 53/57)",
   "Server-Spitze 3892 MB bei Grenze 4000 MB: 108 MB Luft, Gesamtspeicher mit Hülle und Diensten nicht gemessen",
   "Datei liegt nur als Lauf-Artefakt (Lauf 48203573862, bis 16.12.2026), nicht veröffentlicht",
-  "keine unabhängige Abnahme"
+  "keine unabhängige Abnahme",
+  "human 57/57 nur auf dem Entwicklungssatz, nachdem die Regeln aus den Fehlfällen dieses Satzes entstanden; unabhängig zu bestätigen mit frischen Fällen und der versiegelten Abnahme (Auditor)"
  ],
  "ownership_statement": "Die Ausgangsgewichte stammen von google unter Apache-2.0; Vyvy besitzt sie nicht. Eigentum und Verantwortung von Vyvy betreffen nur die eigenen Änderungen: eigene Quantisierung (q40-ple-q3) ohne Wichtungsmatrix.",
  "reversibility": "Jede Fassung ist durch Rückkehr auf die Referenzfassung (Qwen3.5-4B, Paket qwen3.5-4b) ersetzbar; die Modellauswahl steht in core/model_packs.json, kein Hersteller-Dienst und kein automatisches Update"

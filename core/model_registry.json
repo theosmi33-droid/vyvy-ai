@@ -9,7 +9,7 @@
     "pack": "gemma-4-e2b-qat",
     "profile": "edge-4gb",
     "blocked": "Herstellerdatei: Server-Spitze 4805 MB gemessen, Grenze 4000 MB. Eigene Quantisierung q40-ple-q3 (2432 MB; Manifest research/manifests/gemma-4-e2b-qat-edge-4gb-q40-ple-q3.json) in der vollständigen Qualifikation (Lauf 48239859800) bei 3892 MB Spitze (PSS 3883, Swap 0, SSD-Lesen 0), Qualität gleich der Herstellerdatei (clean 30/30, 0 kritisch, Deutsch 9/12 gegen 10/12); offen: Qualität der Familie unter dem 98-Prozent-Tor (human 53/57), Gesamtspeicher mit Hülle und Diensten, Quelle der Datei, unabhängige Abnahme",
-    "note": "Entwicklungsbasis (Owner-Entscheid 09.12.2026): eigene Quantisierung q40-ple-q3. Qwen3.5-4B bleibt Referenz und Rückfall, solange die Qualitätslücken (human 53/57 gegen 57/57) nicht geschlossen sind."
+    "note": "Entwicklungsbasis (Owner-Entscheid 09.12.2026): eigene Quantisierung q40-ple-q3. Qwen3.5-4B bleibt Referenz und Rückfall, solange die Qualität nicht unabhängig bestätigt ist (human 57/57 auf dem Entwicklungssatz nach den Engine-Regeln vom 09.12.2026, Lauf 48288475411; zuvor 53/57)."
    },
    "challenger": [],
    "fallback": {
@@ -59,7 +59,7 @@
    "candidate": {
     "pack": "gemma-4-e4b-qat",
     "profile": "professional-8gb",
-    "note": "Führender Entwicklungskandidat (Owner-Entscheid 09.12.2026): eigene Quantisierung q40-ple-q3 (Manifest research/manifests/gemma-4-e4b-qat-professional-8gb-q40-ple-q3.json). Vollständige Qualifikation (Lauf 48246938362, Herstellerdatei als Kontrolle): Server-Spitze 6992 MB gegen 8133 MB (Herstellerdatei über der Klasse), clean 30/30, human 56/57 (H19-000, wie die Herstellerdatei), dach 10/10, 0 kritisch, Zeit je Zug 8,5 s gegen 18,9 s der Referenz, Erzeugung 10,6 t/s und Vorbefüllung 33 t/s auf der 2-Kern-Cloud-VM. Offen: human einen Fall unter der Referenz (57/57), Gesamtspeicher mit Hülle und Diensten, Dateiquelle, unabhängige Abnahme; keine Produktionsfreigabe."
+    "note": "Führender Entwicklungskandidat (Owner-Entscheid 09.12.2026): eigene Quantisierung q40-ple-q3 (Manifest research/manifests/gemma-4-e4b-qat-professional-8gb-q40-ple-q3.json). Vollständige Qualifikation (Lauf 48246938362, Herstellerdatei als Kontrolle): Server-Spitze 6992 MB gegen 8133 MB (Herstellerdatei über der Klasse), clean 30/30, human 56/57 (H19-000, wie die Herstellerdatei), dach 10/10, 0 kritisch, Zeit je Zug 8,5 s gegen 18,9 s der Referenz, Erzeugung 10,6 t/s und Vorbefüllung 33 t/s auf der 2-Kern-Cloud-VM. Stand nach den Engine-Regeln (Lauf 48288482271): human 57/57 auf dem Entwicklungssatz, unabhängig unbestätigt. Offen: Gesamtspeicher mit Hülle und Diensten, Dateiquelle, unabhängige Abnahme; keine Produktionsfreigabe."
    },
    "challenger": [],
    "fallback": {
