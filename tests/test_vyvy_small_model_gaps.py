@@ -231,3 +231,12 @@ def test_the_compact_grammar_requires_the_search_word_where_a_search_is_asked_fo
     assert 't-mail-summary ::= "mail_summary" ("|" ("m1")?)?' in g  # tools without a required word keep the optional chain
     assert RS.parse_compact("pdf_find|vertrag|kuendigungsfrist", cat) == {"tool": "pdf_find", "doc_id": "vertrag", "query": "kuendigungsfrist"}
     assert RS.parse_compact("pdf_find||kuendigungsfrist", cat) == {"tool": "pdf_find", "query": "kuendigungsfrist"}
+
+
+def test_a_search_word_in_another_spelling_of_the_same_word_is_kept():
+    from vyvy_core import route_schema as RS
+
+    cat = {"docs": {"vertrag": "Vertrag"}}
+    assert RS.repair_compact({"tool": "pdf_find", "doc_id": "vertrag", "query": "Kündigungsfrist"}, "kuendigungsfrist vertrag", cat)["query"] == "Kündigungsfrist"
+    assert RS.repair_compact({"tool": "pdf_find", "query": "Kuendigungsfrist"}, "Wo steht die Kündigungsfrist?", cat)["query"] == "Kuendigungsfrist"
+    assert "query" not in RS.repair_compact({"tool": "calendar_find", "query": "Wann ist mein Termin mit Frau Jansen?"}, "Du, Wann ist das Gespräch mit Demir?", cat)

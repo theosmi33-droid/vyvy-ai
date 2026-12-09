@@ -99,13 +99,23 @@ def parse_compact(text: str, catalog: dict | None = None) -> dict | None:
     return route
 
 
+def _fold(text: str) -> str:
+    return text.casefold().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
+
+
+def _grounded(word: str, words: list[str]) -> bool:
+    import difflib
+
+    return any(word in w or w in word or difflib.SequenceMatcher(None, word, w).ratio() >= 0.8 for w in words if len(w) >= 3)
+
+
 def repair_compact(route: dict, utterance: str, catalog: dict | None) -> dict:
     """Two repairs of a compact route that the code can decide without the model (measured on the real model: it copies a sentence of the instructions into a search word, and leaves out the identifier when the request says
     only "the sender"). (1) A search word whose words do not occur in the person's own request is dropped. (2) A mail, document or sheet tool without an identifier gets the only one of the person's catalog."""
     out = dict(route)
-    low = (utterance or "").casefold()
+    words = re.findall(r"[\wäöüß]+", _fold(utterance or ""))
     q = out.get("query")
-    if q and any(len(w) >= 3 and w.casefold() not in low for w in re.findall(r"[\wäöüß]+", q)):
+    if q and any(len(w) >= 3 and not _grounded(_fold(w), words) for w in re.findall(r"[\wäöüß]+", q)):  # "Kündigungsfrist" for "kuendigungsfrist" is the same word (measured: A06-002)
         del out["query"]
     wanted = {"mail_summary": "mail_id", "mail_draft": "mail_id", "pdf_find": "doc_id", "sheet_sum": "sheet_id", "project_gaps": "project_id"}.get(out.get("tool", ""))
     if wanted and not out.get(wanted):
