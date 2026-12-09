@@ -395,6 +395,19 @@ class Assistant:
             args = {"title": clar["title"], "due": cues[0].isoformat(), "person": None}
             return Answer("needs_confirmation", f"Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: {args['title']}; Frist {T.de_date(cues[0])}\nBitte bestätigen.", sources=["Sprachnotiz"], proposal={"action": "task.create", "args": args},
                           trace={"route": {"tool": "task_from_note", "text": utterance}, "tool": "task_from_note", "followup_of": "clarification", "date_read_by_code": args["due"], "clarified": {"field": clar["field"], "chosen": args["due"], "options": clar["options"]}})
+        if clar is not None and clar.get("kind") == "object" and len(utterance.split()) <= 10:  # "Die neue, 2026." after "Welches Dokument?": the words pick exactly one entry, the original question runs with it
+            u = _tokens(self._followup_core(utterance))
+            score = {i: _overlap(u, _tokens(t)) for i, t in clar["options"].items()}
+            best = max(score.values(), default=0)
+            winners = [i for i, v in score.items() if v == best]
+            if best > 0 and len(winners) == 1:
+                clar["status"] = "resolved"
+                route = {"tool": clar["tool"], **clar["route"], clar["field"]: winners[0]}
+                route.setdefault("query", clar["utterance"])
+                ans = self._ask(who, f"{clar['utterance']} {self._followup_core(utterance)}", catalog, route_override=route)  # the question and the choice as ONE text: the check that the chosen object is supported by the words now finds the choice in them
+                ans.trace["followup_of"] = "object_clarification"
+                ans.trace["clarified"] = {"field": clar["field"], "chosen": winners[0], "options": list(clar["options"])}
+                return ans
         if not self.history:
             return None
         utterance = self._followup_core(utterance)
@@ -636,6 +649,7 @@ class Assistant:
                     trace[f"{arg}_resolved_by_code"] = tied[0]
                     continue
                 shown = tied if len(tied) > 1 else list(options)
+                trace["clarify"] = {"field": arg, "kind": "object", "tool": tool, "route": {k: route.get(k) for k in ARG_FIELDS if route.get(k) is not None and k != arg}, "utterance": utterance, "options": {i: options[i] for i in shown}}  # the next short answer ("die von 2026") is the choice; the question itself stays
                 return Answer("abstained", ("Meinen Sie " + " oder ".join(f"„{options[i]}“" for i in shown[:3]) + "?") if len(tied) > 1 else "Welchen Eintrag meinen Sie? " + "; ".join(options.values()), trace=trace, completion_tokens=used)
             if chosen and options and chosen not in options and unknown:
                 if len(options) == 1:

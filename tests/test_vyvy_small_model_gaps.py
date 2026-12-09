@@ -137,3 +137,23 @@ def test_chatter_after_a_request_about_another_person_does_not_turn_it_into_an_o
     a, d = make({"tool": "calendar_day", "date": "morgen"})
     r = a.ask(ANNA, u, acc.CATALOG)
     assert r.status == "refused" and "Teambesprechung" not in r.text and "Geheimes" not in r.text and r.trace.get("scope_decline") == "other_person"
+
+
+def test_the_answer_to_which_document_picks_one_and_the_original_question_runs_with_it():
+    from vyvy_core.data import FixtureData
+
+    d = FixtureData()
+    d.docs = {"d1": {"tenant": "t1", "pages": ["Preisliste Stand 2025. Der Stundensatz beträgt 154 Euro."]}, "d2": {"tenant": "t1", "pages": ["Preisliste Stand 2026. Der Stundensatz beträgt 552 Euro."]}}
+    cat = {"docs": {"d1": "Preisliste Stand 2025", "d2": "Preisliste Stand 2026"}}
+    routes = {"Was steht in der Preisliste zum Stundensatz?": {"tool": "pdf_find", "query": "Stundensatz"}, "Ich bräuchte kurz was: Die neue, 2026.": {"tool": "pdf_find", "doc_id": "d2", "query": "neue"}}  # the model loses the topic in turn two
+
+    def chat(messages, schema):
+        if schema is ROUTE_SCHEMA:
+            return json.dumps({k: None for k in ROUTE_FIELDS} | routes.get(messages[-1]["content"], {"tool": "none"}))
+        return "x"
+
+    a = Assistant(Scripted(chat), d, Policy({k: set(v) for k, v in acc.GRANTS.items()} | {"clerk": {"doc.read"}}, d.owner_of), Ledger(), today=lambda: acc.TODAY)
+    first = a.ask(ANNA, "Was steht in der Preisliste zum Stundensatz?", cat)
+    assert first.status == "abstained" and "Preisliste Stand 2026" in first.text
+    second = a.ask(ANNA, "Ich bräuchte kurz was: Die neue, 2026.", cat)
+    assert "552" in second.text and "154" not in second.text and second.trace.get("followup_of") == "object_clarification"
