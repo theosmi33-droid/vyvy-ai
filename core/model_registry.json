@@ -59,7 +59,7 @@
    "candidate": {
     "pack": "gemma-4-e4b-qat",
     "profile": "professional-8gb",
-    "note": "Führender Entwicklungskandidat (Owner-Entscheid 09.12.2026): eigene Quantisierung q40-ple-q3. Keine Produktionsfreigabe ohne vollständige Qualifikation (Lauf 48246938362) und unabhängige Abnahme; Qualität gegenüber der Referenz darf nicht sinken. Herstellerdatei: Qualität 98,97 %, Zeit je Zug −54 % gegen die Referenz, aber Gesamtspeicher 8149 MB über der Klasse. Eigene Quantisierung q40-ple-q3 (4054 MB Datei, Lauf 48224502178) im Engine-Test mit identischem Ergebnis wie die Herstellerdatei (clean 30/30, human 56/57 mit demselben Fehler H19-000, dach 10/10, 0 kritisch) bei 6,84 GB Server-Spitze (Herstellerdatei im selben Lauf 7,91 GB); vollständige Qualifikation, Quelle der Datei und unabhängige Abnahme offen"
+    "note": "Führender Entwicklungskandidat (Owner-Entscheid 09.12.2026): eigene Quantisierung q40-ple-q3 (Manifest research/manifests/gemma-4-e4b-qat-professional-8gb-q40-ple-q3.json). Vollständige Qualifikation (Lauf 48246938362, Herstellerdatei als Kontrolle): Server-Spitze 6992 MB gegen 8133 MB (Herstellerdatei über der Klasse), clean 30/30, human 56/57 (H19-000, wie die Herstellerdatei), dach 10/10, 0 kritisch, Zeit je Zug 8,5 s gegen 18,9 s der Referenz, Erzeugung 10,6 t/s und Vorbefüllung 33 t/s auf der 2-Kern-Cloud-VM. Offen: human einen Fall unter der Referenz (57/57), Gesamtspeicher mit Hülle und Diensten, Dateiquelle, unabhängige Abnahme; keine Produktionsfreigabe."
    },
    "challenger": [],
    "fallback": {

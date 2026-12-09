@@ -133,5 +133,33 @@
   "Server-Spitze 3892 MB bei Grenze 4000 MB: 108 MB Luft, Gesamtspeicher mit Hülle und Diensten nicht gemessen",
   "Datei liegt nur als Lauf-Artefakt (Lauf 48203573862, bis 16.12.2026), nicht veröffentlicht",
   "keine unabhängige Abnahme"
+ ],
+ "gemma-4-e4b-qat/professional-8gb+q40-ple-q3": [
+  {
+   "stand": "09.12.2026",
+   "run": 48246938362,
+   "art": "Stufe 1 Batterie v2, Clean-Suite, human 3, dach 2, Kalt- und Warmstart, Ressourcentabelle (Entwicklungsdaten, 2-Kern-Cloud-VM, Herstellerdatei im selben Lauf als Kontrolle)",
+   "ergebnis": "Deutsch alt 11/12 (Kontrolle 11/12); Kategorien 10/10, 5/5, 6/6, 6/6, 5/5, 5/7, 2/2; Engine clean 30/30; Erzeugung 10,6 t/s (Kontrolle 10,3), Vorbefüllung 33,3 t/s (32,3); erstes Token 0,94 s; Antwortzeit P50 2,3 s, P95 8,1 s; RSS Spitze 6992 MB, PSS 6983 MB (Kontrolle 8133/8123); Laden kalt 12,0 s (18,0); Swap 0, SSD-Lesen 0 MB"
+  },
+  {
+   "stand": "09.12.2026",
+   "run": 48246938362,
+   "art": "Engine-Suiten im Qualifikationslauf",
+   "ergebnis": "clean 30/30, human 56/57 (derselbe Fehler H19-000 wie die Herstellerdatei), dach 10/10, 0 kritisch; Zeit je Zug 8,5 s, 7,6 s, 16,4 s (Herstellerdatei 8,2, 7,6, 16,7)"
+  },
+  {
+   "stand": "09.12.2026",
+   "run": 48224502178,
+   "art": "Verlustmaß in der Quantisierung",
+   "ergebnis": "KLD gegen BF16 0,0468 (Herstellerdatei 0,0404), gleiches Top-Token 92,4 % (92,9 %)"
+  }
+ ],
+ "gemma-4-e4b-qat/professional-8gb+q40-ple-q3#limits": [
+  "Verlustmaß KLD 16 % schlechter als die Herstellerdatei (Aufgabentest ohne Unterschied, außerhalb der Suiten ungeprüft)",
+  "human 56/57 gegen 57/57 der Referenz Qwen3.5-4B (ein Fall, H19-000): Qualitätsverschlechterung gegenüber der Referenz ist in der unabhängigen Abnahme zu bewerten",
+  "Erzeugung 10,6 t/s und Vorbefüllung 33 t/s auf der 2-Kern-Cloud-VM, Ziele 30 und 100 t/s dort nicht erreichbar, auf Zielhardware ungemessen",
+  "Server-Spitze 6992 MB bei Grenze 8000 MB, Gesamtspeicher mit Hülle und Diensten nicht gemessen",
+  "Datei liegt nur als Lauf-Artefakt (Lauf 48224502178, bis 16.12.2026), nicht veröffentlicht",
+  "keine unabhängige Abnahme"
  ]
 }
