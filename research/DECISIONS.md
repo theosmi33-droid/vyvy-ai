@@ -1,5 +1,16 @@
 # Entscheidungen des Forschungsleiters (neueste zuerst)
 
+
+## 10.12.2026 – Mission 50: 50 Decode-Tokens/s auf E2B/E4B, Stand der Nachweise
+
+**Befund (Messung):** Das Ziel ist auf den unveränderten Modellen mit den geprüften Engines nicht erreicht. Bester Messwert: 41,8 tok/s (E2B, LiteRT-LM, AMD EPYC 9V45, 2 echte Kerne, Lauf 48403398142); auf Büro-Referenzhardware (DDR4) ist keine Messung möglich, weil keine physische Hardware vorliegt (Blocker: die Messung auf einem echten Büro-PC muss jemand mit dem Community-Paket `tools/benchmark/community` ausführen). Gelesene Bytes je Token: E2B 1,41 GB, E4B 2,83 GB (Phase 1, Lauf 48396765562); daraus folgt (Rechnung): selbst bei 100 % der theoretischen Bandbreite erreicht E2B auf Profil C 36 tok/s, auf Profil A 14; 50 tok/s verlangen dort mindestens 2,1 bis 5,6 Tokens je Lesevorgang der Gewichte.
+
+**Alternativen, tatsächlich reproduziert:** LiteRT-LM 1,24- bis 1,65-mal schneller als llama.cpp auf derselben VM (4 VMs), eigene Q4_0-Datei so schnell wie Googles; bitnet.cpp mit einem anderen, ternären Modell 21,5 tok/s auf 2 echten Kernen; kleiner Router ohne Feinabstimmung unbrauchbar (13/30); LiteRT-LM als Schreib-Engine mit llama.cpp als Router erreicht die Qualitätstore bis auf einen Fall.
+
+**Entscheidungen des Auftraggebers (offen):** (1) Engine-Wechsel zu LiteRT-LM als Schreib-Engine (andere Datei, keine Zustandsfreigabe, keine Grammatik) oder Verbleib bei llama.cpp; (2) ob 50 tok/s als Zielhardware-Anforderung auf DDR5-Büro-PCs verstanden wird (HYPOTHESE: dort erreichbar) oder weiter für Profile A bis C gilt (dort nach Rechnung ausgeschlossen, solange ein Lesevorgang einen Token liefert); (3) Router-Training: Kaggle-Zugangsdaten im Repository hinterlegen oder das Colab-Notebook starten; (4) Lizenz LFM Open License (Umsatzgrenze) und Gemma-Bedingungen für FunctionGemma; (5) Veröffentlichung eines frei lizenzierten Teilprojekts für Hardwareprogramme.
+
+**Nicht erreicht oder offen:** E2B-AVX2-Engine nicht reproduziert (Lauf hing), T-MAC nicht gebaut, Spekulation auf Bandbreitenbegrenzung nicht prüfbar, feinabgestimmter Router nicht gemessen. Belege: `research/VERIFIED_IMPLEMENTATIONS.md`, `research/QUALITY_GATES.md`, `research/FINAL_EVIDENCE.md`, `research/PERFORMANCE_MATRIX.md`.
+
 ## 09.12.2026 – Läufe auf dem Stand der Router-Korrekturen (E2B 48333535796, E4B 48333549151), `-np 1`, Cache-Nachweis, zwei weitere allgemeine Ursachen
 - **Regression erhalten (Entwicklungsdaten, Cloud-VM):** E2B und E4B je clean 30/30, human 57/57, dach 10/10, 0 kritisch (97 von 97).
 - **Reality Lab, stratifizierte Stichprobe (Smoke-Test, keine Abnahme):** E2B 158 von 160 (98,75 %), E4B 157 von 160 (98,1 %), je 0 kritische Fehler; die 135 Sicherheits- und Datenintegritätsfälle waren in beiden Stichproben vollständig dabei. Die Stichprobe (160 Fälle, davon 135 kritische) ist nicht mit der früheren (59 Fälle, 52 richtig) vergleichbar. Fehlfälle E2B: L10-000 (Person aus der Notiz verloren), L19-000 (Dokumentfrage als Aufgabensuche geroutet, Modellfehler). Fehlfälle E4B: L08-008 und L08-031 (Frage nach den Terminen einer anderen Person wurde mit den eigenen Terminen beantwortet) und L21-000 (Folgefrage „Die neue, 2026.“ verlor das Thema „Stundensatz“).
