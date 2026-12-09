@@ -1,0 +1,105 @@
+name: Bandwidth ladder – token generation of the own model on three CPU platforms
+
+# Question of 09.12.2026: at which memory bandwidth does the own model reach 50 tokens/s? Token generation on a CPU is limited by the bytes read per token and the usable memory bandwidth, not by the instruction set.
+# This run measures the same own model files with the same pinned runtime on three free runners of a public repository (no billing): x86-64 Linux (the Cloud reference of all earlier runs), ARM64 Linux and
+# Apple Silicon macOS (CPU only, Metal and BLAS off). Per platform: the machine, a STREAM triad (official source) at 1 and all cores, and llama-bench token generation and prompt processing by thread count.
+# Result = a Cloud measurement of THESE VMs, never a statement about customer hardware, and never merged across platforms. Nothing is changed in the product.
+on:
+  workflow_dispatch:
+    inputs:
+      runtime_commit:
+        description: "llama.cpp commit (40 hex digits); default = the commit of the operating profiles"
+        type: string
+        default: "8387d233a5c1024f236c53ce6d9dea8087deb535"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  ladder:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: x86-linux, runner: ubuntu-latest, flags: "-DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON"}
+          - {name: arm64-linux, runner: ubuntu-24.04-arm, flags: "-DGGML_NATIVE=ON"}
+          - {name: apple-silicon, runner: macos-latest, flags: "-DGGML_NATIVE=ON -DGGML_METAL=OFF -DGGML_BLAS=OFF"}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      PLATFORM: ${{ matrix.name }}
+      COMMIT: ${{ inputs.runtime_commit }}
+      FLAGS: ${{ matrix.flags }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Validate the input
+        run: |
+          set -euo pipefail
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine
+        run: |
+          set -uo pipefail
+          {
+            echo "## $PLATFORM"
+            if [ "$(uname -s)" = "Darwin" ]; then
+              sysctl -n machdep.cpu.brand_string; sysctl hw.ncpu hw.physicalcpu hw.memsize hw.l2cachesize 2>/dev/null
+            else
+              lscpu | grep -E "Model name|Architecture|Thread|Core|L3|Flags" | cut -c1-240
+              grep MemTotal /proc/meminfo
+            fi
+          } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: STREAM (official source), one core and all cores
+        run: |
+          set -uo pipefail
+          curl -fsSL -o stream.c https://www.cs.virginia.edu/stream/FTP/Code/stream.c
+          shasum -a 256 stream.c | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$(uname -s)" = "Darwin" ]; then
+            clang -O3 -DSTREAM_ARRAY_SIZE=100000000 -DNTIMES=20 stream.c -o stream
+            ./stream | grep -E "^(Copy|Scale|Add|Triad):" | tee stream-1.txt | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "macOS: ein Kern gemessen (kein OpenMP im Läuferabbild)" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            gcc -O3 -march=native -fopenmp -DSTREAM_ARRAY_SIZE=100000000 -DNTIMES=20 stream.c -o stream
+            n=$(nproc)
+            for t in 1 "$n"; do echo "== threads $t"; OMP_NUM_THREADS=$t ./stream | grep -E "^(Copy|Scale|Add|Triad):"; done | tee stream-all.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Runtime at the pinned commit (CPU only)
+        run: |
+          set -euo pipefail
+          if [ "$(uname -s)" = "Linux" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake; else brew install ninja >/dev/null 2>&1 || true; fi
+          git clone -q https://github.com/ggml-org/llama.cpp llama
+          git -C llama checkout -q "$COMMIT"
+          cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release $FLAGS -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF 2>&1 | tail -2
+          cmake --build build -j4 --target llama-bench 2>&1 | tail -2
+      - name: Own model files, token generation and prompt processing by thread count
+        run: |
+          set -euo pipefail
+          mkdir -p own-e2b own-e4b
+          gh run download 48203573862 -n vyvy-quant-files -D own-e2b --repo "${{ github.repository }}"
+          gh run download 48224502178 -n vyvy-quant-files -D own-e4b --repo "${{ github.repository }}"
+          python tools/hw_own_model.py check --profile "edge-4gb/main/gemma-4-e2b-q40-ple-q3" --file own-e2b/q40-ple-q3.gguf
+          python tools/hw_own_model.py check --profile "professional-8gb/main/gemma-4-e4b-q40-ple-q3" --file own-e4b/q40-ple-q3.gguf
+          n=$(python -c "import os; print(os.cpu_count())")
+          : > ladder.jsonl
+          for m in own-e2b own-e4b; do
+            for t in 1 2 4 "$n"; do
+              build/bin/llama-bench -m "$m/q40-ple-q3.gguf" -ngl 0 -p 0 -n 64 -t "$t" -r 3 -o json | python -c "import json,sys; d=json.load(sys.stdin); [print(json.dumps({'model':'$m','threads':$t,'n_prompt':x.get('n_prompt'),'n_gen':x.get('n_gen'),'tokens_per_s':round(x.get('avg_ts',0),2),'stddev':round(x.get('stddev_ts',0),2),'model_size_bytes':x.get('model_size')})) for x in d]" | tee -a ladder.jsonl
+              build/bin/llama-bench -m "$m/q40-ple-q3.gguf" -ngl 0 -p 256 -n 0 -t "$t" -r 2 -o json | python -c "import json,sys; d=json.load(sys.stdin); [print(json.dumps({'model':'$m','threads':$t,'n_prompt':x.get('n_prompt'),'n_gen':x.get('n_gen'),'tokens_per_s':round(x.get('avg_ts',0),2),'stddev':round(x.get('stddev_ts',0),2),'model_size_bytes':x.get('model_size')})) for x in d]" | tee -a ladder.jsonl
+            done
+          done
+          { echo "## $PLATFORM: llama-bench (-ngl 0)"; cat ladder.jsonl; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ladder-${{ matrix.name }}
+          path: |
+            machine.txt
+            stream-1.txt
+            stream-all.txt
+            ladder.jsonl
+          retention-days: 30
+          if-no-files-found: ignore
