@@ -1,5 +1,10 @@
 # Entscheidungen des Forschungsleiters (neueste zuerst)
 
+## 09.12.2026 – Build-Cache verifiziert: Treffer, gleiches Binary, 5,7 Minuten je Echtlauf gespart (Läufe 48308895013 und 48312260297)
+- **Erster Lauf (Schlüssel gefüllt):** kein Treffer, Bauen 5,7 Minuten, Binary-Hash `1808a17b…`. **Zweiter Lauf, gleicher Schlüssel** (`llama-server-43f0459c…`, gebunden an Commit, Architektur, Betriebssystem, gcc 15.2.0, CMake 4.5.1, Läuferabbild, Build-Flags): **Treffer, Bauen entfällt, gleicher Hash des gestarteten Binaries**, Herkunftsschritt bestanden, `verified: true` (Professional, Kontext 8192). Ersparnis je Echtlauf: **5,7 Minuten** (das Bauen), gemessen am Schritt, nicht am Gesamtlauf (die Läufe haben verschiedene Messumfänge). Übrig bleibt das Laden der Modelldatei aus dem Artefakt mit rund 5,3 Minuten je Lauf; sie darf nicht in einen öffentlichen Cache.
+- **Öffentlicher Test zu den Landungen:** grün (48310369114, 48312491596; ein dazwischen liegender Lauf wurde wie vorgesehen durch den neueren abgelöst).
+- **Noch nicht gemessen:** Wirkung auf `model-qualify.yml` (gleiche Technik, noch kein zweiter Lauf) und Rückgang der Bot-Commits (erst nach einem Tag sichtbar). Die übrigen 25 Arbeitsabläufe bleiben unverändert; ein Umbau lohnt dort nur mit gemessenem Nutzen.
+
 ## 09.12.2026 – Messung vor Entscheidung (30 t/s auf A/B/C): gelesene Bytes je Token mit den eigenen Dateien (Läufe 48310392672 E2B, 48310405452 E4B)
 - **Gemessen auf der Cloud-VM (2 Kerne, Entwicklungsdaten, nicht Zielhardware; `llama-bench` am Commit des Betriebsprofils, Prüfsumme der Datei gegen das Profil geprüft):**
   - **E2B:** Erzeugung 13,0 / 21,2 / 21,1 t/s bei 1 / 2 / 4 Fäden (die VM hat 2 Kerne: ab 2 Fäden Stillstand), Prompt-Verarbeitung 73 / 144 / 150 t/s, Lesebandbreite 36,6 / 38,1 / 38,2 GB/s. **Ein Token liest höchstens 38,2 / 21,1 = 1,81 GB (75 % der Datei von 2,43 GB).**
