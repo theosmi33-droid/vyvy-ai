@@ -106,7 +106,15 @@ def plan(candidates: list[dict], packs: dict) -> list[dict]:
             raise ValueError(f"{c['pack']}: Laufzeit {p.runtime.get('repo')}@{p.runtime.get('commit')!r} ist kein unveränderlicher Commit (40 Hexziffern)")
         if not p.fits_class(prof):
             raise ValueError(f"{c['pack']}: keine offizielle Datei für {prof}")
-        row = {"name": f"{c['pack']}-{prof}", "pack": c["pack"], "profile": prof, "repo": p.repo, "file": p.file_for(prof), "runtime_repo": p.runtime["repo"], "runtime_commit": p.runtime["commit"], "revision": p.revision or "-", "flags": p.flags_for(prof)}
+        label, own = c.get("label", ""), c.get("own")
+        if own is not None:
+            if not (isinstance(own, dict) and re.fullmatch(r"[0-9]{6,20}", str(own.get("run", ""))) and re.fullmatch(r"[a-z0-9-]{3,60}", str(own.get("artifact", ""))) and re.fullmatch(r"[A-Za-z0-9._-]{3,80}\.gguf", str(own.get("file", ""))) and re.fullmatch(r"[0-9a-f]{64}", str(own.get("sha256", "")))):
+                raise ValueError(f"{c['pack']}: eigene Datei braucht run (Ziffern), artifact, file (.gguf) und sha256 (64 Hexziffern)")
+            if not re.fullmatch(r"[a-z0-9][a-z0-9.-]{1,30}", label):
+                raise ValueError(f"{c['pack']}: eine eigene Datei braucht eine Bezeichnung (label), damit sie nie mit der Herstellerdatei verwechselt wird")
+        elif label:
+            raise ValueError(f"{c['pack']}: label nur zusammen mit einer eigenen Datei")
+        row = {"name": f"{c['pack']}-{label}-{prof}" if label else f"{c['pack']}-{prof}", "label": label or "-", "own": f"{own['run']}:{own['artifact']}:{own['file']}:{own['sha256']}" if own else "-", "pack": c["pack"], "profile": prof, "repo": p.repo, "file": p.file_for(prof), "runtime_repo": p.runtime["repo"], "runtime_commit": p.runtime["commit"], "revision": p.revision or "-", "flags": p.flags_for(prof)}
         for k, v in row.items():
             if not SAFE.fullmatch(v):
                 raise ValueError(f"{row['name']}: Wert von {k} enthält unzulässige Zeichen")
@@ -157,7 +165,7 @@ def collect_row(directory: Path, item: dict) -> dict:
         return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
 
     q, c, t = load("qualify"), load("cases"), load("telemetry")
-    row = {"pack": item["pack"], "profile": item["profile"]}
+    row = {"pack": item["pack"] + (f" ({item['label']})" if item.get("label", "-") != "-" else ""), "profile": item["profile"]}
     if q:
         row.update({"german": f"{q['german_passed']}/{q['german_of']}", "language": q["german_language_share"], "loops": q["loops"], "generation_tps": q["generation_tps"], "prefill_tps": q["prefill_tps"], "ttft_s": q["ttft_s_mean"]})
         if q.get("v2"):
@@ -203,11 +211,11 @@ def inner(argv: list[str]) -> int:
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    if argv and argv[0] == "plan":  # prints one line per candidate: name|pack|profile|repo|file|runtime_repo|runtime_commit|revision|flags
+    if argv and argv[0] == "plan":  # prints one line per candidate: name|pack|profile|repo|file|runtime_repo|runtime_commit|revision|flags|own
         from vyvy_core import model_pack
 
         for r in plan(json.loads(argv[1]), model_pack.load()):
-            print("|".join(r[k] for k in ("name", "pack", "profile", "repo", "file", "runtime_repo", "runtime_commit", "revision", "flags")))
+            print("|".join(r[k] for k in ("name", "pack", "profile", "repo", "file", "runtime_repo", "runtime_commit", "revision", "flags", "own")))
         return 0
     if argv and argv[0] == "inner":  # inner --url U --pack P --name N --extra "human:2,dach:1": the battery, the clean suite and the extra suites against ONE running server
         return inner(argv[1:])

@@ -23,6 +23,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   qualify:
@@ -48,7 +49,7 @@ jobs:
           set -uo pipefail
           lscpu | grep -E "Model name|Flags" | cut -c1-200 | tee -a "$GITHUB_STEP_SUMMARY"
           n=0
-          while IFS='|' read -r name pack profile repo file rrepo rcommit pinned flags; do
+          while IFS='|' read -r name pack profile repo file rrepo rcommit pinned flags own; do
             n=$((n+1))
             echo "::group::$name"
             [[ "$EXTRA_FLAGS" =~ ^[A-Za-z0-9._+\ -]*$ ]] || { echo "unzulässiges Zeichen in extra_flags"; exit 1; }
@@ -65,7 +66,16 @@ jobs:
             if [[ "$pinned" =~ ^[0-9a-f]{40}$ ]]; then rev="$pinned"; echo "feste Revision $rev" | tee -a "$GITHUB_STEP_SUMMARY"; else
               rev=$(python -c "import json,sys,urllib.request; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/'+sys.argv[1]))['sha'])" "$repo"); echo "BEWEGLICHE Revision (kein Abnahmebezug): $rev" | tee -a "$GITHUB_STEP_SUMMARY"; fi
             echo "$repo@$rev $file" | tee -a "$GITHUB_STEP_SUMMARY"
-            python tools/hf_fetch_pinned.py --repo "$repo" --revision "$rev" --pattern "$file" --out model --max-bytes 8000000000 --verify-sha --workers 1 | tail -1 | cut -c1-120
+            if [ "$own" = "-" ]; then
+              python tools/hf_fetch_pinned.py --repo "$repo" --revision "$rev" --pattern "$file" --out model --max-bytes 8000000000 --verify-sha --workers 1 | tail -1 | cut -c1-120
+            else
+              # own file (own quantisation): the artifact of an earlier run of this repository, its hash fixed in the candidate; the official file stays the control in the same run
+              IFS=':' read -r orun oart ofile osha <<< "$own"
+              mkdir -p model-own model
+              GH_TOKEN="${{ github.token }}" gh run download "$orun" -n "$oart" -D model-own --repo "${{ github.repository }}" || { echo "{\"error\":\"own artifact missing\"}" > "qualify-$name.json"; continue; }
+              [ "$(sha256sum "model-own/$ofile" | cut -d' ' -f1)" = "$osha" ] || { echo "Prüfsumme der eigenen Datei stimmt nicht" | tee -a "$GITHUB_STEP_SUMMARY"; echo "{\"error\":\"own file hash mismatch\"}" > "qualify-$name.json"; rm -f "model-own/$ofile"; continue; }
+              mv "model-own/$ofile" "model/$ofile"; file="$ofile"; echo "eigene Datei $ofile aus Lauf $orun, sha256 $osha" | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
             [ -f "model/$file" ] || { echo "{\"error\":\"model file missing\"}" > "qualify-$name.json"; continue; }
             python tools/env_probe.py --model "model/$file" --runtime-rev "$(git -C "$rt-src" rev-parse HEAD)" --context 4096 > "env-$name.json" < /dev/null
             sync; echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null || true  # cold start: the first load reads the file from disk

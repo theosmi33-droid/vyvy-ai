@@ -98,3 +98,19 @@ def test_a_server_without_slot_actions_is_reported_with_its_reason_and_not_as_is
     monkeypatch.setattr(llm.urllib.request, "urlopen", refuse)
     c = llm.LlamaServer("http://x:1")
     assert c.reset_cache() is False and "501" in c.reset_error and "--slot-save-path" in c.reset_error
+
+def test_an_own_file_is_a_labelled_candidate_with_a_fixed_hash_and_never_replaces_the_official_one():
+    import pytest
+
+    packs = model_pack.load()
+    own = {"run": "48203573862", "artifact": "vyvy-quant-files", "file": "q40-ple-q3.gguf", "sha256": "a" * 64}
+    rows = mq.plan([{"pack": "gemma-4-e2b-qat", "profile": "edge-4gb"}, {"pack": "gemma-4-e2b-qat", "profile": "edge-4gb", "label": "q40-ple-q3", "own": own}], packs)
+    assert [r["name"] for r in rows] == ["gemma-4-e2b-qat-edge-4gb", "gemma-4-e2b-qat-q40-ple-q3-edge-4gb"] and rows[0]["own"] == "-"
+    assert rows[1]["own"] == "48203573862:vyvy-quant-files:q40-ple-q3.gguf:" + "a" * 64 and rows[1]["flags"] == rows[0]["flags"]
+    for bad in ({**own, "sha256": "zz"}, {**own, "file": "../x.gguf"}, {**own, "run": "abc"}, {k: v for k, v in own.items() if k != "sha256"}):
+        with pytest.raises(ValueError):
+            mq.plan([{"pack": "gemma-4-e2b-qat", "profile": "edge-4gb", "label": "q40-ple-q3", "own": bad}], packs)
+    with pytest.raises(ValueError):  # without a label the own file would be taken for the maker's file
+        mq.plan([{"pack": "gemma-4-e2b-qat", "profile": "edge-4gb", "own": own}], packs)
+    with pytest.raises(ValueError):  # a label alone names nothing
+        mq.plan([{"pack": "gemma-4-e2b-qat", "profile": "edge-4gb", "label": "q40-ple-q3"}], packs)
