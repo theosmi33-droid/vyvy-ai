@@ -73,9 +73,10 @@
    "runs": [
     48239859800,
     48246938362,
-    48280020274
+    48280020274,
+    48283013204
    ],
-   "gap": "Edge, Gemma E2B über den Produktstartweg unter der Clean-Suite (30 Aufgaben, alle richtig, 0 kritisch; Lauf 48280020274): Server plus Engine-Prozess gleichzeitig PSS-Spitze 3813 MB (RSS 3833 MB) gegen 4000 MB, also 187 MB Reserve; Swap 0, große Seitenfehler 0, von der Platte gelesen 0 MB. Professional-Echtlauf (E4B) und alle weiteren Lasten (human- und dach-Suite, lange Dokumente, Kontext über 4096) fehlen. Nicht im Lauf: Hilfsdienste (OCR, Audio, Vision, Einbettungen), Partneranwendung und Hülle. Professional-MAIN und -FALLBACK nur mit Kontext 4096 gemessen, Klassenziel 8192.",
+   "gap": "Über den Produktstartweg unter der Clean-Suite (30 Aufgaben, alle richtig, 0 kritisch), Server plus Engine-Prozess gleichzeitig, PSS-Spitze: Edge Gemma E2B 3813 MB gegen 4000 MB (187 MB Reserve, Lauf 48280020274); Professional Gemma E4B 6850 MB gegen 8000 MB (1150 MB Reserve, Lauf 48283013204). Swap 0 und Platte 0 MB in beiden. Nicht gemessen: human- und dach-Suite, lange Dokumente, Kontext über 4096 (Klassenziel Professional 8192, Edge 4096), Hilfsdienste (OCR, Audio, Vision, Einbettungen), Partneranwendung und Hülle; Professional-Fallback nicht im Echtlauf.",
    "next": "Gesamtstack-Messung (Server plus Engine plus Hilfsdienste gleichzeitig)"
   },
   {
@@ -111,9 +112,10 @@
    "runs": [
     48239859800,
     48260684806,
-    48280020274
+    48280020274,
+    48283013204
    ],
-   "gap": "Gemessen: in allen Qualifikationsläufen und im Echtlauf des Produktstartwegs unter 30 Aufgaben (Lauf 48280020274) Swap 0, große Seitenfehler 0, von der Platte gelesen 0 MB; auf dem Linux-Läufer verbietet der Kernel Swap in der begrenzten Gruppe (memory.swap.max 0) und der Wächter überwacht die Leserate. Nicht belegt: Zielhardware unter echtem Speicherdruck mit knappem Arbeitsspeicher, Windows."
+   "gap": "Gemessen: in allen Qualifikationsläufen und im Echtlauf des Produktstartwegs unter 30 Aufgaben (Lauf 48280020274) Swap 0, große Seitenfehler 0, von der Platte gelesen 0 MB; auf dem Linux-Läufer verbietet der Kernel Swap in der begrenzten Gruppe (memory.swap.max 0) und der Wächter überwacht die Leserate. Nicht belegt: Zielhardware unter echtem Speicherdruck mit knappem Arbeitsspeicher, Windows. Professional (Lauf 48283013204): Swap 0, von der Platte gelesen 0 MB, systemweit 5 große Seitenfehler (der Summenwert von Server und Engine zeigt −2, ein Messartefakt: der Engine-Prozess endet, seine Zähler fallen aus der Summe)."
   },
   {
    "dod": 7,
@@ -156,9 +158,10 @@
    "runs": [
     48260684806,
     48275816081,
-    48280020274
+    48280020274,
+    48283013204
    ],
-   "gap": "Echtlauf mit echtem Modell bestanden (Lauf 48275816081, Gemma E2B über den Produktstartweg in der begrenzten Gruppe): Absturz (SIGKILL) erkannt, neu gestartet, der neue Prozess sofort in derselben Gruppe, NORMAL, Frage beantwortet; hängender Prozess (SIGSTOP) nach drei verfehlten Prüfungen kontrolliert gestoppt, neu gestartet, NORMAL. Offen: Windows ohne jeden Schutz, Speicherdruck am echten Modell nicht eingespritzt, Anbindung des Startwegs an den Wirt (Partneranwendung), kein Lauf mit Professional (E4B).",
+   "gap": "Echtläufe mit echtem Modell bestanden (Edge Lauf 48280020274, Professional Lauf 48283013204, je über den Produktstartweg in der begrenzten Gruppe): Absturz (SIGKILL) erkannt, neu gestartet, der neue Prozess sofort in derselben Gruppe, NORMAL, Frage beantwortet; hängender Prozess (SIGSTOP) nach drei verfehlten Prüfungen kontrolliert gestoppt, neu gestartet, NORMAL; zusätzlich Absturz und Speichergrenze am Kernel (Lauf 48260684806). Offen: Windows ohne jeden Schutz, Speicherdruck am echten Modell (Gruppe unter der Spitze) nicht eingespritzt, Anbindung des Startwegs an den Wirt (Partneranwendung), Rückfallmodell (Qwen) im Echtlauf.",
    "next": "Speicherdruck am echten Modell einspritzen (Gruppe unter der Spitze), Professional-Lauf, Windows, Anbindung an den Wirt"
   },
   {
