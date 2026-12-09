@@ -263,8 +263,11 @@
    "claimed_at": "2026-12-08T21:17:04Z",
    "commit": "eeee12ed34674940c41f9ca3f1d6bd9bbe41fbbc",
    "config_id": "25e06babea60",
-   "run_id": null,
-   "status": "claimed",
+   "finished_at": "2026-12-08T21:47:50Z",
+   "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt cabefc402a",
+   "run_commit": "cabefc402aca3bb4535d27ddbdb3e388175faafd",
+   "run_id": 48163423918,
+   "status": "done",
    "workflow": "quant-office.yml"
   },
   "p004-lab-q6k-07of16": {
@@ -273,8 +276,11 @@
    "claimed_at": "2026-12-08T21:17:04Z",
    "commit": "eeee12ed34674940c41f9ca3f1d6bd9bbe41fbbc",
    "config_id": "b13fd4094ef5",
-   "run_id": null,
-   "status": "claimed",
+   "finished_at": "2026-12-08T21:54:30Z",
+   "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt 82e8e80b9a",
+   "run_commit": "82e8e80b9aaae5b98f499742ad410b35fb93047c",
+   "run_id": 48163435904,
+   "status": "done",
    "workflow": "quant-office.yml"
   },
   "p004-lab-q6k-08of16": {
@@ -283,23 +289,41 @@
    "claimed_at": "2026-12-08T21:17:04Z",
    "commit": "eeee12ed34674940c41f9ca3f1d6bd9bbe41fbbc",
    "config_id": "9f8309d5bfc0",
+   "finished_at": "2026-12-08T21:51:51Z",
+   "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt 82e8e80b9a",
+   "run_commit": "82e8e80b9aaae5b98f499742ad410b35fb93047c",
+   "run_id": 48163448116,
+   "status": "done",
+   "workflow": "quant-office.yml"
+  },
+  "p004-lab-q6k-09of16": {
+   "attempts": 1,
+   "claim_id": "p004-lab-q6k-09of16.1.57649ede",
+   "claimed_at": "2026-12-09T00:17:16Z",
+   "commit": "8ed89f3f61948d6e4e6d682128852de58f59f45d",
+   "config_id": "9d4ab5ff7257",
    "run_id": null,
    "status": "claimed",
    "workflow": "quant-office.yml"
   },
-  "p004-lab-q6k-09of16": {
-   "attempts": 0,
-   "status": "pending",
-   "workflow": "quant-office.yml"
-  },
   "p004-lab-q6k-10of16": {
-   "attempts": 0,
-   "status": "pending",
+   "attempts": 1,
+   "claim_id": "p004-lab-q6k-10of16.1.65da445f",
+   "claimed_at": "2026-12-09T00:17:16Z",
+   "commit": "8ed89f3f61948d6e4e6d682128852de58f59f45d",
+   "config_id": "1196ca967b25",
+   "run_id": null,
+   "status": "claimed",
    "workflow": "quant-office.yml"
   },
   "p004-lab-q6k-11of16": {
-   "attempts": 0,
-   "status": "pending",
+   "attempts": 1,
+   "claim_id": "p004-lab-q6k-11of16.1.98eb347d",
+   "claimed_at": "2026-12-09T00:17:16Z",
+   "commit": "8ed89f3f61948d6e4e6d682128852de58f59f45d",
+   "config_id": "4d622e931155",
+   "run_id": null,
+   "status": "claimed",
    "workflow": "quant-office.yml"
   },
   "p004-lab-q6k-12of16": {
@@ -446,5 +470,5 @@
   }
  },
  "schema": 1,
- "updated_at": "2026-12-08T21:17:04Z"
+ "updated_at": "2026-12-09T00:17:16Z"
 }
