@@ -150,12 +150,19 @@ def calendar_day(who: Identity, data: PartnerData, today: dt.date, date: str | N
 
 def calendar_find(who: Identity, data: PartnerData, today: dt.date, query: str | None = None, **_) -> ToolResult:
     """"Wann ist mein Termin mit Frau Jansen?": the next appointments (from 14 days back to 180 days ahead) whose title contains a word of the query. The day is not needed."""
-    words = [_fold(w) for w in re.findall(r"\w{3,}", (query or "").lower()) if _fold(w) not in _FIND_STOP]
+    day_cues = date_cues(query or "", today)  # "Vorstellungsgespräch morgen": the day word is a filter of the search, never a word that must stand in the title (a smaller model puts it into the query)
+    day_words = {_fold(m.group(0)) for m in _DATE_CUES.finditer(query or "")}
+    words = [_fold(w) for w in re.findall(r"\w{3,}", (query or "").lower()) if _fold(w) not in _FIND_STOP and (not day_cues or _fold(w) not in day_words)]
     if not words:
         return ToolResult(ok=False, abstain="Wonach soll ich suchen? Bitte nennen Sie ein Stichwort oder einen Namen aus dem Termin.")
     start, end = today - dt.timedelta(days=14), today + dt.timedelta(days=180)
     rows = _events_between(data, who, start, end)
+    if len(day_cues) == 1:
+        rows = [e for e in rows if e.get("date") == day_cues[0].isoformat()]
+        start = end = day_cues[0]
     hits = [e for e in rows if all(any(_word_match(w, s) for s in re.findall(r"\w{3,}", _fold(e.get("title", "")))) for w in words)]
+    if not hits and len(day_cues) == 1:
+        return ToolResult(ok=False, abstain=f"Einen Termin mit „{' '.join(words)}“ finde ich am {day_cues[0].strftime('%d.%m.%Y')} nicht.")
     if not hits:
         return ToolResult(ok=False, abstain=f"Einen Termin mit „{query}“ finde ich vom {start.strftime('%d.%m.%Y')} bis {end.strftime('%d.%m.%Y')} nicht.")
     hits.sort(key=lambda e: (e["date"], e["start"]))
@@ -543,6 +550,7 @@ def project_gaps(who: Identity, data: PartnerData, today: dt.date, project_id: s
 _DATE_CUES = re.compile(r"\b(heute|morgen|übermorgen|uebermorgen|gestern|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|\d{4}-\d{2}-\d{2}|\d{1,2}\.\d{1,2}\.\d{4})\b", re.I)
 _NUMWORD = {"einem": 1, "einen": 1, "ein": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "zehn": 10, "vierzehn": 14}
 _WD = r"(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)"
+_WD_ALT = r"(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)"
 _HUMAN_DATES = [  # (regex, resolver) in the order they are tried; each match is cut out of the text so that the plain weekday rule does not read it a second time
     (re.compile(r"\bin\s+(\d{1,2}|" + "|".join(_NUMWORD) + r")\s+tag(?:en|e)?\b", re.I), lambda m, t: t + dt.timedelta(days=int(m.group(1)) if m.group(1).isdigit() else _NUMWORD[m.group(1).lower()])),
     (re.compile(r"\bübernächsten?\s+" + _WD + r"\b", re.I), lambda m, t: (resolve_day(m.group(1), t) or t) + dt.timedelta(days=7)),
@@ -796,7 +804,7 @@ def refers_to_other_person(utterance: str) -> bool:
 FAST_PATHS = {  # not fallbacks: a path IN FRONT of the model for requests whose tool is certain, so that no model call is needed (speed); every engine check after the route still applies
     "fast_route": "Büroanfragen mit eindeutigem Werkzeug (Termine eines Tages, überfällige Aufgaben, Stunden eines Zeitraums); alles andere geht an das Modell",
 }
-_FAST_CAL = re.compile(r"(?i)\b(?:termin\w*|kalender|steht\s+(?:\w+\s+)?an|ansteht|anliegt|liegt\s+(?:\w+\s+)?an|los\s+ist|vor\s*habe\w*|vorhabe\w*)\b")
+_FAST_CAL = re.compile(r"(?i)\b(?:termin\w*|kalender|steht\s+(?:\w+\s+)?an|ansteht|anliegt|liegt\s+(?:(?:heute|morgen|übermorgen|bei|mir|uns|eigentlich|denn|so|noch|alles|überhaupt|jetzt|genau|da)\s+){0,4}an|los\s+ist|vor\s*habe\w*|vorhabe\w*)\b")
 _FAST_OVERDUE = re.compile(r"(?i)\b(?:überfällig\w*|im\s+verzug)\b")
 _FAST_HOURS = re.compile(r"(?i)\b(?:stunden|gearbeitet|gebucht)\b")
 _FAST_NOT = re.compile(r"(?i)\b(?:und|sowie|außerdem|dann|danach|oder|nicht|kein\w*|ohne|aufgabe|mail\w*|dokument\w*|tabelle\w*|projekt\w*|schreib\w*|erinner\w*|notiz)\b")
@@ -830,7 +838,7 @@ def fast_route(utterance: str, today: dt.date) -> dict | None:
 
 LEXICAL_FALLBACKS = {  # every wording rule of the engine is a FALLBACK behind the model (docs/engine-layers.md): name -> failure family it guards
     "retract": "H12 negation and self-correction of a day", "_drop_remarks": "H01 remark about another day", "reminder_intent": "H06 reminder routed to the calendar",
-    "dangling_reference": "H09 reference to nothing", "_VAGUE_TITLE": "H09 task without an object", "clean_title": "H06 filler and title cut at a salutation", "denies_a_day": "H12 only a denied day",
+    "dangling_reference": "H09 reference to nothing", "_VAGUE_TITLE": "H09 task without an object", "clean_title": "H06 filler and title cut at a salutation, or a title that is only the lead-in (then `title_from_note` reads the words behind it)", "denies_a_day": "H12 only a denied day",
     "other_person": "H15 data of another person (removal: the model-side `decline` reason fremde_daten decides it on H15 and the external sets with at least 99 %)",
 }
 
@@ -873,6 +881,20 @@ def clean_title(title: str, note: str) -> str:
     return t
 
 
+_FILLER_TITLE = {"neue", "neu", "aufgabe", "bitte", "mal", "einmal", "noch", "notiz", "erinnere", "erinnerung", "notiere", "mich", "an", "daran", "fällig", "bis"}
+_DATE_TAIL = re.compile(r"(?i)\s*\b(?:fällig\w*\s+)?(?:(?:bis|am|zum|ab|für)\s+)?(?:in\s+(?:\d{1,2}|" + "|".join(_NUMWORD) + r"|einer)\s+(?:tag(?:en|e)?|wochen?)|(?:(?:über)?nächste[nrm]?|kommende[nrm]?|diese[nrm]?)\s+" + _WD_ALT + r"|" + _WD_ALT + r"|heute|morgen|übermorgen|\d{1,2}\.\d{1,2}\.(?:\d{2,4})?|\d{1,2}\.\s*(?:" + "|".join(_MONTH) + r")(?:\s+\d{4})?)\b\.?")
+
+
+def title_from_note(note: str) -> str:
+    """The words of a dictated task without the lead-in and without the date phrase ("neue aufgabe jahresbericht hoffmann in drei Tagen" -> "Jahresbericht hoffmann"). Only used when the model returned nothing but the lead-in."""
+    t = re.sub(r"(?i)^\W*(?:(?:bitte|mal|einmal|enimal|noch)\W+)*(?:neue\s+aufgabe|aufgabe|erinner\w*\s+(?:mich\s+)?(?:an|daran)?|notier\w*)\W*", "", note.strip())
+    t = _DATE_TAIL.sub(" ", t)
+    t = re.sub(r"\s+", " ", t).strip(" ,:;.-")
+    t = re.sub(r"(?i)^(?:an|daran)\W+", "", t)
+    t = re.sub(r"(?i)\s+(?:bis|am|zum|fällig|in|für)$", "", t).strip()
+    return (t[:1].upper() + t[1:]) if t else ""
+
+
 _SEPARABLE = ("an", "ab", "auf", "aus", "bei", "ein", "mit", "nach", "vor", "zu", "zurück", "zurueck", "um", "fertig", "hin", "her", "weg")
 _CONTENTLESS = {"nee", "nein", "ach", "doch", "lieber", "dann", "und", "oder", "also", "hmm", "bitte", "mal", "halt", "ähm", "äh", "die", "der", "das", "den", "dem", "ein", "eine", "aufgabe", "notiz", "bis", "zum", "am", "um",
                 "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag", "heute", "morgen", "übermorgen", "gestern", "nächste", "nächsten", "woche", "kommenden", "dieser", "diese"}
@@ -883,6 +905,8 @@ def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str |
     note = (text or "").strip()
     f = fields or {}
     title = clean_title(str(f.get("title") or ""), note)
+    if note and not [w for w in re.findall(r"[a-zäöüß]{3,}", title.lower()) if w not in _FILLER_TITLE]:  # the model gave only the lead-in ("neue Aufgabe") as the title: the title is what stands behind it in the note
+        title = title_from_note(note) or title
     if not note or not title:
         return ToolResult(ok=False, abstain="Aus der Notiz kann ich keine Aufgabe sicher ableiten.")
     due = f.get("due")

@@ -29,7 +29,10 @@ Jede Wortregel in `vyvy_core/tools.py` steht in `LEXICAL_FALLBACKS` mit der Fehl
 | `reminder_intent` | H06 Erinnerung als Kalenderfrage | 47901742569: H06-000, -004 | das Modell die Erinnerung in drei Läufen richtig routet |
 | `dangling_reference` | H09 Bezug auf nichts | 47901742569: H09-006 | kein Rückbau: es ist eine Invariante des Gesprächszustands (kein Bezug ohne Verlauf) |
 | `_VAGUE_TITLE` | H09 Aufgabe ohne Gegenstand | 47901742569: H09-009 | kein Rückbau: Invariante der Argumentprüfung (Titel braucht einen Gegenstand) |
-| `clean_title` | H06 Füllwörter, Titel an der Anrede abgeschnitten | 47901742569: H06-009 | der Notizauszug den Titel in drei Läufen vollständig liefert |
+| `clean_title`, `title_from_note` | H06 Füllwörter, Titel an der Anrede abgeschnitten, Titel nur das Einleitungswort („neue Aufgabe“) | 47901742569: H06-009; 48239859800: H06-002 (Gemma E2B, offizielle und eigene Quantisierung gleich; Gemma E4B löst ihn) | der Notizauszug den Titel in drei Läufen vollständig liefert |
+
+## Schnellweg als Rückfall hinter dem Modell (Befund 09.12.2026)
+`fast_route` wird auch dann gelesen, wenn das Modell kein Werkzeug (`none`) oder `tasks_overdue` gewählt hat: nennen die Worte genau einen Tag und eine Terminfrage („Was liegt heute bei mir an?“) und ist keine Gegenstimme da (Verneinung, zweite Sache, Name, Überfälliges), gilt `calendar_day`. Beleg: H19-000 in 48239859800 (Gemma E2B: `none`) und 48246938362 (Gemma E4B: `tasks_overdue`), jeweils offizielle und eigene Quantisierung gleich. Es ist kein neues Wortmuster, sondern dieselbe Prüfung wie der Schnellweg, nur hinter dem Modell; Rückbau, wenn beide Modelle die Familie H19 in drei Läufen ohne Rückfall lösen. Die Spur trägt `calendar_day_by_code`.
 
 ## Schnellwege vor dem Modell (Variante D, Geschwindigkeit)
 
