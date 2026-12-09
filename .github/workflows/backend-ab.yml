@@ -1,0 +1,106 @@
+name: Backend A/B (product runtime against ik_llama.cpp, own model file, one VM, ABBA)
+
+# Owner order 09.12.2026: compare qualified backends instead of assuming one. A = the runtime of the operating profile (pinned commit, build cache shared with the product check), B = ik_llama.cpp at a pinned commit
+# (MIT). Both are built with the same flags (AVX2, FMA, F16C, no native tuning), the same own model file goes through `llama-bench` for token generation and prompt processing per thread count in the order
+# A B B A on the SAME virtual machine. Speed only: a faster backend must still pass the qualification (quality, data separation) before it is a candidate. Cloud runner, no billing, the model file is not cached.
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        type: string
+        default: "edge-4gb/main/gemma-4-e2b-q40-ple-q3"
+      artifact_run:
+        type: string
+        default: "48203573862"
+      model_file:
+        type: string
+        default: "q40-ple-q3.gguf"
+      b_repo:
+        type: string
+        default: "ikawrakow/ik_llama.cpp"
+      b_commit:
+        description: "Immutable commit of the second backend (40 hex digits)"
+        type: string
+        default: "6a5d03ca8e7db71cac7dd60e3c2e3bd9f768e29f"
+      threads:
+        type: string
+        default: "1,2,4"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  ab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PROFILE: ${{ inputs.profile }}
+      ARTIFACT_RUN: ${{ inputs.artifact_run }}
+      MODEL_FILE: ${{ inputs.model_file }}
+      B_REPO: ${{ inputs.b_repo }}
+      B_COMMIT: ${{ inputs.b_commit }}
+      THREADS: ${{ inputs.threads }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Validate the inputs
+        run: |
+          set -euo pipefail
+          [[ "$PROFILE" =~ ^[a-z0-9./-]{3,80}$ && "$ARTIFACT_RUN" =~ ^[0-9]{6,20}$ && "$MODEL_FILE" =~ ^[A-Za-z0-9._-]{3,80}\.gguf$ && "$B_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$B_COMMIT" =~ ^[0-9a-f]{40}$ && "$THREADS" =~ ^[0-9,]{1,20}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Sources of both backends at their pinned commits
+        run: |
+          set -euo pipefail
+          python - <<'PY' > runtime.txt
+          import json, sys
+          sys.path.insert(0, ".")
+          from vyvy_core import runtime_launcher as rl
+          p = rl.load_profile(__import__("os").environ["PROFILE"])
+          print(p["runtime"]["repo"], p["runtime"]["commit"])
+          PY
+          read -r repo commit < runtime.txt
+          [[ "$repo" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$commit" =~ ^[0-9a-f]{40}$ ]]
+          echo "A_COMMIT=$commit" >> "$GITHUB_ENV"
+          mkdir srcA srcB
+          git -C srcA init -q && git -C srcA remote add origin "https://github.com/$repo" && git -C srcA fetch -q --depth 1 origin "$commit" && git -C srcA checkout -q FETCH_HEAD
+          git -C srcB init -q && git -C srcB remote add origin "https://github.com/$B_REPO" && git -C srcB fetch -q --depth 1 origin "$B_COMMIT" && git -C srcB checkout -q FETCH_HEAD
+      - name: Build both backends (llama-bench), same flags
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          flags="-DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF"
+          cmake -S srcA -B buildA -G Ninja $flags > /dev/null
+          cmake --build buildA -j4 --target llama-bench 2>&1 | tail -1
+          cmake -S srcB -B buildB -G Ninja $flags > /dev/null
+          cmake --build buildB -j4 --target llama-bench 2>&1 | tail -1
+          sha256sum buildA/bin/llama-bench buildB/bin/llama-bench | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Own model file from the artifact (hash checked against the profile)
+        run: |
+          set -euo pipefail
+          mkdir -p model-dl
+          gh run download "$ARTIFACT_RUN" -n vyvy-quant-files -D model-dl --repo "${{ github.repository }}"
+          python - <<'PY'
+          import hashlib, os, sys
+          sys.path.insert(0, ".")
+          from vyvy_core import runtime_launcher as rl
+          p = rl.load_profile(os.environ["PROFILE"])
+          h = hashlib.sha256()
+          with open("model-dl/" + os.environ["MODEL_FILE"], "rb") as f:
+              for b in iter(lambda: f.read(1 << 22), b""):
+                  h.update(b)
+          assert h.hexdigest() == p["model"]["sha256"], "Prüfsumme weicht vom Betriebsprofil ab"
+          PY
+      - name: A/B in the order A B B A
+        run: |
+          set -euo pipefail
+          python tools/backend_ab.py --model "$PWD/model-dl/$MODEL_FILE" --a "$PWD/buildA/bin/llama-bench" --b "$PWD/buildB/bin/llama-bench" --threads "$THREADS" --out backend-ab.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: backend-ab
+          path: backend-ab.json
+          retention-days: 30
+          if-no-files-found: ignore
