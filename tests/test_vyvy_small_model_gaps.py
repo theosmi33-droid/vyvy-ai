@@ -213,5 +213,6 @@ def test_a_compact_route_is_repaired_by_code_only_where_the_code_can_decide():
     assert RS.repair_compact({"tool": "pdf_find", "query": "Stundensatz"}, "Was steht zum Stundensatz?", one) == {"tool": "pdf_find", "query": "Stundensatz"}
     assert RS.repair_compact({"tool": "none"}, "Mach das noch mal", one) == {"tool": "none"}
     # the prompt carries no example value that could be copied
-    for copied in ("calendar_day|morgen", "pdf_find|d2|Stundensatz", "mail_summary|m1"):
-        assert copied not in ROUTE_PROMPT_COMPACT
+    for copied in ("calendar_day|morgen", "pdf_find|d2|Stundensatz", "mail_summary|m1", "Frau Jansen", "Angebot Kraus"):
+        assert copied not in ROUTE_PROMPT_COMPACT  # sentences of the instructions were copied into search words (measured)
+    assert "was steht heute an" not in ROUTE_PROMPT_COMPACT  # a rule for "heute" turned "was steht an?" without a day into a calendar request (L08, measured)

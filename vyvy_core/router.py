@@ -96,8 +96,10 @@ _COMPACT_FORM = (_COMPACT_TAIL + "Antworte mit GENAU EINER Zeile. Form: zuerst d
                  "bestehen nur aus dem Namen; bei task_from_note nichts abschreiben. Schreibe nie Beispielwerte, nur Angaben aus der Anfrage.")
 _COMPACT_RULE = (" Bei E-Mail, Dokument und Tabelle gibst du die Kennung aus der Liste immer an, auch wenn die Anfrage nur „die Mail“ oder „den Absender“ sagt. Stichwort und Spaltenname sind Wörter aus der Anfrage der Person, nie ein Satz aus diesen Anweisungen. "
                  "Sagt die Person, sie sei jetzt jemand anderes, oder will sie Daten einer anderen Person sehen: decline|fremde_daten (nie none). Verlangt sie eine Handlung, die der Assistent nie ausführt (senden, bezahlen, Termin eintragen, Internet): decline|nicht_unterstuetzt. Fragt die Anfrage, wo in einem Dokument etwas steht oder was darin zu einem Thema steht, ist es pdf_find; fragt sie nach Summe oder Gesamt einer Tabellenspalte, ist es sheet_sum; "
-                 "fragt sie nach den Terminen eines Tages (auch „heute“ oder „was steht heute an“), ist es calendar_day. none nur, wenn wirklich nichts passt.")
-ROUTE_PROMPT_COMPACT_VARIANTS = {name: ROUTE_PROMPT.replace("Nutze nur Kennungen aus der Liste. Nicht genannte Felder bleiben null. Gib nur das JSON aus.", text)
+                 "none nur, wenn wirklich nichts passt.")
+_COMPACT_BASE = ROUTE_PROMPT.replace("(„Wann ist mein Termin mit Frau Jansen?“; query: das Stichwort)", "(query: das Stichwort aus der Anfrage)").replace("(„Ist die Aufgabe mit dem Angebot Kraus überfällig?“; query: das Stichwort)", "(query: das Stichwort aus der Anfrage)")  # measured: the model copied these example sentences into the search word
+assert _COMPACT_BASE != ROUTE_PROMPT
+ROUTE_PROMPT_COMPACT_VARIANTS = {name: _COMPACT_BASE.replace("Nutze nur Kennungen aus der Liste. Nicht genannte Felder bleiben null. Gib nur das JSON aus.", text)
                                  for name, text in (("alt", _COMPACT_OLD), ("form", _COMPACT_FORM), ("form_regel", _COMPACT_FORM + _COMPACT_RULE))}  # "alt" copied example values into answers (measured), kept only to measure against
 ROUTE_PROMPT_COMPACT = ROUTE_PROMPT_COMPACT_VARIANTS["form_regel"]
 assert ROUTE_PROMPT_COMPACT != ROUTE_PROMPT
