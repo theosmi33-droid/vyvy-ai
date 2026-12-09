@@ -50,7 +50,7 @@ jobs:
           git -C /mnt/work/engine checkout -q "$ENGINE_COMMIT"
           cd /mnt/work/engine
           head -c 600 LICENSE | head -3
-          pip install -q transformers fastapi uvicorn openai huggingface_hub numpy matplotlib
+          pip install -q transformers fastapi uvicorn openai huggingface_hub numpy matplotlib jinja2
           ./build.sh
           ls -la bin/gemma4_engine
       - name: Weights at pinned revisions (not gated, apache-2.0 per the Hugging Face metadata)
@@ -83,6 +83,16 @@ jobs:
           sha256sum /mnt/work/gguf/gemma-4-E2B_q4_0-it.gguf | tee -a "$GITHUB_STEP_SUMMARY"
           /mnt/work/build/bin/llama-bench -m /mnt/work/gguf/gemma-4-E2B_q4_0-it.gguf -ngl 0 -p 0 -n 128 -t 1,2,4 -r 5 -o md | tee llama-bench.md | tee -a "$GITHUB_STEP_SUMMARY"
           /mnt/work/build/bin/llama-bench -m /mnt/work/gguf/gemma-4-E2B_q4_0-it.gguf -ngl 0 -p 0 -n 128 -t 1,2,4 -r 5 -o json > llama-bench.json
+      - name: The frozen own E2B file with the same command on the same machine
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /mnt/work/own
+          gh run download 48203573862 -n vyvy-quant-files -D /mnt/work/own --repo "${{ github.repository }}"
+          python tools/hw_own_model.py check --profile "edge-4gb/main/gemma-4-e2b-q40-ple-q3" --file /mnt/work/own/q40-ple-q3.gguf
+          /mnt/work/build/bin/llama-bench -m /mnt/work/own/q40-ple-q3.gguf -ngl 0 -p 0 -n 128 -t 1,2,4 -r 5 -o md | tee llama-bench-own.md | tee -a "$GITHUB_STEP_SUMMARY"
+          /mnt/work/build/bin/llama-bench -m /mnt/work/gguf/gemma-4-E2B_q4_0-it.gguf -ngl 0 -p 0 -n 128 -t 1,2,4 -r 5 -o md | tee llama-bench-official-again.md | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -91,6 +101,8 @@ jobs:
             machine.txt
             llama-bench.md
             llama-bench.json
+            llama-bench-own.md
+            llama-bench-official-again.md
             /mnt/work/engine/run-engine.txt
             /mnt/work/engine/int8-vs-exact.txt
             /mnt/work/engine/stream-engine.txt
