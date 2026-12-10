@@ -606,7 +606,7 @@ class Assistant:
             keys = {k: declined[0].trace[k] for k in ("ai_act", "basis", "tier", "via", "authorization") if k in declined[0].trace}
             return Answer("partial", "\n\n".join(texts), sources=[x for _, a in routed for x in a.sources], trace={**keys, "scope_decline": declined[0].trace["scope_decline"], "answered_parts": [p for p, _ in routed]},
                           completion_tokens=sum(a.completion_tokens for _, a in sub))
-        different = len({(a.trace["route"]["tool"], json.dumps({k: v for k, v in a.trace["route"].items() if k != "tool"}, sort_keys=True)) for _, a in routed}) >= 2  # another tool OR another day, period or object
+        different = len({(a.trace["route"]["tool"], json.dumps({k: v for k, v in a.trace["route"].items() if k != "tool" and not k.startswith("_")}, sort_keys=True)) for _, a in routed}) >= 2  # another tool OR another day, period or object; the bookkeeping keys (_fast, _own) are no difference: the same action chosen once by the fast path and once by the model is ONE action (office run 48636778989: a politeness sentence became a second, identical summary)
         if any(a.status in ("needs_confirmation", "refused") for _, a in routed) or not routed or (len(routed) < 2 and len(sub) == len(routed)) or (len(routed) >= 2 and not different):
             return None
         if len(routed) < len(sub):  # one part has no tool: the answerable ones are answered, a part that is a request is reported with its words, nothing is dropped; chatter ("Sorry, ich bin unterwegs") is no request
