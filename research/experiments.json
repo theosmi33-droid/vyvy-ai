@@ -505,7 +505,7 @@
   "priority": 2,
   "depends_on": [],
   "provider": "intern",
-  "note": "Bestätigung im Modelllauf mit Klon: 48535874070",
+  "note": "Modelllauf mit Klon auf 0281703 (48535874070): human 55/57, lab 160/160 (L02-000 bestanden)",
   "commit": "0281703 (Korrektur), danach Extraktion compound_status",
   "decision": "QUALIFIED (Code-Pfad)",
   "reason": "Evidenzkette: tools/evidence_check.py zeigt d3f244f ohne router.py (Fehlmeldung), 0281703 mit der Änderung, auf origin/main und im Lauf 48535874070 ausgeführt; tests/test_contract_answer.py erreicht den Sammelpfad (zwei Teile mit „Zu …“), verlangt abstained und hat eine Negativkontrolle; Mutationsprüfung gegen den Stand 4ae6c67 ergibt answered (Fehler sichtbar), der neue Stand abstained"
@@ -653,7 +653,7 @@
   ],
   "id": "E-040",
   "hypothesis": "Frische Referenz mit allen Motorkorrekturen (null, Datumsformen, Statusbildung, Ausnahmevertrag, Datumssuche) hält alle Suiten einschließlich typo",
-  "status": "RUNNING",
+  "status": "COMPLETED",
   "params": {
    "suites": "clean,human,dach,dach_v,typo,lab",
    "trials": "3",
@@ -662,7 +662,10 @@
   "run_id": "48530202536",
   "depends_on": [
    "E-039"
-  ]
+  ],
+  "commit": "faf1858",
+  "quality": "clean 30/30, human 53/57 (H06-000, H06-001, H09-000, H15-000), dach 10/10, dach_v 18/20 (V05-000/003), typo 18/18, lab 160/160, 0 kritisch; EPYC 7763",
+  "note": "H15-000: Modell schrieb einen Entwurf statt abzulehnen (Zahlungsprognose über eine Person), die Zweckgrenze erkannte die Formulierung nicht → Zweckgrenze erweitert; V05: englisches Terminwort als Titelwort → Stoppwörter erweitert"
  },
  {
   "provider": "github-actions",
@@ -702,7 +705,7 @@
   ],
   "id": "E-042",
   "hypothesis": "Frische Referenz auf ARM64 mit allen Motorkorrekturen",
-  "status": "RUNNING",
+  "status": "COMPLETED",
   "params": {
    "suites": "clean,human,dach,dach_v,typo,lab",
    "runner": "ubuntu-24.04-arm",
@@ -712,12 +715,14 @@
   "run_id": "48530218898",
   "depends_on": [
    "E-012"
-  ]
+  ],
+  "commit": "faf1858",
+  "quality": "ARM: clean 30/30, human 54/57 (H06-001, H12-001, H15-000), dach 10/10, dach_v 16/20 (V05 viermal), typo 18/18, lab 160/160, 0 kritisch"
  },
  {
   "id": "E-043",
   "hypothesis": "Lebenszyklus der nativen Laufzeit: Exit 139 entsteht, wenn die Engine vor einer offenen Unterhaltung freigegeben wird; Abbruchdauer stammt vom Schließen nach cancel",
-  "status": "QUEUED",
+  "status": "COMPLETED",
   "requirements": [
    "RQ-AI-07",
    "RQ-AI-08"
@@ -731,6 +736,71 @@
    "szenarien": "10, je 3 Wiederholungen, gdb für die abstürzenden"
   },
   "model_hash": "litertlm:2e12bfd8",
-  "runtime_version": "litert-lm-api 0.20.1"
+  "runtime_version": "litert-lm-api 0.20.1",
+  "commit": "ed164b7",
+  "run_id": "48537290531",
+  "note": "Erster Lauf ungültig: Skriptfehler (Cache-Verzeichnis fehlte), alle Szenarien Exit 1 vor der Engine. Aber gdb an der Isolationsprobe zeigt die Absturzstelle: Hauptthread in litert_lm_conversation_delete, nachdem die Engine mit with-Ende freigegeben war, während drei Unterhaltungen noch offen waren",
+  "decision": "Ursache Exit 139 belegt (Freigabereihenfolge)",
+  "reason": "Korrektur: Engine schließt offene Unterhaltungen vor sich (auch atexit), Isolationsprobe schließt zuerst; Bestätigung E-044"
+ },
+ {
+  "provider": "github-actions",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "priority": 1,
+  "depends_on": [],
+  "id": "E-044",
+  "hypothesis": "Nach der Korrektur der Freigabereihenfolge endet jedes Szenario mit Exit 0; Abbruchzeiten gemessen",
+  "status": "RUNNING",
+  "workflow": "litert-lifecycle.yml",
+  "params": {
+   "stand": "nach Freigabereihenfolge"
+  },
+  "run_id": "48542180716",
+  "requirements": [
+   "RQ-AI-07",
+   "RQ-AI-08"
+  ]
+ },
+ {
+  "provider": "github-actions",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "priority": 1,
+  "depends_on": [],
+  "id": "E-045",
+  "hypothesis": "Frische Referenz x86 mit Zweckgrenze für Zahlungsprognosen und englischen Terminwörtern",
+  "status": "RUNNING",
+  "workflow": "litert-onengine.yml",
+  "params": {
+   "suites": "clean,human,dach,dach_v,typo,lab",
+   "trials": "6",
+   "stand": "Freigabereihenfolge, Zweckgrenze"
+  },
+  "run_id": "48542186938",
+  "requirements": [
+   "RQ-AI-01"
+  ]
+ },
+ {
+  "provider": "github-actions",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "priority": 1,
+  "depends_on": [],
+  "id": "E-046",
+  "hypothesis": "Dasselbe auf ARM64",
+  "status": "RUNNING",
+  "workflow": "litert-onengine.yml",
+  "params": {
+   "suites": "clean,human,dach,dach_v,typo,lab",
+   "runner": "ubuntu-24.04-arm",
+   "trials": "6",
+   "stand": "Freigabereihenfolge, Zweckgrenze"
+  },
+  "run_id": "48542193662",
+  "requirements": [
+   "RQ-AI-01"
+  ]
  }
 ]
