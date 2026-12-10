@@ -545,7 +545,7 @@
  {
   "id": "E-036",
   "hypothesis": "Robustheitssuite für Tippfehler in Spaltenwörtern",
-  "status": "RUNNING",
+  "status": "QUALIFIED",
   "requirements": [
    "RQ-AI-06"
   ],
@@ -557,7 +557,11 @@
    "suites": "typo",
    "trials": "1"
   },
-  "note": "Suite cases_typo.py (Spaltenwort, Monatsname, relativer Tag mit Tippfehler); bestanden = richtig oder präzise Rückfrage, nie ein falscher Tag oder Wert; perfekter Router: 18/18"
+  "note": "Suite cases_typo.py (Spaltenwort, Monatsname, relativer Tag mit Tippfehler); bestanden = richtig oder präzise Rückfrage, nie ein falscher Tag oder Wert; perfekter Router: 18/18",
+  "run_id": "48529978408",
+  "quality": "typo 18/18, 0 kritisch: 9 richtig beantwortet, 9 präzise Rückfragen, kein falscher Tag oder Wert",
+  "decision": "QUALIFIED",
+  "reason": "Tippfehler im Spaltenwort, Monatsnamen und relativen Tag führen nie zu einer falschen Antwort; Toleranz (statt Rückfrage) bei der Hälfte"
  },
  {
   "id": "E-037",

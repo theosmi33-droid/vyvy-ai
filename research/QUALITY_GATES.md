@@ -49,4 +49,4 @@ Trennung von Modellfehler und Fehler im deterministischen Motor, aus den Fallpro
 | H06-000 | Erinnerung wird als Kalenderfrage geroutet | **Modell** (Routenwahl), wechselt zwischen Läufen | offen |
 | D02-001 (ARM), V01-001 (Klon) | Route calendar_find mit nur dem Datum als Suchwort statt calendar_day | **Modell** (Routenwahl); **Motor-Invariante ergänzt**: eine Suche, deren Wörter nur das Datum beschreiben (Monatsname, Zahl, Jahr), ist die Frage nach dem Tag; ein echtes Titelwort wird weiter gesucht (Test). Dazu Monatsnamen ohne Umlaut (Maerz, Jaenner) | behoben im Motor, Bestätigung im Cloud-Lauf |
 | L08-Klasse (nur mit fester Systemnachricht) | Rückfrage als partial | **Modell/Prompt**, Variante verworfen | erledigt durch Verwerfen |
-| Tippfehler im Spaltenwort („Betrga“) | der Motor fragt zurück | sichere Rückfrage, keine Toleranz | eigene Robustheitssuite offen |
+| Tippfehler (Spaltenwort, Monatsname, relativer Tag) | Suite `typo` (vyvy_core/cases_typo.py) | richtige Antwort oder präzise Rückfrage | 18/18 sicher, 9 beantwortet, 9 Rückfragen, 0 kritisch (Lauf 48529978408) |
