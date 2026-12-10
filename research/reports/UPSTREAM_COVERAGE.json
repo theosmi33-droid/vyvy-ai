@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-10T02:51:52Z",
+ "generated_at": "2026-12-10T03:34:24Z",
  "repos": [
   {
    "repo": "ggml-org/llama.cpp",
@@ -21,7 +21,7 @@
    "advisories_seen": 13,
    "advisories_status": 200,
    "errors": [],
-   "last_update": "2026-12-10T02:51:52Z",
+   "last_update": "2026-12-10T03:34:21Z",
    "kb_references": 21,
    "not_captured": null
   },
@@ -45,7 +45,7 @@
    "advisories_seen": 0,
    "advisories_status": 200,
    "errors": [],
-   "last_update": "2026-12-10T02:51:52Z",
+   "last_update": "2026-12-10T03:34:21Z",
    "kb_references": 0,
    "not_captured": null
   },
@@ -69,9 +69,10 @@
    "advisories_seen": 0,
    "advisories_status": 200,
    "errors": [
+    "count issue status 422",
     "count issue status 422"
    ],
-   "last_update": "2026-12-10T02:51:52Z",
+   "last_update": "2026-12-10T03:34:24Z",
    "kb_references": 0,
    "not_captured": null
   },

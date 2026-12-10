@@ -40,6 +40,7 @@
     "after": "Y3Vyc29yOnYyOpLPAAABoHqqqYDPAAAAAUAloJA%3D",
     "done": true,
     "errors": [
+     "count issue status 422",
      "count issue status 422"
     ],
     "etag_probe": "W/\"2bffc69658e76960c9ec9c83e58e6d9058d4e41c3e311db92029ffaea468a44f\"",
@@ -58,7 +59,7 @@
     "next_page": 2,
     "seen": 0
    },
-   "updated_at": "2026-12-10T02:51:52Z"
+   "updated_at": "2026-12-10T03:34:24Z"
   },
   "deepset-ai/haystack": {
    "advisories": {
@@ -166,7 +167,7 @@
     "next_page": 87,
     "seen": 8541
    },
-   "updated_at": "2026-12-10T02:51:52Z"
+   "updated_at": "2026-12-10T03:34:21Z"
   },
   "ggml-org/whisper.cpp": {
    "advisories": {
@@ -247,7 +248,7 @@
     "next_page": 2,
     "seen": 1
    },
-   "updated_at": "2026-12-10T02:51:52Z"
+   "updated_at": "2026-12-10T03:34:21Z"
   },
   "langchain-ai/langgraph": {
    "issues": {
@@ -399,7 +400,7 @@
    "updated_at": "2026-12-08T10:13:05Z"
   }
  },
- "last_backfill_at": "2026-12-10T02:51:52Z",
+ "last_backfill_at": "2026-12-10T03:34:24Z",
  "last_run_at": "2026-12-07T22:37:31Z",
  "schema": 1,
  "sources": {
