@@ -411,3 +411,34 @@ def test_gbnf_to_regex_matches_exactly_the_lines_the_compact_grammar_allows():
     assert all(re.fullmatch(rx, t) for t in good) and not any(re.fullmatch(rx, t) for t in bad)
     with pytest.raises(ValueError):
         RS.gbnf_to_regex('root ::= a\na ::= "x" a')
+
+
+def test_hardware_class_threads_calibration_store_and_invalidation(tmp_path):
+    from vyvy_core import calibration as K
+    from vyvy_core import hardware as H
+    from vyvy_core import runtime_manager as R
+
+    def host(ram_gib, flags, phys, logical=None, cpu="Test CPU"):
+        return H.Host(int(ram_gib * H.GIB), cpu, phys, logical or phys * 2, tuple(flags))
+
+    assert K.runtime_class(host(2, ["avx2"], 2)) == "ultra_low" and K.runtime_class(host(8, ["sse4_2"], 4)) == "ultra_low"  # little memory or no AVX2
+    assert K.runtime_class(host(4, ["avx2", "fma"], 2)) == "low" and K.runtime_class(host(16, ["avx2"], 2)) == "low"
+    assert K.runtime_class(host(16, ["avx2", "fma"], 6)) == "office" and K.runtime_class(host(16, ["avx2", "avx_vnni"], 6)) == "modern"
+    assert R.simd_tier(host(8, ["neon", "asimddp"], 8, cpu="ARM")) == "avx_vnni" and R.simd_tier(host(8, ["neon"], 4, cpu="ARM")) == "avx2"
+    assert K.thread_candidates(host(8, ["avx2"], 2)) == [1, 2] and K.thread_candidates(host(8, ["avx2"], 6)) == [1, 2, 4, 6] and K.thread_candidates(host(32, ["avx2"], 16)) == [1, 2, 4, 8]
+    assert K.pick({1: 14.0, 2: 24.4, 4: 25.0}) == 2 and K.pick({1: 14.0, 2: 24.4, 4: 28.2}) == 4  # a tie within 5 percent goes to fewer threads
+    h = host(16, ["avx2"], 2)
+    calls: list[int] = []
+
+    def measure(t):
+        calls.append(t)
+        return {1: 14.0, 2: 24.4}[t]
+
+    a = K.calibrate(measure, h, "sha-model", "0.20.1", tmp_path)
+    assert a["threads"] == 2 and a["measured"] and a["from_store"] is False and calls == [1, 2]
+    b = K.calibrate(measure, h, "sha-model", "0.20.1", tmp_path)
+    assert b["from_store"] is True and calls == [1, 2]  # no second measurement
+    c = K.calibrate(measure, h, "sha-model", "0.20.2", tmp_path)  # a new runtime version invalidates the stored profile
+    assert c["from_store"] is False and calls == [1, 2, 1, 2]
+    assert K.calibrate(lambda t: None, host(16, ["avx2"], 4), "m", "r", tmp_path)["measured"] is False  # a failing run is a documented default, not a crash
+    assert H.windows_flags(lambda pf: pf in (38, 39, 40)) == ("avx", "avx2", "fma", "sse4_2") and H.windows_flags(lambda pf: False) == ()

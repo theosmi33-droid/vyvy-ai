@@ -20,6 +20,8 @@ from pathlib import Path
 
 GB = 10**9
 GIB = 2**30
+ISA_FLAGS = ("sse4_2", "avx", "avx2", "fma", "f16c", "bmi2", "avx512f", "avx512bw", "avx512vl", "avx512_vnni", "avx_vnni", "avx512_bf16", "amx_tile", "amx_int8", "neon", "asimd", "asimddp", "i8mm", "sve", "sve2")
+_WINDOWS_FEATURES = {38: "sse4_2", 39: "avx", 40: "avx2", 41: "avx512f", 43: "asimddp", 46: "sve", 66: "i8mm"}  # IsProcessorFeaturePresent ids; AVX-VNNI has none, so it stays unknown (absent) there
 PROFILES_FILE = Path(__file__).resolve().parent.parent / "core" / "profiles.json"
 RESERVE_FOR_PARTNER_APP_BYTES = 2 * GB  # operating system, database and partner application on the same machine (conservative planning value, to be measured)
 
@@ -85,6 +87,44 @@ def load_profiles(path: Path = PROFILES_FILE) -> dict[str, Profile]:
     return out
 
 
+def windows_flags(present=None) -> tuple[str, ...]:
+    """The instruction sets the operating system reports as usable (IsProcessorFeaturePresent): the check a binary needs BEFORE it is loaded, so that an older processor never meets an illegal instruction. `present`
+    is injectable for tests. Unknown stays absent."""
+    if present is None:
+        try:
+            import ctypes
+
+            present = ctypes.windll.kernel32.IsProcessorFeaturePresent  # type: ignore[attr-defined]
+        except (AttributeError, OSError, ImportError):
+            return ()
+    found = set()
+    for pf, name in _WINDOWS_FEATURES.items():
+        try:
+            if present(pf):
+                found.add(name)
+        except OSError:
+            pass
+    if "avx2" in found:
+        found.add("fma")  # every processor with AVX2 has FMA3 (Haswell and Excavator onward); the OS call has no separate id
+    return tuple(sorted(found))
+
+
+def windows_ram_bytes() -> int | None:
+    try:
+        import ctypes
+
+        class Status(ctypes.Structure):
+            _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong), ("total", ctypes.c_ulonglong), ("avail", ctypes.c_ulonglong), ("tpf", ctypes.c_ulonglong), ("apf", ctypes.c_ulonglong), ("tv", ctypes.c_ulonglong), ("av", ctypes.c_ulonglong), ("ext", ctypes.c_ulonglong)]
+
+        st = Status()
+        st.length = ctypes.sizeof(Status)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st)):  # type: ignore[attr-defined]
+            return int(st.total)
+    except (AttributeError, OSError, ImportError):
+        pass
+    return None
+
+
 def detect_host() -> Host:
     """Best-effort facts of this machine; every field that cannot be read stays None or empty and is reported as unknown, never guessed."""
     ram = cpu = None
@@ -101,13 +141,21 @@ def detect_host() -> Host:
             m = re.search(r"model name\s*:\s*(.+)", info)
             cpu = m.group(1).strip() if m else None
             m = re.search(r"flags\s*:\s*(.+)", info)
-            flags = tuple(sorted(set(x for x in (m.group(1).split() if m else []) if x in ("avx", "avx2", "avx512f", "avx512_vnni", "fma", "f16c", "sse4_2", "neon", "asimd", "amx_tile"))))
+            flags = tuple(sorted(set(x for x in (m.group(1).split() if m else []) if x in ISA_FLAGS) | set(x for x in (re.search(r"^Features\s*:\s*(.+)$", info, re.M).group(1).split() if re.search(r"^Features\s*:\s*(.+)$", info, re.M) else []) if x in ISA_FLAGS)))  # x86: flags, ARM: Features
             ids = {(a, b) for a, b in re.findall(r"physical id\s*:\s*(\d+)\n(?:.*\n)*?core id\s*:\s*(\d+)", info)}
             phys = len(ids) or None
         elif system == "Darwin":
             ram = int(subprocess.run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True).stdout.strip())
             cpu = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True).stdout.strip() or None
             phys = int(subprocess.run(["sysctl", "-n", "hw.physicalcpu"], capture_output=True, text=True).stdout.strip())
+            found = set()
+            for key, name in (("hw.optional.neon", "neon"), ("hw.optional.arm.FEAT_DotProd", "asimddp"), ("hw.optional.arm.FEAT_I8MM", "i8mm"), ("hw.optional.avx2_0", "avx2"), ("hw.optional.avx512f", "avx512f")):
+                if subprocess.run(["sysctl", "-n", key], capture_output=True, text=True).stdout.strip() == "1":
+                    found.add(name)
+            flags = tuple(sorted(found))
+        elif system == "Windows":
+            flags = windows_flags()
+            ram = windows_ram_bytes()
     except (OSError, ValueError):
         pass
     return Host(ram, cpu or platform.processor() or "unknown", phys, logical, flags, None, None, f"{system} {platform.release()}")

@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 
 from .hardware import Host, Package, Profile
 
-SIMD_ORDER = ["none", "sse4_2", "avx", "avx2", "avx512f", "amx_tile"]
+SIMD_ORDER = ["none", "sse4_2", "avx", "avx2", "avx_vnni", "avx512f", "avx512_vnni", "amx_tile"]  # avx_vnni: 256-bit integer dot product (Intel 12th generation onward, Zen 5), also the class of ARM dot product
 
 
 def simd_tier(host: Host) -> str:
@@ -29,6 +29,8 @@ def simd_tier(host: Host) -> str:
             best = t
     if "neon" in host.flags or "asimd" in host.flags or "apple" in (host.cpu_model or "").lower():
         best = "avx2" if best == "none" else best  # arm64 NEON is treated as the AVX2 class for planning; measurements decide
+        if {"asimddp", "i8mm", "sdot"} & set(host.flags) and SIMD_ORDER.index(best) < SIMD_ORDER.index("avx_vnni"):
+            best = "avx_vnni"  # ARM dot product is the integer dot-product class
     return best
 
 
@@ -53,6 +55,7 @@ class Candidate:
 
 CANDIDATES: dict[str, Candidate] = {c.id: c for c in [
     Candidate("llama.cpp-cpu", "llama.cpp", "cpu", status="baseline", supports_mtp=True, note="always available, always approved first, the fallback of every other choice"),
+    Candidate("litert-lm-cpu", "litert-lm", "cpu", quants=frozenset({"LITERTLM-INT2-INT4-INT8"}), supports_mtp=True, note="Google container format with mixed 2/4/8-bit weights (0.778 GB per token), in-process native interface; faster than llama.cpp on every VM measured; no approval yet: the quality run of the one-engine variant is open"),
     Candidate("llama.cpp-vulkan", "llama.cpp", "vulkan", needs_gpu=True, note="integrated and discrete GPUs of every vendor through Vulkan; to be measured on office hardware"),
     Candidate("llama.cpp-openvino", "llama.cpp", "openvino", note="Intel CPU, integrated GPU and NPU through the OpenVINO backend of llama.cpp; same GGUF; to be measured"),
     Candidate("llama.cpp-metal", "llama.cpp", "metal", needs_gpu=True, min_simd="none", note="Apple silicon"),
