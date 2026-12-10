@@ -264,14 +264,17 @@
   "id": "E-017",
   "hypothesis": "Kernel-Benchmark (int2/int4/int8, AVX2, AVX-VNNI, AVX-512 VNNI, NEON) gegen Leseschleife",
   "status": "COMPLETED",
-  "run_id": "48517954240",
+  "run_id": "48517954240, 48517963805, 48517971306",
   "workflow": "kernel-bench.yml",
   "params": {},
   "provider": "github-actions",
   "hardware": "mehrere",
-  "performance": "frühere Läufe mit laufzeitvariabler Verschiebung; Wiederholung mit konstanter Bitbreite läuft",
+  "performance": "Xeon: int2 256 Bit 13 bis 15 GB/s, 512 Bit 24 bis 27, Leseschleife 33; Zen 5: alle Kernel an der Leseschleife (48 bis 52)",
   "priority": 2,
-  "depends_on": []
+  "depends_on": [],
+  "note": "erste Läufe fehlerhaft (laufzeitvariable Verschiebung), mit konstanter Bitbreite wiederholt",
+  "decision": "Hypothese: int2-Anteil kostet auf CPUs ohne AVX-512 Rechenzeit",
+  "reason": "auf echten Büro-CPUs (Intel 12. bis 14. Generation) zu messen"
  },
  {
   "id": "E-018",
