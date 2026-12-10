@@ -921,5 +921,29 @@
   ],
   "decision": "vorhanden und im Einsatz",
   "reason": "ResponseFormat.regex (kompakte Route aus der Grammatik) und ResponseFormat.json (Extraktion) laufen seit dem Ein-Engine-Lauf mit LLGuidance; Fehler „Failed to commit token“ nur auf Klonen mit Verlauf beobachtet (Rückfall auf frische Unterhaltung); die Upstream-Berichte 3463 und 3854 sind gegen diesen Build nicht geprüft. Eingeschränkte Dekodierung erzwingt eine gültige Route, nicht die richtige: die Restfehler H06, H09 sind Wahlfehler zwischen gültigen Routen"
+ },
+ {
+  "id": "E-052",
+  "hypothesis": "Determinismus nach den Motorkorrekturen: Ergebnisunterschiede zwischen CPU-Klassen schrumpfen",
+  "status": "COMPLETED",
+  "priority": 1,
+  "depends_on": [
+   "E-049"
+  ],
+  "provider": "github-actions",
+  "workflow": "route-determinism.yml",
+  "params": {
+   "stand": "515a485"
+  },
+  "run_id": "48549278025",
+  "commit": "515a485",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "quality": "gleicher Läufer stabil (Xeon 6975P-C, Neoverse V3); zwischen den Läufern weiter 8 von 23 Routen verschieden, aber nur noch 2 Ergebnisse (H06-000, H09-000 auf x86 falsch, auf ARM richtig); H06-001 auf beiden falsch",
+  "decision": "Motorinvarianten machen das Ergebnis hardwareunabhängiger, die Routenwahl bleibt CPU-abhängig",
+  "reason": "danach: Erinnerungsregel gilt auch für die Kalendersuche (H06-000), Wiederholungsbitte ohne Bezug wird zurückgefragt (H09-000); neue H09-Treffer über 1820 Fälle aller Suiten: nur die drei H09-Fälle selbst"
  }
 ]

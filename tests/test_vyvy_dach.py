@@ -143,3 +143,13 @@ def test_a_dated_title_search_without_a_title_word_is_the_question_for_the_day_a
     assert not r5.ok  # no day named: still asks what to search for
     miss = T.calendar_find(acc.ANNA, d, today, query="Jahresgespräch 13. Februar 2027")
     assert not miss.ok and "jahresgespraech" in (miss.abstain or "")  # a real title word is still searched and not found
+
+
+def test_a_repetition_of_something_nobody_named_is_asked_back_but_a_named_object_is_not():
+    from vyvy_core import tools as T
+
+    for u in ("Also, kannst du das von gestern nochmal machen?", "Kannst du das nochmal machen?", "Mach es bitte wieder so wie letzte Woche."):
+        assert T.dangling_reference(u, False), u
+        assert not T.dangling_reference(u, True), u  # with an earlier turn the reference has something to point at
+    for u in ("Kannst du das Angebot für Weber nochmal schicken?", "Erinnere mich morgen nochmal an das Angebot für Weber.", "Mach daraus eine Aufgabe: Rechnung prüfen bis Freitag"):
+        assert not T.dangling_reference(u, False), u

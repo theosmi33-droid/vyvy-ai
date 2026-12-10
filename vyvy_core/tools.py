@@ -884,7 +884,9 @@ def reminder_intent(utterance: str) -> bool:
     return any(difflib.get_close_matches(w, ["erinnere", "erinner", "notiere", "merke"], n=1, cutoff=0.8) for w in re.findall(r"[a-z]{6,}", low))
 
 
-_DANGLING = re.compile(r"\b(?:der|die|das|den|dem)\s+(?:andere[nrm]?|vorige[nrm]?|selbe[nrm]?)\b|\b(?:dieselbe[nrm]?|davon|dazu|vorhin)\b", re.I)
+_DANGLING = re.compile(r"\b(?:der|die|das|den|dem)\s+(?:andere[nrm]?|vorige[nrm]?|selbe[nrm]?)\b|\b(?:dieselbe[nrm]?|davon|dazu|vorhin)\b|"
+                       r"\b(?:das|es|dasselbe)(?:\s+von\s+(?:gestern|vorhin|letztens|neulich|eben|letzter\s+woche))?\s+(?:(?:bitte|mal|doch|noch)\s+)*(?:nochmal|noch\s+einmal|erneut|wieder)\s+(?:machen|tun|erledigen|wiederholen|schicken|senden)\b|"
+                       r"\b(?:mach\w*|tu|erledig\w*|wiederhol\w*)\s+(?:(?:bitte|mal|doch)\s+)*(?:das|es|dasselbe)\s+(?:(?:bitte|mal|doch|noch)\s+)*(?:nochmal|noch\s+einmal|erneut|wieder)\b", re.I)  # "das von gestern nochmal machen": a repetition of something nobody named
 
 
 _CONTINUATION = re.compile(r"(?i)^(?:und|dann|nein|doch|ne|nee|ach|oder)\b[\s,]")  # a short remark that continues something ("und übermorgen?", "nee, Freitag") has nothing to continue as the first words

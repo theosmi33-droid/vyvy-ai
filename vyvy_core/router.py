@@ -665,7 +665,7 @@ class Assistant:
         with self._rec.span("route"):
             route, used = (route_override, 0) if route_override is not None else self._route(utterance, catalog)
         tool = route.get("tool", "none")
-        if route_override is None and tool in ("calendar_day", "tasks_overdue", "time_sum", "none") and T.reminder_intent(utterance):  # "Erinnere mich am 14.12. an …" is a task, not a calendar question
+        if route_override is None and tool in ("calendar_day", "calendar_find", "tasks_overdue", "time_sum", "none") and T.reminder_intent(utterance):  # "Erinnere mich am 14.12. an …" is a task, not a calendar question
             route = {"tool": "task_from_note", "text": utterance}
             tool = "task_from_note"
         if route_override is None and tool in ("none", "tasks_overdue") and not route.get("reason") and (quick := T.fast_route(utterance, today)) and quick["tool"] == "calendar_day":  # "Was liegt heute bei mir an?": the words name exactly one day and an appointment question; the model named no tool or took it for overdue tasks (the same words as the fast route, here as a fallback behind the model)
@@ -811,6 +811,8 @@ class Assistant:
             if chosen in options and len(options) >= 2 and _overlap(_tokens(" ".join(self.user_turns[-4:]) or utterance), _tokens(options[chosen])) == 0:  # the words of the last turns count: "was will er?" after a talk about Herrn Brückner
                 trace["object_unsupported_by_words"] = chosen
                 return Answer("abstained", "Welchen Eintrag meinen Sie? " + "; ".join(list(options.values())[:3]), trace=trace, completion_tokens=used)
+        if tool == "task_from_note" and T.dangling_reference(utterance, bool(self.history)):  # "kannst du das von gestern nochmal machen?" as the first words: nothing to note, the person is asked (H09 family)
+            return Answer("abstained", "Was genau soll ich notieren oder erledigen? Worauf sich das bezieht, steht in diesem Gespräch noch nicht.", trace=trace, completion_tokens=used)
         if tool in ("calendar_day", "tasks_overdue", "time_sum") and T.dangling_reference(utterance, bool(self.history)):
             return Answer("abstained", "Worauf bezieht sich das? Bitte nennen Sie den Termin oder Tag, den Sie meinen.", trace=trace, completion_tokens=used)
         if tool == "calendar_day" and not T.date_cues(utterance, today) and re.search(r"(?i)\bwann\b", utterance) and (who_named := T.name_in(utterance, {who.user})):  # "wann war das nochmal mit Fischer": no day is asked, an appointment is searched
