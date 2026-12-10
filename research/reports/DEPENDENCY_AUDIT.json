@@ -203,6 +203,19 @@
   },
   {
    "kind": "pypi",
+   "name": "litert-lm-api",
+   "version": "0.20.1",
+   "where": [
+    ".github/workflows/litert-lifecycle.yml",
+    ".github/workflows/litert-platforms.yml"
+   ],
+   "scope": "ci",
+   "status": "none_known",
+   "advisories": [],
+   "kb_classes": []
+  },
+  {
+   "kind": "pypi",
    "name": "llama-cpp-python",
    "version": "0.3.16",
    "where": [
@@ -589,7 +602,7 @@
   }
  ],
  "summary": {
-  "items": 21,
+  "items": 22,
   "unpinned": 1,
   "with_findings": 8,
   "advisories": 184,
