@@ -14,7 +14,7 @@ Einträge: 22, ohne festgelegte Version: 1, mit Befund: 8 (184 Meldungen). Davon
 | product | pypi | huggingface_hub | 0.36.2 | none_known | - | .github/workflows/bench-client.yml, .github/workflows/collect.yml |
 | ci | pypi | hypothesis | 6.170.32 | none_known | - | .github/workflows/tests.yml |
 | ci | pypi | kaggle | 2.2.5 | none_known | - | .github/workflows/collect.yml, .github/workflows/kaggle-diag.yml |
-| ci | pypi | litert-lm-api | 0.20.1 | none_known | - | .github/workflows/litert-lifecycle.yml, .github/workflows/litert-platforms.yml |
+| ci | pypi | litert-lm-api | 0.20.1 | none_known | - | .github/workflows/litert-lifecycle.yml, .github/workflows/litert-offline.yml |
 | product | pypi | llama-cpp-python | 0.3.16 | none_known | - | requirements.txt |
 | ci | pypi | llama-cpp-python | 0.3.38 | none_known | - | research/requirements-runtime-next.txt |
 | ci | pypi | numpy | - | unpinned | - | tools/semantic-kernel-requirements.txt, tools/semantic-requirements.txt |

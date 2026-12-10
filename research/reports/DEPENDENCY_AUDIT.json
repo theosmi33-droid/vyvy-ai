@@ -207,7 +207,9 @@
    "version": "0.20.1",
    "where": [
     ".github/workflows/litert-lifecycle.yml",
-    ".github/workflows/litert-platforms.yml"
+    ".github/workflows/litert-offline.yml",
+    ".github/workflows/litert-platforms.yml",
+    ".github/workflows/route-determinism.yml"
    ],
    "scope": "ci",
    "status": "none_known",
