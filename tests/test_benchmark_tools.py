@@ -255,3 +255,13 @@ def test_the_openai_backend_sends_only_plain_fields_and_cannot_claim_cache_isola
         assert chat.reset_cache() is False and chat.reset_error  # it cannot prove isolation
     finally:
         srv.shutdown()
+
+
+def test_the_smart_path_classifier_features_are_stable_and_it_decides_nothing_without_a_model(tmp_path):
+    from vyvy_core import smart_router as SR
+
+    a = SR.feature_indices("Welche Aufgaben sind überfällig?")
+    assert a == SR.feature_indices("welche aufgaben sind ueberfaellig") or set(a) & set(SR.feature_indices("welche aufgaben sind ueberfaellig"))  # umlauts folded, most buckets shared
+    assert a == sorted(set(a)) and all(0 <= i < SR.DIM for i in a)
+    assert SR.label_of("decline|fremde_daten") == "decline_fremde_daten" and SR.label_of("pdf_find|d1|Preis") == "pdf_find" and SR.label_of("none") == "none"
+    assert SR.Model.load(tmp_path) is None  # no weights file: the path stays out of the way

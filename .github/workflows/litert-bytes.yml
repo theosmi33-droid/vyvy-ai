@@ -1,0 +1,62 @@
+name: LiteRT-LM container – what one decode step reads (own graph analysis, no transfer from the GGUF)
+
+# Mission "autonomous performance engineering", bottleneck 1. The E2B `.litertlm` file of Google (pinned revision, hash recorded) is described and unpacked with the official command line; every TFLite model
+# inside is analysed with tools/benchmark/litert_active_bytes.py (weights read in full per step against lookup tables read by one row). The result replaces the GGUF figure (1.41 GB per token) for this
+# container: another quantisation and packing must never inherit it. Together with the same-VM decode rate (same-vm-engines.yml) the effective bandwidth of LiteRT-LM follows. Third-party package, ephemeral runner.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Package, file and the container's own description
+        run: |
+          set -uo pipefail
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          pip install -q litert-lm tflite
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+          sha256sum /mnt/work/model/gemma-4-E2B-it.litertlm | tee -a "$GITHUB_STEP_SUMMARY"
+          { litert-lm describe /mnt/work/model/gemma-4-E2B-it.litertlm; litert-lm unpack --help; } > describe.txt 2>&1 || true
+          head -120 describe.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Unpack and analyse
+        run: |
+          set -uo pipefail
+          mkdir -p /mnt/work/unpacked
+          litert-lm unpack /mnt/work/model/gemma-4-E2B-it.litertlm /mnt/work/unpacked 2>&1 | tail -5 || litert-lm unpack /mnt/work/model/gemma-4-E2B-it.litertlm -o /mnt/work/unpacked 2>&1 | tail -5 || true
+          ls -laR /mnt/work/unpacked | head -40 | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/benchmark/litert_active_bytes.py /mnt/work/unpacked --out litert-active.json > litert-active.log 2>&1 || true
+          tail -5 litert-active.log
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          try:
+              d = json.load(open("litert-active.json"))
+          except Exception as e:
+              print("keine Analyse:", e); raise SystemExit
+          print("| Datei | auf Platte | Teilgraph | gelesen je Schritt | davon voll | Lookup-Zeile | Lookup-Tabelle |\n|---|---:|---:|---:|---:|---:|---:|")
+          for f in d:
+              for s in f["subgraphs"]:
+                  print(f"| {f['file']} | {f['bytes_on_disk']/1e6:.0f} MB | {s['index']} | {s['bytes_read_per_step']/1e6:.0f} MB | {s['read_in_full_bytes']/1e6:.0f} MB | {s['lookup_row_bytes']/1e3:.1f} kB | {s['lookup_table_bytes']/1e6:.0f} MB |")
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: litert-bytes
+          path: |
+            describe.txt
+            litert-active.json
+            litert-active.log
+          retention-days: 30
+          if-no-files-found: ignore
