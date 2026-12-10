@@ -6253,6 +6253,46 @@
    "edge": true,
    "professional": true,
    "status": "neu"
+  },
+  "LiquidAI/LFM3-Audio-2B-GGUF": {
+   "repo": "LiquidAI/LFM3-Audio-2B-GGUF",
+   "org": "LiquidAI",
+   "european": false,
+   "source_format": "gguf",
+   "languages": [
+    "en",
+    "ar",
+    "da",
+    "de",
+    "el",
+    "fi",
+    "fr",
+    "he",
+    "it",
+    "ja",
+    "ko",
+    "nl"
+   ],
+   "german_card": true,
+   "config_model_type": null,
+   "license": "other",
+   "license_class": "conditional",
+   "architecture": "lfm3",
+   "total_b": 1.73,
+   "active_b_hint_from_name": null,
+   "last_modified": "2026-12-10T19:33:34.000Z",
+   "downloads": 402082,
+   "files_gb": {
+    "LFM3-Audio-2B-Q4_0.gguf": 1.05,
+    "LFM3-Audio-2B-Q4_K_M.gguf": 1.1,
+    "LFM3-Audio-2B-Q8_0.gguf": 1.85,
+    "LFM3-Audio-2B-BF16.gguf": 3.47,
+    "LFM3-Audio-2B-F16.gguf": 3.47
+   },
+   "smallest_file_gb": 1.05,
+   "edge": true,
+   "professional": true,
+   "status": "neu"
   }
  }
 }
