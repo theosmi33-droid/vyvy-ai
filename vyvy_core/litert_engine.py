@@ -55,6 +55,7 @@ class LiteRtEngine:
         self._lock = threading.Lock()
         self.template_builds = 0
         self.clones = 0
+        self.clone_errors = 0
         self.reset_error = "" if isolation_verified else "Zustandsfreigabe der Laufzeit nicht nachgewiesen"
         self._cd = self.L.ConstrainedDecodingConfig(enable=True, provider=self.L.LiteRtLmConstraintProviderType.LL_GUIDANCE)
 
@@ -115,11 +116,26 @@ class LiteRtEngine:
         t0 = time.time()
         first = None
         out = ""
-        with self._conversation(system, kw, fmt) as conv:
+
+        def send(conv):
+            nonlocal first, out
+            first, out = None, ""
             stream = getattr(conv, "send_message_stream", None) or conv.send_message_async
             for chunk in (stream(user, response_format=fmt) if fmt is not None else stream(user)):
                 first = first if first is not None else time.time() - t0
                 out += self._text(chunk)
+
+        cloned = self.prefix_clone and bool(system) and schema is None  # a schema (extraction) call always gets a fresh conversation: the warm-up exchange of a template acted as an example there (measured: clean 25/30)
+        try:
+            with (self._conversation(system, kw, fmt) if cloned else self.engine.create_conversation(**kw)) as conv:
+                send(conv)
+        except RuntimeError:
+            if not cloned:
+                raise
+            self.clone_errors += 1  # measured: a constrained answer on a clone can fail in the runtime ("Failed to commit token"); the call is repeated on a fresh, isolated conversation, never on the same clone
+            t0 = time.time()
+            with self.engine.create_conversation(**kw) as conv:
+                send(conv)
         total = time.time() - t0
         n = len(self.engine.tokenize(out)) if out else 0
         timings = {"prompt_ms": (first or total) * 1000.0, "predicted_n": max(n - 1, 0), "predicted_ms": max(total - (first or 0.0), 0.0) * 1000.0}

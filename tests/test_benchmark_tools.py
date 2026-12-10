@@ -389,6 +389,61 @@ def test_the_litert_prefix_clone_keeps_the_user_text_out_of_the_template_and_evi
     assert LiteRtEngine("m", module=ns, cache_dir="/tmp/litert-test-cache").prefix_clone is False  # off unless asked for
 
 
+def test_the_litert_clone_path_skips_schema_calls_and_repeats_a_failed_clone_call_on_a_fresh_conversation():
+    import types
+
+    from vyvy_core.litert_engine import LiteRtEngine
+
+    made = []
+
+    class Conv:
+        def __init__(self, name, clone=False):
+            self.name, self.is_clone = name, clone
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            pass
+
+        def clone(self):
+            return Conv(self.name + "+clone", True)
+
+        def send_message_async(self, text, response_format=None):
+            if self.is_clone and text == "kaputt":
+                raise RuntimeError("Failed to commit token")
+            made.append((self.name, text))
+            yield "ok"
+
+    class Engine:
+        def __init__(self, *a, **kw):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            pass
+
+        def create_conversation(self, **kw):
+            made.append(("create", kw.get("system_message")))
+            return Conv("c%d" % len(made))
+
+        def tokenize(self, text):
+            return list(text)
+
+    ns = types.SimpleNamespace(Engine=Engine, Backend=types.SimpleNamespace(CPU=lambda thread_count=None: 1), SpeculativeDecodingMode=types.SimpleNamespace(OFF=0, ON=1, ADAPTIVE=2), SpeculativeDecodingConfig=lambda mode: mode,
+                               ConstrainedDecodingConfig=lambda enable, provider: 1, LiteRtLmConstraintProviderType=types.SimpleNamespace(LL_GUIDANCE=1), ThinkingConfig=lambda enable_thinking: types.SimpleNamespace(enable_thinking=enable_thinking),
+                               SamplerConfig=lambda **kw: kw, ResponseFormat=types.SimpleNamespace(regex=lambda p: p, json=lambda s: s))
+    e = LiteRtEngine("m", module=ns, cache_dir="/tmp/litert-test-cache", prefix_clone=True)
+    e.complete([{"role": "system", "content": "S"}, {"role": "user", "content": "x"}], schema={"type": "object"})
+    assert e.template_builds == 0 and e.clones == 0  # a schema call never uses a template
+    e.complete([{"role": "system", "content": "S"}, {"role": "user", "content": "kaputt"}])
+    assert e.clone_errors == 1 and made[-1][1] == "kaputt" and not made[-1][0].endswith("+clone")  # repeated on a fresh conversation
+    e.complete([{"role": "system", "content": "S"}, {"role": "user", "content": "gut"}])
+    assert e.clone_errors == 1 and made[-1][0].endswith("+clone")  # the next call is a clone of the same template again
+
+
 def test_static_system_keeps_the_instruction_identical_for_every_person_and_moves_the_catalog_to_the_user_message():
     from vyvy_core import router as R
 
