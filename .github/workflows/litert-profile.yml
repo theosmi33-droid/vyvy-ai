@@ -1,0 +1,105 @@
+name: LiteRT-LM runtime cost – kernels in the library, perf profile, page faults, context scaling, cold and warm start
+
+# Priority 1 and 2 of the breakthrough mission. The static weight size of the container (778 MB main graph) is not a measured DRAM transfer. Here the running engine is looked at: which kernels the library
+# contains (XNNPACK micro-kernels for int2, int4, int8 and their instruction-set variants), where the CPU time of a decode goes (perf sampling by function; hardware counters are tried and their absence is
+# reported), page faults and resident memory (`/usr/bin/time -v`, `perf stat`), the decode rate against the context length (key-value traffic) and threads, and cold against warm start (compiled-artifact
+# cache). A VM without hardware counters gives software events only: what cannot be counted is said so. Third-party package, ephemeral runner, no data of any customer.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      MODEL: /mnt/work/model/gemma-4-E2B-it.litertlm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine, package, file, tools
+        run: |
+          set -uo pipefail
+          { lscpu | grep -E "Model name|Architecture|Thread|Core|Flags" | cut -c1-300; grep MemTotal /proc/meminfo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          pip install -q litert-lm-api
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+          sudo apt-get update -qq && sudo apt-get install -y -qq linux-tools-common linux-tools-generic "linux-tools-$(uname -r)" binutils 2>&1 | tail -2 || true
+          which perf || ls /usr/lib/linux-tools/*/perf || true
+      - name: Kernels inside the library (symbols, instruction-set variants, int2 and int4 micro-kernels)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          LIB="$(python -c "import litert_lm, os; d=os.path.dirname(litert_lm.__file__); print([os.path.join(d,f) for f in os.listdir(d) if f.endswith(('.so','.dylib'))][0])")"
+          echo "$LIB" | tee libpath.txt; ls -la "$LIB"
+          readelf -S "$LIB" | grep -E "symtab|dynsym|debug" | tee lib-sections.txt
+          { nm "$LIB" 2>/dev/null || true; nm -D "$LIB" 2>/dev/null || true; } > symbols.txt
+          wc -l symbols.txt
+          for k in qc2w qc4w qb4w qs8_qc8w qd8_f32 qp8 ukernel; do echo "$k: $(grep -ci "$k" symbols.txt)"; done | tee kernel-counts.txt
+          grep -i "qc2w\|int2\|i2_" symbols.txt | head -20 | tee int2-symbols.txt
+          grep -i "ukernel" symbols.txt | grep -oiE "avx512vnni|avx512skx|avx512f|avxvnni|avx2|fma3|sse41|ssse3|neondot|neon|i8mm|sve" | sort | uniq -c | sort -rn | tee isa-variants.txt
+          strings -a "$LIB" | grep -iE "xnn_.*(qc2w|qb4w|qc4w|qp8|qd8)" | sort -u | head -60 | tee xnn-strings.txt
+      - name: perf events on this VM (hardware counters tried, absence reported)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          sudo sysctl -w kernel.perf_event_paranoid=-1 | tee -a perf-events.txt
+          PERF="$(which perf || ls /usr/lib/linux-tools/*/perf | head -1)"; echo "perf: $PERF" | tee -a perf-events.txt
+          "$PERF" stat -e cycles,instructions,cache-misses,LLC-load-misses true 2>&1 | tail -8 | tee -a perf-events.txt
+          echo "$PERF" > perf-path.txt
+      - name: Cold and warm start, page faults and memory
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          echo "== cold start (a cache directory that does not exist yet)"
+          /usr/bin/time -v python tools/benchmark/litert_decode_run.py --model "$MODEL" --threads 4 --repeat 1 --cache-dir /tmp/litert-cache-a 2> time-cold.txt | tee decode-cold.json
+          grep -E "Maximum resident|Major|Minor|Elapsed" time-cold.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "== warm start (same cache directory again)"
+          /usr/bin/time -v python tools/benchmark/litert_decode_run.py --model "$MODEL" --threads 4 --repeat 2 --cache-dir /tmp/litert-cache-a 2> time-warm.txt | tee decode-warm.json
+          grep -E "Maximum resident|Major|Minor|Elapsed" time-warm.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          "$(cat perf-path.txt)" stat -e task-clock,page-faults,minor-faults,major-faults,context-switches,cpu-migrations,cycles,instructions,cache-misses python tools/benchmark/litert_decode_run.py --model "$MODEL" --threads 4 --repeat 2 --cache-dir /tmp/litert-cache-a 2> perf-stat.txt | tail -1
+          tail -25 perf-stat.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Where the CPU time goes (perf record by function, software clock)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          PERF="$(cat perf-path.txt)"
+          "$PERF" record -F 499 -e cpu-clock -g -o perf.data python tools/benchmark/litert_decode_run.py --model "$MODEL" --threads 4 --repeat 2 --cache-dir /tmp/litert-cache-a > /dev/null 2> perf-record.log || true
+          "$PERF" report -i perf.data --no-children --sort dso,symbol --stdio 2>/dev/null | grep -v "^#" | grep -v "^$" | head -60 | tee perf-report.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          "$PERF" report -i perf.data --no-children --sort dso --stdio 2>/dev/null | grep -v "^#" | grep -v "^$" | head -12 | tee perf-dso.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Decode rate against the context length (key-value traffic) and against threads
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          for ctx in 0 512 1500 3000; do echo "== context filler $ctx words"; python tools/benchmark/litert_decode_run.py --model "$MODEL" --threads 4 --repeat 2 --context-filler "$ctx" --cache-dir /tmp/litert-cache-a; done | tee context-scaling.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          for t in 1 2 4; do echo "== threads $t"; python tools/benchmark/litert_decode_run.py --model "$MODEL" --threads "$t" --repeat 2 --cache-dir /tmp/litert-cache-a; done | tee thread-scaling.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: litert-profile
+          path: |
+            machine.txt
+            lib-sections.txt
+            kernel-counts.txt
+            int2-symbols.txt
+            isa-variants.txt
+            xnn-strings.txt
+            perf-events.txt
+            decode-cold.json
+            decode-warm.json
+            time-cold.txt
+            time-warm.txt
+            perf-stat.txt
+            perf-report.txt
+            perf-dso.txt
+            context-scaling.txt
+            thread-scaling.txt
+          retention-days: 30
+          if-no-files-found: ignore
