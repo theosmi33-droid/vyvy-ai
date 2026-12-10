@@ -10,6 +10,7 @@ so a new tool without an entry here fails the test that compares both.
 
 from __future__ import annotations
 
+import json
 import re
 
 from . import tools as T
@@ -123,3 +124,39 @@ def repair_compact(route: dict, utterance: str, catalog: dict | None) -> dict:
         if len(ids) == 1:
             out[wanted] = ids[0]
     return out
+
+
+_GBNF_TOKEN = re.compile(r'\s*("(?:[^"\\]|\\.)*"|\[(?:[^\]\\]|\\.)*\]|[A-Za-z][A-Za-z0-9_-]*|[()|?*+])')
+
+
+def gbnf_to_regex(grammar: str) -> str:
+    """The regular expression of a GBNF grammar without recursion (the compact route grammar is one): for runtimes that constrain decoding by a regex (LiteRT-LM with LLGuidance) and have no GBNF. Literals are
+    escaped, character classes kept, rule references expanded, groups made non-capturing. A recursive rule raises ValueError."""
+    rules: dict[str, str] = {}
+    for line in grammar.splitlines():
+        if "::=" in line:
+            name, body = line.split("::=", 1)
+            rules[name.strip()] = body.strip()
+
+    def expand(name: str, stack: tuple[str, ...]) -> str:
+        if name in stack:
+            raise ValueError(f"rekursive Regel {name}")
+        out, pos, body = [], 0, rules[name]
+        while pos < len(body):
+            m = _GBNF_TOKEN.match(body, pos)
+            if not m:
+                raise ValueError(f"nicht lesbar in {name}: {body[pos:pos + 20]!r}")
+            tok, pos = m.group(1), m.end()
+            if tok.startswith('"'):
+                out.append("(?:" + re.escape(json.loads(tok)) + ")")
+            elif tok.startswith("["):
+                out.append(tok)
+            elif tok == "(":
+                out.append("(?:")
+            elif tok in ")|?*+":
+                out.append(tok)
+            else:
+                out.append("(?:" + expand(tok, (*stack, name)) + ")")
+        return "".join(out)
+
+    return expand("root", ())

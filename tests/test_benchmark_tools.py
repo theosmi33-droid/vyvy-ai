@@ -265,3 +265,73 @@ def test_the_smart_path_classifier_features_are_stable_and_it_decides_nothing_wi
     assert a == sorted(set(a)) and all(0 <= i < SR.DIM for i in a)
     assert SR.label_of("decline|fremde_daten") == "decline_fremde_daten" and SR.label_of("pdf_find|d1|Preis") == "pdf_find" and SR.label_of("none") == "none"
     assert SR.Model.load(tmp_path) is None  # no weights file: the path stays out of the way
+
+
+def test_the_litert_adapter_builds_one_conversation_per_call_with_regex_or_schema_and_never_claims_isolation():
+    import types
+
+    from vyvy_core import route_schema as RS
+    from vyvy_core.litert_engine import LiteRtEngine
+
+    log = {"conversations": 0, "closed": 0, "calls": []}
+
+    class Conv:
+        def __init__(self, kw):
+            self.kw = kw
+
+        def __enter__(self):
+            log["conversations"] += 1
+            return self
+
+        def __exit__(self, *a):
+            log["closed"] += 1
+
+        def send_message_async(self, text, response_format=None):
+            log["calls"].append((self.kw.get("system_message"), text, response_format, self.kw["thinking_config"].enable_thinking, self.kw["max_output_tokens"]))
+            yield {"content": [{"type": "text", "text": "tasks_"}]}
+            yield {"content": [{"type": "text", "text": "overdue"}]}
+
+    class Engine:
+        def __init__(self, path, backend=None, cache_dir=None, **kw):
+            self.kw = kw
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            pass
+
+        def create_conversation(self, **kw):
+            return Conv(kw)
+
+        def tokenize(self, text):
+            return list(text)
+
+    ns = types.SimpleNamespace(Engine=Engine, Backend=types.SimpleNamespace(CPU=lambda thread_count=None: ("cpu", thread_count)), SpeculativeDecodingMode=types.SimpleNamespace(OFF=0, ON=1, ADAPTIVE=2),
+                               SpeculativeDecodingConfig=lambda mode: ("spec", mode), ConstrainedDecodingConfig=lambda enable, provider: ("cd", enable, provider), LiteRtLmConstraintProviderType=types.SimpleNamespace(LL_GUIDANCE=1),
+                               ThinkingConfig=lambda enable_thinking: types.SimpleNamespace(enable_thinking=enable_thinking), SamplerConfig=lambda **kw: kw,
+                               ResponseFormat=types.SimpleNamespace(regex=lambda p: ("regex", p), json=lambda s: ("json", s)))
+    e = LiteRtEngine("m.litertlm", module=ns, cache_dir="/tmp/litert-test-cache")
+    g = RS.compact_grammar({"mails": {"m1": "x"}})
+    c = e.complete([{"role": "system", "content": "SYS"}, {"role": "user", "content": "Welche Aufgaben sind überfällig?"}], grammar=g, max_tokens=48)
+    assert c.text == "tasks_overdue" and c.completion_tokens == 13 and c.timings["predicted_n"] == 12
+    system, user, fmt, thinking, limit = log["calls"][0]
+    assert system == "SYS" and fmt[0] == "regex" and "tasks_overdue" in fmt[1] and thinking is False and limit == 48
+    e.complete([{"role": "user", "content": "x"}], schema={"type": "object"})
+    assert log["calls"][1][2] == ("json", {"type": "object"}) and log["calls"][1][0] is None
+    assert log["conversations"] == 2 and log["closed"] == 2  # one conversation per call, each closed
+    assert e.reset_cache() is False and e.reset_error  # no claim of isolation without evidence
+    assert LiteRtEngine("m", module=ns, cache_dir="/tmp/litert-test-cache", isolation_verified=True).reset_cache() is True
+
+
+def test_gbnf_to_regex_matches_exactly_the_lines_the_compact_grammar_allows():
+    import re
+
+    from vyvy_core import route_schema as RS
+
+    rx = RS.gbnf_to_regex(RS.compact_grammar({"mails": {"m1": "A"}, "docs": {"d1": "X", "d2": "Y"}}))
+    good = ["calendar_day|morgen", "calendar_day", "pdf_find||Stundensatz", "pdf_find|d2|Preis", "tasks_overdue", "mail_summary|m1", "decline|fremde_daten", "none"]
+    bad = ["mail_summary|m9", "erfunden|x", "pdf_find|d1", "tasks_find", "pdf_find|d2|a|b"]
+    assert all(re.fullmatch(rx, t) for t in good) and not any(re.fullmatch(rx, t) for t in bad)
+    with pytest.raises(ValueError):
+        RS.gbnf_to_regex('root ::= a\na ::= "x" a')

@@ -335,6 +335,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--files", type=Path, nargs="*", default=[], help="case files of the external suite")
     p.add_argument("--writer-model", default="", help="the writing server speaks the plain OpenAI endpoint (LiteRT-LM serve): its model name; empty = a llama.cpp server")
+    p.add_argument("--litert-model", default="", help="path of a LiteRT-LM .litertlm file: ONE in-process engine writes AND routes (vyvy_core/litert_engine.py); --url and --route-url are then unused")
+    p.add_argument("--litert-threads", type=int, default=4)
+    p.add_argument("--litert-speculative", choices=["off", "on", "adaptive"], default="off")
     p.add_argument("--route-url", default="", help="a second server (smaller model) that only chooses the tool; the writing model stays the one of --url")
     p.add_argument("--stratify", type=int, default=0, help="k: a reproducible sample per family (distinct wordings, every k-th, at least one per family) with EVERY security and data-integrity case always included (a smoke test, no acceptance)")
     p.add_argument("--shard", default="", help="i/k: only every k-th case starting at i (a long suite is split over several runs; the results are merged by tools/office_eval.py)")
@@ -364,7 +367,16 @@ def main(argv: list[str] | None = None) -> int:
     if a.shard:
         i, k = (int(x) for x in a.shard.split("/"))
         cs = cs[i::k]
-    res = run(OpenAiServer(a.url, a.writer_model) if a.writer_model else LlamaServer(a.url), cs, route_chat=LlamaServer(a.route_url) if a.route_url else None)
+    if a.litert_model:
+        from .litert_engine import LiteRtEngine
+
+        one = LiteRtEngine(a.litert_model, a.litert_threads, a.litert_speculative)
+        try:
+            res = run(one, cs, route_chat=one)
+        finally:
+            one.close()
+    else:
+        res = run(OpenAiServer(a.url, a.writer_model) if a.writer_model else LlamaServer(a.url), cs, route_chat=LlamaServer(a.route_url) if a.route_url else None)
     a.out.write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     rep = quality.summarize(res, limit_upper=1.0)
     by_type: dict[str, list[int]] = {}
