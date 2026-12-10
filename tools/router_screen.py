@@ -84,6 +84,25 @@ def best_cut(rows: list[dict], floor: float = 0.99) -> dict | None:
     return max(ok, key=lambda r: r["coverage"]) if ok else None
 
 
+GATE_CLASSES = {"calendar_day", "tasks_overdue", "time_sum", "mail_summary", "pdf_find", "sheet_sum", "project_gaps"}  # read-only data tools: a wrong decision shows the wrong data to the person, it changes and sends nothing
+_NOT_SINGLE = __import__("re").compile(r"(?i)\b(?:und|sowie|außerdem|dann|danach|oder|nicht|kein\w*|ohne|schreib\w*|erinner\w*|notiz|aufgabe)\b|\?\s+\S")
+
+
+def single_request(text: str) -> bool:
+    """A structural precondition that needs no model: at most 20 words, one sentence of request, no conjunction, negation or writing verb (the same kind of precondition the engine's fast path has)."""
+    return len(text.split()) <= 20 and not _NOT_SINGLE.search(text)
+
+
+def gated(base: Predict, classes: set[str] = GATE_CLASSES) -> Predict:
+    """The cascade candidate: a cheap classifier may decide ONLY a read-only data class AND only a single request; everything else is handed on, so that references, several requests, refusals and questions back stay with the
+    language model and the engine's own checks."""
+    def predict(text: str):
+        label, conf = base(text)
+        return (label, conf) if label in classes and single_request(text) else (None, 0.0)
+
+    return predict
+
+
 def fast_predict() -> Predict:
     sys.path.insert(0, str(ROOT))
     from vyvy_core import tools as T
@@ -183,7 +202,9 @@ def main(argv: list[str] | None = None) -> int:
         predict, meta = embed_predict(a.train_n, a.seed, a.encoder)
     base = score(items, predict, 0.0)
     rows = sweep(items, predict)
-    res = {"candidate": a.candidate, "set": "routing_set_v1", "n": len(items), "at_zero_threshold": base, "sweep": rows, "best_cut_precision_0.99": best_cut(rows, 0.99), "best_cut_precision_0.95": best_cut(rows, 0.95),
+    gate_rows = sweep(items, gated(predict), (0.0, 0.5, 0.7, 0.8, 0.9, 0.95, 0.99)) if a.candidate != "fast" else None
+    res = {"gated_sweep": gate_rows, "gated_best_cut_precision_0.99": best_cut(gate_rows, 0.99) if gate_rows else None, "predictions": [{"id": it["id"], "label": predict(it["text"])[0], "confidence": round(predict(it["text"])[1], 3)} for it in items],
+           "candidate": a.candidate, "set": "routing_set_v1", "n": len(items), "at_zero_threshold": base, "sweep": rows, "best_cut_precision_0.99": best_cut(rows, 0.99), "best_cut_precision_0.95": best_cut(rows, 0.95),
            "latency": latency(predict, items), "peak_rss_mb": peak_rss_mb(), **meta}
     a.out.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({k: res[k] for k in ("candidate", "n", "best_cut_precision_0.99", "best_cut_precision_0.95", "latency", "peak_rss_mb")}, ensure_ascii=False))

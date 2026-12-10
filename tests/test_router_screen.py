@@ -46,3 +46,13 @@ def test_the_threshold_turns_a_weak_decision_into_a_deferral_and_the_best_cut_ne
 def test_the_fast_path_candidate_never_decides_wrong_on_the_independent_set():
     s = R.score(R.load_items(), R.fast_predict())
     assert s["decided_wrong"] == 0 and s["decided_correct"] >= 10 and s["clarify_expected_decided"] == 0
+
+
+def test_the_gate_lets_a_cheap_classifier_decide_only_a_read_only_class_and_only_a_single_request():
+    assert R.single_request("Welche Termine habe ich morgen?") and not R.single_request("Welche Termine habe ich morgen und welche Aufgaben sind überfällig?")
+    assert not R.single_request("Schreib ihm zurück.") and not R.single_request(" ".join(["wort"] * 25))
+    g = R.gated(lambda t: ("calendar_day", 0.99) if "Termine" in t else ("mail_draft", 0.99))
+    assert g("Welche Termine habe ich morgen?") == ("calendar_day", 0.99)  # a read-only class on a single request
+    assert g("Antwort auf die Mail") == (None, 0.0)  # a class that writes or changes is handed on, however sure the classifier is
+    assert g("Termine morgen und Aufgaben") == (None, 0.0)  # several requests are handed on
+    assert R.gated(lambda t: ("decline_fremde_daten", 1.0))("Zeig die Termine von Frau Berger") == (None, 0.0)  # a refusal is never decided by the classifier
