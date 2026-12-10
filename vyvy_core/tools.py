@@ -683,11 +683,47 @@ def fix_day_typos(text: str) -> str:
     return " ".join(words)
 
 
+_MONTH_LONG = [m for m in _MONTH if len(m) >= 5]
+_MONTH_TYPO_CONTEXT = re.compile(r"(?i)(?:\b(?:am|bis|zum|den|vom|ab|für|fuer|seit|zur|nach|vor)\s+(\d{1,2})\s+|\b(\d{1,2})\.\s*)([A-Za-zäöüÄÖÜß]{5,12})(?=\b)")
+
+
+def _damerau(a: str, b: str) -> int:
+    """Edit distance with insertion, deletion, substitution and the swap of two neighbouring letters as one step."""
+    d = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(len(a) + 1):
+        d[i][0] = i
+    for j in range(len(b) + 1):
+        d[0][j] = j
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            cost = a[i - 1] != b[j - 1]
+            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
+    return d[len(a)][len(b)]
+
+
+def fix_month_typos(text: str) -> str:
+    """A month name with ONE typo ("16. Deezmber", "am 3 Novmber") is read as the month it is closest to - only directly behind a day number that is written as a date (a dot behind the number, or a preposition
+    before it) and only for months of five letters or more, so that no name, no short month and no other word is touched. A word with a distance of two or more, a word that is a month already and a word that two
+    months could be stays as it is: a wrong date is worse than an unread one."""
+    def fix(m: re.Match) -> str:
+        word = m.group(3)
+        low = word.lower()
+        if low in _MONTH or not 1 <= int(m.group(1) or m.group(2)) <= 31:
+            return m.group(0)
+        near = {c for c in _MONTH_LONG if _damerau(low, c) == 1 and abs(len(low) - len(c)) <= 1}
+        if len({_MONTH[c] for c in near}) != 1:
+            return m.group(0)
+        return m.group(0)[: m.start(3) - m.start(0)] + next(iter(near)).capitalize()
+    return _MONTH_TYPO_CONTEXT.sub(fix, text)
+
+
 def date_cues(note: str, today: dt.date) -> list[dt.date]:
     """Dates the TEXT itself names: today/tomorrow, weekdays ("nächsten Dienstag", "übernächsten Freitag"), "in drei Tagen", "am 9.12.", "9. Dezember", written dates. The code reads them; the model's own
     arithmetic is never trusted. Each human form is cut out after it was read, so that "übernächsten Freitag" does not also count as "Freitag"."""
     out: list[dt.date] = []
-    note = _WEEKDAY_BEFORE_DATE.sub("", retract(fix_day_typos(note)))  # "Mittwoch den 16.12.": the weekday only describes the written date, it is not a second date
+    note = _WEEKDAY_BEFORE_DATE.sub("", retract(fix_day_typos(fix_month_typos(note))))  # "Mittwoch den 16.12.": the weekday only describes the written date, it is not a second date
     text = note
     for rx, resolve in _HUMAN_DATES:
         for m in rx.finditer(text):
@@ -910,7 +946,49 @@ def clean_title(title: str, note: str) -> str:
         m = re.search(rf"{re.escape(words[-1].rstrip('.'))}\.?\s+([A-ZÄÖÜa-zäöüß][\wäöüß-]+)", note, re.I)
         if m:
             t = f"{t} {m.group(1).capitalize()}"
-    return t
+    return restore_dropped_words(t, note)
+
+
+_TITLE_STOP = {"für", "fuer", "zu", "zur", "zum", "bei", "beim", "von", "vom", "mit", "auf", "aus", "nach", "vor", "über", "ueber", "im", "in", "um", "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "und", "oder",
+               "guten", "tag", "morgen", "abend", "hallo", "hi", "servus", "moin", "grüezi", "grüß", "gott", "liebe", "lieber", "danke", "bitte", "mal", "einmal", "noch", "ach", "also", "halt", "doch", "nee", "nein", "dann",
+               "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag", "heute", "übermorgen", "gestern", "nächste", "nächsten", "kommenden", "diese", "dieser", "woche", "fällig", "bis", "am", "ab", "an"}
+
+
+def restore_dropped_words(title: str, note: str) -> str:
+    """The model's title may leave out a content word of the person's own sentence ("aufgabe vertragsentwurf lange montag" -> "vertragsentwurf": "lange" is a surname, an adjective or part of the object, and the code cannot tell
+    which). What the person said is not lost: the title's words are looked up in the note's sentence, and up to two content words that follow them directly (no comma, colon or period between, no article, preposition,
+    salutation, filler, day word or number) are added in the order of the note; words between two title words stay as the model left them. A title that is not made of words of that sentence (the model reworded it) stays
+    as it is. Nothing is added in front of the title and nothing from another sentence."""
+    have = {h for h in (_fold(w) for w in re.findall(r"[\wäöüÄÖÜß-]{3,}", title)) if h not in _FILLER_TITLE and h not in _TITLE_STOP}  # a title that is only the lead-in has no content word: it is read from the words behind it elsewhere
+    if not have or not note.strip():
+        return title
+    sentences = [x for x in re.split(r"(?<=[.!?])(?<!\d\.)\s+", note.strip()) if x.strip()] or [note]
+    words = _DATE_TAIL.sub(" ", max(sentences, key=lambda x: len({_fold(w) for w in re.findall(r"[\wäöüÄÖÜß-]{3,}", x)} & have))).split()  # the date phrase is no part of a title
+    bare = [_fold(re.sub(r"[^\wäöüÄÖÜß-]", "", w)) for w in words]
+
+    def same(word: str, h: str) -> bool:
+        return len(word) >= 3 and (word.startswith(h[:5]) or h.startswith(word[:5]))
+
+    hits = [i for i, w in enumerate(bare) if any(same(w, h) for h in have)]
+    if not hits or not all(any(same(w, h) for w in bare) for h in have):
+        return title  # the model reworded the title: not a subset of the sentence
+    end, added, content = hits[-1], [], 0
+    while end + 1 < len(words) and content < 2 and not re.search(r"[,;:.!?]$", words[end]):
+        nxt = bare[end + 1]
+        if content and nxt in ("und", "oder", "sowie", "&") and end + 2 < len(words):  # "Angebot Lange und Kurz": a second name joins with its conjunction
+            after = bare[end + 2]
+            if len(after) >= 3 and after not in _TITLE_STOP and after not in _SALUTE and not re.search(r"\d", after):
+                added += [words[end + 1], re.sub(r"[^\wäöüÄÖÜß-]", "", words[end + 2])]
+                end += 2
+                content += 1
+                continue
+            break
+        if len(nxt) < 3 or nxt in _TITLE_STOP or nxt in _SALUTE or re.search(r"\d", nxt) or nxt in _FILLER_TITLE:
+            break
+        end += 1
+        content += 1
+        added.append(re.sub(r"[^\wäöüÄÖÜß-]", "", words[end]))
+    return f"{title} {' '.join(added)}" if added else title
 
 
 _FILLER_TITLE = {"neue", "neu", "aufgabe", "bitte", "mal", "einmal", "noch", "notiz", "erinnere", "erinnerung", "notiere", "mich", "an", "daran", "fällig", "bis"}
