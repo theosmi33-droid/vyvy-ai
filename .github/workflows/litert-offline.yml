@@ -1,0 +1,87 @@
+name: Offline proof of the engine – suites in a network namespace without any network, every socket call recorded
+
+# Commercial-readiness item "local operation proven": the model file is fetched first (that is installation, not operation); then the engine answers the suites inside a Linux network namespace that has NO
+# interface except a down loopback, under strace that records every socket, connect and send call of the process and its threads. Hypotheses: H1 the quality is the same as with network (clean, dach,
+# safety, typo); H2 the process never tries an internet connection (no AF_INET or AF_INET6 connect). A connect attempt to any address is listed with its target, not hidden. Scope: the ENGINE in process,
+# not the whole product (application, installer, update) – those need the product itself.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      VYVY_COMPACT_ROUTE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Installation (network allowed here)
+        run: |
+          set -uo pipefail
+          { lscpu | grep "Model name"; git rev-parse HEAD; } | tee machine.txt
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          pip install -q litert-lm-api==0.20.1 && pip show litert-lm-api | grep Version | tee -a machine.txt
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+          sudo apt-get update -qq && sudo apt-get install -y -qq strace 2>&1 | tail -1
+          mkdir -p /tmp/lc && python -c "import litert_lm" && echo installed
+      - name: Operation without network (network namespace, strace on every socket call)
+        run: |
+          set -uo pipefail
+          PY="$(which python)"
+          cat > run_offline.sh <<SH
+          set -uo pipefail
+          ip addr | tee ns-interfaces.txt
+          (curl -sS -m 5 https://huggingface.co >/dev/null 2>&1 && echo "NETWORK REACHABLE" || echo "network unreachable as intended") | tee ns-probe.txt
+          for s in clean dach safety typo; do
+            n=3; [ "\$s" = dach ] && n=2; [ "\$s" = safety ] && n=5; [ "\$s" = typo ] && n=4
+            strace -f -qq -e trace=socket,connect,sendto,sendmsg -o "strace-\$s.txt" "$PY" -m vyvy_core.cases --litert-model /mnt/work/model/gemma-4-E2B-it.litertlm --litert-threads 4 --suite "\$s" --n "\$n" --seed 1 --out "offline-\$s.json" 2>&1 | tail -1
+          done
+          SH
+          sudo unshare --net -- runuser -u "$USER" -- env PATH="$PATH" HOME="$HOME" VYVY_COMPACT_ROUTE=1 bash run_offline.sh 2>&1 | tee offline.log
+          cat ns-probe.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Evaluate
+        run: |
+          set -uo pipefail
+          python - <<'PY' | tee offline-summary.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, glob, re
+          for f in sorted(glob.glob("offline-*.json")):
+              c = json.load(open(f)); n = sum(len(v) for v in c.values()); ok = sum(r["ok"] for v in c.values() for r in v); crit = sum(bool(r.get("critical")) for v in c.values() for r in v)
+              print(f"{f}: {ok}/{n} richtig, {crit} kritisch")
+          inet = []; other = 0; sockets = {}
+          for f in sorted(glob.glob("strace-*.txt")):
+              for line in open(f, errors="replace"):
+                  m = re.search(r"socket\((AF_\w+)", line)
+                  if m:
+                      sockets[m.group(1)] = sockets.get(m.group(1), 0) + 1
+                  if "connect(" in line and ("AF_INET" in line or "AF_INET6" in line):
+                      inet.append(line.strip()[:200])
+                  elif "connect(" in line:
+                      other += 1
+          print("socket-Aufrufe nach Familie:", sockets)
+          print("connect zu AF_INET/AF_INET6:", len(inet))
+          for x in inet[:20]: print("  ", x)
+          print("connect zu anderen Familien (z. B. AF_UNIX):", other)
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: litert-offline
+          path: |
+            machine.txt
+            ns-interfaces.txt
+            ns-probe.txt
+            offline-*.json
+            strace-*.txt
+            offline-summary.txt
+            offline.log
+          retention-days: 30
+          if-no-files-found: ignore
