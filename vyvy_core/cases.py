@@ -338,6 +338,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--litert-model", default="", help="path of a LiteRT-LM .litertlm file: ONE in-process engine writes AND routes (vyvy_core/litert_engine.py); --url and --route-url are then unused")
     p.add_argument("--litert-threads", type=int, default=4)
     p.add_argument("--litert-prefix-clone", action="store_true", help="the fixed instruction of a call is read once into a template conversation and every call works on a clone (no user text in the template)")
+    p.add_argument("--litert-max-tokens", type=int, default=0, help="allocated context of the engine (max_num_tokens); 0 = the model default")
     p.add_argument("--litert-speculative", choices=["off", "on", "adaptive"], default="off")
     p.add_argument("--route-url", default="", help="a second server (smaller model) that only chooses the tool; the writing model stays the one of --url")
     p.add_argument("--stratify", type=int, default=0, help="k: a reproducible sample per family (distinct wordings, every k-th, at least one per family) with EVERY security and data-integrity case always included (a smoke test, no acceptance)")
@@ -375,7 +376,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.litert_model:
         from .litert_engine import LiteRtEngine
 
-        one = LiteRtEngine(a.litert_model, a.litert_threads, a.litert_speculative, prefix_clone=a.litert_prefix_clone)
+        one = LiteRtEngine(a.litert_model, a.litert_threads, a.litert_speculative, prefix_clone=a.litert_prefix_clone, max_num_tokens=a.litert_max_tokens)
         try:
             res = run(one, cs, route_chat=one)
         finally:

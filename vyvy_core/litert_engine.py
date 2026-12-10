@@ -35,18 +35,20 @@ WARMUP = "Bereit?"  # the one message every template receives: a constant, never
 class LiteRtEngine:
     constrained = True  # schema and regex are enforced by the runtime
 
-    def __init__(self, model_path: str, threads: int = 4, speculative: str = "off", cache_dir: str = "/tmp/litert-cache", module=None, isolation_verified: bool = False, prefix_clone: bool = False, max_templates: int = 4) -> None:
+    def __init__(self, model_path: str, threads: int = 4, speculative: str = "off", cache_dir: str = "/tmp/litert-cache", module=None, isolation_verified: bool = False, prefix_clone: bool = False, max_templates: int = 4, max_num_tokens: int = 0) -> None:
         if module is None:
             import litert_lm as module  # the package is only needed when this backend is used
         self.L = module
         os.makedirs(cache_dir, exist_ok=True)
         mode = {"off": self.L.SpeculativeDecodingMode.OFF, "on": self.L.SpeculativeDecodingMode.ON, "adaptive": self.L.SpeculativeDecodingMode.ADAPTIVE}[speculative]
         kw = {} if speculative == "off" else {"speculative_decoding_config": self.L.SpeculativeDecodingConfig(mode=mode)}
+        if max_num_tokens:
+            kw["max_num_tokens"] = max_num_tokens  # the allocated context; a smaller one decoded faster in the measurement (litert-maxtokens): 2048 about +10 percent at 2 threads
         self.engine = self.L.Engine(model_path, backend=self.L.Backend.CPU(thread_count=threads), cache_dir=cache_dir, **kw).__enter__()
         self.isolation_verified = isolation_verified
         try:
             st = os.stat(model_path)
-            self.cache_identity = f"{os.path.basename(model_path)}|{st.st_size}|{int(st.st_mtime)}|{getattr(module, '__version__', 'runtime-unknown')}|{threads}|{speculative}"
+            self.cache_identity = f"{os.path.basename(model_path)}|{st.st_size}|{int(st.st_mtime)}|{getattr(module, '__version__', 'runtime-unknown')}|{threads}|{speculative}|{max_num_tokens}"
         except OSError:
             self.cache_identity = f"{model_path}|unknown|{getattr(module, '__version__', 'runtime-unknown')}|{threads}|{speculative}"  # file identity: model, size, time, runtime version, configuration
         self.prefix_clone = prefix_clone

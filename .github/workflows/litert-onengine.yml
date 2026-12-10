@@ -30,6 +30,10 @@ on:
         type: choice
         options: ["ubuntu-24.04", "ubuntu-24.04-arm"]
         default: "ubuntu-24.04"
+      max_num_tokens:
+        description: "Allocated context of the engine in tokens (0 = model default)"
+        type: string
+        default: "0"
       speculative:
         description: "Speculative decoding of the native interface for ALL calls of the suites: off, on or adaptive"
         type: choice
@@ -48,6 +52,7 @@ jobs:
       TRIALS: ${{ inputs.trials }}
       PREFIX_CLONE: ${{ inputs.prefix_clone }}
       SPEC: ${{ inputs.speculative }}
+      MAXTOK: ${{ inputs.max_num_tokens }}
       LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
       VYVY_COMPACT_ROUTE: "1"
       VYVY_STATIC_SYSTEM: ${{ inputs.static_system == 'yes' && '1' || '0' }}
@@ -55,7 +60,7 @@ jobs:
       - name: Validate the inputs
         run: |
           set -euo pipefail
-          [[ "$SUITES" =~ ^(clean|human|dach|dach_v|lab)(,(clean|human|dach|dach_v|lab))*$ && "$TRIALS" =~ ^[0-9]{1,3}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+          [[ "$SUITES" =~ ^(clean|human|dach|dach_v|lab)(,(clean|human|dach|dach_v|lab))*$ && "$TRIALS" =~ ^[0-9]{1,3}$ && "$MAXTOK" =~ ^[0-9]{1,5}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -87,7 +92,7 @@ jobs:
               dach_v) ARGS=(--suite dach_v --n 4 --seed 1) ;;
               lab) ARGS=(--suite lab --n 1 --seed 1 --stratify 40 --files research/reality_lab/lab_*.json) ;;
             esac
-            EXTRA=(--litert-speculative "${SPEC:-off}"); if [ "$PREFIX_CLONE" = yes ]; then EXTRA+=(--litert-prefix-clone); fi
+            EXTRA=(--litert-speculative "${SPEC:-off}" --litert-max-tokens "${MAXTOK:-0}"); if [ "$PREFIX_CLONE" = yes ]; then EXTRA+=(--litert-prefix-clone); fi
             timeout 3000 python -m vyvy_core.cases --litert-model /mnt/work/model/gemma-4-E2B-it.litertlm --litert-threads 4 "${EXTRA[@]}" "${ARGS[@]}" --out "cases-$s.json" 2>&1 | tail -3 | tee -a "$GITHUB_STEP_SUMMARY"
           done
       - name: Quality and the latency a person feels
@@ -108,7 +113,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: litert-onengine${{ inputs.prefix_clone == 'yes' && '-clone' || '' }}${{ inputs.static_system == 'yes' && '-static' || '' }}${{ inputs.speculative != 'off' && format('-spec-{0}', inputs.speculative) || '' }}${{ inputs.runner == 'ubuntu-24.04-arm' && '-arm' || '' }}
+          name: litert-onengine${{ inputs.prefix_clone == 'yes' && '-clone' || '' }}${{ inputs.static_system == 'yes' && '-static' || '' }}${{ inputs.speculative != 'off' && format('-spec-{0}', inputs.speculative) || '' }}${{ inputs.runner == 'ubuntu-24.04-arm' && '-arm' || '' }}${{ inputs.max_num_tokens != '0' && format('-ctx{0}', inputs.max_num_tokens) || '' }}
           path: |
             machine.txt
             isolation.json
