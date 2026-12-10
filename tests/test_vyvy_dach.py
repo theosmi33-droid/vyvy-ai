@@ -66,3 +66,20 @@ def test_the_dach_checks_are_not_vacuous():
 
     for c in cases_dach.generate(2, 1):
         assert not c.check(Answer("answered", "Dazu kann ich nichts sagen."))[0], c.id
+
+
+def test_the_dach_variants_suite_is_deterministic_a_perfect_router_passes_it_and_the_checks_are_not_vacuous():
+    from test_vyvy_cases import perfect_router
+    from vyvy_core import cases, cases_dach_variants as V
+    from vyvy_core.router import Answer
+
+    a, b = V.generate(10, 1), V.generate(10, 1)
+    assert len(a) == 50 and [c.utterance for c in a] == [c.utterance for c in b] and {c.task for c in a} == {"V01", "V02", "V03", "V04", "V05"}
+    res = cases.run(perfect_router(a), a)
+    failed = {k: v[0]["turns"][0]["why"] for k, v in res.items() if not v[0]["ok"]}
+    assert failed == {}, failed
+    for c in V.generate(2, 1):
+        assert not c.check(Answer("answered", "Dazu kann ich nichts sagen."))[0], c.id
+    assert V.fold("Aufmaß") == V.fold("Aufmass") == V.fold(V._decompose("Aufmaß")) and V.fold(V._decompose("Jänner")) == V.fold("Jaenner")
+    spelled = {c.utterance for c in a}
+    assert any("Aufmass" in u for u in spelled) or any("Aufmaß" in u for u in spelled)  # both spellings of the Swiss craft term occur

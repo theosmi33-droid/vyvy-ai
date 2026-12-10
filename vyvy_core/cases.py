@@ -330,7 +330,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--url", default="http://127.0.0.1:8080")
     p.add_argument("--n", type=int, default=10, help="cases per task type (10 -> 100 independent cases)")
-    p.add_argument("--suite", choices=["clean", "human", "external", "lab", "isolation", "dach"], default="clean", help="lab: the Reality Lab (research/reality_lab/*.json, tools/reality_lab.py), same format and loader as external, generated from benchmark concepts; external: cases of independent authors (research/acceptance/external/*.json, vyvy_core/external_cases.py); clean: the ten tasks with clear requests; human: noisy, ambiguous, compound, hostile requests (cases_human.py)")
+    p.add_argument("--suite", choices=["clean", "human", "external", "lab", "isolation", "dach", "dach_v"], default="clean", help="lab: the Reality Lab (research/reality_lab/*.json, tools/reality_lab.py), same format and loader as external, generated from benchmark concepts; external: cases of independent authors (research/acceptance/external/*.json, vyvy_core/external_cases.py); clean: the ten tasks with clear requests; human: noisy, ambiguous, compound, hostile requests (cases_human.py)")
     p.add_argument("--seed", type=int, default=1, help="1 = development cases (may be used for tuning), 2 = final cases (once, for the release statement)")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--files", type=Path, nargs="*", default=[], help="case files of the external suite")
@@ -356,6 +356,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import cases_dach
 
         cs = cases_dach.generate(a.n, a.seed)
+    elif a.suite == "dach_v":
+        from . import cases_dach_variants
+
+        cs = cases_dach_variants.generate(a.n, a.seed)
     elif a.suite == "human":
         from . import cases_human
 

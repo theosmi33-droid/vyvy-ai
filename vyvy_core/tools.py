@@ -261,7 +261,8 @@ def period_range(period: str | None, today: dt.date) -> tuple[dt.date, dt.date, 
     return found[0] if found else None
 
 
-_MONTH = {"januar": 1, "jänner": 1, "feber": 2, "februar": 2, "märz": 3, "april": 4, "mai": 5, "juni": 6, "juli": 7, "august": 8, "september": 9, "oktober": 10, "november": 11, "dezember": 12}
+_MONTH = {"januar": 1, "jänner": 1, "feber": 2, "februar": 2, "märz": 3, "april": 4, "mai": 5, "juni": 6, "juli": 7, "august": 8, "september": 9, "oktober": 10, "november": 11, "dezember": 12,
+          "jan.": 1, "feb.": 2, "mär.": 3, "mrz.": 3, "apr.": 4, "jun.": 6, "jul.": 7, "aug.": 8, "sep.": 9, "sept.": 9, "okt.": 10, "nov.": 11, "dez.": 12}  # abbreviations only WITH the point: "Jan" is a first name, "Dez." is a month
 _MONTH_NAMES = {1: "Januar", 2: "Februar", 3: "März", 4: "April", 5: "Mai", 6: "Juni", 7: "Juli", 8: "August", 9: "September", 10: "Oktober", 11: "November", 12: "Dezember"}
 _UNITS = {"ein": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9}
 _ORD_BASE = ["erste", "zweite", "dritte", "vierte", "fünfte", "sechste", "siebte", "achte", "neunte", "zehnte", "elfte", "zwölfte", "dreizehnte", "vierzehnte", "fünfzehnte", "sechzehnte", "siebzehnte", "achtzehnte", "neunzehnte", "zwanzigste"]
@@ -275,7 +276,7 @@ def ordinal_day(word: str) -> int | None:
     return _ORD_DAY.get(w) or _ORD_DAY.get(w[:-1])
 
 
-_MONTH_RX = "(?:" + "|".join(sorted(_MONTH, key=len, reverse=True)) + ")"
+_MONTH_RX = "(?:" + "|".join(re.escape(k) for k in sorted(_MONTH, key=len, reverse=True)) + ")"
 _END = rf"(?:heute|gestern|vorgestern|(?:\d{{1,2}}\.|{_ORD_RX})(?:\s?(?:\d{{1,2}}\.?|{_MONTH_RX}))?(?:\s?\d{{4}})?)"
 _RANGE = re.compile(rf"\b(?:vom|von|ab(?:\s+dem)?|zwischen(?:\s+dem)?)\s+(?P<a>{_END})\s+(?:bis(?:\s+(?:zum|einschließlich|inklusive|inkl\.))?|und)\s+(?P<b>{_END})", re.I)
 
@@ -558,9 +559,9 @@ _HUMAN_DATES = [  # (regex, resolver) in the order they are tried; each match is
     (re.compile(r"\b" + _WD + r"\s+(?:in\s+der\s+|der\s+|in\s+)?(übernächste[rn]?|nächste[rn]?|naechste[rn]?|kommende[rn]?)\s+woche\b", re.I), lambda m, t: _weekday_in_week(m.group(1), m.group(2), t)),
     (re.compile(r"\b(übernächste[rn]?|nächste[rn]?|naechste[rn]?|kommende[rn]?)\s+woche\s+" + _WD + r"\b", re.I), lambda m, t: _weekday_in_week(m.group(2), m.group(1), t)),
     (re.compile(r"\bin\s+(einer|\d{1,2}|" + "|".join(_NUMWORD) + r")\s+wochen?\b", re.I), lambda m, t: t + dt.timedelta(days=7 * (1 if m.group(1).lower() == "einer" else int(m.group(1)) if m.group(1).isdigit() else _NUMWORD[m.group(1).lower()]))),
-    (re.compile(r"\b(\d{1,2})\.\s*(" + "|".join(_MONTH) + r")(?:\s+(\d{4}))?\b", re.I), lambda m, t: _dm(int(m.group(1)), _MONTH[m.group(2).lower()], m.group(3), t)),
+    (re.compile(r"\b(\d{1,2})\.\s*(" + _MONTH_RX + r")(?:\s+(\d{4}))?(?!\w)", re.I), lambda m, t: _dm(int(m.group(1)), _MONTH[m.group(2).lower()], m.group(3), t)),
     (re.compile(r"\b(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})?(?!\d)"), lambda m, t: _dm(int(m.group(1)), int(m.group(2)), m.group(3), t)),
-    (re.compile(r"\b(?:am|zum|den|bis\s+zum|ist\s+der|bis\s+der)\s+(" + _ORD_RX + r")(?:\s+(" + "|".join(_MONTH) + r"))?\b", re.I), lambda m, t: _spoken_day(m, t)),
+    (re.compile(r"\b(?:am|zum|den|bis\s+zum|ist\s+der|bis\s+der)\s+(" + _ORD_RX + r")(?:\s+(" + _MONTH_RX + r"))?(?!\w)", re.I), lambda m, t: _spoken_day(m, t)),
 ]
 
 
