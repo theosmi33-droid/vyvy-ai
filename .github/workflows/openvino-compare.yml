@@ -1,0 +1,69 @@
+name: OpenVINO GenAI on the CPU – independent comparison path against LiteRT-LM on the same VM (Gemma 4 E2B, int4)
+
+# Global-reuse mission, item 4. Hypothesis: OpenVINO's CPU kernels (oneDNN, AVX2/AVX-512) decode the published int4 build of Gemma 4 E2B at least as fast as LiteRT-LM on the same VM, and prompt-lookup speculation
+# helps copy-heavy tasks. Method: same VM, alternating (LiteRT, OpenVINO, LiteRT, OpenVINO), threads 2 and 4, a fixed prompt and a fixed number of new tokens, three measured runs after a warm-up. The model is the
+# ready-made `OpenVINO/gemma-4-E2B-it-int4-ov` (Apache-2.0, INT4_ASYM, group 128): NOT the frozen own quantisation, so this is a comparison path, not a replacement. Decision rule: a decode rate of at least
+# 1.2 times LiteRT-LM at the same threads, with quality still to be checked on the suites, makes it a candidate; below that it is documented and closed. No hardware counters are assumed.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      OV_REV: 81a7dc381261ebcea9aac4849aac35496475b389
+      MODEL: /mnt/work/model/gemma-4-E2B-it.litertlm
+      OVDIR: /mnt/work/ov
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine, packages, files
+        run: |
+          set -uo pipefail
+          { lscpu | grep -E "Model name|Thread|Core"; grep MemTotal /proc/meminfo; lscpu | grep -oE "\b(avx2|avx512_vnni|avx512bw|amx_int8|avx_vnni)\b" | sort -u | tr '\n' ' '; echo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          pip install -q litert-lm-api openvino-genai==2026.5.1.0 2>&1 | tail -2
+          pip list 2>/dev/null | grep -iE "openvino|litert" | tee versions.txt
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+          python tools/hf_fetch_pinned.py --repo OpenVINO/gemma-4-E2B-it-int4-ov --revision "$OV_REV" --out "$OVDIR" --max-bytes 5200000000 --verify-sha --workers 2 \
+            --pattern config.json --pattern generation_config.json --pattern openvino_config.json --pattern chat_template.jinja --pattern tokenizer.json --pattern tokenizer_config.json \
+            --pattern preprocessor_config.json --pattern processor_config.json --pattern openvino_tokenizer.xml --pattern openvino_tokenizer.bin --pattern openvino_detokenizer.xml --pattern openvino_detokenizer.bin \
+            --pattern openvino_language_model.xml --pattern openvino_language_model.bin --pattern openvino_text_embeddings_model.xml --pattern openvino_text_embeddings_model.bin \
+            --pattern openvino_text_embeddings_per_layer_model.xml --pattern openvino_text_embeddings_per_layer_model.bin --pattern openvino_vision_embeddings_model.xml --pattern openvino_vision_embeddings_model.bin | tail -1
+      - name: Decode rate, alternating, threads 4 and 2 (two rounds)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          for round in 1 2; do for t in 4 2; do
+            echo "== round $round threads $t litert"; timeout 600 python tools/benchmark/litert_decode_run.py --model "$MODEL" --threads "$t" --repeat 2 --cache-dir /tmp/lc 2>/dev/null
+            echo "== round $round threads $t openvino"; timeout 900 python tools/benchmark/openvino_decode_run.py --model-dir "$OVDIR" --threads "$t" --repeat 3 2> "ov-err-$round-$t.txt" || { echo "exit $?"; tail -6 "ov-err-$round-$t.txt"; }
+          done; done | tee decode-compare.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Prefill against context, and prompt-lookup on a copy task (OpenVINO)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          for f in 0 1500; do echo "== context filler $f"; timeout 900 python tools/benchmark/openvino_decode_run.py --model-dir "$OVDIR" --threads 4 --repeat 2 --context-filler "$f" 2>/dev/null; done | tee ov-context.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          for pl in "" "--prompt-lookup"; do echo "== copy task, lookup: ${pl:-off}"; timeout 900 python tools/benchmark/openvino_decode_run.py --model-dir "$OVDIR" --threads 4 --repeat 3 --task copy $pl 2> "ov-copy-err.txt" || tail -4 ov-copy-err.txt; done | tee ov-lookup.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: openvino-compare
+          path: |
+            machine.txt
+            versions.txt
+            decode-compare.txt
+            ov-context.txt
+            ov-lookup.txt
+            ov-err-*.txt
+            ov-copy-err.txt
+          retention-days: 30
+          if-no-files-found: ignore
