@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 import traceback
@@ -49,6 +50,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
     import litert_lm as L
+
+    os.makedirs("/tmp/litert-cache", exist_ok=True)  # the engine refuses a cache directory that does not exist
 
     res: dict = {"module_attributes": sorted(x for x in dir(L) if not x.startswith("_"))}
 
