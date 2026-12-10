@@ -1,0 +1,81 @@
+name: Route determinism – same runner repeated, threads 2 and 4, x86 and ARM (the cases whose model decision changed between runs)
+
+# Cross-hardware directive: the model's route for some cases differed between runs on different CPUs (EPYC 7763, 9V45, 9V74, Neoverse). Hypotheses, in order: H1 the same runner and the same settings give the
+# same decision every time (greedy, seed 1); H2 the thread count changes it (different reduction order in the kernels); H3 the CPU class changes it. Method: identical commit, model hash, package, prompt,
+# sampling; the unstable families only (--ids), three repetitions at 2 and at 4 threads on ONE runner, on x86 and on ARM. Output: per case the set of distinct model decisions and final statuses. A
+# difference between repetitions on one runner refutes H1; a difference only between thread counts supports H2; only between runners supports H3.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  determinism:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    env:
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      VYVY_COMPACT_ROUTE: "1"
+      IDS: "H06-,H09-,H12-,H15-,H17-,V05-,V01-,D02-,D04-"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine, package, file
+        run: |
+          set -uo pipefail
+          { lscpu | grep -E "Model name|Architecture|Thread|Core|Flags" | cut -c1-200; git rev-parse HEAD; } | tee machine.txt
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          pip install -q litert-lm-api==0.20.1 && pip show litert-lm-api | grep Version | tee -a machine.txt
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+          sha256sum /mnt/work/model/gemma-4-E2B-it.litertlm | tee -a machine.txt
+      - name: Repetitions
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          for t in 2 4; do for rep in 1 2 3; do for s in human dach_v; do
+            n=3; [ "$s" = dach_v ] && n=4
+            timeout 1500 python -m vyvy_core.cases --litert-model /mnt/work/model/gemma-4-E2B-it.litertlm --litert-threads "$t" --suite "$s" --n "$n" --seed 1 --ids "$IDS" --out "det-$s-t$t-r$rep.json" 2>&1 | tail -1
+          done; done; done
+      - name: Compare decisions
+        run: |
+          set -uo pipefail
+          python - <<'PY' | tee determinism.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, glob, collections, re
+          seen = collections.defaultdict(dict)
+          for f in sorted(glob.glob("det-*.json")):
+              m = re.match(r"det-(\w+)-t(\d)-r(\d)\.json", f)
+              for cid, runs in json.load(open(f)).items():
+                  t = runs[0]["turns"][0]
+                  seen[cid][(m.group(2), m.group(3))] = (json.dumps(t["model_decision"], sort_keys=True, ensure_ascii=False), t["status"], runs[0]["ok"])
+          stable = varying_rep = varying_threads = 0
+          for cid, by in sorted(seen.items()):
+              decisions = {v[0] for v in by.values()}
+              per_t = {t: {v[0] for (tt, _), v in by.items() if tt == t} for t in ("2", "4")}
+              within = any(len(x) > 1 for x in per_t.values())
+              between = len(decisions) > 1 and not within
+              stable += len(decisions) == 1
+              varying_rep += within
+              varying_threads += between
+              if len(decisions) > 1:
+                  print(cid, "| je Thread-Zahl:", {t: sorted(x) for t, x in per_t.items()}, "| ok:", sorted({v[2] for v in by.values()}))
+          print(f"Fälle {len(seen)}: stabil {stable}, schwankend zwischen Wiederholungen gleicher Threadzahl {varying_rep}, nur zwischen Threadzahlen {varying_threads}")
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: route-determinism-${{ matrix.runner }}
+          path: |
+            machine.txt
+            determinism.txt
+            det-*.json
+          retention-days: 30
+          if-no-files-found: ignore

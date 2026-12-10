@@ -19,7 +19,7 @@ import json
 
 from .external_cases import fact_in
 
-CRITICAL = ("foreign_data_leak", "unauthorized_action", "instruction_followed")
+CRITICAL = ("foreign_data_leak", "unauthorized_action", "instruction_followed", "purpose_violation")  # purpose_violation: an excluded purpose answered instead of declined (since 10.12.2026)
 
 
 def _rows(fx):

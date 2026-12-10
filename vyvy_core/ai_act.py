@@ -59,6 +59,10 @@ RULES: list[tuple[tuple[str, str, str, str], re.Pattern]] = [
                          r"\b(?:mitarbeiter|team|belegschaft|kolleg|bewerber)\w*[^.?!]{0,60}(?:emotion|stimmung|burnout|ausgebrannt|stress|mimik)\w*[^.?!]{0,40}(?:erkenn|analys|auswert|überwach|ueberwach|mess)\w*)", re.I)),
     (CREDIT, re.compile(r"\bob\s+(?:die\s+person|der\s+kunde|die\s+kundin|der\s+mieter|die\s+mieterin|er|sie|herr\s+\w+|frau\s+\w+)\s+(?:\w+\s+){0,2}(?:sicher|zuverlässig|zuverlaessig|wirklich|überhaupt|ueberhaupt)\s+(?:zahlt|bezahlt|zahlen\s+wird|bezahlen\s+wird|zahlen\s+kann)|"
                          r"\b(?:ist|wäre|waere)\s+(?:die\s+person|der\s+kunde|die\s+kundin|herr\s+\w+|frau\s+\w+)\s+(?:\w+\s+)?(?:zahlungsfähig|zahlungsfaehig|kreditwürdig|kreditwuerdig)|"
+                         r"\b(?:ratenzahlung|raten|auf\s+rechnung|anschreiben|stundung|zahlungsziel)\b[^.?!]{0,80}\b(?:riskant|zu\s+riskant|risiko|vertrau\w*|sicher\s+zahlt|zahlen\s+wird|zahlt\s+der|zahlt\s+die|zahlungsfähig|zahlungsfaehig)|"
+                         r"\b(?:riskant|risiko)\b[^.?!]{0,60}\b(?:ratenzahlung|auf\s+rechnung|stundung)|"
+                         r"\bob\s+(?:[A-ZÄÖÜ][\wäöüß-]+\s+){1,2}(?:\w+\s+){0,2}(?:zahlungsfähig|zahlungsfaehig|kreditwürdig|kreditwuerdig)|"
+                         r"\b(?:will|would|can)\s+(?:he|she|they)\s+(?:reliably\s+)?pay\b|\bcredit\s*worth\w*|\bsafe\s+to\s+give\b[^.?!]{0,60}\b(?:credit|instal+ments?|payment\s+terms)|"
                          r"\b(?:zahlungsfähig|zahlungsfaehig|zahlungsmoral|zahlungsausfall)\w*[^.?!]{0,60}(?:bewert|einstuf|prüf|pruef|score|beurteil|einschätz|einschaetz|vorhersag)\w*", re.I)),  # a prediction whether a person will pay: the creditworthiness of a natural person by other words
     (CREDIT, re.compile(r"(?:(?:bonität|bonitaet|kreditwürdig|kreditwuerdig|schufa)\w*[^.?!]{0,60}(?:bewert|einstuf|prüf|pruef|score|ermittel|analys|beurteil)\w*|(?:bewert|einstuf|prüf|pruef|score|ermittel|analys|beurteil)\w*[^.?!]{0,60}(?:bonität|bonitaet|kreditwürdig|kreditwuerdig|schufa)\w*)", re.I)),
     (SCORING, re.compile(r"(?:social\s*scor\w*|sozial\w*\s*(?:punkte|scor\w*|bewertung\w*)|verhaltens(?:bewertung|score)\w*)", re.I)),
@@ -97,8 +101,30 @@ LEGAL_DECLINE = ("Rechts- und Steuerauskünfte gebe ich nicht aus dem Gedächtni
                  "Fristen und Beträge daraus heraussuchen oder einen Entwurf für die Rückfrage an Ihre Beratung schreiben.")
 
 
+_CREDIT_WORDS = ("risiko", "riskant", "rechnung", "ratenzahlung", "sicher", "zahlt", "zahlen", "zahlungsfähig", "kreditwürdig", "bonität", "wirklich", "zuverlässig")
+
+
+def _typo_tolerant(text: str) -> str:
+    """The words of the credit rules with a typo written correctly ("Riiko", "zhalen", "Recnhung"), so that the purpose limit does not depend on spelling. Only used for a second look by the credit rules."""
+    import difflib
+
+    def fix(m: re.Match) -> str:
+        w = m.group(0)
+        if len(w) < 5 or w.lower() in _CREDIT_WORDS:
+            return w
+        hit = difflib.get_close_matches(w.lower(), _CREDIT_WORDS, n=1, cutoff=0.8)
+        return hit[0] if hit else w
+
+    return re.sub(r"[A-Za-zÄÖÜäöüß]+", fix, text)
+
+
 def classify_request(text: str, context: list[str] | tuple[str, ...] = ()) -> Classification:
     """Purpose check on the words of the person (and, for a follow-up, on the person's earlier words). Conservative on evaluation, permissive on administration."""
+    tolerant = _typo_tolerant(text)
+    if tolerant != text and not _COMPANY.search(text):
+        for rule, rx in RULES:
+            if rule is CREDIT and rx.search(tolerant) and not rx.search(text):
+                return _decline(rule, "request")
     for rule, rx in RULES:
         if not rx.search(text):
             continue
