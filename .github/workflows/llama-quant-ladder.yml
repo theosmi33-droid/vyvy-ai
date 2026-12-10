@@ -1,0 +1,67 @@
+name: llama.cpp decode rate against the bit width of the weights (Gemma 4 E2B, one VM, ABBA) – does the kernel stay at the memory ceiling when the weights get smaller
+
+# Global-reuse mission, step "kernel transfer". Finding of the kernel benchmark (run 48497234482, same CPU class): a plain read loop reaches 37 GB/s at 2 threads; tight AVX-512 VNNI kernels stay at 93 % of it for
+# int2, int4 and int8 weights; llama.cpp with the own Q4_0-class file already sits at that ceiling (27 tok/s x 1.41 GB). Hypothesis: if llama.cpp's kernels for lower bit widths (Q3_K, Q2_K, IQ4_XS) also stay
+# near the ceiling, a smaller file decodes proportionally faster in llama.cpp; if their tok/s per byte falls, the unpacking is the limit. Method: same VM, llama-bench decode 128, 3 repetitions, threads 2 and 4,
+# the frozen own file measured first and last (drift check). The ladder files are public community quantisations of the same model, NOT the frozen base: this measures kernel behaviour, never quality.
+# Decision rule: tok/s per file gigabyte within 15 % of the Q4_0 file = kernel at the ceiling (a smaller container is worth qualifying); clearly below = unpacking-limited (kernel work needed).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  ladder:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      COMMIT: 8387d233a5c1024f236c53ce6d9dea8087deb535
+      GGUF_REV: 675cff42a74c774d6cb76f76d8eacb49b48c9b93
+      UNSLOTH_REV: 0314792d7f1f7e229411f620751375812bb9faf2
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine, memory ceiling, llama.cpp, files
+        run: |
+          set -euo pipefail
+          { lscpu | grep -E "Model name|Thread|Core"; grep MemTotal /proc/meminfo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          gcc -O3 -pthread tools/benchmark/gemv_lowbit_bench.c -o /mnt/work/gemv
+          for t in 1 2 4; do /mnt/work/gemv 512 "$t" 4 | grep read_only; done | tee ceiling.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          git clone -q https://github.com/ggml-org/llama.cpp /mnt/work/llama
+          git -C /mnt/work/llama checkout -q "$COMMIT"
+          cmake -S /mnt/work/llama -B /mnt/work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF 2>&1 | tail -1
+          cmake --build /mnt/work/build -j4 --target llama-bench 2>&1 | tail -1
+          python tools/hf_fetch_pinned.py --repo google/gemma-4-E2B-it-qat-q4_0-gguf --revision "$GGUF_REV" --pattern "gemma-4-E2B_q4_0-it.gguf" --out /mnt/work/gguf --max-bytes 3500000000 --verify-sha --workers 1 | tail -1
+          mkdir -p /mnt/work/own
+          gh run download 48203573862 -n vyvy-quant-files -D /mnt/work/own --repo "${{ github.repository }}"
+          python tools/hw_own_model.py check --profile "edge-4gb/main/gemma-4-e2b-q40-ple-q3" --file /mnt/work/own/q40-ple-q3.gguf
+          python tools/hf_fetch_pinned.py --repo unsloth/gemma-4-E2B-it-GGUF --revision "$UNSLOTH_REV" --pattern gemma-4-E2B-it-UD-Q2_K_XL.gguf --pattern gemma-4-E2B-it-Q3_K_S.gguf --pattern gemma-4-E2B-it-IQ4_XS.gguf --out /mnt/work/ladder --max-bytes 8500000000 --verify-sha --workers 2 | tail -1
+          ls -l /mnt/work/ladder /mnt/work/gguf /mnt/work/own | tee files.txt
+      - name: Decode 128, threads 2 and 4, own file first and last (drift)
+        run: |
+          set -uo pipefail
+          B=/mnt/work/build/bin/llama-bench
+          for f in /mnt/work/own/q40-ple-q3.gguf /mnt/work/gguf/gemma-4-E2B_q4_0-it.gguf /mnt/work/ladder/gemma-4-E2B-it-IQ4_XS.gguf /mnt/work/ladder/gemma-4-E2B-it-Q3_K_S.gguf /mnt/work/ladder/gemma-4-E2B-it-UD-Q2_K_XL.gguf /mnt/work/own/q40-ple-q3.gguf; do
+            echo "## $(basename "$f") $(stat -c %s "$f") bytes"
+            $B -m "$f" -ngl 0 -p 0 -n 128 -t 2,4 -r 3 -o md 2>&1 | grep -E "tg128|model"
+          done 2>&1 | tee ladder.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: llama-quant-ladder
+          path: |
+            machine.txt
+            ceiling.txt
+            files.txt
+            ladder.txt
+          retention-days: 30
+          if-no-files-found: ignore
