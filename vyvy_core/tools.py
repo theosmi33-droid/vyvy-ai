@@ -171,6 +171,15 @@ def calendar_find(who: Identity, data: PartnerData, today: dt.date, query: str |
         rows = [e for e in rows if e.get("date") == day_cues[0].isoformat()]
         start = end = day_cues[0]
     hits = [e for e in rows if all(any(_word_match(w, s) for s in re.findall(r"\w{3,}", _fold(e.get("title", "")))) for w in words)]
+    if not hits and len(words) >= 2:  # "Florian Krüger" against the title "Kontrolle Krüger": no title has every word; the most specific single word that matches is shown, and it is said that only this word fits
+        by_word = {w: [e for e in rows if any(_word_match(w, s) for s in re.findall(r"\w{3,}", _fold(e.get("title", ""))))] for w in words}
+        found = {w: h for w, h in by_word.items() if h}
+        if found:
+            w = min(found, key=lambda k: len(found[k]))
+            part = sorted(found[w], key=lambda e: (e["date"], e["start"]))[:5]
+            lines = [f"{dt.date.fromisoformat(e['date']).strftime('%d.%m.%Y')} {e['start']} Uhr: {e['title']}" for e in part]
+            shown = {_fold(x): x for x in re.findall(r"\w{3,}", query or "")}  # the person's own spelling, not the folded one
+            return ToolResult(text_de=f"Keinen Termin mit allen Wörtern „{' '.join(shown.get(x, x) for x in words)}“ gefunden; nur „{shown.get(w, w)}“ passt:\n" + "\n".join(lines), facts=lines, sources=[f"Kalender {e['date']}, Termin {e['id']}" for e in part], data={"events": [e["id"] for e in part], "partial_word": w})
     if not hits and len(day_cues) == 1:
         return ToolResult(ok=False, abstain=f"Einen Termin mit „{' '.join(words)}“ finde ich am {day_cues[0].strftime('%d.%m.%Y')} nicht.")
     if not hits:
@@ -916,7 +925,7 @@ def reminder_intent(utterance: str) -> bool:
     if "?" in utterance:
         return False
     low = _fold(utterance)
-    if re.search(r"\bneue aufgabe\b|\baufgabe anlegen\b|\blege\b[^.]{0,30}\baufgabe\b[^.]{0,10}\ban\b|\bto-?do\b", low):
+    if re.search(r"\bneue aufgabe\b|\baufgabe anlegen\b|\blege\b[^.]{0,30}\baufgabe\b[^.]{0,10}\ban\b|\bto-?do\b|^\W*aufgabe\s*:", low):  # "Aufgabe: Arztbrief schreiben, Frist Freitag" is a task although it contains "schreiben" (measured: routed to a mail draft)
         return True
     return any(difflib.get_close_matches(w, ["erinnere", "erinner", "notiere", "merke"], n=1, cutoff=0.8) for w in re.findall(r"[a-z]{6,}", low))
 

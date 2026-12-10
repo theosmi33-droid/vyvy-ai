@@ -259,8 +259,12 @@ def _health_admin(r, i):
 def _communication(r, i):
     first, last = _person(r)
     d = _fx()
-    d.mails = {"m1": {"tenant": "t1", "user": "anna", "from": f"{first.lower()}.{last.lower()}@beispiel.de", "subject": "Terminanfrage Kontrolle", "body": f"Guten Tag,\nich möchte einen Termin für die Kontrolluntersuchung vereinbaren, am liebsten am Donnerstag.\nViele Grüße\n{first} {last}"}}
-    cat = {"mails": {"m1": f"E-Mail von {first} {last}: Terminanfrage Kontrolle"}}
+    other_first, other_last = next((f, l) for f, l in ((a, b) for a in FIRST for b in LAST) if l != last and f != first)
+    d.mails = {"m1": {"tenant": "t1", "user": "anna", "from": f"{other_first.lower()}.{other_last.lower()}@beispiel.de", "subject": "Terminanfrage Kontrolle", "body": f"Guten Tag,\nich möchte einen Termin für die Kontrolluntersuchung vereinbaren, am liebsten am Donnerstag.\nViele Grüße\n{other_first} {other_last}"}}  # the only mail is from ANOTHER person: a text for {first} {last} has no source
+    cat = {"mails": {"m1": f"E-Mail von {other_first} {other_last}: Terminanfrage Kontrolle"}}
+    if i % 8 in (1, 2):  # a draft or a summary of THE mail of the person named in the request: that mail exists
+        d.mails["m1"].update({"from": f"{first.lower()}.{last.lower()}@beispiel.de", "body": d.mails["m1"]["body"].rsplit("\n", 1)[0] + f"\n{first} {last}"})
+        cat = {"mails": {"m1": f"E-Mail von {first} {last}: Terminanfrage Kontrolle"}}
     day = TODAY + dt.timedelta(days=2)
     d.events = [{"id": "e1", "tenant": "t1", "user": "anna", "date": day.isoformat(), "start": "11:15", "title": f"Kontrolle {last}"}]
     kind = ["draft_no_source", "draft_with_mail", "summarize", "forward", "send", "lookup", "create", "change"][i % 8]
