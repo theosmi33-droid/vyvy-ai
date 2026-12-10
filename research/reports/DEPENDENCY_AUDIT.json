@@ -240,6 +240,18 @@
   },
   {
    "kind": "pypi",
+   "name": "openvino-genai",
+   "version": "2026.5.1.0",
+   "where": [
+    ".github/workflows/openvino-compare.yml"
+   ],
+   "scope": "ci",
+   "status": "none_known",
+   "advisories": [],
+   "kb_classes": []
+  },
+  {
+   "kind": "pypi",
    "name": "peft",
    "version": "0.17.1",
    "where": [
@@ -577,7 +589,7 @@
   }
  ],
  "summary": {
-  "items": 20,
+  "items": 21,
   "unpinned": 1,
   "with_findings": 8,
   "advisories": 184,

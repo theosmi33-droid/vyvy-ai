@@ -2,7 +2,7 @@
 
 Quelle: OSV (api.osv.dev). Geprüft wird die genau festgelegte Version oder der genau festgelegte Commit; eine Anforderung ohne Version wird gemeldet, nicht geraten.
 
-Einträge: 20, ohne festgelegte Version: 1, mit Befund: 8 (184 Meldungen). Davon Produkt (Anforderungsdatei der Anwendung und Laufzeit): 6 Einträge, 1 mit Befund; der Rest sind Test-, Mess- und Forschungsumgebungen (`ci`), die nicht ausgeliefert werden.
+Einträge: 21, ohne festgelegte Version: 1, mit Befund: 8 (184 Meldungen). Davon Produkt (Anforderungsdatei der Anwendung und Laufzeit): 6 Einträge, 1 mit Befund; der Rest sind Test-, Mess- und Forschungsumgebungen (`ci`), die nicht ausgeliefert werden.
 
 | Bereich | Art | Name | Version | Stand | Meldungen | Fundort |
 |---|---|---|---|---|---|---|
@@ -17,6 +17,7 @@ Einträge: 20, ohne festgelegte Version: 1, mit Befund: 8 (184 Meldungen). Davon
 | product | pypi | llama-cpp-python | 0.3.16 | none_known | - | requirements.txt |
 | ci | pypi | llama-cpp-python | 0.3.38 | none_known | - | research/requirements-runtime-next.txt |
 | ci | pypi | numpy | - | unpinned | - | tools/semantic-kernel-requirements.txt, tools/semantic-requirements.txt |
+| ci | pypi | openvino-genai | 2026.5.1.0 | none_known | - | .github/workflows/openvino-compare.yml |
 | ci | pypi | peft | 0.17.1 | none_known | - | .github/workflows/research-model.yml |
 | ci | pypi | pypdf | 6.1.3 | findings | GHSA-23w6-3w8w-8484, GHSA-248m-82v9-q6g6, GHSA-2q4j-m29v-hq73, GHSA-2rw7-x74f-jg35, GHSA-39mj-jf6j-2qj3, GHSA-3crg-w4f6-42mx | .github/workflows/research-worker.yml, .github/workflows/tests.yml |
 | ci | pypi | pytest | 8.3.3 | findings | GHSA-6w46-j5rx-g56g, PYSEC-2026-1845 | .github/workflows/tests.yml |
