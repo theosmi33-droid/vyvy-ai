@@ -1,0 +1,135 @@
+name: LiteRT-LM runtime cost II – hot addresses disassembled, instruction census, hardware counters per generation, thread synchronisation
+
+# Follow-up to litert-profile (run 48494868326). Findings of that run: the library is stripped (dynamic symbols only), so symbol searches found nothing and perf shows raw addresses; the call-graph report was
+# cut by `head`; but hardware counters DO work on this VM (cycles, instructions), context switches are very high. Hypothesis H1: the hot code is a quantised matrix-vector kernel (AVX2 or AVX-512 VNNI);
+# H2: IPC below 1 means the cores wait for memory; H3: many context switches per token mean thread synchronisation (software) takes a visible share. Abort condition: if the hot addresses do not
+# decode to a vector multiply-accumulate loop, the kernel claim stays open. Baseline: the previous run (28 tok/s at 4 threads, IPC 0.69).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  profile2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      MODEL: /mnt/work/model/gemma-4-E2B-it.litertlm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine, package, file, tools
+        run: |
+          set -uo pipefail
+          { lscpu | grep -E "Model name|Architecture|Thread|Core"; grep MemTotal /proc/meminfo; echo "ISA flags:"; lscpu | grep -oE "\b(avx[a-z0-9_]*|amx[a-z0-9_]*|fma|f16c|bmi2|sse4_[12])\b" | sort -u | tr '\n' ' '; echo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          pip install -q litert-lm-api
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+          sudo apt-get update -qq && sudo apt-get install -y -qq linux-tools-common linux-tools-generic "linux-tools-$(uname -r)" binutils 2>&1 | tail -2 || true
+          sudo sysctl -w kernel.perf_event_paranoid=-1
+          PERF="$(which perf || ls /usr/lib/linux-tools/*/perf | head -1)"; echo "$PERF" > perf-path.txt
+          LIB="$(python -c "import litert_lm, os; d=os.path.dirname(litert_lm.__file__); print([os.path.join(d,f) for f in os.listdir(d) if f.endswith(('.so','.dylib'))][0])")"
+          echo "$LIB" > libpath.txt; ls -la "$LIB" | tee lib-size.txt
+          readelf -h "$LIB" | grep -E "Type|Machine" | tee -a lib-size.txt
+          readelf -S -W "$LIB" | grep -E "\.text|\.rodata|\.data" | tee lib-sections.txt
+      - name: Warm the cache once, then sample with hardware cycles (no call graph) and by thread
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          PERF="$(cat perf-path.txt)"
+          python tools/benchmark/litert_decode_run.py --model "$MODEL" --threads 4 --repeat 1 --cache-dir /tmp/litert-cache-a > /dev/null 2>&1
+          "$PERF" record -F 1999 -e cycles -o perf-cycles.data python tools/benchmark/litert_decode_run.py --model "$MODEL" --threads 4 --repeat 3 --cache-dir /tmp/litert-cache-a > decode-perf.json 2> perf-record.log || true
+          tail -3 perf-record.log
+          "$PERF" report -i perf-cycles.data --no-children --sort dso --stdio 2>/dev/null | grep -v "^#" | grep -v "^$" | head -15 | tee perf-dso.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          "$PERF" report -i perf-cycles.data --no-children --sort sym --stdio 2>/dev/null | grep -v "^#" | grep -v "^$" | head -80 > perf-top.txt
+          "$PERF" report -i perf-cycles.data --no-children --sort comm --stdio 2>/dev/null | grep -v "^#" | grep -v "^$" | head -12 | tee perf-comm.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          head -30 perf-top.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Disassemble the hot addresses and bucket them (are they vector multiply-accumulate loops, which instruction set)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          LIB="$(cat libpath.txt)"
+          python - <<'PY' | tee hot-regions.txt
+          import re, subprocess, collections
+          lib = open("libpath.txt").read().strip()
+          rows = []
+          for line in open("perf-top.txt"):
+              m = re.match(r"\s*([0-9.]+)%\s+\S+\s+\[.\]\s+(0x[0-9a-f]+)", line)
+              if not m:
+                  m = re.match(r"\s*([0-9.]+)%\s+\[.\]\s+(0x[0-9a-f]+)", line)
+              if m:
+                  rows.append((float(m.group(1)), int(m.group(2), 16)))
+          print("sampled addresses:", len(rows), "share of the listed addresses:", round(sum(r[0] for r in rows), 1), "%")
+          buckets = collections.Counter()
+          for pct, a in rows:
+              buckets[a >> 12] += pct
+          print("by 4 KiB page (share of all samples):")
+          for page, pct in buckets.most_common(12):
+              print(f"  {page << 12:#x}  {pct:5.2f} %")
+          vec = ("vpdpbusd", "vpdpbusds", "vpmaddubsw", "vpmaddwd", "vpmulld", "vfmadd", "vpshufb", "vpermb", "vpermi2", "vpandd", "vpsrlw", "vpsllw", "vcvtdq2ps", "vpsubb", "vpaddd", "vpaddw", "vpternlog", "vpopcnt", "vgather", "vpmovzx", "vpunpck", "vmovdqu", "vmovups")
+          for pct, a in rows[:8]:
+              lo, hi = max(a - 0x100, 0), a + 0x100
+              out = subprocess.run(["objdump", "-d", "--no-show-raw-insn", f"--start-address={lo:#x}", f"--stop-address={hi:#x}", lib], capture_output=True, text=True, timeout=600).stdout
+              ops = collections.Counter()
+              regs = collections.Counter()
+              for l in out.splitlines():
+                  parts = l.split("\t")
+                  if len(parts) >= 2:
+                      op = parts[1].split()[0] if parts[1].split() else ""
+                      ops[op] += 1
+                      for r in ("zmm", "ymm", "xmm"):
+                          if r in l:
+                              regs[r] += 1
+              print(f"\n== {a:#x} ({pct} %): window {lo:#x}-{hi:#x}; vector register width: {dict(regs)}")
+              print("   top instructions:", ", ".join(f"{o}x{n}" for o, n in ops.most_common(14)))
+              print("   interesting:", ", ".join(f"{o}x{n}" for o, n in ops.items() if o.startswith(vec)))
+          PY
+      - name: Instruction census of the whole library (which instruction-set variants are shipped)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          LIB="$(cat libpath.txt)"
+          timeout 900 objdump -d --no-show-raw-insn -j .text "$LIB" 2>/dev/null | awk -F'\t' 'NF>=2 {split($2,a," "); print a[1]}' | sort | uniq -c | sort -rn > census-all.txt || true
+          wc -l census-all.txt
+          for k in vpdpbusd vpdpbusds vpdpwssd vpmaddubsw vpmaddwd vfmadd231ps vdpbf16ps vpshufb vpermb vgatherdps tdpbusd tdpbssd sdot smmla; do printf "%s: " "$k"; awk -v k="$k" '$2==k {s+=$1} END {print s+0}' census-all.txt; done | tee census-keys.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          printf "zmm-touching lines: "; timeout 900 objdump -d --no-show-raw-insn -j .text "$LIB" 2>/dev/null | grep -c zmm | tee -a census-keys.txt
+          printf "ymm-touching lines: "; timeout 900 objdump -d --no-show-raw-insn -j .text "$LIB" 2>/dev/null | grep -c ymm | tee -a census-keys.txt
+      - name: Counters per generation (difference of one and three repetitions), threads and synchronisation
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          PERF="$(cat perf-path.txt)"
+          EV="task-clock,cycles,instructions,branch-misses,L1-dcache-load-misses,dTLB-load-misses,context-switches,cpu-migrations,page-faults"
+          for r in 1 3; do for t in 1 2 4; do echo "== repeat $r threads $t"; "$PERF" stat -x, -e "$EV" python tools/benchmark/litert_decode_run.py --model "$MODEL" --threads "$t" --repeat "$r" --cache-dir /tmp/litert-cache-a 2>&1 >/dev/null | grep -E "^[0-9<]" ; done; done | tee counters.txt
+      - name: Context switches against synchronisation (futex calls per generation)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          sudo apt-get install -y -qq strace 2>&1 | tail -1 || true
+          strace -f -c -e trace=futex,sched_yield,nanosleep,clock_nanosleep -o strace-4.txt python tools/benchmark/litert_decode_run.py --model "$MODEL" --threads 4 --repeat 1 --cache-dir /tmp/litert-cache-a > /dev/null 2>&1 || true
+          head -14 strace-4.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: litert-profile2
+          path: |
+            machine.txt
+            lib-size.txt
+            lib-sections.txt
+            perf-dso.txt
+            perf-comm.txt
+            perf-top.txt
+            hot-regions.txt
+            census-all.txt
+            census-keys.txt
+            counters.txt
+            strace-4.txt
+            decode-perf.json
+          retention-days: 30
+          if-no-files-found: ignore
