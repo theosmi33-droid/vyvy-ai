@@ -153,3 +153,42 @@ def test_a_repetition_of_something_nobody_named_is_asked_back_but_a_named_object
         assert not T.dangling_reference(u, True), u  # with an earlier turn the reference has something to point at
     for u in ("Kannst du das Angebot für Weber nochmal schicken?", "Erinnere mich morgen nochmal an das Angebot für Weber.", "Mach daraus eine Aufgabe: Rechnung prüfen bis Freitag"):
         assert not T.dangling_reference(u, False), u
+
+
+def _office_router(case_list):
+    import json as _json
+
+    from vyvy_core.llm import Scripted
+    from vyvy_core.router import NOTE_SCHEMA, ROUTE_FIELDS, ROUTE_SCHEMA
+
+    routes = {u: r for c in case_list for u, r in c.extra["routes"].items()}
+    notes = {u: n for c in case_list for u, n in c.extra["notes"].items()}
+
+    def chat(messages, schema):
+        user = messages[-1]["content"]
+        if schema is ROUTE_SCHEMA:
+            return _json.dumps({k: None for k in ROUTE_FIELDS} | routes.get(user, {"tool": "none"}))
+        if schema is NOTE_SCHEMA:
+            return _json.dumps(next(n for u, n in notes.items() if u in user or user in u))
+        if "<daten>" in user:
+            return user.split("<daten>")[1].split("</daten>")[0].strip()
+        return "x"
+
+    return Scripted(chat)
+
+
+def test_the_office_workflows_are_deterministic_and_a_perfect_router_completes_every_sequence():
+    from vyvy_core import cases as C
+    from vyvy_core import cases_office as O
+    from vyvy_core.router import Answer
+
+    a, b = O.generate(4, 1), O.generate(4, 1)
+    assert len(a) == 24 and [c.utterance for c in a] == [c.utterance for c in b] and {c.task for c in a} == set(O.WORKFLOWS)
+    assert all(len(c.turns) == len(O.WORKFLOWS[c.task]) - 1 for c in a) and {c.extra["persona"] for c in a} <= set(O.PERSONAS)
+    res = C.run(_office_router(a), a)
+    failed = {k: [t["why"] for t in v[0]["turns"] if not t["ok"]] for k, v in res.items() if not v[0]["ok"]}
+    assert failed == {}, failed
+    w3 = next(c for c in a if c.task == "W3")
+    assert len(w3.fixture.mails) == 2  # summary and draft work on the same mail (plus the foreign one)
+    for c in a:
+        assert not c.check(Answer("answered", "Dazu kann ich nichts sagen."))[0] or c.task == "W6"  # the first check is not vacuous (W6 starts with a question that has no data: no number is right)
