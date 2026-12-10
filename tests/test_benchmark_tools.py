@@ -635,3 +635,70 @@ def test_the_engine_closes_every_open_conversation_before_the_engine_and_only_on
     e.close()
     assert order[-1] == "engine" and order.count("engine") == 1 and "conv999" in order and order.index("conv999") < order.index("engine")
     assert stray is not None
+
+
+def test_cancel_stops_the_running_call_discards_its_text_and_the_next_call_works():
+    import threading
+    import types
+
+    import pytest
+
+    from vyvy_core.litert_engine import EngineCancelled, LiteRtEngine
+
+    started, released = threading.Event(), threading.Event()
+
+    class Conv:
+        cancelled = 0
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            pass
+
+        def cancel_process(self):
+            Conv.cancelled += 1
+            released.set()
+
+        def send_message_async(self, text, response_format=None):
+            yield "Teil"
+            if text == "lang":
+                started.set()
+                released.wait(5)
+            yield "Rest"
+
+    class Eng:
+        def __init__(self, *a, **k):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            pass
+
+        def create_conversation(self, **kw):
+            return Conv()
+
+        def tokenize(self, t):
+            return list(t)
+
+    ns = types.SimpleNamespace(Engine=Eng, Backend=types.SimpleNamespace(CPU=lambda thread_count=None: 1), SpeculativeDecodingMode=types.SimpleNamespace(OFF=0, ON=1, ADAPTIVE=2), SpeculativeDecodingConfig=lambda mode: mode,
+                               ConstrainedDecodingConfig=lambda enable, provider: 1, LiteRtLmConstraintProviderType=types.SimpleNamespace(LL_GUIDANCE=1), ThinkingConfig=lambda enable_thinking: None,
+                               SamplerConfig=lambda **kw: kw, ResponseFormat=types.SimpleNamespace(regex=lambda p: p, json=lambda s: s))
+    e = LiteRtEngine("m", module=ns, cache_dir="/tmp/litert-test-cache")
+    errors = []
+
+    def call():
+        try:
+            e.complete([{"role": "user", "content": "lang"}])
+        except EngineCancelled as x:
+            errors.append(x)
+
+    th = threading.Thread(target=call)
+    th.start()
+    assert started.wait(5)
+    assert e.cancel() < 0.5 and e.cancel() < 0.5  # quick and idempotent
+    th.join(5)
+    assert errors and isinstance(errors[0], OSError) and Conv.cancelled >= 1  # the router turns it into unavailable, nothing executed
+    assert e.complete([{"role": "user", "content": "kurz"}]).text == "TeilRest"  # the next call is not affected

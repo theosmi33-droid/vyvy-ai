@@ -331,6 +331,13 @@ class Assistant:
                 self.cache_isolated = self._reset_caches()
         self._bound = key
 
+    def cancel(self) -> None:
+        """Stop the model call that is running now (from another thread of the application). The interrupted request ends with status unavailable and nothing is executed; idempotent."""
+        for engine in {id(self.chat): self.chat, id(self.route_chat): self.route_chat}.values():
+            stop = getattr(engine, "cancel", None)
+            if callable(stop):
+                stop()
+
     def ask(self, who: Identity, utterance: str, catalog: dict) -> Answer:
         self._bind(who)
         self.state.turn += 1

@@ -39,6 +39,11 @@ class EngineError(OSError):
     for "the model did not answer" is TimeoutError / OSError (status `unavailable`, nothing executed); a RuntimeError would have escaped it and been raised into the application."""
 
 
+class EngineCancelled(EngineError):
+    """The running call was cancelled on request (`LiteRtEngine.cancel`). It reaches the assistant like every engine failure: status `unavailable`, nothing executed; the conversation of the call is closed,
+    never reused, and the engine answers the next call (measured: next first chunk 0.38 s on x86, 0.50 s on ARM after a cancel)."""
+
+
 class LiteRtEngine:
     constrained = True  # schema and regex are enforced by the runtime
 
@@ -67,6 +72,7 @@ class LiteRtEngine:
         self.clone_errors = 0
         self._open: weakref.WeakSet = weakref.WeakSet()  # every conversation handed out; closed before the engine (a conversation deleted after its engine crashed the process with signal 11)
         self._closed = False
+        self._cancel = threading.Event()
         atexit.register(self.close)  # the order at interpreter exit is otherwise up to the garbage collector
         self.reset_error = "" if isolation_verified else "Zustandsfreigabe der Laufzeit nicht nachgewiesen"
         self._cd = self.L.ConstrainedDecodingConfig(enable=True, provider=self.L.LiteRtLmConstraintProviderType.LL_GUIDANCE)
@@ -89,6 +95,18 @@ class LiteRtEngine:
                 tpl.__exit__(None, None, None)
             self._templates.clear()
         self.engine.__exit__(None, None, None)
+
+    def cancel(self) -> float:
+        """Ask every running call to stop. Returns the seconds the request itself took (measured about 0.1 ms). The stream ends within about 40 ms during generation; during the prefill of a long prompt the
+        runtime finishes the prefill first (measured 6.5 s on x86 and 9.7 s on ARM for about 1900 tokens), so the caller shows the cancellation at once and discards what comes. Idempotent."""
+        t = time.time()
+        self._cancel.set()
+        for conv in list(self._open):
+            try:
+                conv.cancel_process()
+            except Exception:  # noqa: BLE001 a conversation that already ended has nothing to cancel
+                pass
+        return time.time() - t
 
     def _track(self, conv):
         try:
@@ -128,10 +146,16 @@ class LiteRtEngine:
             return str(chunk)
 
     def complete(self, messages, *, schema=None, max_tokens=300, grammar=None) -> Completion:
+        self._cancel.clear()
         try:
-            return self._complete_native(messages, schema=schema, max_tokens=max_tokens, grammar=grammar)
+            out = self._complete_native(messages, schema=schema, max_tokens=max_tokens, grammar=grammar)
         except RuntimeError as e:
+            if self._cancel.is_set():
+                raise EngineCancelled("cancelled on request") from e
             raise EngineError(f"{type(e).__name__}: {e}"[:300]) from e
+        if self._cancel.is_set():
+            raise EngineCancelled("cancelled on request")  # what the stream delivered before the cancellation is discarded, never shown as an answer
+        return out
 
     def _complete_native(self, messages, *, schema=None, max_tokens=300, grammar=None) -> Completion:
         L = self.L

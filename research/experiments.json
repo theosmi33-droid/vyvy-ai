@@ -751,7 +751,7 @@
   "depends_on": [],
   "id": "E-044",
   "hypothesis": "Nach der Korrektur der Freigabereihenfolge endet jedes Szenario mit Exit 0; Abbruchzeiten gemessen",
-  "status": "RUNNING",
+  "status": "QUALIFIED",
   "workflow": "litert-lifecycle.yml",
   "params": {
    "stand": "nach Freigabereihenfolge"
@@ -760,7 +760,12 @@
   "requirements": [
    "RQ-AI-07",
    "RQ-AI-08"
-  ]
+  ],
+  "commit": "5bd60a3",
+  "quality": "x86 und ARM: 10 Szenarien je 3 Mal Exit 0 (frisch, Klon, 20 Klone, 4 parallele Klone, Abbruch im Prefill, Abbruch in der Erzeugung, Schließen direkt nach Abbruch, Engine vor offener Unterhaltung, Prozessende ohne Schließen, Wiederverwendung nach Abbruch); Isolationsprobe unter gdb endet normal",
+  "performance": "Abbruch: Annahme 0,0 bis 0,1 ms; Ende während der Erzeugung 38 bis 42 ms; Schließen 0,7 bis 3 ms; im Prefill erst nach dem Prefill (6,5 s x86, 9,7 s ARM, rund 1900 Tokens); nächste Anfrage erstes Wort 0,38 s (x86), 0,50 s (ARM)",
+  "decision": "QUALIFIED für Linux x86 und ARM (Windows, macOS offen)",
+  "reason": "Hypothese H3 (Schließen nach cancel blockiert) widerlegt: die 6 bis 11 s waren der nicht unterbrechbare Prefill. Szenario engine_before_conv stürzte in drei Wiederholungen nicht ab; der Absturz der Isolationsprobe war nicht in jeder Reihenfolge reproduzierbar (Use-after-free hängt vom Zeitpunkt ab), die Korrektur der Reihenfolge beseitigt die Ursache unabhängig davon"
  },
  {
   "provider": "github-actions",
