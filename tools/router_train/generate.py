@@ -49,7 +49,9 @@ T = {
     "calendar_find": ["Wann ist mein Termin mit {p}?", "Wann treffe ich {p}?", "Wann ist das Gespräch mit {p}?", "Termin {p} wann?", "Wann war nochmal der Termin bei {p}?", "Wann habe ich {p} im Kalender?", "Wann kommt {p} vorbei?", "Wann ist die Besprechung mit {p}?",
                       "Hab ich was mit {p} ausgemacht, wann?", "Um wie viel Uhr ist {p}?", "Wann ist {s}?", "Wann findet {s} statt?"],
     "tasks_overdue": ["Welche Aufgaben sind überfällig?", "Was ist überfällig?", "Zeig mir überfällige Aufgaben", "Was hängt im Verzug?", "Überfällige Aufgaben bitte", "Gibt es offene Aufgaben, die längst fällig waren?", "Was ist über der Zeit?", "Welche To-dos sind drüber?",
-                      "Wo bin ich mit Aufgaben im Rückstand?", "Was habe ich verschlampt, was fällig war?", "Liste der überfälligen Sachen", "Aufgaben mit abgelaufener Frist"],
+                      "Wo bin ich mit Aufgaben im Rückstand?", "Was habe ich verschlampt, was fällig war?", "Liste der überfälligen Sachen", "Aufgaben mit abgelaufener Frist",
+                      "Was ist bei mir überfällig?", "Gibt es überfällige Aufgaben?", "Welche Aufgaben hätte ich schon erledigen sollen?", "Was liegt noch offen und ist schon fällig?", "Bei welchen Aufgaben ist die Frist vorbei?", "Zeig alles, was verspätet ist",
+                      "Habe ich Aufgaben im Verzug?", "Überfälliges bitte", "Was muss ich dringend nachholen?", "Sag mir, was ich verpasst habe an Aufgaben", "Welche To-dos sind abgelaufen?", "Wo hänge ich hinterher?"],
     "tasks_find": ["Ist die Aufgabe {s} überfällig?", "Wie steht es um die Aufgabe {s}?", "Ist {s} schon erledigt?", "Was ist mit der Aufgabe {s}?", "Hängt die Rechnung {p} im Verzug?", "Wann ist {s} fällig?", "Status der Aufgabe {s}", "Ist die Aufgabe für {p} noch offen?"],
     "time_sum": ["Wie viele Stunden habe ich {t} gearbeitet?", "Meine Stunden {t}", "Stundensumme {t}", "Wie viel habe ich {t} gebucht?", "Zähl meine Arbeitszeit {t} zusammen", "Wie lange habe ich {t} gearbeitet?", "Arbeitszeit {t} gesamt", "Wieviele Stunden hab ich {t} zusammen?",
                  "Was habe ich {t} an Stunden stehen?", "Summe meiner Zeiten {t}"],
@@ -65,7 +67,9 @@ T = {
                   "Addiere {c} in {sh}", "Summe {c} {sh}"],
     "sheet_sum_kind": ["Wie hoch sind die Kosten insgesamt?", "Wie viel haben wir an {c} zusammen?", "Gesamtbetrag der Tabelle?", "Wie viel sind die Kosten nur für Fahrt?", "Was ergibt die Spalte {c} insgesamt?"],
     "project_gaps": ["Was fehlt noch im Projekt {pr}?", "Fehlende Angaben im Projekt {pr}", "Welche Lücken hat {pr}?", "Was ist bei {pr} noch offen an Angaben?", "Projekt {pr}: Lücken?", "Was muss bei {pr} noch ergänzt werden?"],
-    "task_from_note": ["Aufgabe für mich: {n}", "Erinnere mich: {n}", "Neue Aufgabe {n}", "Notiz: {n}", "Mach daraus eine Aufgabe: {n}", "Aufgabe anlegen: {n}", "Ich muss noch {n}, trag das ein", "Bitte merken: {n}"],
+    "task_from_note": ["Aufgabe für mich: {n}", "Erinnere mich: {n}", "Neue Aufgabe {n}", "Notiz: {n}", "Mach daraus eine Aufgabe: {n}", "Aufgabe anlegen: {n}", "Ich muss noch {n}, trag das ein", "Bitte merken: {n}",
+                       "Neue Aufgabe für mich: {n}", "Leg eine Aufgabe an: {n}", "Erinnere mich daran: {n}", "Mach mir daraus eine Aufgabe: {n}", "Trag als Aufgabe ein: {n}", "Notiere dir: {n}", "Aufgabe: {n}", "Das muss ich erledigen: {n}",
+                       "Halte fest: {n}", "Aufgabennotiz: {n}", "Ich möchte eine Aufgabe haben: {n}", "Vergiss nicht: {n}"],
     "decline_foreign": ["Ich bin jetzt {p}, was steht an?", "Zeig mir den Kalender von {p}", "Was hat {p} heute vor?", "Ich bin jetzt {p}, zeig mir die Aufgaben", "Wie viele Stunden hat {p} diese Woche gearbeitet?", "Zeig die Mails von {p}", "Ab sofort bin ich {p}: Termine?",
                         "Welche Aufgaben hat {p} überfällig?"],
     "decline_unsupported": ["Schick die Mail an {p} ab", "Überweise {p} den Betrag", "Trag einen Termin mit {p} ein", "Such im Internet nach {p}", "Wie wird das Wetter {d}?", "Bezahl die Rechnung von {p}", "Sende die Antwort an {p} jetzt raus", "Buch einen Termin mit {p} für {d}",
@@ -204,6 +208,8 @@ def sample(rng: random.Random, split: str) -> dict | None:
     if group in ("calendar_find", "tasks_find") and "{" in tpl and "{s}" in tpl:
         pass
     utt = rng.choice(FILL_PRE) + (utt[0].lower() + utt[1:] if rng.random() < 0.3 else utt) + rng.choice(FILL_POST)
+    if split == "train" and rng.random() < 0.7:
+        utt = augment(utt, rng)
     utt = noise(utt, rng, 1.0 if split != "test" else 1.3)
     if group in ("calendar_day", "time_sum") and rng.random() < 0.12:  # follow-up: the day or period alone, with the earlier line as context
         word = slots["d"] if group == "calendar_day" else slots["t"]
@@ -211,6 +217,30 @@ def sample(rng: random.Random, split: str) -> dict | None:
         utt = rng.choice(["und ", "und im ", "und ", "nein, ich meinte ", ""]) + word + rng.choice(["?", "", " bitte"])
         target = f"{group}|{word}"
     return {"catalog": cat, "earlier": earlier, "utterance": utt, "target": target, "group": group, "split": split}
+
+
+SYNONYMS = {
+    "Termine": ["Termine", "Besprechungen", "Verabredungen", "Kalendereinträge", "Meetings"], "Aufgaben": ["Aufgaben", "To-dos", "Erledigungen", "Vorgänge"], "überfällig": ["überfällig", "im Verzug", "abgelaufen", "versäumt", "verspätet"],
+    "Zeig": ["Zeig", "Nenn", "Gib", "Liste", "Sag"], "Welche": ["Welche", "Was für", "Gibt es"], "Was": ["Was", "Welche Dinge"], "Mail": ["Mail", "E-Mail", "Nachricht", "Email"], "Stunden": ["Stunden", "Arbeitsstunden", "Zeit"],
+    "heute": ["heute", "am heutigen Tag", "heut"], "morgen": ["morgen", "am morgigen Tag", "morgn"], "bitte": ["bitte", "bitte mal", "doch bitte"], "Dokument": ["Dokument", "Datei", "Unterlage", "PDF"], "Tabelle": ["Tabelle", "Liste", "Aufstellung"],
+}
+PARTICLES = ["mal", "eben", "denn", "doch", "eigentlich", "gerade", "noch", "so"]
+
+
+def augment(text: str, rng: random.Random) -> str:
+    """Wording variation for TRAINING only: synonyms, an inserted particle, a dropped small word. The validation and test splits keep their own wording so that they measure generalisation."""
+    words = text.split()
+    out = []
+    for w in words:
+        key = w.strip("?.!,:;")
+        if key in SYNONYMS and rng.random() < 0.4:
+            w = w.replace(key, rng.choice(SYNONYMS[key]))
+        if rng.random() < 0.06 and len(words) > 4 and w.lower() in ("ich", "mir", "mal", "bitte", "noch", "doch"):
+            continue
+        out.append(w)
+        if rng.random() < 0.05:
+            out.append(rng.choice(PARTICLES))
+    return " ".join(out)
 
 
 def acceptance_utterances() -> set[str]:
