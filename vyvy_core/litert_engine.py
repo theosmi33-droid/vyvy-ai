@@ -32,6 +32,11 @@ from .route_schema import gbnf_to_regex
 WARMUP = "Bereit?"  # the one message every template receives: a constant, never text of a person
 
 
+class EngineError(OSError):
+    """Every failure of the native runtime (a RuntimeError of the library: constrained decoding refused a token, the engine could not be created) reaches the assistant as this OSError. The assistant's contract
+    for "the model did not answer" is TimeoutError / OSError (status `unavailable`, nothing executed); a RuntimeError would have escaped it and been raised into the application."""
+
+
 class LiteRtEngine:
     constrained = True  # schema and regex are enforced by the runtime
 
@@ -102,6 +107,12 @@ class LiteRtEngine:
             return str(chunk)
 
     def complete(self, messages, *, schema=None, max_tokens=300, grammar=None) -> Completion:
+        try:
+            return self._complete_native(messages, schema=schema, max_tokens=max_tokens, grammar=grammar)
+        except RuntimeError as e:
+            raise EngineError(f"{type(e).__name__}: {e}"[:300]) from e
+
+    def _complete_native(self, messages, *, schema=None, max_tokens=300, grammar=None) -> Completion:
         L = self.L
         system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
         user = "\n\n".join(m["content"] for m in messages if m["role"] == "user")

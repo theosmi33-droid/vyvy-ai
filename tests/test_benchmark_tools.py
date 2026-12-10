@@ -517,3 +517,35 @@ def test_the_experiment_ledger_refuses_duplicates_keeps_dependencies_and_orders_
     assert not [p for p in L.problems(redo) if "same configuration" in p]  # an infrastructure failure is no answer
     assert any("decision without a reason" in p for p in L.problems([{"id": "E-6", "hypothesis": "h", "status": "REJECTED"}]))
     assert L.problems(L.load()) == []  # the committed ledger is consistent
+
+
+def test_a_runtime_error_of_the_native_library_reaches_the_assistant_as_the_oserror_of_its_contract():
+    import types
+
+    import pytest
+
+    from vyvy_core.litert_engine import EngineError, LiteRtEngine
+
+    class Boom:
+        def __init__(self, *a, **k):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            pass
+
+        def create_conversation(self, **kw):
+            raise RuntimeError("INTERNAL: Failed to commit token")
+
+        def tokenize(self, t):
+            return list(t)
+
+    ns = types.SimpleNamespace(Engine=Boom, Backend=types.SimpleNamespace(CPU=lambda thread_count=None: 1), SpeculativeDecodingMode=types.SimpleNamespace(OFF=0, ON=1, ADAPTIVE=2), SpeculativeDecodingConfig=lambda mode: mode,
+                               ConstrainedDecodingConfig=lambda enable, provider: 1, LiteRtLmConstraintProviderType=types.SimpleNamespace(LL_GUIDANCE=1), ThinkingConfig=lambda enable_thinking: None,
+                               SamplerConfig=lambda **kw: kw, ResponseFormat=types.SimpleNamespace(regex=lambda p: p, json=lambda s: s))
+    e = LiteRtEngine("m", module=ns, cache_dir="/tmp/litert-test-cache")
+    with pytest.raises(OSError) as info:  # the router catches TimeoutError and OSError for "the model did not answer": status unavailable, nothing executed
+        e.complete([{"role": "user", "content": "x"}])
+    assert isinstance(info.value, EngineError) and "Failed to commit token" in str(info.value)
