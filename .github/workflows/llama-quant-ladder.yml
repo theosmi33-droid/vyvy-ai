@@ -1,7 +1,7 @@
 name: llama.cpp decode rate against the bit width of the weights (Gemma 4 E2B, one VM, ABBA) – does the kernel stay at the memory ceiling when the weights get smaller
 
 # Global-reuse mission, step "kernel transfer". Finding of the kernel benchmark (run 48497234482, same CPU class): a plain read loop reaches 37 GB/s at 2 threads; tight AVX-512 VNNI kernels stay at 93 % of it for
-# int2, int4 and int8 weights; llama.cpp with the own Q4_0-class file already sits at that ceiling (27 tok/s x 1.41 GB). Hypothesis: if llama.cpp's kernels for lower bit widths (Q3_K, Q2_K, IQ4_XS) also stay
+# int2, int4 and int8 weights; llama.cpp with the own Q4_0-class file reaches about two thirds of it on this CPU class. Hypothesis: if llama.cpp's kernels for lower bit widths (Q3_K, Q2_K, IQ4_XS) also stay
 # near the ceiling, a smaller file decodes proportionally faster in llama.cpp; if their tok/s per byte falls, the unpacking is the limit. Method: same VM, llama-bench decode 128, 3 repetitions, threads 2 and 4,
 # the frozen own file measured first and last (drift check). The ladder files are public community quantisations of the same model, NOT the frozen base: this measures kernel behaviour, never quality.
 # Decision rule: tok/s per file gigabyte within 15 % of the Q4_0 file = kernel at the ceiling (a smaller container is worth qualifying); clearly below = unpacking-limited (kernel work needed).
