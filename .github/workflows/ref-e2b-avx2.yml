@@ -62,15 +62,6 @@ jobs:
           du -sh models/*
           python tools/make_index.py models/gemma-4-E2B-it-qat/model.safetensors models/engine_index.tsv
           python tools/make_index.py models/gemma-4-E2B-it-assistant/model.safetensors models/drafter_index.tsv
-      - name: Engine bench scripts (the engine's own procedure)
-        continue-on-error: true
-        run: |
-          set -uo pipefail
-          cd /mnt/work/engine
-          g++ -O3 -march=native bench/stream_bw.cpp -o /tmp/stream_bw -lpthread && for t in 1 2 4; do /tmp/stream_bw $t; done | tee stream-engine.txt | tee -a "$GITHUB_STEP_SUMMARY"
-          python bench/make_prompts.py 2>&1 | tail -3
-          python bench/run_engine.py 2>&1 | tee run-engine.txt | tee -a "$GITHUB_STEP_SUMMARY"
-          python bench/int8_vs_exact.py 2>&1 | tee int8-vs-exact.txt | tail -20 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: llama.cpp on the same machine (official QAT Q4_0 GGUF, the standard decode command)
         run: |
           set -euo pipefail
@@ -93,6 +84,19 @@ jobs:
           python tools/hw_own_model.py check --profile "edge-4gb/main/gemma-4-e2b-q40-ple-q3" --file /mnt/work/own/q40-ple-q3.gguf
           /mnt/work/build/bin/llama-bench -m /mnt/work/own/q40-ple-q3.gguf -ngl 0 -p 0 -n 128 -t 1,2,4 -r 5 -o md | tee llama-bench-own.md | tee -a "$GITHUB_STEP_SUMMARY"
           /mnt/work/build/bin/llama-bench -m /mnt/work/gguf/gemma-4-E2B_q4_0-it.gguf -ngl 0 -p 0 -n 128 -t 1,2,4 -r 5 -o md | tee llama-bench-official-again.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Engine bench scripts (the engine's own procedure)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          cd /mnt/work/engine
+          # Deviation from the project's procedure, recorded: bench/common.py pins the engine to the CPU list 0,2,...,14 (8 physical cores of its authors' machine); on a VM with 4 vCPUs that list does not exist and the
+          # engine's thread pool hung for over 100 minutes (run 48400951083). The list is set to the CPUs of this VM: 0,1 = two workers; the script timeouts below end a hang in minutes.
+          sed -i 's/return "0,2,4,6,8,10,12,14"/return "0,1"/' bench/common.py || true
+          grep -n 'def cpus' -A3 bench/common.py | head -6
+          g++ -O3 -march=native bench/stream_bw.cpp -o /tmp/stream_bw -lpthread && for t in 1 2 4; do /tmp/stream_bw $t; done | tee stream-engine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          timeout 300 python bench/make_prompts.py 2>&1 | tail -3
+          timeout 900 python bench/run_engine.py --only short_command,message_summary 2>&1 | tee run-engine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          timeout 600 python bench/int8_vs_exact.py 2>&1 | tee int8-vs-exact.txt | tail -20 | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

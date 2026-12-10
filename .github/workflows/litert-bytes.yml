@@ -35,7 +35,8 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p /mnt/work/unpacked
-          litert-lm unpack /mnt/work/model/gemma-4-E2B-it.litertlm /mnt/work/unpacked 2>&1 | tail -5 || litert-lm unpack /mnt/work/model/gemma-4-E2B-it.litertlm -o /mnt/work/unpacked 2>&1 | tail -5 || true
+          litert-lm unpack /mnt/work/model/gemma-4-E2B-it.litertlm --output-dir /mnt/work/unpacked --allow-overwrite 2>&1 | tail -8 | tee unpack.log || true
+          cat /mnt/work/unpacked/model.toml 2>/dev/null | head -80 | tee -a "$GITHUB_STEP_SUMMARY"
           ls -laR /mnt/work/unpacked | head -40 | tee -a "$GITHUB_STEP_SUMMARY"
           python tools/benchmark/litert_active_bytes.py /mnt/work/unpacked --out litert-active.json > litert-active.log 2>&1 || true
           tail -5 litert-active.log
@@ -56,6 +57,7 @@ jobs:
           name: litert-bytes
           path: |
             describe.txt
+            unpack.log
             litert-active.json
             litert-active.log
           retention-days: 30
