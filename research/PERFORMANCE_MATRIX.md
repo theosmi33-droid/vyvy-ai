@@ -29,6 +29,20 @@ Jede Zeile ist eine eigene VM, auf der beide Engines nacheinander liefen (Wieder
 
 Befunde: (1) Die eigene Datei decodiert gleich schnell wie Googles offizielle Q4_0-Datei (innerhalb von 1 bis 6 %): die Eigenquantisierung kostet kein Tempo. (2) LiteRT-LM decodiert 1,24- bis 1,65-mal schneller als llama.cpp bei demselben Modell und nur 2 echten Kernen. Der Höchstwert 41,8 tok/s auf dem Zen-5-Läufer liegt bei etwa 85 bis 100 % der gemessenen Bandbreite der VM: die Kernel nutzen den Speicher fast vollständig, weiteres Tempo kommt dann nur aus weniger Bytes je Token oder mehr Tokens je Lesevorgang (Spekulation). (3) Hochrechnung (HYPOTHESE, nicht gemessen): auf Zweikanal-DDR5 (rund 90 GB/s Spitze) reichen die Kernel für 50 tok/s und mehr; auf Zweikanal-DDR4-3200 liegt die Grenze bei etwa 39 tok/s ohne und, mit einem Spekulationsgewinn von 1,15 (Herstellerangabe auf einem Telefon), bei etwa 45. (4) Beim Prefill gewinnt LiteRT-LM auf drei von vier VMs (Faktor 1,5 bis 2), llama.cpp auf dem Xeon 6975P-C.
 
+## Spekulative Dekodierung nach Aufgabenart (native LiteRT-LM-Schnittstelle, echte deutsche Bürotexte, LOKAL REPRODUZIERT)
+
+Lauf 48489125194 (`litert-native.yml`, `tools/benchmark/litert_native_probe.py`), E2B-`.litertlm`, 4 Threads, Greedy, je Aufgabe ein Lauf; Rate = erzeugte Tokens nach dem ersten Stück ÷ Zeit nach dem ersten Stück (Tokens nach dem Tokenizer der Engine). Spekulation und Basis laufen auf derselben VM nacheinander. Ein Lauf je Aufgabe: Streuung nicht ausgewiesen, nur die Richtung gilt.
+
+| Aufgabe (Tokens) | x86 EPYC 9V74: aus | an | adaptiv | ARM Neoverse V3: aus | an | adaptiv |
+|---|---:|---:|---:|---:|---:|---:|
+| E-Mail-Antwort (145 / 396) | 28,9 | 27,3 (−6 %) | 28,3 (−2 %) | 29,4 | 25,2 (−14 %) | 27,7 (−6 %) |
+| Zusammenfassen (80 / 76) | 29,0 | 35,5 (+22 %) | 35,4 (+22 %) | 29,6 | 31,6 (+7 %) | 31,5 (+7 %) |
+| Umschreiben (347 / 305) | 28,6 | 28,5 (±0 %) | 29,6 (+3 %) | 29,5 | 26,0 (−12 %) | 27,4 (−7 %) |
+| Extraktion (63 / 63) | 28,9 | 40,0 (+38 %) | 40,2 (+39 %) | 29,4 | 37,7 (+28 %) | 37,7 (+28 %) |
+| Code (1191 / 1161) | 28,7 | 30,7 (+7 %) | 29,5 (+3 %) | 29,5 | 30,4 (+3 %) | 30,7 (+4 %) |
+
+Befund: Spekulation hilft dort, wo die Ausgabe Teile der Eingabe wiederholt (Extraktion +28 bis +39 %, Zusammenfassung +7 bis +22 %) und kostet bei freier Erzeugung (E-Mail-Antwort, Umschreiben) bis 14 %. Der Modus „adaptiv“ mildert die Verluste (−2 bis −7 %), beseitigt sie nicht. Höchste gemessene Rate: 40,2 tok/s bei Extraktion; die rohe Erzeugung ohne Spekulation liegt auf beiden VMs bei 28,6 bis 29,6 tok/s. Auf diesen VMs mit 2 echten Kernen (x86) ist das nicht bandbreitenbegrenzt; ob die Gewinne auf Büro-PCs mit 6 echten Kernen größer ausfallen, ist offen. Die native Schnittstelle erreicht die Rate der Kommandozeile (28 bis 29 tok/s); Abbruch eines Streams funktioniert (erstes Stück nach 0,44 bis 0,50 s).
+
 ## Maßnahmen
 
 | Optimierung | Ausgangswert | Neuer Messwert | Verbesserung | RAM | Qualität | Sicherheit | Status |
