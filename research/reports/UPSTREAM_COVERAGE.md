@@ -1,6 +1,6 @@
 # Upstream-Abdeckung
 
-Stand 2026-12-09T23:51:41Z. Zahlen kommen aus den Cursorn des Scouts: erfasst heißt gelesen und gezählt; „relevant“ heißt mit Auszug gespeichert. Nichts hier belegt Vollständigkeit außer der Spalte „fertig“.
+Stand 2026-12-10T02:51:52Z. Zahlen kommen aus den Cursorn des Scouts: erfasst heißt gelesen und gezählt; „relevant“ heißt mit Auszug gespeichert. Nichts hier belegt Vollständigkeit außer der Spalte „fertig“.
 
 Quellen: 57 (GitHub: 52, davon vollständig 10, begonnen 14, nicht begonnen 38; außerhalb von GitHub: 4).
 
@@ -8,7 +8,7 @@ Quellen: 57 (GitHub: 52, davon vollständig 10, begonnen 14, nicht begonnen 38; 
 |---|---|---|---|---|---|---|---|---|---|---|
 | ggml-org/llama.cpp | MIT | 29823 | 29815 | 6120 | 2023-03-10 bis 2026-12-08 | ja, Summe unbelegt | 8541 | 13 (200) | 21 |  |
 | ikawrakow/ik_llama.cpp | MIT | 2889 | 2882 | 498 | 2024-07-26 bis 2026-12-08 | ja, Summe unbelegt | 1 | 0 (200) | 0 |  |
-| QwenLM/Qwen3.5 | Apache-2.0 | 1 | 114 | 34 | 2026-02-16 bis 2026-12-05 | ja, Summe belegt | 0 | 0 (200) | 0 |  |
+| QwenLM/Qwen3.5 | Apache-2.0 | ? | 114 | 34 | 2026-02-16 bis 2026-12-05 | ja, Summe unbelegt | 0 | 0 (200) | 0 | count issue status 422 |
 | PrismML-Eng/llama.cpp | MIT | 1 | 519 | 99 | 2026-03-19 bis 2026-12-08 | ja, Summe belegt | 50 | 0 (200) | 0 |  |
 | unslothai/unsloth | Apache-2.0 | 21779 | 0 | 0 | - | nein | 100 | 0 (200) | 0 | ab Seite 1 (Cursor) |
 | microsoft/T-MAC | MIT | 1 | 99 | 35 | 2024-02-03 bis 2026-08-24 | ja, Summe belegt | 1 | 0 (200) | 0 |  |
