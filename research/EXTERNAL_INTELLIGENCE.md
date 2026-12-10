@@ -1,0 +1,122 @@
+# Externe Erkenntnisse und Wiederverwendung (Stand 10.12.2026)
+
+Auftrag: erst suchen, dann bauen. Entscheidungsreihenfolge: 1. unverändert integrieren, 2. konfigurieren, 3. anpassen, 4. einzelne bewährte Algorithmen übernehmen, 5. nur bei belegter Lücke selbst forschen.
+
+**Quellenlage und Grenzen der Recherche.** Vier lesende Rechercheläufe (Subagenten) mit Web-Abruf und GitHub-API (nur lesen). Die Abrufdienste fassen Seiten über ein kleines Modell zusammen; Zeilennummern sind deshalb nicht belastbar, belegt sind Dateinamen, PR-/Issue-Nummern, Commits und Adressen. Geklont und selbst gelesen wurde kein fremder Quelltext (das Klonen war den Recherchelaufen gesperrt). Aussagen zu Quelltext sind daher **vom Subagenten gelesen, nicht von uns gegengeprüft**, wo nicht „LOKAL REPRODUZIERT“ steht. In den Suchen kamen keine internen Angaben vor; es wurde nichts veröffentlicht, kommentiert oder kontaktiert.
+
+Kennzeichnung: **BEHAUPTUNG** (Autor sagt), **BELEGT IM CODE/PRIMÄRSEITE** (Subagent gelesen), **UNABHÄNGIG BESTÄTIGT** (zweite, vom Hersteller unabhängige Quelle), **LOKAL REPRODUZIERT** (eigener Lauf, Nummer genannt), **UNBELEGT**.
+
+## 1. Entscheidungsübersicht
+
+| # | Technik | Entscheidung | Kurzbegründung |
+|---|---|---|---|
+| 1 | Präfix-Wiederverwendung (Klon einer Vorlagen-Unterhaltung) in LiteRT-LM | **übernehmen** (eigene Messung) | Erstes Wort 5,0 s → 0,07 s bei 1849 Tokens Anweisung; Isolation geprüft; Ein-Engine-Nachschlagen 7,4 s → 2,2 s (Lauf 48496964840) |
+| 2 | Feste Systemnachricht (Katalog in die Nutzernachricht), damit die Vorlage für alle gleich ist | **experimentell prüfen** (läuft, Lauf 48501786504) | Im Klonlauf blieben 85 % der Modellzeit Prefill, weil die Systemnachricht je Person und Zug anders ist |
+| 3 | llama.cpp `--spec-type draft-mtp` (Gemma 4 E2B/E4B, PR 23398 und 24282) | **experimentell prüfen** | Gemergt, aber keine x86-CPU-Zahl; Annahmerate auf Handy 0,48 |
+| 4 | llama.cpp n-gram-Spekulation (`ngram-mod` u. a.) | **experimentell prüfen** (Messfall) | Kein Zusatzmodell; Gewinn nur bei Wiederholung (Extraktion, Zusammenfassen) |
+| 5 | MTP und Prompt-Lookup kombinieren | **experimentell prüfen** (nach 3 und 4) | In LiteRT-LM kein Prompt-Lookup belegt; in der externen E2B-Engine fest verdrahtet (`used_ng ? 0 : k`), ohne Einzelwert; für Annahmerate keine Zahl |
+| 6 | OpenVINO GenAI als unabhängiger CPU-Pfad | **übernehmen als Messlauf** (läuft, Lauf 48500983102) | Fertiges int4-Modell, Apache-2.0; keine veröffentlichte Gemma-4-CPU-Zahl gefunden |
+| 7 | Kleinere Gewichte in llama.cpp (Quantisierungsleiter) | **experimentell prüfen** (läuft, Lauf 48501657165) | Eigene Kernel-Messung: enge VNNI-Kernel halten die Speichergrenze auch bei int2 |
+| 8 | Kleines `max_num_tokens` in LiteRT-LM | **übernehmen nach Messung** | Issue 2568: Decode fällt mit angelegter KV-Größe; kostenlos zu prüfen |
+| 9 | YNNPACK in LiteRT-LM (x86) | **zurückstellen** | Bazel-Schalter seit PR 4925 (04.12.2026); das 0.20.1-Paket hat ihn nicht (eigene Messung); fertiges x86-Paket nicht gefunden |
+| 10 | Satzvorlagen mit Slots als Vorstufe (Muster hassil / Home Assistant) | **anpassen** | Deterministisch, etwa 10 ms Zielwert; Abdeckung ist der Engpass |
+| 11 | Zertifiziertes Kopf-Screening der externen E2B-Engine | **verwerfen für uns** (begründet in 3.1) | Nur Greedy, kein Gewinn bei bereits 4-Bit-Kopf, LiteRT geschlossen |
+| 12 | Externe AVX2-int4-Kernel, int8-Decode, Split-KV | **verwerfen** | In llama.cpp längst vorhanden (Q4_0 mal Q8_0); Split-KV bei Kontext unter 8k ohne Nutzen |
+| 13 | T-MAC, BitNet-Kernel (i2_s, TL1/TL2) | **verwerfen** | T-MAC seit Juni 2025 ohne Inhaltscommit; BitNet nur ternäre Modelle, AVX2 ohne VNNI |
+| 14 | llamafile-Kernel, persistente Threadpools, Barrier-Synchronisation | **verwerfen** | In llama.cpp gemergt (2024) |
+| 15 | PolyQ (Bit-Zuteilung je Kanal), Vec-LUT, RegLUT | **beobachten** | Nur Veröffentlichung; Code und Lizenz unbelegt |
+| 16 | Embedding-Router (semantic-router) | **zurückgestellt** | Das Problem „fremde Daten gegen eigene“ liegt in der Namensangabe, nicht im Wortschatz (eigener Befund) |
+| 17 | FunctionGemma 270M als Router | **zurückgestellt** | Deutsch-Genauigkeit unbelegt; Feinabstimmung blockiert (Trainingszugang); Gemma-Bedingungen bei Weitergabe |
+| 18 | Maple Preview, Arch-Router als Fertigprodukt | **verwerfen** | Reasoning-Modell ohne CPU-Beleg; Arch-Router ohne CPU-Zahl und Sprachangabe |
+| 19 | LocalScore (Datenbank, Einreichung) | **anpassen** | Wochen-Dump nutzbar als Referenz; Einreichen nur mit dem Fremdclient und Modellen Llama-3.x/Qwen, daher kein Ersatz |
+
+## 2. Eigene Messungen, die die Entscheidungen tragen (alle GitHub-VMs, 2 echte Kerne bei x86; Orientierung, keine Zielhardware)
+
+| Befund | Zahl | Status | Lauf |
+|---|---|---|---|
+| Kernel-Ebene: einfache Leseschleife erreicht je Thread 19 GB/s, mit 2 Threads 37, mit 4 Threads 42 GB/s | 24 / 47 / 54 tok/s für 0,778 GB | LOKAL REPRODUZIERT | 48497234482 (Xeon 6975P-C) |
+| Enge, selbst geschriebene AVX-512-VNNI-Kernel (exakt, gegen skalare Referenz geprüft) halten 93 bis 97 % dieser Grenze bei int2, int4 und int8 | gemischtes Modell (384/352/41 MB): 21,7 / 42,0 / 50,8 tok/s nur für die Matrix-Vektor-Arbeit | LOKAL REPRODUZIERT | 48497234482 |
+| Dieselben Kernel mit AVX2 (ohne VNNI): int2 nur 3,5 GB/s je Thread (Entpacken begrenzt) | gemischtes Modell: 6,5 / 12,9 / 25,8 tok/s | LOKAL REPRODUZIERT | 48497234482 |
+| Laufzeit LiteRT-LM auf derselben CPU-Sorte | 14,0 / 24,4 / 28,2 tok/s (1 / 2 / 4 Threads), also 51 bis 57 % der Leseschleife | LOKAL REPRODUZIERT | 48494868326, 48495972698 |
+| LiteRT-LM Befehle je Token | rund 340 Mio, unabhängig von der Threadzahl; IPC 1,14 bei 1 Thread, 0,69 bei 4 Threads; rund 400 Kontextwechsel je Token bei 4 Threads | LOKAL REPRODUZIERT | 48495972698 |
+| Heiße Bereiche der Bibliothek (ohne Symbole): zwei Kernelfamilien (AVX2 mit GFNI, AVX-512-VNNI mit GFNI) je etwa 25 % der Zyklen, ein Warte-/Sperrbereich etwa 9 % | | LOKAL REPRODUZIERT; Zuordnung zu int2/int4 HYPOTHESE | 48495972698 |
+| llama.cpp mit der eigenen Datei: 27 tok/s × 1,41 GB = 38 GB/s, an der Leseschleife dieser VM-Klasse | | GERECHNET aus Lauf 48488209527 und 48497234482 | |
+| Klonen einer Vorlagen-Unterhaltung: erstes Wort 5,0 s → 0,07 s (1849 Tokens), 2,29 s → 0,07 s (771 Tokens); Antwort bitgleich zur frischen Unterhaltung; kein Leck in vier Sonden, Abbruch, Parallelität, Fehlerpfad; Speicher +89 MB nach 40 Klonen (offen) | | LOKAL REPRODUZIERT | 48496251971, 48496946194 |
+| Ein-Engine mit Klon: Qualität unverändert (clean 30/30, human 53/57, dach 9/10, lab 160/160, 0 kritisch), Nachschlagen p50 7,36 → 2,16 s, Schreiben erstes Wort 4,55 → 1,93 s; Prefill-Anteil 88 → 85 % | | LOKAL REPRODUZIERT | 48489491724, 48496964840 |
+| `enable_ynnpack=True` im Paket 0.20.1: Fehler „accelerator is not registered or linked“ | | LOKAL REPRODUZIERT | 48496946194 |
+
+## 3. Einzeleinträge
+
+### 3.1 Externe E2B-AVX2-Engine (`dayaswaroopchavali/gemma4-e2b-laptop-cpu`, Commit `cbb49efe`, 01.11.2026)
+- Lizenz Code MIT; Gewichte Gemma-Bedingungen (README) bzw. Apache-2.0 (HF-Angabe), widersprüchlich. Nur Gemma 4 E2B, x86 mit AVX2; ARM, AVX-512 und VNNI „untested“. Alles in einer 131-KB-Datei fest verdrahtet.
+- **Behauptung:** 36,6 tok/s im Mittel (Ollama 23,6, vLLM 14,8) auf Ryzen 7 7730U, Mittel aus nur 2 Läufen, private Prompts, ein Gerät, Gerät driftet etwa 10 %. Keine unabhängige Bestätigung; keine Aufschlüsselung je Technik. Eigener Lauf: 0,36 bis 0,41 tok/s (Seitencache-Hypothese, 48488209527), also nicht reproduziert.
+- **Kopf-Screening** (README „certified head screen“): int4-Kopie des Ausgabekopfs (226 MB statt 554 MB bf16) liefert Kandidaten; Radius je Zeile = ‖w − ŵ‖₂·‖h‖₂ (Cauchy-Schwarz); Überlebende werden exakt neu bewertet; Rückfall auf den vollen Kopf bei Überlauf. BELEGT IM CODE (Subagent): Schranke mathematisch richtig für reelle Arithmetik; die Rundungsreserve (1e-4·‖w‖) ist eine Heuristik ohne Beweis; der Lean-Beweis betrifft ein abstraktes Modell, nicht den C++-Code. **Gilt nur für Greedy**; mit Temperatur über null nicht anwendbar; für Grammatik-Einschränkung nicht implementiert (bei kleiner erlaubter Menge wäre das direkte Lesen der erlaubten Zeilen einfacher). Zahl der Überlebenden je Token unveröffentlicht; ein 3-Bit-Screen ließ 99,6 % durch.
+- **Entscheidung: verwerfen für unseren Pfad.** Begründung (GERECHNET, Hypothese): Der Gewinn der Technik entsteht gegenüber einem bf16-Kopf. Unsere Pfade lesen den Kopf schon in 4 Bit oder weniger; ein 4-Bit-Screen spart dann keine Bytes. LiteRT-LM ist geschlossen (kein Zugriff auf den Kopf). Unser Routing und die Extraktion laufen ohnehin unter Grammatik mit kleiner erlaubter Menge. Wieder aufnehmen, wenn eine Messung zeigt, dass der Kopf in unserem Pfad mehr als 15 % der Bytes je Token liest und Greedy Pflicht ist.
+- AVX2-int4-Kernel (`w4g32_avx2.h`, `w4a8_avx2.h`): `maddubs`/`madd`, das übliche Muster Q4 mal Q8; in llama.cpp vorhanden → **verwerfen**. int8-Decode: in llama.cpp Standard. Split-KV: ohne Beweis, bei Kontext unter 8k kein Nutzen → **verwerfen**. Mehrfach-Präfix-Cache: in llama.cpp (`--slots`) und LiteRT (Klon) vorhanden → **erledigt über 3.2**.
+- MTP plus n-gram: Wenn ein n-Gramm trifft, wird der MTP-Entwurf übersprungen; Treffer des Drafters (Top-1) 59,8 %; Annahmerate im Betrieb UNBELEGT. → siehe Zeile 5 der Übersicht.
+
+### 3.2 LiteRT-LM (`google-ai-edge/LiteRT-LM`, Paket 0.20.1 vom 03.12.2026, Apache-2.0)
+- Modellkarte (BEHAUPTUNG, 1024 Prefill / 256 Decode, 4 Threads): Linux-ARM 35,0, Intel Lunar Lake 29,8, Raspberry Pi 5 7,6, Handy-CPU 46,9 tok/s. Keine Linux-x86-Zeile. Unsere 28 tok/s auf 2 echten Kernen liegen im Rahmen.
+- MTP-Drafter (UNABHÄNGIG BESTÄTIGT per Google-Blog): 4 Schichten, Hidden 256, teilt den KV-Cache des Zielmodells, 170 MB bf16; Zahlen nur auf Metal-GPU (1,7 bis 1,9×) und Handy-CPU (Zusammenfassen 47,5 gegen 40,7). Offene Fehler: Issue 4475 (CPU, int8-KV: Verifikation und Einzeldecode weichen ab, Greedy kippt), 4290 (Maske am Kontextende).
+- Prompt-Lookup in LiteRT-LM: UNBELEGT (nichts gefunden). Thread-Pool und int2/int4-Kernel: UNBELEGT (Suche teilweise mit HTTP 403 gescheitert).
+- Klon und Präfix: Issue 2352 (Session-Klon in Python, offen), 4933 (CPU: jeder Konversationswechsel kopiert den KV-Zustand tief; Patch liegt vor, offen), 3606 (Präfix-Cache im Server, offen). Eigene Messung: Klon funktioniert und ist isoliert (Abschnitt 2).
+- YNNPACK: PR 4925 (04.12.2026, Commit `e887faef`) schaltet es für Linux im Bazel-Bau ein; PRs 4842/4882 stellen Auto für Gemma ab, also braucht Gemma 4 ausdrücklich `enable_ynnpack=true`. Das Paket 0.20.1 liegt vor diesem Stand. **Korrektur an der Recherche:** Sie nannte für v0.20.2 ein `linux_x86_64`-Programm; die Anlagen der Veröffentlichung (selbst per API gelesen) sind nur `litert_lm_macos_arm64.tar.gz` und `litert_lm_main.android_x86_64`. Ein fertiges x86-Linux-Paket mit YNNPACK ist damit nicht belegt. Quellbau mit Bazel wäre mehrstündig und ungewiss → **zurückstellen**, bei jedem neuen Paket mit dem vorhandenen Befehl prüfen.
+- Kleines `max_num_tokens`: Issue 2568 (i5-1035G1, E4B: 6,28 → 1,40 tok/s bei Kontext 2048 → 65536, Ursache angelegte KV-Größe laut Community). Kostenlos messbar → **übernehmen nach Messung**.
+
+### 3.3 OpenVINO GenAI (`openvinotoolkit/openvino.genai`, Version 2026.5.1.0 vom 09.12.2026, Apache-2.0)
+- Gemma 4 E2B/E4B auf CPU (Issue 3653 per PR 3644 geschlossen); MTP-Spekulation seit 2026.4.0, Präfix-Cache für MTP seit 2026.5.0, AVX2 als Minimum (BELEGT, Primärseite). Fertiges Modell `OpenVINO/gemma-4-E2B-it-int4-ov` (Apache-2.0, INT4 asymmetrisch, Gruppe 128; Dateien rund 4,4 GB, davon Per-Layer-Embeddings 2,35 GB, Sprachmodell 1,38 GB). INT2: nicht belegt.
+- Prompt-Lookup: `LLMPipeline(dir, "CPU", prompt_lookup=True)`, nicht mit Beam-Suche kombinierbar; mit Gemma 4 UNBELEGT. Strukturierte Ausgabe (xgrammar) auf CPU mit Gemma 4 nicht verifiziert.
+- Veröffentlichte CPU-Zahlen für Gemma 4: keine gefunden. Randwerte (nicht Gemma, Einzelquellen): Core Ultra 9 285K 17,6 gegen 14,1 tok/s für llama.cpp.
+- Vergleichslauf: Abschnitt 1, Zeile 6. Entscheidungsregel: Decode mindestens 1,2× LiteRT-LM bei gleichen Threads, sonst dokumentieren und schließen.
+
+### 3.4 llama.cpp (Stand b13132, 09.12.2026, MIT; unser gepinnter Commit `8387d233`)
+- MTP: PR 22673 (gemergt 16.05.), 23398 „Gemma4 MTP“ (07.06., `--spec-type draft-mtp`; BEHAUPTUNG: dicht etwa 2×, nur GPU- und DGX-Zahlen), 24282 „gemma-4 E2B/E4B assistants“ (08.06.; Handy 1 bis 2 tok/s Gewinn bei Annahme 0,48, Jetson 19,7 → 27,7). Keine x86-CPU-Zahl. Offene Fehler 31482, 30698; 33126 geschlossen (Annahme halbiert). Der MTP-Drafter wird per `masked_embedding` mit geordnetem Kopf geliefert; PR 24282 filtert diese Tensoren beim Umwandeln heraus.
+- n-gram: `ngram-simple`, `ngram-map-k`, `ngram-map-k4v`, `ngram-mod`, `ngram-cache` (PRs 5479, 6828, 6848), `--spec-default` schaltet `ngram-mod` ein; Annahmebeispiele (0,70), keine Geschwindigkeitszahl. Adaptive Suffix-Entwürfe: offene PRs 33352, 33856.
+- Kernel: Repack für Q4_0 (4×4, 4×8, 8×8), Q4_K, Q5_K, Q6_K, Q2_K (8×8), IQ4_NL, MXFP4 sichtbar; x86-LUT mit AVX2/AVX-512, `dpbusd` (VNNI und AVX-VNNI). Q2_K-Repack und AMX auf x86: UNBELEGT. GFNI-Entpacker: in keiner Quelle gefunden → wäre Eigenentwicklung (nur nach Profilbeleg).
+- Threads: persistente Pools (PR 8672) und Barrier (7993) gemergt; Futex-Spin ist damit kein Hebel in llama.cpp. Für LiteRT-LM bleibt unser Befund (rund 9 % in einem Warte-/Sperrbereich, 400 Kontextwechsel je Token) ohne Zugriff auf den Quelltext der Bibliothek offen.
+- Gemma-4-Per-Layer-Embedding: zeilenweises Lesen mit Vorabruf (`src/models/gemma4.cpp`) – bandbreitenfreundlich, bestätigt unsere Rechnung.
+
+### 3.5 Low-Bit-Forschung
+- **T-MAC** (MIT): letzter Inhaltscommit `7042f8f7` (03.06.2025). Deckt W4A16, W2A16, W1.58A8; Gemma nicht erwähnt. 48 tok/s mit BitNet 3B auf vier Kernen eines Snapdragon-Laptops (BEHAUPTUNG; Vergleichsstand b2794, alt). README warnt vor ausbleibendem Gewinn auf älteren x86-Systemen mit wenig Bandbreite. llama.cpp-PRs 10181 und 13206 offen. → **verwerfen als Direktübernahme.** Unsere eigene Kernel-Messung zeigt zudem: Auf VNNI-Hardware ist der Entpackaufwand nicht der Engpass (Abschnitt 2); LUT-Kernel sind dort nicht nötig.
+- **BitNet** (MIT, Commit `0b341e58`, 27.07.2026): ternäre Modelle; x86 nur AVX2 (`maddubs`), kein VNNI/GFNI. Eigene Messung: 21,5 tok/s mit 1,1 GB (Lauf 48402050005). → **verwerfen für Gemma.**
+- **PolyQ** (arXiv 2607.14618, ICCAD 2026): Bit-Zuteilung je Kanal aus {2,3,4,8,16}; behauptet bis 70,8 % weniger Umordnungsverkehr. Code/Lizenz UNBELEGT → **beobachten**.
+- Vec-LUT (2512.06443, Prefill), RegLUT (2612.08817, Prefill): nur Prefill → für unser Decode-Ziel **verwerfen**. FR-Spec, VocabTrim, NanoSpec: nur für den Kopf des Entwurfsmodells → **anpassen erst nach MTP-Messung**.
+- Hybrid Spark (2611.05611, Entwurfsmodell plus n-gram, GPU-Serving, 1,10 bis 1,62×): für CPU nicht untersucht → Hypothese, wird mit Zeile 5 gemessen.
+
+### 3.6 Weitere externe Repositories
+- `iprajax/gemma4-mtp` (MIT): Messsammlung ohne Motorcode. Metal-GPU: E4B 44,6 → 82,8 tok/s, E2B 84,2 → 144,3 (je Zelle ein Lauf, „kein statistischer Versuch“). CPU nicht gemessen. Ausgaben bei Temperatur 0 oft abweichend. → nur als Beleg für die Drafter-Architektur.
+- `ljupco/cpu-only-inference-models` (HF, MIT): keine Gewichte, ein Gerät (i5-8350U); Gemma kommt nicht vor; Randbefund: auf alter Hardware sind 4 Threads schneller als 8. → **verwerfen** (nicht übertragbar).
+- `YuvrajSinghBhadoria2/llm-cpu-inference-optimization`: keine Lizenzdatei; Qwen 0,5 bis 3B; Ergebnis: Threads gleich physische Kerne, Entwurfsmodell-Spekulation auf CPU ohne verlässlichen Gewinn; Zahlen schwanken zwischen Sitzungen bis 2×. → bestätigt unsere Beobachtung (2 Kerne, Spekulation bringt nichts bei freier Erzeugung), sonst nichts übernehmbar.
+- `mozilla-ai/llamafile` (Apache-2.0, v0.10.8): Wrapper um llama.cpp; Kernel-Beiträge dort aufgegangen → **verwerfen**.
+- `cjpais/LocalScore` (Apache-2.0): Messungen mit Llama-3.2-1B, Llama-3.1-8B, Qwen2.5-14B (Q4_K_M); kein öffentlicher Abfragedienst, aber wöchentlicher SQLite-Dump; Einreichen nur mit dem Fremdclient. → als Referenz für Büro-CPUs nutzbar, eine Einreichung wäre eine externe Veröffentlichung und braucht Ihre Freigabe.
+
+### 3.7 Routing
+- **Home Assistant Assist** (hassil Apache-2.0, Intent-Daten CC-BY-4.0): lokale Satzvorlagen zuerst, nur Unverstandenes geht an das Sprachmodell; Vorlagen mit Alternativen, Optionalem, Listen, Zahlbereichen; jede Vorlage braucht einen Testsatz; 42 deutsche Intent-Ordner. Eine Einzelmessung (Blog, niedrige Verlässlichkeit): 85 % lokal behandelt. Bei sehr vielen Permutationen wurde der Regex-Vorfilter langsam (bis 53 s auf schwacher Hardware). → **anpassen:** das Muster (Vorlage, Slot, Testsatz, Skip-Wörter, Fallback an das Modell) für unsere deterministische Vorstufe `T.fast_route`; die Intent-Daten selbst sind Smart-Home-Wortschatz, nicht übernehmen.
+- **FunctionGemma 270M** (Gemma-Bedingungen, gesperrt): 58 → 85 % auf der Google-Aufgabe Mobile Actions (englisch, Hersteller); 125,9 tok/s Decode auf Handy-CPU (BEHAUPTUNG). Deutsch UNBELEGT. → **zurückgestellt**.
+- **Arch-Router-1.5B**: 93,17 % Routing, 51 ms auf GPU; keine CPU-Zahl, Sprache nicht genannt, eigene Lizenz → **verwerfen als Fertigprodukt**, Methode (Routen als Text beschreiben) bekannt.
+- **semantic-router** (MIT): Einbettungen plus Schwelle, keine Zahlen auf der Projektseite. Eigener Befund: Das n-Gramm-Modell scheitert an der Namensangabe, nicht am Wortschatz (Zusatz in `BOTTLENECK_ANALYSIS.md`); Einbettungen lösen das nicht → **zurückgestellt**.
+- **Maple Preview** (vermutlich DeepGrove, MIT): ternäres MoE-Reasoning-Modell, 20,2 B gesamt / 1,49 B aktiv; veröffentlichte Gewichte als bf16 ohne gepackte Kernel (Fremdquelle) → **verwerfen** (falls etwas anderes gemeint ist, bitte nennen).
+
+### 3.8 Community-Messdaten für Büro-CPUs (Fremdquellen, Einzelautoren, mittlere bis niedrige Verlässlichkeit)
+
+| CPU | Modell / Quant | Threads | Decode tok/s | Prefill tok/s | Quelle |
+|---|---|---|---|---|---|
+| Ryzen 5 7530U (6 Kerne) | Gemma 4 E2B Q4_0, llama-bench | 6 / 12 | 25,7 / 21,4 | 113 / 118 | dev.to (GDE), 5 Wiederholungen |
+| Core i5-1335U | Gemma 4 E2B Q4_0, llama-bench | 4 / 6 / 12 | 22,1 / 24,6 / 26,0 | 77 / 78 / 98 | dev.to (GDE), 3 Wiederholungen |
+| Athlon 3000G (2 Kerne) | Gemma 4 E2B QAT Q4_K_XL | 3 | etwa 6,6 | – | dev.to, nur erkundend |
+| i7-13700K, Core Ultra 9 285HX u. a. | Llama 3.2 1B Q4_K_M | – | 26 bis 68 | 122 bis 341 | localscore.ai (Tests 4327, 4513, 4477 u. a.) |
+
+Ableitung (GERECHNET): E2B-Q4 läuft auf Büro-CPUs mit etwa 20 bis 26 tok/s; der Prefill von 77 bis 118 tok/s ist die Zeit, die man spürt (1000 Token Anweisung kosten 9 bis 13 s ohne Präfix-Wiederverwendung). Das stützt die Richtung der Punkte 1 und 2 der Übersicht. Für Intel Core der 12. bis 14. Generation und Ryzen 7000 mit 2- bis 5-B-Modellen fand die Recherche keine belastbare Quelle; die Zielhardware bleibt unvermessen.
+
+## 4. Was daraus folgt (rational, nach Wert je Aufwand)
+
+1. **Spürbare Wartezeit zuerst:** Präfix-Wiederverwendung plus feste Systemnachricht (Zeilen 1 und 2) wirkt auf Nachschlagen, Rückfrage und erstes Wort beim Schreiben, ist gemessen isoliert und braucht keinen neuen Fremdcode. Vorstufe aus Satzvorlagen (Zeile 10) nimmt Anfragen ganz am Modell vorbei.
+2. **Decode-Tokens je Sekunde:** Die Lücke zwischen Laufzeit und enger Kernelschleife beträgt auf dieser CPU-Sorte etwa 1,7× bei 2 Threads (24,4 gegen 42; die Kernelzahl betrifft nur die Matrix-Vektor-Arbeit, also eine obere Schranke). Wege: ein kleinerer Container in einer Laufzeit, deren Kernel an der Speichergrenze liegen (Zeile 7, llama.cpp), oder die Gegenmessung mit OpenVINO (Zeile 6). Beides läuft; die Entscheidung folgt den Zahlen, nicht der Erwartung.
+3. **Nur mit AVX2:** Ohne VNNI begrenzt das Entpacken von int2 (3,5 GB/s je Thread). Für Büro-PCs ohne AVX-512 ist die Frage, ob ein int2-Anteil lohnt, getrennt zu messen (AVX-VNNI mit 256 Bit bei Intel ab der 12. Generation fehlt in unserem Kernel noch und wird ergänzt).
+4. **50 tok/s bleibt Ziel:** Die Leseschleife dieser VM-Klasse erlaubt für 0,778 GB je Token höchstens etwa 47 tok/s bei 2 Threads. Das Ziel ist auf dieser Klasse nur mit weniger Bytes je Token oder mehr Bandbreite erreichbar; auf Büro-Hardware mit schnellerem Speicher fehlt die Messung (Blocker: keine eigene Hardware).
+
+## 5. Offene Fragen an Maintainer (vorbereitet, nicht gesendet; jede Veröffentlichung braucht Ihre Freigabe)
+
+- LiteRT-LM: Ist YNNPACK im nächsten x86-Linux-Paket (PyPI) enthalten, und gibt es eine empfohlene Einstellung für Gemma 4 auf x86 (2 bis 4 Kerne)? Sind Verlauf und Zeitpunkt von Issue 4933 (tiefe Kopie beim Konversationswechsel auf der CPU) bekannt?
+- llama.cpp: Messdaten für `draft-mtp` mit Gemma 4 E2B auf x86-CPU (Annahmerate je Aufgabenart) – es gibt bisher nur Handy- und Jetson-Zahlen in PR 24282.
+- Alle Fragen enthalten nur öffentliche, technische Angaben (Modell, CPU-Klasse, Paketversion); nichts aus unseren Anwendungen.

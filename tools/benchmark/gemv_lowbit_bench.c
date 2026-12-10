@@ -75,6 +75,27 @@ __attribute__((target("avx512f,avx512bw,avx512vnni"))) static int32_t row_vnni(c
     }
     return _mm512_reduce_add_epi32(_mm512_add_epi32(acc0, acc1));
 }
+#if defined(__GNUC__) && __GNUC__ >= 12 && !defined(NO_AVXVNNI)
+// ---------------------------------------------------------------- AVX-VNNI (VEX-coded vpdpbusd on 256-bit registers: Intel from the 12th generation without AVX-512, Zen 5)
+#define HAVE_AVXVNNI 1
+__attribute__((target("avx2,avxvnni"))) static int32_t row_avxvnni(const uint8_t *w, const int8_t *x, int bits) {
+    int per = 8 / bits;
+    __m256i m = _mm256_set1_epi8((char)((1 << bits) - 1)), acc0 = _mm256_setzero_si256(), acc1 = _mm256_setzero_si256();
+    for (int blk = 0; blk < K / (64 * per); blk++)
+        for (int half = 0; half < 2; half++) {
+            __m256i b = _mm256_loadu_si256((const __m256i *)(w + blk * 64 + half * 32));
+            for (int s = 0; s < per; s++) {
+                __m256i code = _mm256_and_si256(s ? _mm256_srli_epi16(b, s * bits) : b, m);
+                __m256i a = _mm256_loadu_si256((const __m256i *)(x + blk * 64 * per + s * 64 + half * 32));
+                if (s & 1) acc1 = _mm256_dpbusd_avx_epi32(acc1, code, a); else acc0 = _mm256_dpbusd_avx_epi32(acc0, code, a);
+            }
+        }
+    __m256i t = _mm256_add_epi32(acc0, acc1);
+    __m128i h = _mm_add_epi32(_mm256_castsi256_si128(t), _mm256_extracti128_si256(t, 1));
+    h = _mm_add_epi32(h, _mm_shuffle_epi32(h, 0x4E)); h = _mm_add_epi32(h, _mm_shuffle_epi32(h, 0xB1));
+    return _mm_cvtsi128_si32(h);
+}
+#endif
 #elif defined(__aarch64__)
 // ---------------------------------------------------------------- NEON sdot (signed codes 0..max fit in int8)
 static int32_t row_neon(const uint8_t *w, const int8_t *x, int bits) {
@@ -151,11 +172,14 @@ int main(int argc, char **argv) {
     int threads = argc > 2 ? atoi(argv[2]) : 1, repeat = argc > 3 ? atoi(argv[3]) : 4;
     int8_t *x = aligned_alloc(64, K * 2);
     for (int i = 0; i < K * 2; i++) x[i] = (int8_t)((int)(rnd8() % 255) - 127);
-    struct { const char *name; int bits; row_fn fn; int needs; } vars[8]; int nv = 0;
+    struct { const char *name; int bits; row_fn fn; int needs; } vars[12]; int nv = 0;
 #if defined(__x86_64__)
     __builtin_cpu_init();
     if (__builtin_cpu_supports("avx2")) for (int b = 2; b <= 8; b *= 2) { if (b == 4 || b == 2 || b == 8) vars[nv++] = (typeof(vars[0])){b == 2 ? "int2_avx2" : b == 4 ? "int4_avx2" : "int8_avx2", b, row_avx2, 0}; }
     if (__builtin_cpu_supports("avx512vnni") && __builtin_cpu_supports("avx512bw")) for (int b = 2; b <= 8; b *= 2) { vars[nv++] = (typeof(vars[0])){b == 2 ? "int2_vnni" : b == 4 ? "int4_vnni" : "int8_vnni", b, row_vnni, 0}; }
+#if defined(HAVE_AVXVNNI)
+    if (__builtin_cpu_supports("avxvnni")) for (int b = 2; b <= 8; b *= 2) { vars[nv++] = (typeof(vars[0])){b == 2 ? "int2_avxvnni" : b == 4 ? "int4_avxvnni" : "int8_avxvnni", b, row_avxvnni, 0}; }
+#endif
 #elif defined(__aarch64__)
     for (int b = 2; b <= 8; b *= 2) vars[nv++] = (typeof(vars[0])){b == 2 ? "int2_sdot" : b == 4 ? "int4_sdot" : "int8_sdot", b, row_neon, 0};
 #endif
