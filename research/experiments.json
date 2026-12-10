@@ -45,10 +45,10 @@
   },
   "provider": "github-actions",
   "hardware": "EPYC 9V45",
-  "quality": "clean 30/30, human 54/57, dach 9/10, lab 159/160",
+  "quality": "mit Motorkorrektur (Lauf 48519178598): clean 30/30, human 55/57 (H06-001, H09-000), dach 10/10, dach_v 20/20, lab 159/160 (L02-000: Sammelantwort aus Rückfragen meldete answered, Statuskorrektur danach gepusht; Bestätigungslauf 48523698819)",
   "performance": "erstes Wort 0,07 s statt 5,1 s; Nachschlagen p50 1,61 s",
   "decision": "nur experimentell",
-  "reason": "lab L02-000 kippt: Aufwärmantwort none lenkt die Routenwahl; Isolation und Geschwister-Konsistenz bestanden",
+  "reason": "Qualitätstor noch nicht erreicht (human 55/57, lab 159/160)",
   "priority": 1,
   "depends_on": [],
   "model_hash": "litertlm:2e12bfd8"
@@ -120,7 +120,7 @@
  {
   "id": "E-008",
   "hypothesis": "Qualität bei max_num_tokens 2048",
-  "status": "RUNNING",
+  "status": "COMPLETED",
   "run_id": "48518045338",
   "workflow": "litert-onengine.yml",
   "params": {
@@ -133,7 +133,10 @@
   "depends_on": [
    "E-007"
   ],
-  "model_hash": "litertlm:2e12bfd8"
+  "model_hash": "litertlm:2e12bfd8",
+  "quality": "clean 30/30, human 53/57, dach 9/10, lab 160/160: gleiche Fehlerfälle wie die frische Basis",
+  "decision": "DEFERRED für Produktion",
+  "reason": "der Produktkontext der Profile (Edge 4096, Professional 8192) ist größer als 2048; der Gewinn (+10 % Decode bei 2 Threads) entsteht nur unterhalb des geforderten Kontexts"
  },
  {
   "id": "E-009",
@@ -192,7 +195,7 @@
  {
   "id": "E-012",
   "hypothesis": "Ein-Engine-Qualität auf ARM64 (Neoverse)",
-  "status": "RUNNING",
+  "status": "COMPLETED",
   "run_id": "48515843889",
   "workflow": "litert-onengine.yml",
   "params": {
@@ -204,7 +207,11 @@
   "hardware": "Neoverse",
   "priority": 3,
   "depends_on": [],
-  "model_hash": "litertlm:2e12bfd8"
+  "model_hash": "litertlm:2e12bfd8",
+  "quality": "clean 30/30, human 55/57, dach 9/10 (D02-001 Datum 13.02.2027 abgelehnt), lab 160/160, Isolation bestanden; Neoverse N2, Klon an",
+  "note": "ARM-Zahlen der Plattformmatrix: Decode 8,8 / 15,6 / 25,1 tok/s bei 1 / 2 / 4 Threads; erstes Wort frisch 7,3 s, aufgewärmter Klon 0,52 s; der ARM-Build enthält den YNNPACK-Beschleuniger",
+  "decision": "Befund",
+  "reason": "Qualität auf ARM vergleichbar zur x86-Basis; D02-001 zu untersuchen"
  },
  {
   "id": "E-013",
@@ -321,7 +328,7 @@
  {
   "id": "E-021",
   "hypothesis": "DACH-Variantensuite dach_v auf LiteRT-LM (frische Unterhaltung)",
-  "status": "RUNNING",
+  "status": "COMPLETED",
   "run_id": "48517574461",
   "workflow": "litert-onengine.yml",
   "params": {
@@ -332,13 +339,14 @@
   "hardware": "x86 Cloud",
   "priority": 1,
   "depends_on": [],
-  "model_hash": "litertlm:2e12bfd8"
+  "model_hash": "litertlm:2e12bfd8",
+  "quality": "17/20 vor der Motorkorrektur"
  },
  {
   "id": "E-022",
   "hypothesis": "DACH-Variantensuite dach_v mit Klon",
-  "status": "RUNNING",
-  "run_id": "48517586568",
+  "status": "COMPLETED",
+  "run_id": "48519178598",
   "workflow": "litert-onengine.yml",
   "params": {
    "suites": "dach_v",
@@ -349,7 +357,8 @@
   "hardware": "x86 Cloud",
   "priority": 2,
   "depends_on": [],
-  "model_hash": "litertlm:2e12bfd8"
+  "model_hash": "litertlm:2e12bfd8",
+  "quality": "mit Motorkorrektur: dach_v 20/20, dach 10/10, human 55/57, clean 30/30, lab 159/160"
  },
  {
   "id": "E-023",
@@ -389,7 +398,7 @@
  {
   "id": "E-026",
   "hypothesis": "llama.cpp draft-mtp und ngram-mod auf x86 mit Gemma 4 E2B",
-  "status": "RUNNING",
+  "status": "REJECTED",
   "workflow": "spec-ab.yml",
   "params": {
    "variants": "base,mtp2,ngram-mod",
@@ -400,7 +409,10 @@
   "note": "Profil Edge E2B (Standard); der E4B-Lauf 48360430548 zeigt mtp2 −8,5 % (Annahme 0,74), mtp4 −9,5 %, ngram-mod −18,7 % auf Schreibaufgaben mit 4 Threads",
   "priority": 3,
   "depends_on": [],
-  "run_id": "48518428360"
+  "run_id": "48518428360",
+  "performance": "E2B, 4 Threads, llama.cpp, eigene Datei: mtp2 −24,0 % (Annahme 0,53, Antworten nur zu 75 % gleich), ngram-mod −17,1 % (Annahme 0,28, 87,5 % gleich) gegen 16,91 tok/s",
+  "decision": "REJECTED",
+  "reason": "kein Gewinn auf 2 echten Kernen und Antworten ändern sich"
  },
  {
   "id": "E-027",
@@ -535,5 +547,28 @@
   "priority": 2,
   "depends_on": [],
   "provider": "intern"
+ },
+ {
+  "id": "E-037",
+  "hypothesis": "Klon-Vollsuite mit Statuskorrektur (Sammelantwort) und Ausnahmevertrag bestätigt lab 160/160 und human 57/57",
+  "status": "RUNNING",
+  "requirements": [
+   "RQ-AI-01",
+   "RQ-AI-02"
+  ],
+  "priority": 1,
+  "depends_on": [
+   "E-003"
+  ],
+  "provider": "github-actions",
+  "workflow": "litert-onengine.yml",
+  "params": {
+   "suites": "clean,human,dach,dach_v,lab",
+   "prefix_clone": "yes",
+   "trials": "1",
+   "stand": "nach d3f244f"
+  },
+  "run_id": "48523698819",
+  "model_hash": "litertlm:2e12bfd8"
  }
 ]
