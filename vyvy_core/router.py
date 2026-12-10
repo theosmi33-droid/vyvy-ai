@@ -107,6 +107,14 @@ ROUTE_PROMPT_TUNED = ("Wähle für die Büroanfrage genau ein Werkzeug und antwo
                       "pdf_find, doc_compare, sheet_sum, project_gaps, task_from_note, none, decline.")  # for a small model that was fine-tuned on exactly this line (tools/router_train); the long instruction text is learned, not read
 
 
+def compact_messages(utterance: str, listing: str, earlier: str = "", static_system: bool = False) -> list[dict]:
+    """The messages of the compact route call. static_system: the system message is ONLY the fixed instruction (the same bytes for every person and every turn, so an engine can keep it as a prefix); the person's
+    catalog, what was asked before and the request move into the user message. Without it (default) the catalog and the earlier request are part of the system message, as the suites were qualified."""
+    if static_system:
+        return [{"role": "system", "content": ROUTE_PROMPT_COMPACT}, {"role": "user", "content": "Verfügbar für diese Person:\n" + listing + earlier + "\n\nAnfrage der Person: " + utterance}]
+    return [{"role": "system", "content": ROUTE_PROMPT_COMPACT + "\nVerfügbar für diese Person:\n" + listing + earlier}, {"role": "user", "content": utterance}]
+
+
 def tuned_messages(utterance: str, catalog: dict, earlier: str = "") -> list[dict]:
     """The messages a fine-tuned router sees: short instruction, the person's catalog, what was asked before (as the line the router answered), the request. Training (tools/router_train) and the engine use this one function."""
     listing = "\n".join(f"{k}: " + "; ".join(f"{i} ({t})" for i, t in v.items()) for k, v in catalog.items() if v)
@@ -192,6 +200,7 @@ class Assistant:
         self.context = os.environ.get("VYVY_CTX") == "1" if context is None else context  # the router is told what the person asked before (measured against the engine's own follow-up rules before it becomes the default)
         self.enum_ids = os.environ.get("VYVY_ENUM") == "1" if enum_ids is None else enum_ids  # identifiers of the route can only be ones of the catalog (constrained decoding)
         self.compact = os.environ.get("VYVY_COMPACT_ROUTE") == "1" if compact_route is None else compact_route  # the route as one line `tool|argument` (grammar) instead of a JSON object: about a fifth of the generated tokens of every routing call
+        self.static_system = os.environ.get("VYVY_STATIC_SYSTEM") == "1"  # feature flag: the route call keeps the fixed instruction alone in the system message (prefix reuse of an engine); the catalog moves into the user message
         self.tuned_router = os.environ.get("VYVY_ROUTER_PROMPT") == "tuned"  # the separate router model was fine-tuned on tuned_messages(): it gets the short prompt (feature flag; only with a route_chat of its own)
         self.fast = os.environ.get("VYVY_FAST") != "0" if fast is None else fast  # certain requests need no model call (tools.fast_route; on by default since 09.12.2026: 0 wrong of 1267 cases in tools/fast_path_coverage.py); VYVY_FAST=0 switches it off (feature flag, rollback)
         self.parts = os.environ.get("VYVY_PARTS") == "1" if parts is None else parts  # the model names the further concerns of a request (measured against the regex split before it becomes the default)
@@ -237,7 +246,7 @@ class Assistant:
             return quick, 0
         listing = "\n".join(f"{k}: " + "; ".join(f"{i} ({t})" for i, t in v.items()) for k, v in catalog.items() if v)
         if self.compact and not self.parts:
-            msgs = tuned_messages(utterance, catalog, self._earlier_line()) if self.tuned_router and self.route_chat is not self.chat else [{"role": "system", "content": ROUTE_PROMPT_COMPACT + "\nVerfügbar für diese Person:\n" + listing + self._earlier()}, {"role": "user", "content": utterance}]
+            msgs = tuned_messages(utterance, catalog, self._earlier_line()) if self.tuned_router and self.route_chat is not self.chat else compact_messages(utterance, listing, self._earlier(), self.static_system)
             out = self._complete(msgs, grammar=compact_grammar(catalog), max_tokens=48, fast=True)
             return repair_compact(parse_compact(out.text, catalog) or {"tool": "none"}, utterance, catalog), out.completion_tokens or 0
         out = self._complete([{"role": "system", "content": ROUTE_PROMPT + (PARTS_LINE if self.parts else "") + "\nVerfügbar für diese Person:\n" + listing + self._earlier()}, {"role": "user", "content": utterance}], schema=(catalog_schema(catalog, self.parts) if self.enum_ids else ROUTE_SCHEMA_PARTS if self.parts else ROUTE_SCHEMA), max_tokens=160, fast=True)

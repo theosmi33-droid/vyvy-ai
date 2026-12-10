@@ -386,6 +386,17 @@ def test_the_litert_prefix_clone_keeps_the_user_text_out_of_the_template_and_evi
     assert LiteRtEngine("m", module=ns, cache_dir="/tmp/litert-test-cache").prefix_clone is False  # off unless asked for
 
 
+def test_static_system_keeps_the_instruction_identical_for_every_person_and_moves_the_catalog_to_the_user_message():
+    from vyvy_core import router as R
+
+    a = R.compact_messages("Termine heute?", "mails: m1 (x)", "\nVorher: a", static_system=True)
+    b = R.compact_messages("Was ist überfällig?", "tasks: t9 (y)", "", static_system=True)
+    assert a[0] == b[0] and a[0]["content"] == R.ROUTE_PROMPT_COMPACT  # the same bytes: a prefix an engine can keep
+    assert "m1 (x)" in a[1]["content"] and "Vorher: a" in a[1]["content"] and a[1]["content"].endswith("Termine heute?")
+    old = R.compact_messages("Termine heute?", "mails: m1 (x)", "")  # default: as qualified
+    assert old[1]["content"] == "Termine heute?" and "m1 (x)" in old[0]["content"]
+
+
 def test_gbnf_to_regex_matches_exactly_the_lines_the_compact_grammar_allows():
     import re
 
