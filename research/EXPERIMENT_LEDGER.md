@@ -1,27 +1,34 @@
-# Experimentbuch (Stand 10.12.2026)
+# Experimentbuch
 
-Status: DISCOVERED, HYPOTHESIS, BENCHMARKING, QUALITY_PENDING, QUALIFIED, ACCEPTED, REJECTED, DEFERRED, BLOCKED. Zahlen und Quellen stehen in `research/EXTERNAL_INTELLIGENCE.md` (Abschnitt 2 und 3) und `research/PERFORMANCE_MATRIX.md`; Entscheidungen mit Begründung in `research/DECISIONS.md`. Hier nur der Zustand je Experiment.
+Erzeugt aus `research/experiments.json` (`python tools/experiment_ledger.py render`); nicht von Hand ändern. Status: QUEUED, RUNNING, COMPLETED, QUALIFIED, REJECTED, BLOCKED, FAILED_INFRASTRUCTURE, DEFERRED. Zahlen, Quellen und Begründungen im Feld Ergebnis; Entscheidungen auch in `research/DECISIONS.md`.
 
-| Experiment | Status | Hypothese → Ergebnis (Kurz) | Lauf / Befehl |
-|---|---|---|---|
-| Ein-Engine LiteRT-LM (Routing, Extraktion, Schreiben in einem Prozess) | QUALITY_PENDING | Qualität human 53/57, dach 9/10, lab 160/160, clean 30/30, 0 kritisch; Tor human 57/57 und dach 10/10 verfehlt (H06, H09, H17, D04 sind Modellentscheidungen des Container-Modells) | 48489491724 |
-| Klon einer kalten Vorlage (B) | REJECTED | Anweisung blieb nicht im Zustand: 5,0 und 0,39 s im Wechsel | 48507296268 |
-| Klon einer aufgewärmten Vorlage (C) | **Qualitätstor verfehlt, nur experimentell** | Erstes Wort 0,07 s (Median) gegen 5,1 s bei 1926 Tokens. Isolation und Geschwister-Konsistenz (Muster des Upstream-Issues 2991) bestanden: bei 771, 1926 und 3004 Anweisungstokens je 12 Klone mit genau einer Antwort, 0 Codewort-Treffer, Abbruch, parallele Klone, Fehlerpfad ohne Befund, Speicher +53 MB nach 40 Klonen. **Qualität mit Korrektur (Schema-Aufrufe frisch, Fehlerrückfall): clean 30/30, human 54/57, dach 9/10, lab 159/160, 0 kritisch.** Der Fall L02-000 kippt gegenüber der frischen Unterhaltung (160/160): die Aufwärmantwort „none“ steht im Verlauf der Vorlage und lenkt die erste Routenwahl auf „none“ (fresh: mail_summary, dann Rückfrage; Klon: none, dann Text-Antwort ohne Rückfragestatus). Das ist ein ungewollter Eingriff in die Semantik. Latenz (EPYC 9V45): Nachschlagen p50 1,61 s, Schreiben erstes Wort 1,23 s (Budget erfüllt), Rückfrage p50 3,05 s | 48508400657, 48511941351, 48513035638 |
-| Nativer Präfix-Prefill beim Anlegen (D, `SetPrefillPrefaceOnInit`) | BLOCKED | Nur im C++-Header auf main; im Paket 0.20.1 gibt es keinen entsprechenden C-Aufruf (Symbolliste der Bibliothek geprüft), PyPI bietet keine neuere Fassung | `tools/benchmark/litert_native_probe.py` |
-| Direkter Session-Prefill mit Checkpoint (E) | DEFERRED | Aufrufe `litert_lm_session_save_checkpoint` und `rewind_*` sind in der Bibliothek, aber nicht in den Python-Bindungen; die Session kennt keine eingeschränkte Dekodierung, unser Routing braucht sie | – |
-| Neuere Upstream-Fassung mit Klon-Korrektur (F) | BLOCKED | Issue 2991 offen; Maintainer sieht die Ursache in der ctypes-Deklaration der älteren Fassung; PyPI-Stand 0.20.1; Geschwister-Konsistenz wird mit der Isolationsprobe geprüft | 48511941351 |
-| Feste Systemnachricht (Katalog in die Nutzernachricht) | REJECTED | human 51/57, lab 148/160, kein Prefill-Gewinn | 48501786504 |
-| Spekulation MTP in LiteRT-LM | QUALIFIED nur für Extraktion/Zusammenfassen | +28 bis +39 % Extraktion, −6 bis −14 % E-Mail-Antwort; auf Routing/Rückfrage nicht gemessen | `research/PERFORMANCE_MATRIX.md` |
-| llama.cpp `draft-mtp` und `ngram-mod` auf x86 (E2B) | DISCOVERED | Messfall offen, keine CPU-Zahl extern | – |
-| OpenVINO CPU | REJECTED (Geschwindigkeit) | 9,7 bis 9,9 tok/s gegen 25 bis 30; nur eine Einstellung geprüft; GPU/NPU nicht gemessen | 48502217858 |
-| llama.cpp Quantisierungsleiter (Q2_K, Q3_K_S, IQ4_XS) | REJECTED | langsamer als Q4_0 | 48501657165 |
-| llama.cpp-Profil mit eingefrorener Datei | ACCEPTED (Befund) | Kernel 80,7 % der Zyklen, an der Speichergrenze auf Zen 5 | 48507063658 |
-| Eigener Kernel int2/int4 | DEFERRED | Voraussetzungen aus der Direktive nicht erfüllt (Lücke nur auf Xeon-VM, keine Zielhardware) | 48497234482, 48502108885 |
-| Kopf-Screening der externen E2B-Engine | REJECTED | Greedy-only, bei 4-Bit-Kopf kein Bytegewinn | Abschnitt 3.1 der externen Erkenntnisse |
-| T-MAC, BitNet-Kernel, llamafile, Threadpools | REJECTED | siehe externe Erkenntnisse | – |
-| YNNPACK in LiteRT-LM | BLOCKED | im Paket 0.20.1 nicht eingebunden; Bazel-Schalter seit PR 4925 | 48496946194 |
-| CPU-Klassifikator als alleiniger Router | REJECTED | 77 bis 82 % auf unbekanntem Wortlaut | `research/BOTTLENECK_ANALYSIS.md` |
-| Kompakte Route plus Schnellweg | QUALITY_PENDING | Ausnahmen L21, H09-000 | `research/QUALITY_GATES.md` |
-| Hardwareerkennung Windows, Klasse, Thread-Kalibrierung | ACCEPTED (Code, Tests) | `vyvy_core/hardware.py`, `vyvy_core/calibration.py`; Wirkung auf echter Hardware ungemessen | `tests/test_benchmark_tools.py` |
-| Satzvorlagen-Vorstufe nach hassil-Muster | HYPOTHESIS | würde Anfragen ohne Modell lösen; Abdeckung der Engpass | – |
-| Quantisierung int2/int3 des eingefrorenen Modells, andere Modellfamilien | DEFERRED | eigene Produktqualifizierung, nicht Teil dieser Runde | – |
+| ID | Status | Hypothese | Lauf | Ergebnis | Entscheidung |
+|---|---|---|---|---|---|
+| E-001 | COMPLETED | Ein-Engine LiteRT-LM (Routing, Extraktion, Schreiben in einem Prozess) hält die Qualitätstore | 48489491724 | Qualität: clean 30/30, human 53/57, dach 9/10, lab 160/160, 0 kritisch; human 57/57 und dach 10/10 verfehlt (H06, H09, H17, D04) | Referenz |
+| E-002 | REJECTED | Klon einer kalten Vorlage hält die Anweisung im Zustand | 48507296268 | Leistung: erstes Wort wechselt zwischen 5,0 und 0,39 s | REJECTED: Anweisung bleibt nicht im Zustand |
+| E-003 | COMPLETED | Klon einer aufgewärmten Vorlage senkt das erste Wort ohne Qualitätsverlust | 48513035638 | Qualität: clean 30/30, human 54/57, dach 9/10, lab 159/160; Leistung: erstes Wort 0,07 s statt 5,1 s; Nachschlagen p50 1,61 s | nur experimentell: lab L02-000 kippt: Aufwärmantwort none lenkt die Routenwahl; Isolation und Geschwister-Konsistenz bestanden |
+| E-004 | REJECTED | Feste Systemnachricht (Katalog in die Nutzernachricht) macht die Vorlage für alle gleich | 48501786504 | Qualität: human 51/57, lab 148/160 | REJECTED: Qualität schlechter, kein Prefill-Gewinn |
+| E-005 | BLOCKED | Nativer Präfix-Prefill (SetPrefillPrefaceOnInit, Session-Checkpoint) ohne künstliche Nachricht | – | nicht in litert-lm-api 0.20.1 gebunden; Session ohne eingeschränkte Dekodierung | BLOCKED: wartet auf ein Paket mit dem C-Aufruf; bei jeder neuen Version `tools/benchmark/litert_native_probe.py` prüfen |
+| E-006 | QUALIFIED | Geschwister-Konsistenz der Klone (Muster Upstream-Issue 2991) | 48511941351 | Qualität: 12 Klone je Länge (771, 1926, 3004 Tokens): 1 Antwort, 0 Treffer; Speicher +53 MB nach 40 Klonen | –: Isolation für diese Konfiguration belegt |
+| E-007 | COMPLETED | max_num_tokens senkt die Zugriffsmenge und beschleunigt den Decode | 48515498230 | Leistung: 2 Threads: 1024 31,1; 2048 29,8; Standard 27,1 tok/s (+15 % / +10 %); Qualitätslauf mit 2048 und 3072 läuft | – |
+| E-008 | RUNNING | Qualität bei max_num_tokens 2048 | 48518045338 | – | – |
+| E-009 | RUNNING | Qualität bei max_num_tokens 3072 | 48518053336 | – | – |
+| E-010 | RUNNING | Spekulation (adaptiv) über alle Aufrufe der Suiten | 48515541424 | – | – |
+| E-011 | RUNNING | Frische Basis wiederholt: Reproduzierbarkeit der Qualität über CPU-Sorten | 48515548141 | – | – |
+| E-012 | RUNNING | Ein-Engine-Qualität auf ARM64 (Neoverse) | 48515843889 | – | – |
+| E-013 | RUNNING | LiteRT-LM läuft auf Windows, macOS (Apple Silicon, Intel) und Linux ARM | 48515836244 | – | – |
+| E-014 | REJECTED | OpenVINO-CPU ist schneller als LiteRT-LM auf derselben VM | 48502217858 | Leistung: 9,7 bis 9,9 gegen 25 bis 30 tok/s | REJECTED: Entscheidungsregel 1,2× deutlich verfehlt; nur eine Einstellung geprüft |
+| E-015 | REJECTED | llama.cpp-Quantisierungsleiter: kleinere Gewichte decodieren schneller | 48501657165 | Leistung: Q2_K, Q3_K_S, IQ4_XS langsamer als Q4_0 | REJECTED: K-Quant-Kernel entpackungsbegrenzt |
+| E-016 | COMPLETED | Profil llama.cpp mit eingefrorener Datei: Kernel an der Speichergrenze? | 48507063658 | Leistung: Kernel 80,7 % der Zyklen, Zen 5 an der Speichergrenze | eigener Kernel zurückgestellt: kein Bedarf belegt |
+| E-017 | COMPLETED | Kernel-Benchmark (int2/int4/int8, AVX2, AVX-VNNI, AVX-512 VNNI, NEON) gegen Leseschleife | 48517954240 | Leistung: frühere Läufe mit laufzeitvariabler Verschiebung; Wiederholung mit konstanter Bitbreite läuft | – |
+| E-018 | REJECTED | Kopf-Screening der externen E2B-Engine | – | – | REJECTED: Greedy-only; bei 4-Bit-Kopf kein Bytegewinn; LiteRT geschlossen |
+| E-019 | REJECTED | T-MAC, BitNet-Kernel, llamafile, Threadpools als Übernahme | – | – | REJECTED: eingefroren, ternär, bereits in llama.cpp |
+| E-020 | BLOCKED | YNNPACK in LiteRT-LM (Linux x86) | 48496946194 | Paket 0.20.1 ohne YNNPACK | BLOCKED: Bazel-Schalter seit PR 4925; kein fertiges x86-Paket belegt |
+| E-021 | RUNNING | DACH-Variantensuite dach_v auf LiteRT-LM (frische Unterhaltung) | 48517574461 | – | – |
+| E-022 | RUNNING | DACH-Variantensuite dach_v mit Klon | 48517586568 | – | – |
+| E-023 | QUALIFIED | Hardwareklasse und Thread-Kalibrierung im Produktstart (ISA-Erkennung Windows) | – | Einheitentests grün; Wirkung auf echter Hardware ungemessen | QUALIFIED: Code und Tests; keine Messung |
+| E-024 | BLOCKED | Ausführung auf Windows- und Apple-Hardware in Hand (nicht VM) | – | – | BLOCKED: keine eigene Hardware; Community-Paket |
+| E-025 | BLOCKED | Routing-Feinabstimmung kleines Modell (LFM, FunctionGemma) mit Cloud-Training | – | Kaggle-Zugangsdaten leer; Colab-Notebook vorbereitet | BLOCKED: Zugang gehört dem Eigentümer; kein Training ohne Freigabe |
+| E-026 | RUNNING | llama.cpp draft-mtp und ngram-mod auf x86 mit Gemma 4 E2B | 48518428360 | Profil Edge E2B (Standard); der E4B-Lauf 48360430548 zeigt mtp2 −8,5 % (Annahme 0,74), mtp4 −9,5 %, ngram-mod −18,7 % auf Schreibaufgaben mit 4 Threads | – |
+| E-027 | QUEUED | Ein-Engine mit Kontext 2048 und Aufwärmklon kombiniert (nach E-008 und E-003) | – | – | – |
+| E-028 | REJECTED | llama.cpp draft-mtp und ngram-mod beschleunigen die E4B-Schreibaufgaben | 48360430548 | Leistung: mtp2 −8,5 %, mtp4 −9,5 %, ngram-mod −18,7 % gegen 8,56 tok/s; Antworten gleich | REJECTED: kein Gewinn auf 4 Kernen |

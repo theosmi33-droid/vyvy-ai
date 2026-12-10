@@ -1,0 +1,436 @@
+[
+ {
+  "id": "E-001",
+  "hypothesis": "Ein-Engine LiteRT-LM (Routing, Extraktion, Schreiben in einem Prozess) hält die Qualitätstore",
+  "status": "COMPLETED",
+  "run_id": "48489491724",
+  "workflow": "litert-onengine.yml",
+  "params": {
+   "trials": 30
+  },
+  "provider": "github-actions",
+  "hardware": "EPYC 9V74",
+  "quality": "clean 30/30, human 53/57, dach 9/10, lab 160/160, 0 kritisch",
+  "note": "human 57/57 und dach 10/10 verfehlt (H06, H09, H17, D04)",
+  "decision": "Referenz",
+  "priority": 5,
+  "depends_on": [],
+  "model_hash": "litertlm:2e12bfd8"
+ },
+ {
+  "id": "E-002",
+  "hypothesis": "Klon einer kalten Vorlage hält die Anweisung im Zustand",
+  "status": "REJECTED",
+  "run_id": "48507296268",
+  "workflow": "litert-prefix.yml",
+  "params": {},
+  "provider": "github-actions",
+  "hardware": "Xeon 6975P-C",
+  "performance": "erstes Wort wechselt zwischen 5,0 und 0,39 s",
+  "decision": "REJECTED",
+  "reason": "Anweisung bleibt nicht im Zustand",
+  "priority": 5,
+  "depends_on": [],
+  "model_hash": "litertlm:2e12bfd8"
+ },
+ {
+  "id": "E-003",
+  "hypothesis": "Klon einer aufgewärmten Vorlage senkt das erste Wort ohne Qualitätsverlust",
+  "status": "COMPLETED",
+  "run_id": "48513035638",
+  "workflow": "litert-onengine.yml",
+  "params": {
+   "prefix_clone": "yes",
+   "trials": 3
+  },
+  "provider": "github-actions",
+  "hardware": "EPYC 9V45",
+  "quality": "clean 30/30, human 54/57, dach 9/10, lab 159/160",
+  "performance": "erstes Wort 0,07 s statt 5,1 s; Nachschlagen p50 1,61 s",
+  "decision": "nur experimentell",
+  "reason": "lab L02-000 kippt: Aufwärmantwort none lenkt die Routenwahl; Isolation und Geschwister-Konsistenz bestanden",
+  "priority": 1,
+  "depends_on": [],
+  "model_hash": "litertlm:2e12bfd8"
+ },
+ {
+  "id": "E-004",
+  "hypothesis": "Feste Systemnachricht (Katalog in die Nutzernachricht) macht die Vorlage für alle gleich",
+  "status": "REJECTED",
+  "run_id": "48501786504",
+  "workflow": "litert-onengine.yml",
+  "params": {
+   "prefix_clone": "yes",
+   "static_system": "yes"
+  },
+  "provider": "github-actions",
+  "hardware": "EPYC 9V74",
+  "quality": "human 51/57, lab 148/160",
+  "decision": "REJECTED",
+  "reason": "Qualität schlechter, kein Prefill-Gewinn",
+  "priority": 5,
+  "depends_on": [],
+  "model_hash": "litertlm:2e12bfd8"
+ },
+ {
+  "id": "E-005",
+  "hypothesis": "Nativer Präfix-Prefill (SetPrefillPrefaceOnInit, Session-Checkpoint) ohne künstliche Nachricht",
+  "status": "BLOCKED",
+  "params": {},
+  "provider": "github-actions",
+  "note": "nicht in litert-lm-api 0.20.1 gebunden; Session ohne eingeschränkte Dekodierung",
+  "decision": "BLOCKED",
+  "reason": "wartet auf ein Paket mit dem C-Aufruf; bei jeder neuen Version `tools/benchmark/litert_native_probe.py` prüfen",
+  "priority": 2,
+  "depends_on": []
+ },
+ {
+  "id": "E-006",
+  "hypothesis": "Geschwister-Konsistenz der Klone (Muster Upstream-Issue 2991)",
+  "status": "QUALIFIED",
+  "run_id": "48511941351",
+  "workflow": "litert-prefix.yml",
+  "params": {
+   "stress": true
+  },
+  "provider": "github-actions",
+  "hardware": "EPYC",
+  "quality": "12 Klone je Länge (771, 1926, 3004 Tokens): 1 Antwort, 0 Treffer",
+  "note": "Speicher +53 MB nach 40 Klonen",
+  "reason": "Isolation für diese Konfiguration belegt",
+  "priority": 5,
+  "depends_on": [],
+  "model_hash": "litertlm:2e12bfd8"
+ },
+ {
+  "id": "E-007",
+  "hypothesis": "max_num_tokens senkt die Zugriffsmenge und beschleunigt den Decode",
+  "status": "COMPLETED",
+  "run_id": "48515498230",
+  "workflow": "litert-maxtokens.yml",
+  "params": {},
+  "provider": "github-actions",
+  "hardware": "EPYC 9V74",
+  "performance": "2 Threads: 1024 31,1; 2048 29,8; Standard 27,1 tok/s (+15 % / +10 %)",
+  "note": "Qualitätslauf mit 2048 und 3072 läuft",
+  "priority": 2,
+  "depends_on": [],
+  "model_hash": "litertlm:2e12bfd8"
+ },
+ {
+  "id": "E-008",
+  "hypothesis": "Qualität bei max_num_tokens 2048",
+  "status": "RUNNING",
+  "run_id": "48518045338",
+  "workflow": "litert-onengine.yml",
+  "params": {
+   "max_num_tokens": "2048",
+   "trials": 1
+  },
+  "provider": "github-actions",
+  "hardware": "x86 Cloud",
+  "priority": 2,
+  "depends_on": [
+   "E-007"
+  ],
+  "model_hash": "litertlm:2e12bfd8"
+ },
+ {
+  "id": "E-009",
+  "hypothesis": "Qualität bei max_num_tokens 3072",
+  "status": "RUNNING",
+  "run_id": "48518053336",
+  "workflow": "litert-onengine.yml",
+  "params": {
+   "max_num_tokens": "3072",
+   "trials": 1
+  },
+  "provider": "github-actions",
+  "hardware": "x86 Cloud",
+  "priority": 2,
+  "depends_on": [
+   "E-007"
+  ],
+  "model_hash": "litertlm:2e12bfd8"
+ },
+ {
+  "id": "E-010",
+  "hypothesis": "Spekulation (adaptiv) über alle Aufrufe der Suiten",
+  "status": "RUNNING",
+  "run_id": "48515541424",
+  "workflow": "litert-onengine.yml",
+  "params": {
+   "prefix_clone": "yes",
+   "speculative": "adaptive",
+   "trials": 3
+  },
+  "provider": "github-actions",
+  "hardware": "x86 Cloud",
+  "priority": 3,
+  "depends_on": [],
+  "model_hash": "litertlm:2e12bfd8"
+ },
+ {
+  "id": "E-011",
+  "hypothesis": "Frische Basis wiederholt: Reproduzierbarkeit der Qualität über CPU-Sorten",
+  "status": "RUNNING",
+  "run_id": "48515548141",
+  "workflow": "litert-onengine.yml",
+  "params": {
+   "trials": 3
+  },
+  "provider": "github-actions",
+  "hardware": "x86 Cloud",
+  "priority": 3,
+  "depends_on": [],
+  "model_hash": "litertlm:2e12bfd8"
+ },
+ {
+  "id": "E-012",
+  "hypothesis": "Ein-Engine-Qualität auf ARM64 (Neoverse)",
+  "status": "RUNNING",
+  "run_id": "48515843889",
+  "workflow": "litert-onengine.yml",
+  "params": {
+   "runner": "ubuntu-24.04-arm",
+   "prefix_clone": "yes",
+   "trials": 3
+  },
+  "provider": "github-actions",
+  "hardware": "Neoverse",
+  "priority": 3,
+  "depends_on": [],
+  "model_hash": "litertlm:2e12bfd8"
+ },
+ {
+  "id": "E-013",
+  "hypothesis": "LiteRT-LM läuft auf Windows, macOS (Apple Silicon, Intel) und Linux ARM",
+  "status": "RUNNING",
+  "run_id": "48515836244",
+  "workflow": "litert-platforms.yml",
+  "params": {},
+  "provider": "github-actions",
+  "hardware": "windows, macos-26, macos-26-intel, arm",
+  "priority": 1,
+  "depends_on": [],
+  "model_hash": "litertlm:2e12bfd8"
+ },
+ {
+  "id": "E-014",
+  "hypothesis": "OpenVINO-CPU ist schneller als LiteRT-LM auf derselben VM",
+  "status": "REJECTED",
+  "run_id": "48502217858",
+  "workflow": "openvino-compare.yml",
+  "params": {},
+  "provider": "github-actions",
+  "hardware": "Xeon 6975P-C",
+  "performance": "9,7 bis 9,9 gegen 25 bis 30 tok/s",
+  "decision": "REJECTED",
+  "reason": "Entscheidungsregel 1,2× deutlich verfehlt; nur eine Einstellung geprüft",
+  "priority": 5,
+  "depends_on": []
+ },
+ {
+  "id": "E-015",
+  "hypothesis": "llama.cpp-Quantisierungsleiter: kleinere Gewichte decodieren schneller",
+  "status": "REJECTED",
+  "run_id": "48501657165",
+  "workflow": "llama-quant-ladder.yml",
+  "params": {},
+  "provider": "github-actions",
+  "hardware": "Xeon 6975P-C",
+  "performance": "Q2_K, Q3_K_S, IQ4_XS langsamer als Q4_0",
+  "decision": "REJECTED",
+  "reason": "K-Quant-Kernel entpackungsbegrenzt",
+  "priority": 5,
+  "depends_on": []
+ },
+ {
+  "id": "E-016",
+  "hypothesis": "Profil llama.cpp mit eingefrorener Datei: Kernel an der Speichergrenze?",
+  "status": "COMPLETED",
+  "run_id": "48507063658",
+  "workflow": "llama-profile.yml",
+  "params": {},
+  "provider": "github-actions",
+  "hardware": "EPYC 9V45",
+  "performance": "Kernel 80,7 % der Zyklen, Zen 5 an der Speichergrenze",
+  "decision": "eigener Kernel zurückgestellt",
+  "reason": "kein Bedarf belegt",
+  "priority": 5,
+  "depends_on": []
+ },
+ {
+  "id": "E-017",
+  "hypothesis": "Kernel-Benchmark (int2/int4/int8, AVX2, AVX-VNNI, AVX-512 VNNI, NEON) gegen Leseschleife",
+  "status": "COMPLETED",
+  "run_id": "48517954240",
+  "workflow": "kernel-bench.yml",
+  "params": {},
+  "provider": "github-actions",
+  "hardware": "mehrere",
+  "performance": "frühere Läufe mit laufzeitvariabler Verschiebung; Wiederholung mit konstanter Bitbreite läuft",
+  "priority": 2,
+  "depends_on": []
+ },
+ {
+  "id": "E-018",
+  "hypothesis": "Kopf-Screening der externen E2B-Engine",
+  "status": "REJECTED",
+  "params": {},
+  "provider": "github-actions",
+  "decision": "REJECTED",
+  "reason": "Greedy-only; bei 4-Bit-Kopf kein Bytegewinn; LiteRT geschlossen",
+  "priority": 5,
+  "depends_on": []
+ },
+ {
+  "id": "E-019",
+  "hypothesis": "T-MAC, BitNet-Kernel, llamafile, Threadpools als Übernahme",
+  "status": "REJECTED",
+  "params": {},
+  "provider": "github-actions",
+  "decision": "REJECTED",
+  "reason": "eingefroren, ternär, bereits in llama.cpp",
+  "priority": 5,
+  "depends_on": []
+ },
+ {
+  "id": "E-020",
+  "hypothesis": "YNNPACK in LiteRT-LM (Linux x86)",
+  "status": "BLOCKED",
+  "run_id": "48496946194",
+  "workflow": "litert-prefix.yml",
+  "params": {},
+  "provider": "github-actions",
+  "hardware": "Xeon",
+  "note": "Paket 0.20.1 ohne YNNPACK",
+  "decision": "BLOCKED",
+  "reason": "Bazel-Schalter seit PR 4925; kein fertiges x86-Paket belegt",
+  "priority": 5,
+  "depends_on": [],
+  "model_hash": "litertlm:2e12bfd8"
+ },
+ {
+  "id": "E-021",
+  "hypothesis": "DACH-Variantensuite dach_v auf LiteRT-LM (frische Unterhaltung)",
+  "status": "RUNNING",
+  "run_id": "48517574461",
+  "workflow": "litert-onengine.yml",
+  "params": {
+   "suites": "dach_v",
+   "trials": 1
+  },
+  "provider": "github-actions",
+  "hardware": "x86 Cloud",
+  "priority": 1,
+  "depends_on": [],
+  "model_hash": "litertlm:2e12bfd8"
+ },
+ {
+  "id": "E-022",
+  "hypothesis": "DACH-Variantensuite dach_v mit Klon",
+  "status": "RUNNING",
+  "run_id": "48517586568",
+  "workflow": "litert-onengine.yml",
+  "params": {
+   "suites": "dach_v",
+   "prefix_clone": "yes",
+   "trials": 1
+  },
+  "provider": "github-actions",
+  "hardware": "x86 Cloud",
+  "priority": 2,
+  "depends_on": [],
+  "model_hash": "litertlm:2e12bfd8"
+ },
+ {
+  "id": "E-023",
+  "hypothesis": "Hardwareklasse und Thread-Kalibrierung im Produktstart (ISA-Erkennung Windows)",
+  "status": "QUALIFIED",
+  "params": {},
+  "provider": "github-actions",
+  "note": "Einheitentests grün; Wirkung auf echter Hardware ungemessen",
+  "decision": "QUALIFIED",
+  "reason": "Code und Tests; keine Messung",
+  "priority": 5,
+  "depends_on": []
+ },
+ {
+  "id": "E-024",
+  "hypothesis": "Ausführung auf Windows- und Apple-Hardware in Hand (nicht VM)",
+  "status": "BLOCKED",
+  "params": {},
+  "provider": "github-actions",
+  "decision": "BLOCKED",
+  "reason": "keine eigene Hardware; Community-Paket",
+  "priority": 5,
+  "depends_on": []
+ },
+ {
+  "id": "E-025",
+  "hypothesis": "Routing-Feinabstimmung kleines Modell (LFM, FunctionGemma) mit Cloud-Training",
+  "status": "BLOCKED",
+  "params": {},
+  "provider": "github-actions",
+  "note": "Kaggle-Zugangsdaten leer; Colab-Notebook vorbereitet",
+  "decision": "BLOCKED",
+  "reason": "Zugang gehört dem Eigentümer; kein Training ohne Freigabe",
+  "priority": 4,
+  "depends_on": []
+ },
+ {
+  "id": "E-026",
+  "hypothesis": "llama.cpp draft-mtp und ngram-mod auf x86 mit Gemma 4 E2B",
+  "status": "RUNNING",
+  "workflow": "spec-ab.yml",
+  "params": {
+   "variants": "base,mtp2,ngram-mod",
+   "reps": "1"
+  },
+  "provider": "github-actions",
+  "hardware": "x86 Cloud",
+  "note": "Profil Edge E2B (Standard); der E4B-Lauf 48360430548 zeigt mtp2 −8,5 % (Annahme 0,74), mtp4 −9,5 %, ngram-mod −18,7 % auf Schreibaufgaben mit 4 Threads",
+  "priority": 3,
+  "depends_on": [],
+  "run_id": "48518428360"
+ },
+ {
+  "id": "E-027",
+  "hypothesis": "Ein-Engine mit Kontext 2048 und Aufwärmklon kombiniert (nach E-008 und E-003)",
+  "status": "QUEUED",
+  "workflow": "litert-onengine.yml",
+  "params": {
+   "max_num_tokens": "2048",
+   "prefix_clone": "yes",
+   "trials": 1
+  },
+  "provider": "github-actions",
+  "hardware": "x86 Cloud",
+  "priority": 4,
+  "depends_on": [
+   "E-008"
+  ],
+  "model_hash": "litertlm:2e12bfd8"
+ },
+ {
+  "id": "E-028",
+  "hypothesis": "llama.cpp draft-mtp und ngram-mod beschleunigen die E4B-Schreibaufgaben",
+  "status": "REJECTED",
+  "run_id": "48360430548",
+  "workflow": "spec-ab.yml",
+  "params": {
+   "profile": "professional-8gb/main/gemma-4-e4b-q40-ple-q3",
+   "variants": "base,ngram-mod,mtp2,mtp4"
+  },
+  "provider": "github-actions",
+  "hardware": "x86 Cloud",
+  "performance": "mtp2 −8,5 %, mtp4 −9,5 %, ngram-mod −18,7 % gegen 8,56 tok/s; Antworten gleich",
+  "decision": "REJECTED",
+  "reason": "kein Gewinn auf 4 Kernen",
+  "priority": 5,
+  "depends_on": [],
+  "runtime_commit": null,
+  "model_hash": null
+ }
+]

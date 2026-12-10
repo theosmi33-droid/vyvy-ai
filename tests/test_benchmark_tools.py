@@ -497,3 +497,23 @@ def test_hardware_class_threads_calibration_store_and_invalidation(tmp_path):
     assert c["from_store"] is False and calls == [1, 2, 1, 2]
     assert K.calibrate(lambda t: None, host(16, ["avx2"], 4), "m", "r", tmp_path)["measured"] is False  # a failing run is a documented default, not a crash
     assert H.windows_flags(lambda pf: pf in (38, 39, 40)) == ("avx", "avx2", "fma", "sse4_2") and H.windows_flags(lambda pf: False) == ()
+
+
+def test_the_experiment_ledger_refuses_duplicates_keeps_dependencies_and_orders_the_next_runs():
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import experiment_ledger as L
+
+    base = {"workflow": "w.yml", "params": {"a": "1"}, "provider": "github-actions", "hardware": "x86"}
+    recs = [{"id": "E-1", "hypothesis": "h1", "status": "COMPLETED", **base}, {"id": "E-2", "hypothesis": "h2", "status": "QUEUED", "priority": 2, "depends_on": ["E-1"], "workflow": "w.yml", "params": {"a": "2"}},
+            {"id": "E-3", "hypothesis": "h3", "status": "QUEUED", "priority": 1, "depends_on": ["E-9"], "workflow": "w.yml", "params": {"a": "3"}}]
+    assert any("unknown E-9" in p for p in L.problems(recs))
+    assert [r["id"] for r in L.runnable(recs)] == ["E-2"]  # E-3 waits for an experiment that does not exist
+    assert L.dispatch_command(recs[1]) == "dispatch w.yml -f a=2"
+    dup = recs[:1] + [{"id": "E-4", "hypothesis": "same again", "status": "QUEUED", **base}]
+    assert any("same configuration as E-1" in p for p in L.problems(dup))
+    redo = [{"id": "E-1", "hypothesis": "h", "status": "FAILED_INFRASTRUCTURE", **base}, {"id": "E-5", "hypothesis": "retry", "status": "QUEUED", **base}]
+    assert not [p for p in L.problems(redo) if "same configuration" in p]  # an infrastructure failure is no answer
+    assert any("decision without a reason" in p for p in L.problems([{"id": "E-6", "hypothesis": "h", "status": "REJECTED"}]))
+    assert L.problems(L.load()) == []  # the committed ledger is consistent
