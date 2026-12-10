@@ -51,10 +51,11 @@ jobs:
           python-version: "3.12"
       - name: Machine, CPU features, memory bandwidth, energy counters
         run: |
+          set +e
           set -uo pipefail
           { lscpu | grep -E "Model name|Architecture|Thread|Core|Socket|L2|L3|MHz|Flags"; grep MemTotal /proc/meminfo; nproc; } | tee machine.txt | cut -c1-300 | tee -a "$GITHUB_STEP_SUMMARY"
           { echo "== feature flags that matter for the kernels"; grep -o -w -E "avx2|avx512f|avx512_vnni|avx_vnni|avx512bw|amx_int8|f16c|fma|asimddp|i8mm|sve|sve2|sme|fphp|asimdhp" /proc/cpuinfo | sort | uniq -c | sort -rn; } | tee features.txt | tee -a "$GITHUB_STEP_SUMMARY"
-          { echo "== energy counters (RAPL / hwmon power)"; ls /sys/class/powercap 2>&1 | head -3; ls /sys/class/hwmon 2>&1 | head -3; } | tee energy.txt
+          { echo "== energy counters (RAPL / hwmon power)"; ls /sys/class/powercap 2>&1 | sed -n '1,3p'; ls /sys/class/hwmon 2>&1 | sed -n '1,3p'; true; } | tee energy.txt
           sudo dmidecode -t memory 2>/dev/null | grep -E "Type:|Speed:|Configured" | sort | uniq -c | tee memory_type.txt || echo "no DMI memory data in this VM" | tee memory_type.txt
           curl -fsSL -o stream.c https://www.cs.virginia.edu/stream/FTP/Code/stream.c
           gcc -O3 -march=native -fopenmp -DSTREAM_ARRAY_SIZE=100000000 -DNTIMES=20 stream.c -o stream
@@ -62,21 +63,24 @@ jobs:
           sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
       - name: Package, newer version, model file
         run: |
+          set +e
           set -uo pipefail
           pip install -q litert-lm litert-lm-api
-          { pip show litert-lm litert-lm-api | grep -E "^(Name|Version)"; echo "== published versions"; pip index versions litert-lm 2>&1 | head -2; pip index versions litert-lm-api 2>&1 | head -2; } | tee versions.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          { pip show litert-lm litert-lm-api | grep -E "^(Name|Version)"; echo "== published versions"; pip index versions litert-lm 2>&1 | sed -n '1,2p'; pip index versions litert-lm-api 2>&1 | sed -n '1,2p'; } | tee versions.txt | tee -a "$GITHUB_STEP_SUMMARY"
           python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -2
           sha256sum /mnt/work/model/gemma-4-E2B-it.litertlm | tee -a versions.txt
           { litert-lm benchmark --help; } > benchmark-help.txt 2>&1 || true
-          head -40 benchmark-help.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sed -n '1,40p' benchmark-help.txt | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Sweep (threads x core placement x prompt length x context)
         continue-on-error: true
         run: |
+          set +e
           set -uo pipefail
           timeout 6000 python tools/benchmark/perf_sweep.py --model /mnt/work/model/gemma-4-E2B-it.litertlm --out sweep.json --threads "${{ inputs.threads }}" --prefill "${{ inputs.prefill }}" --contexts "${{ inputs.contexts }}" --placement free,spread,siblings --reps "${{ inputs.reps }}" 2>&1 | tail -150 | tee sweep.log | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Native interface, speculative decoding by task kind
         continue-on-error: true
         run: |
+          set +e
           set -uo pipefail
           timeout 2400 python tools/benchmark/litert_native_probe.py --model /mnt/work/model/gemma-4-E2B-it.litertlm --threads 4 --out probe.json 2>&1 | tail -60 | tee probe.log | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
