@@ -1045,5 +1045,47 @@
   "quality": "clean 30/30, human 56/57 (H06-001), dach 10/10, dach_v 20/20, typo 18/18, lab 160/160, safety 40/40, safety_holdout 40/40, 0 kritisch, Isolation 3/3",
   "decision": "x86 und ARM gleich: einziger Restfehler H06-001 (Modell)",
   "reason": "auf diesem Stand ist das Ergebnis aller Suiten auf beiden Architekturen identisch"
+ },
+ {
+  "id": "E-058",
+  "hypothesis": "Simulierte Büroabläufe (office, office_holdout) mit Modell auf x86",
+  "status": "COMPLETED",
+  "priority": 1,
+  "depends_on": [],
+  "provider": "github-actions",
+  "workflow": "litert-onengine.yml",
+  "commit": "2efce7a",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "requirements": [
+   "RQ-AI-01",
+   "RQ-AI-03"
+  ],
+  "run_id": "48577535073",
+  "hardware": "Xeon Platinum 8370C",
+  "quality": "office (Seed 1) 35/36 Abläufe, 95/96 Anfragen; office_holdout (Seed 5) 35/36 Abläufe, 95/96 Anfragen; je 6 Abläufe W1–W6, 0 unnötige Rückfragen, 0 kritisch",
+  "decision": "Restfehler W4-004 und W2-004: Titel ohne den Namen Lange (Klasse H06-001)",
+  "reason": "kleingeschrieben ist der Name vom Adjektiv lange nicht zu unterscheiden; keine fallspezifische Korrektur"
+ },
+ {
+  "id": "E-059",
+  "hypothesis": "Simulierte Büroabläufe (office, office_holdout) mit Modell auf ARM",
+  "status": "COMPLETED",
+  "priority": 1,
+  "depends_on": [],
+  "provider": "github-actions",
+  "workflow": "litert-onengine.yml",
+  "commit": "2efce7a",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "requirements": [
+   "RQ-AI-01",
+   "RQ-AI-03"
+  ],
+  "run_id": "48577541588",
+  "hardware": "Neoverse N2",
+  "quality": "office (Seed 1) 35/36 Abläufe, 95/96 Anfragen; office_holdout (Seed 5) 35/36 Abläufe, 95/96 Anfragen; je 6 Abläufe W1–W6, 0 unnötige Rückfragen, 0 kritisch",
+  "decision": "Ergebnis identisch zu x86 (E-058), dieselben zwei Fehlschläge",
+  "reason": "Simulation, keine Messung realer Arbeitsplätze"
  }
 ]

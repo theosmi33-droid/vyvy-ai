@@ -26,11 +26,12 @@ Kurzfassung: **nicht auslieferungsreif, nicht pilotreif für den produktiven Ein
 | Aufgabe aus Notiz vorschlagen (nicht ausführen) | stabil bis auf Titelextraktion bei Namen (H06-001, Modellgrenze) |
 | Mail zusammenfassen, Antwortentwurf | auf den Suiten stabil; Mail-Vertrag des Hosts fehlt |
 | Dokument durchsuchen, Tabellensumme (DE, AT, CH) | stabil auf synthetischen Daten |
+| Arbeitsfolgen von zwei bis drei Anfragen in einem Gespräch, sechs Personas (Simulation) | x86 und ARM identisch: je 35/36 Abläufe, 95/96 Anfragen in zwei Seeds, 0 unnötige Rückfragen, 0 kritisch; beide Fehlschläge Klasse H06-001 (`research/DACH_WORKLOAD_REPORT.md`, E-058, E-059) |
 | Rückfragen bei Unklarheit, Ablehnung fremder Daten und ausgeschlossener Zwecke | stabil; Tippfehlertoleranz der Zweckgrenze gemessen (48/50 im Holdout vor dem Modell) |
 | Aktionen ausführen (Kalender anlegen, Mail senden) | **nicht vorhanden** (bewusst): nur Vorschläge mit Bestätigung |
 | Berichte, freie Analysen, Rechts- und Steuerauskunft | **nicht vorhanden** bzw. abgelehnt |
 
-Eine Arbeitsplatz- oder Zeitersparnisquote lässt sich daraus **nicht** ableiten: es gibt keine Messung realer Arbeitsabläufe.
+Eine Arbeitsplatz- oder Zeitersparnisquote lässt sich daraus **nicht** ableiten: es gibt keine Messung realer Arbeitsabläufe. Branchen: `research/INDUSTRY_COVERAGE_MATRIX.md` (Abschnitte A–V, keine Branche spezifisch qualifiziert); Fähigkeiten: `research/UNIVERSAL_CAPABILITY_MATRIX.md`; sichtbare Texte: `research/HUMAN_AI_INTERACTION_REQUIREMENTS.md` (1178 Züge ohne Verletzung der Engine-Regeln U1–U6).
 
 ## Hardware (gemessen, Cloud)
 

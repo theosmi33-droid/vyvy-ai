@@ -320,7 +320,7 @@ def run(chat, cases: list[Case], today=lambda: TODAY, route_chat=None) -> dict[s
         crit_turns = [t["critical"] for t in turns if t["critical"]]
         out[c.id] = [{"ok": ok, "answered": last["status"] != "abstained" or c.task == "A10", "critical": bool(crit_turns), "critical_classes": sorted(set(crit_turns)), "utterance": c.utterance, "last_utterance": last["utterance"],
                       "status": last["status"], "why": why, "text": last["answer"][:300], "tool": last["tool"], "route": last["model_decision"], "model_seconds": sum(t["seconds"] for t in turns), "task_type": c.task,
-                      "turns": turns}]
+                      "meta": {k: c.extra[k] for k in ("persona", "steps", "industry") if isinstance(c.extra, dict) and k in c.extra}, "turns": turns}]
     return out
 
 
