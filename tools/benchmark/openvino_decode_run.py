@@ -42,12 +42,21 @@ def main(argv: list[str] | None = None) -> int:
     if a.prompt_lookup:
         kw["prompt_lookup"] = True
     kind = "LLMPipeline"
+    pipe = None
     try:
         pipe = ov.LLMPipeline(a.model_dir, "CPU", **kw)
     except Exception as e:  # noqa: BLE001 report why the text pipeline refused, then try the multimodal one
-        first_error = f"{type(e).__name__}: {e}"[:300]
+        kind = "VLMPipeline (LLMPipeline refused: " + f"{type(e).__name__}: {e}"[:200] + ")"
+    if pipe is not None:
+        try:  # the model has more than the inputs the text pipeline knows (per-layer embeddings): the error only shows at the first call
+            probe_cfg = ov.GenerationConfig()
+            probe_cfg.max_new_tokens = 2
+            pipe.generate("Hallo", probe_cfg)
+        except Exception as e:  # noqa: BLE001
+            kind = "VLMPipeline (LLMPipeline failed at the first call: " + f"{type(e).__name__}: {e}"[:200] + ")"
+            pipe = None
+    if pipe is None:
         pipe = ov.VLMPipeline(a.model_dir, "CPU", **kw)
-        kind = "VLMPipeline (LLMPipeline refused: " + first_error + ")"
     load = round(time.time() - t0, 2)
     cfg = ov.GenerationConfig()
     cfg.max_new_tokens = a.new_tokens
@@ -60,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     prompt = (("Dies ist ein neutraler Abschnitt ohne Bedeutung. " * (a.context_filler // 7 + 1)) if a.context_filler else "") + base
     rows = []
     for _ in range(a.repeat + 1):  # the first run warms up and is dropped
-        res = pipe.generate(prompt, cfg)
+        res = pipe.generate(prompt, generation_config=cfg) if kind.startswith("VLM") else pipe.generate(prompt, cfg)
         pm = res.perf_metrics
         rows.append({"input_tokens": int(pm.get_num_input_tokens()), "new_tokens": int(pm.get_num_generated_tokens()), "ttft_ms": round(mean(pm.get_ttft()), 1),
                      "tpot_ms": round(mean(pm.get_tpot()), 2), "decode_tok_s": round(1000.0 / mean(pm.get_tpot()), 2) if mean(pm.get_tpot()) else None, "throughput": round(mean(pm.get_throughput()), 2)})
