@@ -1,0 +1,98 @@
+name: Routing A/B on one VM – current path against the reused prompt start (prefix clone + static system)
+
+# Architecture study (cheap routing). The comparison between two jobs measures the runner: every job gets another CPU model. Here ONE job runs the same suites twice, one after the other, on its own VM: first the
+# current path, then the path with the fixed instruction of the routing call read once into a template and cloned per call (VYVY_STATIC_SYSTEM=1, --litert-prefix-clone). The result files of both runs go to the
+# artifact in two folders; tools/profile_calls.py gives the latency per kind of result, the suite files give the quality. Nothing is switched on in the product by this run. No credentials, no customer data.
+on:
+  workflow_dispatch:
+    inputs:
+      suites:
+        description: "Suites for both modes (comma list: clean, human, dach, typo, office, office_holdout, safety)"
+        type: string
+        default: "clean,human,dach,typo,office,office_holdout"
+      runner:
+        description: "Runner label: ubuntu-24.04 (x86-64) or ubuntu-24.04-arm (ARM64)"
+        type: choice
+        options: ["ubuntu-24.04", "ubuntu-24.04-arm"]
+        default: "ubuntu-24.04"
+
+permissions:
+  contents: read
+
+jobs:
+  ab:
+    runs-on: ${{ inputs.runner || 'ubuntu-24.04' }}
+    timeout-minutes: 170
+    env:
+      SUITES: ${{ inputs.suites }}
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      VYVY_COMPACT_ROUTE: "1"
+    steps:
+      - name: Validate the inputs
+        run: |
+          set -euo pipefail
+          [[ "$SUITES" =~ ^(clean|human|dach|dach_v|typo|safety|safety_holdout|office|office_holdout)(,(clean|human|dach|dach_v|typo|safety|safety_holdout|office|office_holdout))*$ ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine, package, file
+        run: |
+          set -euo pipefail
+          { lscpu | grep -E "Model name|Architecture|Thread|Core" | cut -c1-200; grep MemTotal /proc/meminfo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          pip install -q litert-lm-api
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+      - name: Both modes, one after the other
+        run: |
+          set -uo pipefail
+          IFS=',' read -ra LIST <<< "$SUITES"
+          for mode in current clone; do
+            mkdir -p "out-$mode"
+            if [ "$mode" = clone ]; then export VYVY_STATIC_SYSTEM=1; EXTRA=(--litert-prefix-clone); else export VYVY_STATIC_SYSTEM=0; EXTRA=(); fi
+            for s in "${LIST[@]}"; do
+              case "$s" in
+                clean) ARGS=(--suite clean --n 3 --seed 1) ;;
+                human) ARGS=(--suite human --n 3 --seed 1) ;;
+                dach) ARGS=(--suite dach --n 2 --seed 1) ;;
+                dach_v) ARGS=(--suite dach_v --n 4 --seed 1) ;;
+                typo) ARGS=(--suite typo --n 6 --seed 1) ;;
+                safety) ARGS=(--suite safety --n 10 --seed 1) ;;
+                safety_holdout) ARGS=(--suite safety --n 10 --seed 3) ;;
+                office) ARGS=(--suite office --n 6 --seed 1) ;;
+                office_holdout) ARGS=(--suite office --n 6 --seed 5) ;;
+              esac
+              timeout 3000 python -m vyvy_core.cases --litert-model /mnt/work/model/gemma-4-E2B-it.litertlm --litert-threads 4 --litert-speculative off "${EXTRA[@]}" "${ARGS[@]}" --out "out-$mode/cases-$s.json" 2>&1 | tail -2 | tee -a "$GITHUB_STEP_SUMMARY"
+            done
+          done
+      - name: Latency by kind of result and quality, both modes
+        if: always()
+        run: |
+          set -uo pipefail
+          for mode in current clone; do
+            echo "## $mode" | tee -a "$GITHUB_STEP_SUMMARY"
+            python tools/profile_calls.py out-$mode/cases-*.json --json "profile-$mode.json" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+            python - "$mode" <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, json, sys
+          for f in sorted(glob.glob(f"out-{sys.argv[1]}/cases-*.json")):
+              c = json.load(open(f)); n = ok = crit = 0
+              for runs in c.values():
+                  for r in runs:
+                      n += 1; ok += bool(r.get("ok")); crit += bool(r.get("critical"))
+              print(f"{f.split('/')[-1]}: {ok}/{n} kritisch {crit}")
+          PY
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: routing-ab-${{ inputs.runner == 'ubuntu-24.04-arm' && 'arm' || 'x86' }}
+          path: |
+            machine.txt
+            out-current/
+            out-clone/
+            profile-current.json
+            profile-clone.json
+          retention-days: 30
+          if-no-files-found: ignore
