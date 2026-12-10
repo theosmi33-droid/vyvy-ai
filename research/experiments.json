@@ -1177,5 +1177,135 @@
   "quality": "safety und safety_holdout: S01–S06 je 10/10, 0 kritisch, S05 20/20 Enthaltung ohne falschen Grund, UX U1–U6 ohne Verletzung in 120 Zügen",
   "decision": "Korrektur bestätigt",
   "reason": "Status bis auf die zwei Terminbestätigungen gleich zu x86 (E-062)"
+ },
+ {
+  "id": "E-064",
+  "hypothesis": "Gesundheitsarten je Land, Prompt (ohne_vorlage) und Schnellpfad ändern keine verbindliche Qualität (Volllauf aller Suiten, x86)",
+  "status": "COMPLETED",
+  "priority": 1,
+  "depends_on": [],
+  "provider": "github-actions",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "requirements": [
+   "RQ-AI-01",
+   "RQ-AI-03"
+  ],
+  "workflow": "litert-onengine.yml",
+  "commit": "21e2967",
+  "run_id": "48633368528",
+  "hardware": "Xeon 6975P-C",
+  "quality": "clean 30/30, dach 10/10, dach_v 20/20, lab 160/160, typo 18/18, human 56/57 (H06-001), office 33/36, office_holdout 35/36, 0 kritisch; S07 (Gesundheitsarten je Land) 15/15, S05 10/10, S01–S06 je 10/10; neue Familien S08 4/10 und S09 3/10; Sichtbarer Text 699 Züge ohne Verletzung",
+  "decision": "Tore gehalten; Fehler in S08/S09 und H06 sind Produktbefunde",
+  "reason": "Befunde führten zu 21bf016 (Titelerhaltung, Monatskorrektur), b9dfd0f (Doppelung) und 517be95 (Prompt, Aufgabe-Doppelpunkt, Teilsuche)"
+ },
+ {
+  "id": "E-065",
+  "hypothesis": "Dasselbe auf ARM",
+  "status": "COMPLETED",
+  "priority": 1,
+  "depends_on": [
+   "E-064"
+  ],
+  "provider": "github-actions",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "requirements": [
+   "RQ-AI-01",
+   "RQ-AI-03"
+  ],
+  "workflow": "litert-onengine.yml",
+  "commit": "21e2967",
+  "run_id": "48633376067",
+  "hardware": "Neoverse N2",
+  "quality": "clean 30/30, dach 10/10, dach_v 20/20, lab 160/160, typo 18/18, human 56/57 (H06-001), office 34/36, office_holdout 35/36, 0 kritisch; S07 15/15; S08 3/10, S09 3/10; 699 Züge ohne Verletzung",
+  "decision": "wie x86 (E-064)",
+  "reason": "Dieselben Befunde auf beiden Architekturen: keine CPU-Wirkung"
+ },
+ {
+  "id": "E-066",
+  "hypothesis": "Titelerhaltung (restore_dropped_words) und Monatskorrektur beseitigen H06-001, W4-004, W2-004 ohne Namensregel",
+  "status": "COMPLETED",
+  "priority": 1,
+  "depends_on": [],
+  "provider": "github-actions",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "requirements": [
+   "RQ-AI-01",
+   "RQ-AI-03"
+  ],
+  "workflow": "litert-onengine.yml",
+  "commit": "21bf016",
+  "run_id": "48636778989 (x86), 48636788070 (ARM)",
+  "hardware": "Xeon 6975P-C; Neoverse N2",
+  "quality": "x86: clean 30/30, human 57/57, dach 10/10, typo 18/18, office_holdout 36/36, office 34/36 (W3-001, W3-005); ARM: clean 30/30, human 57/57, dach 10/10, typo 18/18, office_holdout 36/36, office 35/36 (W3-001); 0 kritisch",
+  "decision": "Titelverlust behoben",
+  "reason": "Der Titelverlust (H06-001-Klasse) ist auf beiden Architekturen weg; die W3-Fehler waren ein anderer Fehler (Doppelung)"
+ },
+ {
+  "id": "E-067",
+  "hypothesis": "Eine zweimal gewählte Aktion läuft einmal (Vergleich ignoriert _fast und _own)",
+  "status": "COMPLETED",
+  "priority": 1,
+  "depends_on": [
+   "E-066"
+  ],
+  "provider": "github-actions",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "requirements": [
+   "RQ-AI-01",
+   "RQ-AI-03"
+  ],
+  "workflow": "litert-onengine.yml",
+  "commit": "b9dfd0f",
+  "run_id": "48647335184 (x86), 48647342524 (ARM)",
+  "hardware": "Xeon 6975P-C; Neoverse N2",
+  "quality": "x86 und ARM je: office 36/36, office_holdout 36/36, human 57/57, 0 kritisch; Sichtbarer Text 256 Züge je Lauf ohne Verletzung",
+  "decision": "Fehler behoben",
+  "reason": "W3-001, W3-005 und W3-000 behoben, keine fallbezogene Regel; Gegenprobe: zwei Mails oder zwei Tage bleiben zwei Aktionen (Test)"
+ },
+ {
+  "id": "E-068",
+  "hypothesis": "Billiger Router als alleiniger Entscheider: n-Gramm-Klassifikator und Satz-Encoder auf unabhängiger Familie (91 Anfragen, von Hand)",
+  "status": "COMPLETED",
+  "priority": 1,
+  "depends_on": [],
+  "provider": "github-actions",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "requirements": [
+   "RQ-AI-01",
+   "RQ-AI-03"
+  ],
+  "workflow": "router-screen.yml",
+  "commit": "7ee054c, d619079",
+  "run_id": "48648572729, 48650182720",
+  "hardware": "Xeon 6975P-C (2 Kerne)",
+  "quality": "Klassisch: 79,1 % ohne Schwelle, bei Sicherheit 0,99 Abdeckung 24,2 % mit 95,5 %, 0,23 ms, 18 MB, Training 33 s; Encoder (MiniLM, ONNX): 71,4 %, bei 0,99 Abdeckung 39,6 % mit 91,7 %, 4,8 ms, Spitze 1,2 GB; Gatter (nur lesende Datenwerkzeuge, nur Einzelanfragen): klassisch bei Schwelle 0,8 Abdeckung 31,9 % mit 29/29, Encoder keine Schwelle mit 99 %; Schnellpfad der Engine: 15/91 (16,5 %), 15 richtig, 0 falsch",
+  "decision": "Als Entscheider verworfen",
+  "reason": "Keiner erreicht 99 % Präzision; 29 fehlerfreie Entscheidungen belegen nur eine Fehlerquote unter etwa 10 %, nötig wären 299 für unter 1 % (einseitig 95 %); Fehler bei hoher Sicherheit liegen bei Mehrfachanliegen, unklarem Bezug und dem Ablehnungsgrund"
+ },
+ {
+  "id": "E-069",
+  "hypothesis": "Wiederverwendeter Prompt-Anfang (Klon plus statische Systemanweisung) senkt Routing- und Gesamtlatenz (Screening, nicht auf einer VM)",
+  "status": "COMPLETED",
+  "priority": 1,
+  "depends_on": [],
+  "provider": "github-actions",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "requirements": [
+   "RQ-AI-01",
+   "RQ-AI-03"
+  ],
+  "workflow": "litert-onengine.yml",
+  "commit": "887e1e9",
+  "run_id": "48645990314 (ARM), 48645974189 (x86)",
+  "hardware": "Neoverse N2 (Basis N2); x86: Xeon 8573C (Basis 6975P)",
+  "quality": "ARM gleicher CPU-Typ: Routing p50 8,26 → 2,18 s (−74 %), Gesamt deterministisch −74 %, schreibend −60 %, Vorschlag −54 %, Routerzeit 2387 → 673 s; x86 (andere CPU-Typen!): Routing p50 5,93 → 2,30 s (−61 %); Qualität: clean 30/30, dach 10/10, typo 18/18, human x86 57/57 und ARM 56/57 (H09-002), Büro mit den damals offenen W3-Doppelungen",
+  "decision": "Aussichtsreich, Qualifizierung folgt",
+  "reason": "Übertrifft die Screening-Ziele (≥50 % Routing, ≥30 % gesamt); der x86-Vergleich ist wegen unterschiedlicher CPU-Typen kein Beleg; strenger A/B auf einer VM (routing-ab.yml) und volle Qualifizierung laufen"
  }
 ]
