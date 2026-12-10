@@ -1,4 +1,4 @@
-name: LiteRT-LM on every free platform – Windows, macOS (Apple Silicon, Intel), Linux ARM: does it run, decode rate, prefix clone, hardware report
+name: LiteRT-LM on every free platform – Windows, macOS (Apple Silicon, Intel), Linux ARM – does it run, decode rate, prefix clone, hardware report
 
 # Hardware-coverage mission. Until now the container build of Gemma 4 E2B ran only on Linux x86 and Linux ARM. Windows and Apple Silicon are the platforms of most office computers. Method per platform: the package
 # litert-lm-api 0.20.1 (pinned), the pinned container file with its hash, the hardware report of tools/benchmark/hardware_probe.py (no personal data), the fixed decode run at 1, 2 and 4 threads (alternating twice),
