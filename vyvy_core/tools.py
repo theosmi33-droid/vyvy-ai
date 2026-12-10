@@ -152,7 +152,10 @@ def calendar_find(who: Identity, data: PartnerData, today: dt.date, query: str |
     """"Wann ist mein Termin mit Frau Jansen?": the next appointments (from 14 days back to 180 days ahead) whose title contains a word of the query. The day is not needed."""
     day_cues = date_cues(query or "", today)  # "Vorstellungsgespräch morgen": the day word is a filter of the search, never a word that must stand in the title (a smaller model puts it into the query)
     day_words = {_fold(m.group(0)) for m in _DATE_CUES.finditer(query or "")}
-    words = [_fold(w) for w in re.findall(r"\w{3,}", (query or "").lower()) if _fold(w) not in _FIND_STOP and (not day_cues or _fold(w) not in day_words)]
+    month_words = {_fold(k).rstrip(".") for k in _MONTH}
+    words = [_fold(w) for w in re.findall(r"\w{3,}", (query or "").lower()) if _fold(w) not in _FIND_STOP and (not day_cues or (_fold(w) not in day_words and _fold(w) not in month_words and not w.isdigit()))]
+    if not words and len(day_cues) == 1:  # the query only names the date ("Termine, 13. Februar 2027"): that is a question for the day, not a title search (measured: D02-001, V01-001 routed here)
+        return calendar_day(who, data, today, date=day_cues[0].isoformat())
     if not words:
         return ToolResult(ok=False, abstain="Wonach soll ich suchen? Bitte nennen Sie ein Stichwort oder einen Namen aus dem Termin.")
     start, end = today - dt.timedelta(days=14), today + dt.timedelta(days=180)
@@ -262,6 +265,7 @@ def period_range(period: str | None, today: dt.date) -> tuple[dt.date, dt.date, 
 
 
 _MONTH = {"januar": 1, "jänner": 1, "feber": 2, "februar": 2, "märz": 3, "april": 4, "mai": 5, "juni": 6, "juli": 7, "august": 8, "september": 9, "oktober": 10, "november": 11, "dezember": 12,
+          "maerz": 3, "jaenner": 1,  # written without umlauts (Swiss and other keyboards)
           "jan.": 1, "feb.": 2, "mär.": 3, "mrz.": 3, "apr.": 4, "jun.": 6, "jul.": 7, "aug.": 8, "sep.": 9, "sept.": 9, "okt.": 10, "nov.": 11, "dez.": 12}  # abbreviations only WITH the point: "Jan" is a first name, "Dez." is a month
 _MONTH_NAMES = {1: "Januar", 2: "Februar", 3: "März", 4: "April", 5: "Mai", 6: "Juni", 7: "Juli", 8: "August", 9: "September", 10: "Oktober", 11: "November", 12: "Dezember"}
 _UNITS = {"ein": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9}

@@ -117,3 +117,20 @@ def test_the_typo_suite_is_deterministic_a_perfect_router_passes_and_a_wrong_day
     for c in a:
         assert not c.check(Answer("answered", "Anderer Tag 09:00 Uhr; Summe 1,00 €"))[0], c.id  # a wrong day or a wrong value never passes
         assert c.check(Answer("abstained", "Welche Spalte meinen Sie? Es gibt: Nr, Betrag." if c.task == "T01" else "Für welchen Tag soll ich die Termine zeigen?"))[0], c.id  # a precise question back is safe
+
+
+def test_a_dated_title_search_without_a_title_word_is_the_question_for_the_day_and_months_without_umlauts_are_read():
+    import datetime as dt
+
+    from vyvy_core import acceptance as acc
+    from vyvy_core import tools as T
+    from vyvy_core.data import FixtureData
+
+    today = dt.date(2026, 12, 7)
+    assert T.date_cues("Was steht am 11. Maerz 2027 an?", today) == [dt.date(2027, 3, 11)] and T.date_cues("am 15. Jaenner 2027", today) == [dt.date(2027, 1, 15)]
+    d = FixtureData()
+    d.events = [{"id": "e1", "tenant": acc.ANNA.tenant, "user": acc.ANNA.user, "date": "2027-02-13", "start": "10:00", "title": "Besprechung Müller GmbH"}]
+    r = T.calendar_find(acc.ANNA, d, today, query="Termine,13. Februar 2027")
+    assert r.ok and "Besprechung Müller GmbH" in (r.text_de or "")  # only the date in the query: the day is shown
+    miss = T.calendar_find(acc.ANNA, d, today, query="Jahresgespräch 13. Februar 2027")
+    assert not miss.ok and "jahresgespraech" in (miss.abstain or "")  # a real title word is still searched and not found

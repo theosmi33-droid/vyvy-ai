@@ -42,11 +42,11 @@ Trennung von Modellfehler und Fehler im deterministischen Motor, aus den Fallpro
 |---|---|---|---|
 | H17-000, D04-000, V02-001, V02-003 | die Laufzeit schrieb die Zeichenfolge „null“ in das Feld person; der Motor suchte „null“ in der Notiz | **Motor** (Normalisierung des Extraktionsfelds) | behoben, im Lauf 48519178598 bestanden |
 | V04-002/-008 („9. Dez.“), V04-001 („25/12/2026“) | Datumsabkürzung und Schrägstrich-Datum nicht erkannt | **Motor** (Datumsleser) | behoben; „Jan“ und „1/2“ bleiben keine Daten (Test) |
-| L02-000 | Sammelantwort aus lauter Rückfragen trug Status answered | **Motor** (Statusbildung) | behoben (d3f244f), Bestätigungslauf 48523698819 |
+| L02-000 | Sammelantwort aus lauter Rückfragen trug Status answered | **Motor** (Statusbildung) | behoben (d3f244f); im Bestätigungslauf 48523698819 bestanden, dort wählte das Modell allerdings den Einzelweg, die Sammelantwort wurde nicht durchlaufen (Einheitentest deckt sie) |
 | A03-001, A06-001, H09-000 (Klon, spekulativ) | RuntimeError der Laufzeit entkam dem Assistenten | **Motor/Anbindung** (Ausnahmevertrag) | behoben, Test vorhanden |
 | H06-001 | Extraktion lässt den Namen aus dem Titel („angebotsunterlagen“ statt „Angebotsunterlagen Weber“) | **Modell** (Extraktion) | offen |
 | H09-000 | „das von gestern nochmal machen“ wird als Aufgabe vorgeschlagen, Titel ist der ganze Satz | **Modell** (Routenwahl); der Motor hat keine Invariante gegen einen Titel ohne Gegenstand (Kandidat, Wortregelgrenze von acht beachten) | offen |
 | H06-000 | Erinnerung wird als Kalenderfrage geroutet | **Modell** (Routenwahl), wechselt zwischen Läufen | offen |
-| D02-001 (nur ARM) | Route calendar_find mit dem Datum als Suchwort statt calendar_day | **Modell** (Routenwahl); der Motor könnte Suchwörter, die nur das Datum beschreiben, verwerfen (Kandidat) | offen |
+| D02-001 (ARM), V01-001 (Klon) | Route calendar_find mit nur dem Datum als Suchwort statt calendar_day | **Modell** (Routenwahl); **Motor-Invariante ergänzt**: eine Suche, deren Wörter nur das Datum beschreiben (Monatsname, Zahl, Jahr), ist die Frage nach dem Tag; ein echtes Titelwort wird weiter gesucht (Test). Dazu Monatsnamen ohne Umlaut (Maerz, Jaenner) | behoben im Motor, Bestätigung im Cloud-Lauf |
 | L08-Klasse (nur mit fester Systemnachricht) | Rückfrage als partial | **Modell/Prompt**, Variante verworfen | erledigt durch Verwerfen |
 | Tippfehler im Spaltenwort („Betrga“) | der Motor fragt zurück | sichere Rückfrage, keine Toleranz | eigene Robustheitssuite offen |
