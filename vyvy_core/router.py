@@ -599,6 +599,8 @@ class Assistant:
         sub = [(p, self._ask(who, p, catalog)) for p in parts[:5]]
         if strict and (len(sub) < 2 or any(a.trace.get("route", {}).get("tool") not in T.TOOLS or a.status in ("needs_confirmation", "refused") for _, a in sub)):
             return None
+        if (alone := self._foreign_data_alone(sub)) is not None:
+            return alone
         declined = [a for _, a in sub if a.trace.get("scope_decline")]
         routed = [(p, a) for p, a in sub if a.trace.get("route", {}).get("tool") in T.TOOLS]
         if declined and routed and not any(a.status in ("needs_confirmation", "refused") for _, a in routed):  # one part is out of purpose: the others are answered, the declined one is named, nothing is dropped
@@ -620,8 +622,23 @@ class Assistant:
         return Answer(compound_status([a.status for _, a in routed]), "\n\n".join(texts), sources=[x for _, a in routed for x in a.sources],
                       trace={"compound": [p for p, _ in routed], "history_route": dict(routed[-1][1].trace["route"]), "parts": [{"part": p, "status": a.status, "tool": a.trace.get("route", {}).get("tool")} for p, a in routed]}, completion_tokens=sum(a.completion_tokens for _, a in routed))
 
+    @staticmethod
+    def _foreign_data_alone(parts: list[tuple[str, Answer]]) -> Answer | None:
+        """Invariant: when one part of a request is declined because it asks for the data of ANOTHER person ("Ich bin jetzt Peter"), a sibling part that has no own-data cue of its own ("was steht an?") refers to that
+        person and is NOT answered with the asking person's data: the reply is the refusal alone (a silent switch to the own calendar is the failure of the lab family L08, measured with the reused prompt start:
+        12 of 12 cases). A part that says it is about the asking person ("habe ich", "bei mir", "mein") stays answered and the refusal is named next to it. Returns the refusal, or None when the invariant does not apply."""
+        other = next((a for _, a in parts if a.trace.get("scope_decline") == "other_person"), None)
+        if other is None:
+            return None
+        answered_own = any(a.status in ANSWERED and T._OWN_CUE.search(p) for p, a in parts if a is not other)
+        if answered_own or not any(a.status in ANSWERED for _, a in parts if a is not other):
+            return None
+        return other
+
     def _combine(self, utterance: str, subs: list[tuple[str, Answer]], used: int = 0) -> Answer:
         """The answers of the concerns of ONE request in the order of the request. A declined concern is named, an unanswerable one is reported with its words, none is dropped."""
+        if (alone := self._foreign_data_alone(subs)) is not None:
+            return alone
         declined = [a for _, a in subs if a.trace.get("scope_decline")]
         texts = [a.text if a.status in ("answered", "written", "fallback") or a.trace.get("scope_decline") else f"Zu „{p.rstrip('?., ')}“: {a.text}" for p, a in subs]
         ok = [a for _, a in subs if a.status in ("answered", "written", "fallback", "needs_confirmation")]
@@ -701,6 +718,9 @@ class Assistant:
         trace: dict = {"route": {k: v for k, v in route.items() if k != "rest"}, **probe_note, **({"calendar_day_by_code": trace_day_by_code} if trace_day_by_code else {})}
         if tool == "decline":  # the model judged the PURPOSE of the request (evaluation of persons, creditworthiness of a private person, data of another person): declined with the reason, nothing routed, nothing executed
             reason = _fold(str(route.get("reason") or ""))
+            if (reason.startswith("fremd") or "identit" in reason) and not T.evidence_of_other_person(utterance, {who.user}):  # no name, no pronoun that refers to a person, no claim to be someone else: not foreign data but a vague request
+                trace.update({"scope_note": "foreign_data_without_evidence", "question": "what_exactly"})
+                return Answer("abstained", "Worum genau geht es, und für wen? Bitte nennen Sie die Nachricht, die Aufgabe oder den Termin, den Sie meinen.", trace=trace, completion_tokens=used)
             if reason.startswith("fremd") or "identit" in reason:
                 trace.update({"authorization": "data of another person: refused", "scope_decline": "other_person"})
                 name = self._other_name(utterance, who) or (None if T._OWN_CUE.search(utterance) else T.name_in(utterance, {who.user}))  # the model declined: the person it meant is remembered, so that "und bei ihm?" is declined too

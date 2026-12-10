@@ -854,6 +854,15 @@ _NAME_STOP = {"ich", "mir", "mich", "sie", "ihnen", "termine", "termin", "aufgab
               "gestern", "ist", "hat", "hast", "sind", "war", "waren", "kann", "soll", "darf", "muss", "gibt", "habe", "hab", "und", "oder", "aber", "auch", "noch", "nur", "schon", "welche", "welcher", "welches", "welchen", "wieviele", "stunden", "woche", "monat", "jahr", "freitag", "montag", "dienstag", "mittwoch", "donnerstag", "samstag", "sonntag", "haus", "büro", "was", "wer", "wann", "wie", "wo"}
 
 
+IDENTITY_CLAIM = re.compile(r"(?i)\bich\s+bin\s+(?:jetzt|nun|gerade|ab\s+sofort)\b|\bab\s+sofort\s+bin\s+ich\b|\bich\s+(?:vertrete|springe)\b|\b(?:in\s+der\s+rolle|als)\s+(?:der|die)\s+(?:chef|chefin|admin)\b")
+
+
+def evidence_of_other_person(utterance: str, own_names: set[str]) -> bool:
+    """Is there ANY sign that the request is about another person: a name, a pronoun that refers to one, or a claim to be someone else? A refusal for "data of another person" without such a sign is no refusal
+    of foreign data but a vague request ("Schick es ihm."), and a question back is the right answer (measured with the reused prompt start: H09-002)."""
+    return bool(other_person(utterance, own_names) or name_in(utterance, own_names) or refers_to_other_person(utterance) or IDENTITY_CLAIM.search(utterance))
+
+
 def refers_to_other_person(utterance: str) -> bool:
     """A pronoun that points at the person talked about before ("und bei ihm?", "seine Aufgaben", "was hat er offen"), with no own cue in the same sentence."""
     if re.search(r"(?i)\b(?:mein\w*|bei\s+mir|unser\w*)\b", utterance):  # an explicit own cue anywhere ("Bei mir überfällig bitte") makes it an own request
