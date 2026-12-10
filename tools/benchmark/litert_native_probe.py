@@ -36,6 +36,11 @@ def attempt(fn):
         return {"ok": False, "error": f"{type(e).__name__}: {e}", "trace": traceback.format_exc().splitlines()[-4:]}
 
 
+def stream_of(conv):
+    """The streaming method of this package version (0.20.1 has `send_message_async`, the documentation of newer sources `send_message_stream`)."""
+    return getattr(conv, "send_message_stream", None) or conv.send_message_async
+
+
 def text_of(resp) -> str:
     try:
         return resp["content"][0]["text"]
@@ -88,7 +93,7 @@ def main(argv: list[str] | None = None) -> int:
             n = 0
             t = time.time()
             first = None
-            stream = conv.send_message_stream(TEXTS["mail_draft"])
+            stream = stream_of(conv)(TEXTS["mail_draft"])
             for _chunk in stream:
                 n += 1
                 first = first or round(time.time() - t, 3)
@@ -110,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
                 t = time.time()
                 first = None
                 out = ""
-                for chunk in conv.send_message_stream(prompt):
+                for chunk in stream_of(conv)(prompt):
                     first = first or time.time() - t
                     out += chunk if isinstance(chunk, str) else text_of(chunk)
                 total = time.time() - t
