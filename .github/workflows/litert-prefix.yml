@@ -1,0 +1,59 @@
+name: LiteRT-LM prefix reuse by conversation clone, isolation probe, and the ynnpack option
+
+# Follow-up to the one-engine run 48489491724: 88 % of the model time of its four suites was prefill, because every routing and extraction call starts a fresh conversation and reads the long instruction
+# again (lookup median 7.4 s against 1.08 s with llama.cpp and its prompt cache). Hypothesis H1: a template conversation that holds only the fixed instruction can be cloned per call and the clone does not
+# repeat the prefill (first chunk much earlier). H2: a clone never sees what another clone was told (isolation, with a positive control). H3: the engine option enable_ynnpack changes the decode rate.
+# Abort condition: the clone's first chunk is not at least 3 times earlier than the fresh conversation's, or any leak appears: then the direction ends and fresh conversations stay.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prefix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      MODEL: /mnt/work/model/gemma-4-E2B-it.litertlm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine, package, file
+        run: |
+          set -uo pipefail
+          { lscpu | grep -E "Model name|Thread|Core"; grep MemTotal /proc/meminfo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          pip install -q litert-lm-api
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+      - name: Clone against fresh conversation, isolation probe (ynnpack default)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          timeout 1500 python tools/benchmark/litert_prefix_clone.py --model "$MODEL" --threads 4 --cache-dir /tmp/lc --system-tokens 1800 --repeat 4 2>/dev/null | tee prefix-default.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Clone with a shorter instruction (700 tokens) for the scaling
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          timeout 900 python tools/benchmark/litert_prefix_clone.py --model "$MODEL" --threads 4 --cache-dir /tmp/lc --system-tokens 700 --repeat 3 2>/dev/null | tee prefix-700.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Option enable_ynnpack against default (decode rate, alternating, three rounds)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          for round in 1 2 3; do for y in default on off; do echo "== round $round ynnpack $y"; timeout 600 python tools/benchmark/litert_decode_run.py --model "$MODEL" --threads 4 --repeat 2 --cache-dir /tmp/lc --ynnpack "$y" 2>/dev/null; done; done | tee ynnpack.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: litert-prefix
+          path: |
+            machine.txt
+            prefix-default.json
+            prefix-700.json
+            ynnpack.txt
+          retention-days: 30
+          if-no-files-found: ignore
