@@ -775,7 +775,7 @@
   "depends_on": [],
   "id": "E-045",
   "hypothesis": "Frische Referenz x86 mit Zweckgrenze für Zahlungsprognosen und englischen Terminwörtern",
-  "status": "RUNNING",
+  "status": "COMPLETED",
   "workflow": "litert-onengine.yml",
   "params": {
    "suites": "clean,human,dach,dach_v,typo,lab",
@@ -785,7 +785,11 @@
   "run_id": "48542186938",
   "requirements": [
    "RQ-AI-01"
-  ]
+  ],
+  "commit": "5bd60a3",
+  "hardware": "Xeon 6975P-C",
+  "quality": "clean 30/30, human 54/57 (H06-000, H06-001, H09-000: Modellfehler), dach 10/10, dach_v 20/20, typo 18/18, lab 160/160, 0 kritisch, Isolation 6/6 ohne Leck",
+  "note": "H15-000 und V05 bestanden (Zweckgrenze, Terminwörter); Läufer anders als der Ausgangslauf (dort EPYC 7763)"
  },
  {
   "provider": "github-actions",
