@@ -141,7 +141,7 @@
  {
   "id": "E-009",
   "hypothesis": "Qualität bei max_num_tokens 3072",
-  "status": "RUNNING",
+  "status": "COMPLETED",
   "run_id": "48518053336",
   "workflow": "litert-onengine.yml",
   "params": {
@@ -154,7 +154,10 @@
   "depends_on": [
    "E-007"
   ],
-  "model_hash": "litertlm:2e12bfd8"
+  "model_hash": "litertlm:2e12bfd8",
+  "quality": "clean 30/30, human 53/57, dach 9/10, lab 160/160: gleiche Fehlerfälle wie die frische Basis",
+  "decision": "DEFERRED für Produktion",
+  "reason": "Qualität unverändert, aber Decode bei 3072 nicht gemessen (nur 1024, 2048, 4096); der Produktkontext bleibt 4096 und 8192"
  },
  {
   "id": "E-010",
@@ -570,5 +573,23 @@
   },
   "run_id": "48523698819",
   "model_hash": "litertlm:2e12bfd8"
+ },
+ {
+  "id": "E-038",
+  "hypothesis": "Plattformmatrix Wiederholung: Windows (Klon-Probe, Hardwarebericht), macOS Apple Silicon und Intel, Linux ARM",
+  "status": "RUNNING",
+  "requirements": [
+   "RQ-DOD-03"
+  ],
+  "priority": 1,
+  "depends_on": [
+   "E-013"
+  ],
+  "provider": "github-actions",
+  "workflow": "litert-platforms.yml",
+  "params": {
+   "stand": "nach 3087f57"
+  },
+  "run_id": "48525085470"
  }
 ]
