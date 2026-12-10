@@ -1,0 +1,55 @@
+name: LiteRT-LM native Python interface – probe of what it really does on a CPU
+
+# The documentation of the native interface (litert_lm, ctypes wrapper of litert-lm-api) is checked by running it: constrained decoding with a regex and a JSON schema (LLGuidance), thinking off, isolation
+# and cloning of conversations, cancelling a stream, decode rate with speculative decoding off, on and adaptive over German office texts. Third-party package on an ephemeral runner, no credentials in the
+# checkout, no customer data. The result decides whether a one-engine architecture is possible (llama.cpp stays the qualified fallback).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      RUNNER_LABEL: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine
+        run: |
+          set -uo pipefail
+          { lscpu | grep -E "Model name|Architecture|Thread|Core" | cut -c1-200; grep MemTotal /proc/meminfo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+      - name: Package and file
+        run: |
+          set -euo pipefail
+          pip install -q litert-lm-api
+          pip show litert-lm-api | head -3 | tee -a "$GITHUB_STEP_SUMMARY" || true
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+      - name: Probe
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          timeout 2400 python tools/benchmark/litert_native_probe.py --model /mnt/work/model/gemma-4-E2B-it.litertlm --threads 4 --out probe.json 2>&1 | tail -80 | tee probe.log | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: litert-native-${{ matrix.runner }}
+          path: |
+            machine.txt
+            probe.json
+            probe.log
+          retention-days: 30
+          if-no-files-found: ignore
