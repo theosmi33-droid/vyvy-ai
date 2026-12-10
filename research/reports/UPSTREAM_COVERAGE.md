@@ -1,6 +1,6 @@
 # Upstream-Abdeckung
 
-Stand 2026-12-10T23:26:42Z. Zahlen kommen aus den Cursorn des Scouts: erfasst heißt gelesen und gezählt; „relevant“ heißt mit Auszug gespeichert. Nichts hier belegt Vollständigkeit außer der Spalte „fertig“.
+Stand 2026-12-10T23:27:50Z. Zahlen kommen aus den Cursorn des Scouts: erfasst heißt gelesen und gezählt; „relevant“ heißt mit Auszug gespeichert. Nichts hier belegt Vollständigkeit außer der Spalte „fertig“.
 
 Quellen: 57 (GitHub: 52, davon vollständig 10, begonnen 14, nicht begonnen 38; außerhalb von GitHub: 4).
 
