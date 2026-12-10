@@ -545,13 +545,19 @@
  {
   "id": "E-036",
   "hypothesis": "Robustheitssuite für Tippfehler in Spaltenwörtern",
-  "status": "QUEUED",
+  "status": "RUNNING",
   "requirements": [
    "RQ-AI-06"
   ],
   "priority": 2,
   "depends_on": [],
-  "provider": "intern"
+  "provider": "github-actions",
+  "workflow": "litert-onengine.yml",
+  "params": {
+   "suites": "typo",
+   "trials": "1"
+  },
+  "note": "Suite cases_typo.py (Spaltenwort, Monatsname, relativer Tag mit Tippfehler); bestanden = richtig oder präzise Rückfrage, nie ein falscher Tag oder Wert; perfekter Router: 18/18"
  },
  {
   "id": "E-037",

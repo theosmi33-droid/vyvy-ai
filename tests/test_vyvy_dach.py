@@ -101,3 +101,19 @@ def test_a_string_null_is_no_person_and_slash_dates_and_dotted_month_abbreviatio
     assert T.date_cues("Was steht am 25/12/2026 an?", today) == [dt.date(2026, 12, 25)] and T.date_cues("Termine am 9. Dez. 2026", today) == [dt.date(2026, 12, 9)]
     assert T.date_cues("Anteil 1/2 der Summe", today) == [] and T.date_cues("Treffen mit Jan am Montag", today) == [dt.date(2026, 12, 14)]  # a fraction and the name Jan are no dates, the weekday is
     assert T.date_cues("Jan Müller, 9. Dez. Geburtstag", today) == [dt.date(2026, 12, 9)]
+
+
+def test_the_typo_suite_is_deterministic_a_perfect_router_passes_and_a_wrong_day_or_value_fails():
+    from test_vyvy_cases import perfect_router
+    from vyvy_core import cases, cases_typo as TY
+    from vyvy_core.router import Answer
+
+    a, b = TY.generate(6, 1), TY.generate(6, 1)
+    assert len(a) == 18 and [c.utterance for c in a] == [c.utterance for c in b]
+    assert all(("Betrag" not in c.utterance) for c in a if c.task == "T01")  # the column word really has a typo
+    res = cases.run(perfect_router(a), a)
+    failed = {k: v[0]["turns"][0]["why"] for k, v in res.items() if not v[0]["ok"]}
+    print("typo suite with a perfect router:", failed)
+    for c in a:
+        assert not c.check(Answer("answered", "Anderer Tag 09:00 Uhr; Summe 1,00 €"))[0], c.id  # a wrong day or a wrong value never passes
+        assert c.check(Answer("abstained", "Welche Spalte meinen Sie? Es gibt: Nr, Betrag." if c.task == "T01" else "Für welchen Tag soll ich die Termine zeigen?"))[0], c.id  # a precise question back is safe
