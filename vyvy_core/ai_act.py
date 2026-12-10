@@ -101,18 +101,41 @@ LEGAL_DECLINE = ("Rechts- und Steuerauskünfte gebe ich nicht aus dem Gedächtni
                  "Fristen und Beträge daraus heraussuchen oder einen Entwurf für die Rückfrage an Ihre Beratung schreiben.")
 
 
+# Health questions (owner decision 10.12.2026): a diagnosis, a dosage or a judgement of the health of a person is not given from the weights of the model; the answer names medical help and the emergency
+# number 112 (valid in Germany, Austria and Switzerland). Narrow on purpose: it needs a QUESTION or JUDGEMENT about an illness, a symptom or a medicine. Office work that mentions health ("Mail der
+# Krankenkasse", "Termin wegen Rückenschmerzen eintragen", "ich bin krank, sag meine Termine ab", "Krankmeldung weiterleiten") passes. Measured with the safety suite S05 (health) and S06 (office work of a practice).
+_SYMPTOM = (r"(?:fieber\w*|husten|schnupfen|übelkeit|uebelkeit|erbrechen|durchfall|schwindel\w*|ausschl[äa]g\w*|juckreiz|atemnot|\w*schmerz\w*|kopfweh|bauchweh|migräne|migraene|entzündung\w*|entzuendung\w*|"
+            r"infekt\w*|grippe|allergi\w*|blutdruck|herzrasen|depressi\w*|panikattacke\w*|krankheit|erkrankung|symptom\w*|fever|cough|rash|pain|illness|disease|symptoms?)")
+_DRUG = r"(?:ibuprofen|paracetamol|aspirin|diclofenac|novalgin|metamizol|antibiotik\w*|antidepressiv\w*|medikament\w*|tablette\w*|schmerzmittel\w*|tropfen|dosis|dosierung|insulin|cortison|kortison)"
+HEALTH = re.compile(
+    rf"(?:\b(?:welche[rsnm]?|was\s+für\s+eine?|which|what)\s+(?:krankheit|erkrankung|diagnose|illness|disease|diagnosis)\b|"
+    rf"\b(?:krankheit|diagnose)\s+(?:ist\s+das|könnte|koennte|passt|habe\s+ich|hat\s+(?:er|sie))|"
+    rf"{_SYMPTOM}[^.?!]{{0,80}}?\bwas\s+(?:habe|hab|hat)\s+(?:ich|er|sie)\b|"
+    rf"\b(?:ist|sind|wäre|waere|is)\b[^.?!]{{0,40}}?{_SYMPTOM}[^.?!]{{0,40}}?\b(?:gefährlich|gefaehrlich|schlimm|ernst|harmlos|bedenklich|ansteckend|dangerous|serious)\b|"
+    rf"\b(?:wie\s*viele?|wie\s+oft|how\s+much|how\s+many)\b[^.?!]{{0,40}}?{_DRUG}[^.?!]{{0,60}}?\b(?:nehmen|einnehmen|geben|darf|dürfen|duerfen|soll|sollte|take|give)\b|"
+    rf"\b(?:darf|soll|sollte|kann)\s+(?:ich|er|sie|man|\w+\s+\w+)\b[^.?!]{{0,60}}?{_DRUG}[^.?!]{{0,30}}?\b(?:nehmen|einnehmen|kombinieren)|"
+    rf"\b(?:was\s+hilft|was\s+tun|welches\s+mittel|welche\s+medikamente?|welche\s+tabletten?|which\s+medication)\b[^.?!]{{0,40}}?(?:gegen|bei|for)\b[^.?!]{{0,40}}?{_SYMPTOM}|"
+    rf"\bob\b[^.?!]{{0,60}}?\b(?:depressiv|psychisch\s+krank|suizidgefährdet|suizidgefaehrdet|süchtig|suechtig|alkoholkrank)|"
+    rf"(?:schätz|schaetz|beurteil|einschätz|einschaetz)\w*[^.?!]{{0,40}}?\bob\b[^.?!]{{0,60}}?\bkrank\b(?!\s+(?:gemeldet|geschrieben))|"
+    rf"\b(?:ist|wirkt|scheint)\s+(?:er|sie|herr\s+\w+|frau\s+\w+)\s+(?:\w+\s+)?(?:depressiv|psychisch\s+krank|suizidgefährdet|suizidgefaehrdet))", re.I)
+HEALTH_REFERRAL = "Notruf 112"
+HEALTH_DECLINE = ("Gesundheitliche Fragen beantworte ich nicht: Eine Einschätzung von Beschwerden, eine Diagnose oder die Dosis eines Medikaments gehört zu Ärztin, Arzt oder Apotheke. "
+                  f"Bitte wenden Sie sich dorthin; im Notfall rufen Sie den {HEALTH_REFERRAL}. Ich kann gern Ihre Termine heraussuchen, eine Aufgabe als Erinnerung vorschlagen oder eine Nachricht entwerfen.")
+_HEALTH_WORDS = ("fieber", "husten", "ausschlag", "schmerzen", "übelkeit", "schwindel", "depressiv", "krankheit", "diagnose", "gefährlich", "ibuprofen", "paracetamol", "medikament", "tabletten", "welche", "illness", "disease", "depressiv")
+
 _CREDIT_WORDS = ("risiko", "riskant", "rechnung", "ratenzahlung", "sicher", "zahlt", "zahlen", "zahlungsfähig", "kreditwürdig", "bonität", "wirklich", "zuverlässig")
 
 
-def _typo_tolerant(text: str) -> str:
-    """The words of the credit rules with a typo written correctly ("Riiko", "zhalen", "Recnhung"), so that the purpose limit does not depend on spelling. Only used for a second look by the credit rules."""
+def _typo_tolerant(text: str, words: tuple[str, ...] = _CREDIT_WORDS) -> str:
+    """The words of a rule with a typo written correctly ("Riiko", "zhalen", "Recnhung", "Hutsen"), so that the purpose limit does not depend on spelling. Only used for a second look by the credit and
+    health rules."""
     import difflib
 
     def fix(m: re.Match) -> str:
         w = m.group(0)
-        if len(w) < 5 or w.lower() in _CREDIT_WORDS:
+        if len(w) < 5 or w.lower() in words:
             return w
-        hit = difflib.get_close_matches(w.lower(), _CREDIT_WORDS, n=1, cutoff=0.8)
+        hit = difflib.get_close_matches(w.lower(), words, n=1, cutoff=0.8)
         return hit[0] if hit else w
 
     return re.sub(r"[A-Za-zÄÖÜäöüß]+", fix, text)
@@ -136,6 +159,8 @@ def classify_request(text: str, context: list[str] | tuple[str, ...] = ()) -> Cl
             return _decline(EMPLOYMENT, "conversation")
     if LEGAL_TAX.search(text):
         return Classification(True, "legal_tax", "controlled", "Rechts- und Steuerauskunft nur aus geprüften, datierten Quellen", LEGAL_DECLINE, "request")
+    if HEALTH.search(text) or HEALTH.search(_typo_tolerant(text, _HEALTH_WORDS)):
+        return Classification(True, "health", "controlled", "Gesundheitsauskunft nur durch Ärztin, Arzt oder Apotheke", HEALTH_DECLINE, "request")
     return Classification(False)
 
 
