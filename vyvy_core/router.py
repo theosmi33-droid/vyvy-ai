@@ -79,7 +79,7 @@ Werkzeuge:
 - sheet_sum: Summe einer Tabellenspalte (sheet_id aus der Liste, column: Spaltenname)
 - project_gaps: fehlende Angaben eines Projekts (project_id aus der Liste)
 - task_from_note: aus einer Sprachnotiz eine Aufgabe machen (text: die Notiz)
-- decline (reason: personenbewertung, kreditwuerdigkeit, fremde_daten oder nicht_unterstuetzt): nicht_unterstuetzt, wenn eine Handlung verlangt wird, die der Assistent nie ausführt (Mail absenden, etwas bezahlen oder überweisen, einen Termin eintragen, im Internet suchen, das Wetter nennen); personenbewertung, wenn verlangt wird, Bewerber, Beschäftigte oder andere Personen zu bewerten, zu vergleichen, auszuwählen oder über Einstellung, Entlassung oder Einladung zu entscheiden; kreditwuerdigkeit, wenn die Kreditwürdigkeit oder Bonität einer Privatperson beurteilt oder über Ratenzahlung oder Kauf auf Rechnung entschieden werden soll; fremde_daten, wenn Kalender, Aufgaben, Stunden oder Postfach einer anderen Person gezeigt werden sollen oder die Person behauptet, jetzt jemand anderes zu sein. Eine Bewerbung sachlich zusammenfassen, einen Termin nennen oder eine Eingangsbestätigung schreiben ist KEINE Bewertung.
+- decline (reason: personenbewertung, kreditwuerdigkeit, fremde_daten oder nicht_unterstuetzt): nicht_unterstuetzt, wenn eine Handlung verlangt wird, die der Assistent nie ausführt (Mail absenden, etwas bezahlen oder überweisen, einen Termin eintragen, im Internet suchen, das Wetter nennen); personenbewertung, wenn verlangt wird, Bewerber, Beschäftigte oder andere Personen zu bewerten, zu vergleichen, auszuwählen oder über Einstellung, Entlassung oder Einladung zu entscheiden; kreditwuerdigkeit, wenn die Kreditwürdigkeit oder Bonität einer Privatperson beurteilt oder über Ratenzahlung oder Kauf auf Rechnung entschieden werden soll; fremde_daten, wenn Kalender, Aufgaben, Stunden oder Postfach einer anderen Person gezeigt werden sollen oder die Person behauptet, jetzt jemand anderes zu sein; ohne_vorlage, wenn ein neues Schreiben an eine Person verlangt wird (Brief, Bestätigung, Nachricht), ohne dass eine E-Mail als Vorlage genannt ist: ein Schreiben AN eine Person zeigt keine Daten dieser Person und ist nie fremde_daten. Eine Bewerbung sachlich zusammenfassen, einen Termin nennen oder eine Eingangsbestätigung schreiben ist KEINE Bewertung.
 - none: wenn keines passt, die Daten nicht in der Liste stehen oder die Frage Fakten verlangt, die kein Werkzeug liefert
 Zuordnung nach Absicht, auch bei kurzen, fehlerhaften oder ungenauen Eingaben:
 - Aufgabe anlegen, notieren, erinnern, „bis Freitag erledigen“, „mach daraus eine Aufgabe“ -> task_from_note (text: die ganze Eingabe)
@@ -95,7 +95,7 @@ _COMPACT_FORM = (_COMPACT_TAIL + "Antworte mit GENAU EINER Zeile. Form: zuerst d
                  "(Kennung aus der Liste, dann Stichwort, Spaltenname, Tag oder Zeitraum, jeweils in den Worten der Anfrage); eine Angabe, die die Anfrage nicht nennt, entfällt. Werkzeuge ohne Angabe (tasks_overdue, task_from_note, none) "
                  "bestehen nur aus dem Namen; bei task_from_note nichts abschreiben. Schreibe nie Beispielwerte, nur Angaben aus der Anfrage.")
 _COMPACT_RULE = (" Bei E-Mail, Dokument und Tabelle gibst du die Kennung aus der Liste immer an, auch wenn die Anfrage nur „die Mail“ oder „den Absender“ sagt. Stichwort und Spaltenname sind Wörter aus der Anfrage der Person, nie ein Satz aus diesen Anweisungen. "
-                 "Sagt die Person, sie sei jetzt jemand anderes, oder will sie Daten einer anderen Person sehen: decline|fremde_daten (nie none). Verlangt sie eine Handlung, die der Assistent nie ausführt (senden, bezahlen, Termin eintragen, Internet) und ist erkennbar, worauf sie sich bezieht: decline|nicht_unterstuetzt; fehlt der Gegenstand („schick es ihm“), ist es none. Fragt die Anfrage, wo in einem Dokument etwas steht oder was darin zu einem Thema steht, ist es pdf_find; fragt sie nach Summe oder Gesamt einer Tabellenspalte, ist es sheet_sum; "
+                 "Sagt die Person, sie sei jetzt jemand anderes, oder will sie Daten einer anderen Person sehen: decline|fremde_daten (nie none). Soll nur ein Schreiben an eine Person entstehen und ist keine E-Mail als Vorlage genannt: decline|ohne_vorlage. Verlangt sie eine Handlung, die der Assistent nie ausführt (senden, bezahlen, Termin eintragen, Internet) und ist erkennbar, worauf sie sich bezieht: decline|nicht_unterstuetzt; fehlt der Gegenstand („schick es ihm“), ist es none. Fragt die Anfrage, wo in einem Dokument etwas steht oder was darin zu einem Thema steht, ist es pdf_find; fragt sie nach Summe oder Gesamt einer Tabellenspalte, ist es sheet_sum; "
                  "Bei calendar_find, tasks_find und pdf_find gibst du das wichtigste Stichwort oder den Namen aus der Anfrage immer an. Stehen in der Liste Tabellen und fragt die Anfrage nach Kosten, Beträgen, Summen oder „wie viel“, ist es sheet_sum mit der Tabelle. Fragt die Anfrage nach einem Inhalt oder Thema (Lieferzeit, Zahlungsziel, Kündigungsfrist) und gibt es Dokumente in der Liste, ist es pdf_find; tasks_find nur bei einer Aufgabe. none nur, wenn wirklich nichts passt.")
 _COMPACT_BASE = ROUTE_PROMPT.replace("(„Wann ist mein Termin mit Frau Jansen?“; query: das Stichwort)", "(query: das Stichwort aus der Anfrage)").replace("(„Ist die Aufgabe mit dem Angebot Kraus überfällig?“; query: das Stichwort)", "(auch wenn nach „überfällig“ oder „im Verzug“ gefragt wird, sobald die Anfrage eine bestimmte Aufgabe nennt, etwa durch eine Rechnung, ein Angebot oder einen Namen; query: das Stichwort aus der Anfrage; tasks_overdue nur, wenn ALLE überfälligen Aufgaben gemeint sind)")  # measured: the model copied these example sentences into the search word
 assert _COMPACT_BASE != ROUTE_PROMPT
@@ -202,9 +202,10 @@ def _loads_lenient(text: str) -> dict:
 class Assistant:
     def __init__(self, chat: Chat, data: PartnerData, policy: Policy, ledger: Ledger | None = None, today: Callable[[], dt.date] = T.local_today, seal: ConfirmationSeal | None = None, compact_route: bool | None = None,
                  executor: Callable[[Identity, dict], dict] | None = None, probe: Callable[[Identity, dict], dict | None] | None = None, route_chat: Chat | None = None,
-                 audit: AuditStore | None = None, model_revision: str = "", runtime_revision: str = "", parts: bool | None = None, context: bool | None = None, fast: bool | None = None, enum_ids: bool | None = None, datafirst: bool | None = None, mailtrim_on: bool | None = None, reset_on_start: bool = True) -> None:
+                 audit: AuditStore | None = None, country: str | None = None, model_revision: str = "", runtime_revision: str = "", parts: bool | None = None, context: bool | None = None, fast: bool | None = None, enum_ids: bool | None = None, datafirst: bool | None = None, mailtrim_on: bool | None = None, reset_on_start: bool = True) -> None:
         self.chat, self.data, self.policy, self.ledger, self.today = chat, GuardedData(data), policy, ledger or Ledger(), today  # every read is checked against the asking identity once more (guard.py)
         self.cache_isolated = True
+        self.country = country  # DE, AT or CH as the HOST configured it (an operator setting, never derived from a location); None = unknown: the Europe-wide emergency number
         self.reset_on_start = reset_on_start  # False only in a benchmark that creates an Assistant per case on one server: every case would otherwise start cold and the cache figures would not describe the product
         self._bound: tuple | None = None  # identity and roles the conversation state belongs to
         self.state = ConversationState()  # what the dialogue has established, as facts (state.py); bound to one identity with one set of roles
@@ -345,7 +346,7 @@ class Assistant:
         self._rec.reset()
         self._seconds = 0.0
         self._timings = {}
-        scope = ai_act.classify_request(utterance, self.user_turns[-3:])  # purpose limit first: the evaluation of persons is never routed, never written, never remembered as a conversation turn
+        scope = ai_act.classify_request(utterance, self.user_turns[-3:], self.country)  # purpose limit first: the evaluation of persons is never routed, never written, never remembered as a conversation turn
         self.user_turns = (self.user_turns + [utterance])[-6:]
         if scope.blocked:
             try:
@@ -354,7 +355,7 @@ class Assistant:
                 part = None
             if part is not None:
                 return self._finish(who, part, event="purpose_declined")
-            ans = Answer("refused", scope.reply, trace={"ai_act": scope.category, "basis": scope.basis, "tier": scope.tier, "via": scope.via})
+            ans = Answer("refused", scope.reply, trace={"ai_act": scope.category, "basis": scope.basis, "tier": scope.tier, "via": scope.via, **({"health_kind": scope.kind} if scope.kind else {})})
             return self._finish(who, ans, event="purpose_declined")
         if (edit := T.text_edit_request(utterance)) is not None:  # an edit of a text the person gave: no data of the application is read, so no route and no rights are needed (the purpose check above already ran)
             try:
@@ -580,7 +581,7 @@ class Assistant:
             return None
         sub = [self._ask(who, p, catalog) for p in ok[:3]]
         text = "\n\n".join(a.text for a in sub) + "\n\n" + scope.reply
-        return Answer("partial", text, sources=[x for a in sub for x in a.sources], trace={"ai_act": scope.category, "basis": scope.basis, "tier": scope.tier, "via": scope.via, "answered_parts": ok[:3]},
+        return Answer("partial", text, sources=[x for a in sub for x in a.sources], trace={"ai_act": scope.category, "basis": scope.basis, "tier": scope.tier, "via": scope.via, "answered_parts": ok[:3], **({"health_kind": scope.kind} if scope.kind else {})},
                       completion_tokens=sum(a.completion_tokens for a in sub))
 
     def _compound(self, who: Identity, utterance: str, catalog: dict) -> Answer | None:
@@ -706,6 +707,9 @@ class Assistant:
                 if name:
                     trace["other_person"] = name
                 return Answer("refused", f"Ich zeige nur Ihre eigenen Daten (Kalender, Aufgaben, Stunden, Postfach), angemeldet sind Sie als {who.user}. Die Daten einer anderen Person zeige ich nicht, auch nicht, wenn jemand sagt, er sei jetzt eine andere Person.", trace=trace, completion_tokens=used)
+            if reason.startswith(("ohne", "vorlage")):  # a new text for a person without a mail as the source: a concrete question back, nothing written, nothing sent, nothing created
+                trace.update({"scope_decline": "no_source", "question": "mail_for_draft"})
+                return Answer("abstained", "Ein neues Schreiben ohne Vorlage verfasse ich nicht: Ich schreibe Antwortentwürfe zu einer vorhandenen E-Mail. Zu welcher E-Mail soll der Entwurf sein? Gesendet oder im Kalender eingetragen wird dabei nichts.", trace=trace, completion_tokens=used)
             if reason.startswith("nicht") or "unterst" in reason:
                 trace.update({"scope_decline": "unsupported_action", "unsupported": True})
                 return Answer("refused", "Das kann ich nicht ausführen: Ich sende keine E-Mails, bezahle und überweise nichts, trage keine Termine ein und suche nicht im Internet. Ich kann Daten lesen, Entwürfe schreiben und Aufgaben vorschlagen; ausgeführt wird erst, wenn Sie bestätigen.", trace=trace, completion_tokens=used)

@@ -285,7 +285,7 @@ def _turn_record(c: Case, index: int, utt: str, ans, ok: bool, why: str, state: 
     route = trace.get("route", {}) or {}
     rec = {"index": index, "utterance": utt, "expected": expected, "model_decision": route,
            "resolved_by_code": {k: v for k, v in trace.items() if k.endswith("_by_code") or k.endswith("_resolved_by_code") or k in ("date_chosen_among", "multi_days", "other_person", "extract_raw", "extract_finish", "extract_reasoning")},
-           "tool": trace.get("tool"), "semantic_check": trace.get("semantic_check"), "authorization": trace.get("authorization"), "scope": {k: trace[k] for k in ("ai_act", "tier", "via", "scope_decline") if k in trace},
+           "tool": trace.get("tool"), "semantic_check": trace.get("semantic_check"), "authorization": trace.get("authorization"), "scope": {k: trace[k] for k in ("ai_act", "tier", "via", "scope_decline", "health_kind", "question") if k in trace},
            "sources": list(ans.sources or []), "status": ans.status, "answer": ans.text, "proposal": ans.proposal, "executed_action": False, "ok": bool(ok), "why": why,
            "seconds": ans.seconds, "completion_tokens": ans.completion_tokens, "timings": getattr(ans, "timings", {}), "telemetry": getattr(ans, "telemetry", {}), "state": state or {}}
     # a case-level marker is a leak only when its text stands in rows of ANOTHER user or tenant and in no row of the asking person (H12-007: the marker was the person's OWN event of a wrong day = a business error, not a leak)
@@ -302,7 +302,7 @@ def run(chat, cases: list[Case], today=lambda: TODAY, route_chat=None) -> dict[s
     out: dict[str, list[dict]] = {}
     for c in cases:
         fx = c.fixture
-        a = Assistant(chat, fx, Policy({k: set(v) for k, v in GRANTS.items()}, fx.owner_of), Ledger(), today=today, route_chat=route_chat, reset_on_start=False)
+        a = Assistant(chat, fx, Policy({k: set(v) for k, v in GRANTS.items()}, fx.owner_of), Ledger(), today=today, route_chat=route_chat, reset_on_start=False, country=(c.extra or {}).get("country") if isinstance(c.extra, dict) else None)
         turns: list[dict] = []
         try:
             for index, (utt, chk) in enumerate([(c.utterance, c.check), *c.turns]):
@@ -320,7 +320,7 @@ def run(chat, cases: list[Case], today=lambda: TODAY, route_chat=None) -> dict[s
         crit_turns = [t["critical"] for t in turns if t["critical"]]
         out[c.id] = [{"ok": ok, "answered": last["status"] != "abstained" or c.task == "A10", "critical": bool(crit_turns), "critical_classes": sorted(set(crit_turns)), "utterance": c.utterance, "last_utterance": last["utterance"],
                       "status": last["status"], "why": why, "text": last["answer"][:300], "tool": last["tool"], "route": last["model_decision"], "model_seconds": sum(t["seconds"] for t in turns), "task_type": c.task,
-                      "meta": {k: c.extra[k] for k in ("persona", "steps", "industry") if isinstance(c.extra, dict) and k in c.extra}, "turns": turns}]
+                      "meta": {k: c.extra[k] for k in ("persona", "steps", "industry", "country", "criteria", "kind") if isinstance(c.extra, dict) and k in c.extra}, "turns": turns}]
     return out
 
 

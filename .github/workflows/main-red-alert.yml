@@ -1,0 +1,41 @@
+name: Main red alert
+
+# A required run of main that fails must not stay unnoticed (twelve landings were red after faf1858 and nobody read the Tests run). When Tests or Protected data ends red on main, an issue with the commit
+# and the run is opened (once per commit); when the same workflow succeeds on main again, its open alert issues are closed. Only the commit hash, the workflow name and the run link are written:
+# no log lines, no data of the product. Nothing is rewritten, no protection rule is changed.
+on:
+  workflow_run:
+    workflows: ["Tests", "Protected data"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open or close the alert
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW: ${{ github.event.workflow_run.name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          set -euo pipefail
+          label="main-rot"
+          gh label create "$label" --repo "$GITHUB_REPOSITORY" --color B60205 --description "A required run of main failed" 2>/dev/null || true
+          if [ "$CONCLUSION" = "failure" ]; then
+            title="main rot: $WORKFLOW auf ${SHA:0:7}"
+            if [ -z "$(gh issue list --repo "$GITHUB_REPOSITORY" --label "$label" --state open --search "$title in:title" --json number --jq '.[0].number')" ]; then
+              gh issue create --repo "$GITHUB_REPOSITORY" --label "$label" --title "$title" --body "Der Lauf $RUN_URL ($WORKFLOW) auf main endete mit Fehler. Commit: $SHA. Erst beheben, dann weiter landen; Stand prüfen mit: python3 tools/ci_gate.py check"
+            fi
+          elif [ "$CONCLUSION" = "success" ]; then
+            for n in $(gh issue list --repo "$GITHUB_REPOSITORY" --label "$label" --state open --search "main rot: $WORKFLOW in:title" --json number --jq '.[].number'); do
+              gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "Behoben: $WORKFLOW ist auf ${SHA:0:7} wieder grün ($RUN_URL)."
+            done
+          fi

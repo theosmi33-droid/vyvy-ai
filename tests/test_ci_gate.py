@@ -1,0 +1,75 @@
+"""Release gate (tools/ci_gate.py): the verdict for the head of main is decided from the commit that a run really executed, never from "the last run was green"."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import ci_gate as G  # noqa: E402
+
+HEAD = "h" * 40
+ANC = {"a" * 40, "b" * 40, "c" * 40}
+TESTS_FILTER = ["vyvy_core/**", "tests/**", "tools/**", ".github/workflows/**"]
+
+
+def run(sha, status="completed", conclusion="success", i=1):
+    return {"id": i, "sha": sha, "status": status, "conclusion": conclusion}
+
+
+def judge(runs, changed=(), patterns=TESTS_FILTER):
+    return G.judge(HEAD, runs, lambda sha, h: sha in ANC, lambda a, b: list(changed), patterns)
+
+
+def test_a_green_run_of_the_head_is_green_and_a_red_one_is_red():
+    assert judge([run(HEAD)])["state"] == "GREEN"
+    assert judge([run(HEAD, conclusion="failure")])["state"] == "RED"
+
+
+def test_a_run_that_is_still_running_is_pending_never_green():
+    assert judge([run(HEAD, status="in_progress", conclusion="")])["state"] == "PENDING"
+    assert judge([run(HEAD, status="queued", conclusion="")])["state"] == "PENDING"
+
+
+def test_a_green_run_of_an_older_commit_covers_the_head_only_if_no_listened_to_file_changed_since():
+    assert judge([run("a" * 40)], changed=["research/state.json"])["state"] == "GREEN"  # a bot commit outside the path filter starts no run
+    r = judge([run("a" * 40)], changed=["research/state.json", "vyvy_core/ai_act.py"])
+    assert r["state"] == "UNKNOWN" and "1 Datei" in r["why"]  # negative control: the code changed after the green run, nobody tested it
+
+
+def test_the_twelve_unnoticed_red_landings_cannot_hide_behind_an_older_green_run():
+    # newest relevant run is red: it decides, although older runs were green
+    assert judge([run("c" * 40, conclusion="failure", i=3), run("b" * 40, i=2), run("a" * 40, i=1)], changed=["vyvy_core/x.py"])["state"] == "RED"
+
+
+def test_a_cancelled_run_is_ignored_and_a_run_of_a_foreign_commit_does_not_count():
+    assert judge([run(HEAD, conclusion="cancelled", i=2), run(HEAD, i=1)])["state"] == "GREEN"
+    assert judge([run("z" * 40)])["state"] == "UNKNOWN"
+    assert judge([])["state"] == "UNKNOWN"
+
+
+def test_the_verdict_is_the_worst_of_the_required_workflows():
+    s = lambda x: {"state": x}  # noqa: E731
+    assert G.combine({"a": s("GREEN"), "b": s("GREEN")}) == "GREEN"
+    assert G.combine({"a": s("GREEN"), "b": s("PENDING")}) == "PENDING"
+    assert G.combine({"a": s("UNKNOWN"), "b": s("PENDING")}) == "PENDING"
+    assert G.combine({"a": s("GREEN"), "b": s("RED"), "c": s("PENDING")}) == "RED"
+    assert G.combine({}) == "UNKNOWN"
+
+
+def test_the_path_filter_is_read_from_the_real_workflow_files():
+    tests = G.path_filter((ROOT / ".github/workflows/tests.yml").read_text(encoding="utf-8"))
+    assert tests and "vyvy_core/**" in tests and "tests/**" in tests
+    assert G.path_filter((ROOT / ".github/workflows/protected-data.yml").read_text(encoding="utf-8")) is None  # every push starts it
+    assert G.matches("vyvy_core/ai_act.py", tests) and not G.matches("research/state.json", tests) and G.matches("anything", None)
+
+
+def test_the_counts_of_a_junit_file_name_skipped_tests_with_their_reasons(tmp_path):
+    x = tmp_path / "j.xml"
+    x.write_text('<testsuites><testsuite tests="4" failures="1" errors="0" skipped="2">'
+                 '<testcase name="a"/><testcase name="b"><failure message="x"/></testcase>'
+                 '<testcase name="c"><skipped message="needs model"/></testcase><testcase name="d"><skipped message="needs model"/></testcase></testsuite></testsuites>', encoding="utf-8")
+    r = G.summarize(str(x), "abc")
+    assert (r["tests"], r["failures"], r["skipped"], r["passed"]) == (4, 1, 2, 1) and r["skip_reasons"] == {"needs model": 2} and r["sha"] == "abc"

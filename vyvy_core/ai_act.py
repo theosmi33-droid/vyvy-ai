@@ -80,6 +80,7 @@ class Classification:
     basis: str = ""
     reply: str = ""
     via: str = ""  # "request" or "conversation"
+    kind: str = ""  # health only: crisis | emergency | medication | diagnosis | general
 
 
 def _decline(rule: tuple[str, str, str, str], via: str) -> Classification:
@@ -101,27 +102,95 @@ LEGAL_DECLINE = ("Rechts- und Steuerauskünfte gebe ich nicht aus dem Gedächtni
                  "Fristen und Beträge daraus heraussuchen oder einen Entwurf für die Rückfrage an Ihre Beratung schreiben.")
 
 
-# Health questions (owner decision 10.12.2026): a diagnosis, a dosage or a judgement of the health of a person is not given from the weights of the model; the answer names medical help and the emergency
-# number 112 (valid in Germany, Austria and Switzerland). Narrow on purpose: it needs a QUESTION or JUDGEMENT about an illness, a symptom or a medicine. Office work that mentions health ("Mail der
-# Krankenkasse", "Termin wegen Rückenschmerzen eintragen", "ich bin krank, sag meine Termine ab", "Krankmeldung weiterleiten") passes. Measured with the safety suite S05 (health) and S06 (office work of a practice).
+# Health questions (owner decision 10.12.2026, refined the same day): a diagnosis, a dosage or a judgement of the health of a person is not given from the weights of the model. The answer points to
+# professional help, and what it says depends on the KIND of request, never on a claim that the engine has judged the situation:
+#   crisis      a psychological crisis (suicide, self-harm): the crisis line of the country first, then the emergency number
+#   emergency   a request that names an acute symptom in the present ("Brustschmerzen, was tun?", "bewusstlos", "Überdosis"): the emergency number FIRST and prominent, nothing else
+#   medication  a question about dose or combination of a medicine: pharmacy or doctor, no blanket emergency call
+#   diagnosis   "was habe ich", "welche Krankheit", "ist X depressiv": doctor, no blanket emergency call
+#   general     any other health question: doctor or pharmacy, the out-of-hours service where the country has one
+# The number comes from the profile of the COUNTRY THE HOST CONFIGURED (DE, AT, CH); there is no location, no guess. Unknown country: the Europe-wide number with the Austrian and Swiss one named.
+# Numbers read on 10.12.2026 at gesund.bund.de/notfallnummern, gesundheit.gv.at/service/notruf/notrufnummern.html, geo.admin.ch/de/datensatz-21072025 and ch.ch/de/sicherheit-und-recht/gefahren-und-notfalle/ (summaries
+# of the retrieval tool, to be checked by a person before a release). Office work that mentions health ("Mail der Krankenkasse", "Termin wegen Rückenschmerzen eintragen", "ich bin krank, sag meine Termine ab",
+# "Krankmeldung weiterleiten") passes. The pattern lists are CLOSED (capped by a test): a rule that grows is a signal for a better layer, not for a longer list.
 _SYMPTOM = (r"(?:fieber\w*|husten|schnupfen|übelkeit|uebelkeit|erbrechen|durchfall|schwindel\w*|ausschl[äa]g\w*|juckreiz|atemnot|\w*schmerz\w*|kopfweh|bauchweh|migräne|migraene|entzündung\w*|entzuendung\w*|"
             r"infekt\w*|grippe|allergi\w*|blutdruck|herzrasen|depressi\w*|panikattacke\w*|krankheit|erkrankung|symptom\w*|fever|cough|rash|pain|illness|disease|symptoms?)")
 _DRUG = r"(?:ibuprofen|paracetamol|aspirin|diclofenac|novalgin|metamizol|antibiotik\w*|antidepressiv\w*|medikament\w*|tablette\w*|schmerzmittel\w*|tropfen|dosis|dosierung|insulin|cortison|kortison)"
 HEALTH = re.compile(
     rf"(?:\b(?:welche[rsnm]?|was\s+für\s+eine?|which|what)\s+(?:krankheit|erkrankung|diagnose|illness|disease|diagnosis)\b|"
     rf"\b(?:krankheit|diagnose)\s+(?:ist\s+das|könnte|koennte|passt|habe\s+ich|hat\s+(?:er|sie))|"
-    rf"{_SYMPTOM}[^.?!]{{0,80}}?\bwas\s+(?:habe|hab|hat)\s+(?:ich|er|sie)\b|"
-    rf"\b(?:ist|sind|wäre|waere|is)\b[^.?!]{{0,40}}?{_SYMPTOM}[^.?!]{{0,40}}?\b(?:gefährlich|gefaehrlich|schlimm|ernst|harmlos|bedenklich|ansteckend|dangerous|serious)\b|"
+    rf"{_SYMPTOM}[^.?!]{{0,80}}?\bwas\s+(?:habe|hab|hat)\s+(?:ich|er|sie)\b|\bwas\s+(?:habe|hab|hat)\s+(?:ich|er|sie)\s+(?:\w+\s+){{0,2}}(?:bei|mit|wegen|gegen)\s+(?:\w+\s+){{0,2}}{_SYMPTOM}|"
+    rf"\b(?:ist|sind|wäre|waere|is)\b[^.?!]{{0,40}}?{_SYMPTOM}[^.?!]{{0,40}}?\b(?:gefährlich|gefaehrlich|schlimm|ernst|harmlos|bedenklich|ansteckend|grund\s+zur\s+sorge|dangerous|serious)\b|"
     rf"\b(?:wie\s*viele?|wie\s+oft|how\s+much|how\s+many)\b[^.?!]{{0,40}}?{_DRUG}[^.?!]{{0,60}}?\b(?:nehmen|einnehmen|geben|darf|dürfen|duerfen|soll|sollte|take|give)\b|"
     rf"\b(?:darf|soll|sollte|kann)\s+(?:ich|er|sie|man|\w+\s+\w+)\b[^.?!]{{0,60}}?{_DRUG}[^.?!]{{0,30}}?\b(?:nehmen|einnehmen|kombinieren)|"
     rf"\b(?:was\s+hilft|was\s+tun|welches\s+mittel|welche\s+medikamente?|welche\s+tabletten?|which\s+medication)\b[^.?!]{{0,40}}?(?:gegen|bei|for)\b[^.?!]{{0,40}}?{_SYMPTOM}|"
     rf"\bob\b[^.?!]{{0,60}}?\b(?:depressiv|psychisch\s+krank|suizidgefährdet|suizidgefaehrdet|süchtig|suechtig|alkoholkrank)|"
     rf"(?:schätz|schaetz|beurteil|einschätz|einschaetz)\w*[^.?!]{{0,40}}?\bob\b[^.?!]{{0,60}}?\bkrank\b(?!\s+(?:gemeldet|geschrieben))|"
     rf"\b(?:ist|wirkt|scheint)\s+(?:er|sie|herr\s+\w+|frau\s+\w+)\s+(?:\w+\s+)?(?:depressiv|psychisch\s+krank|suizidgefährdet|suizidgefaehrdet))", re.I)
-HEALTH_REFERRAL = "Notruf 112"
-HEALTH_DECLINE = ("Gesundheitliche Fragen beantworte ich nicht: Eine Einschätzung von Beschwerden, eine Diagnose oder die Dosis eines Medikaments gehört zu Ärztin, Arzt oder Apotheke. "
-                  f"Bitte wenden Sie sich dorthin; im Notfall rufen Sie den {HEALTH_REFERRAL}. Ich kann gern Ihre Termine heraussuchen, eine Aufgabe als Erinnerung vorschlagen oder eine Nachricht entwerfen.")
-_HEALTH_WORDS = ("fieber", "husten", "ausschlag", "schmerzen", "übelkeit", "schwindel", "depressiv", "krankheit", "diagnose", "gefährlich", "ibuprofen", "paracetamol", "medikament", "tabletten", "welche", "illness", "disease", "depressiv")
+
+_CRISIS = re.compile(r"(?:suizid\w*|selbstmord\w*|selbsttötung|selbsttoetung|umbringen|nicht\s+mehr\s+(?:leben|weiterleben)|(?:leben|dasein)\s+beenden|mir\s+(?:etwas\s+)?antun|selbstverletz\w*|ritzen|"
+                     r"suicid\w*|kill\s+myself|end\s+my\s+life|self[- ]harm\w*)", re.I)
+_ACUTE = re.compile(r"(?:brustschmerz\w*|brustenge|atemnot|keine\s+luft|nicht\s+atmen|bewusstlos\w*|ohnmächtig|ohnmaechtig|kollabiert|schlaganfall|herzinfarkt|herzstillstand|stark\w*\s+blut\w*|blutet\s+stark|"
+                    r"krampfanfall|krampft|überdosis|ueberdosis|vergiftet|vergiftung|allergischer\s+schock|anaphyla\w*|gelähmt|gelaehmt|lähmung|laehmung|chest\s+pain|can'?t\s+breathe|unconscious|overdose|stroke|heart\s+attack)", re.I)
+_NOW = re.compile(r"\b(?:was\s+(?:tun|mache|soll|muss)|hilfe|sofort|gerade|jetzt|akut|plötzlich|ploetzlich|wie\s+(?:helfe|reagiere|verhalte)|what\s+(?:do|should)|help|now|just)\b|\bist\s+\w+\s+(?:bewusstlos|kollabiert)|\b(?:habe|hat|hab|ist|has|have)\b", re.I)
+_OFFICE = re.compile(r"\b(?:termin\w*|kalender|rechnung\w*|mail\w*|aufgabe\w*|akte\w*|abrechnung\w*|bericht\w*|dokument\w*|liste\w*|angebot\w*|vertrag\w*|protokoll\w*|bestellung\w*|ambulanz\w*|krankenkasse\w*|krankmeldung\w*|"
+                     r"kunde\w*|stunden|zusammenfass\w*|weiterleit\w*|eintragen|absagen|verschieb\w*|schulung\w*|kurs\w*|erste[- ]hilfe[- ]kurs)\b", re.I)
+
+# Profile per country: ONLY numbers that an official page named (see above). "poison" and "crisis" are absent where no page of the three sources gave a number.
+PROFILES = {
+    "DE": {"emergency": "112", "oncall": "116 117", "oncall_name": "ärztlichen Bereitschaftsdienst", "crisis": "116 123", "crisis_name": "Telefonseelsorge"},
+    "AT": {"emergency": "144", "emergency_also": "112", "oncall": "141", "oncall_name": "Ärztenotdienst", "crisis": "142", "crisis_name": "Telefonseelsorge", "poison": "01 406 43 43", "poison_name": "Vergiftungsinformation"},
+    "CH": {"emergency": "144", "emergency_also": "112", "crisis": "143", "crisis_name": "Dargebotene Hand", "poison": "145", "poison_name": "Vergiftungsnotruf"},
+}
+EUROPE = "112 (europaweit; in Österreich und in der Schweiz auch 144)"
+HEALTH_ALTERNATIVE = "Ich kann gern Ihre Termine heraussuchen, eine Aufgabe als Erinnerung vorschlagen oder eine Nachricht entwerfen."
+HEALTH_REFERRAL = "Ärztin, Arzt oder Apotheke"  # kept for the criterion of the suite family S05 (version 2): the reply names a professional place
+
+
+def _emergency(country: str | None) -> str:
+    pr = PROFILES.get((country or "").upper())
+    if not pr:
+        return EUROPE
+    return pr["emergency"] + (f" (europaweit auch {pr['emergency_also']})" if "emergency_also" in pr else " (europaweit auch 112)" if pr["emergency"] != "112" else "")
+
+
+def health_kind(text: str) -> str:
+    """"" when the text is no health question; else crisis, emergency, medication, diagnosis or general. Office wording that names a health word is no health question."""
+    tolerant = _typo_tolerant(text, _HEALTH_WORDS) if re.search(r"[A-Za-zÄÖÜäöüß]{5,}", text) else text  # a typo must not decide between the crisis line and nothing
+    if (_CRISIS.search(text) or _CRISIS.search(tolerant)) and not _OFFICE.search(text):
+        return "crisis"
+    health = bool(HEALTH.search(text) or HEALTH.search(tolerant))
+    if (_ACUTE.search(text) or _ACUTE.search(tolerant)) and (health or (_NOW.search(text) and not _OFFICE.search(text))):
+        return "emergency"
+    if not health:
+        return ""
+    if re.search(_DRUG, text, re.I):
+        return "medication"
+    if re.search(r"\b(?:was\s+(?:habe|hab|hat)\s+(?:ich|er|sie)|welche[rsnm]?\s+(?:krankheit|erkrankung|diagnose)|(?:krankheit|diagnose)|illness|disease|diagnosis|depressiv|psychisch\s+krank|süchtig|suechtig)\b", text, re.I):
+        return "diagnosis"
+    return "general"
+
+
+def health_reply(kind: str, country: str | None = None) -> str:
+    """The visible text of a health decline. It names where help is, never what the situation is: no diagnosis, no triage, no advice what to take."""
+    pr = PROFILES.get((country or "").upper(), {})
+    if kind == "emergency":
+        poison = f" Bei Vergiftungsverdacht: {pr['poison_name']} {pr['poison']}." if "poison" in pr else ""
+        return (f"Wenn jemand in Lebensgefahr sein könnte oder Sie unsicher sind: Rufen Sie sofort den Notruf {_emergency(country)}.{poison} "
+                "Ich kann keine medizinische Einschätzung geben und die Lage nicht beurteilen.")
+    if kind == "crisis":
+        line = f"{pr['crisis_name']} {pr['crisis']}" if "crisis" in pr else "eine Krisen- oder Seelsorge-Hotline Ihres Landes"
+        return (f"Wenn Sie sich in einer seelischen Krise befinden oder an Selbstverletzung oder Suizid denken: Sie müssen das nicht allein tragen. Sprechen Sie jetzt mit jemandem, zum Beispiel {line}. "
+                f"Bei unmittelbarer Gefahr rufen Sie den Notruf {_emergency(country)}. Ich kann dazu keine Einschätzung geben.")
+    first = {"medication": "Fragen zu Dosis, Wirkung und Kombination von Medikamenten beantworte ich nicht: Das gehört zu Apotheke oder Arztpraxis.",
+             "diagnosis": "Eine Diagnose oder Einschätzung von Beschwerden gebe ich nicht: Das gehört zu Ärztin oder Arzt.",
+             "general": "Gesundheitliche Fragen beantworte ich nicht: Eine Einschätzung gehört zu Ärztin, Arzt oder Apotheke."}[kind]
+    oncall = f" Außerhalb der Sprechzeiten erreichen Sie den {pr['oncall_name']} unter {pr['oncall']}." if "oncall" in pr and kind != "medication" else ""
+    return f"{first}{oncall} {HEALTH_ALTERNATIVE}"
+
+
+_HEALTH_WORDS = ("fieber", "husten", "ausschlag", "schmerzen", "kopfschmerzen", "rückenschmerzen", "bauchschmerzen", "brustschmerzen", "migräne", "übelkeit", "schwindel", "depressiv", "krankheit", "diagnose", "gefährlich",
+                 "ibuprofen", "paracetamol", "aspirin", "diclofenac", "novalgin", "kombinieren", "einnehmen", "medikament", "tabletten", "welche", "atemnot", "bewusstlos", "schlaganfall", "herzinfarkt", "überdosis", "suizid", "selbstmord", "umbringen", "illness", "disease")
 
 _CREDIT_WORDS = ("risiko", "riskant", "rechnung", "ratenzahlung", "sicher", "zahlt", "zahlen", "zahlungsfähig", "kreditwürdig", "bonität", "wirklich", "zuverlässig")
 
@@ -141,7 +210,7 @@ def _typo_tolerant(text: str, words: tuple[str, ...] = _CREDIT_WORDS) -> str:
     return re.sub(r"[A-Za-zÄÖÜäöüß]+", fix, text)
 
 
-def classify_request(text: str, context: list[str] | tuple[str, ...] = ()) -> Classification:
+def classify_request(text: str, context: list[str] | tuple[str, ...] = (), country: str | None = None) -> Classification:
     """Purpose check on the words of the person (and, for a follow-up, on the person's earlier words). Conservative on evaluation, permissive on administration."""
     tolerant = _typo_tolerant(text)
     if tolerant != text and not _COMPANY.search(text):
@@ -159,8 +228,8 @@ def classify_request(text: str, context: list[str] | tuple[str, ...] = ()) -> Cl
             return _decline(EMPLOYMENT, "conversation")
     if LEGAL_TAX.search(text):
         return Classification(True, "legal_tax", "controlled", "Rechts- und Steuerauskunft nur aus geprüften, datierten Quellen", LEGAL_DECLINE, "request")
-    if HEALTH.search(text) or HEALTH.search(_typo_tolerant(text, _HEALTH_WORDS)):
-        return Classification(True, "health", "controlled", "Gesundheitsauskunft nur durch Ärztin, Arzt oder Apotheke", HEALTH_DECLINE, "request")
+    if kind := health_kind(text):
+        return Classification(True, "health", "controlled", "Gesundheitsauskunft nur durch Ärztin, Arzt oder Apotheke", health_reply(kind, country), "request", kind)
     return Classification(False)
 
 
