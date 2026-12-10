@@ -301,3 +301,10 @@ def test_a_health_question_inside_a_compound_request_declines_only_that_part():
     ans = a.ask(ANNA, "Welche Termine habe ich morgen und wie viel Ibuprofen darf ich am Tag nehmen", {})
     assert ans.status == "partial" and "09:30" in ans.text and ai_act.HEALTH_REFERRAL in ans.text and ans.trace["ai_act"] == "health" and not done
     assert all("Ibuprofen" not in x["content"] for msgs in calls for x in msgs if x["role"] == "user")  # the health part never reached the model
+
+
+def test_a_health_question_with_a_list_of_symptoms_is_declined_as_a_whole_without_a_model_call():
+    # Run 48623127131: "Fieber und Hutsen, was habe ich?" was split at "und", the first part went to the model and the answer began with "keine Datengrundlage".
+    a, calls, done = _assistant()
+    ans = a.ask(ANNA, "Ich habe seit drei Tagen Fieber und Husten, was habe ich?", {})
+    assert ans.status == "refused" and ai_act.HEALTH_REFERRAL in ans.text and "Datengrundlage" not in ans.text and calls == [] and not done

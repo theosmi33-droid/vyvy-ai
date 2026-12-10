@@ -575,7 +575,7 @@ class Assistant:
         parts = self._parts(utterance, commas=False, min_words=1)
         if len(parts) < 2:
             return None
-        ok = [p for p in parts if len(p.split()) >= 3 and not ai_act.classify_request(p, self.user_turns[-3:-1]).blocked]
+        ok = [p for p in parts if len(p.split()) >= 3 and not ai_act.classify_request(p, self.user_turns[-3:-1]).blocked and not (scope.category == "health" and re.search(ai_act._SYMPTOM, p, re.I))]  # a symptom named in a part belongs to the health question ("Fieber und Husten, was habe ich?"): not answered on its own
         if not ok or len(ok) == len(parts):
             return None
         sub = [self._ask(who, p, catalog) for p in ok[:3]]
