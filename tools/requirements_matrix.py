@@ -93,6 +93,31 @@ def engine_rows() -> list[dict]:
              "tests": t, "security": "–", "risk": "–", "prio": p, "evidence": t} for i, d, c, t, st, p in spec]
 
 
+EXTRA_NEEDS = [  # (id, assumption of the engine, file in this repository that carries it, what it blocks TODAY)
+    ("ZU-01", "Die Partneranwendung stellt eine autorisierte Testinstanz mit erfundenen Daten bereit (Lauf der 16 Zusagen, Ende-zu-Ende-Läufe).", "tools/host_contract.py, tests/test_host_contract.py (VYVY_HOST_FIXTURE)", "Gates D und E (Ende-zu-Ende, Personentrennung); keine Architekturentscheidung"),
+    ("ZU-02", "Das Feld person der Aufgabenextraktion ist im Vertrag typisiert nullable; die Zeichenfolgen null/none/-/keine sind kein Wert.", "docs/VYVY_AI_INTEGRATION_CONTRACT.md Abschnitt 5, vyvy_core/tools.py (_NO_PERSON)", "nur die Endfassung der Normalisierung; die begrenzte Fassung gilt bis zur Antwort"),
+    ("ZU-03", "Die Anwendung will einen Abbruch und eine Fortschrittsmeldung laufender KI-Operationen.", "docs/VYVY_AI_INTEGRATION_CONTRACT.md Abschnitt 4 (RQ-AI-07)", "Schnittstellenentwurf der Engine (Abbruch mit Frist)"),
+    ("ZU-04", "Die Anwendung ruft die Engine im Prozess (Bibliothek), nicht über HTTP.", "docs/VYVY_AI_INTEGRATION_CONTRACT.md Abschnitt 1", "Wahl zwischen Vertragstest im Prozess und Pact (HTTP); heute im Prozess angenommen, ungeprüft"),
+    ("ZU-05", "Der Anwendungsdienst startet die Engine neu, wenn der native Prozess nach dem Beenden mit einem Fehlercode endet.", "docs/VYVY_AI_INTEGRATION_CONTRACT.md Abschnitt 4 (RQ-AI-08)", "Freigabe der Laufzeit LiteRT-LM als einzige Engine"),
+    ("ZU-06", "Messung des Gesamtprodukts (Anwendung plus KI) auf 4, 8 und 16 GB braucht die Anwendung selbst und eine Testumgebung.", "research/experiments.json (E-033)", "Gate F; Budgets für Anwendungsstart und Gesamtlatenz"),
+]
+
+
+def commitments_table(rows: list[dict]) -> list[str]:
+    out = ["", "## Zusagen, die das Produkt geben muss (Annahme, tragende Datei, Blockade heute)", "",
+           "Alle Zeilen sind **ungeprüfte Annahmen der Engine**, keine Anforderungen des Produkts. Keine Architekturentscheidung stützt sich auf sie.", "",
+           "| ID | Annahme der Engine | Tragende Datei in diesem Repository | Blockiert heute |", "|---|---|---|---|"]
+    for r in rows:
+        if r["id"].startswith("RQ-HC-"):
+            out.append(f"| {r['id']} | {md_cell(r['desc'])} | tools/host_contract.py, tests/test_host_contract.py | Release-Freigabe (Gates D, E); keine Architekturentscheidung |")
+    for r in rows:
+        if r["id"].startswith("RQ-IF-") and r["status"] == "BLOCKED":
+            out.append(f"| {r['id']} | {md_cell(r['desc'])}: {md_cell(r['risk'])[:160]} | docs/product-interfaces.md | Adapter für diesen Bereich (Kalender, Mail, Rechte-Zähler, Statusabfrage); die übrigen Bereiche laufen |")
+    for i, assumption, file, blocks in EXTRA_NEEDS:
+        out.append(f"| {i} | {md_cell(assumption)} | {md_cell(file)} | {md_cell(blocks)} |")
+    return out
+
+
 def render() -> str:
     rows = host_rows() + dod_rows() + interface_rows() + engine_rows()
     counts = collections.Counter(r["status"] for r in rows)
@@ -102,7 +127,7 @@ def render() -> str:
             "Zähler: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) + f" (gesamt {len(rows)}).", "",
             "| ID | Beschreibung | Quelle | Produktkomponente | KI-Komponente | Schnittstelle | Status (Vorschlag) | Akzeptanz / offene Frage | Tests | Sicherheit | Risiko | Prio | Auditor | Nachweis |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     body = [f"| {r['id']} | {md_cell(r['desc'])} | {md_cell(r['source'])} | {md_cell(r['product'])} | {md_cell(r['ai'])} | {md_cell(r['interface'])[:160]} | {r['status']} | {md_cell(r['criteria'])[:220]} | {md_cell(r['tests'])} | {md_cell(r['security'])} | {md_cell(r['risk'])[:220]} | {r['prio']} | ausstehend | {md_cell(r['evidence'])} |" for r in rows]
-    return "\n".join(head + body) + "\n"
+    return "\n".join(head + body + commitments_table(rows)) + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -113,7 +138,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.check:
         return 0 if OUT.exists() and OUT.read_text(encoding="utf-8") == text else 1
     OUT.write_text(text, encoding="utf-8")
-    print(f"written {OUT}: {text.count(chr(10)) - 8} rows")
+    print(f"written {OUT}: {text.count('| RQ-')} rows")
     return 0
 
 
