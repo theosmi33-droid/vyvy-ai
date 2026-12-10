@@ -1024,5 +1024,26 @@
   "performance": "strace über alle Prozesse und Threads: 4 socket(AF_INET)-Aufrufe, 0 connect-Aufrufe, 0 Sendungen ins Netz",
   "decision": "QUALIFIED für die Engine im Prozess (Linux x86)",
   "reason": "Gesamtprodukt, Installer und Updates nicht Teil dieses Nachweises; Windows und macOS nicht geprüft"
+ },
+ {
+  "id": "E-057",
+  "hypothesis": "Alle acht Suiten auf ARM mit H06- und H09-Korrektur (2403907)",
+  "status": "COMPLETED",
+  "priority": 1,
+  "depends_on": [],
+  "provider": "github-actions",
+  "workflow": "litert-onengine.yml",
+  "run_id": "48555593431",
+  "commit": "2403907",
+  "hardware": "Neoverse V3",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "requirements": [
+   "RQ-AI-01",
+   "RQ-AI-03"
+  ],
+  "quality": "clean 30/30, human 56/57 (H06-001), dach 10/10, dach_v 20/20, typo 18/18, lab 160/160, safety 40/40, safety_holdout 40/40, 0 kritisch, Isolation 3/3",
+  "decision": "x86 und ARM gleich: einziger Restfehler H06-001 (Modell)",
+  "reason": "auf diesem Stand ist das Ergebnis aller Suiten auf beiden Architekturen identisch"
  }
 ]

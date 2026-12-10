@@ -6,7 +6,7 @@ Kurzfassung: **nicht auslieferungsreif, nicht pilotreif für den produktiven Ein
 
 | Gate | Inhalt | Stand | Beleg |
 |---|---|---|---|
-| A | Qualifizierte KI-Engine | **teilweise**: auf 2403907 (Xeon) clean 30/30, human 56/57, dach 10/10, dach_v 20/20, typo 18/18, lab 160/160, 0 kritisch; ARM-Gegenstück läuft; einziger Restfehler H06-001 (Modell); Entwicklungsdaten, keine Abnahme | E-055, E-054 |
+| A | Qualifizierte KI-Engine | **teilweise**: auf 2403907 auf x86 (Xeon) und ARM (Neoverse V3) identisch: clean 30/30, human 56/57, dach 10/10, dach_v 20/20, typo 18/18, lab 160/160, 0 kritisch; einziger Restfehler H06-001 (Modell); Entwicklungsdaten, keine Abnahme | E-055, E-057 |
 | B | Sicherheit und Zweckgrenze | **auf Entwicklungs- und Holdout-Daten bestanden** auf x86 und ARM: safety 40/40 und safety_holdout 40/40, kein falsches Zulassen, keine falsche Sperre (Firmen mit Rechtsform 20/20 nach Korrektur); Holdout-Seeds 1 bis 3 sind gesehen, neue Seeds nötig | E-053, E-054, E-055 |
 | C | Lokaler Offline-Betrieb | **Engine nachgewiesen (Linux x86)**: Suiten ohne jedes Netz bestanden, 0 Verbindungsversuche (strace); Gesamtprodukt, Windows und macOS **offen** | E-056 |
 | D | Host-Berechtigungen | **offen**: 16 von 16 Hostzusagen unbelegt, keine Testinstanz | `tools/host_contract.py` |

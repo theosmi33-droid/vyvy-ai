@@ -25,7 +25,7 @@ VIEW = ROOT / "research" / "EXPERIMENT_LEDGER.md"
 STATUSES = ("QUEUED", "RUNNING", "COMPLETED", "QUALIFIED", "REJECTED", "BLOCKED", "FAILED_INFRASTRUCTURE", "DEFERRED")
 DONE = ("COMPLETED", "QUALIFIED", "REJECTED")
 REQUIRED = ("id", "hypothesis", "status")
-HASH_FIELDS = ("workflow", "params", "provider", "hardware", "model_hash", "runtime_commit")
+HASH_FIELDS = ("workflow", "params", "provider", "hardware", "model_hash", "runtime_commit", "commit")  # the code version is part of the configuration: the same run on a new commit is a new experiment
 
 
 def config_hash(rec: dict) -> str:
