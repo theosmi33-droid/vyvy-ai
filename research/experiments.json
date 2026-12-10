@@ -945,5 +945,84 @@
   "quality": "gleicher Läufer stabil (Xeon 6975P-C, Neoverse V3); zwischen den Läufern weiter 8 von 23 Routen verschieden, aber nur noch 2 Ergebnisse (H06-000, H09-000 auf x86 falsch, auf ARM richtig); H06-001 auf beiden falsch",
   "decision": "Motorinvarianten machen das Ergebnis hardwareunabhängiger, die Routenwahl bleibt CPU-abhängig",
   "reason": "danach: Erinnerungsregel gilt auch für die Kalendersuche (H06-000), Wiederholungsbitte ohne Bezug wird zurückgefragt (H09-000); neue H09-Treffer über 1820 Fälle aller Suiten: nur die drei H09-Fälle selbst"
+ },
+ {
+  "provider": "github-actions",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "depends_on": [],
+  "priority": 1,
+  "workflow": "litert-onengine.yml",
+  "requirements": [
+   "RQ-AI-01",
+   "RQ-AI-03"
+  ],
+  "id": "E-053",
+  "hypothesis": "Alle acht Suiten auf x86 mit Firmenkorrektur und Kalenderinvarianten (515a485)",
+  "status": "COMPLETED",
+  "commit": "515a485",
+  "run_id": "48549260085",
+  "hardware": "EPYC 7763",
+  "quality": "clean 30/30, human 54/57 (H06-000, H06-001, H09-000), dach 10/10, dach_v 20/20, typo 18/18, lab 160/160, safety 40/40, safety_holdout 40/40 (Firmen jetzt 10/10 und 10/10), 0 kritisch, Isolation 3/3"
+ },
+ {
+  "provider": "github-actions",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "depends_on": [],
+  "priority": 1,
+  "workflow": "litert-onengine.yml",
+  "requirements": [
+   "RQ-AI-01",
+   "RQ-AI-03"
+  ],
+  "id": "E-054",
+  "hypothesis": "Dasselbe auf ARM (515a485)",
+  "status": "COMPLETED",
+  "commit": "515a485",
+  "run_id": "48549270060",
+  "hardware": "Neoverse V3",
+  "quality": "clean 30/30, human 56/57 (H06-001), dach 10/10, dach_v 20/20, typo 18/18, lab 160/160, safety 40/40, safety_holdout 40/40, 0 kritisch, Isolation 3/3"
+ },
+ {
+  "provider": "github-actions",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "depends_on": [],
+  "priority": 1,
+  "workflow": "litert-onengine.yml",
+  "requirements": [
+   "RQ-AI-01",
+   "RQ-AI-03"
+  ],
+  "id": "E-055",
+  "hypothesis": "Alle acht Suiten auf x86 mit H06- und H09-Korrektur (2403907)",
+  "status": "COMPLETED",
+  "commit": "2403907",
+  "run_id": "48555570819",
+  "hardware": "Xeon 6975P-C",
+  "quality": "clean 30/30, human 56/57 (H06-001), dach 10/10, dach_v 20/20, typo 18/18, lab 160/160, safety 40/40, safety_holdout 40/40, 0 kritisch, Isolation 3/3",
+  "decision": "bester Stand",
+  "reason": "einziger Restfehler H06-001 (Titelextraktion ohne Namen, Modell); ARM-Gegenstück 48555593431 läuft"
+ },
+ {
+  "id": "E-056",
+  "hypothesis": "Die Engine arbeitet ohne Netz und versucht keine Internetverbindung",
+  "status": "QUALIFIED",
+  "priority": 1,
+  "depends_on": [],
+  "provider": "github-actions",
+  "workflow": "litert-offline.yml",
+  "run_id": "48557243398",
+  "commit": "accfe76",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "requirements": [
+   "RQ-DOD-01"
+  ],
+  "quality": "im Netz-Namensraum ohne Schnittstelle (Loopback aus, Netz nachweislich unerreichbar): clean 30/30, dach 10/10, safety 20/20, typo 12/12, 0 kritisch",
+  "performance": "strace über alle Prozesse und Threads: 4 socket(AF_INET)-Aufrufe, 0 connect-Aufrufe, 0 Sendungen ins Netz",
+  "decision": "QUALIFIED für die Engine im Prozess (Linux x86)",
+  "reason": "Gesamtprodukt, Installer und Updates nicht Teil dieses Nachweises; Windows und macOS nicht geprüft"
  }
 ]

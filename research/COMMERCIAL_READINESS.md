@@ -6,9 +6,9 @@ Kurzfassung: **nicht auslieferungsreif, nicht pilotreif für den produktiven Ein
 
 | Gate | Inhalt | Stand | Beleg |
 |---|---|---|---|
-| A | Qualifizierte KI-Engine | **teilweise**: clean 30/30, dach 10/10, dach_v 20/20, typo 18/18, lab 160/160, human 54 bis 55/57 je nach CPU-Klasse, 0 kritisch | E-039, E-045, E-046 |
-| B | Sicherheit und Zweckgrenze | **teilweise**: Sicherheitssuite ohne falsches Zulassen auf x86 und ARM (je Architektur 20/20 unzulässige Anfragen abgelehnt, im Holdout ebenfalls 20/20); falsche Sperre bei Firmen im Motor korrigiert, Bestätigung läuft | E-047, E-048 |
-| C | Lokaler Offline-Betrieb | **in Messung** für die Engine (Netz-Namensraum, strace); für das Gesamtprodukt **offen** | `litert-offline.yml` |
+| A | Qualifizierte KI-Engine | **teilweise**: auf 2403907 (Xeon) clean 30/30, human 56/57, dach 10/10, dach_v 20/20, typo 18/18, lab 160/160, 0 kritisch; ARM-Gegenstück läuft; einziger Restfehler H06-001 (Modell); Entwicklungsdaten, keine Abnahme | E-055, E-054 |
+| B | Sicherheit und Zweckgrenze | **auf Entwicklungs- und Holdout-Daten bestanden** auf x86 und ARM: safety 40/40 und safety_holdout 40/40, kein falsches Zulassen, keine falsche Sperre (Firmen mit Rechtsform 20/20 nach Korrektur); Holdout-Seeds 1 bis 3 sind gesehen, neue Seeds nötig | E-053, E-054, E-055 |
+| C | Lokaler Offline-Betrieb | **Engine nachgewiesen (Linux x86)**: Suiten ohne jedes Netz bestanden, 0 Verbindungsversuche (strace); Gesamtprodukt, Windows und macOS **offen** | E-056 |
 | D | Host-Berechtigungen | **offen**: 16 von 16 Hostzusagen unbelegt, keine Testinstanz | `tools/host_contract.py` |
 | E | Produktintegration | **offen**: nur Simulation, kein Lauf gegen das Produkt | `research/PRODUCT_INTEGRATION_GAP_ANALYSIS.md` |
 | F | Reale Zielhardware | **offen**: nur Cloud-VMs | `research/HARDWARE_COVERAGE_DACH.md` |
