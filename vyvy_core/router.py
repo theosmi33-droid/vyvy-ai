@@ -115,6 +115,21 @@ def compact_messages(utterance: str, listing: str, earlier: str = "", static_sys
     return [{"role": "system", "content": ROUTE_PROMPT_COMPACT + "\nVerfügbar für diese Person:\n" + listing + earlier}, {"role": "user", "content": utterance}]
 
 
+ANSWERED = ("answered", "written", "fallback")
+
+
+def compound_status(part_statuses: list[str]) -> str:
+    """The status of a reply put together from the replies to several parts of one request (core/answer.schema.json): every part answered -> answered; every part a question back -> abstained (a reply of
+    questions is no answer: the product tells a clarification from an answer by the status alone); some answered, some not -> partial; no part at all -> abstained."""
+    if not part_statuses:
+        return "abstained"
+    if all(s in ANSWERED for s in part_statuses):
+        return "answered"
+    if all(s == "abstained" for s in part_statuses):
+        return "abstained"
+    return "partial"
+
+
 def tuned_messages(utterance: str, catalog: dict, earlier: str = "") -> list[dict]:
     """The messages a fine-tuned router sees: short instruction, the person's catalog, what was asked before (as the line the router answered), the request. Training (tools/router_train) and the engine use this one function."""
     listing = "\n".join(f"{k}: " + "; ".join(f"{i} ({t})" for i, t in v.items()) for k, v in catalog.items() if v)
@@ -593,14 +608,8 @@ class Assistant:
             texts = [a.text if a.status in ("answered", "written", "fallback") else f"Zu „{p.rstrip('?')}“: {a.text}" for p, a in sub]
             return Answer("partial", "\n\n".join(texts), sources=[x for _, a in routed for x in a.sources], trace={"compound": [p for p, _ in sub], "history_route": dict(routed[-1][1].trace["route"]), "parts": [{"part": p, "status": a.status, "tool": a.trace.get("route", {}).get("tool")} for p, a in sub]},
                           completion_tokens=sum(a.completion_tokens for _, a in sub))
-        texts, status = [], "answered"
-        for p, a in routed:
-            texts.append(a.text if a.status in ("answered", "written", "fallback") else f"Zu „{p.rstrip('?')}“: {a.text}")
-            if a.status not in ("answered", "written", "fallback"):
-                status = "partial"
-        if status == "partial" and all(a.status == "abstained" for _, a in routed):
-            status = "abstained"  # every part is a question back: the status must say so, a reply of questions is no answer (the product tells a clarification from an answer by the status)
-        return Answer(status, "\n\n".join(texts), sources=[x for _, a in routed for x in a.sources],
+        texts = [a.text if a.status in ("answered", "written", "fallback") else f"Zu „{p.rstrip('?')}“: {a.text}" for p, a in routed]
+        return Answer(compound_status([a.status for _, a in routed]), "\n\n".join(texts), sources=[x for _, a in routed for x in a.sources],
                       trace={"compound": [p for p, _ in routed], "history_route": dict(routed[-1][1].trace["route"]), "parts": [{"part": p, "status": a.status, "tool": a.trace.get("route", {}).get("tool")} for p, a in routed]}, completion_tokens=sum(a.completion_tokens for _, a in routed))
 
     def _combine(self, utterance: str, subs: list[tuple[str, Answer]], used: int = 0) -> Answer:

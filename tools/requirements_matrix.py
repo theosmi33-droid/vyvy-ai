@@ -124,7 +124,7 @@ def render() -> str:
     head = ["# Anforderungsmatrix Partneranwendung und Vyvy AI", "",
             "Erzeugt von `tools/requirements_matrix.py` aus `tools/host_contract.py`, `core/release_readiness.json`, `docs/product-interfaces.md` und dem Engine-Vertrag; nicht von Hand ändern. Alle Status sind **Vorschläge des Executors**, Spalte Auditor: ausstehend. "
             "VERIFIED gibt es nur mit einem Lauf gegen eine autorisierte Testinstanz oder eine unabhängige Abnahme: keine Zeile hat das. Nichts in dieser Datei stammt aus privaten Quellen der Partneranwendung.", "",
-            "Zähler: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) + f" (gesamt {len(rows)}).", "",
+            "Zähler: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) + f" (gesamt {len(rows)} Anforderungen). Die Tabelle der Zusagen am Ende nennt 19 dieser Zeilen ein zweites Mal (16 Hostzusagen, 3 Schnittstellen-Blocker) und 6 weitere Annahmen ZU-01 bis ZU-06; sie sind keine zusätzlichen Anforderungen.", "",
             "| ID | Beschreibung | Quelle | Produktkomponente | KI-Komponente | Schnittstelle | Status (Vorschlag) | Akzeptanz / offene Frage | Tests | Sicherheit | Risiko | Prio | Auditor | Nachweis |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     body = [f"| {r['id']} | {md_cell(r['desc'])} | {md_cell(r['source'])} | {md_cell(r['product'])} | {md_cell(r['ai'])} | {md_cell(r['interface'])[:160]} | {r['status']} | {md_cell(r['criteria'])[:220]} | {md_cell(r['tests'])} | {md_cell(r['security'])} | {md_cell(r['risk'])[:220]} | {r['prio']} | ausstehend | {md_cell(r['evidence'])} |" for r in rows]
     return "\n".join(head + body + commitments_table(rows)) + "\n"
@@ -138,7 +138,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.check:
         return 0 if OUT.exists() and OUT.read_text(encoding="utf-8") == text else 1
     OUT.write_text(text, encoding="utf-8")
-    print(f"written {OUT}: {text.count('| RQ-')} rows")
+    print(f"written {OUT}: {len(host_rows()) + len(dod_rows()) + len(interface_rows()) + len(engine_rows())} requirements")
     return 0
 
 

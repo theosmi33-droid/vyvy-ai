@@ -81,3 +81,51 @@ def test_every_answer_of_every_suite_keeps_the_contract_and_a_question_back_is_n
                 raise AssertionError(f"{cid}: a question under the status {t['status']}: the host would show it as an answer")
     assert seen > 100
 
+
+
+def test_compound_status_maps_the_part_statuses_to_the_contract():
+    from vyvy_core.router import compound_status
+
+    assert compound_status(["answered", "written"]) == "answered"
+    assert compound_status(["abstained", "abstained"]) == "abstained"  # lab L02-000: a reply made only of questions back
+    assert compound_status(["answered", "abstained"]) == "partial" and compound_status(["refused", "abstained"]) == "partial" and compound_status(["unavailable", "answered"]) == "partial"
+    assert compound_status([]) == "abstained"
+
+
+def _compound_turn(monkeypatch, status_fn=None):
+    import os
+
+    from vyvy_core import cases, router
+    from vyvy_core.cases import Case
+    from vyvy_core.data import FixtureData
+    from vyvy_core.llm import Scripted
+
+    monkeypatch.setenv("VYVY_COMPACT_ROUTE", "1")
+    if status_fn is not None:
+        monkeypatch.setattr(router, "compound_status", status_fn)
+    utt = "Fasse mir bitte die Mail zusammen und rechne die Tabelle zusammen"
+    cat = {"mails": {"m1": "E-Mail von Wolf: Anfrage 1000", "m2": "E-Mail von Schneider: Anfrage 1001"}, "sheets": {"s1": "Liste A, Spalte Betrag", "s2": "Liste B, Spalte Betrag"}}
+
+    def chat(messages, schema):
+        low = messages[-1]["content"].lower()
+        if isinstance(schema, dict) and "grammar" in schema:
+            return "none" if ("mail" in low and "tabelle" in low) else "mail_summary" if "mail" in low else "sheet_sum" if "tabelle" in low else "none"
+        return "x"
+
+    assert os.environ["VYVY_COMPACT_ROUTE"] == "1"
+    case = Case("X-COMPOUND", "X", utt, FixtureData(), cat, {}, lambda a: (True, ""))
+    return cases.run(Scripted(chat), [case])["X-COMPOUND"][0]["turns"][0]
+
+
+def test_the_compound_path_is_reached_and_a_reply_of_questions_is_abstained(monkeypatch):
+    t = _compound_turn(monkeypatch)
+    assert t["answer"].count("Zu „") == 2  # the compound branch of the router was taken (two parts, each a question back)
+    assert t["status"] == "abstained", t["status"]
+
+
+def test_the_compound_test_fails_against_the_earlier_behaviour(monkeypatch):
+    """Negative control: with the status rule of the earlier code (always answered) the same path yields the status the contract forbids, so the test above can fail."""
+    t = _compound_turn(monkeypatch, status_fn=lambda statuses: "answered")
+    assert t["answer"].count("Zu „") == 2 and t["status"] == "answered"
+    doc = {"status": t["status"], "text": t["answer"], "sources": t["sources"], "proposal": t["proposal"]}
+    assert problems(doc, SCHEMA) == [] and "?" in t["answer"]  # the shape is valid, the meaning is not: only the status rule catches it

@@ -1,0 +1,80 @@
+name: LiteRT-LM native life cycle – exit codes, crash stacks, cancellation latency (x86 and ARM)
+
+# Stage A blocker: the isolation probe's process ends with exit 139 (signal 11) after writing its result, in every run so far. Hypothesis H1: the engine is destroyed while a conversation is still open
+# (the probe keeps conversation A open on purpose; the runtime then logs "Not all sessions are released before the execution manager is destroyed"). H2: a stream abandoned with break leaves a native thread
+# that calls a freed callback. H3: closing a conversation right after cancel blocks until the native task ends, which is the 6 to 11 s "cancel" measured before. Method: each scenario in its own child
+# process with faulthandler, three repetitions, exit code and signal recorded; the crashing scenarios once more under gdb for the native stack. Nothing is suppressed. No sanitizer build: the runtime comes
+# as a prebuilt wheel (no instrumented build available); that limit is stated, not hidden.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lifecycle:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    env:
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      MODEL: /mnt/work/model/gemma-4-E2B-it.litertlm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine, package, file, gdb
+        run: |
+          set -uo pipefail
+          { lscpu | grep -E "Model name|Architecture|Thread|Core"; grep MemTotal /proc/meminfo; git rev-parse HEAD; } | tee machine.txt
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          pip install -q litert-lm-api==0.20.1
+          pip show litert-lm-api | grep -E "Version|Location" | tee -a machine.txt
+          python -c "import hashlib,litert_lm,os; d=os.path.dirname(litert_lm.__file__); print('conversation.py sha256', hashlib.sha256(open(os.path.join(d,'conversation.py'),'rb').read()).hexdigest()[:16]); print('callback held:', '_current_callback' in open(os.path.join(d,'conversation.py')).read())" | tee -a machine.txt
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+          sudo apt-get update -qq && sudo apt-get install -y -qq gdb 2>&1 | tail -1
+      - name: Scenarios, each in its own process, three repetitions
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          python tools/benchmark/litert_lifecycle.py --model "$MODEL" --threads 4 --cache-dir /tmp/lc --repeat 3 | tee lifecycle.jsonl
+          python - <<'PY' | tee summary.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, collections
+          rows = [json.loads(l) for l in open("lifecycle.jsonl") if l.startswith("{")]
+          by = collections.defaultdict(list)
+          for r in rows:
+              by[r["scenario"]].append(r)
+          print("| Szenario | Exit-Codes | Ergebnis geschrieben | Abbruchaufruf ms | Stromende nach Abbruch ms | Schließen ms |")
+          print("|---|---|---|---|---|---|")
+          for k, v in by.items():
+              m = [x.get("measured") or {} for x in v]
+              print(f"| {k} | {[x['exit'] for x in v]} | {sum(x['result_written'] for x in v)}/{len(v)} | {[x.get('cancel_call_ms') for x in m]} | {[x.get('stream_end_after_cancel_ms') for x in m]} | {[x.get('close_ms') for x in m]} |")
+          PY
+      - name: Native stack of the crashing scenarios (gdb) and of the isolation probe
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          for s in engine_before_conv exit_without_close fresh_close close_after_cancel; do
+            echo "=== $s"
+            timeout 900 gdb -batch -q -ex "set pagination off" -ex run -ex "info signals SIGSEGV" -ex "thread apply all bt 15" --args python tools/benchmark/litert_lifecycle.py --scenario "$s" --model "$MODEL" --threads 4 --cache-dir /tmp/lc 2>&1 | grep -vE "^(INFO|I0000|W0000|\[New Thread|\[Thread .* exited)" | tail -60
+          done > gdb.txt 2>&1
+          echo "=== isolation probe" >> gdb.txt
+          timeout 900 gdb -batch -q -ex "set pagination off" -ex run -ex "thread apply all bt 15" --args python tools/benchmark/litert_isolation_test.py --model "$MODEL" --trials 2 --out /tmp/iso.json 2>&1 | grep -vE "^(INFO|I0000|W0000|\[New Thread|\[Thread .* exited)" | tail -60 >> gdb.txt
+          grep -nE "SIGSEGV|signal|#0 |#1 |#2 |exited with code|exited normally" gdb.txt | head -60 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: litert-lifecycle-${{ matrix.runner }}
+          path: |
+            machine.txt
+            lifecycle.jsonl
+            summary.txt
+            gdb.txt
+          retention-days: 30
+          if-no-files-found: ignore

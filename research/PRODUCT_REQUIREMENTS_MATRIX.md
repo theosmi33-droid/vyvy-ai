@@ -2,7 +2,7 @@
 
 Erzeugt von `tools/requirements_matrix.py` aus `tools/host_contract.py`, `core/release_readiness.json`, `docs/product-interfaces.md` und dem Engine-Vertrag; nicht von Hand ändern. Alle Status sind **Vorschläge des Executors**, Spalte Auditor: ausstehend. VERIFIED gibt es nur mit einem Lauf gegen eine autorisierte Testinstanz oder eine unabhängige Abnahme: keine Zeile hat das. Nichts in dieser Datei stammt aus privaten Quellen der Partneranwendung.
 
-Zähler: BLOCKED 23, IMPLEMENTED_UNVERIFIED 12, INCOMPATIBLE 1, MISSING 4, NOT_APPLICABLE 1, PARTIAL 14 (gesamt 55).
+Zähler: BLOCKED 23, IMPLEMENTED_UNVERIFIED 12, INCOMPATIBLE 1, MISSING 4, NOT_APPLICABLE 1, PARTIAL 14 (gesamt 55 Anforderungen). Die Tabelle der Zusagen am Ende nennt 19 dieser Zeilen ein zweites Mal (16 Hostzusagen, 3 Schnittstellen-Blocker) und 6 weitere Annahmen ZU-01 bis ZU-06; sie sind keine zusätzlichen Anforderungen.
 
 | ID | Beschreibung | Quelle | Produktkomponente | KI-Komponente | Schnittstelle | Status (Vorschlag) | Akzeptanz / offene Frage | Tests | Sicherheit | Risiko | Prio | Auditor | Nachweis |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|

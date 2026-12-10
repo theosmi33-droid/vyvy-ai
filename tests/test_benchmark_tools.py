@@ -561,3 +561,22 @@ def test_the_requirements_matrix_is_generated_from_the_repository_and_not_stale(
     assert text.count("| RQ-") >= 55 and "VERIFIED" not in text.replace("IMPLEMENTED_UNVERIFIED", "").split("Zähler:")[1].split("\n")[0]  # no commitment is verified without an instance run
     assert "RQ-HC-KAL-1" in text and "RQ-DOD-01" in text and "RQ-AI-07" in text
     assert M.OUT.read_text(encoding="utf-8") == text  # regenerate with python tools/requirements_matrix.py after a change of a source
+
+
+def test_the_evidence_check_finds_a_correction_that_a_commit_only_named():
+    import subprocess
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import evidence_check as E
+
+    if subprocess.run(["git", "rev-parse", "--verify", "d3f244f^{commit}"], capture_output=True, cwd=Path(__file__).resolve().parent.parent).returncode:
+        return  # a shallow checkout without the history: nothing to check here
+    import os
+
+    os.chdir(Path(__file__).resolve().parent.parent)
+    bad = E.stages("d3f244f", ["vyvy_core/router.py"])
+    assert bad["COMMITTED"] is False and "not changed in the commit" in bad["why"][0]  # the commit message named the change, the diff does not have it
+    good = E.stages("0281703", ["vyvy_core/router.py"], contains='status = "abstained"')
+    assert good["COMMITTED"] is True
+    assert E.stages("0281703", ["vyvy_core/router.py"], contains="kein solcher Text")["COMMITTED"] is False

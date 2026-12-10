@@ -498,14 +498,17 @@
  {
   "id": "E-032",
   "hypothesis": "Sammelantwort aus Rückfragen trägt abstained (L02-000)",
-  "status": "RUNNING",
+  "status": "QUALIFIED",
   "requirements": [
    "RQ-AI-01"
   ],
   "priority": 2,
   "depends_on": [],
   "provider": "intern",
-  "note": "Berichtigung: d3f244f enthielt die Korrektur nicht (Befehl vom Testwächter abgelehnt); im Klon-Lauf 48530210756 erneut L02-000 answered; Korrektur jetzt im Code, Bestätigung durch den nächsten Klon-Lauf"
+  "note": "Bestätigung im Modelllauf mit Klon: 48535874070",
+  "commit": "0281703 (Korrektur), danach Extraktion compound_status",
+  "decision": "QUALIFIED (Code-Pfad)",
+  "reason": "Evidenzkette: tools/evidence_check.py zeigt d3f244f ohne router.py (Fehlmeldung), 0281703 mit der Änderung, auf origin/main und im Lauf 48535874070 ausgeführt; tests/test_contract_answer.py erreicht den Sammelpfad (zwei Teile mit „Zu …“), verlangt abstained und hat eine Negativkontrolle; Mutationsprüfung gegen den Stand 4ae6c67 ergibt answered (Fehler sichtbar), der neue Stand abstained"
  },
  {
   "id": "E-033",
@@ -710,5 +713,24 @@
   "depends_on": [
    "E-012"
   ]
+ },
+ {
+  "id": "E-043",
+  "hypothesis": "Lebenszyklus der nativen Laufzeit: Exit 139 entsteht, wenn die Engine vor einer offenen Unterhaltung freigegeben wird; Abbruchdauer stammt vom Schließen nach cancel",
+  "status": "QUEUED",
+  "requirements": [
+   "RQ-AI-07",
+   "RQ-AI-08"
+  ],
+  "priority": 1,
+  "depends_on": [],
+  "provider": "github-actions",
+  "workflow": "litert-lifecycle.yml",
+  "params": {
+   "runner": "x86 und ARM",
+   "szenarien": "10, je 3 Wiederholungen, gdb für die abstürzenden"
+  },
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1"
  }
 ]
