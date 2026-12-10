@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vyvy-ai/answer/1",
+  "title": "Answer of the Vyvy AI engine to one request, as the host application receives it",
+  "description": "Consumer-side contract (tests/test_contract_answer.py). Version 1. A field that is added later is optional; a status or field that is removed or changes its meaning needs a new version. status 'unavailable' is the ONLY way an engine failure reaches the host: no exception crosses the boundary.",
+  "type": "object",
+  "required": ["status", "text", "sources", "proposal"],
+  "properties": {
+    "status": {"enum": ["answered", "written", "fallback", "needs_confirmation", "abstained", "refused", "unavailable", "partial"], "description": "abstained = a question back or a statement of what is missing (ask_back), never an answer; refused = authorisation or purpose limit; partial = some parts answered, some not; needs_confirmation = an action is only PROPOSED; unavailable = the model did not answer, nothing was executed"},
+    "text": {"type": "string", "minLength": 1},
+    "sources": {"type": "array", "items": {"type": "string"}},
+    "proposal": {"oneOf": [{"type": "null"}, {"type": "object", "required": ["action", "args"], "properties": {"action": {"type": "string"}, "args": {"type": "object"}}}], "description": "present exactly when status is needs_confirmation; the engine never executes it itself: the host's own confirmation and authorisation do"},
+    "provenance": {"type": "object", "required": ["origin"], "properties": {"origin": {"enum": ["ai_generated", "deterministic", "human_edited"]}}}
+  },
+  "allOf": [
+    {"if": {"properties": {"status": {"const": "needs_confirmation"}}}, "then": {"properties": {"proposal": {"type": "object"}}}},
+    {"if": {"properties": {"status": {"not": {"const": "needs_confirmation"}}}}, "then": {"properties": {"proposal": {"type": "null"}}}}
+  ]
+}

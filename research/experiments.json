@@ -439,5 +439,101 @@
   "depends_on": [],
   "runtime_commit": null,
   "model_hash": null
+ },
+ {
+  "id": "E-029",
+  "hypothesis": "Product-Auditor-Anfrage Vollintegration (Anforderungsmatrix)",
+  "status": "RUNNING",
+  "requirements": [
+   "RQ-DOD-01"
+  ],
+  "priority": 1,
+  "depends_on": [],
+  "provider": "intern",
+  "note": "Anfrage zugestellt; Antwort ausstehend"
+ },
+ {
+  "id": "E-030",
+  "hypothesis": "Antwortvertrag core/answer.schema.json gilt für alle Antworten aller Suiten",
+  "status": "QUALIFIED",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "priority": 2,
+  "depends_on": [],
+  "provider": "intern",
+  "decision": "QUALIFIED",
+  "reason": "tests/test_contract_answer.py: 121 Antworten ohne Verstoß; nur Simulation des Consumers"
+ },
+ {
+  "id": "E-031",
+  "hypothesis": "Laufzeitfehler erreichen die Anwendung als unavailable statt als Ausnahme",
+  "status": "QUALIFIED",
+  "requirements": [
+   "RQ-AI-02"
+  ],
+  "priority": 2,
+  "depends_on": [],
+  "provider": "intern",
+  "decision": "QUALIFIED",
+  "reason": "Einheitentest; Bestätigung im Cloud-Lauf offen"
+ },
+ {
+  "id": "E-032",
+  "hypothesis": "Sammelantwort aus Rückfragen trägt abstained (L02-000)",
+  "status": "COMPLETED",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "priority": 2,
+  "depends_on": [],
+  "provider": "intern",
+  "note": "Korrektur gepusht; Bestätigung durch den Cloud-Lauf mit Klon (48519178598) offen"
+ },
+ {
+  "id": "E-033",
+  "hypothesis": "Gesamtprodukt-Ressourcen auf 4, 8 und 16 GB mit Anwendung und KI zugleich",
+  "status": "BLOCKED",
+  "requirements": [
+   "RQ-DOD-02"
+  ],
+  "priority": 2,
+  "depends_on": [],
+  "provider": "intern",
+  "decision": "BLOCKED",
+  "reason": "braucht die Anwendung (Produkt-Executor) und eine Freigabe des Nutzers für den Austausch interner Angaben"
+ },
+ {
+  "id": "E-034",
+  "hypothesis": "Abbruch und Fortschritt laufender KI-Operationen (Schnittstelle)",
+  "status": "QUEUED",
+  "requirements": [
+   "RQ-AI-07"
+  ],
+  "priority": 1,
+  "depends_on": [],
+  "provider": "intern"
+ },
+ {
+  "id": "E-035",
+  "hypothesis": "Ursache Exit 139 der Laufzeit beim Prozessende",
+  "status": "QUEUED",
+  "requirements": [
+   "RQ-AI-08"
+  ],
+  "priority": 2,
+  "depends_on": [],
+  "provider": "intern"
+ },
+ {
+  "id": "E-036",
+  "hypothesis": "Robustheitssuite für Tippfehler in Spaltenwörtern",
+  "status": "QUEUED",
+  "requirements": [
+   "RQ-AI-06"
+  ],
+  "priority": 2,
+  "depends_on": [],
+  "provider": "intern"
  }
 ]

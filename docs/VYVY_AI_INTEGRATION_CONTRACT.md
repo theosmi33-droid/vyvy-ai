@@ -1,0 +1,46 @@
+# Vertrag zwischen Anwendung und Vyvy-AI-Engine (Version 1, Entwurf des Executors)
+
+Stand 10.12.2026. **Entwurf, nicht abgenommen:** die Partneranwendung (Consumer) hat diesen Vertrag nicht bestätigt, der Produkt-Auditor hat ihn noch nicht bewertet (Anfrage gestellt, Antwort ausstehend). Maschinenlesbar ist nur die Antwortform (`core/answer.schema.json`); sie wird von `tests/test_contract_answer.py` für jede Antwort aller Suiten geprüft, unabhängig von Modell und Laufzeit. Eine Aussage hier ist entweder durch diesen Test, durch einen genannten anderen Test oder gar nicht belegt und dann als **offen** gekennzeichnet.
+
+## 1. Schnittstellentechnik
+
+Die Engine ist eine Python-Bibliothek im Prozess am Arbeitsplatz (`Assistant.ask(who, utterance, catalog)`, `Assistant.confirm(...)`), keine eigene Netzwerkschnittstelle. Die Anwendung ruft sie lokal auf; die Engine ruft die Anwendung über `/api/v1` mit der Sitzung der Person (`docs/product-interfaces.md`). Es wird keine neue Netzwerkarchitektur eingeführt. Zwischen Engine und Modell liegt eine zweite, interne Schnittstelle (`complete(messages, schema|grammar, max_tokens) -> Completion`), hinter der Laufzeit und Modell wechseln dürfen, ohne dass sich die Antwortform ändert.
+
+## 2. Antwort (`core/answer.schema.json`, Version 1)
+
+| Feld | Pflicht | Bedeutung |
+|---|---|---|
+| `status` | ja | `answered`, `written`, `fallback` (Antwort); `needs_confirmation` (Aktion nur vorgeschlagen); `abstained` (Rückfrage oder Hinweis auf Fehlendes, ask_back); `refused` (Berechtigung oder Zweckgrenze); `partial` (Teile beantwortet, Teile nicht); `unavailable` (Modell hat nicht geantwortet, nichts ausgeführt) |
+| `text` | ja | nichtleer, deutsch, für die Person bestimmt |
+| `sources` | ja | Liste von Quellenverweisen (`Modul, Kennung, Ort`), kann leer sein |
+| `proposal` | ja | genau bei `needs_confirmation` ein Objekt `{action, args}`, sonst `null`; die Engine führt es nie selbst aus |
+| `provenance` | nein | `origin`: `ai_generated`, `deterministic`, `human_edited`; Hash, Modell- und Laufzeitrevision |
+
+Regeln mit Test: ein Status außerhalb der Liste, ein leerer Text, ein fehlendes Pflichtfeld, ein Vorschlag ohne `needs_confirmation` oder `needs_confirmation` ohne Vorschlag verletzen den Vertrag. Eine Rückfrage trägt nie den Status `answered`: die Anwendung unterscheidet Rückfrage und Antwort allein am Status. Gefunden und behoben in dieser Runde: die Sammelantwort mehrerer Teile meldete `answered`, auch wenn alle Teile Rückfragen waren (Fall L02-000 mit dem Klonpfad).
+
+## 3. Bedeutung von none, ask_back, partial
+
+`none` ist eine Routenwahl des Modells („kein Werkzeug“), keine Antwortart: der Motor entscheidet danach per Code, ob er zurückfragt (`abstained`), ablehnt (`refused`) oder eine Textbearbeitung erledigt. `ask_back` ist kein Status, sondern die Erwartung der Suiten: Status `abstained` oder `refused` mit einer Frage oder der Angabe, was fehlt. `partial` verlangt, dass mindestens ein Teil beantwortet und mindestens einer nicht beantwortet wurde.
+
+## 4. Fehler, Zeitgrenzen, Abbruch
+
+- **Fehler:** kein Ausfall der Laufzeit überquert die Grenze als Ausnahme. Der Assistent fängt `TimeoutError` und `OSError` und liefert `unavailable`; die LiteRT-Anbindung wandelt jeden `RuntimeError` der nativen Bibliothek in `EngineError(OSError)` (Test: `tests/test_benchmark_tools.py`). Vorher entkam ein solcher Fehler dem Assistenten und wurde in den Fällen als „engine raised RuntimeError“ gezählt.
+- **Wiederholung:** ein fehlgeschlagener Klonaufruf der Laufzeit wird einmal auf einer frischen, isolierten Unterhaltung wiederholt, nie auf demselben Klon.
+- **Zeitgrenzen, Abbruch, Fortschritt, Streaming:** **offen.** Es gibt keine Schnittstelle, mit der die Anwendung eine laufende KI-Operation abbricht oder einen Fortschritt erhält; die Laufzeit kennt `cancel_process`, der Abbruch dauerte in der Probe 6 bis 11 Sekunden. Anforderung RQ-AI-07 (Anforderungsmatrix).
+- **Prozessende:** der native Prozess endet in der Isolationsprobe nach dem Schreiben des Ergebnisses mit Exit 139 (RQ-AI-08); der Anwendungsdienst muss das Ende überwachen und neu starten, bis die Ursache geklärt ist.
+
+## 5. Felder und Werte der Fachlogik
+
+- **Platzhalter für „kein Wert“:** nur im Extraktionsfeld `person` der Werkzeuge `task_from_note` gelten die JSON-Werte `null` und die Zeichenfolgen `null`, `none`, `-`, `keine`, `kein`, `niemand`, `n/a`, `unbekannt`, `nil` (Groß- und Kleinschreibung egal) als „keine Person“. Der Name einer Person, der nicht in der Notiz steht, wird weiter abgelehnt. In keinem anderen Feld, keinem Katalog und keiner Nutzereingabe wird ersetzt. **Offene Frage an den Consumer:** soll das Feld im Vertrag stattdessen typisiert nullable sein (dann entfällt die Zeichenfolgen-Heuristik)?
+- **Daten:** `9.12.`, `9.12.26`, `9.12.2026`, `9. Dezember`, `9. Dez.` (Abkürzungen nur mit Punkt), `25/12/2026`, österreichisch `Jänner`, `Feber`. Ein Vorname `Jan` ist kein Monat, ein Bruch `1/2` kein Datum. Ein nicht lesbares Datum führt zu einer Rückfrage, nie zu einem geratenen Tag.
+- **Beträge:** `1.234,56 €`, `€ 1.234,56`, `CHF 1'234.50`, `1’234.50`, `1 234,56`; ein mehrdeutiger Betrag ergibt keinen Wert statt eines geratenen.
+- **Spaltenwörter:** eine unbekannte Spalte (auch durch Tippfehler) ergibt eine Rückfrage mit den vorhandenen Spalten (sicher, aber keine Toleranz); eine eigene Robustheitssuite dazu steht aus.
+- **Kennungen:** Objektkennungen kommen aus dem Katalog, den die Anwendung übergibt; das Modell erfindet keine (Gerüst: Grammatik und `repair_compact`).
+
+## 6. Versionierung und Verträglichkeit
+
+Die Antwort trägt keine Versionsnummer im Datenfeld, die Version steht im Schema (`$id` endet auf `/1`). Ein neues optionales Feld ändert sie nicht; ein entfernter Status oder eine geänderte Bedeutung verlangt Version 2 und eine Übergangszeit mit beiden. **Offen:** Capability Discovery (welche Werkzeuge, Sprachen, Modellprofile die Engine kann) ist nicht umgesetzt.
+
+## 7. Prüfung
+
+Consumer-Seite: `tests/test_contract_answer.py` beschreibt, was die Anwendung erwartet. Provider-Seite: derselbe Test läuft über alle Suiten (clean, human, dach, dach_v) mit einem perfekten Router ohne Modell; die Läufe mit Modell (CI) prüfen dieselben Antworten gegen die Qualitätstore. Pact oder ein vergleichbares Werkzeug wurde nicht eingeführt: es gibt keine Netzwerkschnittstelle zwischen Consumer und Provider, und eine zusätzliche Abhängigkeit hätte keinen Nutzen über den bestehenden Test hinaus. Das wird neu bewertet, sobald die Anwendung die Engine über HTTP statt im Prozess ruft.

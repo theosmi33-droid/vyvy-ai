@@ -549,3 +549,15 @@ def test_a_runtime_error_of_the_native_library_reaches_the_assistant_as_the_oser
     with pytest.raises(OSError) as info:  # the router catches TimeoutError and OSError for "the model did not answer": status unavailable, nothing executed
         e.complete([{"role": "user", "content": "x"}])
     assert isinstance(info.value, EngineError) and "Failed to commit token" in str(info.value)
+
+
+def test_the_requirements_matrix_is_generated_from_the_repository_and_not_stale():
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import requirements_matrix as M
+
+    text = M.render()
+    assert text.count("| RQ-") >= 55 and "VERIFIED" not in text.replace("IMPLEMENTED_UNVERIFIED", "").split("Zähler:")[1].split("\n")[0]  # no commitment is verified without an instance run
+    assert "RQ-HC-KAL-1" in text and "RQ-DOD-01" in text and "RQ-AI-07" in text
+    assert M.OUT.read_text(encoding="utf-8") == text  # regenerate with python tools/requirements_matrix.py after a change of a source

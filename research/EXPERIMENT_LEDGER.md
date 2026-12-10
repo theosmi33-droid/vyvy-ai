@@ -32,3 +32,11 @@ Erzeugt aus `research/experiments.json` (`python tools/experiment_ledger.py rend
 | E-026 | RUNNING | llama.cpp draft-mtp und ngram-mod auf x86 mit Gemma 4 E2B | 48518428360 | Profil Edge E2B (Standard); der E4B-Lauf 48360430548 zeigt mtp2 −8,5 % (Annahme 0,74), mtp4 −9,5 %, ngram-mod −18,7 % auf Schreibaufgaben mit 4 Threads | – |
 | E-027 | QUEUED | Ein-Engine mit Kontext 2048 und Aufwärmklon kombiniert (nach E-008 und E-003) | – | – | – |
 | E-028 | REJECTED | llama.cpp draft-mtp und ngram-mod beschleunigen die E4B-Schreibaufgaben | 48360430548 | Leistung: mtp2 −8,5 %, mtp4 −9,5 %, ngram-mod −18,7 % gegen 8,56 tok/s; Antworten gleich | REJECTED: kein Gewinn auf 4 Kernen |
+| E-029 | RUNNING | Product-Auditor-Anfrage Vollintegration (Anforderungsmatrix) | – | Anfrage zugestellt; Antwort ausstehend | – |
+| E-030 | QUALIFIED | Antwortvertrag core/answer.schema.json gilt für alle Antworten aller Suiten | – | – | QUALIFIED: tests/test_contract_answer.py: 121 Antworten ohne Verstoß; nur Simulation des Consumers |
+| E-031 | QUALIFIED | Laufzeitfehler erreichen die Anwendung als unavailable statt als Ausnahme | – | – | QUALIFIED: Einheitentest; Bestätigung im Cloud-Lauf offen |
+| E-032 | COMPLETED | Sammelantwort aus Rückfragen trägt abstained (L02-000) | – | Korrektur gepusht; Bestätigung durch den Cloud-Lauf mit Klon (48519178598) offen | – |
+| E-033 | BLOCKED | Gesamtprodukt-Ressourcen auf 4, 8 und 16 GB mit Anwendung und KI zugleich | – | – | BLOCKED: braucht die Anwendung (Produkt-Executor) und eine Freigabe des Nutzers für den Austausch interner Angaben |
+| E-034 | QUEUED | Abbruch und Fortschritt laufender KI-Operationen (Schnittstelle) | – | – | – |
+| E-035 | QUEUED | Ursache Exit 139 der Laufzeit beim Prozessende | – | – | – |
+| E-036 | QUEUED | Robustheitssuite für Tippfehler in Spaltenwörtern | – | – | – |
