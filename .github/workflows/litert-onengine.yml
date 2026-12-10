@@ -25,6 +25,12 @@ on:
         options: ["no", "yes"]
         default: "no"
 
+      speculative:
+        description: "Speculative decoding of the native interface for ALL calls of the suites: off, on or adaptive"
+        type: choice
+        options: ["off", "on", "adaptive"]
+        default: "off"
+
 permissions:
   contents: read
 
@@ -36,6 +42,7 @@ jobs:
       SUITES: ${{ inputs.suites }}
       TRIALS: ${{ inputs.trials }}
       PREFIX_CLONE: ${{ inputs.prefix_clone }}
+      SPEC: ${{ inputs.speculative }}
       LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
       VYVY_COMPACT_ROUTE: "1"
       VYVY_STATIC_SYSTEM: ${{ inputs.static_system == 'yes' && '1' || '0' }}
@@ -74,7 +81,7 @@ jobs:
               dach) ARGS=(--suite dach --n 2 --seed 1) ;;
               lab) ARGS=(--suite lab --n 1 --seed 1 --stratify 40 --files research/reality_lab/lab_*.json) ;;
             esac
-            EXTRA=(); if [ "$PREFIX_CLONE" = yes ]; then EXTRA=(--litert-prefix-clone); fi
+            EXTRA=(--litert-speculative "${SPEC:-off}"); if [ "$PREFIX_CLONE" = yes ]; then EXTRA+=(--litert-prefix-clone); fi
             timeout 3000 python -m vyvy_core.cases --litert-model /mnt/work/model/gemma-4-E2B-it.litertlm --litert-threads 4 "${EXTRA[@]}" "${ARGS[@]}" --out "cases-$s.json" 2>&1 | tail -3 | tee -a "$GITHUB_STEP_SUMMARY"
           done
       - name: Quality and the latency a person feels
@@ -95,7 +102,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: litert-onengine${{ inputs.prefix_clone == 'yes' && '-clone' || '' }}${{ inputs.static_system == 'yes' && '-static' || '' }}
+          name: litert-onengine${{ inputs.prefix_clone == 'yes' && '-clone' || '' }}${{ inputs.static_system == 'yes' && '-static' || '' }}${{ inputs.speculative != 'off' && format('-spec-{0}', inputs.speculative) || '' }}
           path: |
             machine.txt
             isolation.json

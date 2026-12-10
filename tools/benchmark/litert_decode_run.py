@@ -26,12 +26,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--repeat", type=int, default=2)
     ap.add_argument("--context-filler", type=int, default=0, help="words of neutral filler in front of the request (context length scaling)")
     ap.add_argument("--ynnpack", choices=["default", "on", "off"], default="default", help="the engine option enable_ynnpack (successor kernel library)")
+    ap.add_argument("--max-num-tokens", type=int, default=0, help="engine option max_num_tokens (allocated context); 0 = the model default")
     a = ap.parse_args(argv)
     import litert_lm as L
 
     os.makedirs(a.cache_dir, exist_ok=True)
     t0 = time.time()
-    eng = L.Engine(a.model, backend=L.Backend.CPU(thread_count=a.threads), cache_dir=a.cache_dir, **({} if a.ynnpack == "default" else {"enable_ynnpack": a.ynnpack == "on"})).__enter__()
+    eng = L.Engine(a.model, backend=L.Backend.CPU(thread_count=a.threads), cache_dir=a.cache_dir, **({} if a.ynnpack == "default" else {"enable_ynnpack": a.ynnpack == "on"}), **({"max_num_tokens": a.max_num_tokens} if a.max_num_tokens else {})).__enter__()
     start = round(time.time() - t0, 2)
     prompt = (("Dies ist ein neutraler Abschnitt ohne Bedeutung. " * (a.context_filler // 7 + 1)) if a.context_filler else "") + PROMPT
     rows = []

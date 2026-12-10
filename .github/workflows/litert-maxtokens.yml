@@ -1,0 +1,47 @@
+name: LiteRT-LM decode rate against the allocated context (max_num_tokens) and the threads
+
+# Upstream issue 2568 reports that the decode rate falls with the ALLOCATED key-value size, not only with its filling (i5-1035G1, E4B: 6.28 -> 1.40 tok/s at 2048 -> 65536). Hypothesis: with the model default
+# context a smaller max_num_tokens is free speed for short office requests. Method: same VM, alternating, 3 rounds, max_num_tokens 0 (default), 1024, 2048, 4096 at 2 and 4 threads, the fixed mail-draft prompt.
+# Decision rule: a gain of at least 5 percent at an allocation that still holds the largest prompt of the suites (about 2000 tokens) is adopted as a setting; otherwise the default stays.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  maxtokens:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      MODEL: /mnt/work/model/gemma-4-E2B-it.litertlm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine, package, file
+        run: |
+          set -uo pipefail
+          { lscpu | grep -E "Model name|Thread|Core"; grep MemTotal /proc/meminfo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          pip install -q litert-lm-api
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+      - name: Alternating rounds
+        run: |
+          set -uo pipefail
+          for round in 1 2 3; do for t in 2 4; do for m in 0 1024 2048 4096; do
+            echo "== round $round threads $t max_num_tokens $m"; timeout 600 python tools/benchmark/litert_decode_run.py --model "$MODEL" --threads "$t" --repeat 2 --cache-dir /tmp/lc --max-num-tokens "$m" 2> err.txt || { echo "exit $?"; tail -3 err.txt; }
+          done; done; done | tee maxtokens.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: litert-maxtokens
+          path: |
+            machine.txt
+            maxtokens.txt
+          retention-days: 30
+          if-no-files-found: ignore
