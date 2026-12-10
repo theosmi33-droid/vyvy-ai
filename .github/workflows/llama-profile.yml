@@ -1,0 +1,73 @@
+name: llama.cpp decode profile – where do the cycles of one token go (symbols, instructions per token, repack active)
+
+# Follow-up to the quantisation ladder (run 48501657165): llama.cpp with the frozen own file (Q4_0 class) decodes at 16.1 tok/s on a CPU class whose plain read loop would allow about 24 tok/s for the
+# bytes it reads (2 threads, 1.41 GB per token): two thirds of the memory ceiling. Hypothesis H1: the matrix-vector kernels are at the ceiling and the rest (attention, normalisation, per-layer embedding
+# gathers, sampling, synchronisation) takes the other third. H2: the kernels themselves lose. Method: symbol-resolved sampling (RelWithDebInfo build), instructions and cycles per generated token from
+# the difference of two run lengths, the same on the frozen own file. Decision: if the matrix-vector kernels hold 80 percent or more of the cycles and read near the ceiling, a tight kernel cannot gain much and the
+# work is in the remaining operators; if they hold less or read far below it, a kernel for this type is a documented technical gap.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      COMMIT: 8387d233a5c1024f236c53ce6d9dea8087deb535
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine, perf, llama.cpp with symbols, the frozen own file
+        run: |
+          set -euo pipefail
+          { lscpu | grep -E "Model name|Thread|Core"; grep MemTotal /proc/meminfo; lscpu | grep -oE "\b(avx2|avx512_vnni|avx_vnni|amx_int8)\b" | sort -u | tr '\n' ' '; echo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake linux-tools-common linux-tools-generic "linux-tools-$(uname -r)" 2>&1 | tail -1
+          sudo sysctl -w kernel.perf_event_paranoid=-1
+          git clone -q https://github.com/ggml-org/llama.cpp /mnt/work/llama
+          git -C /mnt/work/llama checkout -q "$COMMIT"
+          cmake -S /mnt/work/llama -B /mnt/work/build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DGGML_NATIVE=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF 2>&1 | tail -1
+          cmake --build /mnt/work/build -j4 --target llama-bench 2>&1 | tail -1
+          mkdir -p /mnt/work/own
+          gh run download 48203573862 -n vyvy-quant-files -D /mnt/work/own --repo "${{ github.repository }}"
+          python tools/hw_own_model.py check --profile "edge-4gb/main/gemma-4-e2b-q40-ple-q3" --file /mnt/work/own/q40-ple-q3.gguf
+          /mnt/work/build/bin/llama-bench --help 2>&1 | grep -iE "repack|threads|cpu-mask|prio|poll" | tee bench-help.txt || true
+          grep -E "GGML_(CPU_REPACK|NATIVE|AVX|LLAMAFILE|OPENMP)" /mnt/work/build/CMakeCache.txt | tee build-flags.txt || true
+      - name: Counters per generated token (difference of two run lengths), threads 2
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          B=/mnt/work/build/bin/llama-bench; F=/mnt/work/own/q40-ple-q3.gguf
+          for n in 32 160; do echo "== n $n"; perf stat -x, -e task-clock,cycles,instructions,branch-misses,L1-dcache-load-misses,context-switches $B -m "$F" -ngl 0 -p 0 -n "$n" -t 2 -r 1 -o csv 2>&1 | grep -E "^[0-9<]|tg" ; done | tee counters.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Cycles by function (symbols), threads 2
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          B=/mnt/work/build/bin/llama-bench; F=/mnt/work/own/q40-ple-q3.gguf
+          perf record -F 1999 -e cycles -o perf.data $B -m "$F" -ngl 0 -p 0 -n 128 -t 2 -r 3 -o md > bench-under-perf.txt 2> perf-record.log || true
+          tail -4 bench-under-perf.txt
+          perf report -i perf.data --no-children --sort symbol --stdio 2>/dev/null | grep -v "^#" | grep -v "^$" | head -45 | tee perf-symbols.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          perf report -i perf.data --no-children --sort dso --stdio 2>/dev/null | grep -v "^#" | grep -v "^$" | head -8 | tee perf-dso.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: llama-profile
+          path: |
+            machine.txt
+            bench-help.txt
+            build-flags.txt
+            counters.txt
+            perf-symbols.txt
+            perf-dso.txt
+            bench-under-perf.txt
+          retention-days: 30
+          if-no-files-found: ignore
