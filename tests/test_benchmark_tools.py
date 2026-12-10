@@ -580,3 +580,58 @@ def test_the_evidence_check_finds_a_correction_that_a_commit_only_named():
     good = E.stages("0281703", ["vyvy_core/router.py"], contains='status = "abstained"')
     assert good["COMMITTED"] is True
     assert E.stages("0281703", ["vyvy_core/router.py"], contains="kein solcher Text")["COMMITTED"] is False
+
+
+def test_the_engine_closes_every_open_conversation_before_the_engine_and_only_once():
+    import types
+
+    from vyvy_core.litert_engine import LiteRtEngine
+
+    order = []
+
+    class Conv:
+        def __init__(self, n):
+            self.n = n
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            order.append(f"conv{self.n}")
+
+        def clone(self):
+            return Conv(self.n + 100)
+
+        def send_message_async(self, text, response_format=None):
+            yield "ok"
+
+    class Eng:
+        made = 0
+
+        def __init__(self, *a, **k):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            order.append("engine")
+
+        def create_conversation(self, **kw):
+            Eng.made += 1
+            return Conv(Eng.made)
+
+        def tokenize(self, t):
+            return list(t)
+
+    ns = types.SimpleNamespace(Engine=Eng, Backend=types.SimpleNamespace(CPU=lambda thread_count=None: 1), SpeculativeDecodingMode=types.SimpleNamespace(OFF=0, ON=1, ADAPTIVE=2), SpeculativeDecodingConfig=lambda mode: mode,
+                               ConstrainedDecodingConfig=lambda enable, provider: 1, LiteRtLmConstraintProviderType=types.SimpleNamespace(LL_GUIDANCE=1), ThinkingConfig=lambda enable_thinking: None,
+                               SamplerConfig=lambda **kw: kw, ResponseFormat=types.SimpleNamespace(regex=lambda p: p, json=lambda s: s))
+    e = LiteRtEngine("m", module=ns, cache_dir="/tmp/litert-test-cache", prefix_clone=True)
+    e.complete([{"role": "system", "content": "S"}, {"role": "user", "content": "x"}])
+    stray = e._track(Conv(999))  # a conversation that was not closed by its call (an abandoned stream)
+    order.clear()
+    e.close()
+    e.close()
+    assert order[-1] == "engine" and order.count("engine") == 1 and "conv999" in order and order.index("conv999") < order.index("engine")
+    assert stray is not None

@@ -20,9 +20,11 @@ The model file is the Google `.litertlm` container (a different packing of the s
 
 from __future__ import annotations
 
+import atexit
 import os
 import threading
 import time
+import weakref
 from collections import OrderedDict
 
 from .llm import Completion
@@ -63,6 +65,9 @@ class LiteRtEngine:
         self.template_builds = 0
         self.clones = 0
         self.clone_errors = 0
+        self._open: weakref.WeakSet = weakref.WeakSet()  # every conversation handed out; closed before the engine (a conversation deleted after its engine crashed the process with signal 11)
+        self._closed = False
+        atexit.register(self.close)  # the order at interpreter exit is otherwise up to the garbage collector
         self.reset_error = "" if isolation_verified else "Zustandsfreigabe der Laufzeit nicht nachgewiesen"
         self._cd = self.L.ConstrainedDecodingConfig(enable=True, provider=self.L.LiteRtLmConstraintProviderType.LL_GUIDANCE)
 
@@ -70,11 +75,27 @@ class LiteRtEngine:
         return bool(self.isolation_verified)
 
     def close(self) -> None:
+        """Conversations first (clones, then templates), the engine last; idempotent."""
         with self._lock:
+            if self._closed:
+                return
+            self._closed = True
+            for conv in list(self._open):
+                try:
+                    conv.__exit__(None, None, None)
+                except Exception:  # noqa: BLE001 a conversation that is already closed is fine
+                    pass
             for tpl in self._templates.values():
                 tpl.__exit__(None, None, None)
             self._templates.clear()
         self.engine.__exit__(None, None, None)
+
+    def _track(self, conv):
+        try:
+            self._open.add(conv)
+        except TypeError:  # an object without weak references (test doubles): nothing to track
+            pass
+        return conv
 
     def _conversation(self, system: str, kw: dict, fmt=None):
         """A fresh conversation, or a clone of the template that holds only `system` (never a user message)."""
@@ -140,14 +161,14 @@ class LiteRtEngine:
 
         cloned = self.prefix_clone and bool(system) and schema is None  # a schema (extraction) call always gets a fresh conversation: the warm-up exchange of a template acted as an example there (measured: clean 25/30)
         try:
-            with (self._conversation(system, kw, fmt) if cloned else self.engine.create_conversation(**kw)) as conv:
+            with self._track(self._conversation(system, kw, fmt) if cloned else self.engine.create_conversation(**kw)) as conv:
                 send(conv)
         except RuntimeError:
             if not cloned:
                 raise
             self.clone_errors += 1  # measured: a constrained answer on a clone can fail in the runtime ("Failed to commit token"); the call is repeated on a fresh, isolated conversation, never on the same clone
             t0 = time.time()
-            with self.engine.create_conversation(**kw) as conv:
+            with self._track(self.engine.create_conversation(**kw)) as conv:
                 send(conv)
         total = time.time() - t0
         n = len(self.engine.tokenize(out)) if out else 0

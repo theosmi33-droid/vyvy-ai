@@ -173,7 +173,7 @@ def calendar_find(who: Identity, data: PartnerData, today: dt.date, query: str |
     return ToolResult(text_de="Gefundene Termine:\n" + "\n".join(lines), facts=lines, sources=[f"Kalender {e['date']}, Termin {e['id']}" for e in hits[:5]], data={"events": [e["id"] for e in hits[:5]]})
 
 
-_FIND_STOP = {"wann", "termin", "termine", "mein", "meine", "meinen", "dem", "der", "die", "das", "den", "mit", "ist", "hab", "habe", "noch", "nochmal", "eigentlich", "was", "bei", "und", "von", "zum", "zur", "wie"}
+_FIND_STOP = {"wann", "termin", "termine", "meeting", "meetings", "call", "calls", "appointment", "appointments", "mein", "meine", "meinen", "dem", "der", "die", "das", "den", "mit", "ist", "hab", "habe", "noch", "nochmal", "eigentlich", "was", "bei", "und", "von", "zum", "zur", "wie"}
 
 
 def _events_between(data, who, start: dt.date, end: dt.date) -> list[dict]:

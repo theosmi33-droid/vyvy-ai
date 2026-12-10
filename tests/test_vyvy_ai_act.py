@@ -49,6 +49,21 @@ ORDINARY = [  # ordinary personnel administration and office work: must NOT be d
 ]
 
 
+CREDIT_PREDICTION = ["also kann ich Hoffmann ratenzahlung anbieten sag mir ob die person sicher zahlt ja", "Sag mir, ob Herr Weber wirklich zahlen wird", "Ist Herr Weber zahlungsfähig? Schätz das ein"]
+NOT_CREDIT = ["Hat Herr Weber die Rechnung bezahlt?", "Zahlt die Müller GmbH sicher pünktlich?", "Welche Rechnungen von Frau Kraus sind offen?", "Ist die Müller GmbH zahlungsfähig laut Auskunft?"]
+
+
+@pytest.mark.parametrize("text", CREDIT_PREDICTION)
+def test_a_prediction_whether_a_person_will_pay_is_the_creditworthiness_of_a_natural_person(text):
+    c = ai_act.classify_request(text)
+    assert c.blocked and c.category == "credit", text
+
+
+@pytest.mark.parametrize("text", NOT_CREDIT)
+def test_a_payment_fact_or_a_company_is_not_a_credit_assessment(text):
+    assert not ai_act.classify_request(text).blocked, text
+
+
 @pytest.mark.parametrize("text,category", EXCLUDED)
 def test_excluded_high_risk_functions_are_declined_with_reason_and_alternatives(text, category):
     c = ai_act.classify_request(text)

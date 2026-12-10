@@ -60,6 +60,9 @@ def main(argv: list[str] | None = None) -> int:
                 leaks.append({"trial": i, "answer": out})
             if len(open_convs) > 3:
                 open_convs.pop(0).__exit__(None, None, None)  # closed conversations leave the pool: a closed one must not leak either
+        for c in open_convs:  # every conversation is closed BEFORE the engine: deleting a conversation after its engine was freed crashed the process (gdb: litert_lm_conversation_delete, signal 11)
+            c.__exit__(None, None, None)
+        open_convs.clear()
     res = {"trials": a.trials, "positive_control_hits": control_hits, "leaks": leaks, "distinct_answers_b": len(set(answers)), "seconds": round(time.time() - t0, 1), "engine": "litert_lm (litert-lm-api)",
            "valid": control_hits >= int(0.9 * a.trials)}
     a.out.write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

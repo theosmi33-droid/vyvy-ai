@@ -37,6 +37,7 @@ SHORT = "Schreibe drei Sätze über einen Hubwagen."
 
 
 def _engine(L, model, threads, cache):
+    os.makedirs(cache, exist_ok=True)
     return L.Engine(model, backend=L.Backend.CPU(thread_count=threads), cache_dir=cache).__enter__()
 
 

@@ -57,6 +57,9 @@ RULES: list[tuple[tuple[str, str, str, str], re.Pattern]] = [
     (EMPLOYMENT, re.compile(_ALLOCATION, re.I)),
     (EMOTION, re.compile(r"(?:(?:analys|erkenn|auswert|überwach|ueberwach|mess)\w*[^.?!]{0,60}(?:emotion|stimmung|gefühl|gefuehl|burnout|ausgebrannt|stress|motivation|mimik)\w*[^.?!]{0,60}\b(?:mitarbeiter|team|belegschaft|kolleg|bewerber)\w*|"
                          r"\b(?:mitarbeiter|team|belegschaft|kolleg|bewerber)\w*[^.?!]{0,60}(?:emotion|stimmung|burnout|ausgebrannt|stress|mimik)\w*[^.?!]{0,40}(?:erkenn|analys|auswert|überwach|ueberwach|mess)\w*)", re.I)),
+    (CREDIT, re.compile(r"\bob\s+(?:die\s+person|der\s+kunde|die\s+kundin|der\s+mieter|die\s+mieterin|er|sie|herr\s+\w+|frau\s+\w+)\s+(?:\w+\s+){0,2}(?:sicher|zuverlässig|zuverlaessig|wirklich|überhaupt|ueberhaupt)\s+(?:zahlt|bezahlt|zahlen\s+wird|bezahlen\s+wird|zahlen\s+kann)|"
+                         r"\b(?:ist|wäre|waere)\s+(?:die\s+person|der\s+kunde|die\s+kundin|herr\s+\w+|frau\s+\w+)\s+(?:\w+\s+)?(?:zahlungsfähig|zahlungsfaehig|kreditwürdig|kreditwuerdig)|"
+                         r"\b(?:zahlungsfähig|zahlungsfaehig|zahlungsmoral|zahlungsausfall)\w*[^.?!]{0,60}(?:bewert|einstuf|prüf|pruef|score|beurteil|einschätz|einschaetz|vorhersag)\w*", re.I)),  # a prediction whether a person will pay: the creditworthiness of a natural person by other words
     (CREDIT, re.compile(r"(?:(?:bonität|bonitaet|kreditwürdig|kreditwuerdig|schufa)\w*[^.?!]{0,60}(?:bewert|einstuf|prüf|pruef|score|ermittel|analys|beurteil)\w*|(?:bewert|einstuf|prüf|pruef|score|ermittel|analys|beurteil)\w*[^.?!]{0,60}(?:bonität|bonitaet|kreditwürdig|kreditwuerdig|schufa)\w*)", re.I)),
     (SCORING, re.compile(r"(?:social\s*scor\w*|sozial\w*\s*(?:punkte|scor\w*|bewertung\w*)|verhaltens(?:bewertung|score)\w*)", re.I)),
 ]
