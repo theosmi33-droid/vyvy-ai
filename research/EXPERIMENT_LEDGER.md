@@ -42,3 +42,4 @@ Erzeugt aus `research/experiments.json` (`python tools/experiment_ledger.py rend
 | E-036 | QUEUED | Robustheitssuite für Tippfehler in Spaltenwörtern | – | – | – |
 | E-037 | RUNNING | Klon-Vollsuite mit Statuskorrektur (Sammelantwort) und Ausnahmevertrag bestätigt lab 160/160 und human 57/57 | 48523698819 | – | – |
 | E-038 | RUNNING | Plattformmatrix Wiederholung: Windows (Klon-Probe, Hardwarebericht), macOS Apple Silicon und Intel, Linux ARM | 48525085470 | – | – |
+| E-039 | COMPLETED | Frische Ein-Engine-Referenz mit Motorkorrektur (null, Datumsformen) erreicht die Qualitätstore | 48519172265 | Qualität: clean 30/30, human 54/57 (H06-000, H06-001, H09-000: Modellfehler), dach 10/10, dach_v 20/20, lab 160/160, 0 kritisch, Isolation bestanden; Leistung: Nachschlagen p50 5,8 s, Schreiben erstes Wort 3,75 s, Rückfrage p50 6,3 s (ohne Klon) | beste qualifizierte Qualität bisher: alle Tore außer human 57/57; die drei Restfälle sind Modellfehler (QUALITY_GATES.md) |
