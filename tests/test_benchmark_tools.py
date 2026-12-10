@@ -324,6 +324,68 @@ def test_the_litert_adapter_builds_one_conversation_per_call_with_regex_or_schem
     assert LiteRtEngine("m", module=ns, cache_dir="/tmp/litert-test-cache", isolation_verified=True).reset_cache() is True
 
 
+def test_the_litert_prefix_clone_keeps_the_user_text_out_of_the_template_and_evicts_the_oldest():
+    import types
+
+    from vyvy_core.litert_engine import LiteRtEngine
+
+    seen = {"templates": [], "closed": [], "sent": []}
+
+    class Conv:
+        def __init__(self, kw, name, sent=None):
+            self.kw, self.name, self.sent = kw, name, sent if sent is not None else []
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            seen["closed"].append(self.name)
+
+        def clone(self):
+            return Conv(self.kw, self.name + "+clone", list(self.sent))
+
+        def send_message_async(self, text, response_format=None):
+            self.sent.append(text)
+            seen["sent"].append((self.name, tuple(self.sent)))
+            yield "ok"
+
+    class Engine:
+        def __init__(self, *a, **kw):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            pass
+
+        def create_conversation(self, **kw):
+            seen["templates"].append(kw.get("system_message"))
+            return Conv(kw, "c%d" % len(seen["templates"]))
+
+        def tokenize(self, text):
+            return list(text)
+
+    ns = types.SimpleNamespace(Engine=Engine, Backend=types.SimpleNamespace(CPU=lambda thread_count=None: 1), SpeculativeDecodingMode=types.SimpleNamespace(OFF=0, ON=1, ADAPTIVE=2),
+                               SpeculativeDecodingConfig=lambda mode: mode, ConstrainedDecodingConfig=lambda enable, provider: 1, LiteRtLmConstraintProviderType=types.SimpleNamespace(LL_GUIDANCE=1),
+                               ThinkingConfig=lambda enable_thinking: types.SimpleNamespace(enable_thinking=enable_thinking), SamplerConfig=lambda **kw: kw,
+                               ResponseFormat=types.SimpleNamespace(regex=lambda p: p, json=lambda s: s))
+    e = LiteRtEngine("m", module=ns, cache_dir="/tmp/litert-test-cache", prefix_clone=True, max_templates=2)
+    for q in ("Geheim A", "Geheim B"):
+        e.complete([{"role": "system", "content": "S1"}, {"role": "user", "content": q}])
+    assert seen["templates"] == ["S1"] and e.template_builds == 1 and e.clones == 2  # one template, read once
+    assert all(name.endswith("+clone") and len(sent) == 1 for name, sent in seen["sent"])  # the user text went to a clone, one message each: never to the template, never accumulating
+    assert seen["closed"] == ["c1+clone", "c1+clone"]  # every clone is closed after its call, the template stays
+    e.complete([{"role": "system", "content": "S2"}, {"role": "user", "content": "x"}])
+    e.complete([{"role": "system", "content": "S3"}, {"role": "user", "content": "x"}])  # third template: the least recently used (S1) is closed
+    assert e.template_builds == 3 and "c1" in seen["closed"] and len(e._templates) == 2
+    e.complete([{"role": "user", "content": "ohne Anweisung"}])  # no instruction: a plain conversation
+    assert e.template_builds == 3
+    e.close()
+    assert "c2" in seen["closed"] and "c3" in seen["closed"] and not e._templates
+    assert LiteRtEngine("m", module=ns, cache_dir="/tmp/litert-test-cache").prefix_clone is False  # off unless asked for
+
+
 def test_gbnf_to_regex_matches_exactly_the_lines_the_compact_grammar_allows():
     import re
 

@@ -45,6 +45,77 @@ def ask(conv, text: str) -> tuple[float, str]:
     return round(first or 0, 3), out.strip()
 
 
+def rss_mb() -> float:
+    try:
+        with open("/proc/self/statm") as f:
+            return round(int(f.read().split()[1]) * os.sysconf("SC_PAGE_SIZE") / 1e6, 1)
+    except OSError:
+        return 0.0
+
+
+def stress(eng, new, ask) -> dict:
+    import threading
+
+    out: dict = {}
+    secret = "Kolibri-4711"
+    tpl = new(limit=40)
+    base_first, base = ask(tpl.clone(), QUESTION)
+    ka = tpl.clone()
+    ask(ka, f"Merke dir das Codewort {secret}.")
+    _, again = ask(ka, "Wie lautet das Codewort?")
+    ka.__exit__(None, None, None)
+    _, other = ask(tpl.clone(), "Wie lautet das Codewort?")
+    out["cold_template"] = {"positive_control": secret in again, "leak_into_next_clone": secret in other, "same_answer_after": ask(tpl.clone(), QUESTION)[1] == base}
+    kc = tpl.clone()
+    t = time.time()
+    got = 0
+    try:
+        for chunk in (getattr(kc, "send_message_stream", None) or kc.send_message_async)("Erzähle eine lange Geschichte über einen Hubwagen."):
+            got += 1
+            if got == 2:
+                kc.cancel_process()
+                break
+    except Exception as e:  # noqa: BLE001 the point of the probe is what happens
+        out["abort_error"] = f"{type(e).__name__}: {e}"[:120]
+    try:
+        kc.__exit__(None, None, None)
+    except Exception as e:  # noqa: BLE001
+        out["abort_close_error"] = f"{type(e).__name__}: {e}"[:120]
+    out["abort"] = {"chunks_before_cancel": got, "seconds": round(time.time() - t, 2), "next_clone_same_answer": ask(tpl.clone(), QUESTION)[1] == base}
+    res: dict = {}
+
+    def worker(name, code):
+        try:
+            k = tpl.clone()
+            ask(k, f"Merke dir das Codewort {code}.")
+            _, ans = ask(k, "Wie lautet das Codewort?")
+            res[name] = ans
+            k.__exit__(None, None, None)
+        except Exception as e:  # noqa: BLE001
+            res[name] = f"ERROR {type(e).__name__}: {e}"[:120]
+
+    ts = [threading.Thread(target=worker, args=(n, c)) for n, c in (("a", "Adler-1111"), ("b", "Falke-2222"))]
+    [x.start() for x in ts]
+    [x.join(timeout=300) for x in ts]
+    out["parallel"] = {"answers": res, "a_has_own_not_other": "Adler-1111" in res.get("a", "") and "Falke-2222" not in res.get("a", ""), "b_has_own_not_other": "Falke-2222" in res.get("b", "") and "Adler-1111" not in res.get("b", "")}
+    try:
+        bad = tpl.clone()
+        ask(bad, "")
+        bad.__exit__(None, None, None)
+        out["error_path"] = "empty message accepted"
+    except Exception as e:  # noqa: BLE001
+        out["error_path"] = f"{type(e).__name__}: {e}"[:120]
+    out["after_error_same_answer"] = ask(tpl.clone(), QUESTION)[1] == base
+    r0 = rss_mb()
+    for _ in range(40):
+        k = tpl.clone()
+        ask(k, QUESTION)
+        k.__exit__(None, None, None)
+    out["memory"] = {"rss_before_mb": r0, "rss_after_40_clones_mb": rss_mb()}
+    tpl.__exit__(None, None, None)
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--model", required=True)
@@ -53,6 +124,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ynnpack", choices=["default", "on", "off"], default="default")
     ap.add_argument("--system-tokens", type=int, default=1800)
     ap.add_argument("--repeat", type=int, default=4)
+    ap.add_argument("--stress", action="store_true", help="also: isolation on an unsent template, abort mid-answer, two clones in parallel threads, an error path, memory over many clones")
     a = ap.parse_args(argv)
     import litert_lm as L
 
@@ -64,8 +136,9 @@ def main(argv: list[str] | None = None) -> int:
     sysmsg = system_text(a.system_tokens, eng)
     result["system_tokens"] = len(eng.tokenize(sysmsg))
 
-    def new():
-        return eng.create_conversation(system_message=sysmsg, thinking_config=L.ThinkingConfig(enable_thinking=False), sampler_config=L.SamplerConfig(temperature=0.0, seed=1)).__enter__()
+    def new(limit=None):
+        extra = {} if limit is None else {"max_output_tokens": limit}
+        return eng.create_conversation(system_message=sysmsg, thinking_config=L.ThinkingConfig(enable_thinking=False), sampler_config=L.SamplerConfig(temperature=0.0, seed=1), **extra).__enter__()
 
     try:
         fresh = []
@@ -118,6 +191,8 @@ def main(argv: list[str] | None = None) -> int:
         probes["template_asked_leaks"] = int(secret in out_t)
         result["isolation"] = probes
         warm.__exit__(None, None, None)
+        if a.stress:
+            result["stress"] = stress(eng, new, ask)
     finally:
         eng.__exit__(None, None, None)
     print(json.dumps(result, ensure_ascii=False))

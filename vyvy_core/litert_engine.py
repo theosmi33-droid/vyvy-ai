@@ -8,14 +8,20 @@
   as long as that is open. No production use with an open isolation question.
 * Timing per call: time to the first chunk (prefill plus first token), decode seconds and tokens after it, from a streamed answer; `timings` has the keys the telemetry reads (prompt_ms, predicted_n, predicted_ms).
 
+* Optional prefix reuse (`prefix_clone=True`, default off): the fixed system instruction is held in a TEMPLATE conversation per (instruction, output limit, constraint on/off) that never receives a user message;
+  every call works on a clone of it, so the long instruction is read once instead of once per call (measured: first chunk 5.0 s -> 0.07 s at 1849 instruction tokens, `tools/benchmark/litert_prefix_clone.py`). The
+  user text, the history and the answer exist only in the clone, which is closed after the call. At most `max_templates` templates are kept (least recently used is closed). The clone mode is part of the isolation
+  evidence: it stays off until `isolation_verified`, the default of the one-engine run is chosen by the owner.
+
 The model file is the Google `.litertlm` container (a different packing of the same E2B base: not the frozen own file); it is the owner's decision to use it.
 """
 
 from __future__ import annotations
 
-import json
 import os
+import threading
 import time
+from collections import OrderedDict
 
 from .llm import Completion
 from .route_schema import gbnf_to_regex
@@ -24,7 +30,7 @@ from .route_schema import gbnf_to_regex
 class LiteRtEngine:
     constrained = True  # schema and regex are enforced by the runtime
 
-    def __init__(self, model_path: str, threads: int = 4, speculative: str = "off", cache_dir: str = "/tmp/litert-cache", module=None, isolation_verified: bool = False) -> None:
+    def __init__(self, model_path: str, threads: int = 4, speculative: str = "off", cache_dir: str = "/tmp/litert-cache", module=None, isolation_verified: bool = False, prefix_clone: bool = False, max_templates: int = 4) -> None:
         if module is None:
             import litert_lm as module  # the package is only needed when this backend is used
         self.L = module
@@ -33,6 +39,12 @@ class LiteRtEngine:
         kw = {} if speculative == "off" else {"speculative_decoding_config": self.L.SpeculativeDecodingConfig(mode=mode)}
         self.engine = self.L.Engine(model_path, backend=self.L.Backend.CPU(thread_count=threads), cache_dir=cache_dir, **kw).__enter__()
         self.isolation_verified = isolation_verified
+        self.prefix_clone = prefix_clone
+        self.max_templates = max(1, max_templates)
+        self._templates: OrderedDict = OrderedDict()
+        self._lock = threading.Lock()
+        self.template_builds = 0
+        self.clones = 0
         self.reset_error = "" if isolation_verified else "Zustandsfreigabe der Laufzeit nicht nachgewiesen"
         self._cd = self.L.ConstrainedDecodingConfig(enable=True, provider=self.L.LiteRtLmConstraintProviderType.LL_GUIDANCE)
 
@@ -40,7 +52,29 @@ class LiteRtEngine:
         return bool(self.isolation_verified)
 
     def close(self) -> None:
+        with self._lock:
+            for tpl in self._templates.values():
+                tpl.__exit__(None, None, None)
+            self._templates.clear()
         self.engine.__exit__(None, None, None)
+
+    def _conversation(self, system: str, kw: dict):
+        """A fresh conversation, or a clone of the template that holds only `system` (never a user message)."""
+        if not (self.prefix_clone and system):
+            return self.engine.create_conversation(**kw)
+        key = (system, kw.get("max_output_tokens"), "constrained_decoding_config" in kw)
+        with self._lock:
+            tpl = self._templates.get(key)
+            if tpl is None:
+                tpl = self.engine.create_conversation(**kw).__enter__()
+                self._templates[key] = tpl
+                self.template_builds += 1
+                while len(self._templates) > self.max_templates:
+                    self._templates.popitem(last=False)[1].__exit__(None, None, None)
+            else:
+                self._templates.move_to_end(key)
+            self.clones += 1
+            return tpl.clone()
 
     @staticmethod
     def _text(chunk) -> str:
@@ -68,7 +102,7 @@ class LiteRtEngine:
         t0 = time.time()
         first = None
         out = ""
-        with self.engine.create_conversation(**kw) as conv:
+        with self._conversation(system, kw) as conv:
             stream = getattr(conv, "send_message_stream", None) or conv.send_message_async
             for chunk in (stream(user, response_format=fmt) if fmt is not None else stream(user)):
                 first = first if first is not None else time.time() - t0

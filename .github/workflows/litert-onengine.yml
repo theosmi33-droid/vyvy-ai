@@ -14,6 +14,11 @@ on:
         description: "Trials of the isolation test"
         type: string
         default: "30"
+      prefix_clone:
+        description: "yes: the fixed instruction of every call is read once into a template conversation and each call works on a clone (vyvy_core/litert_engine.py, prefix_clone)"
+        type: choice
+        options: ["no", "yes"]
+        default: "no"
 
 permissions:
   contents: read
@@ -25,6 +30,7 @@ jobs:
     env:
       SUITES: ${{ inputs.suites }}
       TRIALS: ${{ inputs.trials }}
+      PREFIX_CLONE: ${{ inputs.prefix_clone }}
       LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
       VYVY_COMPACT_ROUTE: "1"
     steps:
@@ -62,7 +68,8 @@ jobs:
               dach) ARGS=(--suite dach --n 2 --seed 1) ;;
               lab) ARGS=(--suite lab --n 1 --seed 1 --stratify 40 --files research/reality_lab/lab_*.json) ;;
             esac
-            timeout 3000 python -m vyvy_core.cases --litert-model /mnt/work/model/gemma-4-E2B-it.litertlm --litert-threads 4 "${ARGS[@]}" --out "cases-$s.json" 2>&1 | tail -3 | tee -a "$GITHUB_STEP_SUMMARY"
+            EXTRA=(); if [ "$PREFIX_CLONE" = yes ]; then EXTRA=(--litert-prefix-clone); fi
+            timeout 3000 python -m vyvy_core.cases --litert-model /mnt/work/model/gemma-4-E2B-it.litertlm --litert-threads 4 "${EXTRA[@]}" "${ARGS[@]}" --out "cases-$s.json" 2>&1 | tail -3 | tee -a "$GITHUB_STEP_SUMMARY"
           done
       - name: Quality and the latency a person feels
         if: always()
@@ -82,7 +89,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: litert-onengine
+          name: litert-onengine${{ inputs.prefix_clone == 'yes' && '-clone' || '' }}
           path: |
             machine.txt
             isolation.json

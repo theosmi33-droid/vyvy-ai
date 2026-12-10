@@ -36,6 +36,12 @@ jobs:
         run: |
           set -uo pipefail
           timeout 1500 python tools/benchmark/litert_prefix_clone.py --model "$MODEL" --threads 4 --cache-dir /tmp/lc --system-tokens 1800 --repeat 4 2>/dev/null | tee prefix-default.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Stress and isolation on an unsent template (abort, parallel clones, error path, memory over 40 clones)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          timeout 1500 python tools/benchmark/litert_prefix_clone.py --model "$MODEL" --threads 4 --cache-dir /tmp/lc --system-tokens 1800 --repeat 2 --stress 2> stress-stderr.txt | tee prefix-stress.json | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "exit: ${PIPESTATUS[0]}" | tee -a "$GITHUB_STEP_SUMMARY"; tail -5 stress-stderr.txt
       - name: Clone with a shorter instruction (700 tokens) for the scaling
         continue-on-error: true
         run: |
@@ -45,7 +51,7 @@ jobs:
         continue-on-error: true
         run: |
           set -uo pipefail
-          for round in 1 2 3; do for y in default on off; do echo "== round $round ynnpack $y"; timeout 600 python tools/benchmark/litert_decode_run.py --model "$MODEL" --threads 4 --repeat 2 --cache-dir /tmp/lc --ynnpack "$y" 2>/dev/null; done; done | tee ynnpack.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          for round in 1 2 3; do for y in default on off; do echo "== round $round ynnpack $y"; timeout 600 python tools/benchmark/litert_decode_run.py --model "$MODEL" --threads 4 --repeat 2 --cache-dir /tmp/lc --ynnpack "$y" 2> ynn-err-$y.txt || { echo "exit $?"; tail -4 ynn-err-$y.txt; }; done; done | tee ynnpack.txt | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -54,6 +60,10 @@ jobs:
             machine.txt
             prefix-default.json
             prefix-700.json
+            prefix-stress.json
+            stress-stderr.txt
+            ynn-err-on.txt
+            ynn-err-off.txt
             ynnpack.txt
           retention-days: 30
           if-no-files-found: ignore
