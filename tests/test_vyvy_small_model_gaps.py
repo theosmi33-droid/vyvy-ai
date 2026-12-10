@@ -40,8 +40,12 @@ def test_a_day_word_in_the_search_query_filters_the_day_instead_of_having_to_sta
 
 
 def test_a_day_word_alone_is_still_no_search_word():
-    r = T.calendar_find(ANNA, acc.fixture(), TODAY, query="morgen")
-    assert not r.ok and "Wonach" in r.abstain
+    # Changed expectation (faf1858, engine invariant for D02-001 and V01-001): a calendar search that names only a day is the question about that day. Before, the answer was the question
+    # back "Wonach …?"; now it is the list of that day, exactly what calendar_day gives. What this test protects stays: the day word is never searched for as a title word.
+    d = acc.fixture()
+    for word, date in (("morgen", "2026-12-08"), ("übermorgen", "2026-12-09")):
+        r = T.calendar_find(ANNA, d, TODAY, query=word)
+        assert r.ok and r.text_de == T.calendar_day(ANNA, d, TODAY, date=date).text_de and f"„{word}“" not in r.text_de
 
 
 def test_a_title_that_is_only_the_lead_in_is_read_from_the_words_behind_it():
