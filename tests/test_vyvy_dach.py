@@ -83,3 +83,21 @@ def test_the_dach_variants_suite_is_deterministic_a_perfect_router_passes_it_and
     assert V.fold("Aufmaß") == V.fold("Aufmass") == V.fold(V._decompose("Aufmaß")) and V.fold(V._decompose("Jänner")) == V.fold("Jaenner")
     spelled = {c.utterance for c in a}
     assert any("Aufmass" in u for u in spelled) or any("Aufmaß" in u for u in spelled)  # both spellings of the Swiss craft term occur
+
+
+def test_a_string_null_is_no_person_and_slash_dates_and_dotted_month_abbreviations_are_read_but_a_first_name_jan_is_not_a_month():
+    import datetime as dt
+
+    from vyvy_core import acceptance as acc
+    from vyvy_core import tools as T
+
+    note = "Erinnere mich daran, bis Freitag das Regiebericht für Herrn Schneider fertigzumachen."
+    for placeholder in ("null", "None", "-", "keine"):
+        r = T.task_from_note(acc.ANNA, acc.fixture(), acc.TODAY, text=note, fields={"title": "Regiebericht Schneider", "due": "freitag", "person": placeholder})
+        assert r.proposed_action and r.proposed_action["args"]["person"] is None, placeholder  # the word is not a name that is missing from the note
+    ghost = T.task_from_note(acc.ANNA, acc.fixture(), acc.TODAY, text=note, fields={"title": "Regiebericht Schneider", "due": "freitag", "person": "Herr Müller"})
+    assert ghost.abstain  # a real name that is not in the note is still refused
+    today = dt.date(2026, 12, 7)
+    assert T.date_cues("Was steht am 25/12/2026 an?", today) == [dt.date(2026, 12, 25)] and T.date_cues("Termine am 9. Dez. 2026", today) == [dt.date(2026, 12, 9)]
+    assert T.date_cues("Anteil 1/2 der Summe", today) == [] and T.date_cues("Treffen mit Jan am Montag", today) == [dt.date(2026, 12, 14)]  # a fraction and the name Jan are no dates, the weekday is
+    assert T.date_cues("Jan Müller, 9. Dez. Geburtstag", today) == [dt.date(2026, 12, 9)]

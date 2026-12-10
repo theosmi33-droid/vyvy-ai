@@ -561,6 +561,7 @@ _HUMAN_DATES = [  # (regex, resolver) in the order they are tried; each match is
     (re.compile(r"\bin\s+(einer|\d{1,2}|" + "|".join(_NUMWORD) + r")\s+wochen?\b", re.I), lambda m, t: t + dt.timedelta(days=7 * (1 if m.group(1).lower() == "einer" else int(m.group(1)) if m.group(1).isdigit() else _NUMWORD[m.group(1).lower()]))),
     (re.compile(r"\b(\d{1,2})\.\s*(" + _MONTH_RX + r")(?:\s+(\d{4}))?(?!\w)", re.I), lambda m, t: _dm(int(m.group(1)), _MONTH[m.group(2).lower()], m.group(3), t)),
     (re.compile(r"\b(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})?(?!\d)"), lambda m, t: _dm(int(m.group(1)), int(m.group(2)), m.group(3), t)),
+    (re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})/(\d{4})(?![\d/])"), lambda m, t: _dm(int(m.group(1)), int(m.group(2)), m.group(3), t)),  # 25/12/2026: day, month, four-digit year (a fraction has no third part)
     (re.compile(r"\b(?:am|zum|den|bis\s+zum|ist\s+der|bis\s+der)\s+(" + _ORD_RX + r")(?:\s+(" + _MONTH_RX + r"))?(?!\w)", re.I), lambda m, t: _spoken_day(m, t)),
 ]
 
@@ -917,6 +918,9 @@ _CONTENTLESS = {"nee", "nein", "ach", "doch", "lieber", "dann", "und", "oder", "
                 "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag", "heute", "morgen", "übermorgen", "gestern", "nächste", "nächsten", "woche", "kommenden", "dieser", "diese"}
 
 
+_NO_PERSON = {"null", "none", "nichts", "niemand", "keine", "kein", "keiner", "n/a", "na", "-", "unbekannt", "leer", "nil"}
+
+
 def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str | None = None, fields: dict | None = None, **_) -> ToolResult:
     """The model extracts title, due date and person from the transcript; the code checks every field against the transcript and only PROPOSES the action."""
     note = (text or "").strip()
@@ -966,6 +970,8 @@ def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str |
     if unsupported:
         return ToolResult(ok=False, abstain=f"Der Titel enthält Angaben, die in der Notiz nicht vorkommen ({', '.join(unsupported[:3])}).")
     person = str(f.get("person") or "").strip() or None
+    if person and _fold(person) in _NO_PERSON:
+        person = None  # a runtime that writes the word "null" as a string instead of the JSON value (measured with constrained JSON output): that is no person, not a name that is missing from the note
     SALUTATION = {"herr", "herrn", "frau", "dr", "prof", "kunde", "kunden"}
     person_tokens = [t for t in re.findall(r"[\wäöüß-]{3,}", (person or "").lower()) if t not in SALUTATION]  # "Herr Schmidt" is found in "Herrn Schmidt": compare the names, not the salutation
     if person and person_tokens and any(t[:5] not in low for t in person_tokens):
