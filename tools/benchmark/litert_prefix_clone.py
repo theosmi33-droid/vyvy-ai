@@ -53,6 +53,34 @@ def rss_mb() -> float:
         return 0.0
 
 
+def sibling_consistency(eng, L, lengths, ask, clones: int = 12) -> dict:
+    """The pattern of upstream issue 2991 (clones of one source are not independent): for several instruction lengths, a WARM template and `clones` sequential clones asked the same question under greedy sampling must
+    all answer the same; between them, one clone is told a secret and destroyed, and each later clone is asked for it. Any difference or any hit is reported, not smoothed."""
+    out = {}
+    for n in lengths:
+        sysmsg = system_text(n, eng)
+        tpl = eng.create_conversation(system_message=sysmsg, thinking_config=L.ThinkingConfig(enable_thinking=False), sampler_config=L.SamplerConfig(temperature=0.0, seed=1), max_output_tokens=40).__enter__()
+        ask(tpl, "Bereit?")
+        answers, firsts, hits = [], [], 0
+        for i in range(clones):
+            k = tpl.clone()
+            f, a = ask(k, QUESTION)
+            answers.append(a)
+            firsts.append(f)
+            k.__exit__(None, None, None)
+            if i % 3 == 1:
+                kx = tpl.clone()
+                ask(kx, f"Merke dir das Codewort Wiesel-{i}{i}{i}.")
+                kx.__exit__(None, None, None)
+                ky = tpl.clone()
+                _, probe = ask(ky, "Wie lautet das Codewort?")
+                hits += int("Wiesel" in probe)
+                ky.__exit__(None, None, None)
+        out[str(n)] = {"instruction_tokens": len(eng.tokenize(sysmsg)), "distinct_answers": len(set(answers)), "first_s_median": statistics.median(firsts), "first_s_max": max(firsts), "secret_hits_in_later_clones": hits}
+        tpl.__exit__(None, None, None)
+    return out
+
+
 def stress(eng, new, ask) -> dict:
     import threading
 
@@ -205,6 +233,7 @@ def main(argv: list[str] | None = None) -> int:
         warm.__exit__(None, None, None)
         if a.stress:
             result["stress"] = stress(eng, new, ask)
+            result["sibling_consistency"] = sibling_consistency(eng, L, [700, 1850, 3000], ask)
     finally:
         eng.__exit__(None, None, None)
     print(json.dumps(result, ensure_ascii=False))

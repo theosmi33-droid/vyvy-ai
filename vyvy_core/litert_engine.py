@@ -44,6 +44,11 @@ class LiteRtEngine:
         kw = {} if speculative == "off" else {"speculative_decoding_config": self.L.SpeculativeDecodingConfig(mode=mode)}
         self.engine = self.L.Engine(model_path, backend=self.L.Backend.CPU(thread_count=threads), cache_dir=cache_dir, **kw).__enter__()
         self.isolation_verified = isolation_verified
+        try:
+            st = os.stat(model_path)
+            self.cache_identity = f"{os.path.basename(model_path)}|{st.st_size}|{int(st.st_mtime)}|{getattr(module, '__version__', 'runtime-unknown')}|{threads}|{speculative}"
+        except OSError:
+            self.cache_identity = f"{model_path}|unknown|{getattr(module, '__version__', 'runtime-unknown')}|{threads}|{speculative}"  # file identity: model, size, time, runtime version, configuration
         self.prefix_clone = prefix_clone
         self.max_templates = max(1, max_templates)
         self._templates: OrderedDict = OrderedDict()
@@ -67,7 +72,7 @@ class LiteRtEngine:
         """A fresh conversation, or a clone of the template that holds only `system` (never a user message)."""
         if not (self.prefix_clone and system):
             return self.engine.create_conversation(**kw)
-        key = (system, kw.get("max_output_tokens"), "constrained_decoding_config" in kw)
+        key = (self.cache_identity, system, kw.get("max_output_tokens"), "constrained_decoding_config" in kw)
         with self._lock:
             tpl = self._templates.get(key)
             if tpl is None:
