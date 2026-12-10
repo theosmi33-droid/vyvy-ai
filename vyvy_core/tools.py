@@ -148,12 +148,19 @@ def calendar_day(who: Identity, data: PartnerData, today: dt.date, date: str | N
                       data={"date": day.isoformat(), "events": [e["id"] for e in events]})
 
 
-def calendar_find(who: Identity, data: PartnerData, today: dt.date, query: str | None = None, **_) -> ToolResult:
+def calendar_find(who: Identity, data: PartnerData, today: dt.date, query: str | None = None, utterance: str | None = None, **_) -> ToolResult:
     """"Wann ist mein Termin mit Frau Jansen?": the next appointments (from 14 days back to 180 days ahead) whose title contains a word of the query. The day is not needed."""
+    if not (query or "").strip() and utterance and len(date_cues(utterance, today)) == 1 and not re.search(r"[A-ZÄÖÜ]\w{2,}\s+(?:mit|bei)\b|\bmit\s+(?:herrn?|frau)\b", utterance):
+        query = date_cues(utterance, today)[0].isoformat()  # the model chose the search but named nothing to search for: the one day the person named is the question (measured on ARM: V05-001, V05-002)
     day_cues = date_cues(query or "", today)  # "Vorstellungsgespräch morgen": the day word is a filter of the search, never a word that must stand in the title (a smaller model puts it into the query)
     day_words = {_fold(m.group(0)) for m in _DATE_CUES.finditer(query or "")}
     month_words = {_fold(k).rstrip(".") for k in _MONTH}
-    words = [_fold(w) for w in re.findall(r"\w{3,}", (query or "").lower()) if _fold(w) not in _FIND_STOP and (not day_cues or (_fold(w) not in day_words and _fold(w) not in month_words and not w.isdigit()))]
+    rest = query or ""
+    if day_cues:  # every span the date reader recognised ("übernächsten Freitag", "in drei Tagen", "9. Dez.") describes the day, not the title
+        for rx, _ in _HUMAN_DATES:
+            rest = rx.sub(" ", rest)
+        rest = _DATE_CUES.sub(" ", rest)
+    words = [_fold(w) for w in re.findall(r"\w{3,}", rest.lower()) if _fold(w) not in _FIND_STOP and (not day_cues or (_fold(w) not in day_words and _fold(w) not in month_words and not w.isdigit()))]
     if not words and len(day_cues) == 1:  # the query only names the date ("Termine, 13. Februar 2027"): that is a question for the day, not a title search (measured: D02-001, V01-001 routed here)
         return calendar_day(who, data, today, date=day_cues[0].isoformat())
     if not words:

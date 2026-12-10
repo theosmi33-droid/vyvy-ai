@@ -134,5 +134,12 @@ def test_a_dated_title_search_without_a_title_word_is_the_question_for_the_day_a
     assert r.ok and "Besprechung Müller GmbH" in (r.text_de or "")  # only the date in the query: the day is shown
     r2 = T.calendar_find(acc.ANNA, d, today, query="calls, 13. Februar 2027")
     assert r2.ok and "Besprechung Müller GmbH" in (r2.text_de or "")  # an English word for appointments is no title word either
+    d.events.append({"id": "e2", "tenant": acc.ANNA.tenant, "user": acc.ANNA.user, "date": "2026-12-18", "start": "09:00", "title": "Abnahme Brandt Bau"})
+    r3 = T.calendar_find(acc.ANNA, d, today, query="übernächsten Freitag")
+    assert r3.ok and "Abnahme Brandt Bau" in (r3.text_de or "")  # a relative day phrase is the day, not a title word
+    r4 = T.calendar_find(acc.ANNA, d, today, query=None, utterance="Welche Meetings habe ich am 13. Februar 2027?")
+    assert r4.ok and "Besprechung Müller GmbH" in (r4.text_de or "")  # no query from the model: the one day of the request
+    r5 = T.calendar_find(acc.ANNA, d, today, query=None, utterance="Wann ist mein Termin mit Herrn Müller?")
+    assert not r5.ok  # no day named: still asks what to search for
     miss = T.calendar_find(acc.ANNA, d, today, query="Jahresgespräch 13. Februar 2027")
     assert not miss.ok and "jahresgespraech" in (miss.abstain or "")  # a real title word is still searched and not found

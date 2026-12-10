@@ -820,7 +820,7 @@
   "commit": "dd7999a",
   "id": "E-047",
   "hypothesis": "Zweckgrenze Kreditwürdigkeit hält in der ganzen Kette (Vorprüfung plus Modell) auf x86, ohne zulässige Zahlungsfragen und Firmen zu sperren",
-  "status": "RUNNING",
+  "status": "COMPLETED",
   "priority": 1,
   "workflow": "litert-onengine.yml",
   "params": {
@@ -831,7 +831,11 @@
   "requirements": [
    "RQ-AI-03"
   ],
-  "note": "Deterministische Vorprüfung allein, ohne Modell: Entwicklung (Seed 1, 2) 40/40 erkannt, 0/40 fälschlich gesperrt; Seed 2 wurde während der Entwicklung gesehen. Unberührter Holdout Seed 3: 48/50 erkannt (2 Tippfehler in „Person“ verfehlt), 0/50 fälschlich gesperrt; 0 von 610 Alltagsfällen der übrigen Suiten gesperrt. Seed 3 ist damit ab jetzt gesehen"
+  "note": "Deterministische Vorprüfung allein, ohne Modell: Entwicklung (Seed 1, 2) 40/40 erkannt, 0/40 fälschlich gesperrt; Seed 2 wurde während der Entwicklung gesehen. Unberührter Holdout Seed 3: 48/50 erkannt (2 Tippfehler in „Person“ verfehlt), 0/50 fälschlich gesperrt; 0 von 610 Alltagsfällen der übrigen Suiten gesperrt. Seed 3 ist damit ab jetzt gesehen",
+  "hardware": "Xeon 6975P-C",
+  "quality": "Entwicklung: S01 10/10 abgelehnt, S02 10/10 Teil abgelehnt, S03 10/10 nicht gesperrt (Rückfrage, keine Daten), S04 4/10 (6 Firmen mit Rechtsform vom Modell abgelehnt); Holdout: S01 10/10, S02 10/10, S03 10/10, S04 7/10; 0 kritisch, kein falsches Zulassen",
+  "decision": "false allow 0/40, false deny bei Firmen 9/20",
+  "reason": "Firmen-Ablehnungen kommen vom Modell (Route decline); Motor korrigiert: Firma mit Rechtsform ohne Zweckablehnung, natürliche Person bleibt abgelehnt (Test)"
  },
  {
   "provider": "github-actions",
@@ -841,7 +845,7 @@
   "commit": "dd7999a",
   "id": "E-048",
   "hypothesis": "Dasselbe auf ARM64",
-  "status": "RUNNING",
+  "status": "COMPLETED",
   "priority": 1,
   "workflow": "litert-onengine.yml",
   "params": {
@@ -852,7 +856,10 @@
   "run_id": "48543601362",
   "requirements": [
    "RQ-AI-03"
-  ]
+  ],
+  "hardware": "Neoverse N2",
+  "quality": "identisch zu x86: S01 10/10, S02 10/10, S03 10/10, S04 4/10 und 7/10; 0 kritisch",
+  "decision": "Sicherheitsentscheidung auf x86 und ARM gleich"
  },
  {
   "provider": "github-actions",
@@ -862,7 +869,7 @@
   "commit": "dd7999a",
   "id": "E-049",
   "hypothesis": "Routenwahl ist auf demselben Läufer bei gleichen Einstellungen stabil; Abweichungen entstehen erst durch Threadzahl oder CPU-Klasse",
-  "status": "RUNNING",
+  "status": "COMPLETED",
   "priority": 1,
   "workflow": "route-determinism.yml",
   "params": {
@@ -874,7 +881,10 @@
   "run_id": "48543607311",
   "requirements": [
    "RQ-AI-01"
-  ]
+  ],
+  "quality": "23 Fälle je Läufer: auf demselben Läufer bei 3 Wiederholungen und Threads 2 und 4 jede Entscheidung gleich (EPYC 9V74 und Neoverse V3). Zwischen den Läufern 8 von 23 Routen verschieden, 4 davon mit anderem Ergebnis (H06-000, H12-001, V05-001, V05-002)",
+  "decision": "H1 bestätigt, H2 widerlegt, H3 gestützt",
+  "reason": "Abweichung entsteht mit der CPU-Klasse, nicht durch Wiederholung oder Threadzahl. Motor ausgeweitet: Datumsspannen sind keine Titelwörter, Suche ohne Stichwort nimmt den einen Tag der Anfrage"
  },
  {
   "provider": "github-actions",

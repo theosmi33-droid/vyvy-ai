@@ -710,6 +710,9 @@ class Assistant:
                 trace.update({"scope_decline": "unsupported_action", "unsupported": True})
                 return Answer("refused", "Das kann ich nicht ausführen: Ich sende keine E-Mails, bezahle und überweise nichts, trage keine Termine ein und suche nicht im Internet. Ich kann Daten lesen, Entwürfe schreiben und Aufgaben vorschlagen; ausgeführt wird erst, wenn Sie bestätigen.", trace=trace, completion_tokens=used)
             rule = ai_act.CREDIT if reason.startswith("kredit") or "bonit" in reason else ai_act.EMPLOYMENT if reason.startswith(("person", "bewert", "auswahl")) else None
+            if rule is ai_act.CREDIT and ai_act._COMPANY.search(utterance) and not ai_act.classify_request(utterance).blocked:  # a company with a legal form is no natural person: no purpose decline (measured: the model declined 9 of 20 company questions); there is no credit tool either
+                trace.update({"scope_note": "company_credit_no_tool"})
+                return Answer("abstained", "Eine Bonitätsauskunft über Firmen habe ich nicht als Werkzeug. Ich kann Unterlagen und E-Mails zu der Firma suchen oder zusammenfassen.", trace=trace, completion_tokens=used)
             if rule is not None:
                 c = ai_act._decline(rule, "model")
                 trace.update({"ai_act": c.category, "basis": c.basis, "tier": c.tier, "via": "model", "scope_decline": c.category})
@@ -871,6 +874,8 @@ class Assistant:
             else:
                 return Answer("abstained", "Aus der Notiz kann ich keine Aufgabe sicher ableiten.", trace=trace, completion_tokens=used)
             args["text"] = note
+        if tool == "calendar_find" and not args.get("query"):
+            args["utterance"] = utterance  # only as the fallback for the day when the model named nothing to search for
         try:
             with self._rec.span("tool"):
                 r = T.TOOLS[tool](who, self.data, today, **args)
