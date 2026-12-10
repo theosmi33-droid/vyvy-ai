@@ -156,7 +156,7 @@
  {
   "id": "E-010",
   "hypothesis": "Spekulation (adaptiv) über alle Aufrufe der Suiten",
-  "status": "RUNNING",
+  "status": "COMPLETED",
   "run_id": "48515541424",
   "workflow": "litert-onengine.yml",
   "params": {
@@ -168,7 +168,11 @@
   "hardware": "x86 Cloud",
   "priority": 3,
   "depends_on": [],
-  "model_hash": "litertlm:2e12bfd8"
+  "model_hash": "litertlm:2e12bfd8",
+  "quality": "clean 30/30, human 54/57 (ein Laufzeitfehler H09-000), dach 9/10, lab 159/160: gleiche Fehlerfälle wie ohne Spekulation",
+  "performance": "Stream-Rate Nachschlagen 47 tok/s gegen 35 (andere CPU, nicht vergleichbar); Gesamtzeit p50 1,91 s",
+  "decision": "DEFERRED für Produktion",
+  "reason": "kein Qualitätsunterschied, Gewinn auf gleicher CPU nicht abgegrenzt; Wiederholung mit gleicher CPU-Sorte nötig"
  },
  {
   "id": "E-011",

@@ -13,7 +13,7 @@ Erzeugt aus `research/experiments.json` (`python tools/experiment_ledger.py rend
 | E-007 | COMPLETED | max_num_tokens senkt die Zugriffsmenge und beschleunigt den Decode | 48515498230 | Leistung: 2 Threads: 1024 31,1; 2048 29,8; Standard 27,1 tok/s (+15 % / +10 %); Qualitätslauf mit 2048 und 3072 läuft | – |
 | E-008 | RUNNING | Qualität bei max_num_tokens 2048 | 48518045338 | – | – |
 | E-009 | RUNNING | Qualität bei max_num_tokens 3072 | 48518053336 | – | – |
-| E-010 | RUNNING | Spekulation (adaptiv) über alle Aufrufe der Suiten | 48515541424 | – | – |
+| E-010 | COMPLETED | Spekulation (adaptiv) über alle Aufrufe der Suiten | 48515541424 | Qualität: clean 30/30, human 54/57 (ein Laufzeitfehler H09-000), dach 9/10, lab 159/160: gleiche Fehlerfälle wie ohne Spekulation; Leistung: Stream-Rate Nachschlagen 47 tok/s gegen 35 (andere CPU, nicht vergleichbar); Gesamtzeit p50 1,91 s | DEFERRED für Produktion: kein Qualitätsunterschied, Gewinn auf gleicher CPU nicht abgegrenzt; Wiederholung mit gleicher CPU-Sorte nötig |
 | E-011 | RUNNING | Frische Basis wiederholt: Reproduzierbarkeit der Qualität über CPU-Sorten | 48515548141 | – | – |
 | E-012 | RUNNING | Ein-Engine-Qualität auf ARM64 (Neoverse) | 48515843889 | – | – |
 | E-013 | RUNNING | LiteRT-LM läuft auf Windows, macOS (Apple Silicon, Intel) und Linux ARM | 48515836244 | – | – |
