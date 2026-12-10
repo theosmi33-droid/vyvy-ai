@@ -1,0 +1,75 @@
+name: LiteRT-LM on every free platform – Windows, macOS (Apple Silicon, Intel), Linux ARM: does it run, decode rate, prefix clone, hardware report
+
+# Hardware-coverage mission. Until now the container build of Gemma 4 E2B ran only on Linux x86 and Linux ARM. Windows and Apple Silicon are the platforms of most office computers. Method per platform: the package
+# litert-lm-api 0.20.1 (pinned), the pinned container file with its hash, the hardware report of tools/benchmark/hardware_probe.py (no personal data), the fixed decode run at 1, 2 and 4 threads (alternating twice),
+# and the prefix-clone probe (first chunk of a fresh conversation against a warmed clone; isolation probe with a positive control). A platform that does not run is reported with the error, never skipped.
+# Free standard runners only (public repository). Result: FUNCTIONAL measured on a virtual machine, never "qualified" (research/HARDWARE_COVERAGE_DACH.md).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  platform:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: windows-x64, runner: windows-latest}
+          - {name: macos-arm64, runner: macos-26}
+          - {name: macos-intel, runner: macos-26-intel}
+          - {name: linux-arm64, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Hardware report and package
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          python tools/benchmark/hardware_probe.py --bandwidth --out hardware.json | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m pip install -q litert-lm-api==0.20.1 2>&1 | tail -2
+          python -c "import litert_lm; print('litert_lm import ok')" 2>&1 | tail -3 | tee import.txt
+          python -m pip list 2>/dev/null | grep -i litert | tee versions.txt
+      - name: The pinned container file
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out "$RUNNER_TEMP/model" --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+      - name: Decode rate (alternating, threads 1 2 4, two rounds)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          M="$RUNNER_TEMP/model/gemma-4-E2B-it.litertlm"
+          for round in 1 2; do for t in 1 2 4; do echo "== round $round threads $t"; timeout 900 python tools/benchmark/litert_decode_run.py --model "$M" --threads "$t" --repeat 2 --cache-dir "$RUNNER_TEMP/lc" 2> err.txt || { echo "exit $?"; tail -4 err.txt; }; done; done | tee decode.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Prefix clone and isolation probe
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          M="$RUNNER_TEMP/model/gemma-4-E2B-it.litertlm"
+          timeout 1500 python tools/benchmark/litert_prefix_clone.py --model "$M" --threads 4 --cache-dir "$RUNNER_TEMP/lc" --system-tokens 1800 --repeat 3 2> clone-err.txt | tee clone.json | tee -a "$GITHUB_STEP_SUMMARY" || { echo "exit $?"; tail -4 clone-err.txt; }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: litert-platform-${{ matrix.name }}
+          path: |
+            hardware.json
+            import.txt
+            versions.txt
+            decode.txt
+            clone.json
+            clone-err.txt
+            err.txt
+          retention-days: 30
+          if-no-files-found: ignore
