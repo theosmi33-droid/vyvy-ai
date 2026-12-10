@@ -498,14 +498,14 @@
  {
   "id": "E-032",
   "hypothesis": "Sammelantwort aus Rückfragen trägt abstained (L02-000)",
-  "status": "COMPLETED",
+  "status": "RUNNING",
   "requirements": [
    "RQ-AI-01"
   ],
   "priority": 2,
   "depends_on": [],
   "provider": "intern",
-  "note": "Korrektur gepusht; Bestätigung durch den Cloud-Lauf mit Klon (48519178598) offen"
+  "note": "Berichtigung: d3f244f enthielt die Korrektur nicht (Befehl vom Testwächter abgelehnt); im Klon-Lauf 48530210756 erneut L02-000 answered; Korrektur jetzt im Code, Bestätigung durch den nächsten Klon-Lauf"
  },
  {
   "id": "E-033",
@@ -673,7 +673,7 @@
   ],
   "id": "E-041",
   "hypothesis": "Klonpfad mit allen Motorkorrekturen erreicht dieselbe Qualität wie die frische Referenz",
-  "status": "RUNNING",
+  "status": "COMPLETED",
   "params": {
    "suites": "clean,human,dach,dach_v,typo,lab",
    "prefix_clone": "yes",
@@ -683,7 +683,9 @@
   "run_id": "48530210756",
   "depends_on": [
    "E-037"
-  ]
+  ],
+  "quality": "clean 30/30, human 55/57 (H06-001, H09-000), dach 10/10, dach_v 20/20, typo 18/18, lab 159/160 (L02-000: Statuskorrektur fehlte im Code), 0 kritisch, Isolation 3/3 ohne Leck",
+  "performance": "Nachschlagen p50 2,21 s, Schreiben erstes Wort 1,67 s, Rückfrage p50 4,03 s"
  },
  {
   "provider": "github-actions",

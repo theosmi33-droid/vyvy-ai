@@ -18,7 +18,7 @@ Grundlage: `research/PRODUCT_REQUIREMENTS_MATRIX.md` (aus dem Repository erzeugt
 |---|---|---|---|
 | 1 | 16 von 16 Zusagen des Hosts offen; die Personentrennung hängt allein am Filter des Hosts und ist ohne Testinstanz unbelegt | `python tools/host_contract.py status`; `docs/product-interfaces.md` | Testinstanz mit erfundenen Daten beim Produkt-Verantwortlichen anfordern; bis dahin Release gesperrt |
 | 2 | Eine Ausnahme der Laufzeit (`RuntimeError`) entkam dem Assistenten und wäre in die Anwendung geraten | Fälle A03-001, A06-001, H09-000 im Klon-Lauf | **behoben** (`EngineError(OSError)`, Status `unavailable`), Test vorhanden; Wirkung im Cloud-Lauf zu bestätigen |
-| 3 | Eine Sammelantwort aus lauter Rückfragen meldete `answered`: die Anwendung hätte eine Rückfrage als Antwort angezeigt | L02-000 | **behoben** (`abstained`); der Vertragstest verlangt, dass keine Rückfrage unter `answered` steht; Wirkung im Cloud-Lauf zu bestätigen |
+| 3 | Eine Sammelantwort aus lauter Rückfragen meldete `answered`: die Anwendung hätte eine Rückfrage als Antwort angezeigt | L02-000 | Korrektur jetzt im Code (eine frühere Commit-Nachricht nannte sie, ohne sie zu enthalten); Bestätigung durch den nächsten Klon-Lauf offen; ein Einheitentest für genau diesen Weg fehlt |
 | 4 | Nutzerisolation der Laufzeit (Klon, Cache) nur für eine Konfiguration belegt | Geschwister-Konsistenz bei 771, 1926 und 3004 Tokens bestanden, Laufzeit 0.20.1 | bei jedem Paket- oder Modellwechsel wiederholen; der Klon bleibt aus (Qualitätstor verfehlt) |
 
 ### P1 – Integrationsblocker

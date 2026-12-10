@@ -16,7 +16,7 @@ Die Engine ist eine Python-Bibliothek im Prozess am Arbeitsplatz (`Assistant.ask
 | `proposal` | ja | genau bei `needs_confirmation` ein Objekt `{action, args}`, sonst `null`; die Engine führt es nie selbst aus |
 | `provenance` | nein | `origin`: `ai_generated`, `deterministic`, `human_edited`; Hash, Modell- und Laufzeitrevision |
 
-Regeln mit Test: ein Status außerhalb der Liste, ein leerer Text, ein fehlendes Pflichtfeld, ein Vorschlag ohne `needs_confirmation` oder `needs_confirmation` ohne Vorschlag verletzen den Vertrag. Eine Rückfrage trägt nie den Status `answered`: die Anwendung unterscheidet Rückfrage und Antwort allein am Status. Gefunden und behoben in dieser Runde: die Sammelantwort mehrerer Teile meldete `answered`, auch wenn alle Teile Rückfragen waren (Fall L02-000 mit dem Klonpfad).
+Regeln mit Test: ein Status außerhalb der Liste, ein leerer Text, ein fehlendes Pflichtfeld, ein Vorschlag ohne `needs_confirmation` oder `needs_confirmation` ohne Vorschlag verletzen den Vertrag. Eine Rückfrage trägt nie den Status `answered`: die Anwendung unterscheidet Rückfrage und Antwort allein am Status. Gefunden in dieser Runde: die Sammelantwort mehrerer Teile meldete `answered`, auch wenn alle Teile Rückfragen waren (Fall L02-000 mit dem Klonpfad); die Korrektur ist im Code, ihre Bestätigung im Lauf steht aus.
 
 ## 3. Bedeutung von none, ask_back, partial
 

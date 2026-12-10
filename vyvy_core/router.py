@@ -598,7 +598,9 @@ class Assistant:
             texts.append(a.text if a.status in ("answered", "written", "fallback") else f"Zu „{p.rstrip('?')}“: {a.text}")
             if a.status not in ("answered", "written", "fallback"):
                 status = "partial"
-        return Answer("answered" if status == "answered" else "answered", "\n\n".join(texts), sources=[x for _, a in routed for x in a.sources],
+        if status == "partial" and all(a.status == "abstained" for _, a in routed):
+            status = "abstained"  # every part is a question back: the status must say so, a reply of questions is no answer (the product tells a clarification from an answer by the status)
+        return Answer(status, "\n\n".join(texts), sources=[x for _, a in routed for x in a.sources],
                       trace={"compound": [p for p, _ in routed], "history_route": dict(routed[-1][1].trace["route"]), "parts": [{"part": p, "status": a.status, "tool": a.trace.get("route", {}).get("tool")} for p, a in routed]}, completion_tokens=sum(a.completion_tokens for _, a in routed))
 
     def _combine(self, utterance: str, subs: list[tuple[str, Answer]], used: int = 0) -> Answer:

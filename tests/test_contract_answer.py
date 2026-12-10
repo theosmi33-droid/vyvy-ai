@@ -80,3 +80,4 @@ def test_every_answer_of_every_suite_keeps_the_contract_and_a_question_back_is_n
             if t["status"] in ("answered", "written", "fallback") and "?" in t["answer"].split("\n")[0][-2:]:
                 raise AssertionError(f"{cid}: a question under the status {t['status']}: the host would show it as an answer")
     assert seen > 100
+
