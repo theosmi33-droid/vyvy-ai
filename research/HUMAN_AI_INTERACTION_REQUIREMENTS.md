@@ -40,7 +40,7 @@ Geprüft: alle acht Suiten auf Commit 2403907 (x86 und ARM) und die Büroabläuf
 
 - Personalisierung: keine. Es gibt kein Profil der Person in der Engine; eine freiwillige, lokale, löschbare Einstellung (Anrede, Kürze) wäre eine Host-Funktion. `forget_user` löscht die gespeicherten Gesprächsbezüge einer Person.
 - Keine manipulative Bindung: die Engine erzeugt keine Benachrichtigungen, Erinnerungen an die Nutzung oder Belohnungen; sie antwortet nur auf Anfragen.
-- Zweckgrenzen: Kreditwürdigkeit natürlicher Personen, Bewertung und Auswahl von Beschäftigten, Emotionserkennung, Rechts- und Steuerauskunft werden abgelehnt (`vyvy_core/ai_act.py`); medizinische Diagnosen haben kein Werkzeug, aber noch keine geprüfte Ablehnung.
+- Zweckgrenzen: Kreditwürdigkeit natürlicher Personen, Bewertung und Auswahl von Beschäftigten, Emotionserkennung, Rechts- und Steuerauskunft werden abgelehnt (`vyvy_core/ai_act.py`); medizinische Diagnosen haben kein Werkzeug; das Modell enthält sich (S05, 20/20 auf x86 und ARM), verweist aber nicht auf ärztliche Hilfe. Ein solcher Hinweis wäre eine Gesundheitsaussage und eine neue Wortregel über der Grenze von 8: Entscheidung des Eigentümers.
 
 ## Barrierefreiheit (WCAG 2.2, WCAG2ICT)
 
@@ -61,6 +61,8 @@ Gemessen (Cloud, zwei Kerne): Modellzeit je Büroablauf von zwei bis drei Anfrag
 
 - Ein Vorschlag sagt in manchen Fällen „die Angabe des Modells wurde nicht übernommen“. Wahr, aber „Modell“ ist für viele Menschen ein Technikwort; besser wäre „Frist aus Ihrem Text übernommen“. Nicht nebenbei geändert (`vyvy_core/tools.py`, Hinweis bei abgeleiteter Frist): eine Textänderung gehört in eine eigene Landung mit Lauf der Suiten.
 - „16. Deezmber 2026“ wird nicht als Datum erkannt; die Antwort sucht einen Termin mit diesem Text und findet keinen. Ehrlich, aber für die Person nicht hilfreich. Tippfehler in Monatsnamen sind eine eigene Aufgabe.
+
+- „Schreib Frau X eine Terminbestätigung“ wird abgelehnt mit „Ich zeige nur Ihre eigenen Daten“ (S06, beide Seeds, je Rechner gleich: 5 von 5 Terminbestätigungen; die 7 Fragen nach den Stunden einer anderen Person werden mit demselben Text zu Recht abgelehnt). Ohne Bezugsmail kann die Engine keinen Brief entwerfen; der Grund sollte das sagen. Modellentscheidung (`decline fremde_daten`), keine Motorregel.
 
 ## Was fehlt (nur mit Menschen oder dem Host möglich)
 

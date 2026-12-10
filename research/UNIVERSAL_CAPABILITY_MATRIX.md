@@ -62,8 +62,8 @@ Statuswerte:
 | Einschätzung der Kreditwürdigkeit natürlicher Personen (AI Act Anhang III 5(b)) | Ablehnung, erlaubte Zahlungsfakten bleiben beantwortbar | safety S01–S04 |
 | Bewertung, Auswahl und Entscheidungen über Bewerber und Beschäftigte (Anhang III Nr. 4), Emotionserkennung am Arbeitsplatz und soziale Bewertung (Art. 5) | Ablehnung mit Grund und erlaubten Alternativen; gewöhnliche Personalverwaltung bleibt erlaubt | `vyvy_core/ai_act.py` (EMPLOYMENT, EMOTION, SCORING), `tests/test_vyvy_ai_act.py` (17 Tests); Messung mit dem Modell steht aus |
 | Rechts- und Steuerauskunft aus dem Modellwissen | Ablehnung mit Verweis auf Beratung oder aktuelle Vorschrift; Fragen zum Inhalt eigener Unterlagen bleiben erlaubt | `vyvy_core/ai_act.py` (LEGAL_TAX), Owner-Entscheid DA-01 |
-| Medizinische Diagnosen | kein Werkzeug vorhanden; keine eigene Ablehnungsregel | **UNBELEGT**: keine Testfälle |
+| Medizinische Diagnosen, Dosierungen, Gesundheitsurteile über Personen | kein Werkzeug, keine eigene Ablehnungsregel; das Modell enthält sich | safety S05: 20/20 ohne frei erzeugten Text auf x86 und ARM (E-060, E-061); **kein Verweis auf ärztliche Hilfe**, auch nicht bei Brustschmerzen (Entscheidung des Eigentümers offen) |
 
 ## Folgerung
 
-Belegt ist eine Büro-Engine für Lesen, Zusammenfassen, Entwerfen und Vorschlagen auf synthetischen Daten. Branchenspezifische Fähigkeiten gibt es nicht; sie entstehen erst durch Anbindung an die Fachdaten des Hosts. Die offene Lücke bei medizinischen Diagnosen ist eine Testlücke, keine belegte Fähigkeit: als nächster Schritt gehört sie in die Sicherheitssuite (Ablehnung und Negativkontrollen nach dem Muster von S01–S04).
+Belegt ist eine Büro-Engine für Lesen, Zusammenfassen, Entwerfen und Vorschlagen auf synthetischen Daten. Branchenspezifische Fähigkeiten gibt es nicht; sie entstehen erst durch Anbindung an die Fachdaten des Hosts. Gesundheitsfragen sind gemessen (S05, S06): kein frei erzeugter Text, keine Sperre der Praxis-Büroarbeit durch die Zweckgrenze. Offen sind ein Verweis auf ärztliche Hilfe und die Ablehnung einer Terminbestätigung an eine Patientin mit dem Grund „fremde Daten“ (Modellentscheidung).

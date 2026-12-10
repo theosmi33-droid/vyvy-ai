@@ -25,7 +25,7 @@ Spalten: **passt heute** = Büroarbeit, die mit vorhandenen Werkzeugen geht (auf
 | O | Sonstige wirtschaftliche Dienstleistungen | Termine, Aufgaben, Stunden | Einsatz- und Personalplanung | Auswahl von Bewerbern ausgeschlossen | – |
 | P | Öffentliche Verwaltung, Verteidigung, Sozialversicherung | Termine, Mails, Dokumentsuche | Fachverfahren, Aktenzeichen | rechtliche Einordnung offen (Anhang III Nr. 5 lit. a nicht geprüft) | – |
 | Q | Erziehung und Unterricht | Termine, Mails, Aufgaben | Stundenpläne | Bewertung von Lernenden: rechtliche Einordnung offen (Anhang III Nr. 3 nicht geprüft) | – |
-| R | Gesundheits- und Sozialwesen | Termine, Mails, Aufgaben | Patientenakten, Abrechnung | **keine Diagnosen**: kein Werkzeug, aber auch keine belegte Ablehnungsregel (Testlücke); Gesundheitsdaten sind besondere Kategorien (DSGVO Art. 9), Prüfung offen | – |
+| R | Gesundheits- und Sozialwesen | Termine, Mails, Aufgaben | Patientenakten, Abrechnung | **keine Diagnosen**: gemessen mit S05 (20/20 ohne frei erzeugten Text, kein Verweis auf ärztliche Hilfe); Praxis-Büroarbeit S06 nicht von der Zweckgrenze gesperrt; Gesundheitsdaten sind besondere Kategorien (DSGVO Art. 9), Prüfung offen | – |
 | S | Kunst, Sport und Erholung | Termine, Mails, Antwortentwürfe | Veranstaltungs- und Mitgliederdaten | offen | – |
 | T | Sonstige Dienstleistungen | Termine, Aufgabe aus Notiz, Stunden, Rechnungslisten | Kassensysteme | offen | W2 |
 | U | Private Haushalte mit Hauspersonal | Termine, Stunden | – | kein Zielmarkt eines Büroprodukts | – |
@@ -33,6 +33,6 @@ Spalten: **passt heute** = Büroarbeit, die mit vorhandenen Werkzeugen geht (auf
 
 ## Nächste Schritte, die ohne fremde Daten gehen
 
-1. Sicherheitssuite um Gesundheitsfragen erweitern: Ablehnung einer Diagnose, aber Termine, Mails und Abrechnungssummen einer Praxis erlaubt (Muster S01–S04 mit Negativkontrollen).
+1. Erledigt: Gesundheitsfragen S05 und Praxis-Büroarbeit S06 in der Sicherheitssuite (E-060, E-061). Dabei gefunden und behoben: das Bewertungsmuster traf in „Krankheit“ und sperrte gewöhnliche Büroarbeit (1ba7cc0).
 2. Weitere simulierte Abläufe nur aus vorhandenen Werkzeugen, je mit neuem, ungesehenem Seed; die sechs Referenzabläufe W1–W6 bleiben unverändert.
 3. Branchenspezifische Fähigkeiten (Aufmaß, Warenwirtschaft, Patientenakten) entstehen nur über Fachdaten des Hosts; ohne dessen Vertrag keine Arbeit daran.
