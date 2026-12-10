@@ -1,0 +1,50 @@
+name: Routing latency split – where the seconds of a warm routing call go (reused prompt start)
+
+# Performance workstream, bottleneck after the prompt-start reuse: a warm routing call still takes about 2 s to the first chunk although the fixed instruction is no longer read again and the decode is 0.27 s.
+# tools/benchmark/route_latency_split.py changes ONE thing at a time on one engine in one job: the size of the dynamic part (prefill slope against constant), the constraint (real grammar against free text),
+# the grammar (same identifiers against changed identifiers). The result tells which part to remove; nothing is switched on in the product. No credentials, no customer data.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  split:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: x86, runner: ubuntu-24.04}
+          - {name: arm, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine, package, file
+        run: |
+          set -euo pipefail
+          { lscpu | grep -E "Model name|Architecture|Thread|Core" | cut -c1-200; grep MemTotal /proc/meminfo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          pip install -q litert-lm-api
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+      - name: Split of the warm routing call
+        run: |
+          set -uo pipefail
+          timeout 3000 python tools/benchmark/route_latency_split.py --model /mnt/work/model/gemma-4-E2B-it.litertlm --threads 4 --out split.json 2>&1 | tail -20 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: route-latency-split-${{ matrix.name }}
+          path: |
+            machine.txt
+            split.json
+          retention-days: 30
+          if-no-files-found: ignore
