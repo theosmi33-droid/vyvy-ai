@@ -38,3 +38,17 @@ def test_the_rates_and_times_are_read_by_the_label_the_command_printed():
 
 def test_the_peak_memory_comes_from_the_time_report_and_is_none_without_it():
     assert P.peak_rss_mb("\tMaximum resident set size (kbytes): 3584000\n") == 3500.0 and P.peak_rss_mb("") is None
+
+
+def test_the_latency_split_tool_uses_names_that_exist_in_the_product_code():
+    # the first cloud run failed because the tool named a class that does not exist (LiteRTEngine instead of LiteRtEngine): the names it uses are checked against the real modules
+    import inspect
+
+    import route_latency_split as RL
+    from vyvy_core import litert_engine, route_schema, router
+
+    assert hasattr(litert_engine, "LiteRtEngine") and callable(route_schema.compact_grammar) and callable(router.compact_messages)
+    src = inspect.getsource(RL)
+    assert "LiteRtEngine(" in src and "LiteRTEngine" not in src
+    assert {"prefix_clone", "isolation_verified", "threads"} <= set(inspect.signature(litert_engine.LiteRtEngine.__init__).parameters)
+    assert RL.messages(RL.catalog(3, 0))[0]["role"] == "system" and "Anfrage der Person" in RL.messages(RL.catalog(3, 0))[1]["content"]

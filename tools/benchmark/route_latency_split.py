@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Where do the seconds of a WARM routing call go once the fixed instruction is reused? Measured on the product class (vyvy_core.litert_engine.LiteRTEngine, prefix_clone=True), the real compact route prompt with
+"""Where do the seconds of a WARM routing call go once the fixed instruction is reused? Measured on the product class (vyvy_core.litert_engine.LiteRtEngine, prefix_clone=True), the real compact route prompt with
 a static system message and the real grammar.
 
 `prompt_ms` of the engine is the time to the first chunk. It holds: the clone of the template, the prefill of the DYNAMIC part (catalog listing, earlier request, the request itself, chat-template tokens), the
@@ -59,10 +59,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--reps", type=int, default=5)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
-    from vyvy_core.litert_engine import LiteRTEngine
+    from vyvy_core.litert_engine import LiteRtEngine
     from vyvy_core.route_schema import compact_grammar
 
-    eng = LiteRTEngine(a.model, threads=a.threads, prefix_clone=True, isolation_verified=True)
+    eng = LiteRtEngine(a.model, threads=a.threads, prefix_clone=True, isolation_verified=True)
     res: dict = {"threads": a.threads, "size": {}, "constraint": {}, "grammar": {}}
     try:
         sizes = {"no_catalog": catalog(0, 0), "3_mails": catalog(3, 0), "10_mails_5_docs": catalog(10, 5), "25_mails": catalog(25, 0)}
