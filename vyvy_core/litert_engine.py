@@ -8,9 +8,11 @@
   as long as that is open. No production use with an open isolation question.
 * Timing per call: time to the first chunk (prefill plus first token), decode seconds and tokens after it, from a streamed answer; `timings` has the keys the telemetry reads (prompt_ms, predicted_n, predicted_ms).
 
-* Optional prefix reuse (`prefix_clone=True`, default off): the fixed system instruction is held in a TEMPLATE conversation per (instruction, output limit, constraint on/off) that never receives a user message;
-  every call works on a clone of it, so the long instruction is read once instead of once per call (measured: first chunk 5.0 s -> 0.07 s at 1849 instruction tokens, `tools/benchmark/litert_prefix_clone.py`). The
-  user text, the history and the answer exist only in the clone, which is closed after the call. At most `max_templates` templates are kept (least recently used is closed). The clone mode is part of the isolation
+* Optional prefix reuse (`prefix_clone=True`, default off): the fixed system instruction is held in a TEMPLATE conversation per (instruction, output limit, constraint on/off); every call works on a clone of it, so
+  the long instruction is read once instead of once per call. The template receives exactly one message, the constant `WARMUP` (no user data), because a template that never received a message did NOT keep the
+  instruction in its state (measured: clones of an untouched template alternated between 5.0 s and 0.39 s to the first chunk with different questions, those of a warmed template were all 0.36 to 0.40 s at 1849 instruction
+  tokens against 5.1 s for a fresh conversation; `tools/benchmark/litert_prefix_clone.py`). The warm-up exchange stays in the template's history, so answers can differ from a fresh conversation: it is a switch with its
+  own quality run. The user text, the history of the person and the answer exist only in the clone, which is closed after the call. At most `max_templates` templates are kept (least recently used is closed). The clone mode is part of the isolation
   evidence: it stays off until `isolation_verified`, the default of the one-engine run is chosen by the owner.
 
 The model file is the Google `.litertlm` container (a different packing of the same E2B base: not the frozen own file); it is the owner's decision to use it.
@@ -25,6 +27,9 @@ from collections import OrderedDict
 
 from .llm import Completion
 from .route_schema import gbnf_to_regex
+
+
+WARMUP = "Bereit?"  # the one message every template receives: a constant, never text of a person
 
 
 class LiteRtEngine:
@@ -58,7 +63,7 @@ class LiteRtEngine:
             self._templates.clear()
         self.engine.__exit__(None, None, None)
 
-    def _conversation(self, system: str, kw: dict):
+    def _conversation(self, system: str, kw: dict, fmt=None):
         """A fresh conversation, or a clone of the template that holds only `system` (never a user message)."""
         if not (self.prefix_clone and system):
             return self.engine.create_conversation(**kw)
@@ -67,6 +72,9 @@ class LiteRtEngine:
             tpl = self._templates.get(key)
             if tpl is None:
                 tpl = self.engine.create_conversation(**kw).__enter__()
+                stream = getattr(tpl, "send_message_stream", None) or tpl.send_message_async
+                for _ in (stream(WARMUP, response_format=fmt) if fmt is not None else stream(WARMUP)):
+                    pass  # the instruction is read into the state of the template, the answer is dropped
                 self._templates[key] = tpl
                 self.template_builds += 1
                 while len(self._templates) > self.max_templates:
@@ -102,7 +110,7 @@ class LiteRtEngine:
         t0 = time.time()
         first = None
         out = ""
-        with self._conversation(system, kw) as conv:
+        with self._conversation(system, kw, fmt) as conv:
             stream = getattr(conv, "send_message_stream", None) or conv.send_message_async
             for chunk in (stream(user, response_format=fmt) if fmt is not None else stream(user)):
                 first = first if first is not None else time.time() - t0

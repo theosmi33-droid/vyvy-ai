@@ -374,7 +374,10 @@ def test_the_litert_prefix_clone_keeps_the_user_text_out_of_the_template_and_evi
     for q in ("Geheim A", "Geheim B"):
         e.complete([{"role": "system", "content": "S1"}, {"role": "user", "content": q}])
     assert seen["templates"] == ["S1"] and e.template_builds == 1 and e.clones == 2  # one template, read once
-    assert all(name.endswith("+clone") and len(sent) == 1 for name, sent in seen["sent"])  # the user text went to a clone, one message each: never to the template, never accumulating
+    from vyvy_core.litert_engine import WARMUP
+
+    assert [x for x in seen["sent"] if not x[0].endswith("+clone")] == [("c1", (WARMUP,))]  # the template got the constant warm-up and nothing else
+    assert all(sent[-1] in ("Geheim A", "Geheim B") and sent.count("Geheim A") + sent.count("Geheim B") == 1 for name, sent in seen["sent"] if name.endswith("+clone"))  # each person text went to ONE clone and no clone saw another's
     assert seen["closed"] == ["c1+clone", "c1+clone"]  # every clone is closed after its call, the template stays
     e.complete([{"role": "system", "content": "S2"}, {"role": "user", "content": "x"}])
     e.complete([{"role": "system", "content": "S3"}, {"role": "user", "content": "x"}])  # third template: the least recently used (S1) is closed
