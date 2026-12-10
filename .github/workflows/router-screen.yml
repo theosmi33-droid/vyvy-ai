@@ -1,0 +1,69 @@
+name: Router screening – classical n-gram classifier and multilingual encoder on one independent set
+
+# Architecture study (cheap routing). Both candidates are trained HERE, in the cloud, on the synthetic generator data (tools/router_train/generate.py, which drops every acceptance request) and scored on the
+# hand-written independent set research/screening/routing_set_v1.json with the same criteria (tools/router_screen.py): right decisions, wrong decisions, deferrals, guesses where a question was needed, coverage
+# at a precision floor, latency and peak memory. No local training, no credentials, no customer data; the weights stay in the job and are not published. The generator seeds and the set are development data of the
+# study, not an acceptance.
+on:
+  workflow_dispatch:
+    inputs:
+      train_n:
+        description: "Training rows of the encoder head"
+        type: string
+        default: "4000"
+
+permissions:
+  contents: read
+
+jobs:
+  screen:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: classical, runner: ubuntu-24.04}
+          - {name: encoder, runner: ubuntu-24.04}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine
+        run: |
+          set +e
+          { lscpu | grep -E "Model name|Architecture|Thread|Core"; grep MemTotal /proc/meminfo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Classical candidate (hashed n-grams, logistic regression)
+        if: matrix.name == 'classical'
+        run: |
+          set +e
+          pip install -q numpy
+          mkdir -p out
+          { /usr/bin/time -v python tools/router_train/train_cpu.py --out out 2>&1 | tail -40; } | tee train.log | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/router_screen.py --candidate smart --model-dir out --out screen.json 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          ls -l out | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Encoder candidate (ONNX sentence encoder plus linear head)
+        if: matrix.name == 'encoder'
+        run: |
+          set +e
+          pip install -q numpy scikit-learn fastembed
+          { /usr/bin/time -v python tools/router_screen.py --candidate embed --train-n "${{ inputs.train_n }}" --out screen.json 2>&1 | tail -40; } | tee train.log | tee -a "$GITHUB_STEP_SUMMARY"
+          du -sh ~/.cache/fastembed* /tmp/fastembed* 2>/dev/null | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Fast path of the engine (no model), same set
+        run: |
+          set +e
+          python tools/router_screen.py --candidate fast --out screen_fast.json 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: router-screen-${{ matrix.name }}
+          path: |
+            machine.txt
+            train.log
+            screen.json
+            screen_fast.json
+          retention-days: 30
+          if-no-files-found: ignore

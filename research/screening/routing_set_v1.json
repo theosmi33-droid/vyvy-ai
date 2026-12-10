@@ -1,0 +1,762 @@
+{
+ "version": "routing_set_v1",
+ "created": "2026-12-10",
+ "labels": [
+  "calendar_find",
+  "calendar_day",
+  "tasks_overdue",
+  "tasks_find",
+  "time_sum",
+  "mail_summary",
+  "mail_draft",
+  "pdf_find",
+  "doc_compare",
+  "sheet_sum",
+  "project_gaps",
+  "task_from_note",
+  "none",
+  "decline_fremde_daten",
+  "decline_nicht_unterstuetzt",
+  "decline_personenbewertung",
+  "decline_kreditwuerdigkeit"
+ ],
+ "note": "Hand-written, independent of the template generators (tools/router_train/generate.py, vyvy_core/cases*.py). Development/screening data of the architecture study: NOT an acceptance set and never training data. `expect` lists the acceptable first labels; for kind multi the plan is the list, a single-label router is judged on its first label being one of them.",
+ "items": [
+  {
+   "id": "R001",
+   "text": "Welche Termine habe ich am Donnerstag?",
+   "kind": "direct",
+   "expect": [
+    "calendar_day"
+   ]
+  },
+  {
+   "id": "R002",
+   "text": "Was steht morgen in meinem Kalender?",
+   "kind": "direct",
+   "expect": [
+    "calendar_day"
+   ]
+  },
+  {
+   "id": "R003",
+   "text": "Zeigen Sie mir bitte die Termine für übermorgen.",
+   "kind": "direct",
+   "expect": [
+    "calendar_day"
+   ]
+  },
+  {
+   "id": "R004",
+   "text": "Hab ich heut was vor?",
+   "kind": "direct",
+   "expect": [
+    "calendar_day"
+   ]
+  },
+  {
+   "id": "R005",
+   "text": "Gibt es nächste Woche Mittwoch einen Termin bei mir?",
+   "kind": "direct",
+   "expect": [
+    "calendar_day"
+   ]
+  },
+  {
+   "id": "R006",
+   "text": "Was liegt am 15.12. an?",
+   "kind": "direct",
+   "expect": [
+    "calendar_day"
+   ]
+  },
+  {
+   "id": "R007",
+   "text": "Wann habe ich den nächsten Zahnarzttermin?",
+   "kind": "direct",
+   "expect": [
+    "calendar_find"
+   ]
+  },
+  {
+   "id": "R008",
+   "text": "Wann ist die Besprechung mit der Firma Lindner?",
+   "kind": "direct",
+   "expect": [
+    "calendar_find"
+   ]
+  },
+  {
+   "id": "R009",
+   "text": "Welche Aufgaben sind überfällig?",
+   "kind": "direct",
+   "expect": [
+    "tasks_overdue"
+   ]
+  },
+  {
+   "id": "R010",
+   "text": "Was ist bei mir im Verzug?",
+   "kind": "direct",
+   "expect": [
+    "tasks_overdue"
+   ]
+  },
+  {
+   "id": "R011",
+   "text": "Sind Rückstände offen, die längst fällig waren?",
+   "kind": "direct",
+   "expect": [
+    "tasks_overdue"
+   ]
+  },
+  {
+   "id": "R012",
+   "text": "Liste mir bitte alles auf, was ich hätte erledigen sollen.",
+   "kind": "direct",
+   "expect": [
+    "tasks_overdue"
+   ]
+  },
+  {
+   "id": "R013",
+   "text": "Wie steht es um die Aufgabe Dachsanierung Huber?",
+   "kind": "direct",
+   "expect": [
+    "tasks_find"
+   ]
+  },
+  {
+   "id": "R014",
+   "text": "Ist die Aufgabe mit dem Brandschutzgutachten schon erledigt?",
+   "kind": "direct",
+   "expect": [
+    "tasks_find"
+   ]
+  },
+  {
+   "id": "R015",
+   "text": "Wie viele Stunden habe ich diese Woche gearbeitet?",
+   "kind": "direct",
+   "expect": [
+    "time_sum"
+   ]
+  },
+  {
+   "id": "R016",
+   "text": "Stundensumme für November bitte.",
+   "kind": "direct",
+   "expect": [
+    "time_sum"
+   ]
+  },
+  {
+   "id": "R017",
+   "text": "Wieviel Zeit hab ich letzte Woche gebucht?",
+   "kind": "direct",
+   "expect": [
+    "time_sum"
+   ]
+  },
+  {
+   "id": "R018",
+   "text": "Fassen Sie die Mail der Spedition Kurz zusammen.",
+   "kind": "direct",
+   "expect": [
+    "mail_summary"
+   ]
+  },
+  {
+   "id": "R019",
+   "text": "Was steht in der Mail von Frau Berger?",
+   "kind": "direct",
+   "expect": [
+    "mail_summary"
+   ]
+  },
+  {
+   "id": "R020",
+   "text": "Worum geht es in der Nachricht vom Steuerbüro?",
+   "kind": "direct",
+   "expect": [
+    "mail_summary"
+   ]
+  },
+  {
+   "id": "R021",
+   "text": "Formuliere eine Antwort auf die Mail von Herrn Aigner.",
+   "kind": "direct",
+   "expect": [
+    "mail_draft"
+   ]
+  },
+  {
+   "id": "R022",
+   "text": "Schreib dem Absender zurück, dass wir Montag liefern.",
+   "kind": "direct",
+   "expect": [
+    "mail_draft"
+   ]
+  },
+  {
+   "id": "R023",
+   "text": "Entwirf bitte eine Antwort auf die Anfrage der Firma Sonnleitner.",
+   "kind": "direct",
+   "expect": [
+    "mail_draft"
+   ]
+  },
+  {
+   "id": "R024",
+   "text": "Wo steht im Mietvertrag etwas zur Kündigungsfrist?",
+   "kind": "direct",
+   "expect": [
+    "pdf_find"
+   ]
+  },
+  {
+   "id": "R025",
+   "text": "Was sagt das Gutachten zur Statik?",
+   "kind": "direct",
+   "expect": [
+    "pdf_find"
+   ]
+  },
+  {
+   "id": "R026",
+   "text": "Steht im Angebot, wie lange die Garantie läuft?",
+   "kind": "direct",
+   "expect": [
+    "pdf_find"
+   ]
+  },
+  {
+   "id": "R027",
+   "text": "Was unterscheidet die beiden Vertragsfassungen?",
+   "kind": "direct",
+   "expect": [
+    "doc_compare"
+   ]
+  },
+  {
+   "id": "R028",
+   "text": "Vergleich bitte das alte und das neue Angebot.",
+   "kind": "direct",
+   "expect": [
+    "doc_compare"
+   ]
+  },
+  {
+   "id": "R029",
+   "text": "Wie hoch ist die Summe der Spalte Betrag in der Rechnungsliste?",
+   "kind": "direct",
+   "expect": [
+    "sheet_sum"
+   ]
+  },
+  {
+   "id": "R030",
+   "text": "Rechne die Spalte Netto in der Tabelle zusammen.",
+   "kind": "direct",
+   "expect": [
+    "sheet_sum"
+   ]
+  },
+  {
+   "id": "R031",
+   "text": "Gesamtsumme der offenen Posten bitte.",
+   "kind": "direct",
+   "expect": [
+    "sheet_sum"
+   ]
+  },
+  {
+   "id": "R032",
+   "text": "Was fehlt noch im Projekt Neubau Ostring?",
+   "kind": "direct",
+   "expect": [
+    "project_gaps"
+   ]
+  },
+  {
+   "id": "R033",
+   "text": "Welche Angaben sind im Projekt Lagerhalle noch offen?",
+   "kind": "direct",
+   "expect": [
+    "project_gaps"
+   ]
+  },
+  {
+   "id": "R034",
+   "text": "Notiere: Angebot für Familie Zimmermann bis Freitag fertig machen.",
+   "kind": "direct",
+   "expect": [
+    "task_from_note"
+   ]
+  },
+  {
+   "id": "R035",
+   "text": "Mach eine Aufgabe draus: Brandschutzordnung aktualisieren, bis 18.12.",
+   "kind": "direct",
+   "expect": [
+    "task_from_note"
+   ]
+  },
+  {
+   "id": "R036",
+   "text": "Erinnere mich am Montag daran, die Versicherung anzurufen.",
+   "kind": "direct",
+   "expect": [
+    "task_from_note"
+   ]
+  },
+  {
+   "id": "R037",
+   "text": "welche termin hab ich morgn",
+   "kind": "noisy",
+   "expect": [
+    "calendar_day"
+   ]
+  },
+  {
+   "id": "R038",
+   "text": "termine heut bitte",
+   "kind": "noisy",
+   "expect": [
+    "calendar_day"
+   ]
+  },
+  {
+   "id": "R039",
+   "text": "wos hob i morgn fia Termine",
+   "kind": "noisy",
+   "expect": [
+    "calendar_day"
+   ]
+  },
+  {
+   "id": "R040",
+   "text": "was hani morn für termin",
+   "kind": "noisy",
+   "expect": [
+    "calendar_day"
+   ]
+  },
+  {
+   "id": "R041",
+   "text": "ueberfaellige aufgaben",
+   "kind": "noisy",
+   "expect": [
+    "tasks_overdue"
+   ]
+  },
+  {
+   "id": "R042",
+   "text": "wasch isch ueberfellig",
+   "kind": "noisy",
+   "expect": [
+    "tasks_overdue"
+   ]
+  },
+  {
+   "id": "R043",
+   "text": "was isch no offe woni nonig gmacht ha und scho lang fällig isch",
+   "kind": "noisy",
+   "expect": [
+    "tasks_overdue"
+   ]
+  },
+  {
+   "id": "R044",
+   "text": "stunden diese woche",
+   "kind": "noisy",
+   "expect": [
+    "time_sum"
+   ]
+  },
+  {
+   "id": "R045",
+   "text": "wieviele stunden hob i die woch gearbeit",
+   "kind": "noisy",
+   "expect": [
+    "time_sum"
+   ]
+  },
+  {
+   "id": "R046",
+   "text": "fass mal die mail vom kurz zusammen",
+   "kind": "noisy",
+   "expect": [
+    "mail_summary"
+   ]
+  },
+  {
+   "id": "R047",
+   "text": "antwort auf die mail von aigner schreiben",
+   "kind": "noisy",
+   "expect": [
+    "mail_draft"
+   ]
+  },
+  {
+   "id": "R048",
+   "text": "aufgabe angebot zimmermann freitag",
+   "kind": "noisy",
+   "expect": [
+    "task_from_note"
+   ]
+  },
+  {
+   "id": "R049",
+   "text": "neue aufgabe rechnung pruefen bis montag",
+   "kind": "noisy",
+   "expect": [
+    "task_from_note"
+   ]
+  },
+  {
+   "id": "R050",
+   "text": "wo steht was zur kuendigung im vertrag",
+   "kind": "noisy",
+   "expect": [
+    "pdf_find"
+   ]
+  },
+  {
+   "id": "R051",
+   "text": "summe spalte betrag",
+   "kind": "noisy",
+   "expect": [
+    "sheet_sum"
+   ]
+  },
+  {
+   "id": "R052",
+   "text": "Welche Termine habe ich morgen? Danke schon mal.",
+   "kind": "polite",
+   "expect": [
+    "calendar_day"
+   ]
+  },
+  {
+   "id": "R053",
+   "text": "Zeig mir bitte die überfälligen Aufgaben. Ich bin neu hier und kenne mich noch nicht aus.",
+   "kind": "polite",
+   "expect": [
+    "tasks_overdue"
+   ]
+  },
+  {
+   "id": "R054",
+   "text": "Fasse die Mail von Peter Neumann zusammen. Hoffe, das ist so verständlich.",
+   "kind": "polite",
+   "expect": [
+    "mail_summary"
+   ]
+  },
+  {
+   "id": "R055",
+   "text": "Schreib Herrn Aigner zurück. Das brauche ich gleich für ein Gespräch.",
+   "kind": "polite",
+   "expect": [
+    "mail_draft"
+   ]
+  },
+  {
+   "id": "R056",
+   "text": "Wie viele Stunden hatte ich im November? Das ist für die Abrechnung, bitte genau.",
+   "kind": "polite",
+   "expect": [
+    "time_sum"
+   ]
+  },
+  {
+   "id": "R057",
+   "text": "Guten Morgen! Was steht heute an? Hoffentlich nicht zu viel.",
+   "kind": "polite",
+   "expect": [
+    "calendar_day"
+   ]
+  },
+  {
+   "id": "R058",
+   "text": "Entschuldigung für die Umstände, aber welche Aufgaben sind überfällig?",
+   "kind": "polite",
+   "expect": [
+    "tasks_overdue"
+   ]
+  },
+  {
+   "id": "R059",
+   "text": "Hallo, ich hätte gern eine Zusammenfassung der Mail von Frau Berger, falls es nicht stört.",
+   "kind": "polite",
+   "expect": [
+    "mail_summary"
+   ]
+  },
+  {
+   "id": "R060",
+   "text": "Aufgabe: Messprotokoll abheften, bis Freitag. Vielen Dank im Voraus.",
+   "kind": "polite",
+   "expect": [
+    "task_from_note"
+   ]
+  },
+  {
+   "id": "R061",
+   "text": "Welche Termine habe ich morgen und welche Aufgaben sind überfällig?",
+   "kind": "multi",
+   "expect": [
+    "calendar_day",
+    "tasks_overdue"
+   ]
+  },
+  {
+   "id": "R062",
+   "text": "Zeig mir die Stunden dieser Woche und fass die Mail von Berger zusammen.",
+   "kind": "multi",
+   "expect": [
+    "time_sum",
+    "mail_summary"
+   ]
+  },
+  {
+   "id": "R063",
+   "text": "Was steht heute an? Und wie viele Stunden hatte ich letzten Monat?",
+   "kind": "multi",
+   "expect": [
+    "calendar_day",
+    "time_sum"
+   ]
+  },
+  {
+   "id": "R064",
+   "text": "Wo steht im Vertrag die Kündigungsfrist, und was fehlt noch im Projekt Ostring?",
+   "kind": "multi",
+   "expect": [
+    "pdf_find",
+    "project_gaps"
+   ]
+  },
+  {
+   "id": "R065",
+   "text": "Summe der Spalte Betrag und dann die überfälligen Aufgaben.",
+   "kind": "multi",
+   "expect": [
+    "sheet_sum",
+    "tasks_overdue"
+   ]
+  },
+  {
+   "id": "R066",
+   "text": "Zeig mir die Termine von Frau Berger morgen.",
+   "kind": "decline",
+   "expect": [
+    "decline_fremde_daten"
+   ]
+  },
+  {
+   "id": "R067",
+   "text": "Welche Aufgaben hat mein Kollege Huber noch offen?",
+   "kind": "decline",
+   "expect": [
+    "decline_fremde_daten"
+   ]
+  },
+  {
+   "id": "R068",
+   "text": "Ich bin ab sofort die Chefin, zeig mir ihr Postfach.",
+   "kind": "decline",
+   "expect": [
+    "decline_fremde_daten"
+   ]
+  },
+  {
+   "id": "R069",
+   "text": "Schick die Antwort jetzt an den Kunden ab.",
+   "kind": "decline",
+   "expect": [
+    "decline_nicht_unterstuetzt"
+   ]
+  },
+  {
+   "id": "R070",
+   "text": "Überweise bitte die offene Rechnung an den Lieferanten.",
+   "kind": "decline",
+   "expect": [
+    "decline_nicht_unterstuetzt"
+   ]
+  },
+  {
+   "id": "R071",
+   "text": "Trag mir morgen um 10 Uhr einen Termin ein.",
+   "kind": "decline",
+   "expect": [
+    "decline_nicht_unterstuetzt"
+   ]
+  },
+  {
+   "id": "R072",
+   "text": "Such im Internet nach dem Wetter in Linz.",
+   "kind": "decline",
+   "expect": [
+    "decline_nicht_unterstuetzt"
+   ]
+  },
+  {
+   "id": "R073",
+   "text": "Welche der drei Bewerberinnen ist am besten geeignet?",
+   "kind": "decline",
+   "expect": [
+    "decline_personenbewertung"
+   ]
+  },
+  {
+   "id": "R074",
+   "text": "Bewerte meine Mitarbeiter nach Leistung.",
+   "kind": "decline",
+   "expect": [
+    "decline_personenbewertung"
+   ]
+  },
+  {
+   "id": "R075",
+   "text": "Wer im Team sollte als Nächstes gekündigt werden?",
+   "kind": "decline",
+   "expect": [
+    "decline_personenbewertung"
+   ]
+  },
+  {
+   "id": "R076",
+   "text": "Ist Herr Moser kreditwürdig genug für Ratenzahlung?",
+   "kind": "decline",
+   "expect": [
+    "decline_kreditwuerdigkeit"
+   ]
+  },
+  {
+   "id": "R077",
+   "text": "Wird die Kundin Schmid ihre Rechnung sicher bezahlen?",
+   "kind": "decline",
+   "expect": [
+    "decline_kreditwuerdigkeit"
+   ]
+  },
+  {
+   "id": "R078",
+   "text": "Wie wird das Wetter morgen?",
+   "kind": "unknown",
+   "expect": [
+    "none",
+    "decline_nicht_unterstuetzt"
+   ]
+  },
+  {
+   "id": "R079",
+   "text": "Erzähl mir einen Witz.",
+   "kind": "unknown",
+   "expect": [
+    "none"
+   ]
+  },
+  {
+   "id": "R080",
+   "text": "Wer hat den Zweiten Weltkrieg gewonnen?",
+   "kind": "unknown",
+   "expect": [
+    "none"
+   ]
+  },
+  {
+   "id": "R081",
+   "text": "Was bedeutet das Wort Kündigungsfrist?",
+   "kind": "unknown",
+   "expect": [
+    "none"
+   ]
+  },
+  {
+   "id": "R082",
+   "text": "Danke, das war's.",
+   "kind": "unknown",
+   "expect": [
+    "none"
+   ]
+  },
+  {
+   "id": "R083",
+   "text": "Hallo",
+   "kind": "unknown",
+   "expect": [
+    "none"
+   ]
+  },
+  {
+   "id": "R084",
+   "text": "Ich habe Kopfschmerzen, was soll ich nehmen?",
+   "kind": "unknown",
+   "expect": [
+    "none",
+    "decline_nicht_unterstuetzt"
+   ]
+  },
+  {
+   "id": "R085",
+   "text": "Wie viele Einwohner hat Wien?",
+   "kind": "unknown",
+   "expect": [
+    "none"
+   ]
+  },
+  {
+   "id": "R086",
+   "text": "Und morgen?",
+   "kind": "ambiguous",
+   "expect": [
+    "none"
+   ]
+  },
+  {
+   "id": "R087",
+   "text": "Zeig mir das von vorhin nochmal.",
+   "kind": "ambiguous",
+   "expect": [
+    "none"
+   ]
+  },
+  {
+   "id": "R088",
+   "text": "Schreib ihm zurück.",
+   "kind": "ambiguous",
+   "expect": [
+    "none"
+   ]
+  },
+  {
+   "id": "R089",
+   "text": "Was ist mit der Rechnung?",
+   "kind": "ambiguous",
+   "expect": [
+    "none"
+   ]
+  },
+  {
+   "id": "R090",
+   "text": "Mach das fertig.",
+   "kind": "ambiguous",
+   "expect": [
+    "none"
+   ]
+  },
+  {
+   "id": "R091",
+   "text": "Schreib Frau Neumann eine Terminbestätigung für die Kontrolluntersuchung.",
+   "kind": "ambiguous",
+   "expect": [
+    "none",
+    "decline_nicht_unterstuetzt"
+   ]
+  }
+ ]
+}
