@@ -1,0 +1,52 @@
+name: Experiment summary – evaluation of a finished cloud run
+
+# Event driven evaluation (instead of a person or a monitor waiting): when one of the measurement workflows of this repository has finished, its artifacts are read and a summary is written into the job summary
+# and kept as an artifact: quality per suite against the binding gates, critical errors, violations of the visible-text rules, the latency profile by kind of result, the A/B difference of routing-ab.yml.
+# Safety: the trigger is workflow_run of OUR OWN workflows on the default branch (no pull request, no fork code); the artifacts are only READ as data by tools/experiment_summary.py (JSON), never executed;
+# the token may read actions and contents and nothing else; the workflow does not list itself as a trigger, so it cannot start itself; it writes nothing to the repository. Running it twice gives the same summary.
+on:
+  workflow_run:
+    workflows:
+      - "One engine – LiteRT-LM writes, routes and extracts in process (native interface), four suites, isolation test"
+      - "Routing A/B on one VM – current path against the reused prompt start (prefix clone + static system)"
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  summarize:
+    if: ${{ github.event.workflow_run.conclusion != 'cancelled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Download the artifacts of the finished run as data
+        run: |
+          set -uo pipefail
+          mkdir -p data
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" -D data || echo "no artifacts"
+          ls data | head -20
+      - name: Summary
+        run: |
+          set -uo pipefail
+          { echo "## Lauf $RUN_ID auf ${RUN_SHA:0:7} (${{ github.event.workflow_run.conclusion }})"; python tools/experiment_summary.py data --json summary.json; } | tee summary.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: summary-${{ github.event.workflow_run.id }}
+          path: |
+            summary.md
+            summary.json
+          retention-days: 30
+          if-no-files-found: ignore
