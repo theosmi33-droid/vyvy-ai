@@ -13,10 +13,10 @@ Zahlen sind Erzeugung E2B in tok/s mit der eingefrorenen Datei in llama.cpp (Spa
 | x86-64 AVX-512 (Zen 4) | EPYC 9V74 (Cloud) | – | 28,6 bis 29,6 | F | Qualitätslauf Ein-Engine lief hier |
 | x86-64 nur AVX2 (Zen 3) | EPYC 7763 (Cloud) | 18,9 | 28 | F | Kernel-Benchmark: AVX2-Kernel 75 bis 95 % der Leseschleife bei 2 Threads (int2 am niedrigsten) |
 | x86-64 AVX-512 (Ice Lake) | Xeon 8370C (Cloud) | 14,1 | 17,5 | F | |
-| Büro-Intel 2018 (Coffee Lake, 4 Kerne, AVX2) | Core i7-8700B (macOS-Intel-Läufer) | 7,9 (2 Threads) | nicht gemessen | F | echteste Büro-CPU der Messreihe; 4 Threads brechen ein |
-| Apple Silicon | M1 virtuell, 3 Kerne (Cloud) | 27,1 (3 Threads) | nicht gemessen | F | Metal nicht gemessen |
-| ARM64 Linux | Neoverse N2, V3 (Cloud) | 21,0 / 22,3 | 28,3 | F | ARM-Kernel rechengebunden |
-| Windows x86-64 | Läufer `windows-latest` (`bench-windows.yml`) | siehe Workflow | nicht gemessen | E | Hardwareerkennung (AVX2, AVX-512) neu über `IsProcessorFeaturePresent`, ungetestet auf echter Hardware |
+| Büro-Intel 2018 (Coffee Lake, 4 Kerne, AVX2) | Core i7-8700B (macOS-Intel-Läufer) | 7,9 (2 Threads) | **X: kein Paket** | F (nur llama.cpp) | `litert-lm-api` 0.20.1 hat kein Paket für macOS auf Intel (`ModuleNotFoundError`, Lauf 48525085470; PyPI ohne passende Verteilung); auf Intel-Macs bleibt nur llama.cpp |
+| Apple Silicon | M1 virtuell, 3 Kerne, 7 GB (Cloud) | 27,1 (3 Threads) | 9,2 / 14,4 / 13,6 (1 / 2 / 4 Threads) | F | LiteRT-LM läuft (Lauf 48525085470); erstes Wort frisch 11,9 s, aufgewärmter Klon 0,79 s, Isolationsprobe ohne Leck; Metal nicht gemessen |
+| ARM64 Linux | Neoverse N2, V3 (Cloud) | 21,0 / 22,3 | N2: 8,6 / 15,4 / 24,4 (1 / 2 / 4 Threads); V3: 28,3 | F | ARM-Kernel rechengebunden; Qualität mit Klon clean 30/30, human 55/57, dach 9/10, lab 160/160 (Lauf 48515843889); der ARM-Build enthält den YNNPACK-Beschleuniger |
+| Windows x86-64 | Läufer `windows-latest` (EPYC 7763 bzw. Zen 4, 2 Kerne, Cloud) | siehe `bench-windows.yml` | 14,0 / 23,0 / 17,6 (1 / 2 / 4 Threads) | F | LiteRT-LM läuft unter Windows (Läufe 48515836244, 48525085470); 4 Threads langsamer als 2 (SMT), die Thread-Kalibrierung wählt 2; erstes Wort frisch 13,4 s, aufgewärmter Klon 0,97 s, Isolationsprobe ohne Leck; Hardwarebericht über PowerShell und `IsProcessorFeaturePresent` auf dem Läufer bestätigt (2 Kerne, 16 GB, AVX2, FMA) |
 | x86-64 ohne AVX2 | – | – | – | N | Candidate-Gate lässt dort nur den Basispfad zu; kein Lauf |
 | Atom, Celeron, N-Serie, Thin Client | – | – | – | N | |
 | Intel iGPU, Arc, NPU (OpenVINO, SYCL) | – | – | – | N | OpenVINO-CPU gemessen: 9,7 bis 9,9 tok/s, GPU/NPU nicht |

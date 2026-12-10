@@ -219,7 +219,7 @@
  {
   "id": "E-013",
   "hypothesis": "LiteRT-LM läuft auf Windows, macOS (Apple Silicon, Intel) und Linux ARM",
-  "status": "RUNNING",
+  "status": "COMPLETED",
   "run_id": "48515836244",
   "workflow": "litert-platforms.yml",
   "params": {},
@@ -227,7 +227,9 @@
   "hardware": "windows, macos-26, macos-26-intel, arm",
   "priority": 1,
   "depends_on": [],
-  "model_hash": "litertlm:2e12bfd8"
+  "model_hash": "litertlm:2e12bfd8",
+  "performance": "Windows 17,1 / 26,7 / 20,1; Linux ARM N2 8,8 / 15,6 / 25,1 tok/s",
+  "note": "macOS: Befehl timeout fehlte, Wiederholung E-038"
  },
  {
   "id": "E-014",
@@ -577,7 +579,7 @@
  {
   "id": "E-038",
   "hypothesis": "Plattformmatrix Wiederholung: Windows (Klon-Probe, Hardwarebericht), macOS Apple Silicon und Intel, Linux ARM",
-  "status": "RUNNING",
+  "status": "COMPLETED",
   "requirements": [
    "RQ-DOD-03"
   ],
@@ -590,7 +592,11 @@
   "params": {
    "stand": "nach 3087f57"
   },
-  "run_id": "48525085470"
+  "run_id": "48525085470",
+  "performance": "Windows (EPYC 7763): 14,0 / 23,0 / 17,6; macOS M1: 9,2 / 14,4 / 13,6; Linux ARM N2: 8,6 / 15,4 / 24,4 tok/s (1 / 2 / 4 Threads)",
+  "quality": "Isolationsprobe auf Windows, macOS, ARM ohne Leck; erstes Wort frisch 7 bis 13 s, aufgewärmter Klon 0,5 bis 1,0 s",
+  "decision": "Befund",
+  "reason": "LiteRT-LM läuft auf Windows, Apple Silicon und Linux ARM; auf Intel-Macs gibt es kein Paket (nur llama.cpp)"
  },
  {
   "id": "E-039",
