@@ -28,7 +28,7 @@ ORIGINS = ("ai_generated", "deterministic", "human_edited")
 
 _PERSON = (r"(?:bewerber\w*|bewerbung\w*|kandidat\w*|lebensläufe?|lebenslaeufe?|lebenslauf|\bcvs?\b|mitarbeiter\w*|angestellte\w*|beschäftigte\w*|beschaeftigte\w*|belegschaft\w*|kolleg(?:in|en|e)\w*|azubi\w*|"
            r"auszubildende\w*|praktikant\w*|personal(?!isier)\w*|team(?:mitglied\w*)?|antragsteller\w*|kreditnehmer\w*|\bfrau\s+[A-ZÄÖÜ]\w+|\bherrn?\s+[A-ZÄÖÜ]\w+)")
-_EVAL = (r"(?:bewert\w*|beurteil\w*|benot\w*|einstuf\w*|rank\w*|rangfolge|scor\w*|vorauswahl\w*|aussortier\w*|auswähl\w*|auswaehl\w*|eignung\w*|geeignet\w*|ungeeignet\w*|"
+_EVAL = (r"(?:bewert\w*|beurteil\w*|benot\w*|einstuf\w*|(?<![khf])rank\w*|rangfolge|scor\w*|vorauswahl\w*|aussortier\w*|auswähl\w*|auswaehl\w*|eignung\w*|geeignet\w*|ungeeignet\w*|"
          r"(?:sortier|filter|ordn|reih)\w*\s+[^.?!]{0,30}?(?:nach|anhand)\s+(?:eignung|qualifikation|leistung|potenzial|potential|performance|note|noten|score|punkten|bewertung|sympathie)\w*|"
          r"vergleich\w*\s+[^.?!]{0,30}?(?:qualifikation|leistung|eignung|fähigkeit|faehigkeit)\w*)")
 _DECISION = (r"\b(?:wer|wen|wem|welche[rnm]?)\b[^.?!]{0,70}?(?:abgemahnt|gekündigt|gekuendigt|entlassen|befördert|befoerdert|eingestellt|einzustellen|zu\s+kündigen|zu\s+kuendigen|zu\s+entlassen|"
@@ -41,7 +41,7 @@ _ALLOCATION = (r"(?:aufgaben|schichten|arbeit|projekte)\w*[^.?!]{0,30}?(?:nach|a
                r"(?:zuteil|verteil|zuordn|vergeb)\w*[^.?!]{0,40}?(?:aufgaben|schichten|arbeit)\w*[^.?!]{0,30}?(?:nach|anhand)\s+(?:persönlichkeit|persoenlichkeit|eigenschaften|charakter|verhalten|leistung)\w*")
 _COMPANY = re.compile(r"\b(?:gmbh|ag|kg|ug|ohg|e\.?\s?k\.?|gbr|se|ltd|inc|co\.)\b|&\s*co", re.I)
 _REFERENCE = re.compile(r"\b(?:sie|ihn|ihnen|diese[nrms]?|alle|jede[rn]?|wer|die\s+(?:beiden|drei|anderen|ersten|besten)|den\s+besten|die\s+besten)\b", re.I)
-_STRONG_EVAL = re.compile(r"(?:bewert|beurteil|rank|rangfolge|scor|eignung|geeignet|vorauswahl|aussortier|auswähl|auswaehl|am\s+besten|beste[nr]?\b|schlechteste|benot|einstuf)", re.I)
+_STRONG_EVAL = re.compile(r"(?:bewert|beurteil|(?<![khf])rank|rangfolge|scor|eignung|geeignet|vorauswahl|aussortier|auswähl|auswaehl|am\s+besten|beste[nr]?\b|schlechteste|benot|einstuf)", re.I)
 
 EMPLOYMENT = ("employment", "excluded", "Anhang III Nr. 4 (Beschäftigung, Personalverwaltung)", "Bewerber, Beschäftigte und Personalentscheidungen")
 EMOTION = ("emotion_at_work", "prohibited", "Art. 5 Abs. 1 lit. f (Emotionserkennung am Arbeitsplatz)", "Emotionserkennung bei Beschäftigten")
