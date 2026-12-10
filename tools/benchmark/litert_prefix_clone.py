@@ -162,12 +162,24 @@ def main(argv: list[str] | None = None) -> int:
         result["clone_cold"] = {"first_s_median": statistics.median(times), "first_s": times, "answers": sorted(answers)}
         cold.__exit__(None, None, None)
 
+        QS = ["Welche Termine habe ich morgen?", "Was ist überfällig?", "Suche die Rechnung von Weber.", "Fasse die letzte Mail zusammen.", "Wie viel kostet das Angebot?"]
+        cd = new()
+        times, answers = [], []
+        for q in QS[: a.repeat + 1]:
+            k = cd.clone()
+            f, out = ask(k, q)
+            times.append(f)
+            answers.append(out[:40])
+            k.__exit__(None, None, None)
+        result["clone_cold_different_questions"] = {"first_s": times, "median_without_first": statistics.median(times[1:]) if len(times) > 1 else None, "answers": answers}
+        cd.__exit__(None, None, None)
+
         warm = new()
         wf, wout = ask(warm, "Bereit?")
         times, answers = [], set()
         for _ in range(a.repeat):
             k = warm.clone()
-            f, out = ask(k, QUESTION)
+            f, out = ask(k, QS[len(times) % len(QS)])
             times.append(f)
             answers.add(out)
             k.__exit__(None, None, None)
