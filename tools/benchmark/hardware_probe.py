@@ -56,18 +56,44 @@ def _mac() -> dict:
     return {"cpu_model": model, "flags": flags, "physical_cores": int(phys) if phys.isdigit() else None, "ram_mb": int(mem) // 2**20 if mem.isdigit() else None}
 
 
+_WIN_FEATURES = {38: "sse4_2", 39: "avx", 40: "avx2", 41: "avx512f", 43: "sdot", 46: "sve", 66: "i8mm"}  # IsProcessorFeaturePresent ids; AVX-VNNI has none and stays absent (unknown)
+
+
 def _windows() -> dict:
+    """wmic is gone from current Windows 11 builds: PowerShell (Get-CimInstance) first, wmic as the older way. Instruction sets from the operating system's own answer (IsProcessorFeaturePresent)."""
     model = os.environ.get("PROCESSOR_IDENTIFIER")
-    out = _run(["wmic", "cpu", "get", "Name,NumberOfCores", "/format:csv"])
     phys = None
-    for line in out.splitlines():
-        parts = [p.strip() for p in line.split(",")]
-        if len(parts) >= 3 and parts[1].isdigit():
-            phys = (phys or 0) + int(parts[1])
-            model = parts[2] or model
-    mem = _run(["wmic", "computersystem", "get", "TotalPhysicalMemory", "/value"])
-    m = re.search(r"TotalPhysicalMemory=(\d+)", mem)
-    return {"cpu_model": model, "flags": set(), "physical_cores": phys, "ram_mb": int(m.group(1)) // 2**20 if m else None}
+    ram = None
+    out = _run(["powershell", "-NoProfile", "-Command", "Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores | ConvertTo-Json -Compress"], timeout=30)
+    try:
+        doc = json.loads(out)
+        for c in (doc if isinstance(doc, list) else [doc]):
+            phys = (phys or 0) + int(c.get("NumberOfCores") or 0)
+            model = str(c.get("Name") or model).strip()
+    except (ValueError, TypeError):
+        out = _run(["wmic", "cpu", "get", "Name,NumberOfCores", "/format:csv"])
+        for line in out.splitlines():
+            parts = [p.strip() for p in line.split(",")]
+            if len(parts) >= 3 and parts[1].isdigit():
+                phys = (phys or 0) + int(parts[1])
+                model = parts[2] or model
+    mem = _run(["powershell", "-NoProfile", "-Command", "(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory"], timeout=30).strip()
+    if mem.isdigit():
+        ram = int(mem) // 2**20
+    else:
+        m = re.search(r"TotalPhysicalMemory=(\d+)", _run(["wmic", "computersystem", "get", "TotalPhysicalMemory", "/value"]))
+        ram = int(m.group(1)) // 2**20 if m else None
+    flags: set[str] = set()
+    try:
+        import ctypes
+
+        present = ctypes.windll.kernel32.IsProcessorFeaturePresent  # type: ignore[attr-defined]
+        flags = {name for pf, name in _WIN_FEATURES.items() if present(pf)}
+        if "avx2" in flags:
+            flags.add("fma")
+    except (AttributeError, OSError, ImportError):
+        pass
+    return {"cpu_model": model, "flags": flags, "physical_cores": phys, "ram_mb": ram}
 
 
 def _cgroup_limits() -> dict:

@@ -27,6 +27,7 @@ jobs:
         shell: bash
     env:
       LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,14 +52,16 @@ jobs:
         continue-on-error: true
         run: |
           set -uo pipefail
+          T=""; if command -v timeout >/dev/null 2>&1; then T="timeout 900"; fi
           M="$RUNNER_TEMP/model/gemma-4-E2B-it.litertlm"
-          for round in 1 2; do for t in 1 2 4; do echo "== round $round threads $t"; timeout 900 python tools/benchmark/litert_decode_run.py --model "$M" --threads "$t" --repeat 2 --cache-dir "$RUNNER_TEMP/lc" 2> err.txt || { echo "exit $?"; tail -4 err.txt; }; done; done | tee decode.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          for round in 1 2; do for t in 1 2 4; do echo "== round $round threads $t"; $T python tools/benchmark/litert_decode_run.py --model "$M" --threads "$t" --repeat 2 --cache-dir "$RUNNER_TEMP/lc" 2> err.txt || { echo "exit $?"; tail -4 err.txt; }; done; done | tee decode.txt | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Prefix clone and isolation probe
         continue-on-error: true
         run: |
           set -uo pipefail
+          T=""; if command -v timeout >/dev/null 2>&1; then T="timeout 1500"; fi
           M="$RUNNER_TEMP/model/gemma-4-E2B-it.litertlm"
-          timeout 1500 python tools/benchmark/litert_prefix_clone.py --model "$M" --threads 4 --cache-dir "$RUNNER_TEMP/lc" --system-tokens 1800 --repeat 3 2> clone-err.txt | tee clone.json | tee -a "$GITHUB_STEP_SUMMARY" || { echo "exit $?"; tail -4 clone-err.txt; }
+          $T python tools/benchmark/litert_prefix_clone.py --model "$M" --threads 4 --cache-dir "$RUNNER_TEMP/lc" --system-tokens 1800 --repeat 3 2> clone-err.txt | tee clone.json | tee -a "$GITHUB_STEP_SUMMARY" || { echo "exit $?"; tail -4 clone-err.txt; }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
