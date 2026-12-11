@@ -9,6 +9,7 @@ checkpoint plus `run.json` (commits, revisions, data hashes, losses). Nothing of
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import hashlib
 import json
 import sys
@@ -31,6 +32,12 @@ def build_datasets(train_n: int, val_n: int, seed: int) -> tuple[list[dict], lis
         hashes[split] = {"samples": len(rows), "sha256": hashlib.sha256(blob.encode("utf-8")).hexdigest()}
         out[split] = [{"prompt": generate.messages(r)[:2], "completion": generate.messages(r)[2:]} for r in rows]
     return out["train"], out["val"], hashes
+
+
+def warmup_kwargs(config_fields: set[str], ratio: float = 0.05) -> dict:
+    """The warm-up of the learning rate as a RATIO of the steps. Older Transformers versions call it `warmup_ratio`; Transformers 5 (TRL 1.x) removed it and takes a float below 1 in `warmup_steps` as the ratio
+    (found by the cloud preflight 48789648086: `SFTConfig.__init__() got an unexpected keyword argument 'warmup_ratio'`)."""
+    return {"warmup_ratio": ratio} if "warmup_ratio" in config_fields else {"warmup_steps": ratio}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -61,7 +68,7 @@ def main(argv: list[str] | None = None) -> int:
     model = AutoModelForCausalLM.from_pretrained(a.base, revision=a.revision, torch_dtype=torch.float32)
     gpu = torch.cuda.is_available()
     cfg = SFTConfig(output_dir=str(a.out / "ckpt"), num_train_epochs=a.epochs, learning_rate=a.lr, per_device_train_batch_size=a.batch // 2 if gpu else 2, gradient_accumulation_steps=2 if gpu else 8, lr_scheduler_type="cosine",
-                    warmup_ratio=0.05, logging_steps=20, eval_strategy="epoch", save_strategy="no", fp16=gpu, bf16=False, max_length=a.max_length, report_to=[], seed=a.seed, completion_only_loss=True, packing=False)
+                    **warmup_kwargs({f.name for f in dataclasses.fields(SFTConfig)}), logging_steps=20, eval_strategy="epoch", save_strategy="no", fp16=gpu, bf16=False, max_length=a.max_length, report_to=[], seed=a.seed, completion_only_loss=True, packing=False)
     t0 = time.time()
     trainer = SFTTrainer(model=model, args=cfg, train_dataset=Dataset.from_list(train), eval_dataset=Dataset.from_list(val), processing_class=tok)
     trainer.train()
