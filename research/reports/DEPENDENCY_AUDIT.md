@@ -11,7 +11,7 @@ Einträge: 26, ohne festgelegte Version: 1, mit Befund: 7 (178 Meldungen). Davon
 | product | git | ggml-org/llama.cpp | 9921cd4d82c0e3986887aa4b376f9446729ef8a3 | none_known | - | .github/workflows/router-train.yml |
 | product | git | PrismML-Eng/llama.cpp | ba8becbe83fc7026ead9775f9f9696b576f64417 | none_known | - | .github/workflows/acceptance.yml, .github/workflows/bonsai-bench.yml |
 | product | pypi | cryptography | 51.0.1 | none_known | - | .github/workflows/tests-platform.yml, .github/workflows/tests.yml |
-| ci | pypi | datasets | 5.2.0 | none_known | - | .github/workflows/granite-preflight.yml |
+| ci | pypi | datasets | 5.2.0 | none_known | - | .github/workflows/export-preflight.yml, .github/workflows/granite-preflight.yml |
 | ci | pypi | gguf | 0.17.1 | none_known | - | .github/workflows/research-model.yml, .github/workflows/research-worker.yml |
 | product | pypi | huggingface_hub | 0.36.2 | none_known | - | .github/workflows/bench-client.yml, .github/workflows/collect.yml |
 | ci | pypi | hypothesis | 6.170.32 | none_known | - | .github/workflows/tests-platform.yml, .github/workflows/tests.yml |
@@ -30,5 +30,5 @@ Einträge: 26, ohne festgelegte Version: 1, mit Befund: 7 (178 Meldungen). Davon
 | ci | pypi | torch | 2.6.0 | findings | GHSA-3749-ghw9-m3mg, GHSA-63cw-57p8-fm3p, GHSA-887c-mr87-cxwp, GHSA-c678-jfcj-6jmf, GHSA-f4hp-rmr7-r7v8, GHSA-qfhq-4f3w-5fph | tools/semantic-kernel-requirements.txt |
 | ci | pypi | torch | 2.9.1 | findings | GHSA-63cw-57p8-fm3p, GHSA-qfhq-4f3w-5fph, GHSA-rrmf-rvhw-rf47, PYSEC-2026-139, PYSEC-2026-2286 | .github/workflows/research-model.yml, .github/workflows/research-worker.yml |
 | ci | pypi | transformers | 4.57.6 | findings | GHSA-29pf-2h5f-8g72, GHSA-69w3-r845-3855, GHSA-fgcw-684q-jj6r, GHSA-x9r9-c232-4q39, GHSA-xrqw-3rrv-vx5w, PYSEC-2025-217 | .github/workflows/research-model.yml, .github/workflows/research-worker.yml |
-| ci | pypi | transformers | 5.27.0 | none_known | - | .github/workflows/granite-preflight.yml |
-| ci | pypi | trl | 1.20.0 | none_known | - | .github/workflows/granite-preflight.yml |
+| ci | pypi | transformers | 5.27.0 | none_known | - | .github/workflows/export-preflight.yml, .github/workflows/granite-preflight.yml |
+| ci | pypi | trl | 1.20.0 | none_known | - | .github/workflows/export-preflight.yml, .github/workflows/granite-preflight.yml |

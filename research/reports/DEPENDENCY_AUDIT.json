@@ -156,6 +156,7 @@
    "name": "datasets",
    "version": "5.2.0",
    "where": [
+    ".github/workflows/export-preflight.yml",
     ".github/workflows/granite-preflight.yml"
    ],
    "scope": "ci",
@@ -252,7 +253,9 @@
     ".github/workflows/litert-lifecycle.yml",
     ".github/workflows/litert-offline.yml",
     ".github/workflows/litert-platforms.yml",
-    ".github/workflows/route-determinism.yml"
+    ".github/workflows/lowhw-sim.yml",
+    ".github/workflows/route-determinism.yml",
+    ".github/workflows/w3-trace.yml"
    ],
    "scope": "ci",
    "status": "none_known",
@@ -655,6 +658,7 @@
    "name": "transformers",
    "version": "5.27.0",
    "where": [
+    ".github/workflows/export-preflight.yml",
     ".github/workflows/granite-preflight.yml"
    ],
    "scope": "ci",
@@ -667,6 +671,7 @@
    "name": "trl",
    "version": "1.20.0",
    "where": [
+    ".github/workflows/export-preflight.yml",
     ".github/workflows/granite-preflight.yml"
    ],
    "scope": "ci",
