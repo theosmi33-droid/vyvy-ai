@@ -36,6 +36,7 @@
   "test_vsae_pdf.py": "environment",
   "test_vsae_office.py": "environment",
   "test_vsae_ocr.py": "environment",
-  "test_vyvy_provenance_io.py": "environment"
+  "test_vyvy_provenance_io.py": "environment",
+  "test_win_job.py": "platform"
  }
 }

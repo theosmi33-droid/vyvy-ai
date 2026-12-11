@@ -2,16 +2,16 @@
  "bomFormat": "CycloneDX",
  "components": [
   {
-   "bom-ref": "pkg:pypi/cryptography@48.0.1",
+   "bom-ref": "pkg:pypi/cryptography@51.0.1",
    "licenses": [
     {
      "expression": "Apache-2.0 OR BSD-3-Clause"
     }
    ],
    "name": "cryptography",
-   "purl": "pkg:pypi/cryptography@48.0.1",
+   "purl": "pkg:pypi/cryptography@51.0.1",
    "type": "library",
-   "version": "48.0.1"
+   "version": "51.0.1"
   },
   {
    "bom-ref": "pkg:pypi/huggingface_hub@0.36.2",
@@ -207,7 +207,7 @@
    }
   ]
  },
- "serialNumber": "urn:uuid:fd49f229-530a-5a2d-ae49-f4544be4d758",
+ "serialNumber": "urn:uuid:defeb478-051c-5edd-af8d-c30570698827",
  "specVersion": "1.5",
  "version": 1
 }
