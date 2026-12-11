@@ -425,6 +425,7 @@ def test_a_profile_that_is_not_released_is_not_started_in_product_mode_and_a_cha
         rl.Runtime(p, str(server), str(tmp_path / "nothing.gguf"), free_port(), host=host, allow_development=True).prepare()
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="nur POSIX: der Modellserver der Probe ist ein sh-Skript (WinError 193, kein Win32-Programm); der echte Server ist eine .exe, ihr Start folgt im Echtlauf auf Windows")
 def test_the_start_path_builds_the_command_from_the_profile_and_runs_the_model_under_the_watchdog(tmp_path):
     rl, p, model, server, host = start_fixture(tmp_path)
     port = free_port()
@@ -537,6 +538,7 @@ def test_the_private_archive_workflow_refuses_a_public_repository_flattens_paths
     assert all("+++" not in n for n in names) and [n.replace("/", "+++").replace("+++", "/") for n in names] == names
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="nur POSIX: der Modellserver der Probe ist ein sh-Skript (WinError 193, kein Win32-Programm); der echte Server ist eine .exe, ihr Start folgt im Echtlauf auf Windows")
 def test_the_start_path_prepares_the_private_slot_directory_and_a_server_that_still_cannot_start_names_its_reason(tmp_path):
     rl, p, model, server, host = start_fixture(tmp_path)
     nc = os_guard.Probe("Linux")
