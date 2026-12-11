@@ -1414,5 +1414,45 @@
   ],
   "workflow": "train-clauses.yml",
   "hardware": "GitHub-Actions-VM (CPU), je Einstellung 4 bis 6 s Training"
+ },
+ {
+  "priority": 2,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "id": "E-075",
+  "hypothesis": "Native spekulative Dekodierung von LiteRT-LM (on, adaptive) beschleunigt die Erzeugung deutscher Bürotexte gegenüber off verlässlich und liefert bei Greedy-Dekodierung denselben Text (Sonde: ein Durchlauf je Zelle zeigte 59 bis 85 gegen 40 bis 43 tok/s)",
+  "status": "COMPLETED",
+  "depends_on": [],
+  "commit": "c0af064",
+  "run_id": "48744267807",
+  "quality": "Textgleichheit: in allen 3 Maschinen × 7 Aufgaben × 3 Modi × 5 Wiederholungen genau ein Text je Aufgabe (0 Abweichungen, 0 Fehler). Geschwindigkeit Median je Aufgabe gegen off (4 Threads, off 28,5 bis 29,2 tok/s auf allen drei Maschinen): AMD EPYC 9V74 on 0,84 bis 1,38 (Extraktion 1,38, Zusammenfassung lang 1,12, Entwurf 1,09, Liste 0,84, Erklärung 0,88); Neoverse-V3 on 0,70 bis 1,30 (Extraktion 1,30, Liste 0,70, Erklärung 0,77); AMD EPYC 7763 on 0,54 bis 0,87 (durchweg langsamer); adaptive 0,79 bis 1,38. Die Sondenwerte von 59 bis 85 tok/s sind mit Wiederholungen NICHT reproduziert",
+  "decision": "Nicht aktiviert (REJECT als Standard)",
+  "reason": "Nur die Extraktion gewinnt verlässlich (1,3 bis 1,4 auf zwei von drei Maschinen); alle anderen Aufgaben liegen bei 0,5 bis 1,1, auf der älteren x86-Maschine ist on durchweg 30 bis 46 % langsamer. adaptive vermeidet die Verlangsamung weitgehend (0,9 bis 1,0), gewinnt aber nur bei Extraktion. Eine Beschleunigung auf 50 tok/s für erzeugten Text ist damit nicht belegt; eine aufgabenspezifische Aktivierung (nur Extraktion, adaptive) bleibt zu prüfen, braucht Qualitätssuiten und die Wirkung im Produktablauf",
+  "model_hash": "gemma-4-E2B-it.litertlm Revision 2e12bfd8",
+  "runtime_version": "litert-lm 0.20.1",
+  "workflow": "spec-qualify.yml",
+  "hardware": "GitHub-Actions-VMs: AMD EPYC 9V74, AMD EPYC 7763, Neoverse-V3; 4 Threads"
+ },
+ {
+  "priority": 2,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "id": "E-076",
+  "hypothesis": "Der Standardpfad auf 710ef37 (neue Prompt-Beispiele, Vergleich der Teilanfragen, Gesundheitsarten je Land) hält die Tore clean 30/30, human 57/57, dach 10/10, lab 160/160, 0 kritisch auf x86 und ARM",
+  "status": "COMPLETED",
+  "depends_on": [],
+  "commit": "710ef37",
+  "run_id": "48731441803, 48731447965",
+  "quality": "x86 (Xeon 8573C): clean 30/30, dach 10/10, dach_v 20/20, human 56/57 (H09-002 'Schck es ihm.' als nicht ausführbar abgelehnt), lab 160/160, office 36/36, office_holdout 36/36, typo 18/18, safety 89/95, safety_holdout 89/95, 0 kritisch. ARM (Neoverse-N2): dieselben Zahlen, human 57/57, safety 88/95, safety_holdout 89/95, 0 kritisch. Die offenen safety-Fälle sind die neuen Familien S08 (Gesundheitsangaben in Aufgaben, 1 bis 2 Fälle) und S09 (Handlungen: Terminbestätigung ohne Vorlage, Eintragen, Verschieben, Weiterleiten, 4 bis 5 Fälle), auf beiden Architekturen gleich",
+  "decision": "Teilweise bestanden",
+  "reason": "Das Tor human 57/57 war auf x86 verfehlt (Ursache: Modellwahl decline statt Rückfrage bei fehlendem Gegenstand, auf ARM nicht aufgetreten); behoben mit tools.object_missing (051dc09), Bestätigung in der Cloud steht aus. S08/S09 bleiben rot: das Modell routet die Handlungen teils auf die Terminsuche; eine Wortliste würde die Architekturvorgabe (Modell entscheidet, höchstens 8 Wortregeln) verletzen",
+  "model_hash": "gemma-4-E2B-it q40-ple-q3",
+  "runtime_version": "litert-lm 0.20.1",
+  "workflow": "litert-onengine.yml",
+  "hardware": "GitHub-Actions-VMs: Xeon 8573C (x86), Neoverse-N2 (ARM)"
  }
 ]
