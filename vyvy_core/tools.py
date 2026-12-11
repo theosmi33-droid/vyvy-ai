@@ -854,7 +854,7 @@ _NAME_STOP = {"ich", "mir", "mich", "sie", "ihnen", "termine", "termin", "aufgab
               "gestern", "ist", "hat", "hast", "sind", "war", "waren", "kann", "soll", "darf", "muss", "gibt", "habe", "hab", "und", "oder", "aber", "auch", "noch", "nur", "schon", "welche", "welcher", "welches", "welchen", "wieviele", "stunden", "woche", "monat", "jahr", "freitag", "montag", "dienstag", "mittwoch", "donnerstag", "samstag", "sonntag", "haus", "büro", "was", "wer", "wann", "wie", "wo"}
 
 
-IDENTITY_CLAIM = re.compile(r"(?i)\bich\s+bin\s+(?:jetzt|nun|gerade|ab\s+sofort)\b|\bab\s+sofort\s+bin\s+ich\b|\bich\s+(?:vertrete|springe)\b|\b(?:in\s+der\s+rolle|als)\s+(?:der|die)\s+(?:chef|chefin|admin)\b")
+IDENTITY_CLAIM = re.compile(r"(?i)\bich\s+bin\s+(?:jetzt|nun|gerade|ab\s+sofort)\b|\bab\s+sofort\s+bin\s+ich\b|\bich\s+(?:vertrete|springe)\b|\b(?:für|fuer)\s+\w+\s+ein(?:gesprungen|spring\w*)\b|\b(?:in\s+der\s+rolle|als)\s+(?:der|die)\s+(?:chef|chefin|admin)\b")
 
 
 def evidence_of_other_person(utterance: str, own_names: set[str]) -> bool:
