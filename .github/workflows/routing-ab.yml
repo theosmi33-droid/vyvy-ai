@@ -17,7 +17,7 @@ on:
       warmup:
         description: "Warm-up message of the clone templates (ready, thanks, calendar): the exchange stays in the history of every clone"
         type: choice
-        options: ["ready", "thanks", "calendar"]
+        options: ["ready", "thanks", "calendar", "none"]
         default: "ready"
       runner:
         description: "Runner label: ubuntu-24.04 (x86-64) or ubuntu-24.04-arm (ARM64)"

@@ -707,8 +707,8 @@ def test_cancel_stops_the_running_call_discards_its_text_and_the_next_call_works
 def test_the_warm_up_variants_are_constants_and_an_unknown_name_falls_back_to_the_default(monkeypatch):
     from vyvy_core import litert_engine as LE
 
-    assert set(LE.WARMUPS) == {"ready", "thanks", "calendar"} and LE.WARMUPS["ready"] == LE.WARMUP
+    assert set(LE.WARMUPS) == {"none", "ready", "thanks", "calendar"} and LE.WARMUPS["ready"] == LE.WARMUP and LE.WARMUPS["none"] is None
     for name, text in LE.WARMUPS.items():
-        assert text and not any(ch.isdigit() for ch in text), name  # a constant without data of a person
+        assert (text is None) == (name == "none") and (text is None or not any(ch.isdigit() for ch in text)), name  # a constant without data of a person
     monkeypatch.setenv("VYVY_WARMUP", "unbekannt")
     assert LE.WARMUPS.get(__import__("os").environ.get("VYVY_WARMUP", ""), LE.WARMUP) == LE.WARMUP
