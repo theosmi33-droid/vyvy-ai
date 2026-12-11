@@ -42,4 +42,18 @@ def test_the_kernel_script_carries_the_external_path_and_refuses_a_path_outside_
             continue
         raise AssertionError(bad)
     K.write(tmp_path / "e", "owner", "o/r", sha, "ibm-granite/granite-4.0-350m", sha, "vyvy-test", 100, 1.0, "")
-    assert "EXTERNAL = " in (tmp_path / "e" / "script.py").read_text(encoding="utf-8")
+    e = (tmp_path / "e" / "script.py").read_text(encoding="utf-8")
+    assert 'EXTERNAL, OPTIM = ' in e and '"--optim", OPTIM' in e and '"adamw_torch"' in e
+
+
+def test_the_optimizer_is_one_of_two_known_names(tmp_path):
+    from tools.router_train import kaggle_job as K
+
+    sha = "a" * 40
+    K.write(tmp_path / "a", "owner", "o/r", sha, "Qwen/Qwen3-0.6B", sha, "vyvy-test", 100, 1.0, "", "adafactor")
+    assert '"adafactor"' in (tmp_path / "a" / "script.py").read_text(encoding="utf-8")
+    try:
+        K.write(tmp_path / "b", "owner", "o/r", sha, "Qwen/Qwen3-0.6B", sha, "vyvy-test", 100, 1.0, "", "sgd; rm")
+    except ValueError:
+        return
+    raise AssertionError("unbekannter Optimierer angenommen")

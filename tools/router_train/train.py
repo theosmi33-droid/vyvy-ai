@@ -54,6 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--lr", type=float, default=2e-5)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--max-length", type=int, default=640)
+    ap.add_argument("--optim", default="adamw_torch", choices=["adamw_torch", "adafactor"], help="adafactor keeps no second moment per weight: the memory of a 0.6B model fits a 16 GB GPU")
     ap.add_argument("--external", help="jsonl of an external training mix (research/data/…), added to the train rows")
     ap.add_argument("--dry-run", action="store_true", help="only build the data and print its size (no model, no GPU)")
     a = ap.parse_args(argv)
@@ -70,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     tok = AutoTokenizer.from_pretrained(a.base, revision=a.revision)
     model = AutoModelForCausalLM.from_pretrained(a.base, revision=a.revision, torch_dtype=torch.float32)
     gpu = torch.cuda.is_available()
-    cfg = SFTConfig(output_dir=str(a.out / "ckpt"), num_train_epochs=a.epochs, learning_rate=a.lr, per_device_train_batch_size=a.batch // 2 if gpu else 2, gradient_accumulation_steps=2 if gpu else 8, lr_scheduler_type="cosine",
+    cfg = SFTConfig(output_dir=str(a.out / "ckpt"), num_train_epochs=a.epochs, learning_rate=a.lr, per_device_train_batch_size=a.batch // 2 if gpu else 2, gradient_accumulation_steps=2 if gpu else 8, lr_scheduler_type="cosine", optim=a.optim,
                     **warmup_kwargs({f.name for f in dataclasses.fields(SFTConfig)}), logging_steps=20, eval_strategy="epoch", save_strategy="no", fp16=gpu, bf16=False, max_length=a.max_length, report_to=[], seed=a.seed, completion_only_loss=True, packing=False)
     t0 = time.time()
     trainer = SFTTrainer(model=model, args=cfg, train_dataset=Dataset.from_list(train), eval_dataset=Dataset.from_list(val), processing_class=tok)

@@ -1,0 +1,89 @@
+# The same round trip as granite-preflight.yml for ANY base model of the training plan (TR-003 Qwen3-0.6B, TR-004 SmolLM2-360M, later ones): it proves that train, save, convert (llama.cpp b13171), quantize and load work on this
+# architecture before Kaggle quota is spent. 48 rows teach nothing: this is a compatibility check, not a quality check. Nothing is published, no secret is used, nothing is committed.
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "Base model on Hugging Face (owner/name)"
+        type: string
+      base_rev:
+        description: "Pinned revision of the base model (40 hex digits)"
+        type: string
+      optim:
+        description: "Optimizer (adamw_torch or adafactor)"
+        type: string
+        default: "adamw_torch"
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: x86, runner: ubuntu-24.04}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    env:
+      BASE: ${{ inputs.base }}
+      BASE_REV: ${{ inputs.base_rev }}
+      OPTIM: ${{ inputs.optim }}
+      LLAMA_TAG: b13171  # release of 11.12.2026 (commit 88405c1afe4557e6e90e078650d94d61a3a568aa); the tag v1.1.1 of the repository is no code release (only nightly-tag.txt)
+    steps:
+      - name: Validate the inputs
+        run: |
+          set -euo pipefail
+          [[ "$BASE" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$BASE_REV" =~ ^[0-9a-f]{40}$ && "$OPTIM" =~ ^(adamw_torch|adafactor)$ ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: 1 Facts, packages
+        run: |
+          set -euo pipefail
+          { lscpu | grep -E "Model name|Architecture|Thread|Core"; grep MemTotal /proc/meminfo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          if [ "$(uname -m)" = "x86_64" ]; then pip install -q torch --index-url https://download.pytorch.org/whl/cpu; else pip install -q torch; fi
+          pip install -q transformers==5.27.0 trl==1.20.0 datasets==5.2.0 accelerate gguf sentencepiece protobuf numpy huggingface_hub
+          pip list 2>/dev/null | grep -iE "^(torch|transformers|trl|datasets|gguf) " | tee -a machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/hf_fetch_pinned.py --repo "$BASE" --revision "$BASE_REV" --pattern config.json --out /mnt/work/cfg --max-bytes 1000000 | tail -1
+          python -c "import json; c=json.load(open('/mnt/work/cfg/config.json')); print({k: c.get(k) for k in ('architectures','num_hidden_layers','layer_types','hidden_size','vocab_size','max_position_embeddings','num_local_experts')})" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 2 llama.cpp from a pinned release tag
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp /mnt/work/llama.cpp
+          git -C /mnt/work/llama.cpp rev-parse HEAD | tee -a "$GITHUB_STEP_SUMMARY"
+          cmake -S /mnt/work/llama.cpp -B /mnt/work/build -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DGGML_NATIVE=ON > /dev/null
+          cmake --build /mnt/work/build --config Release -j 4 --target llama-bench llama-quantize llama-server > /dev/null
+          ls /mnt/work/build/bin | head -20
+      - name: 4 Round trip, train save convert quantize load verify (small, CPU)
+        run: |
+          set +e
+          mkdir -p /mnt/work/rt
+          timeout 3000 python tools/router_train/train.py --base "$BASE" --revision "$BASE_REV" --out /mnt/work/rt --train-n 48 --val-n 16 --epochs 1 --batch 4 --max-length 640 --optim "$OPTIM" 2>&1 | tail -6 | tee train_tail.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "train exit: ${PIPESTATUS[0]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          ls /mnt/work/rt/router 2>&1 | head -12 | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/router_train/config_align.py --base /mnt/work/cfg/config.json --saved /mnt/work/rt/router/config.json --apply 2>&1 | tee align.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          PYTHONPATH=/mnt/work/llama.cpp/gguf-py python /mnt/work/llama.cpp/convert_hf_to_gguf.py /mnt/work/rt/router --outfile /mnt/work/rt/router-f16.gguf --outtype f16 2>&1 | tail -4 | tee convert_tail.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "convert exit: ${PIPESTATUS[0]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          /mnt/work/build/bin/llama-quantize /mnt/work/rt/router-f16.gguf /mnt/work/rt/router-q4km.gguf Q4_K_M 2>&1 | tail -3 | tee quant_tail.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "quantize exit: ${PIPESTATUS[0]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          ls -l /mnt/work/rt/*.gguf 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          { /mnt/work/build/bin/llama-bench -m /mnt/work/rt/router-q4km.gguf -p 128 -n 64 -t 4 -r 2 -o md; bash tools/benchmark/llama_gen_check.sh /mnt/work/build/bin/llama-server /mnt/work/rt/router-q4km.gguf 18092 "Welche Termine habe ich morgen?"; } 2>&1 | tee verify.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: export-preflight-${{ matrix.name }}
+          path: |
+            machine.txt
+            train_tail.txt
+            align.txt
+            convert_tail.txt
+            quant_tail.txt
+            verify.txt
+          retention-days: 30
+          if-no-files-found: ignore

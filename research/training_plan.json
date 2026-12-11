@@ -42,6 +42,51 @@
    "success": "nach Umwandlung und router-cascade.yml: clean 30/30, human 57/57, dach 10/10, lab 160/160, 0 kritisch, Routing p50 deutlich unter dem des Klonpfads",
    "abort": "ein verbindliches Tor verfehlt, oder zusätzlicher Speicher über 300 MB ohne Latenzgewinn gegenüber Klon mit freier Routenzeile; Umwandlung der Architektur (GraniteMoeHybrid) in ein von der Laufzeit lesbares Format nicht möglich",
    "note": "Ersatz für TR-001: gleiche Größenklasse, Lizenz Apache-2.0 (Hugging-Face-Modellkarte 11.12.2026 geprüft), mehrsprachig mit Deutsch; Weitergabe ohne Umsatzgrenze Trainingsmischung: erzeugte Zeilen plus 900 Zeilen MASSIVE (research/data/README.md)."
+  },
+  {
+   "id": "TR-003",
+   "status": "open",
+   "workflow": "router-train.yml",
+   "inputs": {
+    "mode": "push",
+    "slug": "vyvy-router-qwen06-v1",
+    "train_n": "12000",
+    "epochs": "3",
+    "base": "Qwen/Qwen3-0.6B",
+    "base_rev": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "external": "research/data/massive_de_train_mix_v1.jsonl",
+    "optim": "adafactor"
+   },
+   "not_before": "2026-12-12T00:50:00Z",
+   "depends_on": [],
+   "budget_gpu_min": 180,
+   "hypothesis": "Ein kleines Modell, auf die kurze Routing-Anweisung trainiert (rund 60 statt 1555 Tokens), wählt das Werkzeug so gut wie das Standardmodell mit der langen Anweisung, bei einem Bruchteil des Prefills.",
+   "success": "nach Umwandlung und router-cascade.yml: clean 30/30, human 57/57, dach 10/10, lab 160/160, 0 kritisch, Routing p50 deutlich unter dem des Klonpfads",
+   "abort": "Speicher der Grafikkarte reicht nicht (dann nur TR-002 weiter); ein verbindliches Tor verfehlt; zusätzlicher Speicher über 600 MB ohne Qualitätsvorteil gegenüber TR-002",
+   "note": "Herausforderer im Modellwettbewerb zu TR-002: Qwen3-0.6B (Apache-2.0, 751 Mio. Parameter, mehrsprachig). Adafactor, weil Adam bei einer Vollfeinabstimmung in float32 auf 16 GB knapp wird. Zwei Kaggle-Plätze: läuft neben TR-002.",
+   "history": []
+  },
+  {
+   "id": "TR-004",
+   "status": "open",
+   "workflow": "router-train.yml",
+   "inputs": {
+    "mode": "push",
+    "slug": "vyvy-router-smol360-v1",
+    "train_n": "12000",
+    "epochs": "3",
+    "base": "HuggingFaceTB/SmolLM2-360M-Instruct",
+    "base_rev": "a10cc1512eabd3dde888204e902eca88bddb4951",
+    "external": "research/data/massive_de_train_mix_v1.jsonl"
+   },
+   "not_before": "2026-12-12T04:20:00Z",
+   "depends_on": [],
+   "budget_gpu_min": 150,
+   "hypothesis": "Ein kleines Modell, auf die kurze Routing-Anweisung trainiert (rund 60 statt 1555 Tokens), wählt das Werkzeug so gut wie das Standardmodell mit der langen Anweisung, bei einem Bruchteil des Prefills.",
+   "success": "nach Umwandlung und router-cascade.yml: clean 30/30, human 57/57, dach 10/10, lab 160/160, 0 kritisch, Routing p50 deutlich unter dem des Klonpfads",
+   "abort": "ein verbindliches Tor verfehlt, oder zusätzlicher Speicher über 300 MB ohne Latenzgewinn gegenüber Klon mit freier Routenzeile; Umwandlung der Architektur (GraniteMoeHybrid) in ein von der Laufzeit lesbares Format nicht möglich",
+   "note": "Günstiger Vergleich im Modellwettbewerb: SmolLM2-360M-Instruct (Apache-2.0, 362 Mio. Parameter, überwiegend englisch trainiert, deshalb nachrangig für den DACH-Raum). Läuft, sobald ein Kaggle-Platz frei ist.",
+   "history": []
   }
  ]
 }

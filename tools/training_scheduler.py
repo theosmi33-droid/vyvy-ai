@@ -20,7 +20,7 @@ from pathlib import Path
 
 PLAN = Path(__file__).resolve().parents[1] / "research" / "training_plan.json"
 ALLOWED_WORKFLOWS = {"router-train.yml"}
-ALLOWED_INPUTS = {"external": r"research/data/[A-Za-z0-9_.-]+\.jsonl", "mode": r"push|collect", "slug": r"[a-z0-9][a-z0-9-]{2,40}", "train_n": r"[0-9]{3,6}", "epochs": r"[0-9](\.[0-9])?", "base": r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+", "base_rev": r"[0-9a-f]{40}"}
+ALLOWED_INPUTS = {"optim": r"adamw_torch|adafactor", "external": r"research/data/[A-Za-z0-9_.-]+\.jsonl", "mode": r"push|collect", "slug": r"[a-z0-9][a-z0-9-]{2,40}", "train_n": r"[0-9]{3,6}", "epochs": r"[0-9](\.[0-9])?", "base": r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+", "base_rev": r"[0-9a-f]{40}"}
 STATUSES = {"open", "dispatched", "done", "failed", "blocked"}  # blocked: held back on purpose (a decision of the owner or a license question), never due
 
 

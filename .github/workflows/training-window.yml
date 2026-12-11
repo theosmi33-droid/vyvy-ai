@@ -7,6 +7,8 @@ name: Training window – start the planned Kaggle training once the weekly quot
 on:
   schedule:
     - cron: "20 0 * * 6"
+    - cron: "50 0 * * 6"   # second Kaggle slot (TR-003)
+    - cron: "20 4 * * 6"   # third entry once a slot is free (TR-004)
   workflow_dispatch:
 
 permissions:
