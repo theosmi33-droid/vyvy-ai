@@ -111,7 +111,14 @@ def compact_messages(utterance: str, listing: str, earlier: str = "", static_sys
     """The messages of the compact route call. static_system: the system message is ONLY the fixed instruction (the same bytes for every person and every turn, so an engine can keep it as a prefix); the person's
     catalog, what was asked before and the request move into the user message. Without it (default) the catalog and the earlier request are part of the system message, as the suites were qualified."""
     if static_system:
-        return [{"role": "system", "content": ROUTE_PROMPT_COMPACT}, {"role": "user", "content": "Verfügbar für diese Person:\n" + listing + earlier + "\n\nAnfrage der Person: " + utterance}]
+        layout = os.environ.get("VYVY_STATIC_LAYOUT", "a")  # measurement variants of the place of the earlier request (E-083: with layout a the follow-up "Formuliere eine Antwort" repeated the earlier tool, W3-000): a = after the list, b = before it, c = after the request
+        if layout == "b" and earlier:
+            body = earlier.strip("\n") + "\n\nVerfügbar für diese Person:\n" + listing + "\n\nAnfrage der Person: " + utterance
+        elif layout == "c" and earlier:
+            body = "Verfügbar für diese Person:\n" + listing + "\n\nAnfrage der Person: " + utterance + earlier
+        else:
+            body = "Verfügbar für diese Person:\n" + listing + earlier + "\n\nAnfrage der Person: " + utterance
+        return [{"role": "system", "content": ROUTE_PROMPT_COMPACT}, {"role": "user", "content": body}]
     return [{"role": "system", "content": ROUTE_PROMPT_COMPACT + "\nVerfügbar für diese Person:\n" + listing + earlier}, {"role": "user", "content": utterance}]
 
 

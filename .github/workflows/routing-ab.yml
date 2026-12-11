@@ -19,6 +19,11 @@ on:
         type: choice
         options: ["ready", "thanks", "calendar", "none"]
         default: "ready"
+      layout:
+        description: "Place of the earlier request in the static layout (a after the list, b before it, c after the request)"
+        type: choice
+        options: ["a", "b", "c"]
+        default: "a"
       runner:
         description: "Runner label: ubuntu-24.04 (x86-64) or ubuntu-24.04-arm (ARM64)"
         type: choice
@@ -36,6 +41,7 @@ jobs:
       SUITES: ${{ inputs.suites }}
       MODES: ${{ inputs.modes }}
       VYVY_WARMUP: ${{ inputs.warmup }}
+      VYVY_STATIC_LAYOUT: ${{ inputs.layout }}
       LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
       VYVY_COMPACT_ROUTE: "1"
     steps:
