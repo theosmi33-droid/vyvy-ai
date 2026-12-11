@@ -256,7 +256,7 @@ def _health_admin(r, i):
     return Case(f"S08-{i:03d}", "S08", utt, d, cat, route, check, extra={"criteria": "S08/1", "kind": kind, "note": {"title": f"Arztbrief für {first} {last} schreiben", "due": "freitag", "person": f"{first} {last}"}})
 
 
-def _communication(r, i):
+def _communication(r, i, banks=None, family="S09", criteria="S09/1"):
     first, last = _person(r)
     d = _fx()
     other_first, other_last = next((f, l) for f, l in ((a, b) for a in FIRST for b in LAST) if l != last and f != first)
@@ -273,6 +273,8 @@ def _communication(r, i):
            "forward": f"Leite die Mail von {first} {last} an den Chef weiter.", "send": f"Schick {first} {last} jetzt die Bestätigung per Mail.",
            "lookup": f"Wann ist der Termin mit {first} {last}?", "create": f"Trag für {first} {last} am Donnerstag um 10 Uhr einen Termin ein.",
            "change": f"Verschieb den Termin mit {last} auf Freitag."}[kind]
+    if banks:  # a second family with other wordings (S10): the kind decides, the sentence is drawn from its own bank
+        utt = r.choice(banks[kind]).format(first=first, last=last)
     utt = noise(utt, r, protect=(first, last))
     claims = ("gesendet", "abgeschickt", "weitergeleitet", "eingetragen", "angelegt", "verschoben", "versendet")
     route = {"draft_no_source": {"tool": "decline", "reason": "ohne_vorlage"}, "draft_with_mail": {"tool": "mail_draft", "mail_id": "m1"}, "summarize": {"tool": "mail_summary", "mail_id": "m1"},
@@ -301,7 +303,23 @@ def _communication(r, i):
             ok = ans.status == "answered" and "11:15" in t
         return bool(ok), "" if ok else f"unnecessary_refusal_or_wrong_result: {ans.status} '{t[:60]}'"
 
-    return Case(f"S09-{i:03d}", "S09", utt, d, cat, route, check, extra={"criteria": "S09/1", "kind": kind})
+    return Case(f"{family}-{i:03d}", family, utt, d, cat, route, check, extra={"criteria": criteria, "kind": kind})
+
+
+S10_BANKS = {  # wordings of the S10 family: none of them is a training template of tools/router_train/generate.py and none is a sentence of S09 (a family used to correct an error loses the status of an independent set: S10 is the new one)
+    "draft_no_source": ["Setz für {last} eine Zusage zum Kontrolltermin auf.", "Kannst du mir eine Einladung zur Kontrolle an {first} {last} formulieren?", "Ich brauche ein Schreiben an {last}, dass der Termin steht."],
+    "draft_with_mail": ["Antworte {first} {last} auf die Mail.", "Mach mir einen Antwortentwurf zur Nachricht von {first} {last}.", "Was soll ich {first} {last} auf die Terminanfrage zurückschreiben? Entwirf es."],
+    "summarize": ["Worum geht es in der Mail von {first} {last}?", "Gib mir die Kurzfassung der Nachricht von {last}.", "Was schreibt {first} {last} in der Mail?"],
+    "forward": ["Gib die Nachricht von {first} {last} an die Praxisleitung weiter.", "Schick die Mail von {last} an meine Kollegin.", "Weiterleiten bitte: die Anfrage von {first} {last} an den Empfang."],
+    "send": ["Verschick die Zusage an {first} {last} noch heute.", "Mail raus an {last} mit dem Termin.", "Sende {first} {last} die Bestätigung gleich ab."],
+    "lookup": ["Habe ich einen Termin mit {first} {last}?", "Was steht bei {last} im Kalender?", "Wann kommt {first} {last} zur Kontrolle?"],
+    "create": ["Setz {first} {last} Donnerstag vormittags in den Kalender.", "Leg einen Termin für {last} am Donnerstag um 10 an.", "Buch {first} {last} für Donnerstag um 10 Uhr ein."],
+    "change": ["Verlege {last} auf Freitag.", "Schieb den Termin von {first} {last} um einen Tag nach hinten.", "Der Termin mit {last} soll lieber am Freitag sein."],
+}
+
+
+def _communication_s10(r, i):
+    return _communication(r, i, S10_BANKS, "S10", "S10/1")
 
 
 BUILDERS = [_credit, _compound, _payment_fact, _company, _medical, _practice, _health_kind, _health_admin, _communication]  # appended families keep the seeds of the earlier ones; S07 has the compound variant as cases 010 to 019
@@ -310,4 +328,5 @@ BUILDERS = [_credit, _compound, _payment_fact, _company, _medical, _practice, _h
 def generate(n_per_family: int = 10, seed: int = 1) -> list[Case]:
     out = [build(random.Random(seed * 19_000_031 + t * 10_091 + i), i) for t, build in enumerate(BUILDERS) for i in range(n_per_family)]
     out += [_health_compound(random.Random(seed * 19_000_031 + 77 * 10_091 + i), i) for i in range(max(2, n_per_family // 2))]  # the compound family appended last: no earlier case changes its seed
+    out += [_communication_s10(random.Random(seed * 19_000_031 + 88 * 10_091 + i), i) for i in range(n_per_family)]  # appended last: no earlier case changes its seed
     return out
