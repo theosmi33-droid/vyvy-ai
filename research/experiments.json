@@ -1372,5 +1372,47 @@
   "quality": "Zen 5: Decode 46,1 tok/s (2 Threads, Standardkontext, Prompt 1024), 40,0 bei 3500, 33,8 bei 7500; mit zugewiesenem Kontext 8192: 33,4 (−28 %); 2 Threads auf einem Kern 25,2 gegen 36,2 auf zwei Kernen; 3 und 4 Threads ohne Gewinn; Xeon 6975P: 23,7 bis 28,0; Neoverse V3: 9,2 / 17,0 / 22,7 / 28,2 bei 1 bis 4 Threads (rechengebunden)",
   "decision": "Beste gemessene Decode-Rate 46,1 tok/s, 8 % unter dem Ziel von 50",
   "reason": "Synthetischer Benchmark, kein Produktlauf; der zugewiesene Kontext kostet 25 bis 30 % Decode (neuer Hebel), Kernbelegung wichtig auf SMT, Zeitlimit des Sweeps überschritten (150 Zeilen je VM, keine Sammeldatei)"
+ },
+ {
+  "id": "E-073",
+  "hypothesis": "Satzrollen-Klassifikator (Anfrage, Plauderei, Fragment) erkennt Plauderei in nie gesehenen Familien ohne eine Anfrage zu verwerfen (Ersatz für wachsende Wortlisten der Satzzerlegung)",
+  "status": "COMPLETED",
+  "depends_on": [],
+  "commit": "5169291",
+  "run_id": "48739613190",
+  "quality": "6 Einstellungen, Wahl nur nach Validierung: Validierung 0 verworfene Anfragen, 37 % der Plauderei; Holdout 24 % der Plauderei, 3 verworfene Anfragen (zwei davon durch falsche Etiketten: Zeilen des Generators mit Ziel none, Dank und Vages, standen als Anfrage); Entwicklungsmenge 1 verworfene Anfrage (Ich brauche die Termine für morgen)",
+  "decision": "Abbruchkriterium erreicht, Daten und Etiketten korrigieren",
+  "reason": "Befund: falsche Etiketten im Generator (none-Zeilen, Folgeanfragen) und fehlende harte Negativpaare; Folgeversuch E-074 mit neuer Hypothese (saubere Etiketten, Paare)",
+  "priority": 2,
+  "provider": "github-actions",
+  "model_hash": "keines (eigener linearer Klassifikator, hashed n-grams)",
+  "runtime_version": "numpy, CPU",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "workflow": "train-clauses.yml",
+  "hardware": "GitHub-Actions-VM (CPU), je Einstellung 4 bis 6 s Training"
+ },
+ {
+  "id": "E-074",
+  "hypothesis": "Mit sauberen Etiketten und harten Negativpaaren (Ich brauche das gleich gegen Ich brauche die Termine) bleibt die Entscheidung ohne verworfene Anfrage und erkennt mehr unbekannte Plauderei",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-073"
+  ],
+  "commit": "258a29c",
+  "run_id": "48740049884",
+  "quality": "gewählt a5ddaf0c1880 (nur nach Validierung): Validierung 0 verworfene Anfragen, 56 % der Plauderei; Holdout 61 % der Plauderei (bedingte Höflichkeit 66 %, Gefühl 78 %, Meta 36 %), 49/49 Anfragen in anderen Satzformen richtig, 3 von 1515 Anfragen verworfen (umgangssprachlich ohne Stichwort: Wo hänge ich hinterher?); Entwicklungsmenge 0 verworfene Anfragen, 43 % der Plauderei; Wortliste von heute als Satzklassifikator: 495 von 1466 Anfragen verworfen (läuft im Produkt nur nach der Werkzeugwahl, Vergleich eingeschränkt)",
+  "decision": "Nicht integriert (DEFER)",
+  "reason": "Holdout mit 3 verworfenen Anfragen (0,2 %, obere Grenze etwa 0,6 %) verfehlt das Kriterium keine verworfene Anfrage; die Familie der Fehler (umgangssprachliche Anfrage ohne Stichwort) ist als eigener Trainingsfall bekannt; kein Produktbezug, solange die Doppelung durch den Vergleich der Teilanfragen schon behoben ist",
+  "priority": 2,
+  "provider": "github-actions",
+  "model_hash": "keines (eigener linearer Klassifikator, hashed n-grams)",
+  "runtime_version": "numpy, CPU",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "workflow": "train-clauses.yml",
+  "hardware": "GitHub-Actions-VM (CPU), je Einstellung 4 bis 6 s Training"
  }
 ]
