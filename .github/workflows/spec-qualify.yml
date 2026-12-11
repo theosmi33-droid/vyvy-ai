@@ -1,0 +1,62 @@
+name: Native speculative decoding – repetitions, rotated order, identical text, German office generation tasks
+
+# Performance workstream, 50 tok/s for REAL generated output. The capability probe (Lauf 48643764003, one run per cell) measured with native speculation on a Zen 5 VM 59 to 85 tok/s on German office tasks against 40 to 43
+# without, on a Xeon VM 34 to 51 against 27 to 28, and on an ARM VM -10 to +35 percent. One run per cell is no proof: tools/benchmark/spec_equiv.py repeats every cell, rotates the order of the modes, hashes
+# the text of every run (greedy decoding must give the same text with and without speculation) and separates the time to the first chunk from the decode rate. Nothing is switched on in the product by this run.
+# Three jobs on three hosted runners: the CPU type differs from job to job and is part of the result (machine.txt).
+on:
+  workflow_dispatch:
+    inputs:
+      reps:
+        description: "Repetitions of every cell"
+        type: string
+        default: "5"
+
+permissions:
+  contents: read
+
+jobs:
+  spec:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: x86-a, runner: ubuntu-24.04}
+          - {name: x86-b, runner: ubuntu-24.04}
+          - {name: arm, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    env:
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      REPS: ${{ inputs.reps }}
+    steps:
+      - name: Validate the input
+        run: |
+          set -euo pipefail
+          [[ "$REPS" =~ ^[0-9]{1,2}$ ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine, package, file
+        run: |
+          set -euo pipefail
+          { lscpu | grep -E "Model name|Architecture|Thread|Core"; grep MemTotal /proc/meminfo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          pip install -q litert-lm-api
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+      - name: Speculative decoding, repeated
+        run: |
+          set +e
+          timeout 6000 python tools/benchmark/spec_equiv.py --model /mnt/work/model/gemma-4-E2B-it.litertlm --threads 4 --reps "$REPS" --out spec.json 2>&1 | tail -20 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: spec-qualify-${{ matrix.name }}
+          path: |
+            machine.txt
+            spec.json
+          retention-days: 30
+          if-no-files-found: ignore
