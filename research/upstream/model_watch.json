@@ -6293,6 +6293,48 @@
    "edge": true,
    "professional": true,
    "status": "neu"
+  },
+  "Tiiny/Qwen4-35B-A3B-Q4_0-QAT-GGUF": {
+   "repo": "Tiiny/Qwen4-35B-A3B-Q4_0-QAT-GGUF",
+   "org": "Tiiny",
+   "european": false,
+   "source_format": "gguf",
+   "languages": [],
+   "german_card": false,
+   "config_model_type": null,
+   "license": null,
+   "license_class": "unknown",
+   "architecture": null,
+   "total_b": null,
+   "active_b_hint_from_name": 3.0,
+   "last_modified": "2026-12-11T04:28:17.000Z",
+   "downloads": 0,
+   "files_gb": {},
+   "smallest_file_gb": null,
+   "edge": false,
+   "professional": false,
+   "status": "neu"
+  },
+  "Tiiny/Qwen4-35B-A3B-Q4_0-QAT": {
+   "repo": "Tiiny/Qwen4-35B-A3B-Q4_0-QAT",
+   "org": "Tiiny",
+   "european": false,
+   "source_format": "gguf",
+   "languages": [],
+   "german_card": false,
+   "config_model_type": "qwen4_moe",
+   "license": "apache-2.0",
+   "license_class": "permitted",
+   "architecture": null,
+   "total_b": null,
+   "active_b_hint_from_name": 3.0,
+   "last_modified": "2026-12-11T04:27:10.000Z",
+   "downloads": 0,
+   "files_gb": {},
+   "smallest_file_gb": null,
+   "edge": false,
+   "professional": false,
+   "status": "neu"
   }
  }
 }
