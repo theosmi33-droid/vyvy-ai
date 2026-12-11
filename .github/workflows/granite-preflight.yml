@@ -41,7 +41,7 @@ jobs:
           { lscpu | grep -E "Model name|Architecture|Thread|Core"; grep MemTotal /proc/meminfo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
           sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
           if [ "$(uname -m)" = "x86_64" ]; then pip install -q torch --index-url https://download.pytorch.org/whl/cpu; else pip install -q torch; fi
-          pip install -q transformers trl datasets accelerate gguf sentencepiece protobuf numpy huggingface_hub
+          pip install -q transformers==5.27.0 trl==1.20.0 datasets==5.2.0 accelerate gguf sentencepiece protobuf numpy huggingface_hub
           pip list 2>/dev/null | grep -iE "^(torch|transformers|trl|datasets|gguf) " | tee -a machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
           python tools/hf_fetch_pinned.py --repo "$BASE" --revision "$BASE_REV" --pattern config.json --out /mnt/work/cfg --max-bytes 1000000 | tail -1
           python -c "import json; c=json.load(open('/mnt/work/cfg/config.json')); print({k: c.get(k) for k in ('architectures','num_hidden_layers','layer_types','hidden_size','vocab_size','max_position_embeddings','num_local_experts')})" | tee -a "$GITHUB_STEP_SUMMARY"

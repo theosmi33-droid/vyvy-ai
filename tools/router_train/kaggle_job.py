@@ -32,7 +32,7 @@ def sh(*args):
 
 sh("git", "clone", "--quiet", "https://github.com/" + REPO, SRC)
 sh("git", "-C", SRC, "checkout", "--quiet", COMMIT)
-sh(sys.executable, "-m", "pip", "install", "-q", "-U", "transformers", "trl", "datasets", "accelerate")
+sh(sys.executable, "-m", "pip", "install", "-q", "-U", "transformers==5.27.0", "trl==1.20.0", "datasets==5.2.0", "accelerate")  # versions of the successful cloud preflight (granite-preflight.yml)
 sh(sys.executable, SRC + "/tools/router_train/train.py", "--base", BASE, "--revision", REVISION, "--out", "/tmp/router-out", "--train-n", "{train_n}", "--val-n", "800", "--epochs", "{epochs}", "--seed", "1")
 shutil.copytree("/tmp/router-out/router", OUT + "/router")
 shutil.copy("/tmp/router-out/run.json", OUT + "/run.json")
