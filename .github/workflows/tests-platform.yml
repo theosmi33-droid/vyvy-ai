@@ -31,8 +31,9 @@ jobs:
         run: |
           set +e
           python -m pytest -q -rs tests/test_vyvy_audio_pipeline.py tests/test_vision_bench.py tests/test_docling_mem.py --junitxml=junit.xml 2>&1 | tee out.txt | tail -30 | tee -a "$GITHUB_STEP_SUMMARY"
+          RC=${PIPESTATUS[0]}
           python tools/ci_gate.py summarize junit.xml --sha "$GITHUB_SHA" | tee result.json | tee -a "$GITHUB_STEP_SUMMARY"
-          exit ${PIPESTATUS[0]}
+          exit $RC
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -64,8 +65,21 @@ jobs:
         run: |
           set +e
           python -m pytest -q -rs tests/test_vsae_isolate.py tests/test_vsae_isolated_documents.py tests/test_runtime_failsafe.py --junitxml=junit.xml 2>&1 | tee out.txt | tail -40 | tee -a "$GITHUB_STEP_SUMMARY"
+          RC=${PIPESTATUS[0]}
           python tools/ci_gate.py summarize junit.xml --sha "$GITHUB_SHA" | tee result.json | tee -a "$GITHUB_STEP_SUMMARY"
-          exit ${PIPESTATUS[0]}
+          exit $RC
+      - name: Diagnosis of the stand-in server on macOS and Windows (the failsafe tests fail there, the cause is not yet measured)
+        if: always() && runner.os != 'Linux'
+        shell: bash
+        run: |
+          set +e
+          env | grep -i proxy | sed 's/=.*/=<set>/'
+          python tests/fixtures/fake_llama_server.py --port 18765 --mode ok > stub.log 2>&1 &
+          sleep 4
+          cat stub.log
+          curl -sS -m 3 -o /dev/null -w "curl health: %{http_code}\n" http://127.0.0.1:18765/health
+          python -c "from vyvy_core.supervisor import http_health; print('http_health:', http_health('http://127.0.0.1:18765', 0.4))"
+          python -c "import sys; sys.path.insert(0, '.'); from vyvy_core.supervisor import popen_launcher, proc_reading; print('platform ok')"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
