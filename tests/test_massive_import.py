@@ -36,3 +36,16 @@ def test_rows_are_counted_per_class_and_partition_and_unknown_intents_are_report
     mapped, counts, unknown = M.classify_rows(rows, table)
     assert [m["class"] for m in mapped] == ["calendar_read", "unsupported_action", "out_of_domain"]
     assert counts[("unsupported_action", "test")] == 1 and unknown == {"neue_absicht"}
+
+
+def test_the_balanced_mix_is_capped_even_across_intents_reproducible_and_never_draws_weak():
+    table = M.intent_table(SPEC)
+    rows = [{"id": str(i), "partition": "train", "intent": it, "utt": f"{it} {i}"} for it in ("calendar_set", "calendar_remove", "email_sendemail") for i in range(40)]
+    rows += [{"id": f"w{i}", "partition": "train", "intent": "lists_createoradd", "utt": "liste"} for i in range(20)]
+    rows += [{"id": f"t{i}", "partition": "test", "intent": "calendar_set", "utt": "test"} for i in range(5)]
+    mapped, _, _ = M.classify_rows(rows, table)
+    mix = M.balanced_mix(mapped, {"unsupported_action": 30, "weak": 99}, seed=3)
+    assert len(mix) == 30 and {m["partition"] for m in mix} == {"train"} and all(m["class"] != "weak" for m in mix)
+    per = {i: sum(1 for m in mix if m["intent"] == i) for i in ("calendar_set", "calendar_remove", "email_sendemail")}
+    assert max(per.values()) - min(per.values()) <= 1, per  # no intent fills the class alone
+    assert [m["id"] for m in mix] == [m["id"] for m in M.balanced_mix(mapped, {"unsupported_action": 30}, seed=3)]

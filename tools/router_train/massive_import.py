@@ -47,6 +47,40 @@ def classify_rows(rows, table: dict) -> tuple[list[dict], Counter, set[str]]:
     return mapped, counts, unknown
 
 
+def samples_per_intent(mapped: list[dict], per_intent: int = 6) -> dict[str, list[str]]:
+    """The first utterances of the TRAIN partition per intent (file order): a quick look at whether the class of the table fits what people actually said."""
+    out: dict[str, list[str]] = {}
+    for m in mapped:
+        if m["partition"] == "train" and len(out.setdefault(m["intent"], [])) < per_intent:
+            out[m["intent"]].append(m["utterance"])
+    return out
+
+
+def balanced_mix(mapped: list[dict], caps: dict[str, int], seed: int = 1, partition: str = "train") -> list[dict]:
+    """A capped, balanced sample of one partition: at most caps[class] rows per class, drawn evenly across the intents of the class (no intent can fill a class alone), reproducible by seed. The class
+    `weak` is never drawn (uncertain labels are not training truth)."""
+    import random
+
+    rng = random.Random(seed)
+    by_class: dict[str, dict[str, list[dict]]] = {}
+    for m in mapped:
+        if m["partition"] == partition and m["class"] != "weak":
+            by_class.setdefault(m["class"], {}).setdefault(m["intent"], []).append(m)
+    out: list[dict] = []
+    for cls, intents in sorted(by_class.items()):
+        cap = caps.get(cls, 0)
+        for rows in intents.values():
+            rng.shuffle(rows)
+        pools = [list(v) for _, v in sorted(intents.items())]
+        taken = 0
+        while taken < cap and any(pools):
+            for pool in pools:
+                if pool and taken < cap:
+                    out.append(pool.pop())
+                    taken += 1
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--jsonl", type=Path, required=True)
@@ -63,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
             f.write(json.dumps(m, ensure_ascii=False) + "\n")
     classes = sorted({c for c, _ in counts})
     report = {"source": spec["source"], "rows": len(rows), "locales": sorted(str(x) for x in locales), "mapped": len(mapped), "unknown_intents": sorted(unknown),
-              "per_class_partition": {c: {p: counts[(c, p)] for p in ("train", "dev", "test")} for c in classes}}
+              "per_class_partition": {c: {p: counts[(c, p)] for p in ("train", "dev", "test")} for c in classes}, "samples_train_per_intent": samples_per_intent(mapped)}
     (a.out_dir / "massive_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False))
     return 0 if not unknown else 2

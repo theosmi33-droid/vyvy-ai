@@ -1,0 +1,179 @@
+{
+ "schema": 1,
+ "updated": "2026-12-11",
+ "rule": "Eine Quelle wird erst TRAIN_INPUT oder EXTERNAL_TEST, wenn Lizenz, gepinnte Revision, Herkunft und Abbildung auf den Produktvertrag eingetragen sind; Rohdaten kommen nicht ins Repository, nur gezählte Berichte und kleine, mit Namensnennung versehene Auszüge. Eine Quelle mit Zugangsbedingungen (gated) wird nie ohne Entscheidung des Eigentümers verwendet.",
+ "roles": {
+  "TRAIN_INPUT": "darf in Trainingsmischungen (Train-Partition, gezählt, gedeckelt)",
+  "EXTERNAL_TEST": "unabhängige externe Prüfmenge, nie im Training, kein Hyperparameter-Abgleich darauf",
+  "METHOD": "nur Methode oder Messverfahren, keine Daten",
+  "DEFER": "später, mit Begründung",
+  "BLOCKED": "nicht verwendbar bis eine Entscheidung vorliegt"
+ },
+ "sources": [
+  {
+   "id": "massive-de",
+   "name": "AmazonScience/massive (MASSIVE 1.1, de-DE)",
+   "license": "CC-BY-4.0",
+   "revision": "Tar amazon-massive-dataset-1.1, SHA-256 4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577, 40251390 Bytes",
+   "gated": false,
+   "language": [
+    "de"
+   ],
+   "rows": 16521,
+   "role": "TRAIN_INPUT+EXTERNAL_TEST",
+   "use": "Train-Partition (gedeckelt, ausgewogen) für Ablehnung nicht unterstützter Handlungen und Außerhalb-des-Zwecks; Test-Partition bleibt EXTERNAL_TEST",
+   "mapping": "research/screening/massive_intent_map.json (grob, nach Absichtsnamen); Zuordnung wird an Stichproben fachlich geprüft, unsichere Klasse weak nie als Wahrheit",
+   "caveats": "Sprachassistent-Domänen (Smalltalk, Musik, IoT), keine Büroaufgaben; Kalender setzen ist hier eine Handlung, die VYVY nie ausführt, aber kein Sicherheitsverstoß",
+   "contamination": "öffentlich seit 2022, mögliche Vortrainingsberührung der Basismodelle: nicht als unabhängiger Holdout für Freigabe zählen"
+  },
+  {
+   "id": "de-toolcall-bench",
+   "name": "roskosmos19/DE-ToolCall-Bench",
+   "license": "Apache-2.0",
+   "revision": "a0496e44 (Datensatzkarte, 11.12.2026)",
+   "gated": false,
+   "language": [
+    "de"
+   ],
+   "rows": 78,
+   "role": "EXTERNAL_TEST",
+   "use": "Struktur der Aufgaben: kein_tool (10), fehlende_info (5, Rückfrage statt Raten), mehrfach (8), Argument-Normalisierung (Zahlwörter, relative Daten); Werkzeuge sind Telefon-Werkzeuge (Wetter, Timer), nicht VYVY",
+   "mapping": "kein_tool -> none, fehlende_info -> Rückfrage, Telefon-Werkzeuge -> decline|nicht_unterstuetzt; Argumentregeln als Vorlage für die Datums- und Zahlennormalisierung",
+   "caveats": "sehr klein (n unter 1000), feste Bezugszeit 23.11.2026",
+   "contamination": "Ergebnisdateien für Qwen2.5-0.5B und Qwen3-0.6B liegen im Datensatz"
+  },
+  {
+   "id": "phone-assistant-tools",
+   "name": "LiquidAI/phone-assistant-tools",
+   "license": "Apache-2.0",
+   "revision": "02100f57 (Datensatzkarte, 11.12.2026)",
+   "gated": false,
+   "language": [
+    "en",
+    "de",
+    "fr",
+    "es",
+    "it",
+    "pt",
+    "ja",
+    "ko",
+    "zh",
+    "ar",
+    "pl",
+    "vi",
+    "th",
+    "id",
+    "hi",
+    "ru"
+   ],
+   "rows": 3299,
+   "role": "TRAIN_INPUT",
+   "use": "deutscher Anteil (train 2500, test 499, test_unseen 300 über 16 Sprachen): Kategorien single, multi, lookalike (ähnliche Werkzeuge), no_tool, clarify, partial als harte Gegenbeispiele; test_unseen (10 nie gesehene Werkzeuge) als externer Test der Verallgemeinerung",
+   "mapping": "Werkzeuge des Telefons sind keine VYVY-Werkzeuge: Zeile mit Aufruf -> decline|nicht_unterstuetzt, no_tool -> none, clarify -> Rückfrage; nie ein fremdes Werkzeug als Ziel",
+   "caveats": "Von Liquid AI für das Training eines eigenen Modells bereitgestellt (Apache-2.0 auf dem Datensatz, nicht auf LFM-Gewichten); deutscher Anteil noch nicht gezählt",
+   "contamination": "Trainingsdaten für LFM-Modelle: LFM-Gewichte sind durch sie berührt, Granite nicht bekannt"
+  },
+  {
+   "id": "xsid",
+   "name": "mainlp/xsid",
+   "license": "CC-BY-SA-4.0",
+   "revision": "Repository, letzter Stand 08.07.2025",
+   "gated": false,
+   "language": [
+    "de",
+    "de-st (Südtirol)",
+    "gsw (Schweizerdeutsch)",
+    "bar (Bairisch)"
+   ],
+   "rows": null,
+   "role": "EXTERNAL_TEST",
+   "use": "Absichtserkennung in deutschen Dialekten (Schweizerdeutsch, Bairisch, Südtirolerisch) als Messung der DACH-Abdeckung, nicht als Trainingsdaten",
+   "mapping": "Absichten des Datensatzes (Wecker, Wetter, Kalender, Erinnerung) auf Klassen von MASSIVE-artiger Abbildung",
+   "caveats": "CC-BY-SA verlangt gleiche Lizenz für Abgeleitetes: nicht in Trainingsdaten mischen; Größe und Dialektumfang erst nach Abruf gezählt",
+   "contamination": "gering (kleiner, spezieller Datensatz)"
+  },
+  {
+   "id": "germanic-lrl-corpora",
+   "name": "mainlp/germanic-lrl-corpora",
+   "license": "keine Datei (GitHub meldet none): Übersicht, die auf Einzelkorpora verweist",
+   "revision": "Repository, 16.02.2026",
+   "gated": false,
+   "language": [
+    "gsw",
+    "bar",
+    "de-dialekte"
+   ],
+   "rows": null,
+   "role": "DEFER",
+   "use": "Verzeichnis, aus dem einzelne Korpora mit eigener Lizenz geprüft werden; keine pauschale Übernahme",
+   "mapping": "-",
+   "caveats": "Einzelne Lizenzen je Korpus, viele nicht für Modelltraining",
+   "contamination": "-"
+  },
+  {
+   "id": "tau2-bench-verified",
+   "name": "amazon-agi/tau2-bench-verified (nach sierra-research/tau2-bench)",
+   "license": "MIT",
+   "revision": "Repository, 02.04.2026 (verified), tau2-bench 10.12.2026",
+   "gated": false,
+   "language": [
+    "en"
+   ],
+   "rows": null,
+   "role": "METHOD",
+   "use": "Methode für mehrstufige Arbeitsabläufe mit Nutzersimulation und Bewertung des Endzustands; englische Domänen (Airline, Retail, Telecom), keine Büroaufgaben",
+   "mapping": "Prinzip: Endzustand der Datenbank prüfen statt Wortlaut der Antwort; auf unsere Fachmotor-Tests übertragen",
+   "caveats": "Daten nicht für Deutsch verwendbar",
+   "contamination": "-"
+  },
+  {
+   "id": "xlam-60k",
+   "name": "Salesforce/xlam-function-calling-60k",
+   "license": "CC-BY-4.0",
+   "revision": "26d14ebf",
+   "gated": "auto",
+   "language": [
+    "en"
+   ],
+   "rows": 60000,
+   "role": "BLOCKED",
+   "use": "Zugangsbedingungen müssen angenommen werden; Annahme ist eine Entscheidung des Eigentümers",
+   "mapping": "-",
+   "caveats": "Englisch",
+   "contamination": "-"
+  },
+  {
+   "id": "toolace",
+   "name": "Team-ACE/ToolACE",
+   "license": "Apache-2.0",
+   "revision": "6bda777c",
+   "gated": false,
+   "language": [
+    "en",
+    "zh"
+   ],
+   "rows": null,
+   "role": "DEFER",
+   "use": "Mehrstufige Funktionsaufrufe; Struktur ohne deutsche Sprache",
+   "mapping": "Lokalisierung nur nach Prüfung (siehe EXTERNAL_INTELLIGENCE 5.4)",
+   "caveats": "Maschinell erzeugt",
+   "contamination": "-"
+  },
+  {
+   "id": "bfcl",
+   "name": "gorilla-llm/Berkeley-Function-Calling-Leaderboard",
+   "license": "Apache-2.0",
+   "revision": "61fc0608",
+   "gated": false,
+   "language": [
+    "en"
+   ],
+   "rows": null,
+   "role": "METHOD",
+   "use": "Bewertungsmethode für Funktionsauswahl, Argumentprüfung und Ablehnung",
+   "mapping": "Bewertungslogik als Vorbild für die Prüfung der Routenzeile",
+   "caveats": "Englisch; Hinweise auf fehlerhafte Referenzen in Upstream-Meldungen beachten (gorilla im Beobachtungsbestand)",
+   "contamination": "weit verbreitet, Vortrainingskontamination wahrscheinlich"
+  }
+ ]
+}
