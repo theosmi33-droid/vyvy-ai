@@ -291,6 +291,21 @@ def generate(split: str, n: int, seed: int, exclude: set[str] | None = None) -> 
     return out
 
 
+def external_samples(path: str | Path, seed: int, exclude: set[str] | None = None) -> list[dict]:
+    """Rows of an EXTERNAL training mix (jsonl, written by massive_import.py --mix-out): {"utterance", "target", "group", ...}. Each gets a catalog of the TRAIN split like a generated row; a row whose normalised
+    utterance is in `exclude` (the acceptance suites) is dropped. Only used for the train split, never for validation: the validation rows stay generated and independent."""
+    rng = random.Random(f"external-{seed}")
+    out: list[dict] = []
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        r = json.loads(line)
+        if exclude and normalise(r["utterance"]) in exclude:
+            continue
+        out.append({"catalog": catalog_for(rng, "train"), "earlier": "", "utterance": r["utterance"], "target": r["target"], "group": r["group"], "split": "train"})
+    return out
+
+
 def messages(s: dict) -> list[dict]:
     from vyvy_core.router import tuned_messages
 

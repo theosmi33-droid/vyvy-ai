@@ -22,12 +22,14 @@ sys.path.insert(0, str(ROOT))
 from tools.router_train import generate  # noqa: E402
 
 
-def build_datasets(train_n: int, val_n: int, seed: int) -> tuple[list[dict], list[dict], dict]:
+def build_datasets(train_n: int, val_n: int, seed: int, external: str | None = None) -> tuple[list[dict], list[dict], dict]:
     """Records {"prompt": [system, user], "completion": [assistant]} for train and validation and the hashes of the data files."""
     ex = generate.acceptance_utterances()
     out, hashes = {}, {}
     for split, n in (("train", train_n), ("val", val_n)):
         rows = generate.generate(split, n, seed, ex)
+        if external and split == "train":  # an external mix (research/data, with license and source per row) is added to the TRAIN rows only; validation stays generated and independent
+            rows = rows + generate.external_samples(external, seed, ex)
         blob = "\n".join(json.dumps(r, ensure_ascii=False, sort_keys=True) for r in rows)
         hashes[split] = {"samples": len(rows), "sha256": hashlib.sha256(blob.encode("utf-8")).hexdigest()}
         out[split] = [{"prompt": generate.messages(r)[:2], "completion": generate.messages(r)[2:]} for r in rows]
@@ -52,9 +54,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--lr", type=float, default=2e-5)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--max-length", type=int, default=640)
+    ap.add_argument("--external", help="jsonl of an external training mix (research/data/…), added to the train rows")
     ap.add_argument("--dry-run", action="store_true", help="only build the data and print its size (no model, no GPU)")
     a = ap.parse_args(argv)
-    train, val, hashes = build_datasets(a.train_n, a.val_n, a.seed)
+    train, val, hashes = build_datasets(a.train_n, a.val_n, a.seed, a.external)
     print(json.dumps({"data": hashes}, ensure_ascii=False), flush=True)
     if a.dry_run:
         return 0

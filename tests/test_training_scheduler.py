@@ -66,3 +66,10 @@ def test_a_blocked_entry_is_never_due_and_the_license_of_every_open_base_is_not_
     for e in plan["entries"]:
         if e["status"] == "open":
             assert "LiquidAI" not in e["inputs"].get("base", ""), e["id"]  # LFM Open License: gewerbliche Nutzung nur unter 10 Mio. USD Jahresumsatz, Entscheidung des Eigentümers
+
+
+def test_an_external_mix_must_lie_in_research_data():
+    e = {**entry("X"), "inputs": {"mode": "push", "external": "research/data/massive_de_train_mix_v1.jsonl"}}
+    assert S.valid(e) == []
+    for bad in ("../x.jsonl", "research/data/x.json", "/etc/passwd", "research/data/../x.jsonl"):
+        assert S.valid({**e, "inputs": {"mode": "push", "external": bad}}) == ["input not allowed: external"], bad
