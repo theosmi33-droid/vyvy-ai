@@ -63,3 +63,24 @@ Version: GitHub-Release v0.20.2 (09.12.2026, Metal-Fix für Gemma 4 E2B, Windows
 - Same-VM-A/B: ein Job misst alle Varianten nacheinander; ein Vergleich zwischen Jobs misst den Runner.
 - Widerlegte Hypothesen (E-014 bis E-019, E-004, ik_llama.cpp als Decode-Hebel) werden nicht wiederholt.
 - Keine GPU- oder Hardwarewerte ohne Gerät; fehlende Hostfunktionen und Geräte stehen als MISSING oder BLOCKED.
+
+
+## 6. Messungen dieses Workstreams (Stand 11.12.2026, alle Cloud-VMs, alle Benchmark-Befehl mit synthetischem Prompt, kein Produktlauf)
+
+Lauf 48643764003 (perf-baseline), je Konfiguration 3 Wiederholungen, dieselbe VM:
+
+| VM | STREAM Triad | bester Decode | Bedingung |
+|---|---|---|---|
+| AMD EPYC 9V45 (Zen 5) | 52 GB/s (2 Threads) | **46,1 tok/s** | 2 Threads, Standardkontext, Prompt 1024 |
+| Intel Xeon 6975P-C | 35 GB/s | 28,0 tok/s | 4 Threads, Prompt 1024 |
+| Neoverse V3 (ARM) | 149 GB/s (4 Threads) | 28,2 tok/s | 4 Threads, skaliert linear (9,2 / 17,0 / 22,7 / 28,2) |
+
+Auf Zen 5 (gemessen): Prompt 1024 / 3500 / 7500 gibt 46,1 / 40,0 / 33,8 tok/s. Mit zugewiesenem Kontext 8192 statt Standard sinkt der Decode von 46,1 auf 33,4 tok/s (−28 %): **der zugewiesene Kontext kostet Decode-Rate**, unabhängig von der Promptlänge. Kernbelegung: zwei Threads auf einem Kern (Geschwister-Threads) 25,2 tok/s, auf zwei Kernen 36,2; mehr als zwei Threads bringen auf Zen 5 nichts (Speicher gesättigt). Auf ARM ist der Decode rechengebunden, mehr Threads helfen (8 Threads sind mit 4-vCPU-Runnern nicht messbar).
+
+Rechnung: 46,1 tok/s × 0,778 GB = 35,9 GB/s, das sind 69 % der STREAM-Bandbreite dieser VM. 50 tok/s verlangen 38,9 GB/s (75 %): erreichbar nur mit weniger Bytes je Token oder mehr Durchsatz je Byte, nicht mit mehr Threads.
+
+## 7. Produktlatenz: zwei Engpässe nacheinander (gemessen)
+
+1. **Prefill der Routing-Anweisung** (1555 statische Tokens je Aufruf): 87 bis 88 % der Modellzeit, Routing-Median 5,9 bis 12,1 s je nach CPU. Beseitigt durch den wiederverwendeten Prompt-Anfang: auf derselben VM −73 % (ARM N2) und −77 % (EPYC 7763), Lauf 48650705831 und 48650713264. Qualität des Pfads noch nicht qualifiziert.
+2. **Eingeschränkte Dekodierung der Routenzeile**: mit Klon kostet ein warmer Routing-Aufruf noch 1,5 bis 1,8 s bis zum ersten Chunk, davon 1,46 bis 1,69 s die Einschränkung (freier Text mit demselben Prompt: 69 ms), nicht wiederverwendet (Lauf 48659787745). Umsetzung: freie Zeile mit Prüfung gegen dieselbe Grammatik und Rückfall (VYVY_ROUTE_FREE), Qualifizierung läuft.
+3. Danach bleibt der dynamische Prefill (etwa 3 ms je Token) und der Decode (0,22 s für 5 Tokens).

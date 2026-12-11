@@ -1307,5 +1307,70 @@
   "quality": "ARM gleicher CPU-Typ: Routing p50 8,26 → 2,18 s (−74 %), Gesamt deterministisch −74 %, schreibend −60 %, Vorschlag −54 %, Routerzeit 2387 → 673 s; x86 (andere CPU-Typen!): Routing p50 5,93 → 2,30 s (−61 %); Qualität: clean 30/30, dach 10/10, typo 18/18, human x86 57/57 und ARM 56/57 (H09-002), Büro mit den damals offenen W3-Doppelungen",
   "decision": "Aussichtsreich, Qualifizierung folgt",
   "reason": "Übertrifft die Screening-Ziele (≥50 % Routing, ≥30 % gesamt); der x86-Vergleich ist wegen unterschiedlicher CPU-Typen kein Beleg; strenger A/B auf einer VM (routing-ab.yml) und volle Qualifizierung laufen"
+ },
+ {
+  "id": "E-070",
+  "hypothesis": "Strenger A/B auf einer VM: wiederverwendeter Prompt-Anfang (Klon plus statische Systemanweisung) gegen heutigen Pfad",
+  "status": "COMPLETED",
+  "priority": 1,
+  "depends_on": [],
+  "provider": "github-actions",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "requirements": [
+   "RQ-AI-01",
+   "RQ-AI-03"
+  ],
+  "workflow": "routing-ab.yml",
+  "commit": "c4ff230",
+  "run_id": "48650705831 (x86), 48650713264 (ARM)",
+  "hardware": "AMD EPYC 7763; Neoverse N2",
+  "quality": "x86: Routing p50 12,06 → 2,73 s (−77 %), Gesamt deterministisch −77 %, schreibend 16,05 → 5,34 s (−67 %), Vorschlag 15,55 → 6,37 s (−59 %), Routerzeit 3496 → 857 s; ARM: Routing p50 8,04 → 2,18 s (−73 %), Routerzeit 2315 → 662 s; Qualität Klon: human x86 55/57 und ARM 56/57 (heutiger Pfad 56 und 57), Büro 34 und 33 von 36",
+  "decision": "Screening-Ziele übertroffen (≥50 % Routing, ≥30 % gesamt); Qualität nicht ausreichend",
+  "reason": "Gewinn auf derselben VM bestätigt, auf der langsameren CPU am größten; der Pfad hielt die Tore nicht (human, lab) und bleibt experimentell bis zur Qualifizierung"
+ },
+ {
+  "id": "E-071",
+  "hypothesis": "Zerlegung des warmen Routing-Aufrufs mit Klon: wohin gehen die verbleibenden 1,9 bis 2,0 s",
+  "status": "COMPLETED",
+  "priority": 1,
+  "depends_on": [
+   "E-070"
+  ],
+  "provider": "github-actions",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "requirements": [
+   "RQ-AI-01",
+   "RQ-AI-03"
+  ],
+  "workflow": "route-latency-split.yml",
+  "commit": "79324f2",
+  "run_id": "48659787745",
+  "hardware": "Neoverse N2 (ARM); x86 Xeon",
+  "quality": "Warm mit 89 dynamischen Tokens: erster Chunk mit Grammatik 1530 ms (ARM) und 1760 ms (x86), als freier Text 69 ms: Einschränkung kostet 1,46 und 1,69 s je Aufruf; dieselben Kennungen ein zweites Mal 1517 ms gegen geänderte 1520 ms: keine Wiederverwendung; dynamischer Prefill etwa 3 ms je Token (89 → 603 Tokens: 1,5 → 3,2 s); Decode 0,22 s; leerer Katalog: 5 von 5 Klonaufrufen fielen auf eine frische Unterhaltung zurück (7,4 s)",
+  "decision": "Nächster Engpass: eingeschränkte Dekodierung",
+  "reason": "Umsetzung VYVY_ROUTE_FREE (freie Zeile, Prüfung gegen dieselbe Grammatik, Rückfall auf die Einschränkung); Gleichwertigkeit bei Greedy-Dekodierung begründet, Qualifizierung läuft"
+ },
+ {
+  "id": "E-072",
+  "hypothesis": "Decode-Baseline LiteRT-LM (Benchmark-Befehl, synthetischer Prompt, 3 Wiederholungen) je Threads, Kernbelegung, Prompt und zugewiesenem Kontext auf derselben VM",
+  "status": "COMPLETED",
+  "priority": 1,
+  "depends_on": [],
+  "provider": "github-actions",
+  "model_hash": "litertlm:2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "requirements": [
+   "RQ-AI-01",
+   "RQ-AI-03"
+  ],
+  "workflow": "perf-baseline.yml",
+  "commit": "887e1e9",
+  "run_id": "48643764003",
+  "hardware": "EPYC 9V45 (Zen 5, STREAM 52 GB/s); Xeon 6975P-C (STREAM 35 GB/s); Neoverse V3 (STREAM 149 GB/s bei 4 Threads)",
+  "quality": "Zen 5: Decode 46,1 tok/s (2 Threads, Standardkontext, Prompt 1024), 40,0 bei 3500, 33,8 bei 7500; mit zugewiesenem Kontext 8192: 33,4 (−28 %); 2 Threads auf einem Kern 25,2 gegen 36,2 auf zwei Kernen; 3 und 4 Threads ohne Gewinn; Xeon 6975P: 23,7 bis 28,0; Neoverse V3: 9,2 / 17,0 / 22,7 / 28,2 bei 1 bis 4 Threads (rechengebunden)",
+  "decision": "Beste gemessene Decode-Rate 46,1 tok/s, 8 % unter dem Ziel von 50",
+  "reason": "Synthetischer Benchmark, kein Produktlauf; der zugewiesene Kontext kostet 25 bis 30 % Decode (neuer Hebel), Kernbelegung wichtig auf SMT, Zeitlimit des Sweeps überschritten (150 Zeilen je VM, keine Sammeldatei)"
  }
 ]
