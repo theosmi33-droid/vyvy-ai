@@ -1688,5 +1688,27 @@
   "model_hash": "gemma-4-E2B-it q40-ple-q3",
   "workflow": "litert-onengine.yml",
   "hardware": "GitHub-Actions-VMs: Xeon 6975P-C, Neoverse-N2"
+ },
+ {
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "litert-lm 0.20.1",
+  "id": "E-088",
+  "hypothesis": "Eine Anordnung der konstanten Systemnachricht (Layout static, Voraussetzung für Klon und Präfix-Wiederverwendung) hält die Tore des Standardpfads, wenn die frühere Anfrage anders platziert oder die Anfrage markiert wird",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-083"
+  ],
+  "commit": "0eae02a",
+  "run_id": "48823979163, 48823986322, 48823993603, 48824000567, 48829973022, 48829980312, 48841058911, 48843202329, 48843208747, 48853588138, 48853595620",
+  "quality": "Ursache aus dem Aufrufmitschnitt (ein Prozess, drei Konfigurationen, x86 und ARM, Lauf 48841058911): die Anfrage wird in Teile zerlegt; der Teil 'Sag mal' (Gesprächsfloskel ohne Anliegen) ergibt im Standard none, im Layout static mit der Liste in der Nutzernachricht mail_summary|m1; der Zusatzteil macht aus 'written' ein 'answered' (W3-000, W3-001, W4-003). Layouts: a, b, c, e (Platz der früheren Anfrage): office 33 bis 35/36, W3-000 bleibt, kein Unterschied; f (Zusatz 'ohne erkennbares Anliegen: none' an jeder Anfrage): office 36/36 und holdout 36/36 auf x86 und ARM, lab 160/160, aber human 55/57 (H12-001, H19-001) auf beiden; g (Zusatz nur bei höchstens drei Wörtern): ARM human 56/57 (H12-001), office 35/36 (W3-001), holdout 35/36 (W3-000), lab 160/160; x86 (EPYC 7763, lab nach Zeitgrenze abgebrochen): human 56/57 (H06-001), office 35/36, holdout 35/36. H12-001 (Korrektur 'nicht übermorgen, sondern übernächsten Freitag') tritt in jedem static-Layout auf",
+  "decision": "Layout static nicht übernommen; Klon und Präfix-Wiederverwendung bleiben zurückgestellt (REJECT als Standard)",
+  "reason": "Jede Variante behebt einen Fehler und öffnet einen anderen; kein Layout hält beide Tore human 57/57 und office 36/36 auf beiden Architekturen. Die Fehlerklasse ist geklärt (Fragmente ohne Anliegen und Korrekturanfragen verlieren ihre Einordnung, wenn die Werkzeugliste neben ihnen steht), nicht ihre allgemeine Behebung ohne Wortlisten. Der Weg zu kurzem Routing geht über den trainierten kleinen Router mit eigener Anweisung und der Liste in der Systemnachricht (TR-002 bis TR-004), der dieses Layout nicht braucht",
+  "model_hash": "gemma-4-E2B-it q40-ple-q3",
+  "workflow": "routing-ab.yml, w3-trace.yml",
+  "hardware": "GitHub-Actions-VMs: Xeon 6975P-C, AMD EPYC 7763, Neoverse-N2"
  }
 ]
