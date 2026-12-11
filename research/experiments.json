@@ -1498,5 +1498,27 @@
   "runtime_version": "litert-lm 0.20.1",
   "workflow": "routing-ab.yml",
   "hardware": "GitHub-Actions-VMs: Xeon 6975P-C, AMD EPYC 9V74, Neoverse-N2, Neoverse-V3"
+ },
+ {
+  "id": "E-079",
+  "hypothesis": "Die gleichen 28,7 tok/s der Python-Schnittstelle auf drei verschiedenen CPUs (E-075) gegenüber 40 bis 42 tok/s der CLI auf Zen 5 stammen aus einer Softwaregrenze (Streaming, Python-Rückruf, Promptlänge)",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-075"
+  ],
+  "commit": "b00c422",
+  "run_id": "48778607444",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "quality": "Dieselbe VM, dasselbe Modell, 4 Threads, Greedy, 192 Token. AMD EPYC 9V45 (Zen 5): CLI 39,9 bis 41,5 tok/s, Python gestreamt kurz 41,7, gestreamt lang 42,2, blockierend 41,8. Xeon 6975P-C: CLI 27,4 bis 27,8, Python 29,7 / 30,0 / 28,6. Neoverse-V3 (ARM): CLI 26,3 bis 28,0, Python 31,5 / 31,0 / 28,7. Zeit bis zum ersten Stück bei etwa 1000 Token Prompt: 1,7 s (EPYC 9V45), 3,0 s (Xeon), 4,2 s (ARM); bei etwa 30 Token 0,19 / 0,32 / 0,41 s",
+  "decision": "Hypothese verworfen (REJECT)",
+  "reason": "Die Python-Schnittstelle ist auf derselben VM gleich schnell oder bis 15 % schneller als die CLI; Streaming, Python-Rückruf und Promptlänge kosten im Decode nichts. Der Unterschied liegt an der Hardware: Zen 5 mit etwa 41 tok/s gegen etwa 28 tok/s auf den anderen VM-Typen (entspricht etwa 22 gegen 32 GB/s gelesene Gewichte bei 0,778 GB je Token, passt zur Bandbreitengrenze). Daraus folgt für die Strategie: Decode ist an die Speicherbandbreite gebunden und durch Software nicht weiter zu holen; der Prefill von 1000 Token kostet 1,7 bis 4,2 s und erklärt die Routingzeit von 4 bis 8 s, die ein kurzer Router (rund 60 statt 1555 Token) streicht",
+  "model_hash": "gemma-4-E2B-it q40-ple-q3",
+  "runtime_version": "litert-lm 0.20.1",
+  "workflow": "decode-gap.yml",
+  "hardware": "GitHub-Actions-VMs: AMD EPYC 9V45, Xeon 6975P-C, Neoverse-V3; 4 Threads"
  }
 ]
