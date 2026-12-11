@@ -1,0 +1,78 @@
+name: Tests on other platforms and with the product dependencies the public test image lacks
+
+# The public Tests workflow runs on Linux with a lean image: ffmpeg and Pillow are missing, and the process isolation of macOS and Windows is skipped. Skipped tests are no proof of the skipped capability
+# (tests/skip_classes.json, tools/ci_gate.py). Here the product relevant classes run where they can:
+#   deps       Linux with ffmpeg, Pillow and reportlab: the audio pipeline, the vision bench tooling, the measurement document
+#   platform   Windows and macOS (hosted runners, free for a public repository): the process isolation and the failsafe tests
+# Not a required check, not part of the release gate: a first run shows what is red on a platform; a failing job is a finding, not a blocker of other work. The host tests (class host_blocked) cannot
+# run here: they need the real host test instance. Nothing here writes to the repository.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg, Pillow, reportlab
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q pytest==8.3.3 pypdf==6.1.3 numpy hypothesis==6.170.32 cryptography==48.0.1 pillow reportlab
+          ffmpeg -version | head -1
+      - name: Tests of the product dependency classes
+        run: |
+          set +e
+          python -m pytest -q -rs tests/test_vyvy_audio_pipeline.py tests/test_vision_bench.py tests/test_docling_mem.py --junitxml=junit.xml 2>&1 | tee out.txt | tail -30 | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/ci_gate.py summarize junit.xml --sha "$GITHUB_SHA" | tee result.json | tee -a "$GITHUB_STEP_SUMMARY"
+          exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: tests-platform-deps
+          path: |
+            out.txt
+            result.json
+            junit.xml
+          retention-days: 30
+          if-no-files-found: ignore
+
+  platform:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the test image
+        shell: bash
+        run: pip install -q pytest==8.3.3 pypdf==6.1.3 numpy hypothesis==6.170.32 cryptography==48.0.1
+      - name: Tests of the platform class
+        shell: bash
+        run: |
+          set +e
+          python -m pytest -q -rs tests/test_vsae_isolate.py tests/test_vsae_isolated_documents.py tests/test_runtime_failsafe.py --junitxml=junit.xml 2>&1 | tee out.txt | tail -40 | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/ci_gate.py summarize junit.xml --sha "$GITHUB_SHA" | tee result.json | tee -a "$GITHUB_STEP_SUMMARY"
+          exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: tests-platform-${{ matrix.os }}
+          path: |
+            out.txt
+            result.json
+            junit.xml
+          retention-days: 30
+          if-no-files-found: ignore

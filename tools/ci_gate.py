@@ -89,6 +89,7 @@ def summarize(junit_path: str, sha: str = "") -> dict:
     suites = [root] if root.tag == "testsuite" else list(root)
     total = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}
     reasons: dict[str, int] = {}
+    skipped: list[dict] = []
     for s in suites:
         for k in total:
             total[k] += int(s.get(k, 0))
@@ -97,8 +98,28 @@ def summarize(junit_path: str, sha: str = "") -> dict:
             if sk is not None:
                 msg = (sk.get("message") or "ohne Grund")[:100]
                 reasons[msg] = reasons.get(msg, 0) + 1
+                skipped.append({"classname": case.get("classname", ""), "name": case.get("name", ""), "reason": msg})
     passed = total["tests"] - total["failures"] - total["errors"] - total["skipped"]
-    return {"sha": sha, **total, "passed": passed, "skip_reasons": dict(sorted(reasons.items(), key=lambda kv: -kv[1])[:5])}
+    by_class, unclassified = classify_skips(skipped)
+    return {"sha": sha, **total, "passed": passed, "skip_reasons": dict(sorted(reasons.items(), key=lambda kv: -kv[1])[:5]), "skipped_by_class": by_class, "unclassified_skips": unclassified}
+
+
+SKIP_CLASSES = ROOT / "tests" / "skip_classes.json"
+
+
+def classify_skips(skipped: list[dict], mapping: dict | None = None) -> tuple[dict[str, int], list[str]]:
+    """Skipped tests counted by the class of their module (tests/skip_classes.json); a module that is not in the file is named: a skip must not disappear into a green run."""
+    mapping = mapping if mapping is not None else (json.loads(SKIP_CLASSES.read_text(encoding="utf-8"))["modules"] if SKIP_CLASSES.exists() else {})
+    counts: dict[str, int] = {}
+    unknown: list[str] = []
+    for sk in skipped:
+        module = (sk["classname"].split(".")[1] if sk["classname"].startswith("tests.") and "." in sk["classname"][6:] else sk["classname"].replace("tests.", "")) + ".py"
+        cls = mapping.get(module)
+        if cls is None:
+            unknown.append(module) if module not in unknown else None
+            cls = "unclassified"
+        counts[cls] = counts.get(cls, 0) + 1
+    return counts, unknown
 
 
 def _runs(workflow: str) -> list[dict] | None:

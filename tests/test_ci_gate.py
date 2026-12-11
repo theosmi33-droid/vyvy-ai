@@ -73,3 +73,26 @@ def test_the_counts_of_a_junit_file_name_skipped_tests_with_their_reasons(tmp_pa
                  '<testcase name="c"><skipped message="needs model"/></testcase><testcase name="d"><skipped message="needs model"/></testcase></testsuite></testsuites>', encoding="utf-8")
     r = G.summarize(str(x), "abc")
     assert (r["tests"], r["failures"], r["skipped"], r["passed"]) == (4, 1, 2, 1) and r["skip_reasons"] == {"needs model": 2} and r["sha"] == "abc"
+
+
+def test_every_module_that_can_skip_a_test_is_classified_and_the_classes_are_known():
+    # a skip must not disappear into a green run: the module of every skip marker stands in tests/skip_classes.json
+    import json
+    import re
+
+    data = json.loads((ROOT / "tests" / "skip_classes.json").read_text(encoding="utf-8"))
+    mods = data["modules"]
+    skippers = {f.name for f in (ROOT / "tests").glob("test_*.py") if re.search(r"importorskip|skipif|pytest\.skip|mark\.skip", f.read_text(encoding="utf-8")) and f.name != "test_ci_gate.py"}
+    assert skippers <= set(mods), sorted(skippers - set(mods))
+    assert set(mods.values()) <= set(data["classes"]) and all((ROOT / "tests" / m).exists() for m in mods)
+
+
+def test_skipped_tests_are_counted_by_class_and_an_unknown_module_is_named(tmp_path):
+    skips = [{"classname": "tests.test_host_contract", "name": "t[HC-1]", "reason": "x"}, {"classname": "tests.test_host_contract", "name": "t[HC-2]", "reason": "x"},
+             {"classname": "tests.test_vsae_isolate", "name": "t", "reason": "y"}, {"classname": "tests.test_new_thing", "name": "t", "reason": "z"}]
+    counts, unknown = G.classify_skips(skips)
+    assert counts == {"host_blocked": 2, "platform": 1, "unclassified": 1} and unknown == ["test_new_thing.py"]
+    x = tmp_path / "j.xml"
+    x.write_text('<testsuites><testsuite tests="2" failures="0" errors="0" skipped="1"><testcase classname="tests.test_host_contract" name="a"><skipped message="blocked"/></testcase><testcase classname="tests.test_x" name="b"/></testsuite></testsuites>', encoding="utf-8")
+    r = G.summarize(str(x), "s")
+    assert r["skipped_by_class"] == {"host_blocked": 1} and r["unclassified_skips"] == []

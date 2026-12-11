@@ -1,0 +1,41 @@
+{
+ "schema": 1,
+ "note": "Einordnung jedes Testmoduls, das etwas überspringen kann, nach der Quelle des Überspringens. Ein grüner Lauf mit übersprungenen Tests ist kein Nachweis der übersprungenen Fähigkeit: tools/ci_gate.py meldet die Anzahl je Klasse, und tests/test_ci_gate.py verlangt, dass jedes Modul mit Überspring-Stelle hier steht.",
+ "classes": {
+  "product_dependency": "Produktfähigkeit, deren Abhängigkeit im öffentlichen Testabbild fehlt (ffmpeg, Pillow); läuft im Workflow tests-platform.yml, Job deps",
+  "platform": "gilt nur auf einem Betriebssystem oder braucht dessen Mittel (POSIX, macOS sandbox-exec, Landlock, Windows); läuft im Workflow tests-platform.yml, Matrix",
+  "host_blocked": "braucht die echte Hosttestinstanz oder Beschreibung des Hosts: Freigabe-Blocker, kein Cloud-Test möglich, bleibt BLOCKED",
+  "research_archived": "Werkzeuge der archivierten Linien (MicroMoE, Qwen2.5, Qwen4, Feinabstimmung) mit torch, transformers, peft: nicht auf dem Produktweg (Eigentümerauftrag 07.12.2026)",
+  "measurement_tooling": "Hilfswerkzeug der Messläufe (reportlab für ein Testdokument)",
+  "environment": "fehlendes Hilfsmittel der Prüfumgebung (gcc, FTS5, Zeitzonendaten, git-Checkout, Profil-Lader, Root-Rechte)"
+ },
+ "modules": {
+  "test_vyvy_audio_pipeline.py": "product_dependency",
+  "test_vision_bench.py": "product_dependency",
+  "test_vsae_isolate.py": "platform",
+  "test_vsae_isolated_documents.py": "platform",
+  "test_runtime_failsafe.py": "platform",
+  "test_host_contract.py": "host_blocked",
+  "test_partner_contract_check.py": "host_blocked",
+  "test_lean_trainer.py": "research_archived",
+  "test_lowbit.py": "research_archived",
+  "test_micromoe.py": "research_archived",
+  "test_micromoe_export.py": "research_archived",
+  "test_profile_steps.py": "research_archived",
+  "test_qwen4_lite.py": "research_archived",
+  "test_validation_prefix_cache.py": "research_archived",
+  "test_gpu_preflight_static.py": "research_archived",
+  "test_checkpointing.py": "research_archived",
+  "test_gemq_router.py": "research_archived",
+  "test_docling_mem.py": "measurement_tooling",
+  "test_ternary_kernel.py": "environment",
+  "test_vsae_memory.py": "environment",
+  "test_vsae_dach.py": "environment",
+  "test_protect_guard.py": "environment",
+  "test_vyvy_core.py": "environment",
+  "test_vsae_pdf.py": "environment",
+  "test_vsae_office.py": "environment",
+  "test_vsae_ocr.py": "environment",
+  "test_vyvy_provenance_io.py": "environment"
+ }
+}
