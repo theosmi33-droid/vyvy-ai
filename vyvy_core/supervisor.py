@@ -135,7 +135,7 @@ class Supervisor:
             self._handle = self.launch(spec.argv)
         except OSError as e:
             self._handle = None
-            self._to(PROTECTION, "start_failed", f"{spec.model_id}: Start nicht möglich ({type(e).__name__})")
+            self._to(PROTECTION, "start_failed", f"{spec.model_id}: Start nicht möglich ({type(e).__name__}: {str(e)[:120]})")  # the operating system's own words: without them the reason of a failed start is a class name
             return
         self.current, self._failures, self._clean_since, self._io_last = spec, 0, None, None
         self._started_at, self._loading = now, True
