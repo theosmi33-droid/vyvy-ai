@@ -49,3 +49,15 @@ def test_the_balanced_mix_is_capped_even_across_intents_reproducible_and_never_d
     per = {i: sum(1 for m in mix if m["intent"] == i) for i in ("weather_query", "calendar_remove", "email_sendemail")}
     assert max(per.values()) - min(per.values()) <= 1, per  # no intent fills the class alone
     assert [m["id"] for m in mix] == [m["id"] for m in M.balanced_mix(mapped, {"unsupported_action": 30}, seed=3)]
+
+
+def test_the_training_mix_has_only_certain_targets_and_a_small_capped_share(tmp_path):
+    rows = [{"id": str(i), "locale": "de-DE", "partition": "train", "intent": it, "utt": f"{it} {i}"} for it in ("weather_query", "calendar_remove", "play_music", "calendar_query", "lists_query") for i in range(900)]
+    src = tmp_path / "de-DE.jsonl"
+    src.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    mix = tmp_path / "mix.jsonl"
+    assert M.main(["--jsonl", str(src), "--out-dir", str(tmp_path / "o"), "--mix-out", str(mix)]) in (0, 2)
+    got = [json.loads(line) for line in mix.read_text(encoding="utf-8").splitlines()]
+    assert {g["target"] for g in got} == {"decline|nicht_unterstuetzt", "none"}
+    assert sum(g["target"] == "decline|nicht_unterstuetzt" for g in got) == 500 and sum(g["target"] == "none" for g in got) == 400
+    assert all(g["license"] == "CC-BY-4.0" and g["source"] == "massive-de-DE" for g in got)

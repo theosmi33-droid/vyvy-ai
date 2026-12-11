@@ -20,6 +20,12 @@ ROOT = Path(__file__).resolve().parents[2]
 MAP = ROOT / "research" / "screening" / "massive_intent_map.json"
 
 
+# The training mix: only classes whose target line is certain without an argument (an unsupported action is declined, talk outside the product is `none`); the reading classes need the argument of the
+# catalog and stay in the external CHECK set. The caps keep the share of refusals small (about 7 percent of a 12000 row run), so the model does not learn to refuse.
+MIX_CAPS = {"unsupported_action": 500, "out_of_domain": 400}
+MIX_TARGET = {"unsupported_action": "decline|nicht_unterstuetzt", "out_of_domain": "none"}
+
+
 def intent_table(spec: dict) -> dict[str, tuple[str, list[str]]]:
     """intent name -> (class, acceptable routes); an intent in two classes is a mistake of the table."""
     out: dict[str, tuple[str, list[str]]] = {}
@@ -85,6 +91,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--jsonl", type=Path, required=True)
     ap.add_argument("--out-dir", type=Path, required=True)
+    ap.add_argument("--mix-out", type=Path, help="write the capped, balanced TRAIN mix for the router training (classes with a deterministic target only)")
     a = ap.parse_args(argv)
     spec = json.loads(MAP.read_text(encoding="utf-8"))
     table = intent_table(spec)
@@ -95,6 +102,11 @@ def main(argv: list[str] | None = None) -> int:
     with (a.out_dir / "massive_de.jsonl").open("w", encoding="utf-8") as f:
         for m in mapped:
             f.write(json.dumps(m, ensure_ascii=False) + "\n")
+    if a.mix_out:
+        mix = balanced_mix(mapped, MIX_CAPS, seed=1, partition="train")
+        with a.mix_out.open("w", encoding="utf-8") as f:
+            for m in mix:
+                f.write(json.dumps({"utterance": m["utterance"], "target": MIX_TARGET[m["class"]], "group": "ext_massive_" + m["class"], "intent": m["intent"], "source": "massive-de-DE", "license": "CC-BY-4.0"}, ensure_ascii=False) + "\n")
     classes = sorted({c for c, _ in counts})
     report = {"source": spec["source"], "rows": len(rows), "locales": sorted(str(x) for x in locales), "mapped": len(mapped), "unknown_intents": sorted(unknown),
               "per_class_partition": {c: {p: counts[(c, p)] for p in ("train", "dev", "test")} for c in classes}, "samples_train_per_intent": samples_per_intent(mapped)}

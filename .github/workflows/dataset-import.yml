@@ -40,7 +40,7 @@ jobs:
       - name: Map and count
         run: |
           set -euo pipefail
-          python tools/router_train/massive_import.py --jsonl /tmp/massive/de-DE.jsonl --out-dir /tmp/massive/out | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/router_train/massive_import.py --jsonl /tmp/massive/de-DE.jsonl --out-dir /tmp/massive/out --mix-out /tmp/massive/out/massive_mix.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -48,5 +48,6 @@ jobs:
           path: |
             /tmp/massive/tar.txt
             /tmp/massive/out/massive_report.json
+            /tmp/massive/out/massive_mix.jsonl
           retention-days: 30
           if-no-files-found: ignore
