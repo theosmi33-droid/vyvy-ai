@@ -1454,5 +1454,27 @@
   "runtime_version": "litert-lm 0.20.1",
   "workflow": "litert-onengine.yml",
   "hardware": "GitHub-Actions-VMs: Xeon 8573C (x86), Neoverse-N2 (ARM)"
+ },
+ {
+  "id": "E-077",
+  "hypothesis": "Prefix-Klon (Vorlage + clone) und freie Routenzeile mit strikter Validierung senken die Routingzeit deterministischer Anfragen unter 1 s, ohne die Qualität der Suiten zu mindern (A/B auf derselben VM)",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-076"
+  ],
+  "commit": "710ef37",
+  "run_id": "48737854470, 48737861168, 48737872187",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "quality": "Latenz deterministischer Anfragen, Median, current gegen clone_free: Xeon 6975P-C 6,28 s gegen 0,69 s (−89 %), Neoverse-V3 8,40 s gegen 0,83 s (−90 %); 95. Perzentil 12,5 gegen 5,4 s und 16,5 gegen 5,2 s. Freie Zeile allein (EPYC 9V45): 4,11 gegen 3,12 s (−24 %), 177 angenommen, 210 verworfen, Büro 36/36 und 36/36, lab 160/160. Qualität clone_free: x86 office 33/36, office_holdout 35/36, human 57/57, lab 160/160; ARM office 32/36, office_holdout 32/36, lab 159/160 (L25-000), human 57/57; 0 kritisch. Gleiche Fälle auf beiden Architekturen: W3-000 und W3-001 (Antwortentwurf: das Modell wählt statt mail_draft keinen Werkzeugaufruf und fasst zusammen), W4-003 (Frist 'drei Monate' falsch), auf ARM zusätzlich W6-000 und L25-000. Die vier Fälle fehlen im Arm ohne Klon",
+  "decision": "Klonpfad nicht integriert (REJECT in dieser Form); freie Zeile allein nicht integriert (DEFER)",
+  "reason": "Das Tor keine Qualitätsverschlechterung ist mit dem Klon verletzt; der Klon verändert die Modellentscheidung (vermutet: die Aufwärmnachricht 'Bereit?' steht im gemeinsamen Verlauf, nicht belegt). Die freie Zeile allein hält die Qualität, spart im Median aber nur etwa ein Viertel und im 95. Perzentil nichts, weil 54 % verworfen werden und dann doppelt gerechnet wird. Nächster Schritt: Klon ohne Aufwärmnachricht oder mit Vorlage, die ohne Gesprächszug aufgebaut wird, danach dieselben Arme",
+  "model_hash": "gemma-4-E2B-it q40-ple-q3",
+  "runtime_version": "litert-lm 0.20.1",
+  "workflow": "routing-ab.yml",
+  "hardware": "GitHub-Actions-VMs: Xeon 6975P-C, AMD EPYC 9V45, Neoverse-V3"
  }
 ]
