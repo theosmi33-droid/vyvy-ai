@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-11T12:01:09Z",
+ "generated_at": "2026-12-11T12:13:39Z",
  "repos": [
   {
    "repo": "ggml-org/llama.cpp",
@@ -21,7 +21,7 @@
    "advisories_seen": 13,
    "advisories_status": 200,
    "errors": [],
-   "last_update": "2026-12-11T08:27:25Z",
+   "last_update": "2026-12-11T12:13:38Z",
    "kb_references": 21,
    "not_captured": null
   },
@@ -45,7 +45,7 @@
    "advisories_seen": 0,
    "advisories_status": 200,
    "errors": [],
-   "last_update": "2026-12-11T08:27:25Z",
+   "last_update": "2026-12-11T12:13:38Z",
    "kb_references": 0,
    "not_captured": null
   },
@@ -75,7 +75,7 @@
     "count issue status 422",
     "count issue status 422"
    ],
-   "last_update": "2026-12-11T08:27:26Z",
+   "last_update": "2026-12-11T12:13:39Z",
    "kb_references": 0,
    "not_captured": null
   },
@@ -1387,23 +1387,23 @@
    "tracker": "github",
    "status": "active",
    "total_issues_and_prs": 5046,
-   "seen": 0,
-   "kept_relevant": 0,
-   "captured_share": 0.0,
+   "seen": 5046,
+   "kept_relevant": 328,
+   "captured_share": 1.0,
    "period": [
-    null,
-    null
+    "2025-04-25T01:09:16Z",
+    "2026-12-11T09:02:15Z"
    ],
-   "next_page": 1,
-   "done": false,
-   "releases_seen": 0,
-   "releases_done": false,
+   "next_page": 52,
+   "done": true,
+   "releases_seen": 38,
+   "releases_done": true,
    "advisories_seen": 0,
-   "advisories_status": null,
+   "advisories_status": 200,
    "errors": [],
-   "last_update": null,
+   "last_update": "2026-12-11T12:04:39Z",
    "kb_references": 0,
-   "not_captured": "ab Seite 1 (Cursor)"
+   "not_captured": null
   },
   {
    "repo": "google-ai-edge/LiteRT",
@@ -1625,10 +1625,10 @@
  "summary": {
   "repos": 67,
   "github_repos": 62,
-  "complete": 10,
-  "started": 14,
-  "not_started": 48,
+  "complete": 11,
+  "started": 15,
+  "not_started": 47,
   "external_trackers": 4,
-  "kept_relevant_total": 22414
+  "kept_relevant_total": 22742
  }
 }
