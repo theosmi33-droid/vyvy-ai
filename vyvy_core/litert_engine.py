@@ -32,6 +32,7 @@ from .route_schema import gbnf_to_regex
 
 
 WARMUP = "Bereit?"  # the one message every template receives: a constant, never text of a person
+WARMUPS = {"ready": WARMUP, "thanks": "Danke, das war alles.", "calendar": "Zeig mir den Kalender von morgen."}  # measurement variants (VYVY_WARMUP): the warm-up exchange stays in the history of every clone and may bias the route; constants, never text of a person
 
 
 class EngineError(OSError):
@@ -64,6 +65,7 @@ class LiteRtEngine:
         except OSError:
             self.cache_identity = f"{model_path}|unknown|{getattr(module, '__version__', 'runtime-unknown')}|{threads}|{speculative}"  # file identity: model, size, time, runtime version, configuration
         self.prefix_clone = prefix_clone
+        self.warmup = WARMUPS.get(os.environ.get("VYVY_WARMUP", ""), WARMUP)
         self.max_templates = max(1, max_templates)
         self._templates: OrderedDict = OrderedDict()
         self._lock = threading.Lock()
@@ -125,7 +127,7 @@ class LiteRtEngine:
             if tpl is None:
                 tpl = self.engine.create_conversation(**kw).__enter__()
                 stream = getattr(tpl, "send_message_stream", None) or tpl.send_message_async
-                for _ in (stream(WARMUP, response_format=fmt) if fmt is not None else stream(WARMUP)):
+                for _ in (stream(self.warmup, response_format=fmt) if fmt is not None else stream(self.warmup)):
                     pass  # the instruction is read into the state of the template, the answer is dropped
                 self._templates[key] = tpl
                 self.template_builds += 1

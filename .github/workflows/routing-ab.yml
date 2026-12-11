@@ -14,6 +14,11 @@ on:
         description: "Modes, one after the other on this VM (comma list of: current, clone, free, clone_free). current is the baseline of the comparison"
         type: string
         default: "current,clone"
+      warmup:
+        description: "Warm-up message of the clone templates (ready, thanks, calendar): the exchange stays in the history of every clone"
+        type: choice
+        options: ["ready", "thanks", "calendar"]
+        default: "ready"
       runner:
         description: "Runner label: ubuntu-24.04 (x86-64) or ubuntu-24.04-arm (ARM64)"
         type: choice
@@ -30,6 +35,7 @@ jobs:
     env:
       SUITES: ${{ inputs.suites }}
       MODES: ${{ inputs.modes }}
+      VYVY_WARMUP: ${{ inputs.warmup }}
       LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
       VYVY_COMPACT_ROUTE: "1"
     steps:
