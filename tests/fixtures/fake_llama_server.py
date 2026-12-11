@@ -15,6 +15,7 @@ import argparse
 import http.server
 import os
 import sys
+import socketserver
 import threading
 import time
 
@@ -60,6 +61,12 @@ class H(http.server.BaseHTTPRequestHandler):
 
 if mode == "crash":
     threading.Timer(a.after, lambda: os._exit(139)).start()
-srv = http.server.ThreadingHTTPServer(("127.0.0.1", a.port), H)
+class _Server(http.server.ThreadingHTTPServer):
+    def server_bind(self):  # without the reverse name lookup of HTTPServer.server_bind (socket.getfqdn): on a host without a working resolver it blocks for seconds and the server is not ready in time
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = "127.0.0.1", self.socket.getsockname()[1]
+
+
+srv = _Server(("127.0.0.1", a.port), H)
 srv.daemon_threads = True
 srv.serve_forever()

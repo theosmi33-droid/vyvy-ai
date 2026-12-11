@@ -74,8 +74,9 @@ jobs:
         run: |
           set +e
           env | grep -i proxy | sed 's/=.*/=<set>/'
+          python -c "import socket, time; t = time.time(); socket.getfqdn('127.0.0.1'); print('getfqdn seconds:', round(time.time() - t, 2))"
           python tests/fixtures/fake_llama_server.py --port 18765 --mode ok > stub.log 2>&1 &
-          sleep 4
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do if curl -s -m 2 -o /dev/null http://127.0.0.1:18765/health; then echo "stand-in ready after attempt $i"; break; fi; sleep 2; done
           cat stub.log
           curl -sS -m 3 -o /dev/null -w "curl health: %{http_code}\n" http://127.0.0.1:18765/health
           python -c "from vyvy_core.supervisor import http_health; print('http_health:', http_health('http://127.0.0.1:18765', 0.4))"

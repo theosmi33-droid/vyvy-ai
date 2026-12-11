@@ -291,6 +291,7 @@ def test_with_consent_and_delegation_one_child_group_gets_exactly_the_four_value
     assert snap["pressure"]["some_avg10"] == 12.5 and snap["events"]["oom_kill"] == 1 and snap["events"]["high"] == 3
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="nur POSIX: os.geteuid und Dateirechte gibt es unter Windows nicht")
 def test_a_group_without_write_permission_is_recognised(tmp_path):
     if os.geteuid() == 0:
         pytest.skip("root darf überall schreiben")
@@ -446,6 +447,7 @@ def test_the_start_path_builds_the_command_from_the_profile_and_runs_the_model_u
     assert not rt.sup.alive() and rt.admit()[0] is False
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="nur POSIX: die Prozessgruppe (cgroup v2) ist Linux; unter Windows folgt der Schutz über ein Job-Objekt")
 def test_with_consent_and_a_delegated_controller_the_model_is_put_into_a_confined_group_at_the_class_budget(tmp_path):
     rl, p, model, server, host = start_fixture(tmp_path)
     root, proc, own = fake_cgroup(tmp_path)
@@ -481,6 +483,7 @@ def test_the_fallback_is_prepared_only_when_it_is_fully_qualified_and_the_two_ne
     assert rt2.sup.use_fallback("Test") is False and rt2.sup.events[-1].kind == "fallback_refused"
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="nur POSIX: die Prozessgruppe (cgroup v2) ist Linux; unter Windows folgt der Schutz über ein Job-Objekt")
 def test_a_restart_after_a_crash_joins_the_same_confined_group(tmp_path, monkeypatch):
     rl, p, model, server, host = start_fixture(tmp_path)
     root, proc, own = fake_cgroup(tmp_path)
@@ -540,7 +543,7 @@ def test_the_start_path_prepares_the_private_slot_directory_and_a_server_that_st
     rt = rl.Runtime(p, str(server), str(model), free_port(), host=host, allow_development=True, probe_fn=lambda: nc, server_log=str(tmp_path / "server.log"), workdir=tmp_path / "work")
     rt.prepare()
     slots = tmp_path / "work" / "slots"
-    assert slots.is_dir() and (slots.stat().st_mode & 0o777) == 0o700  # the server needs it (measured: exit code 1 without), the directory is the owner's only
+    assert slots.is_dir() and (sys.platform == "win32" or (slots.stat().st_mode & 0o777) == 0o700)  # the server needs it (measured: exit code 1 without); the owner-only mode exists on POSIX, Windows has no mode bits
     rt.start()
     try:
         end = time.monotonic() + 25

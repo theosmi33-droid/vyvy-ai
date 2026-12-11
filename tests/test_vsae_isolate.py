@@ -110,6 +110,10 @@ needs_landlock = pytest.mark.skipif(platform.system() != "Linux" or landlock.abi
 
 
 def test_where_landlock_is_not_available_the_result_says_so_and_never_claims_confinement():
+    if platform.system() == "Windows":  # the isolation is not written for Windows: it fails closed instead of running the child unconfined
+        with pytest.raises(IsolationUnavailable):
+            run_isolated(f"{PROBE}:echo", {"value": 1})
+        return
     out = run_isolated(f"{PROBE}:echo", {"value": 1})
     fs = out["enforced"]["file_system"]
     if platform.system() == "Linux" and landlock.abi_version():
