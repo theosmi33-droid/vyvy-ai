@@ -40,3 +40,5 @@ jobs:
           pip install -q kaggle==2.2.5 six==1.17.0
           python tools/kaggle_status.py --limit "$LIMIT"
           python tools/quota_guard.py
+          echo '## kaggle quota (CLI 2.2.5, own account figures: GPU and TPU, used, limit, refresh)' | tee -a "$GITHUB_STEP_SUMMARY"
+          kaggle quota --format json 2>&1 | tee quota.json | tee -a "$GITHUB_STEP_SUMMARY" || echo 'kaggle quota failed: quota stays UNKNOWN'

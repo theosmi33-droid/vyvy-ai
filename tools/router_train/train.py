@@ -77,12 +77,13 @@ def main(argv: list[str] | None = None) -> int:
     trainer = SFTTrainer(model=model, args=cfg, train_dataset=Dataset.from_list(train), eval_dataset=Dataset.from_list(val), processing_class=tok)
     trainer.train()
     final = {k: v for k, v in trainer.evaluate().items() if k.startswith("eval_")}
+    optimizer_class = type(trainer.optimizer).__name__ if getattr(trainer, "optimizer", None) is not None else None  # the optimizer that REALLY ran, not the name that was asked for
     trainer.model.save_pretrained(a.out / "router", safe_serialization=True)
     tok.save_pretrained(a.out / "router")
     log = [e for e in trainer.state.log_history if "loss" in e or "eval_loss" in e]
     (a.out / "run.json").write_text(json.dumps({"base": a.base, "revision": a.revision, "seed": a.seed, "epochs": a.epochs, "lr": a.lr, "gpu": torch.cuda.get_device_name(0) if gpu else None, "data": hashes,
-                                                "train_seconds": round(time.time() - t0), "final_eval": final, "log": log}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(json.dumps({"final_eval": final, "seconds": round(time.time() - t0)}))
+                                                "train_seconds": round(time.time() - t0), "optimizer_asked": a.optim, "optimizer_class": optimizer_class, "final_eval": final, "log": log}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps({"final_eval": final, "optimizer_asked": a.optim, "optimizer_class": optimizer_class, "seconds": round(time.time() - t0)}))
     return 0
 
 
