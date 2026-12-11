@@ -27,7 +27,7 @@ jobs:
       BASE_REV: bd8a1497065c0d6ba1ef19af6b0d2b14bacf71c2
       GGUF_REPO: ibm-granite/granite-4.0-350m-GGUF
       GGUF_REV: e9eb7109c8415b16669bb0a2207c151babc4d18a
-      LLAMA_TAG: v1.1.1
+      LLAMA_TAG: b13171  # release of 11.12.2026 (commit 88405c1afe4557e6e90e078650d94d61a3a568aa); the tag v1.1.1 of the repository is no code release (only nightly-tag.txt)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
