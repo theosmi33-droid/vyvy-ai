@@ -11,7 +11,7 @@ on:
         type: string
         default: "clean,human,dach,typo,office,office_holdout"
       modes:
-        description: "Modes, one after the other on this VM (comma list of: current, clone, free, clone_free). current is the baseline of the comparison"
+        description: "Modes, one after the other on this VM (comma list of: current, static, clone, free, clone_free). current is the baseline of the comparison"
         type: string
         default: "current,clone"
       warmup:
@@ -42,7 +42,7 @@ jobs:
       - name: Validate the inputs
         run: |
           set -euo pipefail
-          [[ "$SUITES" =~ ^(clean|human|dach|dach_v|typo|lab|safety|safety_holdout|office|office_holdout)(,(clean|human|dach|dach_v|typo|lab|safety|safety_holdout|office|office_holdout))*$ && "$MODES" =~ ^(current|clone|free|clone_free)(,(current|clone|free|clone_free))*$ ]]
+          [[ "$SUITES" =~ ^(clean|human|dach|dach_v|typo|lab|safety|safety_holdout|office|office_holdout)(,(clean|human|dach|dach_v|typo|lab|safety|safety_holdout|office|office_holdout))*$ && "$MODES" =~ ^(current|static|clone|free|clone_free)(,(current|static|clone|free|clone_free))*$ ]]
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -65,6 +65,7 @@ jobs:
             mkdir -p "out-$mode"
             case "$mode" in
               current) export VYVY_STATIC_SYSTEM=0 VYVY_ROUTE_FREE=0; EXTRA=() ;;
+              static) export VYVY_STATIC_SYSTEM=1 VYVY_ROUTE_FREE=0; EXTRA=() ;;  # the constant system message of the clone modes WITHOUT any clone: separates the prompt layout from the clone
               clone) export VYVY_STATIC_SYSTEM=1 VYVY_ROUTE_FREE=0; EXTRA=(--litert-prefix-clone) ;;
               free) export VYVY_STATIC_SYSTEM=0 VYVY_ROUTE_FREE=1; EXTRA=() ;;
               clone_free) export VYVY_STATIC_SYSTEM=1 VYVY_ROUTE_FREE=1; EXTRA=(--litert-prefix-clone) ;;
