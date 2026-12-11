@@ -84,3 +84,18 @@ Rechnung: 46,1 tok/s × 0,778 GB = 35,9 GB/s, das sind 69 % der STREAM-Bandbreit
 1. **Prefill der Routing-Anweisung** (1555 statische Tokens je Aufruf): 87 bis 88 % der Modellzeit, Routing-Median 5,9 bis 12,1 s je nach CPU. Beseitigt durch den wiederverwendeten Prompt-Anfang: auf derselben VM −73 % (ARM N2) und −77 % (EPYC 7763), Lauf 48650705831 und 48650713264. Qualität des Pfads noch nicht qualifiziert.
 2. **Eingeschränkte Dekodierung der Routenzeile**: mit Klon kostet ein warmer Routing-Aufruf noch 1,5 bis 1,8 s bis zum ersten Chunk, davon 1,46 bis 1,69 s die Einschränkung (freier Text mit demselben Prompt: 69 ms), nicht wiederverwendet (Lauf 48659787745). Umsetzung: freie Zeile mit Prüfung gegen dieselbe Grammatik und Rückfall (VYVY_ROUTE_FREE), Qualifizierung läuft.
 3. Danach bleibt der dynamische Prefill (etwa 3 ms je Token) und der Decode (0,22 s für 5 Tokens).
+
+## Umsetzungsstrategie und Schleife (Stand 11.12.2026, aus den Messungen E-075 bis E-078)
+
+Prinzip: erst die Zeit streichen, die gar nicht Erzeugung ist, dann die Software­grenze der Erzeugung klären, erst danach Hardwareunterschiede. Jede Stufe hat ein Tor und eine Messung in der Cloud; was nicht reproduziert wird, bleibt aus.
+
+| Stufe | Hebel | Stand | Beleg | Nächster Schritt |
+|---|---|---|---|---|
+| 1 | Routingzeit deterministischer Anfragen (88 % der Gesamtzeit im Standardpfad) | Klon plus freie Zeile −89 bis −90 % (0,7 bis 1,2 s), aber Büro 31–33/36: **nicht integrierbar** mit 0.20.1 | E-077, E-078 | Kleiner Router (TR-002, Apache-2.0) mit 60 statt 1555 Tokens Anweisung: gleicher Gewinn ohne Klonzustand; Tor clean 30/30, human 57/57, dach 10/10, lab 160/160 |
+| 2 | Freie Routenzeile allein | Qualität gleich, Median −24 %, 54 % verworfen | E-077 | Verwerfungsgründe aus dem Profil auswerten; nur mit Stufe 1 kombinieren |
+| 3 | Fehlende Fälle S08/S09 (Handlung ohne Gegenstand oder nicht unterstützt) | 6 von 95 rot auf x86 und ARM | E-076 | Externe Fälle (MASSIVE de-DE, CC-BY-4.0) als unabhängige Prüfmenge und für die Trainingsdaten des kleinen Routers, nicht als Wortliste |
+| 4 | Dekodierrate der Python-Schnittstelle | gleich 28,7 tok/s auf drei CPUs (EPYC 9V74, 7763, Neoverse-V3) gegenüber 40–42 der CLI auf Zen 5: spricht für eine Softwaregrenze | E-075; Lauf `decode-gap.yml` | Ergebnis `decode-gap` auswerten: Streaming, Prompt­länge, Threads; erst dann Kernel oder Quantisierung |
+| 5 | Native Spekulation | Text gleich, aber nur Extraktion gewinnt (1,3–1,4); alte 59–85 tok/s nicht reproduziert | E-075 | Aus; höchstens aufgabenspezifisch (Extraktion, adaptiv) nach Qualitätslauf |
+| 6 | Hardware der DACH-Büros (iGPU, 6+ Threads, ARM, Altgeräte) | Nur GitHub-VMs gemessen (4 vCPU) | HARDWARE_COVERAGE_DACH.md | Cloud kann Speicherbandbreite und Threadzahl simulieren, keine Geräte; reale Messungen bleiben Eigentümeraufgabe |
+
+Schleife je Durchlauf: (1) Upstream lesen (Beobachtungsliste, Meldungen gegen eigene Befunde), (2) eine Hypothese mit Tor wählen, (3) in der Cloud messen (x86 und ARM, gleiche VM für A/B), (4) im Experimentbuch festhalten, (5) nur bei bestandenem Tor integrieren, sonst begründet verwerfen. Widerlegte Hypothesen (Klon mit anderer Aufwärmnachricht, Spekulation als Standard) werden ohne neue Evidenz nicht wiederholt.
