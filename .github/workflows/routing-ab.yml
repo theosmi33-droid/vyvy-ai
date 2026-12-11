@@ -20,9 +20,9 @@ on:
         options: ["ready", "thanks", "calendar", "none"]
         default: "ready"
       layout:
-        description: "Place of the earlier request in the static layout (a after the list, b before it, c after the request, e follow-ups in the qualified layout, f request marked as possibly without a concern)"
+        description: "Place of the earlier request in the static layout (a after the list, b before it, c after the request, e follow-ups in the qualified layout, f request marked as possibly without a concern, g only a fragment of up to three words)"
         type: choice
-        options: ["a", "b", "c", "e", "f"]
+        options: ["a", "b", "c", "e", "f", "g"]
         default: "a"
       runner:
         description: "Runner label: ubuntu-24.04 (x86-64) or ubuntu-24.04-arm (ARM64)"

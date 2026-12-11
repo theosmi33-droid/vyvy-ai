@@ -26,5 +26,5 @@ def test_the_tracer_records_messages_and_answer_and_passes_everything_else_throu
 
 
 def test_the_three_configurations_differ_only_in_the_two_layout_switches():
-    assert set(W.CONFIGS) == {"current", "static_a", "static_e", "static_f"}
+    assert set(W.CONFIGS) == {"current", "static_a", "static_e", "static_f", "static_g"}
     assert all(set(v) == {"VYVY_STATIC_SYSTEM", "VYVY_STATIC_LAYOUT"} for v in W.CONFIGS.values())

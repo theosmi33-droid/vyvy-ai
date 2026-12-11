@@ -45,3 +45,12 @@ def test_f_marks_the_request_as_possibly_without_a_concern_and_keeps_the_rest_of
     monkeypatch.setenv("VYVY_STATIC_LAYOUT", "a")
     a = compact_messages("Sag mal", LIST, EARLIER, True)
     assert f[0] == a[0] and f[1]["content"] == a[1]["content"].replace("Anfrage der Person: ", "Anfrage der Person (ohne erkennbares Anliegen: none): ")
+
+
+def test_g_adds_the_hint_only_to_a_short_fragment(monkeypatch):
+    monkeypatch.setenv("VYVY_STATIC_LAYOUT", "g")
+    short = compact_messages("Sag mal", LIST, "", True)[1]["content"]
+    long = compact_messages("Sag mal hab ich heute was vor äh", LIST, "", True)[1]["content"]
+    assert "ohne erkennbares Anliegen" in short and "ohne erkennbares Anliegen" not in long
+    monkeypatch.setenv("VYVY_STATIC_LAYOUT", "a")
+    assert long == compact_messages("Sag mal hab ich heute was vor äh", LIST, "", True)[1]["content"]  # a long request is exactly layout a

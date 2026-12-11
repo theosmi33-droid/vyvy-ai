@@ -22,6 +22,7 @@ CONFIGS = {
     "static_a": {"VYVY_STATIC_SYSTEM": "1", "VYVY_STATIC_LAYOUT": "a"},
     "static_e": {"VYVY_STATIC_SYSTEM": "1", "VYVY_STATIC_LAYOUT": "e"},
     "static_f": {"VYVY_STATIC_SYSTEM": "1", "VYVY_STATIC_LAYOUT": "f"},
+    "static_g": {"VYVY_STATIC_SYSTEM": "1", "VYVY_STATIC_LAYOUT": "g"},
 }
 
 
