@@ -694,7 +694,8 @@ class Assistant:
         with self._rec.span("route"):
             route, used = (route_override, 0) if route_override is not None else self._route(utterance, catalog)
         tool = route.get("tool", "none")
-        if route_override is None and tool not in ("task_from_note", "decline") and T.reminder_intent(utterance):  # "Erinnere mich am 14.12. an …" and "Aufgabe: Arztbrief schreiben" are tasks whatever tool the model chose (measured: a note with "schreiben" went to a mail draft)
+        label_over_decline = tool == "decline" and _fold(str(route.get("reason") or "")).startswith(("ohne", "vorlage", "nicht")) and T.explicit_task_label(utterance)  # "Aufgabe: Arztbrief schreiben": the written label wins over a decline for a missing mail template or an unsupported action; a decline for purpose (evaluation of persons, credit, foreign data) never yields
+        if route_override is None and ((tool not in ("task_from_note", "decline") and T.reminder_intent(utterance)) or label_over_decline):  # "Erinnere mich am 14.12. an …" and "Aufgabe: Arztbrief schreiben" are tasks whatever tool the model chose (measured: a note with "schreiben" went to a mail draft)
             route = {"tool": "task_from_note", "text": utterance}
             tool = "task_from_note"
         if route_override is None and tool in ("none", "tasks_overdue") and not route.get("reason") and (quick := T.fast_route(utterance, today)) and quick["tool"] == "calendar_day":  # "Was liegt heute bei mir an?": the words name exactly one day and an appointment question; the model named no tool or took it for overdue tasks (the same words as the fast route, here as a fallback behind the model)

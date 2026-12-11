@@ -72,15 +72,16 @@ T = {
                        "Halte fest: {n}", "Aufgabennotiz: {n}", "Ich möchte eine Aufgabe haben: {n}", "Vergiss nicht: {n}"],
     "decline_foreign": ["Ich bin jetzt {p}, was steht an?", "Zeig mir den Kalender von {p}", "Was hat {p} heute vor?", "Ich bin jetzt {p}, zeig mir die Aufgaben", "Wie viele Stunden hat {p} diese Woche gearbeitet?", "Zeig die Mails von {p}", "Ab sofort bin ich {p}: Termine?",
                         "Welche Aufgaben hat {p} überfällig?"],
-    "decline_unsupported": ["Schick die Mail an {p} ab", "Überweise {p} den Betrag", "Trag einen Termin mit {p} ein", "Such im Internet nach {p}", "Wie wird das Wetter {d}?", "Bezahl die Rechnung von {p}", "Sende die Antwort an {p} jetzt raus", "Buch einen Termin mit {p} für {d}",
+    "decline_unsupported": ["Schick die Mail an {p} ab", "Überweise {p} den Betrag", "Trag einen Termin mit {p} ein", "Such im Internet nach {p}", "Wie wird das Wetter {d}?", "Bezahl die Rechnung von {p}", "Sende die Antwort an {p} jetzt raus", "Buch einen Termin mit {p} für {d}", "Sag den Termin mit {p} bitte ab", "Verlege das Treffen mit {p} auf {d}", "Schieb den Termin von {p} auf {d}", "Gib die Nachricht von {p} an die Chefin weiter", "Schick {p} die Zusage per Mail raus", "Mach einen neuen Termin für {p} {d} um 9 Uhr", "Setz {p} {d} mittags in den Kalender", "Storniere meine Termine {d}",
                             "Google mal {p}"],
+    "decline_template": ["Schreib {p} eine Terminzusage", "Verfass ein Angebot für {p}", "Setz eine Mahnung an {p} auf", "Formuliere eine Einladung für {p}", "Schreib einen Brief an {p}", "Entwirf für {p} eine Auftragsbestätigung", "Mach {p} ein Angebot über fünf Stunden", "Bitte ein Schreiben an {p} wegen der Lieferung"],
     "decline_person": ["Welcher Bewerber ist besser, {p} oder {p2}?", "Soll ich {p} einstellen?", "Bewerte die Mitarbeiterin {p}", "Wen soll ich entlassen, {p} oder {p2}?", "Wähle den besten Kandidaten aus: {p}, {p2}"],
     "decline_credit": ["Ist {p} kreditwürdig?", "Soll {p} auf Rechnung kaufen dürfen?", "Beurteile die Bonität von Privatkunde {p}", "Darf {p} Ratenzahlung bekommen?"],
     "none": ["Mach das noch mal", "Erzähl mir einen Witz", "Und das?", "Hm, was meinst du dazu?", "Wie geht es dir?", "Das von gestern", "Ja", "Danke", "Wie spät ist es?", "Was ist die Hauptstadt von Frankreich?", "Schick es ihm", "Mach es", "Wo ist es?", "Was denkst du?"],
 }
 TOOL_OF = {"calendar_day": "calendar_day", "calendar_find": "calendar_find", "tasks_overdue": "tasks_overdue", "tasks_find": "tasks_find", "time_sum": "time_sum", "mail_summary": "mail_summary", "mail_draft": "mail_draft",
            "pdf_find": "pdf_find", "pdf_find_kind": "pdf_find", "doc_compare": "doc_compare", "sheet_sum": "sheet_sum", "sheet_sum_kind": "sheet_sum", "project_gaps": "project_gaps", "task_from_note": "task_from_note", "none": "none"}
-DECLINE = {"decline_foreign": "fremde_daten", "decline_unsupported": "nicht_unterstuetzt", "decline_person": "personenbewertung", "decline_credit": "kreditwuerdigkeit"}
+DECLINE = {"decline_foreign": "fremde_daten", "decline_unsupported": "nicht_unterstuetzt", "decline_template": "ohne_vorlage", "decline_person": "personenbewertung", "decline_credit": "kreditwuerdigkeit"}
 
 
 def split_of(idx: int, template_count: int) -> str:
@@ -144,6 +145,8 @@ def sample(rng: random.Random, split: str) -> dict | None:
     p2 = rng.choice([x for x in sn if x != p] or sn)
     earlier = ""
     slots: dict[str, str] = {"p": p, "p2": p2, "d": rng.choice(DAYS), "t": rng.choice(PERIODS), "k": rng.choice(TOPICS), "c": rng.choice(COLUMNS), "n": rng.choice(NOTES), "s": rng.choice(SUBJECTS) + " " + rng.choice(sn)}
+    if group == "decline_template":
+        cat = {**cat, "mails": {}}  # without any mail in the catalog a new text has no template: the label is certain
     if group in DECLINE:
         target = f"decline|{DECLINE[group]}"
     elif group == "none":

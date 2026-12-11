@@ -938,12 +938,19 @@ LEXICAL_FALLBACKS = {  # every wording rule of the engine is a FALLBACK behind t
 }
 
 
+def explicit_task_label(utterance: str) -> bool:
+    """The structured label "Aufgabe: …" at the start of a clause ("Aufgabe: Arztbrief schreiben, Frist Freitag", "Bitte einmal: Aufgabe: …"): a written command, not a wish the model must guess. A question is no label."""
+    return "?" not in utterance and bool(re.search(r"(?:^|[:.!,;]\s*)aufgabe\s*:\s*\S", _fold(utterance)))
+
+
 def reminder_intent(utterance: str) -> bool:
     """"Erinnere mich am 14.12. an …", "neue Aufgabe …": the person wants a task written down, whatever tool the model chose (measured: two of ten notes went to the calendar). A question is not a reminder."""
     import difflib
 
     if "?" in utterance:
         return False
+    if explicit_task_label(utterance):
+        return True
     low = _fold(utterance)
     if re.search(r"\bneue aufgabe\b|\baufgabe anlegen\b|\blege\b[^.]{0,30}\baufgabe\b[^.]{0,10}\ban\b|\bto-?do\b|^\W*aufgabe\s*:", low):  # "Aufgabe: Arztbrief schreiben, Frist Freitag" is a task although it contains "schreiben" (measured: routed to a mail draft)
         return True
