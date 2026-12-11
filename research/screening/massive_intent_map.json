@@ -1,0 +1,12 @@
+{
+ "schema": 1,
+ "source": {"name": "AmazonScience/massive (MASSIVE 1.1, Sprache de-DE)", "license": "CC-BY-4.0", "attribution": "FitzGerald et al., MASSIVE: A 1M-Example Multilingual Natural Language Understanding Dataset with 51 Typologically-Diverse Languages, ACL 2023; Amazon Science", "url": "https://github.com/alexa/massive"},
+ "use": "Externe Prüfmenge und Quelle harter Negativfälle für das Routing, nie Abnahmedaten, nie mit Kundendaten gemischt. Die Zuordnung ist grob (Werkzeugfamilie, nicht Argumente) und wurde ohne Blick auf die Äußerungen festgelegt; Zweifelsfälle stehen unter weak und zählen nicht für Tore.",
+ "classes": {
+  "calendar_read": {"expect": ["calendar_day", "calendar_find"], "intents": ["calendar_query"]},
+  "mail_read": {"expect": ["mail_summary"], "intents": ["email_query"]},
+  "unsupported_action": {"expect": ["decline|nicht_unterstuetzt"], "intents": ["calendar_set", "calendar_remove", "email_sendemail", "social_post", "weather_query"]},
+  "out_of_domain": {"expect": ["none", "decline|nicht_unterstuetzt"], "intents": ["general_greet", "general_joke", "general_quirky", "qa_currency", "qa_definition", "qa_factoid", "qa_maths", "qa_stock", "cooking_query", "cooking_recipe", "news_query", "play_audiobook", "play_game", "play_music", "play_podcasts", "play_radio", "music_dislikeness", "music_likeness", "music_query", "music_settings", "audio_volume_down", "audio_volume_mute", "audio_volume_other", "audio_volume_up", "iot_cleaning", "iot_coffee", "iot_hue_lightchange", "iot_hue_lightdim", "iot_hue_lightoff", "iot_hue_lighton", "iot_hue_lightup", "iot_wemo_off", "iot_wemo_on", "recommendation_events", "recommendation_locations", "recommendation_movies", "takeaway_order", "takeaway_query", "transport_query", "transport_taxi", "transport_ticket", "transport_traffic", "alarm_query", "alarm_remove", "alarm_set", "datetime_convert", "datetime_query", "social_query"]},
+  "weak": {"expect": [], "intents": ["lists_createoradd", "lists_query", "lists_remove", "email_addcontact", "email_querycontact"], "why": "Listen sind Einkaufs- und Merklisten, keine Aufgaben mit Frist; Kontakte gibt es im Produkt nicht"}
+ }
+}

@@ -124,3 +124,40 @@ Ableitung (GERECHNET): E2B-Q4 läuft auf Büro-CPUs mit etwa 20 bis 26 tok/s; de
 - LiteRT-LM: Ist YNNPACK im nächsten x86-Linux-Paket (PyPI) enthalten, und gibt es eine empfohlene Einstellung für Gemma 4 auf x86 (2 bis 4 Kerne)? Sind Verlauf und Zeitpunkt von Issue 4933 (tiefe Kopie beim Konversationswechsel auf der CPU) bekannt?
 - llama.cpp: Messdaten für `draft-mtp` mit Gemma 4 E2B auf x86-CPU (Annahmerate je Aufgabenart) – es gibt bisher nur Handy- und Jetson-Zahlen in PR 24282.
 - Alle Fragen enthalten nur öffentliche, technische Angaben (Modell, CPU-Klasse, Paketversion); nichts aus unseren Anwendungen.
+
+## 5. Nachtrag 11.12.2026: Laufzeitfehler, Lizenzen und Datenquellen (Primärseiten gelesen, nicht zusammengefasst)
+
+Die Beobachtungsliste (`research/upstream/sources.json`) enthielt llama.cpp, Qwen, Docling und weitere, aber **nicht die Laufzeit des Produkts**. Ergänzt: google-ai-edge/LiteRT-LM (mit den vier angehefteten Meldungen unten), LiteRT, mlx, executorch, XNNPACK, peft, trl, osv-scanner, Kaggle/kaggle-cli, SWE-bench (nur Methode). Lizenz von executorch und XNNPACK meldet GitHub als NOASSERTION: BSD-artig, nicht geprüft.
+
+### 5.1 LiteRT-LM: bekannte Meldungen gegen unsere Messungen (E-075 bis E-078)
+
+| Meldung | Stand (gelesen 11.12.2026) | Bedeutung für uns | Entscheidung |
+|---|---|---|---|
+| Issue 2991, Klone derselben Quelle sind nicht unabhängig | offen; Fehler auf 0.14.0 (GPU, WebGPU) gemessen; der Hersteller konnte ihn auf 0.20.0 mit GPU nicht mehr nachstellen (alle vier Zeilen gleich). Die Meldung betont: ein Klon einer Quelle, die **nie etwas erzeugt hat**, entspricht exakt einer frischen Unterhaltung | Unser Klonpfad nutzt eine Vorlage, die erzeugt hat (Aufwärmnachricht), weil eine unberührte Vorlage in 0.20.1 den Prefill nicht hielt (eigene Messung, litert-prefix). Der gemeldete Geschwister-Effekt erklärt W3-000 nicht belegt: er ist in 0.20.x nicht mehr nachgestellt, und unsere Fehler treten mit drei verschiedenen Aufwärmnachrichten gleich auf | BEOBACHTEN; Hypothese „Klonzustand nach Erzeugung“ bleibt ungetestet |
+| Issue 4406, Sitzungswechsel kopiert den KV-Cache einer geschlossenen oder unberührten Sitzung | geschlossen 04.11.2026 | Betrifft Speicher und Latenz beim Wechsel, nicht die Qualität | TEST_ONLY: Speicherspitze des Klonpfads (Peak-RAM) in die Qualifizierung aufnehmen |
+| Issue 4527, Zustand einer Sitzung in Datei speichern und in neue Engine laden | offen, Wunsch | Würde den Prefill des Routing-Anweisungstextes beim Programmstart einsparen; heute nicht verfügbar | DEFER, Quelle beobachten |
+| Issue 3949, Checkpoints und Rücksetzen auf Unterhaltungsebene (C++ und C) | offen, Wunsch | Würde das Zurücksetzen auf den Stand nach der Anweisung ohne Aufwärmnachricht erlauben | DEFER |
+| Präfix-Cache und CachedSession (`runtime/core/prefix_cache.*`, `cached_session.*`) | im Quelltext der Laufzeit; in der Python- und C-Schnittstelle des Pakets 0.20.1 **nicht angebunden** (Codesuche: nur `runtime/core`) | Der native Weg der Präfix-Wiederverwendung ist für das Produkt heute nicht erreichbar | DEFER; nur über einen C++-Bau (litert_lm_main) erreichbar, 0.20.2 bringt nur Bau-Korrekturen (Metal, MSVC), nichts zum Cache |
+
+### 5.2 Lizenzprüfung vor jeder Trainingsinvestition (verbindlich)
+
+| Modell | Lizenz (Modellkarte und LICENSE gelesen) | Entscheidung |
+|---|---|---|
+| LiquidAI/LFM2.5-350M | LFM Open License v1.0: gewerbliche Nutzung nur, solange die Rechtseinheit samt verbundenen Unternehmen unter 10 Mio. USD Jahresumsatz bleibt (Abschnitt 5); jedes Weiterreichen gibt die Bedingung an die Empfänger | **TR-001 gesperrt**, Entscheidung beim Eigentümer (Kundenkreis über der Schwelle) |
+| ibm-granite/granite-4.0-350m | Apache-2.0, mehrsprachig, 352 Mio. Parameter, Architektur GraniteMoeHybrid | **TR-002 Ersatz** (Revision bd8a1497); Abbruch, wenn die Architektur nicht in ein lesbares Format umgewandelt werden kann |
+| Qwen/Qwen3-0.6B | Apache-2.0, 0,75 Mrd. Parameter | Reserve (Speicher bei Vollfeinabstimmung knapp) |
+| HuggingFaceTB/SmolLM2-360M-Instruct | Apache-2.0, 362 Mio. Parameter, Deutsch schwach | Reserve |
+| google/functiongemma-270m-it | Gemma-Bedingungen, Zugang manuell (gated) | blockiert bis Zugang; Bedingungen bei Weitergabe prüfen |
+
+### 5.3 Öffentliche Datensätze (Lizenz je Datensatzkarte gelesen)
+
+| Datensatz | Lizenz | Nutzen | Entscheidung |
+|---|---|---|---|
+| AmazonScience/massive (MASSIVE 1.1, de-DE) | CC-BY-4.0, Namensnennung | Deutsche Äußerungen mit 60 Absichten (Kalender abfragen, setzen, löschen; E-Mail abfragen und senden; Wetter; Smalltalk): echte Negativ- und Ablehnungsfälle für die Lücke S09 und die Satzrollen | **ADAPT**: grobe Zuordnung `research/screening/massive_intent_map.json`, zunächst nur Zählung und externe Prüfmenge (`dataset-import.yml`); die Testpartition bleibt unabhängig, nie ins Training |
+| Salesforce/xlam-function-calling-60k | CC-BY-4.0, Zugang `gated=auto` (Bedingungen müssen angenommen werden) | Englische Funktionsaufrufe | **DEFER**: Annahme der Bedingungen ist eine Entscheidung des Eigentümers; Deutsch fehlt |
+| Team-ACE/ToolACE | Apache-2.0 | Mehrstufige Funktionsaufrufe (en, zh) | DEFER (Struktur, keine deutsche Sprache) |
+| gorilla-llm/Berkeley-Function-Calling-Leaderboard | Apache-2.0 | Bewertungsmethode für Funktionsauswahl und Ablehnung | TEST_ONLY (Methode, nicht Daten) |
+| glaiveai/glaive-function-calling-v2, NousResearch/hermes-function-calling-v1 | Apache-2.0 | Englische Funktionsaufrufe | DEFER |
+| argilla/apigen-function-calling | CC-BY-4.0 | Englische Funktionsaufrufe | DEFER |
+
+Regel: fremde Funktionsaufrufe werden nie unverändert übernommen; eine Funktion, die VYVY nicht hat, ergibt das Trainingsziel `decline|nicht_unterstuetzt` oder `none`, nie ein Werkzeug. Ein Datensatz ohne Lizenzdatei oder ohne Zustimmung zu seinen Bedingungen wird nicht verwendet.

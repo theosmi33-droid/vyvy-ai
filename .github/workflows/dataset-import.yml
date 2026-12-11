@@ -1,0 +1,52 @@
+name: External data set import – MASSIVE (German), coarse class map, counts only
+
+# External Intelligence, data side: the public MASSIVE data set (Amazon Science, CC-BY-4.0) holds German utterances with intent labels for calendar, mail, lists, weather, small talk. The fixed table
+# research/screening/massive_intent_map.json maps the intents to coarse VYVY classes (tool family, unsupported action, outside the product); tools/router_train/massive_import.py counts them per partition.
+# Nothing is trained, nothing is committed, nothing enters the product. The tar (about 40 MB, one fixed URL) is read as data: only the member de-DE.jsonl is read, in memory, never extracted to a path of
+# its own choosing. The SHA-256 of the tar is recorded in the report so that the next run can pin it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  massive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Download the tar (one URL, size limit) and read the German member
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/massive
+          curl -fsSL --max-filesize 60000000 -o /tmp/massive/massive.tar.gz https://amazon-massive-nlu-dataset.s3.amazonaws.com/amazon-massive-dataset-1.1.tar.gz
+          { echo "tar bytes: $(stat -c %s /tmp/massive/massive.tar.gz)"; echo "tar sha256: $(sha256sum /tmp/massive/massive.tar.gz | cut -d' ' -f1)"; } | tee /tmp/massive/tar.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          python - <<'EOF'
+          import tarfile
+          with tarfile.open("/tmp/massive/massive.tar.gz") as t:
+              names = [m.name for m in t.getmembers() if m.isfile()]
+              want = [n for n in names if n.endswith("de-DE.jsonl")]
+              assert len(want) == 1, want
+              data = t.extractfile(want[0]).read()
+          open("/tmp/massive/de-DE.jsonl", "wb").write(data)
+          print("member:", want[0], "bytes:", len(data))
+          EOF
+      - name: Map and count
+        run: |
+          set -euo pipefail
+          python tools/router_train/massive_import.py --jsonl /tmp/massive/de-DE.jsonl --out-dir /tmp/massive/out | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: massive-de
+          path: |
+            /tmp/massive/tar.txt
+            /tmp/massive/out/massive_report.json
+          retention-days: 30
+          if-no-files-found: ignore

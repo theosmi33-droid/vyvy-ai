@@ -1032,6 +1032,192 @@
    "pinned": [],
    "tracker": "Heptapod (foss.heptapod.net/openpyxl/openpyxl), nicht über die GitHub-API",
    "note": "Python-Paket openpyxl; Sicherheitsmeldungen über OSV (PyPI)"
+  },
+  {
+   "repo": "google-ai-edge/LiteRT-LM",
+   "license": "Apache-2.0",
+   "area": "inference",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "clone",
+    "cache",
+    "prefix",
+    "session",
+    "speculative",
+    "cpu",
+    "windows",
+    "memory",
+    "constraint",
+    "kv",
+    "checkpoint"
+   ],
+   "pinned": [
+    [
+     "issues",
+     2991
+    ],
+    [
+     "issues",
+     4406
+    ],
+    [
+     "issues",
+     4527
+    ],
+    [
+     "issues",
+     3949
+    ]
+   ],
+   "purpose": "Die Laufzeit des Produkts: Klonzustand, Präfix-Cache, Sitzungen, Spekulation (Befunde E-075 bis E-078 gegen bekannte Fehler abgleichen)"
+  },
+  {
+   "repo": "google-ai-edge/LiteRT",
+   "license": "Apache-2.0",
+   "area": "inference",
+   "watch": [
+    "issues",
+    "releases"
+   ],
+   "focus": [
+    "cpu",
+    "xnnpack",
+    "quantization",
+    "int4",
+    "arm",
+    "avx"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "ml-explore/mlx",
+   "license": "MIT",
+   "area": "inference",
+   "watch": [
+    "issues",
+    "releases"
+   ],
+   "focus": [
+    "quantization",
+    "memory",
+    "metal",
+    "cpu"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "pytorch/executorch",
+   "license": "BSD-artig (GitHub meldet NOASSERTION, nicht geprüft)",
+   "area": "inference",
+   "watch": [
+    "issues",
+    "releases"
+   ],
+   "focus": [
+    "cpu",
+    "xnnpack",
+    "quantization",
+    "memory"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "google/XNNPACK",
+   "license": "BSD-artig (GitHub meldet NOASSERTION, nicht geprüft)",
+   "area": "inference",
+   "watch": [
+    "issues",
+    "releases"
+   ],
+   "focus": [
+    "avx",
+    "vnni",
+    "int4",
+    "arm",
+    "kernel"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "huggingface/peft",
+   "license": "Apache-2.0",
+   "area": "models",
+   "watch": [
+    "issues",
+    "releases"
+   ],
+   "focus": [
+    "lora",
+    "merge",
+    "quantization",
+    "target modules"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "huggingface/trl",
+   "license": "Apache-2.0",
+   "area": "models",
+   "watch": [
+    "issues",
+    "releases"
+   ],
+   "focus": [
+    "sft",
+    "distillation",
+    "tool",
+    "chat template"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "google/osv-scanner",
+   "license": "Apache-2.0",
+   "area": "security",
+   "watch": [
+    "releases"
+   ],
+   "focus": [
+    "sbom",
+    "advisory",
+    "python"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "Kaggle/kaggle-cli",
+   "license": "Apache-2.0",
+   "area": "training",
+   "watch": [
+    "issues",
+    "releases"
+   ],
+   "focus": [
+    "kernel",
+    "quota",
+    "accelerator",
+    "token"
+   ],
+   "pinned": []
+  },
+  {
+   "repo": "SWE-bench/SWE-bench",
+   "license": "MIT",
+   "area": "benchmarks",
+   "watch": [
+    "releases"
+   ],
+   "focus": [
+    "issue",
+    "fix",
+    "regression test"
+   ],
+   "pinned": [],
+   "purpose": "Methode: reale Fehlerberichte samt Korrektur als Prüfaufgabe; nichts übernehmen"
   }
  ],
  "extra_files": [
