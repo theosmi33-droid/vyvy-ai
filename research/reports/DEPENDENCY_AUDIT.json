@@ -139,7 +139,7 @@
   {
    "kind": "pypi",
    "name": "cryptography",
-   "version": "48.0.1",
+   "version": "51.0.1",
    "where": [
     "requirements.txt",
     ".github/workflows/tests-platform.yml",
@@ -147,15 +147,20 @@
     ".github/workflows/tests.yml"
    ],
    "scope": "product",
-   "status": "findings",
-   "advisories": [
-    "GHSA-g6cj-pr64-35w5",
-    "GHSA-jwv3-5hgf-82ww",
-    "GHSA-m2h6-j472-rp4c",
-    "PYSEC-2026-3552",
-    "PYSEC-2026-3553",
-    "PYSEC-2026-3554"
+   "status": "none_known",
+   "advisories": [],
+   "kb_classes": []
+  },
+  {
+   "kind": "pypi",
+   "name": "datasets",
+   "version": "5.2.0",
+   "where": [
+    ".github/workflows/granite-preflight.yml"
    ],
+   "scope": "ci",
+   "status": "none_known",
+   "advisories": [],
    "kb_classes": []
   },
   {
@@ -454,7 +459,8 @@
    "where": [
     ".github/workflows/tests-platform.yml",
     ".github/workflows/tests-platform.yml",
-    ".github/workflows/tests.yml"
+    ".github/workflows/tests.yml",
+    ".github/workflows/windows-server.yml"
    ],
    "scope": "ci",
    "status": "findings",
@@ -643,14 +649,38 @@
     "PYSEC-2026-4174"
    ],
    "kb_classes": []
+  },
+  {
+   "kind": "pypi",
+   "name": "transformers",
+   "version": "5.27.0",
+   "where": [
+    ".github/workflows/granite-preflight.yml"
+   ],
+   "scope": "ci",
+   "status": "none_known",
+   "advisories": [],
+   "kb_classes": []
+  },
+  {
+   "kind": "pypi",
+   "name": "trl",
+   "version": "1.20.0",
+   "where": [
+    ".github/workflows/granite-preflight.yml"
+   ],
+   "scope": "ci",
+   "status": "none_known",
+   "advisories": [],
+   "kb_classes": []
   }
  ],
  "summary": {
-  "items": 23,
+  "items": 26,
   "unpinned": 1,
-  "with_findings": 8,
-  "advisories": 184,
+  "with_findings": 7,
+  "advisories": 178,
   "product_items": 7,
-  "product_with_findings": 1
+  "product_with_findings": 0
  }
 }
