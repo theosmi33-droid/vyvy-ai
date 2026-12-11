@@ -36,6 +36,14 @@ def build_datasets(train_n: int, val_n: int, seed: int, external: str | None = N
     return out["train"], out["val"], hashes
 
 
+def optimizer_class_of(opt) -> str | None:
+    """Class name of the optimizer that ran. Accelerate wraps it (`AcceleratedOptimizer`, measured in the cloud preflight 48820139019: the wrapper's name says nothing), so the wrapped one is named."""
+    if opt is None:
+        return None
+    inner = getattr(opt, "optimizer", None)
+    return type(inner if inner is not None else opt).__name__
+
+
 def warmup_kwargs(config_fields: set[str], ratio: float = 0.05) -> dict:
     """The warm-up of the learning rate as a RATIO of the steps. Older Transformers versions call it `warmup_ratio`; Transformers 5 (TRL 1.x) removed it and takes a float below 1 in `warmup_steps` as the ratio
     (found by the cloud preflight 48789648086: `SFTConfig.__init__() got an unexpected keyword argument 'warmup_ratio'`)."""
@@ -77,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
     trainer = SFTTrainer(model=model, args=cfg, train_dataset=Dataset.from_list(train), eval_dataset=Dataset.from_list(val), processing_class=tok)
     trainer.train()
     final = {k: v for k, v in trainer.evaluate().items() if k.startswith("eval_")}
-    optimizer_class = type(trainer.optimizer).__name__ if getattr(trainer, "optimizer", None) is not None else None  # the optimizer that REALLY ran, not the name that was asked for
+    optimizer_class = optimizer_class_of(getattr(trainer, "optimizer", None))  # the optimizer that REALLY ran, not the name that was asked for
     trainer.model.save_pretrained(a.out / "router", safe_serialization=True)
     tok.save_pretrained(a.out / "router")
     log = [e for e in trainer.state.log_history if "loss" in e or "eval_loss" in e]
