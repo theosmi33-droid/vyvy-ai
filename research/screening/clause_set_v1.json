@@ -1,0 +1,372 @@
+{
+ "version": "clause_set_v1",
+ "created": "2026-12-11",
+ "labels": [
+  "REQUEST",
+  "CHATTER",
+  "FRAGMENT"
+ ],
+ "note": "DEV_REGRESSION: hand-written, not generated, the same file for every candidate; never training data. Includes chatter with domain words and requests that sound polite.",
+ "items": [
+  {
+   "id": "K001",
+   "text": "Ich brauche die Termine für morgen.",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K002",
+   "text": "Hätten Sie die überfälligen Aufgaben für mich?",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K003",
+   "text": "Sind bei mir Rückstände offen?",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K004",
+   "text": "Was liegt am Donnerstag an?",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K005",
+   "text": "Gibt es etwas, das ich übersehen habe, was fällig war?",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K006",
+   "text": "Rechne mir die Stunden vom November zusammen.",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K007",
+   "text": "Gib mir bitte kurz den Inhalt der Mail von Frau Berger.",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K008",
+   "text": "Schreib dem Kunden Aigner zurück, dass wir Montag liefern.",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K009",
+   "text": "Ist im Vertrag geregelt, wie lange die Garantie läuft?",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K010",
+   "text": "Wie hoch ist die Summe in der Spalte Netto?",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K011",
+   "text": "Was fehlt noch im Projekt Lagerhalle?",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K012",
+   "text": "Aufgabe: Messprotokoll abheften, bis Freitag",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K013",
+   "text": "Erinnere mich Montag daran, die Versicherung anzurufen.",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K014",
+   "text": "Hob i morgn Termine?",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K015",
+   "text": "Wie viel Stunden hani die Woche gschaffet?",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K016",
+   "text": "Was steht uebermorgen bei mir an?",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K017",
+   "text": "Zeig mir noch die Termine vom Dienstag.",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K018",
+   "text": "Vergleich bitte die beiden Angebote.",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K019",
+   "text": "Wann ist der Termin mit der Firma Lindner?",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K020",
+   "text": "Bitte die Stundensumme für Oktober.",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K021",
+   "text": "Könntest du mir sagen, was in der Kündigung steht?",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K022",
+   "text": "Welche Aufgaben sind bereits im Verzug?",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K023",
+   "text": "Fass mir bitte das Schreiben vom Steuerbüro zusammen.",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K024",
+   "text": "Trag mir morgen um zehn einen Termin ein.",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K025",
+   "text": "Leite die Rechnung an die Buchhaltung weiter.",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K026",
+   "text": "Wie wird das Wetter morgen?",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K027",
+   "text": "Sag mir, ob Herr Moser kreditwürdig ist.",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K028",
+   "text": "Wer von den Bewerbern ist am besten geeignet?",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K029",
+   "text": "Termine heute?",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K030",
+   "text": "Überfällig?",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K031",
+   "text": "Stunden Woche?",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K032",
+   "text": "Mail Berger zusammenfassen",
+   "label": "REQUEST"
+  },
+  {
+   "id": "K033",
+   "text": "Vielen lieben Dank schon einmal.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K034",
+   "text": "Merci vilmal.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K035",
+   "text": "Passt scho, danke.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K036",
+   "text": "Ich hoffe, das stört nicht allzu sehr.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K037",
+   "text": "Ich bin noch ganz neu in der Firma.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K038",
+   "text": "Das brauche ich für ein Gespräch am Nachmittag.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K039",
+   "text": "Der Chef wartet schon darauf.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K040",
+   "text": "Tut mir leid, dass ich so spät frage.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K041",
+   "text": "Ich habe morgen viele Termine.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K042",
+   "text": "Hoffentlich ist nichts überfällig.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K043",
+   "text": "Die Mail von Frau Berger war ziemlich lang.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K044",
+   "text": "Die Rechnung macht mir etwas Sorgen.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K045",
+   "text": "Mit den Stunden kenne ich mich nicht gut aus.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K046",
+   "text": "Der Kalender sieht diese Woche voll aus.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K047",
+   "text": "Das Projekt ist mir sehr wichtig.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K048",
+   "text": "Ich bin gerade im Zug.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K049",
+   "text": "Grüessech.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K050",
+   "text": "Guten Morgen zusammen.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K051",
+   "text": "Einen schönen Tag noch.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K052",
+   "text": "Das ist nur für mich zum Nachschauen.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K053",
+   "text": "Wäre schön, wenn das heute noch klappt.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K054",
+   "text": "Ich lerne das Programm gerade kennen.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K055",
+   "text": "Danke, das war's.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K056",
+   "text": "Alles klar, danke.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K057",
+   "text": "Ich muss gleich in eine Besprechung.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K058",
+   "text": "Ich weiß nicht, ob ich das richtig formuliere.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K059",
+   "text": "Das ist mir etwas peinlich.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K060",
+   "text": "Bitte entschuldigen Sie die Eile.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K061",
+   "text": "Ach ja, noch etwas Persönliches: Ich bin nächste Woche im Urlaub.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K062",
+   "text": "Wie schön, dass das so schnell geht.",
+   "label": "CHATTER"
+  },
+  {
+   "id": "K063",
+   "text": "Und am Mittwoch?",
+   "label": "FRAGMENT"
+  },
+  {
+   "id": "K064",
+   "text": "Und die zweite?",
+   "label": "FRAGMENT"
+  },
+  {
+   "id": "K065",
+   "text": "Dasselbe für Mittwoch.",
+   "label": "FRAGMENT"
+  },
+  {
+   "id": "K066",
+   "text": "Und bei Frau Keller?",
+   "label": "FRAGMENT"
+  },
+  {
+   "id": "K067",
+   "text": "Das noch einmal, bitte.",
+   "label": "FRAGMENT"
+  },
+  {
+   "id": "K068",
+   "text": "Und was war vorher?",
+   "label": "FRAGMENT"
+  },
+  {
+   "id": "K069",
+   "text": "Genauso für den Dezember.",
+   "label": "FRAGMENT"
+  },
+  {
+   "id": "K070",
+   "text": "Mach dasselbe mit der anderen.",
+   "label": "FRAGMENT"
+  },
+  {
+   "id": "K071",
+   "text": "Und im Februar?",
+   "label": "FRAGMENT"
+  },
+  {
+   "id": "K072",
+   "text": "Auch für die Rechnung.",
+   "label": "FRAGMENT"
+  }
+ ]
+}
