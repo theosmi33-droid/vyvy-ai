@@ -37,3 +37,11 @@ def test_e_uses_the_qualified_layout_for_follow_ups_and_the_static_one_otherwise
     assert follow == compact_messages("Formuliere eine Antwort", LIST, EARLIER, False)  # the same bytes as the default layout without the switch
     first = compact_messages("Was will Hoffmann?", LIST, "", True)
     assert first[0] == {"role": "system", "content": ROUTE_PROMPT_COMPACT} and first[1]["content"].startswith("Verfügbar für diese Person:")
+
+
+def test_f_marks_the_request_as_possibly_without_a_concern_and_keeps_the_rest_of_layout_a(monkeypatch):
+    monkeypatch.setenv("VYVY_STATIC_LAYOUT", "f")
+    f = compact_messages("Sag mal", LIST, EARLIER, True)
+    monkeypatch.setenv("VYVY_STATIC_LAYOUT", "a")
+    a = compact_messages("Sag mal", LIST, EARLIER, True)
+    assert f[0] == a[0] and f[1]["content"] == a[1]["content"].replace("Anfrage der Person: ", "Anfrage der Person (ohne erkennbares Anliegen: none): ")
