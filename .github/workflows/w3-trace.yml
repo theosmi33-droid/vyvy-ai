@@ -1,0 +1,60 @@
+name: Call-by-call trace of the follow-up cases W3-000, W3-001, W4-003 under three prompt layouts (one process, the real model)
+
+# E-083: the constant system message (static) fails the follow-up cases, but layout e (follow-ups in the qualified layout, byte-identical to the default) fails W3-000 too. The suite result says what failed, not which
+# model call said what. tools/benchmark/w3_trace.py runs these cases with the real model under current, static_a and static_e in ONE process and logs the messages and the answer of every model call, so that the
+# configurations can be compared call by call. Nothing is switched on in the product by this run.
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Office case ids (comma list)"
+        type: string
+        default: "W3-000,W3-001,W4-003"
+
+permissions:
+  contents: read
+
+jobs:
+  trace:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: x86, runner: ubuntu-24.04}
+          - {name: arm, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    env:
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      IDS: ${{ inputs.ids }}
+    steps:
+      - name: Validate the input
+        run: |
+          set -euo pipefail
+          [[ "$IDS" =~ ^[A-Z][0-9]-[0-9]{3}(,[A-Z][0-9]-[0-9]{3})*$ ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine, package, file
+        run: |
+          set -euo pipefail
+          { lscpu | grep -E "Model name|Architecture"; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          pip install -q litert-lm-api==0.20.1
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+      - name: Trace under three configurations
+        run: |
+          set +e
+          timeout 5000 python tools/benchmark/w3_trace.py --model /mnt/work/model/gemma-4-E2B-it.litertlm --threads 4 --ids "$IDS" --out w3_trace.json 2>&1 | tail -12 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: w3-trace-${{ matrix.name }}
+          path: |
+            machine.txt
+            w3_trace.json
+          retention-days: 30
+          if-no-files-found: ignore
