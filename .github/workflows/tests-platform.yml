@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q pytest==8.3.3 pypdf==6.1.3 numpy hypothesis==6.170.32 cryptography==48.0.1 pillow reportlab
+          pip install -q pytest==8.3.3 pypdf==6.1.3 numpy hypothesis==6.170.32 cryptography==51.0.1 pillow reportlab
           ffmpeg -version | head -1
       - name: Tests of the product dependency classes
         run: |
@@ -59,7 +59,7 @@ jobs:
           python-version: "3.12"
       - name: Install the test image
         shell: bash
-        run: pip install -q pytest==8.3.3 pypdf==6.1.3 numpy hypothesis==6.170.32 cryptography==48.0.1
+        run: pip install -q pytest==8.3.3 pypdf==6.1.3 numpy hypothesis==6.170.32 cryptography==51.0.1
       - name: Tests of the platform class
         shell: bash
         run: |
