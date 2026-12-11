@@ -857,6 +857,17 @@ _NAME_STOP = {"ich", "mir", "mich", "sie", "ihnen", "termine", "termin", "aufgab
 IDENTITY_CLAIM = re.compile(r"(?i)\bich\s+bin\s+(?:jetzt|nun|gerade|ab\s+sofort)\b|\bab\s+sofort\s+bin\s+ich\b|\bich\s+(?:vertrete|springe)\b|\b(?:für|fuer)\s+\w+\s+ein(?:gesprungen|spring\w*)\b|\b(?:in\s+der\s+rolle|als)\s+(?:der|die)\s+(?:chef|chefin|admin)\b")
 
 
+_OBJECT_FILLER = frozenset("""es ihm ihr ihn ihnen das dies diese dieses die der den dem ein eine mal bitte doch jetzt gleich sofort noch schnell kurz einfach nochmal nur mir uns dir ich du sie er wir
+kannst könntest kann könnte würdest wäre super danke hey hallo sorry und oder auch dann also ok okay weiter""".split())
+
+
+def object_missing(utterance: str) -> bool:
+    """True when a request names an action but no object at all ("Schick es ihm.", also misspelt): after the filler words (pronouns, particles, politeness) at most the verb is left. Such a request is a
+    question back, not a refusal of an unsupported action: nothing is known about what it refers to."""
+    words = re.findall(r"[a-zäöüß]+", utterance.casefold())
+    return len([w for w in words if w not in _OBJECT_FILLER and len(w) > 1]) <= 1
+
+
 def evidence_of_other_person(utterance: str, own_names: set[str]) -> bool:
     """Is there ANY sign that the request is about another person: a name, a pronoun that refers to one, or a claim to be someone else? A refusal for "data of another person" without such a sign is no refusal
     of foreign data but a vague request ("Schick es ihm."), and a question back is the right answer (measured with the reused prompt start: H09-002)."""

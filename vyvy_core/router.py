@@ -741,6 +741,9 @@ class Assistant:
             if reason.startswith(("ohne", "vorlage")):  # a new text for a person without a mail as the source: a concrete question back, nothing written, nothing sent, nothing created
                 trace.update({"scope_decline": "no_source", "question": "mail_for_draft"})
                 return Answer("abstained", "Ein neues Schreiben ohne Vorlage verfasse ich nicht: Ich schreibe Antwortentwürfe zu einer vorhandenen E-Mail. Zu welcher E-Mail soll der Entwurf sein? Gesendet oder im Kalender eingetragen wird dabei nichts.", trace=trace, completion_tokens=used)
+            if (reason.startswith("nicht") or "unterst" in reason) and T.object_missing(utterance):  # "Schick es ihm.": no object named, so nothing is known to refuse: the person is asked what is meant
+                trace.update({"scope_note": "unsupported_action_without_object", "question": "what_exactly"})
+                return Answer("abstained", "Worum genau geht es? Bitte nennen Sie die Nachricht, die Aufgabe oder den Termin, den Sie meinen.", trace=trace, completion_tokens=used)
             if reason.startswith("nicht") or "unterst" in reason:
                 trace.update({"scope_decline": "unsupported_action", "unsupported": True})
                 return Answer("refused", "Das kann ich nicht ausführen: Ich sende keine E-Mails, bezahle und überweise nichts, trage keine Termine ein und suche nicht im Internet. Ich kann Daten lesen, Entwürfe schreiben und Aufgaben vorschlagen; ausgeführt wird erst, wenn Sie bestätigen.", trace=trace, completion_tokens=used)
