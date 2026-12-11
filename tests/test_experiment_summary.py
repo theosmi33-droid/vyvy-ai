@@ -36,8 +36,8 @@ def test_two_modes_in_one_run_give_an_ab_table_and_name_a_suite_that_got_worse(t
     write(tmp_path / "out-current", "office", {f"W{i}": case(route=6.0, total=6.0) for i in range(4)})
     write(tmp_path / "out-clone", "office", {**{f"W{i}": case(route=2.0, total=2.0, calls=(("router", 2.0),)) for i in range(3)}, "W3": case(ok=False, route=2.0, total=2.0, calls=(("router", 2.0),))})
     md, data = S.render(str(tmp_path))
-    assert "A/B auf einer VM" in md and "6.0 → 2.0 (-67 %)" in md and data["ab"]["router_seconds"] == [24.0, 8.0]
-    assert data["ab"]["quality_worse"] == {"office": [[4, 4], [3, 4]]} and "schlechter in office 4/4→3/4" in md
+    assert "A/B auf einer VM" in md and "6.0 → 2.0 (-67 %)" in md and data["ab"]["clone"]["router_seconds"] == [24.0, 8.0]
+    assert data["ab"]["clone"]["quality_worse"] == {"office": [[4, 4], [3, 4]]} and "schlechter in office 4/4→3/4" in md
 
 
 def test_an_empty_folder_reports_that_there_are_no_result_files(tmp_path):

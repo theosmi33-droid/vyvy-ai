@@ -29,7 +29,7 @@ from . import mailtrim
 from .state import ConversationState
 from .telemetry import Recorder
 from .llm import Chat
-from .route_schema import ARGS_BY_TOOL as ARG_ORDER, catalog_schema, compact_grammar, parse_compact, per_tool_schema, repair_compact
+from .route_schema import ARGS_BY_TOOL as ARG_ORDER, catalog_schema, compact_grammar, parse_compact, per_tool_schema, repair_compact, conforms_to_grammar
 from .semantics import _overlap, _tied, _tokens, ID_ARGS, _fold, entity_check
 
 
@@ -205,6 +205,7 @@ class Assistant:
                  audit: AuditStore | None = None, country: str | None = None, model_revision: str = "", runtime_revision: str = "", parts: bool | None = None, context: bool | None = None, fast: bool | None = None, enum_ids: bool | None = None, datafirst: bool | None = None, mailtrim_on: bool | None = None, reset_on_start: bool = True) -> None:
         self.chat, self.data, self.policy, self.ledger, self.today = chat, GuardedData(data), policy, ledger or Ledger(), today  # every read is checked against the asking identity once more (guard.py)
         self.cache_isolated = True
+        self.route_free_rejected = 0  # free route lines that were not in the language of the grammar (the constrained call followed)
         self.country = country  # DE, AT or CH as the HOST configured it (an operator setting, never derived from a location); None = unknown: the Europe-wide emergency number
         self.reset_on_start = reset_on_start  # False only in a benchmark that creates an Assistant per case on one server: every case would otherwise start cold and the cache figures would not describe the product
         self._bound: tuple | None = None  # identity and roles the conversation state belongs to
@@ -216,6 +217,7 @@ class Assistant:
         self.context = os.environ.get("VYVY_CTX") == "1" if context is None else context  # the router is told what the person asked before (measured against the engine's own follow-up rules before it becomes the default)
         self.enum_ids = os.environ.get("VYVY_ENUM") == "1" if enum_ids is None else enum_ids  # identifiers of the route can only be ones of the catalog (constrained decoding)
         self.compact = os.environ.get("VYVY_COMPACT_ROUTE") == "1" if compact_route is None else compact_route  # the route as one line `tool|argument` (grammar) instead of a JSON object: about a fifth of the generated tokens of every routing call
+        self.route_free = os.environ.get("VYVY_ROUTE_FREE") == "1"  # optimistic free decode of the route line, accepted only if it lies in the language of the grammar, else repeated with the constraint (the constraint costs 1.5 to 1.7 s per call: measured, route-latency-split)
         self.static_system = os.environ.get("VYVY_STATIC_SYSTEM") == "1"  # feature flag: the route call keeps the fixed instruction alone in the system message (prefix reuse of an engine); the catalog moves into the user message
         self.tuned_router = os.environ.get("VYVY_ROUTER_PROMPT") == "tuned"  # the separate router model was fine-tuned on tuned_messages(): it gets the short prompt (feature flag; only with a route_chat of its own)
         self.fast = os.environ.get("VYVY_FAST") != "0" if fast is None else fast  # certain requests need no model call (tools.fast_route; on by default since 09.12.2026: 0 wrong of 1267 cases in tools/fast_path_coverage.py); VYVY_FAST=0 switches it off (feature flag, rollback)
@@ -263,7 +265,16 @@ class Assistant:
         listing = "\n".join(f"{k}: " + "; ".join(f"{i} ({t})" for i, t in v.items()) for k, v in catalog.items() if v)
         if self.compact and not self.parts:
             msgs = tuned_messages(utterance, catalog, self._earlier_line()) if self.tuned_router and self.route_chat is not self.chat else compact_messages(utterance, listing, self._earlier(), self.static_system)
-            out = self._complete(msgs, grammar=compact_grammar(catalog), max_tokens=48, fast=True)
+            grammar = compact_grammar(catalog)
+            out = None
+            if self.route_free:
+                free = self._complete(msgs, max_tokens=48, fast=True, role="router_free")  # no constraint: the line is read, not trusted
+                if conforms_to_grammar(free.text, grammar):
+                    out = free  # the same line the constrained decode would have produced (greedy), without its set-up cost
+                else:
+                    self.route_free_rejected += 1
+            if out is None:
+                out = self._complete(msgs, grammar=grammar, max_tokens=48, fast=True)
             return repair_compact(parse_compact(out.text, catalog) or {"tool": "none"}, utterance, catalog), out.completion_tokens or 0
         out = self._complete([{"role": "system", "content": ROUTE_PROMPT + (PARTS_LINE if self.parts else "") + "\nVerfügbar für diese Person:\n" + listing + self._earlier()}, {"role": "user", "content": utterance}], schema=(catalog_schema(catalog, self.parts) if self.enum_ids else ROUTE_SCHEMA_PARTS if self.parts else ROUTE_SCHEMA), max_tokens=160, fast=True)
         try:

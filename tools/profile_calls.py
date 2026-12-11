@@ -66,7 +66,7 @@ def profile(paths: list[str]) -> dict:
         k["calls"].append(len(calls))
         k["engine_s"] += float(tel.get("engine_s") or 0)
         for c in calls:
-            role = {"router": "router_s", "extract": "extract_s", "writer": "writer_s"}.get(c["role"], "writer_s")
+            role = {"router": "router_s", "router_free": "router_s", "extract": "extract_s", "writer": "writer_s"}.get(c["role"], "writer_s")
             k[role] += float(c.get("wall_s") or 0)
             k["prefill_s"] += float(c.get("prompt_ms") or 0) / 1000
             k["decode_s"] += float(c.get("predicted_ms") or 0) / 1000
@@ -74,7 +74,10 @@ def profile(paths: list[str]) -> dict:
         bt = by_tool[str(t.get("tool"))]
         bt["turns"] += 1
         bt["total_s"].append(float(tel.get("total_s") or t.get("seconds") or 0))
-    out = {"turns": len(rows), "kinds": {}, "tools": {}}
+    free_turns = [(t.get("telemetry") or {}).get("calls") or [] for _, _, t in rows]
+    free_accepted = sum(1 for c in free_turns if any(x["role"] == "router_free" for x in c) and not any(x["role"] == "router" for x in c))
+    free_rejected = sum(1 for c in free_turns if any(x["role"] == "router_free" for x in c) and any(x["role"] == "router" for x in c))
+    out = {"turns": len(rows), "route_free": {"accepted": free_accepted, "rejected": free_rejected}, "kinds": {}, "tools": {}}
     for name, k in by_kind.items():
         model_s = k["router_s"] + k["extract_s"] + k["writer_s"]
         out["kinds"][name] = {"turns": k["turns"], "calls_per_turn": round(sum(k["calls"]) / k["turns"], 2), "zero_call_turns": sum(1 for c in k["calls"] if c == 0),
@@ -99,7 +102,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json")
     a = ap.parse_args(argv)
     p = profile(a.files)
-    print(f"{p['turns']} Züge")
+    print(f"{p['turns']} Züge" + (f", freie Routenzeile angenommen {p['route_free']['accepted']}, abgelehnt {p['route_free']['rejected']}" if p["route_free"]["accepted"] + p["route_free"]["rejected"] else ""))
     print(f"{'Art':14s} {'Züge':>5s} {'Aufrufe':>8s} {'ohne':>5s} {'p50 s':>7s} {'p95 s':>7s} {'Route p50':>10s} {'Router%':>8s} {'Extr.%':>7s} {'Writer%':>8s} {'Prefill%':>9s} {'Dec-Tok':>8s}")
     for name, k in sorted(p["kinds"].items()):
         print(f"{name:14s} {k['turns']:5d} {k['calls_per_turn']:8.2f} {k['zero_call_turns']:5d} {k['total_p50_s']:7.2f} {k['total_p95_s']:7.2f} {k['route_p50_s']:10.2f} {100*k['router_share']:7.1f}% {100*k['extract_share']:6.1f}% {100*k['writer_share']:7.1f}% {100*k['prefill_share_of_model_calls']:8.1f}% {k['decode_tokens_per_turn']:8.1f}")

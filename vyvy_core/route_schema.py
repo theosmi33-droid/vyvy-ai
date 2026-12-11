@@ -160,3 +160,16 @@ def gbnf_to_regex(grammar: str) -> str:
         return "".join(out)
 
     return expand("root", ())
+
+
+_REGEX_CACHE: dict[str, "re.Pattern"] = {}
+
+
+def conforms_to_grammar(text: str, grammar: str) -> bool:
+    """Does this line belong to the language of the (recursion free) grammar? Used for an OPTIMISTIC free decode: with greedy sampling, a free line that lies in the language is exactly the line that constrained
+    decoding would have produced (every token of it was the most probable token overall, so it was also the most probable allowed token). A line outside the language is not used: the caller repeats the call
+    with the constraint. The check is a regular expression match, microseconds, and it is the same language that the constraint enforces."""
+    rx = _REGEX_CACHE.get(grammar)
+    if rx is None:
+        rx = _REGEX_CACHE[grammar] = re.compile(gbnf_to_regex(grammar))
+    return bool(rx.fullmatch((text or "").strip()))

@@ -88,9 +88,14 @@ def render(root: str) -> tuple[str, dict]:
         entry["critical_total"], entry["ux_violations"] = total_crit, len(found)
         out["groups"][folder] = entry
         lines.append("")
-    a, b = out["groups"].get("out-current"), out["groups"].get("out-clone")
-    if a and b and a.get("profile") and b.get("profile"):
-        lines += ["### A/B auf einer VM: heutiger Pfad gegen wiederverwendeten Prompt-Anfang", "", "| Art | Routing p50 s | Gesamt p50 s | Gesamt p95 s |", "|---|---|---|---|"]
+    a = out["groups"].get("out-current")
+    modes = [m for m in out["groups"] if m.startswith("out-") and m != "out-current" and out["groups"][m].get("profile")]
+    if a and a.get("profile") and modes:
+        out["ab"] = {}
+    for mode in modes if a and a.get("profile") else []:
+        b = out["groups"][mode]
+        name = mode[4:]
+        lines += [f"### A/B auf einer VM: heutiger Pfad gegen {name}", "", "| Art | Routing p50 s | Gesamt p50 s | Gesamt p95 s |", "|---|---|---|---|"]
         ab = {}
         for k in sorted(set(a["profile"]["kinds"]) & set(b["profile"]["kinds"])):
             x, y = a["profile"]["kinds"][k], b["profile"]["kinds"][k]
@@ -102,12 +107,14 @@ def render(root: str) -> tuple[str, dict]:
             lines.append(f"| {k} | {pct(x['route_p50_s'], y['route_p50_s'])} | {pct(x['total_p50_s'], y['total_p50_s'])} | {pct(x['total_p95_s'], y['total_p95_s'])} |")
         ra, rb = a["profile"]["avoidable"]["router_seconds_on_all_turns"], b["profile"]["avoidable"]["router_seconds_on_all_turns"]
         lines += ["", f"Routerzeit insgesamt: {ra} s → {rb} s ({round(100 * (rb / ra - 1)):+d} %)." if ra else ""]
-        out["ab"] = {"kinds": ab, "router_seconds": [ra, rb]}
-        qa = {s: (v["ok"], v["n"]) for s, v in a["suites"].items()}
-        qb = {s: (v["ok"], v["n"]) for s, v in b["suites"].items()}
-        worse = {s: (qa[s], qb[s]) for s in qa if s in qb and qb[s][0] < qa[s][0]}
-        lines += ["", "Qualität im Vergleich: " + ("keine Suite schlechter" if not worse else "schlechter in " + ", ".join(f"{s} {x[0][0]}/{x[0][1]}→{x[1][0]}/{x[1][1]}" for s, x in worse.items()))]
-        out["ab"]["quality_worse"] = {s: [list(x[0]), list(x[1])] for s, x in worse.items()}
+        rf = b["profile"].get("route_free") or {}
+        if rf.get("accepted", 0) + rf.get("rejected", 0):
+            lines.append(f"Freie Routenzeile: {rf['accepted']} angenommen, {rf['rejected']} abgelehnt (Rückfall auf die Einschränkung).")
+        qa = {n: (v["ok"], v["n"]) for n, v in a["suites"].items()}
+        qb = {n: (v["ok"], v["n"]) for n, v in b["suites"].items()}
+        worse = {n: (qa[n], qb[n]) for n in qa if n in qb and qb[n][0] < qa[n][0]}
+        lines += ["", "Qualität im Vergleich: " + ("keine Suite schlechter" if not worse else "schlechter in " + ", ".join(f"{n} {x[0][0]}/{x[0][1]}→{x[1][0]}/{x[1][1]}" for n, x in worse.items())), ""]
+        out["ab"][name] = {"kinds": ab, "router_seconds": [ra, rb], "route_free": rf, "quality_worse": {n: [list(x[0]), list(x[1])] for n, x in worse.items()}}
     return "\n".join(lines) + "\n", out
 
 

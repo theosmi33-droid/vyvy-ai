@@ -25,6 +25,11 @@ on:
         options: ["no", "yes"]
         default: "no"
 
+      route_free:
+        description: "yes: the route line is decoded free and accepted only if it lies in the language of the grammar, else repeated with the constraint (VYVY_ROUTE_FREE)"
+        type: choice
+        options: ["no", "yes"]
+        default: "no"
       runner:
         description: "Runner label: ubuntu-24.04 (x86-64) or ubuntu-24.04-arm (ARM64)"
         type: choice
@@ -56,6 +61,7 @@ jobs:
       LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
       VYVY_COMPACT_ROUTE: "1"
       VYVY_STATIC_SYSTEM: ${{ inputs.static_system == 'yes' && '1' || '0' }}
+      VYVY_ROUTE_FREE: ${{ inputs.route_free == 'yes' && '1' || '0' }}
     steps:
       - name: Validate the inputs
         run: |
@@ -118,7 +124,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: litert-onengine${{ inputs.prefix_clone == 'yes' && '-clone' || '' }}${{ inputs.static_system == 'yes' && '-static' || '' }}${{ inputs.speculative != 'off' && format('-spec-{0}', inputs.speculative) || '' }}${{ inputs.runner == 'ubuntu-24.04-arm' && '-arm' || '' }}${{ inputs.max_num_tokens != '0' && format('-ctx{0}', inputs.max_num_tokens) || '' }}
+          name: litert-onengine${{ inputs.prefix_clone == 'yes' && '-clone' || '' }}${{ inputs.static_system == 'yes' && '-static' || '' }}${{ inputs.route_free == 'yes' && '-free' || '' }}${{ inputs.speculative != 'off' && format('-spec-{0}', inputs.speculative) || '' }}${{ inputs.runner == 'ubuntu-24.04-arm' && '-arm' || '' }}${{ inputs.max_num_tokens != '0' && format('-ctx{0}', inputs.max_num_tokens) || '' }}
           path: |
             machine.txt
             isolation.json

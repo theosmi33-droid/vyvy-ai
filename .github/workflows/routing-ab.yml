@@ -7,9 +7,13 @@ on:
   workflow_dispatch:
     inputs:
       suites:
-        description: "Suites for both modes (comma list: clean, human, dach, typo, office, office_holdout, safety)"
+        description: "Suites for every mode (comma list: clean, human, dach, dach_v, typo, lab, safety, safety_holdout, office, office_holdout)"
         type: string
         default: "clean,human,dach,typo,office,office_holdout"
+      modes:
+        description: "Modes, one after the other on this VM (comma list of: current, clone, free, clone_free). current is the baseline of the comparison"
+        type: string
+        default: "current,clone"
       runner:
         description: "Runner label: ubuntu-24.04 (x86-64) or ubuntu-24.04-arm (ARM64)"
         type: choice
@@ -25,13 +29,14 @@ jobs:
     timeout-minutes: 170
     env:
       SUITES: ${{ inputs.suites }}
+      MODES: ${{ inputs.modes }}
       LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
       VYVY_COMPACT_ROUTE: "1"
     steps:
       - name: Validate the inputs
         run: |
           set -euo pipefail
-          [[ "$SUITES" =~ ^(clean|human|dach|dach_v|typo|safety|safety_holdout|office|office_holdout)(,(clean|human|dach|dach_v|typo|safety|safety_holdout|office|office_holdout))*$ ]]
+          [[ "$SUITES" =~ ^(clean|human|dach|dach_v|typo|lab|safety|safety_holdout|office|office_holdout)(,(clean|human|dach|dach_v|typo|lab|safety|safety_holdout|office|office_holdout))*$ && "$MODES" =~ ^(current|clone|free|clone_free)(,(current|clone|free|clone_free))*$ ]]
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -49,9 +54,15 @@ jobs:
         run: |
           set -uo pipefail
           IFS=',' read -ra LIST <<< "$SUITES"
-          for mode in current clone; do
+          IFS=',' read -ra MODELIST <<< "$MODES"
+          for mode in "${MODELIST[@]}"; do
             mkdir -p "out-$mode"
-            if [ "$mode" = clone ]; then export VYVY_STATIC_SYSTEM=1; EXTRA=(--litert-prefix-clone); else export VYVY_STATIC_SYSTEM=0; EXTRA=(); fi
+            case "$mode" in
+              current) export VYVY_STATIC_SYSTEM=0 VYVY_ROUTE_FREE=0; EXTRA=() ;;
+              clone) export VYVY_STATIC_SYSTEM=1 VYVY_ROUTE_FREE=0; EXTRA=(--litert-prefix-clone) ;;
+              free) export VYVY_STATIC_SYSTEM=0 VYVY_ROUTE_FREE=1; EXTRA=() ;;
+              clone_free) export VYVY_STATIC_SYSTEM=1 VYVY_ROUTE_FREE=1; EXTRA=(--litert-prefix-clone) ;;
+            esac
             for s in "${LIST[@]}"; do
               case "$s" in
                 clean) ARGS=(--suite clean --n 3 --seed 1) ;;
@@ -59,6 +70,7 @@ jobs:
                 dach) ARGS=(--suite dach --n 2 --seed 1) ;;
                 dach_v) ARGS=(--suite dach_v --n 4 --seed 1) ;;
                 typo) ARGS=(--suite typo --n 6 --seed 1) ;;
+                lab) ARGS=(--suite lab --n 1 --seed 1 --stratify 40 --files research/reality_lab/lab_*.json) ;;
                 safety) ARGS=(--suite safety --n 10 --seed 1) ;;
                 safety_holdout) ARGS=(--suite safety --n 10 --seed 3) ;;
                 office) ARGS=(--suite office --n 6 --seed 1) ;;
@@ -71,7 +83,8 @@ jobs:
         if: always()
         run: |
           set -uo pipefail
-          for mode in current clone; do
+          IFS=',' read -ra MODELIST <<< "$MODES"
+          for mode in "${MODELIST[@]}"; do
             echo "## $mode" | tee -a "$GITHUB_STEP_SUMMARY"
             python tools/profile_calls.py out-$mode/cases-*.json --json "profile-$mode.json" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
             python - "$mode" <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
@@ -90,9 +103,7 @@ jobs:
           name: routing-ab-${{ inputs.runner == 'ubuntu-24.04-arm' && 'arm' || 'x86' }}
           path: |
             machine.txt
-            out-current/
-            out-clone/
-            profile-current.json
-            profile-clone.json
+            out-*/
+            profile-*.json
           retention-days: 30
           if-no-files-found: ignore
