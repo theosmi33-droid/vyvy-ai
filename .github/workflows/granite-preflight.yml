@@ -1,0 +1,88 @@
+name: Granite 4.0 350M preflight – official GGUF in llama.cpp, then a small train, save, convert, quantize, load round trip (TR-002)
+
+# TR-002 trains ibm-granite/granite-4.0-350m (Apache-2.0) as the short router. Before the Kaggle window is used the whole path is tried here, small and on the CPU, on x86 and ARM, with existing tools only:
+#   1 facts          architecture from config.json, versions of transformers, trl, torch
+#   2 llama.cpp      built from a pinned release tag (no foreign binaries)
+#   3 official GGUF  the Q4_K_M file of ibm-granite/granite-4.0-350m-GGUF at a pinned revision: loads, decode and prefill speed (llama-bench)
+#   4 round trip     tools/router_train/train.py on a few dozen rows (train), save, convert_hf_to_gguf.py of the pinned llama.cpp (convert), llama-quantize Q4_K_M, load and generate (verify)
+# The round trip proves the compatibility of the path, not the quality of the model: 48 rows teach nothing. Nothing is published, no secret is used, nothing is committed.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: x86, runner: ubuntu-24.04}
+          - {name: arm, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    env:
+      BASE: ibm-granite/granite-4.0-350m
+      BASE_REV: bd8a1497065c0d6ba1ef19af6b0d2b14bacf71c2
+      GGUF_REPO: ibm-granite/granite-4.0-350m-GGUF
+      GGUF_REV: e9eb7109c8415b16669bb0a2207c151babc4d18a
+      LLAMA_TAG: v1.1.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: 1 Facts, packages
+        run: |
+          set -euo pipefail
+          { lscpu | grep -E "Model name|Architecture|Thread|Core"; grep MemTotal /proc/meminfo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          if [ "$(uname -m)" = "x86_64" ]; then pip install -q torch --index-url https://download.pytorch.org/whl/cpu; else pip install -q torch; fi
+          pip install -q transformers trl datasets accelerate gguf sentencepiece protobuf numpy huggingface_hub
+          pip list 2>/dev/null | grep -iE "^(torch|transformers|trl|datasets|gguf) " | tee -a machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/hf_fetch_pinned.py --repo "$BASE" --revision "$BASE_REV" --pattern config.json --out /mnt/work/cfg --max-bytes 1000000 | tail -1
+          python -c "import json; c=json.load(open('/mnt/work/cfg/config.json')); print({k: c.get(k) for k in ('architectures','num_hidden_layers','layer_types','hidden_size','vocab_size','max_position_embeddings','num_local_experts')})" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 2 llama.cpp from a pinned release tag
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp /mnt/work/llama.cpp
+          git -C /mnt/work/llama.cpp rev-parse HEAD | tee -a "$GITHUB_STEP_SUMMARY"
+          cmake -S /mnt/work/llama.cpp -B /mnt/work/build -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DGGML_NATIVE=ON > /dev/null
+          cmake --build /mnt/work/build --config Release -j 4 --target llama-bench llama-quantize llama-cli > /dev/null
+          ls /mnt/work/build/bin | head -20
+      - name: 3 Official GGUF, load and speed
+        run: |
+          set -uo pipefail
+          python tools/hf_fetch_pinned.py --repo "$GGUF_REPO" --revision "$GGUF_REV" --pattern granite-4.0-350m-Q4_K_M.gguf --out /mnt/work/official --max-bytes 600000000 --workers 1 | tail -1
+          { echo "## official Q4_K_M, llama-bench, 4 threads"; /mnt/work/build/bin/llama-bench -m /mnt/work/official/granite-4.0-350m-Q4_K_M.gguf -p 512 -n 128 -t 4 -r 3 -o md; } 2>&1 | tee official_bench.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          /mnt/work/build/bin/llama-cli -m /mnt/work/official/granite-4.0-350m-Q4_K_M.gguf -p "Nenne die Hauptstadt von Österreich." -n 24 -t 4 --temp 0 -no-cnv 2>/dev/null | tail -3 | tee official_gen.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 4 Round trip, train save convert quantize load verify (small, CPU)
+        run: |
+          set +e
+          mkdir -p /mnt/work/rt
+          timeout 3000 python tools/router_train/train.py --base "$BASE" --revision "$BASE_REV" --out /mnt/work/rt --train-n 48 --val-n 16 --epochs 1 --batch 4 --max-length 640 2>&1 | tail -6 | tee train_tail.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "train exit: ${PIPESTATUS[0]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          ls /mnt/work/rt/router 2>&1 | head -12 | tee -a "$GITHUB_STEP_SUMMARY"
+          PYTHONPATH=/mnt/work/llama.cpp/gguf-py python /mnt/work/llama.cpp/convert_hf_to_gguf.py /mnt/work/rt/router --outfile /mnt/work/rt/router-f16.gguf --outtype f16 2>&1 | tail -4 | tee convert_tail.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "convert exit: ${PIPESTATUS[0]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          /mnt/work/build/bin/llama-quantize /mnt/work/rt/router-f16.gguf /mnt/work/rt/router-q4km.gguf Q4_K_M 2>&1 | tail -3 | tee quant_tail.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "quantize exit: ${PIPESTATUS[0]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          ls -l /mnt/work/rt/*.gguf 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          { /mnt/work/build/bin/llama-bench -m /mnt/work/rt/router-q4km.gguf -p 128 -n 64 -t 4 -r 2 -o md; /mnt/work/build/bin/llama-cli -m /mnt/work/rt/router-q4km.gguf -p "Welche Termine habe ich morgen?" -n 24 -t 4 --temp 0 -no-cnv 2>/dev/null | tail -3; } 2>&1 | tee verify.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: granite-preflight-${{ matrix.name }}
+          path: |
+            machine.txt
+            official_bench.txt
+            official_gen.txt
+            train_tail.txt
+            convert_tail.txt
+            quant_tail.txt
+            verify.txt
+          retention-days: 30
+          if-no-files-found: ignore
