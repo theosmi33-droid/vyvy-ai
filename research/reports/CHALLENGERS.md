@@ -1,6 +1,6 @@
 # Herausforderer: automatischer Vorfilter
 
-Quelle der unabhängigen Signale: EuroEval, deutsche Rangliste (alle Modelle) (live, abgerufen am 2026-12-11). Stärkster Champion in der deutschen Bewertung: 2.32. Grenzen: Rang über viele Aufgaben, nicht über unsere Büroaufgaben; Denkmodelle (🤔) werden mit Denken bewertet, das Produkt läuft ohne Denken; ein nicht gelistetes Modell ist unbekannt, nicht schlecht.
+Quelle der unabhängigen Signale: EuroEval, deutsche Rangliste (alle Modelle) (live, abgerufen am 2026-12-11). Stärkster Champion in der deutschen Bewertung: 2.26. Grenzen: Rang über viele Aufgaben, nicht über unsere Büroaufgaben; Denkmodelle (🤔) werden mit Denken bewertet, das Produkt läuft ohne Denken; ein nicht gelistetes Modell ist unbekannt, nicht schlecht.
 
 Das Ergebnis empfiehlt nur den kurzen Vergleich (`tools/champion_challenger.py`); eine Produktentscheidung entsteht daraus nie.
 
@@ -33,9 +33,8 @@ Das Ergebnis empfiehlt nur den kurzen Vergleich (`tools/champion_challenger.py`)
 | utter-project/EuroMoE-2.6B-A0.6B-2512 | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
 | utter-project/EuroVLM-9B-Preview | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
 | utter-project/EuroVLM-1.7B-Preview | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
-| utter-project/EuroLLM-9B-Instruct-2512 | **beobachten** | ja | 3.04 | ja | offen | ja | ja | ja |
-| utter-project/EuroLLM-9B-Instruct | **beobachten** | ja | 3.07 | ja | offen | ja | ja | ja |
-| utter-project/EuroLLM-9B | **beobachten** | ja | 3.11 | ja | offen | ja | offen | ja |
+| utter-project/EuroLLM-9B-Instruct-2512 | **beobachten** | ja | 3.02 | ja | offen | ja | ja | ja |
+| utter-project/EuroLLM-9B-Instruct | **beobachten** | ja | 3.03 | ja | offen | ja | ja | ja |
 | ibm-granite/granite-vision-5.0-4b-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
 | ibm-granite/granite-vision-4.1-4b-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
 | ibm-granite/granite-speech-5.0-2b-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
@@ -66,17 +65,17 @@ Das Ergebnis empfiehlt nur den kurzen Vergleich (`tools/champion_challenger.py`)
 | openbmb/MiniCPM-o-4_5-gguf | **beobachten** | - | - | ja | ja | ja | offen | offen |
 | tencent/WeMM-Ecom-0.8B-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
 | Aleph-Alpha/Pharia-1-LLM-7B-control-hf | **beobachten** | ja | - | offen | offen | ja | offen | offen |
+| Aleph-Alpha/Pharia-1-Embedding-4608-control-hf | **beobachten** | ja | - | offen | offen | ja | offen | offen |
 
 ## Modelle, die ein unabhängiger Maßstab nahe am Champion sieht (zweiter Weg, unabhängig von der Beobachtungsliste)
 
 | Modell | EuroEval deutsch | Rang | Parameter Mrd. | Hinweis |
 |---|---|---|---|---|
-| danish-foundation-models/DFM-Mimir-v1.8 (val) | 2.39 | 12 | 1.79 | Instruktionsmodell ohne Denken |
-| mistralai/Ministral-3-8B-Instruct-2512 (val) | 2.5 | 14 | 7.42 | Instruktionsmodell ohne Denken |
-| mistralai/Ministral-3-8B-Base-2512 (val) | 2.57 | 14 | 8.92 | Basismodell, kein Assistent |
-| danish-foundation-models/DFM-Mimir-v1.5 (val) | 2.58 | 14 | 1.79 | Instruktionsmodell ohne Denken |
-| speakleash/Bielik-Minitron-7B-v3.0-Instruct (val) | 2.68 | 15 | 7.48 | Instruktionsmodell ohne Denken |
-| google/gemma-4-E4B-it (val) | 2.7 | 15 | 8.0 | Instruktionsmodell ohne Denken |
-| deepcogito/cogito-v1-preview-llama-8B | 2.76 | 15 | 8.03 | Instruktionsmodell ohne Denken |
-| domyn/Domyn-Small-v1.0 (val) | 2.77 | 15 | 9.82 | Instruktionsmodell ohne Denken |
-| NbAiLab/borealis2-e4b-preview (val) | 2.78 | 16 | 8.0 | Instruktionsmodell ohne Denken |
+| danish-foundation-models/DFM-Mimir-v1.8 (val) | 2.34 | 5 | 1.79 | Instruktionsmodell ohne Denken |
+| mistralai/Ministral-3-8B-Instruct-2512 (val) | 2.47 | 5 | 7.42 | Instruktionsmodell ohne Denken |
+| mistralai/Ministral-3-8B-Base-2512 (val) | 2.52 | 6 | 8.92 | Basismodell, kein Assistent |
+| danish-foundation-models/DFM-Mimir-v1.5 (val) | 2.56 | 6 | 1.79 | Instruktionsmodell ohne Denken |
+| google/gemma-4-E4B-it (val) | 2.67 | 6 | 8.0 | Instruktionsmodell ohne Denken |
+| speakleash/Bielik-Minitron-7B-v3.0-Instruct (val) | 2.67 | 6 | 7.48 | Instruktionsmodell ohne Denken |
+| deepcogito/cogito-v1-preview-llama-8B | 2.71 | 6 | 8.03 | Instruktionsmodell ohne Denken |
+| NbAiLab/borealis2-e4b-preview (val) | 2.73 | 6 | 8.0 | Instruktionsmodell ohne Denken |

@@ -198,6 +198,21 @@
    },
    "updated_at": "2026-12-08T10:15:06Z"
   },
+  "google-ai-edge/LiteRT-LM": {
+   "issues": {
+    "after": null,
+    "done": false,
+    "errors": [],
+    "index": 1,
+    "kept": 0,
+    "mode": "cursor",
+    "newest": null,
+    "next_page": 1,
+    "oldest": null,
+    "seen": 0,
+    "total": 5046
+   }
+  },
   "guidance-ai/llguidance": {
    "advisories": {
     "done": true,
@@ -403,7 +418,7 @@
    "updated_at": "2026-12-08T10:13:05Z"
   }
  },
- "last_backfill_at": "2026-12-11T08:27:26Z",
+ "last_backfill_at": "2026-12-11T12:01:09Z",
  "last_run_at": "2026-12-07T22:37:31Z",
  "schema": 1,
  "sources": {

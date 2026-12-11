@@ -1,8 +1,8 @@
 # Upstream-Abdeckung
 
-Stand 2026-12-11T08:27:26Z. Zahlen kommen aus den Cursorn des Scouts: erfasst heißt gelesen und gezählt; „relevant“ heißt mit Auszug gespeichert. Nichts hier belegt Vollständigkeit außer der Spalte „fertig“.
+Stand 2026-12-11T12:01:09Z. Zahlen kommen aus den Cursorn des Scouts: erfasst heißt gelesen und gezählt; „relevant“ heißt mit Auszug gespeichert. Nichts hier belegt Vollständigkeit außer der Spalte „fertig“.
 
-Quellen: 57 (GitHub: 52, davon vollständig 10, begonnen 14, nicht begonnen 38; außerhalb von GitHub: 4).
+Quellen: 67 (GitHub: 62, davon vollständig 10, begonnen 14, nicht begonnen 48; außerhalb von GitHub: 4).
 
 | Quelle | Lizenz | Meldungen gesamt | erfasst | relevant | Zeitraum | fertig | Releases | Sicherheitsmeldungen | KB-Verweise | nicht erfasst / Fehler |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -63,3 +63,13 @@ Quellen: 57 (GitHub: 52, davon vollständig 10, begonnen 14, nicht begonnen 38; 
 | LibreOffice/core | GPL-3.0 | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | Tracker außerhalb von GitHub: Bugzilla (bugs.documentfoundation.org), nicht über die GitHub-API |
 | FFmpeg/FFmpeg | LGPL-2.1+ (GitHub meldet NOASSERTION) | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | Tracker außerhalb von GitHub: Trac (trac.ffmpeg.org), nicht über die GitHub-API |
 | openpyxl/openpyxl | MIT | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | Tracker außerhalb von GitHub: Heptapod (foss.heptapod.net/openpyxl/openpyxl), nicht über die GitHub-API |
+| google-ai-edge/LiteRT-LM | Apache-2.0 | 5046 | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | ab Seite 1 (Cursor) |
+| google-ai-edge/LiteRT | Apache-2.0 | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | noch nicht begonnen |
+| ml-explore/mlx | MIT | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | noch nicht begonnen |
+| pytorch/executorch | BSD-artig (GitHub meldet NOASSERTION, nicht geprüft) | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | noch nicht begonnen |
+| google/XNNPACK | BSD-artig (GitHub meldet NOASSERTION, nicht geprüft) | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | noch nicht begonnen |
+| huggingface/peft | Apache-2.0 | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | noch nicht begonnen |
+| huggingface/trl | Apache-2.0 | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | noch nicht begonnen |
+| google/osv-scanner | Apache-2.0 | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | noch nicht begonnen |
+| Kaggle/kaggle-cli | Apache-2.0 | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | noch nicht begonnen |
+| SWE-bench/SWE-bench | MIT | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | noch nicht begonnen |
