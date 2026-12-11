@@ -67,12 +67,18 @@ def main(argv: list[str] | None = None) -> int:
         os.setgid(a.gid if a.gid is not None else a.uid)
         os.setuid(a.uid)
 
+    try:  # the files the command maps (model!) must be charged to THIS group: pages that an earlier step left in the page cache are charged elsewhere and would hide the real memory need (found by the first run: 590 MB peak for a 2.4 GB model)
+        os.sync()
+        Path("/proc/sys/vm/drop_caches").write_text("3")
+        cache_dropped = True
+    except OSError:
+        cache_dropped = False
     t0 = time.time()
     p = subprocess.run(cmd, preexec_fn=enter, capture_output=True, text=True)  # noqa: S603 - the command comes from the workflow file of this repository
     seconds = round(time.time() - t0, 1)
     events = parse_events((cg / "memory.events").read_text()) if (cg / "memory.events").exists() else {}
     peak = int((cg / "memory.peak").read_text()) if (cg / "memory.peak").exists() else None
-    res = {"mem_limit_mb": a.mem_mb, "cpus": sorted(cpus), "exit_code": p.returncode, "verdict": verdict(p.returncode, events), "oom_kill": events.get("oom_kill", 0),
+    res = {"cache_dropped_before": cache_dropped, "mem_limit_mb": a.mem_mb, "cpus": sorted(cpus), "exit_code": p.returncode, "verdict": verdict(p.returncode, events), "oom_kill": events.get("oom_kill", 0),
            "peak_mb": round(peak / 1024 / 1024, 1) if peak else None, "seconds": seconds, "stdout_tail": p.stdout[-600:], "stderr_tail": p.stderr[-300:]}
     try:
         cg.rmdir()
