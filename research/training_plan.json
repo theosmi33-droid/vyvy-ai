@@ -4,15 +4,43 @@
  "entries": [
   {
    "id": "TR-001",
-   "status": "open",
+   "status": "blocked",
    "workflow": "router-train.yml",
-   "inputs": {"mode": "push", "slug": "vyvy-router-lfm350-v1", "train_n": "12000", "epochs": "3", "base": "LiquidAI/LFM2.5-350M", "base_rev": "9921cd4d82c0e3986887aa4b376f9446729ef8a3"},
+   "inputs": {
+    "mode": "push",
+    "slug": "vyvy-router-lfm350-v1",
+    "train_n": "12000",
+    "epochs": "3",
+    "base": "LiquidAI/LFM2.5-350M",
+    "base_rev": "9921cd4d82c0e3986887aa4b376f9446729ef8a3"
+   },
    "not_before": "2026-12-12T00:20:00Z",
    "depends_on": [],
    "budget_gpu_min": 150,
    "hypothesis": "Ein kleines Modell, auf die kurze Routing-Anweisung trainiert (rund 60 statt 1555 Tokens), wählt das Werkzeug so gut wie das Standardmodell mit der langen Anweisung, bei einem Bruchteil des Prefills.",
    "success": "nach Umwandlung und router-cascade.yml: clean 30/30, human 57/57, dach 10/10, lab 160/160, 0 kritisch, Routing p50 deutlich unter dem des Klonpfads",
-   "abort": "ein verbindliches Tor verfehlt, oder zusätzlicher Speicher über 300 MB ohne Latenzgewinn gegenüber Klon mit freier Routenzeile; Lizenz LFM (Umsatzgrenze) bleibt Entscheidung des Eigentümers vor jeder Auslieferung"
+   "abort": "ein verbindliches Tor verfehlt, oder zusätzlicher Speicher über 300 MB ohne Latenzgewinn gegenüber Klon mit freier Routenzeile; Lizenz LFM (Umsatzgrenze) bleibt Entscheidung des Eigentümers vor jeder Auslieferung",
+   "note": "11.12.2026: LFM Open License v1.0 (Abschnitt 5): gewerbliche Nutzung nur, solange die Rechtseinheit samt verbundener Unternehmen unter 10 Mio. USD Jahresumsatz bleibt; jedes weitergegebene abgeleitete Modell trägt diese Bedingung zu den Empfängern. Das ist eine Entscheidung des Eigentümers (Kundenkreis, Mittelstand über der Schwelle), nicht der Executor-Schleife. Ersatz: TR-002 mit einer Apache-2.0-Basis"
+  },
+  {
+   "id": "TR-002",
+   "status": "open",
+   "workflow": "router-train.yml",
+   "inputs": {
+    "mode": "push",
+    "slug": "vyvy-router-granite350-v1",
+    "train_n": "12000",
+    "epochs": "3",
+    "base": "ibm-granite/granite-4.0-350m",
+    "base_rev": "bd8a1497065c0d6ba1ef19af6b0d2b14bacf71c2"
+   },
+   "not_before": "2026-12-12T00:20:00Z",
+   "depends_on": [],
+   "budget_gpu_min": 150,
+   "hypothesis": "Ein kleines Modell, auf die kurze Routing-Anweisung trainiert (rund 60 statt 1555 Tokens), wählt das Werkzeug so gut wie das Standardmodell mit der langen Anweisung, bei einem Bruchteil des Prefills.",
+   "success": "nach Umwandlung und router-cascade.yml: clean 30/30, human 57/57, dach 10/10, lab 160/160, 0 kritisch, Routing p50 deutlich unter dem des Klonpfads",
+   "abort": "ein verbindliches Tor verfehlt, oder zusätzlicher Speicher über 300 MB ohne Latenzgewinn gegenüber Klon mit freier Routenzeile; Umwandlung der Architektur (GraniteMoeHybrid) in ein von der Laufzeit lesbares Format nicht möglich",
+   "note": "Ersatz für TR-001: gleiche Größenklasse, Lizenz Apache-2.0 (Hugging-Face-Modellkarte 11.12.2026 geprüft), mehrsprachig mit Deutsch; Weitergabe ohne Umsatzgrenze"
   }
  ]
 }

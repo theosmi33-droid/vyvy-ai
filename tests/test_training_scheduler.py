@@ -22,7 +22,7 @@ def entry(i, status="open", at="2026-12-12T00:20:00Z", deps=(), **inputs):
 def test_the_real_plan_is_valid_and_not_due_before_the_quota_week_starts():
     plan = S.load()
     assert all(S.valid(e) == [] for e in plan["entries"]) and len({e["id"] for e in plan["entries"]}) == len(plan["entries"])
-    assert S.due(plan, T("2026-12-11T12:00:00Z")) is None and S.due(plan, T("2026-12-12T00:21:00Z"))["id"] == "TR-001"
+    assert S.due(plan, T("2026-12-11T12:00:00Z")) is None and S.due(plan, T("2026-12-12T00:21:00Z"))["id"] == "TR-002"  # TR-001 (LFM, Umsatzgrenze der Lizenz) ist gesperrt, TR-002 (Apache-2.0) ist der Ersatz
 
 
 def test_an_entry_is_due_once_and_a_dispatched_entry_is_not_started_again():
@@ -57,3 +57,12 @@ def test_the_command_line_prints_the_due_entry_and_marks_it(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out)["id"] == "A"
     assert S.main(["mark", "A", "dispatched", "--plan", str(p)]) == 0 and json.loads(p.read_text())["entries"][0]["status"] == "dispatched"
     assert S.main(["next", "--plan", str(p), "--now", "2026-12-12T01:00:00Z"]) == 0 and json.loads(capsys.readouterr().out) == {}
+
+
+def test_a_blocked_entry_is_never_due_and_the_license_of_every_open_base_is_not_the_revenue_limited_one():
+    plan = S.load()
+    assert next(e for e in plan["entries"] if e["id"] == "TR-001")["status"] == "blocked"
+    assert S.due({"entries": [{**entry("B"), "status": "blocked"}]}, T("2027-01-01T00:00:00Z")) is None
+    for e in plan["entries"]:
+        if e["status"] == "open":
+            assert "LiquidAI" not in e["inputs"].get("base", ""), e["id"]  # LFM Open License: gewerbliche Nutzung nur unter 10 Mio. USD Jahresumsatz, Entscheidung des Eigentümers

@@ -6,7 +6,7 @@ An entry is DUE when its status is `open`, its `not_before` time has passed and 
 Only workflows and inputs of a short allow list are accepted: the plan is data, never a command.
 
     python tools/training_scheduler.py next [--plan research/training_plan.json] [--now 2026-12-12T00:20:00Z]    prints the due entry as JSON, or {}
-    python tools/training_scheduler.py mark ID STATUS [--note TEXT]                                               sets the status (dispatched, done, failed, open)
+    python tools/training_scheduler.py mark ID STATUS [--note TEXT]                                               sets the status (dispatched, done, failed, open, blocked)
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from pathlib import Path
 PLAN = Path(__file__).resolve().parents[1] / "research" / "training_plan.json"
 ALLOWED_WORKFLOWS = {"router-train.yml"}
 ALLOWED_INPUTS = {"mode": r"push|collect", "slug": r"[a-z0-9][a-z0-9-]{2,40}", "train_n": r"[0-9]{3,6}", "epochs": r"[0-9](\.[0-9])?", "base": r"[A-Za-z0-9._-]+/[A-Za-z0-9._-]+", "base_rev": r"[0-9a-f]{40}"}
-STATUSES = {"open", "dispatched", "done", "failed"}
+STATUSES = {"open", "dispatched", "done", "failed", "blocked"}  # blocked: held back on purpose (a decision of the owner or a license question), never due
 
 
 def load(path: Path = PLAN) -> dict:
