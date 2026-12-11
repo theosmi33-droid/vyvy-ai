@@ -77,6 +77,40 @@
   },
   {
    "kind": "git",
+   "name": "ggml-org/llama.cpp",
+   "version": "9921cd4d82c0e3986887aa4b376f9446729ef8a3",
+   "where": [
+    ".github/workflows/router-train.yml"
+   ],
+   "scope": "product",
+   "status": "none_known",
+   "advisories": [],
+   "kb_classes": [
+    "FC-001",
+    "FC-001",
+    "FC-003",
+    "FC-003",
+    "FC-003",
+    "FC-004",
+    "FC-004",
+    "FC-004",
+    "FC-005",
+    "FC-005",
+    "FC-005",
+    "FC-005",
+    "FC-006",
+    "FC-006",
+    "FC-021",
+    "FC-021",
+    "FC-022",
+    "FC-025",
+    "FC-027",
+    "FC-028",
+    "FC-029"
+   ]
+  },
+  {
+   "kind": "git",
    "name": "PrismML-Eng/llama.cpp",
    "version": "ba8becbe83fc7026ead9775f9f9696b576f64417",
    "where": [
@@ -108,6 +142,8 @@
    "version": "48.0.1",
    "where": [
     "requirements.txt",
+    ".github/workflows/tests-platform.yml",
+    ".github/workflows/tests-platform.yml",
     ".github/workflows/tests.yml"
    ],
    "scope": "product",
@@ -161,6 +197,8 @@
    "name": "hypothesis",
    "version": "6.170.32",
    "where": [
+    ".github/workflows/tests-platform.yml",
+    ".github/workflows/tests-platform.yml",
     ".github/workflows/tests.yml"
    ],
    "scope": "ci",
@@ -290,6 +328,8 @@
     ".github/workflows/research-worker.yml",
     ".github/workflows/research-worker.yml",
     ".github/workflows/research-worker.yml",
+    ".github/workflows/tests-platform.yml",
+    ".github/workflows/tests-platform.yml",
     ".github/workflows/tests.yml"
    ],
    "scope": "ci",
@@ -412,6 +452,8 @@
    "name": "pytest",
    "version": "8.3.3",
    "where": [
+    ".github/workflows/tests-platform.yml",
+    ".github/workflows/tests-platform.yml",
     ".github/workflows/tests.yml"
    ],
    "scope": "ci",
@@ -604,11 +646,11 @@
   }
  ],
  "summary": {
-  "items": 22,
+  "items": 23,
   "unpinned": 1,
   "with_findings": 8,
   "advisories": 184,
-  "product_items": 6,
+  "product_items": 7,
   "product_with_findings": 1
  }
 }
