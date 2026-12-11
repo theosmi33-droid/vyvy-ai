@@ -66,6 +66,7 @@ jobs:
           timeout 3000 python tools/router_train/train.py --base "$BASE" --revision "$BASE_REV" --out /mnt/work/rt --train-n 48 --val-n 16 --epochs 1 --batch 4 --max-length 640 2>&1 | tail -6 | tee train_tail.txt | tee -a "$GITHUB_STEP_SUMMARY"
           echo "train exit: ${PIPESTATUS[0]}" | tee -a "$GITHUB_STEP_SUMMARY"
           ls /mnt/work/rt/router 2>&1 | head -12 | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/router_train/config_align.py --base /mnt/work/cfg/config.json --saved /mnt/work/rt/router/config.json --apply 2>&1 | tee align.txt | tee -a "$GITHUB_STEP_SUMMARY"
           PYTHONPATH=/mnt/work/llama.cpp/gguf-py python /mnt/work/llama.cpp/convert_hf_to_gguf.py /mnt/work/rt/router --outfile /mnt/work/rt/router-f16.gguf --outtype f16 2>&1 | tail -4 | tee convert_tail.txt | tee -a "$GITHUB_STEP_SUMMARY"
           echo "convert exit: ${PIPESTATUS[0]}" | tee -a "$GITHUB_STEP_SUMMARY"
           /mnt/work/build/bin/llama-quantize /mnt/work/rt/router-f16.gguf /mnt/work/rt/router-q4km.gguf Q4_K_M 2>&1 | tail -3 | tee quant_tail.txt | tee -a "$GITHUB_STEP_SUMMARY"
@@ -81,6 +82,7 @@ jobs:
             official_bench.txt
             official_gen.txt
             train_tail.txt
+            align.txt
             convert_tail.txt
             quant_tail.txt
             verify.txt
