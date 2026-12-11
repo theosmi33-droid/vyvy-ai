@@ -1476,5 +1476,27 @@
   "runtime_version": "litert-lm 0.20.1",
   "workflow": "routing-ab.yml",
   "hardware": "GitHub-Actions-VMs: Xeon 6975P-C, AMD EPYC 9V45, Neoverse-V3"
+ },
+ {
+  "id": "E-078",
+  "hypothesis": "Die Aufwärmnachricht der Klon-Vorlage ('Bereit?') bleibt im Verlauf jedes Klons und verursacht die Büro-Einbußen von E-077; eine neutrale oder eine beispielhafte Aufwärmnachricht stellt die Qualität her",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-077"
+  ],
+  "commit": "0d0d02d",
+  "run_id": "48753535005, 48753542841, 48753548874, 48753555126",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "quality": "clone_free mit Aufwärmnachricht ready (E-077), thanks ('Danke, das war alles.'), calendar ('Zeig mir den Kalender von morgen.'); office / office_holdout / lab / human: ready x86 33/36, 35/36, 160/160, 57/57; ready ARM 32/36, 32/36, 159/160, 57/57; thanks x86 33/36, 35/36, 159/160, 57/57; thanks ARM 32/36, 35/36, 159/160, 57/57; calendar x86 31/36, 34/36, 159/160, 56/57; calendar ARM 31/36, 31/36, 160/160, 57/57. W3-000 (Antwortentwurf, das Modell wählt kein Werkzeug) scheitert in allen sechs Läufen. Mit calendar kommen Antworten ohne Uhrzeiten hinzu (times []). Latenz deterministischer Anfragen, Median, 0,71 bis 1,23 s je nach Maschine; freie Zeile 157 bis 242 angenommen, 101 bis 187 verworfen. 0 kritisch",
+  "decision": "Klonpfad bleibt nicht integriert (REJECT mit litert-lm 0.20.1)",
+  "reason": "Die Aufwärmnachricht ist nicht die Hauptursache: W3-000 scheitert mit jeder Variante, eine beispielhafte Nachricht (calendar) verschiebt die Fehler zu fehlenden Uhrzeiten und verschlechtert. Der Klonzustand selbst verändert die Routenwahl bei Antwortentwürfen. Der Latenzgewinn von etwa 90 % ist real, aber mit dem Tor keine Qualitätsverschlechterung nicht vereinbar. Offen: nativer Prefix-Prefill ohne Gesprächszug (in 0.20.1 nicht vorhanden; 0.20.2 nur als GitHub-Release), dann dieselben Arme wiederholen; ob die Fehler am Klonzustand oder an der Einschränkung der Klon-Konversation liegen, ist nicht getrennt",
+  "model_hash": "gemma-4-E2B-it q40-ple-q3",
+  "runtime_version": "litert-lm 0.20.1",
+  "workflow": "routing-ab.yml",
+  "hardware": "GitHub-Actions-VMs: Xeon 6975P-C, AMD EPYC 9V74, Neoverse-N2, Neoverse-V3"
  }
 ]
