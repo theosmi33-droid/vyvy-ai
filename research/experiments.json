@@ -1520,5 +1520,67 @@
   "runtime_version": "litert-lm 0.20.1",
   "workflow": "decode-gap.yml",
   "hardware": "GitHub-Actions-VMs: AMD EPYC 9V45, Xeon 6975P-C, Neoverse-V3; 4 Threads"
+ },
+ {
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "litert-lm 0.20.1",
+  "id": "E-080",
+  "hypothesis": "Der Fehler aus LiteRT-LM PR 4983 und Meldung 2991 (geteilter Zustand zwischen Klonen) erklärt die Büro-Einbußen des Klonpfads auf 0.20.1 mit CPU",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-078"
+  ],
+  "commit": "2bbf444",
+  "run_id": "48787961224",
+  "quality": "Minimale Nachstellung mit dem echten Modell, Greedy, Präfixe von 87, 1291 und 2581 Token, x86 (EPYC 9V74) und ARM (Neoverse-N2), Kontrolle (frisch zweimal) in allen sechs Läufen gleich. Klon einer UNBENUTZTEN Vorlage ist der frischen Unterhaltung in allen Fällen gleich, auch nachdem Geschwister erzeugt haben (21 von 21 Fällen, beide Architekturen). Klon einer AUFGEWÄRMTEN Vorlage weicht als einzelner Klon ab (x86: 87 und 1291 Token, ARM: 87 Token), ohne Geschwister; die Antworten der Geschwisterfälle C, D, E, F sind untereinander gleich (keine Abhängigkeit von der Reihenfolge oder von Geschwistern); bei 2581 Token keine Abweichung",
+  "decision": "Hypothese nicht bestätigt (REJECT als Ursache); neue Hypothese: Vorlage ohne Nachricht",
+  "reason": "Die Abweichung des Klonpfads kommt vom zusätzlichen Gesprächszug der Aufwärmrunde im Verlauf des Klons, nicht von beschädigtem Zustand: ein einzelner aufgewärmter Klon weicht ab, Geschwister ändern nichts. Der gemeldete Geschwistereffekt ist auf 0.20.1 CPU nicht nachgestellt. Eine Vorlage, die nie eine Nachricht erhält (warmup none), ist der frischen Unterhaltung gleich und wird in einem A/B-Lauf auf Qualität und Latenz gemessen (Läufe 48789030015, 48789036981); die frühere Messung (litert-prefix) fand, dass der Prefill bei unbenutzter Vorlage uneinheitlich gespart wird (5,0 gegen 0,39 s)",
+  "model_hash": "gemma-4-E2B-it q40-ple-q3",
+  "workflow": "clone-isolation.yml",
+  "hardware": "GitHub-Actions-VMs: AMD EPYC 9V74, Neoverse-N2; 4 Threads"
+ },
+ {
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "litert-lm 0.20.1",
+  "id": "E-081",
+  "hypothesis": "Der Start des echten Modellservers unter Windows ist mit einem Jobobjekt (Speichergrenze, KILL_ON_JOB_CLOSE) möglich und der Prozessbaum endet mit dem Job",
+  "status": "COMPLETED",
+  "depends_on": [],
+  "commit": "19e10d9",
+  "run_id": "48789114939",
+  "quality": "windows-latest: 4 Tests mit echtem Kind bestanden (im Job, Speichergrenze verweigert die Zuteilung, Schließen beendet das Kind, ungültige Kennung ergibt applied false mit Grund). Offizielle llama-server.exe aus llama.cpp b13171 (SHA-256 5d91f747…, geprüft) mit dem offiziellen granite-4.0-350m Q4_K_M im Job (Grenze 2048 MB): bereit nach 0,6 s, deutsche Antwort korrekt, 106,8 tok/s Decode (2 Threads), Spitze des Jobs 303,3 MB, Server nach dem Schließen des Jobs beendet",
+  "decision": "Bestanden für die Cloud-Umgebung (QUALIFIED, nur windows-latest)",
+  "reason": "Belegt den Start- und Beendigungsweg und das Fehlverhalten bei ungültiger Kennung; belegt nicht: Sandbox, Dateien und Netz, Energiesparzustände, Kundenmaschinen mit Virenschutz, Produktmodell E2B (hier ein 350M-Modell), Speicherdruck. Die Tests der Ausfallsicherung mit Shell-Skript-Attrappe bleiben unter Windows übersprungen und gelten nicht als bestanden",
+  "model_hash": "granite-4.0-350m Q4_K_M (offiziell, Revision e9eb7109)",
+  "workflow": "windows-server.yml",
+  "hardware": "GitHub-Actions windows-latest"
+ },
+ {
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "litert-lm 0.20.1",
+  "id": "E-082",
+  "hypothesis": "Der Weg Training, Speichern, Umwandeln, Quantisieren, Laden und Erzeugen für ibm-granite/granite-4.0-350m (TR-002) funktioniert mit vorhandenen Werkzeugen auf x86 und ARM",
+  "status": "COMPLETED",
+  "depends_on": [],
+  "commit": "0a0afae",
+  "run_id": "48789648086, 48791124240, 48793211823",
+  "quality": "Offizielles GGUF Q4_K_M (222,6 MiB, 352 Mio. Parameter): x86 EPYC 7763 Prefill 342 tok/s, Decode 117,6; ARM Neoverse-N2 271 und 121,6; deutsche Antwort korrekt. Rundlauf (48 Zeilen, 1 Epoche, nur Kompatibilität): zwei Fehler gefunden und behoben: (1) SFTConfig kennt warmup_ratio mit Transformers 5.27.0 und TRL 1.20.0 nicht mehr; (2) Transformers 5 speichert layer_types als full_attention statt attention, der Umwandler hält die Schichten dann für rekurrent und die Datei lädt nicht (tensor blk.0.ssm_in.weight not found). Mit config_align.py: Umwandeln und Quantisieren grün, die Datei lädt und erzeugt (x86: Prefill 940 tok/s (pp128), Decode 138; ARM: 421 und 122; die Antworten sind nach 48 Zeilen Training erwartungsgemäß ohne Wert)",
+  "decision": "Weg qualifiziert (QUALIFIED für die Kompatibilität); Modellqualität nicht geprüft",
+  "reason": "Ohne diese Vorprüfung wäre TR-002 beim Training abgebrochen, danach wäre die Datei nicht ladbar gewesen. Pakete sind im Kaggle-Kernel auf transformers 5.27.0, trl 1.20.0, datasets 5.2.0 festgelegt. Offen: Qualität des trainierten Routers (clean, human, dach, lab, 0 kritisch), Speicherbedarf des Routers neben dem Schreibmodell, Integration in den Router-Ablauf (router-cascade.yml)",
+  "model_hash": "ibm-granite/granite-4.0-350m bd8a1497",
+  "workflow": "granite-preflight.yml",
+  "hardware": "GitHub-Actions-VMs: AMD EPYC 7763, Neoverse-N2; 4 Threads"
  }
 ]
