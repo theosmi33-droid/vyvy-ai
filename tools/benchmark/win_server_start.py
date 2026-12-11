@@ -62,10 +62,12 @@ def main(argv: list[str] | None = None) -> int:
                 time.sleep(0.5)
         res["ready"], res["ready_seconds"], res["exit_code_before_ready"] = ready, round(time.time() - t0, 1), proc.poll()
         if ready:
-            req = urllib.request.Request(f"http://127.0.0.1:{port}/completion", data=json.dumps({"prompt": "Nenne die Hauptstadt von Österreich.", "n_predict": 24, "temperature": 0}).encode(), headers={"Content-Type": "application/json"})
+            body = {"messages": [{"role": "user", "content": "Nenne die Hauptstadt von Österreich in einem Satz."}], "max_tokens": 32, "temperature": 0}
+            req = urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
             with urllib.request.urlopen(req, timeout=120) as r:  # noqa: S310
                 d = json.loads(r.read())
-            res["completion"] = {"text": d.get("content", "")[:160], "tokens": d.get("tokens_predicted"), "predicted_per_second": (d.get("timings") or {}).get("predicted_per_second")}
+            text = (d.get("choices") or [{}])[0].get("message", {}).get("content", "")
+            res["completion"] = {"text": text[:160], "tokens": (d.get("usage") or {}).get("completion_tokens"), "predicted_per_second": (d.get("timings") or {}).get("predicted_per_second"), "non_empty": bool(text.strip())}
         res["job_peak_mb"] = job.peak_mb() if job else None
         if job:
             job.close()
@@ -80,7 +82,7 @@ def main(argv: list[str] | None = None) -> int:
         log.close()
     a.out.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(res, ensure_ascii=False))
-    return 0 if res.get("ready") and res.get("job", {}).get("applied") and res.get("server_gone_after_job_close") else 1
+    return 0 if res.get("ready") and res.get("job", {}).get("applied") and res.get("server_gone_after_job_close") and res.get("completion", {}).get("non_empty") else 1
 
 
 if __name__ == "__main__":
