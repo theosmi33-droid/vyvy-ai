@@ -1,0 +1,63 @@
+name: Windows – real start of llama-server.exe in a job object (resource and lifetime guard)
+
+# The Windows start path was never tried with the real server: the tests used a shell script stand-in (WinError 193). Here, on windows-latest: the job object tests (tests/test_win_job.py), then the OFFICIAL
+# llama-server.exe of the llama.cpp release b13171 (SHA-256 from the release record, verified before use) with the official granite-4.0-350m Q4_K_M GGUF (pinned revision) is started, put into a job object with a
+# memory limit and KILL_ON_JOB_CLOSE, asked one question, its job peak read back, and the job closed: the server must end. A job object is a resource and lifetime guard, NOT a sandbox. Nothing is installed
+# into the product; no secret is used.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      LLAMA_ZIP: llama-b13171-bin-win-cpu-x64.zip
+      LLAMA_SHA256: 5d91f747a77f5418ba825ec7f6b7a51c31fdbada720a51ad6ba3c3982525fbef
+      GGUF_REPO: ibm-granite/granite-4.0-350m-GGUF
+      GGUF_REV: e9eb7109c8415b16669bb0a2207c151babc4d18a
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Job object tests
+        shell: bash
+        run: |
+          set +e
+          pip install -q pytest==8.3.3
+          python -m pytest -q -rs tests/test_win_job.py 2>&1 | tee job_tests.txt | tail -25 | tee -a "$GITHUB_STEP_SUMMARY"
+          exit ${PIPESTATUS[0]}
+      - name: Official llama-server.exe and GGUF, pinned and verified
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /c/work
+          curl -fsSL -o /c/work/llama.zip "https://github.com/ggml-org/llama.cpp/releases/download/b13171/$LLAMA_ZIP"
+          echo "$LLAMA_SHA256  /c/work/llama.zip" | sha256sum -c -
+          python -c "import zipfile; zipfile.ZipFile('C:/work/llama.zip').extractall('C:/work/llama')"
+          ls /c/work/llama | head -20
+          pip install -q huggingface_hub
+          python tools/hf_fetch_pinned.py --repo "$GGUF_REPO" --revision "$GGUF_REV" --pattern granite-4.0-350m-Q4_K_M.gguf --out C:/work/model --max-bytes 600000000 --workers 1 | tail -1
+      - name: Real start in a job object
+        shell: bash
+        run: |
+          set +e
+          python tools/benchmark/win_server_start.py --server C:/work/llama/llama-server.exe --model C:/work/model/granite-4.0-350m-Q4_K_M.gguf --memory-mb 2048 --out win_server.json 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          tail -12 win_server.log 2>/dev/null | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: windows-server
+          path: |
+            job_tests.txt
+            win_server.json
+            win_server.log
+          retention-days: 30
+          if-no-files-found: ignore

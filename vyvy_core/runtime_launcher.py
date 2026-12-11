@@ -20,6 +20,7 @@ import argparse
 import hashlib
 import json
 import shutil
+import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -114,6 +115,13 @@ class Runtime:
     def _confine(self, pid: int) -> None:
         """Put the freshly started model process into the confined group: the first time the group is created (with consent and a delegated controller), every restart of the supervisor joins the same group."""
         budget_mb = int(self.classes[self.profile["class"]].ai_budget_bytes / 1_000_000)
+        if sys.platform == "win32":  # Windows: a job object with a memory limit and KILL_ON_JOB_CLOSE (a resource and lifetime guard, not a sandbox); fails closed with the reason
+            from vyvy_core import win_job
+
+            res = win_job.confine(pid, budget_mb)
+            self._job = res.pop("job")
+            self.protection = {**res, "pid": pid}
+            return
         if self._group is not None:
             (self._group / "cgroup.procs").write_text(str(pid))
             self.protection = {**self.protection, "pid": pid}
