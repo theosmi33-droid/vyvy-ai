@@ -20,9 +20,9 @@ on:
         options: ["ready", "thanks", "calendar", "none"]
         default: "ready"
       layout:
-        description: "Place of the earlier request in the static layout (a after the list, b before it, c after the request)"
+        description: "Place of the earlier request in the static layout (a after the list, b before it, c after the request, e follow-ups in the qualified layout)"
         type: choice
-        options: ["a", "b", "c"]
+        options: ["a", "b", "c", "e"]
         default: "a"
       runner:
         description: "Runner label: ubuntu-24.04 (x86-64) or ubuntu-24.04-arm (ARM64)"

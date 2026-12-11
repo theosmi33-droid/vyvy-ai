@@ -112,6 +112,8 @@ def compact_messages(utterance: str, listing: str, earlier: str = "", static_sys
     catalog, what was asked before and the request move into the user message. Without it (default) the catalog and the earlier request are part of the system message, as the suites were qualified."""
     if static_system:
         layout = os.environ.get("VYVY_STATIC_LAYOUT", "a")  # measurement variants of the place of the earlier request (E-083: with layout a the follow-up "Formuliere eine Antwort" repeated the earlier tool, W3-000): a = after the list, b = before it, c = after the request
+        if layout == "e" and earlier:  # a follow-up turn takes the layout the suites were qualified with (list and earlier request inside the system message); turns without an earlier request stay static. The LiteRT engine joins all user messages into one text and drops assistant messages, so the earlier request cannot become a real turn there
+            return [{"role": "system", "content": ROUTE_PROMPT_COMPACT + "\nVerfügbar für diese Person:\n" + listing + earlier}, {"role": "user", "content": utterance}]
         if layout == "b" and earlier:
             body = earlier.strip("\n") + "\n\nVerfügbar für diese Person:\n" + listing + "\n\nAnfrage der Person: " + utterance
         elif layout == "c" and earlier:

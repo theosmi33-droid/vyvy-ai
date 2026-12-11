@@ -29,3 +29,11 @@ def test_b_puts_the_earlier_request_first_and_c_after_the_request(monkeypatch):
 
 def test_without_an_earlier_request_all_layouts_are_the_same(monkeypatch):
     assert user("a", monkeypatch, "") == user("b", monkeypatch, "") == user("c", monkeypatch, "")
+
+
+def test_e_uses_the_qualified_layout_for_follow_ups_and_the_static_one_otherwise(monkeypatch):
+    monkeypatch.setenv("VYVY_STATIC_LAYOUT", "e")
+    follow = compact_messages("Formuliere eine Antwort", LIST, EARLIER, True)
+    assert follow == compact_messages("Formuliere eine Antwort", LIST, EARLIER, False)  # the same bytes as the default layout without the switch
+    first = compact_messages("Was will Hoffmann?", LIST, "", True)
+    assert first[0] == {"role": "system", "content": ROUTE_PROMPT_COMPACT} and first[1]["content"].startswith("Verfügbar für diese Person:")
