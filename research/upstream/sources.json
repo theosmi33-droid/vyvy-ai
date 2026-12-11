@@ -1071,6 +1071,18 @@
     [
      "issues",
      3949
+    ],
+    [
+     "pulls",
+     4983
+    ],
+    [
+     "issues",
+     4394
+    ],
+    [
+     "issues",
+     4641
     ]
    ],
    "purpose": "Die Laufzeit des Produkts: Klonzustand, Präfix-Cache, Sitzungen, Spekulation (Befunde E-075 bis E-078 gegen bekannte Fehler abgleichen)"

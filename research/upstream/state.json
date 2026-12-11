@@ -199,19 +199,32 @@
    "updated_at": "2026-12-08T10:15:06Z"
   },
   "google-ai-edge/LiteRT-LM": {
+   "advisories": {
+    "done": true,
+    "errors": [],
+    "seen": 0,
+    "status": 200
+   },
    "issues": {
-    "after": null,
-    "done": false,
+    "after": "Y3Vyc29yOnYyOpLPAAABoly4n0jPAAAAAZuli4A%3D",
+    "done": true,
     "errors": [],
     "index": 1,
-    "kept": 0,
+    "kept": 328,
     "mode": "cursor",
-    "newest": null,
-    "next_page": 1,
-    "oldest": null,
-    "seen": 0,
+    "newest": "2026-12-11T09:02:15Z",
+    "next_page": 52,
+    "oldest": "2025-04-25T01:09:16Z",
+    "seen": 5046,
     "total": 5046
-   }
+   },
+   "releases": {
+    "done": true,
+    "errors": [],
+    "next_page": 2,
+    "seen": 38
+   },
+   "updated_at": "2026-12-11T12:04:39Z"
   },
   "guidance-ai/llguidance": {
    "advisories": {
@@ -418,7 +431,7 @@
    "updated_at": "2026-12-08T10:13:05Z"
   }
  },
- "last_backfill_at": "2026-12-11T12:01:09Z",
+ "last_backfill_at": "2026-12-11T12:04:39Z",
  "last_run_at": "2026-12-07T22:37:31Z",
  "schema": 1,
  "sources": {
