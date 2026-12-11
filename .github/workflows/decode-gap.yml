@@ -1,0 +1,66 @@
+name: Decode gap – Python interface against the litert-lm CLI on one VM
+
+# E-075 measured the same decode rate of about 28.7 tok/s on three different CPUs (AMD EPYC 9V74, 7763, Neoverse-V3) through the Python interface, while the CLI benchmark reached 40 to 42 tok/s on a Zen 5
+# VM (same-vm-engines). A bandwidth limit would differ between those CPUs, a software limit would not. Per cell, on ONE VM, one after the other: the CLI with a short and a long prompt, then
+# tools/benchmark/decode_gap.py (streamed short, streamed long, blocking short). Nothing is switched on in the product by this run.
+on:
+  workflow_dispatch:
+    inputs:
+      threads:
+        description: "Thread count"
+        type: string
+        default: "4"
+
+permissions:
+  contents: read
+
+jobs:
+  gap:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: x86-a, runner: ubuntu-24.04}
+          - {name: x86-b, runner: ubuntu-24.04}
+          - {name: arm, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      THREADS: ${{ inputs.threads }}
+    steps:
+      - name: Validate the input
+        run: |
+          set -euo pipefail
+          [[ "$THREADS" =~ ^[0-9]{1,2}$ ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine, package, file
+        run: |
+          set -euo pipefail
+          { lscpu | grep -E "Model name|Architecture|Thread|Core"; grep MemTotal /proc/meminfo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          pip install -q litert-lm
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+      - name: CLI benchmark, short and long prompt
+        run: |
+          set +e
+          { for p in 32 1024; do for rep in 1 2 3; do echo "cli prompt $p run $rep"; litert-lm benchmark /mnt/work/model/gemma-4-E2B-it.litertlm --backend cpu --cpu-thread-count "$THREADS" --speculative-decoding off -p "$p" -d 192 2>&1 | grep -E "Prefill speed|Decode speed|Time to first token"; done; done; } 2>&1 | tee cli.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Python interface, same VM, same model
+        run: |
+          set +e
+          timeout 1800 python tools/benchmark/decode_gap.py --model /mnt/work/model/gemma-4-E2B-it.litertlm --threads "$THREADS" --reps 3 --max-tokens 192 --out gap.json 2>&1 | tail -10 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: decode-gap-${{ matrix.name }}
+          path: |
+            machine.txt
+            cli.txt
+            gap.json
+          retention-days: 30
+          if-no-files-found: ignore
