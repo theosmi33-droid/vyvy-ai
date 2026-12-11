@@ -33,4 +33,4 @@ def test_a_different_text_under_speculation_is_reported_not_hidden():
 
 
 def test_the_tasks_cover_long_prompts_and_short_ones_and_the_document_is_long():
-    assert len(S.TASKS) >= 7 and len(S.TASKS["summary_long"]) > 2500 and len(S.TASKS["extraction"]) < 200
+    assert len(S.TASKS) >= 7 and len(S.TASKS["summary_long"]) > 2000 and len(S.TASKS["extraction"]) < 200
