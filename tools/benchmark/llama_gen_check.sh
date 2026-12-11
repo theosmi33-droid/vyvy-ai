@@ -3,14 +3,14 @@
 #   tools/benchmark/llama_gen_check.sh <llama-server> <model.gguf> <port> "<question>"
 set -uo pipefail
 server="$1"; model="$2"; port="$3"; question="$4"
-timeout 45 "$server" -m "$model" --host 127.0.0.1 --port "$port" -c 2048 -t 4 > "gen_server_${port}.log" 2>&1 &
+timeout 90 "$server" -m "$model" --host 127.0.0.1 --port "$port" -c 2048 -t "${THREADS:-4}" > "gen_server_${port}.log" 2>&1 &
 pid=$!
 ready=0
-for i in $(seq 1 40); do
+for i in $(seq 1 80); do
   if curl -fs -m 2 "http://127.0.0.1:${port}/health" > /dev/null 2>&1; then ready=1; break; fi
   sleep 1
 done
-if [ "$ready" != "1" ]; then echo "server not ready after 40 s"; tail -5 "gen_server_${port}.log"; exit 1; fi
+if [ "$ready" != "1" ]; then echo "server not ready after 80 s"; tail -5 "gen_server_${port}.log"; exit 1; fi
 body=$(python3 -c "import json,sys; print(json.dumps({'messages':[{'role':'user','content':sys.argv[1]}],'max_tokens':32,'temperature':0}))" "$question")
 resp=$(curl -fs -m 100 -H 'Content-Type: application/json' -d "$body" "http://127.0.0.1:${port}/v1/chat/completions")
 python3 -c "

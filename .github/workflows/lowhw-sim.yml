@@ -1,0 +1,71 @@
+name: Low-hardware simulation – memory ceiling and cores of a small machine on a cloud runner (Lite path against the E2B path)
+
+# Question: what fits on a 1, 2, 4, 6 GB machine with 2 cores? Per cell, ONE command runs under tools/benchmark/limit_run.py: a memory limit (cgroup v2, swap off) and 2 cores. Cases:
+#   lite      the official llama-server of llama.cpp b13171 (SHA-256 verified) with the official granite-4.0-350m Q4_K_M (223 MB), one chat question: the Lite path (small model, no free text of the large one)
+#   standard  the LiteRT-LM Python interface with the Google gemma-4-E2B container (2.4 GB), 64 tokens: the Standard path (a stand-in of the frozen own file)
+# Reported: verdict (fits, oom, failed), memory peak (page cache of the model file included), seconds, decode rate. NOT simulated: memory bandwidth, cache size, instruction set, clock of an old CPU: a fit here is
+# necessary, not sufficient for the real device. Nothing is committed, no secret is used.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sim:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: x86, runner: ubuntu-24.04, asset: llama-b13171-bin-ubuntu-x64.tar.gz, sha: 9dfd06783e12d2d03db426fa77497f380acea847b8b3ce1c24b9d6b11b401e9b}
+          - {name: arm, runner: ubuntu-24.04-arm, asset: llama-b13171-bin-ubuntu-arm64.tar.gz, sha: 3e4742f96a224d3e28f5eddb9e35dbe69927e63f9abde50fd42231038c4e237d}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    env:
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      GGUF_REPO: ibm-granite/granite-4.0-350m-GGUF
+      GGUF_REV: e9eb7109c8415b16669bb0a2207c151babc4d18a
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Machine, official binaries and models, pinned
+        run: |
+          set -euo pipefail
+          { lscpu | grep -E "Model name|Architecture|Thread|Core"; grep MemTotal /proc/meminfo; stat -fc "cgroup fs: %T" /sys/fs/cgroup; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          curl -fsSL -o /mnt/work/llama.tar.gz "https://github.com/ggml-org/llama.cpp/releases/download/b13171/${{ matrix.asset }}"
+          echo "${{ matrix.sha }}  /mnt/work/llama.tar.gz" | sha256sum -c -
+          mkdir -p /mnt/work/llama && tar -xzf /mnt/work/llama.tar.gz -C /mnt/work/llama
+          find /mnt/work/llama -name llama-server | head -2
+          pip install -q litert-lm-api==0.20.1 huggingface_hub
+          python tools/hf_fetch_pinned.py --repo "$GGUF_REPO" --revision "$GGUF_REV" --pattern granite-4.0-350m-Q4_K_M.gguf --out /mnt/work/lite --max-bytes 600000000 --workers 1 | tail -1
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+      - name: Lite path under 512 MB, 1, 2 GB and 2 cores
+        run: |
+          set +e
+          SERVER="$(find /mnt/work/llama -name llama-server | head -1)"
+          export LD_LIBRARY_PATH="$(dirname "$SERVER")"
+          for mem in 512 1024 2048; do
+            sudo -E env "PATH=$PATH" "THREADS=2" python tools/benchmark/limit_run.py --mem-mb "$mem" --cpus 0,1 --uid "$(id -u)" --gid "$(id -g)" --out "lite_${mem}.json" -- bash tools/benchmark/llama_gen_check.sh "$SERVER" /mnt/work/lite/granite-4.0-350m-Q4_K_M.gguf "$((18100 + mem / 100))" "Nenne die Hauptstadt von Österreich in einem Satz." | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Standard path (E2B container) under 2, 3, 4, 6 GB and 2 cores
+        run: |
+          set +e
+          for mem in 2048 3072 4096 6144; do
+            sudo -E env "PATH=$PATH" python tools/benchmark/limit_run.py --mem-mb "$mem" --cpus 0,1 --uid "$(id -u)" --gid "$(id -g)" --out "standard_${mem}.json" -- python tools/benchmark/decode_gap.py --model /mnt/work/model/gemma-4-E2B-it.litertlm --threads 2 --reps 1 --max-tokens 64 --out "gap_${mem}.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: lowhw-sim-${{ matrix.name }}
+          path: |
+            machine.txt
+            lite_*.json
+            standard_*.json
+            gap_*.json
+          retention-days: 30
+          if-no-files-found: ignore
