@@ -441,7 +441,7 @@ def test_the_start_path_builds_the_command_from_the_profile_and_runs_the_model_u
         while time.monotonic() < end and rt.sup.state != NORMAL:
             rt.tick()
             time.sleep(0.2)
-        assert rt.sup.state == NORMAL and rt.admit() == (True, ""), [(e.get("to"), e.get("why"), e.get("reason")) if isinstance(e, dict) else e for e in rt.sup.events][-6:]  # the events name the reason when a platform cannot reach NORMAL
+        assert rt.sup.state == NORMAL and rt.admit() == (True, ""), " | ".join(f"{e.kind}: {e.reason}" for e in rt.sup.events[-5:])  # the events name the reason when a platform cannot reach NORMAL
     finally:
         rt.stop()
     assert not rt.sup.alive() and rt.admit()[0] is False
