@@ -51,6 +51,9 @@ CHATTER_HOLDOUT = {
 }
 FRAGMENT = {"follow_up": (["Und morgen?", "Und die andere?", "Und im Januar?", "Das auch noch", "Und bei der zweiten?", "Genauso für Freitag", "Noch einmal bitte", "Und davor?"], ["Und übermorgen?", "Und der Rest?", "Und die davor?", "Das auch"])}
 FRAGMENT_HOLDOUT = {"repeat_with_change": ["Dasselbe bitte für nächste Woche", "Wie vorhin, aber für Montag", "Auch für den Kunden Huber", "Analog dazu die Mail", "Das Gleiche mit der Rechnung", "Wie eben, nur für Dienstag"]}
+# hard negative pairs for TRAIN and VALIDATION: requests that begin like a remark ("Ich brauche das gleich" is chatter, "Ich brauche die Termine am Freitag" is work); other objects than the holdout objects
+REQUEST_PAIR_OBJECTS = ["die Termine am Freitag", "die offenen Aufgaben", "meine Stunden im November", "die Rechnungsliste", "die Mail von Frau Berger", "den Vertrag mit der Firma Lindner", "die Summe der Spalte Kosten", "den Stand im Projekt Lagerhalle"]
+REQUEST_PAIR_FORMS = (["Ich brauche {o}", "Ich möchte {o} sehen", "Ich will wissen: {o}", "Ich suche {o}"], ["Ich benötige {o}", "Ich möchte gern {o} haben", "Ich bräuchte kurz {o}"])
 REQUEST_HOLDOUT_FORMS = ["Könnten Sie mir bitte {o} zeigen?", "Wären Sie so freundlich, {o} herauszusuchen?", "Ich hätte gern {o}.", "{o} bitte", "Bräuchte {o}", "Dürfte ich {o} sehen?", "Mir wäre {o} wichtig"]
 REQUEST_HOLDOUT_OBJECTS = ["die Termine für morgen", "die überfälligen Aufgaben", "meine Stunden diese Woche", "eine Zusammenfassung der Mail von Herrn Aigner", "die Summe der Spalte Betrag", "die Kündigungsfrist im Mietvertrag", "was im Projekt Neubau Ostring fehlt"]
 
@@ -125,11 +128,21 @@ def generate(split: str, n: int, seed: int = 1, forbid: set[str] | None = None) 
         else:
             form = rng.choice(frag_forms)
             add(_row(_variant(form.format(d=rng.choice(days)), rng, lead=False), "FRAGMENT", "follow_up" if split != "holdout" else "repeat_with_change", split))
+    if split != "holdout":
+        for o in REQUEST_PAIR_OBJECTS:
+            for f in REQUEST_PAIR_FORMS[k]:
+                for _ in range(2):
+                    add(_row(_variant(f.format(o=o), rng), "REQUEST", "request_pairs", split))
     exclude = G.acceptance_utterances()
     gsplit = {"train": "train", "validation": "val", "holdout": "test"}[split]
     for r in G.generate(gsplit, want_req * 2, rng.randrange(10**6), exclude):
         if sum(1 for x in rows.values() if x["label"] == "REQUEST") >= want_req + (len(REQUEST_HOLDOUT_OBJECTS) * len(REQUEST_HOLDOUT_FORMS) if split == "holdout" else 0):
             break
+        if r["target"].split("|")[0] == "none":
+            continue  # the generator's `none` rows are thanks and vague words ("Danke", "Mach es", "Hm, was meinst du dazu?"): no work request, measured as wrongly labelled in the first training run
+        if r.get("earlier"):
+            add(_row(r["utterance"], "FRAGMENT", "generator_follow_up", split))  # a request that the generator made WITH an earlier request ("und gestern?") depends on it: a fragment, not a request of its own
+            continue
         add(_row(r["utterance"], "REQUEST", "generator_" + r["group"], split))
     return list(rows.values())
 
