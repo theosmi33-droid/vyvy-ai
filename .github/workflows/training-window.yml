@@ -1,0 +1,56 @@
+name: Training window – start the planned Kaggle training once the weekly quota has been renewed
+
+# The weekly GPU quota of Kaggle is renewed on Saturday 00:00 UTC. At 00:20 UTC (and on demand) the next DUE entry of research/training_plan.json is started: due = status open, time reached, predecessors done
+# (tools/training_scheduler.py). Exactly one entry per start; the entry is marked `dispatched` and the plan is pushed BEFORE the target workflow is started, so that a second start cannot start it again; the
+# target workflow (router-train.yml) checks the quota on its own and stops when it is not enough. Only workflows and inputs of a short allow list are accepted. This workflow starts nothing else, does not
+# chain itself, holds no Kaggle secret, and does not touch research/control.json (the switch of the owner for the permanent research lane).
+on:
+  schedule:
+    - cron: "20 0 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: write  # the plan with the mark `dispatched`
+  actions: write   # start the target workflow
+
+concurrency:
+  group: training-window
+  cancel-in-progress: false
+
+jobs:
+  start:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Next due entry, mark, push, start
+        run: |
+          set -euo pipefail
+          python tools/training_scheduler.py next > due.json
+          cat due.json
+          if [ "$(python -c "import json; print(bool(json.load(open('due.json'))))")" != "True" ]; then echo "Nothing is due." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          ID="$(python -c "import json; print(json.load(open('due.json'))['id'])")"
+          WF="$(python -c "import json; print(json.load(open('due.json'))['workflow'])")"
+          python -c "
+          import json
+          for k, v in json.load(open('due.json'))['inputs'].items():
+              print('-f')
+              print(f'{k}={v}')
+          " > args.txt
+          python tools/training_scheduler.py mark "$ID" dispatched --note "training-window run $GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/training_plan.json
+          git commit -q -m "Trainingsplan: $ID gestartet (training-window, Lauf $GITHUB_RUN_ID)"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          mapfile -t ARGS < args.txt
+          gh workflow run "$WF" --ref main "${ARGS[@]}"
+          echo "Started $WF for $ID: $(tr '\n' ' ' < args.txt)" | tee -a "$GITHUB_STEP_SUMMARY"

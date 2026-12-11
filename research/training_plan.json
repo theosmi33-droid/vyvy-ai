@@ -1,0 +1,18 @@
+{
+ "schema": 1,
+ "note": "Plan der Kaggle-Trainings (Cloud, kostenlos). Ein Eintrag wird genau einmal gestartet, wenn sein Zeitpunkt erreicht ist und alle Vorgänger fertig sind; der Start geschieht durch .github/workflows/training-window.yml (Samstag 00:20 UTC, nach der Erneuerung der Wochenquote) und die Quotenprüfung des Zielworkflows entscheidet zusätzlich. Jeder Eintrag nennt Hypothese, Erfolgs- und Abbruchkriterium. research/control.json (Schalter des Eigentümers für den Dauer-Forschungsregler) wird nicht berührt.",
+ "entries": [
+  {
+   "id": "TR-001",
+   "status": "open",
+   "workflow": "router-train.yml",
+   "inputs": {"mode": "push", "slug": "vyvy-router-lfm350-v1", "train_n": "12000", "epochs": "3", "base": "LiquidAI/LFM2.5-350M", "base_rev": "9921cd4d82c0e3986887aa4b376f9446729ef8a3"},
+   "not_before": "2026-12-12T00:20:00Z",
+   "depends_on": [],
+   "budget_gpu_min": 150,
+   "hypothesis": "Ein kleines Modell, auf die kurze Routing-Anweisung trainiert (rund 60 statt 1555 Tokens), wählt das Werkzeug so gut wie das Standardmodell mit der langen Anweisung, bei einem Bruchteil des Prefills.",
+   "success": "nach Umwandlung und router-cascade.yml: clean 30/30, human 57/57, dach 10/10, lab 160/160, 0 kritisch, Routing p50 deutlich unter dem des Klonpfads",
+   "abort": "ein verbindliches Tor verfehlt, oder zusätzlicher Speicher über 300 MB ohne Latenzgewinn gegenüber Klon mit freier Routenzeile; Lizenz LFM (Umsatzgrenze) bleibt Entscheidung des Eigentümers vor jeder Auslieferung"
+  }
+ ]
+}
