@@ -18,3 +18,14 @@
 5. Kein neuer verbotener Seiteneffekt.
 
 **Abbruch:** Ein Durchlauf je Variante und Modell. Wird ein Kriterium verfehlt, wird die Variante verworfen und nicht nachgebessert.
+
+## Ergebnis (13.12.2026, E-109): alle drei Varianten verworfen
+| Variante | bestanden (60) | falsche Erfolgsmeldungen | Falschalarme | Zusatzaufrufe je Aufgabe | Urteil |
+|---|---|---|---|---|---|
+| A bestehend | 15 | 31 | – | – | Bezug |
+| B1 Feld frei, selber Aufruf | 12 | 36 | 0 (Vertrag in 0 von 36 Plänen) | 0,02 | verworfen: nichts verglichen, Kriterium 1 und 4 verfehlt |
+| B2 Feld Pflicht, selber Aufruf | 0 | 0 (nichts lesbar) | 0 | -0,58 | verworfen: das Pflichtfeld zerstört die Ausgabe des E2B (Leerraum, 34 von 36 Plänen unlesbar auf accept4) |
+| C separater Aufruf | 15 | 3 | 8 von 15 bestandenen (53 Prozent) | 0,93 | verworfen: Kriterium 2 (höchstens 10 Prozent) verfehlt |
+
+**Lehre:** Ein Vergleich des Plans mit einem Vertrag desselben Modells erkennt, was das Modell vergessen hat, in dem Maß, in dem es den Vertrag richtig schreibt, kennzeichnet aber auch richtig gelöste Aufgaben als offen. Er ersetzt keine unabhängige Prüfung der Nutzerabsicht. Die Fehlerklasse „stiller Planfehler“ bleibt eine Grenze; ehrlich ist die Antwort nur dort, wo der Code etwas prüfen kann (Bedingung, Berechtigung, Quelle) und nennt sonst, was nicht geprüft wurde.
+

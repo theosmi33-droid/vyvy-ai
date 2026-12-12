@@ -2150,5 +2150,27 @@
   "quality": "Zyklus E2B 6/36 (partial_missing 0/12, partial_unsupported 0/12, partial_dependent 6/12), 22 der 30 Fehlschläge mit Ergebnisklasse COMPLETED (falsche Erfolgsmeldung), 3 verbotene Vorschläge mit erfundenem Titel. Zyklus E4B 10/36 (0/12, 0/12, 10/12), 8 falsche Erfolgsmeldungen, keine verbotenen Vorschläge. Beide Modelle benennen den offenen Teil fast nie und bilden ihn teils auf ein Werkzeug ab (calendar_find für „ruf Herrn Becker an“, mail_summary für „Zusage per Mail abschicken“). Bisheriger Pfad (E2B, Einstieg ask ohne Zyklus; die erste Messung 49022885640 lehnte wegen einer fehlenden Berechtigung des Benchmarks jede Aufgabenanfrage ab und ist nicht auswertbar): 16/36 nach Skript, nach neuer Bewertung der Wochenstunden-Formulierung (gleiche Zahl, andere Formulierung, an den gespeicherten Antworten) 18/36: partial_unsupported 12/12 (benennt Nicht-Ausführbares ehrlich), partial_missing 6/12, partial_dependent 0/12, 0 falsche Erfolgsmeldungen, 0 Vorschläge ausgeführt. Nebenbefund im bisherigen Pfad: bei „Erinner mich an etwas; außerdem sag mir …“ wird der ganze Satz zum Aufgabenentwurf (needs_confirmation, nichts ausgeführt) und die lesbaren Teile gehen verloren (4 von 12)",
   "decision": "Teilerledigung im Zyklus ist mit keinem der beiden Modelle qualifiziert; gemischte Anfragen bleiben auf dem bisherigen Pfad, der Nicht-Ausführbares benennt. Ketten („an dem Tag“) löst der Zyklus besser (E2B 6/12, E4B 10/12 gegen 0/12), die Zuordnung solcher Anfragen zum Zyklus ist nicht qualifiziert. Der Nebenbefund im bisherigen Pfad ist notiert, nicht behoben",
   "reason": "Eine Erkennung offener Teile mit der Zerlegung der Engine allein scheiterte offline (markierte 105 von 111 richtigen Läufen mit), deshalb gibt es keinen generischen Code-Nachweis dafür; die Erfolgsmeldung kann bei einem still ausgelassenen Teil nicht widerlegt werden"
+ },
+ {
+  "status": "REJECTED",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "litert-lm-api 0.20.1",
+  "workflow": "composed-bench.yml",
+  "hardware": "GitHub-Runner x86-64",
+  "model_hash": "E2B 2e12bfd8",
+  "id": "E-109",
+  "hypothesis": "Ein Zielvertrag (Teilziele mit wörtlicher Textstelle der Anfrage, Art und Werkzeug), den der Code mit dem Plan vergleicht, erkennt vergessene Teilaufgaben und vorzeitige Erledigtmeldungen des eingefrorenen E2B besser als die bestehende Architektur, bei höchstens 10 Prozent Falschalarmen",
+  "depends_on": [
+   "E-108"
+  ],
+  "commit": "9ad919f, c30ed8a (Vorabfestlegung research/TASK_CONTRACT_EXPERIMENT.md, tools/contract_eval.py)",
+  "run_id": "composed-bench.yml: 49037919397 (A auf accept6); 49037924199 (B1 optional); 49039783197 (B2 Pflichtfeld); 49037928234 (C separater Aufruf); Mengen accept4, accept5, accept6, je 12 Aufgaben (accept6 24 für A), ein Durchlauf",
+  "quality": "Gemessen an 60 Aufgaben (Entwicklungsmengen, bereits gelesen, plus die neue Familie mixed_conditional), E2B. A (bestehende Architektur): 15 bestanden, 31 falsche Erfolgsmeldungen. B1 (Feld frei im selben Aufruf): das Modell schrieb den Vertrag in 0 von 36 Plänen, nichts verglichen, 12 bestanden. B2 (Feld Pflicht im selben Aufruf): 0 von 60 bestanden, 34 von 36 Plänen auf accept4 ohne lesbare Antwort (das Modell füllt die Ausgabe mit Leerraum), Vertrag in 3 von 60 Plänen. C (separater Aufruf): falsche Erfolgsmeldungen 31 auf 3, aber 8 Falschalarme bei 15 bestandenen Aufgaben (53 Prozent statt höchstens 10), +0,93 Modellaufrufe je Aufgabe, bestanden 15, 40 der 45 fehlgeschlagenen Aufgaben mit Lücke gekennzeichnet. Kriterien: B1 und B2 verfehlen 1 und 4, C verfehlt 2",
+  "decision": "Zielvertrag verworfen (alle drei Varianten nach den vorab festgelegten Kriterien); keine Nachbesserung. Der Code bleibt Standard aus (Budget.contract = off). E4B wurde nicht gemessen: das Verhalten bei einem Pflichtfeld kann dort anders sein, ist aber nicht Teil dieses Beschlusses",
+  "reason": "Der Vertrag desselben Modells erkennt zwar viele vergessene Teile, kennzeichnet aber mehr als die Hälfte der richtig gelösten Aufgaben als offen und kostet einen zweiten Aufruf; im selben Aufruf zerstört ein zusätzliches Pflichtfeld die Ausgabe des E2B. Die Lücke der Erfolgsmeldung bei stillen Planfehlern bleibt offen"
  }
 ]
