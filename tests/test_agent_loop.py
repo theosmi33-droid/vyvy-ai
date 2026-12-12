@@ -166,10 +166,24 @@ def test_a_field_that_does_not_belong_to_a_shape_cannot_be_written():
     assert shapes["run"]["properties"]["steps"]["minItems"] == 1 and shapes["ask"]["properties"]["question"]["minLength"] == 1
 
 
-def test_a_plan_that_only_repeats_what_is_done_ends_the_run_without_asking_again():
-    loop, chat, _, who = make([decide("continue", [step("tasks_overdue")]), decide("continue", [step("tasks_overdue")]), decide("finish")])
+def test_a_plan_that_only_repeats_what_is_done_gets_one_more_chance_and_then_ends_the_run():
+    loop, chat, _, who = make([decide("continue", [step("tasks_overdue")]), decide("continue", [step("tasks_overdue")]), decide("continue", [step("tasks_overdue")]), decide("finish", [step("time_sum", {"period": "woche"})])])
     r = loop.run(who, "Überfällig?", acc.CATALOG)
-    assert r.status == "done" and r.model_calls == 2 and [s.status for s in r.steps] == ["ok", "repeat"] and "no_progress" in r.problems
+    assert r.status == "done" and r.model_calls == 3 and [s.status for s in r.steps] == ["ok", "repeat", "repeat"]  # the fourth plan is never asked for
+    assert "Plane einen NEUEN Schritt" in user_message(chat, 2) and "Plane einen NEUEN Schritt" not in user_message(chat, 1)
+    assert "no_progress" not in r.text and "repeat" not in r.text  # internal codes are not shown to the person
+
+
+def test_after_the_hint_a_new_step_is_run():
+    loop, chat, _, who = make([decide("continue", [step("tasks_overdue")]), decide("continue", [step("tasks_overdue")]), decide("finish", [step("time_sum", {"period": "woche"})])])
+    r = loop.run(who, "Überfällig und Stunden?", acc.CATALOG)
+    assert r.status == "done" and r.model_calls == 3 and [s.status for s in r.steps] == ["ok", "repeat", "ok"] and len(r.reads) == 2
+
+
+def test_the_days_of_the_goal_that_no_step_asked_for_are_named_in_the_state():
+    loop, chat, _, who = make([decide("continue", [step("calendar_day", {"date": "morgen"})]), decide("finish")])
+    loop.run(who, "Termine morgen, sonst übermorgen", acc.CATALOG)
+    assert '"open_days": ["2026-12-09"]' in user_message(chat, 1)
 
 
 def test_what_the_planner_cannot_do_is_told_to_the_person():
@@ -213,3 +227,9 @@ def test_the_reason_why_an_action_was_refused_is_shown_to_the_planner_so_that_it
     r = loop.run(who, "Leg eine Aufgabe an", acc.CATALOG)
     assert r.status == "needs_info" and r.proposals == [] and "task.create" in user_message(chat, 1) and "unknown fields for task.create" in user_message(chat, 1)
     assert "task.create: Angaben title (Pflicht)" in chat.calls[0]["messages"][0]["content"]  # the planner is told which fields an action takes
+
+
+def test_the_adjective_forms_of_a_day_count_as_the_day_of_the_goal():
+    loop, chat, _, who = make([decide("finish", [step("calendar_day", {"date": "2026-12-07"})])])
+    r = loop.run(who, "Zeig meine heutigen Termine", acc.CATALOG)
+    assert r.steps[0].status == "ok" and r.steps[0].args == {"date": "2026-12-07"}

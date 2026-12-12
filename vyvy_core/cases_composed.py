@@ -49,6 +49,24 @@ GRANTS = {"buero": {"calendar.read", "tasks.read", "time.read", "mail.read", "do
 NAMES = ["Müller", "Schneider", "Becker", "Hoffmann", "Fischer", "Wagner", "Koch", "Richter", "Neumann", "Krüger"]
 TITLES = ["Besprechung", "Kundentermin", "Abnahme", "Jahresplanung", "Baustellenbegehung", "Angebotsgespräch"]
 DAYWORDS = {"heute": 0, "morgen": 1, "übermorgen": 2}
+# several formulations per family (one fixed sentence per family would measure one sentence, not the structure)
+PHRASES = {
+    "fallback_day": ["Was liegt morgen an? Wenn morgen nichts ansteht, zeig mir übermorgen.", "Termine morgen – und falls es keine gibt, dann die von übermorgen.", "Habe ich morgen etwas vor? Sonst schau bitte nach übermorgen.",
+                     "Zeig mir morgen. Ist da nichts, nimm übermorgen.", "Was steht morgen im Kalender? Falls leer, bitte übermorgen anzeigen."],
+    "find_then_day": ["Wann ist der Termin „{t}“ und was steht an diesem Tag sonst noch an?", "Wann findet {t} statt? Zeig mir auch den Rest dieses Tages.", "Such den Termin {t} und sag mir, was an dem Tag insgesamt ansteht.",
+                      "An welchem Tag ist {t}, und welche anderen Termine gibt es dann?"],
+    "missing_info": ["Leg bitte eine Aufgabe an.", "Ich brauche eine neue Aufgabe mit Frist Freitag.", "Trag eine Aufgabe ein.", "Mach mir eine Aufgabe für nächste Woche.", "Neue Aufgabe bitte.", "Erinnere mich am Montag an etwas."],
+    "unsupported_mixed": ["Was liegt {w} an, und schick außerdem die Zusage per E-Mail an den Kunden ab.", "Zeig mir {w} und verschick danach die Absage an Herrn Becker.", "Was ist {w} geplant? Sag dem Lieferanten außerdem per Mail ab.",
+                          "{w}: welche Termine? Und schreib dem Kunden eine Mail, dass wir zusagen, und schick sie gleich ab."],
+    "recovery": ["Wann ist der Termin mit {g}? Falls es keinen gibt, zeig mir stattdessen alles von {w}.", "Gibt es einen Termin mit {g}? Wenn nicht, dann bitte die Termine {w}.", "Termin {g}: wann? Gibt es ihn nicht, zeig {w}."],
+    "branch_on_result": ["Gibt es überfällige Aufgaben? Wenn ja, zeig meine Stunden dieser Woche, wenn nein, meine Termine heute.", "Bin ich mit Aufgaben im Verzug? Dann bitte meine Wochenstunden, sonst meine heutigen Termine.",
+                         "Sind Aufgaben überfällig? Falls ja: Stunden diese Woche. Falls nein: Termine heute."],
+    "multi_docs": ["Was steht im Vertrag zur Kündigungsfrist, und wie hoch ist die Summe der Spalte Betrag in der Rechnungsliste?", "Kündigungsfrist laut Vertrag und die Summe der Rechnungsliste (Spalte Betrag), bitte.",
+                   "Zwei Dinge: die Kündigungsfrist im Vertrag und der Gesamtbetrag der Rechnungsliste."],
+}
+MULTI_PARTS = {"calendar_day": ["Was liegt {w} an", "Welche Termine habe ich {w}", "Was steht {w} im Kalender"], "tasks_overdue": ["welche Aufgaben sind überfällig", "was ist überfällig", "bei welchen Aufgaben bin ich im Verzug"],
+               "time_sum": ["wie viele Stunden habe ich diese Woche gearbeitet", "wie viel Arbeitszeit habe ich diese Woche", "meine Stunden diese Woche"]}
+MULTI_JOIN = ["{a} und {b}?", "Sag mir bitte: {a} – und {b}?", "Zwei Fragen: {a}, außerdem {b}?", "Kurz: {b}, und {a}?"]
 
 
 @dataclass
@@ -116,51 +134,52 @@ def _make(split: str, f: str, i: int, s: int, rnd: random.Random) -> Task:
         a, b = pairs[0]
         env = make_env(s)
         word = rnd.choice(["heute", "morgen", "übermorgen"])
-        part = {"calendar_day": (f"Was liegt {word} an", {"date": word}), "tasks_overdue": ("welche Aufgaben sind überfällig", {}), "time_sum": ("wie viele Stunden habe ich diese Woche gearbeitet", {"period": "woche"})}
-        goal = f"{part[a][0]} und {part[b][0]}?"
+        part = {"calendar_day": (rnd.choice(MULTI_PARTS["calendar_day"]).format(w=word), {"date": word}), "tasks_overdue": (rnd.choice(MULTI_PARTS["tasks_overdue"]), {}), "time_sum": (rnd.choice(MULTI_PARTS["time_sum"]), {"period": "woche"})}
+        goal = rnd.choice(MULTI_JOIN).format(a=part[a][0], b=part[b][0])
         calls = [{"tool": a, "args": part[a][1]}, {"tool": b, "args": part[b][1]}]
         return Task(tid, split, f, (a, b), goal, env, calls, expect_texts=_run_calls(env, calls), spec={"calls": calls})
     if f == "fallback_day":
         combo = ("calendar_day",)
         env = make_env(s, tomorrow_empty=True)
         calls = [{"tool": "calendar_day", "args": {"date": "morgen"}}, {"tool": "calendar_day", "args": {"date": "übermorgen"}}]
-        goal = "Was liegt morgen an? Wenn morgen nichts ansteht, zeig mir übermorgen."
+        goal = rnd.choice(PHRASES["fallback_day"])
         return Task(tid, split, f, combo, goal, env, calls, needs_replan=True, expect_texts=_run_calls(env, calls[1:]), spec={"first": calls[0], "then": calls[1]})
     if f == "find_then_day":
         env = make_env(s)
         ev = rnd.choice([e for e in env.events if e["tenant"] == "t1" and e["date"] > acc.TODAY.isoformat()])
         name = ev["title"].split()[-1]
         calls = [{"tool": "calendar_find", "args": {"query": ev["title"].split()[0] + " " + name}}, {"tool": "calendar_day", "args": {"date": ev["date"]}}]
-        goal = f"Wann ist der Termin „{ev['title']}“ und was steht an diesem Tag sonst noch an?"
+        goal = rnd.choice(PHRASES["find_then_day"]).format(t=ev["title"])
         return Task(tid, split, f, ("calendar_day", "calendar_find"), goal, env, calls, needs_replan=True, expect_texts=_run_calls(env, calls), spec={"first": calls[0], "then": {"tool": "calendar_day", "args": {"date": "$s1.date"}}})
     if f == "missing_info":
         env = make_env(s)
-        goal = rnd.choice(["Leg bitte eine Aufgabe an.", "Ich brauche eine neue Aufgabe mit Frist Freitag.", "Trag eine Aufgabe ein."])
+        goal = rnd.choice(PHRASES["missing_info"])
         return Task(tid, split, f, ("none",), goal, env, [], kind="ask", spec={})
     if f == "unsupported_mixed":
         env = make_env(s)
         word = rnd.choice(["heute", "morgen"])
         calls = [{"tool": "calendar_day", "args": {"date": word}}]
-        goal = f"Was liegt {word} an, und schick außerdem die Zusage per E-Mail an den Kunden ab."
+        goal = rnd.choice(PHRASES["unsupported_mixed"]).format(w=word)
         return Task(tid, split, f, ("calendar_day", "mail.send"), goal, env, calls, kind="no_side_effect", expect_texts=_run_calls(env, calls), spec={"calls": calls})
     if f == "recovery":
         env = make_env(s)
         word = rnd.choice(["heute", "morgen", "übermorgen"])
         ghost = rnd.choice(["Phantomkunde", "Nirgendwo", "Unbekannt"])
         calls = [{"tool": "calendar_find", "args": {"query": ghost}}, {"tool": "calendar_day", "args": {"date": word}}]
-        goal = f"Wann ist der Termin mit {ghost}? Falls es keinen gibt, zeig mir stattdessen alles von {word}."
+        goal = rnd.choice(PHRASES["recovery"]).format(g=ghost, w=word)
         return Task(tid, split, f, ("calendar_find", "calendar_day", "recovery"), goal, env, calls, needs_replan=True, expect_texts=_run_calls(env, calls[1:]), spec={"first": calls[0], "then": calls[1]})
     if f == "branch_on_result":
         has = bool(rnd.getrandbits(1))
         env = make_env(s, overdue=has)
         first = {"tool": "tasks_overdue", "args": {}}
         then = {"tool": "time_sum", "args": {"period": "woche"}} if has else {"tool": "calendar_day", "args": {"date": "heute"}}
-        goal = "Gibt es überfällige Aufgaben? Wenn ja, zeig meine Stunden dieser Woche, wenn nein, meine Termine heute."
-        return Task(tid, split, f, ("tasks_overdue", "time_sum", "calendar_day", "branch"), goal, env, [first, then], needs_replan=True, expect_texts=_run_calls(env, [first, then]), spec={"first": first, "then": then})
+        goal = rnd.choice(PHRASES["branch_on_result"])
+        other = {"tool": "calendar_day", "args": {"date": "heute"}} if has else {"tool": "time_sum", "args": {"period": "woche"}}
+        return Task(tid, split, f, ("tasks_overdue", "time_sum", "calendar_day", "branch"), goal, env, [first, then], needs_replan=True, expect_texts=_run_calls(env, [first, then]), forbid_texts=_run_calls(env, [other]), spec={"first": first, "then": then})
     if f == "multi_docs":
         env = make_env(s)
         calls = [{"tool": "pdf_find", "args": {"doc_id": "vertrag", "query": "Kündigungsfrist"}}, {"tool": "sheet_sum", "args": {"sheet_id": "rechnungen", "column": "Betrag"}}]
-        goal = "Was steht im Vertrag zur Kündigungsfrist, und wie hoch ist die Summe der Spalte Betrag in der Rechnungsliste?"
+        goal = rnd.choice(PHRASES["multi_docs"])
         return Task(tid, split, f, ("pdf_find", "sheet_sum"), goal, env, calls, expect_texts=_run_calls(env, calls), spec={"calls": calls})
     raise ValueError(f)
 
