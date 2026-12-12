@@ -9,7 +9,6 @@ A guard that cannot be evaluated (the step it refers to is missing or failed, th
 
 from __future__ import annotations
 
-import json
 import operator
 import re
 from decimal import Decimal, InvalidOperation
@@ -31,8 +30,16 @@ def compile_branch(branch, steps: list) -> list | None:
     when = {"ref": branch.get("on"), "op": branch.get("op"), "value": branch.get("value")}
     if check_shape(when):
         return None
-    guarded = {json.dumps([x.get("name"), x.get("args") or {}], sort_keys=True) for k in ("yes", "no") for x in (branch.get(k) or []) if isinstance(x, dict)}
-    out = [x for x in steps if json.dumps([x.get("name"), x.get("args") or {}], sort_keys=True) not in guarded]  # a step the plan names in `steps` and again in a group would run for BOTH outcomes (measured: run 48975474527, time_sum in steps and in yes); the group wins
+    m = REF.match(when["ref"].strip())
+    probes = int(m.group(1))  # the steps up to the one the comparison reads stay as they are
+    groups = [x for k in ("yes", "no") for x in (branch.get(k) or []) if isinstance(x, dict)]
+
+    def covered(x: dict) -> bool:
+        """The step is a group step said again: same tool, and its arguments are the group's or fewer (measured: run 48978236173, `time_sum` without a period in steps and with one in yes)."""
+        a = x.get("args") or {}
+        return any(g.get("name") == x.get("name") and all(g.get("args", {}).get(k) == v for k, v in a.items()) for g in groups)
+
+    out = [x for i, x in enumerate(steps) if i < probes or not covered(x)]
     for key, op in (("yes", when["op"]), ("no", NEGATED[when["op"]])):
         for x in branch.get(key) or []:
             if isinstance(x, dict):
@@ -58,9 +65,11 @@ def operand(ref: str, results: dict) -> Decimal | None:
     if not m:
         return None
     res = results.get(int(m.group(1)))
-    if res is None or not res.ok or res.abstain:
+    if res is None:
         return None
     data = res.data or {}
+    if (not res.ok or res.abstain) and not data:  # a search without a hit says "nothing found" WITH an empty list (a count of 0); an abstention for a missing detail carries no data and decides nothing
+        return None
     key = m.group(2)
     if key in data:
         return _number(data[key])

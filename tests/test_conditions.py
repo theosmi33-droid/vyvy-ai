@@ -77,11 +77,26 @@ def test_a_skipped_branch_is_no_failure_and_no_reason_to_ask_the_model_again():
     assert len(chat.calls) == 1 and r.status == "done" and not any(e.startswith("calendar_day") for e in r.problems)
 
 
-def test_a_guard_on_a_failed_step_goes_back_to_the_plan_and_the_model_sees_it():
-    plan = [step("tasks_find", {"query": "Phantomprojekt"}), {**step("tasks_overdue"), "when": guard("$s1.tasks", "gt", "0")}]
+def test_a_guard_on_an_abstention_without_data_goes_back_to_the_plan_and_the_model_sees_it():
+    plan = [step("tasks_find", {"query": ""}), {**step("tasks_overdue"), "when": guard("$s1.tasks", "gt", "0")}]  # "which task do you mean?": nothing was searched, so nothing is known
     loop, chat, _, who = make([decide("finish", plan), decide("finish", [step("calendar_day", {"date": "heute"})])])
-    r = loop.run(who, "Wie steht es um das Phantomprojekt? Wenn es Aufgaben gibt, die überfälligen.", acc.CATALOG)
+    r = loop.run(who, "Wie steht es um die Aufgabe? Wenn es Aufgaben gibt, die überfälligen.", acc.CATALOG)
     assert r.model_calls == 2 and '"status": "abstained"' in user_message(chat, 1)
+
+
+def test_a_search_without_a_hit_is_a_count_of_zero_and_the_other_group_runs_in_the_same_plan():
+    plan = {"action": "run", "steps": [step("calendar_find", {"query": "Phantomkunde"})], "branch": {"on": "$s1.events", "op": "gt", "value": "0", "yes": [step("tasks_overdue")], "no": [step("calendar_day", {"date": "heute"})]}, "then": "finish"}
+    loop, chat, _, who = make([plan])
+    r = loop.run(who, "Wann ist der Termin mit Phantomkunde? Falls es keinen gibt, zeig mir heute.", acc.CATALOG)
+    assert [(s.name, s.status) for s in r.steps] == [("calendar_find", "abstained"), ("tasks_overdue", "skipped"), ("calendar_day", "ok")] and r.model_calls == 1
+
+
+def test_the_one_day_the_goal_names_and_no_step_used_yet_replaces_a_day_the_model_calculated():
+    plan = {"action": "run", "steps": [step("calendar_day", {"date": "morgen"})], "branch": {"on": "$s1.events", "op": "eq", "value": "0", "yes": [step("calendar_day", {"date": "2026-12-07"})], "no": []}, "then": "finish"}
+    loop, chat, _, who = make([plan])
+    r = loop.run(who, "Termine morgen – und falls es keine gibt, dann die von übermorgen.", acc.CATALOG)
+    days = [s.args.get("date") for s in r.steps if s.name == "calendar_day" and s.status == "ok"]
+    assert days[0] == "2026-12-08" and all(d in ("2026-12-08", "2026-12-09") for d in days)
 
 
 def test_a_malformed_guard_is_not_executed_as_true():

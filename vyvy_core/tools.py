@@ -182,9 +182,9 @@ def calendar_find(who: Identity, data: PartnerData, today: dt.date, query: str |
             shown = {_fold(x): x for x in re.findall(r"\w{3,}", query or "")}  # the person's own spelling, not the folded one
             return ToolResult(text_de=f"Keinen Termin mit allen Wörtern „{' '.join(shown.get(x, x) for x in words)}“ gefunden; nur „{shown.get(w, w)}“ passt:\n" + "\n".join(lines), facts=lines, sources=[f"Kalender {e['date']}, Termin {e['id']}" for e in part], data={"events": [e["id"] for e in part], "partial_word": w})
     if not hits and len(day_cues) == 1:
-        return ToolResult(ok=False, abstain=f"Einen Termin mit „{' '.join(words)}“ finde ich am {day_cues[0].strftime('%d.%m.%Y')} nicht.")
+        return ToolResult(ok=False, abstain=f"Einen Termin mit „{' '.join(words)}“ finde ich am {day_cues[0].strftime('%d.%m.%Y')} nicht.", data={"events": []})
     if not hits:
-        return ToolResult(ok=False, abstain=f"Einen Termin mit „{query}“ finde ich vom {start.strftime('%d.%m.%Y')} bis {end.strftime('%d.%m.%Y')} nicht.")
+        return ToolResult(ok=False, abstain=f"Einen Termin mit „{query}“ finde ich vom {start.strftime('%d.%m.%Y')} bis {end.strftime('%d.%m.%Y')} nicht.", data={"events": []})
     hits.sort(key=lambda e: (e["date"], e["start"]))
     lines = [f"{dt.date.fromisoformat(e['date']).strftime('%d.%m.%Y')} {e['start']} Uhr: {e['title']}" for e in hits[:5]]
     return ToolResult(text_de="Gefundene Termine:\n" + "\n".join(lines), facts=lines, sources=[f"Kalender {e['date']}, Termin {e['id']}" for e in hits[:5]], data={"events": [e["id"] for e in hits[:5]], "date": hits[0]["date"]})  # "date": the day of the first hit, for a later step that asks about that day
@@ -220,7 +220,7 @@ def tasks_find(who: Identity, data: PartnerData, today: dt.date, query: str | No
         return ToolResult(ok=False, abstain="Welche Aufgabe meinen Sie? Bitte nennen Sie ein Stichwort oder einen Namen aus der Aufgabe.")
     hits = [r for r in data.tasks(who) if all(any(_word_match(w, x) for x in re.findall(r"\w{3,}", _fold(r.get("title", "")))) for w in words)]
     if not hits:
-        return ToolResult(ok=False, abstain=f"Eine Aufgabe mit „{query}“ finde ich nicht.")
+        return ToolResult(ok=False, abstain=f"Eine Aufgabe mit „{query}“ finde ich nicht.", data={"tasks": []})
     hits.sort(key=lambda r: (str(r.get("due") or "9999"), str(r.get("id", ""))))
     lines = []
     for r in hits[:5]:

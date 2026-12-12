@@ -261,8 +261,11 @@ class AgentLoop:
             if isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
                 from_results.add(dt.date.fromisoformat(v))
         candidates = set(state.cues) | from_results
+        used = {dt.date.fromisoformat(r.args["date"]) for r in state.done if r.name == "calendar_day" and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r.args.get("date", "")))}
         if value in candidates:
             return {**args, "date": value.isoformat()}, ""
+        if len(candidates - used) == 1 and used:  # one named day is still open and the plan names a day nobody said: it is the open one (the model's own arithmetic, measured as 2026-12-07 for "übermorgen")
+            return {**args, "date": next(iter(candidates - used)).isoformat()}, ""
         if len(candidates) == 1:  # the only day the words or the results give: the planned day was the model's own arithmetic
             return {**args, "date": next(iter(candidates)).isoformat()}, ""
         return args, "ungrounded_date"
@@ -400,6 +403,10 @@ class AgentLoop:
                 else:
                     state.failures_in_row += 1
                     state.errors.append(f"{rec.name}:{rec.status}")
+                if rec.status == "abstained" and rec.digest and any(x.get("when") is not None for x in decision["steps"][decision["steps"].index(step) + 1:]):
+                    state.failures_in_row = 0  # a search without a hit is the value a later guard reads (count 0), not a failure
+                    state.errors.pop() if state.errors and state.errors[-1].endswith(":abstained") else None
+                    continue
                 if rec.status not in ("ok", "proposed"):
                     review = True
                     break
