@@ -117,6 +117,15 @@ jobs:
           read -r BASE_USED REV_USED < <(python -c "import json; d=json.load(open('kout/run.json')); print(d['base'], d['revision'])")
           python tools/hf_fetch_pinned.py --repo "$BASE_USED" --revision "$REV_USED" --pattern config.json --out basecfg --max-bytes 1000000 | tail -1
           python tools/router_train/config_align.py --base basecfg/config.json --saved kout/router/config.json --apply | tee -a "$GITHUB_STEP_SUMMARY"
+          # Transformers 5 saves the tokenizer in a form the pinned converter cannot read (tokenizer_class TokenizersBackend, extra_special_tokens as a list; cloud collect 48925617825 and 48925620681). The training adds no tokens, so the tokenizer files of the pinned BASE revision replace the saved ones
+          python tools/hf_fetch_pinned.py --repo "$BASE_USED" --revision "$REV_USED" --pattern 'tokenizer*' --pattern 'vocab*' --pattern 'merges.txt' --pattern 'special_tokens_map.json' --pattern 'added_tokens.json' --pattern 'chat_template*' --out basetok --max-bytes 40000000 | tail -1
+          python - <<'PYEOF2'
+          import pathlib, shutil
+          for f in pathlib.Path("basetok").iterdir():
+              if f.is_file():
+                  shutil.copy2(f, pathlib.Path("kout/router") / f.name)
+                  print("tokenizer file from the base:", f.name)
+          PYEOF2
           python llama/convert_hf_to_gguf.py kout/router --outtype f16 --outfile router-f16.gguf
           cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF 2>&1 | tail -1
           cmake --build build -j4 --target llama-quantize 2>&1 | tail -1
