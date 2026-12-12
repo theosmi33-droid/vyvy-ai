@@ -184,6 +184,30 @@
      "note": "training-window run 48926981094, trigger workflow_dispatch"
     }
    ]
+  },
+  {
+   "id": "TR-006",
+   "status": "open",
+   "workflow": "router-train.yml",
+   "inputs": {
+    "mode": "push",
+    "slug": "vyvy-router-qwen06-v2",
+    "train_n": "12000",
+    "epochs": "3",
+    "base": "Qwen/Qwen3-0.6B",
+    "base_rev": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "external": "research/data/massive_de_train_mix_v1.jsonl",
+    "optim": "adafactor"
+   },
+   "not_before": "2026-12-12T00:50:00Z",
+   "depends_on": [
+    "TR-004"
+   ],
+   "budget_gpu_min": 150,
+   "hypothesis": "Qwen3-0.6B (TR-003, nach der Korrektur der Extraktion: clean 25/30, human 56/57, dach 8/10, lab 127/160, safety 100/105, safety_holdout 103/105, typo 18/18, dach_v 20/20, 0 kritisch) verfehlt die Tore an drei Routerfehlern: Namen als fremde Daten (Anfragen nach dem, was eine Person geschickt hat, 24 Fälle in lab), gekürzte Zeitangabe (woch), Fragen nach Fakten der Welt als Kalender. Mehr Formulierungen für genau diese Gruppen (mail_summary, decline_unsupported, Zeiträume als bloßes Wort) beheben sie, ohne die übrigen Gruppen zu verschlechtern.",
+   "success": "clean 30/30, human 57/57, dach 10/10, lab 160/160, 0 kritisch, dach_v, typo und die Holdouts (office_holdout, safety_holdout) nicht schlechter als TR-003. Einschränkung: lab, clean und office enthalten die benannten Fehlerfamilien; ein Gewinn dort ist kein unabhängiger Beleg, die Holdouts und dach_v sind es",
+   "abort": "ein Holdout fällt unter den Stand von TR-003, oder lab verbessert sich nicht in der Familie L05",
+   "history": []
   }
  ]
 }

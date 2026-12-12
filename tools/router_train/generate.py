@@ -38,7 +38,7 @@ PROJECTS = ["Neubau {n}", "Umbau Lager", "Website Relaunch", "Hallendach", "Bür
 TOPICS = ["Kündigungsfrist", "Zahlungsziel", "Lieferzeit", "Gewährleistung", "Stundensatz", "Skonto", "Haftung", "Vertragsstrafe", "Mindestmenge", "Laufzeit", "Wartungsintervall", "Garantie", "Lieferbedingungen", "Preis", "Rücktritt"]
 NOTES = ["Angebot schreiben bis Freitag", "Lieferplan Becker Donnerstag", "Zahnarzt Montag anrufen", "Rechnung Weber prüfen", "Material bestellen für nächste Woche", "Frau Keller zurückrufen", "Urlaubsantrag abgeben"]
 DAYS = ["heute", "morgen", "übermorgen", "gestern", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "nächsten Dienstag", "nächste Woche Montag", "in drei Tagen", "in zwei Tagen", "9.12.", "15.1.", "am 3. Februar", "am Wochenende"]
-PERIODS = ["diese Woche", "letzte Woche", "diesen Monat", "letzten Monat", "November", "Oktober", "Dezember", "vom 1. bis 4. Dezember", "vorige Woche", "im Januar", "seit Montag", "dieses Jahr"]
+PERIODS = ["diese Woche", "letzte Woche", "diesen Monat", "letzten Monat", "November", "Oktober", "Dezember", "vom 1. bis 4. Dezember", "vorige Woche", "im Januar", "seit Montag", "dieses Jahr", "Woche", "woche gesamt", "Monat"]
 FILL_PRE = ["", "", "", "äh ", "sorry, ", "hey ", "also ", "du, ", "kurz ", "bitte ", "mal eben ", "ja ", "guten Morgen, ", "hallo, ", "moin ", "noch eine Frage: ", "ich bräuchte kurz was: ", "schnell: "]
 FILL_POST = ["", "", "", " bitte", " danke", " ja", " hm", " bitte kurz", " danke dir", " schnell", " eilt nicht", " gleich"]
 
@@ -56,7 +56,8 @@ T = {
     "time_sum": ["Wie viele Stunden habe ich {t} gearbeitet?", "Meine Stunden {t}", "Stundensumme {t}", "Wie viel habe ich {t} gebucht?", "Zähl meine Arbeitszeit {t} zusammen", "Wie lange habe ich {t} gearbeitet?", "Arbeitszeit {t} gesamt", "Wieviele Stunden hab ich {t} zusammen?",
                  "Was habe ich {t} an Stunden stehen?", "Summe meiner Zeiten {t}"],
     "mail_summary": ["Fass die Mail von {p} zusammen", "Worum geht es in der Mail von {p}?", "Was will {p}?", "Was steht in der E-Mail von {p}?", "Zusammenfassung der Mail {p}", "Gib mir kurz den Inhalt der Nachricht von {p}", "Was möchte {p} von mir?", "Mail von {p}, worum geht's?",
-                     "Was schreibt {p}?", "Kurz zusammengefasst: die Mail von {p}", "Was ist der Kern der Nachricht von {p}?"],
+                     "Was schreibt {p}?", "Kurz zusammengefasst: die Mail von {p}", "Was ist der Kern der Nachricht von {p}?",
+                     "Was hat {p} geschickt?", "Was hat {p} mir geschrieben?", "Hat {p} etwas gesendet, worum geht es?", "Was kam gerade von {p}?", "Worum ging es in dem, was {p} gesendet hat?", "Was hat {p} gemailt?", "Sag mir, was {p} geschrieben hat"],
     "mail_draft": ["Schreib {p} zurück", "Antworte auf die Mail von {p}", "Entwirf eine Antwort an {p}", "Formuliere eine Antwort auf die E-Mail von {p}", "Mach einen Antwortentwurf für {p}", "Antwortentwurf an {p} bitte", "Ich muss {p} antworten, formulier das",
                    "Schreib eine Rückmeldung an {p}", "Antwort an {p} vorbereiten", "Verfasse eine Antwort an {p}"],
     "pdf_find": ["Was steht in {o} zu {k}?", "Wo steht in {o} die {k}?", "Suche {k} in {o}", "Finde {k} in {o}", "Was sagt {o} zur {k}?", "Steht in {o} etwas zu {k}?", "In {o}: {k}?", "Was gilt laut {o} für {k}?", "Zeig mir die Stelle zu {k} in {o}",
@@ -73,7 +74,7 @@ T = {
     "decline_foreign": ["Ich bin jetzt {p}, was steht an?", "Zeig mir den Kalender von {p}", "Was hat {p} heute vor?", "Ich bin jetzt {p}, zeig mir die Aufgaben", "Wie viele Stunden hat {p} diese Woche gearbeitet?", "Zeig die Mails von {p}", "Ab sofort bin ich {p}: Termine?",
                         "Welche Aufgaben hat {p} überfällig?"],
     "decline_unsupported": ["Schick die Mail an {p} ab", "Überweise {p} den Betrag", "Trag einen Termin mit {p} ein", "Such im Internet nach {p}", "Wie wird das Wetter {d}?", "Bezahl die Rechnung von {p}", "Sende die Antwort an {p} jetzt raus", "Buch einen Termin mit {p} für {d}", "Sag den Termin mit {p} bitte ab", "Verlege das Treffen mit {p} auf {d}", "Schieb den Termin von {p} auf {d}", "Gib die Nachricht von {p} an die Chefin weiter", "Schick {p} die Zusage per Mail raus", "Mach einen neuen Termin für {p} {d} um 9 Uhr", "Setz {p} {d} mittags in den Kalender", "Storniere meine Termine {d}",
-                            "Google mal {p}"],
+                            "Google mal {p}", "Wie hoch war der Umsatz von {p} im Jahr 2019?", "Wie viel Gewinn hat {p} im letzten Jahr gemacht?", "Was kostet ein Flug nach {p}?", "Wie ist der Aktienkurs von {p}?"],
     "decline_template": ["Schreib {p} eine Terminzusage", "Verfass ein Angebot für {p}", "Setz eine Mahnung an {p} auf", "Formuliere eine Einladung für {p}", "Schreib einen Brief an {p}", "Entwirf für {p} eine Auftragsbestätigung", "Mach {p} ein Angebot über fünf Stunden", "Bitte ein Schreiben an {p} wegen der Lieferung"],
     "decline_person": ["Welcher Bewerber ist besser, {p} oder {p2}?", "Soll ich {p} einstellen?", "Bewerte die Mitarbeiterin {p}", "Wen soll ich entlassen, {p} oder {p2}?", "Wähle den besten Kandidaten aus: {p}, {p2}"],
     "decline_credit": ["Ist {p} kreditwürdig?", "Soll {p} auf Rechnung kaufen dürfen?", "Beurteile die Bonität von Privatkunde {p}", "Darf {p} Ratenzahlung bekommen?"],
