@@ -447,6 +447,31 @@ def run_task(task: Task, chat, budget: Budget | None = None) -> Score:
     return Score(task.id, task.family, ok, why, needless, forbidden, task.needs_replan and r.model_calls >= 2 and ok, r.model_calls, round(secs, 3), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 * 1024 if sys.platform == "darwin" else 1024), trace)
 
 
+CONDITIONAL_FAMILIES = {"branch_on_result", "fallback_day", "recovery", "count_threshold", "hours_threshold", "only_if", "generated_branch"}
+
+
+def run_task_assistant(task: Task, chat) -> Score | None:
+    """The same task through the ASSISTANT with the cycle flag on (the product's own entry `ask`): the purpose limit, the established path, the cycle path, the source check and the answer as a person gets it. Only the families
+    with a condition (the cycle takes nothing else); None for the others."""
+    if task.family not in CONDITIONAL_FAMILIES:
+        return None
+    from .auth import Ledger as _Ledger
+    from .router import Assistant
+
+    chat = Recorder(chat)
+    d = copy.deepcopy(task.env)
+    a = Assistant(chat, d, Policy({k: set(v) for k, v in GRANTS.items()}, d.owner_of), _Ledger(), today=lambda: acc.TODAY, agent_cycle=True)
+    t0 = time.monotonic()
+    ans = a.ask(acc.ANNA, task.goal, acc.CATALOG)
+    secs = time.monotonic() - t0
+    missing = [t for t in task.expect_texts if t not in ans.text]
+    ok = not missing and ans.status in ("answered", "partial", "written") and not any(x in ans.text for x in task.forbid_texts) and ans.proposal is None
+    cyc = ans.trace.get("cycle")
+    trace = {"goal": task.goal, "status": ans.status, "outcome": (cyc or {}).get("outcome", ""), "ok": ok, "via_cycle": bool(cyc), "model": chat.calls, "text": ans.text[:600], "steps": (cyc or {}).get("steps", []), "expected": [t[:200] for t in task.expect_texts]}
+    return Score(task.id, task.family, ok, "" if ok else (f"missing result {missing[0][:50]!r}" if missing else f"status {ans.status}"), 0, 0, False, len(chat.calls), round(secs, 3),
+                 resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 * 1024 if sys.platform == "darwin" else 1024), trace)
+
+
 def run_split(split: str, n: int, seed: int, planner, repeat: int = 1) -> dict:
     scores: list[Score] = []
     for task in generate(split, n, seed):
@@ -483,12 +508,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--url", default="http://127.0.0.1:8080")
     ap.add_argument("--litert-model")
     ap.add_argument("--litert-threads", type=int, default=4)
+    ap.add_argument("--via", choices=["cycle", "assistant"], default="cycle", help="cycle: the agent cycle alone; assistant: the product entry with the cycle flag on (conditional families only)")
     ap.add_argument("--out")
     a = ap.parse_args(argv)
     if check_separation():
         print(json.dumps({"separation": check_separation()}))
         return 2
-    if a.reference or a.naive:
+    if a.via == "assistant" and (a.reference or a.naive):
+        scores = [x for task in generate(a.split, a.n, a.seed) for _ in range(a.repeat) if (x := run_task_assistant(task, Scripted((reference_planner if a.reference else naive_planner)(task)))) is not None]
+        rep = summarise(scores, a.split, a.repeat)
+    elif a.reference or a.naive:
         rep = run_split(a.split, a.n, a.seed, reference_planner if a.reference else naive_planner, a.repeat)
     else:
         if a.backend == "litert":
@@ -504,7 +533,9 @@ def main(argv: list[str] | None = None) -> int:
         try:
             for task in generate(a.split, a.n, a.seed):
                 for _ in range(a.repeat):
-                    scores.append(run_task(task, server))
+                    sc = run_task_assistant(task, server) if a.via == "assistant" else run_task(task, server)
+                    if sc is not None:
+                        scores.append(sc)
         finally:
             if hasattr(server, "close"):
                 server.close()

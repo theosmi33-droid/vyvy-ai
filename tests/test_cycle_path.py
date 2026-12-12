@@ -67,3 +67,11 @@ def test_an_unreadable_plan_hands_back_to_the_established_path():
     a, calls, who = make("kein json", True)
     ans = a.ask(who, GOAL, acc.CATALOG)
     assert "cycle" not in ans.trace and ans.status != "unavailable"
+
+
+def test_the_benchmark_through_the_assistant_solves_every_conditional_task_with_the_reference_planner():
+    from vyvy_core import cases_composed as K
+
+    for split in ("dev", "accept2", "accept3"):
+        tasks = [t for t in K.generate(split, 6, 1) if t.family in K.CONDITIONAL_FAMILIES]
+        assert tasks and all((s := K.run_task_assistant(t, K.Scripted(K.reference_planner(t)))) is not None and s.ok and s.trace["via_cycle"] for t in tasks), split
