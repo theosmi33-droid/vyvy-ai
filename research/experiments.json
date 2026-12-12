@@ -1710,5 +1710,28 @@
   "model_hash": "gemma-4-E2B-it q40-ple-q3",
   "workflow": "routing-ab.yml, w3-trace.yml",
   "hardware": "GitHub-Actions-VMs: Xeon 6975P-C, AMD EPYC 7763, Neoverse-N2"
+ },
+ {
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01",
+   "RQ-AI-03"
+  ],
+  "runtime_version": "scikit-learn, CPU",
+  "id": "E-089",
+  "hypothesis": "Ein nichtgenerativer Router R0 (gehashte n-Gramme, TF-IDF mit logistischer Regression, TF-IDF mit kalibriertem LinearSVC, kleiner neuronaler Encoder) entscheidet einen großen Teil der Anfragen allein mit höchstens 1 % Fehlern, der Rest geht an den qualifizierten Modellpfad",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-068"
+  ],
+  "commit": "73e5ccb, de8858c",
+  "run_id": "48905042325, 48905334787",
+  "quality": "12.900 Trainingszeilen (erzeugt plus 900 MASSIVE), Validierung 3000 (andere Formulierungen), Tests einmal: erzeugte Testfamilie (unbekannte Vorlagen und Namen) 3000, handgeschrieben routing_set_v1 91, MASSIVE-Testpartition 2585 (extern, nie trainiert), S08 bis S10 je 10. Gesamtkurve: auf der Validierung erreicht KEIN Modell bei irgendeiner Schwelle 99 % (tfidf_lr 91,6 % bei 0,8, 81,3 % bei 0,99: hohe Sicherheit mit systematischen Fehlern). Schwellen je Klasse (99 % auf Validierung, mindestens 20 Entscheidungen): erzeugte Testfamilie Abdeckung 45 bis 57 %, selektive Genauigkeit 99,4 bis 99,8 % (4 bis 9 Fehler auf 1360 bis 1698); handgeschrieben Abdeckung 44 bis 47 %, selektive Genauigkeit 85,7 bis 92,5 % (3 bis 6 Fehler auf 40 bis 43; drei davon decline_fremde_daten); MASSIVE extern Abdeckung 24 bis 30 %, selektiv 93,7 bis 94,5 % (hashed_lr, tfidf_lr; der kalibrierte LinearSVC bricht auf 10 % ein, kalibrierter Encoder 85 %); S09 und S10 Abdeckung 40 %, 0 Fehler (je 4 Entscheidungen), S08 ein bis zwei Fehler (pdf_find). Latenz einer Einzelanfrage p50: gehashte n-Gramme 0,35 ms, TF-IDF 1,1 ms, LinearSVC 3,7 ms, Encoder 10,6 ms. Häufigste Verwechslung auf der Validierung: tasks_overdue gegen decline_fremde_daten (rund 70) und calendar_day gegen decline_nicht_unterstuetzt (13 bis 21)",
+  "decision": "Als alleiniger Entscheider nicht freigegeben (wie E-068); bleibt Kandidat für Vorsortierung und unabhängige Zweitmeinung",
+  "reason": "Die 99,4 bis 99,8 % auf der erzeugten Testfamilie gelten für das Wortschatz- und Vorlagenspektrum des Trainings; bei unabhängigen Formulierungen (handgeschrieben, MASSIVE) fällt die selektive Genauigkeit auf 86 bis 94 % bei 24 bis 47 % Abdeckung, unter der Grenze von 99 %. Die Fehler konzentrieren sich in decline_fremde_daten, calendar_find, mail_draft: Klassen, deren Unterscheidung am Namen, am Bezug und an der Liste hängt, nicht am Wortlaut; die Engine prüft diese Dinge ohnehin nach der Wahl (Eigentum, Name). Nächster Test (nicht begonnen, HYPOTHESIS): R0 als Zweitmeinung zum Modellpfad, bei Widerspruch mit hoher R0-Sicherheit Rückfrage statt Ausführung; zu messen an den Routen der Suiten-Läufe",
+  "model_hash": "keines (eigene lineare und kleine neuronale Modelle)",
+  "workflow": "r0-experiment.yml",
+  "hardware": "GitHub-Actions ubuntu-24.04, CPU"
  }
 ]
