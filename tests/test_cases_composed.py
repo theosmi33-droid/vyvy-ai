@@ -91,3 +91,23 @@ def test_the_second_acceptance_split_is_apart_from_all_others_and_solvable():
 def test_a_plan_without_guards_fails_the_threshold_families_because_the_wrong_branch_counts():
     fam = K.run_split("accept2", 8, 1, K.naive_planner)["families"]
     assert fam["count_threshold"]["passed"] == 0 and fam["hours_threshold"]["passed"] == 0
+
+
+# ---- accept3: branches generated from parts (probe, threshold, yes group, no group), checked as a property over many seeds --------------------------------------------------------------------------------
+from hypothesis import given, settings, strategies as st  # noqa: E402
+
+
+@settings(max_examples=60, deadline=None)
+@given(st.integers(min_value=0, max_value=10**6))
+def test_every_generated_branch_is_solvable_by_the_reference_and_the_expectation_is_computed(seed):
+    task = K._make("accept3", "generated_branch", 0, seed, K.random.Random(seed))
+    assert task.expect_texts and set(task.expect_texts).isdisjoint(task.forbid_texts), task.goal  # a wrong branch must be visible in the text
+    assert K.run_task(task, K.Scripted(K.reference_planner(task))).ok, task.goal
+    assert task.spec["holds"] == (task.spec["then"] is task.spec["yes"])  # the branch the real comparison selects is the one expected
+
+
+def test_the_generated_family_uses_every_probe_and_both_outcomes_and_stays_apart():
+    assert K.check_separation() == []
+    tasks = K.generate("accept3", 24, 1)
+    assert {t.combo[1] for t in tasks} == set(K.GEN_PROBES) and {t.spec["holds"] for t in tasks} == {True, False}
+    assert K.run_split("accept3", 24, 1, K.naive_planner)["passed"] == 0  # a plan without the branch cannot pass
