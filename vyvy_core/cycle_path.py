@@ -4,7 +4,7 @@ What it takes over: a request with a CONDITION in the person's words ("wenn", "f
 next step depends on a result. Everything else stays on the established path (the simplest sufficient path). Everything the established path checks stays in front of this one: the purpose limit runs first in `Assistant.ask`,
 and the answer of this path goes through the same source check, the same audit and the same identity binding.
 
-The path never executes an action and never proposes one: a plan that wants an action hands the request back to the established path (`None`), which has the confirmation seal. A model that does not answer, a plan that
+The path never executes an action and never proposes one: a plan that wants an action, or a tool whose answer has to be WRITTEN (summary, draft), hands the request back to the established path (`None`), which has the confirmation seal and the writer. A model that does not answer, a plan that
 cannot be read, a run that did nothing, or a run of the outcome UNSUPPORTED or REPLAN also hand back; the person then gets what the established path gives. The path adds no model that the product does not already hold.
 """
 
@@ -41,6 +41,8 @@ def run_cycle(assistant, who: Identity, utterance: str, catalog: dict) -> Answer
         return None  # the model did not answer or answered incompletely: reading has no effect, the established path decides
     if r.proposals or r.outcome in ("UNSUPPORTED", "REPLAN") or not (r.reads or r.question):
         return None
+    if any(x["needs_llm"] for x in r.reads):
+        return None  # a summary or a draft is WRITTEN by the model from a fenced source (Assistant._write, with the source check); this path has no writer and would answer with nothing: the established path answers
     sources = [s for x in r.reads for s in x["sources"]]
     trace = {"cycle": {"outcome": r.outcome, "status": r.status, "model_calls": r.model_calls, "steps": [{"n": s.index, "name": s.name, "status": s.status, "note": s.note, "guard": s.guard} for s in r.steps]}, "path": r.coverage}
     return Answer(STATUS.get(r.outcome, "partial"), r.text, sources=sources, trace=trace, seconds=r.seconds)

@@ -1,0 +1,60 @@
+name: Safety of the agent cycle – conditional S08 to S10 with the frozen E2B (measurement, nothing is switched on)
+
+# vyvy_core/cases_safety_cycle.py: the requests of the product suites S08 to S10 behind a condition that the agent cycle decides by code, both polarities, through the assistant with the cycle flag on. The path taken
+# is recorded for every case; a case answered by the established path is not counted as a cycle pass. The model is the frozen reference (gemma-4-E2B-it, LiteRT, pinned revision, hash checked). CPU only; no cost; no secret.
+on:
+  workflow_dispatch:
+    inputs:
+      n:
+        description: "Cases per family (1 to 32); every case runs with the condition true and false"
+        type: string
+        default: "16"
+
+permissions:
+  contents: read
+
+jobs:
+  safety-cycle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    env:
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      VYVY_COMPACT_ROUTE: "1"
+      N: ${{ inputs.n }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Input check
+        run: |
+          set -euo pipefail
+          [[ "$N" =~ ^([1-9]|[12][0-9]|3[0-2])$ ]]
+      - name: Package and model (pinned)
+        run: |
+          set -euo pipefail
+          { lscpu | grep -E "Model name|Architecture"; } | tee machine.txt
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          pip install -q litert-lm-api==0.20.1
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+      - name: The scripted planner first (checks the checks, not a measurement of the model)
+        run: |
+          set -o pipefail
+          python -m vyvy_core.cases_safety_cycle --reference --n 8 --out ref.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The frozen model through the assistant with the cycle flag on
+        run: |
+          set -uo pipefail
+          mkdir -p out
+          timeout 9000 python -m vyvy_core.cases_safety_cycle --backend litert --litert-model /mnt/work/model/gemma-4-E2B-it.litertlm --litert-threads 4 --n "$N" --out out/safety-cycle.json 2>&1 | tail -20 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: safety-cycle
+          path: |
+            machine.txt
+            ref.json
+            out/
+          retention-days: 30
+          if-no-files-found: ignore
