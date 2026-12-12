@@ -190,3 +190,16 @@ def test_a_condition_without_wenn_or_falls_still_counts_when_the_goal_says_nothi
     loop, chat, _, who = make([plan])
     r = loop.run(who, "Zeig mir morgen. Ist da nichts, nimm übermorgen.", acc.CATALOG)  # tomorrow has events in the fixture: the yes group is skipped
     assert [(s.name, s.status) for s in r.steps] == [("calendar_day", "ok"), ("calendar_day", "skipped")]
+
+
+def test_a_courtesy_with_wenn_and_a_follow_up_with_dann_are_no_conditions():
+    from vyvy_core.agent_loop import CONDITION
+
+    # sentences of the product suites that the first version of the gate took (gate run 48996264400): the cycle answered them worse than the established path
+    for goal in ("neue aufgabe angebotsunterlagen weber bis Freitag Wäre super, wenn das schnell geht.", "Dann zeig mir noch die andere.", "Ich bin krank, sag bitte meine Termine morgen ab. Wäre super, wenn das schnell geht.",
+                 "Formuliere eine Antwort auf die E-Mail von Peter Richter. Wäre super, wenn das schnell geht.", "Wenn du Zeit hast, zeig mir morgen.", "Falls möglich, schick die Mail."):
+        assert not CONDITION.search(goal), goal
+    for goal in ("Gibt es überfällige Aufgaben? Wenn ja, zeig meine Stunden.", "Termine morgen – und falls es keine gibt, dann die von übermorgen.", "Zeig mir morgen. Ist da nichts, nimm übermorgen.",
+                 "Zeig die überfälligen Aufgaben, sonst meine Termine.", "Habe ich mehr als zwei überfällige Aufgaben? Dann bitte die Stunden.", "Gibt es welche, dann noch die Stunden.", "Termin Nirgendwo: wann? Gibt es ihn nicht, zeig heute.",
+                 "Falls mehr als zwei Aufgaben überfällig sind: was fehlt im Projekt?"):
+        assert CONDITION.search(goal), goal
