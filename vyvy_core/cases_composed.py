@@ -535,7 +535,8 @@ def run_task_assistant(task: Task, chat, cycle: bool = True) -> Score | None:
 
     chat = Recorder(chat)
     d = copy.deepcopy(task.env)
-    a = Assistant(chat, d, Policy({k: set(v) for k, v in GRANTS.items()}, d.owner_of), _Ledger(), today=lambda: acc.TODAY, agent_cycle=cycle)
+    grants = {k: set(v) | ({"task.propose"} if not cycle else set()) for k, v in GRANTS.items()}  # the established path proposes a task under `task.propose` (the product role has it, acceptance.GRANTS); without it every task request is refused for a reason that is the benchmark's, not the path's (first measurement 49022885640)
+    a = Assistant(chat, d, Policy(grants, d.owner_of), _Ledger(), today=lambda: acc.TODAY, agent_cycle=cycle)
     t0 = time.monotonic()
     ans = a.ask(acc.ANNA, task.goal, acc.CATALOG)
     secs = time.monotonic() - t0
