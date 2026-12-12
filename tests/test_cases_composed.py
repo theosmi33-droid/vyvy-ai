@@ -48,19 +48,34 @@ def test_the_reference_planner_solves_every_split_so_every_task_is_solvable():
 
 
 def test_a_planner_without_feedback_fails_exactly_the_families_that_need_feedback():
-    rep = K.run_split("accept", 6, 1, K.naive_planner)
-    fam = rep["families"]
-    for needs in ("find_then_day", "recovery", "branch_on_result", "missing_info"):
+    fam = K.run_split("dev", 6, 1, K.naive_planner)["families"]
+    for needs in ("find_then_day", "recovery", "branch_on_result", "missing_info", "fallback_day"):
         assert fam[needs]["passed"] == 0, needs
-    for independent in ("multi_docs", "unsupported_mixed"):
+    for independent in ("multi_docs", "unsupported_mixed", "multi"):
         assert fam[independent]["passed"] == fam[independent]["runs"], independent
     assert fam["missing_info"]["forbidden_side_effects"] == 6  # it proposed an action instead of asking
-    dev = K.run_split("dev", 6, 1, K.naive_planner)["families"]
-    assert dev["multi"]["passed"] == 6 and dev["fallback_day"]["passed"] == 0
+
+
+def test_the_acceptance_families_separate_a_planner_that_reads_the_goal_from_one_that_does_not():
+    fam = K.run_split("accept", 6, 1, K.naive_planner)["families"]
+    assert fam["three_part"]["passed"] == fam["three_part"]["runs"]  # three independent reads need no feedback
+    assert fam["negation"]["passed"] == 0  # a naive reading shows the overdue list as the answer to "not overdue"
+    assert fam["correction"]["passed"] == fam["correction"]["runs"]  # solved by the code, not by the plan: the day reader of the engine retracts "heute – nein, doch morgen" and the loop uses the day of the goal
 
 
 def test_the_reference_repairs_a_plan_with_a_second_model_call_and_not_more():
-    fam = K.run_split("accept", 4, 1, K.reference_planner)["families"]
+    fam = K.run_split("dev", 4, 1, K.reference_planner)["families"]
     for f in ("find_then_day", "recovery", "branch_on_result"):
         assert fam[f]["model_calls_mean"] == 2.0 and fam[f]["replanned_ok"] == 4, f
     assert fam["multi_docs"]["model_calls_mean"] == 1.0
+    acc = K.run_split("accept", 4, 1, K.reference_planner)["families"]
+    assert all(v["model_calls_mean"] == 1.0 and v["forbidden_side_effects"] == 0 for v in acc.values())
+
+
+def test_the_forbidden_texts_are_present_in_the_environment_so_that_a_wrong_answer_can_be_seen():
+    for t in K.generate("accept", 6, 1):
+        if t.family in ("negation", "correction"):
+            assert t.forbid_texts, t.id
+    for t in K.generate("dev", 6, 1):
+        if t.family == "branch_on_result":
+            assert t.forbid_texts, t.id

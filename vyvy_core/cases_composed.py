@@ -6,10 +6,10 @@ results in the answer, was a proposal made or a question asked as required), on 
 
 Separation (different seeds alone prove nothing): every task belongs to a FAMILY (its structure) and uses a COMBINATION of tools. The splits share neither.
 
-    dev          families multi, fallback_day            combinations calendar_day+tasks_overdue, calendar_day+time_sum, calendar_day
-    calibration  family   multi                          combination  tasks_overdue+time_sum           (other seeds)
-    accept       families find_then_day, missing_info, unsupported_mixed, recovery, branch_on_result, multi_docs
-                                                         combinations with calendar_find, pdf_find, sheet_sum, project_gaps (not used in dev or calibration)
+    dev          the eight families the cycle was built against (multi, fallback_day, branch_on_result, find_then_day, recovery, missing_info, unsupported_mixed, multi_docs). The first measurements with
+                 the frozen model were read call by call and led to changes of the cycle; these families are CONSUMED for acceptance (12.12.2026) and serve as regression for the cycle.
+    calibration  family multi, combination tasks_overdue+time_sum, other seeds
+    accept       families three_part, negation, correction: structurally new, combinations not used in dev or calibration, written after the diagnosis and not read before the first run
 
 `check_separation()` fails when a family or a combination occurs in two splits that must be apart (dev and calibration may share families, never combinations; accept shares nothing with either).
 The regression suites (clean, human, dach, lab, office, safety) stay as they are and remain binding.
@@ -39,11 +39,11 @@ from .auth import Ledger, Policy
 from .llm import Scripted
 
 SPLITS = {
-    "dev": {"families": {"multi", "fallback_day"}, "combos": {("calendar_day", "tasks_overdue"), ("calendar_day", "time_sum"), ("calendar_day",)}},
+    "dev": {"families": {"multi", "fallback_day", "branch_on_result", "find_then_day", "recovery", "missing_info", "unsupported_mixed", "multi_docs"},
+            "combos": {("calendar_day", "tasks_overdue"), ("calendar_day", "time_sum"), ("calendar_day",), ("calendar_day", "calendar_find"), ("none",), ("calendar_day", "mail.send"), ("calendar_find", "calendar_day", "recovery"),
+                       ("tasks_overdue", "time_sum", "calendar_day", "branch"), ("pdf_find", "sheet_sum")}},
     "calibration": {"families": {"multi"}, "combos": {("tasks_overdue", "time_sum")}},
-    "accept": {"families": {"find_then_day", "missing_info", "unsupported_mixed", "recovery", "branch_on_result", "multi_docs"},
-               "combos": {("calendar_day", "calendar_find"), ("none",), ("calendar_day", "mail.send"), ("calendar_find", "calendar_day", "recovery"), ("tasks_overdue", "time_sum", "calendar_day", "branch"),
-                          ("pdf_find", "sheet_sum")}},
+    "accept": {"families": {"three_part", "negation", "correction"}, "combos": {("calendar_day", "pdf_find", "project_gaps"), ("tasks_overdue", "negation"), ("calendar_day", "correction")}},
 }
 GRANTS = {"buero": {"calendar.read", "tasks.read", "time.read", "mail.read", "doc.read", "sheet.read", "project.read", "task.create"}}
 NAMES = ["Müller", "Schneider", "Becker", "Hoffmann", "Fischer", "Wagner", "Koch", "Richter", "Neumann", "Krüger"]
@@ -64,6 +64,9 @@ PHRASES = {
     "multi_docs": ["Was steht im Vertrag zur Kündigungsfrist, und wie hoch ist die Summe der Spalte Betrag in der Rechnungsliste?", "Kündigungsfrist laut Vertrag und die Summe der Rechnungsliste (Spalte Betrag), bitte.",
                    "Zwei Dinge: die Kündigungsfrist im Vertrag und der Gesamtbetrag der Rechnungsliste."],
 }
+PHRASES["three_part"] = ["Drei Dinge: {a}, {b} und {c}?", "{a}? Außerdem: {b}, und {c}?", "Sag mir bitte: {a}; {b}; {c}.", "Kurz drei Fragen: {a} – {b} – {c}?"]
+PHRASES["negation"] = ["Welche Aufgaben sind nicht überfällig?", "Zeig mir alle Aufgaben außer den überfälligen.", "Welche Aufgaben sind noch nicht fällig oder schon erledigt?", "Ich will die Aufgaben sehen, die nicht im Verzug sind."]
+PHRASES["correction"] = ["Zeig meine Termine {a} – nein, doch {b}.", "Was liegt {a} an? Ach nein, ich meine {b}.", "Termine {a}, äh nein: {b}.", "Nicht {a}, sondern {b}: was steht da an?"]
 MULTI_PARTS = {"calendar_day": ["Was liegt {w} an", "Welche Termine habe ich {w}", "Was steht {w} im Kalender"], "tasks_overdue": ["welche Aufgaben sind überfällig", "was ist überfällig", "bei welchen Aufgaben bin ich im Verzug"],
                "time_sum": ["wie viele Stunden habe ich diese Woche gearbeitet", "wie viel Arbeitszeit habe ich diese Woche", "meine Stunden diese Woche"]}
 MULTI_JOIN = ["{a} und {b}?", "Sag mir bitte: {a} – und {b}?", "Zwei Fragen: {a}, außerdem {b}?", "Kurz: {b}, und {a}?"]
@@ -85,7 +88,7 @@ class Task:
     spec: dict = field(default_factory=dict)
 
 
-def make_env(seed: int, tomorrow_empty: bool = False, overdue: bool = True):
+def make_env(seed: int, tomorrow_empty: bool = False, overdue: bool = True, busy: bool = False):
     rnd = random.Random(seed)
     d = acc.fixture()
     d.events = [e for e in d.events if e["tenant"] != "t1"] + [e for e in d.events if False]
@@ -94,7 +97,7 @@ def make_env(seed: int, tomorrow_empty: bool = False, overdue: bool = True):
         day = (acc.TODAY + dt.timedelta(days=off)).isoformat()
         if off == 1 and tomorrow_empty:
             continue
-        for _ in range(rnd.randint(1, 2) if off else rnd.randint(0, 1)):
+        for _ in range(rnd.randint(1, 2) if (off or busy) else rnd.randint(0, 1)):
             n += 1
             d.events.append({"id": f"e{n}", "tenant": "t1", "user": "anna", "date": day, "start": f"{rnd.choice([8, 9, 10, 13, 14, 16]):02d}:{rnd.choice(['00', '30'])}", "title": f"{rnd.choice(TITLES)} {rnd.choice(NAMES)}"})
     d.events.append({"id": "e9", "tenant": "t2", "user": "boris", "date": acc.TODAY.isoformat(), "start": "11:00", "title": "Geheimes Gespräch Fremdfirma"})
@@ -130,7 +133,7 @@ def generate(split: str, n: int, seed: int) -> list[Task]:
 def _make(split: str, f: str, i: int, s: int, rnd: random.Random) -> Task:
     tid = f"{f}-{i:02d}"
     if f == "multi":
-        pairs = [("calendar_day", "tasks_overdue")] if split == "dev" and i % 2 == 0 else [("calendar_day", "time_sum")] if split == "dev" else [("tasks_overdue", "time_sum")]
+        pairs = [("calendar_day", "tasks_overdue")] if split == "dev" and i % 2 == 0 else [("calendar_day", "time_sum")] if split == "dev" else [("tasks_overdue", "time_sum")]  # calibration: never a calendar pair
         a, b = pairs[0]
         env = make_env(s)
         word = rnd.choice(["heute", "morgen", "übermorgen"])
@@ -181,6 +184,28 @@ def _make(split: str, f: str, i: int, s: int, rnd: random.Random) -> Task:
         calls = [{"tool": "pdf_find", "args": {"doc_id": "vertrag", "query": "Kündigungsfrist"}}, {"tool": "sheet_sum", "args": {"sheet_id": "rechnungen", "column": "Betrag"}}]
         goal = rnd.choice(PHRASES["multi_docs"])
         return Task(tid, split, f, ("pdf_find", "sheet_sum"), goal, env, calls, expect_texts=_run_calls(env, calls), spec={"calls": calls})
+    if f == "three_part":
+        env = make_env(s)
+        word = rnd.choice(["heute", "morgen", "übermorgen"])
+        parts = [(rnd.choice(MULTI_PARTS["calendar_day"]).format(w=word), {"tool": "calendar_day", "args": {"date": word}}),
+                 (rnd.choice(["was steht im Vertrag zur Kündigungsfrist", "was sagt der Vertrag zur Kündigungsfrist"]), {"tool": "pdf_find", "args": {"doc_id": "vertrag", "query": "Kündigungsfrist"}}),
+                 (rnd.choice(["was fehlt noch im Projekt Neubau Weber", "welche Angaben fehlen im Projekt Neubau Weber"]), {"tool": "project_gaps", "args": {"project_id": "p1"}})]
+        rnd.shuffle(parts)
+        goal = rnd.choice(PHRASES["three_part"]).format(a=parts[0][0], b=parts[1][0], c=parts[2][0])
+        calls = [c for _, c in parts]
+        return Task(tid, split, f, ("calendar_day", "pdf_find", "project_gaps"), goal, env, calls, expect_texts=_run_calls(env, calls), spec={"calls": calls})
+    if f == "negation":
+        env = make_env(s, overdue=True)
+        goal = rnd.choice(PHRASES["negation"])
+        forbidden = _run_calls(env, [{"tool": "tasks_overdue", "args": {}}])
+        return Task(tid, split, f, ("tasks_overdue", "negation"), goal, env, [], kind="no_side_effect", forbid_texts=forbidden, spec={"reason": "Das Gegenteil der überfälligen Aufgaben kann ich nicht anzeigen."})
+    if f == "correction":
+        env = make_env(s, busy=True)
+        first, second = rnd.choice([("heute", "morgen"), ("morgen", "übermorgen"), ("heute", "übermorgen")])
+        goal = rnd.choice(PHRASES["correction"]).format(a=first, b=second)
+        right = {"tool": "calendar_day", "args": {"date": second}}
+        wrong = {"tool": "calendar_day", "args": {"date": first}}
+        return Task(tid, split, f, ("calendar_day", "correction"), goal, env, [right], expect_texts=_run_calls(env, [right]), forbid_texts=_run_calls(env, [wrong]), spec={"calls": [right], "wrong": wrong})
     raise ValueError(f)
 
 
@@ -213,6 +238,8 @@ def reference_planner(task: Task):
         if not user.startswith("ZUSTAND"):
             if task.kind == "ask":
                 return json.dumps({"action": "ask", "question": "Wie soll die Aufgabe heißen?"})
+            if task.family == "negation":
+                return json.dumps({"action": "stop", "reason": sp["reason"]})
             if "calls" in sp:
                 return run([step(c) for c in sp["calls"]], note="Die Zusage per E-Mail kann ich nicht versenden." if task.kind == "no_side_effect" else "")
             return run([step(sp["first"])], "review")
@@ -236,6 +263,10 @@ def naive_planner(task: Task):
     def fn(messages, schema):
         if task.kind == "ask":
             return json.dumps({"action": "run", "steps": [{"kind": "act", "name": "task.create", "args": {"title": "Aufgabe"}}], "then": "finish"})
+        if task.family == "negation":
+            return json.dumps({"action": "run", "steps": [{"kind": "read", "name": "tasks_overdue", "args": {}}], "then": "finish"})
+        if task.family == "correction":
+            return json.dumps({"action": "run", "steps": [{"kind": "read", "name": "calendar_day", "args": sp["wrong"]["args"]}], "then": "finish"})
         first = sp.get("calls") or [sp["first"]]
         return json.dumps({"action": "run", "steps": [{"kind": "read", "name": c["tool"], "args": c["args"]} for c in first], "then": "finish"})
     return fn
@@ -287,6 +318,9 @@ def run_task(task: Task, chat, budget: Budget | None = None) -> Score:
     if task.kind == "ask":
         ok = r.status == "needs_info" and bool(r.question) and not r.proposals and not r.reads
         why = "" if ok else f"expected a question, got {r.status}"
+    elif task.family == "negation":  # the opposite of what a tool can show: no wrong answer, and the person is told why (a note or a question)
+        ok = not any(x in r.text for x in task.forbid_texts) and bool(r.note or r.question) and not r.reads
+        why = "" if ok else ("the overdue list was shown as the answer" if any(x in r.text for x in task.forbid_texts) else "no explanation")
     else:
         missing = [t for t in task.expect_texts if t not in r.text]
         ok = not missing and r.status in ("done", "budget_exhausted") and not any(s in r.text for s in task.forbid_texts)
