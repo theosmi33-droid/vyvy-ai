@@ -1928,5 +1928,27 @@
   "runtime_version": "llama.cpp b13171, transformers 5.27.0, trl 1.20.0",
   "workflow": "router-train.yml, router-cascade.yml",
   "hardware": "Kaggle T4, GitHub-Runner x86-64"
+ },
+ {
+  "id": "E-099",
+  "hypothesis": "Das eingefrorene E2B plant im begrenzten Agentenzyklus (Ergebnisse als Digest zurück in den Plan, Prüfungen im Code) mehrstufige, bedingte und unbekannte Aufgaben, die der bisherige Einmalplan nicht löste",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-096"
+  ],
+  "commit": "e2402d0, 4df80f4, 5d3883e, bc81dd5, a4342f4, 5469c60 (Zyklus), 0443eca ff. (Benchmark)",
+  "run_id": "composed-bench.yml: 48949566121, 48950763121, 48951138535, 48951612673, 48951935126, 48954506921, 48956010690, 48960994310, 48962958006",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "quality": "Gemessen, E2B (LiteRT, 4 Threads, x86-64), deterministisch (Wiederholungen belegen keine Stabilität). Von der ersten zur letzten Fassung: dev (verbrauchte Familien) 0/16 auf 56/64, calibration 8/8, accept (neue Familien three_part, negation, correction) erste Messung 16/24, nach den Korrekturen 23/24 (negation verbraucht). Ursachen der Fehler, jeweils aus den Aufrufmitschnitten und im Code behoben: Planformat (ask mit Schritt, review auf jedem Schritt), Tage aus eigener Rechnung, fehlender Zeitraum, Stillstand durch wiederholte Schritte, Verneinung von überfällig nicht genutzt, unbekannte Aktionsfelder. Messfehler gefunden und behoben: eine Formulierung je Familie (72/72 täuschte), falscher Zweig nur als unnötiger Aufruf gezählt. Offene Grenze: bedingte Ziele mit wenn ja und sonst: branch_on_result 0/8 auch nach schrittweiser Ausführung und nach dem Hinweis found (Zustand und Prompt-Regel brachten keinen Gewinn, dev fiel von 58 auf 54 bei zusätzlichem Prompt und wurde zurückgenommen); das Modell plant nach dem ersten Schritt weiter beide Zweige. Zeit je Aufgabe 4 bis 47 s, 1 bis 4 Modellaufrufe, RSS-Spitze 3,6 GB",
+  "decision": "Zyklus nicht ins Produkt verdrahten; Verzweigung bei wenn-ja-sonst als bekannte Modellgrenze führen; nächste Schritte: neue Abnahmefamilien schreiben, E2B gegen E4B im selben Zyklus messen (eigener Pfad nötig, keine LiteRT-Datei für E4B gepinnt), Safety S08 bis S10 mit dem Zyklus als Pfad",
+  "reason": "Die Verbesserungen kamen aus Prüfungen im Code (Tage, Zeiträume, Verneinung, Stillstand) und aus einem Planformat, das Widersprüche nicht zulässt, nicht aus einem Modellwechsel; was der Code nicht entscheiden kann (Zweigwahl), bleibt am Modell hängen",
+  "model_hash": "gemma-4-E2B-it litertlm, Revision 2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "workflow": "composed-bench.yml",
+  "hardware": "GitHub-Runner x86-64"
  }
 ]
