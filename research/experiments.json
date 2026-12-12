@@ -1950,5 +1950,27 @@
   "runtime_version": "litert-lm-api 0.20.1",
   "workflow": "composed-bench.yml",
   "hardware": "GitHub-Runner x86-64"
+ },
+ {
+  "id": "E-100",
+  "hypothesis": "Bedingungen, die der Code entscheidet (Planform branch mit on, op, value, yes, no; Zahl aus dem vollen Ergebnis, geschlossene Operatorliste, kein eval), lösen die wenn-ja-sonst-Aufgaben, an denen das eingefrorene E2B im Agentenzyklus mit Prompt-Regeln und found-Flag bei 0/8 blieb, ohne die übrigen Familien zu verschlechtern",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-099"
+  ],
+  "commit": "6df5d2e, 0eb829c, b56c45c, a384bb0, 2ef7904, 9e28d08",
+  "run_id": "composed-bench.yml: 48972316982, 48975474527, 48978236173, 48981644513, 48984861074",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "quality": "Gemessen, E2B (LiteRT, 4 Threads, x86-64), deterministisch, je Aufgabe 2 Läufe (Wiederholungen belegen keine Stabilität). Verlauf dev (128 Läufe): 100 (Bedingung je Schritt, when) -> 96 (branch) -> 108 -> 122 -> 124/128; branch_on_result 0/16 -> 6 -> 12 -> 16/16; recovery 16/16, fallback_day 16/16, find_then_day 12/16, calibration multi 6/16 (when auf Zielen ohne Bedingung) -> 16/16. Erste Lesung accept2 (neue Familien count_threshold, hours_threshold, only_if, nach dem Lauf verbraucht): 38/48 (count_threshold 16/16, hours_threshold 10/16, only_if 12/16, calibration 16/16). Ursachen der Zwischenfehler aus den Aufrufmitschnitten: (1) when auf Zielen ohne Bedingung, auf dem ersten Schritt mit Selbstbezug, mit erfundenen Feldnamen (overdue_count): Guards ohne Bedingungswort im Ziel werden verworfen, Rückverweise gelten als unlesbar, ein Zähler unter fremdem Namen liest die eine Liste des Ergebnisses; (2) derselbe Schritt in steps und in einer Gruppe lief für beide Ausgänge: die Gruppe gewinnt, auch bei weniger Argumenten; (3) Suche ohne Treffer war unlesbar statt Null: Werkzeuge liefern eine leere Liste; (4) selbst gerechneter Tag: der eine noch offene Tag des Ziels ersetzt ihn; (5) Review-Satz für nicht vergleichbare Abhängigkeiten wurde beim Umbau gestrichen, find_then_day fiel von 14/16 auf 4/16, nach Wiederherstellung 14/16. Offene Grenzen: hours_threshold 6 von 16 (dieselbe Terminabfrage in beiden Gruppen, Planfehler des Modells), only_if 4 von 16 (Zusatzschritt ohne Verzweigung), find_then_day 2 bis 4 von 16 (finish statt review). RSS-Spitze 3,6 GB",
+  "decision": "Die Bedingungsschicht bleibt im Zyklus (vyvy_core/conditions.py), Zyklus weiter nicht im Produkt verdrahtet; keine weiteren Prompt-Korrekturen für die offenen Grenzen ohne neue Hypothese; accept2 ist verbraucht, neue Abnahmefamilien nötig",
+  "reason": "Der Gewinn kam aus Code, der die Zahl liest und den Zweig wählt, nicht aus einer Prompt-Regel oder einem Modellwechsel; dieselbe Schicht gilt für jedes spätere Modell. Zwei Annahmen aus dem Entwurf (Bedingung je Schritt) hielten der Messung nicht stand: das Modell schrieb sie auch auf unbedingte Ziele; die Planform mit einer Verzweigung und zwei Gruppen war messbar besser",
+  "model_hash": "gemma-4-E2B-it litertlm, Revision 2e12bfd8",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "workflow": "composed-bench.yml",
+  "hardware": "GitHub-Runner x86-64"
  }
 ]

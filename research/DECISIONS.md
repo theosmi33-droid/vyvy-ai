@@ -1,5 +1,14 @@
 # Entscheidungen des Forschungsleiters (neueste zuerst)
 
+## 12.12.2026 – Bedingungen im Plan entscheidet der Code, nicht das Modell (E-100)
+
+**Befund (Messung):** Prompt-Regeln und ein found-Flag ließen branch_on_result bei 0/8 (E-099). Mit einer Planform `branch` und einer Bedingungsprüfung im Code (`vyvy_core/conditions.py`) liegt die Familie bei 16/16, dev bei 124/128, calibration bei 16/16. Der erste Entwurf (Bedingung je Schritt) verschlechterte dev von 56/64 auf 100/128 und calibration auf 6/16; das Modell schrieb sie auch auf Ziele ohne Bedingung. Neue, ungelesene Familien (accept2): 38/48.
+
+**Entscheidung:** Die Bedingungsschicht bleibt im Agentenzyklus; keine neue Abhängigkeit (CEL, JsonLogic nicht nötig), kein eval. Keine weiteren Prompt-Korrekturen für die offenen Grenzen (hours_threshold 10/16, only_if 12/16, find_then_day 12/16) ohne neue Hypothese; accept2 gilt als verbraucht, neue unabhängige Familien sind nötig. Basis, Router und Standardpfad unverändert; der Zyklus ist nicht ins Produkt verdrahtet.
+
+**Belege:** E-100, `composed-bench.yml` 48972316982, 48975474527, 48978236173, 48981644513, 48984861074.
+
+
 ## 12.12.2026 – Berichtigung: Basis bleibt eingefroren, Geschwindigkeitsrechnung des Zwischenberichts
 
 **Befund:** Ein Zwischenbericht dieser Session schlug für Lite ein kleineres Schreibmodell vor und nannte für E2B einen Bandbreitenbedarf von etwa 70 GB/s bei 30 tok/s. Beides ist falsch: das Schreibmodell gehört zur Basis, die der Owner am 09.12.2026 bis zum 31.12.2026 eingefroren hat (Edge E2B, Professional E4B, Rückfall Qwen3.5-4B); die Rechnung der Roofline-Datei ergibt 24 bis 26 GB/s (LiteRT-Container, 0,78 bis 0,88 GB je Token).

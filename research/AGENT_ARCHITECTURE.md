@@ -87,3 +87,16 @@ Die Zeilen bis 48954506921 zählen die damaligen Abnahmefamilien, die inzwischen
 **Nicht belegt:** Aufgabenerledigung auf echten Büroabläufen; Latenz und Speicher des Zyklus auf Zielhardware (Cloud: Spitze 3,6 GB mit E2B allein, Modellaufrufe 1 bis 4 je Aufgabe, 4 bis 38 s je Aufgabe auf zwei bis vier Threads); Verhalten mit E4B; Verhalten mit freier Texterzeugung.
 
 **Methodische Regel:** Jede Abnahmefamilie, deren Mitschnitte zu einer Änderung geführt haben, ist verbraucht (dev). Vor einer unabhängigen Aussage braucht der Benchmark neue Familien, die vor dem ersten Lauf nicht gelesen wurden.
+
+## 8. Bedingungen entscheidet der Code (12.12.2026, E-100)
+
+**Aufgabe:** Das eingefrorene E2B plante bei „wenn ja A, sonst B“ nach dem ersten Schritt weiter beide Zweige (branch_on_result 0/8, auch mit Hinweisfeld). Ein Ergebnis wie „drei überfällige Aufgaben“ muss das Modell aber nicht deuten: der Code liest die Zahl.
+
+**Umgesetzt** (`vyvy_core/conditions.py`, im Zyklus `agent_loop.py`): Der Plan hat eine eigene Form `branch` (on = Verweis `$sN.feld`, op aus gt, gte, lt, lte, eq, ne, value = Zahl, yes und no = je eine Gruppe von Schritten). Der Code macht daraus Schritte mit Bedingung (no bekommt den umgekehrten Vergleich), liest die Zahl aus dem vollen Ergebnis (Liste = Länge, `feld_count` liest die Liste `feld`), führt nur die zutreffende Gruppe aus (Status skipped, kein Fehler, kein Modellaufruf) und gibt eine nicht lesbare Bedingung (Schritt fehlt, Verweis nach vorn, keine Zahl) an die Neuplanung zurück, statt sie als „falsch“ zu werten. Kein eval, keine Ausdruckssprache, keine neue Abhängigkeit: CEL oder JsonLogic waren nicht nötig, weil die Aufgabe ein Vergleich einer Zahl mit einer Zahl ist.
+
+**Regeln des Codes um die Planform** (jede aus einer Messung): ohne Bedingungswort im Ziel (wenn, falls, dann, sonst, nichts, leer) wird jede Verzweigung verworfen; eine Verzweigung gibt es nur im ersten Plan; ein Schritt, der in `steps` und in einer Gruppe steht, läuft nur nach der Gruppe; eine Suche ohne Treffer ist die Zahl 0 (die Werkzeuge liefern eine leere Liste); ein selbst gerechneter Tag wird durch den einen noch offenen Tag des Ziels ersetzt.
+
+**Messung** (E2B, deterministisch, 2 Läufe je Aufgabe; Einzelheiten E-100): dev 124/128, branch_on_result 16/16, recovery und fallback_day 16/16, calibration 16/16; erste Lesung der neuen Familien accept2 38/48. Offen: hours_threshold 10/16 (das Modell setzt dieselbe Abfrage in beide Gruppen), only_if 12/16, find_then_day 12/16. Diese Grenzen sind Fehler des Plans, nicht der Ausführung; der Code kann nicht entscheiden, welche Gruppe der Satz meint.
+
+**Nicht belegt:** Wirkung auf E4B oder ein anderes Modell; Verhalten bei Zielen, die dieser Benchmark nicht abbildet (verschachtelte Bedingungen, Bedingung auf Freitext); Verdrahtung in das Produkt und Safety des Zyklus (S08 bis S10).
+
