@@ -9,6 +9,7 @@ A guard that cannot be evaluated (the step it refers to is missing or failed, th
 
 from __future__ import annotations
 
+import json
 import operator
 import re
 from decimal import Decimal, InvalidOperation
@@ -20,6 +21,20 @@ _NUMBER = re.compile(r"^-?\d{1,12}([.,]\d{1,4})?$")
 
 TRUE, FALSE, UNRESOLVED = "true", "false", "unresolved"
 NEGATED = {"gt": "lte", "gte": "lt", "lt": "gte", "lte": "gt", "eq": "ne", "ne": "eq"}
+
+
+def branch_defects(branch) -> list[str]:
+    """Structural defects of a branch that need no knowledge of the goal: the same call in both groups (it would run in every case, so the condition decides nothing for it), or a branch without any step."""
+    if not isinstance(branch, dict):
+        return []
+    key = lambda x: json.dumps([x.get("name"), x.get("args") or {}], sort_keys=True) if isinstance(x, dict) else ""  # noqa: E731
+    yes, no = [key(x) for x in branch.get("yes") or []], [key(x) for x in branch.get("no") or []]
+    out = []
+    if set(yes) & set(no) - {""}:
+        out.append("same_step_in_both_groups")
+    if not yes and not no:
+        out.append("no_step_in_any_group")
+    return out
 
 
 def compile_branch(branch, steps: list) -> list | None:

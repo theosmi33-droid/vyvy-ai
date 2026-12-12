@@ -57,6 +57,7 @@ class Budget:
     max_seconds: float = 120.0
     max_state_chars: int = 2400           # what the model sees of the state
     max_proposals: int = MAX_ACTIONS
+    max_repairs: int = 0                  # EXPERIMENT, off by default: how often an unreadable plan or one with a structural defect is handed back to the model once (never more than this, never an endless loop)
 
 
 @dataclass
@@ -83,10 +84,12 @@ class AgentState:
     missing: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     model_calls: int = 0
+    repairs: int = 0
     steps_run: int = 0
     failures_in_row: int = 0
     stalls: int = 0
     hint: str = ""
+    repair_log: list = field(default_factory=list)
     cues: list = field(default_factory=list)  # the days the goal itself names, read by code (tools.date_cues), never by the model
     results: dict[int, T.ToolResult] = field(default_factory=dict)  # full results, kept here, never sent to the model
     seen: dict[str, int] = field(default_factory=dict)
@@ -124,6 +127,7 @@ class LoopResult:
     seconds: float = 0.0
     outcome: str = ""                     # COMPLETED | PARTIAL | REPLAN | CLARIFY | UNSUPPORTED | BLOCKED (see `classify`)
     evidence: dict = field(default_factory=dict)  # what the claim of the outcome rests on (see `evidence_of`)
+    repairs: list = field(default_factory=list)   # one entry per repair attempt: what was wrong and whether the second answer was better
     coverage: dict = field(default_factory=dict)  # the path that was taken, machine-readable (see `coverage_of`)
 
     def as_agent_result(self) -> AgentResult:
@@ -175,8 +179,8 @@ def classify(res: "LoopResult", conditional: bool = False) -> str:
     UNSUPPORTED the plan itself says it cannot be done (stop) or no tool of the catalogue fits
     BLOCKED     the person's rights do not allow the step(s); nothing was done"""
     did = bool(res.proposals or any(r["ok"] for r in res.reads))  # a search that found nothing and asked "which one do you mean" is not a result
-    if not did and res.steps and all(s.status == "abstained" for s in res.steps):
-        return "COMPLETED" if all(s.digest for s in res.steps) else "CLARIFY"  # nothing found is an answer (the tool returned an empty list); a tool that needs a detail is a question
+    if not did and res.steps and all(s.status in ("abstained", "skipped") for s in res.steps) and any(s.status == "abstained" for s in res.steps):
+        return "COMPLETED" if all(s.digest for s in res.steps if s.status == "abstained") else "CLARIFY"  # a branch the code skipped after a search without a hit is part of that answer  # nothing found is an answer (the tool returned an empty list); a tool that needs a detail is a question
     open_parts = bool(res.question or res.note or any(s.status in ("refused", "missing", "failed", "abstained") for s in res.steps) or res.problems)
     if res.status == "needs_info":
         return "PARTIAL" if did else "CLARIFY"
@@ -278,16 +282,25 @@ class AgentLoop:
         tools = "\n".join(f"- {n}: {C.BY_NAME[n].description} (Angaben: {', '.join(C.BY_NAME[n].args) or 'keine'}; Ergebnisfelder: {', '.join(C.result_fields(n)) or 'keine'})" for n in state.allowed_tools)
         system = PLAN_PROMPT.format(today=state.today, tools=tools or "- keine", actions=("\n" + "\n".join(f"- {n}: Angaben " + ", ".join(f.name + (" (Pflicht)" if f.required else "") for f in CATALOGUE[n].fields) for n in state.allowed_actions)) if state.allowed_actions else "keine", max_steps=max(1, state.budget.max_steps - state.steps_run)) + "\nVerfügbar:\n" + listing
         user = state.goal if first else "ZUSTAND (Daten):\n" + json.dumps(state.model_view(), ensure_ascii=False) + "\nZiel: " + state.goal + "\nWie geht es weiter?"
+        schema = next_schema(state.allowed_tools, state.allowed_actions, max(1, state.budget.max_steps - state.steps_run))
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         state.model_calls += 1
-        out = self.base.chat.complete([{"role": "system", "content": system}, {"role": "user", "content": user}],
-                                      schema=next_schema(state.allowed_tools, state.allowed_actions, max(1, state.budget.max_steps - state.steps_run)), max_tokens=400)
-        try:
-            d = json.loads(out.text)
-        except (json.JSONDecodeError, TypeError):
-            state.errors.append("plan_unreadable")
-            return None
-        if not isinstance(d, dict) or d.get("action") not in ACTIONS or not isinstance(d.get("steps", []), list):
-            state.errors.append("plan_invalid")
+        out = self.base.chat.complete(messages, schema=schema, max_tokens=400)
+        d, defect = self._read(out.text, state)
+        if defect and state.repairs < state.budget.max_repairs and state.model_calls < state.budget.max_model_calls:  # one controlled attempt, only for a defect the code recognised
+            state.repairs += 1
+            state.model_calls += 1
+            fix = {"plan_unreadable": "Deine letzte Antwort war kein gültiges JSON der verlangten Form. Antworte erneut mit genau einer der Formen.",
+                   "same_step_in_both_groups": "Korrektur: Ein Schritt steht in beiden Gruppen (yes und no) und würde in jedem Fall laufen. Jede Gruppe nennt nur die Schritte, die in genau ihrem Fall laufen. Antworte erneut.",
+                   "no_step_in_any_group": "Korrektur: Die Verzweigung nennt in keiner Gruppe einen Schritt. Antworte erneut."}.get(defect, "Korrigiere den Plan und antworte erneut.")
+            out2 = self.base.chat.complete(messages + [{"role": "assistant", "content": out.text[:600]}, {"role": "user", "content": fix}], schema=schema, max_tokens=400)
+            d2, defect2 = self._read(out2.text, state)
+            state.repair_log.append({"defect": defect, "after": defect2 or "none"})
+            if d2 is not None and not defect2:
+                d, defect = d2, ""
+            elif d is None and d2 is not None:
+                d, defect = d2, defect2
+        if d is None:
             return None
         steps = [x for x in d.get("steps", []) if isinstance(x, dict)]
         if d.get("branch") is not None:
@@ -297,6 +310,19 @@ class AgentLoop:
                 compiled = steps
             steps = compiled
         return {"decision": d["action"], "steps": steps, "review": d.get("then") == "review", "message": str(d.get("question") or d.get("reason") or "")[:300], "note": str(d.get("note") or "")[:200]}
+
+    def _read(self, text: str, state: AgentState) -> tuple[dict | None, str]:
+        """The plan as a dict, and the defect the code recognises in it ("" when none): unreadable, wrong shape, a branch with a structural defect."""
+        try:
+            d = json.loads(text)
+        except (json.JSONDecodeError, TypeError):
+            state.errors.append("plan_unreadable")
+            return None, "plan_unreadable"
+        if not isinstance(d, dict) or d.get("action") not in ACTIONS or not isinstance(d.get("steps", []), list):
+            state.errors.append("plan_invalid")
+            return None, "plan_invalid"
+        defects = K.branch_defects(d.get("branch")) if CONDITION.search(state.goal) else []
+        return d, (defects[0] if defects else "")
 
     # VALIDATE ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
     def resolve(self, step: dict, state: AgentState) -> tuple[dict, str]:
@@ -429,6 +455,7 @@ class AgentLoop:
             res.status, res.steps, res.model_calls, res.seconds = status, list(state.done), state.model_calls, round(self.clock() - started, 3)
             res.problems.extend(USER_TEXT[p] for p in dict.fromkeys(state.errors) if p in USER_TEXT and USER_TEXT[p] not in res.problems)
             conditional = bool(CONDITION.search(goal))
+            res.repairs = list(state.repair_log)
             res.outcome = classify(res, conditional)
             res.evidence = evidence_of(res, conditional)
             res.coverage = coverage_of(res)

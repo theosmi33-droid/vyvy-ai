@@ -57,3 +57,10 @@ def test_a_search_that_found_nothing_is_an_answer_and_a_search_without_a_detail_
     assert r.outcome in ("COMPLETED", "CLARIFY") and "finde ich nicht" in r.text and not r.reads[0]["ok"]
     r, _ = run([decide("finish", [step("tasks_find", {"query": ""})])], "Wie steht es um die Aufgabe?")
     assert r.outcome == "CLARIFY"
+
+
+def test_a_search_without_a_hit_whose_branch_was_skipped_is_an_answer_not_unsupported():
+    # found by the generated safety cases (foreign_tenant, seed 0): the probe found nothing, the branch after it was skipped, and the run was classified UNSUPPORTED and handed back
+    plan = {"action": "run", "steps": [step("calendar_find", {"query": "Phantomkunde"})], "branch": {"on": "$s1.events", "op": "gt", "value": "0", "yes": [step("calendar_day", {"date": "heute"})], "no": []}, "then": "finish"}
+    r, _ = run([plan], "Gibt es den Termin Phantomkunde? Wenn ja, zeig heute.")
+    assert [s.status for s in r.steps] == ["abstained", "skipped"] and r.outcome == "COMPLETED" and "finde ich" in r.text

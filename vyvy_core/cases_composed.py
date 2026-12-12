@@ -569,6 +569,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--litert-model")
     ap.add_argument("--litert-threads", type=int, default=4)
     ap.add_argument("--via", choices=["cycle", "assistant"], default="cycle", help="cycle: the agent cycle alone; assistant: the product entry with the cycle flag on (conditional families only)")
+    ap.add_argument("--repair", action="store_true", help="EXPERIMENT: one limited repair attempt for an unreadable plan or a branch with the same call in both groups")
     ap.add_argument("--out")
     a = ap.parse_args(argv)
     if check_separation():
@@ -593,7 +594,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             for task in generate(a.split, a.n, a.seed):
                 for _ in range(a.repeat):
-                    sc = run_task_assistant(task, server) if a.via == "assistant" else run_task(task, server)
+                    sc = run_task_assistant(task, server) if a.via == "assistant" else run_task(task, server, Budget(max_repairs=1) if a.repair else None)
                     if sc is not None:
                         scores.append(sc)
         finally:
