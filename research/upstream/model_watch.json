@@ -1380,8 +1380,8 @@
    "architecture": null,
    "total_b": 11.92,
    "active_b_hint_from_name": null,
-   "last_modified": "2026-12-08T17:57:27.000Z",
-   "downloads": 13,
+   "last_modified": "2026-12-12T09:07:06.000Z",
+   "downloads": 105,
    "files_gb": {
     "geschätzt (4,5 Bit je Gewicht)": 6.71
    },
@@ -6359,6 +6359,87 @@
    "smallest_file_gb": null,
    "edge": false,
    "professional": false,
+   "status": "neu"
+  },
+  "Aleph-Alpha/Bienenelfe-Mini-SFT": {
+   "repo": "Aleph-Alpha/Bienenelfe-Mini-SFT",
+   "org": "Aleph-Alpha",
+   "european": true,
+   "source_format": "safetensors",
+   "languages": [
+    "de",
+    "en"
+   ],
+   "german_card": true,
+   "config_model_type": "bienenelfe1",
+   "license": "apache-2.0",
+   "license_class": "permitted",
+   "architecture": null,
+   "total_b": 11.92,
+   "active_b_hint_from_name": null,
+   "last_modified": "2026-12-12T09:09:34.000Z",
+   "downloads": 16,
+   "files_gb": {
+    "geschätzt (4,5 Bit je Gewicht)": 6.71
+   },
+   "smallest_file_gb": 6.71,
+   "edge": false,
+   "professional": false,
+   "status": "neu"
+  },
+  "Aleph-Alpha/Bienenelfe-Mini": {
+   "repo": "Aleph-Alpha/Bienenelfe-Mini",
+   "org": "Aleph-Alpha",
+   "european": true,
+   "source_format": "safetensors",
+   "languages": [
+    "de",
+    "en"
+   ],
+   "german_card": true,
+   "config_model_type": "bienenelfe1",
+   "license": "apache-2.0",
+   "license_class": "permitted",
+   "architecture": null,
+   "total_b": 11.92,
+   "active_b_hint_from_name": null,
+   "last_modified": "2026-12-12T09:05:21.000Z",
+   "downloads": 32,
+   "files_gb": {
+    "geschätzt (4,5 Bit je Gewicht)": 6.71
+   },
+   "smallest_file_gb": 6.71,
+   "edge": false,
+   "professional": false,
+   "status": "neu"
+  },
+  "Aleph-Alpha/Bienenelfe-Mini-GGUF": {
+   "repo": "Aleph-Alpha/Bienenelfe-Mini-GGUF",
+   "org": "Aleph-Alpha",
+   "european": true,
+   "source_format": "gguf",
+   "languages": [
+    "de",
+    "en"
+   ],
+   "german_card": true,
+   "config_model_type": null,
+   "license": "apache-2.0",
+   "license_class": "permitted",
+   "architecture": "bienenelfe1",
+   "total_b": 11.92,
+   "active_b_hint_from_name": null,
+   "last_modified": "2026-12-12T09:05:14.000Z",
+   "downloads": 0,
+   "files_gb": {
+    "Bienenelfe-Mini-IQ3_XXS.gguf": 5.37,
+    "Bienenelfe-Mini-IQ4_XS.gguf": 6.57,
+    "Bienenelfe-Mini-Q4_K_M.gguf": 8.0,
+    "Bienenelfe-Mini-Q6_K.gguf": 10.77
+   },
+   "smallest_file_gb": 5.37,
+   "edge": false,
+   "professional": true,
    "status": "neu"
   }
  }
