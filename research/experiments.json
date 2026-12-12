@@ -2016,5 +2016,28 @@
   "runtime_version": "litert-lm-api 0.20.1",
   "workflow": "composed-bench.yml",
   "hardware": "GitHub-Runner x86-64"
+ },
+ {
+  "id": "E-103",
+  "hypothesis": "Eine Auswahl zwischen E2B und E4B je Aufgabe, die nur Signale der Laufzeit liest, erreicht mehr Aufgaben als jedes Modell allein",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-100",
+   "E-102"
+  ],
+  "commit": "201a95b (tools/paired_composed.py)",
+  "run_id": "composed-bench.yml: 48984861074 (E2B dev, accept2), 48991089046 (E4B dev), 48995810988 (E4B accept2)",
+  "priority": 2,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "quality": "Gemessen, gepaart je Aufgabe (eine Aufgabe gilt als bestanden, wenn jede Wiederholung bestand; deterministische Wiederholungen sind keine unabhängigen Stichproben). dev, 64 Aufgaben: beide 57, nur E2B 5, nur E4B 2, keines 0, Obergrenze 64, E2B 62, E4B 59. accept2 (verbraucht), 24 Aufgaben: beide 15, nur E2B 4 (only_if), nur E4B 3 (hours_threshold), keines 2, Obergrenze 22, E2B 19, E4B 18. Regeln aus Laufzeitsignalen (Endstatus needs_info, nothing_to_do, aborted, abgelehnter Schritt, 3 oder mehr Modellaufrufe): E2B zuerst, dann E4B: dev 62 (kein Gewinn, 8 Aufgaben brauchten beide Modelle), accept2 19; E4B zuerst, dann E2B bei needs_info: dev 64 (13 von 64 brauchten beide), accept2 18. Die Fehler von E2B (find_then_day, only_if) enden mit Status done, also ohne Signal; die von E4B auf dev sind Rückfragen (Status needs_info), also erkennbar",
+  "decision": "Keine Auswahl zwischen den Modellen einbauen; der Controller wählt nur zwischen qualifizierten Pfaden eines Modells. E2B zuerst und E4B als Eskalation ist durch die Daten nicht gestützt (keine Signale); E4B zuerst mit E2B als Rückfall würde 20 Prozent der Aufgaben zweimal rechnen und ein zweites großes Modell laden",
+  "reason": "Die Obergrenze einer perfekten Auswahl (dev 64/64, accept2 22/24) liegt über beiden Modellen, aber die Fehler, die E4B auf dev macht, kommen aus seinem Verhalten (nachfragen statt ausführen), das sich im Zyklus durch Teilerledigung beheben lässt; die stillen Fehler von E2B erkennt kein Laufzeitsignal. Kleine Stichprobe (64 und 24 Aufgaben), ein Durchlauf von E4B, Upstream-Datei statt eingefrorenem Professional-Artefakt: nur grobe Aussage",
+  "model_hash": "E2B 2e12bfd8, E4B Upstream f254b5ba6e36 (sha256 0b2a8980ce15)",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "workflow": "composed-bench.yml",
+  "hardware": "GitHub-Runner x86-64"
  }
 ]
