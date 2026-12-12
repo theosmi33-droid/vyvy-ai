@@ -24,7 +24,7 @@
   },
   {
    "id": "TR-002",
-   "status": "dispatched",
+   "status": "done",
    "workflow": "router-train.yml",
    "inputs": {
     "mode": "push",
@@ -72,12 +72,17 @@
      "at": "2026-12-12T01:51:28Z",
      "status": "dispatched",
      "note": "training-window run 48915327075, trigger workflow_dispatch"
+    },
+    {
+     "at": "2026-12-12T03:31:51Z",
+     "status": "done",
+     "note": "Kernel fertig, Einsammeln gestartet (router-collect)"
     }
    ]
   },
   {
    "id": "TR-003",
-   "status": "dispatched",
+   "status": "done",
    "workflow": "router-train.yml",
    "inputs": {
     "mode": "push",
@@ -116,6 +121,11 @@
      "at": "2026-12-12T01:52:07Z",
      "status": "dispatched",
      "note": "training-window run 48915555931, trigger workflow_dispatch"
+    },
+    {
+     "at": "2026-12-12T03:31:53Z",
+     "status": "done",
+     "note": "Kernel fertig, Einsammeln gestartet (router-collect)"
     }
    ]
   },
