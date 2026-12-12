@@ -135,3 +135,21 @@ def digest_of(tool: str, data: dict | None) -> dict:
         elif kind == "decimal" and isinstance(v, (str, int, float)) and not isinstance(v, bool) and _DECIMAL.match(str(v)):
             out[key] = str(v)
     return out
+
+
+def found_any(digest: dict) -> bool:
+    """Did the tool find anything at all? True when a list has an entry, a count is above zero, a number is not zero, or an identifier or day is present. The planner reads this one flag for "wenn ja, sonst"."""
+    for k, v in (digest or {}).items():
+        if k.endswith("_count"):
+            continue
+        if isinstance(v, list) and v:
+            return True
+        if isinstance(v, int) and not isinstance(v, bool) and v > 0:
+            return True
+        if isinstance(v, str) and k != "date" and v.strip():
+            try:
+                if float(v.replace(",", ".")) != 0:
+                    return True
+            except ValueError:
+                return True  # an identifier
+    return False

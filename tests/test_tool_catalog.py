@@ -73,3 +73,10 @@ def test_no_digest_value_can_carry_a_sentence():
         for k, v in C.digest_of(name, probe).items():
             assert not re.search(r"\s", str(v)) or isinstance(v, (int, list)), (name, k, v)
         assert not C.digest_of(name, probe).get("mail")
+
+
+def test_found_says_whether_a_tool_found_anything():
+    assert not C.found_any({"tasks": [], "tasks_count": 0}) and C.found_any({"tasks": ["k1"], "tasks_count": 1})
+    assert not C.found_any({"hours": "0", "entries": 0}) and C.found_any({"hours": "22,5", "entries": 3})
+    assert not C.found_any({"date": "2026-12-08", "events": [], "events_count": 0}) and C.found_any({"date": "2026-12-08", "events": ["e1"]})
+    assert not C.found_any({"hits": 0}) and C.found_any({"hits": 2}) and C.found_any({"mail": "m1"}) and not C.found_any({})

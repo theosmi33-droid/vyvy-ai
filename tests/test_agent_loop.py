@@ -253,3 +253,12 @@ def test_a_goal_without_a_condition_runs_the_whole_plan_at_once():
     loop, chat, _, who = make([decide("finish", plan)])
     r = loop.run(who, "Überfällige Aufgaben und meine Stunden dieser Woche", acc.CATALOG)
     assert r.model_calls == 1 and len(r.reads) == 2
+
+
+def test_the_state_tells_the_planner_whether_a_step_found_anything():
+    loop, chat, _, who = make([decide("continue", [step("tasks_find", {"query": "Messe"})]), decide("finish")])
+    loop.run(who, "Wie steht es um die Messe? Wenn ja, sonst nichts.", acc.CATALOG)
+    assert '"found": true' in user_message(chat, 1)
+    loop, chat, _, who = make([decide("continue", [step("calendar_day", {"date": "2026-12-12"})]), decide("finish")])
+    loop.run(who, "Termine am 12.12.? Wenn nicht, sonst nichts", acc.CATALOG)
+    assert '"found": false' in user_message(chat, 1)

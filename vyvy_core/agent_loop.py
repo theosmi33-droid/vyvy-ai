@@ -91,7 +91,7 @@ class AgentState:
 
     def model_view(self) -> dict:
         """What the planner sees: goal, finished steps as digests, gaps, errors, what is left. Free text of tool results is not part of it."""
-        recs = [{"step": r.index, "tool": r.name, "args": r.args, "status": r.status, "result": r.digest, **({"note": r.note} if r.note else {})} for r in self.done]
+        recs = [{"step": r.index, "tool": r.name, "args": r.args, "status": r.status, "result": r.digest, **({"found": C.found_any(r.digest)} if r.status == "ok" else {}), **({"note": r.note} if r.note else {})} for r in self.done]
         used = {r.args.get("date") for r in self.done if r.name == "calendar_day" and r.status in ("ok", "abstained")}
         open_days = [d.isoformat() for d in self.cues if d.isoformat() not in used]
         view = {"goal": self.goal, "done": recs, "missing": self.missing, "errors": self.errors[-3:],
@@ -151,7 +151,7 @@ Antworte mit genau einer dieser Formen:
 {{"action":"run","steps":[...],"then":"review"}}: then = review nur, wenn der nächste Schritt vom Ergebnis dieser Schritte abhängt; du bekommst die Ergebnisse dann als ZUSTAND und entscheidest neu.
 {{"action":"ask","question":"..."}} nur, wenn eine nötige Angabe der Person fehlt (kein Schritt dabei).
 {{"action":"finish"}} wenn das Ziel nach den Ergebnissen erreicht ist. {{"action":"stop","reason":"..."}} wenn es nicht machbar ist.
-Regeln: Nenne in EINEM run alle Schritte, die du schon kennst (höchstens {max_steps}). Wiederhole keinen erledigten Schritt. Ein Ergebnis mit Zähler 0 heißt: nichts gefunden; dann eine Alternative oder finish.
+Regeln: Nenne in EINEM run alle Schritte, die du schon kennst (höchstens {max_steps}). Wiederhole keinen erledigten Schritt. found=false heißt: nichts gefunden; dann eine Alternative oder finish. Bei „wenn ja … sonst …“ liest du found des geprüften Schritts: true = Wenn-Zweig, false = Sonst-Zweig; plane nur diesen einen Zweig.
 Hängt ein Schritt vom Ergebnis eines anderen ab (wenn, falls, sonst, „an diesem Tag“), nenne nur die Schritte bis dahin und setze then = review. Tage schreibst du so, wie die Person sie nennt (morgen, Freitag, 14.12.), du rechnest sie nicht aus. Fehlt eine nötige Angabe (zum Beispiel der Titel einer Aufgabe), frage mit ask, statt eine Aktion mit erfundenen Angaben zu planen.
 Ein Schritt darf ein früheres Ergebnis verwenden: „$s<Nummer>.<Feld>“ oder „$s<Nummer>.<Feld>[<Index>]“ (die Felder stehen unter result im ZUSTAND).
 Beispiel mit Bedingung: Ziel „Gibt es Lücken im Projekt p2? Wenn ja, zeig die überfälligen Aufgaben, sonst meine Termine morgen.“ -> zuerst nur {{"action":"run","steps":[{{"kind":"read","name":"project_gaps","args":{{"project_id":"p2"}}}}],"then":"review"}}, danach mit dem Ergebnis nur den passenden Zweig.
