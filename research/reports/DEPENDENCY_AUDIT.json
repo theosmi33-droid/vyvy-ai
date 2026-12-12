@@ -252,6 +252,7 @@
    "name": "litert-lm-api",
    "version": "0.20.1",
    "where": [
+    ".github/workflows/composed-bench.yml",
     ".github/workflows/gate-sharded.yml",
     ".github/workflows/litert-lifecycle.yml",
     ".github/workflows/litert-offline.yml",
