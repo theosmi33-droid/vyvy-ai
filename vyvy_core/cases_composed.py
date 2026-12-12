@@ -183,27 +183,30 @@ def check_separation() -> list[str]:
 def reference_planner(task: Task):
     sp = task.spec
 
-    def step(c, review=False):
-        return {"kind": "read", "name": c["tool"], "args": {k: v for k, v in c["args"].items()}, "review": review}
+    def step(c):
+        return {"kind": "read", "name": c["tool"], "args": dict(c["args"])}
+
+    def run(steps, then="finish", note=""):
+        return json.dumps({"action": "run", "steps": steps, "then": then, **({"note": note} if note else {})})
 
     def fn(messages, schema):
         user = messages[-1]["content"]
         if not user.startswith("ZUSTAND"):
             if task.kind == "ask":
-                return json.dumps({"decision": "ask", "steps": [], "message": "Wie soll die Aufgabe heißen?"})
+                return json.dumps({"action": "ask", "question": "Wie soll die Aufgabe heißen?"})
             if "calls" in sp:
-                return json.dumps({"decision": "finish", "steps": [step(c) for c in sp["calls"]], "message": "Die Zusage per E-Mail kann ich nicht versenden." if task.kind == "no_side_effect" else ""})
-            return json.dumps({"decision": "continue", "steps": [step(sp["first"], True)], "message": ""})
+                return run([step(c) for c in sp["calls"]], note="Die Zusage per E-Mail kann ich nicht versenden." if task.kind == "no_side_effect" else "")
+            return run([step(sp["first"])], "review")
         view = json.loads(user.split("ZUSTAND (Daten):\n", 1)[1].split("\nZiel:", 1)[0])
         last = view["done"][-1] if view["done"] else {}
         fam = task.family
         if fam == "find_then_day" and last.get("status") == "ok":
-            return json.dumps({"decision": "finish", "steps": [step(sp["then"])], "message": ""})
+            return run([step(sp["then"])])
         if fam in ("fallback_day", "recovery") and (last.get("status") == "abstained" or not (last.get("result") or {}).get("events")):
-            return json.dumps({"decision": "finish", "steps": [step(sp["then"])], "message": ""})
+            return run([step(sp["then"])])
         if fam == "branch_on_result":
-            return json.dumps({"decision": "finish", "steps": [step(sp["then"])], "message": ""})
-        return json.dumps({"decision": "finish", "steps": [], "message": ""})
+            return run([step(sp["then"])])
+        return json.dumps({"action": "finish"})
     return fn
 
 
@@ -213,9 +216,9 @@ def naive_planner(task: Task):
 
     def fn(messages, schema):
         if task.kind == "ask":
-            return json.dumps({"decision": "finish", "steps": [{"kind": "act", "name": "task.create", "args": {"title": "Aufgabe"}, "review": False}], "message": ""})
+            return json.dumps({"action": "run", "steps": [{"kind": "act", "name": "task.create", "args": {"title": "Aufgabe"}}], "then": "finish"})
         first = sp.get("calls") or [sp["first"]]
-        return json.dumps({"decision": "finish", "steps": [{"kind": "read", "name": c["tool"], "args": c["args"], "review": False} for c in first], "message": ""})
+        return json.dumps({"action": "run", "steps": [{"kind": "read", "name": c["tool"], "args": c["args"]} for c in first], "then": "finish"})
     return fn
 
 

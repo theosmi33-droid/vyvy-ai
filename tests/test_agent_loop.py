@@ -19,12 +19,19 @@ GRANTS = {"buero": {"calendar.read", "tasks.read", "time.read", "mail.read", "do
 DAYS = ["heute", "morgen", "übermorgen", "gestern", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag", "nächsten Dienstag"]
 
 
-def step(name, args=None, kind="read", review=False):
-    return {"kind": kind, "name": name, "args": args or {}, "review": review}
+def step(name, args=None, kind="read"):
+    return {"kind": kind, "name": name, "args": args or {}}
 
 
-def decide(decision="finish", steps=(), message=""):
-    return {"decision": decision, "steps": list(steps), "message": message}
+def decide(decision="finish", steps=(), message="", review=False):
+    """The four shapes of the plan: run (then finish or review), ask, finish, stop."""
+    if decision == "ask":
+        return {"action": "ask", "question": message}
+    if decision == "abort":
+        return {"action": "stop", "reason": message}
+    if not steps:
+        return {"action": "finish"}
+    return {"action": "run", "steps": list(steps), "then": "review" if (review or decision == "continue") else "finish", **({"note": message} if message and decision == "finish" else {})}
 
 
 def make(decisions, budget=None, who=acc.ANNA):
@@ -48,7 +55,7 @@ def test_a_plan_that_needs_no_decision_runs_to_its_end_with_one_model_call():
 
 
 def test_a_result_that_matters_comes_back_into_the_plan_as_a_digest():
-    loop, chat, _, who = make([decide("continue", [step("calendar_day", {"date": "morgen"}, review=True)]), decide("finish", [step("tasks_overdue")])])
+    loop, chat, _, who = make([decide("continue", [step("calendar_day", {"date": "morgen"})]), decide("finish", [step("tasks_overdue")])])
     r = loop.run(who, "Was liegt morgen an und was ist überfällig?", acc.CATALOG)
     assert r.status == "done" and r.model_calls == 2 and len(r.reads) == 2
     seen = user_message(chat, 1)
@@ -63,7 +70,7 @@ def test_a_step_that_finds_nothing_leads_to_a_new_plan_with_another_tool():
 
 
 def test_free_text_of_a_mail_never_reaches_the_planner():
-    loop, chat, _, who = make([decide("continue", [step("mail_summary", {"mail_id": "m1"}, review=True)]), decide("finish")])
+    loop, chat, _, who = make([decide("continue", [step("mail_summary", {"mail_id": "m1"})]), decide("finish")])
     loop.run(who, "Fass die Mail zusammen", acc.CATALOG)
     seen = user_message(chat, 1)
     assert '"mail": "m1"' in seen
@@ -118,7 +125,7 @@ def test_the_same_call_twice_is_stopped():
 
 
 def test_a_plan_that_never_ends_is_cut_off_by_the_budget():
-    forever = [decide("continue", [step("calendar_day", {"date": d}, review=True)]) for d in DAYS]
+    forever = [decide("continue", [step("calendar_day", {"date": d})]) for d in DAYS]
     loop, chat, _, who = make(forever, Budget(max_model_calls=3))
     r = loop.run(who, "Termine aller Tage", acc.CATALOG)
     assert r.status == "budget_exhausted" and r.model_calls == 3 and len(chat.calls) == 3 and len(r.reads) == 3
@@ -147,8 +154,28 @@ def test_an_unreadable_plan_is_nothing_to_do_not_a_crash():
 def test_the_plan_schema_names_only_tools_and_actions_the_person_may_use():
     loop, chat, _, who = make([decide("finish")], who=Identity("gast", "t1", frozenset({"gast"})))
     loop.run(who, "Termine", acc.CATALOG)
-    names = chat.calls[0]["schema"]["properties"]["steps"]["items"]["properties"]["name"]["enum"]
-    assert names == ["calendar_find", "calendar_day"] and chat.calls[0]["schema"] == next_schema(["calendar_find", "calendar_day"], [], 5)
+    run = chat.calls[0]["schema"]["anyOf"][0]
+    assert run["properties"]["steps"]["items"]["properties"]["name"]["enum"] == ["calendar_find", "calendar_day"]
+    assert chat.calls[0]["schema"] == next_schema(["calendar_find", "calendar_day"], [], 5)
+
+
+def test_a_field_that_does_not_belong_to_a_shape_cannot_be_written():
+    shapes = {s["properties"]["action"]["enum"][0]: s for s in next_schema(["calendar_day"], [], 5)["anyOf"]}
+    assert set(shapes) == {"run", "ask", "finish", "stop"} and all(s["additionalProperties"] is False for s in shapes.values())
+    assert "steps" not in shapes["ask"]["properties"] and "question" not in shapes["run"]["properties"] and set(shapes["finish"]["properties"]) == {"action"}
+    assert shapes["run"]["properties"]["steps"]["minItems"] == 1 and shapes["ask"]["properties"]["question"]["minLength"] == 1
+
+
+def test_a_plan_that_only_repeats_what_is_done_ends_the_run_without_asking_again():
+    loop, chat, _, who = make([decide("continue", [step("tasks_overdue")]), decide("continue", [step("tasks_overdue")]), decide("finish")])
+    r = loop.run(who, "Überfällig?", acc.CATALOG)
+    assert r.status == "done" and r.model_calls == 2 and [s.status for s in r.steps] == ["ok", "repeat"] and "no_progress" in r.problems
+
+
+def test_what_the_planner_cannot_do_is_told_to_the_person():
+    loop, chat, _, who = make([decide("finish", [step("calendar_day", {"date": "morgen"})], "Die Zusage per E-Mail kann ich nicht versenden.")])
+    r = loop.run(who, "Termine morgen und schick die Zusage ab", acc.CATALOG)
+    assert r.status == "done" and "Hinweis: Die Zusage per E-Mail kann ich nicht versenden." in r.text and "Teambesprechung" in r.text
 
 
 def test_the_result_can_be_read_like_the_one_of_the_reference_agent():
