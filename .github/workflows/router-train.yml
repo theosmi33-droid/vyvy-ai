@@ -98,6 +98,7 @@ jobs:
         run: |
           set -euo pipefail
           [ -n "$KERNEL" ] || { echo "kernel fehlt"; exit 1; }
+          case "$KERNEL" in */*) ;; *) KERNEL="$KAGGLE_USERNAME/$KERNEL" ;; esac  # only the name of the kernel given: the owner is the account of the secret
           pip install -q kaggle==2.2.5 six==1.17.0
           st="$(kaggle kernels status "$KERNEL" 2>&1 | tr 'A-Z' 'a-z')"; echo "$st"
           case "$st" in *complete*) ;; *) echo "kernel nicht fertig: $st" >&2; exit 1 ;; esac
