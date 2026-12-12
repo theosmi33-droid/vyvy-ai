@@ -145,3 +145,27 @@ def test_a_package_with_both_files_installs_and_the_files_are_part_of_the_signat
     stripped = {**m, "files": [f for f in m["files"] if f["file"] != "NOTICE"]}
     with pytest.raises(mu.UpdateError, match="ungültig"):
         mu.verify(stripped, PUB)
+
+
+def test_an_expired_package_is_refused_and_a_package_without_expiry_still_installs(tmp_path):
+    store = tmp_path / "store"
+    store.mkdir()
+    m, src = package(tmp_path, rev="e" * 40, expires="2026-12-01T00:00:00Z")
+    with pytest.raises(mu.UpdateError, match="abgelaufen"):
+        mu.install(m, src, store, PUB, 2, "professional-8gb", 8000, now="2026-12-13T10:00:00Z")
+    ok, src2 = package(tmp_path, rev="f" * 40, expires="2027-01-01T00:00:00Z")
+    assert mu.install(ok, src2, store, PUB, 2, "professional-8gb", 8000, now="2026-12-13T10:00:00Z").exists()
+    plain, src3 = package(tmp_path, rev="1" * 40)
+    assert mu.install(plain, src3, store, PUB, 2, "professional-8gb", 8000).exists()
+
+
+def test_a_signed_older_package_cannot_replace_a_newer_one_but_the_rollback_still_works(tmp_path):
+    store = tmp_path / "store"
+    store.mkdir()
+    new, src = package(tmp_path, rev="2" * 40, sequence=5)
+    mu.install(new, src, store, PUB, 2, "professional-8gb", 8000)
+    old, src_old = package(tmp_path, rev="3" * 40, payload=b"older", sequence=4)
+    with pytest.raises(mu.UpdateError, match="Rückfallangriff"):
+        mu.install(old, src_old, store, PUB, 2, "professional-8gb", 8000)
+    newer, src_n = package(tmp_path, rev="4" * 40, payload=b"newest", sequence=6)
+    assert mu.install(newer, src_n, store, PUB, 2, "professional-8gb", 8000).exists()

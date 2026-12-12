@@ -110,10 +110,48 @@ def check_compatibility(manifest: dict, core_api: int, machine_class: str, memor
         raise UpdateError(f"Speicherprofil {manifest['memory_limit_mb']} MB über der Grenze {memory_limit_mb} MB")
 
 
-def install(manifest: dict, source: Path, store: Path, public_key: bytes, core_api: int, machine_class: str, memory_limit_mb: int) -> Path:
+def freshness_problems(manifest: dict, store: Path, now: str | None = None) -> list[str]:
+    """Two protections taken from the concepts of The Update Framework, optional fields of the SIGNED manifest (so a package without them still installs; a maker that sets them gets the protection):
+    `expires` (UTC date or time, ISO 8601): an old, validly signed package cannot be offered for ever (freeze attack); `sequence` (an integer that only grows per package): a validly signed OLDER package cannot
+    replace a newer one by installing it again (rollback attack). A deliberate return to the previous package is `rollback`, which does not install anything and is not affected."""
+    import datetime as dt
+
+    out = []
+    exp = manifest.get("expires")
+    if exp is not None:
+        try:
+            limit = dt.datetime.fromisoformat(str(exp).replace("Z", "+00:00"))
+            current = dt.datetime.fromisoformat(now.replace("Z", "+00:00")) if now else dt.datetime.now(dt.timezone.utc)
+            if limit.tzinfo is None:
+                limit = limit.replace(tzinfo=dt.timezone.utc)
+            if current.tzinfo is None:
+                current = current.replace(tzinfo=dt.timezone.utc)
+            if current > limit:
+                out.append(f"Paket abgelaufen am {exp}")
+        except ValueError:
+            out.append("expires ist kein gültiges Datum")
+    seq = manifest.get("sequence")
+    if seq is not None:
+        if not isinstance(seq, int) or isinstance(seq, bool) or seq < 0:
+            out.append("sequence ist keine Zahl")
+        else:
+            for mf in store.glob(f"{manifest['package'].replace('/', '__')}/*/manifest.json"):
+                try:
+                    other = json.loads(mf.read_text(encoding="utf-8")).get("sequence")
+                except (OSError, ValueError):
+                    continue
+                if isinstance(other, int) and other >= seq:
+                    out.append(f"sequence {seq} nicht höher als die installierte {other} (Rückfallangriff)")
+                    break
+    return out
+
+
+def install(manifest: dict, source: Path, store: Path, public_key: bytes, core_api: int, machine_class: str, memory_limit_mb: int, now: str | None = None) -> Path:
     """Verify, check, copy with hashing into staging, rename. Returns the final directory; `active.json` is NOT touched (activation is `switch`)."""
     verify(manifest, public_key)
     check_compatibility(manifest, core_api, machine_class, memory_limit_mb)
+    if (fresh := freshness_problems(manifest, store, now)):
+        raise UpdateError("Aktualität: " + "; ".join(fresh))
     if (lp := license_problems(manifest)):
         raise UpdateError("Lizenzunterlagen fehlen: " + "; ".join(lp))
     final = store / manifest["package"].replace("/", "__") / manifest["revision"][:40]
