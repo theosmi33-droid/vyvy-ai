@@ -1,0 +1,24 @@
+# Archivierung der eigenen Artefakte: Stand 12.12.2026 (Frist 16.12.2026 02:29 UTC, intern 15.12. 12:00 UTC)
+
+**Isolierter externer Blocker:** Der Archivort gehört dem Eigentümer (Entscheid 09.12.2026: privates Repository im eigenen Konto, nichts öffentlich). Dieses Repository ist öffentlich; ein privater Zielort ist nicht eingerichtet, und die Sitzung legt keinen an und überträgt nichts (keine Mehrfachkonten, keine Rechteerweiterung). Alles Weitere in der Direktive läuft unabhängig davon weiter.
+
+**Gemessen am 12.12.2026 (Programmierschnittstelle der Läufe, nur lesend):**
+
+| Artefakt | Lauf | Läuft ab | Größe |
+|---|---|---|---|
+| `vyvy-quant-files` (E2B `q40-ple-q3.gguf`) | 48203573862 | **16.12.2026 02:29 UTC** | 4 930 628 216 Byte (Artefakt) |
+| `vyvy-quant-files` (E4B `q40-ple-q3.gguf`) | 48224502178 | **16.12.2026 05:46 UTC** | 4 053 936 176 Byte |
+| `vyvy-quant-results` (beide) | 48203573862, 48224502178 | 08.01.2027 | 4,7 und 7,0 MB |
+
+**Prüfsummen und Herkunft** (aus `core/operating_profiles.json`, `python tools/archive_artifacts.py plan`, ohne Netz und ohne Schreiben):
+
+| Profil | Datei | Byte | SHA-256 |
+|---|---|---|---|
+| edge-4gb/main/gemma-4-e2b-q40-ple-q3 | `q40-ple-q3.gguf` | 2 432 011 808 | `eef9da96598c616ab545275160c86ecf62c50180cfb77fac9da5433eca3648d2` |
+| professional-8gb/main/gemma-4-e4b-q40-ple-q3 | `q40-ple-q3.gguf` | 4 053 936 032 | `46257f3d51cb6e693328210e4ad68cb98efad2670a351cba7f978f836e40038b` |
+| edge-4gb/fallback (unsloth/Qwen3.5-4B-GGUF, Revision `e87f176479d0855a907a41277aca2f8ee7a09523`) | `Qwen3.5-4B-Q4_K_M.gguf` | 2 740 937 888 | `00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4` |
+| professional-8gb/fallback (dieselbe Revision) | `Qwen3.5-4B-Q6_K.gguf` | 3 525 956 768 | `fdedd781c9ce676ab66b018ca247ff78e8a33c98098a822c1e2d5075e7718f66` |
+
+**Wiederherstellung:** `python tools/archive_artifacts.py fetch --dest <Verzeichnis>` lädt die Dateien aus den Läufen, rechnet die SHA-256 und schreibt `ARCHIVE_MANIFEST.json`; `verify --dest <Verzeichnis>` prüft jede Datei gegen das Manifest und die Betriebsprofile. Der Eigentümer-Weg (privates Repository, Arbeitsablauf `docs/private-archive/private-archive.yml`) ist in `docs/private-archive/README.md` beschrieben und noch **nie gelaufen**; erst ein grüner Lauf dort zählt als Nachweis.
+
+**Zeit:** Das erste Artefakt läuft in 3 Tagen und 2 Stunden ab. Was der Eigentümer tun muss (drei Handgriffe), steht in der README des Ordners; ohne seinen Zielort bleibt die Archivierung offen.
