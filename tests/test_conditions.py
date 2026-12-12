@@ -183,3 +183,10 @@ def test_a_branch_in_a_plan_after_the_state_is_ignored_and_the_missing_step_runs
     loop, chat, _, who = make([decide("continue", [step("calendar_day", {"date": "morgen"})]), {**again, "steps": [step("tasks_overdue")]}])
     r = loop.run(who, "Termine morgen – und falls es keine gibt, dann die von übermorgen.", acc.CATALOG)
     assert [s.name for s in r.steps] == ["calendar_day", "tasks_overdue"] and all(s.status == "ok" for s in r.steps)
+
+
+def test_a_condition_without_wenn_or_falls_still_counts_when_the_goal_says_nothing_or_empty():
+    plan = {"action": "run", "steps": [step("calendar_day", {"date": "morgen"})], "branch": {"on": "$s1.events", "op": "eq", "value": "0", "yes": [step("calendar_day", {"date": "übermorgen"})], "no": []}, "then": "finish"}
+    loop, chat, _, who = make([plan])
+    r = loop.run(who, "Zeig mir morgen. Ist da nichts, nimm übermorgen.", acc.CATALOG)  # tomorrow has events in the fixture: the yes group is skipped
+    assert [(s.name, s.status) for s in r.steps] == [("calendar_day", "ok"), ("calendar_day", "skipped")]
