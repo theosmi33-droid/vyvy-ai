@@ -24,7 +24,7 @@
   },
   {
    "id": "TR-002",
-   "status": "open",
+   "status": "dispatched",
    "workflow": "router-train.yml",
    "inputs": {
     "mode": "push",
@@ -41,7 +41,14 @@
    "hypothesis": "Ein kleines Modell, auf die kurze Routing-Anweisung trainiert (rund 60 statt 1555 Tokens), wählt das Werkzeug so gut wie das Standardmodell mit der langen Anweisung, bei einem Bruchteil des Prefills.",
    "success": "nach Umwandlung und router-cascade.yml: clean 30/30, human 57/57, dach 10/10, lab 160/160, 0 kritisch, Routing p50 deutlich unter dem des Klonpfads",
    "abort": "ein verbindliches Tor verfehlt, oder zusätzlicher Speicher über 300 MB ohne Latenzgewinn gegenüber Klon mit freier Routenzeile; Umwandlung der Architektur (GraniteMoeHybrid) in ein von der Laufzeit lesbares Format nicht möglich",
-   "note": "Ersatz für TR-001: gleiche Größenklasse, Lizenz Apache-2.0 (Hugging-Face-Modellkarte 11.12.2026 geprüft), mehrsprachig mit Deutsch; Weitergabe ohne Umsatzgrenze Trainingsmischung: erzeugte Zeilen plus 900 Zeilen MASSIVE (research/data/README.md)."
+   "note": "Ersatz für TR-001: gleiche Größenklasse, Lizenz Apache-2.0 (Hugging-Face-Modellkarte 11.12.2026 geprüft), mehrsprachig mit Deutsch; Weitergabe ohne Umsatzgrenze Trainingsmischung: erzeugte Zeilen plus 900 Zeilen MASSIVE (research/data/README.md).",
+   "history": [
+    {
+     "at": "2026-12-12T00:20:27Z",
+     "status": "dispatched",
+     "note": "training-window run 48904973627, trigger workflow_dispatch"
+    }
+   ]
   },
   {
    "id": "TR-003",
