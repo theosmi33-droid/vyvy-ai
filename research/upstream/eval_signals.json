@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "source": "https://euroeval.com/assets/german_all_models_simplified-tccjBj_d.js",
+ "source": "https://euroeval.com/assets/german_all_models_simplified-CrFJzAI0.js",
  "kind": "live",
  "fetched_on": "2026-12-12",
  "limits": [
@@ -66,7 +66,7 @@
    "open": false
   },
   {
-   "name": "bedrock/us.anthropic.claude-sonnet-5-5 (zero-shot, val)",
+   "name": "anthropic/claude-sonnet-5-5 (zero-shot, val)",
    "score": 1.33,
    "rank": "1",
    "type": "🤔",
@@ -129,7 +129,7 @@
    "open": true
   },
   {
-   "name": "bedrock/us.anthropic.claude-haiku-5-5 (zero-shot, val)",
+   "name": "anthropic/claude-haiku-5-5 (zero-shot, val)",
    "score": 1.62,
    "rank": "2",
    "type": "🤔",
