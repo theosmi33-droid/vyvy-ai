@@ -22,6 +22,9 @@ def entry(i, status="open", at="2026-12-12T00:20:00Z", deps=(), **inputs):
 def test_the_real_plan_is_valid_and_not_due_before_the_quota_week_starts():
     plan = S.load()
     assert all(S.valid(e) == [] for e in plan["entries"]) and len({e["id"] for e in plan["entries"]}) == len(plan["entries"])
+    for e in plan["entries"]:  # the real plan changes its state while the plan is carried out (dispatched, done): the test asks about the PLAN as written, every entry that was not blocked on purpose is taken as open again
+        if e["status"] != "blocked":
+            e["status"], e["history"] = "open", []
     assert S.due(plan, T("2026-12-11T12:00:00Z")) is None and S.due(plan, T("2026-12-12T00:21:00Z"))["id"] == "TR-002"  # TR-001 (LFM, Umsatzgrenze der Lizenz) ist gesperrt, TR-002 (Apache-2.0) ist der Ersatz
 
 
