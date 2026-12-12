@@ -77,7 +77,7 @@
   },
   {
    "id": "TR-003",
-   "status": "open",
+   "status": "dispatched",
    "workflow": "router-train.yml",
    "inputs": {
     "mode": "push",
@@ -111,6 +111,11 @@
      "at": "2026-12-12T01:49:39Z",
      "status": "open",
      "note": "wie TR-002: zwei GPUs, nn.DataParallel; jetzt eine GPU"
+    },
+    {
+     "at": "2026-12-12T01:52:07Z",
+     "status": "dispatched",
+     "note": "training-window run 48915555931, trigger workflow_dispatch"
     }
    ]
   },
