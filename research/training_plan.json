@@ -131,7 +131,7 @@
   },
   {
    "id": "TR-004",
-   "status": "dispatched",
+   "status": "done",
    "workflow": "router-train.yml",
    "inputs": {
     "mode": "push",
@@ -154,6 +154,11 @@
      "at": "2026-12-12T04:20:29Z",
      "status": "dispatched",
      "note": "training-window run 48930143059, trigger workflow_dispatch"
+    },
+    {
+     "at": "2026-12-12T07:24:19Z",
+     "status": "done",
+     "note": "Kernel fertig, Einsammeln gestartet (router-collect)"
     }
    ]
   },
