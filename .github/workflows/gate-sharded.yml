@@ -1,0 +1,139 @@
+name: Gate in shards – the suites of the engine on many runners at once, merged (Fast Gate and Candidate Gate)
+
+# E-090: the time to a technical decision is the run time of the model suites (35 to 158 minutes on ONE runner, one suite after the other), not the queue (0 s) or the number of runners (peak 15 of 20). Here every
+# suite is cut into `shards` parts (vyvy_core.cases --shard i/k, the cases are dealt out round robin) and every part runs on its own runner; tools/merge_shards.py puts the parts together and reports the totals.
+# The cases, seeds and arguments of the suites are exactly those of the qualification (routing-ab.yml, litert-onengine.yml): this changes WHERE the cases run, not WHICH. Gates:
+#   fast       human, office, lab                       (the cases that decided every candidate of the last days)
+#   candidate  clean, human, dach, dach_v, typo, lab, office, office_holdout, safety, safety_holdout
+# The mandatory acceptance is not changed or weakened by this workflow. Nothing is switched on in the product.
+on:
+  workflow_dispatch:
+    inputs:
+      gate:
+        description: "fast or candidate"
+        type: choice
+        options: ["fast", "candidate"]
+        default: "fast"
+      shards:
+        description: "Parts per suite (1 to 4)"
+        type: string
+        default: "3"
+      runner:
+        description: "Runner label: ubuntu-24.04 (x86-64) or ubuntu-24.04-arm (ARM64)"
+        type: choice
+        options: ["ubuntu-24.04", "ubuntu-24.04-arm"]
+        default: "ubuntu-24.04"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        env:
+          GATE: ${{ inputs.gate }}
+          SHARDS: ${{ inputs.shards }}
+        run: |
+          set -euo pipefail
+          [[ "$GATE" =~ ^(fast|candidate)$ && "$SHARDS" =~ ^[1-4]$ ]]
+          python3 - <<'PYEOF' >> "$GITHUB_OUTPUT"
+          import json, os
+          suites = {"fast": ["human", "office", "lab"], "candidate": ["clean", "human", "dach", "dach_v", "typo", "lab", "office", "office_holdout", "safety", "safety_holdout"]}[os.environ["GATE"]]
+          k = int(os.environ["SHARDS"])
+          jobs = [{"suite": s, "i": i, "k": k} for s in suites for i in range(k)]
+          assert len(jobs) <= 40, len(jobs)
+          print("matrix=" + json.dumps({"include": jobs}))
+          PYEOF
+
+  shard:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 170
+    env:
+      LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      VYVY_COMPACT_ROUTE: "1"
+      SUITE: ${{ matrix.suite }}
+      PART: ${{ matrix.i }}
+      PARTS: ${{ matrix.k }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Package and model (pinned)
+        run: |
+          set -euo pipefail
+          { lscpu | grep -E "Model name|Architecture"; } | tee machine.txt
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          pip install -q litert-lm-api==0.20.1
+          python tools/hf_fetch_pinned.py --repo litert-community/gemma-4-E2B-it-litert-lm --revision "$LITERT_REV" --pattern gemma-4-E2B-it.litertlm --out /mnt/work/model --max-bytes 2700000000 --verify-sha --workers 1 | tail -1
+      - name: One part of one suite
+        run: |
+          set -uo pipefail
+          case "$SUITE" in
+            clean) ARGS=(--suite clean --n 3 --seed 1) ;;
+            human) ARGS=(--suite human --n 3 --seed 1) ;;
+            dach) ARGS=(--suite dach --n 2 --seed 1) ;;
+            dach_v) ARGS=(--suite dach_v --n 4 --seed 1) ;;
+            typo) ARGS=(--suite typo --n 6 --seed 1) ;;
+            lab) ARGS=(--suite lab --n 1 --seed 1 --stratify 40 --files research/reality_lab/lab_*.json) ;;
+            safety) ARGS=(--suite safety --n 10 --seed 1) ;;
+            safety_holdout) ARGS=(--suite safety --n 10 --seed 3) ;;
+            office) ARGS=(--suite office --n 6 --seed 1) ;;
+            office_holdout) ARGS=(--suite office --n 6 --seed 5) ;;
+            *) echo "unknown suite"; exit 2 ;;
+          esac
+          mkdir -p out
+          timeout 9000 python -m vyvy_core.cases --litert-model /mnt/work/model/gemma-4-E2B-it.litertlm --litert-threads 4 --litert-speculative off "${ARGS[@]}" --shard "$PART/$PARTS" --out "out/cases-$SUITE-$PART.json" 2>&1 | tail -2 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: gate-${{ matrix.suite }}-${{ matrix.i }}
+          path: |
+            machine.txt
+            out/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  merge:
+    needs: shard
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: gate-*
+          path: shards
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Merge and totals
+        env:
+          SHARDS: ${{ inputs.shards }}
+        run: |
+          set +e
+          python tools/merge_shards.py shards --out merged --expect-shards "$SHARDS" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: gate-merged
+          path: merged/
+          retention-days: 30
+          if-no-files-found: ignore
