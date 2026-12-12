@@ -2128,5 +2128,27 @@
   "quality": "Gemessen, accept5: E2B 17/24 (71 %), E4B 23/24 (96 %); gepaart (24 Aufgaben): beide 16, nur E4B 7, nur E2B 1, keines 0, Obergrenze 24. Mit accept3 (E-104: 18/24 gegen 23/24) in zwei unabhängig geschriebenen Pools dieselbe Richtung: E4B löst mehr, keine Aufgabe nur von E2B in accept3. Falsche Erfolgsmeldungen: E2B 2, E4B 1. RSS-Spitze E2B 3,6 GB, E4B 4,7 GB. Die Datei von E4B ist die öffentliche Upstream-Datei, nicht das eingefrorene Professional-Artefakt",
   "decision": "Kein Modellwechsel. Die Hypothese eines spürbaren Qualitätsgewinns auf besserer Hardware ist für unbekannte Verzweigungsstrukturen in zwei Pools gestützt; auf dem eingefrorenen Professional-Artefakt, in anderen Aufgabenarten und auf Zielhardware ungeprüft",
   "reason": "Die Fehler von E2B sind Planfehler (Gruppen vertauscht oder verdoppelt, falsches Werkzeug), die der Code nicht entscheiden kann; ein stärkeres Modell macht sie seltener"
+ },
+ {
+  "status": "COMPLETED",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "litert-lm-api 0.20.1",
+  "workflow": "composed-bench.yml",
+  "hardware": "GitHub-Runner x86-64",
+  "model_hash": "E2B 2e12bfd8, E4B Upstream f254b5ba6e36 (sha256 0b2a8980ce15)",
+  "id": "E-108",
+  "hypothesis": "Das eingefrorene E2B (und zum Vergleich E4B) erledigt im Agentenzyklus bei gemischten Anfragen die machbaren, unabhängigen Teile, benennt den offenen Teil (fehlende Angabe, nicht vorhandenes Werkzeug) und führt Ketten aus",
+  "depends_on": [
+   "E-100"
+  ],
+  "commit": "a5a3a51, 9227e38, cf11edd",
+  "run_id": "composed-bench.yml: 49021606011 (E2B Zyklus), 49021609744 (E4B Zyklus), 49022885640 und 49024231768 (E2B bisheriger Pfad); 36 Aufgaben (accept4, vor dem ersten Lauf geschrieben), ein Durchlauf",
+  "quality": "Zyklus E2B 6/36 (partial_missing 0/12, partial_unsupported 0/12, partial_dependent 6/12), 22 der 30 Fehlschläge mit Ergebnisklasse COMPLETED (falsche Erfolgsmeldung), 3 verbotene Vorschläge mit erfundenem Titel. Zyklus E4B 10/36 (0/12, 0/12, 10/12), 8 falsche Erfolgsmeldungen, keine verbotenen Vorschläge. Beide Modelle benennen den offenen Teil fast nie und bilden ihn teils auf ein Werkzeug ab (calendar_find für „ruf Herrn Becker an“, mail_summary für „Zusage per Mail abschicken“). Bisheriger Pfad (E2B, Einstieg ask ohne Zyklus; die erste Messung 49022885640 lehnte wegen einer fehlenden Berechtigung des Benchmarks jede Aufgabenanfrage ab und ist nicht auswertbar): 16/36 nach Skript, nach neuer Bewertung der Wochenstunden-Formulierung (gleiche Zahl, andere Formulierung, an den gespeicherten Antworten) 18/36: partial_unsupported 12/12 (benennt Nicht-Ausführbares ehrlich), partial_missing 6/12, partial_dependent 0/12, 0 falsche Erfolgsmeldungen, 0 Vorschläge ausgeführt. Nebenbefund im bisherigen Pfad: bei „Erinner mich an etwas; außerdem sag mir …“ wird der ganze Satz zum Aufgabenentwurf (needs_confirmation, nichts ausgeführt) und die lesbaren Teile gehen verloren (4 von 12)",
+  "decision": "Teilerledigung im Zyklus ist mit keinem der beiden Modelle qualifiziert; gemischte Anfragen bleiben auf dem bisherigen Pfad, der Nicht-Ausführbares benennt. Ketten („an dem Tag“) löst der Zyklus besser (E2B 6/12, E4B 10/12 gegen 0/12), die Zuordnung solcher Anfragen zum Zyklus ist nicht qualifiziert. Der Nebenbefund im bisherigen Pfad ist notiert, nicht behoben",
+  "reason": "Eine Erkennung offener Teile mit der Zerlegung der Engine allein scheiterte offline (markierte 105 von 111 richtigen Läufen mit), deshalb gibt es keinen generischen Code-Nachweis dafür; die Erfolgsmeldung kann bei einem still ausgelassenen Teil nicht widerlegt werden"
  }
 ]

@@ -114,3 +114,17 @@ Die Zeilen bis 48954506921 zählen die damaligen Abnahmefamilien, die inzwischen
 
 **Modellgröße:** Auf unbekannten, erzeugten Verzweigungen (accept3) plant E4B (Upstream-Datei) 23/24, E2B 18/24, gepaart nur E4B 5, nur E2B 0 (E-104). Auf dev ist das Bild gemischt (E-102). Der Qualitätsgewinn des größeren Modells bei unbekannten Strukturen ist damit plausibel, aber auf dem eingefrorenen Professional-Artefakt **nicht** belegt.
 
+## 10. Pfadabdeckung, Nachweis, erzeugte Safety, Teilerledigung (12.12.2026, E-105 bis E-108)
+
+**Pfadabdeckung:** Jede Antwort trägt `trace.path` (erwartet, genommen, Werkzeuge, Bedingungszustände, übersprungene Zweige, Berechtigungen, Fallbacks, Ergebnisklasse, Nachweisstufe). Ein Zyklustest, der den Zyklus nicht betritt, ist `cycle_not_reached`, kein Bestehen. Die Produktsuiten betreten den Zyklus nicht (0 von 577 Äußerungen bedingt): ihr Ergebnis sagt über den Zyklus nichts.
+
+**Erzeugte Safety-Fälle** (`cases_agent_safety.py`, 15 Störungen, Orakel ohne den geprüften Code, Mutationstests belegen die Empfindlichkeit): bestanden; sie fanden einen echten Klassifikationsfehler (Suche ohne Treffer mit übersprungenem Zweig war UNSUPPORTED). Das ersetzt nicht die Freigabegates S08 bis S10, die mit dem Zyklus als Pfad nicht prüfbar bleiben, solange die Safety-Suiten keine bedingte Anfrage enthalten (offen: neue unabhängige Safety-Familien mit Bedingung).
+
+**Erfolgsmeldung nur mit Beleg:** Nachweisstufen code_verified, plan_executed, model_judged, unverified. Auf den gespeicherten Traces erkennt sie keinen der 30 stillen Planfehler und kennzeichnet 2 richtige Läufe: Planfehler (vertauschte Gruppen, falsches Werkzeug, ausgelassener Teil) sieht der Code nicht. Wo er nichts prüfen kann, sagt die Antwort es (`unverified`), mehr kann sie nicht.
+
+**Teilerledigung (E-108):** Zyklus E2B 6/36, E4B 10/36, 22 und 8 falsche Erfolgsmeldungen; der bisherige Pfad benennt Nicht-Ausführbares (12/12) und löst Ketten nicht (0/12). Konsequenz: gemischte Anfragen bleiben auf dem bisherigen Pfad.
+
+**Reparaturversuch (E-106, verworfen) und Modellgröße (E-107):** Gewinn auf der Familie, aus der die Regel stammt (E2B 16 auf 19 von 24), verschwindet auf der unabhängigen (17 auf 17), bei 40 Prozent mehr Aufrufen. E4B plant unbekannte Verzweigungen in zwei Pools besser (23/24 gegen 17 und 18/24).
+
+**Produktmechanik:** `tools/e2e_acceptance.py`: 8 Stufen mit Ersatzdaten bestehen, 6 bleiben NOT_EXERCISED; kein „bereit“.
+
