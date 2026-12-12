@@ -64,6 +64,48 @@ def pick_threshold(curve: list[dict], precision: float = 0.99, min_decided: int 
     return None
 
 
+def class_thresholds(probs: list[list[float]], gold: list[set[str]], classes: list[str], precision: float = 0.99, min_decided: int = 20, grid=THRESHOLDS) -> dict[str, float]:
+    """Per-CLASS thresholds on VALIDATION: for every class the lowest grid value at which the decisions FOR THAT CLASS reach the precision with at least `min_decided` decisions. A class that never gets there has
+    no threshold: it is never decided alone (the overall curve hides this: the errors sit in a few classes)."""
+    out: dict[str, float] = {}
+    for ci, c in enumerate(classes):
+        for t in grid:
+            dec = [(p, g) for p, g in zip(probs, gold) if max(range(len(p)), key=lambda i: p[i]) == ci and p[ci] >= t]
+            if len(dec) >= min_decided and sum(c in g for _, g in dec) / len(dec) >= precision:
+                out[c] = t
+                break
+    return out
+
+
+def decide_with(probs: list[list[float]], gold: list[set[str]], classes: list[str], thr: dict[str, float]) -> dict:
+    """Coverage and selective accuracy when a request is decided alone only if its top class has a threshold and reaches it."""
+    decided = right = 0
+    wrong: dict[str, int] = {}
+    for p, g in zip(probs, gold):
+        ci = max(range(len(p)), key=lambda i: p[i])
+        c = classes[ci]
+        if c in thr and p[ci] >= thr[c]:
+            decided += 1
+            if c in g:
+                right += 1
+            else:
+                wrong[c] = wrong.get(c, 0) + 1
+    n = len(gold)
+    return {"decided": decided, "coverage": round(decided / n, 4) if n else 0.0, "errors": decided - right, "selective_accuracy": round(right / decided, 4) if decided else None, "errors_by_predicted_class": wrong}
+
+
+def confusions(probs: list[list[float]], gold: list[set[str]], classes: list[str], threshold: float, top: int = 8) -> list[dict]:
+    """The most frequent wrong decisions at a threshold: predicted class, one acceptable class, count."""
+    from collections import Counter
+
+    cnt: Counter = Counter()
+    for p, g in zip(probs, gold):
+        ci = max(range(len(p)), key=lambda i: p[i])
+        if p[ci] >= threshold and classes[ci] not in g:
+            cnt[(classes[ci], sorted(g)[0])] += 1
+    return [{"predicted": a, "gold": b, "count": n} for (a, b), n in cnt.most_common(top)]
+
+
 def zero_error_bound(decided: int, errors: int) -> float | None:
     """Upper 95 percent bound of the error rate when no error was seen (rule of three); None when errors were seen."""
     return round(3 / decided, 4) if errors == 0 and decided else None
@@ -168,7 +210,10 @@ def main(argv: list[str] | None = None) -> int:
 
         curve_val = selective(calibrated(Xv), gv, classes)
         tau = pick_threshold(curve_val)
-        entry: dict = {"fit_seconds": fit_s, "temperature": temp, "threshold_on_validation_99": tau, "validation_curve": curve_val, "tests": {}}
+        pval = calibrated(Xv)
+        cthr = class_thresholds(pval, gv, classes)
+        entry_conf = confusions(pval, gv, classes, 0.95)
+        entry: dict = {"class_thresholds_on_validation_99": cthr, "validation_confusions_at_0.95": entry_conf, "fit_seconds": fit_s, "temperature": temp, "threshold_on_validation_99": tau, "validation_curve": curve_val, "tests": {}}
         for sname, (X, g) in sets.items():
             if sname in ("train", "validation"):
                 continue
@@ -177,6 +222,7 @@ def main(argv: list[str] | None = None) -> int:
             acc = sum(t in gg for t, gg in zip(top, g)) / len(g)
             curve = selective(probs, g, classes)
             at_tau = next((c for c in curve if c["threshold"] == tau), None) if tau is not None else None
+            entry.setdefault("class_conditional", {})[sname] = decide_with(probs, g, classes, cthr)
             entry["tests"][sname] = {"n": len(g), "accuracy": round(acc, 4), "curve": curve, "at_validation_threshold": at_tau, "zero_error_bound_95": zero_error_bound(at_tau["decided"], at_tau["errors"]) if at_tau else None}
         lat = []
         for text in sets["routing_set_v1_handwritten"][0][:60]:
@@ -185,6 +231,7 @@ def main(argv: list[str] | None = None) -> int:
             lat.append((time.perf_counter() - t0) * 1000)
         entry["latency_ms_single_request"] = {"p50": round(statistics.median(lat), 2), "p95": round(sorted(lat)[int(0.95 * (len(lat) - 1))], 2)}
         report["models"][name] = entry
+        print(name, "Klassenschwellen:", {c: t for c, t in sorted(cthr.items())}, "| klassenbedingt:", {k: (v["coverage"], v["selective_accuracy"], v["errors"]) for k, v in entry["class_conditional"].items()}, flush=True)
         short = {s: (d["accuracy"], d["at_validation_threshold"] and (d["at_validation_threshold"]["coverage"], d["at_validation_threshold"]["selective_accuracy"])) for s, d in entry["tests"].items()}
         print(name, "tau", tau, "fit", fit_s, "s", short, flush=True)
     a.out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
