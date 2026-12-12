@@ -17,6 +17,8 @@ Die Kandidaten sind ein **Zusatzpfad** vor dem Standardpfad. Die Basis (E2B, E4B
 | safety | – | 96/105 | 100/105 | 98/105 |
 | safety_holdout | – | 97/105 | 103/105 | 99/105 |
 
+**Granite fp32 zweite Fassung (TR-007, E-101, verworfen):** clean 27/30, human 53/57, dach 10/10, lab 152/160, dach_v 18/20, typo 18/18, office 23/36, office_holdout 24/36, safety 99/105, safety_holdout 98/105; gegen TR-005 Rückgang in clean, human, dach_v, office und office_holdout, Gewinn in dach und safety.
+
 Qwen3: Zahlen nach der Korrektur der Notiz-Extraktion (`a9cce46`; vorher clean 22/30, office 21/36). Granite 350M in fp16 (TR-002) trainierte nicht (NaN), Ergebnis verworfen (E-095).
 
 ## 2. Modellzeit je Fall (gemessen, Sekunden)
@@ -41,7 +43,7 @@ Das 4-GB-Profil (E2B allein 3810 MB, `core/operating_profiles.json`) trägt Rout
 
 ## 4. Was fehlt zur Freigabe eines Routers
 
-1. Alle Tore (clean 30/30, human 57/57, dach 10/10, lab 160/160) und S09/S10: kein Kandidat erreicht sie. Granite fp32 am nächsten (29/30, 57/57, 8/10, 152/160). Granite zweite Fassung (TR-007) und Qwen3 zweite Fassung (TR-006) laufen.
+1. Alle Tore (clean 30/30, human 57/57, dach 10/10, lab 160/160) und S09/S10: kein Kandidat erreicht sie. Granite fp32 am nächsten (29/30, 57/57, 8/10, 152/160). Beide zweiten Fassungen (Granite TR-007, E-101; Qwen3 TR-006, E-098) sind verworfen: sie verbesserten die Zielmengen und verschlechterten die unabhängigen.
 2. Fehlerfamilien Granite: Weltfaktenfragen als Kalender beantwortet (8 Fälle), Terminbestätigung als nicht unterstützt abgelehnt statt Rückfrage (S09/S10, 8 Fälle), Aufgabe als Stundensumme gelesen (3).
 3. Wiederholungen derselben Läufe (ein Lauf je Suite belegt keine Stabilität), unbekannte Aufgaben (Kompositionsbenchmark `accept`, `composed-bench.yml`), getrennte Latenz und Speicher auf der Zielhardware.
 4. Zuverlässiger Fallback: bei Router-Fehler oder Zweifel der Standardpfad (Entwurf; eine Zweitmeinung, R0 aus E-089, ist nicht gemessen).

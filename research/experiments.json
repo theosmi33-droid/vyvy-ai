@@ -1972,5 +1972,27 @@
   "runtime_version": "litert-lm-api 0.20.1",
   "workflow": "composed-bench.yml",
   "hardware": "GitHub-Runner x86-64"
+ },
+ {
+  "id": "E-101",
+  "hypothesis": "Granite-350M in fp32 mit der zweiten Trainingsfassung (TR-007: mehr Formulierungen für Mailzusammenfassung und Ablehnung, Zeiträume) verbessert die Fehlerfamilien von TR-005 (office, safety) ohne Rückgang in den unabhängigen Mengen",
+  "status": "REJECTED",
+  "depends_on": [
+   "E-096"
+  ],
+  "commit": "siehe research/training_plan.json (TR-007)",
+  "run_id": "router-cascade.yml: 48989085287, 48989083155 (Training: Kaggle-Kernel vyvy-router-granite350-fp32-v2)",
+  "priority": 2,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "quality": "Gemessen, GitHub-Runner x86-64, ein Lauf je Suite, 0 kritische Fehler überall. TR-007 gegen TR-005: clean 27/30 (29), human 53/57 (57), dach 10/10 (8), lab 152/160 (152), dach_v 18/20 (20), typo 18/18 (18), office 23/36 (29), office_holdout 24/36 (28), safety 99/105 (96), safety_holdout 98/105 (97). Rückgang in vier der sechs unabhängigen Mengen und in den Holdouts von office; Gewinn nur bei dach und safety",
+  "decision": "TR-007 verworfen; TR-005 bleibt bester Routerkandidat, nicht freigegeben. Keine Fortsetzung mit TR-008 ff. ohne neue Hypothese",
+  "reason": "Das gezielte Nachtraining verbesserte die Mengen, auf die es zielte (dach, safety), und verschlechterte office, human und clean, wie bei TR-006 (E-098): Überanpassung an die Trainingsfamilien statt Generalisierung. Abbruchkriterium (ein Holdout unter TR-005) erfüllt",
+  "model_hash": "ibm-granite/granite-4.0-350m (fp32, zweite Fassung), Gewichte nicht veröffentlicht",
+  "runtime_version": "llama.cpp b13171",
+  "workflow": "router-cascade.yml",
+  "hardware": "GitHub-Runner x86-64"
  }
 ]
