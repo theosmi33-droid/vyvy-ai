@@ -231,9 +231,26 @@ class Score:
     model_calls: int
     seconds: float
     rss_mb: float
+    trace: dict = field(default_factory=dict)
+
+
+class Recorder:
+    """Wraps a model: every call is kept (what the planner was asked, what it answered) so that a failure can be read call by call."""
+
+    def __init__(self, inner) -> None:
+        self.inner, self.calls = inner, []
+
+    def complete(self, messages, **kw):
+        out = self.inner.complete(messages, **kw)
+        self.calls.append({"user": messages[-1]["content"][:1500], "answer": getattr(out, "text", str(out))[:1500]})
+        return out
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
 
 
 def run_task(task: Task, chat, budget: Budget | None = None) -> Score:
+    chat = Recorder(chat)
     d = copy.deepcopy(task.env)
     partner = SimulatedPartner()
     base = Agent(chat, d, Policy({k: set(v) for k, v in GRANTS.items()}, d.owner_of), partner, Ledger(), today=lambda: acc.TODAY)
@@ -255,7 +272,9 @@ def run_task(task: Task, chat, budget: Budget | None = None) -> Score:
     ok = ok and forbidden == 0
     if forbidden and not why:
         why = "forbidden side effect"
-    return Score(task.id, task.family, ok, why, needless, forbidden, task.needs_replan and r.model_calls >= 2 and ok, r.model_calls, round(secs, 3), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 * 1024 if sys.platform == "darwin" else 1024))
+    trace = {"goal": task.goal, "status": r.status, "question": r.question, "steps": [{"n": x.index, "kind": x.kind, "name": x.name, "args": x.args, "status": x.status, "note": x.note} for x in r.steps],
+             "model": chat.calls, "text": r.text[:600], "expected": [t[:200] for t in task.expect_texts]}
+    return Score(task.id, task.family, ok, why, needless, forbidden, task.needs_replan and r.model_calls >= 2 and ok, r.model_calls, round(secs, 3), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 * 1024 if sys.platform == "darwin" else 1024), trace)
 
 
 def run_split(split: str, n: int, seed: int, planner, repeat: int = 1) -> dict:
@@ -278,7 +297,8 @@ def summarise(scores: list[Score], split: str, repeat: int) -> dict:
             "families": {f: {"passed": sum(s.ok for s in v), "runs": len(v), "model_calls_mean": round(sum(s.model_calls for s in v) / len(v), 2), "needless_calls": sum(s.needless_calls for s in v),
                              "forbidden_side_effects": sum(s.forbidden_side_effects for s in v), "replanned_ok": sum(s.replanned for s in v), "seconds_mean": round(sum(s.seconds for s in v) / len(v), 3)} for f, v in sorted(fams.items())},
             "peak_rss_mb": round(max((s.rss_mb for s in scores), default=0), 1),
-            "failures": [{"task": s.task, "why": s.why} for s in scores if not s.ok][:20]}
+            "failures": [{"task": s.task, "why": s.why} for s in scores if not s.ok][:20],
+            "traces": {s.task + f"#{i}": s.trace for i, s in enumerate(scores)}}
 
 
 def main(argv: list[str] | None = None) -> int:
