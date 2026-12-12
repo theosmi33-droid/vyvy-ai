@@ -298,14 +298,16 @@ def reference_planner(task: Task):
     def fn(messages, schema):
         user = messages[-1]["content"]
         if not user.startswith("ZUSTAND"):
+            def branch(on, op, value, yes, no=()):
+                return json.dumps({"action": "run", "steps": [step(sp["first"])], "branch": {"on": on, "op": op, "value": str(value), "yes": [step(c) for c in yes], "no": [step(c) for c in no]}, "then": "finish"})
+
             if task.family in ("count_threshold", "hours_threshold"):
-                (ta, tv), (oa, ov) = sp["then_when"], sp["other_when"]
-                return run([step(sp["first"]), {**step(sp["then"]), "when": {"ref": sp["ref"], "op": ta, "value": str(tv)}}, {**step(sp["other"]), "when": {"ref": sp["ref"], "op": oa, "value": str(ov)}}])
+                (ta, tv), _ = sp["then_when"], sp["other_when"]
+                return branch(sp["ref"], ta, tv, [sp["then"]], [sp["other"]])
             if task.family == "only_if":
-                return run([step(sp["first"]), {**step(sp["then"]), "when": {"ref": sp["ref"], "op": "gt", "value": "0"}}])
-            if task.family == "branch_on_result":  # both branches in one plan, each with its guard: the code decides
-                a, b = ("gt", "eq") if sp["has"] else ("eq", "gt")
-                return run([step(sp["first"]), {**step(sp["then"]), "when": {"ref": "$s1.tasks", "op": a, "value": "0"}}, {**step(sp["other"]), "when": {"ref": "$s1.tasks", "op": b, "value": "0"}}])
+                return branch(sp["ref"], "gt", 0, [sp["then"]])
+            if task.family == "branch_on_result":  # both branches named, the code chooses
+                return branch("$s1.tasks", "gt" if sp["has"] else "eq", 0, [sp["then"]], [sp["other"]])
             if task.kind == "ask":
                 return json.dumps({"action": "ask", "question": "Wie soll die Aufgabe heißen?"})
             if task.family == "negation":

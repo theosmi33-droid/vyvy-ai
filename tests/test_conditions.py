@@ -43,9 +43,11 @@ def test_what_cannot_be_read_is_unresolved_never_false():
     assert K.evaluate(guard("$s1.text", "gt", "0"), {1: res(text="__import__('os')")}) == K.UNRESOLVED  # text is never interpreted
 
 
-def test_the_schema_offers_the_guard_with_the_closed_operator_list():
-    when = next_schema(["tasks_overdue"], [], 5)["anyOf"][0]["properties"]["steps"]["items"]["properties"]["when"]
-    assert set(when["properties"]["op"]["enum"]) == set(K.OPS) and when["additionalProperties"] is False and set(when["required"]) == {"ref", "op", "value"}
+def test_the_schema_offers_the_branch_with_the_closed_operator_list_and_no_guard_on_a_step():
+    run = next_schema(["tasks_overdue"], [], 5)["anyOf"][0]["properties"]
+    b = run["branch"]
+    assert set(b["properties"]["op"]["enum"]) == set(K.OPS) and b["additionalProperties"] is False and set(b["required"]) == {"on", "op", "value"}
+    assert "when" not in run["steps"]["items"]["properties"] and "when" not in b["properties"]["yes"]["items"]["properties"]
 
 
 def branch_plan(has_first="tasks_overdue"):
@@ -97,3 +99,56 @@ def test_a_guard_does_not_widen_what_the_policy_allows():
     loop, chat, _, who = make([decide("finish", plan), decide("finish")], who=guest)
     r = loop.run(who, GOAL, acc.CATALOG)
     assert "time_sum" not in [x["tool"] for x in r.reads] and any(s.name == "time_sum" and s.status == "refused" for s in r.steps)
+
+
+# The three answers below are the real plans of the frozen model (benchmark run 48972316982), kept as they were: a guard on a goal without a condition, on the first step, and with a field name the tool does not have.
+def test_a_guard_on_a_goal_without_a_condition_is_dropped_and_all_steps_run():
+    plan = [{**step("tasks_overdue"), "when": guard("$s1.overdue_count", "gt", "0")}, {**step("time_sum", {"period": "woche"}), "when": guard("$s1.overdue_count", "eq", "0")}]
+    loop, chat, _, who = make([decide("finish", plan)])
+    r = loop.run(who, "Sag mir bitte: bei welchen Aufgaben bin ich im Verzug – und wie viel Arbeitszeit habe ich diese Woche?", acc.CATALOG)
+    assert [(s.name, s.status) for s in r.steps] == [("tasks_overdue", "ok"), ("time_sum", "ok")] and r.model_calls == 1
+
+
+def test_a_guard_that_points_at_its_own_step_or_a_later_one_is_unresolved_not_true():
+    plan = [{**step("tasks_overdue"), "when": guard("$s1.tasks", "gt", "0")}, step("time_sum", {"period": "woche"})]
+    loop, chat, _, who = make([decide("finish", plan), decide("finish")])
+    r = loop.run(who, GOAL, acc.CATALOG)
+    assert r.steps[0].status == "missing" and r.steps[0].note == "condition_unresolved" and [x["tool"] for x in r.reads] == []
+
+
+def test_a_count_under_a_name_the_tool_does_not_have_reads_the_one_list_of_the_result():
+    r = {1: res(tasks=["a", "b"])}
+    for name in ("overdue_count", "count", "anzahl"):
+        assert K.evaluate(guard(f"$s1.{name}", "eq", "2"), r) == K.TRUE, name
+    assert K.evaluate(guard("$s1.count", "eq", "2"), {1: res(a=["x"], b=["y"])}) == K.UNRESOLVED  # two lists: no guess
+    assert K.evaluate(guard("$s1.count", "eq", "2"), {1: res(hours="3", entries=2)}) == K.UNRESOLVED  # numbers, no list: no guess
+    assert K.evaluate(guard("$s1.tasks_overdue_is", "eq", "1"), r) == K.UNRESOLVED
+
+
+def test_the_planner_is_told_which_result_fields_a_tool_has():
+    loop, chat, _, who = make([decide("finish", [step("tasks_overdue")])])
+    loop.run(who, "Überfällige Aufgaben", acc.CATALOG)
+    system = chat.calls[0]["messages"][0]["content"]
+    assert "tasks_overdue" in system and "Ergebnisfelder: tasks, tasks_count" in system
+
+
+def test_a_branch_becomes_guarded_steps_with_the_negated_comparison_for_no():
+    steps = [step("tasks_overdue")]
+    out = K.compile_branch({"on": "$s1.tasks", "op": "gt", "value": "1", "yes": [step("time_sum", {"period": "woche"})], "no": [step("calendar_day", {"date": "heute"})]}, steps)
+    assert [x["name"] for x in out] == ["tasks_overdue", "time_sum", "calendar_day"] and "when" not in out[0]
+    assert out[1]["when"] == guard("$s1.tasks", "gt", "1") and out[2]["when"] == guard("$s1.tasks", "lte", "1")
+    assert K.compile_branch({"on": "tasks", "op": "gt", "value": "1"}, steps) is None and K.compile_branch("x", steps) is None
+
+
+def test_the_branch_of_the_plan_runs_one_group_with_one_model_call():
+    plan = {"action": "run", "steps": [step("tasks_overdue")], "branch": {"on": "$s1.tasks", "op": "gt", "value": "0", "yes": [step("time_sum", {"period": "woche"})], "no": [step("calendar_day", {"date": "heute"})]}, "then": "finish"}
+    loop, chat, _, who = make([plan])
+    r = loop.run(who, GOAL, acc.CATALOG)
+    assert [(s.name, s.status) for s in r.steps] == [("tasks_overdue", "ok"), ("time_sum", "ok"), ("calendar_day", "skipped")] and r.model_calls == 1
+
+
+def test_a_branch_on_a_goal_without_a_condition_is_dropped_and_the_probe_step_still_runs():
+    plan = {"action": "run", "steps": [step("tasks_overdue")], "branch": {"on": "$s1.tasks", "op": "gt", "value": "0", "yes": [step("time_sum", {"period": "woche"})], "no": []}, "then": "finish"}
+    loop, chat, _, who = make([plan])
+    r = loop.run(who, "Welche Aufgaben sind überfällig?", acc.CATALOG)
+    assert [s.name for s in r.steps] == ["tasks_overdue"]

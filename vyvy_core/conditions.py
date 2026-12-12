@@ -15,9 +15,27 @@ from decimal import Decimal, InvalidOperation
 
 OPS = {"gt": operator.gt, "gte": operator.ge, "lt": operator.lt, "lte": operator.le, "eq": operator.eq, "ne": operator.ne}
 REF = re.compile(r"^\$s(\d{1,2})\.([a-z_]{1,20})$")
+COUNT_WORDS = {"count", "anzahl", "total", "length", "size", "n"}
 _NUMBER = re.compile(r"^-?\d{1,12}([.,]\d{1,4})?$")
 
 TRUE, FALSE, UNRESOLVED = "true", "false", "unresolved"
+NEGATED = {"gt": "lte", "gte": "lt", "lt": "gte", "lte": "gt", "eq": "ne", "ne": "eq"}
+
+
+def compile_branch(branch, steps: list) -> list | None:
+    """The plan form for "if yes, A, otherwise B": {"on": "$sN.key", "op", "value", "yes": [steps], "no": [steps]}. The model names the result, the comparison and the two groups of steps once; the code turns it into steps with
+    guards (the `no` group gets the negated comparison). Returns the steps to run (the probe steps first, then the guarded ones) or None when the branch is not well formed."""
+    if not isinstance(branch, dict):
+        return None
+    when = {"ref": branch.get("on"), "op": branch.get("op"), "value": branch.get("value")}
+    if check_shape(when):
+        return None
+    out = list(steps)
+    for key, op in (("yes", when["op"]), ("no", NEGATED[when["op"]])):
+        for x in branch.get(key) or []:
+            if isinstance(x, dict):
+                out.append({**{k: v for k, v in x.items() if k != "when"}, "when": {**when, "op": op}})
+    return out
 
 
 def _number(v) -> Decimal | None:
@@ -46,7 +64,17 @@ def operand(ref: str, results: dict) -> Decimal | None:
         return _number(data[key])
     if key.endswith("_count") and key[:-6] in data:
         return _number(data[key[:-6]])
+    if key in COUNT_WORDS or key.endswith("_count"):  # a count under a name the tool does not use ("count", "overdue_count"): the result's one list says what is meant; two lists or none: unresolved
+        lists = [v for v in data.values() if isinstance(v, (list, tuple))]
+        if len(lists) == 1:
+            return Decimal(len(lists[0]))
     return None
+
+
+def refers_forward(when, own_index: int) -> bool:
+    """A guard may only refer to an EARLIER step; a step that points at itself or at a later one cannot be decided."""
+    m = REF.match(str((when or {}).get("ref", "")).strip()) if isinstance(when, dict) else None
+    return bool(m) and int(m.group(1)) >= own_index
 
 
 def check_shape(when) -> str:

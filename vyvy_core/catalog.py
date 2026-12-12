@@ -107,6 +107,17 @@ def object_args() -> dict[str, dict[str, str]]:
     return {t.name: dict(t.objects) for t in TOOLS if t.objects}
 
 
+def result_fields(tool: str) -> list[str]:
+    """The names a plan may use after `$sN.` for this tool: what the digest shows (the planner sees exactly these)."""
+    t = BY_NAME.get(tool)
+    out: list[str] = []
+    for key, kind in (t.digest if t else ()):
+        out.append(key)
+        if kind == "id_list":
+            out.append(key + "_count")
+    return out
+
+
 _ID = re.compile(r"^[A-Za-z0-9_.-]{1,40}$")
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _DECIMAL = re.compile(r"^-?\d{1,12}([.,]\d{1,4})?$")
