@@ -131,7 +131,7 @@
   },
   {
    "id": "TR-004",
-   "status": "open",
+   "status": "dispatched",
    "workflow": "router-train.yml",
    "inputs": {
     "mode": "push",
@@ -149,7 +149,13 @@
    "success": "nach Umwandlung und router-cascade.yml: clean 30/30, human 57/57, dach 10/10, lab 160/160, 0 kritisch, Routing p50 deutlich unter dem des Klonpfads",
    "abort": "ein verbindliches Tor verfehlt, oder zusätzlicher Speicher über 300 MB ohne Latenzgewinn gegenüber Klon mit freier Routenzeile; Umwandlung der Architektur (GraniteMoeHybrid) in ein von der Laufzeit lesbares Format nicht möglich",
    "note": "Günstiger Vergleich im Modellwettbewerb: SmolLM2-360M-Instruct (Apache-2.0, 362 Mio. Parameter, überwiegend englisch trainiert, deshalb nachrangig für den DACH-Raum). Läuft, sobald ein Kaggle-Platz frei ist.",
-   "history": []
+   "history": [
+    {
+     "at": "2026-12-12T04:20:29Z",
+     "status": "dispatched",
+     "note": "training-window run 48930143059, trigger workflow_dispatch"
+    }
+   ]
   },
   {
    "id": "TR-005",
