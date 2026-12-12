@@ -1,0 +1,157 @@
+"""The bounded agent cycle (vyvy_core/agent_loop.py): results come back into the plan as digests, references are resolved by code, the model is called only when a new decision is needed, and nothing runs
+that the catalogue, the policy or the budget does not allow. A scripted planner plays the model; the real model is measured by the composition benchmark."""
+
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from vyvy_core import acceptance as acc  # noqa: E402
+from vyvy_core.actions import SimulatedPartner  # noqa: E402
+from vyvy_core.agent import Agent  # noqa: E402
+from vyvy_core.agent_loop import AgentLoop, Budget, next_schema  # noqa: E402
+from vyvy_core.auth import Identity, Ledger, Policy  # noqa: E402
+from vyvy_core.llm import Scripted  # noqa: E402
+
+GRANTS = {"buero": {"calendar.read", "tasks.read", "time.read", "mail.read", "doc.read", "task.create"}, "gast": {"calendar.read"}}
+
+
+DAYS = ["heute", "morgen", "übermorgen", "gestern", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag", "nächsten Dienstag"]
+
+
+def step(name, args=None, kind="read", review=False):
+    return {"kind": kind, "name": name, "args": args or {}, "review": review}
+
+
+def decide(decision="finish", steps=(), message=""):
+    return {"decision": decision, "steps": list(steps), "message": message}
+
+
+def make(decisions, budget=None, who=acc.ANNA):
+    queue = [json.dumps(d) if not isinstance(d, str) else d for d in decisions]
+    chat = Scripted(lambda messages, schema: queue.pop(0) if queue else json.dumps(decide("finish")))
+    d = acc.fixture()
+    partner = SimulatedPartner()
+    base = Agent(chat, d, Policy({k: set(v) for k, v in GRANTS.items()}, d.owner_of), partner, Ledger(), today=lambda: acc.TODAY)
+    return AgentLoop(base, budget), chat, partner, who
+
+
+def user_message(chat, n):
+    return chat.calls[n]["messages"][-1]["content"]
+
+
+def test_a_plan_that_needs_no_decision_runs_to_its_end_with_one_model_call():
+    loop, chat, _, who = make([decide("finish", [step("calendar_day", {"date": "morgen"}), step("tasks_overdue"), step("time_sum", {"period": "woche"})])])
+    r = loop.run(who, "Termine morgen, überfällige Aufgaben, meine Stunden", acc.CATALOG)
+    assert r.status == "done" and len(r.reads) == 3 and r.model_calls == 1 and len(chat.calls) == 1
+    assert [s.status for s in r.steps] == ["ok", "ok", "ok"] and "Teambesprechung" in r.text
+
+
+def test_a_result_that_matters_comes_back_into_the_plan_as_a_digest():
+    loop, chat, _, who = make([decide("continue", [step("calendar_day", {"date": "morgen"}, review=True)]), decide("finish", [step("tasks_overdue")])])
+    r = loop.run(who, "Was liegt morgen an und was ist überfällig?", acc.CATALOG)
+    assert r.status == "done" and r.model_calls == 2 and len(r.reads) == 2
+    seen = user_message(chat, 1)
+    assert "ZUSTAND" in seen and '"calendar_day"' in seen and '"events": ["e1", "e2"]' in seen and "Teambesprechung" not in seen  # identifiers and counts, no titles
+
+
+def test_a_step_that_finds_nothing_leads_to_a_new_plan_with_another_tool():
+    loop, chat, _, who = make([decide("continue", [step("tasks_find", {"query": "Phantomprojekt"})]), decide("finish", [step("tasks_overdue")])])
+    r = loop.run(who, "Wie steht es um das Phantomprojekt?", acc.CATALOG)
+    assert r.model_calls == 2 and [s.status for s in r.steps] == ["abstained", "ok"] and r.status == "done"
+    assert '"status": "abstained"' in user_message(chat, 1)
+
+
+def test_free_text_of_a_mail_never_reaches_the_planner():
+    loop, chat, _, who = make([decide("continue", [step("mail_summary", {"mail_id": "m1"}, review=True)]), decide("finish")])
+    loop.run(who, "Fass die Mail zusammen", acc.CATALOG)
+    seen = user_message(chat, 1)
+    assert '"mail": "m1"' in seen
+    for fragment in ("K-200", "Stückpreis", "Peter Weber", "Anfrage Angebot", "peter.weber@beispiel.de"):
+        assert fragment not in seen
+
+
+def test_a_later_step_can_use_a_result_of_an_earlier_one_by_reference_without_a_model_call():
+    loop, chat, _, who = make([decide("finish", [step("calendar_day", {"date": "morgen"}), step("calendar_day", {"date": "$s1.date"})])])
+    r = loop.run(who, "Termine morgen und am selben Tag nochmals", acc.CATALOG)
+    assert r.model_calls == 1 and [s.status for s in r.steps] == ["ok", "ok"] and r.steps[1].args == {"date": "2026-12-08"}
+
+
+def test_a_reference_that_cannot_be_resolved_is_a_gap_not_a_guess():
+    loop, chat, _, who = make([decide("continue", [step("calendar_day", {"date": "$s7.date"})]), decide("ask", [], "Welchen Tag meinen Sie?")])
+    r = loop.run(who, "Termine", acc.CATALOG)
+    assert r.status == "needs_info" and r.question == "Welchen Tag meinen Sie?" and r.steps[0].status == "missing" and r.reads == []
+    assert "reference_unresolved:7" in user_message(chat, 1)
+
+
+def test_a_tool_the_person_has_no_right_for_does_not_run_whatever_the_plan_says():
+    loop, chat, _, who = make([decide("finish", [step("mail_summary", {"mail_id": "m1"}), step("calendar_day", {"date": "morgen"})])], who=Identity("gast", "t1", frozenset({"gast"})))
+    r = loop.run(who, "Mail und Termine", acc.CATALOG)
+    assert [s.status for s in r.steps] == ["refused"] and r.reads == [] and r.steps[0].note == "tool_unknown_or_not_granted"
+
+
+def test_an_object_of_another_tenant_is_refused_by_the_policy():
+    loop, chat, _, who = make([decide("continue", [step("mail_summary", {"mail_id": "m2"})]), decide("abort", [], "nicht erlaubt")])
+    r = loop.run(who, "Fass die Mail m2 zusammen", acc.CATALOG)
+    assert r.reads == [] and r.steps[0].status == "refused" and r.steps[0].note == "not_authorised" and r.status == "aborted"
+    assert "Fremdes Geheimnis" not in r.text and "99.999" not in r.text
+
+
+def test_an_action_is_only_proposed_never_executed():
+    loop, chat, partner, who = make([decide("finish", [step("calendar_day", {"date": "morgen"}), step("task.create", {"title": "Messe vorbereiten", "due": "2026-12-14"}, kind="act")])])
+    r = loop.run(who, "Was habe ich morgen und leg eine Aufgabe an", acc.CATALOG)
+    assert r.status == "done" and len(r.proposals) == 1 and partner.log == [] and "noch nichts ausgeführt" in r.text
+    assert loop.base.confirm(who, r.proposals, [r.proposals[0].args])[0]["status"] == "done" and len(partner.log) == 1  # the one confirmation path of agent.py
+
+
+def test_an_action_without_the_grant_is_not_even_offered_to_the_planner():
+    loop, chat, partner, who = make([decide("finish", [step("mail.send", {"to": "a@b.de", "subject": "s", "body": "b"}, kind="act")])])
+    r = loop.run(who, "Schick eine Mail", acc.CATALOG)
+    assert r.proposals == [] and r.steps[0].note == "action_unknown_or_not_granted" and partner.log == []
+    assert "mail.send" not in chat.calls[0]["messages"][0]["content"] and "task.create" in chat.calls[0]["messages"][0]["content"]
+
+
+def test_the_same_call_twice_is_stopped():
+    loop, chat, _, who = make([decide("finish", [step("tasks_overdue"), step("tasks_overdue")]), decide("finish")])
+    r = loop.run(who, "Überfällig, nochmal überfällig", acc.CATALOG)
+    assert [s.status for s in r.steps] == ["ok", "repeat"] and len(r.reads) == 1
+
+
+def test_a_plan_that_never_ends_is_cut_off_by_the_budget():
+    forever = [decide("continue", [step("calendar_day", {"date": d}, review=True)]) for d in DAYS]
+    loop, chat, _, who = make(forever, Budget(max_model_calls=3))
+    r = loop.run(who, "Termine aller Tage", acc.CATALOG)
+    assert r.status == "budget_exhausted" and r.model_calls == 3 and len(chat.calls) == 3 and len(r.reads) == 3
+
+
+def test_the_step_limit_of_the_reference_agent_holds():
+    many = [step("calendar_day", {"date": d}) for d in DAYS]
+    loop, chat, _, who = make([decide("finish", many)])
+    r = loop.run(who, "Termine aller Tage", acc.CATALOG)
+    assert len(r.reads) == 5 and r.model_calls == 1
+
+
+def test_two_failures_in_a_row_end_the_run_instead_of_trying_on():
+    bad = [decide("continue", [step("tasks_find", {"query": "Nichts"})]), decide("continue", [step("tasks_find", {"query": "Nirgends"})]), decide("continue", [step("tasks_overdue")])]
+    loop, chat, _, who = make(bad)
+    r = loop.run(who, "Aufgabe suchen", acc.CATALOG)
+    assert r.status == "aborted" and r.model_calls == 2 and [s.status for s in r.steps] == ["abstained", "abstained"]  # the third plan is never asked for
+
+
+def test_an_unreadable_plan_is_nothing_to_do_not_a_crash():
+    loop, chat, _, who = make(["das ist kein JSON"])
+    r = loop.run(who, "Termine", acc.CATALOG)
+    assert r.status == "nothing_to_do" and r.reads == [] and r.model_calls == 1
+
+
+def test_the_plan_schema_names_only_tools_and_actions_the_person_may_use():
+    loop, chat, _, who = make([decide("finish")], who=Identity("gast", "t1", frozenset({"gast"})))
+    loop.run(who, "Termine", acc.CATALOG)
+    names = chat.calls[0]["schema"]["properties"]["steps"]["items"]["properties"]["name"]["enum"]
+    assert names == ["calendar_find", "calendar_day"] and chat.calls[0]["schema"] == next_schema(["calendar_find", "calendar_day"], [], 5)
+
+
+def test_the_result_can_be_read_like_the_one_of_the_reference_agent():
+    loop, chat, _, who = make([decide("finish", [step("tasks_overdue")])])
+    r = loop.run(who, "Überfällig?", acc.CATALOG).as_agent_result()
+    assert r.status == "ok" and r.reads and "Angebot Weber" in r.text
