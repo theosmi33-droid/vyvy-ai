@@ -51,7 +51,7 @@ on:
 
 permissions:
   contents: read
-  actions: read
+  actions: write  # the collection starts the qualification (router-cascade.yml)
 
 jobs:
   run:
@@ -130,3 +130,11 @@ jobs:
             router-q4km.gguf
             kout/run.json
           retention-days: 30
+      - name: Start the qualification of the collected router
+        if: ${{ inputs.mode == 'collect' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh workflow run router-cascade.yml --ref main -f router_artifact_run="$GITHUB_RUN_ID" -f router_file=router-q4km.gguf -f router_prompt=tuned -f suites=clean,human,dach,lab
+          echo "Qualification started for the router of run $GITHUB_RUN_ID (router-cascade.yml)" | tee -a "$GITHUB_STEP_SUMMARY"
