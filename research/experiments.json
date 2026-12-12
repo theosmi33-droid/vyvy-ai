@@ -1994,5 +1994,27 @@
   "runtime_version": "llama.cpp b13171",
   "workflow": "router-cascade.yml",
   "hardware": "GitHub-Runner x86-64"
+ },
+ {
+  "id": "E-102",
+  "hypothesis": "Die größere Gemma-Variante (E4B, öffentliche LiteRT-Datei) plant im selben Agentenzyklus mit derselben Planform und denselben Prüfungen im Code bessere Aufgaben als das eingefrorene E2B",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-100"
+  ],
+  "commit": "347300f",
+  "run_id": "composed-bench.yml: 48991089046 (E4B, dev und calibration, n=8, ein Durchlauf)",
+  "priority": 2,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "quality": "Gemessen, GitHub-Runner x86-64, LiteRT 4 Threads, deterministisch, je Familie 8 Aufgaben, EIN Durchlauf (E2B: 16 Läufe je Familie, E-100); Vergleich nur grob. E4B: dev 59/64 (92,2 %), calibration 8/8; E2B im selben Stand: dev 124/128 (96,9 %), calibration 16/16. Je Familie E4B (E2B): branch_on_result 8/8 (16/16), fallback_day 8/8 mit 1,25 statt 3,25 Modellaufrufen (16/16), find_then_day 8/8 (12/16), missing_info 8/8, multi 8/8, multi_docs 8/8, recovery 7/8 (16/16), unsupported_mixed 4/8 (16/16). Die Fehler von E4B: es fragt nach, bevor es den machbaren Teil ausführt (ask statt Termine zeigen und den Rest ablehnen), 4 von 8 in unsupported_mixed, 1 in recovery. RSS-Spitze 4,6 bis 4,7 GB (E2B 3,6 GB). Zeit je Aufgabe 9 bis 19 s",
+  "decision": "Keine Umstellung, keine Aussage über einen Qualitätsgewinn durch E4B; die Datei ist die öffentliche Upstream-Datei, nicht das eingefrorene Professional-Artefakt (q40-ple-q3). Vergleich mit gleichem Artefakt und mehr Läufen bleibt offen",
+  "reason": "E4B plante zwei Familien besser (find_then_day, weniger Modellaufrufe bei fallback_day), aber die Familie mit teilweise nicht machbaren Anfragen schlechter, weil es vor dem machbaren Teil nachfragt; im Gesamtergebnis kein Vorteil. Die Prüfungen im Code (Bedingungen, Tage, Berechtigung) gelten unverändert für beide Modelle",
+  "model_hash": "litert-community/gemma-4-E4B-it-litert-lm, Revision f254b5ba6e36, gemma-4-E4B-it.litertlm, sha256 0b2a8980ce15",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "workflow": "composed-bench.yml",
+  "hardware": "GitHub-Runner x86-64"
  }
 ]

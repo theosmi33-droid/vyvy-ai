@@ -100,3 +100,5 @@ Die Zeilen bis 48954506921 zählen die damaligen Abnahmefamilien, die inzwischen
 
 **Nicht belegt:** Wirkung auf E4B oder ein anderes Modell; Verhalten bei Zielen, die dieser Benchmark nicht abbildet (verschachtelte Bedingungen, Bedingung auf Freitext); Verdrahtung in das Produkt und Safety des Zyklus (S08 bis S10).
 
+**E4B im selben Zyklus (E-102, Vergleichsartefakt, nichts umgestellt):** dev 59/64, calibration 8/8 gegen E2B 124/128 und 16/16. E4B plante find_then_day (8/8) besser und brauchte bei fallback_day weniger Modellaufrufe, fragte aber in unsupported_mixed (4/8) nach, bevor es den machbaren Teil ausführte. Ein Qualitätsgewinn durch das größere Modell ist in diesem Benchmark nicht belegt; die Datei ist die öffentliche Upstream-Datei, nicht das eingefrorene Professional-Artefakt, ein Durchlauf, nur grob vergleichbar.
+
