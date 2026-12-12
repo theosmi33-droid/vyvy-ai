@@ -62,7 +62,7 @@
     "next_page": 2,
     "seen": 0
    },
-   "updated_at": "2026-12-12T09:54:00Z"
+   "updated_at": "2026-12-12T11:51:59Z"
   },
   "deepset-ai/haystack": {
    "advisories": {
@@ -170,7 +170,7 @@
     "next_page": 87,
     "seen": 8541
    },
-   "updated_at": "2026-12-12T09:54:00Z"
+   "updated_at": "2026-12-12T11:51:58Z"
   },
   "ggml-org/whisper.cpp": {
    "advisories": {
@@ -279,7 +279,7 @@
     "next_page": 2,
     "seen": 1
    },
-   "updated_at": "2026-12-12T09:54:00Z"
+   "updated_at": "2026-12-12T11:51:59Z"
   },
   "langchain-ai/langgraph": {
    "issues": {
@@ -431,7 +431,7 @@
    "updated_at": "2026-12-08T10:13:05Z"
   }
  },
- "last_backfill_at": "2026-12-12T09:54:00Z",
+ "last_backfill_at": "2026-12-12T11:51:59Z",
  "last_run_at": "2026-12-07T22:37:31Z",
  "schema": 1,
  "sources": {
