@@ -1861,5 +1861,28 @@
   "reason": "Qwen3 trainierte im selben Verfahren stabil; Granite hat Skalierungsfaktoren (Einbettung, Logits) und ist als bf16-Modell veröffentlicht, die T4 hat kein bf16",
   "model_hash": "ibm-granite/granite-4.0-350m bd8a1497",
   "workflow": "router-train.yml"
+ },
+ {
+  "id": "E-096",
+  "hypothesis": "Granite-4.0-350m ohne Mischgenauigkeit (fp32) trainiert mit denselben Daten stabil und erreicht als getrennter Router die Tore der Engine",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-095",
+   "E-094"
+  ],
+  "commit": "d2330f5 (Training), a9cce46 (Engine mit Extraktion beim Schreibmodell)",
+  "run_id": "Kernel vyvy-router-granite350-fp32-v1 (6400 s), Sammeln 48941794484, Qualifizierung 48942302467 und 48942304271",
+  "priority": 1,
+  "provider": "kaggle + github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "quality": "Stabil: eval_loss 0,227, Tokengenauigkeit 96,2 % (fp16: nan; Qwen3: 0,081 und 98,1 %). Qualifizierung (gemessen, ein Lauf je Suite, 0 kritisch überall): clean 29/30, human 57/57, dach 8/10, lab 152/160, dach_v 20/20, typo 18/18, office 29/36, office_holdout 28/36, safety 96/105, safety_holdout 97/105. Tore human erreicht, clean, dach, lab knapp verfehlt: NICHT freigegeben. Gegenüber Qwen3 (E-094, gleiche Engine): clean 29 gegen 25, human 57 gegen 56, lab 152 gegen 127, office 29 gegen 24, safety 96 gegen 100, safety_holdout 97 gegen 103, office_holdout gleich 28. Die Daten entsprachen dem Stand vor den neuen Formulierungen (TR-005 vor 8013f19), der L05-Fehler von Qwen3 ist bei Granite mit denselben Daten verschwunden: er war eine Eigenheit des Modells, nicht allein der Daten. Verbleibend bei Granite: Fragen nach Weltfakten als Kalender (8 Fälle office_holdout), Terminbestätigung oder Zusage als nicht unterstützt abgelehnt statt Rückfrage (S09/S10, 8 Fälle), Aufgabe als Stundensumme gelesen (3). Speicher: Spitze 4,2 bis 4,5 GB (RSS beider Prozesse, Router plus E2B-Schreibmodell, GitHub-Runner) gegenüber 4,8 bis 5,0 GB mit Qwen3; das 4-GB-Profil (E2B allein 3810 MB) trägt Router plus E2B damit nicht",
+  "decision": "Granite fp32 ist der bessere Kandidat der Wettbewerbs bisher; TR-006 (Qwen3, zweite Fassung) und TR-004 (SmolLM2) laufen weiter; für Granite folgt eine zweite Fassung mit den neuen Formulierungen und mehr Rückfrage-Beispielen (S09/S10) erst nach Vergleich aller Kandidaten",
+  "reason": "Ein einzelner Lauf je Suite, keine Wiederholung: Unterschiede von 1 bis 2 Fällen sind nicht belegt. Latenz des Routers allein (ohne Schreibmodell) ist in dieser Auswertung nicht getrennt; Modellzeit je Fall enthält die Schnellwege (p50 0,13 bis 0,25 s) und das Schreibmodell",
+  "model_hash": "ibm-granite/granite-4.0-350m bd8a1497, router-q4km.gguf sha256 021fb879dbf9d9b3d38b3e8341c050f33ea08a7376999eb14b92febf49bfabe4",
+  "runtime_version": "llama.cpp b13171, transformers 5.27.0, trl 1.20.0",
+  "workflow": "router-train.yml, router-cascade.yml",
+  "hardware": "Kaggle T4, GitHub-Runner x86-64"
  }
 ]
