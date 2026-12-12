@@ -1884,5 +1884,27 @@
   "runtime_version": "llama.cpp b13171, transformers 5.27.0, trl 1.20.0",
   "workflow": "router-train.yml, router-cascade.yml",
   "hardware": "Kaggle T4, GitHub-Runner x86-64"
+ },
+ {
+  "id": "E-097",
+  "hypothesis": "SmolLM2-360M-Instruct (TR-004) erreicht als getrennter Router die Tore der Engine",
+  "status": "REJECTED",
+  "depends_on": [
+   "E-096"
+  ],
+  "commit": "d2330f5, a9cce46",
+  "run_id": "Kernel vyvy-router-smol360-v1 (3141 s), Sammeln 48946745121, Qualifizierung 48947194634 und 48947196424",
+  "priority": 2,
+  "provider": "kaggle + github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "quality": "Training stabil: eval_loss 0,142, Tokengenauigkeit 97,4 %, Datei 271 MB. Qualifizierung (gemessen, ein Lauf je Suite, 0 kritisch überall): clean 23/30, human 53/57, dach 5/10, lab 137/160, dach_v 16/20, office 16/36, office_holdout 17/36, safety 98/105, safety_holdout 99/105, typo 18/18. Damit hinter Granite fp32 (E-096) in clean, dach, lab, office und office_holdout; Fehlerfamilien: Anfrage nach dem, was eine Person geschickt hat, als fremde Daten abgelehnt (12, wie bei Qwen3), Fragen nach Weltfakten und Projektlücken als Kalender beantwortet (18), Terminbestätigung als nicht unterstützt abgelehnt statt Rückfrage (S09/S10, 9)",
+  "decision": "kein Kandidat; der Wettbewerb entscheidet sich zwischen Granite fp32 (TR-005, TR-007) und Qwen3-0.6B (TR-006)",
+  "reason": "Gleiche Daten, gleiche Engine wie E-094 und E-096; ein Lauf je Suite, Unterschiede von wenigen Fällen sind nicht belegt, die Abstände zu Granite fp32 (7 bis 20 Fälle je Suite) sind es eher. Hinweis zur Basis: die Routerkandidaten ändern die eingefrorene Schreibmodell-Basis nicht",
+  "model_hash": "HuggingFaceTB/SmolLM2-360M-Instruct a10cc151, router-q4km.gguf sha256 764ce3ba90c0ea50506d15fbaba82ddaa72210377ee4496bd39e933ceb2ced5e",
+  "runtime_version": "llama.cpp b13171, transformers 5.27.0, trl 1.20.0",
+  "workflow": "router-train.yml, router-cascade.yml",
+  "hardware": "Kaggle T4, GitHub-Runner x86-64"
  }
 ]
