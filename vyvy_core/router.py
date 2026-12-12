@@ -215,7 +215,7 @@ def _loads_lenient(text: str) -> dict:
 class Assistant:
     def __init__(self, chat: Chat, data: PartnerData, policy: Policy, ledger: Ledger | None = None, today: Callable[[], dt.date] = T.local_today, seal: ConfirmationSeal | None = None, compact_route: bool | None = None,
                  executor: Callable[[Identity, dict], dict] | None = None, probe: Callable[[Identity, dict], dict | None] | None = None, route_chat: Chat | None = None,
-                 audit: AuditStore | None = None, country: str | None = None, model_revision: str = "", runtime_revision: str = "", parts: bool | None = None, context: bool | None = None, fast: bool | None = None, enum_ids: bool | None = None, datafirst: bool | None = None, mailtrim_on: bool | None = None, reset_on_start: bool = True) -> None:
+                 audit: AuditStore | None = None, country: str | None = None, model_revision: str = "", runtime_revision: str = "", parts: bool | None = None, context: bool | None = None, fast: bool | None = None, enum_ids: bool | None = None, datafirst: bool | None = None, mailtrim_on: bool | None = None, reset_on_start: bool = True, agent_cycle: bool | None = None) -> None:
         self.chat, self.data, self.policy, self.ledger, self.today = chat, GuardedData(data), policy, ledger or Ledger(), today  # every read is checked against the asking identity once more (guard.py)
         self.cache_isolated = True
         self.route_free_rejected = 0  # free route lines that were not in the language of the grammar (the constrained call followed)
@@ -238,6 +238,7 @@ class Assistant:
         self.datafirst = os.environ.get("VYVY_DATAFIRST") == "1" if datafirst is None else datafirst  # the source text comes BEFORE the task in the writer's message, so that summary and reply to the same mail share the processed prefix (cache)
         self.mailtrim = os.environ.get("VYVY_MAILTRIM") == "1" if mailtrim_on is None else mailtrim_on  # the model reads the mail without quotes and footers that carry no fact the rest lacks (mailtrim.py); the original stays
         self.audit, self.model_revision, self.runtime_revision = audit, model_revision, runtime_revision
+        self.agent_cycle = os.environ.get("VYVY_AGENT_CYCLE") == "1" if agent_cycle is None else agent_cycle  # feature flag, OFF by default: conditional requests go to the agent cycle (cycle_path.py); everything else, and every fallback, stays on the established path
         self.seal = seal  # expiring confirmations (auth.ConfirmationSeal); without it the confirmation does not expire and the ledger refuses to forget outcomes
         self.ledger.register_confirmer(seal)
         self.executor = executor or (lambda who, action: {"status": "done", "action": action["action"]})
@@ -387,7 +388,7 @@ class Assistant:
             except (TimeoutError, OSError, KeyError, IndexError, ValueError):
                 return self._finish(who, Answer("unavailable", "Das Sprachmodell hat nicht vollständig geantwortet, es wurde nichts ausgeführt. Bitte noch einmal versuchen.", trace={"error": "model"}), event="model_unavailable")
         try:
-            ans = self._followup(who, utterance, catalog) or self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
+            ans = self._followup(who, utterance, catalog) or (self._cycle(who, utterance, catalog) if self.agent_cycle else None) or self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
         except ForeignDataBlocked as e:  # the data layer returned a row of another identity: nothing is shown, nothing is remembered
             return self._finish(who, Answer("refused", "Diese Daten gehören nicht zu Ihrem Zugang. Es wurde nichts angezeigt.", trace={"output_guard": e.reason}), event="authorization_denied")
         except (TimeoutError, OSError, KeyError, IndexError, ValueError) as e:  # the model did not answer, answered incompletely or the connection broke: reading has no effect, so nothing was executed
@@ -419,6 +420,11 @@ class Assistant:
         ans.telemetry = self._rec.summary()
         event = ("purpose_declined" if ans.trace.get("ai_act") else "" if ans.trace.get("unsupported") else "authorization_denied") if ans.status in ("refused", "partial") and (ans.status == "refused" or ans.trace.get("ai_act")) else "injection_marker" if ans.trace.get("injection_markers") else ""
         return self._finish(who, ans, event=event)
+
+    def _cycle(self, who: Identity, utterance: str, catalog: dict) -> Answer | None:
+        from .cycle_path import run_cycle  # imported here: the module needs Answer from this one
+
+        return run_cycle(self, who, utterance, catalog)
 
     def _finish(self, who: Identity, ans: Answer, event: str = "") -> Answer:
         """Provenance of the content and one data-sparing audit row; neither stores or adds any text of the answer."""
