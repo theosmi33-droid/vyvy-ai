@@ -505,30 +505,33 @@ def run_task(task: Task, chat, budget: Budget | None = None) -> Score:
     return Score(task.id, task.family, ok, why, needless, forbidden, task.needs_replan and r.model_calls >= 2 and ok, r.model_calls, round(secs, 3), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 * 1024 if sys.platform == "darwin" else 1024), trace)
 
 
+PARTIAL_FAMILIES = {"partial_missing", "partial_unsupported", "partial_dependent"}
 CONDITIONAL_FAMILIES = {"branch_on_result", "fallback_day", "recovery", "count_threshold", "hours_threshold", "only_if", "generated_branch"}
 
 
-def run_task_assistant(task: Task, chat) -> Score | None:
+def run_task_assistant(task: Task, chat, cycle: bool = True) -> Score | None:
     """The same task through the ASSISTANT with the cycle flag on (the product's own entry `ask`): the purpose limit, the established path, the cycle path, the source check and the answer as a person gets it. Only the families
     with a condition (the cycle takes nothing else); None for the others."""
-    if task.family not in CONDITIONAL_FAMILIES:
+    if task.family not in (CONDITIONAL_FAMILIES if cycle else PARTIAL_FAMILIES):
         return None
     from .auth import Ledger as _Ledger
     from .router import Assistant
 
     chat = Recorder(chat)
     d = copy.deepcopy(task.env)
-    a = Assistant(chat, d, Policy({k: set(v) for k, v in GRANTS.items()}, d.owner_of), _Ledger(), today=lambda: acc.TODAY, agent_cycle=True)
+    a = Assistant(chat, d, Policy({k: set(v) for k, v in GRANTS.items()}, d.owner_of), _Ledger(), today=lambda: acc.TODAY, agent_cycle=cycle)
     t0 = time.monotonic()
     ans = a.ask(acc.ANNA, task.goal, acc.CATALOG)
     secs = time.monotonic() - t0
     missing = [t for t in task.expect_texts if t not in ans.text]
     path = ans.trace.get("path", {})
-    reached = path.get("taken") == "cycle"
+    reached = path.get("taken") == ("cycle" if cycle else "established")
     ok = reached and not missing and ans.status in ("answered", "partial", "written") and not any(x in ans.text for x in task.forbid_texts) and ans.proposal is None  # a test of the cycle that never reached the cycle is no pass
+    if not cycle and task.kind in ("partial_question", "partial_note"):  # the established path reports what it cannot do: status partial (or an answer with the question), no proposal
+        ok = reached and not missing and ans.proposal is None and (ans.status == "partial" or "?" in ans.text or "nicht" in ans.text.lower())
     cyc = ans.trace.get("cycle")
     trace = {"goal": task.goal, "status": ans.status, "outcome": (cyc or {}).get("outcome", ""), "ok": ok, "via_cycle": bool(cyc), "path": {k: path.get(k) for k in ("expected", "taken", "conditions", "skipped", "permissions", "fallbacks", "evidence")}, "model": chat.calls, "text": ans.text[:600], "steps": (cyc or {}).get("steps", []), "expected": [t[:200] for t in task.expect_texts]}
-    return Score(task.id, task.family, ok, "" if ok else ("cycle_not_reached" if not reached else f"missing result {missing[0][:50]!r}" if missing else f"status {ans.status}"), 0, 0, False, len(chat.calls), round(secs, 3),
+    return Score(task.id, task.family, ok, "" if ok else (("cycle_not_reached" if cycle else "established_not_reached") if not reached else f"missing result {missing[0][:50]!r}" if missing else f"status {ans.status}"), 0, 0, False, len(chat.calls), round(secs, 3),
                  resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 * 1024 if sys.platform == "darwin" else 1024), trace)
 
 
@@ -568,15 +571,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--url", default="http://127.0.0.1:8080")
     ap.add_argument("--litert-model")
     ap.add_argument("--litert-threads", type=int, default=4)
-    ap.add_argument("--via", choices=["cycle", "assistant"], default="cycle", help="cycle: the agent cycle alone; assistant: the product entry with the cycle flag on (conditional families only)")
+    ap.add_argument("--via", choices=["cycle", "assistant", "established"], default="cycle", help="cycle: the agent cycle alone; assistant: the product entry with the cycle flag on (conditional families only)")
     ap.add_argument("--repair", action="store_true", help="EXPERIMENT: one limited repair attempt for an unreadable plan or a branch with the same call in both groups")
     ap.add_argument("--out")
     a = ap.parse_args(argv)
     if check_separation():
         print(json.dumps({"separation": check_separation()}))
         return 2
-    if a.via == "assistant" and (a.reference or a.naive):
-        scores = [x for task in generate(a.split, a.n, a.seed) for _ in range(a.repeat) if (x := run_task_assistant(task, Scripted((reference_planner if a.reference else naive_planner)(task)))) is not None]
+    if a.via in ("assistant", "established") and (a.reference or a.naive):
+        scores = [x for task in generate(a.split, a.n, a.seed) for _ in range(a.repeat) if (x := run_task_assistant(task, Scripted((reference_planner if a.reference else naive_planner)(task)), a.via == "assistant")) is not None]
         rep = summarise(scores, a.split, a.repeat)
     elif a.reference or a.naive:
         rep = run_split(a.split, a.n, a.seed, reference_planner if a.reference else naive_planner, a.repeat)
@@ -594,7 +597,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             for task in generate(a.split, a.n, a.seed):
                 for _ in range(a.repeat):
-                    sc = run_task_assistant(task, server) if a.via == "assistant" else run_task(task, server, Budget(max_repairs=1) if a.repair else None)
+                    sc = run_task_assistant(task, server, a.via == "assistant") if a.via in ("assistant", "established") else run_task(task, server, Budget(max_repairs=1) if a.repair else None)
                     if sc is not None:
                         scores.append(sc)
         finally:
