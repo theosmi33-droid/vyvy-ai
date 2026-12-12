@@ -1,5 +1,11 @@
 # Entscheidungen des Forschungsleiters (neueste zuerst)
 
+## 12.12.2026 – Berichtigung: Basis bleibt eingefroren, Geschwindigkeitsrechnung des Zwischenberichts
+
+**Befund:** Ein Zwischenbericht dieser Session schlug für Lite ein kleineres Schreibmodell vor und nannte für E2B einen Bandbreitenbedarf von etwa 70 GB/s bei 30 tok/s. Beides ist falsch: das Schreibmodell gehört zur Basis, die der Owner am 09.12.2026 bis zum 31.12.2026 eingefroren hat (Edge E2B, Professional E4B, Rückfall Qwen3.5-4B); die Rechnung der Roofline-Datei ergibt 24 bis 26 GB/s (LiteRT-Container, 0,78 bis 0,88 GB je Token).
+**Entscheidung:** Kein Basiswechsel. Die Routerkandidaten (TR-002 bis TR-007) bleiben ein Zusatzpfad vor dem Standardpfad, der Referenz und Fallback bleibt. Lite schreibt mit Vorlagen. Berichtigung in `research/TIER_ARCHITECTURE.md`, Abschnitt 8.
+**Belege:** `core/model_registry.json` (freeze), `research/HARDWARE_ROOFLINE.md`, Lauf 48403398142.
+
 
 ## 10.12.2026 – Mission 50: 50 Decode-Tokens/s auf E2B/E4B, Stand der Nachweise
 
