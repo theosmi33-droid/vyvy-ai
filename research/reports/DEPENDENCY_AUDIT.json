@@ -219,6 +219,7 @@
    "where": [
     ".github/workflows/collect.yml",
     ".github/workflows/kaggle-diag.yml",
+    ".github/workflows/kaggle-kernel-log.yml",
     ".github/workflows/kaggle-status.yml",
     ".github/workflows/loop-watch.yml",
     ".github/workflows/loop-watch.yml",
@@ -233,6 +234,7 @@
     ".github/workflows/research-model.yml",
     ".github/workflows/research-model.yml",
     ".github/workflows/research-tpu.yml",
+    ".github/workflows/router-collect.yml",
     ".github/workflows/router-train.yml",
     ".github/workflows/router-train.yml",
     ".github/workflows/sealed-check.yml",
@@ -250,6 +252,7 @@
    "name": "litert-lm-api",
    "version": "0.20.1",
    "where": [
+    ".github/workflows/gate-sharded.yml",
     ".github/workflows/litert-lifecycle.yml",
     ".github/workflows/litert-offline.yml",
     ".github/workflows/litert-platforms.yml",
@@ -496,6 +499,7 @@
    "where": [
     ".github/workflows/collect.yml",
     ".github/workflows/kaggle-diag.yml",
+    ".github/workflows/kaggle-kernel-log.yml",
     ".github/workflows/kaggle-status.yml",
     ".github/workflows/loop-watch.yml",
     ".github/workflows/loop-watch.yml",
@@ -510,6 +514,7 @@
     ".github/workflows/research-model.yml",
     ".github/workflows/research-model.yml",
     ".github/workflows/research-tpu.yml",
+    ".github/workflows/router-collect.yml",
     ".github/workflows/router-train.yml",
     ".github/workflows/router-train.yml",
     ".github/workflows/sealed-check.yml",
