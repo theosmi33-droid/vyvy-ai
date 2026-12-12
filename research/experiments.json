@@ -2084,5 +2084,49 @@
   "requirements": [
    "RQ-AI-01"
   ]
+ },
+ {
+  "status": "REJECTED",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "litert-lm-api 0.20.1",
+  "workflow": "composed-bench.yml",
+  "hardware": "GitHub-Runner x86-64",
+  "model_hash": "E2B 2e12bfd8, E4B Upstream f254b5ba6e36 (sha256 0b2a8980ce15)",
+  "id": "E-106",
+  "hypothesis": "Ein begrenzter Reparaturversuch (einmal, nur bei unlesbarem Plan oder demselben Aufruf in beiden Gruppen einer Verzweigung, Fehler genannt, Lösung nicht) verbessert die Pläne des eingefrorenen E2B auf unbekannten Verzweigungsaufgaben",
+  "depends_on": [
+   "E-104"
+  ],
+  "commit": "102b27e (Experiment, Standard aus), 1ca76e1 (accept5)",
+  "run_id": "composed-bench.yml: 49022155400, 49022158806, 49022164518 (accept3); 49023316322, 49023324545, 49023328290, 49023331371 (accept5)",
+  "quality": "Gemessen, 24 erzeugte Aufgaben je Lauf, ein Durchlauf. accept3 (die Regel ist aus den Fehlern von accept2 und accept3 abgeleitet, keine unabhängige Prüfung): E2B 16/24 ohne, 19/24 mit Reparatur (4 gewonnen, 1 verloren, 9 Versuche, Modellaufrufe je Aufgabe 1,17 auf 1,46); E4B 23/24 ohne, 24/24 mit (1 Versuch). accept5 (zweiter Pool, andere Werkzeuge und Schwellen, vor dem ersten Lauf geschrieben): E2B 17/24 ohne, 17/24 mit (1 gewonnen, 1 verloren, 9 Versuche, Modellaufrufe 1,38 auf 1,92); E4B 23/24 ohne, 24/24 mit (1 Versuch, 1 gewonnen). Keine neu eingeführten Fehler außer einer verlorenen Aufgabe je Modell-Lauf von E2B",
+  "decision": "Reparaturversuch bleibt aus (Budget.max_repairs = 0); nicht in den Pfad aufnehmen. Der Gewinn auf der Familie, aus der die Regel stammt, ist auf der unabhängigen Familie verschwunden, die Modellaufrufe stiegen um 40 Prozent",
+  "reason": "Typisches Muster: eine Regel aus gelesenen Fehlern verbessert die gelesene Familie und nicht die unbekannte. Bei E4B ist der Gewinn von einer Aufgabe je Familie mit einem Versuch nicht von Streuung zu trennen"
+ },
+ {
+  "status": "COMPLETED",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "litert-lm-api 0.20.1",
+  "workflow": "composed-bench.yml",
+  "hardware": "GitHub-Runner x86-64",
+  "model_hash": "E2B 2e12bfd8, E4B Upstream f254b5ba6e36 (sha256 0b2a8980ce15)",
+  "id": "E-107",
+  "hypothesis": "E4B plant unbekannte, aus Teilen erzeugte Verzweigungen im Zyklus besser als das eingefrorene E2B (zweiter, unabhängiger Pool)",
+  "depends_on": [
+   "E-104"
+  ],
+  "commit": "1ca76e1",
+  "run_id": "composed-bench.yml: 49023316322 (E2B), 49023328290 (E4B), je 24 Aufgaben",
+  "quality": "Gemessen, accept5: E2B 17/24 (71 %), E4B 23/24 (96 %); gepaart (24 Aufgaben): beide 16, nur E4B 7, nur E2B 1, keines 0, Obergrenze 24. Mit accept3 (E-104: 18/24 gegen 23/24) in zwei unabhängig geschriebenen Pools dieselbe Richtung: E4B löst mehr, keine Aufgabe nur von E2B in accept3. Falsche Erfolgsmeldungen: E2B 2, E4B 1. RSS-Spitze E2B 3,6 GB, E4B 4,7 GB. Die Datei von E4B ist die öffentliche Upstream-Datei, nicht das eingefrorene Professional-Artefakt",
+  "decision": "Kein Modellwechsel. Die Hypothese eines spürbaren Qualitätsgewinns auf besserer Hardware ist für unbekannte Verzweigungsstrukturen in zwei Pools gestützt; auf dem eingefrorenen Professional-Artefakt, in anderen Aufgabenarten und auf Zielhardware ungeprüft",
+  "reason": "Die Fehler von E2B sind Planfehler (Gruppen vertauscht oder verdoppelt, falsches Werkzeug), die der Code nicht entscheiden kann; ein stärkeres Modell macht sie seltener"
  }
 ]
