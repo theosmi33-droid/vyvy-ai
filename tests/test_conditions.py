@@ -152,3 +152,19 @@ def test_a_branch_on_a_goal_without_a_condition_is_dropped_and_the_probe_step_st
     loop, chat, _, who = make([plan])
     r = loop.run(who, "Welche Aufgaben sind überfällig?", acc.CATALOG)
     assert [s.name for s in r.steps] == ["tasks_overdue"]
+
+
+def test_a_step_named_in_steps_and_again_in_a_group_runs_only_as_the_group_says():
+    # the real plan of the frozen model (run 48975474527): the group is right, but the step of the yes group also stands in `steps` and ran for both outcomes
+    plan = {"action": "run", "steps": [step("tasks_overdue"), step("time_sum", {"period": "woche"})], "branch": {"on": "$s1.tasks_count", "op": "gt", "value": "0", "yes": [step("time_sum", {"period": "woche"})], "no": [step("calendar_day", {"date": "heute"})]}, "then": "finish"}
+    loop, chat, _, who = make([plan])
+    r = loop.run(who, GOAL, acc.CATALOG)
+    assert [(s.name, s.status) for s in r.steps] == [("tasks_overdue", "ok"), ("time_sum", "ok"), ("calendar_day", "skipped")]
+    assert K.compile_branch({"on": "$s1.tasks", "op": "gt", "value": "0", "yes": [], "no": []}, [step("tasks_overdue"), step("time_sum", {"period": "woche"})])[1]["name"] == "time_sum"  # independent steps stay
+
+
+def test_a_branch_in_a_plan_after_the_state_is_ignored_and_the_missing_step_runs():
+    again = {"action": "run", "steps": [step("calendar_day", {"date": "morgen"})], "branch": {"on": "$s1.events_count", "op": "eq", "value": "0", "yes": [step("calendar_day", {"date": "2026-12-07"})], "no": [step("calendar_day", {"date": "2026-12-09"})]}, "then": "finish"}
+    loop, chat, _, who = make([decide("continue", [step("calendar_day", {"date": "morgen"})]), {**again, "steps": [step("tasks_overdue")]}])
+    r = loop.run(who, "Termine morgen – und falls es keine gibt, dann die von übermorgen.", acc.CATALOG)
+    assert [s.name for s in r.steps] == ["calendar_day", "tasks_overdue"] and all(s.status == "ok" for s in r.steps)

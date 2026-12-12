@@ -9,6 +9,7 @@ A guard that cannot be evaluated (the step it refers to is missing or failed, th
 
 from __future__ import annotations
 
+import json
 import operator
 import re
 from decimal import Decimal, InvalidOperation
@@ -30,7 +31,8 @@ def compile_branch(branch, steps: list) -> list | None:
     when = {"ref": branch.get("on"), "op": branch.get("op"), "value": branch.get("value")}
     if check_shape(when):
         return None
-    out = list(steps)
+    guarded = {json.dumps([x.get("name"), x.get("args") or {}], sort_keys=True) for k in ("yes", "no") for x in (branch.get(k) or []) if isinstance(x, dict)}
+    out = [x for x in steps if json.dumps([x.get("name"), x.get("args") or {}], sort_keys=True) not in guarded]  # a step the plan names in `steps` and again in a group would run for BOTH outcomes (measured: run 48975474527, time_sum in steps and in yes); the group wins
     for key, op in (("yes", when["op"]), ("no", NEGATED[when["op"]])):
         for x in branch.get(key) or []:
             if isinstance(x, dict):
