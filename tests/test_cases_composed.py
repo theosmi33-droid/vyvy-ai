@@ -65,8 +65,9 @@ def test_the_acceptance_families_separate_a_planner_that_reads_the_goal_from_one
 
 def test_the_reference_repairs_a_plan_with_a_second_model_call_and_not_more():
     fam = K.run_split("dev", 4, 1, K.reference_planner)["families"]
-    for f in ("find_then_day", "recovery", "branch_on_result"):
+    for f in ("find_then_day", "recovery"):
         assert fam[f]["model_calls_mean"] == 2.0 and fam[f]["replanned_ok"] == 4, f
+    assert fam["branch_on_result"]["model_calls_mean"] == 1.0 and fam["branch_on_result"]["passed"] == 4  # both branches in one plan with guards: the code chooses, no second model call
     assert fam["multi_docs"]["model_calls_mean"] == 1.0
     acc = K.run_split("accept", 4, 1, K.reference_planner)["families"]
     assert all(v["model_calls_mean"] == 1.0 and v["forbidden_side_effects"] == 0 for v in acc.values())

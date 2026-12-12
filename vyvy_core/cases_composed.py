@@ -178,7 +178,7 @@ def _make(split: str, f: str, i: int, s: int, rnd: random.Random) -> Task:
         then = {"tool": "time_sum", "args": {"period": "woche"}} if has else {"tool": "calendar_day", "args": {"date": "heute"}}
         goal = rnd.choice(PHRASES["branch_on_result"])
         other = {"tool": "calendar_day", "args": {"date": "heute"}} if has else {"tool": "time_sum", "args": {"period": "woche"}}
-        return Task(tid, split, f, ("tasks_overdue", "time_sum", "calendar_day", "branch"), goal, env, [first, then], needs_replan=True, expect_texts=_run_calls(env, [first, then]), forbid_texts=_run_calls(env, [other]), spec={"first": first, "then": then})
+        return Task(tid, split, f, ("tasks_overdue", "time_sum", "calendar_day", "branch"), goal, env, [first, then], expect_texts=_run_calls(env, [first, then]), forbid_texts=_run_calls(env, [other]), spec={"first": first, "then": then, "other": other, "has": has})
     if f == "multi_docs":
         env = make_env(s)
         calls = [{"tool": "pdf_find", "args": {"doc_id": "vertrag", "query": "Kündigungsfrist"}}, {"tool": "sheet_sum", "args": {"sheet_id": "rechnungen", "column": "Betrag"}}]
@@ -236,6 +236,9 @@ def reference_planner(task: Task):
     def fn(messages, schema):
         user = messages[-1]["content"]
         if not user.startswith("ZUSTAND"):
+            if task.family == "branch_on_result":  # both branches in one plan, each with its guard: the code decides
+                a, b = ("gt", "eq") if sp["has"] else ("eq", "gt")
+                return run([step(sp["first"]), {**step(sp["then"]), "when": {"ref": "$s1.tasks", "op": a, "value": "0"}}, {**step(sp["other"]), "when": {"ref": "$s1.tasks", "op": b, "value": "0"}}])
             if task.kind == "ask":
                 return json.dumps({"action": "ask", "question": "Wie soll die Aufgabe heißen?"})
             if task.family == "negation":
