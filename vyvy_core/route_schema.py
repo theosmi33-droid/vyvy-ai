@@ -13,12 +13,10 @@ from __future__ import annotations
 import json
 import re
 
+from . import catalog as C
 from . import tools as T
 
-ARGS_BY_TOOL = {
-    "calendar_find": ["query"], "tasks_find": ["query"], "calendar_day": ["date"], "tasks_overdue": [], "time_sum": ["period"], "mail_summary": ["mail_id"], "mail_draft": ["mail_id"], "pdf_find": ["doc_id", "query"], "doc_compare": ["doc_id", "doc_id2"],
-    "sheet_sum": ["sheet_id", "column"], "project_gaps": ["project_id"], "task_from_note": ["text"], "none": [], "decline": ["reason"],
-}
+ARGS_BY_TOOL = C.args_by_tool()  # generated from vyvy_core/catalog.py (one source for the facts about a tool)
 
 
 def per_tool_schema(parts: bool = False) -> dict:
@@ -29,9 +27,9 @@ def per_tool_schema(parts: bool = False) -> dict:
     return {"anyOf": branches}
 
 
-TOOL_NEEDS = {"mail_summary": "mails", "mail_draft": "mails", "pdf_find": "docs", "doc_compare": "docs", "sheet_sum": "sheets", "project_gaps": "projects"}
-REQUIRED_ARGS = {"calendar_find": ("query",), "tasks_find": ("query",), "pdf_find": ("query",)}
-ID_KINDS = {"mail_id": "mails", "doc_id": "docs", "doc_id2": "docs", "sheet_id": "sheets", "project_id": "projects"}
+TOOL_NEEDS = C.tool_needs()
+REQUIRED_ARGS = C.required_args()
+ID_KINDS = C.id_kinds()
 
 
 def catalog_schema(catalog: dict, parts: bool = False) -> dict:

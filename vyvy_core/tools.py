@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 
+from . import catalog as C
 from .auth import Identity
 from .data import PartnerData
 
@@ -1112,9 +1113,8 @@ def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str |
 
 TOOLS = {"tasks_find": tasks_find, "calendar_find": calendar_find, "calendar_day": calendar_day, "tasks_overdue": tasks_overdue, "time_sum": time_sum, "mail_summary": mail_summary, "mail_draft": mail_draft, "pdf_find": pdf_find,
          "sheet_sum": sheet_sum, "project_gaps": project_gaps, "task_from_note": task_from_note, "doc_compare": doc_compare}
-READ_ACTIONS = {"tasks_find": "tasks.read", "calendar_find": "calendar.read", "calendar_day": "calendar.read", "tasks_overdue": "tasks.read", "time_sum": "time.read", "mail_summary": "mail.read", "mail_draft": "mail.read", "pdf_find": "doc.read",
-                "sheet_sum": "sheet.read", "project_gaps": "project.read", "task_from_note": "task.propose", "doc_compare": "doc.read"}
-OBJECT_ARGS = {"mail_summary": {"mail_id": "mail"}, "mail_draft": {"mail_id": "mail"}, "pdf_find": {"doc_id": "doc"}, "doc_compare": {"doc_id": "doc", "doc_id2": "doc"}, "sheet_sum": {"sheet_id": "sheet"}, "project_gaps": {"project_id": "project"}}
+READ_ACTIONS = C.read_actions()  # generated from vyvy_core/catalog.py
+OBJECT_ARGS = C.object_args()
 
 
 _EDIT_MODES = [
