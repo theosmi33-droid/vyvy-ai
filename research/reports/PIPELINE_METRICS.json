@@ -1,0 +1,638 @@
+{
+ "since": "2026-12-09",
+ "workflows": {
+  "Heartbeat": {
+   "runs": 22,
+   "not_success": 21,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 10823.0,
+   "run_p95_s": 10831.0,
+   "wall_minutes_total": 3569.6
+  },
+  "One engine – LiteRT-LM writes, routes and extracts in process (native interface), four suites, isolation test": {
+   "runs": 62,
+   "not_success": 1,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 2122.0,
+   "run_p95_s": 6129.0,
+   "wall_minutes_total": 2507.9
+  },
+  "Routing A/B on one VM – current path against the reused prompt start (prefix clone + static system)": {
+   "runs": 24,
+   "not_success": 2,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 4168.0,
+   "run_p95_s": 9477.0,
+   "wall_minutes_total": 1694.4
+  },
+  "Base model qualification, stage 1 (one machine, one after the other)": {
+   "runs": 23,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 1943.0,
+   "run_p95_s": 3496.0,
+   "wall_minutes_total": 749.3
+  },
+  "Tests": {
+   "runs": 180,
+   "not_success": 80,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 178.0,
+   "run_p95_s": 240.0,
+   "wall_minutes_total": 495.8
+  },
+  "Product start path with a real model (Linux runner)": {
+   "runs": 18,
+   "not_success": 6,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 777.0,
+   "run_p95_s": 1543.0,
+   "wall_minutes_total": 252.5
+  },
+  "Reference C – the published E2B AVX2 CPU engine against llama.cpp on the same machine": {
+   "runs": 4,
+   "not_success": 2,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 1797.0,
+   "run_p95_s": 7224.0,
+   "wall_minutes_total": 161.3
+  },
+  "research-worker T-431-bonsai2-4b-q2-0 c75983be1ee3": {
+   "runs": 1,
+   "not_success": 1,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 9022.0,
+   "run_p95_s": 9022.0,
+   "wall_minutes_total": 150.4
+  },
+  "Performance baseline – LiteRT-LM decode, prefill, threads, core placement, context, memory (same VM)": {
+   "runs": 2,
+   "not_success": 1,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 6296.0,
+   "run_p95_s": 6296.0,
+   "wall_minutes_total": 106.0
+  },
+  "Protected data": {
+   "runs": 226,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 24.0,
+   "run_p95_s": 29.0,
+   "wall_minutes_total": 89.2
+  },
+  "Speculative decoding A/B (own model, official Gemma 4 assistant, n-gram families)": {
+   "runs": 4,
+   "not_success": 1,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 1237.0,
+   "run_p95_s": 1676.0,
+   "wall_minutes_total": 74.4
+  },
+  "Vyvy quantisation (own pipeline, any registered original) [gemma-4-e4b-it-qat-unquantized]": {
+   "runs": 1,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 4223.0,
+   "run_p95_s": 4223.0,
+   "wall_minutes_total": 70.4
+  },
+  "Compute matrix – own models on free standard runners (CPU only)": {
+   "runs": 2,
+   "not_success": 1,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 2745.0,
+   "run_p95_s": 2745.0,
+   "wall_minutes_total": 57.6
+  },
+  "LiteRT-LM as the writing engine – quality of the four suites (experiment, routing stays on llama.cpp)": {
+   "runs": 3,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 1059.0,
+   "run_p95_s": 1382.0,
+   "wall_minutes_total": 52.0
+  },
+  "Route determinism – same runner repeated, threads 2 and 4, x86 and ARM (the cases whose model decision changed between runs)": {
+   "runs": 2,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 1510.0,
+   "run_p95_s": 1510.0,
+   "wall_minutes_total": 50.3
+  },
+  "Bandwidth ladder – token generation of the own model on three CPU platforms": {
+   "runs": 2,
+   "not_success": 2,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 1454.0,
+   "run_p95_s": 1454.0,
+   "wall_minutes_total": 48.3
+  },
+  "Granite 4.0 350M preflight – official GGUF in llama.cpp, then a small train, save, convert, quantize, load round trip (TR-002)": {
+   "runs": 5,
+   "not_success": 2,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 474.0,
+   "run_p95_s": 697.0,
+   "wall_minutes_total": 43.3
+  },
+  "Backend A/B (product runtime against ik_llama.cpp, own model file, one VM, ABBA)": {
+   "runs": 2,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 1665.0,
+   "run_p95_s": 1665.0,
+   "wall_minutes_total": 42.9
+  },
+  ".github/workflows/export-preflight.yml": {
+   "runs": 4,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 621.0,
+   "run_p95_s": 801.0,
+   "wall_minutes_total": 41.7
+  },
+  "Same-VM engine comparison – llama.cpp against LiteRT-LM with Gemma 4 E2B (CPU, three repetitions)": {
+   "runs": 2,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 1413.0,
+   "run_p95_s": 1413.0,
+   "wall_minutes_total": 41.1
+  },
+  "Vyvy quantisation (own pipeline, any registered original) [gemma-4-e2b-it-qat-unquantized]": {
+   "runs": 1,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 2451.0,
+   "run_p95_s": 2451.0,
+   "wall_minutes_total": 40.9
+  },
+  "Phase 1 – baseline and physical limits (own E2B and E4B, CPU only)": {
+   "runs": 1,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 2322.0,
+   "run_p95_s": 2322.0,
+   "wall_minutes_total": 38.7
+  },
+  "LiteRT-LM on every free platform – Windows, macOS (Apple Silicon, Intel), Linux ARM – does it run, decode rate, prefix clone, hardware report": {
+   "runs": 2,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 1780.0,
+   "run_p95_s": 1780.0,
+   "wall_minutes_total": 36.5
+  },
+  "Collect": {
+   "runs": 23,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 83.0,
+   "run_p95_s": 102.0,
+   "wall_minutes_total": 31.9
+  },
+  "Reference D – bitnet.cpp (ternary 2B, AVX2 kernels) on a free x86 runner": {
+   "runs": 2,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 1017.0,
+   "run_p95_s": 1017.0,
+   "wall_minutes_total": 30.7
+  },
+  "Bench Mac": {
+   "runs": 2,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 942.0,
+   "run_p95_s": 942.0,
+   "wall_minutes_total": 27.7
+  },
+  "Research controller": {
+   "runs": 48,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 33.0,
+   "run_p95_s": 44.0,
+   "wall_minutes_total": 27.4
+  },
+  "LiteRT-LM prefix reuse by conversation clone, isolation probe, and the ynnpack option": {
+   "runs": 4,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 421.0,
+   "run_p95_s": 619.0,
+   "wall_minutes_total": 24.9
+  },
+  "Main red alert": {
+   "runs": 155,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 7.0,
+   "run_p95_s": 11.0,
+   "wall_minutes_total": 24.4
+  },
+  "Hardware reality (cloud VM)": {
+   "runs": 3,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 449.0,
+   "run_p95_s": 549.0,
+   "wall_minutes_total": 22.8
+  },
+  "Native speculative decoding – repetitions, rotated order, identical text, German office generation tasks": {
+   "runs": 1,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 1280.0,
+   "run_p95_s": 1280.0,
+   "wall_minutes_total": 21.3
+  },
+  "Compare": {
+   "runs": 2,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 604.0,
+   "run_p95_s": 604.0,
+   "wall_minutes_total": 20.0
+  },
+  "Upstream history": {
+   "runs": 24,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 49.0,
+   "run_p95_s": 71.0,
+   "wall_minutes_total": 19.1
+  },
+  "OpenVINO GenAI on the CPU – independent comparison path against LiteRT-LM on the same VM (Gemma 4 E2B, int4)": {
+   "runs": 3,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 463.0,
+   "run_p95_s": 567.0,
+   "wall_minutes_total": 19.0
+  },
+  "llama.cpp decode profile – where do the cycles of one token go (symbols, instructions per token, repack active)": {
+   "runs": 2,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 714.0,
+   "run_p95_s": 714.0,
+   "wall_minutes_total": 18.1
+  },
+  "Router cascade – a small model chooses the tool, the frozen model writes (experiment)": {
+   "runs": 1,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 1064.0,
+   "run_p95_s": 1064.0,
+   "wall_minutes_total": 17.7
+  },
+  "Tests on other platforms and with the product dependencies the public test image lacks": {
+   "runs": 6,
+   "not_success": 5,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 115.0,
+   "run_p95_s": 317.0,
+   "wall_minutes_total": 17.5
+  },
+  "llama.cpp decode rate against the bit width of the weights (Gemma 4 E2B, one VM, ABBA) – does the kernel stay at the memory ceiling when the weights get smaller": {
+   "runs": 1,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 1035.0,
+   "run_p95_s": 1035.0,
+   "wall_minutes_total": 17.2
+  },
+  "Low-hardware simulation – memory ceiling and cores of a small machine on a cloud runner (Lite path against the E2B path)": {
+   "runs": 2,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 433.0,
+   "run_p95_s": 433.0,
+   "wall_minutes_total": 14.3
+  },
+  "LiteRT-LM native life cycle – exit codes, crash stacks, cancellation latency (x86 and ARM)": {
+   "runs": 2,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 566.0,
+   "run_p95_s": 566.0,
+   "wall_minutes_total": 11.0
+  },
+  "Call-by-call trace of the follow-up cases W3-000, W3-001, W4-003 under three prompt layouts (one process, the real model)": {
+   "runs": 1,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 644.0,
+   "run_p95_s": 644.0,
+   "wall_minutes_total": 10.7
+  },
+  "Reference E – LiteRT-LM with Gemma 4 E2B on a free x86 runner (CPU)": {
+   "runs": 5,
+   "not_success": 1,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 44.0,
+   "run_p95_s": 270.0,
+   "wall_minutes_total": 9.6
+  },
+  "Isolated low-bit matrix-vector kernels (int2, int4, int8) – what a tight kernel can read per second on the same VM class": {
+   "runs": 7,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 52.0,
+   "run_p95_s": 71.0,
+   "wall_minutes_total": 6.5
+  },
+  "Loop watch": {
+   "runs": 23,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 13.0,
+   "run_p95_s": 23.0,
+   "wall_minutes_total": 5.7
+  },
+  "LiteRT-LM native Python interface – probe of what it really does on a CPU": {
+   "runs": 3,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 48.0,
+   "run_p95_s": 267.0,
+   "wall_minutes_total": 5.7
+  },
+  "Office next": {
+   "runs": 19,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 17.0,
+   "run_p95_s": 25.0,
+   "wall_minutes_total": 5.6
+  },
+  "Offline proof of the engine – suites in a network namespace without any network, every socket call recorded": {
+   "runs": 1,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 298.0,
+   "run_p95_s": 298.0,
+   "wall_minutes_total": 5.0
+  },
+  "LiteRT-LM decode rate against the allocated context (max_num_tokens) and the threads": {
+   "runs": 1,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 287.0,
+   "run_p95_s": 287.0,
+   "wall_minutes_total": 4.8
+  },
+  "Routing latency split – where the seconds of a warm routing call go (reused prompt start)": {
+   "runs": 2,
+   "not_success": 1,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 210.0,
+   "run_p95_s": 210.0,
+   "wall_minutes_total": 4.4
+  },
+  "LiteRT-LM runtime cost II – hot addresses disassembled, instruction census, hardware counters per generation, thread synchronisation": {
+   "runs": 1,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 250.0,
+   "run_p95_s": 250.0,
+   "wall_minutes_total": 4.2
+  },
+  "LiteRT-LM runtime cost – kernels in the library, perf profile, page faults, context scaling, cold and warm start": {
+   "runs": 1,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 242.0,
+   "run_p95_s": 242.0,
+   "wall_minutes_total": 4.0
+  },
+  "Decode gap – Python interface against the litert-lm CLI on one VM": {
+   "runs": 1,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 221.0,
+   "run_p95_s": 221.0,
+   "wall_minutes_total": 3.7
+  },
+  "Experiment summary – evaluation of a finished cloud run": {
+   "runs": 16,
+   "not_success": 1,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 13.0,
+   "run_p95_s": 15.0,
+   "wall_minutes_total": 3.3
+  },
+  "Watch": {
+   "runs": 17,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 7.0,
+   "run_p95_s": 13.0,
+   "wall_minutes_total": 2.7
+  },
+  "Clone isolation of LiteRT-LM on the CPU – minimal reproduction of pull request 4983 and issue 2991": {
+   "runs": 1,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 156.0,
+   "run_p95_s": 156.0,
+   "wall_minutes_total": 2.6
+  },
+  "Router screening – classical n-gram classifier and multilingual encoder on one independent set": {
+   "runs": 2,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 88.0,
+   "run_p95_s": 88.0,
+   "wall_minutes_total": 2.6
+  },
+  "R0 non-generative router – four classifiers, selective evaluation on independent sets (no language model)": {
+   "runs": 2,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 61.0,
+   "run_p95_s": 61.0,
+   "wall_minutes_total": 2.0
+  },
+  "Training – clause role classifier (request, chatter, fragment) on CPU, screening of settings": {
+   "runs": 2,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 62.0,
+   "run_p95_s": 62.0,
+   "wall_minutes_total": 1.8
+  },
+  "Kaggle status": {
+   "runs": 3,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 30.0,
+   "run_p95_s": 35.0,
+   "wall_minutes_total": 1.6
+  },
+  "LiteRT-LM container – what one decode step reads (own graph analysis, no transfer from the GGUF)": {
+   "runs": 2,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 58.0,
+   "run_p95_s": 58.0,
+   "wall_minutes_total": 1.6
+  },
+  "Catalog": {
+   "runs": 2,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 48.0,
+   "run_p95_s": 48.0,
+   "wall_minutes_total": 1.5
+  },
+  "Windows – real start of llama-server.exe in a job object (resource and lifetime guard)": {
+   "runs": 2,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 42.0,
+   "run_p95_s": 42.0,
+   "wall_minutes_total": 1.4
+  },
+  "External data set import – MASSIVE (German), coarse class map, counts only": {
+   "runs": 3,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 16.0,
+   "run_p95_s": 21.0,
+   "wall_minutes_total": 0.9
+  },
+  "Router training push vyvy-router-granite350-v1": {
+   "runs": 2,
+   "not_success": 1,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 28.0,
+   "run_p95_s": 28.0,
+   "wall_minutes_total": 0.8
+  },
+  "Training window – start the planned Kaggle training once the weekly quota has been renewed (best-effort triggers, catch-up, idempotent)": {
+   "runs": 2,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 26.0,
+   "run_p95_s": 26.0,
+   "wall_minutes_total": 0.8
+  },
+  "research-worker T-112-selftest-fail 17c99ecddcdf": {
+   "runs": 1,
+   "not_success": 1,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 38.0,
+   "run_p95_s": 38.0,
+   "wall_minutes_total": 0.6
+  },
+  "Router training – fine-tune the small router on synthetic data (Kaggle T4, free) and convert it": {
+   "runs": 1,
+   "not_success": 1,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 20.0,
+   "run_p95_s": 20.0,
+   "wall_minutes_total": 0.3
+  },
+  "Train": {
+   "runs": 1,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 17.0,
+   "run_p95_s": 17.0,
+   "wall_minutes_total": 0.3
+  },
+  "Train on Colab": {
+   "runs": 1,
+   "not_success": 0,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 15.0,
+   "run_p95_s": 15.0,
+   "wall_minutes_total": 0.2
+  },
+  ".github/workflows/litert-platforms.yml": {
+   "runs": 1,
+   "not_success": 1,
+   "queue_p50_s": 0.0,
+   "queue_p95_s": 0.0,
+   "run_p50_s": 0.0,
+   "run_p95_s": 0.0,
+   "wall_minutes_total": 0.0
+  }
+ },
+ "runs": 1000,
+ "peak_parallel_runs": 15,
+ "mean_parallel_runs": 2.9
+}

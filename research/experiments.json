@@ -1733,5 +1733,22 @@
   "model_hash": "keines (eigene lineare und kleine neuronale Modelle)",
   "workflow": "r0-experiment.yml",
   "hardware": "GitHub-Actions ubuntu-24.04, CPU"
+ },
+ {
+  "id": "E-090",
+  "hypothesis": "Der Engpass der Entwicklungskette ist die Verfügbarkeit von Runnern (Wartezeit)",
+  "status": "COMPLETED",
+  "depends_on": [],
+  "commit": "5996bfd",
+  "run_id": "Laufprotokolle seit 09.12.2026 (1000 Läufe)",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [],
+  "quality": "Wartezeit p50 und p95 aller Abläufe 0 s: kein Runner wurde je knapp. Gleichzeitig aktive Läufe: Spitze 15, Mittel 2,9 (Grenze des Tarifs für Standardläufer laut Dokumentation 20 Aufträge). Rechenzeit (Summe der Laufzeiten, Untergrenze der Runnerminuten): Heartbeat 3570 min (wartet je Lauf drei Stunden, 21 von 22 bewusst abgebrochen), One engine 2508 min bei 62 Läufen (Laufzeit p50 35 min, p95 102 min), Routing A/B 1694 min bei 24 Läufen (p50 69 min, p95 158 min), Basismodellqualifizierung 749 min, Tests 496 min. Tests: 190 Läufe, davon 102 Erfolg, 22 Fehler, 65 abgebrochen (von einem neueren Push überholt), 1 offen",
+  "decision": "Hypothese widerlegt: der Engpass ist die Dauer der Bewertung und die Taktung der Pushes, nicht die Runnerzahl",
+  "reason": "Die Zeit bis zur technischen Entscheidung wird von der Laufzeit der Modellsuiten bestimmt (35 bis 158 min), die auf einem Runner nacheinander laufen; die vorhandene Aufteilung in Teilmengen (`--shard i/k`) ist nicht an die Auswertungsabläufe angeschlossen. Mehr Parallelität bringt hier Zeit, mehr Läufe nicht. 65 von 190 Tests-Läufen wurden durch schnelle aufeinanderfolgende Pushes abgebrochen: gebündelte Landungen sparen Läufe und Wartezeit auf das erste grüne Ergebnis. Nächster Schritt: Suiten eines Qualifizierungslaufs auf Teilmengen verteilen (Matrix, Zusammenführung), vorgeschlagenes Ziel: Zeit bis zur Entscheidung unter 30 min",
+  "model_hash": "-",
+  "workflow": "tools/pipeline_metrics.py",
+  "hardware": "GitHub-Actions"
  }
 ]
