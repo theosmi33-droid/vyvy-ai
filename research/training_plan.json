@@ -24,7 +24,7 @@
   },
   {
    "id": "TR-002",
-   "status": "dispatched",
+   "status": "open",
    "workflow": "router-train.yml",
    "inputs": {
     "mode": "push",
@@ -47,6 +47,11 @@
      "at": "2026-12-12T00:20:27Z",
      "status": "dispatched",
      "note": "training-window run 48904973627, trigger workflow_dispatch"
+    },
+    {
+     "at": "2026-12-12T00:21:47Z",
+     "status": "open",
+     "note": "Start 1 scheiterte an einem Tor des Arbeitsablaufs: erneut fällig"
     }
    ]
   },
