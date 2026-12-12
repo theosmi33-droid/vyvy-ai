@@ -153,7 +153,7 @@
   },
   {
    "id": "TR-005",
-   "status": "open",
+   "status": "dispatched",
    "workflow": "router-train.yml",
    "inputs": {
     "mode": "push",
@@ -171,7 +171,13 @@
    "hypothesis": "Der Granite-Lauf TR-002 divergierte in fp16 (grad_norm nan, eval_loss nan, Genauigkeit 0, Kernelprotokoll und Sammellauf 48926161828); ohne Mischgenauigkeit (fp32) trainiert dasselbe Modell mit denselben Daten stabil, so wie Qwen3 in fp16 (eval_loss 0,081, Tokengenauigkeit 98,1 %).",
    "success": "eval_loss endlich und unter 0,2, Tokengenauigkeit über 95 %; danach Umwandlung und router-cascade.yml: clean 30/30, human 57/57, dach 10/10, lab 160/160, 0 kritisch",
    "abort": "auch in fp32 NaN (dann ist die Ursache nicht die Genauigkeit: Lernrate, Architektur, Daten), oder Zeit über 120 GPU-Minuten",
-   "history": []
+   "history": [
+    {
+     "at": "2026-12-12T03:46:28Z",
+     "status": "dispatched",
+     "note": "training-window run 48926981094, trigger workflow_dispatch"
+    }
+   ]
   }
  ]
 }
