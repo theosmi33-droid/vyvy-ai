@@ -57,3 +57,12 @@ def test_the_optimizer_is_one_of_two_known_names(tmp_path):
     except ValueError:
         return
     raise AssertionError("unbekannter Optimierer angenommen")
+
+
+def test_the_kernel_script_uses_one_gpu(tmp_path):
+    from tools.router_train import kaggle_job as K
+
+    sha = "a" * 40
+    K.write(tmp_path / "g", "owner", "o/r", sha, "ibm-granite/granite-4.0-350m", sha, "vyvy-test", 100, 1.0)
+    text = (tmp_path / "g" / "script.py").read_text(encoding="utf-8")
+    assert text.index('CUDA_VISIBLE_DEVICES"] = "0"') < text.index("subprocess") + 400 and text.index('CUDA_VISIBLE_DEVICES"] = "0"') < text.index("train.py")  # set before anything imports torch

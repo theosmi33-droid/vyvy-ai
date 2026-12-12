@@ -12,6 +12,7 @@ import argparse
 import dataclasses
 import hashlib
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -70,6 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     print(json.dumps({"data": hashes}, ensure_ascii=False), flush=True)
     if a.dry_run:
         return 0
+    os.environ.setdefault("CUDA_VISIBLE_DEVICES", "0")  # several GPUs in one process make the Trainer use nn.DataParallel, which SFTTrainer of TRL 1.x refuses
     import torch  # noqa: E402
     from datasets import Dataset  # noqa: E402
     from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402

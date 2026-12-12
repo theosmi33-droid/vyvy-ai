@@ -24,7 +24,7 @@
   },
   {
    "id": "TR-002",
-   "status": "failed",
+   "status": "open",
    "workflow": "router-train.yml",
    "inputs": {
     "mode": "push",
@@ -62,12 +62,17 @@
      "at": "2026-12-12T01:45:12Z",
      "status": "failed",
      "note": "Kernel endete mit Fehler oder wurde abgebrochen (router-collect)"
+    },
+    {
+     "at": "2026-12-12T01:49:39Z",
+     "status": "open",
+     "note": "Kernel scheiterte: SFTTrainer lehnt nn.DataParallel bei zwei sichtbaren GPUs ab (Kernelprotokoll 12.12.2026); jetzt eine GPU"
     }
    ]
   },
   {
    "id": "TR-003",
-   "status": "failed",
+   "status": "open",
    "workflow": "router-train.yml",
    "inputs": {
     "mode": "push",
@@ -96,6 +101,11 @@
      "at": "2026-12-12T01:45:13Z",
      "status": "failed",
      "note": "Kernel endete mit Fehler oder wurde abgebrochen (router-collect)"
+    },
+    {
+     "at": "2026-12-12T01:49:39Z",
+     "status": "open",
+     "note": "wie TR-002: zwei GPUs, nn.DataParallel; jetzt eine GPU"
     }
    ]
   },
