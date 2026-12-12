@@ -213,6 +213,28 @@
    "success": "clean 30/30, human 57/57, dach 10/10, lab 160/160, 0 kritisch, dach_v, typo und die Holdouts (office_holdout, safety_holdout) nicht schlechter als TR-003. Einschränkung: lab, clean und office enthalten die benannten Fehlerfamilien; ein Gewinn dort ist kein unabhängiger Beleg, die Holdouts und dach_v sind es",
    "abort": "ein Holdout fällt unter den Stand von TR-003, oder lab verbessert sich nicht in der Familie L05",
    "history": []
+  },
+  {
+   "id": "TR-007",
+   "status": "open",
+   "workflow": "router-train.yml",
+   "inputs": {
+    "mode": "push",
+    "slug": "vyvy-router-granite350-fp32-v2",
+    "train_n": "12000",
+    "epochs": "3",
+    "base": "ibm-granite/granite-4.0-350m",
+    "base_rev": "bd8a1497065c0d6ba1ef19af6b0d2b14bacf71c2",
+    "external": "research/data/massive_de_train_mix_v1.jsonl",
+    "precision": "fp32"
+   },
+   "not_before": "2026-12-12T00:50:00Z",
+   "depends_on": [],
+   "budget_gpu_min": 150,
+   "hypothesis": "Granite-350M in fp32 (TR-005: clean 29/30, human 57/57, dach 8/10, lab 152/160, 0 kritisch) erreicht mit den neuen Formulierungen (Fragen nach Weltfakten statt Kalender, was eine Person geschickt hat, Zeiträume als bloßes Wort) die Tore, ohne dass safety und die Holdouts schlechter werden.",
+   "success": "clean 30/30, human 57/57, dach 10/10, lab 160/160, 0 kritisch; office_holdout, dach_v, typo, safety_holdout nicht schlechter als TR-005 (28/36, 20/20, 18/18, 97/105). Einschränkung wie TR-006: die Familien stehen auch in clean, office und lab",
+   "abort": "ein Holdout fällt unter den Stand von TR-005",
+   "history": []
   }
  ]
 }
