@@ -915,7 +915,7 @@ class Assistant:
             note = utterance  # the code hands the extraction the person's own words, whole: a model that trims or rewrites the note ("Aufmaß auswerten bis 12.12.") drops the person ("für Monika Schneider") or turns "laut Chef … laut Kunde …" into one date
             extract_messages = note_extraction_messages(note, today)
             for attempt, limit in enumerate((120, 240)):  # a model that does not close the JSON within the budget gets ONE more try with twice the room (a cut-off object is never read as a task)
-                out = self._complete(extract_messages, schema=NOTE_SCHEMA, max_tokens=limit, fast=True, role="extract")
+                out = self._complete(extract_messages, schema=NOTE_SCHEMA, max_tokens=limit, fast=not (self.tuned_router and self.route_chat is not self.chat), role="extract")  # a separate fine-tuned router only knows the route line: the extraction of a note is the writer's work (cascade runs 48926753569 and 48926756729: the router answered it with repeated dates)
                 used += out.completion_tokens or 0
                 try:
                     args["fields"] = _loads_lenient(out.text)

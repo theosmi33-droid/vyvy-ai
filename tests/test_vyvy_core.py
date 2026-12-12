@@ -212,6 +212,17 @@ def test_a_smaller_model_can_route_while_the_larger_one_writes():
     assert len(small.calls) == 1 and small.calls[0]["schema"] is ROUTE_SCHEMA and len(big.calls) == 1 and big.calls[0]["schema"] is None
 
 
+def test_a_separate_tuned_router_never_extracts_a_note_the_writer_does(monkeypatch):
+    from vyvy_core.router import NOTE_SCHEMA
+    monkeypatch.setenv("VYVY_ROUTER_PROMPT", "tuned")
+    big, small = Scripted(oracle), Scripted(oracle)
+    d = acc.fixture()
+    a = Assistant(big, d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY, route_chat=small)
+    a.ask(acc.ANNA, "Mach daraus eine Aufgabe: Angebotsunterlagen für Herrn Becker bis Mittwoch.", acc.CATALOG)
+    assert not any(c.get("schema") is NOTE_SCHEMA for c in small.calls)
+    assert any(c.get("schema") is NOTE_SCHEMA for c in big.calls)
+
+
 def test_backends_are_offered_only_when_their_requirements_are_known_and_experimental_ones_never_automatically():
     from vyvy_core import backends as bk
     prof = hw.load_profiles()
