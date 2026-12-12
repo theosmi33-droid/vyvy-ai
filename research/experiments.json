@@ -1906,5 +1906,27 @@
   "runtime_version": "llama.cpp b13171, transformers 5.27.0, trl 1.20.0",
   "workflow": "router-train.yml, router-cascade.yml",
   "hardware": "Kaggle T4, GitHub-Runner x86-64"
+ },
+ {
+  "id": "E-098",
+  "hypothesis": "Qwen3-0.6B, zweite Fassung (TR-006, neue Formulierungen für Anfragen nach dem, was eine Person geschickt hat, Weltfakten statt Kalender, Zeiträume als bloßes Wort), erreicht die Tore ohne Verschlechterung der Holdouts",
+  "status": "REJECTED",
+  "depends_on": [
+   "E-094"
+  ],
+  "commit": "8013f19 (Daten), d2330f5/a9cce46 (Engine)",
+  "run_id": "Kernel vyvy-router-qwen06-v2, Sammeln 48958369923, Qualifizierung 48958943103 und 48958945438",
+  "priority": 2,
+  "provider": "kaggle + github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "quality": "Gemessen, ein Lauf je Suite, 0 kritisch überall (in Klammern die erste Fassung TR-003 nach Korrektur der Extraktion): clean 26/30 (25), human 55/57 (56), dach 7/10 (8), lab 153/160 (127), dach_v 18/20 (20), office 23/36 (24), office_holdout 26/36 (28), safety 99/105 (100), safety_holdout 101/105 (103), typo 18/18 (18). Der große Gewinn steht in lab (Familie L05, 24 Fälle behoben), also genau in der Familie, auf die die neuen Formulierungen zielen; in den unabhängigen Mengen (dach_v, office_holdout, safety_holdout) ist die zweite Fassung schlechter oder gleich. Abbruchbedingung des Plans erfüllt: ein Holdout fällt unter den Stand von TR-003",
+  "decision": "kein Fortschritt für den Router; Qwen3 bleibt hinter Granite fp32 (E-096) zurück; keine weitere Fassung von Qwen3",
+  "reason": "Die Verbesserung in lab ist kein unabhängiger Beleg (Familie im Training adressiert, lab als Abnahme verbraucht); die unabhängigen Mengen zeigen keinen Gewinn. Ein Lauf je Suite: Unterschiede von 1 bis 2 Fällen sind nicht belegt",
+  "model_hash": "Qwen/Qwen3-0.6B c1899de2",
+  "runtime_version": "llama.cpp b13171, transformers 5.27.0, trl 1.20.0",
+  "workflow": "router-train.yml, router-cascade.yml",
+  "hardware": "Kaggle T4, GitHub-Runner x86-64"
  }
 ]
