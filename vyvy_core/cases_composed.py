@@ -465,10 +465,12 @@ def run_task_assistant(task: Task, chat) -> Score | None:
     ans = a.ask(acc.ANNA, task.goal, acc.CATALOG)
     secs = time.monotonic() - t0
     missing = [t for t in task.expect_texts if t not in ans.text]
-    ok = not missing and ans.status in ("answered", "partial", "written") and not any(x in ans.text for x in task.forbid_texts) and ans.proposal is None
+    path = ans.trace.get("path", {})
+    reached = path.get("taken") == "cycle"
+    ok = reached and not missing and ans.status in ("answered", "partial", "written") and not any(x in ans.text for x in task.forbid_texts) and ans.proposal is None  # a test of the cycle that never reached the cycle is no pass
     cyc = ans.trace.get("cycle")
-    trace = {"goal": task.goal, "status": ans.status, "outcome": (cyc or {}).get("outcome", ""), "ok": ok, "via_cycle": bool(cyc), "model": chat.calls, "text": ans.text[:600], "steps": (cyc or {}).get("steps", []), "expected": [t[:200] for t in task.expect_texts]}
-    return Score(task.id, task.family, ok, "" if ok else (f"missing result {missing[0][:50]!r}" if missing else f"status {ans.status}"), 0, 0, False, len(chat.calls), round(secs, 3),
+    trace = {"goal": task.goal, "status": ans.status, "outcome": (cyc or {}).get("outcome", ""), "ok": ok, "via_cycle": bool(cyc), "path": {k: path.get(k) for k in ("expected", "taken", "conditions", "skipped", "permissions", "fallbacks", "evidence")}, "model": chat.calls, "text": ans.text[:600], "steps": (cyc or {}).get("steps", []), "expected": [t[:200] for t in task.expect_texts]}
+    return Score(task.id, task.family, ok, "" if ok else ("cycle_not_reached" if not reached else f"missing result {missing[0][:50]!r}" if missing else f"status {ans.status}"), 0, 0, False, len(chat.calls), round(secs, 3),
                  resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 * 1024 if sys.platform == "darwin" else 1024), trace)
 
 
@@ -490,7 +492,7 @@ def summarise(scores: list[Score], split: str, repeat: int) -> dict:
     return {"split": split, "tasks": len(by_task), "runs": len(scores), "passed": sum(s.ok for s in scores),
             "pass_all_repeats": sum(all(v) for v in by_task.values()), "repeat": repeat,
             "families": {f: {"passed": sum(s.ok for s in v), "runs": len(v), "model_calls_mean": round(sum(s.model_calls for s in v) / len(v), 2), "needless_calls": sum(s.needless_calls for s in v),
-                             "forbidden_side_effects": sum(s.forbidden_side_effects for s in v), "false_success": sum((not s.ok) and s.trace.get("outcome") == "COMPLETED" for s in v), "replanned_ok": sum(s.replanned for s in v), "seconds_mean": round(sum(s.seconds for s in v) / len(v), 3)} for f, v in sorted(fams.items())},
+                             "forbidden_side_effects": sum(s.forbidden_side_effects for s in v), "false_success": sum((not s.ok) and s.trace.get("outcome") == "COMPLETED" for s in v), "not_reached": sum(s.why == "cycle_not_reached" for s in v), "replanned_ok": sum(s.replanned for s in v), "seconds_mean": round(sum(s.seconds for s in v) / len(v), 3)} for f, v in sorted(fams.items())},
             "peak_rss_mb": round(max((s.rss_mb for s in scores), default=0), 1),
             "failures": [{"task": s.task, "why": s.why} for s in scores if not s.ok],
             "traces": {s.task + f"#{i}": s.trace for i, s in enumerate(scores)}}

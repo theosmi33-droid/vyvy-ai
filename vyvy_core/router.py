@@ -26,6 +26,7 @@ from .auth import ConfirmationSeal, Identity, Ledger, Policy, canonical
 from .data import PartnerData
 from .guard import ForeignDataBlocked, GuardedData, check_answer, identity_key
 from . import mailtrim
+from . import path_choice
 from .state import ConversationState
 from .telemetry import Recorder
 from .llm import Chat
@@ -371,6 +372,7 @@ class Assistant:
         self._rec.reset()
         self._seconds = 0.0
         self._timings = {}
+        self._expected_path = path_choice.choose(utterance, cycle_flag=self.agent_cycle, qualified={"cycle": self.agent_cycle}).path  # what this configuration intends for the request (the decision record, tests compare it with the path taken)
         scope = ai_act.classify_request(utterance, self.user_turns[-3:], self.country)  # purpose limit first: the evaluation of persons is never routed, never written, never remembered as a conversation turn
         self.user_turns = (self.user_turns + [utterance])[-6:]
         if scope.blocked:
@@ -406,7 +408,7 @@ class Assistant:
             ans.trace["data_provenance"] = prov  # rows whose owner is unknown rest on the host's filter alone
         foreign_sources = check_answer(who, ans.sources, self.data.ids)
         if foreign_sources:  # a source that names an object this request did not read: the answer is withheld
-            return self._finish(who, Answer("refused", "Diese Daten gehören nicht zu Ihrem Zugang. Es wurde nichts angezeigt.", trace={"output_guard": "source not read in this request", "sources": foreign_sources}), event="authorization_denied")
+            return self._finish(who, Answer("refused", "Diese Daten gehören nicht zu Ihrem Zugang. Es wurde nichts angezeigt.", trace={"output_guard": "source not read in this request", "sources": foreign_sources, **({"path": ans.trace["path"]} if "path" in ans.trace else {})}), event="authorization_denied")
         route = ans.trace.get("route") or ans.trace.get("history_route") or {}  # after a compound request the LAST part is what "und …?" refers to
         if ans.status in ("answered", "written", "fallback", "needs_confirmation", "partial") and route.get("tool") in T.TOOLS:
             self.history.append({"tool": route["tool"], "route": dict(route), **({"proposal": ans.proposal} if ans.proposal else {})})
@@ -430,6 +432,8 @@ class Assistant:
         """Provenance of the content and one data-sparing audit row; neither stores or adds any text of the answer."""
         if not ans.telemetry:
             ans.telemetry = self._rec.summary()
+        taken = "purpose_guard" if ans.trace.get("ai_act") else "cycle" if "cycle" in ans.trace else "established"  # the path this answer really took, for every answer (a test of one path must not pass on another)
+        ans.trace["path"] = {**{"taken": taken, "expected": getattr(self, "_expected_path", "")}, **(ans.trace.get("path") or {})}
         if self.seal is not None and ans.proposal and "mac" not in ans.proposal:
             ans.proposal = {**ans.proposal, **self.seal.issue(who, ans.proposal["action"], ans.proposal["args"])}  # the time of issue and its MAC travel with the proposal
         origin = "ai_generated" if ans.status == "written" else "deterministic"

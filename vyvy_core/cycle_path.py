@@ -42,5 +42,5 @@ def run_cycle(assistant, who: Identity, utterance: str, catalog: dict) -> Answer
     if r.proposals or r.outcome in ("UNSUPPORTED", "REPLAN") or not (r.reads or r.question):
         return None
     sources = [s for x in r.reads for s in x["sources"]]
-    trace = {"cycle": {"outcome": r.outcome, "status": r.status, "model_calls": r.model_calls, "steps": [{"n": s.index, "name": s.name, "status": s.status, "note": s.note} for s in r.steps]}}
+    trace = {"cycle": {"outcome": r.outcome, "status": r.status, "model_calls": r.model_calls, "steps": [{"n": s.index, "name": s.name, "status": s.status, "note": s.note, "guard": s.guard} for s in r.steps]}, "path": r.coverage}
     return Answer(STATUS.get(r.outcome, "partial"), r.text, sources=sources, trace=trace, seconds=r.seconds)

@@ -68,6 +68,7 @@ class StepRecord:
     status: str                           # ok | abstained | refused | missing | proposed | repeat | skipped | failed
     digest: dict = field(default_factory=dict)
     note: str = ""                        # a code from this module, never text taken from a tool result
+    guard: str = ""                       # the verdict of the step's condition when it had one: true | false | unresolved (decided by code, conditions.py)
 
 
 @dataclass
@@ -122,6 +123,8 @@ class LoopResult:
     model_calls: int = 0
     seconds: float = 0.0
     outcome: str = ""                     # COMPLETED | PARTIAL | REPLAN | CLARIFY | UNSUPPORTED | BLOCKED (see `classify`)
+    evidence: dict = field(default_factory=dict)  # what the claim of the outcome rests on (see `evidence_of`)
+    coverage: dict = field(default_factory=dict)  # the path that was taken, machine-readable (see `coverage_of`)
 
     def as_agent_result(self) -> AgentResult:
         status = {"done": "ok", "needs_info": "ok", "budget_exhausted": "ok", "aborted": "ok"}.get(self.status, self.status)
@@ -131,7 +134,39 @@ class LoopResult:
 AUTH_CODES = ("not_authorised", "tool_unknown_or_not_granted", "action_unknown_or_not_granted")
 
 
-def classify(res: "LoopResult") -> str:
+def evidence_of(res: "LoopResult", conditional: bool) -> dict:
+    """What a claim of completion rests on, read from the steps and results (never from what the model said). `level`:
+    code_verified   a condition of the plan was decided by code on a real result
+    plan_executed   no condition was needed, every step of the plan ran
+    model_judged    the goal has a condition, the next step was chosen by the model from the digest after results (the model read the result, the code did not compare)
+    unverified      the goal has a condition and the run ended without any condition decided and without a second look at the results: the claim cannot be checked"""
+    guards = [x.guard for x in res.steps if x.guard in ("true", "false")]
+    ok_reads = [r for r in res.reads if r["ok"]]
+    if guards:
+        level = "code_verified"
+    elif conditional and res.model_calls <= 1:
+        level = "unverified"
+    elif conditional:
+        level = "model_judged"
+    else:
+        level = "plan_executed"
+    return {"level": level, "conditional_goal": conditional, "conditions_decided": len(guards), "branches_skipped": sum(1 for x in res.steps if x.status == "skipped"),
+            "searches_run": [x["tool"] for x in res.reads], "results_found": len(ok_reads), "sources_missing": sum(1 for r in ok_reads if not r["sources"]),
+            "open_parts": bool(res.question or res.note or res.problems or any(x.status in ("refused", "missing", "failed", "abstained") for x in res.steps)),
+            "proposals_only": len(res.proposals), "executed_actions": 0}
+
+
+def coverage_of(res: "LoopResult") -> dict:
+    """The path of one run as a record that a test or an audit can read: tools, condition states, skipped branches, permission decisions, fallbacks, end state, reasons to stop."""
+    return {"taken": "cycle", "tools": [x.name for x in res.steps if x.status in ("ok", "abstained", "proposed")],
+            "conditions": [{"step": x.index, "tool": x.name, "verdict": x.guard} for x in res.steps if x.guard],
+            "skipped": [x.index for x in res.steps if x.status == "skipped"],
+            "permissions": [{"step": x.index, "tool": x.name, "decision": "refused" if (x.status == "refused" and x.note in AUTH_CODES) else "granted"} for x in res.steps if x.status in ("ok", "abstained", "proposed", "refused") and x.kind in ("read", "act")],
+            "fallbacks": [x.note for x in res.steps if x.status in ("refused", "missing", "failed") and x.note not in AUTH_CODES],
+            "outcome": res.outcome, "status": res.status, "evidence": res.evidence, "model_calls": res.model_calls}
+
+
+def classify(res: "LoopResult", conditional: bool = False) -> str:
     """What the run achieved, read from what the code did and never from what the model said:
     COMPLETED   every part that was asked for was done, nothing is open
     PARTIAL     something was done and something is open (a question, a note about what cannot be done, a refused or failed step)
@@ -154,7 +189,11 @@ def classify(res: "LoopResult") -> str:
         return "UNSUPPORTED"
     if res.status == "budget_exhausted":
         return "PARTIAL"
-    return "PARTIAL" if open_parts else "COMPLETED"
+    if open_parts:
+        return "PARTIAL"
+    if conditional and not any(x.guard in ("true", "false") for x in res.steps) and res.model_calls <= 1:
+        return "PARTIAL"  # a conditional goal that ended with no condition decided and no second look at the results is not reported as done: the claim rests on nothing the code checked
+    return "COMPLETED"
 
 
 def next_schema(tools: list[str], actions: list[str], max_steps: int) -> dict:
@@ -389,7 +428,10 @@ class AgentLoop:
         def finish(status: str) -> LoopResult:
             res.status, res.steps, res.model_calls, res.seconds = status, list(state.done), state.model_calls, round(self.clock() - started, 3)
             res.problems.extend(USER_TEXT[p] for p in dict.fromkeys(state.errors) if p in USER_TEXT and USER_TEXT[p] not in res.problems)
-            res.outcome = classify(res)
+            conditional = bool(CONDITION.search(goal))
+            res.outcome = classify(res, conditional)
+            res.evidence = evidence_of(res, conditional)
+            res.coverage = coverage_of(res)
             res.text = self._text(res)
             return res
 
@@ -419,13 +461,14 @@ class AgentLoop:
                 if self.clock() - started > state.budget.max_seconds:
                     state.errors.append("budget_seconds")
                     return finish("budget_exhausted")
+                verdict = ""
                 if step.get("when") is not None:
                     verdict = K.UNRESOLVED if K.refers_forward(step["when"], len(state.done) + 1) else K.evaluate(step["when"], state.results)
                     if verdict == K.FALSE:  # the branch does not apply: not a failure, not a reason to ask the model
-                        state.done.append(StepRecord(len(state.done) + 1, str(step.get("kind")), str(step.get("name")), {}, "skipped", {}, "condition_false"))
+                        state.done.append(StepRecord(len(state.done) + 1, str(step.get("kind")), str(step.get("name")), {}, "skipped", {}, "condition_false", guard="false"))
                         continue
                     if verdict == K.UNRESOLVED:
-                        state.done.append(StepRecord(len(state.done) + 1, str(step.get("kind")), str(step.get("name")), {}, "missing", {}, "condition_unresolved"))
+                        state.done.append(StepRecord(len(state.done) + 1, str(step.get("kind")), str(step.get("name")), {}, "missing", {}, "condition_unresolved", guard="unresolved"))
                         state.missing.append("condition_unresolved")
                         state.failures_in_row += 1
                         review = True
@@ -445,6 +488,7 @@ class AgentLoop:
                     review = True
                     break
                 rec = self.act(who, step, args, state, res)
+                rec.guard = "true" if verdict == K.TRUE else ""
                 state.done.append(rec)
                 if rec.status in ("ok", "proposed"):
                     state.failures_in_row = 0
@@ -494,6 +538,8 @@ class AgentLoop:
             t = (t + "\n\n" if t else "") + "Hinweis: " + res.note
         if res.question:
             t = (t + "\n\n" if t else "") + res.question
+        if res.evidence.get("level") == "unverified" and (res.reads or res.proposals):
+            t = (t + "\n\n" if t else "") + "Hinweis: Ob die Bedingung in Ihrer Anfrage erfüllt ist, habe ich nicht geprüft."
         return t or "Dazu ist nichts zu tun."
 
 
