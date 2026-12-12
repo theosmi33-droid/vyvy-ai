@@ -1850,7 +1850,7 @@
   "hardware": "Kaggle T4 (Training), GitHub-Runner x86-64 (Qualifizierung)",
   "id": "E-095",
   "hypothesis": "Granite-4.0-350m trainiert mit fp16 auf der T4 mit denselben Daten wie Qwen3 stabil",
-  "status": "FAILED",
+  "status": "REJECTED",
   "depends_on": [
    "E-093"
   ],
