@@ -1,6 +1,6 @@
 # Herausforderer: automatischer Vorfilter
 
-Quelle der unabhängigen Signale: EuroEval, deutsche Rangliste (alle Modelle) (live, abgerufen am 2026-12-11). Stärkster Champion in der deutschen Bewertung: 2.26. Grenzen: Rang über viele Aufgaben, nicht über unsere Büroaufgaben; Denkmodelle (🤔) werden mit Denken bewertet, das Produkt läuft ohne Denken; ein nicht gelistetes Modell ist unbekannt, nicht schlecht.
+Quelle der unabhängigen Signale: EuroEval, deutsche Rangliste (alle Modelle) (live, abgerufen am 2026-12-12). Stärkster Champion in der deutschen Bewertung: 2.26. Grenzen: Rang über viele Aufgaben, nicht über unsere Büroaufgaben; Denkmodelle (🤔) werden mit Denken bewertet, das Produkt läuft ohne Denken; ein nicht gelistetes Modell ist unbekannt, nicht schlecht.
 
 Das Ergebnis empfiehlt nur den kurzen Vergleich (`tools/champion_challenger.py`); eine Produktentscheidung entsteht daraus nie.
 
