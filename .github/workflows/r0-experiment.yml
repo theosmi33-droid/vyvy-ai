@@ -1,0 +1,52 @@
+name: R0 non-generative router – four classifiers, selective evaluation on independent sets (no language model)
+
+# R0 decides the tool family or the decline reason of a request without a language model, in microseconds on the CPU; it decides ALONE only where its calibrated probability reaches a threshold chosen on
+# validation, the rest goes on to the qualified model path. tools/router_r0/r0_experiment.py compares hashed n-gram logistic regression, TF-IDF with logistic regression, TF-IDF with a calibrated LinearSVC and a small
+# neural encoder (MLP on a truncated SVD) on: generated validation and test splits, the hand-written routing_set_v1, the external MASSIVE test partition (never trained on) and the safety families S08 to S10.
+# Training data: generated rows plus the MASSIVE mix (research/data). The MASSIVE tar is the same fixed file as in dataset-import.yml (SHA-256 verified). Nothing is switched on in the product by this run.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  r0:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Packages, MASSIVE test partition (fixed file, verified)
+        run: |
+          set -euo pipefail
+          pip install -q scikit-learn numpy
+          pip list 2>/dev/null | grep -iE "^(scikit-learn|numpy) " | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p /tmp/massive
+          curl -fsSL --max-filesize 60000000 -o /tmp/massive/massive.tar.gz https://amazon-massive-nlu-dataset.s3.amazonaws.com/amazon-massive-dataset-1.1.tar.gz
+          echo "4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577  /tmp/massive/massive.tar.gz" | sha256sum -c -
+          python - <<'PYEOF'
+          import tarfile
+          with tarfile.open("/tmp/massive/massive.tar.gz") as t:
+              want = [m.name for m in t.getmembers() if m.isfile() and m.name.endswith("de-DE.jsonl")]
+              assert len(want) == 1, want
+              open("/tmp/massive/de-DE.jsonl", "wb").write(t.extractfile(want[0]).read())
+          PYEOF
+          python tools/router_train/massive_import.py --jsonl /tmp/massive/de-DE.jsonl --out-dir /tmp/massive/out | tail -1 | cut -c1-200
+      - name: Experiment
+        run: |
+          set -uo pipefail
+          timeout 4500 python tools/router_r0/r0_experiment.py --out r0_report.json --massive-jsonl /tmp/massive/out/massive_de.jsonl 2>&1 | tee r0_log.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: r0-report
+          path: |
+            r0_report.json
+            r0_log.txt
+          retention-days: 30
+          if-no-files-found: ignore
