@@ -1795,5 +1795,27 @@
   "runtime_version": "litert-lm 0.20.1",
   "workflow": "gate-sharded.yml",
   "hardware": "GitHub-Actions-VMs, 20 Runner"
+ },
+ {
+  "id": "E-093",
+  "hypothesis": "Der Weg Training auf Kaggle (Start, Kernel, Sammler) läuft nach den Vorprüfungen in der Cloud ohne Fehlstart",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-082"
+  ],
+  "commit": "0425e62",
+  "run_id": "48905008125 (Start), Kernelprotokolle 48915215168, 48915218639, Neustarts 48915327075, 48915555931",
+  "priority": 1,
+  "provider": "kaggle",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "quality": "Zwei Fehlstarts, beide erst beim echten Start sichtbar: (1) router-train.yml lief nicht in der Umgebung kaggle (Geheimnisse nur dort): 3 Sekunden bis zum Abbruch, behoben, Eintrag automatisch wieder geöffnet (Wiederaufnahme, 00:21:47 UTC); (2) beide Kernel (Granite, Qwen3) brachen nach etwa 90 s ab: zwei T4 sichtbar, der Trainer nutzt nn.DataParallel, SFTTrainer aus TRL 1.20 lehnt das ab (ValueError); der Sammler vermerkte beide um 01:45 UTC als gescheitert (Vermerk im Plan), das Protokoll wurde mit kaggle-kernel-log.yml gelesen, behoben mit CUDA_VISIBLE_DEVICES=0 in Kernel und Trainingsskript. Neustarts 01:51 und 01:52 UTC, beide Kernel um 01:59 UTC im Zustand RUNNING (über die 90 s hinaus). Verbrauch an GPU-Quote durch die Fehlstarts: etwa 3 min je Eintrag",
+  "decision": "Ereigniskette bewährt (Fehlstart wird erkannt und vermerkt, ohne dass jemand wartet); Training läuft",
+  "reason": "Die CPU-Vorprüfung deckt Pakete, Daten, Umwandlung und Laden ab, nicht den Start auf der Kaggle-GPU (Umgebung, Anzahl der GPUs): diese Klasse zeigt erst der erste echte Start. Der Sammler (alle 30 Minuten und bei Abschluss anderer Läufe) hat den Absturz nach 25 Minuten gemeldet statt nach 150. Die Zeitauslöser des Trainingsfensters feuerten nicht von selbst, die Nachholung geschah über manuelle Auslösung",
+  "model_hash": "ibm-granite/granite-4.0-350m bd8a1497, Qwen/Qwen3-0.6B c1899de2",
+  "runtime_version": "transformers 5.27.0, trl 1.20.0",
+  "workflow": "router-train.yml, router-collect.yml, training-window.yml",
+  "hardware": "Kaggle T4 (zwei sichtbar, eine genutzt)"
  }
 ]
