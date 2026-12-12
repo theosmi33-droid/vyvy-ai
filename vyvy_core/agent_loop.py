@@ -507,7 +507,7 @@ class AgentLoop:
             res.problems.append(f"{name}: {type(e).__name__}")
             return StepRecord(idx, kind, name, args, "failed", {}, "tool_error")
         state.results[idx] = r
-        res.reads.append({"tool": name, "ok": r.ok, "text": r.text_de or (r.abstain or ""), "sources": r.sources, "needs_llm": r.needs_llm})
+        res.reads.append({"tool": name, "ok": r.ok, "text": r.text_de or (r.abstain or ""), "sources": r.sources, "needs_llm": r.needs_llm, "proposes": bool(r.proposed_action)})
         if not r.ok or r.abstain:
             return StepRecord(idx, kind, name, args, "abstained", C.digest_of(name, r.data), "abstained")
         return StepRecord(idx, kind, name, args, "ok", C.digest_of(name, r.data))

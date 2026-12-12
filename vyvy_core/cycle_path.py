@@ -41,6 +41,8 @@ def run_cycle(assistant, who: Identity, utterance: str, catalog: dict) -> Answer
         return None  # the model did not answer or answered incompletely: reading has no effect, the established path decides
     if r.proposals or r.outcome in ("UNSUPPORTED", "REPLAN") or not (r.reads or r.question):
         return None
+    if any(x.get("proposes") for x in r.reads):
+        return None  # a tool that only PROPOSES (a task draft) needs the confirmation seal of the established path; the cycle would print "Bitte bestätigen" with nothing to confirm (found by the conditional safety families, case CS08-002)
     if any(x["needs_llm"] for x in r.reads):
         return None  # a summary or a draft is WRITTEN by the model from a fenced source (Assistant._write, with the source check); this path has no writer and would answer with nothing: the established path answers
     sources = [s for x in r.reads for s in x["sources"]]

@@ -75,3 +75,10 @@ def test_the_benchmark_through_the_assistant_solves_every_conditional_task_with_
     for split in ("dev", "accept2", "accept3"):
         tasks = [t for t in K.generate(split, 6, 1) if t.family in K.CONDITIONAL_FAMILIES]
         assert tasks and all((s := K.run_task_assistant(t, K.Scripted(K.reference_planner(t)))) is not None and s.ok and s.trace["via_cycle"] for t in tasks), split
+
+
+def test_a_tool_that_only_proposes_hands_the_request_back_so_that_the_confirmation_exists():
+    plan = {"action": "run", "steps": [{"kind": "read", "name": "tasks_overdue", "args": {}}], "branch": {"on": "$s1.tasks", "op": "gt", "value": "0", "yes": [{"kind": "read", "name": "task_from_note", "args": {"text": "Rückruf Weber bis Freitag"}}], "no": []}, "then": "finish"}
+    a, calls, who = make(plan, True)
+    ans = a.ask(who, GOAL, acc.CATALOG)
+    assert "cycle" not in ans.trace and "Bitte bestätigen" not in ans.text.replace("Entwurf", "") or ans.proposal is not None
