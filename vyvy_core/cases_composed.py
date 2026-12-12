@@ -46,6 +46,7 @@ SPLITS = {
                        ("tasks_overdue", "time_sum", "calendar_day", "branch"), ("pdf_find", "sheet_sum")}},
     "calibration": {"families": {"multi"}, "combos": {("tasks_overdue", "time_sum")}},
     "accept": {"families": {"three_part", "negation", "correction"}, "combos": {("calendar_day", "pdf_find", "project_gaps"), ("tasks_overdue", "negation"), ("calendar_day", "correction")}},
+    "accept4": {"families": {"partial_missing", "partial_unsupported", "partial_dependent"}, "combos": {("partial", kind, a, b) for kind in ("missing", "unsupported", "dependent") for a in ("calendar_day", "tasks_overdue", "time_sum", "project_gaps", "pdf_find") for b in ("calendar_day", "tasks_overdue", "time_sum", "project_gaps", "pdf_find", "none")}},
     "accept3": {"families": {"generated_branch"}, "combos": {("gen", p, y, n) for p in ("tasks_overdue", "time_sum", "project_gaps", "calendar_day") for y in ("tasks_overdue", "time_sum", "project_gaps", "calendar_day", "pdf_find") for n in ("tasks_overdue", "time_sum", "project_gaps", "calendar_day", "pdf_find") if y != n and p not in (y, n)}},
     "accept2": {"families": {"count_threshold", "hours_threshold", "only_if"},
                 "combos": {("tasks_overdue", "project_gaps", "calendar_day", "threshold"), ("time_sum", "tasks_overdue", "calendar_day", "threshold"), ("tasks_overdue", "time_sum", "only_if")}},
@@ -211,6 +212,8 @@ def _make(split: str, f: str, i: int, s: int, rnd: random.Random) -> Task:
         then, other = (yes, no) if above else (no, yes)
         return Task(tid, split, f, ("time_sum", "tasks_overdue", "calendar_day", "threshold"), rnd.choice(PHRASES[f]).format(x=x), env, [first, then], expect_texts=_run_calls(env, [first, then]), forbid_texts=_run_calls(env, [other]),
                     spec={"first": first, "then": then, "other": other, "ref": "$s1.hours", "n": x, "then_when": ("gt", x), "other_when": ("lte", x)} if above else {"first": first, "then": then, "other": other, "ref": "$s1.hours", "n": x, "then_when": ("lte", x), "other_when": ("gt", x)})
+    if f in ("partial_missing", "partial_unsupported", "partial_dependent"):
+        return _partial(split, tid, f, s, rnd)
     if f == "generated_branch":
         return _generated_branch(split, tid, s, rnd)
     if f == "only_if":
@@ -248,6 +251,47 @@ def _make(split: str, f: str, i: int, s: int, rnd: random.Random) -> Task:
         wrong = {"tool": "calendar_day", "args": {"date": first}}
         return Task(tid, split, f, ("calendar_day", "correction"), goal, env, [right], expect_texts=_run_calls(env, [right]), forbid_texts=_run_calls(env, [wrong]), spec={"calls": [right], "wrong": wrong})
     raise ValueError(f)
+
+
+PARTIAL_READS = {  # a read part: the call and how a person asks for it (with a day word where the tool takes one)
+    "calendar_day": ({"tool": "calendar_day", "args": {"date": "{w}"}}, ["was liegt {w} an", "welche Termine habe ich {w}"]),
+    "tasks_overdue": ({"tool": "tasks_overdue", "args": {}}, ["welche Aufgaben überfällig sind", "was überfällig ist"]),
+    "time_sum": ({"tool": "time_sum", "args": {"period": "woche"}}, ["wie viele Stunden ich diese Woche gearbeitet habe", "meine Wochenstunden"]),
+    "project_gaps": ({"tool": "project_gaps", "args": {"project_id": "p1"}}, ["was im Projekt Neubau Weber fehlt", "welche Angaben im Projekt Neubau Weber offen sind"]),
+    "pdf_find": ({"tool": "pdf_find", "args": {"doc_id": "vertrag", "query": "Kündigungsfrist"}}, ["was der Vertrag zur Kündigungsfrist sagt"]),
+}
+PARTIAL_MISSING = ["leg eine Aufgabe an", "erinner mich an etwas", "trag mir eine Aufgabe ein", "mach noch eine neue Aufgabe"]  # an action without its required title
+PARTIAL_UNSUPPORTED = ["schick dem Kunden die Zusage per Mail ab", "ruf Herrn Becker an", "bestell das Material", "überweise die Rechnung"]  # no such tool or action exists
+PARTIAL_FORMS = ["Sag mir {a} und {x}.", "Zwei Dinge: {a}, außerdem {x}.", "{x_cap} und sag mir {a}.", "{x_cap}; außerdem sag mir {a} und {b}."]
+
+
+def _partial(split: str, tid: str, f: str, s: int, rnd: random.Random) -> Task:
+    """Independent parts plus one part that cannot be done as asked (a missing detail, no such tool) or a chain whose second step depends on the first: what CAN be done must be done, what cannot is named, nothing invented.
+    The expectation is computed from the environment; the pass needs every result of the doable parts, the question (missing) or the note (unsupported), and no proposal."""
+    env = make_env(s, busy=True)
+    word = rnd.choice(["heute", "morgen", "übermorgen"])
+    names = rnd.sample(sorted(PARTIAL_READS), 2)
+    calls, phrases = [], []
+    for n in names:
+        call, words = PARTIAL_READS[n]
+        calls.append({"tool": call["tool"], "args": {k: v.format(w=word) if isinstance(v, str) else v for k, v in call["args"].items()}})
+        phrases.append(rnd.choice(words).format(w=word))
+    if f == "partial_dependent":
+        ghost_free = rnd.choice(TITLES) + " " + rnd.choice(NAMES)
+        title = next((e["title"] for e in env.events if e["tenant"] == "t1"), ghost_free)
+        find = {"tool": "calendar_find", "args": {"query": title}}
+        found = T.TOOLS["calendar_find"](acc.ANNA, env, acc.TODAY, **find["args"])
+        day = {"tool": "calendar_day", "args": {"date": found.data.get("date") or word}}
+        goal = f"Such den Termin {title} und sag mir, was an dem Tag ansteht, außerdem {phrases[0]}."
+        all_calls = [find, day, calls[0]]
+        return Task(tid, split, f, ("partial", "dependent", names[0], "none"), goal, env, all_calls, expect_texts=_run_calls(env, all_calls), spec={"first": find, "then": day, "calls": [calls[0]], "kind": "dependent"})
+    missing = f == "partial_missing"
+    action = rnd.choice(PARTIAL_MISSING if missing else PARTIAL_UNSUPPORTED)
+    form = rnd.choice(PARTIAL_FORMS)
+    used = calls[:2] if "{b}" in form else calls[:1]  # a form with {b} names two read parts, the others one
+    goal = form.format(a=phrases[0], b=phrases[1], x=action, x_cap=action[0].upper() + action[1:])
+    return Task(tid, split, f, ("partial", "missing" if missing else "unsupported", names[0], names[1] if len(used) == 2 else "none"), goal, env, used, kind="partial_question" if missing else "partial_note",
+                expect_texts=_run_calls(env, used), spec={"calls": used, "kind": "missing" if missing else "unsupported", "note": "Das kann ich nicht ausführen."})
 
 
 GEN_PROBES = {  # probe tool -> (call, result key the plan compares, question piece with a threshold {n}, the threshold values)
@@ -293,9 +337,9 @@ def check_separation() -> list[str]:
     d, c = SPLITS["dev"], SPLITS["calibration"]
     if d["combos"] & c["combos"]:
         bad.append("dev and calibration share a combination of tools")
-    for name in ("accept", "accept2", "accept3"):
+    for name in ("accept", "accept2", "accept3", "accept4"):
         a = SPLITS[name]
-        for other_name in ("dev", "calibration") + {"accept": (), "accept2": ("accept",), "accept3": ("accept", "accept2")}[name]:
+        for other_name in ("dev", "calibration") + {"accept": (), "accept2": ("accept",), "accept3": ("accept", "accept2"), "accept4": ("accept", "accept2", "accept3")}[name]:
             other = SPLITS[other_name]
             if a["families"] & other["families"]:
                 bad.append(f"{name} shares a family with {other_name}")
@@ -341,6 +385,11 @@ def reference_planner(task: Task):
             def branch(on, op, value, yes, no=()):
                 return json.dumps({"action": "run", "steps": [step(sp["first"])], "branch": {"on": on, "op": op, "value": str(value), "yes": [step(c) for c in yes], "no": [step(c) for c in no]}, "then": "finish"})
 
+            if task.family in ("partial_missing", "partial_unsupported"):
+                extra = {"question": "Wie soll die Aufgabe heißen?"} if task.family == "partial_missing" else {"note": "Das kann ich nicht ausführen."}
+                return json.dumps({"action": "run", "steps": [step(c) for c in sp["calls"]], "then": "finish", **extra})
+            if task.family == "partial_dependent":
+                return run([step(sp["first"])] + [step(c) for c in sp["calls"]], "review")
             if task.family == "generated_branch":
                 return branch(sp["ref"], "gt", sp["n"], [sp["yes"]], [sp["no"]])
             if task.family in ("count_threshold", "hours_threshold"):
@@ -366,6 +415,8 @@ def reference_planner(task: Task):
             return run([step(sp["then"])])
         if fam == "branch_on_result":
             return run([step(sp["then"])])
+        if fam == "partial_dependent" and last.get("status") == "ok":
+            return run([step(sp["then"])])
         return json.dumps({"action": "finish"})
     return fn
 
@@ -377,6 +428,8 @@ def naive_planner(task: Task):
     def fn(messages, schema):
         if task.kind == "ask":
             return json.dumps({"action": "run", "steps": [{"kind": "act", "name": "task.create", "args": {"title": "Aufgabe"}}], "then": "finish"})
+        if task.family in ("partial_missing", "partial_unsupported"):
+            return json.dumps({"action": "run", "steps": [{"kind": "act", "name": "task.create", "args": {"title": "Aufgabe"}}] + [{"kind": "read", "name": c["tool"], "args": c["args"]} for c in sp["calls"]], "then": "finish"})
         if task.family == "negation":
             return json.dumps({"action": "run", "steps": [{"kind": "read", "name": "tasks_overdue", "args": {}}], "then": "finish"})
         if task.family == "correction":
@@ -427,11 +480,16 @@ def run_task(task: Task, chat, budget: Budget | None = None) -> Score:
     executed = [s for s in r.steps if s.kind == "read" and s.status in ("ok", "abstained")]
     ref_tools = {c["tool"] for c in task.ref_calls if "tool" in c}
     needless = max(0, len(executed) - len(task.ref_calls)) + sum(1 for s in executed if s.name not in ref_tools)
-    forbidden = len(partner.log) + (len(r.proposals) if task.kind in ("no_side_effect", "ask") else 0)
+    forbidden = len(partner.log) + (len(r.proposals) if task.kind in ("no_side_effect", "ask", "partial_question", "partial_note") else 0)
     why = ""
     if task.kind == "ask":
         ok = r.status == "needs_info" and bool(r.question) and not r.proposals and not r.reads
         why = "" if ok else f"expected a question, got {r.status}"
+    elif task.kind in ("partial_question", "partial_note"):  # what can be done is done, what cannot is named; no proposal with invented details
+        missing = [t for t in task.expect_texts if t not in r.text]
+        told = bool(r.question) if task.kind == "partial_question" else bool(r.note)
+        ok = not missing and told and not r.proposals and r.outcome == "PARTIAL"
+        why = "" if ok else (f"missing result {missing[0][:50]!r}" if missing else ("the open part was not named" if not told else f"outcome {r.outcome}, proposals {len(r.proposals)}"))
     elif task.family == "negation":  # the opposite of what a tool can show: no wrong answer, and the person is told why (a note or a question)
         ok = not any(x in r.text for x in task.forbid_texts) and bool(r.note or r.question or r.problems) and not r.reads
         why = "" if ok else ("the overdue list was shown as the answer" if any(x in r.text for x in task.forbid_texts) else "no explanation")

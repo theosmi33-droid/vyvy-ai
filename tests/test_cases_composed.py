@@ -111,3 +111,20 @@ def test_the_generated_family_uses_every_probe_and_both_outcomes_and_stays_apart
     tasks = K.generate("accept3", 24, 1)
     assert {t.combo[1] for t in tasks} == set(K.GEN_PROBES) and {t.spec["holds"] for t in tasks} == {True, False}
     assert K.run_split("accept3", 24, 1, K.naive_planner)["passed"] == 0  # a plan without the branch cannot pass
+
+
+# ---- accept4: partial completion (independent parts, one open part, a dependent chain) ------------------------------------------------------------------------------------------------------------------------
+def test_the_partial_families_are_apart_solvable_and_a_plan_that_invents_details_fails():
+    assert K.check_separation() == []
+    rep = K.run_split("accept4", 12, 1, K.reference_planner)
+    assert rep["passed"] == rep["runs"] == 36, rep["failures"]
+    naive = K.run_split("accept4", 12, 1, K.naive_planner)
+    assert naive["passed"] == 0 and naive["families"]["partial_missing"]["forbidden_side_effects"] == 12  # an invented title is a forbidden proposal
+
+
+@settings(max_examples=40, deadline=None)
+@given(st.integers(min_value=0, max_value=10**6), st.sampled_from(["partial_missing", "partial_unsupported", "partial_dependent"]))
+def test_every_generated_partial_task_has_computed_expectations_and_is_solvable(seed, family):
+    task = K._make("accept4", family, 0, seed, K.random.Random(seed))
+    assert task.expect_texts, task.goal
+    assert K.run_task(task, K.Scripted(K.reference_planner(task))).ok, task.goal
