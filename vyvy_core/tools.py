@@ -729,6 +729,14 @@ def fix_month_typos(text: str) -> str:
     return _MONTH_TYPO_CONTEXT.sub(fix, text)
 
 
+_DENIES_OVERDUE = re.compile(r"\b(?:(?:nicht|kein\w*|ohne)\s+(?:mehr\s+)?|(?:außer|ausser)\s+(?:den\s+|die\s+|dem\s+)?)(?:überfällig|ueberfaellig|fällig|faellig|im\s+verzug|verspätet|verspaetet|abgelaufen)", re.I)
+
+
+def denies_overdue(utterance: str) -> bool:
+    """"Welche Aufgaben sind NICHT überfällig?": the request is the opposite of what the overdue tool can show (it lists the overdue ones only). One reader for the router and the agent cycle."""
+    return bool(_DENIES_OVERDUE.search(utterance or ""))
+
+
 def date_cues(note: str, today: dt.date) -> list[dt.date]:
     """Dates the TEXT itself names: today/tomorrow, weekdays ("nächsten Dienstag", "übernächsten Freitag"), "in drei Tagen", "am 9.12.", "9. Dezember", written dates. The code reads them; the model's own
     arithmetic is never trusted. Each human form is cut out after it was read, so that "übernächsten Freitag" does not also count as "Freitag"."""

@@ -904,7 +904,7 @@ class Assistant:
             if found:
                 trace["periods_read_by_code"] = [[a.isoformat(), b.isoformat()] for a, b, _ in found]
                 args["period"] = f"{found[0][0].isoformat()}..{found[0][1].isoformat()}"
-        if tool == "tasks_overdue" and re.search(r"\b(?:nicht|kein\w*|ohne)\s+(?:mehr\s+)?(?:überfällig|ueberfaellig|fällig|faellig|im\s+verzug|verspätet|verspaetet|abgelaufen)", utterance, re.I):
+        if tool == "tasks_overdue" and T.denies_overdue(utterance):
             return Answer("abstained", "Ich kann nur die überfälligen Aufgaben zeigen, nicht die übrigen. Soll ich die überfälligen zeigen?", trace=trace, completion_tokens=used)  # the opposite of the supported question
         objects = {typ: args[arg] for arg, typ in T.OBJECT_ARGS.get(tool, {}).items() if arg in args}
         decision = self.policy.authorize(who, T.READ_ACTIONS[tool], args, objects)

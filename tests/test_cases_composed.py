@@ -59,7 +59,7 @@ def test_a_planner_without_feedback_fails_exactly_the_families_that_need_feedbac
 def test_the_acceptance_families_separate_a_planner_that_reads_the_goal_from_one_that_does_not():
     fam = K.run_split("accept", 6, 1, K.naive_planner)["families"]
     assert fam["three_part"]["passed"] == fam["three_part"]["runs"]  # three independent reads need no feedback
-    assert fam["negation"]["passed"] == 0  # a naive reading shows the overdue list as the answer to "not overdue"
+    assert fam["negation"]["passed"] == fam["negation"]["runs"]  # solved by the code since 12.12.2026 (denies_overdue of the engine, used by the cycle); a bare model plan alone showed the overdue list: 0/8 (run 48956010690)
     assert fam["correction"]["passed"] == fam["correction"]["runs"]  # solved by the code, not by the plan: the day reader of the engine retracts "heute – nein, doch morgen" and the loop uses the day of the goal
 
 

@@ -233,3 +233,23 @@ def test_the_adjective_forms_of_a_day_count_as_the_day_of_the_goal():
     loop, chat, _, who = make([decide("finish", [step("calendar_day", {"date": "2026-12-07"})])])
     r = loop.run(who, "Zeig meine heutigen Termine", acc.CATALOG)
     assert r.steps[0].status == "ok" and r.steps[0].args == {"date": "2026-12-07"}
+
+
+def test_a_request_for_the_opposite_of_overdue_is_not_answered_with_the_overdue_list():
+    loop, chat, _, who = make([decide("continue", [step("tasks_overdue")]), decide("finish")])
+    r = loop.run(who, "Welche Aufgaben sind nicht überfällig?", acc.CATALOG)
+    assert r.reads == [] and r.steps[0].note == "opposite_request" and "nicht die übrigen" in r.text and "Angebot Weber" not in r.text
+
+
+def test_a_conditional_goal_runs_only_the_first_step_and_asks_again_with_its_result():
+    plan = [step("tasks_overdue"), step("time_sum", {"period": "woche"}), step("calendar_day", {"date": "heute"})]
+    loop, chat, _, who = make([decide("finish", plan), decide("finish", [step("calendar_day", {"date": "heute"})])])
+    r = loop.run(who, "Gibt es überfällige Aufgaben? Wenn ja, zeig meine Stunden dieser Woche, wenn nein, meine Termine heute.", acc.CATALOG)
+    assert r.model_calls == 2 and [s.name for s in r.steps] == ["tasks_overdue", "calendar_day"] and "tasks_overdue" in user_message(chat, 1)
+
+
+def test_a_goal_without_a_condition_runs_the_whole_plan_at_once():
+    plan = [step("tasks_overdue"), step("time_sum", {"period": "woche"})]
+    loop, chat, _, who = make([decide("finish", plan)])
+    r = loop.run(who, "Überfällige Aufgaben und meine Stunden dieser Woche", acc.CATALOG)
+    assert r.model_calls == 1 and len(r.reads) == 2

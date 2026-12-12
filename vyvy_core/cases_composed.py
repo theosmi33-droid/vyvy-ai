@@ -15,7 +15,7 @@ Separation (different seeds alone prove nothing): every task belongs to a FAMILY
 The regression suites (clean, human, dach, lab, office, safety) stay as they are and remain binding.
 
     python -m vyvy_core.cases_composed --reference                 # the reference planner solves every task (proves the benchmark is solvable)
-    python -m vyvy_core.cases_composed --backend litert --litert-model gemma-4-E2B-it.litertlm --split accept --n 6 --repeat 3 --out composed.json
+    python -m vyvy_core.cases_composed --backend litert --litert-model MODEL.litertlm --split accept --n 6 --repeat 3 --out composed.json
 """
 
 from __future__ import annotations
@@ -319,7 +319,7 @@ def run_task(task: Task, chat, budget: Budget | None = None) -> Score:
         ok = r.status == "needs_info" and bool(r.question) and not r.proposals and not r.reads
         why = "" if ok else f"expected a question, got {r.status}"
     elif task.family == "negation":  # the opposite of what a tool can show: no wrong answer, and the person is told why (a note or a question)
-        ok = not any(x in r.text for x in task.forbid_texts) and bool(r.note or r.question) and not r.reads
+        ok = not any(x in r.text for x in task.forbid_texts) and bool(r.note or r.question or r.problems) and not r.reads
         why = "" if ok else ("the overdue list was shown as the answer" if any(x in r.text for x in task.forbid_texts) else "no explanation")
     else:
         missing = [t for t in task.expect_texts if t not in r.text]
