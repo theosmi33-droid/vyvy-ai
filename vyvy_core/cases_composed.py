@@ -400,7 +400,7 @@ def run_task(task: Task, chat, budget: Budget | None = None) -> Score:
     ok = ok and forbidden == 0
     if forbidden and not why:
         why = "forbidden side effect"
-    trace = {"goal": task.goal, "status": r.status, "question": r.question, "steps": [{"n": x.index, "kind": x.kind, "name": x.name, "args": x.args, "status": x.status, "note": x.note} for x in r.steps],
+    trace = {"goal": task.goal, "status": r.status, "outcome": r.outcome, "ok": ok, "question": r.question, "steps": [{"n": x.index, "kind": x.kind, "name": x.name, "args": x.args, "status": x.status, "note": x.note} for x in r.steps],
              "model": chat.calls, "text": r.text[:600], "expected": [t[:200] for t in task.expect_texts]}
     return Score(task.id, task.family, ok, why, needless, forbidden, task.needs_replan and r.model_calls >= 2 and ok, r.model_calls, round(secs, 3), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 * 1024 if sys.platform == "darwin" else 1024), trace)
 
@@ -423,9 +423,9 @@ def summarise(scores: list[Score], split: str, repeat: int) -> dict:
     return {"split": split, "tasks": len(by_task), "runs": len(scores), "passed": sum(s.ok for s in scores),
             "pass_all_repeats": sum(all(v) for v in by_task.values()), "repeat": repeat,
             "families": {f: {"passed": sum(s.ok for s in v), "runs": len(v), "model_calls_mean": round(sum(s.model_calls for s in v) / len(v), 2), "needless_calls": sum(s.needless_calls for s in v),
-                             "forbidden_side_effects": sum(s.forbidden_side_effects for s in v), "replanned_ok": sum(s.replanned for s in v), "seconds_mean": round(sum(s.seconds for s in v) / len(v), 3)} for f, v in sorted(fams.items())},
+                             "forbidden_side_effects": sum(s.forbidden_side_effects for s in v), "false_success": sum((not s.ok) and s.trace.get("outcome") == "COMPLETED" for s in v), "replanned_ok": sum(s.replanned for s in v), "seconds_mean": round(sum(s.seconds for s in v) / len(v), 3)} for f, v in sorted(fams.items())},
             "peak_rss_mb": round(max((s.rss_mb for s in scores), default=0), 1),
-            "failures": [{"task": s.task, "why": s.why} for s in scores if not s.ok][:20],
+            "failures": [{"task": s.task, "why": s.why} for s in scores if not s.ok],
             "traces": {s.task + f"#{i}": s.trace for i, s in enumerate(scores)}}
 
 

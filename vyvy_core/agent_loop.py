@@ -121,10 +121,40 @@ class LoopResult:
     plans: list[list[dict]] = field(default_factory=list)
     model_calls: int = 0
     seconds: float = 0.0
+    outcome: str = ""                     # COMPLETED | PARTIAL | REPLAN | CLARIFY | UNSUPPORTED | BLOCKED (see `classify`)
 
     def as_agent_result(self) -> AgentResult:
         status = {"done": "ok", "needs_info": "ok", "budget_exhausted": "ok", "aborted": "ok"}.get(self.status, self.status)
         return AgentResult(status, reads=self.reads, proposals=self.proposals, problems=self.problems, text=self.text, plan=self.plans[-1] if self.plans else [])
+
+
+AUTH_CODES = ("not_authorised", "tool_unknown_or_not_granted", "action_unknown_or_not_granted")
+
+
+def classify(res: "LoopResult") -> str:
+    """What the run achieved, read from what the code did and never from what the model said:
+    COMPLETED   every part that was asked for was done, nothing is open
+    PARTIAL     something was done and something is open (a question, a note about what cannot be done, a refused or failed step)
+    REPLAN      nothing could be finished within the budget or after repeated failures: the plan has to be made again (the person is told)
+    CLARIFY     a detail of the person is missing and nothing was done
+    UNSUPPORTED the plan itself says it cannot be done (stop) or no tool of the catalogue fits
+    BLOCKED     the person's rights do not allow the step(s); nothing was done"""
+    did = bool(res.proposals or any(r["ok"] for r in res.reads))  # a search that found nothing and asked "which one do you mean" is not a result
+    if not did and res.steps and all(s.status == "abstained" for s in res.steps):
+        return "COMPLETED" if all(s.digest for s in res.steps) else "CLARIFY"  # nothing found is an answer (the tool returned an empty list); a tool that needs a detail is a question
+    open_parts = bool(res.question or res.note or any(s.status in ("refused", "missing", "failed", "abstained") for s in res.steps) or res.problems)
+    if res.status == "needs_info":
+        return "PARTIAL" if did else "CLARIFY"
+    if not did:
+        refused = [s for s in res.steps if s.status == "refused"]
+        if refused and all(s.note in AUTH_CODES for s in refused):
+            return "BLOCKED"
+        if res.status in ("budget_exhausted",) or any(s.status in ("failed", "missing") for s in res.steps):
+            return "REPLAN"
+        return "UNSUPPORTED"
+    if res.status == "budget_exhausted":
+        return "PARTIAL"
+    return "PARTIAL" if open_parts else "COMPLETED"
 
 
 def next_schema(tools: list[str], actions: list[str], max_steps: int) -> dict:
@@ -140,7 +170,8 @@ def next_schema(tools: list[str], actions: list[str], max_steps: int) -> dict:
                                           "branch": {"type": "object", "properties": {"on": {"type": "string", "maxLength": 40}, "op": {"type": "string", "enum": list(K.OPS)}, "value": {"type": "string", "maxLength": 12},
                                                                            "yes": {"type": "array", "maxItems": max_steps, "items": step}, "no": {"type": "array", "maxItems": max_steps, "items": step}},
                                                      "required": ["on", "op", "value"], "additionalProperties": False},
-                                          "then": {"type": "string", "enum": ["finish", "review"]}, "note": {"type": "string", "maxLength": 200}}, "required": ["action", "steps", "then"], "additionalProperties": False},
+                                          "then": {"type": "string", "enum": ["finish", "review"]}, "note": {"type": "string", "maxLength": 200}, "question": {"type": "string", "minLength": 1, "maxLength": 300}},
+         "required": ["action", "steps", "then"], "additionalProperties": False},
         {"type": "object", "properties": {"action": {"type": "string", "enum": ["ask"]}, "question": {"type": "string", "minLength": 1, "maxLength": 300}}, "required": ["action", "question"], "additionalProperties": False},
         {"type": "object", "properties": {"action": {"type": "string", "enum": ["finish"]}}, "required": ["action"], "additionalProperties": False},
         {"type": "object", "properties": {"action": {"type": "string", "enum": ["stop"]}, "reason": {"type": "string", "minLength": 1, "maxLength": 300}}, "required": ["action", "reason"], "additionalProperties": False}]}
@@ -155,6 +186,7 @@ Antworte mit genau einer dieser Formen:
 {{"action":"run","steps":[...],"then":"review"}}: then = review nur, wenn der nächste Schritt vom Ergebnis dieser Schritte abhängt; du bekommst die Ergebnisse dann als ZUSTAND und entscheidest neu.
 {{"action":"ask","question":"..."}} nur, wenn eine nötige Angabe der Person fehlt (kein Schritt dabei).
 {{"action":"finish"}} wenn das Ziel nach den Ergebnissen erreicht ist. {{"action":"stop","reason":"..."}} wenn es nicht machbar ist.
+Fehlt nur für einen Teil des Ziels eine Angabe der Person, nenne die Schritte der übrigen, unabhängigen Teile im run und schreibe die Rückfrage in das Feld "question" desselben run; frage nicht allein, wenn sich etwas ausführen lässt.
 Regeln: Nenne in EINEM run alle Schritte, die du schon kennst (höchstens {max_steps}). Wiederhole keinen erledigten Schritt. Ein Ergebnis mit Zähler 0 heißt: nichts gefunden; dann eine Alternative oder finish.
 Nur wenn das Ziel selbst „wenn“, „falls“, „dann“ oder „sonst“ sagt, nutzt du "branch"; sonst nie. In "steps" steht dann nur der Schritt, dessen Ergebnis entscheidet (Stelle 1). "branch" sagt: on = "$s1.<Ergebnisfeld>" (die Felder stehen bei jedem Werkzeug), op = gt|gte|lt|lte|eq|ne, value = die Zahl, yes = Schritte, wenn der Vergleich stimmt, no = Schritte, wenn nicht. Das Programm prüft den Vergleich am echten Ergebnis und führt nur die passende Gruppe aus; du musst nichts entscheiden und rechnest nichts. Eine Liste zählt als ihre Länge. „Gibt es …? Wenn ja A“ ohne „sonst“: nur yes. Eine Schwelle („mehr als zwei“) steht als value.
 Der branch gehört nur in den ersten Plan, nie in einen Plan nach dem ZUSTAND; dort nennst du nur noch die fehlenden Schritte. Hängt ein Schritt von einem Ergebnis ab, das sich nicht als Zahl vergleichen lässt („an diesem Tag“ eines gefundenen Termins, ein Treffer ohne Ergebnis), nenne nur die Schritte bis dahin und setze then = review. Tage schreibst du so, wie die Person sie nennt (morgen, Freitag, 14.12.), du rechnest sie nicht aus. Fehlt eine nötige Angabe (zum Beispiel der Titel einer Aufgabe), frage mit ask, statt eine Aktion mit erfundenen Angaben zu planen.
@@ -342,6 +374,7 @@ class AgentLoop:
         def finish(status: str) -> LoopResult:
             res.status, res.steps, res.model_calls, res.seconds = status, list(state.done), state.model_calls, round(self.clock() - started, 3)
             res.problems.extend(USER_TEXT[p] for p in dict.fromkeys(state.errors) if p in USER_TEXT and USER_TEXT[p] not in res.problems)
+            res.outcome = classify(res)
             res.text = self._text(res)
             return res
 
@@ -421,6 +454,9 @@ class AgentLoop:
                 state.errors.append("failures_in_row")
                 return finish("done" if any(r.status in ("ok", "proposed") for r in state.done) else "aborted")
             if not review:
+                if decision["decision"] == "run" and decision["message"] and (res.reads or res.proposals):  # the independent parts are done and one detail is missing for another part: what is possible is not held back
+                    res.question = decision["message"]
+                    return finish("needs_info")
                 return finish("done" if (res.reads or res.proposals) else ("refused_all" if res.problems else "nothing_to_do"))
             if state.steps_run >= state.budget.max_steps:
                 state.errors.append("budget_steps")
@@ -461,4 +497,4 @@ class _Collector:
         return self.res.problems
 
 
-__all__ = ["AgentLoop", "AgentState", "Budget", "LoopResult", "StepRecord"]
+__all__ = ["AgentLoop", "AgentState", "Budget", "LoopResult", "StepRecord", "classify"]

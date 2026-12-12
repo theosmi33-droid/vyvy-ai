@@ -162,7 +162,7 @@ def test_the_plan_schema_names_only_tools_and_actions_the_person_may_use():
 def test_a_field_that_does_not_belong_to_a_shape_cannot_be_written():
     shapes = {s["properties"]["action"]["enum"][0]: s for s in next_schema(["calendar_day"], [], 5)["anyOf"]}
     assert set(shapes) == {"run", "ask", "finish", "stop"} and all(s["additionalProperties"] is False for s in shapes.values())
-    assert "steps" not in shapes["ask"]["properties"] and "question" not in shapes["run"]["properties"] and set(shapes["finish"]["properties"]) == {"action"}
+    assert "steps" not in shapes["ask"]["properties"] and "question" in shapes["run"]["properties"] and "question" not in shapes["run"]["required"] and set(shapes["finish"]["properties"]) == {"action"}
     assert shapes["run"]["properties"]["steps"]["minItems"] == 1 and shapes["ask"]["properties"]["question"]["minLength"] == 1
 
 
