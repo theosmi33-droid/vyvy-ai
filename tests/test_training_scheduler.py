@@ -73,3 +73,27 @@ def test_an_external_mix_must_lie_in_research_data():
     assert S.valid(e) == []
     for bad in ("../x.jsonl", "research/data/x.json", "/etc/passwd", "research/data/../x.jsonl"):
         assert S.valid({**e, "inputs": {"mode": "push", "external": bad}}) == ["input not allowed: external"], bad
+
+
+def _dispatched(slug="vyvy-x", at="2026-12-12T00:21:00Z", n=1):
+    e = {**entry("A"), "status": "dispatched", "inputs": {"mode": "push", "slug": slug}, "history": [{"at": at, "status": "dispatched"} for _ in range(n)]}
+    return {"entries": [e]}
+
+
+def _run(title, status="completed", conclusion="failure", at="2026-12-12T00:22:00Z"):
+    return {"displayTitle": title, "status": status, "conclusion": conclusion, "createdAt": at}
+
+
+def test_a_start_that_failed_at_a_gate_makes_the_entry_due_again_but_a_success_or_a_running_start_does_not():
+    plan = _dispatched()
+    assert S.reconcile(plan, [_run("Router training push vyvy-x")]) and plan["entries"][0]["status"] == "open"
+    for runs in ([_run("Router training push vyvy-x", conclusion="success")], [_run("Router training push vyvy-x", status="in_progress", conclusion="")], [],
+                 [_run("Router training push other", conclusion="failure")], [_run("Router training push vyvy-x", at="2026-12-11T23:00:00Z")]):
+        plan = _dispatched()
+        assert S.reconcile(plan, runs) == [] and plan["entries"][0]["status"] == "dispatched", runs
+
+
+def test_the_third_failed_start_ends_the_entry_as_failed():
+    plan = _dispatched(n=3)
+    S.reconcile(plan, [_run("Router training push vyvy-x")])
+    assert plan["entries"][0]["status"] == "failed"

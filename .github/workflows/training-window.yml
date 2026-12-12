@@ -1,19 +1,26 @@
-name: Training window – start the planned Kaggle training once the weekly quota has been renewed
+name: Training window – start the planned Kaggle training once the weekly quota has been renewed (best-effort triggers, catch-up, idempotent)
 
-# The weekly GPU quota of Kaggle is renewed on Saturday 00:00 UTC. At 00:20 UTC (and on demand) the next DUE entry of research/training_plan.json is started: due = status open, time reached, predecessors done
-# (tools/training_scheduler.py). Exactly one entry per start; the entry is marked `dispatched` and the plan is pushed BEFORE the target workflow is started, so that a second start cannot start it again; the
-# target workflow (router-train.yml) checks the quota on its own and stops when it is not enough. Only workflows and inputs of a short allow list are accepted. This workflow starts nothing else, does not
-# chain itself, holds no Kaggle secret, and does not touch research/control.json (the switch of the owner for the permanent research lane).
+# The weekly GPU quota of Kaggle is renewed on Saturday 00:00 UTC. The next DUE entry of research/training_plan.json is started (tools/training_scheduler.py): due = status open, time reached, predecessors done.
+# GitHub cron is a BEST-EFFORT trigger (measured: scheduled runs of this repository came late or not at all), so a window is not tied to one cron minute. Triggers: the three window minutes, a catch-up every 20 minutes on
+# Saturday from 00:00 to 12:59 UTC, the completion of other scheduled workflows (workflow_run), and by hand. Every trigger does the same two idempotent things:
+#   1 reconcile  an entry marked `dispatched` whose start failed at a gate of router-train.yml (quota, busy slots, bad input) goes back to `open` (at most 3 starts, then `failed`)
+#   2 start      the next due entry (one per trigger); the entry is marked `dispatched` and the plan is pushed BEFORE the target workflow starts, so that a second trigger cannot start it again
+# The runs are serialised (concurrency group); the target workflow checks the quota on its own and stops when it is not enough. Only workflows and inputs of a short allow list are accepted. This workflow starts
+# nothing else, holds no Kaggle secret, and does not touch research/control.json (the switch of the owner for the permanent research lane).
 on:
   schedule:
     - cron: "20 0 * * 6"
-    - cron: "50 0 * * 6"   # second Kaggle slot (TR-003)
-    - cron: "20 4 * * 6"   # third entry once a slot is free (TR-004)
+    - cron: "50 0 * * 6"
+    - cron: "20 4 * * 6"
+    - cron: "*/20 0-12 * * 6"
+  workflow_run:
+    workflows: [Heartbeat, Upstream history, Collect, Research controller, Loop watch]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
   contents: write  # the plan with the mark `dispatched`
-  actions: write   # start the target workflow
+  actions: write   # start the target workflow, read its runs
 
 concurrency:
   group: training-window
@@ -32,6 +39,19 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - name: Reconcile entries whose start failed
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh run list --workflow router-train.yml --limit 40 --json displayTitle,status,conclusion,createdAt > runs.json
+          python tools/training_scheduler.py reconcile runs.json | tee -a "$GITHUB_STEP_SUMMARY"
+          if ! git diff --quiet research/training_plan.json; then
+            git add research/training_plan.json
+            git commit -q -m "Trainingsplan: Einträge nach gescheitertem Start wieder offen oder beendet (training-window, Lauf $GITHUB_RUN_ID)"
+            git pull -q --rebase origin main
+            git push -q origin HEAD:main
+          fi
       - name: Next due entry, mark, push, start
         run: |
           set -euo pipefail
@@ -46,7 +66,7 @@ jobs:
               print('-f')
               print(f'{k}={v}')
           " > args.txt
-          python tools/training_scheduler.py mark "$ID" dispatched --note "training-window run $GITHUB_RUN_ID"
+          python tools/training_scheduler.py mark "$ID" dispatched --note "training-window run $GITHUB_RUN_ID, trigger $GITHUB_EVENT_NAME"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add research/training_plan.json

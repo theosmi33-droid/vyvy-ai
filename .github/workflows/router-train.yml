@@ -4,6 +4,7 @@ name: Router training – fine-tune the small router on synthetic data (Kaggle T
 # clones this public repository at the commit of this run, generates the data from fixed seeds (no acceptance request, no customer data) and fine-tunes LFM2.5-350M at a pinned revision. Mode `collect`: the
 # finished kernel's output is downloaded, converted to GGUF with the pinned llama.cpp converter and quantised (Q4_K_M); the artifact `router-gguf` feeds router-cascade.yml. No credential and no weight is
 # written into the kernel. Nothing here is the product.
+run-name: ${{ format('Router training {0} {1}', inputs.mode, inputs.slug) }}
 on:
   workflow_dispatch:
     inputs:

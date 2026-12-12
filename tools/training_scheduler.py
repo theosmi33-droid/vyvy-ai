@@ -6,6 +6,7 @@ An entry is DUE when its status is `open`, its `not_before` time has passed and 
 Only workflows and inputs of a short allow list are accepted: the plan is data, never a command.
 
     python tools/training_scheduler.py next [--plan research/training_plan.json] [--now 2026-12-12T00:20:00Z]    prints the due entry as JSON, or {}
+    python tools/training_scheduler.py reconcile RUNS.json     entries whose start failed at a gate of the workflow go back to open (at most 3 starts)
     python tools/training_scheduler.py mark ID STATUS [--note TEXT]                                               sets the status (dispatched, done, failed, open, blocked)
 """
 
@@ -68,12 +69,44 @@ def mark(plan: dict, entry_id: str, new: str, note: str = "", now: dt.datetime |
     raise KeyError(entry_id)
 
 
+MAX_ATTEMPTS = 3
+
+
+def reconcile(plan: dict, runs: list[dict], now: dt.datetime | None = None) -> list[str]:
+    """Recover entries whose START failed: an entry is marked `dispatched` BEFORE its workflow starts (so that no second start can happen); when that workflow then stops at one of its own gates (quota, busy slots,
+    a broken input) the entry would stay `dispatched` for ever. `runs` are the runs of the target workflow: {"displayTitle", "status", "conclusion", "createdAt"}; a run belongs to an entry when its title names the slug of the
+    entry and it began after the entry was dispatched. An entry goes back to `open` when at least one such run exists, every one of them is completed without success, and fewer than MAX_ATTEMPTS starts were made.
+    A run that is still going, or one that succeeded (the kernel is on Kaggle then, the collector follows it), keeps the entry as it is. Returns the notes of the changes."""
+    notes: list[str] = []
+    for e in plan["entries"]:
+        if e.get("status") != "dispatched":
+            continue
+        starts = [h for h in e.get("history", []) if h.get("status") == "dispatched"]
+        if not starts:
+            continue
+        slug = (e.get("inputs") or {}).get("slug", "")
+        since = starts[-1]["at"]
+        mine = [r for r in runs if slug and slug in str(r.get("displayTitle", "")) and str(r.get("createdAt", "")) >= since]
+        if not mine or any(r.get("status") != "completed" for r in mine) or any(r.get("conclusion") == "success" for r in mine):
+            continue
+        if len(starts) >= MAX_ATTEMPTS:
+            mark(plan, e["id"], "failed", note=f"{len(starts)} Starts ohne Erfolg", now=now)
+            notes.append(f"{e['id']}: failed nach {len(starts)} Starts")
+        else:
+            mark(plan, e["id"], "open", note=f"Start {len(starts)} scheiterte an einem Tor des Arbeitsablaufs: erneut fällig", now=now)
+            notes.append(f"{e['id']}: wieder offen nach Start {len(starts)}")
+    return notes
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     n = sub.add_parser("next")
     n.add_argument("--plan", type=Path, default=PLAN)
     n.add_argument("--now")
+    rc = sub.add_parser("reconcile")
+    rc.add_argument("runs", type=Path, help="JSON list of runs of the target workflow (gh run list --json displayTitle,status,conclusion,createdAt)")
+    rc.add_argument("--plan", type=Path, default=PLAN)
     m = sub.add_parser("mark")
     m.add_argument("id")
     m.add_argument("status")
@@ -84,6 +117,12 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "next":
         e = due(plan, parse(a.now) if a.now else dt.datetime.now(dt.timezone.utc))
         print(json.dumps({k: e[k] for k in ("id", "workflow", "inputs")} if e else {}, ensure_ascii=False))
+        return 0
+    if a.cmd == "reconcile":
+        notes = reconcile(plan, json.loads(a.runs.read_text(encoding="utf-8")))
+        if notes:
+            a.plan.write_text(json.dumps(plan, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(json.dumps({"changed": notes}, ensure_ascii=False))
         return 0
     a.plan.write_text(json.dumps(mark(plan, a.id, a.status, a.note), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return 0
