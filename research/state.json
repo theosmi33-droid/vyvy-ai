@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 322,
+ "rev": 323,
  "mode": "stopped",
  "champion": {
   "label": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
@@ -1108,14 +1108,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 362.1047407,
+  "used": 424.8476166666667,
   "refresh": "2026-12-19T00:00:00",
-  "checked_at": "2026-12-12T11:52:00Z",
+  "checked_at": "2026-12-12T13:14:48Z",
   "loop_open": false,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-12T11:52:00Z",
- "last_heartbeat_commit": "2026-12-12T11:52:00Z",
+ "last_heartbeat": "2026-12-12T13:14:48Z",
+ "last_heartbeat_commit": "2026-12-12T13:14:48Z",
  "last_benchmark": {
   "task": "T-206-lora-reference-0.5b",
   "run": "47765674328",
@@ -1129,7 +1129,7 @@
  "checksums": {
   "queue_sha256": "daf33ffb345f49477a5ec33d5e25aac0cf892b67ff2005386ba288bbc006948c",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "873e3b10d0307008952f4c59c1c6985e588c177c"
+  "code_commit": "b56c45c04c1079d32e5efe96c537aaf12a4d95aa"
  },
  "next_task": null,
  "resume": {
@@ -1498,7 +1498,7 @@
     "state": "READ",
     "refresh": "2026-12-19T00:00:00",
     "gpu": {
-     "used_min": 362.1,
+     "used_min": 424.8,
      "total_min": 1800.0
     },
     "tpu": {
@@ -1511,6 +1511,10 @@
     "kernels": [
      {
       "ref": "theosmi/vyvy-router-qwen06-v2",
+      "state": "COMPLETE"
+     },
+     {
+      "ref": "theosmi/vyvy-router-granite350-fp32-v2",
       "state": "COMPLETE"
      },
      {
@@ -1536,10 +1540,6 @@
      {
       "ref": "theosmi/vyvy-train-qwen2-5-7b-instruct",
       "state": "CANCELLED"
-     },
-     {
-      "ref": "theosmi/vyvy-router-granite350-fp32-v2",
-      "state": "RUNNING"
      },
      {
       "ref": "theosmi/vyvy-router-qwen06-v1",
@@ -1579,31 +1579,28 @@
      }
     ]
    },
-   "running": [
-    "theosmi/vyvy-router-granite350-fp32-v2"
-   ],
+   "running": [],
    "queued": [],
-   "slots_taken": 1,
+   "slots_taken": 0,
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-12T11:52:00Z"
+   "checked_at": "2026-12-12T13:14:48Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
-    "Upstream": 1,
     "Research": 1,
-    "Heartbeat": 1,
-    "Collect": 1
+    "Composition": 1,
+    "Heartbeat": 1
    },
-   "active_total": 4,
-   "checked_at": "2026-12-12T11:52:00Z"
+   "active_total": 3,
+   "checked_at": "2026-12-12T13:14:48Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-12T11:52:00Z"
+   "checked_at": "2026-12-12T13:14:48Z"
   }
  },
  "active_tpu": null,
