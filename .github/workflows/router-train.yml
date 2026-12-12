@@ -137,4 +137,5 @@ jobs:
         run: |
           set -euo pipefail
           gh workflow run router-cascade.yml --ref main -f router_artifact_run="$GITHUB_RUN_ID" -f router_file=router-q4km.gguf -f router_prompt=tuned -f suites=clean,human,dach,lab
+          gh workflow run router-cascade.yml --ref main -f router_artifact_run="$GITHUB_RUN_ID" -f router_file=router-q4km.gguf -f router_prompt=tuned -f suites=office,office_holdout,safety,safety_holdout,typo,dach_v
           echo "Qualification started for the router of run $GITHUB_RUN_ID (router-cascade.yml)" | tee -a "$GITHUB_STEP_SUMMARY"

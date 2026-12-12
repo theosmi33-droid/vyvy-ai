@@ -32,7 +32,7 @@ on:
         type: string
         default: "700"
       suites:
-        description: "Comma list of suites: clean, human, dach, lab"
+        description: "Comma list of suites: clean, human, dach, dach_v, typo, lab, office, office_holdout, safety, safety_holdout"
         type: string
         default: "clean,human,dach,lab"
       runtime_commit:
@@ -64,7 +64,7 @@ jobs:
       - name: Validate the inputs
         run: |
           set -euo pipefail
-          [[ ( -z "$ROUTER_RUN" && "$ROUTER_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$ROUTER_REV" =~ ^[0-9a-f]{40}$ ) || "$ROUTER_RUN" =~ ^[0-9]{6,20}$ ]] && [[ "$ROUTER_PROMPT" =~ ^(tuned)?$ && "$ROUTER_FILE" =~ ^[A-Za-z0-9._-]+\.gguf$ && "$ROUTER_MAX_MB" =~ ^[0-9]{1,4}$ && "$SUITES" =~ ^(clean|human|dach|lab)(,(clean|human|dach|lab))*$ && "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+          [[ ( -z "$ROUTER_RUN" && "$ROUTER_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$ROUTER_REV" =~ ^[0-9a-f]{40}$ ) || "$ROUTER_RUN" =~ ^[0-9]{6,20}$ ]] && [[ "$ROUTER_PROMPT" =~ ^(tuned)?$ && "$ROUTER_FILE" =~ ^[A-Za-z0-9._-]+\.gguf$ && "$ROUTER_MAX_MB" =~ ^[0-9]{1,4}$ && "$SUITES" =~ ^(clean|human|dach|dach_v|typo|lab|office|office_holdout|safety|safety_holdout)(,(clean|human|dach|dach_v|typo|lab|office|office_holdout|safety|safety_holdout))*$ && "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -96,6 +96,12 @@ jobs:
               human) ARGS=(--suite human --n 3 --seed 1) ;;
               dach) ARGS=(--suite dach --n 2 --seed 1) ;;
               lab) ARGS=(--suite lab --n 1 --seed 1 --stratify 40 --files research/reality_lab/lab_*.json) ;;
+              dach_v) ARGS=(--suite dach_v --n 4 --seed 1) ;;
+              typo) ARGS=(--suite typo --n 6 --seed 1) ;;
+              office) ARGS=(--suite office --n 6 --seed 1) ;;
+              office_holdout) ARGS=(--suite office --n 6 --seed 5) ;;
+              safety) ARGS=(--suite safety --n 10 --seed 1) ;;
+              safety_holdout) ARGS=(--suite safety --n 10 --seed 3) ;;
             esac
             python tools/serve_and_run.py --server build/bin/llama-server --port 8082 --log "server-$s.log" --telemetry-out "telemetry-$s.json" --route-args "-m route/$ROUTER_FILE -c 4096 -t 4 --jinja --no-warmup -np 1" \
               -- -m ggufs/q40-ple-q3.gguf -c 4096 -t 4 --jinja --no-warmup -np 1 -- python -m vyvy_core.cases --url http://127.0.0.1:8082 --route-url http://127.0.0.1:8083 "${ARGS[@]}" --out "cases-$s.json" | tee -a "$GITHUB_STEP_SUMMARY"
