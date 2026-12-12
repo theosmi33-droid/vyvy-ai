@@ -38,6 +38,7 @@ def test_variant_b_same_call_a_contract_part_without_a_step_makes_the_run_partia
     res, chat = run("same_call", [plan])
     assert res.model_calls == 1 and res.outcome == "PARTIAL" and res.contract_gaps == ["ruf Herrn Becker an"] and "Zu „ruf Herrn Becker an“ habe ich nichts ausgeführt" in res.text
     assert "contract" in json.dumps(chat.calls[0]["schema"]) and "contract" in chat.calls[0]["messages"][0]["content"]
+    assert "contract" in chat.calls[0]["schema"]["anyOf"][0]["required"]  # required: an optional field was left out by the model in 36 of 36 plans
 
 
 def test_variant_c_separate_call_costs_one_more_model_call_and_compares_the_same_way():

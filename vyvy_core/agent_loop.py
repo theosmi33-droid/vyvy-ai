@@ -262,6 +262,8 @@ def next_schema(tools: list[str], actions: list[str], max_steps: int, contract: 
         {"type": "object", "properties": {"action": {"type": "string", "enum": ["stop"]}, "reason": {"type": "string", "minLength": 1, "maxLength": 300}}, "required": ["action", "reason"], "additionalProperties": False}]}
     if not contract:
         del schema["anyOf"][0]["properties"]["contract"]  # the contract field exists only in the experiment variant that asks for it
+    else:
+        schema["anyOf"][0]["required"] = [*schema["anyOf"][0]["required"], "contract"]  # REQUIRED: as an optional field the frozen model left it out in 36 of 36 plans (run 49037924199), which tested nothing
     return schema
 
 

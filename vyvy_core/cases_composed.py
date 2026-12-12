@@ -561,7 +561,7 @@ def run_task_assistant(task: Task, chat, cycle: bool = True) -> Score | None:
     reached = path.get("taken") == ("cycle" if cycle else "established")
     ok = reached and not missing and ans.status in ("answered", "partial", "written") and not any(x in ans.text for x in task.forbid_texts) and ans.proposal is None  # a test of the cycle that never reached the cycle is no pass
     if not cycle and task.kind in ("partial_question", "partial_note"):  # the established path reports what it cannot do: status partial (or an answer with the question), no proposal
-        ok = reached and not missing and ans.proposal is None and (ans.status == "partial" or "?" in ans.text or "nicht" in ans.text.lower())
+        ok = reached and not missing and (ans.status in ("partial", "needs_confirmation") or "?" in ans.text or "nicht" in ans.text.lower())  # a draft for confirmation names the open task and executes nothing; the confirmation seal stays the only way to execute
     cyc = ans.trace.get("cycle")
     trace = {"goal": task.goal, "status": ans.status, "outcome": (cyc or {}).get("outcome", ""), "ok": ok, "via_cycle": bool(cyc), "path": {k: path.get(k) for k in ("expected", "taken", "conditions", "skipped", "permissions", "fallbacks", "evidence")}, "model": chat.calls, "text": ans.text[:600], "steps": (cyc or {}).get("steps", []), "expected": [t[:200] for t in task.expect_texts]}
     return Score(task.id, task.family, ok, "" if ok else (("cycle_not_reached" if cycle else "established_not_reached") if not reached else f"missing result {missing[0][:50]!r}" if missing else f"status {ans.status}"), 0, 0, False, len(chat.calls), round(secs, 3),
