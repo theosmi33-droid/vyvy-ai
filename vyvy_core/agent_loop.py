@@ -302,6 +302,11 @@ class _Condition:
     def search(self, goal: str) -> bool:
         return any(rx.search(goal or "") for rx in _CONDITIONS)
 
+    def clause(self, goal: str) -> str:
+        """The words of the request from the first cue of a condition on (for a note to the person), at most 90 characters."""
+        starts = [m.start() for rx in _CONDITIONS for m in [rx.search(goal or "")] if m]
+        return (goal or "")[min(starts):][:90].strip() if starts else ""
+
 
 CONDITION = _Condition()  # a goal with a condition is executed step by step: the next step depends on a result
 USER_TEXT = {"opposite_request": "Ich kann nur die überfälligen Aufgaben zeigen, nicht die übrigen.", "ungrounded_date": "Für welchen Tag? Den Tag konnte ich aus der Anfrage nicht eindeutig lesen.", "failures_in_row": "Mehrere Schritte nacheinander sind fehlgeschlagen; ich habe aufgehört.",

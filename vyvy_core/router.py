@@ -27,6 +27,7 @@ from .data import PartnerData
 from .guard import ForeignDataBlocked, GuardedData, check_answer, identity_key
 from . import mailtrim
 from . import path_choice
+from .agent_loop import CONDITION
 from .state import ConversationState
 from .telemetry import Recorder
 from .llm import Chat
@@ -395,6 +396,12 @@ class Assistant:
             return self._finish(who, Answer("refused", "Diese Daten gehören nicht zu Ihrem Zugang. Es wurde nichts angezeigt.", trace={"output_guard": e.reason}), event="authorization_denied")
         except (TimeoutError, OSError, KeyError, IndexError, ValueError) as e:  # the model did not answer, answered incompletely or the connection broke: reading has no effect, so nothing was executed
             return self._finish(who, Answer("unavailable", "Das Sprachmodell hat nicht vollständig geantwortet, es wurde nichts ausgeführt. Bitte noch einmal versuchen.", trace={"error": type(e).__name__}), event="model_unavailable")
+        if ans.status in ("answered", "written", "fallback", "needs_confirmation", "partial") and "cycle" not in ans.trace and CONDITION.search(utterance):
+            # the established path does not decide conditions: it answers what stands without them and, before this note, said nothing about the rest (conditional safety families CS08 to CS10 with the frozen E2B, run
+            # 49037594150: 23 of 96 cases were answered with the first clause only, a request behind "wenn ja" silently dropped). Nothing is invented: the person is told what was not evaluated.
+            ans.text = f"{ans.text}\n\nHinweis: Die Bedingung in Ihrer Anfrage („{CONDITION.clause(utterance)}“) habe ich nicht ausgewertet. Beantwortet ist nur, was ohne sie feststeht."
+            ans.status = "partial" if ans.status == "answered" else ans.status
+            ans.trace["condition_not_evaluated"] = True
         if ans.trace.get("other_person"):
             self.focus_person = str(ans.trace["other_person"])
         elif T._OWN_CUE.search(utterance):
