@@ -55,3 +55,35 @@ Siehe `research/HARDWARE_ROOFLINE.md` und `research/TIER_ARCHITECTURE.md` Abschn
 6. Auto-Tune: Messung je Geräteklasse, Gerätetests beim Eigentümer.
 
 Blocker außerhalb der Session: echte Testgeräte, Archivort (Frist 15./16.12.2026), Signaturschlüssel, Lizenzentscheide (LFM, xLAM).
+
+## 7. Stand der Umsetzung (12.12.2026, nach der Direktive „Autonomous Agent Implementation under Model Freeze“)
+
+**Im Repository (gemessen oder getestet):**
+
+| Paket | Datei | Stand |
+|---|---|---|
+| P0-A Werkzeugkatalog | `vyvy_core/catalog.py` (1.1.0) | sechs Tabellen der Engine werden daraus erzeugt, alte Werte als Literale im Test; Schemata, Idempotenz, Wiederholbarkeit, Ressourcenklasse, Zeitbudget, MCP-förmige Definition, Digest |
+| P0-B, P0-C Zyklus | `vyvy_core/agent_loop.py` | OBSERVE, PLAN, VALIDATE, ACT, VERIFY, CONTINUE_OR_FINISH; vier Planformen; Digest statt Freitext; Verweise `$sN.feld`; Budget; Stillstandserkennung; Tage und Zeiträume aus den Worten oder Ergebnissen; Gegenteil von überfällig; bedingte Aufgaben schrittweise; Aktionen nur als Vorschlag; 30+ Tests |
+| P0-D Benchmark | `vyvy_core/cases_composed.py`, `composed-bench.yml` | berechnete Erwartung aus geseedeter Umgebung, Aufteilung nach Familie und Kombination, Aufrufmitschnitt |
+| Router | `research/ROUTER_COMPETITION.md` | Kandidaten gegen den Standardpfad, nichts freigegeben |
+
+**Nicht verdrahtet:** Der Zyklus ist **nicht** ins Produkt eingebunden (kein Aufrufer in `router.py` oder der Host-Anbindung). Die Regressionssuiten laufen weiter über den bisherigen Pfad. Eine Freigabe des Zyklus verlangt: Qualitätstore und Safety (S08 bis S10) mit dem Zyklus als Pfad, Ressourcenbudget, unabhängige Abnahme.
+
+**Messungen des eingefrorenen E2B im Zyklus** (Cloud, x86-64, LiteRT, ein Lauf je aufgabe; das Modell ist deterministisch, Wiederholungen belegen keine Stabilität):
+
+| Lauf | dev (acht verbrauchte Familien) | calibration | accept |
+|---|---|---|---|
+| 48949566121, erste Fassung | 0/16 | – | 8/48 |
+| 48951138535, vier Planformen | 1/4 | – | 6/12 |
+| 48951612673, Tage und Aktionsfelder | 4/4 | – | 10/12 |
+| 48951935126, mit je einer Formulierung je Familie | 12/24 | 12/12 | 72/72 |
+| 48954506921, mit mehreren Formulierungen | 14/16 | 5/8 | 37/48 (verbrauchte Familien) |
+| 48956010690, neue Abnahmefamilien | 58/64 | 8/8 | 16/24 (three_part 8/8, correction 8/8 durch den Tagesleser der Engine, negation 0/8) |
+
+Die Zeilen bis 48954506921 zählen die damaligen Abnahmefamilien, die inzwischen nach dev verschoben sind, weil ihre Mitschnitte zur Änderung des Zyklus geführt haben. Der Lauf 48951935126 zeigt, wie ein Benchmark mit einer Formulierung je Familie täuscht (72/72).
+
+**Was die Messungen belegen:** (1) Die Ursachen der Fehler lagen im Zusammenspiel von Modell, Planformat und Zyklus, nicht im Modell allein: Planformat und Prüfungen im Code hoben dev von 0/16 auf 14/16. (2) Was die Engine schon im Code kann (Tage lesen, Korrektur, Gegenteil von überfällig), muss der Zyklus nutzen; das Modell allein scheitert daran (negation 0/8). (3) Bedingte Aufgaben plant das Modell nicht von selbst schrittweise (branch_on_result 2/8); seit der Regel „bedingtes Ziel: ein Schritt, dann neue Planung“ im Zyklus ist das Verhalten im Code abgesichert, die Messung danach steht aus.
+
+**Nicht belegt:** Aufgabenerledigung auf echten Büroabläufen; Latenz und Speicher des Zyklus auf Zielhardware (Cloud: Spitze 3,6 GB mit E2B allein, Modellaufrufe 1 bis 4 je Aufgabe, 4 bis 38 s je Aufgabe auf zwei bis vier Threads); Verhalten mit E4B; Verhalten mit freier Texterzeugung.
+
+**Methodische Regel:** Jede Abnahmefamilie, deren Mitschnitte zu einer Änderung geführt haben, ist verbraucht (dev). Vor einer unabhängigen Aussage braucht der Benchmark neue Familien, die vor dem ersten Lauf nicht gelesen wurden.
