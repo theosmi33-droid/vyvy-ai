@@ -1750,5 +1750,27 @@
   "model_hash": "-",
   "workflow": "tools/pipeline_metrics.py",
   "hardware": "GitHub-Actions"
+ },
+ {
+  "id": "E-091",
+  "hypothesis": "Die Suiten des Standardpfads in Teilmengen auf mehreren Runnern liefern dasselbe Ergebnis wie ein Lauf auf einem Runner, in einem Bruchteil der Zeit",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-090"
+  ],
+  "commit": "fee59df",
+  "run_id": "48905972129",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "quality": "Fast Gate (human, office, lab; je drei Teilmengen, neun Runner, x86): human 57/57, office 36/36, lab 160/160, 0 kritisch; Teilmengen 0, 1, 2 je Suite vollständig, keine doppelten Fälle. Zeit von der Auslösung bis zur zusammengeführten Aussage: 16 min 24 s (00:28:16 bis 00:44:40 UTC) gegenüber 35 bis 100 min eines Laufs mit einem Runner (One engine p50 35 min, p95 102 min; A/B-Läufe p50 69 min)",
+  "decision": "Übernommen als Fast Gate der Entwicklung (QUALIFIED für die Entwicklungsprüfung, nicht als Abnahme)",
+  "reason": "Die Zahlen sind die der unaufgeteilten Qualifizierung (E-076); Teilung ändert nur den Ort. Die verbindliche Abnahme bleibt unverändert. Grenze: ein Lauf lädt das Modell (2,4 GB) je Runner, die Wartezeit ist 0 s, solange höchstens 20 Aufträge gleichzeitig laufen; die Zeit wird von der langsamsten Teilmenge bestimmt (lab). Candidate Gate (alle zehn Suiten, je zwei Teilmengen, 20 Aufträge) läuft",
+  "model_hash": "gemma-4-E2B-it q40-ple-q3",
+  "runtime_version": "litert-lm 0.20.1",
+  "workflow": "gate-sharded.yml",
+  "hardware": "GitHub-Actions-VMs, 9 Runner"
  }
 ]
