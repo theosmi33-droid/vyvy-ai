@@ -4,7 +4,6 @@ is a visible change of behaviour and has to change this test on purpose."""
 import json
 import re
 
-import pytest
 
 from vyvy_core import catalog as C
 from vyvy_core import route_schema as RS

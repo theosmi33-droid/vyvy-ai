@@ -51,7 +51,7 @@ class Tool:
 
 TOOLS: tuple[Tool, ...] = (
     Tool("calendar_find", "Termin nach Stichwort oder Person suchen, wenn kein Tag genannt ist.", args=("query",), required=("query",), right="calendar.read",
-         result="jeder genannte Termin steht in den Kalenderdaten der Person", digest=(("events", "id_list"),)),
+         result="jeder genannte Termin steht in den Kalenderdaten der Person", digest=(("date", "date"), ("events", "id_list"))),
     Tool("tasks_find", "Stand einer bestimmten Aufgabe erfragen.", args=("query",), required=("query",), right="tasks.read",
          result="jede genannte Aufgabe steht in den Aufgaben der Person", digest=(("tasks", "id_list"),)),
     Tool("calendar_day", "Termine eines Tages auflisten.", args=("date",), right="calendar.read",

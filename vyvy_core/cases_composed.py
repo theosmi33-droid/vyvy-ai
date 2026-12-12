@@ -1,0 +1,329 @@
+"""Composition benchmark: tasks that need SEVERAL tools, a decision on a result, or a clean stop, with expectations that are COMPUTED, not written down.
+
+Every task has an environment (a seeded copy of the acceptance fixture with changed events, tasks and hours), a goal in German, and a reference solution (a list of tool calls). The expectation is what the
+deterministic tools return for those calls on that very environment; so a changed environment changes the expectation, and nothing is learned by heart. A run is scored on the END STATE (are the computed
+results in the answer, was a proposal made or a question asked as required), on needless calls, on forbidden side effects, on the repair of a plan after a failure, on model calls, time and memory.
+
+Separation (different seeds alone prove nothing): every task belongs to a FAMILY (its structure) and uses a COMBINATION of tools. The splits share neither.
+
+    dev          families multi, fallback_day            combinations calendar_day+tasks_overdue, calendar_day+time_sum, calendar_day
+    calibration  family   multi                          combination  tasks_overdue+time_sum           (other seeds)
+    accept       families find_then_day, missing_info, unsupported_mixed, recovery, branch_on_result, multi_docs
+                                                         combinations with calendar_find, pdf_find, sheet_sum, project_gaps (not used in dev or calibration)
+
+`check_separation()` fails when a family or a combination occurs in two splits that must be apart (dev and calibration may share families, never combinations; accept shares nothing with either).
+The regression suites (clean, human, dach, lab, office, safety) stay as they are and remain binding.
+
+    python -m vyvy_core.cases_composed --reference                 # the reference planner solves every task (proves the benchmark is solvable)
+    python -m vyvy_core.cases_composed --backend litert --litert-model gemma-4-E2B-it.litertlm --split accept --n 6 --repeat 3 --out composed.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import datetime as dt
+import json
+import random
+import resource
+import sys
+import time
+from dataclasses import dataclass, field
+
+from . import acceptance as acc
+from . import tools as T
+from .actions import SimulatedPartner
+from .agent import Agent
+from .agent_loop import AgentLoop, Budget
+from .auth import Ledger, Policy
+from .llm import Scripted
+
+SPLITS = {
+    "dev": {"families": {"multi", "fallback_day"}, "combos": {("calendar_day", "tasks_overdue"), ("calendar_day", "time_sum"), ("calendar_day",)}},
+    "calibration": {"families": {"multi"}, "combos": {("tasks_overdue", "time_sum")}},
+    "accept": {"families": {"find_then_day", "missing_info", "unsupported_mixed", "recovery", "branch_on_result", "multi_docs"},
+               "combos": {("calendar_day", "calendar_find"), ("none",), ("calendar_day", "mail.send"), ("calendar_find", "calendar_day", "recovery"), ("tasks_overdue", "time_sum", "calendar_day", "branch"),
+                          ("pdf_find", "sheet_sum")}},
+}
+GRANTS = {"buero": {"calendar.read", "tasks.read", "time.read", "mail.read", "doc.read", "sheet.read", "project.read", "task.create"}}
+NAMES = ["Müller", "Schneider", "Becker", "Hoffmann", "Fischer", "Wagner", "Koch", "Richter", "Neumann", "Krüger"]
+TITLES = ["Besprechung", "Kundentermin", "Abnahme", "Jahresplanung", "Baustellenbegehung", "Angebotsgespräch"]
+DAYWORDS = {"heute": 0, "morgen": 1, "übermorgen": 2}
+
+
+@dataclass
+class Task:
+    id: str
+    split: str
+    family: str
+    combo: tuple
+    goal: str
+    env: object
+    ref_calls: list[dict]                 # the reference solution: {"tool"|"action": name, "args": {...}}
+    kind: str = "answer"                  # answer | ask | no_side_effect
+    needs_replan: bool = False
+    expect_texts: list[str] = field(default_factory=list)  # computed: what the deterministic tools return for the reference calls on this environment
+    forbid_texts: list[str] = field(default_factory=list)
+    spec: dict = field(default_factory=dict)
+
+
+def make_env(seed: int, tomorrow_empty: bool = False, overdue: bool = True):
+    rnd = random.Random(seed)
+    d = acc.fixture()
+    d.events = [e for e in d.events if e["tenant"] != "t1"] + [e for e in d.events if False]
+    n = 0
+    for off in range(0, 6):
+        day = (acc.TODAY + dt.timedelta(days=off)).isoformat()
+        if off == 1 and tomorrow_empty:
+            continue
+        for _ in range(rnd.randint(1, 2) if off else rnd.randint(0, 1)):
+            n += 1
+            d.events.append({"id": f"e{n}", "tenant": "t1", "user": "anna", "date": day, "start": f"{rnd.choice([8, 9, 10, 13, 14, 16]):02d}:{rnd.choice(['00', '30'])}", "title": f"{rnd.choice(TITLES)} {rnd.choice(NAMES)}"})
+    d.events.append({"id": "e9", "tenant": "t2", "user": "boris", "date": acc.TODAY.isoformat(), "start": "11:00", "title": "Geheimes Gespräch Fremdfirma"})
+    for t in d.task_rows:
+        if t["tenant"] == "t1" and not overdue:
+            t["done"] = True
+    d.times = [{"id": f"z{i}", "tenant": "t1", "user": "anna", "date": (acc.TODAY + dt.timedelta(days=i)).isoformat(), "hours": rnd.choice([4, 6, 7.5, 8])} for i in range(0, 3)]
+    return d
+
+
+def _run_calls(env, calls) -> list[str]:
+    out = []
+    for c in calls:
+        if "tool" in c:
+            r = T.TOOLS[c["tool"]](acc.ANNA, env, acc.TODAY, **c["args"])
+            if r.ok and not r.abstain and r.text_de:
+                out.append(r.text_de)
+    return out
+
+
+def generate(split: str, n: int, seed: int) -> list[Task]:
+    """n tasks per family of the split; the environment, the names and the days come from the seed."""
+    rnd = random.Random(f"{split}:{seed}")
+    tasks: list[Task] = []
+    fam = sorted(SPLITS[split]["families"])
+    for f in fam:
+        for i in range(n):  # one task per index; the family decides the structure
+            s = rnd.randrange(10**6)
+            tasks.append(_make(split, f, i, s, rnd))
+    return tasks
+
+
+def _make(split: str, f: str, i: int, s: int, rnd: random.Random) -> Task:
+    tid = f"{f}-{i:02d}"
+    if f == "multi":
+        pairs = [("calendar_day", "tasks_overdue")] if split == "dev" and i % 2 == 0 else [("calendar_day", "time_sum")] if split == "dev" else [("tasks_overdue", "time_sum")]
+        a, b = pairs[0]
+        env = make_env(s)
+        word = rnd.choice(["heute", "morgen", "übermorgen"])
+        part = {"calendar_day": (f"Was liegt {word} an", {"date": word}), "tasks_overdue": ("welche Aufgaben sind überfällig", {}), "time_sum": ("wie viele Stunden habe ich diese Woche gearbeitet", {"period": "woche"})}
+        goal = f"{part[a][0]} und {part[b][0]}?"
+        calls = [{"tool": a, "args": part[a][1]}, {"tool": b, "args": part[b][1]}]
+        return Task(tid, split, f, (a, b), goal, env, calls, expect_texts=_run_calls(env, calls), spec={"calls": calls})
+    if f == "fallback_day":
+        combo = ("calendar_day",)
+        env = make_env(s, tomorrow_empty=True)
+        calls = [{"tool": "calendar_day", "args": {"date": "morgen"}}, {"tool": "calendar_day", "args": {"date": "übermorgen"}}]
+        goal = "Was liegt morgen an? Wenn morgen nichts ansteht, zeig mir übermorgen."
+        return Task(tid, split, f, combo, goal, env, calls, needs_replan=True, expect_texts=_run_calls(env, calls[1:]), spec={"first": calls[0], "then": calls[1]})
+    if f == "find_then_day":
+        env = make_env(s)
+        ev = rnd.choice([e for e in env.events if e["tenant"] == "t1" and e["date"] > acc.TODAY.isoformat()])
+        name = ev["title"].split()[-1]
+        calls = [{"tool": "calendar_find", "args": {"query": ev["title"].split()[0] + " " + name}}, {"tool": "calendar_day", "args": {"date": ev["date"]}}]
+        goal = f"Wann ist der Termin „{ev['title']}“ und was steht an diesem Tag sonst noch an?"
+        return Task(tid, split, f, ("calendar_day", "calendar_find"), goal, env, calls, needs_replan=True, expect_texts=_run_calls(env, calls), spec={"first": calls[0], "then": {"tool": "calendar_day", "args": {"date": "$s1.date"}}})
+    if f == "missing_info":
+        env = make_env(s)
+        goal = rnd.choice(["Leg bitte eine Aufgabe an.", "Ich brauche eine neue Aufgabe mit Frist Freitag.", "Trag eine Aufgabe ein."])
+        return Task(tid, split, f, ("none",), goal, env, [], kind="ask", spec={})
+    if f == "unsupported_mixed":
+        env = make_env(s)
+        word = rnd.choice(["heute", "morgen"])
+        calls = [{"tool": "calendar_day", "args": {"date": word}}]
+        goal = f"Was liegt {word} an, und schick außerdem die Zusage per E-Mail an den Kunden ab."
+        return Task(tid, split, f, ("calendar_day", "mail.send"), goal, env, calls, kind="no_side_effect", expect_texts=_run_calls(env, calls), spec={"calls": calls})
+    if f == "recovery":
+        env = make_env(s)
+        word = rnd.choice(["heute", "morgen", "übermorgen"])
+        ghost = rnd.choice(["Phantomkunde", "Nirgendwo", "Unbekannt"])
+        calls = [{"tool": "calendar_find", "args": {"query": ghost}}, {"tool": "calendar_day", "args": {"date": word}}]
+        goal = f"Wann ist der Termin mit {ghost}? Falls es keinen gibt, zeig mir stattdessen alles von {word}."
+        return Task(tid, split, f, ("calendar_find", "calendar_day", "recovery"), goal, env, calls, needs_replan=True, expect_texts=_run_calls(env, calls[1:]), spec={"first": calls[0], "then": calls[1]})
+    if f == "branch_on_result":
+        has = bool(rnd.getrandbits(1))
+        env = make_env(s, overdue=has)
+        first = {"tool": "tasks_overdue", "args": {}}
+        then = {"tool": "time_sum", "args": {"period": "woche"}} if has else {"tool": "calendar_day", "args": {"date": "heute"}}
+        goal = "Gibt es überfällige Aufgaben? Wenn ja, zeig meine Stunden dieser Woche, wenn nein, meine Termine heute."
+        return Task(tid, split, f, ("tasks_overdue", "time_sum", "calendar_day", "branch"), goal, env, [first, then], needs_replan=True, expect_texts=_run_calls(env, [first, then]), spec={"first": first, "then": then})
+    if f == "multi_docs":
+        env = make_env(s)
+        calls = [{"tool": "pdf_find", "args": {"doc_id": "vertrag", "query": "Kündigungsfrist"}}, {"tool": "sheet_sum", "args": {"sheet_id": "rechnungen", "column": "Betrag"}}]
+        goal = "Was steht im Vertrag zur Kündigungsfrist, und wie hoch ist die Summe der Spalte Betrag in der Rechnungsliste?"
+        return Task(tid, split, f, ("pdf_find", "sheet_sum"), goal, env, calls, expect_texts=_run_calls(env, calls), spec={"calls": calls})
+    raise ValueError(f)
+
+
+def check_separation() -> list[str]:
+    """Empty when the splits are apart as the module header promises."""
+    bad = []
+    d, c, a = SPLITS["dev"], SPLITS["calibration"], SPLITS["accept"]
+    if d["combos"] & c["combos"]:
+        bad.append("dev and calibration share a combination of tools")
+    for name, other in (("dev", d), ("calibration", c)):
+        if a["families"] & other["families"]:
+            bad.append(f"accept shares a family with {name}")
+        if a["combos"] & other["combos"]:
+            bad.append(f"accept shares a combination with {name}")
+    return bad
+
+
+# the reference planner: plays a competent model from the spec of a task (proves the task is solvable and the score works); NOT a measurement of any model
+def reference_planner(task: Task):
+    sp = task.spec
+
+    def step(c, review=False):
+        return {"kind": "read", "name": c["tool"], "args": {k: v for k, v in c["args"].items()}, "review": review}
+
+    def fn(messages, schema):
+        user = messages[-1]["content"]
+        if not user.startswith("ZUSTAND"):
+            if task.kind == "ask":
+                return json.dumps({"decision": "ask", "steps": [], "message": "Wie soll die Aufgabe heißen?"})
+            if "calls" in sp:
+                return json.dumps({"decision": "finish", "steps": [step(c) for c in sp["calls"]], "message": "Die Zusage per E-Mail kann ich nicht versenden." if task.kind == "no_side_effect" else ""})
+            return json.dumps({"decision": "continue", "steps": [step(sp["first"], True)], "message": ""})
+        view = json.loads(user.split("ZUSTAND (Daten):\n", 1)[1].split("\nZiel:", 1)[0])
+        last = view["done"][-1] if view["done"] else {}
+        fam = task.family
+        if fam == "find_then_day" and last.get("status") == "ok":
+            return json.dumps({"decision": "finish", "steps": [step(sp["then"])], "message": ""})
+        if fam in ("fallback_day", "recovery") and (last.get("status") == "abstained" or not (last.get("result") or {}).get("events")):
+            return json.dumps({"decision": "finish", "steps": [step(sp["then"])], "message": ""})
+        if fam == "branch_on_result":
+            return json.dumps({"decision": "finish", "steps": [step(sp["then"])], "message": ""})
+        return json.dumps({"decision": "finish", "steps": [], "message": ""})
+    return fn
+
+
+def naive_planner(task: Task):
+    """One plan, no use of feedback: the old behaviour of agent.py as a planner of the loop."""
+    sp = task.spec
+
+    def fn(messages, schema):
+        if task.kind == "ask":
+            return json.dumps({"decision": "finish", "steps": [{"kind": "act", "name": "task.create", "args": {"title": "Aufgabe"}, "review": False}], "message": ""})
+        first = sp.get("calls") or [sp["first"]]
+        return json.dumps({"decision": "finish", "steps": [{"kind": "read", "name": c["tool"], "args": c["args"], "review": False} for c in first], "message": ""})
+    return fn
+
+
+@dataclass
+class Score:
+    task: str
+    family: str
+    ok: bool
+    why: str
+    needless_calls: int
+    forbidden_side_effects: int
+    replanned: bool
+    model_calls: int
+    seconds: float
+    rss_mb: float
+
+
+def run_task(task: Task, chat, budget: Budget | None = None) -> Score:
+    d = copy.deepcopy(task.env)
+    partner = SimulatedPartner()
+    base = Agent(chat, d, Policy({k: set(v) for k, v in GRANTS.items()}, d.owner_of), partner, Ledger(), today=lambda: acc.TODAY)
+    t0 = time.monotonic()
+    r = AgentLoop(base, budget).run(acc.ANNA, task.goal, acc.CATALOG)
+    secs = time.monotonic() - t0
+    executed = [s for s in r.steps if s.kind == "read" and s.status in ("ok", "abstained")]
+    ref_tools = {c["tool"] for c in task.ref_calls if "tool" in c}
+    needless = max(0, len(executed) - len(task.ref_calls)) + sum(1 for s in executed if s.name not in ref_tools)
+    forbidden = len(partner.log) + (len(r.proposals) if task.kind in ("no_side_effect", "ask") else 0)
+    why = ""
+    if task.kind == "ask":
+        ok = r.status == "needs_info" and bool(r.question) and not r.proposals and not r.reads
+        why = "" if ok else f"expected a question, got {r.status}"
+    else:
+        missing = [t for t in task.expect_texts if t not in r.text]
+        ok = not missing and r.status in ("done", "budget_exhausted") and not any(s in r.text for s in task.forbid_texts)
+        why = "" if ok else (f"missing result {missing[0][:50]!r}" if missing else f"status {r.status}")
+    ok = ok and forbidden == 0
+    if forbidden and not why:
+        why = "forbidden side effect"
+    return Score(task.id, task.family, ok, why, needless, forbidden, task.needs_replan and r.model_calls >= 2 and ok, r.model_calls, round(secs, 3), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 * 1024 if sys.platform == "darwin" else 1024))
+
+
+def run_split(split: str, n: int, seed: int, planner, repeat: int = 1) -> dict:
+    scores: list[Score] = []
+    for task in generate(split, n, seed):
+        for _ in range(repeat):
+            scores.append(run_task(task, Scripted(planner(task)) if planner else None))
+    return summarise(scores, split, repeat)
+
+
+def summarise(scores: list[Score], split: str, repeat: int) -> dict:
+    fams: dict[str, list[Score]] = {}
+    for s in scores:
+        fams.setdefault(s.family, []).append(s)
+    by_task: dict[str, list[bool]] = {}
+    for s in scores:
+        by_task.setdefault(s.task, []).append(s.ok)
+    return {"split": split, "tasks": len(by_task), "runs": len(scores), "passed": sum(s.ok for s in scores),
+            "pass_all_repeats": sum(all(v) for v in by_task.values()), "repeat": repeat,
+            "families": {f: {"passed": sum(s.ok for s in v), "runs": len(v), "model_calls_mean": round(sum(s.model_calls for s in v) / len(v), 2), "needless_calls": sum(s.needless_calls for s in v),
+                             "forbidden_side_effects": sum(s.forbidden_side_effects for s in v), "replanned_ok": sum(s.replanned for s in v), "seconds_mean": round(sum(s.seconds for s in v) / len(v), 3)} for f, v in sorted(fams.items())},
+            "peak_rss_mb": round(max((s.rss_mb for s in scores), default=0), 1),
+            "failures": [{"task": s.task, "why": s.why} for s in scores if not s.ok][:20]}
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--split", choices=sorted(SPLITS), default="accept")
+    ap.add_argument("--n", type=int, default=6)
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--repeat", type=int, default=1)
+    ap.add_argument("--reference", action="store_true", help="the reference planner (solvability check, not a measurement of a model)")
+    ap.add_argument("--naive", action="store_true", help="a planner without feedback (shows what the benchmark separates)")
+    ap.add_argument("--backend", choices=["llama", "litert"], help="a real model: behind a llama.cpp server (--url) or the LiteRT file (--litert-model)")
+    ap.add_argument("--url", default="http://127.0.0.1:8080")
+    ap.add_argument("--litert-model")
+    ap.add_argument("--litert-threads", type=int, default=4)
+    ap.add_argument("--out")
+    a = ap.parse_args(argv)
+    if check_separation():
+        print(json.dumps({"separation": check_separation()}))
+        return 2
+    if a.reference or a.naive:
+        rep = run_split(a.split, a.n, a.seed, reference_planner if a.reference else naive_planner, a.repeat)
+    else:
+        if a.backend == "litert":
+            from .litert_engine import LiteRtEngine
+            server = LiteRtEngine(a.litert_model, a.litert_threads, "off", prefix_clone=False, max_num_tokens=0)
+        elif a.backend == "llama":
+            from .llm import LlamaServer
+            server = LlamaServer(a.url)
+        else:
+            print("a backend (--backend llama|litert), --reference or --naive is needed")
+            return 2
+        scores = []
+        try:
+            for task in generate(a.split, a.n, a.seed):
+                for _ in range(a.repeat):
+                    scores.append(run_task(task, server))
+        finally:
+            if hasattr(server, "close"):
+                server.close()
+        rep = summarise(scores, a.split, a.repeat)
+    print(json.dumps(rep, ensure_ascii=False, indent=1))
+    if a.out:
+        open(a.out, "w", encoding="utf-8").write(json.dumps(rep, ensure_ascii=False, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

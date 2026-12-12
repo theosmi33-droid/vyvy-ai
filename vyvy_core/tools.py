@@ -187,7 +187,7 @@ def calendar_find(who: Identity, data: PartnerData, today: dt.date, query: str |
         return ToolResult(ok=False, abstain=f"Einen Termin mit „{query}“ finde ich vom {start.strftime('%d.%m.%Y')} bis {end.strftime('%d.%m.%Y')} nicht.")
     hits.sort(key=lambda e: (e["date"], e["start"]))
     lines = [f"{dt.date.fromisoformat(e['date']).strftime('%d.%m.%Y')} {e['start']} Uhr: {e['title']}" for e in hits[:5]]
-    return ToolResult(text_de="Gefundene Termine:\n" + "\n".join(lines), facts=lines, sources=[f"Kalender {e['date']}, Termin {e['id']}" for e in hits[:5]], data={"events": [e["id"] for e in hits[:5]]})
+    return ToolResult(text_de="Gefundene Termine:\n" + "\n".join(lines), facts=lines, sources=[f"Kalender {e['date']}, Termin {e['id']}" for e in hits[:5]], data={"events": [e["id"] for e in hits[:5]], "date": hits[0]["date"]})  # "date": the day of the first hit, for a later step that asks about that day
 
 
 _FIND_STOP = {"wann", "termin", "termine", "meeting", "meetings", "call", "calls", "appointment", "appointments", "mein", "meine", "meinen", "dem", "der", "die", "das", "den", "mit", "ist", "hab", "habe", "noch", "nochmal", "eigentlich", "was", "bei", "und", "von", "zum", "zur", "wie"}
