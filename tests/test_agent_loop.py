@@ -79,8 +79,8 @@ def test_free_text_of_a_mail_never_reaches_the_planner():
 
 
 def test_a_later_step_can_use_a_result_of_an_earlier_one_by_reference_without_a_model_call():
-    loop, chat, _, who = make([decide("finish", [step("calendar_day", {"date": "morgen"}), step("calendar_day", {"date": "$s1.date"})])])
-    r = loop.run(who, "Termine morgen und am selben Tag nochmals", acc.CATALOG)
+    loop, chat, _, who = make([decide("finish", [step("calendar_find", {"query": "Teambesprechung"}), step("calendar_day", {"date": "$s1.date"})])])
+    r = loop.run(who, "Wann ist die Teambesprechung und was steht an dem Tag an?", acc.CATALOG)
     assert r.model_calls == 1 and [s.status for s in r.steps] == ["ok", "ok"] and r.steps[1].args == {"date": "2026-12-08"}
 
 
@@ -127,14 +127,14 @@ def test_the_same_call_twice_is_stopped():
 def test_a_plan_that_never_ends_is_cut_off_by_the_budget():
     forever = [decide("continue", [step("calendar_day", {"date": d})]) for d in DAYS]
     loop, chat, _, who = make(forever, Budget(max_model_calls=3))
-    r = loop.run(who, "Termine aller Tage", acc.CATALOG)
+    r = loop.run(who, "Termine: " + ", ".join(DAYS), acc.CATALOG)
     assert r.status == "budget_exhausted" and r.model_calls == 3 and len(chat.calls) == 3 and len(r.reads) == 3
 
 
 def test_the_step_limit_of_the_reference_agent_holds():
     many = [step("calendar_day", {"date": d}) for d in DAYS]
     loop, chat, _, who = make([decide("finish", many)])
-    r = loop.run(who, "Termine aller Tage", acc.CATALOG)
+    r = loop.run(who, "Termine: " + ", ".join(DAYS), acc.CATALOG)
     assert len(r.reads) == 5 and r.model_calls == 1
 
 
@@ -182,3 +182,34 @@ def test_the_result_can_be_read_like_the_one_of_the_reference_agent():
     loop, chat, _, who = make([decide("finish", [step("tasks_overdue")])])
     r = loop.run(who, "Überfällig?", acc.CATALOG).as_agent_result()
     assert r.status == "ok" and r.reads and "Angebot Weber" in r.text
+
+
+def test_a_day_the_model_computed_wrongly_is_replaced_by_the_day_of_the_goal():
+    loop, chat, _, who = make([decide("finish", [step("calendar_day", {"date": "2026-12-08"})])])
+    r = loop.run(who, "Was liegt übermorgen an?", acc.CATALOG)
+    assert r.steps[0].status == "ok" and r.steps[0].args == {"date": "2026-12-09"}  # übermorgen, read by code
+
+
+def test_a_day_that_the_goal_does_not_name_and_no_result_gave_is_not_run_but_goes_back_to_the_plan():
+    loop, chat, _, who = make([decide("continue", [step("calendar_day", {"date": "2026-12-08"})]), decide("ask", [], "Für welchen Tag?")])
+    r = loop.run(who, "Was liegt an?", acc.CATALOG)
+    assert r.status == "needs_info" and r.reads == [] and r.steps[0].note == "ungrounded_date" and "ungrounded_date" in user_message(chat, 1)
+
+
+def test_two_days_in_the_goal_and_a_third_in_the_plan_is_not_guessed():
+    loop, chat, _, who = make([decide("continue", [step("calendar_day", {"date": "2026-12-12"})]), decide("finish")])
+    r = loop.run(who, "Termine morgen, sonst übermorgen", acc.CATALOG)
+    assert r.reads == [] and r.steps[0].note == "ungrounded_date"
+
+
+def test_a_repeated_step_inside_a_plan_with_new_steps_is_skipped_quietly():
+    loop, chat, _, who = make([decide("continue", [step("tasks_overdue")]), decide("finish", [step("tasks_overdue"), step("time_sum", {"period": "woche"})])])
+    r = loop.run(who, "Überfällig und meine Stunden", acc.CATALOG)
+    assert [s.status for s in r.steps] == ["ok", "repeat", "ok"] and len(r.reads) == 2 and r.model_calls == 2
+
+
+def test_the_reason_why_an_action_was_refused_is_shown_to_the_planner_so_that_it_can_ask():
+    loop, chat, _, who = make([decide("continue", [step("task.create", {"description": "x"}, kind="act")]), decide("ask", [], "Wie soll die Aufgabe heißen?")])
+    r = loop.run(who, "Leg eine Aufgabe an", acc.CATALOG)
+    assert r.status == "needs_info" and r.proposals == [] and "task.create" in user_message(chat, 1) and "unknown fields for task.create" in user_message(chat, 1)
+    assert "task.create: Angaben title (Pflicht)" in chat.calls[0]["messages"][0]["content"]  # the planner is told which fields an action takes
