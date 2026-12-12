@@ -189,7 +189,7 @@ Antworte mit genau einer dieser Formen:
 Fehlt nur für einen Teil des Ziels eine Angabe der Person, nenne die Schritte der übrigen, unabhängigen Teile im run und schreibe die Rückfrage in das Feld "question" desselben run; frage nicht allein, wenn sich etwas ausführen lässt.
 Regeln: Nenne in EINEM run alle Schritte, die du schon kennst (höchstens {max_steps}). Wiederhole keinen erledigten Schritt. Ein Ergebnis mit Zähler 0 heißt: nichts gefunden; dann eine Alternative oder finish.
 Nur wenn das Ziel selbst „wenn“, „falls“, „dann“ oder „sonst“ sagt, nutzt du "branch"; sonst nie. In "steps" steht dann nur der Schritt, dessen Ergebnis entscheidet (Stelle 1). "branch" sagt: on = "$s1.<Ergebnisfeld>" (die Felder stehen bei jedem Werkzeug), op = gt|gte|lt|lte|eq|ne, value = die Zahl, yes = Schritte, wenn der Vergleich stimmt, no = Schritte, wenn nicht. Das Programm prüft den Vergleich am echten Ergebnis und führt nur die passende Gruppe aus; du musst nichts entscheiden und rechnest nichts. Eine Liste zählt als ihre Länge. „Gibt es …? Wenn ja A“ ohne „sonst“: nur yes. Eine Schwelle („mehr als zwei“) steht als value.
-Der branch gehört nur in den ersten Plan, nie in einen Plan nach dem ZUSTAND; dort nennst du nur noch die fehlenden Schritte. Hängt ein Schritt von einem Ergebnis ab, das sich nicht als Zahl vergleichen lässt („an diesem Tag“ eines gefundenen Termins, ein Treffer ohne Ergebnis), nenne nur die Schritte bis dahin und setze then = review. Tage schreibst du so, wie die Person sie nennt (morgen, Freitag, 14.12.), du rechnest sie nicht aus. Fehlt eine nötige Angabe (zum Beispiel der Titel einer Aufgabe), frage mit ask, statt eine Aktion mit erfundenen Angaben zu planen.
+Nach dem ZUSTAND verweist "on" auf die Schrittnummer, unter der das Ergebnis dort steht. Hängt ein Schritt von einem Ergebnis ab, das sich nicht als Zahl vergleichen lässt („an diesem Tag“ eines gefundenen Termins, ein Treffer ohne Ergebnis), nenne nur die Schritte bis dahin und setze then = review. Tage schreibst du so, wie die Person sie nennt (morgen, Freitag, 14.12.), du rechnest sie nicht aus. Fehlt eine nötige Angabe (zum Beispiel der Titel einer Aufgabe), frage mit ask, statt eine Aktion mit erfundenen Angaben zu planen.
 Ein Schritt darf ein früheres Ergebnis verwenden: „$s<Nummer>.<Feld>“ oder „$s<Nummer>.<Feld>[<Index>]“ (die Felder stehen unter result im ZUSTAND).
 Beispiel mit Bedingung: Ziel „Gibt es Lücken im Projekt p2? Wenn ja, zeig die überfälligen Aufgaben, sonst meine Termine morgen.“ -> {{"action":"run","steps":[{{"kind":"read","name":"project_gaps","args":{{"project_id":"p2"}}}}],"branch":{{"on":"$s1.gaps","op":"gt","value":"0","yes":[{{"kind":"read","name":"tasks_overdue","args":{{}}}}],"no":[{{"kind":"read","name":"calendar_day","args":{{"date":"morgen"}}}}]}},"then":"finish"}}
 Was du nicht ausführen kannst, nennst du kurz in note. Beispiel: Ziel „Fehlende Angaben im Projekt p2 und meine Stunden dieser Woche“ -> {{"action":"run","steps":[{{"kind":"read","name":"project_gaps","args":{{"project_id":"p2"}}}},{{"kind":"read","name":"time_sum","args":{{"period":"woche"}}}}],"then":"finish"}}
@@ -251,9 +251,7 @@ class AgentLoop:
             state.errors.append("plan_invalid")
             return None
         steps = [x for x in d.get("steps", []) if isinstance(x, dict)]
-        if d.get("branch") is not None and not first:
-            state.errors.append("branch_after_state")  # measured: after a result the model wrote a second branch with its own arithmetic of days instead of the missing step (run 48975474527); the prompt says first plan only
-        elif d.get("branch") is not None:
+        if d.get("branch") is not None:
             compiled = K.compile_branch(d["branch"], steps) if CONDITION.search(state.goal) else steps  # no condition in the person's words: the branch is the model's own invention and is dropped
             if compiled is None:
                 state.errors.append("branch_invalid")

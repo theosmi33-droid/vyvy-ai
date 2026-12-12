@@ -178,11 +178,14 @@ def test_a_step_named_in_steps_and_again_in_a_group_runs_only_as_the_group_says(
     assert K.compile_branch({"on": "$s1.tasks", "op": "gt", "value": "0", "yes": [], "no": []}, [step("tasks_overdue"), step("time_sum", {"period": "woche"})])[1]["name"] == "time_sum"  # independent steps stay
 
 
-def test_a_branch_in_a_plan_after_the_state_is_ignored_and_the_missing_step_runs():
-    again = {"action": "run", "steps": [step("calendar_day", {"date": "morgen"})], "branch": {"on": "$s1.events_count", "op": "eq", "value": "0", "yes": [step("calendar_day", {"date": "2026-12-07"})], "no": [step("calendar_day", {"date": "2026-12-09"})]}, "then": "finish"}
-    loop, chat, _, who = make([decide("continue", [step("calendar_day", {"date": "morgen"})]), {**again, "steps": [step("tasks_overdue")]}])
+def test_a_branch_after_the_state_reads_the_result_that_is_already_there_and_the_open_day_replaces_the_calculated_one():
+    # the real replan of the frozen model for "Termine morgen – und falls es keine gibt, dann die von übermorgen": a branch on step 1 with its own arithmetic of days
+    again = {"action": "run", "steps": [step("calendar_day", {"date": "2026-12-08"})], "branch": {"on": "$s1.events_count", "op": "eq", "value": "0", "yes": [step("calendar_day", {"date": "2026-12-07"})], "no": [step("calendar_day", {"date": "2026-12-09"})]}, "then": "finish"}
+    loop, chat, _, who = make([decide("continue", [step("calendar_day", {"date": "morgen"})]), again])
+    loop.base.data.events = [e for e in loop.base.data.events if not (e["tenant"] == "t1" and e["date"] == "2026-12-08")]  # tomorrow is empty
     r = loop.run(who, "Termine morgen – und falls es keine gibt, dann die von übermorgen.", acc.CATALOG)
-    assert [s.name for s in r.steps] == ["calendar_day", "tasks_overdue"] and all(s.status == "ok" for s in r.steps)
+    days = [s.args.get("date") for s in r.steps if s.name == "calendar_day" and s.status == "ok"]
+    assert days == ["2026-12-08", "2026-12-09"] and r.status == "done"
 
 
 def test_a_condition_without_wenn_or_falls_still_counts_when_the_goal_says_nothing_or_empty():
