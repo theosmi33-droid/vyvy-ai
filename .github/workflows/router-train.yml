@@ -44,6 +44,10 @@ on:
         description: "optimizer (adamw_torch or adafactor)"
         type: string
         default: "adamw_torch"
+      precision:
+        description: "fp16 or fp32 (fp32: no mixed precision, for models that overflow in fp16)"
+        type: string
+        default: "fp16"
       runtime_commit:
         description: "llama.cpp commit for the converter (40 hex digits)"
         type: string
@@ -69,6 +73,7 @@ jobs:
       BASE_REV: ${{ inputs.base_rev }}
       EXTERNAL: ${{ inputs.external }}
       OPTIM: ${{ inputs.optim }}
+      PRECISION: ${{ inputs.precision }}
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
       KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
       KAGGLE_EXTERNAL_GPU_MIN: ${{ vars.KAGGLE_EXTERNAL_GPU_MIN }}
@@ -76,7 +81,7 @@ jobs:
       - name: Validate the inputs
         run: |
           set -euo pipefail
-          [[ "$BASE" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$BASE_REV" =~ ^[0-9a-f]{40}$ && "$MODE" =~ ^(push|collect)$ && "$TRAIN_N" =~ ^[0-9]{3,6}$ && "$EPOCHS" =~ ^[0-9](\.[0-9])?$ && "$SLUG" =~ ^[a-z0-9][a-z0-9-]{2,40}$ && "$COMMIT" =~ ^[0-9a-f]{40}$ && "$KERNEL" =~ ^([A-Za-z0-9_-]+/)?[a-z0-9-]*$ && "$EXTERNAL" =~ ^(research/data/[A-Za-z0-9_.-]+\.jsonl)?$ && "$OPTIM" =~ ^(adamw_torch|adafactor)$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+          [[ "$BASE" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$BASE_REV" =~ ^[0-9a-f]{40}$ && "$MODE" =~ ^(push|collect)$ && "$TRAIN_N" =~ ^[0-9]{3,6}$ && "$EPOCHS" =~ ^[0-9](\.[0-9])?$ && "$SLUG" =~ ^[a-z0-9][a-z0-9-]{2,40}$ && "$COMMIT" =~ ^[0-9a-f]{40}$ && "$KERNEL" =~ ^([A-Za-z0-9_-]+/)?[a-z0-9-]*$ && "$EXTERNAL" =~ ^(research/data/[A-Za-z0-9_.-]+\.jsonl)?$ && "$OPTIM" =~ ^(adamw_torch|adafactor)$ && "$PRECISION" =~ ^(fp16|fp32)$ ]] || { echo "unzulässige Eingabe"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -90,7 +95,7 @@ jobs:
           python tools/quota_guard.py --repo "$GITHUB_REPOSITORY" --need 150 | tee guard.txt
           if grep -q "Quota paused" guard.txt; then echo "Quota paused: no GPU run." >&2; exit 1; fi
           if ! python tools/kaggle_busy.py --slots > /dev/null; then echo "GPU busy: both batch slots taken." >&2; exit 1; fi
-          kid="$(python tools/router_train/kaggle_job.py --dir job --owner "$KAGGLE_USERNAME" --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" --base "$BASE" --revision "$BASE_REV" --name "$SLUG" --train-n "$TRAIN_N" --epochs "$EPOCHS" --external "$EXTERNAL" --optim "$OPTIM")"
+          kid="$(python tools/router_train/kaggle_job.py --dir job --owner "$KAGGLE_USERNAME" --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" --base "$BASE" --revision "$BASE_REV" --name "$SLUG" --train-n "$TRAIN_N" --epochs "$EPOCHS" --external "$EXTERNAL" --optim "$OPTIM" --precision "$PRECISION")"
           kaggle kernels push -p job --timeout 7200
           echo "Kernel: $kid (collect with this id when it is complete)" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Output of the finished kernel

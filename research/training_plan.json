@@ -150,6 +150,28 @@
    "abort": "ein verbindliches Tor verfehlt, oder zusätzlicher Speicher über 300 MB ohne Latenzgewinn gegenüber Klon mit freier Routenzeile; Umwandlung der Architektur (GraniteMoeHybrid) in ein von der Laufzeit lesbares Format nicht möglich",
    "note": "Günstiger Vergleich im Modellwettbewerb: SmolLM2-360M-Instruct (Apache-2.0, 362 Mio. Parameter, überwiegend englisch trainiert, deshalb nachrangig für den DACH-Raum). Läuft, sobald ein Kaggle-Platz frei ist.",
    "history": []
+  },
+  {
+   "id": "TR-005",
+   "status": "open",
+   "workflow": "router-train.yml",
+   "inputs": {
+    "mode": "push",
+    "slug": "vyvy-router-granite350-fp32-v1",
+    "train_n": "12000",
+    "epochs": "3",
+    "base": "ibm-granite/granite-4.0-350m",
+    "base_rev": "bd8a1497065c0d6ba1ef19af6b0d2b14bacf71c2",
+    "external": "research/data/massive_de_train_mix_v1.jsonl",
+    "precision": "fp32"
+   },
+   "not_before": "2026-12-12T00:50:00Z",
+   "depends_on": [],
+   "budget_gpu_min": 120,
+   "hypothesis": "Der Granite-Lauf TR-002 divergierte in fp16 (grad_norm nan, eval_loss nan, Genauigkeit 0, Kernelprotokoll und Sammellauf 48926161828); ohne Mischgenauigkeit (fp32) trainiert dasselbe Modell mit denselben Daten stabil, so wie Qwen3 in fp16 (eval_loss 0,081, Tokengenauigkeit 98,1 %).",
+   "success": "eval_loss endlich und unter 0,2, Tokengenauigkeit über 95 %; danach Umwandlung und router-cascade.yml: clean 30/30, human 57/57, dach 10/10, lab 160/160, 0 kritisch",
+   "abort": "auch in fp32 NaN (dann ist die Ursache nicht die Genauigkeit: Lernrate, Architektur, Daten), oder Zeit über 120 GPU-Minuten",
+   "history": []
   }
  ]
 }
