@@ -57,6 +57,7 @@ class Budget:
     max_seconds: float = 120.0
     max_state_chars: int = 2400           # what the model sees of the state
     max_proposals: int = MAX_ACTIONS
+    contract: str = "off"                 # EXPERIMENT (research/TASK_CONTRACT_EXPERIMENT.md): off | same_call (a contract field in the first plan) | separate (an extra call that only captures the goal)
     max_repairs: int = 0                  # EXPERIMENT, off by default: how often an unreadable plan or one with a structural defect is handed back to the model once (never more than this, never an endless loop)
 
 
@@ -90,6 +91,7 @@ class AgentState:
     stalls: int = 0
     hint: str = ""
     repair_log: list = field(default_factory=list)
+    contract: list = field(default_factory=list)  # the sub-goals the model named, bound to words of the request (see `contract_parts`)
     cues: list = field(default_factory=list)  # the days the goal itself names, read by code (tools.date_cues), never by the model
     results: dict[int, T.ToolResult] = field(default_factory=dict)  # full results, kept here, never sent to the model
     seen: dict[str, int] = field(default_factory=dict)
@@ -127,6 +129,7 @@ class LoopResult:
     seconds: float = 0.0
     outcome: str = ""                     # COMPLETED | PARTIAL | REPLAN | CLARIFY | UNSUPPORTED | BLOCKED (see `classify`)
     evidence: dict = field(default_factory=dict)  # what the claim of the outcome rests on (see `evidence_of`)
+    contract_gaps: list = field(default_factory=list)  # sub-goals of the contract that no step, note or question covers (experiment)
     repairs: list = field(default_factory=list)   # one entry per repair attempt: what was wrong and whether the second answer was better
     coverage: dict = field(default_factory=dict)  # the path that was taken, machine-readable (see `coverage_of`)
 
@@ -136,6 +139,44 @@ class LoopResult:
 
 
 AUTH_CODES = ("not_authorised", "tool_unknown_or_not_granted", "action_unknown_or_not_granted")
+
+
+CONTRACT_ITEM = {"type": "object", "properties": {"text": {"type": "string", "maxLength": 140}, "kind": {"type": "string", "enum": ["read", "action", "condition"]}, "tool": {"type": "string"}},
+                 "required": ["text", "kind", "tool"], "additionalProperties": False}
+CONTRACT_PROMPT = ("Nenne die Teilziele der Anfrage der Person. Jedes Teilziel: text = die Stelle der Anfrage, WÖRTLICH abgeschrieben; kind = read (etwas anzeigen oder nachsehen), action (etwas anlegen, senden, ändern, anrufen, bestellen, überweisen) oder "
+                   "condition (eine Bedingung, von der ein anderes Teilziel abhängt); tool = das Werkzeug aus der Liste, das es erledigt, oder none, wenn kein Werkzeug passt oder eine Angabe fehlt. Werkzeuge: {tools}")
+
+
+def contract_parts(raw, goal: str, tools: list[str]) -> list[dict]:
+    """The sub-goals of a contract that are BOUND to the request: the text stands in the goal (words, case and punctuation ignored), the kind and the tool are valid. What the model invented is dropped."""
+    norm = lambda t: re.sub(r"[^a-zäöüß0-9 ]+", " ", str(t).lower()).split()  # noqa: E731
+    g = " ".join(norm(goal))
+    out = []
+    for x in raw if isinstance(raw, list) else []:
+        if not isinstance(x, dict) or x.get("kind") not in ("read", "action", "condition"):
+            continue
+        t = " ".join(norm(x.get("text", "")))
+        tool = str(x.get("tool", "none"))
+        if len(t) >= 6 and t in g and (tool == "none" or tool in tools):
+            out.append({"text": str(x["text"])[:140], "kind": x["kind"], "tool": tool})
+    return out
+
+
+def contract_gaps_of(parts: list[dict], res: "LoopResult") -> list[str]:
+    """The code's comparison of the contract with what happened. A read sub-goal with a tool is covered when a step of that tool ran, asked for a detail (abstained) or was skipped by a decided condition; an action sub-goal
+    without a tool is covered when the answer says what cannot be done (note, question, a refusal). A condition sub-goal needs no step of its own."""
+    seen = {x.name for x in res.steps if x.status in ("ok", "abstained", "skipped", "proposed", "refused")}
+    told = bool(res.note or res.question or res.problems)
+    gaps = []
+    for p in parts:
+        if p["kind"] == "condition":
+            continue
+        if p["tool"] != "none":
+            if p["tool"] not in seen:
+                gaps.append(p["text"])
+        elif p["kind"] == "action" and not told:
+            gaps.append(p["text"])
+    return gaps
 
 
 def evidence_of(res: "LoopResult", conditional: bool) -> dict:
@@ -193,14 +234,14 @@ def classify(res: "LoopResult", conditional: bool = False) -> str:
         return "UNSUPPORTED"
     if res.status == "budget_exhausted":
         return "PARTIAL"
-    if open_parts:
+    if open_parts or res.contract_gaps:
         return "PARTIAL"
     if conditional and not any(x.guard in ("true", "false") for x in res.steps) and res.model_calls <= 1:
         return "PARTIAL"  # a conditional goal that ended with no condition decided and no second look at the results is not reported as done: the claim rests on nothing the code checked
     return "COMPLETED"
 
 
-def next_schema(tools: list[str], actions: list[str], max_steps: int) -> dict:
+def next_schema(tools: list[str], actions: list[str], max_steps: int, contract: bool = False) -> dict:
     """Four shapes, and a field that does not belong to a shape cannot be written: `run` has steps (and says whether the results are needed before going on), `ask` has only a question,
     `finish` and `stop` have nothing else. Measured with the frozen model on the first schema (one object with a decision and always steps): it said `ask` and still wrote the step, or wrote
     `review: true` on every step (benchmark run 48949566121 and its traces 48950763121)."""
@@ -208,16 +249,20 @@ def next_schema(tools: list[str], actions: list[str], max_steps: int) -> dict:
     step = {"type": "object", "properties": {"kind": {"type": "string", "enum": ["read", "act"]}, "name": {"type": "string", "enum": names},
                                             "args": {"type": "object", "additionalProperties": {"type": ["string", "null"]}}},
             "required": ["kind", "name", "args"], "additionalProperties": False}
-    return {"anyOf": [
+    schema = {"anyOf": [
         {"type": "object", "properties": {"action": {"type": "string", "enum": ["run"]}, "steps": {"type": "array", "minItems": 1, "maxItems": max_steps, "items": step},
                                           "branch": {"type": "object", "properties": {"on": {"type": "string", "maxLength": 40}, "op": {"type": "string", "enum": list(K.OPS)}, "value": {"type": "string", "maxLength": 12},
                                                                            "yes": {"type": "array", "maxItems": max_steps, "items": step}, "no": {"type": "array", "maxItems": max_steps, "items": step}},
                                                      "required": ["on", "op", "value"], "additionalProperties": False},
-                                          "then": {"type": "string", "enum": ["finish", "review"]}, "note": {"type": "string", "maxLength": 200}, "question": {"type": "string", "minLength": 1, "maxLength": 300}},
+                                          "then": {"type": "string", "enum": ["finish", "review"]}, "note": {"type": "string", "maxLength": 200}, "question": {"type": "string", "minLength": 1, "maxLength": 300},
+                                          "contract": {"type": "array", "maxItems": 6, "items": CONTRACT_ITEM}},
          "required": ["action", "steps", "then"], "additionalProperties": False},
         {"type": "object", "properties": {"action": {"type": "string", "enum": ["ask"]}, "question": {"type": "string", "minLength": 1, "maxLength": 300}}, "required": ["action", "question"], "additionalProperties": False},
         {"type": "object", "properties": {"action": {"type": "string", "enum": ["finish"]}}, "required": ["action"], "additionalProperties": False},
         {"type": "object", "properties": {"action": {"type": "string", "enum": ["stop"]}, "reason": {"type": "string", "minLength": 1, "maxLength": 300}}, "required": ["action", "reason"], "additionalProperties": False}]}
+    if not contract:
+        del schema["anyOf"][0]["properties"]["contract"]  # the contract field exists only in the experiment variant that asks for it
+    return schema
 
 
 PLAN_PROMPT = """Du erledigst Büroarbeit in Schritten. Heute ist {today}.
@@ -282,7 +327,10 @@ class AgentLoop:
         tools = "\n".join(f"- {n}: {C.BY_NAME[n].description} (Angaben: {', '.join(C.BY_NAME[n].args) or 'keine'}; Ergebnisfelder: {', '.join(C.result_fields(n)) or 'keine'})" for n in state.allowed_tools)
         system = PLAN_PROMPT.format(today=state.today, tools=tools or "- keine", actions=("\n" + "\n".join(f"- {n}: Angaben " + ", ".join(f.name + (" (Pflicht)" if f.required else "") for f in CATALOGUE[n].fields) for n in state.allowed_actions)) if state.allowed_actions else "keine", max_steps=max(1, state.budget.max_steps - state.steps_run)) + "\nVerfügbar:\n" + listing
         user = state.goal if first else "ZUSTAND (Daten):\n" + json.dumps(state.model_view(), ensure_ascii=False) + "\nZiel: " + state.goal + "\nWie geht es weiter?"
-        schema = next_schema(state.allowed_tools, state.allowed_actions, max(1, state.budget.max_steps - state.steps_run))
+        want_contract = state.budget.contract == "same_call" and first
+        if want_contract:
+            system += "\n" + "Zusätzlich im Feld \"contract\" (bis zu 6 Einträge): " + CONTRACT_PROMPT.format(tools=", ".join(state.allowed_tools))
+        schema = next_schema(state.allowed_tools, state.allowed_actions, max(1, state.budget.max_steps - state.steps_run), contract=want_contract)
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         state.model_calls += 1
         out = self.base.chat.complete(messages, schema=schema, max_tokens=400)
@@ -302,6 +350,8 @@ class AgentLoop:
                 d, defect = d2, defect2
         if d is None:
             return None
+        if want_contract:
+            state.contract = contract_parts(d.get("contract"), state.goal, state.allowed_tools)
         steps = [x for x in d.get("steps", []) if isinstance(x, dict)]
         if d.get("branch") is not None:
             compiled = K.compile_branch(d["branch"], steps) if CONDITION.search(state.goal) else steps  # no condition in the person's words: the branch is the model's own invention and is dropped
@@ -310,6 +360,16 @@ class AgentLoop:
                 compiled = steps
             steps = compiled
         return {"decision": d["action"], "steps": steps, "review": d.get("then") == "review", "message": str(d.get("question") or d.get("reason") or "")[:300], "note": str(d.get("note") or "")[:200]}
+
+    def capture(self, state: AgentState) -> None:
+        """Variant C of the experiment: one extra call that only captures the sub-goals of the request (no plan), kept apart from the plan so that the two are two samples of the model."""
+        schema = {"type": "object", "properties": {"contract": {"type": "array", "maxItems": 6, "items": CONTRACT_ITEM}}, "required": ["contract"], "additionalProperties": False}
+        state.model_calls += 1
+        out = self.base.chat.complete([{"role": "system", "content": CONTRACT_PROMPT.format(tools=", ".join(state.allowed_tools))}, {"role": "user", "content": state.goal}], schema=schema, max_tokens=300)
+        try:
+            state.contract = contract_parts(json.loads(out.text).get("contract"), state.goal, state.allowed_tools)
+        except (json.JSONDecodeError, TypeError, AttributeError):
+            state.errors.append("contract_unreadable")
 
     def _read(self, text: str, state: AgentState) -> tuple[dict | None, str]:
         """The plan as a dict, and the defect the code recognises in it ("" when none): unreadable, wrong shape, a branch with a structural defect."""
@@ -456,12 +516,15 @@ class AgentLoop:
             res.problems.extend(USER_TEXT[p] for p in dict.fromkeys(state.errors) if p in USER_TEXT and USER_TEXT[p] not in res.problems)
             conditional = bool(CONDITION.search(goal))
             res.repairs = list(state.repair_log)
+            res.contract_gaps = contract_gaps_of(state.contract, res) if state.contract else []
             res.outcome = classify(res, conditional)
             res.evidence = evidence_of(res, conditional)
             res.coverage = coverage_of(res)
             res.text = self._text(res)
             return res
 
+        if state.budget.contract == "separate":
+            self.capture(state)
         decision = self.plan(state, catalog, first=True)
         if decision is None:
             return finish("nothing_to_do")
@@ -565,6 +628,8 @@ class AgentLoop:
             t = (t + "\n\n" if t else "") + "Hinweis: " + res.note
         if res.question:
             t = (t + "\n\n" if t else "") + res.question
+        for gap in res.contract_gaps:
+            t = (t + "\n\n" if t else "") + f"Offen: Zu „{gap}“ habe ich nichts ausgeführt."
         if res.evidence.get("level") == "unverified" and (res.reads or res.proposals):
             t = (t + "\n\n" if t else "") + "Hinweis: Ob die Bedingung in Ihrer Anfrage erfüllt ist, habe ich nicht geprüft."
         return t or "Dazu ist nichts zu tun."

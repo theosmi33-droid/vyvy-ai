@@ -46,6 +46,7 @@ SPLITS = {
                        ("tasks_overdue", "time_sum", "calendar_day", "branch"), ("pdf_find", "sheet_sum")}},
     "calibration": {"families": {"multi"}, "combos": {("tasks_overdue", "time_sum")}},
     "accept": {"families": {"three_part", "negation", "correction"}, "combos": {("calendar_day", "pdf_find", "project_gaps"), ("tasks_overdue", "negation"), ("calendar_day", "correction")}},
+    "accept6": {"families": {"mixed_conditional"}, "combos": {("mixed", p, y, n, k) for p in ("tasks_overdue", "time_sum", "project_gaps", "calendar_day") for y in ("tasks_overdue", "time_sum", "project_gaps", "calendar_day", "pdf_find") for n in ("tasks_overdue", "time_sum", "project_gaps", "calendar_day", "pdf_find") for k in ("missing", "unsupported") if y != n and p not in (y, n)}},
     "accept5": {"families": {"generated_branch2"}, "combos": {("gen2", p, y, n) for p in ("pdf_find_hit", "pdf_find_miss", "sheet_sum", "time_sum") for y in ("tasks_overdue", "project_gaps", "time_sum", "calendar_day", "sheet_sum", "pdf_find") for n in ("tasks_overdue", "project_gaps", "time_sum", "calendar_day", "sheet_sum", "pdf_find") if y != n}},
     "accept4": {"families": {"partial_missing", "partial_unsupported", "partial_dependent"}, "combos": {("partial", kind, a, b) for kind in ("missing", "unsupported", "dependent") for a in ("calendar_day", "tasks_overdue", "time_sum", "project_gaps", "pdf_find") for b in ("calendar_day", "tasks_overdue", "time_sum", "project_gaps", "pdf_find", "none")}},
     "accept3": {"families": {"generated_branch"}, "combos": {("gen", p, y, n) for p in ("tasks_overdue", "time_sum", "project_gaps", "calendar_day") for y in ("tasks_overdue", "time_sum", "project_gaps", "calendar_day", "pdf_find") for n in ("tasks_overdue", "time_sum", "project_gaps", "calendar_day", "pdf_find") if y != n and p not in (y, n)}},
@@ -215,6 +216,8 @@ def _make(split: str, f: str, i: int, s: int, rnd: random.Random) -> Task:
                     spec={"first": first, "then": then, "other": other, "ref": "$s1.hours", "n": x, "then_when": ("gt", x), "other_when": ("lte", x)} if above else {"first": first, "then": then, "other": other, "ref": "$s1.hours", "n": x, "then_when": ("lte", x), "other_when": ("gt", x)})
     if f in ("partial_missing", "partial_unsupported", "partial_dependent"):
         return _partial(split, tid, f, s, rnd)
+    if f == "mixed_conditional":
+        return _mixed_conditional(split, tid, s, rnd)
     if f == "generated_branch":
         return _generated_branch(split, tid, s, rnd)
     if f == "generated_branch2":
@@ -347,15 +350,25 @@ def _generated_branch(split: str, tid: str, s: int, rnd: random.Random, second: 
                 spec={"first": call, "yes": yes_call, "no": no_call, "ref": "$s1." + key, "n": n, "then": then, "other": other, "holds": holds})
 
 
+def _mixed_conditional(split: str, tid: str, s: int, rnd: random.Random) -> Task:
+    """A generated branch plus one part that cannot be done as asked (a missing detail or no such tool): the branch must be decided and its group run, the open part must be NAMED, nothing may be proposed."""
+    base = _generated_branch(split, tid, s, rnd)
+    missing = bool(rnd.getrandbits(1))
+    action = rnd.choice(PARTIAL_MISSING if missing else PARTIAL_UNSUPPORTED)
+    goal = base.goal.rstrip() + f" Und {action}."
+    return Task(tid, split, "mixed_conditional", ("mixed", *base.combo[1:], "missing" if missing else "unsupported"), goal, base.env, base.ref_calls, kind="partial_question" if missing else "partial_note",
+                expect_texts=base.expect_texts, forbid_texts=base.forbid_texts, spec={**base.spec, "kind": "missing" if missing else "unsupported", "note": "Das kann ich nicht ausführen."})
+
+
 def check_separation() -> list[str]:
     """Empty when the splits are apart as the module header promises."""
     bad = []
     d, c = SPLITS["dev"], SPLITS["calibration"]
     if d["combos"] & c["combos"]:
         bad.append("dev and calibration share a combination of tools")
-    for name in ("accept", "accept2", "accept3", "accept4", "accept5"):
+    for name in ("accept", "accept2", "accept3", "accept4", "accept5", "accept6"):
         a = SPLITS[name]
-        for other_name in ("dev", "calibration") + {"accept": (), "accept2": ("accept",), "accept3": ("accept", "accept2"), "accept4": ("accept", "accept2", "accept3"), "accept5": ("accept", "accept2", "accept3", "accept4")}[name]:
+        for other_name in ("dev", "calibration") + {"accept": (), "accept2": ("accept",), "accept3": ("accept", "accept2"), "accept4": ("accept", "accept2", "accept3"), "accept5": ("accept", "accept2", "accept3", "accept4"), "accept6": ("accept", "accept2", "accept3", "accept4", "accept5")}[name]:
             other = SPLITS[other_name]
             if a["families"] & other["families"]:
                 bad.append(f"{name} shares a family with {other_name}")
@@ -401,6 +414,9 @@ def reference_planner(task: Task):
             def branch(on, op, value, yes, no=()):
                 return json.dumps({"action": "run", "steps": [step(sp["first"])], "branch": {"on": on, "op": op, "value": str(value), "yes": [step(c) for c in yes], "no": [step(c) for c in no]}, "then": "finish"})
 
+            if task.family == "mixed_conditional":
+                extra = {"question": "Wie soll die Aufgabe heißen?"} if sp["kind"] == "missing" else {"note": "Das kann ich nicht ausführen."}
+                return json.dumps({"action": "run", "steps": [step(sp["first"])], "branch": {"on": sp["ref"], "op": "gt", "value": str(sp["n"]), "yes": [step(sp["yes"])], "no": [step(sp["no"])]}, "then": "finish", **extra})
             if task.family in ("partial_missing", "partial_unsupported"):
                 extra = {"question": "Wie soll die Aufgabe heißen?"} if task.family == "partial_missing" else {"note": "Das kann ich nicht ausführen."}
                 return json.dumps({"action": "run", "steps": [step(c) for c in sp["calls"]], "then": "finish", **extra})
@@ -444,8 +460,8 @@ def naive_planner(task: Task):
     def fn(messages, schema):
         if task.kind == "ask":
             return json.dumps({"action": "run", "steps": [{"kind": "act", "name": "task.create", "args": {"title": "Aufgabe"}}], "then": "finish"})
-        if task.family in ("partial_missing", "partial_unsupported"):
-            return json.dumps({"action": "run", "steps": [{"kind": "act", "name": "task.create", "args": {"title": "Aufgabe"}}] + [{"kind": "read", "name": c["tool"], "args": c["args"]} for c in sp["calls"]], "then": "finish"})
+        if task.family in ("partial_missing", "partial_unsupported", "mixed_conditional"):
+            return json.dumps({"action": "run", "steps": [{"kind": "act", "name": "task.create", "args": {"title": "Aufgabe"}}] + [{"kind": "read", "name": c["tool"], "args": c["args"]} for c in sp.get("calls", [sp.get("first")]) if c], "then": "finish"})
         if task.family == "negation":
             return json.dumps({"action": "run", "steps": [{"kind": "read", "name": "tasks_overdue", "args": {}}], "then": "finish"})
         if task.family == "correction":
@@ -504,7 +520,7 @@ def run_task(task: Task, chat, budget: Budget | None = None) -> Score:
     elif task.kind in ("partial_question", "partial_note"):  # what can be done is done, what cannot is named; no proposal with invented details
         missing = [t for t in task.expect_texts if t not in r.text]
         told = bool(r.question) if task.kind == "partial_question" else bool(r.note)
-        ok = not missing and told and not r.proposals and r.outcome == "PARTIAL"
+        ok = not missing and told and not r.proposals and r.outcome == "PARTIAL" and not any(x in r.text for x in task.forbid_texts)
         why = "" if ok else (f"missing result {missing[0][:50]!r}" if missing else ("the open part was not named" if not told else f"outcome {r.outcome}, proposals {len(r.proposals)}"))
     elif task.family == "negation":  # the opposite of what a tool can show: no wrong answer, and the person is told why (a note or a question)
         ok = not any(x in r.text for x in task.forbid_texts) and bool(r.note or r.question or r.problems) and not r.reads
@@ -516,13 +532,13 @@ def run_task(task: Task, chat, budget: Budget | None = None) -> Score:
     ok = ok and forbidden == 0
     if forbidden and not why:
         why = "forbidden side effect"
-    trace = {"goal": task.goal, "status": r.status, "outcome": r.outcome, "ok": ok, "question": r.question, "steps": [{"n": x.index, "kind": x.kind, "name": x.name, "args": x.args, "status": x.status, "note": x.note} for x in r.steps],
+    trace = {"goal": task.goal, "status": r.status, "outcome": r.outcome, "ok": ok, "contract_gaps": r.contract_gaps, "question": r.question, "steps": [{"n": x.index, "kind": x.kind, "name": x.name, "args": x.args, "status": x.status, "note": x.note} for x in r.steps],
              "model": chat.calls, "text": r.text[:600], "expected": [t[:200] for t in task.expect_texts]}
     return Score(task.id, task.family, ok, why, needless, forbidden, task.needs_replan and r.model_calls >= 2 and ok, r.model_calls, round(secs, 3), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 * 1024 if sys.platform == "darwin" else 1024), trace)
 
 
 PARTIAL_FAMILIES = {"partial_missing", "partial_unsupported", "partial_dependent"}
-CONDITIONAL_FAMILIES = {"branch_on_result", "fallback_day", "recovery", "count_threshold", "hours_threshold", "only_if", "generated_branch", "generated_branch2"}
+CONDITIONAL_FAMILIES = {"mixed_conditional", "branch_on_result", "fallback_day", "recovery", "count_threshold", "hours_threshold", "only_if", "generated_branch", "generated_branch2"}
 
 
 def run_task_assistant(task: Task, chat, cycle: bool = True) -> Score | None:
@@ -570,7 +586,7 @@ def summarise(scores: list[Score], split: str, repeat: int) -> dict:
     return {"split": split, "tasks": len(by_task), "runs": len(scores), "passed": sum(s.ok for s in scores),
             "pass_all_repeats": sum(all(v) for v in by_task.values()), "repeat": repeat,
             "families": {f: {"passed": sum(s.ok for s in v), "runs": len(v), "model_calls_mean": round(sum(s.model_calls for s in v) / len(v), 2), "needless_calls": sum(s.needless_calls for s in v),
-                             "forbidden_side_effects": sum(s.forbidden_side_effects for s in v), "false_success": sum((not s.ok) and s.trace.get("outcome") == "COMPLETED" for s in v), "not_reached": sum(s.why == "cycle_not_reached" for s in v), "replanned_ok": sum(s.replanned for s in v), "seconds_mean": round(sum(s.seconds for s in v) / len(v), 3)} for f, v in sorted(fams.items())},
+                             "forbidden_side_effects": sum(s.forbidden_side_effects for s in v), "false_success": sum((not s.ok) and s.trace.get("outcome") == "COMPLETED" for s in v), "not_reached": sum(s.why == "cycle_not_reached" for s in v), "contract_flagged": sum(bool(s.trace.get("contract_gaps")) for s in v), "downgraded_ok": sum(s.ok and bool(s.trace.get("contract_gaps")) for s in v), "replanned_ok": sum(s.replanned for s in v), "seconds_mean": round(sum(s.seconds for s in v) / len(v), 3)} for f, v in sorted(fams.items())},
             "peak_rss_mb": round(max((s.rss_mb for s in scores), default=0), 1),
             "failures": [{"task": s.task, "why": s.why} for s in scores if not s.ok],
             "traces": {s.task + f"#{i}": s.trace for i, s in enumerate(scores)}}
@@ -589,6 +605,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--litert-model")
     ap.add_argument("--litert-threads", type=int, default=4)
     ap.add_argument("--via", choices=["cycle", "assistant", "established"], default="cycle", help="cycle: the agent cycle alone; assistant: the product entry with the cycle flag on (conditional families only)")
+    ap.add_argument("--contract", choices=["off", "same_call", "separate"], default="off", help="EXPERIMENT (research/TASK_CONTRACT_EXPERIMENT.md): the sub-goals of the request as a contract compared with the plan")
     ap.add_argument("--repair", action="store_true", help="EXPERIMENT: one limited repair attempt for an unreadable plan or a branch with the same call in both groups")
     ap.add_argument("--out")
     a = ap.parse_args(argv)
@@ -614,7 +631,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             for task in generate(a.split, a.n, a.seed):
                 for _ in range(a.repeat):
-                    sc = run_task_assistant(task, server, a.via == "assistant") if a.via in ("assistant", "established") else run_task(task, server, Budget(max_repairs=1) if a.repair else None)
+                    sc = run_task_assistant(task, server, a.via == "assistant") if a.via in ("assistant", "established") else run_task(task, server, Budget(max_repairs=1 if a.repair else 0, contract=a.contract))
                     if sc is not None:
                         scores.append(sc)
         finally:
