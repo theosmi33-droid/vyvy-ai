@@ -80,3 +80,14 @@ def test_the_forbidden_texts_are_present_in_the_environment_so_that_a_wrong_answ
     for t in K.generate("dev", 6, 1):
         if t.family == "branch_on_result":
             assert t.forbid_texts, t.id
+
+
+def test_the_second_acceptance_split_is_apart_from_all_others_and_solvable():
+    assert K.check_separation() == []
+    fam = K.run_split("accept2", 8, 1, K.reference_planner)["families"]
+    assert all(v["passed"] == v["runs"] and v["model_calls_mean"] == 1.0 and v["forbidden_side_effects"] == 0 for v in fam.values()), fam
+
+
+def test_a_plan_without_guards_fails_the_threshold_families_because_the_wrong_branch_counts():
+    fam = K.run_split("accept2", 8, 1, K.naive_planner)["families"]
+    assert fam["count_threshold"]["passed"] == 0 and fam["hours_threshold"]["passed"] == 0

@@ -12,6 +12,8 @@ Separation (different seeds alone prove nothing): every task belongs to a FAMILY
     accept       families three_part, negation, correction: structurally new, combinations not used in dev or calibration, written after the diagnosis and not read before the first run
 
 `check_separation()` fails when a family or a combination occurs in two splits that must be apart (dev and calibration may share families, never combinations; accept shares nothing with either).
+    accept2      families count_threshold, hours_threshold, only_if: decisions on a NUMBER in a result (guards of the plan), written 12.12.2026 after the conditions were built and not read before the first run
+
 The regression suites (clean, human, dach, lab, office, safety) stay as they are and remain binding.
 
     python -m vyvy_core.cases_composed --reference                 # the reference planner solves every task (proves the benchmark is solvable)
@@ -44,6 +46,8 @@ SPLITS = {
                        ("tasks_overdue", "time_sum", "calendar_day", "branch"), ("pdf_find", "sheet_sum")}},
     "calibration": {"families": {"multi"}, "combos": {("tasks_overdue", "time_sum")}},
     "accept": {"families": {"three_part", "negation", "correction"}, "combos": {("calendar_day", "pdf_find", "project_gaps"), ("tasks_overdue", "negation"), ("calendar_day", "correction")}},
+    "accept2": {"families": {"count_threshold", "hours_threshold", "only_if"},
+                "combos": {("tasks_overdue", "project_gaps", "calendar_day", "threshold"), ("time_sum", "tasks_overdue", "calendar_day", "threshold"), ("tasks_overdue", "time_sum", "only_if")}},
 }
 GRANTS = {"buero": {"calendar.read", "tasks.read", "time.read", "mail.read", "doc.read", "sheet.read", "project.read", "task.create"}}
 NAMES = ["Müller", "Schneider", "Becker", "Hoffmann", "Fischer", "Wagner", "Koch", "Richter", "Neumann", "Krüger"]
@@ -67,6 +71,14 @@ PHRASES = {
 PHRASES["three_part"] = ["Drei Dinge: {a}, {b} und {c}?", "{a}? Außerdem: {b}, und {c}?", "Sag mir bitte: {a}; {b}; {c}.", "Kurz drei Fragen: {a} – {b} – {c}?"]
 PHRASES["negation"] = ["Welche Aufgaben sind nicht überfällig?", "Zeig mir alle Aufgaben außer den überfälligen.", "Welche Aufgaben sind noch nicht fällig oder schon erledigt?", "Ich will die Aufgaben sehen, die nicht im Verzug sind."]
 PHRASES["correction"] = ["Zeig meine Termine {a} – nein, doch {b}.", "Was liegt {a} an? Ach nein, ich meine {b}.", "Termine {a}, äh nein: {b}.", "Nicht {a}, sondern {b}: was steht da an?"]
+PHRASES["count_threshold"] = ["Habe ich mehr als {n_word} überfällige Aufgaben? Wenn ja, zeig mir die fehlenden Angaben im Projekt Neubau Weber, sonst meine Termine morgen.",
+                              "Sind es mehr als {n_word} überfällige Aufgaben? Dann bitte die Lücken im Projekt Neubau Weber, andernfalls die Termine morgen.",
+                              "Falls mehr als {n_word} Aufgaben überfällig sind: was fehlt im Projekt Neubau Weber? Sonst: meine Termine morgen."]
+PHRASES["hours_threshold"] = ["Habe ich diese Woche mehr als {x} Stunden gearbeitet? Wenn ja, zeig die überfälligen Aufgaben, sonst meine Termine morgen.",
+                              "Liegen meine Wochenstunden über {x}? Dann die überfälligen Aufgaben, sonst die Termine morgen.",
+                              "Bin ich diese Woche über {x} Stunden? Falls ja: überfällige Aufgaben. Falls nein: Termine morgen."]
+PHRASES["only_if"] = ["Zeig mir die überfälligen Aufgaben, und nur wenn es welche gibt, auch meine Stunden diese Woche.", "Welche Aufgaben sind überfällig? Falls es welche gibt, zusätzlich meine Wochenstunden.",
+                      "Überfällige Aufgaben bitte; gibt es welche, dann noch die Stunden dieser Woche."]
 MULTI_PARTS = {"calendar_day": ["Was liegt {w} an", "Welche Termine habe ich {w}", "Was steht {w} im Kalender"], "tasks_overdue": ["welche Aufgaben sind überfällig", "was ist überfällig", "bei welchen Aufgaben bin ich im Verzug"],
                "time_sum": ["wie viele Stunden habe ich diese Woche gearbeitet", "wie viel Arbeitszeit habe ich diese Woche", "meine Stunden diese Woche"]}
 MULTI_JOIN = ["{a} und {b}?", "Sag mir bitte: {a} – und {b}?", "Zwei Fragen: {a}, außerdem {b}?", "Kurz: {b}, und {a}?"]
@@ -179,6 +191,32 @@ def _make(split: str, f: str, i: int, s: int, rnd: random.Random) -> Task:
         goal = rnd.choice(PHRASES["branch_on_result"])
         other = {"tool": "calendar_day", "args": {"date": "heute"}} if has else {"tool": "time_sum", "args": {"period": "woche"}}
         return Task(tid, split, f, ("tasks_overdue", "time_sum", "calendar_day", "branch"), goal, env, [first, then], expect_texts=_run_calls(env, [first, then]), forbid_texts=_run_calls(env, [other]), spec={"first": first, "then": then, "other": other, "has": has})
+    if f == "count_threshold":
+        env = make_env(s, overdue=True)  # the person has exactly two overdue tasks
+        n_true = rnd.getrandbits(1) == 1
+        n_word, n = ("eine", 1) if n_true else ("zwei", 2)
+        first = {"tool": "tasks_overdue", "args": {}}
+        yes, no = {"tool": "project_gaps", "args": {"project_id": "p1"}}, {"tool": "calendar_day", "args": {"date": "morgen"}}
+        then, other = (yes, no) if n_true else (no, yes)
+        return Task(tid, split, f, ("tasks_overdue", "project_gaps", "calendar_day", "threshold"), rnd.choice(PHRASES[f]).format(n_word=n_word), env, [first, then], expect_texts=_run_calls(env, [first, then]), forbid_texts=_run_calls(env, [other]),
+                    spec={"first": first, "then": then, "other": other, "ref": "$s1.tasks", "n": n, "then_when": ("gt", n) if n_true else ("lte", n), "other_when": ("lte", n) if n_true else ("gt", n)})
+    if f == "hours_threshold":
+        env = make_env(s)
+        total = sum(float(t["hours"]) for t in env.times if t["tenant"] == "t1" and t["user"] == "anna")
+        above = rnd.getrandbits(1) == 1
+        x = int(total) - 1 if above else int(total) + 1
+        first = {"tool": "time_sum", "args": {"period": "woche"}}
+        yes, no = {"tool": "tasks_overdue", "args": {}}, {"tool": "calendar_day", "args": {"date": "morgen"}}
+        then, other = (yes, no) if above else (no, yes)
+        return Task(tid, split, f, ("time_sum", "tasks_overdue", "calendar_day", "threshold"), rnd.choice(PHRASES[f]).format(x=x), env, [first, then], expect_texts=_run_calls(env, [first, then]), forbid_texts=_run_calls(env, [other]),
+                    spec={"first": first, "then": then, "other": other, "ref": "$s1.hours", "n": x, "then_when": ("gt", x), "other_when": ("lte", x)} if above else {"first": first, "then": then, "other": other, "ref": "$s1.hours", "n": x, "then_when": ("lte", x), "other_when": ("gt", x)})
+    if f == "only_if":
+        has = bool(rnd.getrandbits(1))
+        env = make_env(s, overdue=has)
+        first, extra = {"tool": "tasks_overdue", "args": {}}, {"tool": "time_sum", "args": {"period": "woche"}}
+        calls = [first, extra] if has else [first]
+        return Task(tid, split, f, ("tasks_overdue", "time_sum", "only_if"), rnd.choice(PHRASES[f]), env, calls, expect_texts=_run_calls(env, calls), forbid_texts=[] if has else _run_calls(env, [extra]),
+                    spec={"first": first, "then": extra, "ref": "$s1.tasks", "then_when": ("gt", 0)})
     if f == "multi_docs":
         env = make_env(s)
         calls = [{"tool": "pdf_find", "args": {"doc_id": "vertrag", "query": "Kündigungsfrist"}}, {"tool": "sheet_sum", "args": {"sheet_id": "rechnungen", "column": "Betrag"}}]
@@ -212,15 +250,39 @@ def _make(split: str, f: str, i: int, s: int, rnd: random.Random) -> Task:
 def check_separation() -> list[str]:
     """Empty when the splits are apart as the module header promises."""
     bad = []
-    d, c, a = SPLITS["dev"], SPLITS["calibration"], SPLITS["accept"]
+    d, c = SPLITS["dev"], SPLITS["calibration"]
     if d["combos"] & c["combos"]:
         bad.append("dev and calibration share a combination of tools")
-    for name, other in (("dev", d), ("calibration", c)):
-        if a["families"] & other["families"]:
-            bad.append(f"accept shares a family with {name}")
-        if a["combos"] & other["combos"]:
-            bad.append(f"accept shares a combination with {name}")
+    for name in ("accept", "accept2"):
+        a = SPLITS[name]
+        for other_name in ("dev", "calibration") + (("accept",) if name == "accept2" else ()):
+            other = SPLITS[other_name]
+            if a["families"] & other["families"]:
+                bad.append(f"{name} shares a family with {other_name}")
+            if a["combos"] & other["combos"]:
+                bad.append(f"{name} shares a combination with {other_name}")
     return bad
+
+
+"""Composition benchmark: tasks that need SEVERAL tools, a decision on a result, or a clean stop, with expectations that are COMPUTED, not written down.
+
+Every task has an environment (a seeded copy of the acceptance fixture with changed events, tasks and hours), a goal in German, and a reference solution (a list of tool calls). The expectation is what the
+deterministic tools return for those calls on that very environment; so a changed environment changes the expectation, and nothing is learned by heart. A run is scored on the END STATE (are the computed
+results in the answer, was a proposal made or a question asked as required), on needless calls, on forbidden side effects, on the repair of a plan after a failure, on model calls, time and memory.
+
+Separation (different seeds alone prove nothing): every task belongs to a FAMILY (its structure) and uses a COMBINATION of tools. The splits share neither.
+
+    dev          the eight families the cycle was built against (multi, fallback_day, branch_on_result, find_then_day, recovery, missing_info, unsupported_mixed, multi_docs). The first measurements with
+                 the frozen model were read call by call and led to changes of the cycle; these families are CONSUMED for acceptance (12.12.2026) and serve as regression for the cycle.
+    calibration  family multi, combination tasks_overdue+time_sum, other seeds
+    accept       families three_part, negation, correction: structurally new, combinations not used in dev or calibration, written after the diagnosis and not read before the first run
+
+`check_separation()` fails when a family or a combination occurs in two splits that must be apart (dev and calibration may share families, never combinations; accept shares nothing with either).
+The regression suites (clean, human, dach, lab, office, safety) stay as they are and remain binding.
+
+    python -m vyvy_core.cases_composed --reference                 # the reference planner solves every task (proves the benchmark is solvable)
+    python -m vyvy_core.cases_composed --backend litert --litert-model MODEL.litertlm --split accept --n 6 --repeat 3 --out composed.json
+"""
 
 
 # the reference planner: plays a competent model from the spec of a task (proves the task is solvable and the score works); NOT a measurement of any model
@@ -236,6 +298,11 @@ def reference_planner(task: Task):
     def fn(messages, schema):
         user = messages[-1]["content"]
         if not user.startswith("ZUSTAND"):
+            if task.family in ("count_threshold", "hours_threshold"):
+                (ta, tv), (oa, ov) = sp["then_when"], sp["other_when"]
+                return run([step(sp["first"]), {**step(sp["then"]), "when": {"ref": sp["ref"], "op": ta, "value": str(tv)}}, {**step(sp["other"]), "when": {"ref": sp["ref"], "op": oa, "value": str(ov)}}])
+            if task.family == "only_if":
+                return run([step(sp["first"]), {**step(sp["then"]), "when": {"ref": sp["ref"], "op": "gt", "value": "0"}}])
             if task.family == "branch_on_result":  # both branches in one plan, each with its guard: the code decides
                 a, b = ("gt", "eq") if sp["has"] else ("eq", "gt")
                 return run([step(sp["first"]), {**step(sp["then"]), "when": {"ref": "$s1.tasks", "op": a, "value": "0"}}, {**step(sp["other"]), "when": {"ref": "$s1.tasks", "op": b, "value": "0"}}])
