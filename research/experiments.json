@@ -2039,5 +2039,28 @@
   "runtime_version": "litert-lm-api 0.20.1",
   "workflow": "composed-bench.yml",
   "hardware": "GitHub-Runner x86-64"
+ },
+ {
+  "id": "E-104",
+  "hypothesis": "Das eingefrorene E2B und die größere Gemma-Variante E4B lösen im Agentenzyklus unbekannte, aus Teilen erzeugte Verzweigungsaufgaben (accept3: vier Messwerte, Schwelle, zwei Gruppen aus fünf Werkzeugen) gleich gut",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-100",
+   "E-103"
+  ],
+  "commit": "eb38b0c",
+  "run_id": "composed-bench.yml: 48997020234 (E2B), 48997023835 (E4B), je 24 Aufgaben, ein Durchlauf",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "quality": "Gemessen, GitHub-Runner x86-64, deterministisch, 24 erzeugte Aufgaben vor dem ersten Lauf geschrieben und ungelesen. E2B 18/24 (75 %), E4B 23/24 (96 %); gepaart: beide 18, nur E4B 5, nur E2B 0, keines 1, Obergrenze 23. Falsche Erfolgsmeldungen (nicht bestanden, aber COMPLETED): E2B 3, E4B 1. Unnötige Aufrufe: E2B 9, E4B 4. Fehlerklassen von E2B (nach dem Lesen der Fehler, kein Code darauf abgestimmt): dieselbe Gruppe der Nein-Seite steht zusätzlich in der Ja-Gruppe (3), das Werkzeug doc_compare statt pdf_find für „Kündigungsfrist im Vertrag“ (3). Regeln aus Laufzeitsignalen: E2B zuerst, dann E4B bei abgelehntem Schritt oder Unregelmäßigkeit: 20 bis 21 von 24 bei 2 bis 3 Aufgaben mit beiden Modellen; E4B zuerst: 23. RSS-Spitze E2B 3,6 GB, E4B 4,6 GB. Die Upstream-Datei von E4B ist nicht das eingefrorene Professional-Artefakt",
+  "decision": "Kein Modellwechsel und keine Modellauswahl; der Befund stützt, dass ein größeres Modell bei unbekannten Verzweigungsstrukturen spürbar besser plant (Hypothese Qualitätsgewinn auf besserer Hardware, nicht auf dem eingefrorenen Artefakt belegt). accept3 gilt für E2B als gelesen; neue ungelesene Familien nötig",
+  "reason": "Gleicher Zyklus, gleiche Prüfungen im Code, gleiche Aufgaben: der Unterschied liegt im Plan des Modells. Beide Fehlerklassen von E2B sind Planfehler, die der Code nicht entscheiden kann. Stichprobe klein (24), ein Durchlauf",
+  "model_hash": "E2B 2e12bfd8, E4B Upstream f254b5ba6e36",
+  "runtime_version": "litert-lm-api 0.20.1",
+  "workflow": "composed-bench.yml",
+  "hardware": "GitHub-Runner x86-64"
  }
 ]
