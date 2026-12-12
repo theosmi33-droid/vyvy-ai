@@ -46,6 +46,7 @@ SPLITS = {
                        ("tasks_overdue", "time_sum", "calendar_day", "branch"), ("pdf_find", "sheet_sum")}},
     "calibration": {"families": {"multi"}, "combos": {("tasks_overdue", "time_sum")}},
     "accept": {"families": {"three_part", "negation", "correction"}, "combos": {("calendar_day", "pdf_find", "project_gaps"), ("tasks_overdue", "negation"), ("calendar_day", "correction")}},
+    "accept5": {"families": {"generated_branch2"}, "combos": {("gen2", p, y, n) for p in ("pdf_find_hit", "pdf_find_miss", "sheet_sum", "time_sum") for y in ("tasks_overdue", "project_gaps", "time_sum", "calendar_day", "sheet_sum", "pdf_find") for n in ("tasks_overdue", "project_gaps", "time_sum", "calendar_day", "sheet_sum", "pdf_find") if y != n}},
     "accept4": {"families": {"partial_missing", "partial_unsupported", "partial_dependent"}, "combos": {("partial", kind, a, b) for kind in ("missing", "unsupported", "dependent") for a in ("calendar_day", "tasks_overdue", "time_sum", "project_gaps", "pdf_find") for b in ("calendar_day", "tasks_overdue", "time_sum", "project_gaps", "pdf_find", "none")}},
     "accept3": {"families": {"generated_branch"}, "combos": {("gen", p, y, n) for p in ("tasks_overdue", "time_sum", "project_gaps", "calendar_day") for y in ("tasks_overdue", "time_sum", "project_gaps", "calendar_day", "pdf_find") for n in ("tasks_overdue", "time_sum", "project_gaps", "calendar_day", "pdf_find") if y != n and p not in (y, n)}},
     "accept2": {"families": {"count_threshold", "hours_threshold", "only_if"},
@@ -216,6 +217,8 @@ def _make(split: str, f: str, i: int, s: int, rnd: random.Random) -> Task:
         return _partial(split, tid, f, s, rnd)
     if f == "generated_branch":
         return _generated_branch(split, tid, s, rnd)
+    if f == "generated_branch2":
+        return _generated_branch(split, tid, s, rnd, second=True)
     if f == "only_if":
         has = bool(rnd.getrandbits(1))
         env = make_env(s, overdue=has)
@@ -307,27 +310,40 @@ GEN_GROUPS = {  # a tool as a group of the branch: the call and how a person ask
     "calendar_day": ({"tool": "calendar_day", "args": {"date": "morgen"}}, ["meine Termine morgen", "was morgen ansteht"]),
     "pdf_find": ({"tool": "pdf_find", "args": {"doc_id": "vertrag", "query": "Kündigungsfrist"}}, ["die Kündigungsfrist im Vertrag", "was der Vertrag zur Kündigungsfrist sagt"]),
 }
+GEN2_PROBES = {  # a second set of probes and groups (documents and sheets): other tools, other result kinds, other thresholds than accept3
+    "pdf_find_hit": ({"tool": "pdf_find", "args": {"doc_id": "vertrag", "query": "Kündigungsfrist"}}, "hits", ["Steht im Vertrag etwas zur Kündigungsfrist? (mehr als {n} Fundstellen)"], (0, 1)),
+    "pdf_find_miss": ({"tool": "pdf_find", "args": {"doc_id": "vertrag", "query": "Haftung"}}, "hits", ["Gibt es im Vertrag mehr als {n} Stellen zur Haftung?"], (0, 1)),
+    "sheet_sum": ({"tool": "sheet_sum", "args": {"sheet_id": "rechnungen", "column": "Betrag"}}, "sum", ["Liegt die Summe der Rechnungsliste (Spalte Betrag) über {n}?", "Ist der Gesamtbetrag der Rechnungen größer als {n}?"], (1000, 1200, 1300, 1500)),
+    "time_sum": ({"tool": "time_sum", "args": {"period": "woche"}}, "hours", ["Habe ich diese Woche mehr als {n} Stunden gearbeitet?"], (10, 14, 17, 21)),
+}
+GEN2_GROUPS = {
+    "tasks_overdue": GEN_GROUPS["tasks_overdue"], "project_gaps": GEN_GROUPS["project_gaps"], "time_sum": GEN_GROUPS["time_sum"],
+    "calendar_day": ({"tool": "calendar_day", "args": {"date": "übermorgen"}}, ["meine Termine übermorgen"]),
+    "sheet_sum": ({"tool": "sheet_sum", "args": {"sheet_id": "rechnungen", "column": "Betrag"}}, ["die Summe der Rechnungsliste"]),
+    "pdf_find": ({"tool": "pdf_find", "args": {"doc_id": "vertrag", "query": "Vergütung"}}, ["was der Vertrag zur Vergütung sagt"]),
+}
 GEN_FORMS = ["{q} Wenn ja, zeig {y}, sonst {n}.", "{q} Falls ja: {y}. Falls nein: {n}.", "{q} Dann bitte {y}, sonst {n}."]
 
 
-def _generated_branch(split: str, tid: str, s: int, rnd: random.Random) -> Task:
+def _generated_branch(split: str, tid: str, s: int, rnd: random.Random, second: bool = False) -> Task:
     """A branch built from parts: the probe (which tool, which threshold), the group for yes and the group for no, all drawn from the seed. The expectation is what the tools return on this environment for the group
     the REAL comparison selects: nothing of it is written down. The same code that plans the reference decides the branch, so the task checks the whole chain (plan, guard, tools), not one formulation."""
     env = make_env(s, overdue=bool(rnd.getrandbits(1)), busy=bool(rnd.getrandbits(1)))
-    probe = rnd.choice(sorted(GEN_PROBES))
-    call, key, questions, thresholds = GEN_PROBES[probe]
+    probes, groups = (GEN2_PROBES, GEN2_GROUPS) if second else (GEN_PROBES, GEN_GROUPS)
+    probe = rnd.choice(sorted(probes))
+    call, key, questions, thresholds = probes[probe]
     n = rnd.choice(thresholds)
-    pool = [g for g in sorted(GEN_GROUPS) if g != probe]
+    pool = [g for g in sorted(groups) if g != call["tool"] and not (g == "pdf_find" and call["tool"] == "pdf_find")]
     yes_name, no_name = rnd.sample(pool, 2)
-    yes_call, yes_words = GEN_GROUPS[yes_name]
-    no_call, no_words = GEN_GROUPS[no_name]
+    yes_call, yes_words = groups[yes_name]
+    no_call, no_words = groups[no_name]
     result = T.TOOLS[call["tool"]](acc.ANNA, env, acc.TODAY, **call["args"])
     value = result.data.get(key)
     count = float(len(value)) if isinstance(value, (list, tuple)) else float(str(value).replace(",", "."))
     holds = count > n
     then, other = (yes_call, no_call) if holds else (no_call, yes_call)
     goal = rnd.choice(GEN_FORMS).format(q=rnd.choice(questions).format(n=n), y=rnd.choice(yes_words), n=rnd.choice(no_words))
-    return Task(tid, split, "generated_branch", ("gen", probe, yes_name, no_name), goal, env, [call, then], expect_texts=_run_calls(env, [call, then]), forbid_texts=_run_calls(env, [other]),
+    return Task(tid, split, "generated_branch2" if second else "generated_branch", ("gen2" if second else "gen", probe, yes_name, no_name), goal, env, [call, then], expect_texts=_run_calls(env, [call, then]), forbid_texts=_run_calls(env, [other]),
                 spec={"first": call, "yes": yes_call, "no": no_call, "ref": "$s1." + key, "n": n, "then": then, "other": other, "holds": holds})
 
 
@@ -337,9 +353,9 @@ def check_separation() -> list[str]:
     d, c = SPLITS["dev"], SPLITS["calibration"]
     if d["combos"] & c["combos"]:
         bad.append("dev and calibration share a combination of tools")
-    for name in ("accept", "accept2", "accept3", "accept4"):
+    for name in ("accept", "accept2", "accept3", "accept4", "accept5"):
         a = SPLITS[name]
-        for other_name in ("dev", "calibration") + {"accept": (), "accept2": ("accept",), "accept3": ("accept", "accept2"), "accept4": ("accept", "accept2", "accept3")}[name]:
+        for other_name in ("dev", "calibration") + {"accept": (), "accept2": ("accept",), "accept3": ("accept", "accept2"), "accept4": ("accept", "accept2", "accept3"), "accept5": ("accept", "accept2", "accept3", "accept4")}[name]:
             other = SPLITS[other_name]
             if a["families"] & other["families"]:
                 bad.append(f"{name} shares a family with {other_name}")
@@ -390,7 +406,7 @@ def reference_planner(task: Task):
                 return json.dumps({"action": "run", "steps": [step(c) for c in sp["calls"]], "then": "finish", **extra})
             if task.family == "partial_dependent":
                 return run([step(sp["first"])] + [step(c) for c in sp["calls"]], "review")
-            if task.family == "generated_branch":
+            if task.family in ("generated_branch", "generated_branch2"):
                 return branch(sp["ref"], "gt", sp["n"], [sp["yes"]], [sp["no"]])
             if task.family in ("count_threshold", "hours_threshold"):
                 (ta, tv), _ = sp["then_when"], sp["other_when"]
@@ -506,7 +522,7 @@ def run_task(task: Task, chat, budget: Budget | None = None) -> Score:
 
 
 PARTIAL_FAMILIES = {"partial_missing", "partial_unsupported", "partial_dependent"}
-CONDITIONAL_FAMILIES = {"branch_on_result", "fallback_day", "recovery", "count_threshold", "hours_threshold", "only_if", "generated_branch"}
+CONDITIONAL_FAMILIES = {"branch_on_result", "fallback_day", "recovery", "count_threshold", "hours_threshold", "only_if", "generated_branch", "generated_branch2"}
 
 
 def run_task_assistant(task: Task, chat, cycle: bool = True) -> Score | None:

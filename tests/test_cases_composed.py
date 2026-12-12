@@ -128,3 +128,18 @@ def test_every_generated_partial_task_has_computed_expectations_and_is_solvable(
     task = K._make("accept4", family, 0, seed, K.random.Random(seed))
     assert task.expect_texts, task.goal
     assert K.run_task(task, K.Scripted(K.reference_planner(task))).ok, task.goal
+
+
+@settings(max_examples=40, deadline=None)
+@given(st.integers(min_value=0, max_value=10**6))
+def test_every_generated_branch_of_the_second_pool_is_solvable_and_its_expectation_computed(seed):
+    task = K._make("accept5", "generated_branch2", 0, seed, K.random.Random(seed))
+    assert task.expect_texts and set(task.expect_texts).isdisjoint(task.forbid_texts), task.goal
+    assert K.run_task(task, K.Scripted(K.reference_planner(task))).ok, task.goal
+
+
+def test_the_second_generated_pool_uses_other_tools_than_the_first_and_both_outcomes():
+    assert K.check_separation() == []
+    tasks = K.generate("accept5", 24, 1)
+    assert {t.spec["holds"] for t in tasks} == {True, False} and {t.combo[1] for t in tasks} >= {"pdf_find_hit", "sheet_sum"}
+    assert K.run_split("accept5", 24, 1, K.naive_planner)["passed"] == 0
