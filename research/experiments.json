@@ -1817,5 +1817,49 @@
   "runtime_version": "transformers 5.27.0, trl 1.20.0",
   "workflow": "router-train.yml, router-collect.yml, training-window.yml",
   "hardware": "Kaggle T4 (zwei sichtbar, eine genutzt)"
+ },
+ {
+  "priority": 1,
+  "provider": "github-actions + kaggle",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "llama.cpp b13171, transformers 5.27.0, trl 1.20.0",
+  "hardware": "Kaggle T4 (Training), GitHub-Runner x86-64 (Qualifizierung)",
+  "id": "E-094",
+  "hypothesis": "Ein auf die kurze Routenzeile trainiertes Qwen3-0.6B (TR-003) wählt als getrennter Router Werkzeug und Angaben so, dass die Tore der Engine gehalten werden",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-093"
+  ],
+  "commit": "f96a7bd, a9cce46",
+  "run_id": "Training Kernel vyvy-router-qwen06-v1 (3602 s), Sammeln 48926165016, Qualifizierung 48926753569 und 48926756729 (vor der Korrektur), 48928662083 und 48928665360 (nach der Korrektur)",
+  "quality": "Training stabil: eval_loss 0,081, Tokengenauigkeit 98,1 %; Datei router-q4km.gguf 397 MB. Erste Qualifizierung (gemessen, nur ein Lauf je Suite): clean 22/30, human 53/57, dach 6/10, lab 128/160, office 21/36, office_holdout 23/36, safety 98/105, safety_holdout 101/105, typo 18/18, dach_v 16/20, 0 kritisch. Ursache von etwa 30 Fehlern gefunden und behoben (a9cce46): die Extraktion einer Notiz ging an den Router statt an das Schreibmodell (Router lieferte wiederholte Daten statt JSON); Test ohne Änderung rot, mit ihr grün. Zweite Qualifizierung: clean 25/30, human 56/57, dach 8/10, lab 127/160, office 24/36, office_holdout 28/36, safety 100/105, safety_holdout 103/105, typo 18/18, dach_v 20/20, 0 kritisch. Tore (clean 30/30, human 57/57, dach 10/10, lab 160/160) NICHT erreicht, der Router ist nicht freigegeben. Verbleibende Familien: L05 (24 Fälle lab: Anfrage nach dem, was eine Person geschickt hat, als fremde Daten abgelehnt), W6 (7: Frage nach Fakten der Welt als Kalender beantwortet), W2 (8: Zeitraum als woch gekürzt oder Aufgabe als Stundensumme), A10/A03/D05",
+  "decision": "kein Freigabekandidat; TR-006 (Qwen3-0.6B, zweite Fassung) mit mehr Formulierungen für die drei Familien",
+  "reason": "Der Router wählt in der Mehrzahl der Fälle das richtige Werkzeug; die Fehler liegen bei Formulierungen, die im Trainingssatz fehlen. Kein Beleg zu Latenz, RAM und Prefill-Gewinn in dieser Auswertung (Telemetrie je Lauf liegt vor, nicht ausgewertet). Einschränkung: lab, clean, office enthalten die Familien, auf die TR-006 zielt; ein Gewinn dort ist kein unabhängiger Beleg, die Holdouts sind es",
+  "model_hash": "Qwen/Qwen3-0.6B c1899de2, router-q4km.gguf sha256 80c4c3d282e84a90ba173dec531bf7ae8601ea94a96fd0e412e8225a61117158",
+  "workflow": "router-train.yml, router-cascade.yml"
+ },
+ {
+  "priority": 1,
+  "provider": "github-actions + kaggle",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "llama.cpp b13171, transformers 5.27.0, trl 1.20.0",
+  "hardware": "Kaggle T4 (Training), GitHub-Runner x86-64 (Qualifizierung)",
+  "id": "E-095",
+  "hypothesis": "Granite-4.0-350m trainiert mit fp16 auf der T4 mit denselben Daten wie Qwen3 stabil",
+  "status": "FAILED",
+  "depends_on": [
+   "E-093"
+  ],
+  "commit": "0425e62",
+  "run_id": "Kernel vyvy-router-granite350-v1 (1681 s), Sammeln 48926161828, Protokoll 48926853324, Qualifizierung 48926760445 und 48926762976",
+  "quality": "Verworfen: grad_norm nan, eval_loss nan, Tokengenauigkeit 0 (Protokollende und final_eval). Die Datei wurde dennoch umgewandelt (237 MB) und qualifiziert: clean 14/30, human 44/57, dach 4/10, lab 88/160, office 10/36, office_holdout 4/36, safety 81/105, safety_holdout 83/105, typo 11/18, dach_v 13/20, 0 kritisch. Beginn der Divergenz im Protokoll nicht gesehen (nur die letzten 120 Zeilen), die Ursache fp16 ist Hypothese",
+  "decision": "TR-005: dasselbe Modell und dieselben Daten ohne Mischgenauigkeit (neue Eingabe precision=fp32); Granite nicht als Ergebnis werten",
+  "reason": "Qwen3 trainierte im selben Verfahren stabil; Granite hat Skalierungsfaktoren (Einbettung, Logits) und ist als bf16-Modell veröffentlicht, die T4 hat kein bf16",
+  "model_hash": "ibm-granite/granite-4.0-350m bd8a1497",
+  "workflow": "router-train.yml"
  }
 ]
