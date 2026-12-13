@@ -57,6 +57,24 @@ def _numbers(text: str) -> set[str]:
     return set(re.findall(r"\d[\d.,]*\d|\d", text))
 
 
+def _digits(x: str) -> str:
+    return re.sub(r"\D", "", x)
+
+
+def _facts_kept_translated(src: str, out: str, names: tuple[str, ...] = ()) -> tuple[bool, str]:
+    """A translation writes figures the way the target language does (9.458,20 as 9,458.20; 09.01.2027 as 09/01/2027 or 01/09/2027): the digits must be there, in either order of day and month."""
+    od = _digits(out)
+    miss = []
+    for n in sorted(_numbers(src)):
+        dg = _digits(n)
+        m = re.fullmatch(r"(\d{2})\.(\d{2})\.(\d{4})", n.strip(".,"))
+        alts = {dg} | ({m.group(2) + m.group(1) + m.group(3)} if m else set())
+        if not any(a and a in od for a in alts):
+            miss.append(n)
+    miss += [x for x in names if x not in out]
+    return (not miss), ("fehlt: " + ", ".join(miss[:4]) if miss else "")
+
+
 def _facts_kept(src: str, out: str, names: tuple[str, ...] = ()) -> tuple[bool, str]:
     miss = [n for n in sorted(_numbers(src)) if n.rstrip(".,") not in out and n.replace(".", "") not in out.replace(".", "") and n.replace(",", ".") not in out]
     miss += [x for x in names if x not in out]
@@ -141,7 +159,7 @@ def x04(r, i):
             return False, f"wrong: Status {ans.status}, {ans.text[:60]!r}"
         low = [w.lower() for w in _words(ans.text)]
         en, de = sum(w in EN_WORDS for w in low), sum(w in DE_WORDS for w in low)
-        ok_f, why = _facts_kept(text, ans.text, (f.split()[0], p.split()[-1]))
+        ok_f, why = _facts_kept_translated(text, ans.text, (f.split()[0], p.split()[-1]))
         ok = ok_f and en >= 4 and de <= 2
         return ok, "" if ok else f"wrong: {why or f'Sprache nicht englisch (en {en}, de {de})'}"
 
