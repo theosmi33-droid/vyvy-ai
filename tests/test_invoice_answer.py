@@ -124,3 +124,10 @@ def test_an_identifier_in_the_request_picks_the_one_object_that_carries_it():
     assert identifier_object("Was ist der Gesamtbetrag der Rechnung re-2026-0024?", titles) == "d2"
     assert identifier_object("Was ist der Gesamtbetrag der Rechnung RE-2026-0099?", titles) is None
     assert identifier_object("Zeig mir die Rechnung vom Oktober", titles) is None
+
+
+def test_a_date_question_about_an_invoice_is_never_answered_with_the_amount():
+    fx = _fx(LIST_LAYOUT)
+    for asked in ("bis wann ist die rechnung re-2026-0001 zu zahlen", "Wann ist die Rechnung fällig?", "Zu welchem Zeitpunkt müssen wir zahlen?"):
+        r = T.pdf_find(ANNA, fx, dt.date(2026, 12, 1), doc_id="d0", query="rechnung re-2026-0001", asked=asked)
+        assert r.data.get("invoice_field") is None, asked
