@@ -1,0 +1,50 @@
+name: Product lifecycle on every free platform – install, first question, update, roll back, uninstall (stand-in model, nothing is switched on)
+
+# tools/lifecycle_check.py: the consumer package is built, installed into a FRESH folder with its own environment, set up, asked, restarted, updated, rolled back, damaged and diagnosed, uninstalled with and
+# without the data, and removed; every step runs the installed program in its own process. The model is a stand-in (a tiny file signed with a throw-away test signature): the mechanics are real on the
+# system, the model is not. Result: CLOUD_VERIFIED for the mechanics, SIMULATED for the model; never a real-hardware or product release. Free hosted runners, no cost, no credentials.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lifecycle:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: windows-x64, runner: windows-latest}
+          - {name: macos-arm64, runner: macos-26}
+          - {name: macos-intel, runner: macos-26-intel}
+          - {name: linux-x64, runner: ubuntu-24.04}
+          - {name: linux-arm64, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Test signature library (the runner's own Python, only for the stand-in package)
+        run: pip install --quiet cryptography==51.0.1
+      - name: The whole life of the package
+        run: python tools/lifecycle_check.py --out lifecycle.json 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Report
+        if: always()
+        run: python -c "import json; d=json.load(open('lifecycle.json')); print(json.dumps(d, ensure_ascii=False, indent=1))" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: lifecycle-${{ matrix.name }}
+          path: lifecycle.json
+          retention-days: 30
+          if-no-files-found: ignore
