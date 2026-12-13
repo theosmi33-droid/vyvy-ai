@@ -1235,7 +1235,8 @@ _EDIT_MODES = [
     ("translate", re.compile(r"(?i)\b(?:über|ueber)setz\w*")),
     ("shorten", re.compile(r"(?i)\bk(?:ü|ue)rz\w*")),
     ("correct", re.compile(r"(?i)\bkorrigier\w*|\brechtschreib\w*|\bgrammatik\w*")),
-    ("tone", re.compile(r"(?i)\b(?:höflicher|hoeflicher|freundlicher|professioneller|sachlicher|formeller|geschäftsmäßig\w*|geschaeftsmaessig\w*)\b")),
+    ("tone", re.compile(r"(?i)\b(?:höflich\w*|hoeflich\w*|freundlich\w*|professionell\w*|sachlich\w*|formell\w*|geschäftsmäßig\w*|geschaeftsmaessig\w*)\b")),
+    ("summarize", re.compile(r"(?i)\bzusammenfass\w*|\bfass\w*\s+(?:\w+\s+){0,3}zusammen\b|\bkurzfassung\w*|\bresümier\w*")),
     ("reword", re.compile(r"(?i)\bformulier\w*\s+(?:\w+\s+){0,3}um\b|\bumformulier\w*|\bneu\s+formulier\w*|\bverbesser\w*")),
 ]
 _LANGS = {"englisch": "Englische", "französisch": "Französische", "franzoesisch": "Französische", "italienisch": "Italienische", "spanisch": "Spanische", "deutsch": "Deutsche"}

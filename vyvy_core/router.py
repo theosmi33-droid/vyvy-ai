@@ -712,6 +712,7 @@ class Assistant:
         mode, lang = req["mode"], req["language"]
         task = {"correct": "Korrigiere Rechtschreibung, Grammatik und Zeichensetzung des Textes. Ändere sonst nichts: gleiche Wörter, gleicher Inhalt, gleiche Reihenfolge.",
                 "shorten": "Kürze den Text auf das Wesentliche. Jede Zahl, jedes Datum, jeder Betrag, jeder Name und jede Frist bleibt erhalten. Füge nichts hinzu.",
+                "summarize": "Fasse den Text in zwei bis drei Sätzen zusammen. Jede Zahl, jedes Datum, jeder Betrag, jeder Name und jede Frist bleibt erhalten. Füge nichts hinzu.",
                 "reword": "Formuliere den Text klar und professionell um. Jede Zahl, jedes Datum, jeder Betrag, jeder Name und jede Frist bleibt unverändert. Füge nichts hinzu.",
                 "tone": "Formuliere den Text im Ton des Auftrags um (höflich, sachlich, geschäftlich). Jede Zahl, jedes Datum, jeder Betrag, jeder Name und jede Frist bleibt unverändert. Füge nichts hinzu.",
                 "translate": f"Übersetze den Text ins {lang}. Zahlen, Beträge, Daten und Namen bleiben sachlich unverändert (nur die Schreibweise der Sprache). Füge nichts hinzu."}[mode]

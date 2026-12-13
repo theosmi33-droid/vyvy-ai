@@ -79,3 +79,11 @@ def test_facts_preserved_names_figures_dates_and_firms():
     assert V.facts_preserved(SRC, FIXED)["ok"]
     assert V.facts_preserved(SRC, FIXED.replace("Weber GmbH", "Weber"))["lost_names"] == ["Weber GmbH"]
     assert V.facts_preserved(SRC, FIXED.replace("12.12.2026", "13.12.2026"))["added_dates"] == ["2026-12-13"]
+
+
+def test_a_summary_and_the_plain_form_of_a_tone_word_are_edit_requests_of_a_given_text():
+    txt = "Frau Berger meldet, dass die Lieferung sich bis zum 14.01.2027 verzögert und 1.200,00 Euro Mehrkosten entstehen."
+    assert T.text_edit_request("Fasse den Text kurz zusammen: " + txt)["mode"] == "summarize"
+    assert T.text_edit_request("Zusammenfassung bitte: " + txt)["mode"] == "summarize"
+    assert T.text_edit_request("Mach das bitte sachlich und mit Sie: " + txt)["mode"] == "tone"
+    assert T.text_edit_request("Fasse die Mail von Frau Berger zusammen") is None  # a mail of the application, no text given
