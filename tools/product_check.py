@@ -44,6 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--provenance", type=Path, default=None, help="runtime-provenance.json written by the workflow (commit, cache key, cache hit, toolchain, binary hash); copied into the report")
     ap.add_argument("--fixed-flag", action="append", default=[], help="one extra server flag for this measurement only, e.g. '-np 1' (the profile file is not changed); letters, digits, dash, space")
     ap.add_argument("--context", type=int, default=0, help="context tokens for this measurement (0 = the profile's own); the profile file is not changed")
+    ap.add_argument("--text", default="", help="after the clean suite: the paired language quality (vyvy_core/cases_text.py) with THIS server: seed and cases per family, e.g. 1:6,2:6")
     ap.add_argument("--budget-mb", type=int, default=0, help="measurement only: the class budget (hard cgroup limit and the budget of the memory step) in decimal MB instead of the class value, e.g. 3600 for a 10 % reserve under 4000 (0 = the class value)")
     ap.add_argument("--virtual", default="", help="after the clean suite: tasks of the simulated companies (Virtual Office) with THIS server: world seed and tasks per kind, e.g. 1:2,2:2")
     ap.add_argument("--composed", default="", help="after the clean suite: unknown tasks of the composition benchmark through the cycle with THIS server, e.g. accept5:12,accept3:12 or accept4:12:established (split:tasks per family[:established]); the result files stand next to the report")
@@ -195,6 +196,28 @@ def main(argv: list[str] | None = None) -> int:
             except Exception as e:  # a failed measurement is a finding, not a reason to lose the rest of the check
                 rep["virtual"][str(vseed)] = {"error": f"{type(e).__name__}: {e}"[:300], "seconds": round(time.monotonic() - t3, 1)}
         step("Aufgaben der simulierten Unternehmen (Virtual Office) über den Produktstartweg gemessen; Messung, kein Bestehenskriterium", all("buckets" in v for v in rep["virtual"].values()), {k: (v.get("good"), v.get("cases")) for k, v in rep["virtual"].items()})
+
+    if a.text:
+        from vyvy_core import virtual_office_report as VR
+
+        rep["text"] = {}
+        for item in [x for x in a.text.split(",") if x]:
+            tseed, tn = (int(x) for x in item.split(":"))
+            t4 = time.monotonic()
+            tout = a.out.with_name(f"text-{tseed}.json")
+            try:
+                tchild = subprocess.Popen([sys.executable, "-m", "vyvy_core.cases", "--url", rt.url, "--suite", "text", "--n", str(tn), "--seed", str(tseed), "--out", str(tout)], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                ts = proc_resources.Sampler([rt.sup._handle.pid, tchild.pid], interval=0.5).start()
+                try:
+                    tchild.communicate(timeout=3000)
+                finally:
+                    ts.stop()
+                summ = VR.summarize(json.loads(tout.read_text(encoding="utf-8")))
+                summ["resources"] = {k: v for k, v in ts.summary().items() if k != "timeline_rss_mb"}
+                rep["text"][str(tseed)] = {**summ, "seconds": round(time.monotonic() - t4, 1)}
+            except Exception as e:  # a failed measurement is a finding, not a reason to lose the rest of the check
+                rep["text"][str(tseed)] = {"error": f"{type(e).__name__}: {e}"[:300], "seconds": round(time.monotonic() - t4, 1)}
+        step("Paarweise Sprachqualität (Korrektur, Kürzen, Ton, Übersetzung, Zusammenfassung, Wissen, Brief) über den Produktstartweg gemessen; Messung, kein Bestehenskriterium", all("buckets" in v for v in rep["text"].values()), {k: (v.get("good"), v.get("cases")) for k, v in rep["text"].items()})
 
     if a.composed:
         from vyvy_core import cases_composed as K
