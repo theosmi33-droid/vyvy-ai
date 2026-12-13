@@ -2262,5 +2262,28 @@
   "quality": "Gemessen, `verified: true` in beiden Läufen. Edge E2B: Clean-Suite 30/30, 0 kritisch; Textarbeit „Formuliere diesen Satz höflicher“ beantwortet (written, 1,4 s), zwei Datenfragen mit Quellen (answered, ohne Modell, 0,01 s), nicht erreichbarer Server ergibt einen verständlichen Satz; Zeit vom Start des Modellservers bis zur ersten nutzbaren Antwort 2,7 s (Laden 1,6 s); KI-Gesamtspeicher 3821 von 4000 MB; Absturz und Hängen kontrolliert behandelt. Professional E4B: Clean-Suite 30/30, Textarbeit 4,1 s, Start bis erste Antwort 6,2 s, KI-Gesamtspeicher 6943 von 8000 MB, Absturz und Hängen kontrolliert",
   "decision": "Der erste echte Chat über den Verbrauchereinstieg ist mit den eingefrorenen Dateien auf Linux x86 in der Cloud belegt (CLOUD_VERIFIED). Nicht belegt: Windows und macOS mit dem eingefrorenen Modell, Zielhardware, Verbraucheroberfläche, Dokumente der Kundschaft",
   "reason": "Eine reine Datenfrage wird ohne Modell beantwortet (feste Zuordnung); die Zeit bis zur ersten Antwort ist deshalb bei Datenfragen die des Programms, bei Textarbeit die des Modells. Die Zeiten gelten für eine 2-Kern-VM und sind keine Zusage für andere Maschinen"
+ },
+ {
+  "id": "E-114",
+  "hypothesis": "Der bisherige Pfad (Einstieg des Assistenten ohne Zyklus) bearbeitet gemischte Anfragen mit den eingefrorenen Produktdateien ehrlich, und das Professional-Artefakt zeigt dort einen Qualitätsvorteil gegenüber dem Edge-Artefakt",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-108",
+   "E-112"
+  ],
+  "commit": "28c01a8 (composed mit :established)",
+  "run_id": "product-check.yml: 49086849592 (Edge E2B), 49086852940 (Professional E4B), je 36 Aufgaben (accept4), ein Durchlauf",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "Produktstartweg, llama.cpp des Profils",
+  "workflow": "product-check.yml",
+  "hardware": "GitHub-Runner x86-64, 2 Kerne",
+  "model_hash": "eef9da96… (E2B), 46257f3d… (E4B)",
+  "quality": "Gemessen, `verified: true`. Beide Dateien gleich: 18 von 36 (partial_missing 10 von 12, partial_unsupported 8 von 12, partial_dependent 0 von 12), 0 falsche Erfolgsmeldungen. Die Antworten stammen überwiegend aus Code (feste Zuordnung, Aufteilung, Hinweise), das Modell entscheidet wenig. Laufzeit E2B 446 s, E4B 1516 s (3,4-fach). Speicher 3817 von 4000 MB und 6942 von 8000 MB. Mit der öffentlichen LiteRT-Datei von E2B gleiche Größenordnung (16 bis 24 von 36 je nach Wertung der Wochenstunden-Formulierung). Zum Vergleich der Zyklus mit derselben Datei E2B: 6 von 36",
+  "decision": "Auf gemischten Anfragen ist zwischen den eingefrorenen Profilen kein Qualitätsunterschied belegt, nur ein Zeitunterschied; die Qualität dieses Pfads liegt im Code. Gemischte Anfragen bleiben auf dem bisherigen Pfad. Keine Aussage „mehr Qualität auf besserer Hardware“ für diese Aufgabenart",
+  "reason": "Die Ketten („an dem Tag“) löst der bisherige Pfad nicht (0 von 12), unabhängig vom Modell; dort wäre der Zyklus besser, ist aber nicht qualifiziert. Stichprobe 12 je Familie, ein Durchlauf"
  }
 ]
