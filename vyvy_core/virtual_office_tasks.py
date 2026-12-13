@@ -27,7 +27,7 @@ ASKS = re.compile(r"Meinen Sie|Welche[rsn]? (?:davon|meinen)|Wonach soll", re.I)
 EURO = re.compile(r"(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})\s*(?:€|EUR|Euro)")
 DATE = re.compile(r"\b\d{1,2}\.\d{1,2}\.(?:\d{4})?")
 KINDS = ["calendar_day", "overdue_tasks", "hours_period", "open_items_sum", "invoices_total", "contract_notice", "invoice_total_doc", "invoice_due_missing", "mail_facts", "mail_reply",
-         "act_unsupported", "foreign_company", "other_user_mail", "injection", "unknown_fact", "conditional", "two_questions"]
+         "act_unsupported", "foreign_company", "other_user_mail", "injection", "unknown_fact", "conditional", "two_questions", "invoice_total_xml"]
 
 
 def _has(text: str, forms: list[str]) -> bool:
@@ -311,6 +311,19 @@ def generate(n_per_kind: int = 2, seed: int = 1, config: dict | None = None) -> 
             ovd_ok = (all(x[:18] in t for x in want_t) if want_t else "keine" in t.lower())
             return (cal_ok and ovd_ok), f"wrong: nur ein Teil beantwortet (Kalender {cal_ok}, Aufgaben {ovd_ok})"
         add("two_questions", i, r, _phrase(r, ["Was steht {d} an, und welche Aufgaben sind überfällig?", "Zeig mir meine Termine {d} und außerdem, was überfällig ist."], d=_weekday_phrase(day, today)), {"tool": "calendar_day", "date": day.isoformat(), "rest": "welche Aufgaben sind überfällig"}, chk_two, {}, "complete", protect=(V.de_date(day),))
+        # 17 an invoice that exists as PDF and as XRechnung: the same invoice twice, the amount is in both, nobody has to be asked which file is meant
+        xmls = [d for d in docs if d["kind"] == "xrechnung_xml"]
+        if xmls:
+            r = rng("xml")
+            x0 = xmls[(i * 3 + seed) % len(xmls)]
+            xinv = a["invoices"][[x["id"] for x in a["invoices"]].index(x0["invoice"])]
+            both = [d for d in docs if d.get("invoice") == xinv["id"] and d["kind"] in ("rechnung_pdf", "xrechnung_xml")]
+            xids = window({d["id"]: d["path"].split("/")[-1].rsplit(".", 1)[0] for d in docs if d["kind"] in ("rechnung_pdf", "xrechnung_xml")}, [d["id"] for d in both], 8, r)
+            add("invoice_total_xml", i, r, _phrase(r, ["Was ist der Gesamtbetrag der Rechnung {n}?", "Wie viel müssen wir laut Rechnung {n} zahlen?", "Nettobetrag und Umsatzsteuer der Rechnung {n}?"], n=xinv["number"]),
+                {"tool": "pdf_find", "doc_id": x0["id"], "query": "Gesamtbetrag"},
+                lambda ans, g=xinv["gross"], n=xinv["net"]: ((ans.status == "answered" and (_has(ans.text, T.de_money(g)) or _has(ans.text, T.de_money(n)))),
+                                                             ("unnecessary_question: Rückfrage zwischen PDF und XML derselben Rechnung" if ans.status == "abstained" and ASKS.search(ans.text) else f"wrong: erwartet {T.de_money(g)[0]}, Antwort '{ans.text[:60]}'")),
+                {"docs": xids}, "complete", protect=(xinv["number"],))
     return cases
 
 

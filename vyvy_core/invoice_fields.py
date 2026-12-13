@@ -27,6 +27,8 @@ class InvoiceReading:
     vat: float | None = None
     gross: float | None = None
     status: str = "needs_confirmation"  # verified | needs_confirmation
+    amounts_ok: bool = False  # net, VAT and gross agree arithmetically (or no VAT is named): independent of number and date
+    source_line: str | None = None  # the line the amounts were read from
     notes: list[str] = field(default_factory=list)
 
 
@@ -59,7 +61,7 @@ def _after(text: str, label: str, tail: str, window: int = 60, reject_after: str
 def read_date(text: str, raw: list | None = None) -> str | None:
     cands: list[str] = []
     tail = r"[:\s]*(\d{1,2}\.\d{1,2}\.(?:\d{4}|\d{2})(?!\d)|\d{4}-\d{2}-\d{2}|\d{1,2}\.\s*[A-Za-zäöü]+\s+\d{4})"
-    for group in ((r"rechnungs-?datum", r"beleg-?datum", r"gutschrifts-?datum", r"ausstellungs-?datum", r"datum der rechnung", r"rechnung\s+vom"), (r"\bdatum\b", r"ausgestellt am")):
+    for group in ((r"rechnungs-?datum", r"beleg-?datum", r"gutschrifts-?datum", r"ausstellungs-?datum", r"datum der rechnung", r"rechnung\s+vom", r"(?m:^)[ \t]*(?:rechnung|gutschrift)(?:\s+nr\.?)?\s+[A-Z0-9][A-Z0-9/_.-]{3,}[A-Z0-9]\s+vom"), (r"\bdatum\b", r"ausgestellt am")):
         for lab in group:  # all specific labels count together (two different dates among them are ambiguous); the generic ones only when no specific label gave a date
             cands += _after(text, lab, tail)
         if cands:
@@ -98,7 +100,7 @@ def read_date(text: str, raw: list | None = None) -> str | None:
     return None
 
 
-NUMBER_LABELS = (r"rechnungs-?(?:nummer|nr\.?)", r"gutschrifts?-?(?:nummer|nr\.?)", r"beleg-?(?:nummer|nr\.?)", r"(?:honorar|kosten)(?:rechnung|note)\s*(?:nr\.?|nummer|no\.?)", r"rechnung\s*(?:nr\.?|nummer|no\.?)")
+NUMBER_LABELS = (r"rechnungs-?(?:nummer|nr\.?)", r"gutschrifts?-?(?:nummer|nr\.?)", r"beleg-?(?:nummer|nr\.?)", r"(?:honorar|kosten)(?:rechnung|note)\s*(?:nr\.?|nummer|no\.?)", r"rechnung\s*(?:nr\.?|nummer|no\.?)", r"(?m:^)[ \t]*(?:rechnung|gutschrift)(?=\s+[A-Z]{1,6}-?\d)")
 
 
 def number_candidates(text: str) -> list[str]:
@@ -130,6 +132,70 @@ def _labelled_amounts(text: str, label: str, raws: dict | None = None, exclude: 
     return vals
 
 
+_INLINE_AMOUNT = r"(?<![\d.,])" + AMOUNT + r"(?![\d]|[.,]\d)"
+_INLINE_LABELS = (("net", NET_LABELS), ("vat", VAT_LABELS + r"|steuer(?:betrag)?"), ("gross", GROSS_LABELS))
+
+
+_FUZZY_VOCAB = {"net": ("netto", "nettobetrag", "nettosumme"), "vat": ("umsatzsteuer", "mehrwertsteuer", "steuerbetrag"), "gross": ("brutto", "bruttobetrag", "gesamtbetrag", "rechnungsbetrag", "endbetrag", "zahlbetrag", "gesamtsumme")}
+
+
+def _fuzzy_kind(word: str) -> str | None:
+    """A label with a typing or reading error ("ntto", "Brtuto", "Usmatzsteuer"): the closest known label word, only for words of five letters or more. The result is never trusted alone: the amounts
+    must add up (net + VAT = gross)."""
+    import difflib
+
+    w = word.lower().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
+    best = (0.0, None)
+    for kind, vocab in _FUZZY_VOCAB.items():
+        for v in vocab:
+            r = difflib.SequenceMatcher(None, w, v).ratio()
+            if r > best[0]:
+                best = (r, kind)
+    return best[1] if best[0] >= 0.8 and len(w) >= 4 else None
+
+
+def inline_triples(text: str) -> list[tuple[float, float, float, str]]:
+    """Net, VAT and gross as labelled amounts: in ONE line ("Summe netto 3.240,00 € + MwSt 615,60 € = Brutto 3.855,60 €", "netto 3240.00, Steuer 615.60, brutto 3855.60") or in several lines of the
+    document, also when a label has a typing or reading error. Every amount belongs to the label that stands directly before it in its line. Only a triple that adds up is returned (net + VAT =
+    gross), nothing is guessed."""
+    out = []
+    per_kind: dict[str, list[tuple[float, str]]] = {"net": [], "vat": [], "gross": []}
+    for line in text.splitlines():
+        marks = []
+        for kind, lab in _INLINE_LABELS:
+            for m in re.finditer(lab, line, re.I):
+                if kind == "gross" and m.start() > 0 and line[m.start() - 1].isalpha():  # "Umsatzsteuerbetrag": the "betrag" inside a compound is not a gross label
+                    continue
+                marks.append((m.start(), m.end(), kind))
+        marks.sort(key=lambda m: (m[0], -(m[1] - m[0])))  # at the same place the longer label wins ("Summe netto" before "Summe")
+        kept = []
+        for mk in marks:
+            if not kept or mk[0] >= kept[-1][1]:
+                kept.append(mk)
+        for w in re.finditer(r"[A-Za-zÄÖÜäöüß]{4,}", line):  # a word that is no known label but looks like one
+            if not any(k[0] <= w.start() < k[1] for k in kept):
+                kind = _fuzzy_kind(w.group())
+                if kind:
+                    kept.append((w.start(), w.end(), kind))
+        kept.sort()
+        vals: dict[str, float] = {}
+        for m in re.finditer(_INLINE_AMOUNT, line):
+            before = [k for k in kept if k[1] <= m.start()]
+            v = to_float(m.group(1))
+            if before and v is not None:
+                vals[before[-1][2]] = v
+        for kind, v in vals.items():
+            per_kind[kind].append((v, line.strip()))
+        if len(vals) == 3 and abs(vals["net"] + vals["vat"] - vals["gross"]) < 0.015:
+            out.append((vals["net"], vals["vat"], vals["gross"], line.strip()))
+    if not out:
+        for n, nl in per_kind["net"]:
+            for v, vl in per_kind["vat"]:
+                for g, gl in per_kind["gross"]:
+                    if abs(n + v - g) < 0.015:
+                        out.append((n, v, g, gl))
+    return out
+
 def read_invoice(text: str, page=None, min_conf: float = 85.0) -> InvoiceReading:
     """`page` (vyvy_core.ocr.OcrPage) adds the word confidences: a critical value read with a confidence below `min_conf`, or one that cannot be tied to OCR words, is never `verified`."""
     raw_dates: list[str] = []
@@ -157,6 +223,11 @@ def read_invoice(text: str, page=None, min_conf: float = 85.0) -> InvoiceReading
             for vs in vat_sets:
                 if abs(n + sum(vs) - g) < 0.015:
                     pick = (n, round(sum(vs), 2), g)
+    if not pick:
+        tri = inline_triples(text)
+        if len({t[:3] for t in tri}) == 1:
+            pick = tri[0][:3]
+            r.source_line = tri[0][3]
     exempt = bool(gross_c) and not vats and not pairs and any(abs(n - g) < 0.005 for n in nets for g in gross_c)
     if pick:
         r.net, r.vat, r.gross = pick
@@ -175,6 +246,7 @@ def read_invoice(text: str, page=None, min_conf: float = 85.0) -> InvoiceReading
             r.notes.append("keine Umsatzsteuer ausgewiesen (Hinweis im Text)")
         else:
             r.notes.append("Brutto nicht durch Netto und Umsatzsteuer erklärt" if r.gross is not None else "Gesamtbetrag nicht gefunden")
+    r.amounts_ok = r.status == "verified"
     r.raw_gross = raws.get(r.gross) if r.gross is not None else None
     if r.number is None or r.date is None:
         r.status = "needs_confirmation"

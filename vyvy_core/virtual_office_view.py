@@ -75,7 +75,7 @@ def view(world: dict, files: dict[str, bytes], others: list[tuple[dict, dict[str
                 fx.mails[d["mail"]] = m
                 if own and d["user"] == w["asker"]:
                     cat["mails"][d["mail"]] = f"E-Mail von {re.sub(r' <.*', '', m['from'])}: {m['subject']}"
-            elif p.endswith((".pdf", ".docx")):
+            elif p.endswith((".pdf", ".docx", ".xml")):
                 ex = extract(data, p.split("/")[-1])
                 pages = [u.text for u in ex.units] or [""]
                 fx.docs[d["id"]] = {"tenant": t, "pages": pages}

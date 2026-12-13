@@ -9,7 +9,7 @@ Das Modell versteht natürliche Sprache und erzeugt einen strukturierten Arbeits
 | Werkzeugauswahl | welches der neun Werkzeuge | Modell; Code nur als Rückfall (siehe unten) | Modell |
 | Fachliche Argumentprüfung | Kennung gehört zum Katalog, Tag steht im Text, Spalte existiert, Filter vorhanden, Titel steht in der Notiz | `router._ask`, `tools`, `semantics` | Code |
 | Berechtigung | Rolle, Mandant, Objekt, erneute Prüfung vor Ausführung, einmalige Ausführung | `auth.py`, `Assistant.confirm` | Code, nie das Modell |
-| Geschäftslogik | Summen, Fristen, Termine, Rechnungsregeln | `tools.py`, `invoice_fields.py` | Code |
+| Geschäftslogik | Summen, Fristen, Termine, Rechnungsregeln | `tools.py`, `invoice_fields.py`, `invoice_answer.py` | Code |
 | Sicherheit | Anweisungen in Daten, Zweckgrenze, Urteile über Personen in Ausgaben, Protokoll | `verify.py`, `ai_act.py`, `audit.py` | Code |
 
 ## Wortregeln sind Rückfälle hinter dem Modell

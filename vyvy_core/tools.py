@@ -461,6 +461,12 @@ def pdf_find(who: Identity, data: PartnerData, today: dt.date, doc_id: str | Non
     pages = data.document_pages(who, doc_id or "")
     if pages is None:
         return ToolResult(ok=False, abstain="Dieses Dokument finde ich nicht oder darf es nicht öffnen.")
+    from . import invoice_answer
+
+    inv = invoice_answer.answer(pages, query or "")  # an amount question about an invoice: the field is read and checked by code (net + VAT = gross), not searched as a word
+    if inv is not None:
+        return ToolResult(text_de=inv.text, facts=inv.facts, sources=[f"Dokument {doc_id}, Seite {inv.page}"], allowed_text=inv.text, needs_llm=False,
+                          data={"invoice_field": inv.kind, "number": inv.reading.number, "net": inv.reading.net, "vat": inv.reading.vat, "gross": inv.reading.gross})
     words = [_fold(w) for w in re.findall(r"\w{4,}", (query or "").lower())]
     hits = []
     for n, page in enumerate(pages, 1):
