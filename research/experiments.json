@@ -2519,16 +2519,16 @@
   "reason": "",
   "id": "E-125",
   "hypothesis": "Umpackung bei ausgeschaltetem mmap (Upstream-Issue 19578: 2,2 statt 3,2 GB bei Gemma 2 2B, laut Issue langsam) ist ein weiterer Weg, den Speicher zu senken",
-  "status": "RUNNING",
+  "status": "COMPLETED",
   "depends_on": [
    "E-120"
   ],
   "commit": "spec_ab.py Varianten nommap und nommap-norepack",
-  "run_id": "spec-ab.yml 49171393831",
+  "run_id": "spec-ab.yml 49171393831; Neulauf mit Lademodus `-lm none` 49174982635 (der erste Lauf 49171393831 scheiterte: die gepinnte Laufzeit lehnt `--no-mmap` ab); Produktcheck Edge 49177673446, Professional 49177677373, ABBA E4B 49177680884",
   "workflow": "spec-ab.yml",
   "model_hash": "eef9da96… (E2B)",
-  "quality": "Vorab festgelegt: ABBA in einer VM, 2 Wiederholungen, gemessen Erzeugung, Vorbefüllung, RSS, Ladezeit. Nur messen; kein Eingriff in die Laufzeit. Upstream (gelesen): Issue 19578 wurde am 29.03.2026 ohne Antwort der Maintainer als „not planned“ geschlossen, keine Patches.",
-  "decision": ""
+  "quality": "Vorab festgelegt: ABBA in einer VM, 2 Wiederholungen, gemessen Erzeugung, Vorbefüllung, RSS, Ladezeit. Nur messen; kein Eingriff in die Laufzeit. Upstream (gelesen): Issue 19578 wurde am 29.03.2026 ohne Antwort der Maintainer als „not planned“ geschlossen, keine Patches. ERGEBNIS (ABBA in einer VM, 2 Wiederholungen, 8 Anfragen je Lauf, Edge, 4 Threads): **Umpackung mit Lademodus `-lm none` (kein mmap): Erzeugung 17,36 gegen 17,42 tok/s (−0,3 %), Vorbefüllung 1,96 bis 2,05 s (gleich), RSS 2563 gegen 3560 MB (−997 MB), Antworten zu 100 % wortgleich, Ladezeit 3 gegen 2 s.** Dazu `-lm none` plus `--no-repack`: 13,67 tok/s (−21,6 %), Vorbefüllung 2,6 bis 2,8 s, RSS 2574 MB (kein weiterer Gewinn). Befund: das Doppelgewicht entsteht durch mmap der Originale neben den umgepackten Kopien (Upstream-Issue 19578); ohne mmap liegen nur die umgepackten Gewichte als anonymer Speicher, die Geschwindigkeit bleibt. Der absolute Wert der VM (17 gegen 22 tok/s im Lauf E-120) schwankt zwischen VMs, belastbar ist nur der Vergleich innerhalb einer VM. Offen: Verhalten im Produktcheck (Neustart, Absturz, Hängen, Clean, Aufgaben), bei E4B, unter Speicherdruck mit knappen Systemreserven (ohne mmap kann der Kernel kalte Seiten nicht mehr zurücknehmen: der Speicher ist fest belegt), Ladezeit bei langsamer Platte. Das ist ein Laufzeitschalter des Herstellers, kein eigener Eingriff.",
+  "decision": "Kandidat für LOW_RAM: `-lm none` statt `--no-repack` (gleiche Geschwindigkeit, rund 1 GB weniger); Aufnahme in core/runtime_modes.json erst nach dem Produktcheck."
  },
  {
   "priority": 1,
