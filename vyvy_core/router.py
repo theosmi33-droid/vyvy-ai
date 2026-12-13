@@ -32,7 +32,7 @@ from .state import ConversationState
 from .telemetry import Recorder
 from .llm import Chat
 from .route_schema import ARGS_BY_TOOL as ARG_ORDER, catalog_schema, compact_grammar, parse_compact, per_tool_schema, repair_compact, conforms_to_grammar
-from .semantics import _overlap, _tied, _tokens, ID_ARGS, _fold, entity_check
+from .semantics import _overlap, _tied, _tokens, ID_ARGS, _fold, entity_check, identifier_object
 
 
 def _tok(text: str) -> set[str]:
@@ -900,6 +900,13 @@ class Assistant:
                 trace["column_resolved_by_code"] = money[0]
             elif rows:
                 return Answer("abstained", "Welche Spalte soll ich summieren? Es gibt: " + ", ".join(cols) + ".", trace=trace, completion_tokens=used)
+        for arg, kind in ID_ARGS.items():  # the request spells out an identifier that only ONE object of the person carries: the model picked a neighbour ("RE-2026-0024" asked, "RE-2026-0020" chosen)
+            chosen, titles = args.get(arg), catalog.get(kind, {})
+            if chosen and titles:
+                meant = identifier_object(utterance, titles)
+                if meant and meant != chosen and tool in ("pdf_find", "mail_summary", "mail_draft", "sheet_sum", "project_gaps"):
+                    args[arg] = meant
+                    trace[f"{arg}_resolved_by_identifier"] = {"model": chosen, "meant": meant}
         same = {i: self._document_identity(who, i) for i in catalog.get("docs", {})} if tool == "pdf_find" else None  # content of the documents: identical text means the same document
         sem = entity_check(utterance, args, catalog, same=same, ties_allowed=("doc_id", "doc_id2") if tool == "doc_compare" else (), seen={a: {h["route"].get(a) for h in self.history if h["route"].get(a)} for a in ID_ARGS})
         trace["semantic_check"] = sem.reason or "ok"
@@ -983,7 +990,7 @@ class Assistant:
             args["utterance"] = utterance  # only as the fallback for the day when the model named nothing to search for
         try:
             with self._rec.span("tool"):
-                r = T.TOOLS[tool](who, self.data, today, **args)
+                r = T.TOOLS[tool](who, self.data, today, **args, **({"asked": utterance} if tool == "pdf_find" else {}))
         except (TimeoutError, OSError):
             raise  # the host did not answer: the caller reports it as unavailable
         except ForeignDataBlocked:

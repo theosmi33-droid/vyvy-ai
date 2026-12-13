@@ -91,3 +91,16 @@ def entity_check(utterance: str, args: dict, catalog: dict, ties_allowed: tuple[
             opts = " oder ".join(f"„{titles[i]}“" for i in tied[:3])
             return Check(False, f"request fits {len(tied)} objects of kind {kind} equally", f"Meinen Sie {opts}?")
     return Check(True)
+
+
+IDENTIFIER = re.compile(r"(?<![\w-])([A-Za-z]{1,6}-\d{2,4}(?:-\d{1,6})+|[A-Za-z]{1,5}\d{4,})(?![\w-])")
+
+
+def identifier_object(utterance: str, titles: dict) -> str | None:
+    """An identifier the request spells out ("RE-2026-0024", an invoice or order number) that stands in the title of exactly ONE object: that object is meant, whatever neighbour the model picked. Exact
+    match only (case ignored); no identifier, no match or several matches give None and the other checks decide."""
+    found = {m.group(1).lower() for m in IDENTIFIER.finditer(utterance)}
+    if not found:
+        return None
+    hit = {i for i, t in titles.items() if any(re.search(r"(?<![\w-])" + re.escape(x) + r"(?![\w-])", t.lower()) for x in found)}
+    return next(iter(hit)) if len(hit) == 1 else None

@@ -457,13 +457,13 @@ def _word_match(q: str, s: str) -> bool:
     return len(shorter) >= 6 and longer.startswith(shorter) or len(shorter) >= 4 and longer.endswith(shorter) and len(longer) - len(shorter) >= 3
 
 
-def pdf_find(who: Identity, data: PartnerData, today: dt.date, doc_id: str | None = None, query: str | None = None, **_) -> ToolResult:
+def pdf_find(who: Identity, data: PartnerData, today: dt.date, doc_id: str | None = None, query: str | None = None, asked: str = "", **_) -> ToolResult:
     pages = data.document_pages(who, doc_id or "")
     if pages is None:
         return ToolResult(ok=False, abstain="Dieses Dokument finde ich nicht oder darf es nicht öffnen.")
     from . import invoice_answer
 
-    inv = invoice_answer.answer(pages, query or "")  # an amount question about an invoice: the field is read and checked by code (net + VAT = gross), not searched as a word
+    inv = invoice_answer.answer(pages, query or "", asked)  # an amount question about an invoice: the field is read and checked by code (net + VAT = gross), not searched as a word
     if inv is not None:
         return ToolResult(text_de=inv.text, facts=inv.facts, sources=[f"Dokument {doc_id}, Seite {inv.page}"], allowed_text=inv.text, needs_llm=False,
                           data={"invoice_field": inv.kind, "number": inv.reading.number, "net": inv.reading.net, "vat": inv.reading.vat, "gross": inv.reading.gross})

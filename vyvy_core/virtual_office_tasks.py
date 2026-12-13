@@ -193,7 +193,7 @@ def generate(n_per_kind: int = 2, seed: int = 1, config: dict | None = None) -> 
         rk = [m for m in a["mails"] if m["user"] == asker and m.get("kind") == "reklamation"]
         if rk:
             m0 = rk[(i + seed) % len(rk)]
-            same = [m for m in rk if m["customer"] == m0["customer"]]
+            same = [m for m in a["mails"] if m["user"] == asker and m["customer"] == m0["customer"]]  # every mail of that person to the asker: a second mail of another kind makes "die Mail von {s}" ambiguous too
             minv = a["invoices"][[x["id"] for x in a["invoices"]].index(m0["invoice"])]
             mids = {k: v for k, v in cat["mails"].items()}
 

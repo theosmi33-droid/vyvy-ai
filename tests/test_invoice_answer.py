@@ -107,3 +107,20 @@ def test_the_same_invoice_in_pdf_and_zugferd_is_one_document():
     one = A.identity([u.text for u in inputs.extract(files[path], "a.pdf").units])
     two = A.identity([u.text for u in inputs.extract(files[plain], "b.pdf").units])
     assert one is not None and one == two
+
+
+def test_the_words_of_the_request_decide_when_the_model_named_only_the_document():
+    fx = _fx(LIST_LAYOUT)
+    r = T.pdf_find(ANNA, fx, dt.date(2026, 12, 1), doc_id="d0", query="Rechnung RE-2026-0001", asked="Wie viel müssen wir laut Rechnung RE-2026-0001 zahlen?")
+    assert "5.866,70" in r.text_de
+    r2 = T.pdf_find(ANNA, fx, dt.date(2026, 12, 1), doc_id="d0", query="fällig", asked="Wann ist die Rechnung fällig und wie hoch ist sie?")
+    assert r2.data.get("invoice_field") is None  # a due-date question stays a passage search
+
+
+def test_an_identifier_in_the_request_picks_the_one_object_that_carries_it():
+    from vyvy_core.semantics import identifier_object
+
+    titles = {"d1": "RE-2026-0020", "d2": "RE-2026-0024", "d3": "Angebot Fuchs"}
+    assert identifier_object("Was ist der Gesamtbetrag der Rechnung re-2026-0024?", titles) == "d2"
+    assert identifier_object("Was ist der Gesamtbetrag der Rechnung RE-2026-0099?", titles) is None
+    assert identifier_object("Zeig mir die Rechnung vom Oktober", titles) is None

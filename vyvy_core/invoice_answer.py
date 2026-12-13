@@ -20,6 +20,7 @@ _VOCAB = {
               "total", "summe", "betrag", "kostet", "kosten", "preis", "gesamtpreis", "zahlen", "schulden"),
 }
 _NO_TAX = re.compile(r"(?i)\bohne\s+(?:die\s+)?(?:steuer|mwst|ust|umsatzsteuer|mehrwertsteuer)")
+_OTHER_FIELD = re.compile(r"faellig|zahlungsziel|zahlbar|frist|datum|iban|bank|adresse|anschrift|ansprechpartner|kunde")  # a question about another field of the invoice stays a passage search
 _ORDER = ("net", "vat", "gross")  # "Nettobetrag" is a net question although it ends in "betrag"
 
 
@@ -76,9 +77,11 @@ def is_invoice(text: str) -> bool:
     return any(difflib.SequenceMatcher(None, _fold(w), t).ratio() >= 0.8 for w in re.findall(r"[A-Za-zÄÖÜäöüß]{6,}", head) for t in ("rechnung", "gutschrift"))
 
 
-def answer(pages: list[str], query: str) -> InvoiceAnswer | None:
+def answer(pages: list[str], query: str, asked: str = "") -> InvoiceAnswer | None:
     """None when the question is no amount question, the document is no invoice or the amounts of the document do not add up."""
     kind = field_of(query)
+    if kind is None and not _OTHER_FIELD.search(_fold(query or "")):  # the model named the document but no amount word ("Rechnung RE-2026-0002"): the words of the request itself say what is asked
+        kind = field_of(asked)
     text = "\n".join(pages)
     if not kind or not is_invoice(text):
         return None
