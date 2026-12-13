@@ -93,6 +93,7 @@
     }
    ],
    "runs": [
+    49097063933,
     49095408580,
     48299734991,
     48283013204,
@@ -103,10 +104,10 @@
    "gap": "Über den Produktstartweg unter der Clean-Suite (30 Aufgaben, alle richtig, 0 kritisch), Server plus Engine-Prozess gleichzeitig, PSS-Spitze: Edge Gemma E2B 3813 MB gegen 4000 MB (187 MB Reserve, Lauf 48280020274); Professional Gemma E4B 6850 MB gegen 8000 MB (1150 MB Reserve, Lauf 48283013204). Swap 0 und Platte 0 MB in beiden. Mit Kontext 8192 (Klassenziel Professional) gemessen: Server-PSS 6915 MB gegen 8000 MB bei einem Prompt von 7488 Token, Angabe gefunden, Clean 30/30, kein Swap (Lauf 48299734991, 1085 MB Reserve). Nicht gemessen: human- und dach-Suite, mehrere lange Dokumente nacheinander, Hilfsdienste (OCR, Audio, Vision, Einbettungen), Partneranwendung und Hülle; Professional-Fallback nicht im Echtlauf.",
    "next": "Gesamtstack-Messung (Server plus Engine plus Hilfsdienste gleichzeitig)",
    "evidence_class": "CLOUD_VERIFIED",
-   "checked_commit": "3fec82d20",
+   "checked_commit": "6f5abbcb4",
    "model_artifact": "Gemma E2B q40-ple-q3 (Prüfsumme eef9da96…, Lauf 48203573862); Gemma E4B q40-ple-q3 (Prüfsumme 46257f3d…, Lauf 48224502178)",
-   "platform": "Linux x86-64 und ARM64, macOS Intel und Apple Silicon (gehostete Runner)",
-   "measures": "Serverprozess (Speicher des Prozesses samt Kindern, Messgröße je System unterschiedlich) nach dem ersten Chat, Lauf 49095408580: Edge E2B Linux ARM 3664 MB, macOS Intel 3730 MB, macOS Apple Silicon 3107 bis 3486 MB; Professional E4B Linux ARM 6610 MB, macOS Intel 6714 MB. Linux x86 (PSS, Läufe 48280020274, 48283013204): Edge 3813 von 4000 MB (187 MB Reserve), Professional 6850 von 8000 MB. Reserve von 10 Prozent (Edge höchstens 3600 MB) auf keinem Edge-System außer macOS Apple Silicon erreicht; Windows steht aus; die Zahlen sind der Modellserver, nicht der Gesamtstack mit Hilfsdiensten",
+   "platform": "Linux x86-64 und ARM64, macOS Intel und Apple Silicon, Windows (gehostete Runner)",
+   "measures": "Serverprozess nach dem ersten Chat. Edge E2B: Windows 2668 MB (Arbeitsmenge), macOS Apple Silicon 3107 bis 3486 MB, Linux ARM 3664 MB, macOS Intel 3730 MB, Linux x86 3813 MB PSS (187 MB Reserve, Lauf 48280020274). Professional E4B: Windows 5394 MB, Linux ARM 6610 MB, macOS Intel 6714 MB, Linux x86 6850 MB (1150 MB Reserve). Alle unter 4000 bzw. 8000 MB; die Reserve von 10 Prozent (Edge höchstens 3600 MB) erreichen Windows und macOS Apple Silicon, nicht Linux und macOS Intel. Zahlen sind der Modellserver, nicht der Gesamtstack mit Hilfsdiensten; Messgrößen je System verschieden",
    "owner": "Session (Messung), Qualitätsauditor (Abnahme)"
   },
   {
@@ -336,6 +337,7 @@
     }
    ],
    "runs": [
+    49097063933,
     49095408580,
     49086852940,
     49086849592,
@@ -343,13 +345,13 @@
     48283013204,
     48280020274
    ],
-   "gap": "Windows: Hardwareerkennung, Job-Objekt-Schutz mit Messung von Arbeitsmenge und Spitze und der Echtlauf mit dem eingefrorenen Modell sind noch nicht ausgewertet (Plattformlauf nach der Korrektur läuft). Linux x86, Linux ARM, macOS Intel und Apple Silicon: Echtlauf des Produktstartwegs und erster Chat in der Cloud bestanden; Messgrößen und Schutz unterscheiden sich je System; keine echte Maschine, keine Installation durch eine Person ohne Fachwissen, kein signierter Installer.",
+   "gap": "Keine echte Maschine, keine Installation durch eine Person ohne Fachwissen, kein signierter Installer (Zertifikate des Eigentümers); Messgrößen und Schutz unterscheiden sich je System (Arbeitsmenge unter Windows, RSS unter macOS, PSS unter Linux); Windows-Schutz meldet angewendet ohne Art, Spitze des Job-Objekts nicht ausgewertet",
    "next": "Windows-Implementierung und Echtlauf auf windows-latest",
    "evidence_class": "CLOUD_VERIFIED",
-   "checked_commit": "3fec82d20",
+   "checked_commit": "6f5abbcb4",
    "model_artifact": "Gemma E2B q40-ple-q3 (Prüfsumme eef9da96…, Lauf 48203573862); Gemma E4B q40-ple-q3 (Prüfsumme 46257f3d…, Lauf 48224502178)",
-   "platform": "Linux x86-64, Linux ARM64, macOS Intel und Apple Silicon, Windows",
-   "measures": "Linux x86 (Produktstartweg, Läufe 48280020274, 48283013204, 49086849592, 49086852940), Linux ARM, macOS Intel und Apple Silicon (Lauf 49095408580): der echte eingefrorene Server startet, beantwortet den ersten Chat über den Verbrauchereinstieg, wird beendet und startet neu (Edge 5,6 s bis zur ersten Antwort auf ARM und Intel, 44,7 s auf der virtualisierten Apple-Silicon-CPU; Professional 12,7 s ARM, 23,0 s Intel); Lebenszyklus (Ersatzmodell) auf fünf Systemen 15 von 15 Schritten (Lauf 49080366722). Windows: Lauf noch nicht ausgewertet (erster Versuch am CRLF im Arbeitsablauf gescheitert, behoben)",
+   "platform": "Windows Server 2025 (AMD64), Linux x86-64 und ARM64, macOS Intel und Apple Silicon (gehostete Runner)",
+   "measures": "Echter eingefrorener Server mit dem Produktstartweg, erster Chat über den Verbrauchereinstieg, Beenden, Neustart: Windows (Edge 4,5 s, Professional 8,7 s bis zur ersten Antwort, Job-Objekt-Schutz angewendet, Läufe 49097063933), macOS Intel (Edge 5,6 s, Professional 23,0 s) und Apple Silicon (Edge 44,7 s, virtualisierte CPU), Linux ARM (Edge 5,6 s, Professional 12,7 s), Linux x86 (E-113); je 7 von 7 Schritten, Startprüfung des Profils auf allen Systemen bestanden. Einziger roter Job: macOS Intel Professional im Schritt Modelldatei laden (Abruf des Artefakts, kein Produktfehler; der frühere Lauf 49095408580 hat denselben Job bestanden)",
    "owner": "Session (Messung)"
   },
   {

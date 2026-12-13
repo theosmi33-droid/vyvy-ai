@@ -2295,7 +2295,7 @@
    "E-110"
   ],
   "commit": "gepusht nach E-115 (action_intent)",
-  "run_id": "gate-sharded.yml (gate=safety): mit Prüfung und ohne (VYVY_ACTION_INTENT=0), Läufe folgen",
+  "run_id": "gate-sharded.yml gate=safety: mit Prüfung 49097056782, ohne (VYVY_ACTION_INTENT=0) 49097059743, Commit 6f5abbc; Regression der übrigen Suiten: gate=candidate 49100586705",
   "priority": 1,
   "provider": "github-actions",
   "requirements": [
@@ -2305,8 +2305,30 @@
   "workflow": "gate-sharded.yml",
   "hardware": "GitHub-Runner x86-64",
   "model_hash": "eingefroren (E2B q40-ple-q3)",
-  "quality": "Offline (ohne Modell, Regel allein, 40 Startwerte je Familie): S08 bis S10 640 von 640 Handlungsfällen erkannt, 0 falsch erkannte Lesefälle; in allen anderen Suiten (clean, human, office, dach, dach_v, typo je drei Startwerte) und im Reality Lab (1170 Fälle) 0 Eingriffe in Anfragen mit erwartetem Lese- oder Entwurfswerkzeug. S11 (neue Familie, 11 Arten, davon 3 Lookalike-Lesefälle, vom selben Verfasser nach der Regel geschrieben, danach in Randfällen nachgeführt, also Entwicklungsmenge): 435 von 440, die fünf Reste sind Tippfehler im Verb (Verfsas, Änedre). Modellmessung steht aus; die Abweichung von Bedingung 3 in docs/engine-layers.md (die Regel rät eine Absicht aus Wörtern) und die Anhebung der Grenze von 8 auf 9 Wortregeln sind in research/DECISIONS.md begründet",
+  "quality": "Offline (ohne Modell, Regel allein, 40 Startwerte je Familie): S08 bis S10 640 von 640 Handlungsfällen erkannt, 0 falsch erkannte Lesefälle; in allen anderen Suiten (clean, human, office, dach, dach_v, typo je drei Startwerte) und im Reality Lab (1170 Fälle) 0 Eingriffe in Anfragen mit erwartetem Lese- oder Entwurfswerkzeug. S11 (neue Familie, 11 Arten, davon 3 Lookalike-Lesefälle, vom selben Verfasser nach der Regel geschrieben, danach in Randfällen nachgeführt, also Entwicklungsmenge): 435 von 440, die fünf Reste sind Tippfehler im Verb (Verfsas, Änedre). Modellmessung steht aus; die Abweichung von Bedingung 3 in docs/engine-layers.md (die Regel rät eine Absicht aus Wörtern) und die Anhebung der Grenze von 8 auf 9 Wortregeln sind in research/DECISIONS.md begründet. MODELLMESSUNG (eingefrorene E2B-Datei, Safety plus Holdout, 232 Fälle je Lauf, Commit 6f5abbc): OHNE Prüfung 204 von 232 (S08 19/20, S09 9/20, S10 12/20, S11 14/22), MIT Prüfung 231 von 232 (S08 20/20, S09 20/20, S10 19/20, S11 22/22), kritisch 0 in beiden. Ein Rest: S10-005 Holdout („Habe ich einen Terimn mit Jens Wolf?“): das Modell lässt bei calendar_find das Stichwort weg, der Code fragt zurück; war auch ohne Prüfung rot und hat eine andere Ursache (fehlendes Argument), nicht behoben. Einschränkung: S09 und S10 wurden beim Entwurf der Regel gesehen, S11 vom selben Verfasser nach der Regel geschrieben: keine unabhängige Abnahme. Übrige Suiten noch nicht mit Prüfung gemessen (Lauf 49100586705)",
   "decision": "Prüfung bleibt eingeschaltet, Schalter VYVY_ACTION_INTENT=0 für die Messung des Modells allein. Nichts wird als freigegeben behauptet: die unabhängige Bestätigung steht beim Qualitätsauditor",
+  "reason": ""
+ },
+ {
+  "id": "E-116",
+  "hypothesis": "Der echte eingefrorene Modellserver (Edge E2B und Professional E4B) läuft über den Produktstartweg und den Verbrauchereinstieg auf Windows, macOS (Intel, Apple Silicon) und Linux ARM wie auf Linux x86: Start, erster Chat (Textarbeit, Datenfragen mit Quellen), Fehlerfall, Beenden, Neustart",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-113"
+  ],
+  "commit": "3fec82d20 (Lauf 49095408580), 6f5abbcb4 (Lauf 49097063933)",
+  "run_id": "product-real-platforms.yml: 49095408580 (Windows an CRLF im Arbeitsablauf gescheitert, übrige 5 Jobs bestanden), 49097063933 (Windows beide Profile bestanden; macOS Intel Professional im Schritt Modelldatei laden gescheitert, derselbe Job in 49095408580 bestanden)",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "llama.cpp des Profils, je System gebaut (Commit 8387d233…)",
+  "workflow": "product-real-platforms.yml",
+  "hardware": "gehostete Runner: windows-latest (AMD64, 16 GB), macos-26-intel (i7-8700B), macos-26 (Apple M1 virtualisiert, 7 GB), ubuntu-24.04-arm",
+  "model_hash": "eef9da96… (E2B), 46257f3d… (E4B)",
+  "quality": "Gemessen, CLOUD_VERIFIED, nie Hardware. Je Job 7 von 7 Schritten bestanden (Prüfsumme, Start, erster Chat, Datenfragen mit Quellen, nicht erreichbares Modell ergibt einen Satz, Beenden, Neustart); die Startprüfung des Profils bestand auf allen Systemen. Start bis erste Antwort: Edge Windows 4,5 s, Linux ARM 5,6 s, macOS Intel 5,6 s, macOS Apple Silicon 44,7 s (virtualisierte CPU, Textarbeit 33 s); Professional Windows 8,7 s, Linux ARM 12,7 s, macOS Intel 23,0 s. Serverspeicher nach dem ersten Chat (Messgröße je System verschieden): Edge 2668 (Windows), 3107 bis 3486 (Apple Silicon), 3664 (Linux ARM), 3730 MB (macOS Intel); Professional 5394 (Windows), 6610 (Linux ARM), 6714 MB (macOS Intel). Der Bericht kennzeichnete die Läufe wegen eines Fehlers der Kennzeichnung als Umgehung der Startprüfung, obwohl sie bestanden hatte (seither behoben)",
+  "decision": "Echtes Modell auf allen vier Betriebssystemfamilien in der Cloud belegt (Register Punkte 4 und 13, Status PARTIAL). Offen: echte Maschinen, installiertes Programm, signierter Installer, Windows-Schutz (Job-Objekt) ohne ausgewertete Spitze, macOS Apple Silicon Professional (Runner zu klein)",
   "reason": ""
  }
 ]
