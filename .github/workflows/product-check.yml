@@ -50,6 +50,10 @@ on:
         description: "The paired language quality (correct, shorten, tone, translate, summarize, knowledge, letter) through the product entry with this very server after the clean suite: seed and cases per family, e.g. 1:6 or 1:6,2:6; empty = off"
         type: string
         default: ""
+      drop_caches:
+        description: "Measurement only: 1 = drop the page cache after the check of the model file and before the start (see tools/product_check.py --drop-caches); 0 = off"
+        type: string
+        default: "0"
       cgroup_max_mb:
         description: "Measurement only: the hard limit of the kernel group (memory.max) in decimal MB below the class budget, for example 3600 under 4000 (the checks of the product stay those of the class); digits, 0 = the class value"
         type: string
@@ -79,6 +83,7 @@ jobs:
       LONG_PROMPT: ${{ inputs.long_prompt_tokens }}
       BUDGET_MB: ${{ inputs.budget_mb }}
       CGROUP_MAX_MB: ${{ inputs.cgroup_max_mb }}
+      DROP_CACHES: ${{ inputs.drop_caches }}
       TEXT_SUITE: ${{ inputs.text }}
       COMPOSED: ${{ inputs.composed }}
       VIRTUAL: ${{ inputs.virtual }}
@@ -91,7 +96,7 @@ jobs:
       - name: Validate the inputs
         run: |
           set -euo pipefail
-          [[ "$PROFILE" =~ ^[a-z0-9./-]{3,80}$ && "$ARTIFACT_RUN" =~ ^[0-9]{6,20}$ && "$MODEL_FILE" =~ ^[A-Za-z0-9._-]{3,80}\.gguf$ && "$CONTEXT" =~ ^[0-9]{1,5}$ && "$LONG_PROMPT" =~ ^[0-9]{1,5}$ && "$BUDGET_MB" =~ ^[0-9]{1,5}$ && "$CGROUP_MAX_MB" =~ ^[0-9]{1,5}$ && "$COMPOSED" =~ ^([a-z0-9]+:[0-9]{1,2}(:established)?(,[a-z0-9]+:[0-9]{1,2}(:established)?){0,3})?$ && "$TEXT_SUITE" =~ ^([0-9]{1,4}:[0-9]{1,2}(,[0-9]{1,4}:[0-9]{1,2}){0,3})?$ && "$VIRTUAL" =~ ^([0-9]{1,4}:[0-9]{1,2}(,[0-9]{1,4}:[0-9]{1,2}){0,3})?$ && "$EXTRA_FLAG" =~ ^(-{1,2}[A-Za-z][A-Za-z0-9-]*( [A-Za-z0-9._-]+)?)?$ && "$ENGINE_ENV" =~ ^(VYVY_[A-Z_]+=[01])?$ && "$RT_REPO_OVERRIDE" =~ ^([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)?$ && "$RT_COMMIT_OVERRIDE" =~ ^([0-9a-f]{40})?$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+          [[ "$PROFILE" =~ ^[a-z0-9./-]{3,80}$ && "$ARTIFACT_RUN" =~ ^[0-9]{6,20}$ && "$MODEL_FILE" =~ ^[A-Za-z0-9._-]{3,80}\.gguf$ && "$CONTEXT" =~ ^[0-9]{1,5}$ && "$LONG_PROMPT" =~ ^[0-9]{1,5}$ && "$BUDGET_MB" =~ ^[0-9]{1,5}$ && "$CGROUP_MAX_MB" =~ ^[0-9]{1,5}$ && "$DROP_CACHES" =~ ^[01]$ && "$COMPOSED" =~ ^([a-z0-9]+:[0-9]{1,2}(:established)?(,[a-z0-9]+:[0-9]{1,2}(:established)?){0,3})?$ && "$TEXT_SUITE" =~ ^([0-9]{1,4}:[0-9]{1,2}(,[0-9]{1,4}:[0-9]{1,2}){0,3})?$ && "$VIRTUAL" =~ ^([0-9]{1,4}:[0-9]{1,2}(,[0-9]{1,4}:[0-9]{1,2}){0,3})?$ && "$EXTRA_FLAG" =~ ^(-{1,2}[A-Za-z][A-Za-z0-9-]*( [A-Za-z0-9._-]+)?)?$ && "$ENGINE_ENV" =~ ^(VYVY_[A-Z_]+=[01])?$ && "$RT_REPO_OVERRIDE" =~ ^([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)?$ && "$RT_COMMIT_OVERRIDE" =~ ^([0-9a-f]{40})?$ ]] || { echo "unzulässige Eingabe"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -167,7 +172,7 @@ jobs:
         run: |
           SERVER="$PWD/build/bin/llama-server"
           if [ -n "$RT_REPO_OVERRIDE" ]; then SERVER="$PWD/build/bin/llama-server-experiment"; fi
-          sudo env "PATH=$PATH" ${ENGINE_ENV:+"$ENGINE_ENV"} python tools/product_check.py --profile "$PROFILE" --server "$SERVER" --model "$PWD/model-dl/$MODEL_FILE" --context "$CONTEXT" --long-prompt-tokens "$LONG_PROMPT" --budget-mb "$BUDGET_MB" --cgroup-max-mb "$CGROUP_MAX_MB" ${COMPOSED:+--composed "$COMPOSED"} ${VIRTUAL:+--virtual "$VIRTUAL"} ${TEXT_SUITE:+--text "$TEXT_SUITE"} ${EXTRA_FLAG:+--fixed-flag="$EXTRA_FLAG"} --provenance runtime-provenance.json --out product-check.json
+          sudo env "PATH=$PATH" ${ENGINE_ENV:+"$ENGINE_ENV"} python tools/product_check.py --profile "$PROFILE" --server "$SERVER" --model "$PWD/model-dl/$MODEL_FILE" --context "$CONTEXT" --long-prompt-tokens "$LONG_PROMPT" --budget-mb "$BUDGET_MB" --cgroup-max-mb "$CGROUP_MAX_MB" $([ "$DROP_CACHES" = 1 ] && echo --drop-caches) ${COMPOSED:+--composed "$COMPOSED"} ${VIRTUAL:+--virtual "$VIRTUAL"} ${TEXT_SUITE:+--text "$TEXT_SUITE"} ${EXTRA_FLAG:+--fixed-flag="$EXTRA_FLAG"} --provenance runtime-provenance.json --out product-check.json
       - name: Report
         if: always()
         run: python -c "import json; d=json.load(open('product-check.json')); print(json.dumps(d, ensure_ascii=False, indent=1, default=str))" | tee -a "$GITHUB_STEP_SUMMARY"

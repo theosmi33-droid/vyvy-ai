@@ -45,6 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fixed-flag", action="append", default=[], help="one extra server flag for this measurement only, e.g. '-np 1' (the profile file is not changed); letters, digits, dash, space")
     ap.add_argument("--context", type=int, default=0, help="context tokens for this measurement (0 = the profile's own); the profile file is not changed")
     ap.add_argument("--text", default="", help="after the clean suite: the paired language quality (vyvy_core/cases_text.py) with THIS server: seed and cases per family, e.g. 1:6,2:6")
+    ap.add_argument("--drop-caches", action="store_true", help="measurement only: after the check of the model file and before the start the page cache is dropped (root), so the pages the server reads itself are charged to ITS group; only then a lower --cgroup-max-mb can show whether the kernel takes cold file pages back")
     ap.add_argument("--cgroup-max-mb", type=int, default=0, help="measurement only: the hard limit of the kernel group (memory.max) in decimal MB, lower than the class budget, e.g. 3600 under 4000: does the model keep running when the kernel has to take back file pages (0 = the class value). The checks of the product stay those of the class")
     ap.add_argument("--budget-mb", type=int, default=0, help="measurement only: the class budget (hard cgroup limit and the budget of the memory step) in decimal MB instead of the class value, e.g. 3600 for a 10 % reserve under 4000 (0 = the class value)")
     ap.add_argument("--virtual", default="", help="after the clean suite: tasks of the simulated companies (Virtual Office) with THIS server: world seed and tasks per kind, e.g. 1:2,2:2")
@@ -124,6 +125,10 @@ def main(argv: list[str] | None = None) -> int:
             rep["cgroup_max_override_mb"] = a.cgroup_max_mb
         rt = Runtime(prof, a.server, a.model, a.port, allow_development=True, consent_cgroup=True, probe_fn=lambda: pr, cgroup_root=root, server_log=str(a.out.with_name('server.log')), workdir=a.out.parent / 'vyvy-run', classes=classes)
         rep["prepare"] = rt.prepare()
+        if a.drop_caches:
+            os.sync()
+            Path("/proc/sys/vm/drop_caches").write_text("3")
+            rep["page_cache_dropped"] = True
     except StartRefused as e:
         step("Vorbereitung (Profil, Prüfsumme, Ressourcen)", False, str(e))
         return finish()
