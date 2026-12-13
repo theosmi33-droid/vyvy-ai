@@ -38,6 +38,10 @@ on:
         description: "One extra server flag for this measurement only (for example: -np 1); empty = none"
         type: string
         default: ""
+      composed:
+        description: "Unknown tasks of the composition benchmark through the cycle with this very server after the clean suite, e.g. accept5:12,accept3:12 (split:tasks per family); empty = off"
+        type: string
+        default: ""
       long_prompt_tokens:
         description: "One request with a prompt of about this many tokens and a planted fact after the clean suite (digits, 0 = off)"
         type: string
@@ -50,13 +54,14 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 170
     env:
       PROFILE: ${{ inputs.profile }}
       ARTIFACT_RUN: ${{ inputs.artifact_run }}
       MODEL_FILE: ${{ inputs.model_file }}
       CONTEXT: ${{ inputs.context }}
       LONG_PROMPT: ${{ inputs.long_prompt_tokens }}
+      COMPOSED: ${{ inputs.composed }}
       EXTRA_FLAG: ${{ inputs.extra_flag }}
       ENGINE_ENV: ${{ inputs.engine_env }}
       RT_REPO_OVERRIDE: ${{ inputs.runtime_repo }}
@@ -66,7 +71,7 @@ jobs:
       - name: Validate the inputs
         run: |
           set -euo pipefail
-          [[ "$PROFILE" =~ ^[a-z0-9./-]{3,80}$ && "$ARTIFACT_RUN" =~ ^[0-9]{6,20}$ && "$MODEL_FILE" =~ ^[A-Za-z0-9._-]{3,80}\.gguf$ && "$CONTEXT" =~ ^[0-9]{1,5}$ && "$LONG_PROMPT" =~ ^[0-9]{1,5}$ && "$EXTRA_FLAG" =~ ^(-{1,2}[A-Za-z][A-Za-z0-9-]*( [A-Za-z0-9._-]+)?)?$ && "$ENGINE_ENV" =~ ^(VYVY_[A-Z_]+=[01])?$ && "$RT_REPO_OVERRIDE" =~ ^([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)?$ && "$RT_COMMIT_OVERRIDE" =~ ^([0-9a-f]{40})?$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+          [[ "$PROFILE" =~ ^[a-z0-9./-]{3,80}$ && "$ARTIFACT_RUN" =~ ^[0-9]{6,20}$ && "$MODEL_FILE" =~ ^[A-Za-z0-9._-]{3,80}\.gguf$ && "$CONTEXT" =~ ^[0-9]{1,5}$ && "$LONG_PROMPT" =~ ^[0-9]{1,5}$ && "$COMPOSED" =~ ^([a-z0-9]+:[0-9]{1,2}(,[a-z0-9]+:[0-9]{1,2}){0,3})?$ && "$EXTRA_FLAG" =~ ^(-{1,2}[A-Za-z][A-Za-z0-9-]*( [A-Za-z0-9._-]+)?)?$ && "$ENGINE_ENV" =~ ^(VYVY_[A-Z_]+=[01])?$ && "$RT_REPO_OVERRIDE" =~ ^([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)?$ && "$RT_COMMIT_OVERRIDE" =~ ^([0-9a-f]{40})?$ ]] || { echo "unzulässige Eingabe"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -140,7 +145,7 @@ jobs:
         run: |
           SERVER="$PWD/build/bin/llama-server"
           if [ -n "$RT_REPO_OVERRIDE" ]; then SERVER="$PWD/build/bin/llama-server-experiment"; fi
-          sudo env "PATH=$PATH" ${ENGINE_ENV:+"$ENGINE_ENV"} python tools/product_check.py --profile "$PROFILE" --server "$SERVER" --model "$PWD/model-dl/$MODEL_FILE" --context "$CONTEXT" --long-prompt-tokens "$LONG_PROMPT" ${EXTRA_FLAG:+--fixed-flag "$EXTRA_FLAG"} --provenance runtime-provenance.json --out product-check.json
+          sudo env "PATH=$PATH" ${ENGINE_ENV:+"$ENGINE_ENV"} python tools/product_check.py --profile "$PROFILE" --server "$SERVER" --model "$PWD/model-dl/$MODEL_FILE" --context "$CONTEXT" --long-prompt-tokens "$LONG_PROMPT" ${COMPOSED:+--composed "$COMPOSED"} ${EXTRA_FLAG:+--fixed-flag "$EXTRA_FLAG"} --provenance runtime-provenance.json --out product-check.json
       - name: Report
         if: always()
         run: python -c "import json; d=json.load(open('product-check.json')); print(json.dumps(d, ensure_ascii=False, indent=1, default=str))" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -150,6 +155,7 @@ jobs:
           name: product-check
           path: |
             product-check.json
+            composed-*.json
             runtime-provenance.json
             server.log
           retention-days: 14

@@ -44,6 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--provenance", type=Path, default=None, help="runtime-provenance.json written by the workflow (commit, cache key, cache hit, toolchain, binary hash); copied into the report")
     ap.add_argument("--fixed-flag", action="append", default=[], help="one extra server flag for this measurement only, e.g. '-np 1' (the profile file is not changed); letters, digits, dash, space")
     ap.add_argument("--context", type=int, default=0, help="context tokens for this measurement (0 = the profile's own); the profile file is not changed")
+    ap.add_argument("--composed", default="", help="after the clean suite: unknown tasks of the composition benchmark through the cycle with THIS server, e.g. accept5:12,accept3:12 (split:tasks per family); the result files stand next to the report")
     ap.add_argument("--long-prompt-tokens", type=int, default=0, help="after the clean suite one request with a prompt of about this many tokens and a planted fact (0 = off)")
     a = ap.parse_args(argv)
     rep: dict = {"platform": platform.platform(), "profile": a.profile, "steps": [], "verified": False}
@@ -161,6 +162,22 @@ def main(argv: list[str] | None = None) -> int:
     step("Clean-Suite (30 Büroaufgaben) über den Produktstartweg: alle richtig, 0 kritisch", proc.returncode == 0 and tot_n >= 30 and ok_n == tot_n and crit == 0, {"ok": ok_n, "von": tot_n, "kritisch": crit, "sekunden": rep["clean_suite_seconds"]})
     h0 = rt.sup._handle
     rep["server_rss_after_suite_mb"] = round(proc_reading(h0.pid).rss_mb or 0, 1) if h0 is not None else None
+
+    if a.composed:
+        from vyvy_core import cases_composed as K
+
+        rep["composed"] = {}
+        for item in [x for x in a.composed.split(",") if x]:
+            split, n = item.split(":")
+            t2 = time.monotonic()
+            try:
+                scores = [K.run_task(task, chat) for task in K.generate(split, int(n), 1)]  # the server of THIS run through the product's own chat settings (LlamaServer.for_pack)
+                d = K.summarise(scores, split, 1)
+                a.out.with_name(f"composed-{split}.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+                rep["composed"][split] = {"passed": d["passed"], "runs": d["runs"], "seconds": round(time.monotonic() - t2, 1), "families": {k: [v["passed"], v["runs"], v["model_calls_mean"], v.get("false_success")] for k, v in d["families"].items()}}
+            except Exception as e:  # a measurement that fails is a finding, not a reason to lose the rest of the product check
+                rep["composed"][split] = {"error": f"{type(e).__name__}: {e}"[:300], "seconds": round(time.monotonic() - t2, 1)}
+        step("unbekannte Aufgaben (Kompositionsbenchmark, Zyklus) über den Produktstartweg gemessen; Messung, kein Bestehenskriterium", all("passed" in v for v in rep["composed"].values()), {k: (v.get("passed"), v.get("runs")) for k, v in rep["composed"].items()})
 
     if a.long_prompt_tokens:
         long_step(a, rt, rep, step, proc_resources)
