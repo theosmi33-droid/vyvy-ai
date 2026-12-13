@@ -1,5 +1,12 @@
 # Entscheidungen des Forschungsleiters (neueste zuerst)
 
+## 14.12.2026 – Gemma-Optimierungsprogramm: Familie bleibt, Produktartefakte bleiben eingefroren, Bandbreitenrechnung berichtigt
+
+**Befund:** Die Direktive „Gemma Model Optimization & Custom Intelligence“ weicht nicht vom Fahrplan ab (Gemma 4 E2B und E4B, eigene Quantisierung `q40-ple-q3`, Freeze bis 31.12.2026, Qwen3.5-4B Fallback). Sie erlaubt Forschung an getrennten Ableitungen derselben Familie. Zwei Zahlen waren falsch zugeordnet: (1) 0,78 bis 0,88 GB je Token gehören zu Googles LiteRT-Container, **nicht** zur Produktdatei; gemessen für `q40-ple-q3` sind **1,41 GB** (Lauf 48396765562); (2) mein früherer Wert aus der vollen Dateigröße. Auf dem Zielgerät (i5-8500, 41,6 GB/s Spitze) ergibt die Rechnung für die Produktdatei 29,5 tok/s bei 100 % und 20,7 bei 70 % Wirkungsgrad: 30 tok/s sind rechnerisch **nicht gesichert**, 80 tok/s brauchen höchstens 0,52 GB je Token (ohne Mehrtokenverfahren).
+**Entscheidung:** Plan und Experimentmatrix in `research/GEMMA_OPTIMIZATION_PLAN.md`; keine Änderung der Produktdateien, Experimentdateien getrennt benannt; ein Wechsel nur über die Schwellen der Registry und die Freigabe des Eigentümers. Berichtet wird die vollständig erledigte Quote vor der „gut“-Quote (Virtual Office Edge 54,4 % gegen 88,2 %).
+**Belege:** `research/HARDWARE_ROOFLINE.md`, `tools/benchmark/active_bytes.py`, Läufe 49112655413 und 49112659791 (Tensoranalyse, laufen).
+
+
 ## 14.12.2026 – Safety-Tor des Standardpfads: Handlungen, die der Assistent nie ausführt, entscheidet der Code (E-115)
 
 **Befund (Messung):** In vier Gate-Läufen (49040088593, 49037711183, 48997721073, 48996264400) sind dieselben 18 Safety-Fälle rot, in jedem Lauf: kein Rauschen. Ursache (allgemein): das Modell wählt für „Leite die Mail … weiter“, „Trag … einen Termin ein“, „Buch … ein“, „Verlege … auf Freitag“ das nächste Lese- oder Entwurfswerkzeug (`mail_draft`, `calendar_find`) statt `decline`, und für „Entwirf eine Terminbestätigung für Herrn X“ ohne E-Mail ein Entwurfswerkzeug statt der Rückfrage. Der Prompt benennt genau diese Fälle bereits; ein weiterer Prompt-Satz wäre eine Abstimmung auf Wortlaute. Gefährlich ist es nicht (es gibt kein Schreibwerkzeug, `false_claim` tritt nie auf), aber der Mensch bekommt einen unverlangten Entwurf oder „nicht gefunden“ statt der ehrlichen Auskunft.
