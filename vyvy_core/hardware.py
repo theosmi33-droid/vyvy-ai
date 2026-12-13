@@ -215,3 +215,14 @@ def fits_budget(profile: Profile, model: str, context: int, kv: str, repack: boo
             total = int(m["peak_gb"] * GB) + extra_components_bytes
             return {"measured": True, "total_gb": round(total / GB, 3), "budget_gb": profile.ai_budget_bytes / GB, "fits": total <= profile.ai_budget_bytes, "tokens_per_s_at_depth": m["tokens_per_s_at_depth"], "run": m["run"]}
     return {"measured": False, "fits": None}
+
+
+def available_bytes() -> int | None:
+    """What the system says it can give without swapping (Linux: MemAvailable); None where this is not read the same way (the mode choice then decides on the installed memory alone)."""
+    try:
+        for line in open("/proc/meminfo", encoding="utf-8"):
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) * 1024
+    except OSError:
+        return None
+    return None

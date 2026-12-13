@@ -1,0 +1,13 @@
+{
+ "schema": 1,
+ "status": "research",
+ "note": "Zwei Betriebsmodi DERSELBEN Modelldatei, keine zusätzliche Produktklasse (Direktive 13.12.2026). PERFORMANCE: Standardflags des Betriebsprofils (Umpackung der Q4_0-Gewichte). LOW_RAM: dieselben Flags plus --no-repack. Der Modus wird nur beim Start oder bei einem kontrollierten Neustart gewählt, nie mitten in einer Anfrage; der Gesprächszustand liegt im Anwendungsprozess und geht beim Neustart des Modellservers nicht verloren (nur der Prompt-Cache des Servers). Die Werte stammen aus E-120 (Cloud, 4 Threads) und sind keine Zusage für echte Hardware.",
+ "modes": {
+  "performance": {"extra_flags": [], "evidence": "E-120 Lauf 49151228028: 22,5 tok/s Erzeugung, 173 tok/s Vorbefüllung"},
+  "low_ram": {"extra_flags": ["--no-repack"], "evidence": "E-120 Läufe 49147340971, 49151228028: 17,6 tok/s (−21,8 %), 124 tok/s (−28 %), Antworten bei Temperatur 0 zu 75 % wortgleich"}
+ },
+ "measured_ai_total_mb": {
+  "edge-4gb/main/gemma-4-e2b-q40-ple-q3": {"performance": 3812, "low_ram": 2776, "source": "product-check.yml Läufe 49146705128 und 49147340971, PSS von Server und Engine, Clean-Suite 30/30 in beiden"}
+ },
+ "office_reserve_mb": {"source": "Annahme aus der Klassendefinition (Zielsystem-RAM minus KI-Budget), NICHT gemessen; die tatsächlich gleichzeitig laufende Bürosoftware ist auf Zielhardware zu messen", "rule": "target_system_ram - ai_budget"}
+}

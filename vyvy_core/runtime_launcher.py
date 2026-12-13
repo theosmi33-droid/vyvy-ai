@@ -25,7 +25,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import hardware, install_check, model_pack, operating_profile as op, os_guard
+from . import hardware, install_check, model_pack, operating_profile as op, os_guard, runtime_mode
 from .supervisor import ModelSpec, Policy, Reading, Supervisor, http_health, popen_launcher, proc_reading
 
 
@@ -68,6 +68,9 @@ class Runtime:
     protection: dict = field(default_factory=dict)
     _group: Path | None = None
     _probe: object = None
+    mode_chosen: str = "performance"
+    mode_reason: str = ""
+    mode: str = "performance"  # performance | low_ram | auto (runtime_mode.py): chosen at the start, the arguments of the profile stay checked
     server_log: str | None = None  # file for the server's own output (diagnosis); None = discarded
     workdir: Path | None = None  # the product's own working directory: the slot directory the server needs lives here (relative path of the profile's flag)
 
@@ -79,11 +82,17 @@ class Runtime:
         tune = op.autotune(profile, self.host.physical_cores, self.host.logical_cores)
         argv = op.compose_argv(profile, tune, self.server, model_path, port)
         op.assert_unchanged(profile, argv, model_path)
+        argv = argv + runtime_mode.flags(self.mode_chosen)  # the mode only appends its own recorded flags after the check of the profile's arguments
         return ModelSpec(profile["id"], argv, qualified=qualified, hardware_ok=check["ok"])
 
     def prepare(self) -> dict:
         p = self.profile
         self.host = self.host or hardware.detect_host()
+        self.mode_chosen = self.mode
+        self.mode_reason = ""
+        if self.mode == "auto":
+            c = runtime_mode.choose(p["id"], self.host.ram_bytes, hardware.available_bytes(), (self.classes or hardware.load_profiles())[p["class"]].ai_budget_bytes, (self.classes or hardware.load_profiles())[p["class"]].target_system_ram_bytes)
+            self.mode_chosen, self.mode_reason = c.mode, c.reason
         self.classes = self.classes or hardware.load_profiles()
         cls = self.classes[p["class"]]
         if p["status"] != "freigegeben" and not self.allow_development:
@@ -109,7 +118,7 @@ class Runtime:
                             qualified=fp["status"] in ("referenz", "freigegeben") and fp["os_compatibility"].get("linux", {}).get("verified") is True)
         self.sup = Supervisor(main, self._launch_and_confine, policy_for(p, cls), fb, explain=self._server_words)
         self.report = {"profile": p["id"], "status": p["status"], "development": p["status"] != "freigegeben", "check": check, "protection_probe": {"can_confine": pr.can_confine, "problems": pr.problems},
-                       "tuning": op.autotune(p, self.host.physical_cores, self.host.logical_cores), "policy": self.sup.policy.__dict__}
+                       "tuning": op.autotune(p, self.host.physical_cores, self.host.logical_cores), "policy": self.sup.policy.__dict__, "mode": {"asked": self.mode, "chosen": self.mode_chosen, "reason": self.mode_reason, "extra_flags": runtime_mode.flags(self.mode_chosen)}}
         return self.report
 
     def _confine(self, pid: int) -> None:
