@@ -352,6 +352,7 @@
    "name": "pypdf",
    "version": "6.1.3",
    "where": [
+    ".github/workflows/product-check.yml",
     ".github/workflows/research-worker.yml",
     ".github/workflows/research-worker.yml",
     ".github/workflows/research-worker.yml",
