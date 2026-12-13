@@ -32,3 +32,13 @@ def test_a_query_of_the_model_is_not_replaced_and_a_sentence_without_a_name_stil
     assert "calendar_query_completed_by_name" not in ans.trace
     ans = make({"tool": "calendar_find"}).ask(acc.ANNA, "Habe ich dazu einen Termin?", acc.CATALOG)
     assert ans.status == "abstained" and "calendar_query_completed_by_name" not in ans.trace
+
+
+def test_a_misspelt_month_name_is_read_as_that_month():
+    import datetime as dt
+
+    t = dt.date(2027, 1, 19)
+    for text in ("Meine Arbeitszeit im Otkober 2026?", "Meine Arbeitszeit im Oktber 2026?", "Wie viele Stunden im Dezmber?"):
+        found = T.periods_in(text, t)
+        assert len(found) == 1 and found[0][0].day == 1, text
+    assert T.periods_in("Was ist in Mai los?", t)[0][0].month == 5
