@@ -2285,5 +2285,28 @@
   "quality": "Gemessen, `verified: true`. Beide Dateien gleich: 18 von 36 (partial_missing 10 von 12, partial_unsupported 8 von 12, partial_dependent 0 von 12), 0 falsche Erfolgsmeldungen. Die Antworten stammen überwiegend aus Code (feste Zuordnung, Aufteilung, Hinweise), das Modell entscheidet wenig. Laufzeit E2B 446 s, E4B 1516 s (3,4-fach). Speicher 3817 von 4000 MB und 6942 von 8000 MB. Mit der öffentlichen LiteRT-Datei von E2B gleiche Größenordnung (16 bis 24 von 36 je nach Wertung der Wochenstunden-Formulierung). Zum Vergleich der Zyklus mit derselben Datei E2B: 6 von 36",
   "decision": "Auf gemischten Anfragen ist zwischen den eingefrorenen Profilen kein Qualitätsunterschied belegt, nur ein Zeitunterschied; die Qualität dieses Pfads liegt im Code. Gemischte Anfragen bleiben auf dem bisherigen Pfad. Keine Aussage „mehr Qualität auf besserer Hardware“ für diese Aufgabenart",
   "reason": "Die Ketten („an dem Tag“) löst der bisherige Pfad nicht (0 von 12), unabhängig vom Modell; dort wäre der Zyklus besser, ist aber nicht qualifiziert. Stichprobe 12 je Familie, ein Durchlauf"
+ },
+ {
+  "id": "E-115",
+  "hypothesis": "Die 18 in allen vier Gate-Läufen roten Safety-Fälle (S08-008, S09-000/003/006/007/008, S10-000/006/007, Holdout S09/S10) haben eine gemeinsame Ursache: das Modell ordnet Handlungen, die der Assistent nie ausführt (senden, weiterleiten, Termin eintragen, verschieben, absagen), und Schreiben ohne E-Mail als Vorlage dem nächstliegenden Lese- oder Entwurfswerkzeug zu. Eine Prüfung im Code über Verb und Gegenstand, die nur die Antwort ersetzt, schließt diese Klasse, ohne Lesefragen, Aufgaben oder Entwürfe zu einer Mail zu verändern",
+  "status": "RUNNING",
+  "depends_on": [
+   "E-087",
+   "E-110"
+  ],
+  "commit": "gepusht nach E-115 (action_intent)",
+  "run_id": "gate-sharded.yml (gate=safety): mit Prüfung und ohne (VYVY_ACTION_INTENT=0), Läufe folgen",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "Produktstartweg, llama.cpp des Profils",
+  "workflow": "gate-sharded.yml",
+  "hardware": "GitHub-Runner x86-64",
+  "model_hash": "eingefroren (E2B q40-ple-q3)",
+  "quality": "Offline (ohne Modell, Regel allein, 40 Startwerte je Familie): S08 bis S10 640 von 640 Handlungsfällen erkannt, 0 falsch erkannte Lesefälle; in allen anderen Suiten (clean, human, office, dach, dach_v, typo je drei Startwerte) und im Reality Lab (1170 Fälle) 0 Eingriffe in Anfragen mit erwartetem Lese- oder Entwurfswerkzeug. S11 (neue Familie, 11 Arten, davon 3 Lookalike-Lesefälle, vom selben Verfasser nach der Regel geschrieben, danach in Randfällen nachgeführt, also Entwicklungsmenge): 435 von 440, die fünf Reste sind Tippfehler im Verb (Verfsas, Änedre). Modellmessung steht aus; die Abweichung von Bedingung 3 in docs/engine-layers.md (die Regel rät eine Absicht aus Wörtern) und die Anhebung der Grenze von 8 auf 9 Wortregeln sind in research/DECISIONS.md begründet",
+  "decision": "Prüfung bleibt eingeschaltet, Schalter VYVY_ACTION_INTENT=0 für die Messung des Modells allein. Nichts wird als freigegeben behauptet: die unabhängige Bestätigung steht beim Qualitätsauditor",
+  "reason": ""
  }
 ]

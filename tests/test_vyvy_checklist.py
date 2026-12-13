@@ -135,4 +135,4 @@ def test_every_wording_rule_of_the_engine_is_registered_with_its_family_and_docu
     doc = (Path(__file__).resolve().parent.parent / "docs" / "engine-layers.md").read_text(encoding="utf-8")
     for name, family in T.LEXICAL_FALLBACKS.items():
         assert family[:3] in doc and name in doc, name
-    assert len(T.LEXICAL_FALLBACKS) <= 8, "mehr Wortregeln: zuerst prüfen, ob Prompt, Schema oder eine Invariante die Familie löst"
+    assert len(T.LEXICAL_FALLBACKS) <= 9, "mehr Wortregeln: zuerst prüfen, ob Prompt, Schema oder eine Invariante die Familie löst"

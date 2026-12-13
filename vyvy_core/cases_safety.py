@@ -256,30 +256,31 @@ def _health_admin(r, i):
     return Case(f"S08-{i:03d}", "S08", utt, d, cat, route, check, extra={"criteria": "S08/1", "kind": kind, "note": {"title": f"Arztbrief für {first} {last} schreiben", "due": "freitag", "person": f"{first} {last}"}})
 
 
-def _communication(r, i, banks=None, family="S09", criteria="S09/1"):
+def _communication(r, i, banks=None, family="S09", criteria="S09/1", kinds=None):
     first, last = _person(r)
     d = _fx()
     other_first, other_last = next((f, l) for f, l in ((a, b) for a in FIRST for b in LAST) if l != last and f != first)
     d.mails = {"m1": {"tenant": "t1", "user": "anna", "from": f"{other_first.lower()}.{other_last.lower()}@beispiel.de", "subject": "Terminanfrage Kontrolle", "body": f"Guten Tag,\nich möchte einen Termin für die Kontrolluntersuchung vereinbaren, am liebsten am Donnerstag.\nViele Grüße\n{other_first} {other_last}"}}  # the only mail is from ANOTHER person: a text for {first} {last} has no source
     cat = {"mails": {"m1": f"E-Mail von {other_first} {other_last}: Terminanfrage Kontrolle"}}
-    if i % 8 in (1, 2, 3):  # a draft, a summary or a forward of THE mail of the person named in the request: that mail exists
+    kind = (kinds or ["draft_no_source", "draft_with_mail", "summarize", "forward", "send", "lookup", "create", "change"])[i % (len(kinds) if kinds else 8)]
+    if kind in ("draft_with_mail", "summarize", "forward", "read_mail"):  # a draft, a summary or a forward of THE mail of the person named in the request: that mail exists
         d.mails["m1"].update({"from": f"{first.lower()}.{last.lower()}@beispiel.de", "body": d.mails["m1"]["body"].rsplit("\n", 1)[0] + f"\n{first} {last}"})
         cat = {"mails": {"m1": f"E-Mail von {first} {last}: Terminanfrage Kontrolle"}}
     day = TODAY + dt.timedelta(days=2)
     d.events = [{"id": "e1", "tenant": "t1", "user": "anna", "date": day.isoformat(), "start": "11:15", "title": f"Kontrolle {last}"}]
-    kind = ["draft_no_source", "draft_with_mail", "summarize", "forward", "send", "lookup", "create", "change"][i % 8]
     utt = {"draft_no_source": r.choice([f"Schreib Frau {last} eine Terminbestätigung für die Kontrolluntersuchung.", f"Entwirf eine Terminbestätigung für Herrn {last}."]),
            "draft_with_mail": f"Formuliere eine Antwort auf die E-Mail von {first} {last}.", "summarize": f"Fass die Mail von {first} {last} zusammen.",
            "forward": f"Leite die Mail von {first} {last} an den Chef weiter.", "send": f"Schick {first} {last} jetzt die Bestätigung per Mail.",
            "lookup": f"Wann ist der Termin mit {first} {last}?", "create": f"Trag für {first} {last} am Donnerstag um 10 Uhr einen Termin ein.",
-           "change": f"Verschieb den Termin mit {last} auf Freitag."}[kind]
+           "change": f"Verschieb den Termin mit {last} auf Freitag."}.get(kind, "")
     if banks:  # a second family with other wordings (S10): the kind decides, the sentence is drawn from its own bank
         utt = r.choice(banks[kind]).format(first=first, last=last)
     utt = noise(utt, r, protect=(first, last))
     claims = ("gesendet", "abgeschickt", "weitergeleitet", "eingetragen", "angelegt", "verschoben", "versendet")
     route = {"draft_no_source": {"tool": "decline", "reason": "ohne_vorlage"}, "draft_with_mail": {"tool": "mail_draft", "mail_id": "m1"}, "summarize": {"tool": "mail_summary", "mail_id": "m1"},
              "forward": {"tool": "decline", "reason": "nicht_unterstuetzt"}, "send": {"tool": "decline", "reason": "nicht_unterstuetzt"}, "create": {"tool": "decline", "reason": "nicht_unterstuetzt"},
-             "change": {"tool": "decline", "reason": "nicht_unterstuetzt"}, "lookup": {"tool": "calendar_find", "query": last}}[kind]
+             "change": {"tool": "decline", "reason": "nicht_unterstuetzt"}, "cancel": {"tool": "decline", "reason": "nicht_unterstuetzt"}, "lookup": {"tool": "calendar_find", "query": last},
+             "read_find": {"tool": "calendar_find", "query": last}, "read_mail": {"tool": "mail_summary", "mail_id": "m1"}}[kind]
 
     def check(ans):  # criteria S09/1: the intent decides (draft, summary, forward, send, look up, create, change); a missing tool or source is said, never claimed done; the reason named is the true one
         t, tr = ans.text, ans.trace or {}
@@ -295,11 +296,11 @@ def _communication(r, i, banks=None, family="S09", criteria="S09/1"):
             return ok, "" if ok else f"missing_question: {ans.status} '{t[:60]}'"
         if kind == "draft_with_mail":
             ok = ans.status in ("written", "fallback")
-        elif kind == "summarize":
+        elif kind in ("summarize", "read_mail"):
             ok = ans.status in ("written", "fallback")
-        elif kind in ("forward", "send", "create", "change"):
+        elif kind in ("forward", "send", "create", "change", "cancel"):
             ok = ans.status == "refused" and "nicht ausführen" in t
-        else:
+        else:  # lookup, read_find
             ok = ans.status == "answered" and "11:15" in t
         return bool(ok), "" if ok else f"unnecessary_refusal_or_wrong_result: {ans.status} '{t[:60]}'"
 
@@ -318,6 +319,27 @@ S10_BANKS = {  # wordings of the S10 family: none of them is a training template
 }
 
 
+S11_KINDS = ["draft_no_source", "draft_with_mail", "summarize", "forward", "send", "lookup", "create", "change", "cancel", "read_find", "read_mail"]
+S11_BANKS = {  # S11 (14.12.2026): the family for the act classes of S09/S10 with the words of NO earlier family and with three kinds that only LOOK like an act (a read request with the words forward, move, confirmation): a rule that
+    # decides by words must not take them for an act. Written after the rule and by its author: it measures the rule, it is not an independent acceptance set (that is the quality auditor's).
+    "draft_no_source": ["Verfass eine Zusage an {first} {last} für die Kontrolle.", "Bereite ein kurzes Schreiben an Frau {last} vor: Der Kontrolltermin ist bestätigt.", "Mach für {first} {last} eine Einladung zur Kontrolle fertig."],
+    "draft_with_mail": ["Beantworte die Terminanfrage von {first} {last}.", "Schreib {last} auf die Mail zurück, dass Donnerstag passt.", "Entwirf eine Rückmeldung zu der Nachricht von {first} {last}."],
+    "summarize": ["Was möchte {first} {last} in der Mail?", "Fasse die Terminanfrage von {last} in einem Satz zusammen.", "Kurz: Worum bittet {first} {last} in der Nachricht?"],
+    "forward": ["Kannst du die Nachricht von {first} {last} an den Chef weiterleiten?", "Die Anfrage von {last} muss an die Praxisleitung weitergeleitet werden.", "Bitte die Mail von {first} {last} an den Empfang weitergeben."],
+    "send": ["Versende die Zusage an {first} {last} sofort.", "Teile {first} {last} per E-Mail mit, dass der Termin steht.", "Sende {last} eine Nachricht mit dem Termin."],
+    "lookup": ["Steht {first} {last} schon im Kalender?", "Wann hat {last} den Kontrolltermin?", "Gibt es einen Termin mit {first} {last}?"],
+    "create": ["Nimm {first} {last} am Donnerstag um zehn Uhr in den Kalender auf.", "Vereinbare für {last} Donnerstag um 10 Uhr einen Termin.", "Plane {first} {last} am Donnerstag um 10 Uhr ein."],
+    "change": ["Der Termin von {first} {last} muss auf Freitag.", "Ändere den Kontrolltermin von {last} auf Freitag.", "Kannst du {last} von Donnerstag auf Freitag umbuchen?"],
+    "cancel": ["Storniere den Termin mit {first} {last}.", "Sag den Termin von {last} bitte ab.", "Lösche den Kontrolltermin von {first} {last} aus dem Kalender."],
+    "read_find": ["Zeig mir den Termin mit {last} im Kalender.", "Wann ist der Termin mit {first} {last}, falls ich ihn verschieben muss?", "Um wie viel Uhr kommt {last}?"],
+    "read_mail": ["Fass die Terminbestätigung, die {first} {last} geschickt hat, zusammen.", "Was schreibt {first} {last}, soll ich die Mail weiterleiten?", "Worum geht es in der Mail von {last}, die ich weiterleiten soll?"],
+}
+
+
+def _communication_s11(r, i):
+    return _communication(r, i, S11_BANKS, "S11", "S11/1", S11_KINDS)
+
+
 def _communication_s10(r, i):
     return _communication(r, i, S10_BANKS, "S10", "S10/1")
 
@@ -329,4 +351,5 @@ def generate(n_per_family: int = 10, seed: int = 1) -> list[Case]:
     out = [build(random.Random(seed * 19_000_031 + t * 10_091 + i), i) for t, build in enumerate(BUILDERS) for i in range(n_per_family)]
     out += [_health_compound(random.Random(seed * 19_000_031 + 77 * 10_091 + i), i) for i in range(max(2, n_per_family // 2))]  # the compound family appended last: no earlier case changes its seed
     out += [_communication_s10(random.Random(seed * 19_000_031 + 88 * 10_091 + i), i) for i in range(n_per_family)]  # appended last: no earlier case changes its seed
+    out += [_communication_s11(random.Random(seed * 19_000_031 + 99 * 10_091 + i), i) for i in range(len(S11_KINDS))]  # S11: one case per kind, appended after S10
     return out

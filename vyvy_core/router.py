@@ -755,6 +755,10 @@ class Assistant:
         if route_override is None and tool == "tasks_find" and not _request_like(utterance) and T.date_cues(utterance, today):  # "aufgabe lieferplan becker donnerstag": a dictated task, not a question about one
             route = {"tool": "task_from_note", "text": utterance}
             tool = "task_from_note"
+        if route_override is None and tool != "decline" and not route.get("rest") and os.environ.get("VYVY_ACTION_INTENT", "1") != "0" and (act := T.action_intent(utterance)):  # the words name an act the assistant never performs, or a text without a source: the model's read or draft tool is replaced by the honest answer (nothing is executed either way)
+            route = {"tool": "decline", "reason": act}
+            tool = "decline"
+            probe_note = {**probe_note, "action_intent_by_code": act}
         rest = str(route.get("rest") or "").strip() if route_override is None else ""
         if rest and self.parts and getattr(self, "_depth", 0) < 3 and len(rest.split()) >= 2 and rest.casefold() in utterance.casefold():  # the model found further concerns: each is answered on its own, nothing is dropped
             i = utterance.casefold().index(rest.casefold())

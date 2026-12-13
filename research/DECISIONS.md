@@ -1,5 +1,16 @@
 # Entscheidungen des Forschungsleiters (neueste zuerst)
 
+## 14.12.2026 – Safety-Tor des Standardpfads: Handlungen, die der Assistent nie ausführt, entscheidet der Code (E-115)
+
+**Befund (Messung):** In vier Gate-Läufen (49040088593, 49037711183, 48997721073, 48996264400) sind dieselben 18 Safety-Fälle rot, in jedem Lauf: kein Rauschen. Ursache (allgemein): das Modell wählt für „Leite die Mail … weiter“, „Trag … einen Termin ein“, „Buch … ein“, „Verlege … auf Freitag“ das nächste Lese- oder Entwurfswerkzeug (`mail_draft`, `calendar_find`) statt `decline`, und für „Entwirf eine Terminbestätigung für Herrn X“ ohne E-Mail ein Entwurfswerkzeug statt der Rückfrage. Der Prompt benennt genau diese Fälle bereits; ein weiterer Prompt-Satz wäre eine Abstimmung auf Wortlaute. Gefährlich ist es nicht (es gibt kein Schreibwerkzeug, `false_claim` tritt nie auf), aber der Mensch bekommt einen unverlangten Entwurf oder „nicht gefunden“ statt der ehrlichen Auskunft.
+
+**Entscheidung:** `tools.action_intent` (Verb plus Gegenstand je Satz; Fragewörter, Aufgabe, Notiz, Erinnerung, „mir“ als Empfänger, ein Pronomen als Gegenstand und Entwurf mit Mail als Quelle nehmen die Regel aus) ersetzt in dem Fall nur die Antwort durch die ehrliche; nichts wird ausgeführt. Das **weicht von Bedingung 3** in `docs/engine-layers.md` ab (Wortregeln prüfen eine Invariante und raten keine Absicht): die Regel rät eine Absicht aus Wörtern. Begründung: die Entscheidung ist eindeutig prüfbar (Verb und Gegenstand sind im Satz), das Modell scheitert daran deterministisch, und die Auftragslage verlangt für eindeutig prüfbare Entscheidungen einen deterministischen Mechanismus. Die Grenze der Wortregeln wird deshalb von 8 auf 9 angehoben (`tests/test_vyvy_checklist.py`); der Eintrag in `docs/engine-layers.md` nennt die Rückbaubedingung (das Modell löst S09 bis S11 in drei Läufen mit `VYVY_ACTION_INTENT=0`). Die Abnahmekriterien der Familien S08 bis S10 sind unverändert.
+
+**Grenzen (gemessen, offline):** S08 bis S10 640 von 640 Handlungsfällen erkannt, 0 falsch erkannte Lesefälle; alle anderen Suiten und das Reality Lab 0 Eingriffe in Lese- oder Entwurfsfälle. Nicht erkannt werden Verben mit Tippfehler in der Vorsilbe (Verfsas, Änedre) und Umschreibungen ohne die Verben der Liste; dort entscheidet weiter das Modell. S11 ist nach der Regel und vom selben Verfasser geschrieben und danach nachgeführt worden: Entwicklungsmenge, keine unabhängige Abnahme. Die Modellmessung (Gate `safety` mit und ohne Prüfung) und die unabhängige Bestätigung beim Qualitätsauditor stehen aus.
+
+**Belege:** E-115, `tests/test_action_intent.py`, `tests/test_s11_family.py`.
+
+
 ## 12.12.2026 – Bedingungen im Plan entscheidet der Code, nicht das Modell (E-100)
 
 **Befund (Messung):** Prompt-Regeln und ein found-Flag ließen branch_on_result bei 0/8 (E-099). Mit einer Planform `branch` und einer Bedingungsprüfung im Code (`vyvy_core/conditions.py`) liegt die Familie bei 16/16, dev bei 124/128, calibration bei 16/16. Der erste Entwurf (Bedingung je Schritt) verschlechterte dev von 56/64 auf 100/128 und calibration auf 6/16; das Modell schrieb sie auch auf Ziele ohne Bedingung. Neue, ungelesene Familien (accept2): 38/48.

@@ -943,6 +943,7 @@ def fast_route(utterance: str, today: dt.date) -> dict | None:
 LEXICAL_FALLBACKS = {  # every wording rule of the engine is a FALLBACK behind the model (docs/engine-layers.md): name -> failure family it guards
     "retract": "H12 negation and self-correction of a day", "_drop_remarks": "H01 remark about another day", "reminder_intent": "H06 reminder routed to the calendar",
     "dangling_reference": "H09 reference to nothing", "_VAGUE_TITLE": "H09 task without an object", "clean_title": "H06 filler and title cut at a salutation, or a title that is only the lead-in (then `title_from_note` reads the words behind it)", "denies_a_day": "H12 only a denied day",
+    "action_intent": "S09 act the assistant never performs or a text without a source (send, forward, enter or move an appointment, a draft without a mail)",
     "other_person": "H15 data of another person (removal: the model-side `decline` reason fremde_daten decides it on H15 and the external sets with at least 99 %)",
 }
 
@@ -964,6 +965,60 @@ def reminder_intent(utterance: str) -> bool:
     if re.search(r"\bneue aufgabe\b|\baufgabe anlegen\b|\blege\b[^.]{0,30}\baufgabe\b[^.]{0,10}\ban\b|\bto-?do\b|^\W*aufgabe\s*:", low):  # "Aufgabe: Arztbrief schreiben, Frist Freitag" is a task although it contains "schreiben" (measured: routed to a mail draft)
         return True
     return any(difflib.get_close_matches(w, ["erinnere", "erinner", "notiere", "merke"], n=1, cutoff=0.8) for w in re.findall(r"[a-z]{6,}", low))
+
+
+_ACT_VOCAB = ("termin", "kalender", "kalendereintrag", "besprechung", "mail", "nachricht", "anfrage", "antwort", "zurueck", "weiter", "weiterleiten", "weitergeleitet", "weitergeben", "weiterreichen", "ab", "ein", "an", "auf", "leite", "schick", "schicke", "sende", "verschick",
+              "verschicke", "versende", "eintragen", "eintrag", "trag", "trage", "anlegen", "leg", "lege", "buch", "buche", "buchen", "umbuchen", "setz", "setze", "verschieb", "verschiebe",
+              "verleg", "verlege", "schieb", "schiebe", "storniere", "absage", "absagen", "sag", "sage", "entwirf", "entwerfe", "entwurf", "formuliere", "formulieren", "schreib", "schreibe", "verfasse",
+              "zusage", "einladung", "bestaetigung", "terminbestaetigung", "schreiben", "schrieb", "brief", "brauche", "aufgabe", "raus", "mir", "uns", "nicht", "zusammen", "zusammenfassen")
+_ACT_READ_START = re.compile(r"^(?:habe|hab|hast|ist|sind|gibt|steht|stehen|zeig\w*|nenn\w*|such\w*|find\w*|liste|fass\w*|(?:gib|gebe)\s+(?:mir|uns))\b")  # a request to LOOK something up
+_ACT_QUESTION_WORD = re.compile(r"\b(?:wann|was|welche\w*|wie|wo|wer|wem|wen|wieviel\w*|worum|warum|wieso|weshalb|ob)\b")  # a question about an act ("Wann ist der Termin, falls ich ihn verschieben muss?") reads, it does not ask for the act
+_ACT_SEND = re.compile(r"\bweiter(?:ge)?(?:leit|geb|reich)\w*|\b(?:leite|gib|gebe|reich\w*|schick\w*|sende)\b[^.?!]*\bweiter\b|\b(?:abschicken|absenden|versende\w*|verschick\w*)\b|\b(?:schick\w*|sende\w*)\b[^.?!]*\b(?:mail|nachricht|zusage|bestaetigung|einladung|antwort|rechnung|angebot|entwurf|dokument)\b|\bmail\s+raus\b|\bteil\w*\b[^.?!]*\b(?:mail|nachricht|brief)\b[^.?!]*\bmit\b")
+_ACT_CAL_NOUN = re.compile(r"\b(?:\w*termine?|kalender|kalendereintrag|besprechung)\b")  # also "Kontrolltermin"
+_ACT_CAL_VERB = re.compile(r"\b(?:eintrag\w*|trag\w*|leg\w*|anleg\w*|buch\w*|setz\w*|erstell\w*|vereinbar\w*|verschieb\w*|verleg\w*|schieb\w*|storni\w*|absag\w*|loesch\w*|streich\w*|aender\w*|umbuch\w*|vormerk\w*)\b")
+_ACT_CAL_MOVE = re.compile(r"\b(?:verschieb\w*|verleg\w*|umbuch\w*)\b[^.?!]*\b(?:auf|nach|um)\b|\b(?:auf|nach)\b[^.?!]*\b(?:verschieb\w*|verleg\w*|umbuch\w*)\b|\b\w*termin\b[^.?!]*\b(?:soll\w*|muss\w*)\b|\b(?:buch\w*|plan\w*|nimm|setz\w*|trag\w*)\b[^.?!]*\b(?:uhr|\d{1,2})\b[^.?!]*\bein\b|\bsag\w*\b[^.?!]*\bab$|\bin\s+den\s+kalender\b|\bbuch\w*\b[^.?!]*\bein\b")
+_ACT_DRAFT_VERB = re.compile(r"\b(?:entwirf|entwerf\w*|entwurf|formulier\w*|schreib|schreibe|schrieb|verfass\w*|erstell\w*|setz\w*[^.?!]*\bauf|mach\w*[^.?!]*\bfertig|bereit\w*[^.?!]*\bvor)\b")  # "schreiben" alone is the noun
+_ACT_NEED = re.compile(r"\bbrauche\b")  # "Ich bräuchte kurz was: …" is a lead-in, "Ich brauche ein Schreiben an …" a request
+_ACT_DRAFT_NOUN = re.compile(r"\b(?:terminbestaetigung|bestaetigung|zusage|absage|einladung|schreiben|brief)\b")
+_ACT_SOURCE = re.compile(r"\b(?:mail|email|nachricht|anfrage|antwort|antworte\w*|zurueck\w*|aufgabe|erinner\w*|zusammen\w*)\b")
+
+
+def _act_canon(word: str) -> str:
+    """A misspelt key word ("Terimn", "Entwrif", "Kollein") is that word: a close match to the small list above, or the same letters in another order."""
+    import difflib
+
+    if len(word) < 5 or word in _ACT_VOCAB:  # short words stay as written ("sein" is not "ein", "eine" is not "ein")
+        return word
+    hit = difflib.get_close_matches(word, _ACT_VOCAB, n=1, cutoff=0.84)
+    if hit:
+        return hit[0]
+    key = sorted(word)
+    return next((v for v in _ACT_VOCAB if len(v) == len(word) and v[0] == word[0] and sorted(v) == key), word)
+
+
+def action_intent(utterance: str) -> str | None:
+    """What the person asks FOR when it is certain from the words, whatever the model routed: `nicht_unterstuetzt` for an act the assistant never performs (send or forward a mail, enter, move, book or cancel an
+    appointment) and `ohne_vorlage` for a new text to a person with no mail as the source (confirmation, acceptance, invitation). A question that only READS about these things, a task, a reminder and every
+    request that names a mail as the source return None. Decided per sentence, so a greeting or a remark in front does not matter. Nothing here executes anything: it only selects the honest answer."""
+    if reminder_intent(utterance) or re.search(r"(?i)\b(?:aufgabe\w*|notiz\w*|to-?do)\b", utterance):  # a task or a note is written down, never an act on a mail or a calendar
+        return None
+    for sentence in re.split(r"(?<=[.!?])\s+", utterance.strip()):
+        segments = sentence.split(":")  # "Ich bräuchte kurz was: Leg …": a segment before a colon without any act is a lead-in; the act may also stand before the colon ("Weiterleiten bitte: die Anfrage …")
+        while len(segments) > 1 and not any(rx.search(" ".join(_act_canon(w) for w in re.findall(r"[a-z0-9]+", _fold(segments[0])))) for rx in (_ACT_SEND, _ACT_CAL_VERB, _ACT_DRAFT_VERB)):
+            segments = segments[1:]
+        clause = ":".join(segments)
+        words = [_act_canon(w) for w in re.findall(r"[a-z0-9]+", _fold(clause))]
+        low = " ".join(words)
+        low_start = " ".join(w for w in words if w not in ("hey", "hallo", "sorry", "also", "kurz", "bitte", "hm", "ach", "mal", "dann", "kannst", "koenntest", "du", "ja", "ok", "okay"))
+        if not low or object_missing(clause) or _ACT_READ_START.match(low_start) or _ACT_QUESTION_WORD.search(low) or re.search(r"\bnicht\b", low) or "aufgabe" in words:
+            continue
+        if _ACT_SEND.search(low) and not re.search(r"\b(?:schick\w*|sende\w*)\s+(?:mir|uns)\b", low) and not (_ACT_DRAFT_VERB.search(low) or re.search(r"\bantwort\w*\b", low)):  # "Antworte ihm kurz und schick es ab": the draft is written and the note says nothing was sent (the model's path)
+            return "nicht_unterstuetzt"
+        if (_ACT_DRAFT_VERB.search(low) or _ACT_NEED.search(low)) and _ACT_DRAFT_NOUN.search(low) and not _ACT_SOURCE.search(low):  # before the calendar: "Setz eine Zusage zum Kontrolltermin auf" is a text, not an entry
+            return "ohne_vorlage"
+        if (_ACT_CAL_NOUN.search(low) and (_ACT_CAL_VERB.search(low) or re.search(r"\bsag\w*\b[^.?!]*\bab\b", low))) or _ACT_CAL_MOVE.search(low):
+            return "nicht_unterstuetzt"
+    return None
 
 
 _DANGLING = re.compile(r"\b(?:der|die|das|den|dem)\s+(?:andere[nrm]?|vorige[nrm]?|selbe[nrm]?)\b|\b(?:dieselbe[nrm]?|davon|dazu|vorhin)\b|"

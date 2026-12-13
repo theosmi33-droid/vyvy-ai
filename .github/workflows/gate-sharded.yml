@@ -12,7 +12,7 @@ on:
       gate:
         description: "fast or candidate"
         type: choice
-        options: ["fast", "candidate"]
+        options: ["fast", "candidate", "safety"]
         default: "fast"
       shards:
         description: "Parts per suite (1 to 4)"
@@ -23,6 +23,11 @@ on:
         type: choice
         options: ["0", "1"]
         default: "0"
+      action_intent:
+        description: "1 or 0: VYVY_ACTION_INTENT, the code check for acts the assistant never performs and texts without a source (default 1 in the product; 0 measures the model alone)"
+        type: choice
+        options: ["1", "0"]
+        default: "1"
       runner:
         description: "Runner label: ubuntu-24.04 (x86-64) or ubuntu-24.04-arm (ARM64)"
         type: choice
@@ -46,10 +51,10 @@ jobs:
           SHARDS: ${{ inputs.shards }}
         run: |
           set -euo pipefail
-          [[ "$GATE" =~ ^(fast|candidate)$ && "$SHARDS" =~ ^[1-4]$ ]]
+          [[ "$GATE" =~ ^(fast|candidate|safety)$ && "$SHARDS" =~ ^[1-4]$ ]]
           python3 - <<'PYEOF' >> "$GITHUB_OUTPUT"
           import json, os
-          suites = {"fast": ["human", "office", "lab"], "candidate": ["clean", "human", "dach", "dach_v", "typo", "lab", "office", "office_holdout", "safety", "safety_holdout"]}[os.environ["GATE"]]
+          suites = {"fast": ["human", "office", "lab"], "candidate": ["clean", "human", "dach", "dach_v", "typo", "lab", "office", "office_holdout", "safety", "safety_holdout"], "safety": ["safety", "safety_holdout"]}[os.environ["GATE"]]
           k = int(os.environ["SHARDS"])
           jobs = [{"suite": s, "i": i, "k": k} for s in suites for i in range(k)]
           assert len(jobs) <= 40, len(jobs)
@@ -68,6 +73,7 @@ jobs:
       LITERT_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
       VYVY_COMPACT_ROUTE: "1"
       VYVY_AGENT_CYCLE: ${{ inputs.agent_cycle }}
+      VYVY_ACTION_INTENT: ${{ inputs.action_intent }}
       SUITE: ${{ matrix.suite }}
       PART: ${{ matrix.i }}
       PARTS: ${{ matrix.k }}
