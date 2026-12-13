@@ -27,13 +27,13 @@ from __future__ import annotations
 
 import contextlib
 import datetime as dt
-import fcntl
 import hashlib
 import hmac
 import json
 import re
 import sqlite3
 import threading
+import time
 from pathlib import Path
 from typing import Callable
 
@@ -52,6 +52,28 @@ _ERROR = re.compile(r"(?:FC-\d{3}|[a-z_]{1,40}|)")
 _KEYID = re.compile(r"[A-Za-z0-9._-]{1,16}")
 MAX_DAYS = 400
 BUSY_SECONDS = 15
+
+
+
+try:
+    import fcntl
+
+    def _lock_exclusive(f) -> None:
+        fcntl.flock(f, fcntl.LOCK_EX)  # Linux and macOS: the whole file, until it is closed
+except ImportError:  # Windows has no fcntl (found by the lifecycle check on windows-latest: the assistant could not even be imported there)
+    import msvcrt
+
+    def _lock_exclusive(f, seconds: float = 30.0) -> None:
+        end = time.monotonic() + seconds
+        while True:
+            try:
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)  # one byte at the start: every writer asks for the same byte; it is released when the file is closed
+                return
+            except OSError:
+                if time.monotonic() > end:
+                    raise
+                time.sleep(0.05)
 
 
 class AuditError(Exception):
@@ -205,7 +227,7 @@ class AuditStore:
     def _anchor(self, tenant: str, kind: str, now: dt.datetime, extra: dict | None = None, path: Path | None = None) -> dict:
         kid = self.current
         with open(self._anchor_path(tenant), "a+", encoding="utf-8") as f:
-            fcntl.flock(f, fcntl.LOCK_EX)  # serialises writers of different processes; the head is read under the lock, so anchors never go backwards
+            _lock_exclusive(f)  # serialises writers of different processes; the head is read under the lock, so anchors never go backwards
             f.seek(0)
             lines = [x for x in f.read().splitlines() if x.strip()]
             prev = json.loads(lines[-1])["mac"] if lines else ""
