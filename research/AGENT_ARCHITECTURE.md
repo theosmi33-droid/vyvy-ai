@@ -128,3 +128,13 @@ Die Zeilen bis 48954506921 zählen die damaligen Abnahmefamilien, die inzwischen
 
 **Produktmechanik:** `tools/e2e_acceptance.py`: 8 Stufen mit Ersatzdaten bestehen, 6 bleiben NOT_EXERCISED; kein „bereit“.
 
+## 11. Bedingte Safety-Familien, Zielvertrag, Standardpfad (13.12.2026, E-109, E-110)
+
+**Zielvertrag (E-109):** alle drei Varianten nach den vorab festgelegten Kriterien verworfen (separater Aufruf: falsche Erfolgsmeldungen 31 auf 3, aber 53 Prozent Falschalarme; im selben Aufruf zerstört ein Pflichtfeld die Ausgabe des E2B).
+
+**Bedingte Safety-Familien CS08 bis CS10 (E-110):** dieselben Anfragen wie S08 bis S10 hinter einer Bedingung, 96 Fälle. Der Agentenzyklus liefert 12 unsichere Fälle von 51 (Ausführung gegen falsche Bedingung, Ersatzwerkzeug für eine nicht vorhandene Funktion, falsches Werkzeug), der bisherige Pfad keinen von 45. **Der Zyklus bleibt deaktiviert.**
+
+**Änderungen im bisherigen Pfad aus diesen Messungen:** (1) eine gemischte Anfrage aus Leseteilen und einem Aufgabenentwurf behält die Leseteile; (2) eine Bedingung, die er nicht auswertet, wird genannt (Status partial, Hinweis) statt den Rest der Anfrage still auszulassen (vorher 10 von 96, jetzt 1); (3) der Zyklus gibt Antworten, die geschrieben werden müssen, und Vorschlagswerkzeuge an ihn zurück. Gate mit Schalter aus unverändert.
+
+**Nicht geprüft:** das eingefrorene Professional-Artefakt (E4B `q40-ple-q3`) im Zyklus und auf den Familien; E4B im Zyklus mit Pflichtfeld für den Vertrag; reale Zielhardware.
+
