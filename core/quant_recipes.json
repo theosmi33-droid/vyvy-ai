@@ -139,6 +139,61 @@
     "per_layer_token_embd=q3_k"
    ],
    "hypothesis": "q4_0 wie beim QAT-Training, nur die Per-Layer-Einbettungen (rund 60 % der Datei) auf 3 Bit: Größe für Edge bei kleiner Abweichung"
+  },
+  "q40-ple-q3-emb-q5": {
+   "type": "Q4_0",
+   "imatrix": false,
+   "args": [
+    "--tensor-type",
+    "per_layer_token_embd=q3_k",
+    "--token-embedding-type",
+    "q5_k"
+   ],
+   "hypothesis": "E-119 Faktor 1: Ausgabe- und Einbettungsmatrix (token_embd, wird je Token voll gelesen) von Q6_K auf Q5_K: weniger gelesene Bytes je Token bei kleiner Abweichung, sonst gleich der Referenz q40-ple-q3"
+  },
+  "q40-ple-q3-emb-q4": {
+   "type": "Q4_0",
+   "imatrix": false,
+   "args": [
+    "--tensor-type",
+    "per_layer_token_embd=q3_k",
+    "--token-embedding-type",
+    "q4_k"
+   ],
+   "hypothesis": "E-119 Faktor 1: token_embd von Q6_K auf Q4_K: größerer Hebel auf die Bytes je Token, die Abweichung wird gegen die Referenz gemessen"
+  },
+  "q40-imatrix-ple-q3": {
+   "type": "Q4_0",
+   "imatrix": true,
+   "args": [
+    "--tensor-type",
+    "per_layer_token_embd=q3_k"
+   ],
+   "hypothesis": "E-119 Faktor 2: dieselbe Quantisierung wie die Referenz, aber mit deutscher Büro-Wichtungsmatrix; ob die Matrix bei QAT-Gewichten die Abweichung senkt"
+  },
+  "q40-ple-q3-ffndown-q3": {
+   "type": "Q4_0",
+   "imatrix": true,
+   "args": [
+    "--tensor-type",
+    "per_layer_token_embd=q3_k",
+    "--tensor-type",
+    "ffn_down=q3_k"
+   ],
+   "hypothesis": "E-119 Faktor 3 (gemischte FFN): nur die Rückprojektion der FFN auf 3 Bit (kleinere Datei, weniger Bytes je Token); mit Wichtungsmatrix, weil 3 Bit ohne sie stark abweichen"
+  },
+  "q40-ple-q3-attn-hi": {
+   "type": "Q4_0",
+   "imatrix": false,
+   "args": [
+    "--tensor-type",
+    "per_layer_token_embd=q3_k",
+    "--tensor-type",
+    "attn_v=q6_k",
+    "--tensor-type",
+    "attn_output=q6_k"
+   ],
+   "hypothesis": "E-119 Faktor 4 (selektiv höhere Präzision empfindlicher Schichten): Aufmerksamkeit Werte und Ausgabe auf Q6_K, kostet wenig Größe; Gegenstück zu den Verkleinerungen"
   }
  }
 }
