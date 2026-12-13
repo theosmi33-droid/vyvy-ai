@@ -45,10 +45,14 @@ def test_a_general_question_is_answered_labelled_and_without_sources_or_tools():
 
 
 def test_questions_about_own_data_are_never_answered_from_general_knowledge():
-    for q in ("Welche Termine habe ich morgen?", "Wie hoch ist meine letzte Rechnung?", "Was steht im Vertrag mit Weber?", "Wie viele Stunden haben wir bei uns gebucht?"):
+    for q in ("Welche Termine habe ich morgen?", "Wie hoch ist meine letzte Rechnung?", "Was steht im Vertrag mit Weber?", "Wie viele Stunden haben wir bei uns gebucht?", "umsatz brandt 2017", "Wie hoch war der Umsatz mit Hartmann & Söhne im Jahr 2015?", "Welche Rendite hatte Eichholz GmbH im Jahr 2020?"):
         assert T.free_chat_ok(q, acc.CATALOG) is False, q
     for q in ("Wie heißt die Hauptstadt von Polen?", "Erkläre mir den Unterschied zwischen Netto und Brutto.", "Schreibe ein kurzes Gedicht über den Herbst."):
         assert T.free_chat_ok(q, acc.CATALOG) is True, q
+
+
+def test_fragments_of_a_few_words_are_never_free_chat():
+    assert T.free_chat_ok("was will vogel", acc.CATALOG) is False and T.free_chat_ok("Hallo", acc.CATALOG) is False
 
 
 def test_no_answer_is_given_when_the_model_returns_nothing():
