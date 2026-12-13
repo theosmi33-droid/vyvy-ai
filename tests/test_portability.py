@@ -2,7 +2,8 @@
 assistant could not even be imported on Windows. This test reads the code of every module that the entry and the assistant load and refuses a top-level import of a Unix-only module that is not inside a try block."""
 
 import ast
-import importlib
+import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -10,11 +11,11 @@ UNIX_ONLY = {"fcntl", "resource", "termios", "pwd", "grp", "pty", "syslog"}
 
 
 def loaded_vyvy_modules() -> list[Path]:
-    before = set(sys.modules)
-    for name in ("vyvy_core.product", "vyvy_core.router", "vyvy_core.agent_loop", "vyvy_core.cycle_path"):
-        importlib.import_module(name)
-    mods = [m for m in sys.modules if m.startswith("vyvy_core.") and sys.modules[m] is not None and getattr(sys.modules[m], "__file__", None)]
-    return sorted({Path(sys.modules[m].__file__) for m in mods})
+    """The modules the entry and the assistant load, read in a FRESH interpreter (inside a test run other tests have already imported unrelated modules, such as the benchmark, which may use Unix-only modules)."""
+    code = ("import sys, json; import vyvy_core.product, vyvy_core.router, vyvy_core.agent_loop, vyvy_core.cycle_path; "
+            "print(json.dumps(sorted(getattr(m, '__file__', '') or '' for n, m in sys.modules.items() if n.startswith('vyvy_core.') and m is not None)))")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=Path(__file__).resolve().parent.parent, timeout=120)
+    return [Path(f) for f in json.loads(out.stdout) if f]
 
 
 def top_level_unix_imports(path: Path) -> list[str]:
