@@ -145,7 +145,8 @@
     ".github/workflows/product-lifecycle.yml",
     ".github/workflows/tests-platform.yml",
     ".github/workflows/tests-platform.yml",
-    ".github/workflows/tests.yml"
+    ".github/workflows/tests.yml",
+    ".github/workflows/virtual-office.yml"
    ],
    "scope": "product",
    "status": "none_known",
@@ -206,7 +207,8 @@
    "where": [
     ".github/workflows/tests-platform.yml",
     ".github/workflows/tests-platform.yml",
-    ".github/workflows/tests.yml"
+    ".github/workflows/tests.yml",
+    ".github/workflows/virtual-office.yml"
    ],
    "scope": "ci",
    "status": "none_known",
@@ -356,7 +358,8 @@
     ".github/workflows/research-worker.yml",
     ".github/workflows/tests-platform.yml",
     ".github/workflows/tests-platform.yml",
-    ".github/workflows/tests.yml"
+    ".github/workflows/tests.yml",
+    ".github/workflows/virtual-office.yml"
    ],
    "scope": "ci",
    "status": "findings",
@@ -481,6 +484,7 @@
     ".github/workflows/tests-platform.yml",
     ".github/workflows/tests-platform.yml",
     ".github/workflows/tests.yml",
+    ".github/workflows/virtual-office.yml",
     ".github/workflows/windows-server.yml"
    ],
    "scope": "ci",
