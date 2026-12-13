@@ -17,6 +17,7 @@ import argparse
 import json
 import os
 import platform
+import re
 import sys
 import tempfile
 import time
@@ -47,6 +48,30 @@ def memory_mb(pid: int | None) -> float | None:
         except OSError:
             return None
     return None
+
+
+def memory_breakdown_mb(pid: int | None) -> dict | None:
+    """Where the proportional memory (PSS) of the server process goes, on Linux (/proc/<pid>/smaps): the mapped model file, the heap and anonymous memory (key-value cache, compute buffers), libraries. It tells which
+    switch could lower the peak without touching the model; None on systems without smaps."""
+    if not pid:
+        return None
+    try:
+        return parse_smaps(Path(f"/proc/{pid}/smaps").read_text(errors="replace"))
+    except OSError:
+        return None
+
+
+def parse_smaps(text: str) -> dict:
+    total: dict[str, float] = {"model_file": 0.0, "heap": 0.0, "anonymous": 0.0, "libraries_and_other_files": 0.0}
+    cur = "anonymous"
+    for line in text.splitlines():
+        head = line.split()
+        if head and re.fullmatch(r"[0-9a-f]+-[0-9a-f]+", head[0]):  # the header line of a mapping: address range, permissions, offset, device, inode, path
+            path = " ".join(head[5:]) if len(head) > 5 else ""
+            cur = "model_file" if path.endswith(".gguf") else "heap" if path == "[heap]" else "libraries_and_other_files" if path.startswith("/") else "anonymous"
+        elif line.startswith("Pss:"):
+            total[cur] += int(head[1]) / 1024
+    return {k: round(v, 1) for k, v in total.items()} | {"total": round(sum(total.values()), 1)}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -136,6 +161,7 @@ def main(argv: list[str] | None = None) -> int:
     rep["first_chat"] = rows
     rep["start_to_first_answer_s"] = round(rep["load_to_normal_s"] + (rows[0].get("seconds") or 0), 1)
     rep["server_memory_after_first_chat_mb"] = memory_mb(pid)
+    rep["server_memory_breakdown_pss_mb"] = memory_breakdown_mb(pid)
     step("Erster Chat über den Verbrauchereinstieg: deutsche Textarbeit beantwortet", bool(rows[0]["ok"]) and rows[0]["status"] in ("written", "answered", "fallback") and len(rows[0]["text"]) > 10, rows[0])
     step("Erster Chat: Datenfragen mit Quellen beantwortet", all(r["ok"] and r["status"] == "answered" and r["sources"] > 0 for r in rows[1:]), rows[1:])
     state = product.load_state(data)
