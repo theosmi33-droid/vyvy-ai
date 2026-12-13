@@ -24,12 +24,17 @@ def test_little_available_memory_on_a_big_machine_switches_to_low_ram():
 
 
 def test_a_profile_without_measured_figures_never_leaves_the_standard_mode():
-    c = M.choose("professional-8gb/main/gemma-4-e4b-q40-ple-q3", 6 * GB, 2 * GB, 8 * GB, 12 * GB)
+    c = M.choose("unbekanntes/profil", 6 * GB, 2 * GB, 8 * GB, 12 * GB)
     assert c.mode == "performance" and not c.measured
 
 
+def test_professional_has_measured_figures_and_takes_low_ram_on_a_small_machine():
+    assert M.choose("professional-8gb/main/gemma-4-e4b-q40-ple-q3", 16 * GB, 12 * GB, 8 * GB, 12 * GB).mode == "performance"
+    assert M.choose("professional-8gb/main/gemma-4-e4b-q40-ple-q3", 10 * GB, 9 * GB, 8 * GB, 12 * GB).mode == "low_ram"
+
+
 def test_flags_are_recorded_and_unknown_modes_are_refused():
-    assert M.flags("performance") == [] and M.flags("low_ram") == ["--no-repack"]
+    assert M.flags("performance") == [] and M.flags("low_ram") == ["-lm", "none"]
     with pytest.raises(ValueError):
         M.flags("turbo")
 
@@ -43,4 +48,4 @@ def test_the_launcher_appends_the_mode_after_the_check_of_the_profile(tmp_path):
     rt = Runtime(prof, "llama-server", str(f), 8091, verify_hash=False, allow_development=True, host=hardware.Host(8 * GB, "test", 4, 4, ("avx2",), None, None, "Linux"), mode="low_ram", workdir=tmp_path)
     rt.mode_chosen = "low_ram"
     spec = rt._spec(prof, str(f), {"ok": True}, 8091, True)
-    assert spec.argv[-1] == "--no-repack" and "--no-repack" not in [a for a in spec.argv[:-1]]
+    assert spec.argv[-2:] == ["-lm", "none"] and "-lm" not in spec.argv[:-2]
