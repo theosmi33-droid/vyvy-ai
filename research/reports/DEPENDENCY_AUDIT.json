@@ -142,6 +142,7 @@
    "version": "51.0.1",
    "where": [
     "requirements.txt",
+    ".github/workflows/product-lifecycle.yml",
     ".github/workflows/tests-platform.yml",
     ".github/workflows/tests-platform.yml",
     ".github/workflows/tests.yml"
@@ -326,6 +327,18 @@
     ".github/workflows/research-model.yml",
     ".github/workflows/research-model.yml",
     ".github/workflows/research-model.yml"
+   ],
+   "scope": "ci",
+   "status": "none_known",
+   "advisories": [],
+   "kb_classes": []
+  },
+  {
+   "kind": "pypi",
+   "name": "psutil",
+   "version": "7.1.3",
+   "where": [
+    ".github/workflows/product-real-platforms.yml"
    ],
    "scope": "ci",
    "status": "none_known",
@@ -688,7 +701,7 @@
   }
  ],
  "summary": {
-  "items": 26,
+  "items": 27,
   "unpinned": 1,
   "with_findings": 7,
   "advisories": 178,
