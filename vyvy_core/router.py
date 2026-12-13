@@ -749,6 +749,10 @@ class Assistant:
             probe_note = {"tasks_find_by_code": sq}
         else:
             probe_note = {}
+        if route_override is None and tool == "sheet_sum" and (sid := str(route.get("sheet_id") or "")) and sid not in catalog.get("sheets", {}) and sid in catalog.get("docs", {}):  # the identifier belongs to a DOCUMENT of the catalog: it can only be searched, a table sum has no sense for it (measured: 3 of 4 invoice questions of the Virtual Office on the frozen Edge file)
+            route = {"tool": "pdf_find", "doc_id": sid, "query": str(route.get("column") or "")}
+            tool = "pdf_find"
+            probe_note = {**probe_note, "tool_remapped_by_id_kind": "sheet_sum->pdf_find"}
         if route_override is None and tool == "calendar_find" and not str(route.get("query") or "").strip() and (nm := T.names_in(utterance, {who.user})):  # the search word stands in the sentence (a name) and the model left it out: the argument is taken from the text, never invented (S10-005 holdout)
             route = {**route, "query": " ".join(nm[:2])}
             probe_note = {**probe_note, "calendar_query_completed_by_name": route["query"]}

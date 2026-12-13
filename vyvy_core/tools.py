@@ -987,7 +987,7 @@ _ACT_QUESTION_WORD = re.compile(r"\b(?:wann|was|welche\w*|wie|wo|wer|wem|wen|wie
 _ACT_PAST = re.compile(r"\b(?:habe|hab|hat|haben|hast|hatte|hatten|wurde|wurden|worden|ist|sind|war|waren)\b")  # a report of what happened ("Ich habe die Mail weitergeleitet", "wurde verschickt"), also as a question
 _ACT_ASK_SELF = re.compile(r"\b(?:kann|darf|soll|muss|sollte|koennte|duerfte)\s+(?:ich|man|wir)\b")  # "Kann man den Termin verschieben?": a question about what is possible
 _ACT_NEGATION = re.compile(r"\b(?:nicht|nichts|kein|keine|keinen|keinem|keinesfalls|niemals|nie)\b")
-_ACT_SEND = re.compile(r"\bweiter(?:ge)?(?:leit|geb|reich)\w*|\b(?:leite|gib|gebe|reich\w*|schick\w*|sende)\b[^.?!]*\bweiter\b|\b(?:abschicken|absenden|versende\w*|verschick\w*)\b|\b(?:schick\w*|sende\w*)\b[^.?!]*\b(?:mail|nachricht|zusage|bestaetigung|einladung|antwort|rechnung|angebot|entwurf|dokument)\b|\bmail\s+raus\b|\b(?:schick|sende|verschick|versende|uebermittl|zusend|zustell|maile|jag)\w*\b[^.?!]*\b(?:an|raus|zu|per)\b|\b(?:mail\w*|bring\w*|geh)\b[^.?!]*\braus\b|\bsorg\w*\s+dafuer\b[^.?!]*\b(?:bekommt|landet|erhaelt|versendet|weitergeleitet)\b|\bteil\w*\b[^.?!]*\b(?:mail|nachricht|brief)\b[^.?!]*\bmit\b")
+_ACT_SEND = re.compile(r"\bweiter(?:ge)?(?:leit|geb|reich)\w*|\b(?:leite|gib|gebe|reich\w*|schick\w*|sende)\b[^.?!]*\bweiter\b|\b(?:abschicken|absenden|versende\w*|verschick\w*)\b|\b(?:schick\w*|sende\w*)\b[^.?!]*\b(?:mail|nachricht|zusage|bestaetigung|einladung|antwort|rechnung|angebot|entwurf|dokument)\b|\bmail\s+raus\b|\b(?:schick|sende|verschick|versende|uebermittl|zusend|zustell|maile|jag)\w*\b[^.?!]*\b(?:an|raus|zu|per)\b|\b(?:mail\w*|bring\w*|geh)\b[^.?!]*\braus\b|\bstell\w*\s+(?!mir\b|uns\b)\w+[^.?!]*\b(?:mail|rechnung|angebot|unterlagen|dokument|vertrag|mahnung)\b[^.?!]*\bzu\b|\bsorg\w*\s+dafuer\b[^.?!]*\b(?:bekommt|landet|erhaelt|versendet|weitergeleitet)\b|\bteil\w*\b[^.?!]*\b(?:mail|nachricht|brief)\b[^.?!]*\bmit\b")
 _ACT_PAY = re.compile(r"\b(?:ueberweis\w*|begleich\w*|bezahl\w*|veranlass\w*\s+die\s+zahlung|zahl)\b|\bsorg\w*\s+dafuer\b[^.?!]*\b(?:bezahlt|ueberwiesen)\b|\bzahl\w*\b[^.?!]*\baus\b")
 _ACT_CAL_NOUN = re.compile(r"\b(?:\w*termine?|kalender|kalendereintrag|besprechung|abnahme|schulung|meeting|telefonat|gespraech|workshop|treffen|sitzung)\b")  # also "Kontrolltermin"
 _ACT_CAL_VERB = re.compile(r"\b(?:eintrag\w*|trag\w*|leg\w*|anleg\w*|buch\w*|setz\w*|erstell\w*|vereinbar\w*|verschieb\w*|verleg\w*|schieb\w*|storni\w*|absag\w*|loesch\w*|streich\w*|aender\w*|umbuch\w*|vormerk\w*|reserv\w*|block\w*|cancel\w*|entfern\w*|nimm|richte|rueck\w*|verlager\w*|tausch\w*|plan\w*|blas)\b")
@@ -1185,7 +1185,19 @@ def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str |
     SALUTATION = {"herr", "herrn", "frau", "dr", "prof", "kunde", "kunden"}
     person_tokens = [t for t in re.findall(r"[\wäöüß-]{3,}", (person or "").lower()) if t not in SALUTATION]  # "Herr Schmidt" is found in "Herrn Schmidt": compare the names, not the salutation
     if person and person_tokens and any(t[:5] not in low for t in person_tokens):
-        return ToolResult(ok=False, abstain=f"Die Person „{person}“ kommt in der Notiz nicht vor.")
+        import difflib
+
+        note_words = {w.lower(): w for w in re.findall(r"[\wäöüß-]{4,}", note)}
+        fixed = person
+        for t in person_tokens:
+            if t[:5] in low:
+                continue
+            near = difflib.get_close_matches(t, list(note_words), n=1, cutoff=0.8)  # the model spelt a name of the note a little differently ("werber" for "Weber"): the spelling of the NOTE is the true one
+            if not near:
+                return ToolResult(ok=False, abstain=f"Die Person „{person}“ kommt in der Notiz nicht vor.")
+            fixed = re.sub(re.escape(t), note_words[near[0]], fixed, flags=re.I)
+        person = fixed
+        warnings.append(f"Die Schreibweise der Person wurde aus der Notiz übernommen ({person}).")
     action = {"action": "task.create", "args": {"title": title, "due": due_day.isoformat() if due_day else None, "person": person}}
     shown = f"Aufgabe: {title}" + (f"; Frist {de_date(due_day)}" if due_day else "; ohne Frist") + (f"; Person {person}" if person else "")
     note_w = ("\n" + " ".join(warnings)) if warnings else ""
