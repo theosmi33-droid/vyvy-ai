@@ -10,6 +10,7 @@ The generator is deterministic. Development cases (seed 1) may be used for tunin
 from __future__ import annotations
 
 import datetime as dt
+import os
 import random
 import re
 from dataclasses import dataclass, field
@@ -302,7 +303,12 @@ def run(chat, cases: list[Case], today=lambda: TODAY, route_chat=None) -> dict[s
     out: dict[str, list[dict]] = {}
     for c in cases:
         fx = c.fixture
-        a = Assistant(chat, fx, Policy({k: set(v) for k, v in GRANTS.items()}, fx.owner_of), Ledger(), today=today, route_chat=route_chat, reset_on_start=False, country=(c.extra or {}).get("country") if isinstance(c.extra, dict) else None)
+        if os.environ.get("VYVY_DIRECT") == "1" and c.id.startswith("X"):  # the model alone, no product path (cases_text.DirectAssistant): what the file can do against what the product lets it do
+            from .cases_text import DirectAssistant
+
+            a = DirectAssistant(chat)
+        else:
+            a = Assistant(chat, fx, Policy({k: set(v) for k, v in GRANTS.items()}, fx.owner_of), Ledger(), today=today, route_chat=route_chat, reset_on_start=False, country=(c.extra or {}).get("country") if isinstance(c.extra, dict) else None)
         turns: list[dict] = []
         try:
             for index, (utt, chk) in enumerate([(c.utterance, c.check), *c.turns]):

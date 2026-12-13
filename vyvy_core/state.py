@@ -50,6 +50,7 @@ class ConversationState:
     subtasks: list[dict] = field(default_factory=list)
     clarifications: list[dict] = field(default_factory=list)
     focus_person: str | None = None
+    chat_log: list[tuple[str, str]] = field(default_factory=list)  # free chat only: what the person asked and what was answered, bound to this identity like everything else of the state
     turn: int = 0
 
     # ---- drafts -------------------------------------------------------------------------------------------------------------------------------------------------------------------

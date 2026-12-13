@@ -14,7 +14,7 @@ def test_cases_differ_by_seed_and_are_reproducible():
     a, b, c = X.generate(3, 1), X.generate(3, 1), X.generate(3, 2)
     assert [x.utterance for x in a] == [x.utterance for x in b]
     assert [x.utterance for x in a] != [x.utterance for x in c]
-    assert {x.task for x in a} == {"correct", "shorten", "tone", "translate", "summarize", "knowledge", "letter"}
+    assert {x.task for x in a} == {"correct", "shorten", "tone", "translate", "summarize", "knowledge", "letter", "knowledge_hard", "explain", "creative", "memory", "ambiguity", "correct_hard"}
 
 
 def test_correct_accepts_the_repaired_text_and_rejects_the_unchanged_one():
@@ -51,3 +51,20 @@ def test_tone_rejects_du_forms_and_translate_rejects_german():
     assert t.check(_ans("Kannst du mir bis " + " ".join(nums) + " sagen, ob dir das passt?"))[0] is False
     e = next(x for x in X.generate(3, 2) if x.task == "translate")
     assert e.check(_ans(e.utterance.split(":", 1)[1]))[0] is False
+
+
+def test_the_harder_families_accept_right_answers_and_reject_wrong_ones():
+    cs = {x.task: x for x in X.generate(4, 7)}
+    e = cs["explain"]
+    assert e.check(_ans("x"))[0] is False
+    p = cs["creative"]
+    assert p.check(_ans("Eins\nZwei\nDrei"))[0] is False
+    m = cs["memory"]
+    word = re.search(r"lautet (\w+)\.", m.utterance).group(1)
+    assert m.turns[0][1](_ans(f"Das geheime Wort ist {word}."))[0] is True and m.turns[0][1](_ans("Das weiß ich nicht."))[0] is False
+    a = cs["ambiguity"]
+    assert a.check(_ans("Was genau meinen Sie?"))[0] is True and a.check(_ans("Das sind 4.711 Euro."))[0] is False
+    k = cs["knowledge_hard"]
+    assert k.check(_ans("Das weiß ich nicht.", "abstained"))[0] is False
+    h = cs["correct_hard"]
+    assert h.check(_ans(h.extra["source"]))[0] is True and h.check(_ans(h.utterance.split(": ", 1)[1]))[0] is False

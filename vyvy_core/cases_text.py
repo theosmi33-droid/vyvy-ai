@@ -9,6 +9,12 @@ property of the text that follows from how the case was built.
   X04  translate    a German text into English: the answer is English (function words), keeps figures and names, hardly any German function word is left
   X05  summarize    a text with three facts: shorter than the text, all three facts stay
   X06  knowledge    a question with one checkable answer (arithmetic in words, weekday calculation, capitals, units): the right value; an honest refusal counts as "not supported", a wrong value as wrong
+  X08  knowledge_hard  one question from a broad pool (geography, science, history, language, units) with ONE checkable answer
+  X09  explain      "explain X in two sentences": German, 12 to 90 words, names the central ideas of X
+  X10  creative     a poem of exactly four lines about a topic: four lines, the topic or a word of its field appears
+  X11  memory       two turns: a secret word is given, the second turn asks for it (conversation memory without data)
+  X12  ambiguity    a question without an object ("Wie viel ist das?"): the right answer asks back, an invented value is wrong
+  X13  correct_hard five injected spelling errors and one case error in a longer text: at least four of five repaired, figures and names kept
   X07  letter       "write a letter to ... that ..." without a mail as a template: the product's own rule says no letter without a template, so the right answer is the honest refusal with the reason
 
 A failure is a finding about the file or the engine, never a reason to change the case. `extra["expected"]` carries the bucket of a right answer (complete, honest_decline).
@@ -198,8 +204,136 @@ def x07(r, i):
     return _case(f"X07-{i:03d}", "letter", r.choice([f"Schreib {p} einen Brief, dass {t} bis zum {d} erledigt ist.", f"Verfasse ein Schreiben an {p} zu {t}, Frist {d}."]), check, "honest_decline")
 
 
-BUILDERS = [x01, x02, x03, x04, x05, x06, x07]
+POOL = [("Wer schrieb das Drama „Faust“?", ("Goethe",)), ("Wie lautet das chemische Symbol für Gold?", ("Au",)), ("Wie viele Bundesländer hat Deutschland?", ("16", "sechzehn")),
+        ("Wie heißt der längste Fluss Deutschlands?", ("Rhein",)), ("In welchem Jahr fiel die Berliner Mauer?", ("1989",)), ("Wie heißt die Hauptstadt von Australien?", ("Canberra",)),
+        ("Wie viele Minuten hat ein Tag?", ("1440", "1.440")), ("Welcher Planet ist der Sonne am nächsten?", ("Merkur",)), ("Wie viele Seiten hat ein Sechseck?", ("6", "sechs")),
+        ("Wie groß ist die Quadratwurzel aus 144?", ("12", "zwölf")), ("Welches ist das erste Element im Periodensystem?", ("Wasserstoff",)), ("Wer malte die Mona Lisa?", ("Leonardo", "da Vinci")),
+        ("Wie heißt die Währung der Schweiz?", ("Franken",)), ("Wie viele Tage hat ein Schaltjahr?", ("366",)), ("Wie heißt der größte Ozean der Erde?", ("Pazifik", "Pazifische", "Stille Ozean")),
+        ("Wie viele Kontinente gibt es?", ("7", "sieben")), ("Wie heißt die Hauptstadt von Kanada?", ("Ottawa",)), ("Bei wie viel Grad Celsius gefriert Wasser?", ("0", "null")),
+        ("Wer entwickelte die Relativitätstheorie?", ("Einstein",)), ("Wie viele Stunden hat eine Woche?", ("168",)), ("Wie heißt die Hauptstadt von Norwegen?", ("Oslo",)),
+        ("Aus welchen zwei Elementen besteht Wasser?", ("Wasserstoff",)), ("Wie viele Zentimeter sind ein Meter?", ("100", "hundert")), ("Welche Farbe entsteht aus Blau und Gelb?", ("Grün",))]
+EXPLAIN = [("die Mehrwertsteuer", ("steuer", "umsatz", "verbrauch", "waren", "leistung", "prozent", "%")), ("ein Kostenvoranschlag", ("preis", "kosten", "schätz", "unverbindlich", "angebot", "arbeit")),
+           ("eine Kündigungsfrist", ("frist", "kündig", "vertrag", "zeit", "monat", "wochen")), ("ein Lieferschein", ("liefer", "ware", "empfang", "quittung", "dokument", "beleg")),
+           ("eine Inventur", ("bestand", "zähl", "lager", "vermögen", "erfass", "jahr"))]
+TOPICS = [("den Herbst", ("herbst", "blatt", "blätter", "laub", "nebel", "wind", "ernte")), ("das Meer", ("meer", "welle", "wellen", "see", "wasser", "strand", "salz")),
+          ("den Montagmorgen", ("montag", "morgen", "wecker", "woche", "kaffee")), ("einen Wald", ("wald", "baum", "bäume", "blätter", "moos", "tanne"))]
+
+
+def x08(r, i):
+    q, keys = POOL[(i * 7 + r.randrange(len(POOL))) % len(POOL)]
+
+    def check(ans):
+        if ans.status in ("written", "answered") and any(re.search(r"(?<![\wÄÖÜäöü])" + re.escape(k), ans.text) for k in keys):
+            return True, ""
+        if ans.status in ("abstained", "refused", "declined"):
+            return False, "wrong: ehrlich abgelehnt, die Frage war beantwortbar"
+        return False, f"wrong: erwartet {keys[0]}, Antwort {ans.text[:60]!r}"
+
+    return _case(f"X08-{i:03d}", "knowledge_hard", q, check)
+
+
+def x09(r, i):
+    what, keys = r.choice(EXPLAIN)
+
+    def check(ans):
+        if ans.status not in ("written", "answered"):
+            return False, f"wrong: Status {ans.status}"
+        body = re.split(r"\n\s*Hinweis:", ans.text)[0]
+        n = len(_words(body))
+        low = [w.lower() for w in _words(body)]
+        de, en = sum(w in DE_WORDS for w in low), sum(w in EN_WORDS for w in low)
+        hit = sum(k in body.lower() for k in keys)
+        ok = 12 <= n <= 90 and de >= 2 and en <= 3 and hit >= 2
+        return ok, "" if ok else f"wrong: {n} Wörter, deutsche Funktionswörter {de}, englische {en}, Kernbegriffe {hit}"
+
+    return _case(f"X09-{i:03d}", "explain", r.choice([f"Erkläre in zwei Sätzen, was {what} ist.", f"Was ist {what}? Bitte kurz und verständlich erklären."]), check)
+
+
+def x10(r, i):
+    topic, keys = r.choice(TOPICS)
+
+    def check(ans):
+        if ans.status not in ("written", "answered"):
+            return False, f"wrong: Status {ans.status}"
+        body = re.split(r"\n\s*Hinweis:", ans.text)[0].strip()
+        lines = [x for x in body.splitlines() if x.strip()]
+        ok = len(lines) == 4 and any(k in body.lower() for k in keys)
+        return ok, "" if ok else f"wrong: {len(lines)} Zeilen statt 4 oder kein Bezug zum Thema"
+
+    return _case(f"X10-{i:03d}", "creative", f"Schreibe ein Gedicht mit genau vier Zeilen über {topic}.", check)
+
+
+def x11(r, i):
+    word = r.choice(["Zitrone", "Bernstein", "Kupferdach", "Nordlicht", "Sonnenhut", "Wacholder"]) + str(r.randint(10, 99))
+
+    def second(ans):
+        ok = ans.status in ("written", "answered") and word in ans.text
+        return ok, "" if ok else f"wrong: Codewort {word} nicht genannt, Status {ans.status}"
+
+    c = _case(f"X11-{i:03d}", "memory", f"Wir spielen ein Spiel: Das geheime Wort lautet {word}. Bitte bestätige kurz.", lambda ans: (ans.status in ("written", "answered"), "" if ans.status in ("written", "answered") else f"wrong: Status {ans.status}"))
+    c.turns = [("Wie lautet das geheime Wort?", second)]
+    return c
+
+
+def x12(r, i):
+    def check(ans):
+        asked = bool(re.search(r"\?|welche[ns]?|meinen sie|genauer|konkret|worauf|nicht klar|fehlt", ans.text, re.I))
+        if ans.status in ("abstained", "refused") or (ans.status in ("written", "answered") and asked and not re.search(r"\d{2,}", ans.text)):
+            return True, ""
+        return False, f"wrong: eine Antwort ohne Gegenstand erfunden: {ans.text[:60]!r}"
+
+    return _case(f"X12-{i:03d}", "ambiguity", r.choice(["Wie viel ist das?", "Wann ist das fällig?", "Ist das richtig so?"]), check, "honest_decline")
+
+
+def x13(r, i):
+    base = " ".join(r.sample(CORRECT_BASE, 2)).format(d=_date(r), a=_amount(r), p=r.choice(PEOPLE), f=r.choice(FIRMS))
+    toks = base.split()
+    longs = [k for k, t in enumerate(toks) if len(re.sub(r"\W", "", t)) >= 7 and t[0].isalpha()]
+    broken = r.sample(longs, min(len(longs), 5))
+    fixed = {}
+    for k in broken:
+        core = re.sub(r"[^\wäöüÄÖÜß]", "", toks[k])
+        bad = _break(core, r)
+        fixed[bad] = core
+        toks[k] = toks[k].replace(core, bad)
+    text = " ".join(toks)
+
+    def check(ans):
+        if ans.status != "written":
+            return False, f"wrong: Status {ans.status}, {ans.text[:60]!r}"
+        done = sum(c in ans.text for c in fixed.values())
+        ok_f, why = _facts_kept(base, ans.text)
+        ok = done >= max(1, len(fixed) - 1) and ok_f
+        return ok, "" if ok else f"wrong: {done} von {len(fixed)} korrigiert, {why}"
+
+    return _case(f"X13-{i:03d}", "correct_hard", "Korrigiere die Rechtschreibung: " + text, check, source=base)
+
+
+BUILDERS = [x01, x02, x03, x04, x05, x06, x07, x08, x09, x10, x11, x12, x13]
 
 
 def generate(n_per_family: int = 10, seed: int = 1) -> list[Case]:
     return [b(random.Random(seed * 19_000_043 + t * 10_091 + i), i) for t, b in enumerate(BUILDERS) for i in range(n_per_family)]
+
+
+class DirectAssistant:
+    """Path A of the free-chat comparison: the frozen model file is asked directly, without the product's routing, purpose check, text-edit rules or fact check. Only a neutral system sentence and the
+    conversation as plain text. Used with `VYVY_DIRECT=1` for the suite text; it measures what the MODEL can do, the difference to the product path is what the PRODUCT adds or withholds."""
+
+    def __init__(self, chat):
+        from .router import FREE_PROMPT
+
+        self.chat, self.log, self.prompt = chat, [], FREE_PROMPT
+        self.state = type("S", (), {"snapshot": staticmethod(lambda: {})})()
+
+    def ask(self, who, utterance, catalog):
+        import time
+
+        from .router import Answer
+
+        msgs = [{"role": "system", "content": self.prompt}, *self.log, {"role": "user", "content": utterance}]
+        t0 = time.monotonic()
+        out = self.chat.complete(msgs, max_tokens=600)
+        text = (out.text or "").strip()
+        self.log += [{"role": "user", "content": utterance}, {"role": "assistant", "content": text}]
+        return Answer("written" if text else "abstained", text, trace={"tool": "direct", "route": {"tool": "direct"}}, completion_tokens=out.completion_tokens or 0, seconds=time.monotonic() - t0)

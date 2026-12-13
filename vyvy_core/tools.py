@@ -1299,3 +1299,16 @@ def fast_mail_route(utterance: str, catalog: dict | None) -> dict | None:
         if not sentence_start and w not in _FAST_CAPITALS and w not in known and w not in ("mail", "mails", "e-mail", "nachricht", "nachrichten", "herr", "herrn", "frau"):
             return None
     return {"tool": "mail_draft" if draft else "mail_summary", "mail_id": mail_id, "_fast": True}
+
+
+_OWN_DATA = re.compile(r"(?i)\b(?:termin\w*|kalender\w*|aufgabe\w*|e-?mails?|mails?|nachricht\w*|rechnung\w*|angebot\w*|kunde\w*|kunden|vertr(?:ag|äge|aege)\w*|dokument\w*|tabelle\w*|projekt\w*|stunden\w*|notiz\w*|erinner\w*|datei\w*|pdf|anhang|anhänge|überfällig\w*|posteingang|postfach|zeiterfass\w*|meine[rnms]?|unsere[rnms]?|bei\s+mir|bei\s+uns)\b")
+
+
+def free_chat_ok(utterance: str, catalog: dict | None = None) -> bool:
+    """A request the free chat may answer from the model's general knowledge: it names nothing of the person's own data (no appointment, task, mail, invoice, customer, document, table, project, hours and no
+    "my"/"our"), no person or object of the catalog and is not long. Anything else stays with the tools or the honest "no data basis": a free answer about own data would be an invented answer."""
+    if _OWN_DATA.search(utterance) or len(utterance.split()) > 90:
+        return False
+    from .semantics import names_in_request
+
+    return not names_in_request(utterance, catalog or {})
