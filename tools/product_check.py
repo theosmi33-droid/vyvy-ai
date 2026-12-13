@@ -163,6 +163,8 @@ def main(argv: list[str] | None = None) -> int:
     h0 = rt.sup._handle
     rep["server_rss_after_suite_mb"] = round(proc_reading(h0.pid).rss_mb or 0, 1) if h0 is not None else None
 
+    first_chat_via_product_entry(a, rt, rep, step)
+
     if a.composed:
         from vyvy_core import cases_composed as K
 
@@ -218,6 +220,34 @@ def main(argv: list[str] | None = None) -> int:
     rt.stop("Ende des Tests")
     rep["supervisor_events"] = [{"kind": e.kind, "to": e.to_state, "reason": e.reason} for e in rt.sup.events]
     return finish()
+
+
+def first_chat_via_product_entry(a, rt, rep, step) -> None:
+    """The first chat of a person through the CONSUMER ENTRY (vyvy_core/product.py) against the REAL model server of this run: a German text task, a data question with sources, a second data question, and the answer of the
+    entry when the model server cannot be reached. The time from the start of the model server to the first usable answer is the load time plus the first answer through the entry."""
+    import tempfile
+
+    from vyvy_core import product
+
+    data = Path(tempfile.mkdtemp(prefix="vyvy-firstchat-"))
+    product.save_state(data, {"schema_version": product.STATE_VERSION, "mode": "model", "profile": a.profile, "backend": "llama_url", "server_url": rt.url, "qualified": False, "packages": []})
+    asks = [("Formuliere diesen Satz höflicher: Schick mir die Zahlen heute noch.", "Textarbeit"), ("Was liegt heute an?", "Datenfrage"), ("Welche Aufgaben sind überfällig?", "zweite Datenfrage")]
+    rows = []
+    for q, kind in asks:
+        r = product.chat(data, q, "llama_url")
+        rows.append({"kind": kind, "ok": r.get("ok"), "status": r.get("status"), "seconds": r.get("seconds"), "sources": len(r.get("sources") or []), "text": (r.get("text") or r.get("message") or "")[:200]})
+    rep["first_chat"] = rows
+    first = rows[0].get("seconds") or 0
+    rep["start_to_first_answer_s"] = round((rep.get("load_to_normal_s") or 0) + first, 1)
+    ok_text = bool(rows[0]["ok"]) and rows[0]["status"] in ("written", "answered", "fallback") and len(rows[0]["text"]) > 10
+    ok_data = all(r["ok"] and r["status"] == "answered" and r["sources"] > 0 for r in rows[1:])
+    step("Erster Chat über den Verbrauchereinstieg: deutsche Textarbeit beantwortet", ok_text, rows[0])
+    step("Erster Chat: Datenfragen mit Quellen beantwortet", ok_data, rows[1:])
+    unreachable = dict(json.loads((data / "state.json").read_text(encoding="utf-8")), server_url="http://127.0.0.1:9")
+    product.save_state(data, unreachable)
+    bad = product.chat(data, "Was liegt heute an?", "llama_url")
+    step("Erster Chat: ein nicht erreichbares Sprachmodell ergibt einen verständlichen Satz, keinen Absturz", bad.get("ok") is False and "antwortet gerade nicht" in (bad.get("message") or ""), bad.get("message"))
+    step("Zeit vom Start des Modellservers bis zur ersten nutzbaren Antwort gemessen", rep["start_to_first_answer_s"] > 0, rep["start_to_first_answer_s"])
 
 
 NEEDLE = "LX-7316-QB"

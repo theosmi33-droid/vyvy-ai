@@ -183,6 +183,16 @@ def make_chat(state: dict, backend: str, data: Path):
         from .litert_engine import LiteRtEngine
 
         return LiteRtEngine(str(files[0]), 4, "off", prefix_clone=False, max_num_tokens=0), "Sprachmodell"
+    if backend == "llama_url":
+        # a model server that is already running on this machine (started by the product start path, runtime_launcher): the profile of the state names the model pack and with it the chat settings
+        from . import model_pack
+        from .llm import LlamaServer
+
+        url = os.environ.get("VYVY_SERVER_URL") or state.get("server_url")
+        prof = next((p for p in operating_profile.load().get("profiles", []) if p["id"] == state.get("profile")), None)
+        if not url or prof is None:
+            raise RuntimeError("Das Sprachmodell ist nicht gestartet oder das Profil unbekannt.")
+        return LlamaServer.for_pack(model_pack.load()[prof["model"]["pack"]], url, timeout=300), "Sprachmodell"
     if backend in ("llama", "none"):
         class NoModel:
             def complete(self, *a, **k):
@@ -213,6 +223,10 @@ def chat(data: Path, question: str, backend: str | None = None) -> dict:
     finally:
         if hasattr(model, "close"):
             model.close()
+    if ans.status == "unavailable" and label != "Sprachmodell":
+        return {"command": "chat", "ok": False, "status": ans.status, "message": "Diese Frage braucht das Sprachmodell. Auf diesem Rechner läuft es nicht; im Grundumfang beantworte ich feste Auskünfte aus Ihren Daten (zum Beispiel Termine, Aufgaben, Stunden).", "seconds": round(time.monotonic() - t0, 2)}
+    if ans.status == "unavailable":
+        return {"command": "chat", "ok": False, "status": ans.status, "message": "Das Sprachmodell antwortet gerade nicht. Es wurde nichts ausgeführt. Bitte noch einmal versuchen oder die Selbstdiagnose starten.", "seconds": round(time.monotonic() - t0, 2)}
     notes = []
     if label != "Sprachmodell":
         notes.append(f"Betriebsart: {label}.")
@@ -303,7 +317,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--data-dir", type=Path, default=None)
     ap.add_argument("--package", type=Path)
     ap.add_argument("--public-key-file", type=Path)
-    ap.add_argument("--backend", default=None, choices=["auto", "litert", "llama", "stand_in", "none"])
+    ap.add_argument("--backend", default=None, choices=["auto", "litert", "llama", "llama_url", "stand_in", "none"])
     ap.add_argument("--purge-data", action="store_true")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)

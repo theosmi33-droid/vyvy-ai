@@ -94,8 +94,8 @@ def test_chat_before_setup_and_without_a_model_say_so_in_plain_words(tmp_path, k
     assert "noch nicht eingerichtet" in P.chat(tmp_path / "none", "Hallo")["message"]
     d = tmp_path / "data"
     P.setup(d)  # no package: the base scope
-    ans = P.chat(d, "Was liegt heute an?", "none")
-    assert ans["ok"] and "Grundumfang" in " ".join(ans["notes"])
+    ans = P.chat(d, "Fass die Mail von Peter Weber zusammen.", "none")  # a question that needs the model: said so, no crash, nothing invented
+    assert ans["ok"] is False and "braucht das Sprachmodell" in ans["message"] and "Grundumfang" in ans["message"]
 
 
 def test_the_diagnosis_finds_a_changed_model_file(tmp_path, key_file):
@@ -141,3 +141,12 @@ def test_uninstall_keeps_the_persons_data_unless_asked_and_removes_only_what_it_
     assert "store" in r["removed"] and r["kept_data"] and (d / "state.json").exists() and (d / "meine_notizen.txt").exists()
     r = P.uninstall(d, purge_data=True)
     assert not (d / "state.json").exists() and (d / "meine_notizen.txt").exists()  # the person's own file is never touched
+
+
+def test_an_unreachable_model_server_gives_a_sentence_and_no_crash(tmp_path):
+    d = tmp_path / "data"
+    P.save_state(d, {"schema_version": P.STATE_VERSION, "mode": "model", "profile": "edge-4gb/main/gemma-4-e2b-q40-ple-q3", "backend": "llama_url", "server_url": "http://127.0.0.1:9", "packages": []})
+    r = P.chat(d, "Was liegt heute an?", "llama_url")
+    assert r["ok"] is False and "antwortet gerade nicht" in r["message"]
+    P.save_state(d, {"schema_version": P.STATE_VERSION, "mode": "model", "profile": "gibt-es-nicht", "backend": "llama_url", "server_url": "http://127.0.0.1:9", "packages": []})
+    assert "nicht gestartet" in P.chat(d, "Was liegt heute an?", "llama_url")["message"]
