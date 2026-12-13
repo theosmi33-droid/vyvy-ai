@@ -29,3 +29,7 @@
 - Die Artefakte sind am 13.12.2026 07:08 UTC weiterhin nicht abgelaufen (Ablauf 16.12.2026 02:29 UTC und 05:46 UTC, Größen 4 930 628 216 und 4 053 936 176 Byte).
 - **Ein ausdrücklich autorisierter privater Zielort ist nicht verfügbar** (geprüft: kein privater Zielort in `docs/private-archive/`, keine Zusage in den Entscheidungen). Offene Entscheidung des Eigentümers: ein **privates** leeres Repository im eigenen Konto anlegen, `docs/private-archive/private-archive.yml` dort einstellen und den Arbeitsablauf einmal starten; erst dessen grüner Wiederherstellungslauf ist ein Nachweis der Sicherung. Bis dahin gilt: **nicht gesichert**, nur neu erzeugbar.
 
+
+## Nachtrag 13.12.2026 (nachmittags): Sicherungspaket
+- Das vollständige Sicherungspaket für den Eigentümer steht in `research/ARCHIVE_PACKAGE.md`: Artefakt-IDs (16241732110, 16253503331, 16241058037, 16252997458), Größen, Ablaufzeiten, von GitHub angegebene Prüfsummen der Archive, SHA-256 der Profildateien, Revisionen der Originale (E2B `6befbaca…`, E4B `476025a0…`), Laufzeit-Commit, Speicherbedarf (mindestens 9,0 GB für beide Archive), Befehle zur Sicherung und Wiederherstellung.
+- Stand der Frist: Edge-Artefakt läuft am 16.12.2026 02:29 UTC ab, Professional am 05:46 UTC; beide sind am 13.12.2026 noch gültig (`expired: false`). Der Zielort des Eigentümers fehlt weiterhin; diese Sitzung legt keinen an und veröffentlicht nichts.
