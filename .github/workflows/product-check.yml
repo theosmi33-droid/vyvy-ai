@@ -165,7 +165,7 @@ jobs:
         run: |
           SERVER="$PWD/build/bin/llama-server"
           if [ -n "$RT_REPO_OVERRIDE" ]; then SERVER="$PWD/build/bin/llama-server-experiment"; fi
-          sudo env "PATH=$PATH" ${ENGINE_ENV:+"$ENGINE_ENV"} python tools/product_check.py --profile "$PROFILE" --server "$SERVER" --model "$PWD/model-dl/$MODEL_FILE" --context "$CONTEXT" --long-prompt-tokens "$LONG_PROMPT" --budget-mb "$BUDGET_MB" --cgroup-max-mb "$CGROUP_MAX_MB" ${COMPOSED:+--composed "$COMPOSED"} ${VIRTUAL:+--virtual "$VIRTUAL"} ${TEXT_SUITE:+--text "$TEXT_SUITE"} ${EXTRA_FLAG:+--fixed-flag "$EXTRA_FLAG"} --provenance runtime-provenance.json --out product-check.json
+          sudo env "PATH=$PATH" ${ENGINE_ENV:+"$ENGINE_ENV"} python tools/product_check.py --profile "$PROFILE" --server "$SERVER" --model "$PWD/model-dl/$MODEL_FILE" --context "$CONTEXT" --long-prompt-tokens "$LONG_PROMPT" --budget-mb "$BUDGET_MB" --cgroup-max-mb "$CGROUP_MAX_MB" ${COMPOSED:+--composed "$COMPOSED"} ${VIRTUAL:+--virtual "$VIRTUAL"} ${TEXT_SUITE:+--text "$TEXT_SUITE"} ${EXTRA_FLAG:+--fixed-flag="$EXTRA_FLAG"} --provenance runtime-provenance.json --out product-check.json
       - name: Report
         if: always()
         run: python -c "import json; d=json.load(open('product-check.json')); print(json.dumps(d, ensure_ascii=False, indent=1, default=str))" | tee -a "$GITHUB_STEP_SUMMARY"
