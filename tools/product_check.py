@@ -44,7 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--provenance", type=Path, default=None, help="runtime-provenance.json written by the workflow (commit, cache key, cache hit, toolchain, binary hash); copied into the report")
     ap.add_argument("--fixed-flag", action="append", default=[], help="one extra server flag for this measurement only, e.g. '-np 1' (the profile file is not changed); letters, digits, dash, space")
     ap.add_argument("--context", type=int, default=0, help="context tokens for this measurement (0 = the profile's own); the profile file is not changed")
-    ap.add_argument("--composed", default="", help="after the clean suite: unknown tasks of the composition benchmark through the cycle with THIS server, e.g. accept5:12,accept3:12 (split:tasks per family); the result files stand next to the report")
+    ap.add_argument("--composed", default="", help="after the clean suite: unknown tasks of the composition benchmark through the cycle with THIS server, e.g. accept5:12,accept3:12 or accept4:12:established (split:tasks per family[:established]); the result files stand next to the report")
     ap.add_argument("--long-prompt-tokens", type=int, default=0, help="after the clean suite one request with a prompt of about this many tokens and a planted fact (0 = off)")
     a = ap.parse_args(argv)
     rep: dict = {"platform": platform.platform(), "profile": a.profile, "steps": [], "verified": False}
@@ -170,10 +170,13 @@ def main(argv: list[str] | None = None) -> int:
 
         rep["composed"] = {}
         for item in [x for x in a.composed.split(",") if x]:
-            split, n = item.split(":")
+            split, n, *via = item.split(":")
             t2 = time.monotonic()
             try:
-                scores = [K.run_task(task, chat) for task in K.generate(split, int(n), 1)]  # the server of THIS run through the product's own chat settings (LlamaServer.for_pack)
+                if via and via[0] == "established":  # the product entry WITHOUT the cycle (the established path), for the families it can answer
+                    scores = [x for task in K.generate(split, int(n), 1) if (x := K.run_task_assistant(task, chat, cycle=False)) is not None]
+                else:
+                    scores = [K.run_task(task, chat) for task in K.generate(split, int(n), 1)]  # the server of THIS run through the product's own chat settings (LlamaServer.for_pack)
                 d = K.summarise(scores, split, 1)
                 a.out.with_name(f"composed-{split}.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
                 rep["composed"][split] = {"passed": d["passed"], "runs": d["runs"], "seconds": round(time.monotonic() - t2, 1), "families": {k: [v["passed"], v["runs"], v["model_calls_mean"], v.get("false_success")] for k, v in d["families"].items()}}

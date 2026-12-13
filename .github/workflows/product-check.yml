@@ -71,7 +71,7 @@ jobs:
       - name: Validate the inputs
         run: |
           set -euo pipefail
-          [[ "$PROFILE" =~ ^[a-z0-9./-]{3,80}$ && "$ARTIFACT_RUN" =~ ^[0-9]{6,20}$ && "$MODEL_FILE" =~ ^[A-Za-z0-9._-]{3,80}\.gguf$ && "$CONTEXT" =~ ^[0-9]{1,5}$ && "$LONG_PROMPT" =~ ^[0-9]{1,5}$ && "$COMPOSED" =~ ^([a-z0-9]+:[0-9]{1,2}(,[a-z0-9]+:[0-9]{1,2}){0,3})?$ && "$EXTRA_FLAG" =~ ^(-{1,2}[A-Za-z][A-Za-z0-9-]*( [A-Za-z0-9._-]+)?)?$ && "$ENGINE_ENV" =~ ^(VYVY_[A-Z_]+=[01])?$ && "$RT_REPO_OVERRIDE" =~ ^([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)?$ && "$RT_COMMIT_OVERRIDE" =~ ^([0-9a-f]{40})?$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+          [[ "$PROFILE" =~ ^[a-z0-9./-]{3,80}$ && "$ARTIFACT_RUN" =~ ^[0-9]{6,20}$ && "$MODEL_FILE" =~ ^[A-Za-z0-9._-]{3,80}\.gguf$ && "$CONTEXT" =~ ^[0-9]{1,5}$ && "$LONG_PROMPT" =~ ^[0-9]{1,5}$ && "$COMPOSED" =~ ^([a-z0-9]+:[0-9]{1,2}(:established)?(,[a-z0-9]+:[0-9]{1,2}(:established)?){0,3})?$ && "$EXTRA_FLAG" =~ ^(-{1,2}[A-Za-z][A-Za-z0-9-]*( [A-Za-z0-9._-]+)?)?$ && "$ENGINE_ENV" =~ ^(VYVY_[A-Z_]+=[01])?$ && "$RT_REPO_OVERRIDE" =~ ^([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)?$ && "$RT_COMMIT_OVERRIDE" =~ ^([0-9a-f]{40})?$ ]] || { echo "unzulässige Eingabe"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
