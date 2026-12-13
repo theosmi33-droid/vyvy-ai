@@ -837,6 +837,11 @@ class Assistant:
                     trace[f"{arg}_resolved_by_code"] = args[arg]
                     continue
                 tied = _tied(utterance, options)
+                if len(tied) > 1 and tool == "pdf_find" and len({tuple(self.data.document_pages(who, i) or ()) for i in tied}) == 1:  # a document and its copy have the same text: there is nothing to ask, the first one answers (Virtual Office: document and "(Kopie)")
+                    args[arg] = tied[0]
+                    trace[f"{arg}_resolved_by_code"] = tied[0]
+                    trace["identical_documents"] = list(tied)
+                    continue
                 if len(tied) == 1:
                     args[arg] = tied[0]
                     trace[f"{arg}_resolved_by_code"] = tied[0]
@@ -887,7 +892,8 @@ class Assistant:
                 trace["column_resolved_by_code"] = money[0]
             elif rows:
                 return Answer("abstained", "Welche Spalte soll ich summieren? Es gibt: " + ", ".join(cols) + ".", trace=trace, completion_tokens=used)
-        sem = entity_check(utterance, args, catalog, ties_allowed=("doc_id", "doc_id2") if tool == "doc_compare" else (), seen={a: {h["route"].get(a) for h in self.history if h["route"].get(a)} for a in ID_ARGS})
+        same = {i: tuple(self.data.document_pages(who, i) or ()) for i in catalog.get("docs", {})} if tool == "pdf_find" else None  # content of the documents: identical text means the same document
+        sem = entity_check(utterance, args, catalog, same=same, ties_allowed=("doc_id", "doc_id2") if tool == "doc_compare" else (), seen={a: {h["route"].get(a) for h in self.history if h["route"].get(a)} for a in ID_ARGS})
         trace["semantic_check"] = sem.reason or "ok"
         if not sem.ok:
             return Answer("abstained", sem.question, trace=trace, completion_tokens=used)

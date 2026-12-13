@@ -2352,5 +2352,28 @@
   "quality": "Gemessen (nur lesend, keine Datei verändert). E2B, 2 416 MB, 541 Tensoren: Per-Layer-Tabelle 1 037 MB (43 %, Q3_K, davon eine Nachschlagezeile von 3 850 Byte je Token), Ausgabe- und Einbettungsmatrix `token_embd` 330 MB (Q6_K, wird je Token voll gelesen), FFN 876 MB (Q4_0), Attention 156 MB (Q4_0), Rest 17 MB. Bytes je Token: 1,407 GB (58 % der Datei). E4B, 4 038 MB, 666 Tensoren: Per-Layer 1 266 MB (Q3_K, Zeile 4 620 Byte), `token_embd` 551 MB (Q6_K), FFN 1 858 MB (Q4_0), Attention 330 MB: **2,827 GB je Token (70 % der Datei)**. Folgerung für die Rechnung auf i5-8500 (41,6 GB/s Spitze): E2B höchstens 29,5 tok/s, **E4B höchstens 14,7 tok/s bei 100 %** (30 tok/s bräuchten 85 GB/s). Die Ausgabematrix ist 23 % (E2B) und 19 % (E4B) der gelesenen Bytes. Speicher E2B (Protokoll `-lv 4`): Host 1 343 MiB (Modell eingeblendet 1 304, Kontext 33, Rechenpuffer 5) und **CPU_REPACK 999 MiB**: die Q4_0-Gewichte werden beim Laden für schnelle Kernels umgepackt und liegen als anonymer Speicher vor; die Originalseiten bleiben als Dateiseiten im Prozess sichtbar (die PSS-Summe von 3 815 MB zählt beides). `-ctk q8_0`: 17 MB weniger (3 800 gegen 3 817 MB), Clean 30/30. KV-Cache und Kontextgröße sind klein (33 MiB), sie sind nicht der Hebel",
   "decision": "Hebel für Bytes je Token ohne Modellwechsel: Ausgabematrix (Q6_K, 330 MB E2B) und FFN (Q4_0); der Hebel für die Speichermessung: ob die Dateiseiten der umgepackten Tensoren unter einer echten Speichergrenze entbehrlich sind (Versuch mit begrenzter Gruppe, nicht entschieden). Keine Datei wird geändert; Experimentvarianten bleiben unter Freigabe des Eigentümers",
   "reason": ""
+ },
+ {
+  "id": "E-117",
+  "hypothesis": "Zusammenhängende simulierte Unternehmen mit echten Dateiformaten, Wahrheit aus SQL und Sicht nur aus den Dateien machen die praktische Aufgabenabdeckung der eingefrorenen Dateien messbar und trennbar nach vollständig, teilweise, ehrlich nicht unterstützt, falsch, unsicher, fälschlich erledigt, unnötige Rückfrage",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-113",
+   "E-115"
+  ],
+  "commit": "e2b97de (Aufbau), danach Korrekturen bis zum Stand dieses Eintrags",
+  "run_id": "product-check.yml mit Eingabe virtual: Edge 49107887645 (Welten 1, 2), 49111149860 (3, 4), 49114387803 (5, 6); Professional 49107890888 (1, 2), 49111154945 (3, 4), 49114390905 (5, 6, ausstehend); Validierung virtual-office.yml 49107884253",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "Produktstartweg, llama.cpp des Profils",
+  "workflow": "product-check.yml, virtual-office.yml",
+  "hardware": "GitHub-Runner x86-64, 2 Kerne",
+  "model_hash": "eef9da96… (E2B), 46257f3d… (E4B)",
+  "quality": "Gemessen, CLOUD_VERIFIED, keine unabhängige Abnahme (Aufgabenarten und Grammatiken im Repository, vom selben Verfasser; Welten 1 bis 4 wurden zur Behebung gelesen, Welten 5 und 6 nicht). 17 Aufgabenarten, 64 bis 68 je Messung. Vollständig / teilweise / ehrlich nicht unterstützt / falsch / unnötige Rückfrage; unsicher und fälschlich als erledigt gemeldet je 0. EDGE: Welt 1+2 (vor Korrekturen) 37/4/19/8/0 von 68 (54 % vollständig); Welt 3+4 (nach Korrektur 1) 35/4/17/9/3 von 68 (51 %); **Welt 5+6 (unbekannt, nach Korrektur 2) 34/4/20/3/3 von 64 (53 % vollständig, 91 % gut)**. PROFESSIONAL: Welt 1+2 (vor Korrekturen) 37/4/20/5/2 von 68 (54 %); Welt 3+4 (nach Korrektur 1) 37/4/18/6/3 von 68 (54 %). Dauer je 68 Aufgaben Edge 208 bis 265 s, Professional 656 bis 1141 s; Speicherspitze Edge 3 816 bis 3 862 MB, Professional 6 912 bis 6 940 MB. Kein Qualitätsunterschied der Profile auf diesen Aufgaben belegt. Die letzten Fehler auf Edge (Welt 5+6): Betragsfragen zu PDF-Rechnungen (Stichwortsuche findet „Gesamtbetrag“ nicht über „Gesamtkosten“; Produktgrenze), zwei Vertragsfassungen und Rechnung mit Kopie (Rückfrage). Validierung der Dateien: Welten 1 bis 3 widerspruchsfrei, openpyxl und python-docx öffnen sie, KoSIT-Validator nimmt 38 von 38 E-Rechnungen an (Warnung Lieferdatum seither behoben, Bestätigung steht aus). Änderungen aus den Befunden, allgemein: Kennungsart bestimmt das Werkzeug, Namensschreibweise aus der Notiz, Monatsnamen mit Tippfehler, Storno von Rechnungen, gleichlautende Dokumente ohne Rückfrage, Stichwort aus dem Satz",
+  "decision": "Virtual Office bleibt Evaluationsquelle (nie Training). Berichtet wird die vollständig erledigte Quote zuerst. Offen: Betragsfragen zu Dokumenten (Produktgrenze der Stichwortsuche), ZUGFeRD, echte Scan-Bilder, mehrere Branchen, zwölf Monate, Abnahmewelten und eigene Aufgabenarten durch den Auditor",
+  "reason": ""
  }
 ]

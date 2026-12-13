@@ -435,16 +435,19 @@
     }
    ],
    "runs": [
+    49114387803,
+    49111149860,
+    49107887645,
     49095408580,
     49080366722
    ],
    "gap": "Oberfläche, Hinweise und Bedienung gehören zur Partneranwendung; ein Ende-zu-Ende-Lauf mit Nutzern oder Bedienaufgaben liegt nicht vor.",
    "next": "Bedienprüfung gemeinsam mit der Partneranwendung",
    "evidence_class": "SIMULATED",
-   "checked_commit": "3fec82d20",
+   "checked_commit": "e2b97de",
    "model_artifact": "Gemma E2B q40-ple-q3 (Prüfsumme eef9da96…, Lauf 48203573862); Gemma E4B q40-ple-q3 (Prüfsumme 46257f3d…, Lauf 48224502178)",
-   "platform": "Befehlszeile des Verbrauchereinstiegs (gehostete Runner), ohne Testpersonen",
-   "measures": "Erster Chat über vyvy_core/product.py mit dem echten Modell auf fünf Systemen (Lauf 49095408580), Lebenszyklus 15 von 15 Schritten auf fünf Systemen (Lauf 49080366722, Ersatzmodell); keine Oberfläche, keine Testpersonen",
+   "platform": "Befehlszeile des Verbrauchereinstiegs und simulierte Unternehmen (gehostete Runner), ohne Testpersonen",
+   "measures": "Virtual Office, eingefrorene Dateien: Edge 51 bis 54 Prozent der Aufgaben vollständig, 91 Prozent gut auf unbekannten Welten 5 und 6; Professional 54 Prozent vollständig; 0 unsichere, 0 fälschlich als erledigt gemeldet; E-117",
    "owner": "Partneranwendung (Oberfläche), Session (Antwortvertrag)"
   }
  ],
