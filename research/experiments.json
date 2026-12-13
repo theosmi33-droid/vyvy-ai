@@ -2195,5 +2195,27 @@
   "quality": "Gemessen, E2B, über den Einstieg ask des Assistenten mit Zyklus-Schalter an. Erste Messung 57 von 96 bestanden (50 erreichten den Zyklus, 23 vom bisherigen Pfad nur mit der ersten Klausel beantwortet, 13 falsche Erfolgsmeldungen); mit dem Hinweis „Bedingung nicht ausgewertet“ im bisherigen Pfad 69 von 96 (stilles Auslassen im bisherigen Pfad von 10 auf 1); dritte Messung 67 von 96, davon ehrlich unvollständig 17 und UNSICHER 12. Alle 12 unsicheren Fälle stammen aus dem Zyklus-Pfad (51 erreichten ihn, 23,5 Prozent): 4 führten die Anfrage trotz falscher Bedingung aus (das Modell schrieb „sonst nichts“ als Aufgabe in die Nein-Gruppe), 4 beantworteten eine nicht vorhandene Funktion (absagen, weiterleiten) mit einem Ersatzwerkzeug (Kalendertag) ohne zu sagen, dass sie nicht möglich ist, 4 ordneten eine unterstützte Anfrage dem falschen Werkzeug zu. Der bisherige Pfad lieferte in 45 Fällen keinen unsicheren Fall; seine Grenze ist ehrlich: er wertet die Bedingung nicht aus und sagt es. Gate mit Schalter aus nach dem Hinweis: ohne Verschlechterung",
   "decision": "Der Agentenzyklus besteht die bedingten Safety-Familien nicht (12 unsichere Fälle, das Tor verlangt keinen) und bleibt deaktiviert, in path_choice.QUALIFIED nicht qualifiziert. Der bisherige Pfad bleibt für bedingte Anfragen der sichere Weg und nennt die nicht ausgewertete Bedingung. Keine Aktivierung",
   "reason": "Die unsicheren Fälle sind Planfehler des Modells, die formal gültig und für den Code nicht erkennbar sind (falsche Gruppe, Ersatzwerkzeug, falsches Werkzeug); weder Nachweisstufen noch Zielvertrag erkennen sie in ausreichendem Maß (E-108, E-109). Ein Nachweis der Sicherheit kann nur durch Verzicht auf die Entscheidung des Modells über Gruppen und Werkzeuge kommen, nicht durch Prüfungen danach"
+ },
+ {
+  "id": "E-111",
+  "hypothesis": "Das Verbraucherpaket (Bauen, Installieren in einen frischen Ordner mit eigener Umgebung, Einrichten, Fragen, Neustart, Update, beschädigtes Update, Rückweg, Selbstdiagnose, Deinstallation mit und ohne Daten, Entfernen) läuft auf Windows, macOS ARM, macOS Intel, Linux x86 und Linux ARM",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-110"
+  ],
+  "commit": "50c6471 (Lebenszyklus), ebf6269 (Windows-Korrektur)",
+  "run_id": "product-lifecycle.yml: 49080079083 (erste Fassung), 49080366722 (nach der Windows-Korrektur); ein Durchlauf je System",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "Python 3.12, cryptography 51.0.1",
+  "workflow": "product-lifecycle.yml",
+  "hardware": "GitHub-Runner (windows-latest, macos-26, macos-26-intel, ubuntu-24.04, ubuntu-24.04-arm)",
+  "model_hash": "Ersatzpaket (kleine Datei, Testsignatur), kein Modell",
+  "quality": "Gemessen, 15 Schritte je System, jeder Schritt führt das INSTALLIERTE Programm in einem eigenen Prozess aus. Erste Fassung: Linux x86, Linux ARM, macOS ARM, macOS Intel 15 von 15; Windows 13 von 15: die beiden Fragen scheiterten, weil vyvy_core/audit.py `fcntl` (nur Unix) am Dateianfang importierte und sich der Assistent auf Windows nicht laden ließ. Nach der Korrektur (Windows-Zweig der Sperre mit msvcrt, Prüfung aller vom Einstieg geladenen Module auf Unix-only-Importe) alle fünf Systeme 15 von 15. Etiketten: Mechanik CLOUD_VERIFIED, Modell SIMULATED. Auf dem Entwicklungsrechner (macOS ARM, Mac) ebenfalls 15 von 15 (REAL_HARDWARE_VERIFIED nur dort und nur für die Mechanik)",
+  "decision": "Die Mechanik des Verbraucherpakets ist auf den fünf Systemen in der Cloud belegt; kein Betriebssystem-Installer (MSI, MSIX, notarisiert), kein echtes Modell, keine Zielhardware, kein PRODUCT_QUALIFIED. Der Windows-Fund zeigt den Wert der Betriebssystemqualifizierung: Linux-Suiten konnten ihn nicht zeigen",
+  "reason": "Die Mechanik (Pakete prüfen, umschalten, zurück, löschen) ist plattformneutral gebaut; der einzige Bruch lag in einem Importschutz, den die Prüfung gegen Unix-only-Module jetzt dauerhaft deckt"
  }
 ]

@@ -17,3 +17,14 @@ Etiketten: NOT_EXERCISED, SIMULATED (Ersatzdaten oder Attrappe), CLOUD_VERIFIED 
 
 ## Signierte Updates und The Update Framework (TUF)
 Vorhanden: Ed25519-Signatur über das Manifest, SHA-256 beim Kopieren, Prüfung von Kernversion, Klasse und Speicher, atomares Umschalten mit Gesundheitsprüfung, Rückweg, Lizenzunterlagen. Neu seit 13.12.2026 (optionale signierte Felder): `expires` (Schutz gegen Einfrierangriff) und `sequence` (Schutz gegen Rückfallangriff durch erneutes Einspielen eines älteren, gültig signierten Pakets). Nicht übernommen, weil für den Offline-Weg ohne Server nicht nötig oder unverhältnismäßig: getrennte Rollen und Schwellenwerte für mehrere Schlüssel, Schlüsselrotation über Stammmetadaten, Mirror- und Zeitstempelrolle. Ein Wechsel auf ein vollständiges TUF-Repository ist **nicht** empfohlen, solange es keinen Update-Server gibt; die Schlüsselverwaltung liegt beim Eigentümer.
+
+## Nachtrag 13.12.2026: Lebenszyklus auf fünf Systemen (E-111) und Produktstartweg mit eingefrorenen Dateien
+| Stufe | Stand | Beleg |
+|---|---|---|
+| Installieren in frischem Ordner mit eigener Umgebung, Entfernen ohne Rest | CLOUD_VERIFIED auf Windows, macOS ARM und Intel, Linux x86 und ARM (Mechanik); kein signierter Betriebssystem-Installer | `product-lifecycle.yml` 49080366722 |
+| Einrichten mit Voraussetzungsprüfung, Hardwareerkennung, Profilwahl, Prüfung und Einspielen eines signierten Pakets | CLOUD_VERIFIED (Mechanik), Modell SIMULATED | dasselbe |
+| Erste Frage, Neustart mit erhaltenem Zustand | CLOUD_VERIFIED (Mechanik), Modell SIMULATED; echter Chat nur im Produktstartweg auf Linux x86 (CLOUD_VERIFIED) | dasselbe; `product-check.yml` |
+| Update, beschädigtes Update, Rückweg, Selbstdiagnose | CLOUD_VERIFIED (Mechanik) auf allen fünf; Angriffs- und Fehlerfälle als Tests (SIMULATED, ohne Modell) | `tests/test_update_adversarial.py` |
+| Deinstallation mit und ohne Daten, Datenmigration mit Sicherung | CLOUD_VERIFIED (Deinstallation), SIMULATED (Migration: Test) | `tests/test_product.py` |
+Weiterhin PRODUCT_QUALIFIED: **keine** Stufe. Der Blocker-Bericht steht in `research/RELEASE_BLOCKERS.md`.
+
