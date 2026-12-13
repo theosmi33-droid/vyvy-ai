@@ -44,6 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--provenance", type=Path, default=None, help="runtime-provenance.json written by the workflow (commit, cache key, cache hit, toolchain, binary hash); copied into the report")
     ap.add_argument("--fixed-flag", action="append", default=[], help="one extra server flag for this measurement only, e.g. '-np 1' (the profile file is not changed); letters, digits, dash, space")
     ap.add_argument("--context", type=int, default=0, help="context tokens for this measurement (0 = the profile's own); the profile file is not changed")
+    ap.add_argument("--budget-mb", type=int, default=0, help="measurement only: the class budget (hard cgroup limit and the budget of the memory step) in decimal MB instead of the class value, e.g. 3600 for a 10 % reserve under 4000 (0 = the class value)")
     ap.add_argument("--virtual", default="", help="after the clean suite: tasks of the simulated companies (Virtual Office) with THIS server: world seed and tasks per kind, e.g. 1:2,2:2")
     ap.add_argument("--composed", default="", help="after the clean suite: unknown tasks of the composition benchmark through the cycle with THIS server, e.g. accept5:12,accept3:12 or accept4:12:established (split:tasks per family[:established]); the result files stand next to the report")
     ap.add_argument("--long-prompt-tokens", type=int, default=0, help="after the clean suite one request with a prompt of about this many tokens and a planted fact (0 = off)")
@@ -101,7 +102,14 @@ def main(argv: list[str] | None = None) -> int:
             prof["runtime"]["fixed_flags"] = [*prof["runtime"]["fixed_flags"], *a.fixed_flag]  # a measurement only: the file keeps its flags
         rep["extra_flags"] = list(a.fixed_flag)
         rep["context_tokens"] = prof["context"]["tokens"]
-        rt = Runtime(prof, a.server, a.model, a.port, allow_development=True, consent_cgroup=True, probe_fn=lambda: pr, cgroup_root=root, server_log=str(a.out.with_name('server.log')), workdir=a.out.parent / 'vyvy-run')
+        import dataclasses
+
+        classes = hardware.load_profiles()
+        if a.budget_mb:
+            cid = prof["class"]
+            classes = {**classes, cid: dataclasses.replace(classes[cid], ai_budget_bytes=a.budget_mb * 1_000_000)}  # a measurement only: the file with the class values stays what the owner released
+            rep["budget_override_mb"] = a.budget_mb
+        rt = Runtime(prof, a.server, a.model, a.port, allow_development=True, consent_cgroup=True, probe_fn=lambda: pr, cgroup_root=root, server_log=str(a.out.with_name('server.log')), workdir=a.out.parent / 'vyvy-run', classes=classes)
         rep["prepare"] = rt.prepare()
     except StartRefused as e:
         step("Vorbereitung (Profil, Prüfsumme, Ressourcen)", False, str(e))
@@ -233,6 +241,11 @@ def main(argv: list[str] | None = None) -> int:
         rep["group_memory_current_mb"] = cur
         rep["group_memory_peak_mb"] = int(peak.read_text()) // (1024 * 1024) if peak.is_file() else None
         rep["events"] = os_guard.read_events((group / "memory.events").read_text())
+        keep = ("anon", "file", "file_mapped", "shmem", "pgfault", "pgmajfault", "workingset_refault_file", "workingset_activate_file", "pgscan", "pgsteal")  # what the group holds and what the kernel had to take back
+        stat = {k: v for k, v in (ln.split() for ln in (group / "memory.stat").read_text().splitlines() if ln.split()[0] in keep)}
+        rep["memory_stat_mb"] = {k: (int(v) // (1024 * 1024) if k in ("anon", "file", "file_mapped", "shmem") else int(v)) for k, v in stat.items()}
+        pressure = group / "memory.pressure"
+        rep["memory_pressure"] = pressure.read_text().strip() if pressure.is_file() else None
     budget = rt.classes[rt.profile["class"]].ai_budget_bytes // 1_000_000
     res = rep.get("resources_under_load", {})
     # the AI memory as the product counts it: resident memory of the server and the engine at the same moments (PSS where the kernel gives it); the cgroup's own peak is kept as a figure but is NOT the
