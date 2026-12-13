@@ -78,6 +78,13 @@ def main(argv: list[str] | None = None) -> int:
         step("Herkunft: das gestartete Programm ist das aufgezeichnete (Hash des Binaries), am festgelegten Commit des Betriebsprofils", prov.get("binary_sha256") == rep["server_binary"]["sha256"],
              {"cache_hit": prov.get("cache_hit"), "commit": prov.get("runtime_repo_commit"), "binary_sha256": rep["server_binary"]["sha256"], "cache_key": prov.get("cache_key")})
 
+    from vyvy_core import adapter_check
+
+    ad = adapter_check.probe()
+    rep["document_adapters"] = ad
+    if not step("Dokumentadapter lesen jedes Format zurück (PDF, ZUGFeRD, DOCX, XLSX); ohne sie wäre jede Messung mit Dokumenten wertlos", all(v["ok"] for v in ad.values()), {k: v["detail"] for k, v in ad.items() if not v["ok"]} or "alle gelesen"):
+        return finish()
+
     root = os_guard.CGROUP_ROOT
     if platform.system() != "Linux" or os.geteuid() != 0 or not (root / "cgroup.controllers").is_file():
         step("Voraussetzungen (Linux, Root, cgroup v2)", False, "nicht erfüllt")

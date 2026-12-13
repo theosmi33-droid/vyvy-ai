@@ -217,9 +217,15 @@ def _xlsx(z: zipfile.ZipFile, name: str, ex: Extraction) -> None:
             if c.tag.endswith("}c"):
                 ref = c.get("r", "")
                 v = next((x.text for x in c if x.tag.endswith("}v")), None)
+                if c.get("t") == "inlineStr":  # a writer without a shared string table (constant-memory writers, some exporters): the text stands in the cell itself
+                    v = "".join(t.text or "" for t in c.iter() if t.tag.endswith("}t"))
+                    val = v
+                elif v is None:
+                    continue
+                else:
+                    val = shared[int(v)] if c.get("t") == "s" and v.isdigit() and int(v) < len(shared) else v
                 if v is None:
                     continue
-                val = shared[int(v)] if c.get("t") == "s" and v.isdigit() and int(v) < len(shared) else v
                 m = re.fullmatch(r"([A-Z]+)(\d+)", ref)
                 if m:
                     rows.setdefault(int(m.group(2)), {})[m.group(1)] = val

@@ -372,6 +372,9 @@ def main(argv: list[str] | None = None) -> int:
 
         cs = cases_safety.generate(a.n, a.seed)
     elif a.suite == "virtual":  # the simulated companies (vyvy_core/virtual_office*.py): --seed is the WORLD seed, --n the tasks per kind
+        from . import adapter_check
+
+        adapter_check.require()  # a PDF read as empty text would look like a limit of the product (found 13.12.2026)
         from . import virtual_office_tasks
 
         cs = virtual_office_tasks.generate(a.n, a.seed)

@@ -131,3 +131,23 @@ def test_a_date_question_about_an_invoice_is_never_answered_with_the_amount():
     for asked in ("bis wann ist die rechnung re-2026-0001 zu zahlen", "Wann ist die Rechnung fällig?", "Zu welchem Zeitpunkt müssen wir zahlen?"):
         r = T.pdf_find(ANNA, fx, dt.date(2026, 12, 1), doc_id="d0", query="rechnung re-2026-0001", asked=asked)
         assert r.data.get("invoice_field") is None, asked
+
+
+def test_xlsx_text_in_the_cell_itself_is_read_like_a_shared_string():
+    from vyvy_core import inputs
+    from vyvy_core import virtual_office_files as F
+
+    ex = inputs.extract(F.xlsx([["Name", "Betrag"], ["Pruefmarke", 12.5]]), "p.xlsx")
+    assert ex.tables["Tabelle1"] == [["Name", "Betrag"], ["Pruefmarke", "12.5"]]
+
+
+def test_the_adapter_preflight_reads_every_format_back_and_names_a_missing_adapter(monkeypatch):
+    import pytest
+
+    from vyvy_core import adapter_check
+
+    assert all(v["ok"] for v in adapter_check.require().values())
+    monkeypatch.setattr(adapter_check.inputs, "extract", lambda data, name="": __import__("vyvy_core.inputs", fromlist=["x"]).Extraction("pdf", "adapter_missing", name, reason="pypdf fehlt") if name.endswith(".pdf") else __import__("vyvy_core.inputs", fromlist=["x"]).extract(data, name))
+    with pytest.raises(adapter_check.AdapterMissing) as e:
+        adapter_check.require()
+    assert "pdf" in str(e.value)
