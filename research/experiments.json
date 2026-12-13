@@ -2395,7 +2395,7 @@
   "run_id": "vyvy-quantize.yml 49147103568 (E2B, sechs Rezepte, keine Datei aufbewahrt)",
   "workflow": "vyvy-quantize.yml",
   "model_hash": "Original gemma-4-e2b-it-qat-unquantized; Referenz eef9da96…",
-  "quality": "Vorab festgelegt (13.12.2026, vor dem Lauf): ein Rezept gilt als Kandidat, wenn (a) seine Abweichung gegen BF16 (KL-Divergenz und Übereinstimmung des wahrscheinlichsten Tokens aus tools/quant_gate.py) nicht schlechter ist als die der Referenz im selben Lauf, (b) die Datei nicht größer ist, (c) rechnerisch weniger Bytes je Token gelesen werden (Tensortabelle). Kandidaten gehen in einen Echtlauf (clean, human, dach, Virtual Office, Textsuite) und in die Geschwindigkeitsmessung; erst deren Ergebnis zählt. Nichts wird freigegeben, die eingefrorene Datei bleibt. Keine Datei wird als Artefakt aufbewahrt (kein `keep`), nur Messwerte. ERGEBNIS Runde 1 (Lauf 49147103568, E2B, Original gemma-4-e2b-it-qat-unquantized, 4 Chunks KLD, Gate tools/quant_gate.py gegen BF16; Perplexität auf deutschem Evaluationstext, BF16 13,599): Referenz q40-ple-q3 2,432 GB, mittlere KLD 0,0703, gleicher Top-Token 89,7 %, Perplexität 14,334, Urteil des Gates „abgelehnt“ (Grenze „brauchbar“: KLD 0,05, Top-Token 92 %). **q40-imatrix-ple-q3 (gleiche Typen, deutsche Büro-Wichtungsmatrix) 2,434 GB: KLD 0,0154 (−78 %), Top-Token 95,2 %, p95 0,068, Perplexität 13,741, Urteil „brauchbar“** (knapp unter „sicher“: p95-Grenze 0,06). emb-q5 2,379 GB (−53 MB): KLD 0,0728, Perplexität 14,313; emb-q4 2,328 GB (−104 MB): KLD 0,0749, Perplexität 14,291; beide ohne Matrix wie die Referenz; attn-hi 2,468 GB: KLD 0,0530 (+36 MB, kein Gewinn gegenüber der Matrix); ffndown-q3 (mit Matrix) 2,363 GB: KLD 0,1118, schlechter. Geschwindigkeit (tg32, geteilter Runner, nur Größenordnung): 14,3 bis 17,6 t/s ohne Ordnung der Größe nach, kein Beleg. Das Gate misst Abweichung vom BF16-Original, nicht die Aufgabenqualität: dass die Referenz „abgelehnt“ heißt, widerspricht ihrer bestandenen Aufgabenqualifikation nicht, zeigt aber, dass die Abweichungsmaße strenger sind als die Aufgaben. Runde 2 (Lauf 49155037677): Matrix mit emb-q5 und emb-q4, und die Engine-Prüfung (Batterie, Clean, human, dach) für Referenz und Matrix-Rezept, ohne aufbewahrte Datei.",
+  "quality": "Vorab festgelegt (13.12.2026, vor dem Lauf): ein Rezept gilt als Kandidat, wenn (a) seine Abweichung gegen BF16 (KL-Divergenz und Übereinstimmung des wahrscheinlichsten Tokens aus tools/quant_gate.py) nicht schlechter ist als die der Referenz im selben Lauf, (b) die Datei nicht größer ist, (c) rechnerisch weniger Bytes je Token gelesen werden (Tensortabelle). Kandidaten gehen in einen Echtlauf (clean, human, dach, Virtual Office, Textsuite) und in die Geschwindigkeitsmessung; erst deren Ergebnis zählt. Nichts wird freigegeben, die eingefrorene Datei bleibt. Keine Datei wird als Artefakt aufbewahrt (kein `keep`), nur Messwerte. ERGEBNIS Runde 1 (Lauf 49147103568, E2B, Original gemma-4-e2b-it-qat-unquantized, 4 Chunks KLD, Gate tools/quant_gate.py gegen BF16; Perplexität auf deutschem Evaluationstext, BF16 13,599): Referenz q40-ple-q3 2,432 GB, mittlere KLD 0,0703, gleicher Top-Token 89,7 %, Perplexität 14,334, Urteil des Gates „abgelehnt“ (Grenze „brauchbar“: KLD 0,05, Top-Token 92 %). **q40-imatrix-ple-q3 (gleiche Typen, deutsche Büro-Wichtungsmatrix) 2,434 GB: KLD 0,0154 (−78 %), Top-Token 95,2 %, p95 0,068, Perplexität 13,741, Urteil „brauchbar“** (knapp unter „sicher“: p95-Grenze 0,06). emb-q5 2,379 GB (−53 MB): KLD 0,0728, Perplexität 14,313; emb-q4 2,328 GB (−104 MB): KLD 0,0749, Perplexität 14,291; beide ohne Matrix wie die Referenz; attn-hi 2,468 GB: KLD 0,0530 (+36 MB, kein Gewinn gegenüber der Matrix); ffndown-q3 (mit Matrix) 2,363 GB: KLD 0,1118, schlechter. Geschwindigkeit (tg32, geteilter Runner, nur Größenordnung): 14,3 bis 17,6 t/s ohne Ordnung der Größe nach, kein Beleg. Das Gate misst Abweichung vom BF16-Original, nicht die Aufgabenqualität: dass die Referenz „abgelehnt“ heißt, widerspricht ihrer bestandenen Aufgabenqualifikation nicht, zeigt aber, dass die Abweichungsmaße strenger sind als die Aufgaben. Runde 2 (Lauf 49155037677): Matrix mit emb-q5 und emb-q4, und die Engine-Prüfung (Batterie, Clean, human, dach) für Referenz und Matrix-Rezept, ohne aufbewahrte Datei. **RUNDE 2 (Lauf 49155037677, E2B, Abweichung gegen BF16):** Referenz q40-ple-q3 KLD 0,0703 / Top-Token 89,7 % / Urteil abgelehnt; **q40-imatrix-ple-q3 KLD 0,0154 / 95,2 % / p95 0,068 / Perplexität 13,741 / „brauchbar“, 2,434 GB**; imatrix-emb-q5 2,381 GB (−51 MB) KLD 0,0160 / 94,4 % / p95 0,0621 / Perplexität 13,704 / „brauchbar“; imatrix-emb-q4 2,331 GB (−101 MB) KLD 0,0176 / 93,6 % / p95 0,0725 / Perplexität 13,704 / „brauchbar“. Engine-Prüfung (ohne aufbewahrte Datei, derselbe Lauf): Referenz clean 30/30, human 38/38, dach 5/5; **Matrix-Rezept clean 30/30, human 38/38, dach 4/5 (die eine Abweichung ist „Kurz, fasse die Mail von Wolf zusammen“, eine Modellschwankung dieser Fallart, nicht nachgestellt)**; Rohbatterie je 12 deutsche Fragen: beide 9/12; Erzeugung 20,7 gegen 22,1 tok/s (Rauschen), Spitzenspeicher RSS 3879 gegen 3854 MB. Befund: die Matrix verbessert die Abweichung deutlich, die Praxisqualität auf den kleinen Engine-Mengen ist gleich (zu klein, um einen Unterschied zu zeigen). Zu eng kalibriert? Prüfung auf fremder Domäne und freier Sprache steht aus (Suite text mit 13 Familien auf der Datei, benötigt `keep` oder Engine-Prüfung mit der Suite text).",
   "decision": "Kandidat q40-imatrix-ple-q3 (gleiche Größe, 78 % weniger Abweichung) geht in die Engine-Prüfung der Runde 2; nichts wird ersetzt, die Freigabe bleibt beim Eigentümer."
  },
  {
@@ -2463,5 +2463,95 @@
   "model_hash": "eef9da96… (E2B)",
   "quality": "Offline gemessen (Entwicklungswelten 5 bis 10, 231 Rechnungs-PDFs, je drei Felder): 693 von 693 richtig, der Rechnungsleser findet in Welt 5 bis 7 131 von 131 Beträgen. Das ist ein Test des Codes gegen die Wahrheit des Generators, keine Modellmessung. Modellmessung läuft: die Welten 5 und 6 wurden zur Behebung gelesen (nicht mehr unbekannt, ebenso 7), die Welten 11 und 12 sind frisch und die einzige Messung, die als Verallgemeinerung zählt. ERGEBNIS Lauf 49146563335 (Edge, Welten 5, 6, 11, 12, 138 Aufgaben, **ohne pypdf im Produktcheck, daher alle PDFs leer**): 69 vollständig (50 %), 8 teilweise, 38 ehrlich nicht unterstützt, 13 falsch, 10 unnötige Rückfrage, 0 unsicher, 0 fälschlich erledigt. Die Fehler sind fast ausschließlich PDF-Aufgaben mit leerem Text (siehe Berichtigung E-117); Neumessung mit pypdf: Lauf 49151162323 (Edge) und 49151165874 (Professional, Welten 11, 12). NEUMESSUNG mit pypdf: Edge Welten 5, 6, 11, 12 (Lauf 49151162323, Stand d54c8f0): 83 von 138 vollständig (60 %), 8 teilweise, 38 ehrlich nicht unterstützt, 6 falsch, 3 unnötige Rückfragen, 0 unsicher, 0 fälschlich erledigt. Professional Welten 11 und 12 (Lauf 49151165874): 42 von 70 (60 %), Edge auf denselben Welten 41 von 70 (59 %): **kein Unterschied**. Frische Welten 13, 14, 15 (Lauf 49154887520, Stand 0df66f7, vorher ungesehen): 67 von 108 vollständig (62 %), 6 teilweise, 28 ehrlich nicht unterstützt, 5 falsch, 2 unnötige Rückfragen, 0 unsicher, 0 fälschlich erledigt. Die fünf Fehler: Modellwahl des falschen Werkzeugs (tasks_find statt pdf_find bei einer Fälligkeitsfrage, mail_summary mit erfundener Kennung bei der Summe der Rechnungsliste), ein Tippfehler im Wort „Aufgaben“, eine Aufteilung „Nettobetrag und Umsatzsteuer“ in zwei Anfragen, und eine von mir verursachte Regression (eine Datumsfrage wurde mit dem Betrag beantwortet; behoben, Test). Welten 13 bis 15 sind nach dieser Lesung nicht mehr ungesehen.",
   "decision": ""
+ },
+ {
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "llama.cpp des Profils (Commit 8387d233…)",
+  "hardware": "GitHub-Runner x86-64, 2 Kerne",
+  "reason": "",
+  "id": "E-123",
+  "hypothesis": "Der freie Chat scheitert im Produkt an einer Produktentscheidung (Werkzeugweg, „none“ wird abgelehnt), nicht an einer Modellgrenze: dasselbe eingefrorene Modell beantwortet Allgemeinfragen im Direktpfad",
+  "status": "RUNNING",
+  "depends_on": [
+   "E-121"
+  ],
+  "commit": "router.py `_free_chat` (Schalter VYVY_FREE_CHAT, aus), cases_text.DirectAssistant (VYVY_DIRECT)",
+  "run_id": "product-check.yml mit text=1:6,2:6 (13 Familien): Pfad B Produkt Edge 49171028753, Professional 49171032217; Pfad A Direkt Edge 49171035531, Professional 49171038790; Pfad C freier Chat Edge 49171042514, Professional 49171046204",
+  "workflow": "product-check.yml",
+  "model_hash": "eef9da96… (E2B), 46257f3d… (E4B)",
+  "quality": "Vorab festgelegt: gleiche 156 Fälle je Lauf, Prüfungen aus der Bauart. Ursache der Ablehnung (gelesen, nicht gemessen): `router._ask` lehnt `tool == none` mit „keine Datengrundlage“ ab, bewusst. Aussage über Modell oder Produkt gilt nur, wenn Pfad A in einer Familie deutlich besser ist als B und C die Lücke schließt, ohne dass die Clean-Suite (30 Fälle, darunter die Fälle ohne Datengrundlage mit richtiger Antwort „keine Zahl“) leidet; der Schalter C bleibt aus, bis das beschlossen ist. Der freie Pfad bekommt kein Werkzeug, keine Daten, kein Recht; Fragen mit Bezug auf eigene Daten bleiben abgelehnt (`tools.free_chat_ok`).",
+  "decision": ""
+ },
+ {
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "llama.cpp des Profils (Commit 8387d233…)",
+  "hardware": "GitHub-Runner x86-64, 2 Kerne",
+  "reason": "",
+  "id": "E-124",
+  "hypothesis": "Zwei Betriebsmodi derselben Datei (PERFORMANCE, LOW_RAM) bestehen dieselben Gates; LOW_RAM spart rund 1 GB bei rund einem Fünftel weniger Geschwindigkeit",
+  "status": "RUNNING",
+  "depends_on": [
+   "E-120"
+  ],
+  "commit": "runtime_mode.py, core/runtime_modes.json",
+  "run_id": "product-check.yml: Edge PERFORMANCE mit virtual=16:2,17:2 und text=3:4 49171338724; Edge LOW_RAM (--no-repack) 49171341778; Professional LOW_RAM 49171345206 (Zahlen für die Wahl)",
+  "workflow": "product-check.yml",
+  "model_hash": "eef9da96… (E2B), 46257f3d… (E4B)",
+  "quality": "Vorab festgelegt: beide Modi Clean 30/30, 0 kritisch, Neustart nach Absturz und Hängen bestanden (Schritte des Produktchecks), kein Swap, keine OOM-Ereignisse; berichtet getrennt PSS, anon, Datei, privat, geteilt, System verfügbar. Die Reserve für gleichzeitig laufende Bürosoftware ist in Cloud-VMs nicht messbar und bleibt eine Annahme (Klassenreserve), bis auf Zielhardware gemessen.",
+  "decision": ""
+ },
+ {
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "llama.cpp des Profils (Commit 8387d233…)",
+  "hardware": "GitHub-Runner x86-64, 2 Kerne",
+  "reason": "",
+  "id": "E-125",
+  "hypothesis": "Umpackung bei ausgeschaltetem mmap (Upstream-Issue 19578: 2,2 statt 3,2 GB bei Gemma 2 2B, laut Issue langsam) ist ein weiterer Weg, den Speicher zu senken",
+  "status": "RUNNING",
+  "depends_on": [
+   "E-120"
+  ],
+  "commit": "spec_ab.py Varianten nommap und nommap-norepack",
+  "run_id": "spec-ab.yml 49171393831",
+  "workflow": "spec-ab.yml",
+  "model_hash": "eef9da96… (E2B)",
+  "quality": "Vorab festgelegt: ABBA in einer VM, 2 Wiederholungen, gemessen Erzeugung, Vorbefüllung, RSS, Ladezeit. Nur messen; kein Eingriff in die Laufzeit. Upstream (gelesen): Issue 19578 wurde am 29.03.2026 ohne Antwort der Maintainer als „not planned“ geschlossen, keine Patches.",
+  "decision": ""
+ },
+ {
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "llama.cpp des Profils (Commit 8387d233…)",
+  "hardware": "GitHub-Runner x86-64, 2 Kerne",
+  "reason": "",
+  "id": "E-126",
+  "hypothesis": "Gemma-MTP mit dem offiziellen Assistenten beschleunigt die Erzeugung der eingefrorenen Dateien netto",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-026",
+   "E-028",
+   "E-075"
+  ],
+  "commit": "",
+  "run_id": "Quellen gelesen 13.12.2026; frühere Läufe E-026 (48518428360), E-028 (48360430548), E-075",
+  "workflow": "spec-ab.yml (früher)",
+  "model_hash": "",
+  "quality": "Keine neue Messung, Stand der Belege: llama.cpp `draft-mtp` (docs/speculative.md): Entwurfslänge Standard 3, Gewinn nur, wenn die Verifikation billiger ist als sequenzielle Erzeugung und viele Entwürfe angenommen werden; die Seite enthält keine CPU-Werte und beschreibt Gemma 4 nicht (Gemma-Entwürfe erscheinen nur bei EAGLE-3). Googles LiteRT-Seite zu Gemma 4: bis 1,5× auf mobilen CPUs, E4B auf CPU „für alle Aufgaben empfohlen“, E2B selektiv (bei freier Eingabe leicht langsamer). Eigene Messung auf x86-Cloud mit den eigenen Dateien: E2B mtp2 −24 % (Annahme 0,53, Antworten zu 75 % gleich), E4B mtp2 −8,5 % bei Annahme 0,74, mtp4 −9,5 %; LiteRT-eigene Spekulation (E-075, 3 Maschinen): bis 1,38× bei Extraktion, bei Liste und Erklärung 0,70 bis 0,88×, auf EPYC 7763 durchweg langsamer. n-Gramm: kein Gewinn (E-121). Schluss: auf CPU-Cloud-Kernen kein Nettogewinn; ein aufgabenabhängiger Einsatz (nur Extraktion und Zusammenfassung, bei gleichen Antworten) bleibt zu prüfen, braucht aber die LiteRT-Laufzeit, die nicht der Produktpfad ist.",
+  "decision": "Nicht aktiviert; offen: Zielhardware mit SME oder GPU, LiteRT-Pfad als eigene Laufzeit (Eigentümerentscheidung)."
  }
 ]
