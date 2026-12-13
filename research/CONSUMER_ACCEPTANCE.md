@@ -28,3 +28,10 @@ Vorhanden: Ed25519-Signatur über das Manifest, SHA-256 beim Kopieren, Prüfung 
 | Deinstallation mit und ohne Daten, Datenmigration mit Sicherung | CLOUD_VERIFIED (Deinstallation), SIMULATED (Migration: Test) | `tests/test_product.py` |
 Weiterhin PRODUCT_QUALIFIED: **keine** Stufe. Der Blocker-Bericht steht in `research/RELEASE_BLOCKERS.md`.
 
+## Nachtrag 13.12.2026: erster echter Chat (E-113)
+| Stufe | Stand | Beleg |
+|---|---|---|
+| Erster Chat über den Verbrauchereinstieg mit dem eingefrorenen Modell: deutsche Textarbeit, Datenfragen mit Quellen, verständlicher Satz bei Ausfall, kontrollierter Absturz und Neustart | **CLOUD_VERIFIED auf Linux x86** (Edge E2B und Professional E4B, je `verified: true`); Windows und macOS mit dem eingefrorenen Modell: NOT_EXERCISED | `product-check.yml` 49084661934, 49084665118 |
+| Zeit vom Start bis zur ersten nutzbaren Antwort | Edge 2,7 s, Professional 6,2 s auf einer 2-Kern-VM (Cloud); auf Zielhardware nicht gemessen | dasselbe |
+| Speicher der Klassen unter Last | E2B 3821 von 4000 MB, E4B 6943 von 8000 MB (Cloud) | dasselbe |
+
