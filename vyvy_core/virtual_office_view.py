@@ -77,6 +77,8 @@ def view(world: dict, files: dict[str, bytes], others: list[tuple[dict, dict[str
                     cat["mails"][d["mail"]] = f"E-Mail von {re.sub(r' <.*', '', m['from'])}: {m['subject']}"
             elif p.endswith((".pdf", ".docx", ".xml")):
                 ex = extract(data, p.split("/")[-1])
+                if ex.status == "adapter_missing":  # a measurement with unreadable PDFs would look like "the product cannot answer" (found 13.12.2026: the product check did not install pypdf)
+                    raise RuntimeError(f"Dokumentadapter fehlt für {p}: {ex.reason}")
                 pages = [u.text for u in ex.units] or [""]
                 fx.docs[d["id"]] = {"tenant": t, "pages": pages}
                 if own:
