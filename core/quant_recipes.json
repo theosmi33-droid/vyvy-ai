@@ -194,6 +194,28 @@
     "attn_output=q6_k"
    ],
    "hypothesis": "E-119 Faktor 4 (selektiv höhere Präzision empfindlicher Schichten): Aufmerksamkeit Werte und Ausgabe auf Q6_K, kostet wenig Größe; Gegenstück zu den Verkleinerungen"
+  },
+  "q40-imatrix-ple-q3-emb-q5": {
+   "type": "Q4_0",
+   "imatrix": true,
+   "args": [
+    "--tensor-type",
+    "per_layer_token_embd=q3_k",
+    "--token-embedding-type",
+    "q5_k"
+   ],
+   "hypothesis": "E-119 Runde 2: deutsche Wichtungsmatrix (senkte die Abweichung in Runde 1 um 78 %) zusammen mit token_embd auf Q5_K: weniger gelesene Bytes je Token bei einer Abweichung, die die Matrix auffangen soll"
+  },
+  "q40-imatrix-ple-q3-emb-q4": {
+   "type": "Q4_0",
+   "imatrix": true,
+   "args": [
+    "--tensor-type",
+    "per_layer_token_embd=q3_k",
+    "--token-embedding-type",
+    "q4_k"
+   ],
+   "hypothesis": "E-119 Runde 2: wie zuvor, token_embd auf Q4_K (größerer Hebel auf die Bytes je Token)"
   }
  }
 }
