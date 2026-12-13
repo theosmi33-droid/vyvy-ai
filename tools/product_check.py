@@ -45,6 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fixed-flag", action="append", default=[], help="one extra server flag for this measurement only, e.g. '-np 1' (the profile file is not changed); letters, digits, dash, space")
     ap.add_argument("--context", type=int, default=0, help="context tokens for this measurement (0 = the profile's own); the profile file is not changed")
     ap.add_argument("--text", default="", help="after the clean suite: the paired language quality (vyvy_core/cases_text.py) with THIS server: seed and cases per family, e.g. 1:6,2:6")
+    ap.add_argument("--cgroup-max-mb", type=int, default=0, help="measurement only: the hard limit of the kernel group (memory.max) in decimal MB, lower than the class budget, e.g. 3600 under 4000: does the model keep running when the kernel has to take back file pages (0 = the class value). The checks of the product stay those of the class")
     ap.add_argument("--budget-mb", type=int, default=0, help="measurement only: the class budget (hard cgroup limit and the budget of the memory step) in decimal MB instead of the class value, e.g. 3600 for a 10 % reserve under 4000 (0 = the class value)")
     ap.add_argument("--virtual", default="", help="after the clean suite: tasks of the simulated companies (Virtual Office) with THIS server: world seed and tasks per kind, e.g. 1:2,2:2")
     ap.add_argument("--composed", default="", help="after the clean suite: unknown tasks of the composition benchmark through the cycle with THIS server, e.g. accept5:12,accept3:12 or accept4:12:established (split:tasks per family[:established]); the result files stand next to the report")
@@ -110,6 +111,17 @@ def main(argv: list[str] | None = None) -> int:
             cid = prof["class"]
             classes = {**classes, cid: dataclasses.replace(classes[cid], ai_budget_bytes=a.budget_mb * 1_000_000)}  # a measurement only: the file with the class values stays what the owner released
             rep["budget_override_mb"] = a.budget_mb
+        if a.cgroup_max_mb:
+            _plan = os_guard.plan_limits
+
+            def _limited(budget_mb, *args, **kw):  # the product's own plan, only the hard limit and the throttle lowered to the measured value
+                lim = _plan(budget_mb, *args, **kw)
+                lim["memory.max"] = str(a.cgroup_max_mb * 1_000_000)
+                lim["memory.high"] = str(int(a.cgroup_max_mb * 1_000_000 * 0.97))
+                return lim
+
+            os_guard.plan_limits = _limited
+            rep["cgroup_max_override_mb"] = a.cgroup_max_mb
         rt = Runtime(prof, a.server, a.model, a.port, allow_development=True, consent_cgroup=True, probe_fn=lambda: pr, cgroup_root=root, server_log=str(a.out.with_name('server.log')), workdir=a.out.parent / 'vyvy-run', classes=classes)
         rep["prepare"] = rt.prepare()
     except StartRefused as e:
