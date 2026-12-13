@@ -34,6 +34,7 @@ VARIANTS: dict[str, list[str]] = {
     "ngram-map-k": ["--spec-type", "ngram-map-k", "--spec-draft-n-max", "8"],
     "ngram-mod": NGRAM,
     "ngram-default": ["--spec-default"],
+    "norepack": ["--no-repack"],  # no speculation: the runtime keeps the Q4_0 weights as they are in the file (E-120: memory against decode speed in ONE VM, order ABBA)
 }
 for _n in (1, 2, 4, 8):
     VARIANTS[f"mtp{_n}"] = ["--spec-type", "draft-mtp", "--spec-draft-n-max", str(_n)]  # + --spec-draft-model <assistant> added at run time
