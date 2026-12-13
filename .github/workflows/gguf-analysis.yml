@@ -1,0 +1,66 @@
+name: GGUF analysis of a frozen product file – tensors by class and precision, bytes read per token (read only, nothing is changed or published)
+
+# tools/gguf_tensor_table.py and tools/benchmark/active_bytes.py on the model file of an earlier quantisation run (artifact vyvy-quant-files). The file is read, never written or uploaded; the report holds
+# numbers only. Free runner, no secret.
+on:
+  workflow_dispatch:
+    inputs:
+      artifact_run:
+        description: "Run id that holds the model file as artifact vyvy-quant-files (digits)"
+        type: string
+        default: "48203573862"
+      model_file:
+        description: "File name inside the artifact"
+        type: string
+        default: "q40-ple-q3.gguf"
+      context:
+        description: "Context tokens for the key-value cache share"
+        type: string
+        default: "4096"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  analyse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      ARTIFACT_RUN: ${{ inputs.artifact_run }}
+      MODEL_FILE: ${{ inputs.model_file }}
+      CONTEXT: ${{ inputs.context }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Validate the input
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_RUN" =~ ^[0-9]{6,20}$ && "$MODEL_FILE" =~ ^[A-Za-z0-9._-]{3,80}\.gguf$ && "$CONTEXT" =~ ^[0-9]{1,5}$ ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Reader for the GGUF format
+        run: pip install -q gguf numpy
+      - name: Model file from the artifact
+        run: |
+          set -euo pipefail
+          mkdir -p model-dl
+          gh run download "$ARTIFACT_RUN" -n vyvy-quant-files -D model-dl --repo "${{ github.repository }}"
+          ls -la model-dl
+      - name: Tensors by class and precision, bytes per token
+        run: |
+          set -euo pipefail
+          python tools/gguf_tensor_table.py "model-dl/$MODEL_FILE" --out tensors.json --md | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/benchmark/active_bytes.py "model-dl/$MODEL_FILE" --context "$CONTEXT" --out active.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: gguf-analysis
+          path: |
+            tensors.json
+            active.json
+          retention-days: 30
+          if-no-files-found: ignore
