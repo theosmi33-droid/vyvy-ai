@@ -34,8 +34,8 @@ VARIANTS: dict[str, list[str]] = {
     "ngram-map-k": ["--spec-type", "ngram-map-k", "--spec-draft-n-max", "8"],
     "ngram-mod": NGRAM,
     "ngram-default": ["--spec-default"],
-    "nommap": ["--no-mmap"],  # E-120: upstream issue 19578 names repack plus no-mmap as the way to avoid the double copy (2.2 instead of 3.2 GB for Gemma 2 2B), "but slow": measured here, not assumed
-    "nommap-norepack": ["--no-mmap", "--no-repack"],
+    "nommap": ["-lm", "none"],  # E-120: upstream issue 19578 names repack plus no-mmap as the way to avoid the double copy (2.2 instead of 3.2 GB for Gemma 2 2B); the pinned runtime has the load mode `-lm none` (the flag --no-mmap is refused there, measured 13.12.2026), "but slow": measured here, not assumed
+    "nommap-norepack": ["-lm", "none", "--no-repack"],
     "norepack": ["--no-repack"],  # no speculation: the runtime keeps the Q4_0 weights as they are in the file (E-120: memory against decode speed in ONE VM, order ABBA)
 }
 for _n in (1, 2, 4, 8):
