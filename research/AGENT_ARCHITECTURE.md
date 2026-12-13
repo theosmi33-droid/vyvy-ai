@@ -138,3 +138,6 @@ Die Zeilen bis 48954506921 zählen die damaligen Abnahmefamilien, die inzwischen
 
 **Nicht geprüft:** das eingefrorene Professional-Artefakt (E4B `q40-ple-q3`) im Zyklus und auf den Familien; E4B im Zyklus mit Pflichtfeld für den Vertrag; reale Zielhardware.
 
+## 12. Berichtigung: Modellgröße mit den eingefrorenen Produktdateien (13.12.2026, E-112)
+Der in Abschnitt 9 (E-104, E-107) beschriebene Vorteil von E4B bei unbekannten Verzweigungen (23 von 24 gegen 17 und 18 von 24) gilt für die **öffentliche LiteRT-Datei**. Mit den **eingefrorenen Produktdateien** (q40-ple-q3, llama.cpp, Produktstartweg) ist das Bild anders: Edge E2B 12 von 24, Professional E4B 5 von 24, falsche Erfolgsmeldungen 3 und 12. Der Vorteil des größeren Modells ist auf dem Produktpfad **nicht belegt**; Laufzeit, Quantisierung und Anbindung des Zyklus an llama.cpp sind nicht getrennt untersucht. Die Gate-Suiten (clean 30/30) unterscheiden die beiden Profile nicht (Deckeneffekt). Aussagen über „mehr Qualität auf besserer Hardware“ brauchen die Messung am Produktartefakt, nicht an der Vergleichsdatei.
+
