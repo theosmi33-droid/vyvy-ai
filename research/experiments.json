@@ -2330,5 +2330,27 @@
   "quality": "Gemessen, CLOUD_VERIFIED, nie Hardware. Je Job 7 von 7 Schritten bestanden (Prüfsumme, Start, erster Chat, Datenfragen mit Quellen, nicht erreichbares Modell ergibt einen Satz, Beenden, Neustart); die Startprüfung des Profils bestand auf allen Systemen. Start bis erste Antwort: Edge Windows 4,5 s, Linux ARM 5,6 s, macOS Intel 5,6 s, macOS Apple Silicon 44,7 s (virtualisierte CPU, Textarbeit 33 s); Professional Windows 8,7 s, Linux ARM 12,7 s, macOS Intel 23,0 s. Serverspeicher nach dem ersten Chat (Messgröße je System verschieden): Edge 2668 (Windows), 3107 bis 3486 (Apple Silicon), 3664 (Linux ARM), 3730 MB (macOS Intel); Professional 5394 (Windows), 6610 (Linux ARM), 6714 MB (macOS Intel). Der Bericht kennzeichnete die Läufe wegen eines Fehlers der Kennzeichnung als Umgehung der Startprüfung, obwohl sie bestanden hatte (seither behoben)",
   "decision": "Echtes Modell auf allen vier Betriebssystemfamilien in der Cloud belegt (Register Punkte 4 und 13, Status PARTIAL). Offen: echte Maschinen, installiertes Programm, signierter Installer, Windows-Schutz (Job-Objekt) ohne ausgewertete Spitze, macOS Apple Silicon Professional (Runner zu klein)",
   "reason": ""
+ },
+ {
+  "id": "E-118",
+  "hypothesis": "Die Tensorzusammensetzung der eingefrorenen Dateien erklärt Bytes je Token und Speicherspitze, und sie zeigt, wo eine Optimierung ohne Modellwechsel ansetzen kann",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-081"
+  ],
+  "commit": "gguf-analysis.yml (Commit 8b2a…, Läufe 49114213723 E2B, 49114222471 E4B); Protokolllauf product-check.yml 49112663751 (extra_flag -lv 4)",
+  "run_id": "49114213723, 49114222471, 49112663751; Speicherversuche 49106284612 (-ctk q8_0)",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "llama.cpp des Profils",
+  "workflow": "gguf-analysis.yml, product-check.yml",
+  "hardware": "GitHub-Runner x86-64",
+  "model_hash": "eef9da96… (E2B), 46257f3d… (E4B)",
+  "quality": "Gemessen (nur lesend, keine Datei verändert). E2B, 2 416 MB, 541 Tensoren: Per-Layer-Tabelle 1 037 MB (43 %, Q3_K, davon eine Nachschlagezeile von 3 850 Byte je Token), Ausgabe- und Einbettungsmatrix `token_embd` 330 MB (Q6_K, wird je Token voll gelesen), FFN 876 MB (Q4_0), Attention 156 MB (Q4_0), Rest 17 MB. Bytes je Token: 1,407 GB (58 % der Datei). E4B, 4 038 MB, 666 Tensoren: Per-Layer 1 266 MB (Q3_K, Zeile 4 620 Byte), `token_embd` 551 MB (Q6_K), FFN 1 858 MB (Q4_0), Attention 330 MB: **2,827 GB je Token (70 % der Datei)**. Folgerung für die Rechnung auf i5-8500 (41,6 GB/s Spitze): E2B höchstens 29,5 tok/s, **E4B höchstens 14,7 tok/s bei 100 %** (30 tok/s bräuchten 85 GB/s). Die Ausgabematrix ist 23 % (E2B) und 19 % (E4B) der gelesenen Bytes. Speicher E2B (Protokoll `-lv 4`): Host 1 343 MiB (Modell eingeblendet 1 304, Kontext 33, Rechenpuffer 5) und **CPU_REPACK 999 MiB**: die Q4_0-Gewichte werden beim Laden für schnelle Kernels umgepackt und liegen als anonymer Speicher vor; die Originalseiten bleiben als Dateiseiten im Prozess sichtbar (die PSS-Summe von 3 815 MB zählt beides). `-ctk q8_0`: 17 MB weniger (3 800 gegen 3 817 MB), Clean 30/30. KV-Cache und Kontextgröße sind klein (33 MiB), sie sind nicht der Hebel",
+  "decision": "Hebel für Bytes je Token ohne Modellwechsel: Ausgabematrix (Q6_K, 330 MB E2B) und FFN (Q4_0); der Hebel für die Speichermessung: ob die Dateiseiten der umgepackten Tensoren unter einer echten Speichergrenze entbehrlich sind (Versuch mit begrenzter Gruppe, nicht entschieden). Keine Datei wird geändert; Experimentvarianten bleiben unter Freigabe des Eigentümers",
+  "reason": ""
  }
 ]
