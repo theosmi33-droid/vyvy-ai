@@ -259,6 +259,7 @@
     ".github/workflows/litert-platforms.yml",
     ".github/workflows/lowhw-sim.yml",
     ".github/workflows/route-determinism.yml",
+    ".github/workflows/safety-cycle.yml",
     ".github/workflows/w3-trace.yml"
    ],
    "scope": "ci",
