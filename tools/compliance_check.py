@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -113,6 +114,8 @@ def markdown(reg: dict) -> str:
 
 
 READINESS = ("VERIFIED", "PARTIAL", "OPEN", "BLOCKED")
+EVIDENCE_CLASSES = ("NOT_EXERCISED", "SIMULATED", "CLOUD_VERIFIED", "REAL_HARDWARE_VERIFIED", "PRODUCT_QUALIFIED")  # the strongest evidence that EXISTS for the substance of the requirement; a stronger class is never inferred from a test of another property
+TRACKING = ("evidence_class", "checked_commit", "model_artifact", "platform", "measures", "owner", "next")  # schema 2: what the status rests on and what happens next
 
 
 def check_readiness(reg: dict, root: Path = ROOT) -> list[str]:
@@ -136,6 +139,23 @@ def check_readiness(reg: dict, root: Path = ROOT) -> list[str]:
             bad.append(f"{i}: BLOCKED braucht blocked_by")
         if st == "PARTIAL" and not q.get("evidence"):
             bad.append(f"{i}: PARTIAL braucht den vorhandenen Teil als Nachweis")
+        if reg.get("schema", 1) >= 2:
+            for k in TRACKING:
+                if not q.get(k):
+                    bad.append(f"{i}: Feld {k} fehlt (Schema 2)")
+            cls = q.get("evidence_class")
+            if cls not in EVIDENCE_CLASSES:
+                bad.append(f"{i}: Evidenzklasse {cls!r} unzulässig")
+            if not re.fullmatch(r"[0-9a-f]{7,40}", str(q.get("checked_commit", ""))):
+                bad.append(f"{i}: checked_commit ist keine Commit-Kennung")
+            if st == "VERIFIED" and cls != "PRODUCT_QUALIFIED":
+                bad.append(f"{i}: VERIFIED verlangt die Evidenzklasse PRODUCT_QUALIFIED (unabhängige Abnahme), nicht {cls}")
+            if st == "PARTIAL" and cls == "NOT_EXERCISED":
+                bad.append(f"{i}: PARTIAL mit der Klasse NOT_EXERCISED widerspricht sich")
+            if cls == "PRODUCT_QUALIFIED" and "uditor" not in str(q.get("owner", "")):
+                bad.append(f"{i}: PRODUCT_QUALIFIED verlangt die unabhängige Abnahme durch einen Auditor im Feld owner")
+            if cls in ("CLOUD_VERIFIED", "REAL_HARDWARE_VERIFIED") and not q.get("runs"):
+                bad.append(f"{i}: {cls} braucht Läufe (runs)")
         bad += check({"requirements": [{**q, "id": i, "area": "x", "refs": ["x"], "requirement": "x", "status": "offen", "legal_review": "offen", "gap": "x"}]}, root)
     if len(reg.get("items", [])) != 17:
         bad.append(f"{len(reg.get('items', []))} statt 17 Punkte der Definition of Done")

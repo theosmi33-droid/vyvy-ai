@@ -58,6 +58,7 @@ jobs:
           p = rl.load_profile(__import__("os").environ["PROFILE"])
           print(p["runtime"]["repo"], p["runtime"]["commit"])
           PY
+          tr -d '\r' < runtime.txt > runtime.clean && mv runtime.clean runtime.txt  # Windows-Python schreibt CRLF
           read -r repo commit < runtime.txt
           [[ "$repo" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$commit" =~ ^[0-9a-f]{40}$ ]]
           echo "RT_COMMIT=$commit" >> "$GITHUB_ENV"
