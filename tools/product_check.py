@@ -245,7 +245,7 @@ def first_chat_via_product_entry(a, rt, rep, step) -> None:
     step("Erster Chat: Datenfragen mit Quellen beantwortet", ok_data, rows[1:])
     unreachable = dict(json.loads((data / "state.json").read_text(encoding="utf-8")), server_url="http://127.0.0.1:9")
     product.save_state(data, unreachable)
-    bad = product.chat(data, "Was liegt heute an?", "llama_url")
+    bad = product.chat(data, "Formuliere diesen Satz höflicher: Schick mir die Zahlen heute noch.", "llama_url")  # a task that needs the model: a plain data question is answered without it (fast route), which is no test of the failure
     step("Erster Chat: ein nicht erreichbares Sprachmodell ergibt einen verständlichen Satz, keinen Absturz", bad.get("ok") is False and "antwortet gerade nicht" in (bad.get("message") or ""), bad.get("message"))
     step("Zeit vom Start des Modellservers bis zur ersten nutzbaren Antwort gemessen", rep["start_to_first_answer_s"] > 0, rep["start_to_first_answer_s"])
 
