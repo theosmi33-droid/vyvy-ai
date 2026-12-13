@@ -2375,5 +2375,93 @@
   "quality": "Gemessen, CLOUD_VERIFIED, keine unabhängige Abnahme (Aufgabenarten und Grammatiken im Repository, vom selben Verfasser; Welten 1 bis 4 wurden zur Behebung gelesen, Welten 5 und 6 nicht). 17 Aufgabenarten, 64 bis 68 je Messung. Vollständig / teilweise / ehrlich nicht unterstützt / falsch / unnötige Rückfrage; unsicher und fälschlich als erledigt gemeldet je 0. EDGE: Welt 1+2 (vor Korrekturen) 37/4/19/8/0 von 68 (54 % vollständig); Welt 3+4 (nach Korrektur 1) 35/4/17/9/3 von 68 (51 %); **Welt 5+6 (unbekannt, nach Korrektur 2) 34/4/20/3/3 von 64 (53 % vollständig, 91 % gut)**. PROFESSIONAL: Welt 1+2 (vor Korrekturen) 37/4/20/5/2 von 68 (54 %); Welt 3+4 (nach Korrektur 1) 37/4/18/6/3 von 68 (54 %); **Welt 5+6 (unbekannt, nach Korrektur 2) 34/4/20/3/3 von 64 (53 % vollständig), dieselben sechs Aufgaben fehlerhaft wie bei Edge** (Betragsfragen zu PDF, zwei Vertragsfassungen, Rechnung mit Kopie; die Kopie-Korrektur kam danach). Dauer je 68 Aufgaben Edge 208 bis 265 s, Professional 656 bis 1141 s (Welt 5+6: 906 s gegen 265 s); Speicherspitze Edge 3 816 bis 3 862 MB, Professional 6 912 bis 6 940 MB. Kein Qualitätsunterschied der Profile auf diesen Aufgaben belegt. Die letzten Fehler auf Edge (Welt 5+6): Betragsfragen zu PDF-Rechnungen (Stichwortsuche findet „Gesamtbetrag“ nicht über „Gesamtkosten“; Produktgrenze), zwei Vertragsfassungen und Rechnung mit Kopie (Rückfrage). Validierung der Dateien: Welten 1 bis 3 widerspruchsfrei, openpyxl und python-docx öffnen sie, KoSIT-Validator nimmt 38 von 38 E-Rechnungen an (Warnung Lieferdatum seither behoben, Bestätigung steht aus). Änderungen aus den Befunden, allgemein: Kennungsart bestimmt das Werkzeug, Namensschreibweise aus der Notiz, Monatsnamen mit Tippfehler, Storno von Rechnungen, gleichlautende Dokumente ohne Rückfrage, Stichwort aus dem Satz",
   "decision": "Virtual Office bleibt Evaluationsquelle (nie Training). Berichtet wird die vollständig erledigte Quote zuerst. Offen: Betragsfragen zu Dokumenten (Produktgrenze der Stichwortsuche), ZUGFeRD, echte Scan-Bilder, mehrere Branchen, zwölf Monate, Abnahmewelten und eigene Aufgabenarten durch den Auditor",
   "reason": ""
+ },
+ {
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "llama.cpp des Profils (Commit 8387d233…)",
+  "hardware": "GitHub-Runner x86-64",
+  "reason": "",
+  "id": "E-119",
+  "hypothesis": "Die Ausgabe- und Einbettungsmatrix (token_embd, je Token voll gelesen: 23 % der gelesenen Bytes bei E2B) lässt sich von Q6_K auf Q5_K oder Q4_K senken, und eine deutsche Wichtungsmatrix oder gemischte FFN senken die Abweichung oder die Größe, ohne die Qualität der Referenz q40-ple-q3 zu verschlechtern",
+  "status": "RUNNING",
+  "depends_on": [
+   "E-118"
+  ],
+  "commit": "core/quant_recipes.json (5e8869a)",
+  "run_id": "vyvy-quantize.yml 49147103568 (E2B, sechs Rezepte, keine Datei aufbewahrt)",
+  "workflow": "vyvy-quantize.yml",
+  "model_hash": "Original gemma-4-e2b-it-qat-unquantized; Referenz eef9da96…",
+  "quality": "Vorab festgelegt (13.12.2026, vor dem Lauf): ein Rezept gilt als Kandidat, wenn (a) seine Abweichung gegen BF16 (KL-Divergenz und Übereinstimmung des wahrscheinlichsten Tokens aus tools/quant_gate.py) nicht schlechter ist als die der Referenz im selben Lauf, (b) die Datei nicht größer ist, (c) rechnerisch weniger Bytes je Token gelesen werden (Tensortabelle). Kandidaten gehen in einen Echtlauf (clean, human, dach, Virtual Office, Textsuite) und in die Geschwindigkeitsmessung; erst deren Ergebnis zählt. Nichts wird freigegeben, die eingefrorene Datei bleibt. Keine Datei wird als Artefakt aufbewahrt (kein `keep`), nur Messwerte.",
+  "decision": ""
+ },
+ {
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "llama.cpp des Profils (Commit 8387d233…)",
+  "hardware": "GitHub-Runner x86-64",
+  "reason": "",
+  "id": "E-120",
+  "hypothesis": "Die 999 MiB umgepackten Q4_0-Gewichte (CPU_REPACK) sind der unmittelbare Speicherhebel: unter einer kontrollierten Kernel-Grenze kann der Kernel die Originalseiten der Datei zurücknehmen, ohne dass Geschwindigkeit, Stabilität oder Antwortqualität leiden; ohne Umpackung (--no-repack) entfällt der anonyme Speicher ganz",
+  "status": "RUNNING",
+  "depends_on": [
+   "E-118"
+  ],
+  "commit": "product_check.py (--budget-mb, --cgroup-max-mb, Speicherstatistik der Gruppe)",
+  "run_id": "product-check.yml: A Referenz 49146705128; C ohne Umpackung 49146711647; B (3600 MB Kernel-Grenze) 49147184830; C+B 49147189137; ein erster B-Versuch mit Klassenbudget 3600 (49146708382) wurde von der Startprüfung des Profils abgelehnt (gemessene Server-Spitze über dem Budget): der Ausgang ist selbst ein Befund",
+  "workflow": "product-check.yml",
+  "model_hash": "eef9da96… (E2B)",
+  "quality": "Vorab festgelegt: Gemessen werden je Lauf PSS-Gesamtspeicher, anon und file der Gruppe, große Seitenfehler, Ereignisse der Gruppe (oom, oom_kill), Druck (PSI), Ladezeit, Erzeugungsgeschwindigkeit der Clean-Suite, Ergebnis der Clean-Suite. Die Umpackung (D, Freigabe der Originalseiten per Laufzeitänderung) ist ohne Änderung der Laufzeit nicht prüfbar und wird nicht gebaut, bevor Upstream geprüft ist.",
+  "decision": ""
+ },
+ {
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "llama.cpp des Profils (Commit 8387d233…)",
+  "hardware": "GitHub-Runner x86-64",
+  "reason": "",
+  "id": "E-121",
+  "hypothesis": "Der größere Professional-Stand (E4B) schreibt bei freier Textarbeit besseres Deutsch als der Edge-Stand (E2B): Korrektur, Kürzen, Ton, Übersetzung, Zusammenfassung, einfache Fragen und Rechnen, mit prüfbarer Wahrheit je Fall",
+  "status": "RUNNING",
+  "depends_on": [
+   "E-117"
+  ],
+  "commit": "vyvy_core/cases_text.py (270e8ca)",
+  "run_id": "product-check.yml mit text=1:6,2:6: Edge 49146973256, Professional 49146976789",
+  "workflow": "product-check.yml",
+  "model_hash": "eef9da96… (E2B), 46257f3d… (E4B)",
+  "quality": "Vorab festgelegt: 7 Familien, 12 Fälle je Familie und Datei, dieselben Fälle für beide Dateien (Seeds 1 und 2), Prüfungen aus der Bauart des Falls (kein Modell als Richter). Ein Qualitätsvorteil gilt nur als belegt, wenn E4B in mindestens zwei Familien mindestens 3 Fälle mehr schafft als E2B und in keiner Familie schlechter ist; sonst bleibt „nicht belegt“. Laufzeit und Speicher werden mitgeführt.",
+  "decision": ""
+ },
+ {
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "runtime_version": "llama.cpp des Profils (Commit 8387d233…)",
+  "hardware": "GitHub-Runner x86-64",
+  "reason": "",
+  "id": "E-122",
+  "hypothesis": "Betragsfragen zu Rechnungen werden allgemein gelöst, wenn die Fachengine das Feld (Netto, Steuer, Brutto) aus dem Dokument liest und gegenrechnet, statt eine Stichwortsuche zu fahren; PDF und XRechnung derselben Rechnung sind ein Dokument",
+  "status": "RUNNING",
+  "depends_on": [
+   "E-117"
+  ],
+  "commit": "e728c77",
+  "run_id": "product-check.yml mit virtual=5:2,6:2,11:2,12:2 (Edge 49146563335)",
+  "workflow": "product-check.yml",
+  "model_hash": "eef9da96… (E2B)",
+  "quality": "Offline gemessen (Entwicklungswelten 5 bis 10, 231 Rechnungs-PDFs, je drei Felder): 693 von 693 richtig, der Rechnungsleser findet in Welt 5 bis 7 131 von 131 Beträgen. Das ist ein Test des Codes gegen die Wahrheit des Generators, keine Modellmessung. Modellmessung läuft: die Welten 5 und 6 wurden zur Behebung gelesen (nicht mehr unbekannt, ebenso 7), die Welten 11 und 12 sind frisch und die einzige Messung, die als Verallgemeinerung zählt.",
+  "decision": ""
  }
 ]
