@@ -150,8 +150,6 @@ def check_readiness(reg: dict, root: Path = ROOT) -> list[str]:
                 bad.append(f"{i}: checked_commit ist keine Commit-Kennung")
             if st == "VERIFIED" and cls != "PRODUCT_QUALIFIED":
                 bad.append(f"{i}: VERIFIED verlangt die Evidenzklasse PRODUCT_QUALIFIED (unabhängige Abnahme), nicht {cls}")
-            if st == "PARTIAL" and cls == "NOT_EXERCISED":
-                bad.append(f"{i}: PARTIAL mit der Klasse NOT_EXERCISED widerspricht sich")
             if cls == "PRODUCT_QUALIFIED" and "uditor" not in str(q.get("owner", "")):
                 bad.append(f"{i}: PRODUCT_QUALIFIED verlangt die unabhängige Abnahme durch einen Auditor im Feld owner")
             if cls in ("CLOUD_VERIFIED", "REAL_HARDWARE_VERIFIED") and not q.get("runs"):

@@ -95,6 +95,10 @@ jobs:
       - name: Report
         if: always()
         run: python -c "import json; d=json.load(open('real-chat.json')); print(json.dumps(d, ensure_ascii=False, indent=1, default=str))" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Proposal for the release register (printed only, nothing is written or raised)
+        if: always()
+        run: |
+          [ -f real-chat.json ] && python tools/readiness_update.py propose --dod 13 --from real-chat.json --run "${{ github.run_id }}" --commit "${{ github.sha }}" | tee -a "$GITHUB_STEP_SUMMARY" || echo "kein Bericht, kein Vorschlag"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

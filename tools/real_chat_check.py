@@ -88,10 +88,11 @@ def main(argv: list[str] | None = None) -> int:
         def overriding(*args, **kw):
             r = orig_check(*args, **kw)
             rep["start_check"] = {"ok": r["ok"], "problems": r["problems"]}
+            rep["start_check_overridden"] = not r["ok"]  # only a refusal that was overridden is reported as an override
             return {**r, "ok": True}
 
         RL.install_check.check = overriding
-        rep["start_check_overridden"] = True
+        rep["start_check_overridden"] = False
     rt = make_runtime()
     try:
         prepared = rt.prepare()

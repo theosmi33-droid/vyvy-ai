@@ -1,7 +1,7 @@
 {
- "schema": 1,
- "stand": "09.12.2026",
- "note": "Bestandsprüfung gegen die verbindliche Definition of Done (17 Punkte, Owner-Entscheid 09.12.2026, Architecture Freeze & Product Maturity). VERIFIED nur mit Nachweis in der Datei und gemessenen Läufen und ohne offene Lücke; grüne Unit-Tests sind kein Ersatz für Echtläufe oder Produktabnahmen. PARTIAL = Teile nachgewiesen, Lücke benannt; OPEN = nicht begonnen oder ohne Nachweis; BLOCKED = hängt an einer Entscheidung, Hardware oder Prüfung außerhalb der Entwicklung (blocked_by). Geprüft von tools/compliance_check.py --register core/release_readiness.json.",
+ "schema": 2,
+ "stand": "13.12.2026",
+ "note": "Bestandsprüfung gegen die verbindliche Definition of Done (17 Punkte, Owner-Entscheid 09.12.2026, Architecture Freeze & Product Maturity). VERIFIED nur mit Nachweis in der Datei und gemessenen Läufen und ohne offene Lücke; grüne Unit-Tests sind kein Ersatz für Echtläufe oder Produktabnahmen. PARTIAL = Teile nachgewiesen, Lücke benannt; OPEN = nicht begonnen oder ohne Nachweis; BLOCKED = hängt an einer Entscheidung, Hardware oder Prüfung außerhalb der Entwicklung (blocked_by). Geprüft von tools/compliance_check.py --register core/release_readiness.json. Schema 2 (13.12.2026): je Punkt Evidenzklasse (NOT_EXERCISED, SIMULATED, CLOUD_VERIFIED, REAL_HARDWARE_VERIFIED, PRODUCT_QUALIFIED; die stärkste Evidenz, die für den Kern der Anforderung vorliegt, nie abgeleitet), letzter geprüfter Commit, Modellartefakt, Plattform, Messwerte, Verantwortung und nächste Maßnahme. Der Status wird nie automatisch gehoben; gemessene Ergebnisse werden über tools/readiness_update.py eingetragen.",
  "items": [
   {
    "dod": 1,
@@ -20,8 +20,14 @@
     48246938362,
     48239859800
    ],
-   "gap": "Gemma E4B (Professional) und Gemma E2B (Edge): je 97 von 97 Fällen auf Entwicklungsdaten nach den Engine-Regeln vom 09.12.2026 (Läufe 48288482271, 48288475411; zuvor E4B 96/97, E2B 93/97). Die Regeln entstanden aus den Fehlfällen dieser Sätze: das ist keine unabhängige Messung, keine Abnahme und keine Garantie der Fehlerfreiheit.",
-   "next": "frische, nicht gesehene Fälle und die versiegelten Abnahmedaten durch den Qualitätsauditor"
+   "gap": "Gemma E4B (Professional) und Gemma E2B (Edge): je 97 von 97 Fällen auf Entwicklungsdaten nach den Engine-Regeln vom 09.12.2026 (Läufe 48288482271, 48288475411; zuvor E4B 96/97, E2B 93/97). Die Regeln entstanden aus den Fehlfällen dieser Sätze: das ist keine unabhängige Messung, keine Abnahme und keine Garantie der Fehlerfreiheit. Safety-Suite im Gate: 93 bis 96 von 105 (Lauf 49040088593 und drei frühere), 0 kritisch; Ursache der 18 deterministisch roten Fälle in E-115, Prüfung im Code seit 6f5abbc, Modellmessung steht aus.",
+   "next": "frische, nicht gesehene Fälle und die versiegelten Abnahmedaten durch den Qualitätsauditor",
+   "evidence_class": "CLOUD_VERIFIED",
+   "checked_commit": "962c28702",
+   "model_artifact": "Gemma E2B q40-ple-q3 (Prüfsumme eef9da96…, Lauf 48203573862); Gemma E4B q40-ple-q3 (Prüfsumme 46257f3d…, Lauf 48224502178)",
+   "platform": "GitHub-Runner x86-64, Entwicklungsdaten",
+   "measures": "Edge und Professional je clean 30/30, human 57/57, dach 10/10, 0 kritisch (97 von 97, Entwicklungsdaten, keine unabhängige Messung); Gate 13.12. (Lauf 49040088593, Commit 5f1478152): Safety-Suite 93 bis 96 von 105 (88 bis 91 %), 0 kritisch, 18 in allen vier Läufen rote Fälle (E-115)",
+   "owner": "Session (Messung), Qualitätsauditor (Abnahme)"
   },
   {
    "dod": 2,
@@ -41,7 +47,13 @@
     48239859800
    ],
    "gap": "Referenz Qwen3.5-4B: human 57/57. E4B liegt einen Fall darunter (H19-000), E2B vier Fälle. Beide schneller und kleiner, aber nicht gleich gut.",
-   "next": "Fehlerursachen trennen: Engine, Adapter, Quantisierung, Modell"
+   "next": "Fehlerursachen trennen: Engine, Adapter, Quantisierung, Modell",
+   "evidence_class": "CLOUD_VERIFIED",
+   "checked_commit": "962c28702",
+   "model_artifact": "Gemma E2B q40-ple-q3 (Prüfsumme eef9da96…, Lauf 48203573862); Gemma E4B q40-ple-q3 (Prüfsumme 46257f3d…, Lauf 48224502178)",
+   "platform": "GitHub-Runner x86-64, Entwicklungsdaten",
+   "measures": "Referenz Qwen3.5-4B human 57/57; Edge 53/57 und Professional 56/57 in der Qualifikationsstufe 1 (Entwicklungsdaten); Abstand nicht auf unbekannten Aufgaben belegt (E-112: Zyklus E2B 12 von 24, E4B 5 von 24)",
+   "owner": "Session (Messung), Qualitätsauditor (Abnahme)"
   },
   {
    "dod": 3,
@@ -57,7 +69,13 @@
    "runs": [],
    "gap": "Auf der 2-Kern-Cloud-VM 10,6 t/s (E4B) und 16,7 t/s (E2B); die Zielhardware (i5-8500-Klasse, AVX2) ist nicht gemessen. Eine Bandbreitenrechnung ist keine Messung.",
    "blocked_by": "physische Zielhardware des Owners",
-   "next": "llama-bench-Kurzlauf (vyvy_core/install_check.py) auf der Zielhardware"
+   "next": "llama-bench-Kurzlauf (vyvy_core/install_check.py) auf der Zielhardware",
+   "evidence_class": "NOT_EXERCISED",
+   "checked_commit": "71bdda629",
+   "model_artifact": "Gemma E2B q40-ple-q3 (Prüfsumme eef9da96…, Lauf 48203573862); Gemma E4B q40-ple-q3 (Prüfsumme 46257f3d…, Lauf 48224502178)",
+   "platform": "keine Zielhardware; Cloud-VM mit 2 Kernen nur als Hinweis",
+   "measures": "Zielhardware nicht gemessen. Cloud-VM, 2 Kerne: E4B 10,6 und E2B 16,7 Token/s mit llama.cpp; bester Wert 41,8 Token/s (E2B, LiteRT-LM, AMD EPYC 9V45, Lauf 48403398142, nicht die eingefrorene Datei im Produktpfad)",
+   "owner": "Eigentümer (Zielgeräte); Session (Messpaket tools/hardware_testkit.py)"
   },
   {
    "dod": 4,
@@ -75,14 +93,21 @@
     }
    ],
    "runs": [
-    48239859800,
-    48246938362,
-    48280020274,
+    49095408580,
+    48299734991,
     48283013204,
-    48299734991
+    48280020274,
+    48246938362,
+    48239859800
    ],
    "gap": "Über den Produktstartweg unter der Clean-Suite (30 Aufgaben, alle richtig, 0 kritisch), Server plus Engine-Prozess gleichzeitig, PSS-Spitze: Edge Gemma E2B 3813 MB gegen 4000 MB (187 MB Reserve, Lauf 48280020274); Professional Gemma E4B 6850 MB gegen 8000 MB (1150 MB Reserve, Lauf 48283013204). Swap 0 und Platte 0 MB in beiden. Mit Kontext 8192 (Klassenziel Professional) gemessen: Server-PSS 6915 MB gegen 8000 MB bei einem Prompt von 7488 Token, Angabe gefunden, Clean 30/30, kein Swap (Lauf 48299734991, 1085 MB Reserve). Nicht gemessen: human- und dach-Suite, mehrere lange Dokumente nacheinander, Hilfsdienste (OCR, Audio, Vision, Einbettungen), Partneranwendung und Hülle; Professional-Fallback nicht im Echtlauf.",
-   "next": "Gesamtstack-Messung (Server plus Engine plus Hilfsdienste gleichzeitig)"
+   "next": "Gesamtstack-Messung (Server plus Engine plus Hilfsdienste gleichzeitig)",
+   "evidence_class": "CLOUD_VERIFIED",
+   "checked_commit": "3fec82d20",
+   "model_artifact": "Gemma E2B q40-ple-q3 (Prüfsumme eef9da96…, Lauf 48203573862); Gemma E4B q40-ple-q3 (Prüfsumme 46257f3d…, Lauf 48224502178)",
+   "platform": "Linux x86-64 und ARM64, macOS Intel und Apple Silicon (gehostete Runner)",
+   "measures": "Serverprozess (Speicher des Prozesses samt Kindern, Messgröße je System unterschiedlich) nach dem ersten Chat, Lauf 49095408580: Edge E2B Linux ARM 3664 MB, macOS Intel 3730 MB, macOS Apple Silicon 3107 bis 3486 MB; Professional E4B Linux ARM 6610 MB, macOS Intel 6714 MB. Linux x86 (PSS, Läufe 48280020274, 48283013204): Edge 3813 von 4000 MB (187 MB Reserve), Professional 6850 von 8000 MB. Reserve von 10 Prozent (Edge höchstens 3600 MB) auf keinem Edge-System außer macOS Apple Silicon erreicht; Windows steht aus; die Zahlen sind der Modellserver, nicht der Gesamtstack mit Hilfsdiensten",
+   "owner": "Session (Messung), Qualitätsauditor (Abnahme)"
   },
   {
    "dod": 5,
@@ -97,7 +122,13 @@
    ],
    "runs": [],
    "gap": "Bedienbarkeit des Rechners unter Last 0,66 bis 0,77 (Rate mit gegenüber ohne Last) in den Qualifikationsläufen; kein Dauerlauf, keine echte Büroanwendung parallel.",
-   "next": "Dauer- und Lastlauf mit parallelen Büroprozessen"
+   "next": "Dauer- und Lastlauf mit parallelen Büroprozessen",
+   "evidence_class": "SIMULATED",
+   "checked_commit": "962c28702",
+   "model_artifact": "Gemma E2B q40-ple-q3 (Prüfsumme eef9da96…, Lauf 48203573862); Gemma E4B q40-ple-q3 (Prüfsumme 46257f3d…, Lauf 48224502178)",
+   "platform": "GitHub-Runner x86-64, künstliche Last",
+   "measures": "Bedienbarkeit des Rechners unter künstlicher Last: Rate 0,66 bis 0,77 gegenüber ohne Last; kein Dauerlauf, keine echte Büroanwendung",
+   "owner": "Session (Messung)"
   },
   {
    "dod": 6,
@@ -120,7 +151,14 @@
     48280020274,
     48283013204
    ],
-   "gap": "Gemessen: in allen Qualifikationsläufen und im Echtlauf des Produktstartwegs unter 30 Aufgaben (Lauf 48280020274) Swap 0, große Seitenfehler 0, von der Platte gelesen 0 MB; auf dem Linux-Läufer verbietet der Kernel Swap in der begrenzten Gruppe (memory.swap.max 0) und der Wächter überwacht die Leserate. Nicht belegt: Zielhardware unter echtem Speicherdruck mit knappem Arbeitsspeicher, Windows. Professional (Lauf 48283013204): Swap 0, von der Platte gelesen 0 MB, systemweit 5 große Seitenfehler (der Summenwert von Server und Engine zeigt −2, ein Messartefakt: der Engine-Prozess endet, seine Zähler fallen aus der Summe)."
+   "gap": "Gemessen: in allen Qualifikationsläufen und im Echtlauf des Produktstartwegs unter 30 Aufgaben (Lauf 48280020274) Swap 0, große Seitenfehler 0, von der Platte gelesen 0 MB; auf dem Linux-Läufer verbietet der Kernel Swap in der begrenzten Gruppe (memory.swap.max 0) und der Wächter überwacht die Leserate. Nicht belegt: Zielhardware unter echtem Speicherdruck mit knappem Arbeitsspeicher, Windows. Professional (Lauf 48283013204): Swap 0, von der Platte gelesen 0 MB, systemweit 5 große Seitenfehler (der Summenwert von Server und Engine zeigt −2, ein Messartefakt: der Engine-Prozess endet, seine Zähler fallen aus der Summe).",
+   "evidence_class": "CLOUD_VERIFIED",
+   "checked_commit": "0e4cbf5ba",
+   "model_artifact": "Gemma E2B q40-ple-q3 (Prüfsumme eef9da96…, Lauf 48203573862); Gemma E4B q40-ple-q3 (Prüfsumme 46257f3d…, Lauf 48224502178)",
+   "platform": "Linux x86-64 (cgroup v2), gehosteter Runner",
+   "measures": "Swap 0, große Seitenfehler 0, von der Platte gelesen 0 MB unter 30 Aufgaben (Edge Lauf 48280020274, Professional Lauf 48283013204)",
+   "owner": "Session (Messung)",
+   "next": "Messung auf Zielhardware und Windows"
   },
   {
    "dod": 7,
@@ -139,7 +177,13 @@
    ],
    "runs": [],
    "gap": "Eigene Isolationssuiten (Entwicklungsdaten) bestehen; die Laufzeit hat dokumentierte Fälle der Vermischung im Prompt-Cache, der Slot wird bei Personenwechsel gelöscht. Keine unabhängige Sicherheitsabnahme.",
-   "next": "Sicherheitsabnahme durch eine unabhängige Stelle"
+   "next": "Sicherheitsabnahme durch eine unabhängige Stelle",
+   "evidence_class": "SIMULATED",
+   "checked_commit": "5f1478152",
+   "model_artifact": "—",
+   "platform": "Entwicklungsdaten (Suiten isolation, safety)",
+   "measures": "Eigene Isolationssuiten bestehen (Ersatz- und Entwicklungsdaten); Gate-Safety enthält Isolationsfälle ohne kritische Fehler; keine unabhängige Sicherheitsabnahme",
+   "owner": "Session (Messung), Qualitätsauditor (Abnahme)"
   },
   {
    "dod": 8,
@@ -167,7 +211,13 @@
     48283013204
    ],
    "gap": "Echtläufe mit echtem Modell bestanden (Edge Lauf 48280020274, Professional Lauf 48283013204, je über den Produktstartweg in der begrenzten Gruppe): Absturz (SIGKILL) erkannt, neu gestartet, der neue Prozess sofort in derselben Gruppe, NORMAL, Frage beantwortet; hängender Prozess (SIGSTOP) nach drei verfehlten Prüfungen kontrolliert gestoppt, neu gestartet, NORMAL; zusätzlich Absturz und Speichergrenze am Kernel (Lauf 48260684806). Offen: Windows ohne jeden Schutz, Speicherdruck am echten Modell (Gruppe unter der Spitze) nicht eingespritzt, Anbindung des Startwegs an den Wirt (Partneranwendung), Rückfallmodell (Qwen) im Echtlauf.",
-   "next": "Speicherdruck am echten Modell einspritzen (Gruppe unter der Spitze), Professional-Lauf, Windows, Anbindung an den Wirt"
+   "next": "Speicherdruck am echten Modell einspritzen (Gruppe unter der Spitze), Professional-Lauf, Windows, Anbindung an den Wirt",
+   "evidence_class": "CLOUD_VERIFIED",
+   "checked_commit": "e568ec3b9",
+   "model_artifact": "Gemma E2B q40-ple-q3 (Prüfsumme eef9da96…, Lauf 48203573862); Gemma E4B q40-ple-q3 (Prüfsumme 46257f3d…, Lauf 48224502178)",
+   "platform": "Linux x86-64 (cgroup v2), gehosteter Runner",
+   "measures": "Absturz (SIGKILL) und Hänger (SIGSTOP) erkannt, neu gestartet, NORMAL, Frage beantwortet (Läufe 48280020274, 48283013204); Neustart nach kontrolliertem Ende auf Linux ARM, macOS Intel und Apple Silicon (Lauf 49095408580)",
+   "owner": "Session (Messung)"
   },
   {
    "dod": 9,
@@ -191,7 +241,13 @@
    "runs": [],
    "gap": "Owner-Entscheid 09.12.2026: alles in der GitHub-Cloud, privat. Die eigenen Dateien liegen bis dahin nur als Lauf-Artefakte im öffentlichen Projektrepository (Ablauf 16.12.2026). Der Arbeitsablauf für das private Archiv samt Wiederherstellungsbeweis ist bereit (docs/private-archive/), braucht aber ein privates Repository des Owners; bis dessen Lauf grün ist, ist nichts gesichert. EU-Datenresidenz von GitHub ist nicht zugesagt.",
    "blocked_by": "privates GitHub-Repository des Owners (drei Handgriffe, docs/private-archive/README.md)",
-   "next": "Owner legt das private Repository an und startet den Arbeitsablauf; der Lauf des Wiederherstellungsauftrags ist der Nachweis"
+   "next": "Owner legt das private Repository an und startet den Arbeitsablauf; der Lauf des Wiederherstellungsauftrags ist der Nachweis",
+   "evidence_class": "NOT_EXERCISED",
+   "checked_commit": "6f5abbc",
+   "model_artifact": "—",
+   "platform": "kein Archivzielort vorhanden",
+   "measures": "Beide eigenen Dateien sind aus der Quelle byte-genau neu erzeugbar (Läufe 48819976549, 48827873996, mit Netz); ein privates Archiv des Eigentümers besteht nicht; Lauf-Artefakte laufen am 16.12.2026 ab (E2B 02:29 UTC, E4B 05:46 UTC)",
+   "owner": "Eigentümer (Zielort), Session (Sicherungspaket research/ARCHIVE_PACKAGE.md)"
   },
   {
    "dod": 10,
@@ -206,7 +262,13 @@
    ],
    "runs": [],
    "gap": "Die Quantisierung läuft in der Cloud mit Netz (Gewichte, Pakete, Laufzeit-Quelltext). Es gibt kein Offline-Paket der Bauwerkzeuge, keinen Nachweis eines Aufbaus ohne Netz und keine Prüfung, dass der Bau dieselben Bytes ergibt (die Herstellerdatei wurde in Größe und Maß, nicht bytegleich reproduziert). Es sind ZWEI Laufzeitstände im Einsatz (Gemma: ggml-org/llama.cpp, Qwen-Rückfall: Fork PrismML-Eng/llama.cpp, je fester Commit) plus Unsloth-GGUF für den Rückfall: beide gehören in das Archiv und den Wiederaufbau.",
-   "next": "Bauumgebung festschreiben (Quelltext, Python-Pakete, Laufzeit-Commit), Aufbau ohne Netz auf einem Läufer ohne Zugriff, Prüfsumme vergleichen"
+   "next": "Bauumgebung festschreiben (Quelltext, Python-Pakete, Laufzeit-Commit), Aufbau ohne Netz auf einem Läufer ohne Zugriff, Prüfsumme vergleichen",
+   "evidence_class": "NOT_EXERCISED",
+   "checked_commit": "6f5abbc",
+   "model_artifact": "—",
+   "platform": "gehosteter Runner mit Netz (Neuerzeugung), nicht netzisoliert",
+   "measures": "Neuerzeugung mit Netz bytegenau (zwei Läufe); Aufbau ohne Netz nicht ausgeführt",
+   "owner": "Session (Messung)"
   },
   {
    "dod": 11,
@@ -225,7 +287,13 @@
    ],
    "runs": [],
    "gap": "Signatur, Hash beim Kopieren, atomares Umschalten, Rückfall und Prüfung des Speichers sind getestet, aber nur mit Testschlüsseln und kleinen Dateien. Keine echte Signierung mit dem Schlüssel des Owners, keine Wiederherstellung nach unterbrochenem Update eines echten Pakets, Lizenztexte fehlen im Paket (LI-02).",
-   "next": "Probelauf mit einem echten Paket und Testschlüssel des Owners; Schlüssel bleiben beim Owner"
+   "next": "Probelauf mit einem echten Paket und Testschlüssel des Owners; Schlüssel bleiben beim Owner",
+   "evidence_class": "SIMULATED",
+   "checked_commit": "6f5abbc",
+   "model_artifact": "Testpaket mit Testschlüssel",
+   "platform": "Linux/macOS, Testschlüssel isoliert",
+   "measures": "Signatur, Hash, expires, sequence, Rückfallangriff, Abbruch mitten im Kopieren, Rückweg getestet (tests/test_update_adversarial.py, tests/test_model_update.py); nur Testschlüssel, kleine Dateien",
+   "owner": "Eigentümer (Signaturschlüssel), Session (Verfahren)"
   },
   {
    "dod": 12,
@@ -243,13 +311,20 @@
     }
    ],
    "runs": [],
-   "gap": "Herkunft, Revisionen, Prüfsummen, Manifest je Paket vorhanden. Es fehlen: Lizenztexte und NOTICE im Auslieferungspaket, Zusammenfassung der Trainingsdaten der Modellanbieter, Lizenz je Textquelle der Wichtungsmatrix."
+   "gap": "Herkunft, Revisionen, Prüfsummen, Manifest je Paket vorhanden. Es fehlen: Lizenztexte und NOTICE im Auslieferungspaket, Zusammenfassung der Trainingsdaten der Modellanbieter, Lizenz je Textquelle der Wichtungsmatrix.",
+   "evidence_class": "NOT_EXERCISED",
+   "checked_commit": "6f5abbc",
+   "model_artifact": "Gemma E2B q40-ple-q3 (Prüfsumme eef9da96…, Lauf 48203573862); Gemma E4B q40-ple-q3 (Prüfsumme 46257f3d…, Lauf 48224502178)",
+   "platform": "Dokumente (Manifeste, Lizenzkette)",
+   "measures": "Herkunft, Revisionen, Prüfsummen und Lizenzkette als Dokumente (research/LICENSE_CHAIN_GEMMA.md); keine Rechtsprüfung, Innenaufbau der Pakete nicht gelesen",
+   "owner": "Eigentümer, Recht (Prüfung); Session (Innenaufbau der Pakete)",
+   "next": "Innenaufbau der Pakete lesen, NOTICE ins Paket"
   },
   {
    "dod": 13,
    "group": "Produkt und DACH",
    "requirement": "Windows- und Linux-Freigabe",
-   "status": "OPEN",
+   "status": "PARTIAL",
    "evidence": [
     {
      "file": "vyvy_core/os_guard.py",
@@ -260,9 +335,22 @@
      "contains": "Windows runner"
     }
    ],
-   "runs": [],
-   "gap": "Linux: Schutz am Kernel bestanden, Modellbetrieb gemessen. Windows: Hardwareerkennung, Job-Objekt-Schutz und jeder Echtlauf fehlen. Für Windows genügt ein Limit für zugesagten Speicher (Committed Memory) im Job-Objekt nicht, um die tatsächlich belegte Spitze zu messen: der Echtlauf muss Arbeitsmenge (Working Set) und Spitze des Jobs auslesen. bench-windows.yml belegt, dass der freie Windows-Läufer nutzbar ist (anderer Pfad, Python-Binding).",
-   "next": "Windows-Implementierung und Echtlauf auf windows-latest"
+   "runs": [
+    49095408580,
+    49086852940,
+    49086849592,
+    49080366722,
+    48283013204,
+    48280020274
+   ],
+   "gap": "Windows: Hardwareerkennung, Job-Objekt-Schutz mit Messung von Arbeitsmenge und Spitze und der Echtlauf mit dem eingefrorenen Modell sind noch nicht ausgewertet (Plattformlauf nach der Korrektur läuft). Linux x86, Linux ARM, macOS Intel und Apple Silicon: Echtlauf des Produktstartwegs und erster Chat in der Cloud bestanden; Messgrößen und Schutz unterscheiden sich je System; keine echte Maschine, keine Installation durch eine Person ohne Fachwissen, kein signierter Installer.",
+   "next": "Windows-Implementierung und Echtlauf auf windows-latest",
+   "evidence_class": "CLOUD_VERIFIED",
+   "checked_commit": "3fec82d20",
+   "model_artifact": "Gemma E2B q40-ple-q3 (Prüfsumme eef9da96…, Lauf 48203573862); Gemma E4B q40-ple-q3 (Prüfsumme 46257f3d…, Lauf 48224502178)",
+   "platform": "Linux x86-64, Linux ARM64, macOS Intel und Apple Silicon, Windows",
+   "measures": "Linux x86 (Produktstartweg, Läufe 48280020274, 48283013204, 49086849592, 49086852940), Linux ARM, macOS Intel und Apple Silicon (Lauf 49095408580): der echte eingefrorene Server startet, beantwortet den ersten Chat über den Verbrauchereinstieg, wird beendet und startet neu (Edge 5,6 s bis zur ersten Antwort auf ARM und Intel, 44,7 s auf der virtualisierten Apple-Silicon-CPU; Professional 12,7 s ARM, 23,0 s Intel); Lebenszyklus (Ersatzmodell) auf fünf Systemen 15 von 15 Schritten (Lauf 49080366722). Windows: Lauf noch nicht ausgewertet (erster Versuch am CRLF im Arbeitsablauf gescheitert, behoben)",
+   "owner": "Session (Messung)"
   },
   {
    "dod": 14,
@@ -281,7 +369,13 @@
    ],
    "runs": [],
    "gap": "DACH-Suite 10/10 (Entwicklungsdaten), aber Deutschland-lastig; Österreich und Schweiz (Zahlenformate, Steuerkennungen, Rechnungen, Terminologie) und Rechts- und Steuerfragen aus geprüften Quellen fehlen.",
-   "next": "Suiten ausbauen, Wissensbasis mit Quelle und Stand"
+   "next": "Suiten ausbauen, Wissensbasis mit Quelle und Stand",
+   "evidence_class": "SIMULATED",
+   "checked_commit": "962c28702",
+   "model_artifact": "Gemma E2B q40-ple-q3 (Prüfsumme eef9da96…, Lauf 48203573862); Gemma E4B q40-ple-q3 (Prüfsumme 46257f3d…, Lauf 48224502178)",
+   "platform": "GitHub-Runner x86-64, Entwicklungsdaten (cases_dach)",
+   "measures": "DACH-Suite 10/10 (Entwicklungsdaten, Deutschland-lastig); Österreich und Schweiz und Rechtsfragen aus geprüften Quellen fehlen",
+   "owner": "Session (Messung), Qualitätsauditor (Abnahme)"
   },
   {
    "dod": 15,
@@ -296,7 +390,14 @@
    ],
    "runs": [],
    "gap": "Register mit 23 Anforderungen und Nachweisen; Rechtsprüfung 0 von 23 bestätigt. Cyber Resilience Act zusätzlich aufgenommen (CR-01).",
-   "blocked_by": "Owner oder qualifiziertes Fachpersonal"
+   "blocked_by": "Owner oder qualifiziertes Fachpersonal",
+   "evidence_class": "NOT_EXERCISED",
+   "checked_commit": "6f5abbc",
+   "model_artifact": "—",
+   "platform": "Dokumente (core/compliance_register.json)",
+   "measures": "Register mit 23 Anforderungen; Rechtsprüfung 0 von 23 bestätigt",
+   "owner": "Eigentümer, qualifiziertes Fachpersonal",
+   "next": "rechtliche Bewertung durch den Eigentümer oder Fachpersonal"
   },
   {
    "dod": 16,
@@ -311,7 +412,14 @@
    ],
    "runs": [],
    "gap": "Es gibt keine Abnahme; STABLE ist in beiden Klassen leer. Kein Betriebsprofil ist freigegeben.",
-   "blocked_by": "separater Qualitätsauditor mit geschützten Abnahmedaten"
+   "blocked_by": "separater Qualitätsauditor mit geschützten Abnahmedaten",
+   "evidence_class": "NOT_EXERCISED",
+   "checked_commit": "6f5abbc",
+   "model_artifact": "—",
+   "platform": "keine Abnahme",
+   "measures": "Keine Abnahme; STABLE ist in beiden Klassen leer; kein Betriebsprofil freigegeben",
+   "owner": "Qualitätsauditor (Abnahme)",
+   "next": "Abnahmemengen und Läufe an den Qualitätsauditor übergeben"
   },
   {
    "dod": 17,
@@ -324,9 +432,18 @@
      "contains": "Partner"
     }
    ],
-   "runs": [],
+   "runs": [
+    49095408580,
+    49080366722
+   ],
    "gap": "Oberfläche, Hinweise und Bedienung gehören zur Partneranwendung; ein Ende-zu-Ende-Lauf mit Nutzern oder Bedienaufgaben liegt nicht vor.",
-   "next": "Bedienprüfung gemeinsam mit der Partneranwendung"
+   "next": "Bedienprüfung gemeinsam mit der Partneranwendung",
+   "evidence_class": "SIMULATED",
+   "checked_commit": "3fec82d20",
+   "model_artifact": "Gemma E2B q40-ple-q3 (Prüfsumme eef9da96…, Lauf 48203573862); Gemma E4B q40-ple-q3 (Prüfsumme 46257f3d…, Lauf 48224502178)",
+   "platform": "Befehlszeile des Verbrauchereinstiegs (gehostete Runner), ohne Testpersonen",
+   "measures": "Erster Chat über vyvy_core/product.py mit dem echten Modell auf fünf Systemen (Lauf 49095408580), Lebenszyklus 15 von 15 Schritten auf fünf Systemen (Lauf 49080366722, Ersatzmodell); keine Oberfläche, keine Testpersonen",
+   "owner": "Partneranwendung (Oberfläche), Session (Antwortvertrag)"
   }
  ],
  "rc_scope_open": [
