@@ -299,6 +299,7 @@ def main(argv: list[str] | None = None) -> int:
     # budget: the memory-mapped model pages that were read before the process joined the group (the hash check of the file) are charged to another group
     total = res.get("peak_pss_mb") or res.get("peak_rss_mb") or 0
     rep["ai_total_mb"], rep["budget_mb"] = total, budget
+    rep["memory_breakdown_mb"] = _memory_breakdown(rt.sup._handle.pid)  # reported apart, never swapped for a more favourable figure: PSS stays the figure of the gate
     step("3. gesamter KI-Speicher unter der Last der Clean-Suite (Server plus Engine-Prozess gleichzeitig gemessen, PSS) unter dem Klassenbudget", 0 < total <= budget,
          {"gesamt_pss_mb": res.get("peak_pss_mb"), "gesamt_rss_mb": res.get("peak_rss_mb"), "budget_mb": budget, "gruppenspitze_mb_nicht_massgeblich": rep.get("group_memory_peak_mb"), "swap_mb": res.get("peak_swap_mb"),
           "von_der_platte_gelesen_mb": res.get("disk_read_mb"), "grosse_seitenfehler": res.get("major_faults")})
@@ -306,6 +307,33 @@ def main(argv: list[str] | None = None) -> int:
     rt.stop("Ende des Tests")
     rep["supervisor_events"] = [{"kind": e.kind, "to": e.to_state, "reason": e.reason} for e in rt.sup.events]
     return finish()
+
+
+def _memory_breakdown(pid: int) -> dict:
+    """The memory of the server process in its parts (kB of /proc/<pid>/smaps_rollup as MB) and the state of the whole system at the same moment: private and shared pages, anonymous and file pages,
+    what the system still has available and how much swap is in use."""
+    out: dict = {}
+    try:
+        roll = {}
+        for ln in Path(f"/proc/{pid}/smaps_rollup").read_text().splitlines():
+            parts = ln.split()
+            if len(parts) >= 2 and parts[1].isdigit():
+                roll[parts[0].rstrip(":")] = int(parts[1])
+        for k in ("Rss", "Pss", "Pss_Anon", "Pss_File", "Pss_Shmem", "Private_Clean", "Private_Dirty", "Shared_Clean", "Shared_Dirty", "Anonymous", "Swap"):
+            if k in roll:
+                out[k.lower() + "_mb"] = roll[k] // 1024
+    except OSError as e:
+        out["smaps_rollup"] = str(e)
+    try:
+        mi = {}
+        for ln in Path("/proc/meminfo").read_text().splitlines():
+            parts = ln.split()
+            if len(parts) >= 2 and parts[1].isdigit():
+                mi[parts[0].rstrip(":")] = int(parts[1])
+        out["system"] = {"mem_total_mb": mi["MemTotal"] // 1024, "mem_available_mb": mi["MemAvailable"] // 1024, "cached_mb": mi["Cached"] // 1024, "swap_used_mb": (mi["SwapTotal"] - mi["SwapFree"]) // 1024}
+    except (OSError, KeyError) as e:
+        out["meminfo"] = str(e)
+    return out
 
 
 def first_chat_via_product_entry(a, rt, rep, step) -> None:
