@@ -253,6 +253,33 @@ def _odf(z: zipfile.ZipFile, name: str, ex: Extraction) -> None:
                 ex.units.append(Unit(f"{name}, Absatz {n}", t))
 
 
+_EMBEDDED_XML_LIMIT = 2_000_000
+
+
+def _embedded_einvoice(reader, name: str, ex: "Extraction") -> None:
+    """A PDF that carries the XML of its own invoice (ZUGFeRD, Factur-X, XRechnung as PDF/A-3): the embedded file is read as an e-invoice and its figures become one more unit of the document, so the amounts
+    of the structured part and of the visible part stand side by side. A file that is no e-invoice, is too large or has a DOCTYPE is not read; nothing is guessed."""
+    try:
+        files = dict(reader.attachments)
+    except Exception:  # a damaged name tree is no reason to lose the text of the pages
+        return
+    for fname, blobs in files.items():
+        if not str(fname).lower().endswith(".xml"):
+            continue
+        for blob in blobs[:1]:
+            if not isinstance(blob, (bytes, bytearray)) or len(blob) > _EMBEDDED_XML_LIMIT or einvoice.DANGEROUS_XML.search(bytes(blob[:200_000])):
+                continue
+            try:
+                inv = einvoice.parse(bytes(blob))
+            except einvoice.EInvoiceError:
+                continue
+            ex.structured = {**(ex.structured or {}), "einvoice": {"syntax": inv.syntax, "number": inv.number, "issue_date": inv.issue_date, "currency": inv.currency, "seller": inv.seller, "buyer": inv.buyer,
+                                                                     "net": str(inv.net), "tax": str(inv.tax), "gross": str(inv.gross), "payable": str(inv.payable), "problems": inv.problems}}
+            ex.units.append(Unit(f"{name}, eingebettete Rechnungsdaten {fname}", f"Rechnung {inv.number} vom {inv.issue_date}: netto {inv.net}, Steuer {inv.tax}, brutto {inv.gross} {inv.currency}"))
+            ex.warnings += inv.problems
+            return
+
+
 def extract(data: bytes, name: str = "") -> Extraction:
     if len(data) > MAX_BYTES:
         return Extraction("unknown", "too_large", name, reason=f"{len(data)} bytes exceed the limit of {MAX_BYTES}")
@@ -300,6 +327,7 @@ def extract(data: bytes, name: str = "") -> Extraction:
             if empty:
                 ex.warnings.append(f"{empty} Seite(n) ohne Text (vermutlich gescannt): Texterkennung (OCR) nötig, nicht ausgeführt.")
                 ex.status = "partial"
+            _embedded_einvoice(reader, name, ex)
             return ex
         if kind == "wav":
             from .audio_guard import check_wav, sounds_like_something

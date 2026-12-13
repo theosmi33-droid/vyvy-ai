@@ -55,6 +55,19 @@ def _money(v: float) -> str:
     return f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") + " €"
 
 
+_EMBEDDED = re.compile(r"(?m)^Rechnung \S+ vom \S+: netto [\d.]+, Steuer [\d.]+, brutto ([\d.]+) \w+$")
+
+
+def _conflict(pages: list[str]) -> bool:
+    """A PDF with embedded invoice data (ZUGFeRD, Factur-X): the visible gross amount and the embedded one must be the same. Two different totals in one document are not stated as an answer."""
+    text = "\n".join(pages)
+    emb = _EMBEDDED.findall(text)
+    if not emb:
+        return False
+    visible = read_invoice(_EMBEDDED.sub("", text))
+    return visible.gross is not None and any(abs(visible.gross - float(g)) > 0.015 for g in emb)
+
+
 def is_invoice(text: str) -> bool:
     """A title or label that says invoice, also with a typing or reading error in the first lines ("RECNHUNG Nr.")."""
     if re.search(r"(?im)^[ \t]*(?:rechnung|gutschrift)\b|rechnungs-?(?:nr|nummer)|\binvoice\b", text):
@@ -71,6 +84,8 @@ def answer(pages: list[str], query: str) -> InvoiceAnswer | None:
         return None
     r = read_invoice(text)
     if not r.amounts_ok or r.gross is None or r.net is None or r.vat is None:
+        return None
+    if _conflict(pages):
         return None
     who = f"der Rechnung {r.number}" if r.number else "dieser Rechnung"
     if kind == "gross":

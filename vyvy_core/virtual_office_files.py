@@ -58,7 +58,7 @@ def _pdf_str(s: str) -> bytes:
     return b.replace(b"\\", b"\\\\").replace(b"(", b"\\(").replace(b")", b"\\)")
 
 
-def pdf(pages: list[list[str]], title: str = "Dokument") -> bytes:
+def pdf(pages: list[list[str]], title: str = "Dokument", attachment: tuple[str, bytes] | None = None) -> bytes:
     """A PDF 1.4 with Helvetica (standard font, WinAnsiEncoding): one list of lines per page. Text is extractable (the text layer is the content)."""
     objs: list[bytes] = []
     kids = []
@@ -72,7 +72,14 @@ def pdf(pages: list[list[str]], title: str = "Dokument") -> bytes:
     objs.append(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>")
     info_id = font_id + 1
     objs.append(b"<< /Title (" + _pdf_str(title) + b") /Producer (VYVY Virtual Office) >>")
-    head = [b"<< /Type /Catalog /Pages 2 0 R >>", ("<< /Type /Pages /Kids [" + " ".join(kids) + f"] /Count {len(pages)} >>").encode()]
+    root = b"<< /Type /Catalog /Pages 2 0 R >>"
+    if attachment is not None:  # an embedded file as in a ZUGFeRD / Factur-X invoice: the XML stream, its file specification, the name tree and the associated-files entry of the catalog
+        stream_id, spec_id = info_id + 1, info_id + 2
+        fname, blob = attachment
+        objs.append(b"<< /Type /EmbeddedFile /Subtype /text#2Fxml /Length " + str(len(blob)).encode() + b" >>\nstream\n" + blob + b"\nendstream")
+        objs.append(f"<< /Type /Filespec /F ({fname}) /UF ({fname}) /AFRelationship /Data /EF << /F {stream_id} 0 R /UF {stream_id} 0 R >> >>".encode())
+        root = f"<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Names [({fname}) {spec_id} 0 R] >> >> /AF [{spec_id} 0 R] >>".encode()
+    head = [root, ("<< /Type /Pages /Kids [" + " ".join(kids) + f"] /Count {len(pages)} >>").encode()]
     allobjs = head + objs
     out = io.BytesIO()
     out.write(b"%PDF-1.4\n")
@@ -200,6 +207,26 @@ def ubl_invoice(inv: dict, co: dict, cust: dict) -> bytes:
            f'<cac:PaymentMeans><cbc:PaymentMeansCode>58</cbc:PaymentMeansCode><cac:PayeeFinancialAccount><cbc:ID>{co["iban"]}</cbc:ID></cac:PayeeFinancialAccount></cac:PaymentMeans><cac:PaymentTerms><cbc:Note>Zahlbar bis {de_date(inv["due"])}</cbc:Note></cac:PaymentTerms>'
            f'<cac:TaxTotal><cbc:TaxAmount currencyID="EUR">{a(inv["vat"])}</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxableAmount currencyID="EUR">{a(inv["net"])}</cbc:TaxableAmount><cbc:TaxAmount currencyID="EUR">{a(inv["vat"])}</cbc:TaxAmount><cac:TaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>{inv["vat_rate"]}</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal>'
            f'<cac:LegalMonetaryTotal><cbc:LineExtensionAmount currencyID="EUR">{a(inv["net"])}</cbc:LineExtensionAmount><cbc:TaxExclusiveAmount currencyID="EUR">{a(inv["net"])}</cbc:TaxExclusiveAmount><cbc:TaxInclusiveAmount currencyID="EUR">{a(inv["gross"])}</cbc:TaxInclusiveAmount><cbc:PayableAmount currencyID="EUR">{a(inv["gross"])}</cbc:PayableAmount></cac:LegalMonetaryTotal>{lines}</Invoice>')
+    return xml.encode("utf-8")
+
+
+def cii_invoice(inv: dict, co: dict, cust: dict) -> bytes:
+    """The XML part of a ZUGFeRD / Factur-X invoice (UN/CEFACT Cross Industry Invoice, profile BASIC WL: header data and totals, no lines). Amounts from integer cents. Whether a validator accepts it is
+    not claimed here; the arithmetic is checked in tools/virtual_office.py."""
+    def a(c: int) -> str:
+        return f"{c // 100}.{c % 100:02d}"
+
+    day = inv["date"].replace("-", "")
+    due = inv["due"].replace("-", "")
+    xml = ('<?xml version="1.0" encoding="UTF-8"?><rsm:CrossIndustryInvoice xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" '
+           'xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100"><rsm:ExchangedDocumentContext><ram:GuidelineSpecifiedDocumentContextParameter><ram:ID>urn:factur-x.eu:1p0:basicwl</ram:ID></ram:GuidelineSpecifiedDocumentContextParameter></rsm:ExchangedDocumentContext>'
+           f'<rsm:ExchangedDocument><ram:ID>{inv["number"]}</ram:ID><ram:TypeCode>380</ram:TypeCode><ram:IssueDateTime><udt:DateTimeString format="102">{day}</udt:DateTimeString></ram:IssueDateTime></rsm:ExchangedDocument>'
+           f'<rsm:SupplyChainTradeTransaction><ram:ApplicableHeaderTradeAgreement><ram:SellerTradeParty><ram:Name>{escape(co["name"])}</ram:Name><ram:SpecifiedTaxRegistration><ram:ID schemeID="VA">{co["vat_id"]}</ram:ID></ram:SpecifiedTaxRegistration></ram:SellerTradeParty>'
+           f'<ram:BuyerTradeParty><ram:Name>{escape(cust["name"])}</ram:Name></ram:BuyerTradeParty></ram:ApplicableHeaderTradeAgreement><ram:ApplicableHeaderTradeDelivery/>'
+           f'<ram:ApplicableHeaderTradeSettlement><ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode><ram:SpecifiedTradeSettlementPaymentMeans><ram:TypeCode>58</ram:TypeCode><ram:PayeePartyCreditorFinancialAccount><ram:IBANID>{co["iban"]}</ram:IBANID></ram:PayeePartyCreditorFinancialAccount></ram:SpecifiedTradeSettlementPaymentMeans>'
+           f'<ram:SpecifiedTradePaymentTerms><ram:DueDateDateTime><udt:DateTimeString format="102">{due}</udt:DateTimeString></ram:DueDateDateTime></ram:SpecifiedTradePaymentTerms>'
+           f'<ram:SpecifiedTradeSettlementHeaderMonetarySummation><ram:LineTotalAmount>{a(inv["net"])}</ram:LineTotalAmount><ram:TaxBasisTotalAmount>{a(inv["net"])}</ram:TaxBasisTotalAmount><ram:TaxTotalAmount currencyID="EUR">{a(inv["vat"])}</ram:TaxTotalAmount>'
+           f'<ram:GrandTotalAmount>{a(inv["gross"])}</ram:GrandTotalAmount><ram:DuePayableAmount>{a(inv["gross"])}</ram:DuePayableAmount></ram:SpecifiedTradeSettlementHeaderMonetarySummation></ram:ApplicableHeaderTradeSettlement></rsm:SupplyChainTradeTransaction></rsm:CrossIndustryInvoice>')
     return xml.encode("utf-8")
 
 
@@ -339,6 +366,12 @@ def materialize(world: dict) -> dict[str, bytes]:
         add(f"mail/{m['user']}/{m['id']}.eml", eml(m, att), "mail_eml", mail=m["id"], user=m["user"], defects=["injektion"] if m.get("kind") == "injektion" else [])
     for e in world["employees"]:
         add(f"kalender/{e['login']}.ics", ics([x for x in world["events"] if x["user"] == e["login"]], e["email"]), "kalender_ics", user=e["login"], defects=[])
+    for inv in world["invoices"]:  # ZUGFeRD / Factur-X: the visible invoice with the XML embedded (at the END of the list: the ids of all other documents stay what they were)
+        zr = random.Random(f"vo-zugferd-{cfg['seed']}-{inv['id']}")
+        if zr.random() < 0.15:
+            c = cust[inv["customer"]]
+            add(f"rechnungen/{inv['number']}_zugferd.pdf", pdf(wrap(invoice_lines(inv, co, c, zr.randint(0, 1), set())), title=f"Rechnung {inv['number']}", attachment=("factur-x.xml", cii_invoice(inv, co, c))), "zugferd_pdf",
+                invoice=inv["id"], customer=inv["customer"], defects=[])
     files["wahrheit/world.db"] = sqlite_export(world)
     files["wahrheit/dokumente.json"] = json.dumps(docs, ensure_ascii=False, indent=1).encode()
     world["documents"] = docs

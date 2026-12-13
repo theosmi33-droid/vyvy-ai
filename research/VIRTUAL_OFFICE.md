@@ -67,3 +67,9 @@ Modell nannte ein Stichwort, das im Dokument nicht steht („insgesamt“), und 
 
 Gemessen offline gegen die Wahrheit (Entwicklungswelten 5 bis 10, 231 Rechnungs-PDFs, je drei Felder): 693 von 693 Antworten richtig (der Rechnungsleser vorher: bei der Zeilenform und bei Beschriftungsfehlern kein Gesamtbetrag gefunden, in Welt 5 bei 20 von 49 Rechnungen; die Antwortbahn selbst ist neu und hat keinen Vorwert). Das sind
 Entwicklungswelten desselben Verfassers; die Mischung der Layouts (zwei Vorlagen) ist die des Generators. Eine Messung mit dem Modell auf frischen Welten steht aus; Abnahmewelten des Auditors gibt es nicht.
+
+**ZUGFeRD / Factur-X (13.12.2026):** der Generator schreibt zu rund 15 % der Rechnungen zusätzlich ein PDF mit eingebettetem XML (`rechnungen/<Nummer>_zugferd.pdf`, Dokumentart `zugferd_pdf`; die XML-Datei `factur-x.xml` im Profil BASIC WL,
+Beträge aus ganzen Cent; eigene Zufallsquelle und hinten angehängt, damit die Kennungen aller übrigen Dokumente unverändert bleiben). Unabhängige Prüfung in `tools/virtual_office.py validate`: pypdf liest die Anhänge, ElementTree
+die Summen, Dezimalrechnung gegen die Wahrheit der Welt. Das Produkt liest den Anhang in `inputs.extract` (nur Dateien mit XML-Endung, höchstens 2 MB, nie mit DOCTYPE) als weitere Einheit des Dokuments; weichen sichtbarer und
+eingebetteter Gesamtbetrag voneinander ab, nennt `invoice_answer` keinen Betrag. Gemessen offline (Entwicklungswelten 5 bis 10, PDF, XRechnung und ZUGFeRD zusammen, je drei Felder): 981 von 981 richtig. Nicht gebaut: PDF/A-3-Metadaten
+(XMP), andere Profile als BASIC WL, ein KoSIT- oder Mustang-Lauf für das CII-XML.

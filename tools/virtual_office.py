@@ -67,6 +67,26 @@ def check_ubl(data: bytes) -> list[str]:
     return bad
 
 
+def check_cii(data: bytes, inv: dict) -> list[str]:
+    """The embedded XML of a ZUGFeRD invoice: read with ElementTree on the raw bytes, the totals recomputed in decimals and compared with the truth of the world (integer cents)."""
+    bad: list[str] = []
+    root = ET.fromstring(data)
+    ns = {"rsm": "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100", "ram": "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"}
+    ms = "rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementHeaderMonetarySummation"
+    g = lambda tag: _dec(root.find(f"{ms}/ram:{tag}", ns).text)  # noqa: E731
+    net, tax, gross = g("TaxBasisTotalAmount"), g("TaxTotalAmount"), g("GrandTotalAmount")
+    if net + tax != gross or g("DuePayableAmount") != gross:
+        bad.append("Bruttosumme")
+    if (int(net * 100), int(tax * 100), int(gross * 100)) != (inv["net"], inv["vat"], inv["gross"]):
+        bad.append("Beträge weichen von der Wahrheit der Welt ab")
+    if root.find("rsm:ExchangedDocument/ram:ID", ns).text != inv["number"]:
+        bad.append("Rechnungsnummer")
+    iban = root.find("rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedTradeSettlementPaymentMeans/ram:PayeePartyCreditorFinancialAccount/ram:IBANID", ns).text
+    if int("".join(str(int(c, 36)) for c in iban[4:] + iban[:4])) % 97 != 1:
+        bad.append("IBAN-Prüfziffer")
+    return bad
+
+
 def validate_world(seed: int, **kw) -> list[str]:
     from pypdf import PdfReader
 
@@ -87,6 +107,12 @@ def validate_world(seed: int, **kw) -> list[str]:
                 text = "\n".join(p.extract_text() or "" for p in rd.pages)
                 if not text.strip():
                     bad.append(f"{path}: kein Text extrahierbar")
+                if d["kind"] == "zugferd_pdf":
+                    att = {k: v for k, v in rd.attachments.items()}
+                    if list(att) != ["factur-x.xml"]:
+                        bad.append(f"{path}: eingebettete Datei fehlt oder heißt anders ({list(att)})")
+                    else:
+                        bad += [f"{path}: {x}" for x in check_cii(att["factur-x.xml"][0], invs[d["invoice"]])]
                 if d["kind"] == "rechnung_pdf" and not {"tippfehler", "scan_simuliert"} & set(d["defects"]):
                     inv = invs[d["invoice"]]
                     if inv["number"] not in text or V.money(inv["gross"]) not in text:

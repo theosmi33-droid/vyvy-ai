@@ -312,13 +312,13 @@ def generate(n_per_kind: int = 2, seed: int = 1, config: dict | None = None) -> 
             return (cal_ok and ovd_ok), f"wrong: nur ein Teil beantwortet (Kalender {cal_ok}, Aufgaben {ovd_ok})"
         add("two_questions", i, r, _phrase(r, ["Was steht {d} an, und welche Aufgaben sind überfällig?", "Zeig mir meine Termine {d} und außerdem, was überfällig ist."], d=_weekday_phrase(day, today)), {"tool": "calendar_day", "date": day.isoformat(), "rest": "welche Aufgaben sind überfällig"}, chk_two, {}, "complete", protect=(V.de_date(day),))
         # 17 an invoice that exists as PDF and as XRechnung: the same invoice twice, the amount is in both, nobody has to be asked which file is meant
-        xmls = [d for d in docs if d["kind"] == "xrechnung_xml"]
+        xmls = [d for d in docs if d["kind"] in ("xrechnung_xml", "zugferd_pdf")]
         if xmls:
             r = rng("xml")
             x0 = xmls[(i * 3 + seed) % len(xmls)]
             xinv = a["invoices"][[x["id"] for x in a["invoices"]].index(x0["invoice"])]
-            both = [d for d in docs if d.get("invoice") == xinv["id"] and d["kind"] in ("rechnung_pdf", "xrechnung_xml")]
-            xids = window({d["id"]: d["path"].split("/")[-1].rsplit(".", 1)[0] for d in docs if d["kind"] in ("rechnung_pdf", "xrechnung_xml")}, [d["id"] for d in both], 8, r)
+            both = [d for d in docs if d.get("invoice") == xinv["id"] and d["kind"] in ("rechnung_pdf", "xrechnung_xml", "zugferd_pdf")]
+            xids = window({d["id"]: d["path"].split("/")[-1].rsplit(".", 1)[0] for d in docs if d["kind"] in ("rechnung_pdf", "xrechnung_xml", "zugferd_pdf")}, [d["id"] for d in both], 8, r)
             add("invoice_total_xml", i, r, _phrase(r, ["Was ist der Gesamtbetrag der Rechnung {n}?", "Wie viel müssen wir laut Rechnung {n} zahlen?", "Nettobetrag und Umsatzsteuer der Rechnung {n}?"], n=xinv["number"]),
                 {"tool": "pdf_find", "doc_id": x0["id"], "query": "Gesamtbetrag"},
                 lambda ans, g=xinv["gross"], n=xinv["net"]: ((ans.status == "answered" and (_has(ans.text, T.de_money(g)) or _has(ans.text, T.de_money(n)))),

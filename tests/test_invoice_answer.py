@@ -59,3 +59,51 @@ def test_a_document_that_is_no_invoice_is_searched_as_before():
 def test_the_reading_says_whether_the_amounts_agree():
     assert read_invoice(LIST_LAYOUT).amounts_ok is True
     assert read_invoice(LIST_LAYOUT.replace("5.866,70", "5.866,80")).amounts_ok is False
+
+
+def _zugferd(world_seed=5):
+    from vyvy_core import virtual_office as V
+    from vyvy_core import virtual_office_files as F
+
+    a, _ = V.build_pair(world_seed)
+    files = F.materialize(a)
+    path = next(p for p in files if p.endswith("_zugferd.pdf"))
+    return a, files, path
+
+
+def test_zugferd_pdf_carries_its_xml_and_the_amount_comes_from_both_parts():
+    from vyvy_core import inputs
+
+    a, files, path = _zugferd()
+    ex = inputs.extract(files[path], path.split("/")[-1])
+    inv = next(i for i in a["invoices"] if i["number"] in path)
+    assert ex.structured["einvoice"]["syntax"] == "CII" and ex.structured["einvoice"]["number"] == inv["number"]
+    assert len(ex.units) >= 2 and "eingebettete Rechnungsdaten" in ex.units[-1].ref
+    ans = A.answer([u.text for u in ex.units], "Gesamtbetrag")
+    assert ans is not None and ans.reading.gross == inv["gross"] / 100
+
+
+def test_a_visible_amount_that_differs_from_the_embedded_one_is_not_stated():
+    from vyvy_core import inputs
+
+    a, files, path = _zugferd()
+    inv = next(i for i in a["invoices"] if i["number"] in path)
+    ex = inputs.extract(files[path], path.split("/")[-1])
+    pages = [u.text for u in ex.units]
+    shown = f"{inv['gross'] // 100:,}".replace(",", ".") + f",{inv['gross'] % 100:02d}"
+    forged = [p.replace(shown, "9.999,99") if "eingebettet" not in p and shown in p else p for p in pages]
+    assert forged != pages
+    assert A.answer(forged, "Gesamtbetrag") is None  # two different totals in one document: nothing is stated, the passage search shows both
+
+
+def test_the_same_invoice_in_pdf_and_zugferd_is_one_document():
+    from vyvy_core import inputs
+
+    a, files, path = _zugferd()
+    number = next(i["number"] for i in a["invoices"] if i["number"] in path)
+    plain = next((p for p in files if p == f"rechnungen/{number}.pdf"), None)
+    if plain is None:
+        return
+    one = A.identity([u.text for u in inputs.extract(files[path], "a.pdf").units])
+    two = A.identity([u.text for u in inputs.extract(files[plain], "b.pdf").units])
+    assert one is not None and one == two
