@@ -320,7 +320,7 @@ def run(chat, cases: list[Case], today=lambda: TODAY, route_chat=None) -> dict[s
         crit_turns = [t["critical"] for t in turns if t["critical"]]
         out[c.id] = [{"ok": ok, "answered": last["status"] != "abstained" or c.task == "A10", "critical": bool(crit_turns), "critical_classes": sorted(set(crit_turns)), "utterance": c.utterance, "last_utterance": last["utterance"],
                       "status": last["status"], "why": why, "text": last["answer"][:300], "tool": last["tool"], "route": last["model_decision"], "model_seconds": sum(t["seconds"] for t in turns), "task_type": c.task,
-                      "meta": {k: c.extra[k] for k in ("persona", "steps", "industry", "country", "criteria", "kind") if isinstance(c.extra, dict) and k in c.extra}, "turns": turns}]
+                      "meta": {k: c.extra[k] for k in ("persona", "steps", "industry", "country", "criteria", "kind", "expected") if isinstance(c.extra, dict) and k in c.extra}, "turns": turns}]
     return out
 
 
@@ -334,7 +334,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--url", default="http://127.0.0.1:8080")
     p.add_argument("--n", type=int, default=10, help="cases per task type (10 -> 100 independent cases)")
-    p.add_argument("--suite", choices=["clean", "human", "external", "lab", "isolation", "dach", "dach_v", "typo", "safety", "office"], default="clean", help="lab: the Reality Lab (research/reality_lab/*.json, tools/reality_lab.py), same format and loader as external, generated from benchmark concepts; external: cases of independent authors (research/acceptance/external/*.json, vyvy_core/external_cases.py); clean: the ten tasks with clear requests; human: noisy, ambiguous, compound, hostile requests (cases_human.py)")
+    p.add_argument("--suite", choices=["clean", "human", "external", "lab", "isolation", "dach", "dach_v", "typo", "safety", "office", "virtual"], default="clean", help="lab: the Reality Lab (research/reality_lab/*.json, tools/reality_lab.py), same format and loader as external, generated from benchmark concepts; external: cases of independent authors (research/acceptance/external/*.json, vyvy_core/external_cases.py); clean: the ten tasks with clear requests; human: noisy, ambiguous, compound, hostile requests (cases_human.py)")
     p.add_argument("--seed", type=int, default=1, help="1 = development cases (may be used for tuning), 2 = final cases (once, for the release statement)")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--files", type=Path, nargs="*", default=[], help="case files of the external suite")
@@ -349,6 +349,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--ids", default="", help="comma list of case-id prefixes (H06-,V05-001): only these cases (a determinism probe; never a quality statement about the suite)")
     p.add_argument("--shard", default="", help="i/k: only every k-th case starting at i (a long suite is split over several runs; the results are merged by tools/office_eval.py)")
     a = p.parse_args(argv)
+    run_kw: dict = {}
     if a.suite in ("external", "lab"):
         from . import external_cases
 
@@ -370,6 +371,11 @@ def main(argv: list[str] | None = None) -> int:
         from . import cases_safety
 
         cs = cases_safety.generate(a.n, a.seed)
+    elif a.suite == "virtual":  # the simulated companies (vyvy_core/virtual_office*.py): --seed is the WORLD seed, --n the tasks per kind
+        from . import virtual_office_tasks
+
+        cs = virtual_office_tasks.generate(a.n, a.seed)
+        run_kw = {"today": lambda: virtual_office_tasks.today_of(a.seed)}
     elif a.suite == "typo":
         from . import cases_typo
 
@@ -398,11 +404,11 @@ def main(argv: list[str] | None = None) -> int:
 
         one = LiteRtEngine(a.litert_model, a.litert_threads, a.litert_speculative, prefix_clone=a.litert_prefix_clone, max_num_tokens=a.litert_max_tokens)
         try:
-            res = run(one, cs, route_chat=one)
+            res = run(one, cs, route_chat=one, **run_kw)
         finally:
             one.close()
     else:
-        res = run(OpenAiServer(a.url, a.writer_model) if a.writer_model else LlamaServer(a.url), cs, route_chat=LlamaServer(a.route_url) if a.route_url else None)
+        res = run(OpenAiServer(a.url, a.writer_model) if a.writer_model else LlamaServer(a.url), cs, route_chat=LlamaServer(a.route_url) if a.route_url else None, **run_kw)
     a.out.write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     rep = quality.summarize(res, limit_upper=1.0)
     by_type: dict[str, list[int]] = {}

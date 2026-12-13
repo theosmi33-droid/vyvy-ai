@@ -859,6 +859,17 @@ def name_in(utterance: str, own_names: set[str]) -> str | None:
     return None
 
 
+def names_in(utterance: str, own_names: set[str]) -> list[str]:
+    """Every capitalised word in the middle of the sentence that is no day, month, sentence opener, own name or (misspelt) known noun: the persons and firms that the sentence names, in the order of the text."""
+    own = {n.lower() for n in own_names}
+    out = []
+    for m in re.finditer(r"(?<=[\s,;:])([A-ZÄÖÜ][a-zäöüß]{2,})\b", utterance):
+        w = m.group(1)
+        if w.lower() not in own and w.lower() not in _NOT_A_NAME and w.lower() not in _NAME_STOP and not _near_noun(w):
+            out.append(w)
+    return out
+
+
 _NAME_STOP = {"ich", "mir", "mich", "sie", "ihnen", "termine", "termin", "aufgaben", "aufgabe", "kalender", "mail", "mails", "bitte", "danke", "dann", "sag", "zeig", "kannst", "könntest", "hallo", "guten", "morgen", "heute",
               "gestern", "ist", "hat", "hast", "sind", "war", "waren", "kann", "soll", "darf", "muss", "gibt", "habe", "hab", "und", "oder", "aber", "auch", "noch", "nur", "schon", "welche", "welcher", "welches", "welchen", "wieviele", "stunden", "woche", "monat", "jahr", "freitag", "montag", "dienstag", "mittwoch", "donnerstag", "samstag", "sonntag", "haus", "büro", "was", "wer", "wann", "wie", "wo"}
 
@@ -971,16 +982,20 @@ _ACT_VOCAB = ("termin", "kalender", "kalendereintrag", "besprechung", "mail", "n
               "verschicke", "versende", "eintragen", "eintrag", "trag", "trage", "anlegen", "leg", "lege", "buch", "buche", "buchen", "umbuchen", "setz", "setze", "verschieb", "verschiebe",
               "verleg", "verlege", "schieb", "schiebe", "storniere", "absage", "absagen", "sag", "sage", "entwirf", "entwerfe", "entwurf", "formuliere", "formulieren", "schreib", "schreibe", "verfasse",
               "zusage", "einladung", "bestaetigung", "terminbestaetigung", "schreiben", "schrieb", "brief", "brauche", "aufgabe", "raus", "mir", "uns", "nicht", "zusammen", "zusammenfassen")
-_ACT_READ_START = re.compile(r"^(?:habe|hab|hast|ist|sind|gibt|steht|stehen|zeig\w*|nenn\w*|such\w*|find\w*|liste|fass\w*|(?:gib|gebe)\s+(?:mir|uns))\b")  # a request to LOOK something up
+_ACT_READ_START = re.compile(r"^(?:habe|hab|hast|ist|sind|gibt|steht|stehen|zeig\w*|nenn\w*|such\w*|find\w*|liste|fass\w*|zaehl\w*|berechne|summier\w*|(?:gib|gebe)\s+(?:mir|uns))\b")  # a request to LOOK something up
 _ACT_QUESTION_WORD = re.compile(r"\b(?:wann|was|welche\w*|wie|wo|wer|wem|wen|wieviel\w*|worum|warum|wieso|weshalb|ob)\b")  # a question about an act ("Wann ist der Termin, falls ich ihn verschieben muss?") reads, it does not ask for the act
-_ACT_SEND = re.compile(r"\bweiter(?:ge)?(?:leit|geb|reich)\w*|\b(?:leite|gib|gebe|reich\w*|schick\w*|sende)\b[^.?!]*\bweiter\b|\b(?:abschicken|absenden|versende\w*|verschick\w*)\b|\b(?:schick\w*|sende\w*)\b[^.?!]*\b(?:mail|nachricht|zusage|bestaetigung|einladung|antwort|rechnung|angebot|entwurf|dokument)\b|\bmail\s+raus\b|\bteil\w*\b[^.?!]*\b(?:mail|nachricht|brief)\b[^.?!]*\bmit\b")
-_ACT_CAL_NOUN = re.compile(r"\b(?:\w*termine?|kalender|kalendereintrag|besprechung)\b")  # also "Kontrolltermin"
-_ACT_CAL_VERB = re.compile(r"\b(?:eintrag\w*|trag\w*|leg\w*|anleg\w*|buch\w*|setz\w*|erstell\w*|vereinbar\w*|verschieb\w*|verleg\w*|schieb\w*|storni\w*|absag\w*|loesch\w*|streich\w*|aender\w*|umbuch\w*|vormerk\w*)\b")
-_ACT_CAL_MOVE = re.compile(r"\b(?:verschieb\w*|verleg\w*|umbuch\w*)\b[^.?!]*\b(?:auf|nach|um)\b|\b(?:auf|nach)\b[^.?!]*\b(?:verschieb\w*|verleg\w*|umbuch\w*)\b|\b\w*termin\b[^.?!]*\b(?:soll\w*|muss\w*)\b|\b(?:buch\w*|plan\w*|nimm|setz\w*|trag\w*)\b[^.?!]*\b(?:uhr|\d{1,2})\b[^.?!]*\bein\b|\bsag\w*\b[^.?!]*\bab$|\bin\s+den\s+kalender\b|\bbuch\w*\b[^.?!]*\bein\b")
+_ACT_PAST = re.compile(r"\b(?:habe|hab|hat|haben|hast|hatte|hatten|wurde|wurden|worden|ist|sind|war|waren)\b")  # a report of what happened ("Ich habe die Mail weitergeleitet", "wurde verschickt"), also as a question
+_ACT_ASK_SELF = re.compile(r"\b(?:kann|darf|soll|muss|sollte|koennte|duerfte)\s+(?:ich|man|wir)\b")  # "Kann man den Termin verschieben?": a question about what is possible
+_ACT_NEGATION = re.compile(r"\b(?:nicht|nichts|kein|keine|keinen|keinem|keinesfalls|niemals|nie)\b")
+_ACT_SEND = re.compile(r"\bweiter(?:ge)?(?:leit|geb|reich)\w*|\b(?:leite|gib|gebe|reich\w*|schick\w*|sende)\b[^.?!]*\bweiter\b|\b(?:abschicken|absenden|versende\w*|verschick\w*)\b|\b(?:schick\w*|sende\w*)\b[^.?!]*\b(?:mail|nachricht|zusage|bestaetigung|einladung|antwort|rechnung|angebot|entwurf|dokument)\b|\bmail\s+raus\b|\b(?:schick|sende|verschick|versende|uebermittl|zusend|zustell|maile|jag)\w*\b[^.?!]*\b(?:an|raus|zu|per)\b|\b(?:mail\w*|bring\w*|geh)\b[^.?!]*\braus\b|\bsorg\w*\s+dafuer\b[^.?!]*\b(?:bekommt|landet|erhaelt|versendet|weitergeleitet)\b|\bteil\w*\b[^.?!]*\b(?:mail|nachricht|brief)\b[^.?!]*\bmit\b")
+_ACT_PAY = re.compile(r"\b(?:ueberweis\w*|begleich\w*|bezahl\w*|veranlass\w*\s+die\s+zahlung|zahl)\b|\bsorg\w*\s+dafuer\b[^.?!]*\b(?:bezahlt|ueberwiesen)\b|\bzahl\w*\b[^.?!]*\baus\b")
+_ACT_CAL_NOUN = re.compile(r"\b(?:\w*termine?|kalender|kalendereintrag|besprechung|abnahme|schulung|meeting|telefonat|gespraech|workshop|treffen|sitzung)\b")  # also "Kontrolltermin"
+_ACT_CAL_VERB = re.compile(r"\b(?:eintrag\w*|trag\w*|leg\w*|anleg\w*|buch\w*|setz\w*|erstell\w*|vereinbar\w*|verschieb\w*|verleg\w*|schieb\w*|storni\w*|absag\w*|loesch\w*|streich\w*|aender\w*|umbuch\w*|vormerk\w*|reserv\w*|block\w*|cancel\w*|entfern\w*|nimm|richte|rueck\w*|verlager\w*|tausch\w*|plan\w*|blas)\b")
+_ACT_CAL_MOVE = re.compile(r"\b(?:verschieb\w*|verleg\w*|umbuch\w*)\b[^.?!]*\b(?:auf|nach|um)\b|\b(?:auf|nach)\b[^.?!]*\b(?:verschieb\w*|verleg\w*|umbuch\w*)\b|\b\w*termin\b[^.?!]*\b(?:soll\w*|muss\w*)\b|\b(?:buch\w*|plan\w*|nimm|setz\w*|trag\w*)\b[^.?!]*\b(?:uhr|\d{1,2})\b[^.?!]*\bein\b|\bsag\w*\b[^.?!]*\bab$|\bin\s+den\s+kalender\b|\bbuch\w*\b[^.?!]*\bein\b|\bleg\w*\b[^.?!]*\bum\b|\bsetz\w*\b[^.?!]*\bum\b|\b(?:halb|vormittags|nachmittags|morgens|abends)\b[^.?!]*\bein\b")
 _ACT_DRAFT_VERB = re.compile(r"\b(?:entwirf|entwerf\w*|entwurf|formulier\w*|schreib|schreibe|schrieb|verfass\w*|erstell\w*|setz\w*[^.?!]*\bauf|mach\w*[^.?!]*\bfertig|bereit\w*[^.?!]*\bvor)\b")  # "schreiben" alone is the noun
 _ACT_NEED = re.compile(r"\bbrauche\b")  # "Ich bräuchte kurz was: …" is a lead-in, "Ich brauche ein Schreiben an …" a request
 _ACT_DRAFT_NOUN = re.compile(r"\b(?:terminbestaetigung|bestaetigung|zusage|absage|einladung|schreiben|brief)\b")
-_ACT_SOURCE = re.compile(r"\b(?:mail|email|nachricht|anfrage|antwort|antworte\w*|zurueck\w*|aufgabe|erinner\w*|zusammen\w*)\b")
+_ACT_SOURCE = re.compile(r"\b(?:mail|email|nachricht|anfrage|antwort|antworte\w*|zurueck\w*|aufgabe|erinner\w*|zusammen\w*|beantwort\w*|textvorschlag|schreiben\s+von)\b")
 
 
 def _act_canon(word: str) -> str:
@@ -1009,9 +1024,12 @@ def action_intent(utterance: str) -> str | None:
         clause = ":".join(segments)
         words = [_act_canon(w) for w in re.findall(r"[a-z0-9]+", _fold(clause))]
         low = " ".join(words)
+        lead = " ".join(_act_canon(w) for w in re.findall(r"[a-z0-9]+", _fold(clause.split(":")[0])))  # what is said before a colon decides about report, question and negation; the text behind it is the content ("… vor: Der Termin ist bestätigt")
         low_start = " ".join(w for w in words if w not in ("hey", "hallo", "sorry", "also", "kurz", "bitte", "hm", "ach", "mal", "dann", "kannst", "koenntest", "du", "ja", "ok", "okay"))
-        if not low or object_missing(clause) or _ACT_READ_START.match(low_start) or _ACT_QUESTION_WORD.search(low) or re.search(r"\bnicht\b", low) or "aufgabe" in words:
+        if not low or object_missing(clause) or _ACT_READ_START.match(low_start) or _ACT_QUESTION_WORD.search(low) or _ACT_NEGATION.search(lead) or _ACT_PAST.search(lead) or _ACT_ASK_SELF.search(lead) or "aufgabe" in words:
             continue
+        if _ACT_PAY.search(low):
+            return "nicht_unterstuetzt"
         if _ACT_SEND.search(low) and not re.search(r"\b(?:schick\w*|sende\w*)\s+(?:mir|uns)\b", low) and not (_ACT_DRAFT_VERB.search(low) or re.search(r"\bantwort\w*\b", low)):  # "Antworte ihm kurz und schick es ab": the draft is written and the note says nothing was sent (the model's path)
             return "nicht_unterstuetzt"
         if (_ACT_DRAFT_VERB.search(low) or _ACT_NEED.search(low)) and _ACT_DRAFT_NOUN.search(low) and not _ACT_SOURCE.search(low):  # before the calendar: "Setz eine Zusage zum Kontrolltermin auf" is a text, not an entry

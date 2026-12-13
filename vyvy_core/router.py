@@ -749,6 +749,9 @@ class Assistant:
             probe_note = {"tasks_find_by_code": sq}
         else:
             probe_note = {}
+        if route_override is None and tool == "calendar_find" and not str(route.get("query") or "").strip() and (nm := T.names_in(utterance, {who.user})):  # the search word stands in the sentence (a name) and the model left it out: the argument is taken from the text, never invented (S10-005 holdout)
+            route = {**route, "query": " ".join(nm[:2])}
+            probe_note = {**probe_note, "calendar_query_completed_by_name": route["query"]}
         if route_override is None and tool == "tasks_find" and (extra := T.extra_task_words(utterance, str(route.get("query") or ""))) and T.tasks_find(who, self.data, today, query=f"{route.get('query') or ''} {' '.join(extra)}").ok:  # the model's query lost a word the person said: a task with ALL the words is meant
             route = {**route, "query": f"{route.get('query') or ''} {' '.join(extra)}".strip()}
             probe_note = {**probe_note, "tasks_query_completed_by": extra}
