@@ -29,6 +29,7 @@
 | ibm-granite/granite-speech-5.0-2b-GGUF | apache-2.0 | permitted | granite | 1.84 | - | 0.77 | ja | ja |
 | ibm-granite/granite-4.0-350m-GGUF | apache-2.0 | permitted | granite | 0.35 | - | 0.18 | ja | ja |
 | ibm-granite/granite-4.0-h-tiny-base-GGUF | apache-2.0 | permitted | granitehybrid | 6.94 | - | 2.59 | ja | ja |
+| tencent/WeMM-Embedding-Omni-0.9B-GGUF | apache-2.0 | permitted | wemm_audio | 0.11 | - | 0.22 | ja | ja |
 | ibm-granite/granite-4.0-h-350m-GGUF | apache-2.0 | permitted | granitehybrid | 0.34 | - | 0.16 | ja | ja |
 | ibm-granite/granite-4.0-h-micro-base-GGUF | apache-2.0 | permitted | granitehybrid | 3.19 | - | 1.23 | ja | ja |
 | tencent/WeMM-Ecom-0.8B-GGUF | apache-2.0 | permitted | qwen35 | 0.75 | - | 0.53 | ja | ja |
@@ -45,6 +46,5 @@
 | utter-project/EuroMoE-2.6B-A0.6B-Instruct-Preview | apache-2.0 | permitted | - | 2.61 | 0.6 | 1.47 | ja | ja |
 | swiss-ai/Apertus-v1.1-0.5B-Instruct | apache-2.0 | permitted | - | 0.57 | - | 0.32 | ja | ja |
 | swiss-ai/Apertus-v1.1-1.5B | apache-2.0 | permitted | - | 1.51 | - | 0.85 | ja | ja |
-| HuggingFaceTB/qwen3-1.7b-gsm8k-sft | apache-2.0 | permitted | qwen3 | 1.72 | - | 1.83 | ja | ja |
 
 Ausgeschlossen wegen der Lizenz (nicht kommerziell, nur Forschung): facebook/MobileLLM-R2-2.5B-GGUF, BSC-LT/salamandraTA-7b-instruct, BSC-LT/salamandraTA-7B-instruct-GGUF, BSC-LT/matxa-tts-v2-ca-central-graphemes, BSC-LT/styletts2-catalan-multispeaker, BSC-LT/ConMamba-small-ca, BSC-LT/matxa-tts-v2-ca-multiaccent-graphemes, openGPT-X/Teuken-7B-instruct-v0.6, openGPT-X/Teuken-7B-base-v0.6, utter-project/mHuBERT-147, utter-project/TowerVision-9B, utter-project/TowerVision-2B, utter-project/TowerVideo-9B, utter-project/TowerVideo-2B, utter-project/TowerFull.
