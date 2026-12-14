@@ -1,0 +1,113 @@
+name: Tokenizer parity E-127 – the same German texts through llama.cpp and LiteRT-LM (token ids of both containers)
+
+# E-127, separation of effects. Does the same German text become the same token ids in the own GGUF (llama.cpp server `/tokenize`) and in Google's LiteRT container (`Engine.tokenize`)? A difference
+# in the tokenizer is an effect of the container, not of the engine or the weights. Only the numbers are uploaded; the model files stay on the ephemeral runner. Free runner.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "e2b (Edge) or e4b (Professional)"
+        type: choice
+        options: [e2b, e4b]
+        default: e2b
+      reps:
+        description: "Rounds of the order A B B A"
+        type: string
+        default: "2"
+      threads:
+        type: string
+        default: "4"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  pair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    env:
+      MODEL: ${{ inputs.model }}
+      REPS: ${{ inputs.reps }}
+      THREADS: ${{ inputs.threads }}
+      GH_TOKEN: ${{ github.token }}
+      LITERT_E2B_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
+      LITERT_E4B_REV: f254b5ba6e36f7d89cc7892e268e9877bc20f0a0
+      LITERT_E4B_SHA: 0b2a8980ce155fd97673d8e820b4d29d9c7d99b8fa6806f425d969b145bd52e0
+    steps:
+      - name: Validate the inputs
+        run: |
+          set -euo pipefail
+          [[ "$MODEL" =~ ^(e2b|e4b)$ && "$REPS" =~ ^[1-4]$ && "$THREADS" =~ ^[0-9]{1,2}$ ]]
+          if [ "$MODEL" = e2b ]; then
+            echo "PROFILE=edge-4gb/main/gemma-4-e2b-q40-ple-q3" >> "$GITHUB_ENV"; echo "ARTIFACT_RUN=48203573862" >> "$GITHUB_ENV"
+          else
+            echo "PROFILE=professional-8gb/main/gemma-4-e4b-q40-ple-q3" >> "$GITHUB_ENV"; echo "ARTIFACT_RUN=48224502178" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Runtime pin from the profile
+        run: |
+          set -euo pipefail
+          python - <<'PY' > runtime.txt
+          import json, os, sys
+          sys.path.insert(0, ".")
+          from vyvy_core import runtime_launcher as rl
+          p = rl.load_profile(os.environ["PROFILE"])
+          print(p["runtime"]["repo"], p["runtime"]["commit"], p["model"]["file"], p["model"]["sha256"], p["context"]["tokens"])
+          PY
+          read -r repo commit mfile msha ctx < runtime.txt
+          [[ "$repo" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$commit" =~ ^[0-9a-f]{40}$ && "$mfile" =~ ^[A-Za-z0-9._-]{3,80}\.gguf$ && "$msha" =~ ^[0-9a-f]{64}$ && "$ctx" =~ ^[0-9]{3,5}$ ]]
+          { echo "RT_COMMIT=$commit"; echo "MODEL_GGUF=$mfile"; echo "MODEL_SHA=$msha"; echo "CTX=$ctx"; } >> "$GITHUB_ENV"
+          mkdir llama
+          git -C llama init -q
+          git -C llama remote add origin "https://github.com/$repo"
+          git -C llama fetch -q --depth 1 origin "$commit"
+          git -C llama checkout -q FETCH_HEAD
+      - name: Build of llama-server (same flags as the product runtime)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF > /dev/null
+          cmake --build build -j4 --target llama-server 2>&1 | tail -2
+          sha256sum build/bin/llama-server | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Own model file from the artifact (hash checked against the profile)
+        run: |
+          set -euo pipefail
+          mkdir -p model-dl
+          gh run download "$ARTIFACT_RUN" -n vyvy-quant-files -D model-dl --repo "${{ github.repository }}"
+          echo "$MODEL_SHA  model-dl/$MODEL_GGUF" | sha256sum -c -
+      - name: LiteRT-LM package and Google's container (pinned revision, comparison artefact)
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          pip install -q litert-lm-api==0.20.1
+          if [ "$MODEL" = e4b ]; then
+            REPO=litert-community/gemma-4-E4B-it-litert-lm; REV="$LITERT_E4B_REV"; FILE=gemma-4-E4B-it.litertlm; MAXB=3800000000; SHA="$LITERT_E4B_SHA"
+          else
+            REPO=litert-community/gemma-4-E2B-it-litert-lm; REV="$LITERT_E2B_REV"; FILE=gemma-4-E2B-it.litertlm; MAXB=2700000000; SHA=
+          fi
+          python tools/hf_fetch_pinned.py --repo "$REPO" --revision "$REV" --pattern "$FILE" --out /mnt/work/model --max-bytes "$MAXB" --verify-sha --workers 1 | tail -1
+          if [ -n "$SHA" ]; then echo "$SHA  /mnt/work/model/$FILE" | sha256sum -c -; fi
+          sha256sum "/mnt/work/model/$FILE" | tee litert-sha.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "LITERT_FILE=/mnt/work/model/$FILE" >> "$GITHUB_ENV"
+      - name: Machine
+        run: |
+          { lscpu | grep -E "Model name|Architecture|Thread|Core|Socket"; grep -E "MemTotal|MemAvailable" /proc/meminfo; cat /proc/pressure/memory 2>/dev/null || echo "no PSI"; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Token ids of both engines for the same texts
+        run: |
+          set -euo pipefail
+          python tools/tokenizer_parity.py --server "$PWD/build/bin/llama-server" --gguf "$PWD/model-dl/$MODEL_GGUF" --profile "$PROFILE" --litert "$LITERT_FILE" --out "parity-$MODEL.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: tokenizer-parity-${{ inputs.model }}
+          path: |
+            parity-*.json
+            litert-sha.txt
+          retention-days: 30
+          if-no-files-found: ignore
