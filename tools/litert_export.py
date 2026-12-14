@@ -24,7 +24,7 @@ import time
 from importlib import metadata
 from pathlib import Path
 
-PACKAGES = ["litert-torch", "litert-quantizer", "litert-converter", "litert-lm-builder", "litert-lm-api", "ai-edge-litert", "torch", "torchao", "transformers", "numpy", "safetensors", "sentencepiece"]
+PACKAGES = ["litert-torch", "litert-quantizer", "litert-converter", "litert-lm-builder", "litert-lm-api", "ai-edge-litert", "tf-nightly", "tensorflow", "torch", "torchao", "transformers", "numpy", "safetensors", "sentencepiece"]
 
 
 def versions() -> dict[str, str]:
