@@ -1315,3 +1315,16 @@ def free_chat_ok(utterance: str, catalog: dict | None = None) -> bool:
     from .semantics import names_in_request
 
     return not names_in_request(utterance, catalog or {})
+
+
+_REL_AFTER = re.compile(r"(?i)\b(?:am\s+)?(?:tag\s+danach|n(?:ä|ae)chsten\s+tag|folgenden\s+tag|folgetag|tag\s+darauf)\b")
+_REL_BEFORE = re.compile(r"(?i)\b(?:am\s+)?(?:tag\s+davor|vortag|vorigen\s+tag|tag\s+zuvor|tag\s+vorher)\b")
+
+
+def relative_to_last_day(utterance: str) -> int | None:
+    """+1 or -1 when the words count a day from the day just answered ("am Tag danach", "am Vortag"); None otherwise."""
+    if _REL_AFTER.search(utterance):
+        return 1
+    if _REL_BEFORE.search(utterance):
+        return -1
+    return None

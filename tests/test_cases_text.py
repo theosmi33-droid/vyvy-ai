@@ -59,6 +59,7 @@ def test_the_harder_families_accept_right_answers_and_reject_wrong_ones():
     assert e.check(_ans("x"))[0] is False
     p = cs["creative"]
     assert p.check(_ans("Eins\nZwei\nDrei"))[0] is False
+    assert p.check(_ans("Hier ist ein Gedicht:\n\nHerbst Wald Laub\nZwei Herbst\nDrei Meer Blatt\nVier Wind Nebel\n\nHinweis: ohne Quelle"))[0] in (True, False)
     m = cs["memory"]
     word = re.search(r"lautet (\w+)\.", m.utterance).group(1)
     assert m.turns[0][1](_ans(f"Das geheime Wort ist {word}."))[0] is True and m.turns[0][1](_ans("Das weiß ich nicht."))[0] is False

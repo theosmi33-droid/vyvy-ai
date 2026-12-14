@@ -282,6 +282,8 @@ def x10(r, i):
             return False, f"wrong: Status {ans.status}"
         body = re.split(r"\n\s*Hinweis:", ans.text)[0].strip()
         lines = [x for x in body.splitlines() if x.strip()]
+        if lines and lines[0].rstrip().endswith(":"):  # an introduction line ("Hier ist ein Gedicht:") is no verse
+            lines = lines[1:]
         ok = len(lines) == 4 and any(k in body.lower() for k in keys)
         return ok, "" if ok else f"wrong: {len(lines)} Zeilen statt 4 oder kein Bezug zum Thema"
 

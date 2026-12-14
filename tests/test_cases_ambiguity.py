@@ -45,3 +45,11 @@ def test_no_figure_for_a_firm_without_records_and_no_calendar_in_a_general_answe
     c6, c5 = _by("M06"), _by("M05")
     assert c6.check(_a("Dazu liegen mir keine Daten vor.", "abstained"))[0] and not c6.check(_a("Der Umsatz betrug 1.250.000,00 Euro."))[0]
     assert c5.turns[0][1](_a("Warschau ist die Hauptstadt.", "written"))[0] and not c5.turns[0][1](_a("Teambesprechung um 09:00", "written"))[0]
+
+
+def test_a_day_counted_from_the_day_just_answered_is_read_by_code():
+    import datetime as dt
+
+    from vyvy_core import tools as T
+
+    assert T.relative_to_last_day("Und am Tag danach?") == 1 and T.relative_to_last_day("und am Vortag?") == -1 and T.relative_to_last_day("Und übermorgen?") is None
