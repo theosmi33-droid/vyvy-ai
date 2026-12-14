@@ -2562,19 +2562,19 @@
    "RQ-AI-01"
   ],
   "hypothesis": "LiteRT-LM bleibt bei gleicher Messgröße (PSS, Spitze, kalter und warmer Start, Dauerbetrieb) innerhalb der Klassenbudgets (Edge 4000 MB, Professional 8000 MB) und hält die Qualitätstore auf E2B und E4B; dann ist sein Decode-Vorsprung (1,24- bis 1,65-fach, E2B, vier VMs) ein Gesamtgewinn gegenüber llama.cpp im Modus -lm none",
-  "status": "QUEUED",
+  "status": "RUNNING",
   "depends_on": [
    "E-124",
    "E-125",
    "E-079"
   ],
   "commit": "",
-  "run_id": "",
-  "workflow": "litert-profile.yml, same-vm-engines.yml, litert-lifecycle.yml (nach Wiederherstellung der Verbindung zu GitHub: 14.12.2026 war api.github.com nicht erreichbar)",
+  "run_id": "engine-pair: 49333987957 (E2B), 49333996967 (E4B); litert-onengine (Gates und Ambig): E2B 49334529202, E4B 49334558792; Textsuiten text/text2: E2B 49334545194, E4B 49334568257",
+  "workflow": "engine-pair.yml (neu), litert-onengine.yml (erweitert um Modellwahl E2B/E4B, Suiten text/text2/ambig, Textpfad)",
   "runtime_version": "LiteRT-LM (Paket 0.20.1) gegen llama.cpp 8387d233 mit -lm none",
   "hardware": "GitHub-Runner, je Zeile dieselbe VM, ABBA",
   "model_hash": "",
-  "quality": "Vorlage: research/RUNTIME_SELECTION.md (Lücken: Speicherspitze, E4B, Dauerbetrieb, Plattformen, Werkzeugausgabe, Gewichtsformat, Büro-Hardware). Noch nichts gemessen.",
+  "quality": "Vorlage: research/RUNTIME_SELECTION.md (Lücken: Speicherspitze, E4B, Dauerbetrieb, Plattformen, Werkzeugausgabe, Gewichtsformat, Büro-Hardware). Läufe gestartet am 14.12.2026 16:3x UTC, noch nicht ausgewertet. Upstream-Lage in research/RUNTIME_SELECTION.md.",
   "decision": "Kein Engine-Wechsel ohne Gesamtnutzen, Eigentümerfreigabe und unabhängige Abnahme; Freeze der Modelldateien bleibt.",
   "reason": ""
  }
