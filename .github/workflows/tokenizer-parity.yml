@@ -50,6 +50,11 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - name: Preflight (cheap checks before an expensive run)
+        run: |
+          set -euo pipefail
+          pip install -q pyyaml
+          python tools/preflight.py --only workflow_yaml,slots,threads,pdf,profiles,workflows,tests | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Runtime pin from the profile
         run: |
           set -euo pipefail

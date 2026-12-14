@@ -12,7 +12,7 @@ spec.loader.exec_module(P)
 
 
 def test_the_repository_passes_its_own_preflight():
-    for name in (P.check_adapters, P.check_profiles, P.check_workflows, P.check_tests):
+    for name in (P.check_adapters, P.check_profiles, P.check_workflows, P.check_workflow_yaml, P.check_slot_directories, P.check_thread_values, P.check_pdf_dependency, P.check_tests):
         ok, why = name()
         assert ok, why
 
@@ -32,3 +32,43 @@ def test_a_missing_adapter_is_reported_by_name(monkeypatch):
     monkeypatch.setattr(adapter_check, "probe", lambda: {"pdf": {"ok": False, "detail": "pypdf fehlt"}, "docx": {"ok": True, "detail": "ok"}})
     ok, why = P.check_adapters()
     assert not ok and "pdf: pypdf fehlt" in why
+
+
+def _repo(tmp_path, monkeypatch):
+    (tmp_path / ".github" / "workflows").mkdir(parents=True)
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "vyvy_core").mkdir()
+    (tmp_path / "core").mkdir()
+    (tmp_path / "core" / "operating_profiles.json").write_text('{"profiles": [{"id": "a", "tuning": {"threads": {"qualified": [4]}}}]}')
+    monkeypatch.setattr(P, "ROOT", tmp_path)
+    return tmp_path
+
+
+def test_a_workflow_that_is_no_yaml_is_found(tmp_path, monkeypatch):
+    r = _repo(tmp_path, monkeypatch)
+    (r / ".github" / "workflows" / "x.yml").write_text("steps:\n  - name: a: b\n")
+    ok, why = P.check_workflow_yaml()
+    assert not ok and "x.yml" in why
+
+
+def test_a_starter_without_the_slot_directory_is_found(tmp_path, monkeypatch):
+    r = _repo(tmp_path, monkeypatch)
+    (r / "tools" / "starter.py").write_text("argv = compose_argv(p, t, s, m, 1)\n")
+    ok, why = P.check_slot_directories()
+    assert not ok and "starter.py" in why
+    (r / "tools" / "starter.py").write_text("argv = compose_argv(p, t, s, m, 1)\nd = p['prompt_cache']['slot_save_path']\n")
+    assert P.check_slot_directories()[0]
+
+
+def test_an_unqualified_thread_value_is_found(tmp_path, monkeypatch):
+    r = _repo(tmp_path, monkeypatch)
+    (r / "tools" / "starter.py").write_text('argv = compose_argv(p, {"threads": 2, "ubatch": 1}, s, m, 1)\n')
+    ok, why = P.check_thread_values()
+    assert not ok and "Threads 2" in why
+
+
+def test_a_document_measurement_without_the_pdf_reader_is_found(tmp_path, monkeypatch):
+    r = _repo(tmp_path, monkeypatch)
+    (r / ".github" / "workflows" / "m.yml").write_text("name: m\njobs:\n  j:\n    steps:\n      - run: python tools/product_check.py\n")
+    ok, why = P.check_pdf_dependency()
+    assert not ok and "m.yml" in why

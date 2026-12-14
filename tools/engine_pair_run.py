@@ -44,6 +44,17 @@ def pss_kb_of(pid: int) -> int:
     return 0
 
 
+def os_threads(pid: int) -> int:
+    """Threads of the process as the kernel counts them at this moment (what the engine really started, not what was asked for)."""
+    try:
+        for ln in Path(f"/proc/{pid}/status").read_text().splitlines():
+            if ln.startswith("Threads:"):
+                return int(ln.split()[1])
+    except OSError:
+        pass
+    return 0
+
+
 def _sse(resp):
     for raw in resp:
         ln = raw.decode("utf-8", "replace").strip()
@@ -81,7 +92,8 @@ def run_llama(a: argparse.Namespace) -> dict:
         except OSError:
             time.sleep(0.2)
     start = round(time.monotonic() - t0, 2)
-    out: dict = {"engine": "llama.cpp", "argv_flags": [x for x in argv if x.startswith("-")][:40], "start_s": start, "ready": ready, "turns": []}
+    out: dict = {"engine": "llama.cpp", "argv_flags": [x for x in argv if x.startswith("-")][:40], "argv_values": {argv[i]: argv[i + 1] for i in range(1, len(argv) - 1) if argv[i].startswith("-") and not argv[i + 1].startswith("-") and argv[i] != "-m"},
+                 "threads_requested": a.threads, "os_threads_after_start": os_threads(srv.pid), "start_s": start, "ready": ready, "turns": []}
     messages: list[dict] = []
     try:
         for prompt in TURNS if ready else []:
@@ -104,6 +116,7 @@ def run_llama(a: argparse.Namespace) -> dict:
             n = int(usage.get("completion_tokens") or 0)
             messages.append({"role": "assistant", "content": text})
             out["turns"].append(_row(first, total, n, int(usage.get("prompt_tokens") or 0), text))
+        out["os_threads_after_turns"] = os_threads(srv.pid)
     finally:
         t1 = time.monotonic()
         srv.send_signal(signal.SIGTERM)
@@ -135,7 +148,7 @@ def run_litert(a: argparse.Namespace) -> dict:
     t0 = time.monotonic()
     eng = L.Engine(a.model, backend=L.Backend.CPU(thread_count=a.threads), cache_dir=a.cache_dir, max_num_tokens=a.context)
     start = round(time.monotonic() - t0, 2)
-    out: dict = {"engine": "LiteRT-LM", "version": getattr(L, "__version__", ""), "start_s": start, "ready": True, "turns": [], "import_pss_mb": round(base / 1024, 1)}
+    out: dict = {"threads_requested": a.threads, "os_threads_after_start": os_threads(os.getpid()), "max_num_tokens": a.context, "engine": "LiteRT-LM", "version": getattr(L, "__version__", ""), "start_s": start, "ready": True, "turns": [], "import_pss_mb": round(base / 1024, 1)}
     t1 = time.monotonic()
     try:
         conv = eng.create_conversation(thinking_config=L.ThinkingConfig(enable_thinking=False), sampler_config=L.SamplerConfig(temperature=0.0, seed=1)).__enter__()
@@ -150,6 +163,7 @@ def run_litert(a: argparse.Namespace) -> dict:
                     text += piece
                 total = time.monotonic() - t
                 out["turns"].append(_row(first, total, len(eng.tokenize(text)), 0, text))
+            out["os_threads_after_turns"] = os_threads(os.getpid())
         finally:
             t1 = time.monotonic()  # the stop time begins when the conversation is closed and covers the release of the engine
             conv.__exit__(None, None, None)

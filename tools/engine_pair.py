@@ -174,7 +174,10 @@ def main(argv: list[str] | None = None) -> int:
     summary = {n: {s: summarize(runs[n][s]) for s in ("cold", "warm")} for n in names}
     cmp = {"decode_turn1_warm": distinct(*(summary[n]["warm"]["per_turn"][0]["decode_tok_s"] if summary[n]["warm"]["per_turn"] else {} for n in names)),
            "peak_pss_warm": distinct(*(summary[n]["warm"]["peak_pss_mb"] for n in names))}
-    report = {"memory_max_mb": a.memory_max_mb, "order": order, "platform": platform.platform(), "machine": platform.machine(), "python": sys.version.split()[0], "cpu_count": os.cpu_count(), "summary": summary, "comparison": cmp,
+    manifest = {"git_sha": os.environ.get("GITHUB_SHA", ""), "run_id": os.environ.get("GITHUB_RUN_ID", ""), "workflow": os.environ.get("GITHUB_WORKFLOW", ""), "commands": cmds,
+                "cpu_affinity": len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None, "cpu_count": os.cpu_count(),
+                "child_parameters_seen": {n: {s: [{k: r["result"].get(k) for k in ("threads_requested", "os_threads_after_start", "os_threads_after_turns", "max_num_tokens", "argv_values")} for r in runs[n][s]][:1] for s in ("cold", "warm")} for n in names}}
+    report = {"manifest": manifest, "memory_max_mb": a.memory_max_mb, "order": order, "platform": platform.platform(), "machine": platform.machine(), "python": sys.version.split()[0], "cpu_count": os.cpu_count(), "summary": summary, "comparison": cmp,
               "note": "first/second follow the order of --run; 'overlap' means the ranges of the two engines touch: no difference is claimed. Different model containers: a statement about engines with their files, not about quality.",
               "runs": runs}
     Path(a.out).write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")

@@ -6,6 +6,10 @@
 Checks (each a line with ok/false and the reason; exit 1 if any fails):
   adapters     every document format is built, read back through the product's reader and found right (vyvy_core/adapter_check.py)
   profiles     every operating profile names a 64-digit model hash and a runtime commit of 40 hex digits; core/runtime_modes.json knows only profiles that exist and carries measured figures that make sense
+  workflow_yaml every workflow file is readable YAML
+  slots        everything that starts the server creates its slot directory
+  threads      literal thread values and thread defaults are qualified values of the profiles
+  pdf          workflows that measure documents install the PDF reader
   workflows    every `inputs.<name>` that a workflow reads is declared among its inputs (a typo there starts the run with an empty value)
   tests        every test file named in the regression matrix exists
   resources    (with --model) free disk space for the file twice, memory for the budget of the class, cgroup v2 and its memory controller (Linux)
@@ -68,6 +72,67 @@ def check_workflows() -> tuple[bool, str]:
     return (not bad), ("; ".join(bad) if bad else "alle gelesenen Eingaben sind deklariert")
 
 
+def check_workflow_yaml() -> tuple[bool, str]:
+    """Every workflow file parses as YAML (a colon in a step name made a run unstartable on 14.12.2026)."""
+    import yaml
+
+    bad = []
+    for wf in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        try:
+            yaml.safe_load(wf.read_text(encoding="utf-8"))
+        except yaml.YAMLError as e:
+            bad.append(f"{wf.name}: {str(e).splitlines()[0][:80]}")
+    return (not bad), ("; ".join(bad) if bad else "alle Arbeitsabläufe sind lesbares YAML")
+
+
+def _server_starters() -> list[Path]:
+    """Python files outside the definition that build a server command line of a profile."""
+    out = []
+    for f in list((ROOT / "tools").glob("*.py")) + list((ROOT / "vyvy_core").glob("*.py")):
+        if f.name in ("operating_profile.py", "preflight.py"):
+            continue
+        if "compose_argv(" in f.read_text(encoding="utf-8"):
+            out.append(f)
+    return out
+
+
+def check_slot_directories() -> tuple[bool, str]:
+    """The server refuses to start without its slot directory (exit code 1, measured twice): everything that starts it creates the directory."""
+    bad = [f.name for f in _server_starters() if not re.search(r"slot_save_path|[\"']slots[\"']", f.read_text(encoding="utf-8"))]
+    return (not bad), ("; ".join(f"{b}: legt das Slot-Verzeichnis nicht an" for b in bad) if bad else f"{len(_server_starters())} Startstellen legen das Slot-Verzeichnis an")
+
+
+def check_thread_values() -> tuple[bool, str]:
+    """A thread value outside the qualified ones is refused by the product's tuning check (run of 14.12.2026): literal thread values of the starters and thread defaults of workflows are qualified ones."""
+    doc = json.loads((ROOT / "core" / "operating_profiles.json").read_text(encoding="utf-8"))
+    qualified = set()
+    for pr in doc["profiles"]:
+        qualified |= set(pr["tuning"]["threads"]["qualified"])
+    bad = []
+    for f in _server_starters():
+        for m in re.finditer(r"\"threads\":\s*(\d+)", f.read_text(encoding="utf-8")):
+            if int(m.group(1)) not in qualified:
+                bad.append(f"{f.name}: Threads {m.group(1)}")
+    for wf in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        text = wf.read_text(encoding="utf-8")
+        if "compose_argv" not in text and "engine_pair" not in text and "product_check" not in text:
+            continue
+        m = re.search(r"(?m)^      threads:\s*\n(?:        [a-z]+: .*\n)*?        default: \"?(\d+)\"?", text)
+        if m and int(m.group(1)) not in qualified:
+            bad.append(f"{wf.name}: Vorgabe threads {m.group(1)}")
+    return (not bad), ("; ".join(bad) if bad else f"Thread-Werte liegen unter den qualifizierten {sorted(qualified)}")
+
+
+def check_pdf_dependency() -> tuple[bool, str]:
+    """A workflow that measures documents (virtual office, product check) installs the PDF reader; without it every PDF is empty and the measurement is wrong (E-117)."""
+    bad = []
+    for wf in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        text = wf.read_text(encoding="utf-8")
+        if re.search(r"product_check\.py|--suite virtual|virtual_office", text) and "pypdf" not in text:
+            bad.append(f"{wf.name}: pypdf wird nicht installiert")
+    return (not bad), ("; ".join(bad) if bad else "Arbeitsabläufe mit Dokumentmessung installieren pypdf")
+
+
 def check_tests() -> tuple[bool, str]:
     text = (ROOT / "tools" / "regression_matrix.py").read_text(encoding="utf-8")
     files = set(re.findall(r"tests/test_[A-Za-z0-9_]+\.py", text))
@@ -117,12 +182,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--profile")
     ap.add_argument("--model", type=Path)
     ap.add_argument("--json", type=Path)
+    ap.add_argument("--only", default="", help="comma separated names of the checks to run (the cheap ones before an expensive run); empty = all")
     a = ap.parse_args(argv)
-    checks = {"adapters": check_adapters, "profiles": check_profiles, "workflows": check_workflows, "tests": check_tests}
+    checks = {"adapters": check_adapters, "profiles": check_profiles, "workflows": check_workflows, "workflow_yaml": check_workflow_yaml, "slots": check_slot_directories, "threads": check_thread_values, "pdf": check_pdf_dependency, "tests": check_tests}
     if a.model:
         checks["resources"] = lambda: check_resources(a.model, a.profile)
         if a.profile:
             checks["model"] = lambda: check_model(a.model, a.profile)
+    if a.only:
+        want = set(a.only.split(","))
+        checks = {k: v for k, v in checks.items() if k in want}
     res = {}
     for name, fn in checks.items():
         try:
