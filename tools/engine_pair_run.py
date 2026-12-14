@@ -16,8 +16,10 @@ import argparse
 import json
 import os
 import signal
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -62,8 +64,11 @@ def run_llama(a: argparse.Namespace) -> dict:
     argv = op.compose_argv(profile, tune, a.server, a.model, port)
     if a.load_mode:
         argv += ["-lm", a.load_mode]
+    work = Path(tempfile.mkdtemp(prefix="engine-pair-srv-"))
+    (work / profile["prompt_cache"]["slot_save_path"]).mkdir(parents=True, exist_ok=True)  # the server refuses to start without this directory (exit code 1, measured in the product start path)
+    errlog = work / "server.err"
     t0 = time.monotonic()
-    srv = subprocess.Popen(argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    srv = subprocess.Popen(argv, cwd=work, stdout=subprocess.DEVNULL, stderr=errlog.open("wb"))
     Path(a.pidfile).write_text(str(srv.pid))
     url = f"http://127.0.0.1:{port}"
     ready = False
@@ -109,6 +114,9 @@ def run_llama(a: argparse.Namespace) -> dict:
             code = srv.wait()
         out["stop_s"] = round(time.monotonic() - t1, 2)
         out["server_exit_code"] = code
+        if not ready:
+            out["server_stderr_tail"] = errlog.read_text(errors="replace")[-600:]
+        shutil.rmtree(work, ignore_errors=True)
     return out
 
 
@@ -143,6 +151,7 @@ def run_litert(a: argparse.Namespace) -> dict:
                 total = time.monotonic() - t
                 out["turns"].append(_row(first, total, len(eng.tokenize(text)), 0, text))
         finally:
+            t1 = time.monotonic()  # the stop time begins when the conversation is closed and covers the release of the engine
             conv.__exit__(None, None, None)
     finally:
         eng.__exit__(None, None, None)

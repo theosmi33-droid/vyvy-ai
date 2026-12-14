@@ -58,3 +58,38 @@ def test_memory_comes_from_the_kernel_as_pss_rss_anon_and_file():
     m = E.sample_memory(os.getpid())
     assert m["pss_mb"] > 0 and m["rss_mb"] >= m["pss_mb"] * 0.5 and "pss_anon_mb" in m and "pss_file_mb" in m
     assert E.sample_memory(2**22 + 1) == {}
+
+
+FAKE_SERVER = """#!{python}
+import http.server, json, os, sys
+port = int(sys.argv[sys.argv.index("--port") + 1])
+assert os.path.isdir("slots"), "slot directory missing"
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self):
+        self.send_response(200); self.end_headers(); self.wfile.write(b"{{}}")
+    def do_POST(self):
+        self.rfile.read(int(self.headers["Content-Length"]))
+        self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.end_headers()
+        for w in ("Guten", " Tag", " Frau", " Muster"):
+            self.wfile.write(("data: " + json.dumps({{"choices": [{{"delta": {{"content": w}}}}]}}) + "\\n\\n").encode()); self.wfile.flush()
+        self.wfile.write(("data: " + json.dumps({{"choices": [], "usage": {{"completion_tokens": 4, "prompt_tokens": 9}}}}) + "\\n\\n").encode())
+        self.wfile.write(b"data: [DONE]\\n\\n")
+http.server.HTTPServer(("127.0.0.1", port), H).serve_forever()
+"""
+
+
+def test_the_llama_side_starts_the_server_with_its_slot_directory_and_reads_the_stream(tmp_path, capsys):
+    import stat
+
+    srv = tmp_path / "fake-server"
+    srv.write_text(FAKE_SERVER.format(python=sys.executable))
+    srv.chmod(srv.stat().st_mode | stat.S_IEXEC)
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import engine_pair_run as R
+
+    rc = R.main(["--engine", "llama", "--server", str(srv), "--model", str(tmp_path / "m.gguf"), "--profile", "edge-4gb/main/gemma-4-e2b-q40-ple-q3", "--load-mode", "none", "--pidfile", str(tmp_path / "pid.txt")])
+    res = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert rc == 0 and res["ready"] is True and len(res["turns"]) == 4
+    assert res["turns"][0]["text"] == "Guten Tag Frau Muster" and res["turns"][0]["completion_tokens"] == 4 and "-lm" in res["argv_flags"]
+    assert res["stop_s"] >= 0 and (tmp_path / "pid.txt").read_text().strip().isdigit()
