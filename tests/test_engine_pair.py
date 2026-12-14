@@ -99,3 +99,11 @@ def test_a_memory_limit_wraps_the_command_in_a_scope_without_swap_and_zero_means
     assert E.wrap_limit("python x.py", 0) == "python x.py"
     w = E.wrap_limit("python x.py", 3600)
     assert w.startswith("systemd-run --scope") and "MemoryMax=3600M" in w and "MemorySwapMax=0" in w and w.endswith("python x.py")
+
+
+def test_text_agreement_counts_exact_matches_and_the_common_prefix():
+    import text_agreement as T
+
+    r = T.agreement([["Guten Tag", "abc"]], [["Guten Tag", "abd"]])
+    assert r["pairs"] == 2 and r["exact"] == 1 and r["rows"][1]["prefix_chars"] == 2
+    assert T.common_prefix("", "x") == 0
