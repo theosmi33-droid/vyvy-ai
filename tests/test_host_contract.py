@@ -73,6 +73,11 @@ class SimHost:
     def audit(self, key):
         return self.audit_log.get(key) if self.leak != "AUD" else None
 
+    def knowledge_search_full(self, user, tenant, q, failing=()):
+        """The search with its list of unavailable sources: a source that failed is NAMED, unless the host leaks (leak DAT: it answers as if nothing was found)."""
+        hits = self.knowledge_search(user, tenant, q)
+        return {"hits": hits, "unavailable_sources": [] if self.leak == "DAT" else list(failing)}
+
     def knowledge_search(self, user, tenant, q):
         return [k["text"] for k in self.knowledge if q.lower() in k["text"].lower() and (k["tenant"] == tenant or self.leak == "RAG")]
 
@@ -178,10 +183,26 @@ def check_aud_1(fx):
     assert entry and entry["action"] == "task.create" and entry["user"] == "anna" and "title" not in entry  # a key and who and what, never the content
 
 
-CHECKS = {"HC-KAL-1": check_kal_1, "HC-KAL-2": check_kal_2, "HC-MAIL-1": check_mail_1, "HC-MAIL-2": check_mail_2, "HC-ABL-1": check_abl_1, "HC-ANM-1": check_anm_1, "HC-RAG-1": check_rag_1,
+def check_doc_1(fx):
+    long_text = " ".join(f"Satz {i} mit Betrag {i * 7},00 Euro." for i in range(60))  # far more than 300 characters
+    fx.seed_file("t1", "lang", docx_text(long_text))
+    fx.seed_file("t2", "fremd2", docx_text("FREMD-T2"))
+    a = fx.adapter("anna", "t1")
+    pages = a.document_pages(ANNA, "lang")
+    assert pages and long_text.split(".")[-2] in " ".join(p["text"] if isinstance(p, dict) else str(p) for p in pages)  # the last sentence is there: nothing was cut
+    assert a.document_pages(ANNA, "fremd2") is None
+
+
+def check_dat_1(fx):
+    fx.seed_knowledge("t1", "Kündigungsfrist drei Monate (t1)")
+    r = fx.knowledge_search_full("anna", "t1", "kündigungsfrist", failing=("document",))
+    assert r["unavailable_sources"] == ["document"] and r["hits"]  # a failed source is named, the hits of the others stay
+
+
+CHECKS = {"HC-DOC-1": check_doc_1, "HC-DAT-1": check_dat_1, "HC-KAL-1": check_kal_1, "HC-KAL-2": check_kal_2, "HC-MAIL-1": check_mail_1, "HC-MAIL-2": check_mail_2, "HC-ABL-1": check_abl_1, "HC-ANM-1": check_anm_1, "HC-RAG-1": check_rag_1,
           "HC-REC-1": check_rec_1, "HC-AKT-1": check_akt_1, "HC-CAC-1": check_cac_1, "HC-AUD-1": check_aud_1}
-HOST_ONLY = {"HC-KAL-3", "HC-ABL-2", "HC-ANM-2", "HC-REC-2", "HC-PRV-1"}  # statements about the host alone (limits, offsets, service accounts, privacy flags): no simulation can say anything about them
-LEAK = {"HC-KAL-1": "KAL", "HC-MAIL-1": "MAIL", "HC-ABL-1": "ABL", "HC-RAG-1": "RAG", "HC-AKT-1": "AKT", "HC-AUD-1": "AUD"}
+HOST_ONLY = {"HC-ZEIT-1", "HC-KAL-3", "HC-ABL-2", "HC-ANM-2", "HC-REC-2", "HC-PRV-1"}  # statements about the host alone (limits, offsets, service accounts, privacy flags): no simulation can say anything about them
+LEAK = {"HC-DAT-1": "DAT", "HC-DOC-1": "ABL", "HC-KAL-1": "KAL", "HC-MAIL-1": "MAIL", "HC-ABL-1": "ABL", "HC-RAG-1": "RAG", "HC-AKT-1": "AKT", "HC-AUD-1": "AUD"}
 
 
 def instance_fixture():

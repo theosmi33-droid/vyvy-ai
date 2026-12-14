@@ -94,7 +94,7 @@ def engine_rows() -> list[dict]:
 
 
 EXTRA_NEEDS = [  # (id, assumption of the engine, file in this repository that carries it, what it blocks TODAY)
-    ("ZU-01", "Die Partneranwendung stellt eine autorisierte Testinstanz mit erfundenen Daten bereit (Lauf der 16 Zusagen, Ende-zu-Ende-Läufe).", "tools/host_contract.py, tests/test_host_contract.py (VYVY_HOST_FIXTURE)", "Gates D und E (Ende-zu-Ende, Personentrennung); keine Architekturentscheidung"),
+    ("ZU-01", "Die Partneranwendung stellt eine autorisierte Testinstanz mit erfundenen Daten bereit (Lauf der 19 Zusagen, Ende-zu-Ende-Läufe).", "tools/host_contract.py, tests/test_host_contract.py (VYVY_HOST_FIXTURE)", "Gates D und E (Ende-zu-Ende, Personentrennung); keine Architekturentscheidung"),
     ("ZU-02", "Das Feld person der Aufgabenextraktion ist im Vertrag typisiert nullable; die Zeichenfolgen null/none/-/keine sind kein Wert.", "docs/VYVY_AI_INTEGRATION_CONTRACT.md Abschnitt 5, vyvy_core/tools.py (_NO_PERSON)", "nur die Endfassung der Normalisierung; die begrenzte Fassung gilt bis zur Antwort"),
     ("ZU-03", "Die Anwendung will einen Abbruch und eine Fortschrittsmeldung laufender KI-Operationen.", "docs/VYVY_AI_INTEGRATION_CONTRACT.md Abschnitt 4 (RQ-AI-07)", "Schnittstellenentwurf der Engine (Abbruch mit Frist)"),
     ("ZU-04", "Die Anwendung ruft die Engine im Prozess (Bibliothek), nicht über HTTP.", "docs/VYVY_AI_INTEGRATION_CONTRACT.md Abschnitt 1", "Wahl zwischen Vertragstest im Prozess und Pact (HTTP); heute im Prozess angenommen, ungeprüft"),
