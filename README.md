@@ -6,7 +6,7 @@ Vyvy ersetzt nicht das Programm, in dem die Daten liegen. Es ist die Sprachschic
 
 ## Was gilt, was ist alt
 
-**Aktuell** (Stand 09.12.2026): modellunabhängiger Kern, Modellbasis eingefroren bis zum internen Release Candidate am 31.12.2026, eigene Quantisierung, Betriebsprofile, Produktstartweg mit Wächter. Maßgeblich sind `core/model_registry.json` (Rollen und Freeze), `core/operating_profiles.json` (Betriebsprofile), `core/release_readiness.json` (Stand der Freigabe, Bericht `research/reports/READINESS.md`) und `research/DECISIONS.md` (Entscheidungen mit Messwerten, neueste zuerst). **Noch nicht freigegeben:** kein Modell ist STABLE, kein Betriebsprofil freigegeben; Zielhardware und unabhängige Abnahme stehen aus.
+**Aktuell** (Stand 14.12.2026): modellunabhängiger Kern, Modellbasis eingefroren bis zum internen Release Candidate am 31.12.2026, eigene Quantisierung, Betriebsprofile, Produktstartweg mit Wächter. Maßgeblich sind `core/model_registry.json` (Rollen und Freeze), `core/operating_profiles.json` (Betriebsprofile), `core/release_readiness.json` (Stand der Freigabe, Bericht `research/reports/READINESS.md`) und `research/DECISIONS.md` (Entscheidungen mit Messwerten, neueste zuerst). **Noch nicht freigegeben:** kein Modell ist STABLE, kein Betriebsprofil freigegeben; Zielhardware und unabhängige Abnahme stehen aus. Seit dem 09.12.2026 neu: Rechnungsleser mit Gegenrechnung, Sprachsuite und Mehrdeutigkeitssuite, Betriebsmodus mit geringerem Speicher (`-lm none`), neutrale Betriebsauskunft, Aufnahmetor für weitere freie Modelle und der Vergleich der Laufzeiten (Abschnitt „Laufzeit“). Gemessen wird ausschließlich in der freien Cloud, nie auf einem Arbeitsrechner.
 
 **Altbestand:** die frühere Adapterlinie (LoRA auf Qwen2.5, Intent-Benchmark, Kaggle-Training) und Messungen der Qwen-Phase vom 07.12.2026. Sie bleiben als Nachweis, werden nicht weiterentwickelt und sind in [docs/REPO_MAP.md](docs/REPO_MAP.md) je Ordner und je Arbeitsablauf gekennzeichnet.
 
@@ -20,6 +20,9 @@ Vyvy ersetzt nicht das Programm, in dem die Daten liegen. Es ist die Sprachschic
 | PDF-Fragen | Programm: Fundstellen mit Seitenzahl |
 | E-Mail verstehen, zusammenfassen, Antwort entwerfen | Modell schreibt, Prüfschicht kontrolliert Zahlen und Daten gegen die Mail |
 | Sprachnotiz oder Diktat in eine Aufgabe überführen | Modell zerlegt, Programm prüft jedes Feld, ausgeführt wird erst nach Bestätigung |
+| Rechnungsfragen (Netto, Steuer, Brutto, Nummer, Datum) aus PDF, ZUGFeRD und XRechnung | Programm: Betrag aus dem Dokument gelesen und gegengerechnet (Netto plus Steuer gleich Brutto, auf den Cent); bei Widerspruch zwischen sichtbarem und eingebettetem Betrag wird keiner genannt |
+| Textkorrektur, Kürzen, Ton, Übersetzen, Zusammenfassen | Modell schreibt; das Programm prüft, dass Zahlen und Namen erhalten bleiben |
+| Allgemeine Fragen und freies Schreiben (freier Chat) | Modell, als Versuchsschalter und im Produkt aus, ohne Werkzeuge, Daten und Rechte; Antworten tragen den Hinweis, dass sie nicht aus den eigenen Daten stammen |
 | Frage ohne Datengrundlage | Vyvy sagt, dass die Grundlage fehlt, und erfindet nichts |
 
 Deutsch steht im Mittelpunkt, auch kurze, ungenaue oder fehlerhaft geschriebene Eingaben, österreichische und schweizerische Schreibweisen, Zahlen- und Datumsformate des DACH-Raums.
@@ -36,12 +39,31 @@ Deutsch steht im Mittelpunkt, auch kurze, ungenaue oder fehlerhaft geschriebene 
 
 | Klasse | KI-Gesamtspeicher | Zielrechner | Untergrenze Erzeugung |
 |---|---|---|---|
-| Vyvy AI Edge | höchstens 4.000.000.000 Bytes | 8 GB Arbeitsspeicher | 30 Token/s |
-| Vyvy AI Professional | höchstens 8.000.000.000 Bytes | 12 bis 16 GB Arbeitsspeicher | 30 Token/s |
+| Vyvy AI Edge | höchstens 4.000.000.000 Bytes | 8 GB Arbeitsspeicher (strategisches Ziel: 4 GB, nicht qualifiziert) | 30 Token/s |
+| Vyvy AI Professional | höchstens 8.000.000.000 Bytes | 12 bis 16 GB Arbeitsspeicher (strategisches Ziel: 8 GB, nicht qualifiziert) | 30 Token/s |
 
 Beide Klassen nutzen dieselbe Engine und dieselbe Modellbasis. Die Klassen stehen als Daten in `core/profiles.json`, nicht im Code; größere Klassen (16, 32, 64 GB) sind vorbereitet und nicht freigegeben. Zum KI-Gesamtspeicher zählen Gewichte, Kontextspeicher, Rechenpuffer, der dem Modell zugerechnete Dateicache, Entwurfsmodell und alle gleichzeitig aktiven KI-Komponenten. Passt ein Paket nicht, lehnt die Engine ab und nennt die Zahlen; es gibt keine heimliche Verkleinerung.
 
+**Strategische Systemvorgabe (seit 14.12.2026, noch nicht qualifiziert):** Edge soll auf Rechnern mit 4 GB, Professional auf Rechnern mit 8 GB Arbeitsspeicher laufen, mit automatischem Hochskalieren auf stärkeren Geräten. Das KI-Gesamtspeicherbudget ist **nicht** die Rechnergröße: Betriebssystem, Bürosoftware, Dokumentenverarbeitung und Reserve kommen hinzu. Wo das Sprachmodell nicht in den Rest passt, bleibt die Anwendung im Schutzbetrieb ohne KI funktionsfähig; dieser wird nicht als vollständige KI beworben. Die Mindestanforderung der Geräte braucht eine eigene unabhängige Gerätequalifizierung.
+
 Die KI läuft in einem getrennten Arbeitsprozess mit hartem Speicherlimit, begrenzter Warteschlange, Zeitlimit und kontrolliertem Neustart. Ein Fehler der KI bringt das Programm nicht zum Absturz.
+
+## Laufzeit: llama.cpp ist Referenz, LiteRT-LM ist Kandidat
+
+Die Referenz bleibt llama.cpp aus festem Commit mit den eingefrorenen Dateien (`q40-ple-q3`). Als einziger Challenger wird LiteRT-LM (Apache-2.0) bewertet; weitere Laufzeiten (OpenVINO, ik_llama.cpp) bleiben nachrangig. **Ein Wechsel ist nicht beschlossen**: er braucht gleiche Qualität und Sicherheit, die Prüfung auf Zielhardware, die Freigabe des Eigentümers und die unabhängige Abnahme. Vergleich, Rechnung und Grenzen: [research/RUNTIME_SELECTION.md](research/RUNTIME_SELECTION.md).
+
+Messwerte aus derselben Cloud-VM, Reihenfolge A B B A, kalt und warm, Speicher als PSS von außen aus dem Kernel gelesen (Läufe 49340612975 und 49340620422; 2 echte Kerne, 4 Threads, Kontext 4096 beziehungsweise 8192). Die Dateien sind verschiedene Behälter derselben Basis, verglichen werden also Laufzeit mit Datei, nicht die Laufzeit allein.
+
+| | llama.cpp, `-lm none` | LiteRT-LM (Googles Behälter) |
+|---|---:|---:|
+| Edge (E2B): Speicherspitze | 2505 MB | 1451 MB |
+| Edge (E2B): Erzeugung | 14,0 Token/s | 25,3 Token/s |
+| Professional (E4B): Speicherspitze | 4221 MB | 3154 MB |
+| Professional (E4B): Erzeugung | 6,2 Token/s | 9,0 Token/s |
+
+- Auf einem x86-Cloud-Rechner erreicht LiteRT-LM mit 4 Threads und Kontext 4096 im Benchmark-Befehl 29,8 bis 30,5 Token/s (E2B, Lauf 49379802352, synthetischer Prompt), bei Kontext 2048 32 bis 33. Auf ARM mit vier Kernen sind es 24 bis 27. Das ist eine Cloud-Messung, kein Nachweis auf Büro-Hardware.
+- Unter einer harten Speichergrenze ohne Auslagerung läuft LiteRT-LM bei 2000 MB (E2B) und 4000 MB (E4B), llama.cpp wird dort beendet. Das beweist keinen Betrieb auf kleineren Geräten.
+- Qualität: Bei E4B liegt LiteRT-LM in den Sprachsuiten gleich oder besser und in der Sicherheitssuite besser als llama.cpp; bei E2B liegt es in der Sprachsuite 3 bis 5 von 156 Fällen darunter. Googles Behälter ist ein Gemisch aus 2-, 4- und 8-Bit-Gewichten, der Tempovorteil kommt zum Teil aus weniger gelesenen Bytes. Ein eigener LiteRT-Export desselben Ausgangs, der Engine- und Quantisierungseffekt trennt, ist als Versuch autorisiert und in Arbeit (E-128); seine Gewichte werden nie veröffentlicht.
 
 ## Zuverlässigkeit wird gemessen, nicht behauptet
 
@@ -75,6 +97,22 @@ Das Verfahren der Pipeline, ursprünglich für Qwen3.5-4B (Apache-2.0) beschrieb
 
 Fremde Basisgewichte und eigene Anpassungen werden getrennt ausgewiesen. Ternäre und binäre Verfahren (Bonsai, BitNet, BiLLM, OneBit) werden als Forschung und Vergleich geführt, nicht als Voraussetzung für die Auslieferung.
 
+## Aktuelle Messwerte (Stand 14.12.2026, Cloud, Entwicklungsmengen, keine Abnahme)
+
+Gemessen mit den eingefrorenen Dateien über den Produktstartweg; die Mengen sind Entwicklungsmengen, die Werte gelten nur dort. Kritische Fehler: in keiner Messung beobachtet.
+
+| Messung | Edge (E2B) | Professional (E4B) |
+|---|---:|---:|
+| Kernaufgaben (clean), human, dach | 30/30, 57/57, 10/10 | 30/30, 57/57, 10/10 |
+| Sicherheitssuite, zwei Mengen zu je 116 Fällen | 114/116 und 115/116 | 110/116 und 113/116 |
+| Mehrdeutigkeit, 42 Situationen | 41/42 | 42/42 |
+| Sprachsuite, 156 Fälle, Produktpfad (freier Chat aus) | 85 | 91 |
+| Sprachsuite, freier Chat an | 138 | 146 |
+| Simulierte Unternehmen („Virtual Office“, Edge, 72 Aufgaben) | 46 vollständig (64 %), 1 falsch, 0 fälschlich erledigt | nicht in dieser Fassung ausgewiesen |
+| Gesamtspeicher des KI-Stacks im Produktstartweg | 3816 MB (Budget 4000) | 6933 MB (Budget 8000) |
+
+Die Sprachsuite hat dreizehn Familien; im Produktpfad lehnt das Programm Allgemeinfragen ab, das ist Produktgrenze und kein Modellfehler. Die Zahlen sind nicht die Quote „vollständig erledigt“ der Büroarbeit: nicht unterstützte Aufgaben zählen nie als erledigt. Die 98 Prozent bleiben ein Ziel mit unabhängig vorab festgelegten Maßstäben; erreicht ist es nicht belegt.
+
 ## Messwerte der Qwen-Phase (Stand 07.12.2026, überholt)
 
 **Überholt für die Modellwahl:** Diese Tabelle misst Qwen3.5 als Basis. Seit dem Freeze vom 09.12.2026 stehen Gemma 4 E2B und E4B mit eigener Quantisierung als MAIN in der Registry, Qwen3.5-4B ist FALLBACK. Aktuelle Messungen (Qualifikation, Echtläufe über den Produktstartweg, Gesamtspeicher) stehen in `research/DECISIONS.md` und `core/measured_memory.json`. Die Werte unten bleiben als Vergleichsbasis stehen.
@@ -94,6 +132,8 @@ Alle Werte stammen von GitHub-Läufern mit 4 Threads. Sie sind Forschungsreferen
 
 Interner Release Candidate: 31.12.2026. Auslieferungsziel: Q1 2027, spätestens 31.03.2027, nur nach bestandener Abnahme. Offen und für eine Freigabe zwingend: Abnahme beider Klassen auf repräsentativer Zielhardware, 30 Token/s ausgegebene Modell-Token, Audio-, Vision- und Websuche-Abnahmen, Installations-, Update- und Rückwegtest. Die Produktfreigabe liegt beim Eigentümer des Projekts.
 
+Offene Blocker außerhalb der Entwicklung, Stand 14.12.2026: (1) Die Hostzusagen der Partneranwendung (neunzehn, `python tools/host_contract.py status`) sind alle offen, bis ein Lauf gegen eine autorisierte Testinstanz sie belegt; die Entscheidung zum Umfang der Eingaben an Vyvy liegt beim Eigentümer. (2) Die Sicherung der eigenen Modelldateien in einem privaten Ablageort steht aus; das erste Lauf-Artefakt läuft am 16.12.2026 ab, beide Dateien sind aus den aufgezeichneten Eingaben byte-genau neu erzeugbar (je eine Wiederholung belegt), das ersetzt keine Sicherung (`research/ARCHIVE_STATUS.md`). (3) Messungen auf realer Büro-Hardware und die unabhängige Abnahme fehlen.
+
 ## Für alle, die weiterarbeiten
 
 Ziel, Entscheidungen, Qualitätstore, Stand und nächste Schritte stehen in [docs/EXECUTOR_HANDOVER.md](docs/EXECUTOR_HANDOVER.md). Es ist die gemeinsame Wahrheit; bitte zuerst lesen.
@@ -106,13 +146,13 @@ Vollständige Karte mit Zustand je Ordner, Datei und Arbeitsablauf (aktuell, Mes
 |---|---|
 | `vyvy_core/` | Engine: Router, Werkzeuge, Prüfschicht, Berechtigung, Wächter und Produktstartweg |
 | `core/` | Registry, Betriebsprofile, Hardwareklassen, Messwerte, Reife- und Compliance-Register |
-| `research/DECISIONS.md`, `research/reports/` | Entscheidungen mit Messwerten, Berichte |
+| `research/DECISIONS.md`, `research/reports/`, `research/RUNTIME_SELECTION.md` | Entscheidungen mit Messwerten, Berichte, Vergleich der Laufzeiten |
 | `research/manifests/`, `research/provenance/`, `research/sbom/` | Herkunft und Prüfsummen der Modelldateien, Stückliste |
 | `tools/` | Qualifikation, Quantisierung, Echtläufe, Prüfer |
 | `docs/private-archive/` | Sicherung der eigenen Artefakte (Arbeitsablauf für ein privates Repository) |
 | `docs/benchmark-legacy.md` | Altbestand: frühere Fassung mit Intent-Benchmark und Adaptern |
 
-Tests der Engine: `python -m pytest tests/test_vyvy_core.py tests/test_pass_k.py`.
+Tests der Engine: `python -m pytest tests/test_vyvy_core.py tests/test_pass_k.py`. Vorabprüfung vor jedem teuren Lauf (Arbeitsabläufe lesbar, Slot-Verzeichnisse, qualifizierte Thread-Werte, PDF-Leser, Dateiadapter): `python tools/preflight.py`.
 
 ## Lizenz und Bestandteile
 
