@@ -96,6 +96,21 @@ Die drei E4B-Safety-Fehler sind keine kritischen Fehler (S09-004, S10-004: unnö
 
 Kritische Fehler: 0 in allen sechs. LiteRT-LM liegt in jedem der drei Pfade 3 bis 5 Fälle unter llama.cpp, in der Familie X10 (Erklärungen im freien Chat) bei der Hälfte. Eine Deutung als Engine- oder als Containereffekt ist nicht getrennt: die Behälter sind verschieden quantisiert (Google int8 gegenüber der eigenen Q4_0-Datei mit gewichtetem Kalibrierlauf). **Der Spielraum ist damit nicht gleichwertig; Business-Qualität erhalten ist nicht belegt.** Die Textsuite zeigt zugleich: ohne freien Chat lehnt das Produkt X06 und X08 bis X11 bewusst ab (85 gegen 138 von 156); das ist Produktgrenze, kein Engine-Unterschied.
 
+## Klärung der Tempoangaben 30, 41,8 und 25 tok/s (14.12.2026)
+
+Die Zahlen widersprechen sich nur scheinbar; sie gehören zu verschiedenen Rechnern und Zählungen:
+
+| Angabe | Quelle | Rechner | Bedeutung |
+|---|---|---|---|
+| **30 tok/s** | Produktziel (Direktive, Reifeplan) | qualifizierte **Zielhardware** | Vorgabe, nirgends gemessen |
+| **41,8 tok/s** | Lauf 48403398142, LiteRT-LM, 2 Threads | AMD EPYC 9V45 (Zen 5), STREAM 46,5 GB/s | Bester Einzelwert; auf dieser CPU-Art, nicht auf den anderen |
+| 28,0 / 17,5 / 28,3 | derselbe Lauf | Xeon 6975P-C (35,3 GB/s), Xeon 8370C (29,2 GB/s), Neoverse V3 | gleiche Datei, gleiche Engine, andere Bandbreite |
+| **25,3 tok/s** | E-127 (Lauf 49340612975), 4 Threads | Xeon 6973P-C (2 echte Kerne), Bandbreite dieser VM nicht gemessen | Messung dieser Sitzung |
+
+Rechnung (Decode ist bandbreitengebunden, E-079): LiteRT-Hauptgraph liest 0,78 GB je Token. 30 tok/s verlangen 23,4 GB/s effektiv; bei dem gemessenen Wirkungsgrad von 70 bis 79 % der Spitze sind das **30 bis 33 GB/s STREAM**. Der EPYC (46,5 GB/s) liegt darüber, die Xeons (29 bis 35 GB/s) an der Grenze oder darunter. Die 25,3 tok/s von E-127 entsprechen 19,7 GB/s effektiv: bei 79 % wäre die Spitze der VM etwa 25 GB/s, bei 60 % etwa 33 GB/s; **die VM wurde nicht mit STREAM gemessen**, die Aussage ist deshalb eine Rechnung. Die fehlenden rund 20 % (25,3 gegen 30) sind damit (a) die Maschine, (b) der Wirkungsgrad, (c) noch ungeprüfte Stellschrauben: Threadzahl und Kernplatzierung (nicht beide Hälften eines Kerns), zugewiesener Kontext (E-072: 25 bis 30 % Decode je nach Größe), Hintergrundlast der VM. Der Sweep `perf-baseline.yml` (Lauf 49379802352) misst Threads 1 bis 4 mal Platzierung (frei, verteilt, Geschwister) mal Kontext 0, 2048, 4096 mit STREAM auf derselben VM; erst sein Ergebnis sagt, wie viel davon holbar ist.
+
+**Wichtig für die Qualitätsdeutung:** Googles Behälter ist **kein** Q4_0-Äquivalent der eigenen Datei, sondern ein Gemisch aus int2 (384 MB), int4 (352 MB) und int8 (41 MB) im Hauptgraphen (Graphanalyse, Lauf 48488205048); ein Teil des Tempovorteils kommt aus den weniger gelesenen Bytes (0,78 gegen 1,41 GB je Token), nicht aus der Engine. Ein eigener Export mit durchgehend int4 (dynamic_wi4b32_afp32) liest mehr Bytes und wird voraussichtlich weniger schnell sein als Googles Container; das ist der Grund, warum die Zerlegung (A gegen B gegen C, Lauf E-128) nötig ist, bevor ein Vorteil „bei gleicher Qualität“ behauptet wird.
+
 ## Nachtrag E-127 (14.12.2026, Läufe 49357632228, 49357641110, 49357650032, 49357697108, 49357718603, 49363927437, 49363940017, 49364338069, 49364348276, 49364355308, 49364364315)
 
 **E4B auf demselben Stand, llama.cpp gegen LiteRT-LM (gleiche Fälle, gleiche Seeds):**
