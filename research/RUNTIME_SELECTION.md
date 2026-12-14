@@ -131,6 +131,26 @@ Befunde (alle gemessen, Cloud-VM):
 
 Folge für das 30-tok/s-Ziel: Es ist **auf diesem x86-VM-Typ mit 4 Threads erreicht und knapp** (29,8 bis 30,5 bei Kontext 4096), mit Kontext 2048 sicher überschritten. Auf ARM mit 4 Kernen und auf dem Xeon der E-127-Paarung nicht. Das ist eine Cloud-Aussage zum Benchmark-Befehl mit synthetischem Prompt; das Tempo einer vollständigen Arbeitsantwort (Fachengine, Prefill echter Dokumente) steht aus, und für Büro-Hardware gilt wie bisher: nicht gemessen.
 
+## Speichergrenzen ohne Swap (E-130, Läufe 49364338069, 49364348276, 49364355308, 49364364315, 49397205027, 49397212339, 49397218085, 49397225734, 49397233403, 49397240355; 14.12.2026)
+
+Harte Gruppengrenze (systemd-Scope, `MemoryMax`, `MemorySwapMax=0`), je Engine zwei Läufe kalt und zwei warm, gemessen wird der Prozess, der das Modell hält (llama-Server oder die Python-Sitzung mit LiteRT-LM). Das ist **nicht** der vollständige KI-Stack (Fachengine, Dokumentenverarbeitung, Hüllenprozess) und **nicht** der Rechner: Betriebssystem und Bürosoftware kommen hinzu. Jeder Auftrag ist eine eigene VM; das Tempo gilt nur innerhalb eines Auftrags.
+
+| Grenze | E2B llama.cpp | E2B LiteRT-LM | E4B llama.cpp | E4B LiteRT-LM |
+|---:|---|---|---|---|
+| 1500 MB | beendet | **läuft**, 24,5 tok/s, Druck 0,06 bis 0,24 % der Zeit, Kaltstart 7,6 s | – | – |
+| 2000 MB | beendet | läuft, 23 bis 26 tok/s | – | – |
+| 2500 MB | beendet | läuft, 17 bis 18 tok/s (Druck bis 0,5 %), Kaltstart 5,2 s | – | – |
+| 3000 MB | läuft, 13,6 bis 14,2 tok/s, PSS 2506 MB | läuft, 27 bis 28 tok/s | beendet | **läuft**, 8,6 bis 8,8 tok/s, Druck bis 0,6 %, Kaltstart 30 s |
+| 4000 MB | – | – | beendet | läuft, 13,8 bis 14,9 tok/s |
+| 5000 MB | – | – | läuft, 10 tok/s | läuft, 14 tok/s |
+| 6000 MB | – | – | läuft, 6,4 bis 6,7 tok/s | läuft, 10 tok/s |
+| 7200 MB, 3600 MB | läuft | läuft | läuft | läuft |
+
+- **llama.cpp** braucht mehr als 2,5 GB (E2B) und mehr als 4,0 GB (E4B) als Gruppengrenze; darunter wird es vom System beendet (Signal 15), es antwortet nicht. Sein Speicher ist anonymer Speicher (2490 und 4206 MB), er lässt sich nicht verdrängen.
+- **LiteRT-LM** läuft bis hinunter zu 1500 MB (E2B) und 3000 MB (E4B), weil der Hauptteil (1,1 und 2,5 GB) gemappte Dateiseiten sind, die das System bei Bedarf verdrängt und neu liest. Der Preis sind bis zu 0,6 % der Zeit Speicherdruck und ein langsamerer Kaltstart (E4B 30 s bei 3000 MB gegen 10 s bei 5000 MB). Das Tempo sinkt bei E4B unter Druck kaum (8,7 gegen 9,0 tok/s, anderer Läufer).
+- Die Aussage gilt für kurze Unterhaltungen mit vier Zügen. Lange Kontexte, mehrere Dokumente und gleichzeitige Bürosoftware sind damit **nicht** belegt: unter echtem Druck steigt der Anteil des Neulesens vom Datenträger, und auf einer langsamen Platte (HDD) kann die Verdrängung das Tempo deutlich stärker kosten als in der Cloud-VM mit schneller Platte.
+- **Folgerung für 4 und 8 GB Systemspeicher** (Rechnung, nicht Qualifikation): Zieht man von 4096 MB beispielhaft 1500 MB für Betriebssystem und Bürosoftware ab, bleiben rund 2600 MB. Dort läuft LiteRT E2B mit gemessen 1450 MB, llama.cpp mit 2506 MB gerade so nicht sicher (an der Grenze, beendet bei 2500 MB). Bei 8192 MB abzüglich 1500 MB bleiben 6700 MB: E4B läuft mit beiden, mit llama.cpp bei kurzem Kontext 4221 MB, bei langem Kontext 6915 MB (Lauf 48299734991) nur knapp. Die Annahme 1500 MB für Betriebssystem und Büro ist ein Platzhalter, die Messung auf echten Geräten steht aus.
+
 ## Nachtrag E-127 (14.12.2026, Läufe 49357632228, 49357641110, 49357650032, 49357697108, 49357718603, 49363927437, 49363940017, 49364338069, 49364348276, 49364355308, 49364364315)
 
 **E4B auf demselben Stand, llama.cpp gegen LiteRT-LM (gleiche Fälle, gleiche Seeds):**
