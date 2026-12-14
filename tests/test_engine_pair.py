@@ -93,3 +93,9 @@ def test_the_llama_side_starts_the_server_with_its_slot_directory_and_reads_the_
     assert rc == 0 and res["ready"] is True and len(res["turns"]) == 4
     assert res["turns"][0]["text"] == "Guten Tag Frau Muster" and res["turns"][0]["completion_tokens"] == 4 and "-lm" in res["argv_flags"]
     assert res["stop_s"] >= 0 and (tmp_path / "pid.txt").read_text().strip().isdigit()
+
+
+def test_a_memory_limit_wraps_the_command_in_a_scope_without_swap_and_zero_means_none():
+    assert E.wrap_limit("python x.py", 0) == "python x.py"
+    w = E.wrap_limit("python x.py", 3600)
+    assert w.startswith("systemd-run --scope") and "MemoryMax=3600M" in w and "MemorySwapMax=0" in w and w.endswith("python x.py")

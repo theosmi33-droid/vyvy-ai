@@ -20,6 +20,10 @@ on:
       threads:
         type: string
         default: "4"
+      memory_max_mb:
+        description: "Pressure test: hard memory limit of the kernel group of every run in decimal MB, no swap (0 = none); a measurement condition, not a change of the class budget"
+        type: string
+        default: "0"
 
 permissions:
   contents: read
@@ -33,6 +37,7 @@ jobs:
       MODEL: ${{ inputs.model }}
       REPS: ${{ inputs.reps }}
       THREADS: ${{ inputs.threads }}
+      MEMMAX: ${{ inputs.memory_max_mb }}
       GH_TOKEN: ${{ github.token }}
       LITERT_E2B_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
       LITERT_E4B_REV: f254b5ba6e36f7d89cc7892e268e9877bc20f0a0
@@ -41,7 +46,7 @@ jobs:
       - name: Validate the inputs
         run: |
           set -euo pipefail
-          [[ "$MODEL" =~ ^(e2b|e4b)$ && "$REPS" =~ ^[1-4]$ && "$THREADS" =~ ^[0-9]{1,2}$ ]]
+          [[ "$MODEL" =~ ^(e2b|e4b)$ && "$REPS" =~ ^[1-4]$ && "$THREADS" =~ ^[0-9]{1,2}$ && "$MEMMAX" =~ ^[0-9]{1,5}$ ]]
           if [ "$MODEL" = e2b ]; then
             echo "PROFILE=edge-4gb/main/gemma-4-e2b-q40-ple-q3" >> "$GITHUB_ENV"; echo "ARTIFACT_RUN=48203573862" >> "$GITHUB_ENV"
           else
@@ -107,11 +112,11 @@ jobs:
           sudo env "PATH=$PATH" python tools/engine_pair.py \
             --run "llama:python tools/engine_pair_run.py --engine llama --server $PWD/build/bin/llama-server --model $PWD/model-dl/$MODEL_GGUF --profile $PROFILE --threads $THREADS --load-mode none --pidfile {pidfile}" \
             --run "litert:python tools/engine_pair_run.py --engine litert --model $LITERT_FILE --threads $THREADS --context $CTX --cache-dir /tmp/litert-cache-pair --pidfile {pidfile}" \
-            --cache-dir /tmp/litert-cache-pair --reps "$REPS" --out "pair-$MODEL.json" | tee -a "$GITHUB_STEP_SUMMARY"
+            --cache-dir /tmp/litert-cache-pair --reps "$REPS" --memory-max-mb "$MEMMAX" --out "pair-$MODEL-$MEMMAX.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: engine-pair-${{ inputs.model }}
+          name: engine-pair-${{ inputs.model }}-${{ inputs.memory_max_mb }}
           path: |
             pair-*.json
             machine.txt

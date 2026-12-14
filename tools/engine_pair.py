@@ -38,6 +38,14 @@ def drop_caches() -> bool:
     return False
 
 
+def wrap_limit(command: str, memory_max_mb: int) -> str:
+    """The command inside a transient systemd scope with a hard memory limit and no swap (a kernel group of its own): the pressure test of E-127. 0 = no limit. The limit is a measurement condition,
+    never a change of the class budget."""
+    if memory_max_mb <= 0:
+        return command
+    return f"systemd-run --scope --quiet --collect -p MemoryMax={memory_max_mb}M -p MemorySwapMax=0 {command}"
+
+
 def sample_memory(pid: int) -> dict[str, float]:
     """kB of /proc/<pid>/smaps_rollup as MB: Pss, Rss, anonymous and file part (Pss_Anon, Pss_File), or {} if the process is gone."""
     keys = {"Pss": "pss_mb", "Rss": "rss_mb", "Pss_Anon": "pss_anon_mb", "Pss_File": "pss_file_mb"}
@@ -145,12 +153,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--run", action="append", required=True, help='name:command (exactly two); the command may use {pidfile}')
     ap.add_argument("--reps", type=int, default=2, help="rounds of the order A B B A")
     ap.add_argument("--cache-dir", action="append", default=[], help="a compile cache directory to remove before every cold run (temporary, owned by this run)")
+    ap.add_argument("--memory-max-mb", type=int, default=0, help="hard memory limit of the kernel group of every child in decimal MB (needs root and systemd); 0 = none")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     if len(a.run) != 2:
         ap.error("exactly two --run")
     names = [r.split(":", 1)[0] for r in a.run]
-    cmds = dict(r.split(":", 1) for r in a.run)
+    cmds = {k: wrap_limit(v, a.memory_max_mb) for k, v in (r.split(":", 1) for r in a.run)}
     order: list[str] = []
     for _ in range(a.reps):
         order += [names[0], names[1], names[1], names[0]]
@@ -165,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
     summary = {n: {s: summarize(runs[n][s]) for s in ("cold", "warm")} for n in names}
     cmp = {"decode_turn1_warm": distinct(*(summary[n]["warm"]["per_turn"][0]["decode_tok_s"] if summary[n]["warm"]["per_turn"] else {} for n in names)),
            "peak_pss_warm": distinct(*(summary[n]["warm"]["peak_pss_mb"] for n in names))}
-    report = {"order": order, "platform": platform.platform(), "machine": platform.machine(), "python": sys.version.split()[0], "cpu_count": os.cpu_count(), "summary": summary, "comparison": cmp,
+    report = {"memory_max_mb": a.memory_max_mb, "order": order, "platform": platform.platform(), "machine": platform.machine(), "python": sys.version.split()[0], "cpu_count": os.cpu_count(), "summary": summary, "comparison": cmp,
               "note": "first/second follow the order of --run; 'overlap' means the ranges of the two engines touch: no difference is claimed. Different model containers: a statement about engines with their files, not about quality.",
               "runs": runs}
     Path(a.out).write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
