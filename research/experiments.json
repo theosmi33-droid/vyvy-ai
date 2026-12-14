@@ -2553,5 +2553,29 @@
   "model_hash": "",
   "quality": "Keine neue Messung, Stand der Belege: llama.cpp `draft-mtp` (docs/speculative.md): Entwurfslänge Standard 3, Gewinn nur, wenn die Verifikation billiger ist als sequenzielle Erzeugung und viele Entwürfe angenommen werden; die Seite enthält keine CPU-Werte und beschreibt Gemma 4 nicht (Gemma-Entwürfe erscheinen nur bei EAGLE-3). Googles LiteRT-Seite zu Gemma 4: bis 1,5× auf mobilen CPUs, E4B auf CPU „für alle Aufgaben empfohlen“, E2B selektiv (bei freier Eingabe leicht langsamer). Eigene Messung auf x86-Cloud mit den eigenen Dateien: E2B mtp2 −24 % (Annahme 0,53, Antworten zu 75 % gleich), E4B mtp2 −8,5 % bei Annahme 0,74, mtp4 −9,5 %; LiteRT-eigene Spekulation (E-075, 3 Maschinen): bis 1,38× bei Extraktion, bei Liste und Erklärung 0,70 bis 0,88×, auf EPYC 7763 durchweg langsamer. n-Gramm: kein Gewinn (E-121). Schluss: auf CPU-Cloud-Kernen kein Nettogewinn; ein aufgabenabhängiger Einsatz (nur Extraktion und Zusammenfassung, bei gleichen Antworten) bleibt zu prüfen, braucht aber die LiteRT-Laufzeit, die nicht der Produktpfad ist.",
   "decision": "Nicht aktiviert; offen: Zielhardware mit SME oder GPU, LiteRT-Pfad als eigene Laufzeit (Eigentümerentscheidung)."
+ },
+ {
+  "id": "E-127",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "hypothesis": "LiteRT-LM bleibt bei gleicher Messgröße (PSS, Spitze, kalter und warmer Start, Dauerbetrieb) innerhalb der Klassenbudgets (Edge 4000 MB, Professional 8000 MB) und hält die Qualitätstore auf E2B und E4B; dann ist sein Decode-Vorsprung (1,24- bis 1,65-fach, E2B, vier VMs) ein Gesamtgewinn gegenüber llama.cpp im Modus -lm none",
+  "status": "QUEUED",
+  "depends_on": [
+   "E-124",
+   "E-125",
+   "E-079"
+  ],
+  "commit": "",
+  "run_id": "",
+  "workflow": "litert-profile.yml, same-vm-engines.yml, litert-lifecycle.yml (nach Wiederherstellung der Verbindung zu GitHub: 14.12.2026 war api.github.com nicht erreichbar)",
+  "runtime_version": "LiteRT-LM (Paket 0.20.1) gegen llama.cpp 8387d233 mit -lm none",
+  "hardware": "GitHub-Runner, je Zeile dieselbe VM, ABBA",
+  "model_hash": "",
+  "quality": "Vorlage: research/RUNTIME_SELECTION.md (Lücken: Speicherspitze, E4B, Dauerbetrieb, Plattformen, Werkzeugausgabe, Gewichtsformat, Büro-Hardware). Noch nichts gemessen.",
+  "decision": "Kein Engine-Wechsel ohne Gesamtnutzen, Eigentümerfreigabe und unabhängige Abnahme; Freeze der Modelldateien bleibt.",
+  "reason": ""
  }
 ]
