@@ -944,13 +944,21 @@
   "openbmb/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF": {
    "repo": "openbmb/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF",
    "org": "openbmb",
+   "european": false,
+   "source_format": "gguf",
+   "languages": [
+    "en",
+    "zh"
+   ],
+   "german_card": false,
+   "config_model_type": null,
    "license": "apache-2.0",
    "license_class": "permitted",
    "architecture": "minicpm5_moe",
    "total_b": 7.27,
    "active_b_hint_from_name": 2.5,
-   "last_modified": "2026-12-05T12:28:45.000Z",
-   "downloads": 12952,
+   "last_modified": "2026-12-14T09:06:40.000Z",
+   "downloads": 17805,
    "files_gb": {
     "MiniCPM5-15B-A2_5B-Q3_gud-LCO.gguf": 6.82
    },
@@ -962,13 +970,21 @@
   "openbmb/MiniCPM5-15B-A2.5B-Q4_K_M-LCO-GGUF": {
    "repo": "openbmb/MiniCPM5-15B-A2.5B-Q4_K_M-LCO-GGUF",
    "org": "openbmb",
+   "european": false,
+   "source_format": "gguf",
+   "languages": [
+    "en",
+    "zh"
+   ],
+   "german_card": false,
+   "config_model_type": null,
    "license": "apache-2.0",
    "license_class": "permitted",
    "architecture": "minicpm5_moe",
    "total_b": 9.64,
    "active_b_hint_from_name": 2.5,
-   "last_modified": "2026-12-05T12:27:46.000Z",
-   "downloads": 4272,
+   "last_modified": "2026-12-14T09:06:10.000Z",
+   "downloads": 8964,
    "files_gb": {
     "MiniCPM5-15B-A2_5B-Q4_K_M-LCO.gguf": 9.19
    },
@@ -980,13 +996,21 @@
   "openbmb/MiniCPM5-15B-A2.5B-GGUF": {
    "repo": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
    "org": "openbmb",
+   "european": false,
+   "source_format": "gguf",
+   "languages": [
+    "en",
+    "zh"
+   ],
+   "german_card": false,
+   "config_model_type": null,
    "license": "apache-2.0",
    "license_class": "permitted",
    "architecture": "minicpm5_moe",
    "total_b": 15.0,
    "active_b_hint_from_name": 2.5,
-   "last_modified": "2026-12-03T14:02:41.000Z",
-   "downloads": 136604,
+   "last_modified": "2026-12-14T09:02:25.000Z",
+   "downloads": 231826,
    "files_gb": {
     "MiniCPM5-15B-A2.5B-Q4_K_M.gguf": 9.12,
     "MiniCPM5-15B-A2.5B-Q8_0.gguf": 15.97,
@@ -6215,7 +6239,7 @@
    "architecture": "wemm_audio",
    "total_b": 1.07,
    "active_b_hint_from_name": 3.0,
-   "last_modified": "2026-12-14T03:08:31.000Z",
+   "last_modified": "2026-12-14T07:27:20.000Z",
    "downloads": 1716,
    "files_gb": {
     "audio.gguf": 2.14,
@@ -6440,6 +6464,50 @@
    "smallest_file_gb": 5.37,
    "edge": false,
    "professional": true,
+   "status": "neu"
+  },
+  "Tiiny/ThinkingCap-Qwen4-35B-A3B-Q4_0-QAT-GGUF": {
+   "repo": "Tiiny/ThinkingCap-Qwen4-35B-A3B-Q4_0-QAT-GGUF",
+   "org": "Tiiny",
+   "european": false,
+   "source_format": "gguf",
+   "languages": [],
+   "german_card": false,
+   "config_model_type": null,
+   "license": "apache-2.0",
+   "license_class": "permitted",
+   "architecture": "qwen4exp",
+   "total_b": 55.52,
+   "active_b_hint_from_name": 3.0,
+   "last_modified": "2026-12-14T09:49:45.000Z",
+   "downloads": 0,
+   "files_gb": {
+    "ThinkingCap-Qwen4-35B-A3B-Q4_0-QAT-Pure-Q4_0.gguf": 42.33
+   },
+   "smallest_file_gb": 42.33,
+   "edge": false,
+   "professional": false,
+   "status": "neu"
+  },
+  "Tiiny/ThinkingCap-Qwen4-35B-A3B-Q4_0-QAT": {
+   "repo": "Tiiny/ThinkingCap-Qwen4-35B-A3B-Q4_0-QAT",
+   "org": "Tiiny",
+   "european": false,
+   "source_format": "gguf",
+   "languages": [],
+   "german_card": false,
+   "config_model_type": "qwen4_moe",
+   "license": "apache-2.0",
+   "license_class": "permitted",
+   "architecture": null,
+   "total_b": null,
+   "active_b_hint_from_name": 3.0,
+   "last_modified": "2026-12-14T09:49:38.000Z",
+   "downloads": 0,
+   "files_gb": {},
+   "smallest_file_gb": null,
+   "edge": false,
+   "professional": false,
    "status": "neu"
   }
  }
