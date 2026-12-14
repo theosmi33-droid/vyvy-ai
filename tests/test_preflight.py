@@ -12,7 +12,7 @@ spec.loader.exec_module(P)
 
 
 def test_the_repository_passes_its_own_preflight():
-    for name in (P.check_adapters, P.check_profiles, P.check_workflows, P.check_workflow_yaml, P.check_slot_directories, P.check_thread_values, P.check_pdf_dependency, P.check_tests):
+    for name in (P.check_adapters, P.check_profiles, P.check_workflows, P.check_workflow_yaml, P.check_slot_directories, P.check_thread_values, P.check_pdf_dependency, P.check_env_same_step, P.check_tests):
         ok, why = name()
         assert ok, why
 
@@ -75,3 +75,16 @@ def test_a_document_measurement_without_the_pdf_reader_is_found(tmp_path, monkey
     (r / ".github" / "workflows" / "m.yml").write_text("name: m\njobs:\n  j:\n    steps:\n      - run: python tools/product_check.py\n")
     ok, why = P.check_pdf_dependency()
     assert not ok and "m.yml" in why
+
+
+def test_a_step_that_reads_what_it_only_wrote_for_the_next_steps_is_found(tmp_path, monkeypatch):
+    import pytest
+
+    pytest.importorskip("yaml")
+    r = _repo(tmp_path, monkeypatch)
+    bad = "name: m\njobs:\n  j:\n    steps:\n      - name: smoke\n        run: |\n          echo \"OWN_FILE=$F\" >> \"$GITHUB_ENV\"\n          python -c \"import os; print(os.environ['OWN_FILE'])\"\n"
+    (r / ".github" / "workflows" / "m.yml").write_text(bad)
+    ok, why = P.check_env_same_step()
+    assert not ok and "OWN_FILE" in why
+    (r / ".github" / "workflows" / "m.yml").write_text(bad.replace("          python", "          export OWN_FILE=\"$F\"\n          python"))
+    assert P.check_env_same_step()[0]

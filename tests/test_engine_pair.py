@@ -107,3 +107,14 @@ def test_text_agreement_counts_exact_matches_and_the_common_prefix():
     r = T.agreement([["Guten Tag", "abc"]], [["Guten Tag", "abd"]])
     assert r["pairs"] == 2 and r["exact"] == 1 and r["rows"][1]["prefix_chars"] == 2
     assert T.common_prefix("", "x") == 0
+
+
+def test_the_difference_map_of_two_files_names_the_differing_blocks(tmp_path):
+    import litert_export as X
+
+    a, b = tmp_path / "a.bin", tmp_path / "b.bin"
+    a.write_bytes(b"A" * 3000 + b"X" * 10 + b"A" * 3000)
+    b.write_bytes(b"A" * 3000 + b"Y" * 10 + b"A" * 3000)
+    r = X.diff_blocks(a, b, block=1024)
+    assert r["blocks_differing"] == 1 and r["bytes_differing"] == 10 and r["first_offset"] == 2048 == r["last_offset"]
+    assert X.diff_blocks(a, a, block=1024)["blocks_differing"] == 0

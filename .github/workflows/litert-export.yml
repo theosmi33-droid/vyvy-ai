@@ -71,7 +71,7 @@ jobs:
         run: |
           set -euo pipefail
           pip install -q pyyaml
-          python tools/preflight.py --only workflow_yaml,slots,threads,pdf,profiles,workflows,tests | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/preflight.py --only workflow_yaml,env_same_step,slots,threads,pdf,profiles,workflows,tests | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Disk, swap for the export only (switched off before every measurement)
         timeout-minutes: 10
         run: |
@@ -112,6 +112,7 @@ jobs:
           F="$(find /mnt/work/export/run1 -name '*.litertlm' | head -1)"
           [ -n "$F" ] || { echo "kein .litertlm erzeugt"; exit 1; }
           echo "OWN_FILE=$F" >> "$GITHUB_ENV"
+          export OWN_FILE="$F"  # the line above reaches the NEXT steps only; this step needs it itself (run 49404851469 lost two hours on this)
           sha256sum "$F" | tee own-sha.txt | tee -a "$GITHUB_STEP_SUMMARY"
           ls -la "$F" | tee -a "$GITHUB_STEP_SUMMARY"
           python - <<'PY'

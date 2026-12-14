@@ -49,6 +49,27 @@ def tree_hashes(root: Path) -> dict[str, dict]:
     return {str(p.relative_to(root)): {"bytes": p.stat().st_size, "sha256": sha256(p)} for p in sorted(root.rglob("*")) if p.is_file()}
 
 
+def diff_blocks(a: Path, b: Path, block: int = 1 << 20) -> dict:
+    """Where two files of the same size differ: number of 1 MiB blocks that differ, the first and last differing offset, and the differing bytes inside the blocks. A difference of a few blocks near the
+    start or the end is metadata (time stamps, ids); a difference spread over the whole file is a different arithmetic result (quantisation, order of operations)."""
+    sizes = (a.stat().st_size, b.stat().st_size)
+    out: dict = {"sizes": sizes, "block_bytes": block, "blocks_differing": 0, "blocks_total": (max(sizes) + block - 1) // block, "first_offset": None, "last_offset": None, "bytes_differing": 0}
+    with a.open("rb") as fa, b.open("rb") as fb:
+        i = 0
+        while True:
+            x, y = fa.read(block), fb.read(block)
+            if not x and not y:
+                break
+            if x != y:
+                out["blocks_differing"] += 1
+                d = sum(1 for p, q in zip(x, y) if p != q) + abs(len(x) - len(y))
+                out["bytes_differing"] += d
+                out["first_offset"] = i * block if out["first_offset"] is None else out["first_offset"]
+                out["last_offset"] = i * block
+            i += 1
+    return out
+
+
 def export_once(model: Path, out: Path, recipe: str, cache_length: int, extra: list[str]) -> dict:
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
@@ -103,6 +124,9 @@ def main(argv: list[str] | None = None) -> int:
         h = [{k: v["sha256"] for k, v in r["files"].items()} for r in man["runs"]]
         man["reproducible"] = {"identical_file_sets": set(h[0]) == set(h[1]), "identical_bytes_all_files": h[0] == h[1],
                                "differing_files": sorted(k for k in set(h[0]) | set(h[1]) if h[0].get(k) != h[1].get(k))[:20]}
+    if len(man["runs"]) >= 2 and ok and man.get("reproducible") and man["reproducible"]["differing_files"]:
+        f = man["reproducible"]["differing_files"][0]
+        man["reproducible"]["difference_map"] = diff_blocks(a.out / "run1" / f, a.out / "run2" / f)
     if litertlm:
         man["model_info"] = model_info(litertlm[0])
     a.manifest.write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding="utf-8")
