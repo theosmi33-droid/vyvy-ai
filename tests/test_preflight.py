@@ -45,6 +45,9 @@ def _repo(tmp_path, monkeypatch):
 
 
 def test_a_workflow_that_is_no_yaml_is_found(tmp_path, monkeypatch):
+    import pytest
+
+    pytest.importorskip("yaml")  # the public test image has none; the workflows install it before their own preflight
     r = _repo(tmp_path, monkeypatch)
     (r / ".github" / "workflows" / "x.yml").write_text("steps:\n  - name: a: b\n")
     ok, why = P.check_workflow_yaml()

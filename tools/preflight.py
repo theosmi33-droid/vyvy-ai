@@ -74,8 +74,10 @@ def check_workflows() -> tuple[bool, str]:
 
 def check_workflow_yaml() -> tuple[bool, str]:
     """Every workflow file parses as YAML (a colon in a step name made a run unstartable on 14.12.2026)."""
-    import yaml
-
+    try:
+        import yaml
+    except ImportError:  # the public test image has no PyYAML; the workflows install it and run this check themselves before an expensive run
+        return True, "übersprungen: PyYAML fehlt in dieser Umgebung (die Arbeitsabläufe prüfen es selbst)"
     bad = []
     for wf in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
         try:
