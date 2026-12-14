@@ -48,3 +48,8 @@ Anteile je Schritt (Vorschlag, zu messen): freie deutsche Texte und Konversation
 1. Autorisierung des Eigentümers (Ort, Kontingent, privater Speicher für die Gewichte; öffentliche Artefakte sind für Gewichte ausgeschlossen, also nur Messwerte hochladen, wie bei `vyvy-quantize.yml` ohne `keep`).
 2. Trainingsmengen mit eigenen Seeds und Lizenznachweis je Quelle.
 3. Ein Trainingsablauf, der nur Messwerte als Artefakt ausgibt (Gewichte bleiben im privaten Speicher des Eigentümers).
+
+## Nachtrag 14.12.2026: Bezug zum LiteRT-Export (vorbereitet, nichts gestartet)
+
+- `litert-torch` 0.11.1 kann Gemma 4 mit externem Einbetter für die Per-Layer-Einbettungen exportieren und kennt int4-Rezepte (`dynamic_wi4b32_afp32`, `gemma4_mixed48_b32_octav`); für Hugging-Face-Schichten im Format `gemma_quant` übernimmt es gepackte int2-, int4- und int8-Gewichte ohne Neurundung. Ein QAT-Nachtraining, dessen Ergebnis in diesem Format vorliegt, ließe sich damit unverändert in den LiteRT-Container bringen; ob die hier verwendeten Prüfpunkte (`…-qat-q4_0-unquantized`) dieses Format tragen, ist nicht geprüft.
+- Vorbedingung bleibt unverändert: Autorisierung des Eigentümers für jedes Training, privater Speicher für die Gewichte, Trainingsmengen mit eigenen Seeds. Die Ergebnisse des Export-Versuchs E-128 entscheiden zuerst, ob der Behälter Qualität hält; ohne dieses Ergebnis ist ein Training auf dieses Format nicht begründet (keine Hypothese, kein messbares Ziel).
