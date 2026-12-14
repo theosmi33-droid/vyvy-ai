@@ -1,0 +1,119 @@
+name: Load modes of the same model file, paired in one VM with llama-bench (cold and warm start, prefill, decode, peak memory)
+
+# Directive 14.12.2026: speed claims only from ABBA pairs inside ONE VM, with every single sample, median and spread, cold and warm start apart. The model file is the own file of the operating profile
+# (hash checked against the profile); nothing of it is uploaded, only the measured numbers. Runtime: the commit of the profile, built with llama-bench. Free runner, no billing.
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "Operating profile id (core/operating_profiles.json)"
+        type: string
+        default: "edge-4gb/main/gemma-4-e2b-q40-ple-q3"
+      artifact_run:
+        description: "Run id that holds the model file as artifact vyvy-quant-files (digits)"
+        type: string
+        default: "48203573862"
+      model_file:
+        type: string
+        default: "q40-ple-q3.gguf"
+      modes:
+        description: "Two load modes, comma separated (auto, none, mmap, mlock, mmap+mlock, dio)"
+        type: string
+        default: "auto,none"
+      threads:
+        type: string
+        default: "4"
+      reps:
+        description: "Rounds of the order A B B A"
+        type: string
+        default: "3"
+      depths:
+        description: "KV cache depths in tokens, comma separated"
+        type: string
+        default: "0,2048"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      PROFILE: ${{ inputs.profile }}
+      ARTIFACT_RUN: ${{ inputs.artifact_run }}
+      MODEL_FILE: ${{ inputs.model_file }}
+      MODES: ${{ inputs.modes }}
+      THREADS: ${{ inputs.threads }}
+      REPS: ${{ inputs.reps }}
+      DEPTHS: ${{ inputs.depths }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Validate the inputs
+        run: |
+          set -euo pipefail
+          [[ "$PROFILE" =~ ^[a-z0-9./-]{3,80}$ && "$ARTIFACT_RUN" =~ ^[0-9]{6,20}$ && "$MODEL_FILE" =~ ^[A-Za-z0-9._-]{3,80}\.gguf$ && "$MODES" =~ ^(auto|none|mmap|mlock|mmap\+mlock|dio),(auto|none|mmap|mlock|mmap\+mlock|dio)$ && "$THREADS" =~ ^[0-9]{1,2}$ && "$REPS" =~ ^[1-6]$ && "$DEPTHS" =~ ^[0-9]{1,5}(,[0-9]{1,5}){0,3}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Runtime pin from the profile
+        run: |
+          set -euo pipefail
+          python - <<'PY' > runtime.txt
+          import json, sys
+          sys.path.insert(0, ".")
+          from vyvy_core import runtime_launcher as rl
+          p = rl.load_profile(__import__("os").environ["PROFILE"])
+          print(p["runtime"]["repo"], p["runtime"]["commit"])
+          PY
+          read -r repo commit < runtime.txt
+          [[ "$repo" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$commit" =~ ^[0-9a-f]{40}$ ]]
+          echo "RT_COMMIT=$commit" >> "$GITHUB_ENV"
+          mkdir llama
+          git -C llama init -q
+          git -C llama remote add origin "https://github.com/$repo"
+          git -C llama fetch -q --depth 1 origin "$commit"
+          git -C llama checkout -q FETCH_HEAD
+      - name: Build of llama-bench (same flags as the product runtime)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF > /dev/null
+          cmake --build build -j4 --target llama-bench 2>&1 | tail -2
+          sha256sum build/bin/llama-bench | tee -a "$GITHUB_STEP_SUMMARY"
+          build/bin/llama-bench --help 2>&1 | grep -E "load-mode|repack" | head -4 | tee -a "$GITHUB_STEP_SUMMARY" || true
+      - name: Own model file from the artifact (hash checked against the profile)
+        run: |
+          set -euo pipefail
+          mkdir -p model-dl
+          gh run download "$ARTIFACT_RUN" -n vyvy-quant-files -D model-dl --repo "${{ github.repository }}"
+          python - <<'PY'
+          import hashlib, os, sys
+          sys.path.insert(0, ".")
+          from vyvy_core import runtime_launcher as rl
+          p = rl.load_profile(os.environ["PROFILE"])
+          h = hashlib.sha256()
+          with open("model-dl/" + os.environ["MODEL_FILE"], "rb") as f:
+              for b in iter(lambda: f.read(1 << 22), b""):
+                  h.update(b)
+          assert h.hexdigest() == p["model"]["sha256"], "Prüfsumme der Modelldatei weicht vom Betriebsprofil ab"
+          print("Prüfsumme der Modelldatei stimmt mit dem Betriebsprofil")
+          PY
+      - name: Machine
+        run: |
+          { lscpu | grep -E "Model name|Thread|Core|Socket"; grep -E "MemTotal|MemAvailable" /proc/meminfo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Paired measurement (A B B A), cold and warm
+        run: |
+          set -euo pipefail
+          sudo env "PATH=$PATH" python tools/loadmode_bench.py --bench "$PWD/build/bin/llama-bench" --model "$PWD/model-dl/$MODEL_FILE" --threads "$THREADS" --modes "$MODES" --reps "$REPS" --depths "$DEPTHS" --runtime-commit "$RT_COMMIT" --out loadmode.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: loadmode-bench
+          path: |
+            loadmode.json
+            machine.txt
+          retention-days: 30
+          if-no-files-found: ignore
