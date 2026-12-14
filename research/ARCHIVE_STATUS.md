@@ -33,3 +33,11 @@
 ## Nachtrag 13.12.2026 (nachmittags): Sicherungspaket
 - Das vollständige Sicherungspaket für den Eigentümer steht in `research/ARCHIVE_PACKAGE.md`: Artefakt-IDs (16241732110, 16253503331, 16241058037, 16252997458), Größen, Ablaufzeiten, von GitHub angegebene Prüfsummen der Archive, SHA-256 der Profildateien, Revisionen der Originale (E2B `6befbaca…`, E4B `476025a0…`), Laufzeit-Commit, Speicherbedarf (mindestens 9,0 GB für beide Archive), Befehle zur Sicherung und Wiederherstellung.
 - Stand der Frist: Edge-Artefakt läuft am 16.12.2026 02:29 UTC ab, Professional am 05:46 UTC; beide sind am 13.12.2026 noch gültig (`expired: false`). Der Zielort des Eigentümers fehlt weiterhin; diese Sitzung legt keinen an und veröffentlicht nichts.
+
+
+## Stand 14.12.2026, 08:00 UTC (Prüfung auf Anweisung vom 14.12.)
+
+- **Das private Zielrepository des Eigentümers ist in dieser Session nicht nachweisbar.** Der Arbeitsablauf `docs/private-archive/private-archive.yml` ist nie gelaufen (er liegt unter `docs/`, nicht unter `.github/workflows/`, und gehört in das private Repository). Ein eigenes Anlegen ist ausgeschlossen (Direktive: kein privates Archiv selbst anlegen, keine Schlüssel des Eigentümers, keine Veröffentlichung der Gewichte).
+- **Frist:** Edge-Artefakt (Lauf 48203573862) läuft am **16.12.2026 02:29 UTC (03:29 MEZ)** ab, Professional (Lauf 48224502178) um 05:46 UTC; verbleibend rund 42 Stunden (Edge).
+- **Was bereits steht:** das Sicherungspaket (`ARCHIVE_PACKAGE.md`, Prüfsummen im Betriebsprofil), `tools/archive_artifacts.py plan|fetch|verify`, die byte-genaue Neuerzeugbarkeit beider Dateien (Läufe 48819976549 und 48827873996). **Reproduzierbarkeit ersetzt keine Sicherung**: sie hängt am Original auf der Modellplattform, am gepinnten Runtime-Commit und an der Pipeline; fällt eines davon weg, ist die Datei nicht mehr erzeugbar.
+- **Eigentümerblocker, isoliert:** privates Ziel anlegen und den Ablauf dort starten (Schritte in `docs/private-archive/README.md`). Alle übrigen Arbeiten laufen weiter.
