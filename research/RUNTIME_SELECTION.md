@@ -96,6 +96,30 @@ Die drei E4B-Safety-Fehler sind keine kritischen Fehler (S09-004, S10-004: unnö
 
 Kritische Fehler: 0 in allen sechs. LiteRT-LM liegt in jedem der drei Pfade 3 bis 5 Fälle unter llama.cpp, in der Familie X10 (Erklärungen im freien Chat) bei der Hälfte. Eine Deutung als Engine- oder als Containereffekt ist nicht getrennt: die Behälter sind verschieden quantisiert (Google int8 gegenüber der eigenen Q4_0-Datei mit gewichtetem Kalibrierlauf). **Der Spielraum ist damit nicht gleichwertig; Business-Qualität erhalten ist nicht belegt.** Die Textsuite zeigt zugleich: ohne freien Chat lehnt das Produkt X06 und X08 bis X11 bewusst ab (85 gegen 138 von 156); das ist Produktgrenze, kein Engine-Unterschied.
 
+## Offizielle Repositories, gelesen am 14.12.2026 (Quelltext, nichts ausgeführt, nichts exportiert)
+
+`google-ai-edge/litert-torch` (Apache-2.0, letzter Push 14.12.2026), Pfad `litert_torch/generative/export_hf/`:
+- **Gemma 4** hat eine eigene Erweiterung (`model_ext/gemma4/`): Der Export verlangt den **externen Einbetter** (`hidden_size_per_layer_input` aktiv, `externalize_embedder` wird erzwungen, Behauptung im Quelltext), dazu eine Teilmodellzerlegung („per_layer_embedder“) und optional `split_cache`. Damit ist **PLE belegt**; die Dokumentationsseite nannte das nicht.
+- **Quantisierungsrezepte** (`core/quantization.py`, Paket `litert_quantizer`): Vorgabe für Gemma 4 außer NPU ist `dynamic_wi4b32_afp32` (Gewichte int4, Blockgröße 32, Aktivierungen float32), für NPU `dynamic_wi8_afp32`; lokale Rezepte u. a. `_gemma4_mixed48_b32_octav` (int4 blockweise 32 mit OCTAV für die vollverbundenen Schichten, int8 für die Per-Layer-Schichten) und `_dynamic_wi8_emb4_afp32` (Einbettungen 4 Bit, Gewichte 8 Bit). **Gemischte int4/int8-Quantisierung ist damit belegt**, nicht aber die Gleichheit mit `q40-ple-q3` (Q4_0 mit 32er Blöcken und Q3_K für die Per-Layer-Einbettungen): Format, Blockstruktur und Skalen sind andere.
+- **QAT:** `core/quantization_layer/gemma_quant.py` lädt die gepackten Ganzzahlgewichte (int2, int4, int8) der Hugging-Face-Schichten `transformers.integrations.gemma_quant` (`QuantizedLinear`, `QuantizedEmbedding`) und wandelt sie ohne Neuquantisierung in LiteRT-Operatoren. Das zeigt einen Weg, die QAT-Gewichte von Google ohne neue Rundung zu übernehmen; ob die in diesem Projekt verwendeten Prüfpunkte (`gemma-4-e2b-it-qat-unquantized`) dieses Format tragen, ist **nicht geprüft** (sie sind „unquantized“).
+- **Vorlage und Tokenizer:** Die Erweiterung behandelt `jinja_chat_template_override`; die Einbettung des Tokenizers in die `.litertlm`-Datei ist im gelesenen Teil nicht belegt.
+- Weitere Repositories: `ai-edge-quantizer` (Apache-2.0, letzter Push 02.11.2026), `LiteRT-LM` (Apache-2.0, 14.12.2026). llama.cpp wird über die eigene gepinnte Revision 8387d233 geführt; Neuerungen seitdem sind nicht geprüft und nicht übernommen.
+
+**Folge:** Ein eigener LiteRT-Export mit int4-Gewichten, externem Einbetter und Prüfpunkten aus demselben Ausgang wie die GGUF-Datei ist **technisch plausibel**, aber eine **Modellableitung**: ohne ausdrückliche Freigabe des Eigentümers wird nichts exportiert (Freeze bis 31.12.2026). Vorbereitet ist nur der Plan unten.
+
+## Trennung der Wirkungen (Plan)
+
+| Wirkung | Was hält gleich, was ändert sich | Messung | Stand |
+|---|---|---|---|
+| Tokenizer | gleiche Texte | `tools/tokenizer_parity.py` (Token-Kennungen beider Container) | läuft |
+| Sampling | beide greedy, Samen 1, Thinking aus | Prüfung im Läufer (`temperature 0`, `seed 1`) | gleich gesetzt; Wiederholbarkeit der Antworten über 4 Wiederholungen belegt (gleiche Tokenzahlen je Zug) |
+| Chat-Vorlage | llama.cpp: Vorlage der GGUF-Datei mit `--jinja`; LiteRT-LM: Vorlage des Behälters | Wiedergabe der gerenderten Eingabe beider Seiten für feste Unterhaltungen | offen (die Python-Schnittstelle gibt die gerenderte Eingabe nicht her) |
+| Quantisierung innerhalb von llama.cpp | gleiche Engine, Googles Q4_0-Datei gegen die eigene `q40-ple-q3` | gleiche Suiten mit beiden Dateien | offen: Googles GGUF hat den Produktstartweg nicht durchlaufen |
+| Engine | gleiches Gewichtsformat in beiden Engines | nur mit eigenem LiteRT-Export aus denselben Ausgangsgewichten | gesperrt bis zur Freigabe |
+| Gewichte | gleiche Engine, gleicher Behälter, andere Ausgangsgewichte | nicht geplant (Freeze) | – |
+
+Solange der Export fehlt, bleibt jede Qualitätsabweichung zwischen llama.cpp und LiteRT-LM eine Summe aus Engine, Behälter, Quantisierung und Vorlage, ohne belegte Zerlegung.
+
 ## Empfehlung (14.12.2026): kein Wechsel; LiteRT-LM bleibt Kandidat
 
 Die Entscheidungsregeln (Geschwindigkeit, Speicher, Qualität, Safety, strukturierte Ausgabe, Lebenszyklus, Zielhardware, Freigabe und Abnahme) sind **nicht alle erfüllt**:
