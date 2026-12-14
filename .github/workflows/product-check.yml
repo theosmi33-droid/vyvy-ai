@@ -108,6 +108,8 @@ jobs:
           python-version: "3.12"
       - name: Document adapter (the product reads PDFs through pypdf; without it every PDF of a measurement is empty text)
         run: pip install --quiet pypdf==6.1.3
+      - name: Preflight (adapters, profiles, workflow inputs, test paths) before any model run
+        run: python tools/preflight.py
       - name: Runtime pin from the profile
         run: |
           set -euo pipefail
