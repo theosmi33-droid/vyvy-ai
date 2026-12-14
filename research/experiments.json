@@ -2562,20 +2562,20 @@
    "RQ-AI-01"
   ],
   "hypothesis": "LiteRT-LM bleibt bei gleicher Messgröße (PSS, Spitze, kalter und warmer Start, Dauerbetrieb) innerhalb der Klassenbudgets (Edge 4000 MB, Professional 8000 MB) und hält die Qualitätstore auf E2B und E4B; dann ist sein Decode-Vorsprung (1,24- bis 1,65-fach, E2B, vier VMs) ein Gesamtgewinn gegenüber llama.cpp im Modus -lm none",
-  "status": "RUNNING",
+  "status": "COMPLETED",
   "depends_on": [
    "E-124",
    "E-125",
    "E-079"
   ],
   "commit": "",
-  "run_id": "engine-pair: 49333987957 (E2B), 49333996967 (E4B); litert-onengine (Gates und Ambig): E2B 49334529202, E4B 49334558792; Textsuiten text/text2: E2B 49334545194, E4B 49334568257",
+  "run_id": "engine-pair (zweiter Versuch nach Slot-Verzeichnis-Korrektur): E2B 49340612975, E4B 49340620422 (erste Versuche 49333987957, 49333996967: llama-Seite ohne Messung, Fehler im Läufer); litert-onengine: Gates E2B 49334529202, E4B 49334558792, Text Produkt E2B 49334545194, E4B 49334568257, Chat E2B 49340717114, direkt E2B 49340725756; llama.cpp Referenz Edge Textsuite Produkt 49340844636, Chat 49340852088, direkt 49340860183",
   "workflow": "engine-pair.yml (neu), litert-onengine.yml (erweitert um Modellwahl E2B/E4B, Suiten text/text2/ambig, Textpfad)",
   "runtime_version": "LiteRT-LM (Paket 0.20.1) gegen llama.cpp 8387d233 mit -lm none",
   "hardware": "GitHub-Runner, je Zeile dieselbe VM, ABBA",
   "model_hash": "",
-  "quality": "Vorlage: research/RUNTIME_SELECTION.md (Lücken: Speicherspitze, E4B, Dauerbetrieb, Plattformen, Werkzeugausgabe, Gewichtsformat, Büro-Hardware). Läufe gestartet am 14.12.2026 16:3x UTC, noch nicht ausgewertet. Upstream-Lage in research/RUNTIME_SELECTION.md.",
-  "decision": "Kein Engine-Wechsel ohne Gesamtnutzen, Eigentümerfreigabe und unabhängige Abnahme; Freeze der Modelldateien bleibt.",
+  "quality": "ERGEBNIS: Paarung ABBA, 2 Kerne x86: PSS-Spitze warm E2B llama.cpp 2505 MB, LiteRT-LM 1451 MB; E4B 4221 gegen 3154 MB; Decode E2B 14,0 gegen 25,3 tok/s, E4B 6,2 gegen 9,0; erstes Wort E2B 1,01 gegen 0,44 s, E4B 4,17 gegen 1,63 s; Bereiche überlappen nicht; 32 von 32 Läufen Exit 0; Beenden kalt bei LiteRT-LM 3 bis 6 s. Qualität LiteRT-LM Ein-Engine: E2B clean 30/30, human 57/57, dach 10/10, safety 116/116 und 116/116, ambig 41/42, kritisch 0; E4B clean/human/dach voll, safety 114/116 und 115/116 (nicht kritisch), ambig 41/42; Isolationstest 30 Versuche ohne Austausch. Textsuite 156 Fälle gleicher Stand, E2B: llama.cpp Produkt 85, freier Chat 138, direkt 133; LiteRT-LM 82, 133, 128; X10 im freien Chat 12 gegen 6. Verschiedene Behälter und Quantisierung: Engine- und Formateffekt nicht getrennt. Grenzen: 1,1 und 2,5 GB der LiteRT-PSS sind gemappte Dateiseiten (Verhalten unter Speicherdruck ungemessen), 25 tok/s unter dem Ziel von 30, Cloud-VM, keine Büro-Hardware, Windows E4B Herstellerzahl 9372 MB. Dokument: research/RUNTIME_SELECTION.md.",
+  "decision": "Kein Engine-Wechsel: Geschwindigkeits- und Speichervorteil belegt, volle Business-Qualität und E4B-Safety nicht belegt, Zielhardware, Eigentümerfreigabe und unabhängige Abnahme offen. LiteRT-LM bleibt Kandidat; llama.cpp mit -lm none bleibt Referenz und Rückfall.",
   "reason": ""
  }
 ]

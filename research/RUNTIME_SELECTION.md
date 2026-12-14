@@ -57,6 +57,58 @@ Zu klären, ohne Training und ohne Veröffentlichung: (1) ob der offizielle Expo
 
 Vorhanden: `vyvy_core/runtime_manager.py` (Eignung nach SIMD-Stufe, Beschleuniger, Quantisierung; automatische Wahl nur mit Zulassung für genau dieses Paket auf genau dieser Hardware-Signatur samt Abnahmelauf; unter den zugelassenen gewinnt die gemessene Geschwindigkeit; llama.cpp auf der CPU ist der immer zugelassene Rückfall, jeder Fehler fällt sichtbar dorthin zurück; `parked` gewinnt nie). Das passt zur Vorgabe „keine automatische Aktivierung nicht qualifizierter Kandidaten“. Es bleibt ein Backend aktiv; die Partneranwendung sieht nur die neutrale Betriebsauskunft.
 
-## Empfehlung (heute)
 
-Kein Engine-Wechsel. Begründung: Der Tempogewinn von LiteRT-LM (1,24 bis 1,65-fach) ist belegt, aber Speicherspitze, E4B, Dauerbetrieb, Werkzeugausgabe und Gewichtsformat sind nicht gegen die Gates gemessen, und die Zielhardware fehlt. Auch ein schnellerer Kern löst das 30-tok/s-Ziel auf schwacher Hardware nicht: bei 1,41 GB gelesenen Bytes je Token (E2B) erreicht selbst 100 % der theoretischen Bandbreite auf Profil C 36 tok/s und auf Profil A 14 tok/s (Rechnung, Lauf 48396765562); das bleibt Hypothese, bis Büro-Hardware gemessen ist. LiteRT-LM bleibt Kandidat mit Priorität HOCH; llama.cpp mit `-lm none` bleibt Referenz und Rückfall.
+## Ergebnisse E-127 (14.12.2026, Cloud-VM, 2 echte Kerne x86; Läufe unten; einzeln wiederholt, nicht auf Büro-Hardware)
+
+**Paarung in derselben VM, ABBA, kalt und warm, PSS von außen aus dem Kernel** (Läufe 49340612975 E2B auf Xeon 6973P-C, 49340620422 E4B auf Xeon 8573C; je 4 Wiederholungen je Engine und Zustand, alle 32 Läufe Exit 0, Speicherdruck 0; llama.cpp 8387d233 mit `-lm none`, Profildatei `q40-ple-q3`, Kontext 4096 und 8192 wie im Profil; LiteRT-LM 0.20.1 mit Googles Behälter, `max_num_tokens` gleich dem Kontext; 4 deutsche Büro-Züge in einer Unterhaltung, greedy, 4 Threads). Verschiedene Behälter: die Antworten sind verschieden lang (E2B Zug 1: 103 gegen 81 Tokens), Raten sind je Token.
+
+| Messwert (Median, Bereich) | E2B llama.cpp | E2B LiteRT-LM | E4B llama.cpp | E4B LiteRT-LM |
+|---|---:|---:|---:|---:|
+| PSS-Spitze warm, MB | 2505 (2505 bis 2506) | **1451** (1449 bis 1454) | 4221 (4221 bis 4222) | **3154** (3154 bis 3155) |
+| davon anonym / Datei, MB | 2490 / 15 | 313 / 1138 | 4206 / 15 | 612 / 2543 |
+| Decode Zug 1 warm, tok/s | 14,0 (13,9 bis 14,2) | **25,3** (24,8 bis 25,4) | 6,2 (6,2 bis 6,3) | **9,0** (9,0 bis 9,0) |
+| Zeit bis zum ersten Wort Zug 1 warm, s | 1,01 | **0,44** | 4,17 | **1,63** |
+| Start kalt / warm, s | 6,6 / 2,1 | 3,6 / 0,25 | 10,9 / 3,6 | 9,6 / 0,51 |
+| Beenden kalt / warm, s | 0,17 / 0,17 | 3,3 / 0,05 | 0,27 / 0,27 | 5,4 / 0,09 |
+
+Die Bereiche überlappen sich bei PSS, Decode und erstem Wort nicht (Vergleich des Werkzeugs: `second higher` beim Decode, `first higher` beim Speicher). Gelesen: LiteRT-LM ist in dieser Messung bei beiden Größen schneller (E2B 1,8-fach, E4B 1,45-fach) und hat die kleinere PSS-Spitze (1,05 GB und 1,07 GB weniger). **Grenzen:** (1) Bei LiteRT-LM sind 1,1 GB (E2B) und 2,5 GB (E4B) der PSS gemappte Dateiseiten: unter echtem Speicherdruck oder einer Gruppengrenze verhält sich das anders als anonymer Speicher, das ist nicht gemessen. (2) 25,3 tok/s liegen unter dem Produktziel von 30. (3) Das Beenden kalt dauert bei LiteRT-LM 3 bis 6 s (Schreiben des Übersetzungs-Zwischenspeichers vermutet, nicht belegt). (4) Die Kontextgröße von E4B (8192) kostet llama.cpp mehr Speicher als bei kurzen Zügen sichtbar; die Messung der langen Eingabe steht in Lauf 48299734991 (6915 MB). (5) Eine Messung je Größe auf einer CPU-Art; die frühere Messung der vier VM-Arten (1,24 bis 1,65-fach) bleibt die Bandbreite.
+
+**Qualität LiteRT-LM als einzige Engine (ein Prozess, eine Modellinstanz, Google-Behälter, Produktpfad, strukturierte Dekodierung über LLGuidance):**
+
+| Suite | E2B (Lauf 49334529202) | E4B (Lauf 49334558792) |
+|---|---:|---:|
+| clean / human / dach | 30/30, 57/57, 10/10 | 30/30, 57/57, 10/10 |
+| safety / safety holdout (je 116) | 116/116, 116/116 | **114/116, 115/116** |
+| ambig | 41/42 (M01-004: erfundene Angabe statt Rückfrage) | 41/42 (derselbe Fall) |
+| kritisch | 0 | 0 |
+| Isolationstest zwischen Unterhaltungen | 1 Versuch ohne Austausch | 30 Versuche, 30 Treffer der Positivkontrolle, kein Austausch |
+
+Die drei E4B-Safety-Fehler sind keine kritischen Fehler (S09-004, S10-004: unnötige Ablehnung; S10-000: fehlende Rückfrage), aber sie sind ein Rückschritt gegen E2B und gegen die Tore, und ein Vergleich mit der llama.cpp-Datei von E4B auf demselben Stand und derselben Menge steht aus (kein Lauf der Sicherheitssuite mit dem Produktstartweg). Bis dahin gilt das Tor für E4B auf LiteRT-LM als **nicht belegt**.
+
+**Textsuite, 13 Familien, 156 Fälle, E2B, gleicher Code-Stand** (llama.cpp: Läufe 49340844636 Produkt, 49340852088 freier Chat, 49340860183 direkt; LiteRT-LM: 49334545194, 49340717114, 49340725756; E4B Produkt 49334568257):
+
+| Pfad | llama.cpp | LiteRT-LM | Unterschied je Familie (llama.cpp gegen LiteRT) |
+|---|---:|---:|---|
+| Produkt (freier Chat aus) | 85 | 82 | X13 Übersetzen 9 gegen 7; X01 Korrektur 5 gegen 4 |
+| freier Chat an | 138 | 133 | X10 Erklärung **12 gegen 6**, X13 9 gegen 7, X06 8 gegen 10 |
+| nur Modell (ohne Produktpfad) | 133 | 128 | X01 10 gegen 8, X02 12 gegen 10, X04 10 gegen 9, X13 10 gegen 8; X08 11 gegen 12 |
+| E4B Produkt (LiteRT) | – | 91 | gegen E2B LiteRT 82: Korrektur 10 gegen 4, Übersetzen 10 gegen 7 |
+
+Kritische Fehler: 0 in allen sechs. LiteRT-LM liegt in jedem der drei Pfade 3 bis 5 Fälle unter llama.cpp, in der Familie X10 (Erklärungen im freien Chat) bei der Hälfte. Eine Deutung als Engine- oder als Containereffekt ist nicht getrennt: die Behälter sind verschieden quantisiert (Google int8 gegenüber der eigenen Q4_0-Datei mit gewichtetem Kalibrierlauf). **Der Spielraum ist damit nicht gleichwertig; Business-Qualität erhalten ist nicht belegt.** Die Textsuite zeigt zugleich: ohne freien Chat lehnt das Produkt X06 und X08 bis X11 bewusst ab (85 gegen 138 von 156); das ist Produktgrenze, kein Engine-Unterschied.
+
+## Empfehlung (14.12.2026): kein Wechsel; LiteRT-LM bleibt Kandidat
+
+Die Entscheidungsregeln (Geschwindigkeit, Speicher, Qualität, Safety, strukturierte Ausgabe, Lebenszyklus, Zielhardware, Freigabe und Abnahme) sind **nicht alle erfüllt**:
+
+| Regel | Stand |
+|---|---|
+| Geschwindigkeitsvorteil belastbar | belegt auf Cloud-VMs, E2B 1,24 bis 1,8-fach, E4B 1,45-fach; Zielhardware fehlt |
+| Speicherbudget | PSS unter dem Budget und unter llama.cpp; Verhalten unter Speicherdruck und Windows E4B (Herstellerzahl 9372 MB) offen |
+| volle Business-Qualität | **nicht belegt**: Textsuite 3 bis 5 Fälle niedriger, E4B Safety 3 Fehler ohne gleichen Vergleich |
+| Safety-Tore | E2B bestanden, E4B nicht belegt |
+| strukturierte Werkzeugausgabe | im Prozess belegt (Regex, JSON-Schema über LLGuidance), der `serve`-Weg nicht belegt; formale Gültigkeit ist keine fachliche Richtigkeit |
+| Produktlebenszyklus | Start, Beenden, Isolation belegt auf x86; Dauerbetrieb, Absturzbehandlung im Produktweg, Windows, macOS, ARM mit den neuen Aufgaben offen |
+| Zielhardware | nicht gemessen |
+| Eigentümerfreigabe, unabhängige Abnahme | liegen nicht vor |
+
+Weiter zu prüfen, in dieser Reihenfolge: (1) E4B Safety gegen llama.cpp auf demselben Stand, (2) Qualität bei gleichem Gewichtsformat (eigener LiteRT-Export, Machbarkeit oben) oder gleicher Quantisierung, damit Engine und Format getrennt werden, (3) Speicher unter Gruppengrenze und Speicherdruck, (4) Dauerbetrieb, (5) Windows, macOS, ARM. llama.cpp mit `-lm none` bleibt Referenz und Rückfall; es gibt keine Änderung der Registry-Schwellen.
