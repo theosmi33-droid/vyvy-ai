@@ -2591,12 +2591,12 @@
    "E-127"
   ],
   "commit": "",
-  "run_id": "Versuch 1 49378656984 (Läufer verlor die Verbindung nach 15 Minuten: Vorgabe float32 bei 5,1 Milliarden Parametern); Versuch 2 49396751224 (bfloat16, Gewichte gestreamt)",
+  "run_id": "Versuch 1 49378656984 (Läufer verlor die Verbindung, float32); 2 49396751224 (Konverter V2 ohne TensorFlow-Nightly); 3 49401829067 (bfloat16 im Standardkonverter: numpy-Fehler); 4 49404851469 (V2 mit tf-nightly 2.23.0.dev20261203: Export gelungen, danach Fehler im eigenen Smoke-Test); 5 49422921962 (läuft)",
   "workflow": "litert-export.yml",
   "runtime_version": "litert-torch 0.11.1, litert-lm-api 0.20.1",
   "hardware": "GitHub-Runner 16 GB",
   "model_hash": "",
-  "quality": "Noch keine Messung. Die Gewichte verlassen den Läufer nie; hochgeladen werden Manifest und Zahlen.",
+  "quality": "ZWISCHENERGEBNIS Versuch 4: Export des gepinnten Originals (google/gemma-4-E2B-it-qat-q4_0-unquantized, Revision 6befbaca) mit litert-torch 0.11.1, Rezept dynamic_wi4b32_afp32, Kontext 4096, nur Textmodell, bfloat16 über Konverter V2 mit tf-nightly 2.23.0.dev20261203, Gewichte gestreamt: model.litertlm 2 794 946 560 Byte (Googles Behälter 2,58 GB, mit Vision und Audio), Dauer 2566 s und 2454 s je Export, Spitze nicht ausgewiesen. Zwei Exporte desselben Rezepts haben gleiche Dateimenge und Größe, aber NICHT gleiche Bytes (differing: model.litertlm); Ursache (Metadaten oder Arithmetik) wird im fünften Lauf durch eine Differenzkarte bestimmt. ModelInfo des eigenen Containers: max_context_tokens 4096, is_dynamic_context True, kein Denken, keine Werkzeugaufrufe, keine spekulative Dekodierung. Smoke-Test scheiterte an einem Fehler des Arbeitsablaufs (Umgebungsvariable im selben Schritt gelesen); Qualitäts- und Tempomessung fehlen noch.",
   "decision": "Experiment innerhalb der Autorisierung vom 14.12.2026; kein Modellwechsel, keine Freigabe.",
   "reason": ""
  },
