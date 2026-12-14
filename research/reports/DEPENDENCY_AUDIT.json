@@ -264,6 +264,7 @@
     ".github/workflows/lowhw-sim.yml",
     ".github/workflows/route-determinism.yml",
     ".github/workflows/safety-cycle.yml",
+    ".github/workflows/tokenizer-parity.yml",
     ".github/workflows/w3-trace.yml"
    ],
    "scope": "ci",
