@@ -101,6 +101,14 @@ jobs:
           assert h.hexdigest() == p["model"]["sha256"], "Prüfsumme der Modelldatei weicht vom Betriebsprofil ab"
           print("Prüfsumme der Modelldatei stimmt mit dem Betriebsprofil")
           PY
+      - name: Intake check of the own file (independent bounded parser, origin, licence, hash)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          rec="research/provenance/gemma-4-e2b-it-qat-unquantized.json"
+          case "$PROFILE" in *e4b*) rec="research/provenance/gemma-4-e4b-it-qat-unquantized.json";; esac
+          sha="$(python -c "import json,os,sys; sys.path.insert(0,'.'); from vyvy_core import runtime_launcher as rl; print(rl.load_profile(os.environ['PROFILE'])['model']['sha256'])")"
+          python -m vyvy_core.model_intake "model-dl/$MODEL_FILE" --record "$rec" --sha256 "$sha" | tee intake.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Machine
         run: |
           { lscpu | grep -E "Model name|Thread|Core|Socket"; grep -E "MemTotal|MemAvailable" /proc/meminfo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
@@ -114,6 +122,7 @@ jobs:
           name: loadmode-bench
           path: |
             loadmode.json
+            intake.json
             machine.txt
           retention-days: 30
           if-no-files-found: ignore
