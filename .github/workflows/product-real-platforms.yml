@@ -6,6 +6,12 @@ name: Real frozen model on Windows, macOS (Apple Silicon, Intel) and Linux ARM â
 # on that system and never real hardware. Free runners, no cost, no secret, no weights published (the artifact of the report holds numbers and a log).
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "Operating mode of the same model file: performance (profile flags) or low_ram (adds -lm none)"
+        type: choice
+        options: [performance, low_ram]
+        default: performance
 
 permissions:
   contents: read
@@ -34,6 +40,7 @@ jobs:
       PROFILE: ${{ matrix.profile }}
       ARTIFACT_RUN: ${{ matrix.run }}
       BUILD_FLAGS: ${{ matrix.flags }} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF
+      MODE: ${{ inputs.mode || 'performance' }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Validate the matrix values
@@ -91,7 +98,7 @@ jobs:
           gh run download "$ARTIFACT_RUN" -n vyvy-quant-files -D model-dl --repo "${{ github.repository }}"
           ls -la model-dl
       - name: Real model, first chat, restart
-        run: python tools/real_chat_check.py --profile "$PROFILE" --server "$SERVER" --model "$PWD/model-dl/q40-ple-q3.gguf" --ignore-start-check --out real-chat.json
+        run: python tools/real_chat_check.py --profile "$PROFILE" --server "$SERVER" --model "$PWD/model-dl/q40-ple-q3.gguf" --ignore-start-check --mode "$MODE" --out real-chat.json
       - name: Report
         if: always()
         run: python -c "import json; d=json.load(open('real-chat.json')); print(json.dumps(d, ensure_ascii=False, indent=1, default=str))" | tee -a "$GITHUB_STEP_SUMMARY"

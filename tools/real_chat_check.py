@@ -81,6 +81,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--model", required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--port", type=int, default=8090)
+    ap.add_argument("--mode", choices=["performance", "low_ram"], default="performance", help="operating mode of the same model file (core/runtime_modes.json): low_ram adds the load mode -lm none")
     ap.add_argument("--ignore-start-check", action="store_true", help="start although the start check of the profile refuses this system; the report says so")
     a = ap.parse_args(argv)
     rep: dict = {"platform": platform.platform(), "machine": platform.machine(), "python": platform.python_version(), "profile": a.profile, "cloud": bool(os.environ.get("GITHUB_ACTIONS")), "steps": [], "verified": False}
@@ -103,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
     rep["protection_probe"] = {k: getattr(pr, k) for k in getattr(pr, "__dataclass_fields__", {})}
 
     def make_runtime() -> Runtime:
-        return Runtime(prof, a.server, a.model, a.port, allow_development=True, consent_cgroup=False, probe_fn=lambda: pr, server_log=str(a.out.with_name("server.log")), workdir=work / "run")
+        return Runtime(prof, a.server, a.model, a.port, allow_development=True, consent_cgroup=False, probe_fn=lambda: pr, server_log=str(a.out.with_name("server.log")), workdir=work / "run", mode=a.mode)
 
     if a.ignore_start_check:  # only for a measurement: the start check still RUNS, its result is kept in the report, and the start is made anyway
         import vyvy_core.runtime_launcher as RL
