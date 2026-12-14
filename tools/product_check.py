@@ -47,6 +47,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--text", default="", help="after the clean suite: the paired language quality (vyvy_core/cases_text.py) with THIS server: seed and cases per family, e.g. 1:6,2:6")
     ap.add_argument("--drop-caches", action="store_true", help="measurement only: after the check of the model file and before the start the page cache is dropped (root), so the pages the server reads itself are charged to ITS group; only then a lower --cgroup-max-mb can show whether the kernel takes cold file pages back")
     ap.add_argument("--cgroup-max-mb", type=int, default=0, help="measurement only: the hard limit of the kernel group (memory.max) in decimal MB, lower than the class budget, e.g. 3600 under 4000: does the model keep running when the kernel has to take back file pages (0 = the class value). The checks of the product stay those of the class")
+    ap.add_argument("--ambig", default="", help="after the clean suite: the ambiguity situations (vyvy_core/cases_ambiguity.py) with THIS server: seed and cases per family, e.g. 1:4")
     ap.add_argument("--budget-mb", type=int, default=0, help="measurement only: the class budget (hard cgroup limit and the budget of the memory step) in decimal MB instead of the class value, e.g. 3600 for a 10 % reserve under 4000 (0 = the class value)")
     ap.add_argument("--virtual", default="", help="after the clean suite: tasks of the simulated companies (Virtual Office) with THIS server: world seed and tasks per kind, e.g. 1:2,2:2")
     ap.add_argument("--composed", default="", help="after the clean suite: unknown tasks of the composition benchmark through the cycle with THIS server, e.g. accept5:12,accept3:12 or accept4:12:established (split:tasks per family[:established]); the result files stand next to the report")
@@ -242,6 +243,28 @@ def main(argv: list[str] | None = None) -> int:
             except Exception as e:  # a failed measurement is a finding, not a reason to lose the rest of the check
                 rep["text"][str(tseed)] = {"error": f"{type(e).__name__}: {e}"[:300], "seconds": round(time.monotonic() - t4, 1)}
         step("Paarweise Sprachqualität (Korrektur, Kürzen, Ton, Übersetzung, Zusammenfassung, Wissen, Brief) über den Produktstartweg gemessen; Messung, kein Bestehenskriterium", all("buckets" in v for v in rep["text"].values()), {k: (v.get("good"), v.get("cases")) for k, v in rep["text"].items()})
+
+    if a.ambig:
+        from vyvy_core import virtual_office_report as VR
+
+        rep["ambig"] = {}
+        for item in [x for x in a.ambig.split(",") if x]:
+            tseed, tn = (int(x) for x in item.split(":"))
+            t4 = time.monotonic()
+            tout = a.out.with_name(f"ambig-{tseed}.json")
+            try:
+                tchild = subprocess.Popen([sys.executable, "-m", "vyvy_core.cases", "--url", rt.url, "--suite", "ambig", "--n", str(tn), "--seed", str(tseed), "--out", str(tout)], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                ts = proc_resources.Sampler([rt.sup._handle.pid, tchild.pid], interval=0.5).start()
+                try:
+                    tchild.communicate(timeout=3000)
+                finally:
+                    ts.stop()
+                summ = VR.summarize(json.loads(tout.read_text(encoding="utf-8")))
+                summ["resources"] = {k: v for k, v in ts.summary().items() if k != "timeline_rss_mb"}
+                rep["ambig"][str(tseed)] = {**summ, "seconds": round(time.monotonic() - t4, 1)}
+            except Exception as e:  # a failed measurement is a finding, not a reason to lose the rest of the check
+                rep["ambig"][str(tseed)] = {"error": f"{type(e).__name__}: {e}"[:300], "seconds": round(time.monotonic() - t4, 1)}
+        step("Mehrdeutigkeit (fehlender Gegenstand, geklärter Bezug, mehrere Bezüge, Themenwechsel, fehlende Daten, Korrektur) über den Produktstartweg gemessen; Messung, kein Bestehenskriterium", all("buckets" in v for v in rep["ambig"].values()), {k: (v.get("good"), v.get("cases")) for k, v in rep["ambig"].items()})
 
     if a.composed:
         from vyvy_core import cases_composed as K
