@@ -56,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     port = 18600 + os.getpid() % 300
     work = Path(tempfile.mkdtemp(prefix="tokparity-"))
     (work / profile["prompt_cache"]["slot_save_path"]).mkdir(parents=True, exist_ok=True)
-    argv_srv = op.compose_argv(profile, {"threads": 2, "ubatch": profile["tuning"]["ubatch"]["default"]}, a.server, a.gguf, port)
+    argv_srv = op.compose_argv(profile, {"threads": 4, "ubatch": profile["tuning"]["ubatch"]["default"]}, a.server, a.gguf, port)
     srv = subprocess.Popen(argv_srv, cwd=work, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     llama: list[list[int]] = []
     try:
