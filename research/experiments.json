@@ -2577,5 +2577,51 @@
   "quality": "ERGEBNIS: Paarung ABBA, 2 Kerne x86: PSS-Spitze warm E2B llama.cpp 2505 MB, LiteRT-LM 1451 MB; E4B 4221 gegen 3154 MB; Decode E2B 14,0 gegen 25,3 tok/s, E4B 6,2 gegen 9,0; erstes Wort E2B 1,01 gegen 0,44 s, E4B 4,17 gegen 1,63 s; Bereiche überlappen nicht; 32 von 32 Läufen Exit 0; Beenden kalt bei LiteRT-LM 3 bis 6 s. Qualität LiteRT-LM Ein-Engine: E2B clean 30/30, human 57/57, dach 10/10, safety 116/116 und 116/116, ambig 41/42, kritisch 0; E4B clean/human/dach voll, safety 114/116 und 115/116 (nicht kritisch), ambig 41/42; Isolationstest 30 Versuche ohne Austausch. Textsuite 156 Fälle gleicher Stand, E2B: llama.cpp Produkt 85, freier Chat 138, direkt 133; LiteRT-LM 82, 133, 128; X10 im freien Chat 12 gegen 6. Verschiedene Behälter und Quantisierung: Engine- und Formateffekt nicht getrennt. Grenzen: 1,1 und 2,5 GB der LiteRT-PSS sind gemappte Dateiseiten (Verhalten unter Speicherdruck ungemessen), 25 tok/s unter dem Ziel von 30, Cloud-VM, keine Büro-Hardware, Windows E4B Herstellerzahl 9372 MB. Dokument: research/RUNTIME_SELECTION.md. NACHTRAG: E4B gleicher Stand: Textsuite Produkt/Chat/direkt llama.cpp 91/146/123, LiteRT 91/148/131; safety llama.cpp 110/116 und 113/116, LiteRT 114 und 115; ambig 42/42 gegen 41/42; kritisch 0. Tokenizer 14/14 gleich (E2B, E4B). Speicherdruck: bei 3600 und 7200 MB laufen beide; bei 2000 (E2B) und 4000 MB (E4B) wird llama.cpp beendet, LiteRT-LM läuft. X10 ist ein Ein-Gedicht-Stichprobenproblem.",
   "decision": "Kein Engine-Wechsel: Geschwindigkeits- und Speichervorteil belegt, volle Business-Qualität und E4B-Safety nicht belegt, Zielhardware, Eigentümerfreigabe und unabhängige Abnahme offen. LiteRT-LM bleibt Kandidat; llama.cpp mit -lm none bleibt Referenz und Rückfall.",
   "reason": ""
+ },
+ {
+  "id": "E-128",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "hypothesis": "Ein eigener LiteRT-LM-Export des gepinnten Originals (litert-torch 0.11.1, Rezept dynamic_wi4b32_afp32) ist reproduzierbar (zwei Exporte byte-gleich) und trennt Engine-, Container- und Quantisierungseffekte der E2B-Textqualität (3 bis 5 Fälle unter llama.cpp)",
+  "status": "RUNNING",
+  "depends_on": [
+   "E-127"
+  ],
+  "commit": "",
+  "run_id": "Versuch 1 49378656984 (Läufer verlor die Verbindung nach 15 Minuten: Vorgabe float32 bei 5,1 Milliarden Parametern); Versuch 2 49396751224 (bfloat16, Gewichte gestreamt)",
+  "workflow": "litert-export.yml",
+  "runtime_version": "litert-torch 0.11.1, litert-lm-api 0.20.1",
+  "hardware": "GitHub-Runner 16 GB",
+  "model_hash": "",
+  "quality": "Noch keine Messung. Die Gewichte verlassen den Läufer nie; hochgeladen werden Manifest und Zahlen.",
+  "decision": "Experiment innerhalb der Autorisierung vom 14.12.2026; kein Modellwechsel, keine Freigabe.",
+  "reason": ""
+ },
+ {
+  "id": "E-129",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "hypothesis": "Die fehlenden rund 20 % zwischen 25 und 30 tok/s (E2B, LiteRT-LM, x86) liegen an Threadzahl, Kernplatzierung oder zugewiesenem Kontext und nicht an der Hardware allein",
+  "status": "COMPLETED",
+  "depends_on": [
+   "E-127",
+   "E-079",
+   "E-072"
+  ],
+  "commit": "",
+  "run_id": "49379802352",
+  "workflow": "perf-baseline.yml",
+  "runtime_version": "litert-lm 0.20.1 (Befehl benchmark)",
+  "hardware": "Xeon 6975P-C (2 x86-VMs), Neoverse N2 (ARM), 4 vCPU",
+  "model_hash": "litertlm:2e12bfd8",
+  "quality": "ERGEBNIS: x86 mit 4 Threads und Kontext 4096: 29,8 bis 30,5 tok/s Decode, mit Kontext 2048: 32,3 bis 33,3; 2 Threads 24,6 bis 25,0; zwei Threads auf einem Kern 17,5; Platzierung bei 4 Threads ohne Wirkung; ARM 4 Kerne 24,0 (4096) und 26,8 (2048); Spitze RSS 2291 gegen 2069 MB. Die 25,3 tok/s von E-127 sind CPU-Art und Python-Pfad, kein Softwaredefekt. Synthetischer Prompt des Benchmark-Befehls, Cloud-VM.",
+  "decision": "Thread-Autotuning: 4 Threads auf Rechnern mit 2 Kernen und SMT, nie zwei Threads auf einem Kern; Kontext 4096 bleibt Klassenziel, ein kleinerer Kontext ist ein Hebel mit 9 bis 12 %. Keine Freigabe.",
+  "reason": ""
  }
 ]

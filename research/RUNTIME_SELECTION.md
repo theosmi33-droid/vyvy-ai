@@ -111,6 +111,26 @@ Rechnung (Decode ist bandbreitengebunden, E-079): LiteRT-Hauptgraph liest 0,78 G
 
 **Wichtig für die Qualitätsdeutung:** Googles Behälter ist **kein** Q4_0-Äquivalent der eigenen Datei, sondern ein Gemisch aus int2 (384 MB), int4 (352 MB) und int8 (41 MB) im Hauptgraphen (Graphanalyse, Lauf 48488205048); ein Teil des Tempovorteils kommt aus den weniger gelesenen Bytes (0,78 gegen 1,41 GB je Token), nicht aus der Engine. Ein eigener Export mit durchgehend int4 (dynamic_wi4b32_afp32) liest mehr Bytes und wird voraussichtlich weniger schnell sein als Googles Container; das ist der Grund, warum die Zerlegung (A gegen B gegen C, Lauf E-128) nötig ist, bevor ein Vorteil „bei gleicher Qualität“ behauptet wird.
 
+## Sweep Threads, Platzierung und Kontext (E-129, Lauf 49379802352, 14.12.2026)
+
+`litert-lm benchmark` (Googles E2B-Behälter, Prefill 1024, Decode 256 Tokens, spekulative Dekodierung aus, drei Wiederholungen je Zelle, jede Zelle auf derselben VM nacheinander). Zwei x86-VMs (Xeon 6975P-C, 4 vCPU = 2 echte Kerne mit SMT, STREAM Triad 19,5 GB/s mit 1 Thread, 36 GB/s mit 2 bis 4 Threads) und eine ARM-VM (Neoverse N2, 4 echte Kerne, STREAM bis 60 GB/s). Decode in tok/s (Median, der Bereich der drei Wiederholungen ist höchstens 1,5 breit):
+
+| Threads | x86-1, Kontext 4096 | x86-2, Kontext 4096 | x86-1, Kontext 2048 | x86-2, Kontext 2048 | ARM, 4096 | ARM, 2048 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 14,2 | 14,2 | 15,8 | 16,2 | 8,6 | 9,8 |
+| 2 | 24,6 | 25,0 | 26,6 | 27,7 | 15,1 | 17,2 |
+| 3 | 26,5 | 27,0 | 29,4 | 30,2 | 19,9 | 22,4 |
+| **4** | **29,8** | **29,8** | **32,3** | **33,3** | **24,0** | **26,8** |
+
+Befunde (alle gemessen, Cloud-VM):
+1. **Auf demselben Xeon-Typ erreicht LiteRT-LM mit 4 Threads und Kontext 4096 bereits 29,8 bis 30,5 tok/s** (Median; Kontext „Modellvorgabe“ ist dasselbe wie 4096). Die 25,3 tok/s von E-127 stammen von einer anderen CPU-Art (6973P-C) und der Python-Schnittstelle; die fehlenden rund 20 % sind also im Wesentlichen **die Maschine**, nicht ein Softwaredefekt. Die Rechnung des vorigen Abschnitts bleibt eine Rechnung; die STREAM-Messung dieser VM bestätigt die Größenordnung (36 GB/s Spitze).
+2. **Mehr Threads als echte Kerne helfen** (SMT): 4 Threads auf 2 echten Kernen sind 21 % schneller als 2 Threads, die Platzierung ist auf x86 ohne Gewinn („frei“ gleich „verteilt“); zwei Threads auf **einem** Kern (Geschwister) sind 29 % langsamer (17,5 gegen 24,5). Der Autotuner darf nie beide Threads eines Kerns belegen, wenn nur zwei laufen; mit vier Threads ist die Platzierung gleichgültig.
+3. **Der zugewiesene Kontext kostet Tempo:** Kontext 2048 statt 4096 bringt 9 bis 12 % mehr Decode (x86: 32,3 bis 33,3 tok/s) und rund 220 MB weniger Spitze (2069 gegen 2291 MB). Der Edge-Kontext von 4096 ist ein Klassenziel; ein dynamischer Kontext, der erst bei langer Eingabe wächst, wäre der Hebel, wenn der Container ihn unterstützt (`ModelInfo.is_dynamic_context`: nicht geprüft).
+4. **ARM** bleibt bei 4 echten Kernen unter 30 (24,0 bei 4096, 26,8 bei 2048); die Skalierung ist fast linear, mehr Kerne würden helfen, ist aber nicht gemessen.
+5. Die Spitze des Prozesses (RSS) liegt beim CLI-Benchmark bei 2,29 GB, mit PSS aus E-127 bei 1,45 GB für die Python-Sitzung: **zwei Messgrößen, nicht vermischen.**
+
+Folge für das 30-tok/s-Ziel: Es ist **auf diesem x86-VM-Typ mit 4 Threads erreicht und knapp** (29,8 bis 30,5 bei Kontext 4096), mit Kontext 2048 sicher überschritten. Auf ARM mit 4 Kernen und auf dem Xeon der E-127-Paarung nicht. Das ist eine Cloud-Aussage zum Benchmark-Befehl mit synthetischem Prompt; das Tempo einer vollständigen Arbeitsantwort (Fachengine, Prefill echter Dokumente) steht aus, und für Büro-Hardware gilt wie bisher: nicht gemessen.
+
 ## Nachtrag E-127 (14.12.2026, Läufe 49357632228, 49357641110, 49357650032, 49357697108, 49357718603, 49363927437, 49363940017, 49364338069, 49364348276, 49364355308, 49364364315)
 
 **E4B auf demselben Stand, llama.cpp gegen LiteRT-LM (gleiche Fälle, gleiche Seeds):**
