@@ -104,6 +104,7 @@ jobs:
         run: |
           { lscpu | grep -E "Model name|Architecture|Thread|Core|Socket"; grep -E "MemTotal|MemAvailable" /proc/meminfo; cat /proc/pressure/memory 2>/dev/null || echo "no PSI"; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Token ids of both engines for the same texts
+        timeout-minutes: 20
         run: |
           set -euo pipefail
           python tools/tokenizer_parity.py --server "$PWD/build/bin/llama-server" --gguf "$PWD/model-dl/$MODEL_GGUF" --profile "$PROFILE" --litert "$LITERT_FILE" --out "parity-$MODEL.json" | tee -a "$GITHUB_STEP_SUMMARY"

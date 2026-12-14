@@ -12,6 +12,22 @@ Vyvy ist die lokale deutsche Sprachschicht einer Büroanwendung (im Repository �
 
 Der Nutzen entsteht nur, wenn man sich auf die Antworten verlassen kann. Eine KI, deren Ergebnisse man jedes Mal prüfen und korrigieren muss, kostet mehr Zeit, als sie spart. Darum gilt die Reihenfolge: **Zuverlässigkeit vor Geschwindigkeit, Geschwindigkeit vor Kompressionsrekorden.** Warten treibt Menschen zur Cloud; deshalb zählt die gesamte Antwortzeit, nicht nur Token pro Sekunde.
 
+## Überwachung und Zeitgrenzen (seit 14.12.2026)
+
+Läufe werden nicht blockierend erwartet. Während ein Lauf läuft, wird mit einem unabhängigen Arbeitspaket weitergearbeitet; der Zustand wird in festen Abständen gelesen (Weckruf, höchstens 10 bis 30 Minuten, je nach erwarteter Dauer), nie mit Schlafbefehlen. Jeder Lauf hat eine Obergrenze je Schritt (`timeout-minutes`), der Auftrag eine Obergrenze je Lauf:
+
+| Schritt oder Lauf | Obergrenze |
+|---|---|
+| Vorabprüfung, Pakete, Sicherung der Ausgangsdaten | 10 bis 30 Minuten |
+| Bau der Laufzeit | 30 Minuten |
+| Tokenizer-Parität | 15 bis 20 Minuten |
+| Export des eigenen LiteRT-Containers (zwei Exporte) | 120 Minuten |
+| Paarmessung A B B A | 100 Minuten |
+| Suiten mit einer Engine | 120 Minuten |
+| ganzer Lauf des Exports | 300 Minuten |
+
+Läuft ein Schritt über seine Grenze, gilt der Lauf als nicht bestanden; Ursache aus dem Protokoll und den Anmerkungen des Auftrags lesen (ein „Läufer verlor die Verbindung“ heißt Speicher- oder Plattenmangel), beheben, höchstens ein neuer Versuch mit einer begründeten Änderung. Ein Lauf ohne Fortschritt in zwei aufeinanderfolgenden Ablesungen über seine erwartete Dauer wird als hängend behandelt und nicht weiter abgewartet. Frühere Läufe ohne Ergebnis zählen nie als bestanden.
+
 ## 2. Das Prinzip, das alles trägt
 
 Das Sprachmodell versteht, wählt ein Werkzeug, formuliert. Es liefert nie eine verbindliche Zahl, Frist, Summe, einen Kunden oder eine Berechtigung. Verbindliches kommt aus autorisierten Werkzeugen und der Datenbank der Partneranwendung; der Code prüft jede Auswahl und jeden geschriebenen Text gegen Quellen; die Anwendung entscheidet über Rechte; Aktionen laufen erst nach Bestätigung genau der gezeigten Daten. Fehlt die Grundlage, wird nichts erfunden, sondern gesagt, dass sie fehlt. Dieses Netz ist der Grund, warum ein kleines, stark quantisiertes Modell überhaupt tragen kann.

@@ -23,7 +23,7 @@ on:
         options: ["2", "1"]
         default: "2"
       memory_mode:
-        description: "low: trace in bfloat16 and stream the weights from the checkpoint (use_v2 with delete_in_memory_params; the first attempt with the float32 default lost the 16 GB runner); default: the tool defaults"
+        description: "low: trace in bfloat16 and export the text model only (no vision and audio encoders; the float32 default lost the 16 GB runner in the first attempt, converter V2 needs a TensorFlow nightly and is not used); default: the tool defaults"
         type: choice
         options: [low, default]
         default: low
@@ -40,7 +40,7 @@ permissions:
 jobs:
   export:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 300
     env:
       MODEL: ${{ inputs.model }}
       RECIPE: ${{ inputs.recipe }}
@@ -73,6 +73,7 @@ jobs:
           pip install -q pyyaml
           python tools/preflight.py --only workflow_yaml,slots,threads,pdf,profiles,workflows,tests | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Disk, swap for the export only (switched off before every measurement)
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
@@ -80,12 +81,14 @@ jobs:
           sudo fallocate -l 8G /mnt/swapfile && sudo chmod 600 /mnt/swapfile && sudo mkswap /mnt/swapfile > /dev/null && sudo swapon /mnt/swapfile
           { df -h / /mnt | tail -2; free -m | head -3; nproc; lscpu | grep -E "Model name|Flags" | cut -c1-200; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Pinned packages (the versions are part of the manifest)
+        timeout-minutes: 20
         run: |
           set -euo pipefail
           pip install -q --index-url https://download.pytorch.org/whl/cpu torch
           pip install -q "transformers>=5.5,<6" "litert-torch==0.11.1" "litert-lm-api==0.20.1" pypdf==6.1.3
           pip list 2>/dev/null | grep -i -E "^(litert|ai-edge|torch|transformers|numpy|safetensors|sentencepiece|jax) " | tee pip-versions.txt | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Pinned original weights (hashes against the provenance record)
+        timeout-minutes: 30
         run: |
           set -euo pipefail
           read -r repo rev < <(python -c "import json; d=json.load(open('research/provenance/$ORIGINAL.json')); assert d['role']=='original'; print(d['repo'], d['revision'])")
@@ -93,13 +96,15 @@ jobs:
           python tools/hf_fetch_pinned.py --repo "$repo" --revision "$rev" --pattern '*.safetensors' --pattern '*.json' --pattern '*.jinja' --pattern 'tokenizer*' --out /mnt/work/orig --max-bytes 20000000000 --verify-sha --workers 2 | tail -2 | cut -c1-200
           python tools/provenance.py verify "research/provenance/$ORIGINAL.json" /mnt/work/orig/*.safetensors | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Export plan (dry run) and the export itself, repeated for the byte comparison
+        timeout-minutes: 120
         run: |
           set -uo pipefail
-          EXTRA=(); if [ "$MEMORY_MODE" = low ]; then EXTRA=(--extra=--model_dtype=bfloat16 --extra=--use_v2=True --extra=--delete_in_memory_params=True); fi
+          EXTRA=(); if [ "$MEMORY_MODE" = low ]; then EXTRA=(--extra=--model_dtype=bfloat16 --extra=--task=text_generation --extra=--export_vision_encoder=False --extra=--export_audio_encoder=False); fi
           litert-torch export_hf --model=/mnt/work/orig --output_dir=/mnt/work/dry --quantization_recipe="$RECIPE" --cache_length="$CACHE" --bundle_litert_lm=True --dry_run=True 2>&1 | tail -40 | tee export-plan.txt | tee -a "$GITHUB_STEP_SUMMARY" || true
           python tools/litert_export.py --model /mnt/work/orig --out /mnt/work/export --recipe "$RECIPE" --cache-length "$CACHE" --runs "$RUNS" --provenance "research/provenance/$ORIGINAL.json" "${EXTRA[@]}" --manifest export-manifest.json | tee -a "$GITHUB_STEP_SUMMARY"
           echo "EXPORT_EXIT=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
       - name: Smoke test of the exported container (one answer; stop here if it does not answer)
+        timeout-minutes: 15
         run: |
           set -euo pipefail
           sudo swapoff /mnt/swapfile || true
@@ -121,6 +126,7 @@ jobs:
               eng.__exit__(None, None, None)
           PY
       - name: Google's public container B (comparison artefact, pinned revision)
+        timeout-minutes: 20
         if: ${{ inputs.evaluate == 'yes' }}
         run: |
           set -euo pipefail
@@ -131,6 +137,7 @@ jobs:
           sha256sum "/mnt/work/google/$FILE" | tee google-sha.txt | tee -a "$GITHUB_STEP_SUMMARY"
           echo "GOOGLE_FILE=/mnt/work/google/$FILE" >> "$GITHUB_ENV"
       - name: Runtime pin and build (llama-server, llama-perplexity) for the frozen reference A
+        timeout-minutes: 40
         if: ${{ inputs.evaluate == 'yes' }}
         run: |
           set -euo pipefail
@@ -152,12 +159,14 @@ jobs:
           gh run download "$ARTIFACT_RUN" -n vyvy-quant-files -D model-dl --repo "${{ github.repository }}"
           echo "$msha  model-dl/$mfile" | sha256sum -c -
       - name: Tokenizer parity of the own export against the frozen GGUF
+        timeout-minutes: 15
         if: ${{ inputs.evaluate == 'yes' }}
         continue-on-error: true
         run: |
           set -uo pipefail
           python tools/tokenizer_parity.py --server "$PWD/build/bin/llama-server" --gguf "$PWD/model-dl/$MODEL_GGUF" --profile "$PROFILE" --litert "$OWN_FILE" --out parity-own.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Perplexity on the same German text (A llama-perplexity; B and C by the same LiteRT scoring method)
+        timeout-minutes: 40
         if: ${{ inputs.evaluate == 'yes' }}
         continue-on-error: true
         run: |
@@ -174,6 +183,7 @@ jobs:
           python tools/litert_ppl.py --model "$GOOGLE_FILE" --text eval.txt --chunks 20 --out ppl-google.json | tee -a "$GITHUB_STEP_SUMMARY"
           python tools/litert_ppl.py --model "$OWN_FILE" --text eval.txt --chunks 20 --out ppl-own.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Four business turns, A B C in the same VM (speed, memory from outside, answers) and the agreement of the answers
+        timeout-minutes: 45
         if: ${{ inputs.evaluate == 'yes' }}
         continue-on-error: true
         run: |
@@ -189,6 +199,7 @@ jobs:
           python tools/text_agreement.py --report pair-llama-own.json --a llama --b own --out agreement-llama-own.json | tee -a "$GITHUB_STEP_SUMMARY"
           python tools/text_agreement.py --report pair-google-own.json --a google --b own --out agreement-google-own.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Suites with the own export as the one engine (clean, human, dach, safety, ambig, text in three paths)
+        timeout-minutes: 120
         if: ${{ inputs.evaluate == 'yes' }}
         continue-on-error: true
         run: |

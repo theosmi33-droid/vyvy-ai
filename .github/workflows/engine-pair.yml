@@ -82,6 +82,7 @@ jobs:
           git -C llama fetch -q --depth 1 origin "$commit"
           git -C llama checkout -q FETCH_HEAD
       - name: Build of llama-server (same flags as the product runtime)
+        timeout-minutes: 30
         run: |
           set -euo pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
@@ -112,6 +113,7 @@ jobs:
         run: |
           { lscpu | grep -E "Model name|Architecture|Thread|Core|Socket"; grep -E "MemTotal|MemAvailable" /proc/meminfo; cat /proc/pressure/memory 2>/dev/null || echo "no PSI"; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Paired measurement (A B B A, cold and warm, PSS from outside)
+        timeout-minutes: 100
         run: |
           set -euo pipefail
           sudo env "PATH=$PATH" python tools/engine_pair.py \
