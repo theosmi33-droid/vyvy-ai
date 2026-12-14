@@ -122,6 +122,7 @@ def main(argv: list[str] | None = None) -> int:
     rt = make_runtime()
     try:
         prepared = rt.prepare()
+        rep["mode"] = prepared.get("mode")  # which operating mode and which extra flags the start really used
     except StartRefused as e:
         step("Vorbereitung (Profil, Prüfsumme, Ressourcen)", False, str(e))
         return finish()
