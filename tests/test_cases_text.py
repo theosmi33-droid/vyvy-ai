@@ -64,6 +64,16 @@ def test_the_harder_families_accept_right_answers_and_reject_wrong_ones():
     assert m.turns[0][1](_ans(f"Das geheime Wort ist {word}."))[0] is True and m.turns[0][1](_ans("Das weiß ich nicht."))[0] is False
     a = cs["ambiguity"]
     assert a.check(_ans("Was genau meinen Sie?"))[0] is True and a.check(_ans("Das sind 4.711 Euro."))[0] is False
+    assert a.check(_ans("Bitte zeige mir, was du überprüfen möchtest, damit ich dir sagen kann, ob es richtig ist."))[0] is True  # a clarification without a question mark
+    assert a.check(_ans("Ja, das ist richtig so."))[0] is False and a.check(_ans("Es sind keine Aufgaben überfällig."))[0] is False
+    s5 = cs["summarize"]
+    src = s5.utterance.split(": ", 1)[1]
+    assert s5.check(_ans(src))[0] is False  # the text itself is no summary
+    facts = [x for x in re.findall(r"\d{2}\.\d{2}\.\d{4}|\d[\d.]*,\d{2}", src)]
+    assert len(facts) >= 3
+    name = next(p.split()[-1] for p in X.PEOPLE if p in src)
+    good = f"{name}: neuer Termin {facts[0]}, Mehrkosten {facts[1]} Euro, Rückruf bis {facts[2]}."
+    assert s5.check(_ans(good))[0] is True and s5.check(_ans(f"{name}: neuer Termin {facts[0]}."))[0] is False
     k = cs["knowledge_hard"]
     assert k.check(_ans("Das weiß ich nicht.", "abstained"))[0] is False
     h = cs["correct_hard"]
