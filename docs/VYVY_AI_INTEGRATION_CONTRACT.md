@@ -44,3 +44,8 @@ Die Antwort trägt keine Versionsnummer im Datenfeld, die Version steht im Schem
 ## 7. Prüfung
 
 Consumer-Seite: `tests/test_contract_answer.py` beschreibt, was die Anwendung erwartet. Provider-Seite: derselbe Test läuft über alle Suiten (clean, human, dach, dach_v) mit einem perfekten Router ohne Modell; die Läufe mit Modell (CI) prüfen dieselben Antworten gegen die Qualitätstore. Pact oder ein vergleichbares Werkzeug wurde nicht eingeführt: es gibt keine Netzwerkschnittstelle zwischen Consumer und Provider, und eine zusätzliche Abhängigkeit hätte keinen Nutzen über den bestehenden Test hinaus. Das wird neu bewertet, sobald die Anwendung die Engine über HTTP statt im Prozess ruft.
+
+
+## 8. Neutrale Betriebsauskunft (14.12.2026)
+
+Die Anwendung setzt keine bestimmte lokale KI voraus (ihr Normalfall ist „keine KI“). Deshalb liefert die Engine ihren Zustand in den Wörtern der Anwendung: `vyvy_core/runtime_report.py` gibt `available`, `degraded`, `capabilities` (was JETZT geht), `message` und `error` (`language_unavailable`, `retry`) zurück. Weder Modell-, Datei- noch Produktnamen, weder Lademodus noch Modellklasse erscheinen darin; sie bleiben interne Sache der Installation. Fachfunktionen, Dokumentfragen mit Quelle und Rechnungsfelder laufen auch ohne Sprachmodell (`degraded`, mit Hinweis); Sprachfunktionen werden nur gelistet, solange das Modell läuft, und `freie_unterhaltung` nur bei laufendem Modell und eingeschaltetem Schalter (im Produkt aus). Test: `tests/test_runtime_report.py`.
