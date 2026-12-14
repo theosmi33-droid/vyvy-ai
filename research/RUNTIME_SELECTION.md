@@ -34,6 +34,21 @@ Lauf 48403398142 (`same-vm-engines.yml`), E2B, 4 Threads, Decode in tok/s. Die D
 | Produktstartweg und Betriebsauskunft für LiteRT | `Runtime` und `runtime_report` sind engine-neutral, der Startweg ist heute llama-server | Adapter hinter `vyvy_core/runtime_manager.py`, ohne neue Fähigkeit nach außen |
 | Büro-Referenzhardware (DDR4, 2 Kanäle) | Alle Zahlen sind Cloud-VMs mit wechselnder CPU | Blocker beim Eigentümer: physische Hardware oder Community-Messpaket |
 
+## Upstream-Lage, gelesen am 14.12.2026 (offizielle Seiten, nur Lesen; Angaben des Herstellers, nicht gemessen)
+
+| Frage | Befund der Seite | Folge für Vyvy |
+|---|---|---|
+| Export aus Safetensors | Paket `litert-torch`, Befehl `export_hf`; Gemma 4 als Textarchitektur gelistet, E2B nur als Modellkennung im Beispiel, **E4B nicht ausdrücklich genannt**; lokaler Safetensors-Pfad als Eingabe möglich | Machbar zu prüfen, Version UNBELEGT (festhalten beim ersten Versuch) |
+| Quantisierung beim Export | Vorgabe `dynamic_wi8_afp32` (Gewichte int8 je Kanal); eigenes Rezept per `--quantization_recipe` (JSON) | **int4, gemischte Quantisierung und externe PLE-Einbettungen sind auf der Seite nicht belegt**: ein Rezept mit `q40-ple-q3`-Entsprechung ist nicht zugesagt, die Gleichsetzung unterbleibt |
+| QAT-Gewichte, eigene angepasste Gewichte | nicht ausgesagt; lokale Safetensors werden gelesen | offen, Prüfung mit den Original-Gewichten, die auch die GGUF-Erzeugung nutzt |
+| Chat-Template, Tokenizer | Das Jinja-Template des Transformers-Modells kann bei Gemma 4 mit LiteRT-LM unverträglich sein (`use_jinja_template`, `jinja_chat_template_override`); Einbettung des Tokenizers UNBELEGT | Vorlage bytegleich zur GGUF-Seite zu prüfen, bevor Qualität verglichen wird |
+| Reproduzierbarkeit | keine Aussage | eigene Wiederholung nötig (zweimal exportieren, Prüfsumme) |
+| OpenAI-Server | `litert-lm serve`, Port 9379, **Vorgabe `--host 0.0.0.0`** (für Vyvy nur `127.0.0.1`); belegt sind `/v1/models`, `/v1/chat/completions` (Streaming genannt, Aktivierung UNBELEGT), `/v1/embeddings`; **Werkzeugaufrufe, `response_format`/JSON-Schema, Parallelität, geordnetes Beenden: UNBELEGT** | Der Server trägt die strukturierte Ausgabe nicht belegt; die eingeschränkte Dekodierung (Regex, JSON) steht nur in der nativen Schnittstelle des Pakets (E-051). Der Ein-Engine-Weg bleibt deshalb im Prozess (`vyvy_core/litert_engine.py`) |
+| Herstellerzahlen CPU, E2B | Linux Arm: Prefill 260, Decode 35 tok/s, Spitze 1628 MB; macOS M4: 901/42, 736 MB; Windows Intel Lunar Lake: 435/30, 3505 MB; Raspberry Pi 5: 133/8, 1546 MB | Zum Vergleich, nicht übertragbar (andere Geräte, Threadzahl UNBELEGT) |
+| Herstellerzahlen CPU, E4B | Windows Intel Lunar Lake: Decode 17 tok/s, **Spitze 9372 MB**; Linux Arm 18 tok/s, 3139 MB; M4 Max 27 tok/s, 890 MB | Die Windows-Spitze liegt über dem Budget von 8000 MB: auf Windows ist LiteRT-LM bei E4B bis zur eigenen Messung nicht zulässig (vermutlich zählt die Seite Zusatzspeicher mit; Messgröße UNBELEGT) |
+| MTP | CPU bis 1,5-fach auf mobilen CPUs; E2B bei freier Eingabe teils leicht langsamer | deckt sich mit E-075 und E-126: nur aufgabenabhängig, nicht als Standard |
+| Plattformen | x86 wird auf der Seite nicht ausdrücklich genannt (Windows-Messung mit Intel Lunar Lake) | x86-Linux und Windows durch eigene Läufe belegen (E-013, E-038 liefen) |
+
 ## Machbarkeit des eigenen LiteRT-Exports (nur Prüfung)
 
 Zu klären, ohne Training und ohne Veröffentlichung: (1) ob der offizielle Export von Gemma 4 E2B/E4B aus den ursprünglichen Safetensors reproduzierbar läuft (Werkzeug, Version, Python- und Torch-Stand festhalten); (2) ob gemischte Quantisierung und externe PLE-Embeddings darin abbildbar sind, so dass das Verhältnis dem eingefrorenen `q40-ple-q3` entspricht; (3) ob Tokenizer und Chat-Template bytegleich zur GGUF-Seite sind; (4) ob die importance-matrix-geführte Quantisierung eine Entsprechung hat. Ergebnis ist ein Machbarkeitsbefund (ja, nein, teilweise, mit Beleg). Eine Ableitung gilt erst als Kandidat nach den Qualitätssuiten, und ein anderes Gewichtsformat ist eine eigene Freigabe des Eigentümers (Freeze bis 31.12.2026).
