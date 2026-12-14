@@ -192,7 +192,7 @@ jobs:
             done
           done
           unset VYVY_FREE_CHAT VYVY_DIRECT
-      - name: Summary of the suites and the upload guard (no weights: nothing above 5 MB leaves the runner)
+      - name: Summary of the suites and the upload guard (no weights, nothing above 5 MB leaves the runner)
         if: always()
         run: |
           set -uo pipefail
