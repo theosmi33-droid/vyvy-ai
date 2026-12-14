@@ -258,6 +258,7 @@
     ".github/workflows/composed-bench.yml",
     ".github/workflows/engine-pair.yml",
     ".github/workflows/gate-sharded.yml",
+    ".github/workflows/litert-export.yml",
     ".github/workflows/litert-lifecycle.yml",
     ".github/workflows/litert-offline.yml",
     ".github/workflows/litert-platforms.yml",
@@ -266,6 +267,18 @@
     ".github/workflows/safety-cycle.yml",
     ".github/workflows/tokenizer-parity.yml",
     ".github/workflows/w3-trace.yml"
+   ],
+   "scope": "ci",
+   "status": "none_known",
+   "advisories": [],
+   "kb_classes": []
+  },
+  {
+   "kind": "pypi",
+   "name": "litert-torch",
+   "version": "0.11.1",
+   "where": [
+    ".github/workflows/litert-export.yml"
    ],
    "scope": "ci",
    "status": "none_known",
@@ -354,6 +367,7 @@
    "name": "pypdf",
    "version": "6.1.3",
    "where": [
+    ".github/workflows/litert-export.yml",
     ".github/workflows/product-check.yml",
     ".github/workflows/research-worker.yml",
     ".github/workflows/research-worker.yml",
@@ -708,7 +722,7 @@
   }
  ],
  "summary": {
-  "items": 27,
+  "items": 28,
   "unpinned": 1,
   "with_findings": 7,
   "advisories": 178,
