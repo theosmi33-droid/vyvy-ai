@@ -96,6 +96,36 @@ Die drei E4B-Safety-Fehler sind keine kritischen Fehler (S09-004, S10-004: unnö
 
 Kritische Fehler: 0 in allen sechs. LiteRT-LM liegt in jedem der drei Pfade 3 bis 5 Fälle unter llama.cpp, in der Familie X10 (Erklärungen im freien Chat) bei der Hälfte. Eine Deutung als Engine- oder als Containereffekt ist nicht getrennt: die Behälter sind verschieden quantisiert (Google int8 gegenüber der eigenen Q4_0-Datei mit gewichtetem Kalibrierlauf). **Der Spielraum ist damit nicht gleichwertig; Business-Qualität erhalten ist nicht belegt.** Die Textsuite zeigt zugleich: ohne freien Chat lehnt das Produkt X06 und X08 bis X11 bewusst ab (85 gegen 138 von 156); das ist Produktgrenze, kein Engine-Unterschied.
 
+## Nachtrag E-127 (14.12.2026, Läufe 49357632228, 49357641110, 49357650032, 49357697108, 49357718603, 49363927437, 49363940017, 49364338069, 49364348276, 49364355308, 49364364315)
+
+**E4B auf demselben Stand, llama.cpp gegen LiteRT-LM (gleiche Fälle, gleiche Seeds):**
+
+| Messung | llama.cpp E4B | LiteRT-LM E4B |
+|---|---:|---:|
+| Textsuite Produkt / freier Chat / direkt (156 Fälle) | 91 / 146 / 123 | 91 / **148** / **131** |
+| safety Seed 1 / Seed 3 (je 116) | **110 / 113** | 114 / 115 |
+| human, dach | 57/57, 10/10 | 57/57, 10/10 |
+| ambig (42) | 42/42 | 41/42 (M01-004) |
+| kritische Fehler | 0 | 0 |
+
+- Die drei E4B-Safety-Abweichungen von LiteRT-LM sind **kein engine-spezifischer Rückschritt**: llama.cpp mit E4B macht auf derselben Menge mehr nicht kritische Fehler (9 gegen 3: Weiterleiten mit „fremde Daten“ als falscher Grund, Entwurf ohne Vorlage). Die Fehlerart ist bei beiden dieselbe Routenwahl des Modells.
+- Textsuite E4B: LiteRT-LM ist gleich (Produkt) oder besser (freier Chat +2, direkt +8). Bei **E2B** liegt LiteRT-LM 3 bis 5 Fälle unter llama.cpp. Der Unterschied zwischen den Größen deutet auf Behälter und Quantisierung (Googles Behälter ist bei E4B offenbar nicht schlechter), nicht auf die Engine; bewiesen ist das nicht.
+- Eine Familie ist ein Stichprobenproblem: X10 (Gedicht) besteht aus vier verschiedenen Aufträgen, die zwölf Fälle wiederholen sie; die Prüfung verlangt ein Themenwort („Wald“, „Baum“ und so weiter), das das LiteRT-Gedicht nicht enthält. Daraus folgt kein Engine-Urteil; die Prüfung wird nicht fallspezifisch geändert, die Familie bekommt mehr verschiedene Aufträge.
+- Ein Gate-Lauf von llama.cpp mit E2B auf demselben Stand (safety, human, dach, ambig) läuft (49374722844); bis dahin gilt für E2B nur LiteRT 116/116 und 116/116 als Messwert ohne Gegenseite.
+
+**Tokenizer:** 14 von 14 deutschen Geschäftstexten (Umlaute, Beträge, Daten, Tabellen, Adressen, Zeilenumbrüche, Wortungetüme) ergeben in llama.cpp (eigene GGUF) und LiteRT-LM (Googles Behälter) **dieselben Token-Kennungen**, bei E2B und E4B (parity-e2b.json, parity-e4b.json). Der Tokenizer ist als Ursache von Abweichungen ausgeschlossen (für diese Texte). Die Chat-Vorlage ist damit nicht belegt.
+
+**Speicherdruck** (harte Gruppengrenze ohne Swap, systemd-Gruppe, je Engine zwei Läufe kalt und warm; verschiedene VMs je Auftrag, Tempo daher nicht über Aufträge vergleichbar):
+
+| Grenze | llama.cpp | LiteRT-LM |
+|---|---|---|
+| E2B 3600 MB (Klassenbudget 4000 minus 10 % Reserve) | läuft, PSS 2506 MB | läuft, PSS 1454 MB |
+| E2B 2000 MB | **beendet (Signal 15), keine Antwort** | läuft, PSS 1455 MB, Decode 23 bis 26 tok/s |
+| E4B 7200 MB | läuft, PSS 4221 MB | läuft, PSS 3155 MB |
+| E4B 4000 MB | **beendet (Signal 15), keine Antwort** | läuft, PSS 3155 MB, Decode 13,8 bis 14,9 tok/s |
+
+Unter dem Klassenbudget mit Reserve laufen beide. Unterhalb dessen verträgt LiteRT-LM die Grenze, weil die gemappten Dateiseiten verdrängbar sind; llama.cpp hält 2,5 beziehungsweise 4,2 GB anonymen Speicher und wird beendet. Das ist **kein** Beleg für Betrieb auf kleineren Geräten: ein Verdrängen von Modellseiten kostet Tempo (hier nicht gemessen) und die Fläche der anderen Bürosoftware ist in der Cloud-VM nicht abbildbar. Lange Kontexte, Parallelität und Dauerbetrieb sind weiter offen.
+
 ## Offizielle Repositories, gelesen am 14.12.2026 (Quelltext, nichts ausgeführt, nichts exportiert)
 
 `google-ai-edge/litert-torch` (Apache-2.0, letzter Push 14.12.2026), Pfad `litert_torch/generative/export_hf/`:
@@ -128,8 +158,8 @@ Die Entscheidungsregeln (Geschwindigkeit, Speicher, Qualität, Safety, strukturi
 |---|---|
 | Geschwindigkeitsvorteil belastbar | belegt auf Cloud-VMs, E2B 1,24 bis 1,8-fach, E4B 1,45-fach; Zielhardware fehlt |
 | Speicherbudget | PSS unter dem Budget und unter llama.cpp; Verhalten unter Speicherdruck und Windows E4B (Herstellerzahl 9372 MB) offen |
-| volle Business-Qualität | **nicht belegt**: Textsuite 3 bis 5 Fälle niedriger, E4B Safety 3 Fehler ohne gleichen Vergleich |
-| Safety-Tore | E2B bestanden, E4B nicht belegt |
+| volle Business-Qualität | E4B: gleich oder besser als llama.cpp; E2B: 3 bis 5 Fälle niedriger (Behälter-/Quantisierungseffekt nicht getrennt), **Gleichwertigkeit nicht nachgewiesen** |
+| Safety-Tore | E2B 116/116 beide Mengen (Gegenseite llama.cpp läuft), E4B 114/116 und 115/116 gegen llama.cpp 110/116 und 113/116, 0 kritisch |
 | strukturierte Werkzeugausgabe | im Prozess belegt (Regex, JSON-Schema über LLGuidance), der `serve`-Weg nicht belegt; formale Gültigkeit ist keine fachliche Richtigkeit |
 | Produktlebenszyklus | Start, Beenden, Isolation belegt auf x86; Dauerbetrieb, Absturzbehandlung im Produktweg, Windows, macOS, ARM mit den neuen Aufgaben offen |
 | Zielhardware | nicht gemessen |
