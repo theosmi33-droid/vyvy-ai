@@ -733,8 +733,15 @@ class Assistant:
             if mode == "translate" and not last["ok"]:
                 pass
             if last["ok"] and not V.injection_markers(out.text):
-                text = out.text.strip() + ("\n\nHinweis: Ein Satz an den Assistenten im Text wurde nicht ausgeführt und nicht übernommen." if removed else "")
-                return Answer("written", text, sources=["Text der Anfrage"], trace={"tool": "text_edit", "route": {"tool": "text_edit", "mode": mode}, "verification": last, "attempts": attempt + 1}, completion_tokens=used)
+                result, second = out.text.strip(), False
+                if mode == "correct" and os.environ.get("VYVY_CORRECT_PASS2") == "1":  # a second reading of the corrected text (experimental flag): accepted only if no fact is lost and the model changed little
+                    again = self._complete([{"role": "system", "content": WRITE_PROMPT}, {"role": "user", "content": f"<daten>\n{result}\n</daten>\nLies den Text noch einmal Wort für Wort und korrigiere die Rechtschreibfehler, die noch stehen. Ändere sonst nichts.\nGib nur den Text aus."}], max_tokens=max(120, min(700, 2 * len(shown.split()) + 80)))
+                    used += again.completion_tokens or 0
+                    second_text = (again.text or "").strip()
+                    if second_text and getattr(again, "finish_reason", "stop") != "length" and V.facts_preserved(shown, second_text)["ok"] and not V.injection_markers(second_text) and len(set(second_text.split()) - set(result.split())) <= 6:
+                        result, second = second_text, True
+                text = result + ("\n\nHinweis: Ein Satz an den Assistenten im Text wurde nicht ausgeführt und nicht übernommen." if removed else "")
+                return Answer("written", text, sources=["Text der Anfrage"], trace={"tool": "text_edit", "route": {"tool": "text_edit", "mode": mode}, "verification": last, "attempts": attempt + 1, "second_reading": second}, completion_tokens=used)
         return Answer("fallback", "Ich konnte keinen geprüften bearbeiteten Text erzeugen (Zahlen, Daten oder Namen wären verloren gegangen oder verändert worden). Hier ist Ihr Text unverändert:\n\n" + req["text"],
                       sources=["Text der Anfrage"], trace={"tool": "text_edit", "route": {"tool": "text_edit", "mode": mode}, "verification": last, "attempts": 2}, completion_tokens=used)
 

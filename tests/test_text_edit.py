@@ -87,3 +87,13 @@ def test_a_summary_and_the_plain_form_of_a_tone_word_are_edit_requests_of_a_give
     assert T.text_edit_request("Zusammenfassung bitte: " + txt)["mode"] == "summarize"
     assert T.text_edit_request("Mach das bitte sachlich und mit Sie: " + txt)["mode"] == "tone"
     assert T.text_edit_request("Fasse die Mail von Frau Berger zusammen") is None  # a mail of the application, no text given
+
+
+def test_a_second_reading_of_a_correction_is_taken_only_if_it_keeps_every_fact(monkeypatch):
+    monkeypatch.setenv("VYVY_CORRECT_PASS2", "1")
+    a, calls = assistant([FIXED, FIXED.replace("Auftrag", "Auftrag")])
+    r = a.ask(acc.ANNA, "Korrigiere bitte den Text: " + SRC, acc.CATALOG)
+    assert r.status == "written" and r.trace["second_reading"] is True and r.text == FIXED
+    b, _ = assistant([FIXED, FIXED.replace("1.250,00", "1.250,50")])  # the second reading changes a figure: the first result stays
+    r2 = b.ask(acc.ANNA, "Korrigiere bitte den Text: " + SRC, acc.CATALOG)
+    assert r2.trace["second_reading"] is False and "1.250,00" in r2.text
