@@ -1,0 +1,17 @@
+{
+  "note": "Architekturkennungen, die der Parser der Aufnahmeprüfung kennt (general.architecture im GGUF); eine unbekannte Architektur wird abgelehnt, nicht geraten.",
+  "architectures": [
+    "gemma4",
+    "gemma3",
+    "gemma3n",
+    "gemma2",
+    "qwen3",
+    "qwen35",
+    "qwen3next",
+    "llama",
+    "mistral3",
+    "phi3",
+    "granite",
+    "smollm3"
+  ]
+}

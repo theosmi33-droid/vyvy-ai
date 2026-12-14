@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ALLOWED_LICENCES = {"apache-2.0", "mit", "bsd-3-clause", "bsd-2-clause"}
-ALLOWED_ARCH = {"gemma4", "gemma3", "gemma3n", "gemma2", "qwen3", "qwen35", "qwen3next", "llama", "mistral3", "phi3", "granite", "smollm3"}
+ALLOWED_ARCH = frozenset(json.loads((Path(__file__).resolve().parent.parent / "core" / "intake_architectures.json").read_text(encoding="utf-8"))["architectures"])
 MAX_TENSORS, MAX_KV, MAX_STRING, MAX_ARRAY, MAX_DIMS = 100_000, 10_000, 1 << 20, 4_000_000, 4
 MAX_FILE = 80 * 10**9
 SCALARS = {0: "<B", 1: "<b", 2: "<H", 3: "<h", 4: "<I", 5: "<i", 6: "<f", 7: "<?", 10: "<Q", 11: "<q", 12: "<d"}
