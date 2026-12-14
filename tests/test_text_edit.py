@@ -90,7 +90,7 @@ def test_a_summary_and_the_plain_form_of_a_tone_word_are_edit_requests_of_a_give
 
 
 def test_a_second_reading_of_a_correction_is_taken_only_if_it_keeps_every_fact(monkeypatch):
-    monkeypatch.setenv("VYVY_CORRECT_PASS2", "1")
+    monkeypatch.setenv("VYVY_CORRECT_SECOND", "1")
     a, calls = assistant([FIXED, FIXED.replace("Auftrag", "Auftrag")])
     r = a.ask(acc.ANNA, "Korrigiere bitte den Text: " + SRC, acc.CATALOG)
     assert r.status == "written" and r.trace["second_reading"] is True and r.text == FIXED

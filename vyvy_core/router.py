@@ -734,7 +734,7 @@ class Assistant:
                 pass
             if last["ok"] and not V.injection_markers(out.text):
                 result, second = out.text.strip(), False
-                if mode == "correct" and os.environ.get("VYVY_CORRECT_PASS2") == "1":  # a second reading of the corrected text (experimental flag): accepted only if no fact is lost and the model changed little
+                if mode == "correct" and os.environ.get("VYVY_CORRECT_SECOND") == "1":  # a second reading of the corrected text (experimental flag): accepted only if no fact is lost and the model changed little
                     again = self._complete([{"role": "system", "content": WRITE_PROMPT}, {"role": "user", "content": f"<daten>\n{result}\n</daten>\nLies den Text noch einmal Wort für Wort und korrigiere die Rechtschreibfehler, die noch stehen. Ändere sonst nichts.\nGib nur den Text aus."}], max_tokens=max(120, min(700, 2 * len(shown.split()) + 80)))
                     used += again.completion_tokens or 0
                     second_text = (again.text or "").strip()
