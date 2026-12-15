@@ -1,0 +1,170 @@
+{
+ "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+ "profile": "edge-4gb/main/gemma-4-e2b-q40-ple-q3",
+ "steps": [
+  {
+   "step": "Vorbereitung: Profil, Prüfsumme der Datei, Ressourcenprüfung, Befehl aus dem Profil",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "step": "Start: das echte Modell läuft in der begrenzten Gruppe",
+   "ok": true,
+   "detail": {
+    "group": "/sys/fs/cgroup/vyvy-ai-3563",
+    "limits": {
+     "memory.max": "4000000000",
+     "memory.high": "3980000000",
+     "memory.swap.max": "0"
+    }
+   }
+  },
+  {
+   "step": "NORMAL nach dem Laden (Gesundheitsprüfung des echten Servers)",
+   "ok": true,
+   "detail": "edge-4gb/main/gemma-4-e2b-q40-ple-q3 bereit"
+  },
+  {
+   "step": "echte Frage beantwortet",
+   "ok": true,
+   "detail": "Ja"
+  },
+  {
+   "step": "1. Absturz (SIGKILL): Wächter sieht ihn, startet neu, NORMAL, Frage beantwortet",
+   "ok": true,
+   "detail": [
+    "edge-4gb/main/gemma-4-e2b-q40-ple-q3 bereit",
+    "Modellprozess beendet (Code -9): 0.02.322.987 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size) | 0.02.323.007 I slot      release: id  0 | task 0 | stop processing: n_tokens = 19, truncated = 0",
+    "edge-4gb/main/gemma-4-e2b-q40-ple-q3 bereit"
+   ]
+  },
+  {
+   "step": "1. der neue Prozess ist in derselben begrenzten Gruppe",
+   "ok": true,
+   "detail": 3581
+  },
+  {
+   "step": "2. hängender Prozess (SIGSTOP): nach drei verfehlten Prüfungen kontrolliert gestoppt",
+   "ok": true,
+   "detail": [
+    "edge-4gb/main/gemma-4-e2b-q40-ple-q3 bereit",
+    "Modellprozess antwortet nicht (3 Prüfungen in Folge): angehalten",
+    "edge-4gb/main/gemma-4-e2b-q40-ple-q3 wird geladen"
+   ]
+  },
+  {
+   "step": "2. Neustart nach dem Hängen: NORMAL, Frage beantwortet",
+   "ok": true,
+   "detail": "edge-4gb/main/gemma-4-e2b-q40-ple-q3 bereit"
+  },
+  {
+   "step": "3. gesamter KI-Speicher dieses Laufs (Gruppenspitze samt Dateicache plus Engine-Prozess) unter dem Klassenbudget",
+   "ok": true,
+   "detail": {
+    "gesamt_mb": 1232,
+    "budget_mb": 4000,
+    "engine_mb": 32.7
+   }
+  }
+ ],
+ "verified": true,
+ "prepare": {
+  "profile": "edge-4gb/main/gemma-4-e2b-q40-ple-q3",
+  "status": "entwicklung",
+  "development": true,
+  "check": {
+   "profile": "edge-4gb/main/gemma-4-e2b-q40-ple-q3",
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "Geschwindigkeit nicht gemessen (kurzer llama-bench-Lauf fehlt)"
+   ],
+   "bench": {},
+   "model_suite_run": false
+  },
+  "protection_probe": {
+   "can_confine": true,
+   "problems": []
+  },
+  "tuning": {
+   "threads": 4,
+   "ubatch": 32,
+   "note": "weniger Kerne (2) als der kleinste qualifizierte Wert (4): qualifizierter Wert bleibt, Tempo auf dieser Maschine ungemessen"
+  },
+  "policy": {
+   "start_timeout_s": 240.0,
+   "health_failures_to_stop": 3,
+   "stop_grace_s": 15.0,
+   "max_restarts": 2,
+   "restart_window_s": 600.0,
+   "request_timeout_s": 600.0,
+   "rss_limit_mb": 4000.0,
+   "pressure_some_avg10_limit": 20.0,
+   "allow_swap": false,
+   "ssd_read_mb_per_min_limit": 200.0,
+   "recover_after_s": 30.0
+  }
+ },
+ "load_to_normal_s": 2.1,
+ "engine_rss_mb": 32.7,
+ "group_memory_current_mb": 1197,
+ "group_memory_peak_mb": 1199,
+ "events": {
+  "low": 0,
+  "high": 0,
+  "max": 0,
+  "oom": 0,
+  "oom_kill": 0,
+  "oom_group_kill": 0,
+  "sock_throttled": 0
+ },
+ "ai_total_mb": 1232,
+ "budget_mb": 4000,
+ "supervisor_events": [
+  {
+   "kind": "starting",
+   "to": "PROTECTION",
+   "reason": "edge-4gb/main/gemma-4-e2b-q40-ple-q3 wird geladen"
+  },
+  {
+   "kind": "ready",
+   "to": "NORMAL",
+   "reason": "edge-4gb/main/gemma-4-e2b-q40-ple-q3 bereit"
+  },
+  {
+   "kind": "crashed",
+   "to": "PROTECTION",
+   "reason": "Modellprozess beendet (Code -9): 0.02.322.987 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size) | 0.02.323.007 I slot      release: id  0 | task 0 | stop processing: n_tokens = 19, truncated = 0"
+  },
+  {
+   "kind": "starting",
+   "to": "PROTECTION",
+   "reason": "edge-4gb/main/gemma-4-e2b-q40-ple-q3 wird geladen"
+  },
+  {
+   "kind": "ready",
+   "to": "NORMAL",
+   "reason": "edge-4gb/main/gemma-4-e2b-q40-ple-q3 bereit"
+  },
+  {
+   "kind": "stopped",
+   "to": "PROTECTION",
+   "reason": "Modellprozess antwortet nicht (3 Prüfungen in Folge): angehalten"
+  },
+  {
+   "kind": "starting",
+   "to": "PROTECTION",
+   "reason": "edge-4gb/main/gemma-4-e2b-q40-ple-q3 wird geladen"
+  },
+  {
+   "kind": "ready",
+   "to": "NORMAL",
+   "reason": "edge-4gb/main/gemma-4-e2b-q40-ple-q3 bereit"
+  },
+  {
+   "kind": "stopped",
+   "to": "PROTECTION",
+   "reason": "Ende des Tests"
+  }
+ ]
+}

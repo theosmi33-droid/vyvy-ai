@@ -1,0 +1,23 @@
+{
+ "profile_kind": "Cloud-Hardwareprofil (keine Kundenhardware)",
+ "cpu_model": "AMD EPYC 7763 64-Core Processor",
+ "simd": [
+  "avx",
+  "avx2",
+  "f16c",
+  "fma"
+ ],
+ "physical_cores": 2,
+ "logical_cores": 4,
+ "mem_total_bytes": 16759435264,
+ "mem_available_bytes": 14500306944,
+ "cgroup_cpu_max": null,
+ "cgroup_memory_max": null,
+ "gpu": "none",
+ "runtime_revision": "8387d233a5c1024f236c53ce6d9dea8087deb535",
+ "context": 4096,
+ "os_cpus_visible": 4,
+ "model_file": "q40-ple-q3.gguf",
+ "model_sha256": "eef9da96598c616ab545275160c86ecf62c50180cfb77fac9da5433eca3648d2",
+ "quantisation": "unbekannt"
+}

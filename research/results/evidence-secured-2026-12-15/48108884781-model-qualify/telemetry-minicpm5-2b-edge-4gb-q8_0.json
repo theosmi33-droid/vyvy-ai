@@ -1,0 +1,21 @@
+{
+ "load_seconds": [
+  9.0
+ ],
+ "server_counters": {
+  "prompt_tokens_total": 4362.0,
+  "prompt_seconds_total": 124.984,
+  "tokens_predicted_total": 1656.0,
+  "tokens_predicted_seconds_total": 141.17,
+  "n_decode_total": 1656.0,
+  "n_tokens_max": 1083.0,
+  "requests_deferred_last": 0.0,
+  "generation_tps_server": 11.73,
+  "prefill_tps_server": 34.9
+ },
+ "peak_rss_gb": [
+  3.05
+ ],
+ "command_exit": 0,
+ "cpu_busy_fraction": 0.991
+}

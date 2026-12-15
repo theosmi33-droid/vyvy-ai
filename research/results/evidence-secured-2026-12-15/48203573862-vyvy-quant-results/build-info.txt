@@ -1,0 +1,10 @@
+### Build
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+cmake version 4.5.1
+runtime ggml-org/llama.cpp@8387d233a5c1024f236c53ce6d9dea8087deb535
+flags: Release, GGML_NATIVE=OFF, AVX2=ON, FMA=ON, F16C=ON, static
+gguf               0.19.0
+numpy              2.2.6
+sentencepiece      0.2.3
+torch              2.11.0+cpu
+transformers       5.27.0

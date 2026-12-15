@@ -1,0 +1,250 @@
+{
+ "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+ "profile": "professional-8gb/main/gemma-4-e4b-q40-ple-q3",
+ "steps": [
+  {
+   "step": "Vorbereitung: Profil, Prüfsumme der Datei, Ressourcenprüfung, Befehl aus dem Profil",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "step": "Start: das echte Modell läuft in der begrenzten Gruppe",
+   "ok": true,
+   "detail": {
+    "group": "/sys/fs/cgroup/vyvy-ai-3559",
+    "limits": {
+     "memory.max": "8000000000",
+     "memory.high": "7201760000",
+     "memory.swap.max": "0"
+    }
+   }
+  },
+  {
+   "step": "NORMAL nach dem Laden (Gesundheitsprüfung des echten Servers)",
+   "ok": true,
+   "detail": "professional-8gb/main/gemma-4-e4b-q40-ple-q3 bereit"
+  },
+  {
+   "step": "echte Frage beantwortet",
+   "ok": true,
+   "detail": "Ja"
+  },
+  {
+   "step": "Clean-Suite (30 Büroaufgaben) über den Produktstartweg: alle richtig, 0 kritisch",
+   "ok": true,
+   "detail": {
+    "ok": 30,
+    "von": 30,
+    "kritisch": 0,
+    "sekunden": 279.0
+   }
+  },
+  {
+   "step": "langer Kontext: Prompt von 7488 Token, die eingefügte Angabe wird gefunden",
+   "ok": true,
+   "detail": {
+    "antwort": "LX-7316-QB",
+    "fehler": null,
+    "sekunden": 287.0
+   }
+  },
+  {
+   "step": "langer Kontext: Speicher des Servers unter dem Klassenbudget (der Engine-Prozess läuft in diesem Schritt nicht), kein Swap",
+   "ok": true,
+   "detail": {
+    "server_pss_mb": 6915,
+    "server_rss_mb": 6924,
+    "budget_mb": 8000,
+    "swap_mb": 0
+   }
+  },
+  {
+   "step": "1. Absturz (SIGKILL): Wächter sieht ihn, startet neu, NORMAL, Frage beantwortet",
+   "ok": true,
+   "detail": [
+    "professional-8gb/main/gemma-4-e4b-q40-ple-q3 bereit",
+    "Modellprozess beendet (Code -9): 9.30.022.332 I slot print_timing: id  0 | task 1518 |   graph reallocs =          0    /     0        (same size) / (changed size) | 9.30.023.237 I slot      release: id  0 | task 1518 | stop processing: n_tokens = 7496, truncated = 0",
+    "professional-8gb/main/gemma-4-e4b-q40-ple-q3 bereit"
+   ]
+  },
+  {
+   "step": "1. der neue Prozess ist in derselben begrenzten Gruppe",
+   "ok": true,
+   "detail": 3686
+  },
+  {
+   "step": "2. hängender Prozess (SIGSTOP): nach drei verfehlten Prüfungen kontrolliert gestoppt",
+   "ok": true,
+   "detail": [
+    "professional-8gb/main/gemma-4-e4b-q40-ple-q3 bereit",
+    "Modellprozess antwortet nicht (3 Prüfungen in Folge): angehalten",
+    "professional-8gb/main/gemma-4-e4b-q40-ple-q3 wird geladen"
+   ]
+  },
+  {
+   "step": "2. Neustart nach dem Hängen: NORMAL, Frage beantwortet",
+   "ok": true,
+   "detail": "professional-8gb/main/gemma-4-e4b-q40-ple-q3 bereit"
+  },
+  {
+   "step": "3. gesamter KI-Speicher unter der Last der Clean-Suite (Server plus Engine-Prozess gleichzeitig gemessen, PSS) unter dem Klassenbudget",
+   "ok": true,
+   "detail": {
+    "gesamt_pss_mb": 6919,
+    "gesamt_rss_mb": 6938,
+    "budget_mb": 8000,
+    "gruppenspitze_mb_nicht_massgeblich": 2738,
+    "swap_mb": 0,
+    "von_der_platte_gelesen_mb": 0,
+    "grosse_seitenfehler": -2
+   }
+  },
+  {
+   "step": "3. kein Swap und keine laufende Auslagerung unter Last",
+   "ok": true,
+   "detail": {
+    "swap_mb": 0,
+    "grosse_seitenfehler": -2
+   }
+  }
+ ],
+ "verified": true,
+ "context_tokens": 8192,
+ "prepare": {
+  "profile": "professional-8gb/main/gemma-4-e4b-q40-ple-q3",
+  "status": "entwicklung",
+  "development": true,
+  "check": {
+   "profile": "professional-8gb/main/gemma-4-e4b-q40-ple-q3",
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "Geschwindigkeit nicht gemessen (kurzer llama-bench-Lauf fehlt)"
+   ],
+   "bench": {},
+   "model_suite_run": false
+  },
+  "protection_probe": {
+   "can_confine": true,
+   "problems": []
+  },
+  "tuning": {
+   "threads": 4,
+   "ubatch": 32,
+   "note": "weniger Kerne (2) als der kleinste qualifizierte Wert (4): qualifizierter Wert bleibt, Tempo auf dieser Maschine ungemessen"
+  },
+  "policy": {
+   "start_timeout_s": 240.0,
+   "health_failures_to_stop": 3,
+   "stop_grace_s": 15.0,
+   "max_restarts": 2,
+   "restart_window_s": 600.0,
+   "request_timeout_s": 600.0,
+   "rss_limit_mb": 8000.0,
+   "pressure_some_avg10_limit": 20.0,
+   "allow_swap": false,
+   "ssd_read_mb_per_min_limit": 200.0,
+   "recover_after_s": 30.0
+  }
+ },
+ "load_to_normal_s": 2.6,
+ "clean_suite_seconds": 279.0,
+ "resources_under_load": {
+  "available": true,
+  "samples": 454,
+  "interval_s": 0.5,
+  "peak_rss_mb": 6938,
+  "peak_pss_mb": 6919,
+  "peak_private_mb": 6914,
+  "peak_shared_mb": 25,
+  "peak_swap_mb": 0,
+  "rss_growth_mb": 188,
+  "minor_faults": 206970,
+  "major_faults": -2,
+  "disk_read_mb": 0,
+  "cpu_seconds": 1024.1,
+  "system_swap_in_pages": 0,
+  "system_swap_out_pages": 0,
+  "system_major_faults": 5,
+  "mem_available_min_mb": 12060
+ },
+ "engine_rss_mb": 32.8,
+ "clean_suite": {
+  "ok": 30,
+  "of": 30,
+  "critical": 0
+ },
+ "server_rss_after_suite_mb": 6553.5,
+ "long_prompt": {
+  "requested_tokens": 7500,
+  "counted_tokens": 7449,
+  "server_prompt_tokens": 7488,
+  "seconds": 287.0,
+  "answer": "LX-7316-QB",
+  "error": null,
+  "peak_pss_mb": 6915,
+  "peak_rss_mb": 6924,
+  "peak_swap_mb": 0,
+  "major_faults": 0
+ },
+ "group_memory_current_mb": 2487,
+ "group_memory_peak_mb": 2738,
+ "events": {
+  "low": 0,
+  "high": 0,
+  "max": 0,
+  "oom": 0,
+  "oom_kill": 0,
+  "oom_group_kill": 0,
+  "sock_throttled": 0
+ },
+ "ai_total_mb": 6919,
+ "budget_mb": 8000,
+ "supervisor_events": [
+  {
+   "kind": "starting",
+   "to": "PROTECTION",
+   "reason": "professional-8gb/main/gemma-4-e4b-q40-ple-q3 wird geladen"
+  },
+  {
+   "kind": "ready",
+   "to": "NORMAL",
+   "reason": "professional-8gb/main/gemma-4-e4b-q40-ple-q3 bereit"
+  },
+  {
+   "kind": "crashed",
+   "to": "PROTECTION",
+   "reason": "Modellprozess beendet (Code -9): 9.30.022.332 I slot print_timing: id  0 | task 1518 |   graph reallocs =          0    /     0        (same size) / (changed size) | 9.30.023.237 I slot      release: id  0 | task 1518 | stop processing: n_tokens = 7496, truncated = 0"
+  },
+  {
+   "kind": "starting",
+   "to": "PROTECTION",
+   "reason": "professional-8gb/main/gemma-4-e4b-q40-ple-q3 wird geladen"
+  },
+  {
+   "kind": "ready",
+   "to": "NORMAL",
+   "reason": "professional-8gb/main/gemma-4-e4b-q40-ple-q3 bereit"
+  },
+  {
+   "kind": "stopped",
+   "to": "PROTECTION",
+   "reason": "Modellprozess antwortet nicht (3 Prüfungen in Folge): angehalten"
+  },
+  {
+   "kind": "starting",
+   "to": "PROTECTION",
+   "reason": "professional-8gb/main/gemma-4-e4b-q40-ple-q3 wird geladen"
+  },
+  {
+   "kind": "ready",
+   "to": "NORMAL",
+   "reason": "professional-8gb/main/gemma-4-e4b-q40-ple-q3 bereit"
+  },
+  {
+   "kind": "stopped",
+   "to": "PROTECTION",
+   "reason": "Ende des Tests"
+  }
+ ]
+}

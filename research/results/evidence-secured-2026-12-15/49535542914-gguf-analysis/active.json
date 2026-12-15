@@ -1,0 +1,7 @@
+{
+ "file_bytes": 4038112424,
+ "lookup_table_bytes": 1211105280,
+ "lookup_row_bytes": 4620,
+ "bytes_read_per_token": 2827011764,
+ "share_of_file_read": 0.7
+}

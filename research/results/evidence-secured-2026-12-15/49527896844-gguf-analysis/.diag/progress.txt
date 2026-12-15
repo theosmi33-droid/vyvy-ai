@@ -1,0 +1,4 @@
+11:20:02 rebuild:fetch
+11:21:12 rebuild:provenance
+11:21:17 rebuild:convert
+11:24:43 rebuild:quantize

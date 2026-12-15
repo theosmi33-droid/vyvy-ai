@@ -1,0 +1,19 @@
+{
+ "original": "gemma-4-e4b-it-qat-unquantized",
+ "runtime": "ggml-org/llama.cpp@8387d233a5c1024f236c53ce6d9dea8087deb535",
+ "recipes": [
+  "q40-ple-q3"
+ ],
+ "control": "nemotron-3.5-bolt-e2b-gguf-official:Nemotron-3.5-Bolt-E2B-Q4_K_M.gguf",
+ "imatrix_chunks": 60,
+ "kld_chunks": 4,
+ "budget_mb": 4000,
+ "calibration_hashes": [
+  "dafbb440414076c5c69a4794efa1f8e77916a5a0ee895ebc429aa2a33ec08e25",
+  "calib-all.txt",
+  "3b7969c27713d4c2ce4a7ba0c86f79612267c2a920f1c0f27c744f58f143fce2",
+  "eval.txt"
+ ],
+ "build_info": "### Build\ngcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0\ncmake version 4.5.1\nruntime ggml-org/llama.cpp@8387d233a5c1024f236c53ce6d9dea8087deb535\nflags: Release, GGML_NATIVE=OFF, AVX2=ON, FMA=ON, F16C=ON, static\ngguf               0.19.0\nnumpy              2.2.6\nsentencepiece      0.2.3\ntorch              2.11.0+cpu\ntransformers       5.27.1\n",
+ "imatrix_sha256": "6f49e1852f4839fed6f866062ac545af852983066b3622af5b2ebee87771664b"
+}

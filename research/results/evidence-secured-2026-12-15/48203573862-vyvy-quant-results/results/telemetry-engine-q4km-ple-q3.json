@@ -1,0 +1,218 @@
+{
+ "load_seconds": [
+  3.0
+ ],
+ "server_counters": {
+  "prompt_tokens_total": 9813.0,
+  "prompt_seconds_total": 95.536,
+  "tokens_predicted_total": 6080.0,
+  "tokens_predicted_seconds_total": 356.001,
+  "n_decode_total": 6453.0,
+  "n_tokens_max": 1021.0,
+  "requests_deferred_last": 0.0,
+  "generation_tps_server": 17.08,
+  "prefill_tps_server": 102.72
+ },
+ "peak_rss_gb": [
+  3.72
+ ],
+ "command_exit": 0,
+ "cpu_busy_fraction": 0.985,
+ "resources": {
+  "available": true,
+  "samples": 217,
+  "interval_s": 2.0,
+  "peak_rss_mb": 3810,
+  "peak_pss_mb": 3803,
+  "peak_private_mb": 3801,
+  "peak_shared_mb": 8,
+  "peak_swap_mb": 0,
+  "rss_growth_mb": 199,
+  "minor_faults": 298168,
+  "major_faults": 6,
+  "disk_read_mb": 0,
+  "cpu_seconds": 1730.6,
+  "system_swap_in_pages": 2087,
+  "system_swap_out_pages": 0,
+  "system_major_faults": 1095,
+  "mem_available_min_mb": 14516,
+  "timeline_rss_mb": [
+   [
+    0,
+    3611
+   ],
+   [
+    9,
+    3625
+   ],
+   [
+    19,
+    3648
+   ],
+   [
+    30,
+    3653
+   ],
+   [
+    40,
+    3706
+   ],
+   [
+    51,
+    3707
+   ],
+   [
+    62,
+    3707
+   ],
+   [
+    72,
+    3707
+   ],
+   [
+    83,
+    3745
+   ],
+   [
+    93,
+    3754
+   ],
+   [
+    104,
+    3768
+   ],
+   [
+    115,
+    3771
+   ],
+   [
+    125,
+    3774
+   ],
+   [
+    136,
+    3769
+   ],
+   [
+    146,
+    3769
+   ],
+   [
+    157,
+    3769
+   ],
+   [
+    168,
+    3772
+   ],
+   [
+    178,
+    3766
+   ],
+   [
+    189,
+    3738
+   ],
+   [
+    199,
+    3772
+   ],
+   [
+    210,
+    3772
+   ],
+   [
+    221,
+    3772
+   ],
+   [
+    231,
+    3769
+   ],
+   [
+    242,
+    3773
+   ],
+   [
+    252,
+    3786
+   ],
+   [
+    263,
+    3773
+   ],
+   [
+    274,
+    3773
+   ],
+   [
+    284,
+    3773
+   ],
+   [
+    295,
+    3769
+   ],
+   [
+    305,
+    3769
+   ],
+   [
+    316,
+    3769
+   ],
+   [
+    327,
+    3769
+   ],
+   [
+    337,
+    3769
+   ],
+   [
+    348,
+    3769
+   ],
+   [
+    359,
+    3744
+   ],
+   [
+    369,
+    3781
+   ],
+   [
+    380,
+    3750
+   ],
+   [
+    390,
+    3769
+   ],
+   [
+    401,
+    3775
+   ],
+   [
+    412,
+    3781
+   ],
+   [
+    422,
+    3791
+   ],
+   [
+    433,
+    3782
+   ],
+   [
+    444,
+    3810
+   ],
+   [
+    454,
+    3810
+   ]
+  ]
+ }
+}

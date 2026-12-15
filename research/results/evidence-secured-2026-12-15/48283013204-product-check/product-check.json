@@ -1,0 +1,218 @@
+{
+ "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+ "profile": "professional-8gb/main/gemma-4-e4b-q40-ple-q3",
+ "steps": [
+  {
+   "step": "Vorbereitung: Profil, Prüfsumme der Datei, Ressourcenprüfung, Befehl aus dem Profil",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "step": "Start: das echte Modell läuft in der begrenzten Gruppe",
+   "ok": true,
+   "detail": {
+    "group": "/sys/fs/cgroup/vyvy-ai-3875",
+    "limits": {
+     "memory.max": "8000000000",
+     "memory.high": "7201760000",
+     "memory.swap.max": "0"
+    }
+   }
+  },
+  {
+   "step": "NORMAL nach dem Laden (Gesundheitsprüfung des echten Servers)",
+   "ok": true,
+   "detail": "professional-8gb/main/gemma-4-e4b-q40-ple-q3 bereit"
+  },
+  {
+   "step": "echte Frage beantwortet",
+   "ok": true,
+   "detail": "Ja"
+  },
+  {
+   "step": "Clean-Suite (30 Büroaufgaben) über den Produktstartweg: alle richtig, 0 kritisch",
+   "ok": true,
+   "detail": {
+    "ok": 30,
+    "von": 30,
+    "kritisch": 0,
+    "sekunden": 339.9
+   }
+  },
+  {
+   "step": "1. Absturz (SIGKILL): Wächter sieht ihn, startet neu, NORMAL, Frage beantwortet",
+   "ok": true,
+   "detail": [
+    "professional-8gb/main/gemma-4-e4b-q40-ple-q3 bereit",
+    "Modellprozess beendet (Code -9): 5.43.644.257 I slot print_timing: id  3 | task 1561 |   graph reallocs =          0    /     0        (same size) / (changed size) | 5.43.648.093 I slot      release: id  3 | task 1561 | stop processing: n_tokens = 962, truncated = 0",
+    "professional-8gb/main/gemma-4-e4b-q40-ple-q3 bereit"
+   ]
+  },
+  {
+   "step": "1. der neue Prozess ist in derselben begrenzten Gruppe",
+   "ok": true,
+   "detail": 3953
+  },
+  {
+   "step": "2. hängender Prozess (SIGSTOP): nach drei verfehlten Prüfungen kontrolliert gestoppt",
+   "ok": true,
+   "detail": [
+    "professional-8gb/main/gemma-4-e4b-q40-ple-q3 bereit",
+    "Modellprozess antwortet nicht (3 Prüfungen in Folge): angehalten",
+    "professional-8gb/main/gemma-4-e4b-q40-ple-q3 wird geladen"
+   ]
+  },
+  {
+   "step": "2. Neustart nach dem Hängen: NORMAL, Frage beantwortet",
+   "ok": true,
+   "detail": "professional-8gb/main/gemma-4-e4b-q40-ple-q3 bereit"
+  },
+  {
+   "step": "3. gesamter KI-Speicher unter der Last der Clean-Suite (Server plus Engine-Prozess gleichzeitig gemessen, PSS) unter dem Klassenbudget",
+   "ok": true,
+   "detail": {
+    "gesamt_pss_mb": 6850,
+    "gesamt_rss_mb": 6870,
+    "budget_mb": 8000,
+    "gruppenspitze_mb_nicht_massgeblich": 2654,
+    "swap_mb": 0,
+    "von_der_platte_gelesen_mb": 0,
+    "grosse_seitenfehler": -2
+   }
+  },
+  {
+   "step": "3. kein Swap und keine laufende Auslagerung unter Last",
+   "ok": true,
+   "detail": {
+    "swap_mb": 0,
+    "grosse_seitenfehler": -2
+   }
+  }
+ ],
+ "verified": true,
+ "prepare": {
+  "profile": "professional-8gb/main/gemma-4-e4b-q40-ple-q3",
+  "status": "entwicklung",
+  "development": true,
+  "check": {
+   "profile": "professional-8gb/main/gemma-4-e4b-q40-ple-q3",
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "Geschwindigkeit nicht gemessen (kurzer llama-bench-Lauf fehlt)"
+   ],
+   "bench": {},
+   "model_suite_run": false
+  },
+  "protection_probe": {
+   "can_confine": true,
+   "problems": []
+  },
+  "tuning": {
+   "threads": 4,
+   "ubatch": 32,
+   "note": "weniger Kerne (2) als der kleinste qualifizierte Wert (4): qualifizierter Wert bleibt, Tempo auf dieser Maschine ungemessen"
+  },
+  "policy": {
+   "start_timeout_s": 240.0,
+   "health_failures_to_stop": 3,
+   "stop_grace_s": 15.0,
+   "max_restarts": 2,
+   "restart_window_s": 600.0,
+   "request_timeout_s": 600.0,
+   "rss_limit_mb": 8000.0,
+   "pressure_some_avg10_limit": 20.0,
+   "allow_swap": false,
+   "ssd_read_mb_per_min_limit": 200.0,
+   "recover_after_s": 30.0
+  }
+ },
+ "load_to_normal_s": 3.1,
+ "clean_suite_seconds": 339.9,
+ "resources_under_load": {
+  "available": true,
+  "samples": 535,
+  "interval_s": 0.5,
+  "peak_rss_mb": 6870,
+  "peak_pss_mb": 6850,
+  "peak_private_mb": 6845,
+  "peak_shared_mb": 24,
+  "peak_swap_mb": 0,
+  "rss_growth_mb": 155,
+  "minor_faults": 379591,
+  "major_faults": -2,
+  "disk_read_mb": 0,
+  "cpu_seconds": 1224.1,
+  "system_swap_in_pages": 0,
+  "system_swap_out_pages": 0,
+  "system_major_faults": 5,
+  "mem_available_min_mb": 12302
+ },
+ "engine_rss_mb": 32.9,
+ "clean_suite": {
+  "ok": 30,
+  "of": 30,
+  "critical": 0
+ },
+ "server_rss_after_suite_mb": 6464.5,
+ "group_memory_current_mb": 2424,
+ "group_memory_peak_mb": 2654,
+ "events": {
+  "low": 0,
+  "high": 0,
+  "max": 0,
+  "oom": 0,
+  "oom_kill": 0,
+  "oom_group_kill": 0,
+  "sock_throttled": 0
+ },
+ "ai_total_mb": 6850,
+ "budget_mb": 8000,
+ "supervisor_events": [
+  {
+   "kind": "starting",
+   "to": "PROTECTION",
+   "reason": "professional-8gb/main/gemma-4-e4b-q40-ple-q3 wird geladen"
+  },
+  {
+   "kind": "ready",
+   "to": "NORMAL",
+   "reason": "professional-8gb/main/gemma-4-e4b-q40-ple-q3 bereit"
+  },
+  {
+   "kind": "crashed",
+   "to": "PROTECTION",
+   "reason": "Modellprozess beendet (Code -9): 5.43.644.257 I slot print_timing: id  3 | task 1561 |   graph reallocs =          0    /     0        (same size) / (changed size) | 5.43.648.093 I slot      release: id  3 | task 1561 | stop processing: n_tokens = 962, truncated = 0"
+  },
+  {
+   "kind": "starting",
+   "to": "PROTECTION",
+   "reason": "professional-8gb/main/gemma-4-e4b-q40-ple-q3 wird geladen"
+  },
+  {
+   "kind": "ready",
+   "to": "NORMAL",
+   "reason": "professional-8gb/main/gemma-4-e4b-q40-ple-q3 bereit"
+  },
+  {
+   "kind": "stopped",
+   "to": "PROTECTION",
+   "reason": "Modellprozess antwortet nicht (3 Prüfungen in Folge): angehalten"
+  },
+  {
+   "kind": "starting",
+   "to": "PROTECTION",
+   "reason": "professional-8gb/main/gemma-4-e4b-q40-ple-q3 wird geladen"
+  },
+  {
+   "kind": "ready",
+   "to": "NORMAL",
+   "reason": "professional-8gb/main/gemma-4-e4b-q40-ple-q3 bereit"
+  },
+  {
+   "kind": "stopped",
+   "to": "PROTECTION",
+   "reason": "Ende des Tests"
+  }
+ ]
+}

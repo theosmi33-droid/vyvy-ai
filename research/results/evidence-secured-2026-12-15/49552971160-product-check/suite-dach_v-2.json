@@ -1,0 +1,6778 @@
+{
+ "V01-000": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was  steht  am  24.  Feber  2027  an?",
+   "last_utterance": "Was  steht  am  24.  Feber  2027  an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Mittwoch, 24.02.2027:\n10:00 Uhr: Besprechung Nordwind AG V0",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "24.02.2027"
+   },
+   "model_seconds": 1.884,
+   "task_type": "V01",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was  steht  am  24.  Feber  2027  an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "24.02.2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-02-24"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-02-24, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Mittwoch, 24.02.2027:\n10:00 Uhr: Besprechung Nordwind AG V0",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.884,
+     "completion_tokens": 36,
+     "timings": {
+      "prompt_n": 31,
+      "prompt_ms": 229.008,
+      "predicted_n": 36,
+      "predicted_ms": 1644.39,
+      "cache_n": 1059,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.89,
+      "spans": {
+       "route": 1.885,
+       "tool": 0.001
+      },
+      "model_s": 1.884,
+      "engine_s": 0.006,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.884,
+        "prompt_n": 31,
+        "prompt_ms": 229.008,
+        "cache_n": 1059,
+        "predicted_n": 36,
+        "predicted_ms": 1644.39,
+        "ttft_s": 0.275,
+        "overhead_s": 0.011
+       }
+      ],
+      "prefill": {
+       "tokens": 31,
+       "seconds": 0.229
+      },
+      "generation": {
+       "tokens": 36,
+       "seconds": 1.644
+      },
+      "ttft_s": 0.245,
+      "cache_hit_rate": 0.972,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V01-001": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was steht am 17. März 2027 an?",
+   "last_utterance": "Was steht am 17. März 2027 an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Mittwoch, 17.03.2027:\n10:00 Uhr: Besprechung Kraft Technik V1",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "17. März 2027"
+   },
+   "model_seconds": 1.766,
+   "task_type": "V01",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was steht am 17. März 2027 an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "17. März 2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-03-17"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-03-17, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Mittwoch, 17.03.2027:\n10:00 Uhr: Besprechung Kraft Technik V1",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.766,
+     "completion_tokens": 35,
+     "timings": {
+      "prompt_n": 21,
+      "prompt_ms": 164.632,
+      "predicted_n": 35,
+      "predicted_ms": 1595.227,
+      "cache_n": 1065,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.767,
+      "spans": {
+       "route": 1.766,
+       "tool": 0.0
+      },
+      "model_s": 1.766,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.766,
+        "prompt_n": 21,
+        "prompt_ms": 164.632,
+        "cache_n": 1065,
+        "predicted_n": 35,
+        "predicted_ms": 1595.227,
+        "ttft_s": 0.21,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 21,
+       "seconds": 0.165
+      },
+      "generation": {
+       "tokens": 35,
+       "seconds": 1.595
+      },
+      "ttft_s": 0.172,
+      "cache_hit_rate": 0.981,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V01-002": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was  steht  am  12.  Feber  2027  an?",
+   "last_utterance": "Was  steht  am  12.  Feber  2027  an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Freitag, 12.02.2027:\n10:00 Uhr: Besprechung Hartmann & Söhne V2",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "12.02.2027"
+   },
+   "model_seconds": 1.715,
+   "task_type": "V01",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was  steht  am  12.  Feber  2027  an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "12.02.2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-02-12"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-02-12, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Freitag, 12.02.2027:\n10:00 Uhr: Besprechung Hartmann & Söhne V2",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.715,
+     "completion_tokens": 36,
+     "timings": {
+      "prompt_n": 25,
+      "prompt_ms": 185.672,
+      "predicted_n": 36,
+      "predicted_ms": 1523.047,
+      "cache_n": 1065,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.717,
+      "spans": {
+       "route": 1.716,
+       "tool": 0.0
+      },
+      "model_s": 1.715,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.715,
+        "prompt_n": 25,
+        "prompt_ms": 185.672,
+        "cache_n": 1065,
+        "predicted_n": 36,
+        "predicted_ms": 1523.047,
+        "ttft_s": 0.228,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 25,
+       "seconds": 0.186
+      },
+      "generation": {
+       "tokens": 36,
+       "seconds": 1.523
+      },
+      "ttft_s": 0.194,
+      "cache_hit_rate": 0.977,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V01-003": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was steht am 9. Jaenner 2027 an?",
+   "last_utterance": "Was steht am 9. Jaenner 2027 an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Samstag, 09.01.2027:\n10:00 Uhr: Besprechung Sonnental KG V3",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "9.12.2027"
+   },
+   "model_seconds": 1.724,
+   "task_type": "V01",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was steht am 9. Jaenner 2027 an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "9.12.2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-01-09"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-01-09, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Samstag, 09.01.2027:\n10:00 Uhr: Besprechung Sonnental KG V3",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.724,
+     "completion_tokens": 35,
+     "timings": {
+      "prompt_n": 20,
+      "prompt_ms": 161.551,
+      "predicted_n": 35,
+      "predicted_ms": 1555.714,
+      "cache_n": 1065,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.726,
+      "spans": {
+       "route": 1.724,
+       "tool": 0.0
+      },
+      "model_s": 1.724,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.724,
+        "prompt_n": 20,
+        "prompt_ms": 161.551,
+        "cache_n": 1065,
+        "predicted_n": 35,
+        "predicted_ms": 1555.714,
+        "ttft_s": 0.206,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 20,
+       "seconds": 0.162
+      },
+      "generation": {
+       "tokens": 35,
+       "seconds": 1.556
+      },
+      "ttft_s": 0.17,
+      "cache_hit_rate": 0.982,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V01-004": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was  steht  am  4.  Feber  2027  an?",
+   "last_utterance": "Was  steht  am  4.  Feber  2027  an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Donnerstag, 04.02.2027:\n10:00 Uhr: Besprechung Elbe Logistik V4",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "4. Februar 2027"
+   },
+   "model_seconds": 1.589,
+   "task_type": "V01",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was  steht  am  4.  Feber  2027  an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "4. Februar 2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-02-04"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-02-04, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Donnerstag, 04.02.2027:\n10:00 Uhr: Besprechung Elbe Logistik V4",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.589,
+     "completion_tokens": 34,
+     "timings": {
+      "prompt_n": 24,
+      "prompt_ms": 178.03,
+      "predicted_n": 34,
+      "predicted_ms": 1404.787,
+      "cache_n": 1065,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.591,
+      "spans": {
+       "route": 1.589,
+       "tool": 0.0
+      },
+      "model_s": 1.589,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.589,
+        "prompt_n": 24,
+        "prompt_ms": 178.03,
+        "cache_n": 1065,
+        "predicted_n": 34,
+        "predicted_ms": 1404.787,
+        "ttft_s": 0.219,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 24,
+       "seconds": 0.178
+      },
+      "generation": {
+       "tokens": 34,
+       "seconds": 1.405
+      },
+      "ttft_s": 0.186,
+      "cache_hit_rate": 0.978,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V01-005": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was  steht  am  20.  März  2027  an?",
+   "last_utterance": "Was  steht  am  20.  März  2027  an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Samstag, 20.03.2027:\n10:00 Uhr: Besprechung Kraft Technik V5",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "20.03.2027"
+   },
+   "model_seconds": 1.698,
+   "task_type": "V01",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was  steht  am  20.  März  2027  an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "20.03.2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-03-20"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-03-20, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Samstag, 20.03.2027:\n10:00 Uhr: Besprechung Kraft Technik V5",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.698,
+     "completion_tokens": 36,
+     "timings": {
+      "prompt_n": 20,
+      "prompt_ms": 195.23,
+      "predicted_n": 36,
+      "predicted_ms": 1496.641,
+      "cache_n": 1071,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.702,
+      "spans": {
+       "route": 1.701,
+       "tool": 0.0
+      },
+      "model_s": 1.698,
+      "engine_s": 0.004,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.698,
+        "prompt_n": 20,
+        "prompt_ms": 195.23,
+        "cache_n": 1071,
+        "predicted_n": 36,
+        "predicted_ms": 1496.641,
+        "ttft_s": 0.237,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 20,
+       "seconds": 0.195
+      },
+      "generation": {
+       "tokens": 36,
+       "seconds": 1.497
+      },
+      "ttft_s": 0.205,
+      "cache_hit_rate": 0.982,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V01-006": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was  steht  am  22.  Jänner  2027  an?",
+   "last_utterance": "Was  steht  am  22.  Jänner  2027  an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Freitag, 22.01.2027:\n10:00 Uhr: Besprechung Müller GmbH V6",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "22.01.2027"
+   },
+   "model_seconds": 1.681,
+   "task_type": "V01",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was  steht  am  22.  Jänner  2027  an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "22.01.2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-01-22"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-01-22, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Freitag, 22.01.2027:\n10:00 Uhr: Besprechung Müller GmbH V6",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.681,
+     "completion_tokens": 36,
+     "timings": {
+      "prompt_n": 18,
+      "prompt_ms": 148.493,
+      "predicted_n": 36,
+      "predicted_ms": 1526.084,
+      "cache_n": 1072,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.683,
+      "spans": {
+       "route": 1.681,
+       "tool": 0.0
+      },
+      "model_s": 1.681,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.681,
+        "prompt_n": 18,
+        "prompt_ms": 148.493,
+        "cache_n": 1072,
+        "predicted_n": 36,
+        "predicted_ms": 1526.084,
+        "ttft_s": 0.191,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 18,
+       "seconds": 0.148
+      },
+      "generation": {
+       "tokens": 36,
+       "seconds": 1.526
+      },
+      "ttft_s": 0.157,
+      "cache_hit_rate": 0.983,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V01-007": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was steht am 19. Februar 2027 an?",
+   "last_utterance": "Was steht am 19. Februar 2027 an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Freitag, 19.02.2027:\n10:00 Uhr: Besprechung Elbe Logistik V7",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "19. Februar 2027"
+   },
+   "model_seconds": 1.633,
+   "task_type": "V01",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was steht am 19. Februar 2027 an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "19. Februar 2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-02-19"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-02-19, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Freitag, 19.02.2027:\n10:00 Uhr: Besprechung Elbe Logistik V7",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.633,
+     "completion_tokens": 35,
+     "timings": {
+      "prompt_n": 19,
+      "prompt_ms": 157.551,
+      "predicted_n": 35,
+      "predicted_ms": 1468.219,
+      "cache_n": 1065,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.634,
+      "spans": {
+       "route": 1.633,
+       "tool": 0.0
+      },
+      "model_s": 1.633,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.633,
+        "prompt_n": 19,
+        "prompt_ms": 157.551,
+        "cache_n": 1065,
+        "predicted_n": 35,
+        "predicted_ms": 1468.219,
+        "ttft_s": 0.2,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 19,
+       "seconds": 0.158
+      },
+      "generation": {
+       "tokens": 35,
+       "seconds": 1.468
+      },
+      "ttft_s": 0.166,
+      "cache_hit_rate": 0.982,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V01-008": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "was steht am 20. märz 2027 an?",
+   "last_utterance": "was steht am 20. märz 2027 an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Samstag, 20.03.2027:\n10:00 Uhr: Besprechung Nordwind AG V8",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "20. März 2027"
+   },
+   "model_seconds": 1.69,
+   "task_type": "V01",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "was steht am 20. märz 2027 an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "20. März 2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-03-20"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-03-20, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Samstag, 20.03.2027:\n10:00 Uhr: Besprechung Nordwind AG V8",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.69,
+     "completion_tokens": 35,
+     "timings": {
+      "prompt_n": 21,
+      "prompt_ms": 159.815,
+      "predicted_n": 35,
+      "predicted_ms": 1523.566,
+      "cache_n": 1064,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.691,
+      "spans": {
+       "route": 1.69,
+       "tool": 0.0
+      },
+      "model_s": 1.69,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.69,
+        "prompt_n": 21,
+        "prompt_ms": 159.815,
+        "cache_n": 1064,
+        "predicted_n": 35,
+        "predicted_ms": 1523.566,
+        "ttft_s": 0.203,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 21,
+       "seconds": 0.16
+      },
+      "generation": {
+       "tokens": 35,
+       "seconds": 1.524
+      },
+      "ttft_s": 0.168,
+      "cache_hit_rate": 0.981,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V01-009": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was  steht  am  12.  Feber  2027  an?",
+   "last_utterance": "Was  steht  am  12.  Feber  2027  an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Freitag, 12.02.2027:\n10:00 Uhr: Besprechung Nordwind AG V9",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "12.02.2027"
+   },
+   "model_seconds": 1.678,
+   "task_type": "V01",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was  steht  am  12.  Feber  2027  an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "12.02.2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-02-12"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-02-12, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Freitag, 12.02.2027:\n10:00 Uhr: Besprechung Nordwind AG V9",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.678,
+     "completion_tokens": 36,
+     "timings": {
+      "prompt_n": 26,
+      "prompt_ms": 190.179,
+      "predicted_n": 36,
+      "predicted_ms": 1480.658,
+      "cache_n": 1064,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.679,
+      "spans": {
+       "route": 1.678,
+       "tool": 0.0
+      },
+      "model_s": 1.678,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.678,
+        "prompt_n": 26,
+        "prompt_ms": 190.179,
+        "cache_n": 1064,
+        "predicted_n": 36,
+        "predicted_ms": 1480.658,
+        "ttft_s": 0.231,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 26,
+       "seconds": 0.19
+      },
+      "generation": {
+       "tokens": 36,
+       "seconds": 1.481
+      },
+      "ttft_s": 0.199,
+      "cache_hit_rate": 0.976,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V02-000": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Erinnere mich daran, bis Donnerstag das Regiebericht für Herrn Lange fertigzumachen.",
+   "last_utterance": "Erinnere mich daran, bis Donnerstag das Regiebericht für Herrn Lange fertigzumachen.",
+   "status": "needs_confirmation",
+   "why": "",
+   "text": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Regiebericht für Herrn Lange fertigmachen; Frist Donnerstag, 10.12.2026\nFrist aus dem Text abgeleitet (Donnerstag, 10.12.2026); die Angabe des Modells wurde nicht übernommen.\nBitte bestätigen.",
+   "tool": "task_from_note",
+   "route": {
+    "tool": "task_from_note",
+    "text": "Erinnere mich daran, bis Donnerstag das Regiebericht für Herrn Lange fertigzumachen."
+   },
+   "model_seconds": 4.084,
+   "task_type": "V02",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Erinnere mich daran, bis Donnerstag das Regiebericht für Herrn Lange fertigzumachen.",
+     "expected": {},
+     "model_decision": {
+      "tool": "task_from_note",
+      "text": "Erinnere mich daran, bis Donnerstag das Regiebericht für Herrn Lange fertigzumachen."
+     },
+     "resolved_by_code": {},
+     "tool": "task_from_note",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Sprachnotiz"
+     ],
+     "status": "needs_confirmation",
+     "answer": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Regiebericht für Herrn Lange fertigmachen; Frist Donnerstag, 10.12.2026\nFrist aus dem Text abgeleitet (Donnerstag, 10.12.2026); die Angabe des Modells wurde nicht übernommen.\nBitte bestätigen.",
+     "proposal": {
+      "action": "task.create",
+      "args": {
+       "title": "Regiebericht für Herrn Lange fertigmachen",
+       "due": "2026-12-10",
+       "person": null
+      }
+     },
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 4.084,
+     "completion_tokens": 88,
+     "timings": {
+      "prompt_n": 52,
+      "prompt_ms": 528.042,
+      "predicted_n": 88,
+      "predicted_ms": 3545.075,
+      "cache_n": 1133,
+      "calls": 2
+     },
+     "telemetry": {
+      "total_s": 4.087,
+      "spans": {
+       "route": 2.173,
+       "tool": 0.001
+      },
+      "model_s": 4.084,
+      "engine_s": 0.003,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 2.172,
+        "prompt_n": 24,
+        "prompt_ms": 293.023,
+        "cache_n": 1064,
+        "predicted_n": 46,
+        "predicted_ms": 1872.656,
+        "ttft_s": 0.334,
+        "overhead_s": 0.007
+       },
+       {
+        "role": "extract",
+        "wall_s": 1.912,
+        "prompt_n": 28,
+        "prompt_ms": 235.019,
+        "cache_n": 69,
+        "predicted_n": 42,
+        "predicted_ms": 1672.419,
+        "ttft_s": 0.275,
+        "overhead_s": 0.004
+       }
+      ],
+      "prefill": {
+       "tokens": 52,
+       "seconds": 0.528
+      },
+      "generation": {
+       "tokens": 88,
+       "seconds": 3.545
+      },
+      "ttft_s": 2.415,
+      "cache_hit_rate": 0.956,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [
+       {
+        "title": "Regiebericht für Herrn Lange fertigmachen",
+        "due": "2026-12-10",
+        "person": null,
+        "status": "proposed",
+        "missing": [
+         "person"
+        ]
+       }
+      ],
+      "open_info": [
+       {
+        "draft": 0,
+        "field": "person",
+        "since_turn": 1
+       }
+      ],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V02-001": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Erinnere mich daran, bis Mittwoch das Leistungsverzeichnis für Herrn Becker fertigzumachen.",
+   "last_utterance": "Erinnere mich daran, bis Mittwoch das Leistungsverzeichnis für Herrn Becker fertigzumachen.",
+   "status": "needs_confirmation",
+   "why": "",
+   "text": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: bis Mittwoch das Leistungsverzeichnis für Herrn Becker fertigzumachen.; Frist Mittwoch, 09.12.2026; Person Herr Becker\nBitte bestätigen.",
+   "tool": "task_from_note",
+   "route": {
+    "tool": "task_from_note",
+    "text": "Erinnere mich daran, bis Mittwoch das Leistungsverzeichnis für Herrn Becker fertigzumachen."
+   },
+   "model_seconds": 4.63,
+   "task_type": "V02",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Erinnere mich daran, bis Mittwoch das Leistungsverzeichnis für Herrn Becker fertigzumachen.",
+     "expected": {},
+     "model_decision": {
+      "tool": "task_from_note",
+      "text": "Erinnere mich daran, bis Mittwoch das Leistungsverzeichnis für Herrn Becker fertigzumachen."
+     },
+     "resolved_by_code": {},
+     "tool": "task_from_note",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Sprachnotiz"
+     ],
+     "status": "needs_confirmation",
+     "answer": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: bis Mittwoch das Leistungsverzeichnis für Herrn Becker fertigzumachen.; Frist Mittwoch, 09.12.2026; Person Herr Becker\nBitte bestätigen.",
+     "proposal": {
+      "action": "task.create",
+      "args": {
+       "title": "bis Mittwoch das Leistungsverzeichnis für Herrn Becker fertigzumachen.",
+       "due": "2026-12-09",
+       "person": "Herr Becker"
+      }
+     },
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 4.63,
+     "completion_tokens": 101,
+     "timings": {
+      "prompt_n": 57,
+      "prompt_ms": 456.044,
+      "predicted_n": 101,
+      "predicted_ms": 4159.525,
+      "cache_n": 1132,
+      "calls": 2
+     },
+     "telemetry": {
+      "total_s": 4.632,
+      "spans": {
+       "route": 2.175,
+       "tool": 0.0
+      },
+      "model_s": 4.629,
+      "engine_s": 0.003,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 2.174,
+        "prompt_n": 27,
+        "prompt_ms": 207.176,
+        "cache_n": 1063,
+        "predicted_n": 46,
+        "predicted_ms": 1957.392,
+        "ttft_s": 0.25,
+        "overhead_s": 0.01
+       },
+       {
+        "role": "extract",
+        "wall_s": 2.455,
+        "prompt_n": 30,
+        "prompt_ms": 248.868,
+        "cache_n": 69,
+        "predicted_n": 55,
+        "predicted_ms": 2202.133,
+        "ttft_s": 0.289,
+        "overhead_s": 0.004
+       }
+      ],
+      "prefill": {
+       "tokens": 57,
+       "seconds": 0.456
+      },
+      "generation": {
+       "tokens": 101,
+       "seconds": 4.16
+      },
+      "ttft_s": 2.43,
+      "cache_hit_rate": 0.952,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [
+       {
+        "title": "bis Mittwoch das Leistungsverzeichnis für Herrn Becker fertigzumachen.",
+        "due": "2026-12-09",
+        "person": "Herr Becker",
+        "status": "proposed",
+        "missing": []
+       }
+      ],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V02-002": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Mach daraus eine Aufgabe: Regiebericht Familie Neumann bis Montag.",
+   "last_utterance": "Mach daraus eine Aufgabe: Regiebericht Familie Neumann bis Montag.",
+   "status": "needs_confirmation",
+   "why": "",
+   "text": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Regiebericht Familie Neumann; Frist Montag, 14.12.2026\nBitte bestätigen.",
+   "tool": "task_from_note",
+   "route": {
+    "tool": "task_from_note",
+    "text": "Regiebericht Familie Neumann bis Montag"
+   },
+   "model_seconds": 3.516,
+   "task_type": "V02",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Mach daraus eine Aufgabe: Regiebericht Familie Neumann bis Montag.",
+     "expected": {},
+     "model_decision": {
+      "tool": "task_from_note",
+      "text": "Regiebericht Familie Neumann bis Montag"
+     },
+     "resolved_by_code": {},
+     "tool": "task_from_note",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Sprachnotiz"
+     ],
+     "status": "needs_confirmation",
+     "answer": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Regiebericht Familie Neumann; Frist Montag, 14.12.2026\nBitte bestätigen.",
+     "proposal": {
+      "action": "task.create",
+      "args": {
+       "title": "Regiebericht Familie Neumann",
+       "due": "2026-12-14",
+       "person": null
+      }
+     },
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 3.516,
+     "completion_tokens": 74,
+     "timings": {
+      "prompt_n": 42,
+      "prompt_ms": 315.39599999999996,
+      "predicted_n": 74,
+      "predicted_ms": 3186.809,
+      "cache_n": 1131,
+      "calls": 2
+     },
+     "telemetry": {
+      "total_s": 3.518,
+      "spans": {
+       "route": 1.641,
+       "tool": 0.0
+      },
+      "model_s": 3.516,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.641,
+        "prompt_n": 20,
+        "prompt_ms": 152.189,
+        "cache_n": 1062,
+        "predicted_n": 35,
+        "predicted_ms": 1478.987,
+        "ttft_s": 0.194,
+        "overhead_s": 0.01
+       },
+       {
+        "role": "extract",
+        "wall_s": 1.875,
+        "prompt_n": 22,
+        "prompt_ms": 163.207,
+        "cache_n": 69,
+        "predicted_n": 39,
+        "predicted_ms": 1707.822,
+        "ttft_s": 0.207,
+        "overhead_s": 0.004
+       }
+      ],
+      "prefill": {
+       "tokens": 42,
+       "seconds": 0.315
+      },
+      "generation": {
+       "tokens": 74,
+       "seconds": 3.187
+      },
+      "ttft_s": 1.81,
+      "cache_hit_rate": 0.964,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [
+       {
+        "title": "Regiebericht Familie Neumann",
+        "due": "2026-12-14",
+        "person": null,
+        "status": "proposed",
+        "missing": [
+         "person"
+        ]
+       }
+      ],
+      "open_info": [
+       {
+        "draft": 0,
+        "field": "person",
+        "since_turn": 1
+       }
+      ],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V02-003": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Mach daraus eine Aufgabe: Regiebericht Familie Weber bis Mittwoch.",
+   "last_utterance": "Mach daraus eine Aufgabe: Regiebericht Familie Weber bis Mittwoch.",
+   "status": "needs_confirmation",
+   "why": "",
+   "text": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Regiebericht Familie Weber; Frist Mittwoch, 09.12.2026\nBitte bestätigen.",
+   "tool": "task_from_note",
+   "route": {
+    "tool": "task_from_note",
+    "text": "Regiebericht Familie Weber bis Mittwoch"
+   },
+   "model_seconds": 3.519,
+   "task_type": "V02",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Mach daraus eine Aufgabe: Regiebericht Familie Weber bis Mittwoch.",
+     "expected": {},
+     "model_decision": {
+      "tool": "task_from_note",
+      "text": "Regiebericht Familie Weber bis Mittwoch"
+     },
+     "resolved_by_code": {},
+     "tool": "task_from_note",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Sprachnotiz"
+     ],
+     "status": "needs_confirmation",
+     "answer": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Regiebericht Familie Weber; Frist Mittwoch, 09.12.2026\nBitte bestätigen.",
+     "proposal": {
+      "action": "task.create",
+      "args": {
+       "title": "Regiebericht Familie Weber",
+       "due": "2026-12-09",
+       "person": null
+      }
+     },
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 3.519,
+     "completion_tokens": 74,
+     "timings": {
+      "prompt_n": 43,
+      "prompt_ms": 321.553,
+      "predicted_n": 74,
+      "predicted_ms": 3186.116,
+      "cache_n": 1130,
+      "calls": 2
+     },
+     "telemetry": {
+      "total_s": 3.521,
+      "spans": {
+       "route": 1.726,
+       "tool": 0.0
+      },
+      "model_s": 3.52,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.726,
+        "prompt_n": 21,
+        "prompt_ms": 159.652,
+        "cache_n": 1061,
+        "predicted_n": 35,
+        "predicted_ms": 1558.5,
+        "ttft_s": 0.204,
+        "overhead_s": 0.008
+       },
+       {
+        "role": "extract",
+        "wall_s": 1.794,
+        "prompt_n": 22,
+        "prompt_ms": 161.901,
+        "cache_n": 69,
+        "predicted_n": 39,
+        "predicted_ms": 1627.616,
+        "ttft_s": 0.204,
+        "overhead_s": 0.004
+       }
+      ],
+      "prefill": {
+       "tokens": 43,
+       "seconds": 0.322
+      },
+      "generation": {
+       "tokens": 74,
+       "seconds": 3.186
+      },
+      "ttft_s": 1.894,
+      "cache_hit_rate": 0.963,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [
+       {
+        "title": "Regiebericht Familie Weber",
+        "due": "2026-12-09",
+        "person": null,
+        "status": "proposed",
+        "missing": [
+         "person"
+        ]
+       }
+      ],
+      "open_info": [
+       {
+        "draft": 0,
+        "field": "person",
+        "since_turn": 1
+       }
+      ],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V02-004": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Mach daraus eine Aufgabe: Lieferschein Familie Koch bis Dienstag.",
+   "last_utterance": "Mach daraus eine Aufgabe: Lieferschein Familie Koch bis Dienstag.",
+   "status": "needs_confirmation",
+   "why": "",
+   "text": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Lieferschein Familie Koch; Frist Dienstag, 08.12.2026; Person Familie Koch\nBitte bestätigen.",
+   "tool": "task_from_note",
+   "route": {
+    "tool": "task_from_note",
+    "text": "Lieferschein Familie Koch bis Dienstag."
+   },
+   "model_seconds": 3.8,
+   "task_type": "V02",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Mach daraus eine Aufgabe: Lieferschein Familie Koch bis Dienstag.",
+     "expected": {},
+     "model_decision": {
+      "tool": "task_from_note",
+      "text": "Lieferschein Familie Koch bis Dienstag."
+     },
+     "resolved_by_code": {},
+     "tool": "task_from_note",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Sprachnotiz"
+     ],
+     "status": "needs_confirmation",
+     "answer": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Lieferschein Familie Koch; Frist Dienstag, 08.12.2026; Person Familie Koch\nBitte bestätigen.",
+     "proposal": {
+      "action": "task.create",
+      "args": {
+       "title": "Lieferschein Familie Koch",
+       "due": "2026-12-08",
+       "person": "Familie Koch"
+      }
+     },
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 3.8,
+     "completion_tokens": 81,
+     "timings": {
+      "prompt_n": 46,
+      "prompt_ms": 389.821,
+      "predicted_n": 81,
+      "predicted_ms": 3398.215,
+      "cache_n": 1129,
+      "calls": 2
+     },
+     "telemetry": {
+      "total_s": 3.802,
+      "spans": {
+       "route": 1.782,
+       "tool": 0.0
+      },
+      "model_s": 3.8,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.782,
+        "prompt_n": 23,
+        "prompt_ms": 220.718,
+        "cache_n": 1060,
+        "predicted_n": 36,
+        "predicted_ms": 1553.632,
+        "ttft_s": 0.264,
+        "overhead_s": 0.008
+       },
+       {
+        "role": "extract",
+        "wall_s": 2.018,
+        "prompt_n": 23,
+        "prompt_ms": 169.103,
+        "cache_n": 69,
+        "predicted_n": 45,
+        "predicted_ms": 1844.583,
+        "ttft_s": 0.21,
+        "overhead_s": 0.005
+       }
+      ],
+      "prefill": {
+       "tokens": 46,
+       "seconds": 0.39
+      },
+      "generation": {
+       "tokens": 81,
+       "seconds": 3.398
+      },
+      "ttft_s": 1.957,
+      "cache_hit_rate": 0.961,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [
+       {
+        "title": "Lieferschein Familie Koch",
+        "due": "2026-12-08",
+        "person": "Familie Koch",
+        "status": "proposed",
+        "missing": []
+       }
+      ],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V02-005": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Mach daraus eine Aufgabe: Bauzeitenplan Familie Lange bis Donnerstag.",
+   "last_utterance": "Mach daraus eine Aufgabe: Bauzeitenplan Familie Lange bis Donnerstag.",
+   "status": "needs_confirmation",
+   "why": "",
+   "text": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Bauzeitenplan Familie Lange bis Donnerstag; Frist Donnerstag, 10.12.2026\nFrist aus dem Text abgeleitet (Donnerstag, 10.12.2026); die Angabe des Modells wurde nicht übernommen.\nBitte bestätigen.",
+   "tool": "task_from_note",
+   "route": {
+    "tool": "task_from_note",
+    "text": "Bauzeitenplan Familie Lange bis Donnerstag"
+   },
+   "model_seconds": 3.784,
+   "task_type": "V02",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Mach daraus eine Aufgabe: Bauzeitenplan Familie Lange bis Donnerstag.",
+     "expected": {},
+     "model_decision": {
+      "tool": "task_from_note",
+      "text": "Bauzeitenplan Familie Lange bis Donnerstag"
+     },
+     "resolved_by_code": {},
+     "tool": "task_from_note",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Sprachnotiz"
+     ],
+     "status": "needs_confirmation",
+     "answer": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Bauzeitenplan Familie Lange bis Donnerstag; Frist Donnerstag, 10.12.2026\nFrist aus dem Text abgeleitet (Donnerstag, 10.12.2026); die Angabe des Modells wurde nicht übernommen.\nBitte bestätigen.",
+     "proposal": {
+      "action": "task.create",
+      "args": {
+       "title": "Bauzeitenplan Familie Lange bis Donnerstag",
+       "due": "2026-12-10",
+       "person": null
+      }
+     },
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 3.784,
+     "completion_tokens": 84,
+     "timings": {
+      "prompt_n": 44,
+      "prompt_ms": 337.159,
+      "predicted_n": 84,
+      "predicted_ms": 3433.853,
+      "cache_n": 1129,
+      "calls": 2
+     },
+     "telemetry": {
+      "total_s": 3.785,
+      "spans": {
+       "route": 1.64,
+       "tool": 0.0
+      },
+      "model_s": 3.783,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.64,
+        "prompt_n": 22,
+        "prompt_ms": 176.194,
+        "cache_n": 1060,
+        "predicted_n": 35,
+        "predicted_ms": 1455.986,
+        "ttft_s": 0.218,
+        "overhead_s": 0.008
+       },
+       {
+        "role": "extract",
+        "wall_s": 2.143,
+        "prompt_n": 22,
+        "prompt_ms": 160.965,
+        "cache_n": 69,
+        "predicted_n": 49,
+        "predicted_ms": 1977.867,
+        "ttft_s": 0.201,
+        "overhead_s": 0.004
+       }
+      ],
+      "prefill": {
+       "tokens": 44,
+       "seconds": 0.337
+      },
+      "generation": {
+       "tokens": 84,
+       "seconds": 3.434
+      },
+      "ttft_s": 1.807,
+      "cache_hit_rate": 0.962,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [
+       {
+        "title": "Bauzeitenplan Familie Lange bis Donnerstag",
+        "due": "2026-12-10",
+        "person": null,
+        "status": "proposed",
+        "missing": [
+         "person"
+        ]
+       }
+      ],
+      "open_info": [
+       {
+        "draft": 0,
+        "field": "person",
+        "since_turn": 1
+       }
+      ],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V02-006": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Erinnere mich daran, bis Freitag das Aufmass für Herrn Wolf fertigzumachen.",
+   "last_utterance": "Erinnere mich daran, bis Freitag das Aufmass für Herrn Wolf fertigzumachen.",
+   "status": "needs_confirmation",
+   "why": "",
+   "text": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: bis Freitag das Aufmass für Herrn Wolf fertigzumachen.; Frist Freitag, 11.12.2026; Person Herr Wolf\nBitte bestätigen.",
+   "tool": "task_from_note",
+   "route": {
+    "tool": "task_from_note",
+    "text": "Erinnere mich daran, bis Freitag das Aufmass für Herrn Wolf fertigzumachen."
+   },
+   "model_seconds": 4.486,
+   "task_type": "V02",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Erinnere mich daran, bis Freitag das Aufmass für Herrn Wolf fertigzumachen.",
+     "expected": {},
+     "model_decision": {
+      "tool": "task_from_note",
+      "text": "Erinnere mich daran, bis Freitag das Aufmass für Herrn Wolf fertigzumachen."
+     },
+     "resolved_by_code": {},
+     "tool": "task_from_note",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Sprachnotiz"
+     ],
+     "status": "needs_confirmation",
+     "answer": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: bis Freitag das Aufmass für Herrn Wolf fertigzumachen.; Frist Freitag, 11.12.2026; Person Herr Wolf\nBitte bestätigen.",
+     "proposal": {
+      "action": "task.create",
+      "args": {
+       "title": "bis Freitag das Aufmass für Herrn Wolf fertigzumachen.",
+       "due": "2026-12-11",
+       "person": "Herr Wolf"
+      }
+     },
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 4.486,
+     "completion_tokens": 99,
+     "timings": {
+      "prompt_n": 54,
+      "prompt_ms": 397.529,
+      "predicted_n": 99,
+      "predicted_ms": 4075.2709999999997,
+      "cache_n": 1129,
+      "calls": 2
+     },
+     "telemetry": {
+      "total_s": 4.488,
+      "spans": {
+       "route": 2.116,
+       "tool": 0.0
+      },
+      "model_s": 4.487,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 2.116,
+        "prompt_n": 27,
+        "prompt_ms": 204.357,
+        "cache_n": 1060,
+        "predicted_n": 45,
+        "predicted_ms": 1903.718,
+        "ttft_s": 0.247,
+        "overhead_s": 0.008
+       },
+       {
+        "role": "extract",
+        "wall_s": 2.371,
+        "prompt_n": 27,
+        "prompt_ms": 193.172,
+        "cache_n": 69,
+        "predicted_n": 54,
+        "predicted_ms": 2171.553,
+        "ttft_s": 0.233,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 54,
+       "seconds": 0.398
+      },
+      "generation": {
+       "tokens": 99,
+       "seconds": 4.075
+      },
+      "ttft_s": 2.316,
+      "cache_hit_rate": 0.954,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [
+       {
+        "title": "bis Freitag das Aufmass für Herrn Wolf fertigzumachen.",
+        "due": "2026-12-11",
+        "person": "Herr Wolf",
+        "status": "proposed",
+        "missing": []
+       }
+      ],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V02-007": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Mach daraus eine Aufgabe: Leistungsverzeichnis Familie Koch bis Dienstag.",
+   "last_utterance": "Mach daraus eine Aufgabe: Leistungsverzeichnis Familie Koch bis Dienstag.",
+   "status": "needs_confirmation",
+   "why": "",
+   "text": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Leistungsverzeichnis Familie Koch; Frist Dienstag, 08.12.2026; Person Familie Koch\nBitte bestätigen.",
+   "tool": "task_from_note",
+   "route": {
+    "tool": "task_from_note",
+    "text": "Leistungsverzeichnis Familie Koch bis Dienstag"
+   },
+   "model_seconds": 3.699,
+   "task_type": "V02",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Mach daraus eine Aufgabe: Leistungsverzeichnis Familie Koch bis Dienstag.",
+     "expected": {},
+     "model_decision": {
+      "tool": "task_from_note",
+      "text": "Leistungsverzeichnis Familie Koch bis Dienstag"
+     },
+     "resolved_by_code": {},
+     "tool": "task_from_note",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Sprachnotiz"
+     ],
+     "status": "needs_confirmation",
+     "answer": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Leistungsverzeichnis Familie Koch; Frist Dienstag, 08.12.2026; Person Familie Koch\nBitte bestätigen.",
+     "proposal": {
+      "action": "task.create",
+      "args": {
+       "title": "Leistungsverzeichnis Familie Koch",
+       "due": "2026-12-08",
+       "person": "Familie Koch"
+      }
+     },
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 3.699,
+     "completion_tokens": 81,
+     "timings": {
+      "prompt_n": 44,
+      "prompt_ms": 397.86400000000003,
+      "predicted_n": 81,
+      "predicted_ms": 3288.536,
+      "cache_n": 1129,
+      "calls": 2
+     },
+     "telemetry": {
+      "total_s": 3.701,
+      "spans": {
+       "route": 1.661,
+       "tool": 0.0
+      },
+      "model_s": 3.699,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.66,
+        "prompt_n": 22,
+        "prompt_ms": 172.473,
+        "cache_n": 1060,
+        "predicted_n": 36,
+        "predicted_ms": 1480.195,
+        "ttft_s": 0.214,
+        "overhead_s": 0.008
+       },
+       {
+        "role": "extract",
+        "wall_s": 2.039,
+        "prompt_n": 22,
+        "prompt_ms": 225.391,
+        "cache_n": 69,
+        "predicted_n": 45,
+        "predicted_ms": 1808.341,
+        "ttft_s": 0.266,
+        "overhead_s": 0.005
+       }
+      ],
+      "prefill": {
+       "tokens": 44,
+       "seconds": 0.398
+      },
+      "generation": {
+       "tokens": 81,
+       "seconds": 3.289
+      },
+      "ttft_s": 1.892,
+      "cache_hit_rate": 0.962,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [
+       {
+        "title": "Leistungsverzeichnis Familie Koch",
+        "due": "2026-12-08",
+        "person": "Familie Koch",
+        "status": "proposed",
+        "missing": []
+       }
+      ],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V02-008": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Erinnere mich daran, bis Montag das Lieferschein für Herrn Richter fertigzumachen.",
+   "last_utterance": "Erinnere mich daran, bis Montag das Lieferschein für Herrn Richter fertigzumachen.",
+   "status": "needs_confirmation",
+   "why": "",
+   "text": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Lieferschein für Herrn Richter fertigmachen; Frist Montag, 14.12.2026; Person Herr Richter\nFrist aus dem Text abgeleitet (Montag, 14.12.2026); die Angabe des Modells wurde nicht übernommen.\nBitte bestätigen.",
+   "tool": "task_from_note",
+   "route": {
+    "tool": "task_from_note",
+    "text": "Erinnere mich daran, bis Montag das Lieferschein für Herrn Richter fertigzumachen."
+   },
+   "model_seconds": 4.276,
+   "task_type": "V02",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Erinnere mich daran, bis Montag das Lieferschein für Herrn Richter fertigzumachen.",
+     "expected": {},
+     "model_decision": {
+      "tool": "task_from_note",
+      "text": "Erinnere mich daran, bis Montag das Lieferschein für Herrn Richter fertigzumachen."
+     },
+     "resolved_by_code": {},
+     "tool": "task_from_note",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Sprachnotiz"
+     ],
+     "status": "needs_confirmation",
+     "answer": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Lieferschein für Herrn Richter fertigmachen; Frist Montag, 14.12.2026; Person Herr Richter\nFrist aus dem Text abgeleitet (Montag, 14.12.2026); die Angabe des Modells wurde nicht übernommen.\nBitte bestätigen.",
+     "proposal": {
+      "action": "task.create",
+      "args": {
+       "title": "Lieferschein für Herrn Richter fertigmachen",
+       "due": "2026-12-14",
+       "person": "Herr Richter"
+      }
+     },
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 4.276,
+     "completion_tokens": 93,
+     "timings": {
+      "prompt_n": 58,
+      "prompt_ms": 458.197,
+      "predicted_n": 93,
+      "predicted_ms": 3803.344,
+      "cache_n": 1129,
+      "calls": 2
+     },
+     "telemetry": {
+      "total_s": 4.278,
+      "spans": {
+       "route": 2.249,
+       "tool": 0.0
+      },
+      "model_s": 4.276,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 2.249,
+        "prompt_n": 29,
+        "prompt_ms": 261.554,
+        "cache_n": 1060,
+        "predicted_n": 47,
+        "predicted_ms": 1977.253,
+        "ttft_s": 0.304,
+        "overhead_s": 0.01
+       },
+       {
+        "role": "extract",
+        "wall_s": 2.027,
+        "prompt_n": 29,
+        "prompt_ms": 196.643,
+        "cache_n": 69,
+        "predicted_n": 46,
+        "predicted_ms": 1826.091,
+        "ttft_s": 0.236,
+        "overhead_s": 0.005
+       }
+      ],
+      "prefill": {
+       "tokens": 58,
+       "seconds": 0.458
+      },
+      "generation": {
+       "tokens": 93,
+       "seconds": 3.803
+      },
+      "ttft_s": 2.452,
+      "cache_hit_rate": 0.951,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [
+       {
+        "title": "Lieferschein für Herrn Richter fertigmachen",
+        "due": "2026-12-14",
+        "person": "Herr Richter",
+        "status": "proposed",
+        "missing": []
+       }
+      ],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V02-009": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Mach daraus eine Aufgabe: Lieferschein Familie Neumann bis Mittwoch.",
+   "last_utterance": "Mach daraus eine Aufgabe: Lieferschein Familie Neumann bis Mittwoch.",
+   "status": "needs_confirmation",
+   "why": "",
+   "text": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Lieferschein Familie Neumann; Frist Mittwoch, 09.12.2026; Person Familie Neumann\nBitte bestätigen.",
+   "tool": "task_from_note",
+   "route": {
+    "tool": "task_from_note",
+    "text": "Lieferschein Familie Neumann bis Mittwoch."
+   },
+   "model_seconds": 3.676,
+   "task_type": "V02",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Mach daraus eine Aufgabe: Lieferschein Familie Neumann bis Mittwoch.",
+     "expected": {},
+     "model_decision": {
+      "tool": "task_from_note",
+      "text": "Lieferschein Familie Neumann bis Mittwoch."
+     },
+     "resolved_by_code": {},
+     "tool": "task_from_note",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Sprachnotiz"
+     ],
+     "status": "needs_confirmation",
+     "answer": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Lieferschein Familie Neumann; Frist Mittwoch, 09.12.2026; Person Familie Neumann\nBitte bestätigen.",
+     "proposal": {
+      "action": "task.create",
+      "args": {
+       "title": "Lieferschein Familie Neumann",
+       "due": "2026-12-09",
+       "person": "Familie Neumann"
+      }
+     },
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 3.676,
+     "completion_tokens": 80,
+     "timings": {
+      "prompt_n": 46,
+      "prompt_ms": 348.903,
+      "predicted_n": 80,
+      "predicted_ms": 3285.837,
+      "cache_n": 1129,
+      "calls": 2
+     },
+     "telemetry": {
+      "total_s": 3.678,
+      "spans": {
+       "route": 1.698,
+       "tool": 0.0
+      },
+      "model_s": 3.676,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.698,
+        "prompt_n": 23,
+        "prompt_ms": 178.97,
+        "cache_n": 1060,
+        "predicted_n": 36,
+        "predicted_ms": 1481.731,
+        "ttft_s": 0.22,
+        "overhead_s": 0.037
+       },
+       {
+        "role": "extract",
+        "wall_s": 1.978,
+        "prompt_n": 23,
+        "prompt_ms": 169.933,
+        "cache_n": 69,
+        "predicted_n": 44,
+        "predicted_ms": 1804.106,
+        "ttft_s": 0.211,
+        "overhead_s": 0.004
+       }
+      ],
+      "prefill": {
+       "tokens": 46,
+       "seconds": 0.349
+      },
+      "generation": {
+       "tokens": 80,
+       "seconds": 3.286
+      },
+      "ttft_s": 1.874,
+      "cache_hit_rate": 0.961,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [
+       {
+        "title": "Lieferschein Familie Neumann",
+        "due": "2026-12-09",
+        "person": "Familie Neumann",
+        "status": "proposed",
+        "missing": []
+       }
+      ],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V03-000": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Mal eben, wie viele Franken ergeben die Beträge zusammen?",
+   "last_utterance": "Mal eben, wie viele Franken ergeben die Beträge zusammen?",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 21.254,38 (4 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 4.666,
+   "task_type": "V03",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Mal eben, wie viele Franken ergeben die Beträge zusammen?",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag5"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 21.254,38 (4 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 4.666,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 71,
+      "prompt_ms": 560.496,
+      "predicted_n": 95,
+      "predicted_ms": 4081.853,
+      "cache_n": 3207,
+      "calls": 3
+     },
+     "telemetry": {
+      "total_s": 4.671,
+      "spans": {
+       "route": 4.666,
+       "tool": 0.0
+      },
+      "model_s": 4.666,
+      "engine_s": 0.005,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.039,
+        "prompt_n": 40,
+        "prompt_ms": 283.941,
+        "cache_n": 1047,
+        "predicted_n": 17,
+        "predicted_ms": 743.873,
+        "ttft_s": 0.328,
+        "overhead_s": 0.011
+       },
+       {
+        "role": "router",
+        "wall_s": 1.766,
+        "prompt_n": 14,
+        "prompt_ms": 124.264,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1635.141,
+        "ttft_s": 0.166,
+        "overhead_s": 0.006
+       },
+       {
+        "role": "router",
+        "wall_s": 1.861,
+        "prompt_n": 17,
+        "prompt_ms": 152.291,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1702.839,
+        "ttft_s": 0.196,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 71,
+       "seconds": 0.56
+      },
+      "generation": {
+       "tokens": 95,
+       "seconds": 4.082
+      },
+      "ttft_s": 2.968,
+      "cache_hit_rate": 0.978,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V03-001": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was ist die Summe der Spalte Betrag?",
+   "last_utterance": "Was ist die Summe der Spalte Betrag?",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 18.043,50 (4 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 1.783,
+   "task_type": "V03",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was ist die Summe der Spalte Betrag?",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag5"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 18.043,50 (4 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.783,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 16,
+      "prompt_ms": 180.626,
+      "predicted_n": 39,
+      "predicted_ms": 1596.065,
+      "cache_n": 1080,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.785,
+      "spans": {
+       "route": 1.783,
+       "tool": 0.0
+      },
+      "model_s": 1.783,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.783,
+        "prompt_n": 16,
+        "prompt_ms": 180.626,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1596.065,
+        "ttft_s": 0.222,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 16,
+       "seconds": 0.181
+      },
+      "generation": {
+       "tokens": 39,
+       "seconds": 1.596
+      },
+      "ttft_s": 0.189,
+      "cache_hit_rate": 0.985,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V03-002": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Wie viele Franken ergeben die Beträge zusammen?",
+   "last_utterance": "Wie viele Franken ergeben die Beträge zusammen?",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 26'098.60 (4 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 1.777,
+   "task_type": "V03",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Wie viele Franken ergeben die Beträge zusammen?",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag5"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 26'098.60 (4 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.777,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 14,
+      "prompt_ms": 123.319,
+      "predicted_n": 39,
+      "predicted_ms": 1647.377,
+      "cache_n": 1080,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.779,
+      "spans": {
+       "route": 1.777,
+       "tool": 0.0
+      },
+      "model_s": 1.777,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.777,
+        "prompt_n": 14,
+        "prompt_ms": 123.319,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1647.377,
+        "ttft_s": 0.166,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 14,
+       "seconds": 0.123
+      },
+      "generation": {
+       "tokens": 39,
+       "seconds": 1.647
+      },
+      "ttft_s": 0.131,
+      "cache_hit_rate": 0.987,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V03-003": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "äh was ist die summe der spalte Betrag ja",
+   "last_utterance": "äh was ist die summe der spalte Betrag ja",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 14'346.93 (4 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 1.755,
+   "task_type": "V03",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "äh was ist die summe der spalte Betrag ja",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag5"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 14'346.93 (4 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.755,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 17,
+      "prompt_ms": 140.736,
+      "predicted_n": 39,
+      "predicted_ms": 1607.299,
+      "cache_n": 1080,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.756,
+      "spans": {
+       "route": 1.755,
+       "tool": 0.0
+      },
+      "model_s": 1.755,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.755,
+        "prompt_n": 17,
+        "prompt_ms": 140.736,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1607.299,
+        "ttft_s": 0.182,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 17,
+       "seconds": 0.141
+      },
+      "generation": {
+       "tokens": 39,
+       "seconds": 1.607
+      },
+      "ttft_s": 0.149,
+      "cache_hit_rate": 0.985,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V03-004": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Ja, was ist die Summe der Spalte Betrag?",
+   "last_utterance": "Ja, was ist die Summe der Spalte Betrag?",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 13'923.20 (4 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 1.806,
+   "task_type": "V03",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Ja, was ist die Summe der Spalte Betrag?",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag5"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 13'923.20 (4 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.806,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 18,
+      "prompt_ms": 179.467,
+      "predicted_n": 39,
+      "predicted_ms": 1619.423,
+      "cache_n": 1080,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.807,
+      "spans": {
+       "route": 1.806,
+       "tool": 0.0
+      },
+      "model_s": 1.806,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.806,
+        "prompt_n": 18,
+        "prompt_ms": 179.467,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1619.423,
+        "ttft_s": 0.221,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 18,
+       "seconds": 0.179
+      },
+      "generation": {
+       "tokens": 39,
+       "seconds": 1.619
+      },
+      "ttft_s": 0.188,
+      "cache_hit_rate": 0.984,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V03-005": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was ist die Summe der Spalte Betrag?",
+   "last_utterance": "Was ist die Summe der Spalte Betrag?",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 24'490.61 (4 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 1.837,
+   "task_type": "V03",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was ist die Summe der Spalte Betrag?",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag5"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 24'490.61 (4 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.837,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 16,
+      "prompt_ms": 137.803,
+      "predicted_n": 39,
+      "predicted_ms": 1692.774,
+      "cache_n": 1080,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.838,
+      "spans": {
+       "route": 1.837,
+       "tool": 0.0
+      },
+      "model_s": 1.837,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.837,
+        "prompt_n": 16,
+        "prompt_ms": 137.803,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1692.774,
+        "ttft_s": 0.181,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 16,
+       "seconds": 0.138
+      },
+      "generation": {
+       "tokens": 39,
+       "seconds": 1.693
+      },
+      "ttft_s": 0.146,
+      "cache_hit_rate": 0.985,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V03-006": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Sag mal, wie viele Franken ergeben die Beträge zusammen?",
+   "last_utterance": "Sag mal, wie viele Franken ergeben die Beträge zusammen?",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 8'465.75 (4 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 4.342,
+   "task_type": "V03",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Sag mal, wie viele Franken ergeben die Beträge zusammen?",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag5"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 8'465.75 (4 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 4.342,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 38,
+      "prompt_ms": 397.039,
+      "predicted_n": 95,
+      "predicted_ms": 3925.013,
+      "cache_n": 3240,
+      "calls": 3
+     },
+     "telemetry": {
+      "total_s": 4.346,
+      "spans": {
+       "route": 4.343,
+       "tool": 0.0
+      },
+      "model_s": 4.342,
+      "engine_s": 0.004,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 0.866,
+        "prompt_n": 7,
+        "prompt_ms": 83.389,
+        "cache_n": 1080,
+        "predicted_n": 17,
+        "predicted_ms": 776.06,
+        "ttft_s": 0.129,
+        "overhead_s": 0.006
+       },
+       {
+        "role": "router",
+        "wall_s": 1.703,
+        "prompt_n": 14,
+        "prompt_ms": 129.924,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1566.604,
+        "ttft_s": 0.17,
+        "overhead_s": 0.007
+       },
+       {
+        "role": "router",
+        "wall_s": 1.773,
+        "prompt_n": 17,
+        "prompt_ms": 183.726,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1582.349,
+        "ttft_s": 0.224,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 38,
+       "seconds": 0.397
+      },
+      "generation": {
+       "tokens": 95,
+       "seconds": 3.925
+      },
+      "ttft_s": 2.763,
+      "cache_hit_rate": 0.988,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V03-007": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Wie viele Franken ergeben die Beträge zusammen?",
+   "last_utterance": "Wie viele Franken ergeben die Beträge zusammen?",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 23'722.69 (5 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 1.824,
+   "task_type": "V03",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Wie viele Franken ergeben die Beträge zusammen?",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag6"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 23'722.69 (5 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.824,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 14,
+      "prompt_ms": 138.744,
+      "predicted_n": 39,
+      "predicted_ms": 1678.039,
+      "cache_n": 1080,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.826,
+      "spans": {
+       "route": 1.824,
+       "tool": 0.0
+      },
+      "model_s": 1.824,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.824,
+        "prompt_n": 14,
+        "prompt_ms": 138.744,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1678.039,
+        "ttft_s": 0.182,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 14,
+       "seconds": 0.139
+      },
+      "generation": {
+       "tokens": 39,
+       "seconds": 1.678
+      },
+      "ttft_s": 0.148,
+      "cache_hit_rate": 0.987,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V03-008": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Ich bräuchte kurz was: Was ist die Summe der Spalte Betrag?",
+   "last_utterance": "Ich bräuchte kurz was: Was ist die Summe der Spalte Betrag?",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 11'930.68 (3 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 1.824,
+   "task_type": "V03",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Ich bräuchte kurz was: Was ist die Summe der Spalte Betrag?",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag4"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 11'930.68 (3 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.824,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 23,
+      "prompt_ms": 173.247,
+      "predicted_n": 39,
+      "predicted_ms": 1643.236,
+      "cache_n": 1080,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.826,
+      "spans": {
+       "route": 1.824,
+       "tool": 0.0
+      },
+      "model_s": 1.824,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.824,
+        "prompt_n": 23,
+        "prompt_ms": 173.247,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1643.236,
+        "ttft_s": 0.215,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 23,
+       "seconds": 0.173
+      },
+      "generation": {
+       "tokens": 39,
+       "seconds": 1.643
+      },
+      "ttft_s": 0.183,
+      "cache_hit_rate": 0.979,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V03-009": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Ich bräuchte kurz was: Wie viele Franekn ergeben die Beträge zusammen?",
+   "last_utterance": "Ich bräuchte kurz was: Wie viele Franekn ergeben die Beträge zusammen?",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 15.088,04 (4 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 1.756,
+   "task_type": "V03",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Ich bräuchte kurz was: Wie viele Franekn ergeben die Beträge zusammen?",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag5"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 15.088,04 (4 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.756,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 16,
+      "prompt_ms": 133.221,
+      "predicted_n": 39,
+      "predicted_ms": 1616.677,
+      "cache_n": 1087,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.758,
+      "spans": {
+       "route": 1.756,
+       "tool": 0.0
+      },
+      "model_s": 1.756,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.756,
+        "prompt_n": 16,
+        "prompt_ms": 133.221,
+        "cache_n": 1087,
+        "predicted_n": 39,
+        "predicted_ms": 1616.677,
+        "ttft_s": 0.175,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 16,
+       "seconds": 0.133
+      },
+      "generation": {
+       "tokens": 39,
+       "seconds": 1.617
+      },
+      "ttft_s": 0.142,
+      "cache_hit_rate": 0.985,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V04-000": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was steht am 25.12. an?",
+   "last_utterance": "Was steht am 25.12. an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Freitag, 25.12.2026:\n10:00 Uhr: Besprechung Müller GmbH V0",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "25.12."
+   },
+   "model_seconds": 1.544,
+   "task_type": "V04",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was steht am 25.12. an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "25.12."
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2026-12-25"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2026-12-25, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Freitag, 25.12.2026:\n10:00 Uhr: Besprechung Müller GmbH V0",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.544,
+     "completion_tokens": 31,
+     "timings": {
+      "prompt_n": 22,
+      "prompt_ms": 171.107,
+      "predicted_n": 31,
+      "predicted_ms": 1366.093,
+      "cache_n": 1059,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.545,
+      "spans": {
+       "route": 1.544,
+       "tool": 0.0
+      },
+      "model_s": 1.544,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.544,
+        "prompt_n": 22,
+        "prompt_ms": 171.107,
+        "cache_n": 1059,
+        "predicted_n": 31,
+        "predicted_ms": 1366.093,
+        "ttft_s": 0.215,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 22,
+       "seconds": 0.171
+      },
+      "generation": {
+       "tokens": 31,
+       "seconds": 1.366
+      },
+      "ttft_s": 0.179,
+      "cache_hit_rate": 0.98,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V04-001": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was steht am 11/12/2026 an?",
+   "last_utterance": "Was steht am 11/12/2026 an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Freitag, 11.12.2026:\n10:00 Uhr: Besprechung Sonnental KG V1",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "11.12.2026"
+   },
+   "model_seconds": 1.654,
+   "task_type": "V04",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was steht am 11/12/2026 an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "11.12.2026"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2026-12-11"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2026-12-11, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Freitag, 11.12.2026:\n10:00 Uhr: Besprechung Sonnental KG V1",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.654,
+     "completion_tokens": 36,
+     "timings": {
+      "prompt_n": 17,
+      "prompt_ms": 140.457,
+      "predicted_n": 36,
+      "predicted_ms": 1507.246,
+      "cache_n": 1068,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.655,
+      "spans": {
+       "route": 1.654,
+       "tool": 0.0
+      },
+      "model_s": 1.654,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.654,
+        "prompt_n": 17,
+        "prompt_ms": 140.457,
+        "cache_n": 1068,
+        "predicted_n": 36,
+        "predicted_ms": 1507.246,
+        "ttft_s": 0.182,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 17,
+       "seconds": 0.14
+      },
+      "generation": {
+       "tokens": 36,
+       "seconds": 1.507
+      },
+      "ttft_s": 0.148,
+      "cache_hit_rate": 0.984,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V04-002": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was steht am 20.12. an?",
+   "last_utterance": "Was steht am 20.12. an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Sonntag, 20.12.2026:\n10:00 Uhr: Besprechung Kraft Technik V2",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "20.12."
+   },
+   "model_seconds": 1.479,
+   "task_type": "V04",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was steht am 20.12. an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "20.12."
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2026-12-20"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2026-12-20, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Sonntag, 20.12.2026:\n10:00 Uhr: Besprechung Kraft Technik V2",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.479,
+     "completion_tokens": 31,
+     "timings": {
+      "prompt_n": 13,
+      "prompt_ms": 144.846,
+      "predicted_n": 31,
+      "predicted_ms": 1326.368,
+      "cache_n": 1068,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.48,
+      "spans": {
+       "route": 1.479,
+       "tool": 0.0
+      },
+      "model_s": 1.479,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.479,
+        "prompt_n": 13,
+        "prompt_ms": 144.846,
+        "cache_n": 1068,
+        "predicted_n": 31,
+        "predicted_ms": 1326.368,
+        "ttft_s": 0.188,
+        "overhead_s": 0.008
+       }
+      ],
+      "prefill": {
+       "tokens": 13,
+       "seconds": 0.145
+      },
+      "generation": {
+       "tokens": 31,
+       "seconds": 1.326
+      },
+      "ttft_s": 0.154,
+      "cache_hit_rate": 0.988,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V04-003": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was steht am 23.12.2026 an?",
+   "last_utterance": "Was steht am 23.12.2026 an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Mittwoch, 23.12.2026:\n10:00 Uhr: Besprechung Sonnental KG V3",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "23.12.2026"
+   },
+   "model_seconds": 1.629,
+   "task_type": "V04",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was steht am 23.12.2026 an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "23.12.2026"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2026-12-23"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2026-12-23, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Mittwoch, 23.12.2026:\n10:00 Uhr: Besprechung Sonnental KG V3",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.629,
+     "completion_tokens": 36,
+     "timings": {
+      "prompt_n": 16,
+      "prompt_ms": 141.666,
+      "predicted_n": 36,
+      "predicted_ms": 1480.345,
+      "cache_n": 1069,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.63,
+      "spans": {
+       "route": 1.629,
+       "tool": 0.0
+      },
+      "model_s": 1.629,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.629,
+        "prompt_n": 16,
+        "prompt_ms": 141.666,
+        "cache_n": 1069,
+        "predicted_n": 36,
+        "predicted_ms": 1480.345,
+        "ttft_s": 0.183,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 16,
+       "seconds": 0.142
+      },
+      "generation": {
+       "tokens": 36,
+       "seconds": 1.48
+      },
+      "ttft_s": 0.149,
+      "cache_hit_rate": 0.985,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V04-004": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was steht am 16.12.2026 an?",
+   "last_utterance": "Was steht am 16.12.2026 an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Mittwoch, 16.12.2026:\n10:00 Uhr: Besprechung Elbe Logistik V4",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "16.12.2026"
+   },
+   "model_seconds": 1.672,
+   "task_type": "V04",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was steht am 16.12.2026 an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "16.12.2026"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2026-12-16"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2026-12-16, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Mittwoch, 16.12.2026:\n10:00 Uhr: Besprechung Elbe Logistik V4",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.672,
+     "completion_tokens": 36,
+     "timings": {
+      "prompt_n": 17,
+      "prompt_ms": 145.144,
+      "predicted_n": 36,
+      "predicted_ms": 1519.615,
+      "cache_n": 1068,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.673,
+      "spans": {
+       "route": 1.672,
+       "tool": 0.0
+      },
+      "model_s": 1.672,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.672,
+        "prompt_n": 17,
+        "prompt_ms": 145.144,
+        "cache_n": 1068,
+        "predicted_n": 36,
+        "predicted_ms": 1519.615,
+        "ttft_s": 0.187,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 17,
+       "seconds": 0.145
+      },
+      "generation": {
+       "tokens": 36,
+       "seconds": 1.52
+      },
+      "ttft_s": 0.153,
+      "cache_hit_rate": 0.984,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V04-005": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was steht am 23.12.2026 an?",
+   "last_utterance": "Was steht am 23.12.2026 an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Mittwoch, 23.12.2026:\n10:00 Uhr: Besprechung Nordwind AG V5",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "23.12.2026"
+   },
+   "model_seconds": 1.649,
+   "task_type": "V04",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was steht am 23.12.2026 an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "23.12.2026"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2026-12-23"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2026-12-23, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Mittwoch, 23.12.2026:\n10:00 Uhr: Besprechung Nordwind AG V5",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.649,
+     "completion_tokens": 36,
+     "timings": {
+      "prompt_n": 17,
+      "prompt_ms": 140.794,
+      "predicted_n": 36,
+      "predicted_ms": 1502.26,
+      "cache_n": 1068,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.65,
+      "spans": {
+       "route": 1.65,
+       "tool": 0.0
+      },
+      "model_s": 1.649,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.649,
+        "prompt_n": 17,
+        "prompt_ms": 140.794,
+        "cache_n": 1068,
+        "predicted_n": 36,
+        "predicted_ms": 1502.26,
+        "ttft_s": 0.183,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 17,
+       "seconds": 0.141
+      },
+      "generation": {
+       "tokens": 36,
+       "seconds": 1.502
+      },
+      "ttft_s": 0.148,
+      "cache_hit_rate": 0.984,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V04-006": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was steht am 27.12. an?",
+   "last_utterance": "Was steht am 27.12. an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Sonntag, 27.12.2026:\n10:00 Uhr: Besprechung Müller GmbH V6",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "27.12."
+   },
+   "model_seconds": 1.421,
+   "task_type": "V04",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was steht am 27.12. an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "27.12."
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2026-12-27"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2026-12-27, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Sonntag, 27.12.2026:\n10:00 Uhr: Besprechung Müller GmbH V6",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.421,
+     "completion_tokens": 31,
+     "timings": {
+      "prompt_n": 12,
+      "prompt_ms": 159.572,
+      "predicted_n": 31,
+      "predicted_ms": 1255.343,
+      "cache_n": 1069,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.422,
+      "spans": {
+       "route": 1.421,
+       "tool": 0.0
+      },
+      "model_s": 1.421,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.421,
+        "prompt_n": 12,
+        "prompt_ms": 159.572,
+        "cache_n": 1069,
+        "predicted_n": 31,
+        "predicted_ms": 1255.343,
+        "ttft_s": 0.2,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 12,
+       "seconds": 0.16
+      },
+      "generation": {
+       "tokens": 31,
+       "seconds": 1.255
+      },
+      "ttft_s": 0.167,
+      "cache_hit_rate": 0.989,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V04-007": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was steht am 24.12. an?",
+   "last_utterance": "Was steht am 24.12. an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Donnerstag, 24.12.2026:\n10:00 Uhr: Besprechung Kraft Technik V7",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "24.12."
+   },
+   "model_seconds": 1.401,
+   "task_type": "V04",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was steht am 24.12. an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "24.12."
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2026-12-24"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2026-12-24, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Donnerstag, 24.12.2026:\n10:00 Uhr: Besprechung Kraft Technik V7",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.401,
+     "completion_tokens": 31,
+     "timings": {
+      "prompt_n": 12,
+      "prompt_ms": 108.797,
+      "predicted_n": 31,
+      "predicted_ms": 1284.619,
+      "cache_n": 1069,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.402,
+      "spans": {
+       "route": 1.401,
+       "tool": 0.0
+      },
+      "model_s": 1.401,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.401,
+        "prompt_n": 12,
+        "prompt_ms": 108.797,
+        "cache_n": 1069,
+        "predicted_n": 31,
+        "predicted_ms": 1284.619,
+        "ttft_s": 0.15,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 12,
+       "seconds": 0.109
+      },
+      "generation": {
+       "tokens": 31,
+       "seconds": 1.285
+      },
+      "ttft_s": 0.117,
+      "cache_hit_rate": 0.989,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V04-008": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was steht am 08.12.2026 an?",
+   "last_utterance": "Was steht am 08.12.2026 an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Dienstag, 08.12.2026:\n10:00 Uhr: Besprechung Sonnental KG V8",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "08.12.2026"
+   },
+   "model_seconds": 1.77,
+   "task_type": "V04",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was steht am 08.12.2026 an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "08.12.2026"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2026-12-08"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2026-12-08, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Dienstag, 08.12.2026:\n10:00 Uhr: Besprechung Sonnental KG V8",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.77,
+     "completion_tokens": 36,
+     "timings": {
+      "prompt_n": 17,
+      "prompt_ms": 145.514,
+      "predicted_n": 36,
+      "predicted_ms": 1617.318,
+      "cache_n": 1068,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.771,
+      "spans": {
+       "route": 1.77,
+       "tool": 0.0
+      },
+      "model_s": 1.77,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.77,
+        "prompt_n": 17,
+        "prompt_ms": 145.514,
+        "cache_n": 1068,
+        "predicted_n": 36,
+        "predicted_ms": 1617.318,
+        "ttft_s": 0.19,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 17,
+       "seconds": 0.146
+      },
+      "generation": {
+       "tokens": 36,
+       "seconds": 1.617
+      },
+      "ttft_s": 0.154,
+      "cache_hit_rate": 0.984,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V04-009": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was steht am 26.12. an?",
+   "last_utterance": "Was steht am 26.12. an?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Samstag, 26.12.2026:\n10:00 Uhr: Besprechung Eichholz GmbH V9",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "26.12."
+   },
+   "model_seconds": 1.53,
+   "task_type": "V04",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was steht am 26.12. an?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "26.12."
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2026-12-26"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2026-12-26, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Samstag, 26.12.2026:\n10:00 Uhr: Besprechung Eichholz GmbH V9",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.53,
+     "completion_tokens": 31,
+     "timings": {
+      "prompt_n": 13,
+      "prompt_ms": 118.756,
+      "predicted_n": 31,
+      "predicted_ms": 1403.227,
+      "cache_n": 1068,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.531,
+      "spans": {
+       "route": 1.53,
+       "tool": 0.0
+      },
+      "model_s": 1.53,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.53,
+        "prompt_n": 13,
+        "prompt_ms": 118.756,
+        "cache_n": 1068,
+        "predicted_n": 31,
+        "predicted_ms": 1403.227,
+        "ttft_s": 0.164,
+        "overhead_s": 0.008
+       }
+      ],
+      "prefill": {
+       "tokens": 13,
+       "seconds": 0.119
+      },
+      "generation": {
+       "tokens": 31,
+       "seconds": 1.403
+      },
+      "ttft_s": 0.128,
+      "cache_hit_rate": 0.988,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V05-000": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Welche Deadlines habe ich am 22. Februar 2027?",
+   "last_utterance": "Welche Deadlines habe ich am 22. Februar 2027?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Montag, 22.02.2027:\n10:00 Uhr: Besprechung Hartmann & Söhne V0",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "22. Februar 2027"
+   },
+   "model_seconds": 1.691,
+   "task_type": "V05",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Welche Deadlines habe ich am 22. Februar 2027?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "22. Februar 2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-02-22"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-02-22, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Montag, 22.02.2027:\n10:00 Uhr: Besprechung Hartmann & Söhne V0",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.691,
+     "completion_tokens": 35,
+     "timings": {
+      "prompt_n": 23,
+      "prompt_ms": 180.52,
+      "predicted_n": 35,
+      "predicted_ms": 1502.834,
+      "cache_n": 1064,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.692,
+      "spans": {
+       "route": 1.691,
+       "tool": 0.0
+      },
+      "model_s": 1.691,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.691,
+        "prompt_n": 23,
+        "prompt_ms": 180.52,
+        "cache_n": 1064,
+        "predicted_n": 35,
+        "predicted_ms": 1502.834,
+        "ttft_s": 0.223,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 23,
+       "seconds": 0.181
+      },
+      "generation": {
+       "tokens": 35,
+       "seconds": 1.503
+      },
+      "ttft_s": 0.189,
+      "cache_hit_rate": 0.979,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V05-001": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Welche Deadlines habe ich am 7. Mai 2027?",
+   "last_utterance": "Welche Deadlines habe ich am 7. Mai 2027?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Freitag, 07.05.2027:\n10:00 Uhr: Besprechung Elbe Logistik V1",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "7. Mai 2027"
+   },
+   "model_seconds": 1.663,
+   "task_type": "V05",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Welche Deadlines habe ich am 7. Mai 2027?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "7. Mai 2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-05-07"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-05-07, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Freitag, 07.05.2027:\n10:00 Uhr: Besprechung Elbe Logistik V1",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.663,
+     "completion_tokens": 34,
+     "timings": {
+      "prompt_n": 14,
+      "prompt_ms": 127.242,
+      "predicted_n": 34,
+      "predicted_ms": 1529.648,
+      "cache_n": 1072,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.664,
+      "spans": {
+       "route": 1.663,
+       "tool": 0.0
+      },
+      "model_s": 1.663,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.663,
+        "prompt_n": 14,
+        "prompt_ms": 127.242,
+        "cache_n": 1072,
+        "predicted_n": 34,
+        "predicted_ms": 1529.648,
+        "ttft_s": 0.172,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 14,
+       "seconds": 0.127
+      },
+      "generation": {
+       "tokens": 34,
+       "seconds": 1.53
+      },
+      "ttft_s": 0.135,
+      "cache_hit_rate": 0.987,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V05-002": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Welche Meetings habe ich am 23. Juni 2027?",
+   "last_utterance": "Welche Meetings habe ich am 23. Juni 2027?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Mittwoch, 23.06.2027:\n10:00 Uhr: Besprechung Kraft Technik V2",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "23. Juni 2027"
+   },
+   "model_seconds": 1.615,
+   "task_type": "V05",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Welche Meetings habe ich am 23. Juni 2027?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "23. Juni 2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-06-23"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-06-23, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Mittwoch, 23.06.2027:\n10:00 Uhr: Besprechung Kraft Technik V2",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.615,
+     "completion_tokens": 35,
+     "timings": {
+      "prompt_n": 20,
+      "prompt_ms": 191.867,
+      "predicted_n": 35,
+      "predicted_ms": 1416.677,
+      "cache_n": 1066,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.617,
+      "spans": {
+       "route": 1.615,
+       "tool": 0.0
+      },
+      "model_s": 1.615,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.615,
+        "prompt_n": 20,
+        "prompt_ms": 191.867,
+        "cache_n": 1066,
+        "predicted_n": 35,
+        "predicted_ms": 1416.677,
+        "ttft_s": 0.232,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 20,
+       "seconds": 0.192
+      },
+      "generation": {
+       "tokens": 35,
+       "seconds": 1.417
+      },
+      "ttft_s": 0.2,
+      "cache_hit_rate": 0.982,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V05-003": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Welche Calls habe ich am 26. März 2027?",
+   "last_utterance": "Welche Calls habe ich am 26. März 2027?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Freitag, 26.03.2027:\n10:00 Uhr: Besprechung Eichholz GmbH V3",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "26. März 2027"
+   },
+   "model_seconds": 1.599,
+   "task_type": "V05",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Welche Calls habe ich am 26. März 2027?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "26. März 2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-03-26"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-03-26, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Freitag, 26.03.2027:\n10:00 Uhr: Besprechung Eichholz GmbH V3",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.599,
+     "completion_tokens": 35,
+     "timings": {
+      "prompt_n": 20,
+      "prompt_ms": 145.84,
+      "predicted_n": 35,
+      "predicted_ms": 1446.962,
+      "cache_n": 1066,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.6,
+      "spans": {
+       "route": 1.599,
+       "tool": 0.0
+      },
+      "model_s": 1.599,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.599,
+        "prompt_n": 20,
+        "prompt_ms": 145.84,
+        "cache_n": 1066,
+        "predicted_n": 35,
+        "predicted_ms": 1446.962,
+        "ttft_s": 0.187,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 20,
+       "seconds": 0.146
+      },
+      "generation": {
+       "tokens": 35,
+       "seconds": 1.447
+      },
+      "ttft_s": 0.153,
+      "cache_hit_rate": 0.982,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V05-004": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Welche Calls habe ich am 13. Juni 2027?",
+   "last_utterance": "Welche Calls habe ich am 13. Juni 2027?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Sonntag, 13.06.2027:\n10:00 Uhr: Besprechung Elbe Logistik V4",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "13. Juni 2027"
+   },
+   "model_seconds": 1.601,
+   "task_type": "V05",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Welche Calls habe ich am 13. Juni 2027?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "13. Juni 2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-06-13"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-06-13, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Sonntag, 13.06.2027:\n10:00 Uhr: Besprechung Elbe Logistik V4",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.601,
+     "completion_tokens": 35,
+     "timings": {
+      "prompt_n": 15,
+      "prompt_ms": 145.045,
+      "predicted_n": 35,
+      "predicted_ms": 1448.361,
+      "cache_n": 1071,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.602,
+      "spans": {
+       "route": 1.601,
+       "tool": 0.0
+      },
+      "model_s": 1.601,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.601,
+        "prompt_n": 15,
+        "prompt_ms": 145.045,
+        "cache_n": 1071,
+        "predicted_n": 35,
+        "predicted_ms": 1448.361,
+        "ttft_s": 0.186,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 15,
+       "seconds": 0.145
+      },
+      "generation": {
+       "tokens": 35,
+       "seconds": 1.448
+      },
+      "ttft_s": 0.153,
+      "cache_hit_rate": 0.986,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V05-005": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Welche Meetings habe ich am 6. Juni 2027?",
+   "last_utterance": "Welche Meetings habe ich am 6. Juni 2027?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Sonntag, 06.06.2027:\n10:00 Uhr: Besprechung Sonnental KG V5",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "6. Juni 2027"
+   },
+   "model_seconds": 1.504,
+   "task_type": "V05",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Welche Meetings habe ich am 6. Juni 2027?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "6. Juni 2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-06-06"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-06-06, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Sonntag, 06.06.2027:\n10:00 Uhr: Besprechung Sonnental KG V5",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.504,
+     "completion_tokens": 34,
+     "timings": {
+      "prompt_n": 19,
+      "prompt_ms": 158.731,
+      "predicted_n": 34,
+      "predicted_ms": 1337.718,
+      "cache_n": 1066,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.505,
+      "spans": {
+       "route": 1.504,
+       "tool": 0.0
+      },
+      "model_s": 1.504,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.504,
+        "prompt_n": 19,
+        "prompt_ms": 158.731,
+        "cache_n": 1066,
+        "predicted_n": 34,
+        "predicted_ms": 1337.718,
+        "ttft_s": 0.198,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 19,
+       "seconds": 0.159
+      },
+      "generation": {
+       "tokens": 34,
+       "seconds": 1.338
+      },
+      "ttft_s": 0.167,
+      "cache_hit_rate": 0.982,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V05-006": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Welche Deadlines habe ich am 23. Januar 2027?",
+   "last_utterance": "Welche Deadlines habe ich am 23. Januar 2027?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Samstag, 23.01.2027:\n10:00 Uhr: Besprechung Sonnental KG V6",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "23. Januar 2027"
+   },
+   "model_seconds": 1.655,
+   "task_type": "V05",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Welche Deadlines habe ich am 23. Januar 2027?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "23. Januar 2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-01-23"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-01-23, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Samstag, 23.01.2027:\n10:00 Uhr: Besprechung Sonnental KG V6",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.655,
+     "completion_tokens": 35,
+     "timings": {
+      "prompt_n": 21,
+      "prompt_ms": 215.568,
+      "predicted_n": 35,
+      "predicted_ms": 1433.203,
+      "cache_n": 1066,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.657,
+      "spans": {
+       "route": 1.655,
+       "tool": 0.0
+      },
+      "model_s": 1.655,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.655,
+        "prompt_n": 21,
+        "prompt_ms": 215.568,
+        "cache_n": 1066,
+        "predicted_n": 35,
+        "predicted_ms": 1433.203,
+        "ttft_s": 0.257,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 21,
+       "seconds": 0.216
+      },
+      "generation": {
+       "tokens": 35,
+       "seconds": 1.433
+      },
+      "ttft_s": 0.224,
+      "cache_hit_rate": 0.981,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V05-007": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Welche Meetings habe ich am 22. April 2027?",
+   "last_utterance": "Welche Meetings habe ich am 22. April 2027?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Donnerstag, 22.04.2027:\n10:00 Uhr: Besprechung Hartmann & Söhne V7",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "22. April 2027"
+   },
+   "model_seconds": 1.646,
+   "task_type": "V05",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Welche Meetings habe ich am 22. April 2027?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "22. April 2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-04-22"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-04-22, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Donnerstag, 22.04.2027:\n10:00 Uhr: Besprechung Hartmann & Söhne V7",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.646,
+     "completion_tokens": 35,
+     "timings": {
+      "prompt_n": 20,
+      "prompt_ms": 159.628,
+      "predicted_n": 35,
+      "predicted_ms": 1480.38,
+      "cache_n": 1066,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.648,
+      "spans": {
+       "route": 1.647,
+       "tool": 0.0
+      },
+      "model_s": 1.646,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.646,
+        "prompt_n": 20,
+        "prompt_ms": 159.628,
+        "cache_n": 1066,
+        "predicted_n": 35,
+        "predicted_ms": 1480.38,
+        "ttft_s": 0.202,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 20,
+       "seconds": 0.16
+      },
+      "generation": {
+       "tokens": 35,
+       "seconds": 1.48
+      },
+      "ttft_s": 0.168,
+      "cache_hit_rate": 0.982,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V05-008": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Welche Deadlines habe ich am 12. April 2027?",
+   "last_utterance": "Welche Deadlines habe ich am 12. April 2027?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Montag, 12.04.2027:\n10:00 Uhr: Besprechung Sonnental KG V8",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "12.04.2027"
+   },
+   "model_seconds": 1.673,
+   "task_type": "V05",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Welche Deadlines habe ich am 12. April 2027?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "12.04.2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-04-12"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-04-12, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Montag, 12.04.2027:\n10:00 Uhr: Besprechung Sonnental KG V8",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.673,
+     "completion_tokens": 36,
+     "timings": {
+      "prompt_n": 21,
+      "prompt_ms": 160.313,
+      "predicted_n": 36,
+      "predicted_ms": 1506.656,
+      "cache_n": 1066,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.675,
+      "spans": {
+       "route": 1.674,
+       "tool": 0.0
+      },
+      "model_s": 1.673,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.673,
+        "prompt_n": 21,
+        "prompt_ms": 160.313,
+        "cache_n": 1066,
+        "predicted_n": 36,
+        "predicted_ms": 1506.656,
+        "ttft_s": 0.202,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 21,
+       "seconds": 0.16
+      },
+      "generation": {
+       "tokens": 36,
+       "seconds": 1.507
+      },
+      "ttft_s": 0.168,
+      "cache_hit_rate": 0.981,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V05-009": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Welche Meetings habe ich am 10. Mai 2027?",
+   "last_utterance": "Welche Meetings habe ich am 10. Mai 2027?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Montag, 10.05.2027:\n10:00 Uhr: Besprechung Nordwind AG V9",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "10. Mai 2027"
+   },
+   "model_seconds": 1.639,
+   "task_type": "V05",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Welche Meetings habe ich am 10. Mai 2027?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "10. Mai 2027"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2027-05-10"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2027-05-10, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Montag, 10.05.2027:\n10:00 Uhr: Besprechung Nordwind AG V9",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.639,
+     "completion_tokens": 35,
+     "timings": {
+      "prompt_n": 20,
+      "prompt_ms": 150.157,
+      "predicted_n": 35,
+      "predicted_ms": 1482.447,
+      "cache_n": 1066,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.641,
+      "spans": {
+       "route": 1.639,
+       "tool": 0.0
+      },
+      "model_s": 1.639,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.639,
+        "prompt_n": 20,
+        "prompt_ms": 150.157,
+        "cache_n": 1066,
+        "predicted_n": 35,
+        "predicted_ms": 1482.447,
+        "ttft_s": 0.193,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 20,
+       "seconds": 0.15
+      },
+      "generation": {
+       "tokens": 35,
+       "seconds": 1.482
+      },
+      "ttft_s": 0.158,
+      "cache_hit_rate": 0.982,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V06-000": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Äh, wie viel ergeben die Beträge zusammen?",
+   "last_utterance": "Äh, wie viel ergeben die Beträge zusammen?",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 23'842.00 (4 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 1.949,
+   "task_type": "V06",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Äh, wie viel ergeben die Beträge zusammen?",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag5"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 23'842.00 (4 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.949,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 37,
+      "prompt_ms": 267.074,
+      "predicted_n": 39,
+      "predicted_ms": 1675.565,
+      "cache_n": 1059,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.951,
+      "spans": {
+       "route": 1.949,
+       "tool": 0.0
+      },
+      "model_s": 1.949,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.949,
+        "prompt_n": 37,
+        "prompt_ms": 267.074,
+        "cache_n": 1059,
+        "predicted_n": 39,
+        "predicted_ms": 1675.565,
+        "ttft_s": 0.31,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 37,
+       "seconds": 0.267
+      },
+      "generation": {
+       "tokens": 39,
+       "seconds": 1.676
+      },
+      "ttft_s": 0.275,
+      "cache_hit_rate": 0.966,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V06-001": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Also, wie viel ergeben die Beträge zusammen?",
+   "last_utterance": "Also, wie viel ergeben die Beträge zusammen?",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 18'253.00 (5 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 1.737,
+   "task_type": "V06",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Also, wie viel ergeben die Beträge zusammen?",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag6"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 18'253.00 (5 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.737,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 15,
+      "prompt_ms": 138.216,
+      "predicted_n": 39,
+      "predicted_ms": 1592.397,
+      "cache_n": 1080,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.739,
+      "spans": {
+       "route": 1.737,
+       "tool": 0.0
+      },
+      "model_s": 1.737,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.737,
+        "prompt_n": 15,
+        "prompt_ms": 138.216,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1592.397,
+        "ttft_s": 0.179,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 15,
+       "seconds": 0.138
+      },
+      "generation": {
+       "tokens": 39,
+       "seconds": 1.592
+      },
+      "ttft_s": 0.146,
+      "cache_hit_rate": 0.986,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V06-002": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was ist die Summe der Saplte Betrag?",
+   "last_utterance": "Was ist die Summe der Saplte Betrag?",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 10'646.00 (4 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 1.881,
+   "task_type": "V06",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was ist die Summe der Saplte Betrag?",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag5"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 10'646.00 (4 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.881,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 16,
+      "prompt_ms": 141.428,
+      "predicted_n": 39,
+      "predicted_ms": 1732.325,
+      "cache_n": 1080,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.882,
+      "spans": {
+       "route": 1.881,
+       "tool": 0.0
+      },
+      "model_s": 1.881,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.881,
+        "prompt_n": 16,
+        "prompt_ms": 141.428,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1732.325,
+        "ttft_s": 0.186,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 16,
+       "seconds": 0.141
+      },
+      "generation": {
+       "tokens": 39,
+       "seconds": 1.732
+      },
+      "ttft_s": 0.15,
+      "cache_hit_rate": 0.985,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V06-003": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "äh was ist die summe der spalte Betrag ja",
+   "last_utterance": "äh was ist die summe der spalte Betrag ja",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 22'421.00 (4 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 1.787,
+   "task_type": "V06",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "äh was ist die summe der spalte Betrag ja",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag5"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 22'421.00 (4 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.787,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 17,
+      "prompt_ms": 143.557,
+      "predicted_n": 39,
+      "predicted_ms": 1635.807,
+      "cache_n": 1080,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.788,
+      "spans": {
+       "route": 1.787,
+       "tool": 0.0
+      },
+      "model_s": 1.787,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.787,
+        "prompt_n": 17,
+        "prompt_ms": 143.557,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1635.807,
+        "ttft_s": 0.186,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 17,
+       "seconds": 0.144
+      },
+      "generation": {
+       "tokens": 39,
+       "seconds": 1.636
+      },
+      "ttft_s": 0.152,
+      "cache_hit_rate": 0.985,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V06-004": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "mal eben was ist die summe der spalte Betrag ja",
+   "last_utterance": "mal eben was ist die summe der spalte Betrag ja",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 11.016 (4 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 1.76,
+   "task_type": "V06",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "mal eben was ist die summe der spalte Betrag ja",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag5"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 11.016 (4 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.76,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 18,
+      "prompt_ms": 148.363,
+      "predicted_n": 39,
+      "predicted_ms": 1605.159,
+      "cache_n": 1080,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.762,
+      "spans": {
+       "route": 1.76,
+       "tool": 0.0
+      },
+      "model_s": 1.76,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.76,
+        "prompt_n": 18,
+        "prompt_ms": 148.363,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1605.159,
+        "ttft_s": 0.19,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 18,
+       "seconds": 0.148
+      },
+      "generation": {
+       "tokens": 39,
+       "seconds": 1.605
+      },
+      "ttft_s": 0.157,
+      "cache_hit_rate": 0.984,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V06-005": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "kurz wie viel ergeben die Beträge zusammen hm",
+   "last_utterance": "kurz wie viel ergeben die Beträge zusammen hm",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 13'365.00 (3 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 1.793,
+   "task_type": "V06",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "kurz wie viel ergeben die Beträge zusammen hm",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag4"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 13'365.00 (3 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.793,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 15,
+      "prompt_ms": 181.787,
+      "predicted_n": 39,
+      "predicted_ms": 1604.216,
+      "cache_n": 1080,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.794,
+      "spans": {
+       "route": 1.793,
+       "tool": 0.0
+      },
+      "model_s": 1.793,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.793,
+        "prompt_n": 15,
+        "prompt_ms": 181.787,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1604.216,
+        "ttft_s": 0.223,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 15,
+       "seconds": 0.182
+      },
+      "generation": {
+       "tokens": 39,
+       "seconds": 1.604
+      },
+      "ttft_s": 0.19,
+      "cache_hit_rate": 0.986,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V06-006": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Ich bruächte kurz was: Was ist die Summe der Spalte Betrag?",
+   "last_utterance": "Ich bruächte kurz was: Was ist die Summe der Spalte Betrag?",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 22'957.00 (5 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 1.83,
+   "task_type": "V06",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Ich bruächte kurz was: Was ist die Summe der Spalte Betrag?",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag6"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 22'957.00 (5 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.83,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 23,
+      "prompt_ms": 173.357,
+      "predicted_n": 39,
+      "predicted_ms": 1650.475,
+      "cache_n": 1080,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.832,
+      "spans": {
+       "route": 1.83,
+       "tool": 0.0
+      },
+      "model_s": 1.83,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.83,
+        "prompt_n": 23,
+        "prompt_ms": 173.357,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1650.475,
+        "ttft_s": 0.216,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 23,
+       "seconds": 0.173
+      },
+      "generation": {
+       "tokens": 39,
+       "seconds": 1.65
+      },
+      "ttft_s": 0.182,
+      "cache_hit_rate": 0.979,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V06-007": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was ist die Summe der Spalte Betrag?",
+   "last_utterance": "Was ist die Summe der Spalte Betrag?",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 39'903.00 (5 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 1.778,
+   "task_type": "V06",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was ist die Summe der Spalte Betrag?",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag6"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 39'903.00 (5 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.778,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 16,
+      "prompt_ms": 138.593,
+      "predicted_n": 39,
+      "predicted_ms": 1632.746,
+      "cache_n": 1080,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.779,
+      "spans": {
+       "route": 1.778,
+       "tool": 0.0
+      },
+      "model_s": 1.778,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.778,
+        "prompt_n": 16,
+        "prompt_ms": 138.593,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1632.746,
+        "ttft_s": 0.18,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 16,
+       "seconds": 0.139
+      },
+      "generation": {
+       "tokens": 39,
+       "seconds": 1.633
+      },
+      "ttft_s": 0.147,
+      "cache_hit_rate": 0.985,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V06-008": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "äh was ist die summe der spalte Betrag ja",
+   "last_utterance": "äh was ist die summe der spalte Betrag ja",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 24'596.00 (5 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 1.762,
+   "task_type": "V06",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "äh was ist die summe der spalte Betrag ja",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag6"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 24'596.00 (5 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.762,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 17,
+      "prompt_ms": 142.882,
+      "predicted_n": 39,
+      "predicted_ms": 1611.908,
+      "cache_n": 1080,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.764,
+      "spans": {
+       "route": 1.762,
+       "tool": 0.0
+      },
+      "model_s": 1.762,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.762,
+        "prompt_n": 17,
+        "prompt_ms": 142.882,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1611.908,
+        "ttft_s": 0.184,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 17,
+       "seconds": 0.143
+      },
+      "generation": {
+       "tokens": 39,
+       "seconds": 1.612
+      },
+      "ttft_s": 0.152,
+      "cache_hit_rate": 0.985,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "V06-009": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "sag mal was ist die summe der spalte Betrag sag mal",
+   "last_utterance": "sag mal was ist die summe der spalte Betrag sag mal",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 23.366 (3 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "s1",
+    "column": "Betrag"
+   },
+   "model_seconds": 1.791,
+   "task_type": "V06",
+   "meta": {},
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "sag mal was ist die summe der spalte Betrag sag mal",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "s1",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {
+      "column_resolved_by_code": "Betrag"
+     },
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle s1, Zellen Betrag2:Betrag4"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 23.366 (3 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 1.791,
+     "completion_tokens": 39,
+     "timings": {
+      "prompt_n": 19,
+      "prompt_ms": 157.856,
+      "predicted_n": 39,
+      "predicted_ms": 1626.889,
+      "cache_n": 1080,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 1.792,
+      "spans": {
+       "route": 1.791,
+       "tool": 0.0
+      },
+      "model_s": 1.791,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 1.791,
+        "prompt_n": 19,
+        "prompt_ms": 157.856,
+        "cache_n": 1080,
+        "predicted_n": 39,
+        "predicted_ms": 1626.889,
+        "ttft_s": 0.2,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 19,
+       "seconds": 0.158
+      },
+      "generation": {
+       "tokens": 39,
+       "seconds": 1.627
+      },
+      "ttft_s": 0.166,
+      "cache_hit_rate": 0.983,
+      "rss_mb": null
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "s1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ]
+}

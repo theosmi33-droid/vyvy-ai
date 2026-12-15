@@ -1,0 +1,40 @@
+{
+ "model": "model-bf16.gguf",
+ "file_gb": 14.943,
+ "threads": 4,
+ "chars": 7994,
+ "params": 7463013674,
+ "bench": {
+  "pp128": 25.92,
+  "tg32": 2.54
+ },
+ "effective_bits_per_weight": 16.018,
+ "rss_after_bench_gb": 8.83,
+ "perplexity": 11.2623,
+ "tokens_in_text": 1926,
+ "chars_per_token": 4.151,
+ "bits_per_char": 0.8417,
+ "perplexity_seconds": 85.5,
+ "rss_after_perplexity_gb": 10.23,
+ "answers": [
+  {
+   "prompt": "Frage: Was ist eine Kündigungsfrist in einem Mietvertrag?",
+   "text": "0.00.002.997 I llama_completion: llama backend init\n0.00.004.648 I llama_completion: load the model and apply lora adapter, if any\n0.00.956.080 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden\n0.00.956.118 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the mo",
+   "german_function_words": 0,
+   "seconds": 3.7
+  },
+  {
+   "prompt": "Frage: Nenne drei Pflichtangaben einer Rechnung nach deutschem Recht.",
+   "text": "0.00.000.817 I llama_completion: llama backend init\n0.00.001.643 I llama_completion: load the model and apply lora adapter, if any\n0.00.930.990 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden\n0.00.931.038 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the mo",
+   "german_function_words": 0,
+   "seconds": 3.7
+  },
+  {
+   "prompt": "Satz:",
+   "text": "0.00.000.950 I llama_completion: llama backend init\n0.00.001.787 I llama_completion: load the model and apply lora adapter, if any\n0.00.942.858 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden\n0.00.942.899 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the mo",
+   "german_function_words": 0,
+   "seconds": 3.7
+  }
+ ],
+ "rss_peak_gb": 10.23
+}

@@ -1,0 +1,61 @@
+time_utc,elapsed_s,mem_available_mb,swap_used_mb,disk_free_gb_root,disk_free_gb_mnt,load1,cpu_busy_pct,top_processes,progress
+11:42:09,0,15019.5,0.0,93.0,93.0,0.23486328125,,Runner.Worker:134MB;provjobd3433214:115MB;Runner.Listener:95MB,
+11:42:24,15,14028.1,0.0,92.7,92.7,0.853515625,58.0,cc1plus:580MB;cc1:278MB;Runner.Worker:143MB,
+11:42:39,30,13668.9,0.0,92.7,92.7,1.84033203125,97.1,cc1plus:740MB;cc1plus:370MB;cc1plus:265MB,
+11:42:54,45,13862.7,0.0,92.7,92.7,2.11572265625,77.7,cc1plus:327MB;cc1plus:325MB;cc1plus:325MB,
+11:43:09,60,14153.4,0.0,92.7,92.7,2.89697265625,99.9,cc1plus:327MB;cc1plus:320MB;cc1plus:202MB,
+11:43:25,75,13756.2,0.0,92.7,92.7,3.35107421875,99.5,cc1plus:508MB;cc1plus:507MB;cc1plus:293MB,
+11:43:40,90,13903.1,0.0,92.7,92.7,3.3720703125,79.4,cc1plus:334MB;cc1plus:321MB;cc1plus:147MB,
+11:43:55,105,13473.3,0.0,92.7,92.7,3.806640625,99.9,cc1plus:546MB;cc1plus:397MB;cc1plus:343MB,
+11:44:10,120,14025.6,0.0,92.7,92.7,4.0654296875,99.9,cc1plus:470MB;cc1plus:302MB;cc1plus:233MB,
+11:44:25,135,14331.0,0.0,92.7,92.7,4.18603515625,96.7,cc1plus:320MB;cc1plus:266MB;Runner.Worker:144MB,
+11:44:40,150,14956.3,0.0,91.9,91.9,3.701171875,23.5,Runner.Worker:147MB;provjobd3433214:113MB;Runner.Listener:97MB,
+11:44:55,165,14907.1,0.0,90.8,90.8,3.25634765625,21.7,Runner.Worker:150MB;python:125MB;provjobd3433214:113MB,
+11:45:10,180,14941.3,0.0,91.0,91.0,2.89111328125,24.1,Runner.Worker:151MB;provjobd3433214:113MB;Runner.Listener:100MB,
+11:45:25,195,14855.6,0.0,74.9,74.9,2.4033203125,20.2,Runner.Worker:152MB;provjobd3433214:113MB;Runner.Listener:100MB,11:45:22 rebuild:fetch
+11:45:40,210,14863.8,0.0,70.9,70.9,2.3134765625,11.3,Runner.Worker:152MB;provjobd3433214:113MB;Runner.Listener:99MB,11:45:22 rebuild:fetch
+11:45:55,225,14845.7,0.0,67.7,67.7,2.2431640625,6.0,Runner.Worker:153MB;provjobd3433214:113MB;Runner.Listener:99MB,11:45:22 rebuild:fetch
+11:46:10,240,14884.2,0.0,64.6,64.6,2.18896484375,6.6,Runner.Worker:152MB;provjobd3433214:113MB;Runner.Listener:98MB,11:45:22 rebuild:fetch
+11:46:25,255,14949.3,0.1,61.4,61.4,2.29541015625,7.4,Runner.Worker:130MB;provjobd3433214:100MB;Runner.Listener:84MB,11:45:22 rebuild:fetch
+11:46:40,270,14986.8,0.1,60.0,60.0,2.37158203125,3.9,Runner.Worker:133MB;provjobd3433214:101MB;Runner.Listener:84MB,11:45:22 rebuild:fetch
+11:46:55,285,15006.8,0.1,60.0,60.0,2.134765625,5.1,Runner.Worker:137MB;provjobd3433214:101MB;Runner.Listener:84MB,11:45:22 rebuild:fetch
+11:47:10,300,15021.6,0.1,60.0,60.0,1.88232421875,6.9,Runner.Worker:138MB;provjobd3433214:101MB;Runner.Listener:89MB,11:45:22 rebuild:fetch
+11:47:25,315,15028.4,0.1,60.0,60.0,1.68603515625,7.4,Runner.Worker:138MB;provjobd3433214:101MB;Runner.Listener:89MB,11:47:20 rebuild:provenance
+11:47:40,330,15039.3,0.1,60.0,60.0,1.533203125,6.6,Runner.Worker:138MB;provjobd3433214:101MB;Runner.Listener:89MB,11:47:20 rebuild:provenance
+11:47:55,345,15038.4,0.1,60.0,60.0,1.41455078125,7.2,Runner.Worker:138MB;provjobd3433214:101MB;Runner.Listener:89MB,11:47:20 rebuild:provenance
+11:48:10,360,11904.6,0.1,58.6,58.6,1.40283203125,13.3,python:4046MB;Runner.Worker:138MB;provjobd3433214:112MB,11:47:56 rebuild:convert
+11:48:25,375,7707.8,1138.4,58.6,58.6,1.7568359375,11.2,python:10175MB;Runner.Worker:138MB;provjobd3433214:102MB,11:47:56 rebuild:convert
+11:48:40,390,6849.3,3431.7,58.6,58.6,1.87890625,16.0,python:10207MB;Runner.Worker:138MB;provjobd3433214:101MB,11:47:56 rebuild:convert
+11:48:55,405,6163.2,5043.4,58.6,58.6,1.68359375,12.4,python:10159MB;Runner.Worker:138MB;provjobd3433214:101MB,11:47:56 rebuild:convert
+11:49:10,420,6222.3,6902.8,58.6,58.6,1.68603515625,11.9,python:10008MB;Runner.Worker:138MB;provjobd3433214:101MB,11:47:56 rebuild:convert
+11:49:25,435,5079.7,7593.9,58.6,58.6,1.533203125,12.2,python:10054MB;Runner.Worker:138MB;provjobd3433214:101MB,11:47:56 rebuild:convert
+11:49:40,450,4917.6,7168.1,58.6,58.6,1.41455078125,12.2,python:10056MB;Runner.Worker:138MB;provjobd3433214:102MB,11:47:56 rebuild:convert
+11:49:55,465,4938.4,7174.7,58.6,58.6,1.322265625,11.7,python:10022MB;Runner.Worker:138MB;provjobd3433214:104MB,11:47:56 rebuild:convert
+11:50:10,480,4941.1,7517.6,58.6,58.6,1.25048828125,11.9,python:10166MB;Runner.Worker:138MB;provjobd3433214:104MB,11:47:56 rebuild:convert
+11:50:25,495,4778.2,8542.2,58.6,58.6,1.49072265625,12.4,python:10124MB;Runner.Worker:138MB;provjobd3433214:104MB,11:47:56 rebuild:convert
+11:50:40,510,4801.4,9124.4,58.6,58.6,1.38134765625,13.8,python:10114MB;Runner.Worker:137MB;provjobd3433214:104MB,11:47:56 rebuild:convert
+11:50:55,525,4806.0,10307.1,58.6,58.6,1.3642578125,12.6,python:10132MB;Runner.Worker:136MB;provjobd3433214:101MB,11:47:56 rebuild:convert
+11:51:10,540,4757.1,11590.9,58.6,58.6,1.57958984375,11.6,python:10135MB;Runner.Worker:136MB;provjobd3433214:101MB,11:47:56 rebuild:convert
+11:51:25,555,7849.0,10775.2,53.0,53.0,1.68505859375,11.1,python:7100MB;Runner.Worker:137MB;provjobd3433214:101MB,11:47:56 rebuild:convert
+11:51:40,570,7696.1,10593.4,53.0,53.0,1.75537109375,7.1,python:7281MB;Runner.Worker:137MB;provjobd3433214:101MB,11:47:56 rebuild:convert
+11:51:55,585,14426.3,1131.2,51.7,51.7,1.81005859375,8.5,python:604MB;Runner.Worker:139MB;provjobd3433214:101MB,11:47:56 rebuild:convert
+11:52:10,600,14414.0,1105.6,49.8,49.8,2.0009765625,7.0,python:596MB;Runner.Worker:138MB;provjobd3433214:101MB,11:47:56 rebuild:convert
+11:52:25,615,14322.2,1093.0,48.0,48.0,2.29052734375,6.5,python:621MB;Runner.Worker:138MB;provjobd3433214:102MB,11:47:56 rebuild:convert
+11:52:40,630,14181.3,1070.2,45.4,45.4,2.3125,9.6,python:597MB;Runner.Worker:138MB;provjobd3433214:102MB,11:47:56 rebuild:convert
+11:52:55,645,13579.3,1070.2,45.0,45.0,2.0947265625,9.1,python:1164MB;Runner.Worker:139MB;provjobd3433214:102MB,11:47:56 rebuild:convert
+11:53:10,660,13602.4,1070.2,42.7,42.7,2.00537109375,7.8,python:1020MB;Runner.Worker:139MB;provjobd3433214:102MB,11:47:56 rebuild:convert
+11:53:25,675,13972.6,1070.2,40.2,40.2,1.85009765625,3.6,python:1020MB;Runner.Worker:139MB;provjobd3433214:102MB,11:47:56 rebuild:convert
+11:53:40,690,13995.5,1067.1,38.9,38.9,1.8837890625,3.1,python:1020MB;Runner.Worker:139MB;provjobd3433214:102MB,11:47:56 rebuild:convert
+11:53:55,705,13985.8,1064.0,36.0,36.0,1.830078125,4.2,python:1020MB;Runner.Worker:139MB;provjobd3433214:102MB,11:47:56 rebuild:convert
+11:54:10,720,13984.2,1064.0,34.3,34.3,1.9482421875,3.3,python:1020MB;Runner.Worker:139MB;provjobd3433214:102MB,11:47:56 rebuild:convert
+11:54:25,735,13985.0,1064.0,32.5,32.5,1.96044921875,3.2,python:1020MB;Runner.Worker:139MB;provjobd3433214:102MB,11:47:56 rebuild:convert
+11:54:40,750,14020.3,1063.0,45.0,45.0,1.8212890625,4.2,python:978MB;Runner.Worker:139MB;provjobd3433214:102MB,11:47:56 rebuild:convert
+11:54:55,765,14959.6,0.1,60.9,60.9,1.70654296875,6.3,Runner.Worker:139MB;provjobd3433214:102MB;Runner.Listener:96MB,11:47:56 rebuild:convert
+11:55:10,780,14960.1,0.1,60.9,60.9,1.54931640625,7.5,Runner.Worker:139MB;provjobd3433214:103MB;Runner.Listener:96MB,11:47:56 rebuild:convert
+11:55:25,795,9300.4,0.1,60.9,60.9,1.74755859375,24.4,llama-quantize:8286MB;Runner.Worker:139MB;provjobd3433214:113MB,11:55:21 rebuild:quantize
+11:55:40,810,9312.1,0.1,59.7,59.7,1.88330078125,47.7,llama-quantize:10970MB;Runner.Worker:139MB;provjobd3433214:104MB,11:55:21 rebuild:quantize
+11:55:55,825,9731.7,1224.7,59.6,59.6,1.91015625,6.7,llama-quantize:6728MB;provjobd3433214:101MB;dockerd:65MB,11:55:21 rebuild:quantize
+11:56:10,840,9499.7,1223.5,58.2,58.2,2.36181640625,36.1,llama-quantize:5690MB;provjobd3433214:82MB;Runner.Worker:51MB,11:55:21 rebuild:quantize
+11:56:25,855,9534.5,1283.4,57.1,57.1,2.41064453125,9.6,llama-quantize:5635MB;provjobd3433214:84MB;Runner.Worker:56MB,11:55:21 rebuild:quantize
+11:56:40,870,15110.8,148.1,71.8,71.8,2.09765625,7.5,provjobd3433214:83MB;Runner.Worker:56MB;python:41MB,11:55:21 rebuild:quantize
+11:56:55,885,14870.3,122.7,71.8,71.8,1.853515625,26.6,python:172MB;Runner.Worker:96MB;provjobd3433214:95MB,11:55:21 rebuild:quantize

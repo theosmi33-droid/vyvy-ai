@@ -1,0 +1,26 @@
+{
+ "profile_kind": "Cloud-Hardwareprofil (keine Kundenhardware)",
+ "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+ "simd": [
+  "avx",
+  "avx2",
+  "avx512_vnni",
+  "avx512bw",
+  "avx512f",
+  "f16c",
+  "fma"
+ ],
+ "physical_cores": 2,
+ "logical_cores": 4,
+ "mem_total_bytes": 16759431168,
+ "mem_available_bytes": 15758561280,
+ "cgroup_cpu_max": null,
+ "cgroup_memory_max": null,
+ "gpu": "none",
+ "runtime_revision": "ba8becbe83fc7026ead9775f9f9696b576f64417",
+ "context": 4096,
+ "os_cpus_visible": 4,
+ "model_file": "Qwen3.5-9B-Q4_K_M.gguf",
+ "model_sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+ "quantisation": "Q4_K_M"
+}

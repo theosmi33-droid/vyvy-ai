@@ -1,0 +1,9 @@
+0.00.000.839 I srv  llama_server: initializing ...
+0.00.001.733 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.002.054 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.003.546 I srv    load_model: loading model 'model/Qwen3.5-4B-Q6_K.gguf'
+0.00.787.866 I cmn          init: llama threadpool init, n_threads = 4
+0.00.986.204 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 4096, kv_unified = 'true'
+0.00.989.505 I srv  server_run_i: model loaded
+0.00.989.518 I srv  server_on_li: listening on http://127.0.0.1:8082
+0.03.155.611 I srv    operator(): operator(): cleaning up before exit...

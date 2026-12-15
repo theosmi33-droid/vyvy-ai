@@ -1,0 +1,12 @@
+0.00.000.835 I srv  llama_server: initializing ...
+0.00.001.713 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.003.054 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.004.553 I srv    load_model: loading model 'model/q40-ple-q3.gguf'
+0.00.771.200 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.771.273 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.776.875 W load: '</s>' is a normal token here, removing it from EOG list
+0.02.168.024 I cmn          init: llama threadpool init, n_threads = 4
+0.02.307.899 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 4096, kv_unified = 'true'
+0.02.311.543 I srv  server_run_i: model loaded
+0.02.311.710 I srv  server_on_li: listening on http://127.0.0.1:8082
+0.03.249.111 I srv    operator(): operator(): cleaning up before exit...

@@ -1,0 +1,54 @@
+{
+ "load_seconds": [
+  3.0
+ ],
+ "server_counters": {
+  "prompt_tokens_total": 0.0,
+  "prompt_seconds_total": 0.0,
+  "tokens_predicted_total": 0.0,
+  "tokens_predicted_seconds_total": 0.0,
+  "n_decode_total": 0.0,
+  "n_tokens_max": 0.0,
+  "requests_deferred_last": 0.0,
+  "generation_tps_server": null,
+  "prefill_tps_server": null
+ },
+ "peak_rss_gb": [
+  7.51
+ ],
+ "command_exit": 0,
+ "cpu_busy_fraction": 0.26,
+ "resources": {
+  "available": true,
+  "samples": 3,
+  "interval_s": 2.0,
+  "peak_rss_mb": 7692,
+  "peak_pss_mb": 7683,
+  "peak_private_mb": 7681,
+  "peak_shared_mb": 11,
+  "peak_swap_mb": 0,
+  "rss_growth_mb": 0,
+  "minor_faults": 0,
+  "major_faults": 0,
+  "disk_read_mb": 0,
+  "cpu_seconds": 0.0,
+  "system_swap_in_pages": 0,
+  "system_swap_out_pages": 0,
+  "system_major_faults": 1,
+  "mem_available_min_mb": 13298,
+  "timeline_rss_mb": [
+   [
+    0,
+    7692
+   ],
+   [
+    0,
+    7692
+   ],
+   [
+    0,
+    7692
+   ]
+  ]
+ }
+}

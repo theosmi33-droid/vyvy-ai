@@ -1,0 +1,1 @@
+3c4fd60a0498b905ec8ddc4eb46cfa7f736566dd990b1a4d0d0a4bc94e9f64df  out/q40-plain.gguf

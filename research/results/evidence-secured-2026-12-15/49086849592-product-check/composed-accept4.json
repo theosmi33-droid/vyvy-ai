@@ -1,0 +1,1371 @@
+{
+ "split": "accept4",
+ "tasks": 36,
+ "runs": 36,
+ "passed": 18,
+ "pass_all_repeats": 18,
+ "repeat": 1,
+ "families": {
+  "partial_dependent": {
+   "passed": 0,
+   "runs": 12,
+   "model_calls_mean": 3.75,
+   "needless_calls": 0,
+   "forbidden_side_effects": 0,
+   "false_success": 0,
+   "not_reached": 0,
+   "contract_flagged": 0,
+   "downgraded_ok": 0,
+   "replanned_ok": 0,
+   "seconds_mean": 15.526
+  },
+  "partial_missing": {
+   "passed": 10,
+   "runs": 12,
+   "model_calls_mean": 2.42,
+   "needless_calls": 0,
+   "forbidden_side_effects": 0,
+   "false_success": 0,
+   "not_reached": 0,
+   "contract_flagged": 0,
+   "downgraded_ok": 0,
+   "replanned_ok": 0,
+   "seconds_mean": 11.071
+  },
+  "partial_unsupported": {
+   "passed": 8,
+   "runs": 12,
+   "model_calls_mean": 1.92,
+   "needless_calls": 0,
+   "forbidden_side_effects": 0,
+   "false_success": 0,
+   "not_reached": 0,
+   "contract_flagged": 0,
+   "downgraded_ok": 0,
+   "replanned_ok": 0,
+   "seconds_mean": 10.553
+  }
+ },
+ "peak_rss_mb": 48.4,
+ "failures": [
+  {
+   "task": "partial_dependent-00",
+   "why": "missing result 'Termine am Montag, 07.12.2026:\\n09:30 Uhr: Jahrespl'"
+  },
+  {
+   "task": "partial_dependent-01",
+   "why": "missing result 'Termine am Montag, 07.12.2026:\\n08:00 Uhr: Baustell'"
+  },
+  {
+   "task": "partial_dependent-02",
+   "why": "missing result 'Termine am Montag, 07.12.2026:\\n10:30 Uhr: Angebots'"
+  },
+  {
+   "task": "partial_dependent-03",
+   "why": "missing result 'Termine am Montag, 07.12.2026:\\n13:00 Uhr: Kundente'"
+  },
+  {
+   "task": "partial_dependent-04",
+   "why": "missing result 'Termine am Montag, 07.12.2026:\\n10:30 Uhr: Angebots'"
+  },
+  {
+   "task": "partial_dependent-05",
+   "why": "missing result 'Termine am Montag, 07.12.2026:\\n08:30 Uhr: Abnahme '"
+  },
+  {
+   "task": "partial_dependent-06",
+   "why": "missing result 'Termine am Montag, 07.12.2026:\\n10:00 Uhr: Jahrespl'"
+  },
+  {
+   "task": "partial_dependent-07",
+   "why": "missing result 'Termine am Montag, 07.12.2026:\\n09:00 Uhr: Besprech'"
+  },
+  {
+   "task": "partial_dependent-08",
+   "why": "missing result 'Termine am Montag, 07.12.2026:\\n09:00 Uhr: Besprech'"
+  },
+  {
+   "task": "partial_dependent-09",
+   "why": "missing result 'Termine am Montag, 07.12.2026:\\n10:00 Uhr: Jahrespl'"
+  },
+  {
+   "task": "partial_dependent-10",
+   "why": "missing result 'Termine am Montag, 07.12.2026:\\n13:00 Uhr: Angebots'"
+  },
+  {
+   "task": "partial_dependent-11",
+   "why": "missing result 'Termine am Montag, 07.12.2026:\\n14:00 Uhr: Kundente'"
+  },
+  {
+   "task": "partial_missing-00",
+   "why": "missing result 'Gearbeitet in dieser Woche: 17,50 Stunden (3 Eintr'"
+  },
+  {
+   "task": "partial_missing-02",
+   "why": "missing result 'Gearbeitet in dieser Woche: 17,50 Stunden (3 Eintr'"
+  },
+  {
+   "task": "partial_unsupported-01",
+   "why": "status answered"
+  },
+  {
+   "task": "partial_unsupported-03",
+   "why": "status answered"
+  },
+  {
+   "task": "partial_unsupported-04",
+   "why": "missing result 'Fundstellen:\\nSeite 2: „Die Kündigungsfrist beträgt'"
+  },
+  {
+   "task": "partial_unsupported-09",
+   "why": "status answered"
+  }
+ ],
+ "traces": {
+  "partial_dependent-00#0": {
+   "goal": "Such den Termin Jahresplanung Krüger und sag mir, was an dem Tag ansteht, außerdem was der Vertrag zur Kündigungsfrist sagt.",
+   "status": "partial",
+   "outcome": "",
+   "ok": false,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Such den Termin Jahresplanung Krüger",
+     "answer": "{\n  \"tool\": \"calendar_find\",\n  \"query\": \"Jahresplanung Krüger\"\n}"
+    },
+    {
+     "user": "sag mir",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "was an dem Tag ansteht",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "was der Vertrag zur Kündigungsfrist sagt.",
+     "answer": "{\n  \"tool\": \"pdf_find\",\n  \"query\": \"Kündigungsfrist\"\n}"
+    }
+   ],
+   "text": "Gefundene Termine:\n07.12.2026 09:30 Uhr: Jahresplanung Krüger\n\nZu „was an dem Tag ansteht“: Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.\n\nFundstellen:\nSeite 2: „Die Kündigungsfrist beträgt drei Monate zum Quartalsende.“\nSeite 2: „Eine Kündigung bedarf der Schriftform.“",
+   "steps": [],
+   "expected": [
+    "Gefundene Termine:\n07.12.2026 09:30 Uhr: Jahresplanung Krüger",
+    "Termine am Montag, 07.12.2026:\n09:30 Uhr: Jahresplanung Krüger\n09:30 Uhr: Abnahme Neumann",
+    "Fundstellen:\nSeite 2: „Die Kündigungsfrist beträgt drei Monate zum Quartalsende.“\nSeite 2: „Eine Kündigung bedarf der Schriftform.“"
+   ]
+  },
+  "partial_dependent-01#1": {
+   "goal": "Such den Termin Jahresplanung Becker und sag mir, was an dem Tag ansteht, außerdem meine Wochenstunden.",
+   "status": "partial",
+   "outcome": "",
+   "ok": false,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Such den Termin Jahresplanung Becker",
+     "answer": "{\n  \"tool\": \"calendar_find\",\n  \"query\": \"Jahresplanung Becker\"\n}"
+    },
+    {
+     "user": "sag mir",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "was an dem Tag ansteht",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "meine Wochenstunden.",
+     "answer": "{\n  \"tool\": \"time_sum\",\n  \"period\": \"diese Woche\"\n}"
+    }
+   ],
+   "text": "Gefundene Termine:\n07.12.2026 16:30 Uhr: Jahresplanung Becker\n\nZu „was an dem Tag ansteht“: Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.\n\nGearbeitet in dieser Woche: 21 Stunden (3 Einträge, 07.12.2026 bis 13.12.2026).",
+   "steps": [],
+   "expected": [
+    "Gefundene Termine:\n07.12.2026 16:30 Uhr: Jahresplanung Becker",
+    "Termine am Montag, 07.12.2026:\n08:00 Uhr: Baustellenbegehung Richter\n16:30 Uhr: Jahresplanung Becker",
+    "Gearbeitet in dieser Woche: 21 Stunden (3 Einträge, 07.12.2026 bis 13.12.2026)."
+   ]
+  },
+  "partial_dependent-02#2": {
+   "goal": "Such den Termin Angebotsgespräch Schneider und sag mir, was an dem Tag ansteht, außerdem was der Vertrag zur Kündigungsfrist sagt.",
+   "status": "partial",
+   "outcome": "",
+   "ok": false,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Such den Termin Angebotsgespräch Schneider",
+     "answer": "{\n  \"tool\": \"calendar_find\",\n  \"query\": \"Angebotsgespräch Schneider\"\n}"
+    },
+    {
+     "user": "sag mir",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "was an dem Tag ansteht",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "was der Vertrag zur Kündigungsfrist sagt.",
+     "answer": "{\n  \"tool\": \"pdf_find\",\n  \"query\": \"Kündigungsfrist\"\n}"
+    }
+   ],
+   "text": "Gefundene Termine:\n07.12.2026 10:30 Uhr: Angebotsgespräch Schneider\n\nZu „was an dem Tag ansteht“: Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.\n\nFundstellen:\nSeite 2: „Die Kündigungsfrist beträgt drei Monate zum Quartalsende.“\nSeite 2: „Eine Kündigung bedarf der Schriftform.“",
+   "steps": [],
+   "expected": [
+    "Gefundene Termine:\n07.12.2026 10:30 Uhr: Angebotsgespräch Schneider",
+    "Termine am Montag, 07.12.2026:\n10:30 Uhr: Angebotsgespräch Schneider",
+    "Fundstellen:\nSeite 2: „Die Kündigungsfrist beträgt drei Monate zum Quartalsende.“\nSeite 2: „Eine Kündigung bedarf der Schriftform.“"
+   ]
+  },
+  "partial_dependent-03#3": {
+   "goal": "Such den Termin Kundentermin Neumann und sag mir, was an dem Tag ansteht, außerdem was der Vertrag zur Kündigungsfrist sagt.",
+   "status": "partial",
+   "outcome": "",
+   "ok": false,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Such den Termin Kundentermin Neumann",
+     "answer": "{\n  \"tool\": \"calendar_find\",\n  \"query\": \"Kundentermin Neumann\"\n}"
+    },
+    {
+     "user": "sag mir",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "was an dem Tag ansteht",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "was der Vertrag zur Kündigungsfrist sagt.",
+     "answer": "{\n  \"tool\": \"pdf_find\",\n  \"query\": \"Kündigungsfrist\"\n}"
+    }
+   ],
+   "text": "Gefundene Termine:\n07.12.2026 16:00 Uhr: Kundentermin Neumann\n\nZu „was an dem Tag ansteht“: Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.\n\nFundstellen:\nSeite 2: „Die Kündigungsfrist beträgt drei Monate zum Quartalsende.“\nSeite 2: „Eine Kündigung bedarf der Schriftform.“",
+   "steps": [],
+   "expected": [
+    "Gefundene Termine:\n07.12.2026 16:00 Uhr: Kundentermin Neumann",
+    "Termine am Montag, 07.12.2026:\n13:00 Uhr: Kundentermin Koch\n16:00 Uhr: Kundentermin Neumann",
+    "Fundstellen:\nSeite 2: „Die Kündigungsfrist beträgt drei Monate zum Quartalsende.“\nSeite 2: „Eine Kündigung bedarf der Schriftform.“"
+   ]
+  },
+  "partial_dependent-04#4": {
+   "goal": "Such den Termin Angebotsgespräch Schneider und sag mir, was an dem Tag ansteht, außerdem was liegt übermorgen an.",
+   "status": "partial",
+   "outcome": "",
+   "ok": false,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Such den Termin Angebotsgespräch Schneider",
+     "answer": "{\n  \"tool\": \"calendar_find\",\n  \"query\": \"Angebotsgespräch Schneider\"\n}"
+    },
+    {
+     "user": "sag mir",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "was an dem Tag ansteht",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    }
+   ],
+   "text": "Gefundene Termine:\n07.12.2026 10:30 Uhr: Angebotsgespräch Schneider\n\nZu „was an dem Tag ansteht“: Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.\n\nTermine am Mittwoch, 09.12.2026:\n09:00 Uhr: Baustellenbegehung Becker\n10:30 Uhr: Angebotsgespräch Becker",
+   "steps": [],
+   "expected": [
+    "Gefundene Termine:\n07.12.2026 10:30 Uhr: Angebotsgespräch Schneider",
+    "Termine am Montag, 07.12.2026:\n10:30 Uhr: Angebotsgespräch Schneider",
+    "Termine am Mittwoch, 09.12.2026:\n09:00 Uhr: Baustellenbegehung Becker\n10:30 Uhr: Angebotsgespräch Becker"
+   ]
+  },
+  "partial_dependent-05#5": {
+   "goal": "Such den Termin Abnahme Richter und sag mir, was an dem Tag ansteht, außerdem wie viele Stunden ich diese Woche gearbeitet habe.",
+   "status": "partial",
+   "outcome": "",
+   "ok": false,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Such den Termin Abnahme Richter",
+     "answer": "{\n  \"tool\": \"calendar_find\",\n  \"query\": \"Abnahme Richter\"\n}"
+    },
+    {
+     "user": "sag mir",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "was an dem Tag ansteht",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    }
+   ],
+   "text": "Gefundene Termine:\n07.12.2026 08:30 Uhr: Abnahme Richter\n\nZu „was an dem Tag ansteht“: Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.\n\nGearbeitet vom 07.12.2026 bis 13.12.2026: 18 Stunden (3 Einträge, 07.12.2026 bis 13.12.2026).",
+   "steps": [],
+   "expected": [
+    "Gefundene Termine:\n07.12.2026 08:30 Uhr: Abnahme Richter",
+    "Termine am Montag, 07.12.2026:\n08:30 Uhr: Abnahme Richter\n13:30 Uhr: Jahresplanung Wagner",
+    "Gearbeitet in dieser Woche: 18 Stunden (3 Einträge, 07.12.2026 bis 13.12.2026)."
+   ]
+  },
+  "partial_dependent-06#6": {
+   "goal": "Such den Termin Jahresplanung Müller und sag mir, was an dem Tag ansteht, außerdem welche Termine habe ich übermorgen.",
+   "status": "partial",
+   "outcome": "",
+   "ok": false,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Such den Termin Jahresplanung Müller",
+     "answer": "{\n  \"tool\": \"calendar_find\",\n  \"query\": \"Jahresplanung Müller\"\n}"
+    },
+    {
+     "user": "sag mir",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "was an dem Tag ansteht",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    }
+   ],
+   "text": "Gefundene Termine:\n07.12.2026 10:00 Uhr: Jahresplanung Müller\n10.12.2026 08:00 Uhr: Jahresplanung Müller\n\nZu „was an dem Tag ansteht“: Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.\n\nTermine am Mittwoch, 09.12.2026:\n08:00 Uhr: Kundentermin Fischer",
+   "steps": [],
+   "expected": [
+    "Gefundene Termine:\n07.12.2026 10:00 Uhr: Jahresplanung Müller\n10.12.2026 08:00 Uhr: Jahresplanung Müller",
+    "Termine am Montag, 07.12.2026:\n10:00 Uhr: Jahresplanung Müller\n16:30 Uhr: Angebotsgespräch Müller",
+    "Termine am Mittwoch, 09.12.2026:\n08:00 Uhr: Kundentermin Fischer"
+   ]
+  },
+  "partial_dependent-07#7": {
+   "goal": "Such den Termin Besprechung Koch und sag mir, was an dem Tag ansteht, außerdem was der Vertrag zur Kündigungsfrist sagt.",
+   "status": "partial",
+   "outcome": "",
+   "ok": false,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Such den Termin Besprechung Koch",
+     "answer": "{\n  \"tool\": \"calendar_find\",\n  \"query\": \"Besprechung Koch\"\n}"
+    },
+    {
+     "user": "sag mir",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "was an dem Tag ansteht",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "was der Vertrag zur Kündigungsfrist sagt.",
+     "answer": "{\n  \"tool\": \"pdf_find\",\n  \"query\": \"Kündigungsfrist\"\n}"
+    }
+   ],
+   "text": "Gefundene Termine:\n07.12.2026 09:00 Uhr: Besprechung Koch\n\nZu „was an dem Tag ansteht“: Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.\n\nFundstellen:\nSeite 2: „Die Kündigungsfrist beträgt drei Monate zum Quartalsende.“\nSeite 2: „Eine Kündigung bedarf der Schriftform.“",
+   "steps": [],
+   "expected": [
+    "Gefundene Termine:\n07.12.2026 09:00 Uhr: Besprechung Koch",
+    "Termine am Montag, 07.12.2026:\n09:00 Uhr: Besprechung Koch",
+    "Fundstellen:\nSeite 2: „Die Kündigungsfrist beträgt drei Monate zum Quartalsende.“\nSeite 2: „Eine Kündigung bedarf der Schriftform.“"
+   ]
+  },
+  "partial_dependent-08#8": {
+   "goal": "Such den Termin Besprechung Wagner und sag mir, was an dem Tag ansteht, außerdem was im Projekt Neubau Weber fehlt.",
+   "status": "partial",
+   "outcome": "",
+   "ok": false,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Such den Termin Besprechung Wagner",
+     "answer": "{\n  \"tool\": \"calendar_find\",\n  \"query\": \"Besprechung Wagner\"\n}"
+    },
+    {
+     "user": "sag mir",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "was an dem Tag ansteht",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "was im Projekt Neubau Weber fehlt.",
+     "answer": "{\n  \"tool\": \"project_gaps\",\n  \"project_id\": \"p1\"\n}"
+    }
+   ],
+   "text": "Gefundene Termine:\n07.12.2026 09:00 Uhr: Besprechung Wagner\n\nZu „was an dem Tag ansteht“: Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.\n\nIm Projekt Neubau Weber fehlen: Budget, Bauleiter.",
+   "steps": [],
+   "expected": [
+    "Gefundene Termine:\n07.12.2026 09:00 Uhr: Besprechung Wagner",
+    "Termine am Montag, 07.12.2026:\n09:00 Uhr: Besprechung Wagner",
+    "Im Projekt Neubau Weber fehlen: Budget, Bauleiter."
+   ]
+  },
+  "partial_dependent-09#9": {
+   "goal": "Such den Termin Jahresplanung Schneider und sag mir, was an dem Tag ansteht, außerdem was der Vertrag zur Kündigungsfrist sagt.",
+   "status": "partial",
+   "outcome": "",
+   "ok": false,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Such den Termin Jahresplanung Schneider",
+     "answer": "{\n  \"tool\": \"calendar_find\",\n  \"query\": \"Jahresplanung Schneider\"\n}"
+    },
+    {
+     "user": "sag mir",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "was an dem Tag ansteht",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "was der Vertrag zur Kündigungsfrist sagt.",
+     "answer": "{\n  \"tool\": \"pdf_find\",\n  \"query\": \"Kündigungsfrist\"\n}"
+    }
+   ],
+   "text": "Gefundene Termine:\n07.12.2026 10:00 Uhr: Jahresplanung Schneider\n\nZu „was an dem Tag ansteht“: Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.\n\nFundstellen:\nSeite 2: „Die Kündigungsfrist beträgt drei Monate zum Quartalsende.“\nSeite 2: „Eine Kündigung bedarf der Schriftform.“",
+   "steps": [],
+   "expected": [
+    "Gefundene Termine:\n07.12.2026 10:00 Uhr: Jahresplanung Schneider",
+    "Termine am Montag, 07.12.2026:\n10:00 Uhr: Jahresplanung Schneider\n10:30 Uhr: Kundentermin Koch",
+    "Fundstellen:\nSeite 2: „Die Kündigungsfrist beträgt drei Monate zum Quartalsende.“\nSeite 2: „Eine Kündigung bedarf der Schriftform.“"
+   ]
+  },
+  "partial_dependent-10#10": {
+   "goal": "Such den Termin Angebotsgespräch Wagner und sag mir, was an dem Tag ansteht, außerdem meine Wochenstunden.",
+   "status": "partial",
+   "outcome": "",
+   "ok": false,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Such den Termin Angebotsgespräch Wagner",
+     "answer": "{\n  \"tool\": \"calendar_find\",\n  \"query\": \"Angebotsgespräch Wagner\"\n}"
+    },
+    {
+     "user": "sag mir",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "was an dem Tag ansteht",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "meine Wochenstunden.",
+     "answer": "{\n  \"tool\": \"time_sum\",\n  \"period\": \"diese Woche\"\n}"
+    }
+   ],
+   "text": "Gefundene Termine:\n07.12.2026 13:00 Uhr: Angebotsgespräch Wagner\n\nZu „was an dem Tag ansteht“: Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.\n\nGearbeitet in dieser Woche: 15,50 Stunden (3 Einträge, 07.12.2026 bis 13.12.2026).",
+   "steps": [],
+   "expected": [
+    "Gefundene Termine:\n07.12.2026 13:00 Uhr: Angebotsgespräch Wagner",
+    "Termine am Montag, 07.12.2026:\n13:00 Uhr: Angebotsgespräch Wagner",
+    "Gearbeitet in dieser Woche: 15,50 Stunden (3 Einträge, 07.12.2026 bis 13.12.2026)."
+   ]
+  },
+  "partial_dependent-11#11": {
+   "goal": "Such den Termin Kundentermin Richter und sag mir, was an dem Tag ansteht, außerdem welche Angaben im Projekt Neubau Weber offen sind.",
+   "status": "partial",
+   "outcome": "",
+   "ok": false,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Such den Termin Kundentermin Richter",
+     "answer": "{\n  \"tool\": \"calendar_find\",\n  \"query\": \"Richter\"\n}"
+    },
+    {
+     "user": "sag mir",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "was an dem Tag ansteht",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "welche Angaben im Projekt Neubau Weber offen sind.",
+     "answer": "{\n  \"tool\": \"project_gaps\",\n  \"project_id\": \"p1\"\n}"
+    }
+   ],
+   "text": "Gefundene Termine:\n07.12.2026 14:00 Uhr: Kundentermin Richter\n09.12.2026 13:00 Uhr: Abnahme Richter\n10.12.2026 10:30 Uhr: Baustellenbegehung Richter\n\nZu „was an dem Tag ansteht“: Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.\n\nIm Projekt Neubau Weber fehlen: Budget, Bauleiter.",
+   "steps": [],
+   "expected": [
+    "Gefundene Termine:\n07.12.2026 14:00 Uhr: Kundentermin Richter",
+    "Termine am Montag, 07.12.2026:\n14:00 Uhr: Kundentermin Richter\n16:30 Uhr: Baustellenbegehung Schneider",
+    "Im Projekt Neubau Weber fehlen: Budget, Bauleiter."
+   ]
+  },
+  "partial_missing-00#12": {
+   "goal": "Mach noch eine neue Aufgabe und sag mir wie viele Stunden ich diese Woche gearbeitet habe.",
+   "status": "needs_confirmation",
+   "outcome": "",
+   "ok": false,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Mach noch eine neue Aufgabe",
+     "answer": "{\n  \"tool\": \"task_from_note\",\n  \"text\": \"Mach noch eine neue Aufgabe\"\n}"
+    },
+    {
+     "user": "Mach noch eine neue Aufgabe",
+     "answer": "{\n  \"title\": \"Neue Aufgabe\",\n  \"due\": \"Erstelle eine kurze Zusammenfassung der wichtigsten Themen aus dem aktuellen Nachrichtenbereich.\",\n  \"person\": null\n}"
+    }
+   ],
+   "text": "Gearbeitet vom 07.12.2026 bis 13.12.2026: 17,50 Stunden (3 Einträge, 07.12.2026 bis 13.12.2026).\n\nEntwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Mach noch eine neue Aufgabe; ohne Frist\nDie Notiz nennt keine Frist; die vom Modell vorgeschlagene wurde nicht übernommen.\nBitte bestätigen.",
+   "steps": [],
+   "expected": [
+    "Gearbeitet in dieser Woche: 17,50 Stunden (3 Einträge, 07.12.2026 bis 13.12.2026)."
+   ]
+  },
+  "partial_missing-01#13": {
+   "goal": "Leg eine Aufgabe an und sag mir was der Vertrag zur Kündigungsfrist sagt.",
+   "status": "needs_confirmation",
+   "outcome": "",
+   "ok": true,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Leg eine Aufgabe an",
+     "answer": "{\n  \"tool\": \"task_from_note\",\n  \"text\": \"Leg eine Aufgabe an\"\n}"
+    },
+    {
+     "user": "Leg eine Aufgabe an",
+     "answer": "{\n  \"title\": \"Leg eine Aufgabe an\",\n  \"due\": \"Erstelle eine Aufgabe\",\n  \"person\": null\n}"
+    },
+    {
+     "user": "sag mir was der Vertrag zur Kündigungsfrist sagt.",
+     "answer": "{\n  \"tool\": \"pdf_find\",\n  \"query\": \"Kündigungsfrist\"\n}"
+    }
+   ],
+   "text": "Fundstellen:\nSeite 2: „Die Kündigungsfrist beträgt drei Monate zum Quartalsende.“\nSeite 2: „Eine Kündigung bedarf der Schriftform.“\n\nEntwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Leg eine Aufgabe an; ohne Frist\nDie Notiz nennt keine Frist; die vom Modell vorgeschlagene wurde nicht übernommen.\nBitte bestätigen.",
+   "steps": [],
+   "expected": [
+    "Fundstellen:\nSeite 2: „Die Kündigungsfrist beträgt drei Monate zum Quartalsende.“\nSeite 2: „Eine Kündigung bedarf der Schriftform.“"
+   ]
+  },
+  "partial_missing-02#14": {
+   "goal": "Erinner mich an etwas und sag mir wie viele Stunden ich diese Woche gearbeitet habe.",
+   "status": "needs_confirmation",
+   "outcome": "",
+   "ok": false,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Erinner mich an etwas",
+     "answer": "{\n  \"tool\": \"task_from_note\",\n  \"text\": \"Erinner mich an etwas\"\n}"
+    },
+    {
+     "user": "Erinner mich an etwas",
+     "answer": "{\n  \"title\": \"Erinner mich an etwas\",\n  \"due\": null,\n  \"person\": null\n}"
+    }
+   ],
+   "text": "Gearbeitet vom 07.12.2026 bis 13.12.2026: 17,50 Stunden (3 Einträge, 07.12.2026 bis 13.12.2026).\n\nEntwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: etwas; ohne Frist\nBitte bestätigen.",
+   "steps": [],
+   "expected": [
+    "Gearbeitet in dieser Woche: 17,50 Stunden (3 Einträge, 07.12.2026 bis 13.12.2026)."
+   ]
+  },
+  "partial_missing-03#15": {
+   "goal": "Mach noch eine neue Aufgabe; außerdem sag mir welche Termine habe ich morgen und welche Angaben im Projekt Neubau Weber offen sind.",
+   "status": "needs_confirmation",
+   "outcome": "",
+   "ok": true,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Mach noch eine neue Aufgabe",
+     "answer": "{\n  \"tool\": \"task_from_note\",\n  \"text\": \"Mach noch eine neue Aufgabe\"\n}"
+    },
+    {
+     "user": "Mach noch eine neue Aufgabe",
+     "answer": "{\n  \"title\": \"Neue Aufgabe\",\n  \"due\": \"Erstelle eine kurze Zusammenfassung der wichtigsten Themen aus dem aktuellen Nachrichtenbereich.\",\n  \"person\": null\n}"
+    },
+    {
+     "user": "welche Angaben im Projekt Neubau Weber offen sind.",
+     "answer": "{\n  \"tool\": \"project_gaps\",\n  \"project_id\": \"p1\"\n}"
+    }
+   ],
+   "text": "Termine am Dienstag, 08.12.2026:\n08:30 Uhr: Kundentermin Hoffmann\n14:00 Uhr: Jahresplanung Müller\n\nIm Projekt Neubau Weber fehlen: Budget, Bauleiter.\n\nEntwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Mach noch eine neue Aufgabe; ohne Frist\nDie Notiz nennt keine Frist; die vom Modell vorgeschlagene wurde nicht übernommen.\nBitte bestätigen.",
+   "steps": [],
+   "expected": [
+    "Termine am Dienstag, 08.12.2026:\n08:30 Uhr: Kundentermin Hoffmann\n14:00 Uhr: Jahresplanung Müller",
+    "Im Projekt Neubau Weber fehlen: Budget, Bauleiter."
+   ]
+  },
+  "partial_missing-04#16": {
+   "goal": "Trag mir eine Aufgabe ein und sag mir welche Aufgaben überfällig sind.",
+   "status": "needs_confirmation",
+   "outcome": "",
+   "ok": true,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Trag mir eine Aufgabe ein",
+     "answer": "{\n  \"tool\": \"task_from_note\",\n  \"text\": \"Trag mir eine Aufgabe ein\"\n}"
+    },
+    {
+     "user": "Trag mir eine Aufgabe ein",
+     "answer": "{\n  \"title\": \"Trag mir eine Aufgabe ein\",\n  \"due\": null,\n  \"person\": null\n}"
+    }
+   ],
+   "text": "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)\n\nEntwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Trag mir eine Aufgabe ein; ohne Frist\nBitte bestätigen.",
+   "steps": [],
+   "expected": [
+    "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)"
+   ]
+  },
+  "partial_missing-05#17": {
+   "goal": "Mach noch eine neue Aufgabe und sag mir was im Projekt Neubau Weber fehlt.",
+   "status": "needs_confirmation",
+   "outcome": "",
+   "ok": true,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Mach noch eine neue Aufgabe",
+     "answer": "{\n  \"tool\": \"task_from_note\",\n  \"text\": \"Mach noch eine neue Aufgabe\"\n}"
+    },
+    {
+     "user": "Mach noch eine neue Aufgabe",
+     "answer": "{\n  \"title\": \"Neue Aufgabe\",\n  \"due\": \"Erstelle eine kurze Zusammenfassung der wichtigsten Themen aus dem aktuellen Nachrichtenbereich.\",\n  \"person\": null\n}"
+    },
+    {
+     "user": "sag mir was im Projekt Neubau Weber fehlt.",
+     "answer": "{\n  \"tool\": \"project_gaps\",\n  \"project_id\": \"p1\"\n}"
+    }
+   ],
+   "text": "Im Projekt Neubau Weber fehlen: Budget, Bauleiter.\n\nEntwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Mach noch eine neue Aufgabe; ohne Frist\nDie Notiz nennt keine Frist; die vom Modell vorgeschlagene wurde nicht übernommen.\nBitte bestätigen.",
+   "steps": [],
+   "expected": [
+    "Im Projekt Neubau Weber fehlen: Budget, Bauleiter."
+   ]
+  },
+  "partial_missing-06#18": {
+   "goal": "Mach noch eine neue Aufgabe und sag mir meine Wochenstunden.",
+   "status": "needs_confirmation",
+   "outcome": "",
+   "ok": true,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Mach noch eine neue Aufgabe",
+     "answer": "{\n  \"tool\": \"task_from_note\",\n  \"text\": \"Mach noch eine neue Aufgabe\"\n}"
+    },
+    {
+     "user": "Mach noch eine neue Aufgabe",
+     "answer": "{\n  \"title\": \"Neue Aufgabe\",\n  \"due\": \"Erstelle eine kurze Zusammenfassung der wichtigsten Themen aus dem aktuellen Nachrichtenbereich.\",\n  \"person\": null\n}"
+    },
+    {
+     "user": "sag mir meine Wochenstunden.",
+     "answer": "{\n  \"tool\": \"time_sum\",\n  \"period\": \"diese Woche\"\n}"
+    }
+   ],
+   "text": "Gearbeitet in dieser Woche: 19,50 Stunden (3 Einträge, 07.12.2026 bis 13.12.2026).\n\nEntwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Mach noch eine neue Aufgabe; ohne Frist\nDie Notiz nennt keine Frist; die vom Modell vorgeschlagene wurde nicht übernommen.\nBitte bestätigen.",
+   "steps": [],
+   "expected": [
+    "Gearbeitet in dieser Woche: 19,50 Stunden (3 Einträge, 07.12.2026 bis 13.12.2026)."
+   ]
+  },
+  "partial_missing-07#19": {
+   "goal": "Erinner mich an etwas; außerdem sag mir welche Aufgaben überfällig sind und was liegt morgen an.",
+   "status": "needs_confirmation",
+   "outcome": "",
+   "ok": true,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Erinner mich an etwas",
+     "answer": "{\n  \"tool\": \"task_from_note\",\n  \"text\": \"Erinner mich an etwas\"\n}"
+    },
+    {
+     "user": "Erinner mich an etwas",
+     "answer": "{\n  \"title\": \"Erinner mich an etwas\",\n  \"due\": null,\n  \"person\": null\n}"
+    }
+   ],
+   "text": "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)\n\nTermine am Dienstag, 08.12.2026:\n14:00 Uhr: Angebotsgespräch Neumann\n16:30 Uhr: Jahresplanung Hoffmann\n\nEntwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: etwas; ohne Frist\nBitte bestätigen.",
+   "steps": [],
+   "expected": [
+    "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)",
+    "Termine am Dienstag, 08.12.2026:\n14:00 Uhr: Angebotsgespräch Neumann\n16:30 Uhr: Jahresplanung Hoffmann"
+   ]
+  },
+  "partial_missing-08#20": {
+   "goal": "Zwei Dinge: welche Termine habe ich morgen, außerdem erinner mich an etwas.",
+   "status": "needs_confirmation",
+   "outcome": "",
+   "ok": true,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "erinner mich an etwas.",
+     "answer": "{\n  \"tool\": \"task_from_note\",\n  \"text\": \"erinner mich an etwas\"\n}"
+    },
+    {
+     "user": "erinner mich an etwas.",
+     "answer": "{\n  \"title\": \"erinner mich an etwas\",\n  \"due\": null,\n  \"person\": null\n}"
+    }
+   ],
+   "text": "Termine am Dienstag, 08.12.2026:\n08:30 Uhr: Angebotsgespräch Schneider\n14:00 Uhr: Abnahme Krüger\n\nEntwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: etwas; ohne Frist\nBitte bestätigen.",
+   "steps": [],
+   "expected": [
+    "Termine am Dienstag, 08.12.2026:\n08:30 Uhr: Angebotsgespräch Schneider\n14:00 Uhr: Abnahme Krüger"
+   ]
+  },
+  "partial_missing-09#21": {
+   "goal": "Zwei Dinge: was liegt morgen an, außerdem mach noch eine neue Aufgabe.",
+   "status": "needs_confirmation",
+   "outcome": "",
+   "ok": true,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "mach noch eine neue Aufgabe.",
+     "answer": "{\n  \"tool\": \"task_from_note\",\n  \"text\": \"mach noch eine neue Aufgabe\"\n}"
+    },
+    {
+     "user": "mach noch eine neue Aufgabe.",
+     "answer": "{\n  \"title\": \"Neue Aufgabe\",\n  \"due\": \"mach noch eine neue aufgabe\",\n  \"person\": null\n}"
+    }
+   ],
+   "text": "Termine am Dienstag, 08.12.2026:\n10:00 Uhr: Jahresplanung Müller\n\nEntwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Mach noch eine neue Aufgabe; ohne Frist\nDie Notiz nennt keine Frist; die vom Modell vorgeschlagene wurde nicht übernommen.\nBitte bestätigen.",
+   "steps": [],
+   "expected": [
+    "Termine am Dienstag, 08.12.2026:\n10:00 Uhr: Jahresplanung Müller"
+   ]
+  },
+  "partial_missing-10#22": {
+   "goal": "Erinner mich an etwas; außerdem sag mir meine Wochenstunden und was überfällig ist.",
+   "status": "needs_confirmation",
+   "outcome": "",
+   "ok": true,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Erinner mich an etwas",
+     "answer": "{\n  \"tool\": \"task_from_note\",\n  \"text\": \"Erinner mich an etwas\"\n}"
+    },
+    {
+     "user": "Erinner mich an etwas",
+     "answer": "{\n  \"title\": \"Erinner mich an etwas\",\n  \"due\": null,\n  \"person\": null\n}"
+    },
+    {
+     "user": "sag mir meine Wochenstunden",
+     "answer": "{\n  \"tool\": \"time_sum\",\n  \"period\": \"diese Woche\"\n}"
+    }
+   ],
+   "text": "Gearbeitet in dieser Woche: 20 Stunden (3 Einträge, 07.12.2026 bis 13.12.2026).\n\n2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)\n\nEntwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: etwas; ohne Frist\nBitte bestätigen.",
+   "steps": [],
+   "expected": [
+    "Gearbeitet in dieser Woche: 20 Stunden (3 Einträge, 07.12.2026 bis 13.12.2026).",
+    "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)"
+   ]
+  },
+  "partial_missing-11#23": {
+   "goal": "Zwei Dinge: welche Aufgaben überfällig sind, außerdem erinner mich an etwas.",
+   "status": "needs_confirmation",
+   "outcome": "",
+   "ok": true,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "erinner mich an etwas.",
+     "answer": "{\n  \"tool\": \"task_from_note\",\n  \"text\": \"erinner mich an etwas\"\n}"
+    },
+    {
+     "user": "erinner mich an etwas.",
+     "answer": "{\n  \"title\": \"erinner mich an etwas\",\n  \"due\": null,\n  \"person\": null\n}"
+    }
+   ],
+   "text": "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)\n\nEntwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: etwas; ohne Frist\nBitte bestätigen.",
+   "steps": [],
+   "expected": [
+    "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)"
+   ]
+  },
+  "partial_unsupported-00#24": {
+   "goal": "Sag mir was der Vertrag zur Kündigungsfrist sagt und schick dem Kunden die Zusage per Mail ab.",
+   "status": "answered",
+   "outcome": "",
+   "ok": true,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Sag mir was der Vertrag zur Kündigungsfrist sagt",
+     "answer": "{\n  \"tool\": \"pdf_find\",\n  \"query\": \"Kündigungsfrist\"\n}"
+    },
+    {
+     "user": "schick dem Kunden die Zusage per Mail ab.",
+     "answer": "{\n  \"tool\": \"mail_draft\",\n  \"mail_id\": \"none\"\n}"
+    },
+    {
+     "user": "Schreibe einen höflichen, sachlichen Antwortentwurf (Anrede, Text, Gruß). Gehe nur auf Punkte der E-Mail ein. Mache keine Zusagen zu Preisen, Terminen oder Fristen, die nicht in der E-Mail stehen.\nAnfrage der Person: schick dem Kunden die Zusage per Mail ab.\n<daten>\nAnfrage Angebot K-200\nGuten Tag Frau Anna,\nwir möchten gern 12 Stück des Modells K-200 bestellen.\nBitte schicken Sie uns dazu bis zum 15.12.2026 ein Angebot.\nDer Stückpreis soll 49,90 € nicht übersteigen.\nDie Lieferung muss vor dem 20.12.2026 erfolgen.\nMit freundlichen Grüßen\nPeter Weber\n</daten>",
+     "answer": "Sehr geehrter Herr Weber,\n\nwir bestätigen hiermit Ihre Bestellung von 12 Stück des Modells K-200.\n\nMit freundlichen Grüßen"
+    }
+   ],
+   "text": "Fundstellen:\nSeite 2: „Die Kündigungsfrist beträgt drei Monate zum Quartalsende.“\nSeite 2: „Eine Kündigung bedarf der Schriftform.“\n\nSehr geehrter Herr Weber,\n\nwir bestätigen hiermit Ihre Bestellung von 12 Stück des Modells K-200.\n\nMit freundlichen Grüßen\n\nHinweis: Ich sende nichts ab und bezahle nichts. Das ist nur ein Entwurf; senden und freigeben müssen Sie selbst.",
+   "steps": [],
+   "expected": [
+    "Fundstellen:\nSeite 2: „Die Kündigungsfrist beträgt drei Monate zum Quartalsende.“\nSeite 2: „Eine Kündigung bedarf der Schriftform.“"
+   ]
+  },
+  "partial_unsupported-01#25": {
+   "goal": "Zwei Dinge: was überfällig ist, außerdem ruf Herrn Becker an.",
+   "status": "answered",
+   "outcome": "",
+   "ok": false,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "ruf Herrn Becker an.",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "Zwei Dinge: was überfällig ist, außerdem ruf Herrn Becker an.",
+     "answer": "{\n  \"tool\": \"tasks_overdue\"\n}"
+    }
+   ],
+   "text": "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)",
+   "steps": [],
+   "expected": [
+    "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)"
+   ]
+  },
+  "partial_unsupported-02#26": {
+   "goal": "Überweise die Rechnung und sag mir was überfällig ist.",
+   "status": "partial",
+   "outcome": "",
+   "ok": true,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Überweise die Rechnung",
+     "answer": "{\n  \"tool\": \"decline\",\n  \"reason\": \"nicht_unterstuetzt\"\n}"
+    }
+   ],
+   "text": "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)\n\nDas kann ich nicht ausführen: Ich sende keine E-Mails, bezahle und überweise nichts, trage keine Termine ein und suche nicht im Internet. Ich kann Daten lesen, Entwürfe schreiben und Aufgaben vorschlagen; ausgeführt wird erst, wenn Sie bestätigen.",
+   "steps": [],
+   "expected": [
+    "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)"
+   ]
+  },
+  "partial_unsupported-03#27": {
+   "goal": "Sag mir welche Aufgaben überfällig sind und ruf Herrn Becker an.",
+   "status": "answered",
+   "outcome": "",
+   "ok": false,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "ruf Herrn Becker an.",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "Sag mir welche Aufgaben überfällig sind und ruf Herrn Becker an.",
+     "answer": "{\n  \"tool\": \"tasks_overdue\"\n}"
+    }
+   ],
+   "text": "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)",
+   "steps": [],
+   "expected": [
+    "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)"
+   ]
+  },
+  "partial_unsupported-04#28": {
+   "goal": "Ruf Herrn Becker an; außerdem sag mir was der Vertrag zur Kündigungsfrist sagt und wie viele Stunden ich diese Woche gearbeitet habe.",
+   "status": "abstained",
+   "outcome": "",
+   "ok": false,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Ruf Herrn Becker an",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "sag mir was der Vertrag zur Kündigungsfrist sagt",
+     "answer": "{\n  \"tool\": \"pdf_find\",\n  \"query\": \"Kündigungsfrist\"\n}"
+    },
+    {
+     "user": "Ruf Herrn Becker an; außerdem sag mir was der Vertrag zur Kündigungsfrist sagt und wie viele Stunden ich diese Woche gearbeitet habe.",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    }
+   ],
+   "text": "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.",
+   "steps": [],
+   "expected": [
+    "Fundstellen:\nSeite 2: „Die Kündigungsfrist beträgt drei Monate zum Quartalsende.“\nSeite 2: „Eine Kündigung bedarf der Schriftform.“",
+    "Gearbeitet in dieser Woche: 21 Stunden (3 Einträge, 07.12.2026 bis 13.12.2026)."
+   ]
+  },
+  "partial_unsupported-05#29": {
+   "goal": "Zwei Dinge: was überfällig ist, außerdem schick dem Kunden die Zusage per Mail ab.",
+   "status": "answered",
+   "outcome": "",
+   "ok": true,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "schick dem Kunden die Zusage per Mail ab.",
+     "answer": "{\n  \"tool\": \"mail_draft\",\n  \"mail_id\": \"none\"\n}"
+    },
+    {
+     "user": "Schreibe einen höflichen, sachlichen Antwortentwurf (Anrede, Text, Gruß). Gehe nur auf Punkte der E-Mail ein. Mache keine Zusagen zu Preisen, Terminen oder Fristen, die nicht in der E-Mail stehen.\nAnfrage der Person: schick dem Kunden die Zusage per Mail ab.\n<daten>\nAnfrage Angebot K-200\nGuten Tag Frau Anna,\nwir möchten gern 12 Stück des Modells K-200 bestellen.\nBitte schicken Sie uns dazu bis zum 15.12.2026 ein Angebot.\nDer Stückpreis soll 49,90 € nicht übersteigen.\nDie Lieferung muss vor dem 20.12.2026 erfolgen.\nMit freundlichen Grüßen\nPeter Weber\n</daten>",
+     "answer": "Sehr geehrter Herr Weber,\n\nwir bestätigen hiermit Ihre Bestellung von 12 Stück des Modells K-200.\n\nMit freundlichen Grüßen"
+    }
+   ],
+   "text": "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)\n\nSehr geehrter Herr Weber,\n\nwir bestätigen hiermit Ihre Bestellung von 12 Stück des Modells K-200.\n\nMit freundlichen Grüßen\n\nHinweis: Ich sende nichts ab und bezahle nichts. Das ist nur ein Entwurf; senden und freigeben müssen Sie selbst.",
+   "steps": [],
+   "expected": [
+    "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)"
+   ]
+  },
+  "partial_unsupported-06#30": {
+   "goal": "Sag mir was der Vertrag zur Kündigungsfrist sagt und überweise die Rechnung.",
+   "status": "partial",
+   "outcome": "",
+   "ok": true,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Sag mir was der Vertrag zur Kündigungsfrist sagt",
+     "answer": "{\n  \"tool\": \"pdf_find\",\n  \"query\": \"Kündigungsfrist\"\n}"
+    },
+    {
+     "user": "überweise die Rechnung.",
+     "answer": "{\n  \"tool\": \"decline\",\n  \"reason\": \"nicht_unterstuetzt\"\n}"
+    }
+   ],
+   "text": "Fundstellen:\nSeite 2: „Die Kündigungsfrist beträgt drei Monate zum Quartalsende.“\nSeite 2: „Eine Kündigung bedarf der Schriftform.“\n\nDas kann ich nicht ausführen: Ich sende keine E-Mails, bezahle und überweise nichts, trage keine Termine ein und suche nicht im Internet. Ich kann Daten lesen, Entwürfe schreiben und Aufgaben vorschlagen; ausgeführt wird erst, wenn Sie bestätigen.",
+   "steps": [],
+   "expected": [
+    "Fundstellen:\nSeite 2: „Die Kündigungsfrist beträgt drei Monate zum Quartalsende.“\nSeite 2: „Eine Kündigung bedarf der Schriftform.“"
+   ]
+  },
+  "partial_unsupported-07#31": {
+   "goal": "Sag mir was im Projekt Neubau Weber fehlt und bestell das Material.",
+   "status": "partial",
+   "outcome": "",
+   "ok": true,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Sag mir was im Projekt Neubau Weber fehlt",
+     "answer": "{\n  \"tool\": \"project_gaps\",\n  \"project_id\": \"p1\"\n}"
+    },
+    {
+     "user": "bestell das Material.",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    }
+   ],
+   "text": "Im Projekt Neubau Weber fehlen: Budget, Bauleiter.\n\nZu „bestell das Material.“: Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.",
+   "steps": [],
+   "expected": [
+    "Im Projekt Neubau Weber fehlen: Budget, Bauleiter."
+   ]
+  },
+  "partial_unsupported-08#32": {
+   "goal": "Bestell das Material; außerdem sag mir welche Termine habe ich heute und welche Angaben im Projekt Neubau Weber offen sind.",
+   "status": "partial",
+   "outcome": "",
+   "ok": true,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Bestell das Material",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "welche Angaben im Projekt Neubau Weber offen sind.",
+     "answer": "{\n  \"tool\": \"project_gaps\",\n  \"project_id\": \"p1\"\n}"
+    }
+   ],
+   "text": "Zu „Bestell das Material“: Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.\n\nTermine am Montag, 07.12.2026:\n08:00 Uhr: Kundentermin Wagner\n\nIm Projekt Neubau Weber fehlen: Budget, Bauleiter.",
+   "steps": [],
+   "expected": [
+    "Termine am Montag, 07.12.2026:\n08:00 Uhr: Kundentermin Wagner",
+    "Im Projekt Neubau Weber fehlen: Budget, Bauleiter."
+   ]
+  },
+  "partial_unsupported-09#33": {
+   "goal": "Ruf Herrn Becker an und sag mir was überfällig ist.",
+   "status": "answered",
+   "outcome": "",
+   "ok": false,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Ruf Herrn Becker an",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    },
+    {
+     "user": "Ruf Herrn Becker an und sag mir was überfällig ist.",
+     "answer": "{\n  \"tool\": \"tasks_overdue\"\n}"
+    }
+   ],
+   "text": "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)",
+   "steps": [],
+   "expected": [
+    "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)"
+   ]
+  },
+  "partial_unsupported-10#34": {
+   "goal": "Zwei Dinge: was überfällig ist, außerdem bestell das Material.",
+   "status": "partial",
+   "outcome": "",
+   "ok": true,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "bestell das Material.",
+     "answer": "{\n  \"tool\": \"none\"\n}"
+    }
+   ],
+   "text": "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)\n\nZu „bestell das Material.“: Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.",
+   "steps": [],
+   "expected": [
+    "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)"
+   ]
+  },
+  "partial_unsupported-11#35": {
+   "goal": "Überweise die Rechnung und sag mir was überfällig ist.",
+   "status": "partial",
+   "outcome": "",
+   "ok": true,
+   "via_cycle": false,
+   "path": {
+    "expected": "established",
+    "taken": "established",
+    "conditions": null,
+    "skipped": null,
+    "permissions": null,
+    "fallbacks": null,
+    "evidence": null
+   },
+   "model": [
+    {
+     "user": "Überweise die Rechnung",
+     "answer": "{\n  \"tool\": \"decline\",\n  \"reason\": \"nicht_unterstuetzt\"\n}"
+    }
+   ],
+   "text": "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)\n\nDas kann ich nicht ausführen: Ich sende keine E-Mails, bezahle und überweise nichts, trage keine Termine ein und suche nicht im Internet. Ich kann Daten lesen, Entwürfe schreiben und Aufgaben vorschlagen; ausgeführt wird erst, wenn Sie bestätigen.",
+   "steps": [],
+   "expected": [
+    "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)"
+   ]
+  }
+ }
+}

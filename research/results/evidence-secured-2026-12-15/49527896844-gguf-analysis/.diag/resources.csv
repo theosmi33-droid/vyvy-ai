@@ -1,0 +1,28 @@
+time_utc,elapsed_s,mem_available_mb,swap_used_mb,disk_free_gb_root,disk_free_gb_mnt,load1,cpu_busy_pct,top_processes,progress
+11:19:03,0,15123.1,0.0,93.0,93.0,0.1162109375,,Runner.Worker:129MB;provjobd4159249:110MB;Runner.Listener:94MB,
+11:19:18,15,14998.2,0.0,92.1,92.1,0.46630859375,17.0,Runner.Worker:133MB;provjobd4159249:112MB;Runner.Listener:95MB,
+11:19:33,30,14965.4,0.0,91.0,91.0,0.5849609375,18.7,Runner.Worker:135MB;provjobd4159249:113MB;python:103MB,
+11:19:48,45,14875.5,0.0,90.9,90.9,0.74560546875,21.9,python:136MB;Runner.Worker:134MB;provjobd4159249:113MB,
+11:20:03,60,14960.8,0.0,76.0,76.0,0.802734375,18.2,Runner.Worker:136MB;provjobd4159249:113MB;Runner.Listener:96MB,11:20:02 rebuild:fetch
+11:20:18,75,14922.9,0.0,72.5,72.5,0.9208984375,12.0,Runner.Worker:134MB;provjobd4159249:113MB;Runner.Listener:97MB,11:20:02 rebuild:fetch
+11:20:33,90,14911.3,0.0,70.0,70.0,1.0859375,8.0,Runner.Worker:134MB;provjobd4159249:113MB;Runner.Listener:97MB,11:20:02 rebuild:fetch
+11:20:48,105,14909.6,0.0,67.9,67.9,1.14697265625,7.0,Runner.Worker:134MB;provjobd4159249:113MB;Runner.Listener:97MB,11:20:02 rebuild:fetch
+11:21:03,120,14908.1,0.0,66.1,66.1,1.1015625,6.4,Runner.Worker:134MB;provjobd4159249:113MB;Runner.Listener:97MB,11:20:02 rebuild:fetch
+11:21:18,135,14825.1,0.0,65.7,65.7,1.15234375,20.6,python:304MB;Runner.Worker:134MB;provjobd4159249:113MB,11:21:17 rebuild:convert
+11:21:33,150,7361.1,79.8,64.9,64.9,1.50048828125,12.7,python:11088MB;provjobd4159249:127MB;dockerd:79MB,11:21:17 rebuild:convert
+11:21:48,165,8495.1,2789.6,64.9,64.9,1.75341796875,10.6,python:10849MB;provjobd4159249:115MB;dockerd:79MB,11:21:17 rebuild:convert
+11:22:03,180,7416.7,3873.7,64.9,64.9,1.8017578125,10.4,python:12094MB;provjobd4159249:110MB;dockerd:79MB,11:21:17 rebuild:convert
+11:22:18,195,3317.6,3875.0,64.9,64.9,1.62353515625,11.2,python:14565MB;provjobd4159249:92MB;dockerd:74MB,11:21:17 rebuild:convert
+11:22:33,210,583.2,5878.1,64.9,64.9,1.484375,16.9,python:15010MB;provjobd4159249:89MB;Runner.Listener:34MB,11:21:17 rebuild:convert
+11:22:48,225,4126.2,6346.4,60.2,60.2,1.53076171875,9.3,python:11383MB;provjobd4159249:90MB;Runner.Listener:41MB,11:21:17 rebuild:convert
+11:23:03,240,14412.5,1164.6,58.9,58.9,1.86328125,9.4,python:882MB;provjobd4159249:90MB;Runner.Worker:48MB,11:21:17 rebuild:convert
+11:23:18,255,14404.8,1148.5,56.9,56.9,2.18359375,7.2,python:857MB;provjobd4159249:91MB;Runner.Worker:54MB,11:21:17 rebuild:convert
+11:23:33,270,13984.9,1116.3,55.7,55.7,1.98828125,12.7,python:1071MB;provjobd4159249:90MB;Runner.Worker:59MB,11:21:17 rebuild:convert
+11:23:48,285,14128.7,1100.3,53.4,53.4,1.9912109375,2.7,python:1071MB;provjobd4159249:96MB;Runner.Worker:59MB,11:21:17 rebuild:convert
+11:24:03,300,14154.9,1092.5,51.1,51.1,1.8515625,3.3,python:1071MB;provjobd4159249:97MB;Runner.Worker:63MB,11:21:17 rebuild:convert
+11:24:18,315,14147.9,1092.4,48.8,48.8,1.81103515625,3.1,python:1071MB;provjobd4159249:97MB;Runner.Worker:63MB,11:21:17 rebuild:convert
+11:24:33,330,14816.3,169.0,66.7,66.7,1.7109375,4.9,provjobd4159249:97MB;Runner.Worker:63MB;Runner.Listener:47MB,11:21:17 rebuild:convert
+11:24:48,345,9339.9,168.3,66.6,66.6,1.552734375,32.5,llama-quantize:8300MB;provjobd4159249:99MB;Runner.Worker:63MB,11:24:43 rebuild:quantize
+11:25:03,360,9441.2,168.1,65.3,65.3,2.25634765625,46.2,llama-quantize:5770MB;provjobd4159249:97MB;Runner.Worker:63MB,11:24:43 rebuild:quantize
+11:25:18,375,14907.6,148.4,73.5,73.5,2.19287109375,14.0,python:203MB;provjobd4159249:110MB;Runner.Worker:90MB,11:24:43 rebuild:quantize
+11:25:33,390,14618.7,148.3,73.5,73.5,1.92822265625,25.9,python:456MB;provjobd4159249:105MB;Runner.Worker:90MB,11:24:43 rebuild:quantize

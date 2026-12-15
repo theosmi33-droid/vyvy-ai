@@ -1,0 +1,54 @@
+0.01.005.107 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.005.180 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.016.543 W load: '</s>' is a normal token here, removing it from EOG list
+0.01.846.141 I cmn          init: llama threadpool init, n_threads = 4
+0.01.917.660 I 
+0.01.917.768 I system_info: n_threads = 4 (n_threads_batch = 4) / 4 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.01.972.424 I kl_divergence: computing over 3 chunks, n_ctx=512, batch_size=2048, n_seq=4
+0.31.117.828 I kl_divergence: 29.15 seconds per pass - ETA 0.35 minutes
+
+chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+   1      17.0680 ±    3.8138       0.08899 ±    0.03709       0.07251 ±    0.00723     8.633 ±  1.200 %    89.412 ±  1.931 %
+   2      14.4896 ±    2.1702       0.08063 ±    0.02486       0.06796 ±    0.00630     7.881 ±  0.733 %    90.196 ±  1.318 %
+   3      14.3336 ±    1.8095       0.05984 ±    0.01979       0.07033 ±    0.00531     7.977 ±  0.665 %    89.673 ±  1.101 %
+
+====== Perplexity statistics ======
+Mean PPL(Q)                   :  14.333586 ±   1.809453
+Mean PPL(base)                :  13.501007 ±   1.679117
+Cor(ln(PPL(Q)), ln(PPL(base))):  98.76%
+Mean ln(PPL(Q)/PPL(base))     :   0.059841 ±   0.019791
+Mean PPL(Q)/PPL(base)         :   1.061668 ±   0.021012
+Mean PPL(Q)-PPL(base)         :   0.832579 ±   0.303497
+
+====== KL divergence statistics ======
+Mean    KLD:   0.070329 ±   0.005314
+Maximum KLD:   1.803787
+99.9%   KLD:   1.526037
+99.0%   KLD:   0.738167
+95.0%   KLD:   0.253654
+90.0%   KLD:   0.179534
+Median  KLD:   0.026215
+10.0%   KLD:   0.000405
+ 5.0%   KLD:   0.000105
+ 1.0%   KLD:   0.000008
+ 0.1%   KLD:   0.000000
+Minimum KLD:   0.000000
+
+====== Token probability statistics ======
+Mean    Δp: -1.041 ± 0.286 %
+Maximum Δp: 33.064%
+99.9%   Δp: 32.497%
+99.0%   Δp: 20.223%
+95.0%   Δp:  7.580%
+90.0%   Δp:  3.569%
+75.0%   Δp:  0.257%
+Median  Δp: -0.009%
+25.0%   Δp: -0.891%
+10.0%   Δp: -7.029%
+ 5.0%   Δp: -12.642%
+ 1.0%   Δp: -32.019%
+ 0.1%   Δp: -63.764%
+Minimum Δp: -65.483%
+RMS Δp    :  7.977 ± 0.665 %
+Same top p: 89.673 ± 1.101 %
+

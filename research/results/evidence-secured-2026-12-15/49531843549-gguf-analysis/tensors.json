@@ -1,0 +1,97 @@
+{
+ "tensor_count": 666,
+ "total_bytes": 4038112424,
+ "by_class": {
+  "per_layer": {
+   "tensors": 3,
+   "bytes": 1266156544,
+   "share": 0.3136,
+   "types": {
+    "BF16": 1,
+    "F32": 1,
+    "Q3_K": 1
+   }
+  },
+  "ffn_down": {
+   "tensors": 42,
+   "bytes": 619315200,
+   "share": 0.1534,
+   "types": {
+    "Q4_0": 42
+   }
+  },
+  "ffn_gate": {
+   "tensors": 42,
+   "bytes": 619315200,
+   "share": 0.1534,
+   "types": {
+    "Q4_0": 42
+   }
+  },
+  "ffn_up": {
+   "tensors": 42,
+   "bytes": 619315200,
+   "share": 0.1534,
+   "types": {
+    "Q4_0": 42
+   }
+  },
+  "token_embd": {
+   "tensors": 1,
+   "bytes": 550502400,
+   "share": 0.1363,
+   "types": {
+    "Q6_K": 1
+   }
+  },
+  "attn_output": {
+   "tensors": 42,
+   "bytes": 144506880,
+   "share": 0.0358,
+   "types": {
+    "Q4_0": 42
+   }
+  },
+  "attn_q": {
+   "tensors": 42,
+   "bytes": 144506880,
+   "share": 0.0358,
+   "types": {
+    "Q4_0": 42
+   }
+  },
+  "other": {
+   "tensors": 127,
+   "bytes": 30966952,
+   "share": 0.0077,
+   "types": {
+    "F32": 43,
+    "Q4_0": 84
+   }
+  },
+  "attn_k": {
+   "tensors": 24,
+   "bytes": 20643840,
+   "share": 0.0051,
+   "types": {
+    "Q4_0": 24
+   }
+  },
+  "attn_v": {
+   "tensors": 24,
+   "bytes": 20643840,
+   "share": 0.0051,
+   "types": {
+    "Q4_0": 24
+   }
+  },
+  "norm": {
+   "tensors": 277,
+   "bytes": 2239488,
+   "share": 0.0006,
+   "types": {
+    "F32": 277
+   }
+  }
+ }
+}

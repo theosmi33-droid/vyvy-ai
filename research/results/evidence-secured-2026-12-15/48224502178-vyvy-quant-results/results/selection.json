@@ -1,0 +1,30 @@
+{
+ "budget_mb": 8000.0,
+ "best": null,
+ "table": [
+  {
+   "name": "q40-plain",
+   "verdict": "rejected",
+   "mean_kld": 0.039969,
+   "size_mb": 5155,
+   "eligible": false,
+   "reason": "Tor: rejected"
+  },
+  {
+   "name": "control-official",
+   "verdict": "rejected",
+   "mean_kld": 0.040363,
+   "size_mb": 5155,
+   "eligible": false,
+   "reason": "Tor: rejected"
+  },
+  {
+   "name": "q40-ple-q3",
+   "verdict": "rejected",
+   "mean_kld": 0.046765,
+   "size_mb": 4054,
+   "eligible": false,
+   "reason": "Tor: rejected"
+  }
+ ]
+}

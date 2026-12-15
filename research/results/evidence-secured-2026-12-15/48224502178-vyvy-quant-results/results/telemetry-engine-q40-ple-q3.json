@@ -1,0 +1,214 @@
+{
+ "load_seconds": [
+  3.0
+ ],
+ "server_counters": {
+  "prompt_tokens_total": 9794.0,
+  "prompt_seconds_total": 306.29,
+  "tokens_predicted_total": 6089.0,
+  "tokens_predicted_seconds_total": 832.593,
+  "n_decode_total": 6461.0,
+  "n_tokens_max": 1021.0,
+  "requests_deferred_last": 0.0,
+  "generation_tps_server": 7.31,
+  "prefill_tps_server": 31.98
+ },
+ "peak_rss_gb": [
+  6.84
+ ],
+ "command_exit": 0,
+ "cpu_busy_fraction": 0.991,
+ "resources": {
+  "available": true,
+  "samples": 554,
+  "interval_s": 2.0,
+  "peak_rss_mb": 7003,
+  "peak_pss_mb": 6996,
+  "peak_private_mb": 6995,
+  "peak_shared_mb": 8,
+  "peak_swap_mb": 0,
+  "rss_growth_mb": 411,
+  "minor_faults": 1057546,
+  "major_faults": 10,
+  "disk_read_mb": 0,
+  "cpu_seconds": 4453.3,
+  "system_swap_in_pages": 6288,
+  "system_swap_out_pages": 0,
+  "system_major_faults": 3965,
+  "mem_available_min_mb": 12965,
+  "timeline_rss_mb": [
+   [
+    0,
+    6590
+   ],
+   [
+    25,
+    6627
+   ],
+   [
+    52,
+    6687
+   ],
+   [
+    79,
+    6701
+   ],
+   [
+    106,
+    6736
+   ],
+   [
+    133,
+    6786
+   ],
+   [
+    160,
+    6801
+   ],
+   [
+    187,
+    6811
+   ],
+   [
+    214,
+    6906
+   ],
+   [
+    241,
+    6963
+   ],
+   [
+    268,
+    6959
+   ],
+   [
+    295,
+    6980
+   ],
+   [
+    322,
+    7003
+   ],
+   [
+    349,
+    6893
+   ],
+   [
+    376,
+    6939
+   ],
+   [
+    403,
+    6914
+   ],
+   [
+    430,
+    6972
+   ],
+   [
+    457,
+    6914
+   ],
+   [
+    484,
+    6914
+   ],
+   [
+    511,
+    6972
+   ],
+   [
+    538,
+    6971
+   ],
+   [
+    565,
+    6950
+   ],
+   [
+    592,
+    6918
+   ],
+   [
+    619,
+    6935
+   ],
+   [
+    646,
+    6955
+   ],
+   [
+    673,
+    6897
+   ],
+   [
+    700,
+    6897
+   ],
+   [
+    727,
+    6955
+   ],
+   [
+    754,
+    6955
+   ],
+   [
+    781,
+    6955
+   ],
+   [
+    808,
+    6897
+   ],
+   [
+    835,
+    6876
+   ],
+   [
+    862,
+    6956
+   ],
+   [
+    889,
+    6955
+   ],
+   [
+    916,
+    6956
+   ],
+   [
+    943,
+    6939
+   ],
+   [
+    970,
+    6918
+   ],
+   [
+    997,
+    6976
+   ],
+   [
+    1024,
+    6976
+   ],
+   [
+    1051,
+    6976
+   ],
+   [
+    1078,
+    6976
+   ],
+   [
+    1105,
+    6988
+   ],
+   [
+    1132,
+    7001
+   ]
+  ]
+ }
+}

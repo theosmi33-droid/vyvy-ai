@@ -1,0 +1,10 @@
+0.00.000.936 I srv  llama_server: initializing ...
+0.00.001.852 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.003.210 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.004.747 I srv    load_model: loading model 'model/MiniCPM5-2B-Q8_0.gguf'
+0.00.443.741 I cmn          init: llama threadpool init, n_threads = 4
+0.00.553.381 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 4096, kv_unified = 'true'
+0.00.555.761 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.00.555.785 I srv  server_run_i: model loaded
+0.00.555.934 I srv  server_on_li: listening on http://127.0.0.1:8082
+0.03.011.151 I srv    operator(): operator(): cleaning up before exit...

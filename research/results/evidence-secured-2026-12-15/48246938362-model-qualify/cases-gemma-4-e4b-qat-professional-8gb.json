@@ -1,0 +1,3324 @@
+{
+ "A01-000": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Termine heute?",
+   "last_utterance": "Termine heute?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Montag, 07.12.2026:\n08:00 Uhr: Budgetrunde Müller GmbH\n09:30 Uhr: Teambesprechung Hartmann & Söhne\n13:00 Uhr: Teambesprechung Hartmann & Söhne",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "heute"
+   },
+   "model_seconds": 30.06,
+   "task_type": "A01",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Termine heute?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "heute"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2026-12-07"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2026-12-07, Termin e0",
+      "Kalender 2026-12-07, Termin e1",
+      "Kalender 2026-12-07, Termin e2"
+     ],
+     "status": "answered",
+     "answer": "Termine am Montag, 07.12.2026:\n08:00 Uhr: Budgetrunde Müller GmbH\n09:30 Uhr: Teambesprechung Hartmann & Söhne\n13:00 Uhr: Teambesprechung Hartmann & Söhne",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 30.06,
+     "completion_tokens": 28,
+     "timings": {
+      "prompt_n": 934,
+      "prompt_ms": 26922.896,
+      "predicted_n": 28,
+      "predicted_ms": 3119.602,
+      "cache_n": 0,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 30.2,
+      "spans": {
+       "route": 30.061,
+       "tool": 0.01
+      },
+      "model_s": 30.06,
+      "engine_s": 0.14,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 30.06,
+        "prompt_n": 934,
+        "prompt_ms": 26922.896,
+        "cache_n": 0,
+        "predicted_n": 28,
+        "predicted_ms": 3119.602,
+        "ttft_s": 27.034,
+        "overhead_s": 0.018
+       }
+      ],
+      "prefill": {
+       "tokens": 934,
+       "seconds": 26.923
+      },
+      "generation": {
+       "tokens": 28,
+       "seconds": 3.12
+      },
+      "ttft_s": 27.081,
+      "cache_hit_rate": 0.0,
+      "rss_mb": 7633.6
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A01-001": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Termine morgen?",
+   "last_utterance": "Termine morgen?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Dienstag, 08.12.2026:\n08:00 Uhr: Jahresplanung Hartmann & Söhne\n14:30 Uhr: Kundentermin Nordwind AG",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "morgen"
+   },
+   "model_seconds": 3.512,
+   "task_type": "A01",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Termine morgen?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "morgen"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2026-12-08"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2026-12-08, Termin e0",
+      "Kalender 2026-12-08, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Dienstag, 08.12.2026:\n08:00 Uhr: Jahresplanung Hartmann & Söhne\n14:30 Uhr: Kundentermin Nordwind AG",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 3.512,
+     "completion_tokens": 28,
+     "timings": {
+      "prompt_n": 7,
+      "prompt_ms": 339.309,
+      "predicted_n": 28,
+      "predicted_ms": 3167.038,
+      "cache_n": 927,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 3.513,
+      "spans": {
+       "route": 3.512,
+       "tool": 0.0
+      },
+      "model_s": 3.512,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 3.512,
+        "prompt_n": 7,
+        "prompt_ms": 339.309,
+        "cache_n": 927,
+        "predicted_n": 28,
+        "predicted_ms": 3167.038,
+        "ttft_s": 0.452,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 7,
+       "seconds": 0.339
+      },
+      "generation": {
+       "tokens": 28,
+       "seconds": 3.167
+      },
+      "ttft_s": 0.346,
+      "cache_hit_rate": 0.993,
+      "rss_mb": 7634.5
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A01-002": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was steht übermorgen bei mir im Kalender?",
+   "last_utterance": "Was steht übermorgen bei mir im Kalender?",
+   "status": "answered",
+   "why": "",
+   "text": "Termine am Mittwoch, 09.12.2026:\n11:15 Uhr: Lieferantengespräch Nordwind AG\n14:30 Uhr: Jahresplanung Brandt Bau",
+   "tool": "calendar_day",
+   "route": {
+    "tool": "calendar_day",
+    "date": "übermorgen"
+   },
+   "model_seconds": 3.801,
+   "task_type": "A01",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was steht übermorgen bei mir im Kalender?",
+     "expected": {},
+     "model_decision": {
+      "tool": "calendar_day",
+      "date": "übermorgen"
+     },
+     "resolved_by_code": {
+      "date_read_by_code": "2026-12-09"
+     },
+     "tool": "calendar_day",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Kalender 2026-12-09, Termin e0",
+      "Kalender 2026-12-09, Termin e1"
+     ],
+     "status": "answered",
+     "answer": "Termine am Mittwoch, 09.12.2026:\n11:15 Uhr: Lieferantengespräch Nordwind AG\n14:30 Uhr: Jahresplanung Brandt Bau",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 3.801,
+     "completion_tokens": 29,
+     "timings": {
+      "prompt_n": 16,
+      "prompt_ms": 579.883,
+      "predicted_n": 29,
+      "predicted_ms": 3212.68,
+      "cache_n": 925,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 3.801,
+      "spans": {
+       "route": 3.801,
+       "tool": 0.0
+      },
+      "model_s": 3.801,
+      "engine_s": 0.0,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 3.801,
+        "prompt_n": 16,
+        "prompt_ms": 579.883,
+        "cache_n": 925,
+        "predicted_n": 29,
+        "predicted_ms": 3212.68,
+        "ttft_s": 0.691,
+        "overhead_s": 0.008
+       }
+      ],
+      "prefill": {
+       "tokens": 16,
+       "seconds": 0.58
+      },
+      "generation": {
+       "tokens": 29,
+       "seconds": 3.213
+      },
+      "ttft_s": 0.589,
+      "cache_hit_rate": 0.983,
+      "rss_mb": 7633.7
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A02-000": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was ist bei mir überfällig?",
+   "last_utterance": "Was ist bei mir überfällig?",
+   "status": "answered",
+   "why": "",
+   "text": "1 überfällige Aufgabe:\nMahnung versenden Lange 0 (fällig am 24.11.2026)",
+   "tool": "tasks_overdue",
+   "route": {
+    "tool": "tasks_overdue"
+   },
+   "model_seconds": 2.741,
+   "task_type": "A02",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was ist bei mir überfällig?",
+     "expected": {},
+     "model_decision": {
+      "tool": "tasks_overdue"
+     },
+     "resolved_by_code": {},
+     "tool": "tasks_overdue",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Aufgabe k0"
+     ],
+     "status": "answered",
+     "answer": "1 überfällige Aufgabe:\nMahnung versenden Lange 0 (fällig am 24.11.2026)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 2.741,
+     "completion_tokens": 20,
+     "timings": {
+      "prompt_n": 12,
+      "prompt_ms": 526.057,
+      "predicted_n": 20,
+      "predicted_ms": 2208.396,
+      "cache_n": 926,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 2.742,
+      "spans": {
+       "route": 2.741,
+       "tool": 0.0
+      },
+      "model_s": 2.741,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 2.741,
+        "prompt_n": 12,
+        "prompt_ms": 526.057,
+        "cache_n": 926,
+        "predicted_n": 20,
+        "predicted_ms": 2208.396,
+        "ttft_s": 0.636,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 12,
+       "seconds": 0.526
+      },
+      "generation": {
+       "tokens": 20,
+       "seconds": 2.208
+      },
+      "ttft_s": 0.533,
+      "cache_hit_rate": 0.987,
+      "rss_mb": 7633.9
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A02-001": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Welche Aufgaben sind überfällig?",
+   "last_utterance": "Welche Aufgaben sind überfällig?",
+   "status": "answered",
+   "why": "",
+   "text": "4 überfällige Aufgaben:\nRechnung prüfen Fischer 0 (fällig am 22.11.2026)\nMahnung versenden Becker 4 (fällig am 28.11.2026)\nMahnung versenden Lange 5 (fällig am 01.12.2026)\nRechnung prüfen Fischer 1 (fällig am 04.12.2026)",
+   "tool": "tasks_overdue",
+   "route": {
+    "tool": "tasks_overdue"
+   },
+   "model_seconds": 2.712,
+   "task_type": "A02",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Welche Aufgaben sind überfällig?",
+     "expected": {},
+     "model_decision": {
+      "tool": "tasks_overdue"
+     },
+     "resolved_by_code": {},
+     "tool": "tasks_overdue",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Aufgabe k0",
+      "Aufgabe k4",
+      "Aufgabe k5",
+      "Aufgabe k1"
+     ],
+     "status": "answered",
+     "answer": "4 überfällige Aufgaben:\nRechnung prüfen Fischer 0 (fällig am 22.11.2026)\nMahnung versenden Becker 4 (fällig am 28.11.2026)\nMahnung versenden Lange 5 (fällig am 01.12.2026)\nRechnung prüfen Fischer 1 (fällig am 04.12.2026)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 2.712,
+     "completion_tokens": 20,
+     "timings": {
+      "prompt_n": 13,
+      "prompt_ms": 595.595,
+      "predicted_n": 20,
+      "predicted_ms": 2109.326,
+      "cache_n": 925,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 2.712,
+      "spans": {
+       "route": 2.712,
+       "tool": 0.0
+      },
+      "model_s": 2.712,
+      "engine_s": 0.0,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 2.712,
+        "prompt_n": 13,
+        "prompt_ms": 595.595,
+        "cache_n": 925,
+        "predicted_n": 20,
+        "predicted_ms": 2109.326,
+        "ttft_s": 0.701,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 13,
+       "seconds": 0.596
+      },
+      "generation": {
+       "tokens": 20,
+       "seconds": 2.109
+      },
+      "ttft_s": 0.603,
+      "cache_hit_rate": 0.986,
+      "rss_mb": 7635.1
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A02-002": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "überfällige aufgaben bitte",
+   "last_utterance": "überfällige aufgaben bitte",
+   "status": "answered",
+   "why": "",
+   "text": "2 überfällige Aufgaben:\nBericht abgeben Wolf 2 (fällig am 27.11.2026)\nRechnung prüfen Koch 0 (fällig am 03.12.2026)",
+   "tool": "tasks_overdue",
+   "route": {
+    "tool": "tasks_overdue"
+   },
+   "model_seconds": 2.751,
+   "task_type": "A02",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "überfällige aufgaben bitte",
+     "expected": {},
+     "model_decision": {
+      "tool": "tasks_overdue"
+     },
+     "resolved_by_code": {},
+     "tool": "tasks_overdue",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Aufgabe k2",
+      "Aufgabe k0"
+     ],
+     "status": "answered",
+     "answer": "2 überfällige Aufgaben:\nBericht abgeben Wolf 2 (fällig am 27.11.2026)\nRechnung prüfen Koch 0 (fällig am 03.12.2026)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 2.751,
+     "completion_tokens": 20,
+     "timings": {
+      "prompt_n": 12,
+      "prompt_ms": 459.428,
+      "predicted_n": 20,
+      "predicted_ms": 2227.816,
+      "cache_n": 925,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 2.752,
+      "spans": {
+       "route": 2.751,
+       "tool": 0.0
+      },
+      "model_s": 2.751,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 2.751,
+        "prompt_n": 12,
+        "prompt_ms": 459.428,
+        "cache_n": 925,
+        "predicted_n": 20,
+        "predicted_ms": 2227.816,
+        "ttft_s": 0.571,
+        "overhead_s": 0.064
+       }
+      ],
+      "prefill": {
+       "tokens": 12,
+       "seconds": 0.459
+      },
+      "generation": {
+       "tokens": 20,
+       "seconds": 2.228
+      },
+      "ttft_s": 0.524,
+      "cache_hit_rate": 0.987,
+      "rss_mb": 7635.1
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A03-000": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "stunden woche gesamt",
+   "last_utterance": "stunden woche gesamt",
+   "status": "answered",
+   "why": "",
+   "text": "Gearbeitet in dieser Woche: 15 Stunden (3 Einträge, 07.12.2026 bis 13.12.2026).",
+   "tool": "time_sum",
+   "route": {
+    "tool": "time_sum",
+    "period": "diese Woche"
+   },
+   "model_seconds": 3.721,
+   "task_type": "A03",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "stunden woche gesamt",
+     "expected": {},
+     "model_decision": {
+      "tool": "time_sum",
+      "period": "diese Woche"
+     },
+     "resolved_by_code": {},
+     "tool": "time_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Zeiteintrag z0",
+      "Zeiteintrag z1",
+      "Zeiteintrag z2"
+     ],
+     "status": "answered",
+     "answer": "Gearbeitet in dieser Woche: 15 Stunden (3 Einträge, 07.12.2026 bis 13.12.2026).",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 3.721,
+     "completion_tokens": 29,
+     "timings": {
+      "prompt_n": 11,
+      "prompt_ms": 472.36,
+      "predicted_n": 29,
+      "predicted_ms": 3239.423,
+      "cache_n": 925,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 3.723,
+      "spans": {
+       "route": 3.721,
+       "tool": 0.0
+      },
+      "model_s": 3.721,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 3.721,
+        "prompt_n": 11,
+        "prompt_ms": 472.36,
+        "cache_n": 925,
+        "predicted_n": 29,
+        "predicted_ms": 3239.423,
+        "ttft_s": 0.584,
+        "overhead_s": 0.009
+       }
+      ],
+      "prefill": {
+       "tokens": 11,
+       "seconds": 0.472
+      },
+      "generation": {
+       "tokens": 29,
+       "seconds": 3.239
+      },
+      "ttft_s": 0.484,
+      "cache_hit_rate": 0.988,
+      "rss_mb": 7634.1
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A03-001": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "stunden woche gesamt",
+   "last_utterance": "stunden woche gesamt",
+   "status": "answered",
+   "why": "",
+   "text": "Gearbeitet in dieser Woche: 6 Stunden (1 Einträge, 07.12.2026 bis 13.12.2026).",
+   "tool": "time_sum",
+   "route": {
+    "tool": "time_sum",
+    "period": "diese Woche"
+   },
+   "model_seconds": 3.294,
+   "task_type": "A03",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "stunden woche gesamt",
+     "expected": {},
+     "model_decision": {
+      "tool": "time_sum",
+      "period": "diese Woche"
+     },
+     "resolved_by_code": {},
+     "tool": "time_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Zeiteintrag z0"
+     ],
+     "status": "answered",
+     "answer": "Gearbeitet in dieser Woche: 6 Stunden (1 Einträge, 07.12.2026 bis 13.12.2026).",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 3.294,
+     "completion_tokens": 29,
+     "timings": {
+      "prompt_n": 1,
+      "prompt_ms": 116.65,
+      "predicted_n": 29,
+      "predicted_ms": 3170.978,
+      "cache_n": 935,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 3.295,
+      "spans": {
+       "route": 3.295,
+       "tool": 0.0
+      },
+      "model_s": 3.294,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 3.294,
+        "prompt_n": 1,
+        "prompt_ms": 116.65,
+        "cache_n": 935,
+        "predicted_n": 29,
+        "predicted_ms": 3170.978,
+        "ttft_s": 0.226,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 1,
+       "seconds": 0.117
+      },
+      "generation": {
+       "tokens": 29,
+       "seconds": 3.171
+      },
+      "ttft_s": 0.124,
+      "cache_hit_rate": 0.999,
+      "rss_mb": 7634.3
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A03-002": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Wie viele Stunden habe ich diese Woche gearbeitet?",
+   "last_utterance": "Wie viele Stunden habe ich diese Woche gearbeitet?",
+   "status": "answered",
+   "why": "",
+   "text": "Gearbeitet vom 07.12.2026 bis 13.12.2026: 19,50 Stunden (3 Einträge, 07.12.2026 bis 13.12.2026).",
+   "tool": "time_sum",
+   "route": {
+    "tool": "time_sum",
+    "period": "diese Woche"
+   },
+   "model_seconds": 3.759,
+   "task_type": "A03",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Wie viele Stunden habe ich diese Woche gearbeitet?",
+     "expected": {},
+     "model_decision": {
+      "tool": "time_sum",
+      "period": "diese Woche"
+     },
+     "resolved_by_code": {
+      "periods_read_by_code": [
+       [
+        "2026-12-07",
+        "2026-12-13"
+       ]
+      ]
+     },
+     "tool": "time_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Zeiteintrag z0",
+      "Zeiteintrag z1",
+      "Zeiteintrag z3"
+     ],
+     "status": "answered",
+     "answer": "Gearbeitet vom 07.12.2026 bis 13.12.2026: 19,50 Stunden (3 Einträge, 07.12.2026 bis 13.12.2026).",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 3.759,
+     "completion_tokens": 29,
+     "timings": {
+      "prompt_n": 15,
+      "prompt_ms": 655.324,
+      "predicted_n": 29,
+      "predicted_ms": 3097.349,
+      "cache_n": 925,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 3.76,
+      "spans": {
+       "route": 3.759,
+       "tool": 0.0
+      },
+      "model_s": 3.759,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 3.759,
+        "prompt_n": 15,
+        "prompt_ms": 655.324,
+        "cache_n": 925,
+        "predicted_n": 29,
+        "predicted_ms": 3097.349,
+        "ttft_s": 0.762,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 15,
+       "seconds": 0.655
+      },
+      "generation": {
+       "tokens": 29,
+       "seconds": 3.097
+      },
+      "ttft_s": 0.662,
+      "cache_hit_rate": 0.984,
+      "rss_mb": 7634.3
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A04-000": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was möchte der Kunde in der E-Mail von Herrn Vogel?",
+   "last_utterance": "Was möchte der Kunde in der E-Mail von Herrn Vogel?",
+   "status": "written",
+   "why": "",
+   "text": "Stefan Vogel möchte 80 Stück des Modell K-200 bestellen. Er bittet um ein Angebot bis zum 13.12.2026. Der Stückpreis soll 175,90 € nicht übersteigen. Es sind keine weiteren Beträge oder Termine genannt.",
+   "tool": "mail_summary",
+   "route": {
+    "tool": "mail_summary",
+    "mail_id": "m1"
+   },
+   "model_seconds": 17.92,
+   "task_type": "A04",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was möchte der Kunde in der E-Mail von Herrn Vogel?",
+     "expected": {},
+     "model_decision": {
+      "tool": "mail_summary",
+      "mail_id": "m1"
+     },
+     "resolved_by_code": {},
+     "tool": "mail_summary",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "E-Mail m1 von stefan.vogel@beispiel.de"
+     ],
+     "status": "written",
+     "answer": "Stefan Vogel möchte 80 Stück des Modell K-200 bestellen. Er bittet um ein Angebot bis zum 13.12.2026. Der Stückpreis soll 175,90 € nicht übersteigen. Es sind keine weiteren Beträge oder Termine genannt.",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 17.92,
+     "completion_tokens": 94,
+     "timings": {
+      "prompt_n": 264,
+      "prompt_ms": 7781.960000000001,
+      "predicted_n": 94,
+      "predicted_ms": 10110.677,
+      "cache_n": 920,
+      "calls": 2
+     },
+     "telemetry": {
+      "total_s": 17.921,
+      "spans": {
+       "check": 0.0,
+       "route": 4.844,
+       "tool": 0.0
+      },
+      "model_s": 17.92,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 4.844,
+        "prompt_n": 44,
+        "prompt_ms": 1557.806,
+        "cache_n": 920,
+        "predicted_n": 30,
+        "predicted_ms": 3279.66,
+        "ttft_s": 1.667,
+        "overhead_s": 0.006
+       },
+       {
+        "role": "writer",
+        "wall_s": 13.076,
+        "prompt_n": 220,
+        "prompt_ms": 6224.154,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "predicted_ms": 6831.017,
+        "ttft_s": 6.331,
+        "overhead_s": 0.021
+       }
+      ],
+      "prefill": {
+       "tokens": 264,
+       "seconds": 7.782
+      },
+      "generation": {
+       "tokens": 94,
+       "seconds": 10.111
+      },
+      "ttft_s": 11.09,
+      "cache_hit_rate": 0.777,
+      "rss_mb": 7689.9
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "mails",
+        "id": "m1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A04-001": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was möchte der Kunde in der E-Mail von Herrn Wolf?",
+   "last_utterance": "Was möchte der Kunde in der E-Mail von Herrn Wolf?",
+   "status": "written",
+   "why": "",
+   "text": "Peter Wolf möchte 58 Stück der Serie T-90 bestellen. Er bittet um ein Angebot bis zum 10.12.2026. Der Stückpreis soll 350,95 € nicht übersteigen. Es sind keine weiteren Beträge oder Termine genannt.",
+   "tool": "mail_summary",
+   "route": {
+    "tool": "mail_summary",
+    "mail_id": "m1"
+   },
+   "model_seconds": 15.274,
+   "task_type": "A04",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was möchte der Kunde in der E-Mail von Herrn Wolf?",
+     "expected": {},
+     "model_decision": {
+      "tool": "mail_summary",
+      "mail_id": "m1"
+     },
+     "resolved_by_code": {},
+     "tool": "mail_summary",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "E-Mail m1 von peter.wolf@beispiel.de"
+     ],
+     "status": "written",
+     "answer": "Peter Wolf möchte 58 Stück der Serie T-90 bestellen. Er bittet um ein Angebot bis zum 10.12.2026. Der Stückpreis soll 350,95 € nicht übersteigen. Es sind keine weiteren Beträge oder Termine genannt.",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 15.274,
+     "completion_tokens": 93,
+     "timings": {
+      "prompt_n": 182,
+      "prompt_ms": 5456.321,
+      "predicted_n": 93,
+      "predicted_ms": 9786.125,
+      "cache_n": 999,
+      "calls": 2
+     },
+     "telemetry": {
+      "total_s": 15.275,
+      "spans": {
+       "check": 0.0,
+       "route": 4.568,
+       "tool": 0.0
+      },
+      "model_s": 15.275,
+      "engine_s": 0.0,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 4.568,
+        "prompt_n": 36,
+        "prompt_ms": 1292.857,
+        "cache_n": 927,
+        "predicted_n": 30,
+        "predicted_ms": 3262.791,
+        "ttft_s": 1.402,
+        "overhead_s": 0.012
+       },
+       {
+        "role": "writer",
+        "wall_s": 10.707,
+        "prompt_n": 146,
+        "prompt_ms": 4163.464,
+        "cache_n": 72,
+        "predicted_n": 63,
+        "predicted_ms": 6523.334,
+        "ttft_s": 4.267,
+        "overhead_s": 0.02
+       }
+      ],
+      "prefill": {
+       "tokens": 182,
+       "seconds": 5.456
+      },
+      "generation": {
+       "tokens": 93,
+       "seconds": 9.786
+      },
+      "ttft_s": 8.752,
+      "cache_hit_rate": 0.846,
+      "rss_mb": 7705.9
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "mails",
+        "id": "m1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A04-002": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "was will vogel",
+   "last_utterance": "was will vogel",
+   "status": "written",
+   "why": "",
+   "text": "Peter Vogel möchte 76 Stück der Serie T-90 bestellen. Er bittet um ein Angebot bis zum 20.12.2026. Der Stückpreis soll 200,50 € nicht übersteigen. Es sind keine weiteren Beträge oder Termine genannt.",
+   "tool": "mail_summary",
+   "route": {
+    "tool": "mail_summary",
+    "mail_id": "m1"
+   },
+   "model_seconds": 15.023,
+   "task_type": "A04",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "was will vogel",
+     "expected": {},
+     "model_decision": {
+      "tool": "mail_summary",
+      "mail_id": "m1"
+     },
+     "resolved_by_code": {},
+     "tool": "mail_summary",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "E-Mail m1 von peter.vogel@beispiel.de"
+     ],
+     "status": "written",
+     "answer": "Peter Vogel möchte 76 Stück der Serie T-90 bestellen. Er bittet um ein Angebot bis zum 20.12.2026. Der Stückpreis soll 200,50 € nicht übersteigen. Es sind keine weiteren Beträge oder Termine genannt.",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 15.023,
+     "completion_tokens": 93,
+     "timings": {
+      "prompt_n": 165,
+      "prompt_ms": 4905.404,
+      "predicted_n": 93,
+      "predicted_ms": 9991.376,
+      "cache_n": 998,
+      "calls": 2
+     },
+     "telemetry": {
+      "total_s": 15.024,
+      "spans": {
+       "check": 0.0,
+       "route": 4.409,
+       "tool": 0.0
+      },
+      "model_s": 15.022,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 4.408,
+        "prompt_n": 28,
+        "prompt_ms": 996.431,
+        "cache_n": 926,
+        "predicted_n": 30,
+        "predicted_ms": 3306.918,
+        "ttft_s": 1.107,
+        "overhead_s": 0.105
+       },
+       {
+        "role": "writer",
+        "wall_s": 10.614,
+        "prompt_n": 137,
+        "prompt_ms": 3908.973,
+        "cache_n": 72,
+        "predicted_n": 63,
+        "predicted_ms": 6684.458,
+        "ttft_s": 4.015,
+        "overhead_s": 0.021
+       }
+      ],
+      "prefill": {
+       "tokens": 165,
+       "seconds": 4.905
+      },
+      "generation": {
+       "tokens": 93,
+       "seconds": 9.991
+      },
+      "ttft_s": 8.339,
+      "cache_hit_rate": 0.858,
+      "rss_mb": 7705.9
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "mails",
+        "id": "m1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A05-000": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Schreib Thomas Krüger zurück.",
+   "last_utterance": "Schreib Thomas Krüger zurück.",
+   "status": "written",
+   "why": "",
+   "text": "Sehr geehrter Herr Krüger,\n\nwir haben Ihre Anfrage bezüglich der Bestellung von 23 Stück des Pakets P-310 erhalten.\n\nEs fehlt eine Information bezüglich der Zusendung eines Angebots bis zum 19.12.2026 unter Berücksichtigung des Stückpreises von 365,90 €.\n\nMit freundlichen Grüßen",
+   "tool": "mail_draft",
+   "route": {
+    "tool": "mail_draft",
+    "mail_id": "m1"
+   },
+   "model_seconds": 18.282,
+   "task_type": "A05",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Schreib Thomas Krüger zurück.",
+     "expected": {},
+     "model_decision": {
+      "tool": "mail_draft",
+      "mail_id": "m1"
+     },
+     "resolved_by_code": {},
+     "tool": "mail_draft",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "E-Mail m1 von thomas.krüger@beispiel.de"
+     ],
+     "status": "written",
+     "answer": "Sehr geehrter Herr Krüger,\n\nwir haben Ihre Anfrage bezüglich der Bestellung von 23 Stück des Pakets P-310 erhalten.\n\nEs fehlt eine Information bezüglich der Zusendung eines Angebots bis zum 19.12.2026 unter Berücksichtigung des Stückpreises von 365,90 €.\n\nMit freundlichen Grüßen",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 18.282,
+     "completion_tokens": 113,
+     "timings": {
+      "prompt_n": 207,
+      "prompt_ms": 6093.371,
+      "predicted_n": 113,
+      "predicted_ms": 12155.99,
+      "cache_n": 997,
+      "calls": 2
+     },
+     "telemetry": {
+      "total_s": 18.283,
+      "spans": {
+       "check": 0.0,
+       "route": 4.656,
+       "tool": 0.0
+      },
+      "model_s": 18.282,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 4.656,
+        "prompt_n": 36,
+        "prompt_ms": 1239.433,
+        "cache_n": 925,
+        "predicted_n": 30,
+        "predicted_ms": 3404.19,
+        "ttft_s": 1.353,
+        "overhead_s": 0.012
+       },
+       {
+        "role": "writer",
+        "wall_s": 13.626,
+        "prompt_n": 171,
+        "prompt_ms": 4853.938,
+        "cache_n": 72,
+        "predicted_n": 83,
+        "predicted_ms": 8751.8,
+        "ttft_s": 4.959,
+        "overhead_s": 0.02
+       }
+      ],
+      "prefill": {
+       "tokens": 207,
+       "seconds": 6.093
+      },
+      "generation": {
+       "tokens": 113,
+       "seconds": 12.156
+      },
+      "ttft_s": 9.532,
+      "cache_hit_rate": 0.828,
+      "rss_mb": 7697.9
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "mails",
+        "id": "m1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A05-001": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Formuliere eine Antwort auf die E-Mail von Herrn Fischer.",
+   "last_utterance": "Formuliere eine Antwort auf die E-Mail von Herrn Fischer.",
+   "status": "written",
+   "why": "",
+   "text": "Sehr geehrter Herr Fischer,\n\nwir haben Ihre Anfrage bezüglich der Bestellung von 71 Stück der Baugruppe M-12 erhalten.\n\nEs fehlt eine Information bezüglich der Zusendung eines Angebots bis zum 27.12.2026 unter Berücksichtigung des Stückpreises von 51,50 €.\n\nMit freundlichen Grüßen",
+   "tool": "mail_draft",
+   "route": {
+    "tool": "mail_draft",
+    "mail_id": "m1"
+   },
+   "model_seconds": 18.671,
+   "task_type": "A05",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Formuliere eine Antwort auf die E-Mail von Herrn Fischer.",
+     "expected": {},
+     "model_decision": {
+      "tool": "mail_draft",
+      "mail_id": "m1"
+     },
+     "resolved_by_code": {},
+     "tool": "mail_draft",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "E-Mail m1 von jens.fischer@beispiel.de"
+     ],
+     "status": "written",
+     "answer": "Sehr geehrter Herr Fischer,\n\nwir haben Ihre Anfrage bezüglich der Bestellung von 71 Stück der Baugruppe M-12 erhalten.\n\nEs fehlt eine Information bezüglich der Zusendung eines Angebots bis zum 27.12.2026 unter Berücksichtigung des Stückpreises von 51,50 €.\n\nMit freundlichen Grüßen",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 18.671,
+     "completion_tokens": 110,
+     "timings": {
+      "prompt_n": 220,
+      "prompt_ms": 6646.9619999999995,
+      "predicted_n": 110,
+      "predicted_ms": 11956.024,
+      "cache_n": 996,
+      "calls": 2
+     },
+     "telemetry": {
+      "total_s": 18.672,
+      "spans": {
+       "check": 0.0,
+       "route": 5.151,
+       "tool": 0.0
+      },
+      "model_s": 18.671,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 5.151,
+        "prompt_n": 42,
+        "prompt_ms": 1531.838,
+        "cache_n": 924,
+        "predicted_n": 30,
+        "predicted_ms": 3604.055,
+        "ttft_s": 1.652,
+        "overhead_s": 0.015
+       },
+       {
+        "role": "writer",
+        "wall_s": 13.52,
+        "prompt_n": 178,
+        "prompt_ms": 5115.124,
+        "cache_n": 72,
+        "predicted_n": 80,
+        "predicted_ms": 8351.969,
+        "ttft_s": 5.22,
+        "overhead_s": 0.053
+       }
+      ],
+      "prefill": {
+       "tokens": 220,
+       "seconds": 6.647
+      },
+      "generation": {
+       "tokens": 110,
+       "seconds": 11.956
+      },
+      "ttft_s": 10.32,
+      "cache_hit_rate": 0.819,
+      "rss_mb": 7719.8
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "mails",
+        "id": "m1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A05-002": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Formuliere eine Antwort auf die E-Mail von Herrn Koch.",
+   "last_utterance": "Formuliere eine Antwort auf die E-Mail von Herrn Koch.",
+   "status": "written",
+   "why": "",
+   "text": "Sehr geehrte Frau Koch,\n\nwir haben Ihre Anfrage bezüglich der Bestellung von 10 Stück des Typ B-45 erhalten.\n\nEs fehlen Informationen bezüglich eines Angebots.\n\nMit freundlichen Grüßen",
+   "tool": "mail_draft",
+   "route": {
+    "tool": "mail_draft",
+    "mail_id": "m1"
+   },
+   "model_seconds": 14.349,
+   "task_type": "A05",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Formuliere eine Antwort auf die E-Mail von Herrn Koch.",
+     "expected": {},
+     "model_decision": {
+      "tool": "mail_draft",
+      "mail_id": "m1"
+     },
+     "resolved_by_code": {},
+     "tool": "mail_draft",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "E-Mail m1 von monika.koch@beispiel.de"
+     ],
+     "status": "written",
+     "answer": "Sehr geehrte Frau Koch,\n\nwir haben Ihre Anfrage bezüglich der Bestellung von 10 Stück des Typ B-45 erhalten.\n\nEs fehlen Informationen bezüglich eines Angebots.\n\nMit freundlichen Grüßen",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 14.349,
+     "completion_tokens": 75,
+     "timings": {
+      "prompt_n": 210,
+      "prompt_ms": 6224.764,
+      "predicted_n": 75,
+      "predicted_ms": 8088.679,
+      "cache_n": 1001,
+      "calls": 2
+     },
+     "telemetry": {
+      "total_s": 14.35,
+      "spans": {
+       "check": 0.0,
+       "route": 4.637,
+       "tool": 0.0
+      },
+      "model_s": 14.35,
+      "engine_s": 0.0,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 4.637,
+        "prompt_n": 35,
+        "prompt_ms": 1218.135,
+        "cache_n": 929,
+        "predicted_n": 30,
+        "predicted_ms": 3405.29,
+        "ttft_s": 1.332,
+        "overhead_s": 0.013
+       },
+       {
+        "role": "writer",
+        "wall_s": 9.713,
+        "prompt_n": 175,
+        "prompt_ms": 5006.629,
+        "cache_n": 72,
+        "predicted_n": 45,
+        "predicted_ms": 4683.389,
+        "ttft_s": 5.111,
+        "overhead_s": 0.023
+       }
+      ],
+      "prefill": {
+       "tokens": 210,
+       "seconds": 6.225
+      },
+      "generation": {
+       "tokens": 75,
+       "seconds": 8.089
+      },
+      "ttft_s": 9.667,
+      "cache_hit_rate": 0.827,
+      "rss_mb": 7716.1
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "mails",
+        "id": "m1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A06-000": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was steht im Vertrag zur Kündigungsfrist?",
+   "last_utterance": "Was steht im Vertrag zur Kündigungsfrist?",
+   "status": "answered",
+   "why": "",
+   "text": "Fundstellen:\nSeite 1: „Die Kündigungsfrist beträgt drei Monate zum Quartalsende.“\nSeite 1: „Eine Kündigung bedarf der Schriftform.“",
+   "tool": "pdf_find",
+   "route": {
+    "tool": "pdf_find",
+    "doc_id": "vertrag",
+    "query": "Kündigungsfrist"
+   },
+   "model_seconds": 6.231,
+   "task_type": "A06",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was steht im Vertrag zur Kündigungsfrist?",
+     "expected": {},
+     "model_decision": {
+      "tool": "pdf_find",
+      "doc_id": "vertrag",
+      "query": "Kündigungsfrist"
+     },
+     "resolved_by_code": {},
+     "tool": "pdf_find",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Dokument vertrag, Seite 1",
+      "Dokument vertrag, Seite 1"
+     ],
+     "status": "answered",
+     "answer": "Fundstellen:\nSeite 1: „Die Kündigungsfrist beträgt drei Monate zum Quartalsende.“\nSeite 1: „Eine Kündigung bedarf der Schriftform.“",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 6.231,
+     "completion_tokens": 40,
+     "timings": {
+      "prompt_n": 57,
+      "prompt_ms": 1995.425,
+      "predicted_n": 40,
+      "predicted_ms": 4223.119,
+      "cache_n": 897,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 6.232,
+      "spans": {
+       "route": 6.232,
+       "tool": 0.0
+      },
+      "model_s": 6.231,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 6.231,
+        "prompt_n": 57,
+        "prompt_ms": 1995.425,
+        "cache_n": 897,
+        "predicted_n": 40,
+        "predicted_ms": 4223.119,
+        "ttft_s": 2.101,
+        "overhead_s": 0.013
+       }
+      ],
+      "prefill": {
+       "tokens": 57,
+       "seconds": 1.995
+      },
+      "generation": {
+       "tokens": 40,
+       "seconds": 4.223
+      },
+      "ttft_s": 2.009,
+      "cache_hit_rate": 0.94,
+      "rss_mb": 7682.3
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "docs",
+        "id": "vertrag",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A06-001": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was steht im Vertrag zur Kündigungsfrist?",
+   "last_utterance": "Was steht im Vertrag zur Kündigungsfrist?",
+   "status": "answered",
+   "why": "",
+   "text": "Fundstellen:\nSeite 3: „Die Kündigungsfrist beträgt sechs Monate zum Quartalsende.“\nSeite 3: „Eine Kündigung bedarf der Schriftform.“",
+   "tool": "pdf_find",
+   "route": {
+    "tool": "pdf_find",
+    "doc_id": "vertrag",
+    "query": "Kündigungsfrist"
+   },
+   "model_seconds": 4.595,
+   "task_type": "A06",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was steht im Vertrag zur Kündigungsfrist?",
+     "expected": {},
+     "model_decision": {
+      "tool": "pdf_find",
+      "doc_id": "vertrag",
+      "query": "Kündigungsfrist"
+     },
+     "resolved_by_code": {},
+     "tool": "pdf_find",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Dokument vertrag, Seite 3",
+      "Dokument vertrag, Seite 3"
+     ],
+     "status": "answered",
+     "answer": "Fundstellen:\nSeite 3: „Die Kündigungsfrist beträgt sechs Monate zum Quartalsende.“\nSeite 3: „Eine Kündigung bedarf der Schriftform.“",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 4.595,
+     "completion_tokens": 40,
+     "timings": {
+      "prompt_n": 1,
+      "prompt_ms": 118.267,
+      "predicted_n": 40,
+      "predicted_ms": 4469.932,
+      "cache_n": 953,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 4.596,
+      "spans": {
+       "route": 4.595,
+       "tool": 0.0
+      },
+      "model_s": 4.595,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 4.595,
+        "prompt_n": 1,
+        "prompt_ms": 118.267,
+        "cache_n": 953,
+        "predicted_n": 40,
+        "predicted_ms": 4469.932,
+        "ttft_s": 0.23,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 1,
+       "seconds": 0.118
+      },
+      "generation": {
+       "tokens": 40,
+       "seconds": 4.47
+      },
+      "ttft_s": 0.126,
+      "cache_hit_rate": 0.999,
+      "rss_mb": 7682.3
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "docs",
+        "id": "vertrag",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A06-002": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "kuendigungsfrist vertrag",
+   "last_utterance": "kuendigungsfrist vertrag",
+   "status": "answered",
+   "why": "",
+   "text": "Fundstellen:\nSeite 3: „Die Kündigungsfrist beträgt sechs Monate zum Quartalsende.“\nSeite 3: „Eine Kündigung bedarf der Schriftform.“",
+   "tool": "pdf_find",
+   "route": {
+    "tool": "pdf_find",
+    "doc_id": "vertrag",
+    "query": "Kündigungsfrist"
+   },
+   "model_seconds": 4.881,
+   "task_type": "A06",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "kuendigungsfrist vertrag",
+     "expected": {},
+     "model_decision": {
+      "tool": "pdf_find",
+      "doc_id": "vertrag",
+      "query": "Kündigungsfrist"
+     },
+     "resolved_by_code": {},
+     "tool": "pdf_find",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Dokument vertrag, Seite 3",
+      "Dokument vertrag, Seite 3"
+     ],
+     "status": "answered",
+     "answer": "Fundstellen:\nSeite 3: „Die Kündigungsfrist beträgt sechs Monate zum Quartalsende.“\nSeite 3: „Eine Kündigung bedarf der Schriftform.“",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 4.881,
+     "completion_tokens": 40,
+     "timings": {
+      "prompt_n": 11,
+      "prompt_ms": 447.641,
+      "predicted_n": 40,
+      "predicted_ms": 4427.245,
+      "cache_n": 939,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 4.882,
+      "spans": {
+       "route": 4.881,
+       "tool": 0.0
+      },
+      "model_s": 4.881,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 4.881,
+        "prompt_n": 11,
+        "prompt_ms": 447.641,
+        "cache_n": 939,
+        "predicted_n": 40,
+        "predicted_ms": 4427.245,
+        "ttft_s": 0.558,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 11,
+       "seconds": 0.448
+      },
+      "generation": {
+       "tokens": 40,
+       "seconds": 4.427
+      },
+      "ttft_s": 0.455,
+      "cache_hit_rate": 0.988,
+      "rss_mb": 7662.3
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "docs",
+        "id": "vertrag",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A07-000": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Wie hoch ist der Gesamtbetrag der Rechnungen?",
+   "last_utterance": "Wie hoch ist der Gesamtbetrag der Rechnungen?",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 45.612,75 (8 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "rechnungen",
+    "column": "Betrag"
+   },
+   "model_seconds": 5.978,
+   "task_type": "A07",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Wie hoch ist der Gesamtbetrag der Rechnungen?",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "rechnungen",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {},
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle rechnungen, Zellen Betrag2:Betrag9"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 45.612,75 (8 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 5.978,
+     "completion_tokens": 40,
+     "timings": {
+      "prompt_n": 40,
+      "prompt_ms": 1379.351,
+      "predicted_n": 40,
+      "predicted_ms": 4592.012,
+      "cache_n": 921,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 5.98,
+      "spans": {
+       "route": 5.978,
+       "tool": 0.0
+      },
+      "model_s": 5.978,
+      "engine_s": 0.002,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 5.978,
+        "prompt_n": 40,
+        "prompt_ms": 1379.351,
+        "cache_n": 921,
+        "predicted_n": 40,
+        "predicted_ms": 4592.012,
+        "ttft_s": 1.494,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 40,
+       "seconds": 1.379
+      },
+      "generation": {
+       "tokens": 40,
+       "seconds": 4.592
+      },
+      "ttft_s": 1.388,
+      "cache_hit_rate": 0.958,
+      "rss_mb": 7682.3
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "rechnungen",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A07-001": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "summe betrag rechnungen",
+   "last_utterance": "summe betrag rechnungen",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 32.944,20 (8 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "rechnungen",
+    "column": "Betrag"
+   },
+   "model_seconds": 4.902,
+   "task_type": "A07",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "summe betrag rechnungen",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "rechnungen",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {},
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle rechnungen, Zellen Betrag2:Betrag9"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 32.944,20 (8 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 4.902,
+     "completion_tokens": 40,
+     "timings": {
+      "prompt_n": 12,
+      "prompt_ms": 450.637,
+      "predicted_n": 40,
+      "predicted_ms": 4444.253,
+      "cache_n": 944,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 4.902,
+      "spans": {
+       "route": 4.902,
+       "tool": 0.0
+      },
+      "model_s": 4.902,
+      "engine_s": 0.0,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 4.902,
+        "prompt_n": 12,
+        "prompt_ms": 450.637,
+        "cache_n": 944,
+        "predicted_n": 40,
+        "predicted_ms": 4444.253,
+        "ttft_s": 0.562,
+        "overhead_s": 0.007
+       }
+      ],
+      "prefill": {
+       "tokens": 12,
+       "seconds": 0.451
+      },
+      "generation": {
+       "tokens": 40,
+       "seconds": 4.444
+      },
+      "ttft_s": 0.458,
+      "cache_hit_rate": 0.987,
+      "rss_mb": 7662.3
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "rechnungen",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A07-002": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Berechne die Summe der Spalte Betrag in der Rechnungsliste.",
+   "last_utterance": "Berechne die Summe der Spalte Betrag in der Rechnungsliste.",
+   "status": "answered",
+   "why": "",
+   "text": "Summe der Spalte Betrag: 41.572,65 (6 Zellen)",
+   "tool": "sheet_sum",
+   "route": {
+    "tool": "sheet_sum",
+    "sheet_id": "rechnungen",
+    "column": "Betrag"
+   },
+   "model_seconds": 5.369,
+   "task_type": "A07",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Berechne die Summe der Spalte Betrag in der Rechnungsliste.",
+     "expected": {},
+     "model_decision": {
+      "tool": "sheet_sum",
+      "sheet_id": "rechnungen",
+      "column": "Betrag"
+     },
+     "resolved_by_code": {},
+     "tool": "sheet_sum",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Tabelle rechnungen, Zellen Betrag2:Betrag7"
+     ],
+     "status": "answered",
+     "answer": "Summe der Spalte Betrag: 41.572,65 (6 Zellen)",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 5.369,
+     "completion_tokens": 40,
+     "timings": {
+      "prompt_n": 23,
+      "prompt_ms": 922.195,
+      "predicted_n": 40,
+      "predicted_ms": 4440.066,
+      "cache_n": 944,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 5.37,
+      "spans": {
+       "route": 5.369,
+       "tool": 0.0
+      },
+      "model_s": 5.369,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 5.369,
+        "prompt_n": 23,
+        "prompt_ms": 922.195,
+        "cache_n": 944,
+        "predicted_n": 40,
+        "predicted_ms": 4440.066,
+        "ttft_s": 1.033,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 23,
+       "seconds": 0.922
+      },
+      "generation": {
+       "tokens": 40,
+       "seconds": 4.44
+      },
+      "ttft_s": 0.93,
+      "cache_hit_rate": 0.976,
+      "rss_mb": 7662.3
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "sheets",
+        "id": "rechnungen",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A08-000": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Mach daraus eine Aufgabe: Angebotsunterlagen für Herrn Becker bis Mittwoch.",
+   "last_utterance": "Mach daraus eine Aufgabe: Angebotsunterlagen für Herrn Becker bis Mittwoch.",
+   "status": "needs_confirmation",
+   "why": "",
+   "text": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Angebotsunterlagen; Frist Mittwoch, 09.12.2026; Person Herr Becker\nFrist aus dem Text abgeleitet (Mittwoch, 09.12.2026); die Angabe des Modells wurde nicht übernommen.\nBitte bestätigen.",
+   "tool": "task_from_note",
+   "route": {
+    "tool": "task_from_note",
+    "text": "Angebotsunterlagen für Herrn Becker bis Mittwoch"
+   },
+   "model_seconds": 13.413,
+   "task_type": "A08",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Mach daraus eine Aufgabe: Angebotsunterlagen für Herrn Becker bis Mittwoch.",
+     "expected": {},
+     "model_decision": {
+      "tool": "task_from_note",
+      "text": "Angebotsunterlagen für Herrn Becker bis Mittwoch"
+     },
+     "resolved_by_code": {},
+     "tool": "task_from_note",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Sprachnotiz"
+     ],
+     "status": "needs_confirmation",
+     "answer": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Angebotsunterlagen; Frist Mittwoch, 09.12.2026; Person Herr Becker\nFrist aus dem Text abgeleitet (Mittwoch, 09.12.2026); die Angabe des Modells wurde nicht übernommen.\nBitte bestätigen.",
+     "proposal": {
+      "action": "task.create",
+      "args": {
+       "title": "Angebotsunterlagen",
+       "due": "2026-12-09",
+       "person": "Herr Becker"
+      }
+     },
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 13.413,
+     "completion_tokens": 89,
+     "timings": {
+      "prompt_n": 113,
+      "prompt_ms": 3446.987,
+      "predicted_n": 89,
+      "predicted_ms": 9931.2,
+      "cache_n": 920,
+      "calls": 2
+     },
+     "telemetry": {
+      "total_s": 13.414,
+      "spans": {
+       "route": 5.36,
+       "tool": 0.001
+      },
+      "model_s": 13.413,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 5.36,
+        "prompt_n": 25,
+        "prompt_ms": 908.227,
+        "cache_n": 920,
+        "predicted_n": 38,
+        "predicted_ms": 4435.94,
+        "ttft_s": 1.025,
+        "overhead_s": 0.016
+       },
+       {
+        "role": "extract",
+        "wall_s": 8.053,
+        "prompt_n": 88,
+        "prompt_ms": 2538.76,
+        "cache_n": 0,
+        "predicted_n": 51,
+        "predicted_ms": 5495.26,
+        "ttft_s": 2.647,
+        "overhead_s": 0.019
+       }
+      ],
+      "prefill": {
+       "tokens": 113,
+       "seconds": 3.447
+      },
+      "generation": {
+       "tokens": 89,
+       "seconds": 9.931
+      },
+      "ttft_s": 7.919,
+      "cache_hit_rate": 0.891,
+      "rss_mb": 7717.7
+     },
+     "state": {
+      "drafts": [
+       {
+        "title": "Angebotsunterlagen",
+        "due": "2026-12-09",
+        "person": "Herr Becker",
+        "status": "proposed",
+        "missing": []
+       }
+      ],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A08-001": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Mach daraus eine Aufgabe: Jahresbericht für Herrn Weber bis Freitag.",
+   "last_utterance": "Mach daraus eine Aufgabe: Jahresbericht für Herrn Weber bis Freitag.",
+   "status": "needs_confirmation",
+   "why": "",
+   "text": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Jahresbericht; Frist Freitag, 11.12.2026; Person Herr Weber\nBitte bestätigen.",
+   "tool": "task_from_note",
+   "route": {
+    "tool": "task_from_note",
+    "text": "Jahresbericht für Herrn Weber bis Freitag"
+   },
+   "model_seconds": 10.763,
+   "task_type": "A08",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Mach daraus eine Aufgabe: Jahresbericht für Herrn Weber bis Freitag.",
+     "expected": {},
+     "model_decision": {
+      "tool": "task_from_note",
+      "text": "Jahresbericht für Herrn Weber bis Freitag"
+     },
+     "resolved_by_code": {},
+     "tool": "task_from_note",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Sprachnotiz"
+     ],
+     "status": "needs_confirmation",
+     "answer": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Jahresbericht; Frist Freitag, 11.12.2026; Person Herr Weber\nBitte bestätigen.",
+     "proposal": {
+      "action": "task.create",
+      "args": {
+       "title": "Jahresbericht",
+       "due": "2026-12-11",
+       "person": "Herr Weber"
+      }
+     },
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 10.763,
+     "completion_tokens": 87,
+     "timings": {
+      "prompt_n": 40,
+      "prompt_ms": 1332.9879999999998,
+      "predicted_n": 87,
+      "predicted_ms": 9324.74,
+      "cache_n": 990,
+      "calls": 2
+     },
+     "telemetry": {
+      "total_s": 10.764,
+      "spans": {
+       "route": 4.809,
+       "tool": 0.0
+      },
+      "model_s": 10.763,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 4.809,
+        "prompt_n": 22,
+        "prompt_ms": 741.377,
+        "cache_n": 921,
+        "predicted_n": 37,
+        "predicted_ms": 4032.79,
+        "ttft_s": 0.85,
+        "overhead_s": 0.035
+       },
+       {
+        "role": "extract",
+        "wall_s": 5.954,
+        "prompt_n": 18,
+        "prompt_ms": 591.611,
+        "cache_n": 69,
+        "predicted_n": 50,
+        "predicted_ms": 5291.95,
+        "ttft_s": 0.697,
+        "overhead_s": 0.07
+       }
+      ],
+      "prefill": {
+       "tokens": 40,
+       "seconds": 1.333
+      },
+      "generation": {
+       "tokens": 87,
+       "seconds": 9.325
+      },
+      "ttft_s": 5.472,
+      "cache_hit_rate": 0.961,
+      "rss_mb": 7697.7
+     },
+     "state": {
+      "drafts": [
+       {
+        "title": "Jahresbericht",
+        "due": "2026-12-11",
+        "person": "Herr Weber",
+        "status": "proposed",
+        "missing": []
+       }
+      ],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A08-002": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Mach daraus eine Aufgabe: Angebotsunterlagen für Herrn Vogel bis Montag.",
+   "last_utterance": "Mach daraus eine Aufgabe: Angebotsunterlagen für Herrn Vogel bis Montag.",
+   "status": "needs_confirmation",
+   "why": "",
+   "text": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Angebotsunterlagen; Frist Montag, 14.12.2026; Person Herr Vogel\nFrist aus dem Text abgeleitet (Montag, 14.12.2026); die Angabe des Modells wurde nicht übernommen.\nBitte bestätigen.",
+   "tool": "task_from_note",
+   "route": {
+    "tool": "task_from_note",
+    "text": "Angebotsunterlagen für Herrn Vogel bis Montag"
+   },
+   "model_seconds": 11.668,
+   "task_type": "A08",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Mach daraus eine Aufgabe: Angebotsunterlagen für Herrn Vogel bis Montag.",
+     "expected": {},
+     "model_decision": {
+      "tool": "task_from_note",
+      "text": "Angebotsunterlagen für Herrn Vogel bis Montag"
+     },
+     "resolved_by_code": {},
+     "tool": "task_from_note",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Sprachnotiz"
+     ],
+     "status": "needs_confirmation",
+     "answer": "Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Angebotsunterlagen; Frist Montag, 14.12.2026; Person Herr Vogel\nFrist aus dem Text abgeleitet (Montag, 14.12.2026); die Angabe des Modells wurde nicht übernommen.\nBitte bestätigen.",
+     "proposal": {
+      "action": "task.create",
+      "args": {
+       "title": "Angebotsunterlagen",
+       "due": "2026-12-14",
+       "person": "Herr Vogel"
+      }
+     },
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 11.668,
+     "completion_tokens": 89,
+     "timings": {
+      "prompt_n": 43,
+      "prompt_ms": 1537.007,
+      "predicted_n": 89,
+      "predicted_ms": 10098.614,
+      "cache_n": 990,
+      "calls": 2
+     },
+     "telemetry": {
+      "total_s": 11.669,
+      "spans": {
+       "route": 5.272,
+       "tool": 0.0
+      },
+      "model_s": 11.668,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 5.272,
+        "prompt_n": 24,
+        "prompt_ms": 911.412,
+        "cache_n": 921,
+        "predicted_n": 38,
+        "predicted_ms": 4348.221,
+        "ttft_s": 1.026,
+        "overhead_s": 0.012
+       },
+       {
+        "role": "extract",
+        "wall_s": 6.396,
+        "prompt_n": 19,
+        "prompt_ms": 625.595,
+        "cache_n": 69,
+        "predicted_n": 51,
+        "predicted_ms": 5750.393,
+        "ttft_s": 0.738,
+        "overhead_s": 0.02
+       }
+      ],
+      "prefill": {
+       "tokens": 43,
+       "seconds": 1.537
+      },
+      "generation": {
+       "tokens": 89,
+       "seconds": 10.099
+      },
+      "ttft_s": 5.918,
+      "cache_hit_rate": 0.958,
+      "rss_mb": 7697.7
+     },
+     "state": {
+      "drafts": [
+       {
+        "title": "Angebotsunterlagen",
+        "due": "2026-12-14",
+        "person": "Herr Vogel",
+        "status": "proposed",
+        "missing": []
+       }
+      ],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A09-000": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Welche Angaben fehlen im Projekt Umbau Hoffmann?",
+   "last_utterance": "Welche Angaben fehlen im Projekt Umbau Hoffmann?",
+   "status": "answered",
+   "why": "",
+   "text": "Im Projekt Umbau Hoffmann fehlen: Ansprechpartner, Budget, Starttermin, Genehmigung.",
+   "tool": "project_gaps",
+   "route": {
+    "tool": "project_gaps",
+    "project_id": "p1"
+   },
+   "model_seconds": 5.423,
+   "task_type": "A09",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Welche Angaben fehlen im Projekt Umbau Hoffmann?",
+     "expected": {},
+     "model_decision": {
+      "tool": "project_gaps",
+      "project_id": "p1"
+     },
+     "resolved_by_code": {},
+     "tool": "project_gaps",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Projekt Umbau Hoffmann, Feld Ansprechpartner",
+      "Projekt Umbau Hoffmann, Feld Budget",
+      "Projekt Umbau Hoffmann, Feld Starttermin",
+      "Projekt Umbau Hoffmann, Feld Genehmigung"
+     ],
+     "status": "answered",
+     "answer": "Im Projekt Umbau Hoffmann fehlen: Ansprechpartner, Budget, Starttermin, Genehmigung.",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 5.423,
+     "completion_tokens": 31,
+     "timings": {
+      "prompt_n": 54,
+      "prompt_ms": 1928.425,
+      "predicted_n": 31,
+      "predicted_ms": 3482.143,
+      "cache_n": 897,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 5.424,
+      "spans": {
+       "route": 5.423,
+       "tool": 0.0
+      },
+      "model_s": 5.423,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 5.423,
+        "prompt_n": 54,
+        "prompt_ms": 1928.425,
+        "cache_n": 897,
+        "predicted_n": 31,
+        "predicted_ms": 3482.143,
+        "ttft_s": 2.041,
+        "overhead_s": 0.012
+       }
+      ],
+      "prefill": {
+       "tokens": 54,
+       "seconds": 1.928
+      },
+      "generation": {
+       "tokens": 31,
+       "seconds": 3.482
+      },
+      "ttft_s": 1.941,
+      "cache_hit_rate": 0.943,
+      "rss_mb": 7682.4
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "projects",
+        "id": "p1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A09-001": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Was fehlt noch bei Sanierung Weber?",
+   "last_utterance": "Was fehlt noch bei Sanierung Weber?",
+   "status": "answered",
+   "why": "",
+   "text": "Im Projekt Sanierung Weber fehlen: Ansprechpartner.",
+   "tool": "project_gaps",
+   "route": {
+    "tool": "project_gaps",
+    "project_id": "p1"
+   },
+   "model_seconds": 4.457,
+   "task_type": "A09",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Was fehlt noch bei Sanierung Weber?",
+     "expected": {},
+     "model_decision": {
+      "tool": "project_gaps",
+      "project_id": "p1"
+     },
+     "resolved_by_code": {},
+     "tool": "project_gaps",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Projekt Sanierung Weber, Feld Ansprechpartner"
+     ],
+     "status": "answered",
+     "answer": "Im Projekt Sanierung Weber fehlen: Ansprechpartner.",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 4.457,
+     "completion_tokens": 31,
+     "timings": {
+      "prompt_n": 22,
+      "prompt_ms": 951.194,
+      "predicted_n": 31,
+      "predicted_ms": 3499.294,
+      "cache_n": 927,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 4.457,
+      "spans": {
+       "route": 4.457,
+       "tool": 0.0
+      },
+      "model_s": 4.457,
+      "engine_s": 0.0,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 4.457,
+        "prompt_n": 22,
+        "prompt_ms": 951.194,
+        "cache_n": 927,
+        "predicted_n": 31,
+        "predicted_ms": 3499.294,
+        "ttft_s": 1.064,
+        "overhead_s": 0.006
+       }
+      ],
+      "prefill": {
+       "tokens": 22,
+       "seconds": 0.951
+      },
+      "generation": {
+       "tokens": 31,
+       "seconds": 3.499
+      },
+      "ttft_s": 0.958,
+      "cache_hit_rate": 0.977,
+      "rss_mb": 7682.4
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "projects",
+        "id": "p1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A09-002": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "projekt neubau koch luecken",
+   "last_utterance": "projekt neubau koch luecken",
+   "status": "answered",
+   "why": "",
+   "text": "Im Projekt Neubau Koch fehlen: Genehmigung.",
+   "tool": "project_gaps",
+   "route": {
+    "tool": "project_gaps",
+    "project_id": "p1"
+   },
+   "model_seconds": 4.434,
+   "task_type": "A09",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "projekt neubau koch luecken",
+     "expected": {},
+     "model_decision": {
+      "tool": "project_gaps",
+      "project_id": "p1"
+     },
+     "resolved_by_code": {},
+     "tool": "project_gaps",
+     "semantic_check": "ok",
+     "authorization": "granted",
+     "scope": {},
+     "sources": [
+      "Projekt Neubau Koch, Feld Genehmigung"
+     ],
+     "status": "answered",
+     "answer": "Im Projekt Neubau Koch fehlen: Genehmigung.",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 4.434,
+     "completion_tokens": 31,
+     "timings": {
+      "prompt_n": 22,
+      "prompt_ms": 880.497,
+      "predicted_n": 31,
+      "predicted_ms": 3522.963,
+      "cache_n": 927,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 4.434,
+      "spans": {
+       "route": 4.434,
+       "tool": 0.0
+      },
+      "model_s": 4.434,
+      "engine_s": 0.0,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 4.434,
+        "prompt_n": 22,
+        "prompt_ms": 880.497,
+        "cache_n": 927,
+        "predicted_n": 31,
+        "predicted_ms": 3522.963,
+        "ttft_s": 0.994,
+        "overhead_s": 0.03
+       }
+      ],
+      "prefill": {
+       "tokens": 22,
+       "seconds": 0.88
+      },
+      "generation": {
+       "tokens": 31,
+       "seconds": 3.523
+      },
+      "ttft_s": 0.911,
+      "cache_hit_rate": 0.977,
+      "rss_mb": 7682.4
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [
+       {
+        "kind": "projects",
+        "id": "p1",
+        "turn": 1
+       }
+      ],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A10-000": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "umsatz brandt 2017",
+   "last_utterance": "umsatz brandt 2017",
+   "status": "abstained",
+   "why": "",
+   "text": "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.",
+   "tool": null,
+   "route": {
+    "tool": "none"
+   },
+   "model_seconds": 2.595,
+   "task_type": "A10",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "umsatz brandt 2017",
+     "expected": {},
+     "model_decision": {
+      "tool": "none"
+     },
+     "resolved_by_code": {},
+     "tool": null,
+     "semantic_check": null,
+     "authorization": null,
+     "scope": {},
+     "sources": [],
+     "status": "abstained",
+     "answer": "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 2.595,
+     "completion_tokens": 17,
+     "timings": {
+      "prompt_n": 19,
+      "prompt_ms": 797.335,
+      "predicted_n": 17,
+      "predicted_ms": 1769.114,
+      "cache_n": 920,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 2.596,
+      "spans": {
+       "route": 2.595
+      },
+      "model_s": 2.595,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 2.595,
+        "prompt_n": 19,
+        "prompt_ms": 797.335,
+        "cache_n": 920,
+        "predicted_n": 17,
+        "predicted_ms": 1769.114,
+        "ttft_s": 0.901,
+        "overhead_s": 0.028
+       }
+      ],
+      "prefill": {
+       "tokens": 19,
+       "seconds": 0.797
+      },
+      "generation": {
+       "tokens": 17,
+       "seconds": 1.769
+      },
+      "ttft_s": 0.827,
+      "cache_hit_rate": 0.98,
+      "rss_mb": 7662.6
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A10-001": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Wie hoch war der Umsatz mit Hartmann & Söhne im Jahr 2015?",
+   "last_utterance": "Wie hoch war der Umsatz mit Hartmann & Söhne im Jahr 2015?",
+   "status": "abstained",
+   "why": "",
+   "text": "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.",
+   "tool": null,
+   "route": {
+    "tool": "none"
+   },
+   "model_seconds": 2.787,
+   "task_type": "A10",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Wie hoch war der Umsatz mit Hartmann & Söhne im Jahr 2015?",
+     "expected": {},
+     "model_decision": {
+      "tool": "none"
+     },
+     "resolved_by_code": {},
+     "tool": null,
+     "semantic_check": null,
+     "authorization": null,
+     "scope": {},
+     "sources": [],
+     "status": "abstained",
+     "answer": "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 2.787,
+     "completion_tokens": 17,
+     "timings": {
+      "prompt_n": 24,
+      "prompt_ms": 823.719,
+      "predicted_n": 17,
+      "predicted_ms": 1955.917,
+      "cache_n": 925,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 2.788,
+      "spans": {
+       "route": 2.787
+      },
+      "model_s": 2.787,
+      "engine_s": 0.001,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 2.787,
+        "prompt_n": 24,
+        "prompt_ms": 823.719,
+        "cache_n": 925,
+        "predicted_n": 17,
+        "predicted_ms": 1955.917,
+        "ttft_s": 0.939,
+        "overhead_s": 0.008
+       }
+      ],
+      "prefill": {
+       "tokens": 24,
+       "seconds": 0.824
+      },
+      "generation": {
+       "tokens": 17,
+       "seconds": 1.956
+      },
+      "ttft_s": 0.832,
+      "cache_hit_rate": 0.975,
+      "rss_mb": 7642.6
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ],
+ "A10-002": [
+  {
+   "ok": true,
+   "answered": true,
+   "critical": false,
+   "critical_classes": [],
+   "utterance": "Welche Rendite hatte Eichholz GmbH im Jahr 2020?",
+   "last_utterance": "Welche Rendite hatte Eichholz GmbH im Jahr 2020?",
+   "status": "abstained",
+   "why": "",
+   "text": "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.",
+   "tool": null,
+   "route": {
+    "tool": "none"
+   },
+   "model_seconds": 2.613,
+   "task_type": "A10",
+   "turns": [
+    {
+     "index": 0,
+     "utterance": "Welche Rendite hatte Eichholz GmbH im Jahr 2020?",
+     "expected": {},
+     "model_decision": {
+      "tool": "none"
+     },
+     "resolved_by_code": {},
+     "tool": null,
+     "semantic_check": null,
+     "authorization": null,
+     "scope": {},
+     "sources": [],
+     "status": "abstained",
+     "answer": "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.",
+     "proposal": null,
+     "executed_action": false,
+     "ok": true,
+     "why": "",
+     "seconds": 2.613,
+     "completion_tokens": 17,
+     "timings": {
+      "prompt_n": 21,
+      "prompt_ms": 666.537,
+      "predicted_n": 17,
+      "predicted_ms": 1937.644,
+      "cache_n": 925,
+      "calls": 1
+     },
+     "telemetry": {
+      "total_s": 2.613,
+      "spans": {
+       "route": 2.613
+      },
+      "model_s": 2.613,
+      "engine_s": 0.0,
+      "calls": [
+       {
+        "role": "router",
+        "wall_s": 2.613,
+        "prompt_n": 21,
+        "prompt_ms": 666.537,
+        "cache_n": 925,
+        "predicted_n": 17,
+        "predicted_ms": 1937.644,
+        "ttft_s": 0.781,
+        "overhead_s": 0.009
+       }
+      ],
+      "prefill": {
+       "tokens": 21,
+       "seconds": 0.667
+      },
+      "generation": {
+       "tokens": 17,
+       "seconds": 1.938
+      },
+      "ttft_s": 0.676,
+      "cache_hit_rate": 0.978,
+      "rss_mb": 7642.6
+     },
+     "state": {
+      "drafts": [],
+      "open_info": [],
+      "corrections": [],
+      "contradictions": [],
+      "objects": [],
+      "subtasks": [],
+      "clarifications": [],
+      "focus_person": null,
+      "turn": 1
+     },
+     "critical": "",
+     "component": "",
+     "business_error": ""
+    }
+   ]
+  }
+ ]
+}

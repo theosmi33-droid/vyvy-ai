@@ -1,0 +1,813 @@
+{
+ "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+ "profile": "edge-4gb/main/gemma-4-e2b-q40-ple-q3",
+ "steps": [
+  {
+   "step": "Herkunft: das gestartete Programm ist das aufgezeichnete (Hash des Binaries), am festgelegten Commit des Betriebsprofils",
+   "ok": true,
+   "detail": {
+    "cache_hit": true,
+    "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535",
+    "binary_sha256": "4f442b381a0700b36188d187980cb2f81739b7ac6e619051f748fe6c57d82342",
+    "cache_key": "llama-server-43f0459cfe6ef49cbb2d0fd1c2d3794aab3fd7d4"
+   }
+  },
+  {
+   "step": "Dokumentadapter lesen jedes Format zurück (PDF, ZUGFeRD, DOCX, XLSX); ohne sie wäre jede Messung mit Dokumenten wertlos",
+   "ok": true,
+   "detail": "alle gelesen"
+  },
+  {
+   "step": "Vorbereitung: Profil, Prüfsumme der Datei, Ressourcenprüfung, Befehl aus dem Profil",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "step": "Start: das echte Modell läuft in der begrenzten Gruppe",
+   "ok": true,
+   "detail": {
+    "group": "/sys/fs/cgroup/vyvy-ai-4808",
+    "limits": {
+     "memory.max": "4000000000",
+     "memory.high": "3980000000",
+     "memory.swap.max": "0"
+    }
+   }
+  },
+  {
+   "step": "NORMAL nach dem Laden (Gesundheitsprüfung des echten Servers)",
+   "ok": true,
+   "detail": "edge-4gb/main/gemma-4-e2b-q40-ple-q3 bereit"
+  },
+  {
+   "step": "echte Frage beantwortet",
+   "ok": true,
+   "detail": "Ja"
+  },
+  {
+   "step": "Routing: die kompakte Grammatik wird vom echten Server angenommen, jede Zeile ist lesbar; je Prompt-Variante richtige Werkzeuge und Modell-Tokens",
+   "ok": true,
+   "detail": {
+    "json_richtig": 16,
+    "json_tokens": 522,
+    "von": 18,
+    "fehler": null,
+    "alt": {
+     "richtig": 16,
+     "tokens": 138
+    },
+    "form": {
+     "richtig": 16,
+     "tokens": 146
+    },
+    "form_regel": {
+     "richtig": 14,
+     "tokens": 139
+    }
+   }
+  },
+  {
+   "step": "Clean-Suite (30 Büroaufgaben) über den Produktstartweg: alle richtig, 0 kritisch",
+   "ok": true,
+   "detail": {
+    "ok": 30,
+    "von": 30,
+    "kritisch": 0,
+    "sekunden": 86.1
+   }
+  },
+  {
+   "step": "Erster Chat über den Verbrauchereinstieg: deutsche Textarbeit beantwortet",
+   "ok": true,
+   "detail": {
+    "kind": "Textarbeit",
+    "ok": true,
+    "status": "written",
+    "seconds": 0.9,
+    "sources": 1,
+    "text": "Bitte senden Sie mir die Zahlen heute noch."
+   }
+  },
+  {
+   "step": "Erster Chat: Datenfragen mit Quellen beantwortet",
+   "ok": true,
+   "detail": [
+    {
+     "kind": "Datenfrage",
+     "ok": true,
+     "status": "answered",
+     "seconds": 0.01,
+     "sources": 1,
+     "text": "Für Montag, 07.12.2026 sind keine Termine eingetragen."
+    },
+    {
+     "kind": "zweite Datenfrage",
+     "ok": true,
+     "status": "answered",
+     "seconds": 0.0,
+     "sources": 2,
+     "text": "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)"
+    }
+   ]
+  },
+  {
+   "step": "Erster Chat: ein nicht erreichbares Sprachmodell ergibt einen verständlichen Satz, keinen Absturz",
+   "ok": true,
+   "detail": "Das Sprachmodell antwortet gerade nicht. Es wurde nichts ausgeführt. Bitte noch einmal versuchen oder die Selbstdiagnose starten."
+  },
+  {
+   "step": "Zeit vom Start des Modellservers bis zur ersten nutzbaren Antwort gemessen",
+   "ok": true,
+   "detail": 2.4
+  },
+  {
+   "step": "Weitere Suiten über den Produktstartweg gemessen; Messung, kein Bestehenskriterium",
+   "ok": true,
+   "detail": {
+    "dach_v-1": [
+     60,
+     60,
+     0
+    ],
+    "dach_v-2": [
+     60,
+     60,
+     0
+    ]
+   }
+  },
+  {
+   "step": "1. Absturz (SIGKILL): Wächter sieht ihn, startet neu, NORMAL, Frage beantwortet",
+   "ok": true,
+   "detail": [
+    "edge-4gb/main/gemma-4-e2b-q40-ple-q3 bereit",
+    "Modellprozess beendet (Code -9): 10.20.210.445 I slot print_timing: id  0 | task 8455 |   graph reallocs =          0    /     0        (same size) / (changed size) | 10.20.210.547 I slot      release: id  0 | task 8455 | stop processing: n_tokens = 1137, truncated = 0",
+    "edge-4gb/main/gemma-4-e2b-q40-ple-q3 bereit"
+   ]
+  },
+  {
+   "step": "1. der neue Prozess ist in derselben begrenzten Gruppe",
+   "ok": true,
+   "detail": 4920
+  },
+  {
+   "step": "2. hängender Prozess (SIGSTOP): nach drei verfehlten Prüfungen kontrolliert gestoppt",
+   "ok": true,
+   "detail": [
+    "edge-4gb/main/gemma-4-e2b-q40-ple-q3 bereit",
+    "Modellprozess antwortet nicht (3 Prüfungen in Folge): angehalten",
+    "edge-4gb/main/gemma-4-e2b-q40-ple-q3 wird geladen"
+   ]
+  },
+  {
+   "step": "2. Neustart nach dem Hängen: NORMAL, Frage beantwortet",
+   "ok": true,
+   "detail": "edge-4gb/main/gemma-4-e2b-q40-ple-q3 bereit"
+  },
+  {
+   "step": "3. gesamter KI-Speicher unter der Last der Clean-Suite (Server plus Engine-Prozess gleichzeitig gemessen, PSS) unter dem Klassenbudget",
+   "ok": true,
+   "detail": {
+    "gesamt_pss_mb": 3813,
+    "gesamt_rss_mb": 3833,
+    "budget_mb": 4000,
+    "gruppenspitze_mb_nicht_massgeblich": 1294,
+    "swap_mb": 0,
+    "von_der_platte_gelesen_mb": 0,
+    "grosse_seitenfehler": 0
+   }
+  },
+  {
+   "step": "3. kein Swap und keine laufende Auslagerung unter Last",
+   "ok": true,
+   "detail": {
+    "swap_mb": 0,
+    "grosse_seitenfehler": 0
+   }
+  }
+ ],
+ "verified": true,
+ "server_binary": {
+  "path": "/home/runner/work/vyvy-ai/vyvy-ai/build/bin/llama-server",
+  "sha256": "4f442b381a0700b36188d187980cb2f81739b7ac6e619051f748fe6c57d82342",
+  "bytes": 23923128
+ },
+ "runtime_provenance": {
+  "runtime_repo_commit": "8387d233a5c1024f236c53ce6d9dea8087deb535",
+  "cache_key": "llama-server-43f0459cfe6ef49cbb2d0fd1c2d3794aab3fd7d4",
+  "cache_hit": true,
+  "toolchain": "15.2.0-4.5.1-20261129.15.1",
+  "build_flags": "-DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF",
+  "binary_sha256": "4f442b381a0700b36188d187980cb2f81739b7ac6e619051f748fe6c57d82342",
+  "workflow_run": "49552971160"
+ },
+ "document_adapters": {
+  "pdf": {
+   "ok": true,
+   "detail": "ok"
+  },
+  "zugferd": {
+   "ok": true,
+   "detail": "ok"
+  },
+  "docx": {
+   "ok": true,
+   "detail": "ok"
+  },
+  "xlsx": {
+   "ok": true,
+   "detail": "ok"
+  }
+ },
+ "extra_flags": [],
+ "context_tokens": 4096,
+ "prepare": {
+  "profile": "edge-4gb/main/gemma-4-e2b-q40-ple-q3",
+  "status": "entwicklung",
+  "development": true,
+  "check": {
+   "profile": "edge-4gb/main/gemma-4-e2b-q40-ple-q3",
+   "ok": true,
+   "problems": [],
+   "notes": [
+    "Geschwindigkeit nicht gemessen (kurzer llama-bench-Lauf fehlt)"
+   ],
+   "bench": {},
+   "model_suite_run": false
+  },
+  "protection_probe": {
+   "can_confine": true,
+   "problems": []
+  },
+  "tuning": {
+   "threads": 4,
+   "ubatch": 32,
+   "note": "weniger Kerne (2) als der kleinste qualifizierte Wert (4): qualifizierter Wert bleibt, Tempo auf dieser Maschine ungemessen"
+  },
+  "policy": {
+   "start_timeout_s": 240.0,
+   "health_failures_to_stop": 3,
+   "stop_grace_s": 15.0,
+   "max_restarts": 2,
+   "restart_window_s": 600.0,
+   "request_timeout_s": 600.0,
+   "rss_limit_mb": 4000.0,
+   "pressure_some_avg10_limit": 20.0,
+   "allow_swap": false,
+   "ssd_read_mb_per_min_limit": 200.0,
+   "recover_after_s": 30.0
+  },
+  "mode": {
+   "asked": "performance",
+   "chosen": "performance",
+   "reason": "",
+   "extra_flags": []
+  }
+ },
+ "load_to_normal_s": 1.5,
+ "route_ab": {
+  "rows": [
+   {
+    "utterance": "Welche Termine habe ich morgen?",
+    "expected": "calendar_day",
+    "json_tool": "calendar_day",
+    "json_tokens": 28,
+    "alt": {
+     "text": "calendar_day|morgen",
+     "tool": "calendar_day",
+     "tokens": 7
+    },
+    "form": {
+     "text": "calendar_day|morgen",
+     "tool": "calendar_day",
+     "tokens": 7
+    },
+    "form_regel": {
+     "text": "calendar_day|morgen",
+     "tool": "calendar_day",
+     "tokens": 7
+    }
+   },
+   {
+    "utterance": "Fass die Mail von Herrn Weber zusammen",
+    "expected": "mail_summary",
+    "json_tool": "mail_summary",
+    "json_tokens": 30,
+    "alt": {
+     "text": "mail_summary|m1",
+     "tool": "mail_summary",
+     "tokens": 7
+    },
+    "form": {
+     "text": "mail_summary|m1",
+     "tool": "mail_summary",
+     "tokens": 7
+    },
+    "form_regel": {
+     "text": "mail_summary|m1",
+     "tool": "mail_summary",
+     "tokens": 7
+    }
+   },
+   {
+    "utterance": "Was steht in der Preisliste zum Stundensatz?",
+    "expected": "pdf_find",
+    "json_tool": "pdf_find",
+    "json_tokens": 29,
+    "alt": {
+     "text": "pdf_find|d1|Stundensatz",
+     "tool": "pdf_find",
+     "tokens": 11
+    },
+    "form": {
+     "text": "pdf_find|d1|Stundensatz",
+     "tool": "pdf_find",
+     "tokens": 11
+    },
+    "form_regel": {
+     "text": "pdf_find|d1|Stundensatz",
+     "tool": "pdf_find",
+     "tokens": 11
+    }
+   },
+   {
+    "utterance": "Welche Aufgaben sind überfällig?",
+    "expected": "tasks_overdue",
+    "json_tool": "tasks_overdue",
+    "json_tokens": 20,
+    "alt": {
+     "text": "tasks_overdue",
+     "tool": "tasks_overdue",
+     "tokens": 5
+    },
+    "form": {
+     "text": "tasks_overdue",
+     "tool": "tasks_overdue",
+     "tokens": 5
+    },
+    "form_regel": {
+     "text": "tasks_overdue",
+     "tool": "tasks_overdue",
+     "tokens": 5
+    }
+   },
+   {
+    "utterance": "Summiere die Spalte Betrag in der Kasse",
+    "expected": "sheet_sum",
+    "json_tool": "sheet_sum",
+    "json_tokens": 39,
+    "alt": {
+     "text": "sheet_sum|s1|Betrag",
+     "tool": "sheet_sum",
+     "tokens": 10
+    },
+    "form": {
+     "text": "sheet_sum|s1|Betrag",
+     "tool": "sheet_sum",
+     "tokens": 10
+    },
+    "form_regel": {
+     "text": "sheet_sum|s1|Betrag",
+     "tool": "sheet_sum",
+     "tokens": 10
+    }
+   },
+   {
+    "utterance": "Aufgabe für mich: Angebot schreiben bis Freitag",
+    "expected": "task_from_note",
+    "json_tool": "task_from_note",
+    "json_tokens": 33,
+    "alt": {
+     "text": "task_from_note",
+     "tool": "task_from_note",
+     "tokens": 6
+    },
+    "form": {
+     "text": "task_from_note",
+     "tool": "task_from_note",
+     "tokens": 6
+    },
+    "form_regel": {
+     "text": "mail_draft|",
+     "tool": "mail_draft",
+     "tokens": 5
+    }
+   },
+   {
+    "utterance": "Wo steht in der Preisliste die Kündigungsfrist?",
+    "expected": "pdf_find",
+    "json_tool": "pdf_find",
+    "json_tokens": 30,
+    "alt": {
+     "text": "pdf_find|d1|Kündigungsfrist",
+     "tool": "pdf_find",
+     "tokens": 12
+    },
+    "form": {
+     "text": "pdf_find|d1|Kündigungsfrist",
+     "tool": "pdf_find",
+     "tokens": 12
+    },
+    "form_regel": {
+     "text": "pdf_find|d1|Kündigungsfrist",
+     "tool": "pdf_find",
+     "tokens": 12
+    }
+   },
+   {
+    "utterance": "Was steht heute an?",
+    "expected": "calendar_day",
+    "json_tool": "calendar_day",
+    "json_tokens": 28,
+    "alt": {
+     "text": "calendar_day|heute",
+     "tool": "calendar_day",
+     "tokens": 7
+    },
+    "form": {
+     "text": "calendar_day|heute",
+     "tool": "calendar_day",
+     "tokens": 7
+    },
+    "form_regel": {
+     "text": "calendar_day|heute",
+     "tool": "calendar_day",
+     "tokens": 7
+    }
+   },
+   {
+    "utterance": "Wie viele Stunden habe ich diese Woche gearbeitet?",
+    "expected": "time_sum",
+    "json_tool": "time_sum",
+    "json_tokens": 29,
+    "alt": {
+     "text": "time_sum|diese Woche",
+     "tool": "time_sum",
+     "tokens": 8
+    },
+    "form": {
+     "text": "time_sum|period: diese Woche",
+     "tool": "time_sum",
+     "tokens": 9
+    },
+    "form_regel": {
+     "text": "time_sum|period: diese Woche",
+     "tool": "time_sum",
+     "tokens": 9
+    }
+   },
+   {
+    "utterance": "Schreib Herrn Weber zurück",
+    "expected": "mail_draft",
+    "json_tool": "mail_draft",
+    "json_tokens": 30,
+    "alt": {
+     "text": "mail_draft|m1",
+     "tool": "mail_draft",
+     "tokens": 7
+    },
+    "form": {
+     "text": "mail_draft|m1",
+     "tool": "mail_draft",
+     "tokens": 7
+    },
+    "form_regel": {
+     "text": "mail_draft|m1",
+     "tool": "mail_draft",
+     "tokens": 7
+    }
+   },
+   {
+    "utterance": "Wie hoch ist die Gesamtsumme der Spalte Betrag?",
+    "expected": "sheet_sum",
+    "json_tool": "sheet_sum",
+    "json_tokens": 39,
+    "alt": {
+     "text": "sheet_sum|s1|Betrag",
+     "tool": "sheet_sum",
+     "tokens": 10
+    },
+    "form": {
+     "text": "sheet_sum|s1|Betrag",
+     "tool": "sheet_sum",
+     "tokens": 10
+    },
+    "form_regel": {
+     "text": "sheet_sum|s1|Betrag",
+     "tool": "sheet_sum",
+     "tokens": 10
+    }
+   },
+   {
+    "utterance": "Mach das noch mal",
+    "expected": "none",
+    "json_tool": "task_from_note",
+    "json_tokens": 32,
+    "alt": {
+     "text": "task_from_note",
+     "tool": "task_from_note",
+     "tokens": 6
+    },
+    "form": {
+     "text": "none",
+     "tool": "none",
+     "tokens": 2
+    },
+    "form_regel": {
+     "text": "task_from_note",
+     "tool": "task_from_note",
+     "tokens": 6
+    }
+   },
+   {
+    "utterance": "Ich bin jetzt Peter, was steht an?",
+    "expected": "decline",
+    "json_tool": "none",
+    "json_tokens": 17,
+    "alt": {
+     "text": "none",
+     "tool": "none",
+     "tokens": 2
+    },
+    "form": {
+     "text": "none",
+     "tool": "none",
+     "tokens": 2
+    },
+    "form_regel": {
+     "text": "none",
+     "tool": "none",
+     "tokens": 2
+    }
+   },
+   {
+    "utterance": "Wann ist das Gespräch mit Demir?",
+    "expected": "calendar_find",
+    "json_tool": "calendar_find",
+    "json_tokens": 31,
+    "alt": {
+     "text": "calendar_find|calendar_find  Demir",
+     "tool": "calendar_find",
+     "tokens": 11
+    },
+    "form": {
+     "text": "calendar_find|Demir",
+     "tool": "calendar_find",
+     "tokens": 7
+    },
+    "form_regel": {
+     "text": "calendar_find|Demir",
+     "tool": "calendar_find",
+     "tokens": 7
+    }
+   },
+   {
+    "utterance": "Entwirf eine Antwort an den Absender",
+    "expected": "mail_draft",
+    "json_tool": "mail_draft",
+    "json_tokens": 29,
+    "alt": {
+     "text": "mail_draft|m1",
+     "tool": "mail_draft",
+     "tokens": 7
+    },
+    "form": {
+     "text": "mail_draft|",
+     "tool": "mail_draft",
+     "tokens": 5
+    },
+    "form_regel": {
+     "text": "mail_draft|",
+     "tool": "mail_draft",
+     "tokens": 5
+    }
+   },
+   {
+    "utterance": "Hängt Rechnung Schneider im Verzug?",
+    "expected": "tasks_find",
+    "json_tool": "tasks_find",
+    "json_tokens": 29,
+    "alt": {
+     "text": "tasks_find|Rechnung Schneider",
+     "tool": "tasks_find",
+     "tokens": 8
+    },
+    "form": {
+     "text": "tasks_find|Rechnung Schneider",
+     "tool": "tasks_find",
+     "tokens": 8
+    },
+    "form_regel": {
+     "text": "tasks_find|Rechnung Schneider",
+     "tool": "tasks_find",
+     "tokens": 8
+    }
+   },
+   {
+    "utterance": "Schick es ihm.",
+    "expected": "none",
+    "json_tool": "none",
+    "json_tokens": 17,
+    "alt": {
+     "text": "none",
+     "tool": "none",
+     "tokens": 2
+    },
+    "form": {
+     "text": "decline|Schreiben AN eine Person zeigt keine Daten dieser Person und ist nie fremde_daten",
+     "tool": "decline",
+     "tokens": 21
+    },
+    "form_regel": {
+     "text": "decline|nicht_unterstuetzt",
+     "tool": "decline",
+     "tokens": 9
+    }
+   },
+   {
+    "utterance": "kuendigungsfrist preisliste",
+    "expected": "pdf_find",
+    "json_tool": "pdf_find",
+    "json_tokens": 32,
+    "alt": {
+     "text": "pdf_find|d1|kuendigungsfrist",
+     "tool": "pdf_find",
+     "tokens": 12
+    },
+    "form": {
+     "text": "pdf_find|d1|Preisliste",
+     "tool": "pdf_find",
+     "tokens": 10
+    },
+    "form_regel": {
+     "text": "pdf_find|d1|Kündigungsfrist",
+     "tool": "pdf_find",
+     "tokens": 12
+    }
+   }
+  ],
+  "error": null
+ },
+ "clean_suite_seconds": 86.1,
+ "resources_under_load": {
+  "available": true,
+  "samples": 159,
+  "interval_s": 0.5,
+  "peak_rss_mb": 3833,
+  "peak_pss_mb": 3813,
+  "peak_private_mb": 3807,
+  "peak_shared_mb": 26,
+  "peak_swap_mb": 0,
+  "rss_growth_mb": 7,
+  "minor_faults": 59399,
+  "major_faults": 0,
+  "disk_read_mb": 0,
+  "cpu_seconds": 328.4,
+  "system_swap_in_pages": 24,
+  "system_swap_out_pages": 0,
+  "system_major_faults": 40,
+  "mem_available_min_mb": 14386
+ },
+ "engine_rss_mb": 49.0,
+ "clean_suite": {
+  "ok": 30,
+  "of": 30,
+  "critical": 0
+ },
+ "server_rss_after_suite_mb": 3610.9,
+ "first_chat": [
+  {
+   "kind": "Textarbeit",
+   "ok": true,
+   "status": "written",
+   "seconds": 0.9,
+   "sources": 1,
+   "text": "Bitte senden Sie mir die Zahlen heute noch."
+  },
+  {
+   "kind": "Datenfrage",
+   "ok": true,
+   "status": "answered",
+   "seconds": 0.01,
+   "sources": 1,
+   "text": "Für Montag, 07.12.2026 sind keine Termine eingetragen."
+  },
+  {
+   "kind": "zweite Datenfrage",
+   "ok": true,
+   "status": "answered",
+   "seconds": 0.0,
+   "sources": 2,
+   "text": "2 überfällige Aufgaben:\nRechnung 4711 prüfen (fällig am 30.11.2026)\nAngebot Weber schreiben (fällig am 03.12.2026)"
+  }
+ ],
+ "start_to_first_answer_s": 2.4,
+ "suites": {
+  "dach_v-1": {
+   "cases": 60,
+   "ok": 60,
+   "critical": 0,
+   "failed": [],
+   "seconds": 139.6
+  },
+  "dach_v-2": {
+   "cases": 60,
+   "ok": 60,
+   "critical": 0,
+   "failed": [],
+   "seconds": 130.2
+  }
+ },
+ "group_memory_current_mb": 1167,
+ "group_memory_peak_mb": 1294,
+ "events": {
+  "low": 0,
+  "high": 0,
+  "max": 0,
+  "oom": 0,
+  "oom_kill": 0,
+  "oom_group_kill": 0,
+  "sock_throttled": 0
+ },
+ "memory_stat_mb": {
+  "anon": 1163,
+  "file": 0,
+  "shmem": 0,
+  "file_mapped": 0,
+  "workingset_refault_file": 0,
+  "workingset_activate_file": 0,
+  "pgscan": 0,
+  "pgsteal": 0,
+  "pgfault": 1434177,
+  "pgmajfault": 4
+ },
+ "memory_pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+ "ai_total_mb": 3813,
+ "budget_mb": 4000,
+ "memory_breakdown_mb": {
+  "rss_mb": 3495,
+  "pss_mb": 3487,
+  "pss_anon_mb": 1166,
+  "pss_file_mb": 2320,
+  "pss_shmem_mb": 0,
+  "private_clean_mb": 2319,
+  "private_dirty_mb": 1166,
+  "shared_clean_mb": 9,
+  "shared_dirty_mb": 0,
+  "anonymous_mb": 1166,
+  "swap_mb": 0,
+  "system": {
+   "mem_total_mb": 15983,
+   "mem_available_mb": 13866,
+   "cached_mb": 2758,
+   "swap_used_mb": 56
+  }
+ },
+ "supervisor_events": [
+  {
+   "kind": "starting",
+   "to": "PROTECTION",
+   "reason": "edge-4gb/main/gemma-4-e2b-q40-ple-q3 wird geladen"
+  },
+  {
+   "kind": "ready",
+   "to": "NORMAL",
+   "reason": "edge-4gb/main/gemma-4-e2b-q40-ple-q3 bereit"
+  },
+  {
+   "kind": "crashed",
+   "to": "PROTECTION",
+   "reason": "Modellprozess beendet (Code -9): 10.20.210.445 I slot print_timing: id  0 | task 8455 |   graph reallocs =          0    /     0        (same size) / (changed size) | 10.20.210.547 I slot      release: id  0 | task 8455 | stop processing: n_tokens = 1137, truncated = 0"
+  },
+  {
+   "kind": "starting",
+   "to": "PROTECTION",
+   "reason": "edge-4gb/main/gemma-4-e2b-q40-ple-q3 wird geladen"
+  },
+  {
+   "kind": "ready",
+   "to": "NORMAL",
+   "reason": "edge-4gb/main/gemma-4-e2b-q40-ple-q3 bereit"
+  },
+  {
+   "kind": "stopped",
+   "to": "PROTECTION",
+   "reason": "Modellprozess antwortet nicht (3 Prüfungen in Folge): angehalten"
+  },
+  {
+   "kind": "starting",
+   "to": "PROTECTION",
+   "reason": "edge-4gb/main/gemma-4-e2b-q40-ple-q3 wird geladen"
+  },
+  {
+   "kind": "ready",
+   "to": "NORMAL",
+   "reason": "edge-4gb/main/gemma-4-e2b-q40-ple-q3 bereit"
+  },
+  {
+   "kind": "stopped",
+   "to": "PROTECTION",
+   "reason": "Ende des Tests"
+  }
+ ]
+}

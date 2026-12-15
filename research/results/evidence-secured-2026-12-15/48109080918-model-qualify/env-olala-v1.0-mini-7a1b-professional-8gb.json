@@ -1,0 +1,23 @@
+{
+ "profile_kind": "Cloud-Hardwareprofil (keine Kundenhardware)",
+ "cpu_model": "AMD EPYC 7763 64-Core Processor",
+ "simd": [
+  "avx",
+  "avx2",
+  "f16c",
+  "fma"
+ ],
+ "physical_cores": 2,
+ "logical_cores": 4,
+ "mem_total_bytes": 16759431168,
+ "mem_available_bytes": 15747567616,
+ "cgroup_cpu_max": null,
+ "cgroup_memory_max": null,
+ "gpu": "none",
+ "runtime_revision": "7c8d1e7d9b1fa76ec29b5cbe11db19c360a6007a",
+ "context": 4096,
+ "os_cpus_visible": 4,
+ "model_file": "Olala-v1.0-mini-7A1B-q5_k_m.gguf",
+ "model_sha256": "ed353d2632c406be9ca2022b35e4c13049d6f8f7390b1c1bb61d6a7d6b971860",
+ "quantisation": "Q5_K_M"
+}

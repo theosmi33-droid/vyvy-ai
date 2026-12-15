@@ -1,0 +1,9 @@
+{
+ "runtime_repo_commit": "8387d233a5c1024f236c53ce6d9dea8087deb535",
+ "cache_key": "llama-server-43f0459cfe6ef49cbb2d0fd1c2d3794aab3fd7d4",
+ "cache_hit": true,
+ "toolchain": "15.2.0-4.5.1-20261129.15.1",
+ "build_flags": "-DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF",
+ "binary_sha256": "4f442b381a0700b36188d187980cb2f81739b7ac6e619051f748fe6c57d82342",
+ "workflow_run": "49086852940"
+}

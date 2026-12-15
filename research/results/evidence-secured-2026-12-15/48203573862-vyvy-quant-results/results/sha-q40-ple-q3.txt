@@ -1,0 +1,1 @@
+eef9da96598c616ab545275160c86ecf62c50180cfb77fac9da5433eca3648d2  out/q40-ple-q3.gguf

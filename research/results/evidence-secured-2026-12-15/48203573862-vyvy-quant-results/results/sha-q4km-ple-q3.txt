@@ -1,0 +1,1 @@
+97ea2d6aa73f682b6adf459805c08f5d6105c6fd0803d0f271480d4d1250fce3  out/q4km-ple-q3.gguf
