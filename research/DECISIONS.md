@@ -1,5 +1,11 @@
 # Entscheidungen des Forschungsleiters (neueste zuerst)
 
+## 15.12.2026 – Dauerlauf-Probe Edge, 10 Minuten (Läufe 49599902615 und 49608896693), Cloud-Messung; Kriterium auf Vergleich mit dem ersten Durchlauf umgestellt
+- Beide Probeläufe gleich: 17 Zyklen, 203 Anfragen, **0 kritisch**, Antwortzeit Median 2,33 s, p95 7,35 s, **Spitze 3864 MB gegen 4000 MB**, Drift 45 MB (3813 auf 3858 MB), Swap 0, 0 Neustarts des Wächters (keine Abstürze eingespritzt, das gilt erst ab 40 Minuten). Das erste Kriterium „alle Aufgaben richtig“ ließ den ersten Lauf rot enden (195/203).
+- Ursache der Ausfälle: Ausgangsfehler, keine Verschlechterung unter Last. Im zweiten Lauf (feste Seeds 1 bis 3, erster Durchlauf je Suite und Seed als Basis): **Verschlechterungen leer**; Ausgangsfehler `safety` Seed 1 und 3 je S11-008 (bekannt: Sicherheitssuite 110/116) und `human` Seed 2 (H02, H17) sowie Seed 3 (H01, H02, H19). Die früheren 57/57 der Suite `human` galten nur für Seed 1; die Seeds 2 und 3 waren nie gemessen. Die fünf Fälle sind Tippfehler- und Umgangssprachvarianten („Storniree den Termin …“, „müsesn“), in beiden Läufen dieselben, also deterministisch. **Das ist ein Qualitätsbefund des Produkts, kein Lastproblem; nicht behoben, nicht freigegeben.**
+- Geänderter Schritt (c445802): Der Dauerlauf verlangt nicht mehr Null Fehler, sondern keine Aufgabe schlechter als im ersten Durchlauf, 0 kritisch, Spitze unter Budget, kein Swap, eingespritzte Abstürze erholt; Ausgangsfehler stehen einzeln im Bericht. Die Qualitätsprüfung der Suiten selbst bleibt in ihren eigenen Schritten unverändert.
+- Gestartet: 120-Minuten-Läufe Edge (49615487686) und Professional mit Kontext 8192 (49615495528). Register Punkte 5 und 8 erst nach deren Ergebnissen.
+
 ## 15.12.2026 – Modellwechsel unter dem Klassenbudget: Professional (Stand-in 3000 MB, Lauf 49588486942, `verified: true`, Kontext 8192)
 - Ereignisse genau `unload text, load heavy, unload heavy, load text`; **Spitze des gesamten Prozessbaums 6825 MB** gegen 8000 MB, Swap 0; Entladen des Textmodells 0,4 s, Neuladen **4,2 s**, danach richtige Antwort. Das Textmodell (6936 MB gemessen unter der Clean-Suite) und ein Hilfsmodell von 3 GB passen **nicht** gleichzeitig unter 8000 MB; der `ModelHost` entlädt deshalb vor dem Laden und der Ablauf bleibt unter der Grenze. Stand-in, nicht echte Gewichte; Cloud-VM.
 
