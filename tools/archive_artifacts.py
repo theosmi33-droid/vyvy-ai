@@ -63,12 +63,12 @@ def gh(*args: str) -> None:
     subprocess.run(["gh", *args], check=True)
 
 
-def fetch(dest: Path, doc: dict, with_official: bool = False) -> dict:
+def fetch(dest: Path, doc: dict, with_official: bool = False, only_official: bool = False) -> dict:
     dest.mkdir(parents=True, exist_ok=True)
     pl = plan(doc, runs_of(doc))
     entries = []
     done_runs: set[str] = set()
-    for m in pl["models"]:
+    for m in [] if only_official else pl["models"]:  # only_official: the own files are already archived and verified, they are not touched again
         if not m["run"]:
             raise SystemExit(f"{m['profile']}: Lauf des Artefakts unbekannt (Manifest)")
         if m["run"] not in done_runs:
@@ -79,7 +79,7 @@ def fetch(dest: Path, doc: dict, with_official: bool = False) -> dict:
         if got != m["sha256"]:
             raise SystemExit(f"{m['profile']}: Prüfsumme der heruntergeladenen Datei weicht ab ({got[:12]} statt {m['sha256'][:12]})")
         entries.append({"kind": "model", "profile": m["profile"], "path": str(f.relative_to(dest)), "bytes": f.stat().st_size, "sha256": got, "source_run": m["run"]})
-    for o in pl["official_files"] if with_official else []:  # the fallback's official files: fetchable from their repository today, archived so that a rebuild never depends on it
+    for o in pl["official_files"] if (with_official or only_official) else []:  # the fallback's official files: fetchable from their repository today, archived so that a rebuild never depends on it
         out = dest / "official" / o["profile"].replace("/", "__")
         subprocess.run([sys.executable, str(ROOT / "tools" / "hf_fetch_pinned.py"), "--repo", o["repo"], "--revision", o["revision"], "--pattern", o["file"], "--out", str(out), "--max-bytes", "8000000000", "--verify-sha", "--workers", "1"], check=True)
         f = out / o["file"]
@@ -87,7 +87,7 @@ def fetch(dest: Path, doc: dict, with_official: bool = False) -> dict:
         if got != o["sha256"]:
             raise SystemExit(f"{o['profile']}: Prüfsumme der offiziellen Datei weicht vom Betriebsprofil ab")
         entries.append({"kind": "official-model", "profile": o["profile"], "path": str(f.relative_to(dest)), "bytes": f.stat().st_size, "sha256": got, "repo": o["repo"], "revision": o["revision"]})
-    for r in pl["runtimes"]:
+    for r in [] if only_official else pl["runtimes"]:
         tar = dest / f"runtime-{r['repo'].replace('/', '__')}-{r['commit'][:12]}.tar.gz"
         subprocess.run(["gh", "api", f"repos/{r['repo']}/tarball/{r['commit']}"], check=True, stdout=open(tar, "wb"))
         entries.append({"kind": "runtime-source", "repo": r["repo"], "commit": r["commit"], "profiles": r["profiles"], "path": tar.name, "bytes": tar.stat().st_size, "sha256": sha256(tar)})
@@ -96,7 +96,7 @@ def fetch(dest: Path, doc: dict, with_official: bool = False) -> dict:
     return man
 
 
-def verify(dest: Path, doc: dict) -> list[str]:
+def verify(dest: Path, doc: dict, official_only: bool = False) -> list[str]:
     bad = []
     mf = dest / "ARCHIVE_MANIFEST.json"
     if not mf.is_file():
@@ -114,7 +114,7 @@ def verify(dest: Path, doc: dict) -> list[str]:
             seen_models.add(e["profile"])
             if e["sha256"] != by_profile.get(e["profile"]):
                 bad.append(f"{e['profile']}: Prüfsumme im Archiv weicht vom Betriebsprofil ab")
-    need = {p["id"] for p in doc["profiles"] if p["model"].get("recipe")}
+    need = set() if official_only else {p["id"] for p in doc["profiles"] if p["model"].get("recipe")}
     bad += [f"{i}: eigene Datei nicht im Archiv" for i in sorted(need - seen_models)]
     return bad
 
@@ -126,7 +126,10 @@ def main(argv: list[str] | None = None) -> int:
     sp = sub.add_parser("fetch")
     sp.add_argument("--dest", type=Path, required=True)
     sp.add_argument("--with-official", action="store_true", help="also the official files of the fallback profiles (pinned revision)")
-    sub.add_parser("verify").add_argument("--dest", type=Path, required=True)
+    sp.add_argument("--only-official", action="store_true", help="ONLY the official files of the fallback profiles; the own files and the sources are not fetched again")
+    vp = sub.add_parser("verify")
+    vp.add_argument("--dest", type=Path, required=True)
+    vp.add_argument("--official-only", action="store_true", help="the archive holds only the official files (no own files expected)")
     a = ap.parse_args(argv)
     sys.path.insert(0, str(ROOT))
     from vyvy_core import operating_profile as op
@@ -136,10 +139,10 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(plan(doc, runs_of(doc)), ensure_ascii=False, indent=1))
         return 0
     if a.cmd == "fetch":
-        man = fetch(a.dest, doc, a.with_official)
+        man = fetch(a.dest, doc, a.with_official, a.only_official)
         print(json.dumps({"archived": len(man["entries"]), "dest": str(a.dest)}))
         return 0
-    bad = verify(a.dest, doc)
+    bad = verify(a.dest, doc, a.official_only)
     print(json.dumps({"problems": bad}, ensure_ascii=False))
     return 1 if bad else 0
 

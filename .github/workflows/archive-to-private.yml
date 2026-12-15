@@ -14,9 +14,9 @@ on:
         type: string
         default: "theosmi33-droid/vyvy-archive"
       with_official:
-        description: "no: only the own files and the sources (Edge first, the part with the deadline); yes: additionally the official fallback files (a second run)"
+        description: "no: only the own files and the sources (Edge first, the part with the deadline); yes: additionally the official fallback files; only: ONLY the official fallback files, into their own tag (the verified own files are not touched)"
         type: choice
-        options: ["no", "yes"]
+        options: ["no", "yes", "only"]
         default: "no"
       tag:
         description: "Release tag of this archive (letters, digits, dash)"
@@ -67,8 +67,11 @@ jobs:
           set -euo pipefail
           python -m pip install -q huggingface_hub==0.36.2
           python tools/archive_artifacts.py plan > ../plan.json
-          if [ "$WITH_OFFICIAL" = yes ]; then python tools/archive_artifacts.py fetch --dest ../archive --with-official; else python tools/archive_artifacts.py fetch --dest ../archive; fi
-          python tools/archive_artifacts.py verify --dest ../archive
+          case "$WITH_OFFICIAL" in
+            yes) python tools/archive_artifacts.py fetch --dest ../archive --with-official; python tools/archive_artifacts.py verify --dest ../archive ;;
+            only) python tools/archive_artifacts.py fetch --dest ../archive --only-official; python tools/archive_artifacts.py verify --dest ../archive --official-only ;;
+            *) python tools/archive_artifacts.py fetch --dest ../archive; python tools/archive_artifacts.py verify --dest ../archive ;;
+          esac
       - name: Split below the asset limit and publish ONE release of this private repository (Edge first, restartable)
         env:
           ARCHIVE_TOKEN: ${{ secrets.VYVY_ARCHIVE_TOKEN }}
@@ -103,6 +106,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       TARGET_REPO: ${{ inputs.target_repo }}
       TAG: ${{ inputs.tag }}
+      WITH_OFFICIAL: ${{ inputs.with_official }}
     steps:
       - name: Work area on the large temporary disk
         run: |
@@ -141,4 +145,4 @@ jobs:
             cp "$f" "../restore/$p"
           done
           cd ..
-          python src/tools/archive_artifacts.py verify --dest restore | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$WITH_OFFICIAL" = only ]; then python src/tools/archive_artifacts.py verify --dest restore --official-only | tee -a "$GITHUB_STEP_SUMMARY"; else python src/tools/archive_artifacts.py verify --dest restore | tee -a "$GITHUB_STEP_SUMMARY"; fi
