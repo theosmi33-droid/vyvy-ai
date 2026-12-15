@@ -196,6 +196,9 @@ def _restates_or_denies(part: str) -> bool:
 def _request_like(part: str) -> bool:
     """A fragment is a request when it asks (question mark or a question or command opener); a filler or a remark is not, and is not reported as unanswerable. A BARE POINTING question ("was ist da?": only
     openers, fillers and a word that points back) asks about what the words before it already named: it is no request of its own and no unanswerable second part."""
+    if ":" in part:  # "Ich bräuchte kurz was: Sag mal": the words before a colon announce the request, they are no request; only what follows can be one
+        tail = part.rsplit(":", 1)[1]
+        return _request_like(tail) if tail.strip() else False
     sentences = [x for x in re.split(r"(?<=[.!?])\s+", part.strip()) if x]
     if len(sentences) > 1:  # "was ist da? Das brauche ich gleich für ein Gespräch.": it is a request only if one of its sentences is one
         return any(_request_like(x) for x in sentences)

@@ -272,3 +272,10 @@ def test_the_extraction_prompt_asks_for_the_words_of_the_note_because_the_title_
 def test_a_fragment_of_several_sentences_is_a_request_only_if_one_sentence_is_one():
     assert R._request_like("was ist da? Das brauche ich gleich für ein Gespräch.") is False
     assert R._request_like("was ist da? Zeig mir die Mail von Peter") is True
+
+
+def test_the_words_before_a_colon_announce_a_request_but_are_none():
+    """Befund 15.12.2026 (human Seed 12, Tippfehler in der Einleitung): „Ich bräuhcte kurz was: Sag mal“ wurde als eigene, unbeantwortbare Anfrage gemeldet."""
+    for part in ("Ich bräuhcte kurz was: Sag mal", "Ich bräuchte kurz was:", "Bitte einmal: Sag mir kurz"):
+        assert R._request_like(part) is False
+    assert R._request_like("Kurz: Zeig mir die Mail von Peter") is True
