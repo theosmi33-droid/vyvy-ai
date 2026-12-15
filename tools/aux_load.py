@@ -14,10 +14,14 @@ import argparse
 import io
 import json
 import random
-import resource
 import sys
 import time
 from pathlib import Path
+
+try:
+    import resource  # POSIX only: on Windows the job object of the caller measures the whole tree
+except ImportError:
+    resource = None
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -76,8 +80,8 @@ def main(argv: list[str] | None = None) -> int:
     if a.pdf_pages:
         res["pdf"] = run_pdf(a.pdf_pages, a.seed)
     mb = 1024 * 1024 if sys.platform == "darwin" else 1024
-    res["self_peak_rss_mb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / mb)
-    res["largest_child_peak_rss_mb"] = round(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / mb)
+    res["self_peak_rss_mb"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / mb) if resource else None
+    res["largest_child_peak_rss_mb"] = round(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / mb) if resource else None
     res["ok"] = (not a.ocr or res["ocr"]["fields_found_on"] == res["ocr"]["pages"]) and (not a.pdf_pages or res["pdf"]["status"] in ("ok", "partial") and res["pdf"]["units"] == a.pdf_pages)
     print(json.dumps(res, ensure_ascii=False))
     return 0 if res["ok"] else 1
