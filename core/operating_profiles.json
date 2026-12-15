@@ -49,10 +49,10 @@
     "note": "Standard der Laufzeit (nicht verändert), im Qualifikationslauf so gemessen"
    },
    "prompt_cache": {
-    "cache_ram_mb": 256,
+    "cache_ram_mb": 64,
     "ctx_checkpoints": 4,
     "slot_save_path": "slots",
-    "note": "begrenzt den Prompt-Cache (Standard der Laufzeit 8192 MB zählt sonst in den Gesamtspeicher); Slots werden beim Wechsel der Person gelöscht"
+    "note": "begrenzt den Prompt-Cache (Standard der Laufzeit 8192 MB zählt sonst in den Gesamtspeicher); Slots werden beim Wechsel der Person gelöscht. Edge Gemma: 64 statt 256 MB, belegt in zwei Messreihen (Spitze 3800 statt 3857/3860 MB, Drift 16 bis 18 statt 50 MB in 10 Minuten, Läufe 49658259312 und 49663810545 gegen die Kontrolle 49663786731); Dauerlauf 120 Minuten steht aus"
    },
    "tuning": {
     "threads": {
