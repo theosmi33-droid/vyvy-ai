@@ -1,0 +1,106 @@
+{
+ "schema": 1,
+ "note": "Archivierte Arbeitsabläufe (reversibel): `python tools/workflow_archive.py restore <datei>` stellt sie wieder her.",
+ "entries": [
+  {
+   "file": "litert-bytes.yml",
+   "archived_on": "2026-12-15",
+   "package": 1,
+   "original_state": "Messlauf",
+   "purpose": "Mission \"autonomous performance engineering\", bottleneck 1. The E2B `.litertlm` file of Google (pinned revision, hash recorded) is described and unpacked with the official command line; every TFLite m",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-10",
+   "way_back": "python tools/workflow_archive.py restore litert-bytes.yml"
+  },
+  {
+   "file": "litert-maxtokens.yml",
+   "archived_on": "2026-12-15",
+   "package": 1,
+   "original_state": "Messlauf",
+   "purpose": "Upstream issue 2568 reports that the decode rate falls with the ALLOCATED key-value size, not only with its filling (i5-1035G1, E4B: 6.28 -> 1.40 tok/s at 2048 -> 65536). Hypothesis: with the model de",
+   "reason": "Ergebnis in E-007; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-10",
+   "way_back": "python tools/workflow_archive.py restore litert-maxtokens.yml"
+  },
+  {
+   "file": "litert-native.yml",
+   "archived_on": "2026-12-15",
+   "package": 1,
+   "original_state": "Messlauf",
+   "purpose": "The documentation of the native interface (litert_lm, ctypes wrapper of litert-lm-api) is checked by running it: constrained decoding with a regex and a JSON schema (LLGuidance), thinking off, isolati",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-10",
+   "way_back": "python tools/workflow_archive.py restore litert-native.yml"
+  },
+  {
+   "file": "litert-offline.yml",
+   "archived_on": "2026-12-15",
+   "package": 1,
+   "original_state": "Messlauf",
+   "purpose": "Commercial-readiness item \"local operation proven\": the model file is fetched first (that is installation, not operation); then the engine answers the suites inside a Linux network namespace that has ",
+   "reason": "Ergebnis in E-056; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-10",
+   "way_back": "python tools/workflow_archive.py restore litert-offline.yml"
+  },
+  {
+   "file": "litert-platforms.yml",
+   "archived_on": "2026-12-15",
+   "package": 1,
+   "original_state": "Messlauf",
+   "purpose": "Hardware-coverage mission. Until now the container build of Gemma 4 E2B ran only on Linux x86 and Linux ARM. Windows and Apple Silicon are the platforms of most office computers. Method per platform: ",
+   "reason": "Ergebnis in E-013, E-038; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-10",
+   "way_back": "python tools/workflow_archive.py restore litert-platforms.yml"
+  },
+  {
+   "file": "litert-prefix.yml",
+   "archived_on": "2026-12-15",
+   "package": 1,
+   "original_state": "Messlauf",
+   "purpose": "Follow-up to the one-engine run 48489491724: 88 % of the model time of its four suites was prefill, because every routing and extraction call starts a fresh conversation and reads the long instruction",
+   "reason": "Ergebnis in E-002, E-006, E-020; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-10",
+   "way_back": "python tools/workflow_archive.py restore litert-prefix.yml"
+  },
+  {
+   "file": "litert-profile.yml",
+   "archived_on": "2026-12-15",
+   "package": 1,
+   "original_state": "Messlauf",
+   "purpose": "Priority 1 and 2 of the breakthrough mission. The static weight size of the container (778 MB main graph) is not a measured DRAM transfer. Here the running engine is looked at: which kernels the libra",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-10",
+   "way_back": "python tools/workflow_archive.py restore litert-profile.yml"
+  },
+  {
+   "file": "litert-profile2.yml",
+   "archived_on": "2026-12-15",
+   "package": 1,
+   "original_state": "Messlauf",
+   "purpose": "Follow-up to litert-profile (run 48494868326). Findings of that run: the library is stripped (dynamic symbols only), so symbol searches found nothing and perf shows raw addresses; the call-graph repor",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-10",
+   "way_back": "python tools/workflow_archive.py restore litert-profile2.yml"
+  },
+  {
+   "file": "ref-litert.yml",
+   "archived_on": "2026-12-15",
+   "package": 1,
+   "original_state": "Messlauf",
+   "purpose": "Mission 50, phase 2. Reproduction of the published CPU path: the official `litert-lm` Python package (Apache-2.0, PyPI) and Google's E2B file (apache-2.0, not gated, pinned revision, hash recorded). T",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-09; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-09",
+   "way_back": "python tools/workflow_archive.py restore ref-litert.yml"
+  },
+  {
+   "file": "mtp-native.yml",
+   "archived_on": "2026-12-15",
+   "package": 1,
+   "original_state": "Forschung",
+   "purpose": "The original Qwen/Qwen3.5-4B checkpoint ships a multi-token-prediction head (15 tensors mtp.*, verified in model.safetensors.index.json), and the converters of the pinned fork and of upstream llama.cp",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-07",
+   "way_back": "python tools/workflow_archive.py restore mtp-native.yml"
+  }
+ ]
+}

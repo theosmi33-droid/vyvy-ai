@@ -104,7 +104,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "zuletzt vor 0.2 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -1636,14 +1636,14 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 14,
-    "last_run": "2026-12-15T11:29:25Z",
-    "last_conclusion": "failure",
-    "active_now": 0
+    "total_runs": 16,
+    "last_run": "2026-12-15T12:03:13Z",
+    "last_conclusion": null,
+    "active_now": 1
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.0 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "läuft gerade; zuletzt vor 0.0 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -3009,8 +3009,8 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 526,
-    "last_run": "2026-12-15T11:33:34Z",
+    "total_runs": 531,
+    "last_run": "2026-12-15T12:04:23Z",
     "last_conclusion": "success",
     "active_now": 0
    },
@@ -3798,14 +3798,14 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 96,
-    "last_run": "2026-12-14T19:37:03Z",
-    "last_conclusion": "success",
-    "active_now": 0
+    "total_runs": 97,
+    "last_run": "2026-12-15T11:52:31Z",
+    "last_conclusion": null,
+    "active_now": 1
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; zuletzt vor 0.7 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "laut Repository-Karte aktuell; läuft gerade; zuletzt vor 0.0 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -3942,14 +3942,14 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 532,
-    "last_run": "2026-12-15T11:29:25Z",
+    "total_runs": 535,
+    "last_run": "2026-12-15T12:04:00Z",
     "last_conclusion": "success",
-    "active_now": 0
+    "active_now": 1
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
+   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; läuft gerade; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
