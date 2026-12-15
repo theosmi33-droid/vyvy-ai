@@ -32,6 +32,11 @@ on:
         type: choice
         options: ["no", "yes"]
         default: "no"
+      scope:
+        description: "all: parity, perplexity, pair and every suite; ppl_and_paths: only perplexity and the text paths chat and direct (the rest of an earlier run stays valid, the export is repeated because weights are never kept)"
+        type: choice
+        options: [all, ppl_and_paths]
+        default: all
       evaluate:
         description: "yes: after the export tokenizer, perplexity, answers and suites; no: export and manifest only"
         type: choice
@@ -53,6 +58,7 @@ jobs:
       EVALUATE: ${{ inputs.evaluate }}
       MEMORY_MODE: ${{ inputs.memory_mode }}
       REHEARSAL: ${{ inputs.rehearsal }}
+      SCOPE: ${{ inputs.scope }}
       GH_TOKEN: ${{ github.token }}
       LITERT_E2B_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
       LITERT_E4B_REV: f254b5ba6e36f7d89cc7892e268e9877bc20f0a0
@@ -61,7 +67,7 @@ jobs:
       - name: Validate the inputs
         run: |
           set -euo pipefail
-          [[ "$MODEL" =~ ^(e2b|e4b)$ && "$RECIPE" =~ ^[a-z0-9_]{5,60}$ && "$RUNS" =~ ^[12]$ && "$EVALUATE" =~ ^(yes|no)$ && "$MEMORY_MODE" =~ ^(low|default)$ && "$REHEARSAL" =~ ^(yes|no)$ ]]
+          [[ "$MODEL" =~ ^(e2b|e4b)$ && "$RECIPE" =~ ^[a-z0-9_]{5,60}$ && "$RUNS" =~ ^[12]$ && "$EVALUATE" =~ ^(yes|no)$ && "$MEMORY_MODE" =~ ^(low|default)$ && "$REHEARSAL" =~ ^(yes|no)$ && "$SCOPE" =~ ^(all|ppl_and_paths)$ ]]
           if [ "$MODEL" = e2b ]; then
             echo "PROFILE=edge-4gb/main/gemma-4-e2b-q40-ple-q3" >> "$GITHUB_ENV"; echo "ARTIFACT_RUN=48203573862" >> "$GITHUB_ENV"; echo "ORIGINAL=gemma-4-e2b-it-qat-unquantized" >> "$GITHUB_ENV"; echo "CACHE=4096" >> "$GITHUB_ENV"
           else
@@ -167,7 +173,7 @@ jobs:
           echo "$msha  model-dl/$mfile" | sha256sum -c -
       - name: Tokenizer parity of the own export against the frozen GGUF
         timeout-minutes: 15
-        if: ${{ inputs.evaluate == 'yes' }}
+        if: ${{ inputs.evaluate == 'yes' && inputs.scope == 'all' }}
         continue-on-error: true
         run: |
           set -uo pipefail
@@ -191,7 +197,7 @@ jobs:
           python tools/litert_ppl.py --model "$OWN_FILE" --text eval.txt --chunks 20 --out ppl-own.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Four business turns, A B C in the same VM (speed, memory from outside, answers) and the agreement of the answers
         timeout-minutes: 45
-        if: ${{ inputs.evaluate == 'yes' }}
+        if: ${{ inputs.evaluate == 'yes' && inputs.scope == 'all' }}
         continue-on-error: true
         run: |
           set -uo pipefail
@@ -205,9 +211,9 @@ jobs:
             --cache-dir /tmp/litert-cache-google --cache-dir /tmp/litert-cache-own --reps 1 --out pair-google-own.json | tee -a "$GITHUB_STEP_SUMMARY"
           python tools/text_agreement.py --report pair-llama-own.json --a llama --b own --out agreement-llama-own.json | tee -a "$GITHUB_STEP_SUMMARY"
           python tools/text_agreement.py --report pair-google-own.json --a google --b own --out agreement-google-own.json | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Suites with the own export as the one engine (clean, human, dach, safety, ambig, text in three paths)
+      - name: Core suites with the own export as the one engine (clean, human, dach, safety, ambig, text product path)
         timeout-minutes: 120
-        if: ${{ inputs.evaluate == 'yes' }}
+        if: ${{ inputs.evaluate == 'yes' && inputs.scope == 'all' }}
         continue-on-error: true
         run: |
           set -uo pipefail
@@ -215,6 +221,12 @@ jobs:
             IFS=: read -r s seed n <<< "$item"
             timeout 3000 env VYVY_COMPACT_ROUTE=1 python -m vyvy_core.cases --litert-model "$OWN_FILE" --litert-threads 4 --litert-max-tokens "$CACHE" --suite "$s" --n "$n" --seed "$seed" --out "own-$s-$seed.json" 2>&1 | tail -2 | tee -a "$GITHUB_STEP_SUMMARY"
           done
+      - name: Text paths chat and direct with the own export as the one engine
+        if: ${{ inputs.evaluate == 'yes' }}
+        continue-on-error: true
+        timeout-minutes: 100
+        run: |
+          set -uo pipefail
           for path in chat direct; do
             for seed in 1 2; do
               if [ "$path" = chat ]; then export VYVY_FREE_CHAT=1; unset VYVY_DIRECT; else export VYVY_DIRECT=1; unset VYVY_FREE_CHAT; fi

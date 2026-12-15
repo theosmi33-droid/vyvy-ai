@@ -31,7 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     import litert_lm as L
 
     text = a.text.read_text(encoding="utf-8")
-    eng = L.Engine(a.model, backend=L.Backend.CPU(thread_count=a.threads), cache_dir=tempfile.mkdtemp(prefix="ppl-cache-"), max_num_tokens=a.window + 64)
+    eng = L.Engine(a.model, backend=L.Backend.CPU(thread_count=a.threads), cache_dir=tempfile.mkdtemp(prefix="ppl-cache-"), max_num_tokens=4096)  # the container's own cache length: a smaller value than its prefill and cache signatures make the allocation fail (run 49438148787)
     rows, total_ll, total_tok = [], 0.0, 0
     try:
         toks = list(eng.tokenize(text))
