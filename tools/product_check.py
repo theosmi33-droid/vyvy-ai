@@ -462,6 +462,7 @@ def main(argv: list[str] | None = None) -> int:
         results = {"cycles": 0, "requests": 0, "ok": 0, "critical": 0, "turn_seconds": [], "failed_examples": [], "kills": [], "per_suite": {}, "baseline_failed": [], "regressions": []}
         baseline: dict = {}  # (suite, seed) -> ids that failed on the FIRST visit (same server, same cases, temperature 0)
         n_cycle = 0
+        spans: list[tuple[str, float, float]] = []  # (suite, wall start, wall end) of every cycle: the peak of the memory per suite is read from the samples afterwards
         while time.monotonic() < t_end:
             name, _ = cycle[n_cycle % len(cycle)]
             seed = 1 + (n_cycle // len(cycle)) % 3  # three fixed seeds: the first visit of (suite, seed) is the baseline, later visits must not get worse
@@ -477,12 +478,14 @@ def main(argv: list[str] | None = None) -> int:
                 argv_c = [sys.executable, str(ROOT / "tools" / "aux_load.py"), "--ocr", "6", "--pdf-pages", "100", "--seed", str(seed)]
             else:
                 argv_c = [sys.executable, "-m", "vyvy_core.cases", "--url", rt.url, "--suite", name, "--n", "1", "--seed", str(seed), "--out", str(out_f)]
+            t_wall0 = time.time()
             child_ref["p"] = subprocess.Popen(argv_c, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             try:
                 child_ref["p"].communicate(timeout=1800)
             except subprocess.TimeoutExpired:
                 child_ref["p"].kill()
             child_ref["p"] = None
+            spans.append((name, t_wall0, time.time()))
             ps = results["per_suite"].setdefault(name, {"runs": 0, "ok": 0, "of": 0, "critical": 0})
             ps["runs"] += 1
             if name != "aux" and out_f.is_file():
@@ -513,6 +516,11 @@ def main(argv: list[str] | None = None) -> int:
         sampler.stop()
         pss = [(tm, (s.get("pss") or s.get("pss_b") or 0)) for tm, s in sampler.samples if isinstance(s, dict)]
         vals = [v / 1e6 for _, v in pss if v]
+        peak_by_suite: dict = {}
+        for nm_, a_, b_ in spans:
+            in_span = [v / 1e6 for tm, v in pss if a_ <= tm <= b_ and v]
+            if in_span:
+                peak_by_suite[nm_] = max(peak_by_suite.get(nm_, 0), round(max(in_span)))
         k5 = max(len(vals) // 12, 1)  # first and last twelfth of the run: the drift
         first, last = (statistics.mean(vals[:k5]), statistics.mean(vals[-k5:])) if vals else (0, 0)
         ts = sorted(results.pop("turn_seconds"))
@@ -521,7 +529,7 @@ def main(argv: list[str] | None = None) -> int:
         results["critical"] = sum(v["critical"] for v in results["per_suite"].values())
         summ = {k: v for k, v in sampler.summary().items() if k != "timeline_rss_mb"}
         rep["soak"] = {**results, "minutes": a.soak_minutes, "turn_seconds_median": round(statistics.median(ts), 2) if ts else None, "turn_seconds_p95": round(ts[int(len(ts) * 0.95) - 1], 2) if ts else None, "turns": len(ts),
-                       "pss_first_mb": round(first), "pss_last_mb": round(last), "pss_drift_mb": round(last - first), "pss_peak_mb": summ.get("peak_pss_mb"), "budget_mb": budget_s, "swap_mb": summ.get("peak_swap_mb"),
+                       "pss_first_mb": round(first), "pss_last_mb": round(last), "pss_drift_mb": round(last - first), "pss_peak_mb": summ.get("peak_pss_mb"), "pss_peak_by_suite_mb": peak_by_suite, "budget_mb": budget_s, "swap_mb": summ.get("peak_swap_mb"),
                        "supervisor_restarts": sum(1 for e in rt.sup.events if e.kind == "crashed")}
         so = rep["soak"]
         print(json.dumps(so, ensure_ascii=False, default=str), flush=True)
