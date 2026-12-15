@@ -2591,13 +2591,13 @@
    "E-127"
   ],
   "commit": "",
-  "run_id": "Versuch 1 49378656984 (Läufer verlor die Verbindung, float32); 2 49396751224 (Konverter V2 ohne TensorFlow-Nightly); 3 49401829067 (bfloat16 im Standardkonverter: numpy-Fehler); 4 49404851469 (V2 mit tf-nightly 2.23.0.dev20261203: Export gelungen, danach Fehler im eigenen Smoke-Test); 5 49422921962 (läuft)",
+  "run_id": "Versuche 1 bis 4: 49378656984, 49396751224, 49401829067, 49404851469 (Fehler, siehe quality); 5: 49422921962 (Export gelungen, 2 Exporte: ein Block von 37 Bytes verschieden); 6: 49438143746 (echter Lauf, Auswertung Teil 1) und Probelauf 49438148787; Teil 2: 49458784248 (Perplexität, Textpfade), Probelauf 49458789029",
   "workflow": "litert-export.yml",
   "runtime_version": "litert-torch 0.11.1, litert-lm-api 0.20.1",
   "hardware": "GitHub-Runner 16 GB",
   "model_hash": "",
-  "quality": "ZWISCHENERGEBNIS Versuch 4: Export des gepinnten Originals (google/gemma-4-E2B-it-qat-q4_0-unquantized, Revision 6befbaca) mit litert-torch 0.11.1, Rezept dynamic_wi4b32_afp32, Kontext 4096, nur Textmodell, bfloat16 über Konverter V2 mit tf-nightly 2.23.0.dev20261203, Gewichte gestreamt: model.litertlm 2 794 946 560 Byte (Googles Behälter 2,58 GB, mit Vision und Audio), Dauer 2566 s und 2454 s je Export, Spitze nicht ausgewiesen. Zwei Exporte desselben Rezepts haben gleiche Dateimenge und Größe, aber NICHT gleiche Bytes (differing: model.litertlm); Ursache (Metadaten oder Arithmetik) wird im fünften Lauf durch eine Differenzkarte bestimmt. ModelInfo des eigenen Containers: max_context_tokens 4096, is_dynamic_context True, kein Denken, keine Werkzeugaufrufe, keine spekulative Dekodierung. Smoke-Test scheiterte an einem Fehler des Arbeitsablaufs (Umgebungsvariable im selben Schritt gelesen); Qualitäts- und Tempomessung fehlen noch.",
-  "decision": "Experiment innerhalb der Autorisierung vom 14.12.2026; kein Modellwechsel, keine Freigabe.",
+  "quality": "TEIL 1 (Lauf 49438143746, eigener Export dynamic_wi4b32_afp32, 2 794 946 560 Byte, nur Textmodell): Tokenizer 14/14 gleich; Antworten 0/8 gleich gegen GGUF und gegen Googles Behälter; Suiten clean 30/30, human 57/57, dach 10/10, safety 116/116 und 116/116, ambig 41/42, Text Produktpfad 86/156 (llama.cpp 85, Google 82), freier Chat Seed 1 70/78, kritisch 0. ABER: PSS 4150 MB (anonym 2501) gegen llama.cpp 2508 und Google 1455; Erzeugung 10,4 tok/s gegen 18,0 und 27,1. Der E-127-Vorteil von LiteRT-LM kam aus Googles Gewichtspackung (2/4/8 Bit), nicht aus der Engine. Reproduzierbarkeit: zwei Exporte unterscheiden sich in einem Block von 37 Bytes am Anfang. Fehlerchronik: V1 float32 sprengt 16 GB; V2 braucht tf-nightly; bfloat16 im Standardkonverter scheitert; Smoke-Test zweimal an eigenem Ablauffehler. Teil 2 (Perplexität B gegen C, Textpfade chat und direct) läuft.",
+  "decision": "Kein Wechsel. Eigenes LiteRT mit durchgehend int4 ist langsamer (10,4 gegen 18,0 tok/s) und größer (4150 gegen 2508 MB) als llama.cpp; der Vorteil von E-127 gehört zu Googles Behälter. Nächster begründeter Versuch: Rezept gemma4_mixed48_b32_octav (E-131).",
   "reason": ""
  },
  {
@@ -2644,6 +2644,28 @@
   "model_hash": "eigene Datei q40-ple-q3 und Googles Behälter",
   "quality": "ERGEBNIS: llama.cpp wird bei E2B unter 3000 MB und bei E4B bis 4000 MB beendet (anonymer Speicher 2490 und 4206 MB), läuft ab 3000 und 5000 MB; LiteRT-LM läuft bei 1500 MB (E2B) und 3000 MB (E4B), Speicherdruck bis 0,6 % der Zeit, Kaltstart E4B 30 s bei 3000 MB. Prozess des Modells, nicht der gesamte KI-Stack; vier Züge; ohne gleichzeitige Bürosoftware; schnelle Platte der Cloud-VM.",
   "decision": "Keine Freigabe, kein Wechsel; die Hälfte des LiteRT-Speichers sind verdrängbare Dateiseiten, das ist ein Vorteil bei knappem RAM und ein Risiko auf langsamen Platten; Messung mit echter Bürosoftware und echter Platte steht aus.",
+  "reason": ""
+ },
+ {
+  "id": "E-131",
+  "priority": 1,
+  "provider": "github-actions",
+  "requirements": [
+   "RQ-AI-01"
+  ],
+  "hypothesis": "Das Mischrezept gemma4_mixed48_b32_octav (int4 blockweise 32 mit OCTAV, int8 für die Per-Layer-Schichten) senkt Speicher und hebt das Tempo des eigenen LiteRT-Exports über die 17 tok/s von llama.cpp auf derselben VM, bei gleicher Qualität",
+  "status": "QUEUED",
+  "depends_on": [
+   "E-128"
+  ],
+  "commit": "",
+  "run_id": "",
+  "workflow": "litert-export.yml (recipe=gemma4_mixed48_b32_octav)",
+  "runtime_version": "litert-torch 0.11.1",
+  "hardware": "GitHub-Runner 16 GB",
+  "model_hash": "",
+  "quality": "Abbruchkriterium: Tempo unter 17 tok/s oder PSS über 2508 MB bei der Paarmessung auf derselben VM, dann ist die Aussage: kein Engine-Vorteil bei gleicher Gewichtsgüte.",
+  "decision": "",
   "reason": ""
  }
 ]

@@ -151,6 +151,31 @@ Harte Gruppengrenze (systemd-Scope, `MemoryMax`, `MemorySwapMax=0`), je Engine z
 - Die Aussage gilt für kurze Unterhaltungen mit vier Zügen. Lange Kontexte, mehrere Dokumente und gleichzeitige Bürosoftware sind damit **nicht** belegt: unter echtem Druck steigt der Anteil des Neulesens vom Datenträger, und auf einer langsamen Platte (HDD) kann die Verdrängung das Tempo deutlich stärker kosten als in der Cloud-VM mit schneller Platte.
 - **Folgerung für 4 und 8 GB Systemspeicher** (Rechnung, nicht Qualifikation): Zieht man von 4096 MB beispielhaft 1500 MB für Betriebssystem und Bürosoftware ab, bleiben rund 2600 MB. Dort läuft LiteRT E2B mit gemessen 1450 MB, llama.cpp mit 2506 MB gerade so nicht sicher (an der Grenze, beendet bei 2500 MB). Bei 8192 MB abzüglich 1500 MB bleiben 6700 MB: E4B läuft mit beiden, mit llama.cpp bei kurzem Kontext 4221 MB, bei langem Kontext 6915 MB (Lauf 48299734991) nur knapp. Die Annahme 1500 MB für Betriebssystem und Büro ist ein Platzhalter, die Messung auf echten Geräten steht aus.
 
+## E-128 Ergebnis, Teil 1: der eigene LiteRT-Export (Lauf 49438143746, 15.12.2026; Perplexität und Textpfade in Teil 2)
+
+**Wichtigster Befund: Mit einer vergleichbaren durchgehenden int4-Quantisierung ist LiteRT-LM auf dieser CPU nicht schneller und nicht kleiner als llama.cpp; der Vorteil in E-127 kam aus Googles Behälter, nicht aus der Engine allein.**
+
+Was exportiert wurde: das gepinnte Original `google/gemma-4-E2B-it-qat-q4_0-unquantized` (Revision 6befbaca), `litert-torch` 0.11.1, Rezept `dynamic_wi4b32_afp32` (int4 blockweise 32, Aktivierungen float32), Konverter V2 mit `tf-nightly` 2.23.0.dev20261203, bfloat16 verfolgt, Kontext 4096, nur Textmodell (ohne Vision und Audio), Gewichte streamend gelesen. Das Rezept ist ein Name, nicht die eingefrorene Quantisierung `q40-ple-q3` (Q4_0 mit 32er Blöcken, Per-Layer-Einbettungen Q3_K): gleiche nominale Blockbreite, nicht gleiche Skalen, Aufbau oder Bytes. Die Gewichte verließen den Läufer nicht.
+
+| Messwert (dieselbe VM, 2 Kerne, 4 Threads, PSS von außen) | A llama.cpp, eigene GGUF (`-lm none`) | B Googles Behälter | C eigener Export |
+|---|---:|---:|---:|
+| Datei | 2,43 GB | 2,58 GB (mit Vision und Audio) | **2,79 GB** (nur Text) |
+| Export, Dauer | – | – | 2413 s (ein Lauf) |
+| PSS-Spitze warm | 2508 MB | **1455 MB** (anonym 313, Datei 1142) | **4150 MB** (anonym 2501, Datei 1649) |
+| Erzeugung Zug 1 warm | 18,0 tok/s | **27,1 tok/s** | **10,4 tok/s** |
+| Erstes Wort Zug 1 warm | 0,91 s | 0,50 s | 1,06 s |
+| Start kalt / warm | 6,8 / 2,1 s | 4,5 / 0,25 s | 7,7 bis 8,7 / 3,7 s |
+| Tokenizer, 14 deutsche Texte | – | gleich wie A | **14 von 14 gleich** |
+| Antworten (4 Züge, greedy) gegen A / gegen B | – | – | 0 von 8 gleich (Präfix 15 % und 13 %) |
+
+Reproduzierbarkeit des Exports (Lauf 49422921962, zwei Exporte desselben Rezepts): gleiche Dateimenge, gleiche Größe, **ein Block von 37 Bytes am Dateianfang unterscheidet sich, sonst bytegleich** (Metadaten, nicht Arithmetik). Container-Angaben: dynamischer Kontext, 4096 Token, keine Denkfunktion, keine Werkzeugaufrufe, keine spekulative Dekodierung.
+
+Qualität des eigenen Exports als einzige Engine (Entwicklungsmengen, Produktpfad, 0 kritische Fehler in allen Suiten): clean 30/30, human 57/57, dach 10/10, safety 116/116 und 116/116, ambig 41/42 (derselbe Fall wie bei A und B), Textsuite Produktpfad 43 und 43 von 78 = **86 von 156** (A 85, B 82), freier Chat Seed 1: 70 von 78. Die Qualität des eigenen Exports ist damit auf diesen Mengen **gleichwertig bis geringfügig besser** als die beiden Vergleichsdateien; das ist keine Aussage über unabhängige Mengen.
+
+**Deutung (Rechnung und Beobachtung, nicht bewiesen):** (1) Die Geschwindigkeit hängt an Bytes und Kernel: Googles Behälter liest nur 0,78 GB je Token (int2/int4/int8), der eigene int4-Behälter deutlich mehr; zusätzlich lädt LiteRT-LM den eigenen Behälter mit 2,5 GB anonymem Speicher (vermutlich umgepackte Gewichte im Arbeitsspeicher), Googles Behälter nur mit 0,3 GB anonym, der Rest gemappt. (2) Eine Entscheidung „LiteRT-LM statt llama.cpp“ ist damit **nicht** eine Entscheidung über die Engine, sondern über Googles Gewichtspackung (Gemisch aus 2, 4 und 8 Bit), die wir nicht selbst herstellen können: das Rezept `dynamic_wi4b32_afp32` reproduziert sie nicht. (3) Offen und als nächster Versuch begründet: das Mischrezept `gemma4_mixed48_b32_octav` (int4 blockweise mit int8 für die Per-Layer-Schichten) kommt dem Gemisch näher; Hypothese: es senkt Speicher und hebt das Tempo über 17 tok/s (die Marke von llama.cpp auf derselben VM). Trifft das nicht zu, ist die Gesamtaussage: kein Engine-Vorteil bei gleicher Gewichtsgüte.
+
+**Folge für die Entscheidung:** Kein Wechsel. Der Weg „eigenes LiteRT mit eigener Quantisierung“ ist technisch gangbar (Export, Tokenizer, Qualität in Ordnung), aber heute **langsamer und größer als die Referenz**. Googles Behälter bleibt Vergleichsartefakt (nicht eingefroren, nicht unser Gewicht); sein Einsatz wäre eine Modellentscheidung des Eigentümers (andere Datei, Quantisierung 2/4/8 Bit, E2B 3 bis 5 Textfälle unter der Referenz) und keine reine Laufzeitwahl.
+
 ## Nachtrag E-127 (14.12.2026, Läufe 49357632228, 49357641110, 49357650032, 49357697108, 49357718603, 49363927437, 49363940017, 49364338069, 49364348276, 49364355308, 49364364315)
 
 **E4B auf demselben Stand, llama.cpp gegen LiteRT-LM (gleiche Fälle, gleiche Seeds):**
