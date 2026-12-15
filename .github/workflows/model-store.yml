@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "probe = tiny test file through the whole path; qwen4 = the extracted Qwen4 weights and evidence"
+        description: "probe = tiny test file through the whole path; qwen4 = the extracted Qwen4 weights and evidence; router = the router candidate of the run run_router (artifact router-gguf)"
         type: choice
-        options: [probe, qwen4]
+        options: [probe, qwen4, router]
         default: probe
       run_ingest:
         description: "qwen4: run id of the ingest (qwen4-group-*)"
@@ -23,6 +23,10 @@ on:
         default: ""
       run_candidate:
         description: "qwen4: run id of the candidate build (qwen4-vyvy-candidate-*, qwen4-reports)"
+        type: string
+        default: ""
+      run_router:
+        description: "router: run id whose artifact router-gguf is stored (for example 48941794484, candidate TR-005)"
         type: string
         default: ""
       reuse_run_id:
@@ -61,6 +65,7 @@ jobs:
       RUN_INGEST: ${{ inputs.run_ingest }}
       RUN_JOINT: ${{ inputs.run_joint }}
       RUN_CANDIDATE: ${{ inputs.run_candidate }}
+      RUN_ROUTER: ${{ inputs.run_router }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -115,6 +120,14 @@ jobs:
           run-id: ${{ inputs.run_candidate }}
           github-token: ${{ github.token }}
 
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: ${{ inputs.mode == 'router' && inputs.run_router != '' }}
+        with:
+          name: router-gguf
+          path: router_dl
+          run-id: ${{ inputs.run_router }}
+          github-token: ${{ github.token }}
+
       - name: Build the payload
         run: |
           set -euo pipefail
@@ -122,6 +135,9 @@ jobs:
           if [ "$MODE" = probe ]; then
             head -c 3000000 /dev/urandom > payload/probe.bin
             echo '{"purpose":"store round trip test, no model"}' > payload/README.json
+          elif [ "$MODE" = router ]; then
+            [[ "$RUN_ROUTER" =~ ^[0-9]{6,20}$ ]] || { echo "run_router fehlt"; exit 2; }
+            python tools/model_store_payload.py router --src router_dl --out payload | tee -a "$GITHUB_STEP_SUMMARY"
           else
             cand=$(find candidate_dl -maxdepth 2 -name model.safetensors.index.json -printf '%h\n' 2>/dev/null | head -1 || true)
             python tools/model_store_payload.py qwen4 --parts parts ${cand:+--candidate "$cand"} --reports reports --out payload | tee -a "$GITHUB_STEP_SUMMARY"
@@ -133,6 +149,7 @@ jobs:
           set -euo pipefail
           parent=$(python -c "import json,os; print(json.dumps({'repo':'Qwen/Qwen4-35B-A3B','revision':'849378c8db0d4537b7c6731738147378729d8920','ingest_run':os.environ['RUN_INGEST'],'joint_run':os.environ['RUN_JOINT'],'candidate_run':os.environ['RUN_CANDIDATE'],'selection':'weight norm (placeholder)'}))")
           [ "$MODE" = probe ] && parent='{"purpose":"probe"}'
+          [ "$MODE" = router ] && parent="{\"purpose\":\"router candidate\",\"artifact\":\"router-gguf\",\"source_run\":\"$RUN_ROUTER\"}"
           python tools/model_store.py put --dir payload --slug "$SLUG" --title "Vyvy $ENTRY" --notes "$ENTRY, workflow run $GITHUB_RUN_ID, private" \
             --registry registry-entry.json --id "$ENTRY" --parent "$parent" | tee -a "$GITHUB_STEP_SUMMARY"
 

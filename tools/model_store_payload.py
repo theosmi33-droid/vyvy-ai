@@ -51,14 +51,29 @@ def qwen4(parts: Path, candidate: Path | None, reports: Path | None, out: Path) 
     return {"candidate_included": have_candidate, "files": len(kept)}
 
 
+def router(src: Path, out: Path) -> dict:
+    """The router candidate of one run: every file of the artifact, flat, prefixed `router__`."""
+    out.mkdir(parents=True, exist_ok=True)
+    n = 0
+    for f in sorted(src.rglob("*")):
+        if f.is_file():
+            link(f, out / ("router__" + f.relative_to(src).as_posix().replace("/", "__")))
+            n += 1
+    return {"files": n}
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("preset", choices=["qwen4"])
-    p.add_argument("--parts", type=Path, required=True)
+    p.add_argument("preset", choices=["qwen4", "router"])
+    p.add_argument("--parts", type=Path)
+    p.add_argument("--src", type=Path)
     p.add_argument("--candidate", type=Path)
     p.add_argument("--reports", type=Path)
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args(argv)
+    if a.preset == "router":
+        print(json.dumps(router(a.src, a.out)))
+        return 0
     print(json.dumps(qwen4(a.parts, a.candidate, a.reports, a.out)))
     return 0
 

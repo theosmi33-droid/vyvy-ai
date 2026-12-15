@@ -1,0 +1,46 @@
+name: Kaggle private dataset, fresh verification (read only)
+
+# Owner decision 15.12.2026: before the public Qwen4 artifacts are deleted, the private Kaggle copy is fetched AGAIN on a fresh runner and every file is compared with the SHA-256 of the registry
+# (research/models/registry.json). Read only: nothing is uploaded, changed, deleted or committed (the registry file is changed only inside this runner, the result is in the step summary). The dataset visibility,
+# status and file listing come from the diagnosis of tools/model_store.py. Free runner, no billing, the weights stay on the runner and are not stored anywhere.
+on:
+  workflow_dispatch:
+    inputs:
+      entry_id:
+        description: "Registry id"
+        type: string
+        default: "qwen4-c16-nople-r849378c8"
+      slug:
+        description: "Kaggle dataset slug"
+        type: string
+        default: "vyvy-qwen4-c16-nople-r849378c8"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: kaggle
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      ENTRY: ${{ inputs.entry_id }}
+      SLUG: ${{ inputs.slug }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Diagnosis, then a fresh fetch of every file and comparison with the registry hashes
+        run: |
+          set -euo pipefail
+          [[ "$ENTRY" =~ ^[A-Za-z0-9._-]{3,80}$ && "$SLUG" =~ ^[a-z0-9][a-z0-9-]{2,60}$ ]] || { echo "unzulässige Eingabe"; exit 2; }
+          pip install -q kaggle==2.2.5 six==1.17.0
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          python tools/model_store.py diag --slug "$SLUG" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/model_store.py verify --slug "$SLUG" --dest /mnt/work/fetched --registry research/models/registry.json --id "$ENTRY" | tee -a "$GITHUB_STEP_SUMMARY"
+          du -sh /mnt/work/fetched | tee -a "$GITHUB_STEP_SUMMARY"

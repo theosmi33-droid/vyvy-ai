@@ -1,6 +1,6 @@
 # Entscheidungsliste der Workflows (erzeugt aus `research/workflow_inventory.json`, nichts bewegt)
 
-118 Workflows. Keep: 86, deaktivieren: 7, archivieren: 25, zusammenführen: 0.
+119 Workflows. Keep: 87, deaktivieren: 7, archivieren: 25, zusammenführen: 0.
 
 ## archive
 
@@ -12,8 +12,8 @@
 | `decode-gap.yml` | E-075 measured the same decode rate of about 28.7 tok/s on three different CPUs (AMD EPYC  | 2026-12-11 | Ergebnis in E-079; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests | git mv zurück nach .github/workflows und `gh workflow enable` |
 | `export-preflight.yml` | The same round trip as granite-preflight.yml for ANY base model of the training plan (TR-0 | 2026-12-11 | Einmalmessung oder Altbestand; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests | git mv zurück nach .github/workflows und `gh workflow enable` |
 | `granite-preflight.yml` | TR-002 trains ibm-granite/granite-4.0-350m (Apache-2.0) as the short router. Before the Ka | 2026-12-11 | Ergebnis in E-082; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests | git mv zurück nach .github/workflows und `gh workflow enable` |
-| `kaggle-diag.yml` | Read-only: what Kaggle reports for one of our private datasets (status, files, listing row | 2026-12-07 | Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests | git mv zurück nach .github/workflows und `gh workflow enable` |
 | `kaggle-kernel-log.yml` | Read-only: `kaggle kernels status` and the tail of the log of the kernel (kaggle kernels o | 2026-12-12 | Einmalmessung oder Altbestand; letzter Lauf 2026-12-12; keine Aufrufer, Auslöser, Warteschlange oder Tests | git mv zurück nach .github/workflows und `gh workflow enable` |
+| `kaggle-verify.yml` | Owner decision 15.12.2026: before the public Qwen4 artifacts are deleted, the private Kagg | nie | Einmalmessung oder Altbestand; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests | git mv zurück nach .github/workflows und `gh workflow enable` |
 | `kernel-bench.yml` | Priority 2 of the breakthrough mission. Hypothesis: the decode rate of the LiteRT runtime  | 2026-12-10 | Ergebnis in E-017; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests | git mv zurück nach .github/workflows und `gh workflow enable` |
 | `lowhw-sim.yml` | Question: what fits on a 1, 2, 4, 6 GB machine with 2 cores? Per cell, ONE command runs un | 2026-12-11 | Ergebnis in E-085; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests | git mv zurück nach .github/workflows und `gh workflow enable` |
 | `openvino-compare.yml` | Global-reuse mission, item 4. Hypothesis: OpenVINO's CPU kernels (oneDNN, AVX2/AVX-512) de | 2026-12-10 | Ergebnis in E-014; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests | git mv zurück nach .github/workflows und `gh workflow enable` |
