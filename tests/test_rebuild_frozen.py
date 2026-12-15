@@ -69,10 +69,13 @@ def _stub(monkeypatch, content: bytes):
             work = Path(argv[argv.index("--out") + 1])
             work.mkdir(parents=True, exist_ok=True)
             (work / "model.safetensors").write_bytes(b"x")
+        elif name == "convert":
+            (Path(argv[argv.index("--outfile") + 1])).write_bytes(b"bf16")
         elif name == "quantize":
             Path(argv[-2]).write_bytes(content)
 
     monkeypatch.setattr(R, "run", run)
+    monkeypatch.setattr(R, "environment_drift", lambda *a, **k: [])
 
 
 def test_a_file_that_matches_the_profile_is_delivered(tmp_path, monkeypatch):
@@ -97,3 +100,27 @@ def test_an_existing_correct_file_is_not_made_again(tmp_path, monkeypatch):
     (tmp_path / "dest" / "q40-ple-q3.gguf").write_bytes(b"frozen")
     monkeypatch.setattr(R, "run", lambda *a: (_ for _ in ()).throw(AssertionError("nothing may run")))
     assert R.build(doc, "edge", Path("/src"), "q", tmp_path / "w", tmp_path / "dest") == 0
+
+
+def test_the_pins_are_exact_and_cover_what_the_conversion_depends_on():
+    lines = R.pins()
+    assert all("==" in x for x in lines) and {x.split("==")[0] for x in lines} >= {"torch", "numpy", "sentencepiece", "transformers"}
+    env = R.environment()
+    assert set(env["bf16_sha256"]) == {p["id"] for p in op.load()["profiles"] if p["model"].get("recipe")}
+
+
+def test_a_drifted_environment_ends_the_run_before_any_long_step(tmp_path, monkeypatch, capsys):
+    doc = _fake(tmp_path, b"frozen")
+    monkeypatch.setattr(R, "run", lambda *a: (_ for _ in ()).throw(AssertionError("nothing may run")))
+    monkeypatch.setattr(R, "environment_drift", lambda *a, **k: ["transformers: 5.99.0 statt 5.27.1"])
+    assert R.build(doc, "edge", Path("/src"), "q", tmp_path / "w", tmp_path / "dest") == 4
+    assert "ENVIRONMENT_DRIFT" in capsys.readouterr().out
+
+
+def test_drift_is_read_from_the_installed_versions():
+    class Done:
+        returncode = 0
+        stdout = json.dumps({"torch": "2.11.0+cpu", "numpy": "2.2.6", "sentencepiece": "0.2.3", "transformers": "5.30.0"})
+        stderr = ""
+
+    assert R.environment_drift("py", runner=lambda *a, **k: Done()) == ["transformers: 5.30.0 statt 5.27.1"]

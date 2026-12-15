@@ -72,7 +72,8 @@ runs:
         "$PY" -m pip install -q --index-url https://download.pytorch.org/whl/cpu torch || "$PY" -m pip install -q torch
         "$PY" -m pip install -q -r .frozen/llama/requirements/requirements-convert_hf_to_gguf.txt numpy
         "$PY" -m pip install -q ./.frozen/llama/gguf-py
-        "$PY" -m pip install -q -U "transformers>=5.5,<6"
+        "$PY" -m pip install -q --extra-index-url https://download.pytorch.org/whl/cpu $(python tools/rebuild_frozen.py pins)
+        "$PY" -m pip list 2>/dev/null | grep -i -E "^(torch|numpy|sentencepiece|transformers|gguf) " | tee -a "$GITHUB_STEP_SUMMARY"
         echo "PY=$PY" >> "$GITHUB_ENV"
     - name: Swap and work area on the large temporary disk (Linux)
       if: runner.os == 'Linux'

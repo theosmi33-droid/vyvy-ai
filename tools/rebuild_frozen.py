@@ -41,6 +41,28 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+ENVIRONMENT = ROOT / "core" / "rebuild_environment.json"
+
+
+def environment() -> dict:
+    return json.loads(ENVIRONMENT.read_text(encoding="utf-8"))
+
+
+def pins() -> list[str]:
+    """requirement lines of the pinned packages (the action installs exactly these after the converter requirements)."""
+    return [f"{k}=={v}" for k, v in environment()["packages"].items()]
+
+
+def environment_drift(python: str | None = None, runner=subprocess.run) -> list[str]:
+    """Installed versions in the interpreter of the converter that differ from the pins: a drift ends the run BEFORE the long steps (the same inputs with other package versions give other bytes)."""
+    code = "import json,importlib.metadata as m; print(json.dumps({n: m.version(n) for n in %r}))" % list(environment()["packages"])
+    r = runner([python or sys.executable, "-c", code], capture_output=True, text=True)
+    if r.returncode != 0:
+        return [f"Paketstände nicht lesbar: {r.stderr.strip()[-200:]}"]
+    got = json.loads(r.stdout)
+    return [f"{n}: {got.get(n)} statt {v}" for n, v in environment()["packages"].items() if str(got.get(n, "")).split("+")[0] != v]
+
+
 def former_runs(doc: dict) -> dict[str, str]:
     """run id of the former public artifact -> profile id (the model manifests name that run; workflows still carry it as input)."""
     from archive_artifacts import runs_of  # the same reading the archive uses
@@ -106,6 +128,10 @@ def build(doc: dict, key: str, llama_src: Path, quantize_bin: str, work: Path, d
     if target.is_file() and target.stat().st_size == pl["bytes"] and sha256(target) == pl["sha256"]:
         print(f"[rebuild] {target} ist schon da und stimmt mit dem Profil überein", flush=True)
         return 0
+    drift = environment_drift(python)
+    if drift:
+        print(json.dumps({"verdict": "ENVIRONMENT_DRIFT", "profile": pl["profile"], "drift": drift}), flush=True)
+        return 4
     work.mkdir(parents=True, exist_ok=True)
     dest.mkdir(parents=True, exist_ok=True)
     steps = dict(commands(pl, work, llama_src, quantize_bin, python))
@@ -116,13 +142,16 @@ def build(doc: dict, key: str, llama_src: Path, quantize_bin: str, work: Path, d
     run("provenance", [sys.executable, str(ROOT / "tools" / "provenance.py"), "verify", str(ROOT / pl["record"]), *weights])
     run("convert", steps["convert"])
     shutil.rmtree(work / "orig", ignore_errors=True)
+    bf16_got = sha256(work / "model-bf16.gguf")
+    bf16_want = environment()["bf16_sha256"].get(pl["profile"])
+    print(json.dumps({"stage": "bf16", "sha256": bf16_got, "expected": bf16_want, "same": bf16_got == bf16_want if bf16_want else None}), flush=True)
     run("quantize", steps["quantize"])
     (work / "model-bf16.gguf").unlink(missing_ok=True)
     out = work / pl["file"]
     got, size = sha256(out), out.stat().st_size
     if got != pl["sha256"] or size != pl["bytes"]:
         out.unlink(missing_ok=True)
-        print(json.dumps({"verdict": "MISMATCH", "profile": pl["profile"], "expected": pl["sha256"], "got": got, "expected_bytes": pl["bytes"], "got_bytes": size}), flush=True)
+        print(json.dumps({"verdict": "MISMATCH", "profile": pl["profile"], "expected": pl["sha256"], "got": got, "expected_bytes": pl["bytes"], "got_bytes": size, "bf16_same": bf16_got == bf16_want if bf16_want else None}), flush=True)
         return 3
     shutil.move(str(out), str(target))
     print(json.dumps({"verdict": "IDENTICAL", "profile": pl["profile"], "sha256": got, "bytes": size}), flush=True)
@@ -136,6 +165,7 @@ def main(argv: list[str] | None = None) -> int:
         s = sub.add_parser(name)
         s.add_argument("--key", required=True)
     sub.choices["plan"].add_argument("--github-output", type=Path, default=None)
+    sub.add_parser("pins")
     b = sub.choices["build"]
     b.add_argument("--llama-src", type=Path, required=True)
     b.add_argument("--quantize", required=True)
@@ -144,6 +174,9 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--python", default=None, help="interpreter with the converter requirements (a virtual environment of its own); default: this one")
     a = ap.parse_args(argv)
     doc = op.load()
+    if a.cmd == "pins":
+        print("\n".join(pins()))
+        return 0
     if a.cmd == "plan":
         pl = plan(doc, a.key)
         print(json.dumps(pl, ensure_ascii=False, indent=1))

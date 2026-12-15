@@ -1,0 +1,11 @@
+{
+ "schema": 1,
+ "note": "Bauumgebung des byte-genauen Nachbaus der eingefrorenen Dateien (tools/rebuild_frozen.py). Die Versionen stammen aus dem Bauprotokoll der beiden Neuerzeugungen von E-084 (Läufe 48819976549 und 48827873996, 11.12.2026, build-info.txt); sie sind fest, weil dieselben Eingaben mit anderen Paketständen andere Bytes ergeben (Befund 15.12.2026, Lauf 49500058828). Die Zwischenprüfsumme der BF16-Datei trennt Umwandlung und Quantisierung. Änderungen nur mit neuem Nachweis, dass die Prüfsumme des Profils wieder erreicht wird.",
+ "python": "3.12",
+ "packages": {"torch": "2.11.0", "numpy": "2.2.6", "sentencepiece": "0.2.3", "transformers": "5.27.1"},
+ "gguf_py_version": "0.19.0",
+ "bf16_sha256": {
+  "edge-4gb/main/gemma-4-e2b-q40-ple-q3": "0b36ae9161e1ba816b239feb80b603090b1b6387159374700204c85794d5fea0",
+  "professional-8gb/main/gemma-4-e4b-q40-ple-q3": "e556290ac9d8eb860732d9adb89b15ca1897be98d9b5e23594ab08ebaae2bc4e"
+ }
+}
