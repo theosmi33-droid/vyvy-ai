@@ -110,3 +110,10 @@ def test_an_invented_numeric_day_is_still_not_used():
 def test_a_dialect_day_is_read_as_today(utterance, model_day):
     ans = _assistant({"tool": "calendar_day", "date": model_day}, events=EVENTS).ask(cases.ANNA, utterance, {})
     assert ans.status == "answered" and "13:00" in ans.text and "Jour fixe" in ans.text, ans.text
+
+
+@pytest.mark.parametrize("word", ["einschließlich", "einschießlich", "inklusive", "inkl.", "spätestens"])
+def test_a_word_between_bis_and_the_end_day_never_turns_the_range_into_the_whole_month(word):
+    """Befund 15.12.2026 (human Seed 5): eine geschlossene Wortliste machte aus „bis einschießlich 4. Dezember“ den ganzen Monat, still und falsch."""
+    (a, b, _), = T.periods_in(f"Stunden vom 1. bis {word} 4. Dezember", TODAY)
+    assert (a, b) == (dt.date(2026, 12, 1), dt.date(2026, 12, 4))

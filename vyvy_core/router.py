@@ -182,9 +182,15 @@ _QUESTION_OPENERS = {"was", "wie", "wann", "wo", "wer", "welche", "welcher", "we
 _FILLER_WORDS = frozenset("bitte einmal mal kurz mir mich uns du ihr sie doch noch eben schnell gleich nur halt ja also äh ähm hm sorry okay ok danke dann und auch außerdem".split())
 
 
+_DEICTIC = frozenset("da dort denn eigentlich überhaupt so alles hier".split())  # words that point back at what the sentence already named ("was ist da?" after "Termine am 9.12.")
+
+
 def _request_like(part: str) -> bool:
-    """A fragment is a request when it asks (question mark or a question or command opener); a filler or a remark is not, and is not reported as unanswerable."""
+    """A fragment is a request when it asks (question mark or a question or command opener); a filler or a remark is not, and is not reported as unanswerable. A BARE POINTING question ("was ist da?": only
+    openers, fillers and a word that points back) asks about what the words before it already named: it is no request of its own and no unanswerable second part."""
     words = re.findall(r"[a-zäöüß]+", part.lower())
+    if words and all(w in _QUESTION_OPENERS or w in _FILLER_WORDS or w in _DEICTIC for w in words) and any(w in _DEICTIC for w in words):
+        return False
     content = [w for w in words if w not in _QUESTION_OPENERS and w not in _FILLER_WORDS]  # "Sag mir kurz" has an opener and no object: no request of its own (it belongs to the words after the comma)
     return "?" in part or (len(words) >= 3 and any(w in _QUESTION_OPENERS for w in words[:4]) and bool(content))  # "außerdem bitte die Rechnung überweisen": the command comes after a connector and a politeness word
 

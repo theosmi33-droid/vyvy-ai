@@ -244,3 +244,10 @@ def test_a_search_word_in_another_spelling_of_the_same_word_is_kept():
     assert RS.repair_compact({"tool": "pdf_find", "doc_id": "vertrag", "query": "Kündigungsfrist"}, "kuendigungsfrist vertrag", cat)["query"] == "Kündigungsfrist"
     assert RS.repair_compact({"tool": "pdf_find", "query": "Kuendigungsfrist"}, "Wo steht die Kündigungsfrist?", cat)["query"] == "Kuendigungsfrist"
     assert "query" not in RS.repair_compact({"tool": "calendar_find", "query": "Wann ist mein Termin mit Frau Jansen?"}, "Du, Wann ist das Gespräch mit Demir?", cat)
+
+
+def test_a_bare_pointing_question_after_a_clause_is_no_second_request():
+    """Befund 15.12.2026 (human Seeds 2 bis 4, 6 Fälle in zwei Klassen): „…, was ist da?“ fragt nach dem, was davor genannt ist; es wurde als zweite, unbeantwortbare Anfrage angehängt (Status partial)."""
+    for part in ("was ist da?", "Und was ist denn da?", "was ist eigentlich dort"):
+        assert R._request_like(part) is False
+    assert R._request_like("was ist da geschrieben?") is True  # a real object stays a request

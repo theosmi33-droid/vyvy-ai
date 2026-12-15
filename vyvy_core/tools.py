@@ -303,7 +303,7 @@ def ordinal_day(word: str) -> int | None:
 
 _MONTH_RX = "(?:" + "|".join(re.escape(k) for k in sorted(_MONTH, key=len, reverse=True)) + ")"
 _END = rf"(?:heute|gestern|vorgestern|(?:\d{{1,2}}\.|{_ORD_RX})(?:\s?(?:\d{{1,2}}\.?|{_MONTH_RX}))?(?:\s?\d{{4}})?)"
-_RANGE = re.compile(rf"\b(?:vom|von|ab(?:\s+dem)?|zwischen(?:\s+dem)?)\s+(?P<a>{_END})\s+(?:bis(?:\s+(?:zum|einschließlich|inklusive|inkl\.))?|und)\s+(?P<b>{_END})", re.I)
+_RANGE = re.compile(rf"\b(?:vom|von|ab(?:\s+dem)?|zwischen(?:\s+dem)?)\s+(?P<a>{_END})\s+(?:bis(?:\s+(?:zum|[a-zäöüß]{{6,}}\.?|inkl\.))?|und)\s+(?P<b>{_END})", re.I)
 
 
 def _end_date(token: str, today: dt.date, month_year: tuple[int, int] | None) -> dt.date | None:
