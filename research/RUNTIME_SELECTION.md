@@ -176,6 +176,25 @@ Qualität des eigenen Exports als einzige Engine (Entwicklungsmengen, Produktpfa
 
 **Folge für die Entscheidung:** Kein Wechsel. Der Weg „eigenes LiteRT mit eigener Quantisierung“ ist technisch gangbar (Export, Tokenizer, Qualität in Ordnung), aber heute **langsamer und größer als die Referenz**. Googles Behälter bleibt Vergleichsartefakt (nicht eingefroren, nicht unser Gewicht); sein Einsatz wäre eine Modellentscheidung des Eigentümers (andere Datei, Quantisierung 2/4/8 Bit, E2B 3 bis 5 Textfälle unter der Referenz) und keine reine Laufzeitwahl.
 
+## E-128 Ergebnis, Teil 2: Perplexität und freier Chat des eigenen Exports (Lauf 49458784248, 15.12.2026)
+
+**Perplexität auf demselben deutschen Text, nach demselben LiteRT-Verfahren (gleiche 768 bewertete Token, drei Fenster zu 512 Token, zweite Hälfte bewertet):** Googles Behälter **16,28**, eigener Export **14,59**. Zum Vergleich `llama-perplexity` der eingefrorenen GGUF-Datei (anderes Verfahren, nur ungefähr vergleichbar): 14,33 ± 1,81. Der eigene int4-Behälter liegt damit beim Sprachmodell **näher an der eingefrorenen Datei** als Googles Gemisch aus 2, 4 und 8 Bit; ein Teil der 3 bis 5 Fälle, die LiteRT-E2B in der Sprachsuite unter der Referenz lag, gehört vermutlich zur Gewichtspackung von Googles Behälter und nicht zur Engine. **Grenze:** drei Fenster sind eine kleine Stichprobe, die Streuung der Referenz (± 1,81) deckt beide Werte; KL-Divergenz gegen die BF16-Gewichte ist über die öffentliche Schnittstelle nicht messbar.
+
+**Freier Chat des eigenen Exports** (Textsuite, Pfad C, zwei Seeds zu je 78 Fällen, 0 kritische Fehler): **71 und 72, zusammen 143 von 156** (eingefrorene Datei mit llama.cpp 138, Googles Behälter 133). Der Pfad „direkt“ (nur Modell) des eigenen Exports ist **nicht gemessen**: bei 10 tok/s braucht jeder Seed gut 45 Minuten, der Schritt lief in die Zeitgrenze von 100 Minuten. Das ist eine Lücke, kein Ergebnis.
+
+**Zusammenfassung E-128 (A eingefrorene GGUF mit llama.cpp, B Googles Behälter, C eigener Export, alles E2B, Entwicklungsmengen, Cloud-VM):**
+
+| Wirkung | Befund | Beleg |
+|---|---|---|
+| Tokenizer | kein Unterschied (14 von 14 Texten gleich, A gegen B gegen C) | parity |
+| Sampling | gleich (greedy, Samen 1); Googles Behälter gegen sich 8 von 8 gleiche Antworten | Probelauf |
+| Gewichte und Quantisierung | C liegt bei der Perplexität bei A (14,6 gegen 14,3), B 11 % schlechter; Antworten aller drei sind verschieden (0 von 8 gleich) | ppl, agreement |
+| Engine | bei vergleichbarer int4-Gewichtsgüte **keinen Vorteil**: C 10,4 tok/s und 4150 MB gegen A 18,0 tok/s und 2508 MB | pair |
+| Googles Packung | B 27,1 tok/s und 1455 MB: der Vorteil von E-127 gehört zur Packung (2/4/8 Bit, weniger Bytes je Token), nicht zur Engine allein | pair, roofline |
+| Qualität Suiten | A, B, C auf den Entwicklungsmengen gleichwertig; C beim freien Chat am besten (143 gegen 138 und 133) | cases |
+
+**Entscheidungsfolge:** Die Frage „LiteRT-LM statt llama.cpp“ ist keine reine Laufzeitfrage. Mit eigener Quantisierung ist LiteRT-LM langsamer und größer; der gemessene Vorteil hängt an einem fremden Gewichtsbehälter, den wir nicht selbst erzeugen können und dessen Sprachqualität (Perplexität, E2B-Text) schlechter ist. Ein Wechsel ist nicht beschlossen; die Mischrezept-Prüfung (E-131) entscheidet, ob ein eigener LiteRT-Behälter den Abstand schließen kann.
+
 ## Nachtrag E-127 (14.12.2026, Läufe 49357632228, 49357641110, 49357650032, 49357697108, 49357718603, 49363927437, 49363940017, 49364338069, 49364348276, 49364355308, 49364364315)
 
 **E4B auf demselben Stand, llama.cpp gegen LiteRT-LM (gleiche Fälle, gleiche Seeds):**

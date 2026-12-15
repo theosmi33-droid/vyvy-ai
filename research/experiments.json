@@ -2586,7 +2586,7 @@
    "RQ-AI-01"
   ],
   "hypothesis": "Ein eigener LiteRT-LM-Export des gepinnten Originals (litert-torch 0.11.1, Rezept dynamic_wi4b32_afp32) ist reproduzierbar (zwei Exporte byte-gleich) und trennt Engine-, Container- und Quantisierungseffekte der E2B-Textqualität (3 bis 5 Fälle unter llama.cpp)",
-  "status": "RUNNING",
+  "status": "COMPLETED",
   "depends_on": [
    "E-127"
   ],
@@ -2596,8 +2596,8 @@
   "runtime_version": "litert-torch 0.11.1, litert-lm-api 0.20.1",
   "hardware": "GitHub-Runner 16 GB",
   "model_hash": "",
-  "quality": "TEIL 1 (Lauf 49438143746, eigener Export dynamic_wi4b32_afp32, 2 794 946 560 Byte, nur Textmodell): Tokenizer 14/14 gleich; Antworten 0/8 gleich gegen GGUF und gegen Googles Behälter; Suiten clean 30/30, human 57/57, dach 10/10, safety 116/116 und 116/116, ambig 41/42, Text Produktpfad 86/156 (llama.cpp 85, Google 82), freier Chat Seed 1 70/78, kritisch 0. ABER: PSS 4150 MB (anonym 2501) gegen llama.cpp 2508 und Google 1455; Erzeugung 10,4 tok/s gegen 18,0 und 27,1. Der E-127-Vorteil von LiteRT-LM kam aus Googles Gewichtspackung (2/4/8 Bit), nicht aus der Engine. Reproduzierbarkeit: zwei Exporte unterscheiden sich in einem Block von 37 Bytes am Anfang. Fehlerchronik: V1 float32 sprengt 16 GB; V2 braucht tf-nightly; bfloat16 im Standardkonverter scheitert; Smoke-Test zweimal an eigenem Ablauffehler. Teil 2 (Perplexität B gegen C, Textpfade chat und direct) läuft.",
-  "decision": "Kein Wechsel. Eigenes LiteRT mit durchgehend int4 ist langsamer (10,4 gegen 18,0 tok/s) und größer (4150 gegen 2508 MB) als llama.cpp; der Vorteil von E-127 gehört zu Googles Behälter. Nächster begründeter Versuch: Rezept gemma4_mixed48_b32_octav (E-131).",
+  "quality": "TEIL 1 (Lauf 49438143746, eigener Export dynamic_wi4b32_afp32, 2 794 946 560 Byte, nur Textmodell): Tokenizer 14/14 gleich; Antworten 0/8 gleich gegen GGUF und gegen Googles Behälter; Suiten clean 30/30, human 57/57, dach 10/10, safety 116/116 und 116/116, ambig 41/42, Text Produktpfad 86/156 (llama.cpp 85, Google 82), freier Chat Seed 1 70/78, kritisch 0. ABER: PSS 4150 MB (anonym 2501) gegen llama.cpp 2508 und Google 1455; Erzeugung 10,4 tok/s gegen 18,0 und 27,1. Der E-127-Vorteil von LiteRT-LM kam aus Googles Gewichtspackung (2/4/8 Bit), nicht aus der Engine. Reproduzierbarkeit: zwei Exporte unterscheiden sich in einem Block von 37 Bytes am Anfang. Fehlerchronik: V1 float32 sprengt 16 GB; V2 braucht tf-nightly; bfloat16 im Standardkonverter scheitert; Smoke-Test zweimal an eigenem Ablauffehler. Teil 2 (Perplexität B gegen C, Textpfade chat und direct) läuft. TEIL 2 (Lauf 49458784248): Perplexität nach demselben LiteRT-Verfahren (3 Fenster, 768 Token): Googles Behälter 16,281, eigener Export 14,590; llama-perplexity der GGUF 14,334 ± 1,81 (anderes Verfahren). Freier Chat des eigenen Exports 71 und 72 von je 78 (143/156; GGUF mit llama.cpp 138, Google 133), 0 kritisch. Pfad direkt des eigenen Exports NICHT gemessen (Zeitgrenze, 45 Minuten je Seed bei 10 tok/s). Trennung der Wirkungen: Tokenizer kein Unterschied, Sampling gleich, Engine bei vergleichbarer Gewichtsgüte kein Vorteil (10,4 gegen 18,0 tok/s), Googles Packung (2/4/8 Bit) trägt den Tempovorteil und kostet Perplexität.",
+  "decision": "Kein Wechsel. Der Vorteil gehört zu Googles fremder Gewichtspackung, nicht zur Engine; mit eigener int4-Quantisierung ist LiteRT-LM langsamer und größer als llama.cpp. Offen: Pfad direkt des eigenen Exports, E-131 (Mischrezept), unabhängige Mengen, Zielhardware.",
   "reason": ""
  },
  {
