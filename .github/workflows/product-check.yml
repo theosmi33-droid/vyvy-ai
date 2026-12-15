@@ -62,6 +62,10 @@ on:
         description: "Auxiliary services next to the resident model, memory of the WHOLE process tree: ocr:N,pdf:N (for example ocr:6,pdf:100); empty = off. Installs Tesseract (German) and Pillow."
         type: string
         default: ""
+      hostswitch:
+        description: "Stand-in for a heavy auxiliary model (audio, vision): MB it needs (for example 1500); the ModelHost must unload the text model first, then load it again; empty = off"
+        type: string
+        default: ""
       suites:
         description: "Further suites through the product entry with this very server after the clean suite: name:seed:cases comma separated, e.g. safety:1:10,safety:3:10,human:1:3; empty = off"
         type: string
@@ -100,6 +104,7 @@ jobs:
       AMBIG_SUITE: ${{ inputs.ambig }}
       SUITES_EXTRA: ${{ inputs.suites }}
       AUX: ${{ inputs.aux }}
+      HOSTSWITCH: ${{ inputs.hostswitch }}
       COMPOSED: ${{ inputs.composed }}
       VIRTUAL: ${{ inputs.virtual }}
       EXTRA_FLAG: ${{ inputs.extra_flag }}
@@ -112,6 +117,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$PROFILE" =~ ^[a-z0-9./-]{3,80}$ && "$ARTIFACT_RUN" =~ ^[0-9]{6,20}$ && "$MODEL_FILE" =~ ^[A-Za-z0-9._-]{3,80}\.gguf$ && "$CONTEXT" =~ ^[0-9]{1,5}$ && "$LONG_PROMPT" =~ ^[0-9]{1,5}$ && "$BUDGET_MB" =~ ^[0-9]{1,5}$ && "$CGROUP_MAX_MB" =~ ^[0-9]{1,5}$ && "$DROP_CACHES" =~ ^[01]$ && "$COMPOSED" =~ ^([a-z0-9]+:[0-9]{1,2}(:established)?(,[a-z0-9]+:[0-9]{1,2}(:established)?){0,3})?$ && "$AMBIG_SUITE" =~ ^([0-9]{1,4}:[0-9]{1,2}(,[0-9]{1,4}:[0-9]{1,2}){0,3})?$ && "$TEXT_SUITE" =~ ^([0-9]{1,4}:[0-9]{1,2}(,[0-9]{1,4}:[0-9]{1,2}){0,3})?$ && "$VIRTUAL" =~ ^([0-9]{1,4}:[0-9]{1,2}(,[0-9]{1,4}:[0-9]{1,2}){0,3})?$ && "$EXTRA_FLAG" =~ ^(-{1,2}[A-Za-z][A-Za-z0-9-]*( [A-Za-z0-9._-]+)?)?$ && "$ENGINE_ENV" =~ ^(VYVY_[A-Z_]+=[01])?$ && "$RT_REPO_OVERRIDE" =~ ^([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)?$ && "$RT_COMMIT_OVERRIDE" =~ ^([0-9a-f]{40})?$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+          [[ -z "$HOSTSWITCH" || "$HOSTSWITCH" =~ ^[0-9]{3,4}$ ]] || { echo "unzulässige Angabe hostswitch"; exit 1; }
           [[ -z "$AUX" || "$AUX" =~ ^(ocr|pdf):[0-9]{1,3}(,(ocr|pdf):[0-9]{1,3})?$ ]] || { echo "unzulässige Angabe aux"; exit 1; }
           [[ -z "$SUITES_EXTRA" || "$SUITES_EXTRA" =~ ^[a-z_]+:[0-9]{1,3}:[0-9]{1,3}(,[a-z_]+:[0-9]{1,3}:[0-9]{1,3})*$ ]] || { echo "unzulässige Suitenliste"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -202,7 +208,7 @@ jobs:
         run: |
           SERVER="$PWD/build/bin/llama-server"
           if [ -n "$RT_REPO_OVERRIDE" ]; then SERVER="$PWD/build/bin/llama-server-experiment"; fi
-          sudo env "PATH=$PATH" ${ENGINE_ENV:+"$ENGINE_ENV"} python tools/product_check.py ${AUX:+--aux "$AUX"} --profile "$PROFILE" --server "$SERVER" --model "$PWD/model-dl/$MODEL_FILE" --context "$CONTEXT" --long-prompt-tokens "$LONG_PROMPT" --budget-mb "$BUDGET_MB" --cgroup-max-mb "$CGROUP_MAX_MB" $([ "$DROP_CACHES" = 1 ] && echo --drop-caches) ${COMPOSED:+--composed "$COMPOSED"} ${VIRTUAL:+--virtual "$VIRTUAL"} ${SUITES_EXTRA:+--suites "$SUITES_EXTRA"} ${TEXT_SUITE:+--text "$TEXT_SUITE"} ${AMBIG_SUITE:+--ambig "$AMBIG_SUITE"} ${EXTRA_FLAG:+--fixed-flag="$EXTRA_FLAG"} --provenance runtime-provenance.json --out product-check.json
+          sudo env "PATH=$PATH" ${ENGINE_ENV:+"$ENGINE_ENV"} python tools/product_check.py ${AUX:+--aux "$AUX"} ${HOSTSWITCH:+--hostswitch "$HOSTSWITCH"} --profile "$PROFILE" --server "$SERVER" --model "$PWD/model-dl/$MODEL_FILE" --context "$CONTEXT" --long-prompt-tokens "$LONG_PROMPT" --budget-mb "$BUDGET_MB" --cgroup-max-mb "$CGROUP_MAX_MB" $([ "$DROP_CACHES" = 1 ] && echo --drop-caches) ${COMPOSED:+--composed "$COMPOSED"} ${VIRTUAL:+--virtual "$VIRTUAL"} ${SUITES_EXTRA:+--suites "$SUITES_EXTRA"} ${TEXT_SUITE:+--text "$TEXT_SUITE"} ${AMBIG_SUITE:+--ambig "$AMBIG_SUITE"} ${EXTRA_FLAG:+--fixed-flag="$EXTRA_FLAG"} --provenance runtime-provenance.json --out product-check.json
       - name: Report
         if: always()
         run: python -c "import json; d=json.load(open('product-check.json')); print(json.dumps(d, ensure_ascii=False, indent=1, default=str))" | tee -a "$GITHUB_STEP_SUMMARY"

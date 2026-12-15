@@ -114,6 +114,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cgroup-max-mb", type=int, default=0, help="measurement only: the hard limit of the kernel group (memory.max) in decimal MB, lower than the class budget, e.g. 3600 under 4000: does the model keep running when the kernel has to take back file pages (0 = the class value). The checks of the product stay those of the class")
     ap.add_argument("--suites", default="", help="after the clean suite: further suites of vyvy_core.cases through the product entry with THIS server, as name:seed:cases comma separated, e.g. safety:1:10,safety:3:10,human:1:3")
     ap.add_argument("--aux", default="", help="auxiliary services next to the resident model, measured over the WHOLE process tree: ocr:N (invoice images through Tesseract) and pdf:N (pages through the document adapter), e.g. ocr:6,pdf:100; phase A alone, phase B together with a second clean suite")
+    ap.add_argument("--hostswitch", type=int, default=0, help="stand-in for a heavy auxiliary model (audio, vision): MB of memory it needs; the product's ModelHost has to unload the text model, the stand-in runs, the text model is loaded again and answers; the peak of the whole process tree must stay under the class budget (0 = off)")
     ap.add_argument("--ambig", default="", help="after the clean suite: the ambiguity situations (vyvy_core/cases_ambiguity.py) with THIS server: seed and cases per family, e.g. 1:4")
     ap.add_argument("--budget-mb", type=int, default=0, help="measurement only: the class budget (hard cgroup limit and the budget of the memory step) in decimal MB instead of the class value, e.g. 3600 for a 10 % reserve under 4000 (0 = the class value)")
     ap.add_argument("--virtual", default="", help="after the clean suite: tasks of the simulated companies (Virtual Office) with THIS server: world seed and tasks per kind, e.g. 1:2,2:2")
@@ -325,6 +326,88 @@ def main(argv: list[str] | None = None) -> int:
             step(f"Hilfsdienste ({a.aux}) neben dem geladenen Modell, Phase {label}: gesamter Prozessbaum (Server, Engine, Hilfsprozesse, PSS) unter dem Klassenbudget, kein Swap, Hilfslast und Suite richtig",
                  bool(r.get("within_budget")) and (r.get("swap_mb") or 0) == 0 and r.get("aux_exit") == 0 and (not r.get("suite") or (r["suite"]["ok"] == r["suite"]["of"] and r["suite"]["critical"] == 0)),
                  {k: r.get(k) for k in ("total_pss_mb", "budget_mb", "swap_mb", "aux", "suite", "seconds", "error")})
+
+    if a.hostswitch:
+        from vyvy_core.vision import ModelHost, ModelSpec
+        import threading
+
+        budget_h = rt.classes[rt.profile["class"]].ai_budget_bytes // 1_000_000
+        cur = {"rt": rt, "heavy": None}
+        timing: dict = {}
+
+        def unload_text():
+            t_0 = time.monotonic()
+            cur["rt"].stop("Wechsel zu einem Hilfsmodell")
+            timing["text_unload_s"] = round(time.monotonic() - t_0, 1)
+
+        def load_text():
+            t_0 = time.monotonic()
+            new = Runtime(prof, a.server, a.model, a.port, allow_development=True, consent_cgroup=True, probe_fn=lambda: pr, cgroup_root=root, server_log=str(a.out.with_name("server-switch.log")), workdir=a.out.parent / "vyvy-run-switch", classes=classes)
+            new.prepare()
+            new.start()
+            cur["rt"] = new
+            end = time.monotonic() + 300
+            while time.monotonic() < end:
+                new.tick()
+                if new.sup.state == NORMAL and new.sup._handle is not None:
+                    break
+                time.sleep(0.5)
+            timing["text_reload_s"] = round(time.monotonic() - t_0, 1)
+
+        def load_heavy():
+            t_0 = time.monotonic()
+            code = f"import time; b = bytearray({a.hostswitch} * 1024 * 1024)\nfor i in range(0, len(b), 4096): b[i] = 1\nprint('ready', flush=True); time.sleep(900)"
+            cur["heavy"] = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, text=True)
+            cur["heavy"].stdout.readline()
+            timing["heavy_load_s"] = round(time.monotonic() - t_0, 1)
+
+        def unload_heavy():
+            if cur["heavy"] is not None:
+                cur["heavy"].kill()
+                cur["heavy"].wait()
+                cur["heavy"] = None
+
+        text_bytes = int((rep.get("resources_under_load") or {}).get("peak_pss_mb", 0) * 1_000_000) or int(budget_h * 1_000_000 * 0.95)
+        host = ModelHost(budget_h * 1_000_000, [ModelSpec("text", text_bytes, load_text, unload_text), ModelSpec("heavy", a.hostswitch * 1_000_000 + 50_000_000, load_heavy, unload_heavy)])
+        host.loaded.append("text")
+        import proc_resources
+
+        sampler = proc_resources.Sampler([cur["rt"].sup._handle.pid], interval=0.25).start()
+        stop_follow = threading.Event()
+
+        def follow_switch():
+            while not stop_follow.is_set():
+                pids = set()
+                h_ = cur["rt"].sup._handle
+                if h_ is not None and h_.poll() is None:
+                    pids.add(h_.pid)
+                if cur["heavy"] is not None and cur["heavy"].poll() is None:
+                    pids.add(cur["heavy"].pid)
+                if pids:
+                    sampler.pids = sorted(pids)
+                stop_follow.wait(0.1)
+
+        th_ = threading.Thread(target=follow_switch, daemon=True)
+        th_.start()
+        refused = None
+        try:
+            with host.acquire("heavy"):
+                time.sleep(4)  # the stand-in holds its memory while the text model is gone
+            with host.acquire("text"):
+                ans_h = ask()
+        except Exception as e:  # a refusal or a failed reload is a finding
+            refused, ans_h = f"{type(e).__name__}: {e}"[:300], ""
+        stop_follow.set()
+        th_.join(timeout=5)
+        sampler.stop()
+        sw = {k: v for k, v in sampler.summary().items() if k != "timeline_rss_mb"}
+        peak_h = sw.get("peak_pss_mb") or sw.get("peak_rss_mb") or 0
+        rep["hostswitch"] = {"stand_in_mb": a.hostswitch, "budget_mb": budget_h, "events": host.events, "timing": timing, "peak_pss_mb": peak_h, "swap_mb": sw.get("peak_swap_mb"), "answer_after_reload": ans_h, "error": refused}
+        step(f"Modellwechsel (Stand-in {a.hostswitch} MB für ein schweres Hilfsmodell): der ModelHost entlädt das Textmodell, das Hilfsmodell läuft, das Textmodell wird neu geladen und antwortet; Spitze des gesamten Prozessbaums unter dem Klassenbudget",
+             refused is None and host.events == [("unload", "text"), ("load", "heavy"), ("unload", "heavy"), ("load", "text")] and 0 < peak_h <= budget_h and "ja" in ans_h.lower() and (sw.get("peak_swap_mb") or 0) == 0,
+             rep["hostswitch"])
+        rt = cur["rt"]
+        globals()["_SUP"] = rt.sup
 
     if a.suites:
         from vyvy_core import virtual_office_report as VR  # noqa: F401
