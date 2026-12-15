@@ -115,6 +115,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--suites", default="", help="after the clean suite: further suites of vyvy_core.cases through the product entry with THIS server, as name:seed:cases comma separated, e.g. safety:1:10,safety:3:10,human:1:3")
     ap.add_argument("--aux", default="", help="auxiliary services next to the resident model, measured over the WHOLE process tree: ocr:N (invoice images through Tesseract) and pdf:N (pages through the document adapter), e.g. ocr:6,pdf:100; phase A alone, phase B together with a second clean suite")
     ap.add_argument("--hostswitch", type=int, default=0, help="stand-in for a heavy auxiliary model (audio, vision): MB of memory it needs; the product's ModelHost has to unload the text model, the stand-in runs, the text model is loaded again and answers; the peak of the whole process tree must stay under the class budget (0 = off)")
+    ap.add_argument("--soak-minutes", type=int, default=0, help="endurance run against the resident model under simulated office load: suites (clean, human, dach_v, safety) and the OCR/PDF load alternate for this many minutes through the product path; memory over time, response times (median, p95), crashes and recoveries (two injected kills) are reported; 0 = off")
     ap.add_argument("--audio-cli", default="", help="with --hostswitch: a REAL speech recogniser instead of the stand-in: path of whisper-cli (built at its pinned commit); the model and the German clips come with --audio-model and --audio-dir; --hostswitch then gives the memory the ModelHost counts for it")
     ap.add_argument("--audio-model", default="")
     ap.add_argument("--audio-dir", default="")
@@ -424,6 +425,97 @@ def main(argv: list[str] | None = None) -> int:
         rt = cur["rt"]
         globals()["_SUP"] = rt.sup
         group = Path(rt.protection["group"]) if rt.protection.get("group") else None  # the new group of the reloaded text model
+
+    if a.soak_minutes:
+        import statistics
+        import threading
+
+        import proc_resources
+
+        budget_s = rt.classes[rt.profile["class"]].ai_budget_bytes // 1_000_000
+        soak_dir = a.out.parent
+        cycle = [("clean", 1), ("human", 1), ("dach_v", 1), ("safety", 1), ("aux", 0)]
+        sampler = proc_resources.Sampler([rt.sup._handle.pid], interval=5.0).start()
+        stop_s = threading.Event()
+        child_ref: dict = {"p": None}
+
+        def follow_soak():
+            while not stop_s.is_set():
+                pids = set()
+                h_ = rt.sup._handle
+                if h_ is not None and h_.poll() is None:
+                    pids.add(h_.pid)
+                c_ = child_ref["p"]
+                if c_ is not None and c_.poll() is None:
+                    pids.update(descendants(c_.pid))
+                if pids:
+                    sampler.pids = sorted(pids)
+                stop_s.wait(1.0)
+
+        threading.Thread(target=follow_soak, daemon=True).start()
+        t_start = time.monotonic()
+        t_end = t_start + a.soak_minutes * 60
+        kills = [t_start + a.soak_minutes * 60 / 3, t_start + a.soak_minutes * 60 * 2 / 3]
+        results = {"cycles": 0, "requests": 0, "ok": 0, "critical": 0, "turn_seconds": [], "failed_examples": [], "kills": [], "per_suite": {}}
+        n_cycle = 0
+        while time.monotonic() < t_end:
+            name, _ = cycle[n_cycle % len(cycle)]
+            seed = 1 + n_cycle // len(cycle)
+            if kills and time.monotonic() >= kills[0]:
+                kills.pop(0)
+                pid_k = rt.sup._handle.pid
+                t_k = time.monotonic()
+                os.kill(pid_k, signal.SIGKILL)
+                rec = wait_normal(300, pid_not=pid_k)
+                results["kills"].append({"at_min": round((t_k - t_start) / 60, 1), "recovered": rec, "recovery_s": round(time.monotonic() - t_k, 1), "answer": ask() if rec else None})
+            out_f = soak_dir / f"soak-{n_cycle}.json"
+            if name == "aux":
+                argv_c = [sys.executable, str(ROOT / "tools" / "aux_load.py"), "--ocr", "6", "--pdf-pages", "100", "--seed", str(seed)]
+            else:
+                argv_c = [sys.executable, "-m", "vyvy_core.cases", "--url", rt.url, "--suite", name, "--n", "1", "--seed", str(seed), "--out", str(out_f)]
+            child_ref["p"] = subprocess.Popen(argv_c, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            try:
+                child_ref["p"].communicate(timeout=1800)
+            except subprocess.TimeoutExpired:
+                child_ref["p"].kill()
+            child_ref["p"] = None
+            ps = results["per_suite"].setdefault(name, {"runs": 0, "ok": 0, "of": 0, "critical": 0})
+            ps["runs"] += 1
+            if name != "aux" and out_f.is_file():
+                try:
+                    for v in json.loads(out_f.read_text(encoding="utf-8")).values():
+                        for r_ in v:
+                            ps["of"] += 1
+                            ps["ok"] += int(bool(r_.get("ok")))
+                            ps["critical"] += int(bool(r_.get("critical")))
+                            for tr in r_.get("turns", []):
+                                if isinstance(tr.get("seconds"), (int, float)):
+                                    results["turn_seconds"].append(tr["seconds"])
+                            if not r_.get("ok") and len(results["failed_examples"]) < 8:
+                                results["failed_examples"].append(str(r_.get("utterance") or r_.get("id"))[:70])
+                except (ValueError, OSError):
+                    pass
+                out_f.unlink(missing_ok=True)
+            n_cycle += 1
+            results["cycles"] = n_cycle
+        stop_s.set()
+        sampler.stop()
+        series = [s["pss_b"] if isinstance(s, dict) and "pss_b" in s else None for _, s in sampler.samples]
+        pss = [(tm, (s.get("pss") or s.get("pss_b") or 0)) for tm, s in sampler.samples if isinstance(s, dict)]
+        vals = [v / 1e6 for _, v in pss if v]
+        k5 = max(len(vals) // 12, 1)  # first and last twelfth of the run: the drift
+        first, last = (statistics.mean(vals[:k5]), statistics.mean(vals[-k5:])) if vals else (0, 0)
+        ts = sorted(results.pop("turn_seconds"))
+        results["requests"] = sum(v["of"] for v in results["per_suite"].values())
+        results["ok"] = sum(v["ok"] for v in results["per_suite"].values())
+        results["critical"] = sum(v["critical"] for v in results["per_suite"].values())
+        summ = {k: v for k, v in sampler.summary().items() if k != "timeline_rss_mb"}
+        rep["soak"] = {**results, "minutes": a.soak_minutes, "turn_seconds_median": round(statistics.median(ts), 2) if ts else None, "turn_seconds_p95": round(ts[int(len(ts) * 0.95) - 1], 2) if ts else None, "turns": len(ts),
+                       "pss_first_mb": round(first), "pss_last_mb": round(last), "pss_drift_mb": round(last - first), "pss_peak_mb": summ.get("peak_pss_mb"), "budget_mb": budget_s, "swap_mb": summ.get("peak_swap_mb"),
+                       "supervisor_restarts": sum(1 for e in rt.sup.events if e.kind == "crashed")}
+        so = rep["soak"]
+        step(f"Dauerlauf {a.soak_minutes} Minuten unter simulierter Bürolast: alle Aufgaben richtig, 0 kritisch, Spitze unter dem Budget, kein Swap, beide eingespritzten Abstürze erholt",
+             so["requests"] > 0 and so["ok"] == so["requests"] and so["critical"] == 0 and 0 < (so["pss_peak_mb"] or 0) <= budget_s and (so["swap_mb"] or 0) == 0 and len(so["kills"]) == 2 and all(k["recovered"] for k in so["kills"]), so)
 
     if a.suites:
         from vyvy_core import virtual_office_report as VR  # noqa: F401
