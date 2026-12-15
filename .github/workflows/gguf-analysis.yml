@@ -13,6 +13,14 @@ on:
         description: "File name inside the artifact"
         type: string
         default: "q40-ple-q3.gguf"
+      runner:
+        description: "EXPERIMENT only: runner label (default ubuntu-26.04, the proven image); another label runs the rebuild as a labelled experiment that never produces a product file"
+        type: string
+        default: "ubuntu-26.04"
+      cmake_flags:
+        description: "EXPERIMENT only: extra CMake flags of the quantiser build (for example -DCMAKE_C_FLAGS=-ffp-contract=off -DCMAKE_CXX_FLAGS=-ffp-contract=off); empty = the action default"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -20,12 +28,13 @@ permissions:
 
 jobs:
   analyse:
-    runs-on: ubuntu-26.04  # the image of the frozen files (E-084, Läufe 48819976549 und 48827873996: ubuntu-26.04, gcc 15.2.0); on ubuntu-24.04 the quantiser gives other bytes (Läufe 49500058828, 49511031308)
+    runs-on: ${{ inputs.runner }}  # default ubuntu-26.04 = the proven image of the frozen files (core/rebuild_environment.json); another label only for a labelled experiment
     timeout-minutes: 150
     env:
       ARTIFACT_RUN: ${{ inputs.artifact_run }}
       MODEL_FILE: ${{ inputs.model_file }}
       GH_TOKEN: ${{ github.token }}
+      VYVY_TOOLCHAIN_EXPERIMENT: ${{ inputs.runner != 'ubuntu-26.04' && '1' || '0' }}
     steps:
       - name: Validate the input
         run: |
@@ -48,6 +57,7 @@ jobs:
         uses: ./.github/actions/frozen-weights
         with:
           key: ${{ env.ARTIFACT_RUN }}
+          cmake-flags: -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON ${{ inputs.cmake_flags }}
       - name: Model file in model-dl
         run: |
           set -euo pipefail

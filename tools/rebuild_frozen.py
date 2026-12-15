@@ -69,6 +69,8 @@ def toolchain_drift(runner=subprocess.run, system: str | None = None) -> list[st
     ubuntu-26.04). Other systems are not checked here; the checksum of the profile decides."""
     if (system or sys.platform) != "linux" and not (system or sys.platform).startswith("linux"):
         return []
+    if os.environ.get("VYVY_TOOLCHAIN_EXPERIMENT") == "1":  # a labelled experiment on another compiler or flags: the result is compared with the profile checksum and never used as a product file
+        return []
     want = environment()["toolchain"]["linux"]["gcc"]
     try:
         r = runner(["gcc", "-dumpfullversion"], capture_output=True, text=True)
