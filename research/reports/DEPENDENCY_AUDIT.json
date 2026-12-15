@@ -45,42 +45,7 @@
     ".github/workflows/phase1-baseline.yml",
     ".github/workflows/ref-e2b-avx2.yml",
     ".github/workflows/router-cascade.yml",
-    ".github/workflows/router-train.yml",
     ".github/workflows/vyvy-quantize.yml"
-   ],
-   "scope": "product",
-   "status": "none_known",
-   "advisories": [],
-   "kb_classes": [
-    "FC-001",
-    "FC-001",
-    "FC-003",
-    "FC-003",
-    "FC-003",
-    "FC-004",
-    "FC-004",
-    "FC-004",
-    "FC-005",
-    "FC-005",
-    "FC-005",
-    "FC-005",
-    "FC-006",
-    "FC-006",
-    "FC-021",
-    "FC-021",
-    "FC-022",
-    "FC-025",
-    "FC-027",
-    "FC-028",
-    "FC-029"
-   ]
-  },
-  {
-   "kind": "git",
-   "name": "ggml-org/llama.cpp",
-   "version": "9921cd4d82c0e3986887aa4b376f9446729ef8a3",
-   "where": [
-    ".github/workflows/router-train.yml"
    ],
    "scope": "product",
    "status": "none_known",
@@ -218,8 +183,6 @@
     ".github/workflows/research-model.yml",
     ".github/workflows/research-tpu.yml",
     ".github/workflows/router-collect.yml",
-    ".github/workflows/router-train.yml",
-    ".github/workflows/router-train.yml",
     ".github/workflows/sealed-check.yml",
     ".github/workflows/sealed-eval.yml",
     ".github/workflows/synth.yml",
@@ -516,8 +479,6 @@
     ".github/workflows/research-model.yml",
     ".github/workflows/research-tpu.yml",
     ".github/workflows/router-collect.yml",
-    ".github/workflows/router-train.yml",
-    ".github/workflows/router-train.yml",
     ".github/workflows/sealed-check.yml",
     ".github/workflows/sealed-eval.yml",
     ".github/workflows/synth.yml",
@@ -661,11 +622,11 @@
   }
  ],
  "summary": {
-  "items": 24,
+  "items": 23,
   "unpinned": 1,
   "with_findings": 7,
   "advisories": 178,
-  "product_items": 7,
+  "product_items": 6,
   "product_with_findings": 0
  }
 }

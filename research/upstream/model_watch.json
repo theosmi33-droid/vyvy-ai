@@ -2180,8 +2180,8 @@
    "architecture": null,
    "total_b": 7.77,
    "active_b_hint_from_name": null,
-   "last_modified": "2026-12-07T14:02:20.000Z",
-   "downloads": 1741,
+   "last_modified": "2026-12-15T15:42:19.000Z",
+   "downloads": 1798,
    "files_gb": {
     "geschätzt (4,5 Bit je Gewicht)": 4.37
    },
@@ -2216,8 +2216,8 @@
    "architecture": "llama",
    "total_b": 7.77,
    "active_b_hint_from_name": null,
-   "last_modified": "2026-12-07T14:02:15.000Z",
-   "downloads": 2257,
+   "last_modified": "2026-12-15T15:44:08.000Z",
+   "downloads": 2304,
    "files_gb": {
     "salamandraTA_7B_v3_q4_k_m.gguf": 4.85
    },
