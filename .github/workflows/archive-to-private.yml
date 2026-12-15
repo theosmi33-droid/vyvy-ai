@@ -33,10 +33,11 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       TARGET_REPO: ${{ inputs.target_repo }}
-      ARCHIVE_TOKEN: ${{ secrets.VYVY_ARCHIVE_TOKEN }}
       TAG: ${{ inputs.tag }}
     steps:
       - name: The target must be private, the secret must exist, inputs must be plain
+        env:
+          ARCHIVE_TOKEN: ${{ secrets.VYVY_ARCHIVE_TOKEN }}
         run: |
           set -euo pipefail
           [ -n "$ARCHIVE_TOKEN" ] || { echo "Das Geheimnis VYVY_ARCHIVE_TOKEN fehlt (Eigentümer legt es an, nur für das private Archiv-Repository)."; exit 1; }
@@ -61,7 +62,9 @@ jobs:
           python tools/archive_artifacts.py plan > ../plan.json
           python tools/archive_artifacts.py fetch --dest ../archive --with-official
           python tools/archive_artifacts.py verify --dest ../archive
-      - name: Split below the asset limit and publish ONE release of this private repository
+      - name: Split below the asset limit and publish ONE release of this private repository (Edge first, restartable)
+        env:
+          ARCHIVE_TOKEN: ${{ secrets.VYVY_ARCHIVE_TOKEN }}
         run: |
           set -euo pipefail
           mkdir parts
@@ -79,7 +82,12 @@ jobs:
           cd ../parts
           sha256sum * > SHA256SUMS.txt
           ls -la | tee -a "$GITHUB_STEP_SUMMARY"
-          GH_TOKEN="$ARCHIVE_TOKEN" gh release create "$TAG" --repo "$TARGET_REPO" --title "Privates Archiv $TAG" --notes "Eigene Modellartefakte, offizielle Fallback-Dateien und Laufzeit-Quelltexte mit Prüfsummen. Die Ausgangsgewichte gehören nicht Vyvy; nicht öffentlich." ./*
+          export GH_TOKEN="$ARCHIVE_TOKEN"  # only in this step; the fetch above used the token of this repository
+          gh release view "$TAG" --repo "$TARGET_REPO" > /dev/null 2>&1 || gh release create "$TAG" --repo "$TARGET_REPO" --title "Privates Archiv $TAG" --notes "Eigene Modellartefakte, offizielle Fallback-Dateien und Laufzeit-Quelltexte mit Prüfsummen. Die Ausgangsgewichte gehören nicht Vyvy; nicht öffentlich."
+          # the control files first, then the Edge file (it expires first, 16.12.2026 02:29 UTC), then everything else; a repeated run replaces assets instead of failing
+          gh release upload "$TAG" SHA256SUMS.txt ARCHIVE_MANIFEST.json $( [ -f PARTS.txt ] && echo PARTS.txt ) --repo "$TARGET_REPO" --clobber
+          for f in ./*48203573862*; do [ -e "$f" ] && gh release upload "$TAG" "$f" --repo "$TARGET_REPO" --clobber; done
+          for f in ./*; do case "$f" in *48203573862*|./SHA256SUMS.txt|./ARCHIVE_MANIFEST.json|./PARTS.txt) continue;; esac; gh release upload "$TAG" "$f" --repo "$TARGET_REPO" --clobber; done
 
   restore:
     needs: archive
@@ -88,7 +96,6 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       TARGET_REPO: ${{ inputs.target_repo }}
-      ARCHIVE_TOKEN: ${{ secrets.VYVY_ARCHIVE_TOKEN }}
       TAG: ${{ inputs.tag }}
     steps:
       - name: Free disk space
@@ -101,11 +108,13 @@ jobs:
         with:
           python-version: "3.12"
       - name: Restore from the release, reassemble, verify against the manifest and the operating profiles
+        env:
+          ARCHIVE_TOKEN: ${{ secrets.VYVY_ARCHIVE_TOKEN }}
         run: |
           set -euo pipefail
           mkdir restore dl
           cd dl
-          GH_TOKEN="$ARCHIVE_TOKEN" gh release download "$TAG" --repo "$TARGET_REPO"
+          GH_TOKEN="$ARCHIVE_TOKEN" gh release download "$TAG" --repo "$TARGET_REPO" --clobber
           sha256sum -c SHA256SUMS.txt
           cp ARCHIVE_MANIFEST.json ../restore/
           # a file name in the release is its path inside the archive with / written as +++ (the names themselves contain no +++)
