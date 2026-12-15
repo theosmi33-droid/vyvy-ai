@@ -1,5 +1,25 @@
 {
  "entries": {
+  "abnahme-edge-120": {
+   "attempts": 1,
+   "claim_id": "abnahme-edge-120.1.9135542e",
+   "claimed_at": "2026-12-15T23:16:18Z",
+   "commit": "56e300d45f3fe8237701754e7da64640eb8013aa",
+   "config_id": "ec64a48472e4",
+   "run_id": null,
+   "status": "claimed",
+   "workflow": "product-check.yml"
+  },
+  "abnahme-professional-120": {
+   "attempts": 1,
+   "claim_id": "abnahme-professional-120.1.a67b93c3",
+   "claimed_at": "2026-12-15T23:16:18Z",
+   "commit": "56e300d45f3fe8237701754e7da64640eb8013aa",
+   "config_id": "192ce27073a1",
+   "run_id": null,
+   "status": "claimed",
+   "workflow": "product-check.yml"
+  },
   "compare-professional": {
    "attempts": 1,
    "claimed_at": "2026-12-08T11:06:05Z",
@@ -551,5 +571,5 @@
   }
  },
  "schema": 1,
- "updated_at": "2026-12-15T23:05:32Z"
+ "updated_at": "2026-12-15T23:16:18Z"
 }
