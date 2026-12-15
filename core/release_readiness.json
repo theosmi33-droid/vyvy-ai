@@ -122,16 +122,25 @@
     {
      "file": "tools/proc_resources.py",
      "contains": "Sampler"
+    },
+    {
+     "file": "tools/product_check.py",
+     "contains": "regressions"
     }
    ],
-   "runs": [],
-   "gap": "Bedienbarkeit des Rechners unter Last 0,66 bis 0,77 (Rate mit gegenüber ohne Last) in den Qualifikationsläufen; kein Dauerlauf, keine echte Büroanwendung parallel.",
-   "next": "Dauer- und Lastlauf mit parallelen Büroprozessen",
-   "evidence_class": "SIMULATED",
-   "checked_commit": "962c28702",
+   "runs": [
+    49599902615,
+    49608896693,
+    49615487686,
+    49615495528
+   ],
+   "gap": "Dauerlauf 120 Minuten, 15.12.2026, Cloud-VM (kein Hardwarenachweis), echtes Modell im Produktstartweg, Suiten clean, human, dach_v, safety und OCR/PDF-Last im Wechsel, Prüfung auf Verschlechterung gegenüber dem ersten Durchlauf, zwei eingespritzte Abstürze (Minute 40 und 80): Edge (Lauf 49615487686): 2320 Anfragen, 0 kritisch, keine Verschlechterung, Spitze 3965 MB gegen 4000 MB (Reserve nur 35 MB), Drift 49 MB, Swap 0, Antwortzeit Median 2,02 s und p95 10,15 s, Decode im Median 18,4 Token/s, beide Abstürze nach 1,6 s erholt. Professional bei Kontext 8192 (Lauf 49615495528): 841 Anfragen, 0 kritisch, keine Verschlechterung, Spitze 6964 MB gegen 8000 MB, Drift 44 MB, Swap 0, Median 5,17 s und p95 34,7 s, Decode im Median 7,7 Token/s, Abstürze nach 2,6 s und 2,1 s erholt. Ausgangsfehler stehen im Bericht (Edge safety S11-008; human Seed 2 und 3; Professional safety S11-003, -004, -009 und human Seed 3 H01, H02), keine ist neu. Die Suiten sind Vorlagenfälle mit Zufallsstörung, wiederholt mit festen Seeds bei Temperatur 0: sie belegen Stabilität über die Zeit, keine Vielfalt echter Äußerungen. Offen: keine echte Büroanwendung parallel, keine Zielhardware, Windows nur mit Platzhaltermodell (Lauf 49628586136).",
+   "next": "Dauer- und Lastlauf auf Zielhardware mit echter Büroanwendung parallel; Speicher-Reserve Edge (35 MB) prüfen",
+   "evidence_class": "CLOUD_VERIFIED",
+   "checked_commit": "c445802",
    "model_artifact": "Gemma E2B q40-ple-q3 (Prüfsumme eef9da96…, Lauf 48203573862); Gemma E4B q40-ple-q3 (Prüfsumme 46257f3d…, Lauf 48224502178)",
-   "platform": "GitHub-Runner x86-64, künstliche Last",
-   "measures": "Bedienbarkeit des Rechners unter künstlicher Last: Rate 0,66 bis 0,77 gegenüber ohne Last; kein Dauerlauf, keine echte Büroanwendung",
+   "platform": "GitHub-Runner Linux x86-64 (ubuntu-26.04), gehostet, simulierte Büro-Last",
+   "measures": "Dauerlauf 120 Minuten je Klasse in der Cloud: Edge 2320 und Professional 841 Anfragen, 0 kritisch, keine Verschlechterung, Swap 0, Spitze Edge 3965 von 4000 MB und Professional 6964 von 8000 MB; Decode 18,4 und 7,7 Token/s auf der Cloud-VM",
    "owner": "Session (Messung)"
   },
   {
@@ -212,15 +221,18 @@
     48260684806,
     48275816081,
     48280020274,
-    48283013204
+    48283013204,
+    49615487686,
+    49615495528,
+    49628586136
    ],
-   "gap": "Echtläufe mit echtem Modell bestanden (Edge Lauf 48280020274, Professional Lauf 48283013204, je über den Produktstartweg in der begrenzten Gruppe): Absturz (SIGKILL) erkannt, neu gestartet, der neue Prozess sofort in derselben Gruppe, NORMAL, Frage beantwortet; hängender Prozess (SIGSTOP) nach drei verfehlten Prüfungen kontrolliert gestoppt, neu gestartet, NORMAL; zusätzlich Absturz und Speichergrenze am Kernel (Lauf 48260684806). Offen: Windows ohne jeden Schutz, Speicherdruck am echten Modell (Gruppe unter der Spitze) nicht eingespritzt, Anbindung des Startwegs an den Wirt (Partneranwendung), Rückfallmodell (Qwen) im Echtlauf.",
+   "gap": "Echtläufe mit echtem Modell bestanden (Edge Lauf 48280020274, Professional Lauf 48283013204, je über den Produktstartweg in der begrenzten Gruppe): Absturz (SIGKILL) erkannt, neu gestartet, der neue Prozess sofort in derselben Gruppe, NORMAL, Frage beantwortet; hängender Prozess (SIGSTOP) nach drei verfehlten Prüfungen kontrolliert gestoppt, neu gestartet, NORMAL; zusätzlich Absturz und Speichergrenze am Kernel (Lauf 48260684806). Offen: Windows ohne jeden Schutz, Speicherdruck am echten Modell (Gruppe unter der Spitze) nicht eingespritzt, Anbindung des Startwegs an den Wirt (Partneranwendung), Rückfallmodell (Qwen) im Echtlauf. Nachtrag 15.12.2026: im Dauerlauf je zwei eingespritzte Abstürze (SIGKILL) bei Minute 40 und 80 unter laufender Last, beide Klassen erholt (Edge 1,6 s und 1,6 s, Professional 2,6 s und 2,1 s bis NORMAL und richtige Antwort), genau zwei Neustarts des Wächters, 0 kritisch (Läufe 49615487686, 49615495528). Windows: Job-Objekt mit gemeinsamer Grenze für Server und Hilfsdienste gemessen (Lauf 49628586136, Platzhaltermodell): Job-Spitze 303 auf 344 MB mit OCR (6 von 6) und PDF (100 Seiten), der Server antwortet danach, Schließen des Jobs beendet ihn; die Windows-Fälle von tests/test_win_job.py bestehen (7 bestanden); die eingefrorene Datei unter Windows mit Hilfslast ist nicht gemessen. Weiter offen: Speicherdruck am echten Modell, Anbindung an den Wirt, Rückfallmodell.",
    "next": "Speicherdruck am echten Modell einspritzen (Gruppe unter der Spitze), Professional-Lauf, Windows, Anbindung an den Wirt",
    "evidence_class": "CLOUD_VERIFIED",
-   "checked_commit": "e568ec3b9",
+   "checked_commit": "c5a40d8",
    "model_artifact": "Gemma E2B q40-ple-q3 (Prüfsumme eef9da96…, Lauf 48203573862); Gemma E4B q40-ple-q3 (Prüfsumme 46257f3d…, Lauf 48224502178)",
    "platform": "Linux x86-64 (cgroup v2), gehosteter Runner",
-   "measures": "Absturz (SIGKILL) und Hänger (SIGSTOP) erkannt, neu gestartet, NORMAL, Frage beantwortet (Läufe 48280020274, 48283013204); Neustart nach kontrolliertem Ende auf Linux ARM, macOS Intel und Apple Silicon (Lauf 49095408580)",
+   "measures": "Absturz (SIGKILL) und Hänger (SIGSTOP) erkannt, neu gestartet, NORMAL, Frage beantwortet (Läufe 48280020274, 48283013204); Neustart nach kontrolliertem Ende auf Linux ARM, macOS Intel und Apple Silicon (Lauf 49095408580); Dauerlauf mit zwei Abstürzen je Klasse, Wiederherstellung 1,6 bis 2,6 s (Läufe 49615487686, 49615495528); Windows-Job mit Hilfslast, Platzhaltermodell (Lauf 49628586136)",
    "owner": "Session (Messung)"
   },
   {
@@ -351,15 +363,16 @@
     }
    ],
    "runs": [
-    49097063933,
-    49095408580,
-    49086852940,
-    49086849592,
-    49080366722,
+    48280020274,
     48283013204,
-    48280020274
+    49080366722,
+    49086849592,
+    49086852940,
+    49095408580,
+    49097063933,
+    49628586136
    ],
-   "gap": "Keine echte Maschine, keine Installation durch eine Person ohne Fachwissen, kein signierter Installer (Zertifikate des Eigentümers); Messgrößen und Schutz unterscheiden sich je System (Arbeitsmenge unter Windows, RSS unter macOS, PSS unter Linux); Windows-Schutz meldet angewendet ohne Art, Spitze des Job-Objekts nicht ausgewertet",
+   "gap": "Keine echte Maschine, keine Installation durch eine Person ohne Fachwissen, kein signierter Installer (Zertifikate des Eigentümers); Messgrößen und Schutz unterscheiden sich je System (Arbeitsmenge unter Windows, RSS unter macOS, PSS unter Linux); Windows-Schutz meldet angewendet ohne Art, Spitze des Job-Objekts nur mit Platzhaltermodell und Hilfslast ausgewertet (Lauf 49628586136: 344 MB, Grenze für den ganzen Job 3000 MB), mit der eingefrorenen Datei nicht",
    "next": "Windows-Implementierung und Echtlauf auf windows-latest",
    "evidence_class": "CLOUD_VERIFIED",
    "checked_commit": "6f5abbcb4",
