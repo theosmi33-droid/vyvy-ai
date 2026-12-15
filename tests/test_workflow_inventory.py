@@ -36,7 +36,9 @@ def test_a_recent_run_means_in_work_and_is_kept():
 def test_the_committed_inventory_covers_every_workflow_and_names_a_way_back_for_each_retirement():
     inv = json.loads((W.ROOT / "research" / "workflow_inventory.json").read_text(encoding="utf-8"))
     files = {p.name for p in W.WF.glob("*.yml")}
-    assert {e["file"] for e in inv["entries"]} == files
+    entry_files = {e["file"] for e in inv["entries"]}
+    archived = {e["file"] for e in W.A.load_index()["entries"]} if hasattr(W, "A") else {p.name for p in (W.ROOT / "research" / "archive" / "workflows").glob("*.yml")}
+    assert files <= entry_files and entry_files - files <= archived  # a workflow archived after the last build may still be in the inventory; a new one needs a new build
     for e in inv["entries"]:
         assert e["recommendation"] in ("keep", "merge", "disable", "archive") and e["reason"]
         if e["recommendation"] != "keep":

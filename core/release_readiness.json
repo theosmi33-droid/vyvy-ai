@@ -243,7 +243,7 @@
     "49494475474",
     "49497394150"
    ],
-   "gap": "Das private Archiv besteht (Repository im eigenen Konto, Tags archiv-2026-12-14 und archiv-2026-12-14-offiziell): beide eigenen Dateien, beide offiziellen Rückfalldateien und die Quelltexte beider Laufzeitstände sind gesichert und durch einen Wiederherstellungslauf gegen die Prüfsummen der Betriebsprofile verifiziert (research/ARCHIVE_STATUS.md). Offen: es ist die EINZIGE Kopie (kein zweiter Ort außerhalb des GitHub-Kontos, Entscheid des Eigentümers 15.12.2026: alles in GitHub); die Wiederherstellung hängt am Konto; die Datenresidenz von GitHub ist nicht zugesagt; der Nachbau der eigenen Dateien aus dem Original ist die einzige weitere Quelle und für Professional einmal belegt (Punkt 10).",
+   "gap": "Das private Archiv besteht (Repository im eigenen Konto, Tags archiv-2026-12-14 und archiv-2026-12-14-offiziell): beide eigenen Dateien, beide offiziellen Rückfalldateien und die Quelltexte beider Laufzeitstände sind gesichert und durch einen Wiederherstellungslauf gegen die Prüfsummen der Betriebsprofile verifiziert (research/ARCHIVE_STATUS.md). Offen: es ist die EINZIGE Kopie (kein zweiter Ort außerhalb des GitHub-Kontos, Entscheid des Eigentümers 15.12.2026: alles in GitHub); die Wiederherstellung hängt am Konto; die Datenresidenz von GitHub ist nicht zugesagt; der Nachbau der eigenen Dateien aus dem Original ist die einzige weitere Quelle und für beide Klassen zweimal belegt (Punkt 10).",
    "next": "Zweite unabhängige Wiederherstellung nach einer Frist prüfen (Archiv unverändert, Wiederherstellungslauf wiederholen); Nachbau Professional belegen (Punkt 10)",
    "evidence_class": "CLOUD_VERIFIED",
    "checked_commit": "6f5abbc",
@@ -270,15 +270,16 @@
    "runs": [
     "49513188879",
     "49527896844",
-    "49531843549"
+    "49531843549",
+    "49535542914"
    ],
-   "gap": "Edge: der Nachbau aus dem aufgezeichneten Original mit festen Paketständen und dem Läuferabbild ubuntu-26.04 (gcc 15.2.0) ergibt in zwei getrennten Läufen genau die Prüfsumme des Profils (BF16-Zwischenstufe und Endprüfsumme gleich). Auf ubuntu-24.04 weicht die Quantisierung ab (belegt, Läufe 49500058828 und 49511031308): das Läuferabbild gehört zur Bauumgebung. Professional (E4B): ein Lauf auf ubuntu-26.04 mit Speicherdeckel byte-gleich (49531843549), zwei frühere Läufe als Läuferverlust beendet (Ursache unbelegt, research/RUNNER_FINDINGS.md). Offen: zweiter Professional-Lauf; kein Aufbau ohne Netz (Original, Pakete und Quelltext kommen aus dem Netz); Windows, macOS und ARM nicht belegt; zwei Laufzeitstände und die Unsloth-Dateien des Rückfalls gehören in den Wiederaufbau (der Rückfall liegt im Archiv).",
-   "next": "Professional ein zweites Mal belegen; Aufbau ohne Netz auf einem Läufer ohne Zugriff (Pakete und Quelltext vorab ins Archiv, Prüfsumme vergleichen)",
+   "gap": "Edge: der Nachbau aus dem aufgezeichneten Original mit festen Paketständen und dem Läuferabbild ubuntu-26.04 (gcc 15.2.0) ergibt in zwei getrennten Läufen genau die Prüfsumme des Profils (BF16-Zwischenstufe und Endprüfsumme gleich). Auf ubuntu-24.04 weicht die Quantisierung ab (belegt, Läufe 49500058828 und 49511031308): das Läuferabbild gehört zur Bauumgebung. Professional (E4B): zwei Läufe auf ubuntu-26.04 mit Speicherdeckel byte-gleich (49531843549, 49535542914), zwei frühere Läufe als Läuferverlust beendet (Ursache unbelegt, research/RUNNER_FINDINGS.md). Offen: kein Aufbau ohne Netz (Original, Pakete und Quelltext kommen aus dem Netz); Windows, macOS und ARM nicht belegt; zwei Laufzeitstände und die Unsloth-Dateien des Rückfalls gehören in den Wiederaufbau (der Rückfall liegt im Archiv).",
+   "next": "Aufbau ohne Netz auf einem Läufer ohne Zugriff (Pakete und Quelltext vorab ins Archiv, Prüfsumme vergleichen); Windows, macOS, ARM",
    "evidence_class": "CLOUD_VERIFIED",
    "checked_commit": "b1c2de8",
    "model_artifact": "—",
    "platform": "gehosteter Runner ubuntu-26.04 mit Netz, Edge",
-   "measures": "Edge zweimal IDENTICAL (49513188879, 49527896844), Professional einmal IDENTICAL (49531843549); kein netzloser Aufbau",
+   "measures": "Edge zweimal und Professional zweimal IDENTICAL (49513188879, 49527896844, 49531843549, 49535542914); kein netzloser Aufbau",
    "owner": "Session (Messung)"
   },
   {

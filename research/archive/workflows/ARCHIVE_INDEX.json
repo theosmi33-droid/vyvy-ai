@@ -101,6 +101,106 @@
    "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
    "last_run": "2026-12-07",
    "way_back": "python tools/workflow_archive.py restore mtp-native.yml"
+  },
+  {
+   "file": "belegbench.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Messlauf",
+   "purpose": "Third-party public benchmark (keyvan-ai/belegbench, Apache-2.0, 100 % synthetic, DACH invoices, JPEG scan degradations with noise, skew, stamps, stains, ballpoint), pinned to one dataset revision, fil",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-07",
+   "way_back": "python tools/workflow_archive.py restore belegbench.yml"
+  },
+  {
+   "file": "bonsai-bench.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Forschung",
+   "purpose": "German measurement of the finished 1-bit and ternary models, on the same CPU runner class and the same German text, with the PrismML llama.cpp fork (MIT) built from a pinned commit: Binary Bonsai 4B a",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-08; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-08",
+   "way_back": "python tools/workflow_archive.py restore bonsai-bench.yml"
+  },
+  {
+   "file": "kernel-bench.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Messlauf",
+   "purpose": "Priority 2 of the breakthrough mission. Hypothesis: the decode rate of the LiteRT runtime (28 tok/s, 0.778 GB per token, IPC 0.69 at 4 threads, about 340 million instructions per token, run 4849597269",
+   "reason": "Ergebnis in E-017; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-10",
+   "way_back": "python tools/workflow_archive.py restore kernel-bench.yml"
+  },
+  {
+   "file": "lowhw-sim.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Messlauf",
+   "purpose": "Question: what fits on a 1, 2, 4, 6 GB machine with 2 cores? Per cell, ONE command runs under tools/benchmark/limit_run.py: a memory limit (cgroup v2, swap off) and 2 cores. Cases: lite      the offic",
+   "reason": "Ergebnis in E-085; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-11",
+   "way_back": "python tools/workflow_archive.py restore lowhw-sim.yml"
+  },
+  {
+   "file": "openvino-compare.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Messlauf",
+   "purpose": "Global-reuse mission, item 4. Hypothesis: OpenVINO's CPU kernels (oneDNN, AVX2/AVX-512) decode the published int4 build of Gemma 4 E2B at least as fast as LiteRT-LM on the same VM, and prompt-lookup s",
+   "reason": "Ergebnis in E-014; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-10",
+   "way_back": "python tools/workflow_archive.py restore openvino-compare.yml"
+  },
+  {
+   "file": "perf-matrix.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Messlauf",
+   "purpose": "Every variant runs on the SAME virtual machine, in the order A B B A (tools/perf_matrix.py), because a comparison between jobs measures the CPU that GitHub happened to assign (measured: three differen",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-08; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-08",
+   "way_back": "python tools/workflow_archive.py restore perf-matrix.yml"
+  },
+  {
+   "file": "perf-tasks.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Messlauf",
+   "purpose": "Where does the time of a complete task go (prefill, generation, engine)? Hypothesis record in tools/perf_tasks.py. One job per variant, each variant changes ONE thing against the reference of its clas",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-07",
+   "way_back": "python tools/workflow_archive.py restore perf-tasks.yml"
+  },
+  {
+   "file": "prefill-bench.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Messlauf",
+   "purpose": "Ticket \"80 s for 3063 prompt tokens\": prompt processing and generation measured apart, over instruction-set flavour of the build, thread count (4 vCPU of a runner are 2 physical cores) and micro-batch",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-07",
+   "way_back": "python tools/workflow_archive.py restore prefill-bench.yml"
+  },
+  {
+   "file": "size-compare.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Forschung",
+   "purpose": "One-time feasibility comparison inside the master order: Qwen3.5-2B (same family, Apache-2.0) against the product base Qwen3.5-4B, SAME runner VM for everything (the CPU model changes between jobs). S",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-07",
+   "way_back": "python tools/workflow_archive.py restore size-compare.yml"
+  },
+  {
+   "file": "spec-bench.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Forschung",
+   "purpose": "Qwen3.5-4B Q4_K_M with and without speculation, same prompts, greedy, one server at a time on the same machine (llama-server of the pinned PrismML fork). Variants: a Qwen3.5-0.8B draft model (draft-si",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "nie",
+   "way_back": "python tools/workflow_archive.py restore spec-bench.yml"
   }
  ]
 }
