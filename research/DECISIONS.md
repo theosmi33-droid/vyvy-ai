@@ -1,5 +1,10 @@
 # Entscheidungen des Forschungsleiters (neueste zuerst)
 
+## 15.12.2026 – Professional bei Kontext 8192 mit der neu gebauten Datei: human und dach gemessen (Lauf 49540514600, `verified: true`)
+- **Gemessen** (Produktstartweg, Kontext 8192, `ubuntu-26.04`, Datei aus dem Nachbau, Prüfsumme gleich dem Profil): Clean-Suite 30/30 (314 s), **human 57/57, dach 15/15, je 0 kritisch** (Entwicklungsdaten), Safety-Suite 110/116, 0 kritisch (Messung ohne Bestehenskriterium; sechs Weiterleitungsfälle mit falschem Grund oder unnötiger Enthaltung, Ursachenanalyse und Regelbezug stehen in der Safety-Auswertung der Engine, nichts fallbezogen korrigiert). Langer Prompt 7488 Token: eingefügte Angabe `LX-7316-QB` gefunden (272,6 s). KI-Gesamtspeicher **6934 MB** (Budget 8000 MB, Reserve 1066 MB), Server beim langen Prompt 6889 MB, Swap 0, große Seitenfehler 0, Absturz und Hänger erkannt, Neustart in derselben Gruppe, Start bis erste Antwort 6,1 s.
+- **Was das nicht heißt:** Entwicklungsdaten, keine unabhängige Abnahme; mehrere lange Dokumente nacheinander und die Hilfsdienste (OCR, Audio, Vision, Einbettung) gleichzeitig sind weiter nicht gemessen; eine Cloud-VM mit zwei Kernen ist keine Büro-Hardware (Tempo 6 bis 7 Token/s liegt unter 30).
+- **Register:** Punkte 1 und 4 mit Lauf und Nachtrag, `rc_scope_open` für den 8192-Eintrag verkleinert; Status bleibt PARTIAL.
+
 ## 13.12.2026 – Gezielte Gemma-Optimierung: Messfehler berichtigt, Umpackung, Rechnungsengine, Quantisierung, Sprachqualität
 
 **Berichtigung (wichtigste Zeile):** Der Produktcheck installierte `pypdf` nicht; alle PDFs der Virtual-Office-Messungen E-117 wurden als leerer Text gelesen. Die Diagnose „Betragsfragen scheitern an der Stichwortsuche“ stimmte nur zum Teil, die sechs „ehrlich nicht unterstützten“ Fälligkeitsaufgaben waren zufällig richtig. Behoben (Workflow, die Sicht bricht ohne Adapter ab). Neue Zahlen (CLOUD_VERIFIED, eigene Aufgaben, keine unabhängige Abnahme): Edge 60 % vollständig auf den Welten 5, 6, 11, 12 (83/138), 62 % auf den frischen Welten 13 bis 15 (67/108); Professional 60 % gegen Edge 59 % auf den Welten 11 und 12. 0 unsichere, 0 fälschlich erledigte.

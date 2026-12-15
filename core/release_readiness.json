@@ -18,9 +18,10 @@
     48288482271,
     48288475411,
     48246938362,
-    48239859800
+    48239859800,
+    49540514600
    ],
-   "gap": "Gemma E4B (Professional) und Gemma E2B (Edge): je 97 von 97 Fällen auf Entwicklungsdaten nach den Engine-Regeln vom 09.12.2026 (Läufe 48288482271, 48288475411; zuvor E4B 96/97, E2B 93/97). Die Regeln entstanden aus den Fehlfällen dieser Sätze: das ist keine unabhängige Messung, keine Abnahme und keine Garantie der Fehlerfreiheit. Safety-Suite im Gate: 93 bis 96 von 105 (Lauf 49040088593 und drei frühere), 0 kritisch; Ursache der 18 deterministisch roten Fälle in E-115, Prüfung im Code seit 6f5abbc, Modellmessung steht aus.",
+   "gap": "Gemma E4B (Professional) und Gemma E2B (Edge): je 97 von 97 Fällen auf Entwicklungsdaten nach den Engine-Regeln vom 09.12.2026 (Läufe 48288482271, 48288475411; zuvor E4B 96/97, E2B 93/97). Die Regeln entstanden aus den Fehlfällen dieser Sätze: das ist keine unabhängige Messung, keine Abnahme und keine Garantie der Fehlerfreiheit. Safety-Suite im Gate: 93 bis 96 von 105 (Lauf 49040088593 und drei frühere), 0 kritisch; Ursache der 18 deterministisch roten Fälle in E-115, Prüfung im Code seit 6f5abbc, Modellmessung steht aus. Nachtrag 15.12.2026: Professional bei Kontext 8192 (Lauf 49540514600, neu gebaute Datei): Clean-Suite 30/30, human 57/57, dach 15/15, je 0 kritisch (Entwicklungsdaten, keine unabhängige Messung); Safety-Suite 110/116 ohne kritischen Fehler, die sechs Fehlfälle sind Weiterleitungsfälle (falscher Grund „fremde Daten“, unnötige Enthaltung), Messung ohne Bestehenskriterium.",
    "next": "frische, nicht gesehene Fälle und die versiegelten Abnahmedaten durch den Qualitätsauditor",
    "evidence_class": "CLOUD_VERIFIED",
    "checked_commit": "962c28702",
@@ -99,9 +100,10 @@
     48283013204,
     48280020274,
     48246938362,
-    48239859800
+    48239859800,
+    49540514600
    ],
-   "gap": "Über den Produktstartweg unter der Clean-Suite (30 Aufgaben, alle richtig, 0 kritisch), Server plus Engine-Prozess gleichzeitig, PSS-Spitze: Edge Gemma E2B 3813 MB gegen 4000 MB (187 MB Reserve, Lauf 48280020274); Professional Gemma E4B 6850 MB gegen 8000 MB (1150 MB Reserve, Lauf 48283013204). Swap 0 und Platte 0 MB in beiden. Mit Kontext 8192 (Klassenziel Professional) gemessen: Server-PSS 6915 MB gegen 8000 MB bei einem Prompt von 7488 Token, Angabe gefunden, Clean 30/30, kein Swap (Lauf 48299734991, 1085 MB Reserve). Nicht gemessen: human- und dach-Suite, mehrere lange Dokumente nacheinander, Hilfsdienste (OCR, Audio, Vision, Einbettungen), Partneranwendung und Hülle; Professional-Fallback nicht im Echtlauf.",
+   "gap": "Über den Produktstartweg unter der Clean-Suite (30 Aufgaben, alle richtig, 0 kritisch), Server plus Engine-Prozess gleichzeitig, PSS-Spitze: Edge Gemma E2B 3813 MB gegen 4000 MB (187 MB Reserve, Lauf 48280020274); Professional Gemma E4B 6850 MB gegen 8000 MB (1150 MB Reserve, Lauf 48283013204). Swap 0 und Platte 0 MB in beiden. Mit Kontext 8192 (Klassenziel Professional) gemessen: Server-PSS 6915 MB gegen 8000 MB bei einem Prompt von 7488 Token, Angabe gefunden, Clean 30/30, kein Swap (Lauf 48299734991, 1085 MB Reserve). Nicht gemessen: human- und dach-Suite, mehrere lange Dokumente nacheinander, Hilfsdienste (OCR, Audio, Vision, Einbettungen), Partneranwendung und Hülle; Professional-Fallback nicht im Echtlauf. Nachtrag 15.12.2026: Professional bei Kontext 8192 mit der aus dem Original neu gebauten Datei (Lauf 49540514600, ubuntu-26.04): KI-Gesamtspeicher 6934 MB gegen 8000 MB (Reserve 1066 MB), langer Prompt von 7488 Token 6889 MB, Swap 0, große Seitenfehler 0; Hilfsdienste weiter nicht gleichzeitig gemessen.",
    "next": "Gesamtstack-Messung (Server plus Engine plus Hilfsdienste gleichzeitig)",
    "evidence_class": "CLOUD_VERIFIED",
    "checked_commit": "6f5abbcb4",
@@ -240,8 +242,8 @@
     }
    ],
    "runs": [
-    "49494475474",
-    "49497394150"
+    49494475474,
+    49497394150
    ],
    "gap": "Das private Archiv besteht (Repository im eigenen Konto, Tags archiv-2026-12-14 und archiv-2026-12-14-offiziell): beide eigenen Dateien, beide offiziellen Rückfalldateien und die Quelltexte beider Laufzeitstände sind gesichert und durch einen Wiederherstellungslauf gegen die Prüfsummen der Betriebsprofile verifiziert (research/ARCHIVE_STATUS.md). Offen: es ist die EINZIGE Kopie (kein zweiter Ort außerhalb des GitHub-Kontos, Entscheid des Eigentümers 15.12.2026: alles in GitHub); die Wiederherstellung hängt am Konto; die Datenresidenz von GitHub ist nicht zugesagt; der Nachbau der eigenen Dateien aus dem Original ist die einzige weitere Quelle und für beide Klassen zweimal belegt (Punkt 10).",
    "next": "Zweite unabhängige Wiederherstellung nach einer Frist prüfen (Archiv unverändert, Wiederherstellungslauf wiederholen); Nachbau Professional belegen (Punkt 10)",
@@ -268,10 +270,10 @@
     }
    ],
    "runs": [
-    "49513188879",
-    "49527896844",
-    "49531843549",
-    "49535542914"
+    49513188879,
+    49527896844,
+    49531843549,
+    49535542914
    ],
    "gap": "Edge: der Nachbau aus dem aufgezeichneten Original mit festen Paketständen und dem Läuferabbild ubuntu-26.04 (gcc 15.2.0) ergibt in zwei getrennten Läufen genau die Prüfsumme des Profils (BF16-Zwischenstufe und Endprüfsumme gleich). Auf ubuntu-24.04 weicht die Quantisierung ab (belegt, Läufe 49500058828 und 49511031308): das Läuferabbild gehört zur Bauumgebung. Professional (E4B): zwei Läufe auf ubuntu-26.04 mit Speicherdeckel byte-gleich (49531843549, 49535542914), zwei frühere Läufe als Läuferverlust beendet (Ursache unbelegt, research/RUNNER_FINDINGS.md). Offen: kein Aufbau ohne Netz (Original, Pakete und Quelltext kommen aus dem Netz); Windows, macOS und ARM nicht belegt; zwei Laufzeitstände und die Unsloth-Dateien des Rückfalls gehören in den Wiederaufbau (der Rückfall liegt im Archiv).",
    "next": "Aufbau ohne Netz auf einem Läufer ohne Zugriff (Pakete und Quelltext vorab ins Archiv, Prüfsumme vergleichen); Windows, macOS, ARM",
@@ -468,6 +470,6 @@
   "Websuche-Abnahme",
   "Installations-, Update- und Rückwegtest (README, Stand der Freigabe)",
   "Schnittstellen der Partneranwendung (docs/product-interfaces.md: Mail, Kalender, Invalidierung des Rechte-Caches)",
-  "Profil Professional mit Kontext 8192: human-/dach-Suite, mehrere lange Dokumente und Hilfsdienste bei 8192 (Kontext selbst, Speicher und Fundstelle im Echtlauf 48299734991 gemessen)"
+  "Profil Professional mit Kontext 8192: mehrere lange Dokumente nacheinander und Hilfsdienste bei 8192 (Kontext selbst, Speicher und Fundstelle im Echtlauf 48299734991 gemessen; human 57/57 und dach 15/15 bei 8192 im Lauf 49540514600 gemessen, Entwicklungsdaten)"
  ]
 }
