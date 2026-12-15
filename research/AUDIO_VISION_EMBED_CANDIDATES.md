@@ -52,6 +52,17 @@ Zweck: eine Liste kompakter, kostenlos nutzbarer Modelle, die die fehlenden Hilf
 - Bildlesen mit einem 4B-Textmodell samt Projektor (Lauf 47817457233): 34 von 36 Feldern richtig, aber etwa 5 GiB und 88,7 s je Bild; deshalb der schnelle Weg mit Tesseract (6 von 6 Rechnungsfeldern, 37 MB, Lauf 49570928992).
 - Gesamtspeicher mit OCR und PDF neben dem geladenen Edge-Modell: Spitze 3855 MB gegen 4000 MB (Reserve 145 MB).
 
+## Messwerte der Evaluation `multimodal-eval.yml` (15.12.2026, Cloud-VM, eingefrorene Datei aus dem Nachbau, Projektor Q8_0, Kontext 4096)
+
+| | Edge (E2B, Lauf 49584223197) | Professional (E4B, Lauf 49584232086) |
+|---|---|---|
+| Serverstart mit Projektor | 3,0 s | 3,0 s |
+| Speicher des Serverprozesses (PSS) | **4445 MB** (Grenze 4000 MB: zu viel) | **7400 MB** (Grenze 8000 MB, Reserve 600 MB) |
+| Bild (synthetische Rechnung) | Nummer und Betrag richtig, 13,9 s | Betrag richtig, Nummer ohne Bindestrich, 27,4 s |
+| Audio, drei FLEURS-Aufnahmen | Wortfehler 9,7 %, 4,3 %, 12,5 %; 3,9 bis 8,1 s | Wortfehler 3,2 %, 4,3 %, 0 %; 11 bis 23 s |
+
+Zum Vergleich der Wechselbetrieb mit whisper.cpp small q8_0 auf Edge (Lauf 49584241487, acht Aufnahmen): Wortfehlerrate 5,8 %, Echtzeitfaktor 0,52, 539 MiB, Gesamtspitze 3796 MB (Textmodell währenddessen entladen). Entwicklungsdaten, Cloud, kleine Stichprobe (drei bis acht Aufnahmen, eine Rechnung); eine Übernahme verlangt größere Mengen und die Zustimmung des Eigentümers.
+
 ## Nächste Schritte (ohne Übernahme)
 
 1. Ergebnisse von `multimodal-eval.yml` (Edge und Professional) eintragen.

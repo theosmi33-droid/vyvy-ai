@@ -276,13 +276,13 @@
     49531843549,
     49535542914
    ],
-   "gap": "Edge: der Nachbau aus dem aufgezeichneten Original mit festen Paketständen und dem Läuferabbild ubuntu-26.04 (gcc 15.2.0) ergibt in zwei getrennten Läufen genau die Prüfsumme des Profils (BF16-Zwischenstufe und Endprüfsumme gleich). Auf ubuntu-24.04 weicht die Quantisierung ab (belegt, Läufe 49500058828 und 49511031308): das Läuferabbild gehört zur Bauumgebung. Professional (E4B): zwei Läufe auf ubuntu-26.04 mit Speicherdeckel byte-gleich (49531843549, 49535542914), zwei frühere Läufe als Läuferverlust beendet (Ursache unbelegt, research/RUNNER_FINDINGS.md). Offen: kein Aufbau ohne Netz (Original, Pakete und Quelltext kommen aus dem Netz); Windows, macOS und ARM nicht belegt; zwei Laufzeitstände und die Unsloth-Dateien des Rückfalls gehören in den Wiederaufbau (der Rückfall liegt im Archiv).",
+   "gap": "Edge: der Nachbau aus dem aufgezeichneten Original mit festen Paketständen und dem Läuferabbild ubuntu-26.04 (gcc 15.2.0) ergibt in zwei getrennten Läufen genau die Prüfsumme des Profils (BF16-Zwischenstufe und Endprüfsumme gleich). Auf ubuntu-24.04 weicht die Quantisierung ab (belegt, Läufe 49500058828 und 49511031308): das Läuferabbild gehört zur Bauumgebung. Professional (E4B): zwei Läufe auf ubuntu-26.04 mit Speicherdeckel byte-gleich (49531843549, 49535542914), zwei frühere Läufe als Läuferverlust beendet (Ursache unbelegt, research/RUNNER_FINDINGS.md). Offen: kein Aufbau ohne Netz (Original, Pakete und Quelltext kommen aus dem Netz); Windows, macOS und ARM nicht belegt; zwei Laufzeitstände und die Unsloth-Dateien des Rückfalls gehören in den Wiederaufbau (der Rückfall liegt im Archiv). Nachtrag 15.12.2026: Plattformübergreifend NICHT erreichbar (Läufe 49584756917 bis 49588408560 und 49578147845): die Quantisierung liefert je nach Compilerstand und Flags drei verschiedene Dateien gleicher Größe (Profil nur mit gcc 15.2.0 auf ubuntu-26.04; ubuntu-24.04, Windows MinGW gcc 15.2 und Flagvarianten andere Prüfsummen, BF16 überall gleich); macOS Intel ohne PyTorch 2.11, Linux ARM am Compiler-Wächter. Byte-genau belegt bleibt nur Linux x64 auf ubuntu-26.04.",
    "next": "Aufbau ohne Netz auf einem Läufer ohne Zugriff (Pakete und Quelltext vorab ins Archiv, Prüfsumme vergleichen); Windows, macOS, ARM",
    "evidence_class": "CLOUD_VERIFIED",
    "checked_commit": "b1c2de8",
    "model_artifact": "—",
    "platform": "gehosteter Runner ubuntu-26.04 mit Netz, Edge",
-   "measures": "Edge zweimal und Professional zweimal IDENTICAL (49513188879, 49527896844, 49531843549, 49535542914); kein netzloser Aufbau",
+   "measures": "Edge zweimal und Professional zweimal IDENTICAL (49513188879, 49527896844, 49531843549, 49535542914); kein netzloser Aufbau; Quantisierung auf anderen Systemen und Flags abweichend (drei Prüfsummen), nur ubuntu-26.04 gleich dem Profil",
    "owner": "Session (Messung)"
   },
   {
