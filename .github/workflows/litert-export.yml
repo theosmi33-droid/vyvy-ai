@@ -27,6 +27,11 @@ on:
         type: choice
         options: [low, default]
         default: low
+      rehearsal:
+        description: "yes: no export; Google's container stands in for the own file so that the evaluation steps (parity, perplexity, pair, suites) are tried out while the real export runs elsewhere; the numbers are NOT those of the own export"
+        type: choice
+        options: ["no", "yes"]
+        default: "no"
       evaluate:
         description: "yes: after the export tokenizer, perplexity, answers and suites; no: export and manifest only"
         type: choice
@@ -47,6 +52,7 @@ jobs:
       RUNS: ${{ inputs.runs }}
       EVALUATE: ${{ inputs.evaluate }}
       MEMORY_MODE: ${{ inputs.memory_mode }}
+      REHEARSAL: ${{ inputs.rehearsal }}
       GH_TOKEN: ${{ github.token }}
       LITERT_E2B_REV: 2e12bfd869b2962984f97a1f2a26807316d534cc
       LITERT_E4B_REV: f254b5ba6e36f7d89cc7892e268e9877bc20f0a0
@@ -55,7 +61,7 @@ jobs:
       - name: Validate the inputs
         run: |
           set -euo pipefail
-          [[ "$MODEL" =~ ^(e2b|e4b)$ && "$RECIPE" =~ ^[a-z0-9_]{5,60}$ && "$RUNS" =~ ^[12]$ && "$EVALUATE" =~ ^(yes|no)$ && "$MEMORY_MODE" =~ ^(low|default)$ ]]
+          [[ "$MODEL" =~ ^(e2b|e4b)$ && "$RECIPE" =~ ^[a-z0-9_]{5,60}$ && "$RUNS" =~ ^[12]$ && "$EVALUATE" =~ ^(yes|no)$ && "$MEMORY_MODE" =~ ^(low|default)$ && "$REHEARSAL" =~ ^(yes|no)$ ]]
           if [ "$MODEL" = e2b ]; then
             echo "PROFILE=edge-4gb/main/gemma-4-e2b-q40-ple-q3" >> "$GITHUB_ENV"; echo "ARTIFACT_RUN=48203573862" >> "$GITHUB_ENV"; echo "ORIGINAL=gemma-4-e2b-it-qat-unquantized" >> "$GITHUB_ENV"; echo "CACHE=4096" >> "$GITHUB_ENV"
           else
@@ -71,7 +77,7 @@ jobs:
         run: |
           set -euo pipefail
           pip install -q pyyaml
-          python tools/preflight.py --only workflow_yaml,env_same_step,slots,threads,pdf,profiles,workflows,tests | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/preflight.py --only workflow_yaml,env_same_step,litert_api,slots,threads,pdf,profiles,workflows,tests | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Disk, swap for the export only (switched off before every measurement)
         timeout-minutes: 10
         run: |
@@ -89,6 +95,7 @@ jobs:
           if [ "$MEMORY_MODE" = low ]; then pip install -q tf-nightly; fi  # converter V2 (bfloat16, weights streamed from the checkpoint) needs a TensorFlow nightly; its exact version is part of the manifest
           pip list 2>/dev/null | grep -i -E "^(litert|ai-edge|torch|transformers|numpy|safetensors|sentencepiece|jax|tf-nightly|tensorflow) " | tee pip-versions.txt | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Pinned original weights (hashes against the provenance record)
+        if: ${{ inputs.rehearsal != 'yes' }}
         timeout-minutes: 30
         run: |
           set -euo pipefail
@@ -97,6 +104,7 @@ jobs:
           python tools/hf_fetch_pinned.py --repo "$repo" --revision "$rev" --pattern '*.safetensors' --pattern '*.json' --pattern '*.jinja' --pattern 'tokenizer*' --out /mnt/work/orig --max-bytes 20000000000 --verify-sha --workers 2 | tail -2 | cut -c1-200
           python tools/provenance.py verify "research/provenance/$ORIGINAL.json" /mnt/work/orig/*.safetensors | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Export plan (dry run) and the export itself, repeated for the byte comparison
+        if: ${{ inputs.rehearsal != 'yes' }}
         timeout-minutes: 120
         run: |
           set -uo pipefail
@@ -104,29 +112,6 @@ jobs:
           litert-torch export_hf --model=/mnt/work/orig --output_dir=/mnt/work/dry --quantization_recipe="$RECIPE" --cache_length="$CACHE" --bundle_litert_lm=True --dry_run=True 2>&1 | tail -40 | tee export-plan.txt | tee -a "$GITHUB_STEP_SUMMARY" || true
           python tools/litert_export.py --model /mnt/work/orig --out /mnt/work/export --recipe "$RECIPE" --cache-length "$CACHE" --runs "$RUNS" --provenance "research/provenance/$ORIGINAL.json" "${EXTRA[@]}" --manifest export-manifest.json | tee -a "$GITHUB_STEP_SUMMARY"
           echo "EXPORT_EXIT=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
-      - name: Smoke test of the exported container (one answer; stop here if it does not answer)
-        timeout-minutes: 15
-        run: |
-          set -euo pipefail
-          sudo swapoff /mnt/swapfile || true
-          F="$(find /mnt/work/export/run1 -name '*.litertlm' | head -1)"
-          [ -n "$F" ] || { echo "kein .litertlm erzeugt"; exit 1; }
-          echo "OWN_FILE=$F" >> "$GITHUB_ENV"
-          export OWN_FILE="$F"  # the line above reaches the NEXT steps only; this step needs it itself (run 49404851469 lost two hours on this)
-          sha256sum "$F" | tee own-sha.txt | tee -a "$GITHUB_STEP_SUMMARY"
-          ls -la "$F" | tee -a "$GITHUB_STEP_SUMMARY"
-          python - <<'PY'
-          import os, tempfile, litert_lm as L
-          eng = L.Engine(os.environ["OWN_FILE"], backend=L.Backend.CPU(thread_count=4), cache_dir=tempfile.mkdtemp(), max_num_tokens=1024)
-          try:
-              with eng.create_conversation(thinking_config=L.ThinkingConfig(enable_thinking=False), sampler_config=L.SamplerConfig(temperature=0.0, seed=1)) as c:
-                  out = ""
-                  for ch in c.send_message_stream("Schreibe einen Satz auf Deutsch über Rechnungen."):
-                      out += ch if isinstance(ch, str) else "".join(p.get("text", "") for p in ch["content"] if isinstance(p, dict))
-              print("ANTWORT:", out[:300]); assert len(out.strip()) > 10
-          finally:
-              eng.__exit__(None, None, None)
-          PY
       - name: Google's public container B (comparison artefact, pinned revision)
         timeout-minutes: 20
         if: ${{ inputs.evaluate == 'yes' }}
@@ -138,6 +123,26 @@ jobs:
           if [ -n "$SHA" ]; then echo "$SHA  /mnt/work/google/$FILE" | sha256sum -c -; fi
           sha256sum "/mnt/work/google/$FILE" | tee google-sha.txt | tee -a "$GITHUB_STEP_SUMMARY"
           echo "GOOGLE_FILE=/mnt/work/google/$FILE" >> "$GITHUB_ENV"
+      - name: Smoke test of the exported container (one answer; stop here if it does not answer)
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          sudo swapoff /mnt/swapfile || true
+          if [ "$REHEARSAL" = yes ]; then F="$GOOGLE_FILE"; else F="$(find /mnt/work/export/run1 -name '*.litertlm' | head -1)"; fi
+          [ -n "$F" ] || { echo "kein .litertlm erzeugt"; exit 1; }
+          echo "OWN_FILE=$F" >> "$GITHUB_ENV"
+          export OWN_FILE="$F"  # the line above reaches the NEXT steps only; this step needs it itself (run 49404851469 lost two hours on this)
+          sha256sum "$F" | tee own-sha.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          ls -la "$F" | tee -a "$GITHUB_STEP_SUMMARY"
+          # the smoke test uses the SAME code as the measurements (tools/engine_pair_run.py: four turns, the streaming method of this package version), never its own
+          python tools/engine_pair_run.py --engine litert --model "$OWN_FILE" --threads 4 --context "$CACHE" --cache-dir /tmp/smoke-cache --pidfile /tmp/smoke.pid 2>/dev/null | tail -1 > smoke.json
+          python - <<'PY'
+          import json
+          r = json.load(open("smoke.json"))
+          assert len(r["turns"]) == 4 and all(len(t["text"].strip()) > 10 for t in r["turns"]), r
+          print("ANTWORT:", r["turns"][0]["text"][:300].replace("\n", " "))
+          print("Tempo Zug 1:", r["turns"][0]["decode_tok_s"], "tok/s, Threads vom Kernel gezählt:", r.get("os_threads_after_turns"))
+          PY
       - name: Runtime pin and build (llama-server, llama-perplexity) for the frozen reference A
         timeout-minutes: 40
         if: ${{ inputs.evaluate == 'yes' }}
@@ -232,13 +237,13 @@ jobs:
               print(f"| {f} | {ok} | {n} | {cr} |")
           PY
           mkdir -p upload
-          cp -f export-manifest.json export-plan.txt pip-versions.txt machine.txt own-sha.txt google-sha.txt eval-sha.txt parity-own.json ppl-*.json ppl-llama.log pair-*.json agreement-*.json own-*.json upload/ 2>/dev/null || true
+          cp -f export-manifest.json smoke.json export-plan.txt pip-versions.txt machine.txt own-sha.txt google-sha.txt eval-sha.txt parity-own.json ppl-*.json ppl-llama.log pair-*.json agreement-*.json own-*.json upload/ 2>/dev/null || true
           big="$(find upload -type f -size +5M | head -1)"; if [ -n "$big" ]; then echo "Datei über 5 MB im Upload: $big"; rm -f "$big"; fi
           ls -la upload | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: litert-export-${{ inputs.model }}-${{ inputs.recipe }}-${{ inputs.memory_mode }}
+          name: litert-export-${{ inputs.model }}-${{ inputs.recipe }}-${{ inputs.memory_mode }}-${{ inputs.rehearsal == 'yes' && 'rehearsal' || 'real' }}
           path: upload
           retention-days: 30
           if-no-files-found: ignore

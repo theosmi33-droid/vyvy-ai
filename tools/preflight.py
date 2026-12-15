@@ -9,7 +9,7 @@ Checks (each a line with ok/false and the reason; exit 1 if any fails):
   workflow_yaml every workflow file is readable YAML
   slots        everything that starts the server creates its slot directory
   threads      literal thread values and thread defaults are qualified values of the profiles
-  env_same_step a step does not read a variable that it writes to $GITHUB_ENV only for the next steps\n  pdf          workflows that measure documents install the PDF reader
+  env_same_step a step does not read a variable that it writes to $GITHUB_ENV only for the next steps\n  litert_api   every streaming call of the LiteRT-LM interface goes through the fallback to send_message_async\n  pdf          workflows that measure documents install the PDF reader
   workflows    every `inputs.<name>` that a workflow reads is declared among its inputs (a typo there starts the run with an empty value)
   tests        every test file named in the regression matrix exists
   resources    (with --model) free disk space for the file twice, memory for the budget of the class, cgroup v2 and its memory controller (Linux)
@@ -164,6 +164,20 @@ def check_env_same_step() -> tuple[bool, str]:
     return (not bad), ("; ".join(bad) if bad else "kein Schritt liest eine Umgebungsvariable, die er selbst erst für die Folgeschritte schreibt")
 
 
+def check_litert_streaming_call() -> tuple[bool, str]:
+    """Package 0.20.1 of the LiteRT-LM interface has `send_message_async`, newer sources `send_message_stream`: every call goes through `getattr(conv, "send_message_stream", None) or conv.send_message_async`
+    (run 49422921962 lost 90 minutes of export on a direct call in a smoke test)."""
+    bad = []
+    files = list((ROOT / "tools").rglob("*.py")) + list((ROOT / "vyvy_core").glob("*.py")) + list((ROOT / ".github" / "workflows").glob("*.yml"))
+    for f in files:
+        if f.name == "preflight.py":
+            continue
+        for n, ln in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            if re.search(r"\.send_message_stream\(", ln) and "getattr(" not in ln:
+                bad.append(f"{f.name}:{n}")
+    return (not bad), ("; ".join(bad) if bad else "alle Aufrufe der Streaming-Methode gehen über den Rückfall auf send_message_async")
+
+
 def check_tests() -> tuple[bool, str]:
     text = (ROOT / "tools" / "regression_matrix.py").read_text(encoding="utf-8")
     files = set(re.findall(r"tests/test_[A-Za-z0-9_]+\.py", text))
@@ -215,7 +229,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", type=Path)
     ap.add_argument("--only", default="", help="comma separated names of the checks to run (the cheap ones before an expensive run); empty = all")
     a = ap.parse_args(argv)
-    checks = {"adapters": check_adapters, "profiles": check_profiles, "workflows": check_workflows, "workflow_yaml": check_workflow_yaml, "slots": check_slot_directories, "threads": check_thread_values, "pdf": check_pdf_dependency, "env_same_step": check_env_same_step, "tests": check_tests}
+    checks = {"adapters": check_adapters, "profiles": check_profiles, "workflows": check_workflows, "workflow_yaml": check_workflow_yaml, "slots": check_slot_directories, "threads": check_thread_values, "pdf": check_pdf_dependency, "env_same_step": check_env_same_step, "litert_api": check_litert_streaming_call, "tests": check_tests}
     if a.model:
         checks["resources"] = lambda: check_resources(a.model, a.profile)
         if a.profile:

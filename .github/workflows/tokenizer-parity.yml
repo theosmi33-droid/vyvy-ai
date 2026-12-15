@@ -54,7 +54,7 @@ jobs:
         run: |
           set -euo pipefail
           pip install -q pyyaml
-          python tools/preflight.py --only workflow_yaml,env_same_step,slots,threads,pdf,profiles,workflows,tests | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/preflight.py --only workflow_yaml,env_same_step,litert_api,slots,threads,pdf,profiles,workflows,tests | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Runtime pin from the profile
         run: |
           set -euo pipefail

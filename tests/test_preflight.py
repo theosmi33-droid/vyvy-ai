@@ -12,7 +12,7 @@ spec.loader.exec_module(P)
 
 
 def test_the_repository_passes_its_own_preflight():
-    for name in (P.check_adapters, P.check_profiles, P.check_workflows, P.check_workflow_yaml, P.check_slot_directories, P.check_thread_values, P.check_pdf_dependency, P.check_env_same_step, P.check_tests):
+    for name in (P.check_adapters, P.check_profiles, P.check_workflows, P.check_workflow_yaml, P.check_slot_directories, P.check_thread_values, P.check_pdf_dependency, P.check_env_same_step, P.check_litert_streaming_call, P.check_tests):
         ok, why = name()
         assert ok, why
 
@@ -88,3 +88,12 @@ def test_a_step_that_reads_what_it_only_wrote_for_the_next_steps_is_found(tmp_pa
     assert not ok and "OWN_FILE" in why
     (r / ".github" / "workflows" / "m.yml").write_text(bad.replace("          python", "          export OWN_FILE=\"$F\"\n          python"))
     assert P.check_env_same_step()[0]
+
+
+def test_a_direct_call_of_the_streaming_method_is_found(tmp_path, monkeypatch):
+    r = _repo(tmp_path, monkeypatch)
+    (r / "tools" / "t.py").write_text("for ch in conv.send_message_stream('x'):\n    pass\n")
+    ok, why = P.check_litert_streaming_call()
+    assert not ok and "t.py:1" in why
+    (r / "tools" / "t.py").write_text("s = getattr(conv, 'send_message_stream', None) or conv.send_message_async\n")
+    assert P.check_litert_streaming_call()[0]
