@@ -44,6 +44,9 @@ def problems(files: list[str], inv: dict, adapted_tests: set[str], github: bool 
             p.append("Ausnahme des Eigentümers")
         if f in W.PROTECTED:
             p.append("geschützt: " + W.PROTECTED[f])
+        word = next((w for w in W.PRODUCT_WORDS if w in f), None)
+        if word:
+            p.append(f"Name nennt Sicherheit, Test, Qualifikation oder Freigabe ({word})")
         if e is None:
             p.append("nicht im Bestand (.github/workflows)")
         else:

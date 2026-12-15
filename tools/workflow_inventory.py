@@ -226,7 +226,9 @@ def build(use_github: bool = True) -> dict:
         e["recommendation"], e["reason"], e["way_back"] = recommend(e)
         entries.append(e)
     prot = gh.get("branch_protection") or {}
-    return {"schema": 1, "github_read": gh["available"], "count": len(entries), "branch_protection": {"classic_required_checks": sorted(required), "rulesets": [r.get("name") for r in (prot.get("rulesets") or [])] if isinstance(prot.get("rulesets"), list) else None,
+    index = ROOT / "research" / "archive" / "workflows" / "ARCHIVE_INDEX.json"
+    archived = json.loads(index.read_text(encoding="utf-8"))["entries"] if index.is_file() else []
+    return {"schema": 1, "github_read": gh["available"], "count": len(entries), "archived": archived, "branch_protection": {"classic_required_checks": sorted(required), "rulesets": [r.get("name") for r in (prot.get("rulesets") or [])] if isinstance(prot.get("rulesets"), list) else None,
             "note": "gelesen mit dem Konto des Eigentümers; fehlt der Eintrag, war die Schnittstelle nicht lesbar oder es gibt keinen Schutz"}, "entries": entries}
 
 
