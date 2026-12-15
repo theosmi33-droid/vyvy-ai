@@ -2654,18 +2654,18 @@
    "RQ-AI-01"
   ],
   "hypothesis": "Das Mischrezept gemma4_mixed48_b32_octav (int4 blockweise 32 mit OCTAV, int8 für die Per-Layer-Schichten) senkt Speicher und hebt das Tempo des eigenen LiteRT-Exports über die 17 tok/s von llama.cpp auf derselben VM, bei gleicher Qualität",
-  "status": "QUEUED",
+  "status": "COMPLETED",
   "depends_on": [
    "E-128"
   ],
   "commit": "",
-  "run_id": "",
+  "run_id": "49466242015",
   "workflow": "litert-export.yml (recipe=gemma4_mixed48_b32_octav)",
   "runtime_version": "litert-torch 0.11.1",
   "hardware": "GitHub-Runner 16 GB",
-  "model_hash": "",
-  "quality": "Abbruchkriterium: Tempo unter 17 tok/s oder PSS über 2508 MB bei der Paarmessung auf derselben VM, dann ist die Aussage: kein Engine-Vorteil bei gleicher Gewichtsgüte.",
-  "decision": "",
-  "reason": ""
+  "model_hash": "eigener Export gemma4_mixed48_b32_octav, 3 015 999 488 Byte, SHA-256 da10dcbc52e91fe9e01c373add3a25514a13e13f1793e6bf22262f8633dcba48, nie hochgeladen",
+  "quality": "ERGEBNIS (Abbruchkriterium erfüllt): Paarmessung auf derselben VM, vier Läufe je Zustand: eigener Export Tempo 8,0 tok/s (Zug 1, warm 8,05, kalt 8,02) und PSS 4165 MB gegen llama.cpp mit der eigenen GGUF 14,4 bis 14,7 tok/s und PSS 2507 MB in demselben Lauf (die 17 bis 18 tok/s der früheren Läufe schwanken mit der VM; die Aussage hängt nicht daran: der Export ist in beiden Messungen langsamer und größer), und gegen Googles Behälter 27,5 tok/s und 1454 MB. Das Mischrezept (int8 für die Per-Layer-Schichten) macht die Datei 3,02 GB statt 2,43 GB und den Speicher deutlich schlechter. Qualität des Exports: clean 30/30, human 57/57, dach 10/10, mehrdeutig 42/42, Safety 115/116 (zwei Mengen), 0 kritisch; Tokenizer gleich in 14/14; Perplexität (3 Fenster) 14,83 gegen Googles Behälter 16,33 (nur zwischen LiteRT-Behältern vergleichbar) und 14,33 für llama.cpp mit der eigenen GGUF (anderes Verfahren, nicht vergleichbar); Textpfade: chat 73/78 und 68/78, direkt 66/78 und 63/78, vollständig 45/78 und 41/78 (Pfad direkt jetzt gemessen). Antwortübereinstimmung mit llama.cpp 0 von 8 genau (Vorschnitt 16 %), mit Googles Behälter 0 von 8. Eine Wiederholung des Exports lief nicht (ein Lauf, 1192 s).",
+  "decision": "Kein Engine-Vorteil bei eigener Gewichtsgüte: der eigene LiteRT-Export ist mit beiden getesteten Rezepten (dynamic_wi4b32_afp32, gemma4_mixed48_b32_octav) langsamer und größer als llama.cpp mit der eigenen GGUF. Der Vorteil von LiteRT-LM bleibt an Googles Gewichtsbehälter (27 tok/s, 1454 MB) gebunden, den wir nicht selbst erzeugen können und nicht übernehmen (Eigentümerentscheid 15.12.2026). llama.cpp bleibt Produktlaufzeit; keine weiteren LiteRT-Experimente ohne Zustimmung; LiteRT bleibt zukünftige Option; Messung auf Büro-Hardware bleibt offene Validierung.",
+  "reason": "Abbruchkriterium der Hypothese erfüllt (Tempo und Speicher)."
  }
 ]

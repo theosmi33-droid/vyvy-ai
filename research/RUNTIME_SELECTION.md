@@ -265,3 +265,18 @@ Die Entscheidungsregeln (Geschwindigkeit, Speicher, Qualität, Safety, strukturi
 | Eigentümerfreigabe, unabhängige Abnahme | liegen nicht vor |
 
 Weiter zu prüfen, in dieser Reihenfolge: (1) E4B Safety gegen llama.cpp auf demselben Stand, (2) Qualität bei gleichem Gewichtsformat (eigener LiteRT-Export, Machbarkeit oben) oder gleicher Quantisierung, damit Engine und Format getrennt werden, (3) Speicher unter Gruppengrenze und Speicherdruck, (4) Dauerbetrieb, (5) Windows, macOS, ARM. llama.cpp mit `-lm none` bleibt Referenz und Rückfall; es gibt keine Änderung der Registry-Schwellen.
+
+
+## E-131 Ergebnis und Abschluss der LiteRT-Prüfung (Lauf 49466242015, 15.12.2026)
+
+**Frage:** Schließt ein eigener LiteRT-Behälter mit gemischter Präzision (int4 blockweise 32 mit OCTAV, int8 für die Per-Layer-Schichten) den Abstand zu llama.cpp bei gleicher Gewichtsgüte? **Antwort: nein.** Paarmessung auf derselben VM (zwei Läufe je Zustand, kalt und warm, PSS von außen):
+
+| Engine und Datei | Decode Zug 1 | PSS-Spitze | Größe der Datei |
+|---|---:|---:|---:|
+| llama.cpp, eigene GGUF q40-ple-q3 (-lm none) | 14,4 bis 14,7 tok/s | 2507 MB | 2,43 GB |
+| LiteRT-LM, eigener Export Mischrezept | 8,0 tok/s | 4165 MB | 3,02 GB |
+| LiteRT-LM, Googles Behälter | 27,5 tok/s | 1454 MB | unter 2,7 GB (Grenze des Abrufs; Größe hier nicht eigens gemessen) |
+
+Die Tempoangaben von llama.cpp schwanken mit der VM (17 bis 18 tok/s in früheren Läufen, 14,4 bis 14,7 hier); der Befund hängt nicht daran. Qualität des eigenen Exports: clean 30/30, human 57/57, dach 10/10, mehrdeutig 42/42, Safety 115/116 in beiden Mengen, 0 kritisch, Tokenizer 14/14 gleich, Perplexität 14,83 gegen 16,33 bei Googles Behälter (nur untereinander vergleichbar). Ein Wiederholungsexport wurde für das Mischrezept nicht gefahren. Der Pfad „direkt“ ist jetzt gemessen (66/78 und 63/78, schlechter als „chat“ 73/78 und 68/78).
+
+**Schluss:** Der Geschwindigkeits- und Speichervorteil von LiteRT-LM gehört zu Googles Gewichtsbehälter (fremde Quantisierung mit int2/int4/int8-Mix, 0,78 GB je Token gegen 1,41 GB der eigenen GGUF), nicht zur Engine. Mit eigener Gewichtsgüte ist LiteRT-LM bei beiden getesteten Rezepten langsamer und größer. Das ist der belastbare Gesamtvorteil, der für einen Wechsel fehlt. **Entscheidung (Eigentümer 15.12.2026): bei llama.cpp bleiben, Googles Behälter nicht übernehmen, Edge und Professional bleiben eingefroren, keine weiteren ressourcenintensiven LiteRT-Experimente ohne Zustimmung.** LiteRT-LM bleibt eine zukünftige Option (neue Konvertierer, ein eigener Behälter mit gemischten 2-/4-/8-Bit-Schichten wäre ein eigenes Vorhaben); die Messung auf realer Büro-Hardware bleibt eine offene Validierung, die diese Entscheidung nicht ersetzt.
