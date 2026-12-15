@@ -39,6 +39,10 @@ jobs:
           python-version: "3.12"
       - name: Reader for the GGUF format
         run: pip install -q gguf numpy
+      - name: Runner monitor (resources every 15 s, numbers and process names only)
+        uses: ./.github/actions/runner-preflight
+        with:
+          mode: start
       - name: Frozen model file, rebuilt byte for byte from the pinned original (SHA-256 checked against the profile, never stored publicly)
         timeout-minutes: 120
         uses: ./.github/actions/frozen-weights
@@ -54,6 +58,11 @@ jobs:
           set -euo pipefail
           python tools/gguf_tensor_table.py "model-dl/$MODEL_FILE" --out tensors.json --md | tee -a "$GITHUB_STEP_SUMMARY"
           python tools/benchmark/active_bytes.py "model-dl/$MODEL_FILE" --out active.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Runner monitor summary
+        if: always()
+        uses: ./.github/actions/runner-preflight
+        with:
+          mode: stop
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -61,5 +70,8 @@ jobs:
           path: |
             tensors.json
             active.json
+            .diag/resources.csv
+            .diag/monitor.log
+            .diag/progress.txt
           retention-days: 30
           if-no-files-found: ignore
