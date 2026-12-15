@@ -228,6 +228,35 @@
    "notes": "qwen4-c16-nople-r849378c8, workflow run 47781580346, private",
    "visibility": "private",
    "verified_at": "2026-12-07T09:20:28Z"
+  },
+  "router-tr005-granite350-fp32-v1": {
+   "store": {
+    "backend": "kaggle-dataset",
+    "ref": "theosmi/vyvy-router-tr005-granite350-fp32-v1"
+   },
+   "bytes": 237023511,
+   "created": "2026-12-15T12:25:48Z",
+   "files": [
+    {
+     "name": "router__kout__run.json",
+     "bytes": 38167,
+     "sha256": "1e828e76837a73c94a7adc108e2b1d099d75cff9dfa9fb0bd30f69c8543758f1"
+    },
+    {
+     "name": "router__router-q4km.gguf",
+     "bytes": 236985344,
+     "sha256": "021fb879dbf9d9b3d38b3e8341c050f33ea08a7376999eb14b92febf49bfabe4"
+    }
+   ],
+   "parent": {
+    "purpose": "router candidate",
+    "artifact": "router-gguf",
+    "source_run": "48941794484"
+   },
+   "status": "secured",
+   "notes": "router-tr005-granite350-fp32-v1, workflow run 49539300970, private",
+   "visibility": "private",
+   "verified_at": "2026-12-15T12:28:04Z"
   }
  }
 }
