@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Rebuild of a frozen own model file from the pinned original, byte for byte (E-084), checked against the operating profile BEFORE the file is used.
+
+    python tools/rebuild_frozen.py plan  --key edge|professional|<profile id>|<run id of the former artifact>
+    python tools/rebuild_frozen.py build --key ... --llama-src DIR --quantize BIN --work DIR --dest DIR
+
+Why: the own files are never stored as public Actions artifacts, caches or release assets (owner decision 15.12.2026). A workflow that needs the file makes it in its own job, on its own runner, and the
+file disappears with the runner. The recipe is the profile's own: original (repository and immutable revision, hashes of every weight file from research/provenance), runtime commit, recipe of
+core/quant_recipes.json. The chain is: original (BF16) -> GGUF BF16 (converter of the runtime commit) -> llama-quantize with the recipe arguments -> SHA-256 and size against the profile. A file that does
+not match is deleted and the exit code is 3: the profile is the truth, never the rebuilt file. Recipes with an importance matrix are refused here (the frozen recipes have none; E-084 documents the chain).
+"""
+
+from __future__ import annotations
+
+import argparse
+import glob
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
+
+import quant_recipe  # noqa: E402
+from vyvy_core import operating_profile as op  # noqa: E402
+
+SHORT = {"edge": "edge-4gb/main/", "professional": "professional-8gb/main/"}
+MAX_ORIGINAL_BYTES = "24000000000"
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for b in iter(lambda: f.read(1 << 24), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def former_runs(doc: dict) -> dict[str, str]:
+    """run id of the former public artifact -> profile id (the model manifests name that run; workflows still carry it as input)."""
+    from archive_artifacts import runs_of  # the same reading the archive uses
+
+    return {run: pid for pid, run in runs_of(doc).items()}
+
+
+def find_profile(doc: dict, key: str) -> dict:
+    owns = [p for p in doc["profiles"] if p["model"].get("recipe")]
+    if key in SHORT:
+        hits = [p for p in owns if p["id"].startswith(SHORT[key])]
+    elif key.isdigit():
+        pid = former_runs(doc).get(key)
+        hits = [p for p in owns if p["id"] == pid]
+    else:
+        hits = [p for p in owns if p["id"] == key]
+    if len(hits) != 1:
+        raise SystemExit(f"kein eindeutiges eigenes Profil für {key!r} (nur Profile mit eigenem Rezept lassen sich nachbauen)")
+    return hits[0]
+
+
+def original_record(model: dict) -> str:
+    for f in sorted((ROOT / "research" / "provenance").glob("*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        if d.get("role") == "original" and d.get("repo") == model["original_repo"] and d.get("revision") == model["original_revision"]:
+            return str(f.relative_to(ROOT)).replace("\\", "/")
+    raise SystemExit(f"kein Herkunftsnachweis für {model['original_repo']}@{model['original_revision']} in research/provenance")
+
+
+def plan(doc: dict, key: str) -> dict:
+    p = find_profile(doc, key)
+    m, rt = p["model"], p["runtime"]
+    recipes = quant_recipe.load()
+    recipe = recipes["recipes"].get(m["recipe"])
+    if recipe is None:
+        raise SystemExit(f"Rezept {m['recipe']!r} fehlt in core/quant_recipes.json")
+    if recipe["imatrix"]:
+        raise SystemExit(f"Rezept {m['recipe']!r} braucht eine Wichtungsmatrix: der Nachbau hier ist nur für Rezepte ohne sie belegt")
+    return {"profile": p["id"], "file": m["file"], "bytes": m["bytes"], "sha256": m["sha256"], "recipe": m["recipe"], "original_repo": m["original_repo"], "original_revision": m["original_revision"],
+            "record": original_record(m), "runtime_repo": rt["repo"], "runtime_commit": rt["commit"], "quantize_args": quant_recipe.argv(recipes, m["recipe"], "{src}", "{dst}")}
+
+
+def commands(pl: dict, work: Path, llama_src: Path, quantize_bin: str, python: str | None = None) -> list[tuple[str, list[str]]]:
+    """The external commands of the chain in order (a list, so that a test reads them without running anything)."""
+    orig, bf16, out = work / "orig", work / "model-bf16.gguf", work / pl["file"]
+    fetch = [sys.executable, str(ROOT / "tools" / "hf_fetch_pinned.py"), "--repo", pl["original_repo"], "--revision", pl["original_revision"], "--pattern", "*.safetensors", "--pattern", "*.json",
+             "--pattern", "*.jinja", "--pattern", "tokenizer*", "--out", str(orig), "--max-bytes", MAX_ORIGINAL_BYTES, "--verify-sha", "--workers", "2"]
+    convert = [python or sys.executable, str(llama_src / "convert_hf_to_gguf.py"), str(orig), "--outtype", "bf16", "--use-temp-file", "--outfile", str(bf16)]
+    quantize = [quantize_bin, *[a.replace("{src}", str(bf16)).replace("{dst}", str(out)) for a in pl["quantize_args"]]]
+    return [("fetch", fetch), ("convert", convert), ("quantize", quantize)]
+
+
+def run(name: str, argv: list[str]) -> None:
+    print(f"[rebuild] {name}", flush=True)
+    r = subprocess.run(argv)
+    if r.returncode != 0:
+        raise SystemExit(f"Schritt {name} endete mit {r.returncode}")
+
+
+def build(doc: dict, key: str, llama_src: Path, quantize_bin: str, work: Path, dest: Path, python: str | None = None) -> int:
+    pl = plan(doc, key)
+    target = dest / pl["file"]
+    if target.is_file() and target.stat().st_size == pl["bytes"] and sha256(target) == pl["sha256"]:
+        print(f"[rebuild] {target} ist schon da und stimmt mit dem Profil überein", flush=True)
+        return 0
+    work.mkdir(parents=True, exist_ok=True)
+    dest.mkdir(parents=True, exist_ok=True)
+    steps = dict(commands(pl, work, llama_src, quantize_bin, python))
+    run("fetch", steps["fetch"])
+    weights = sorted(glob.glob(str(work / "orig" / "*.safetensors")))
+    if not weights:
+        raise SystemExit("keine Gewichtsdateien des Originals")
+    run("provenance", [sys.executable, str(ROOT / "tools" / "provenance.py"), "verify", str(ROOT / pl["record"]), *weights])
+    run("convert", steps["convert"])
+    shutil.rmtree(work / "orig", ignore_errors=True)
+    run("quantize", steps["quantize"])
+    (work / "model-bf16.gguf").unlink(missing_ok=True)
+    out = work / pl["file"]
+    got, size = sha256(out), out.stat().st_size
+    if got != pl["sha256"] or size != pl["bytes"]:
+        out.unlink(missing_ok=True)
+        print(json.dumps({"verdict": "MISMATCH", "profile": pl["profile"], "expected": pl["sha256"], "got": got, "expected_bytes": pl["bytes"], "got_bytes": size}), flush=True)
+        return 3
+    shutil.move(str(out), str(target))
+    print(json.dumps({"verdict": "IDENTICAL", "profile": pl["profile"], "sha256": got, "bytes": size}), flush=True)
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    for name in ("plan", "build"):
+        s = sub.add_parser(name)
+        s.add_argument("--key", required=True)
+    sub.choices["plan"].add_argument("--github-output", type=Path, default=None)
+    b = sub.choices["build"]
+    b.add_argument("--llama-src", type=Path, required=True)
+    b.add_argument("--quantize", required=True)
+    b.add_argument("--work", type=Path, required=True)
+    b.add_argument("--dest", type=Path, required=True)
+    b.add_argument("--python", default=None, help="interpreter with the converter requirements (a virtual environment of its own); default: this one")
+    a = ap.parse_args(argv)
+    doc = op.load()
+    if a.cmd == "plan":
+        pl = plan(doc, a.key)
+        print(json.dumps(pl, ensure_ascii=False, indent=1))
+        if a.github_output:
+            with a.github_output.open("a", encoding="utf-8") as f:
+                for k in ("profile", "file", "sha256", "runtime_repo", "runtime_commit"):
+                    f.write(f"{k}={pl[k]}\n")
+        return 0
+    return build(doc, a.key, a.llama_src, a.quantize, a.work, a.dest, a.python)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

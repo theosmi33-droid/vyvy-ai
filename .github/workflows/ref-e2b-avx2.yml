@@ -20,7 +20,7 @@ permissions:
 jobs:
   reproduce:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 240
     env:
       COMMIT: ${{ inputs.runtime_commit }}
       ENGINE_COMMIT: cbb49efe315e3049b90b2a30526c179deca4138c
@@ -74,13 +74,18 @@ jobs:
           sha256sum /mnt/work/gguf/gemma-4-E2B_q4_0-it.gguf | tee -a "$GITHUB_STEP_SUMMARY"
           /mnt/work/build/bin/llama-bench -m /mnt/work/gguf/gemma-4-E2B_q4_0-it.gguf -ngl 0 -p 0 -n 128 -t 1,2,4 -r 5 -o md | tee llama-bench.md | tee -a "$GITHUB_STEP_SUMMARY"
           /mnt/work/build/bin/llama-bench -m /mnt/work/gguf/gemma-4-E2B_q4_0-it.gguf -ngl 0 -p 0 -n 128 -t 1,2,4 -r 5 -o json > llama-bench.json
+      - name: Frozen model file, rebuilt byte for byte from the pinned original (SHA-256 checked against the profile, never stored publicly)
+        timeout-minutes: 120
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: 48203573862
+          dest: /mnt/work/own
       - name: The frozen own E2B file with the same command on the same machine
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p /mnt/work/own
-          gh run download 48203573862 -n vyvy-quant-files -D /mnt/work/own --repo "${{ github.repository }}"
           python tools/hw_own_model.py check --profile "edge-4gb/main/gemma-4-e2b-q40-ple-q3" --file /mnt/work/own/q40-ple-q3.gguf
           /mnt/work/build/bin/llama-bench -m /mnt/work/own/q40-ple-q3.gguf -ngl 0 -p 0 -n 128 -t 1,2,4 -r 5 -o md | tee llama-bench-own.md | tee -a "$GITHUB_STEP_SUMMARY"
           /mnt/work/build/bin/llama-bench -m /mnt/work/gguf/gemma-4-E2B_q4_0-it.gguf -ngl 0 -p 0 -n 128 -t 1,2,4 -r 5 -o md | tee llama-bench-official-again.md | tee -a "$GITHUB_STEP_SUMMARY"

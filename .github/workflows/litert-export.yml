@@ -50,7 +50,7 @@ permissions:
 jobs:
   export:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 350
     env:
       MODEL: ${{ inputs.model }}
       RECIPE: ${{ inputs.recipe }}
@@ -149,6 +149,11 @@ jobs:
           print("ANTWORT:", r["turns"][0]["text"][:300].replace("\n", " "))
           print("Tempo Zug 1:", r["turns"][0]["decode_tok_s"], "tok/s, Threads vom Kernel gezählt:", r.get("os_threads_after_turns"))
           PY
+      - name: Frozen model file, rebuilt byte for byte from the pinned original (SHA-256 checked against the profile, never stored publicly)
+        timeout-minutes: 120
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: ${{ env.ARTIFACT_RUN }}
       - name: Runtime pin and build (llama-server, llama-perplexity) for the frozen reference A
         timeout-minutes: 40
         if: ${{ inputs.evaluate == 'yes' }}
@@ -169,7 +174,6 @@ jobs:
           cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF > /dev/null
           cmake --build build -j4 --target llama-server llama-perplexity 2>&1 | tail -2
           mkdir -p model-dl
-          gh run download "$ARTIFACT_RUN" -n vyvy-quant-files -D model-dl --repo "${{ github.repository }}"
           echo "$msha  model-dl/$mfile" | sha256sum -c -
       - name: Tokenizer parity of the own export against the frozen GGUF
         timeout-minutes: 15

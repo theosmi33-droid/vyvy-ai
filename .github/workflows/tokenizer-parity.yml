@@ -25,7 +25,7 @@ permissions:
 jobs:
   pair:
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 280
     env:
       MODEL: ${{ inputs.model }}
       REPS: ${{ inputs.reps }}
@@ -80,11 +80,15 @@ jobs:
           cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF > /dev/null
           cmake --build build -j4 --target llama-server 2>&1 | tail -2
           sha256sum build/bin/llama-server | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Own model file from the artifact (hash checked against the profile)
+      - name: Frozen model file, rebuilt byte for byte from the pinned original (SHA-256 checked against the profile, never stored publicly)
+        timeout-minutes: 120
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: ${{ env.ARTIFACT_RUN }}
+      - name: Own model file in model-dl (hash checked against the profile)
         run: |
           set -euo pipefail
           mkdir -p model-dl
-          gh run download "$ARTIFACT_RUN" -n vyvy-quant-files -D model-dl --repo "${{ github.repository }}"
           echo "$MODEL_SHA  model-dl/$MODEL_GGUF" | sha256sum -c -
       - name: LiteRT-LM package and Google's container (pinned revision, comparison artefact)
         run: |

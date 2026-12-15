@@ -19,7 +19,7 @@ permissions:
 jobs:
   writer:
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 270
     env:
       SUITES: ${{ inputs.suites }}
       COMMIT: 8387d233a5c1024f236c53ce6d9dea8087deb535
@@ -41,6 +41,12 @@ jobs:
           set -uo pipefail
           { lscpu | grep -E "Model name|Architecture|Thread|Core" | cut -c1-200; grep MemTotal /proc/meminfo; } | tee machine.txt | tee -a "$GITHUB_STEP_SUMMARY"
           sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+      - name: Frozen model file, rebuilt byte for byte from the pinned original (SHA-256 checked against the profile, never stored publicly)
+        timeout-minutes: 120
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: 48203573862
+          dest: /mnt/work/own
       - name: llama.cpp server (routing) and the frozen own file
         env:
           GH_TOKEN: ${{ github.token }}
@@ -52,7 +58,6 @@ jobs:
           cmake -S /mnt/work/llama -B /mnt/work/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF 2>&1 | tail -1  # the build flags of the operating profile (a native build changed the extraction output in the first run)
           cmake --build /mnt/work/build -j4 --target llama-server 2>&1 | tail -1
           mkdir -p /mnt/work/own
-          gh run download 48203573862 -n vyvy-quant-files -D /mnt/work/own --repo "${{ github.repository }}"
           python tools/hw_own_model.py check --profile "edge-4gb/main/gemma-4-e2b-q40-ple-q3" --file /mnt/work/own/q40-ple-q3.gguf
       - name: LiteRT-LM, Google's E2B file (pinned revision, hash recorded), import and serve
         run: |

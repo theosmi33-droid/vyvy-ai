@@ -41,7 +41,7 @@ permissions:
 jobs:
   ab:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     env:
       PROFILE: ${{ inputs.profile }}
       ARTIFACT_RUN: ${{ inputs.artifact_run }}
@@ -108,11 +108,15 @@ jobs:
           [ "$(sha256sum build/bin/llama-server | cut -d' ' -f1)" = "$(cat build/BINARY_SHA256)" ] || { echo "Binary weicht vom Hash ab"; exit 1; }
           if find build -type f \( -name '*.gguf' -o -name '*.safetensors' \) | grep -q .; then echo "Gewichte im Cache-Verzeichnis"; exit 1; fi
           echo "cache_hit=${{ steps.rtcache.outputs.cache-hit }} binary=$(cat build/BINARY_SHA256)" | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Own model file from the artifact
+      - name: Frozen model file, rebuilt byte for byte from the pinned original (SHA-256 checked against the profile, never stored publicly)
+        timeout-minutes: 120
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: ${{ env.ARTIFACT_RUN }}
+      - name: Own model file in model-dl
         run: |
           set -euo pipefail
           mkdir -p model-dl
-          gh run download "$ARTIFACT_RUN" -n vyvy-quant-files -D model-dl --repo "${{ github.repository }}"
           python - <<'PY'
           import hashlib, json, os, sys
           sys.path.insert(0, ".")

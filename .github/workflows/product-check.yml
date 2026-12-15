@@ -82,7 +82,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 280
     env:
       PROFILE: ${{ inputs.profile }}
       ARTIFACT_RUN: ${{ inputs.artifact_run }}
@@ -168,11 +168,15 @@ jobs:
           json.dump({"runtime_repo_commit": os.environ["RT_COMMIT"], "cache_key": "llama-server-" + os.environ["BUILD_IDENT"], "cache_hit": "${{ steps.rtcache.outputs.cache-hit }}" == "true",
                      "toolchain": os.environ["BUILD_TOOLCHAIN"], "build_flags": os.environ["BUILD_FLAGS"], "binary_sha256": open("build/BINARY_SHA256").read().strip(), "workflow_run": os.environ["GITHUB_RUN_ID"]}, open("runtime-provenance.json", "w"), indent=1)
           PY
-      - name: Model file from the artifact (hash is checked by the start path)
+      - name: Frozen model file, rebuilt byte for byte from the pinned original (SHA-256 checked against the profile, never stored publicly)
+        timeout-minutes: 120
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: ${{ env.ARTIFACT_RUN }}
+      - name: Model file in model-dl (hash is checked by the start path)
         run: |
           set -euo pipefail
           mkdir -p model-dl
-          gh run download "$ARTIFACT_RUN" -n vyvy-quant-files -D model-dl --repo "${{ github.repository }}"
           ls -la model-dl
       - name: Experiment shell for another runtime (drops the one flag it does not know)
         if: env.RT_REPO_OVERRIDE != ''

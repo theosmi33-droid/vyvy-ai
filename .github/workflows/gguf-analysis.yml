@@ -21,7 +21,7 @@ permissions:
 jobs:
   analyse:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 150
     env:
       ARTIFACT_RUN: ${{ inputs.artifact_run }}
       MODEL_FILE: ${{ inputs.model_file }}
@@ -39,11 +39,15 @@ jobs:
           python-version: "3.12"
       - name: Reader for the GGUF format
         run: pip install -q gguf numpy
-      - name: Model file from the artifact
+      - name: Frozen model file, rebuilt byte for byte from the pinned original (SHA-256 checked against the profile, never stored publicly)
+        timeout-minutes: 120
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: ${{ env.ARTIFACT_RUN }}
+      - name: Model file in model-dl
         run: |
           set -euo pipefail
           mkdir -p model-dl
-          gh run download "$ARTIFACT_RUN" -n vyvy-quant-files -D model-dl --repo "${{ github.repository }}"
           ls -la model-dl
       - name: Tensors by class and precision, bytes per token
         run: |

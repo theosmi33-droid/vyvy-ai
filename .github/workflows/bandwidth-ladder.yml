@@ -26,7 +26,7 @@ jobs:
           - {name: arm64-linux, runner: ubuntu-24.04-arm, flags: "-DGGML_NATIVE=ON"}
           - {name: apple-silicon, runner: macos-latest, flags: "-DGGML_NATIVE=ON -DGGML_METAL=OFF -DGGML_BLAS=OFF"}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+    timeout-minutes: 300
     env:
       PLATFORM: ${{ matrix.name }}
       COMMIT: ${{ inputs.runtime_commit }}
@@ -76,12 +76,22 @@ jobs:
           git -C llama checkout -q "$COMMIT"
           cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release $FLAGS -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF 2>&1 | tail -2
           cmake --build build -j4 --target llama-bench 2>&1 | tail -2
+      - name: Frozen model file, rebuilt byte for byte from the pinned original (SHA-256 checked against the profile, never stored publicly)
+        timeout-minutes: 120
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: 48203573862
+          dest: own-e2b
+      - name: Frozen model file, rebuilt byte for byte from the pinned original (SHA-256 checked against the profile, never stored publicly)
+        timeout-minutes: 120
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: 48224502178
+          dest: own-e4b
       - name: Own model files, token generation and prompt processing by thread count
         run: |
           set -euo pipefail
           mkdir -p own-e2b own-e4b
-          gh run download 48203573862 -n vyvy-quant-files -D own-e2b --repo "${{ github.repository }}"
-          gh run download 48224502178 -n vyvy-quant-files -D own-e4b --repo "${{ github.repository }}"
           python tools/hw_own_model.py check --profile "edge-4gb/main/gemma-4-e2b-q40-ple-q3" --file own-e2b/q40-ple-q3.gguf
           python tools/hw_own_model.py check --profile "professional-8gb/main/gemma-4-e4b-q40-ple-q3" --file own-e4b/q40-ple-q3.gguf
           n=$(python -c "import os; print(os.cpu_count())")

@@ -47,7 +47,7 @@ permissions:
 jobs:
   cascade:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 240
     env:
       GH_TOKEN: ${{ github.token }}
       ROUTER_REPO: ${{ inputs.router_repo }}
@@ -78,11 +78,16 @@ jobs:
           cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF 2>&1 | tail -2
           cmake --build build -j4 --target llama-server 2>&1 | tail -2
           { echo "runtime $COMMIT"; sha256sum build/bin/llama-server; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Frozen model file, rebuilt byte for byte from the pinned original (SHA-256 checked against the profile, never stored publicly)
+        timeout-minutes: 120
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: 48203573862
+          dest: ggufs
       - name: Main model (own E2B, hash checked) and router model (pinned revision, hash checked)
         run: |
           set -euo pipefail
           mkdir -p ggufs route
-          gh run download 48203573862 -n vyvy-quant-files -D ggufs --repo "${{ github.repository }}"
           python tools/hw_own_model.py check --profile "edge-4gb/main/gemma-4-e2b-q40-ple-q3" --file ggufs/q40-ple-q3.gguf
           if [ -n "$ROUTER_RUN" ]; then gh run download "$ROUTER_RUN" -n router-gguf -D route --repo "${{ github.repository }}"; else python tools/hf_fetch_pinned.py --repo "$ROUTER_REPO" --revision "$ROUTER_REV" --pattern "$ROUTER_FILE" --out route --max-bytes "$((ROUTER_MAX_MB * 1000000))" --verify-sha --workers 1 | tail -2; fi
           ls -la route; sha256sum "route/$ROUTER_FILE" | tee -a "$GITHUB_STEP_SUMMARY"

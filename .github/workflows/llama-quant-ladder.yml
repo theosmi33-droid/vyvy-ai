@@ -15,7 +15,7 @@ permissions:
 jobs:
   ladder:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 240
     env:
       COMMIT: 8387d233a5c1024f236c53ce6d9dea8087deb535
       GGUF_REV: 675cff42a74c774d6cb76f76d8eacb49b48c9b93
@@ -28,6 +28,12 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - name: Frozen model file, rebuilt byte for byte from the pinned original (SHA-256 checked against the profile, never stored publicly)
+        timeout-minutes: 120
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: 48203573862
+          dest: /mnt/work/own
       - name: Machine, memory ceiling, llama.cpp, files
         run: |
           set -euo pipefail
@@ -42,7 +48,6 @@ jobs:
           cmake --build /mnt/work/build -j4 --target llama-bench 2>&1 | tail -1
           python tools/hf_fetch_pinned.py --repo google/gemma-4-E2B-it-qat-q4_0-gguf --revision "$GGUF_REV" --pattern "gemma-4-E2B_q4_0-it.gguf" --out /mnt/work/gguf --max-bytes 3500000000 --verify-sha --workers 1 | tail -1
           mkdir -p /mnt/work/own
-          gh run download 48203573862 -n vyvy-quant-files -D /mnt/work/own --repo "${{ github.repository }}"
           python tools/hw_own_model.py check --profile "edge-4gb/main/gemma-4-e2b-q40-ple-q3" --file /mnt/work/own/q40-ple-q3.gguf
           python tools/hf_fetch_pinned.py --repo unsloth/gemma-4-E2B-it-GGUF --revision "$UNSLOTH_REV" --pattern gemma-4-E2B-it-UD-Q2_K_XL.gguf --pattern gemma-4-E2B-it-Q3_K_S.gguf --pattern gemma-4-E2B-it-IQ4_XS.gguf --out /mnt/work/ladder --max-bytes 8500000000 --verify-sha --workers 2 | tail -1
           ls -l /mnt/work/ladder /mnt/work/gguf /mnt/work/own | tee files.txt

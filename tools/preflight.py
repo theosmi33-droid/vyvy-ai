@@ -9,7 +9,7 @@ Checks (each a line with ok/false and the reason; exit 1 if any fails):
   workflow_yaml every workflow file is readable YAML
   slots        everything that starts the server creates its slot directory
   threads      literal thread values and thread defaults are qualified values of the profiles
-  env_same_step a step does not read a variable that it writes to $GITHUB_ENV only for the next steps\n  litert_api   every streaming call of the LiteRT-LM interface goes through the fallback to send_message_async\n  weights_upload no workflow stores weights as a public artifact, cache or release asset\n  pdf          workflows that measure documents install the PDF reader
+  env_same_step a step does not read a variable that it writes to $GITHUB_ENV only for the next steps\n  litert_api   every streaming call of the LiteRT-LM interface goes through the fallback to send_message_async\n  weights_upload no workflow stores weights as a public artifact, cache or release asset\n  frozen_source  no workflow downloads weights from a former public artifact; every rebuild step comes after checkout and Python\n  pdf          workflows that measure documents install the PDF reader
   workflows    every `inputs.<name>` that a workflow reads is declared among its inputs (a typo there starts the run with an empty value)
   tests        every test file named in the regression matrix exists
   resources    (with --model) free disk space for the file twice, memory for the budget of the class, cgroup v2 and its memory controller (Linux)
@@ -178,6 +178,32 @@ def check_litert_streaming_call() -> tuple[bool, str]:
     return (not bad), ("; ".join(bad) if bad else "alle Aufrufe der Streaming-Methode gehen über den Rückfall auf send_message_async")
 
 
+def check_frozen_source() -> tuple[bool, str]:
+    """The frozen own files are made in the job that needs them (.github/actions/frozen-weights, E-084), never downloaded from a former public artifact (owner, 15.12.2026): no workflow runs
+    `gh run download ... vyvy-quant-files`, and every job that uses the action has the repository checked out and Python set up BEFORE it."""
+    try:
+        import yaml
+    except ImportError:
+        return True, "übersprungen: PyYAML fehlt in dieser Umgebung (die Arbeitsabläufe prüfen es selbst)"
+    bad = []
+    for wf in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        text = wf.read_text(encoding="utf-8")
+        if re.search(r"(?m)^[^#\n]*gh run download[^\n]*vyvy-quant-files", text):
+            bad.append(f"{wf.name}: lädt die Gewichte aus dem früheren öffentlichen Artefakt")
+        try:
+            doc = yaml.safe_load(text)
+        except yaml.YAMLError:
+            continue
+        for jn, job in (doc.get("jobs") or {}).items():
+            steps = job.get("steps") or []
+            at = [i for i, st in enumerate(steps) if str(st.get("uses", "")).startswith("./.github/actions/frozen-weights")]
+            for i in at:
+                before = [str(st.get("uses", "")) for st in steps[:i]]
+                if not any(u.startswith("actions/checkout@") for u in before) or not any(u.startswith("actions/setup-python@") for u in before):
+                    bad.append(f"{wf.name}/{jn}: Nachbau vor Checkout oder Python-Einrichtung")
+    return (not bad), ("; ".join(bad) if bad else "kein Arbeitsablauf lädt Gewichte aus einem öffentlichen Artefakt; jeder Nachbau steht nach Checkout und Python")
+
+
 def check_weights_upload() -> tuple[bool, str]:
     """Model weights are never stored as public Actions artifacts, caches or release assets (owner, 15.12.2026): no upload step may take a model file or a weights directory, unless the step is switched off.
     The upload of the archive goes through archive-to-private.yml (release of a PRIVATE repository, no artifact)."""
@@ -260,7 +286,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", type=Path)
     ap.add_argument("--only", default="", help="comma separated names of the checks to run (the cheap ones before an expensive run); empty = all")
     a = ap.parse_args(argv)
-    checks = {"adapters": check_adapters, "profiles": check_profiles, "workflows": check_workflows, "workflow_yaml": check_workflow_yaml, "slots": check_slot_directories, "threads": check_thread_values, "pdf": check_pdf_dependency, "env_same_step": check_env_same_step, "litert_api": check_litert_streaming_call, "weights_upload": check_weights_upload, "tests": check_tests}
+    checks = {"adapters": check_adapters, "profiles": check_profiles, "workflows": check_workflows, "workflow_yaml": check_workflow_yaml, "slots": check_slot_directories, "threads": check_thread_values, "pdf": check_pdf_dependency, "env_same_step": check_env_same_step, "litert_api": check_litert_streaming_call, "weights_upload": check_weights_upload, "frozen_source": check_frozen_source, "tests": check_tests}
     if a.model:
         checks["resources"] = lambda: check_resources(a.model, a.profile)
         if a.profile:

@@ -12,7 +12,7 @@ spec.loader.exec_module(P)
 
 
 def test_the_repository_passes_its_own_preflight():
-    for name in (P.check_adapters, P.check_profiles, P.check_workflows, P.check_workflow_yaml, P.check_slot_directories, P.check_thread_values, P.check_pdf_dependency, P.check_env_same_step, P.check_litert_streaming_call, P.check_weights_upload, P.check_tests):
+    for name in (P.check_adapters, P.check_profiles, P.check_workflows, P.check_workflow_yaml, P.check_slot_directories, P.check_thread_values, P.check_pdf_dependency, P.check_env_same_step, P.check_litert_streaming_call, P.check_weights_upload, P.check_frozen_source, P.check_tests):
         ok, why = name()
         assert ok, why
 
@@ -110,3 +110,19 @@ def test_an_upload_of_model_weights_as_a_public_artifact_is_found_unless_switche
     assert not ok and "m.yml" in why
     (r / ".github" / "workflows" / "m.yml").write_text(wf % "if: ${{ false }}")
     assert P.check_weights_upload()[0]
+
+
+def test_a_download_from_the_former_public_artifact_and_a_rebuild_before_checkout_are_found(tmp_path, monkeypatch):
+    import pytest
+
+    pytest.importorskip("yaml")
+    r = _repo(tmp_path, monkeypatch)
+    wf = r / ".github" / "workflows" / "m.yml"
+    wf.write_text("name: m\njobs:\n  j:\n    steps:\n      - run: gh run download 1234567890 -n vyvy-quant-files -D x\n")
+    ok, why = P.check_frozen_source()
+    assert not ok and "früheren öffentlichen Artefakt" in why
+    wf.write_text("name: m\njobs:\n  j:\n    steps:\n      - uses: ./.github/actions/frozen-weights\n        with:\n          key: edge\n")
+    ok, why = P.check_frozen_source()
+    assert not ok and "vor Checkout" in why
+    wf.write_text("name: m\njobs:\n  j:\n    steps:\n      - uses: actions/checkout@x\n      - uses: actions/setup-python@x\n      - uses: ./.github/actions/frozen-weights\n        with:\n          key: edge\n")
+    assert P.check_frozen_source()[0]

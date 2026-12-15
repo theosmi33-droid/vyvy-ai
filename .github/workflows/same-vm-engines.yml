@@ -22,7 +22,7 @@ jobs:
           - {name: x86-3, runner: ubuntu-24.04}
           - {name: arm64-1, runner: ubuntu-24.04-arm}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 90
+    timeout-minutes: 210
     env:
       NAME: ${{ matrix.name }}
       COMMIT: 8387d233a5c1024f236c53ce6d9dea8087deb535
@@ -44,6 +44,12 @@ jobs:
           gcc -O3 -march=native -fopenmp -DSTREAM_ARRAY_SIZE=100000000 -DNTIMES=20 stream.c -o stream
           for t in 1 2 4; do echo "== threads $t"; OMP_NUM_THREADS=$t ./stream | grep -E "^(Copy|Triad):"; done | tee stream.txt | tee -a "$GITHUB_STEP_SUMMARY"
           sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+      - name: Frozen model file, rebuilt byte for byte from the pinned original (SHA-256 checked against the profile, never stored publicly)
+        timeout-minutes: 120
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: 48203573862
+          dest: /mnt/work/own
       - name: llama.cpp and its two files
         run: |
           set -euo pipefail
@@ -54,7 +60,6 @@ jobs:
           cmake --build /mnt/work/build -j4 --target llama-bench 2>&1 | tail -1
           python tools/hf_fetch_pinned.py --repo google/gemma-4-E2B-it-qat-q4_0-gguf --revision "$GGUF_REV" --pattern "gemma-4-E2B_q4_0-it.gguf" --out /mnt/work/gguf --max-bytes 3500000000 --verify-sha --workers 1 | tail -1
           mkdir -p /mnt/work/own
-          gh run download 48203573862 -n vyvy-quant-files -D /mnt/work/own --repo "${{ github.repository }}"
           python tools/hw_own_model.py check --profile "edge-4gb/main/gemma-4-e2b-q40-ple-q3" --file /mnt/work/own/q40-ple-q3.gguf
       - name: LiteRT-LM and its file
         run: |

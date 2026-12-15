@@ -34,7 +34,7 @@ permissions:
 jobs:
   hw:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -73,6 +73,13 @@ jobs:
           ./build/bin/llama-bench -m model/Qwen3.5-4B-Q4_K_M.gguf -p 0 -n 64 -t 4 -r 3 -o json > bench.json
           size=$(stat -c %s model/Qwen3.5-4B-Q4_K_M.gguf)
           python tools/hw_profile.py summarize --stream stream-4.txt --readbw readbw.txt --bench bench.json --model-bytes "$size" --format Q4_K_M | tee hw-summary.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Frozen model file, rebuilt byte for byte from the pinned original (SHA-256 checked against the profile, never stored publicly)
+        if: ${{ inputs.own_run != '' }}
+        timeout-minutes: 120
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: ${{ inputs.own_run }}
+          dest: own-dl
       - name: Own model file, token generation and prompt processing by thread count (the bytes one token really reads)
         if: ${{ inputs.own_run != '' }}
         env:
@@ -84,7 +91,6 @@ jobs:
           set -euo pipefail
           [[ "$OWN_RUN" =~ ^[0-9]{6,20}$ && "$OWN_FILE" =~ ^[A-Za-z0-9._-]{3,80}\.gguf$ && "$OWN_PROFILE" =~ ^[a-z0-9./-]{3,80}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
           mkdir -p own-dl
-          gh run download "$OWN_RUN" -n vyvy-quant-files -D own-dl --repo "${{ github.repository }}"
           python tools/hw_own_model.py check --profile "$OWN_PROFILE" --file "own-dl/$OWN_FILE"
           : > own-bench.jsonl
           for t in 1 2 4; do

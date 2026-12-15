@@ -39,7 +39,7 @@ permissions:
 jobs:
   bench:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 250
     env:
       PROFILE: ${{ inputs.profile }}
       ARTIFACT_RUN: ${{ inputs.artifact_run }}
@@ -84,11 +84,15 @@ jobs:
           cmake --build build -j4 --target llama-bench 2>&1 | tail -2
           sha256sum build/bin/llama-bench | tee -a "$GITHUB_STEP_SUMMARY"
           build/bin/llama-bench --help 2>&1 | grep -E "load-mode|repack" | head -4 | tee -a "$GITHUB_STEP_SUMMARY" || true
-      - name: Own model file from the artifact (hash checked against the profile)
+      - name: Frozen model file, rebuilt byte for byte from the pinned original (SHA-256 checked against the profile, never stored publicly)
+        timeout-minutes: 120
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: ${{ env.ARTIFACT_RUN }}
+      - name: Own model file in model-dl (hash checked against the profile)
         run: |
           set -euo pipefail
           mkdir -p model-dl
-          gh run download "$ARTIFACT_RUN" -n vyvy-quant-files -D model-dl --repo "${{ github.repository }}"
           python - <<'PY'
           import hashlib, os, sys
           sys.path.insert(0, ".")

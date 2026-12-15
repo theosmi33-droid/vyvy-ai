@@ -31,7 +31,7 @@ jobs:
           - {name: linux-arm64, tag: edge, runner: ubuntu-24.04-arm, profile: edge-4gb/main/gemma-4-e2b-q40-ple-q3, run: "48203573862", flags: "-DGGML_NATIVE=OFF"}
           - {name: linux-arm64, tag: professional, runner: ubuntu-24.04-arm, profile: professional-8gb/main/gemma-4-e4b-q40-ple-q3, run: "48224502178", flags: "-DGGML_NATIVE=OFF"}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 120
+    timeout-minutes: 240
     defaults:
       run:
         shell: bash
@@ -91,11 +91,16 @@ jobs:
           [ -n "$SERVER" ] || { echo "kein llama-server gebaut"; exit 1; }
           echo "SERVER=$PWD/$SERVER" >> "$GITHUB_ENV"
           if find build -type f \( -name '*.gguf' -o -name '*.safetensors' \) | grep -q .; then echo "Gewichte im öffentlichen Cache-Verzeichnis"; exit 1; fi
-      - name: Model file from the artifact of the earlier run (hash is checked by the start path)
+      - name: Frozen model file, rebuilt byte for byte from the pinned original (SHA-256 checked against the profile, never stored publicly)
+        timeout-minutes: 120
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: ${{ env.ARTIFACT_RUN }}
+          cmake-flags: ${{ matrix.flags }}
+      - name: Model file in model-dl (hash is checked by the start path)
         run: |
           set -euo pipefail
           mkdir -p model-dl
-          gh run download "$ARTIFACT_RUN" -n vyvy-quant-files -D model-dl --repo "${{ github.repository }}"
           ls -la model-dl
       - name: Real model, first chat, restart
         run: python tools/real_chat_check.py --profile "$PROFILE" --server "$SERVER" --model "$PWD/model-dl/q40-ple-q3.gguf" --ignore-start-check --mode "$MODE" --out real-chat.json

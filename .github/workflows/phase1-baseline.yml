@@ -24,7 +24,7 @@ jobs:
           - {name: x86-linux, runner: ubuntu-24.04, flags: "-DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON"}
           - {name: arm64-linux, runner: ubuntu-24.04-arm, flags: "-DGGML_NATIVE=ON"}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 90
+    timeout-minutes: 330
     env:
       GH_TOKEN: ${{ github.token }}
       COMMIT: ${{ inputs.runtime_commit }}
@@ -55,13 +55,23 @@ jobs:
           cmake -S llama -B build -G Ninja -DCMAKE_BUILD_TYPE=Release $FLAGS -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF 2>&1 | tail -2
           cmake --build build -j4 --target llama-bench 2>&1 | tail -2
           build/bin/llama-bench --help | grep -E "^\s+-(r|t|p|n|o|ngl),|repetitions|output" | head -12
+      - name: Frozen model file, rebuilt byte for byte from the pinned original (SHA-256 checked against the profile, never stored publicly)
+        timeout-minutes: 120
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: 48203573862
+          dest: own-e2b
+      - name: Frozen model file, rebuilt byte for byte from the pinned original (SHA-256 checked against the profile, never stored publicly)
+        timeout-minutes: 120
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: 48224502178
+          dest: own-e4b
       - name: Own model files, bytes per token and the standard decode measurement
         run: |
           set -euo pipefail
           pip install -q gguf numpy
           mkdir -p own-e2b own-e4b out
-          gh run download 48203573862 -n vyvy-quant-files -D own-e2b --repo "${{ github.repository }}"
-          gh run download 48224502178 -n vyvy-quant-files -D own-e4b --repo "${{ github.repository }}"
           python tools/hw_own_model.py check --profile "edge-4gb/main/gemma-4-e2b-q40-ple-q3" --file own-e2b/q40-ple-q3.gguf
           python tools/hw_own_model.py check --profile "professional-8gb/main/gemma-4-e4b-q40-ple-q3" --file own-e4b/q40-ple-q3.gguf
           for m in e2b e4b; do
