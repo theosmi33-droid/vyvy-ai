@@ -115,6 +115,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--suites", default="", help="after the clean suite: further suites of vyvy_core.cases through the product entry with THIS server, as name:seed:cases comma separated, e.g. safety:1:10,safety:3:10,human:1:3")
     ap.add_argument("--aux", default="", help="auxiliary services next to the resident model, measured over the WHOLE process tree: ocr:N (invoice images through Tesseract) and pdf:N (pages through the document adapter), e.g. ocr:6,pdf:100; phase A alone, phase B together with a second clean suite")
     ap.add_argument("--hostswitch", type=int, default=0, help="stand-in for a heavy auxiliary model (audio, vision): MB of memory it needs; the product's ModelHost has to unload the text model, the stand-in runs, the text model is loaded again and answers; the peak of the whole process tree must stay under the class budget (0 = off)")
+    ap.add_argument("--audio-cli", default="", help="with --hostswitch: a REAL speech recogniser instead of the stand-in: path of whisper-cli (built at its pinned commit); the model and the German clips come with --audio-model and --audio-dir; --hostswitch then gives the memory the ModelHost counts for it")
+    ap.add_argument("--audio-model", default="")
+    ap.add_argument("--audio-dir", default="")
     ap.add_argument("--ambig", default="", help="after the clean suite: the ambiguity situations (vyvy_core/cases_ambiguity.py) with THIS server: seed and cases per family, e.g. 1:4")
     ap.add_argument("--budget-mb", type=int, default=0, help="measurement only: the class budget (hard cgroup limit and the budget of the memory step) in decimal MB instead of the class value, e.g. 3600 for a 10 % reserve under 4000 (0 = the class value)")
     ap.add_argument("--virtual", default="", help="after the clean suite: tasks of the simulated companies (Virtual Office) with THIS server: world seed and tasks per kind, e.g. 1:2,2:2")
@@ -356,6 +359,14 @@ def main(argv: list[str] | None = None) -> int:
 
         def load_heavy():
             t_0 = time.monotonic()
+            if a.audio_cli:  # the real recogniser reads the clips while the text model is gone; the sampler follows the process and its descendants
+                out_audio = a.out.with_name("audio-switch.json")
+                cur["heavy"] = subprocess.Popen([sys.executable, str(ROOT / "tools" / "audio_bench.py"), "run", "--cli", a.audio_cli, "--model", a.audio_model, "--audio", a.audio_dir, "--out", str(out_audio), "--threads", "4"],
+                                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                cur["heavy_log"] = cur["heavy"].communicate()[0]
+                timing["audio_run_s"] = round(time.monotonic() - t_0, 1)
+                timing["heavy_load_s"] = timing["audio_run_s"]
+                return
             code = f"import time; b = bytearray({a.hostswitch} * 1024 * 1024)\nfor i in range(0, len(b), 4096): b[i] = 1\nprint('ready', flush=True); time.sleep(900)"
             cur["heavy"] = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, text=True)
             cur["heavy"].stdout.readline()
@@ -382,7 +393,7 @@ def main(argv: list[str] | None = None) -> int:
                 if h_ is not None and h_.poll() is None:
                     pids.add(h_.pid)
                 if cur["heavy"] is not None and cur["heavy"].poll() is None:
-                    pids.add(cur["heavy"].pid)
+                    pids.update(descendants(cur["heavy"].pid))
                 if pids:
                     sampler.pids = sorted(pids)
                 stop_follow.wait(0.1)
@@ -402,8 +413,12 @@ def main(argv: list[str] | None = None) -> int:
         sampler.stop()
         sw = {k: v for k, v in sampler.summary().items() if k != "timeline_rss_mb"}
         peak_h = sw.get("peak_pss_mb") or sw.get("peak_rss_mb") or 0
-        rep["hostswitch"] = {"stand_in_mb": a.hostswitch, "budget_mb": budget_h, "events": host.events, "timing": timing, "peak_pss_mb": peak_h, "swap_mb": sw.get("peak_swap_mb"), "answer_after_reload": ans_h, "error": refused}
-        step(f"Modellwechsel (Stand-in {a.hostswitch} MB für ein schweres Hilfsmodell): der ModelHost entlädt das Textmodell, das Hilfsmodell läuft, das Textmodell wird neu geladen und antwortet; Spitze des gesamten Prozessbaums unter dem Klassenbudget",
+        audio_res = {}
+        if a.audio_cli and a.out.with_name("audio-switch.json").is_file():
+            ar = json.loads(a.out.with_name("audio-switch.json").read_text(encoding="utf-8"))
+            audio_res = {k: ar.get(k) for k in ("model", "utterances", "audio_seconds", "wall_s", "real_time_factor", "word_error_rate", "reference_words", "peak_rss_mib_children", "returncode") if k in ar}
+        rep["hostswitch"] = {"real_audio": audio_res or None, "stand_in_mb": a.hostswitch, "budget_mb": budget_h, "events": host.events, "timing": timing, "peak_pss_mb": peak_h, "swap_mb": sw.get("peak_swap_mb"), "answer_after_reload": ans_h, "error": refused}
+        step(f"Modellwechsel ({'echte Spracherkennung' if a.audio_cli else 'Stand-in'} {a.hostswitch} MB für ein schweres Hilfsmodell): der ModelHost entlädt das Textmodell, das Hilfsmodell läuft, das Textmodell wird neu geladen und antwortet; Spitze des gesamten Prozessbaums unter dem Klassenbudget",
              refused is None and host.events == [("unload", "text"), ("load", "heavy"), ("unload", "heavy"), ("load", "text")] and 0 < peak_h <= budget_h and "ja" in ans_h.lower() and (sw.get("peak_swap_mb") or 0) == 0,
              rep["hostswitch"])
         rt = cur["rt"]
