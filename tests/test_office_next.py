@@ -169,3 +169,15 @@ def test_a_claim_without_a_run_after_thirty_minutes_is_an_orphan_and_is_retried(
     assert picked == [] and state["entries"]["a"]["status"] == "claimed"  # not yet
     state, picked = on.plan(queue, state, [], clock=lambda: T0 + dt.timedelta(minutes=31))
     assert [p["id"] for p in picked] == ["a"] and state["entries"]["a"]["attempts"] == 2
+
+
+def test_the_product_check_is_dispatched_by_the_same_lane_with_claims_and_only_its_measurement_inputs():
+    """Produktspur ohne offene Session (Auftrag 15.12.2026): der Produktcheck läuft über dieselbe Warteschlange (Anspruch vor dem Start, Abhängigkeit, Wiederholung, Obergrenze), nicht über eine neue Steuerung."""
+    ok = {"id": "accept-edge", "workflow": "product-check.yml", "inputs": {"soak_minutes": "120", "suites": "human:5:3,human:6:3", "extra_flag": "-ub 128"}}
+    assert on.validate_entry(ok) == []
+    for bad in ({"engine_env": "VYVY_X=1"}, {"runtime_repo": "a/b"}, {"claim_id": "x"}, {"extra_flag": "--cache-ram 64; id"}, {"soak_minutes": "1200"}, {"profile": "other/main/x"}):
+        assert on.validate_entry({**ok, "inputs": bad}), bad
+    wf = (on.ROOT / ".github" / "workflows" / "product-check.yml").read_text(encoding="utf-8")
+    assert "claim_id:" in wf and "[claim:" in wf.split("jobs:")[0]  # the lane attributes a run to its claim by the run name
+    nxt = (on.ROOT / ".github" / "workflows" / "office-next.yml").read_text(encoding="utf-8")
+    assert "Product start path with a real model" in nxt.split("types:")[0]

@@ -6,7 +6,7 @@ name: Office next
 # that changes the queue, and by hand. It changes no code and approves nothing; what it may start is decided by the queue file on main.
 on:
   workflow_run:
-    workflows: ["Office competence per quantisation (CPU)", "Model comparison A to D (one machine)", "Quantize Qwen3.5 (own pipeline)"]
+    workflows: ["Office competence per quantisation (CPU)", "Model comparison A to D (one machine)", "Quantize Qwen3.5 (own pipeline)", "Product start path with a real model (Linux runner)"]
     types: [completed]
   push:
     branches: [main]

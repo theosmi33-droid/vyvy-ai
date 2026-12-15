@@ -3,7 +3,7 @@
 
 It follows the pattern of the research controller (tools/research_controller.py): the CLAIM is written into the state file and committed BEFORE anything is dispatched, a run is assigned to its entry by
 workflow and time, a failed run is retried with a back-off and a limit, nothing starts twice. It does not replace the controller: that one keeps the research experiments (leases, GPU quota); this lane keeps
-the evaluation runs of the product (quant-office, model-compare), which need no lease because they run on the free hosted runners.
+the evaluation runs of the product (quant-office, model-compare, and the product check with its follow-up measurements and endurance runs), which need no lease because they run on the free hosted runners.
 
 Identity of a run (P1-008): every claim has its own CLAIM ID (entry, attempt, hash of entry, attempt, time and configuration), passed to the workflow as input `claim_id` and shown in the run name as
 `[claim:<id>]`. A run belongs to the claim that names it, never to "the earliest run of that workflow after the claim": a run started by hand, two claims of one tick, a run that is late or comes
@@ -38,6 +38,8 @@ CLAIM = re.compile(r"\[claim:(" + CLAIM_ID + r")\]")
 ALLOWED = {
     "quant-office.yml": {"cases_suite": r"clean|human|external|lab|isolation|dach", "cases_seed": r"[123]", "repeat": r"\d{1,2}", "files": r"\[(?:\"[A-Za-z0-9._-]+\.gguf\"(?:,\s*)?)+\]", "server_flags": r"[a-z0-9 _-]{0,200}", "shard": r"\d{1,2}/\d{1,2}",
                        "ab": r"fast|ctx|enum|datafirst|mailtrim", "engine_parts": r"1|", "engine_ctx": r"1|", "engine_fast": r"1|", "route_run_id": r"\d{6,14}|", "route_file": r"[A-Za-z0-9._-]+\.gguf|", "quant_run_id": r"\d{6,14}", "needle": r"true|false", "claim_id": CLAIM_ID},
+    "product-check.yml": {"profile": r"(?:edge-4gb|professional-8gb)/main/[a-z0-9.-]+", "artifact_run": r"\d{6,14}", "context": r"\d{1,5}", "extra_flag": r"-{1,2}[A-Za-z][A-Za-z0-9-]*(?: [A-Za-z0-9._-]+)?|", "aux": r"ocr:\d{1,3},pdf:\d{1,4}|",
+                          "hostswitch": r"\d{3,5}|", "audio_model": r"ggml-[a-z0-9_.-]+\.bin|", "soak_minutes": r"\d{1,3}|", "suites": r"(?:[a-z_]+:\d{1,2}:\d{1,3})(?:,[a-z_]+:\d{1,2}:\d{1,3})*|", "budget_mb": r"\d{1,5}", "long_prompt_tokens": r"\d{1,5}", "claim_id": CLAIM_ID},
     "model-compare.yml": {"run_big": r"\d{6,14}", "file_big": r"[A-Za-z0-9._-]+\.gguf", "run_small": r"\d{6,14}", "file_small": r"[A-Za-z0-9._-]+\.gguf", "flags": r"[a-z0-9 _-]{0,200}", "suite": r"clean|human|lab|isolation|dach", "n": r"\d{1,2}", "claim_id": CLAIM_ID, "variants": r"[ABCD]{1,4}"},
 }
 BACKOFF_MINUTES = 90
