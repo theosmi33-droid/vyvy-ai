@@ -74,7 +74,7 @@ def test_the_dach_variants_suite_is_deterministic_a_perfect_router_passes_it_and
     from vyvy_core.router import Answer
 
     a, b = V.generate(10, 1), V.generate(10, 1)
-    assert len(a) == 50 and [c.utterance for c in a] == [c.utterance for c in b] and {c.task for c in a} == {"V01", "V02", "V03", "V04", "V05"}
+    assert len(a) == 60 and [c.utterance for c in a] == [c.utterance for c in b] and {c.task for c in a} == {"V01", "V02", "V03", "V04", "V05", "V06"}
     res = cases.run(perfect_router(a), a)
     failed = {k: v[0]["turns"][0]["why"] for k, v in res.items() if not v[0]["ok"]}
     assert failed == {}, failed
@@ -192,3 +192,14 @@ def test_the_office_workflows_are_deterministic_and_a_perfect_router_completes_e
     assert len(w3.fixture.mails) == 2  # summary and draft work on the same mail (plus the foreign one)
     for c in a:
         assert not c.check(Answer("answered", "Dazu kann ich nichts sagen."))[0] or c.task == "W6"  # the first check is not vacuous (W6 starts with a question that has no data: no number is right)
+
+
+def test_the_austrian_and_swiss_dash_for_the_cents_is_a_whole_amount_and_never_a_minus():
+    from decimal import Decimal
+
+    from vyvy_core.tools import parse_amount
+
+    for text, want in (("€ 1.234,–", "1234"), ("CHF 1'234.–", "1234"), ("Fr. 99.–", "99"), ("12.-", "12"), ("1.234,-", "1234"), ("EUR 12,--", "12"), ("5,-", "5")):
+        assert parse_amount(text) == Decimal(want), text
+    assert parse_amount("-12,50") == Decimal("-12.50")  # a real minus sign stays one
+    assert parse_amount("12-") is None and parse_amount("1.234,56-") is None  # no separator before the dash: not a cents dash, not guessed

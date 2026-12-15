@@ -36,6 +36,7 @@ def de_date(d: dt.date) -> str:
     return f"{WEEKDAYS[d.weekday()]}, {d.day:02d}.{d.month:02d}.{d.year}"
 
 
+_DASH_CENTS = re.compile(r"([+-]?\d[\d.,' ]*\d|\d)\s*[.,]\s*[\u2013\u2014-]{1,2}")
 _CURRENCY = re.compile(r"(?i)€|\$|\b(?:eur|euro|chf|usd|franken)\b|\bs?fr\.(?=\s*[\d-])")
 
 
@@ -46,6 +47,9 @@ def parse_amount(value) -> Decimal | None:
     if isinstance(value, (int, float, Decimal)):
         return Decimal(str(value))
     s = _CURRENCY.sub("", str(value)).strip().replace("\u2019", "'").replace("\u00a0", " ").replace("\u202f", " ").replace("\u2212", "-")
+    m = _DASH_CENTS.fullmatch(s)  # Austrian and Swiss "1.234,–" and "1'234.–": a dash in place of the cents means no cents (a whole amount), never a minus sign
+    if m:
+        s = m.group(1)
     if not s or re.search(r"[^0-9.,' +-]", s):
         return None
     swiss = "'" in s or bool(re.search(r"\d \d{3}(?!\d)", s))
