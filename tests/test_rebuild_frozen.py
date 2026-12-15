@@ -147,3 +147,13 @@ def test_a_long_stage_prints_a_heartbeat_line_and_a_failing_stage_stops_the_run(
     assert "[rebuild] slow" in out and "[heartbeat] slow" in out
     with pytest.raises(SystemExit):
         R.run("broken", [sys.executable, "-c", "raise SystemExit(5)"])
+
+
+def test_the_conversion_can_run_inside_a_memory_cap_and_is_unchanged_without_one(monkeypatch, tmp_path):
+    pl = R.plan(op.load(), "edge")
+    monkeypatch.delenv("VYVY_CONVERT_WRAP", raising=False)
+    plain = dict(R.commands(pl, tmp_path, Path("/src"), "q", python="py"))["convert"]
+    assert plain[0] == "py"
+    monkeypatch.setenv("VYVY_CONVERT_WRAP", "sudo systemd-run --scope -p MemoryMax=13G")
+    wrapped = dict(R.commands(pl, tmp_path, Path("/src"), "q", python="py"))["convert"]
+    assert wrapped[:4] == ["sudo", "systemd-run", "--scope", "-p"] and wrapped[-len(plain):] == plain

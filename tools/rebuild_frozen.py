@@ -120,12 +120,21 @@ def plan(doc: dict, key: str) -> dict:
             "record": original_record(m), "runtime_repo": rt["repo"], "runtime_commit": rt["commit"], "quantize_args": quant_recipe.argv(recipes, m["recipe"], "{src}", "{dst}")}
 
 
+def convert_wrapper() -> list[str]:
+    """Optional memory cap of the kernel group for the conversion (VYVY_CONVERT_WRAP, e.g. `sudo systemd-run --scope --quiet --collect -p MemoryHigh=10G -p MemoryMax=13G`). Measured in run 49527896844: the
+    conversion of the 10 GB original took 14.5 GB of a 16 GB runner, the free memory fell to 583 MB and the runner's own listener was swapped out (97 to 41 MB). A cap makes the converter, not the runner, the
+    one that waits for memory. The conversion result does not depend on it."""
+    import shlex
+
+    return shlex.split(os.environ.get("VYVY_CONVERT_WRAP", ""))
+
+
 def commands(pl: dict, work: Path, llama_src: Path, quantize_bin: str, python: str | None = None) -> list[tuple[str, list[str]]]:
     """The external commands of the chain in order (a list, so that a test reads them without running anything)."""
     orig, bf16, out = work / "orig", work / "model-bf16.gguf", work / pl["file"]
     fetch = [sys.executable, str(ROOT / "tools" / "hf_fetch_pinned.py"), "--repo", pl["original_repo"], "--revision", pl["original_revision"], "--pattern", "*.safetensors", "--pattern", "*.json",
              "--pattern", "*.jinja", "--pattern", "tokenizer*", "--out", str(orig), "--max-bytes", MAX_ORIGINAL_BYTES, "--verify-sha", "--workers", "2"]
-    convert = [python or sys.executable, str(llama_src / "convert_hf_to_gguf.py"), str(orig), "--outtype", "bf16", "--use-temp-file", "--outfile", str(bf16)]
+    convert = [*convert_wrapper(), python or sys.executable, str(llama_src / "convert_hf_to_gguf.py"), str(orig), "--outtype", "bf16", "--use-temp-file", "--outfile", str(bf16)]
     quantize = [quantize_bin, *[a.replace("{src}", str(bf16)).replace("{dst}", str(out)) for a in pl["quantize_args"]]]
     return [("fetch", fetch), ("convert", convert), ("quantize", quantize)]
 

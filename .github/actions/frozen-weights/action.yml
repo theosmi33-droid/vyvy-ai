@@ -37,6 +37,7 @@ runs:
         [[ "$FLAGS" =~ ^[A-Za-z0-9_=\ -]{0,200}$ ]] || { echo "unzulässige Bauflags"; exit 1; }
         python tools/rebuild_frozen.py plan --key "$KEY" --github-output "$GITHUB_OUTPUT" > /dev/null
         echo "flags_hash=$(python -c "import hashlib,os; print(hashlib.sha256(os.environ['FLAGS'].encode()).hexdigest()[:12])")" >> "$GITHUB_OUTPUT"
+        echo "tool=$(gcc -dumpfullversion 2>/dev/null || echo none)-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
     - name: Source of the pinned runtime (converter and quantiser of the profile's commit)
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -49,7 +50,7 @@ runs:
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .frozen/bin
-        key: frozen-quantize-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.plan.outputs.runtime_commit }}-${{ steps.plan.outputs.flags_hash }}
+        key: frozen-quantize-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.plan.outputs.tool }}-${{ steps.plan.outputs.runtime_commit }}-${{ steps.plan.outputs.flags_hash }}
     - name: Build llama-quantize (only without a cache hit)
       if: steps.qcache.outputs.cache-hit != 'true'
       shell: bash
@@ -89,6 +90,13 @@ runs:
         sudo fallocate -l 14G /mnt/convert.swap && sudo chmod 600 /mnt/convert.swap && sudo mkswap /mnt/convert.swap > /dev/null && sudo swapon /mnt/convert.swap || echo "kein Swap möglich"
         echo "FROZEN_WORK=/mnt/work/frozen" >> "$GITHUB_ENV"
         df -h /mnt | tail -1
+    - name: Protect the runner from memory pressure of the conversion (Linux; measured: 583 MB free, runner listener swapped out)
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        set -uo pipefail
+        for p in $(pgrep -f "Runner.Listener|Runner.Worker" || true); do echo -900 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done
+        echo "VYVY_CONVERT_WRAP=sudo systemd-run --scope --quiet --collect -p MemoryHigh=10G -p MemoryMax=13G -p MemorySwapMax=14G" >> "$GITHUB_ENV"
     - name: Work area (other systems)
       if: runner.os != 'Linux'
       shell: bash
