@@ -76,7 +76,7 @@ def test_a_runtime_pin_change_demands_a_recheck_of_the_fix_commits():
     import re
 
     pinned = kb.load()["pins"]["fork"].split()[-1]
-    for wf in ("quant-office.yml", "grammar-limits.yml"):
+    for wf in ("quant-office.yml",):  # grammar-limits.yml is archived (research/archive/workflows) since 15.12.2026
         text = (kb.ROOT / ".github" / "workflows" / wf).read_text(encoding="utf-8")
         m = re.search(r"fork_commit:\s*\n\s*(?:description:.*\n\s*)?type: string\s*\n\s*default: \"([0-9a-f]{40})\"", text)
         assert m and m.group(1) == pinned, f"{wf}: Pin {m and m.group(1)} weicht von der Failure KB ab ({pinned}): recheck ausführen"

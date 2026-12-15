@@ -331,6 +331,36 @@
    "reason": "Ergebnis in E-088; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
    "last_run": "nie",
    "way_back": "python tools/workflow_archive.py restore w3-trace.yml"
+  },
+  {
+   "file": "bench-client.yml",
+   "archived_on": "2026-12-15",
+   "package": 4,
+   "original_state": "Altbestand",
+   "purpose": "Measures time, memory and accuracy the way a user's computer would see them, on output contract 2 (25 intents). Two classes (planning limits, decided 23.11.2026):",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-03; Tests nennen die Datei (tests/test_bench_client.py): erst Test anpassen, dann archivieren",
+   "last_run": "2026-12-03",
+   "way_back": "python tools/workflow_archive.py restore bench-client.yml"
+  },
+  {
+   "file": "cache-repro.yml",
+   "archived_on": "2026-12-15",
+   "package": 4,
+   "original_state": "Messlauf",
+   "purpose": "Upstream reports (ggml-org/llama.cpp #32316, #21903) describe full re-evaluation of the conversation on follow-up turns with Qwen3.5 (hybrid Gated DeltaNet), once with --ctx-checkpoints 0 (Metal) and ",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; Tests nennen die Datei (tests/test_runtime_flags.py): erst Test anpassen, dann archivieren",
+   "last_run": "2026-12-07",
+   "way_back": "python tools/workflow_archive.py restore cache-repro.yml"
+  },
+  {
+   "file": "grammar-limits.yml",
+   "archived_on": "2026-12-15",
+   "package": 4,
+   "original_state": "Messlauf",
+   "purpose": "Error class FC-004 of the Failure KB (research/upstream/failure_kb.json): other projects report broken or refused grammars for tools with ~50 optional parameters. Hypothesis, reference, success criter",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; Tests nennen die Datei (tests/test_failure_kb.py): erst Test anpassen, dann archivieren",
+   "last_run": "2026-12-07",
+   "way_back": "python tools/workflow_archive.py restore grammar-limits.yml"
   }
  ]
 }

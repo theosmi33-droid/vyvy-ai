@@ -44,13 +44,13 @@ Die aktuelle Linie: modellunabhängiger Kern, eingefrorene Modellbasis bis zum i
 `tests.yml` · `model-qualify.yml` · `vyvy-quantize.yml` · `product-check.yml` · `runtime-fault-injection.yml` · `acceptance.yml` · `quant-office.yml` · `office-next.yml` · `office-evaluate.yml` · `protected-data.yml` · `heartbeat.yml` · `upstream-history.yml` · `main-red-alert.yml`
 
 ### Messlauf
-`product-real-platforms.yml` · `virtual-office.yml` · `gguf-analysis.yml` · `product-lifecycle.yml` · `safety-cycle.yml` · `arm-profile.yml` · `spec-ab.yml` · `loadmode-bench.yml` · `engine-pair.yml` · `archive-to-private.yml` · `litert-export.yml` · `tokenizer-parity.yml` · `backend-ab.yml` · `audio-bench.yml` · `audio-safety.yml` · `ocr-bench.yml` · `vision-bench.yml` · `docling-mem.yml` · `cache-contamination.yml` · `cache-repro.yml` · `context-bench.yml` · `memory-edge.yml` · `load-time.yml` · `hw-profile.yml` · `bandwidth-ladder.yml` · `compute-matrix.yml` · `phase1-baseline.yml` · `router-cascade.yml` · `router-train.yml` · `ref-e2b-avx2.yml` · `litert-writer.yml` · `litert-onengine.yml` · `llama-quant-ladder.yml` · `llama-profile.yml` · `litert-lifecycle.yml` · `route-determinism.yml` · `same-vm-engines.yml` · `bench-windows.yml` · `bench-mac.yml` · `grammar-limits.yml` · `perf-baseline.yml` · `experiment-collect.yml` · `training-window.yml` · `tests-platform.yml` · `spec-qualify.yml` · `clone-isolation.yml` · `router-collect.yml` · `kaggle-kernel-log.yml` · `gate-sharded.yml` · `windows-server.yml` · `composed-bench.yml`
+`product-real-platforms.yml` · `virtual-office.yml` · `gguf-analysis.yml` · `product-lifecycle.yml` · `safety-cycle.yml` · `arm-profile.yml` · `spec-ab.yml` · `loadmode-bench.yml` · `engine-pair.yml` · `archive-to-private.yml` · `litert-export.yml` · `tokenizer-parity.yml` · `backend-ab.yml` · `audio-bench.yml` · `audio-safety.yml` · `ocr-bench.yml` · `vision-bench.yml` · `docling-mem.yml` · `cache-contamination.yml` · `context-bench.yml` · `memory-edge.yml` · `load-time.yml` · `hw-profile.yml` · `bandwidth-ladder.yml` · `compute-matrix.yml` · `phase1-baseline.yml` · `router-cascade.yml` · `router-train.yml` · `ref-e2b-avx2.yml` · `litert-writer.yml` · `litert-onengine.yml` · `llama-quant-ladder.yml` · `llama-profile.yml` · `litert-lifecycle.yml` · `route-determinism.yml` · `same-vm-engines.yml` · `bench-windows.yml` · `bench-mac.yml` · `perf-baseline.yml` · `experiment-collect.yml` · `training-window.yml` · `tests-platform.yml` · `spec-qualify.yml` · `clone-isolation.yml` · `router-collect.yml` · `kaggle-kernel-log.yml` · `gate-sharded.yml` · `windows-server.yml` · `composed-bench.yml`
 
 ### Forschung
 `model-compare.yml` · `quantize.yml` · `holdout-semantic.yml` · `model-store.yml` · `mirror.yml` · `kaggle-diag.yml` · `kaggle-verify.yml` · `kaggle-status.yml` · `research-bench.yml` · `research-controller.yml` · `research-devset.yml` · `research-devset-extend.yml` · `research-gpu.yml` · `research-model.yml` · `research-speed.yml` · `research-tpu.yml` · `research-worker.yml`
 
 ### Altbestand
-`bench.yml` · `bench-client.yml` · `bench-lora.yml` · `catalog.yml` · `collect.yml` · `colab-probe.yml` · `compare.yml` · `data-check.yml` · `loop-watch.yml` · `sealed-check.yml` · `sealed-eval.yml` · `synth.yml` · `train.yml` · `train-colab.yml` · `watch.yml`
+`bench.yml` · `bench-lora.yml` · `catalog.yml` · `collect.yml` · `colab-probe.yml` · `compare.yml` · `data-check.yml` · `loop-watch.yml` · `sealed-check.yml` · `sealed-eval.yml` · `synth.yml` · `train.yml` · `train-colab.yml` · `watch.yml`
 
 ## Außerhalb des Quelltexts
 
@@ -73,3 +73,5 @@ Paket 1: litert-bytes, litert-maxtokens, litert-native, litert-offline, litert-p
 Paket 2: belegbench, bonsai-bench, kernel-bench, lowhw-sim, openvino-compare, perf-matrix, perf-tasks, prefill-bench, size-compare, spec-bench
 
 Paket 3: dataset-import, decode-gap, export-preflight, granite-preflight, r0-experiment, ref-bitnet, route-latency-split, router-screen, routing-ab, runtime-compare, synth-claude, train-clauses, w3-trace
+
+Paket 4: bench-client, cache-repro, grammar-limits

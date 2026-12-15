@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OFF = re.compile(r"--ctx-checkpoints(?:\s+|=)['\"]?0\b")
-ALLOWED = {"tools/cache_repro.py", ".github/workflows/cache-repro.yml", "tests/test_runtime_flags.py"}  # the reproduction switches it off on purpose, to show the effect
+ALLOWED = {"tools/cache_repro.py", "research/archive/workflows/cache-repro.yml", "tests/test_runtime_flags.py"}  # the reproduction switches it off on purpose, to show the effect
 
 
 def test_no_shipped_server_start_disables_context_checkpoints():

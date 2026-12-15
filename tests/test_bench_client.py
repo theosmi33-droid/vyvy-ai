@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "runner"))
 import bench  # noqa: E402
 import client_cell  # noqa: E402
 
-WORKFLOW = (ROOT / ".github" / "workflows" / "bench-client.yml").read_text(encoding="utf-8")
+WORKFLOW = (ROOT / "research" / "archive" / "workflows" / "bench-client.yml").read_text(encoding="utf-8")
 
 
 def test_linux_cells_cover_both_classes_with_hard_limits():
