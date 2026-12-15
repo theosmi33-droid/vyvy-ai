@@ -186,6 +186,7 @@
    "where": [
     "requirements.txt",
     "research/requirements-runtime-next.txt",
+    ".github/workflows/archive-to-private.yml",
     ".github/workflows/bench-client.yml",
     ".github/workflows/bench-client.yml",
     ".github/workflows/collect.yml",
