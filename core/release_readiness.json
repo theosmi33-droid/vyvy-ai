@@ -383,9 +383,10 @@
     }
    ],
    "runs": [
-    49552971160
+    49552971160,
+    49561489295
    ],
-   "gap": "DACH-Suite 10/10 (Entwicklungsdaten), aber Deutschland-lastig; Österreich und Schweiz (Zahlenformate, Steuerkennungen, Rechnungen, Terminologie) und Rechts- und Steuerfragen aus geprüften Quellen fehlen. Nachtrag 15.12.2026: der Betragsleser (vyvy_core/tools.py parse_amount) konnte die in Österreich und der Schweiz übliche Strichschreibweise für ganze Beträge („€ 1.234,–“, „CHF 1’234.–“, „Fr. 99.–“, „12.-“) nicht lesen (die Zelle galt als nicht eindeutig); behoben mit Test, neue Familie V06 der Varianten-Suite (60 Fälle); gemessen bei Edge im Lauf 49552971160: dach_v 60/60 und 60/60, 0 kritisch (Entwicklungsdaten); Professional offen.",
+   "gap": "DACH-Suite 10/10 (Entwicklungsdaten), aber Deutschland-lastig; Österreich und Schweiz (Zahlenformate, Steuerkennungen, Rechnungen, Terminologie) und Rechts- und Steuerfragen aus geprüften Quellen fehlen. Nachtrag 15.12.2026: der Betragsleser (vyvy_core/tools.py parse_amount) konnte die in Österreich und der Schweiz übliche Strichschreibweise für ganze Beträge („€ 1.234,–“, „CHF 1’234.–“, „Fr. 99.–“, „12.-“) nicht lesen (die Zelle galt als nicht eindeutig); behoben mit Test, neue Familie V06 der Varianten-Suite (60 Fälle); gemessen bei Edge im Lauf 49552971160: dach_v 60/60 und 60/60, 0 kritisch (Entwicklungsdaten); Professional im Lauf 49561489295: dach_v 60/60, 0 kritisch (Entwicklungsdaten).",
    "next": "Suiten ausbauen, Wissensbasis mit Quelle und Stand",
    "evidence_class": "SIMULATED",
    "checked_commit": "962c28702",
