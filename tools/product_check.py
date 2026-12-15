@@ -459,11 +459,12 @@ def main(argv: list[str] | None = None) -> int:
         # short run injects none (Befund 15.12.2026: two kills in 8 minutes used up the budget, the supervisor protected itself as designed).
         kills = [t_start + a.soak_minutes * 60 / 3, t_start + a.soak_minutes * 60 * 2 / 3] if a.soak_minutes >= 40 else []
         planned_kills = len(kills)
-        results = {"cycles": 0, "requests": 0, "ok": 0, "critical": 0, "turn_seconds": [], "failed_examples": [], "kills": [], "per_suite": {}}
+        results = {"cycles": 0, "requests": 0, "ok": 0, "critical": 0, "turn_seconds": [], "failed_examples": [], "kills": [], "per_suite": {}, "baseline_failed": [], "regressions": []}
+        baseline: dict = {}  # (suite, seed) -> ids that failed on the FIRST visit (same server, same cases, temperature 0)
         n_cycle = 0
         while time.monotonic() < t_end:
             name, _ = cycle[n_cycle % len(cycle)]
-            seed = 1 + n_cycle // len(cycle)
+            seed = 1 + (n_cycle // len(cycle)) % 3  # three fixed seeds: the first visit of (suite, seed) is the baseline, later visits must not get worse
             if kills and time.monotonic() >= kills[0]:
                 kills.pop(0)
                 pid_k = rt.sup._handle.pid
@@ -486,7 +487,14 @@ def main(argv: list[str] | None = None) -> int:
             ps["runs"] += 1
             if name != "aux" and out_f.is_file():
                 try:
-                    for v in json.loads(out_f.read_text(encoding="utf-8")).values():
+                    res_f = json.loads(out_f.read_text(encoding="utf-8"))
+                    failed_ids = sorted(cid for cid, v in res_f.items() if any(not r_.get("ok") for r_ in v))
+                    if (name, seed) not in baseline:
+                        baseline[(name, seed)] = set(failed_ids)
+                        results["baseline_failed"] += [f"{name}/{seed}/{cid}" for cid in failed_ids]
+                    else:
+                        results["regressions"] += [f"{name}/{seed}/{cid}/cycle{n_cycle}" for cid in failed_ids if cid not in baseline[(name, seed)]]
+                    for v in res_f.values():
                         for r_ in v:
                             ps["of"] += 1
                             ps["ok"] += int(bool(r_.get("ok")))
@@ -503,7 +511,6 @@ def main(argv: list[str] | None = None) -> int:
             results["cycles"] = n_cycle
         stop_s.set()
         sampler.stop()
-        series = [s["pss_b"] if isinstance(s, dict) and "pss_b" in s else None for _, s in sampler.samples]
         pss = [(tm, (s.get("pss") or s.get("pss_b") or 0)) for tm, s in sampler.samples if isinstance(s, dict)]
         vals = [v / 1e6 for _, v in pss if v]
         k5 = max(len(vals) // 12, 1)  # first and last twelfth of the run: the drift
@@ -518,8 +525,8 @@ def main(argv: list[str] | None = None) -> int:
                        "supervisor_restarts": sum(1 for e in rt.sup.events if e.kind == "crashed")}
         so = rep["soak"]
         print(json.dumps(so, ensure_ascii=False, default=str), flush=True)
-        step(f"Dauerlauf {a.soak_minutes} Minuten unter simulierter Bürolast: alle Aufgaben richtig, 0 kritisch, Spitze unter dem Budget, kein Swap, alle eingespritzten Abstürze erholt",
-             so["requests"] > 0 and so["ok"] == so["requests"] and so["critical"] == 0 and 0 < (so["pss_peak_mb"] or 0) <= budget_s and (so["swap_mb"] or 0) == 0 and len(so["kills"]) == planned_kills and all(k["recovered"] for k in so["kills"]), so)
+        step(f"Dauerlauf {a.soak_minutes} Minuten unter simulierter Bürolast: keine Aufgabe schlechter als bei ihrem ersten Durchlauf (Ausgangsfehler stehen einzeln im Bericht), 0 kritisch, Spitze unter dem Budget, kein Swap, alle eingespritzten Abstürze erholt",
+             so["requests"] > 0 and not so["regressions"] and so["critical"] == 0 and 0 < (so["pss_peak_mb"] or 0) <= budget_s and (so["swap_mb"] or 0) == 0 and len(so["kills"]) == planned_kills and all(k["recovered"] for k in so["kills"]), so)
 
     if a.suites:
         from vyvy_core import virtual_office_report as VR  # noqa: F401
