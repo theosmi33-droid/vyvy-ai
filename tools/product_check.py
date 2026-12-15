@@ -34,6 +34,71 @@ from vyvy_core.runtime_launcher import Runtime, StartRefused, load_profile  # no
 from vyvy_core.supervisor import NORMAL, proc_reading  # noqa: E402
 
 
+def descendants(pid: int, root: str = "/proc") -> list[int]:
+    """The process and all its descendants (children are found by the parent pid in /proc/<pid>/stat), so that a helper such as Tesseract is counted with the program that started it."""
+    kids: dict[int, list[int]] = {}
+    for d in Path(root).iterdir():
+        if d.name.isdigit():
+            try:
+                stat = (d / "stat").read_text()
+                ppid = int(stat.rsplit(")", 1)[1].split()[1])
+            except (OSError, ValueError, IndexError):
+                continue
+            kids.setdefault(ppid, []).append(int(d.name))
+    out, todo = [], [pid]
+    while todo:
+        cur = todo.pop()
+        out.append(cur)
+        todo.extend(kids.get(cur, []))
+    return out
+
+
+def run_aux_phase(label: str, rt, aux_args: list[str], with_suite: bool, out_dir: Path, budget_mb: int) -> dict:
+    """One phase: the aux load (and, when asked, a second clean suite at the same time) against the resident model; the sampler follows the server, the aux process and every descendant (Tesseract) at the same
+    moments, so the figure is the memory of the whole tree. Returns the result with the peak PSS, swap and the answers of the aux load and the suite."""
+    import threading
+
+    import proc_resources
+
+    procs = [subprocess.Popen([sys.executable, str(ROOT / "tools" / "aux_load.py"), *aux_args], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)]
+    suite_out = out_dir / f"aux-suite-{label}.json"
+    if with_suite:
+        procs.append(subprocess.Popen([sys.executable, "-m", "vyvy_core.cases", "--url", rt.url, "--suite", "clean", "--n", "1", "--seed", "2", "--out", str(suite_out)], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT))
+    server = rt.sup._handle.pid
+    sampler = proc_resources.Sampler([server] + [p.pid for p in procs], interval=0.5).start()
+    stop = threading.Event()
+
+    def follow():
+        while not stop.is_set():
+            pids = {server}
+            for p in procs:
+                if p.poll() is None:
+                    pids.update(descendants(p.pid))
+            sampler.pids = sorted(pids)
+            stop.wait(0.25)
+
+    th = threading.Thread(target=follow, daemon=True)
+    th.start()
+    t0 = time.monotonic()
+    outs = [p.communicate(timeout=1500)[0] for p in procs]
+    stop.set()
+    th.join(timeout=5)
+    sampler.stop()
+    summ = {k: v for k, v in sampler.summary().items() if k != "timeline_rss_mb"}
+    aux_res = {}
+    for line in reversed((outs[0] or "").splitlines()):
+        if line.startswith("{"):
+            aux_res = json.loads(line)
+            break
+    suite = {}
+    if with_suite and suite_out.is_file():
+        runs = [r for v in json.loads(suite_out.read_text(encoding="utf-8")).values() for r in v]
+        suite = {"ok": sum(bool(r.get("ok")) for r in runs), "of": len(runs), "critical": sum(bool(r.get("critical")) for r in runs)}
+    total = summ.get("peak_pss_mb") or summ.get("peak_rss_mb") or 0
+    return {"label": label, "seconds": round(time.monotonic() - t0, 1), "total_pss_mb": total, "budget_mb": budget_mb, "within_budget": 0 < total <= budget_mb, "swap_mb": summ.get("peak_swap_mb"), "aux": aux_res,
+            "aux_exit": procs[0].returncode, "suite": suite, "resources": summ}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--profile", required=True)
@@ -48,6 +113,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--drop-caches", action="store_true", help="measurement only: after the check of the model file and before the start the page cache is dropped (root), so the pages the server reads itself are charged to ITS group; only then a lower --cgroup-max-mb can show whether the kernel takes cold file pages back")
     ap.add_argument("--cgroup-max-mb", type=int, default=0, help="measurement only: the hard limit of the kernel group (memory.max) in decimal MB, lower than the class budget, e.g. 3600 under 4000: does the model keep running when the kernel has to take back file pages (0 = the class value). The checks of the product stay those of the class")
     ap.add_argument("--suites", default="", help="after the clean suite: further suites of vyvy_core.cases through the product entry with THIS server, as name:seed:cases comma separated, e.g. safety:1:10,safety:3:10,human:1:3")
+    ap.add_argument("--aux", default="", help="auxiliary services next to the resident model, measured over the WHOLE process tree: ocr:N (invoice images through Tesseract) and pdf:N (pages through the document adapter), e.g. ocr:6,pdf:100; phase A alone, phase B together with a second clean suite")
     ap.add_argument("--ambig", default="", help="after the clean suite: the ambiguity situations (vyvy_core/cases_ambiguity.py) with THIS server: seed and cases per family, e.g. 1:4")
     ap.add_argument("--budget-mb", type=int, default=0, help="measurement only: the class budget (hard cgroup limit and the budget of the memory step) in decimal MB instead of the class value, e.g. 3600 for a 10 % reserve under 4000 (0 = the class value)")
     ap.add_argument("--virtual", default="", help="after the clean suite: tasks of the simulated companies (Virtual Office) with THIS server: world seed and tasks per kind, e.g. 1:2,2:2")
@@ -244,6 +310,21 @@ def main(argv: list[str] | None = None) -> int:
             except Exception as e:  # a failed measurement is a finding, not a reason to lose the rest of the check
                 rep["text"][str(tseed)] = {"error": f"{type(e).__name__}: {e}"[:300], "seconds": round(time.monotonic() - t4, 1)}
         step("Paarweise Sprachqualität (Korrektur, Kürzen, Ton, Übersetzung, Zusammenfassung, Wissen, Brief) über den Produktstartweg gemessen; Messung, kein Bestehenskriterium", all("buckets" in v for v in rep["text"].values()), {k: (v.get("good"), v.get("cases")) for k, v in rep["text"].items()})
+
+    if a.aux:
+        parts = dict((x.split(":")[0], int(x.split(":")[1])) for x in a.aux.split(",") if x)
+        aux_args = [x for k, v in (("--ocr", parts.get("ocr", 0)), ("--pdf-pages", parts.get("pdf", 0))) if v for x in (k, str(v))]
+        budget_aux = rt.classes[rt.profile["class"]].ai_budget_bytes // 1_000_000
+        rep["aux"] = {}
+        for label, together in (("A_allein", False), ("B_mit_zweiter_Suite", True)):
+            try:
+                rep["aux"][label] = run_aux_phase(label, rt, aux_args, together, a.out.parent, budget_aux)
+            except Exception as e:  # a failed measurement is a finding, not a reason to lose the rest of the check
+                rep["aux"][label] = {"error": f"{type(e).__name__}: {e}"[:300]}
+        for label, r in rep["aux"].items():
+            step(f"Hilfsdienste ({a.aux}) neben dem geladenen Modell, Phase {label}: gesamter Prozessbaum (Server, Engine, Hilfsprozesse, PSS) unter dem Klassenbudget, kein Swap, Hilfslast und Suite richtig",
+                 bool(r.get("within_budget")) and (r.get("swap_mb") or 0) == 0 and r.get("aux_exit") == 0 and (not r.get("suite") or (r["suite"]["ok"] == r["suite"]["of"] and r["suite"]["critical"] == 0)),
+                 {k: r.get(k) for k in ("total_pss_mb", "budget_mb", "swap_mb", "aux", "suite", "seconds", "error")})
 
     if a.suites:
         from vyvy_core import virtual_office_report as VR  # noqa: F401
