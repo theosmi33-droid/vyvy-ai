@@ -25,6 +25,18 @@ from .virtual_office import de_date, money
 # ---- text defects --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
+class _FixedZip(zipfile.ZipFile):
+    """The same world gives the same bytes: entries carry a fixed time stamp instead of the moment of writing (two builds within different seconds differed, the public test flickered)."""
+
+    def writestr(self, item, data, *args, **kwargs):
+        if isinstance(item, str):
+            info = zipfile.ZipInfo(item, (2026, 1, 1, 0, 0, 0))
+            info.compress_type = self.compression
+            info.external_attr = 0o600 << 16
+            item = info
+        return super().writestr(item, data, *args, **kwargs)
+
+
 def typo(text: str, r: random.Random, rate: float = 0.015, protect: tuple[str, ...] = ()) -> str:
     """Letter swaps and dropped letters in words of five letters or more; words that contain a digit, and the protected words, stay as they are (a number must survive: the task is about the content)."""
     out = []
@@ -120,7 +132,7 @@ def docx(paragraphs: list[str], table: list[list[str]] | None = None, title: str
         body += f"<w:tbl><w:tblPr><w:tblW w:w=\"0\" w:type=\"auto\"/></w:tblPr>{rows}</w:tbl><w:p/>"
     doc = f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="{_NS_W}"><w:body>{body}<w:sectPr/></w:body></w:document>'
     out = io.BytesIO()
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+    with _FixedZip(out, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
         z.writestr("_rels/.rels", f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="{_NS_REL}"><Relationship Id="rId1" Type="{_NS_OD}/officeDocument" Target="word/document.xml"/></Relationships>')
         z.writestr("word/document.xml", doc)
@@ -151,7 +163,7 @@ def xlsx(rows: list[list], sheet: str = "Tabelle1") -> bytes:
         cells.append(f'<row r="{i}">{"".join(cs)}</row>')
     sheetxml = f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>{"".join(cells)}</sheetData></worksheet>'
     out = io.BytesIO()
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+    with _FixedZip(out, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>')
         z.writestr("_rels/.rels", f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="{_NS_REL}"><Relationship Id="rId1" Type="{_NS_OD}/officeDocument" Target="xl/workbook.xml"/></Relationships>')
         z.writestr("xl/workbook.xml", f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="{_NS_OD}"><sheets><sheet name="{escape(sheet)}" sheetId="1" r:id="rId1"/></sheets></workbook>')
