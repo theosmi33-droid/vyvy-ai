@@ -13,10 +13,11 @@ on:
         description: "PRIVATE archive repository that receives the release (must be private)"
         type: string
         default: "theosmi33-droid/vyvy-archive"
-      project_ref:
-        description: "Commit or branch of the project (tools and operating profiles are read from it)"
-        type: string
-        default: "main"
+      with_official:
+        description: "no: only the own files and the sources (Edge first, the part with the deadline); yes: additionally the official fallback files (a second run)"
+        type: choice
+        options: ["no", "yes"]
+        default: "no"
       tag:
         description: "Release tag of this archive (letters, digits, dash)"
         type: string
@@ -34,6 +35,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       TARGET_REPO: ${{ inputs.target_repo }}
       TAG: ${{ inputs.tag }}
+      WITH_OFFICIAL: ${{ inputs.with_official }}
     steps:
       - name: The target must be private, the secret must exist, inputs must be plain
         env:
@@ -43,10 +45,15 @@ jobs:
           [ -n "$ARCHIVE_TOKEN" ] || { echo "Das Geheimnis VYVY_ARCHIVE_TOKEN fehlt (Eigentümer legt es an, nur für das private Archiv-Repository)."; exit 1; }
           [[ "$TARGET_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$TAG" =~ ^[A-Za-z0-9-]{3,60}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
           [ "$(GH_TOKEN="$ARCHIVE_TOKEN" gh api "repos/$TARGET_REPO" --jq .private)" = "true" ] || { echo "Das Ziel ist öffentlich: Gewichte werden hier nie veröffentlicht."; exit 1; }
-      - name: Free disk space
+      - name: Work area on the large temporary disk (the weights never touch the small system disk), at least 40 GB free
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
-          df -h / | tail -1
+          set -euo pipefail
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          mkdir -p /mnt/work/archive /mnt/work/parts
+          ln -s /mnt/work/archive "$GITHUB_WORKSPACE/archive"
+          ln -s /mnt/work/parts "$GITHUB_WORKSPACE/parts"
+          df -h / /mnt | tail -2
+          [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -ge 40 ] || { echo "weniger als 40 GB frei auf /mnt"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: src
@@ -60,14 +67,13 @@ jobs:
           set -euo pipefail
           python -m pip install -q huggingface_hub==0.36.2
           python tools/archive_artifacts.py plan > ../plan.json
-          python tools/archive_artifacts.py fetch --dest ../archive --with-official
+          if [ "$WITH_OFFICIAL" = yes ]; then python tools/archive_artifacts.py fetch --dest ../archive --with-official; else python tools/archive_artifacts.py fetch --dest ../archive; fi
           python tools/archive_artifacts.py verify --dest ../archive
       - name: Split below the asset limit and publish ONE release of this private repository (Edge first, restartable)
         env:
           ARCHIVE_TOKEN: ${{ secrets.VYVY_ARCHIVE_TOKEN }}
         run: |
           set -euo pipefail
-          mkdir parts
           cd archive
           find . -type f ! -name ARCHIVE_MANIFEST.json -size +1900M | while read -r f; do
             n="$(echo "$f" | sed 's#^\./##; s#/#+++#g')"
@@ -98,8 +104,14 @@ jobs:
       TARGET_REPO: ${{ inputs.target_repo }}
       TAG: ${{ inputs.tag }}
     steps:
-      - name: Free disk space
-        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+      - name: Work area on the large temporary disk
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          mkdir -p /mnt/work/restore /mnt/work/dl
+          ln -s /mnt/work/restore "$GITHUB_WORKSPACE/restore"
+          ln -s /mnt/work/dl "$GITHUB_WORKSPACE/dl"
+          df -h /mnt | tail -1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: src
@@ -112,7 +124,6 @@ jobs:
           ARCHIVE_TOKEN: ${{ secrets.VYVY_ARCHIVE_TOKEN }}
         run: |
           set -euo pipefail
-          mkdir restore dl
           cd dl
           GH_TOKEN="$ARCHIVE_TOKEN" gh release download "$TAG" --repo "$TARGET_REPO" --clobber
           sha256sum -c SHA256SUMS.txt
