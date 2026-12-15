@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   analyse:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04  # the image of the frozen files (E-084, Läufe 48819976549 und 48827873996: ubuntu-26.04, gcc 15.2.0); on ubuntu-24.04 the quantiser gives other bytes (Läufe 49500058828, 49511031308)
     timeout-minutes: 150
     env:
       ARTIFACT_RUN: ${{ inputs.artifact_run }}

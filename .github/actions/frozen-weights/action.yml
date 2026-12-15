@@ -58,6 +58,7 @@ runs:
       run: |
         set -euo pipefail
         t() { if command -v timeout > /dev/null; then timeout "$@"; else shift; "$@"; fi; }  # a step of a composite action has no timeout of its own: the limit is made here
+        { gcc --version | head -1; cmake --version | head -1; echo "Läuferabbild: ${ImageOS:-?} ${ImageVersion:-?}"; } | tee -a "$GITHUB_STEP_SUMMARY"
         cmake -S .frozen/llama -B .frozen/build $FLAGS -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_BUILD_EXAMPLES=OFF > /dev/null
         t 1200 cmake --build .frozen/build --config Release -j4 --target llama-quantize 2>&1 | tail -2
         mkdir -p .frozen/bin

@@ -4,7 +4,7 @@ Grundlage: Eigentümerentscheid 15.12.2026 (Produkt vor Forschung, Modelle und B
 
 ## 1. Warteschlange des Forschungsreglers: Vorschlag zur Streichung (nichts geändert)
 
-`research/queue.json` hat 97 Aufgaben; 59 sind erledigt, **38 stehen offen** (19 wartend, 14 gesperrt, 5 Wiederholung). Keine davon gehört zur eingefrorenen Gemma-Linie. Streichen kann nur ein Commit auf `queue.json`; das schlage ich vor, sobald der Eigentümer zustimmt.
+`research/queue.json` hat 97 Aufgaben; 59 sind erledigt, **38 stehen offen** (19 wartend, 14 gesperrt, 5 Wiederholung). Keine davon gehört zur eingefrorenen Gemma-Linie. **Ausgemustert am 15.12.2026 (Eigentümerentscheid): 37 der 38 Aufgaben** tragen in `research/queue.json` jetzt das Feld `disabled` mit Datum und Gruppe (der Regler startet sie nicht mehr). Aufgaben, Ergebnisse und Nachweise bleiben erhalten; der Regler `stop` bleibt `true`.
 
 | Gruppe | Aufgaben | Grund | Vorschlag |
 |---|---|---|---|

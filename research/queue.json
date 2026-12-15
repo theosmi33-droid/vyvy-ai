@@ -143,7 +143,7 @@
    },
    "worker_ready": false,
    "note": "Cause measured 04.12.2026 (run 47305265909): \"Failed to load model from file\" in llama-cpp-python 0.3.16, i.e. the architecture is not in the pinned runtime. Not retried on it; the T-103 twin measures the same files on the candidate runtime.",
-   "disabled": "measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-qwen3.5-0.8b-next"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): B. Architektur in der alten Laufzeit nicht lesbar, Ersatzlauf T-103 lief. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-101-eurollm-1.7b",
@@ -189,7 +189,7 @@
    },
    "worker_ready": false,
    "note": "Cause measured 04.12.2026 (run 47305265909): \"Failed to load model from file\" in llama-cpp-python 0.3.16, i.e. the architecture is not in the pinned runtime. Not retried on it; the T-103 twin measures the same files on the candidate runtime.",
-   "disabled": "measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-smollm3-3b-next"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): B. Architektur in der alten Laufzeit nicht lesbar, Ersatzlauf T-103 lief. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-101-ministral-3b",
@@ -213,7 +213,7 @@
    },
    "worker_ready": false,
    "note": "Cause measured 04.12.2026 (run 47305265909): \"Failed to load model from file\" in llama-cpp-python 0.3.16, i.e. the architecture is not in the pinned runtime. Not retried on it; the T-103 twin measures the same files on the candidate runtime.",
-   "disabled": "measured 04.12.2026: the architecture is not in llama-cpp-python 0.3.16; the same model ran in the next runtime (T-103-ministral-3b-next); a repeat in the pinned runtime cannot differ"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): B. Architektur in der alten Laufzeit nicht lesbar, Ersatzlauf T-103 lief. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-101-apertus-8b",
@@ -237,7 +237,7 @@
    },
    "note": "largest candidate; German-focused (Swiss AI); quality reference on CPU, not a product size Cause measured 04.12.2026 (run 47305265909): \"Failed to load model from file\" in llama-cpp-python 0.3.16, i.e. the architecture is not in the pinned runtime. Not retried on it; the T-103 twin measures the same files on the candidate runtime.",
    "worker_ready": false,
-   "disabled": "measured 04.12.2026: architecture not in llama-cpp-python 0.3.16; ran as T-103-apertus-8b-next"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): B. Architektur in der alten Laufzeit nicht lesbar, Ersatzlauf T-103 lief. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-101-bitnet-2b",
@@ -260,7 +260,7 @@
     "threads": 4
    },
    "note": "the i2_s file may need bitnet.cpp kernels; a load failure is a result (technically incompatible with this runtime), not a bug",
-   "disabled": "the i2_s file needs bitnet.cpp kernels (measured: T-322, T-328); a repeat in llama-cpp-python cannot differ"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): C. BitNet: Datei braucht bitnet.cpp-Kerne, Wiederholung ändert nichts. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-105-tokenizer-efficiency",
@@ -348,7 +348,7 @@
    "note": "rank-stabilised scaling against T-201 (same commit data, rank 16, lr 2e-4)",
    "fixed_at": "2026-12-06T22:00:00Z",
    "fixed_note": "kernel cancelled after exactly 2 h (T-206, 06.12.2026): the HF loss asked for 4.5 GiB of logits at batch 8, fell back to batch 1 x 16 (10 s per step) and the old validation took hours; selective loss, no checkpointing for a 0.5B base, prefix-cache validation",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-203-dora-1.5b",
@@ -385,7 +385,7 @@
    "note": "weight-decomposed adaptation against T-201",
    "fixed_at": "2026-12-06T22:00:00Z",
    "fixed_note": "kernel cancelled after exactly 2 h (T-206, 06.12.2026): the HF loss asked for 4.5 GiB of logits at batch 8, fell back to batch 1 x 16 (10 s per step) and the old validation took hours; selective loss, no checkpointing for a 0.5B base, prefix-cache validation",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-301-micromoe-upcycling",
@@ -445,7 +445,7 @@
    "fixed_at": "2026-12-06T19:10:00Z",
    "fixed_note": "GPU smoke test failed on a T4 (Colab, 06.12.2026): out of memory with the full-logits loss; the estimate had no logits term. Selective loss (lean_loss) and a calibrated estimate",
    "acceptance": "cuda_smoke passes on the T4; validation finishes without out-of-memory; manifest.json holds val_accuracy, dev_eval (own and base accuracy), parameters; micromoe/ weights of lane 1 and lane2/ weights with sha256 in the kept result; telemetry.json and vram_estimate.json present; preview.json written",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-302-sequence-distillation",
@@ -511,7 +511,7 @@
    ],
    "fixed_at": "2026-12-06T08:58:53Z",
    "fixed_note": "same OOM in validation_accuracy fixed with logits_to_keep",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-103-qwen3.5-0.8b-next",
@@ -628,7 +628,7 @@
     "runtime": "next"
    },
    "note": "same files, candidate runtime (llama-cpp-python 0.3.38); compared only within this runtime track",
-   "disabled": "the i2_s file needs bitnet.cpp kernels (measured: T-322, T-328); a repeat in llama-cpp-python cannot differ"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): C. BitNet: Datei braucht bitnet.cpp-Kerne, Wiederholung ändert nichts. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-304-micromoe-selftest",
@@ -684,7 +684,7 @@
     }
    },
    "note": "sparse upcycling: the last 8 MLPs become 4 full experts each (copies of the dense MLP), top-2; compare with T-301 and T-205",
-   "disabled": "runs as lane 2 of T-301-micromoe-upcycling (second T4 of the same kernel); its result file is task T-301-micromoe-upcycling-lane2"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "kind": "gpu_train",
@@ -728,7 +728,7 @@
     }
    },
    "note": "dense reference for the MicroMoE runs: same 0.5B, same data, same decision Priority raised on 04.12.2026: the first GPU run is the 0.5B dense reference every MicroMoE result is compared with (small budget, 60 minutes of training), before the 1.5B LoRA family. Since 05.12.2026 a second training runs on the second T4 of the same kernel (lane 2: rsLoRA, same data, same budget): two dense references for the quota of one. The kernel starts lane 2 only when nvidia-smi lists two GPUs.",
-   "disabled": "locked for 24 h after its queued kernel was cancelled by hand on 05.12.2026; queued again as T-206",
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung.",
    "fixed_at": "2026-12-06T22:00:00Z",
    "fixed_note": "kernel cancelled after exactly 2 h (T-206, 06.12.2026): the HF loss asked for 4.5 GiB of logits at batch 8, fell back to batch 1 x 16 (10 s per step) and the old validation took hours; selective loss, no checkpointing for a 0.5B base, prefix-cache validation"
   },
@@ -1297,7 +1297,7 @@
     "source": "T-206-lora-reference-0.5b"
    },
    "note": "model import of the first trained model (dense LoRA reference): kernel output fetched, verified (no pickle, licence, pinned base, training files equal the commit and none an evaluation set, adapter base), answered with PyTorch on the 24 German preview questions (decision, free answer, tokens per second). Starts by itself when T-206 is completed.",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-333-import-t301",
@@ -1318,7 +1318,7 @@
     "source": "T-301-micromoe-upcycling"
    },
    "note": "model import of the first trained MicroMoE (delta experts): as T-332, plus the model specification (hashes, tensor shapes) and the routing share per expert and layer for every preview question.",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-334-export-t301",
@@ -1346,7 +1346,7 @@
     ]
    },
    "note": "export of the trained delta MicroMoE: float32 GGUF (architecture llama with experts), parity against PyTorch on the preview prompts, then quantised files (Q8_0, Q4_K_M, IQ4_XS, IQ3_M; a type the quantiser refuses is recorded with its reason) and the development-set measurement of every file with the ruler of the table (accuracy, speed, memory)",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-335-import-t306",
@@ -1367,7 +1367,7 @@
     "source": "T-301-micromoe-upcycling-lane2"
    },
    "note": "model import of the first trained MicroMoE with full experts (see T-333).",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-336-export-t306",
@@ -1394,7 +1394,7 @@
     ]
    },
    "note": "export of the trained full-expert MicroMoE (see T-334); the file is larger than the delta one: the comparison of size, accuracy and speed with T-334 is the point.",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-337-import-t302",
@@ -1415,7 +1415,7 @@
     "source": "T-302-sequence-distillation"
    },
    "note": "model import of the distilled MicroMoE (see T-333); the manifest names the teacher and its disagreement with the labels.",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-338-export-t302",
@@ -1442,7 +1442,7 @@
     ]
    },
    "note": "export of the distilled MicroMoE (see T-334).",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-339-preview-base-0.5b",
@@ -1485,7 +1485,7 @@
     "data": "data/devset_c2_v2.json"
    },
    "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. The base of the MicroMoE pilot: what a trained 0.5B has to beat.",
-   "disabled": "first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): D. Erstlauf, durch Nachfolger T-35x/T-384/T-385 ersetzt. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-341-office-qa-qwen2.5-1.5b-q6k",
@@ -1511,7 +1511,7 @@
     "data": "data/devset_c2_v2.json"
    },
    "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. Product base of the loop.",
-   "disabled": "first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): D. Erstlauf, durch Nachfolger T-35x/T-384/T-385 ersetzt. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-342-office-qa-ministral-iq4xs",
@@ -1537,7 +1537,7 @@
     "data": "data/devset_c2_v2.json"
    },
    "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. Quality reference of the route decision (candidate runtime), 20 cases to stay inside the time limit.",
-   "disabled": "first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): D. Erstlauf, durch Nachfolger T-35x/T-384/T-385 ersetzt. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-343-office-qa-qwen3.5-0.8b-q4km",
@@ -1563,7 +1563,7 @@
     "data": "data/devset_c2_v2.json"
    },
    "note": "grounded German document questions on synthetic invoices (research/office_qa.py): number, amounts, line count, highest line, IBAN, arithmetic, invoice against order; free answers, mechanical scoring, strict and lenient. Not the route decision: it shows whether the model reads a business document and answers from it. Speed reference (candidate runtime): 40 per cent on the route decision before any training; the document questions show whether reading is better or worse.",
-   "disabled": "first runs failed: pypdf was not installed in the worker step (fixed); queued again as T-35x"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): D. Erstlauf, durch Nachfolger T-35x/T-384/T-385 ersetzt. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-344-micromoe-smoke-ablate",
@@ -1599,7 +1599,7 @@
     "source": "T-301-micromoe-upcycling"
    },
    "note": "does the routing of the trained delta MicroMoE earn anything? learned top-2 against top-1, all experts, random routing, each expert switched off and the untouched base, on every third question of the development set with 95 % intervals",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-346-ablate-t306",
@@ -1621,7 +1621,7 @@
     "source": "T-301-micromoe-upcycling-lane2"
    },
    "note": "the same ablations for the full-expert MicroMoE",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-347-ablate-t302",
@@ -1643,7 +1643,7 @@
     "source": "T-302-sequence-distillation"
    },
    "note": "the same ablations for the distilled MicroMoE",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-348-micromoe-smoke-native",
@@ -1814,7 +1814,7 @@
     }
    },
    "note": "after T-301 has shown that delta experts learn: top-1 against top-2 (lane 1) and rank 32 against rank 16 (lane 2) in one kernel on both T4s, 90 minutes each. Numbers only; weights stay in the kernel output.",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-349-micromoe-smoke-device",
@@ -1892,7 +1892,7 @@
    },
    "note": "the two product classes at once, one kernel, one T4 each (Nutzerauftrag 05.12.2026): lane 1 = Vyvy AI 4GB pilot (Qwen2.5-1.5B, delta experts, 4 experts top-2, 16 bit base), lane 2 = Vyvy AI 8GB pilot (Qwen2.5-7B, frozen 4-bit base, delta experts, gradient checkpointing, batch 2 x 8). Each lane starts with the VRAM estimate and stops before the download when it cannot fit one T4; a failing lane 2 leaves lane 1 valid. A pilot on the route decision only: it shows whether delta experts learn on each base and what they cost, not a finished assistant. Starts after T-301 has shown that delta experts learn at 0.5B. Since 05.12.2026 each lane starts with a real GPU smoke test (research/moe/cuda_smoke.py) and uses the selective loss; the 7B lane starts at micro-batch 1 with accumulation 16.",
    "acceptance": "both lanes finish (4GB: 1.5B delta experts, 8GB: 7B frozen 4-bit delta experts); each lane's manifest.json with dev_eval, parameters and measured VRAM peak; weights with sha256; preview.json from the GPU; follow-ups T-361 to T-364 can import and export the 4GB result",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-361-import-4gb",
@@ -1914,7 +1914,7 @@
     "product_class": "vyvy-4gb"
    },
    "note": "import of the Vyvy AI 4GB pilot (lane 1): verified, answered with PyTorch on the preview questions (1.5B in float32 fits a hosted runner).",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-362-import-8gb",
@@ -1936,7 +1936,7 @@
     "product_class": "vyvy-8gb"
    },
    "note": "import of the Vyvy AI 8GB pilot (lane 2): verified only; a 7B in float32 needs more RAM than a hosted runner has, so no inference there (the result says so).",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-363-export-4gb",
@@ -1965,7 +1965,7 @@
     "product_class": "vyvy-4gb"
    },
    "note": "export and compression of the 4GB pilot: GGUF, parity, quantised files, development-set accuracy and speed with the table's ruler (the file size against the 0.5 to 1.5 GB goal).",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-364-ablate-4gb",
@@ -1988,7 +1988,7 @@
     "product_class": "vyvy-4gb"
    },
    "note": "routing ablations of the 4GB pilot (learned, top-1, all, random, one expert off, the dense base).",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "kind": "cpu_bench",
@@ -2114,7 +2114,7 @@
     "data": "data/devset_c2_v2.json"
    },
    "note": "VQ4-004 first measurement: n-gram prompt-lookup drafts against plain greedy decoding on German invoice questions: time to first token, decode and overall tokens per second, share of answers identical to plain decoding. The base of the MicroMoE pilot.",
-   "disabled": "first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): D. Erstlauf, durch Nachfolger T-35x/T-384/T-385 ersetzt. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-383-spec-decode-qwen2.5-1.5b-q6k",
@@ -2140,7 +2140,7 @@
     "data": "data/devset_c2_v2.json"
    },
    "note": "VQ4-004 for the product base of the 4GB class.",
-   "disabled": "first runs failed: llama-cpp-python needs logits_all for the draft model (fixed); queued again as T-384 and T-385"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): D. Erstlauf, durch Nachfolger T-35x/T-384/T-385 ersetzt. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-384-spec-decode-qwen2.5-0.5b-q8",
@@ -2328,7 +2328,7 @@
     "source": "T-301-micromoe-upcycling"
    },
    "note": "how far can the first trained MicroMoE be rounded? 8, 4, 3, 2, ternary (BitNet b1.58) and binary for the experts, the feed-forward weights and all linear weights, effective bits with scales and masks, accuracy with 95 % intervals against 16 bit; plus a GEMQ-style global allocation of bits over all experts (routing share times quantisation error) against the uniform scheme at the same average. Fake quantisation: quality, not speed. Router fine-tuning after quantisation is the next step and is not part of this task.",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-411-lowbit-4gb",
@@ -2350,7 +2350,7 @@
     "source": "T-360-dual-class-pilot"
    },
    "note": "the same ladder for the Vyvy AI 4GB pilot (1.5B, delta experts); every eighth development question. The 8GB pilot (7B) is not rounded on a hosted runner.",
-   "disabled": "archived 07.12.2026 (owner order): MicroMoE and Qwen2.5 training line is not part of the product path; no restart by heartbeat, collect or any automation"
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): A. MicroMoE- und Qwen2.5-Linie, am 07.12.2026 archiviert, keine Produktbasis. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   },
   {
    "id": "T-430-bonsai2-2b-q2-0",
@@ -2396,7 +2396,8 @@
     "threads": 4,
     "runtime": "next"
    },
-   "note": "Bonsai 2 4B (Q2_0, 1212 MB) on the same questions and runtime: the direct challenger of the 4GB class by size. Compared only within the runtime track, against Ministral 3B and Qwen2.5 1.5B of the same track (T-103)."
+   "note": "Bonsai 2 4B (Q2_0, 1212 MB) on the same questions and runtime: the direct challenger of the 4GB class by size. Compared only within the runtime track, against Ministral 3B and Qwen2.5 1.5B of the same track (T-103).",
+   "disabled": "ausgemustert 15.12.2026 (Eigentümerentscheid, research/RESEARCH_PLAN.md): E. ternäres Fremdmodell ohne Bezug zur Produktlinie. Aufgabe, Ergebnisse und Nachweise bleiben erhalten; Wiederaufnahme nur auf ausdrückliche Anweisung."
   }
  ]
 }
