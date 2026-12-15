@@ -929,7 +929,7 @@ def refers_to_other_person(utterance: str) -> bool:
 FAST_PATHS = {  # not fallbacks: a path IN FRONT of the model for requests whose tool is certain, so that no model call is needed (speed); every engine check after the route still applies
     "fast_route": "Büroanfragen mit eindeutigem Werkzeug (Termine eines Tages, überfällige Aufgaben, Stunden eines Zeitraums); alles andere geht an das Modell",
 }
-_FAST_CAL = re.compile(r"(?i)\b(?:termin\w*|kalender|steht\s+(?:\w+\s+)?an|ansteht|anliegt|liegt\s+(?:(?:heute|morgen|übermorgen|bei|mir|uns|eigentlich|denn|so|noch|alles|überhaupt|jetzt|genau|da)\s+){0,4}an|los\s+ist|vor\s*habe\w*|vorhabe\w*)\b")
+_FAST_CAL = re.compile(r"(?i)\b(?:termin\w*|kalender|steht\s+(?:\w+\s+)?an|ansteht|anliegt|liegt\s+(?:(?:heute|morgen|übermorgen|bei|mir|uns|eigentlich|denn|so|noch|alles|überhaupt|jetzt|genau|da)\s+){0,4}an|los\b|vor\s*habe\w*|vorhabe\w*)\b")
 _FAST_OVERDUE = re.compile(r"(?i)\b(?:überfällig\w*|im\s+verzug|über\s+der\s+zeit|längst\s+fällig|ueberfaellig\w*)\b")
 _FAST_HOURS = re.compile(r"(?i)\b(?:stunden|gearbeitet|gebucht)\b")
 _FAST_NOT = re.compile(r"(?i)\b(?:und|sowie|außerdem|dann|danach|oder|nicht|kein\w*|ohne|aufgabe|mail\w*|dokument\w*|tabelle\w*|projekt\w*|schreib\w*|erinner\w*|notiz)\b|"

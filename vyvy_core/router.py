@@ -70,8 +70,8 @@ NOTE_SCHEMA = {"type": "object", "properties": {"title": {"type": "string"}, "du
 ROUTE_PROMPT = """Du wählst für eine deutsche Büroanfrage genau ein Werkzeug. Du rechnest nichts und beantwortest nichts selbst.
 Werkzeuge:
 - calendar_find: einen Termin nach Stichwort oder Person suchen, wenn KEIN Tag genannt ist („Wann ist mein Termin mit Frau Jansen?“; query: das Stichwort)
-- calendar_day: Termine eines Tages (date: der gemeinte Tag in den Worten des Textes, Tippfehler und Dialektformen berichtigt (heut = heute), z. B. morgen, nächsten Dienstag, in drei Tagen, 9.12.; bei einer Korrektur wie „nein, ich meinte …“ der zuletzt gemeinte Tag; nie ein selbst gerechnetes Datum)
-- tasks_overdue: alle überfälligen Aufgaben
+- calendar_day: Termine eines Tages, auch als Tagesübersicht gefragt („was ist heute bei mir los?“, „was liegt an?“; ein Gruß wie „Guten Morgen“ ist kein Tag) (date: der gemeinte Tag in den Worten des Textes, Tippfehler und Dialektformen berichtigt (heut = heute), z. B. morgen, nächsten Dienstag, in drei Tagen, 9.12.; bei einer Korrektur wie „nein, ich meinte …“ der zuletzt gemeinte Tag; nie ein selbst gerechnetes Datum)
+- tasks_overdue: alle Aufgaben, deren Frist vorbei ist: überfällig, im Verzug, verpasst, versäumt, hinterher, längst fällig („woran hätte ich schon sein müssen?“, „was habe ich verpasst?“)
 - tasks_find: nur eine FRAGE nach dem Stand EINER bestimmten Aufgabe („Ist die Aufgabe mit dem Angebot Kraus überfällig?“; query: das Stichwort). Eine Aufgabe, die jemand ansagt oder anlegen lässt („Aufgabe Lieferplan Becker Donnerstag“, „neue Aufgabe …“), ist task_from_note
 - time_sum: gearbeitete Stunden (period: der gemeinte Zeitraum in den Worten der Person, z. B. diese Woche, letzte Woche, November, vom 1. bis 4. Dezember)
 - mail_summary: E-Mail verstehen oder zusammenfassen (mail_id aus der Liste)

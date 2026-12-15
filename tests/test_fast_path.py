@@ -87,3 +87,12 @@ def test_a_mail_fast_route_still_goes_through_the_engines_checks_and_costs_no_ro
     a = Assistant(Scripted(chat), d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY, fast=True)
     r = a.ask(acc.ANNA, "Fass die Mail von Herrn Weber zusammen", {"mails": {"m1": "E-Mail von Herrn Weber: Lieferung"}})
     assert r.trace["route"]["tool"] == "mail_summary" and r.trace["route"].get("_fast") is True and True not in calls  # no call with a schema: the route was not asked
+
+
+def test_a_day_overview_question_with_one_named_day_is_a_calendar_question_and_a_name_or_no_day_is_not():
+    """Befund 15.12.2026 (human Seeds 2 bis 4, Edge: 6 Fälle): „Was ist heute bei mir los?“ ist eine Tagesübersicht; das Modell wählte `none` oder `mail_summary`. Mit genau einem Tag und ohne Namen ist das Werkzeug sicher."""
+    today = dt.date(2026, 12, 7)
+    for u in ("Was ist heute bei mir los?", "Guten Morgen! Was ist heute bei mir los?"):
+        assert T.fast_route(u, today)["tool"] == "calendar_day"
+    for u in ("Was ist los?", "Was ist heute bei Peter los?", "Mein Drucker ist heute los"):
+        assert T.fast_route(u, today) is None
