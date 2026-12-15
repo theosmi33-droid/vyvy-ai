@@ -30,7 +30,8 @@
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -40,6 +41,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -78,7 +80,8 @@
      "docs/private-archive/FORGEJO.md",
      "research/ARCHIVE_STATUS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -88,6 +91,7 @@
    "secrets": [
     "VYVY_ARCHIVE_TOKEN"
    ],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -100,7 +104,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -120,7 +124,9 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md"
+     "research/DECISIONS.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -130,6 +136,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -141,9 +148,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-08; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "audio-bench.yml",
@@ -164,7 +171,9 @@
      "tools/upstream_triage.py"
     ],
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -174,6 +183,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -185,9 +195,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "audio-safety.yml",
@@ -205,7 +215,8 @@
    "used_by_queue": [],
    "references": {
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -216,6 +227,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -249,7 +261,8 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -259,6 +272,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -269,7 +283,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -293,7 +307,8 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -303,6 +318,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -313,7 +329,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "wird von Tests genannt",
+   "reason": "nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -332,7 +348,9 @@
    "used_by_queue": [],
    "references": {
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -342,6 +360,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -353,9 +372,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "bench-client.yml",
@@ -377,8 +396,10 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -389,6 +410,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -400,9 +422,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "wird von Tests genannt",
-   "way_back": "-"
+   "recommendation": "disable",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-03; Tests nennen die Datei (tests/test_bench_client.py): erst Test anpassen, dann archivieren",
+   "way_back": "`gh workflow enable`"
   },
   {
    "file": "bench-lora.yml",
@@ -433,7 +455,8 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "docs/benchmark-legacy.md"
+     "docs/benchmark-legacy.md",
+     "research/workflow_inventory.json"
     ],
     "data": [
      "data/catalog_releases.json"
@@ -449,6 +472,7 @@
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
    ],
+   "experiments": [],
    "external": [
     "kaggle"
    ],
@@ -461,7 +485,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "wird von anderen Abläufen aufgerufen; wird von Tests genannt",
+   "reason": "wird von anderen Abläufen aufgerufen",
    "way_back": "-"
   },
   {
@@ -489,7 +513,8 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "docs/benchmark-legacy.md"
+     "docs/benchmark-legacy.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -499,6 +524,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -543,7 +569,8 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/HARDWARE_COVERAGE_DACH.md",
-     "research/PRODUCT_REQUIREMENTS_MATRIX.md"
+     "research/PRODUCT_REQUIREMENTS_MATRIX.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -553,6 +580,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -563,7 +591,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; wird von Tests genannt",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen",
    "way_back": "-"
   },
   {
@@ -585,7 +613,8 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "docs/benchmark-legacy.md"
+     "docs/benchmark-legacy.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -597,6 +626,19 @@
    "secrets": [
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
+   ],
+   "experiments": [
+    "E-017",
+    "E-099",
+    "E-100",
+    "E-102",
+    "E-103",
+    "E-104",
+    "E-105",
+    "E-106",
+    "E-107",
+    "E-108",
+    "E-109"
    ],
    "external": [
     "kaggle"
@@ -631,9 +673,11 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/catalog/techniques.json",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -646,6 +690,7 @@
     ]
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -657,9 +702,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Forschung ohne Aufrufer oder Testbezug (letzter Lauf 2026-12-08T18:37:19Z, Läufe gesamt 6); erst deaktivieren, nach Ablauf der Probezeit archivieren",
-   "way_back": "`gh workflow enable`"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-08; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "cache-contamination.yml",
@@ -679,9 +724,11 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/reports/FAILURE_KB.md",
      "research/upstream/external_issues.json",
-     "research/upstream/failure_kb.json"
+     "research/upstream/failure_kb.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -691,6 +738,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -702,9 +750,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-08; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "cache-repro.yml",
@@ -727,7 +775,9 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
-     "research/upstream/outbox/ggml-org-llama-cpp-32316.md"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/upstream/outbox/ggml-org-llama-cpp-32316.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -737,6 +787,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -748,9 +799,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "wird von Tests genannt",
-   "way_back": "-"
+   "recommendation": "disable",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; Tests nennen die Datei (tests/test_runtime_flags.py): erst Test anpassen, dann archivieren",
+   "way_back": "`gh workflow enable`"
   },
   {
    "file": "catalog.yml",
@@ -775,7 +826,8 @@
      "tests/test_bench_lora_notices.py"
     ],
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -783,6 +835,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -793,7 +846,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; wird von Tests genannt",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen",
    "way_back": "-"
   },
   {
@@ -813,7 +866,9 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/experiments.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/experiments.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -823,6 +878,9 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-080"
+   ],
    "external": [
     "huggingface"
    ],
@@ -834,9 +892,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-080; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "colab-probe.yml",
@@ -861,7 +919,9 @@
      "tools/loop_guard.py"
     ],
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -871,6 +931,7 @@
    "secrets": [
     "COLAB_ADC"
    ],
+   "experiments": [],
    "external": [
     "colab"
    ],
@@ -882,9 +943,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "wird von Tests genannt",
-   "way_back": "-"
+   "recommendation": "disable",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-11-08; Tests nennen die Datei (tests/test_gpu_lock.py): erst Test anpassen, dann archivieren",
+   "way_back": "`gh workflow enable`"
   },
   {
    "file": "collect.yml",
@@ -923,7 +984,8 @@
      "docs/REPO_MAP.md",
      "docs/benchmark-legacy.md",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -933,6 +995,9 @@
    "secrets": [
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
+   ],
+   "experiments": [
+    "E-093"
    ],
    "external": [
     "huggingface",
@@ -947,7 +1012,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; wird von Tests genannt",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -969,7 +1034,8 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "docs/benchmark-legacy.md"
+     "docs/benchmark-legacy.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -981,6 +1047,9 @@
    "secrets": [
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
+   ],
+   "experiments": [
+    "E-014"
    ],
    "external": [
     "kaggle"
@@ -1021,7 +1090,8 @@
      "research/ROUTER_COMPETITION.md",
      "research/experiments.json",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1031,6 +1101,18 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-099",
+    "E-100",
+    "E-102",
+    "E-103",
+    "E-104",
+    "E-105",
+    "E-106",
+    "E-107",
+    "E-108",
+    "E-109"
+   ],
    "external": [
     "huggingface"
    ],
@@ -1043,7 +1125,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "zuletzt vor 2.5 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -1066,7 +1148,8 @@
      "research/PERFORMANCE_MATRIX.md",
      "research/ZERO_COST_POLICY.md",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1076,6 +1159,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -1086,7 +1170,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -1110,7 +1194,9 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1123,6 +1209,7 @@
     ]
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -1134,9 +1221,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "data-check.yml",
@@ -1157,7 +1244,8 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "docs/benchmark-legacy.md"
+     "docs/benchmark-legacy.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1165,6 +1253,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -1196,7 +1285,9 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/EXTERNAL_INTELLIGENCE.md",
-     "research/data/README.md"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/data/README.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1206,6 +1297,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -1215,9 +1307,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "decode-gap.yml",
@@ -1239,7 +1331,9 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/experiments.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/experiments.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1249,6 +1343,9 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-079"
+   ],
    "external": [
     "huggingface"
    ],
@@ -1260,9 +1357,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-079; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "docling-mem.yml",
@@ -1280,7 +1377,9 @@
    "used_by_queue": [],
    "references": {
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1290,6 +1389,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -1299,9 +1399,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "engine-pair.yml",
@@ -1322,7 +1422,8 @@
      "docs/REPO_MAP.md",
      "research/experiments.json",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1332,6 +1433,10 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-127",
+    "E-130"
+   ],
    "external": [
     "huggingface"
    ],
@@ -1344,7 +1449,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "zuletzt vor 0.5 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -1363,7 +1468,8 @@
    "used_by_queue": [],
    "references": {
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1373,6 +1479,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -1383,7 +1490,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "zuletzt vor 0.6 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -1403,10 +1510,12 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/reports/DEPENDENCY_AUDIT.md",
      "research/reports/PIPELINE_METRICS.json",
-     "research/reports/PIPELINE_METRICS.md"
+     "research/reports/PIPELINE_METRICS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1416,6 +1525,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface",
     "kaggle"
@@ -1428,9 +1538,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "gate-sharded.yml",
@@ -1452,7 +1562,8 @@
      "research/EXPERIMENT_LEDGER.md",
      "research/ROUTER_COMPETITION.md",
      "research/experiments.json",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1463,6 +1574,12 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-091",
+    "E-092",
+    "E-105",
+    "E-115"
+   ],
    "external": [
     "huggingface"
    ],
@@ -1475,7 +1592,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "zuletzt vor 1.9 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -1495,7 +1612,9 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/experiments.json"
+     "research/RUNNER_FINDINGS.md",
+     "research/experiments.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1505,17 +1624,20 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-118"
+   ],
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 9,
-    "last_run": "2026-12-15T09:45:11Z",
-    "last_conclusion": null,
-    "active_now": 1
+    "total_runs": 10,
+    "last_run": "2026-12-15T09:57:12Z",
+    "last_conclusion": "success",
+    "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft gerade",
+   "reason": "zuletzt vor 0.0 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -1538,10 +1660,12 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/reports/FAILURE_KB.md",
      "research/upstream/external_issues.json",
-     "research/upstream/failure_kb.json"
+     "research/upstream/failure_kb.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1553,6 +1677,7 @@
     ]
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -1562,9 +1687,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "wird von Tests genannt",
-   "way_back": "-"
+   "recommendation": "disable",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; Tests nennen die Datei (tests/test_failure_kb.py): erst Test anpassen, dann archivieren",
+   "way_back": "`gh workflow enable`"
   },
   {
    "file": "granite-preflight.yml",
@@ -1586,9 +1711,11 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/experiments.json",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1598,6 +1725,9 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-082"
+   ],
    "external": [
     "huggingface",
     "kaggle"
@@ -1610,9 +1740,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-082; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "heartbeat.yml",
@@ -1639,7 +1769,8 @@
      "tools/loop_health.py"
     ],
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1649,17 +1780,18 @@
    "secrets": [
     "HEALTHCHECK_URL"
    ],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 334,
-    "last_run": "2026-12-15T07:52:14Z",
+    "total_runs": 335,
+    "last_run": "2026-12-15T10:02:10Z",
     "last_conclusion": null,
     "active_now": 1
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; läuft gerade",
+   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; läuft gerade; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -1678,7 +1810,8 @@
    "used_by_queue": [],
    "references": {
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1688,6 +1821,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -1722,7 +1856,8 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1732,6 +1867,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -1744,7 +1880,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -1764,8 +1900,10 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1776,6 +1914,7 @@
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
    ],
+   "experiments": [],
    "external": [
     "kaggle"
    ],
@@ -1787,9 +1926,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Forschung ohne Aufrufer oder Testbezug (letzter Lauf 2026-12-07T09:01:36Z, Läufe gesamt 1); erst deaktivieren, nach Ablauf der Probezeit archivieren",
-   "way_back": "`gh workflow enable`"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "kaggle-kernel-log.yml",
@@ -1809,8 +1948,10 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/EXPERIMENT_LEDGER.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/experiments.json",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1821,6 +1962,7 @@
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
    ],
+   "experiments": [],
    "external": [
     "kaggle"
    ],
@@ -1832,9 +1974,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-12; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "kaggle-status.yml",
@@ -1853,9 +1995,11 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/experiments.json",
      "research/free_compute_registry.json",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1865,6 +2009,9 @@
    "secrets": [
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
+   ],
+   "experiments": [
+    "E-086"
    ],
    "external": [
     "kaggle"
@@ -1877,9 +2024,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Forschung ohne Aufrufer oder Testbezug (letzter Lauf 2026-12-11T16:01:04Z, Läufe gesamt 14); erst deaktivieren, nach Ablauf der Probezeit archivieren",
-   "way_back": "`gh workflow enable`"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-086; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "kernel-bench.yml",
@@ -1898,7 +2045,9 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/experiments.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/experiments.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1908,6 +2057,9 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-017"
+   ],
    "external": [],
    "github": {
     "state": "active",
@@ -1917,9 +2069,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-017; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "litert-bytes.yml",
@@ -1937,7 +2089,9 @@
    "used_by_queue": [],
    "references": {
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1947,6 +2101,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -1958,9 +2113,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "litert-export.yml",
@@ -1982,7 +2137,8 @@
      "research/PUBLIC_WEIGHTS_INVENTORY.md",
      "research/experiments.json",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -1992,6 +2148,10 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-128",
+    "E-131"
+   ],
    "external": [
     "huggingface"
    ],
@@ -2004,7 +2164,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "zuletzt vor 0.2 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -2025,8 +2185,10 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/RUNTIME_SELECTION.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/experiments.json",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2036,6 +2198,10 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-043",
+    "E-044"
+   ],
    "external": [
     "huggingface"
    ],
@@ -2047,9 +2213,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-043, E-044; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "litert-maxtokens.yml",
@@ -2068,7 +2234,9 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/experiments.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/experiments.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2078,6 +2246,9 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-007"
+   ],
    "external": [
     "huggingface"
    ],
@@ -2089,9 +2260,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-007; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "litert-native.yml",
@@ -2110,7 +2281,9 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/PERFORMANCE_MATRIX.md"
+     "research/PERFORMANCE_MATRIX.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2120,6 +2293,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -2131,9 +2305,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "litert-offline.yml",
@@ -2152,8 +2326,10 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/experiments.json",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2163,6 +2339,9 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-056"
+   ],
    "external": [
     "huggingface"
    ],
@@ -2174,9 +2353,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-056; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "litert-onengine.yml",
@@ -2198,7 +2377,8 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/experiments.json"
+     "research/experiments.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2208,6 +2388,47 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-001",
+    "E-003",
+    "E-004",
+    "E-008",
+    "E-009",
+    "E-010",
+    "E-011",
+    "E-012",
+    "E-021",
+    "E-022",
+    "E-027",
+    "E-036",
+    "E-037",
+    "E-039",
+    "E-040",
+    "E-041",
+    "E-042",
+    "E-045",
+    "E-046",
+    "E-047",
+    "E-048",
+    "E-053",
+    "E-054",
+    "E-055",
+    "E-057",
+    "E-058",
+    "E-059",
+    "E-060",
+    "E-061",
+    "E-062",
+    "E-063",
+    "E-064",
+    "E-065",
+    "E-066",
+    "E-067",
+    "E-069",
+    "E-076",
+    "E-087",
+    "E-127"
+   ],
    "external": [
     "huggingface"
    ],
@@ -2220,7 +2441,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "wird von Tests genannt",
+   "reason": "zuletzt vor 0.7 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -2241,9 +2462,11 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/RUNTIME_SELECTION.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/experiments.json",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/PIPELINE_METRICS.json"
+     "research/reports/PIPELINE_METRICS.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2253,6 +2476,10 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-013",
+    "E-038"
+   ],
    "external": [
     "huggingface"
    ],
@@ -2264,9 +2491,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-013, E-038; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "litert-prefix.yml",
@@ -2285,7 +2512,9 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/experiments.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/experiments.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2295,6 +2524,11 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-002",
+    "E-006",
+    "E-020"
+   ],
    "external": [
     "huggingface"
    ],
@@ -2306,9 +2540,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-002, E-006, E-020; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "litert-profile.yml",
@@ -2327,7 +2561,9 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/RUNTIME_SELECTION.md"
+     "research/RUNTIME_SELECTION.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2337,6 +2573,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -2348,9 +2585,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "litert-profile2.yml",
@@ -2368,7 +2605,9 @@
    "used_by_queue": [],
    "references": {
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2378,6 +2617,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -2389,9 +2629,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "litert-writer.yml",
@@ -2410,7 +2650,8 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/VERIFIED_IMPLEMENTATIONS.md"
+     "research/VERIFIED_IMPLEMENTATIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2420,6 +2661,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -2432,7 +2674,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -2453,7 +2695,8 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/EXTERNAL_INTELLIGENCE.md",
-     "research/experiments.json"
+     "research/experiments.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2463,6 +2706,9 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-016"
+   ],
    "external": [],
    "github": {
     "state": "active",
@@ -2473,7 +2719,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -2493,7 +2739,8 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/experiments.json"
+     "research/experiments.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2503,6 +2750,9 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-015"
+   ],
    "external": [
     "huggingface"
    ],
@@ -2515,7 +2765,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -2535,7 +2785,9 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2547,6 +2799,7 @@
     ]
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -2556,9 +2809,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "loadmode-bench.yml",
@@ -2579,7 +2832,8 @@
      "docs/REPO_MAP.md",
      "research/EXPERIMENT_LEDGER.md",
      "research/RUNTIME_SELECTION.md",
-     "research/experiments.json"
+     "research/experiments.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2589,6 +2843,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -2599,7 +2854,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "zuletzt vor 1.1 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -2634,7 +2889,8 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2646,6 +2902,7 @@
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
    ],
+   "experiments": [],
    "external": [
     "colab",
     "kaggle"
@@ -2655,11 +2912,11 @@
     "total_runs": 329,
     "last_run": "2026-12-15T07:52:16Z",
     "last_conclusion": "success",
-    "active_now": 1
+    "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; läuft gerade; wird von Tests genannt",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -2680,8 +2937,10 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/TIER_ARCHITECTURE.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/experiments.json",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2691,6 +2950,9 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-085"
+   ],
    "external": [
     "huggingface"
    ],
@@ -2702,9 +2964,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-085; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "main-red-alert.yml",
@@ -2727,7 +2989,8 @@
      "tools/ci_gate.py"
     ],
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2735,17 +2998,18 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 514,
-    "last_run": "2026-12-15T09:48:55Z",
+    "total_runs": 516,
+    "last_run": "2026-12-15T10:00:39Z",
     "last_conclusion": "success",
-    "active_now": 2
+    "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); läuft gerade",
+   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -2765,7 +3029,9 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2778,6 +3044,7 @@
     ]
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -2789,9 +3056,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "mirror.yml",
@@ -2816,7 +3083,8 @@
     "docs": [
      "docs/REPO_MAP.md",
      "docs/benchmark-legacy.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2827,6 +3095,7 @@
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
    ],
+   "experiments": [],
    "external": [
     "huggingface",
     "kaggle"
@@ -2873,7 +3142,8 @@
      "research/DECISIONS.md",
      "research/office_queue.json",
      "research/office_queue_state.json",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2885,6 +3155,7 @@
     ]
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -2895,7 +3166,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "wird von anderen Abläufen aufgerufen; steht in einer Warteschlange; wird von Tests genannt",
+   "reason": "wird von anderen Abläufen aufgerufen; steht in einer Warteschlange",
    "way_back": "-"
   },
   {
@@ -2927,7 +3198,8 @@
      "research/manifests/minicpm5-2b-edge-4gb.json",
      "research/manifests/nemotron-3.5-bolt-e2b-professional-8gb.json",
      "research/manifests/qwen3.5-4b-edge-4gb.json",
-     "research/manifests/qwen3.5-4b-professional-8gb.json"
+     "research/manifests/qwen3.5-4b-professional-8gb.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2937,6 +3209,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -2969,7 +3242,9 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2986,6 +3261,7 @@
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
    ],
+   "experiments": [],
    "external": [
     "colab",
     "kaggle"
@@ -2998,9 +3274,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Forschung ohne Aufrufer oder Testbezug (letzter Lauf 2026-12-07T09:17:52Z, Läufe gesamt 5); erst deaktivieren, nach Ablauf der Probezeit archivieren",
-   "way_back": "`gh workflow enable`"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "mtp-native.yml",
@@ -3020,7 +3296,9 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3030,6 +3308,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -3041,9 +3320,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Forschung ohne Aufrufer oder Testbezug (letzter Lauf 2026-12-07T12:56:24Z, Läufe gesamt 1); erst deaktivieren, nach Ablauf der Probezeit archivieren",
-   "way_back": "`gh workflow enable`"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "ocr-bench.yml",
@@ -3061,7 +3340,9 @@
    "used_by_queue": [],
    "references": {
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3071,6 +3352,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -3080,9 +3362,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "office-evaluate.yml",
@@ -3106,7 +3388,8 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md"
+     "research/DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3116,6 +3399,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -3149,7 +3433,8 @@
    "used_by_queue": [],
    "references": {
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3157,6 +3442,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -3167,7 +3453,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen",
+   "reason": "laut Repository-Karte aktuell; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -3187,9 +3473,11 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/experiments.json",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3199,6 +3487,9 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-014"
+   ],
    "external": [
     "huggingface"
    ],
@@ -3210,9 +3501,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-014; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "perf-baseline.yml",
@@ -3233,7 +3524,8 @@
      "docs/REPO_MAP.md",
      "research/PERFORMANCE_WORKSTREAM.md",
      "research/RUNTIME_SELECTION.md",
-     "research/experiments.json"
+     "research/experiments.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3243,6 +3535,10 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-072",
+    "E-129"
+   ],
    "external": [
     "huggingface"
    ],
@@ -3255,7 +3551,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "zuletzt vor 0.6 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -3276,7 +3572,9 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3288,6 +3586,7 @@
     ]
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -3297,9 +3596,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-08; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "perf-tasks.yml",
@@ -3319,7 +3618,9 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3331,6 +3632,7 @@
     ]
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -3340,9 +3642,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "phase1-baseline.yml",
@@ -3363,7 +3665,8 @@
      "docs/REPO_MAP.md",
      "research/FINAL_EVIDENCE.md",
      "research/VERIFIED_IMPLEMENTATIONS.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3373,6 +3676,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -3383,7 +3687,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -3402,7 +3706,9 @@
    "used_by_queue": [],
    "references": {
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3412,6 +3718,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -3423,9 +3730,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "product-check.yml",
@@ -3454,7 +3761,8 @@
      "research/VIRTUAL_OFFICE.md",
      "research/experiments.json",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3464,6 +3772,18 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-112",
+    "E-113",
+    "E-114",
+    "E-117",
+    "E-118",
+    "E-120",
+    "E-121",
+    "E-122",
+    "E-123",
+    "E-124"
+   ],
    "external": [],
    "github": {
     "state": "active",
@@ -3474,7 +3794,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell",
+   "reason": "laut Repository-Karte aktuell; zuletzt vor 0.6 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -3498,7 +3818,8 @@
      "research/EXPERIMENT_LEDGER.md",
      "research/experiments.json",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3508,6 +3829,9 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-111"
+   ],
    "external": [],
    "github": {
     "state": "active",
@@ -3518,7 +3842,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "zuletzt vor 2.1 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -3542,7 +3866,8 @@
      "research/RESEARCH_PLAN.md",
      "research/experiments.json",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3552,6 +3877,9 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-116"
+   ],
    "external": [],
    "github": {
     "state": "active",
@@ -3562,7 +3890,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "zuletzt vor 1.1 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -3590,7 +3918,8 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md"
+     "research/DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3598,17 +3927,18 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 526,
-    "last_run": "2026-12-15T09:45:11Z",
+    "total_runs": 527,
+    "last_run": "2026-12-15T09:57:11Z",
     "last_conclusion": "success",
     "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; wird von Tests genannt",
+   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -3696,7 +4026,8 @@
      "research/office_queue_state.json",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/reports/FAILURE_KB.md",
-     "research/upstream/failure_kb.json"
+     "research/upstream/failure_kb.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3708,6 +4039,7 @@
     ]
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -3718,7 +4050,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; wird von anderen Abläufen aufgerufen; steht in einer Warteschlange; wird von Tests genannt",
+   "reason": "laut Repository-Karte aktuell; wird von anderen Abläufen aufgerufen; steht in einer Warteschlange",
    "way_back": "-"
   },
   {
@@ -3746,7 +4078,8 @@
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
      "research/PUBLIC_WEIGHTS_INVENTORY.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3757,6 +4090,10 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-084",
+    "E-119"
+   ],
    "external": [
     "huggingface",
     "kaggle"
@@ -3790,7 +4127,9 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/experiments.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/experiments.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3800,6 +4139,9 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-089"
+   ],
    "external": [],
    "github": {
     "state": "active",
@@ -3809,9 +4151,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-089; letzter Lauf 2026-12-12; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "ref-bitnet.yml",
@@ -3830,7 +4172,9 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/VERIFIED_IMPLEMENTATIONS.md"
+     "research/VERIFIED_IMPLEMENTATIONS.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3840,6 +4184,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -3851,9 +4196,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-09; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "ref-e2b-avx2.yml",
@@ -3872,7 +4217,8 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3882,6 +4228,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -3894,7 +4241,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -3913,7 +4260,9 @@
    "used_by_queue": [],
    "references": {
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3923,6 +4272,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
@@ -3934,9 +4284,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-09; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "research-bench.yml",
@@ -3954,7 +4304,9 @@
    "used_by_queue": [],
    "references": {
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -3964,6 +4316,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "kaggle"
    ],
@@ -3975,9 +4328,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Forschung ohne Aufrufer oder Testbezug (letzter Lauf 2026-12-03T23:00:25Z, Läufe gesamt 9); erst deaktivieren, nach Ablauf der Probezeit archivieren",
-   "way_back": "`gh workflow enable`"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-03; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "research-controller.yml",
@@ -4014,7 +4367,8 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/README.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4025,6 +4379,7 @@
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
    ],
+   "experiments": [],
    "external": [
     "kaggle"
    ],
@@ -4037,7 +4392,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; wird von Tests genannt",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -4056,7 +4411,9 @@
    "used_by_queue": [],
    "references": {
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4064,6 +4421,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -4073,9 +4431,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Forschung ohne Aufrufer oder Testbezug (letzter Lauf 2026-12-04T09:11:20Z, Läufe gesamt 2); erst deaktivieren, nach Ablauf der Probezeit archivieren",
-   "way_back": "`gh workflow enable`"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-04; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "research-devset.yml",
@@ -4093,7 +4451,9 @@
    "used_by_queue": [],
    "references": {
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4101,6 +4461,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -4110,9 +4471,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Forschung ohne Aufrufer oder Testbezug (letzter Lauf 2026-12-03T22:49:57Z, Läufe gesamt 2); erst deaktivieren, nach Ablauf der Probezeit archivieren",
-   "way_back": "`gh workflow enable`"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-03; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "research-gpu.yml",
@@ -4143,7 +4504,9 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/ROADMAP.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4154,6 +4517,7 @@
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
    ],
+   "experiments": [],
    "external": [
     "kaggle"
    ],
@@ -4165,9 +4529,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "wird von Tests genannt",
-   "way_back": "-"
+   "recommendation": "disable",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; Tests nennen die Datei (tests/test_gpu_lock.py, tests/test_kaggle_busy.py): erst Test anpassen, dann archivieren",
+   "way_back": "`gh workflow enable`"
   },
   {
    "file": "research-model.yml",
@@ -4193,8 +4557,10 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/ROADMAP.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4207,6 +4573,7 @@
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
    ],
+   "experiments": [],
    "external": [
     "huggingface",
     "kaggle"
@@ -4219,9 +4586,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "wird von Tests genannt",
-   "way_back": "-"
+   "recommendation": "disable",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; Tests nennen die Datei (tests/test_research_controller.py): erst Test anpassen, dann archivieren",
+   "way_back": "`gh workflow enable`"
   },
   {
    "file": "research-speed.yml",
@@ -4239,7 +4606,9 @@
    "used_by_queue": [],
    "references": {
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4247,6 +4616,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {
     "state": "active",
@@ -4256,9 +4626,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Forschung ohne Aufrufer oder Testbezug (letzter Lauf 2026-12-03T23:39:08Z, Läufe gesamt 1); erst deaktivieren, nach Ablauf der Probezeit archivieren",
-   "way_back": "`gh workflow enable`"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-03; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "research-tpu.yml",
@@ -4284,7 +4654,9 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/ROADMAP.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4295,6 +4667,7 @@
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
    ],
+   "experiments": [],
    "external": [
     "kaggle"
    ],
@@ -4306,9 +4679,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "wird von Tests genannt",
-   "way_back": "-"
+   "recommendation": "disable",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-05; Tests nennen die Datei (tests/test_research_tpu.py): erst Test anpassen, dann archivieren",
+   "way_back": "`gh workflow enable`"
   },
   {
    "file": "research-worker.yml",
@@ -4337,8 +4710,10 @@
      "docs/REPO_MAP.md",
      "research/README.md",
      "research/ROADMAP.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4348,6 +4723,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface",
     "kaggle"
@@ -4360,9 +4736,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "wird von Tests genannt",
-   "way_back": "-"
+   "recommendation": "disable",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-09; Tests nennen die Datei (tests/test_micromoe.py, tests/test_micromoe_export.py): erst Test anpassen, dann archivieren",
+   "way_back": "`gh workflow enable`"
   },
   {
    "file": "route-determinism.yml",
@@ -4381,8 +4757,10 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/experiments.json",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4392,6 +4770,10 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-049",
+    "E-052"
+   ],
    "external": [
     "huggingface"
    ],
@@ -4403,9 +4785,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-049, E-052; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "route-latency-split.yml",
@@ -4424,7 +4806,9 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/experiments.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/experiments.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4434,6 +4818,9 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-071"
+   ],
    "external": [
     "huggingface"
    ],
@@ -4445,9 +4832,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-071; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "router-cascade.yml",
@@ -4474,7 +4861,8 @@
      "research/VERIFIED_IMPLEMENTATIONS.md",
      "research/experiments.json",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/training_plan.json"
+     "research/training_plan.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4486,6 +4874,13 @@
     ]
    },
    "secrets": [],
+   "experiments": [
+    "E-094",
+    "E-096",
+    "E-097",
+    "E-098",
+    "E-101"
+   ],
    "external": [
     "huggingface"
    ],
@@ -4498,7 +4893,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "wird von anderen Abläufen aufgerufen",
+   "reason": "wird von anderen Abläufen aufgerufen; zuletzt vor 2.8 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -4527,7 +4922,8 @@
      "docs/REPO_MAP.md",
      "research/TIER_ARCHITECTURE.md",
      "research/experiments.json",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4537,6 +4933,9 @@
    "secrets": [
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
+   ],
+   "experiments": [
+    "E-093"
    ],
    "external": [
     "kaggle"
@@ -4550,7 +4949,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf)",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -4570,7 +4969,9 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/experiments.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/experiments.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4580,6 +4981,9 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-068"
+   ],
    "external": [],
    "github": {
     "state": "active",
@@ -4589,9 +4993,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-068; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "router-train.yml",
@@ -4620,10 +5024,12 @@
      "docs/REPO_MAP.md",
      "research/EXPERIMENT_LEDGER.md",
      "research/PUBLIC_WEIGHTS_INVENTORY.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/experiments.json",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/reports/DEPENDENCY_AUDIT.md",
-     "research/training_plan.json"
+     "research/training_plan.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4636,15 +5042,23 @@
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
    ],
+   "experiments": [
+    "E-093",
+    "E-094",
+    "E-095",
+    "E-096",
+    "E-097",
+    "E-098"
+   ],
    "external": [
     "huggingface",
     "kaggle"
    ],
    "github": {},
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "wird von Tests genannt",
-   "way_back": "-"
+   "recommendation": "disable",
+   "reason": "Ergebnis in E-093, E-094, E-095; letzter Lauf nie; Tests nennen die Datei (tests/test_training_collect.py, tests/test_training_scheduler.py): erst Test anpassen, dann archivieren",
+   "way_back": "`gh workflow enable`"
   },
   {
    "file": "routing-ab.yml",
@@ -4667,7 +5081,9 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/EXPERIMENT_LEDGER.md",
-     "research/experiments.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/experiments.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4677,14 +5093,21 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-070",
+    "E-077",
+    "E-078",
+    "E-083",
+    "E-088"
+   ],
    "external": [
     "huggingface"
    ],
    "github": {},
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-070, E-077, E-078; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "runtime-compare.yml",
@@ -4707,7 +5130,9 @@
     "docs": [
      "docs/REPO_MAP.md",
      "docs/runtime-alternatives.md",
-     "research/DECISIONS.md"
+     "research/DECISIONS.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4717,14 +5142,15 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
    "github": {},
    "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Forschung ohne Aufrufer oder Testbezug (letzter Lauf nie, Läufe gesamt None); erst deaktivieren, nach Ablauf der Probezeit archivieren",
-   "way_back": "`gh workflow enable`"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "runtime-fault-injection.yml",
@@ -4747,7 +5173,8 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
-     "research/RUNTIME_SELECTION.md"
+     "research/RUNTIME_SELECTION.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4757,11 +5184,12 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {},
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; wird von Tests genannt",
+   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
    "way_back": "-"
   },
   {
@@ -4786,7 +5214,8 @@
      "docs/REPO_MAP.md",
      "research/EXPERIMENT_LEDGER.md",
      "research/experiments.json",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4796,13 +5225,16 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-110"
+   ],
    "external": [
     "huggingface"
    ],
    "github": {},
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; wird von Tests genannt",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
    "way_back": "-"
   },
   {
@@ -4825,7 +5257,8 @@
      "research/FINAL_EVIDENCE.md",
      "research/PERFORMANCE_WORKSTREAM.md",
      "research/RUNTIME_SELECTION.md",
-     "research/VERIFIED_IMPLEMENTATIONS.md"
+     "research/VERIFIED_IMPLEMENTATIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4835,13 +5268,14 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
    "github": {},
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -4868,7 +5302,9 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4881,14 +5317,15 @@
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
    ],
+   "experiments": [],
    "external": [
     "kaggle"
    ],
    "github": {},
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "wird von Tests genannt",
-   "way_back": "-"
+   "recommendation": "disable",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf nie; Tests nennen die Datei (tests/test_sealed_ext.py, tests/test_sealed_gate.py): erst Test anpassen, dann archivieren",
+   "way_back": "`gh workflow enable`"
   },
   {
    "file": "sealed-eval.yml",
@@ -4912,7 +5349,9 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4923,14 +5362,15 @@
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
    ],
+   "experiments": [],
    "external": [
     "kaggle"
    ],
    "github": {},
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "wird von Tests genannt",
-   "way_back": "-"
+   "recommendation": "disable",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf nie; Tests nennen die Datei (tests/test_gpu_lock.py, tests/test_sealed_ext.py): erst Test anpassen, dann archivieren",
+   "way_back": "`gh workflow enable`"
   },
   {
    "file": "size-compare.yml",
@@ -4949,7 +5389,9 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4959,14 +5401,15 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
    "github": {},
    "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Forschung ohne Aufrufer oder Testbezug (letzter Lauf nie, Läufe gesamt None); erst deaktivieren, nach Ablauf der Probezeit archivieren",
-   "way_back": "`gh workflow enable`"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "spec-ab.yml",
@@ -4986,7 +5429,8 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/EXPERIMENT_LEDGER.md",
-     "research/experiments.json"
+     "research/experiments.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -4996,13 +5440,19 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-026",
+    "E-028",
+    "E-125",
+    "E-126"
+   ],
    "external": [
     "huggingface"
    ],
    "github": {},
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -5023,7 +5473,9 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -5033,14 +5485,15 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
    "github": {},
    "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Forschung ohne Aufrufer oder Testbezug (letzter Lauf nie, Läufe gesamt None); erst deaktivieren, nach Ablauf der Probezeit archivieren",
-   "way_back": "`gh workflow enable`"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "spec-qualify.yml",
@@ -5059,7 +5512,8 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/experiments.json"
+     "research/experiments.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -5069,6 +5523,9 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-075"
+   ],
    "external": [
     "huggingface"
    ],
@@ -5094,7 +5551,9 @@
    "used_by_queue": [],
    "references": {
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -5104,6 +5563,7 @@
    "secrets": [
     "ANTHROPIC_API_KEY"
    ],
+   "experiments": [],
    "external": [
     "claude",
     "kaggle"
@@ -5111,7 +5571,7 @@
    "github": {},
    "required_status_check": false,
    "recommendation": "archive",
-   "reason": "Altbestand ohne Aufrufer, Auslöser oder Testbezug; letzter Lauf nie",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
    "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
@@ -5141,7 +5601,8 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/ROADMAP.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -5152,13 +5613,14 @@
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
    ],
+   "experiments": [],
    "external": [
     "kaggle"
    ],
    "github": {},
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "wird von anderen Abläufen aufgerufen; wird von Tests genannt",
+   "reason": "wird von anderen Abläufen aufgerufen",
    "way_back": "-"
   },
   {
@@ -5183,7 +5645,8 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -5194,11 +5657,12 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {},
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; wird von Tests genannt",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
    "way_back": "-"
   },
   {
@@ -5228,7 +5692,8 @@
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md"
+     "research/reports/DEPENDENCY_AUDIT.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -5238,11 +5703,12 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {},
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; wird von Tests genannt",
+   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen",
    "way_back": "-"
   },
   {
@@ -5262,7 +5728,8 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -5272,13 +5739,14 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
    "github": {},
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
+   "reason": "nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -5299,7 +5767,9 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/PUBLIC_WEIGHTS_INVENTORY.md",
-     "research/experiments.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/experiments.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -5310,12 +5780,16 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-073",
+    "E-074"
+   ],
    "external": [],
    "github": {},
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-073, E-074; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "train-colab.yml",
@@ -5346,7 +5820,8 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/cloud/colab-terms.md"
+     "research/cloud/colab-terms.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -5356,6 +5831,7 @@
    "secrets": [
     "COLAB_ADC"
    ],
+   "experiments": [],
    "external": [
     "colab",
     "kaggle"
@@ -5363,7 +5839,7 @@
    "github": {},
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; wird von Tests genannt",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen",
    "way_back": "-"
   },
   {
@@ -5399,7 +5875,8 @@
     "docs": [
      "docs/REPO_MAP.md",
      "docs/benchmark-legacy.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -5410,6 +5887,14 @@
     "KAGGLE_API_TOKEN",
     "KAGGLE_USERNAME"
    ],
+   "experiments": [
+    "E-093",
+    "E-094",
+    "E-095",
+    "E-096",
+    "E-097",
+    "E-098"
+   ],
    "external": [
     "colab",
     "kaggle"
@@ -5417,7 +5902,7 @@
    "github": {},
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; wird von Tests genannt",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen",
    "way_back": "-"
   },
   {
@@ -5449,7 +5934,8 @@
      "docs/REPO_MAP.md",
      "research/TIER_ARCHITECTURE.md",
      "research/experiments.json",
-     "research/training_plan.json"
+     "research/training_plan.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -5457,6 +5943,9 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-093"
+   ],
    "external": [
     "kaggle"
    ],
@@ -5489,7 +5978,8 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md"
+     "research/DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -5497,6 +5987,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [],
    "github": {},
    "required_status_check": false,
@@ -5527,8 +6018,10 @@
      "docs/REPO_MAP.md",
      "research/EXPERIMENT_LEDGER.md",
      "research/VIRTUAL_OFFICE.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/experiments.json",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -5538,12 +6031,15 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-117"
+   ],
    "external": [],
    "github": {},
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-117; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "vision-bench.yml",
@@ -5566,7 +6062,9 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/WORKFLOW_DECISIONS.md",
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -5576,14 +6074,15 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "huggingface"
    ],
    "github": {},
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "vyvy-quantize.yml",
@@ -5619,7 +6118,8 @@
      "research/manifests/nemotron-3.5-bolt-e2b-professional-8gb.json",
      "research/manifests/qwen3.5-4b-edge-4gb.json",
      "research/manifests/qwen3.5-4b-professional-8gb.json",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -5630,6 +6130,10 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-084",
+    "E-119"
+   ],
    "external": [
     "huggingface"
    ],
@@ -5656,8 +6160,10 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/experiments.json",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -5667,14 +6173,17 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-088"
+   ],
    "external": [
     "huggingface"
    ],
    "github": {},
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-088; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "watch.yml",
@@ -5698,7 +6207,8 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/reports/ISSUE_AUDIT.json"
+     "research/reports/ISSUE_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -5706,6 +6216,7 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [],
    "external": [
     "colab",
     "kaggle"
@@ -5733,8 +6244,10 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
      "research/experiments.json",
-     "research/reports/DEPENDENCY_AUDIT.json"
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -5744,14 +6257,17 @@
     "consumed": []
    },
    "secrets": [],
+   "experiments": [
+    "E-081"
+   ],
    "external": [
     "huggingface"
    ],
    "github": {},
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-081; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   }
  ]
 }

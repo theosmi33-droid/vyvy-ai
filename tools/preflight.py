@@ -209,6 +209,9 @@ def check_frozen_source() -> tuple[bool, str]:
                 before = [str(st.get("uses", "")) for st in steps[:i]]
                 if not any(u.startswith("actions/checkout@") for u in before) or not any(u.startswith("actions/setup-python@") for u in before):
                     bad.append(f"{wf.name}/{jn}: Nachbau vor Checkout oder Python-Einrichtung")
+                runs_on = str(job.get("runs-on", ""))
+                if runs_on.startswith("ubuntu") and "arm" not in runs_on and runs_on != "ubuntu-26.04":
+                    bad.append(f"{wf.name}/{jn}: Nachbau unter Linux nur auf ubuntu-26.04 belegt (gcc 15.2.0), nicht auf {runs_on}")
     return (not bad), ("; ".join(bad) if bad else "kein Arbeitsablauf lädt Gewichte aus einem öffentlichen Artefakt; jeder Nachbau steht nach Checkout und Python")
 
 

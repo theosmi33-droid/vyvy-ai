@@ -49,7 +49,7 @@ permissions:
 
 jobs:
   export:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04  # the image of the proven rebuild of the frozen files (core/rebuild_environment.json)
     timeout-minutes: 350
     env:
       MODEL: ${{ inputs.model }}

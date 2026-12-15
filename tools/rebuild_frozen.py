@@ -20,6 +20,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -61,6 +62,20 @@ def environment_drift(python: str | None = None, runner=subprocess.run) -> list[
         return [f"Paketstände nicht lesbar: {r.stderr.strip()[-200:]}"]
     got = json.loads(r.stdout)
     return [f"{n}: {got.get(n)} statt {v}" for n, v in environment()["packages"].items() if str(got.get(n, "")).split("+")[0] != v]
+
+
+def toolchain_drift(runner=subprocess.run, system: str | None = None) -> list[str]:
+    """Under Linux the quantiser must be built by the compiler of the proven image: the same inputs give other bytes with another compiler (runs 49500058828 and 49511031308 on ubuntu-24.04 against 49513188879 on
+    ubuntu-26.04). Other systems are not checked here; the checksum of the profile decides."""
+    if (system or sys.platform) != "linux" and not (system or sys.platform).startswith("linux"):
+        return []
+    want = environment()["toolchain"]["linux"]["gcc"]
+    try:
+        r = runner(["gcc", "-dumpfullversion"], capture_output=True, text=True)
+        got = r.stdout.strip() if r.returncode == 0 else f"nicht lesbar ({r.returncode})"
+    except OSError as e:
+        got = f"nicht lesbar ({e})"
+    return [] if got == want else [f"gcc: {got} statt {want} (Läuferabbild {environment()['toolchain']['linux']['runner_image']})"]
 
 
 def former_runs(doc: dict) -> dict[str, str]:
@@ -115,8 +130,17 @@ def commands(pl: dict, work: Path, llama_src: Path, quantize_bin: str, python: s
     return [("fetch", fetch), ("convert", convert), ("quantize", quantize)]
 
 
+def progress(line: str) -> None:
+    """One line per stage into the progress file of the resource monitor (VYVY_PROGRESS), if there is one."""
+    f = os.environ.get("VYVY_PROGRESS")
+    if f:
+        with open(f, "a", encoding="utf-8") as fh:
+            fh.write(f"{time.strftime('%H:%M:%S', time.gmtime())} {line}\n")
+
+
 def run(name: str, argv: list[str]) -> None:
     print(f"[rebuild] {name}", flush=True)
+    progress(f"rebuild:{name}")
     r = subprocess.run(argv)
     if r.returncode != 0:
         raise SystemExit(f"Schritt {name} endete mit {r.returncode}")
@@ -128,7 +152,7 @@ def build(doc: dict, key: str, llama_src: Path, quantize_bin: str, work: Path, d
     if target.is_file() and target.stat().st_size == pl["bytes"] and sha256(target) == pl["sha256"]:
         print(f"[rebuild] {target} ist schon da und stimmt mit dem Profil überein", flush=True)
         return 0
-    drift = environment_drift(python)
+    drift = environment_drift(python) + toolchain_drift()
     if drift:
         print(json.dumps({"verdict": "ENVIRONMENT_DRIFT", "profile": pl["profile"], "drift": drift}), flush=True)
         return 4

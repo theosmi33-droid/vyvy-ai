@@ -1,0 +1,31 @@
+name: Runner preflight and light resource monitor for long steps
+description: >
+  mode start: prints the runner (image, CPU, memory, disk) and starts a background monitor that writes memory, swap, disk, load, CPU use, the biggest processes, run time and the progress marker into
+  .diag/resources.csv every 15 seconds. mode stop: ends the monitor and prints the summary (minimum free memory and disk, maximum load). The caller uploads .diag with `if: always()` (numbers and process names only,
+  never weights or credentials). A runner that dies abruptly takes its readings with it: this is a limit of the method. Needs the repository checked out and Python set up.
+
+inputs:
+  mode:
+    description: "start or stop"
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Start the monitor
+      if: inputs.mode == 'start'
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p .diag
+        { echo "Läuferabbild: ${ImageOS:-?} ${ImageVersion:-?}"; python tools/runner_monitor.py snapshot --out .diag; } | tee -a "$GITHUB_STEP_SUMMARY"
+        nohup python tools/runner_monitor.py run --out .diag --interval 15 > .diag/monitor.log 2>&1 &
+        echo "progress file: $PWD/.diag/progress.txt"
+        echo "VYVY_PROGRESS=$PWD/.diag/progress.txt" >> "$GITHUB_ENV"
+    - name: Stop the monitor and print the summary
+      if: inputs.mode == 'stop'
+      shell: bash
+      run: |
+        touch .diag/stop
+        sleep 2
+        python tools/runner_monitor.py summary --out .diag | tee -a "$GITHUB_STEP_SUMMARY"

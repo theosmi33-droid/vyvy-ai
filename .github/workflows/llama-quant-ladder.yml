@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   ladder:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04  # the image of the proven rebuild of the frozen files (core/rebuild_environment.json); earlier measurements of this workflow ran on ubuntu-24.04
     timeout-minutes: 240
     env:
       COMMIT: 8387d233a5c1024f236c53ce6d9dea8087deb535

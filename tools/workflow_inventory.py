@@ -97,6 +97,20 @@ def callers(files: list[str], texts: dict[str, str], names: dict[str, str]) -> d
     return out
 
 
+def experiments_of(f: str) -> list[str]:
+    global _EXP
+    if _EXP is None:
+        try:
+            d = json.loads((ROOT / "research" / "experiments.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            d = []
+        _EXP = d if isinstance(d, list) else d.get("experiments", [])
+    return sorted(x["id"] for x in _EXP if f in str(x.get("workflow", "")))
+
+
+_EXP = None
+
+
 def queue_users() -> dict[str, list[str]]:
     out: dict[str, list[str]] = defaultdict(list)
     for q, key in (("research/office_queue.json", "workflow"), ("research/queue.json", "workflow")):
@@ -141,39 +155,48 @@ def required_checks(facts: dict) -> set[str]:
     return out
 
 
+def age_days(iso: str | None) -> float | None:
+    if not iso:
+        return None
+    import datetime as dt
+
+    return (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(iso.replace("Z", "+00:00"))).total_seconds() / 86400
+
+
 def recommend(e: dict) -> tuple[str, str, str]:
-    """(recommendation, reason, way back). Fixed rules, strictest first; anything unclear stays `keep`."""
+    """(recommendation, reason, way back). Fixed rules, strictest first. A workflow that is part of the running product (current, security, test, qualification, release, automatic trigger, called by another,
+    in a queue, a required check, running now, run within the last 3 days) is kept. A rest with tests that name the file is only DISABLED (archiving would break the test until the test is adapted); a rest
+    without tests is ARCHIVED. Everything else the evidence does not clearly retire stays `keep`."""
     f, state = e["file"], e["repo_map_state"]
-    refs = e["references"]
-    why_keep = []
+    refs, gh = e["references"], e["github"]
+    age = age_days(gh.get("last_run"))
+    hard = []
     if state == "aktuell":
-        why_keep.append("laut Repository-Karte aktuell")
+        hard.append("laut Repository-Karte aktuell")
     if any(w in f for w in PRODUCT_WORDS):
-        why_keep.append("Name nennt Sicherheit, Test, Qualifikation oder Freigabe")
-    if e["triggers"]["schedule"] or e["triggers"]["push_or_pull_request"] or e["triggers"]["workflow_call"] or e["triggers"]["workflow_run"]:
-        why_keep.append("läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf)")
+        hard.append("Name nennt Sicherheit, Test, Qualifikation oder Freigabe")
+    tr = e["triggers"]
+    if tr["schedule"] or tr["push_or_pull_request"] or tr["workflow_call"] or tr["workflow_run"]:
+        hard.append("läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf)")
     if e["called_by"]:
-        why_keep.append("wird von anderen Abläufen aufgerufen")
+        hard.append("wird von anderen Abläufen aufgerufen")
     if e["used_by_queue"]:
-        why_keep.append("steht in einer Warteschlange")
+        hard.append("steht in einer Warteschlange")
     if e["required_status_check"]:
-        why_keep.append("verlangte Statusprüfung")
-    if e["github"].get("active_now"):
-        why_keep.append("läuft gerade")
+        hard.append("verlangte Statusprüfung")
+    if gh.get("active_now"):
+        hard.append("läuft gerade")
+    if age is not None and age < 3:
+        hard.append(f"zuletzt vor {age:.1f} Tagen gelaufen (in Arbeit)")
+    if "frozen-weights" in (WF / f).read_text(encoding="utf-8") or "runtime-build" in (WF / f).read_text(encoding="utf-8"):
+        hard.append("nutzt die zentralen Komponenten der Produktlinie")
+    if hard:
+        return "keep", "; ".join(hard), "-"
+    evidence = f"Ergebnis in {', '.join(e['experiments'][:3])}" if e["experiments"] else "Einmalmessung oder Altbestand"
+    last = (gh.get("last_run") or "nie")[:10]
     if refs.get("tests"):
-        why_keep.append("wird von Tests genannt")
-    if why_keep:
-        return "keep", "; ".join(why_keep), "-"
-    consumers = e["artifacts"]["produced"]
-    if state in ("Altbestand", "Forschung") or not state:
-        n_runs = e["github"].get("total_runs")
-        last = e["github"].get("last_run") or "nie"
-        if state == "Altbestand":
-            return "archive", f"Altbestand ohne Aufrufer, Auslöser oder Testbezug; letzter Lauf {last}", "git mv zurück nach .github/workflows und `gh workflow enable`"
-        return "disable", f"Forschung ohne Aufrufer oder Testbezug (letzter Lauf {last}, Läufe gesamt {n_runs}); erst deaktivieren, nach Ablauf der Probezeit archivieren", "`gh workflow enable`"
-    if state == "Messlauf":
-        return "keep", "Messlauf der Produktlinie (Nachweis in Experimentbuch oder Entscheidungen)", "-"
-    return "keep", "keine Evidenz zum Ausmustern", "-"
+        return "disable", f"{evidence}; letzter Lauf {last}; Tests nennen die Datei ({', '.join(refs['tests'][:2])}): erst Test anpassen, dann archivieren", "`gh workflow enable`"
+    return "archive", f"{evidence}; letzter Lauf {last}; keine Aufrufer, Auslöser, Warteschlange oder Tests", "git mv zurück nach .github/workflows und `gh workflow enable`"
 
 
 def build(use_github: bool = True) -> dict:
@@ -191,7 +214,7 @@ def build(use_github: bool = True) -> dict:
         t = texts[f]
         e = {"file": f, "name": names[f], "purpose": purpose(t, names[f]), "repo_map_state": states.get(f, ""), "triggers": triggers(t), "called_by": sorted(set(called[f])), "used_by_queue": queue.get(f, []),
              "references": {k: sorted(set(v)) for k, v in refs[f].items()}, "artifacts": artifacts(t), "secrets": sorted(set(re.findall(r"secrets\.([A-Z0-9_]+)", t)) - {"GITHUB_TOKEN"}),
-             "external": sorted(k for k, pat in EXTERNAL.items() if re.search(pat, t, re.I)), "github": gh["workflows"].get(f, {}), "required_status_check": names[f] in required or f in required}
+             "experiments": experiments_of(f), "external": sorted(k for k, pat in EXTERNAL.items() if re.search(pat, t, re.I)), "github": gh["workflows"].get(f, {}), "required_status_check": names[f] in required or f in required}
         e["recommendation"], e["reason"], e["way_back"] = recommend(e)
         entries.append(e)
     prot = gh.get("branch_protection") or {}

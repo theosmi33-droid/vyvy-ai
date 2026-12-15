@@ -1,0 +1,82 @@
+name: Runtime of an operating profile, built at its pinned commit (one place for the build flags)
+description: >
+  Fetches the source of the runtime named by the operating profile (repository and 40-digit commit) into ./llama, builds the given targets with the flags of the product runtime into ./build and prints the
+  SHA-256 of the binaries. Only the build directory is cached (binaries of the pinned commit, no weights; the key holds image, compiler, flags, commit and targets). Needs the repository checked out and Python set up.
+  This action builds; it does not make or check model files (that is frozen-weights) and does not measure anything.
+
+inputs:
+  profile:
+    description: "Operating profile id (core/operating_profiles.json)"
+    required: true
+  targets:
+    description: "CMake targets, space separated"
+    required: false
+    default: llama-server
+  flags:
+    description: "CMake flags of the product runtime build"
+    required: false
+    default: "-DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF"
+
+runs:
+  using: composite
+  steps:
+    - name: Runtime pin from the profile
+      id: pin
+      shell: bash
+      env:
+        PROFILE_ID: ${{ inputs.profile }}
+        TARGETS: ${{ inputs.targets }}
+        FLAGS: ${{ inputs.flags }}
+      run: |
+        set -euo pipefail
+        [[ "$PROFILE_ID" =~ ^[a-z0-9./-]{3,80}$ && "$TARGETS" =~ ^[A-Za-z0-9_ -]{3,80}$ && "$FLAGS" =~ ^[A-Za-z0-9_=\ .-]{0,300}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+        python - >> "$GITHUB_OUTPUT" <<'PY'
+        import hashlib, os, sys
+        sys.path.insert(0, ".")
+        from vyvy_core import runtime_launcher as rl
+        p = rl.load_profile(os.environ["PROFILE_ID"])
+        print("repo=" + p["runtime"]["repo"])
+        print("commit=" + p["runtime"]["commit"])
+        print("key=" + hashlib.sha256((os.environ["FLAGS"] + "|" + os.environ["TARGETS"]).encode()).hexdigest()[:12])
+        PY
+        echo "tool=$(gcc -dumpfullversion)-$(cmake --version | head -1 | awk '{print $3}')-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+    - name: Source at the pinned commit
+      shell: bash
+      env:
+        REPO: ${{ steps.pin.outputs.repo }}
+        COMMIT: ${{ steps.pin.outputs.commit }}
+      run: |
+        set -euo pipefail
+        [[ "$REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "unzulässiger Pin"; exit 1; }
+        mkdir -p llama
+        git -C llama init -q
+        git -C llama remote add origin "https://github.com/$REPO"
+        git -C llama fetch -q --depth 1 origin "$COMMIT"
+        git -C llama checkout -q FETCH_HEAD
+    - name: Build from the cache (exact key only)
+      id: bcache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: build
+        key: runtime-build-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.pin.outputs.tool }}-${{ steps.pin.outputs.commit }}-${{ steps.pin.outputs.key }}
+    - name: Build (only without a cache hit)
+      if: steps.bcache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        TARGETS: ${{ inputs.targets }}
+        FLAGS: ${{ inputs.flags }}
+      run: |
+        set -euo pipefail
+        t() { if command -v timeout > /dev/null; then timeout "$@"; else shift; "$@"; fi; }  # a step of a composite action has no timeout of its own
+        if [ "$(uname -s)" = Linux ]; then sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake; fi
+        gen=""; command -v ninja > /dev/null && gen="-G Ninja"
+        cmake -S llama -B build $gen $FLAGS > /dev/null
+        for tg in $TARGETS; do t 1800 cmake --build build --config Release -j4 --target "$tg" 2>&1 | tail -2; done
+    - name: Binaries, SHA-256, guard against weights in the cache
+      shell: bash
+      env:
+        TARGETS: ${{ inputs.targets }}
+      run: |
+        set -euo pipefail
+        for tg in $TARGETS; do sha256sum "build/bin/$tg" | tee -a "$GITHUB_STEP_SUMMARY"; done
+        if find build -type f \( -name '*.gguf' -o -name '*.safetensors' \) | grep -q .; then echo "Gewichte im Cache-Verzeichnis"; exit 1; fi

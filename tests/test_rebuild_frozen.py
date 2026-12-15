@@ -76,6 +76,7 @@ def _stub(monkeypatch, content: bytes):
 
     monkeypatch.setattr(R, "run", run)
     monkeypatch.setattr(R, "environment_drift", lambda *a, **k: [])
+    monkeypatch.setattr(R, "toolchain_drift", lambda *a, **k: [])
 
 
 def test_a_file_that_matches_the_profile_is_delivered(tmp_path, monkeypatch):
@@ -124,3 +125,14 @@ def test_drift_is_read_from_the_installed_versions():
         stderr = ""
 
     assert R.environment_drift("py", runner=lambda *a, **k: Done()) == ["transformers: 5.30.0 statt 5.27.1"]
+
+
+def test_the_compiler_of_the_proven_image_is_required_under_linux_only():
+    class Done:
+        returncode = 0
+        stdout = "13.3.0\n"
+
+    assert R.toolchain_drift(lambda *a, **k: Done(), system="linux") == [f"gcc: 13.3.0 statt 15.2.0 (Läuferabbild ubuntu-26.04)"]
+    Done.stdout = "15.2.0\n"
+    assert R.toolchain_drift(lambda *a, **k: Done(), system="linux") == []
+    assert R.toolchain_drift(lambda *a, **k: Done(), system="win32") == [] and R.toolchain_drift(lambda *a, **k: Done(), system="darwin") == []
