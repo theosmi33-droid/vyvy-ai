@@ -45,7 +45,7 @@ Zählregeln: Token pro Sekunde zählen nur Token, die in der Antwort landen. Die
 
 ## 6. Stand und nächste Arbeit (nur Verweise, keine Zahlen)
 
-- Freigabestatus je Punkt, Lücke und nächster Schritt: `core/release_readiness.json` (Felder `status`, `gap`, `next`, `rc_scope_open`); die Kurzfassung steht im Abschnitt „Restart point“ von `research/reports/STATUS.md` (erzeugt, nicht von Hand ändern).
+- Freigabestatus je Punkt, Lücke und nächster Schritt: `core/release_readiness.json` (je Eintrag in `items[]`: `status`, `gap`, `next`; auf oberster Ebene `rc_scope_open`); die Kurzfassung steht im Abschnitt „Restart point“ von `research/reports/STATUS.md` (erzeugt, nicht von Hand ändern).
 - Betriebsprofile und gemessene Speicherwerte: `core/operating_profiles.json`.
 - Laufende Läufe: `gh run list --status in_progress` (nie aus dem Gedächtnis).
 - Neueste Entscheidungen und Messungen: die obersten Einträge von `research/DECISIONS.md`.

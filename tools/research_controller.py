@@ -800,7 +800,7 @@ def product_lines() -> list[str]:
         parts = []
         for cls, v in sorted(reg["classes"].items()):
             cand, fb, stable = v.get("candidate") or {}, v.get("fallback") or {}, v.get("stable") or {}
-            parts.append(f"{cls}: main {cand.get('pack', 'none')}, fallback {fb.get('pack', 'none')}, stable {stable.get('pack') or 'empty (no independent acceptance yet)'}")
+            parts.append(f"{cls}: candidate (main line) {cand.get('pack', 'none')}, fallback {fb.get('pack', 'none')}, stable {stable.get('pack') or 'empty (no independent acceptance yet)'}")
         out.append(f"- Model line (core/model_registry.json, frozen until {fr.get('until', 'unknown')}; a change is the owner's decision): " + "; ".join(parts))
     except (OSError, ValueError, KeyError) as e:
         out.append(f"- Model line: core/model_registry.json unreadable ({type(e).__name__}); do not rely on any model name written elsewhere")
@@ -836,7 +836,8 @@ def restart_block(state: dict, queue: dict, control: dict | None = None) -> list
                  and not (task_state(state, t["id"])["reason"] or "").startswith(("waits for", "waits until"))]
         out.append("- Next three tasks that can start: " + (", ".join(f"{t['id']} (P{t['priority']})" for t in ready[:3]) or "none"))
     off = {t["id"] for t in queue["tasks"] if t.get("disabled")}
-    errs = [f"{tid}: {(s.get('last_error') or '')[:110]}" for tid, s in sorted(state.get("tasks", {}).items()) if tid not in off and s.get("last_error") and s.get("status") in ("locked", "retry", "active")]
+    errs = [f"{tid}: {(s.get('last_error') or '')[:110]}" for tid, s in sorted(state.get("tasks", {}).items())
+            if tid not in off and "selftest-fail" not in tid and s.get("last_error") and s.get("status") in ("locked", "retry", "active")]  # the controller's own failing self-test is meant to fail
     out.append("- Open errors: " + ("; ".join(errs[:6]) if errs else "none"))
     return out + [""]
 

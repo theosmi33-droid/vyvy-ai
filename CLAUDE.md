@@ -7,7 +7,7 @@ Vyvy AI ist die lokale deutsche Sprachschicht einer Büroanwendung. Ziel: intern
 2. `docs/EXECUTOR_HANDOVER.md` lesen (kurz): Ziel, Gründe, Entscheidungen, Qualitätstore, Arbeitsregeln.
 3. `research/reports/STATUS.md` nur bis zur Überschrift „Research details“: Produktlinie, Freigabestatus und Forschungsschalter, aus den Quellen erzeugt.
 4. Laufende Läufe: `gh run list --status in_progress`; vor jeder Aussage über einen Lauf `gh run view <id> --json status,conclusion,jobs`.
-5. Offene Arbeit: `core/release_readiness.json` (`status`, `next`, `rc_scope_open`).
+5. Offene Arbeit: `core/release_readiness.json`, je Eintrag in `items[]` die Felder `status`, `gap`, `next`; dazu die Liste `rc_scope_open` auf oberster Ebene.
 
 Nicht beim Start lesen: `research/DECISIONS.md` (historisches Buch, neueste zuerst; nach Datum oder Stichwort durchsuchen), `research/archive/`, README, Messberichte. Aufgabenbezogenes steht in `docs/REPO_MAP.md`.
 
