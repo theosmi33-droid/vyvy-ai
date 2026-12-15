@@ -1,0 +1,60 @@
+name: One-time removal of the public Qwen4 and router weight artifacts (after the fresh verification of the private copies)
+
+# Owner decisions 15.12.2026. Qwen4: the five public artifacts of the switched-off line (qwen4-group-0, -1, -2, -joint, qwen4-vyvy-candidate-c16, 15.3 GB) are deleted only after the private Kaggle dataset
+# `qwen4-c16-nople-r849378c8` was fetched AGAIN in THIS job and all 41 files matched the SHA-256 of the registry. Router: the seven public `router-gguf` artifacts are deleted only after the private
+# dataset `router-tr005-granite350-fp32-v1` (candidate TR-005) was fetched again here and matched. Verification failure ends the job BEFORE anything is deleted. Only artifacts of the listed runs and names,
+# nothing else; results, reports and registry stay. Removed again after its one use. Only workflow_dispatch.
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  verify-then-delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: kaggle
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Fresh verification of both private copies (fails before any deletion)
+        run: |
+          set -euo pipefail
+          pip install -q kaggle==2.2.5 six==1.17.0
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          python tools/model_store.py verify --slug vyvy-qwen4-c16-nople-r849378c8 --dest /mnt/work/q4 --registry research/models/registry.json --id qwen4-c16-nople-r849378c8 | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/model_store.py verify --slug vyvy-router-tr005-granite350-fp32-v1 --dest /mnt/work/r5 --registry research/models/registry.json --id router-tr005-granite350-fp32-v1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Delete exactly the listed public weight artifacts
+        run: |
+          set -euo pipefail
+          del() {  # run id, artifact name
+            gh api "repos/$REPO/actions/runs/$1/artifacts" --jq ".artifacts[]|select(.name==\"$2\" and .expired==false)|.id" | while read -r id; do
+              echo "lösche Artefakt $id ($2, Lauf $1)"
+              gh api -X DELETE "repos/$REPO/actions/artifacts/$id"
+            done
+          }
+          for n in qwen4-group-0 qwen4-group-1 qwen4-group-2; do del 47776469547 "$n"; done
+          del 47778359639 qwen4-group-joint
+          del 47778602005 qwen4-vyvy-candidate-c16
+          for run in 48926161828 48941794484 48988539068 48946745121 48954545634 48958369923 48926165016; do del "$run" router-gguf; done
+          left=0
+          for pair in "47776469547 qwen4-group-0" "47776469547 qwen4-group-1" "47776469547 qwen4-group-2" "47778359639 qwen4-group-joint" "47778602005 qwen4-vyvy-candidate-c16"; do
+            set -- $pair
+            n="$(gh api "repos/$REPO/actions/runs/$1/artifacts" --jq "[.artifacts[]|select(.name==\"$2\" and .expired==false)]|length")"; left=$((left + n))
+          done
+          for run in 48926161828 48941794484 48988539068 48946745121 48954545634 48958369923 48926165016; do
+            n="$(gh api "repos/$REPO/actions/runs/$run/artifacts" --jq '[.artifacts[]|select(.name=="router-gguf" and .expired==false)]|length')"; left=$((left + n))
+          done
+          echo "verbleibende öffentliche Gewichtsartefakte dieser Liste: $left"
+          [ "$left" = 0 ]
