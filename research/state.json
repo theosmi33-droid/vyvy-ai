@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 375,
+ "rev": 376,
  "mode": "stopped",
  "champion": {
   "label": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
@@ -1110,12 +1110,12 @@
   "total": 1800.0,
   "used": 424.8476166666667,
   "refresh": "2026-12-19T00:00:00",
-  "checked_at": "2026-12-15T16:03:14Z",
+  "checked_at": "2026-12-15T16:04:37Z",
   "loop_open": false,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-15T16:03:14Z",
- "last_heartbeat_commit": "2026-12-15T16:03:14Z",
+ "last_heartbeat": "2026-12-15T16:04:37Z",
+ "last_heartbeat_commit": "2026-12-15T16:04:37Z",
  "last_benchmark": {
   "task": "T-206-lora-reference-0.5b",
   "run": "47765674328",
@@ -1129,7 +1129,7 @@
  "checksums": {
   "queue_sha256": "53f782536224541c6d46db05c291ace0b8e33bc49ea7894bc4865c502f40dbe7",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "21efc5da3b3c3541182d06e1f8282527af5b87f7"
+  "code_commit": "98da20267d0ff8cf4ab6f117bd1ec201975876fb"
  },
  "next_task": null,
  "resume": {
@@ -1585,24 +1585,24 @@
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-15T16:03:14Z"
+   "checked_at": "2026-12-15T16:04:37Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
-    "Upstream": 1,
     "Research": 1,
-    "Heartbeat": 1,
-    "Collect": 1,
-    "Product": 2
+    "Product": 4,
+    "Native": 2,
+    "Tests": 1,
+    "Heartbeat": 1
    },
-   "active_total": 6,
-   "checked_at": "2026-12-15T16:03:14Z"
+   "active_total": 9,
+   "checked_at": "2026-12-15T16:04:37Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-15T16:03:14Z"
+   "checked_at": "2026-12-15T16:04:37Z"
   }
  },
  "active_tpu": null,
