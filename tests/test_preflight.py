@@ -126,3 +126,17 @@ def test_a_download_from_the_former_public_artifact_and_a_rebuild_before_checkou
     assert not ok and "vor Checkout" in why
     wf.write_text("name: m\njobs:\n  j:\n    steps:\n      - uses: actions/checkout@x\n      - uses: actions/setup-python@x\n      - uses: ./.github/actions/frozen-weights\n        with:\n          key: edge\n")
     assert P.check_frozen_source()[0]
+
+
+def test_a_step_of_a_composite_action_with_its_own_timeout_is_found(tmp_path, monkeypatch):
+    import pytest
+
+    pytest.importorskip("yaml")
+    r = _repo(tmp_path, monkeypatch)
+    act = r / ".github" / "actions" / "x"
+    act.mkdir(parents=True)
+    (act / "action.yml").write_text("name: x\nruns:\n  using: composite\n  steps:\n    - run: echo\n      shell: bash\n      timeout-minutes: 5\n")
+    ok, why = P.check_frozen_source()
+    assert not ok and "timeout-minutes" in why
+    (act / "action.yml").write_text("name: x\nruns:\n  using: composite\n  steps:\n    - run: echo\n      shell: bash\n")
+    assert P.check_frozen_source()[0]

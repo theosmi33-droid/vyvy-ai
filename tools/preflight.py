@@ -186,6 +186,14 @@ def check_frozen_source() -> tuple[bool, str]:
     except ImportError:
         return True, "übersprungen: PyYAML fehlt in dieser Umgebung (die Arbeitsabläufe prüfen es selbst)"
     bad = []
+    for act in sorted((ROOT / ".github" / "actions").glob("*/action.yml")):
+        try:
+            steps = (yaml.safe_load(act.read_text(encoding="utf-8")).get("runs") or {}).get("steps") or []
+        except yaml.YAMLError:
+            continue
+        for st in steps:
+            if "timeout-minutes" in st:
+                bad.append(f"{act.parent.name}: ein Schritt einer zusammengesetzten Aktion kennt kein timeout-minutes (GitHub lehnt die Datei ab)")
     for wf in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
         text = wf.read_text(encoding="utf-8")
         if re.search(r"(?m)^[^#\n]*gh run download[^\n]*vyvy-quant-files", text):
