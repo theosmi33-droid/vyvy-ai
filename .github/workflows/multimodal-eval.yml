@@ -1,0 +1,84 @@
+name: Native image and audio input of the frozen model family (candidate evaluation, mmproj), whole-process memory
+
+# Evaluation of a CANDIDATE component, not a change of the frozen line: the frozen text weights (rebuilt byte for byte in this job and checked against the profile) are started together with the model
+# family's own multimodal projector (`mmproj`, Apache-2.0, ggml-org) in the pinned runtime of the profile. tools/multimodal_probe.py asks one text question, one invoice image and German voice clips
+# (FLEURS, CC BY 4.0) and measures PSS of the server process. Question: can the frozen model read images and audio WITHOUT a second model, and what does it cost? Cloud VM, not office hardware; nothing
+# is stored: the weights and the projector exist only on the runner, only the measured numbers are uploaded.
+on:
+  workflow_dispatch:
+    inputs:
+      profile_key:
+        description: "edge or professional (the class whose frozen file and projector are used)"
+        type: choice
+        options: [edge, professional]
+        default: edge
+      context:
+        description: "Context tokens of the probe"
+        type: string
+        default: "4096"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 240
+    env:
+      KEY: ${{ inputs.profile_key }}
+      CTX: ${{ inputs.context }}
+    steps:
+      - name: Validate the inputs and choose the class
+        run: |
+          set -euo pipefail
+          [[ "$KEY" =~ ^(edge|professional)$ && "$CTX" =~ ^[0-9]{3,5}$ ]]
+          if [ "$KEY" = edge ]; then
+            echo "PROFILE=edge-4gb/main/gemma-4-e2b-q40-ple-q3" >> "$GITHUB_ENV"; echo "MM_REPO=ggml-org/gemma-4-E2B-it-GGUF" >> "$GITHUB_ENV"; echo "MM_FILE=mmproj-gemma-4-E2B-it-Q8_0.gguf" >> "$GITHUB_ENV"
+          else
+            echo "PROFILE=professional-8gb/main/gemma-4-e4b-q40-ple-q3" >> "$GITHUB_ENV"; echo "MM_REPO=ggml-org/gemma-4-E4B-it-GGUF" >> "$GITHUB_ENV"; echo "MM_FILE=mmproj-gemma-4-E4B-it-Q8_0.gguf" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Runtime at the pinned commit of the profile (one build action)
+        timeout-minutes: 45
+        uses: ./.github/actions/runtime-build
+        with:
+          profile: ${{ env.PROFILE }}
+          targets: llama-server
+      - name: Frozen model file, rebuilt byte for byte from the pinned original (SHA-256 checked against the profile, never stored publicly)
+        timeout-minutes: 120
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: ${{ inputs.profile_key }}
+      - name: Projector and German voice clips at pinned revisions
+        run: |
+          set -euo pipefail
+          pip install -q pillow
+          rev=$(python -c "import json,os,urllib.request; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/' + os.environ['MM_REPO']))['sha'])")
+          echo "$MM_REPO@$rev $MM_FILE" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/hf_fetch_pinned.py --repo "$MM_REPO" --revision "$rev" --pattern "$MM_FILE" --out mm --max-bytes 1500000000 --verify-sha --workers 1 | tail -1 | cut -c1-100
+          sha256sum "mm/$MM_FILE" | tee -a "$GITHUB_STEP_SUMMARY"
+          drev=$(python -c "import json,urllib.request; print(json.load(urllib.request.urlopen('https://huggingface.co/api/datasets/google/fleurs'))['sha'])")
+          curl -fsSL -o dev.tsv "https://huggingface.co/datasets/google/fleurs/resolve/$drev/data/de_de/dev.tsv"
+          curl -fsSL -o dev.tar.gz "https://huggingface.co/datasets/google/fleurs/resolve/$drev/data/de_de/audio/dev.tar.gz"
+          python tools/audio_bench.py prepare --tar dev.tar.gz --tsv dev.tsv --n 4 --out audio-clips
+          rm dev.tar.gz
+      - name: Probe (text, image, audio) with the whole-process memory
+        timeout-minutes: 60
+        run: |
+          set -euo pipefail
+          python tools/multimodal_probe.py --server "$PWD/build/bin/llama-server" --model "$PWD/model-dl/q40-ple-q3.gguf" --mmproj "$PWD/mm/$MM_FILE" --audio-dir audio-clips --context "$CTX" --out probe.json | tee -a "$GITHUB_STEP_SUMMARY"
+          python -c "import json; d=json.load(open('probe.json')); print(json.dumps({k: d.get(k) for k in ('server_ready','load_s','server_memory','text')}, ensure_ascii=False)); print('image', json.dumps(d.get('image'), ensure_ascii=False)[:600]); print('audio', json.dumps(d.get('audio'), ensure_ascii=False)[:1200])" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: multimodal-probe-${{ inputs.profile_key }}
+          path: |
+            probe.json
+            probe-server.log
+          retention-days: 30
+          if-no-files-found: ignore

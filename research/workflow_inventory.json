@@ -362,6 +362,16 @@
    "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; Tests nennen die Datei (tests/test_failure_kb.py): erst Test anpassen, dann archivieren",
    "last_run": "2026-12-07",
    "way_back": "python tools/workflow_archive.py restore grammar-limits.yml"
+  },
+  {
+   "file": "router-train.yml",
+   "archived_on": "2026-12-15",
+   "package": 5,
+   "original_state": "Messlauf",
+   "purpose": "Mission 50, phase 4. Mode `push`: the quota of the free GPU is checked (tools/quota_guard.py, tools/kaggle_busy.py), a private script kernel is written (tools/router_train/kaggle_job.py) and pushed; i",
+   "reason": "Ergebnis in E-093, E-094, E-095; letzter Lauf 2026-12-12; Tests nennen die Datei (tests/test_training_collect.py, tests/test_training_scheduler.py): erst Test anpassen, dann archivieren",
+   "last_run": "2026-12-12",
+   "way_back": "python tools/workflow_archive.py restore router-train.yml"
   }
  ],
  "branch_protection": {
@@ -409,7 +419,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -1581,7 +1591,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.7 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 0.8 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -1622,7 +1632,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.8 Tagen gelaufen (in Arbeit)",
+   "reason": "zuletzt vor 0.9 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -1720,7 +1730,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.1 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 0.2 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -2110,7 +2120,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.4 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 0.5 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -2571,8 +2581,8 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 559,
-    "last_run": "2026-12-15T14:51:53Z",
+    "total_runs": 571,
+    "last_run": "2026-12-15T15:41:19Z",
     "last_conclusion": "success",
     "active_now": 0
    },
@@ -2856,6 +2866,42 @@
    "way_back": "-"
   },
   {
+   "file": "multimodal-eval.yml",
+   "name": "Native image and audio input of the frozen model family (candidate evaluation, mmproj), whole-process memory",
+   "purpose": "Evaluation of a CANDIDATE component, not a change of the frozen line: the frozen text weights (rebuilt byte for byte in this job and checked against the profile) are started together with the model family's own multimodal projector (`mmproj`, Apache-2.0, ggml-",
+   "repo_map_state": "Forschung",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": false,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "docs": [
+     "docs/REPO_MAP.md"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "multimodal-probe-${{ inputs.profile_key }}"
+    ],
+    "consumed": []
+   },
+   "secrets": [],
+   "experiments": [],
+   "external": [
+    "huggingface"
+   ],
+   "github": {},
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; nutzt die zentralen Komponenten der Produktlinie",
+   "way_back": "-"
+  },
+  {
    "file": "ocr-bench.yml",
    "name": "OCR fast path (CPU, German)",
    "purpose": "The vision model needs about 5 GiB and about 50 s per image (vision-bench.yml). For printed documents a classical OCR engine plus deterministic field rules should do the same job in a fraction of memory and time. Tesseract (Apache-2.0, language deu) on the sam",
@@ -3132,13 +3178,15 @@
     "E-123",
     "E-124"
    ],
-   "external": [],
+   "external": [
+    "huggingface"
+   ],
    "github": {
     "state": "active",
-    "total_runs": 100,
-    "last_run": "2026-12-15T14:20:03Z",
+    "total_runs": 106,
+    "last_run": "2026-12-15T15:40:40Z",
     "last_conclusion": null,
-    "active_now": 1
+    "active_now": 5
    },
    "required_status_check": false,
    "recommendation": "keep",
@@ -3190,7 +3238,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -3231,14 +3279,14 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 4,
-    "last_run": "2026-12-14T07:41:26Z",
-    "last_conclusion": "success",
-    "active_now": 0
+    "total_runs": 5,
+    "last_run": "2026-12-15T15:36:38Z",
+    "last_conclusion": null,
+    "active_now": 1
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 1.3 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "läuft gerade; zuletzt vor 0.0 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -3279,8 +3327,8 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 549,
-    "last_run": "2026-12-15T14:47:38Z",
+    "total_runs": 556,
+    "last_run": "2026-12-15T15:40:39Z",
     "last_conclusion": "success",
     "active_now": 0
    },
@@ -4010,9 +4058,7 @@
     "workflow_call": false,
     "workflow_run": []
    },
-   "called_by": [
-    "router-train.yml (Dispatch)"
-   ],
+   "called_by": [],
    "used_by_queue": [],
    "references": {
     "docs": [
@@ -4056,7 +4102,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "wird von anderen Abläufen aufgerufen; zuletzt vor 3.0 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -4112,76 +4158,8 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
-  },
-  {
-   "file": "router-train.yml",
-   "name": "Router training – fine-tune the small router on synthetic data (Kaggle T4, free) and convert it",
-   "purpose": "Mission 50, phase 4. Mode `push`: the quota of the free GPU is checked (tools/quota_guard.py, tools/kaggle_busy.py), a private script kernel is written (tools/router_train/kaggle_job.py) and pushed; it clones this public repository at the commit of this run, g",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "tests": [
-     "tests/test_training_collect.py",
-     "tests/test_training_scheduler.py"
-    ],
-    "tools": [
-     "tools/training_collect.py",
-     "tools/training_scheduler.py"
-    ],
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/EXPERIMENT_LEDGER.md",
-     "research/PUBLIC_WEIGHTS_INVENTORY.md",
-     "research/experiments.json",
-     "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md",
-     "research/training_plan.json",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "router-gguf"
-    ],
-    "consumed": []
-   },
-   "secrets": [
-    "KAGGLE_API_TOKEN",
-    "KAGGLE_USERNAME"
-   ],
-   "experiments": [
-    "E-093",
-    "E-094",
-    "E-095",
-    "E-096",
-    "E-097",
-    "E-098"
-   ],
-   "external": [
-    "huggingface",
-    "kaggle"
-   ],
-   "github": {
-    "state": "active",
-    "total_runs": 22,
-    "last_run": "2026-12-12T14:58:22Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Ergebnis in E-093, E-094, E-095; letzter Lauf 2026-12-12; Tests nennen die Datei (tests/test_training_collect.py, tests/test_training_scheduler.py): erst Test anpassen, dann archivieren",
-   "way_back": "`gh workflow enable`"
   },
   {
    "file": "runtime-fault-injection.yml",
@@ -4277,7 +4255,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; zuletzt vor 2.6 Tagen gelaufen (in Arbeit)",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; zuletzt vor 2.7 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -4675,8 +4653,8 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 644,
-    "last_run": "2026-12-15T14:47:38Z",
+    "total_runs": 650,
+    "last_run": "2026-12-15T15:40:39Z",
     "last_conclusion": "failure",
     "active_now": 1
    },
@@ -4726,7 +4704,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.8 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 0.9 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -4908,7 +4886,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -4954,7 +4932,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
+   "reason": "laut Repository-Karte aktuell; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
