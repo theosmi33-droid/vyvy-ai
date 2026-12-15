@@ -470,7 +470,7 @@
   "Audio-Abnahme",
   "Vision-Abnahme",
   "Websuche-Abnahme",
-  "Installations-, Update- und Rückwegtest (README, Stand der Freigabe)",
+  "Installations-, Update- und Rückwegtest (README, Stand der Freigabe) – Mechanik auf fünf Systemen (Windows x64, Linux x64 und ARM, macOS ARM und Intel) im Lauf 49561514455 bestanden (CLOUD_VERIFIED für die Mechanik, Modell als Platzhalter SIMULATED, keine echte Maschine, kein signierter Installer)",
   "Schnittstellen der Partneranwendung (docs/product-interfaces.md: Mail, Kalender, Invalidierung des Rechte-Caches)",
   "Profil Professional mit Kontext 8192: mehrere lange Dokumente nacheinander und Hilfsdienste bei 8192 (Kontext selbst, Speicher und Fundstelle im Echtlauf 48299734991 gemessen; human 57/57 und dach 15/15 bei 8192 im Lauf 49540514600 gemessen, Entwicklungsdaten)"
  ]
