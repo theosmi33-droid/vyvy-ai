@@ -361,6 +361,16 @@
    "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; Tests nennen die Datei (tests/test_failure_kb.py): erst Test anpassen, dann archivieren",
    "last_run": "2026-12-07",
    "way_back": "python tools/workflow_archive.py restore grammar-limits.yml"
+  },
+  {
+   "file": "router-train.yml",
+   "archived_on": "2026-12-15",
+   "package": 5,
+   "original_state": "Messlauf",
+   "purpose": "Mission 50, phase 4. Mode `push`: the quota of the free GPU is checked (tools/quota_guard.py, tools/kaggle_busy.py), a private script kernel is written (tools/router_train/kaggle_job.py) and pushed; i",
+   "reason": "Ergebnis in E-093, E-094, E-095; letzter Lauf 2026-12-12; Tests nennen die Datei (tests/test_training_collect.py, tests/test_training_scheduler.py): erst Test anpassen, dann archivieren",
+   "last_run": "2026-12-12",
+   "way_back": "python tools/workflow_archive.py restore router-train.yml"
   }
  ]
 }
