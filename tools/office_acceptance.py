@@ -8,7 +8,7 @@ the frozen file of that class (SHA-256 against core/operating_profiles.json); (4
 (30 tokens per second); (5) starts the real model server through the product start path, answers a first chat, stops and restarts it (tools/real_chat_check.py, WITHOUT overriding the start check of the profile),
 and keeps the memory it measured. The report names every problem with its numbers. Label: REAL_HARDWARE_VERIFIED when this ran on a physical machine, CLOUD_VERIFIED on a hosted runner; PRODUCT_QUALIFIED is never
 given here (only the independent acceptance can say it). It does not change anything on the machine, does not install anything and sends nothing anywhere: it writes the report file you name and nothing else.
-The runtime binaries (llama-server, llama-bench) are the ones built at the commit of the profile (README, section Installation); the model file comes from the owner's archive.
+The runtime binaries (llama-server, llama-bench) are the ones built at the commit of the profile (build flags: `runtime.build` in core/operating_profiles.json); the model file comes from the owner's archive.
 """
 
 from __future__ import annotations
