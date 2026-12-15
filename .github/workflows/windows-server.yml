@@ -6,6 +6,15 @@ name: Windows – real start of llama-server.exe in a job object (resource and l
 # into the product; no secret is used.
 on:
   workflow_dispatch:
+    inputs:
+      aux:
+        description: "Auxiliary load (OCR with Tesseract, PDF extractor) INSIDE THE SAME job as the server; peak of the whole job is measured"
+        type: boolean
+        default: false
+      job_memory_mb:
+        description: "Limit for the memory of ALL processes of the job together in MB (0 = none)"
+        type: string
+        default: "0"
 
 permissions:
   contents: read
@@ -44,11 +53,31 @@ jobs:
           ls /c/work/llama | head -20
           pip install -q huggingface_hub
           python tools/hf_fetch_pinned.py --repo "$GGUF_REPO" --revision "$GGUF_REV" --pattern granite-4.0-350m-Q4_K_M.gguf --out C:/work/model --max-bytes 600000000 --workers 1 | tail -1
-      - name: Real start in a job object
+      - name: Tesseract and German language data for the auxiliary load (only with aux; language file checked against the git blob hash of the pinned tag)
+        if: ${{ inputs.aux }}
         shell: bash
         run: |
+          set -euo pipefail
+          pip install -q pillow pypdf
+          choco install tesseract -y --no-progress > /dev/null
+          TDIR="/c/Program Files/Tesseract-OCR"
+          "$TDIR/tesseract.exe" --version | head -1 | tee -a "$GITHUB_STEP_SUMMARY"
+          curl -fsSL -o deu.traineddata "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/deu.traineddata"
+          want=$(curl -fsSL "https://api.github.com/repos/tesseract-ocr/tessdata_fast/contents/deu.traineddata?ref=4.1.0" | python -c "import json,sys; print(json.load(sys.stdin)['sha'])")
+          python -c "import hashlib,sys; d=open('deu.traineddata','rb').read(); h=hashlib.sha1(b'blob %d\\0' % len(d) + d).hexdigest(); print(h); sys.exit(0 if h == sys.argv[1] else 1)" "$want"
+          cp deu.traineddata "$TDIR/tessdata/deu.traineddata"
+          echo 'C:\Program Files\Tesseract-OCR' >> "$GITHUB_PATH"
+      - name: Real start in a job object
+        shell: bash
+        env:
+          AUX: ${{ inputs.aux }}
+          JOB_MB: ${{ inputs.job_memory_mb }}
+        run: |
           set +e
-          python tools/benchmark/win_server_start.py --server C:/work/llama/llama-server.exe --model C:/work/model/granite-4.0-350m-Q4_K_M.gguf --memory-mb 2048 --out win_server.json 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ "$JOB_MB" =~ ^[0-9]{1,5}$ ]] || exit 1
+          extra=""
+          [ "$AUX" = "true" ] && extra="--aux"
+          python tools/benchmark/win_server_start.py --server C:/work/llama/llama-server.exe --model C:/work/model/granite-4.0-350m-Q4_K_M.gguf --memory-mb 2048 --job-memory-mb "$JOB_MB" $extra --out win_server.json 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           tail -12 win_server.log 2>/dev/null | tee -a "$GITHUB_STEP_SUMMARY"
           exit 0
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

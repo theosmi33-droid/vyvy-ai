@@ -48,6 +48,21 @@ class Job:
     def __init__(self, handle, k32, extended) -> None:
         self.handle, self._k32, self._ext = handle, k32, extended
 
+    def assign(self, pid: int) -> tuple[bool, str]:
+        """Put a further process (an auxiliary service) into the SAME job: its memory counts against the job limit and the peak, and children it starts later stay in the job. (applied, reason); never raises."""
+        try:
+            proc = self._k32.OpenProcess(PROCESS_SET_QUOTA | PROCESS_TERMINATE | PROCESS_QUERY_INFORMATION, False, pid)
+            if not proc:
+                return False, f"OpenProcess für {pid} fehlgeschlagen (Fehler {ctypes.get_last_error()})"
+            try:
+                if not self._k32.AssignProcessToJobObject(self.handle, proc):
+                    return False, f"AssignProcessToJobObject fehlgeschlagen (Fehler {ctypes.get_last_error()})"
+            finally:
+                self._k32.CloseHandle(proc)
+            return True, ""
+        except Exception as e:  # noqa: BLE001 - fail closed
+            return False, f"{type(e).__name__}: {str(e)[:120]}"
+
     def peak_mb(self) -> float | None:
         """The highest committed memory of all processes of the job so far, in MB (None when it cannot be read)."""
         info = self._ext()
@@ -60,9 +75,10 @@ class Job:
             self.handle = None
 
 
-def confine(pid: int, memory_mb: int) -> dict:
-    """Create a job with a per-process memory limit of `memory_mb` and KILL_ON_JOB_CLOSE and assign the process `pid`. Returns {"applied", "mechanism", "limit_mb", "reason", "job"}; never raises."""
-    out = {"applied": False, "mechanism": "job_object", "limit_mb": memory_mb, "reason": "", "job": None}
+def confine(pid: int, memory_mb: int, job_memory_mb: int = 0) -> dict:
+    """Create a job with a per-process memory limit of `memory_mb` and KILL_ON_JOB_CLOSE and assign the process `pid`; with `job_memory_mb` > 0 the memory of ALL processes of the job together is limited as well (the
+    class budget of the whole stack: server plus auxiliary services). Returns {"applied", "mechanism", "limit_mb", "job_limit_mb", "reason", "job"}; never raises."""
+    out = {"applied": False, "mechanism": "job_object", "limit_mb": memory_mb, "job_limit_mb": max(job_memory_mb, 0), "reason": "", "job": None}
     if not available():
         out["reason"] = "kein Windows: Job-Objekte gibt es nur dort"
         return out
@@ -86,6 +102,9 @@ def confine(pid: int, memory_mb: int) -> dict:
         info = ext()
         info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_PROCESS_MEMORY | JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
         info.ProcessMemoryLimit = memory_mb * 1_000_000
+        if job_memory_mb > 0:
+            info.BasicLimitInformation.LimitFlags |= JOB_OBJECT_LIMIT_JOB_MEMORY
+            info.JobMemoryLimit = job_memory_mb * 1_000_000
         if not k32.SetInformationJobObject(job, JOB_OBJECT_EXTENDED_LIMIT_INFORMATION_CLASS, ctypes.byref(info), ctypes.sizeof(info)):
             out["reason"] = f"SetInformationJobObject fehlgeschlagen (Fehler {ctypes.get_last_error()})"
             k32.CloseHandle(job)
