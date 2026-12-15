@@ -138,7 +138,8 @@ jobs:
           build/bin/llama-quantize router-f16.gguf router-q4km.gguf Q4_K_M
           sha256sum router-f16.gguf router-q4km.gguf | tee -a "$GITHUB_STEP_SUMMARY"; ls -la router-*.gguf
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ inputs.mode == 'collect' }}
+        # Disabled 15.12.2026 (owner): model weights are never stored as public Actions artifacts, caches or release assets; see docs/EXECUTOR_HANDOVER.md and tools/preflight.py (check weights_upload)
+        if: ${{ false }}
         with:
           name: router-gguf
           path: |

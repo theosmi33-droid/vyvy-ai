@@ -12,7 +12,7 @@ spec.loader.exec_module(P)
 
 
 def test_the_repository_passes_its_own_preflight():
-    for name in (P.check_adapters, P.check_profiles, P.check_workflows, P.check_workflow_yaml, P.check_slot_directories, P.check_thread_values, P.check_pdf_dependency, P.check_env_same_step, P.check_litert_streaming_call, P.check_tests):
+    for name in (P.check_adapters, P.check_profiles, P.check_workflows, P.check_workflow_yaml, P.check_slot_directories, P.check_thread_values, P.check_pdf_dependency, P.check_env_same_step, P.check_litert_streaming_call, P.check_weights_upload, P.check_tests):
         ok, why = name()
         assert ok, why
 
@@ -97,3 +97,16 @@ def test_a_direct_call_of_the_streaming_method_is_found(tmp_path, monkeypatch):
     assert not ok and "t.py:1" in why
     (r / "tools" / "t.py").write_text("s = getattr(conv, 'send_message_stream', None) or conv.send_message_async\n")
     assert P.check_litert_streaming_call()[0]
+
+
+def test_an_upload_of_model_weights_as_a_public_artifact_is_found_unless_switched_off(tmp_path, monkeypatch):
+    import pytest
+
+    pytest.importorskip("yaml")
+    r = _repo(tmp_path, monkeypatch)
+    wf = "name: m\njobs:\n  j:\n    steps:\n      - uses: actions/upload-artifact@x\n        %s\n        with:\n          name: files\n          path: model.gguf\n"
+    (r / ".github" / "workflows" / "m.yml").write_text(wf % "if: always()")
+    ok, why = P.check_weights_upload()
+    assert not ok and "m.yml" in why
+    (r / ".github" / "workflows" / "m.yml").write_text(wf % "if: ${{ false }}")
+    assert P.check_weights_upload()[0]

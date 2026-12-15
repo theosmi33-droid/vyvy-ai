@@ -9,7 +9,7 @@ Checks (each a line with ok/false and the reason; exit 1 if any fails):
   workflow_yaml every workflow file is readable YAML
   slots        everything that starts the server creates its slot directory
   threads      literal thread values and thread defaults are qualified values of the profiles
-  env_same_step a step does not read a variable that it writes to $GITHUB_ENV only for the next steps\n  litert_api   every streaming call of the LiteRT-LM interface goes through the fallback to send_message_async\n  pdf          workflows that measure documents install the PDF reader
+  env_same_step a step does not read a variable that it writes to $GITHUB_ENV only for the next steps\n  litert_api   every streaming call of the LiteRT-LM interface goes through the fallback to send_message_async\n  weights_upload no workflow stores weights as a public artifact, cache or release asset\n  pdf          workflows that measure documents install the PDF reader
   workflows    every `inputs.<name>` that a workflow reads is declared among its inputs (a typo there starts the run with an empty value)
   tests        every test file named in the regression matrix exists
   resources    (with --model) free disk space for the file twice, memory for the budget of the class, cgroup v2 and its memory controller (Linux)
@@ -178,6 +178,37 @@ def check_litert_streaming_call() -> tuple[bool, str]:
     return (not bad), ("; ".join(bad) if bad else "alle Aufrufe der Streaming-Methode gehen über den Rückfall auf send_message_async")
 
 
+def check_weights_upload() -> tuple[bool, str]:
+    """Model weights are never stored as public Actions artifacts, caches or release assets (owner, 15.12.2026): no upload step may take a model file or a weights directory, unless the step is switched off.
+    The upload of the archive goes through archive-to-private.yml (release of a PRIVATE repository, no artifact)."""
+    try:
+        import yaml
+    except ImportError:
+        return True, "übersprungen: PyYAML fehlt in dieser Umgebung (die Arbeitsabläufe prüfen es selbst)"
+    risky = re.compile(r"\.(gguf|litertlm|safetensors|tflite|onnx)\b|(^|\s)weights/|(^|\s)keep(\s|$)", re.I)
+    bad = []
+    for wf in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        try:
+            doc = yaml.safe_load(wf.read_text(encoding="utf-8"))
+        except yaml.YAMLError:
+            continue
+        for jn, job in (doc.get("jobs") or {}).items():
+            for st in job.get("steps") or []:
+                uses = str(st.get("uses", ""))
+                if not ("upload-artifact" in uses or "actions/cache" in uses or "gh-release" in uses):
+                    continue
+                w = st.get("with") or {}
+                text = f"{w.get('path', '')} {w.get('key', '')} {w.get('name', '')}"
+                off = str(st.get("if", "")).replace(" ", "") in ("${{false}}", "false")
+                if (risky.search(text) or str(w.get("name", "")).startswith("quant-ggufs")) and not off:
+                    bad.append(f"{wf.name}: Schritt „{str(st.get('name') or w.get('name', ''))[:40]}“ legt Gewichte öffentlich ab")
+        text = wf.read_text(encoding="utf-8")
+        for m in re.finditer(r"(?m)^\s*(?:run:\s*)?.*gh release (?:create|upload)[^\n]*", text):
+            if "TARGET_REPO" not in m.group(0) and "$ADAPTER" not in m.group(0):
+                bad.append(f"{wf.name}: gh release ohne privates Ziel: {m.group(0).strip()[:60]}")
+    return (not bad), ("; ".join(bad) if bad else "kein Arbeitsablauf legt Gewichte als öffentliches Artefakt, Cache oder Release ab")
+
+
 def check_tests() -> tuple[bool, str]:
     text = (ROOT / "tools" / "regression_matrix.py").read_text(encoding="utf-8")
     files = set(re.findall(r"tests/test_[A-Za-z0-9_]+\.py", text))
@@ -229,7 +260,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", type=Path)
     ap.add_argument("--only", default="", help="comma separated names of the checks to run (the cheap ones before an expensive run); empty = all")
     a = ap.parse_args(argv)
-    checks = {"adapters": check_adapters, "profiles": check_profiles, "workflows": check_workflows, "workflow_yaml": check_workflow_yaml, "slots": check_slot_directories, "threads": check_thread_values, "pdf": check_pdf_dependency, "env_same_step": check_env_same_step, "litert_api": check_litert_streaming_call, "tests": check_tests}
+    checks = {"adapters": check_adapters, "profiles": check_profiles, "workflows": check_workflows, "workflow_yaml": check_workflow_yaml, "slots": check_slot_directories, "threads": check_thread_values, "pdf": check_pdf_dependency, "env_same_step": check_env_same_step, "litert_api": check_litert_streaming_call, "weights_upload": check_weights_upload, "tests": check_tests}
     if a.model:
         checks["resources"] = lambda: check_resources(a.model, a.profile)
         if a.profile:

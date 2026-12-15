@@ -51,7 +51,6 @@ jobs:
             machine.txt
             train.log
             report.json
-            weights/
           retention-days: 30
           if-no-files-found: ignore
 

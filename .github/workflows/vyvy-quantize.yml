@@ -233,7 +233,8 @@ jobs:
           json.dump(rec,open('results/run-record.json','w'),ensure_ascii=False,indent=1)
           "
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ always() && inputs.keep != '' }}
+        # Disabled 15.12.2026 (owner): model weights are never stored as public Actions artifacts, caches or release assets; see docs/EXECUTOR_HANDOVER.md and tools/preflight.py (check weights_upload)
+        if: ${{ false }}
         with:
           name: vyvy-quant-files
           path: keep
