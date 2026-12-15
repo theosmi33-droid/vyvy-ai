@@ -136,3 +136,14 @@ def test_the_compiler_of_the_proven_image_is_required_under_linux_only():
     Done.stdout = "15.2.0\n"
     assert R.toolchain_drift(lambda *a, **k: Done(), system="linux") == []
     assert R.toolchain_drift(lambda *a, **k: Done(), system="win32") == [] and R.toolchain_drift(lambda *a, **k: Done(), system="darwin") == []
+
+
+def test_a_long_stage_prints_a_heartbeat_line_and_a_failing_stage_stops_the_run(monkeypatch, capsys):
+    import sys
+
+    monkeypatch.setattr(R, "HEARTBEAT_SECONDS", 0.3)
+    R.run("slow", [sys.executable, "-c", "import time; time.sleep(1.0)"])
+    out = capsys.readouterr().out
+    assert "[rebuild] slow" in out and "[heartbeat] slow" in out
+    with pytest.raises(SystemExit):
+        R.run("broken", [sys.executable, "-c", "raise SystemExit(5)"])

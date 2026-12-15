@@ -130,6 +130,19 @@ def commands(pl: dict, work: Path, llama_src: Path, quantize_bin: str, python: s
     return [("fetch", fetch), ("convert", convert), ("quantize", quantize)]
 
 
+HEARTBEAT_SECONDS = 30
+
+
+def heartbeat_line(stage: str, seconds: float) -> str:
+    """One short line for the live log of a long stage: free memory, used swap, free disk, load, the biggest processes. If the runner dies, the last line shows what it looked like (only if the platform keeps
+    the streamed part of the log, which it did not in the earlier losses); numbers and process names only."""
+    import runner_monitor as M
+
+    row, _ = M.sample(time.time() - seconds, None, Path(os.environ.get("VYVY_DIAG", ".diag")))
+    keep = {k: row.get(k) for k in ("mem_available_mb", "swap_used_mb", "disk_free_gb_root", "disk_free_gb_mnt", "load1", "top_processes") if row.get(k) not in (None, "")}
+    return f"[heartbeat] {stage} {int(seconds)}s " + " ".join(f"{k}={v}" for k, v in keep.items())
+
+
 def progress(line: str) -> None:
     """One line per stage into the progress file of the resource monitor (VYVY_PROGRESS), if there is one."""
     f = os.environ.get("VYVY_PROGRESS")
@@ -141,9 +154,16 @@ def progress(line: str) -> None:
 def run(name: str, argv: list[str]) -> None:
     print(f"[rebuild] {name}", flush=True)
     progress(f"rebuild:{name}")
-    r = subprocess.run(argv)
-    if r.returncode != 0:
-        raise SystemExit(f"Schritt {name} endete mit {r.returncode}")
+    proc = subprocess.Popen(argv)
+    start = time.time()
+    while True:
+        try:
+            code = proc.wait(timeout=HEARTBEAT_SECONDS)
+            break
+        except subprocess.TimeoutExpired:
+            print(heartbeat_line(name, time.time() - start), flush=True)
+    if code != 0:
+        raise SystemExit(f"Schritt {name} endete mit {code}")
 
 
 def build(doc: dict, key: str, llama_src: Path, quantize_bin: str, work: Path, dest: Path, python: str | None = None) -> int:
