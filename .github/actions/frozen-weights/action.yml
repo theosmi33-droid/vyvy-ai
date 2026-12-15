@@ -51,6 +51,7 @@ runs:
         path: .frozen/bin
         key: frozen-quantize-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.plan.outputs.runtime_commit }}-${{ steps.plan.outputs.flags_hash }}
     - name: Build llama-quantize (only without a cache hit)
+      timeout-minutes: 20
       if: steps.qcache.outputs.cache-hit != 'true'
       shell: bash
       env:
@@ -64,16 +65,19 @@ runs:
         [ -n "$found" ] || { echo "llama-quantize wurde nicht gebaut"; exit 1; }
         cp "$found" .frozen/bin/
     - name: Converter environment (own virtual environment, so that it cannot disturb the caller's packages)
+      timeout-minutes: 20
       shell: bash
       run: |
         set -euo pipefail
+        date -u +"%H:%M:%S Beginn der Paketinstallation"
         python -m venv .frozen/venv
         if [ -x .frozen/venv/bin/python ]; then PY=.frozen/venv/bin/python; else PY=.frozen/venv/Scripts/python.exe; fi
         "$PY" -m pip install -q --index-url https://download.pytorch.org/whl/cpu torch || "$PY" -m pip install -q torch
-        "$PY" -m pip install -q -r .frozen/llama/requirements/requirements-convert_hf_to_gguf.txt numpy
+        "$PY" -m pip install -r .frozen/llama/requirements/requirements-convert_hf_to_gguf.txt numpy
         "$PY" -m pip install -q ./.frozen/llama/gguf-py
         "$PY" -m pip install -q --extra-index-url https://download.pytorch.org/whl/cpu $(python tools/rebuild_frozen.py pins)
         "$PY" -m pip list 2>/dev/null | grep -i -E "^(torch|numpy|sentencepiece|transformers|gguf) " | tee -a "$GITHUB_STEP_SUMMARY"
+        date -u +"%H:%M:%S Ende der Paketinstallation"
         echo "PY=$PY" >> "$GITHUB_ENV"
     - name: Swap and work area on the large temporary disk (Linux)
       if: runner.os == 'Linux'
@@ -89,6 +93,7 @@ runs:
       shell: bash
       run: echo "FROZEN_WORK=${RUNNER_TEMP}/frozen" >> "$GITHUB_ENV"
     - name: Rebuild, verify against the operating profile (a deviation ends this job with exit 3)
+      timeout-minutes: 60
       id: done
       shell: bash
       env:
