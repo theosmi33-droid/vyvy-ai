@@ -31,7 +31,7 @@ Anlass: Der Auditor wies am 15.12.2026 darauf hin, dass Actions-Artefakte eines 
 3. Läufer sind flüchtig, aber GitHub-Infrastruktur; Protokolle sind öffentlich: der Ablauf gibt Dateinamen, Größen und Prüfsummen aus, nie Inhalte oder Token (GitHub maskiert Geheimnisse, das schützt nicht vor jedem Muster).
 4. Die Regel, dass Läufe öffentlicher Repositories kein privates Minutenkontingent verbrauchen, ist die bekannte Regel von GitHub; hier nicht gemessen und änderbar.
 5. Aktionen sind auf Commit-Hashes festgelegt; ein Fehler in Werkzeugen des Läufers (zum Beispiel `gh`) bleibt möglich.
-6. Eine zweite Sicherung (Forgejo im Heimnetz) existiert noch nicht; bis dahin ist das private GitHub-Archiv die einzige.
+6. Es gibt keine zweite Sicherung außerhalb von GitHub: Entscheid des Eigentümers vom 15.12.2026, alles bleibt zu 100 % in GitHub (ein Forgejo im Heimnetz wird nicht eingerichtet, der Speicher fehlt). Das private GitHub-Archiv ist die einzige Kopie der eigenen Dateien; ihr Verlust (Kontosperre, Löschung, Ausfall) wäre nur durch den byte-genauen Nachbau aus dem Original auffangbar (Action `frozen-weights`, Nachweis siehe `research/ARCHIVE_STATUS.md`).
 
 
 ## Bewertung der übrigen Bestände (15.12.2026, Entscheidung offen, nichts gelöscht)
