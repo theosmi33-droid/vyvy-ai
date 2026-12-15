@@ -251,3 +251,24 @@ def test_a_bare_pointing_question_after_a_clause_is_no_second_request():
     for part in ("was ist da?", "Und was ist denn da?", "was ist eigentlich dort"):
         assert R._request_like(part) is False
     assert R._request_like("was ist da geschrieben?") is True  # a real object stays a request
+
+
+def test_a_fragment_that_only_restates_the_object_or_rules_a_day_out_is_no_part_of_its_own():
+    """Befund 15.12.2026 (human Seeds 5 bis 7, Edge nach der ersten Korrektur): „Wie sieht mein heute aus, Termine meine ich“ und „übermorgen bitte, nicht übernächsten Freitag“ wurden in zwei Anfragen zerlegt."""
+    for part in ("Termine meine ich", "ich meine Termine", "nicht übernächsten Freitag.", "Aufgaben meinte ich"):
+        assert R._restates_or_denies(part) is True
+    for part in ("übermorgen bitte", "was ist da?", "nicht die Rechnung von Peter bitte jetzt sofort", "Welche Aufgaben sind überfällig?", "Termine meine ich?"):
+        assert R._restates_or_denies(part) is False
+
+
+def test_the_extraction_prompt_asks_for_the_words_of_the_note_because_the_title_is_checked_against_them():
+    """Befund 15.12.2026 (H17, zwei Seeds): das Modell schrieb „senden“ für „schicken“, die Titelprüfung (nur Wörter der Notiz) verwarf die Aufgabe."""
+    import datetime as dt
+
+    system = R.note_extraction_messages("Bitte Unterlagen schicken", dt.date(2026, 12, 7))[0]["content"]
+    assert "in den Worten der Notiz" in system and "keine Synonyme" in system
+
+
+def test_a_fragment_of_several_sentences_is_a_request_only_if_one_sentence_is_one():
+    assert R._request_like("was ist da? Das brauche ich gleich für ein Gespräch.") is False
+    assert R._request_like("was ist da? Zeig mir die Mail von Peter") is True

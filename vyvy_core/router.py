@@ -71,7 +71,7 @@ ROUTE_PROMPT = """Du wählst für eine deutsche Büroanfrage genau ein Werkzeug.
 Werkzeuge:
 - calendar_find: einen Termin nach Stichwort oder Person suchen, wenn KEIN Tag genannt ist („Wann ist mein Termin mit Frau Jansen?“; query: das Stichwort)
 - calendar_day: Termine eines Tages, auch als Tagesübersicht gefragt („was ist heute bei mir los?“, „was liegt an?“; ein Gruß wie „Guten Morgen“ ist kein Tag) (date: der gemeinte Tag in den Worten des Textes, Tippfehler und Dialektformen berichtigt (heut = heute), z. B. morgen, nächsten Dienstag, in drei Tagen, 9.12.; bei einer Korrektur wie „nein, ich meinte …“ der zuletzt gemeinte Tag; nie ein selbst gerechnetes Datum)
-- tasks_overdue: alle Aufgaben, deren Frist vorbei ist: überfällig, im Verzug, verpasst, versäumt, hinterher, längst fällig („woran hätte ich schon sein müssen?“, „was habe ich verpasst?“)
+- tasks_overdue: alle Aufgaben, deren Frist vorbei ist: überfällig, abgelaufen, im Verzug, verpasst, versäumt, hinterher, längst fällig („woran hätte ich schon sein müssen?“, „was habe ich verpasst?“)
 - tasks_find: nur eine FRAGE nach dem Stand EINER bestimmten Aufgabe („Ist die Aufgabe mit dem Angebot Kraus überfällig?“; query: das Stichwort). Eine Aufgabe, die jemand ansagt oder anlegen lässt („Aufgabe Lieferplan Becker Donnerstag“, „neue Aufgabe …“), ist task_from_note
 - time_sum: gearbeitete Stunden (period: der gemeinte Zeitraum in den Worten der Person, z. B. diese Woche, letzte Woche, November, vom 1. bis 4. Dezember)
 - mail_summary: E-Mail verstehen oder zusammenfassen (mail_id aus der Liste)
@@ -185,9 +185,20 @@ _FILLER_WORDS = frozenset("bitte einmal mal kurz mir mich uns du ihr sie doch no
 _DEICTIC = frozenset("da dort denn eigentlich überhaupt so alles hier".split())  # words that point back at what the sentence already named ("was ist da?" after "Termine am 9.12.")
 
 
+_RESTATEMENT = re.compile(r"(?i)^\W*(?:(?:\w+\s+){0,2}(?:meine|meinte)\s+ich|ich\s+(?:meine|meinte)\s+\w+|nicht\s+(?:\w+\s+){0,3}\w+)\W*$")
+
+
+def _restates_or_denies(part: str) -> bool:
+    """"Termine meine ich", "ich meine Termine", "nicht übernächsten Freitag": a fragment that only names the object again or rules an alternative out. It belongs to the request before it and is no part of its own."""
+    return "?" not in part and len(part.split()) <= 5 and bool(_RESTATEMENT.match(part.strip()))
+
+
 def _request_like(part: str) -> bool:
     """A fragment is a request when it asks (question mark or a question or command opener); a filler or a remark is not, and is not reported as unanswerable. A BARE POINTING question ("was ist da?": only
     openers, fillers and a word that points back) asks about what the words before it already named: it is no request of its own and no unanswerable second part."""
+    sentences = [x for x in re.split(r"(?<=[.!?])\s+", part.strip()) if x]
+    if len(sentences) > 1:  # "was ist da? Das brauche ich gleich für ein Gespräch.": it is a request only if one of its sentences is one
+        return any(_request_like(x) for x in sentences)
     words = re.findall(r"[a-zäöüß]+", part.lower())
     if words and all(w in _QUESTION_OPENERS or w in _FILLER_WORDS or w in _DEICTIC for w in words) and any(w in _DEICTIC for w in words):
         return False
@@ -207,7 +218,7 @@ def _sender(title: str) -> str:
 
 def note_extraction_messages(note: str, today) -> list[dict]:
     """The messages of the extraction call for a dictated task (title, due, person); one place, so that the training export writes exactly what the engine sends."""
-    return [{"role": "system", "content": f"Entnimm der Sprachnotiz Titel, Frist (JJJJ-MM-TT, heute, morgen, ein Wochentag wie in der Notiz, oder null) und Person (oder null). Nur Angaben aus der Notiz. Heute ist {today.isoformat()}."},
+    return [{"role": "system", "content": f"Entnimm der Sprachnotiz Titel, Frist (JJJJ-MM-TT, heute, morgen, ein Wochentag wie in der Notiz, oder null) und Person (oder null). Nur Angaben aus der Notiz; der Titel nennt die Tätigkeit in den Worten der Notiz (keine Synonyme, schicken bleibt schicken). Heute ist {today.isoformat()}."},
             {"role": "user", "content": note}]
 
 
@@ -666,6 +677,10 @@ class Assistant:
             parts, strict = items, True
         if len(utterance.split()) < 5:
             return None
+        if any(_restates_or_denies(p) for p in parts):  # the words before it already are the whole request: the single way reads them together
+            parts = [p for p in parts if not _restates_or_denies(p)]
+            if len(parts) < 2:
+                return None
         sub = [(p, self._ask(who, p, catalog)) for p in parts[:5]]
         if strict and (len(sub) < 2 or any(a.trace.get("route", {}).get("tool") not in T.TOOLS or a.status in ("needs_confirmation", "refused") for _, a in sub)):
             return None
