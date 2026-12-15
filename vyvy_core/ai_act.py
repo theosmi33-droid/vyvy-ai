@@ -233,9 +233,6 @@ def classify_request(text: str, context: list[str] | tuple[str, ...] = (), count
     return Classification(False)
 
 
-def mentions_persons(text: str) -> bool:
-    return bool(re.search(_PERSON, text, re.I))
-
 
 JUDGEMENT = re.compile(
     r"(?:\b(?:ist|wäre|waere|erscheint|scheint|sind)\s+(?:sehr\s+|gut\s+|am\s+besten\s+|nicht\s+|eher\s+)?(?:geeignet|ungeeignet|qualifiziert|unqualifiziert|leistungsschwach|leistungsstark|überqualifiziert|ueberqualifiziert|zuverlässig|unzuverlässig)\b|"

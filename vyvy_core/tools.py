@@ -429,11 +429,6 @@ def _fold(s: str) -> str:
     return s.lower().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
 
 
-def _stem(word: str) -> str:
-    """Kept for callers that still want a stem: short words by their first six letters, long compounds almost whole."""
-    w = _fold(word)
-    return w[:6] if len(w) < 8 else w[:len(w) - 2]
-
 
 _ENDINGS = ("ern", "en", "er", "es", "em", "e", "n", "s")
 
