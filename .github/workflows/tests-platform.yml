@@ -64,7 +64,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          python -m pytest -q -rs tests/test_vsae_isolate.py tests/test_vsae_isolated_documents.py tests/test_runtime_failsafe.py --junitxml=junit.xml 2>&1 | tee out.txt | tail -40 | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m pytest -q -rs tests/test_vsae_isolate.py tests/test_vsae_isolated_documents.py tests/test_runtime_failsafe.py tests/test_win_job.py --junitxml=junit.xml 2>&1 | tee out.txt | tail -40 | tee -a "$GITHUB_STEP_SUMMARY"
           RC=${PIPESTATUS[0]}
           python tools/ci_gate.py summarize junit.xml --sha "$GITHUB_SHA" | tee result.json | tee -a "$GITHUB_STEP_SUMMARY"
           exit $RC
