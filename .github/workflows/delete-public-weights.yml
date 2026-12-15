@@ -1,0 +1,41 @@
+name: One-time removal of the two public frozen weight artifacts (after the verified private backup)
+
+# Owner decision 15.12.2026: after the verified backup in the private archive (run 49494475474, release archiv-2026-12-14, restore job green) exactly TWO public Actions artifacts are deleted: `vyvy-quant-files` of
+# the runs 48203573862 (Edge) and 48224502178 (Professional). Nothing else. The step first re-checks the backup in the private release (parts of both runs present, total size) with the archive token, and refuses
+# to delete otherwise. The workflow is removed again after its one use. Only workflow_dispatch, no other trigger.
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check the private backup, then delete exactly the two artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE_TOKEN: ${{ secrets.VYVY_ARCHIVE_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [ -n "$ARCHIVE_TOKEN" ] || { echo "kein Archiv-Token: nichts gelöscht"; exit 1; }
+          assets="$(GH_TOKEN="$ARCHIVE_TOKEN" gh release view archiv-2026-12-14 --repo theosmi33-droid/vyvy-archive --json assets --jq '.assets[]|"\(.name) \(.size)"')"
+          echo "$assets" | awk '{print $1}' | grep -q '^artifact-48203573862+++q40-ple-q3.gguf.part-00$' || { echo "Edge-Teile fehlen im privaten Release: nichts gelöscht"; exit 1; }
+          echo "$assets" | awk '{print $1}' | grep -q '^artifact-48224502178+++q40-ple-q3.gguf.part-00$' || { echo "Professional-Teile fehlen im privaten Release: nichts gelöscht"; exit 1; }
+          total="$(echo "$assets" | awk '{s+=$2} END {print s}')"
+          [ "$total" -ge 6500000000 ] || { echo "Release zu klein ($total Byte): nichts gelöscht"; exit 1; }
+          for run in 48203573862 48224502178; do
+            gh api "repos/$REPO/actions/runs/$run/artifacts" --jq '.artifacts[]|select(.name=="vyvy-quant-files" and .expired==false)|.id' | while read -r id; do
+              echo "lösche Artefakt $id (vyvy-quant-files, Lauf $run)"
+              gh api -X DELETE "repos/$REPO/actions/artifacts/$id"
+            done
+          done
+          for run in 48203573862 48224502178; do
+            left="$(gh api "repos/$REPO/actions/runs/$run/artifacts" --jq '[.artifacts[]|select(.name=="vyvy-quant-files" and .expired==false)]|length')"
+            echo "Lauf $run: verbleibende öffentliche Gewichtsartefakte: $left"
+            [ "$left" = 0 ]
+          done
