@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "stand": "13.12.2026",
+ "stand": "15.12.2026",
  "note": "Bestandsprüfung gegen die verbindliche Definition of Done (17 Punkte, Owner-Entscheid 09.12.2026, Architecture Freeze & Product Maturity). VERIFIED nur mit Nachweis in der Datei und gemessenen Läufen und ohne offene Lücke; grüne Unit-Tests sind kein Ersatz für Echtläufe oder Produktabnahmen. PARTIAL = Teile nachgewiesen, Lücke benannt; OPEN = nicht begonnen oder ohne Nachweis; BLOCKED = hängt an einer Entscheidung, Hardware oder Prüfung außerhalb der Entwicklung (blocked_by). Geprüft von tools/compliance_check.py --register core/release_readiness.json. Schema 2 (13.12.2026): je Punkt Evidenzklasse (NOT_EXERCISED, SIMULATED, CLOUD_VERIFIED, REAL_HARDWARE_VERIFIED, PRODUCT_QUALIFIED; die stärkste Evidenz, die für den Kern der Anforderung vorliegt, nie abgeleitet), letzter geprüfter Commit, Modellartefakt, Plattform, Messwerte, Verantwortung und nächste Maßnahme. Der Status wird nie automatisch gehoben; gemessene Ergebnisse werden über tools/readiness_update.py eingetragen.",
  "items": [
   {
@@ -224,7 +224,7 @@
    "dod": 9,
    "group": "Sicherheit und Souveränität",
    "requirement": "Privates vollständiges Modellarchiv",
-   "status": "BLOCKED",
+   "status": "PARTIAL",
    "evidence": [
     {
      "file": "research/provenance/gemma-4-e2b-it-qat-unquantized.json",
@@ -239,36 +239,45 @@
      "contains": "restore:"
     }
    ],
-   "runs": [],
-   "gap": "Owner-Entscheid 09.12.2026: alles in der GitHub-Cloud, privat. Die eigenen Dateien liegen bis dahin nur als Lauf-Artefakte im öffentlichen Projektrepository (Ablauf 16.12.2026). Der Arbeitsablauf für das private Archiv samt Wiederherstellungsbeweis ist bereit (docs/private-archive/), braucht aber ein privates Repository des Owners; bis dessen Lauf grün ist, ist nichts gesichert. EU-Datenresidenz von GitHub ist nicht zugesagt.",
-   "blocked_by": "privates GitHub-Repository des Owners (drei Handgriffe, docs/private-archive/README.md)",
-   "next": "Owner legt das private Repository an und startet den Arbeitsablauf; der Lauf des Wiederherstellungsauftrags ist der Nachweis",
-   "evidence_class": "NOT_EXERCISED",
+   "runs": [
+    "49494475474",
+    "49497394150"
+   ],
+   "gap": "Das private Archiv besteht (Repository im eigenen Konto, Tags archiv-2026-12-14 und archiv-2026-12-14-offiziell): beide eigenen Dateien, beide offiziellen Rückfalldateien und die Quelltexte beider Laufzeitstände sind gesichert und durch einen Wiederherstellungslauf gegen die Prüfsummen der Betriebsprofile verifiziert (research/ARCHIVE_STATUS.md). Offen: es ist die EINZIGE Kopie (kein zweiter Ort außerhalb des GitHub-Kontos, Entscheid des Eigentümers 15.12.2026: alles in GitHub); die Wiederherstellung hängt am Konto; die Datenresidenz von GitHub ist nicht zugesagt; der Nachbau der eigenen Dateien aus dem Original ist die einzige weitere Quelle und für Professional noch nicht belegt.",
+   "next": "Zweite unabhängige Wiederherstellung nach einer Frist prüfen (Archiv unverändert, Wiederherstellungslauf wiederholen); Nachbau Professional belegen (Punkt 10)",
+   "evidence_class": "CLOUD_VERIFIED",
    "checked_commit": "6f5abbc",
    "model_artifact": "—",
-   "platform": "kein Archivzielort vorhanden",
-   "measures": "Beide eigenen Dateien sind aus der Quelle byte-genau neu erzeugbar (Läufe 48819976549, 48827873996, mit Netz); ein privates Archiv des Eigentümers besteht nicht; Lauf-Artefakte laufen am 16.12.2026 ab (E2B 02:29 UTC, E4B 05:46 UTC)",
+   "platform": "privates GitHub-Repository des Eigentümers (Release), Wiederherstellung auf einem gehosteten Läufer",
+   "measures": "Archivlauf 49494475474 und Lauf 49497394150 (offizielle Rückfalldateien) grün, Wiederherstellungsjobs grün, Prüfsummen gleich den Profilen; Secret und Token danach entfernt (15.12.2026)",
    "owner": "Eigentümer (Zielort), Session (Sicherungspaket research/ARCHIVE_PACKAGE.md)"
   },
   {
    "dod": 10,
    "group": "Sicherheit und Souveränität",
    "requirement": "Netzisolierter Wiederaufbau",
-   "status": "OPEN",
+   "status": "PARTIAL",
    "evidence": [
     {
-     "file": "tools/quant_recipe.py",
-     "contains": "argv"
+     "file": "tools/rebuild_frozen.py",
+     "contains": "IDENTICAL"
+    },
+    {
+     "file": "core/rebuild_environment.json",
+     "contains": "bf16_sha256"
     }
    ],
-   "runs": [],
-   "gap": "Die Quantisierung läuft in der Cloud mit Netz (Gewichte, Pakete, Laufzeit-Quelltext). Es gibt kein Offline-Paket der Bauwerkzeuge, keinen Nachweis eines Aufbaus ohne Netz und keine Prüfung, dass der Bau dieselben Bytes ergibt (die Herstellerdatei wurde in Größe und Maß, nicht bytegleich reproduziert). Es sind ZWEI Laufzeitstände im Einsatz (Gemma: ggml-org/llama.cpp, Qwen-Rückfall: Fork PrismML-Eng/llama.cpp, je fester Commit) plus Unsloth-GGUF für den Rückfall: beide gehören in das Archiv und den Wiederaufbau.",
-   "next": "Bauumgebung festschreiben (Quelltext, Python-Pakete, Laufzeit-Commit), Aufbau ohne Netz auf einem Läufer ohne Zugriff, Prüfsumme vergleichen",
-   "evidence_class": "NOT_EXERCISED",
-   "checked_commit": "6f5abbc",
+   "runs": [
+    "49513188879",
+    "49527896844"
+   ],
+   "gap": "Edge: der Nachbau aus dem aufgezeichneten Original mit festen Paketständen und dem Läuferabbild ubuntu-26.04 (gcc 15.2.0) ergibt in zwei getrennten Läufen genau die Prüfsumme des Profils (BF16-Zwischenstufe und Endprüfsumme gleich). Auf ubuntu-24.04 weicht die Quantisierung ab (belegt, Läufe 49500058828 und 49511031308): das Läuferabbild gehört zur Bauumgebung. Offen: Professional (E4B) ohne Lauf mit Ergebnis auf ubuntu-26.04 (zwei Läufe als Läuferverlust beendet, Ursache unbelegt, research/RUNNER_FINDINGS.md); kein Aufbau ohne Netz (Original, Pakete und Quelltext kommen aus dem Netz); Windows, macOS und ARM nicht belegt; zwei Laufzeitstände und die Unsloth-Dateien des Rückfalls gehören in den Wiederaufbau (der Rückfall liegt im Archiv).",
+   "next": "Professional zweimal belegen; Aufbau ohne Netz auf einem Läufer ohne Zugriff (Pakete und Quelltext vorab ins Archiv, Prüfsumme vergleichen)",
+   "evidence_class": "CLOUD_VERIFIED",
+   "checked_commit": "b1c2de8",
    "model_artifact": "—",
-   "platform": "gehosteter Runner mit Netz (Neuerzeugung), nicht netzisoliert",
-   "measures": "Neuerzeugung mit Netz bytegenau (zwei Läufe); Aufbau ohne Netz nicht ausgeführt",
+   "platform": "gehosteter Runner ubuntu-26.04 mit Netz, Edge",
+   "measures": "Edge zweimal IDENTICAL (Läufe 49513188879, 49527896844); Professional offen; kein netzloser Aufbau",
    "owner": "Session (Messung)"
   },
   {

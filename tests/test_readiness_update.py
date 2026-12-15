@@ -46,10 +46,10 @@ def test_a_run_alone_never_raises_to_hardware_or_product_qualification(reg):
 
 
 def test_a_cloud_claim_needs_a_run_and_a_real_commit(reg):
-    item = next(q for q in reg["items"] if q["dod"] == 9)
+    item = next(q for q in reg["items"] if q["dod"] == 14)
     assert not item["runs"]
     with pytest.raises(ValueError, match="Lauf"):
-        ru.record(reg, 9, evidence_class="CLOUD_VERIFIED", commit="abcdef1", runs=[], platform="x", measures="x")
+        ru.record(reg, 14, evidence_class="CLOUD_VERIFIED", commit="abcdef1", runs=[], platform="x", measures="x")
     with pytest.raises(ValueError, match="checked_commit"):
         ru.record(reg, 4, evidence_class="CLOUD_VERIFIED", commit="main", runs=[1], platform="x", measures="x")
 

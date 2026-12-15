@@ -48,7 +48,7 @@ def test_the_release_readiness_register_covers_the_17_points_with_evidence_and_n
     assert {q["status"] for q in READY["items"]} <= {"VERIFIED", "PARTIAL", "OPEN", "BLOCKED"}
     assert all(q["blocked_by"] for q in READY["items"] if q["status"] == "BLOCKED")
     assert not [q for q in READY["items"] if q["status"] == "VERIFIED" and not q["runs"]]  # a point is verified only with measured runs
-    assert [q["dod"] for q in READY["items"] if q["status"] == "BLOCKED"] == [3, 9, 15, 16]  # hardware, private archive, legal review, independent acceptance: nothing the development can decide
+    assert [q["dod"] for q in READY["items"] if q["status"] == "BLOCKED"] == [3, 15, 16]  # hardware, legal review, independent acceptance: nothing the development can decide (the private archive exists since 15.12.2026: point 9 is PARTIAL)
 
 
 def test_a_readiness_entry_that_claims_verification_without_measured_runs_or_with_an_open_gap_is_found():
