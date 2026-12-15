@@ -29,7 +29,8 @@ runs:
         FLAGS: ${{ inputs.flags }}
       run: |
         set -euo pipefail
-        [[ "$PROFILE_ID" =~ ^[a-z0-9./-]{3,80}$ && "$TARGETS" =~ ^[A-Za-z0-9_ -]{3,80}$ && "$FLAGS" =~ ^[A-Za-z0-9_=\ .-]{0,300}$ ]] || { echo "unzulässige Eingabe"; exit 1; }
+        re_profile='^[a-z0-9./-]{3,80}$'; re_targets='^[A-Za-z0-9_[:space:]-]{3,80}$'; re_flags='^[A-Za-z0-9_=[:space:].-]{0,250}$'
+        [[ "$PROFILE_ID" =~ $re_profile && "$TARGETS" =~ $re_targets && "$FLAGS" =~ $re_flags ]] || { echo "unzulässige Eingabe"; exit 1; }
         python - >> "$GITHUB_OUTPUT" <<'PY'
         import hashlib, os, sys
         sys.path.insert(0, ".")

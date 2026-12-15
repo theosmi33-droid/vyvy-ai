@@ -423,6 +423,7 @@ def main(argv: list[str] | None = None) -> int:
              rep["hostswitch"])
         rt = cur["rt"]
         globals()["_SUP"] = rt.sup
+        group = Path(rt.protection["group"]) if rt.protection.get("group") else None  # the new group of the reloaded text model
 
     if a.suites:
         from vyvy_core import virtual_office_report as VR  # noqa: F401
