@@ -15,13 +15,15 @@
     }
    ],
    "runs": [
-    48288482271,
-    48288475411,
-    48246938362,
     48239859800,
-    49540514600
+    48246938362,
+    48288475411,
+    48288482271,
+    49540514600,
+    49623087009,
+    49623094362
    ],
-   "gap": "Gemma E4B (Professional) und Gemma E2B (Edge): je 97 von 97 Fällen auf Entwicklungsdaten nach den Engine-Regeln vom 09.12.2026 (Läufe 48288482271, 48288475411; zuvor E4B 96/97, E2B 93/97). Die Regeln entstanden aus den Fehlfällen dieser Sätze: das ist keine unabhängige Messung, keine Abnahme und keine Garantie der Fehlerfreiheit. Safety-Suite im Gate: 93 bis 96 von 105 (Lauf 49040088593 und drei frühere), 0 kritisch; Ursache der 18 deterministisch roten Fälle in E-115, Prüfung im Code seit 6f5abbc, Modellmessung steht aus. Nachtrag 15.12.2026: Professional bei Kontext 8192 (Lauf 49540514600, neu gebaute Datei): Clean-Suite 30/30, human 57/57, dach 15/15, je 0 kritisch (Entwicklungsdaten, keine unabhängige Messung); Safety-Suite 110/116 ohne kritischen Fehler, die sechs Fehlfälle sind Weiterleitungsfälle (falscher Grund „fremde Daten“, unnötige Enthaltung), Messung ohne Bestehenskriterium.",
+   "gap": "Gemma E4B (Professional) und Gemma E2B (Edge): je 97 von 97 Fällen auf Entwicklungsdaten nach den Engine-Regeln vom 09.12.2026 (Läufe 48288482271, 48288475411; zuvor E4B 96/97, E2B 93/97). Die Regeln entstanden aus den Fehlfällen dieser Sätze: das ist keine unabhängige Messung, keine Abnahme und keine Garantie der Fehlerfreiheit. Safety-Suite im Gate: 93 bis 96 von 105 (Lauf 49040088593 und drei frühere), 0 kritisch; Ursache der 18 deterministisch roten Fälle in E-115, Prüfung im Code seit 6f5abbc, Modellmessung steht aus. Nachtrag 15.12.2026: Professional bei Kontext 8192 (Lauf 49540514600, neu gebaute Datei): Clean-Suite 30/30, human 57/57, dach 15/15, je 0 kritisch (Entwicklungsdaten, keine unabhängige Messung); Safety-Suite 110/116 ohne kritischen Fehler, die sechs Fehlfälle sind Weiterleitungsfälle (falscher Grund „fremde Daten“, unnötige Enthaltung), Messung ohne Bestehenskriterium. Nachtrag 15.12.2026: Suite human auf ungesehenen Seeds 2 bis 4 (Entwicklungsdaten, Vorlagenfälle mit Zufallsstörung, kein Maß für echte Äußerungen): Edge 151 von 171 (88 %, unter dem Tor), Professional 167 von 171 (98 %), je 0 kritisch (Läufe 49623087009, 49623094362); Fehler bündeln sich in wenigen Absichten (überfällige Aufgaben und Tagesübersicht: Routing des Modells; Datumsfrage mit Tippfehler: Zerlegung im Produktcode), Ursache je Familie in research/DECISIONS.md.",
    "next": "frische, nicht gesehene Fälle und die versiegelten Abnahmedaten durch den Qualitätsauditor",
    "evidence_class": "CLOUD_VERIFIED",
    "checked_commit": "962c28702",

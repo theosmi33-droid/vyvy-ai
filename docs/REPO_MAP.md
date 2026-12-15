@@ -1,6 +1,6 @@
 # Wegweiser: was gilt, was ist Vergleich, was ist Altbestand
 
-Stand 09.12.2026. Dieses Dokument trennt im Repository, was **aktuell** gilt, was **Messung oder Referenz** ist und was **Altbestand** einer früheren Linie ist. Ein Test (`tests/test_repo_map.py`) hält es vollständig: jeder Ordner und jede Datei der obersten Ebene und jeder Arbeitsablauf steht hier genau einmal.
+Stand 15.12.2026. Dieses Dokument trennt im Repository, was **aktuell** gilt, was **Messung oder Referenz** ist und was **Altbestand** einer früheren Linie ist. Ein Test (`tests/test_repo_map.py`) hält es vollständig: jeder Ordner und jede Datei der obersten Ebene und jeder Arbeitsablauf steht hier genau einmal.
 
 Die aktuelle Linie: modellunabhängiger Kern, eingefrorene Modellbasis bis zum internen Release Candidate am 31.12.2026 (Registry `core/model_registry.json`, Block `freeze`), eigene Quantisierung, Betriebsprofile, Produktstartweg mit Wächter. Der Stand der Freigabe steht in `core/release_readiness.json` (Bericht `research/reports/READINESS.md`), die Entscheidungen mit Messwerten in `research/DECISIONS.md` (neueste zuerst). Frühere Linie: LoRA-Adapter auf Qwen2.5 und der Intent-Benchmark; sie bleibt als Nachweis erhalten und wird nicht weiterentwickelt.
 
@@ -19,8 +19,8 @@ Die aktuelle Linie: modellunabhängiger Kern, eingefrorene Modellbasis bis zum i
 | `core/` | aktuell | Daten statt Code: Registry, Betriebsprofile, Hardwareklassen, Messwerte, Reife- und Compliance-Register; `candidate_config.json` ist Altbestand (eingefrorene Konfiguration RC2 der Qwen-Phase, `tools/freeze.py verify` meldet seit den Änderungen der Engine Abweichungen; für den Release Candidate wird sie neu gebaut) |
 | `tools/` | aktuell, gemischt | Qualifikation, Quantisierung, Echtläufe, Prüfer, Stückliste; Werkzeuge der Adapterlinie stehen darin weiter (siehe Arbeitsabläufe) |
 | `tests/` | aktuell | Tests der Engine, der Werkzeuge und der Register; die breite Menge läuft nur auf GitHub |
-| `docs/` | aktuell, gemischt | Verträge und Konzepte; `benchmark-legacy.md` ist Altbestand, `EXECUTOR_HANDOVER.md` Abschnitt 6 ist als überholt gekennzeichnet |
-| `research/` | aktuell, gemischt | `DECISIONS.md`, `reports/`, `manifests/`, `provenance/`, `upstream/`, `sbom/`, `acceptance/` sind aktuell; `moe/`, `qwen4/`, `kernels/`, `notebooks/`, `archive/` sind Forschung oder Archiv |
+| `docs/` | aktuell, gemischt | Verträge und Konzepte; `benchmark-legacy.md` ist Altbestand; `EXECUTOR_HANDOVER.md` ist die kurze gültige Übergabe (die frühere Fassung liegt unter `research/archive/`) |
+| `research/` | aktuell, gemischt | `DECISIONS.md` (nur 10.12.2026 ff.; ältere Einträge: `archive/DECISIONS_2026-12-06_bis_2026-12-09.md`), `reports/`, `manifests/`, `provenance/`, `upstream/`, `sbom/`, `acceptance/` sind aktuell; `moe/`, `qwen4/`, `kernels/`, `notebooks/`, `archive/` sind Forschung oder Archiv |
 | `.github/` | aktuell, gemischt | Arbeitsabläufe, nach Zustand aufgeteilt (unten) |
 | `vsae/` | Forschung | Eigenbau-Bausteine (Laufzeit-Backend, Dokumente, Gedächtnis, Wächter, Audio); der aktuelle Produktstartweg nutzt sie nicht, Tests halten sie lauffähig |
 | `training/` | Altbestand | LoRA-Training und synthetische Trainingssätze der Adapterlinie |
@@ -58,7 +58,7 @@ Die aktuelle Linie: modellunabhängiger Kern, eingefrorene Modellbasis bis zum i
 |---|---|---|
 | Branches `lokal/*` (23) | Altbestand | Zweige früherer Arbeitsstände; nichts davon ist `main`, gelöscht wird nichts ohne Entscheidung des Eigentümers |
 | Releases `vyvy-1.5b-*` und `vyvy-7b-*` (14) und Tags | Altbestand | Adapter-Releases der früheren Linie (die meisten als „rejected“ gekennzeichnet; „Latest“ ist `vyvy-7b-d8c7e19e3` vom 22.11.2026); das aktuelle Produkt hat noch kein Release |
-| Läufe und Artefakte | aktuell | Eigene Modelldateien liegen als Artefakt `vyvy-quant-files` bis zum 16.12.2026; Sicherung: `docs/private-archive/` |
+| Läufe und Artefakte | aktuell | Es gibt keine öffentlichen Gewichtsartefakte; die eingefrorene Datei entsteht je Auftrag über `.github/actions/frozen-weights`; Sicherung: `docs/private-archive/` |
 
 ## Regel für Neues
 

@@ -581,7 +581,7 @@ def test_a_handed_over_kernel_that_waits_gets_a_notebook_pinned_to_the_commit_of
     assert current in (tmp_path / "notebooks" / "T-201-h.ipynb").read_text()
 
 
-def test_the_restart_block_names_leases_kernels_next_tasks_errors_and_acceptance(tmp_path, monkeypatch):
+def test_the_restart_block_names_leases_kernels_errors_and_derives_the_product_line(tmp_path, monkeypatch):
     monkeypatch.setattr(rc, "HANDOVERS", tmp_path)
     (tmp_path / "T-200-g.json").write_text(json.dumps({"task": "T-200-g", "lease": "a" * 12, "commit": "d" * 40, "pushed_at": "2026-12-06T13:05:17Z", "handed_over_by_run": "77"}))
     q = {"tasks": [gpu_task(acceptance="weights with sha256"), task("T-201-c", 4), task("T-202-d", 5, disabled=True, depends_on=["T-200-g"]), task("T-203-e", 6, depends_on=["T-200-g"])]}
@@ -590,11 +590,20 @@ def test_the_restart_block_names_leases_kernels_next_tasks_errors_and_acceptance
     rc.task_state(st, "T-200-g")["status"] = "active"
     rc.task_state(st, "T-202-d").update(status="locked", last_error="boom")
     rc.task_state(st, "T-203-e").update(status="pending", reason="waits for T-200-g")
-    text = "\n".join(rc.restart_block(st, q))
+    text = "\n".join(rc.restart_block(st, q, {"stop": False}))
     assert "vyvy-research-x state QUEUED" in text and "code commit " + "d" * 40 in text and "handed over by run 77" in text
     assert "Next three tasks that can start: T-201-c (P4)" in text and "T-203-e" not in text.split("Next three")[1].splitlines()[0]
     assert "boom" not in text  # a disabled task is no open error
-    assert "T-200-g (1)" in text and "Acceptance T-200-g: weights with sha256" in text
+    assert "Mission" not in text and "T-301" not in text and "Acceptance" not in text  # no typed mission or acceptance text: they go stale
+    reg = json.loads((rc.ROOT / "core" / "model_registry.json").read_text(encoding="utf-8"))
+    assert all(v["candidate"]["pack"] in text and v["fallback"]["pack"] in text for v in reg["classes"].values())  # the model line is derived from the registry
+    assert "Release status (core/release_readiness.json" in text and "stop = False" in text
+
+
+def test_while_the_owner_stop_switch_is_set_the_restart_block_offers_no_next_tasks():
+    q = {"tasks": [task("T-201-c", 4)]}
+    text = "\n".join(rc.restart_block(rc.new_state(), q, {"stop": True}))
+    assert "Next three tasks" not in text and "stop = True" in text and "nothing new starts" in text
 
 
 def test_a_task_that_runs_on_colab_is_released_never_dispatched_again_and_completed_from_its_result():
