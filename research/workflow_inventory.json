@@ -167,12 +167,15 @@
    "called_by": [],
    "used_by_queue": [],
    "references": {
+    "tests": [
+     "tests/test_workflow_inventory.py"
+    ],
     "tools": [
-     "tools/upstream_triage.py"
+     "tools/upstream_triage.py",
+     "tools/workflow_inventory.py"
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/workflow_inventory.json"
     ]
    },
@@ -195,9 +198,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "geschützt: Audio-Abnahme offen (rc_scope_open)",
+   "way_back": "-"
   },
   {
    "file": "audio-safety.yml",
@@ -721,10 +724,12 @@
    "called_by": [],
    "used_by_queue": [],
    "references": {
+    "tools": [
+     "tools/workflow_inventory.py"
+    ],
     "docs": [
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/reports/FAILURE_KB.md",
      "research/upstream/external_issues.json",
      "research/upstream/failure_kb.json",
@@ -750,9 +755,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-08; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "geschützt: Sicherheit: Vermischung im Prompt-Cache (Punkt 7)",
+   "way_back": "-"
   },
   {
    "file": "cache-repro.yml",
@@ -866,7 +871,6 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/experiments.json",
      "research/workflow_inventory.json"
     ]
@@ -892,9 +896,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Ergebnis in E-080; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
+   "way_back": "-"
   },
   {
    "file": "colab-probe.yml",
@@ -1012,7 +1016,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.2 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -1189,12 +1193,12 @@
    "used_by_queue": [],
    "references": {
     "tools": [
-     "tools/upstream_triage.py"
+     "tools/upstream_triage.py",
+     "tools/workflow_inventory.py"
     ],
     "docs": [
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/workflow_inventory.json"
     ]
@@ -1221,9 +1225,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "geschützt: Kontext Professional 8192 (rc_scope_open)",
+   "way_back": "-"
   },
   {
    "file": "data-check.yml",
@@ -1376,9 +1380,11 @@
    "called_by": [],
    "used_by_queue": [],
    "references": {
+    "tools": [
+     "tools/workflow_inventory.py"
+    ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/workflow_inventory.json"
     ]
    },
@@ -1399,9 +1405,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "geschützt: Speicher der Dokumentenverarbeitung (Punkt 4)",
+   "way_back": "-"
   },
   {
    "file": "engine-pair.yml",
@@ -1449,7 +1455,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.5 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 0.6 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -1490,7 +1496,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.6 Tagen gelaufen (in Arbeit)",
+   "reason": "zuletzt vor 0.7 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -1592,7 +1598,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 1.9 Tagen gelaufen (in Arbeit)",
+   "reason": "zuletzt vor 2.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -1630,9 +1636,9 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 10,
-    "last_run": "2026-12-15T09:57:12Z",
-    "last_conclusion": "success",
+    "total_runs": 14,
+    "last_run": "2026-12-15T11:29:25Z",
+    "last_conclusion": "failure",
     "active_now": 0
    },
    "required_status_check": false,
@@ -1791,7 +1797,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; läuft gerade; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
+   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; läuft gerade; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -2164,7 +2170,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.2 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 0.3 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -2185,7 +2191,6 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/RUNTIME_SELECTION.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/experiments.json",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/workflow_inventory.json"
@@ -2213,9 +2218,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Ergebnis in E-043, E-044; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
+   "way_back": "-"
   },
   {
    "file": "litert-maxtokens.yml",
@@ -2783,9 +2788,11 @@
    "called_by": [],
    "used_by_queue": [],
    "references": {
+    "tools": [
+     "tools/workflow_inventory.py"
+    ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/workflow_inventory.json"
     ]
@@ -2809,9 +2816,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "geschützt: Ladezeit des Produktstartwegs (Punkte 4, 8)",
+   "way_back": "-"
   },
   {
    "file": "loadmode-bench.yml",
@@ -2854,7 +2861,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 1.1 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 1.2 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -2916,7 +2923,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.2 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -3002,8 +3009,8 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 516,
-    "last_run": "2026-12-15T10:00:39Z",
+    "total_runs": 526,
+    "last_run": "2026-12-15T11:33:34Z",
     "last_conclusion": "success",
     "active_now": 0
    },
@@ -3027,9 +3034,11 @@
    "called_by": [],
    "used_by_queue": [],
    "references": {
+    "tools": [
+     "tools/workflow_inventory.py"
+    ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/workflow_inventory.json"
     ]
@@ -3056,9 +3065,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "geschützt: Speichergrenze Edge (Punkt 4)",
+   "way_back": "-"
   },
   {
    "file": "mirror.yml",
@@ -3339,9 +3348,11 @@
    "called_by": [],
    "used_by_queue": [],
    "references": {
+    "tools": [
+     "tools/workflow_inventory.py"
+    ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/workflow_inventory.json"
     ]
    },
@@ -3362,9 +3373,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "geschützt: Dokumenten- und OCR-Nachweis (Punkt 4, Gesamtspeicher)",
+   "way_back": "-"
   },
   {
    "file": "office-evaluate.yml",
@@ -3410,7 +3421,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf)",
+   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf)",
    "way_back": "-"
   },
   {
@@ -3453,7 +3464,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "laut Repository-Karte aktuell; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.2 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -3551,7 +3562,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.6 Tagen gelaufen (in Arbeit)",
+   "reason": "zuletzt vor 0.7 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -3794,7 +3805,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; zuletzt vor 0.6 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "laut Repository-Karte aktuell; zuletzt vor 0.7 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -3842,7 +3853,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 2.1 Tagen gelaufen (in Arbeit)",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; zuletzt vor 2.2 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -3890,7 +3901,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 1.1 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 1.2 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -3931,8 +3942,8 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 527,
-    "last_run": "2026-12-15T09:57:11Z",
+    "total_runs": 532,
+    "last_run": "2026-12-15T11:29:25Z",
     "last_conclusion": "success",
     "active_now": 0
    },
@@ -4305,7 +4316,6 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/workflow_inventory.json"
     ]
    },
@@ -4328,9 +4338,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-03; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
+   "way_back": "-"
   },
   {
    "file": "research-controller.yml",
@@ -4392,7 +4402,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.2 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -4412,7 +4422,6 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/workflow_inventory.json"
     ]
    },
@@ -4431,9 +4440,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-04; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
+   "way_back": "-"
   },
   {
    "file": "research-devset.yml",
@@ -4452,7 +4461,6 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/workflow_inventory.json"
     ]
    },
@@ -4471,9 +4479,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-03; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
+   "way_back": "-"
   },
   {
    "file": "research-gpu.yml",
@@ -4504,7 +4512,6 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/ROADMAP.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/workflow_inventory.json"
     ]
@@ -4529,9 +4536,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; Tests nennen die Datei (tests/test_gpu_lock.py, tests/test_kaggle_busy.py): erst Test anpassen, dann archivieren",
-   "way_back": "`gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
+   "way_back": "-"
   },
   {
    "file": "research-model.yml",
@@ -4557,7 +4564,6 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/ROADMAP.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/reports/DEPENDENCY_AUDIT.md",
      "research/workflow_inventory.json"
@@ -4586,9 +4592,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; Tests nennen die Datei (tests/test_research_controller.py): erst Test anpassen, dann archivieren",
-   "way_back": "`gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
+   "way_back": "-"
   },
   {
    "file": "research-speed.yml",
@@ -4607,7 +4613,6 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/workflow_inventory.json"
     ]
    },
@@ -4626,9 +4631,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-03; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
+   "way_back": "-"
   },
   {
    "file": "research-tpu.yml",
@@ -4654,7 +4659,6 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/ROADMAP.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/workflow_inventory.json"
     ]
@@ -4679,9 +4683,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-05; Tests nennen die Datei (tests/test_research_tpu.py): erst Test anpassen, dann archivieren",
-   "way_back": "`gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
+   "way_back": "-"
   },
   {
    "file": "research-worker.yml",
@@ -4710,7 +4714,6 @@
      "docs/REPO_MAP.md",
      "research/README.md",
      "research/ROADMAP.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/reports/DEPENDENCY_AUDIT.md",
      "research/workflow_inventory.json"
@@ -4736,9 +4739,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-09; Tests nennen die Datei (tests/test_micromoe.py, tests/test_micromoe_export.py): erst Test anpassen, dann archivieren",
-   "way_back": "`gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
+   "way_back": "-"
   },
   {
    "file": "route-determinism.yml",
@@ -4755,9 +4758,11 @@
    "called_by": [],
    "used_by_queue": [],
    "references": {
+    "tools": [
+     "tools/workflow_inventory.py"
+    ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/experiments.json",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/workflow_inventory.json"
@@ -4785,9 +4790,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Ergebnis in E-049, E-052; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "geschützt: Reproduzierbarkeit des Routings (Punkt 1)",
+   "way_back": "-"
   },
   {
    "file": "route-latency-split.yml",
@@ -4893,7 +4898,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "wird von anderen Abläufen aufgerufen; zuletzt vor 2.8 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "wird von anderen Abläufen aufgerufen; zuletzt vor 2.9 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -4949,7 +4954,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.2 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -5302,7 +5307,6 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/workflow_inventory.json"
     ]
@@ -5323,9 +5327,9 @@
    ],
    "github": {},
    "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf nie; Tests nennen die Datei (tests/test_sealed_ext.py, tests/test_sealed_gate.py): erst Test anpassen, dann archivieren",
-   "way_back": "`gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
+   "way_back": "-"
   },
   {
    "file": "sealed-eval.yml",
@@ -5344,12 +5348,12 @@
    "references": {
     "tests": [
      "tests/test_gpu_lock.py",
-     "tests/test_sealed_ext.py"
+     "tests/test_sealed_ext.py",
+     "tests/test_workflow_inventory.py"
     ],
     "docs": [
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/workflow_inventory.json"
     ]
@@ -5368,9 +5372,9 @@
    ],
    "github": {},
    "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf nie; Tests nennen die Datei (tests/test_gpu_lock.py, tests/test_sealed_ext.py): erst Test anpassen, dann archivieren",
-   "way_back": "`gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
+   "way_back": "-"
   },
   {
    "file": "size-compare.yml",
@@ -5683,7 +5687,8 @@
    "used_by_queue": [],
    "references": {
     "tests": [
-     "tests/test_ci_gate.py"
+     "tests/test_ci_gate.py",
+     "tests/test_workflow_inventory.py"
     ],
     "tools": [
      "tools/ci_gate.py"
@@ -6012,13 +6017,13 @@
    "references": {
     "tools": [
      "tools/virtual_office.py",
+     "tools/workflow_inventory.py",
      "vyvy_core/virtual_office_files.py"
     ],
     "docs": [
      "docs/REPO_MAP.md",
      "research/EXPERIMENT_LEDGER.md",
      "research/VIRTUAL_OFFICE.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/experiments.json",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/workflow_inventory.json"
@@ -6037,9 +6042,9 @@
    "external": [],
    "github": {},
    "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Ergebnis in E-117; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "geschützt: Prüfdaten und Sprachsuiten des virtuellen Büros",
+   "way_back": "-"
   },
   {
    "file": "vision-bench.yml",
@@ -6057,12 +6062,12 @@
    "used_by_queue": [],
    "references": {
     "tools": [
-     "tools/upstream_triage.py"
+     "tools/upstream_triage.py",
+     "tools/workflow_inventory.py"
     ],
     "docs": [
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/workflow_inventory.json"
     ]
@@ -6080,9 +6085,9 @@
    ],
    "github": {},
    "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "geschützt: Vision-Abnahme offen (rc_scope_open)",
+   "way_back": "-"
   },
   {
    "file": "vyvy-quantize.yml",
@@ -6242,9 +6247,11 @@
    "called_by": [],
    "used_by_queue": [],
    "references": {
+    "tools": [
+     "tools/workflow_inventory.py"
+    ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/experiments.json",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/workflow_inventory.json"
@@ -6265,9 +6272,9 @@
    ],
    "github": {},
    "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Ergebnis in E-081; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "geschützt: Windows-Freigabe (Punkt 13)",
+   "way_back": "-"
   }
  ]
 }

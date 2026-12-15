@@ -90,7 +90,7 @@ runs:
         sudo fallocate -l 14G /mnt/convert.swap && sudo chmod 600 /mnt/convert.swap && sudo mkswap /mnt/convert.swap > /dev/null && sudo swapon /mnt/convert.swap || echo "kein Swap möglich"
         echo "FROZEN_WORK=/mnt/work/frozen" >> "$GITHUB_ENV"
         df -h /mnt | tail -1
-    - name: Protect the runner from memory pressure of the conversion (Linux; measured: 583 MB free, runner listener swapped out)
+    - name: Protect the runner from memory pressure of the conversion (Linux, measured 583 MB free and the runner listener swapped out)
       if: runner.os == 'Linux'
       shell: bash
       run: |

@@ -189,7 +189,8 @@ def check_frozen_source() -> tuple[bool, str]:
     for act in sorted((ROOT / ".github" / "actions").glob("*/action.yml")):
         try:
             steps = (yaml.safe_load(act.read_text(encoding="utf-8")).get("runs") or {}).get("steps") or []
-        except yaml.YAMLError:
+        except yaml.YAMLError as e:
+            bad.append(f"{act.parent.name}: die Aktion ist kein lesbares YAML ({str(e).splitlines()[0][:80]}); GitHub lädt sie nicht")
             continue
         for st in steps:
             if "timeout-minutes" in st:

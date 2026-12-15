@@ -24,8 +24,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 WF = ROOT / ".github" / "workflows"
 SEARCH_DIRS = ("tests", "tools", "vyvy_core", "core", "docs", "research", "data", "README.md", ".github/actions")
-PRODUCT_WORDS = ("security", "safety", "qualify", "accept", "protected", "release", "readiness", "fault", "tests", "heartbeat", "main-red", "guard", "invariant", "sbom", "licen")
+PRODUCT_WORDS = ("sealed", "research-", "abnahme", "eval", "lifecycle", "isolation", "injection", "leak", "audit", "security", "safety", "qualify", "accept", "protected", "release", "readiness", "fault", "tests", "heartbeat", "main-red", "guard", "invariant", "sbom", "licen")
 STATES = ("aktuell", "Messlauf", "Forschung", "Altbestand")
+# Workflows that carry evidence for a still open release criterion (core/release_readiness.json, `rc_scope_open`) or a security property: never proposed for retirement, whatever their age.
+PROTECTED = {"audio-bench.yml": "Audio-Abnahme offen (rc_scope_open)", "vision-bench.yml": "Vision-Abnahme offen (rc_scope_open)", "ocr-bench.yml": "Dokumenten- und OCR-Nachweis (Punkt 4, Gesamtspeicher)",
+             "docling-mem.yml": "Speicher der Dokumentenverarbeitung (Punkt 4)", "memory-edge.yml": "Speichergrenze Edge (Punkt 4)", "load-time.yml": "Ladezeit des Produktstartwegs (Punkte 4, 8)",
+             "context-bench.yml": "Kontext Professional 8192 (rc_scope_open)", "cache-contamination.yml": "Sicherheit: Vermischung im Prompt-Cache (Punkt 7)", "windows-server.yml": "Windows-Freigabe (Punkt 13)",
+             "virtual-office.yml": "Prüfdaten und Sprachsuiten des virtuellen Büros", "route-determinism.yml": "Reproduzierbarkeit des Routings (Punkt 1)"}
 EXTERNAL = {"kaggle": r"kaggle", "colab": r"colab", "huggingface": r"huggingface|hf_fetch|HF_TOKEN", "claude": r"ANTHROPIC|anthropic"}
 
 
@@ -171,6 +176,8 @@ def recommend(e: dict) -> tuple[str, str, str]:
     refs, gh = e["references"], e["github"]
     age = age_days(gh.get("last_run"))
     hard = []
+    if f in PROTECTED:
+        hard.append("geschützt: " + PROTECTED[f])
     if state == "aktuell":
         hard.append("laut Repository-Karte aktuell")
     if any(w in f for w in PRODUCT_WORDS):
@@ -188,7 +195,8 @@ def recommend(e: dict) -> tuple[str, str, str]:
         hard.append("läuft gerade")
     if age is not None and age < 3:
         hard.append(f"zuletzt vor {age:.1f} Tagen gelaufen (in Arbeit)")
-    if "frozen-weights" in (WF / f).read_text(encoding="utf-8") or "runtime-build" in (WF / f).read_text(encoding="utf-8"):
+    text = (WF / f).read_text(encoding="utf-8") if (WF / f).is_file() else ""
+    if "frozen-weights" in text or "runtime-build" in text:
         hard.append("nutzt die zentralen Komponenten der Produktlinie")
     if hard:
         return "keep", "; ".join(hard), "-"
