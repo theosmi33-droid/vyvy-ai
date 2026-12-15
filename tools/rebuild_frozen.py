@@ -142,14 +142,29 @@ def commands(pl: dict, work: Path, llama_src: Path, quantize_bin: str, python: s
 HEARTBEAT_SECONDS = 30
 
 
-def heartbeat_line(stage: str, seconds: float) -> str:
+_LAST = {"bytes": 0, "time": 0.0}
+
+
+def dir_bytes(path: Path | None) -> int:
+    if not path or not path.exists():
+        return 0
+    return sum(f.stat().st_size for f in path.rglob("*") if f.is_file())
+
+
+def heartbeat_line(stage: str, seconds: float, watch: Path | None = None) -> str:
     """One short line for the live log of a long stage: free memory, used swap, free disk, load, the biggest processes. If the runner dies, the last line shows what it looked like (only if the platform keeps
     the streamed part of the log, which it did not in the earlier losses); numbers and process names only."""
     import runner_monitor as M
 
     row, _ = M.sample(time.time() - seconds, None, Path(os.environ.get("VYVY_DIAG", ".diag")))
     keep = {k: row.get(k) for k in ("mem_available_mb", "swap_used_mb", "disk_free_gb_root", "disk_free_gb_mnt", "load1", "top_processes") if row.get(k) not in (None, "")}
-    return f"[heartbeat] {stage} {int(seconds)}s " + " ".join(f"{k}={v}" for k, v in keep.items())
+    extra = ""
+    if watch is not None:
+        now, got = time.time(), dir_bytes(watch)
+        rate = (got - _LAST["bytes"]) / max(now - _LAST["time"], 1e-6) / 1e6 if _LAST["time"] else 0.0
+        _LAST.update(bytes=got, time=now)
+        extra = f" received_mb={got / 1e6:.0f} rate_mb_s={rate:.1f}"
+    return f"[heartbeat] {stage} {int(seconds)}s" + extra + " " + " ".join(f"{k}={v}" for k, v in keep.items())
 
 
 def progress(line: str) -> None:
@@ -160,7 +175,7 @@ def progress(line: str) -> None:
             fh.write(f"{time.strftime('%H:%M:%S', time.gmtime())} {line}\n")
 
 
-def run(name: str, argv: list[str]) -> None:
+def run(name: str, argv: list[str], watch: Path | None = None) -> None:
     print(f"[rebuild] {name}", flush=True)
     progress(f"rebuild:{name}")
     proc = subprocess.Popen(argv)
@@ -170,9 +185,23 @@ def run(name: str, argv: list[str]) -> None:
             code = proc.wait(timeout=HEARTBEAT_SECONDS)
             break
         except subprocess.TimeoutExpired:
-            print(heartbeat_line(name, time.time() - start), flush=True)
+            print(heartbeat_line(name, time.time() - start, watch), flush=True)
     if code != 0:
         raise SystemExit(f"Schritt {name} endete mit {code}")
+
+
+def original_bytes(record: str) -> int:
+    d = json.loads((ROOT / record).read_text(encoding="utf-8"))
+    return sum(int(f.get("bytes") or 0) for f in d.get("files", []) if f.get("weight"))
+
+
+def require_free(path: Path, need: int, stage: str, free=None) -> bool:
+    """Before a big stage: enough free disk for what the stage will write (numbers in the message). False = stop with INSUFFICIENT_DISK (exit code 5)."""
+    have = (free or shutil.disk_usage)(path).free
+    if have >= need:
+        return True
+    print(json.dumps({"verdict": "INSUFFICIENT_DISK", "stage": stage, "free_gb": round(have / 1e9, 1), "need_gb": round(need / 1e9, 1)}), flush=True)
+    return False
 
 
 def build(doc: dict, key: str, llama_src: Path, quantize_bin: str, work: Path, dest: Path, python: str | None = None) -> int:
@@ -188,16 +217,23 @@ def build(doc: dict, key: str, llama_src: Path, quantize_bin: str, work: Path, d
     work.mkdir(parents=True, exist_ok=True)
     dest.mkdir(parents=True, exist_ok=True)
     steps = dict(commands(pl, work, llama_src, quantize_bin, python))
-    run("fetch", steps["fetch"])
+    orig_b = original_bytes(pl["record"])
+    if not require_free(work, int(orig_b * 1.05) + 3_000_000_000, "fetch"):
+        return 5
+    run("fetch", steps["fetch"], watch=work / "orig")
     weights = sorted(glob.glob(str(work / "orig" / "*.safetensors")))
     if not weights:
         raise SystemExit("keine Gewichtsdateien des Originals")
     run("provenance", [sys.executable, str(ROOT / "tools" / "provenance.py"), "verify", str(ROOT / pl["record"]), *weights])
+    if not require_free(work, orig_b + 5_000_000_000, "convert"):
+        return 5
     run("convert", steps["convert"])
     shutil.rmtree(work / "orig", ignore_errors=True)
     bf16_got = sha256(work / "model-bf16.gguf")
     bf16_want = environment()["bf16_sha256"].get(pl["profile"])
     print(json.dumps({"stage": "bf16", "sha256": bf16_got, "expected": bf16_want, "same": bf16_got == bf16_want if bf16_want else None}), flush=True)
+    if not require_free(work, int(pl["bytes"] * 1.2) + 2_000_000_000, "quantize"):
+        return 5
     run("quantize", steps["quantize"])
     (work / "model-bf16.gguf").unlink(missing_ok=True)
     out = work / pl["file"]

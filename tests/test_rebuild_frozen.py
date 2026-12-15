@@ -64,7 +64,7 @@ def _fake(tmp_path, content: bytes):
 
 
 def _stub(monkeypatch, content: bytes):
-    def run(name, argv):
+    def run(name, argv, watch=None):
         if name == "fetch":
             work = Path(argv[argv.index("--out") + 1])
             work.mkdir(parents=True, exist_ok=True)
@@ -157,3 +157,23 @@ def test_the_conversion_can_run_inside_a_memory_cap_and_is_unchanged_without_one
     monkeypatch.setenv("VYVY_CONVERT_WRAP", "sudo systemd-run --scope -p MemoryMax=13G")
     wrapped = dict(R.commands(pl, tmp_path, Path("/src"), "q", python="py"))["convert"]
     assert wrapped[:4] == ["sudo", "systemd-run", "--scope", "-p"] and wrapped[-len(plain):] == plain
+
+
+def test_a_stage_stops_before_it_runs_out_of_disk_and_the_numbers_are_named(tmp_path, capsys):
+    from types import SimpleNamespace
+
+    assert R.require_free(tmp_path, 1, "fetch") is True
+    assert R.require_free(tmp_path, 10**18, "convert", free=lambda p: SimpleNamespace(free=5_000_000_000)) is False
+    out = capsys.readouterr().out
+    assert "INSUFFICIENT_DISK" in out and '"stage": "convert"' in out and '"free_gb": 5.0' in out
+
+
+def test_the_original_sizes_come_from_the_recorded_weight_files():
+    assert 10_000_000_000 < R.original_bytes("research/provenance/gemma-4-e2b-it-qat-unquantized.json") < 11_000_000_000
+    assert 15_000_000_000 < R.original_bytes("research/provenance/gemma-4-e4b-it-qat-unquantized.json") < 17_000_000_000
+
+
+def test_the_heartbeat_of_the_download_names_received_bytes_and_rate(tmp_path):
+    (tmp_path / "a.safetensors").write_bytes(b"x" * 3_000_000)
+    first = R.heartbeat_line("fetch", 30, watch=tmp_path)
+    assert "received_mb=3" in first and "rate_mb_s=" in first
