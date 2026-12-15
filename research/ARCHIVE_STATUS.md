@@ -53,3 +53,18 @@
 - **Eine Sicherung hat nicht stattgefunden und wird nicht behauptet.** Als Beleg zählt erst der grüne Lauf des Wiederherstellungsauftrags (zweiter Job, prüft die SHA-256 gegen die Betriebsprofile).
 - **Forgejo:** für dieses Projekt ist kein Forgejo-Ziel hinterlegt (nur die Spiegelkonfiguration der Produktwerkzeuge, die hier nicht verwendet wird). Ohne Zieladresse und Zugang kein Upload dorthin; als Blocker geführt.
 - Frist unverändert: Edge 16.12.2026 02:29:22 UTC, Professional 05:46:48 UTC.
+
+## Nachtrag 15.12.2026 (Stand 08:25 UTC): Edge und Professional gesichert und wiederhergestellt
+
+**Gesichert, mit Nachweis.** Lauf 49494475474 des Arbeitsablaufs `archive-to-private.yml` im öffentlichen Repository (keine Minuten des privaten Kontingents; Start 08:08 UTC, beide Jobs grün um 08:18 UTC) hat die eigenen Dateien in das **private** Repository `theosmi33-droid/vyvy-archive` gelegt: Release `archiv-2026-12-14`, 12 Anhänge, zusammen 9 064 425 718 Byte, in Teilen unter 2 GiB (Grenze eines Anhangs). Der Job `restore` hat das Release neu heruntergeladen, die Teile zusammengesetzt und gegen das Manifest und die eingefrorenen Betriebsprofile geprüft; Ergebnis der Prüfung: `{"problems": []}`, alle Anhänge `sha256sum -c` OK.
+
+| Datei | Größe | SHA-256 (Manifest gleich Betriebsprofil) |
+|---|---:|---|
+| Edge `q40-ple-q3.gguf` (Artefakt des Laufs 48203573862) | 2 432 011 808 | `eef9da96598c616ab545275160c86ecf62c50180cfb77fac9da5433eca3648d2` |
+| Professional `q40-ple-q3.gguf` (Artefakt des Laufs 48224502178) | 4 053 936 032 | `46257f3d51cb6e693328210e4ad68cb98efad2670a351cba7f978f836e40038b` |
+| Quelltext PrismML-Eng/llama.cpp (Commit ba8becbe83fc) | 39 398 038 | `8102606e006d89aabc54d2ffcbe703cea89fadabbff46f21b9291548c6f180b6` |
+| Quelltext ggml-org/llama.cpp (Commit 8387d233a5c1) | 40 460 896 | `7b48e465ea94ad2bca6f64f9b4e840b494e1eaf0292059066963ee3ef3af139b` |
+
+Zusätzlich liegt eine weitere Ausgabedatei des Edge-Artefakts (`q4km-ple-q3.gguf`) im Release (in `SHA256SUMS.txt` geprüft, nicht im Manifest der Profile). Die Edge-Datei wurde vor dem Ablauf der Frist (16.12.2026 02:29 UTC) gesichert.
+
+**Verfahren und Grenzen.** Die Prüfung des Wiederherstellungsjobs liest das Release aus dem privaten Repository mit dem eng begrenzten Token (nur `vyvy-archive`, Contents lesen und schreiben); sie ist unabhängig vom Hochladen, aber derselbe Weg. Eine zweite Sicherung außerhalb von GitHub (Forgejo im Heimnetz) existiert noch nicht (`docs/private-archive/FORGEJO.md`). Offen in dieser Reihenfolge: (1) die zwei öffentlichen Originalartefakte `vyvy-quant-files` löschen (Eigentümer 15.12., nach dieser Verifikation), (2) die offiziellen Rückfalldateien in einem eigenen Lauf mit eigenem Tag sichern (`with_official=only`), (3) danach das Geheimnis entfernen und das Token widerrufen.
