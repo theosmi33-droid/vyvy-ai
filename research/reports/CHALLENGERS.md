@@ -33,6 +33,8 @@ Das Ergebnis empfiehlt nur den kurzen Vergleich (`tools/champion_challenger.py`)
 | utter-project/EuroMoE-2.6B-A0.6B-2512 | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
 | utter-project/EuroVLM-9B-Preview | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
 | utter-project/EuroVLM-1.7B-Preview | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
+| utter-project/EuroLLM-1.7B-Instruct-2512 | **kurzer Test** | ja | - | ja | offen | ja | ja | offen |
+| utter-project/EuroLLM-1.7B-2512 | **kurzer Test** | ja | - | ja | offen | ja | offen | offen |
 | utter-project/EuroLLM-9B-Instruct-2512 | **beobachten** | ja | 3.02 | ja | offen | ja | ja | ja |
 | utter-project/EuroLLM-9B-Instruct | **beobachten** | ja | 3.03 | ja | offen | ja | ja | ja |
 | ibm-granite/granite-vision-5.0-4b-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
@@ -64,8 +66,6 @@ Das Ergebnis empfiehlt nur den kurzen Vergleich (`tools/champion_challenger.py`)
 | openbmb/MiniCPM5-2B-DSpark-GGUF | **beobachten** | - | - | ja | ja | ja | offen | offen |
 | openbmb/MiniCPM-o-4_5-gguf | **beobachten** | - | - | ja | ja | ja | offen | offen |
 | tencent/WeMM-Ecom-0.8B-GGUF | **beobachten** | - | - | ja | ja | ja | ja | offen |
-| Aleph-Alpha/Pharia-1-LLM-7B-control-hf | **beobachten** | ja | - | offen | offen | ja | offen | offen |
-| Aleph-Alpha/Pharia-1-Embedding-4608-control-hf | **beobachten** | ja | - | offen | offen | ja | offen | offen |
 
 ## Modelle, die ein unabhängiger Maßstab nahe am Champion sieht (zweiter Weg, unabhängig von der Beobachtungsliste)
 

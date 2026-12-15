@@ -115,20 +115,13 @@
    "version": "ba8becbe83fc7026ead9775f9f9696b576f64417",
    "where": [
     ".github/workflows/acceptance.yml",
-    ".github/workflows/bonsai-bench.yml",
     ".github/workflows/context-bench.yml",
-    ".github/workflows/grammar-limits.yml",
     ".github/workflows/hw-profile.yml",
     ".github/workflows/load-time.yml",
     ".github/workflows/memory-edge.yml",
     ".github/workflows/model-compare.yml",
-    ".github/workflows/mtp-native.yml",
-    ".github/workflows/perf-matrix.yml",
-    ".github/workflows/perf-tasks.yml",
     ".github/workflows/quant-office.yml",
     ".github/workflows/quantize.yml",
-    ".github/workflows/size-compare.yml",
-    ".github/workflows/spec-bench.yml",
     ".github/workflows/vision-bench.yml"
    ],
    "scope": "product",
@@ -155,19 +148,6 @@
   },
   {
    "kind": "pypi",
-   "name": "datasets",
-   "version": "5.2.0",
-   "where": [
-    ".github/workflows/export-preflight.yml",
-    ".github/workflows/granite-preflight.yml"
-   ],
-   "scope": "ci",
-   "status": "none_known",
-   "advisories": [],
-   "kb_classes": []
-  },
-  {
-   "kind": "pypi",
    "name": "gguf",
    "version": "0.17.1",
    "where": [
@@ -187,8 +167,6 @@
     "requirements.txt",
     "research/requirements-runtime-next.txt",
     ".github/workflows/archive-to-private.yml",
-    ".github/workflows/bench-client.yml",
-    ".github/workflows/bench-client.yml",
     ".github/workflows/collect.yml",
     ".github/workflows/mirror.yml",
     ".github/workflows/research-model.yml",
@@ -225,6 +203,7 @@
     ".github/workflows/kaggle-diag.yml",
     ".github/workflows/kaggle-kernel-log.yml",
     ".github/workflows/kaggle-status.yml",
+    ".github/workflows/kaggle-verify.yml",
     ".github/workflows/loop-watch.yml",
     ".github/workflows/loop-watch.yml",
     ".github/workflows/mirror.yml",
@@ -261,13 +240,9 @@
     ".github/workflows/gate-sharded.yml",
     ".github/workflows/litert-export.yml",
     ".github/workflows/litert-lifecycle.yml",
-    ".github/workflows/litert-offline.yml",
-    ".github/workflows/litert-platforms.yml",
-    ".github/workflows/lowhw-sim.yml",
     ".github/workflows/route-determinism.yml",
     ".github/workflows/safety-cycle.yml",
-    ".github/workflows/tokenizer-parity.yml",
-    ".github/workflows/w3-trace.yml"
+    ".github/workflows/tokenizer-parity.yml"
    ],
    "scope": "ci",
    "status": "none_known",
@@ -320,18 +295,6 @@
    ],
    "scope": "ci",
    "status": "unpinned",
-   "advisories": [],
-   "kb_classes": []
-  },
-  {
-   "kind": "pypi",
-   "name": "openvino-genai",
-   "version": "2026.5.1.0",
-   "where": [
-    ".github/workflows/openvino-compare.yml"
-   ],
-   "scope": "ci",
-   "status": "none_known",
    "advisories": [],
    "kb_classes": []
   },
@@ -538,6 +501,7 @@
     ".github/workflows/kaggle-diag.yml",
     ".github/workflows/kaggle-kernel-log.yml",
     ".github/workflows/kaggle-status.yml",
+    ".github/workflows/kaggle-verify.yml",
     ".github/workflows/loop-watch.yml",
     ".github/workflows/loop-watch.yml",
     ".github/workflows/mirror.yml",
@@ -694,36 +658,10 @@
     "PYSEC-2026-4174"
    ],
    "kb_classes": []
-  },
-  {
-   "kind": "pypi",
-   "name": "transformers",
-   "version": "5.27.0",
-   "where": [
-    ".github/workflows/export-preflight.yml",
-    ".github/workflows/granite-preflight.yml"
-   ],
-   "scope": "ci",
-   "status": "none_known",
-   "advisories": [],
-   "kb_classes": []
-  },
-  {
-   "kind": "pypi",
-   "name": "trl",
-   "version": "1.20.0",
-   "where": [
-    ".github/workflows/export-preflight.yml",
-    ".github/workflows/granite-preflight.yml"
-   ],
-   "scope": "ci",
-   "status": "none_known",
-   "advisories": [],
-   "kb_classes": []
   }
  ],
  "summary": {
-  "items": 28,
+  "items": 24,
   "unpinned": 1,
   "with_findings": 7,
   "advisories": 178,

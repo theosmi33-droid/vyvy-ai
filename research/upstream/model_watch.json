@@ -6509,6 +6509,78 @@
    "edge": false,
    "professional": false,
    "status": "neu"
+  },
+  "utter-project/EuroLLM-1.7B-Instruct-2512": {
+   "repo": "utter-project/EuroLLM-1.7B-Instruct-2512",
+   "org": "utter-project",
+   "european": true,
+   "source_format": "safetensors",
+   "languages": [
+    "en",
+    "de",
+    "es",
+    "fr",
+    "it",
+    "pt",
+    "pl",
+    "nl",
+    "tr",
+    "sv",
+    "cs",
+    "el"
+   ],
+   "german_card": true,
+   "config_model_type": "llama",
+   "license": "apache-2.0",
+   "license_class": "permitted",
+   "architecture": null,
+   "total_b": 1.66,
+   "active_b_hint_from_name": null,
+   "last_modified": "2026-05-26T15:54:08.000Z",
+   "downloads": 0,
+   "files_gb": {
+    "geschätzt (4,5 Bit je Gewicht)": 0.93
+   },
+   "smallest_file_gb": 0.93,
+   "edge": true,
+   "professional": true,
+   "status": "neu"
+  },
+  "utter-project/EuroLLM-1.7B-2512": {
+   "repo": "utter-project/EuroLLM-1.7B-2512",
+   "org": "utter-project",
+   "european": true,
+   "source_format": "safetensors",
+   "languages": [
+    "en",
+    "de",
+    "es",
+    "fr",
+    "it",
+    "pt",
+    "pl",
+    "nl",
+    "tr",
+    "sv",
+    "cs",
+    "el"
+   ],
+   "german_card": true,
+   "config_model_type": "llama",
+   "license": "apache-2.0",
+   "license_class": "permitted",
+   "architecture": null,
+   "total_b": 1.66,
+   "active_b_hint_from_name": null,
+   "last_modified": "2026-05-18T11:13:26.000Z",
+   "downloads": 5,
+   "files_gb": {
+    "geschätzt (4,5 Bit je Gewicht)": 0.93
+   },
+   "smallest_file_gb": 0.93,
+   "edge": true,
+   "professional": true,
+   "status": "neu"
   }
  }
 }
