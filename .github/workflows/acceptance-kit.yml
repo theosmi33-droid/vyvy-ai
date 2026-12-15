@@ -1,0 +1,81 @@
+name: Acceptance kit for real office machines (programs of the profile runtime, no model file)
+
+# Builds llama-server and llama-bench at the pinned commit of the operating profiles on Windows, Linux and macOS and packs them with the product code that tools/office_acceptance.py needs into one zip per system
+# (tools/build_acceptance_kit.py). The zip holds NO model file and no access data: the model file comes from the owner's private archive. The artifact is public like any build artifact; it contains programs and
+# product code only (the preflight check weights_upload keeps weights out). Free runners, no billing.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kit:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: windows-x64, runner: windows-latest, flags: "-DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON"}
+          - {name: linux-x64, runner: ubuntu-26.04, flags: "-DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON"}
+          - {name: macos-arm64, runner: macos-26, flags: "-DGGML_NATIVE=OFF -DGGML_METAL=OFF"}
+          - {name: macos-intel, runner: macos-26-intel, flags: "-DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_METAL=OFF"}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
+      NAME: ${{ matrix.name }}
+      BUILD_FLAGS: ${{ matrix.flags }} -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Runtime pin from the profile
+        run: |
+          set -euo pipefail
+          python - <<'PY' > runtime.txt
+          import sys
+          sys.path.insert(0, ".")
+          from vyvy_core import runtime_launcher as rl
+          p = rl.load_profile("edge-4gb/main/gemma-4-e2b-q40-ple-q3")
+          print(p["runtime"]["repo"], p["runtime"]["commit"])
+          PY
+          tr -d '\r' < runtime.txt > runtime.clean && mv runtime.clean runtime.txt
+          read -r repo commit < runtime.txt
+          [[ "$repo" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && "$commit" =~ ^[0-9a-f]{40}$ ]]
+          git clone -q "https://github.com/$repo" llama
+          git -C llama checkout -q "$commit"
+      - name: Build of the two programs at the pinned commit
+        timeout-minutes: 60
+        run: |
+          set -euo pipefail
+          cmake -S llama -B build $BUILD_FLAGS > /dev/null
+          cmake --build build --config Release -j4 --target llama-server llama-bench 2>&1 | tail -3
+          mkdir -p kitbin
+          for n in llama-server llama-bench; do
+            f="$(find build -type f \( -name "$n" -o -name "$n.exe" \) | head -1)"
+            [ -n "$f" ] || { echo "$n fehlt"; exit 1; }
+            cp "$f" kitbin/
+          done
+          ls -la kitbin
+      - name: Kit zip and smoke test of the unpacked kit
+        run: |
+          set -euo pipefail
+          python tools/build_acceptance_kit.py --bin kitbin --system "$NAME" --out "vyvy-abnahmepaket-$NAME.zip" | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir smoke
+          python -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall('smoke')" "vyvy-abnahmepaket-$NAME.zip"
+          cd smoke
+          python tools/office_acceptance.py --help > /dev/null
+          python -c "import sys; sys.path.insert(0, '.'); from vyvy_core import hardware; print(hardware.detect_host())"
+          ls bin
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vyvy-abnahmepaket-${{ matrix.name }}
+          path: vyvy-abnahmepaket-${{ matrix.name }}.zip
+          retention-days: 30
+          if-no-files-found: error

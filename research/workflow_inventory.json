@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "github_read": true,
- "count": 119,
+ "count": 94,
  "archived": [
   {
    "file": "litert-bytes.yml",
@@ -102,6 +102,266 @@
    "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
    "last_run": "2026-12-07",
    "way_back": "python tools/workflow_archive.py restore mtp-native.yml"
+  },
+  {
+   "file": "belegbench.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Messlauf",
+   "purpose": "Third-party public benchmark (keyvan-ai/belegbench, Apache-2.0, 100 % synthetic, DACH invoices, JPEG scan degradations with noise, skew, stamps, stains, ballpoint), pinned to one dataset revision, fil",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-07",
+   "way_back": "python tools/workflow_archive.py restore belegbench.yml"
+  },
+  {
+   "file": "bonsai-bench.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Forschung",
+   "purpose": "German measurement of the finished 1-bit and ternary models, on the same CPU runner class and the same German text, with the PrismML llama.cpp fork (MIT) built from a pinned commit: Binary Bonsai 4B a",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-08; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-08",
+   "way_back": "python tools/workflow_archive.py restore bonsai-bench.yml"
+  },
+  {
+   "file": "kernel-bench.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Messlauf",
+   "purpose": "Priority 2 of the breakthrough mission. Hypothesis: the decode rate of the LiteRT runtime (28 tok/s, 0.778 GB per token, IPC 0.69 at 4 threads, about 340 million instructions per token, run 4849597269",
+   "reason": "Ergebnis in E-017; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-10",
+   "way_back": "python tools/workflow_archive.py restore kernel-bench.yml"
+  },
+  {
+   "file": "lowhw-sim.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Messlauf",
+   "purpose": "Question: what fits on a 1, 2, 4, 6 GB machine with 2 cores? Per cell, ONE command runs under tools/benchmark/limit_run.py: a memory limit (cgroup v2, swap off) and 2 cores. Cases: lite      the offic",
+   "reason": "Ergebnis in E-085; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-11",
+   "way_back": "python tools/workflow_archive.py restore lowhw-sim.yml"
+  },
+  {
+   "file": "openvino-compare.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Messlauf",
+   "purpose": "Global-reuse mission, item 4. Hypothesis: OpenVINO's CPU kernels (oneDNN, AVX2/AVX-512) decode the published int4 build of Gemma 4 E2B at least as fast as LiteRT-LM on the same VM, and prompt-lookup s",
+   "reason": "Ergebnis in E-014; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-10",
+   "way_back": "python tools/workflow_archive.py restore openvino-compare.yml"
+  },
+  {
+   "file": "perf-matrix.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Messlauf",
+   "purpose": "Every variant runs on the SAME virtual machine, in the order A B B A (tools/perf_matrix.py), because a comparison between jobs measures the CPU that GitHub happened to assign (measured: three differen",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-08; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-08",
+   "way_back": "python tools/workflow_archive.py restore perf-matrix.yml"
+  },
+  {
+   "file": "perf-tasks.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Messlauf",
+   "purpose": "Where does the time of a complete task go (prefill, generation, engine)? Hypothesis record in tools/perf_tasks.py. One job per variant, each variant changes ONE thing against the reference of its clas",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-07",
+   "way_back": "python tools/workflow_archive.py restore perf-tasks.yml"
+  },
+  {
+   "file": "prefill-bench.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Messlauf",
+   "purpose": "Ticket \"80 s for 3063 prompt tokens\": prompt processing and generation measured apart, over instruction-set flavour of the build, thread count (4 vCPU of a runner are 2 physical cores) and micro-batch",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-07",
+   "way_back": "python tools/workflow_archive.py restore prefill-bench.yml"
+  },
+  {
+   "file": "size-compare.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Forschung",
+   "purpose": "One-time feasibility comparison inside the master order: Qwen3.5-2B (same family, Apache-2.0) against the product base Qwen3.5-4B, SAME runner VM for everything (the CPU model changes between jobs). S",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-07",
+   "way_back": "python tools/workflow_archive.py restore size-compare.yml"
+  },
+  {
+   "file": "spec-bench.yml",
+   "archived_on": "2026-12-15",
+   "package": 2,
+   "original_state": "Forschung",
+   "purpose": "Qwen3.5-4B Q4_K_M with and without speculation, same prompts, greedy, one server at a time on the same machine (llama-server of the pinned PrismML fork). Variants: a Qwen3.5-0.8B draft model (draft-si",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "nie",
+   "way_back": "python tools/workflow_archive.py restore spec-bench.yml"
+  },
+  {
+   "file": "dataset-import.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "External Intelligence, data side: the public MASSIVE data set (Amazon Science, CC-BY-4.0) holds German utterances with intent labels for calendar, mail, lists, weather, small talk. The fixed table res",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-11",
+   "way_back": "python tools/workflow_archive.py restore dataset-import.yml"
+  },
+  {
+   "file": "decode-gap.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "E-075 measured the same decode rate of about 28.7 tok/s on three different CPUs (AMD EPYC 9V74, 7763, Neoverse-V3) through the Python interface, while the CLI benchmark reached 40 to 42 tok/s on a Zen",
+   "reason": "Ergebnis in E-079; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-11",
+   "way_back": "python tools/workflow_archive.py restore decode-gap.yml"
+  },
+  {
+   "file": "export-preflight.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "The same round trip as granite-preflight.yml for ANY base model of the training plan (TR-003 Qwen3-0.6B, TR-004 SmolLM2-360M, later ones): it proves that train, save, convert (llama.cpp b13171), quant",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-11",
+   "way_back": "python tools/workflow_archive.py restore export-preflight.yml"
+  },
+  {
+   "file": "granite-preflight.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "TR-002 trains ibm-granite/granite-4.0-350m (Apache-2.0) as the short router. Before the Kaggle window is used the whole path is tried here, small and on the CPU, on x86 and ARM, with existing tools on",
+   "reason": "Ergebnis in E-082; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-11",
+   "way_back": "python tools/workflow_archive.py restore granite-preflight.yml"
+  },
+  {
+   "file": "r0-experiment.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "R0 decides the tool family or the decline reason of a request without a language model, in microseconds on the CPU; it decides ALONE only where its calibrated probability reaches a threshold chosen on",
+   "reason": "Ergebnis in E-089; letzter Lauf 2026-12-12; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-12",
+   "way_back": "python tools/workflow_archive.py restore r0-experiment.yml"
+  },
+  {
+   "file": "ref-bitnet.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "Mission 50, phase 2. Reproduction of Microsoft's bitnet.cpp (MIT, pinned commit, source built here) with the published BitNet-b1.58-2B-4T GGUF (MIT, not gated, pinned revision) and its own benchmark s",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-09; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-09",
+   "way_back": "python tools/workflow_archive.py restore ref-bitnet.yml"
+  },
+  {
+   "file": "route-latency-split.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "Performance workstream, bottleneck after the prompt-start reuse: a warm routing call still takes about 2 s to the first chunk although the fixed instruction is no longer read again and the decode is 0",
+   "reason": "Ergebnis in E-071; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-10",
+   "way_back": "python tools/workflow_archive.py restore route-latency-split.yml"
+  },
+  {
+   "file": "router-screen.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "Architecture study (cheap routing). Both candidates are trained HERE, in the cloud, on the synthetic generator data (tools/router_train/generate.py, which drops every acceptance request) and scored on",
+   "reason": "Ergebnis in E-068; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-10",
+   "way_back": "python tools/workflow_archive.py restore router-screen.yml"
+  },
+  {
+   "file": "routing-ab.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "Architecture study (cheap routing). The comparison between two jobs measures the runner: every job gets another CPU model. Here ONE job runs the same suites twice, one after the other, on its own VM: ",
+   "reason": "Ergebnis in E-070, E-077, E-078; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-11",
+   "way_back": "python tools/workflow_archive.py restore routing-ab.yml"
+  },
+  {
+   "file": "runtime-compare.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Forschung",
+   "purpose": "Same package, same German text, same machine class: the CPU kernels of three open engines built from pinned source (no downloaded programs): the PrismML fork of llama.cpp (the reference of all earlier",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-07",
+   "way_back": "python tools/workflow_archive.py restore runtime-compare.yml"
+  },
+  {
+   "file": "synth-claude.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Altbestand",
+   "purpose": "A third, bottleneck-focused teacher: training/synthesize_claude.py targets only the WEAK intents and the near-miss pairs that training/synthesize.py's own",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "nie",
+   "way_back": "python tools/workflow_archive.py restore synth-claude.yml"
+  },
+  {
+   "file": "train-clauses.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "Real model training in the cloud (no local training): a small linear classifier over hashed word and character n-grams that decides whether a sentence of a longer request is a work REQUEST, CHATTER or",
+   "reason": "Ergebnis in E-073, E-074; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "nie",
+   "way_back": "python tools/workflow_archive.py restore train-clauses.yml"
+  },
+  {
+   "file": "w3-trace.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "E-083: the constant system message (static) fails the follow-up cases, but layout e (follow-ups in the qualified layout, byte-identical to the default) fails W3-000 too. The suite result says what fai",
+   "reason": "Ergebnis in E-088; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "nie",
+   "way_back": "python tools/workflow_archive.py restore w3-trace.yml"
+  },
+  {
+   "file": "bench-client.yml",
+   "archived_on": "2026-12-15",
+   "package": 4,
+   "original_state": "Altbestand",
+   "purpose": "Measures time, memory and accuracy the way a user's computer would see them, on output contract 2 (25 intents). Two classes (planning limits, decided 23.11.2026):",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-03; Tests nennen die Datei (tests/test_bench_client.py): erst Test anpassen, dann archivieren",
+   "last_run": "2026-12-03",
+   "way_back": "python tools/workflow_archive.py restore bench-client.yml"
+  },
+  {
+   "file": "cache-repro.yml",
+   "archived_on": "2026-12-15",
+   "package": 4,
+   "original_state": "Messlauf",
+   "purpose": "Upstream reports (ggml-org/llama.cpp #32316, #21903) describe full re-evaluation of the conversation on follow-up turns with Qwen3.5 (hybrid Gated DeltaNet), once with --ctx-checkpoints 0 (Metal) and ",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; Tests nennen die Datei (tests/test_runtime_flags.py): erst Test anpassen, dann archivieren",
+   "last_run": "2026-12-07",
+   "way_back": "python tools/workflow_archive.py restore cache-repro.yml"
+  },
+  {
+   "file": "grammar-limits.yml",
+   "archived_on": "2026-12-15",
+   "package": 4,
+   "original_state": "Messlauf",
+   "purpose": "Error class FC-004 of the Failure KB (research/upstream/failure_kb.json): other projects report broken or refused grammars for tools with ~50 optional parameters. Hypothesis, reference, success criter",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; Tests nennen die Datei (tests/test_failure_kb.py): erst Test anpassen, dann archivieren",
+   "last_run": "2026-12-07",
+   "way_back": "python tools/workflow_archive.py restore grammar-limits.yml"
   }
  ],
  "branch_protection": {
@@ -110,6 +370,40 @@
   "note": "gelesen mit dem Konto des Eigentümers; fehlt der Eintrag, war die Schnittstelle nicht lesbar oder es gibt keinen Schutz"
  },
  "entries": [
+  {
+   "file": "acceptance-kit.yml",
+   "name": "Acceptance kit for real office machines (programs of the profile runtime, no model file)",
+   "purpose": "Builds llama-server and llama-bench at the pinned commit of the operating profiles on Windows, Linux and macOS and packs them with the product code that tools/office_acceptance.py needs into one zip per system (tools/build_acceptance_kit.py). The zip holds NO ",
+   "repo_map_state": "Forschung",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": false,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "docs": [
+     "docs/REPO_MAP.md"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "vyvy-abnahmepaket-${{ matrix.name }}"
+    ],
+    "consumed": []
+   },
+   "secrets": [],
+   "experiments": [],
+   "external": [],
+   "github": {},
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
+   "way_back": "-"
+  },
   {
    "file": "acceptance.yml",
    "name": "Acceptance (ten office tasks)",
@@ -445,100 +739,6 @@
    "way_back": "-"
   },
   {
-   "file": "belegbench.yml",
-   "name": "BelegBench through the OCR fast path",
-   "purpose": "Third-party public benchmark (keyvan-ai/belegbench, Apache-2.0, 100 % synthetic, DACH invoices, JPEG scan degradations with noise, skew, stamps, stains, ballpoint), pinned to one dataset revision, files checked against the SHA-256 the hub reports (x-linked-eta",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "belegbench-${{ strategy.job-index }}"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [],
-   "external": [
-    "huggingface"
-   ],
-   "github": {
-    "state": "active",
-    "total_runs": 3,
-    "last_run": "2026-12-07T15:54:12Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
-  },
-  {
-   "file": "bench-client.yml",
-   "name": "Bench client",
-   "purpose": "Measures time, memory and accuracy the way a user's computer would see them, on output contract 2 (25 intents). Two classes (planning limits, decided 23.11.2026):",
-   "repo_map_state": "Altbestand",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "tests": [
-     "tests/test_bench_client.py"
-    ],
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "cell-${{ runner.os }}-${{ matrix.cell.model }}-${{ matrix.cell.threads }}",
-     "cell-linux-${{ matrix.model }}-${{ matrix.cpus }}-${{ matrix.memory }}"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [],
-   "external": [
-    "huggingface"
-   ],
-   "github": {
-    "state": "active",
-    "total_runs": 4,
-    "last_run": "2026-12-03T23:01:28Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-03; Tests nennen die Datei (tests/test_bench_client.py): erst Test anpassen, dann archivieren",
-   "way_back": "`gh workflow enable`"
-  },
-  {
    "file": "bench-lora.yml",
    "name": "Bench LoRA",
    "purpose": "Measures a trained adapter against the current default on output contract 2 (25 intents). The decision set (DECISION_SET, 40 questions per intent plus 160 unknown, about 1 120) and",
@@ -768,57 +968,6 @@
    "way_back": "-"
   },
   {
-   "file": "bonsai-bench.yml",
-   "name": "Binary Bonsai bench",
-   "purpose": "German measurement of the finished 1-bit and ternary models, on the same CPU runner class and the same German text, with the PrismML llama.cpp fork (MIT) built from a pinned commit: Binary Bonsai 4B and 8B (Q1_0, 1-bit groups of 128), Ternary Bonsai 2 4B (Q2_0",
-   "repo_map_state": "Forschung",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/catalog/techniques.json",
-     "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "bonsai-bench-${{ matrix.name }}",
-     "llama-prism-bin"
-    ],
-    "consumed": [
-     "llama-prism-bin"
-    ]
-   },
-   "secrets": [],
-   "experiments": [],
-   "external": [
-    "huggingface"
-   ],
-   "github": {
-    "state": "active",
-    "total_runs": 6,
-    "last_run": "2026-12-08T18:37:19Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-08; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
-  },
-  {
    "file": "cache-contamination.yml",
    "name": "Upstream reproduction – cache contamination between conversations (CPU)",
    "purpose": "llama.cpp #27148: the RAM prompt cache (--cache-ram / --cache-idle-slots, on by default) was reported to restore an unrelated finished conversation into a fresh slot under concurrent load. Question for Vyvy: does it show on the CPU runtime with the pinned fork",
@@ -867,55 +1016,6 @@
    "recommendation": "keep",
    "reason": "geschützt: Sicherheit: Vermischung im Prompt-Cache (Punkt 7)",
    "way_back": "-"
-  },
-  {
-   "file": "cache-repro.yml",
-   "name": "Upstream reproduction – prompt cache with Qwen3.5 (CPU)",
-   "purpose": "Upstream reports (ggml-org/llama.cpp #32316, #21903) describe full re-evaluation of the conversation on follow-up turns with Qwen3.5 (hybrid Gated DeltaNet), once with --ctx-checkpoints 0 (Metal) and once after tool-call turns (CUDA). Question for Vyvy: does i",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "tests": [
-     "tests/test_runtime_flags.py"
-    ],
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/upstream/outbox/ggml-org-llama-cpp-32316.md",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "cache-repro-${{ matrix.name }}"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [],
-   "external": [
-    "huggingface"
-   ],
-   "github": {
-    "state": "active",
-    "total_runs": 2,
-    "last_run": "2026-12-07T14:19:06Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; Tests nennen die Datei (tests/test_runtime_flags.py): erst Test anpassen, dann archivieren",
-   "way_back": "`gh workflow enable`"
   },
   {
    "file": "catalog.yml",
@@ -1120,14 +1220,14 @@
    ],
    "github": {
     "state": "active",
-    "total_runs": 942,
-    "last_run": "2026-12-15T07:52:13Z",
+    "total_runs": 943,
+    "last_run": "2026-12-15T13:02:31Z",
     "last_conclusion": "success",
     "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.2 Tagen gelaufen (in Arbeit)",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -1240,7 +1340,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 2.5 Tagen gelaufen (in Arbeit)",
+   "reason": "zuletzt vor 2.6 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -1311,6 +1411,7 @@
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
+     "research/reports/DEPENDENCY_AUDIT.md",
      "research/workflow_inventory.json"
     ]
    },
@@ -1381,100 +1482,6 @@
    "recommendation": "keep",
    "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen",
    "way_back": "-"
-  },
-  {
-   "file": "dataset-import.yml",
-   "name": "External data set import – MASSIVE (German), coarse class map, counts only",
-   "purpose": "External Intelligence, data side: the public MASSIVE data set (Amazon Science, CC-BY-4.0) holds German utterances with intent labels for calendar, mail, lists, weather, small talk. The fixed table research/screening/massive_intent_map.json maps the intents to ",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/EXTERNAL_INTELLIGENCE.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/data/README.md",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "massive-de"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [],
-   "external": [],
-   "github": {
-    "state": "active",
-    "total_runs": 3,
-    "last_run": "2026-12-11T13:47:21Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
-  },
-  {
-   "file": "decode-gap.yml",
-   "name": "Decode gap – Python interface against the litert-lm CLI on one VM",
-   "purpose": "E-075 measured the same decode rate of about 28.7 tok/s on three different CPUs (AMD EPYC 9V74, 7763, Neoverse-V3) through the Python interface, while the CLI benchmark reached 40 to 42 tok/s on a Zen 5 VM (same-vm-engines). A bandwidth limit would differ betw",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "tools": [
-     "tools/benchmark/decode_gap.py"
-    ],
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/experiments.json",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "decode-gap-${{ matrix.name }}"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [
-    "E-079"
-   ],
-   "external": [
-    "huggingface"
-   ],
-   "github": {
-    "state": "active",
-    "total_runs": 1,
-    "last_run": "2026-12-11T12:02:19Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Ergebnis in E-079; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "docling-mem.yml",
@@ -1566,7 +1573,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.6 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 0.7 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -1607,57 +1614,8 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.7 Tagen gelaufen (in Arbeit)",
+   "reason": "zuletzt vor 0.8 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
-  },
-  {
-   "file": "export-preflight.yml",
-   "name": "export-preflight.yml",
-   "purpose": "The same round trip as granite-preflight.yml for ANY base model of the training plan (TR-003 Qwen3-0.6B, TR-004 SmolLM2-360M, later ones): it proves that train, save, convert (llama.cpp b13171), quantize and load work on this architecture before Kaggle quota i",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md",
-     "research/reports/PIPELINE_METRICS.json",
-     "research/reports/PIPELINE_METRICS.md",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "export-preflight-${{ matrix.name }}"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [],
-   "external": [
-    "huggingface",
-    "kaggle"
-   ],
-   "github": {
-    "state": "active",
-    "total_runs": 4,
-    "last_run": "2026-12-11T16:15:58Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "gate-sharded.yml",
@@ -1709,7 +1667,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 2.0 Tagen gelaufen (in Arbeit)",
+   "reason": "zuletzt vor 2.1 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -1749,117 +1707,13 @@
     "state": "active",
     "total_runs": 16,
     "last_run": "2026-12-15T12:03:13Z",
-    "last_conclusion": null,
-    "active_now": 1
+    "last_conclusion": "success",
+    "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft gerade; zuletzt vor 0.0 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 0.1 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
-  },
-  {
-   "file": "grammar-limits.yml",
-   "name": "Grammar limits of the output schema (CPU)",
-   "purpose": "Error class FC-004 of the Failure KB (research/upstream/failure_kb.json): other projects report broken or refused grammars for tools with ~50 optional parameters. Hypothesis, reference, success criterion and cost are in tools/grammar_limits.py. One job: build ",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "tests": [
-     "tests/test_failure_kb.py"
-    ],
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/FAILURE_KB.md",
-     "research/upstream/external_issues.json",
-     "research/upstream/failure_kb.json",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "grammar-limits"
-    ],
-    "consumed": [
-     "quant-ggufs"
-    ]
-   },
-   "secrets": [],
-   "experiments": [],
-   "external": [],
-   "github": {
-    "state": "active",
-    "total_runs": 2,
-    "last_run": "2026-12-07T23:59:03Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; Tests nennen die Datei (tests/test_failure_kb.py): erst Test anpassen, dann archivieren",
-   "way_back": "`gh workflow enable`"
-  },
-  {
-   "file": "granite-preflight.yml",
-   "name": "Granite 4.0 350M preflight – official GGUF in llama.cpp, then a small train, save, convert, quantize, load round trip (TR-002)",
-   "purpose": "TR-002 trains ibm-granite/granite-4.0-350m (Apache-2.0) as the short router. Before the Kaggle window is used the whole path is tried here, small and on the CPU, on x86 and ARM, with existing tools only: 1 facts          architecture from config.json, versions",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "tools": [
-     "tools/router_train/kaggle_job.py"
-    ],
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/experiments.json",
-     "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "granite-preflight-${{ matrix.name }}"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [
-    "E-082"
-   ],
-   "external": [
-    "huggingface",
-    "kaggle"
-   ],
-   "github": {
-    "state": "active",
-    "total_runs": 5,
-    "last_run": "2026-12-11T13:33:35Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Ergebnis in E-082; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "heartbeat.yml",
@@ -1901,14 +1755,14 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 335,
-    "last_run": "2026-12-15T10:02:10Z",
+    "total_runs": 336,
+    "last_run": "2026-12-15T13:02:32Z",
     "last_conclusion": null,
     "active_now": 1
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; läuft gerade; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; läuft gerade; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -2020,7 +1874,6 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/reports/DEPENDENCY_AUDIT.md",
      "research/workflow_inventory.json"
@@ -2047,7 +1900,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
+   "reason": "zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -2173,7 +2026,10 @@
    "used_by_queue": [],
    "references": {
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/WORKFLOW_DECISIONS.md",
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2188,56 +2044,17 @@
    "external": [
     "kaggle"
    ],
-   "github": {},
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
-  },
-  {
-   "file": "kernel-bench.yml",
-   "name": "Isolated low-bit matrix-vector kernels (int2, int4, int8) – what a tight kernel can read per second on the same VM class",
-   "purpose": "Priority 2 of the breakthrough mission. Hypothesis: the decode rate of the LiteRT runtime (28 tok/s, 0.778 GB per token, IPC 0.69 at 4 threads, about 340 million instructions per token, run 48495972698) is limited by software (unpacking, synchronisation) rathe",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/experiments.json",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "kernel-bench-${{ matrix.runner }}"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [
-    "E-017"
-   ],
-   "external": [],
    "github": {
     "state": "active",
-    "total_runs": 7,
-    "last_run": "2026-12-10T09:46:09Z",
+    "total_runs": 1,
+    "last_run": "2026-12-15T12:23:43Z",
     "last_conclusion": "success",
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Ergebnis in E-017; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "way_back": "-"
   },
   {
    "file": "litert-export.yml",
@@ -2286,7 +2103,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.3 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 0.4 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -2648,7 +2465,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 1.2 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 1.3 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -2703,64 +2520,15 @@
    ],
    "github": {
     "state": "active",
-    "total_runs": 329,
-    "last_run": "2026-12-15T07:52:16Z",
+    "total_runs": 330,
+    "last_run": "2026-12-15T13:02:34Z",
     "last_conclusion": "success",
     "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.2 Tagen gelaufen (in Arbeit)",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
-  },
-  {
-   "file": "lowhw-sim.yml",
-   "name": "Low-hardware simulation – memory ceiling and cores of a small machine on a cloud runner (Lite path against the E2B path)",
-   "purpose": "Question: what fits on a 1, 2, 4, 6 GB machine with 2 cores? Per cell, ONE command runs under tools/benchmark/limit_run.py: a memory limit (cgroup v2, swap off) and 2 cores. Cases: lite      the official llama-server of llama.cpp b13171 (SHA-256 verified) with",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/TIER_ARCHITECTURE.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/experiments.json",
-     "research/reports/DEPENDENCY_AUDIT.json",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "lowhw-sim-${{ matrix.name }}"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [
-    "E-085"
-   ],
-   "external": [
-    "huggingface"
-   ],
-   "github": {
-    "state": "active",
-    "total_runs": 2,
-    "last_run": "2026-12-11T15:56:23Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Ergebnis in E-085; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "main-red-alert.yml",
@@ -2796,14 +2564,14 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 535,
-    "last_run": "2026-12-15T12:17:16Z",
+    "total_runs": 554,
+    "last_run": "2026-12-15T13:42:32Z",
     "last_conclusion": "success",
-    "active_now": 0
+    "active_now": 1
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
+   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); läuft gerade; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -3071,15 +2839,15 @@
    ],
    "github": {
     "state": "active",
-    "total_runs": 5,
-    "last_run": "2026-12-07T09:17:52Z",
+    "total_runs": 6,
+    "last_run": "2026-12-15T12:24:28Z",
     "last_conclusion": "success",
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "disable",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; Tests nennen die Datei (tests/test_workflow_archive.py): erst Test anpassen, dann archivieren",
-   "way_back": "`gh workflow enable`"
+   "recommendation": "keep",
+   "reason": "zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "way_back": "-"
   },
   {
    "file": "ocr-bench.yml",
@@ -3205,64 +2973,15 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 70,
-    "last_run": "2026-12-15T07:52:20Z",
+    "total_runs": 71,
+    "last_run": "2026-12-15T13:02:38Z",
     "last_conclusion": "success",
     "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.2 Tagen gelaufen (in Arbeit)",
+   "reason": "laut Repository-Karte aktuell; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
-  },
-  {
-   "file": "openvino-compare.yml",
-   "name": "OpenVINO GenAI on the CPU – independent comparison path against LiteRT-LM on the same VM (Gemma 4 E2B, int4)",
-   "purpose": "Global-reuse mission, item 4. Hypothesis: OpenVINO's CPU kernels (oneDNN, AVX2/AVX-512) decode the published int4 build of Gemma 4 E2B at least as fast as LiteRT-LM on the same VM, and prompt-lookup speculation helps copy-heavy tasks. Method: same VM, alternat",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/experiments.json",
-     "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "openvino-compare"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [
-    "E-014"
-   ],
-   "external": [
-    "huggingface"
-   ],
-   "github": {
-    "state": "active",
-    "total_runs": 3,
-    "last_run": "2026-12-10T09:34:01Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Ergebnis in E-014; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "perf-baseline.yml",
@@ -3310,100 +3029,8 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.7 Tagen gelaufen (in Arbeit)",
+   "reason": "zuletzt vor 0.8 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
-  },
-  {
-   "file": "perf-matrix.yml",
-   "name": "Variants on one machine, ABBA (CPU)",
-   "purpose": "Every variant runs on the SAME virtual machine, in the order A B B A (tools/perf_matrix.py), because a comparison between jobs measures the CPU that GitHub happened to assign (measured: three different EPYC generations in one workflow run). Hypothesis records:",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/reports/DEPENDENCY_AUDIT.json",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "perf-matrix"
-    ],
-    "consumed": [
-     "quant-ggufs"
-    ]
-   },
-   "secrets": [],
-   "experiments": [],
-   "external": [],
-   "github": {
-    "state": "active",
-    "total_runs": 4,
-    "last_run": "2026-12-08T00:16:36Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-08; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
-  },
-  {
-   "file": "perf-tasks.yml",
-   "name": "Time of complete office tasks (CPU)",
-   "purpose": "Where does the time of a complete task go (prefill, generation, engine)? Hypothesis record in tools/perf_tasks.py. One job per variant, each variant changes ONE thing against the reference of its class: edge_ref      Q4_K_M mixed, product flags of the Edge cla",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/reports/DEPENDENCY_AUDIT.json",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "perf-${{ matrix.name }}"
-    ],
-    "consumed": [
-     "quant-ggufs"
-    ]
-   },
-   "secrets": [],
-   "experiments": [],
-   "external": [],
-   "github": {
-    "state": "active",
-    "total_runs": 4,
-    "last_run": "2026-12-07T22:56:20Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "phase1-baseline.yml",
@@ -3448,50 +3075,6 @@
    "recommendation": "keep",
    "reason": "nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
-  },
-  {
-   "file": "prefill-bench.yml",
-   "name": "Prefill bench (CPU)",
-   "purpose": "Ticket \"80 s for 3063 prompt tokens\": prompt processing and generation measured apart, over instruction-set flavour of the build, thread count (4 vCPU of a runner are 2 physical cores) and micro-batch size, for several quantisation formats of",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "prefill-${{ matrix.engine.name }}-rep${{ matrix.rep }}"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [],
-   "external": [
-    "huggingface"
-   ],
-   "github": {
-    "state": "active",
-    "total_runs": 2,
-    "last_run": "2026-12-07T14:16:12Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "product-check.yml",
@@ -3546,8 +3129,8 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 97,
-    "last_run": "2026-12-15T11:52:31Z",
+    "total_runs": 99,
+    "last_run": "2026-12-15T13:37:39Z",
     "last_conclusion": "success",
     "active_now": 0
    },
@@ -3601,7 +3184,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; zuletzt vor 2.2 Tagen gelaufen (in Arbeit)",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; zuletzt vor 2.3 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -3649,7 +3232,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 1.2 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 1.3 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -3690,8 +3273,8 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 537,
-    "last_run": "2026-12-15T12:16:50Z",
+    "total_runs": 546,
+    "last_run": "2026-12-15T13:37:40Z",
     "last_conclusion": "success",
     "active_now": 0
    },
@@ -3781,6 +3364,7 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/DECISIONS.md",
+     "research/PUBLIC_WEIGHTS_INVENTORY.md",
      "research/office_queue.json",
      "research/office_queue_state.json",
      "research/reports/DEPENDENCY_AUDIT.json",
@@ -3868,96 +3452,6 @@
    "recommendation": "keep",
    "reason": "wird von anderen Abläufen aufgerufen",
    "way_back": "-"
-  },
-  {
-   "file": "r0-experiment.yml",
-   "name": "R0 non-generative router – four classifiers, selective evaluation on independent sets (no language model)",
-   "purpose": "R0 decides the tool family or the decline reason of a request without a language model, in microseconds on the CPU; it decides ALONE only where its calibrated probability reaches a threshold chosen on validation, the rest goes on to the qualified model path. t",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/experiments.json",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "r0-report"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [
-    "E-089"
-   ],
-   "external": [],
-   "github": {
-    "state": "active",
-    "total_runs": 2,
-    "last_run": "2026-12-12T00:23:05Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Ergebnis in E-089; letzter Lauf 2026-12-12; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
-  },
-  {
-   "file": "ref-bitnet.yml",
-   "name": "Reference D – bitnet.cpp (ternary 2B, AVX2 kernels) on a free x86 runner",
-   "purpose": "Mission 50, phase 2. Reproduction of Microsoft's bitnet.cpp (MIT, pinned commit, source built here) with the published BitNet-b1.58-2B-4T GGUF (MIT, not gated, pinned revision) and its own benchmark script (utils/e2e_benchmark.py = llama-bench -ngl 0 -b 1 -r 5",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/VERIFIED_IMPLEMENTATIONS.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "ref-bitnet"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [],
-   "external": [
-    "huggingface"
-   ],
-   "github": {
-    "state": "active",
-    "total_runs": 2,
-    "last_run": "2026-12-09T20:49:25Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-09; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "ref-e2b-avx2.yml",
@@ -4099,8 +3593,8 @@
    ],
    "github": {
     "state": "active",
-    "total_runs": 386,
-    "last_run": "2026-12-15T12:09:44Z",
+    "total_runs": 388,
+    "last_run": "2026-12-15T13:03:54Z",
     "last_conclusion": "success",
     "active_now": 0
    },
@@ -4499,53 +3993,6 @@
    "way_back": "-"
   },
   {
-   "file": "route-latency-split.yml",
-   "name": "Routing latency split – where the seconds of a warm routing call go (reused prompt start)",
-   "purpose": "Performance workstream, bottleneck after the prompt-start reuse: a warm routing call still takes about 2 s to the first chunk although the fixed instruction is no longer read again and the decode is 0.27 s. tools/benchmark/route_latency_split.py changes ONE th",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/experiments.json",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "route-latency-split-${{ matrix.name }}"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [
-    "E-071"
-   ],
-   "external": [
-    "huggingface"
-   ],
-   "github": {
-    "state": "active",
-    "total_runs": 2,
-    "last_run": "2026-12-10T22:12:03Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Ergebnis in E-071; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
-  },
-  {
    "file": "router-cascade.yml",
    "name": "Router cascade – a small model chooses the tool, the frozen model writes (experiment)",
    "purpose": "Mission 50, phase 3. An isolated experiment path (nothing of it is the product): a second llama-server with a small pre-trained model (pinned Hugging Face revision, checked hash) only chooses the tool through the compact grammar (VYVY_COMPACT_ROUTE=1, `--route",
@@ -4565,6 +4012,7 @@
     "docs": [
      "docs/REPO_MAP.md",
      "research/EXPERIMENT_LEDGER.md",
+     "research/PUBLIC_WEIGHTS_INVENTORY.md",
      "research/ROUTER_COMPETITION.md",
      "research/TIER_ARCHITECTURE.md",
      "research/VERIFIED_IMPLEMENTATIONS.md",
@@ -4602,7 +4050,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "wird von anderen Abläufen aufgerufen; zuletzt vor 2.9 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "wird von anderen Abläufen aufgerufen; zuletzt vor 3.0 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -4651,8 +4099,8 @@
    ],
    "github": {
     "state": "active",
-    "total_runs": 39,
-    "last_run": "2026-12-15T12:10:22Z",
+    "total_runs": 40,
+    "last_run": "2026-12-15T13:02:43Z",
     "last_conclusion": "success",
     "active_now": 0
    },
@@ -4660,51 +4108,6 @@
    "recommendation": "keep",
    "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
-  },
-  {
-   "file": "router-screen.yml",
-   "name": "Router screening – classical n-gram classifier and multilingual encoder on one independent set",
-   "purpose": "Architecture study (cheap routing). Both candidates are trained HERE, in the cloud, on the synthetic generator data (tools/router_train/generate.py, which drops every acceptance request) and scored on the hand-written independent set research/screening/routing",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/experiments.json",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "router-screen-${{ matrix.name }}"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [
-    "E-068"
-   ],
-   "external": [],
-   "github": {
-    "state": "active",
-    "total_runs": 2,
-    "last_run": "2026-12-10T21:20:15Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Ergebnis in E-068; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "router-train.yml",
@@ -4771,112 +4174,8 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 2.9 Tagen gelaufen (in Arbeit)",
+   "reason": "zuletzt vor 3.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
-  },
-  {
-   "file": "routing-ab.yml",
-   "name": "Routing A/B on one VM – current path against the reused prompt start (prefix clone + static system)",
-   "purpose": "Architecture study (cheap routing). The comparison between two jobs measures the runner: every job gets another CPU model. Here ONE job runs the same suites twice, one after the other, on its own VM: first the current path, then the path with the fixed instruc",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "tools": [
-     "tools/experiment_summary.py"
-    ],
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/EXPERIMENT_LEDGER.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/experiments.json",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "routing-ab-${{ inputs.runner == 'ubuntu-24.04-arm' && 'arm' || 'x86' }}"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [
-    "E-070",
-    "E-077",
-    "E-078",
-    "E-083",
-    "E-088"
-   ],
-   "external": [
-    "huggingface"
-   ],
-   "github": {
-    "state": "active",
-    "total_runs": 24,
-    "last_run": "2026-12-11T19:00:56Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Ergebnis in E-070, E-077, E-078; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
-  },
-  {
-   "file": "runtime-compare.yml",
-   "name": "Runtime compare (CPU)",
-   "purpose": "Same package, same German text, same machine class: the CPU kernels of three open engines built from pinned source (no downloaded programs): the PrismML fork of llama.cpp (the reference of all earlier results), upstream llama.cpp, and ik_llama.cpp. Qwen3.5-4B ",
-   "repo_map_state": "Forschung",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "tools": [
-     "tools/upstream_triage.py"
-    ],
-    "docs": [
-     "docs/REPO_MAP.md",
-     "docs/runtime-alternatives.md",
-     "research/DECISIONS.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "runtime-compare-${{ matrix.name }}"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [],
-   "external": [
-    "huggingface"
-   ],
-   "github": {
-    "state": "active",
-    "total_runs": 1,
-    "last_run": "2026-12-07T11:15:04Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "runtime-fault-injection.yml",
@@ -4972,7 +4271,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; zuletzt vor 2.5 Tagen gelaufen (in Arbeit)",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; zuletzt vor 2.6 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -5129,51 +4428,6 @@
    "way_back": "-"
   },
   {
-   "file": "size-compare.yml",
-   "name": "Model size comparison on one VM (4B base against 2B candidate)",
-   "purpose": "One-time feasibility comparison inside the master order: Qwen3.5-2B (same family, Apache-2.0) against the product base Qwen3.5-4B, SAME runner VM for everything (the CPU model changes between jobs). Speed apart for prefill and generation, generation at 16K dep",
-   "repo_map_state": "Forschung",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/reports/DEPENDENCY_AUDIT.json",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "size-compare"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [],
-   "external": [
-    "huggingface"
-   ],
-   "github": {
-    "state": "active",
-    "total_runs": 1,
-    "last_run": "2026-12-07T14:35:44Z",
-    "last_conclusion": "success",
-    "active_now": 0
-   },
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
-  },
-  {
    "file": "spec-ab.yml",
    "name": "Speculative decoding A/B (own model, official Gemma 4 assistant, n-gram families)",
    "purpose": "Owner order 09.12.2026 (massive acceleration): the product's own model file and server flags (operating profile), German office writing tasks, variants against the baseline in the order A B B A on ONE VM. Variants of the pinned llama.cpp commit: ngram-simple, ",
@@ -5220,48 +4474,8 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 1.5 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 1.6 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
-  },
-  {
-   "file": "spec-bench.yml",
-   "name": "Speculative decoding bench",
-   "purpose": "Qwen3.5-4B Q4_K_M with and without speculation, same prompts, greedy, one server at a time on the same machine (llama-server of the pinned PrismML fork). Variants: a Qwen3.5-0.8B draft model (draft-simple, several draft lengths), the n-gram pool (ngram-mod, no",
-   "repo_map_state": "Forschung",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/reports/DEPENDENCY_AUDIT.json",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "spec-bench"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [],
-   "external": [
-    "huggingface"
-   ],
-   "github": {},
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "spec-qualify.yml",
@@ -5297,50 +4511,17 @@
    "external": [
     "huggingface"
    ],
-   "github": {},
+   "github": {
+    "state": "active",
+    "total_runs": 1,
+    "last_run": "2026-12-11T08:22:37Z",
+    "last_conclusion": "success",
+    "active_now": 0
+   },
    "required_status_check": false,
    "recommendation": "keep",
    "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
    "way_back": "-"
-  },
-  {
-   "file": "synth-claude.yml",
-   "name": "Synthesize (Claude)",
-   "purpose": "A third, bottleneck-focused teacher: training/synthesize_claude.py targets only the WEAK intents and the near-miss pairs that training/synthesize.py's own",
-   "repo_map_state": "Altbestand",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [],
-    "consumed": []
-   },
-   "secrets": [
-    "ANTHROPIC_API_KEY"
-   ],
-   "experiments": [],
-   "external": [
-    "claude",
-    "kaggle"
-   ],
-   "github": {},
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Einmalmessung oder Altbestand; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "synth.yml",
@@ -5385,7 +4566,13 @@
    "external": [
     "kaggle"
    ],
-   "github": {},
+   "github": {
+    "state": "active",
+    "total_runs": 9,
+    "last_run": "2026-12-04T16:29:19Z",
+    "last_conclusion": "success",
+    "active_now": 0
+   },
    "required_status_check": false,
    "recommendation": "keep",
    "reason": "wird von anderen Abläufen aufgerufen",
@@ -5427,7 +4614,13 @@
    "secrets": [],
    "experiments": [],
    "external": [],
-   "github": {},
+   "github": {
+    "state": "active",
+    "total_runs": 6,
+    "last_run": "2026-12-11T09:26:41Z",
+    "last_conclusion": "failure",
+    "active_now": 0
+   },
    "required_status_check": false,
    "recommendation": "keep",
    "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
@@ -5474,10 +4667,16 @@
    "secrets": [],
    "experiments": [],
    "external": [],
-   "github": {},
+   "github": {
+    "state": "active",
+    "total_runs": 642,
+    "last_run": "2026-12-15T13:37:39Z",
+    "last_conclusion": "failure",
+    "active_now": 2
+   },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen",
+   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; läuft gerade; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -5512,53 +4711,17 @@
    "external": [
     "huggingface"
    ],
-   "github": {},
+   "github": {
+    "state": "active",
+    "total_runs": 4,
+    "last_run": "2026-12-14T18:44:45Z",
+    "last_conclusion": "success",
+    "active_now": 0
+   },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 0.8 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
-  },
-  {
-   "file": "train-clauses.yml",
-   "name": "Training – clause role classifier (request, chatter, fragment) on CPU, screening of settings",
-   "purpose": "Real model training in the cloud (no local training): a small linear classifier over hashed word and character n-grams that decides whether a sentence of a longer request is a work REQUEST, CHATTER or a FRAGMENT of an earlier request. It could replace the grow",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/PUBLIC_WEIGHTS_INVENTORY.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/experiments.json",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "clauses-${{ matrix.name }}",
-     "clauses-selection"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [
-    "E-073",
-    "E-074"
-   ],
-   "external": [],
-   "github": {},
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Ergebnis in E-073, E-074; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "train-colab.yml",
@@ -5605,7 +4768,13 @@
     "colab",
     "kaggle"
    ],
-   "github": {},
+   "github": {
+    "state": "active",
+    "total_runs": 48,
+    "last_run": "2026-12-09T11:31:18Z",
+    "last_conclusion": "success",
+    "active_now": 0
+   },
    "required_status_check": false,
    "recommendation": "keep",
    "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen",
@@ -5668,7 +4837,13 @@
     "colab",
     "kaggle"
    ],
-   "github": {},
+   "github": {
+    "state": "active",
+    "total_runs": 111,
+    "last_run": "2026-12-09T11:31:18Z",
+    "last_conclusion": "success",
+    "active_now": 0
+   },
    "required_status_check": false,
    "recommendation": "keep",
    "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen",
@@ -5718,10 +4893,16 @@
    "external": [
     "kaggle"
    ],
-   "github": {},
+   "github": {
+    "state": "active",
+    "total_runs": 39,
+    "last_run": "2026-12-15T13:02:43Z",
+    "last_conclusion": "success",
+    "active_now": 0
+   },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf)",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -5758,10 +4939,16 @@
    "secrets": [],
    "experiments": [],
    "external": [],
-   "github": {},
+   "github": {
+    "state": "active",
+    "total_runs": 69,
+    "last_run": "2026-12-15T13:02:36Z",
+    "last_conclusion": "success",
+    "active_now": 1
+   },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen",
+   "reason": "laut Repository-Karte aktuell; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; läuft gerade; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -5804,10 +4991,16 @@
     "E-117"
    ],
    "external": [],
-   "github": {},
+   "github": {
+    "state": "active",
+    "total_runs": 2,
+    "last_run": "2026-12-13T22:17:00Z",
+    "last_conclusion": "success",
+    "active_now": 0
+   },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "geschützt: Prüfdaten und Sprachsuiten des virtuellen Büros",
+   "reason": "geschützt: Prüfdaten und Sprachsuiten des virtuellen Büros; zuletzt vor 1.7 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -5847,7 +5040,13 @@
    "external": [
     "huggingface"
    ],
-   "github": {},
+   "github": {
+    "state": "active",
+    "total_runs": 3,
+    "last_run": "2026-12-07T12:55:01Z",
+    "last_conclusion": "success",
+    "active_now": 0
+   },
    "required_status_check": false,
    "recommendation": "keep",
    "reason": "geschützt: Vision-Abnahme offen (rc_scope_open)",
@@ -5906,53 +5105,17 @@
    "external": [
     "huggingface"
    ],
-   "github": {},
+   "github": {
+    "state": "active",
+    "total_runs": 14,
+    "last_run": "2026-12-13T19:43:45Z",
+    "last_conclusion": "success",
+    "active_now": 0
+   },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell",
+   "reason": "laut Repository-Karte aktuell; zuletzt vor 1.8 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
-  },
-  {
-   "file": "w3-trace.yml",
-   "name": "Call-by-call trace of the follow-up cases W3-000, W3-001, W4-003 under three prompt layouts (one process, the real model)",
-   "purpose": "E-083: the constant system message (static) fails the follow-up cases, but layout e (follow-ups in the qualified layout, byte-identical to the default) fails W3-000 too. The suite result says what failed, not which model call said what. tools/benchmark/w3_trac",
-   "repo_map_state": "Messlauf",
-   "triggers": {
-    "workflow_dispatch": true,
-    "schedule": [],
-    "push_or_pull_request": false,
-    "workflow_call": false,
-    "workflow_run": []
-   },
-   "called_by": [],
-   "used_by_queue": [],
-   "references": {
-    "docs": [
-     "docs/REPO_MAP.md",
-     "research/WORKFLOW_DECISIONS.md",
-     "research/experiments.json",
-     "research/reports/DEPENDENCY_AUDIT.json",
-     "research/workflow_inventory.json"
-    ]
-   },
-   "artifacts": {
-    "produced": [
-     "w3-trace-${{ matrix.name }}"
-    ],
-    "consumed": []
-   },
-   "secrets": [],
-   "experiments": [
-    "E-088"
-   ],
-   "external": [
-    "huggingface"
-   ],
-   "github": {},
-   "required_status_check": false,
-   "recommendation": "archive",
-   "reason": "Ergebnis in E-088; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
-   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "watch.yml",
@@ -5990,10 +5153,16 @@
     "colab",
     "kaggle"
    ],
-   "github": {},
+   "github": {
+    "state": "active",
+    "total_runs": 451,
+    "last_run": "2026-12-15T13:02:43Z",
+    "last_conclusion": "success",
+    "active_now": 0
+   },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf)",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -6034,7 +5203,13 @@
    "external": [
     "huggingface"
    ],
-   "github": {},
+   "github": {
+    "state": "active",
+    "total_runs": 2,
+    "last_run": "2026-12-11T13:08:46Z",
+    "last_conclusion": "success",
+    "active_now": 0
+   },
    "required_status_check": false,
    "recommendation": "keep",
    "reason": "geschützt: Windows-Freigabe (Punkt 13)",
