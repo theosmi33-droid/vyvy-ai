@@ -201,6 +201,136 @@
    "reason": "Einmalmessung oder Altbestand; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
    "last_run": "nie",
    "way_back": "python tools/workflow_archive.py restore spec-bench.yml"
+  },
+  {
+   "file": "dataset-import.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "External Intelligence, data side: the public MASSIVE data set (Amazon Science, CC-BY-4.0) holds German utterances with intent labels for calendar, mail, lists, weather, small talk. The fixed table res",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-11",
+   "way_back": "python tools/workflow_archive.py restore dataset-import.yml"
+  },
+  {
+   "file": "decode-gap.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "E-075 measured the same decode rate of about 28.7 tok/s on three different CPUs (AMD EPYC 9V74, 7763, Neoverse-V3) through the Python interface, while the CLI benchmark reached 40 to 42 tok/s on a Zen",
+   "reason": "Ergebnis in E-079; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-11",
+   "way_back": "python tools/workflow_archive.py restore decode-gap.yml"
+  },
+  {
+   "file": "export-preflight.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "The same round trip as granite-preflight.yml for ANY base model of the training plan (TR-003 Qwen3-0.6B, TR-004 SmolLM2-360M, later ones): it proves that train, save, convert (llama.cpp b13171), quant",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-11",
+   "way_back": "python tools/workflow_archive.py restore export-preflight.yml"
+  },
+  {
+   "file": "granite-preflight.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "TR-002 trains ibm-granite/granite-4.0-350m (Apache-2.0) as the short router. Before the Kaggle window is used the whole path is tried here, small and on the CPU, on x86 and ARM, with existing tools on",
+   "reason": "Ergebnis in E-082; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-11",
+   "way_back": "python tools/workflow_archive.py restore granite-preflight.yml"
+  },
+  {
+   "file": "r0-experiment.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "R0 decides the tool family or the decline reason of a request without a language model, in microseconds on the CPU; it decides ALONE only where its calibrated probability reaches a threshold chosen on",
+   "reason": "Ergebnis in E-089; letzter Lauf 2026-12-12; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-12",
+   "way_back": "python tools/workflow_archive.py restore r0-experiment.yml"
+  },
+  {
+   "file": "ref-bitnet.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "Mission 50, phase 2. Reproduction of Microsoft's bitnet.cpp (MIT, pinned commit, source built here) with the published BitNet-b1.58-2B-4T GGUF (MIT, not gated, pinned revision) and its own benchmark s",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-09; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-09",
+   "way_back": "python tools/workflow_archive.py restore ref-bitnet.yml"
+  },
+  {
+   "file": "route-latency-split.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "Performance workstream, bottleneck after the prompt-start reuse: a warm routing call still takes about 2 s to the first chunk although the fixed instruction is no longer read again and the decode is 0",
+   "reason": "Ergebnis in E-071; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-10",
+   "way_back": "python tools/workflow_archive.py restore route-latency-split.yml"
+  },
+  {
+   "file": "router-screen.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "Architecture study (cheap routing). Both candidates are trained HERE, in the cloud, on the synthetic generator data (tools/router_train/generate.py, which drops every acceptance request) and scored on",
+   "reason": "Ergebnis in E-068; letzter Lauf 2026-12-10; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-10",
+   "way_back": "python tools/workflow_archive.py restore router-screen.yml"
+  },
+  {
+   "file": "routing-ab.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "Architecture study (cheap routing). The comparison between two jobs measures the runner: every job gets another CPU model. Here ONE job runs the same suites twice, one after the other, on its own VM: ",
+   "reason": "Ergebnis in E-070, E-077, E-078; letzter Lauf 2026-12-11; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-11",
+   "way_back": "python tools/workflow_archive.py restore routing-ab.yml"
+  },
+  {
+   "file": "runtime-compare.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Forschung",
+   "purpose": "Same package, same German text, same machine class: the CPU kernels of three open engines built from pinned source (no downloaded programs): the PrismML fork of llama.cpp (the reference of all earlier",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf 2026-12-07; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "2026-12-07",
+   "way_back": "python tools/workflow_archive.py restore runtime-compare.yml"
+  },
+  {
+   "file": "synth-claude.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Altbestand",
+   "purpose": "A third, bottleneck-focused teacher: training/synthesize_claude.py targets only the WEAK intents and the near-miss pairs that training/synthesize.py's own",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "nie",
+   "way_back": "python tools/workflow_archive.py restore synth-claude.yml"
+  },
+  {
+   "file": "train-clauses.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "Real model training in the cloud (no local training): a small linear classifier over hashed word and character n-grams that decides whether a sentence of a longer request is a work REQUEST, CHATTER or",
+   "reason": "Ergebnis in E-073, E-074; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "nie",
+   "way_back": "python tools/workflow_archive.py restore train-clauses.yml"
+  },
+  {
+   "file": "w3-trace.yml",
+   "archived_on": "2026-12-15",
+   "package": 3,
+   "original_state": "Messlauf",
+   "purpose": "E-083: the constant system message (static) fails the follow-up cases, but layout e (follow-ups in the qualified layout, byte-identical to the default) fails W3-000 too. The suite result says what fai",
+   "reason": "Ergebnis in E-088; letzter Lauf nie; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "last_run": "nie",
+   "way_back": "python tools/workflow_archive.py restore w3-trace.yml"
   }
  ]
 }
