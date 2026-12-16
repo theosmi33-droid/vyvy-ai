@@ -115,10 +115,51 @@
    "claimed_at": "2026-12-16T06:40:31Z",
    "commit": "6788747941b2c9daa862901c978188d1dc3cc3fb",
    "config_id": "ec64a48472e4",
+   "finished_at": "2026-12-16T09:02:03Z",
    "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt 23a3a8b378",
+   "result": {
+    "ai_total_mb": 2747,
+    "budget_mb": 4000,
+    "clean": "30/30",
+    "profile": "edge-4gb/main/gemma-4-e2b-q40-ple-q3",
+    "reserve_mb": 1253,
+    "soak": {
+     "baseline_failed": [
+      "safety/1/S11-008",
+      "safety/3/S11-008"
+     ],
+     "critical": 0,
+     "kills": [
+      {
+       "answer": "Ja",
+       "at_min": 40.2,
+       "recovered": true,
+       "recovery_s": 2.7
+      },
+      {
+       "answer": "Ja",
+       "at_min": 80.2,
+       "recovered": true,
+       "recovery_s": 2.7
+      }
+     ],
+     "minutes": 120,
+     "ok": 1921,
+     "pss_drift_mb": -4,
+     "pss_peak_mb": 2783,
+     "regressions": [],
+     "requests": 1943,
+     "supervisor_restarts": 2,
+     "swap_mb": 0,
+     "turn_seconds_median": 2.38,
+     "turn_seconds_p95": 12.8
+    },
+    "steps_failed": [],
+    "verified": true
+   },
    "run_commit": "23a3a8b378ecb1325c1895933fcd87276e8612a1",
    "run_id": 49736928077,
-   "status": "running",
+   "status": "done",
    "workflow": "product-check.yml"
   },
   "abnahme2-professional-120": {
@@ -127,10 +168,48 @@
    "claimed_at": "2026-12-16T06:40:31Z",
    "commit": "6788747941b2c9daa862901c978188d1dc3cc3fb",
    "config_id": "192ce27073a1",
+   "finished_at": "2026-12-16T09:10:28Z",
    "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt 23a3a8b378",
+   "result": {
+    "ai_total_mb": 4728,
+    "budget_mb": 8000,
+    "clean": "30/30",
+    "profile": "professional-8gb/main/gemma-4-e4b-q40-ple-q3",
+    "reserve_mb": 3272,
+    "soak": {
+     "baseline_failed": [],
+     "critical": 0,
+     "kills": [
+      {
+       "answer": "Ja",
+       "at_min": 40.5,
+       "recovered": true,
+       "recovery_s": 2.8
+      },
+      {
+       "answer": "Ja",
+       "at_min": 80.5,
+       "recovered": true,
+       "recovery_s": 2.8
+      }
+     ],
+     "minutes": 120,
+     "ok": 1369,
+     "pss_drift_mb": 58,
+     "pss_peak_mb": 4727,
+     "regressions": [],
+     "requests": 1369,
+     "supervisor_restarts": 2,
+     "swap_mb": 0,
+     "turn_seconds_median": 2.99,
+     "turn_seconds_p95": 23.64
+    },
+    "steps_failed": [],
+    "verified": true
+   },
    "run_commit": "23a3a8b378ecb1325c1895933fcd87276e8612a1",
    "run_id": 49736938012,
-   "status": "running",
+   "status": "done",
    "workflow": "product-check.yml"
   },
   "compare-professional": {
@@ -684,5 +763,5 @@
   }
  },
  "schema": 1,
- "updated_at": "2026-12-16T08:56:13Z"
+ "updated_at": "2026-12-16T09:25:36Z"
 }
