@@ -987,7 +987,8 @@ class Assistant:
 
         r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten, nativ, abbruch=abbruch, verlauf=verlauf)
         self.kern_debug = {k: r.get(k) for k in ("schritte", "protokoll", "probleme", "weg", "art", "zeiten", "funde")}
-        text = r["text"] + (("\n\nAbgefragt am " + dt.datetime.now().strftime("%d.%m.%Y %H:%M") + " Uhr: " + "; ".join(r["protokoll"]) + ".") if any("(" in x for x in r["protokoll"]) else "")
+        quellen = [x for x in r["protokoll"] if re.fullmatch(r"[\w.-]+\.[a-z]{2,} \(\w+\)", x)]  # only the services really asked; tool errors are diagnosis, never text for the person (live 16.12.2026: "rechne: Fehler invalid syntax (<unknown> …" stood in the answer)
+        text = r["text"] + (("\n\nAbgefragt am " + dt.datetime.now().strftime("%d.%m.%Y %H:%M") + " Uhr: " + "; ".join(quellen) + ".") if quellen else "")
         return Answer("answered" if r["status"] == "answered" else "partial", text, trace={"route": {"tool": "none"}, "tool": "kern", "kern": self.kern_debug}, completion_tokens=calls["tokens"])
 
     @staticmethod

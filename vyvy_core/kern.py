@@ -76,7 +76,7 @@ def registry(unterlagen: bool, web: bool = False, daten: bool = False) -> list[W
            Werkzeug("prozent", "Prozentrechnung mit festen Arten. args = [Art, Grundwert, Satz in Prozent, Name]; Art: aufschlag (Grundwert plus Satz, z. B. netto zu brutto), abzug (Grundwert minus Satz, z. B. Rabatt), anteil (Satz von Grundwert), ohne_aufschlag (Endwert zurück auf den Grundwert, z. B. brutto zu netto)", ["art", "grundwert", "satz", "name"]),
            Werkzeug("zeit", "Zeitrechnung: Zeitpunkt plus oder minus Minuten. args = [Zeitpunkt als TT.MM.JJJJ HH:MM, Minuten (negativ = früher)]", ["zeitpunkt", "minuten"])]
     if daten:
-        out.append(Werkzeug("daten", "Daten der Person (Kalender, Aufgaben, Mail, Unterlagen) über den geprüften Produktweg abfragen: args = [Frage in eigenen Worten]; er kennt die Berechtigungen, du nicht", ["frage"]))
+        out.append(Werkzeug("daten", "Daten der Person (Kalender, Aufgaben, Mail, Unterlagen) über den geprüften Produktweg abfragen: args = [Frage in eigenen Worten]; er kennt die Berechtigungen, du nicht. Nie für Angaben, die schon in der Anfrage oder im Gespräch stehen", ["frage"]))
     if unterlagen:
         out.append(Werkzeug("unterlagen", "Fundstellen aus den hochgeladenen Unterlagen des Gesprächs: args = [Suchwörter]", ["suche"]))
     if not web:  # the switch is enforced here and again in `fuehre_aus`: without it the network tools do not exist for the model

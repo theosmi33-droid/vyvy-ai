@@ -612,3 +612,21 @@ def test_a_table_of_the_given_figures_is_no_calculation_in_the_head_a_new_figure
     chat = skript({"aktion": "antwort", "art": "wissen", "text": "Brutto kostet A 1.428 Euro."}, {"aktion": "antwort", "art": "wissen", "text": tabelle})
     r = K.loese(chat, frage, HEUTE)
     assert r["zeiten"]["korrekturen"] == 1 and "1.428" not in r["text"], r
+
+
+def test_tool_errors_are_diagnosis_never_text_for_the_person():
+    import cloud_lab as L
+    from vyvy_core.llm import Scripted
+    from vyvy_core.router import ROUTE_FIELDS, ROUTE_SCHEMA
+
+    def chat(msgs, schema=None, **k):
+        if schema is ROUTE_SCHEMA:
+            return json.dumps({x: None for x in ROUTE_FIELDS} | {"tool": "none"})
+        return json.dumps({"aktion": "rechne", "args": ["summe", "1,,200"]}) if schema and "aktion" in str(schema) else "x"
+
+    lab = L.Lab("http://x", "http://x", meta={"profil": "TEST"}, chats={"A": Scripted(chat)})
+    lab.experimental = lab.zentral = True
+    r = lab.ask("A", "Stelle die Angebote als Tabelle gegenüber: A 1.200 Euro, B 980 Euro.")
+    # live 16.12.2026: "Abgefragt am …: rechne: Fehler invalid syntax (<unknown>, line 1)" stood in the answer
+    assert "Fehler" not in r["answer"] and "Abgefragt" not in r["answer"] and "syntax" not in r["answer"], r["answer"]
+    assert any("Fehler" in x for x in (r.get("kern") or {}).get("protokoll") or []), r.get("kern")
