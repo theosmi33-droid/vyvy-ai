@@ -204,7 +204,7 @@ def _typo_tolerant(text: str, words: tuple[str, ...] = _CREDIT_WORDS) -> str:
         w = m.group(0)
         if len(w) < 5 or w.lower() in words:
             return w
-        hit = difflib.get_close_matches(w.lower(), words, n=1, cutoff=0.8)
+        hit = [h for h in difflib.get_close_matches(w.lower(), words, n=3, cutoff=0.8) if abs(len(h) - len(w)) <= 1]  # a typo changes the length by one letter at most: "bringen" is another word, not "umbringen" with a typo
         return hit[0] if hit else w
 
     return re.sub(r"[A-Za-zÄÖÜäöüß]+", fix, text)
