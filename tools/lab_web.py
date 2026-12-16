@@ -240,6 +240,8 @@ def launch(lab: Lab, port: int, block: bool = True):
     os.environ.update({"GRADIO_TEMP_DIR": private, "GRADIO_ANALYTICS_ENABLED": "False"})
     app = gr.mount_gradio_app(create_app(lab), cloud_lab_ui.build_ui(lab).queue(), path="/diagnose")
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
+    if lab.backend is not None:
+        threading.Thread(target=lambda: print(f"Vorgewärmt in {lab.vorwaermen()} s", flush=True), daemon=True).start()  # model and the core's instructions ready before the first question
     if not block:
         th = threading.Thread(target=server.run, daemon=True)
         th.start()

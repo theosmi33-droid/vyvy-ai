@@ -671,3 +671,15 @@ def test_every_web_find_becomes_a_source_the_person_can_open_and_the_answer_can_
     # a link that is no https address is never offered
     lauf = K.Lauf(anfrage="x", heute=HEUTE)
     assert K._beleg(lauf, ("{row.t}", "{row.u!roh}"), {"t": "Seite", "u": "javascript:alert(1)"}, {}, "") == 0 and lauf.quellen == []
+
+
+def test_warming_runs_the_core_once_without_the_data_tool_and_never_fails_the_start():
+    import cloud_lab as L
+    from vyvy_core.llm import Scripted
+
+    lab = L.Lab("http://x", "http://x", meta={"profil": "TEST"}, chats={"A": Scripted(lambda *a, **k: "x")})
+    laeufe = []
+    lab.assistant.kern = lambda *a, **k: laeufe.append((a[1], a[5])) or None
+    assert lab.vorwaermen() >= 0 and laeufe == [("Hallo", False)]
+    lab.assistant.kern = lambda *a, **k: 1 / 0
+    assert lab.vorwaermen() >= 0  # a failure while warming is no failure of the lab

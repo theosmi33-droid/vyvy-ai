@@ -278,6 +278,18 @@ class Lab:
         secs = self.backend.ensure("official" if mode == "C" else "frozen")
         return LlamaServer(self.backend.url, timeout=600), secs
 
+    def vorwaermen(self) -> float:
+        """Load the model and let the server process the core's fixed instructions once, before the first question: the first answer then starts with a warm prompt cache
+        (live 16.12.2026: about 75 s of loading and a cold prompt of 1,158 tokens lay before the first answer). Runs in the background at start; returns the seconds it took."""
+        t0 = time.monotonic()
+        try:
+            chat, _ = self._chat("A")
+            self.assistant.chat = self.assistant.route_chat = chat
+            self.assistant.kern(WHO, "Hallo", self.catalog, self.web_search, None, False, self.kern_nativ, threading.Event(), [])
+        except Exception:  # noqa: BLE001 - warming is an optimisation; the first question loads the model itself if it failed
+            pass
+        return round(time.monotonic() - t0, 1)
+
     def ask(self, mode: str, question: str, on_token=None) -> dict:
         self.cancelled.clear()
         t_load = time.monotonic()
