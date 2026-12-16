@@ -994,7 +994,8 @@ class Assistant:
     def guard_declined(ans: Answer) -> bool:
         """Did a guard decline the request (purpose, other person, authorization)? Then no other path may answer it."""
         t = ans.trace
-        return bool(t.get("ai_act") or "authorization" in t or t.get("scope_decline") not in (None, "no_source", "unsupported_action") or t.get("clarify"))
+        auth_refused = "authorization" in t and (ans.status == "refused" or "refused" in str(t["authorization"]))  # a granted read also records its reason: only a refusal counts (live finding: every calendar answer counted as declined)
+        return bool(t.get("ai_act") or auth_refused or t.get("scope_decline") not in (None, "no_source", "unsupported_action") or t.get("clarify"))
 
     @classmethod
     def kern_allowed(cls, ans: Answer) -> bool:

@@ -464,3 +464,12 @@ def test_the_independent_suite_has_over_one_hundred_tasks_with_calculated_expect
     assert rep["zusammenfassung"]["gesamt"]["n"] == 3 and "p95_s" in rep["zusammenfassung"]["gesamt"] and "Wissen" in rep["zusammenfassung"]["je_art"]
     rep2 = S.run(lab, "Z", tmp_path / "z.json", ids=["w01", "g02-1", "g02-2", "w02"], log=lambda m: None)  # resumes: only w02 is new
     assert rep2["zusammenfassung"]["gesamt"]["n"] == 4
+
+
+def test_a_granted_read_is_no_guard_decline_but_a_refused_one_is():
+    """Live-Befund 16.12.2026: „Welcher Wochentag ist der 24.12.2026?“ ging an den Kalender (nicht verbunden); der Kern versuchte es nicht, weil jede erlaubte Lesung ihren Grund im Protokoll trägt."""
+    from vyvy_core.router import Answer, Assistant
+
+    assert not Assistant.guard_declined(Answer("answered", "x", trace={"authorization": "Lesen im eigenen Kalender erlaubt"}))
+    assert Assistant.guard_declined(Answer("refused", "Das darf ich nicht ausführen", trace={"authorization": "nicht berechtigt"}))
+    assert Assistant.guard_declined(Answer("refused", "x", trace={"authorization": "data of another person: refused", "scope_decline": "other_person"}))
