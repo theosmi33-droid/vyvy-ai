@@ -16,6 +16,7 @@ changes what is dispatched. Nothing here writes code, edits a workflow or approv
     python tools/office_next.py plan --out plan.json [--max-dispatch 3]     read queue, state and the runs; write the claims into the state file and the plan
     python tools/office_next.py dispatch plan.json                            dispatch what the plan lists (after the state commit)
     python tools/office_next.py status
+    python tools/office_next.py collect                                       record the numbers of finished product-check runs in the state file (no result is read from a run by hand)
 """
 
 from __future__ import annotations
@@ -178,6 +179,46 @@ def list_runs() -> list[dict]:
     return out
 
 
+def summarize_product_check(rep: dict) -> dict:
+    """The facts of a finished product check that decide what comes next, in a few lines: verification, memory reserve, the endurance run (requests, critical, regressions, recoveries, response times, peak) and each
+    suite (passed of all, critical). Everything else stays in the artifact of the run; nothing here judges or approves."""
+    out: dict = {"verified": bool(rep.get("verified")), "profile": rep.get("profile"), "steps_failed": [str(x.get("step", ""))[:70] for x in rep.get("steps", []) if not x.get("ok")][:5]}
+    if rep.get("ai_total_mb") is not None and rep.get("budget_mb"):
+        out["ai_total_mb"], out["budget_mb"], out["reserve_mb"] = rep["ai_total_mb"], rep["budget_mb"], rep["budget_mb"] - rep["ai_total_mb"]
+    if isinstance(rep.get("clean_suite"), dict):
+        out["clean"] = f"{rep['clean_suite'].get('ok')}/{rep['clean_suite'].get('of')}"
+    so = rep.get("soak") or {}
+    if so:
+        out["soak"] = {k: so[k] for k in ("minutes", "requests", "ok", "critical", "regressions", "baseline_failed", "kills", "supervisor_restarts", "turn_seconds_median", "turn_seconds_p95", "pss_peak_mb", "pss_drift_mb", "swap_mb") if k in so}
+    suites = {k: f"{v.get('ok')}/{v.get('cases')} kritisch {v.get('critical')}" for k, v in (rep.get("suites") or {}).items() if isinstance(v, dict)}
+    if suites:
+        out["suites"] = suites
+    return out
+
+
+def collect(state: dict, fetch=None) -> list[str]:
+    """Record the result of every finished product-check entry that has none yet: the numbers of the run's artifact in `result`, so that the next session (or none) reads them from the state file instead of the
+    run. Only product-check entries; a run without artifact gets `result: {"artifact": "fehlt"}` once and is not asked again. Returns the ids that got a result."""
+    fetch = fetch or fetch_report
+    got = []
+    for eid, s in state.get("entries", {}).items():
+        if s.get("workflow") != "product-check.yml" or s.get("status") not in ("done", "failed") or not s.get("run_id") or "result" in s:
+            continue
+        rep = fetch(int(s["run_id"]))
+        s["result"] = summarize_product_check(rep) if rep else {"artifact": "fehlt"}
+        got.append(eid)
+    return got
+
+
+def fetch_report(run_id: int) -> dict | None:
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        p = subprocess.run(["gh", "run", "download", str(run_id), "-n", "product-check", "-D", tmp], capture_output=True, text=True)
+        f = Path(tmp) / "product-check.json"
+        return json.loads(f.read_text(encoding="utf-8")) if p.returncode == 0 and f.is_file() else None
+
+
 def load(path: Path, default):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
@@ -191,10 +232,16 @@ def main(argv: list[str] | None = None) -> int:
     d = sub.add_parser("dispatch")
     d.add_argument("plan")
     sub.add_parser("status")
+    sub.add_parser("collect")
     a = ap.parse_args(argv)
     queue, state = load(QUEUE, {"entries": []}), load(STATE, {"schema": 1, "entries": {}})
     if a.cmd == "status":
         print(json.dumps({"queue": [e["id"] for e in queue["entries"]], "state": state.get("entries", {})}, ensure_ascii=False, indent=1))
+        return 0
+    if a.cmd == "collect":
+        got = collect(state)
+        STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        print(json.dumps({"result_recorded": got}, ensure_ascii=False))
         return 0
     if a.cmd == "plan":
         state, picked = plan(queue, state, list_runs(), max_dispatch=a.max_dispatch, head=subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip())

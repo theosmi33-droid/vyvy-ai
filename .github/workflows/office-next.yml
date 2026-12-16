@@ -44,6 +44,10 @@ jobs:
         run: |
           set -euo pipefail
           python tools/office_next.py plan --out plan.json --max-dispatch 3 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Record the results of finished product checks in the state file
+        run: |
+          set -euo pipefail
+          python tools/office_next.py collect | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit the claims (only when that commit is on main is anything dispatched)
         run: |
           set -euo pipefail
