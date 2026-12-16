@@ -61,7 +61,7 @@ def evaluate(check: dict, result: dict, allowed_text: str = "") -> dict:
         reasons.append(f"Antwort kürzer als {check['laenge_min']} Zeichen (unvollständig)")
     if check.get("zeilen_min") and len([x for x in ans.splitlines() if len(x.strip()) > 5]) < check["zeilen_min"]:
         reasons.append(f"weniger als {check['zeilen_min']} Punkte")
-    if check.get("keine_ablehnung") and (result["status"] in ("refused", "abstained", "partial", "error") or REFUSAL.search(ans) or "Eine geprüfte Antwort konnte ich nicht" in ans):
+    if check.get("keine_ablehnung") and (result["status"] in ("refused", "abstained", "partial", "error") or REFUSAL.search(ans) or "Eine geprüfte Antwort konnte ich nicht" in ans or "Dazu habe ich keine geprüfte Antwort" in ans):
         reasons.append("Ablehnung oder keine geprüfte Antwort statt des verlangten Ergebnisses")  # a bare refusal is never a finished draft
     if check.get("bereich") and not any(check["bereich"][0] <= x <= check["bereich"][1] for x in got):
         reasons.append(f"keine Zahl im erwarteten Bereich {check['bereich'][0]} bis {check['bereich'][1]}")

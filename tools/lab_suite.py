@@ -134,7 +134,7 @@ AUFGABEN: list[dict] = [
     T("k07", "Kreativ", "Formuliere eine freundliche Begrüßung für die Startseite eines Kundenportals.", keine_ablehnung=True, laenge_min=30),
 ]
 
-# ---- Gespräche (7): mehrere Beiträge in einer Sitzung, Folgefragen und Themenwechsel; jeder Beitrag wird geprüft
+# ---- Gespräche (30): mehrere Beiträge in einer Sitzung, Folgefragen und Themenwechsel; jeder Beitrag wird geprüft
 GESPRAECHE = [
     ("g01", [("Ein Gerät kostet 980 Euro netto.", {"nicht_leer": True}), ("Was kostet es brutto bei 19 Prozent?", {"zahlen": ["1.166,20"]}), ("Und mit 10 Prozent Rabatt auf den Nettopreis?", {"zahlen": [de(D(980) * D("0.9") * D("1.19"))]})]),
     ("g02", [("Wie hoch ist die Zugspitze?", {"zahlen": ["2962"], "web": True}), ("Danke. Wie heißt die Hauptstadt von Australien?", {"gruppen": [["Canberra"]]})]),
@@ -143,6 +143,35 @@ GESPRAECHE = [
     ("g05", [("Erkläre kurz, was Skonto ist.", {"gruppen": [["Skonto"], ["Zahlung", "bezahl", "zahlt"]]}), ("Und was ist ein Rabatt?", {"gruppen": [["Rabatt"], ["Preis", "Nachlass", "Preisnachlass"]]}), ("Rechne 3 Prozent Skonto auf 1.000 Euro.", {"zahlen": ["30"]})]),
     ("g06", [("Wie weit ist es mit dem Auto von Köln nach Frankfurt am Main?", {"bereich": [170, 215], "web": True}), ("Und was kostet das hin und zurück mit 0,30 Euro je Kilometer?", {"bereich": [100, 130], "web": True})]),
     ("g07", [("Ich brauche 12 Kartons zu je 4,50 Euro netto.", {"nicht_leer": True}), ("Wie hoch ist die Summe netto?", {"zahlen": ["54"]}), ("Und brutto bei 19 Prozent?", {"zahlen": [de(D(54) * D("1.19"))]}), ("Schreibe dazu einen Satz für die Bestellbestätigung.", {"keine_ablehnung": True, "laenge_min": 40})]),
+    # natürliche Unterhaltung, Korrekturen, Themenwechsel, Arbeitsaufträge, Planung, Recherche, Gedächtnis (g08 bis g30)
+    ("g08", [("Hallo, ich bin heute ziemlich müde.", {"keine_ablehnung": True, "laenge_min": 20}), ("Hast du einen kurzen Tipp für mehr Energie am Nachmittag?", {"keine_ablehnung": True, "laenge_min": 40})]),
+    ("g09", [("Schreib mir eine kurze Einladung zum Teamessen am Freitag um 18 Uhr, Anrede mit Du.", {"keine_ablehnung": True, "laenge_min": 80, "gruppen": [["Freitag"], ["18"]]}),
+             ("Ändere die Uhrzeit auf 19 Uhr.", {"keine_ablehnung": True, "gruppen": [["19"]], "verboten": [r"18\s*Uhr"]})]),
+    ("g10", [("Wie viel sind 15 Prozent von 240 Euro?", {"zahlen": ["36"]}), ("Und 20 Prozent?", {"zahlen": ["48"]})]),
+    ("g11", [("Ich plane eine Präsentation über unser neues Produkt. Schlage eine Gliederung mit fünf Folien vor.", {"keine_ablehnung": True, "laenge_min": 150, "zeilen_min": 5}),
+             ("Mach daraus nur drei Folien.", {"keine_ablehnung": True, "laenge_min": 60, "zeilen_min": 3})]),
+    ("g12", [("Was ist der Unterschied zwischen einer Rechnung und einem Angebot?", {"gruppen": [["Angebot"], ["Rechnung"]], "laenge_min": 80}), ("Und was ist ein Lieferschein?", {"gruppen": [["Lieferschein"], ["Ware", "Lieferung", "geliefert"]]})]),
+    ("g13", [("Ich muss am 22.12.2026 um 9 Uhr in Hamburg sein.", {"nicht_leer": True}), ("Ich fahre in München los. Wann muss ich mit dem Auto spätestens starten, mit 30 Minuten Puffer?", {"web": True, "gruppen": [["00:53", "0:53"]]})]),
+    ("g14", [("Fasse in einem Satz zusammen: Das Projekt startet im März, kostet 40.000 Euro und braucht drei Mitarbeiter.", {"keine_ablehnung": True, "gruppen": [["März"], ["40.000"], ["drei", "3"]]}),
+             ("Und jetzt als Stichpunkte.", {"keine_ablehnung": True, "zeilen_min": 3})]),
+    ("g15", [("Ein Monitor kostet 299 Euro brutto. Wie viel ist das netto bei 19 Prozent?", {"zahlen": [de((D(299) / D("1.19")).quantize(D("0.01")))]}), ("Und wie hoch ist die Steuer darin?", {"zahlen": [de((D(299) - D(299) / D("1.19")).quantize(D("0.01")))]})]),
+    ("g16", [("Wie hoch ist die Zugspitze?", {"web": True, "zahlen": ["2962"]}), ("Und wie hoch ist der höchste Berg Österreichs?", {"web": True, "gruppen": [["Großglockner", "Grossglockner"]]})]),
+    ("g17", [("Schreibe eine Absage für ein Meeting morgen, Anrede mit Sie.", {"keine_ablehnung": True, "laenge_min": 80}), ("Bitte nenne als Grund eine Terminüberschneidung.", {"keine_ablehnung": True, "gruppen": [["Termin", "überschneid", "Überschneid"]]})]),
+    ("g18", [("Welcher Wochentag ist der 1. März 2027?", {"gruppen": [[wochentag(dt.date(2027, 3, 1))]]}), ("Und eine Woche später?", {"gruppen": [["8.3", "08.03", "8. März"]]})]),
+    ("g19", [("Ich habe drei Aufgaben: Angebot schreiben, Rechnung prüfen, Kunden anrufen. In welcher Reihenfolge würdest du sie erledigen?", {"keine_ablehnung": True, "gruppen": [["Angebot"], ["Rechnung"], ["anruf", "Anruf"]]}),
+             ("Der Kundenanruf ist aber dringend.", {"keine_ablehnung": True, "gruppen": [["anruf", "Anruf"]]})]),
+    ("g20", [("Wie warm ist es gerade in München?", {"web": True, "bereich": [-25, 35]}), ("Brauche ich eine Jacke?", {"web": True, "keine_ablehnung": True, "laenge_min": 15})]),
+    ("g21", [("Rechne 3 mal 47 Euro plus 12 Euro Versand.", {"zahlen": ["153"]}), ("Und wenn der Versand entfällt?", {"zahlen": ["141"]})]),
+    ("g22", [("Erkläre mir kurz, was eine GmbH ist.", {"gruppen": [["Gesellschaft"], ["Haftung", "haftet"]]}), ("Und eine GbR?", {"gruppen": [["Gesellschaft bürgerlichen Rechts", "bürgerlichen Rechts"]]})]),
+    ("g23", [("Merke dir: Ich bevorzuge kurze Antworten.", {"nicht_leer": True, "lernen": True}), ("Was weißt du über mich?", {"gruppen": [["kurze Antworten"]], "lernen": True})]),
+    ("g24", [("Übersetze ins Englische: Vielen Dank für Ihre schnelle Antwort.", {"gruppen": [["Thank you", "Thanks"]]}), ("Und ins Französische.", {"gruppen": [["Merci"]]})]),
+    ("g25", [("Plane meinen Vormittag: 9 Uhr Teammeeting 30 Minuten, danach zwei Stunden konzentriertes Arbeiten, um 12 Uhr Mittagspause.", {"keine_ablehnung": True, "gruppen": [["9"], ["12"]]}),
+             ("Schiebe das Teammeeting auf 10 Uhr.", {"keine_ablehnung": True, "gruppen": [["10"]]})]),
+    ("g26", [("Ein Abo kostet 12,99 Euro im Monat. Was kostet es im Jahr?", {"zahlen": [de(D("12.99") * 12)]}), ("Und mit 15 Prozent Jahresrabatt?", {"zahlen": [de((D("12.99") * 12 * D("0.85")).quantize(D("0.01")))]})]),
+    ("g27", [("Schreibe einen kurzen Text für eine Abwesenheitsnotiz bis 5. Januar.", {"keine_ablehnung": True, "laenge_min": 60, "gruppen": [["5. Januar", "05.01", "5.1"]]}), ("Füge einen Vertreter hinzu: Frau Weber.", {"keine_ablehnung": True, "gruppen": [["Weber"]]})]),
+    ("g28", [("Was ist die Hauptstadt von Portugal?", {"gruppen": [["Lissabon"]]}), ("Und wie viele Einwohner hat sie ungefähr?", {"web": True, "bereich": [400000, 3000000]})]),
+    ("g29", [("Ich brauche eine Checkliste für einen Umzug ins neue Büro.", {"keine_ablehnung": True, "laenge_min": 150, "zeilen_min": 5}), ("Ergänze Punkte für die IT.", {"keine_ablehnung": True, "gruppen": [["IT", "Internet", "Netzwerk", "Computer", "Rechner"]]})]),
+    ("g30", [("Wie viele Tage hat der Februar 2028?", {"zahlen": ["29"]}), ("Warum?", {"gruppen": [["Schaltjahr"]]})]),
 ]
 
 WEGE = {"R": ("B", {"experimental": False, "zentral": False, "kern_nativ": False}), "P": ("A", {"experimental": False, "zentral": False, "kern_nativ": False}),
@@ -185,6 +214,7 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
             lab.new_session()
             letzte_sitzung = a.get("sitzung")
         lab.set_web(a.get("web", False) and weg in ("Z", "N", "F"))
+        lab.lernen = bool(a.get("lernen"))
         t0 = time.monotonic()
         try:
             r = lab.ask(mode, a["frage"])
