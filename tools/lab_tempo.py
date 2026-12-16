@@ -42,7 +42,7 @@ def frage(url: str, body: dict) -> dict:
     with urllib.request.urlopen(req, timeout=300) as r:  # noqa: S310 - the local model server only
         d = json.loads(r.read())
     t = d.get("timings") or {}
-    return {"prompt_n": t.get("prompt_n"), "prompt_ms": round(t.get("prompt_ms") or 0), "token": t.get("predicted_n"), "erzeugung_ms": round(t.get("predicted_ms") or 0),
+    return {"inhalt": ((d.get("choices") or [{}])[0].get("message") or {}).get("content", "")[:400],"prompt_n": t.get("prompt_n"), "prompt_ms": round(t.get("prompt_ms") or 0), "token": t.get("predicted_n"), "erzeugung_ms": round(t.get("predicted_ms") or 0),
             "token_je_s": round(t.get("predicted_per_second") or 0, 1), "prompt_token_je_s": round(t.get("prompt_per_second") or 0, 1)}
 
 
@@ -68,6 +68,8 @@ def main() -> None:
         "frei (ohne Grammatik)": {**basis, "messages": [{"role": "user", "content": frage_text}], "cache_prompt": True},
         "JSON-Grammatik des Kerns": {**basis, "messages": [{"role": "user", "content": frage_text}], "cache_prompt": True,
                                      "response_format": {"type": "json_schema", "json_schema": {"name": "schritt", "schema": schema}}},
+        "Kernschritt wie im Lauf": {**basis, "max_tokens": 200, "messages": [{"role": "system", "content": system}, {"role": "user", "content": frage_text}], "cache_prompt": True,
+                                    "response_format": {"type": "json_schema", "json_schema": {"name": "schritt", "schema": K.schema(ws)}}},
         "Kernanweisung kalt": {**basis, "max_tokens": 8, "messages": [{"role": "system", "content": system}, {"role": "user", "content": frage_text}], "cache_prompt": False},
         "Kernanweisung warm": {**basis, "max_tokens": 8, "messages": [{"role": "system", "content": system}, {"role": "user", "content": frage_text}], "cache_prompt": True},
     }
@@ -77,6 +79,7 @@ def main() -> None:
         runden = [frage(x.url, body) for _ in range(x.runden)]
         rep["messung"][name] = {"einzeln": runden, "token_je_s_median": statistics.median(r["token_je_s"] for r in runden),
                                 "prompt_ms_median": statistics.median(r["prompt_ms"] for r in runden)}
+        print(f"{name:28} Ausgabe {runden[-1]['token']} Token: {runden[-1]['inhalt'][:160]!r}", flush=True)
         print(f"{name:28} Erzeugung {rep['messung'][name]['token_je_s_median']:6.1f} Token/s   Prompt {rep['messung'][name]['prompt_ms_median']:6.0f} ms ({runden[-1]['prompt_n']} Token)", flush=True)
     print(json.dumps(rep, ensure_ascii=False, indent=1))
 

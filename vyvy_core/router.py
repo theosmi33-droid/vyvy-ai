@@ -954,7 +954,7 @@ class Assistant:
         self.state.chat_log.append((utterance, text))
         return Answer("written", text + "\n\nHinweis: Allgemeine Auskunft des Modells, nicht aus Ihren Daten und ohne Quelle; bitte bei wichtigen Angaben prüfen.", sources=[], trace={**trace, "tool": "free_chat", "free_chat": "answered", "route": {"tool": "free_chat"}}, completion_tokens=used)
 
-    def kern(self, who: Identity, utterance: str, catalog: dict, web: bool = False, erinnerung: dict | None = None, zentral: bool = False, nativ: bool = False, abbruch=None, verlauf: list | None = None, melde=None) -> Answer | None:
+    def kern(self, who: Identity, utterance: str, catalog: dict, web: bool = False, erinnerung: dict | None = None, zentral: bool = False, nativ: bool = False, abbruch=None, verlauf: list | None = None, melde=None, nur_lesen: bool = False) -> Answer | None:
         """Lab only (beyond release scope A11): the general problem solver (vyvy_core/kern.py) for what the established path does not solve. One model, a registry of small read-only tools, a bounded loop; the program
         checks every number, date and name of the answer. The caller must never hand over a request that the guards declined (purpose, tenant, authorization)."""
         from . import kern as K
@@ -967,6 +967,7 @@ class Assistant:
         calls = {"tokens": 0}
 
         def chat(msgs, schema, max_tokens, timeout=None, tools=None):
+            max_tokens = 1 if nur_lesen else max_tokens  # warming: the server reads the instructions into its cache and writes nothing (measured: a warming answer of 114 tokens blocked a real question for 8 s)
             if tools is not None and nativ:  # the model's own function calling: its call becomes the same step format as the JSON way, so that one loop serves both
                 out = self._complete(msgs, tools=tools or None, max_tokens=max_tokens, timeout=timeout, role="kern") if tools else self._complete(msgs, max_tokens=max_tokens, timeout=timeout, role="kern")
                 calls["tokens"] += out.completion_tokens or 0

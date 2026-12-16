@@ -694,7 +694,10 @@ def test_warming_runs_the_core_once_like_a_real_question_and_never_fails_the_sta
     lab = L.Lab("http://x", "http://x", meta={"profil": "TEST"}, chats={"A": Scripted(lambda *a, **k: "x")})
     laeufe = []
     lab.assistant.kern = lambda *a, **k: laeufe.append((a[1], a[5])) or None
-    assert lab.vorwaermen() >= 0 and laeufe == [("Hallo", True)]  # the same tools as a real question (central core), so the same beginning stays in the cache
+    assert lab.vorwaermen() >= 0 and laeufe == [("Hallo", True)]
+    lab.assistant.kern = lambda *a, **k: laeufe.append(k.get("nur_lesen"))
+    lab.vorwaermen()
+    assert laeufe[-1] is True  # warming only reads: no answer is written  # the same tools as a real question (central core), so the same beginning stays in the cache
     lab.assistant.kern = lambda *a, **k: 1 / 0
     assert lab.vorwaermen() >= 0  # a failure while warming is no failure of the lab
 
