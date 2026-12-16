@@ -1,0 +1,98 @@
+name: Cloud lab end-to-end probe (real model, synthetic documents)
+
+# Owner decision 16.12.2026 (interactive cloud lab): the adapter tools/cloud_lab.py runs the product's own start path (profile, SHA-256 of the byte-exact rebuilt file, flags, supervisor) and answers through the
+# real engine (mode A), through the same file without the product core (mode B) and through the official Gemma file at comparable settings (mode C), one mode after the other. This job is the automated proof
+# that the lab works with the real model: synthetic text, CSV, DOCX and a PNG, one real German voice clip (FLEURS, CC BY 4.0), a multi-turn question list, ratings and the cleaned report. Nothing of the
+# model files is stored: the frozen file is rebuilt in this job and disappears with the runner; the official file is fetched at its pinned revision. The interactive browser interface itself is started
+# in a private codespace (.devcontainer, tools/lab_setup.sh); this job only builds it (no launch). Free runner, no billing.
+on:
+  workflow_dispatch:
+    inputs:
+      profile_key:
+        description: "edge or professional"
+        type: choice
+        options: [edge, professional]
+        default: edge
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 240
+    env:
+      KEY: ${{ inputs.profile_key }}
+    steps:
+      - name: Class, official file and revision
+        run: |
+          set -euo pipefail
+          [[ "$KEY" =~ ^(edge|professional)$ ]]
+          if [ "$KEY" = edge ]; then
+            echo "PROFILE=edge-4gb/main/gemma-4-e2b-q40-ple-q3" >> "$GITHUB_ENV"; echo "OFF_REPO=google/gemma-4-E2B-it-qat-q4_0-gguf" >> "$GITHUB_ENV"; echo "OFF_REV=675cff42a74c774d6cb76f76d8eacb49b48c9b93" >> "$GITHUB_ENV"; echo "OFF_FILE=gemma-4-E2B_q4_0-it.gguf" >> "$GITHUB_ENV"; echo "FROZEN=q40-ple-q3.gguf" >> "$GITHUB_ENV"
+          else
+            echo "PROFILE=professional-8gb/main/gemma-4-e4b-q40-ple-q3" >> "$GITHUB_ENV"; echo "OFF_REPO=google/gemma-4-E4B-it-qat-q4_0-gguf" >> "$GITHUB_ENV"; echo "OFF_REV=4b4a2c1d584be7264f87aac328a1bc739ce81b6c" >> "$GITHUB_ENV"; echo "OFF_FILE=gemma-4-E4B_q4_0-it.gguf" >> "$GITHUB_ENV"; echo "FROZEN=q40-ple-q3.gguf" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Document, image and interface libraries; OCR and audio converter
+        run: |
+          set -euo pipefail
+          pip install --quiet pypdf==6.1.3 pillow gradio
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-deu ffmpeg ninja-build cmake
+      - name: Runtime at the commit of the profile
+        uses: ./.github/actions/runtime-build
+        with:
+          profile: ${{ env.PROFILE }}
+          targets: llama-server
+      - name: Frozen model file, rebuilt byte for byte (SHA-256 checked against the profile, never stored)
+        timeout-minutes: 120
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: ${{ inputs.profile_key }}
+      - name: Official Gemma file at its pinned revision (mode C)
+        run: |
+          set -euo pipefail
+          python tools/hf_fetch_pinned.py --repo "$OFF_REPO" --revision "$OFF_REV" --pattern "$OFF_FILE" --out official --max-bytes 6000000000 --verify-sha --workers 1 | tail -1 | cut -c1-120
+          ls -la official
+      - name: Speech recogniser (whisper.cpp at the pinned commit) and one German voice clip
+        run: |
+          set -euo pipefail
+          git clone -q https://github.com/ggml-org/whisper.cpp whisper-src
+          git -C whisper-src checkout -q 86c489069618fb6e6cad02d0aa05f29e2e9a6726
+          cmake -S whisper-src -B whisper-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_SERVER=OFF > /dev/null
+          cmake --build whisper-build -j4 --target whisper-cli 2>&1 | tail -2
+          rev=$(python -c "import json,urllib.request; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/ggerganov/whisper.cpp'))['sha'])")
+          python tools/hf_fetch_pinned.py --repo ggerganov/whisper.cpp --revision "$rev" --pattern ggml-small-q8_0.bin --out whisper-model --max-bytes 2000000000 --verify-sha --workers 1 | tail -1 | cut -c1-100
+          drev=$(python -c "import json,urllib.request; print(json.load(urllib.request.urlopen('https://huggingface.co/api/datasets/google/fleurs'))['sha'])")
+          curl -fsSL -o dev.tsv "https://huggingface.co/datasets/google/fleurs/resolve/$drev/data/de_de/dev.tsv"
+          curl -fsSL -o dev.tar.gz "https://huggingface.co/datasets/google/fleurs/resolve/$drev/data/de_de/audio/dev.tar.gz"
+          python tools/audio_bench.py prepare --tar dev.tar.gz --tsv dev.tsv --n 2 --out audio-clips
+          rm dev.tar.gz
+      - name: Lab self test (product start path, three modes one after the other, files, audio, ratings, report)
+        timeout-minutes: 90
+        run: |
+          set -euo pipefail
+          python tools/cloud_lab.py serve --profile "$PROFILE" --server "$PWD/build/bin/llama-server" --model "model-dl/$FROZEN" --official-model "official/$OFF_FILE" \
+            --whisper-cli "$PWD/whisper-build/bin/whisper-cli" --whisper-model "$PWD/whisper-model/ggml-small-q8_0.bin" --audio-dir audio-clips --out lab-selftest.json | tee -a "$GITHUB_STEP_SUMMARY"
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          d = json.load(open("lab-selftest.json", encoding="utf-8"))
+          print("\n| Modus | Frage | Antwort | s | Token/s | MB | Sprache |\n|---|---|---|---|---|---|---|")
+          for a in d["answers"]:
+              lg = a["language"]
+              print(f"| {a['mode']} | {a['question'][:50]} | {a['answer'][:160].replace(chr(10), ' ').replace('|', '/')} | {a['seconds']} | {a['tokens_per_second']} | {a['memory_pss_mb_peak']} | cjk {lg['cjk_zeichen']} en {lg['englisch_auffaellig']} floskel {len(lg['floskeln'])} |")
+          print("\nAudio:", json.dumps(d.get("audio"), ensure_ascii=False))
+          print("Dateien:", json.dumps([(f["name"], f["status"], f.get("seconds")) for f in d["files"]], ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: lab-selftest
+          path: |
+            lab-selftest.json
+            lab-run/server.log
+          retention-days: 14
+          if-no-files-found: ignore

@@ -1,0 +1,9 @@
+{
+  "name": "Vyvy AI Cloud-Labor (Entwicklung, privat)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "hostRequirements": {"cpus": 4, "memory": "16gb", "storage": "32gb"},
+  "forwardPorts": [7860],
+  "portsAttributes": {"7860": {"label": "Vyvy AI Labor", "visibility": "private", "onAutoForward": "openBrowser"}},
+  "postCreateCommand": "bash tools/lab_setup.sh",
+  "features": {"ghcr.io/devcontainers/features/python:1": {"version": "3.12"}}
+}
