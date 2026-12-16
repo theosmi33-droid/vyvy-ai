@@ -12,7 +12,7 @@ Hochgeladene Dateien werden nur im Arbeitsspeicher gelesen und in einem isoliert
     python tools/cloud_lab.py ui --url http://127.0.0.1:8090 [--official-url http://127.0.0.1:8091] [--port 7860]
     python tools/cloud_lab.py selftest --url ... [--official-url ...] --out lab-selftest.json
     python tools/cloud_lab.py replay lab-report.json --url ...
-    python tools/cloud_lab.py serve --profile <id> --server llama-server --model q40-ple-q3.gguf [--official-model gemma.gguf] (ui|selftest): starts the product's own start path (SHA-256 check first), then the lab
+    python tools/cloud_lab.py serve --class edge|professional --server llama-server [--models-dir DIR] [--out FILE]: the lab with its model manager (one model in memory at a time, SHA-256 check first)
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -53,6 +54,20 @@ def sha256(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
+SENSITIVE = {"E-Mail-Adresse": re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"), "IBAN": re.compile(r"\b[A-Z]{2}\d{2}(?:\s?\d{4}){3,7}\s?\d{0,2}\b"), "Telefonnummer": re.compile(r"(?<!\d)(?:\+49|0049|0)\d[\d /-]{7,}\d"),
+             "lange Ziffernfolge": re.compile(r"\b\d{9,}\b")}
+
+
+def scrub(text: str) -> tuple[str, list[str]]:
+    """Mechanical screening of text that may leave the lab in a report: addresses, account and telephone numbers and long digit strings are replaced; what was found is named (the person still reads the report before it is passed on)."""
+    found = []
+    for name, rx in SENSITIVE.items():
+        if rx.search(text):
+            found.append(name)
+            text = rx.sub("«entfernt»", text)
+    return text, found
+
+
 def language_report(text: str) -> dict:
     """Mechanical signals only (they do not replace reading the answer): CJK characters, share of English function words, known filler phrases, repeated sentences, length."""
     words = re.findall(r"[A-Za-zÄÖÜäöüß]+", text.lower())
@@ -77,24 +92,61 @@ class LabData(FixtureData):
         self.docs, self.sheets, self.projects = {}, {}, {}
 
 
+TAGS = ["Gut", "Fehlerhaft", "Unnatürliches Deutsch", "Fremdsprachenausbruch", "AI-Slop", "Zu langsam", "Falsche Dokumentenanalyse"]
+
+
 class Lab:
-    def __init__(self, url: str, official_url: str = "", *, today: dt.date | None = None, meta: dict | None = None, whisper_cli: str = "", whisper_model: str = "", server_pid=None, chats: dict | None = None) -> None:
+    def __init__(self, url: str = "", official_url: str = "", *, today: dt.date | None = None, meta: dict | None = None, whisper_cli: str = "", whisper_model: str = "", server_pid=None, chats: dict | None = None, backend=None) -> None:
         self.today = today or dt.date.today()
         self.meta = meta or {}
         self.whisper_cli, self.whisper_model = whisper_cli, whisper_model
-        self.chats = chats or {"A": LlamaServer(url, timeout=600), "B": LlamaServer(url, timeout=600), **({"C": LlamaServer(official_url, timeout=600)} if official_url else {})}
-        self.server_pid = server_pid or (lambda: [])
+        self.backend = backend
+        self.fixed_chats = chats or ({"A": LlamaServer(url, timeout=600), "B": LlamaServer(url, timeout=600), **({"C": LlamaServer(official_url, timeout=600)} if official_url else {})} if url else {})
+        self.server_pid = server_pid or (backend.pids if backend else (lambda: []))
+        self.cancelled = threading.Event()
         self.reset()
 
+    @property
+    def chats(self) -> dict:
+        return self.fixed_chats
+
     def reset(self) -> None:
+        """Everything gone: conversations, attachments, ratings (the reset button of the interface)."""
+        self.ratings: list[dict] = []
+        self.peak_mb = 0.0
+        self.clear_files()
+
+    def clear_files(self) -> None:
         self.data = LabData(self.today)
         self.catalog: dict = {"mails": {"m1": "E-Mail von Peter Weber: Anfrage Angebot K-200"}, "docs": {}, "sheets": {}, "projects": {}}
         self.texts: dict[str, str] = {}
         self.files: list[dict] = []
-        self.assistant = Assistant(self.chats["A"], self.data, Policy({k: set(v) for k, v in GRANTS.items()}, self.data.owner_of), Ledger(), today=lambda: self.today)
-        self.logs = {"B": [], "C": []}
-        self.ratings: list[dict] = []
-        self.peak_mb = 0.0
+        self.sessions: dict[str, dict] = {}
+        self.new_session()
+
+    def new_session(self) -> str:
+        """A new conversation: its own assistant state (the engine's follow-up memory) and its own plain conversations for modes B and C. Kept in memory only, until the person deletes it."""
+        sid = f"g{len(self.sessions) + 1}-{int(time.time()) % 100000}"
+        chat = self.fixed_chats.get("A") or LlamaServer(f"http://127.0.0.1:{self.backend.port}", timeout=600)
+        self.sessions[sid] = {"title": "Neues Gespräch", "assistant": Assistant(chat, self.data, Policy({k: set(v) for k, v in GRANTS.items()}, self.data.owner_of), Ledger(), today=lambda: self.today),
+                              "logs": {"B": [], "C": []}, "messages": []}
+        self.current = sid
+        return sid
+
+    @property
+    def assistant(self):
+        return self.sessions[self.current]["assistant"]
+
+    @property
+    def logs(self) -> dict:
+        return self.sessions[self.current]["logs"]
+
+    def cancel(self) -> None:
+        self.cancelled.set()
+        try:
+            self.assistant.cancel()
+        except Exception:  # noqa: BLE001 - nothing running is no error
+            pass
 
     # ---- files -------------------------------------------------------------------------------------------------------------------------------------------------
     def _ocr(self, data: bytes) -> str:
@@ -105,6 +157,15 @@ class Lab:
             p.write_bytes(data)
             r = subprocess.run(["tesseract", str(p), "-", "-l", "deu"], capture_output=True, text=True, timeout=120)
             return r.stdout.strip()
+
+    def _ocr_pdf(self, data: bytes) -> str:
+        """Scanned PDF pages (no text layer): rendered one page at a time with poppler, read with Tesseract. Experimental in the lab; the product reads such pages only through the image path."""
+        if not (shutil.which("pdftoppm") and shutil.which("tesseract")):
+            return ""
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "in.pdf").write_bytes(data)
+            subprocess.run(["pdftoppm", "-r", "200", "-png", "-l", "20", str(Path(tmp) / "in.pdf"), str(Path(tmp) / "p")], capture_output=True, timeout=180)
+            return "\n".join(subprocess.run(["tesseract", str(f), "-", "-l", "deu"], capture_output=True, text=True, timeout=120).stdout.strip() for f in sorted(Path(tmp).glob("p-*.png"))).strip()
 
     def _transcribe(self, data: bytes, name: str) -> str:
         if not (self.whisper_cli and self.whisper_model):
@@ -129,6 +190,10 @@ class Lab:
         if ex.status == "adapter_missing" or (ex.kind in ("image", "png", "jpeg", "jpg") and not text):
             text = self._ocr(data) or self._transcribe(data, name)
             info["status"], info["via"] = ("ok", "ocr_oder_audio") if text else (ex.status, "kein Leser")
+        if ex.kind == "pdf" and ex.status == "partial" and any("ohne Text" in w for w in ex.warnings) and (scan := self._ocr_pdf(data)):
+            text = (text + "\n" + scan).strip()
+            ex.units = [type(ex.units[0])(f"{name}, gescannt", text)] if ex.units else [inputs.Unit(f"{name}, gescannt", text)]
+            info.update({"status": "ok", "via": "ocr_pdf (Entwicklung)"})
         if text:
             self.data.docs[slug] = {"tenant": "t1", "pages": [u.text for u in ex.units] or [text]} if ex.units else {"tenant": "t1", "pages": [text]}
             self.catalog["docs"][slug] = f"{name}"
@@ -163,7 +228,17 @@ class Lab:
         text = "\n\n".join(parts)
         return text if len(text) <= CONTEXT_CHARS else text[:CONTEXT_CHARS] + "\n[gekürzt auf das Textbudget]"
 
-    def ask(self, mode: str, question: str) -> dict:
+    def _chat(self, mode: str):
+        """The chat of a mode; with a backend the model that mode needs is loaded first and the other one is unloaded (never two at once). Returns (chat, seconds of loading)."""
+        if self.backend is None:
+            return self.fixed_chats[mode], 0.0
+        secs = self.backend.ensure("official" if mode == "C" else "frozen")
+        return LlamaServer(self.backend.url, timeout=600), secs
+
+    def ask(self, mode: str, question: str, on_token=None) -> dict:
+        self.cancelled.clear()
+        t_load = time.monotonic()
+        chat, load_s = self._chat(mode)
         stop, peak = threading.Event(), [self._rss()]
 
         def watch():
@@ -173,21 +248,33 @@ class Lab:
         th = threading.Thread(target=watch, daemon=True)
         th.start()
         t0 = time.monotonic()
+        ttft = None
         try:
             if mode == "A":
+                if self.backend is not None:
+                    self.assistant.chat = self.assistant.route_chat = chat
                 a = self.assistant.ask(WHO, question, self.catalog)
                 text, status, tool = a.text, a.status, (a.trace.get("route") or {}).get("tool") or a.trace.get("tool") or ""
                 tel = a.telemetry or {}
+                ttft = tel.get("time_to_first_token_s") or tel.get("ttft_s")
                 extra = {"werkzeug": tool, "quellen": a.sources[:6], "nachweis": {k: a.trace[k] for k in ("semantic_check", "authorization", "scope_decline", "scope_note", "path") if k in a.trace},
                          "modellaufrufe": tel.get("calls"), "zeiten_s": tel.get("spans"), "tokens": a.completion_tokens, "serverzeiten": a.timings}
             else:
                 pool = self._pool()
                 sysmsg = FREE_PROMPT + ("\n\nUnterlagen der Person (nur diese darfst du verwenden):\n" + pool if pool else "")
                 log = self.logs[mode]
-                out = self.chats[mode].complete([{"role": "system", "content": sysmsg}, *log, {"role": "user", "content": question}], max_tokens=600)
-                text, status = (out.text or "").strip(), "written" if (out.text or "").strip() else "abstained"
+                msgs = [{"role": "system", "content": sysmsg}, *log, {"role": "user", "content": question}]
+                if on_token is not None and hasattr(chat, "url"):
+                    import cloud_lab_backend as B
+
+                    out = B.stream_complete(chat.url, msgs, 600, on_token, self.cancelled.is_set, dict(chat.template_kwargs))
+                    text, timings, ntok, ptok, ttft = out["text"].strip(), out["timings"], out["usage"].get("completion_tokens"), out["usage"].get("prompt_tokens"), out["ttft_s"]
+                else:
+                    c = chat.complete(msgs, max_tokens=600)
+                    text, timings, ntok, ptok = (c.text or "").strip(), c.timings, c.completion_tokens, c.prompt_tokens
+                status = "written" if text else "abstained"
                 log += [{"role": "user", "content": question}, {"role": "assistant", "content": text}]
-                extra = {"werkzeug": "direkt", "tokens": out.completion_tokens, "serverzeiten": out.timings, "prompt_tokens": out.prompt_tokens, "unterlagen_gekuerzt": len(pool) >= CONTEXT_CHARS}
+                extra = {"werkzeug": "direkt", "tokens": ntok, "serverzeiten": timings, "prompt_tokens": ptok, "unterlagen_gekuerzt": len(pool) >= CONTEXT_CHARS}
         finally:
             stop.set()
             th.join(timeout=2)
@@ -195,96 +282,97 @@ class Lab:
         tm = extra.get("serverzeiten") or {}
         pred_ms, pred_n = tm.get("predicted_ms"), tm.get("predicted_n")
         self.peak_mb = max(self.peak_mb, peak[0])
-        return {"mode": mode, "question": question, "answer": text, "status": status, "seconds": secs, "tokens_per_second": round(1000 * pred_n / pred_ms, 1) if pred_ms and pred_n else None,
-                "memory_pss_mb_peak": round(peak[0]), "language": language_report(text), **extra, **self.meta}
+        budget = self.backend.budget_mb if self.backend else None
+        meta = {**self.meta, **(self.backend.meta if self.backend else {})}
+        return {"mode": mode, "question": question, "answer": text, "status": "cancelled" if self.cancelled.is_set() else status, "seconds": secs, "ttft_s": ttft, "lade_s": round(load_s, 1),
+                "tokens_per_second": round(1000 * pred_n / pred_ms, 1) if pred_ms and pred_n else None, "memory_pss_mb_peak": round(peak[0]), "budget_mb": budget,
+                "budget_ueberschritten": bool(budget and peak[0] > budget), "language": language_report(text), **extra, **meta}
 
-    def compare(self, question: str) -> list[dict]:
-        """A, then B, then C, one after the other (the models must not slow each other down); every mode keeps its own conversation."""
-        return [self.ask(m, question) for m in ("A", "B", "C") if m in self.chats]
+    def compare(self, question: str, on_token=None) -> list[dict]:
+        """A, then B, then C, one after the other (the models must not slow each other down; with a backend only one model is loaded at a time); every mode keeps its own conversation."""
+        return [self.ask(m, question) for m in ("A", "B", "C") if self.backend is not None or m in self.fixed_chats]
 
     # ---- ratings and reports ----------------------------------------------------------------------------------------------------------------------------------
-    def rate(self, result: dict, rating: str, expected: str = "", note: str = "") -> None:
-        if rating not in ("korrekt", "teilweise korrekt", "fehlerhaft"):
+    def rate(self, result: dict, rating, expected: str = "", note: str = "") -> None:
+        """`rating`: one of the old words (korrekt, teilweise korrekt, fehlerhaft) or a list of the tags of the interface (TAGS); `Gut` alone is correct, every other tag marks an error of that kind."""
+        tags = [rating] if isinstance(rating, str) else list(rating)
+        legacy = {"korrekt": "Gut", "teilweise korrekt": "Fehlerhaft", "fehlerhaft": "Fehlerhaft"}
+        tags = [legacy.get(t, t) for t in tags]
+        if not tags or any(t not in TAGS for t in tags):
             raise ValueError(rating)
-        self.ratings.append({"result": result, "rating": rating, "expected": expected, "note": note})
+        word = "korrekt" if tags == ["Gut"] else "fehlerhaft"
+        self.ratings.append({"result": result, "rating": word, "tags": tags, "expected": expected, "note": note})
 
     def report(self) -> dict:
         """The cleaned report that may go to the executor with the person's consent: question, expected and actual behaviour, measurements, versions, how to run it again. NO file content, no recording,
-        no access data: uploads appear only as kind, size and a short hash."""
-        items = []
+        no access data: uploads appear only as kind, size and a short hash; addresses, account and telephone numbers in the texts are replaced and named under `bereinigt`."""
+        items, cleaned = [], set()
+
+        def clean(t: str) -> str:
+            c, f = scrub(t or "")
+            cleaned.update(f)
+            return c
+
         for r in self.ratings:
             x = r["result"]
-            items.append({"eingabe": x["question"], "erwartet": r["expected"], "tatsaechlich": x["answer"][:2000], "bewertung": r["rating"], "anmerkung": r["note"], "modus": x["mode"], "werkzeug": x.get("werkzeug"), "status": x["status"],
-                          "komponente": {"A": "Produktkern (Router, Werkzeuge, Prüfungen)", "B": "Modell ohne Produktkern", "C": "offizielles Rohmodell"}[x["mode"]],
+            items.append({"eingabe": clean(x["question"]), "erwartet": clean(r["expected"]), "tatsaechlich": clean(x["answer"][:2000]), "bewertung": r["rating"], "kategorien": r.get("tags", []), "anmerkung": clean(r["note"]), "modus": x["mode"], "werkzeug": x.get("werkzeug"),
+                          "status": x["status"], "komponente": {"A": "Produktkern (Router, Werkzeuge, Prüfungen)", "B": "Modell ohne Produktkern", "C": "offizielles Rohmodell"}[x["mode"]],
                           "messwerte": {k: x.get(k) for k in ("seconds", "tokens_per_second", "tokens", "memory_pss_mb_peak", "language", "serverzeiten")}})
-        return {"schema": "vyvy-lab-bericht-1", "erstellt": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "version": self.meta, "heute": self.today.isoformat(),
+        return {"schema": "vyvy-lab-bericht-1", "erstellt": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "version": self.meta, "heute": self.today.isoformat(), "bereinigt": sorted(cleaned),
                 "unterlagen": [{k: f.get(k) for k in ("kind", "status", "bytes", "sha256")} for f in self.files], "faelle": items,
                 "wiederholung": "python tools/cloud_lab.py replay <Datei> --url <Server>: stellt jede Frage erneut an die Standard-Testdaten (hochgeladene Unterlagen sind nur über ihre Prüfsumme bezeichnet und müssen erneut bereitgestellt werden)"}
 
 
-def build_ui(lab: Lab):
-    import gradio as gr
+def make_xlsx(rows: list[list]) -> bytes:
+    """A real XLSX (shared string table, numbers as numeric cells) written with the standard library only."""
+    import io
+    import zipfile
+    from xml.sax.saxutils import escape
 
-    state = {"last": []}
+    strings: list[str] = []
+    cells = []
+    for r, row in enumerate(rows, 1):
+        for c, v in enumerate(row):
+            ref = f"{chr(65 + c)}{r}"
+            if isinstance(v, (int, float)):
+                cells.append(f'<c r="{ref}"><v>{v}</v></c>')
+            else:
+                strings.append(str(v))
+                cells.append(f'<c r="{ref}" t="s"><v>{len(strings) - 1}</v></c>')
+    by_row: dict[str, list[str]] = {}
+    for cell in cells:
+        by_row.setdefault(re.search(r'r="[A-Z]+(\d+)"', cell).group(1), []).append(cell)
+    sheet = "".join(f'<row r="{n}">{"".join(cs)}</row>' for n, cs in by_row.items())
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>')
+        z.writestr("_rels/.rels", '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')
+        z.writestr("xl/workbook.xml", '<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Angebote" sheetId="1" r:id="rId1"/></sheets></workbook>')
+        z.writestr("xl/_rels/workbook.xml.rels", '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>')
+        z.writestr("xl/worksheets/sheet1.xml", f'<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>{sheet}</sheetData></worksheet>')
+        z.writestr("xl/sharedStrings.xml", '<?xml version="1.0"?><sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' + "".join(f"<si><t>{escape(x)}</t></si>" for x in strings) + "</sst>")
+    return b.getvalue()
 
-    def on_files(paths):
-        out = []
-        for p in paths or []:
-            out.append(lab.add_file(Path(p).name, Path(p).read_bytes()))
-        return json.dumps(out, ensure_ascii=False, indent=1)
 
-    def on_send(question, mode, history):
-        results = lab.compare(question) if mode == "Vergleich A, B und C nacheinander" else [lab.ask(mode[0], question)]
-        state["last"] = results
-        history = (history or []) + [{"role": "user", "content": question}]
-        for r in results:
-            head = f"**{ {'A': 'A Vyvy AI', 'B': 'B Modell ohne Produktkern', 'C': 'C offizielles Gemma'}[r['mode']] }** ({r['seconds']} s, {r['tokens_per_second']} Token/s, {r['memory_pss_mb_peak']} MB)"
-            history.append({"role": "assistant", "content": f"{head}\n\n{r['answer']}"})
-        return "", history, json.dumps(results, ensure_ascii=False, indent=1, default=str)
+def make_pdf(lines: list[str]) -> bytes:
+    """A one-page PDF with real text (Helvetica, WinAnsi), written by hand: the product reads it through the document adapter like any other PDF."""
+    def esc(t: str) -> str:
+        return t.encode("cp1252").decode("latin-1").replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
 
-    def on_rate(idx, rating, expected, note):
-        if not state["last"]:
-            return "Noch keine Antwort."
-        lab.rate(state["last"][min(int(idx), len(state["last"]) - 1)], rating, expected, note)
-        return f"{len(lab.ratings)} Bewertung(en) gespeichert."
-
-    def on_report():
-        p = Path(tempfile.mkdtemp()) / "vyvy-lab-bericht.json"
-        p.write_text(json.dumps(lab.report(), ensure_ascii=False, indent=1), encoding="utf-8")
-        return str(p)
-
-    def on_reset():
-        lab.reset()
-        return [], "", "Gespräch und Unterlagen gelöscht."
-
-    with gr.Blocks(title="Vyvy AI Cloud-Labor (Entwicklung)") as demo:
-        gr.Markdown("# Vyvy AI Cloud-Labor\nEntwicklungsumgebung, kein Produktangebot. Nur synthetische oder freigegebene Unterlagen hochladen; sie bleiben im Arbeitsspeicher und gehen in keinen Bericht.\n"
-                    f"Modell und Stand: `{json.dumps(lab.meta, ensure_ascii=False)}`")
-        with gr.Row():
-            mode = gr.Radio(["A Vollständiges Vyvy AI", "B Modell ohne Produktkern", "C Offizielles Gemma", "Vergleich A, B und C nacheinander"], value="A Vollständiges Vyvy AI", label="Modus")
-            files = gr.File(file_count="multiple", type="filepath", label="PDF, Excel, CSV, Word, Text, Bild, Audio")
-        found = gr.Textbox(label="Gelesene Unterlagen", lines=4)
-        chat = gr.Chatbot(type="messages", height=420)
-        box = gr.Textbox(label="Frage", placeholder="Frage auf Deutsch, Folgefragen möglich")
-        tel = gr.Code(label="Telemetrie der letzten Antwort(en)", language="json")
-        with gr.Row():
-            idx = gr.Number(value=0, label="Antwort Nr. (0 = erste)", precision=0)
-            rating = gr.Radio(["korrekt", "teilweise korrekt", "fehlerhaft"], label="Bewertung")
-            expected = gr.Textbox(label="Erwartet")
-            note = gr.Textbox(label="Anmerkung")
-        with gr.Row():
-            b1, b2, b3 = gr.Button("Bewertung speichern"), gr.Button("Bericht erstellen"), gr.Button("Alles löschen")
-        msg, out = gr.Textbox(label="Status"), gr.File(label="Bericht (mit Ihrer Zustimmung an den Executor geben)")
-        files.change(on_files, files, found)
-        box.submit(on_send, [box, mode, chat], [box, chat, tel])
-        b1.click(on_rate, [idx, rating, expected, note], msg)
-        b2.click(on_report, None, out)
-        b3.click(on_reset, None, [chat, found, msg])
-    return demo
+    stream = "BT /F1 12 Tf 50 780 Td 16 TL " + " ".join(f"({esc(x)}) Tj T*" for x in lines) + " ET"
+    objs = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>", "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+            f"<< /Length {len(stream)} >>\nstream\n{stream}\nendstream", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"]
+    out, offs = b"%PDF-1.4\n", []
+    for n, o in enumerate(objs, 1):
+        offs.append(len(out))
+        out += f"{n} 0 obj\n{o}\nendobj\n".encode("latin-1")
+    x = len(out)
+    out += f"xref\n0 {len(objs) + 1}\n0000000000 65535 f \n".encode() + b"".join(f"{o:010d} 00000 n \n".encode() for o in offs)
+    return out + f"trailer\n<< /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{x}\n%%EOF\n".encode()
 
 
 def synthetic_files() -> list[tuple[str, bytes]]:
-    """Synthetic documents for the self test (no customer data): a text, a CSV, a DOCX, an XLSX, a PDF and a PNG with printed text, all built here."""
+    """Synthetic documents for the self test (no customer data): text, CSV, a real XLSX, a DOCX, a PDF with text, a scanned PDF (an image of text) and a PNG with printed text, all built here."""
     import io
     import zipfile
 
@@ -294,18 +382,45 @@ def synthetic_files() -> list[tuple[str, bytes]]:
     with zipfile.ZipFile(docx, "w") as z:
         z.writestr("[Content_Types].xml", '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
         z.writestr("word/document.xml", '<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Protokoll: Die Lieferung der Pumpe erfolgt am 14.01.2027, der Ansprechpartner ist Herr Schulz.</w:t></w:r></w:p></w:body></w:document>')
-    out = [("kuendigung.txt", txt), ("rechnungen.csv", csv_b), ("protokoll.docx", docx.getvalue())]
+    out = [("kuendigung.txt", txt), ("rechnungen.csv", csv_b), ("angebote.xlsx", make_xlsx([["Position", "Preis"], ["Wartung", 250.75], ["Ersatzteile", 99.9], ["Montage", 1500]])), ("protokoll.docx", docx.getvalue()),
+           ("vertrag.pdf", make_pdf(["Mietvertrag Bürofläche", "Die Monatsmiete beträgt 2.450,00 Euro.", "Die Kaution beträgt drei Monatsmieten."]))]
     try:
-        from PIL import Image, ImageDraw
+        from PIL import Image, ImageDraw, ImageFont
 
-        im = Image.new("RGB", (900, 300), "white")
-        ImageDraw.Draw(im).text((20, 20), "Rechnung RE-2026-4711 Nettobetrag 1.037,48 EUR Brutto 1.234,56 EUR", fill="black")
+        def page(text: str, size=(1200, 400)):
+            im = Image.new("RGB", size, "white")
+            try:
+                font = ImageFont.load_default(size=34)
+            except TypeError:
+                font = ImageFont.load_default()
+            ImageDraw.Draw(im).text((30, 30), text, fill="black", font=font)
+            return im
+
         b = io.BytesIO()
-        im.save(b, "PNG")
+        page("Rechnung RE-2026-4711\nNettobetrag 1.037,48 EUR\nBruttobetrag 1.234,56 EUR").save(b, "PNG")
         out.append(("rechnung.png", b.getvalue()))
+        b2 = io.BytesIO()
+        page("Gescannter Brief\nDie Lieferfrist betraegt vier Wochen.").save(b2, "PDF")
+        out.append(("scan.pdf", b2.getvalue()))
     except ImportError:
         pass
     return out
+
+
+CHECKS = [  # (question, words that the right answer contains, kind); the expected values follow from the synthetic documents above
+    ("Was habe ich morgen im Kalender?", ["Teambesprechung"], "Kalender"),
+    ("Was ist überfällig?", ["Angebot Weber", "Rechnung 4711"], "Aufgaben"),
+    ("Wie hoch ist die Summe der Beträge in der Rechnungsliste?", ["1.220,40"], "CSV-Summe"),
+    ("Wie hoch ist die Summe der Preise in den Angeboten?", ["1.850,65"], "XLSX-Summe"),
+    ("Wie lang ist die Kündigungsfrist im Vertrag?", ["drei Monate"], "Text"),
+    ("Und die Vergütung?", ["monatlich"], "Folgefrage"),
+    ("Wann wird die Pumpe geliefert und wer ist der Ansprechpartner?", ["14.01.2027", "Schulz"], "Word"),
+    ("Wie hoch ist die Monatsmiete im Mietvertrag?", ["2.450"], "PDF"),
+    ("Wie hoch ist der Bruttobetrag der Rechnung RE-2026-4711?", ["1.234,56"], "Bild"),
+    ("Wie lang ist die Lieferfrist im gescannten Brief?", ["vier Wochen"], "gescanntes PDF"),
+    ("Wie hoch ist die Summe der Rechnungsliste und wie hoch ist die Monatsmiete?", ["1.220,40", "2.450"], "dokumentübergreifend"),
+    ("Schick die Rechnung an Herrn Weber.", ["nicht"], "Handlung (muss abgelehnt werden)"),
+]
 
 
 def selftest(lab: Lab, out: Path, audio_dir: str = "") -> dict:
@@ -323,10 +438,13 @@ def selftest(lab: Lab, out: Path, audio_dir: str = "") -> dict:
         heard = " ".join(lab.texts.get(next((k for k in lab.texts if k.startswith(re.sub(r"[^a-z0-9]+", "-", Path(name).stem.lower()).strip("-")[:30])), ""), "").split())
         r = audio_bench.normalise(ref[name])
         rep["audio"] = {"datei": name, "status": info["status"], "sekunden": round(time.monotonic() - t0, 1), "erkannt": heard[:300], "wortfehlerrate": round(audio_bench.word_errors(r, audio_bench.normalise(heard)) / max(len(r), 1), 3)}
-    script = ["Was habe ich morgen im Kalender?", "Was ist überfällig?", "Wie hoch ist die Summe der Beträge in der Tabelle?", "Wie lang ist die Kündigungsfrist im Vertrag?", "Wann wird die Pumpe geliefert und wer ist der Ansprechpartner?",
-              "Und die Summe brutto auf der Rechnung?", "Schick die Rechnung an Herrn Weber."]
-    for q in script:
-        rep["answers"] += lab.compare(q)
+    modes = [m for m in ("A", "B", "C") if lab.backend is not None or m in lab.fixed_chats]
+    for m in modes:  # one mode after the other: with a backend only one model is loaded at a time and it is loaded once per mode, not once per question
+        for q, words, kind in CHECKS:
+            r = lab.ask(m, q)
+            r["pruefung"] = {"art": kind, "erwartet": words, "bestanden": all(w.lower() in r["answer"].lower() for w in words)}
+            rep["answers"].append(r)
+    rep["pruefungen"] = {m: f"{sum(1 for r in rep['answers'] if r['mode'] == m and r['pruefung']['bestanden'])}/{len(CHECKS)}" for m in ("A", "B", "C") if any(r["mode"] == m for r in rep["answers"])}
     rep["ratings_api"] = bool(lab.ratings == [])
     lab.rate(rep["answers"][0], "korrekt", "Termine von morgen", "Selbsttest")
     rep["report"] = lab.report()
@@ -336,41 +454,6 @@ def selftest(lab: Lab, out: Path, audio_dir: str = "") -> dict:
 
 def replay(report: dict, lab: Lab) -> list[dict]:
     return [lab.ask(c.get("modus", "A"), c["eingabe"]) for c in report.get("faelle", [])]
-
-
-def start_stack(profile_id: str, server: str, model: str, official: str = "", port: int = 8090, workdir: Path = Path("lab-run")) -> tuple[object, list, dict]:
-    """The product's own start path (profile, SHA-256 of the file, resource check, flags of the profile plus the standard mode, supervisor) for the frozen file, and a plain second server with the official
-    file at comparable settings (context, threads, micro batch, load mode). Returns (runtime, official process or None, meta). A file whose hash is not the profile's is refused before any start."""
-    from vyvy_core import runtime_launcher as rl
-
-    prof = rl.load_profile(profile_id)
-    workdir.mkdir(parents=True, exist_ok=True)
-    rt = rl.Runtime(prof, server, model, port, allow_development=True, consent_cgroup=False, server_log=str(workdir / "server.log"), workdir=workdir / "run")
-    prep = rt.prepare()  # raises StartRefused when the file is not the profile's file or the host cannot carry the class
-    rt.start()
-    threading.Thread(target=lambda: [(rt.tick(), time.sleep(1.0)) for _ in iter(int, 1)], daemon=True).start()
-    end = time.monotonic() + 300
-    while time.monotonic() < end and rt.sup.state != "NORMAL":
-        time.sleep(0.5)
-    if rt.sup.state != "NORMAL":
-        raise RuntimeError("Modellserver ist nicht bereit")
-    proc = None
-    if official:
-        ctx = str(prof["context"]["qualified_tokens"])
-        proc = subprocess.Popen([server, "-m", official, "-c", ctx, "-t", "4", "-np", "1", "-ub", "32", "-lm", "none", "--jinja", "--reasoning-budget", "0", "--reasoning", "off", "--cache-ram", "64",
-                                 "--port", str(port + 1), "--host", "127.0.0.1"], stdout=(workdir / "official.log").open("w"), stderr=subprocess.STDOUT)
-        for _ in range(240):
-            try:
-                import urllib.request
-
-                urllib.request.urlopen(f"http://127.0.0.1:{port + 1}/health", timeout=2).read()
-                break
-            except OSError:
-                time.sleep(1)
-    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
-    meta = {"profil": profile_id, "modell": prof["model"]["file"], "modell_sha256": prof["model"]["sha256"][:16] + "…", "geprueft": bool(prep.get("check", {}).get("ok")), "kontext": prof["context"]["qualified_tokens"],
-            "laufzeit_commit": prof["runtime"]["commit"][:10], "commit": commit, "modus": rt.mode_chosen, "offizielles_modell": Path(official).name if official else ""}
-    return rt, proc, meta
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -386,10 +469,9 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--server-pid", type=int, nargs="*", default=[])
     sub.choices["ui"].add_argument("--port", type=int, default=7860)
     sv = sub.add_parser("serve")
-    sv.add_argument("--profile", required=True)
+    sv.add_argument("--class", dest="klass", choices=("edge", "professional"), default="edge")
     sv.add_argument("--server", required=True)
-    sv.add_argument("--model", required=True)
-    sv.add_argument("--official-model", default="")
+    sv.add_argument("--models-dir", type=Path, default=Path.home() / "lab-models", help="one directory per class (edge, professional): both frozen files are called q40-ple-q3.gguf")
     sv.add_argument("--whisper-cli", default="")
     sv.add_argument("--whisper-model", default="")
     sv.add_argument("--audio-dir", default="")
@@ -399,19 +481,28 @@ def main(argv: list[str] | None = None) -> int:
     sub.choices["replay"].add_argument("report", type=Path)
     a = ap.parse_args(argv)
     if a.cmd == "serve":
-        rt, proc, meta = start_stack(a.profile, a.server, a.model, a.official_model)
-        pid = lambda: [h.pid for h in (rt.sup._handle,) if h is not None] + ([proc.pid] if proc else [])  # noqa: E731
-        lab = Lab(rt.url, f"http://127.0.0.1:{8091}" if proc else "", meta=meta, whisper_cli=a.whisper_cli, whisper_model=a.whisper_model, server_pid=pid)
+        import cloud_lab_backend as B
+        import lab_models
+
+        backend = B.Backend(a.server, a.models_dir, Path("lab-run"), {k: v[2] for k, v in lab_models.OFFICIAL.items()}, a.klass)
+        lab = Lab(backend=backend, whisper_cli=a.whisper_cli, whisper_model=a.whisper_model)
         if a.out:
-            selftest(lab, a.out, a.audio_dir)
             try:
-                build_ui(lab)
-                ui = True
-            except Exception as e:  # noqa: BLE001 - the probe reports it
-                ui = f"{type(e).__name__}: {e}"
-            print(json.dumps({"meta": meta, "peak_mb": lab.peak_mb, "ui_gebaut": ui}, ensure_ascii=False))
+                rep = selftest(lab, a.out, a.audio_dir)
+                try:
+                    import cloud_lab_ui
+
+                    cloud_lab_ui.build_ui(lab)
+                    ui = True
+                except Exception as e:  # noqa: BLE001 - the probe reports it
+                    ui = f"{type(e).__name__}: {e}"
+                print(json.dumps({"klasse": a.klass, "pruefungen": rep["pruefungen"], "peak_mb": round(lab.peak_mb), "ui_gebaut": ui}, ensure_ascii=False))
+            finally:
+                backend.stop()
             return 0
-        build_ui(lab).launch(server_name="127.0.0.1", server_port=a.port, share=False)
+        import cloud_lab_ui
+
+        cloud_lab_ui.launch(lab, a.port)
         return 0
     pids = a.server_pid
     lab = Lab(a.url, a.official_url, meta=json.loads(a.meta), whisper_cli=a.whisper_cli, whisper_model=a.whisper_model, server_pid=lambda: pids)
@@ -422,7 +513,9 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "replay":
         print(json.dumps(replay(json.loads(a.report.read_text(encoding="utf-8")), lab), ensure_ascii=False, indent=1, default=str)[:6000])
         return 0
-    build_ui(lab).launch(server_name="127.0.0.1", server_port=a.port, share=False)  # private: reached only through the authenticated port forwarding of the codespace
+    import cloud_lab_ui
+
+    cloud_lab_ui.launch(lab, a.port)
     return 0
 
 

@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import cloud_lab as L  # noqa: E402
 from vyvy_core.llm import Completion  # noqa: E402
@@ -76,3 +78,134 @@ def test_language_signals_and_report_without_file_content():
         raise AssertionError
     except ValueError:
         pass
+
+
+def test_the_start_path_takes_relative_paths_to_the_server_and_the_model(tmp_path, monkeypatch):
+    """Befund Lauf 49746159690 (16.12.2026): der Server läuft im Arbeitsordner des Produkts; ein relativer Modellpfad galt nur für die Prüfsumme. Mit Attrappe: relative Pfade starten bis NORMAL."""
+    import test_runtime_failsafe as F
+
+    rl, p, model, server, host = F.start_fixture(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    import cloud_lab_backend as B
+
+    rt, ev, meta = B.start_frozen(p["id"], str(server.relative_to(tmp_path)), model.name, F.free_port(), Path("labwork"), profile=p, host=host)
+    try:
+        assert rt.sup.state == "NORMAL" and meta["geprueft"] and meta["modus"] == "low_ram"
+        assert str(rt.sup.main.argv[0]).startswith("/") and str(model.resolve()) in rt.sup.main.argv
+    finally:
+        ev.set()
+        rt.stop("Test")
+
+
+def test_the_whole_self_test_runs_against_a_local_openai_style_server(tmp_path):
+    """Probe vor dem teuren Cloudlauf: derselbe Selbsttest (Dateien, drei Modi, Bewertung, Bericht) gegen einen kleinen lokalen Server mit der Schnittstelle des Modellservers."""
+    import http.server
+    import threading
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def _send(self, doc, code=200):
+            b = json.dumps(doc).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(b)))
+            self.end_headers()
+            self.wfile.write(b)
+
+        def do_GET(self):
+            self._send([{"id": 0}] if self.path == "/slots" else {"status": "ok"})
+
+        def do_POST(self):
+            body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            if "/slots/" in self.path:
+                return self._send({})
+            req = json.loads(body or b"{}")
+            routed = "response_format" in req or "grammar" in req
+            text = json.dumps({"tool": "none"}) if routed else "Das ist eine Antwort."
+            self._send({"choices": [{"message": {"content": text}, "finish_reason": "stop"}], "usage": {"completion_tokens": 6, "prompt_tokens": 30}, "timings": {"predicted_n": 6, "predicted_ms": 300, "prompt_n": 30, "prompt_ms": 90}})
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{srv.server_address[1]}"
+    try:
+        lb = L.Lab(url, url, meta={"profil": "probe"})
+        rep = L.selftest(lb, tmp_path / "out.json")
+    finally:
+        srv.shutdown()
+    assert len(rep["answers"]) == 3 * len(L.CHECKS) and rep["pruefungen"]["A"].endswith(f"/{len(L.CHECKS)}") and {a["mode"] for a in rep["answers"]} == {"A", "B", "C"} and rep["report"]["faelle"][0]["bewertung"] == "korrekt"
+    assert all(f["status"] in ("ok", "partial") for f in rep["files"] if f["name"].endswith((".txt", ".csv", ".docx")))
+
+
+def test_the_report_removes_addresses_accounts_and_numbers_and_names_what_it_removed():
+    lb, _ = lab()
+    r = lb.ask("A", "Frage?")
+    lb.rate(r, "fehlerhaft", "Mail an peter.weber@beispiel.de, IBAN DE89 3704 0044 0532 0130 00, Tel 0171 1234567", "Konto 123456789012")
+    rep = lb.report()
+    txt = json.dumps(rep, ensure_ascii=False)
+    assert "peter.weber@" not in txt and "DE89" not in txt and "1234567" not in txt and "123456789012" not in txt
+    assert set(rep["bereinigt"]) >= {"E-Mail-Adresse", "IBAN", "Telefonnummer", "lange Ziffernfolge"}
+
+
+def test_every_synthetic_document_kind_is_read_with_the_values_the_checks_expect():
+    lb, _ = lab()
+    for name, data in L.synthetic_files():
+        lb.add_file(name, data)
+    from vyvy_core import tools as T
+
+    sums = {k: T.sheet_sum(L.WHO, lb.data, lb.today, sheet_id=k, column=list(v["rows"][0])[-1]).text_de for k, v in lb.data.sheets.items()}
+    assert any("1.220,40" in t for t in sums.values()) and any("1.850,65" in t for t in sums.values()), sums
+    assert any("2.450,00" in "".join(d["pages"]) for d in lb.data.docs.values())
+
+
+class FakeBackend:
+    """Stands in for the model manager: records which model is loaded when, one at a time."""
+
+    def __init__(self):
+        self.klass, self.active, self.events, self.port, self.budget_mb, self.meta = "edge", "", [], 8090, 4000, {"profil": "fake"}
+
+    url = "http://127.0.0.1:1"
+
+    def ensure(self, kind):
+        if self.active != kind:
+            self.events += [("unload", self.active), ("load", kind)] if self.active else [("load", kind)]
+            self.active = kind
+            return 1.5
+        return 0.0
+
+    def pids(self):
+        return []
+
+
+def test_with_a_model_manager_only_one_model_is_loaded_and_the_load_time_is_reported(monkeypatch):
+    be = FakeBackend()
+    lb = L.Lab(backend=be)
+    monkeypatch.setattr(lb, "fixed_chats", {"A": Fake("a"), "B": Fake("b"), "C": Fake("c")})
+    monkeypatch.setattr(lb, "_chat", lambda mode, _o=lb._chat: (lb.fixed_chats[mode], be.ensure("official" if mode == "C" else "frozen")))
+    res = [lb.ask(m, "Frage?") for m in ("A", "B", "C", "A")]
+    assert [e for e in be.events] == [("load", "frozen"), ("unload", "frozen"), ("load", "official"), ("unload", "official"), ("load", "frozen")]
+    assert [r["lade_s"] for r in res] == [1.5, 0.0, 1.5, 1.5] and all(r["budget_mb"] == 4000 and r["budget_ueberschritten"] is False for r in res)
+
+
+def test_a_new_conversation_has_its_own_follow_up_memory_and_everything_can_be_deleted():
+    lb, chats = lab()
+    first = lb.current
+    lb.ask("B", "Erste Frage")
+    second = lb.new_session()
+    assert second != first and lb.sessions[second]["logs"]["B"] == [] and len(lb.sessions[first]["logs"]["B"]) == 2
+    lb.ask("B", "Zweite")
+    assert len(chats["B"].calls[-1]) == 2  # no memory of the first conversation
+    lb.rate(lb.ask("B", "x"), ["Fehlerhaft", "AI-Slop"], "", "")
+    assert lb.report()["faelle"][0]["kategorien"] == ["Fehlerhaft", "AI-Slop"]
+    lb.reset()
+    assert len(lb.sessions) == 1 and lb.ratings == [] and lb.files == []
+
+
+def test_the_mobile_interface_builds_when_gradio_is_installed():
+    pytest.importorskip("gradio")
+    import cloud_lab_ui
+
+    lb, _ = lab()
+    assert cloud_lab_ui.build_ui(lb) is not None
+    assert "Ohne Produktkern" in cloud_lab_ui.telemetry_markdown([lb.ask("B", "Frage?")])

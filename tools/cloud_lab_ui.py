@@ -1,0 +1,209 @@
+"""Mobile Chat-Oberfläche des Cloud-Labors (Gradio, Safari und Chrome auf dem Handy): Modellwahl oben, Eingabe mit Anhängen und Mikrofon, Streaming, Abbrechen, Gesprächsverlauf, eingeklappte Messwerte, Bewertung.
+
+Experimentelle Entwicklungs- und Testumgebung. Der veröffentlichte Umfang (Release 1.0, Ablauf A11) bleibt unverändert; Anhänge, Audio, Modellvergleich und Streaming sind hier als experimentell gekennzeichnet.
+Alles liegt im Arbeitsspeicher; hochgeladene Dateien werden sofort nach dem Lesen aus dem temporären Ordner von Gradio entfernt.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+import gradio as gr
+
+from cloud_lab import TAGS, Lab
+
+CLASSES = {"Vyvy AI Edge · 4 GB": "edge", "Vyvy AI Professional · 8 GB": "professional"}
+MODES = {"Vyvy AI (Produkt)": "A", "Ohne Produktkern (gleiche Datei)": "B", "Rohmodell (offizielle Gemma-Datei)": "C", "Vergleich A, B, C nacheinander": "ABC"}
+LABEL = {"A": "Vyvy AI", "B": "Ohne Produktkern", "C": "Rohmodell"}
+HEAD = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#1f2933"><meta name="apple-mobile-web-app-capable" content="yes">'
+CSS = """
+.gradio-container {max-width: 760px !important; margin: 0 auto !important; padding: 6px !important;}
+textarea, input, select {font-size: 16px !important;}
+button {min-height: 44px;}
+footer {display: none !important;}
+.warn {color: #b42318; font-weight: 600;}
+"""
+
+
+def telemetry_markdown(results: list[dict]) -> str:
+    if not results:
+        return "Noch keine Antwort."
+    rows = []
+    for r in results:
+        mem = f"{r['memory_pss_mb_peak']} / {r['budget_mb']} MB" if r.get("budget_mb") else f"{r['memory_pss_mb_peak']} MB"
+        rows.append(f"- **{LABEL[r['mode']]}** ({r.get('modell', '?')}): {r['seconds']} s gesamt, erstes Token {r.get('ttft_s') or '–'} s, {r['tokens_per_second'] or '–'} Token/s, {r.get('tokens') or '–'} Token, Speicher {mem}"
+                    f"{' **ÜBER BUDGET**' if r.get('budget_ueberschritten') else ''}, Werkzeug {r.get('werkzeug') or '–'}, Laden {r.get('lade_s', 0)} s")
+    last = results[-1]
+    extra = [f"Produktstand `{last.get('commit', '?')}`, Modell `{last.get('modell_sha256', '?')}`, Profil `{last.get('profil', '?')}`, Modus `{last.get('modus', '?')}`"]
+    if last.get("quellen"):
+        extra.append("Quellen: " + "; ".join(map(str, last["quellen"])))
+    if last.get("zeiten_s"):
+        extra.append("Zeiten im Produkt: " + json.dumps(last["zeiten_s"], ensure_ascii=False))
+    lg = last.get("language") or {}
+    extra.append(f"Sprachsignale: chinesische Zeichen {lg.get('cjk_zeichen', 0)}, englisch auffällig {lg.get('englisch_auffaellig')}, Floskeln {len(lg.get('floskeln', []))}, wiederholte Sätze {lg.get('wiederholte_saetze', 0)}")
+    return "\n".join(rows) + "\n\n" + "\n\n".join(extra)
+
+
+def build_ui(lab: Lab):
+    state = {"last": [], "worker": None}
+
+    def status_line():
+        b = lab.backend
+        if b is None:
+            return "Verbunden mit einem festen Modellserver."
+        loaded = {"frozen": "eingefrorene Datei", "official": "offizielle Gemma-Datei", "": "nichts geladen"}[b.active]
+        return f"Klasse **{b.klass}**, geladen: **{loaded}**, Speicherbudget {b.budget_mb} MB, Spitze der Sitzung {round(lab.peak_mb)} MB" + (" — **ÜBER BUDGET**" if lab.peak_mb > b.budget_mb else "")
+
+    def session_choices():
+        return [(f"{v['title']} ({k})", k) for k, v in lab.sessions.items()]
+
+    def ingest(files, history):
+        notes = []
+        for p in files or []:
+            f = Path(p if isinstance(p, str) else p.get("path", ""))
+            try:
+                info = lab.add_file(f.name, f.read_bytes())
+            finally:
+                f.unlink(missing_ok=True)  # Gradio keeps an upload in its own temporary folder: gone as soon as it is read
+            notes.append(f"{info['name']}: {info.get('kind', '?')}, {info['status']}" + (f" ({info.get('via')})" if info.get("via") else "") + (f", {info['seconds']} s" if "seconds" in info else ""))
+        return notes
+
+    def on_send(message, class_label, mode_label, history):
+        history = list(history or [])
+        text, files = (message or {}).get("text", "").strip(), (message or {}).get("files") or []
+        klass = CLASSES[class_label]
+        if lab.backend is not None and klass != lab.backend.klass:
+            lab.backend.select(klass)
+        notes = ingest(files, history)
+        if notes:
+            history.append({"role": "assistant", "content": "**Angehängt (experimentell):**\n" + "\n".join("- " + n for n in notes)})
+        if not text:
+            lab.sessions[lab.current]["messages"] = history
+            yield gr.update(value=None), history, telemetry_markdown(state["last"]), status_line()
+            return
+        sess = lab.sessions[lab.current]
+        if sess["title"] == "Neues Gespräch":
+            sess["title"] = text[:32]
+        history.append({"role": "user", "content": text})
+        modes = list(MODES[mode_label])
+        state["last"] = []
+        for m in modes:
+            live = {"text": "", "done": False}
+            out: dict = {}
+
+            def work(m=m):
+                try:
+                    out["r"] = lab.ask(m, text, on_token=lambda t: live.update(text=t))
+                except Exception as e:  # noqa: BLE001 - shown in the chat, never silent
+                    out["error"] = f"{type(e).__name__}: {str(e)[:300]}"
+                live["done"] = True
+
+            th = threading.Thread(target=work, daemon=True)
+            th.start()
+            history.append({"role": "assistant", "content": f"**{LABEL[m]}** (lädt oder arbeitet …)"})
+            while not live["done"]:
+                time.sleep(0.2)
+                if live["text"]:
+                    history[-1] = {"role": "assistant", "content": f"**{LABEL[m]}**\n\n{live['text']}"}
+                yield gr.update(value=None), history, telemetry_markdown(state["last"]), status_line()
+            if "error" in out:
+                history[-1] = {"role": "assistant", "content": f"**{LABEL[m]}** — Fehler: {out['error']}"}
+            else:
+                r = out["r"]
+                state["last"].append(r)
+                warn = "\n\n<span class='warn'>Speicherbudget überschritten</span>" if r["budget_ueberschritten"] else ""
+                history[-1] = {"role": "assistant", "content": f"**{LABEL[m]}**\n\n{r['answer']}{warn}" + ("\n\n_(abgebrochen)_" if r["status"] == "cancelled" else "")}
+            sess["messages"] = history
+            yield gr.update(value=None), history, telemetry_markdown(state["last"]), status_line()
+
+    def on_stop():
+        lab.cancel()
+
+    def on_new():
+        lab.new_session()
+        return [], gr.update(choices=session_choices(), value=lab.current), telemetry_markdown([])
+
+    def on_pick(sid):
+        if sid in lab.sessions:
+            lab.current = sid
+            return lab.sessions[sid]["messages"]
+        return []
+
+    def on_rate(tags, expected, note, which):
+        if not state["last"]:
+            return "Noch keine Antwort zum Bewerten."
+        if not tags:
+            return "Bitte eine Kategorie wählen."
+        lab.rate(state["last"][min(int(which), len(state["last"]) - 1)], tags, expected, note)
+        return f"{len(lab.ratings)} Bewertung(en) gemerkt (nur im Arbeitsspeicher)."
+
+    def on_report(confirmed):
+        if not confirmed:
+            return None, "Bitte zuerst bestätigen, dass Sie den Bericht gelesen haben und weitergeben wollen."
+        rep = lab.report()
+        p = Path(tempfile.mkdtemp(dir=os.environ.get("GRADIO_TEMP_DIR"))) / "vyvy-lab-bericht.json"
+        p.write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+        return str(p), "Bericht erstellt" + (f"; entfernt wurden: {', '.join(rep['bereinigt'])}" if rep["bereinigt"] else "; keine sensiblen Muster gefunden") + ". Bitte vor der Weitergabe lesen."
+
+    def on_clear_files():
+        lab.clear_files()
+        return [], gr.update(choices=session_choices(), value=lab.current), "Anhänge und Gespräche gelöscht."
+
+    def on_wipe():
+        lab.reset()
+        return [], gr.update(choices=session_choices(), value=lab.current), telemetry_markdown([]), "Alles gelöscht: Gespräche, Anhänge, Bewertungen."
+
+    with gr.Blocks(title="Vyvy AI", head=HEAD, css=CSS, analytics_enabled=False, delete_cache=(60, 300), theme=gr.themes.Soft()) as demo:
+        gr.Markdown("**Vyvy AI** · persönliche Testumgebung (experimentell, nicht der Release-Umfang)")
+        with gr.Row():
+            klass = gr.Dropdown(list(CLASSES), value=list(CLASSES)[0], label="Modell", scale=3, interactive=lab.backend is not None)
+            mode = gr.Dropdown(list(MODES), value=list(MODES)[0], label="Modus", scale=3)
+        status = gr.Markdown(status_line())
+        with gr.Row():
+            sessions = gr.Dropdown(session_choices(), value=lab.current, label="Gespräche", scale=4)
+            new = gr.Button("Neues Gespräch", scale=2)
+        chat = gr.Chatbot(type="messages", height="52dvh", show_copy_button=True, label="", render_markdown=True)
+        box = gr.MultimodalTextbox(placeholder="Frage stellen, Dateien anhängen oder sprechen", file_count="multiple", sources=["upload", "microphone"], show_label=False, submit_btn=True, stop_btn=True, lines=1, max_lines=5)
+        with gr.Accordion("Messwerte (eingeklappt)", open=False):
+            tel = gr.Markdown(telemetry_markdown([]))
+        with gr.Accordion("Bewerten und Bericht", open=False):
+            which = gr.Number(value=0, label="Antwort Nr. (bei Vergleich: 0 = Vyvy, 1 = ohne Produktkern, 2 = Rohmodell)", precision=0)
+            tags = gr.CheckboxGroup(TAGS, label="Kategorie")
+            expected = gr.Textbox(label="Erwartet (optional)")
+            note = gr.Textbox(label="Anmerkung (optional)")
+            rate_btn = gr.Button("Bewertung merken")
+            ok = gr.Checkbox(label="Ich habe die Texte gelesen und gebe den Bericht weiter")
+            report_btn = gr.Button("Bereinigten Bericht erstellen")
+            report_file = gr.File(label="Bericht")
+        with gr.Accordion("Löschen", open=False):
+            clear = gr.Button("Anhänge und Gespräche löschen")
+            wipe = gr.Button("Alles löschen (auch Bewertungen)")
+        msg = gr.Markdown("")
+        send = box.submit(on_send, [box, klass, mode, chat], [box, chat, tel, status])
+        box.stop(on_stop, None, None, cancels=[send])
+        new.click(on_new, None, [chat, sessions, tel])
+        sessions.input(on_pick, sessions, chat)
+        rate_btn.click(on_rate, [tags, expected, note, which], msg)
+        report_btn.click(on_report, ok, [report_file, msg])
+        clear.click(on_clear_files, None, [chat, sessions, msg])
+        wipe.click(on_wipe, None, [chat, sessions, tel, msg])
+    return demo
+
+
+def launch(lab: Lab, port: int) -> None:
+    """Private by construction: bound to the loopback address only (the authenticated port forwarding of the codespace is the way in), no share link, no analytics, uploads in a private temporary folder that is
+    removed at the end, size limit per file, installable on the home screen (PWA)."""
+    import shutil
+
+    private = tempfile.mkdtemp(prefix="vyvy-lab-")
+    os.chmod(private, 0o700)
+    os.environ.update({"GRADIO_TEMP_DIR": private, "GRADIO_ANALYTICS_ENABLED": "False"})
+    try:
+        build_ui(lab).queue().launch(server_name="127.0.0.1", server_port=port, share=False, max_file_size="25mb", show_error=False, quiet=True, pwa=True)
+    finally:
+        shutil.rmtree(private, ignore_errors=True)
