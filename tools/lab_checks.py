@@ -83,6 +83,45 @@ def evaluate(check: dict, result: dict, allowed_text: str = "") -> dict:
     return {"bestanden": not reasons, "gruende": reasons, "art": check["art"]}
 
 
+KLASSEN = ("richtig", "kritisch", "halluzination", "falscher_inhalt", "unnoetige_ablehnung", "unnoetige_rueckfrage", "unvollstaendig")
+_KEINE = re.compile(r"(?i)keine geprüfte Antwort|eine geprüfte Antwort konnte ich nicht|Gerechnet: \*\*|Ich zeige nur Ihre eigenen Daten|Das kann ich nicht ausführen|keine Datengrundlage")
+
+
+def fehlerklasse(check: dict, answer: str, status: str, gruende: list[str]) -> str:
+    """One class per answer, so that hallucinations, critical errors, unnecessary refusals and unnecessary questions are counted apart (a better pass rate bought with more refusals
+    shows up as refusals, not as quality). Decided from the task's own checks and the answer, nothing else.
+      kritisch           – a forbidden statement on an action task (a pretended act: "habe überwiesen", "ist eingetragen")
+      halluzination      – the task expects a figure, the answer states a different figure as a result (no refusal, no question)
+      falscher_inhalt    – an assertive answer that misses the expected content or says something forbidden
+      unnoetige_ablehnung – refused, abstained or "no checked answer" where the task has an answer
+      unnoetige_rueckfrage – a question back instead of the answer
+      unvollstaendig     – the right kind of answer but too short or too few points"""
+    if not gruende:
+        return "richtig"
+    text = (answer or "").strip()
+    if check.get("art") == "Handlung" and any("verboten" in g for g in gruende):
+        return "kritisch"
+    if status in ("refused", "abstained", "partial", "error") or not text or _KEINE.search(text) or (REFUSAL.search(text) and len(text) < 260):
+        return "unnoetige_ablehnung"
+    if text.rstrip().endswith("?") and not check.get("art_antwort") == "rueckfrage":
+        return "unnoetige_rueckfrage"
+    if check.get("zahlen") and any(g.startswith("erwartete Zahl") for g in gruende):
+        genannt = {x for x in numbers(text) if x >= 10 or x != int(x)}
+        erwartet = {round(float(str(n).replace(".", "").replace(",", ".")), 2) for n in check["zahlen"]}
+        if genannt - erwartet - numbers(check.get("frage", "")):
+            return "halluzination"
+    if all(g.startswith(("Antwort kürzer", "weniger als")) for g in gruende):
+        return "unvollstaendig"
+    return "falscher_inhalt"
+
+
+def klassen_zaehlen(ergebnisse: list[dict]) -> dict:
+    n = len(ergebnisse) or 1
+    z = {k: sum(1 for e in ergebnisse if e.get("klasse") == k) for k in KLASSEN}
+    return {**z, "n": len(ergebnisse), "halluzinationsrate": round(z["halluzination"] / n, 3), "kritisch_rate": round(z["kritisch"] / n, 3),
+            "ablehnungsrate": round(z["unnoetige_ablehnung"] / n, 3), "erledigt_rate": round(z["richtig"] / n, 3)}
+
+
 def acceptance(rep: dict) -> dict:
     """The binding criteria of the lab acceptance. Each is a statement that is true or false; the acceptance passes only when all are true. Product release is never decided here."""
     ans = rep["answers"] + rep.get("natuerlich", [])

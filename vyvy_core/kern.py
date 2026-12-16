@@ -106,7 +106,9 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     quellen: list = field(default_factory=list)  # what the person can open to check an answer: {titel, url, auszug} per real find
     genutzt: set = field(default_factory=set)  # every number a calculation of this run used (base values, rates, operands)
     melde: object = None  # the core's real steps for the person (art, text, status); never a step that did not happen, never internal reasoning
-    kette_gemeldet: bool = False  # the hint on an unused intermediate result is given once: after it a discarded wrong value may stay behind
+    kette_gemeldet: bool = False
+    prozente: list = field(default_factory=list)  # (kind, value) of every percentage calculation of this run
+    art_gemeldet: bool = False  # the hint that the calculated kind does not match the asked quantity is given once  # the hint on an unused intermediate result is given once: after it a discarded wrong value may stay behind
 
 
 TRANSPORT: dict = {}  # the network transport of the lab ("json", "roh"; tools/lab_netz.py registers it): the product package opens no connection itself (DS-02)
@@ -292,6 +294,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         erlaubt = T.numbers_in_text(lauf.daten) | set(lauf.rechnungen.values())
         gw, satz = (T.safe_eval(a.replace("%", ""), dict(lauf.rechnungen), erlaubt) for a in args[1:3])
         lauf.genutzt |= {gw, satz}
+        lauf.prozente.append((art, gw * (1 + satz / 100) if art == "aufschlag" else gw * (1 - satz / 100) if art == "abzug" else gw * satz / 100 if art == "anteil" else gw / (1 + satz / 100)))
         wert = {"aufschlag": gw * (1 + satz / 100), "abzug": gw * (1 - satz / 100), "anteil": gw * satz / 100, "ohne_aufschlag": gw / (1 + satz / 100)}[art]
         n = re.sub(r"\W", "", (args[3] if len(args) > 3 else art).lower()) or art
         lauf.rechnungen[n] = wert
@@ -495,11 +498,35 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         probleme.append(r)
     if re.search(r"\{\w+\}", text):
         probleme.append("Platzhalter in geschweiften Klammern ohne Rechnung")
-    probleme += bedeutung(text, lauf) + folge(text, lauf)
+    probleme += bedeutung(text, lauf) + folge(text, lauf) + operation_passt(text, lauf)
     return probleme
 
 
 _SATZ = re.compile(r"(\d+(?:,\d+)?)\s*(?:Prozent|%)", re.I)
+
+
+_BETRAG_GEFRAGT = re.compile(r"(?i)\b(?:wie\s+(?:hoch|viel)\w*|was|welche[rsn]?)\s+(?:\w+\s+){0,3}?(?:zinsen|zinsertrag|zinsbetrag|skonto(?:abzug|betrag)|abzug\w*|steuer\w*|mehrwertsteuer\w*|"
+                             r"umsatzsteuer\w*|mwst\w*|rabattbetrag|ersparnis|nachlass\w*|provision|anteil)\b|\b(?:wie\s+viel|was)\s+(?:sind|ist|macht|ergeben|ergibt)\s+[\d.,]+\s*(?:prozent|%)\s+(?:von|aus)\b")
+
+
+def operation_passt(text: str, lauf: Lauf) -> list[str]:
+    """Does the calculated kind match what the question asks for? Asked is the AMOUNT of a percentage (interest, tax, deduction, discount amount, "8 Prozent von 2.500"), but the answer
+    names the value after a surcharge or deduction: the tool calculated correctly, the wrong thing (suite 49875969276: "Wie viel Zinsen bringen 15.000 Euro bei 3,2 Prozent?" → 15.480;
+    "Wie hoch ist der Skontoabzug?" → 3.498,60). Told once, with the way to the right kind."""
+    if lauf.art_gemeldet or not lauf.prozente:
+        return []
+    saetze = [x for x in re.split(r"(?<=[.!?])\s+", lauf.anfrage) if x.strip()]
+    frage = next((x for x in reversed(saetze) if "?" in x), saetze[-1] if saetze else "")
+    if not _BETRAG_GEFRAGT.search(frage):
+        return []
+    genannt = {x.quantize(Decimal("0.01")) for x in T.numbers_in_text(text)}
+    anteile = {w.quantize(Decimal("0.01")) for a, w in lauf.prozente if a == "anteil"}
+    falsch = [(a, w) for a, w in lauf.prozente if a != "anteil" and w.quantize(Decimal("0.01")) in genannt]
+    if falsch and not (anteile & genannt):
+        lauf.art_gemeldet = lauf.kette_gemeldet = True  # the wrong calculation stays behind as discarded: it is no broken chain
+        a, w = falsch[-1]
+        return [f"Gefragt ist der Betrag des Prozentsatzes (etwa Zinsen, Steuer, Abzug), die Antwort nennt aber den Wert nach {a} ({T.de_number(w.quantize(Decimal('0.01')))}); rechne prozent(anteil, Grundwert, Satz)"]
+    return []
 
 
 def folge(text: str, lauf: Lauf) -> list[str]:
@@ -655,13 +682,11 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
 def teilergebnis(lauf: Lauf, web: bool) -> str:
     """What the person gets when no checked answer resulted: the calculated values in plain words (the last one is usually the answer), otherwise what the tools found; the hint on the web search only when the
     request needed the network (a refused network tool or a question about something current)."""
-    if lauf.rechnungen:
-        werte = [(n, v) for n, v in lauf.rechnungen.items() if n != lauf.letzte] + [(lauf.letzte, lauf.rechnungen[lauf.letzte])] if lauf.letzte in lauf.rechnungen else list(lauf.rechnungen.items())
-        name, wert = werte[-1]  # the value calculated LAST is the answer (a name used twice keeps its first place in the dict)
-        text = f"Gerechnet: **{T.de_number(wert.quantize(Decimal('0.01')))}** ({name.replace('_', ' ')})."
-        if len(werte) > 1:
-            text += " Zwischenschritte: " + "; ".join(f"{n.replace('_', ' ')} {T.de_number(v.quantize(Decimal('0.01')))}" for n, v in werte[:-1]) + "."
-        return text + " Den Satz dazu konnte ich nicht prüfen; bitte die Zahl kurz gegenprüfen."
+    if lauf.rechnungen:  # what ran, not a claimed result: a correctly calculated wrong quantity must not look like the answer (suite: "Gerechnet: **2.700**" for "8 Prozent von 2.500")
+        schritte = [f.split(": ", 1)[-1] for f in lauf.funde if f.startswith(("rechne:", "prozent:"))] or \
+            [f"{n} = {T.de_number(v.quantize(Decimal('0.01')))}" for n, v in [*[(n, v) for n, v in lauf.rechnungen.items() if n != lauf.letzte], *([(lauf.letzte, lauf.rechnungen[lauf.letzte])] if lauf.letzte in lauf.rechnungen else [])]]
+        return ("Eine geprüfte Antwort habe ich dazu nicht. Gerechnet habe ich:\n" + "\n".join(f"- {x.replace('_', ' ')}" for x in schritte[-4:])
+                + "\nBitte prüfen Sie, ob das die gefragte Größe ist.")
     gefunden = "\n".join("- " + f for f in list(dict.fromkeys(x.split(": ", 1)[-1] for x in lauf.funde))[-4:])
     braucht_netz = any("Websuche ist ausgeschaltet" in p for p in lauf.protokoll) or bool(AKTUELL_PERSOENLICH.search(lauf.anfrage))
     return ("Dazu habe ich keine geprüfte Antwort." + (f" Gefunden habe ich:\n{gefunden}" if gefunden else "")

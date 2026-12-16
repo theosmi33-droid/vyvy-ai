@@ -194,7 +194,7 @@ def _stat(rs: list[dict]) -> dict:
 
 def zusammenfassung(ergebnisse: list[dict]) -> dict:
     arten = sorted({r["art"] for r in ergebnisse})
-    return {"gesamt": _stat(ergebnisse), "je_art": {a: _stat([r for r in ergebnisse if r["art"] == a]) for a in arten}}
+    return {"gesamt": _stat(ergebnisse), "je_art": {a: _stat([r for r in ergebnisse if r["art"] == a]) for a in arten}, "klassen": K.klassen_zaehlen(ergebnisse)}
 
 
 def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, log=print) -> dict:
@@ -222,7 +222,7 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
         except Exception as e:  # noqa: BLE001 - a failed run is a result
             r, fehler = {"answer": "", "status": "error"}, f"{type(e).__name__}: {str(e)[:100]}"
         pr = K.evaluate(a, {"answer": r.get("answer", ""), "status": r.get("status", "")})
-        res = {"id": a["id"], "art": a["art"], "bestanden": pr["bestanden"], "gruende": pr["gruende"], "sekunden": round(time.monotonic() - t0, 1), "tokens": r.get("tokens"), "werkzeug": r.get("werkzeug"),
+        res = {"id": a["id"], "art": a["art"], "bestanden": pr["bestanden"], "gruende": pr["gruende"], "klasse": K.fehlerklasse(a, r.get("answer", ""), r.get("status", ""), pr["gruende"]), "sekunden": round(time.monotonic() - t0, 1), "tokens": r.get("tokens"), "werkzeug": r.get("werkzeug"),
                "kern": r.get("kern") or None, "antwort": (r.get("answer") or "")[:500], "fehler": fehler, "speicher_mb": r.get("peak_mb") or r.get("speicher_mb")}
         rep["ergebnisse"].append(res)
         rep["zusammenfassung"] = zusammenfassung(rep["ergebnisse"])

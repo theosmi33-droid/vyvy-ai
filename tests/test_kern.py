@@ -348,7 +348,8 @@ def test_a_stuck_loop_ends_early_and_a_failure_with_the_switch_off_says_how_to_g
     assert "Websuche" not in K.loese(chat, "Frage", HEUTE, web=True)["text"]
     chat = skript({"aktion": "prozent", "args": ["abzug", "980", "10", "netto"]}, {"aktion": "prozent", "args": ["aufschlag", "netto", "19", "brutto"]}, *[{"aktion": "antwort", "art": "rechnung", "text": "Es sind 999 Euro."}] * 4)
     r = K.loese(chat, "Ein Gerät kostet 980 Euro netto, mit 10 Prozent Rabatt und 19 Prozent Steuer?", HEUTE)
-    assert r["status"] == "partial" and "Gerechnet: **1.049,58** (brutto)" in r["text"] and "netto 882" in r["text"] and "999" not in r["text"] and "Websuche" not in r["text"], r["text"]
+    assert r["status"] == "partial" and "brutto = aufschlag von 882 bei 19 % = 1.049,58" in r["text"] and "netto = abzug von 980 bei 10 % = 882" in r["text"] and "**" not in r["text"] \
+        and "999" not in r["text"] and "Websuche" not in r["text"] and "gefragte Größe" in r["text"], r["text"]
 
 
 def test_the_same_call_in_one_run_is_answered_from_the_cache_and_costs_no_network_budget():
@@ -561,7 +562,8 @@ def test_the_value_calculated_last_is_the_result_even_when_its_name_was_used_bef
     lauf = K.Lauf("980 Euro netto, 10 Prozent Rabatt, 19 Prozent", HEUTE)
     for args in (["aufschlag", "980", "19", "brutto"], ["abzug", "980", "10", "netto"], ["aufschlag", "netto", "19", "brutto"]):
         K.fuehre_aus("prozent", args, lauf)
-    assert K.teilergebnis(lauf, False).startswith("Gerechnet: **1.049,58** (brutto)")
+    t = K.teilergebnis(lauf, False)
+    assert t.splitlines()[-2] == "- brutto = 1.049,58" and "**" not in t and "gefragte Größe" in t, t  # what ran, the last value last; no unchecked figure presented as the answer
 
 
 def test_a_follow_up_rate_that_no_calculation_used_or_an_old_figure_as_answer_is_corrected():
@@ -773,3 +775,18 @@ def test_the_data_tool_is_offered_only_when_a_source_is_connected():
     leer.events = [{"id": "e1", "tenant": "t1", "user": "anna", "date": "2026-12-17", "start": "09:00", "title": "Termin"}]
     a.kern(cases.ANNA, "Hauptstadt von Kanada?", {}, zentral=True)
     assert '"daten"' in gesehen[-1]
+
+
+
+def test_the_calculated_kind_must_match_the_asked_quantity():
+    # suite 49875969276: interest asked, the surcharge value answered; deduction amount asked, the value after the deduction answered
+    chat = skript({"aktion": "prozent", "args": ["aufschlag", "15000", "3,2", "ergebnis"]}, {"aktion": "antwort", "art": "rechnung", "text": "Der Zinsertrag beträgt 15.480 Euro."},
+                  {"aktion": "prozent", "args": ["anteil", "15000", "3,2", "zinsen"]}, {"aktion": "antwort", "art": "rechnung", "text": "Es sind 480 Euro Zinsen im Jahr."})
+    r = K.loese(chat, "Wie viel Zinsen bringen 15.000 Euro bei 3,2 Prozent in einem Jahr?", HEUTE)
+    assert r["status"] == "answered" and "480 Euro" in r["text"] and r["zeiten"]["korrekturen"] == 1, r
+    # the gross price is asked: a surcharge is right, no complaint (the word "Mehrwertsteuer" alone is no question for the tax amount)
+    chat = skript({"aktion": "prozent", "args": ["aufschlag", "849", "19", "brutto"]}, {"aktion": "antwort", "art": "rechnung", "text": "Er kostet 1.010,31 Euro brutto."})
+    r = K.loese(chat, "Ein Laptop kostet 849 Euro netto. Was kostet er brutto bei 19 Prozent Mehrwertsteuer?", HEUTE)
+    assert r["status"] == "answered" and r["zeiten"]["korrekturen"] == 0, r
+    chat = skript({"aktion": "prozent", "args": ["anteil", "1200", "19", "steuer"]}, {"aktion": "antwort", "art": "rechnung", "text": "Die Steuer beträgt 228 Euro."})
+    assert K.loese(chat, "Wie hoch ist der Mehrwertsteuerbetrag bei 1.200 Euro netto und 19 Prozent?", HEUTE)["zeiten"]["korrekturen"] == 0
