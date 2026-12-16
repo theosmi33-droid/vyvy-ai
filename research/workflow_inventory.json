@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "github_read": true,
- "count": 94,
+ "count": 96,
  "archived": [
   {
    "file": "litert-bytes.yml",
@@ -419,7 +419,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; zuletzt vor 1.1 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -442,7 +442,6 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/reports/DEPENDENCY_AUDIT.md",
      "research/workflow_inventory.json"
@@ -518,7 +517,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.3 Tagen gelaufen (in Arbeit)",
+   "reason": "zuletzt vor 1.3 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -544,7 +543,6 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
      "research/WORKFLOW_DECISIONS.md",
      "research/workflow_inventory.json"
     ]
@@ -613,14 +611,14 @@
    ],
    "github": {
     "state": "active",
-    "total_runs": 2,
-    "last_run": "2026-12-07T12:12:17Z",
+    "total_runs": 7,
+    "last_run": "2026-12-16T08:43:34Z",
     "last_conclusion": "success",
     "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "geschützt: Audio-Abnahme offen (rc_scope_open)",
+   "reason": "geschützt: Audio-Abnahme offen (rc_scope_open); zuletzt vor 0.3 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -1005,7 +1003,6 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
      "research/reports/FAILURE_KB.md",
      "research/upstream/external_issues.json",
      "research/upstream/failure_kb.json",
@@ -1238,14 +1235,14 @@
    ],
    "github": {
     "state": "active",
-    "total_runs": 943,
-    "last_run": "2026-12-15T13:02:31Z",
+    "total_runs": 953,
+    "last_run": "2026-12-16T14:56:18Z",
     "last_conclusion": "success",
     "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -1357,9 +1354,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "zuletzt vor 2.7 Tagen gelaufen (in Arbeit)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-099, E-100, E-102; letzter Lauf 2026-12-12; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "compute-matrix.yml",
@@ -1427,7 +1424,6 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/reports/DEPENDENCY_AUDIT.md",
      "research/workflow_inventory.json"
@@ -1591,7 +1587,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.8 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 1.8 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -1632,7 +1628,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.9 Tagen gelaufen (in Arbeit)",
+   "reason": "zuletzt vor 1.9 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -1684,9 +1680,9 @@
     "active_now": 0
    },
    "required_status_check": false,
-   "recommendation": "keep",
-   "reason": "zuletzt vor 2.1 Tagen gelaufen (in Arbeit)",
-   "way_back": "-"
+   "recommendation": "archive",
+   "reason": "Ergebnis in E-091, E-092, E-105; letzter Lauf 2026-12-13; keine Aufrufer, Auslöser, Warteschlange oder Tests",
+   "way_back": "git mv zurück nach .github/workflows und `gh workflow enable`"
   },
   {
    "file": "gguf-analysis.yml",
@@ -1723,14 +1719,14 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 16,
-    "last_run": "2026-12-15T12:03:13Z",
-    "last_conclusion": "success",
+    "total_runs": 22,
+    "last_run": "2026-12-15T16:22:46Z",
+    "last_conclusion": "failure",
     "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.2 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 1.0 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -1773,14 +1769,14 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 336,
-    "last_run": "2026-12-15T13:02:32Z",
+    "total_runs": 345,
+    "last_run": "2026-12-16T14:56:19Z",
     "last_conclusion": null,
     "active_now": 1
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; läuft gerade; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; läuft gerade; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -1844,7 +1840,6 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/workflow_inventory.json"
     ]
@@ -1918,7 +1913,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "zuletzt vor 1.1 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -2070,7 +2065,91 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "zuletzt vor 1.1 Tagen gelaufen (in Arbeit)",
+   "way_back": "-"
+  },
+  {
+   "file": "lab-probe.yml",
+   "name": "Cloud lab end-to-end probe (real model, synthetic documents)",
+   "purpose": "Owner decision 16.12.2026 (interactive cloud lab): the adapter tools/cloud_lab.py runs the product's own start path (profile, SHA-256 of the byte-exact rebuilt file, flags, supervisor) and answers through the real engine (mode A), through the same file without",
+   "repo_map_state": "Forschung",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": false,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "docs": [
+     "docs/REPO_MAP.md",
+     "research/reports/DEPENDENCY_AUDIT.json",
+     "research/reports/DEPENDENCY_AUDIT.md"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "lab-selftest"
+    ],
+    "consumed": []
+   },
+   "secrets": [],
+   "experiments": [],
+   "external": [
+    "huggingface"
+   ],
+   "github": {
+    "state": "active",
+    "total_runs": 8,
+    "last_run": "2026-12-16T10:17:46Z",
+    "last_conclusion": "failure",
+    "active_now": 0
+   },
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "zuletzt vor 0.2 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "way_back": "-"
+  },
+  {
+   "file": "lab-suite.yml",
+   "name": "Cloud lab suite (100+ unknown tasks, one way per job, real frozen model)",
+   "purpose": "Owner order 16.12.2026 (P0 intelligence, reliability, speed): the independent suite tools/lab_suite.py runs along four ways with the SAME frozen model: R raw model (mode B), P product core, Z general core (JSON steps), N general core with the model's native fu",
+   "repo_map_state": "Forschung",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": false,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "docs": [
+     "docs/REPO_MAP.md"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "suite-${{ inputs.profile_key }}-${{ matrix.weg }}"
+    ],
+    "consumed": []
+   },
+   "secrets": [],
+   "experiments": [],
+   "external": [],
+   "github": {
+    "state": "active",
+    "total_runs": 0,
+    "last_run": null,
+    "last_conclusion": null,
+    "active_now": 0
+   },
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -2120,7 +2199,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.5 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 1.5 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -2256,7 +2335,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.9 Tagen gelaufen (in Arbeit)",
+   "reason": "zuletzt vor 1.9 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -2482,7 +2561,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 1.3 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 2.3 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -2537,14 +2616,14 @@
    ],
    "github": {
     "state": "active",
-    "total_runs": 330,
-    "last_run": "2026-12-15T13:02:34Z",
+    "total_runs": 340,
+    "last_run": "2026-12-16T14:56:21Z",
     "last_conclusion": "success",
     "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -2581,14 +2660,14 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 571,
-    "last_run": "2026-12-15T15:41:19Z",
+    "total_runs": 751,
+    "last_run": "2026-12-16T15:43:36Z",
     "last_conclusion": "success",
-    "active_now": 0
+    "active_now": 3
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
+   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); läuft gerade; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -2720,7 +2799,6 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
      "research/office_queue.json",
      "research/office_queue_state.json",
      "research/reports/DEPENDENCY_AUDIT.json",
@@ -2773,7 +2851,6 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
      "research/manifests/granite-4.2-3b-edge-4gb.json",
      "research/manifests/minicpm5-2b-edge-4gb-q8_0.json",
      "research/manifests/minicpm5-2b-edge-4gb.json",
@@ -2862,7 +2939,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "zuletzt vor 1.1 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -2881,7 +2958,9 @@
    "used_by_queue": [],
    "references": {
     "docs": [
-     "docs/REPO_MAP.md"
+     "docs/REPO_MAP.md",
+     "research/AUDIO_VISION_EMBED_CANDIDATES.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
@@ -2895,10 +2974,16 @@
    "external": [
     "huggingface"
    ],
-   "github": {},
+   "github": {
+    "state": "active",
+    "total_runs": 6,
+    "last_run": "2026-12-16T06:41:22Z",
+    "last_conclusion": "success",
+    "active_now": 0
+   },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; zuletzt vor 0.4 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -2967,7 +3052,6 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
      "research/workflow_inventory.json"
     ]
    },
@@ -3003,7 +3087,7 @@
     "push_or_pull_request": true,
     "workflow_call": false,
     "workflow_run": [
-     "\"Office competence per quantisation (CPU)\", \"Model comparison A to D (one machine)\", \"Quantize Qwen3.5 (own pipeline)\""
+     "\"Office competence per quantisation (CPU)\", \"Model comparison A to D (one machine)\", \"Quantize Qwen3.5 (own pipeline)\", \"Product start path with a real model (Linux runner)\""
     ]
    },
    "called_by": [
@@ -3011,6 +3095,9 @@
    ],
    "used_by_queue": [],
    "references": {
+    "tests": [
+     "tests/test_office_next.py"
+    ],
     "docs": [
      "docs/REPO_MAP.md",
      "research/workflow_inventory.json"
@@ -3025,14 +3112,14 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 71,
-    "last_run": "2026-12-15T13:02:38Z",
+    "total_runs": 113,
+    "last_run": "2026-12-16T14:56:25Z",
     "last_conclusion": "success",
-    "active_now": 0
+    "active_now": 1
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "laut Repository-Karte aktuell; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; läuft gerade; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -3081,7 +3168,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.8 Tagen gelaufen (in Arbeit)",
+   "reason": "zuletzt vor 1.8 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -3140,22 +3227,35 @@
     "workflow_call": false,
     "workflow_run": []
    },
-   "called_by": [],
-   "used_by_queue": [],
+   "called_by": [
+    "office-next.yml (workflow_run)"
+   ],
+   "used_by_queue": [
+    "research/office_queue.json",
+    "research/office_queue.json",
+    "research/office_queue.json",
+    "research/office_queue.json"
+   ],
    "references": {
+    "tests": [
+     "tests/test_office_next.py"
+    ],
+    "tools": [
+     "tools/office_next.py"
+    ],
     "data": [
      "core/runtime_modes.json"
     ],
     "docs": [
      "docs/REPO_MAP.md",
      "research/CONSUMER_ACCEPTANCE.md",
-     "research/DECISIONS.md",
      "research/EXPERIMENT_LEDGER.md",
      "research/RESEARCH_PLAN.md",
      "research/VIRTUAL_OFFICE.md",
      "research/experiments.json",
+     "research/office_queue.json",
+     "research/office_queue_state.json",
      "research/reports/DEPENDENCY_AUDIT.json",
-     "research/reports/DEPENDENCY_AUDIT.md",
      "research/workflow_inventory.json"
     ]
    },
@@ -3183,14 +3283,14 @@
    ],
    "github": {
     "state": "active",
-    "total_runs": 106,
-    "last_run": "2026-12-15T15:40:40Z",
-    "last_conclusion": null,
-    "active_now": 5
+    "total_runs": 153,
+    "last_run": "2026-12-16T08:59:05Z",
+    "last_conclusion": "success",
+    "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; läuft gerade; zuletzt vor 0.0 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "laut Repository-Karte aktuell; wird von anderen Abläufen aufgerufen; steht in einer Warteschlange; zuletzt vor 0.3 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -3238,7 +3338,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; zuletzt vor 1.1 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -3281,12 +3381,12 @@
     "state": "active",
     "total_runs": 5,
     "last_run": "2026-12-15T15:36:38Z",
-    "last_conclusion": null,
-    "active_now": 1
+    "last_conclusion": "failure",
+    "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft gerade; zuletzt vor 0.0 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 1.0 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -3314,7 +3414,6 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
      "research/workflow_inventory.json"
     ]
    },
@@ -3327,14 +3426,14 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 556,
-    "last_run": "2026-12-15T15:40:39Z",
+    "total_runs": 651,
+    "last_run": "2026-12-16T15:43:02Z",
     "last_conclusion": "success",
-    "active_now": 0
+    "active_now": 1
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
+   "reason": "laut Repository-Karte aktuell; Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; läuft gerade; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -3417,7 +3516,6 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
      "research/PUBLIC_WEIGHTS_INVENTORY.md",
      "research/office_queue.json",
      "research/office_queue_state.json",
@@ -3473,7 +3571,6 @@
     "docs": [
      "README.md",
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
      "research/PUBLIC_WEIGHTS_INVENTORY.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/workflow_inventory.json"
@@ -3647,14 +3744,14 @@
    ],
    "github": {
     "state": "active",
-    "total_runs": 388,
-    "last_run": "2026-12-15T13:03:54Z",
+    "total_runs": 407,
+    "last_run": "2026-12-16T14:57:40Z",
     "last_conclusion": "success",
     "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -4151,14 +4248,14 @@
    ],
    "github": {
     "state": "active",
-    "total_runs": 41,
-    "last_run": "2026-12-15T14:24:17Z",
+    "total_runs": 50,
+    "last_run": "2026-12-16T14:42:32Z",
     "last_conclusion": "success",
     "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -4181,7 +4278,6 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
      "research/RUNTIME_SELECTION.md",
      "research/workflow_inventory.json"
     ]
@@ -4255,7 +4351,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; zuletzt vor 2.7 Tagen gelaufen (in Arbeit)",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
    "way_back": "-"
   },
   {
@@ -4382,7 +4478,6 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/workflow_inventory.json"
     ]
@@ -4458,7 +4553,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 1.7 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 2.7 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -4583,6 +4678,7 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
+     "research/DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/reports/DEPENDENCY_AUDIT.md",
      "research/workflow_inventory.json"
@@ -4600,14 +4696,14 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 6,
-    "last_run": "2026-12-11T09:26:41Z",
-    "last_conclusion": "failure",
+    "total_runs": 8,
+    "last_run": "2026-12-15T21:27:31Z",
+    "last_conclusion": "success",
     "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
+   "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe; zuletzt vor 0.8 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -4636,7 +4732,6 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/reports/DEPENDENCY_AUDIT.md",
      "research/workflow_inventory.json"
@@ -4653,8 +4748,8 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 650,
-    "last_run": "2026-12-15T15:40:39Z",
+    "total_runs": 735,
+    "last_run": "2026-12-16T15:43:02Z",
     "last_conclusion": "failure",
     "active_now": 1
    },
@@ -4704,7 +4799,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "zuletzt vor 0.9 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
+   "reason": "zuletzt vor 1.9 Tagen gelaufen (in Arbeit); nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {
@@ -4879,14 +4974,14 @@
    ],
    "github": {
     "state": "active",
-    "total_runs": 40,
-    "last_run": "2026-12-15T14:24:17Z",
+    "total_runs": 47,
+    "last_run": "2026-12-16T14:42:32Z",
     "last_conclusion": "success",
     "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -4912,7 +5007,6 @@
    "references": {
     "docs": [
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
      "research/workflow_inventory.json"
     ]
    },
@@ -4925,14 +5019,14 @@
    "external": [],
    "github": {
     "state": "active",
-    "total_runs": 70,
-    "last_run": "2026-12-15T14:23:36Z",
+    "total_runs": 79,
+    "last_run": "2026-12-16T14:56:24Z",
     "last_conclusion": "success",
-    "active_now": 0
+    "active_now": 1
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "laut Repository-Karte aktuell; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; läuft gerade; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -4984,7 +5078,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "geschützt: Prüfdaten und Sprachsuiten des virtuellen Büros; zuletzt vor 1.7 Tagen gelaufen (in Arbeit)",
+   "reason": "geschützt: Prüfdaten und Sprachsuiten des virtuellen Büros; zuletzt vor 2.7 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -5008,7 +5102,6 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
-     "research/DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/workflow_inventory.json"
     ]
@@ -5058,7 +5151,6 @@
      "docs/REPO_MAP.md",
      "docs/private-archive/REPRODUCTION.md",
      "research/ARCHIVE_PACKAGE.md",
-     "research/DECISIONS.md",
      "research/EXPERIMENT_LEDGER.md",
      "research/GEMMA_OPTIMIZATION_PLAN.md",
      "research/PUBLIC_WEIGHTS_INVENTORY.md",
@@ -5098,7 +5190,7 @@
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "laut Repository-Karte aktuell; zuletzt vor 1.8 Tagen gelaufen (in Arbeit)",
+   "reason": "laut Repository-Karte aktuell; zuletzt vor 2.8 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -5139,14 +5231,14 @@
    ],
    "github": {
     "state": "active",
-    "total_runs": 451,
-    "last_run": "2026-12-15T13:02:43Z",
+    "total_runs": 456,
+    "last_run": "2026-12-16T14:42:32Z",
     "last_conclusion": "success",
     "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.1 Tagen gelaufen (in Arbeit)",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   },
   {
@@ -5169,6 +5261,7 @@
     ],
     "docs": [
      "docs/REPO_MAP.md",
+     "research/DECISIONS.md",
      "research/experiments.json",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/workflow_inventory.json"
@@ -5189,14 +5282,14 @@
    ],
    "github": {
     "state": "active",
-    "total_runs": 2,
-    "last_run": "2026-12-11T13:08:46Z",
+    "total_runs": 4,
+    "last_run": "2026-12-15T19:33:08Z",
     "last_conclusion": "success",
     "active_now": 0
    },
    "required_status_check": false,
    "recommendation": "keep",
-   "reason": "geschützt: Windows-Freigabe (Punkt 13)",
+   "reason": "geschützt: Windows-Freigabe (Punkt 13); zuletzt vor 0.8 Tagen gelaufen (in Arbeit)",
    "way_back": "-"
   }
  ]
