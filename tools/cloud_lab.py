@@ -139,6 +139,7 @@ class Lab:
         chat = self.fixed_chats.get("A") or LlamaServer(f"http://127.0.0.1:{self.backend.port}", timeout=600)
         self.sessions[sid] = {"title": "Neues Gespräch", "assistant": Assistant(chat, self.data, Policy({k: set(v) for k, v in GRANTS.items()}, self.data.owner_of), Ledger(), today=lambda: self.today),
                               "logs": {"B": [], "C": []}, "messages": []}
+        self.sessions[sid]["assistant"].free_draft = True  # the personal lab is experimental: it writes a requested text from the request instead of asking for a mail template
         self.current = sid
         return sid
 

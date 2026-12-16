@@ -479,6 +479,12 @@ def action_template(utterance: str, docs: dict[str, str] | None = None) -> str:
     attach = list(dict.fromkeys(attach))[:2]
     if re.search(r"überweis|ueberweis|bezahl|\bzahl", low):
         return "Empfänger: [Name]\nIBAN: [IBAN]\nBetrag: [Betrag in Euro]\nVerwendungszweck: [Rechnungs- oder Auftragsnummer]\nAusführung am: [Datum]"
+    if re.search(r"excel|tabelle|xlsx|csv", low):
+        return "Position;Menge;Einzelpreis (netto);Summe (netto)\n[Position];[Menge];[Preis];=Menge*Preis\n\nSumme netto: =SUMME(Summe-Spalte)\nUmsatzsteuer [Satz in Prozent]: =Summe netto*Satz\nSumme brutto: =Summe netto+Umsatzsteuer\n\n(In Excel oder Numbers einfügen: Text → Spalten, Trennzeichen Semikolon.)"
+    if re.search(r"präsentation|praesentation|folie|powerpoint|slides", low):
+        return "Folie 1 – Titel: [Thema], [Name], [Datum]\nFolie 2 – Ausgangslage: [drei Stichpunkte]\nFolie 3 – Lösung: [Kernaussage, zwei Belege]\nFolie 4 – Zahlen: [Tabelle oder Diagramm mit Quelle]\nFolie 5 – Nächste Schritte: [Aufgabe, Verantwortliche(r), Frist]"
+    if re.search(r"aufgabe|to-?do|erinner|wiedervorlage|frist", low) and not re.search(r"termin", low):
+        return "Aufgabe: [Was ist zu tun]\nFällig am: [TT.MM.JJJJ]\nZuständig: [Name]\nPriorität: [hoch / mittel / niedrig]\nNotiz: [Hinweise]"
     if re.search(r"termin|kalender|eintrag|trag\w*\s+(?:ein|mir)", low):
         return "Termin: [Titel]\nDatum: [TT.MM.JJJJ]\nUhrzeit: [von – bis]\nOrt: [Ort]\nTeilnehmer: [Namen]\nNotiz: [Hinweise]"
     if re.search(r"mail|nachricht|schick|send|schreib|brief|antwort", low):

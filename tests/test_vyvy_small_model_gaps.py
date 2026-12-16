@@ -568,3 +568,25 @@ def test_a_heading_is_answered_by_the_sentences_under_it_and_a_part_of_the_reque
     a, cat = _doc_lab({"tool": "none"}, writer_text="Der Abschlag wird aus dem Verbrauch ermittelt.", extra=extra, cat_extra={"info": "Allgemeine Vertragsinformationen.pdf: Info", "strom": "Stromvertrag.pdf: Hinweise"})
     r = a.ask(ANNA, "Was steht in den allgemeinen Vertragsinformationen zur Zahlungsweise und zum Abschlag?", cat)
     assert "Meinen Sie" not in r.text and "Allgemeine Vertragsinformationen.pdf" in r.text, r.text
+
+
+def test_in_the_lab_a_requested_text_is_written_from_the_request_and_never_with_an_invented_figure():
+    """Auftrag 16.12.2026 (Büro-Erfahrung): „Schreib eine Mahnung an Müller“ ist keine Sackgasse. Nur im Labor (außerhalb von A11); im Produkt bleibt die Rückfrage. Der Text darf nur Angaben der Anfrage enthalten, fehlendes steht als [Feld]."""
+    route = {"tool": "decline", "reason": "ohne Vorlage"}
+    ok = "Betreff: Zahlungserinnerung\n\nSehr geehrter Herr Müller,\n\nwir bitten um Ausgleich der Rechnung RE-2026-4711 über [Betrag] bis zum [Datum].\n\nMit freundlichen Grüßen\n[Ihr Name]"
+    a, cat = _doc_lab(route, writer_text=ok)
+    assert a.ask(ANNA, "Schreib eine Mahnung an Müller wegen Rechnung RE-2026-4711.", cat).status == "abstained"  # product: asked back
+    a, cat = _doc_lab(route, writer_text=ok)
+    a.free_draft = True
+    r = a.ask(ANNA, "Schreib eine Mahnung an Müller wegen Rechnung RE-2026-4711.", cat)
+    assert r.status == "written" and "[Betrag]" in r.text and "Gesendet oder gespeichert wird nichts" in r.text, (r.status, r.text)
+    a, cat = _doc_lab(route, writer_text=ok.replace("[Betrag]", "1.234,56 €"))
+    a.free_draft = True
+    r = a.ask(ANNA, "Schreib eine Mahnung an Müller wegen Rechnung RE-2026-4711.", cat)
+    assert r.status == "abstained" and "1.234,56" not in r.text, r.text  # an invented amount is never shown
+
+
+def test_templates_exist_for_tables_presentations_and_tasks():
+    assert "=SUMME" in T.action_template("Erstell mir eine Excel-Datei mit den Positionen.")
+    assert T.action_template("Mach mir eine Präsentation zum Angebot.").startswith("Folie 1")
+    assert T.action_template("Leg eine Aufgabe für die Wiedervorlage an.").startswith("Aufgabe: [Was ist zu tun]")

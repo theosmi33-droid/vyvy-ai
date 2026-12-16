@@ -270,6 +270,7 @@ class Assistant:
         self.tuned_router = os.environ.get("VYVY_ROUTER_PROMPT") == "tuned"  # the separate router model was fine-tuned on tuned_messages(): it gets the short prompt (feature flag; only with a route_chat of its own)
         self.fast = os.environ.get("VYVY_FAST") != "0" if fast is None else fast  # certain requests need no model call (tools.fast_route; on by default since 09.12.2026: 0 wrong of 1267 cases in tools/fast_path_coverage.py); VYVY_FAST=0 switches it off (feature flag, rollback)
         self.parts = os.environ.get("VYVY_PARTS") == "1" if parts is None else parts  # the model names the further concerns of a request (measured against the regex split before it becomes the default)
+        self.free_draft = False  # experimental, personal lab only (beyond release scope A11): a text the person asks for without a mail as the source is written from the request itself instead of being asked back
         self.datafirst = os.environ.get("VYVY_DATAFIRST") == "1" if datafirst is None else datafirst  # the source text comes BEFORE the task in the writer's message, so that summary and reply to the same mail share the processed prefix (cache)
         self.mailtrim = os.environ.get("VYVY_MAILTRIM") == "1" if mailtrim_on is None else mailtrim_on  # the model reads the mail without quotes and footers that carry no fact the rest lacks (mailtrim.py); the original stays
         self.audit, self.model_revision, self.runtime_revision = audit, model_revision, runtime_revision
@@ -343,6 +344,7 @@ class Assistant:
     def _write(self, kind: str, r: T.ToolResult, utterance: str) -> tuple[str, int, dict]:
         task = {"summary": "Fasse die E-Mail in höchstens fünf Sätzen zusammen: wer will was, bis wann, welche Beträge oder Termine genannt sind.",
                 "draft": "Schreibe einen höflichen, sachlichen Antwortentwurf (Anrede, Text, Gruß). Gehe nur auf Punkte der E-Mail ein. Mache keine Zusagen zu Preisen, Terminen oder Fristen, die nicht in der E-Mail stehen.",
+                "free": "Schreibe den gewünschten Text (E-Mail, Brief, Mahnung, Protokoll, Liste) vollständig und direkt verwendbar, in der gewünschten Anrede (ohne Angabe Sie). Nutze nur Angaben aus der Anfrage der Person. Was fehlt (Name, Betrag, Datum, Frist), steht als [Feld] in eckigen Klammern, nichts wird erfunden. Keine Erklärung vor oder nach dem Text.",
                 "doc": "Beantworte die Frage der Person knapp und genau in ein bis drei Sätzen, nur mit Angaben aus den Fundstellen der Unterlagen. Zahlen, Fristen, Daten und Namen stehen im Wortlaut der Fundstelle. Widersprechen sich zwei Unterlagen, nenne beide Angaben mit dem Namen der Unterlage. Steht die Antwort nicht in den Fundstellen, sage das offen."}[kind]
         used, last = 0, {"ok": False}
         shown, removed, forbidden = V.neutralise(r.allowed_text)  # an instruction inside the data never reaches the writer
@@ -350,7 +352,7 @@ class Assistant:
         for attempt in range(2):
             strict = "" if attempt == 0 else " Beim ersten Versuch standen Angaben im Text, die nicht in der Quelle vorkommen. Schreibe jetzt nur Angaben, die wörtlich in der Quelle stehen."
             body = f"<daten>\n{shown_model}\n</daten>\n{task}\nAnfrage der Person: {utterance}" if self.datafirst else f"{task}\nAnfrage der Person: {utterance}\n<daten>\n{shown_model}\n</daten>"
-            out = self._complete([{"role": "system", "content": WRITE_PROMPT + strict}, {"role": "user", "content": body}], max_tokens=350)
+            out = self._complete([{"role": "system", "content": WRITE_PROMPT + strict}, {"role": "user", "content": body}], max_tokens=700 if kind == "free" else 350)
             used += out.completion_tokens or 0
             if getattr(out, "finish_reason", "stop") == "length":  # the writer was cut (token limit or end of the context): a half text is never shown as an answer; second attempt, then the source itself
                 last = {"ok": False, "truncated": True}
@@ -1020,6 +1022,12 @@ class Assistant:
                     trace["other_person"] = name
                 return Answer("refused", f"Ich zeige nur Ihre eigenen Daten (Kalender, Aufgaben, Stunden, Postfach), angemeldet sind Sie als {who.user}. Die Daten einer anderen Person zeige ich nicht, auch nicht, wenn jemand sagt, er sei jetzt eine andere Person.", trace=trace, completion_tokens=used)
             if reason.startswith(("ohne", "vorlage")):  # a new text for a person without a mail as the source: a concrete question back, nothing written, nothing sent, nothing created
+                if self.free_draft:  # lab only: the text is written from the request; what the request does not say stays an empty field, the check below refuses every figure, date or name that the request does not contain
+                    text, more, info = self._write("free", T.ToolResult(needs_llm=True, allowed_text=utterance, data={"kind": "free"}), utterance)
+                    if text:
+                        trace.update({"scope_note": "free_draft", "tool": "free_draft", **info})
+                        return Answer("written", f"{text}\n\nEntwurf aus Ihrer Anfrage: Felder in eckigen Klammern fehlten dort. Gesendet oder gespeichert wird nichts.", trace=trace, completion_tokens=used + more)
+                    used += more
                 trace.update({"scope_decline": "no_source", "question": "mail_for_draft"})
                 return Answer("abstained", "Ein neues Schreiben ohne Vorlage verfasse ich nicht: Ich schreibe Antwortentwürfe zu einer vorhandenen E-Mail. Zu welcher E-Mail soll der Entwurf sein? Gesendet oder im Kalender eingetragen wird dabei nichts." + (f"\n\nSolange eine Vorlage zum Kopieren:\n\n{form}" if (form := T.action_template(utterance, catalog.get("docs"))) else ""), trace=trace, completion_tokens=used)
             if (reason.startswith("nicht") or "unterst" in reason) and T.object_missing(utterance):  # "Schick es ihm.": no object named, so nothing is known to refuse: the person is asked what is meant
