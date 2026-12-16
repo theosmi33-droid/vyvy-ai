@@ -32,8 +32,10 @@
    "claimed_at": "2026-12-16T06:40:31Z",
    "commit": "6788747941b2c9daa862901c978188d1dc3cc3fb",
    "config_id": "ec64a48472e4",
-   "run_id": null,
-   "status": "claimed",
+   "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt 23a3a8b378",
+   "run_commit": "23a3a8b378ecb1325c1895933fcd87276e8612a1",
+   "run_id": 49736928077,
+   "status": "running",
    "workflow": "product-check.yml"
   },
   "abnahme2-professional-120": {
@@ -42,8 +44,10 @@
    "claimed_at": "2026-12-16T06:40:31Z",
    "commit": "6788747941b2c9daa862901c978188d1dc3cc3fb",
    "config_id": "192ce27073a1",
-   "run_id": null,
-   "status": "claimed",
+   "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt 23a3a8b378",
+   "run_commit": "23a3a8b378ecb1325c1895933fcd87276e8612a1",
+   "run_id": 49736938012,
+   "status": "running",
    "workflow": "product-check.yml"
   },
   "compare-professional": {
@@ -597,5 +601,5 @@
   }
  },
  "schema": 1,
- "updated_at": "2026-12-16T06:40:31Z"
+ "updated_at": "2026-12-16T06:40:51Z"
 }
