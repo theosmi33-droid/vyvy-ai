@@ -152,6 +152,8 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
 .group h3 { font-size: var(--text-small); color: var(--muted); font-weight: 600; margin: 0 0 var(--s2); }
 .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s1) var(--s3); min-height: var(--touch); }
 .line .desc { font-size: var(--text-small); color: var(--muted); }
+.line:has(> .switch) { flex-wrap: nowrap; }
+.line:has(> .switch) > div { flex: 1 1 auto; min-width: 0; }
 .seg { display: inline-flex; background: var(--surface-2); border-radius: var(--r-m); padding: 2px; }
 .seg button { min-height: var(--touch); padding: 0 var(--s3); border-radius: 10px; font-size: var(--text-small); }
 .seg button[aria-checked="true"] { background: var(--bg); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
