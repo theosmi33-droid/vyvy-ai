@@ -997,6 +997,10 @@ class Assistant:
         text = (out.text or "").strip()
         if not text or getattr(out, "finish_reason", "stop") == "length" and len(text) < 20:
             return None
+        shown_numbers = T.numbers_in_text(text) - T.numbers_in_text(utterance)
+        if T.numbers_in_text(utterance) and any(x >= 10 for x in shown_numbers):  # the question carries numbers and the answer brings new figures: that is a calculation, and a model's mental arithmetic is never shown (measured: 980 · 1,19 came out as 1.176,20)
+            self.free_debug = {**self.free_debug, "allgemein": "Antwort mit eigenen Zahlen verworfen"}
+            return None
         trace.update({"tool": "general", "scope_note": "general_knowledge"})
         return Answer("written", f"{text}\n\nAus dem Allgemeinwissen des Sprachmodells, nicht aus Ihren Unterlagen und nicht geprüft; bei Zahlen, Recht und Fristen bitte nachsehen.", trace=trace, completion_tokens=used + (out.completion_tokens or 0))
 

@@ -675,3 +675,11 @@ def test_percent_and_multiplication_signs_in_a_model_expression_are_read_exactly
         raise AssertionError("a number that the request does not carry must be refused")
     except ValueError:
         pass
+
+
+def test_a_general_answer_with_figures_of_its_own_to_a_question_with_numbers_is_never_shown():
+    """Live-Befund Codespace 16.12.2026: das Sprachmodell rechnete 980 · 1,19 im Kopf zu 1.176,20 € (richtig 1.166,20 €); die allgemeine Antwort zeigt nie eigene Zahlen zu einer Frage mit Zahlen."""
+    a, cat = _doc_lab({"tool": "none"}, writer_text="Das entspricht 1.176,20 Euro brutto.")
+    a.free_draft = True
+    r = a.ask(ANNA, "Erkläre mir kurz, was bei 980 Euro und 19 Prozent herauskommt.", {**cat, "docs": {}})
+    assert "1.176,20" not in r.text, r.text

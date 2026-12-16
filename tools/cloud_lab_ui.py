@@ -38,7 +38,7 @@ def telemetry_markdown(results: list[dict]) -> str:
     for r in results:
         mem = f"{r['memory_pss_mb_peak']} / {r['budget_mb']} MB" if r.get("budget_mb") else f"{r['memory_pss_mb_peak']} MB"
         rows.append(f"- **{LABEL[r['mode']]}** ({r.get('modell', '?')}): {r['seconds']} s gesamt, erstes Token {r.get('ttft_s') or '–'} s, {r['tokens_per_second'] or '–'} Token/s, {r.get('tokens') or '–'} Token, Speicher {mem}"
-                    f"{' **ÜBER BUDGET**' if r.get('budget_ueberschritten') else ''}, Werkzeug {r.get('werkzeug') or '–'}, Laden {r.get('lade_s', 0)} s")
+                    f"{' **ÜBER BUDGET**' if r.get('budget_ueberschritten') else ''}, Werkzeug {r.get('werkzeug') or '–'}, Laden {r.get('lade_s', 0)} s" + (f", Prüfung: {r['entwurfspruefung']}" if r.get("entwurfspruefung") else ""))
     last = results[-1]
     extra = [f"Produktstand `{last.get('commit', '?')}`, Modell `{last.get('modell_sha256', '?')}`, Profil `{last.get('profil', '?')}`, Modus `{last.get('modus', '?')}`"]
     if last.get("quellen"):
