@@ -44,3 +44,24 @@ def test_a_long_recording_joins_the_utterances_and_their_texts_in_order(tmp_path
     assert out["files"] == 2 and ref["long-00.wav"] == "satz 0 satz 1 satz 2" and ref["long-01.wav"] == "satz 3 satz 4 satz 5"
     rate, x = A.read_wav(tmp_path / "l" / "long-00.wav")
     assert rate == 16000 and len(x) > 3 * 16000
+
+
+def test_a_long_recording_is_cut_at_pauses_into_pieces_below_the_limit_and_short_ones_stay_whole(tmp_path):
+    """Messung 16.12.2026: lange Aufnahmen verlieren Sätze (31,7 % Wortfehler gegen 9,8 % bei Einzelsätzen); sie werden an Pausen geschnitten."""
+    from vyvy_core import audio_split as S
+
+    rate = 16000
+    speech = lambda n, f: [0.3 * math.sin(2 * math.pi * f * i / rate) for i in range(n)]  # noqa: E731
+    pause = [0.0] * (rate // 2)
+    long = []
+    for k in range(10):  # ten 8 s stretches of speech with a half second pause: 85 s
+        long += speech(8 * rate, 200 + 20 * k) + pause
+    cuts = S.pause_cuts(long, rate, 25.0)
+    assert len(cuts) >= 3 and cuts[0][0] == 0 and cuts[-1][1] == len(long) and all((b - a) <= 25.0 * rate + 1 for a, b in cuts)
+    assert all(a == b0 for (_, b0), (a, _) in zip(cuts, cuts[1:]))
+    assert all(long[b] == 0.0 for _, b in cuts[:-1])  # every cut lies inside a pause
+    assert S.pause_cuts(speech(20 * rate, 300), rate, 25.0) == [(0, 20 * rate)]
+    assert len(S.pause_cuts(speech(80 * rate, 300), rate, 25.0)) >= 3  # no pause at all: cut at the limit
+    A.write_wav(tmp_path / "long.wav", rate, long)
+    pieces = S.split_wav((tmp_path / "long.wav").read_bytes())
+    assert len(pieces) == len(cuts) and all(p[:4] == b"RIFF" for p in pieces)

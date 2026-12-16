@@ -18,6 +18,7 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import audio_split
 from .audio_guard import cut_repetition_loop, check_wav, sounds_like_something
 from .inputs import detect
 
@@ -108,16 +109,22 @@ def transcribe(wav: bytes, *, whisper_cli: str, model: str, language: str = "de"
     ok, why = sounds_like_something(wav, v)
     if not v.ok or not ok:
         return AudioResult(False, reason=(v.reason if not v.ok else why))
+    texts, looped_any = [], False
+    pieces = audio_split.split_wav(wav)  # a long recording goes in piece by piece, cut at pauses (measured: one long input loses sentences)
     with tempfile.TemporaryDirectory(prefix="vyvy-asr-") as d:
-        f = Path(d) / "in.wav"
-        f.write_bytes(wav)
-        try:
-            p = run_isolated([whisper_cli, "-m", model, "-f", str(f), "-l", language, "-nt", "-t", "4"], limits, d)
-        except subprocess.TimeoutExpired:
-            return AudioResult(False, reason="Spracherkennung nach Zeitüberschreitung abgebrochen")
-        except FileNotFoundError:
-            return AudioResult(False, reason="Spracherkenner nicht installiert")
-    if p.returncode != 0:
-        return AudioResult(False, reason=f"Spracherkennung fehlgeschlagen (Code {p.returncode})")
-    text, looped = cut_repetition_loop(p.stdout.decode("utf-8", "replace").strip())
-    return AudioResult(True, text=text, steps=["whisper isolated"] + (["Wiederholungsschleife der Spracherkennung abgeschnitten: der Text kann unvollständig sein"] if looped else []))
+        for k, piece in enumerate(pieces):
+            f = Path(d) / f"in{k}.wav"
+            f.write_bytes(piece)
+            try:
+                p = run_isolated([whisper_cli, "-m", model, "-f", str(f), "-l", language, "-nt", "-t", "4"], limits, d)
+            except subprocess.TimeoutExpired:
+                return AudioResult(False, reason="Spracherkennung nach Zeitüberschreitung abgebrochen")
+            except FileNotFoundError:
+                return AudioResult(False, reason="Spracherkenner nicht installiert")
+            if p.returncode != 0:
+                return AudioResult(False, reason=f"Spracherkennung fehlgeschlagen (Code {p.returncode})")
+            t, looped = cut_repetition_loop(p.stdout.decode("utf-8", "replace").strip())
+            texts.append(t)
+            looped_any = looped_any or looped
+    text, looped = " ".join(x for x in texts if x), looped_any
+    return AudioResult(True, text=text, steps=["whisper isolated" + (f", {len(pieces)} Abschnitte" if len(pieces) > 1 else "")] + (["Wiederholungsschleife der Spracherkennung abgeschnitten: der Text kann unvollständig sein"] if looped else []))
