@@ -110,7 +110,7 @@ class Lab:
         self.gedaechtnis = Gedaechtnis(os.environ.get("VYVY_LAB_GEDAECHTNIS", ":memory:"))  # the personal lab keeps it in a file (survives a restart); tests use memory
         self.lernen = False  # the person's consent: without it nothing is stored or learned
         self.kern_nativ = False  # the general core asks the model for its own function calls instead of the JSON step (measured against each other)
-        self.zentral = False  # the general core handles every request first (qualification run); default: the established path first, the core behind it
+        self.zentral = True  # the personal lab: the general core answers first (conversation, tools when needed); the product path is a tool of it. The self-test and the suite set it explicitly
         self.web_search = False  # the person's switch for the public web search (default off); enforced in the core, not by the model
         self.experimental = True  # the experimental abilities beyond A11 (draft, calculation, general answer, journey) are on in the personal lab and off in the measurements of the original twelve tasks
         self.fixed_chats = chats or ({"A": LlamaServer(url, timeout=600), "B": LlamaServer(url, timeout=600), **({"C": LlamaServer(official_url, timeout=600)} if official_url else {})} if url else {})
@@ -149,7 +149,8 @@ class Lab:
 
     def new_session(self) -> str:
         """A new conversation: its own assistant state (the engine's follow-up memory) and its own plain conversations for modes B and C. Kept in memory only, until the person deletes it."""
-        sid = f"g{len(self.sessions) + 1}-{int(time.time()) % 100000}"
+        self._sid_n = getattr(self, "_sid_n", 0) + 1  # never reused, also after a conversation was deleted
+        sid = f"g{self._sid_n}-{int(time.time()) % 100000}"
         chat = self.fixed_chats.get("A") or LlamaServer(f"http://127.0.0.1:{self.backend.port}", timeout=600)
         self.sessions[sid] = {"title": "Neues Gespräch", "assistant": Assistant(chat, self.data, Policy({k: set(v) for k, v in GRANTS.items()}, self.data.owner_of), Ledger(), today=lambda: self.today),
                               "logs": {"B": [], "C": []}, "messages": []}
@@ -296,7 +297,7 @@ class Lab:
             if mode == "A":
                 if self.backend is not None and chat is not None:
                     self.assistant.chat = self.assistant.route_chat = chat
-                z = self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None, True, self.kern_nativ, self.cancelled) if (self.zentral and self.experimental and memory_cmd is None and not system_only) else None
+                z = self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None, True, self.kern_nativ, self.cancelled, self.sessions[self.current].setdefault("verlauf", [])) if (self.zentral and self.experimental and memory_cmd is None and not system_only) else None
                 if z is not None and z.status == "answered":
                     a, tool_z = z, "kern"
                 else:
@@ -306,7 +307,7 @@ class Lab:
                 missing, kern_tried = self._unconnected(tool), bool(tool_z)
                 if self.experimental and (missing or self.assistant.kern_allowed(a)) and not self.assistant.guard_declined(a):  # the general solver tries what the established path cannot, never after a guard's decline
                     self.assistant.history = self.assistant.history[:-1] if missing else self.assistant.history
-                    k = self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None, False, self.kern_nativ, self.cancelled)
+                    k = self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None, False, self.kern_nativ, self.cancelled, self.sessions[self.current].setdefault("verlauf", []))
                     kern_tried = True
                     if k is not None and (k.status == "answered" or a.status == "abstained"):  # a checked answer; or, instead of a standard "no data", what was found and why not more (a refusal of an action keeps its status)
                         a, missing, tool = k, "", "kern"
@@ -314,6 +315,7 @@ class Lab:
                 if missing:  # a read tool on a source that is not connected: say so, never "no appointments" (that would claim a calendar that does not exist)
                     self.assistant.history = self.assistant.history[:-1]  # the engine's answer is not what the person sees: it must not become the "last answer" of a follow-up or of "Woher hast du die Info?"
                     text, status = f"{missing} ist in dieser Testumgebung nicht verbunden, deshalb kann ich dazu nichts sagen. (Synthetische Demodaten lassen sich in den Einstellungen einschalten; sie sind nicht Ihre.)", "abstained"
+                self.sessions[self.current].setdefault("verlauf", []).extend([{"role": "user", "content": question}, {"role": "assistant", "content": text[:800]}])  # the conversation the general core sees next time
                 tel = a.telemetry or {}
                 ttft = tel.get("time_to_first_token_s") or tel.get("ttft_s")
                 extra = {"werkzeug": tool, "quellen": a.sources[:6], "nachweis": {k: a.trace[k] for k in ("semantic_check", "authorization", "scope_decline", "scope_note", "path") if k in a.trace},
@@ -518,7 +520,7 @@ def selftest(lab: Lab, out: Path, audio_dir: str = "") -> dict:
     import lab_checks as K
 
     rep: dict = {"meta": lab.meta, "files": [], "answers": [], "natuerlich": [], "persoenlich": []}
-    lab.experimental = False  # the self-test measures the product (the original twelve tasks stay comparable): the experimental abilities are off
+    lab.experimental, lab.zentral = False, False  # the self-test measures the product (the original twelve tasks stay comparable): the experimental abilities are off
     today = lab.today.strftime("%d.%m.%Y")
     for c in PERSONAL_CHECKS:  # personal mode first: no data source connected, the four questions of the owner's first trial
         spec = {**c, "fakten": [f.replace("{heute}", today) for f in c.get("fakten", [])]}
@@ -660,7 +662,9 @@ def main(argv: list[str] | None = None) -> int:
                 print("Vorladen fehlgeschlagen:", type(e).__name__, str(e)[:300], flush=True)
 
         threading.Thread(target=preload, daemon=True).start()
-        cloud_lab_ui.launch(lab, a.port)
+        import lab_web
+
+        lab_web.launch(lab, a.port)  # the personal assistant at /, the Gradio diagnosis at /diagnose
         return 0
     pids = a.server_pid
     lab = Lab(a.url, a.official_url, meta=json.loads(a.meta), whisper_cli=a.whisper_cli, whisper_model=a.whisper_model, server_pid=lambda: pids)

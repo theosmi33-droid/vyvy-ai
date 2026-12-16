@@ -88,6 +88,7 @@ def registry(unterlagen: bool, web: bool = False, daten: bool = False) -> list[W
 class Lauf:  # one run: the request, what may support the answer, the results and the limits
     anfrage: str
     heute: str
+    kontext: str = ""  # the earlier turns of the conversation (the person's words and the answers): a follow-up uses their figures
     daten: str = ""  # alles, was die Antwort belegen darf: Anfrage, Ergebnisse, Rechnungen
     rechnungen: dict = field(default_factory=dict)
     protokoll: list = field(default_factory=list)
@@ -95,7 +96,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     funde: list = field(default_factory=list)  # what the tools really returned (shown when no checked answer results)
 
     def __post_init__(self) -> None:
-        self.daten = self.daten or self.anfrage
+        self.daten = self.daten or (self.kontext + "\n" + self.anfrage).strip()
     web: int = 0
     last_call: str = ""
     web_erlaubt: bool = False
@@ -366,11 +367,20 @@ def schema(werkzeuge: list[Werkzeug], nur_antwort: bool = False) -> dict:
 
 
 def prompt(werkzeuge: list[Werkzeug], heute: str, web: bool = False) -> str:
-    return ("Du bist der Problemlöser eines deutschen Büroassistenten und löst die Aufgabe der Person. Heute ist " + heute + ". Einfache Fragen und Texte beantwortest du sofort: aktion antwort, text = die fertige Antwort. "
-            "Brauchst du Daten oder eine Rechnung, rufst du ein Werkzeug auf (aktion = Name, args = Argumente in der Reihenfolge); voneinander unabhängige weitere Aufrufe trägst du in weitere ein. Danach folgt die Antwort. Bei der Antwort sagt art, woher sie stammt: wissen (dein Allgemeinwissen, nichts Aktuelles, nichts Persönliches), daten (aus Werkzeugergebnissen), rechnung (Ergebnis einer Rechnung). "
-            "Werkzeuge:\n" + "\n".join(f"- {w.name}({', '.join(w.args)}): {w.was}" for w in werkzeuge) + "\n" + (LUECKEN if web else "Die Websuche ist ausgeschaltet: Du hast keinen Zugriff auf das Internet. Braucht die Aufgabe aktuelle Daten oder Orte aus dem Netz, sage in der Antwort, dass die Websuche eingeschaltet werden muss.") +
-            "\nBeispiele: prozent(aufschlag, 980, 19, brutto); rechne(kosten, 776.7*2*0.30); zeit(22.12.2026 10:00, -520). Erst die Werkzeuge, dann die Antwort mit {Name} für jedes Rechenergebnis.\nDu führst nichts aus: kein Senden, Buchen, Zahlen, Eintragen. Wo das verlangt wird, schreibst du den fertigen Entwurf. Rechne nie im Kopf, nutze rechne. Zahlen, Daten und Namen der Antwort kommen nur aus der Anfrage, den Ergebnissen oder der Rechnung; "
-            "was fehlt (Betrag, Name, Datum), steht als [Feld] in eckigen Klammern. Fehlt eine Angabe für die Aufgabe (z. B. Startort), frage in der Antwort genau danach. Deutsch, direkt, ohne Einleitung. Anrede wie verlangt, ohne Angabe Sie, nie mischen.")
+    try:
+        d = dt.date.fromisoformat(heute)
+        tag = f"{T.WEEKDAYS[d.weekday()]}, {d.strftime('%d.%m.%Y')}"
+    except ValueError:
+        tag = heute
+    return ("Du bist Vyvy, ein persönlicher Assistent. Antworte auf Deutsch, natürlich und auf den Punkt: kurze Frage, kurze Antwort; großer Auftrag, vollständiges Ergebnis. "
+            "Keine Einleitung, keine Wiederholung der Frage, keine Floskeln, keine Schlusszusammenfassung, keine Aufzählung, wo ein Satz reicht, keine Technik, nach der niemand gefragt hat. "
+            "Das Gespräch zählt: Folgefragen und Korrekturen beziehen sich auf das Bisherige; passe ein Ergebnis an, statt neu zu beginnen. Heute ist " + tag + ".\n"
+            "Werkzeuge nur, wenn nötig (Rechnung, Daten, Aktuelles):\n" + "\n".join(f"- {w.name}({', '.join(w.args)}): {w.was}" for w in werkzeuge) + "\n"
+            + (LUECKEN if web else "Die Websuche ist aus: für aktuelle Angaben aus dem Netz sage kurz, dass sie eingeschaltet werden muss.") +
+            "\nRechne nie im Kopf: prozent(aufschlag, 980, 19, brutto), rechne(kosten, 776.7*2*0.30), zeit(22.12.2026 10:00, -520); Ergebnisse in der Antwort als {Name}. "
+            "Du führst nichts aus (kein Senden, Buchen, Zahlen, Eintragen); schreibe stattdessen den fertigen Entwurf. Fehlt eine Angabe, setze [Feld]; frage nur nach, wenn ohne sie keine sinnvolle Antwort möglich ist. "
+            "Anrede wie verlangt, sonst Sie, nie gemischt.\n"
+            "Form: aktion antwort mit text und art (wissen = dein Allgemeinwissen, daten = aus Werkzeugen, rechnung = gerechnet); oder aktion = Werkzeugname mit args, unabhängige weitere Aufrufe in weitere.")
 
 
 def erinnerungstext(e: dict | None) -> str:
@@ -393,12 +403,13 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     if art == "wissen" and lauf.funde:
         art = "daten"  # a run that used tools: every figure must stand in a result
     if art == "wissen":
+        frage = (lauf.kontext + "\n" + lauf.anfrage).strip()
         if AKTUELL_PERSOENLICH.search(lauf.anfrage) and not re.search(r"(?i)wei(?:ß|ss)\s+(?:ich\s+)?(?:es\s+)?nicht|kann\s+(?:ich\s+)?(?:das\s+)?nicht|keine\s+(?:quelle|daten|angaben|informationen)|nicht\s+(?:bekannt|verbunden|abrufbar)", text):
             probleme.append("Aktuelle oder persönliche Angaben brauchen ein Werkzeug oder eine Quelle; ohne Quelle sage, dass du es nicht weißt")
-        elif T.numbers_in_text(lauf.anfrage) and (T.arith_intent(lauf.anfrage) or T._ARITH_WORDS.search(lauf.anfrage) or any(x >= 10 for x in T.numbers_in_text(text) - T.numbers_in_text(lauf.anfrage))):
+        elif T.arith_intent(lauf.anfrage) or (T.numbers_in_text(lauf.anfrage) and T._ARITH_WORDS.search(lauf.anfrage)) or (T.numbers_in_text(frage) and any(x >= 10 for x in T.numbers_in_text(text) - T.numbers_in_text(frage))):  # the CURRENT request asks to calculate; figures of earlier turns do not make every later question a calculation
             probleme.append("Das ist eine Rechnung mit Zahlen der Anfrage: nutze prozent oder rechne, nicht dein Wissen")
     else:
-        v = V.unsupported(text, lauf.anfrage + "\n" + lauf.daten)
+        v = V.unsupported(text, lauf.kontext + "\n" + lauf.anfrage + "\n" + lauf.daten)
         if not v["ok"]:
             probleme.append("Angaben ohne Quelle: " + ", ".join(v["numbers"] + v["dates"]))
     if (r := T.register_violation(text, lauf.anfrage)):
@@ -439,15 +450,17 @@ def _plan(raw: str, lauf: Lauf) -> tuple[str, list[str], list[tuple[str, list[st
     return str(plan["aktion"]), [str(x) for x in (plan.get("args") or [])], weitere, art if art in ("wissen", "daten", "rechnung") else "daten", str(plan.get("text") or "")
 
 
-def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool = False, erinnerung: dict | None = None, daten=None, nativ: bool = False, frist: float | None = None, abbruch=None) -> dict:
+def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool = False, erinnerung: dict | None = None, daten=None, nativ: bool = False, frist: float | None = None, abbruch=None, verlauf: list | None = None) -> dict:
     """The loop, adaptive: a simple question is answered in the first call (no tool, no planning); a question that needs data or a calculation uses tools, several independent calls in one step; only a failed check
     leads to a correction. `chat(messages, schema, max_tokens, timeout=..., tools=...)` returns the model's step as JSON text (with `nativ` the router turns the model's own function call into that JSON).
     The time limit `frist` is enforced inside every model and network call; `abbruch` (an Event) ends the run at the next call. Returns text, status (answered | partial), protokoll, schritte, probleme, weg, zeiten."""
     ws = registry(unterlagen is not None, web, daten is not None)
-    lauf = Lauf(anfrage=anfrage, heute=heute, daten=anfrage, web_erlaubt=web)
+    verlauf = [m for m in (verlauf or []) if m.get("role") in ("user", "assistant") and m.get("content")][-8:]
+    kontext = "\n".join(str(m["content"])[:800] for m in verlauf)
+    lauf = Lauf(anfrage=anfrage, heute=heute, kontext=kontext, web_erlaubt=web)
     t0, limit = time.monotonic(), float(frist or MAX_SECONDS)
     lauf.rest = lambda: limit - (time.monotonic() - t0)
-    msgs = [{"role": "system", "content": prompt(ws, heute, web) + erinnerungstext(erinnerung)}, {"role": "user", "content": anfrage}]
+    msgs = [{"role": "system", "content": prompt(ws, heute, web) + erinnerungstext(erinnerung)}, *[{"role": m["role"], "content": str(m["content"])[:800]} for m in verlauf], {"role": "user", "content": anfrage}]
     weg: list[str] = []
     korrekturen, probleme, wiederholt, fehlschlaege, schritte = 0, [], 0, 0, 0
     z = lauf.zeiten
@@ -484,7 +497,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
             z["pruefung_s"] += time.monotonic() - t1
             if not probleme:
                 gekennzeichnet = art == "wissen" and not lauf.funde and re.search(r"\d", text)
-                return ergebnis(text + ("\n\n(Allgemeinwissen des Sprachmodells, nicht aus Quellen belegt.)" if gekennzeichnet else ""), "answered", art)
+                return ergebnis(text + ("\n\n_Allgemeinwissen, ohne Quellenprüfung._" if gekennzeichnet else ""), "answered", art)
             if korrekturen >= 2:
                 if all(p.startswith("Anrede") for p in probleme):  # only the form of address is off: shown with a remark, a usable text beats none
                     return ergebnis(text, "answered", art)

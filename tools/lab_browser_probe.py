@@ -70,7 +70,7 @@ def drive(url: str, out: Path, files_dir: Path | None = None, professional: bool
             fs = sorted(str(f) for f in files_dir.iterdir())
             page.get_by_role("button", name="Einstellungen").first.click()
             time.sleep(0.8)
-            page.get_by_label("Demodaten", exact=False).check()
+            page.get_by_role("checkbox", name="Demodaten").first.check()
             time.sleep(1.5)
             for q, names in [("Wie hoch ist die Summe der Preise in den Angeboten?", ["angebote.xlsx"]), ("Wie hoch ist die Monatsmiete im Mietvertrag?", ["vertrag.pdf"]), ("Und die Kaution?", []),
                              ("Wie hoch ist der Bruttobetrag der Rechnung RE-2026-4711?", ["rechnung.png"]), ("Wie lang ist die Lieferfrist im gescannten Brief?", ["scan.pdf"])]:

@@ -81,7 +81,7 @@ def test_the_registry_loads_only_descriptions_and_the_gaps_are_named_to_the_mode
     ws = K.registry(False, True)
     assert {"ort", "umkreis", "fahrstrecke", "wikipedia", "wikipedia_artikel", "nachrichten", "duckduckgo", "wetter", "wissenschaft", "seite"} <= {w.name for w in ws} and "unterlagen" in {w.name for w in K.registry(True)}
     p = K.prompt(ws, HEUTE, True)
-    assert "Keine freie Quelle" in p and "Websuche ist ausgeschaltet" in K.prompt(K.registry(False), HEUTE) and "Rechne nie im Kopf" in p and "kein Senden, Buchen, Zahlen" in p
+    assert "Keine freie Quelle" in p and "Websuche ist aus" in K.prompt(K.registry(False), HEUTE) and "Rechne nie im Kopf" in p and "kein Senden, Buchen, Zahlen" in p and "Mittwoch, 16.12.2026" in p
     assert K.schema(ws)["properties"]["aktion"]["enum"][0] == "antwort"
 
 
@@ -352,7 +352,7 @@ def test_the_same_call_in_one_run_is_answered_from_the_cache_and_costs_no_networ
 
 def test_general_knowledge_is_labelled_and_not_held_against_the_request_but_current_personal_and_calculated_statements_need_a_source():
     r = K.loese(skript({"aktion": "antwort", "art": "wissen", "text": "Die Zugspitze ist 2962 Meter hoch."}), "Wie hoch ist die Zugspitze?", HEUTE)
-    assert r["status"] == "answered" and "2962" in r["text"] and "Allgemeinwissen des Sprachmodells" in r["text"] and r["schritte"] == 1 and r["art"] == "wissen"
+    assert r["status"] == "answered" and "2962" in r["text"] and "Allgemeinwissen, ohne Quellenprüfung" in r["text"] and r["schritte"] == 1 and r["art"] == "wissen"
     r = K.loese(skript({"aktion": "antwort", "art": "wissen", "text": "Das Wetter ist mild."}, {"aktion": "antwort", "art": "wissen", "text": "Das weiß ich nicht."}), "Wie ist das Wetter heute?", HEUTE)
     assert r["status"] == "answered" and r["text"] == "Das weiß ich nicht."  # the first statement was refused, the honest one passes
     r = K.loese(skript(*[{"aktion": "antwort", "art": "wissen", "text": "Es kostet 1.470 Euro."}] * 3), "Ein Angebot kostet 980 Euro netto, was kostet es brutto?", HEUTE)
@@ -473,3 +473,63 @@ def test_a_granted_read_is_no_guard_decline_but_a_refused_one_is():
     assert not Assistant.guard_declined(Answer("answered", "x", trace={"authorization": "Lesen im eigenen Kalender erlaubt"}))
     assert Assistant.guard_declined(Answer("refused", "Das darf ich nicht ausführen", trace={"authorization": "nicht berechtigt"}))
     assert Assistant.guard_declined(Answer("refused", "x", trace={"authorization": "data of another person: refused", "scope_decline": "other_person"}))
+
+
+def test_the_core_sees_the_conversation_and_a_follow_up_may_calculate_with_the_figures_of_an_earlier_turn():
+    """Persönlicher Assistent statt Frage-Antwort-Maschine: „Und mit 19 Prozent?“ bezieht sich auf den Preis der vorigen Nachricht."""
+    seen = []
+
+    def chat(msgs, schema, max_tokens, timeout=None, tools=None):
+        seen.append([dict(m) for m in msgs])
+        if len(seen) == 1:
+            return json.dumps({"aktion": "prozent", "args": ["aufschlag", "980", "19", "brutto"], "weitere": [], "art": "rechnung", "text": ""})
+        return json.dumps({"aktion": "antwort", "args": [], "weitere": [], "art": "rechnung", "text": "Brutto sind es {brutto}."})
+
+    verlauf = [{"role": "user", "content": "Ein Gerät kostet 980 Euro netto."}, {"role": "assistant", "content": "Verstanden."}]
+    r = K.loese(chat, "Und mit 19 Prozent Mehrwertsteuer?", HEUTE, verlauf=verlauf)
+    assert r["status"] == "answered" and "1.166,20" in r["text"], r
+    assert [m["role"] for m in seen[0]] == ["system", "user", "assistant", "user"] and seen[0][1]["content"] == "Ein Gerät kostet 980 Euro netto."
+
+
+def test_figures_of_earlier_turns_do_not_turn_a_later_knowledge_question_into_a_calculation():
+    """Befund der visuellen Abnahme 16.12.2026: nach einer Tabelle mit Preisen wurde „Erkläre mir kurz, was Skonto ist.“ als Rechnung abgelehnt."""
+    verlauf = [{"role": "user", "content": "Stelle drei Angebote netto als Tabelle gegenüber."}, {"role": "assistant", "content": "| Angebot | Preis netto |\n|---|---|\n| A | 1.200 € |\n| B | 980 € |"}]
+    r = K.loese(skript({"aktion": "antwort", "art": "wissen", "text": "Skonto ist ein Preisnachlass bei schneller Zahlung."}), "Erkläre mir kurz, was Skonto ist.", HEUTE, verlauf=verlauf)
+    assert r["status"] == "answered", r
+    r = K.loese(skript(*[{"aktion": "antwort", "art": "wissen", "text": "Brutto sind es 1.190 Euro."}] * 3), "Und brutto bei 19 Prozent?", HEUTE, verlauf=verlauf)
+    assert r["status"] == "partial"  # a follow-up that does calculate still needs the tool
+
+
+def test_the_web_page_serves_the_assistant_and_its_small_interface_works_end_to_end():
+    pytest.importorskip("fastapi")
+    pytest.importorskip("httpx")
+    import cloud_lab as L
+    import lab_web
+    from fastapi.testclient import TestClient
+    from vyvy_core.llm import Scripted
+    from vyvy_core.router import ROUTE_FIELDS, ROUTE_SCHEMA
+
+    def chat(msgs, schema=None, **k):
+        if schema is ROUTE_SCHEMA:
+            return json.dumps({x: None for x in ROUTE_FIELDS} | {"tool": "none"})
+        return json.dumps({"aktion": "antwort", "args": [], "weitere": [], "art": "wissen", "text": "Skonto ist ein Preisnachlass."}) if schema and "aktion" in str(schema) else "x"
+
+    lab = L.Lab("http://x", "http://x", meta={"profil": "TEST"}, chats={"A": Scripted(chat)})
+    c = TestClient(lab_web.create_app(lab))
+    assert "Vyvy AI" in c.get("/").text and c.get("/manifest.webmanifest").json()["display"] == "standalone"
+    st = c.get("/api/state").json()
+    sid = st["current"]
+    assert st["web"] is False and st["memory"] is False
+    assert c.post("/api/settings", json={"web": True}).json()["web"] is True and lab.web_search is True
+    assert c.post(f"/api/upload/{sid}", files={"file": ("notiz.txt", "Die Miete beträgt 900 Euro.".encode(), "text/plain")}).json()["status"] == "ok"
+    lines = [json.loads(x) for x in c.post(f"/api/chat/{sid}", json={"text": "Erkläre mir Skonto."}).text.splitlines()]
+    done = next(x for x in lines if x["type"] == "done")
+    assert "Preisnachlass" in done["message"]["content"] and lines[0]["user"]["attachments"][0]["name"] == "notiz.txt"
+    assert c.post("/api/feedback", json={"id": done["message"]["id"], "good": True}).json()["ok"] and lab.ratings[-1]["rating"] == "korrekt"
+    msgs = c.get(f"/api/sessions/{sid}").json()["messages"]
+    assert [m["role"] for m in msgs] == ["user", "assistant"] and lab.sessions[sid]["title"].startswith("Erkläre")
+    assert c.delete(f"/api/sessions/{sid}/messages/{msgs[0]['id']}").json()["ok"] and len(c.get(f"/api/sessions/{sid}").json()["messages"]) == 1
+    assert c.patch(f"/api/sessions/{sid}", json={"title": "Skonto"}).json()["sessions"][0]["title"] == "Skonto"
+    new = c.post("/api/sessions").json()["id"]
+    st = c.delete(f"/api/sessions/{new}").json()
+    assert new not in [s["id"] for s in st["sessions"]] and c.post(f"/api/chat/{sid}", json={"text": ""}).status_code == 400

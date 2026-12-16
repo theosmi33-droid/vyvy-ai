@@ -44,15 +44,18 @@ main.fillable, main.app {padding-left: 0 !important; padding-right: 0 !important
 #vy-head .vy-title, #vy-head .vy-title * {font-weight: 650; font-size: 18px; margin: 0; white-space: nowrap;}
 #vy-chip, #vy-chip * {color: var(--vy-muted); font-size: 13px; margin: 0; min-width: 0 !important; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 #vy-settings-btn {flex: 0 0 auto; min-width: 44px; max-width: 140px;}
-#vy-chat {height: calc(100dvh - 190px) !important; min-height: 320px; border: none !important;}
+#vy-chat {height: calc(100dvh - 215px) !important; min-height: 320px; border: none !important;}
 #vy-chat .message {font-size: 16px; line-height: 1.5;}
+#vy-tools {gap: 10px; align-items: center; margin-top: -4px; flex-wrap: nowrap !important;}
+#vy-tools > * {flex: 0 0 auto !important;}
+#vy-tools label span {font-size: 14px;}
 #vy-input {position: sticky; bottom: 0; z-index: 5; background: var(--body-background-fill); padding-bottom: calc(6px + env(safe-area-inset-bottom));}
 .vy-note {color: var(--vy-muted); font-size: 13px;}
 .warn {color: #b42318; font-weight: 600;}
 @media (max-width: 640px) {
   .gradio-container {padding: 0 6px env(safe-area-inset-bottom) 6px !important;}
   #vy-head > #vy-chip {display: none !important;}          /* the status is in the settings on a phone */
-  #vy-chat {height: calc(100dvh - 170px) !important;}
+  #vy-chat {height: calc(100dvh - 250px) !important;}
 }
 """
 EXAMPLES = ["Erkläre mir in zwei Sätzen, was Skonto ist.", "Ein Laptop kostet 849 Euro netto. Was kostet er brutto?", "Schreib eine kurze Terminbestätigung für Dienstag 10 Uhr.", "Welcher Wochentag ist der 24.12.2026?"]
@@ -274,8 +277,8 @@ def build_ui(lab: Lab):
 
     def chip():
         b = lab.backend
-        model = (b.klass.capitalize() if b is not None else "Entwicklung") + (" · geladen" if b is not None and b.active else "")
-        return f"{model} · Websuche {'an' if lab.web_search else 'aus'} · Lernen {'an' if lab.lernen else 'aus'}"
+        model = b.klass.capitalize() if b is not None else "Entwicklung"
+        return model + (" · Websuche an" if lab.web_search else "") + (" · Gedächtnis an" if lab.lernen else "")
 
     def on_example(ev: gr.SelectData):
         return {"text": ev.value["text"] if isinstance(ev.value, dict) else str(ev.value), "files": []}
@@ -291,46 +294,48 @@ def build_ui(lab: Lab):
         with gr.Sidebar(label="Einstellungen", open=False, position="left", width=340) as side:
             new = gr.Button("Neues Gespräch", variant="primary")
             sessions = gr.Dropdown(session_choices(), value=lab.current, label="Gespräche")
-            klass = gr.Dropdown(list(CLASSES), value=list(CLASSES)[0], label="Modell", interactive=lab.backend is not None)
-            mode = gr.Dropdown(list(MODES), value=list(MODES)[0], label="Antwortweg")
-            web_box = gr.Checkbox(label="Websuche erlauben (öffentliche Quellen)", value=lab.web_search)
-            learn_box = gr.Checkbox(label="Lernen und Gedächtnis erlauben (nur Bestätigtes, löschbar mit „Vergiss alles“)", value=lab.lernen)
+            learn_box = gr.Checkbox(label="Gedächtnis: merkt sich nur, was Sie bestätigen („Merke dir: …“, „Was weißt du über mich?“, „Vergiss alles“)", value=lab.lernen)
             demo_box = gr.Checkbox(label="Demodaten (synthetischer Kalender, Aufgaben, Mail)", value=lab.demo)
-            status = gr.Markdown(status_line(), elem_classes="vy-note")
-            with gr.Accordion("Messwerte", open=False):
-                tel = gr.Markdown(telemetry_markdown([]))
-            with gr.Accordion("Bewerten und Bericht", open=False):
-                which_n = gr.Number(value=0, label="Antwort Nr. (Vergleich: 0 Vyvy, 1 ohne Kern, 2 Rohmodell)", precision=0)
-                tags = gr.CheckboxGroup(TAGS, label="Kategorie")
-                expected = gr.Textbox(label="Erwartet (optional)")
-                note = gr.Textbox(label="Anmerkung (optional)")
-                rate_btn = gr.Button("Bewertung merken")
-                ok = gr.Checkbox(label="Ich habe die Texte gelesen und gebe den Bericht weiter")
-                report_btn = gr.Button("Bereinigten Bericht erstellen")
-                report_file = gr.File(label="Bericht")
-            with gr.Accordion("Modelle, Messreihe, Aktualisieren", open=False):
-                mstat = gr.Markdown("")
-                mcheck = gr.Button("Modelldateien und Archivzugriff prüfen")
-                which = gr.Radio(["edge", "professional"], value="edge", label="Klasse")
-                mrestore = gr.Button("Eingefrorene Datei aus dem privaten Archiv holen und prüfen")
-                mout = gr.Textbox(label="Ergebnis", lines=3)
-                sstart = gr.Button("Messreihe starten (dauert lange)")
-                sstate = gr.Button("Messreihe: Stand anzeigen")
-                sout = gr.Textbox(label="Messreihe", lines=8)
-                upd = gr.Button("Aktualisieren und neu starten (neuester Stand)")
-                uout = gr.Markdown("")
             with gr.Accordion("Löschen", open=False):
                 clear = gr.Button("Anhänge und Gespräche löschen")
                 wipe = gr.Button("Alles löschen (auch Bewertungen)", variant="stop")
+            with gr.Accordion("Diagnose (für Entwicklung)", open=False):
+                mode = gr.Dropdown(list(MODES), value=list(MODES)[0], label="Antwortweg (Vergleich mit dem Rohmodell)")
+                status = gr.Markdown(status_line(), elem_classes="vy-note")
+                with gr.Accordion("Messwerte", open=False):
+                    tel = gr.Markdown(telemetry_markdown([]))
+                with gr.Accordion("Bewerten und Bericht", open=False):
+                    which_n = gr.Number(value=0, label="Antwort Nr. (Vergleich: 0 Vyvy, 1 ohne Kern, 2 Rohmodell)", precision=0)
+                    tags = gr.CheckboxGroup(TAGS, label="Kategorie")
+                    expected = gr.Textbox(label="Erwartet (optional)")
+                    note = gr.Textbox(label="Anmerkung (optional)")
+                    rate_btn = gr.Button("Bewertung merken")
+                    ok = gr.Checkbox(label="Ich habe die Texte gelesen und gebe den Bericht weiter")
+                    report_btn = gr.Button("Bereinigten Bericht erstellen")
+                    report_file = gr.File(label="Bericht")
+                with gr.Accordion("Modelle, Messreihe, Aktualisieren", open=False):
+                    mstat = gr.Markdown("")
+                    mcheck = gr.Button("Modelldateien und Archivzugriff prüfen")
+                    which = gr.Radio(["edge", "professional"], value="edge", label="Klasse")
+                    mrestore = gr.Button("Eingefrorene Datei aus dem privaten Archiv holen und prüfen")
+                    mout = gr.Textbox(label="Ergebnis", lines=3)
+                    sstart = gr.Button("Messreihe starten (dauert lange)")
+                    sstate = gr.Button("Messreihe: Stand anzeigen")
+                    sout = gr.Textbox(label="Messreihe", lines=8)
+                    upd = gr.Button("Aktualisieren und neu starten (neuester Stand)")
+                    uout = gr.Markdown("")
             msg = gr.Markdown("", elem_classes="vy-note")
         with gr.Row(elem_id="vy-head", equal_height=True):
             gr.Markdown("Vyvy AI", elem_classes="vy-title", container=False)
             head_chip = gr.Markdown(chip(), elem_id="vy-chip", container=False)
             settings_btn = gr.Button("Einstellungen", elem_id="vy-settings-btn", size="sm", scale=0, min_width=0)
         chat = gr.Chatbot(type="messages", elem_id="vy-chat", show_copy_button=True, show_label=False, render_markdown=True, layout="bubble", feedback_options=("Like", "Dislike"),
-                          placeholder="**Wie kann ich helfen?**\n\nFragen, rechnen, schreiben, Dokumente auswerten. Anhänge und Sprache über das Feld unten. Experimentelle Testumgebung, nicht der Release-Umfang.",
+                          placeholder="**Wie kann ich helfen?**\n\nFragen, rechnen, schreiben, Dokumente auswerten.",
                           examples=[{"text": e} for e in EXAMPLES])
         box = gr.MultimodalTextbox(placeholder="Nachricht schreiben", file_count="multiple", sources=["upload", "microphone"], show_label=False, submit_btn=True, stop_btn=True, lines=1, max_lines=6, elem_id="vy-input")
+        with gr.Row(elem_id="vy-tools", equal_height=True):
+            web_box = gr.Checkbox(label="Websuche", value=lab.web_search, container=False, scale=0, min_width=110)
+            klass = gr.Dropdown(list(CLASSES), value=list(CLASSES)[0], show_label=False, container=False, interactive=lab.backend is not None, scale=0, min_width=220)
         send = box.submit(on_send, [box, klass, mode, chat], [box, chat, tel, status]).then(chip, None, head_chip)
         box.stop(on_stop, None, None, cancels=[send])
         chat.example_select(on_example, None, box)
