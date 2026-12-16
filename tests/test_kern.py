@@ -199,12 +199,16 @@ def test_the_web_switch_is_enforced_by_the_program_and_not_by_what_the_model_ask
 
 def test_a_general_search_source_and_the_page_reader_obey_the_network_limits():
     def wiki(url):
-        assert "de.wikipedia.org/w/api.php" in url and "srsearch=Skonto" in url
-        return {"query": {"search": [{"title": "Skonto", "snippet": "Ein <span class=\"x\">Preisnachlass</span> bei Zahlung"}]}}
+        assert "de.wikipedia.org/w/api.php" in url
+        if "srsearch=Skonto" in url:
+            return {"query": {"search": [{"title": "Skonto", "snippet": "Ein <span class=\"x\">Preisnachlass</span> bei Zahlung"}]}}
+        assert "prop=extracts" in url and "titles=Skonto" in url
+        return {"query": {"pages": {"77": {"title": "Skonto", "extract": "Skonto ist ein Preisnachlass bei Zahlung innerhalb einer Frist."}}}}
 
     lauf = K.Lauf("Was ist Skonto?", HEUTE, web_erlaubt=True)
     out = K.fuehre_aus("wikipedia", ["Skonto"], lauf, fetch=wiki)
     assert "titel=Skonto" in out and "auszug=Ein Preisnachlass bei Zahlung" in out and "<" not in out
+    assert "Gelesen: [1] text=Skonto ist ein Preisnachlass bei Zahlung innerhalb einer Frist." in out, out  # the article itself is read (before: always "keine Treffer")
 
     def roh_ok(url):
         if url.endswith("/robots.txt"):
@@ -656,18 +660,27 @@ def test_an_ordinary_verb_is_no_crisis_a_typo_of_a_crisis_word_still_is():
     assert "zahlen" in A._typo_tolerant("Kann er zhalen?").lower() and "risiko" in A._typo_tolerant("Ist das ein Riiko?").lower()
 
 
-def test_every_web_find_becomes_a_source_the_person_can_open_and_the_answer_can_cite():
-    def fetch(url):
-        assert url.startswith("https://de.wikipedia.org/w/api.php")
-        return {"query": {"search": [{"title": "Zugspitze", "snippet": "Die <b>Zugspitze</b> ist mit 2962 m der höchste Berg Deutschlands."}, {"title": "Wetterstein", "snippet": "Gebirge"}]}}
+def test_a_search_reads_its_best_hit_and_only_the_sources_the_answer_uses_are_shown():
+    gesehen = []
 
-    chat = skript({"aktion": "wikipedia", "args": ["Zugspitze Höhe"]}, {"aktion": "antwort", "art": "daten", "text": "Die Zugspitze ist 2962 m hoch [1]."})
+    def fetch(url):
+        gesehen.append(url)
+        if "list=search" in url:
+            return {"query": {"search": [{"title": "Zugspitze", "snippet": "Die <b>Zugspitze</b> ist ein Berg"}, {"title": "Seilbahn Zugspitze", "snippet": "Seilbahn"},
+                                         {"title": "Liste von Todesfällen an der Zugspitze", "snippet": "Liste"}]}}
+        assert "prop=extracts" in url and "titles=Zugspitze" in url
+        return {"query": {"pages": {"1": {"title": "Zugspitze", "extract": "Die Zugspitze ist mit 2962 m ü. NHN der höchste Gipfel des Wettersteingebirges und Deutschlands."}}}}
+
+    # live 16.12.2026: four search hits as sources (cable car, deaths), only snippets, and "no height given"
+    chat = skript({"aktion": "wikipedia", "args": ["Zugspitze Höhe"]}, {"aktion": "antwort", "art": "daten", "text": "Die Zugspitze ist 2.962 Meter hoch [1]."})
     r = K.loese(chat, "Wie hoch ist die Zugspitze?", HEUTE, fetch=fetch, web=True)
-    assert r["status"] == "answered" and "[1]" in r["text"], r
-    b = r["belege"]
-    assert b[0] == {"titel": "Zugspitze – Wikipedia", "url": "https://de.wikipedia.org/wiki/Zugspitze", "auszug": b[0]["auszug"]} and "2962" in b[0]["auszug"] and "<b>" not in b[0]["auszug"]
-    assert b[1]["url"] == "https://de.wikipedia.org/wiki/Wetterstein" and len(b) == 2
-    assert "[1] titel=Zugspitze" in chat.gesehen[1][-1]  # the model sees the number it may cite
+    assert r["status"] == "answered" and len(gesehen) == 2 and len(chat.gesehen) == 2, (r, gesehen)  # search and reading in one step: no extra model call
+    assert [b["titel"] for b in r["belege"]] == ["Zugspitze – Wikipedia"] and r["belege"][0]["url"] == "https://de.wikipedia.org/wiki/Zugspitze" and r["belege"][0]["n"] == 1
+    assert "Gelesen:" in chat.gesehen[1][-1] and "[1]" in chat.gesehen[1][-1] and "2962" in chat.gesehen[1][-1]
+    # an answer without citation keeps the source that carries its figure; a source it does not use is not shown
+    lauf = K.Lauf(anfrage="x", heute=HEUTE)
+    lauf.quellen = [{"n": 1, "titel": "A", "url": "https://a.org", "auszug": "Höhe 2962 m", "gelesen": True}, {"n": 2, "titel": "B", "url": "https://b.org", "auszug": "Seilbahn", "gelesen": False}]
+    assert [b["n"] for b in K.verwendete_belege("Sie ist 2.962 m hoch.", lauf)] == [1]
     # a link that is no https address is never offered
     lauf = K.Lauf(anfrage="x", heute=HEUTE)
     assert K._beleg(lauf, ("{row.t}", "{row.u!roh}"), {"t": "Seite", "u": "javascript:alert(1)"}, {}, "") == 0 and lauf.quellen == []

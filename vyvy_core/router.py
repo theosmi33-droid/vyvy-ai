@@ -991,9 +991,10 @@ class Assistant:
 
         r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten, nativ, abbruch=abbruch, verlauf=verlauf)
         self.kern_debug = {k: r.get(k) for k in ("schritte", "protokoll", "probleme", "weg", "art", "zeiten", "funde")}
-        quellen = list(dict.fromkeys(x for x in r["protokoll"] if re.fullmatch(r"[\w.-]+\.[a-z]{2,} \(\w+\)", x)))  # only the services really asked; tool errors are diagnosis, never text for the person (live 16.12.2026: "rechne: Fehler invalid syntax (<unknown> …" stood in the answer)
-        text = r["text"] + (("\n\nAbgefragt am " + dt.datetime.now().strftime("%d.%m.%Y %H:%M") + " Uhr: " + "; ".join(quellen) + ".") if quellen else "")
-        return Answer("answered" if r["status"] == "answered" else "partial", text, trace={"route": {"tool": "none"}, "tool": "kern", "kern": self.kern_debug, "belege": r.get("belege") or []}, completion_tokens=calls["tokens"])
+        text = r["text"]  # when and where it was asked stands with each source, not in the answer (tool errors stay diagnosis)
+        abgerufen = dt.datetime.now().strftime("%d.%m.%Y, %H:%M Uhr")
+        belege = [{**b, "abgerufen": abgerufen} for b in (r.get("belege") or [])]
+        return Answer("answered" if r["status"] == "answered" else "partial", text, trace={"route": {"tool": "none"}, "tool": "kern", "kern": self.kern_debug, "belege": belege}, completion_tokens=calls["tokens"])
 
     @staticmethod
     def guard_declined(ans: Answer) -> bool:
