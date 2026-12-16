@@ -166,13 +166,13 @@ def degrade(src: str, out: str, snr_db: float | None, concat: int) -> dict:
     return {"files": len(got), "snr_db": snr_db, "concat": concat}
 
 
-def run(cli: str, model: str, audio: str, out: str, threads: int) -> dict:
+def run(cli: str, model: str, audio: str, out: str, threads: int, flags: str = "") -> dict:
     d = Path(audio)
     ref = json.loads((d / "reference.json").read_text(encoding="utf-8"))
     files = sorted(d / n for n in ref)
     total_s = sum(seconds(f) for f in files)
     t0 = time.time()
-    proc = subprocess.run([cli, "-m", model, "-l", "de", "-t", str(threads), "-nt", "-otxt", *map(str, files)], capture_output=True, text=True, timeout=5400)
+    proc = subprocess.run([cli, "-m", model, "-l", "de", "-t", str(threads), "-nt", "-otxt", *flags.split(), *map(str, files)], capture_output=True, text=True, timeout=5400)
     wall = time.time() - t0
     peak_mb = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024  # Linux: KiB -> MiB (largest child so far)
     errs = words = 0
@@ -187,7 +187,7 @@ def run(cli: str, model: str, audio: str, out: str, threads: int) -> dict:
         worst.append((e / max(len(r), 1), f.name, " ".join(hyp)[:160], " ".join(r)[:160]))
     worst.sort(reverse=True)
     res = {"model": Path(model).name, "utterances": len(files), "audio_seconds": round(total_s, 1), "wall_s": round(wall, 1), "real_time_factor": round(wall / total_s, 3),
-           "word_error_rate": round(errs / words, 4) if words else None, "reference_words": words, "peak_rss_mib_children": round(peak_mb), "threads": threads,
+           "word_error_rate": round(errs / words, 4) if words else None, "reference_words": words, "peak_rss_mib_children": round(peak_mb), "threads": threads, "flags": flags,
            "returncode": proc.returncode, "worst": [{"wer": round(w[0], 2), "file": w[1], "hyp": w[2], "ref": w[3]} for w in worst[:5]]}
     Path(out).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     return res
@@ -207,6 +207,7 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--audio", required=True)
     b.add_argument("--out", required=True)
     b.add_argument("--threads", type=int, default=4)
+    b.add_argument("--flags", default="", help="extra whisper-cli flags for this measurement, e.g. \"-mc 0\"")
     c = sub.add_parser("degrade", help="the same utterances with babble noise at a signal-to-noise ratio and/or joined into long recordings")
     c.add_argument("--src", required=True)
     c.add_argument("--out", required=True)
@@ -216,7 +217,7 @@ def main(argv: list[str] | None = None) -> int:
     if ns.cmd == "degrade":
         res = degrade(ns.src, ns.out, ns.snr, ns.concat)
     else:
-        res = prepare(ns.tar, ns.tsv, ns.n, ns.out) if ns.cmd == "prepare" else run(ns.cli, ns.model, ns.audio, ns.out, ns.threads)
+        res = prepare(ns.tar, ns.tsv, ns.n, ns.out) if ns.cmd == "prepare" else run(ns.cli, ns.model, ns.audio, ns.out, ns.threads, ns.flags)
     print(json.dumps({k: v for k, v in res.items() if k != "worst"}, ensure_ascii=False))
     return 0
 
