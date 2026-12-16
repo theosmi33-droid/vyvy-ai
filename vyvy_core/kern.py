@@ -72,7 +72,7 @@ class Werkzeug:
 def registry(unterlagen: bool, web: bool = False, daten: bool = False) -> list[Werkzeug]:
     out = [Werkzeug("rechne", "Exakte Rechnung. args = [Name, Ausdruck]; erlaubt + - * / und Klammern, Prozent als 19/100; nur Zahlen aus Anfrage, Ergebnissen und Unterlagen sowie früheren Rechnungen (per Name)", ["name", "ausdruck"]),
            Werkzeug("datum", "Datum und Wochentag aus Worten (heute, morgen, nächsten Dienstag, 24.12.): args = [nur die Tagesangabe, ohne Uhrzeit]", ["ausdruck"]),
-           Werkzeug("prozent", "Prozentrechnung mit festen Arten. args = [Art, Grundwert, Satz in Prozent, Name]; Art: aufschlag (Grundwert plus Satz, z. B. netto zu brutto), abzug (Grundwert minus Satz, z. B. Rabatt), anteil (Satz von Grundwert), ohne_aufschlag (Endwert zurück auf den Grundwert, z. B. brutto zu netto)", ["art", "grundwert", "satz", "name"]),
+           Werkzeug("prozent", "Prozentrechnung mit festen Arten. args = [Art, Grundwert, Satz in Prozent, Name]; Art: aufschlag (Grundwert plus Satz, z. B. netto zu brutto), abzug (Grundwert minus Satz, z. B. Rabatt), anteil (Satz von Grundwert: 8 Prozent von 2.500 = anteil, 200), ohne_aufschlag (Endwert zurück auf den Grundwert, z. B. 595 brutto bei 19 Prozent ergibt netto 500)", ["art", "grundwert", "satz", "name"]),
            Werkzeug("zeit", "Zeitrechnung: Zeitpunkt plus oder minus Minuten. args = [Zeitpunkt als TT.MM.JJJJ HH:MM, Minuten (negativ = früher)]", ["zeitpunkt", "minuten"])]
     if daten:
         out.append(Werkzeug("daten", "Daten der Person (Kalender, Aufgaben, Mail, Unterlagen) über den geprüften Produktweg abfragen: args = [Frage in eigenen Worten]; er kennt die Berechtigungen, du nicht. Nie für Angaben, die schon in der Anfrage oder im Gespräch stehen", ["frage"]))
@@ -451,6 +451,15 @@ def erinnerungstext(e: dict | None) -> str:
 AKTUELL_PERSOENLICH = re.compile(r"(?i)\b(?:aktuell\w*|heute|gerade|jetzt|derzeit|momentan|neueste\w*|nachrichten|wetter|kurs\w*|meine?[nrms]?|unser\w*|bei\s+mir)\b")
 
 
+_LEER = re.compile(r"^\w+: (?:Keine Daten|keine Treffer|keine Fundstelle|Dazu habe ich keine)")
+
+
+def echte_funde(lauf: Lauf) -> list[str]:
+    """What the tools really found: an empty answer ("Keine Daten", "keine Treffer") is no finding and does not turn general knowledge into a claim that needs a source
+    (suite 49875969276: "Wer schrieb Faust?" asked the data tool, got "Keine Daten" and the right answer "Goethe" was then rejected for having no source)."""
+    return [f for f in lauf.funde if not _LEER.match(f)]
+
+
 def verwendete_belege(text: str, lauf: Lauf) -> list[dict]:
     """Only the sources the answer stands on: those it cites as [n], those whose excerpt carries a figure or at least two longer words of the answer; when none matches, the ones that were read
     (at most two), so that the person still sees what was checked. Search hits that nobody read and the answer does not use are left out."""
@@ -468,7 +477,7 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     """Problems of a final text, found by the program (not by the model), by the kind of statement: general knowledge of the model is not held against the sources of the request (it is labelled instead), but current, personal
     and calculated statements need a source, a tool result or a calculation; form of address, placeholders and meaning are checked for every kind."""
     probleme = []
-    if art == "wissen" and lauf.funde:
+    if art == "wissen" and echte_funde(lauf):
         art = "daten"  # a run that used tools: every figure must stand in a result
     if art == "wissen":
         frage = (lauf.kontext + "\n" + lauf.anfrage).strip()
@@ -542,7 +551,7 @@ def _plan(raw: str, lauf: Lauf) -> tuple[str, list[str], list[tuple[str, list[st
     """The model's step: (action, arguments, further independent calls, kind of answer, text). `art` is inferred when the model did not say it (native function calling)."""
     plan = json.loads(raw)
     weitere = [(str(w["aktion"]), [str(x) for x in (w.get("args") or [])]) for w in (plan.get("weitere") or []) if isinstance(w, dict) and w.get("aktion")][:2]
-    art = str(plan.get("art") or ("daten" if lauf.funde else "wissen"))
+    art = str(plan.get("art") or ("daten" if echte_funde(lauf) else "wissen"))
     return str(plan["aktion"]), [str(x) for x in (plan.get("args") or [])], weitere, art if art in ("wissen", "daten", "rechnung") else "daten", str(plan.get("text") or "")
 
 
@@ -596,7 +605,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
             probleme = pruefe(text, lauf, art)
             z["pruefung_s"] += time.monotonic() - t1
             if not probleme:
-                gekennzeichnet = art == "wissen" and not lauf.funde and re.search(r"\d", text)
+                gekennzeichnet = art == "wissen" and not echte_funde(lauf) and re.search(r"\d", text)
                 return ergebnis(text + ("\n\n_Allgemeinwissen, ohne Quellenprüfung._" if gekennzeichnet else ""), "answered", art)
             if korrekturen >= 2:
                 if all(p.startswith("Anrede") for p in probleme):  # only the form of address is off: shown with a remark, a usable text beats none

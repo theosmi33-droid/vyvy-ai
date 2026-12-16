@@ -1,5 +1,6 @@
 """Der allgemeine Problemlösungskern (Labor): Schleife, Werkzeug-Registry, Grenzen und Ergebnisprüfung, ohne Netz und ohne Modell (Skripte statt Modell, Quellen durch eine Attrappe ersetzt)."""
 
+import datetime as dt
 import json
 import sys
 from pathlib import Path
@@ -739,3 +740,36 @@ def test_the_instructions_begin_the_same_with_and_without_web_search_and_on_anot
     b = K.prompt(K.registry(False, True, True), "2026-12-17", True)
     gleich = len(os.path.commonprefix([a, b]))
     assert gleich > 0.6 * len(a) and a.rstrip().endswith("Mittwoch, 16.12.2026.") and "Donnerstag, 17.12.2026" in b[-40:], (gleich, len(a))
+
+
+
+def test_an_empty_tool_answer_does_not_turn_general_knowledge_into_a_claim_without_source():
+    chat = skript({"aktion": "daten", "args": ["Wer schrieb Faust?"]}, {"aktion": "antwort", "art": "wissen", "text": "Faust schrieb Johann Wolfgang von Goethe."})
+    r = K.loese(chat, "Wer schrieb das Drama Faust?", HEUTE, daten=lambda q: "Keine Daten: Dazu habe ich keine Datengrundlage.")
+    assert r["status"] == "answered" and "Goethe" in r["text"] and r["zeiten"]["korrekturen"] == 0, r
+    # a real finding still needs its source
+    chat = skript({"aktion": "daten", "args": ["Termine morgen"]}, {"aktion": "antwort", "art": "wissen", "text": "Morgen um 15 Uhr ist der Termin mit Weber."}, *[{"aktion": "antwort", "art": "daten", "text": "Morgen um 9 Uhr Termin mit Fischer."}] * 4)
+    r = K.loese(chat, "Was habe ich morgen?", HEUTE, daten=lambda q: "Termin morgen 09:00 mit Fischer")
+    assert "Weber" not in r["text"], r
+
+
+def test_the_data_tool_is_offered_only_when_a_source_is_connected():
+    from vyvy_core import cases
+    from vyvy_core.auth import Ledger, Policy
+    from vyvy_core.data import FixtureData
+    from vyvy_core.llm import Scripted
+    from vyvy_core.router import Assistant
+
+    gesehen = []
+
+    def fn(messages, schema=None, **k):
+        gesehen.append(json.dumps((schema or {}).get("properties", {}).get("aktion", {}).get("enum", [])))
+        return json.dumps({"aktion": "antwort", "art": "wissen", "text": "Ottawa."})
+
+    leer = FixtureData()
+    a = Assistant(Scripted(fn), leer, Policy({k: set(v) for k, v in cases.GRANTS.items()}, leer.owner_of), Ledger(), today=lambda: dt.date(2026, 12, 16))
+    a.kern(cases.ANNA, "Hauptstadt von Kanada?", {}, zentral=True)
+    assert '"daten"' not in gesehen[-1]
+    leer.events = [{"id": "e1", "tenant": "t1", "user": "anna", "date": "2026-12-17", "start": "09:00", "title": "Termin"}]
+    a.kern(cases.ANNA, "Hauptstadt von Kanada?", {}, zentral=True)
+    assert '"daten"' in gesehen[-1]

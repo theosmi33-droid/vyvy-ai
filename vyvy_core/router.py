@@ -982,7 +982,9 @@ class Assistant:
             return out.text
 
         daten = None
-        if zentral:  # the core as the central processor: data of the person only through the established, guarded path (a tool), and never for a request that the purpose guard declines
+        quelle = getattr(self.data, "_inner", self.data)  # the guarded layer wraps the real source
+        verbunden = type(quelle).__name__ != "FixtureData" or any(isinstance(getattr(quelle, x, None), (list, dict)) and getattr(quelle, x) for x in ("events", "task_rows", "times", "mails", "docs", "sheets", "projects")) or any(catalog.get(x) for x in ("mails", "docs", "sheets"))
+        if zentral and verbunden:  # the core as the central processor: data of the person only through the established, guarded path (a tool), and never for a request that the purpose guard declines; a tool is offered only when a source is connected (suite 49875969276: with nothing connected the model asked it for "Wer schrieb Faust?")
             if ai_act.classify_request(utterance, self.user_turns[-3:], self.country).blocked:
                 return None
 
