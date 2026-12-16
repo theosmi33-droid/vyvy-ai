@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        weg: [R, P, Z, N]
+        weg: [O, R, P, Z, N]  # O = official model without the core, R = frozen quantisation without the core, P/Z/N = product paths
     env:
       KEY: ${{ inputs.profile_key }}
       WEG: ${{ matrix.weg }}

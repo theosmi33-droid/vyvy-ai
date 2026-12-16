@@ -316,3 +316,15 @@ def test_every_failed_answer_gets_one_class_so_refusals_never_count_as_quality()
     assert K.fehlerklasse(know, "Die Hauptstadt ist Toronto.", "answered", ["keine Aussage aus der Gruppe ['Ottawa']"]) == "falscher_inhalt"
     z = K.klassen_zaehlen([{"klasse": "richtig"}, {"klasse": "halluzination"}, {"klasse": "unnoetige_ablehnung"}, {"klasse": "richtig"}])
     assert z["halluzinationsrate"] == 0.25 and z["erledigt_rate"] == 0.5 and z["n"] == 4
+
+
+
+def test_the_suite_compares_the_official_model_with_the_frozen_quantisation_and_the_product_paths():
+    import lab_suite as S
+
+    assert S.WEGE["O"][0] == "C" and S.WEGE["R"][0] == "B" and {"P", "Z", "N"} <= set(S.WEGE)
+    assert S.WEGE["O"][1] == S.WEGE["R"][1]  # the same conditions: no product core on both
+    from pathlib import Path
+
+    wf = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "lab-suite.yml").read_text(encoding="utf-8")
+    assert "weg: [O, R, P, Z, N]" in wf

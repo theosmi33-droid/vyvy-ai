@@ -610,11 +610,11 @@ def main(argv: list[str] | None = None) -> int:
     sv.add_argument("--port", type=int, default=7860)
     sv.add_argument("--browser-probe", type=Path, default=None, help="drive the real browser interface with a phone-sized browser and record what it shows (needs playwright); needs the real model")
     sv.add_argument("--out", type=Path, default=None, help="with --out: run the self test and end (probe); without: start the browser interface")
-    su = sub.add_parser("suite", help="the independent suite of 100+ unknown tasks along one way (R raw model, P product core, Z general core, N general core with native function calling); headless, resumable")
+    su = sub.add_parser("suite", help="the independent suite of 100+ unknown tasks along one way (O official model, R frozen raw model, P product core, Z general core, N general core with native function calling); headless, resumable")
     su.add_argument("--class", dest="klass", choices=("edge", "professional"), default="edge")
     su.add_argument("--server", required=True)
     su.add_argument("--models-dir", type=Path, default=Path.home() / "lab-models")
-    su.add_argument("--weg", choices=("R", "P", "Z", "N"), required=True)
+    su.add_argument("--weg", choices=("O", "R", "P", "Z", "N"), required=True)  # O: the official model file, loaded and checked against its pinned hash
     su.add_argument("--out", type=Path, required=True)
     su.add_argument("--ids", nargs="*", default=None)
     sub.choices["selftest"].add_argument("--out", type=Path, required=True)

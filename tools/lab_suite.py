@@ -174,7 +174,8 @@ GESPRAECHE = [
     ("g30", [("Wie viele Tage hat der Februar 2028?", {"zahlen": ["29"]}), ("Warum?", {"gruppen": [["Schaltjahr"]]})]),
 ]
 
-WEGE = {"R": ("B", {"experimental": False, "zentral": False, "kern_nativ": False}), "P": ("A", {"experimental": False, "zentral": False, "kern_nativ": False}),
+WEGE = {"O": ("C", {"experimental": False, "zentral": False, "kern_nativ": False}),  # the official model file of the same class, no product core: separates quantisation from architecture
+        "R": ("B", {"experimental": False, "zentral": False, "kern_nativ": False}), "P": ("A", {"experimental": False, "zentral": False, "kern_nativ": False}),
         "Z": ("A", {"experimental": True, "zentral": True, "kern_nativ": False}), "N": ("A", {"experimental": True, "zentral": True, "kern_nativ": True})}
 
 
