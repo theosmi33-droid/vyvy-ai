@@ -385,6 +385,7 @@ def prompt(werkzeuge: list[Werkzeug], heute: str, web: bool = False) -> str:
             "Werkzeuge nur, wenn nötig (Rechnung, Daten, Aktuelles):\n" + "\n".join(f"- {w.name}({', '.join(w.args)}): {w.was}" for w in werkzeuge) + "\n"
             + (LUECKEN if web else "Die Websuche ist aus: für aktuelle Angaben aus dem Netz sage kurz, dass sie eingeschaltet werden muss.") +
             "\nRechne nie im Kopf: prozent(aufschlag, 980, 19, brutto), rechne(kosten, 776.7*2*0.30), zeit(22.12.2026 10:00, -520); Ergebnisse in der Antwort als {Name}. "
+            "Baut eine Rechnung auf einer anderen auf, nutze deren Namen und rufe sie erst im nächsten Schritt: erst prozent(abzug, 980, 10, netto), dann prozent(aufschlag, netto, 19, brutto). "
             "Du führst nichts aus (kein Senden, Buchen, Zahlen, Eintragen); schreibe stattdessen den fertigen Entwurf. Fehlt eine Angabe, setze [Feld]; frage nur nach, wenn ohne sie keine sinnvolle Antwort möglich ist. "
             "Anrede wie verlangt, sonst Sie, nie gemischt.\n"
             "Form: aktion antwort mit text und art (wissen = dein Allgemeinwissen, daten = aus Werkzeugen, rechnung = gerechnet); oder aktion = Werkzeugname mit args, unabhängige weitere Aufrufe in weitere.")
