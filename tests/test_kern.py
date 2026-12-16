@@ -176,7 +176,7 @@ def test_the_last_steps_can_only_answer():
 
     def chat(msgs, schema_, max_tokens):
         seen.append(schema_["properties"]["aktion"]["enum"])
-        return json.dumps({"aktion": "datum", "args": [f"Tag {len(seen)}"], "text": ""})
+        return json.dumps({"aktion": "datum", "args": [["heute", "morgen", "übermorgen", "gestern", "nächsten Montag", "nächsten Dienstag", "nächsten Freitag", "nächsten Sonntag"][len(seen) % 8]], "text": ""})
 
     K.loese(chat, "Frage", HEUTE)
     assert seen[0][0] == "antwort" and len(seen[0]) > 1 and seen[-1] == ["antwort"] and seen[-2] == ["antwort"]
@@ -326,3 +326,11 @@ def test_the_series_runner_compares_four_ways_and_the_learning_against_the_contr
     assert set(rep["wege"]) == {"P", "F", "Z", "R"} and all(len(v) == len(M.AUFGABEN) for v in rep["wege"].values())
     assert len(rep["lernen"]["gelernt"]) == len(rep["lernen"]["kontrolle"]) == len(M.TEST) and (tmp_path / "r.json").is_file()
     assert "keine Freigabe" in rep["zusammenfassung"]["hinweis"]
+
+
+def test_a_stuck_loop_ends_early_and_a_failure_with_the_switch_off_says_how_to_go_on():
+    chat = skript(*[{"aktion": "rechne", "args": ["x", "123*456"]}] * 12)
+    r = K.loese(chat, "Wie weit ist es von Köln nach Frankfurt?", HEUTE)
+    assert r["status"] == "partial" and len(chat.gesehen) <= 5 and "Die Websuche ist ausgeschaltet" in r["text"], (len(chat.gesehen), r["text"])
+    chat = skript(*[{"aktion": "rechne", "args": ["x", "123*456"]}] * 12)
+    assert "Die Websuche ist ausgeschaltet" not in K.loese(chat, "Frage", HEUTE, web=True)["text"]

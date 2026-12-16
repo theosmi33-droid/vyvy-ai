@@ -307,7 +307,7 @@ class Lab:
                     self.assistant.history = self.assistant.history[:-1] if missing else self.assistant.history
                     k = self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None)
                     kern_tried = True
-                    if k is not None and (k.status == "answered" or "Das habe ich gefunden" in k.text):  # a checked answer, or at least what was really found instead of a standard refusal
+                    if k is not None and (k.status == "answered" or a.status == "abstained"):  # a checked answer; or, instead of a standard "no data", what was found and why not more (a refusal of an action keeps its status)
                         a, missing, tool = k, "", "kern"
                         text, status = a.text, a.status
                 if missing:  # a read tool on a source that is not connected: say so, never "no appointments" (that would claim a calendar that does not exist)
