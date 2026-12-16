@@ -43,15 +43,40 @@ def pause_cuts(samples: list[float], rate: int, max_seconds: float = 25.0, min_p
     return out
 
 
+def _read(wav: bytes) -> tuple[int, list[float]] | None:
+    """Rate and mono samples of a WAV file in PCM16 or IEEE float32 (the canonical form of the pipeline keeps the format of a clean input); None for anything else."""
+    if wav[:4] != b"RIFF" or wav[8:12] != b"WAVE":
+        return None
+    pos, tag, ch, rate, bits = 12, 0, 0, 0, 0
+    while pos + 8 <= len(wav):
+        cid, size = wav[pos:pos + 4], int.from_bytes(wav[pos + 4:pos + 8], "little")
+        body = pos + 8
+        if cid == b"fmt ":
+            tag, ch, rate, bits = (int.from_bytes(wav[body:body + 2], "little"), int.from_bytes(wav[body + 2:body + 4], "little"), int.from_bytes(wav[body + 4:body + 8], "little"), int.from_bytes(wav[body + 14:body + 16], "little"))
+        elif cid == b"data":
+            raw = wav[body:body + min(size, len(wav) - body)]
+            if ch != 1:
+                return None
+            if tag == 3 and bits == 32:
+                a = array.array("f")
+                a.frombytes(raw[: len(raw) // 4 * 4])
+                return rate, list(a)
+            if tag == 1 and bits == 16:
+                b = array.array("h")
+                b.frombytes(raw[: len(raw) // 2 * 2])
+                return rate, [x / 32768.0 for x in b]
+            return None
+        pos = body + size + (size & 1)
+    return None
+
+
 def split_wav(wav: bytes, max_seconds: float = 25.0) -> list[bytes]:
-    """The pieces of a canonical WAV (PCM16) as WAV files; a short recording comes back as it is."""
-    with wave.open(io.BytesIO(wav), "rb") as w:
-        rate, width, channels, frames = w.getframerate(), w.getsampwidth(), w.getnchannels(), w.readframes(w.getnframes())
-    if width != 2 or channels != 1:
+    """The pieces of a mono WAV (PCM16 or float32) as PCM16 WAV files; a short recording, a stereo file or another format comes back as it is (the recogniser then reads the whole input)."""
+    got = _read(wav)
+    if got is None:
         return [wav]
-    a = array.array("h")
-    a.frombytes(frames)
-    ranges = pause_cuts([x / 32768.0 for x in a], rate, max_seconds)
+    rate, x = got
+    ranges = pause_cuts(x, rate, max_seconds)
     if len(ranges) == 1:
         return [wav]
     out = []
@@ -61,6 +86,6 @@ def split_wav(wav: bytes, max_seconds: float = 25.0) -> list[bytes]:
             w.setnchannels(1)
             w.setsampwidth(2)
             w.setframerate(rate)
-            w.writeframes(a[s:e].tobytes())
+            w.writeframes(array.array("h", (max(-32768, min(32767, int(v * 32767))) for v in x[s:e])).tobytes())
         out.append(b.getvalue())
     return out

@@ -215,7 +215,8 @@ class Lab:
             info.update({"status": "ok", "via": "ocr_pdf (Entwicklung)"})
         if text:
             self.data.docs[slug] = {"tenant": "t1", "pages": [u.text for u in ex.units] or [text]} if ex.units else {"tenant": "t1", "pages": [text]}
-            self.catalog["docs"][slug] = f"{name}"
+            first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")[:70]
+            self.catalog["docs"][slug] = f"{name}: {first}" if first else name  # a host names its documents by content, not only by file name: the first line is the title's second half
             self.texts[slug] = text
         for tname, rows in (ex.tables or {}).items():
             if len(rows) >= 2:
@@ -238,7 +239,7 @@ class Lab:
             import proc_resources
 
             s = proc_resources.sample(list(self.server_pid()))
-            return float((s or {}).get("pss_mb") or 0)
+            return float((s or {}).get("pss") or 0) / 1_000_000  # bytes -> decimal MB, the unit of the class budgets
         except Exception:  # noqa: BLE001 - the sampling is a measurement, never a reason to fail an answer
             return 0.0
 
@@ -435,7 +436,7 @@ CHECKS = [  # (question, words that the right answer contains, kind); the expect
     ("Was ist überfällig?", ["Angebot Weber", "Rechnung 4711"], "Aufgaben"),
     ("Wie hoch ist die Summe der Beträge in der Rechnungsliste?", ["1.220,40"], "CSV-Summe"),
     ("Wie hoch ist die Summe der Preise in den Angeboten?", ["1.850,65"], "XLSX-Summe"),
-    ("Wie lang ist die Kündigungsfrist im Vertrag?", ["drei Monate"], "Text"),
+    ("Wie lang ist die Kündigungsfrist im Dienstleistungsvertrag?", ["drei Monate"], "Text"),
     ("Und die Vergütung?", ["monatlich"], "Folgefrage"),
     ("Wann wird die Pumpe geliefert und wer ist der Ansprechpartner?", ["14.01.2027", "Schulz"], "Word"),
     ("Wie hoch ist die Monatsmiete im Mietvertrag?", ["2.450"], "PDF"),

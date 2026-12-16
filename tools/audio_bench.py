@@ -16,9 +16,12 @@ import json
 import re
 import resource
 import subprocess
+import sys
 import tarfile
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # vyvy_core (the pause cutter) when this file runs as a script from tools/
 
 
 def normalise(text: str) -> list[str]:

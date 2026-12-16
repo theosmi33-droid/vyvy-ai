@@ -65,3 +65,19 @@ def test_a_long_recording_is_cut_at_pauses_into_pieces_below_the_limit_and_short
     A.write_wav(tmp_path / "long.wav", rate, long)
     pieces = S.split_wav((tmp_path / "long.wav").read_bytes())
     assert len(pieces) == len(cuts) and all(p[:4] == b"RIFF" for p in pieces)
+
+
+def test_a_float_wav_like_the_fleurs_clips_is_read_and_cut_and_an_unknown_format_stays_whole():
+    """Befund Probelauf 49752929838: der Schnitt brach bei Float-WAV (Format 3) mit wave.Error ab."""
+    import array
+    import struct
+
+    from vyvy_core import audio_split as S
+
+    rate = 16000
+    x = []
+    for k in range(10):
+        x += [0.3 * math.sin(2 * math.pi * 220 * i / rate) for i in range(8 * rate)] + [0.0] * (rate // 2)
+    raw = array.array("f", x).tobytes()
+    wav = b"RIFF" + struct.pack("<I", 36 + len(raw)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 3, 1, rate, rate * 4, 4, 32) + b"data" + struct.pack("<I", len(raw)) + raw
+    assert len(S.split_wav(wav)) >= 3 and S.split_wav(b"not a wav") == [b"not a wav"]
