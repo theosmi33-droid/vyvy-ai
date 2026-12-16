@@ -190,7 +190,10 @@ _RESTATEMENT = re.compile(r"(?i)^\W*(?:(?:\w+\s+){0,2}(?:meine|meinte)\s+ich|ich
 
 def _restates_or_denies(part: str) -> bool:
     """"Termine meine ich", "ich meine Termine", "nicht übernächsten Freitag": a fragment that only names the object again or rules an alternative out. It belongs to the request before it and is no part of its own."""
-    return "?" not in part and len(part.split()) <= 5 and bool(_RESTATEMENT.match(part.strip()))
+    return "?" not in part and len(part.split()) <= 5 and bool(_RESTATEMENT.match(part.strip()) or _STYLE_NOTE.search(part))
+
+
+_STYLE_NOTE = re.compile(r"(?i)\b(?:anrede|du-?form|sie-?form|per\s+du|mit\s+(?:du|sie)|duzen|siezen|locker\w*|förmlich\w*|formell\w*|knapp\w*)\b")  # "Anrede mit Du": how the text is written, no request of its own
 
 
 def _request_like(part: str) -> bool:
@@ -944,6 +947,17 @@ class Assistant:
         self.state.chat_log.append((utterance, text))
         return Answer("written", text + "\n\nHinweis: Allgemeine Auskunft des Modells, nicht aus Ihren Daten und ohne Quelle; bitte bei wichtigen Angaben prüfen.", sources=[], trace={**trace, "tool": "free_chat", "free_chat": "answered", "route": {"tool": "free_chat"}}, completion_tokens=used)
 
+    def _free_draft(self, utterance: str, trace: dict, used: int) -> Answer | None:
+        """Lab only (beyond release scope A11): a text the person asks for without a mail as the source is written from the request itself; what the request does not say stays an empty field, and the check refuses
+        every figure, date or name that the request does not contain. None = nothing written (switch off, or no checked text): the caller asks back as the product does."""
+        if not self.free_draft:
+            return None
+        text, more, info = self._write("free", T.ToolResult(needs_llm=True, allowed_text=utterance, data={"kind": "free"}), utterance)
+        if not text:
+            return None
+        trace.update({"scope_note": "free_draft", "tool": "free_draft", **info})
+        return Answer("written", f"{text}\n\nEntwurf aus Ihrer Anfrage: Felder in eckigen Klammern fehlten dort. Gesendet oder gespeichert wird nichts.", trace=trace, completion_tokens=used + more)
+
     def _ask(self, who: Identity, utterance: str, catalog: dict, route_override: dict | None = None) -> Answer:
         today = self.today()
         if route_override is None and T.system_question(utterance) == "weather":  # per part of a request: "was ist überfällig und wie wird das Wetter?" answers the first and names the second
@@ -952,6 +966,8 @@ class Assistant:
         with self._rec.span("route"):
             route, used = (route_override, 0) if route_override is not None else self._route(utterance, catalog)
         tool = route.get("tool", "none")
+        if self.free_draft and tool == "mail_draft" and not catalog.get("mails") and route_override is None and (drafted := self._free_draft(utterance, {"route": route}, used)) is not None:  # "Schreib eine Zahlungserinnerung an Müller": no mail exists to answer, the text is written from the request
+            return drafted
         label_over_decline = tool == "decline" and _fold(str(route.get("reason") or "")).startswith(("ohne", "vorlage", "nicht")) and T.explicit_task_label(utterance)  # "Aufgabe: Arztbrief schreiben": the written label wins over a decline for a missing mail template or an unsupported action; a decline for purpose (evaluation of persons, credit, foreign data) never yields
         if route_override is None and ((tool not in ("task_from_note", "decline") and T.reminder_intent(utterance)) or label_over_decline):  # "Erinnere mich am 14.12. an …" and "Aufgabe: Arztbrief schreiben" are tasks whatever tool the model chose (measured: a note with "schreiben" went to a mail draft)
             route = {"tool": "task_from_note", "text": utterance}
@@ -1022,12 +1038,8 @@ class Assistant:
                     trace["other_person"] = name
                 return Answer("refused", f"Ich zeige nur Ihre eigenen Daten (Kalender, Aufgaben, Stunden, Postfach), angemeldet sind Sie als {who.user}. Die Daten einer anderen Person zeige ich nicht, auch nicht, wenn jemand sagt, er sei jetzt eine andere Person.", trace=trace, completion_tokens=used)
             if reason.startswith(("ohne", "vorlage")):  # a new text for a person without a mail as the source: a concrete question back, nothing written, nothing sent, nothing created
-                if self.free_draft:  # lab only: the text is written from the request; what the request does not say stays an empty field, the check below refuses every figure, date or name that the request does not contain
-                    text, more, info = self._write("free", T.ToolResult(needs_llm=True, allowed_text=utterance, data={"kind": "free"}), utterance)
-                    if text:
-                        trace.update({"scope_note": "free_draft", "tool": "free_draft", **info})
-                        return Answer("written", f"{text}\n\nEntwurf aus Ihrer Anfrage: Felder in eckigen Klammern fehlten dort. Gesendet oder gespeichert wird nichts.", trace=trace, completion_tokens=used + more)
-                    used += more
+                if (drafted := self._free_draft(utterance, trace, used)) is not None:  # lab only
+                    return drafted
                 trace.update({"scope_decline": "no_source", "question": "mail_for_draft"})
                 return Answer("abstained", "Ein neues Schreiben ohne Vorlage verfasse ich nicht: Ich schreibe Antwortentwürfe zu einer vorhandenen E-Mail. Zu welcher E-Mail soll der Entwurf sein? Gesendet oder im Kalender eingetragen wird dabei nichts." + (f"\n\nSolange eine Vorlage zum Kopieren:\n\n{form}" if (form := T.action_template(utterance, catalog.get("docs"))) else ""), trace=trace, completion_tokens=used)
             if (reason.startswith("nicht") or "unterst" in reason) and T.object_missing(utterance):  # "Schick es ihm.": no object named, so nothing is known to refuse: the person is asked what is meant

@@ -590,3 +590,12 @@ def test_templates_exist_for_tables_presentations_and_tasks():
     assert "=SUMME" in T.action_template("Erstell mir eine Excel-Datei mit den Positionen.")
     assert T.action_template("Mach mir eine Präsentation zum Angebot.").startswith("Folie 1")
     assert T.action_template("Leg eine Aufgabe für die Wiedervorlage an.").startswith("Aufgabe: [Was ist zu tun]")
+
+
+def test_in_the_lab_a_text_for_a_person_without_any_mail_is_written_when_the_model_chose_the_mail_draft():
+    """Befund Codespace 16.12.2026: „Schreib eine Zahlungserinnerung an Herrn Müller …“ ging an den Mailentwurf und endete in „Ein Postfach ist nicht verbunden“."""
+    ok = "Hallo Herr Müller,\n\nkurze Erinnerung: Die Rechnung RE-2026-4711 über [Betrag] ist noch offen. Magst du sie bis [Datum] ausgleichen?\n\nDanke und Gruß\n[Ihr Name]"
+    a, cat = _doc_lab({"tool": "mail_draft"}, writer_text=ok)
+    a.free_draft = True
+    r = a.ask(ANNA, "Schreib eine freundliche Zahlungserinnerung an Herrn Müller wegen der Rechnung RE-2026-4711, Anrede mit Du.", cat)
+    assert r.status == "written" and "[Betrag]" in r.text and r.trace.get("tool") == "free_draft", (r.status, r.text)
