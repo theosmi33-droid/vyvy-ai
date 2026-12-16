@@ -449,7 +449,7 @@ class Assistant:
         if (sysq := T.system_question(utterance)) in ("clock", "source") and not re.search(r"(?i)\b(?:und|sowie|außerdem)\b", utterance):  # a request with several concerns is answered part by part (`_ask`); # about the system itself: the clock of the host, the origin of the last answer; no model, no data tool, and the last tool stays the one a follow-up refers to
             return self._finish(who, self._system_answer(sysq))
         try:
-            ans = (self._solve(utterance) if not (catalog.get("docs") or catalog.get("sheets")) else None) or self._followup(who, utterance, catalog) or (self._cycle(who, utterance, catalog) if self.agent_cycle else None) or self._calc(who, utterance, catalog) or self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
+            ans = self._trip(utterance) or (self._solve(utterance) if not (catalog.get("docs") or catalog.get("sheets")) else None) or self._followup(who, utterance, catalog) or (self._cycle(who, utterance, catalog) if self.agent_cycle else None) or self._calc(who, utterance, catalog) or self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
         except ForeignDataBlocked as e:  # the data layer returned a row of another identity: nothing is shown, nothing is remembered
             return self._finish(who, Answer("refused", "Diese Daten gehören nicht zu Ihrem Zugang. Es wurde nichts angezeigt.", trace={"output_guard": e.reason}), event="authorization_denied")
         except (TimeoutError, OSError, KeyError, IndexError, ValueError) as e:  # the model did not answer, answered incompletely or the connection broke: reading has no effect, so nothing was executed
@@ -1165,8 +1165,6 @@ class Assistant:
         if route_override is None and self.doc_path and catalog.get("docs") and (docans := self._doc_path(who, utterance, catalog, tool, route, trace, used)) is not None:
             return docans
         if tool not in T.TOOLS:
-            if (planned := self._trip(utterance)) is not None:  # lab only: a journey (the model decides whether the request is one)
-                return planned
             if (general := self._general(utterance, trace, used)) is not None:
                 return general
             return Answer("abstained", "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.", trace=trace, completion_tokens=used)

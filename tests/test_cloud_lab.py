@@ -310,3 +310,12 @@ def test_a_free_draft_is_not_replaced_by_the_not_connected_notice_of_the_mail_ro
     lab = L.Lab("http://x", "http://x", meta={"profil": "ENTWICKLUNG"}, chats={"A": Scripted(chat)})
     res = lab.ask("A", "Schreib eine freundliche Zahlungserinnerung an Herrn Müller wegen der Rechnung RE-2026-4711.")
     assert "nicht verbunden" not in res["answer"] and "[Betrag]" in res["answer"], res["answer"]
+
+
+def test_the_self_test_measures_the_product_without_the_experimental_abilities():
+    lb = L.Lab("http://x", "http://x", meta={"profil": "ENTWICKLUNG"})
+    assert lb.assistant.free_draft is True  # the personal lab
+    lb.experimental = False
+    for sess in lb.sessions.values():
+        sess["assistant"].free_draft = False
+    assert lb.new_session() and lb.assistant.free_draft is False

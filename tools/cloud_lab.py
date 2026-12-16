@@ -105,6 +105,7 @@ class Lab:
         self.meta = meta or {}
         self.whisper_cli, self.whisper_model = whisper_cli, whisper_model
         self.backend = backend
+        self.experimental = True  # the experimental abilities beyond A11 (draft, calculation, general answer, journey) are on in the personal lab and off in the measurements of the original twelve tasks
         self.fixed_chats = chats or ({"A": LlamaServer(url, timeout=600), "B": LlamaServer(url, timeout=600), **({"C": LlamaServer(official_url, timeout=600)} if official_url else {})} if url else {})
         self.server_pid = server_pid or (backend.pids if backend else (lambda: []))
         self.cancelled = threading.Event()
@@ -139,7 +140,7 @@ class Lab:
         chat = self.fixed_chats.get("A") or LlamaServer(f"http://127.0.0.1:{self.backend.port}", timeout=600)
         self.sessions[sid] = {"title": "Neues Gespräch", "assistant": Assistant(chat, self.data, Policy({k: set(v) for k, v in GRANTS.items()}, self.data.owner_of), Ledger(), today=lambda: self.today),
                               "logs": {"B": [], "C": []}, "messages": []}
-        self.sessions[sid]["assistant"].free_draft = True  # the personal lab is experimental: it writes a requested text from the request instead of asking for a mail template
+        self.sessions[sid]["assistant"].free_draft = self.experimental  # the personal lab is experimental: it writes a requested text from the request instead of asking for a mail template
         self.current = sid
         return sid
 
@@ -486,6 +487,9 @@ def selftest(lab: Lab, out: Path, audio_dir: str = "") -> dict:
     import lab_checks as K
 
     rep: dict = {"meta": lab.meta, "files": [], "answers": [], "natuerlich": [], "persoenlich": []}
+    lab.experimental = False  # the self-test measures the product (the original twelve tasks stay comparable): the experimental abilities are off
+    for sess in lab.sessions.values():
+        sess["assistant"].free_draft = False
     today = lab.today.strftime("%d.%m.%Y")
     for c in PERSONAL_CHECKS:  # personal mode first: no data source connected, the four questions of the owner's first trial
         spec = {**c, "fakten": [f.replace("{heute}", today) for f in c.get("fakten", [])]}
