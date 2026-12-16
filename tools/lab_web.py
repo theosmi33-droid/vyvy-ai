@@ -65,12 +65,6 @@ def create_app(lab: Lab) -> FastAPI:
     def icon():
         return FileResponse(STATIC / "icon.svg", media_type="image/svg+xml")
 
-    @app.get("/vyvy/{zustand}.svg")
-    def figur(zustand: str):
-        if zustand not in ("idle", "listen", "work", "question", "success", "offline"):
-            raise HTTPException(404, "Nicht gefunden")
-        return FileResponse(STATIC / "vyvy" / f"{zustand}.svg", media_type="image/svg+xml", headers={"Cache-Control": "max-age=86400"})
-
     @app.get("/icon-{size}.png")
     def icon_png(size: int):
         if size not in (180, 192, 512):
@@ -193,7 +187,7 @@ def create_app(lab: Lab) -> FastAPI:
         def work():
             try:
                 question = text or "Bitte werte die angehängten Dateien aus."
-                r = lab.ask("A", question, on_token=lambda t: q.put({"type": "token", "text": t}))
+                r = lab.ask("A", question, on_token=lambda t: q.put({"type": "token", "text": t}), on_step=lambda st: q.put({"type": "step", **st}))
                 results[aid] = r
                 msg = {"id": aid, "role": "assistant", "content": r.get("answer", ""), "status": r.get("status"), "seconds": r.get("seconds"), "sources": (r.get("quellen") or [])[:6], "belege": (r.get("belege") or [])[:8],
                        "debug": {"werkzeug": r.get("werkzeug"), "kern": r.get("kern") or None, "tokens": r.get("tokens"), "speicher_mb": r.get("memory_pss_mb_peak")}}  # for the diagnosis only, never rendered

@@ -105,6 +105,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     letzte: str = ""  # the name of the value calculated last
     quellen: list = field(default_factory=list)  # what the person can open to check an answer: {titel, url, auszug} per real find
     genutzt: set = field(default_factory=set)  # every number a calculation of this run used (base values, rates, operands)
+    melde: object = None  # the core's real steps for the person (art, text, status); never a step that did not happen, never internal reasoning
     kette_gemeldet: bool = False  # the hint on an unused intermediate result is given once: after it a discarded wrong value may stay behind
 
 
@@ -193,6 +194,39 @@ def _pfad(obj, pfad: str):
     for k in pfad.split("."):
         obj = obj[int(k)] if isinstance(obj, list) else list(obj.values()) if k == "*" else obj[k]  # "*" = every value (the pages of a MediaWiki answer); before, it took the first page and split it into its fields, so no article was ever read
     return obj
+
+
+def melde_schritt(lauf: Lauf, art: str, text: str, status: str = "laeuft") -> None:
+    """Tell the person what the core is doing right now (art: denken, recherche, dokumente, rechnen, pruefen, fehler); a failing listener never stops the work."""
+    if callable(lauf.melde):
+        try:
+            lauf.melde({"art": art, "text": text, "status": status})
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def _was(name: str, args: list[str]) -> tuple[str, str]:
+    """The step a tool call is, in the person's words."""
+    a = (args[0] if args else "").strip()[:60]
+    if name in ("rechne", "prozent"):
+        return "rechnen", "Ich rechne nach"
+    if name in ("datum", "zeit"):
+        return "rechnen", "Ich prüfe Datum und Uhrzeit"
+    if name == "unterlagen":
+        return "dokumente", "Ich lese deine Dokumente"
+    if name == "daten":
+        return "dokumente", "Ich sehe in deinen Daten nach"
+    if name == "wikipedia_artikel":
+        return "recherche", f"Ich lese den Artikel „{a}“"
+    if name == "seite":
+        return "recherche", f"Ich lese {urllib.parse.urlsplit(a).hostname or 'die Seite'}"
+    if name == "wetter":
+        return "recherche", f"Ich frage das aktuelle Wetter in {a} ab"
+    if name in ("ort", "umkreis", "fahrstrecke"):
+        return "recherche", "Ich schlage Orte und Wege nach"
+    if name == "nachrichten":
+        return "recherche", f"Ich suche aktuelle Nachrichten: {a}"
+    return "recherche", f"Ich suche: {a}"
 
 
 def _beleg(lauf: Lauf, spec: tuple[str, str], row, werte: dict[str, str], auszug: str, gelesen: bool = False, aktuell: bool = False) -> int:
@@ -357,9 +391,11 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
     if q.get("lesen") and isinstance(daten, list) and daten and lauf.web < MAX_WEB:  # a search names candidates; the best one is read at once, so the answer stands on the content, not on a snippet
         quelle, feld = q["lesen"]
         try:
-            text += "\nGelesen: " + fuehre_aus(quelle, [str(_pfad(daten[0], feld))], lauf, None, fetch)
+            titel = str(_pfad(daten[0], feld))
+            melde_schritt(lauf, *_was(quelle, [titel]))
+            text += "\nGelesen: " + fuehre_aus(quelle, [titel], lauf, None, fetch)
         except (ValueError, KeyError, IndexError, TypeError, OSError, urllib.error.URLError):
-            pass
+            melde_schritt(lauf, "fehler", "Den Artikel konnte ich nicht lesen", "fehler")
     return text
 
 
@@ -507,14 +543,14 @@ def _plan(raw: str, lauf: Lauf) -> tuple[str, list[str], list[tuple[str, list[st
     return str(plan["aktion"]), [str(x) for x in (plan.get("args") or [])], weitere, art if art in ("wissen", "daten", "rechnung") else "daten", str(plan.get("text") or "")
 
 
-def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool = False, erinnerung: dict | None = None, daten=None, nativ: bool = False, frist: float | None = None, abbruch=None, verlauf: list | None = None) -> dict:
+def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool = False, erinnerung: dict | None = None, daten=None, nativ: bool = False, frist: float | None = None, abbruch=None, verlauf: list | None = None, melde=None) -> dict:
     """The loop, adaptive: a simple question is answered in the first call (no tool, no planning); a question that needs data or a calculation uses tools, several independent calls in one step; only a failed check
     leads to a correction. `chat(messages, schema, max_tokens, timeout=..., tools=...)` returns the model's step as JSON text (with `nativ` the router turns the model's own function call into that JSON).
     The time limit `frist` is enforced inside every model and network call; `abbruch` (an Event) ends the run at the next call. Returns text, status (answered | partial), protokoll, schritte, probleme, weg, zeiten."""
     ws = registry(unterlagen is not None, web, daten is not None)
     verlauf = [m for m in (verlauf or []) if m.get("role") in ("user", "assistant") and m.get("content")][-8:]
     kontext = "\n".join(str(m["content"])[:800] for m in verlauf)
-    lauf = Lauf(anfrage=anfrage, heute=heute, kontext=kontext, web_erlaubt=web)
+    lauf = Lauf(anfrage=anfrage, heute=heute, kontext=kontext, web_erlaubt=web, melde=melde)
     t0, limit = time.monotonic(), float(frist or MAX_SECONDS)
     lauf.rest = lambda: limit - (time.monotonic() - t0)
     msgs = [{"role": "system", "content": prompt(ws, heute, web) + erinnerungstext(erinnerung)}, *[{"role": m["role"], "content": str(m["content"])[:800]} for m in verlauf], {"role": "user", "content": anfrage}]
@@ -529,9 +565,11 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     for schritt in range(1, MAX_STEPS + 1):
         schritte = schritt
         if lauf.rest() <= 3 or (abbruch is not None and abbruch.is_set()):
+            melde_schritt(lauf, "fehler", "Angehalten" if abbruch is not None and abbruch.is_set() else "Zeitgrenze erreicht", "fehler")
             break
         try:
             letzte = schritt >= MAX_STEPS - 1  # the last steps can only answer: a loop must end with a text, not with one more tool call
+            melde_schritt(lauf, "denken", "Ich erfasse deine Anfrage" if schritt == 1 else "Ich werte die Ergebnisse aus" if not korrekturen else "Ich überarbeite die Antwort")
             if letzte and schritt == MAX_STEPS - 1:
                 msgs.append({"role": "user", "content": "Antworte jetzt mit dem, was belegt ist, und nenne, was fehlt."})
             t1 = time.monotonic()
@@ -545,11 +583,13 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
             break
         except (OSError, urllib.error.URLError):  # the model call ran into the time limit or the server is gone: no endless waiting
             lauf.protokoll.append("Modellaufruf: Zeitgrenze oder Server nicht erreichbar")
+            melde_schritt(lauf, "fehler", "Das Sprachmodell antwortet nicht rechtzeitig" if lauf.rest() <= 3 else "Das Sprachmodell ist nicht erreichbar", "fehler")
             break
         msgs.append({"role": "assistant", "content": raw})
         if aktion == "antwort":
             text = re.sub(r"\{(\w+)\}", lambda m: T.de_number(lauf.rechnungen[m.group(1).lower()].quantize(Decimal("0.01"))) if m.group(1).lower() in lauf.rechnungen else m.group(0), text)
             t1 = time.monotonic()
+            melde_schritt(lauf, "pruefen", "Ich prüfe die Antwort")
             probleme = pruefe(text, lauf, art)
             z["pruefung_s"] += time.monotonic() - t1
             if not probleme:
@@ -577,6 +617,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
                 if sig in lauf.cache:
                     obs = lauf.cache[sig] + "\n(bereits abgefragt)"
                 else:
+                    melde_schritt(lauf, *_was(name, a))
                     obs = lauf.cache[sig] = fuehre_aus(name, a, lauf, unterlagen, fetch, daten)
                 lauf.funde.append(f"{name}: {obs}")
                 weg.append(name)
@@ -587,6 +628,8 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
                 break
             except (ValueError, KeyError, IndexError, OSError, InvalidOperation, SyntaxError, urllib.error.URLError, RecursionError, ArithmeticError) as e:
                 lauf.protokoll.append(f"{name}: Fehler {str(e)[:60]}")
+                if name in NETZ or name in ("daten", "unterlagen"):  # a source that failed is told; a refused calculation is the core's own correction, not news for the person
+                    melde_schritt(lauf, "fehler", "Websuche ist ausgeschaltet" if "ausgeschaltet" in str(e) else "Die Quelle hat nicht geantwortet" if isinstance(e, (OSError, urllib.error.URLError)) else "Dazu gab die Quelle nichts her", "fehler")
                 fehlschlaege += 1
                 beobachtungen.append(f"Fehler bei {name}: {str(e)[:120]}.")
             finally:

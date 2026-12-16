@@ -535,7 +535,8 @@ def test_the_web_page_serves_the_assistant_and_its_small_interface_works_end_to_
     assert {"192x192", "512x512"} <= {i["sizes"] for i in m["icons"]} and any(i.get("purpose") == "maskable" for i in m["icons"]) and m["shortcuts"][0]["url"] == "/?neu=1"
     assert c.get("/icon-180.png").headers["content-type"] == "image/png" and c.get("/icon-180.png").content[:4] == b"\x89PNG" and c.get("/icon-64.png").status_code == 404
     assert 'rel="apple-touch-icon" href="/icon-180.png"' in c.get("/").text
-    assert all(c.get(f"/vyvy/{z}.svg").headers["content-type"].startswith("image/svg") for z in ("idle", "listen", "work", "question", "success", "offline")) and c.get("/vyvy/x.svg").status_code == 404
+    page = c.get("/").text
+    assert all(f'"{z}"' in page or f"{z}:" in page for z in ("bereit", "denken", "recherche", "dokumente", "rechnen", "pruefen", "erfolg", "fehler", "ruhe")) and "/vyvy/" not in page
     st = c.get("/api/state").json()
     sid = st["current"]
     assert st["web"] is False and st["memory"] is False
@@ -696,3 +697,33 @@ def test_warming_runs_the_core_once_without_the_data_tool_and_never_fails_the_st
     assert lab.vorwaermen() >= 0 and laeufe == [("Hallo", False)]
     lab.assistant.kern = lambda *a, **k: 1 / 0
     assert lab.vorwaermen() >= 0  # a failure while warming is no failure of the lab
+
+
+def test_the_person_sees_only_steps_that_really_happened():
+    def fetch(url):
+        if "list=search" in url:
+            return {"query": {"search": [{"title": "Zugspitze", "snippet": "Berg"}]}}
+        return {"query": {"pages": {"1": {"title": "Zugspitze", "extract": "Die Zugspitze ist 2962 m hoch."}}}}
+
+    schritte = []
+    chat = skript({"aktion": "wikipedia", "args": ["Zugspitze"]}, {"aktion": "antwort", "art": "daten", "text": "Sie ist 2.962 Meter hoch [1]."})
+    r = K.loese(chat, "Wie hoch ist die Zugspitze?", HEUTE, fetch=fetch, web=True, melde=schritte.append)
+    assert r["status"] == "answered"
+    assert [(x["art"], x["text"]) for x in schritte] == [("denken", "Ich erfasse deine Anfrage"), ("recherche", "Ich suche: Zugspitze"), ("recherche", "Ich lese den Artikel „Zugspitze“"),
+                                                         ("denken", "Ich werte die Ergebnisse aus"), ("pruefen", "Ich prüfe die Antwort")], schritte
+    # a short knowledge question: no tool, no research step
+    schritte.clear()
+    K.loese(skript({"aktion": "antwort", "art": "wissen", "text": "Canberra."}), "Hauptstadt von Australien?", HEUTE, melde=schritte.append)
+    assert [x["art"] for x in schritte] == ["denken", "pruefen"]
+    # the web search switched off is told, a model that does not answer is told, a broken listener stops nothing
+    schritte.clear()
+    K.loese(skript({"aktion": "wikipedia", "args": ["x"]}, *[{"aktion": "antwort", "art": "wissen", "text": "Weiß ich nicht."}] * 3), "Neueste Nachricht?", HEUTE, web=False, melde=schritte.append)
+    assert ("fehler", "Websuche ist ausgeschaltet") in [(x["art"], x["text"]) for x in schritte] or all(x["art"] != "recherche" for x in schritte)
+
+    def tot(*a, **k):
+        raise OSError("connection refused")
+
+    schritte.clear()
+    r = K.loese(tot, "Hallo", HEUTE, melde=schritte.append)
+    assert r["status"] == "partial" and schritte[-1] == {"art": "fehler", "text": "Das Sprachmodell ist nicht erreichbar", "status": "fehler"}
+    assert K.loese(skript({"aktion": "antwort", "art": "wissen", "text": "Ja."}), "Hallo", HEUTE, melde=lambda x: 1 / 0)["status"] == "answered"

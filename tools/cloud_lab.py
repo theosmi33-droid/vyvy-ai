@@ -290,13 +290,15 @@ class Lab:
             pass
         return round(time.monotonic() - t0, 1)
 
-    def ask(self, mode: str, question: str, on_token=None) -> dict:
+    def ask(self, mode: str, question: str, on_token=None, on_step=None) -> dict:
         self.cancelled.clear()
         t_load = time.monotonic()
         from vyvy_core.gedaechtnis import befehl
 
         memory_cmd = befehl(self.gedaechtnis, WHO, question, self.lernen) if mode == "A" else None
         system_only = mode == "A" and (memory_cmd is not None or T.system_question(question) in ("clock", "source"))  # date, time and the origin of the last answer need no model: they are answered even when no model is loaded
+        if on_step and not system_only and self.backend is not None and not (self.backend.active == ("official" if mode == "C" else "frozen") and self.backend.alive()):
+            on_step({"art": "laden", "text": f"Ich lade das Sprachmodell ({self.backend.klass.capitalize()})", "status": "laeuft"})  # the model is really not loaded yet: this wait is the loading
         chat, load_s = (None, 0.0) if system_only else self._chat(mode)
         stop, peak = threading.Event(), [self._rss()]
 
@@ -312,7 +314,7 @@ class Lab:
             if mode == "A":
                 if self.backend is not None and chat is not None:
                     self.assistant.chat = self.assistant.route_chat = chat
-                z = self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None, True, self.kern_nativ, self.cancelled, self.sessions[self.current].setdefault("verlauf", [])) if (self.zentral and self.experimental and memory_cmd is None and not system_only) else None
+                z = self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None, True, self.kern_nativ, self.cancelled, self.sessions[self.current].setdefault("verlauf", []), on_step) if (self.zentral and self.experimental and memory_cmd is None and not system_only) else None
                 if z is not None and z.status == "answered":
                     a, tool_z = z, "kern"
                 else:
