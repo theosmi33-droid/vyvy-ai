@@ -2,7 +2,7 @@
 
 Quelle: OSV (api.osv.dev). Geprüft wird die genau festgelegte Version oder der genau festgelegte Commit; eine Anforderung ohne Version wird gemeldet, nicht geraten.
 
-Einträge: 23, ohne festgelegte Version: 1, mit Befund: 7 (178 Meldungen). Davon Produkt (Anforderungsdatei der Anwendung und Laufzeit): 6 Einträge, 0 mit Befund; der Rest sind Test-, Mess- und Forschungsumgebungen (`ci`), die nicht ausgeliefert werden.
+Einträge: 24, ohne festgelegte Version: 1, mit Befund: 8 (192 Meldungen). Davon Produkt (Anforderungsdatei der Anwendung und Laufzeit): 6 Einträge, 0 mit Befund; der Rest sind Test-, Mess- und Forschungsumgebungen (`ci`), die nicht ausgeliefert werden.
 
 | Bereich | Art | Name | Version | Stand | Meldungen | Fundort |
 |---|---|---|---|---|---|---|
@@ -11,6 +11,7 @@ Einträge: 23, ohne festgelegte Version: 1, mit Befund: 7 (178 Meldungen). Davon
 | product | git | PrismML-Eng/llama.cpp | ba8becbe83fc7026ead9775f9f9696b576f64417 | none_known | - | .github/workflows/acceptance.yml, .github/workflows/context-bench.yml |
 | product | pypi | cryptography | 51.0.1 | none_known | - | .github/workflows/product-lifecycle.yml, .github/workflows/tests-platform.yml |
 | ci | pypi | gguf | 0.17.1 | none_known | - | .github/workflows/research-model.yml, .github/workflows/research-worker.yml |
+| ci | pypi | gradio | 5.50.0 | findings | GHSA-39mp-8hj3-5c49, GHSA-6655-8ph2-63j3, GHSA-7hp7-4p35-3cx2, GHSA-h3h8-3v2v-rg7m, GHSA-j36p-7w88-g82j, GHSA-jmh7-g254-2cq9 | .github/workflows/lab-probe.yml |
 | product | pypi | huggingface_hub | 0.36.2 | none_known | - | .github/workflows/archive-to-private.yml, .github/workflows/collect.yml |
 | ci | pypi | hypothesis | 6.170.32 | none_known | - | .github/workflows/tests-platform.yml, .github/workflows/tests.yml |
 | ci | pypi | kaggle | 2.2.5 | none_known | - | .github/workflows/collect.yml, .github/workflows/kaggle-diag.yml |

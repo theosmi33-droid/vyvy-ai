@@ -126,6 +126,33 @@
   },
   {
    "kind": "pypi",
+   "name": "gradio",
+   "version": "5.50.0",
+   "where": [
+    ".github/workflows/lab-probe.yml"
+   ],
+   "scope": "ci",
+   "status": "findings",
+   "advisories": [
+    "GHSA-39mp-8hj3-5c49",
+    "GHSA-6655-8ph2-63j3",
+    "GHSA-7hp7-4p35-3cx2",
+    "GHSA-h3h8-3v2v-rg7m",
+    "GHSA-j36p-7w88-g82j",
+    "GHSA-jmh7-g254-2cq9",
+    "GHSA-pfjf-5gxr-995x",
+    "PYSEC-2026-211",
+    "PYSEC-2026-2178",
+    "PYSEC-2026-2179",
+    "PYSEC-2026-63",
+    "PYSEC-2026-64",
+    "PYSEC-2026-65",
+    "PYSEC-2026-66"
+   ],
+   "kb_classes": []
+  },
+  {
+   "kind": "pypi",
    "name": "huggingface_hub",
    "version": "0.36.2",
    "where": [
@@ -623,10 +650,10 @@
   }
  ],
  "summary": {
-  "items": 23,
+  "items": 24,
   "unpinned": 1,
-  "with_findings": 7,
-  "advisories": 178,
+  "with_findings": 8,
+  "advisories": 192,
   "product_items": 6,
   "product_with_findings": 0
  }
