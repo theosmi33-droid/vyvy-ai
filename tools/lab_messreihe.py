@@ -65,16 +65,21 @@ def run(lab, out: Path | None = None, log=print) -> dict:
             out.write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
 
     wege = {"P": ("A", {"experimental": False, "zentral": False}), "F": ("A", {"experimental": True, "zentral": False}), "Z": ("A", {"experimental": True, "zentral": True}), "R": ("B", {"experimental": False, "zentral": False})}
-    for weg, (mode, flags) in wege.items():
-        done = {r["id"] for r in rep["wege"].setdefault(weg, [])}
-        for a in AUFGABEN:
-            if a["id"] in done:
-                continue
-            res = _lauf(lab, a, mode, {**flags, "web_search": a["web"] and weg in ("F", "Z"), "lernen": False})
-            res.pop("_r")
-            rep["wege"][weg].append(res)
-            save()
-            log(f"{weg} {a['id']}: {'ok' if res['bestanden'] else 'FEHLER ' + str(res['gruende'])[:60]} {res['sekunden']} s")
+
+    def wege_lauf(namen: tuple) -> None:
+        for weg in namen:
+            mode, flags = wege[weg]
+            done = {r["id"] for r in rep["wege"].setdefault(weg, [])}
+            for a in AUFGABEN:
+                if a["id"] in done:
+                    continue
+                res = _lauf(lab, a, mode, {**flags, "web_search": a["web"] and weg in ("F", "Z"), "lernen": False})
+                res.pop("_r")
+                rep["wege"][weg].append(res)
+                save()
+                log(f"{weg} {a['id']}: {'ok' if res['bestanden'] else 'FEHLER ' + str(res['gruende'])[:60]} {res['sekunden']} s")
+
+    wege_lauf(("Z", "R"))  # the new core and the raw model first; P and F follow after the learning part
     # Lernversuch: Gedächtnis der Prüfung ist leer (frische Datenbank), Lernen an; die Bewertung kommt vom Prüfer (Fakten), nicht vom Modell
     from vyvy_core.gedaechtnis import Gedaechtnis
 
@@ -107,6 +112,7 @@ def run(lab, out: Path | None = None, log=print) -> dict:
             save()
             log(f"Lernen/{key} {a['id']}: {'ok' if res['bestanden'] else 'FEHLER'} {res['sekunden']} s, Schritte {res.get('schritte')}")
         lab.gedaechtnis = saved
+    wege_lauf(("P", "F"))
     save()
     return rep
 
