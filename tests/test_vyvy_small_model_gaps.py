@@ -534,3 +534,13 @@ def test_a_duration_question_finds_the_passage_with_the_figure_and_the_source_na
     src = a.ask(ANNA, "Woher hast du die Info?", cat).text
     assert src.count("Stromvertrag.pdf, Seite 1") == 1, src
     assert T.content_words("Wie lange hat man Zeit für den Widerruf?") == ["widerruf"]
+
+
+def test_the_same_document_as_pdf_and_as_word_is_named_twice_and_no_other_document_is_quoted():
+    """Befund Codespace mit echten Unterlagen, 16.12.2026: Angebot als PDF und als Word hochgeladen; unter dem Betrag stand zusätzlich eine fremde Stelle des Stromvertrags."""
+    text = "Angebot Badsanierung\nSumme netto 12.480,50 €, MwSt 2.371,30 €, brutto 14.851,80 €."
+    extra = {"bad1": {"tenant": "t1", "pages": [text]}, "bad2": {"tenant": "t1", "pages": [text]},
+             "strom": {"tenant": "t1", "pages": ["Bei Widerruf ist ein angemessener Betrag zu zahlen, den wir als Angebot der günstigsten Lieferung berechnen."]}}
+    a, cat = _doc_lab({"tool": "none"}, writer_text="Der Bruttobetrag beträgt 14.851,80 €.", extra=extra, cat_extra={"bad1": "Angebot Badsanierung.pdf: Angebot", "bad2": "Angebot Badsanierung.docx: Angebot", "strom": "Stromvertrag.pdf: Hinweise"})
+    r = a.ask(ANNA, "Wie hoch ist der Bruttobetrag im Angebot Badsanierung?", cat)
+    assert r.status == "written" and "14.851,80" in r.text and "Stromvertrag" not in r.text and "Meinen Sie" not in r.text, r.text
