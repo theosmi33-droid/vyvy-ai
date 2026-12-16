@@ -1,4 +1,5 @@
-"""Mobile Chat-Oberfläche des Cloud-Labors (Gradio, Safari und Chrome auf dem Handy): Modellwahl oben, Eingabe mit Anhängen und Mikrofon, Streaming, Abbrechen, Gesprächsverlauf, eingeklappte Messwerte, Bewertung.
+"""Mobile Chat-Oberfläche des Cloud-Labors (Gradio, Safari und Chrome auf dem Handy): Chatverlauf über die volle Höhe, Eingabe unten mit Anhängen und Mikrofon, Streaming, Abbrechen, Kopieren und Daumen je Antwort;
+alles Weitere (Gespräche, Modell, Antwortweg, Websuche, Lernen, Messwerte, Bewertung, Diagnose, Löschen) hinter „Einstellungen“ in der Seitenleiste.
 
 Experimentelle Entwicklungs- und Testumgebung. Der veröffentlichte Umfang (Release 1.0, Ablauf A11) bleibt unverändert; Anhänge, Audio, Modellvergleich und Streaming sind hier als experimentell gekennzeichnet.
 Alles liegt im Arbeitsspeicher; hochgeladene Dateien werden sofort nach dem Lesen aus dem temporären Ordner von Gradio entfernt.
@@ -21,14 +22,38 @@ from cloud_lab import TAGS, Lab
 CLASSES = {"Vyvy AI Edge · 4 GB": "edge", "Vyvy AI Professional · 8 GB": "professional"}
 MODES = {"Vyvy AI (Produkt)": "A", "Ohne Produktkern (gleiche Datei)": "B", "Rohmodell (offizielle Gemma-Datei)": "C", "Vergleich A, B, C nacheinander": "ABC"}
 LABEL = {"A": "Vyvy AI", "B": "Ohne Produktkern", "C": "Rohmodell"}
-HEAD = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#1f2933"><meta name="apple-mobile-web-app-capable" content="yes">'
+HEAD = ('<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><meta name="theme-color" content="#14532d">'
+        '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">')
+BRAND = "#1f6f50"  # the lab's one accent colour (a calm green); no gradients, no purple or indigo defaults
 CSS = """
-.gradio-container {max-width: 760px !important; margin: 0 auto !important; padding: 6px !important;}
-textarea, input, select {font-size: 16px !important;}
-button {min-height: 44px;}
+:root {--vy-accent: #1f6f50; --vy-muted: #5b6770;}
+.gradio-container {max-width: 820px !important; margin: 0 auto !important; padding: 0 10px env(safe-area-inset-bottom) 10px !important;}
 footer {display: none !important;}
+textarea, input, select {font-size: 16px !important;}            /* iOS does not zoom into a field of 16 px */
+button {min-height: 44px; border-radius: 6px !important;}       /* touch target, small fixed radius, no pill */
+*:focus-visible {outline: 3px solid var(--vy-accent) !important; outline-offset: 2px;}
+.gradio-container {overflow-x: hidden !important; max-width: min(820px, 100vw) !important; box-sizing: border-box;}
+.sidebar-parent {padding-left: 0 !important; margin-left: 0 !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box; transform: none !important;}   /* the sidebar's toggle sits in the header, the page never gets wider than the screen */
+#vy-head {display: flex; flex-wrap: nowrap !important; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 5; background: var(--body-background-fill); padding: 8px 0 6px 36px;}
+#vy-head > * {min-width: 0 !important; flex: 0 1 auto !important; width: auto !important;}
+#vy-head > #vy-chip {flex: 1 1 auto !important;}
+#vy-head > .vy-title {flex: 0 0 auto !important;}
+#vy-head > #vy-settings-btn {flex: 0 0 auto !important; padding: 0 12px !important; margin-left: auto !important;}
+#vy-head .vy-title, #vy-head .vy-title * {font-weight: 650; font-size: 18px; margin: 0; white-space: nowrap;}
+#vy-chip, #vy-chip * {color: var(--vy-muted); font-size: 13px; margin: 0; min-width: 0 !important; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+#vy-settings-btn {flex: 0 0 auto; min-width: 44px; max-width: 140px;}
+#vy-chat {height: calc(100dvh - 190px) !important; min-height: 320px; border: none !important;}
+#vy-chat .message {font-size: 16px; line-height: 1.5;}
+#vy-input {position: sticky; bottom: 0; z-index: 5; background: var(--body-background-fill); padding-bottom: calc(6px + env(safe-area-inset-bottom));}
+.vy-note {color: var(--vy-muted); font-size: 13px;}
 .warn {color: #b42318; font-weight: 600;}
+@media (max-width: 640px) {
+  .gradio-container {padding: 0 6px env(safe-area-inset-bottom) 6px !important;}
+  #vy-head > #vy-chip {display: none !important;}          /* the status is in the settings on a phone */
+  #vy-chat {height: calc(100dvh - 170px) !important;}
+}
 """
+EXAMPLES = ["Erkläre mir in zwei Sätzen, was Skonto ist.", "Ein Laptop kostet 849 Euro netto. Was kostet er brutto?", "Schreib eine kurze Terminbestätigung für Dienstag 10 Uhr.", "Welcher Wochentag ist der 24.12.2026?"]
 
 
 def telemetry_markdown(results: list[dict]) -> str:
@@ -85,7 +110,7 @@ def build_ui(lab: Lab):
             lab.backend.select(klass)
         notes = ingest(files, history)
         if notes:
-            history.append({"role": "assistant", "content": "**Angehängt (experimentell):**\n" + "\n".join("- " + n for n in notes)})
+            history.append({"role": "assistant", "content": "Angehängt:\n" + "\n".join("- " + n for n in notes)})
         if not text:
             lab.sessions[lab.current]["messages"] = history
             yield gr.update(value=None), history, telemetry_markdown(state["last"]), status_line()
@@ -96,6 +121,8 @@ def build_ui(lab: Lab):
         history.append({"role": "user", "content": text})
         modes = list(MODES[mode_label])
         state["last"] = []
+        state.setdefault("idx", {})
+        head = (lambda m: f"**{LABEL[m]}**\n\n") if len(modes) > 1 else (lambda m: "")
         for m in modes:
             live = {"text": "", "done": False}
             out: dict = {}
@@ -109,19 +136,20 @@ def build_ui(lab: Lab):
 
             th = threading.Thread(target=work, daemon=True)
             th.start()
-            history.append({"role": "assistant", "content": f"**{LABEL[m]}** (lädt oder arbeitet …)"})
+            history.append({"role": "assistant", "content": head(m) + "_arbeitet …_"})
             while not live["done"]:
                 time.sleep(0.2)
                 if live["text"]:
-                    history[-1] = {"role": "assistant", "content": f"**{LABEL[m]}**\n\n{live['text']}"}
+                    history[-1] = {"role": "assistant", "content": head(m) + live["text"]}
                 yield gr.update(value=None), history, telemetry_markdown(state["last"]), status_line()
             if "error" in out:
-                history[-1] = {"role": "assistant", "content": f"**{LABEL[m]}** — Fehler: {out['error']}"}
+                history[-1] = {"role": "assistant", "content": head(m) + f"Fehler: {out['error']}"}
             else:
                 r = out["r"]
                 state["last"].append(r)
                 warn = "\n\n<span class='warn'>Speicherbudget überschritten</span>" if r["budget_ueberschritten"] else ""
-                history[-1] = {"role": "assistant", "content": f"**{LABEL[m]}**\n\n{r['answer']}{warn}" + ("\n\n_(abgebrochen)_" if r["status"] == "cancelled" else "")}
+                history[-1] = {"role": "assistant", "content": head(m) + f"{r['answer']}{warn}" + ("\n\n_(abgebrochen)_" if r["status"] == "cancelled" else "")}
+                state["idx"][len(history) - 1] = r
             sess["messages"] = history
             yield gr.update(value=None), history, telemetry_markdown(state["last"]), status_line()
 
@@ -239,49 +267,73 @@ def build_ui(lab: Lab):
         lab.reset()
         return [], gr.update(choices=session_choices(), value=lab.current), telemetry_markdown([]), "Alles gelöscht: Gespräche, Anhänge, Bewertungen."
 
-    with gr.Blocks(title="Vyvy AI", head=HEAD, css=CSS, analytics_enabled=False, delete_cache=(60, 300), theme=gr.themes.Soft()) as demo:
-        gr.Markdown("**Vyvy AI** · persönliche Testumgebung (experimentell, nicht der Release-Umfang)")
-        with gr.Row():
-            klass = gr.Dropdown(list(CLASSES), value=list(CLASSES)[0], label="Modell", scale=3, interactive=lab.backend is not None)
-            mode = gr.Dropdown(list(MODES), value=list(MODES)[0], label="Modus", scale=3)
-        web_box = gr.Checkbox(label="Websuche erlauben (öffentliche Quellen, aus ist Standard)", value=lab.web_search)
-        learn_box = gr.Checkbox(label="Lernen und Gedächtnis erlauben (speichert nur, was Sie bestätigen; löschbar mit „Vergiss alles“)", value=lab.lernen)
-        status = gr.Markdown(status_line())
-        with gr.Row():
-            sessions = gr.Dropdown(session_choices(), value=lab.current, label="Gespräche", scale=4)
-            new = gr.Button("Neues Gespräch", scale=2)
-        chat = gr.Chatbot(type="messages", height="52dvh", show_copy_button=True, label="", render_markdown=True)
-        box = gr.MultimodalTextbox(placeholder="Frage stellen, Dateien anhängen oder sprechen", file_count="multiple", sources=["upload", "microphone"], show_label=False, submit_btn=True, stop_btn=True, lines=1, max_lines=5)
-        with gr.Accordion("Messwerte (eingeklappt)", open=False):
-            tel = gr.Markdown(telemetry_markdown([]))
-        with gr.Accordion("Bewerten und Bericht", open=False):
-            which_n = gr.Number(value=0, label="Antwort Nr. (bei Vergleich: 0 = Vyvy, 1 = ohne Produktkern, 2 = Rohmodell)", precision=0)
-            tags = gr.CheckboxGroup(TAGS, label="Kategorie")
-            expected = gr.Textbox(label="Erwartet (optional)")
-            note = gr.Textbox(label="Anmerkung (optional)")
-            rate_btn = gr.Button("Bewertung merken")
-            ok = gr.Checkbox(label="Ich habe die Texte gelesen und gebe den Bericht weiter")
-            report_btn = gr.Button("Bereinigten Bericht erstellen")
-            report_file = gr.File(label="Bericht")
-        with gr.Accordion("Modelle und Archiv (Diagnose)", open=False):
-            mstat = gr.Markdown("")
-            mcheck = gr.Button("Modelldateien und Archivzugriff prüfen")
-            which = gr.Radio(["edge", "professional"], value="edge", label="Klasse")
-            mrestore = gr.Button("Eingefrorene Datei aus dem privaten Archiv holen und prüfen")
-            mout = gr.Textbox(label="Ergebnis", lines=3)
-            sstart = gr.Button("Messreihe starten (unbekannte Aufgaben, vier Wege, Lernversuch; dauert lange)")
-            sstate = gr.Button("Messreihe: Stand anzeigen")
-            sout = gr.Textbox(label="Messreihe", lines=8)
-            upd = gr.Button("Aktualisieren und neu starten (neuester Stand von main)")
-            uout = gr.Markdown("")
-        with gr.Accordion("Einstellungen (experimentell)", open=False):
-            demo_box = gr.Checkbox(label="Demodaten einschalten (synthetischer Kalender, Aufgaben und Mail, nicht Ihre)", value=lab.demo)
-        with gr.Accordion("Löschen", open=False):
-            clear = gr.Button("Anhänge und Gespräche löschen")
-            wipe = gr.Button("Alles löschen (auch Bewertungen)")
-        msg = gr.Markdown("")
-        send = box.submit(on_send, [box, klass, mode, chat], [box, chat, tel, status])
+    theme = gr.themes.Base(primary_hue=gr.themes.Color(c50="#eef6f2", c100="#d5ebe0", c200="#acd6c2", c300="#7fbe9f", c400="#4f9f7b", c500="#1f6f50", c600="#1a5e44", c700="#154c37", c800="#103a2a", c900="#0b281d", c950="#071a13"),
+                           neutral_hue="stone", radius_size=gr.themes.sizes.radius_sm, font=["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"])
+
+    def chip():
+        b = lab.backend
+        model = (b.klass.capitalize() if b is not None else "Entwicklung") + (" · geladen" if b is not None and b.active else "")
+        return f"{model} · Websuche {'an' if lab.web_search else 'aus'} · Lernen {'an' if lab.lernen else 'aus'}"
+
+    def on_example(ev: gr.SelectData):
+        return {"text": ev.value["text"] if isinstance(ev.value, dict) else str(ev.value), "files": []}
+
+    def on_like(ev: gr.LikeData):
+        r = state.get("idx", {}).get(ev.index[0] if isinstance(ev.index, (list, tuple)) else ev.index)
+        if r is None:
+            return "Zu dieser Nachricht gibt es keine Messung."
+        lab.rate(r, ["Gut"] if ev.liked else ["Fehlerhaft"])
+        return f"Danke, Bewertung gemerkt ({len(lab.ratings)} insgesamt)."
+
+    with gr.Blocks(title="Vyvy AI", head=HEAD, css=CSS, analytics_enabled=False, delete_cache=(60, 300), theme=theme, fill_height=True) as demo:
+        with gr.Sidebar(label="Einstellungen", open=False, position="left", width=340) as side:
+            new = gr.Button("Neues Gespräch", variant="primary")
+            sessions = gr.Dropdown(session_choices(), value=lab.current, label="Gespräche")
+            klass = gr.Dropdown(list(CLASSES), value=list(CLASSES)[0], label="Modell", interactive=lab.backend is not None)
+            mode = gr.Dropdown(list(MODES), value=list(MODES)[0], label="Antwortweg")
+            web_box = gr.Checkbox(label="Websuche erlauben (öffentliche Quellen)", value=lab.web_search)
+            learn_box = gr.Checkbox(label="Lernen und Gedächtnis erlauben (nur Bestätigtes, löschbar mit „Vergiss alles“)", value=lab.lernen)
+            demo_box = gr.Checkbox(label="Demodaten (synthetischer Kalender, Aufgaben, Mail)", value=lab.demo)
+            status = gr.Markdown(status_line(), elem_classes="vy-note")
+            with gr.Accordion("Messwerte", open=False):
+                tel = gr.Markdown(telemetry_markdown([]))
+            with gr.Accordion("Bewerten und Bericht", open=False):
+                which_n = gr.Number(value=0, label="Antwort Nr. (Vergleich: 0 Vyvy, 1 ohne Kern, 2 Rohmodell)", precision=0)
+                tags = gr.CheckboxGroup(TAGS, label="Kategorie")
+                expected = gr.Textbox(label="Erwartet (optional)")
+                note = gr.Textbox(label="Anmerkung (optional)")
+                rate_btn = gr.Button("Bewertung merken")
+                ok = gr.Checkbox(label="Ich habe die Texte gelesen und gebe den Bericht weiter")
+                report_btn = gr.Button("Bereinigten Bericht erstellen")
+                report_file = gr.File(label="Bericht")
+            with gr.Accordion("Modelle, Messreihe, Aktualisieren", open=False):
+                mstat = gr.Markdown("")
+                mcheck = gr.Button("Modelldateien und Archivzugriff prüfen")
+                which = gr.Radio(["edge", "professional"], value="edge", label="Klasse")
+                mrestore = gr.Button("Eingefrorene Datei aus dem privaten Archiv holen und prüfen")
+                mout = gr.Textbox(label="Ergebnis", lines=3)
+                sstart = gr.Button("Messreihe starten (dauert lange)")
+                sstate = gr.Button("Messreihe: Stand anzeigen")
+                sout = gr.Textbox(label="Messreihe", lines=8)
+                upd = gr.Button("Aktualisieren und neu starten (neuester Stand)")
+                uout = gr.Markdown("")
+            with gr.Accordion("Löschen", open=False):
+                clear = gr.Button("Anhänge und Gespräche löschen")
+                wipe = gr.Button("Alles löschen (auch Bewertungen)", variant="stop")
+            msg = gr.Markdown("", elem_classes="vy-note")
+        with gr.Row(elem_id="vy-head", equal_height=True):
+            gr.Markdown("Vyvy AI", elem_classes="vy-title", container=False)
+            head_chip = gr.Markdown(chip(), elem_id="vy-chip", container=False)
+            settings_btn = gr.Button("Einstellungen", elem_id="vy-settings-btn", size="sm", scale=0, min_width=0)
+        chat = gr.Chatbot(type="messages", elem_id="vy-chat", show_copy_button=True, show_label=False, render_markdown=True, layout="bubble", feedback_options=("Like", "Dislike"),
+                          placeholder="**Wie kann ich helfen?**\n\nFragen, rechnen, schreiben, Dokumente auswerten. Anhänge und Sprache über das Feld unten. Experimentelle Testumgebung, nicht der Release-Umfang.",
+                          examples=[{"text": e} for e in EXAMPLES])
+        box = gr.MultimodalTextbox(placeholder="Nachricht schreiben", file_count="multiple", sources=["upload", "microphone"], show_label=False, submit_btn=True, stop_btn=True, lines=1, max_lines=6, elem_id="vy-input")
+        send = box.submit(on_send, [box, klass, mode, chat], [box, chat, tel, status]).then(chip, None, head_chip)
         box.stop(on_stop, None, None, cancels=[send])
+        chat.example_select(on_example, None, box)
+        chat.like(on_like, None, msg)
+        settings_btn.click(lambda: gr.Sidebar(open=True), None, side)
         new.click(on_new, None, [chat, sessions, tel])
         sessions.input(on_pick, sessions, chat)
         rate_btn.click(on_rate, [tags, expected, note, which_n], msg)
@@ -292,8 +344,9 @@ def build_ui(lab: Lab):
         mrestore.click(on_restore, which, mout)
         sstart.click(on_series_start, None, sout)
         sstate.click(on_series_state, None, sout)
-        web_box.input(on_web, web_box, status)
-        learn_box.input(on_learn, learn_box, status)
+        web_box.input(on_web, web_box, status).then(chip, None, head_chip)
+        learn_box.input(on_learn, learn_box, status).then(chip, None, head_chip)
+        klass.input(lambda *_: None, None, None).then(chip, None, head_chip)
         demo_box.input(on_demo, demo_box, [chat, sessions, status, msg])
         wipe.click(on_wipe, None, [chat, sessions, tel, msg])
     return demo

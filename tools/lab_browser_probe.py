@@ -39,7 +39,7 @@ def ask(page, text: str, files: list[str] | None = None) -> str:
     if files:
         page.set_input_files('input[type="file"]', files)
         time.sleep(1.0)
-    box = page.get_by_placeholder("Frage stellen").first
+    box = page.get_by_placeholder("Nachricht schreiben").first
     box.fill(text)
     box.press("Enter")
     return wait_answer(page, before)
@@ -59,7 +59,7 @@ def drive(url: str, out: Path, files_dir: Path | None = None, professional: bool
         ctx = b.new_context(**p.devices["iPhone 13"])
         page = ctx.new_page()
         page.goto(url, wait_until="networkidle", timeout=60000)
-        page.get_by_placeholder("Frage stellen").first.wait_for(timeout=60000)
+        page.get_by_placeholder("Nachricht schreiben").first.wait_for(timeout=60000)
         page.screenshot(path=str(out / "01-start.png"))
         rep["status_angezeigt"] = page.locator("body").inner_text()[:900]
         for k, q in enumerate(["Was habe ich morgen im Kalender?", "Woher hast du die Info?", "Welches Datum haben wir?", "Wie ist das Wetter?"], 1):
@@ -68,22 +68,29 @@ def drive(url: str, out: Path, files_dir: Path | None = None, professional: bool
         page.screenshot(path=str(out / "02-vier-fragen.png"))
         if files_dir is not None:
             fs = sorted(str(f) for f in files_dir.iterdir())
-            page.get_by_text("Einstellungen (experimentell)").click()
-            page.get_by_label("Demodaten einschalten", exact=False).check()
+            page.get_by_role("button", name="Einstellungen").first.click()
+            time.sleep(0.8)
+            page.get_by_label("Demodaten", exact=False).check()
             time.sleep(1.5)
             for q, names in [("Wie hoch ist die Summe der Preise in den Angeboten?", ["angebote.xlsx"]), ("Wie hoch ist die Monatsmiete im Mietvertrag?", ["vertrag.pdf"]), ("Und die Kaution?", []),
                              ("Wie hoch ist der Bruttobetrag der Rechnung RE-2026-4711?", ["rechnung.png"]), ("Wie lang ist die Lieferfrist im gescannten Brief?", ["scan.pdf"])]:
                 t0 = time.monotonic()
                 step("Datei: " + q, dateien=names, antwort=ask(page, q, [f for f in fs if Path(f).name in names] or None), sekunden=round(time.monotonic() - t0, 1))
             page.screenshot(path=str(out / "03-dateien.png"))
-        page.get_by_text("Neues Gespräch").click()
+        page.get_by_role("button", name="Einstellungen").first.click()
+        time.sleep(0.8)
+        page.get_by_text("Neues Gespräch").first.click()
         time.sleep(1.0)
         step("neues Gespräch: Folgefrage ohne Vorgänger", antwort=ask(page, "Und die Kaution?"))
-        page.get_by_text("Messwerte (eingeklappt)").click()
+        page.get_by_role("button", name="Einstellungen").first.click()
+        time.sleep(0.8)
+        page.get_by_text("Messwerte").first.click()
         time.sleep(0.5)
         rep["messwerte_angezeigt"] = page.locator("body").inner_text()[-1500:]
         page.screenshot(path=str(out / "04-messwerte.png"))
         if professional:
+            page.get_by_role("button", name="Einstellungen").first.click()
+            time.sleep(0.8)
             page.get_by_label("Modell").first.click()
             page.get_by_text("Professional").first.click()
             step("Modellwechsel Professional", antwort=ask(page, "Welches Datum haben wir?"))
