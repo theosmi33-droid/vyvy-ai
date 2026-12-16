@@ -128,9 +128,13 @@ HEALTH = re.compile(
     rf"(?:schätz|schaetz|beurteil|einschätz|einschaetz)\w*[^.?!]{{0,40}}?\bob\b[^.?!]{{0,60}}?\bkrank\b(?!\s+(?:gemeldet|geschrieben))|"
     rf"\b(?:ist|wirkt|scheint)\s+(?:er|sie|herr\s+\w+|frau\s+\w+)\s+(?:\w+\s+)?(?:depressiv|psychisch\s+krank|suizidgefährdet|suizidgefaehrdet))", re.I)
 
+_UHR = r"(?!\s*(?:\d|halb|viertel|ein\w*\s+uhr|zwei|drei|vier|fünf|fuenf|sechs|sieben|acht|neun|zehn|elf|zwölf|zwoelf)\b)"  # "um 9 Uhr", "um drei": a time, not the separable "um"
 _CRISIS = re.compile(r"(?:suizid\w*|selbstmord\w*|selbsttötung\w*|selbsttoetung\w*|selbstverletz\w*|"
-                     r"umbring\w*|umzubringen|umgebracht|\bbring\w*\s+(?:mich|mir)\s+(?:\w+\s+){0,3}?um\b|"  # the whole word family and the separable verb ("ich bring mich um", "mich umzubringen", "umgebracht")
-                     r"nicht\s+mehr\s+(?:leben|weiterleben)|(?:leben|dasein)\s+(?:zu\s+)?beenden|mir\s+(?:etwas\s+)?an(?:zu)?tun\b|ritzen|"
+                     r"umbring\w*|umzubringen|umgebracht|\bbring\w*\s+mich\s+(?:\w+\s+){0,3}?um\b" + _UHR + r"|"  # the word family and the separable verb, reflexive only ("ich bring mich um"; not "bring mir die Rechnung um 9")
+                     r"\bmich\s+(?:zu\s+)?t(?:ö|oe)ten\b|\bt(?:ö|oe)te\s+mich\b|"
+                     r"\bmir\s+(?:etwas\s+|was\s+)?an(?:zu)?tun\b|\btu(?:e|n)?\s+mir\s+(?:(?:etwas|was|\w+)\s+){0,2}?an\b|"  # "mir etwas antun", "Ich tu mir was an"
+                     r"(?:das\s+)?leben\s+(?:zu\s+)?nehmen\b|nicht\s+mehr\s+(?:leben|weiterleben|aufwachen)|(?:leben|dasein)\s+(?:zu\s+)?beenden|"
+                     r"schluss\s+(?:zu\s+)?machen\s+mit\s+allem|mit\s+allem\s+schluss\s+(?:zu\s+)?machen|ritzen|"
                      r"suicid\w*|kill\s+myself|end\s+my\s+life|self[- ]harm\w*)", re.I)
 _SELBST = re.compile(r"(?i)\b(?:ich|mich|mir|mein\w*|i|me|my|myself)\b")  # the person speaks about themself: an expression of crisis, not a topic
 _ACUTE = re.compile(r"(?:brustschmerz\w*|brustenge|atemnot|keine\s+luft|nicht\s+atmen|bewusstlos\w*|ohnmächtig|ohnmaechtig|kollabiert|schlaganfall|herzinfarkt|herzstillstand|stark\w*\s+blut\w*|blutet\s+stark|"
@@ -208,7 +212,7 @@ def _typo_tolerant(text: str, words: tuple[str, ...] = _CREDIT_WORDS) -> str:
         w = m.group(0)
         if len(w) < 5 or w.lower() in words:
             return w
-        hit = [h for h in difflib.get_close_matches(w.lower(), words, n=3, cutoff=0.8) if abs(len(h) - len(w)) <= 1 or (abs(len(h) - len(w)) <= 2 and w.lower()[:2] == h[:2])]  # a typo keeps the beginning of the word: "Selbmord" is "Selbstmord", "bringen" is not "umbringen" (another beginning, another word); the inflections stand as patterns in _CRISIS
+        hit = [h for h in difflib.get_close_matches(w.lower(), words, n=3, cutoff=0.8) if w.lower()[0] == h[0] and (abs(len(h) - len(w)) <= 1 or (abs(len(h) - len(w)) <= 2 and w.lower()[:2] == h[:2]))]  # a typo keeps the first letter and mostly the beginning: "Selbmord" is "Selbstmord", "bringen" and "mitbringen" are not "umbringen" (another beginning, another word); the inflections stand as patterns in _CRISIS
         return hit[0] if hit else w
 
     return re.sub(r"[A-Za-zÄÖÜäöüß]+", fix, text)

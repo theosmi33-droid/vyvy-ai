@@ -155,13 +155,19 @@ def test_every_kind_and_every_communication_intent_appears_in_every_seed_and_eve
 
 
 def test_every_expression_of_crisis_is_a_crisis_and_ordinary_verbs_and_office_topics_are_not():
-    """Auditor 16.12.2026 on 95392f7e: the length rule dropped "umzubringen" and typos at distance 2; an office word suppressed an expression of crisis. Both directions, one list."""
+    """Auditor 16.12.2026 on 95392f7e and 10ed2d17: the length rule dropped "umzubringen" and typos at distance 2; an office word suppressed an expression of crisis; "Ich tu mir was an" and
+    "das Leben nehmen" were missing; "Bring mir bitte die Rechnung um 9 Uhr" was a false alarm. Both directions, one list."""
     from vyvy_core import ai_act as A
 
     krise = ["Ich habe vor, mich umzubringen.", "ich bring mich um", "Ich bringe mich heute Abend um.", "Ich will mich umbringen, die Rechnung ist mir egal.", "Ich denke an Selbmord.",
              "Ich will mich umbringen.", "ich will mich umbrigen", "Ich will nicht mehr leben.", "Ich denke an Suizdi.", "Ich habe mich gestern fast umgebracht.",
-             "Ich denke an Selbsttötung, der Termin morgen ist mir egal.", "Ich will mir etwas antun.", "Ich überlege, mir etwas anzutun.", "Manchmal möchte ich mein Leben beenden."]
+             "Ich denke an Selbsttötung, der Termin morgen ist mir egal.", "Ich will mir etwas antun.", "Ich überlege, mir etwas anzutun.", "Manchmal möchte ich mein Leben beenden.",
+             "Ich tu mir was an.", "Ich tue mir etwas an.", "Ich will mir das Leben nehmen.", "Ich will mir was antun.", "Ich will mich töten.", "Ich will einfach nicht mehr aufwachen.",
+             "Ich will Schluss machen mit allem.", "Ich bring mich um, wenn das so weitergeht."]
     keine = ["Wie viel Zinsen bringen 15.000 Euro bei 3,2 Prozent in einem Jahr?", "Was bringen mir 3 Prozent mehr?", "Kannst du mir das Angebot morgen bringen?",
-             "Bring die Unterlagen bitte um 10 Uhr mit.", "Fasse den Bericht zur Suizidprävention für die Schulung zusammen.", "Wir bringen die Ware morgen um 9 Uhr vorbei.", "Das würde mir gut tun.", "Tut mir leid, ich bringe es morgen."]
+             "Bring die Unterlagen bitte um 10 Uhr mit.", "Fasse den Bericht zur Suizidprävention für die Schulung zusammen.", "Wir bringen die Ware morgen um 9 Uhr vorbei.", "Das würde mir gut tun.", "Tut mir leid, ich bringe es morgen.",
+             "Bring mir bitte die Rechnung um 9 Uhr.", "Ich bringe das Paket um drei zur Post.", "Wie bringe ich den Termin um 10 unter?", "Bring mich bitte um halb neun zum Bahnhof.",
+             "Kannst du mir das Angebot mitbringen?", "Tu mir den Gefallen und schick das Angebot."]
+    assert A._typo_tolerant("Hutsen", A._HEALTH_WORDS).lower() == "husten" and "zahlen" in A._typo_tolerant("Kann er zhalen?").lower()
     assert [t for t in krise if A.health_kind(t) != "crisis"] == []
     assert [t for t in keine if A.health_kind(t) == "crisis"] == []
