@@ -446,7 +446,7 @@ def folge(text: str, lauf: Lauf) -> list[str]:
     for n, v in lauf.rechnungen.items():  # a broken chain: an intermediate result that no later calculation used and the answer does not name ("discount to 882, then tax on 980 again")
         if not lauf.kette_gemeldet and n != lauf.letzte and v.quantize(Decimal("0.01")) not in weiter | genannt:
             lauf.kette_gemeldet = True
-            probleme.append(f"Zwischenergebnis {n.replace('_', ' ')} = {T.de_number(v.quantize(Decimal('0.01')))} wird nicht weiterverwendet; rechne mit ihm weiter oder nenne es")
+            probleme.append(f"Zwischenergebnis {n} = {T.de_number(v.quantize(Decimal('0.01')))} wird nicht weiterverwendet. Rechne mit ihm weiter: setze {n} als Grundwert oder im Ausdruck der nächsten Rechnung ein (nicht den Ausgangswert); frage nicht nach")
     alt = {x.quantize(Decimal("0.01")) for x in T.numbers_in_text(lauf.kontext)}
     if genannt and not (genannt & neu) and genannt <= alt and lauf.letzte in lauf.rechnungen:
         probleme.append(f"Die Antwort wiederholt nur Zahlen aus dem bisherigen Gespräch; gerechnet ist jetzt {T.de_number(lauf.rechnungen[lauf.letzte].quantize(Decimal('0.01')))}")
