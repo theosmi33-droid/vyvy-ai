@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -87,6 +88,35 @@ def evidence(queue: dict, state: dict, change: str, covers=covers) -> list[dict]
     return need
 
 
+def public_run(runner=None) -> dict | None:
+    """The last finished public test run (tests.yml) on main, read with gh; None when gh or the network is not there (then nothing is claimed). A red run must not stay
+    unnoticed over further landings (16.12.2026: red from b3996bb5 to 828772f0 over many landings): it is a FAIL until a landing names it as the one it repairs."""
+    import shutil
+    import subprocess
+
+    if runner is None:
+        if not shutil.which("gh"):
+            return None
+        def runner(cmd):
+            return subprocess.run(cmd, capture_output=True, text=True, timeout=30, cwd=ROOT).stdout
+    try:
+        out = runner(["gh", "run", "list", "--workflow", "tests.yml", "--branch", "main", "--status", "completed", "--limit", "1", "--json", "databaseId,headSha,conclusion"])
+        runs = json.loads(out or "[]")
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    return runs[0] if runs else None
+
+
+def public_run_line(run: dict | None, repaired: str = "") -> tuple[bool, str]:
+    if run is None:
+        return True, "ok   Öffentlicher Testlauf            nicht lesbar (kein gh oder kein Netz), nichts behauptet"
+    if run.get("conclusion") in ("success", "skipped"):
+        return True, f"ok   Öffentlicher Testlauf            grün auf {str(run.get('headSha'))[:8]}"
+    if repaired and repaired == str(run.get("databaseId")):
+        return True, f"ok   Öffentlicher Testlauf            rot auf {str(run.get('headSha'))[:8]} (Lauf {run.get('databaseId')}), diese Landung repariert ihn"
+    return False, f"FAIL Öffentlicher Testlauf            {run.get('conclusion')} auf {str(run.get('headSha'))[:8]} (Lauf {run.get('databaseId')}): erst beheben; eine Reparatur nennt ihn mit VYVY_REPARIERT_LAUF={run.get('databaseId')}"
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -100,7 +130,9 @@ def main(argv: list[str] | None = None) -> int:
         res = run_matrix(a.only)
         for dim, v in res.items():
             print(f"{'ok  ' if v['ok'] else 'FAIL'} {dim:28} {v['passed']} bestanden, {v['failed']} rot")
-        return 0 if all(v["ok"] for v in res.values()) else 1
+        ok_public, line = public_run_line(public_run(), os.environ.get("VYVY_REPARIERT_LAUF", ""))
+        print(line)
+        return 0 if all(v["ok"] for v in res.values()) and ok_public else 1
     change, files = last_request_path_change(a.base)
     if not change:
         print("Keine Änderung am Weg jeder Anfrage seit", a.base, "- kein Echtlauf nötig.")

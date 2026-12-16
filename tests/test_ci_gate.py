@@ -96,3 +96,20 @@ def test_skipped_tests_are_counted_by_class_and_an_unknown_module_is_named(tmp_p
     x.write_text('<testsuites><testsuite tests="2" failures="0" errors="0" skipped="1"><testcase classname="tests.test_host_contract" name="a"><skipped message="blocked"/></testcase><testcase classname="tests.test_x" name="b"/></testsuite></testsuites>', encoding="utf-8")
     r = G.summarize(str(x), "s")
     assert r["skipped_by_class"] == {"host_blocked": 1} and r["unclassified_skips"] == []
+
+
+
+def test_a_red_public_run_is_a_fail_of_the_matrix_until_a_landing_names_it_as_repaired():
+    import json as J
+    import sys as S
+    from pathlib import Path as P
+
+    S.path.insert(0, str(P(__file__).resolve().parent.parent / "tools"))
+    import regression_matrix as M
+
+    rot = M.public_run(lambda cmd: J.dumps([{"databaseId": 4987, "headSha": "2bddb4193f84", "conclusion": "failure"}]))
+    ok, line = M.public_run_line(rot)
+    assert not ok and line.startswith("FAIL") and "4987" in line
+    assert M.public_run_line(rot, "4987")[0] and not M.public_run_line(rot, "1")[0]
+    assert M.public_run_line(M.public_run(lambda cmd: J.dumps([{"databaseId": 1, "headSha": "abc", "conclusion": "success"}])))[0]
+    assert M.public_run_line(None)[0]  # gh or network missing: nothing claimed, nothing blocked
