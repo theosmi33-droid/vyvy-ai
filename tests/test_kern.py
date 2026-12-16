@@ -334,3 +334,17 @@ def test_a_stuck_loop_ends_early_and_a_failure_with_the_switch_off_says_how_to_g
     assert r["status"] == "partial" and len(chat.gesehen) <= 5 and "Die Websuche ist ausgeschaltet" in r["text"], (len(chat.gesehen), r["text"])
     chat = skript(*[{"aktion": "rechne", "args": ["x", "123*456"]}] * 12)
     assert "Die Websuche ist ausgeschaltet" not in K.loese(chat, "Frage", HEUTE, web=True)["text"]
+
+
+def test_the_same_call_in_one_run_is_answered_from_the_cache_and_costs_no_network_budget():
+    urls = []
+
+    def quelle(url):
+        urls.append(url)
+        return [{"display_name": "Ort", "lat": "53.5", "lon": "10.0"}]
+
+    chat = skript({"aktion": "ort", "args": ["Hamburg"]}, {"aktion": "ort", "args": ["Köln"]}, {"aktion": "ort", "args": ["Hamburg"]}, {"aktion": "antwort", "text": "Hamburg liegt bei 53.5 Grad Breite."})
+    r = K.loese(chat, "Wo liegt Hamburg?", HEUTE, fetch=quelle, web=True)
+    assert r["status"] == "answered" and len(urls) == 2 and any("bereits abgefragt" in m for m in chat.gesehen[3]), (r, urls)
+    with pytest.raises(ValueError):
+        K.fuehre_aus("rechne", ["nur_name"], K.Lauf("x", HEUTE))
