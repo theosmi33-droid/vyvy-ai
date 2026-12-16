@@ -32,7 +32,9 @@ footer {display: none !important;}
 textarea, input, select {font-size: 16px !important;}            /* iOS does not zoom into a field of 16 px */
 button {min-height: 44px; border-radius: 6px !important;}       /* touch target, small fixed radius, no pill */
 *:focus-visible {outline: 3px solid var(--vy-accent) !important; outline-offset: 2px;}
-.gradio-container {overflow-x: hidden !important; max-width: min(820px, 100vw) !important; box-sizing: border-box;}
+.gradio-container {overflow-x: hidden !important; width: 100% !important; max-width: min(820px, 100vw) !important; box-sizing: border-box;}
+#vy-chat, #vy-input, #vy-head {width: 100% !important;}
+main.fillable, main.app {padding-left: 0 !important; padding-right: 0 !important;}   /* the sidebar reserves 32 px on both sides; the header leaves room for its toggle instead */   /* the column keeps its width when the first message arrives */
 .sidebar-parent {padding-left: 0 !important; margin-left: 0 !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box; transform: none !important;}   /* the sidebar's toggle sits in the header, the page never gets wider than the screen */
 #vy-head {display: flex; flex-wrap: nowrap !important; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 5; background: var(--body-background-fill); padding: 8px 0 6px 36px;}
 #vy-head > * {min-width: 0 !important; flex: 0 1 auto !important; width: auto !important;}
