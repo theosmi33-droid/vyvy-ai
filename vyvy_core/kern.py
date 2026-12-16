@@ -537,9 +537,23 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
         if fehlschlaege >= 4:  # four refused calls: no way forward with these tools
             break
         msgs.append({"role": "user", "content": "\n".join(beobachtungen) + "\nBeantwortet das schon die Frage? Dann aktion antwort; sonst ein weiteres Werkzeug, oder antworte mit dem, was belegt ist, und nenne, was fehlt."})
-    gefunden = "\n".join(lauf.funde)
-    teil = "Eine geprüfte Antwort konnte ich nicht formulieren." + (f" Das habe ich gefunden:\n{gefunden}" if gefunden else "") + ("" if web else " Die Websuche ist ausgeschaltet; braucht die Aufgabe aktuelle Daten aus dem Netz, schalten Sie sie ein.")
-    return ergebnis(teil, "partial")
+    return ergebnis(teilergebnis(lauf, web), "partial")
+
+
+def teilergebnis(lauf: Lauf, web: bool) -> str:
+    """What the person gets when no checked answer resulted: the calculated values in plain words (the last one is usually the answer), otherwise what the tools found; the hint on the web search only when the
+    request needed the network (a refused network tool or a question about something current)."""
+    if lauf.rechnungen:
+        werte = list(lauf.rechnungen.items())
+        name, wert = werte[-1]
+        text = f"Gerechnet: **{T.de_number(wert.quantize(Decimal('0.01')))}** ({name.replace('_', ' ')})."
+        if len(werte) > 1:
+            text += " Zwischenschritte: " + "; ".join(f"{n.replace('_', ' ')} {T.de_number(v.quantize(Decimal('0.01')))}" for n, v in werte[:-1]) + "."
+        return text + " Den Satz dazu konnte ich nicht prüfen; bitte die Zahl kurz gegenprüfen."
+    gefunden = "\n".join("- " + f for f in list(dict.fromkeys(x.split(": ", 1)[-1] for x in lauf.funde))[-4:])
+    braucht_netz = any("Websuche ist ausgeschaltet" in p for p in lauf.protokoll) or bool(AKTUELL_PERSOENLICH.search(lauf.anfrage))
+    return ("Dazu habe ich keine geprüfte Antwort." + (f" Gefunden habe ich:\n{gefunden}" if gefunden else "")
+            + (" Für aktuelle Angaben bitte die Websuche einschalten." if braucht_netz and not web else ""))
 
 
 def native_tools(werkzeuge: list[Werkzeug], nur_antwort: bool = False) -> list[dict]:

@@ -179,7 +179,8 @@ def create_app(lab: Lab) -> FastAPI:
                 question = text or "Bitte werte die angehängten Dateien aus."
                 r = lab.ask("A", question, on_token=lambda t: q.put({"type": "token", "text": t}))
                 results[aid] = r
-                msg = {"id": aid, "role": "assistant", "content": r.get("answer", ""), "status": r.get("status"), "seconds": r.get("seconds"), "sources": (r.get("quellen") or [])[:6]}
+                msg = {"id": aid, "role": "assistant", "content": r.get("answer", ""), "status": r.get("status"), "seconds": r.get("seconds"), "sources": (r.get("quellen") or [])[:6],
+                       "debug": {"werkzeug": r.get("werkzeug"), "kern": r.get("kern") or None, "tokens": r.get("tokens"), "speicher_mb": r.get("memory_pss_mb_peak")}}  # for the diagnosis only, never rendered
                 s["messages"].append(msg)
                 q.put({"type": "done", "message": msg})
             except Exception as e:  # noqa: BLE001 - shown to the person, never silent

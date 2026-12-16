@@ -168,7 +168,7 @@ def test_structural_constants_are_allowed_in_a_calculation_but_other_numbers_are
 def test_a_time_of_day_is_no_date_and_a_failed_loop_shows_the_real_findings_once():
     chat = skript({"aktion": "datum", "args": ["Dienstag um 10 Uhr"]}, *[{"aktion": "datum", "args": ["Dienstag " + str(i)]} for i in range(20)])
     r = K.loese(chat, "Ich muss am Dienstag um 10 Uhr beim Kunden sein.", HEUTE)
-    assert r["status"] == "partial" and r["text"].count("datum: Dienstag, 22.12.2026") >= 1 and "10.12.2026" not in r["text"], r["text"]
+    assert r["status"] == "partial" and r["text"].count("Dienstag, 22.12.2026") == 1 and "10.12.2026" not in r["text"], r["text"]
 
 
 def test_the_last_steps_can_only_answer():
@@ -331,9 +331,12 @@ def test_the_series_runner_compares_four_ways_and_the_learning_against_the_contr
 def test_a_stuck_loop_ends_early_and_a_failure_with_the_switch_off_says_how_to_go_on():
     chat = skript(*[{"aktion": "rechne", "args": ["x", "123*456"]}] * 12)
     r = K.loese(chat, "Wie weit ist es von Köln nach Frankfurt?", HEUTE)
-    assert r["status"] == "partial" and len(chat.gesehen) <= 5 and "Die Websuche ist ausgeschaltet" in r["text"], (len(chat.gesehen), r["text"])
+    assert r["status"] == "partial" and len(chat.gesehen) <= 5, (len(chat.gesehen), r["text"])
     chat = skript(*[{"aktion": "rechne", "args": ["x", "123*456"]}] * 12)
-    assert "Die Websuche ist ausgeschaltet" not in K.loese(chat, "Frage", HEUTE, web=True)["text"]
+    assert "Websuche" not in K.loese(chat, "Frage", HEUTE, web=True)["text"]
+    chat = skript({"aktion": "prozent", "args": ["abzug", "980", "10", "netto"]}, {"aktion": "prozent", "args": ["aufschlag", "netto", "19", "brutto"]}, *[{"aktion": "antwort", "art": "rechnung", "text": "Es sind 999 Euro."}] * 4)
+    r = K.loese(chat, "Ein Gerät kostet 980 Euro netto, mit 10 Prozent Rabatt und 19 Prozent Steuer?", HEUTE)
+    assert r["status"] == "partial" and "Gerechnet: **1.049,58** (brutto)" in r["text"] and "netto 882" in r["text"] and "999" not in r["text"] and "Websuche" not in r["text"], r["text"]
 
 
 def test_the_same_call_in_one_run_is_answered_from_the_cache_and_costs_no_network_budget():
