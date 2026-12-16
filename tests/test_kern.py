@@ -162,3 +162,20 @@ def test_structural_constants_are_allowed_in_a_calculation_but_other_numbers_are
     chat = skript({"aktion": "rechne", "args": ["k", "776.7*2*0.30"]}, {"aktion": "antwort", "text": "Hin und zurück kostet die Fahrt {k}."})
     r = K.loese(chat, q, HEUTE)
     assert r["status"] == "answered" and "466,02" in r["text"], r
+
+
+def test_a_time_of_day_is_no_date_and_a_failed_loop_shows_the_real_findings_once():
+    chat = skript({"aktion": "datum", "args": ["Dienstag um 10 Uhr"]}, *[{"aktion": "datum", "args": ["Dienstag " + str(i)]} for i in range(20)])
+    r = K.loese(chat, "Ich muss am Dienstag um 10 Uhr beim Kunden sein.", HEUTE)
+    assert r["status"] == "partial" and r["text"].count("datum: Dienstag, 22.12.2026") >= 1 and "10.12.2026" not in r["text"], r["text"]
+
+
+def test_the_last_steps_can_only_answer():
+    seen = []
+
+    def chat(msgs, schema_, max_tokens):
+        seen.append(schema_["properties"]["aktion"]["enum"])
+        return json.dumps({"aktion": "datum", "args": [f"Tag {len(seen)}"], "text": ""})
+
+    K.loese(chat, "Frage", HEUTE)
+    assert seen[0][0] == "antwort" and len(seen[0]) > 1 and seen[-1] == ["antwort"] and seen[-2] == ["antwort"]
