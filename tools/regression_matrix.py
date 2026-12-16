@@ -116,8 +116,8 @@ def public_run(runner=None) -> dict | None:
 def public_run_line(run: dict | None, repaired: str = "") -> tuple[bool, str]:
     if run is None:
         return True, "ok   Öffentlicher Testlauf            nicht lesbar (kein gh oder kein Netz), nichts behauptet"
-    if run.get("conclusion") in ("success", "skipped") and run.get("ungeprueft", 0) >= 3:  # 16.12.2026: five landings in a row cancelled each other's run, the gate kept saying green
-        return False, f"FAIL Öffentlicher Testlauf            zuletzt grün auf {str(run.get('headSha'))[:8]}, danach {run['ungeprueft']} Landungen ohne entschiedenen Lauf: erst ein Ergebnis abwarten"
+    if run.get("conclusion") in ("success", "skipped") and run.get("ungeprueft", 0) >= 1:  # every landing needs its own decided run, already the first without one is unproven (auditor 16.12.2026)
+        return False, f"FAIL Öffentlicher Testlauf            zuletzt grün auf {str(run.get('headSha'))[:8]}, danach {run['ungeprueft']} Landung(en) ohne entschiedenen Lauf: erst das Ergebnis abwarten"
     if run.get("conclusion") in ("success", "skipped"):
         return True, f"ok   Öffentlicher Testlauf            grün auf {str(run.get('headSha'))[:8]}" + (f" ({run['ungeprueft']} Landung(en) danach noch ohne Ergebnis)" if run.get("ungeprueft") else "")
     if repaired and repaired == str(run.get("databaseId")):

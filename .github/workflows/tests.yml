@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
 
 # A newer push to main contains everything of the older one: its still-running test run is obsolete. Only this development check is cancelled this way; acceptance and measurement runs never are.
-concurrency:
-  group: tests-main
-  cancel-in-progress: true
+concurrency:  # every landing gets its own decided run: a newer push neither cancels a running nor replaces a waiting one (16.12.2026: five landings in a row had no run of their own)
+  group: tests-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
 
 permissions:
   contents: read

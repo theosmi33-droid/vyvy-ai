@@ -115,12 +115,12 @@ def test_a_red_public_run_is_a_fail_of_the_matrix_until_a_landing_names_it_as_re
     assert M.public_run_line(None)[0]  # gh or network missing: nothing claimed, nothing blocked
     # a run cancelled by a newer push decided nothing: the last decided run counts (16.12.2026: the gate blocked on a cancelled run)
     lauf = M.public_run(lambda cmd: J.dumps([{"databaseId": 3, "headSha": "b1bba13b", "conclusion": "cancelled"}, {"databaseId": 2, "headSha": "f91bfd1c", "conclusion": "success"}]))
-    assert lauf["databaseId"] == 2 and M.public_run_line(lauf)[0]
+    assert lauf["databaseId"] == 2 and not M.public_run_line(lauf)[0]  # the cancelled landing has no decided run of its own: unproven, not green
     assert not M.public_run_line(M.public_run(lambda cmd: J.dumps([{"databaseId": 3, "conclusion": "cancelled"}, {"databaseId": 2, "headSha": "x", "conclusion": "failure"}])))[0]
 
 
 
-def test_landings_that_cancel_each_others_public_run_stop_after_three():
+def test_every_landing_needs_its_own_decided_public_run():
     import json as J
     import sys as S
     from pathlib import Path as P
@@ -132,8 +132,8 @@ def test_landings_that_cancel_each_others_public_run_stop_after_three():
         runs = [{"databaseId": 10 + i, "headSha": f"neu{i}", "status": "completed", "conclusion": "cancelled"} for i in range(n_offen)]
         return J.dumps(runs + [{"databaseId": 1, "headSha": "gruen", "status": "completed", "conclusion": "success"}])
 
-    assert M.public_run_line(M.public_run(lambda cmd: liste(2)))[0]
-    ok, line = M.public_run_line(M.public_run(lambda cmd: liste(3)))
-    assert not ok and "3 Landungen ohne entschiedenen Lauf" in line
+    assert M.public_run_line(M.public_run(lambda cmd: liste(0)))[0]
+    ok, line = M.public_run_line(M.public_run(lambda cmd: liste(1)))
+    assert not ok and "1 Landung(en) ohne entschiedenen Lauf" in line  # already the first landing without its own decided run is unproven
     laufend = J.dumps([{"databaseId": 5, "headSha": "x", "status": "in_progress", "conclusion": ""}, {"databaseId": 1, "headSha": "gruen", "status": "completed", "conclusion": "success"}])
-    assert M.public_run_line(M.public_run(lambda cmd: laufend))[0]
+    assert not M.public_run_line(M.public_run(lambda cmd: laufend))[0]  # still running: wait for the result
