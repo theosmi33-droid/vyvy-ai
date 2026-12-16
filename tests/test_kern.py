@@ -527,6 +527,10 @@ def test_the_web_page_serves_the_assistant_and_its_small_interface_works_end_to_
     lab = L.Lab("http://x", "http://x", meta={"profil": "TEST"}, chats={"A": Scripted(chat)})
     c = TestClient(lab_web.create_app(lab))
     assert "Vyvy AI" in c.get("/").text and c.get("/manifest.webmanifest").json()["display"] == "standalone"
+    m = c.get("/manifest.webmanifest").json()
+    assert {"192x192", "512x512"} <= {i["sizes"] for i in m["icons"]} and any(i.get("purpose") == "maskable" for i in m["icons"]) and m["shortcuts"][0]["url"] == "/?neu=1"
+    assert c.get("/icon-180.png").headers["content-type"] == "image/png" and c.get("/icon-180.png").content[:4] == b"\x89PNG" and c.get("/icon-64.png").status_code == 404
+    assert 'rel="apple-touch-icon" href="/icon-180.png"' in c.get("/").text
     st = c.get("/api/state").json()
     sid = st["current"]
     assert st["web"] is False and st["memory"] is False

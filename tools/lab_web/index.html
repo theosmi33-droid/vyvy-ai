@@ -10,7 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icon-180.png">
 <title>Vyvy AI</title>
 <style>
 /* ---- Designsystem: die einzige Quelle für Farben, Schrift, Abstände, Radien, Zustände ---- */
@@ -513,7 +514,14 @@ $("#wipe").onclick = async () => { if (!confirm("Alle Gespräche und Anhänge l�
   setTheme(localStorage.getItem("vyvy-theme") || "system");
   const s = await api("/api/state"); applyState(s);
   if (innerWidth >= 900) toggleLibrary(true);
-  await openSession(s.current); grow();
+  // quick access from the home screen, a shortcut or a share: /?neu=1 starts a new conversation, /?web=1 switches the web search on, /?q=… asks at once (Kurzbefehl, Teilen)
+  const p = new URLSearchParams(location.search);
+  const frage = [p.get("q"), p.get("text"), p.get("url")].filter(Boolean).join(" ").trim();
+  if (p.has("q") || p.has("text") || p.has("url") || p.has("neu") || p.has("web")) history.replaceState(null, "", "/");  // a reload must not ask again
+  if (p.get("web") === "1" && !state.web) applyState(await api("/api/settings", { method: "POST", body: JSON.stringify({ web: true }) }));
+  if (frage || p.get("neu") === "1") await newSession(); else await openSession(s.current);
+  grow();
+  if (frage) send(frage.slice(0, 4000)); else if (matchMedia("(hover: hover)").matches) $("#input").focus();  // on a phone the keyboard opens with the first tap, not on its own
 })();
 </script>
 </body>

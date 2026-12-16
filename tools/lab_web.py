@@ -54,12 +54,22 @@ def create_app(lab: Lab) -> FastAPI:
 
     @app.get("/manifest.webmanifest")
     def manifest():
-        return JSONResponse({"name": "Vyvy AI", "short_name": "Vyvy", "start_url": "/", "display": "standalone", "background_color": "#ffffff", "theme_color": "#1f6f50", "lang": "de",
-                             "icons": [{"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]}, media_type="application/manifest+json")
+        return JSONResponse({"name": "Vyvy AI", "short_name": "Vyvy", "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#F4F1EA", "theme_color": "#1B4965", "lang": "de",
+                             "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+                                       {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}, {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}],
+                             "shortcuts": [{"name": "Neues Gespräch", "url": "/?neu=1", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]},
+                                           {"name": "Mit Websuche fragen", "url": "/?neu=1&web=1", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]}],
+                             "share_target": {"action": "/", "method": "GET", "params": {"title": "q", "text": "text", "url": "url"}}}, media_type="application/manifest+json")
 
     @app.get("/icon.svg")
     def icon():
         return FileResponse(STATIC / "icon.svg", media_type="image/svg+xml")
+
+    @app.get("/icon-{size}.png")
+    def icon_png(size: int):
+        if size not in (180, 192, 512):
+            raise HTTPException(404, "Nicht gefunden")
+        return FileResponse(STATIC / f"icon-{size}.png", media_type="image/png", headers={"Cache-Control": "max-age=86400"})
 
     @app.get("/api/state")
     def state():
