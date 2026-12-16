@@ -444,7 +444,7 @@ class Assistant:
                 return self._finish(who, self._text_edit(who, edit))
             except (TimeoutError, OSError, KeyError, IndexError, ValueError):
                 return self._finish(who, Answer("unavailable", "Das Sprachmodell hat nicht vollständig geantwortet, es wurde nichts ausgeführt. Bitte noch einmal versuchen.", trace={"error": "model"}), event="model_unavailable")
-        if (sysq := T.system_question(utterance)) in ("clock", "source"):  # about the system itself: the clock of the host, the origin of the last answer; no model, no data tool, and the last tool stays the one a follow-up refers to
+        if (sysq := T.system_question(utterance)) in ("clock", "source") and not re.search(r"(?i)\b(?:und|sowie|außerdem)\b", utterance):  # a request with several concerns is answered part by part (`_ask`); # about the system itself: the clock of the host, the origin of the last answer; no model, no data tool, and the last tool stays the one a follow-up refers to
             return self._finish(who, self._system_answer(sysq))
         try:
             ans = self._followup(who, utterance, catalog) or (self._cycle(who, utterance, catalog) if self.agent_cycle else None) or self._calc(who, utterance, catalog) or self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
@@ -668,7 +668,6 @@ class Assistant:
         return Answer("needs_confirmation", f"Entwurf einer Aufgabe, noch nicht angelegt:\n{shown}\nBitte bestätigen.", sources=["Sprachnotiz"], proposal={"action": "task.create", "args": draft.args()},
                       trace={"route": {"tool": "task_from_note", "text": utterance}, "tool": "task_from_note", "followup_of": "task_from_note", "draft_update": changes, **({"date_read_by_code": draft.due} if "due" in changes else {})})
 
-    _FOLLOW_CUE = re.compile(r"(?i)^(?:und|dann|nein|doch|ne|nee|ach|äh|also|hm|moment|warte|halt|sorry|ich meinte|nicht|stattdessen)\b")
 
     @staticmethod
     def _asks_for_other(u: str) -> bool:
@@ -967,8 +966,8 @@ class Assistant:
 
     def _ask(self, who: Identity, utterance: str, catalog: dict, route_override: dict | None = None) -> Answer:
         today = self.today()
-        if route_override is None and T.system_question(utterance) == "weather":  # per part of a request: "was ist überfällig und wie wird das Wetter?" answers the first and names the second
-            return self._system_answer("weather")
+        if route_override is None and T.system_question(utterance) in ("weather", "clock", "source"):  # per part of a request: "was ist überfällig und wie wird das Wetter?" answers the first and names the second
+            return self._system_answer(T.system_question(utterance))
 
         with self._rec.span("route"):
             route, used = (route_override, 0) if route_override is not None else self._route(utterance, catalog)

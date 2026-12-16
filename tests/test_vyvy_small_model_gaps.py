@@ -621,3 +621,11 @@ def test_a_draft_whose_form_of_address_stays_wrong_after_the_second_try_is_shown
     a.free_draft = True
     r = a.ask(ANNA, "Schreib eine Zahlungserinnerung an Herrn Müller wegen Rechnung RE-2026-4711, Anrede mit Du.", cat)
     assert r.status == "written" and "Bitte die Anrede prüfen" in r.text and r.trace["register_warning"], r.text
+
+
+def test_the_date_in_a_request_with_a_second_concern_does_not_swallow_the_second_concern():
+    """Lesebefund des Router-Audits 16.12.2026: „Was ist überfällig und welches Datum haben wir?“ ging komplett an die Uhr."""
+    a, cat = _doc_lab({"tool": "tasks_overdue"})
+    r = a.ask(ANNA, "Was ist überfällig und welches Datum haben wir?", cat)
+    assert "Heute ist" in r.text and "überfällige Aufgaben" in r.text and r.status == "partial", r.text
+    assert "Heute ist" in a.ask(ANNA, "Welches Datum haben wir?", cat).text
