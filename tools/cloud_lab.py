@@ -597,6 +597,13 @@ def main(argv: list[str] | None = None) -> int:
 
                 shutil.rmtree(private, ignore_errors=True)
             return 0
+        def preload():  # the model is loaded while the person opens the page: the first question does not wait for it (a failure shows in the status line and in the first answer, never as a stand-in)
+            try:
+                backend.ensure("frozen")
+            except Exception as e:  # noqa: BLE001
+                print("Vorladen fehlgeschlagen:", type(e).__name__, str(e)[:300], flush=True)
+
+        threading.Thread(target=preload, daemon=True).start()
         cloud_lab_ui.launch(lab, a.port)
         return 0
     pids = a.server_pid
