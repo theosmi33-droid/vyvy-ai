@@ -107,6 +107,9 @@ class Lab:
         self.backend = backend
         from vyvy_core.gedaechtnis import Gedaechtnis
 
+        import lab_netz
+
+        lab_netz.registriere()  # the lab gives the general core its network transport; the product package opens no connection itself (DS-02)
         self.gedaechtnis = Gedaechtnis(os.environ.get("VYVY_LAB_GEDAECHTNIS", ":memory:"))  # the personal lab keeps it in a file (survives a restart); tests use memory
         self.lernen = False  # the person's consent: without it nothing is stored or learned
         self.kern_nativ = False  # the general core asks the model for its own function calls instead of the JSON step (measured against each other)

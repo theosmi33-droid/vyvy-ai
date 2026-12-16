@@ -12,16 +12,13 @@ Daten und Namen der Antwort müssen aus der Anfrage, den Werkzeugergebnissen ode
 from __future__ import annotations
 
 import datetime as dt
-import ipaddress
 import json
 import re
 import html
-import socket
 import time
 import urllib.robotparser
 import urllib.error
 import urllib.parse
-import urllib.request
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 
@@ -108,34 +105,17 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     kette_gemeldet: bool = False  # the hint on an unused intermediate result is given once: after it a discarded wrong value may stay behind
 
 
-def _sicher(host: str) -> None:
-    """Resolve the host and refuse private, loopback and link-local addresses (no access to the inside network)."""
-    for info in socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP):
-        ip = ipaddress.ip_address(info[4][0])
-        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
-            raise ValueError("interne Adresse")
-
-
-class _KeineWeiterleitung(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *a, **k):  # a redirect could lead outside the list: refused
-        return None
+TRANSPORT: dict = {}  # the network transport of the lab ("json", "roh"; tools/lab_netz.py registers it): the product package opens no connection itself (DS-02)
 
 
 def _hole(url: str, hosts: set[str], timeout: float = 20.0) -> object:
+    """A JSON request, allowed only over https to a host of the registry; the transport (inside-address check, no redirect, interval per host) is the lab's adapter."""
     p = urllib.parse.urlsplit(url)
     if p.scheme != "https" or p.hostname not in hosts:
         raise ValueError("Host nicht erlaubt")
-    _sicher(p.hostname)
-    wait = INTERVALL.get(p.hostname, 1.1) - (time.monotonic() - _hole.last.get(p.hostname, 0.0))
-    if wait > 0:
-        time.sleep(wait)
-    _hole.last[p.hostname] = time.monotonic()
-    op = urllib.request.build_opener(_KeineWeiterleitung)
-    with op.open(urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}), timeout=max(2.0, timeout)) as r:  # noqa: S310 - https and host list checked above
-        return json.loads(r.read(MAX_BYTES))
-
-
-_hole.last = {}
+    if "json" not in TRANSPORT:
+        raise ValueError("kein Netzzugang in dieser Umgebung")
+    return TRANSPORT["json"](url, timeout)
 
 
 _ROBOTS: dict = {}
@@ -166,19 +146,9 @@ def _tag_von_namen(name: str) -> str:
 
 
 def _roh(url: str) -> tuple[int, str, bytes, str]:
-    """One GET without following a redirect; every hop is checked by the caller. Returns (status, location, body, content type)."""
-    p = urllib.parse.urlsplit(url)
-    _sicher(p.hostname)
-    wait = INTERVALL.get(p.hostname, 1.1) - (time.monotonic() - _hole.last.get(p.hostname, 0.0))
-    if wait > 0:
-        time.sleep(wait)
-    _hole.last[p.hostname] = time.monotonic()
-    op = urllib.request.build_opener(_KeineWeiterleitung)
-    try:
-        with op.open(urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,text/plain,application/json"}), timeout=20) as r:  # noqa: S310 - https and public address checked above
-            return r.status, "", r.read(MAX_BYTES), r.headers.get("Content-Type", "")
-    except urllib.error.HTTPError as e:
-        return e.code, e.headers.get("Location", "") if e.code in (301, 302, 303, 307, 308) else "", b"", ""
+    if "roh" not in TRANSPORT:
+        raise ValueError("kein Netzzugang in dieser Umgebung")
+    return TRANSPORT["roh"](url)
 
 
 def lies_seite(url: str, roh=None) -> str:

@@ -7,7 +7,8 @@
   "host_blocked": "braucht die echte Hosttestinstanz oder Beschreibung des Hosts: Freigabe-Blocker, kein Cloud-Test möglich, bleibt BLOCKED",
   "research_archived": "Werkzeuge der archivierten Linien (MicroMoE, Qwen2.5, Qwen4, Feinabstimmung) mit torch, transformers, peft: nicht auf dem Produktweg (Eigentümerauftrag 07.12.2026)",
   "measurement_tooling": "Hilfswerkzeug der Messläufe (reportlab für ein Testdokument)",
-  "environment": "fehlendes Hilfsmittel der Prüfumgebung (gcc, FTS5, Zeitzonendaten, git-Checkout, Profil-Lader, Root-Rechte)"
+  "environment": "fehlendes Hilfsmittel der Prüfumgebung (gcc, FTS5, Zeitzonendaten, git-Checkout, Profil-Lader, Root-Rechte)",
+  "lab_tooling": "Weboberfläche und Diagnose des persönlichen Labors (fastapi, httpx, gradio): nicht im öffentlichen Testabbild, läuft im Codespace; experimentell, nicht der Releaseumfang"
  },
  "modules": {
   "test_vyvy_audio_pipeline.py": "product_dependency",
@@ -40,6 +41,8 @@
   "test_win_job.py": "platform",
   "test_engine_pair.py": "platform",
   "test_preflight.py": "environment",
-  "test_aux_load.py": "product_dependency"
+  "test_aux_load.py": "product_dependency",
+  "test_kern.py": "lab_tooling",
+  "test_cloud_lab.py": "lab_tooling"
  }
 }
