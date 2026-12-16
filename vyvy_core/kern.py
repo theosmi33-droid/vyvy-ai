@@ -32,27 +32,30 @@ USER_AGENT = "VyvyLab/0.1 (privates Forschungslabor)"
 # Datenquellen als Daten: Host, Vorlage (https), Argumente in Reihenfolge, gelesene Felder. In der Vorlage darf in { } auch eine Rechnung mit den Argumenten stehen (lon-0.02).
 QUELLEN = {
     "ort": {"was": "Ort oder Adresse suchen: liefert Name, Breite (lat) und Länge (lon), bis zu 3 Treffer (OpenStreetMap-Ortssuche)", "args": ["suche"],
-            "url": "https://nominatim.openstreetmap.org/search?q={suche}&format=json&limit=3&countrycodes=de,at,ch", "felder": [("display_name", "name", 1), ("lat", "lat", 1), ("lon", "lon", 1)]},
+            "url": "https://nominatim.openstreetmap.org/search?q={suche}&format=json&limit=3&countrycodes=de,at,ch", "felder": [("display_name", "name", 1), ("lat", "lat", 1), ("lon", "lon", 1)], "beleg": ("{row.display_name}", "https://www.openstreetmap.org/?mlat={row.lat}&mlon={row.lon}#map=16/{row.lat}/{row.lon}")},
     "umkreis": {"was": "Orte einer Art (z. B. hotel, restaurant, apotheke) im Umkreis von etwa 2 km um einen Ort (Name genügt), ohne Preise", "args": ["art", "ort"], "orte": ["ort"],
-                "url": "https://nominatim.openstreetmap.org/search?q={art}&format=json&limit=8&bounded=1&viewbox={ort.lon-0.02},{ort.lat+0.02},{ort.lon+0.02},{ort.lat-0.02}", "felder": [("name", "name", 1)]},
+                "url": "https://nominatim.openstreetmap.org/search?q={art}&format=json&limit=8&bounded=1&viewbox={ort.lon-0.02},{ort.lat+0.02},{ort.lon+0.02},{ort.lat-0.02}", "felder": [("name", "name", 1)], "beleg": ("{row.display_name}", "https://www.openstreetmap.org/?mlat={row.lat}&mlon={row.lon}#map=16/{row.lat}/{row.lon}")},
     "fahrstrecke": {"was": "Autostrecke zwischen zwei Orten (Namen genügen): liefert km und minuten", "args": ["von", "nach"], "orte": ["von", "nach"],
-                    "url": "https://router.project-osrm.org/route/v1/driving/{von.lon},{von.lat};{nach.lon},{nach.lat}?overview=false", "felder": [("routes.0.distance", "km", 0.001, "einfache Strecke"), ("routes.0.duration", "minuten", 1 / 60, "einfache Fahrzeit")]},
+                    "url": "https://router.project-osrm.org/route/v1/driving/{von.lon},{von.lat};{nach.lon},{nach.lat}?overview=false", "felder": [("routes.0.distance", "km", 0.001, "einfache Strecke"), ("routes.0.duration", "minuten", 1 / 60, "einfache Fahrzeit")],
+                    "beleg": ("Route {von} – {nach} (OpenStreetMap)", "https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route={von.lat},{von.lon};{nach.lat},{nach.lon}")},
 }
 QUELLEN["wikipedia"] = {"was": "Websuche in der freien Enzyklopädie (Wikipedia): Titel und Auszug der besten Treffer, aktuelle und allgemeine Sachfragen", "args": ["suche"],
-                        "url": "https://de.wikipedia.org/w/api.php?action=query&list=search&srsearch={suche}&format=json&srlimit=4&utf8=1", "liste": "query.search", "felder": [("title", "titel", 1), ("snippet", "auszug", 1)]}
+                        "url": "https://de.wikipedia.org/w/api.php?action=query&list=search&srsearch={suche}&format=json&srlimit=4&utf8=1", "liste": "query.search", "felder": [("title", "titel", 1), ("snippet", "auszug", 1)],
+                        "beleg": ("{row.title} – Wikipedia", "https://de.wikipedia.org/wiki/{row.title}")}
 QUELLEN["wikipedia_artikel"] = {"was": "Einleitung eines Wikipedia-Artikels lesen (Titel genau wie im Suchergebnis)", "args": ["titel"],
-                                "url": "https://de.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles={titel}&format=json&redirects=1&utf8=1", "liste": "query.pages.*", "felder": [("extract", "text", 1)]}
+                                "url": "https://de.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles={titel}&format=json&redirects=1&utf8=1", "liste": "query.pages.*", "felder": [("extract", "text", 1)], "beleg": ("{row.title} – Wikipedia", "https://de.wikipedia.org/wiki/{row.title}")}
 # Weitere freie, schlüssellose Schnittstellen (technisch und rechtlich geprüft 16.12.2026: öffentlich dokumentiert, nur lesend, Nutzungsgrenzen eingehalten; Suchmaschinen wie Brave, Bing, Serper brauchen einen Schlüssel und sind nicht eingebunden).
 QUELLEN["nachrichten"] = {"was": "Aktuelle Nachrichtenartikel zu Suchwörtern (GDELT, deutschsprachig): Titel, Quelle, Datum", "args": ["suche"],
                         "url": "https://api.gdeltproject.org/api/v2/doc/doc?query={suche}%20sourcelang:german&mode=artlist&maxrecords=5&format=json&sort=datedesc", "liste": "articles",
-                        "felder": [("title", "titel", 1), ("domain", "quelle", 1), ("seendate", "datum", 1)]}
+                        "felder": [("title", "titel", 1), ("domain", "quelle", 1), ("seendate", "datum", 1)], "beleg": ("{row.title} – {row.domain}", "{row.url!roh}")}
 QUELLEN["duckduckgo"] = {"was": "Kurzantwort zu einem Stichwort (DuckDuckGo Instant Answer, meist englisch): Auszug, Quelle, Adresse", "args": ["suche"],
-                         "url": "https://api.duckduckgo.com/?q={suche}&format=json&no_html=1&skip_disambig=1", "felder": [("Abstract", "text", 1), ("AbstractSource", "quelle", 1), ("AbstractURL", "adresse", 1)]}
+                         "url": "https://api.duckduckgo.com/?q={suche}&format=json&no_html=1&skip_disambig=1", "felder": [("Abstract", "text", 1), ("AbstractSource", "quelle", 1), ("AbstractURL", "adresse", 1)], "beleg": ("{row.Heading} – {row.AbstractSource}", "{row.AbstractURL!roh}")}
 QUELLEN["wetter"] = {"was": "Aktuelles Wetter an einem Ort (Name genügt, Open-Meteo): Temperatur, Niederschlag, Wind", "args": ["ort"], "orte": ["ort"],
                      "url": "https://api.open-meteo.com/v1/forecast?latitude={ort.lat}&longitude={ort.lon}&current=temperature_2m,precipitation,wind_speed_10m&timezone=Europe%2FBerlin",
-                     "felder": [("current.time", "zeit", 1), ("current.temperature_2m", "temperatur_c", 1, "aktuell"), ("current.precipitation", "niederschlag_mm", 1, "aktuell"), ("current.wind_speed_10m", "wind_kmh", 1, "aktuell")]}
+                     "felder": [("current.time", "zeit", 1), ("current.temperature_2m", "temperatur_c", 1, "aktuell"), ("current.precipitation", "niederschlag_mm", 1, "aktuell"), ("current.wind_speed_10m", "wind_kmh", 1, "aktuell")], "beleg": ("Aktuelles Wetter {ort} – Open-Meteo", "https://open-meteo.com/")}
 QUELLEN["wissenschaft"] = {"was": "Wissenschaftliche Veröffentlichungen zu Suchwörtern (OpenAlex): Titel und Jahr", "args": ["suche"],
-                           "url": "https://api.openalex.org/works?search={suche}&per-page=4&select=title,publication_year", "liste": "results", "felder": [("title", "titel", 1), ("publication_year", "jahr", 1)]}
+                           "url": "https://api.openalex.org/works?search={suche}&per-page=4&select=title,publication_year,id", "liste": "results", "felder": [("title", "titel", 1), ("publication_year", "jahr", 1)],
+                           "beleg": ("{row.title} ({row.publication_year}) – OpenAlex", "{row.id!roh}")}
 INTERVALL = {"api.gdeltproject.org": 5.5}  # seconds between two requests to one host (its published limit); all others 1.1
 # Was keine zulässige freie Quelle liefert, steht hier und wird dem Modell gesagt, damit es nichts erfindet.
 LUECKEN = ("Keine freie Quelle eingebunden für: Preise und Fahrpläne von Bahn und Flug, Hotelpreise, Mietwagen, Nachrichten, Kurse; eine Suchmaschine über das ganze Netz gibt es nicht (Wikipedia, Kurzantworten, Nachrichten, Wissenschaft, Wetter, Orte); andere öffentliche Seiten liest `seite` nur über eine bekannte Adresse. "
@@ -101,6 +104,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     rest: object = field(default=lambda: 20.0)  # seconds left for the whole run: every network call is bounded by it
     cache: dict = field(default_factory=dict)  # the same call twice in one run is answered from here: no second network request, no budget used
     letzte: str = ""  # the name of the value calculated last
+    quellen: list = field(default_factory=list)  # what the person can open to check an answer: {titel, url, auszug} per real find
     genutzt: set = field(default_factory=set)  # every number a calculation of this run used (base values, rates, operands)
     kette_gemeldet: bool = False  # the hint on an unused intermediate result is given once: after it a discarded wrong value may stay behind
 
@@ -192,6 +196,30 @@ def _pfad(obj, pfad: str):
     return obj
 
 
+def _beleg(lauf: Lauf, spec: tuple[str, str], row, werte: dict[str, str], auszug: str) -> int:
+    """One find the person can open: title and link filled from the result row ({row.feld}) and the arguments; a full address of the source itself is taken as is ({row.feld!roh}). Only https links."""
+    def fuell(vorlage: str, link: bool) -> str:
+        def sub(m):
+            k, roh = m.group(1).removesuffix("!roh"), m.group(1).endswith("!roh")
+            try:
+                v = str(_pfad(row, k[4:])) if k.startswith("row.") else str(werte.get(k, ""))
+            except (KeyError, IndexError, TypeError, ValueError, StopIteration):
+                v = ""
+            v = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", v))).strip()
+            return v if (roh or not link) else urllib.parse.quote(v.replace(" ", "_") if "wikipedia" in vorlage else v)
+        return re.sub(r"\{([^{}]+)\}", sub, vorlage)
+    titel, url = fuell(spec[0], False).strip(" –"), fuell(spec[1], True)
+    if not (url.startswith("https://") and titel):
+        return 0
+    for n, q in enumerate(lauf.quellen, 1):
+        if q["url"] == url:
+            return n
+    if len(lauf.quellen) >= 8:
+        return 0
+    lauf.quellen.append({"titel": titel[:120], "url": url[:500], "auszug": auszug[:240]})
+    return len(lauf.quellen)  # the number the answer may cite as [n]
+
+
 def _fuelle(vorlage: str, werte: dict[str, str]) -> str:
     def sub(m):
         e = m.group(1)
@@ -270,7 +298,8 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         t = lies_seite(args[0].strip(), fetch if callable(fetch) and getattr(fetch, "roh", False) else None)
         lauf.daten += "\n" + t
         lauf.protokoll.append(f"{urllib.parse.urlsplit(args[0]).hostname} (seite)")
-        return t
+        nr = _beleg(lauf, (urllib.parse.urlsplit(args[0].strip()).hostname or "Seite", "{adresse!roh}"), {}, {"adresse": args[0].strip()}, t)
+        return (f"[{nr}] " if nr else "") + t
     if name == "unterlagen":
         if unterlagen is None:
             raise ValueError("keine Unterlagen im Gespräch")
@@ -319,7 +348,8 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
                 teile.append(f"{n}={v}" + (f" [{f[3]}]" if len(f) > 3 else ""))
                 if len(f) > 3:
                     lauf.werte.append((_zahlformen(v), f[3]))
-            zeilen.append(", ".join(teile))
+            nr = _beleg(lauf, q["beleg"], h, werte, ", ".join(teile)) if q.get("beleg") else 0
+            zeilen.append((f"[{nr}] " if nr else "") + ", ".join(teile))
         except (KeyError, IndexError, TypeError, ValueError):
             continue
     text = "\n".join(zeilen[:8]) or "keine Treffer"
@@ -354,6 +384,7 @@ def prompt(werkzeuge: list[Werkzeug], heute: str, web: bool = False) -> str:
             "Das Gespräch zählt: Folgefragen und Korrekturen beziehen sich auf das Bisherige; passe ein Ergebnis an, statt neu zu beginnen. Heute ist " + tag + ".\n"
             "Werkzeuge nur, wenn nötig (Rechnung, Daten, Aktuelles):\n" + "\n".join(f"- {w.name}({', '.join(w.args)}): {w.was}" for w in werkzeuge) + "\n"
             + (LUECKEN if web else "Die Websuche ist aus: für aktuelle Angaben aus dem Netz sage kurz, dass sie eingeschaltet werden muss.") +
+            "\nSteht vor einem Fund eine Nummer wie [1], nenne sie hinter der Aussage, die er belegt. "
             "\nRechne nie im Kopf: prozent(aufschlag, 980, 19, brutto), rechne(kosten, 776.7*2*0.30), zeit(22.12.2026 10:00, -520); Ergebnisse in der Antwort als {Name}. "
             "Baut eine Rechnung auf einer anderen auf, nutze deren Namen und rufe sie erst im nächsten Schritt: erst prozent(abzug, 980, 10, netto), dann prozent(aufschlag, netto, 19, brutto). "
             "Du führst nichts aus (kein Senden, Buchen, Zahlen, Eintragen); schreibe stattdessen den fertigen Entwurf. Fehlt eine Angabe, setze [Feld]; frage nur nach, wenn ohne sie keine sinnvolle Antwort möglich ist. "
@@ -473,7 +504,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
 
     def ergebnis(text: str, status: str, art: str = "") -> dict:
         z["gesamt_s"] = round(time.monotonic() - t0, 2)
-        return {"text": text, "status": status, "protokoll": lauf.protokoll, "schritte": schritte, "probleme": probleme, "weg": weg, "art": art, "funde": [f[:160] for f in lauf.funde[-6:]], "zeiten": {k: (round(v, 2) if isinstance(v, float) else v) for k, v in z.items()}}
+        return {"text": text, "status": status, "protokoll": lauf.protokoll, "schritte": schritte, "probleme": probleme, "weg": weg, "art": art, "funde": [f[:160] for f in lauf.funde[-6:]], "belege": lauf.quellen, "zeiten": {k: (round(v, 2) if isinstance(v, float) else v) for k, v in z.items()}}
 
     for schritt in range(1, MAX_STEPS + 1):
         schritte = schritt

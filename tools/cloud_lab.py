@@ -322,7 +322,7 @@ class Lab:
                 self.sessions[self.current].setdefault("verlauf", []).extend([{"role": "user", "content": question}, {"role": "assistant", "content": text[:800]}])  # the conversation the general core sees next time
                 tel = a.telemetry or {}
                 ttft = tel.get("time_to_first_token_s") or tel.get("ttft_s")
-                extra = {"werkzeug": tool, "quellen": a.sources[:6], "nachweis": {k: a.trace[k] for k in ("semantic_check", "authorization", "scope_decline", "scope_note", "path") if k in a.trace},
+                extra = {"werkzeug": tool, "quellen": a.sources[:6], "belege": list(a.trace.get("belege") or [])[:8], "nachweis": {k: a.trace[k] for k in ("semantic_check", "authorization", "scope_decline", "scope_note", "path") if k in a.trace},
                          "modellaufrufe": tel.get("calls"), "zeiten_s": tel.get("spans"), "tokens": a.completion_tokens, "serverzeiten": a.timings,
                          "route": a.trace.get("route"), "dokumentbahn": a.trace.get("doc_path"), "rechenplan": dict(self.assistant.calc_debug), "kern": dict(self.assistant.kern_debug) if kern_tried else {}, "kern_weg": list(self.assistant.kern_debug.get("weg") or []) if tool == "kern" else [], "frage": question}
             else:

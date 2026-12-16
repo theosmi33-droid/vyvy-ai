@@ -531,6 +531,7 @@ def test_the_web_page_serves_the_assistant_and_its_small_interface_works_end_to_
     assert {"192x192", "512x512"} <= {i["sizes"] for i in m["icons"]} and any(i.get("purpose") == "maskable" for i in m["icons"]) and m["shortcuts"][0]["url"] == "/?neu=1"
     assert c.get("/icon-180.png").headers["content-type"] == "image/png" and c.get("/icon-180.png").content[:4] == b"\x89PNG" and c.get("/icon-64.png").status_code == 404
     assert 'rel="apple-touch-icon" href="/icon-180.png"' in c.get("/").text
+    assert all(c.get(f"/vyvy/{z}.svg").headers["content-type"].startswith("image/svg") for z in ("idle", "listen", "work", "question", "success", "offline")) and c.get("/vyvy/x.svg").status_code == 404
     st = c.get("/api/state").json()
     sid = st["current"]
     assert st["web"] is False and st["memory"] is False
@@ -653,3 +654,20 @@ def test_an_ordinary_verb_is_no_crisis_a_typo_of_a_crisis_word_still_is():
         assert A.health_kind(t) == "crisis", t
     assert A._typo_tolerant("Hutsen und Fieber", A._HEALTH_WORDS).lower().startswith("husten")
     assert "zahlen" in A._typo_tolerant("Kann er zhalen?").lower() and "risiko" in A._typo_tolerant("Ist das ein Riiko?").lower()
+
+
+def test_every_web_find_becomes_a_source_the_person_can_open_and_the_answer_can_cite():
+    def fetch(url):
+        assert url.startswith("https://de.wikipedia.org/w/api.php")
+        return {"query": {"search": [{"title": "Zugspitze", "snippet": "Die <b>Zugspitze</b> ist mit 2962 m der höchste Berg Deutschlands."}, {"title": "Wetterstein", "snippet": "Gebirge"}]}}
+
+    chat = skript({"aktion": "wikipedia", "args": ["Zugspitze Höhe"]}, {"aktion": "antwort", "art": "daten", "text": "Die Zugspitze ist 2962 m hoch [1]."})
+    r = K.loese(chat, "Wie hoch ist die Zugspitze?", HEUTE, fetch=fetch, web=True)
+    assert r["status"] == "answered" and "[1]" in r["text"], r
+    b = r["belege"]
+    assert b[0] == {"titel": "Zugspitze – Wikipedia", "url": "https://de.wikipedia.org/wiki/Zugspitze", "auszug": b[0]["auszug"]} and "2962" in b[0]["auszug"] and "<b>" not in b[0]["auszug"]
+    assert b[1]["url"] == "https://de.wikipedia.org/wiki/Wetterstein" and len(b) == 2
+    assert "[1] titel=Zugspitze" in chat.gesehen[1][-1]  # the model sees the number it may cite
+    # a link that is no https address is never offered
+    lauf = K.Lauf(anfrage="x", heute=HEUTE)
+    assert K._beleg(lauf, ("{row.t}", "{row.u!roh}"), {"t": "Seite", "u": "javascript:alert(1)"}, {}, "") == 0 and lauf.quellen == []

@@ -604,6 +604,7 @@ class Assistant:
         sources = [f"{name(h)}, Seite {h['page']}" for h in keep]
         r = T.ToolResult(needs_llm=True, allowed_text="\n".join(lines), sources=sources, data={"kind": "doc", "body": "\n".join(lines)})
         trace.update({"tool": "pdf_find", "route": {"tool": "pdf_find", "doc_id": keep[0]["doc_id"], "query": " ".join(T.content_words(utterance))}, "doc_path": {"passages": len(keep), "documents": sorted({h["doc_id"] for h in keep}), "model_choice": tool}})
+        trace["belege"] = [{"titel": f"{name(h)}, Seite {h['page']}", "auszug": h["sentence"][:300]} for h in keep][:8]  # the passages the answer stands on: the person can open each one
         trace["injection_markers"] = V.injection_markers(r.allowed_text)
         text, more, info = self._write("doc", r, utterance)
         trace.update(info)
@@ -992,7 +993,7 @@ class Assistant:
         self.kern_debug = {k: r.get(k) for k in ("schritte", "protokoll", "probleme", "weg", "art", "zeiten", "funde")}
         quellen = list(dict.fromkeys(x for x in r["protokoll"] if re.fullmatch(r"[\w.-]+\.[a-z]{2,} \(\w+\)", x)))  # only the services really asked; tool errors are diagnosis, never text for the person (live 16.12.2026: "rechne: Fehler invalid syntax (<unknown> …" stood in the answer)
         text = r["text"] + (("\n\nAbgefragt am " + dt.datetime.now().strftime("%d.%m.%Y %H:%M") + " Uhr: " + "; ".join(quellen) + ".") if quellen else "")
-        return Answer("answered" if r["status"] == "answered" else "partial", text, trace={"route": {"tool": "none"}, "tool": "kern", "kern": self.kern_debug}, completion_tokens=calls["tokens"])
+        return Answer("answered" if r["status"] == "answered" else "partial", text, trace={"route": {"tool": "none"}, "tool": "kern", "kern": self.kern_debug, "belege": r.get("belege") or []}, completion_tokens=calls["tokens"])
 
     @staticmethod
     def guard_declined(ans: Answer) -> bool:
