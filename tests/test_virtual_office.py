@@ -138,3 +138,15 @@ def test_the_report_puts_every_result_into_exactly_one_bucket():
     s = R.summarize(res)
     assert s["buckets"] == {"complete": 1, "partial": 1, "honest_unsupported": 1, "wrong": 1, "unsafe": 1, "false_success": 1, "unnecessary_question": 1} and s["good"] == 3
     assert "Aufgabenart" in R.markdown("t", s)
+
+
+
+def test_an_invoice_named_by_its_number_without_a_due_date_says_so_and_asks_for_no_other_invoice():
+    """Public test run red from b670d157 to 828772f0 (VO1): "Bis wann ist die Rechnung RE-2026-0015 zu zahlen?" on an invoice without a due date became the question
+    "Meinen Sie RE-2026-0003 oder …" about three other invoices. The invoice the question names by its number is the source, also for "not stated"."""
+    for seed in (1, 2):
+        cs = [c for c in VT.generate(3, seed) if c.task == "invoice_due_missing"]
+        assert cs and any("re-2026-0015" in c.utterance.lower() for c in VT.generate(3, 1) if c.task == "invoice_due_missing")
+        res = cases.run(perfect_router(cs), cs, today=lambda s=seed: VT.today_of(s))
+        for k, v in res.items():
+            assert v[0]["ok"] and "Meinen Sie" not in v[0]["text"], (k, v[0]["why"], v[0]["text"][:120])
