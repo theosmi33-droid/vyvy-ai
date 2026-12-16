@@ -986,7 +986,7 @@ class Assistant:
                 return a.text if a.status in ("answered", "written", "partial") else f"Keine Daten: {a.text}"
 
         r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten, nativ, abbruch=abbruch, verlauf=verlauf)
-        self.kern_debug = {k: r[k] for k in ("schritte", "protokoll", "probleme", "weg", "art", "zeiten")}
+        self.kern_debug = {k: r.get(k) for k in ("schritte", "protokoll", "probleme", "weg", "art", "zeiten", "funde")}
         text = r["text"] + (("\n\nAbgefragt am " + dt.datetime.now().strftime("%d.%m.%Y %H:%M") + " Uhr: " + "; ".join(r["protokoll"]) + ".") if any("(" in x for x in r["protokoll"]) else "")
         return Answer("answered" if r["status"] == "answered" else "partial", text, trace={"route": {"tool": "none"}, "tool": "kern", "kern": self.kern_debug}, completion_tokens=calls["tokens"])
 

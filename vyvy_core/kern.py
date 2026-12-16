@@ -105,6 +105,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     cache: dict = field(default_factory=dict)  # the same call twice in one run is answered from here: no second network request, no budget used
     letzte: str = ""  # the name of the value calculated last
     genutzt: set = field(default_factory=set)  # every number a calculation of this run used (base values, rates, operands)
+    kette_gemeldet: bool = False  # the hint on an unused intermediate result is given once: after it a discarded wrong value may stay behind
 
 
 def _sicher(host: str) -> None:
@@ -243,7 +244,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         n, expr = re.sub(r"\W", "", args[0].lower()), args[1]
         erlaubt = T.numbers_in_text(lauf.daten)
         wert = T.safe_eval(expr, dict(lauf.rechnungen), erlaubt)
-        lauf.genutzt |= {Decimal(x) for x in re.findall(r"\d+(?:\.\d+)?", expr)}
+        lauf.genutzt |= {Decimal(x) for x in re.findall(r"\d+(?:\.\d+)?", expr)} | {lauf.rechnungen[v.lower()] for v in re.findall(r"[A-Za-z_]\w*", expr) if v.lower() in lauf.rechnungen}
         lauf.rechnungen[n] = wert
         lauf.letzte = n
         shown = T.de_number(wert.quantize(Decimal("0.01")))
@@ -441,6 +442,11 @@ def folge(text: str, lauf: Lauf) -> list[str]:
             probleme.append(f"Die Anfrage nennt {m.group(0)}; keine Rechnung hat das berücksichtigt")
     neu = {v.quantize(Decimal("0.01")) for v in lauf.rechnungen.values()}
     genannt = {x.quantize(Decimal("0.01")) for x in T.numbers_in_text(text) if x >= 10}
+    weiter = {v.quantize(Decimal("0.01")) for v in lauf.genutzt}
+    for n, v in lauf.rechnungen.items():  # a broken chain: an intermediate result that no later calculation used and the answer does not name ("discount to 882, then tax on 980 again")
+        if not lauf.kette_gemeldet and n != lauf.letzte and v.quantize(Decimal("0.01")) not in weiter | genannt:
+            lauf.kette_gemeldet = True
+            probleme.append(f"Zwischenergebnis {n.replace('_', ' ')} = {T.de_number(v.quantize(Decimal('0.01')))} wird nicht weiterverwendet; rechne mit ihm weiter oder nenne es")
     alt = {x.quantize(Decimal("0.01")) for x in T.numbers_in_text(lauf.kontext)}
     if genannt and not (genannt & neu) and genannt <= alt and lauf.letzte in lauf.rechnungen:
         probleme.append(f"Die Antwort wiederholt nur Zahlen aus dem bisherigen Gespräch; gerechnet ist jetzt {T.de_number(lauf.rechnungen[lauf.letzte].quantize(Decimal('0.01')))}")

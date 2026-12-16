@@ -564,3 +564,21 @@ def test_a_follow_up_rate_that_no_calculation_used_or_an_old_figure_as_answer_is
     # a rate written into an expression counts as used
     chat = skript({"aktion": "rechne", "args": ["brutto", "980*(100-10)/100*(100+19)/100"]}, {"aktion": "antwort", "art": "rechnung", "text": "Es sind 1.049,58 Euro."})
     assert K.loese(chat, frage, HEUTE, verlauf=verlauf)["zeiten"]["korrekturen"] == 0
+
+
+def test_a_broken_chain_is_corrected_an_intermediate_result_must_be_used_or_named():
+    verlauf = [{"role": "user", "content": "Ein Gerät kostet 980 Euro netto. Was kostet es brutto bei 19 Prozent?"}, {"role": "assistant", "content": "Das Gerät kostet 1166,20 Euro brutto."}]
+    # live finding 16.12.2026, second run: discount calculated (882), then the tax added to 980 again
+    chat = skript({"aktion": "prozent", "args": ["abzug", "980", "10", "netto"]}, {"aktion": "prozent", "args": ["aufschlag", "980", "19", "brutto"]},
+                  {"aktion": "antwort", "art": "rechnung", "text": "Der Bruttopreis beträgt 1166,20 Euro."},
+                  {"aktion": "prozent", "args": ["aufschlag", "netto", "19", "brutto_neu"]}, {"aktion": "antwort", "art": "rechnung", "text": "Mit Rabatt sind es 1.049,58 Euro."})
+    r = K.loese(chat, "Und wenn ich vorher 10 Prozent Rabatt auf den Nettopreis bekomme?", HEUTE, verlauf=verlauf)
+    assert r["status"] == "answered" and "1.049,58" in r["text"], r
+    # a comparison names both values: no complaint
+    chat = skript({"aktion": "rechne", "args": ["a", "18.40*250"]}, {"aktion": "rechne", "args": ["b", "17.90*250+85"]}, {"aktion": "antwort", "art": "rechnung", "text": "A kostet 4.600 Euro, B 4.560 Euro."})
+    r = K.loese(chat, "Lieferant A 18,40 Euro je Stück bei 250 Stück, B 17,90 Euro je Stück bei 250 Stück plus 85 Euro Versand. Wer ist günstiger?", HEUTE)
+    assert r["status"] == "answered" and r["zeiten"]["korrekturen"] == 0, r
+    # a difference built from the names uses both
+    chat = skript({"aktion": "rechne", "args": ["a", "18.40*250"]}, {"aktion": "rechne", "args": ["b", "17.90*250+85"]}, {"aktion": "rechne", "args": ["d", "a-b"]}, {"aktion": "antwort", "art": "rechnung", "text": "B ist um 40 Euro günstiger."})
+    r = K.loese(chat, "Lieferant A 18,40 Euro je Stück bei 250 Stück, B 17,90 Euro je Stück bei 250 Stück plus 85 Euro Versand. Wer ist günstiger?", HEUTE)
+    assert r["status"] == "answered" and r["zeiten"]["korrekturen"] == 0, r
