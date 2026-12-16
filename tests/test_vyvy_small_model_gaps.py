@@ -686,12 +686,12 @@ def test_a_general_answer_with_figures_of_its_own_to_a_question_with_numbers_is_
 
 
 def _fake_sources(url):
-    if "nominatim" in url:
+    if "nominatim" in url and "q=hotel" not in url:
         return [{"display_name": "Ort", "lat": "53.55", "lon": "10.0"}] if "Hamburg" in url else [{"display_name": "Ort", "lat": "48.14", "lon": "11.56"}]
     if "osrm" in url:
         return {"code": "Ok", "routes": [{"distance": 777000.0, "duration": 27420.0}]}
-    if "overpass" in url:
-        return {"elements": [{"lat": 53.551, "lon": 10.001, "tags": {"name": "Hotel Alster"}}, {"lat": 53.56, "lon": 10.01, "tags": {"name": "Hotel Fern"}}]}
+    if "q=hotel" in url:
+        return [{"name": "Hotel Alster", "lat": "53.551", "lon": "10.001", "type": "hotel"}, {"name": "Hotel Fern", "lat": "53.56", "lon": "10.01", "type": "hotel"}]
     raise OSError("Dienst nicht erreichbar")  # the rail timetable is down
 
 
@@ -703,7 +703,7 @@ def test_in_the_lab_a_journey_is_planned_from_free_sources_with_a_calculated_est
     r = a.ask(ANNA, "Ich muss Dienstag um 10 Uhr beim Kunden in Hamburg sein, ich fahre von München, Budget 500 Euro.", {**cat, "docs": {}})
     assert r.status == "answered" and r.trace["tool"] == "trip", r.text
     assert "777.0 km" in r.text.replace("777,0", "777.0") and "466,20 €" in r.text and "Hotel Alster" in r.text and "Preis nicht abrufbar" in r.text and "derzeit nicht erreichbar" in r.text, r.text
-    assert "spätestens Abfahrt" in r.text and "Abfragezeitpunkt" in r.text and "booking.com" in r.text and "Schätzung" in r.text
+    assert "spätestens Abfahrt" in r.text and "am Vortag anreisen" in r.text and "Abfragezeitpunkt" in r.text and "booking.com" in r.text and "Schätzung" in r.text
     assert "Preis:" not in r.text
     a2, _ = _doc_lab({"tool": "none"}, writer_text=json.dumps({"is_trip": True, "origin": None, "destination": "Hamburg", "arrive_by": None, "nights": None, "budget_eur": None}))
     a2.free_draft, a2.trip_fetch = True, _fake_sources

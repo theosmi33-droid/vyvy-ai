@@ -1,6 +1,6 @@
 """Geschäftsreise-Recherche (Labor, außerhalb des Releaseumfangs A11): das Sprachmodell zerlegt den Auftrag, das Programm fragt wenige freie, zulässige Quellen ab und rechnet.
 
-Quellen (nur diese Hosts, nur Ortsnamen aus der Anfrage verlassen den Rechner, jede Abfrage wird im Ergebnis genannt): Nominatim (OpenStreetMap, Ortssuche), OSRM (Fahrstrecke und Fahrzeit), Overpass (Hotels
+Quellen (nur diese Hosts, nur Ortsnamen aus der Anfrage verlassen den Rechner, jede Abfrage wird im Ergebnis genannt): Nominatim (OpenStreetMap, Ortssuche), OSRM (Fahrstrecke und Fahrzeit), Nominatim (Hotels
 im Umkreis des Ziels, ohne Preise), transport.rest (Bahnfahrplan, ohne Preise; fällt der Dienst aus, steht das im Ergebnis). Was keine freie Quelle liefert, wird nicht erfunden: Bahn-, Flug- und Hotelpreise
 stehen als „nicht abrufbar“ mit einem Suchlink zur Buchung. Geschätzt (und so bezeichnet) ist nur die Pkw-Pauschale. Antworten der Quellen sind untrusted: nur benannte Felder werden gelesen, Texte gekürzt.
 """
@@ -17,7 +17,7 @@ import urllib.request
 from collections.abc import Callable
 from decimal import Decimal
 
-ALLOWED_HOSTS = {"nominatim.openstreetmap.org", "router.project-osrm.org", "overpass-api.de", "v6.db.transport.rest"}
+ALLOWED_HOSTS = {"nominatim.openstreetmap.org", "router.project-osrm.org", "v6.db.transport.rest"}
 PKW_PAUSCHALE = Decimal("0.30")  # steuerliche Pauschale je Kilometer für Dienstreisen mit dem eigenen Pkw; Parken und Maut nicht enthalten
 USER_AGENT = "VyvyLab/0.1 (privates Forschungslabor)"
 _last: dict[str, float] = {}
@@ -63,10 +63,11 @@ def haversine_km(a: dict, b: dict) -> float:
     return 12742 * math.asin(math.sqrt(x))
 
 
-def hotels_near(dest: dict, fetch: Callable = fetch_json, radius: int = 1500) -> list[tuple[str, float]]:
-    q = f"[out:json][timeout:15];node(around:{radius},{dest['lat']},{dest['lon']})[tourism=hotel][name];out 40;"
-    d = fetch("https://overpass-api.de/api/interpreter?data=" + urllib.parse.quote(q))
-    out = [(str(e["tags"]["name"])[:60], haversine_km(dest, {"lat": e["lat"], "lon": e["lon"]})) for e in d.get("elements", []) if "lat" in e and e.get("tags", {}).get("name")]
+def hotels_near(dest: dict, fetch: Callable = fetch_json, span: float = 0.02) -> list[tuple[str, float]]:
+    """Hotels around the destination from the free place search (OpenStreetMap), nearest first, without prices (the Overpass service answered 502 in the live test, the place search is steadier)."""
+    box = f"{dest['lon'] - span},{dest['lat'] + span},{dest['lon'] + span},{dest['lat'] - span}"
+    d = fetch(f"https://nominatim.openstreetmap.org/search?q=hotel&format=json&limit=10&bounded=1&viewbox={box}")
+    out = [(str(h.get("name") or str(h.get("display_name", "")).split(",")[0])[:60], haversine_km(dest, {"lat": float(h["lat"]), "lon": float(h["lon"])})) for h in d if h.get("lat") and h.get("lon") and h.get("type") == "hotel"]
     return sorted(out, key=lambda x: x[1])[:5]
 
 
@@ -120,6 +121,8 @@ def plan(p: dict, day: dt.date | None, now: dt.datetime, fetch: Callable = fetch
         km, minutes = dr
         total = (km * 2 * PKW_PAUSCHALE).quantize(Decimal("0.01"))
         latest = f", spätestens Abfahrt {(arrive - dt.timedelta(minutes=minutes + 30)).strftime('%d.%m. %H:%M')} Uhr (30 Minuten Puffer)" if arrive else ""
+        if arrive and (arrive - dt.timedelta(minutes=minutes + 30)).time() < dt.time(5, 0):
+            lines.append(f"Empfehlung: Die Fahrt dauert so lange, dass die Abfahrt in der Nacht läge. Besser am Vortag anreisen ({(arrive.date() - dt.timedelta(days=1)).strftime('%d.%m.%Y')}) und übernachten; planen Sie dafür mindestens 1 Übernachtung ein.")
         lines.append(f"Auto: {km} km, Fahrzeit etwa {minutes // 60} h {minutes % 60:02d} min je Richtung{latest}. Kosten hin und zurück: {km * 2} km × 0,30 € = {str(total).replace('.', ',')} € (Schätzung: steuerliche Pkw-Pauschale; Parken, Maut und Kraftstoffpreis nicht enthalten).")
         budget = p.get("budget_eur")
         if budget:
@@ -131,7 +134,7 @@ def plan(p: dict, day: dt.date | None, now: dt.datetime, fetch: Callable = fetch
     lines.append("Bahn: " + ("; ".join(f"ab {x[0]} an {x[1]} Uhr ({x[2]} Umstiege)" for x in rl) + ". Preis nicht abrufbar (keine freie, zulässige Preisquelle eingebunden)." if rl else "Fahrplanquelle derzeit nicht erreichbar, Preis nicht abrufbar."))
     lines.append("Flug: Verbindungen und Preise nicht abrufbar (keine freie, zulässige Quelle).")
     try:
-        asked.append("Overpass (OpenStreetMap): Hotels im Umkreis von 1,5 km des Ziels")
+        asked.append("Nominatim (OpenStreetMap): Hotels im Umkreis von etwa 2 km des Ziels")
         hs = hotels_near(b, fetch)
     except Exception:  # noqa: BLE001
         hs = []
