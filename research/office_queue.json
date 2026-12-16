@@ -753,6 +753,31 @@
    "after_runs": [],
    "max_attempts": 2,
    "note": "Zwei-Stunden-Abnahme Professional (Kontext 8192) auf demselben Stand"
+  },
+  {
+   "id": "abnahme2-edge-120",
+   "workflow": "product-check.yml",
+   "inputs": {
+    "soak_minutes": "120"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 2,
+   "note": "Zwei-Stunden-Abnahme Edge im Standardmodus ohne zweite Kopie der Gewichte (-lm none, Commit 1272762) und mit den Engine-Korrekturen vom 16.12.2026 (Commit 58fa299); Vergleich mit Lauf 49672025267 (Spitze 3816 MB, Reserve 184 MB)"
+  },
+  {
+   "id": "abnahme2-professional-120",
+   "workflow": "product-check.yml",
+   "inputs": {
+    "profile": "professional-8gb/main/gemma-4-e4b-q40-ple-q3",
+    "artifact_run": "48224502178",
+    "context": "8192",
+    "soak_minutes": "120"
+   },
+   "after": [],
+   "after_runs": [],
+   "max_attempts": 2,
+   "note": "Zwei-Stunden-Abnahme Professional (Kontext 8192) im Standardmodus ohne zweite Kopie (-lm none); Vergleich mit Lauf 49672037250 (Spitze 6972 MB)"
   }
  ]
 }
