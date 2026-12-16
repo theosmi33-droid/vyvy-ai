@@ -602,3 +602,13 @@ def test_the_lab_runs_the_core_once_per_question_a_partial_central_result_is_reu
     r = lab.ask("A", "Stelle die Angebote als Tabelle gegenüber.")
     assert laeufe == [True], laeufe  # live 16.12.2026: the core ran twice (central, then again), 110 s instead of 36 s
     assert "1.200" in r["answer"], r["answer"]
+
+
+def test_a_table_of_the_given_figures_is_no_calculation_in_the_head_a_new_figure_is():
+    frage = "Stelle diese Angebote als Tabelle gegenüber: A kostet 1.200 Euro netto mit 2 Wochen Lieferzeit, B 980 Euro mit 4 Wochen, C 1.050 Euro mit 1 Woche."
+    tabelle = "| Angebot | Preis netto | Lieferzeit |\n|---|---|---|\n| A | 1.200 € | 2 Wochen |\n| B | 980 € | 4 Wochen |\n| C | 1.050 € | 1 Woche |"
+    r = K.loese(skript({"aktion": "antwort", "art": "wissen", "text": tabelle}), frage, HEUTE)
+    assert r["status"] == "answered" and r["zeiten"]["korrekturen"] == 0 and "| B | 980 € |" in r["text"], r
+    chat = skript({"aktion": "antwort", "art": "wissen", "text": "Brutto kostet A 1.428 Euro."}, {"aktion": "antwort", "art": "wissen", "text": tabelle})
+    r = K.loese(chat, frage, HEUTE)
+    assert r["zeiten"]["korrekturen"] == 1 and "1.428" not in r["text"], r

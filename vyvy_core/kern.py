@@ -414,7 +414,9 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         frage = (lauf.kontext + "\n" + lauf.anfrage).strip()
         if AKTUELL_PERSOENLICH.search(lauf.anfrage) and not re.search(r"(?i)wei(?:ß|ss)\s+(?:ich\s+)?(?:es\s+)?nicht|kann\s+(?:ich\s+)?(?:das\s+)?nicht|keine\s+(?:quelle|daten|angaben|informationen)|nicht\s+(?:bekannt|verbunden|abrufbar)", text):
             probleme.append("Aktuelle oder persönliche Angaben brauchen ein Werkzeug oder eine Quelle; ohne Quelle sage, dass du es nicht weißt")
-        elif T.arith_intent(lauf.anfrage) or (T.numbers_in_text(lauf.anfrage) and T._ARITH_WORDS.search(lauf.anfrage)) or (T.numbers_in_text(frage) and any(x >= 10 for x in T.numbers_in_text(text) - T.numbers_in_text(frage))):  # the CURRENT request asks to calculate; figures of earlier turns do not make every later question a calculation
+        elif (neu := T.numbers_in_text(text) - T.numbers_in_text(frage)) and (
+                ((T.arith_intent(lauf.anfrage) or (T.numbers_in_text(lauf.anfrage) and T._ARITH_WORDS.search(lauf.anfrage))) and any(x >= 10 or x != x.to_integral_value() for x in neu))
+                or (T.numbers_in_text(frage) and any(x >= 10 for x in neu))):  # calculated in the head = a figure that is not in the request or the conversation; a table or text that only repeats the given figures calculates nothing (live 16.12.2026: a comparison table was refused and the model calculated a gross price nobody asked for)
             probleme.append("Das ist eine Rechnung mit Zahlen der Anfrage: nutze prozent oder rechne, nicht dein Wissen")
     else:
         v = V.unsupported(text, lauf.kontext + "\n" + lauf.anfrage + "\n" + lauf.daten)
