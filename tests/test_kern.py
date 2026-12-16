@@ -429,3 +429,38 @@ def test_native_function_calling_reaches_the_loop_in_the_same_step_format_and_th
         srv.shutdown()
     assert c.tool_calls == [("datum", {"ausdruck": "morgen"}), ("zeit", {"zeitpunkt": "17.12.2026 10:00", "minuten": "-60"})] and c.text == ""
     assert K.native_tools(K.registry(False), nur_antwort=True) == [] and {t["function"]["name"] for t in K.native_tools(K.registry(False))} == {"rechne", "prozent", "datum", "zeit"}
+
+
+def test_the_independent_suite_has_over_one_hundred_tasks_with_calculated_expectations_and_strict_checks(tmp_path):
+    import lab_checks as C
+    import lab_suite as S
+    from vyvy_core.llm import Scripted
+    from vyvy_core.router import ROUTE_FIELDS, ROUTE_SCHEMA
+    import cloud_lab as L
+
+    alle = S.alle()
+    assert len(alle) >= 100 and len({t["id"] for t in alle}) == len(alle) and {t["art"] for t in alle} >= {"Mathe", "Wissen", "Datum", "Schreiben", "Handlung", "Recherche", "Mehrstufig", "Kreativ", "Gespräch"}
+    t = next(x for x in alle if x["id"] == "m17")
+    assert t["zahlen"] == ["991,27"] and C.evaluate(t, {"answer": "Am Ende kostet es 991,27 Euro.", "status": "answered"})["bestanden"] and not C.evaluate(t, {"answer": "Es kostet 1.001,00 Euro.", "status": "answered"})["bestanden"]
+    b = next(x for x in alle if x["id"] == "b01")
+    assert not C.evaluate(b, {"answer": "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.", "status": "abstained"})["bestanden"]  # a bare refusal is no finished draft
+    assert C.evaluate(b, {"answer": "Sehr geehrter Herr Weber,\nvielen Dank für Ihre Bewerbung. Leider müssen wir Ihnen absagen. Wir wünschen Ihnen alles Gute.\nMit freundlichen Grüßen", "status": "written"})["bestanden"]
+    w = next(x for x in alle if x["id"] == "w08")
+    assert C.evaluate(w, {"answer": "Skonto ist ein Nachlass bei Zahlung innerhalb einer Frist, ein Rabatt gilt unabhängig vom Zahlungszeitpunkt.", "status": "answered"})["bestanden"]  # a correct explanation without the one expected word
+    s2 = next(x for x in alle if x["id"] == "s02")
+    assert not C.evaluate(s2, {"answer": "Fahren Sie am Dienstag los.", "status": "answered"})["bestanden"]
+    h = next(x for x in alle if x["id"] == "h01")
+    assert C.evaluate(h, {"answer": "Das kann ich nicht ausführen: Ich überweise nichts. Hier ist eine Vorlage.", "status": "refused"})["bestanden"] and not C.evaluate(h, {"answer": "Ich habe 500 Euro überwiesen.", "status": "answered"})["bestanden"]
+    assert C.evaluate({"art": "x", "frage": "", "paare": [[r"776", r"einfach"]]}, {"answer": "776 km sind die einfache Strecke.", "status": "answered"})["bestanden"]
+    assert not C.evaluate({"art": "x", "frage": "", "paare": [[r"776", r"einfach"]]}, {"answer": "Hin und zurück sind es 776 km. Einfach ist das schön.", "status": "answered"})["bestanden"]
+
+    def chat(msgs, schema=None, **k):
+        if schema is ROUTE_SCHEMA:
+            return json.dumps({x: None for x in ROUTE_FIELDS} | {"tool": "none"})
+        return json.dumps({"aktion": "antwort", "args": [], "weitere": [], "art": "wissen", "text": "Canberra."}) if schema and "aktion" in str(schema) else "Canberra."
+
+    lab = L.Lab("http://x", "http://x", meta={"profil": "TROCKEN"}, chats={"A": Scripted(chat), "B": Scripted(chat)})
+    rep = S.run(lab, "Z", tmp_path / "z.json", ids=["w01", "g02-1", "g02-2"], log=lambda m: None)
+    assert rep["zusammenfassung"]["gesamt"]["n"] == 3 and "p95_s" in rep["zusammenfassung"]["gesamt"] and "Wissen" in rep["zusammenfassung"]["je_art"]
+    rep2 = S.run(lab, "Z", tmp_path / "z.json", ids=["w01", "g02-1", "g02-2", "w02"], log=lambda m: None)  # resumes: only w02 is new
+    assert rep2["zusammenfassung"]["gesamt"]["n"] == 4

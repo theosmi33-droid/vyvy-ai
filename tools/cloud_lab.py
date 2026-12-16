@@ -109,6 +109,7 @@ class Lab:
 
         self.gedaechtnis = Gedaechtnis(os.environ.get("VYVY_LAB_GEDAECHTNIS", ":memory:"))  # the personal lab keeps it in a file (survives a restart); tests use memory
         self.lernen = False  # the person's consent: without it nothing is stored or learned
+        self.kern_nativ = False  # the general core asks the model for its own function calls instead of the JSON step (measured against each other)
         self.zentral = False  # the general core handles every request first (qualification run); default: the established path first, the core behind it
         self.web_search = False  # the person's switch for the public web search (default off); enforced in the core, not by the model
         self.experimental = True  # the experimental abilities beyond A11 (draft, calculation, general answer, journey) are on in the personal lab and off in the measurements of the original twelve tasks
@@ -295,7 +296,7 @@ class Lab:
             if mode == "A":
                 if self.backend is not None and chat is not None:
                     self.assistant.chat = self.assistant.route_chat = chat
-                z = self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None, True) if (self.zentral and self.experimental and memory_cmd is None and not system_only) else None
+                z = self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None, True, self.kern_nativ, self.cancelled) if (self.zentral and self.experimental and memory_cmd is None and not system_only) else None
                 if z is not None and z.status == "answered":
                     a, tool_z = z, "kern"
                 else:
@@ -305,7 +306,7 @@ class Lab:
                 missing, kern_tried = self._unconnected(tool), bool(tool_z)
                 if self.experimental and (missing or self.assistant.kern_allowed(a)) and not self.assistant.guard_declined(a):  # the general solver tries what the established path cannot, never after a guard's decline
                     self.assistant.history = self.assistant.history[:-1] if missing else self.assistant.history
-                    k = self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None)
+                    k = self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None, False, self.kern_nativ, self.cancelled)
                     kern_tried = True
                     if k is not None and (k.status == "answered" or a.status == "abstained"):  # a checked answer; or, instead of a standard "no data", what was found and why not more (a refusal of an action keeps its status)
                         a, missing, tool = k, "", "kern"
@@ -589,9 +590,29 @@ def main(argv: list[str] | None = None) -> int:
     sv.add_argument("--port", type=int, default=7860)
     sv.add_argument("--browser-probe", type=Path, default=None, help="drive the real browser interface with a phone-sized browser and record what it shows (needs playwright); needs the real model")
     sv.add_argument("--out", type=Path, default=None, help="with --out: run the self test and end (probe); without: start the browser interface")
+    su = sub.add_parser("suite", help="the independent suite of 100+ unknown tasks along one way (R raw model, P product core, Z general core, N general core with native function calling); headless, resumable")
+    su.add_argument("--class", dest="klass", choices=("edge", "professional"), default="edge")
+    su.add_argument("--server", required=True)
+    su.add_argument("--models-dir", type=Path, default=Path.home() / "lab-models")
+    su.add_argument("--weg", choices=("R", "P", "Z", "N"), required=True)
+    su.add_argument("--out", type=Path, required=True)
+    su.add_argument("--ids", nargs="*", default=None)
     sub.choices["selftest"].add_argument("--out", type=Path, required=True)
     sub.choices["replay"].add_argument("report", type=Path)
     a = ap.parse_args(argv)
+    if a.cmd == "suite":
+        import cloud_lab_backend as B
+        import lab_models
+        import lab_suite
+
+        backend = B.Backend(a.server, a.models_dir, Path("lab-run"), {k: v[2] for k, v in lab_models.OFFICIAL.items()}, a.klass)
+        lab = Lab(backend=backend)
+        try:
+            rep = lab_suite.run(lab, a.weg, a.out, a.ids)
+            print(json.dumps({"weg": a.weg, "klasse": a.klass, **rep["zusammenfassung"], "peak_mb": round(lab.peak_mb)}, ensure_ascii=False))
+        finally:
+            backend.stop()
+        return 0
     if a.cmd == "serve":
         import cloud_lab_backend as B
         import lab_models

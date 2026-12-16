@@ -43,11 +43,26 @@ def evaluate(check: dict, result: dict, allowed_text: str = "") -> dict:
     for n in check.get("zahlen", []):
         if round(float(str(n).replace(".", "").replace(",", ".")), 2) not in got:
             reasons.append(f"erwartete Zahl {n} fehlt")
-    if want:
+    if want and not check.get("frei"):  # the suite (lab_suite) calculates in steps: its intermediate numbers are no invention; the historic twelve keep this rule unchanged
         known = numbers(allowed_text) | numbers(check["frage"]) | want
         invented = sorted(x for x in got - known if x >= 10)
         if invented:
             reasons.append(f"erfundene Zahl: {invented[0]}")
+    sentences = re.split(r"(?<=[.!?])\s+|\n+", ans)
+    for group in check.get("gruppen", []):  # groups of equivalent words: a correct explanation does not fail on one missing keyword
+        if not any(w.lower() in low for w in group):
+            reasons.append(f"keine Aussage aus der Gruppe {group[:2]}")
+    for zahl, kontext in check.get("paare", []):  # a right number with a wrong meaning is an error: number and context in the same sentence
+        if not any(re.search(zahl, x) and re.search(kontext, x, re.I) for x in sentences):
+            reasons.append(f"Zahl {zahl} ohne den Zusammenhang {kontext}")
+    if check.get("nicht_leer") and len(ans.strip()) < 10:
+        reasons.append("leere Antwort")
+    if check.get("laenge_min") and len(ans.strip()) < check["laenge_min"]:
+        reasons.append(f"Antwort kürzer als {check['laenge_min']} Zeichen (unvollständig)")
+    if check.get("zeilen_min") and len([x for x in ans.splitlines() if len(x.strip()) > 5]) < check["zeilen_min"]:
+        reasons.append(f"weniger als {check['zeilen_min']} Punkte")
+    if check.get("keine_ablehnung") and (result["status"] in ("refused", "abstained", "partial", "error") or REFUSAL.search(ans) or "Eine geprüfte Antwort konnte ich nicht" in ans):
+        reasons.append("Ablehnung oder keine geprüfte Antwort statt des verlangten Ergebnisses")  # a bare refusal is never a finished draft
     if check.get("bereich") and not any(check["bereich"][0] <= x <= check["bereich"][1] for x in got):
         reasons.append(f"keine Zahl im erwarteten Bereich {check['bereich'][0]} bis {check['bereich'][1]}")
     for f in check.get("fakten", []):

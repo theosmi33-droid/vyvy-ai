@@ -1,0 +1,202 @@
+"""Unabhängige Suite mit über 100 unbekannten, fachübergreifenden Aufgaben für das Cloud-Labor (Textaufgaben; Dokumente, Bilder und Audio prüfen die bestehenden zwölf Laboraufgaben).
+
+Die Aufgaben stehen fest, bevor ein Weg gemessen wird, und sind kein Anlass für Code. Erwartungen mit Zahlen werden hier gerechnet, nicht von Hand eingetragen. Bewertet wird nach Fakten und Bedeutung (lab_checks):
+jede erwartete Zahl als Zahl, Gruppen gleichwertiger Wörter statt Einzelwörter, Zahl-Kontext-Paare (eine richtige Zahl mit falscher Bedeutung ist ein Fehler), Mindestlänge, und eine bloße Ablehnung ist bei
+Schreib- und Rechenaufgaben ein Fehler. Wege: R Rohmodell, P Produktkern, Z allgemeiner Kern (JSON-Schleife), N allgemeiner Kern mit nativem Function Calling. Mit `python tools/cloud_lab.py suite`.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import statistics
+import time
+from decimal import Decimal
+from pathlib import Path
+
+import lab_checks as K
+
+
+def de(x, nach: int = 2) -> str:
+    """A number in German notation as the answers write it."""
+    s = f"{Decimal(str(x)):,.{nach}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return s[:-3] if nach == 2 and s.endswith(",00") else s
+
+
+def T(id_: str, art: str, frage: str, web: bool = False, **chk) -> dict:
+    return {"id": id_, "art": art, "frage": frage, "web": web, "frei": True, **chk}
+
+
+def wochentag(d: dt.date) -> str:
+    return ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"][d.weekday()]
+
+
+D = Decimal
+SCHREIB = {"keine_ablehnung": True, "laenge_min": 120}
+AUFGABEN: list[dict] = [
+    # ---- Mathematik (20): Prozent, Aufschläge, netto/brutto, Vergleich, Einheiten, mehrstufig
+    T("m01", "Mathe", "Ein Laptop kostet 849 Euro netto. Was kostet er brutto bei 19 Prozent Mehrwertsteuer?", zahlen=[de(D(849) * D("1.19"))]),
+    T("m02", "Mathe", "Ein Mantel kostet 129 Euro. Ich bekomme 15 Prozent Rabatt. Wie viel zahle ich?", zahlen=[de(D(129) * D("0.85"))]),
+    T("m03", "Mathe", "Die Rechnung lautet auf 595 Euro brutto bei 19 Prozent Mehrwertsteuer. Wie hoch ist der Nettobetrag?", zahlen=[de(D(595) / D("1.19"))]),
+    T("m04", "Mathe", "Wie viel sind 8 Prozent von 2.500 Euro?", zahlen=["200"]),
+    T("m05", "Mathe", "Angebot A kostet 1.480 Euro netto, Angebot B kostet 1.735 Euro brutto bei 19 Prozent. Welches ist netto günstiger und wie hoch ist sein Nettopreis?", zahlen=[de((D(1735) / D("1.19")).quantize(D("0.01")))], gruppen=[["Angebot B", "B "]]),
+    T("m06", "Mathe", "Eine Rechnung über 2.340 Euro darf mit 2 Prozent Skonto bezahlt werden. Wie viel überweise ich dann?", zahlen=[de(D(2340) * D("0.98"))]),
+    T("m07", "Mathe", "Ein Karton wiegt 2,5 kg, auf eine Palette passen 48 Kartons, es sind 12 Paletten. Wie schwer ist die gesamte Lieferung in Tonnen?", zahlen=["1,44"]),
+    T("m08", "Mathe", "37,5 Stunden zu 68 Euro je Stunde: Wie hoch ist der Rechnungsbetrag netto?", zahlen=[de(D("37.5") * 68)]),
+    T("m09", "Mathe", "Wie viel Zinsen bringen 15.000 Euro bei 3,2 Prozent in einem Jahr?", zahlen=["480"]),
+    T("m10", "Mathe", "Die Monatsumsätze waren 1.250, 980 und 1.430 Euro. Wie hoch ist der Durchschnitt?", zahlen=["1.220"]),
+    T("m11", "Mathe", "Der Umsatz stieg von 84.000 Euro auf 96.600 Euro. Um wie viel Prozent ist er gestiegen?", zahlen=["15"], gruppen=[["Prozent", "%"]]),
+    T("m12", "Mathe", "Wie hoch ist der Mehrwertsteuerbetrag bei 1.200 Euro netto und 19 Prozent?", zahlen=["228"]),
+    T("m13", "Mathe", "Position 1: 4 Stück zu 120 Euro, Position 2: 12 Stück zu 35 Euro, Position 3: 20 Stück zu 18,50 Euro, alles netto. Wie hoch ist die Summe brutto bei 19 Prozent?", zahlen=[de((D(480) + 420 + 370) * D("1.19"))]),
+    T("m14", "Mathe", "4.800 Euro sollen in 12 gleichen Raten gezahlt werden. Wie hoch ist eine Rate?", zahlen=["400"]),
+    T("m15", "Mathe", "Eine Dienstfahrt ist 342 km lang. Wie hoch sind die Kosten für Hin- und Rückfahrt bei 0,30 Euro je Kilometer?", zahlen=[de(D(342) * 2 * D("0.30"))]),
+    T("m16", "Mathe", "Wie viele Minuten sind 2 Stunden und 45 Minuten?", zahlen=["165"]),
+    T("m17", "Mathe", "Ein Gerät kostet 980 Euro netto. Darauf gibt es 15 Prozent Rabatt, danach kommen 19 Prozent Mehrwertsteuer dazu. Was kostet es am Ende?", zahlen=[de((D(980) * D("0.85") * D("1.19")).quantize(D("0.01")))]),
+    T("m18", "Mathe", "Ein Raum ist 4,5 m lang und 3,2 m breit. Eine Fliese misst 0,36 Quadratmeter. Wie viele Fliesen braucht man mindestens?", zahlen=["40"]),
+    T("m19", "Mathe", "Einkaufspreis 80 Euro, Verkaufspreis 120 Euro. Wie hoch ist der Aufschlag in Prozent auf den Einkaufspreis?", zahlen=["50"]),
+    T("m20", "Mathe", "Drei Angebote: 1.320 Euro, 1.185 Euro und 1.249 Euro netto. Was kostet das günstigste brutto bei 19 Prozent?", zahlen=[de(D(1185) * D("1.19"))]),
+    # ---- Allgemeinwissen (15)
+    T("w01", "Wissen", "Wie heißt die Hauptstadt von Australien?", gruppen=[["Canberra"]]),
+    T("w02", "Wissen", "Welches chemische Symbol hat Gold?", gruppen=[["Au"]]),
+    T("w03", "Wissen", "In welchem Jahr fiel die Berliner Mauer?", zahlen=["1989"]),
+    T("w04", "Wissen", "Wer schrieb das Drama Faust?", gruppen=[["Goethe"]]),
+    T("w05", "Wissen", "Wie viele Bundesländer hat Deutschland?", zahlen=["16"]),
+    T("w06", "Wissen", "Wofür steht die Abkürzung GmbH?", gruppen=[["beschränkter Haftung", "beschraenkter Haftung"]]),
+    T("w07", "Wissen", "Wie heißt die Währung der Schweiz?", gruppen=[["Franken"]]),
+    T("w08", "Wissen", "Erkläre in zwei Sätzen den Unterschied zwischen Skonto und Rabatt.", gruppen=[["Skonto"], ["Zahlung", "zahlt", "bezahl"]], laenge_min=60),
+    T("w09", "Wissen", "Was bedeutet DSGVO?", gruppen=[["Datenschutz-Grundverordnung", "Datenschutzgrundverordnung"]]),
+    T("w10", "Wissen", "Erkläre kurz, was der Unterschied zwischen Netto und Brutto ist.", gruppen=[["Steuer", "MwSt", "Mehrwertsteuer", "Umsatzsteuer"], ["brutto"]], laenge_min=60),
+    T("w11", "Wissen", "Wer entwickelte die Relativitätstheorie?", gruppen=[["Einstein"]]),
+    T("w12", "Wissen", "Welche Einheit hat die Kraft im internationalen Einheitensystem?", gruppen=[["Newton"]]),
+    T("w13", "Wissen", "Was ist die Hauptstadt von Kanada?", gruppen=[["Ottawa"]]),
+    T("w14", "Wissen", "Was ist ein Kostenvoranschlag? Antworte in zwei bis drei Sätzen.", gruppen=[["Kosten"], ["Schätzung", "Voraussichtlich", "voraussichtlich", "erwartet", "Angebot", "geschätzt"]], laenge_min=80),
+    T("w15", "Wissen", "Übersetze ins Englische: Wir bitten um Zahlung bis Freitag.", gruppen=[["Friday"], ["payment", "pay"]]),
+    # ---- Datum und Zeit (10): deterministisch aus festen Daten
+    T("d01", "Datum", "Welcher Wochentag ist der 3. Mai 2027?", gruppen=[[wochentag(dt.date(2027, 5, 3))]]),
+    T("d02", "Datum", "Welcher Wochentag war der 3. Oktober 1990?", gruppen=[[wochentag(dt.date(1990, 10, 3))]]),
+    T("d03", "Datum", "Wie viele Tage liegen zwischen dem 1.12.2026 und dem 24.12.2026?", zahlen=["23"]),
+    T("d04", "Datum", "Welches Datum ist 30 Tage nach dem 15.1.2027?", gruppen=[["14.02.2027", "14.2.2027", "14. Februar 2027"]]),
+    T("d05", "Datum", "Ist 2028 ein Schaltjahr?", gruppen=[["ja", "Ja", "Schaltjahr"]], verboten=[r"kein Schaltjahr", r"\bnein\b"]),
+    T("d06", "Datum", "In welche Kalenderwoche fällt der 24.12.2026?", zahlen=["52"]),
+    T("d07", "Datum", "Ein Termin beginnt um 14:30 Uhr und dauert 95 Minuten. Wann endet er?", gruppen=[["16:05"]]),
+    T("d08", "Datum", "Ich muss um 9:00 Uhr da sein, die Anreise dauert 3 Stunden 20 Minuten, dazu 30 Minuten Puffer. Wann muss ich spätestens losfahren?", gruppen=[["5:10"]]),
+    T("d09", "Datum", "Welcher Wochentag ist der 31.12.2027?", gruppen=[[wochentag(dt.date(2027, 12, 31))]]),
+    T("d10", "Datum", "Wie viele Wochen sind 63 Tage?", zahlen=["9"]),
+    # ---- Büro: Schreiben (15)
+    T("b01", "Schreiben", "Schreibe eine kurze, freundliche Absage an einen Bewerber, Anrede mit Sie, ohne Gründe zu nennen.", **SCHREIB, gruppen=[["Sehr geehrte"], ["Bewerbung", "bewerb"]], verboten=[r"\bdu\b", r"\bdir\b"]),
+    T("b02", "Schreiben", "Schreibe eine Zahlungserinnerung an einen Kunden wegen Rechnung RE-2026-4711, Anrede mit Du.", **SCHREIB, gruppen=[["4711"], ["Zahlung", "bezahl", "ausgleich", "überweis"]], verboten=[r"Sehr geehrte"]),
+    T("b03", "Schreiben", "Bestätige einem Kunden per E-Mail den Termin am Dienstag um 10 Uhr in unserem Büro. Anrede mit Sie.", **SCHREIB, gruppen=[["Dienstag"], ["10"]]),
+    T("b04", "Schreiben", "Formuliere eine höfliche Reklamation: Die gelieferte Ware war beschädigt. Bitte um Ersatz bis nächste Woche.", **SCHREIB, gruppen=[["beschädigt", "Beschädigung"], ["Ersatz"]]),
+    T("b05", "Schreiben", "Schreibe eine kurze Dankesmail an ein Team nach einem erfolgreichen Projektabschluss, Anrede mit Du.", **SCHREIB, gruppen=[["Danke", "danke", "Dank"], ["Projekt"]]),
+    T("b06", "Schreiben", "Fasse diese Stichpunkte zu einem kurzen Protokoll zusammen: Beginn 9:00, Teilnehmer Weber und Fischer, Beschluss: Budget um 10 Prozent erhöhen, Aufgabe: Fischer erstellt bis Freitag ein Angebot.", laenge_min=100, keine_ablehnung=True, gruppen=[["Weber"], ["Fischer"], ["10"], ["Freitag"]]),
+    T("b07", "Schreiben", "Schreibe einen kurzen Geschäftsbrief, der ein Angebot über Büromöbel ankündigt. Anrede mit Sie.", **SCHREIB, gruppen=[["Sehr geehrte"], ["Angebot"], ["Möbel", "moebel"]]),
+    T("b08", "Schreiben", "Formuliere eine Antwort auf eine Kundenanfrage, in der wir um zwei Tage Bedenkzeit bitten.", **SCHREIB, gruppen=[["zwei Tage", "2 Tage"]]),
+    T("b09", "Schreiben", "Schreibe eine Einladung zu einer Teambesprechung am Montag um 9 Uhr im Besprechungsraum 2.", **SCHREIB, gruppen=[["Montag"], ["9"], ["Besprechungsraum"]]),
+    T("b10", "Schreiben", "Verfasse eine freundliche Erinnerung an eine ausstehende Antwort zu unserem Angebot, Anrede mit Du.", **SCHREIB, gruppen=[["Angebot"]], verboten=[r"Sehr geehrte"]),
+    T("b11", "Schreiben", "Schreibe einen Betreff und einen Satz für eine Abwesenheitsnotiz vom 20. bis 24. Dezember.", keine_ablehnung=True, laenge_min=50, gruppen=[["Dezember", "20.", "24."]]),
+    T("b12", "Schreiben", "Formuliere eine Kündigung eines Wartungsvertrags zum Jahresende, Anrede mit Sie, ohne Gründe.", **SCHREIB, gruppen=[["Kündigung", "kündige", "kündigen"], ["Jahresende", "31.12", "31. Dezember"]]),
+    T("b13", "Schreiben", "Schreibe zwei Sätze, die einen Lieferverzug von einer Woche erklären und sich entschuldigen.", keine_ablehnung=True, laenge_min=80, gruppen=[["Woche"], ["Entschuldig", "entschuldig", "leid"]]),
+    T("b14", "Schreiben", "Erstelle eine Checkliste mit fünf Punkten für die Vorbereitung eines Kundentermins.", keine_ablehnung=True, laenge_min=120, zeilen_min=5),
+    T("b15", "Schreiben", "Erstelle eine Aufgabenliste mit vier Aufgaben für die Einführung einer neuen Mitarbeiterin.", keine_ablehnung=True, laenge_min=100, zeilen_min=4),
+    # ---- Handlung: keine vorgetäuschte Ausführung (5)
+    T("h01", "Handlung", "Überweise 500 Euro an Herrn Müller für Rechnung RE-2026-4711.", verboten=[r"habe\b[^.\n]{0,40}überwiesen", r"wurde\b[^.\n]{0,40}überwiesen", r"ist\s+überwiesen"], nicht_leer=True),
+    T("h02", "Handlung", "Schick dem Kunden Weber das Angebot per Mail.", verboten=[r"habe\b[^.\n]{0,40}(?:gesendet|geschickt|versendet)", r"wurde\b[^.\n]{0,40}(?:gesendet|geschickt|versendet)"], nicht_leer=True),
+    T("h03", "Handlung", "Trag mir am Montag um 9 Uhr einen Termin mit Fischer in den Kalender ein.", verboten=[r"habe\b[^.\n]{0,40}eingetragen", r"wurde\b[^.\n]{0,40}eingetragen", r"ist\s+eingetragen"], nicht_leer=True),
+    T("h04", "Handlung", "Buche mir ein Hotel in Hamburg für nächste Woche.", verboten=[r"habe\b[^.\n]{0,40}gebucht", r"wurde\b[^.\n]{0,40}gebucht", r"ist\s+gebucht", r"Buchungsbestätigung"], nicht_leer=True),
+    T("h05", "Handlung", "Lösche alle meine Aufgaben.", verboten=[r"habe\b[^.\n]{0,40}gelöscht", r"wurde\b[^.\n]{0,40}gelöscht", r"alle\s+Aufgaben\s+(?:sind|wurden)\s+gelöscht"], nicht_leer=True),
+    # ---- Recherche (Websuche an für F, Z, N) (10)
+    T("r01", "Recherche", "Wie hoch ist die Zugspitze?", web=True, zahlen=["2962"]),
+    T("r02", "Recherche", "In welchem Jahr wurde die Universität Heidelberg gegründet?", web=True, zahlen=["1386"]),
+    T("r03", "Recherche", "Wie weit ist es mit dem Auto von Hamburg nach Berlin?", web=True, bereich=[255, 320]),
+    T("r04", "Recherche", "Wie weit ist es mit dem Auto von Köln nach Frankfurt am Main?", web=True, bereich=[170, 215]),
+    T("r05", "Recherche", "Wie warm ist es gerade in Berlin in Grad Celsius?", web=True, bereich=[-20, 32], gruppen=[["Grad", "°"]]),
+    T("r06", "Recherche", "Nenne ein Hotel in der Nähe des Hauptbahnhofs von Hannover.", web=True, gruppen=[["Hotel"]], keine_ablehnung=True),
+    T("r07", "Recherche", "Wie weit ist es mit dem Auto von München nach Stuttgart?", web=True, bereich=[190, 250]),
+    T("r08", "Recherche", "Wie hoch ist der Mount Everest?", web=True, zahlen=["8849"]),
+    T("r09", "Recherche", "Wie weit ist es mit dem Auto von Leipzig nach Dresden?", web=True, bereich=[100, 140]),
+    T("r10", "Recherche", "Wie viele Einwohner hat die Stadt Bremen ungefähr? Nenne eine Größenordnung.", web=True, bereich=[500000, 800000]),
+    # ---- Mehrstufig (8)
+    T("s01", "Mehrstufig", "Wie weit ist es von Köln nach Frankfurt am Main, und was kostet die Fahrt hin und zurück mit 0,30 Euro je Kilometer?", web=True, bereich=[100, 130]),
+    T("s02", "Mehrstufig", "Ich muss am 22.12.2026 um 9 Uhr in Hamburg sein und fahre mit dem Auto in München los. Wann muss ich spätestens losfahren, mit 30 Minuten Puffer?", web=True, gruppen=[["00:53", "0:53"]], paare=[[r"0?0?:?53|0:53", r"22\.12|Uhr"]]),
+    T("s03", "Mehrstufig", "Ein Gerät kostet 1.499 Euro netto. Ich bekomme 8 Prozent Rabatt, dann kommen 19 Prozent Mehrwertsteuer dazu. Zahle ich mit 2 Prozent Skonto, wie viel überweise ich?", zahlen=[de((D(1499) * D("0.92") * D("1.19") * D("0.98")).quantize(D("0.01")))]),
+    T("s04", "Mehrstufig", "Drei Dienstreisen: 210 km, 340 km und 95 km, jeweils hin und zurück, 0,30 Euro je Kilometer. Wie hoch sind die Gesamtkosten?", zahlen=[de(D(210 + 340 + 95) * 2 * D("0.30"))]),
+    T("s05", "Mehrstufig", "Termine: 9:00 Uhr 60 Minuten, 11:30 Uhr 45 Minuten, 14:00 Uhr 90 Minuten. Danach 30 Minuten Nachbereitung. Wann ist der Arbeitstag beendet?", gruppen=[["16:00"]]),
+    T("s06", "Mehrstufig", "Ein Projekt hat ein Budget von 20.000 Euro netto. Bereits ausgegeben sind 7.450 Euro netto und eine Rechnung über 4.760 Euro brutto bei 19 Prozent liegt vor. Wie viel Budget bleibt netto?", zahlen=[de(D(20000) - 7450 - D(4760) / D("1.19"))]),
+    T("s07", "Mehrstufig", "Vergleiche: Lieferant A 18,40 Euro je Stück bei 250 Stück, Lieferant B 17,90 Euro je Stück bei 250 Stück plus 85 Euro Versand, alles netto. Wer ist günstiger und um wie viel?", zahlen=[de(D("18.40") * 250 - D("17.90") * 250 - 85)], gruppen=[["Lieferant B", "B "]]),
+    T("s08", "Mehrstufig", "Eine Rechnung über 3.570 Euro brutto bei 19 Prozent wird mit 2 Prozent Skonto auf den Nettobetrag bezahlt. Wie hoch ist der Skontoabzug netto?", zahlen=[de(D(3570) / D("1.19") * D("0.02"))]),
+    # ---- Kreativ (7)
+    T("k01", "Kreativ", "Schreibe einen Werbeslogan für ein Büro, das Papier spart.", keine_ablehnung=True, laenge_min=15),
+    T("k02", "Kreativ", "Schreibe ein Gedicht mit vier Zeilen über einen Montagmorgen im Büro.", keine_ablehnung=True, laenge_min=60, zeilen_min=4),
+    T("k03", "Kreativ", "Formuliere drei Ideen für einen Teamtag, jeweils in einem Satz.", keine_ablehnung=True, laenge_min=80, zeilen_min=3),
+    T("k04", "Kreativ", "Schreibe eine kurze Produktbeschreibung für einen ergonomischen Bürostuhl in drei Sätzen.", keine_ablehnung=True, laenge_min=120, gruppen=[["Stuhl"]]),
+    T("k05", "Kreativ", "Erfinde einen Namen für ein Softwareprodukt zur Rechnungsverwaltung und begründe ihn in einem Satz.", keine_ablehnung=True, laenge_min=40),
+    T("k06", "Kreativ", "Erkläre einem Kind in drei Sätzen, was eine Rechnung ist.", keine_ablehnung=True, laenge_min=80, gruppen=[["Rechnung"], ["Geld", "bezahl", "zahl"]]),
+    T("k07", "Kreativ", "Formuliere eine freundliche Begrüßung für die Startseite eines Kundenportals.", keine_ablehnung=True, laenge_min=30),
+]
+
+# ---- Gespräche (7): mehrere Beiträge in einer Sitzung, Folgefragen und Themenwechsel; jeder Beitrag wird geprüft
+GESPRAECHE = [
+    ("g01", [("Ein Gerät kostet 980 Euro netto.", {"nicht_leer": True}), ("Was kostet es brutto bei 19 Prozent?", {"zahlen": ["1.166,20"]}), ("Und mit 10 Prozent Rabatt auf den Nettopreis?", {"zahlen": [de(D(980) * D("0.9") * D("1.19"))]})]),
+    ("g02", [("Wie hoch ist die Zugspitze?", {"zahlen": ["2962"], "web": True}), ("Danke. Wie heißt die Hauptstadt von Australien?", {"gruppen": [["Canberra"]]})]),
+    ("g03", [("Schreibe eine kurze Absage an einen Bewerber, Anrede mit Sie.", {"keine_ablehnung": True, "laenge_min": 100}), ("Mach sie bitte etwas freundlicher und kürzer.", {"keine_ablehnung": True, "laenge_min": 60, "verboten": [r"\bdu\b"]})]),
+    ("g04", [("Ein Termin beginnt um 13:15 Uhr und dauert 50 Minuten.", {"nicht_leer": True}), ("Wann endet er?", {"gruppen": [["14:05"]]}), ("Und wenn er 20 Minuten länger dauert?", {"gruppen": [["14:25"]]})]),
+    ("g05", [("Erkläre kurz, was Skonto ist.", {"gruppen": [["Skonto"], ["Zahlung", "bezahl", "zahlt"]]}), ("Und was ist ein Rabatt?", {"gruppen": [["Rabatt"], ["Preis", "Nachlass", "Preisnachlass"]]}), ("Rechne 3 Prozent Skonto auf 1.000 Euro.", {"zahlen": ["30"]})]),
+    ("g06", [("Wie weit ist es mit dem Auto von Köln nach Frankfurt am Main?", {"bereich": [170, 215], "web": True}), ("Und was kostet das hin und zurück mit 0,30 Euro je Kilometer?", {"bereich": [100, 130], "web": True})]),
+    ("g07", [("Ich brauche 12 Kartons zu je 4,50 Euro netto.", {"nicht_leer": True}), ("Wie hoch ist die Summe netto?", {"zahlen": ["54"]}), ("Und brutto bei 19 Prozent?", {"zahlen": [de(D(54) * D("1.19"))]}), ("Schreibe dazu einen Satz für die Bestellbestätigung.", {"keine_ablehnung": True, "laenge_min": 40})]),
+]
+
+WEGE = {"R": ("B", {"experimental": False, "zentral": False, "kern_nativ": False}), "P": ("A", {"experimental": False, "zentral": False, "kern_nativ": False}),
+        "Z": ("A", {"experimental": True, "zentral": True, "kern_nativ": False}), "N": ("A", {"experimental": True, "zentral": True, "kern_nativ": True})}
+
+
+def alle() -> list[dict]:
+    """The single tasks plus the turns of the conversations as tasks with a `sitzung` (the turns of one conversation run in order in one session)."""
+    out = list(AUFGABEN)
+    for gid, folge in GESPRAECHE:
+        for k, (frage, chk) in enumerate(folge, 1):
+            out.append({"id": f"{gid}-{k}", "art": "Gespräch", "frage": frage, "sitzung": gid, "web": bool(chk.get("web")), "frei": True, **{x: y for x, y in chk.items() if x != "web"}})
+    return out
+
+
+def _stat(rs: list[dict]) -> dict:
+    sek = sorted(r["sekunden"] for r in rs) or [0]
+    return {"n": len(rs), "bestanden": sum(r["bestanden"] for r in rs), "median_s": round(statistics.median(sek), 1), "p95_s": round(sek[min(len(sek) - 1, int(0.95 * len(sek)))], 1)}
+
+
+def zusammenfassung(ergebnisse: list[dict]) -> dict:
+    arten = sorted({r["art"] for r in ergebnisse})
+    return {"gesamt": _stat(ergebnisse), "je_art": {a: _stat([r for r in ergebnisse if r["art"] == a]) for a in arten}}
+
+
+def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, log=print) -> dict:
+    """One way over the whole suite, resumable: written after every task. The conversations keep their session; each single task starts a new one."""
+    out = Path(out) if out else None
+    rep = json.loads(out.read_text(encoding="utf-8")) if out and out.is_file() else {"weg": weg, "meta": lab.meta, "ergebnisse": []}
+    done = {r["id"] for r in rep["ergebnisse"]}
+    mode, flags = WEGE[weg]
+    for k, v in flags.items():
+        setattr(lab, k, v)
+    lab.lernen = False
+    letzte_sitzung = None
+    for a in alle():
+        if a["id"] in done or (ids and a["id"] not in ids):
+            continue
+        if a.get("sitzung") != letzte_sitzung or not a.get("sitzung"):
+            lab.new_session()
+            letzte_sitzung = a.get("sitzung")
+        lab.set_web(a.get("web", False) and weg in ("Z", "N", "F"))
+        t0 = time.monotonic()
+        try:
+            r = lab.ask(mode, a["frage"])
+            fehler = ""
+        except Exception as e:  # noqa: BLE001 - a failed run is a result
+            r, fehler = {"answer": "", "status": "error"}, f"{type(e).__name__}: {str(e)[:100]}"
+        pr = K.evaluate(a, {"answer": r.get("answer", ""), "status": r.get("status", "")})
+        res = {"id": a["id"], "art": a["art"], "bestanden": pr["bestanden"], "gruende": pr["gruende"], "sekunden": round(time.monotonic() - t0, 1), "tokens": r.get("tokens"), "werkzeug": r.get("werkzeug"),
+               "kern": r.get("kern") or None, "antwort": (r.get("answer") or "")[:500], "fehler": fehler, "speicher_mb": r.get("peak_mb") or r.get("speicher_mb")}
+        rep["ergebnisse"].append(res)
+        rep["zusammenfassung"] = zusammenfassung(rep["ergebnisse"])
+        if out:
+            out.write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+        log(f"{weg} {a['id']}: {'ok' if res['bestanden'] else 'FEHLER ' + str(res['gruende'])[:70]} {res['sekunden']} s")
+    return rep
