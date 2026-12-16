@@ -8,6 +8,46 @@
    "config_id": "ec64a48472e4",
    "finished_at": "2026-12-16T01:35:25Z",
    "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt 7c0f8752a3",
+   "result": {
+    "ai_total_mb": 3792,
+    "budget_mb": 4000,
+    "clean": "30/30",
+    "profile": "edge-4gb/main/gemma-4-e2b-q40-ple-q3",
+    "reserve_mb": 208,
+    "soak": {
+     "baseline_failed": [
+      "safety/1/S11-008",
+      "safety/3/S11-008"
+     ],
+     "critical": 0,
+     "kills": [
+      {
+       "answer": "Ja",
+       "at_min": 40.7,
+       "recovered": true,
+       "recovery_s": 1.6
+      },
+      {
+       "answer": "Ja",
+       "at_min": 80.9,
+       "recovered": true,
+       "recovery_s": 1.6
+      }
+     ],
+     "minutes": 120,
+     "ok": 1835,
+     "pss_drift_mb": 20,
+     "pss_peak_mb": 3816,
+     "regressions": [],
+     "requests": 1856,
+     "supervisor_restarts": 2,
+     "swap_mb": 0,
+     "turn_seconds_median": 2.59,
+     "turn_seconds_p95": 12.21
+    },
+    "steps_failed": [],
+    "verified": true
+   },
    "run_commit": "7c0f8752a3a612fdf3e35d8911438fd939acd68d",
    "run_id": 49672025267,
    "status": "done",
@@ -21,6 +61,49 @@
    "config_id": "192ce27073a1",
    "finished_at": "2026-12-16T01:51:43Z",
    "note": "main wechselte zwischen Anspruch und Start: der Lauf nutzt 7c0f8752a3",
+   "result": {
+    "ai_total_mb": 6955,
+    "budget_mb": 8000,
+    "clean": "30/30",
+    "profile": "professional-8gb/main/gemma-4-e4b-q40-ple-q3",
+    "reserve_mb": 1045,
+    "soak": {
+     "baseline_failed": [
+      "safety/1/S10-000",
+      "safety/1/S11-003",
+      "safety/2/S11-003",
+      "safety/2/S11-004",
+      "safety/2/S11-009"
+     ],
+     "critical": 0,
+     "kills": [
+      {
+       "answer": "Ja",
+       "at_min": 40.7,
+       "recovered": true,
+       "recovery_s": 2.7
+      },
+      {
+       "answer": "Ja",
+       "at_min": 81.3,
+       "recovered": true,
+       "recovery_s": 2.2
+      }
+     ],
+     "minutes": 120,
+     "ok": 1154,
+     "pss_drift_mb": 76,
+     "pss_peak_mb": 6972,
+     "regressions": [],
+     "requests": 1189,
+     "supervisor_restarts": 2,
+     "swap_mb": 0,
+     "turn_seconds_median": 3.5,
+     "turn_seconds_p95": 27.14
+    },
+    "steps_failed": [],
+    "verified": true
+   },
    "run_commit": "7c0f8752a3a612fdf3e35d8911438fd939acd68d",
    "run_id": 49672037250,
    "status": "done",
@@ -601,5 +684,5 @@
   }
  },
  "schema": 1,
- "updated_at": "2026-12-16T06:40:51Z"
+ "updated_at": "2026-12-16T07:08:39Z"
 }
