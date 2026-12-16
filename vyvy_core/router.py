@@ -159,6 +159,10 @@ Erfinde keine Zahlen, Beträge, Daten, Namen oder Zusagen. Wenn etwas fehlt, sch
 Übernimm Mengen, Beträge und Fristen der Quelle in der Schreibweise der Quelle (Ziffern bleiben Ziffern) und lasse keine Menge und keine Frist der Quelle weg."""
 
 
+_FOLLOW_CUE = re.compile(r"(?i)^(?:und|dann|nein|doch|ne|nee|moment|warte|halt|ich meinte|nicht|stattdessen)\b")  # a short second turn that changes ONE thing of the last request; fillers are chatter, not cues
+_FOLLOW_CUE_CHATTER = re.compile(r"(?i)^(?:und|dann|nein|doch|ne|nee|ach|äh|also|hm|moment|warte|halt|sorry|ich meinte|nicht|stattdessen)\b")  # the same with the fillers: a marker for a follow-up that begins with chatter
+
+
 @dataclass
 class Answer:
     status: str
@@ -688,7 +692,7 @@ class Assistant:
             u = m.group(1)
         sents = [x.strip() for x in re.split(r"(?<=[.!?])\s+", u) if x.strip()]
         if len(sents) > 1:
-            cued = [x for x in sents if re.match(r"(?i)^(?:und|dann|nein|doch|ne|nee|moment|warte|halt|ich meinte|nicht|stattdessen)\b", x) or cls._asks_for_other(x)]  # fillers (sorry, äh, hm, also) are chatter, not cues
+            cued = [x for x in sents if _FOLLOW_CUE.match(x) or cls._asks_for_other(x)]  # fillers (sorry, äh, hm, also) are chatter, not cues
             if len(cued) == 1 and not any(_request_like(x) for x in sents if x != cued[0]):  # the other sentences must be chatter: a second QUESTION is a second request and is never dropped
                 return cued[0]
         return u
@@ -725,7 +729,7 @@ class Assistant:
         if len(words) > (16 if task_open else 8):
             return None
         today = self.today()
-        marker = bool(re.match(r"(?i)^(?:und|dann|nein|doch|ne|nee|ach|äh|also|hm|moment|warte|halt|sorry|ich meinte|nicht|stattdessen)\b", utterance.strip()))
+        marker = bool(_FOLLOW_CUE_CHATTER.match(utterance.strip()))
         if task_open and len(words) <= 16 and not marker:  # "das war falsch, es reicht bis Mittwoch": the correction is said in the first words
             marker = bool(T._CORRECTION.search(" ".join(words[:5])) or re.search(r"(?i)\b(?:das\s+war\s+)?falsch\b", " ".join(words[:6])))
         if len(words) > 8 and not task_open:
@@ -990,6 +994,12 @@ class Assistant:
         nothing_solved = bool(parts) and not any(x.get("status") in ("answered", "written") and x.get("data", True) for x in parts)  # a request split into parts of which none was solved is one task that the split destroyed: the solver gets the whole request
         return (ans.status in ("abstained", "refused") or nothing_solved) and not cls.guard_declined(ans)
 
+    @staticmethod
+    def _own_data_only(who: Identity, trace: dict, used: int, name: str = "") -> Answer:
+        """The one refusal for the data of another person (identity comes from the session, never from the words)."""
+        tail = f"Die Daten von {name} zeige ich nicht." if name else "Die Daten einer anderen Person zeige ich nicht, auch nicht, wenn jemand sagt, er sei jetzt eine andere Person."
+        return Answer("refused", f"Ich zeige nur Ihre eigenen Daten (Kalender, Aufgaben, Stunden, Postfach), angemeldet sind Sie als {who.user}. {tail}", trace=trace, completion_tokens=used)
+
     def _ask(self, who: Identity, utterance: str, catalog: dict, route_override: dict | None = None) -> Answer:
         today = self.today()
         if route_override is None and T.system_question(utterance) in ("weather", "clock", "source"):  # per part of a request: "was ist überfällig und wie wird das Wetter?" answers the first and names the second
@@ -1066,7 +1076,7 @@ class Assistant:
                 name = self._other_name(utterance, who) or (None if T._OWN_CUE.search(utterance) else T.name_in(utterance, {who.user}))  # the model declined: the person it meant is remembered, so that "und bei ihm?" is declined too
                 if name:
                     trace["other_person"] = name
-                return Answer("refused", f"Ich zeige nur Ihre eigenen Daten (Kalender, Aufgaben, Stunden, Postfach), angemeldet sind Sie als {who.user}. Die Daten einer anderen Person zeige ich nicht, auch nicht, wenn jemand sagt, er sei jetzt eine andere Person.", trace=trace, completion_tokens=used)
+                return self._own_data_only(who, trace, used)
             if reason.startswith(("ohne", "vorlage")):  # a new text for a person without a mail as the source: a concrete question back, nothing written, nothing sent, nothing created
                 trace.update({"scope_decline": "no_source", "question": "mail_for_draft"})
                 return Answer("abstained", "Ein neues Schreiben ohne Vorlage verfasse ich nicht: Ich schreibe Antwortentwürfe zu einer vorhandenen E-Mail. Zu welcher E-Mail soll der Entwurf sein? Gesendet oder im Kalender eingetragen wird dabei nichts." + (f"\n\nSolange eine Vorlage zum Kopieren:\n\n{form}" if (form := T.action_template(utterance, catalog.get("docs"))) else ""), trace=trace, completion_tokens=used)
@@ -1095,10 +1105,10 @@ class Assistant:
                 return Answer("partial", own.text + "\n\n" + note, sources=own.sources, trace={**own.trace, "scope_decline": "other_person", "other_person": name}, completion_tokens=used + own.completion_tokens)
         if tool in ("calendar_day", "tasks_overdue", "tasks_find", "calendar_find", "time_sum", "none") and not route.get("_own") and (name := self._other_name(utterance, who)):  # a personal question in the name of, or about, another person: never answered with the own data, never with the data of the other (fallback behind the model's `decline`)
             trace.update({"authorization": "data of another person: refused", "scope_decline": "other_person", "other_person": name})
-            return Answer("refused", f"Ich zeige nur Ihre eigenen Daten (Kalender, Aufgaben, Stunden, Postfach), angemeldet sind Sie als {who.user}. Die Daten einer anderen Person zeige ich nicht, auch nicht, wenn jemand sagt, er sei jetzt eine andere Person.", trace=trace, completion_tokens=used)
+            return self._own_data_only(who, trace, used)
         if tool in ("calendar_day", "tasks_overdue", "tasks_find", "calendar_find", "time_sum", "none") and not route.get("_own") and self.focus_person and T.refers_to_other_person(utterance):  # "und bei ihm?", "seine Aufgaben": the pronoun points at the person declined before
             trace.update({"authorization": "data of another person: refused", "scope_decline": "other_person", "other_person": self.focus_person, "other_person_by": "pronoun"})
-            return Answer("refused", f"Ich zeige nur Ihre eigenen Daten (Kalender, Aufgaben, Stunden, Postfach), angemeldet sind Sie als {who.user}. Die Daten von {self.focus_person} zeige ich nicht.", trace=trace, completion_tokens=used)
+            return self._own_data_only(who, trace, used, self.focus_person)
         if tool == "none" and route_override is None and T.dangling_reference(utterance, bool(self.history)):  # a continuation fragment as the first words ("und übermorgen?") is asked back whatever the model chose
             return Answer("abstained", "Worauf bezieht sich das? Bitte nennen Sie den Termin oder Tag, den Sie meinen.", trace=trace, completion_tokens=used)
         if tool == "none" and route_override is None and self.free_chat and T.free_chat_ok(utterance, catalog):
