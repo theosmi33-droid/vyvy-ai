@@ -536,3 +536,11 @@ def test_the_web_page_serves_the_assistant_and_its_small_interface_works_end_to_
     new = c.post("/api/sessions").json()["id"]
     st = c.delete(f"/api/sessions/{new}").json()
     assert new not in [s["id"] for s in st["sessions"]] and c.post(f"/api/chat/{sid}", json={"text": ""}).status_code == 400
+
+
+def test_the_value_calculated_last_is_the_result_even_when_its_name_was_used_before():
+    """Live-Befund 16.12.2026: brutto 1.166,20, dann netto 882, dann brutto 1.049,58; gezeigt wurde 882 als Ergebnis."""
+    lauf = K.Lauf("980 Euro netto, 10 Prozent Rabatt, 19 Prozent", HEUTE)
+    for args in (["aufschlag", "980", "19", "brutto"], ["abzug", "980", "10", "netto"], ["aufschlag", "netto", "19", "brutto"]):
+        K.fuehre_aus("prozent", args, lauf)
+    assert K.teilergebnis(lauf, False).startswith("Gerechnet: **1.049,58** (brutto)")

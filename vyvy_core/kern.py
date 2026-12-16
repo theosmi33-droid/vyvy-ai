@@ -102,7 +102,8 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     web_erlaubt: bool = False
     zeiten: dict = field(default_factory=lambda: {"modell_s": 0.0, "werkzeug_s": 0.0, "netz_s": 0.0, "pruefung_s": 0.0, "modellaufrufe": 0, "korrekturen": 0})
     rest: object = field(default=lambda: 20.0)  # seconds left for the whole run: every network call is bounded by it
-    cache: dict = field(default_factory=dict)  # the same call twice in one run is answered from here: no second network request, no budget used
+    cache: dict = field(default_factory=dict)
+    letzte: str = ""  # the name of the value calculated last  # the same call twice in one run is answered from here: no second network request, no budget used
 
 
 def _sicher(host: str) -> None:
@@ -242,6 +243,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         erlaubt = T.numbers_in_text(lauf.daten)
         wert = T.safe_eval(expr, dict(lauf.rechnungen), erlaubt)
         lauf.rechnungen[n] = wert
+        lauf.letzte = n
         shown = T.de_number(wert.quantize(Decimal("0.01")))
         lauf.daten += f"\n{n} = {shown}"
         if (tag := _tag_von_namen(n)):
@@ -258,6 +260,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         wert = {"aufschlag": gw * (1 + satz / 100), "abzug": gw * (1 - satz / 100), "anteil": gw * satz / 100, "ohne_aufschlag": gw / (1 + satz / 100)}[art]
         n = re.sub(r"\W", "", (args[3] if len(args) > 3 else art).lower()) or art
         lauf.rechnungen[n] = wert
+        lauf.letzte = n
         shown = T.de_number(wert.quantize(Decimal("0.01")))
         lauf.daten += f"\n{n} = {shown}"
         if (tag := _tag_von_namen(n)):
@@ -353,7 +356,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
 
 SCHEMA_KOPF = {"type": "object", "properties": {"aktion": {"type": "string"}, "args": {"type": "array", "items": {"type": "string"}},
                                                 "weitere": {"type": "array", "maxItems": 2, "items": {"type": "object", "properties": {"aktion": {"type": "string"}, "args": {"type": "array", "items": {"type": "string"}}}, "required": ["aktion", "args"]}},
-                                                "art": {"type": "string", "enum": ["wissen", "daten", "rechnung"]}, "text": {"type": "string"}}, "required": ["aktion", "args", "weitere", "art", "text"]}
+                                                "art": {"type": "string", "enum": ["wissen", "daten", "rechnung"]}, "text": {"type": "string"}}, "required": ["aktion"]}  # only what a step needs: every required empty field costs decoding time
 
 
 def schema(werkzeuge: list[Werkzeug], nur_antwort: bool = False) -> dict:
@@ -544,8 +547,8 @@ def teilergebnis(lauf: Lauf, web: bool) -> str:
     """What the person gets when no checked answer resulted: the calculated values in plain words (the last one is usually the answer), otherwise what the tools found; the hint on the web search only when the
     request needed the network (a refused network tool or a question about something current)."""
     if lauf.rechnungen:
-        werte = list(lauf.rechnungen.items())
-        name, wert = werte[-1]
+        werte = [(n, v) for n, v in lauf.rechnungen.items() if n != lauf.letzte] + [(lauf.letzte, lauf.rechnungen[lauf.letzte])] if lauf.letzte in lauf.rechnungen else list(lauf.rechnungen.items())
+        name, wert = werte[-1]  # the value calculated LAST is the answer (a name used twice keeps its first place in the dict)
         text = f"Gerechnet: **{T.de_number(wert.quantize(Decimal('0.01')))}** ({name.replace('_', ' ')})."
         if len(werte) > 1:
             text += " Zwischenschritte: " + "; ".join(f"{n.replace('_', ' ')} {T.de_number(v.quantize(Decimal('0.01')))}" for n, v in werte[:-1]) + "."
