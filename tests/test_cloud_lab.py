@@ -266,3 +266,30 @@ def test_a_server_that_has_ended_is_loaded_again_instead_of_being_reported_as_lo
     monkeypatch.setattr("lab_models.official", lambda *a, **k: tmp_path / "off.gguf", raising=False)
     be.ensure("official")
     assert len(started) == 1 and be.alive()
+
+
+def test_a_model_server_left_over_from_a_previous_lab_process_is_ended_before_the_next_start(tmp_path):
+    """Befund Codespace 16.12.2026: der alte Modellserver hielt den Port; der neue Start scheiterte an „couldn't bind“, das Labor stand auf CORE_ONLY."""
+    import subprocess
+    import time
+
+    import cloud_lab_backend as B
+
+    import shutil
+
+    sleeper = shutil.which("sleep")
+    srv, other = tmp_path.resolve() / "llama-server", tmp_path.resolve() / "andere-datei"
+    shutil.copy(sleeper, srv)
+    shutil.copy(sleeper, other)
+    left, bystander = subprocess.Popen([str(srv), "60"]), subprocess.Popen([str(other), "60"])
+    try:
+        time.sleep(0.5)
+        if left.poll() is not None:
+            pytest.skip("das Betriebssystem startet die kopierte Systemdatei nicht (macOS); der Test läuft unter Linux")
+        be = B.Backend(str(srv), tmp_path, tmp_path / "w", {"edge": "off.gguf"})
+        left.wait(timeout=10)
+        assert be.reaped == [left.pid] and left.returncode is not None and bystander.poll() is None
+    finally:
+        for p in (left, bystander):
+            if p.poll() is None:
+                p.kill()

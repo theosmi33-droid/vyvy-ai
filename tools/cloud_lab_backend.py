@@ -8,6 +8,8 @@ Verzeichnissen (beide Dateien heißen q40-ple-q3.gguf).
 from __future__ import annotations
 
 import json
+import os
+import signal
 import subprocess
 import threading
 import time
@@ -71,6 +73,41 @@ def start_official(server: str, model: str, ctx: int, port: int, workdir: Path) 
     raise RuntimeError("Server der offiziellen Datei wird nicht bereit")
 
 
+def _running(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except OSError:
+        return False
+    state = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+    return bool(state) and not state.startswith("Z")
+
+
+def reap_orphans(server: str) -> list[int]:
+    """End model servers of this lab that outlived the lab process (an update or restart ends the Python process, not its child). Such a server keeps the port and the memory: the next start then fails with
+    "couldn't bind HTTP server socket" and the supervisor reaches CORE_ONLY (Befund Codespace 16.12.2026: Antwort blieb aus, Vorladen fehlgeschlagen). Only processes whose program is exactly this server file are ended."""
+    exe, ended = str(Path(server).resolve()), []
+    listing = subprocess.run(["ps", "-axo", "pid=,args="], capture_output=True, text=True).stdout.splitlines()
+    for line in listing:
+        pid, _, args = line.strip().partition(" ")
+        if pid.isdigit() and int(pid) != os.getpid() and (args.strip() == exe or args.strip().startswith(exe + " ")):
+            try:
+                os.kill(int(pid), signal.SIGTERM)
+                ended.append(int(pid))
+            except OSError:
+                pass
+    for _ in range(40):
+        if not any(_running(x) for x in ended):
+            break
+        time.sleep(0.25)
+    else:
+        for x in ended:
+            try:
+                os.kill(x, signal.SIGKILL)
+            except OSError:
+                pass
+    return ended
+
+
 class Backend:
     def __init__(self, server: str, models_dir: Path, workdir: Path, official_files: dict[str, str], klass: str = "edge", port: int = 8090, host=None) -> None:
         self.server, self.models, self.workdir, self.official_files, self.port, self.host = server, Path(models_dir), Path(workdir), official_files, port, host
@@ -78,6 +115,7 @@ class Backend:
         self.load_seconds = 0.0
         self.commit = git_commit(Path(__file__).resolve().parent.parent)
         self.lock = threading.Lock()
+        self.reaped = reap_orphans(server)
 
     @property
     def url(self) -> str:
