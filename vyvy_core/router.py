@@ -492,7 +492,7 @@ class Assistant:
                 if invoice_answer.answer(self.data.document_pages(who, chosen) or [], str(route.get("query") or ""), utterance) is not None:
                     return None  # an invoice field is calculated by code
             words_from = str(route.get("query") or "") or utterance  # the model's own search words: the passages must carry THEM, not any word of the sentence
-        elif tool in ("none", "calendar_find", "tasks_find") or (tool == "sheet_sum" and not catalog.get("sheets")):
+        elif tool in ("none", "calendar_find", "tasks_find") or (tool == "sheet_sum" and (not catalog.get("sheets") or not T._SUM_WORDS.search(utterance))):  # a table sum without a table, or a question about ONE value ("Bruttobetrag der Rechnung RE-2026-4711?") that is no request for a total
             if tool == "calendar_find" and T.calendar_find(who, self.data, today, query=str(route.get("query") or utterance)).ok:
                 return None
             if tool == "tasks_find" and T.tasks_find(who, self.data, today, query=str(route.get("query") or utterance)).ok:

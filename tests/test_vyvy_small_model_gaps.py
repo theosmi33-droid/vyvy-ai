@@ -414,3 +414,18 @@ def test_the_document_path_leaves_other_questions_alone():
     assert "doc_path" not in r.trace and r.status in ("abstained", "refused")
     a, cat = _doc_lab({"tool": "calendar_find", "query": "Teambesprechung"})
     assert "Teambesprechung" in a.ask(ANNA, "Wann ist die Teambesprechung?", cat).text  # an appointment that exists stays an appointment answer
+
+
+def test_a_question_about_one_value_of_a_document_is_not_a_table_sum_and_a_follow_up_without_object_finds_its_passage():
+    """Befund echte Browseroberfläche mit echtem Modell, 16.12.2026: „Wie hoch ist der Bruttobetrag der Rechnung RE-2026-4711?“ ging an die Tabellensumme, „Und die Kaution?“ ins Leere."""
+    a, cat = _doc_lab({"tool": "sheet_sum"})
+    cat["sheets"] = {"rechnungen": "rechnungen.csv: Nr; Kunde; Betrag"}
+    a.data.docs["bild"] = {"tenant": "t1", "pages": ["Rechnung RE-2026-4711\nNettobetrag 1.037,48 EUR\nBruttobetrag 1.234,56 EUR"]}
+    cat["docs"]["bild"] = "rechnung.png: Rechnung RE-2026-4711"
+    r = a.ask(ANNA, "Wie hoch ist der Bruttobetrag der Rechnung RE-2026-4711?", cat)
+    assert "1.234,56" in r.text and r.trace.get("doc_path")
+    b, cat2 = _doc_lab({"tool": "pdf_find", "query": "Monatsmiete"})
+    b.ask(ANNA, "Wie hoch ist die Monatsmiete im Mietvertrag?", cat2)
+    b2, _ = _doc_lab({"tool": "none"})
+    b.chat = b.route_chat = b2.chat  # the model now names no tool for the follow-up
+    assert "drei Monatsmieten" in b.ask(ANNA, "und die kaution?", cat2).text
