@@ -11,7 +11,7 @@ Einträge: 24, ohne festgelegte Version: 1, mit Befund: 8 (192 Meldungen). Davon
 | product | git | PrismML-Eng/llama.cpp | ba8becbe83fc7026ead9775f9f9696b576f64417 | none_known | - | .github/workflows/acceptance.yml, .github/workflows/context-bench.yml |
 | product | pypi | cryptography | 51.0.1 | none_known | - | .github/workflows/product-lifecycle.yml, .github/workflows/tests-platform.yml |
 | ci | pypi | gguf | 0.17.1 | none_known | - | .github/workflows/research-model.yml, .github/workflows/research-worker.yml |
-| ci | pypi | gradio | 5.50.0 | findings | GHSA-39mp-8hj3-5c49, GHSA-6655-8ph2-63j3, GHSA-7hp7-4p35-3cx2, GHSA-h3h8-3v2v-rg7m, GHSA-j36p-7w88-g82j, GHSA-jmh7-g254-2cq9 | .github/workflows/lab-probe.yml |
+| ci | pypi | gradio | 5.50.0 | findings | GHSA-39mp-8hj3-5c49, GHSA-6655-8ph2-63j3, GHSA-7hp7-4p35-3cx2, GHSA-h3h8-3v2v-rg7m, GHSA-j36p-7w88-g82j, GHSA-jmh7-g254-2cq9 | .github/workflows/lab-probe.yml, .github/workflows/lab-suite.yml |
 | product | pypi | huggingface_hub | 0.36.2 | none_known | - | .github/workflows/archive-to-private.yml, .github/workflows/collect.yml |
 | ci | pypi | hypothesis | 6.170.32 | none_known | - | .github/workflows/tests-platform.yml, .github/workflows/tests.yml |
 | ci | pypi | kaggle | 2.2.5 | none_known | - | .github/workflows/collect.yml, .github/workflows/kaggle-diag.yml |
@@ -22,7 +22,7 @@ Einträge: 24, ohne festgelegte Version: 1, mit Befund: 8 (192 Meldungen). Davon
 | ci | pypi | numpy | - | unpinned | - | tools/semantic-kernel-requirements.txt, tools/semantic-requirements.txt |
 | ci | pypi | peft | 0.17.1 | none_known | - | .github/workflows/research-model.yml |
 | ci | pypi | psutil | 7.1.3 | none_known | - | .github/workflows/product-real-platforms.yml |
-| ci | pypi | pypdf | 6.1.3 | findings | GHSA-23w6-3w8w-8484, GHSA-248m-82v9-q6g6, GHSA-2q4j-m29v-hq73, GHSA-2rw7-x74f-jg35, GHSA-39mj-jf6j-2qj3, GHSA-3crg-w4f6-42mx | .github/workflows/lab-probe.yml, .github/workflows/litert-export.yml |
+| ci | pypi | pypdf | 6.1.3 | findings | GHSA-23w6-3w8w-8484, GHSA-248m-82v9-q6g6, GHSA-2q4j-m29v-hq73, GHSA-2rw7-x74f-jg35, GHSA-39mj-jf6j-2qj3, GHSA-3crg-w4f6-42mx | .github/workflows/lab-probe.yml, .github/workflows/lab-suite.yml |
 | ci | pypi | pytest | 8.3.3 | findings | GHSA-6w46-j5rx-g56g, PYSEC-2026-1845 | .github/workflows/tests-platform.yml, .github/workflows/tests.yml |
 | ci | pypi | sentence-transformers | 5.1.2 | findings | GHSA-jhr6-gm9c-rqjv, PYSEC-2026-4164 | tools/semantic-kernel-requirements.txt, tools/semantic-requirements.txt |
 | ci | pypi | six | 1.17.0 | none_known | - | .github/workflows/collect.yml, .github/workflows/kaggle-diag.yml |
