@@ -249,3 +249,20 @@ def test_date_and_origin_questions_are_answered_without_loading_a_model():
     lb = L.Lab(backend=be)
     r = lb.ask("A", "Welches Datum haben wir?")
     assert lb.today.strftime("%d.%m.%Y") in r["answer"] and be.events == [] and r["lade_s"] == 0.0
+
+
+def test_a_server_that_has_ended_is_loaded_again_instead_of_being_reported_as_loaded(tmp_path, monkeypatch):
+    """Befund Handy-Probe 16.12.2026: der Modellserver war beendet, das Labor hielt ihn für geladen: „Das Sprachmodell hat nicht vollständig geantwortet“."""
+    import cloud_lab_backend as B
+
+    class Dead:
+        def poll(self):
+            return 1
+
+    be = B.Backend("server", tmp_path, tmp_path / "w", {"edge": "off.gguf"})
+    be.active, be.proc = "official", Dead()
+    started = []
+    monkeypatch.setattr(B, "start_official", lambda *a, **k: started.append(a) or type("P", (), {"poll": lambda self: None, "pid": 1})())
+    monkeypatch.setattr("lab_models.official", lambda *a, **k: tmp_path / "off.gguf", raising=False)
+    be.ensure("official")
+    assert len(started) == 1 and be.alive()

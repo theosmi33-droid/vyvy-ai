@@ -110,6 +110,17 @@ class Backend:
         self.rt = self.ev = self.proc = None
         self.active, self.meta = "", {}
 
+    def alive(self) -> bool:
+        """Is the loaded server really there and answering? A server that ended (killed by the system, crashed beyond the supervisor's budget) must be loaded again, not reported as loaded."""
+        try:
+            if self.active == "frozen":
+                return self.rt is not None and self.rt.sup.state == "NORMAL" and self.rt.sup.alive()
+            if self.active == "official":
+                return self.proc is not None and self.proc.poll() is None
+        except Exception:  # noqa: BLE001
+            return False
+        return False
+
     def select(self, klass: str) -> None:
         if klass not in PROFILES:
             raise ValueError(klass)
@@ -121,7 +132,7 @@ class Backend:
     def ensure(self, kind: str) -> float:
         """Load what the next answer needs (`frozen` or `official`) and unload the other one. Returns the seconds the loading took (0 when it was loaded already)."""
         with self.lock:
-            if self.active == kind:
+            if self.active == kind and self.alive():
                 return 0.0
             t0 = time.monotonic()
             self.stop()
