@@ -629,3 +629,24 @@ def test_the_date_in_a_request_with_a_second_concern_does_not_swallow_the_second
     r = a.ask(ANNA, "Was ist überfällig und welches Datum haben wir?", cat)
     assert "Heute ist" in r.text and "überfällige Aufgaben" in r.text and r.status == "partial", r.text
     assert "Heute ist" in a.ask(ANNA, "Welches Datum haben wir?", cat).text
+
+
+def test_in_the_lab_a_calculation_the_request_carries_is_split_by_the_model_and_calculated_by_the_program():
+    """Live-Befund Codespace 16.12.2026: „drei Angebote netto … welches ist brutto am günstigsten“ ergab „keine Datengrundlage oder kein passendes Werkzeug“ (richtig: 980 · 1,19 = 1.166,20 €)."""
+    q = "Ich habe drei Angebote: 1.200 Euro, 980 Euro und 1.050 Euro netto. Welches ist brutto bei 19 Prozent das günstigste und wie viel kostet es?"
+    good = json.dumps({"steps": [{"name": "brutto_b", "expr": "980*(1+19/100)"}], "schluss": "Am günstigsten ist das Angebot mit 980 Euro netto, es kostet brutto {brutto_b}."})
+    a, cat = _doc_lab({"tool": "none"}, writer_text=good)
+    a.free_draft = True
+    cat = {**cat, "docs": {}}
+    r = a.ask(ANNA, q, cat)
+    assert r.status == "answered" and "1.166,20 €" in r.text and "Rechnung durch das Programm" in r.text, r.text
+    a, cat = _doc_lab({"tool": "none"}, writer_text=good)
+    assert "Rechnung durch das Programm" not in a.ask(ANNA, q, {**cat, "docs": {}}).text  # product: the lab switch is off
+    for bad in (json.dumps({"steps": [{"name": "x", "expr": "980*1.2"}], "schluss": "Es kostet {x}."}), json.dumps({"steps": [{"name": "x", "expr": "__import__('os')"}], "schluss": "{x}"}),
+                json.dumps({"steps": [{"name": "x", "expr": "980*1.19"}], "schluss": "Es kostet 1.500 Euro."})):
+        a, cat = _doc_lab({"tool": "none"}, writer_text=bad)
+        a.free_draft = True
+        cat = {**cat, "docs": {}}
+        r = a.ask(ANNA, q, cat)
+        assert "Rechnung durch das Programm" not in r.text, (bad, r.text)  # a number that the request does not carry, a foreign expression, a figure in the sentence that the program did not calculate
+    assert T.arith_intent(q) and not T.arith_intent("Wie ist das Wetter?") and not T.arith_intent("Rechnung 4711 prüfen")

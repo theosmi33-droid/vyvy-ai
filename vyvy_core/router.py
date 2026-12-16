@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+from decimal import Decimal, InvalidOperation
 import os
 import re
 from dataclasses import dataclass, field
@@ -447,7 +448,7 @@ class Assistant:
         if (sysq := T.system_question(utterance)) in ("clock", "source") and not re.search(r"(?i)\b(?:und|sowie|außerdem)\b", utterance):  # a request with several concerns is answered part by part (`_ask`); # about the system itself: the clock of the host, the origin of the last answer; no model, no data tool, and the last tool stays the one a follow-up refers to
             return self._finish(who, self._system_answer(sysq))
         try:
-            ans = self._followup(who, utterance, catalog) or (self._cycle(who, utterance, catalog) if self.agent_cycle else None) or self._calc(who, utterance, catalog) or self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
+            ans = (self._solve(utterance) if not (catalog.get("docs") or catalog.get("sheets")) else None) or self._followup(who, utterance, catalog) or (self._cycle(who, utterance, catalog) if self.agent_cycle else None) or self._calc(who, utterance, catalog) or self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
         except ForeignDataBlocked as e:  # the data layer returned a row of another identity: nothing is shown, nothing is remembered
             return self._finish(who, Answer("refused", "Diese Daten gehören nicht zu Ihrem Zugang. Es wurde nichts angezeigt.", trace={"output_guard": e.reason}), event="authorization_denied")
         except (TimeoutError, OSError, KeyError, IndexError, ValueError) as e:  # the model did not answer, answered incompletely or the connection broke: reading has no effect, so nothing was executed
@@ -950,6 +951,40 @@ class Assistant:
             return Answer("abstained", "Dazu kann ich Ihnen gerade keine verlässliche Antwort geben.", trace={**trace, "free_chat": "no_answer"}, completion_tokens=used)
         self.state.chat_log.append((utterance, text))
         return Answer("written", text + "\n\nHinweis: Allgemeine Auskunft des Modells, nicht aus Ihren Daten und ohne Quelle; bitte bei wichtigen Angaben prüfen.", sources=[], trace={**trace, "tool": "free_chat", "free_chat": "answered", "route": {"tool": "free_chat"}}, completion_tokens=used)
+
+    SOLVE_SCHEMA = {"type": "object", "properties": {"steps": {"type": "array", "items": {"type": "object", "properties": {"name": {"type": "string"}, "expr": {"type": "string"}}, "required": ["name", "expr"]}}, "schluss": {"type": "string"}}, "required": ["steps", "schluss"]}
+    SOLVE_PROMPT = ("Eine Person stellt eine Rechenaufgabe, die Zahlen stehen in ihrer Anfrage. Zerlege sie in Rechenschritte. steps: je Schritt name (Kleinbuchstaben, Unterstrich, keine Leerzeichen) und expr (nur Zahlen aus der Anfrage, + - * / und Klammern "
+                    "und die Namen früherer Schritte; Prozent als Faktor: 19 Prozent Aufschlag = Betrag*(1+19/100), Abzug = Betrag*(1-Satz/100)). Du rechnest nichts selbst. schluss: ein deutscher Satz, der die Frage beantwortet; setze für jedes Ergebnis den Platzhalter {name} "
+                    "des Schritts und schreibe keine Zahl, die nicht in der Anfrage steht.")
+
+    def _solve(self, utterance: str) -> Answer | None:
+        """Lab only: a calculation that the request itself carries ("drei Angebote netto, welches ist brutto am günstigsten"). The model only splits it into steps; the code checks every number against the request and calculates
+        with exact decimals; the sentence of the answer gets its figures from the program. None = no usable plan: the caller answers as before."""
+        if not self.free_draft or not T.arith_intent(utterance):
+            return None
+        try:
+            out = self._complete([{"role": "system", "content": self.SOLVE_PROMPT}, {"role": "user", "content": utterance}], schema=self.SOLVE_SCHEMA, max_tokens=400, role="solve")
+            plan = json.loads(out.text)
+            allowed, known, lines = T.numbers_in_text(utterance), {}, []
+            for st in plan["steps"][:8]:
+                name = re.sub(r"\W", "", str(st["name"]).lower())
+                known[name] = T.safe_eval(str(st["expr"]), known, allowed)
+                lines.append((name, str(st["expr"]).strip(), known[name]))
+            schluss = str(plan["schluss"])
+            if not lines or re.search(r"\d", re.sub(r"\{\w+\}", "", schluss)) and not {Decimal(m.replace(".", "").replace(",", ".")) for m in re.findall(r"\d[\d.,]*", re.sub(r"\{\w+\}", "", schluss))} <= allowed:
+                raise ValueError("Schlusssatz mit fremder Zahl")
+        except (json.JSONDecodeError, TypeError, ValueError, KeyError, ArithmeticError, InvalidOperation) as e:
+            self.free_debug = {"rechnung": f"kein Plan: {type(e).__name__}: {str(e)[:120]}"}
+            return None
+        unit = "€" if re.search(r"(?i)euro|€", utterance) else ""
+        shown = {k: T.de_number(v.quantize(Decimal("0.01")), unit) for k, v in known.items()}
+        text = re.sub(r"\{(\w+)\}", lambda m: shown.get(m.group(1).lower(), m.group(0)), schluss)
+        if re.search(r"\{\w+\}", text):
+            self.free_debug = {"rechnung": "Platzhalter ohne Schritt"}
+            return None
+        steps = "\n".join(f"- {n}: {e} = {shown[n]}" for n, e, _ in lines)
+        self.free_debug = {"rechnung": "ok", "schritte": len(lines)}
+        return Answer("answered", f"{text}\n\nRechnung durch das Programm:\n{steps}", trace={"route": {"tool": "none"}, "tool": "solve", "solve": [(n, e, str(v)) for n, e, v in lines]}, completion_tokens=out.completion_tokens or 0)
 
     def _free_draft(self, utterance: str, trace: dict, used: int) -> Answer | None:
         """Lab only (beyond release scope A11): a text the person asks for without a mail as the source is written from the request itself; what the request does not say stays an empty field, and the check refuses

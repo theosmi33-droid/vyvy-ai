@@ -471,6 +471,60 @@ def content_words(utterance: str) -> list[str]:
     return out
 
 
+_NUM_IN_TEXT = re.compile(r"(?<![\w.,])\d{1,3}(?:\.\d{3})+(?:,\d+)?|(?<![\w.,])\d+(?:,\d+)?")
+_ARITH_WORDS = re.compile(r"(?i)\b(?:prozent|brutto|netto|mehrwertsteuer|mwst|umsatzsteuer|rabatt|skonto|aufschlag|summe|differenz|gesamt\w*|zusammen|günstig\w*|teuer\w*|durchschnitt\w*|pro\s+monat|jahr\w*|insgesamt|rechne\w*|wie\s+viel\w*)\b|%")
+
+
+def numbers_in_text(text: str) -> set[Decimal]:
+    out = set()
+    for m in _NUM_IN_TEXT.findall(text):
+        try:
+            out.add(Decimal(m.replace(".", "").replace(",", ".")))
+        except Exception:  # noqa: BLE001
+            pass
+    return out
+
+
+def arith_intent(utterance: str) -> bool:
+    """A calculation the request itself carries: at least two numbers and a word of calculating (percent, net, gross, discount, total ...)."""
+    return len(numbers_in_text(utterance)) >= 2 and bool(_ARITH_WORDS.search(utterance))
+
+
+def safe_eval(expr: str, known: dict[str, Decimal], allowed: set[Decimal]) -> Decimal:
+    """Exact arithmetic on an expression the model wrote: only numbers, + - * / and brackets and the names of earlier steps. Every number must stand in the request (or be a percent mechanic: 1, 100, 1 + p/100, p/100
+    of a number of the request); anything else is refused with ValueError, never evaluated."""
+    import ast
+
+    ok = set(allowed) | {Decimal(1), Decimal(100)} | {Decimal(1) + p / 100 for p in allowed} | {p / 100 for p in allowed}
+
+    def ev(n):
+        if isinstance(n, ast.Expression):
+            return ev(n.body)
+        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)) and not isinstance(n.value, bool):
+            d = Decimal(str(n.value))
+            if d not in ok and d.normalize() not in {x.normalize() for x in ok}:
+                raise ValueError(f"Zahl {d} steht nicht in der Anfrage")
+            return d
+        if isinstance(n, ast.Name) and n.id in known:
+            return known[n.id]
+        if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub):
+            return -ev(n.operand)
+        if isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Add, ast.Sub, ast.Mult, ast.Div)):
+            a, b = ev(n.left), ev(n.right)
+            if isinstance(n.op, ast.Add):
+                return a + b
+            if isinstance(n.op, ast.Sub):
+                return a - b
+            if isinstance(n.op, ast.Mult):
+                return a * b
+            if b == 0:
+                raise ValueError("Division durch null")
+            return a / b
+        raise ValueError("nicht erlaubter Ausdruck")
+
+    return ev(ast.parse(expr.replace(",", ".").strip(), mode="eval"))
+
+
 def register_violation(text: str, utterance: str) -> str:
     """The form of address the person asked for ("Anrede mit Du", "per Sie"; without a word: Sie) against the text: "du" with "Sehr geehrte" or "Sie" in the same letter is wrong German. Returns what is wrong ("" = fine)."""
     text = re.sub(r"\[[^\]]*\]", "", text)  # an empty field ("[Ihr Name]") is no form of address
