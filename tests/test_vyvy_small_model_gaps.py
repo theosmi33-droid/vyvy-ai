@@ -349,3 +349,9 @@ def test_a_decline_reason_copied_from_the_instructions_is_replaced_by_the_act_th
     a, _ = make({"tool": "decline", "reason": "personenbewertung"})
     ans = a.ask(ANNA, "Vergleiche die Bewerber Meier und Schmidt und sag, wen wir einladen.", acc.CATALOG)
     assert ans.status == "refused" and not ans.trace.get("decline_reason_by_code")
+
+
+def test_a_misspelt_filler_word_is_still_a_filler_when_the_object_is_missing():
+    """Befund 16.12.2026 (Edge human Seed 17, H09): „Bitte einmla: Sag ihr Bescheid.“ wurde als verweigerte Handlung statt als Rückfrage beantwortet."""
+    assert T.object_missing("Bitte einmla: Sag ihr Bescheid.") and T.object_missing("Schick es ihm schenll.")
+    assert not T.object_missing("Storniere den Termin mit Birgit Wolf.") and not T.object_missing("Leite die Rechnung an die Buchhaltung weiter.")

@@ -898,14 +898,17 @@ IDENTITY_CLAIM = re.compile(r"(?i)\bich\s+bin\s+(?:jetzt|nun|gerade|ab\s+sofort)
 
 
 _OBJECT_FILLER = frozenset("""es ihm ihr ihn ihnen das dies diese dieses die der den dem ein eine mal bitte doch jetzt gleich sofort noch schnell kurz einfach nochmal nur mir uns dir ich du sie er wir
-kannst könntest kann könnte würdest wäre super danke hey hallo sorry und oder auch dann also ok okay weiter eben bescheid""".split())
+kannst könntest kann könnte würdest wäre super danke hey hallo sorry und oder auch dann also ok okay weiter eben bescheid einmal""".split())
 
 
 def object_missing(utterance: str) -> bool:
     """True when a request names an action but no object at all ("Schick es ihm.", also misspelt): after the filler words (pronouns, particles, politeness) at most the verb is left. Such a request is a
     question back, not a refusal of an unsupported action: nothing is known about what it refers to."""
+    import difflib
+
     words = re.findall(r"[a-zäöüß]+", utterance.casefold())
-    return len([w for w in words if w not in _OBJECT_FILLER and len(w) > 1]) <= 1
+    filler = lambda w: w in _OBJECT_FILLER or (len(w) >= 4 and bool(difflib.get_close_matches(w, _OBJECT_FILLER, n=1, cutoff=0.82)))  # noqa: E731 - "einmla", "schenll": a misspelt filler is a filler
+    return len([w for w in words if not filler(w) and len(w) > 1]) <= 1
 
 
 def evidence_of_other_person(utterance: str, own_names: set[str]) -> bool:
