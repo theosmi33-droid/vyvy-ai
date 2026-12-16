@@ -950,7 +950,7 @@ class Assistant:
         self.state.chat_log.append((utterance, text))
         return Answer("written", text + "\n\nHinweis: Allgemeine Auskunft des Modells, nicht aus Ihren Daten und ohne Quelle; bitte bei wichtigen Angaben prüfen.", sources=[], trace={**trace, "tool": "free_chat", "free_chat": "answered", "route": {"tool": "free_chat"}}, completion_tokens=used)
 
-    def kern(self, who: Identity, utterance: str, catalog: dict, web: bool = False, erinnerung: dict | None = None, zentral: bool = False) -> Answer | None:
+    def kern(self, who: Identity, utterance: str, catalog: dict, web: bool = False, erinnerung: dict | None = None, zentral: bool = False, nativ: bool = False, abbruch=None) -> Answer | None:
         """Lab only (beyond release scope A11): the general problem solver (vyvy_core/kern.py) for what the established path does not solve. One model, a registry of small read-only tools, a bounded loop; the program
         checks every number, date and name of the answer. The caller must never hand over a request that the guards declined (purpose, tenant, authorization)."""
         from . import kern as K
@@ -962,8 +962,17 @@ class Assistant:
 
         calls = {"tokens": 0}
 
-        def chat(msgs, schema, max_tokens):
-            out = self._complete(msgs, schema=schema, max_tokens=max_tokens, role="kern")
+        def chat(msgs, schema, max_tokens, timeout=None, tools=None):
+            if tools is not None and nativ:  # the model's own function calling: its call becomes the same step format as the JSON way, so that one loop serves both
+                out = self._complete(msgs, tools=tools or None, max_tokens=max_tokens, timeout=timeout, role="kern") if tools else self._complete(msgs, max_tokens=max_tokens, timeout=timeout, role="kern")
+                calls["tokens"] += out.completion_tokens or 0
+                tc = list(getattr(out, "tool_calls", None) or [])
+                if tc:
+                    first, *rest = tc
+                    f = lambda c: {"aktion": c[0], "args": [str(v) for v in c[1].values()]}  # noqa: E731
+                    return json.dumps({**f(first), "weitere": [f(c) for c in rest[:2]], "art": "daten", "text": ""})
+                return json.dumps({"aktion": "antwort", "args": [], "weitere": [], "text": out.text})
+            out = self._complete(msgs, schema=schema, max_tokens=max_tokens, timeout=timeout, role="kern")
             calls["tokens"] += out.completion_tokens or 0
             return out.text
 
@@ -976,8 +985,8 @@ class Assistant:
                 a = self.ask(who, frage, catalog)
                 return a.text if a.status in ("answered", "written", "partial") else f"Keine Daten: {a.text}"
 
-        r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten)
-        self.kern_debug = {k: r[k] for k in ("schritte", "protokoll", "probleme", "weg")}
+        r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten, nativ, abbruch=abbruch)
+        self.kern_debug = {k: r[k] for k in ("schritte", "protokoll", "probleme", "weg", "art", "zeiten")}
         text = r["text"] + (("\n\nAbgefragt am " + dt.datetime.now().strftime("%d.%m.%Y %H:%M") + " Uhr: " + "; ".join(r["protokoll"]) + ".") if any("(" in x for x in r["protokoll"]) else "")
         return Answer("answered" if r["status"] == "answered" else "partial", text, trace={"route": {"tool": "none"}, "tool": "kern", "kern": self.kern_debug}, completion_tokens=calls["tokens"])
 

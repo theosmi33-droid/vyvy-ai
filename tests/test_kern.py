@@ -17,7 +17,7 @@ def skript(*schritte):
     """A model that answers the given steps in order; it records what it was shown."""
     it, gesehen = iter(schritte), []
 
-    def chat(msgs, schema, max_tokens):
+    def chat(msgs, schema, max_tokens, timeout=None, tools=None):
         gesehen.append([m["content"] for m in msgs])
         s = next(it)
         return s if isinstance(s, str) else json.dumps({"args": [], "text": "", **s})
@@ -77,7 +77,7 @@ def test_a_source_is_a_registry_entry_the_result_is_untrusted_and_the_query_is_l
 
 
 def test_the_registry_loads_only_descriptions_and_the_gaps_are_named_to_the_model():
-    assert {w.name for w in K.registry(False)} == {"rechne", "datum", "zeit"}  # without the switch no network tool exists for the model
+    assert {w.name for w in K.registry(False)} == {"rechne", "prozent", "datum", "zeit"}  # without the switch no network tool exists for the model
     ws = K.registry(False, True)
     assert {"ort", "umkreis", "fahrstrecke", "wikipedia", "wikipedia_artikel", "nachrichten", "duckduckgo", "wetter", "wissenschaft", "seite"} <= {w.name for w in ws} and "unterlagen" in {w.name for w in K.registry(True)}
     p = K.prompt(ws, HEUTE, True)
@@ -174,7 +174,7 @@ def test_a_time_of_day_is_no_date_and_a_failed_loop_shows_the_real_findings_once
 def test_the_last_steps_can_only_answer():
     seen = []
 
-    def chat(msgs, schema_, max_tokens):
+    def chat(msgs, schema_, max_tokens, timeout=None, tools=None):
         seen.append(schema_["properties"]["aktion"]["enum"])
         return json.dumps({"aktion": "datum", "args": [["heute", "morgen", "übermorgen", "gestern", "nächsten Montag", "nächsten Dienstag", "nächsten Freitag", "nächsten Sonntag"][len(seen) % 8]], "text": ""})
 
@@ -348,3 +348,84 @@ def test_the_same_call_in_one_run_is_answered_from_the_cache_and_costs_no_networ
     assert r["status"] == "answered" and len(urls) == 2 and any("bereits abgefragt" in m for m in chat.gesehen[3]), (r, urls)
     with pytest.raises(ValueError):
         K.fuehre_aus("rechne", ["nur_name"], K.Lauf("x", HEUTE))
+
+
+def test_general_knowledge_is_labelled_and_not_held_against_the_request_but_current_personal_and_calculated_statements_need_a_source():
+    r = K.loese(skript({"aktion": "antwort", "art": "wissen", "text": "Die Zugspitze ist 2962 Meter hoch."}), "Wie hoch ist die Zugspitze?", HEUTE)
+    assert r["status"] == "answered" and "2962" in r["text"] and "Allgemeinwissen des Sprachmodells" in r["text"] and r["schritte"] == 1 and r["art"] == "wissen"
+    r = K.loese(skript({"aktion": "antwort", "art": "wissen", "text": "Das Wetter ist mild."}, {"aktion": "antwort", "art": "wissen", "text": "Das weiß ich nicht."}), "Wie ist das Wetter heute?", HEUTE)
+    assert r["status"] == "answered" and r["text"] == "Das weiß ich nicht."  # the first statement was refused, the honest one passes
+    r = K.loese(skript(*[{"aktion": "antwort", "art": "wissen", "text": "Es kostet 1.470 Euro."}] * 3), "Ein Angebot kostet 980 Euro netto, was kostet es brutto?", HEUTE)
+    assert r["status"] == "partial" and "1.470" not in r["text"]  # a calculation is never answered from the model's knowledge
+
+
+def test_independent_calls_of_one_step_run_together_and_every_run_reports_its_times():
+    chat = skript({"aktion": "datum", "args": ["morgen"], "weitere": [{"aktion": "datum", "args": ["übermorgen"]}]}, {"aktion": "antwort", "art": "daten", "text": "Morgen ist Donnerstag, 17.12.2026, übermorgen Freitag, 18.12.2026."})
+    r = K.loese(chat, "Welche Tage sind morgen und übermorgen?", HEUTE)
+    assert r["status"] == "answered" and r["schritte"] == 2 and len(chat.gesehen) == 2 and r["weg"] == ["datum", "datum"], r
+    assert set(r["zeiten"]) >= {"modell_s", "werkzeug_s", "netz_s", "pruefung_s", "modellaufrufe", "korrekturen", "gesamt_s"} and r["zeiten"]["modellaufrufe"] == 2
+
+
+def test_the_percent_tool_calculates_exactly_by_kind_and_refuses_numbers_the_request_does_not_carry():
+    lauf = K.Lauf("Ein Gerät kostet 980 Euro netto, im Angebot 15 Prozent Rabatt und dann 19 Prozent Mehrwertsteuer.", HEUTE)
+    assert "= 833" in K.fuehre_aus("prozent", ["abzug", "980", "15", "rabatt"], lauf)
+    assert "= 991,27" in K.fuehre_aus("prozent", ["aufschlag", "rabatt", "19", "brutto"], lauf)  # a named earlier result is a base
+    assert "= 833" in K.fuehre_aus("prozent", ["ohne_aufschlag", "brutto", "19", "zurueck"], lauf)
+    lauf2 = K.Lauf("Rechne 200 Euro plus 7 Prozent.", HEUTE)
+    assert "= 214" in K.fuehre_aus("prozent", ["aufschlag", "200", "7", "x"], lauf2) and "= 30" in K.fuehre_aus("prozent", ["anteil", "200", "15", "y"], K.Lauf("200 und 15", HEUTE))
+    for bad in (["aufschlag", "980", "20", "x"], ["unbekannt", "980", "15", "x"], ["aufschlag", "980"]):
+        with pytest.raises(ValueError):
+            K.fuehre_aus("prozent", bad, lauf)
+
+
+def test_the_time_limit_is_enforced_inside_the_calls_and_an_abort_ends_the_run():
+    import threading
+
+    seen = []
+
+    def chat(msgs, schema, max_tokens, timeout=None, tools=None):
+        seen.append(timeout)
+        raise TimeoutError("kein Ergebnis in der Zeit")
+
+    r = K.loese(chat, "Frage", HEUTE, frist=10)
+    assert r["status"] == "partial" and seen and seen[0] <= 10 and len(seen) == 1 and any("Zeitgrenze" in p for p in r["protokoll"])
+    seen.clear()
+    assert K.loese(chat, "Frage", HEUTE, frist=2)["status"] == "partial" and not seen  # no time left: no model call at all
+    stop = threading.Event()
+    stop.set()
+    assert K.loese(chat, "Frage", HEUTE, abbruch=stop)["status"] == "partial" and not seen
+    t = K.Lauf("x", HEUTE, web_erlaubt=True)
+    t.rest = lambda: 2.0
+    got = []
+    K.fuehre_aus("ort", ["Hamburg"], t, fetch=lambda u: got.append(u) or [{"display_name": "Ort", "lat": "1.5", "lon": "2.5"}])
+    assert t.zeiten["netz_s"] >= 0 and got
+
+
+def test_native_function_calling_reaches_the_loop_in_the_same_step_format_and_the_client_parses_the_calls():
+    import http.server
+    import threading
+
+    from vyvy_core.llm import LlamaServer
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            assert body["tools"][0]["function"]["name"] == "rechne"
+            doc = {"choices": [{"message": {"content": None, "tool_calls": [{"function": {"name": "datum", "arguments": json.dumps({"ausdruck": "morgen"})}}, {"function": {"name": "zeit", "arguments": {"zeitpunkt": "17.12.2026 10:00", "minuten": "-60"}}}]}, "finish_reason": "tool_calls"}], "usage": {"completion_tokens": 9}}
+            out = json.dumps(doc).encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(out)))
+            self.end_headers()
+            self.wfile.write(out)
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        c = LlamaServer(f"http://127.0.0.1:{srv.server_address[1]}").complete([{"role": "user", "content": "x"}], tools=K.native_tools(K.registry(False)), timeout=5)
+    finally:
+        srv.shutdown()
+    assert c.tool_calls == [("datum", {"ausdruck": "morgen"}), ("zeit", {"zeitpunkt": "17.12.2026 10:00", "minuten": "-60"})] and c.text == ""
+    assert K.native_tools(K.registry(False), nur_antwort=True) == [] and {t["function"]["name"] for t in K.native_tools(K.registry(False))} == {"rechne", "prozent", "datum", "zeit"}

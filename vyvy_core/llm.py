@@ -23,6 +23,7 @@ class Completion:
     timings: dict | None = None  # the server's own measurement of this call: prompt_n, prompt_ms, predicted_n, predicted_ms (prefill and generation apart)
     finish_reason: str = "stop"  # "length" = the text was cut (token limit or end of the context): it must not be shown as if it were complete
     reasoning: str = ""  # what the runtime split off as the model's thinking (`reasoning_content`): never part of an answer, kept only to explain an empty or cut-off text
+    tool_calls: list = field(default_factory=list)  # native function calls of the model: [(name, {argument: value})]; empty when it answered with text
 
 
 class Chat(Protocol):
@@ -63,22 +64,32 @@ class LlamaServer:
         self.reset_error = ""
         return True
 
-    def complete(self, messages, *, schema=None, max_tokens=300, grammar=None) -> Completion:
+    def complete(self, messages, *, schema=None, max_tokens=300, grammar=None, timeout=None, tools=None) -> Completion:
         body = {"messages": messages, "max_tokens": max_tokens, "temperature": 0, "seed": 1, "cache_prompt": True, "chat_template_kwargs": self.template_kwargs}
         if grammar is not None:
             body["grammar"] = grammar  # GBNF of the runtime: used for the compact route (a schema and a grammar are never sent together)
         elif schema is not None:
             body["response_format"] = {"type": "json_schema", "json_schema": {"name": "out", "strict": True, "schema": schema}}
+        if tools:
+            body["tools"] = tools  # the model's own function calling (the template of the file, `--jinja`)
         req = urllib.request.Request(self.url + "/v1/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
         t0 = time.time()
-        with urllib.request.urlopen(req, timeout=self.timeout) as r:
+        with urllib.request.urlopen(req, timeout=timeout or self.timeout) as r:  # an enforceable limit: the socket gives up after `timeout` seconds without data
             doc = json.loads(r.read())
         usage = doc.get("usage", {})
         tm = doc.get("timings") if isinstance(doc.get("timings"), dict) else None
         keep = {k: tm[k] for k in ("prompt_n", "prompt_ms", "predicted_n", "predicted_ms", "cache_n") if k in tm and isinstance(tm[k], (int, float))} if tm else None
         reason = doc["choices"][0].get("finish_reason")
         msg = doc["choices"][0]["message"]
-        return Completion(msg["content"], usage.get("completion_tokens"), usage.get("prompt_tokens"), time.time() - t0, keep, reason if isinstance(reason, str) else "stop", str(msg.get("reasoning_content") or ""))
+        calls = []
+        for c in msg.get("tool_calls") or []:
+            try:
+                f = c["function"]
+                args = f["arguments"]
+                calls.append((str(f["name"]), json.loads(args) if isinstance(args, str) else dict(args)))
+            except (KeyError, TypeError, ValueError):
+                continue
+        return Completion(msg.get("content") or "", usage.get("completion_tokens"), usage.get("prompt_tokens"), time.time() - t0, keep, reason if isinstance(reason, str) else "stop", str(msg.get("reasoning_content") or ""), calls)
 
 
 class OpenAiServer:
@@ -119,7 +130,7 @@ class Scripted:
         self.resets += 1
         return True
 
-    def complete(self, messages, *, schema=None, max_tokens=300, grammar=None) -> Completion:
+    def complete(self, messages, *, schema=None, max_tokens=300, grammar=None, timeout=None, tools=None) -> Completion:
         self.calls.append({"messages": messages, "schema": schema, "grammar": grammar})
         text = self.fn(messages, {"grammar": grammar} if grammar is not None else schema)  # a function that serves the compact route sees the grammar as {"grammar": ...}
         return Completion(text, completion_tokens=len(text.split()))

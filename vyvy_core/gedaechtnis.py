@@ -46,14 +46,15 @@ class Gedaechtnis:
         self.db.commit()
         return cur.lastrowid
 
-    def erinnere(self, who: Identity, anfrage: str, k: int = 3) -> dict:
+    def erinnere(self, who: Identity, anfrage: str, k: int = 3, wege: bool = False) -> dict:
         """What is relevant to this request for this person: all preferences, the facts that share a subject word, the active skills that fit the kind of task. Nothing of other persons."""
         pref = [r[0] for r in self.db.execute("SELECT text FROM memory WHERE tenant=? AND user=? AND art='praeferenz' ORDER BY id DESC LIMIT 5", (who.tenant, who.user))]
         words = set(T.content_words(anfrage))
         fakten = [r[0] for r in self.db.execute("SELECT text FROM memory WHERE tenant=? AND user=? AND art='fakt' ORDER BY id DESC LIMIT 100", (who.tenant, who.user))
                   if words & set(T.content_words(r[0]))][:k]
-        wege = [json.loads(r[0]) for r in self.db.execute("SELECT weg FROM skills WHERE tenant=? AND user=? AND status='aktiv' ORDER BY erfolge DESC LIMIT 20", (who.tenant, who.user))][:k]
-        return {"praeferenzen": pref, "fakten": fakten, "wege": wege}
+        # skills are offered only when asked for: the measurement (16.12.2026) showed no benefit and 42 % more time, so they are off in the standard path until a control comparison shows an advantage
+        skills = [json.loads(r[0]) for r in self.db.execute("SELECT weg FROM skills WHERE tenant=? AND user=? AND status='aktiv' ORDER BY erfolge DESC LIMIT 20", (who.tenant, who.user))][:k] if wege else []
+        return {"praeferenzen": pref, "fakten": fakten, "wege": skills}
 
     def liste(self, who: Identity) -> dict:
         return {"erinnerungen": [{"id": r[0], "art": r[1], "text": r[2]} for r in self.db.execute("SELECT id, art, text FROM memory WHERE tenant=? AND user=? ORDER BY id", (who.tenant, who.user))],

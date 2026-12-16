@@ -41,7 +41,7 @@ def test_a_skill_is_a_candidate_until_it_is_confirmed_on_two_different_tasks_and
     assert g.skill_urteil(ANNA, sid, "Wie weit ist es von München nach Hamburg?", True) == "kandidat"  # the same task twice proves nothing
     assert g.erinnere(ANNA, "x")["wege"] == []  # a candidate is never offered
     assert g.skill_urteil(ANNA, sid, "Wie lange dauert die Fahrt von Köln nach Berlin und was kostet sie?", True) == "aktiv"
-    assert g.erinnere(ANNA, "x")["wege"] == [["fahrstrecke", "rechne", "zeit"]]
+    assert g.erinnere(ANNA, "x", wege=True)["wege"] == [["fahrstrecke", "rechne", "zeit"]] and g.erinnere(ANNA, "x")["wege"] == []  # off in the standard path
     assert g.skill_urteil(BERT, sid, "Frage", False) == ""  # another person cannot rate it
     for _ in range(5):
         g.skill_urteil(ANNA, sid, "Aufgabe", False)
@@ -73,7 +73,7 @@ def test_the_memory_commands_need_the_consent_and_are_plain_control_not_a_model_
 def test_the_core_gets_the_memory_as_data_and_reports_the_successful_way():
     seen = []
 
-    def chat(msgs, schema, max_tokens):
+    def chat(msgs, schema, max_tokens, timeout=None, tools=None):
         seen.append(msgs[0]["content"])
         return json.dumps({"aktion": "datum", "args": ["morgen"], "text": ""}) if len(seen) == 1 else json.dumps({"aktion": "antwort", "args": [], "text": "Morgen ist Donnerstag, 17.12.2026."})
 
