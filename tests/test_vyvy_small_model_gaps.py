@@ -650,3 +650,15 @@ def test_in_the_lab_a_calculation_the_request_carries_is_split_by_the_model_and_
         r = a.ask(ANNA, q, cat)
         assert "Rechnung durch das Programm" not in r.text, (bad, r.text)  # a number that the request does not carry, a foreign expression, a figure in the sentence that the program did not calculate
     assert T.arith_intent(q) and not T.arith_intent("Wie ist das Wetter?") and not T.arith_intent("Rechnung 4711 prüfen")
+
+
+def test_in_the_lab_a_general_question_is_answered_from_the_model_and_marked_but_questions_about_own_data_or_today_are_not():
+    """Auftrag 16.12.2026: Alltagsfragen („Erkläre Skonto“) sind keine Sackgasse. Nur im Labor; Fragen nach eigenen Daten, heute und Nachrichten bleiben bei der ehrlichen Absage."""
+    a, cat = _doc_lab({"tool": "none"}, writer_text="Skonto ist ein Preisnachlass bei schneller Zahlung, Rabatt gilt unabhängig vom Zahlungszeitpunkt.")
+    assert a.ask(ANNA, "Erkläre mir den Unterschied zwischen Skonto und Rabatt.", cat).status == "abstained"  # product
+    a, cat = _doc_lab({"tool": "none"}, writer_text="Skonto ist ein Preisnachlass bei schneller Zahlung, Rabatt gilt unabhängig vom Zahlungszeitpunkt.")
+    a.free_draft = True
+    r = a.ask(ANNA, "Erkläre mir den Unterschied zwischen Skonto und Rabatt.", cat)
+    assert r.status == "written" and "Preisnachlass" in r.text and "Allgemeinwissen des Sprachmodells" in r.text, r.text
+    for q in ("Was kostet heute ein Barrel Öl?", "Wie viele Urlaubstage habe ich noch in meinem Konto?"):
+        assert a.ask(ANNA, q, cat).status == "abstained", q

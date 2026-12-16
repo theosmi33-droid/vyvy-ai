@@ -986,6 +986,20 @@ class Assistant:
         self.free_debug = {"rechnung": "ok", "schritte": len(lines)}
         return Answer("answered", f"{text}\n\nRechnung durch das Programm:\n{steps}", trace={"route": {"tool": "none"}, "tool": "solve", "solve": [(n, e, str(v)) for n, e, v in lines]}, completion_tokens=out.completion_tokens or 0)
 
+    _NEEDS_DATA = re.compile(r"(?i)\b(?:aktuell\w*|heute|gestern|morgen|nachrichten|wetter|kurs\w*|mein\w*|meine[rn]?|unser\w*)\b")
+
+    def _general(self, utterance: str, trace: dict, used: int) -> Answer | None:
+        """Lab only: a general question that needs no data of the person and no current information (explain, translate, rephrase, think through) is answered from the language model itself and marked as such. Questions
+        about the person's own data, about today or about news keep the honest "no data source" answer."""
+        if not self.free_draft or self._NEEDS_DATA.search(utterance) or T.asks_about_appointments(utterance):
+            return None
+        out = self._complete([{"role": "system", "content": FREE_PROMPT}, {"role": "user", "content": utterance}], max_tokens=450)
+        text = (out.text or "").strip()
+        if not text or getattr(out, "finish_reason", "stop") == "length" and len(text) < 20:
+            return None
+        trace.update({"tool": "general", "scope_note": "general_knowledge"})
+        return Answer("written", f"{text}\n\nAus dem Allgemeinwissen des Sprachmodells, nicht aus Ihren Unterlagen und nicht geprüft; bei Zahlen, Recht und Fristen bitte nachsehen.", trace=trace, completion_tokens=used + (out.completion_tokens or 0))
+
     def _free_draft(self, utterance: str, trace: dict, used: int) -> Answer | None:
         """Lab only (beyond release scope A11): a text the person asks for without a mail as the source is written from the request itself; what the request does not say stays an empty field, and the check refuses
         every figure, date or name that the request does not contain. None = nothing written (switch off, or no checked text): the caller asks back as the product does."""
@@ -1119,6 +1133,8 @@ class Assistant:
         if route_override is None and self.doc_path and catalog.get("docs") and (docans := self._doc_path(who, utterance, catalog, tool, route, trace, used)) is not None:
             return docans
         if tool not in T.TOOLS:
+            if (general := self._general(utterance, trace, used)) is not None:
+                return general
             return Answer("abstained", "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.", trace=trace, completion_tokens=used)
         args = {k: route.get(k) for k in ARG_FIELDS if route.get(k) is not None}
         for arg, kind in ID_ARGS.items():  # an identifier the model made up ("sheets") is replaced by the only object of that kind, or the person is asked
