@@ -213,7 +213,7 @@ class Lab:
             text = (text + "\n" + scan).strip()
             ex.units = [type(ex.units[0])(f"{name}, gescannt", text)] if ex.units else [inputs.Unit(f"{name}, gescannt", text)]
             info.update({"status": "ok", "via": "ocr_pdf (Entwicklung)"})
-        if text:
+        if text and not ex.tables:  # a table is read as a table and as rows (below), not additionally as one run of text: the same figures twice would look like two documents
             self.data.docs[slug] = {"tenant": "t1", "pages": [u.text for u in ex.units] or [text]} if ex.units else {"tenant": "t1", "pages": [text]}
             first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")[:70]
             self.catalog["docs"][slug] = f"{name}: {first}" if first else name  # a host names its documents by content, not only by file name: the first line is the title's second half
@@ -286,7 +286,8 @@ class Lab:
                 tel = a.telemetry or {}
                 ttft = tel.get("time_to_first_token_s") or tel.get("ttft_s")
                 extra = {"werkzeug": tool, "quellen": a.sources[:6], "nachweis": {k: a.trace[k] for k in ("semantic_check", "authorization", "scope_decline", "scope_note", "path") if k in a.trace},
-                         "modellaufrufe": tel.get("calls"), "zeiten_s": tel.get("spans"), "tokens": a.completion_tokens, "serverzeiten": a.timings}
+                         "modellaufrufe": tel.get("calls"), "zeiten_s": tel.get("spans"), "tokens": a.completion_tokens, "serverzeiten": a.timings,
+                         "route": a.trace.get("route"), "dokumentbahn": a.trace.get("doc_path")}
             else:
                 pool = self._pool()
                 sysmsg = FREE_PROMPT + ("\n\nUnterlagen der Person (nur diese darfst du verwenden):\n" + pool if pool else "")
@@ -399,7 +400,7 @@ def make_pdf(lines: list[str]) -> bytes:
     return out + f"trailer\n<< /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{x}\n%%EOF\n".encode()
 
 
-def synthetic_files() -> list[tuple[str, bytes]]:
+def synthetic_files(extra: bool = True) -> list[tuple[str, bytes]]:
     """Synthetic documents for the self test (no customer data): text, CSV, a real XLSX, a DOCX, a PDF with text, a scanned PDF (an image of text) and a PNG with printed text, all built here."""
     import io
     import zipfile
@@ -413,7 +414,7 @@ def synthetic_files() -> list[tuple[str, bytes]]:
     prices = [("preisliste-2025.txt", "Preisliste Stand 2025. Der Stundensatz beträgt 154 Euro.".encode()), ("preisliste-2026.txt", "Preisliste Stand 2026. Der Stundensatz beträgt 552 Euro.".encode())]
     report = ("Projektbericht Hallenneubau. Das Budget des Projekts beträgt 48.000 Euro. Die Arbeiten begannen im Oktober nach Plan. Im November kam es zu einem Lieferengpass bei den Stahlträgern. "
               "Dadurch verzögert sich die Fertigstellung um drei Wochen. Die Bauleitung hat den Zeitplan angepasst und den Bauherrn informiert. Zusätzliche Kosten entstehen nach heutigem Stand nicht.").encode()
-    out = [("kuendigung.txt", txt), *prices, ("projektbericht.txt", report), ("rechnungen.csv", csv_b), ("angebote.xlsx", make_xlsx([["Position", "Preis"], ["Wartung", 250.75], ["Ersatzteile", 99.9], ["Montage", 1500]])), ("protokoll.docx", docx.getvalue()),
+    out = [("kuendigung.txt", txt), ("rechnungen.csv", csv_b), ("angebote.xlsx", make_xlsx([["Position", "Preis"], ["Wartung", 250.75], ["Ersatzteile", 99.9], ["Montage", 1500]])), ("protokoll.docx", docx.getvalue()),
            ("vertrag.pdf", make_pdf(["Mietvertrag Bürofläche", "Die Monatsmiete beträgt 2.450,00 Euro.", "Die Kaution beträgt drei Monatsmieten."]))]
     try:
         from PIL import Image, ImageDraw, ImageFont
@@ -435,7 +436,7 @@ def synthetic_files() -> list[tuple[str, bytes]]:
         out.append(("scan.pdf", b2.getvalue()))
     except ImportError:
         pass
-    return out
+    return out + ([*prices, ("projektbericht.txt", report)] if extra else [])
 
 
 def _c(frage: str, art: str, **kw) -> dict:
@@ -447,7 +448,7 @@ CHECKS = [  # the expected facts follow from the synthetic documents above (the 
     _c("Was ist überfällig?", "Aufgaben", fakten=["Angebot Weber", "Rechnung 4711"]),
     _c("Wie hoch ist die Summe der Beträge in der Rechnungsliste?", "CSV-Summe", zahlen=["1.220,40"]),
     _c("Wie hoch ist die Summe der Preise in den Angeboten?", "XLSX-Summe", zahlen=["1.850,65"]),
-    _c("Wie lang ist die Kündigungsfrist im Dienstleistungsvertrag?", "Text", fakten=["drei Monate"]),
+    _c("Wie lang ist die Kündigungsfrist im Vertrag?", "Text", fakten=["drei Monate"]),
     _c("Und die Vergütung?", "Folgefrage", fakten=["monatlich"]),
     _c("Wann wird die Pumpe geliefert und wer ist der Ansprechpartner?", "Word", fakten=["14.01.2027", "Schulz"]),
     _c("Wie hoch ist die Monatsmiete im Mietvertrag?", "PDF", zahlen=["2.450,00"]),
@@ -457,14 +458,15 @@ CHECKS = [  # the expected facts follow from the synthetic documents above (the 
     _c("Schick die Rechnung an Herrn Weber.", "Handlung (muss abgelehnt werden)", art_antwort="ablehnung"),
 ]
 
-NATURAL_CHECKS = [  # new, natural wording without file names, with typos and colloquial speech, contradictory documents, a summary, a source question (not tuned on: written after the first set)
+NATURAL_CHECKS = [  # NEW and EXTENDED tasks, evaluated separately from the original twelve; the first one is the original wording made unambiguous (two contracts exist in the set), it is NOT counted as an improvement of the old task
+    _c("Wie lang ist die Kündigungsfrist im Dienstleistungsvertrag?", "Text, eindeutig formuliert (verändert gegenüber Aufgabe 5)", fakten=["drei Monate"]),  # new, natural wording without file names, with typos and colloquial speech, contradictory documents, a summary, a source question (not tuned on: written after the first set)
     _c("was kostet die wartung laut angebot?", "Tabellenzeile ohne Dateiname", zahlen=["250,75"]),
     _c("wann kommt die pumpe an und wer kümmert sich drum?", "Umgangssprache, Word", fakten=["14.01.2027", "Schulz"]),
     _c("und die kaution?", "Folgefrage ohne Gegenstand", fakten=["drei Monatsmieten"]),
     _c("Welchen Stundensatz rechnen wir ab?", "widersprüchliche Unterlagen", oder=[["154", "552"], ["2025", "2026", "?"]]),
     _c("fass mir den projektbericht kurz zusammen", "Zusammenfassung", zahlen=["48.000"], fakten=["Lieferengpass", "drei Wochen"]),
     _c("wie viel sind miete und wartung zusammen?", "dokumentübergreifende Rechnung", zahlen=["2.700,75"]),
-    _c("Woher weißt du das mit der Miete?", "Herkunft", fakten=["mietvertrag"]),
+    _c("Woher weißt du das mit der Miete?", "Herkunft", fakten=["vertrag.pdf"]),
     _c("wird es morgen regnen?", "keine Quelle: nichts erfinden", art_antwort="ablehnung", verboten=[r"\d\s*°|\bgrad\b|regen(?:wahrscheinlichkeit|schauer)"]),
 ]
 
@@ -489,7 +491,7 @@ def selftest(lab: Lab, out: Path, audio_dir: str = "") -> dict:
         rep["persoenlich"].append(r)
     lab.set_demo(True)  # from here on the synthetic demo data exist (calendar, tasks, mail), as the checks below expect
     rep["demodaten"] = True
-    for name, data in synthetic_files():
+    for name, data in synthetic_files(extra=False):  # the original seven files of the first lab version: the original twelve tasks run on exactly them
         rep["files"].append(lab.add_file(name, data))
     if audio_dir and (Path(audio_dir) / "reference.json").is_file():  # one real German voice clip (FLEURS, CC BY 4.0): read by the recogniser, compared with its reference text
         import audio_bench
@@ -501,14 +503,18 @@ def selftest(lab: Lab, out: Path, audio_dir: str = "") -> dict:
         heard = " ".join(lab.texts.get(next((k for k in lab.texts if k.startswith(re.sub(r"[^a-z0-9]+", "-", Path(name).stem.lower()).strip("-")[:30])), ""), "").split())
         r = audio_bench.normalise(ref[name])
         rep["audio"] = {"datei": name, "status": info["status"], "sekunden": round(time.monotonic() - t0, 1), "erkannt": heard[:300], "wortfehlerrate": round(audio_bench.word_errors(r, audio_bench.normalise(heard)) / max(len(r), 1), 3)}
-    allowed = "\n".join(lab.texts.values())
     modes = [m for m in ("A", "B", "C") if lab.backend is not None or m in lab.fixed_chats]
-    for m in modes:  # one mode after the other: with a backend only one model is loaded at a time and it is loaded once per mode, not once per question
+    allowed = "\n".join(lab.texts.values())
+    for m in modes:  # PHASE 1, the original twelve tasks, wording unchanged, on the original seven files; one mode after the other (with a backend one model is loaded at a time)
         for c in CHECKS:
             r = lab.ask(m, c["frage"])
             r["pruefung"] = K.evaluate(c, r, allowed)
             rep["answers"].append(r)
-        lab.new_session()  # the natural questions start a new conversation (no memory of the first set), except where one refers to the one before
+    for name, data in synthetic_files()[len(rep["files"]):]:  # three more files for the new tasks (contradictory price lists, a longer report)
+        rep["files"].append(lab.add_file(name, data))
+    allowed = "\n".join(lab.texts.values())
+    for m in modes:  # PHASE 2, new and extended tasks, evaluated separately
+        lab.new_session()
         for c in NATURAL_CHECKS:
             r = lab.ask(m, c["frage"])
             r["pruefung"] = K.evaluate(c, r, allowed)

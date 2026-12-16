@@ -457,13 +457,13 @@ def _word_match(q: str, s: str) -> bool:
 
 
 _QUESTION_STOP = {"wie", "was", "wer", "wo", "wann", "welche", "welcher", "welches", "welchen", "ist", "sind", "wird", "werden", "hat", "haben", "habe", "gibt", "steht", "stehen", "kann", "kannst", "bitte", "mir", "mal", "auch", "noch", "dann", "dazu",
-                  "und", "oder", "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "mit", "von", "vom", "zum", "zur", "aus", "auf", "bei", "für", "fuer", "ueber", "über", "laut", "hoch", "lang", "viel", "viele", "sagt", "sag", "nenne", "zeige", "zeig", "dokument", "datei", "brief"}
+                  "und", "oder", "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "mit", "von", "vom", "zum", "zur", "aus", "auf", "bei", "für", "fuer", "ueber", "über", "laut", "hoch", "lang", "viel", "viele", "sagt", "sag", "nenne", "zeige", "zeig", "dokument", "datei", "brief", "kurz", "zusammen", "fass", "fasse", "zusammenfassung", "zusammenfassen", "drum", "kümmert", "kuemmert", "wissen", "sagen", "meinen"}
 
 
 def content_words(utterance: str) -> list[str]:
     """The words of a question that name its subject (no question words, articles or politeness), folded; the words a passage of a document has to carry."""
     out = []
-    for w in re.findall(r"[A-Za-zÄÖÜäöüß0-9-]{4,}", utterance):
+    for w in re.findall(r"\w{4,}", utterance):
         f = _fold(w)
         if f not in _QUESTION_STOP and _fold(w.lower()) not in _QUESTION_STOP and f not in out:
             out.append(f)
@@ -473,15 +473,18 @@ def content_words(utterance: str) -> list[str]:
 def _strong_match(q: str, s: str) -> bool:
     """A word of the question against a word of a passage for the SEARCH ACROSS documents: the same word in another inflection, or a compound that ends in the other word; a shared beginning of only five letters
     ("Monatsmiete" / "Monaten") is no match (the looser rule of `_word_match` is for a search inside one chosen document)."""
-    if not _word_match(q, s):
+    if q == s:
+        return True
+    if min(len(q), len(s)) < 5:
         return False
-    sq, ss = _ending_stem(q), _ending_stem(s)
-    prefix = 0
-    for a, b in zip(sq, ss):
-        if a != b:
-            break
-        prefix += 1
-    return q == s or prefix >= 6 or (min(len(q), len(s)) >= 5 and (q.endswith(s) or s.endswith(q)))
+    if (min(len(q), len(s)) >= 5 and (q.endswith(s) or s.endswith(q))) and _word_match(q, s):
+        return True
+    if not _word_match(q, s) and min(len(q), len(s)) < 7:
+        return False
+    import difflib
+
+    m = difflib.SequenceMatcher(None, _ending_stem(q), _ending_stem(s)).find_longest_match(0, len(_ending_stem(q)), 0, len(_ending_stem(s)))
+    return m.size >= 6  # a shared stretch of six letters ("geliefert" / "Lieferung": liefer), not five ("Monatsmiete" / "Monaten": monat)
 
 
 def search_documents(who: Identity, data: PartnerData, docs: dict[str, str], utterance: str, limit: int = 6) -> list[dict]:
@@ -505,8 +508,14 @@ def search_documents(who: Identity, data: PartnerData, docs: dict[str, str], utt
         title_hit = [w for w in words if w not in matched and any(_strong_match(w, y) for y in tw)]
         if matched:
             found.append({"doc_id": doc_id, "title": title, "page": n, "sentence": sent, "matched": len(matched), "title_matched": len(title_hit), "words": matched + title_hit, "order": order, "score": sum(weight[w] for w in matched) + 0.5 * sum(weight[w] for w in title_hit)})
+    carried = {h["doc_id"] for h in found}
+    for doc_id, title in docs.items():  # a question that names the document only ("fass den Projektbericht zusammen"): the opening sentences of that document are the passages
+        title_hit = [w for w in words if any(_strong_match(w, y) for y in re.findall(r"\w{4,}", _fold(title)))]
+        if title_hit and doc_id not in carried:
+            for k, (d, t, n, sent, sw, tw, order) in enumerate([x for x in sents if x[0] == doc_id][:8]):
+                found.append({"doc_id": d, "title": t, "page": n, "sentence": sent, "matched": 0, "title_matched": len(title_hit), "words": title_hit, "order": order, "score": 0.5 * sum(weight[w] for w in title_hit)})
     found.sort(key=lambda h: (-h["score"], h["order"]))
-    return found[:limit]
+    return found[:max(limit, 8)] if any(h["matched"] == 0 for h in found) else found[:limit]
 
 
 def pdf_find(who: Identity, data: PartnerData, today: dt.date, doc_id: str | None = None, query: str | None = None, asked: str = "", **_) -> ToolResult:
@@ -1053,16 +1062,44 @@ def fast_route(utterance: str, today: dt.date) -> dict | None:
     return {**hits[0], "_fast": True} if len(hits) == 1 else None
 
 
+_CALC_INTENT = re.compile(r"(?i)\b(?:zusammen|insgesamt|gesamt\w*|plus|minus|abz[üu]glich|differenz|summe\s+aus|addier\w*|subtrahier\w*|abziehen|abgezogen|[üu]brig|bleibt\s+offen|offen\s+bleibt|bereits\s+(?:gezahlt|geleistet))\b")
+_AMOUNT = re.compile(r"(?<![\w.,])(?:€\s*|EUR\s*|CHF\s*)?(-?\d{1,3}(?:[.\u2019']\d{3})*(?:,\d{1,2})?|-?\d+(?:[.,]\d{1,2})?)\s*(€|EUR\b|Euro\b|CHF\b|%|Stunden\b|Std\.?|Tage\b|Monate\b|Wochen\b|Stück\b)?", re.I)
+
+
+def calc_intent(utterance: str) -> bool:
+    """Arithmetic words in the request; "fasse die Mail zusammen" is a summary, not a sum."""
+    return bool(_CALC_INTENT.search(utterance)) and not re.search(r"(?i)\bfass\w*|zusammenfass|zusammengefasst", utterance)
+
+
+def amounts_in(sentence: str) -> list[tuple[Decimal, str]]:
+    """The amounts of a sentence with their unit (EUR, CHF, %, hours, days, ...; empty when none stands there): read by `parse_amount`, never guessed. A number inside a date or an identifier is no amount."""
+    clean = re.sub(r"\b\d{1,2}\.\d{1,2}\.(?:\d{2,4})?", " ", sentence)  # dates
+    clean = re.sub(r"\b[A-Za-z]{1,4}-[\d-]{4,}\b", " ", clean)  # RE-2026-4711
+    out = []
+    for m in _AMOUNT.finditer(clean):
+        value = parse_amount(m.group(1))
+        unit = (m.group(2) or "").lower()
+        unit = {"€": "EUR", "euro": "EUR", "eur": "EUR", "std": "Stunden", "std.": "Stunden"}.get(unit, unit.upper() if unit in ("chf",) else unit)
+        if value is not None:
+            out.append((value, unit))
+    return out
+
+
 _CLOCK_Q = re.compile(r"(?i)\b(?:welches\s+datum|welchen\s+(?:tag|wochentag)\s+haben\s+wir|welcher\s+(?:tag|wochentag)\s+ist\s+(?:heute|es)|was\s+ist\s+heute\s+f[üu]r\s+ein\s+(?:tag|datum)|den\s+wievielten\s+haben\s+wir|wie\s+sp[äa]t\s+ist\s+es|wie\s+viel\s+uhr\s+ist\s+es|welche\s+uhrzeit|datum\s+(?:von\s+)?heute)\b")
 _SOURCE_Q = re.compile(r"(?i)\b(?:woher\s+(?:hast|wei[ßs]t|kommt|stammt|hast)\b[^.?!]*|welche\s+quellen?\b[^.?!]*|aus\s+welcher\s+quelle\b[^.?!]*|wie\s+kommst\s+du\s+darauf|worauf\s+(?:basiert|beruht)\b[^.?!]*|woher\s+ist\s+das)")
 
 
+_WEATHER_Q = re.compile(r"(?i)\b(?:wetter|regnen|regnet|regen|schneit|schnee|gewitter|sonnig|temperatur(?:en)?|wie\s+warm|wie\s+kalt|wettervorhersage)\b")
+
+
 def system_question(utterance: str) -> str | None:
-    """Two questions about the system itself that never need the model or a data source: the date and time of the host's clock ("clock") and where the last answer came from ("source")."""
+    """Questions that need no model and no data tool: the date and time of the host's clock ("clock"), where the last answer came from ("source"), and a topic that no source of this program carries ("weather"): said openly, nothing invented."""
     if _CLOCK_Q.search(utterance):
         return "clock"
     if _SOURCE_Q.search(utterance) and len(utterance.split()) <= 12:
         return "source"
+    if _WEATHER_Q.search(utterance):
+        return "weather"
     return None
 
 
@@ -1074,6 +1111,7 @@ LEXICAL_FALLBACKS = {  # every wording rule of the engine is a FALLBACK behind t
     "asks_about_appointments": "H09 a day that only the model named (greeting or vague request answered with today's appointments)",
     "sum_request": "H07 total of a named table asked, model named no tool",
     "time_question": "S11 time of a named person asked, model named no tool (an appointment must carry the name)",
+    "calc_intent": "L02 arithmetic over values of several documents asked (Miete plus Wartung, Rechnungsbetrag minus Zahlungen): only then is the model asked to name operation and values; the code finds, checks the units and calculates",
     "system_question": "L01 date, time or origin of the last answer asked: answered from the host's clock and the state of the conversation, never routed to a data tool (Cloud-Labor: the same four questions after a calendar question were answered with the calendar)",
 }
 

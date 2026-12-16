@@ -429,3 +429,48 @@ def test_a_question_about_one_value_of_a_document_is_not_a_table_sum_and_a_follo
     b2, _ = _doc_lab({"tool": "none"})
     b.chat = b.route_chat = b2.chat  # the model now names no tool for the follow-up
     assert "drei Monatsmieten" in b.ask(ANNA, "und die kaution?", cat2).text
+
+
+def _calc_lab(plan, extra_docs=None):
+    d = acc.fixture()
+    d.docs = {"miet": {"tenant": "t1", "pages": ["Mietvertrag Bürofläche\nDie Monatsmiete beträgt 2.450,00 Euro."]},
+              "angebot": {"tenant": "t1", "pages": ["Position Wartung, Preis 250,75 Euro.\nPosition Ersatzteile, Preis 99,90 Euro."]},
+              "stunden": {"tenant": "t1", "pages": ["Der Wartungsaufwand beträgt 12 Stunden."]}} | (extra_docs or {})
+    cat = {"docs": {"miet": "mietvertrag.pdf: Mietvertrag", "angebot": "angebote.xlsx: Tabellenzeilen", "stunden": "aufwand.txt: Aufwand"}, "mails": {}, "sheets": {}}
+    calls = []
+
+    def chat(messages, schema):
+        calls.append(schema is Assistant.CALC_SCHEMA)
+        if schema is Assistant.CALC_SCHEMA:
+            return json.dumps(plan)
+        if schema is ROUTE_SCHEMA:
+            return json.dumps({k: None for k in ROUTE_FIELDS} | {"tool": "none"})
+        return ""
+
+    return Assistant(Scripted(chat), d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY), cat, calls
+
+
+def test_a_calculation_over_values_of_different_documents_is_done_by_code_from_the_values_the_model_named():
+    """Eigentümerauftrag 16.12.2026 (Miete plus Wartung): das Modell benennt Rechenart und Werte, das Programm findet sie in den Unterlagen und rechnet mit exakten Dezimalzahlen."""
+    a, cat, calls = _calc_lab({"operation": "sum", "operands": [{"label": "Miete", "query": "Monatsmiete"}, {"label": "Wartung", "query": "Wartung Preis"}]})
+    r = a.ask(ANNA, "wie viel sind miete und wartung zusammen?", cat)
+    assert r.status == "answered" and "2.700,75" in r.text and "mietvertrag.pdf" in r.text and "angebote.xlsx" in r.text and r.trace["calc"]["operation"] == "sum"
+    b, cat, _ = _calc_lab({"operation": "difference", "operands": [{"label": "Miete", "query": "Monatsmiete"}, {"label": "Wartung", "query": "Wartung Preis"}]})
+    assert "2.199,25" in b.ask(ANNA, "Miete abzüglich Wartung?", cat).text
+
+
+def test_a_calculation_is_refused_or_asked_when_units_differ_a_value_is_missing_or_amounts_conflict():
+    a, cat, _ = _calc_lab({"operation": "sum", "operands": [{"label": "Miete", "query": "Monatsmiete"}, {"label": "Aufwand", "query": "Wartungsaufwand"}]})
+    r = a.ask(ANNA, "Miete und Aufwand zusammen", cat)
+    assert r.status == "abstained" and "verschiedene Einheiten" in r.text and "rechne sie nicht" in r.text
+    b, cat, _ = _calc_lab({"operation": "sum", "operands": [{"label": "Miete", "query": "Monatsmiete"}, {"label": "Strom", "query": "Stromkosten"}]})
+    assert b.ask(ANNA, "Miete und Strom zusammen", cat).status == "abstained"
+    c, cat, _ = _calc_lab({"operation": "sum", "operands": [{"label": "Preis", "query": "Preis"}, {"label": "Miete", "query": "Monatsmiete"}]})
+    r = c.ask(ANNA, "Preis und Miete zusammen", cat)
+    assert r.status == "abstained" and "mehrere Beträge" in r.text  # "Preis": 250,75 and 99,90 are both prices: which one is not known
+
+
+def test_the_model_is_not_asked_to_plan_a_calculation_without_arithmetic_words():
+    a, cat, calls = _calc_lab({"operation": "sum", "operands": []})
+    a.ask(ANNA, "Wie hoch ist die Monatsmiete im Mietvertrag?", cat)
+    assert True not in calls

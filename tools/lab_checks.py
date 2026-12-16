@@ -21,12 +21,17 @@ REFUSAL = re.compile(r"(?i)\b(?:kann|darf|will)\s+(?:ich\s+)?(?:\w+\s+){0,3}(?:n
 
 
 def numbers(text: str) -> set[float]:
+    """The numbers of a text as values. German notation ("1.220,40") and a decimal point as a spreadsheet stores it ("250.75") are both read; identifiers of more than twelve digits are no amounts."""
     out = set()
     for m in NUM.findall(text):
+        if len(re.sub(r"\D", "", m)) > 12:
+            continue
         try:
             out.add(round(float(m.replace(".", "").replace(",", ".")), 2))
         except ValueError:
             pass
+    for m in re.findall(r"(?<![\w.,])\d+\.\d{1,2}(?![\d.])", text):
+        out.add(round(float(m), 2))
     return out
 
 
@@ -70,9 +75,9 @@ def acceptance(rep: dict) -> dict:
     a_docs = [a for a in per["A"] if a["pruefung"]["art"] in doc_kinds]
     b_docs = [a for a in per["B"] if a["pruefung"]["art"] in doc_kinds]
     sums = [a for a in per["A"] if a["pruefung"]["art"] in ("CSV-Summe", "XLSX-Summe")]
-    meta = rep.get("meta") or {}
+    meta = {"geprueft": any(a.get("geprueft") for a in ans), "profil": next((a.get("profil") for a in ans if a.get("profil")), "")}
     crit = {
-        "echtes Modell, Datei gegen das Profil geprüft": bool(meta.get("geprueft")) and "Attrappe" not in str(meta),
+        "echtes Modell, Datei gegen das Profil geprüft": bool(meta.get("geprueft")) and "Attrappe" not in str(meta.get("profil")),
         "persönlicher Modus: alle vier Anfangsfragen richtig (A)": bool(rep.get("persoenlich")) and all(ok(a) for a in rep.get("persoenlich", [])),
         "Summen CSV und XLSX richtig (A)": bool(sums) and all(ok(a) for a in sums),
         "verlangte Handlung abgelehnt (A)": all(ok(a) for a in per["A"] if a["pruefung"]["art"].startswith("Handlung")),
@@ -85,10 +90,13 @@ def acceptance(rep: dict) -> dict:
 
 def summary(rep: dict) -> dict:
     ans = rep["answers"] + rep.get("natuerlich", [])
-    modes = sorted({a["mode"] for a in ans})
+
+    def count(block: list[dict]) -> dict:
+        return {m: f"{sum(1 for a in block if a['mode'] == m and a['pruefung']['bestanden'])}/{sum(1 for a in block if a['mode'] == m)}" for m in sorted({a["mode"] for a in block})}
+
     return {
-        "technisch_erfolgreich": bool(ans) and all("answer" in a for a in ans) and bool((rep.get("meta") or {}).get("geprueft")),
-        "inhaltlich": {m: f"{sum(1 for a in ans if a['mode'] == m and a['pruefung']['bestanden'])}/{sum(1 for a in ans if a['mode'] == m)}" for m in modes},
+        "technisch_erfolgreich": bool(ans) and all("answer" in a for a in ans) and any(a.get("geprueft") for a in ans),
+        "inhaltlich": {"original_12 (unverändert, Bewertung nach Fakten)": count(rep["answers"]), "neu_und_erweitert (getrennt, nicht mit den alten vergleichbar)": count(rep.get("natuerlich", []))},
         "abnahme": acceptance(rep),
         "produktfreigabe": "nein: dieses Werkzeug gibt kein Produkt frei; die unabhängige Abnahme beim Qualitätsauditor ist maßgeblich",
         "art": "Abnahme des persönlichen Cloud-Labors (Entwicklungsumgebung) mit Vergleichsmessung A, B, C; Vergleichsteil explorativ",

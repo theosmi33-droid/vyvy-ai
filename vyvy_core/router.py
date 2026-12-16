@@ -433,10 +433,10 @@ class Assistant:
                 return self._finish(who, self._text_edit(who, edit))
             except (TimeoutError, OSError, KeyError, IndexError, ValueError):
                 return self._finish(who, Answer("unavailable", "Das Sprachmodell hat nicht vollständig geantwortet, es wurde nichts ausgeführt. Bitte noch einmal versuchen.", trace={"error": "model"}), event="model_unavailable")
-        if (sysq := T.system_question(utterance)) is not None:  # about the system itself: the clock of the host, the origin of the last answer; no model, no data tool, and the last tool stays the one a follow-up refers to
+        if (sysq := T.system_question(utterance)) in ("clock", "source"):  # about the system itself: the clock of the host, the origin of the last answer; no model, no data tool, and the last tool stays the one a follow-up refers to
             return self._finish(who, self._system_answer(sysq))
         try:
-            ans = self._followup(who, utterance, catalog) or (self._cycle(who, utterance, catalog) if self.agent_cycle else None) or self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
+            ans = self._followup(who, utterance, catalog) or (self._cycle(who, utterance, catalog) if self.agent_cycle else None) or self._calc(who, utterance, catalog) or self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
         except ForeignDataBlocked as e:  # the data layer returned a row of another identity: nothing is shown, nothing is remembered
             return self._finish(who, Answer("refused", "Diese Daten gehören nicht zu Ihrem Zugang. Es wurde nichts angezeigt.", trace={"output_guard": e.reason}), event="authorization_denied")
         except (TimeoutError, OSError, KeyError, IndexError, ValueError) as e:  # the model did not answer, answered incompletely or the connection broke: reading has no effect, so nothing was executed
@@ -475,6 +475,50 @@ class Assistant:
         event = ("purpose_declined" if ans.trace.get("ai_act") else "" if ans.trace.get("unsupported") else "authorization_denied") if ans.status in ("refused", "partial") and (ans.status == "refused" or ans.trace.get("ai_act")) else "injection_marker" if ans.trace.get("injection_markers") else ""
         return self._finish(who, ans, event=event)
 
+    CALC_SCHEMA = {"type": "object", "properties": {"operation": {"type": "string", "enum": ["sum", "difference", "none"]},
+                                                    "operands": {"type": "array", "items": {"type": "object", "properties": {"label": {"type": "string"}, "query": {"type": "string"}}, "required": ["label", "query"], "additionalProperties": False}}},
+                   "required": ["operation", "operands"], "additionalProperties": False}
+    CALC_PROMPT = ("Eine Person will Werte aus ihren Unterlagen addieren oder voneinander abziehen. Nenne die Rechenart (sum oder difference; difference = erster Wert minus alle weiteren) und die Werte in der Reihenfolge der Anfrage: "
+                   "label ist der Name des Werts in den Worten der Anfrage, query sind die Suchwörter für die Unterlage (nur Wörter der Anfrage). Du rechnest nichts. Ist es keine Rechnung mit mindestens zwei Werten aus Unterlagen, antworte operation none.")
+
+    def _calc(self, who: Identity, utterance: str, catalog: dict) -> Answer | None:
+        """A calculation over values that stand in different documents ("Miete und Wartung zusammen", "Rechnungsbetrag minus bereits gezahlt"): the model only says WHAT is to be calculated (the operation and the name of each value),
+        the code finds each value in the documents, reads the amount with its unit, checks that unit and currency agree, and calculates with exact decimals. A value that is not found, found with different amounts, or in
+        another unit is asked or refused, never guessed. Without arithmetic words in the request the model is not asked at all."""
+        docs = catalog.get("docs") or {}
+        if not docs or not T.calc_intent(utterance) or not self.doc_path:
+            return None
+        try:
+            out = self._complete([{"role": "system", "content": self.CALC_PROMPT}, {"role": "user", "content": utterance}], schema=self.CALC_SCHEMA, max_tokens=160, fast=True, role="calc")
+            plan = json.loads(out.text)
+        except (json.JSONDecodeError, TypeError, ValueError):
+            return None
+        ops = [o for o in (plan.get("operands") or []) if isinstance(o, dict) and str(o.get("query") or "").strip()]
+        if plan.get("operation") not in ("sum", "difference") or len(ops) < 2:
+            return None
+        found, sources = [], []
+        for o in ops[:6]:
+            hits = [h for h in T.search_documents(who, self.data, docs, f"{o['query']} {o['label']}") if T.amounts_in(h["sentence"])]
+            if not hits:
+                return Answer("abstained", f"Den Wert „{o['label']}“ finde ich in den Unterlagen nicht mit einem Betrag. Welche Unterlage meinen Sie?", trace={"route": {"tool": "none"}, "tool": "calc"}, completion_tokens=out.completion_tokens or 0)
+            best = [h for h in hits if h["score"] >= 0.85 * hits[0]["score"]]
+            values = {(v, u) for h in best for v, u in T.amounts_in(h["sentence"])}
+            if len({v for v, _ in values}) > 1:  # the best passages give different amounts: which one is meant is not known
+                shown = "; ".join(f"{h['title'].split(':')[0]}: „{h['sentence']}“" for h in best[:3])
+                return Answer("abstained", f"Für „{o['label']}“ nennen die Unterlagen mehrere Beträge ({shown}). Welcher ist gemeint?", trace={"route": {"tool": "none"}, "tool": "calc"}, completion_tokens=out.completion_tokens or 0)
+            value, unit = max(values, key=lambda x: bool(x[1]))  # one distinct amount (checked above); with a unit when one passage names it
+            found.append((o["label"], value, unit))
+            sources.append(f"{best[0]['title'].split(':')[0]}, Seite {best[0]['page']}: „{best[0]['sentence']}“")
+        units = {u for _, _, u in found}
+        if len(units) > 1:
+            return Answer("abstained", "Die Werte haben verschiedene Einheiten oder Währungen (" + ", ".join(f"{l}: {u or 'ohne Einheit'}" for l, _, u in found) + "); ich rechne sie nicht zusammen.", sources=sources, trace={"route": {"tool": "none"}, "tool": "calc"})
+        total = found[0][1] + sum(v for _, v, _ in found[1:]) if plan["operation"] == "sum" else found[0][1] - sum(v for _, v, _ in found[1:])
+        unit = next(iter(units))
+        sign = " + " if plan["operation"] == "sum" else " − "
+        shown = sign.join(f"{T.de_number(v, u)} ({l})" for l, v, u in found)
+        trace = {"route": {"tool": "none"}, "tool": "calc", "calc": {"operation": plan["operation"], "operands": [(l, str(v), u) for l, v, u in found]}}
+        return Answer("answered", f"{shown} = {T.de_number(total, unit)}\n\nRechnung durch das Programm, Werte aus:\n" + "\n".join(f"- {x}" for x in sources), sources=sources, trace=trace, completion_tokens=out.completion_tokens or 0)
+
     def _doc_path(self, who: Identity, utterance: str, catalog: dict, tool: str, route: dict, trace: dict, used: int) -> Answer | None:
         """A question about the person's documents: the passages of ALL documents that carry the words of the question are found by code, the model writes the answer from them, and the answer is checked against them
         (numbers, dates and names must stand in the passages); if no checked text results, the passages themselves are shown. No document has to be named, none is chosen by a guess, and nobody is asked "which file?"
@@ -492,7 +536,7 @@ class Assistant:
                 if invoice_answer.answer(self.data.document_pages(who, chosen) or [], str(route.get("query") or ""), utterance) is not None:
                     return None  # an invoice field is calculated by code
             words_from = str(route.get("query") or "") or utterance  # the model's own search words: the passages must carry THEM, not any word of the sentence
-        elif tool in ("none", "calendar_find", "tasks_find") or (tool == "sheet_sum" and (not catalog.get("sheets") or not T._SUM_WORDS.search(utterance))):  # a table sum without a table, or a question about ONE value ("Bruttobetrag der Rechnung RE-2026-4711?") that is no request for a total
+        elif tool in ("none", "calendar_find", "tasks_find") or (tool in ("mail_summary", "mail_draft") and not re.search(r"(?i)\b(?:e-?mail|mails?|nachricht\w*|absender|postfach|anfrage|antwort\w*|schreib\w*|entwurf)\b", utterance)) or (tool == "sheet_sum" and (not catalog.get("sheets") or not T._SUM_WORDS.search(utterance))):  # a table sum without a table, or a question about ONE value ("Bruttobetrag der Rechnung RE-2026-4711?") that is no request for a total
             if tool == "calendar_find" and T.calendar_find(who, self.data, today, query=str(route.get("query") or utterance)).ok:
                 return None
             if tool == "tasks_find" and T.tasks_find(who, self.data, today, query=str(route.get("query") or utterance)).ok:
@@ -506,7 +550,8 @@ class Assistant:
             if max((h["score"] for h in hits if h["doc_id"] == route["doc_id"]), default=0.0) >= 0.6 * hits[0]["score"]:
                 return None
         covered = {w for h in hits if h["doc_id"] == hits[0]["doc_id"] for w in h["words"]}  # the question words that ONE document carries (in its sentences or its title)
-        if len(covered) < (1 if tool == "pdf_find" else min(2, len(T.content_words(words_from)))):
+        n_words = len(T.content_words(words_from))
+        if len(covered) < (1 if tool == "pdf_find" else max(1, (n_words + 1) // 2)):  # when the model chose no document: at least half of the subject words of the question must stand in one document
             return None
         keep = [h for h in hits if h["score"] >= 0.6 * hits[0]["score"]][:5]  # the passages that carry the rare words of the question; equal ones of different documents stay side by side (they may contradict each other: the writer must say so)
         by_doc: dict[str, set] = {}
@@ -515,7 +560,7 @@ class Assistant:
         best = {i: max(h["score"] for h in keep if h["doc_id"] == i) for i in by_doc}
         if len(by_doc) >= 2 and len({frozenset(v) for v in by_doc.values()}) > 1 and min(best.values()) >= 0.85 * max(best.values()) and not str(route.get("doc_id") or "") in by_doc:
             # two documents give DIFFERENT figures for the same question and nothing in the words tells which one is meant (two versions of a price list): that is a real ambiguity, so it is asked, never guessed
-            opts = {i: docs[i] for i in by_doc}
+            opts = {i: docs[i].split(":")[0] for i in by_doc}  # the file names
             trace["clarify"] = {"field": "doc_id", "kind": "object", "tool": "pdf_find", "route": {"query": " ".join(T.content_words(utterance))}, "utterance": utterance, "options": opts}
             return Answer("abstained", "Meinen Sie " + " oder ".join(f"„{t}“" for t in list(opts.values())[:3]) + "? Die Unterlagen nennen dazu verschiedene Angaben.", trace=trace, completion_tokens=used)
         name = lambda h: h["title"].split(":")[0]  # noqa: E731 - a title may carry a first line after the file name
@@ -538,6 +583,8 @@ class Assistant:
             day = self.today()
             text = f"Heute ist {T.de_date(day)}." + (f" Es ist {now.strftime('%H:%M')} Uhr (Uhr des Rechners, auf dem Vyvy AI läuft)." if day == dt.date.today() else "")
             return Answer("answered", text, sources=["Systemuhr"], trace={"route": {"tool": "none"}, "tool": "system_clock"})
+        if kind == "weather":
+            return Answer("abstained", "Wetter und andere Auskünfte aus dem Internet kann ich nicht geben: Dafür ist keine Datenquelle verbunden, und ich erfinde keine Angaben.", trace={"route": {"tool": "none"}, "tool": "system_weather"})
         if not self.history:
             return Answer("answered", "In diesem Gespräch habe ich noch nichts beantwortet, deshalb gibt es keine Quelle zu nennen.", trace={"route": {"tool": "none"}, "tool": "system_source"})
         last = self.history[-1]
@@ -873,6 +920,8 @@ class Assistant:
 
     def _ask(self, who: Identity, utterance: str, catalog: dict, route_override: dict | None = None) -> Answer:
         today = self.today()
+        if route_override is None and T.system_question(utterance) == "weather":  # per part of a request: "was ist überfällig und wie wird das Wetter?" answers the first and names the second
+            return self._system_answer("weather")
 
         with self._rec.span("route"):
             route, used = (route_override, 0) if route_override is not None else self._route(utterance, catalog)

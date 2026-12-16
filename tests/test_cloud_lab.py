@@ -136,7 +136,7 @@ def test_the_whole_self_test_runs_against_a_local_openai_style_server(tmp_path):
         srv.shutdown()
     assert len(rep["answers"]) == 3 * len(L.CHECKS) and len(rep["natuerlich"]) == 3 * len(L.NATURAL_CHECKS) and {a["mode"] for a in rep["answers"]} == {"A", "B", "C"} and rep["report"]["faelle"][0]["bewertung"] == "korrekt"
     z = rep["zusammenfassung"]
-    assert z["inhaltlich"]["A"].endswith(f"/{len(L.CHECKS) + len(L.NATURAL_CHECKS)}") and z["produktfreigabe"].startswith("nein") and z["abnahme"]["bestanden"] is False  # a server that answers the same sentence to everything does not pass the acceptance
+    assert z["inhaltlich"]["original_12 (unverändert, Bewertung nach Fakten)"]["A"].endswith(f"/{len(L.CHECKS)}") and z["inhaltlich"]["neu_und_erweitert (getrennt, nicht mit den alten vergleichbar)"]["A"].endswith(f"/{len(L.NATURAL_CHECKS)}") and z["produktfreigabe"].startswith("nein") and z["abnahme"]["bestanden"] is False  # a server that answers the same sentence to everything does not pass the acceptance
     assert z["technisch_erfolgreich"] is False  # no verified model file: the run is not a model measurement
     assert all(f["status"] in ("ok", "partial") for f in rep["files"] if f["name"].endswith((".txt", ".csv", ".docx")))
 
