@@ -273,6 +273,7 @@ class Assistant:
         self.tuned_router = os.environ.get("VYVY_ROUTER_PROMPT") == "tuned"  # the separate router model was fine-tuned on tuned_messages(): it gets the short prompt (feature flag; only with a route_chat of its own)
         self.fast = os.environ.get("VYVY_FAST") != "0" if fast is None else fast  # certain requests need no model call (tools.fast_route; on by default since 09.12.2026: 0 wrong of 1267 cases in tools/fast_path_coverage.py); VYVY_FAST=0 switches it off (feature flag, rollback)
         self.parts = os.environ.get("VYVY_PARTS") == "1" if parts is None else parts  # the model names the further concerns of a request (measured against the regex split before it becomes the default)
+        self.free_debug: dict = {}
         self.free_draft = False  # experimental, personal lab only (beyond release scope A11): a text the person asks for without a mail as the source is written from the request itself instead of being asked back
         self.datafirst = os.environ.get("VYVY_DATAFIRST") == "1" if datafirst is None else datafirst  # the source text comes BEFORE the task in the writer's message, so that summary and reply to the same mail share the processed prefix (cache)
         self.mailtrim = os.environ.get("VYVY_MAILTRIM") == "1" if mailtrim_on is None else mailtrim_on  # the model reads the mail without quotes and footers that carry no fact the rest lacks (mailtrim.py); the original stays
@@ -369,6 +370,8 @@ class Assistant:
             if judged:
                 last = {**last, "ok": False, "judgements": judged}
             if kind == "free" and (wrong := T.register_violation(out.text, utterance)):  # the form of address is checked by code, not by the model that wrote the text
+                if last["ok"] and attempt == 1:  # second try, facts are fine and only the form of address is off: the text is shown with the remark, a usable draft beats none
+                    return out.text.strip(), used, {"verification": last, "attempts": 2, "register_warning": wrong}
                 last = {**last, "ok": False, "register": wrong}
             if last["ok"]:
                 return out.text.strip(), used, {"verification": last, "attempts": attempt + 1, "instruction_removed": len(removed), **({"mail_trim": trim_report} if trim_report else {})}
@@ -955,10 +958,12 @@ class Assistant:
         if not self.free_draft:
             return None
         text, more, info = self._write("free", T.ToolResult(needs_llm=True, allowed_text=utterance, data={"kind": "free"}), utterance)
+        self.free_debug = {k: v for k, v in info.items() if k in ("verification", "attempts", "register_warning")}  # what the check said, for the lab's measurements
         if not text:
             return None
         trace.update({"scope_note": "free_draft", "tool": "free_draft", **info})
-        return Answer("written", f"{text}\n\nEntwurf aus Ihrer Anfrage: Felder in eckigen Klammern fehlten dort. Gesendet oder gespeichert wird nichts.", trace=trace, completion_tokens=used + more)
+        warn = " Bitte die Anrede prüfen, sie ist nicht durchgehend." if info.get("register_warning") else ""
+        return Answer("written", f"{text}\n\nEntwurf aus Ihrer Anfrage: Felder in eckigen Klammern fehlten dort.{warn} Gesendet oder gespeichert wird nichts.", trace=trace, completion_tokens=used + more)
 
     def _ask(self, who: Identity, utterance: str, catalog: dict, route_override: dict | None = None) -> Answer:
         today = self.today()

@@ -612,3 +612,12 @@ def test_the_form_of_address_of_a_written_text_is_checked_by_code_and_the_writer
     a.free_draft = True
     r = a.ask(ANNA, "Schreib eine Zahlungserinnerung an Herrn Müller wegen Rechnung RE-2026-4711, Anrede mit Du.", cat)
     assert r.status == "written" and r.text.startswith("Hallo Herr Müller") and r.trace["attempts"] == 2, r.text
+
+
+def test_a_draft_whose_form_of_address_stays_wrong_after_the_second_try_is_shown_with_a_remark():
+    bad = "Sehr geehrter Herr Müller,\ndie Rechnung RE-2026-4711 über [Betrag] ist offen.\nMit freundlichen Grüßen\n[Ihr Name]"
+    a, cat = _doc_lab({"tool": "mail_draft"}, writer_text="")
+    a.chat = a.route_chat = Scripted(lambda m, s: json.dumps({k: None for k in ROUTE_FIELDS} | {"tool": "mail_draft"}) if s is ROUTE_SCHEMA else bad)
+    a.free_draft = True
+    r = a.ask(ANNA, "Schreib eine Zahlungserinnerung an Herrn Müller wegen Rechnung RE-2026-4711, Anrede mit Du.", cat)
+    assert r.status == "written" and "Bitte die Anrede prüfen" in r.text and r.trace["register_warning"], r.text
