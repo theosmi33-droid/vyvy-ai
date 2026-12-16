@@ -174,11 +174,14 @@ def build_ui(lab: Lab):
         return "\n".join(rows)
 
     def on_model_status():
-        import subprocess
+        import lab_models
 
-        p = subprocess.run(["gh", "release", "list", "--repo", "theosmi33-droid/vyvy-archive", "--limit", "3"], capture_output=True, text=True, timeout=60)
-        access = "Zugriff auf das Archiv: **ja** (lesend)" if p.returncode == 0 else "Zugriff auf das Archiv: **nein**: " + (p.stderr.strip().splitlines() or ["keine Meldung"])[-1][:200]
-        return model_files() + "\n\n" + access + ("\n\nRelease: " + p.stdout.strip().splitlines()[0][:120] if p.returncode == 0 and p.stdout.strip() else "")
+        try:
+            tags = json.loads(lab_models.api_run(["release", "list", "--repo", lab_models.DEFAULT_REPO, "--limit", "3"]))
+            access = "Zugriff auf das Archiv: **ja** (lesend), Releases: " + ", ".join(t["tagName"] for t in tags[:3])
+        except SystemExit as e:
+            access = "Zugriff auf das Archiv: **nein**: " + str(e)[:240]
+        return model_files() + "\n\n" + access
 
     def on_restore(which):
         import subprocess

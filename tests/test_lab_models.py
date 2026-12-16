@@ -69,3 +69,51 @@ def test_a_corrupt_part_or_a_wrong_archive_entry_leaves_no_file(tmp_path, monkey
     with pytest.raises(SystemExit, match="keine Datei mit der Prüfsumme"):
         M.restore("x", tmp_path / "b", tag="t", run=fake_gh(make_release(tmp_path / "r2", wrong_entry=True))[0])
     assert not (tmp_path / "b" / "q40-ple-q3.gguf").exists()
+
+
+def test_the_api_route_without_gh_lists_and_downloads_assets_and_drops_the_token_on_the_storage_redirect(tmp_path, monkeypatch):
+    """Befund erster echter Codespace 16.12.2026: `gh: command not found`, deshalb fehlten die Modelldateien. Ohne gh über die REST-Schnittstelle, der Token geht nie an den Speicherhost."""
+    import http.server
+    import threading
+
+    seen = {"storage_auth": None}
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            if self.path.startswith("/repos/o/r/releases?"):
+                body = json.dumps([{"tag_name": "archiv-1"}]).encode()
+            elif self.path == "/repos/o/r/releases/tags/archiv-1":
+                body = json.dumps({"assets": [{"name": "a.txt", "id": 7}, {"name": "b.txt", "id": 8}]}).encode()
+            elif self.path == "/repos/o/r/releases/assets/7":
+                assert self.headers.get("Authorization") == "Bearer tok"
+                self.send_response(302)
+                self.send_header("Location", f"http://127.0.0.1:{self.server.server_address[1]}/blob/a")
+                self.end_headers()
+                return
+            elif self.path == "/blob/a":
+                seen["storage_auth"] = self.headers.get("Authorization")
+                body = b"inhalt"
+            else:
+                self.send_response(404)
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    monkeypatch.setenv("VYVY_API_BASE", f"http://127.0.0.1:{srv.server_address[1]}")
+    monkeypatch.setenv("GITHUB_TOKEN", "tok")
+    try:
+        assert json.loads(M.api_run(["release", "list", "--repo", "o/r", "--limit", "20", "--json", "tagName"])) == [{"tagName": "archiv-1"}]
+        M.api_run(["release", "download", "archiv-1", "--repo", "o/r", "--dir", str(tmp_path), "--pattern", "a.txt"])
+        assert (tmp_path / "a.txt").read_bytes() == b"inhalt" and not (tmp_path / "b.txt").exists() and seen["storage_auth"] is None
+        with pytest.raises(SystemExit, match="Leseberechtigung"):
+            M.api_run(["release", "list", "--repo", "o/missing", "--limit", "1"])
+    finally:
+        srv.shutdown()

@@ -40,7 +40,53 @@ def gh_run(args: list[str]) -> str:
     return p.stdout
 
 
-def restore(profile_id: str, dest: Path, repo: str = DEFAULT_REPO, tag: str = "", run=gh_run) -> Path:
+def api_run(args: list[str]) -> str:
+    """The two `gh` commands this module needs (`release list`, `release download`), over the REST API with the token of the environment (GITHUB_TOKEN of the codespace) and the standard library only: the image of the
+    codespace has no `gh` (found 16.12.2026 in the first real codespace). Same arguments, same result as `gh`. A redirect to the storage host is followed WITHOUT the token."""
+    import fnmatch
+    import os
+    import urllib.error
+    import urllib.request
+
+    base = os.environ.get("VYVY_API_BASE", "https://api.github.com")
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+    repo = args[args.index("--repo") + 1]
+    head = {"Accept": "application/vnd.github+json", "User-Agent": "vyvy-lab", **({"Authorization": f"Bearer {token}"} if token else {})}
+
+    def get(url: str, headers: dict) -> bytes:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=120) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            raise SystemExit(f"GitHub antwortet mit {e.code} auf {url.split('?')[0].replace(base, '')}: " + ("keine Leseberechtigung auf das Archiv oder es gibt es nicht" if e.code in (401, 403, 404) else "Fehler")) from e
+
+    if args[:2] == ["release", "list"]:
+        return json.dumps([{"tagName": r["tag_name"]} for r in json.loads(get(f"{base}/repos/{repo}/releases?per_page=30", head))])
+    tag, dest = args[2], Path(args[args.index("--dir") + 1])
+    pats = [args[i + 1] for i, a in enumerate(args) if a == "--pattern"]
+    rel = json.loads(get(f"{base}/repos/{repo}/releases/tags/{tag}", head))
+    for a in rel.get("assets", []):
+        if not any(fnmatch.fnmatch(a["name"], p) for p in pats):
+            continue
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *x, **k):
+                return None
+
+        req = urllib.request.Request(f"{base}/repos/{repo}/releases/assets/{a['id']}", headers={**head, "Accept": "application/octet-stream"})
+        try:
+            urllib.request.build_opener(NoRedirect).open(req, timeout=120)
+            url = ""
+        except urllib.error.HTTPError as e:
+            url = e.headers.get("Location", "") if e.code in (301, 302, 303, 307, 308) else ""
+            if not url:
+                raise SystemExit(f"Download von {a['name']} fehlgeschlagen ({e.code})") from e
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "vyvy-lab"}), timeout=600) as r, open(dest / a["name"], "wb") as f:
+            shutil.copyfileobj(r, f, 1 << 22)
+    return ""
+
+
+def restore(profile_id: str, dest: Path, repo: str = DEFAULT_REPO, tag: str = "", run=None) -> Path:
+    run = run or (gh_run if shutil.which("gh") else api_run)
     from vyvy_core import runtime_launcher as rl
 
     m = rl.load_profile(profile_id)["model"]
