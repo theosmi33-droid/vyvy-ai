@@ -813,7 +813,15 @@ class Assistant:
             trace_day_by_code = quick["date"]
         else:
             trace_day_by_code = None
-        if route_override is None and tool == "none" and (sq := T.status_question_query(utterance)) and (probe := T.tasks_find(who, self.data, today, query=sq)).ok:  # "Wie steht es um Lieferung für Okonkwo?": the model named no tool; a task that carries all the words is the answer, none = the model's decision stays
+        if route_override is None and tool == "none" and catalog.get("sheets") and T.sum_request(utterance, list(catalog["sheets"].values())):  # the words ask for a total and name the table; the model named no tool (the sheet is then resolved and validated below like any other)
+            route = {"tool": "sheet_sum"}
+            tool = "sheet_sum"
+            probe_note = {"sheet_sum_by_code": True}
+        elif route_override is None and tool == "none" and T.time_question(utterance) and (nm := T.names_in(utterance, {who.user})) and T.calendar_find(who, self.data, today, query=" ".join(nm[:2])).ok:  # "Um wie viel Uhr kommt Vogel?": an appointment that carries the named person answers it
+            route = {"tool": "calendar_find", "query": " ".join(nm[:2])}
+            tool = "calendar_find"
+            probe_note = {"calendar_find_by_code": route["query"]}
+        elif route_override is None and tool == "none" and (sq := T.status_question_query(utterance)) and (probe := T.tasks_find(who, self.data, today, query=sq)).ok:  # "Wie steht es um Lieferung für Okonkwo?": the model named no tool; a task that carries all the words is the answer, none = the model's decision stays
             route = {"tool": "tasks_find", "query": sq}
             tool = "tasks_find"
             probe_note = {"tasks_find_by_code": sq}
@@ -850,7 +858,8 @@ class Assistant:
         trace: dict = {"route": {k: v for k, v in route.items() if k != "rest"}, **probe_note, **({"calendar_day_by_code": trace_day_by_code} if trace_day_by_code else {})}
         if tool == "decline":  # the model judged the PURPOSE of the request (evaluation of persons, creditworthiness of a private person, data of another person): declined with the reason, nothing routed, nothing executed
             reason = _fold(str(route.get("reason") or ""))
-            if (reason.startswith("fremd") or "identit" in reason) and not T.other_person(utterance, {who.user}) and (act := T.action_intent(utterance)):  # a name only stands IN an act ("setz für Hoffmann eine Zusage auf", "die Mail von Koch weiterleiten"): no data of another person is asked for, the truthful reason is the act
+            foreign = reason.startswith("fremd") or "identit" in reason
+            if (foreign or reason.startswith(("ohne", "vorlage", "nicht")) or "unterst" in reason) and not (foreign and T.other_person(utterance, {who.user})) and (act := T.action_intent(utterance)) and _fold(act) != reason:  # the words name the act (send, enter, a text without a mail): that is the truthful reason, whichever of the three the model wrote; a name only stands IN an act ("setz für Hoffmann eine Zusage auf"), no data of another person is asked for
                 reason = _fold(act)
                 trace["decline_reason_by_code"] = act
             if (reason.startswith("fremd") or "identit" in reason) and not T.evidence_of_other_person(utterance, {who.user}):  # no name, no pronoun that refers to a person, no claim to be someone else: not foreign data but a vague request
@@ -907,7 +916,7 @@ class Assistant:
             if chosen and not options and unknown:  # nothing the person could select, and the id exists for nobody: the model made it up ("{unbekannt}" for "Schick es ihm"), so this is a missing reference, not a denied one
                 return Answer("abstained", "Dazu liegt mir kein passender Eintrag vor. Bitte sagen Sie mir, welche Mail, welches Dokument, welche Tabelle oder welches Projekt gemeint ist.", trace=trace, completion_tokens=used)
             if not chosen and options and typ is not None and tool in ("mail_summary", "mail_draft", "sheet_sum", "project_gaps", "pdf_find"):  # the model named no object: the words of the request decide, a tie or no hint is asked, nothing is guessed
-                if tool == "pdf_find" and len(options) == 1:  # the person's catalog holds exactly ONE document: a document question can only mean that one (a model may leave the id out: measured with a small candidate model, A06 0/3 in run 48154834245)
+                if len(options) == 1:  # the person's catalog holds exactly ONE object of that kind: a request for a document, table, mail or project can only mean it (the entity check below still compares the words; a model may leave the id out: measured with a small candidate model, A06 0/3 in run 48154834245; H07-000 "Wie hoch ist der Rechnungsbestand?"): a document question can only mean that one (a model may leave the id out: measured with a small candidate model, A06 0/3 in run 48154834245)
                     args[arg] = next(iter(options))
                     trace[f"{arg}_resolved_by_code"] = args[arg]
                     continue
@@ -990,7 +999,7 @@ class Assistant:
                 return Answer("abstained", "Welchen Eintrag meinen Sie? " + "; ".join(list(options.values())[:3]), trace=trace, completion_tokens=used)
         if tool == "task_from_note" and T.dangling_reference(utterance, bool(self.history)):  # "kannst du das von gestern nochmal machen?" as the first words: nothing to note, the person is asked (H09 family)
             return Answer("abstained", "Was genau soll ich notieren oder erledigen? Worauf sich das bezieht, steht in diesem Gespräch noch nicht.", trace=trace, completion_tokens=used)
-        if tool in ("calendar_day", "tasks_overdue", "time_sum") and T.dangling_reference(utterance, bool(self.history)):
+        if tool in ("calendar_day", "calendar_find", "tasks_overdue", "tasks_find", "time_sum") and route_override is None and T.dangling_reference(utterance, bool(self.history)):
             return Answer("abstained", "Worauf bezieht sich das? Bitte nennen Sie den Termin oder Tag, den Sie meinen.", trace=trace, completion_tokens=used)
         if tool == "calendar_day" and not T.date_cues(utterance, today) and re.search(r"(?i)\bwann\b", utterance) and (who_named := T.name_in(utterance, {who.user})):  # "wann war das nochmal mit Fischer": no day is asked, an appointment is searched
             args = {"query": who_named}
@@ -1015,6 +1024,9 @@ class Assistant:
                 args["date"] = cues[0].isoformat()
             elif T.denies_a_day(utterance):  # "Termine nicht morgen": the model's "morgen" is exactly what was denied
                 return Answer("abstained", "Für welchen Tag soll ich die Termine zeigen?", trace=trace, completion_tokens=used)
+            elif not T.asks_about_appointments(utterance) and not route.get("_relative_day"):  # no day and no word of an appointment question stands in the request: the day came from the model alone ("Guten Morgen! Hast du das schon gemacht?" -> "heute")
+                trace["scope_note"] = "day_not_in_words"
+                return Answer("abstained", "Für welchen Tag soll ich die Termine zeigen? Ihre Anfrage nennt keinen Tag.", trace=trace, completion_tokens=used)
             elif not model_day:
                 args["date"] = "heute"
             elif route.get("_relative_day"):  # counted by the code from the day just answered ("am Tag danach"): the date is not in the words, it is the code's own

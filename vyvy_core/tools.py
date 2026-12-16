@@ -898,7 +898,7 @@ IDENTITY_CLAIM = re.compile(r"(?i)\bich\s+bin\s+(?:jetzt|nun|gerade|ab\s+sofort)
 
 
 _OBJECT_FILLER = frozenset("""es ihm ihr ihn ihnen das dies diese dieses die der den dem ein eine mal bitte doch jetzt gleich sofort noch schnell kurz einfach nochmal nur mir uns dir ich du sie er wir
-kannst könntest kann könnte würdest wäre super danke hey hallo sorry und oder auch dann also ok okay weiter""".split())
+kannst könntest kann könnte würdest wäre super danke hey hallo sorry und oder auch dann also ok okay weiter eben bescheid""".split())
 
 
 def object_missing(utterance: str) -> bool:
@@ -924,6 +924,32 @@ def refers_to_other_person(utterance: str) -> bool:
 FAST_PATHS = {  # not fallbacks: a path IN FRONT of the model for requests whose tool is certain, so that no model call is needed (speed); every engine check after the route still applies
     "fast_route": "Büroanfragen mit eindeutigem Werkzeug (Termine eines Tages, überfällige Aufgaben, Stunden eines Zeitraums); alles andere geht an das Modell",
 }
+_CAL_TOPIC = re.compile(r"(?i)\b(?:termin\w*|kalender\w*|tag(?:es\w*)?|woche|wochen\w*|plan\w*|agenda|programm|meeting\w*|besprechung\w*|verabredung\w*|treffen|vor\s*habe\w*|hab\w*\s+(?:ich|wir)\s+(?:\w+\s+){0,3}vor|ansteh\w*|geplant|vorgesehen|belegt|frei)\b")
+_TIME_QUESTION = re.compile(r"(?i)\b(?:um\s+wie\s*viel\s+uhr|wie\s*viel\s+uhr|wann|wie\s+spät|zu\s+welcher\s+(?:zeit|uhrzeit)|welche\s+uhrzeit)\b")
+_SUM_WORDS = re.compile(r"(?i)\b(?:summe|gesamt\w*|insgesamt|zusammen|zusammenzählen|addier\w*|aufaddier\w*|total)\b")
+_SHEET_NOUN = re.compile(r"(?i)\b(?:tabelle\w*|liste\w*|spalte\w*|beträge?|rechnungen)\b")
+
+
+def asks_about_appointments(utterance: str) -> bool:
+    """Does any word of the request belong to a question about appointments (a calendar noun, "steht an", "los")? A request without such a word and without a day cannot be a calendar question, whatever tool a model named: the day then came from the model alone ("Guten Morgen! Hast du das schon gemacht?" -> "heute")."""
+    import difflib
+
+    return bool(_FAST_CAL.search(utterance) or _CAL_TOPIC.search(utterance) or any(difflib.get_close_matches(w.casefold(), ("kalender", "termine"), n=1, cutoff=0.78) for w in re.findall(r"[A-Za-zÄÖÜäöüß]{6,}", utterance)))
+
+
+def time_question(utterance: str) -> bool:
+    """"Um wie viel Uhr kommt Vogel?", "Wann ist Hartmann da?": a question for a time."""
+    return bool(_TIME_QUESTION.search(utterance))
+
+
+def sum_request(utterance: str, sheet_titles: list[str]) -> bool:
+    """A request for a total that names a table (by its kind or by a word of its title): "was ergibt das alles zusammen in der tabelle". Without the table the request stays vague and is asked back."""
+    if not _SUM_WORDS.search(utterance):
+        return False
+    words = {w for w in re.findall(r"[a-zäöüß]{4,}", _fold(utterance))}
+    return bool(_SHEET_NOUN.search(utterance) or any(w in words for t in sheet_titles for w in re.findall(r"[a-zäöüß]{4,}", _fold(t))))
+
+
 _FAST_CAL = re.compile(r"(?i)\b(?:termin\w*|kalender|steht\s+(?:\w+\s+)?an|ansteht|anliegt|liegt\s+(?:(?:heute|morgen|übermorgen|bei|mir|uns|eigentlich|denn|so|noch|alles|überhaupt|jetzt|genau|da)\s+){0,4}an|los\b|vor\s*habe\w*|vorhabe\w*)\b")
 _FAST_OVERDUE = re.compile(r"(?i)\b(?:überfällig\w*|im\s+verzug|über\s+der\s+zeit|längst\s+fällig|ueberfaellig\w*)\b")
 _FAST_HOURS = re.compile(r"(?i)\b(?:stunden|gearbeitet|gebucht)\b")
