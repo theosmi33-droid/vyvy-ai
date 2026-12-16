@@ -523,3 +523,14 @@ def test_a_sentence_broken_by_the_pdf_line_wrap_is_one_passage_and_an_amount_com
     b, cat = _doc_lab({"tool": "none"}, writer_text="Die ordentliche Kündigungsfrist beträgt 4 Wochen.", extra=extra, cat_extra=cat_extra)
     r = b.ask(ANNA, "Wie lang ist die Kündigungsfrist im Stromvertrag?", cat)
     assert r.status == "written" and "4 Wochen" in r.text and "Stromvertrag EON.pdf, Seite 1: „Die ordentliche Kündigungsfrist beträgt 4 Wochen.“" in r.text, r.text
+
+
+def test_a_duration_question_finds_the_passage_with_the_figure_and_the_source_names_each_page_once():
+    """Befund Codespace mit echten Unterlagen, 16.12.2026: „wie lange hat man Zeit für den Widerruf?“ fand „unbestimmte Zeit“ statt „vierzehn Tage“ („Zeit“ und „lange“ als Thema); die Quellenantwort nannte dieselbe Seite viermal."""
+    extra = {"strom": {"tenant": "t1", "pages": ["Der Vertrag verlängert sich danach automatisch auf unbestimmte Zeit.\nSie können jederzeit kündigen.\nSie haben das Recht, binnen vierzehn Tagen diesen Vertrag zu widerrufen.\nWiderrufsrecht\nDie Widerrufsfrist beträgt vierzehn Tage."]}}
+    a, cat = _doc_lab({"tool": "none"}, writer_text="Die Widerrufsfrist beträgt vierzehn Tage.", extra=extra, cat_extra={"strom": "Stromvertrag.pdf: Hinweise"})
+    r = a.ask(ANNA, "Wie lange hat man Zeit für den Widerruf?", cat)
+    assert r.status == "written" and "vierzehn Tage" in r.text and "unbestimmte Zeit" not in r.text, r.text
+    src = a.ask(ANNA, "Woher hast du die Info?", cat).text
+    assert src.count("Stromvertrag.pdf, Seite 1") == 1, src
+    assert T.content_words("Wie lange hat man Zeit für den Widerruf?") == ["widerruf"]

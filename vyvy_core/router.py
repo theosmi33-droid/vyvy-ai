@@ -610,7 +610,7 @@ class Assistant:
         if not self.history:
             return Answer("answered", "In diesem Gespräch habe ich noch nichts beantwortet, deshalb gibt es keine Quelle zu nennen.", trace={"route": {"tool": "none"}, "tool": "system_source"})
         last = self.history[-1]
-        src = last.get("sources") or []
+        src = list(dict.fromkeys(last.get("sources") or []))  # the same page named by several passages is named once
         what = ("aus " + "; ".join(map(str, src[:5]))) if src else f"aus dem Werkzeug „{last['tool']}“ auf den Daten, die in dieser Sitzung verbunden sind"
         return Answer("answered", f"Meine letzte Antwort stammt {what}. Wissen aus dem Sprachmodell selbst habe ich dafür nicht herangezogen; Zahlen und Termine liest und rechnet das Programm.", sources=list(src), trace={"route": {"tool": "none"}, "tool": "system_source"})
 

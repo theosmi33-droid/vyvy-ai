@@ -458,7 +458,7 @@ def _word_match(q: str, s: str) -> bool:
 
 _QUESTION_STOP = {"wie", "was", "wer", "wo", "wann", "welche", "welcher", "welches", "welchen", "ist", "sind", "wird", "werden", "hat", "haben", "habe", "gibt", "steht", "stehen", "kann", "kannst", "bitte", "mir", "mal", "auch", "noch", "dann", "dazu",
                   "und", "oder", "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "mit", "von", "vom", "zum", "zur", "aus", "auf", "bei", "für", "fuer", "ueber", "über", "laut", "hoch", "lang", "viel", "viele", "sagt", "sag", "nenne", "zeige", "zeig", "dokument", "datei", "brief", "kurz", "zusammen", "fass", "fasse", "zusammenfassung", "zusammenfassen", "drum", "kümmert", "kuemmert", "wissen", "sagen", "meinen",
-                  "soll", "sollen", "sollte", "sollten", "sein", "muss", "muessen", "müssen", "wurde", "wurden"}  # auxiliary and modal verbs name no subject ("Wann soll der Baubeginn sein?": the subject is the start of the works)
+                  "soll", "sollen", "sollte", "sollten", "sein", "muss", "muessen", "müssen", "wurde", "wurden", "zeit", "lange", "langer", "langen"}  # auxiliary and modal verbs name no subject ("Wann soll der Baubeginn sein?": the subject is the start of the works)
 
 
 def content_words(utterance: str) -> list[str]:
@@ -537,7 +537,7 @@ def search_documents(who: Identity, data: PartnerData, docs: dict[str, str], utt
         matched = [w for w in words if carries(w, sw)]
         title_hit = [w for w in words if w not in matched and carries(w, tw)]
         if matched:
-            found.append({"doc_id": doc_id, "title": title, "page": n, "sentence": sent, "matched": len(matched), "title_matched": len(title_hit), "words": matched + title_hit, "order": order, "score": sum(weight[w] for w in matched) + 0.5 * sum(weight[w] for w in title_hit) + (0.02 if wants_figure and re.search(r"\d", sent) else 0.0)})
+            found.append({"doc_id": doc_id, "title": title, "page": n, "sentence": sent, "matched": len(matched), "title_matched": len(title_hit), "words": matched + title_hit, "order": order, "score": sum(weight[w] for w in matched) + 0.5 * sum(weight[w] for w in title_hit) + (0.02 if wants_figure and re.search(r"\d|(?i:\b(?:zwei|drei|vier|f\u00fcnf|sechs|sieben|acht|neun|zehn|elf|zw\u00f6lf|hundert|tausend)\w*)", sent) else 0.0)})
     carried = {h["doc_id"] for h in found}
     for doc_id, title in docs.items():  # a question that names the document only ("fass den Projektbericht zusammen"): the opening sentences of that document are the passages
         title_hit = [w for w in words if any(_strong_match(w, y) for y in re.findall(r"\w{4,}", _fold(title)))]
