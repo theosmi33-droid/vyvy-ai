@@ -242,3 +242,10 @@ def test_answers_are_judged_by_facts_not_by_keywords_and_a_failed_criterion_fail
     bad = {**good, "mode": "A", "pruefung": {"bestanden": False, "art": "PDF"}}
     rep = {"answers": [good, bad], "natuerlich": [], "persoenlich": [good], "meta": {"geprueft": True}, "peak_mb": 2800}
     assert K.acceptance(rep)["bestanden"] is False and "Dokumentfragen: A mindestens so gut wie die Rohmodellreferenz B" in K.acceptance(rep)["offen"]
+
+
+def test_date_and_origin_questions_are_answered_without_loading_a_model():
+    be = FakeBackend()
+    lb = L.Lab(backend=be)
+    r = lb.ask("A", "Welches Datum haben wir?")
+    assert lb.today.strftime("%d.%m.%Y") in r["answer"] and be.events == [] and r["lade_s"] == 0.0

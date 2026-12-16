@@ -8,7 +8,7 @@ if [ -f lab-run.pid ] && ps -p "$(cat lab-run.pid)" > /dev/null 2>&1; then
   echo "Das Labor läuft bereits: Reiter „Ports“, Port 7860 öffnen."
   exit 0
 fi
-nohup python tools/cloud_lab.py serve --server "$PWD/lab-build/rt/bin/llama-server" --models-dir ~/lab-models \
-  --whisper-cli "$PWD/lab-build/wh/bin/whisper-cli" --whisper-model ~/lab-models/ggml-medium-q5_0.bin --port 7860 > lab-run.log 2>&1 &
+# a small loop keeps the lab running: when it ends (an update from the interface, an error), it starts again with the code of the day; nothing else restarts it
+nohup bash -c 'while true; do git pull --ff-only -q > /dev/null 2>&1 || true; python tools/cloud_lab.py serve --server "$PWD/lab-build/rt/bin/llama-server" --models-dir ~/lab-models --whisper-cli "$PWD/lab-build/wh/bin/whisper-cli" --whisper-model ~/lab-models/ggml-medium-q5_0.bin --port 7860; sleep 3; done' > lab-run.log 2>&1 &
 echo $! > lab-run.pid
 echo "Labor startet (etwa 10 Sekunden). Dann: Reiter „Ports“, Port 7860 öffnen. Protokoll: lab-run.log"

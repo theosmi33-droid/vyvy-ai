@@ -35,6 +35,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
 from vyvy_core import audio_pipeline, inputs  # noqa: E402
+from vyvy_core import tools as T  # noqa: E402
 from vyvy_core.acceptance import GRANTS, MAIL  # noqa: E402
 from vyvy_core.auth import Identity, Ledger, Policy  # noqa: E402
 from vyvy_core.data import FixtureData  # noqa: E402
@@ -262,7 +263,8 @@ class Lab:
     def ask(self, mode: str, question: str, on_token=None) -> dict:
         self.cancelled.clear()
         t_load = time.monotonic()
-        chat, load_s = self._chat(mode)
+        system_only = mode == "A" and T.system_question(question) in ("clock", "source")  # date, time and the origin of the last answer need no model: they are answered even when no model is loaded
+        chat, load_s = (None, 0.0) if system_only else self._chat(mode)
         stop, peak = threading.Event(), [self._rss()]
 
         def watch():
@@ -275,7 +277,7 @@ class Lab:
         ttft = None
         try:
             if mode == "A":
-                if self.backend is not None:
+                if self.backend is not None and chat is not None:
                     self.assistant.chat = self.assistant.route_chat = chat
                 a = self.assistant.ask(WHO, question, self.catalog)
                 text, status, tool = a.text, a.status, (a.trace.get("route") or {}).get("tool") or a.trace.get("tool") or ""

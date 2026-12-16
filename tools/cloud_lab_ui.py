@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import tempfile
 import threading
 import time
@@ -160,6 +161,40 @@ def build_ui(lab: Lab):
         lab.set_demo(on)
         return [], gr.update(choices=session_choices(), value=lab.current), status_line(), ("Demodaten eingeschaltet (synthetischer Kalender, Aufgaben, Mail); Gespräche und Anhänge wurden zurückgesetzt." if on else "Demodaten aus: es sind keine Datenquellen verbunden; Gespräche und Anhänge wurden zurückgesetzt.")
 
+    def model_files():
+        import lab_models
+        from vyvy_core import runtime_launcher as rl
+
+        rows = []
+        for klass, pid in (("edge", "edge-4gb/main/gemma-4-e2b-q40-ple-q3"), ("professional", "professional-8gb/main/gemma-4-e4b-q40-ple-q3")):
+            m = rl.load_profile(pid)["model"]
+            f = Path.home() / "lab-models" / klass / m["file"]
+            rows.append(f"- **{klass}**: " + (f"vorhanden, {f.stat().st_size / 1e9:.2f} GB (Sollgröße {m['bytes'] / 1e9:.2f} GB), SHA-256 wird beim Start gegen das Profil geprüft" if f.is_file() else f"**fehlt** ({f})"))
+        _ = lab_models
+        return "\n".join(rows)
+
+    def on_model_status():
+        import subprocess
+
+        p = subprocess.run(["gh", "release", "list", "--repo", "theosmi33-droid/vyvy-archive", "--limit", "3"], capture_output=True, text=True, timeout=60)
+        access = "Zugriff auf das Archiv: **ja** (lesend)" if p.returncode == 0 else "Zugriff auf das Archiv: **nein**: " + (p.stderr.strip().splitlines() or ["keine Meldung"])[-1][:200]
+        return model_files() + "\n\n" + access + ("\n\nRelease: " + p.stdout.strip().splitlines()[0][:120] if p.returncode == 0 and p.stdout.strip() else "")
+
+    def on_restore(which):
+        import subprocess
+
+        pid = {"edge": "edge-4gb/main/gemma-4-e2b-q40-ple-q3", "professional": "professional-8gb/main/gemma-4-e4b-q40-ple-q3"}[which]
+        p = subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "lab_models.py"), "restore", "--profile", pid, "--dest", str(Path.home() / "lab-models" / which)], capture_output=True, text=True, timeout=3000)
+        return (p.stdout.strip().splitlines() or [""])[-1] + ("\n" + p.stderr.strip()[-600:] if p.returncode else "")
+
+    def on_update():
+        import subprocess
+        import threading
+
+        p = subprocess.run(["git", "pull", "--ff-only"], capture_output=True, text=True, cwd=Path(__file__).resolve().parent.parent, timeout=120)
+        threading.Timer(2.0, lambda: os._exit(0)).start()  # the loop of tools/lab_run.sh starts the lab again with the new code
+        return "Aktualisiert: " + (p.stdout.strip().splitlines() or ["keine Meldung"])[-1][:160] + (" | " + p.stderr.strip()[-200:] if p.returncode else "") + ". Das Labor startet in wenigen Sekunden neu; Seite danach neu laden."
+
     def on_wipe():
         lab.reset()
         return [], gr.update(choices=session_choices(), value=lab.current), telemetry_markdown([]), "Alles gelöscht: Gespräche, Anhänge, Bewertungen."
@@ -178,7 +213,7 @@ def build_ui(lab: Lab):
         with gr.Accordion("Messwerte (eingeklappt)", open=False):
             tel = gr.Markdown(telemetry_markdown([]))
         with gr.Accordion("Bewerten und Bericht", open=False):
-            which = gr.Number(value=0, label="Antwort Nr. (bei Vergleich: 0 = Vyvy, 1 = ohne Produktkern, 2 = Rohmodell)", precision=0)
+            which_n = gr.Number(value=0, label="Antwort Nr. (bei Vergleich: 0 = Vyvy, 1 = ohne Produktkern, 2 = Rohmodell)", precision=0)
             tags = gr.CheckboxGroup(TAGS, label="Kategorie")
             expected = gr.Textbox(label="Erwartet (optional)")
             note = gr.Textbox(label="Anmerkung (optional)")
@@ -186,6 +221,14 @@ def build_ui(lab: Lab):
             ok = gr.Checkbox(label="Ich habe die Texte gelesen und gebe den Bericht weiter")
             report_btn = gr.Button("Bereinigten Bericht erstellen")
             report_file = gr.File(label="Bericht")
+        with gr.Accordion("Modelle und Archiv (Diagnose)", open=False):
+            mstat = gr.Markdown("")
+            mcheck = gr.Button("Modelldateien und Archivzugriff prüfen")
+            which = gr.Radio(["edge", "professional"], value="edge", label="Klasse")
+            mrestore = gr.Button("Eingefrorene Datei aus dem privaten Archiv holen und prüfen")
+            mout = gr.Textbox(label="Ergebnis", lines=3)
+            upd = gr.Button("Aktualisieren und neu starten (neuester Stand von main)")
+            uout = gr.Markdown("")
         with gr.Accordion("Einstellungen (experimentell)", open=False):
             demo_box = gr.Checkbox(label="Demodaten einschalten (synthetischer Kalender, Aufgaben und Mail, nicht Ihre)", value=lab.demo)
         with gr.Accordion("Löschen", open=False):
@@ -196,9 +239,12 @@ def build_ui(lab: Lab):
         box.stop(on_stop, None, None, cancels=[send])
         new.click(on_new, None, [chat, sessions, tel])
         sessions.input(on_pick, sessions, chat)
-        rate_btn.click(on_rate, [tags, expected, note, which], msg)
+        rate_btn.click(on_rate, [tags, expected, note, which_n], msg)
         report_btn.click(on_report, ok, [report_file, msg])
         clear.click(on_clear_files, None, [chat, sessions, msg])
+        upd.click(on_update, None, uout)
+        mcheck.click(on_model_status, None, mstat)
+        mrestore.click(on_restore, which, mout)
         demo_box.input(on_demo, demo_box, [chat, sessions, status, msg])
         wipe.click(on_wipe, None, [chat, sessions, tel, msg])
     return demo
