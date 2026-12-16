@@ -1258,7 +1258,7 @@ _WEATHER_Q = re.compile(r"(?i)\b(?:wetter|regnen|regnet|regen|schneit|schnee|gew
 
 def system_question(utterance: str) -> str | None:
     """Questions that need no model and no data tool: the date and time of the host's clock ("clock"), where the last answer came from ("source"), and a topic that no source of this program carries ("weather"): said openly, nothing invented."""
-    if _CLOCK_Q.search(utterance):
+    if _CLOCK_Q.search(utterance) and not re.search(r"\d", utterance):  # "Welches Datum ist 30 Tage nach dem 15.1.2027?" is a calculation, not the clock (suite d04)
         return "clock"
     if _SOURCE_Q.search(utterance) and len(utterance.split()) <= 12:
         return "source"

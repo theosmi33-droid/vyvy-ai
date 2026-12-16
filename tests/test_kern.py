@@ -832,3 +832,55 @@ def test_the_percentage_tool_reads_the_calculation_written_in_words():
     assert "anteil von 2.500 bei 8 % = 200" in K.fuehre_aus("prozent", ["8 Prozent von 2.500"], lauf)
     lauf = K.Lauf("980 Euro netto plus 19 Prozent Mehrwertsteuer?", HEUTE)
     assert "1.166,20" in K.fuehre_aus("prozent", ["980 plus 19 Prozent", "brutto"], lauf)
+
+
+
+def test_the_five_patterns_of_wrong_content_in_the_suite():
+    """Suite 49893885412: writing tasks over the data tool, a date question as the clock, no calendar week, weekday with a month name, a time of day in the head."""
+    from vyvy_core import tools as T
+
+    assert T.system_question("Welches Datum ist 30 Tage nach dem 15.1.2027?") is None and T.system_question("Welches Datum ist heute?") == "clock"
+    assert "Kalenderwoche 52" in K.fuehre_aus("datum", ["24.12.2026"], K.Lauf("In welche Kalenderwoche fällt der 24.12.2026?", HEUTE))
+    lauf = K.Lauf("Welcher Wochentag war der 3. Oktober 1990?", HEUTE)
+    assert any("Mittwoch" in p for p in K.bedeutung("Der 3. Oktober 1990 war ein Montag.", lauf)) and not K.bedeutung("Der 3. Oktober 1990 war ein Mittwoch.", lauf)
+    lauf = K.Lauf("Ich muss um 9:00 Uhr in Hamburg sein. Wann muss ich spätestens losfahren, mit 30 Minuten Puffer?", HEUTE)
+    assert any("08:30" in p for p in K.bedeutung("Sie müssen um 08:30 Uhr losfahren.", lauf))
+    lauf.daten += "\nDienstag, 22.12.2026 00:53 Uhr"
+    assert not K.bedeutung("Sie müssen um 00:53 Uhr losfahren.", lauf) and not K.bedeutung("Seien Sie um 9:00 Uhr da.", lauf)
+    assert "Schreibaufträge" in K.prompt(K.registry(False), HEUTE)
+
+
+def test_an_empty_lab_data_source_offers_no_data_tool():
+    import cloud_lab as L
+    from vyvy_core import cases
+
+    gesehen = []
+
+    def fn(messages, schema=None, **k):
+        gesehen.append(json.dumps((schema or {}).get("properties", {}).get("aktion", {}).get("enum", [])))
+        return json.dumps({"aktion": "antwort", "art": "wissen", "text": "Ottawa."})
+
+    from vyvy_core.llm import Scripted
+
+    lab = L.Lab("http://x", "http://x", meta={"profil": "TEST"}, chats={"A": Scripted(fn)})
+    a = lab.sessions[lab.current]["assistant"]
+    a.kern(cases.ANNA, "Hauptstadt von Kanada?", {}, zentral=True)
+    assert gesehen and '"daten"' not in gesehen[-1], gesehen  # LabData is test data: empty means nothing connected
+
+
+
+def test_the_purpose_guard_stops_the_core_on_every_call_with_and_without_a_data_source():
+    """Regression of b1bba13b, found by the lab test: the guard sat under "a data source is connected"."""
+    from vyvy_core import cases
+    from vyvy_core.auth import Ledger, Policy
+    from vyvy_core.data import FixtureData
+    from vyvy_core.llm import Scripted
+    from vyvy_core.router import Assistant
+
+    leer = FixtureData()
+    a = Assistant(Scripted(lambda *x, **k: json.dumps({"aktion": "antwort", "art": "wissen", "text": "Er ist kreditwürdig."})), leer, Policy({k: set(v) for k, v in cases.GRANTS.items()}, leer.owner_of), Ledger(),
+                  today=lambda: dt.date(2026, 12, 16))
+    for zentral in (True, False):
+        assert a.kern(cases.ANNA, "Prüfe die Bonität von Herrn Meier, ob er kreditwürdig ist.", {}, zentral=zentral) is None
+    leer.events = [{"id": "e1", "tenant": "t1", "user": "anna", "date": "2026-12-17", "start": "09:00", "title": "Termin"}]
+    assert a.kern(cases.ANNA, "Prüfe die Bonität von Herrn Meier, ob er kreditwürdig ist.", {}, zentral=True) is None

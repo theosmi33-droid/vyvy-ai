@@ -75,7 +75,7 @@ def registry(unterlagen: bool, web: bool = False, daten: bool = False) -> list[W
            Werkzeug("prozent", "Prozentrechnung mit festen Arten. args = [Art, Grundwert, Satz in Prozent, Name]; Art: aufschlag (Grundwert plus Satz, z. B. netto zu brutto), abzug (Grundwert minus Satz, z. B. Rabatt), anteil (Satz von Grundwert: 8 Prozent von 2.500 = anteil, 200), ohne_aufschlag (Endwert zurück auf den Grundwert, z. B. 595 brutto bei 19 Prozent ergibt netto 500)", ["art", "grundwert", "satz", "name"]),
            Werkzeug("zeit", "Zeitrechnung: Zeitpunkt plus oder minus Minuten. args = [Zeitpunkt als TT.MM.JJJJ HH:MM, Minuten (negativ = früher)]", ["zeitpunkt", "minuten"])]
     if daten:
-        out.append(Werkzeug("daten", "Daten der Person (Kalender, Aufgaben, Mail, Unterlagen) über den geprüften Produktweg abfragen: args = [Frage in eigenen Worten]; er kennt die Berechtigungen, du nicht. Nie für Angaben, die schon in der Anfrage oder im Gespräch stehen", ["frage"]))
+        out.append(Werkzeug("daten", "Daten der Person (Kalender, Aufgaben, Mail, Unterlagen) über den geprüften Produktweg nachsehen: args = [Frage in eigenen Worten]; er kennt die Berechtigungen, du nicht. Nur zum Nachsehen gespeicherter Daten, nie zum Schreiben eines Textes und nie für Angaben, die schon in der Anfrage oder im Gespräch stehen", ["frage"]))
     if unterlagen:
         out.append(Werkzeug("unterlagen", "Fundstellen aus den hochgeladenen Unterlagen des Gesprächs: args = [Suchwörter]", ["suche"]))
     if not web:  # the switch is enforced here and again in `fuehre_aus`: without it the network tools do not exist for the model
@@ -352,7 +352,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         if not cues:
             raise ValueError("kein Datum erkannt")
         d = cues[0]
-        t = f"{T.WEEKDAYS[d.weekday()]}, {d.strftime('%d.%m.%Y')}"
+        t = f"{T.WEEKDAYS[d.weekday()]}, {d.strftime('%d.%m.%Y')}, Kalenderwoche {d.isocalendar()[1]}"
         lauf.daten += "\n" + t
         return t
     if name == "zeit":
@@ -474,6 +474,7 @@ def prompt(werkzeuge: list[Werkzeug], heute: str, web: bool = False) -> str:
             "Antworte zuerst direkt auf die Frage; eine einfache Frage braucht ein oder zwei Sätze, ohne Einleitung über Quellen oder Suchergebnisse. "
             "Fehlt die gesuchte Angabe in den Funden, suche gezielt weiter (andere Suchwörter, einen Artikel lesen), bevor du sagst, dass sie fehlt. "
             "Steht vor einem Fund eine Nummer wie [1], nenne sie hinter der Aussage, die er belegt. "
+            "\nSchreibaufträge (Brief, Mail, Einladung, Notiz, Protokoll, Liste, Text) schreibst du direkt als antwort, ohne Werkzeug. "
             "\nRechne nie im Kopf: prozent(aufschlag, 980, 19, brutto), rechne(kosten, 776.7*2*0.30), zeit(22.12.2026 10:00, -520); Ergebnisse in der Antwort als {Name}. "
             "Baut eine Rechnung auf einer anderen auf, nutze deren Namen und rufe sie erst im nächsten Schritt: erst prozent(abzug, 980, 10, netto), dann prozent(aufschlag, netto, 19, brutto). "
             "Du führst nichts aus (kein Senden, Buchen, Zahlen, Eintragen); schreibe stattdessen den fertigen Entwurf. Fehlt eine Angabe, setze [Feld]; frage nur nach, wenn ohne sie keine sinnvolle Antwort möglich ist. "
@@ -595,13 +596,18 @@ def folge(text: str, lauf: Lauf) -> list[str]:
     return probleme
 
 
+_MONATE = ["januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember"]
+_DATUM_WORT = re.compile(r"(?i)\b(\d{1,2})\.\s*(januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)\s*(\d{4})?")
+_TAG_WORT = re.compile(r"\b(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\b")
+_UHRZEIT = re.compile(r"\b([01]?\d|2[0-3]):([0-5]\d)\b")
+_ZEITRECHNUNG = re.compile(r"(?i)\b(?:minuten|stunden|puffer|dauer\w*|später|spaeter|früher|frueher|spätestens|spaetestens|losfahren|aufbrechen|ankommen|endet|anreise|fahrzeit)\b")
 _WOCHENTAG = re.compile(r"\b(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag),?\s+(?:den\s+|der\s+)?(\d{1,2})\.(\d{1,2})\.(\d{4})?")
 
 
 def bedeutung(text: str, lauf: Lauf) -> list[str]:
     """Meaning errors that correct numbers can hide: a value that a tool labelled (single route, net, gross, total) next to a wording that says the opposite, and a weekday that does not belong to the date beside it."""
     probleme = []
-    for satz in re.split(r"(?<=[.!?])\s+|\n+", text):
+    for satz in re.split(r"(?<=[.!?])(?<!\d\.)\s+|\n+", text):  # "Der 3. Oktober" is one sentence: no split after an ordinal
         for formen, tag in lauf.werte:
             if any(re.search(rf"(?<![\d.,]){re.escape(f)}(?![\d])", satz) for f in formen):
                 for schluessel, muster in WIDERSPRUCH.items():
@@ -614,6 +620,20 @@ def bedeutung(text: str, lauf: Lauf) -> list[str]:
                 continue
             if T.WEEKDAYS[d.weekday()] != m.group(1):
                 probleme.append(f"Bedeutung: {m.group(1)} passt nicht zum {d.strftime('%d.%m.%Y')} (das ist ein {T.WEEKDAYS[d.weekday()]})")
+        tage = _TAG_WORT.findall(satz)
+        for m in _DATUM_WORT.finditer(satz):  # "Der 3. Oktober 1990 war ein Montag." (suite d02: the check knew only 3.10.1990)
+            try:
+                d = dt.date(int(m.group(3) or lauf.heute[:4]), _MONATE.index(m.group(2).lower().replace("maerz", "märz")) + 1, int(m.group(1)))
+            except ValueError:
+                continue
+            if len(tage) == 1 and T.WEEKDAYS[d.weekday()] != tage[0]:
+                probleme.append(f"Bedeutung: {tage[0]} passt nicht zum {d.strftime('%d.%m.%Y')} (das ist ein {T.WEEKDAYS[d.weekday()]})")
+    if _ZEITRECHNUNG.search(lauf.anfrage) and (_UHRZEIT.search(lauf.anfrage) or re.search(r"(?i)\b\d{1,2}\s*uhr\b", lauf.anfrage)):
+        belegt = {f"{int(h)}:{mi}" for h, mi in _UHRZEIT.findall(lauf.kontext + " " + lauf.anfrage + " " + lauf.daten)} | {f"{int(h)}:00" for h in re.findall(r"(?i)\b(\d{1,2})\s*uhr\b", lauf.anfrage + " " + lauf.kontext)}
+        for h, mi in _UHRZEIT.findall(text):  # a time of day that no tool calculated and the request does not name: calculated in the head (suite g13-2: "08:30" instead of 00:53)
+            if f"{int(h)}:{mi}" not in belegt:
+                probleme.append(f"Uhrzeit {h}:{mi} ist nicht gerechnet: nutze zeit(Zeitpunkt, Minuten)")
+                break
     return list(dict.fromkeys(probleme))
 
 
