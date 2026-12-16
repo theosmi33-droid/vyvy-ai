@@ -854,7 +854,7 @@ class Assistant:
             texts = [a.text for _, a in reads] + [a.text for _, a in pending]
             return Answer("needs_confirmation", "\n\n".join(texts), sources=[x for _, a in routed for x in a.sources], proposal=pending[0][1].proposal,
                           trace={"compound": [p for p, _ in routed], "route": dict(pending[0][1].trace["route"]), "history_route": dict(routed[-1][1].trace["route"]),
-                                 "parts": [{"part": p, "status": a.status, "tool": a.trace.get("route", {}).get("tool")} for p, a in routed]}, completion_tokens=sum(a.completion_tokens for _, a in routed))
+                                 "parts": [{"part": p, "status": a.status, "data": bool(a.sources), "tool": a.trace.get("route", {}).get("tool")} for p, a in routed]}, completion_tokens=sum(a.completion_tokens for _, a in routed))
         if any(a.status in ("needs_confirmation", "refused") for _, a in routed) or not routed or (len(routed) < 2 and len(sub) == len(routed)) or (len(routed) >= 2 and not different):
             return None
         if len(routed) < len(sub):  # one part has no tool: the answerable ones are answered, a part that is a request is reported with its words, nothing is dropped; chatter ("Sorry, ich bin unterwegs") is no request
@@ -862,11 +862,11 @@ class Assistant:
             if len(sub) == len(routed):
                 return None
             texts = [a.text if a.status in ("answered", "written", "fallback") else f"Zu „{p.rstrip('?')}“: {a.text}" for p, a in sub]
-            return Answer("partial", "\n\n".join(texts), sources=[x for _, a in routed for x in a.sources], trace={"compound": [p for p, _ in sub], "history_route": dict(routed[-1][1].trace["route"]), "parts": [{"part": p, "status": a.status, "tool": a.trace.get("route", {}).get("tool")} for p, a in sub]},
+            return Answer("partial", "\n\n".join(texts), sources=[x for _, a in routed for x in a.sources], trace={"compound": [p for p, _ in sub], "history_route": dict(routed[-1][1].trace["route"]), "parts": [{"part": p, "status": a.status, "data": bool(a.sources), "tool": a.trace.get("route", {}).get("tool")} for p, a in sub]},
                           completion_tokens=sum(a.completion_tokens for _, a in sub))
         texts = [a.text if a.status in ("answered", "written", "fallback") else f"Zu „{p.rstrip('?')}“: {a.text}" for p, a in routed]
         return Answer(compound_status([a.status for _, a in routed]), "\n\n".join(texts), sources=[x for _, a in routed for x in a.sources],
-                      trace={"compound": [p for p, _ in routed], "history_route": dict(routed[-1][1].trace["route"]), "parts": [{"part": p, "status": a.status, "tool": a.trace.get("route", {}).get("tool")} for p, a in routed]}, completion_tokens=sum(a.completion_tokens for _, a in routed))
+                      trace={"compound": [p for p, _ in routed], "history_route": dict(routed[-1][1].trace["route"]), "parts": [{"part": p, "status": a.status, "data": bool(a.sources), "tool": a.trace.get("route", {}).get("tool")} for p, a in routed]}, completion_tokens=sum(a.completion_tokens for _, a in routed))
 
     @staticmethod
     def _foreign_data_alone(parts: list[tuple[str, Answer]]) -> Answer | None:
@@ -889,7 +889,7 @@ class Assistant:
         texts = [a.text if a.status in ("answered", "written", "fallback") or a.trace.get("scope_decline") else f"Zu „{p.rstrip('?., ')}“: {a.text}" for p, a in subs]
         ok = [a for _, a in subs if a.status in ("answered", "written", "fallback", "needs_confirmation")]
         status = "answered" if len(ok) == len(subs) and not declined else "partial" if ok else "abstained" if all(a.status == "abstained" for _, a in subs) else "refused" if declined and not ok else "partial"
-        trace: dict = {"parts": [{"part": p, "status": a.status, "tool": (a.trace.get("route") or {}).get("tool")} for p, a in subs], "route": (subs[0][1].trace.get("route") or {}), "history_route": (subs[-1][1].trace.get("route") or {}), "tool": subs[0][1].trace.get("tool")}
+        trace: dict = {"parts": [{"part": p, "status": a.status, "data": bool(a.sources), "tool": (a.trace.get("route") or {}).get("tool")} for p, a in subs], "route": (subs[0][1].trace.get("route") or {}), "history_route": (subs[-1][1].trace.get("route") or {}), "tool": subs[0][1].trace.get("tool")}
         if declined:
             trace.update({k: declined[0].trace[k] for k in ("ai_act", "basis", "tier", "via", "authorization", "scope_decline", "unsupported") if k in declined[0].trace})
         return Answer(status, "\n\n".join(texts), sources=[x for _, a in subs for x in a.sources], trace=trace, completion_tokens=used + sum(a.completion_tokens for _, a in subs))
@@ -978,7 +978,7 @@ class Assistant:
     def kern_allowed(cls, ans: Answer) -> bool:
         """May the general solver try after this answer? Only after an honest "cannot" of the established path, never after a decline by a guard."""
         parts = ans.trace.get("parts") or []
-        nothing_solved = bool(parts) and not any(x.get("status") in ("answered", "written") for x in parts)  # a request split into parts of which none was solved is one task that the split destroyed: the solver gets the whole request
+        nothing_solved = bool(parts) and not any(x.get("status") in ("answered", "written") and x.get("data", True) for x in parts)  # a request split into parts of which none was solved is one task that the split destroyed: the solver gets the whole request
         return (ans.status in ("abstained", "refused") or nothing_solved) and not cls.guard_declined(ans)
 
     def _ask(self, who: Identity, utterance: str, catalog: dict, route_override: dict | None = None) -> Answer:

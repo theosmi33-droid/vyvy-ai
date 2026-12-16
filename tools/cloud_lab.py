@@ -282,10 +282,11 @@ class Lab:
                     self.assistant.chat = self.assistant.route_chat = chat
                 a = self.assistant.ask(WHO, question, self.catalog)
                 text, status, tool = a.text, a.status, (a.trace.get("route") or {}).get("tool") or a.trace.get("tool") or ""
-                missing = self._unconnected(tool)
+                missing, kern_tried = self._unconnected(tool), False
                 if self.experimental and (missing or self.assistant.kern_allowed(a)) and not self.assistant.guard_declined(a):  # the general solver tries what the established path cannot, never after a guard's decline
                     self.assistant.history = self.assistant.history[:-1] if missing else self.assistant.history
                     k = self.assistant.kern(WHO, question, self.catalog)
+                    kern_tried = True
                     if k is not None and k.status == "answered":
                         a, missing, tool = k, "", "kern"
                         text, status = a.text, a.status
@@ -296,7 +297,7 @@ class Lab:
                 ttft = tel.get("time_to_first_token_s") or tel.get("ttft_s")
                 extra = {"werkzeug": tool, "quellen": a.sources[:6], "nachweis": {k: a.trace[k] for k in ("semantic_check", "authorization", "scope_decline", "scope_note", "path") if k in a.trace},
                          "modellaufrufe": tel.get("calls"), "zeiten_s": tel.get("spans"), "tokens": a.completion_tokens, "serverzeiten": a.timings,
-                         "route": a.trace.get("route"), "dokumentbahn": a.trace.get("doc_path"), "rechenplan": dict(self.assistant.calc_debug), "kern": dict(self.assistant.kern_debug) if tool == "kern" else {}}
+                         "route": a.trace.get("route"), "dokumentbahn": a.trace.get("doc_path"), "rechenplan": dict(self.assistant.calc_debug), "kern": dict(self.assistant.kern_debug) if kern_tried else {}}
             else:
                 pool = self._pool()
                 sysmsg = FREE_PROMPT + ("\n\nUnterlagen der Person (nur diese darfst du verwenden):\n" + pool if pool else "")

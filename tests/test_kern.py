@@ -135,5 +135,6 @@ def test_a_request_that_the_split_into_parts_could_not_solve_goes_to_the_core_as
 
     unsolved = Answer("partial", "x", trace={"parts": [{"part": "a", "status": "abstained"}, {"part": "b", "status": "abstained"}]})
     solved = Answer("partial", "x", trace={"parts": [{"part": "a", "status": "answered"}, {"part": "b", "status": "abstained"}]})
-    assert Assistant.kern_allowed(unsolved) and not Assistant.kern_allowed(solved)
+    empty = Answer("partial", "x", trace={"parts": [{"part": "a", "status": "abstained"}, {"part": "b", "status": "answered", "data": False}]})  # "no appointment found" carries no data
+    assert Assistant.kern_allowed(unsolved) and Assistant.kern_allowed(empty) and not Assistant.kern_allowed(solved)
     assert not Assistant.kern_allowed(Answer("abstained", "x", trace={"ai_act": "credit"}))
