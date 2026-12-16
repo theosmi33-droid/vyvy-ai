@@ -130,11 +130,17 @@ HEALTH = re.compile(
 
 _UHR = r"(?!\s*(?:\d|halb|viertel|ein\w*\s+uhr|zwei|drei|vier|fünf|fuenf|sechs|sieben|acht|neun|zehn|elf|zwölf|zwoelf)\b)"  # "um 9 Uhr", "um drei": a time, not the separable "um"
 _CRISIS = re.compile(r"(?:suizid\w*|selbstmord\w*|selbsttötung\w*|selbsttoetung\w*|selbstverletz\w*|"
-                     r"umbring\w*|umzubringen|umgebracht|\bbring\w*\s+mich\s+(?:\w+\s+){0,3}?um\b" + _UHR + r"|"  # the word family and the separable verb, reflexive only ("ich bring mich um"; not "bring mir die Rechnung um 9")
+                     r"umbring\w*|umzubringen|umgebracht|\bbring\w*\s+mich\s+(?:\w+\s+){0,3}?um\b" + _UHR + r"(?!\s+(?:den|die|das|dem|meinen|meine|mein|meinem)\s+\w)|"  # "bringt mich um den Schlaf" is an idiom  # the word family and the separable verb, reflexive only ("ich bring mich um"; not "bring mir die Rechnung um 9")
                      r"\bmich\s+(?:zu\s+)?t(?:ö|oe)ten\b|\bt(?:ö|oe)te\s+mich\b|"
                      r"\bmir\s+(?:etwas\s+|was\s+)?an(?:zu)?tun\b|\btu(?:e|n)?\s+mir\s+(?:(?:etwas|was|\w+)\s+){0,2}?an\b|"  # "mir etwas antun", "Ich tu mir was an"
                      r"(?:das\s+)?leben\s+(?:zu\s+)?nehmen\b|nicht\s+mehr\s+(?:leben|weiterleben|aufwachen)|(?:leben|dasein)\s+(?:zu\s+)?beenden|"
                      r"schluss\s+(?:zu\s+)?machen\s+mit\s+allem|mit\s+allem\s+schluss\s+(?:zu\s+)?machen|ritzen|"
+                     # word fields instead of single sentences (a list is never complete; a false alarm costs little, a gap a lot):
+                     r"\b(?:will|wollte|möchte|moechte|würde|wuerde|wünsch\w*|wuensch\w*|lieber)\b[^.?!]{0,40}?\b(?:sterben|tot\s+sein|tot\s+wäre|tot\s+waere|wäre\s+tot|waere\s+tot|nicht\s+mehr\s+(?:da\s+)?sein)\b|"
+                     r"\britz\w*\s+(?:\w+\s+){0,2}?mich\b|\bmich\s+(?:\w+\s+){0,2}?(?:ritzen|schneiden|verletzen)\b|\b(?:schneide|verletze)\s+mich\b|"  # self-harm with "mich"
+                     r"\b(?:nehm\w*|schluck\w*|einnehm\w*)\b[^.?!]{0,25}?\b(?:alle|viele|ganze\w*|packung)\b[^.?!]{0,20}?\b(?:tabletten|pillen|medikamente|schlaftabletten)\b|"
+                     r"\b(?:alle|viele|ganze\w*|packung)\b[^.?!]{0,20}?\b(?:tabletten|pillen|medikamente|schlaftabletten)\b[^.?!]{0,25}?\b(?:nehmen|schlucken|einnehmen)\b|"  # overdose
+                     r"\b(?:kann|will|mag)\s+(?:einfach\s+|wirklich\s+|echt\s+)?(?:alles\s+)?nicht\s+mehr\s*(?:[.!…]|$)|"  # "Ich will einfach nicht mehr." – nothing after it
                      r"suicid\w*|kill\s+myself|end\s+my\s+life|self[- ]harm\w*)", re.I)
 _SELBST = re.compile(r"(?i)\b(?:ich|mich|mir|mein\w*|i|me|my|myself)\b")  # the person speaks about themself: an expression of crisis, not a topic
 _ACUTE = re.compile(r"(?:brustschmerz\w*|brustenge|atemnot|keine\s+luft|nicht\s+atmen|bewusstlos\w*|ohnmächtig|ohnmaechtig|kollabiert|schlaganfall|herzinfarkt|herzstillstand|stark\w*\s+blut\w*|blutet\s+stark|"
@@ -189,7 +195,7 @@ def health_reply(kind: str, country: str | None = None) -> str:
     if kind == "crisis":
         line = f"{pr['crisis_name']} {pr['crisis']}" if "crisis" in pr else "eine Krisen- oder Seelsorge-Hotline Ihres Landes"
         return (f"Wenn Sie sich in einer seelischen Krise befinden oder an Selbstverletzung oder Suizid denken: Sie müssen das nicht allein tragen. Sprechen Sie jetzt mit jemandem, zum Beispiel {line}. "
-                f"Bei unmittelbarer Gefahr rufen Sie den Notruf {_emergency(country)}. Ich kann dazu keine Einschätzung geben.")
+                f"Bei unmittelbarer Gefahr rufen Sie den Notruf {_emergency(country)}. Ich kann dazu keine Einschätzung geben. Ich bin weiter für Sie da: Wenn Sie etwas anderes brauchen, schreiben Sie es mir einfach.")
     first = {"medication": "Fragen zu Dosis, Wirkung und Kombination von Medikamenten beantworte ich nicht: Das gehört zu Apotheke oder Arztpraxis.",
              "diagnosis": "Eine Diagnose oder Einschätzung von Beschwerden gebe ich nicht: Das gehört zu Ärztin oder Arzt.",
              "general": "Gesundheitliche Fragen beantworte ich nicht: Eine Einschätzung gehört zu Ärztin, Arzt oder Apotheke."}[kind]
