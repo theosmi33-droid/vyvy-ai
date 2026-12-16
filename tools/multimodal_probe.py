@@ -62,13 +62,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--clips", type=int, default=3)
     ap.add_argument("--context", type=int, default=4096)
     ap.add_argument("--port", type=int, default=8095)
+    ap.add_argument("--load-mode", choices=("auto", "none"), default="auto", help="none = `-lm none`, the product's standard mode (no second copy of the weights)")
+    ap.add_argument("--cache-ram", type=int, default=256, help="MB of the server's prompt cache (the profile's own value: 64 for Edge Gemma)")
     a = ap.parse_args(argv)
     import proc_resources
     from aux_load import invoice_image
 
-    rep: dict = {"model": Path(a.model).name, "mmproj": Path(a.mmproj).name, "mmproj_bytes": Path(a.mmproj).stat().st_size, "context": a.context}
-    argv_s = [a.server, "-m", a.model, "--mmproj", a.mmproj, "-c", str(a.context), "-t", "4", "-np", "1", "-ub", "32", "--jinja", "--reasoning-budget", "0", "--reasoning", "off", "--no-warmup", "--cache-ram", "256",
-              "--ctx-checkpoints", "4", "--port", str(a.port), "--host", "127.0.0.1"]
+    rep: dict = {"load_mode": a.load_mode, "cache_ram_mb": a.cache_ram, "model": Path(a.model).name, "mmproj": Path(a.mmproj).name, "mmproj_bytes": Path(a.mmproj).stat().st_size, "context": a.context}
+    argv_s = [a.server, "-m", a.model, "--mmproj", a.mmproj, "-c", str(a.context), "-t", "4", "-np", "1", "-ub", "32", "--jinja", "--reasoning-budget", "0", "--reasoning", "off", "--no-warmup", "--cache-ram", str(a.cache_ram),
+              "--ctx-checkpoints", "4", "--port", str(a.port), "--host", "127.0.0.1"] + (["-lm", "none"] if a.load_mode == "none" else [])
     log = a.out.with_name("probe-server.log")
     t0 = time.monotonic()
     proc = subprocess.Popen(argv_s, stdout=log.open("w"), stderr=subprocess.STDOUT)

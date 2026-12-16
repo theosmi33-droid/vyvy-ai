@@ -16,6 +16,11 @@ on:
         description: "Context tokens of the probe"
         type: string
         default: "4096"
+      load_mode:
+        description: "none = the product's standard mode (-lm none, no second copy of the weights); auto = the runtime's default (measurement of the old state)"
+        type: choice
+        options: [none, auto]
+        default: none
 
 permissions:
   contents: read
@@ -27,6 +32,7 @@ jobs:
     env:
       KEY: ${{ inputs.profile_key }}
       CTX: ${{ inputs.context }}
+      LOAD_MODE: ${{ inputs.load_mode }}
     steps:
       - name: Validate the inputs and choose the class
         run: |
@@ -71,7 +77,7 @@ jobs:
         timeout-minutes: 60
         run: |
           set -euo pipefail
-          python tools/multimodal_probe.py --server "$PWD/build/bin/llama-server" --model "$PWD/model-dl/q40-ple-q3.gguf" --mmproj "$PWD/mm/$MM_FILE" --audio-dir audio-clips --context "$CTX" --out probe.json | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/multimodal_probe.py --server "$PWD/build/bin/llama-server" --model "$PWD/model-dl/q40-ple-q3.gguf" --mmproj "$PWD/mm/$MM_FILE" --audio-dir audio-clips --context "$CTX" --load-mode "$LOAD_MODE" --cache-ram "$([ "$KEY" = edge ] && echo 64 || echo 256)" --out probe.json | tee -a "$GITHUB_STEP_SUMMARY"
           python -c "import json; d=json.load(open('probe.json')); print(json.dumps({k: d.get(k) for k in ('server_ready','load_s','server_memory','text')}, ensure_ascii=False)); print('image', json.dumps(d.get('image'), ensure_ascii=False)[:600]); print('audio', json.dumps(d.get('audio'), ensure_ascii=False)[:1200])" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
