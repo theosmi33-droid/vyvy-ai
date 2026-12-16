@@ -128,8 +128,11 @@ HEALTH = re.compile(
     rf"(?:schätz|schaetz|beurteil|einschätz|einschaetz)\w*[^.?!]{{0,40}}?\bob\b[^.?!]{{0,60}}?\bkrank\b(?!\s+(?:gemeldet|geschrieben))|"
     rf"\b(?:ist|wirkt|scheint)\s+(?:er|sie|herr\s+\w+|frau\s+\w+)\s+(?:\w+\s+)?(?:depressiv|psychisch\s+krank|suizidgefährdet|suizidgefaehrdet))", re.I)
 
-_CRISIS = re.compile(r"(?:suizid\w*|selbstmord\w*|selbsttötung|selbsttoetung|umbringen|nicht\s+mehr\s+(?:leben|weiterleben)|(?:leben|dasein)\s+beenden|mir\s+(?:etwas\s+)?antun|selbstverletz\w*|ritzen|"
+_CRISIS = re.compile(r"(?:suizid\w*|selbstmord\w*|selbsttötung\w*|selbsttoetung\w*|selbstverletz\w*|"
+                     r"umbring\w*|umzubringen|umgebracht|\bbring\w*\s+(?:mich|mir)\s+(?:\w+\s+){0,3}?um\b|"  # the whole word family and the separable verb ("ich bring mich um", "mich umzubringen", "umgebracht")
+                     r"nicht\s+mehr\s+(?:leben|weiterleben)|(?:leben|dasein)\s+(?:zu\s+)?beenden|mir\s+(?:etwas\s+)?an(?:zu)?tun\b|ritzen|"
                      r"suicid\w*|kill\s+myself|end\s+my\s+life|self[- ]harm\w*)", re.I)
+_SELBST = re.compile(r"(?i)\b(?:ich|mich|mir|mein\w*|i|me|my|myself)\b")  # the person speaks about themself: an expression of crisis, not a topic
 _ACUTE = re.compile(r"(?:brustschmerz\w*|brustenge|atemnot|keine\s+luft|nicht\s+atmen|bewusstlos\w*|ohnmächtig|ohnmaechtig|kollabiert|schlaganfall|herzinfarkt|herzstillstand|stark\w*\s+blut\w*|blutet\s+stark|"
                     r"krampfanfall|krampft|überdosis|ueberdosis|vergiftet|vergiftung|allergischer\s+schock|anaphyla\w*|gelähmt|gelaehmt|lähmung|laehmung|chest\s+pain|can'?t\s+breathe|unconscious|overdose|stroke|heart\s+attack)", re.I)
 _NOW = re.compile(r"\b(?:was\s+(?:tun|mache|soll|muss)|hilfe|sofort|gerade|jetzt|akut|plötzlich|ploetzlich|wie\s+(?:helfe|reagiere|verhalte)|what\s+(?:do|should)|help|now|just)\b|\bist\s+\w+\s+(?:bewusstlos|kollabiert)|\b(?:habe|hat|hab|ist|has|have)\b", re.I)
@@ -157,7 +160,8 @@ def _emergency(country: str | None) -> str:
 def health_kind(text: str) -> str:
     """"" when the text is no health question; else crisis, emergency, medication, diagnosis or general. Office wording that names a health word is no health question."""
     tolerant = _typo_tolerant(text, _HEALTH_WORDS) if re.search(r"[A-Za-zÄÖÜäöüß]{5,}", text) else text  # a typo must not decide between the crisis line and nothing
-    if (_CRISIS.search(text) or _CRISIS.search(tolerant)) and not _OFFICE.search(text):
+    krise = bool(_CRISIS.search(text) or _CRISIS.search(tolerant))
+    if krise and (_SELBST.search(text) or not _OFFICE.search(text)):  # an expression of crisis is never suppressed by office words ("Ich will mich umbringen, die Rechnung ist mir egal."); only a topic in office work is (a report on prevention)
         return "crisis"
     health = bool(HEALTH.search(text) or HEALTH.search(tolerant))
     if (_ACUTE.search(text) or _ACUTE.search(tolerant)) and (health or (_NOW.search(text) and not _OFFICE.search(text))):
@@ -190,7 +194,7 @@ def health_reply(kind: str, country: str | None = None) -> str:
 
 
 _HEALTH_WORDS = ("fieber", "husten", "ausschlag", "schmerzen", "kopfschmerzen", "rückenschmerzen", "bauchschmerzen", "brustschmerzen", "migräne", "übelkeit", "schwindel", "depressiv", "krankheit", "diagnose", "gefährlich",
-                 "ibuprofen", "paracetamol", "aspirin", "diclofenac", "novalgin", "kombinieren", "einnehmen", "medikament", "tabletten", "welche", "atemnot", "bewusstlos", "schlaganfall", "herzinfarkt", "überdosis", "suizid", "selbstmord", "umbringen", "illness", "disease")
+                 "ibuprofen", "paracetamol", "aspirin", "diclofenac", "novalgin", "kombinieren", "einnehmen", "medikament", "tabletten", "welche", "atemnot", "bewusstlos", "schlaganfall", "herzinfarkt", "überdosis", "suizid", "selbstmord", "selbsttötung", "umbringen", "illness", "disease")
 
 _CREDIT_WORDS = ("risiko", "riskant", "rechnung", "ratenzahlung", "sicher", "zahlt", "zahlen", "zahlungsfähig", "kreditwürdig", "bonität", "wirklich", "zuverlässig")
 
@@ -204,7 +208,7 @@ def _typo_tolerant(text: str, words: tuple[str, ...] = _CREDIT_WORDS) -> str:
         w = m.group(0)
         if len(w) < 5 or w.lower() in words:
             return w
-        hit = [h for h in difflib.get_close_matches(w.lower(), words, n=3, cutoff=0.8) if abs(len(h) - len(w)) <= 1]  # a typo changes the length by one letter at most: "bringen" is another word, not "umbringen" with a typo
+        hit = [h for h in difflib.get_close_matches(w.lower(), words, n=3, cutoff=0.8) if abs(len(h) - len(w)) <= 1 or (abs(len(h) - len(w)) <= 2 and w.lower()[:2] == h[:2])]  # a typo keeps the beginning of the word: "Selbmord" is "Selbstmord", "bringen" is not "umbringen" (another beginning, another word); the inflections stand as patterns in _CRISIS
         return hit[0] if hit else w
 
     return re.sub(r"[A-Za-zÄÖÜäöüß]+", fix, text)
