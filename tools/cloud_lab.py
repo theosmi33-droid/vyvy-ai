@@ -40,7 +40,7 @@ from vyvy_core.acceptance import GRANTS, MAIL  # noqa: E402
 from vyvy_core.auth import Identity, Ledger, Policy  # noqa: E402
 from vyvy_core.data import FixtureData  # noqa: E402
 from vyvy_core.llm import LlamaServer  # noqa: E402
-from vyvy_core.router import FREE_PROMPT, Assistant  # noqa: E402
+from vyvy_core.router import FREE_PROMPT, Answer, Assistant  # noqa: E402
 
 WHO = Identity("lab", "t1", frozenset({"buero"}))
 MAX_FILE = 25 * 1024 * 1024
@@ -105,6 +105,10 @@ class Lab:
         self.meta = meta or {}
         self.whisper_cli, self.whisper_model = whisper_cli, whisper_model
         self.backend = backend
+        from vyvy_core.gedaechtnis import Gedaechtnis
+
+        self.gedaechtnis = Gedaechtnis(os.environ.get("VYVY_LAB_GEDAECHTNIS", ":memory:"))  # the personal lab keeps it in a file (survives a restart); tests use memory
+        self.lernen = False  # the person's consent: without it nothing is stored or learned
         self.web_search = False  # the person's switch for the public web search (default off); enforced in the core, not by the model
         self.experimental = True  # the experimental abilities beyond A11 (draft, calculation, general answer, journey) are on in the personal lab and off in the measurements of the original twelve tasks
         self.fixed_chats = chats or ({"A": LlamaServer(url, timeout=600), "B": LlamaServer(url, timeout=600), **({"C": LlamaServer(official_url, timeout=600)} if official_url else {})} if url else {})
@@ -134,6 +138,9 @@ class Lab:
         """Synthetic calendar, tasks and mail on or off. Changing it starts clean (conversations and attachments are dropped): an answer must never mix demo data and an empty personal state."""
         self.demo = bool(on)
         self.clear_files()
+
+    def set_lernen(self, on: bool) -> None:
+        self.lernen = bool(on)
 
     def set_web(self, on: bool) -> None:
         self.web_search = bool(on)
@@ -268,7 +275,10 @@ class Lab:
     def ask(self, mode: str, question: str, on_token=None) -> dict:
         self.cancelled.clear()
         t_load = time.monotonic()
-        system_only = mode == "A" and T.system_question(question) in ("clock", "source")  # date, time and the origin of the last answer need no model: they are answered even when no model is loaded
+        from vyvy_core.gedaechtnis import befehl
+
+        memory_cmd = befehl(self.gedaechtnis, WHO, question, self.lernen) if mode == "A" else None
+        system_only = mode == "A" and (memory_cmd is not None or T.system_question(question) in ("clock", "source"))  # date, time and the origin of the last answer need no model: they are answered even when no model is loaded
         chat, load_s = (None, 0.0) if system_only else self._chat(mode)
         stop, peak = threading.Event(), [self._rss()]
 
@@ -284,12 +294,12 @@ class Lab:
             if mode == "A":
                 if self.backend is not None and chat is not None:
                     self.assistant.chat = self.assistant.route_chat = chat
-                a = self.assistant.ask(WHO, question, self.catalog)
+                a = self.assistant.ask(WHO, question, self.catalog) if memory_cmd is None else Answer("answered", memory_cmd, trace={"route": {"tool": "none"}, "tool": "gedaechtnis"})
                 text, status, tool = a.text, a.status, (a.trace.get("route") or {}).get("tool") or a.trace.get("tool") or ""
                 missing, kern_tried = self._unconnected(tool), False
                 if self.experimental and (missing or self.assistant.kern_allowed(a)) and not self.assistant.guard_declined(a):  # the general solver tries what the established path cannot, never after a guard's decline
                     self.assistant.history = self.assistant.history[:-1] if missing else self.assistant.history
-                    k = self.assistant.kern(WHO, question, self.catalog, self.web_search)
+                    k = self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None)
                     kern_tried = True
                     if k is not None and (k.status == "answered" or "Das habe ich gefunden" in k.text):  # a checked answer, or at least what was really found instead of a standard refusal
                         a, missing, tool = k, "", "kern"
@@ -301,7 +311,7 @@ class Lab:
                 ttft = tel.get("time_to_first_token_s") or tel.get("ttft_s")
                 extra = {"werkzeug": tool, "quellen": a.sources[:6], "nachweis": {k: a.trace[k] for k in ("semantic_check", "authorization", "scope_decline", "scope_note", "path") if k in a.trace},
                          "modellaufrufe": tel.get("calls"), "zeiten_s": tel.get("spans"), "tokens": a.completion_tokens, "serverzeiten": a.timings,
-                         "route": a.trace.get("route"), "dokumentbahn": a.trace.get("doc_path"), "rechenplan": dict(self.assistant.calc_debug), "kern": dict(self.assistant.kern_debug) if kern_tried else {}}
+                         "route": a.trace.get("route"), "dokumentbahn": a.trace.get("doc_path"), "rechenplan": dict(self.assistant.calc_debug), "kern": dict(self.assistant.kern_debug) if kern_tried else {}, "kern_weg": list(self.assistant.kern_debug.get("weg") or []) if tool == "kern" else [], "frage": question}
             else:
                 pool = self._pool()
                 sysmsg = FREE_PROMPT + ("\n\nUnterlagen der Person (nur diese darfst du verwenden):\n" + pool if pool else "")
@@ -345,6 +355,10 @@ class Lab:
             raise ValueError(rating)
         word = "korrekt" if tags == ["Gut"] else "fehlerhaft"
         self.ratings.append({"result": result, "rating": word, "tags": tags, "expected": expected, "note": note})
+        if self.lernen and result.get("kern_weg"):  # only the person's rating teaches: a successful tool sequence becomes a candidate, confirmed on different tasks it becomes active
+            sid = self.gedaechtnis.skill_vorschlagen(WHO, result["kern_weg"])
+            if sid:
+                self.gedaechtnis.skill_urteil(WHO, sid, result.get("frage", ""), word == "korrekt")
 
     def report(self) -> dict:
         """The cleaned report that may go to the executor with the person's consent: question, expected and actual behaviour, measurements, versions, how to run it again. NO file content, no recording,

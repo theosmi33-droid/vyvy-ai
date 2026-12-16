@@ -18,6 +18,7 @@ from .rag import Passage
 
 KINDS = ("document", "task", "time", "project", "contact")
 MAX_EXCERPT = 300
+HOST_MAX_HITS = 20  # the host refuses a larger `limit` (MAX_HITS of the knowledge search, audit 16.12.2026: 422 above 20)
 FORBIDDEN_PARAMS = {"tenant", "tenant_id", "office", "office_id", "buero", "mandant", "user", "user_id", "role", "roles", "session", "token"}
 
 
@@ -32,7 +33,7 @@ class WorkplaceKnowledge:
 
     def search(self, who: Identity, query: str, *, k: int = 8, filters: dict | None = None) -> list[Passage]:
         kinds = [x for x in (filters or {}).get("kinds", KINDS) if x in KINDS]
-        params = {"q": query, "kinds": ",".join(kinds), "limit": max(1, min(int(k), 50))}
+        params = {"q": query, "kinds": ",".join(kinds), "limit": max(1, min(int(k), HOST_MAX_HITS))}
         assert not (FORBIDDEN_PARAMS & set(params)), "identity must never travel as a parameter"
         data = self.transport("/api/v1/assistant/knowledge", params)
         self.last_unavailable = [str(x) for x in (data.get("unavailable_sources") or [])]

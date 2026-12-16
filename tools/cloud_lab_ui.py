@@ -55,7 +55,7 @@ def build_ui(lab: Lab):
 
     def status_line():
         b = lab.backend
-        web = "Websuche **an**" if lab.web_search else "Websuche **aus**"
+        web = ("Websuche **an**" if lab.web_search else "Websuche **aus**") + (", Lernen **an**" if lab.lernen else ", Lernen **aus**")
         data = f"{web}. " + "Demodaten (synthetisch) **an**" if lab.demo else f"{web}. Kalender, Aufgaben, Mail: **nicht verbunden** (persönlicher Modus, keine Testdaten)"
         if b is None:
             return f"Fester Modellserver (nur Entwicklung). {data}"
@@ -158,6 +158,10 @@ def build_ui(lab: Lab):
         lab.clear_files()
         return [], gr.update(choices=session_choices(), value=lab.current), "Anhänge und Gespräche gelöscht."
 
+    def on_learn(on):
+        lab.set_lernen(on)
+        return status_line()
+
     def on_web(on):
         lab.set_web(on)
         return status_line()
@@ -213,6 +217,7 @@ def build_ui(lab: Lab):
             klass = gr.Dropdown(list(CLASSES), value=list(CLASSES)[0], label="Modell", scale=3, interactive=lab.backend is not None)
             mode = gr.Dropdown(list(MODES), value=list(MODES)[0], label="Modus", scale=3)
         web_box = gr.Checkbox(label="Websuche erlauben (öffentliche Quellen, aus ist Standard)", value=lab.web_search)
+        learn_box = gr.Checkbox(label="Lernen und Gedächtnis erlauben (speichert nur, was Sie bestätigen; löschbar mit „Vergiss alles“)", value=lab.lernen)
         status = gr.Markdown(status_line())
         with gr.Row():
             sessions = gr.Dropdown(session_choices(), value=lab.current, label="Gespräche", scale=4)
@@ -255,6 +260,7 @@ def build_ui(lab: Lab):
         mcheck.click(on_model_status, None, mstat)
         mrestore.click(on_restore, which, mout)
         web_box.input(on_web, web_box, status)
+        learn_box.input(on_learn, learn_box, status)
         demo_box.input(on_demo, demo_box, [chat, sessions, status, msg])
         wipe.click(on_wipe, None, [chat, sessions, tel, msg])
     return demo
