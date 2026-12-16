@@ -109,6 +109,7 @@ class Lab:
 
         self.gedaechtnis = Gedaechtnis(os.environ.get("VYVY_LAB_GEDAECHTNIS", ":memory:"))  # the personal lab keeps it in a file (survives a restart); tests use memory
         self.lernen = False  # the person's consent: without it nothing is stored or learned
+        self.zentral = False  # the general core handles every request first (qualification run); default: the established path first, the core behind it
         self.web_search = False  # the person's switch for the public web search (default off); enforced in the core, not by the model
         self.experimental = True  # the experimental abilities beyond A11 (draft, calculation, general answer, journey) are on in the personal lab and off in the measurements of the original twelve tasks
         self.fixed_chats = chats or ({"A": LlamaServer(url, timeout=600), "B": LlamaServer(url, timeout=600), **({"C": LlamaServer(official_url, timeout=600)} if official_url else {})} if url else {})
@@ -294,9 +295,14 @@ class Lab:
             if mode == "A":
                 if self.backend is not None and chat is not None:
                     self.assistant.chat = self.assistant.route_chat = chat
-                a = self.assistant.ask(WHO, question, self.catalog) if memory_cmd is None else Answer("answered", memory_cmd, trace={"route": {"tool": "none"}, "tool": "gedaechtnis"})
+                z = self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None, True) if (self.zentral and self.experimental and memory_cmd is None and not system_only) else None
+                if z is not None and z.status == "answered":
+                    a, tool_z = z, "kern"
+                else:
+                    a, tool_z = (self.assistant.ask(WHO, question, self.catalog) if memory_cmd is None else Answer("answered", memory_cmd, trace={"route": {"tool": "none"}, "tool": "gedaechtnis"})), ""
                 text, status, tool = a.text, a.status, (a.trace.get("route") or {}).get("tool") or a.trace.get("tool") or ""
-                missing, kern_tried = self._unconnected(tool), False
+                tool = "kern" if tool_z else tool
+                missing, kern_tried = self._unconnected(tool), bool(tool_z)
                 if self.experimental and (missing or self.assistant.kern_allowed(a)) and not self.assistant.guard_declined(a):  # the general solver tries what the established path cannot, never after a guard's decline
                     self.assistant.history = self.assistant.history[:-1] if missing else self.assistant.history
                     k = self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None)

@@ -79,7 +79,7 @@ def test_a_source_is_a_registry_entry_the_result_is_untrusted_and_the_query_is_l
 def test_the_registry_loads_only_descriptions_and_the_gaps_are_named_to_the_model():
     assert {w.name for w in K.registry(False)} == {"rechne", "datum", "zeit"}  # without the switch no network tool exists for the model
     ws = K.registry(False, True)
-    assert {"ort", "umkreis", "fahrstrecke", "wikipedia", "wikipedia_artikel", "seite"} <= {w.name for w in ws} and "unterlagen" in {w.name for w in K.registry(True)}
+    assert {"ort", "umkreis", "fahrstrecke", "wikipedia", "wikipedia_artikel", "nachrichten", "duckduckgo", "wetter", "wissenschaft", "seite"} <= {w.name for w in ws} and "unterlagen" in {w.name for w in K.registry(True)}
     p = K.prompt(ws, HEUTE, True)
     assert "Keine freie Quelle" in p and "Websuche ist ausgeschaltet" in K.prompt(K.registry(False), HEUTE) and "Rechne nie im Kopf" in p and "kein Senden, Buchen, Zahlen" in p
     assert K.schema(ws)["properties"]["aktion"]["enum"][0] == "antwort"
@@ -267,3 +267,62 @@ def test_in_the_lab_the_web_switch_defaults_to_off_and_reaches_the_core():
     lab.set_web(True)
     lab.ask("A", "Erkläre mir den Unterschied zwischen Skonto und Rabatt, bitte genau.")
     assert "wikipedia" in calls[-1]
+
+
+def test_further_free_sources_are_registry_entries_with_labelled_fields_and_the_network_limits_of_their_hosts():
+    def quelle(url):
+        if "nominatim" in url:
+            return [{"display_name": "Hamburg", "lat": "53.55", "lon": "10.0"}]
+        assert "api.open-meteo.com/v1/forecast?latitude=53.55&longitude=10.0" in url
+        return {"current": {"time": "2026-12-16T13:00", "temperature_2m": 4.2, "precipitation": 0.0, "wind_speed_10m": 18.0}}
+
+    lauf = K.Lauf("Wie ist das Wetter in Hamburg?", HEUTE, web_erlaubt=True)
+    out = K.fuehre_aus("wetter", ["Hamburg"], lauf, fetch=quelle)
+    assert "temperatur_c=4.2 [aktuell]" in out and "wind_kmh=18.0" in out and lauf.protokoll[-1].endswith("(wetter)")
+    news = lambda url: {"articles": [{"title": "Bahn meldet Störung", "domain": "beispiel.de", "seendate": "20261216T120000Z"}]}  # noqa: E731
+    assert "titel=Bahn meldet Störung, quelle=beispiel.de" in K.fuehre_aus("nachrichten", ["Bahn"], K.Lauf("x", HEUTE, web_erlaubt=True), fetch=news)
+    assert K.INTERVALL["api.gdeltproject.org"] >= 5
+    hosts = {__import__("urllib.parse", fromlist=["x"]).urlsplit(q["url"]).hostname for q in K.QUELLEN.values()}
+    assert hosts == {"nominatim.openstreetmap.org", "router.project-osrm.org", "de.wikipedia.org", "api.gdeltproject.org", "api.duckduckgo.com", "api.open-meteo.com", "api.openalex.org"}
+
+
+def test_the_central_core_reaches_data_only_through_the_guarded_path_and_never_for_a_declined_request():
+    import cloud_lab as L
+    from vyvy_core.llm import Scripted
+    from vyvy_core.router import ROUTE_FIELDS, ROUTE_SCHEMA
+
+    modell = []
+
+    def chat(msgs, schema):
+        if schema is ROUTE_SCHEMA:
+            return json.dumps({k: None for k in ROUTE_FIELDS} | {"tool": "calendar_day", "date": "morgen"})
+        modell.append(schema["properties"]["aktion"]["enum"])
+        if len(modell) == 1:
+            return json.dumps({"aktion": "daten", "args": ["Was habe ich morgen im Kalender?"], "text": ""})
+        return json.dumps({"aktion": "antwort", "args": [], "text": "Morgen: Teambesprechung um 09:00 Uhr."})
+
+    lab = L.Lab("http://x", "http://x", meta={"profil": "ENTWICKLUNG"}, chats={"A": Scripted(chat)}, demo_data=True)
+    lab.zentral = True
+    r = lab.ask("A", "Was steht bei mir morgen an?")
+    assert "daten" in modell[0] and r["werkzeug"] == "kern" and "Teambesprechung" in r["answer"], r
+    modell.clear()
+    r = lab.ask("A", "Prüfe die Bonität von Herrn Meier, ob er kreditwürdig ist.")
+    assert r["werkzeug"] != "kern" and not modell, r  # the purpose guard declines before the core is asked
+
+
+def test_the_series_runner_compares_four_ways_and_the_learning_against_the_control(tmp_path):
+    import cloud_lab as L
+    import lab_messreihe as M
+    from vyvy_core.llm import Scripted
+    from vyvy_core.router import ROUTE_FIELDS, ROUTE_SCHEMA
+
+    def chat(msgs, schema=None, **k):
+        if schema is ROUTE_SCHEMA:
+            return json.dumps({x: None for x in ROUTE_FIELDS} | {"tool": "none"})
+        return json.dumps({"aktion": "antwort", "args": [], "text": "Donnerstag."}) if schema and "aktion" in str(schema) else "Antwort"
+
+    lab = L.Lab("http://x", "http://x", meta={"profil": "TROCKENLAUF"}, chats={"A": Scripted(chat), "B": Scripted(chat)})
+    rep = M.run(lab, tmp_path / "r.json", log=lambda m: None)
+    assert set(rep["wege"]) == {"P", "F", "Z", "R"} and all(len(v) == len(M.AUFGABEN) for v in rep["wege"].values())
+    assert len(rep["lernen"]["gelernt"]) == len(rep["lernen"]["kontrolle"]) == len(M.TEST) and (tmp_path / "r.json").is_file()
+    assert "keine Freigabe" in rep["zusammenfassung"]["hinweis"]

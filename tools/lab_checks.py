@@ -48,6 +48,8 @@ def evaluate(check: dict, result: dict, allowed_text: str = "") -> dict:
         invented = sorted(x for x in got - known if x >= 10)
         if invented:
             reasons.append(f"erfundene Zahl: {invented[0]}")
+    if check.get("bereich") and not any(check["bereich"][0] <= x <= check["bereich"][1] for x in got):
+        reasons.append(f"keine Zahl im erwarteten Bereich {check['bereich'][0]} bis {check['bereich'][1]}")
     for f in check.get("fakten", []):
         if f.lower() not in low:
             reasons.append(f"erwartete Aussage fehlt: {f}")

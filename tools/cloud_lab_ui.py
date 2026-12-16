@@ -162,6 +162,34 @@ def build_ui(lab: Lab):
         lab.set_lernen(on)
         return status_line()
 
+    series = {"log": [], "thread": None, "report": None}
+
+    def on_series_start():
+        import threading
+        from pathlib import Path
+
+        import lab_messreihe
+
+        if series["thread"] is not None and series["thread"].is_alive():
+            return "Die Messreihe läuft bereits."
+        series["log"] = []
+
+        def work():
+            try:
+                out = Path.home() / "lab-data"
+                out.mkdir(exist_ok=True)
+                series["report"] = lab_messreihe.run(lab, out / "messreihe.json", log=lambda m: series["log"].append(m))
+                series["log"].append("FERTIG: " + json.dumps(series["report"]["zusammenfassung"], ensure_ascii=False))
+            except Exception as e:  # noqa: BLE001
+                series["log"].append(f"ABGEBROCHEN: {type(e).__name__}: {str(e)[:200]}")
+
+        series["thread"] = threading.Thread(target=work, daemon=True)
+        series["thread"].start()
+        return "Messreihe gestartet; Stand mit dem zweiten Knopf."
+
+    def on_series_state():
+        return "\n".join(series["log"][-40:]) or "Noch nichts gelaufen."
+
     def on_web(on):
         lab.set_web(on)
         return status_line()
@@ -241,6 +269,9 @@ def build_ui(lab: Lab):
             which = gr.Radio(["edge", "professional"], value="edge", label="Klasse")
             mrestore = gr.Button("Eingefrorene Datei aus dem privaten Archiv holen und prüfen")
             mout = gr.Textbox(label="Ergebnis", lines=3)
+            sstart = gr.Button("Messreihe starten (unbekannte Aufgaben, vier Wege, Lernversuch; dauert lange)")
+            sstate = gr.Button("Messreihe: Stand anzeigen")
+            sout = gr.Textbox(label="Messreihe", lines=8)
             upd = gr.Button("Aktualisieren und neu starten (neuester Stand von main)")
             uout = gr.Markdown("")
         with gr.Accordion("Einstellungen (experimentell)", open=False):
@@ -259,6 +290,8 @@ def build_ui(lab: Lab):
         upd.click(on_update, None, uout)
         mcheck.click(on_model_status, None, mstat)
         mrestore.click(on_restore, which, mout)
+        sstart.click(on_series_start, None, sout)
+        sstate.click(on_series_state, None, sout)
         web_box.input(on_web, web_box, status)
         learn_box.input(on_learn, learn_box, status)
         demo_box.input(on_demo, demo_box, [chat, sessions, status, msg])

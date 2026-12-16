@@ -45,8 +45,20 @@ QUELLEN["wikipedia"] = {"was": "Websuche in der freien Enzyklopädie (Wikipedia)
                         "url": "https://de.wikipedia.org/w/api.php?action=query&list=search&srsearch={suche}&format=json&srlimit=4&utf8=1", "liste": "query.search", "felder": [("title", "titel", 1), ("snippet", "auszug", 1)]}
 QUELLEN["wikipedia_artikel"] = {"was": "Einleitung eines Wikipedia-Artikels lesen (Titel genau wie im Suchergebnis)", "args": ["titel"],
                                 "url": "https://de.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles={titel}&format=json&redirects=1&utf8=1", "liste": "query.pages.*", "felder": [("extract", "text", 1)]}
+# Weitere freie, schlüssellose Schnittstellen (technisch und rechtlich geprüft 16.12.2026: öffentlich dokumentiert, nur lesend, Nutzungsgrenzen eingehalten; Suchmaschinen wie Brave, Bing, Serper brauchen einen Schlüssel und sind nicht eingebunden).
+QUELLEN["nachrichten"] = {"was": "Aktuelle Nachrichtenartikel zu Suchwörtern (GDELT, deutschsprachig): Titel, Quelle, Datum", "args": ["suche"],
+                        "url": "https://api.gdeltproject.org/api/v2/doc/doc?query={suche}%20sourcelang:german&mode=artlist&maxrecords=5&format=json&sort=datedesc", "liste": "articles",
+                        "felder": [("title", "titel", 1), ("domain", "quelle", 1), ("seendate", "datum", 1)]}
+QUELLEN["duckduckgo"] = {"was": "Kurzantwort zu einem Stichwort (DuckDuckGo Instant Answer, meist englisch): Auszug, Quelle, Adresse", "args": ["suche"],
+                         "url": "https://api.duckduckgo.com/?q={suche}&format=json&no_html=1&skip_disambig=1", "felder": [("Abstract", "text", 1), ("AbstractSource", "quelle", 1), ("AbstractURL", "adresse", 1)]}
+QUELLEN["wetter"] = {"was": "Aktuelles Wetter an einem Ort (Name genügt, Open-Meteo): Temperatur, Niederschlag, Wind", "args": ["ort"], "orte": ["ort"],
+                     "url": "https://api.open-meteo.com/v1/forecast?latitude={ort.lat}&longitude={ort.lon}&current=temperature_2m,precipitation,wind_speed_10m&timezone=Europe%2FBerlin",
+                     "felder": [("current.time", "zeit", 1), ("current.temperature_2m", "temperatur_c", 1, "aktuell"), ("current.precipitation", "niederschlag_mm", 1, "aktuell"), ("current.wind_speed_10m", "wind_kmh", 1, "aktuell")]}
+QUELLEN["wissenschaft"] = {"was": "Wissenschaftliche Veröffentlichungen zu Suchwörtern (OpenAlex): Titel und Jahr", "args": ["suche"],
+                           "url": "https://api.openalex.org/works?search={suche}&per-page=4&select=title,publication_year", "liste": "results", "felder": [("title", "titel", 1), ("publication_year", "jahr", 1)]}
+INTERVALL = {"api.gdeltproject.org": 5.5}  # seconds between two requests to one host (its published limit); all others 1.1
 # Was keine zulässige freie Quelle liefert, steht hier und wird dem Modell gesagt, damit es nichts erfindet.
-LUECKEN = ("Keine freie Quelle eingebunden für: Preise und Fahrpläne von Bahn und Flug, Hotelpreise, Mietwagen, Nachrichten, Kurse; die Websuche sucht nur in der Wikipedia, andere öffentliche Seiten liest `seite` nur über eine bekannte Adresse. "
+LUECKEN = ("Keine freie Quelle eingebunden für: Preise und Fahrpläne von Bahn und Flug, Hotelpreise, Mietwagen, Nachrichten, Kurse; eine Suchmaschine über das ganze Netz gibt es nicht (Wikipedia, Kurzantworten, Nachrichten, Wissenschaft, Wetter, Orte); andere öffentliche Seiten liest `seite` nur über eine bekannte Adresse. "
            "Diese Angaben nie schätzen oder erfinden; als nicht abrufbar nennen.")
 NETZ = set(QUELLEN) | {"seite"}  # tools that leave the machine: only available when the person switched the web search on
 
@@ -58,10 +70,12 @@ class Werkzeug:
     args: list[str]
 
 
-def registry(unterlagen: bool, web: bool = False) -> list[Werkzeug]:
+def registry(unterlagen: bool, web: bool = False, daten: bool = False) -> list[Werkzeug]:
     out = [Werkzeug("rechne", "Exakte Rechnung. args = [Name, Ausdruck]; erlaubt + - * / und Klammern, Prozent als 19/100; nur Zahlen aus Anfrage, Ergebnissen und Unterlagen sowie früheren Rechnungen (per Name)", ["name", "ausdruck"]),
            Werkzeug("datum", "Datum und Wochentag aus Worten (heute, morgen, nächsten Dienstag, 24.12.): args = [nur die Tagesangabe, ohne Uhrzeit]", ["ausdruck"]),
            Werkzeug("zeit", "Zeitrechnung: Zeitpunkt plus oder minus Minuten. args = [Zeitpunkt als TT.MM.JJJJ HH:MM, Minuten (negativ = früher)]", ["zeitpunkt", "minuten"])]
+    if daten:
+        out.append(Werkzeug("daten", "Daten der Person (Kalender, Aufgaben, Mail, Unterlagen) über den geprüften Produktweg abfragen: args = [Frage in eigenen Worten]; er kennt die Berechtigungen, du nicht", ["frage"]))
     if unterlagen:
         out.append(Werkzeug("unterlagen", "Fundstellen aus den hochgeladenen Unterlagen des Gesprächs: args = [Suchwörter]", ["suche"]))
     if not web:  # the switch is enforced here and again in `fuehre_aus`: without it the network tools do not exist for the model
@@ -101,7 +115,7 @@ def _hole(url: str, hosts: set[str]) -> object:
     if p.scheme != "https" or p.hostname not in hosts:
         raise ValueError("Host nicht erlaubt")
     _sicher(p.hostname)
-    wait = 1.1 - (time.monotonic() - _hole.last.get(p.hostname, 0.0))
+    wait = INTERVALL.get(p.hostname, 1.1) - (time.monotonic() - _hole.last.get(p.hostname, 0.0))
     if wait > 0:
         time.sleep(wait)
     _hole.last[p.hostname] = time.monotonic()
@@ -144,7 +158,7 @@ def _roh(url: str) -> tuple[int, str, bytes, str]:
     """One GET without following a redirect; every hop is checked by the caller. Returns (status, location, body, content type)."""
     p = urllib.parse.urlsplit(url)
     _sicher(p.hostname)
-    wait = 1.1 - (time.monotonic() - _hole.last.get(p.hostname, 0.0))
+    wait = INTERVALL.get(p.hostname, 1.1) - (time.monotonic() - _hole.last.get(p.hostname, 0.0))
     if wait > 0:
         time.sleep(wait)
     _hole.last[p.hostname] = time.monotonic()
@@ -206,7 +220,7 @@ def _fuelle(vorlage: str, werte: dict[str, str]) -> str:
     return re.sub(r"\{([^{}]+)\}", sub, vorlage)
 
 
-def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=None) -> str:
+def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=None, daten=None) -> str:
     """Run one tool; returns the observation text (untrusted data). Raises ValueError for a refused call."""
     args = [str(a) for a in args]
     if name in NETZ and not lauf.web_erlaubt:
@@ -238,6 +252,12 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         except (ValueError, IndexError):
             raise ValueError("Format: TT.MM.JJJJ HH:MM und Minuten") from None
         t = f"{T.WEEKDAYS[t1.weekday()]}, {t1.strftime('%d.%m.%Y %H:%M')} Uhr"
+        lauf.daten += "\n" + t
+        return t
+    if name == "daten":
+        if daten is None:
+            raise ValueError("kein Datenzugriff")
+        t = daten(args[0])
         lauf.daten += "\n" + t
         return t
     if name == "seite":
@@ -364,9 +384,9 @@ def bedeutung(text: str, lauf: Lauf) -> list[str]:
     return list(dict.fromkeys(probleme))
 
 
-def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool = False, erinnerung: dict | None = None) -> dict:
+def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool = False, erinnerung: dict | None = None, daten=None) -> dict:
     """The loop. `chat(messages, schema, max_tokens)` returns the model's text. Returns {"text", "status", "protokoll", "schritte", "probleme"}; status: answered | partial."""
-    ws = registry(unterlagen is not None, web)
+    ws = registry(unterlagen is not None, web, daten is not None)
     lauf = Lauf(anfrage=anfrage, heute=heute, daten=anfrage, web_erlaubt=web)
     msgs = [{"role": "system", "content": prompt(ws, heute, web) + erinnerungstext(erinnerung)}, {"role": "user", "content": anfrage}]
     weg: list[str] = []
@@ -401,7 +421,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
             if sig == lauf.last_call:
                 raise ValueError("derselbe Aufruf nochmals")
             lauf.last_call = sig
-            obs = fuehre_aus(aktion, args, lauf, unterlagen, fetch)
+            obs = fuehre_aus(aktion, args, lauf, unterlagen, fetch, daten)
             lauf.funde.append(f"{aktion}: {obs}")
             weg.append(aktion)
             neutral, _, _ = V.neutralise(obs)

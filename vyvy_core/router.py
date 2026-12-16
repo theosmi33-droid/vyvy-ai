@@ -946,7 +946,7 @@ class Assistant:
         self.state.chat_log.append((utterance, text))
         return Answer("written", text + "\n\nHinweis: Allgemeine Auskunft des Modells, nicht aus Ihren Daten und ohne Quelle; bitte bei wichtigen Angaben prüfen.", sources=[], trace={**trace, "tool": "free_chat", "free_chat": "answered", "route": {"tool": "free_chat"}}, completion_tokens=used)
 
-    def kern(self, who: Identity, utterance: str, catalog: dict, web: bool = False, erinnerung: dict | None = None) -> Answer | None:
+    def kern(self, who: Identity, utterance: str, catalog: dict, web: bool = False, erinnerung: dict | None = None, zentral: bool = False) -> Answer | None:
         """Lab only (beyond release scope A11): the general problem solver (vyvy_core/kern.py) for what the established path does not solve. One model, a registry of small read-only tools, a bounded loop; the program
         checks every number, date and name of the answer. The caller must never hand over a request that the guards declined (purpose, tenant, authorization)."""
         from . import kern as K
@@ -963,7 +963,16 @@ class Assistant:
             calls["tokens"] += out.completion_tokens or 0
             return out.text
 
-        r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung)
+        daten = None
+        if zentral:  # the core as the central processor: data of the person only through the established, guarded path (a tool), and never for a request that the purpose guard declines
+            if ai_act.classify_request(utterance, self.user_turns[-3:], self.country).blocked:
+                return None
+
+            def daten(frage: str) -> str:
+                a = self.ask(who, frage, catalog)
+                return a.text if a.status in ("answered", "written", "partial") else f"Keine Daten: {a.text}"
+
+        r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten)
         self.kern_debug = {k: r[k] for k in ("schritte", "protokoll", "probleme", "weg")}
         text = r["text"] + (("\n\nAbgefragt am " + dt.datetime.now().strftime("%d.%m.%Y %H:%M") + " Uhr: " + "; ".join(r["protokoll"]) + ".") if any("(" in x for x in r["protokoll"]) else "")
         return Answer("answered" if r["status"] == "answered" else "partial", text, trace={"route": {"tool": "none"}, "tool": "kern", "kern": self.kern_debug}, completion_tokens=calls["tokens"])
