@@ -33,5 +33,5 @@
     }
   },
   "postCreateCommand": "bash tools/lab_setup.sh",
-  "postAttachCommand": "bash tools/lab_run.sh"
+  "postStartCommand": "bash tools/lab_run.sh"
 }
