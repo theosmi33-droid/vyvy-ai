@@ -26,6 +26,26 @@
    "status": "done",
    "workflow": "product-check.yml"
   },
+  "abnahme2-edge-120": {
+   "attempts": 1,
+   "claim_id": "abnahme2-edge-120.1.0cd22c7c",
+   "claimed_at": "2026-12-16T06:40:31Z",
+   "commit": "6788747941b2c9daa862901c978188d1dc3cc3fb",
+   "config_id": "ec64a48472e4",
+   "run_id": null,
+   "status": "claimed",
+   "workflow": "product-check.yml"
+  },
+  "abnahme2-professional-120": {
+   "attempts": 1,
+   "claim_id": "abnahme2-professional-120.1.bbaa5376",
+   "claimed_at": "2026-12-16T06:40:31Z",
+   "commit": "6788747941b2c9daa862901c978188d1dc3cc3fb",
+   "config_id": "192ce27073a1",
+   "run_id": null,
+   "status": "claimed",
+   "workflow": "product-check.yml"
+  },
   "compare-professional": {
    "attempts": 1,
    "claimed_at": "2026-12-08T11:06:05Z",
@@ -577,5 +597,5 @@
   }
  },
  "schema": 1,
- "updated_at": "2026-12-16T04:04:01Z"
+ "updated_at": "2026-12-16T06:40:31Z"
 }
