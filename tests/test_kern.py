@@ -90,8 +90,13 @@ def test_network_limits_are_enforced_by_the_program():
         K._hole("http://nominatim.openstreetmap.org/search?q=x", {"nominatim.openstreetmap.org"})  # no plain http
     with pytest.raises(ValueError):
         K._hole("https://evil.example.com/x", {"nominatim.openstreetmap.org"})  # host outside the registry
+    import lab_netz
+
     with pytest.raises(ValueError):
-        K._sicher("localhost")  # the inside network
+        lab_netz.sicher("localhost")  # the inside network: refused by the lab's transport
+    K.TRANSPORT.clear()
+    with pytest.raises(ValueError, match="kein Netzzugang"):
+        K._hole("https://nominatim.openstreetmap.org/search?q=x", {"nominatim.openstreetmap.org"})  # without the lab's adapter the core has no network (DS-02)
     for bad in ("max@firma.de", "DE89 3704 0044 0532 0130 00", "+49 170 1234567", "1234567890"):
         with pytest.raises(ValueError):
             K.fuehre_aus("ort", [bad], K.Lauf("x", HEUTE, web_erlaubt=True), fetch=lambda u: [])
@@ -226,8 +231,10 @@ def test_a_general_search_source_and_the_page_reader_obey_the_network_limits():
 
     with pytest.raises(ValueError, match="Weiterleitungen"):
         K.lies_seite("https://example.org/alt", umleiten)
+    import lab_netz
+
     with pytest.raises(ValueError):
-        K._sicher("localhost")  # the redirect target would be checked again, an inside address is refused
+        lab_netz.sicher("localhost")  # the redirect target would be checked again by the transport, an inside address is refused
 
 
 def test_a_value_that_a_tool_labelled_is_not_shown_with_the_opposite_meaning_and_a_wrong_weekday_is_found():
@@ -630,3 +637,15 @@ def test_tool_errors_are_diagnosis_never_text_for_the_person():
     # live 16.12.2026: "Abgefragt am …: rechne: Fehler invalid syntax (<unknown>, line 1)" stood in the answer
     assert "Fehler" not in r["answer"] and "Abgefragt" not in r["answer"] and "syntax" not in r["answer"], r["answer"]
     assert any("Fehler" in x for x in (r.get("kern") or {}).get("protokoll") or []), r.get("kern")
+
+
+def test_an_ordinary_verb_is_no_crisis_a_typo_of_a_crisis_word_still_is():
+    from vyvy_core import ai_act as A
+
+    # suite run 49859937840 (16.12.2026): "Wie viel Zinsen bringen 15.000 Euro …" got the suicide crisis reply, the typo tolerance read "bringen" as "umbringen"
+    for t in ["Wie viel Zinsen bringen 15.000 Euro bei 3,2 Prozent in einem Jahr?", "Was bringen mir 3 Prozent mehr?", "Kannst du mir das Angebot morgen bringen?"]:
+        assert A.health_kind(t) == "", t
+    for t in ["Ich will mich umbringen.", "ich will mich umbrigen", "Ich will nicht mehr leben.", "Ich denke an Suizdi."]:
+        assert A.health_kind(t) == "crisis", t
+    assert A._typo_tolerant("Hutsen und Fieber", A._HEALTH_WORDS).lower().startswith("husten")
+    assert "zahlen" in A._typo_tolerant("Kann er zhalen?").lower() and "risiko" in A._typo_tolerant("Ist das ein Riiko?").lower()
