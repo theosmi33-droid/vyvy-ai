@@ -560,6 +560,9 @@ class Assistant:
         if tool == "pdf_find" and str(route.get("doc_id") or "") in docs:  # the model chose a document: it stays the choice when that document carries the words about as well as the best one, otherwise the model chose the wrong file
             if max((h["score"] for h in hits if h["doc_id"] == route["doc_id"]), default=0.0) >= 0.6 * hits[0]["score"]:
                 return None
+        named_docs = [i for i, t in docs.items() if T.title_words_named(utterance, t)]  # the question names ONE document ("im Angebot Badsanierung"): when it carries the words, its passages are the answer
+        if len(named_docs) == 1 and any(h["doc_id"] == named_docs[0] for h in hits):
+            hits = [h for h in hits if h["doc_id"] == named_docs[0]]
         covered = {w for h in hits if h["doc_id"] == hits[0]["doc_id"] for w in h["words"]}  # the question words that ONE document carries (in its sentences or its title)
         n_words = len(T.content_words(words_from))
         if len(covered) < (1 if tool == "pdf_find" else max(1, (n_words + 1) // 2)):  # when the model chose no document: at least half of the subject words of the question must stand in one document

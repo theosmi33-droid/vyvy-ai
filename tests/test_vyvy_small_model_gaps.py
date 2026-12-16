@@ -508,3 +508,18 @@ def test_a_question_that_names_one_document_is_never_asked_back_and_modal_verbs_
     r = a.ask(ANNA, "Wann soll der Baubeginn sein?", cat)
     assert "KW 50" in r.text and "Termin" not in r.text.split("Quelle")[0], r.text
     assert T.content_words("wann soll der Baubeginn sein") == ["baubeginn"]
+
+
+def test_a_sentence_broken_by_the_pdf_line_wrap_is_one_passage_and_an_amount_compound_finds_its_head():
+    """Befund Codespace mit echten Unterlagen, 16.12.2026: „Die ordentliche Kündigungsfrist“ und „beträgt 4 Wochen.“ standen in zwei Zeilen: die Antwort sagte, die Dauer werde nicht genannt. „Nettobetrag“ fand „Summe netto 12.480,50 €“ nicht und ging an ein anderes Dokument."""
+    assert T.split_sentences("Die ordentliche Kündigungsfrist\nbeträgt 4 Wochen.\n2.2 Darüber hinaus gilt dies.") == ["Die ordentliche Kündigungsfrist beträgt 4 Wochen.", "2.2 Darüber hinaus gilt dies."]
+    assert T.split_sentences("Überschrift\nPosition 1\nPosition 2") == ["Überschrift", "Position 1", "Position 2"]  # headings and rows stay alone
+    extra = {"bad": {"tenant": "t1", "pages": ["Angebot Badsanierung\nWir bieten die Arbeiten zum Festpreis von 12.480,50 € netto an.\nDie Zahlung erfolgt nach Abnahme."]},
+             "strom": {"tenant": "t1", "pages": ["Vertragsdauer\nDie ordentliche Kündigungsfrist\nbeträgt 4 Wochen.\nBei Widerruf ist ein angemessener Betrag zu zahlen."]}}
+    cat_extra = {"bad": "Angebot Badsanierung.pdf: Angebot", "strom": "Stromvertrag EON.pdf: Hinweise"}
+    a, cat = _doc_lab({"tool": "none"}, writer_text="Der Nettobetrag beträgt 12.480,50 €.", extra=extra, cat_extra=cat_extra)
+    r = a.ask(ANNA, "Wie hoch ist der Nettobetrag im Angebot?", cat)
+    assert r.status == "written" and "12.480,50" in r.text and "Angebot Badsanierung.pdf" in r.text, r.text
+    b, cat = _doc_lab({"tool": "none"}, writer_text="Die ordentliche Kündigungsfrist beträgt 4 Wochen.", extra=extra, cat_extra=cat_extra)
+    r = b.ask(ANNA, "Wie lang ist die Kündigungsfrist im Stromvertrag?", cat)
+    assert r.status == "written" and "4 Wochen" in r.text and "Stromvertrag EON.pdf, Seite 1: „Die ordentliche Kündigungsfrist beträgt 4 Wochen.“" in r.text, r.text

@@ -471,6 +471,26 @@ def content_words(utterance: str) -> list[str]:
     return out
 
 
+def split_sentences(page: str) -> list[str]:
+    """The sentences of one page. A PDF breaks lines inside a sentence ("Die ordentliche Kündigungsfrist" / "beträgt 4 Wochen."): a line without a closing mark that is continued by a lower-case word (or ends in a comma)
+    belongs to the next line; a heading, a list item and a table row stay alone."""
+    merged: list[str] = []
+    for line in (x.strip() for x in page.split("\n")):
+        if line and merged and merged[-1] and not re.search(r"[.!?:;]$", merged[-1]) and (re.match(r"[a-zäöüß]", line) or merged[-1].endswith(",")):
+            merged[-1] += " " + line
+        else:
+            merged.append(line)
+    return [x for m in merged for x in re.split(r"(?<=[.!?])\s+", m) if x.strip()]
+
+
+_AMOUNT_TAILS = ("betrag", "summe", "preis", "kosten")
+
+
+def _heads(word: str) -> list[str]:
+    """A word of the question and, for an amount compound, its head: "Nettobetrag" is "netto" in a quotation ("Summe netto 12.480,50 €")."""
+    return [word] + [word[:-len(t)] for t in _AMOUNT_TAILS if word.endswith(t) and len(word) - len(t) >= 4]
+
+
 def title_words_named(utterance: str, title: str) -> int:
     """How many words of the question are in the title of a document (file name and first line): "im Angebot Badsanierung" names the file "Angebot Badsanierung 2026-117.pdf" even when the model's search words
     were only "Bruttobetrag"."""
@@ -505,17 +525,19 @@ def search_documents(who: Identity, data: PartnerData, docs: dict[str, str], utt
     for order, (doc_id, title) in enumerate(docs.items()):
         pages = data.document_pages(who, doc_id)
         for n, page in enumerate(pages or [], 1):
-            for sent in re.split(r"(?<=[.!?])\s+|\n+", page):
+            for sent in split_sentences(page):
                 if sent.strip():
                     sents.append((doc_id, title, n, " ".join(sent.split()), re.findall(r"\w{4,}", _fold(sent)), re.findall(r"\w{4,}", _fold(title)), order))
-    df = {w: sum(1 for x in sents if any(_strong_match(w, y) for y in x[4])) for w in words}  # how many sentences carry the word: a word of every sentence ("Vertrag") says little, a rare one ("Kündigungsfrist") a lot
+    carries = lambda w, sw: any(_strong_match(v, y) for v in _heads(w) for y in sw)  # noqa: E731
+    df = {w: sum(1 for x in sents if carries(w, x[4])) for w in words}  # how many sentences carry the word: a word of every sentence ("Vertrag") says little, a rare one ("Kündigungsfrist") a lot
     weight = {w: 1.0 / (1 + df[w]) for w in words}
     found = []
+    wants_figure = bool(re.search(r"(?i)\bwie\s+(?:lang\w*|hoch|viel\w*|oft|gro(?:ß|ss)\w*|teuer|alt)\b|\bwann\b", utterance))  # the question asks for a duration, an amount or a date: a passage with a figure is the better one among equals
     for doc_id, title, n, sent, sw, tw, order in sents:
-        matched = [w for w in words if any(_strong_match(w, y) for y in sw)]
-        title_hit = [w for w in words if w not in matched and any(_strong_match(w, y) for y in tw)]
+        matched = [w for w in words if carries(w, sw)]
+        title_hit = [w for w in words if w not in matched and carries(w, tw)]
         if matched:
-            found.append({"doc_id": doc_id, "title": title, "page": n, "sentence": sent, "matched": len(matched), "title_matched": len(title_hit), "words": matched + title_hit, "order": order, "score": sum(weight[w] for w in matched) + 0.5 * sum(weight[w] for w in title_hit)})
+            found.append({"doc_id": doc_id, "title": title, "page": n, "sentence": sent, "matched": len(matched), "title_matched": len(title_hit), "words": matched + title_hit, "order": order, "score": sum(weight[w] for w in matched) + 0.5 * sum(weight[w] for w in title_hit) + (0.02 if wants_figure and re.search(r"\d", sent) else 0.0)})
     carried = {h["doc_id"] for h in found}
     for doc_id, title in docs.items():  # a question that names the document only ("fass den Projektbericht zusammen"): the opening sentences of that document are the passages
         title_hit = [w for w in words if any(_strong_match(w, y) for y in re.findall(r"\w{4,}", _fold(title)))]
