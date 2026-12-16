@@ -526,6 +526,71 @@ def verwendete_belege(text: str, lauf: Lauf) -> list[dict]:
     return out or [b for b in lauf.quellen if b.get("gelesen")][:2]
 
 
+_PROZENTSATZ = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:%|prozent)", re.I)
+
+
+def rechenwege(lauf: Lauf) -> list[tuple[str, Decimal, frozenset]]:
+    """Every result a simple deterministic calculation can make from the figures of the request and the conversation, with the figures it used: sum, difference, product, quotient,
+    change in percent, average, share, surcharge, deduction, net from gross, two rates in a row, several distances there and back times a rate."""
+    from itertools import combinations, permutations
+
+    quelle = lauf.kontext + "\n" + lauf.anfrage
+    saetze = sorted({Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(quelle)})
+    werte = sorted(T.numbers_in_text(quelle) - set(saetze))[:12]  # amounts and quantities; a rate is used only as a rate (980 + 19 is no calculation)
+    faktoren = [Decimal(2), Decimal(12), Decimal(60), Decimal(100)]  # structural factors (there and back, months, minutes, percent): only to multiply or divide, they need not stand in the request
+    out: list[tuple[str, Decimal, frozenset]] = []
+    f_ = frozenset
+    for a, b in permutations(werte, 2):
+        out += [("summe", a + b, f_({a, b})), ("differenz", a - b, f_({a, b})), ("produkt", a * b, f_({a, b}))]
+        if b:
+            out += [("quotient", a / b, f_({a, b})), ("veraenderung", (a - b) / b * 100, f_({a, b}))]
+    for a in werte:
+        for f in faktoren:
+            out += [("produkt", a * f, f_({a})), ("quotient", a / f, f_({a}))]
+    for r in (3, 4):
+        for c in combinations(werte, r):
+            s = sum(c, Decimal(0))
+            prod = Decimal(1)
+            for x in c:
+                prod *= x
+            out += [("summe", s, f_(c)), ("durchschnitt", s / r, f_(c)), ("produkt", prod, f_(c))]
+            out += [("produkt", prod * f, f_(c)) for f in faktoren[:2]]
+    for r in (2, 3):  # several distances, there and back, times a rate per unit: (a + b + c) * 2 * v
+        for c in combinations(werte, r):
+            s = sum(c, Decimal(0))
+            for f in (Decimal(1), Decimal(2)):
+                out.append(("produkt", s * f, f_(c)))
+                out += [("produkt", s * f * v, f_(c) | {v}) for v in werte if v not in c]
+    for a in werte:
+        for p in saetze:
+            out += [("anteil", a * p / 100, f_({a, p})), ("aufschlag", a * (1 + p / 100), f_({a, p})), ("abzug", a * (1 - p / 100), f_({a, p})), ("ohne_aufschlag", a / (1 + p / 100), f_({a, p}))]
+            for q in saetze:
+                if q != p:
+                    out += [("abzug_aufschlag", a * (1 - p / 100) * (1 + q / 100), f_({a, p, q})), ("abzug_abzug", a * (1 - p / 100) * (1 - q / 100), f_({a, p, q})),
+                            ("anteil_von_netto", a / (1 + q / 100) * p / 100, f_({a, p, q}))]
+    return out
+
+
+def nachgerechnet(zahlen: set[Decimal], lauf: Lauf) -> set[Decimal]:
+    """The figures of an answer the program could reproduce itself (to the cent, or to the whole unit when the answer rounds) with a calculation that uses EVERY figure of the
+    current request: one that leaves a given figure out is no verification ("120 Tonnen" = 2,5 kg × 48 without the 12 pallets; Skonto on the gross amount without the 19 percent –
+    both hallucinations of the raw model that a looser check had accepted). A reproduced surcharge or deduction is recorded like a tool result, so that the check of the asked
+    quantity (operation_passt) still applies."""
+    wege = rechenwege(lauf) if zahlen else []
+    noetig = {x for x in T.numbers_in_text(lauf.anfrage) if not re.search(rf"(?<![\d.,]){re.escape(T.de_number(x))}\.(?:\d|\s*(?:januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember))", lauf.anfrage, re.I)}
+    gut = set()
+    for x in zahlen:
+        for art, w, benutzt in wege:
+            if not noetig <= benutzt:
+                continue
+            if abs(w - x) <= Decimal("0.005") or (x == x.to_integral_value() and abs(w - x) < Decimal("0.5") and w != w.to_integral_value()):
+                gut.add(x)
+                if art in ("anteil", "aufschlag", "abzug", "ohne_aufschlag"):
+                    lauf.prozente.append((art, w))
+                break
+    return gut
+
+
 def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     """Problems of a final text, found by the program (not by the model), by the kind of statement: general knowledge of the model is not held against the sources of the request (it is labelled instead), but current, personal
     and calculated statements need a source, a tool result or a calculation; form of address, placeholders and meaning are checked for every kind."""
@@ -536,14 +601,15 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         frage = (lauf.kontext + "\n" + lauf.anfrage).strip()
         if AKTUELL_PERSOENLICH.search(lauf.anfrage) and not re.search(r"(?i)wei(?:ß|ss)\s+(?:ich\s+)?(?:es\s+)?nicht|kann\s+(?:ich\s+)?(?:das\s+)?nicht|keine\s+(?:quelle|daten|angaben|informationen)|nicht\s+(?:bekannt|verbunden|abrufbar)", text):
             probleme.append("Aktuelle oder persönliche Angaben brauchen ein Werkzeug oder eine Quelle; ohne Quelle sage, dass du es nicht weißt")
-        elif (neu := T.numbers_in_text(text) - T.numbers_in_text(frage)) and (
+        elif (neu := T.numbers_in_text(text) - T.numbers_in_text(frage) - nachgerechnet(T.numbers_in_text(text) - T.numbers_in_text(frage), lauf)) and (
                 ((T.arith_intent(lauf.anfrage) or (T.numbers_in_text(lauf.anfrage) and T._ARITH_WORDS.search(lauf.anfrage))) and any(x >= 10 or x != x.to_integral_value() for x in neu))
                 or (T.numbers_in_text(frage) and any(x >= 10 for x in neu))):  # calculated in the head = a figure that is not in the request or the conversation; a table or text that only repeats the given figures calculates nothing (live 16.12.2026: a comparison table was refused and the model calculated a gross price nobody asked for)
             probleme.append("Das ist eine Rechnung mit Zahlen der Anfrage: nutze prozent oder rechne, nicht dein Wissen")
     else:
         v = V.unsupported(text, lauf.kontext + "\n" + lauf.anfrage + "\n" + lauf.daten)
-        if not v["ok"]:
-            probleme.append("Angaben ohne Quelle: " + ", ".join(v["numbers"] + v["dates"]))
+        offen = [n for n in v["numbers"] if not nachgerechnet(T.numbers_in_text(n), lauf)] if not v["ok"] else []  # a figure the program can reproduce from the request is verified
+        if not v["ok"] and (offen or v["dates"]):
+            probleme.append("Angaben ohne Quelle: " + ", ".join(offen + v["dates"]))
     if (r := T.register_violation(text, lauf.anfrage)):
         probleme.append(r)
     if re.search(r"\{\w+\}", text):

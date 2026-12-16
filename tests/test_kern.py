@@ -898,3 +898,21 @@ def test_a_tool_never_crashes_the_answer_and_units_leave_no_dangling_operator():
     chat = skript({"aktion": "zeit", "args": ["14:30 Uhr"]}, {"aktion": "zeit", "args": ["16.12.2026 14:30", "95"]}, {"aktion": "antwort", "art": "rechnung", "text": "Er endet um 16:05 Uhr."})
     r = K.loese(chat, "Ein Termin beginnt um 14:30 Uhr und dauert 95 Minuten. Wann endet er?", HEUTE)
     assert r["status"] == "answered" and "16:05" in r["text"], r
+
+
+
+def test_a_figure_calculated_in_the_head_is_verified_by_recalculation_not_refused():
+    """Edge suite 49915784682: 5.8 % refused by the rule against calculating in the head, although the raw model often calculates right. Now the program recalculates."""
+    for frage, text in [("Ein Monitor kostet 595 Euro brutto. Wie viel ist das netto bei 19 Prozent?", "Netto sind es 500 Euro."),
+                        ("Der Umsatz stieg von 84.000 Euro auf 96.600 Euro. Um wie viel Prozent ist er gestiegen?", "Er ist um 15 Prozent gestiegen."),
+                        ("Drei Dienstreisen: 210 km, 340 km und 95 km, jeweils hin und zurück, 0,30 Euro je Kilometer.", "Die Gesamtkosten betragen 387 Euro."),
+                        ("Ein Gerät kostet 980 Euro netto, 10 Prozent Rabatt, dann 19 Prozent Mehrwertsteuer. Was kostet es?", "Es kostet 1.049,58 Euro."),
+                        ("Die Monatsumsätze waren 1.250, 980 und 1.430 Euro. Wie hoch ist der Durchschnitt?", "Der Durchschnitt liegt bei 1.220 Euro.")]:
+        r = K.loese(skript({"aktion": "antwort", "art": "wissen", "text": text}), frage, HEUTE)
+        assert r["status"] == "answered" and r["zeiten"]["korrekturen"] == 0, (frage, r)
+    # a wrong figure stays refused; interest answered with the surcharge stays wrong
+    chat = skript(*[{"aktion": "antwort", "art": "wissen", "text": "Netto sind es 510 Euro."}] * 4)
+    assert K.loese(chat, "Ein Monitor kostet 595 Euro brutto. Wie viel ist das netto bei 19 Prozent?", HEUTE)["status"] == "partial"
+    chat = skript({"aktion": "antwort", "art": "wissen", "text": "Es sind 15.480 Euro Zinsen."}, {"aktion": "antwort", "art": "wissen", "text": "Es sind 480 Euro Zinsen."})
+    r = K.loese(chat, "Wie viel Zinsen bringen 15.000 Euro bei 3,2 Prozent in einem Jahr?", HEUTE)
+    assert r["status"] == "answered" and "480 Euro" in r["text"] and r["zeiten"]["korrekturen"] == 1, r
