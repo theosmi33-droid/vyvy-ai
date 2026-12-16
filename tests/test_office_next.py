@@ -198,9 +198,9 @@ def test_the_numbers_of_a_finished_product_check_are_recorded_once_in_the_state_
         calls.append(run_id)
         return rep if run_id == 11 else None
 
-    assert O.collect(state, fetch) == ["a", "b"] and calls == [11, 12]
+    assert on.collect(state, fetch) == ["a", "b"] and calls == [11, 12]
     r = state["entries"]["a"]["result"]
     assert r["verified"] is True and r["reserve_mb"] == 1200 and r["clean"] == "30/30" and r["soak"]["requests"] == 1800 and "extra" not in r["soak"]
     assert r["suites"] == {"human-14": "55/57 kritisch 0"} and len(r["steps_failed"][0]) == 70
     assert state["entries"]["b"]["result"] == {"artifact": "fehlt"} and "result" not in state["entries"]["c"] and "result" not in state["entries"]["d"]
-    assert O.collect(state, fetch) == [] and calls == [11, 12]
+    assert on.collect(state, fetch) == [] and calls == [11, 12]
