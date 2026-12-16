@@ -54,43 +54,60 @@ def _lauf(lab, a: dict, mode: str, flags: dict) -> dict:
 
 
 def run(lab, out: Path | None = None, log=print) -> dict:
-    """The whole series with the loaded model. Returns the report (also written to `out` when given)."""
-    rep: dict = {"meta": lab.meta, "wege": {}, "lernen": {}}
+    """The whole series with the loaded model. It writes after every task and resumes from `out` (a stopped codespace does not lose what was measured). Returns the report."""
+    out = Path(out) if out else None
+    rep: dict = json.loads(out.read_text(encoding="utf-8")) if out and out.is_file() else {"meta": lab.meta, "wege": {}, "lernen": {}}
+    rep["meta"] = lab.meta
+
+    def save() -> None:
+        rep["zusammenfassung"] = zusammenfassung(rep)
+        if out:
+            out.write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+
     wege = {"P": ("A", {"experimental": False, "zentral": False}), "F": ("A", {"experimental": True, "zentral": False}), "Z": ("A", {"experimental": True, "zentral": True}), "R": ("B", {"experimental": False, "zentral": False})}
     for weg, (mode, flags) in wege.items():
-        rep["wege"][weg] = []
+        done = {r["id"] for r in rep["wege"].setdefault(weg, [])}
         for a in AUFGABEN:
+            if a["id"] in done:
+                continue
             res = _lauf(lab, a, mode, {**flags, "web_search": a["web"] and weg in ("F", "Z"), "lernen": False})
             res.pop("_r")
             rep["wege"][weg].append(res)
+            save()
             log(f"{weg} {a['id']}: {'ok' if res['bestanden'] else 'FEHLER ' + str(res['gruende'])[:60]} {res['sekunden']} s")
     # Lernversuch: Gedächtnis der Prüfung ist leer (frische Datenbank), Lernen an; die Bewertung kommt vom Prüfer (Fakten), nicht vom Modell
     from vyvy_core.gedaechtnis import Gedaechtnis
 
-    lab.gedaechtnis = Gedaechtnis(":memory:")
+    L = rep["lernen"]
+    for k in ("lernaufgaben", "gelernt", "kontrolle"):
+        L.setdefault(k, [])
     flags = {"experimental": True, "zentral": True, "web_search": True, "lernen": True}
-    rep["lernen"]["lernaufgaben"] = []
-    for a in LERNEN:
+    if len(L["gelernt"]) < len(TEST):  # the learned memory lives in memory only: a part that was cut off is measured again from its start
+        L["lernaufgaben"], L["gelernt"] = [], []
+    lab.gedaechtnis = Gedaechtnis(":memory:")
+    for a in LERNEN:  # the learning tasks are cheap to repeat: the memory lives only during this part, so they are always run together
+        if len(L["lernaufgaben"]) >= len(LERNEN):
+            break
         res = _lauf(lab, a, "A", flags)
         r = res.pop("_r")
         lab.rate(r, ["Gut"] if res["bestanden"] else ["Fehlerhaft"])  # confirmation by the checker for this series; a person's rating takes its place in the daily use
-        rep["lernen"]["lernaufgaben"].append(res)
-    rep["lernen"]["skills"] = lab.gedaechtnis.liste(__import__("cloud_lab").WHO)["skills"]
-    rep["lernen"]["gelernt"], rep["lernen"]["kontrolle"] = [], []
-    for a in TEST:
-        res = _lauf(lab, a, "A", flags)
-        res.pop("_r")
-        rep["lernen"]["gelernt"].append(res)
-    saved = lab.gedaechtnis
-    lab.gedaechtnis = Gedaechtnis(":memory:")  # the unchanged control version: same core, nothing learned
-    for a in TEST:
-        res = _lauf(lab, a, "A", flags)
-        res.pop("_r")
-        rep["lernen"]["kontrolle"].append(res)
-    lab.gedaechtnis = saved
-    rep["zusammenfassung"] = zusammenfassung(rep)
-    if out:
-        Path(out).write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+        L["lernaufgaben"].append(res)
+        L["skills"] = lab.gedaechtnis.liste(__import__("cloud_lab").WHO)["skills"]
+        save()
+    for key, mem in (("gelernt", None), ("kontrolle", Gedaechtnis(":memory:"))):
+        saved = lab.gedaechtnis
+        if mem is not None:
+            lab.gedaechtnis = mem  # the unchanged control version: same core, nothing learned
+        for a in TEST:
+            if a["id"] in {r["id"] for r in L[key]}:
+                continue
+            res = _lauf(lab, a, "A", flags)
+            res.pop("_r")
+            L[key].append(res)
+            save()
+            log(f"Lernen/{key} {a['id']}: {'ok' if res['bestanden'] else 'FEHLER'} {res['sekunden']} s, Schritte {res.get('schritte')}")
+        lab.gedaechtnis = saved
+    save()
     return rep
 
 
