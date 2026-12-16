@@ -495,7 +495,7 @@ def safe_eval(expr: str, known: dict[str, Decimal], allowed: set[Decimal], stric
     of a number of the request); anything else is refused with ValueError, never evaluated."""
     import ast
 
-    ok = set(allowed) | {Decimal(1), Decimal(100)} | {Decimal(1) + p / 100 for p in allowed} | {p / 100 for p in allowed}
+    ok = set(allowed) | {Decimal(i) for i in (*range(1, 13), 24, 60, 100, 1000)} | {Decimal(1) + p / 100 for p in allowed} | {p / 100 for p in allowed}
 
     def ev(n):
         if isinstance(n, ast.Expression):

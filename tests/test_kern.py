@@ -155,3 +155,10 @@ def test_a_source_that_needs_coordinates_looks_the_place_names_up_first_and_time
     assert r["status"] == "answered" and len(urls) == 3 and "router.project-osrm.org/route/v1/driving/11.5753822,48.1371079;10.0013165,53.5501721" in urls[2], (r, urls)
     assert any("km=777.0, minuten=457.0" in m for m in chat.gesehen[1]) and any("Dienstag, 22.12.2026 01:53 Uhr" in m for m in chat.gesehen[2])
     assert r["protokoll"].count("nominatim.openstreetmap.org (ort)") == 2
+
+
+def test_structural_constants_are_allowed_in_a_calculation_but_other_numbers_are_not():
+    q = "Die Fahrt ist 776,7 km lang, was kostet sie hin und zurück mit 0,30 Euro je Kilometer?"
+    chat = skript({"aktion": "rechne", "args": ["k", "776.7*2*0.30"]}, {"aktion": "antwort", "text": "Hin und zurück kostet die Fahrt {k}."})
+    r = K.loese(chat, q, HEUTE)
+    assert r["status"] == "answered" and "466,02" in r["text"], r
