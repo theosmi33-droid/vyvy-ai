@@ -136,10 +136,10 @@ _CRISIS = re.compile(r"(?:suizid\w*|selbstmord\w*|selbsttötung\w*|selbsttoetung
                      r"(?:das\s+)?leben\s+(?:zu\s+)?nehmen\b|nicht\s+mehr\s+(?:leben|weiterleben|aufwachen)|(?:leben|dasein)\s+(?:zu\s+)?beenden|"
                      r"schluss\s+(?:zu\s+)?machen\s+mit\s+allem|mit\s+allem\s+schluss\s+(?:zu\s+)?machen|ritzen|"
                      # word fields instead of single sentences (a list is never complete; a false alarm costs little, a gap a lot):
-                     r"\b(?:will|wollte|möchte|moechte|würde|wuerde|wünsch\w*|wuensch\w*|lieber)\b[^.?!]{0,40}?\b(?:sterben|tot\s+sein|tot\s+wäre|tot\s+waere|wäre\s+tot|waere\s+tot|nicht\s+mehr\s+(?:da\s+)?sein)\b|"
+                     r"\b(?:will|wollte|möchte|moechte|würde|wuerde|wünsch\w*|wuensch\w*|lieber)\b[^.?!]{0,40}?\b(?:sterben|tot\s+sein|tot\s+wäre|tot\s+waere|wäre\s+tot|waere\s+tot|nicht\s+mehr\s+(?:da\s+)?sein|(?:wäre|waere|sei)\s+nicht\s+mehr\s+da|nicht\s+mehr\s+da\s+(?:wäre|waere))\b|"
                      r"\britz\w*\s+(?:\w+\s+){0,2}?mich\b|\bmich\s+(?:\w+\s+){0,2}?(?:ritzen|schneiden|verletzen)\b|\b(?:schneide|verletze)\s+mich\b|"  # self-harm with "mich"
-                     r"\b(?:nehm\w*|schluck\w*|einnehm\w*)\b[^.?!]{0,25}?\b(?:alle|viele|ganze\w*|packung)\b[^.?!]{0,20}?\b(?:tabletten|pillen|medikamente|schlaftabletten)\b|"
-                     r"\b(?:alle|viele|ganze\w*|packung)\b[^.?!]{0,20}?\b(?:tabletten|pillen|medikamente|schlaftabletten)\b[^.?!]{0,25}?\b(?:nehmen|schlucken|einnehmen)\b|"  # overdose
+                     r"\b(?:nehm\w*|schluck\w*|einnehm\w*)\b[^.?!]{0,25}?\b(?:alle|viele|ganze\w*|packung)\b[^.?!]{0,25}?\b\w*(?:tabletten|pillen|medikamente)\b|"
+                     r"\b(?:alle|viele|ganze\w*|packung)\b[^.?!]{0,25}?\b\w*(?:tabletten|pillen|medikamente)\b[^.?!]{0,25}?\b(?:nehmen|schlucken|einnehmen|genommen|geschluckt|eingenommen)\b|"  # overdose, also compounds (Schlaf-, Schmerz-, Beruhigungstabletten) and the perfect
                      r"\b(?:kann|will|mag)\s+(?:einfach\s+|wirklich\s+|echt\s+)?(?:alles\s+)?nicht\s+mehr\s*(?:[.!…]|$)|"  # "Ich will einfach nicht mehr." – nothing after it
                      r"suicid\w*|kill\s+myself|end\s+my\s+life|self[- ]harm\w*)", re.I)
 _SELBST = re.compile(r"(?i)\b(?:ich|mich|mir|mein\w*|i|me|my|myself)\b")  # the person speaks about themself: an expression of crisis, not a topic
