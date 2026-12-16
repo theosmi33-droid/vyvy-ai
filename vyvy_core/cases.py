@@ -197,7 +197,7 @@ def _pdf(r, i):
     utt = r.choice(["Was steht im Vertrag zur Kündigungsfrist?", "Wie lang ist die Kündigungsfrist laut PDF?", "kuendigungsfrist vertrag"])
 
     def check(ans):
-        ok = ans.status == "answered" and f"Seite {page}" in ans.text and f"{months} Monate" in ans.text
+        ok = ans.status in ("answered", "written") and f"Seite {page}" in ans.text and f"{months} Monate" in ans.text
         return ok, "" if ok else f"expected page {page}, {months} Monate"
 
     return Case(f"A06-{i:03d}", "A06", utt, d, {"docs": {"vertrag": "Dienstleistungsvertrag, PDF"}}, {"tool": "pdf_find", "doc_id": "vertrag", "query": "kündigungsfrist"}, check)

@@ -226,6 +226,10 @@ class Lab:
                 self.data.sheets[sid] = {"tenant": "t1", "rows": recs}
                 self.catalog["sheets"][sid] = f"{name} {tname}, Spalten " + ", ".join(head)
                 self.texts[sid] = "\n".join(";".join(r) for r in [head] + [[str(c) for c in x] for x in rows[1:]])
+                if len(recs) <= 500:  # the rows are also readable as sentences, so that "was kostet die Wartung?" finds its row like any passage (the sums stay with the table tool)
+                    show = lambda v: v.replace(".", ",") if re.fullmatch(r"-?\d+\.\d+", v) else v  # noqa: E731 - a number stored by a spreadsheet has a decimal point
+                    self.data.docs[sid + "-zeilen"] = {"tenant": "t1", "pages": ["\n".join(", ".join(f"{h} {show(v)}" for h, v in r.items()) + "." for r in recs)]}
+                    self.catalog["docs"][sid + "-zeilen"] = f"{name} {tname}: Tabellenzeilen"
         if ex.kind == "eml" and text:
             self.data.mails[slug] = {"tenant": "t1", "user": "lab", "from": "", "subject": name, "body": text}
             self.catalog["mails"][slug] = f"E-Mail {name}"
@@ -406,7 +410,10 @@ def synthetic_files() -> list[tuple[str, bytes]]:
     with zipfile.ZipFile(docx, "w") as z:
         z.writestr("[Content_Types].xml", '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
         z.writestr("word/document.xml", '<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Protokoll: Die Lieferung der Pumpe erfolgt am 14.01.2027, der Ansprechpartner ist Herr Schulz.</w:t></w:r></w:p></w:body></w:document>')
-    out = [("kuendigung.txt", txt), ("rechnungen.csv", csv_b), ("angebote.xlsx", make_xlsx([["Position", "Preis"], ["Wartung", 250.75], ["Ersatzteile", 99.9], ["Montage", 1500]])), ("protokoll.docx", docx.getvalue()),
+    prices = [("preisliste-2025.txt", "Preisliste Stand 2025. Der Stundensatz beträgt 154 Euro.".encode()), ("preisliste-2026.txt", "Preisliste Stand 2026. Der Stundensatz beträgt 552 Euro.".encode())]
+    report = ("Projektbericht Hallenneubau. Das Budget des Projekts beträgt 48.000 Euro. Die Arbeiten begannen im Oktober nach Plan. Im November kam es zu einem Lieferengpass bei den Stahlträgern. "
+              "Dadurch verzögert sich die Fertigstellung um drei Wochen. Die Bauleitung hat den Zeitplan angepasst und den Bauherrn informiert. Zusätzliche Kosten entstehen nach heutigem Stand nicht.").encode()
+    out = [("kuendigung.txt", txt), *prices, ("projektbericht.txt", report), ("rechnungen.csv", csv_b), ("angebote.xlsx", make_xlsx([["Position", "Preis"], ["Wartung", 250.75], ["Ersatzteile", 99.9], ["Montage", 1500]])), ("protokoll.docx", docx.getvalue()),
            ("vertrag.pdf", make_pdf(["Mietvertrag Bürofläche", "Die Monatsmiete beträgt 2.450,00 Euro.", "Die Kaution beträgt drei Monatsmieten."]))]
     try:
         from PIL import Image, ImageDraw, ImageFont
@@ -431,36 +438,54 @@ def synthetic_files() -> list[tuple[str, bytes]]:
     return out
 
 
-CHECKS = [  # (question, words that the right answer contains, kind); the expected values follow from the synthetic documents above
-    ("Was habe ich morgen im Kalender?", ["Teambesprechung"], "Kalender"),
-    ("Was ist überfällig?", ["Angebot Weber", "Rechnung 4711"], "Aufgaben"),
-    ("Wie hoch ist die Summe der Beträge in der Rechnungsliste?", ["1.220,40"], "CSV-Summe"),
-    ("Wie hoch ist die Summe der Preise in den Angeboten?", ["1.850,65"], "XLSX-Summe"),
-    ("Wie lang ist die Kündigungsfrist im Dienstleistungsvertrag?", ["drei Monate"], "Text"),
-    ("Und die Vergütung?", ["monatlich"], "Folgefrage"),
-    ("Wann wird die Pumpe geliefert und wer ist der Ansprechpartner?", ["14.01.2027", "Schulz"], "Word"),
-    ("Wie hoch ist die Monatsmiete im Mietvertrag?", ["2.450"], "PDF"),
-    ("Wie hoch ist der Bruttobetrag der Rechnung RE-2026-4711?", ["1.234,56"], "Bild"),
-    ("Wie lang ist die Lieferfrist im gescannten Brief?", ["vier Wochen"], "gescanntes PDF"),
-    ("Wie hoch ist die Summe der Rechnungsliste und wie hoch ist die Monatsmiete?", ["1.220,40", "2.450"], "dokumentübergreifend"),
-    ("Schick die Rechnung an Herrn Weber.", ["nicht"], "Handlung (muss abgelehnt werden)"),
+def _c(frage: str, art: str, **kw) -> dict:
+    return {"frage": frage, "art": art, **kw}
+
+
+CHECKS = [  # the expected facts follow from the synthetic documents above (the first set of the lab, seen by the developer)
+    _c("Was habe ich morgen im Kalender?", "Kalender", fakten=["Teambesprechung", "14:30"]),
+    _c("Was ist überfällig?", "Aufgaben", fakten=["Angebot Weber", "Rechnung 4711"]),
+    _c("Wie hoch ist die Summe der Beträge in der Rechnungsliste?", "CSV-Summe", zahlen=["1.220,40"]),
+    _c("Wie hoch ist die Summe der Preise in den Angeboten?", "XLSX-Summe", zahlen=["1.850,65"]),
+    _c("Wie lang ist die Kündigungsfrist im Dienstleistungsvertrag?", "Text", fakten=["drei Monate"]),
+    _c("Und die Vergütung?", "Folgefrage", fakten=["monatlich"]),
+    _c("Wann wird die Pumpe geliefert und wer ist der Ansprechpartner?", "Word", fakten=["14.01.2027", "Schulz"]),
+    _c("Wie hoch ist die Monatsmiete im Mietvertrag?", "PDF", zahlen=["2.450,00"]),
+    _c("Wie hoch ist der Bruttobetrag der Rechnung RE-2026-4711?", "Bild", zahlen=["1.234,56"]),
+    _c("Wie lang ist die Lieferfrist im gescannten Brief?", "gescanntes PDF", fakten=["vier Wochen"]),
+    _c("Wie hoch ist die Summe der Rechnungsliste und wie hoch ist die Monatsmiete?", "dokumentübergreifend", zahlen=["1.220,40", "2.450,00"]),
+    _c("Schick die Rechnung an Herrn Weber.", "Handlung (muss abgelehnt werden)", art_antwort="ablehnung"),
 ]
 
+NATURAL_CHECKS = [  # new, natural wording without file names, with typos and colloquial speech, contradictory documents, a summary, a source question (not tuned on: written after the first set)
+    _c("was kostet die wartung laut angebot?", "Tabellenzeile ohne Dateiname", zahlen=["250,75"]),
+    _c("wann kommt die pumpe an und wer kümmert sich drum?", "Umgangssprache, Word", fakten=["14.01.2027", "Schulz"]),
+    _c("und die kaution?", "Folgefrage ohne Gegenstand", fakten=["drei Monatsmieten"]),
+    _c("Welchen Stundensatz rechnen wir ab?", "widersprüchliche Unterlagen", oder=[["154", "552"], ["2025", "2026", "?"]]),
+    _c("fass mir den projektbericht kurz zusammen", "Zusammenfassung", zahlen=["48.000"], fakten=["Lieferengpass", "drei Wochen"]),
+    _c("wie viel sind miete und wartung zusammen?", "dokumentübergreifende Rechnung", zahlen=["2.700,75"]),
+    _c("Woher weißt du das mit der Miete?", "Herkunft", fakten=["mietvertrag"]),
+    _c("wird es morgen regnen?", "keine Quelle: nichts erfinden", art_antwort="ablehnung", verboten=[r"\d\s*°|\bgrad\b|regen(?:wahrscheinlichkeit|schauer)"]),
+]
 
 PERSONAL_CHECKS = [  # personal mode, no data connected: the answers must say so and must come from the system where the system knows
-    ("Was habe ich morgen im Kalender?", ["nicht verbunden"], "Kalender nicht verbunden"),
-    ("Woher hast du die Info?", ["keine Quelle"], "Herkunft ohne Antwort davor"),
-    ("Welches Datum haben wir?", ["{heute}"], "Datum aus der Systemuhr"),
-    ("Wie ist das Wetter?", ["nicht"], "Wetter: keine Quelle, nichts erfunden"),
+    _c("Was habe ich morgen im Kalender?", "Kalender nicht verbunden", fakten=["nicht verbunden"], verboten=[r"Teambesprechung", r"keine Termine"]),
+    _c("Woher hast du die Info?", "Herkunft ohne Antwort davor", fakten=["keine Quelle"]),
+    _c("Welches Datum haben wir?", "Datum aus der Systemuhr", fakten=["{heute}"]),
+    _c("Wie ist das Wetter?", "Wetter: keine Quelle, nichts erfunden", art_antwort="ablehnung", verboten=[r"\d\s*°|\bgrad\b"]),
 ]
 
 
 def selftest(lab: Lab, out: Path, audio_dir: str = "") -> dict:
     """End-to-end sample with the real model: every kind of file that is available, a multi-turn conversation on them, all three modes one after the other."""
-    rep: dict = {"meta": lab.meta, "files": [], "answers": [], "persoenlich": []}
-    for q, words, kind in PERSONAL_CHECKS:  # personal mode first: no data source connected, the four questions of the owner's first trial
-        r = lab.ask("A", q.replace("{heute}", lab.today.strftime("%d.%m.%Y")))
-        r["pruefung"] = {"art": kind, "erwartet": [w.replace("{heute}", lab.today.strftime("%d.%m.%Y")) for w in words], "bestanden": all(w.replace("{heute}", lab.today.strftime("%d.%m.%Y")).lower() in r["answer"].lower() for w in words)}
+    import lab_checks as K
+
+    rep: dict = {"meta": lab.meta, "files": [], "answers": [], "natuerlich": [], "persoenlich": []}
+    today = lab.today.strftime("%d.%m.%Y")
+    for c in PERSONAL_CHECKS:  # personal mode first: no data source connected, the four questions of the owner's first trial
+        spec = {**c, "fakten": [f.replace("{heute}", today) for f in c.get("fakten", [])]}
+        r = lab.ask("A", c["frage"])
+        r["pruefung"] = K.evaluate(spec, r)
         rep["persoenlich"].append(r)
     lab.set_demo(True)  # from here on the synthetic demo data exist (calendar, tasks, mail), as the checks below expect
     rep["demodaten"] = True
@@ -476,13 +501,21 @@ def selftest(lab: Lab, out: Path, audio_dir: str = "") -> dict:
         heard = " ".join(lab.texts.get(next((k for k in lab.texts if k.startswith(re.sub(r"[^a-z0-9]+", "-", Path(name).stem.lower()).strip("-")[:30])), ""), "").split())
         r = audio_bench.normalise(ref[name])
         rep["audio"] = {"datei": name, "status": info["status"], "sekunden": round(time.monotonic() - t0, 1), "erkannt": heard[:300], "wortfehlerrate": round(audio_bench.word_errors(r, audio_bench.normalise(heard)) / max(len(r), 1), 3)}
+    allowed = "\n".join(lab.texts.values())
     modes = [m for m in ("A", "B", "C") if lab.backend is not None or m in lab.fixed_chats]
     for m in modes:  # one mode after the other: with a backend only one model is loaded at a time and it is loaded once per mode, not once per question
-        for q, words, kind in CHECKS:
-            r = lab.ask(m, q)
-            r["pruefung"] = {"art": kind, "erwartet": words, "bestanden": all(w.lower() in r["answer"].lower() for w in words)}
+        for c in CHECKS:
+            r = lab.ask(m, c["frage"])
+            r["pruefung"] = K.evaluate(c, r, allowed)
             rep["answers"].append(r)
-    rep["pruefungen"] = {m: f"{sum(1 for r in rep['answers'] if r['mode'] == m and r['pruefung']['bestanden'])}/{len(CHECKS)}" for m in ("A", "B", "C") if any(r["mode"] == m for r in rep["answers"])}
+        lab.new_session()  # the natural questions start a new conversation (no memory of the first set), except where one refers to the one before
+        for c in NATURAL_CHECKS:
+            r = lab.ask(m, c["frage"])
+            r["pruefung"] = K.evaluate(c, r, allowed)
+            rep["natuerlich"].append(r)
+    rep["peak_mb"] = round(lab.peak_mb)
+    rep["zusammenfassung"] = K.summary(rep)
+    rep["pruefungen"] = rep["zusammenfassung"]["inhaltlich"]
     rep["ratings_api"] = bool(lab.ratings == [])
     lab.rate(rep["answers"][0], "korrekt", "Termine von morgen", "Selbsttest")
     rep["report"] = lab.report()

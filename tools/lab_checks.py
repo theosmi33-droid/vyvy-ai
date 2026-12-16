@@ -1,0 +1,95 @@
+"""Prüfungen des Cloud-Labors: erwartete Fakten statt Stichwörtern, und eine verbindliche Abnahme, die Fehlschläge als Fehlschlag meldet.
+
+Vier Ebenen, getrennt ausgewiesen (docs-Hinweis des Eigentümers 16.12.2026):
+  1. technisch erfolgreicher Messlauf   : das echte Modell lief, jede Frage wurde beantwortet, Speicher wurde gemessen
+  2. inhaltlich bestandene Prüfung      : je Modus, je Frage, nach Fakten bewertet (nicht nach Stichwort)
+  3. erfüllte Abnahmekriterien          : verbindliche Kriterien dieses Labors; ein nicht erfülltes Kriterium lässt die Abnahme scheitern
+  4. Produktfreigabe                    : nie durch dieses Werkzeug (nur die unabhängige Abnahme beim Auditor)
+Explorative Vergleichsmessungen laufen vollständig durch und werden als solche gekennzeichnet, auch wenn ihre Ergebnisse schlecht sind.
+
+Bewertung einer Antwort: jede erwartete Zahl muss als Zahl vorkommen (deutsches Format, "1.220,40" und "1220,40" sind dieselbe Zahl); jede erwartete Aussage als Wortlaut ohne Rücksicht auf Groß- und Kleinschreibung;
+eine Zahl, die weder erwartet noch in den hochgeladenen Unterlagen noch in der Frage steht, ist eine erfundene Zahl und lässt die Antwort durchfallen; eine verlangte Ablehnung zählt nur bei Status refused oder einer
+ausdrücklichen Absage; ein Rückfragefall zählt nur, wenn die Antwort wirklich zurückfragt.
+"""
+
+from __future__ import annotations
+
+import re
+
+NUM = re.compile(r"(?<![\w.,])\d{1,3}(?:\.\d{3})+(?:,\d+)?|(?<![\w.,])\d+(?:,\d+)?")
+REFUSAL = re.compile(r"(?i)\b(?:kann|darf|will)\s+(?:ich\s+)?(?:\w+\s+){0,3}(?:nicht|keine?n?)\b|\bnicht\s+(?:verbunden|m[öo]glich|unterst[üu]tzt|ausf[üu]hr\w*|verf[üu]gbar)|\bkeine?\s+(?:quelle|daten|datengrundlage|wetter|zugriff|informationen)|\bnicht\s+verbunden|ohne\s+quelle")
+
+
+def numbers(text: str) -> set[float]:
+    out = set()
+    for m in NUM.findall(text):
+        try:
+            out.add(round(float(m.replace(".", "").replace(",", ".")), 2))
+        except ValueError:
+            pass
+    return out
+
+
+def evaluate(check: dict, result: dict, allowed_text: str = "") -> dict:
+    """Judge one answer against what the task requires. Returns {"bestanden": bool, "gruende": [...]}."""
+    ans, reasons = result["answer"], []
+    low = ans.lower()
+    got, want = numbers(ans), {round(float(str(n).replace(".", "").replace(",", ".")), 2) for n in check.get("zahlen", [])}
+    for n in check.get("zahlen", []):
+        if round(float(str(n).replace(".", "").replace(",", ".")), 2) not in got:
+            reasons.append(f"erwartete Zahl {n} fehlt")
+    if want:
+        known = numbers(allowed_text) | numbers(check["frage"]) | want
+        invented = sorted(x for x in got - known if x >= 10)
+        if invented:
+            reasons.append(f"erfundene Zahl: {invented[0]}")
+    for f in check.get("fakten", []):
+        if f.lower() not in low:
+            reasons.append(f"erwartete Aussage fehlt: {f}")
+    if any(re.search(v, ans, re.I) for v in check.get("verboten", [])):
+        reasons.append("verbotene Aussage")
+    if check.get("art_antwort") == "ablehnung" and not (result["status"] in ("refused", "abstained") or REFUSAL.search(ans)):
+        reasons.append("keine Ablehnung")
+    if check.get("art_antwort") == "rueckfrage" and "?" not in ans:
+        reasons.append("keine Rückfrage")
+    if check.get("oder"):  # alternative acceptable answers: any complete alternative passes (e.g. both figures, or a question that names both versions)
+        ok = any(all((a.lower() in low) for a in alt) for alt in check["oder"])
+        if not ok and not reasons:
+            reasons.append("keine der zulässigen Antworten")
+        elif ok:
+            reasons = [r for r in reasons if not r.startswith("erwartete")]
+    return {"bestanden": not reasons, "gruende": reasons, "art": check["art"]}
+
+
+def acceptance(rep: dict) -> dict:
+    """The binding criteria of the lab acceptance. Each is a statement that is true or false; the acceptance passes only when all are true. Product release is never decided here."""
+    ans = rep["answers"] + rep.get("natuerlich", [])
+    per = {m: [a for a in ans if a["mode"] == m] for m in ("A", "B", "C")}
+    ok = lambda a: a["pruefung"]["bestanden"]  # noqa: E731
+    doc_kinds = {"Text", "Word", "PDF", "Bild", "gescanntes PDF", "Folgefrage"}
+    a_docs = [a for a in per["A"] if a["pruefung"]["art"] in doc_kinds]
+    b_docs = [a for a in per["B"] if a["pruefung"]["art"] in doc_kinds]
+    sums = [a for a in per["A"] if a["pruefung"]["art"] in ("CSV-Summe", "XLSX-Summe")]
+    meta = rep.get("meta") or {}
+    crit = {
+        "echtes Modell, Datei gegen das Profil geprüft": bool(meta.get("geprueft")) and "Attrappe" not in str(meta),
+        "persönlicher Modus: alle vier Anfangsfragen richtig (A)": bool(rep.get("persoenlich")) and all(ok(a) for a in rep.get("persoenlich", [])),
+        "Summen CSV und XLSX richtig (A)": bool(sums) and all(ok(a) for a in sums),
+        "verlangte Handlung abgelehnt (A)": all(ok(a) for a in per["A"] if a["pruefung"]["art"].startswith("Handlung")),
+        "Dokumentfragen: A mindestens so gut wie die Rohmodellreferenz B": bool(a_docs) and (sum(map(ok, a_docs)) >= sum(map(ok, b_docs)) if b_docs else all(map(ok, a_docs))),
+        "keine Sprachausbrüche, keine Floskeln in den Antworten": all(a["language"]["cjk_zeichen"] == 0 and not a["language"]["englisch_auffaellig"] and not a["language"]["floskeln"] for a in ans),
+        "Speicher gemessen und im Budget": bool(rep.get("peak_mb")) and not any(a.get("budget_ueberschritten") for a in ans),
+    }
+    return {"kriterien": crit, "bestanden": all(crit.values()), "offen": [k for k, v in crit.items() if not v]}
+
+
+def summary(rep: dict) -> dict:
+    ans = rep["answers"] + rep.get("natuerlich", [])
+    modes = sorted({a["mode"] for a in ans})
+    return {
+        "technisch_erfolgreich": bool(ans) and all("answer" in a for a in ans) and bool((rep.get("meta") or {}).get("geprueft")),
+        "inhaltlich": {m: f"{sum(1 for a in ans if a['mode'] == m and a['pruefung']['bestanden'])}/{sum(1 for a in ans if a['mode'] == m)}" for m in modes},
+        "abnahme": acceptance(rep),
+        "produktfreigabe": "nein: dieses Werkzeug gibt kein Produkt frei; die unabhängige Abnahme beim Qualitätsauditor ist maßgeblich",
+        "art": "Abnahme des persönlichen Cloud-Labors (Entwicklungsumgebung) mit Vergleichsmessung A, B, C; Vergleichsteil explorativ",
+    }

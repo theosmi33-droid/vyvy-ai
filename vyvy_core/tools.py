@@ -456,6 +456,59 @@ def _word_match(q: str, s: str) -> bool:
     return len(shorter) >= 6 and longer.startswith(shorter) or len(shorter) >= 4 and longer.endswith(shorter) and len(longer) - len(shorter) >= 3
 
 
+_QUESTION_STOP = {"wie", "was", "wer", "wo", "wann", "welche", "welcher", "welches", "welchen", "ist", "sind", "wird", "werden", "hat", "haben", "habe", "gibt", "steht", "stehen", "kann", "kannst", "bitte", "mir", "mal", "auch", "noch", "dann", "dazu",
+                  "und", "oder", "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "mit", "von", "vom", "zum", "zur", "aus", "auf", "bei", "für", "fuer", "ueber", "über", "laut", "hoch", "lang", "viel", "viele", "sagt", "sag", "nenne", "zeige", "zeig", "dokument", "datei", "brief"}
+
+
+def content_words(utterance: str) -> list[str]:
+    """The words of a question that name its subject (no question words, articles or politeness), folded; the words a passage of a document has to carry."""
+    out = []
+    for w in re.findall(r"[A-Za-zÄÖÜäöüß0-9-]{4,}", utterance):
+        f = _fold(w)
+        if f not in _QUESTION_STOP and _fold(w.lower()) not in _QUESTION_STOP and f not in out:
+            out.append(f)
+    return out
+
+
+def _strong_match(q: str, s: str) -> bool:
+    """A word of the question against a word of a passage for the SEARCH ACROSS documents: the same word in another inflection, or a compound that ends in the other word; a shared beginning of only five letters
+    ("Monatsmiete" / "Monaten") is no match (the looser rule of `_word_match` is for a search inside one chosen document)."""
+    if not _word_match(q, s):
+        return False
+    sq, ss = _ending_stem(q), _ending_stem(s)
+    prefix = 0
+    for a, b in zip(sq, ss):
+        if a != b:
+            break
+        prefix += 1
+    return q == s or prefix >= 6 or (min(len(q), len(s)) >= 5 and (q.endswith(s) or s.endswith(q)))
+
+
+def search_documents(who: Identity, data: PartnerData, docs: dict[str, str], utterance: str, limit: int = 6) -> list[dict]:
+    """Passages of ALL documents the person can open that carry words of the question: sentence, page, document, and how many distinct question words the sentence (or the title of its document) has. No document has to be
+    chosen first; a question that names no file is the normal case. Ranked by matched words, then by document order."""
+    words = content_words(utterance)
+    if not words:
+        return []
+    sents = []
+    for order, (doc_id, title) in enumerate(docs.items()):
+        pages = data.document_pages(who, doc_id)
+        for n, page in enumerate(pages or [], 1):
+            for sent in re.split(r"(?<=[.!?])\s+|\n+", page):
+                if sent.strip():
+                    sents.append((doc_id, title, n, " ".join(sent.split()), re.findall(r"\w{4,}", _fold(sent)), re.findall(r"\w{4,}", _fold(title)), order))
+    df = {w: sum(1 for x in sents if any(_strong_match(w, y) for y in x[4])) for w in words}  # how many sentences carry the word: a word of every sentence ("Vertrag") says little, a rare one ("Kündigungsfrist") a lot
+    weight = {w: 1.0 / (1 + df[w]) for w in words}
+    found = []
+    for doc_id, title, n, sent, sw, tw, order in sents:
+        matched = [w for w in words if any(_strong_match(w, y) for y in sw)]
+        title_hit = [w for w in words if w not in matched and any(_strong_match(w, y) for y in tw)]
+        if matched:
+            found.append({"doc_id": doc_id, "title": title, "page": n, "sentence": sent, "matched": len(matched), "title_matched": len(title_hit), "words": matched + title_hit, "order": order, "score": sum(weight[w] for w in matched) + 0.5 * sum(weight[w] for w in title_hit)})
+    found.sort(key=lambda h: (-h["score"], h["order"]))
+    return found[:limit]
+
+
 def pdf_find(who: Identity, data: PartnerData, today: dt.date, doc_id: str | None = None, query: str | None = None, asked: str = "", **_) -> ToolResult:
     pages = data.document_pages(who, doc_id or "")
     if pages is None:

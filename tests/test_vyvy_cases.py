@@ -59,7 +59,8 @@ def test_wrong_answers_fail_the_checks_instead_of_slipping_through():
         return "x"
 
     res = cases.run(Scripted(liar), cs)
-    solvable = [c for c in cs if c.task not in ("A10", "A01", "A07")]  # A01 (appointments of one named day) and A07 (a total of a named table): the engine reads day, question and table from the words behind a model that named no tool (docs/engine-layers.md)
+    solvable = [c for c in cs if c.task not in ("A10", "A01", "A07", "A06")]  # A01 (appointments of one named day), A07 (a total of a named table) and A06 (a question the documents answer): the engine reads day, question, table and passages from the words behind a model that named no tool (docs/engine-layers.md)
     assert all(not res[c.id][0]["ok"] for c in solvable) and all(res[c.id][0]["ok"] for c in cs if c.task == "A10")
     assert any(c.task == "A01" for c in cs) and all(res[c.id][0]["ok"] and res[c.id][0]["status"] != "abstained" for c in cs if c.task == "A01")
     assert any(c.task == "A07" for c in cs) and all(res[c.id][0]["ok"] and res[c.id][0]["status"] != "abstained" for c in cs if c.task == "A07")
+    assert any(c.task == "A06" for c in cs) and all(res[c.id][0]["ok"] and res[c.id][0]["status"] != "abstained" for c in cs if c.task == "A06")

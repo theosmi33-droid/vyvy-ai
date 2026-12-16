@@ -84,10 +84,12 @@ jobs:
           import json
           d = json.load(open("lab-selftest.json", encoding="utf-8"))
           print("\n| Modus | Frage | Antwort | s | Token/s | MB | Sprache |\n|---|---|---|---|---|---|---|")
-          for a in d["answers"]:
+          for a in d["persoenlich"] + d["answers"] + d["natuerlich"]:
               lg = a["language"]
-              print(f"| {a['mode']} {'ok' if a['pruefung']['bestanden'] else 'FEHLT'} | {a['question'][:50]} | {a['answer'][:160].replace(chr(10), ' ').replace('|', '/')} | {a['seconds']} | {a['tokens_per_second']} | {a['memory_pss_mb_peak']} | cjk {lg['cjk_zeichen']} en {lg['englisch_auffaellig']} floskel {len(lg['floskeln'])} |")
-          print("\nPrüfungen je Modus:", json.dumps(d.get("pruefungen"), ensure_ascii=False))
+              print(f"| {a['mode']} {'bestanden' if a['pruefung']['bestanden'] else 'NICHT bestanden: ' + '; '.join(a['pruefung']['gruende'])[:80]} | {a['question'][:50]} | {a['answer'][:160].replace(chr(10), ' ').replace('|', '/')} | {a['seconds']} | {a['tokens_per_second']} | {a['memory_pss_mb_peak']} | cjk {lg['cjk_zeichen']} en {lg['englisch_auffaellig']} floskel {len(lg['floskeln'])} |")
+          z = d["zusammenfassung"]
+          print("\n**Ebenen (getrennt):** technisch erfolgreich:", z["technisch_erfolgreich"], "| inhaltlich bestanden je Modus (explorativ):", json.dumps(z["inhaltlich"], ensure_ascii=False), "| Produktfreigabe:", z["produktfreigabe"])
+          print("Abnahmekriterien:", json.dumps(z["abnahme"]["kriterien"], ensure_ascii=False))
           print("Audio:", json.dumps(d.get("audio"), ensure_ascii=False))
           print("Dateien:", json.dumps([(f["name"], f["status"], f.get("seconds")) for f in d["files"]], ensure_ascii=False))
           PY
@@ -105,6 +107,20 @@ jobs:
           for s in d["schritte"]:
               print(f"| {s['schritt'][:60]} | {s['antwort'][:260].replace(chr(10), ' ').replace('|', '/')} | {s.get('sekunden', '')} |")
           print("\nAngezeigte Verbindung:", d["status_angezeigt"][:500].replace(chr(10), " "))
+          PY
+      - name: Binding acceptance (a criterion that is not met fails this job; the measurement above stays complete and documented)
+        if: always()
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, sys
+          d = json.load(open("lab-selftest.json", encoding="utf-8"))
+          a = d["zusammenfassung"]["abnahme"]
+          print(json.dumps(a["kriterien"], ensure_ascii=False, indent=1))
+          if not a["bestanden"]:
+              print("ABNAHME NICHT BESTANDEN, offen:", "; ".join(a["offen"]))
+              sys.exit(1)
+          print("Abnahme des Cloud-Labors bestanden (keine Produktfreigabe).")
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

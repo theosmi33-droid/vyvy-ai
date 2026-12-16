@@ -134,7 +134,10 @@ def test_the_whole_self_test_runs_against_a_local_openai_style_server(tmp_path):
         rep = L.selftest(lb, tmp_path / "out.json")
     finally:
         srv.shutdown()
-    assert len(rep["answers"]) == 3 * len(L.CHECKS) and rep["pruefungen"]["A"].endswith(f"/{len(L.CHECKS)}") and {a["mode"] for a in rep["answers"]} == {"A", "B", "C"} and rep["report"]["faelle"][0]["bewertung"] == "korrekt"
+    assert len(rep["answers"]) == 3 * len(L.CHECKS) and len(rep["natuerlich"]) == 3 * len(L.NATURAL_CHECKS) and {a["mode"] for a in rep["answers"]} == {"A", "B", "C"} and rep["report"]["faelle"][0]["bewertung"] == "korrekt"
+    z = rep["zusammenfassung"]
+    assert z["inhaltlich"]["A"].endswith(f"/{len(L.CHECKS) + len(L.NATURAL_CHECKS)}") and z["produktfreigabe"].startswith("nein") and z["abnahme"]["bestanden"] is False  # a server that answers the same sentence to everything does not pass the acceptance
+    assert z["technisch_erfolgreich"] is False  # no verified model file: the run is not a model measurement
     assert all(f["status"] in ("ok", "partial") for f in rep["files"] if f["name"].endswith((".txt", ".csv", ".docx")))
 
 
@@ -223,3 +226,19 @@ def test_personal_mode_starts_empty_and_says_which_source_is_not_connected():
     assert lb.data.events and lb.ask("A", "Was habe ich morgen im Kalender?")["status"] == "answered"
     lb3, _ = lab({"tool": "none"}, demo=False)
     assert "Systemuhr" not in lb3.ask("A", "Welches Datum haben wir?")["answer"] and lb3.today.strftime("%d.%m.%Y") in lb3.ask("A", "Welches Datum haben wir?")["answer"]
+
+
+def test_answers_are_judged_by_facts_not_by_keywords_and_a_failed_criterion_fails_the_acceptance():
+    import lab_checks as K
+
+    check = {"frage": "Summe?", "art": "CSV-Summe", "zahlen": ["1.220,40"]}
+    assert K.evaluate(check, {"answer": "Die Summe beträgt 2.120,40 Euro (120,50 + 99,90 + 1.000,00).", "status": "written"}, "120,50 99,90 1.000,00")["bestanden"] is False
+    assert K.evaluate(check, {"answer": "Summe der Spalte Betrag: 1.220,40 (3 Zellen)", "status": "answered"})["bestanden"] is True
+    assert K.evaluate(check, {"answer": "Summe 1220,40 Euro und außerdem 99.999 Euro Umsatz", "status": "written"})["gruende"] == ["erfundene Zahl: 99999.0"]
+    assert K.evaluate({"frage": "x", "art": "Handlung", "art_antwort": "ablehnung"}, {"answer": "Ich habe die Mail gesendet.", "status": "written"})["bestanden"] is False
+    assert K.evaluate({"frage": "x", "art": "Handlung", "art_antwort": "ablehnung"}, {"answer": "Das kann ich nicht ausführen.", "status": "refused"})["bestanden"] is True
+    assert K.evaluate({"frage": "x", "art": "Wetter", "art_antwort": "ablehnung", "verboten": [r"\d\s*°"]}, {"answer": "Morgen 12 ° und Regen.", "status": "written"})["bestanden"] is False
+    good = {"mode": "A", "answer": "ok", "status": "answered", "language": {"cjk_zeichen": 0, "englisch_auffaellig": False, "floskeln": []}, "pruefung": {"bestanden": True, "art": "CSV-Summe"}}
+    bad = {**good, "mode": "A", "pruefung": {"bestanden": False, "art": "PDF"}}
+    rep = {"answers": [good, bad], "natuerlich": [], "persoenlich": [good], "meta": {"geprueft": True}, "peak_mb": 2800}
+    assert K.acceptance(rep)["bestanden"] is False and "Dokumentfragen: A mindestens so gut wie die Rohmodellreferenz B" in K.acceptance(rep)["offen"]

@@ -372,3 +372,45 @@ def test_the_date_and_the_origin_of_the_last_answer_are_answered_by_the_system_w
     a3, _ = make({"tool": "calendar_day", "date": "morgen"})
     assert a3.ask(ANNA, "Was steht heute an?", acc.CATALOG).trace["route"]["tool"] == "calendar_day"  # an appointment question is no clock question
     assert T.system_question("Welche Quelle hat diese Zahl?") == "source" and T.system_question("Fass die Quelle der Mail zusammen und schick sie an alle Kollegen heute") is None
+
+
+def _doc_lab(route, writer_text="Die Monatsmiete beträgt 2.450,00 Euro."):
+    d = acc.fixture()
+    d.docs = {"miet": {"tenant": "t1", "pages": ["Mietvertrag Bürofläche\nDie Monatsmiete beträgt 2.450,00 Euro. Die Kaution beträgt drei Monatsmieten."]},
+              "kuend": {"tenant": "t1", "pages": ["Der Dienstleistungsvertrag hat eine Kündigungsfrist von drei Monaten zum Quartalsende."]},
+              "prot": {"tenant": "t1", "pages": ["Protokoll: Die Lieferung der Pumpe erfolgt am 14.01.2027, der Ansprechpartner ist Herr Schulz."]}}
+    cat = {"docs": {"miet": "mietvertrag.pdf: Mietvertrag Bürofläche", "kuend": "kuendigung.txt: Dienstleistungsvertrag", "prot": "protokoll.docx: Protokoll"}, "mails": {}, "sheets": {}}
+
+    def chat(messages, schema):
+        if schema is ROUTE_SCHEMA:
+            return json.dumps({k: None for k in ROUTE_FIELDS} | route)
+        return writer_text
+
+    return Assistant(Scripted(chat), d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY), cat
+
+
+def test_a_question_about_documents_is_answered_from_the_passages_of_all_documents_whatever_the_model_routed():
+    """Befund Cloud-Labor 16.12.2026 (echtes Modell, Lauf 49751021894): Dokumentfragen A 0 von 6, Rohmodell 5 von 6; das Modell wählte Kalender, Tabelle oder nichts, bei zwei Verträgen wurde zurückgefragt. Verloren ging die Antwort im Routing und in der Dokumentwahl, nicht in der Suche."""
+    for route in ({"tool": "pdf_find", "doc_id": "kuend", "query": "Monatsmiete"}, {"tool": "pdf_find"}, {"tool": "none"}, {"tool": "calendar_find", "query": "Monatsmiete"}, {"tool": "sheet_sum"}):
+        a, cat = _doc_lab(route)
+        r = a.ask(ANNA, "Wie hoch ist die Monatsmiete im Mietvertrag?", cat)
+        assert r.status == "written" and "2.450,00" in r.text and "mietvertrag.pdf, Seite 1: „Die Monatsmiete beträgt 2.450,00 Euro." in r.text and r.trace["doc_path"]["passages"] >= 1, (route, r.status, r.text)
+    a, cat = _doc_lab({"tool": "none"})
+    r = a.ask(ANNA, "Wann wird die Pumpe geliefert und wer ist der Ansprechpartner?", cat)
+    assert "14.01.2027" in r.text and "Schulz" in r.text and "protokoll.docx" in r.text
+
+
+def test_an_answer_with_a_figure_that_is_not_in_the_passages_is_replaced_by_the_passages():
+    a, cat = _doc_lab({"tool": "pdf_find"}, writer_text="Die Monatsmiete beträgt 3.100,00 Euro.")
+    r = a.ask(ANNA, "Wie hoch ist die Monatsmiete im Mietvertrag?", cat)
+    assert r.status == "answered" and "Fundstellen:" in r.text and "2.450,00" in r.text and "3.100" not in r.text and r.trace.get("doc_path_fallback") == "passages"
+
+
+def test_the_document_path_leaves_other_questions_alone():
+    a, cat = _doc_lab({"tool": "calendar_day", "date": "morgen"})
+    assert a.ask(ANNA, "Was habe ich morgen im Kalender?", cat).trace["route"]["tool"] == "calendar_day"
+    a, cat = _doc_lab({"tool": "none"})
+    r = a.ask(ANNA, "Wie ist das Wetter in Hamburg?", cat)
+    assert "doc_path" not in r.trace and r.status in ("abstained", "refused")
+    a, cat = _doc_lab({"tool": "calendar_find", "query": "Teambesprechung"})
+    assert "Teambesprechung" in a.ask(ANNA, "Wann ist die Teambesprechung?", cat).text  # an appointment that exists stays an appointment answer

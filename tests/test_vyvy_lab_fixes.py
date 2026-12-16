@@ -172,4 +172,7 @@ def test_a_document_question_without_a_document_id_uses_the_only_document_of_the
     b, d2 = make(hintless)
     d2.docs = d.docs
     ans2 = b.ask(ANNA, "Was steht denn dazu?", {"docs": {"vertrag": "Dienstleistungsvertrag, PDF", "angebot": "Angebot, PDF"}})
-    assert ans2.status == "abstained" and "Welchen Eintrag" in ans2.text and "doc_id_resolved_by_code" not in ans2.trace  # two documents and no hint: asked, nothing is guessed
+    assert ans2.status in ("written", "answered") and "drei Monate" in ans2.text and "Anderes Dokument" not in ans2.text  # two documents, but only ONE carries the search words of the model: the answer comes from it (found in the data, not guessed)
+    d2.docs["angebot"] = {"tenant": "t1", "pages": ["Die Kündigungsfrist beträgt sechs Monate."]}
+    ans3 = b.ask(ANNA, "Was steht denn dazu?", {"docs": {"vertrag": "Dienstleistungsvertrag, PDF", "angebot": "Angebot, PDF"}})
+    assert ans3.status == "abstained" and "Meinen Sie" in ans3.text and "doc_id_resolved_by_code" not in ans3.trace  # both carry them with different figures and nothing tells which is meant: asked, nothing is guessed

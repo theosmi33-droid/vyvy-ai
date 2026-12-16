@@ -274,6 +274,7 @@ class Assistant:
         self.mailtrim = os.environ.get("VYVY_MAILTRIM") == "1" if mailtrim_on is None else mailtrim_on  # the model reads the mail without quotes and footers that carry no fact the rest lacks (mailtrim.py); the original stays
         self.audit, self.model_revision, self.runtime_revision = audit, model_revision, runtime_revision
         self.free_chat = os.environ.get("VYVY_FREE_CHAT") == "1"  # experimental, OFF: a general question the tools cannot answer is answered from the model's knowledge, labelled as such, with no tool, no data and no right (qualification required before it is switched on)
+        self.doc_path = os.environ.get("VYVY_DOC_PATH", "1") != "0"  # a question about the person's documents is answered from the passages of ALL documents, written by the model and checked against them (ON; "0" = the old search by one chosen document, for measurements)
         self.agent_cycle = os.environ.get("VYVY_AGENT_CYCLE") == "1" if agent_cycle is None else agent_cycle  # feature flag, OFF by default: conditional requests go to the agent cycle (cycle_path.py); everything else, and every fallback, stays on the established path
         self.seal = seal  # expiring confirmations (auth.ConfirmationSeal); without it the confirmation does not expire and the ledger refuses to forget outcomes
         self.ledger.register_confirmer(seal)
@@ -341,7 +342,8 @@ class Assistant:
 
     def _write(self, kind: str, r: T.ToolResult, utterance: str) -> tuple[str, int, dict]:
         task = {"summary": "Fasse die E-Mail in höchstens fünf Sätzen zusammen: wer will was, bis wann, welche Beträge oder Termine genannt sind.",
-                "draft": "Schreibe einen höflichen, sachlichen Antwortentwurf (Anrede, Text, Gruß). Gehe nur auf Punkte der E-Mail ein. Mache keine Zusagen zu Preisen, Terminen oder Fristen, die nicht in der E-Mail stehen."}[kind]
+                "draft": "Schreibe einen höflichen, sachlichen Antwortentwurf (Anrede, Text, Gruß). Gehe nur auf Punkte der E-Mail ein. Mache keine Zusagen zu Preisen, Terminen oder Fristen, die nicht in der E-Mail stehen.",
+                "doc": "Beantworte die Frage der Person knapp und genau in ein bis drei Sätzen, nur mit Angaben aus den Fundstellen der Unterlagen. Zahlen, Fristen, Daten und Namen stehen im Wortlaut der Fundstelle. Widersprechen sich zwei Unterlagen, nenne beide Angaben mit dem Namen der Unterlage. Steht die Antwort nicht in den Fundstellen, sage das offen."}[kind]
         used, last = 0, {"ok": False}
         shown, removed, forbidden = V.neutralise(r.allowed_text)  # an instruction inside the data never reaches the writer
         shown_model, trim_report = (mailtrim.trim(shown) if self.mailtrim else (shown, None))
@@ -472,6 +474,63 @@ class Assistant:
         ans.telemetry = self._rec.summary()
         event = ("purpose_declined" if ans.trace.get("ai_act") else "" if ans.trace.get("unsupported") else "authorization_denied") if ans.status in ("refused", "partial") and (ans.status == "refused" or ans.trace.get("ai_act")) else "injection_marker" if ans.trace.get("injection_markers") else ""
         return self._finish(who, ans, event=event)
+
+    def _doc_path(self, who: Identity, utterance: str, catalog: dict, tool: str, route: dict, trace: dict, used: int) -> Answer | None:
+        """A question about the person's documents: the passages of ALL documents that carry the words of the question are found by code, the model writes the answer from them, and the answer is checked against them
+        (numbers, dates and names must stand in the passages); if no checked text results, the passages themselves are shown. No document has to be named, none is chosen by a guess, and nobody is asked "which file?"
+        while the passages answer the question. It takes over when the model chose the document search, and when it chose nothing, an appointment or a task search that finds nothing, if the documents do carry the
+        words of the question (found in the data, not guessed from the wording). An invoice field is still read and calculated by code (invoice_answer) and keeps its own path."""
+        docs, today = catalog.get("docs") or {}, self.today()
+        words_from = utterance
+        if tool == "pdf_find":
+            chosen = str(route.get("doc_id") or "")
+            if len(docs) < 2:
+                return None  # one document only: the old resolution reads it
+            if chosen in docs:
+                from . import invoice_answer
+
+                if invoice_answer.answer(self.data.document_pages(who, chosen) or [], str(route.get("query") or ""), utterance) is not None:
+                    return None  # an invoice field is calculated by code
+            words_from = str(route.get("query") or "") or utterance  # the model's own search words: the passages must carry THEM, not any word of the sentence
+        elif tool in ("none", "calendar_find", "tasks_find") or (tool == "sheet_sum" and not catalog.get("sheets")):
+            if tool == "calendar_find" and T.calendar_find(who, self.data, today, query=str(route.get("query") or utterance)).ok:
+                return None
+            if tool == "tasks_find" and T.tasks_find(who, self.data, today, query=str(route.get("query") or utterance)).ok:
+                return None
+        else:
+            return None
+        hits = T.search_documents(who, self.data, docs, words_from)
+        if not hits:
+            return None
+        if tool == "pdf_find" and str(route.get("doc_id") or "") in docs:  # the model chose a document: it stays the choice when that document carries the words about as well as the best one, otherwise the model chose the wrong file
+            if max((h["score"] for h in hits if h["doc_id"] == route["doc_id"]), default=0.0) >= 0.6 * hits[0]["score"]:
+                return None
+        covered = {w for h in hits if h["doc_id"] == hits[0]["doc_id"] for w in h["words"]}  # the question words that ONE document carries (in its sentences or its title)
+        if len(covered) < (1 if tool == "pdf_find" else min(2, len(T.content_words(words_from)))):
+            return None
+        keep = [h for h in hits if h["score"] >= 0.6 * hits[0]["score"]][:5]  # the passages that carry the rare words of the question; equal ones of different documents stay side by side (they may contradict each other: the writer must say so)
+        by_doc: dict[str, set] = {}
+        for h in keep:
+            by_doc.setdefault(h["doc_id"], set()).update(V._numbers(h["sentence"]) | set(re.findall(r"(?i)\b(?:ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|hundert|tausend)\w*\b", h["sentence"].lower())))  # figures and spelled-out numbers
+        best = {i: max(h["score"] for h in keep if h["doc_id"] == i) for i in by_doc}
+        if len(by_doc) >= 2 and len({frozenset(v) for v in by_doc.values()}) > 1 and min(best.values()) >= 0.85 * max(best.values()) and not str(route.get("doc_id") or "") in by_doc:
+            # two documents give DIFFERENT figures for the same question and nothing in the words tells which one is meant (two versions of a price list): that is a real ambiguity, so it is asked, never guessed
+            opts = {i: docs[i] for i in by_doc}
+            trace["clarify"] = {"field": "doc_id", "kind": "object", "tool": "pdf_find", "route": {"query": " ".join(T.content_words(utterance))}, "utterance": utterance, "options": opts}
+            return Answer("abstained", "Meinen Sie " + " oder ".join(f"„{t}“" for t in list(opts.values())[:3]) + "? Die Unterlagen nennen dazu verschiedene Angaben.", trace=trace, completion_tokens=used)
+        name = lambda h: h["title"].split(":")[0]  # noqa: E731 - a title may carry a first line after the file name
+        lines = [f"[{name(h)}, Seite {h['page']}] {h['sentence']}" for h in keep]
+        sources = [f"{name(h)}, Seite {h['page']}" for h in keep]
+        r = T.ToolResult(needs_llm=True, allowed_text="\n".join(lines), sources=sources, data={"kind": "doc", "body": "\n".join(lines)})
+        trace.update({"tool": "pdf_find", "route": {"tool": "pdf_find", "doc_id": keep[0]["doc_id"], "query": " ".join(T.content_words(utterance))}, "doc_path": {"passages": len(keep), "documents": sorted({h["doc_id"] for h in keep}), "model_choice": tool}})
+        trace["injection_markers"] = V.injection_markers(r.allowed_text)
+        text, more, info = self._write("doc", r, utterance)
+        trace.update(info)
+        used += more
+        if text:
+            quotes = "\n".join(f"- {name(h)}, Seite {h['page']}: „{h['sentence']}“" for h in keep[:3])  # the proof next to the answer: the passages the answer rests on
+            return Answer("written", f"{text}\n\nQuelle:\n{quotes}", sources=sources, trace=trace, completion_tokens=used)
+        return Answer("answered", "Fundstellen:\n" + "\n".join(f"{name(h)}, Seite {h['page']}: „{h['sentence']}“" for h in keep), sources=sources, trace={**trace, "doc_path_fallback": "passages"}, completion_tokens=used)
 
     def _system_answer(self, kind: str) -> Answer:
         if kind == "clock":
@@ -921,6 +980,8 @@ class Assistant:
             return Answer("abstained", "Worauf bezieht sich das? Bitte nennen Sie den Termin oder Tag, den Sie meinen.", trace=trace, completion_tokens=used)
         if tool == "none" and route_override is None and self.free_chat and T.free_chat_ok(utterance, catalog):
             return self._free_chat(who, utterance, trace, used)
+        if route_override is None and self.doc_path and catalog.get("docs") and (docans := self._doc_path(who, utterance, catalog, tool, route, trace, used)) is not None:
+            return docans
         if tool not in T.TOOLS:
             return Answer("abstained", "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.", trace=trace, completion_tokens=used)
         args = {k: route.get(k) for k in ARG_FIELDS if route.get(k) is not None}
