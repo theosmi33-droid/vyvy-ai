@@ -285,7 +285,7 @@ class Lab:
         try:
             chat, _ = self._chat("A")
             self.assistant.chat = self.assistant.route_chat = chat
-            self.assistant.kern(WHO, "Hallo", self.catalog, self.web_search, None, False, self.kern_nativ, threading.Event(), [])
+            self.assistant.kern(WHO, "Hallo", self.catalog, self.web_search, None, bool(self.zentral and self.experimental), self.kern_nativ, threading.Event(), [])  # the same tools as a real question: the same beginning in the cache
         except Exception:  # noqa: BLE001 - warming is an optimisation; the first question loads the model itself if it failed
             pass
         return round(time.monotonic() - t0, 1)

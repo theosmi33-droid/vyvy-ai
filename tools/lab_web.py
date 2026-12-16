@@ -81,7 +81,10 @@ def create_app(lab: Lab) -> FastAPI:
         if "model" in body and lab.backend is not None and body["model"] in CLASSES:
             lab.backend.select(body["model"])
         if "web" in body:
+            neu = bool(body["web"]) != lab.web_search
             lab.set_web(bool(body["web"]))
+            if neu and lab.backend is not None and not getattr(lab, "_web_busy", False):
+                threading.Thread(target=lab.vorwaermen, daemon=True).start()  # the tool list changed: the server reads the new end of the instructions now, not at the next question
         if "memory" in body:
             lab.set_lernen(bool(body["memory"]))
         return _state(lab)
