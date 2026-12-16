@@ -105,6 +105,7 @@ class Lab:
         self.meta = meta or {}
         self.whisper_cli, self.whisper_model = whisper_cli, whisper_model
         self.backend = backend
+        self.web_search = False  # the person's switch for the public web search (default off); enforced in the core, not by the model
         self.experimental = True  # the experimental abilities beyond A11 (draft, calculation, general answer, journey) are on in the personal lab and off in the measurements of the original twelve tasks
         self.fixed_chats = chats or ({"A": LlamaServer(url, timeout=600), "B": LlamaServer(url, timeout=600), **({"C": LlamaServer(official_url, timeout=600)} if official_url else {})} if url else {})
         self.server_pid = server_pid or (backend.pids if backend else (lambda: []))
@@ -133,6 +134,9 @@ class Lab:
         """Synthetic calendar, tasks and mail on or off. Changing it starts clean (conversations and attachments are dropped): an answer must never mix demo data and an empty personal state."""
         self.demo = bool(on)
         self.clear_files()
+
+    def set_web(self, on: bool) -> None:
+        self.web_search = bool(on)
 
     def new_session(self) -> str:
         """A new conversation: its own assistant state (the engine's follow-up memory) and its own plain conversations for modes B and C. Kept in memory only, until the person deletes it."""
@@ -285,7 +289,7 @@ class Lab:
                 missing, kern_tried = self._unconnected(tool), False
                 if self.experimental and (missing or self.assistant.kern_allowed(a)) and not self.assistant.guard_declined(a):  # the general solver tries what the established path cannot, never after a guard's decline
                     self.assistant.history = self.assistant.history[:-1] if missing else self.assistant.history
-                    k = self.assistant.kern(WHO, question, self.catalog)
+                    k = self.assistant.kern(WHO, question, self.catalog, self.web_search)
                     kern_tried = True
                     if k is not None and (k.status == "answered" or "Das habe ich gefunden" in k.text):  # a checked answer, or at least what was really found instead of a standard refusal
                         a, missing, tool = k, "", "kern"

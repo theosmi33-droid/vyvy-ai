@@ -15,8 +15,10 @@ import datetime as dt
 import ipaddress
 import json
 import re
+import html
 import socket
 import time
+import urllib.robotparser
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -37,10 +39,16 @@ QUELLEN = {
     "umkreis": {"was": "Orte einer Art (z. B. hotel, restaurant, apotheke) im Umkreis von etwa 2 km um einen Ort (Name genügt), ohne Preise", "args": ["art", "ort"], "orte": ["ort"],
                 "url": "https://nominatim.openstreetmap.org/search?q={art}&format=json&limit=8&bounded=1&viewbox={ort.lon-0.02},{ort.lat+0.02},{ort.lon+0.02},{ort.lat-0.02}", "felder": [("name", "name", 1)]},
     "fahrstrecke": {"was": "Autostrecke zwischen zwei Orten (Namen genügen): liefert km und minuten", "args": ["von", "nach"], "orte": ["von", "nach"],
-                    "url": "https://router.project-osrm.org/route/v1/driving/{von.lon},{von.lat};{nach.lon},{nach.lat}?overview=false", "felder": [("routes.0.distance", "km", 0.001), ("routes.0.duration", "minuten", 1 / 60)]},
+                    "url": "https://router.project-osrm.org/route/v1/driving/{von.lon},{von.lat};{nach.lon},{nach.lat}?overview=false", "felder": [("routes.0.distance", "km", 0.001, "einfache Strecke"), ("routes.0.duration", "minuten", 1 / 60, "einfache Fahrzeit")]},
 }
+QUELLEN["wikipedia"] = {"was": "Websuche in der freien Enzyklopädie (Wikipedia): Titel und Auszug der besten Treffer, aktuelle und allgemeine Sachfragen", "args": ["suche"],
+                        "url": "https://de.wikipedia.org/w/api.php?action=query&list=search&srsearch={suche}&format=json&srlimit=4&utf8=1", "liste": "query.search", "felder": [("title", "titel", 1), ("snippet", "auszug", 1)]}
+QUELLEN["wikipedia_artikel"] = {"was": "Einleitung eines Wikipedia-Artikels lesen (Titel genau wie im Suchergebnis)", "args": ["titel"],
+                                "url": "https://de.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles={titel}&format=json&redirects=1&utf8=1", "liste": "query.pages.*", "felder": [("extract", "text", 1)]}
 # Was keine zulässige freie Quelle liefert, steht hier und wird dem Modell gesagt, damit es nichts erfindet.
-LUECKEN = "Keine freie Quelle eingebunden für: Preise und Fahrpläne von Bahn und Flug, Hotelpreise, Mietwagen, Nachrichten, Kurse. Diese Angaben nie schätzen oder erfinden; als nicht abrufbar nennen."
+LUECKEN = ("Keine freie Quelle eingebunden für: Preise und Fahrpläne von Bahn und Flug, Hotelpreise, Mietwagen, Nachrichten, Kurse; die Websuche sucht nur in der Wikipedia, andere öffentliche Seiten liest `seite` nur über eine bekannte Adresse. "
+           "Diese Angaben nie schätzen oder erfinden; als nicht abrufbar nennen.")
+NETZ = set(QUELLEN) | {"seite"}  # tools that leave the machine: only available when the person switched the web search on
 
 
 @dataclass
@@ -50,13 +58,15 @@ class Werkzeug:
     args: list[str]
 
 
-def registry(unterlagen: bool) -> list[Werkzeug]:
+def registry(unterlagen: bool, web: bool = False) -> list[Werkzeug]:
     out = [Werkzeug("rechne", "Exakte Rechnung. args = [Name, Ausdruck]; erlaubt + - * / und Klammern, Prozent als 19/100; nur Zahlen aus Anfrage, Ergebnissen und Unterlagen sowie früheren Rechnungen (per Name)", ["name", "ausdruck"]),
            Werkzeug("datum", "Datum und Wochentag aus Worten (heute, morgen, nächsten Dienstag, 24.12.): args = [nur die Tagesangabe, ohne Uhrzeit]", ["ausdruck"]),
            Werkzeug("zeit", "Zeitrechnung: Zeitpunkt plus oder minus Minuten. args = [Zeitpunkt als TT.MM.JJJJ HH:MM, Minuten (negativ = früher)]", ["zeitpunkt", "minuten"])]
     if unterlagen:
         out.append(Werkzeug("unterlagen", "Fundstellen aus den hochgeladenen Unterlagen des Gesprächs: args = [Suchwörter]", ["suche"]))
-    return out + [Werkzeug(n, q["was"], q["args"]) for n, q in QUELLEN.items()]
+    if not web:  # the switch is enforced here and again in `fuehre_aus`: without it the network tools do not exist for the model
+        return out
+    return out + [Werkzeug(n, q["was"], q["args"]) for n, q in QUELLEN.items()] + [Werkzeug("seite", "Öffentliche Webseite per Adresse lesen (https, nur Text, robots.txt beachtet): args = [Adresse]", ["adresse"])]
 
 
 @dataclass
@@ -66,9 +76,11 @@ class Lauf:
     daten: str = ""  # alles, was die Antwort belegen darf: Anfrage, Ergebnisse, Rechnungen
     rechnungen: dict = field(default_factory=dict)
     protokoll: list = field(default_factory=list)
+    werte: list = field(default_factory=list)  # (written forms of a number, meaning tag): "776,7" is a single route
     funde: list = field(default_factory=list)  # what the tools really returned (shown when no checked answer results)
     web: int = 0
     last_call: str = ""
+    web_erlaubt: bool = False
 
 
 def _sicher(host: str) -> None:
@@ -101,6 +113,79 @@ def _hole(url: str, hosts: set[str]) -> object:
 _hole.last = {}
 
 
+_ROBOTS: dict = {}
+# meaning tags and the wordings that contradict them (generic: the tag comes from the tool's field or the name of a calculation, never from the topic of the request)
+WIDERSPRUCH = {"einfach": r"hin\s*(?:und|-|/)\s*(?:zur[üu]ck|r[üu]ck)|r[üu]ckfahrt|insgesamt|gesamt|beide[rn]?\s+richtung",
+               "gesamt": r"\beinfach\w*|eine[rn]?\s+richtung|pro\s+richtung|je\s+richtung|nur\s+hin",
+               "netto": r"\bbrutto\b|inklusive\s+(?:mehrwertsteuer|mwst|umsatzsteuer)|inkl\.?\s*(?:mwst|ust)",
+               "brutto": r"\bnetto\b|ohne\s+(?:mehrwertsteuer|mwst|umsatzsteuer)|exklusive\s+(?:mehrwertsteuer|mwst)"}
+
+
+def _zahlformen(v: str) -> set[str]:
+    """The written forms of a number in a text: "776.7" as "776,7" and "776.7", "457.0" as "457"."""
+    m = re.search(r"-?\d+(?:[.,]\d+)?", v)
+    if not m:
+        return set()
+    z = m.group(0).replace(",", ".")
+    out = {z.replace(".", ","), z}
+    if z.endswith(".0"):
+        out.add(z[:-2])
+    if "." in z:
+        out.add(z.split(".")[0])
+    return {x for x in out if x}
+
+
+def _tag_von_namen(name: str) -> str:
+    n = name.lower()
+    return "gesamt" if re.search(r"gesamt|insgesamt|summe|hin_?und|hinrueck|total", n) else "netto" if "netto" in n else "brutto" if "brutto" in n else ""
+
+
+def _roh(url: str) -> tuple[int, str, bytes, str]:
+    """One GET without following a redirect; every hop is checked by the caller. Returns (status, location, body, content type)."""
+    p = urllib.parse.urlsplit(url)
+    _sicher(p.hostname)
+    wait = 1.1 - (time.monotonic() - _hole.last.get(p.hostname, 0.0))
+    if wait > 0:
+        time.sleep(wait)
+    _hole.last[p.hostname] = time.monotonic()
+    op = urllib.request.build_opener(_KeineWeiterleitung)
+    try:
+        with op.open(urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,text/plain,application/json"}), timeout=20) as r:  # noqa: S310 - https and public address checked above
+            return r.status, "", r.read(MAX_BYTES), r.headers.get("Content-Type", "")
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers.get("Location", "") if e.code in (301, 302, 303, 307, 308) else "", b"", ""
+
+
+def lies_seite(url: str, roh=None) -> str:
+    """A public https page as plain text (at most 3000 characters). Up to three redirects, each hop checked again (https, public address); robots.txt of the host is obeyed; only text types; no script, no style, no markup."""
+    roh = roh or _roh
+    for _ in range(4):
+        p = urllib.parse.urlsplit(url)
+        if p.scheme != "https" or not p.hostname or p.username or (p.port not in (None, 443)):
+            raise ValueError("nur https-Adressen auf dem Standardport")
+        if p.hostname not in _ROBOTS:
+            rp = urllib.robotparser.RobotFileParser()
+            try:
+                st, _, body, _ = roh(f"https://{p.hostname}/robots.txt")
+                rp.parse(body.decode("utf-8", "replace").splitlines() if st == 200 else [])
+            except (ValueError, OSError):
+                rp.parse([])
+            _ROBOTS[p.hostname] = rp
+        if not _ROBOTS[p.hostname].can_fetch(USER_AGENT, url):
+            raise ValueError("robots.txt der Seite verbietet das Lesen")
+        status, ort, body, ctype = roh(url)
+        if ort:
+            url = urllib.parse.urljoin(url, ort)
+            continue
+        if status != 200 or not re.match(r"(?i)text/|application/json", ctype):
+            raise ValueError(f"Seite nicht lesbar (Status {status}, Typ {ctype[:30] or '?'})")
+        text = body.decode("utf-8", "replace")
+        text = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", text)
+        text = html.unescape(re.sub(r"(?s)<[^>]+>", " ", text))
+        return re.sub(r"\s+", " ", text).strip()[:3000]
+    raise ValueError("zu viele Weiterleitungen")
+
+
 def _formen(text: str) -> str:
     """The numbers of a result also in German notation ("776.7" as "776,7", "777.0" as "777"), so that the answer may write them as people do; the check then finds their source."""
     return re.sub(r"(?<![\w.,])(\d+)\.0\b", r"\1", re.sub(r"(?<![\w.,])(\d+)\.(\d+)\b", r"\1,\2", text))
@@ -108,7 +193,7 @@ def _formen(text: str) -> str:
 
 def _pfad(obj, pfad: str):
     for k in pfad.split("."):
-        obj = obj[int(k)] if isinstance(obj, list) else obj[k]
+        obj = obj[int(k)] if isinstance(obj, list) else next(iter(obj.values())) if k == "*" else obj[k]
     return obj
 
 
@@ -124,7 +209,9 @@ def _fuelle(vorlage: str, werte: dict[str, str]) -> str:
 def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=None) -> str:
     """Run one tool; returns the observation text (untrusted data). Raises ValueError for a refused call."""
     args = [str(a) for a in args]
-    if name in QUELLEN and any(not re.fullmatch(r"-?\d+\.\d+", a.strip()) and (W.EMAIL.search(a) or W.IBAN.search(a) or W.PHONE.search(a) or W.LONG_DIGITS.search(a)) for a in args):  # only what leaves the machine is screened; a plain decimal (a coordinate) is no personal datum
+    if name in NETZ and not lauf.web_erlaubt:
+        raise ValueError("Die Websuche ist ausgeschaltet")  # enforced here, independent of what the model asks for
+    if name in NETZ and any(not re.fullmatch(r"-?\d+\.\d+", a.strip()) and (W.EMAIL.search(a) or W.IBAN.search(a) or W.PHONE.search(a) or W.LONG_DIGITS.search(a)) for a in args):  # only what leaves the machine is screened; a plain decimal (a coordinate) is no personal datum
         raise ValueError("Argument enthält Adresse, Kontonummer, Telefon oder eine lange Zahl")
     if name == "rechne":
         n, expr = re.sub(r"\W", "", args[0].lower()), args[1]
@@ -133,6 +220,8 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         lauf.rechnungen[n] = wert
         shown = T.de_number(wert.quantize(Decimal("0.01")))
         lauf.daten += f"\n{n} = {shown}"
+        if (tag := _tag_von_namen(n)):
+            lauf.werte.append((_zahlformen(shown), tag))
         return f"{n} = {expr} = {shown}"
     if name == "datum":
         cues = T.date_cues(re.sub(r"\b\d{1,2}(?::\d{2})?\s*Uhr\b|\b\d{1,2}:\d{2}\b", "", args[0]), dt.date.fromisoformat(lauf.heute))  # a time of day is no date ("Dienstag um 10 Uhr")
@@ -150,6 +239,14 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             raise ValueError("Format: TT.MM.JJJJ HH:MM und Minuten") from None
         t = f"{T.WEEKDAYS[t1.weekday()]}, {t1.strftime('%d.%m.%Y %H:%M')} Uhr"
         lauf.daten += "\n" + t
+        return t
+    if name == "seite":
+        if lauf.web >= MAX_WEB:
+            raise ValueError("Netzbudget aufgebraucht")
+        lauf.web += 1
+        t = lies_seite(args[0].strip(), fetch if callable(fetch) and getattr(fetch, "roh", False) else None)
+        lauf.daten += "\n" + t
+        lauf.protokoll.append(f"{urllib.parse.urlsplit(args[0]).hostname} (seite)")
         return t
     if name == "unterlagen":
         if unterlagen is None:
@@ -179,10 +276,22 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
     lauf.web += 1
     url = _fuelle(q["url"], werte)
     daten = get(url)
+    if q.get("liste"):
+        daten = _pfad(daten, q["liste"])
+        daten = list(daten.values()) if isinstance(daten, dict) else daten
     zeilen = []
     for h in (daten if isinstance(daten, list) else [daten]):
         try:
-            zeilen.append(", ".join(f"{n}={str(round(float(_pfad(h, f)) * k, 1) if k != 1 else _pfad(h, f))[:80]}" for f, n, k in q["felder"]))
+            teile = []
+            for f in q["felder"]:
+                pfad, n, k = f[0], f[1], f[2]
+                v = _pfad(h, pfad)
+                v = str(round(float(v) * k, 1) if k != 1 else v)
+                v = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", v)))[: 900 if n == "text" else 120]
+                teile.append(f"{n}={v}" + (f" [{f[3]}]" if len(f) > 3 else ""))
+                if len(f) > 3:
+                    lauf.werte.append((_zahlformen(v), f[3]))
+            zeilen.append(", ".join(teile))
         except (KeyError, IndexError, TypeError, ValueError):
             continue
     text = "\n".join(zeilen[:8]) or "keine Treffer"
@@ -200,10 +309,10 @@ def schema(werkzeuge: list[Werkzeug], nur_antwort: bool = False) -> dict:
     return s
 
 
-def prompt(werkzeuge: list[Werkzeug], heute: str) -> str:
+def prompt(werkzeuge: list[Werkzeug], heute: str, web: bool = False) -> str:
     return ("Du bist der Problemlöser eines deutschen Büroassistenten und löst die Aufgabe der Person. Heute ist " + heute + ". Einfache Fragen und Texte beantwortest du sofort: aktion antwort, text = die fertige Antwort. "
             "Brauchst du Daten oder eine Rechnung, rufst du genau ein Werkzeug auf (aktion = Name, args = Argumente in der Reihenfolge) und erhältst das Ergebnis; danach das nächste Werkzeug oder die Antwort. "
-            "Werkzeuge:\n" + "\n".join(f"- {w.name}({', '.join(w.args)}): {w.was}" for w in werkzeuge) + "\n" + LUECKEN +
+            "Werkzeuge:\n" + "\n".join(f"- {w.name}({', '.join(w.args)}): {w.was}" for w in werkzeuge) + "\n" + (LUECKEN if web else "Die Websuche ist ausgeschaltet: Du hast keinen Zugriff auf das Internet. Braucht die Aufgabe aktuelle Daten oder Orte aus dem Netz, sage in der Antwort, dass die Websuche eingeschaltet werden muss.") +
             "\nBeispiele: rechne(kosten, 776.7*2*0.30); zeit(22.12.2026 10:00, -520). Erst die Werkzeuge, dann die Antwort mit {Name} für jedes Rechenergebnis.\nDu führst nichts aus: kein Senden, Buchen, Zahlen, Eintragen. Wo das verlangt wird, schreibst du den fertigen Entwurf. Rechne nie im Kopf, nutze rechne. Zahlen, Daten und Namen der Antwort kommen nur aus der Anfrage, den Ergebnissen oder der Rechnung; "
             "was fehlt (Betrag, Name, Datum), steht als [Feld] in eckigen Klammern. Fehlt eine Angabe für die Aufgabe (z. B. Startort), frage in der Antwort genau danach. Deutsch, direkt, ohne Einleitung. Anrede wie verlangt, ohne Angabe Sie, nie mischen.")
 
@@ -219,14 +328,37 @@ def pruefe(text: str, lauf: Lauf) -> list[str]:
         probleme.append(r)
     if re.search(r"\{\w+\}", text):
         probleme.append("Platzhalter in geschweiften Klammern ohne Rechnung")
+    probleme += bedeutung(text, lauf)
     return probleme
 
 
-def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None) -> dict:
+_WOCHENTAG = re.compile(r"\b(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag),?\s+(?:den\s+|der\s+)?(\d{1,2})\.(\d{1,2})\.(\d{4})?")
+
+
+def bedeutung(text: str, lauf: Lauf) -> list[str]:
+    """Meaning errors that correct numbers can hide: a value that a tool labelled (single route, net, gross, total) next to a wording that says the opposite, and a weekday that does not belong to the date beside it."""
+    probleme = []
+    for satz in re.split(r"(?<=[.!?])\s+|\n+", text):
+        for formen, tag in lauf.werte:
+            if any(re.search(rf"(?<![\d.,]){re.escape(f)}(?![\d])", satz) for f in formen):
+                for schluessel, muster in WIDERSPRUCH.items():
+                    if schluessel in tag.lower() and re.search(muster, satz, re.I):
+                        probleme.append(f"Bedeutung: {sorted(formen, key=len)[-1]} ist {tag}, der Satz sagt aber das Gegenteil („{satz[:70]}“)")
+        for m in _WOCHENTAG.finditer(satz):
+            try:
+                d = dt.date(int(m.group(4) or lauf.heute[:4]), int(m.group(3)), int(m.group(2)))
+            except ValueError:
+                continue
+            if T.WEEKDAYS[d.weekday()] != m.group(1):
+                probleme.append(f"Bedeutung: {m.group(1)} passt nicht zum {d.strftime('%d.%m.%Y')} (das ist ein {T.WEEKDAYS[d.weekday()]})")
+    return list(dict.fromkeys(probleme))
+
+
+def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool = False) -> dict:
     """The loop. `chat(messages, schema, max_tokens)` returns the model's text. Returns {"text", "status", "protokoll", "schritte", "probleme"}; status: answered | partial."""
-    ws = registry(unterlagen is not None)
-    lauf = Lauf(anfrage=anfrage, heute=heute, daten=anfrage)
-    msgs = [{"role": "system", "content": prompt(ws, heute)}, {"role": "user", "content": anfrage}]
+    ws = registry(unterlagen is not None, web)
+    lauf = Lauf(anfrage=anfrage, heute=heute, daten=anfrage, web_erlaubt=web)
+    msgs = [{"role": "system", "content": prompt(ws, heute, web)}, {"role": "user", "content": anfrage}]
     t0, korrekturen, probleme = time.monotonic(), 0, []
     for schritt in range(1, MAX_STEPS + 1):
         if time.monotonic() - t0 > MAX_SECONDS:
