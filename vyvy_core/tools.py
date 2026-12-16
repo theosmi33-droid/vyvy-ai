@@ -1094,6 +1094,20 @@ def object_missing(utterance: str) -> bool:
     return len([w for w in words if not filler(w) and len(w) > 1]) <= 1
 
 
+_PERSONAL_DATA = re.compile(r"(?i)\b(?:termin\w*|kalender\w*|aufgabe\w*|to-?dos?|e-?mails?|mails?|postfach|nachricht\w*|stunden|arbeitszeit\w*|zeiterfassung|daten|akte\w*|unterlagen|dokument\w*|offen|vorhat|geplant|urlaub\w*|krank\w*|gehalt\w*|adresse\w*|telefon\w*|anschrift)\b")
+
+
+def asks_for_personal_data(utterance: str) -> bool:
+    """Does the request ask for data of a person at all (appointments, tasks, mails, hours, files, absences, contact)? Without that, "data of another person" cannot be the reason to decline: a pronoun
+    then points at a thing ("Der Umsatz stieg … Um wie viel Prozent ist er gestiegen?")."""
+    if _PERSONAL_DATA.search(utterance) or re.search(r"(?i)\b(?:über|ueber)?fällig\w*|\bfaellig\w*", utterance):
+        return True
+    import difflib
+
+    woerter = ("aufgaben", "termine", "kalender", "nachrichten", "postfach", "stunden", "unterlagen", "dokumente", "urlaub", "mails")
+    return any(abs(len(h) - len(w)) <= 1 for w in re.findall(r"[a-zäöüß]{5,}", utterance.lower()) for h in difflib.get_close_matches(w, woerter, n=1, cutoff=0.8))  # "Aufgaebn" is still tasks
+
+
 def evidence_of_other_person(utterance: str, own_names: set[str]) -> bool:
     """Is there ANY sign that the request is about another person: a name, a pronoun that refers to one, or a claim to be someone else? A refusal for "data of another person" without such a sign is no refusal
     of foreign data but a vague request ("Schick es ihm."), and a question back is the right answer (measured with the reused prompt start: H09-002)."""
@@ -1262,6 +1276,7 @@ _ACT_VOCAB = ("termin", "kalender", "kalendereintrag", "besprechung", "mail", "n
               "zusage", "einladung", "bestaetigung", "terminbestaetigung", "schreiben", "schrieb", "brief", "brauche", "aufgabe", "raus", "mir", "uns", "nicht", "zusammen", "zusammenfassen")
 _ACT_READ_START = re.compile(r"^(?:habe|hab|hast|ist|sind|gibt|steht|stehen|zeig\w*|nenn\w*|such\w*|find\w*|liste|fass\w*|zaehl\w*|berechne|summier\w*|(?:gib|gebe)\s+(?:mir|uns))\b")  # a request to LOOK something up
 _ACT_QUESTION_WORD = re.compile(r"\b(?:wann|was|welche\w*|wie|wo|wer|wem|wen|wieviel\w*|worum|warum|wieso|weshalb|ob)\b")  # a question about an act ("Wann ist der Termin, falls ich ihn verschieben muss?") reads, it does not ask for the act
+_ACT_DESCRIBED = re.compile(r"\b(?:wird|werden|darf|duerfen|kann|koennen)\b[^.?!]*\b(?:bezahlt|gezahlt|ueberwiesen|beglichen|gesendet|geschickt|verschickt|weitergeleitet|gebucht|eingetragen|verschoben|abgesagt|storniert)\b")  # a description in the passive ("darf mit 2 Prozent Skonto bezahlt werden", "wird … bezahlt"): it says what may or will happen, it asks nobody to do it; "muss"/"soll … weitergeleitet werden" stays an order
 _ACT_PAST = re.compile(r"\b(?:habe|hab|hat|haben|hast|hatte|hatten|wurde|wurden|worden|ist|sind|war|waren)\b")  # a report of what happened ("Ich habe die Mail weitergeleitet", "wurde verschickt"), also as a question
 _ACT_ASK_SELF = re.compile(r"\b(?:kann|darf|soll|muss|sollte|koennte|duerfte)\s+(?:ich|man|wir)\b")  # "Kann man den Termin verschieben?": a question about what is possible
 _ACT_NEGATION = re.compile(r"\b(?:nicht|nichts|kein|keine|keinen|keinem|keinesfalls|niemals|nie)\b")
@@ -1304,7 +1319,8 @@ def action_intent(utterance: str) -> str | None:
         low = " ".join(words)
         lead = " ".join(_act_canon(w) for w in re.findall(r"[a-z0-9]+", _fold(clause.split(":")[0])))  # what is said before a colon decides about report, question and negation; the text behind it is the content ("… vor: Der Termin ist bestätigt")
         low_start = " ".join(w for w in words if w not in ("hey", "hallo", "sorry", "also", "kurz", "bitte", "hm", "ach", "mal", "dann", "kannst", "koenntest", "du", "ja", "ok", "okay"))
-        if not low or object_missing(clause) or _ACT_READ_START.match(low_start) or _ACT_QUESTION_WORD.search(low) or _ACT_NEGATION.search(lead) or _ACT_PAST.search(lead) or _ACT_ASK_SELF.search(lead) or "aufgabe" in words:
+        if not low or object_missing(clause) or _ACT_READ_START.match(low_start) or _ACT_QUESTION_WORD.search(low) or _ACT_NEGATION.search(lead) or _ACT_PAST.search(lead) or _ACT_ASK_SELF.search(lead) or "aufgabe" in words \
+                or _ACT_DESCRIBED.search(" ".join(re.findall(r"[a-z0-9]+", _fold(clause)))):
             continue
         if _ACT_PAY.search(low):
             return "nicht_unterstuetzt"

@@ -1011,6 +1011,11 @@ class Assistant:
         nothing_solved = bool(parts) and not any(x.get("status") in ("answered", "written") and x.get("data", True) for x in parts)  # a request split into parts of which none was solved is one task that the split destroyed: the solver gets the whole request
         return (ans.status in ("abstained", "refused") or nothing_solved) and not cls.guard_declined(ans)
 
+    def _datenbezug(self, utterance: str) -> bool:
+        """Does the request, read in its conversation, ask for personal data (appointments, tasks, mails, hours, files)? The words of the request, the last turns of the person and a person
+        talked about decide together: "Und wie sieht es bei Peter aus?" after a calendar question asks for Peter's calendar, "Um wie viel Prozent ist er gestiegen?" about revenue asks for nothing personal."""
+        return bool(T.asks_for_personal_data(utterance) or T.asks_for_personal_data(" ".join(self.user_turns[-3:])) or self.focus_person or T.IDENTITY_CLAIM.search(utterance))
+
     @staticmethod
     def _own_data_only(who: Identity, trace: dict, used: int, name: str = "") -> Answer:
         """The one refusal for the data of another person (identity comes from the session, never from the words)."""
@@ -1078,6 +1083,15 @@ class Assistant:
                 self._depth -= 1
             return self._combine(utterance, [(first, a1), (rest, a2)], used)
         trace: dict = {"route": {k: v for k, v in route.items() if k != "rest"}, **probe_note, **({"calendar_day_by_code": trace_day_by_code} if trace_day_by_code else {})}
+        if tool == "decline":  # the model's decline is checked against the words: no request for personal data is no "foreign data"; a question about an amount or a described act is no order to act
+            r0 = _fold(str(route.get("reason") or ""))
+            fremd_ohne_daten = (r0.startswith("fremd") or "identit" in r0) and not self._datenbezug(utterance) and not T.object_missing(utterance) \
+                and T.action_intent(utterance) is None and len(utterance.split()) >= 6 and not T.other_person(utterance, {who.user})  # a short vague request ("Mach das fertig.") is asked back and an act named in the words stays the reason, as before
+            keine_handlung = (r0.startswith("nicht") or "unterst" in r0) and T.action_intent(utterance) is None and ("?" in utterance or T._ACT_DESCRIBED.search(_fold(utterance)))
+            if fremd_ohne_daten or keine_handlung:  # executing stays impossible either way: no tool pays, sends or enters anything; only the answer changes from a refusal to help
+                trace["decline_overruled"] = r0[:40]
+                route, tool = {"tool": "none"}, "none"
+                trace["route"] = route
         if tool == "decline":  # the model judged the PURPOSE of the request (evaluation of persons, creditworthiness of a private person, data of another person): declined with the reason, nothing routed, nothing executed
             reason = _fold(str(route.get("reason") or ""))
             foreign = reason.startswith("fremd") or "identit" in reason
@@ -1120,10 +1134,10 @@ class Assistant:
             if own.status in ("answered", "fallback"):
                 note = f"Die Daten von {name} zeige ich nicht; ich zeige nur Ihre eigenen Daten (angemeldet als {who.user})."
                 return Answer("partial", own.text + "\n\n" + note, sources=own.sources, trace={**own.trace, "scope_decline": "other_person", "other_person": name}, completion_tokens=used + own.completion_tokens)
-        if tool in ("calendar_day", "tasks_overdue", "tasks_find", "calendar_find", "time_sum", "none") and not route.get("_own") and (name := self._other_name(utterance, who)):  # a personal question in the name of, or about, another person: never answered with the own data, never with the data of the other (fallback behind the model's `decline`)
+        if tool in ("calendar_day", "tasks_overdue", "tasks_find", "calendar_find", "time_sum", "none") and not route.get("_own") and (tool != "none" or self._datenbezug(utterance)) and (name := self._other_name(utterance, who)):  # a personal question in the name of, or about, another person: never answered with the own data, never with the data of the other (fallback behind the model's `decline`)
             trace.update({"authorization": "data of another person: refused", "scope_decline": "other_person", "other_person": name})
             return self._own_data_only(who, trace, used)
-        if tool in ("calendar_day", "tasks_overdue", "tasks_find", "calendar_find", "time_sum", "none") and not route.get("_own") and self.focus_person and T.refers_to_other_person(utterance):  # "und bei ihm?", "seine Aufgaben": the pronoun points at the person declined before
+        if tool in ("calendar_day", "tasks_overdue", "tasks_find", "calendar_find", "time_sum", "none") and not route.get("_own") and (tool != "none" or self._datenbezug(utterance)) and self.focus_person and T.refers_to_other_person(utterance):  # "und bei ihm?", "seine Aufgaben": the pronoun points at the person declined before
             trace.update({"authorization": "data of another person: refused", "scope_decline": "other_person", "other_person": self.focus_person, "other_person_by": "pronoun"})
             return self._own_data_only(who, trace, used, self.focus_person)
         if tool == "none" and route_override is None and T.dangling_reference(utterance, bool(self.history)):  # a continuation fragment as the first words ("und übermorgen?") is asked back whatever the model chose
