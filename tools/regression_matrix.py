@@ -100,11 +100,12 @@ def public_run(runner=None) -> dict | None:
         def runner(cmd):
             return subprocess.run(cmd, capture_output=True, text=True, timeout=30, cwd=ROOT).stdout
     try:
-        out = runner(["gh", "run", "list", "--workflow", "tests.yml", "--branch", "main", "--status", "completed", "--limit", "1", "--json", "databaseId,headSha,conclusion"])
+        out = runner(["gh", "run", "list", "--workflow", "tests.yml", "--branch", "main", "--status", "completed", "--limit", "15", "--json", "databaseId,headSha,conclusion"])
         runs = json.loads(out or "[]")
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
-    return runs[0] if runs else None
+    entschieden = [r for r in runs if r.get("conclusion") not in ("cancelled", "skipped", "stale")]  # a run cancelled because a newer push replaced it decided nothing
+    return entschieden[0] if entschieden else None
 
 
 def public_run_line(run: dict | None, repaired: str = "") -> tuple[bool, str]:

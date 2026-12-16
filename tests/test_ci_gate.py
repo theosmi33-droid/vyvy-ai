@@ -113,3 +113,7 @@ def test_a_red_public_run_is_a_fail_of_the_matrix_until_a_landing_names_it_as_re
     assert M.public_run_line(rot, "4987")[0] and not M.public_run_line(rot, "1")[0]
     assert M.public_run_line(M.public_run(lambda cmd: J.dumps([{"databaseId": 1, "headSha": "abc", "conclusion": "success"}])))[0]
     assert M.public_run_line(None)[0]  # gh or network missing: nothing claimed, nothing blocked
+    # a run cancelled by a newer push decided nothing: the last decided run counts (16.12.2026: the gate blocked on a cancelled run)
+    lauf = M.public_run(lambda cmd: J.dumps([{"databaseId": 3, "headSha": "b1bba13b", "conclusion": "cancelled"}, {"databaseId": 2, "headSha": "f91bfd1c", "conclusion": "success"}]))
+    assert lauf["databaseId"] == 2 and M.public_run_line(lauf)[0]
+    assert not M.public_run_line(M.public_run(lambda cmd: J.dumps([{"databaseId": 3, "conclusion": "cancelled"}, {"databaseId": 2, "headSha": "x", "conclusion": "failure"}])))[0]
