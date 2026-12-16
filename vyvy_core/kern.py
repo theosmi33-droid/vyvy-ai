@@ -102,8 +102,9 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     web_erlaubt: bool = False
     zeiten: dict = field(default_factory=lambda: {"modell_s": 0.0, "werkzeug_s": 0.0, "netz_s": 0.0, "pruefung_s": 0.0, "modellaufrufe": 0, "korrekturen": 0})
     rest: object = field(default=lambda: 20.0)  # seconds left for the whole run: every network call is bounded by it
-    cache: dict = field(default_factory=dict)
-    letzte: str = ""  # the name of the value calculated last  # the same call twice in one run is answered from here: no second network request, no budget used
+    cache: dict = field(default_factory=dict)  # the same call twice in one run is answered from here: no second network request, no budget used
+    letzte: str = ""  # the name of the value calculated last
+    genutzt: set = field(default_factory=set)  # every number a calculation of this run used (base values, rates, operands)
 
 
 def _sicher(host: str) -> None:
@@ -242,6 +243,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         n, expr = re.sub(r"\W", "", args[0].lower()), args[1]
         erlaubt = T.numbers_in_text(lauf.daten)
         wert = T.safe_eval(expr, dict(lauf.rechnungen), erlaubt)
+        lauf.genutzt |= {Decimal(x) for x in re.findall(r"\d+(?:\.\d+)?", expr)}
         lauf.rechnungen[n] = wert
         lauf.letzte = n
         shown = T.de_number(wert.quantize(Decimal("0.01")))
@@ -257,6 +259,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             raise ValueError("Art: aufschlag, abzug, anteil oder ohne_aufschlag")
         erlaubt = T.numbers_in_text(lauf.daten) | set(lauf.rechnungen.values())
         gw, satz = (T.safe_eval(a.replace("%", ""), dict(lauf.rechnungen), erlaubt) for a in args[1:3])
+        lauf.genutzt |= {gw, satz}
         wert = {"aufschlag": gw * (1 + satz / 100), "abzug": gw * (1 - satz / 100), "anteil": gw * satz / 100, "ohne_aufschlag": gw / (1 + satz / 100)}[art]
         n = re.sub(r"\W", "", (args[3] if len(args) > 3 else art).lower()) or art
         lauf.rechnungen[n] = wert
@@ -419,7 +422,28 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         probleme.append(r)
     if re.search(r"\{\w+\}", text):
         probleme.append("Platzhalter in geschweiften Klammern ohne Rechnung")
-    probleme += bedeutung(text, lauf)
+    probleme += bedeutung(text, lauf) + folge(text, lauf)
+    return probleme
+
+
+_SATZ = re.compile(r"(\d+(?:,\d+)?)\s*(?:Prozent|%)", re.I)
+
+
+def folge(text: str, lauf: Lauf) -> list[str]:
+    """A calculation of this run that leaves out what the current request adds: a rate the request names that no calculation used (a follow-up "and with 10 percent discount?" answered with the old figure),
+    or an answer that only repeats figures of earlier turns although this run calculated new ones."""
+    if not lauf.rechnungen:
+        return []
+    probleme = []
+    for m in _SATZ.finditer(lauf.anfrage):
+        p = Decimal(m.group(1).replace(",", "."))
+        if not ({p, p / 100, 1 - p / 100, 1 + p / 100} & lauf.genutzt):
+            probleme.append(f"Die Anfrage nennt {m.group(0)}; keine Rechnung hat das berücksichtigt")
+    neu = {v.quantize(Decimal("0.01")) for v in lauf.rechnungen.values()}
+    genannt = {x.quantize(Decimal("0.01")) for x in T.numbers_in_text(text) if x >= 10}
+    alt = {x.quantize(Decimal("0.01")) for x in T.numbers_in_text(lauf.kontext)}
+    if genannt and not (genannt & neu) and genannt <= alt and lauf.letzte in lauf.rechnungen:
+        probleme.append(f"Die Antwort wiederholt nur Zahlen aus dem bisherigen Gespräch; gerechnet ist jetzt {T.de_number(lauf.rechnungen[lauf.letzte].quantize(Decimal('0.01')))}")
     return probleme
 
 
@@ -470,7 +494,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
 
     def ergebnis(text: str, status: str, art: str = "") -> dict:
         z["gesamt_s"] = round(time.monotonic() - t0, 2)
-        return {"text": text, "status": status, "protokoll": lauf.protokoll, "schritte": schritte, "probleme": probleme, "weg": weg, "art": art, "zeiten": {k: (round(v, 2) if isinstance(v, float) else v) for k, v in z.items()}}
+        return {"text": text, "status": status, "protokoll": lauf.protokoll, "schritte": schritte, "probleme": probleme, "weg": weg, "art": art, "funde": [f[:160] for f in lauf.funde[-6:]], "zeiten": {k: (round(v, 2) if isinstance(v, float) else v) for k, v in z.items()}}
 
     for schritt in range(1, MAX_STEPS + 1):
         schritte = schritt

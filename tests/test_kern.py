@@ -544,3 +544,23 @@ def test_the_value_calculated_last_is_the_result_even_when_its_name_was_used_bef
     for args in (["aufschlag", "980", "19", "brutto"], ["abzug", "980", "10", "netto"], ["aufschlag", "netto", "19", "brutto"]):
         K.fuehre_aus("prozent", args, lauf)
     assert K.teilergebnis(lauf, False).startswith("Gerechnet: **1.049,58** (brutto)")
+
+
+def test_a_follow_up_rate_that_no_calculation_used_or_an_old_figure_as_answer_is_corrected():
+    verlauf = [{"role": "user", "content": "Ein Gerät kostet 980 Euro netto. Was kostet es brutto bei 19 Prozent?"}, {"role": "assistant", "content": "Das Gerät kostet 1166,20 Euro brutto."}]
+    frage = "Und wenn ich vorher 10 Prozent Rabatt auf den Nettopreis bekomme?"
+    # live finding 16.12.2026: the step chain left out the discount and the old figure came back as answer
+    chat = skript({"aktion": "prozent", "args": ["aufschlag", "980", "19", "brutto"]}, {"aktion": "antwort", "art": "rechnung", "text": "Der Bruttopreis beträgt 1166,20 Euro."},
+                  {"aktion": "prozent", "args": ["abzug", "980", "10", "netto"]}, {"aktion": "prozent", "args": ["aufschlag", "netto", "19", "brutto"]},
+                  {"aktion": "antwort", "art": "rechnung", "text": "Mit Rabatt kostet es 1.049,58 Euro brutto."})
+    r = K.loese(chat, frage, HEUTE, verlauf=verlauf)
+    assert r["status"] == "answered" and "1.049,58" in r["text"] and r["zeiten"]["korrekturen"] == 1, r
+    assert any("abzug" in f for f in r["funde"])
+    # the right chain, but the answer repeats the old figure
+    chat = skript({"aktion": "prozent", "args": ["abzug", "980", "10", "netto"]}, {"aktion": "prozent", "args": ["aufschlag", "netto", "19", "brutto"]},
+                  {"aktion": "antwort", "art": "rechnung", "text": "Der Bruttopreis beträgt 1166,20 Euro."}, {"aktion": "antwort", "art": "rechnung", "text": "Es sind 1.049,58 Euro."})
+    r = K.loese(chat, frage, HEUTE, verlauf=verlauf)
+    assert r["status"] == "answered" and "1.049,58" in r["text"], r
+    # a rate written into an expression counts as used
+    chat = skript({"aktion": "rechne", "args": ["brutto", "980*(100-10)/100*(100+19)/100"]}, {"aktion": "antwort", "art": "rechnung", "text": "Es sind 1.049,58 Euro."})
+    assert K.loese(chat, frage, HEUTE, verlauf=verlauf)["zeiten"]["korrekturen"] == 0
