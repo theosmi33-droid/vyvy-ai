@@ -81,6 +81,91 @@ def seconds(path: Path) -> float:
     raise ValueError(f"{path.name}: no data chunk")
 
 
+def read_wav(path: Path) -> tuple[int, list[float]]:
+    """Mono samples in [-1, 1] and the rate, from a PCM16 or IEEE-float WAV file (the FLEURS clips are float)."""
+    import array
+
+    data = path.read_bytes()
+    pos, rate, tag, bits = 12, 0, 1, 16
+    while pos + 8 <= len(data):
+        cid, size = data[pos:pos + 4], int.from_bytes(data[pos + 4:pos + 8], "little")
+        body = pos + 8
+        if cid == b"fmt ":
+            tag, rate, bits = int.from_bytes(data[body:body + 2], "little"), int.from_bytes(data[body + 4:body + 8], "little"), int.from_bytes(data[body + 14:body + 16], "little")
+        elif cid == b"data":
+            raw = data[body:body + min(size, len(data) - body)]
+            if tag == 3 and bits == 32:
+                a = array.array("f")
+                a.frombytes(raw[: len(raw) // 4 * 4])
+                return rate, list(a)
+            a = array.array("h")
+            a.frombytes(raw[: len(raw) // 2 * 2])
+            return rate, [x / 32768.0 for x in a]
+        pos = body + size + (size & 1)
+    raise ValueError(f"{path.name}: no data chunk")
+
+
+def write_wav(path: Path, rate: int, samples: list[float]) -> None:
+    import array
+    import wave
+
+    a = array.array("h", (max(-32768, min(32767, int(x * 32767))) for x in samples))
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(a.tobytes())
+
+
+def degrade(src: str, out: str, snr_db: float | None, concat: int) -> dict:
+    """The same utterances under harder conditions, with the same truth: `snr_db` mixes in babble (the other utterances of the set, shifted, summed) and a little white noise at that signal-to-noise
+    ratio (office noise, several people talking); `concat` joins that many utterances into one long recording (reference = the texts in order). Deterministic: no random numbers, the noise is the data itself."""
+    d = Path(src)
+    ref = json.loads((d / "reference.json").read_text(encoding="utf-8"))
+    names = sorted(ref)
+    clips = {n: read_wav(d / n) for n in names}
+    dest = Path(out)
+    dest.mkdir(parents=True, exist_ok=True)
+
+    def rms(x):
+        return (sum(v * v for v in x) / max(len(x), 1)) ** 0.5
+
+    def noisy(name: str, k: int) -> tuple[int, list[float]]:
+        rate, x = clips[name]
+        if snr_db is None:
+            return rate, x
+        others = [clips[n][1] for n in names if n != name]
+        babble = [0.0] * len(x)
+        for j in range(3):  # three other speakers at once
+            o = others[(k + j * 7) % len(others)]
+            for i in range(len(x)):
+                babble[i] += o[(i + 3000 * (j + 1)) % len(o)]
+        hiss = [((i * 2654435761) % 4294967296) / 2147483648.0 - 1.0 for i in range(len(x))]  # a fixed white-noise sequence
+        level = rms(babble) or 1.0
+        noise = [b + 0.3 * h * level for b, h in zip(babble, hiss)]
+        gain = rms(x) / ((rms(noise) or 1.0) * 10 ** (snr_db / 20.0))
+        return rate, [a + gain * b for a, b in zip(x, noise)]
+
+    got: dict[str, str] = {}
+    if concat > 1:
+        for g in range(0, len(names) - concat + 1, concat):
+            group = names[g:g + concat]
+            rate = clips[group[0]][0]
+            samples: list[float] = []
+            for k, n in enumerate(group):
+                samples += noisy(n, g + k)[1] + [0.0] * (rate // 2)
+            fname = f"long-{g // concat:02d}.wav"
+            write_wav(dest / fname, rate, samples)
+            got[fname] = " ".join(ref[n] for n in group)
+    else:
+        for k, n in enumerate(names):
+            rate, x = noisy(n, k)
+            write_wav(dest / n, rate, x)
+            got[n] = ref[n]
+    (dest / "reference.json").write_text(json.dumps(got, ensure_ascii=False), encoding="utf-8")
+    return {"files": len(got), "snr_db": snr_db, "concat": concat}
+
+
 def run(cli: str, model: str, audio: str, out: str, threads: int) -> dict:
     d = Path(audio)
     ref = json.loads((d / "reference.json").read_text(encoding="utf-8"))
@@ -122,8 +207,16 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--audio", required=True)
     b.add_argument("--out", required=True)
     b.add_argument("--threads", type=int, default=4)
+    c = sub.add_parser("degrade", help="the same utterances with babble noise at a signal-to-noise ratio and/or joined into long recordings")
+    c.add_argument("--src", required=True)
+    c.add_argument("--out", required=True)
+    c.add_argument("--snr", type=float, default=None)
+    c.add_argument("--concat", type=int, default=1)
     ns = p.parse_args(argv)
-    res = prepare(ns.tar, ns.tsv, ns.n, ns.out) if ns.cmd == "prepare" else run(ns.cli, ns.model, ns.audio, ns.out, ns.threads)
+    if ns.cmd == "degrade":
+        res = degrade(ns.src, ns.out, ns.snr, ns.concat)
+    else:
+        res = prepare(ns.tar, ns.tsv, ns.n, ns.out) if ns.cmd == "prepare" else run(ns.cli, ns.model, ns.audio, ns.out, ns.threads)
     print(json.dumps({k: v for k, v in res.items() if k != "worst"}, ensure_ascii=False))
     return 0
 

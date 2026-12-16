@@ -16,6 +16,10 @@ on:
       whisper_commit:
         type: string
         default: "86c489069618fb6e6cad02d0aa05f29e2e9a6726"
+      conditions:
+        description: "Conditions of the same utterances, comma separated: clean, snr10 and snr0 (babble of other speakers plus white noise at 10 or 0 dB), long6 (six utterances joined into one recording); tools/audio_bench.py degrade"
+        type: string
+        default: "clean"
 
 permissions:
   contents: read
@@ -31,6 +35,7 @@ jobs:
     env:
       MODEL: ${{ matrix.model }}
       N: ${{ inputs.utterances }}
+      CONDITIONS: ${{ inputs.conditions }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,8 +69,18 @@ jobs:
       - name: Measure
         run: |
           set -euo pipefail
+          [[ "$CONDITIONS" =~ ^(clean|snr10|snr0|long6)(,(clean|snr10|snr0|long6))*$ ]] || exit 2
           lscpu | grep -E "Model name" | tee -a "$GITHUB_STEP_SUMMARY"
-          python tools/audio_bench.py run --cli build/bin/whisper-cli --model "model/$MODEL" --audio audio --out "audio-result-$MODEL.json" --threads 4 | tee -a "$GITHUB_STEP_SUMMARY"
+          for cond in ${CONDITIONS//,/ }; do
+            case "$cond" in
+              clean) dir=audio ;;
+              snr10) python tools/audio_bench.py degrade --src audio --out audio-snr10 --snr 10 && dir=audio-snr10 ;;
+              snr0) python tools/audio_bench.py degrade --src audio --out audio-snr0 --snr 0 && dir=audio-snr0 ;;
+              long6) python tools/audio_bench.py degrade --src audio --out audio-long6 --concat 6 && dir=audio-long6 ;;
+            esac
+            echo "condition $cond" | tee -a "$GITHUB_STEP_SUMMARY"
+            python tools/audio_bench.py run --cli build/bin/whisper-cli --model "model/$MODEL" --audio "$dir" --out "audio-result-$cond-$MODEL.json" --threads 4 | tee -a "$GITHUB_STEP_SUMMARY"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
