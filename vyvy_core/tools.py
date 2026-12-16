@@ -471,6 +471,15 @@ def content_words(utterance: str) -> list[str]:
     return out
 
 
+def register_violation(text: str, utterance: str) -> str:
+    """The form of address the person asked for ("Anrede mit Du", "per Sie"; without a word: Sie) against the text: "du" with "Sehr geehrte" or "Sie" in the same letter is wrong German. Returns what is wrong ("" = fine)."""
+    text = re.sub(r"\[[^\]]*\]", "", text)  # an empty field ("[Ihr Name]") is no form of address
+    du = re.search(r"(?i)\b(?:mit\s+du|per\s+du|duzen|du-?form|anrede\s+du|auf\s+du)\b", utterance)
+    if du:
+        return "Anrede mit Du verlangt, im Text stehen aber Sie-Formen" if re.search(r"\bSie\b|\bIhr(?:e|en|em|er)?\b|Sehr geehrte|Mit freundlichen Gr", text) else ""
+    return "Anrede mit Sie verlangt, im Text stehen aber Du-Formen" if re.search(r"(?i)\b(?:du|dir|dich|dein\w*)\b", text) else ""
+
+
 def action_template(utterance: str, docs: dict[str, str] | None = None) -> str:
     """A template for what the assistant does not carry out itself (send a mail, enter an appointment, transfer money): text with empty fields in square brackets that the person completes and sends or enters
     on their own. Deterministic, no model: nothing is invented, no figure is filled in. A document the request names is listed as the attachment. Returns "" when no template fits (a web search)."""

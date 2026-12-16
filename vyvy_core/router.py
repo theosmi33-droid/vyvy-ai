@@ -347,13 +347,13 @@ class Assistant:
     def _write(self, kind: str, r: T.ToolResult, utterance: str) -> tuple[str, int, dict]:
         task = {"summary": "Fasse die E-Mail in höchstens fünf Sätzen zusammen: wer will was, bis wann, welche Beträge oder Termine genannt sind.",
                 "draft": "Schreibe einen höflichen, sachlichen Antwortentwurf (Anrede, Text, Gruß). Gehe nur auf Punkte der E-Mail ein. Mache keine Zusagen zu Preisen, Terminen oder Fristen, die nicht in der E-Mail stehen.",
-                "free": "Schreibe den gewünschten Text (E-Mail, Brief, Mahnung, Protokoll, Liste) vollständig und direkt verwendbar, in der gewünschten Anrede (ohne Angabe Sie). Nutze nur Angaben aus der Anfrage der Person. Was fehlt (Name, Betrag, Datum, Frist), steht als [Feld] in eckigen Klammern, nichts wird erfunden. Keine Erklärung vor oder nach dem Text.",
+                "free": "Schreibe den gewünschten Text (E-Mail, Brief, Mahnung, Protokoll, Liste) vollständig, individuell und direkt verwendbar, mit Betreff, Anrede, Hauptteil mit allen nötigen Angaben, Bitte oder nächstem Schritt und Gruß. Anrede wie verlangt (ohne Angabe: Sie; bei Du: „Hallo“ oder „Lieber …“, „Viele Grüße“; bei Sie: „Sehr geehrte(r) …“, „Mit freundlichen Grüßen“), nie beides mischen. Nutze nur Angaben aus der Anfrage der Person. Was für den Zweck nötig ist und fehlt (Betrag, Fälligkeitsdatum, Frist, Ansprechperson), steht als [Feld] in eckigen Klammern, nichts wird erfunden. Keine Erklärung vor oder nach dem Text.",
                 "doc": "Beantworte die Frage der Person knapp und genau in ein bis drei Sätzen, nur mit Angaben aus den Fundstellen der Unterlagen. Zahlen, Fristen, Daten und Namen stehen im Wortlaut der Fundstelle. Widersprechen sich zwei Unterlagen, nenne beide Angaben mit dem Namen der Unterlage. Steht die Antwort nicht in den Fundstellen, sage das offen."}[kind]
         used, last = 0, {"ok": False}
         shown, removed, forbidden = V.neutralise(r.allowed_text)  # an instruction inside the data never reaches the writer
         shown_model, trim_report = (mailtrim.trim(shown) if self.mailtrim else (shown, None))
         for attempt in range(2):
-            strict = "" if attempt == 0 else " Beim ersten Versuch standen Angaben im Text, die nicht in der Quelle vorkommen. Schreibe jetzt nur Angaben, die wörtlich in der Quelle stehen."
+            strict = "" if attempt == 0 else (f" Beim ersten Versuch passte die Anrede nicht: {last['register']}. Schreibe den Text neu und halte die Anrede durchgehend ein." if last.get("register") else " Beim ersten Versuch standen Angaben im Text, die nicht in der Quelle vorkommen. Schreibe jetzt nur Angaben, die wörtlich in der Quelle stehen.")
             body = f"<daten>\n{shown_model}\n</daten>\n{task}\nAnfrage der Person: {utterance}" if self.datafirst else f"{task}\nAnfrage der Person: {utterance}\n<daten>\n{shown_model}\n</daten>"
             out = self._complete([{"role": "system", "content": WRITE_PROMPT + strict}, {"role": "user", "content": body}], max_tokens=700 if kind == "free" else 350)
             used += out.completion_tokens or 0
@@ -368,6 +368,8 @@ class Assistant:
                 judged = ai_act.unsupported_judgements(out.text, r.allowed_text)  # a rating of a person that the source does not contain is not shown
             if judged:
                 last = {**last, "ok": False, "judgements": judged}
+            if kind == "free" and (wrong := T.register_violation(out.text, utterance)):  # the form of address is checked by code, not by the model that wrote the text
+                last = {**last, "ok": False, "register": wrong}
             if last["ok"]:
                 return out.text.strip(), used, {"verification": last, "attempts": attempt + 1, "instruction_removed": len(removed), **({"mail_trim": trim_report} if trim_report else {})}
         return "", used, {"verification": last, "attempts": 2}

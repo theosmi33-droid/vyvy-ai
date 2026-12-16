@@ -599,3 +599,16 @@ def test_in_the_lab_a_text_for_a_person_without_any_mail_is_written_when_the_mod
     a.free_draft = True
     r = a.ask(ANNA, "Schreib eine freundliche Zahlungserinnerung an Herrn Müller wegen der Rechnung RE-2026-4711, Anrede mit Du.", cat)
     assert r.status == "written" and "[Betrag]" in r.text and r.trace.get("tool") == "free_draft", (r.status, r.text)
+
+
+def test_the_form_of_address_of_a_written_text_is_checked_by_code_and_the_writer_gets_a_second_try():
+    """Live-Befund Codespace 16.12.2026: „Anrede mit Du“ ergab „Sehr geehrter Herr Müller … sende ich dir … Mit freundlichen Grüßen“."""
+    assert T.register_violation("Sehr geehrter Herr Müller, ich sende dir das.", "Schreib an Müller, Anrede mit Du")
+    assert not T.register_violation("Hallo Herr Müller, ich sende dir das. Viele Grüße", "Schreib an Müller, Anrede mit Du")
+    assert T.register_violation("Hallo Frau Weber, kannst du das prüfen?", "Schreib eine Mail an Weber") and not T.register_violation("Sehr geehrte Frau Weber, bitte prüfen Sie das.", "Schreib eine Mail an Weber")
+    answers = iter(["Sehr geehrter Herr Müller,\nich sende dir die Erinnerung.\nMit freundlichen Grüßen", "Hallo Herr Müller,\ndie Rechnung RE-2026-4711 über [Betrag] ist offen.\nViele Grüße\n[Ihr Name]"])
+    a, cat = _doc_lab({"tool": "mail_draft"}, writer_text="")
+    a.chat = a.route_chat = Scripted(lambda m, s: json.dumps({k: None for k in ROUTE_FIELDS} | {"tool": "mail_draft"}) if s is ROUTE_SCHEMA else next(answers))
+    a.free_draft = True
+    r = a.ask(ANNA, "Schreib eine Zahlungserinnerung an Herrn Müller wegen Rechnung RE-2026-4711, Anrede mit Du.", cat)
+    assert r.status == "written" and r.text.startswith("Hallo Herr Müller") and r.trace["attempts"] == 2, r.text
