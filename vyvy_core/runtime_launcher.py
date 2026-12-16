@@ -70,7 +70,7 @@ class Runtime:
     _probe: object = None
     mode_chosen: str = "performance"
     mode_reason: str = ""
-    mode: str = "performance"  # performance | low_ram | auto (runtime_mode.py): chosen at the start, the arguments of the profile stay checked
+    mode: str = "standard"  # standard | performance | low_ram | auto (runtime_mode.py): chosen at the start, the arguments of the profile stay checked; standard = the mode with measured figures and no measured cost (low_ram where the profile has them)
     server_log: str | None = None  # file for the server's own output (diagnosis); None = discarded
     workdir: Path | None = None  # the product's own working directory: the slot directory the server needs lives here (relative path of the profile's flag)
 
@@ -90,7 +90,10 @@ class Runtime:
         self.host = self.host or hardware.detect_host()
         self.mode_chosen = self.mode
         self.mode_reason = ""
-        if self.mode == "auto":
+        if self.mode == "standard":
+            c = runtime_mode.standard(p["id"])
+            self.mode_chosen, self.mode_reason = c.mode, c.reason
+        elif self.mode == "auto":
             c = runtime_mode.choose(p["id"], self.host.ram_bytes, hardware.available_bytes(), (self.classes or hardware.load_profiles())[p["class"]].ai_budget_bytes, (self.classes or hardware.load_profiles())[p["class"]].target_system_ram_bytes)
             self.mode_chosen, self.mode_reason = c.mode, c.reason
         self.classes = self.classes or hardware.load_profiles()

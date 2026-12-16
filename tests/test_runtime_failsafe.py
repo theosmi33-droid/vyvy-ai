@@ -435,7 +435,7 @@ def test_the_start_path_builds_the_command_from_the_profile_and_runs_the_model_u
     assert rep["development"] is True and rep["check"]["ok"] is True and rep["tuning"]["threads"] == 4 and rep["protection_probe"]["can_confine"] is False
     assert any("cgroup v2 nicht eingehängt" in n for n in rep["check"]["notes"])  # the missing protection is named, not hidden
     argv = rt.sup.main.argv
-    assert argv[argv.index("-c") + 1] == "4096" and argv[argv.index("--host") + 1] == "127.0.0.1" and op.unchanged(p, argv, str(model)) == []
+    assert argv[argv.index("-c") + 1] == "4096" and argv[argv.index("--host") + 1] == "127.0.0.1" and argv[-2:] == ["-lm", "none"] and rep["mode"]["chosen"] == "low_ram" and op.unchanged(p, argv[:-2], str(model)) == []  # the standard mode appends its own recorded flag AFTER the profile's arguments, which stay as the profile has them
     assert rt.start()["applied"] is False  # no consent and no prerequisites: nothing was written
     try:
         end = time.monotonic() + 25

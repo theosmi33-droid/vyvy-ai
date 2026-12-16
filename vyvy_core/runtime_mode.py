@@ -1,4 +1,6 @@
-"""Operating modes of the SAME model file: PERFORMANCE (repacked weights, faster) and LOW_RAM (`--no-repack`, about 1 GB less memory, about a fifth slower).
+"""Operating modes of the SAME model file: PERFORMANCE (repacked weights, the originals mapped next to them) and LOW_RAM (`-lm none`: no mapping of the file, the repacked weights alone, 1 to 2 GB less memory
+and measured as fast: E-125, `--no-repack` was rejected, it costs a fifth of the speed). The product starts in the STANDARD mode: LOW_RAM wherever the profile has measured figures for it (the duplicate copy of the
+weights is removed), PERFORMANCE otherwise; `auto` chooses by the host's memory and is for measurements.
 
 The mode is chosen at the start or at a controlled restart, from what the host can give, never in the middle of a request and never on a guess: a mode without a measured memory figure for the profile is
 never chosen automatically (the figures come from core/runtime_modes.json, measured in E-120). The conversation state lives in the application process, so a restart of the model server keeps what the person
@@ -31,6 +33,13 @@ def flags(mode: str, path: Path = FILE) -> list[str]:
     if mode not in modes:
         raise ValueError(f"unbekannter Betriebsmodus {mode!r}")
     return list(modes[mode]["extra_flags"])
+
+
+def standard(profile_id: str, path: Path = FILE) -> Choice:
+    """The mode the product starts in: LOW_RAM when the profile has measured figures for both modes (no second copy of the weights, no measured loss of speed or quality), else PERFORMANCE."""
+    if load(path)["measured_ai_total_mb"].get(profile_id):
+        return Choice("low_ram", "Standard: keine zweite Kopie der Gewichte (gemessen gleich schnell, 1 bis 2 GB weniger Speicher)", True)
+    return Choice("performance", "keine gemessenen Speicherwerte für dieses Profil: der Standardmodus bleibt", False)
 
 
 def choose(profile_id: str, host_ram_bytes: int, available_bytes: int | None, ai_budget_bytes: int, target_system_ram_bytes: int, path: Path = FILE) -> Choice:
