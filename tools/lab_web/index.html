@@ -158,7 +158,8 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
 .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .25); transition: transform .2s; }
 .switch[aria-checked="true"] { background: var(--accent); }
 .switch[aria-checked="true"]::after { transform: translateX(20px); }
-.text-btn { min-height: var(--touch); color: var(--accent); padding: 0 var(--s1); white-space: nowrap; }
+.text-btn { min-height: var(--touch); color: var(--accent); padding: 0 var(--s1); white-space: nowrap; max-width: 100%; }
+.text-btn:only-child { white-space: normal; text-align: start; }
 .text-btn.danger { color: var(--danger); }
 .memory-list { font-size: var(--text-small); color: var(--muted); margin: var(--s1) 0 0; padding-left: 1.2em; }
 
