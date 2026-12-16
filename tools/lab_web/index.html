@@ -82,7 +82,8 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .answer pre { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-m); padding: var(--s3); overflow-x: auto; }
 .answer pre code { background: none; padding: 0; }
 .answer .table { overflow-x: auto; margin: 0 0 var(--s3); }
-.answer table { border-collapse: collapse; font-size: 0.95em; }
+.answer table { border-collapse: collapse; font-size: 0.95em; overflow-wrap: normal; }
+.answer th, .answer td { hyphens: auto; min-width: 4.5em; }
 .answer th, .answer td { border-bottom: 1px solid var(--border); padding: var(--s2) var(--s3); text-align: left; vertical-align: top; }
 .answer a { color: var(--accent); }
 .sources { margin-top: var(--s2); font-size: var(--text-small); color: var(--muted); }
