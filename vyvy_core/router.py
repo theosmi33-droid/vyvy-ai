@@ -275,6 +275,7 @@ class Assistant:
         self.fast = os.environ.get("VYVY_FAST") != "0" if fast is None else fast  # certain requests need no model call (tools.fast_route; on by default since 09.12.2026: 0 wrong of 1267 cases in tools/fast_path_coverage.py); VYVY_FAST=0 switches it off (feature flag, rollback)
         self.parts = os.environ.get("VYVY_PARTS") == "1" if parts is None else parts  # the model names the further concerns of a request (measured against the regex split before it becomes the default)
         self.free_debug: dict = {}
+        self.trip_fetch = None  # lab only: the retrieval function of the trip planner (tests replace it)
         self.free_draft = False  # experimental, personal lab only (beyond release scope A11): a text the person asks for without a mail as the source is written from the request itself instead of being asked back
         self.datafirst = os.environ.get("VYVY_DATAFIRST") == "1" if datafirst is None else datafirst  # the source text comes BEFORE the task in the writer's message, so that summary and reply to the same mail share the processed prefix (cache)
         self.mailtrim = os.environ.get("VYVY_MAILTRIM") == "1" if mailtrim_on is None else mailtrim_on  # the model reads the mail without quotes and footers that carry no fact the rest lacks (mailtrim.py); the original stays
@@ -1004,6 +1005,33 @@ class Assistant:
         trace.update({"tool": "general", "scope_note": "general_knowledge"})
         return Answer("written", f"{text}\n\nAus dem Allgemeinwissen des Sprachmodells, nicht aus Ihren Unterlagen und nicht geprüft; bei Zahlen, Recht und Fristen bitte nachsehen.", trace=trace, completion_tokens=used + (out.completion_tokens or 0))
 
+    TRIP_SCHEMA = {"type": "object", "properties": {"is_trip": {"type": "boolean"}, "origin": {"type": ["string", "null"]}, "destination": {"type": ["string", "null"]}, "arrive_by": {"type": ["string", "null"]}, "nights": {"type": ["integer", "null"]}, "budget_eur": {"type": ["number", "null"]}},
+                   "required": ["is_trip", "origin", "destination", "arrive_by", "nights", "budget_eur"]}
+    TRIP_PROMPT = ("is_trip ist true, wenn die Person eine Reise, Fahrt, Anreise, Unterkunft oder einen Termin an einem anderen Ort plant oder dorthin kommen muss, sonst false (dann bleiben alle anderen Felder null). Lies aus ihrer Anfrage: origin (Startort, null wenn nicht genannt), destination (Zielort), arrive_by (späteste Ankunft als HH:MM, null wenn nicht genannt), nights (Übernachtungen, null wenn nicht genannt), "
+                   "budget_eur (Obergrenze in Euro, null wenn nicht genannt). Nur Angaben aus der Anfrage, nichts ergänzen, nichts rechnen.")
+
+    def _trip(self, utterance: str) -> Answer | None:
+        """Lab only (beyond release scope A11): a journey is planned from the request: the model reads origin, destination, time, nights and budget; the program asks a few free sources, calculates and names what could not be
+        retrieved (vyvy_core/trip.py). None = not a journey or no usable plan."""
+        from . import trip
+
+        if not self.free_draft or not re.search(r"\b(?:nach|in|bei|zu|von|aus)\s+[A-ZÄÖÜ][\wäöüß-]{2,}", utterance):  # a place name must stand in the words; only then is the model asked at all (no extra model call for every other question)
+            return None
+        try:
+            out = self._complete([{"role": "system", "content": self.TRIP_PROMPT}, {"role": "user", "content": utterance}], schema=self.TRIP_SCHEMA, max_tokens=200, role="trip")
+            plan = json.loads(out.text)
+        except (json.JSONDecodeError, TypeError, ValueError):
+            return None
+        if not plan.get("is_trip"):
+            return None
+        today = self.today()
+        cues = T.date_cues(utterance, today)
+        day = cues[0] if cues else None
+        text, question = trip.plan(plan, day, dt.datetime.combine(today, dt.datetime.now().time()), self.trip_fetch or trip.fetch_json)
+        if question:
+            return Answer("abstained", question, trace={"route": {"tool": "none"}, "tool": "trip", "trip": plan}, completion_tokens=out.completion_tokens or 0)
+        return Answer("answered", text, trace={"route": {"tool": "none"}, "tool": "trip", "trip": plan}, completion_tokens=out.completion_tokens or 0)
+
     def _free_draft(self, utterance: str, trace: dict, used: int) -> Answer | None:
         """Lab only (beyond release scope A11): a text the person asks for without a mail as the source is written from the request itself; what the request does not say stays an empty field, and the check refuses
         every figure, date or name that the request does not contain. None = nothing written (switch off, or no checked text): the caller asks back as the product does."""
@@ -1137,6 +1165,8 @@ class Assistant:
         if route_override is None and self.doc_path and catalog.get("docs") and (docans := self._doc_path(who, utterance, catalog, tool, route, trace, used)) is not None:
             return docans
         if tool not in T.TOOLS:
+            if (planned := self._trip(utterance)) is not None:  # lab only: a journey (the model decides whether the request is one)
+                return planned
             if (general := self._general(utterance, trace, used)) is not None:
                 return general
             return Answer("abstained", "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.", trace=trace, completion_tokens=used)
