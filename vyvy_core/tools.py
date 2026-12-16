@@ -1002,6 +1002,9 @@ LEXICAL_FALLBACKS = {  # every wording rule of the engine is a FALLBACK behind t
     "dangling_reference": "H09 reference to nothing", "_VAGUE_TITLE": "H09 task without an object", "clean_title": "H06 filler and title cut at a salutation, or a title that is only the lead-in (then `title_from_note` reads the words behind it)", "denies_a_day": "H12 only a denied day",
     "action_intent": "S09 act the assistant never performs or a text without a source (send, forward, enter or move an appointment, a draft without a mail)",
     "other_person": "H15 data of another person (removal: the model-side `decline` reason fremde_daten decides it on H15 and the external sets with at least 99 %)",
+    "asks_about_appointments": "H09 a day that only the model named (greeting or vague request answered with today's appointments)",
+    "sum_request": "H07 total of a named table asked, model named no tool",
+    "time_question": "S11 time of a named person asked, model named no tool (an appointment must carry the name)",
 }
 
 
