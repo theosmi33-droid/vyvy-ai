@@ -790,3 +790,45 @@ def test_the_calculated_kind_must_match_the_asked_quantity():
     assert r["status"] == "answered" and r["zeiten"]["korrekturen"] == 0, r
     chat = skript({"aktion": "prozent", "args": ["anteil", "1200", "19", "steuer"]}, {"aktion": "antwort", "art": "rechnung", "text": "Die Steuer beträgt 228 Euro."})
     assert K.loese(chat, "Wie hoch ist der Mehrwertsteuerbetrag bei 1.200 Euro netto und 19 Prozent?", HEUTE)["zeiten"]["korrekturen"] == 0
+
+
+
+def test_the_tools_read_what_a_small_model_writes_without_loosening_the_number_check():
+    """Suite 49875969276: 15 calls of rechne with one argument, 27 failed expressions (German notation, units), 12 failed times – the cause was the interface, not the model."""
+    from decimal import Decimal as D
+
+    lauf = K.Lauf("Monatsumsätze 1.250, 980 und 1.430 Euro. Durchschnitt?", HEUTE)
+    assert "1.220" in K.fuehre_aus("rechne", ["(1.250 + 980 + 1.430) / 3"], lauf)  # one argument, German thousands
+    lauf = K.Lauf("12 Kartons zu je 4,50 Euro netto, Summe?", HEUTE)
+    assert "54" in K.fuehre_aus("rechne", ["12 x 4,50 Euro = 54", "summe"], lauf)  # swapped, x, unit, result after =
+    lauf = K.Lauf("2.340 Euro mit 2 Prozent Skonto", HEUTE)
+    assert "2.293,20" in K.fuehre_aus("rechne", ["betrag", "2.340,00 * (1 - 2 %)"], lauf)
+    with pytest.raises(ValueError):
+        K.fuehre_aus("rechne", ["x", "2.340 * 17"], K.Lauf("2.340 Euro mit 2 Prozent Skonto", HEUTE))  # 17 stands nowhere (1 to 12 are structural): still refused
+    lauf = K.Lauf("Termin 14:30 Uhr, 95 Minuten", HEUTE)
+    assert "16:05" in K.fuehre_aus("zeit", ["14:30", "95"], lauf)
+    lauf = K.Lauf("Um 9:00 da sein, Anreise 3 Stunden 20 Minuten, 30 Minuten Puffer", HEUTE)
+    assert "05:10" in K.fuehre_aus("zeit", ["9:00", "-3 Stunden 50 Minuten"], lauf)
+    assert "08:00" in K.fuehre_aus("zeit", ["22.12.2026 10:00", "vor 2 Stunden"], K.Lauf("x", HEUTE))
+    assert K._minuten("1,5 Stunden") == 90 and K._minuten("3:20") == 200
+    assert D("1.19") == K.T.safe_eval("980 * 1.19", {}, {D(980), D(19)}) / D(980)  # Python decimal 1.19 stays 1.19
+
+
+
+def test_a_core_stuck_on_a_tool_answers_directly_instead_of_ending_empty():
+    # suite 49893885412 (w01): data tool, "Keine Daten", the same call again and again, then "keine geprüfte Antwort" – the raw model answers this question
+    chat = skript({"aktion": "daten", "args": ["Hauptstadt Australien"]}, {"aktion": "daten", "args": ["Hauptstadt Australien"]}, {"aktion": "daten", "args": ["Hauptstadt Australien"]},
+                  {"aktion": "antwort", "art": "wissen", "text": "Die Hauptstadt von Australien ist Canberra."})
+    r = K.loese(chat, "Wie heißt die Hauptstadt von Australien?", HEUTE, daten=lambda q: "Keine Daten: Dazu habe ich keine Datengrundlage.")
+    assert r["status"] == "answered" and "Canberra" in r["text"], r
+    # a calculation in the head stays refused in the direct step: no unchecked figure
+    chat = skript(*[{"aktion": "prozent", "args": ["x"]}] * 3, *[{"aktion": "antwort", "art": "rechnung", "text": "Es sind 210 Euro."}] * 4)
+    r = K.loese(chat, "Wie viel sind 8 Prozent von 2.500 Euro?", HEUTE)
+    assert r["status"] == "partial" and "210" not in r["text"], r
+
+
+def test_the_percentage_tool_reads_the_calculation_written_in_words():
+    lauf = K.Lauf("Wie viel sind 8 Prozent von 2.500 Euro?", HEUTE)
+    assert "anteil von 2.500 bei 8 % = 200" in K.fuehre_aus("prozent", ["8 Prozent von 2.500"], lauf)
+    lauf = K.Lauf("980 Euro netto plus 19 Prozent Mehrwertsteuer?", HEUTE)
+    assert "1.166,20" in K.fuehre_aus("prozent", ["980 plus 19 Prozent", "brutto"], lauf)

@@ -264,6 +264,45 @@ def _fuelle(vorlage: str, werte: dict[str, str]) -> str:
     return re.sub(r"\{([^{}]+)\}", sub, vorlage)
 
 
+def _zeitpunkt(t: str, heute: str) -> dt.datetime:
+    """A point in time as people write it: "22.12.2026 09:00", "22.12. 9:00", "9:00", "14 Uhr" (without a date: today). 12 failed calls in the suite wanted the full form only."""
+    t = t.strip()
+    m = re.search(r"(\d{1,2}):(\d{2})|(\d{1,2})(?:\.(\d{2}))?\s*uhr", t, re.I)  # a time has a colon or says "Uhr"; "12.20" inside a date is no time
+    if not m:
+        raise ValueError("keine Uhrzeit")
+    h, mi = (int(m.group(1)), int(m.group(2))) if m.group(1) else (int(m.group(3)), int(m.group(4) or 0))
+    d = re.search(r"(\d{1,2})\.(\d{1,2})\.(\d{4})?", t[:m.start()] + " " + t[m.end():])
+    tag = dt.date.fromisoformat(heute)
+    if d:
+        tag = dt.date(int(d.group(3) or tag.year), int(d.group(2)), int(d.group(1)))
+    return dt.datetime(tag.year, tag.month, tag.day, h, mi)
+
+
+def _minuten(t: str) -> float:
+    """A duration in minutes: "95", "-200", "3 Stunden 20 Minuten", "3:20", "1,5 Stunden", "vor 30 Minuten"/"früher" negative."""
+    t = t.strip().lower().replace(",", ".")
+    vorzeichen = -1 if t.startswith("-") or re.search(r"\b(?:vor|früher|frueher|zurück|zurueck|eher)\b", t) else 1
+    t = t.lstrip("-+ ")
+    if (m := re.fullmatch(r"(\d+):(\d{2})", t)):
+        return vorzeichen * (int(m.group(1)) * 60 + int(m.group(2)))
+    h = re.search(r"(\d+(?:\.\d+)?)\s*(?:h\b|std|stunde)", t)
+    mi = re.search(r"(\d+(?:\.\d+)?)\s*(?:min)", t)
+    if h or mi:
+        return vorzeichen * ((float(h.group(1)) * 60 if h else 0) + (float(mi.group(1)) if mi else 0))
+    return vorzeichen * float(re.search(r"\d+(?:\.\d+)?", t).group(0))
+
+
+def _prozent_aus_worten(t: str) -> list[str] | None:
+    z = r"(\d[\d.,]*)"
+    if (m := re.search(z + r"\s*(?:%|prozent)\s*(?:von|aus|auf)\s*" + z, t, re.I)):
+        return ["anteil", m.group(2), m.group(1)]
+    if (m := re.search(z + r"[^\d]{0,12}(?:plus|zuzüglich|zzgl\.?|\+)\s*" + z + r"\s*(?:%|prozent)", t, re.I)):
+        return ["aufschlag", m.group(1), m.group(2)]
+    if (m := re.search(z + r"[^\d]{0,12}(?:minus|abzüglich|abzgl\.?|-)\s*" + z + r"\s*(?:%|prozent)", t, re.I)):
+        return ["abzug", m.group(1), m.group(2)]
+    return None
+
+
 def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=None, daten=None) -> str:
     """Run one tool; returns the observation text (untrusted data). Raises ValueError for a refused call."""
     args = [str(a) for a in args]
@@ -272,9 +311,11 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
     if name in NETZ and any(not re.fullmatch(r"-?\d+\.\d+", a.strip()) and (W.EMAIL.search(a) or W.IBAN.search(a) or W.PHONE.search(a) or W.LONG_DIGITS.search(a)) for a in args):  # only what leaves the machine is screened; a plain decimal (a coordinate) is no personal datum
         raise ValueError("Argument enthält Adresse, Kontonummer, Telefon oder eine lange Zahl")
     if name == "rechne":
-        if len(args) < 2:
-            raise ValueError("rechne braucht zwei Argumente: Name und Ausdruck")
-        n, expr = re.sub(r"\W", "", args[0].lower()), args[1]
+        if not args:
+            raise ValueError("rechne braucht einen Ausdruck")
+        if len(args) == 1 or (re.search(r"\d", args[0]) and not re.search(r"\d", args[1])):  # only the expression, or name and expression swapped (15 failed calls in the suite)
+            args = ["ergebnis", args[0]] if len(args) == 1 else [args[1], args[0]]
+        n, expr = re.sub(r"\W", "", args[0].lower()) or "ergebnis", args[1]
         erlaubt = T.numbers_in_text(lauf.daten)
         wert = T.safe_eval(expr, dict(lauf.rechnungen), erlaubt)
         lauf.genutzt |= {Decimal(x) for x in re.findall(r"\d+(?:\.\d+)?", expr)} | {lauf.rechnungen[v.lower()] for v in re.findall(r"[A-Za-z_]\w*", expr) if v.lower() in lauf.rechnungen}
@@ -286,6 +327,8 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             lauf.werte.append((_zahlformen(shown), tag))
         return f"{n} = {expr} = {shown}"
     if name == "prozent":
+        if len(args) < 3:  # the model wrote the calculation as words ("8 Prozent von 2.500", "980 plus 19 Prozent"): read the kind from the words (suite: 9 failed calls)
+            args = _prozent_aus_worten(" ".join(args)) or args
         if len(args) < 3:
             raise ValueError("prozent braucht Art, Grundwert, Satz")
         art = args[0].strip().lower()
@@ -314,10 +357,10 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         return t
     if name == "zeit":
         try:
-            t0 = dt.datetime.strptime(args[0].strip(), "%d.%m.%Y %H:%M")
-            t1 = t0 + dt.timedelta(minutes=float(args[1].replace(",", ".")))
+            t0 = _zeitpunkt(args[0], lauf.heute)
+            t1 = t0 + dt.timedelta(minutes=_minuten(" ".join(args[1:])))
         except (ValueError, IndexError):
-            raise ValueError("Format: TT.MM.JJJJ HH:MM und Minuten") from None
+            raise ValueError("Format: Zeitpunkt (TT.MM.JJJJ HH:MM oder HH:MM) und Dauer (Minuten oder 3 Stunden 20 Minuten)") from None
         t = f"{T.WEEKDAYS[t1.weekday()]}, {t1.strftime('%d.%m.%Y %H:%M')} Uhr"
         lauf.daten += "\n" + t
         return t
@@ -595,6 +638,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     msgs = [{"role": "system", "content": prompt(ws, heute, web) + erinnerungstext(erinnerung)}, *[{"role": m["role"], "content": str(m["content"])[:800]} for m in verlauf], {"role": "user", "content": anfrage}]
     weg: list[str] = []
     korrekturen, probleme, wiederholt, fehlschlaege, schritte = 0, [], 0, 0, 0
+    nur_antworten = False  # stuck on a tool (repeated or failed calls): one answer step without tools follows instead of an empty end (suite 49893885412: w01 "Wer schrieb Faust?" ended after 3 calls)
     z = lauf.zeiten
 
     def ergebnis(text: str, status: str, art: str = "") -> dict:
@@ -613,7 +657,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
                 msgs.append({"role": "user", "content": "Antworte jetzt mit dem, was belegt ist, und nenne, was fehlt."})
             t1 = time.monotonic()
             try:
-                raw = chat(msgs, schema(ws, letzte), 500, timeout=max(3.0, lauf.rest()), tools=None if not nativ else native_tools(ws, letzte))
+                raw = chat(msgs, schema(ws, letzte or nur_antworten), 500, timeout=max(3.0, lauf.rest()), tools=None if not nativ else native_tools(ws, letzte or nur_antworten))
             finally:
                 z["modell_s"] += time.monotonic() - t1
                 z["modellaufrufe"] += 1
@@ -673,8 +717,12 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
                 beobachtungen.append(f"Fehler bei {name}: {str(e)[:120]}.")
             finally:
                 z["werkzeug_s"] += time.monotonic() - t1
-        if fehlschlaege >= 4:  # four refused calls: no way forward with these tools
-            break
+        if fehlschlaege >= 4:  # stuck: the tools do not help here; one direct answer instead of an empty end (general knowledge is labelled, a calculation in the head stays refused by the check)
+            if nur_antworten:
+                break
+            nur_antworten = True
+            msgs.append({"role": "user", "content": "Die Werkzeuge helfen hier nicht weiter. Antworte jetzt direkt auf die Frage, aus deinem Wissen und dem, was belegt ist; erfinde nichts und sage, was du nicht weißt."})
+            continue
         msgs.append({"role": "user", "content": "\n".join(beobachtungen) + "\nBeantwortet das schon die Frage? Dann aktion antwort; sonst ein weiteres Werkzeug, oder antworte mit dem, was belegt ist, und nenne, was fehlt."})
     return ergebnis(teilergebnis(lauf, web), "partial")
 

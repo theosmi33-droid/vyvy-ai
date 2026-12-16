@@ -522,7 +522,36 @@ def safe_eval(expr: str, known: dict[str, Decimal], allowed: set[Decimal], stric
             return a / b
         raise ValueError("nicht erlaubter Ausdruck")
 
-    return ev(ast.parse(re.sub(r"(\d+(?:[.,]\d+)?)\s*%", r"(\1/100)", expr).replace(",", ".").replace("×", "*").replace("·", "*").replace("÷", "/").strip(), mode="eval"))
+    text = _ausdruck(expr, ok, known)
+    if not re.search(r"[\w(]", text):
+        raise ValueError("kein Ausdruck")
+    try:
+        baum = ast.parse(text, mode="eval")
+    except SyntaxError:
+        raise ValueError("Ausdruck nicht lesbar") from None
+    return ev(baum)
+
+
+def _ausdruck(expr: str, ok: set[Decimal], known: dict) -> str:
+    """The expression as the model writes it, made readable without changing a number (suite 49875969276: 27 failed calls on "1.250", "2.340,00", "12 x 4,50 Euro", "= 54"):
+    German thousands and decimals by what the request allows ("1.250" is 1250 when the request says 1.250), units and words that are no step name are dropped, × x · ÷ − as operators,
+    a result written after "=" is ignored. Every number still has to stand in the request or come from a step."""
+    e = expr.split("=")[0] if "=" in expr and not re.search(r"[<>!]=|==", expr) else expr
+    e = e.replace("×", "*").replace("·", "*").replace("÷", "/").replace("−", "-").replace("–", "-")
+    e = re.sub(r"(?<=\d)\s*[xX]\s*(?=\d)", "*", e)
+    e = re.sub(r"(\d+(?:[.,]\d+)*)\s*%", r"(\1/100)", e)
+
+    def zahl(m: re.Match) -> str:
+        t = m.group(0)
+        deutsch = t.replace(".", "").replace(",", ".") if ("," in t or re.fullmatch(r"\d{1,3}(?:\.\d{3})+", t)) else t
+        if deutsch != t and re.fullmatch(r"\d{1,3}(?:\.\d{3})+", t) and Decimal(t) in ok and Decimal(deutsch) not in ok:
+            return t  # "1.19" in Python notation that the request allows as such
+        return deutsch
+
+    e = re.sub(r"\d+(?:[.,]\d+)+", zahl, e)
+    e = re.sub(r"[A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*", lambda m: m.group(0) if m.group(0) in known else " ", e)  # "Euro", "km", "Stück": units, no names
+    e = e.replace("€", " ")
+    return re.sub(r"\s+", " ", e).strip()
 
 
 def register_violation(text: str, utterance: str) -> str:
