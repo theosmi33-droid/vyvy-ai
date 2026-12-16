@@ -582,3 +582,23 @@ def test_a_broken_chain_is_corrected_an_intermediate_result_must_be_used_or_name
     chat = skript({"aktion": "rechne", "args": ["a", "18.40*250"]}, {"aktion": "rechne", "args": ["b", "17.90*250+85"]}, {"aktion": "rechne", "args": ["d", "a-b"]}, {"aktion": "antwort", "art": "rechnung", "text": "B ist um 40 Euro günstiger."})
     r = K.loese(chat, "Lieferant A 18,40 Euro je Stück bei 250 Stück, B 17,90 Euro je Stück bei 250 Stück plus 85 Euro Versand. Wer ist günstiger?", HEUTE)
     assert r["status"] == "answered" and r["zeiten"]["korrekturen"] == 0, r
+
+
+def test_the_lab_runs_the_core_once_per_question_a_partial_central_result_is_reused():
+    import cloud_lab as L
+    from vyvy_core.llm import Scripted
+    from vyvy_core.router import Answer
+
+    lab = L.Lab("http://x", "http://x", meta={"profil": "TEST"}, chats={"A": Scripted(lambda *a, **k: "x")})
+    lab.experimental = lab.zentral = True
+    laeufe = []
+
+    def kern(*a, **k):
+        laeufe.append(a[5] if len(a) > 5 else k.get("zentral"))
+        return Answer("partial", "Gefunden habe ich: A 1.200 Euro.", trace={"route": {"tool": "none"}, "tool": "kern", "kern": {}})
+
+    lab.assistant.kern = kern
+    lab.assistant.ask = lambda *a, **k: Answer("abstained", "Dazu habe ich keine Daten.", trace={"route": {"tool": "none"}})
+    r = lab.ask("A", "Stelle die Angebote als Tabelle gegenüber.")
+    assert laeufe == [True], laeufe  # live 16.12.2026: the core ran twice (central, then again), 110 s instead of 36 s
+    assert "1.200" in r["answer"], r["answer"]

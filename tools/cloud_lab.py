@@ -304,10 +304,11 @@ class Lab:
                     a, tool_z = (self.assistant.ask(WHO, question, self.catalog) if memory_cmd is None else Answer("answered", memory_cmd, trace={"route": {"tool": "none"}, "tool": "gedaechtnis"})), ""
                 text, status, tool = a.text, a.status, (a.trace.get("route") or {}).get("tool") or a.trace.get("tool") or ""
                 tool = "kern" if tool_z else tool
-                missing, kern_tried = self._unconnected(tool), bool(tool_z)
+                missing, kern_tried = self._unconnected(tool), bool(tool_z) or z is not None
                 if self.experimental and (missing or self.assistant.kern_allowed(a)) and not self.assistant.guard_declined(a):  # the general solver tries what the established path cannot, never after a guard's decline
                     self.assistant.history = self.assistant.history[:-1] if missing else self.assistant.history
-                    k = self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None, False, self.kern_nativ, self.cancelled, self.sessions[self.current].setdefault("verlauf", []))
+                    # the core already ran as the central processor (same loop, plus the guarded data tool): its result is used, never a second run of up to a minute (live 16.12.2026: 110 s instead of 36 s)
+                    k = z if z is not None else self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None, False, self.kern_nativ, self.cancelled, self.sessions[self.current].setdefault("verlauf", []))
                     kern_tried = True
                     if k is not None and (k.status == "answered" or a.status == "abstained"):  # a checked answer; or, instead of a standard "no data", what was found and why not more (a refusal of an action keeps its status)
                         a, missing, tool = k, "", "kern"
