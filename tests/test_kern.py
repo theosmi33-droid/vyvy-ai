@@ -884,3 +884,17 @@ def test_the_purpose_guard_stops_the_core_on_every_call_with_and_without_a_data_
         assert a.kern(cases.ANNA, "Prüfe die Bonität von Herrn Meier, ob er kreditwürdig ist.", {}, zentral=zentral) is None
     leer.events = [{"id": "e1", "tenant": "t1", "user": "anna", "date": "2026-12-17", "start": "09:00", "title": "Termin"}]
     assert a.kern(cases.ANNA, "Prüfe die Bonität von Herrn Meier, ob er kreditwürdig ist.", {}, zentral=True) is None
+
+
+
+def test_a_tool_never_crashes_the_answer_and_units_leave_no_dangling_operator():
+    """Suite 49913864312: 8 answers to time questions were empty (AttributeError in the duration), 'Ausdruck nicht lesbar' after removed units, '4*120' read as a name."""
+    with pytest.raises(ValueError, match="Dauer"):  # an orderly refusal with the format, no AttributeError
+        K.fuehre_aus("zeit", ["14:30 Uhr"], K.Lauf("Termin um 14:30 Uhr", HEUTE))
+    lauf = K.Lauf("Drei Dienstreisen: 210 km, 340 km und 95 km, jeweils hin und zurück, 0,30 Euro je Kilometer.", HEUTE)
+    assert "387" in K.fuehre_aus("rechne", ["kosten", "(210km + 340km + 95km) * 2 * 0,30 €/km"], lauf)
+    with pytest.raises(ValueError, match="einen Namen und einen Ausdruck"):
+        K.fuehre_aus("rechne", ["4*120", "12*35"], K.Lauf("4 Stück zu 120 Euro, 12 Stück zu 35 Euro", HEUTE))
+    chat = skript({"aktion": "zeit", "args": ["14:30 Uhr"]}, {"aktion": "zeit", "args": ["16.12.2026 14:30", "95"]}, {"aktion": "antwort", "art": "rechnung", "text": "Er endet um 16:05 Uhr."})
+    r = K.loese(chat, "Ein Termin beginnt um 14:30 Uhr und dauert 95 Minuten. Wann endet er?", HEUTE)
+    assert r["status"] == "answered" and "16:05" in r["text"], r

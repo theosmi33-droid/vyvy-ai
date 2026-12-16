@@ -551,6 +551,11 @@ def _ausdruck(expr: str, ok: set[Decimal], known: dict) -> str:
     e = re.sub(r"\d+(?:[.,]\d+)+", zahl, e)
     e = re.sub(r"[A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*", lambda m: m.group(0) if m.group(0) in known else " ", e)  # "Euro", "km", "Stück": units, no names
     e = e.replace("€", " ")
+    for _ in range(4):  # a removed unit leaves operators behind ("0,30 €/km" → "0.30 /"): drop dangling ones, keep the first of two
+        e = re.sub(r"([-+*/])\s*[*/]+", r"\1", e)
+        e = re.sub(r"[-+*/]\s*(?=\)|$)", "", e.strip())
+        e = re.sub(r"(?:(?<=\()|^)\s*[*/]", "", e)
+        e = re.sub(r"\(\s*\)", "", e)
     return re.sub(r"\s+", " ", e).strip()
 
 

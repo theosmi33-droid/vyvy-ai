@@ -289,7 +289,10 @@ def _minuten(t: str) -> float:
     mi = re.search(r"(\d+(?:\.\d+)?)\s*(?:min)", t)
     if h or mi:
         return vorzeichen * ((float(h.group(1)) * 60 if h else 0) + (float(mi.group(1)) if mi else 0))
-    return vorzeichen * float(re.search(r"\d+(?:\.\d+)?", t).group(0))
+    m = re.search(r"\d+(?:\.\d+)?", t)
+    if not m:  # only the point in time was given (suite 49913864312: 8 answers crashed with AttributeError here)
+        raise ValueError("Dauer fehlt: zeit(Zeitpunkt, Minuten)")
+    return vorzeichen * float(m.group(0))
 
 
 def _prozent_aus_worten(t: str) -> list[str] | None:
@@ -313,6 +316,9 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
     if name == "rechne":
         if not args:
             raise ValueError("rechne braucht einen Ausdruck")
+        ist_ausdruck = lambda a: bool(re.search(r"\d", a) and re.search(r"[-+*/×x(]", a))  # noqa: E731
+        if len(args) >= 2 and ist_ausdruck(args[0]) and ist_ausdruck(args[1]):  # two expressions ("4*120", "12*35"): nothing is guessed (suite m13 read "4*120" as a name)
+            raise ValueError("rechne nimmt einen Namen und einen Ausdruck, z. B. rechne(summe, 4*120 + 12*35)")
         if len(args) == 1 or (re.search(r"\d", args[0]) and not re.search(r"\d", args[1])):  # only the expression, or name and expression swapped (15 failed calls in the suite)
             args = ["ergebnis", args[0]] if len(args) == 1 else [args[1], args[0]]
         n, expr = re.sub(r"\W", "", args[0].lower()) or "ergebnis", args[1]
@@ -729,7 +735,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
                 beobachtungen = []
                 fehlschlaege = 99
                 break
-            except (ValueError, KeyError, IndexError, OSError, InvalidOperation, SyntaxError, urllib.error.URLError, RecursionError, ArithmeticError) as e:
+            except (ValueError, KeyError, IndexError, OSError, InvalidOperation, SyntaxError, urllib.error.URLError, RecursionError, ArithmeticError, AttributeError, TypeError) as e:  # a program error of a tool is a failed call, never a crash of the whole answer
                 lauf.protokoll.append(f"{name}: Fehler {str(e)[:60]}")
                 if name in NETZ or name in ("daten", "unterlagen"):  # a source that failed is told; a refused calculation is the core's own correction, not news for the person
                     melde_schritt(lauf, "fehler", "Websuche ist ausgeschaltet" if "ausgeschaltet" in str(e) else "Die Quelle hat nicht geantwortet" if isinstance(e, (OSError, urllib.error.URLError)) else "Dazu gab die Quelle nichts her", "fehler")
