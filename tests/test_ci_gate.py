@@ -117,3 +117,23 @@ def test_a_red_public_run_is_a_fail_of_the_matrix_until_a_landing_names_it_as_re
     lauf = M.public_run(lambda cmd: J.dumps([{"databaseId": 3, "headSha": "b1bba13b", "conclusion": "cancelled"}, {"databaseId": 2, "headSha": "f91bfd1c", "conclusion": "success"}]))
     assert lauf["databaseId"] == 2 and M.public_run_line(lauf)[0]
     assert not M.public_run_line(M.public_run(lambda cmd: J.dumps([{"databaseId": 3, "conclusion": "cancelled"}, {"databaseId": 2, "headSha": "x", "conclusion": "failure"}])))[0]
+
+
+
+def test_landings_that_cancel_each_others_public_run_stop_after_three():
+    import json as J
+    import sys as S
+    from pathlib import Path as P
+
+    S.path.insert(0, str(P(__file__).resolve().parent.parent / "tools"))
+    import regression_matrix as M
+
+    def liste(n_offen):
+        runs = [{"databaseId": 10 + i, "headSha": f"neu{i}", "status": "completed", "conclusion": "cancelled"} for i in range(n_offen)]
+        return J.dumps(runs + [{"databaseId": 1, "headSha": "gruen", "status": "completed", "conclusion": "success"}])
+
+    assert M.public_run_line(M.public_run(lambda cmd: liste(2)))[0]
+    ok, line = M.public_run_line(M.public_run(lambda cmd: liste(3)))
+    assert not ok and "3 Landungen ohne entschiedenen Lauf" in line
+    laufend = J.dumps([{"databaseId": 5, "headSha": "x", "status": "in_progress", "conclusion": ""}, {"databaseId": 1, "headSha": "gruen", "status": "completed", "conclusion": "success"}])
+    assert M.public_run_line(M.public_run(lambda cmd: laufend))[0]

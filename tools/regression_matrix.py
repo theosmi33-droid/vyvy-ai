@@ -100,19 +100,26 @@ def public_run(runner=None) -> dict | None:
         def runner(cmd):
             return subprocess.run(cmd, capture_output=True, text=True, timeout=30, cwd=ROOT).stdout
     try:
-        out = runner(["gh", "run", "list", "--workflow", "tests.yml", "--branch", "main", "--status", "completed", "--limit", "15", "--json", "databaseId,headSha,conclusion"])
+        out = runner(["gh", "run", "list", "--workflow", "tests.yml", "--branch", "main", "--limit", "15", "--json", "databaseId,headSha,conclusion,status"])
         runs = json.loads(out or "[]")
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
-    entschieden = [r for r in runs if r.get("conclusion") not in ("cancelled", "skipped", "stale")]  # a run cancelled because a newer push replaced it decided nothing
-    return entschieden[0] if entschieden else None
+    fertig = [r for r in runs if r.get("status", "completed") == "completed"]
+    entschieden = [r for r in fertig if r.get("conclusion") not in ("cancelled", "skipped", "stale")]  # a run cancelled because a newer push replaced it decided nothing
+    if not entschieden:
+        return None
+    lauf = dict(entschieden[0])
+    lauf["ungeprueft"] = runs.index(entschieden[0])  # landings after it without a decided run of their own (cancelled or still running)
+    return lauf
 
 
 def public_run_line(run: dict | None, repaired: str = "") -> tuple[bool, str]:
     if run is None:
         return True, "ok   Öffentlicher Testlauf            nicht lesbar (kein gh oder kein Netz), nichts behauptet"
+    if run.get("conclusion") in ("success", "skipped") and run.get("ungeprueft", 0) >= 3:  # 16.12.2026: five landings in a row cancelled each other's run, the gate kept saying green
+        return False, f"FAIL Öffentlicher Testlauf            zuletzt grün auf {str(run.get('headSha'))[:8]}, danach {run['ungeprueft']} Landungen ohne entschiedenen Lauf: erst ein Ergebnis abwarten"
     if run.get("conclusion") in ("success", "skipped"):
-        return True, f"ok   Öffentlicher Testlauf            grün auf {str(run.get('headSha'))[:8]}"
+        return True, f"ok   Öffentlicher Testlauf            grün auf {str(run.get('headSha'))[:8]}" + (f" ({run['ungeprueft']} Landung(en) danach noch ohne Ergebnis)" if run.get("ungeprueft") else "")
     if repaired and repaired == str(run.get("databaseId")):
         return True, f"ok   Öffentlicher Testlauf            rot auf {str(run.get('headSha'))[:8]} (Lauf {run.get('databaseId')}), diese Landung repariert ihn"
     return False, f"FAIL Öffentlicher Testlauf            {run.get('conclusion')} auf {str(run.get('headSha'))[:8]} (Lauf {run.get('databaseId')}): erst beheben; eine Reparatur nennt ihn mit VYVY_REPARIERT_LAUF={run.get('databaseId')}"
