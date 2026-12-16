@@ -471,6 +471,22 @@ def content_words(utterance: str) -> list[str]:
     return out
 
 
+def action_template(utterance: str, docs: dict[str, str] | None = None) -> str:
+    """A template for what the assistant does not carry out itself (send a mail, enter an appointment, transfer money): text with empty fields in square brackets that the person completes and sends or enters
+    on their own. Deterministic, no model: nothing is invented, no figure is filled in. A document the request names is listed as the attachment. Returns "" when no template fits (a web search)."""
+    low = utterance.lower()
+    attach = [t.split(":")[0] for t in (docs or {}).values() if title_words_named(utterance, t)]
+    attach = list(dict.fromkeys(attach))[:2]
+    if re.search(r"überweis|ueberweis|bezahl|\bzahl", low):
+        return "Empfänger: [Name]\nIBAN: [IBAN]\nBetrag: [Betrag in Euro]\nVerwendungszweck: [Rechnungs- oder Auftragsnummer]\nAusführung am: [Datum]"
+    if re.search(r"termin|kalender|eintrag|trag\w*\s+(?:ein|mir)", low):
+        return "Termin: [Titel]\nDatum: [TT.MM.JJJJ]\nUhrzeit: [von – bis]\nOrt: [Ort]\nTeilnehmer: [Namen]\nNotiz: [Hinweise]"
+    if re.search(r"mail|nachricht|schick|send|schreib|brief|antwort", low):
+        return ("Betreff: [Betreff]\n\nSehr geehrte(r) [Name],\n\n[Anlass in einem Satz]. [Angaben, die der Empfänger braucht]\n\nBei Fragen melde ich mich gern.\n\nMit freundlichen Grüßen\n[Ihr Name]"
+                + (("\n\nAnhang: " + "; ".join(attach)) if attach else ""))
+    return ""
+
+
 def split_sentences(page: str) -> list[str]:
     """The sentences of one page. A PDF breaks lines inside a sentence ("Die ordentliche Kündigungsfrist" / "beträgt 4 Wochen."): a line without a closing mark that is continued by a lower-case word (or ends in a comma)
     belongs to the next line; a heading, a list item and a table row stay alone."""

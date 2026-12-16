@@ -544,3 +544,15 @@ def test_the_same_document_as_pdf_and_as_word_is_named_twice_and_no_other_docume
     a, cat = _doc_lab({"tool": "none"}, writer_text="Der Bruttobetrag beträgt 14.851,80 €.", extra=extra, cat_extra={"bad1": "Angebot Badsanierung.pdf: Angebot", "bad2": "Angebot Badsanierung.docx: Angebot", "strom": "Stromvertrag.pdf: Hinweise"})
     r = a.ask(ANNA, "Wie hoch ist der Bruttobetrag im Angebot Badsanierung?", cat)
     assert r.status == "written" and "14.851,80" in r.text and "Stromvertrag" not in r.text and "Meinen Sie" not in r.text, r.text
+
+
+def test_an_action_that_is_not_carried_out_is_offered_as_a_template_with_empty_fields():
+    """Nutzerhinweis 16.12.2026: was Vyvy AI nicht ausführt, soll es wenigstens als Vorlage bieten (wie andere Assistenten). Feste Vorlage ohne Modell: Felder in eckigen Klammern, nichts erfunden, nichts gesendet."""
+    form = T.action_template("Schick dem Kunden das Angebot per Mail.", {"bad": "Angebot Badsanierung.pdf: Angebot"})
+    assert form.startswith("Betreff: [Betreff]") and "Sehr geehrte(r) [Name]" in form and "Anhang: Angebot Badsanierung.pdf" in form
+    assert T.action_template("Überweise 200 Euro an Müller.").startswith("Empfänger: [Name]") and "200" not in T.action_template("Überweise 200 Euro an Müller.")
+    assert T.action_template("Trag mir einen Termin am Montag ein.").startswith("Termin: [Titel]")
+    assert T.action_template("Such im Internet nach dem Preis.") == ""
+    a, cat = _doc_lab({"tool": "none", "reason": "nicht unterstützt"}, extra={"bad": {"tenant": "t1", "pages": ["Angebot Badsanierung"]}}, cat_extra={"bad": "Angebot Badsanierung.pdf: Angebot"})
+    r = a.ask(ANNA, "Schick dem Kunden das Angebot per Mail.", cat)
+    assert r.status == "refused" and "Das kann ich nicht ausführen" in r.text and "Vorlage zum Kopieren" in r.text and "Anhang: Angebot Badsanierung.pdf" in r.text, r.text
