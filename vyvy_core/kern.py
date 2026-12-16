@@ -33,11 +33,11 @@ USER_AGENT = "VyvyLab/0.1 (privates Forschungslabor)"
 # Datenquellen als Daten: Host, Vorlage (https), Argumente in Reihenfolge, gelesene Felder. In der Vorlage darf in { } auch eine Rechnung mit den Argumenten stehen (lon-0.02).
 QUELLEN = {
     "ort": {"was": "Ort oder Adresse suchen: liefert Name, Breite (lat) und Länge (lon), bis zu 3 Treffer (OpenStreetMap-Ortssuche)", "args": ["suche"],
-            "url": "https://nominatim.openstreetmap.org/search?q={suche}&format=json&limit=3&countrycodes=de,at,ch", "felder": ["display_name", "lat", "lon"]},
-    "umkreis": {"was": "Orte einer Art (z. B. hotel, restaurant, apotheke) im Umkreis von etwa 2 km um Koordinaten, ohne Preise", "args": ["art", "lat", "lon"],
-                "url": "https://nominatim.openstreetmap.org/search?q={art}&format=json&limit=8&bounded=1&viewbox={lon-0.02},{lat+0.02},{lon+0.02},{lat-0.02}", "felder": ["name", "lat", "lon"]},
-    "fahrstrecke": {"was": "Autostrecke zwischen zwei Koordinaten: Entfernung in Metern (distance) und Fahrzeit in Sekunden (duration)", "args": ["lon1", "lat1", "lon2", "lat2"],
-                    "url": "https://router.project-osrm.org/route/v1/driving/{lon1},{lat1};{lon2},{lat2}?overview=false", "felder": ["routes.0.distance", "routes.0.duration"]},
+            "url": "https://nominatim.openstreetmap.org/search?q={suche}&format=json&limit=3&countrycodes=de,at,ch", "felder": [("display_name", "name", 1), ("lat", "lat", 1), ("lon", "lon", 1)]},
+    "umkreis": {"was": "Orte einer Art (z. B. hotel, restaurant, apotheke) im Umkreis von etwa 2 km um einen Ort (Name genügt), ohne Preise", "args": ["art", "ort"], "orte": ["ort"],
+                "url": "https://nominatim.openstreetmap.org/search?q={art}&format=json&limit=8&bounded=1&viewbox={ort.lon-0.02},{ort.lat+0.02},{ort.lon+0.02},{ort.lat-0.02}", "felder": [("name", "name", 1)]},
+    "fahrstrecke": {"was": "Autostrecke zwischen zwei Orten (Namen genügen): liefert km und minuten", "args": ["von", "nach"], "orte": ["von", "nach"],
+                    "url": "https://router.project-osrm.org/route/v1/driving/{von.lon},{von.lat};{nach.lon},{nach.lat}?overview=false", "felder": [("routes.0.distance", "km", 0.001), ("routes.0.duration", "minuten", 1 / 60)]},
 }
 # Was keine zulässige freie Quelle liefert, steht hier und wird dem Modell gesagt, damit es nichts erfindet.
 LUECKEN = "Keine freie Quelle eingebunden für: Preise und Fahrpläne von Bahn und Flug, Hotelpreise, Mietwagen, Nachrichten, Kurse. Diese Angaben nie schätzen oder erfinden; als nicht abrufbar nennen."
@@ -52,7 +52,8 @@ class Werkzeug:
 
 def registry(unterlagen: bool) -> list[Werkzeug]:
     out = [Werkzeug("rechne", "Exakte Rechnung. args = [Name, Ausdruck]; erlaubt + - * / und Klammern, Prozent als 19/100; nur Zahlen aus Anfrage, Ergebnissen und Unterlagen sowie früheren Rechnungen (per Name)", ["name", "ausdruck"]),
-           Werkzeug("datum", "Datum und Wochentag aus Worten (heute, morgen, nächsten Dienstag, 24.12.): args = [Ausdruck]", ["ausdruck"])]
+           Werkzeug("datum", "Datum und Wochentag aus Worten (heute, morgen, nächsten Dienstag, 24.12.): args = [Ausdruck]", ["ausdruck"]),
+           Werkzeug("zeit", "Zeitrechnung: Zeitpunkt plus oder minus Minuten. args = [Zeitpunkt als TT.MM.JJJJ HH:MM, Minuten (negativ = früher)]", ["zeitpunkt", "minuten"])]
     if unterlagen:
         out.append(Werkzeug("unterlagen", "Fundstellen aus den hochgeladenen Unterlagen des Gesprächs: args = [Suchwörter]", ["suche"]))
     return out + [Werkzeug(n, q["was"], q["args"]) for n, q in QUELLEN.items()]
@@ -99,6 +100,11 @@ def _hole(url: str, hosts: set[str]) -> object:
 _hole.last = {}
 
 
+def _formen(text: str) -> str:
+    """The numbers of a result also in German notation ("776.7" as "776,7", "777.0" as "777"), so that the answer may write them as people do; the check then finds their source."""
+    return re.sub(r"(?<![\w.,])(\d+)\.0\b", r"\1", re.sub(r"(?<![\w.,])(\d+)\.(\d+)\b", r"\1,\2", text))
+
+
 def _pfad(obj, pfad: str):
     for k in pfad.split("."):
         obj = obj[int(k)] if isinstance(obj, list) else obj[k]
@@ -117,7 +123,7 @@ def _fuelle(vorlage: str, werte: dict[str, str]) -> str:
 def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=None) -> str:
     """Run one tool; returns the observation text (untrusted data). Raises ValueError for a refused call."""
     args = [str(a) for a in args]
-    if any(W.EMAIL.search(a) or W.IBAN.search(a) or W.PHONE.search(a) or W.LONG_DIGITS.search(a) for a in args):
+    if name in QUELLEN and any(not re.fullmatch(r"-?\d+\.\d+", a.strip()) and (W.EMAIL.search(a) or W.IBAN.search(a) or W.PHONE.search(a) or W.LONG_DIGITS.search(a)) for a in args):  # only what leaves the machine is screened; a plain decimal (a coordinate) is no personal datum
         raise ValueError("Argument enthält Adresse, Kontonummer, Telefon oder eine lange Zahl")
     if name == "rechne":
         n, expr = re.sub(r"\W", "", args[0].lower()), args[1]
@@ -135,6 +141,15 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         t = f"{T.WEEKDAYS[d.weekday()]}, {d.strftime('%d.%m.%Y')}"
         lauf.daten += "\n" + t
         return t
+    if name == "zeit":
+        try:
+            t0 = dt.datetime.strptime(args[0].strip(), "%d.%m.%Y %H:%M")
+            t1 = t0 + dt.timedelta(minutes=float(args[1].replace(",", ".")))
+        except (ValueError, IndexError):
+            raise ValueError("Format: TT.MM.JJJJ HH:MM und Minuten") from None
+        t = f"{T.WEEKDAYS[t1.weekday()]}, {t1.strftime('%d.%m.%Y %H:%M')} Uhr"
+        lauf.daten += "\n" + t
+        return t
     if name == "unterlagen":
         if unterlagen is None:
             raise ValueError("keine Unterlagen im Gespräch")
@@ -146,20 +161,31 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         raise ValueError("unbekanntes Werkzeug")
     if len(args) < len(q["args"]):
         raise ValueError(f"Argumente fehlen: {', '.join(q['args'])}")
+    werte = dict(zip(q["args"], args))
+    hosts = {urllib.parse.urlsplit(x["url"]).hostname for x in QUELLEN.values()}
+    get = fetch or (lambda u: _hole(u, hosts))
+    for a in q.get("orte", []):  # an argument that names a place is looked up first (generic: any source can declare it)
+        if lauf.web >= MAX_WEB:
+            raise ValueError("Netzbudget aufgebraucht")
+        lauf.web += 1
+        hit = get(_fuelle(QUELLEN["ort"]["url"], {"suche": werte[a]}))
+        if not hit:
+            raise ValueError(f"Ort „{werte[a][:40]}“ nicht gefunden")
+        werte[a + ".lat"], werte[a + ".lon"] = str(hit[0]["lat"]), str(hit[0]["lon"])
+        lauf.protokoll.append("nominatim.openstreetmap.org (ort)")
     if lauf.web >= MAX_WEB:
         raise ValueError("Netzbudget aufgebraucht")
     lauf.web += 1
-    url = _fuelle(q["url"], dict(zip(q["args"], args)))
-    hosts = {urllib.parse.urlsplit(x["url"]).hostname for x in QUELLEN.values()}
-    daten = (fetch or (lambda u: _hole(u, hosts)))(url)
+    url = _fuelle(q["url"], werte)
+    daten = get(url)
     zeilen = []
     for h in (daten if isinstance(daten, list) else [daten]):
         try:
-            zeilen.append(", ".join(f"{f.split('.')[-1]}={str(_pfad(h, f))[:80]}" for f in q["felder"]))
+            zeilen.append(", ".join(f"{n}={str(round(float(_pfad(h, f)) * k, 1) if k != 1 else _pfad(h, f))[:80]}" for f, n, k in q["felder"]))
         except (KeyError, IndexError, TypeError, ValueError):
             continue
     text = "\n".join(zeilen[:8]) or "keine Treffer"
-    lauf.daten += "\n" + text
+    lauf.daten += "\n" + text + "\n" + _formen(text)
     lauf.protokoll.append(f"{urllib.parse.urlsplit(url).hostname} ({name})")
     return text
 
@@ -177,7 +203,7 @@ def prompt(werkzeuge: list[Werkzeug], heute: str) -> str:
     return ("Du bist der Problemlöser eines deutschen Büroassistenten und löst die Aufgabe der Person. Heute ist " + heute + ". Einfache Fragen und Texte beantwortest du sofort: aktion antwort, text = die fertige Antwort. "
             "Brauchst du Daten oder eine Rechnung, rufst du genau ein Werkzeug auf (aktion = Name, args = Argumente in der Reihenfolge) und erhältst das Ergebnis; danach das nächste Werkzeug oder die Antwort. "
             "Werkzeuge:\n" + "\n".join(f"- {w.name}({', '.join(w.args)}): {w.was}" for w in werkzeuge) + "\n" + LUECKEN +
-            "\nDu führst nichts aus: kein Senden, Buchen, Zahlen, Eintragen. Wo das verlangt wird, schreibst du den fertigen Entwurf. Rechne nie im Kopf, nutze rechne. Zahlen, Daten und Namen der Antwort kommen nur aus der Anfrage, den Ergebnissen oder der Rechnung; "
+            "\nBeispiele: rechne(kosten, 776.7*2*0.30); zeit(22.12.2026 10:00, -520). Erst die Werkzeuge, dann die Antwort mit {Name} für jedes Rechenergebnis.\nDu führst nichts aus: kein Senden, Buchen, Zahlen, Eintragen. Wo das verlangt wird, schreibst du den fertigen Entwurf. Rechne nie im Kopf, nutze rechne. Zahlen, Daten und Namen der Antwort kommen nur aus der Anfrage, den Ergebnissen oder der Rechnung; "
             "was fehlt (Betrag, Name, Datum), steht als [Feld] in eckigen Klammern. Fehlt eine Angabe für die Aufgabe (z. B. Startort), frage in der Antwort genau danach. Deutsch, direkt, ohne Einleitung. Anrede wie verlangt, ohne Angabe Sie, nie mischen.")
 
 

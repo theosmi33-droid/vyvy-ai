@@ -78,7 +78,7 @@ def test_a_source_is_a_registry_entry_the_result_is_untrusted_and_the_query_is_l
 
 def test_the_registry_loads_only_descriptions_and_the_gaps_are_named_to_the_model():
     ws = K.registry(False)
-    assert {w.name for w in ws} == {"rechne", "datum", "ort", "umkreis", "fahrstrecke"} and "unterlagen" in {w.name for w in K.registry(True)}
+    assert {w.name for w in ws} == {"rechne", "datum", "zeit", "ort", "umkreis", "fahrstrecke"} and "unterlagen" in {w.name for w in K.registry(True)}
     p = K.prompt(ws, HEUTE)
     assert "Keine freie Quelle" in p and "Rechne nie im Kopf" in p and "kein Senden, Buchen, Zahlen" in p
     assert K.schema(ws)["properties"]["aktion"]["enum"][0] == "antwort"
@@ -138,3 +138,20 @@ def test_a_request_that_the_split_into_parts_could_not_solve_goes_to_the_core_as
     empty = Answer("partial", "x", trace={"parts": [{"part": "a", "status": "abstained"}, {"part": "b", "status": "answered", "data": False}]})  # "no appointment found" carries no data
     assert Assistant.kern_allowed(unsolved) and Assistant.kern_allowed(empty) and not Assistant.kern_allowed(solved)
     assert not Assistant.kern_allowed(Answer("abstained", "x", trace={"ai_act": "credit"}))
+
+
+def test_a_source_that_needs_coordinates_looks_the_place_names_up_first_and_time_arithmetic_is_exact():
+    urls = []
+
+    def quelle(url):
+        urls.append(url)
+        if "nominatim" in url:
+            return [{"display_name": "Ort", "lat": "53.5501721", "lon": "10.0013165"}] if "Hamburg" in url else [{"display_name": "Ort", "lat": "48.1371079", "lon": "11.5753822"}]
+        return {"code": "Ok", "routes": [{"distance": 777000.0, "duration": 27420.0}]}
+
+    chat = skript({"aktion": "fahrstrecke", "args": ["München", "Hamburg"]}, {"aktion": "zeit", "args": ["22.12.2026 10:00", "-487"]},
+                  {"aktion": "antwort", "text": "Es sind 777 km, etwa 457 Minuten. Spätestens losfahren: Dienstag, 22.12.2026 01:53 Uhr."})
+    r = K.loese(chat, "Wie weit ist es von München nach Hamburg und wann muss ich für 10 Uhr am 22.12.2026 los?", HEUTE, fetch=quelle)
+    assert r["status"] == "answered" and len(urls) == 3 and "router.project-osrm.org/route/v1/driving/11.5753822,48.1371079;10.0013165,53.5501721" in urls[2], (r, urls)
+    assert any("km=777.0, minuten=457.0" in m for m in chat.gesehen[1]) and any("Dienstag, 22.12.2026 01:53 Uhr" in m for m in chat.gesehen[2])
+    assert r["protokoll"].count("nominatim.openstreetmap.org (ort)") == 2
