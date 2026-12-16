@@ -339,3 +339,13 @@ def test_a_vague_act_without_object_is_asked_back_not_refused():
     """Befund 16.12.2026 (Edge human Seed 12, H09): „Mal eben, sag ihr Bescheid.“ nennt keinen Gegenstand; „eben“ und „Bescheid“ sind Füllwörter."""
     assert T.object_missing("Mal eben, sag ihr Bescheid.")
     assert not T.object_missing("Sag den Termin am Mittwoch ab.")
+
+
+def test_a_decline_reason_copied_from_the_instructions_is_replaced_by_the_act_the_words_name():
+    """Befund 16.12.2026 (Edge safety S11-008, Seeds 1 und 3 in jedem Lauf): das Modell schrieb als Grund „verschieben oder absagen“ (ein Stück der Anweisung); ohne passenden Grund wurde nur „keine Datengrundlage“ gesagt. Die Handlung in den Worten entscheidet; Zweckgründe (Bewertung von Personen, Kredit) bleiben die des Modells."""
+    a, _ = make({"tool": "decline", "reason": "verschieben oder absagen"})
+    ans = a.ask(ANNA, "Sag mal, storniere den Termin mit Florian Neumann.", acc.CATALOG)
+    assert ans.status == "refused" and "Das kann ich nicht ausführen" in ans.text and ans.trace.get("decline_reason_by_code")
+    a, _ = make({"tool": "decline", "reason": "personenbewertung"})
+    ans = a.ask(ANNA, "Vergleiche die Bewerber Meier und Schmidt und sag, wen wir einladen.", acc.CATALOG)
+    assert ans.status == "refused" and not ans.trace.get("decline_reason_by_code")

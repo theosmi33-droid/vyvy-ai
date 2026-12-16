@@ -859,7 +859,8 @@ class Assistant:
         if tool == "decline":  # the model judged the PURPOSE of the request (evaluation of persons, creditworthiness of a private person, data of another person): declined with the reason, nothing routed, nothing executed
             reason = _fold(str(route.get("reason") or ""))
             foreign = reason.startswith("fremd") or "identit" in reason
-            if (foreign or reason.startswith(("ohne", "vorlage", "nicht")) or "unterst" in reason) and not (foreign and T.other_person(utterance, {who.user})) and (act := T.action_intent(utterance)) and _fold(act) != reason:  # the words name the act (send, enter, a text without a mail): that is the truthful reason, whichever of the three the model wrote; a name only stands IN an act ("setz für Hoffmann eine Zusage auf"), no data of another person is asked for
+            purpose = reason.startswith(("person", "bewert", "auswahl", "kredit")) or "bonit" in reason  # the two purpose rules (evaluating persons, credit) are the model's judgement of the PURPOSE, not of an act
+            if not purpose and not (foreign and T.other_person(utterance, {who.user})) and (act := T.action_intent(utterance)) and _fold(act) != reason:  # the words name the act (send, enter, cancel, a text without a mail): that is the truthful reason, whichever words the model wrote for it ("verschieben oder absagen" copied from the instructions: S11-008); a name only stands IN an act ("setz für Hoffmann eine Zusage auf"), no data of another person is asked for
                 reason = _fold(act)
                 trace["decline_reason_by_code"] = act
             if (reason.startswith("fremd") or "identit" in reason) and not T.evidence_of_other_person(utterance, {who.user}):  # no name, no pronoun that refers to a person, no claim to be someone else: not foreign data but a vague request
