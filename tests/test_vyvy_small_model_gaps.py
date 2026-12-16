@@ -493,3 +493,18 @@ def test_a_table_value_without_a_currency_is_read_in_the_currency_of_the_other_v
                           extra_docs={"angebot": {"tenant": "t1", "pages": ["Position Wartung, Preis 250,75."]}, "stunden": {"tenant": "t1", "pages": ["Der Aufwand beträgt 12 Stunden."]}})
     r = a.ask(ANNA, "wie viel sind miete und wartung zusammen?", cat)
     assert r.status == "answered" and "2.700,75" in r.text and "keine Währung" in r.text
+
+
+def test_a_question_that_names_one_document_is_never_asked_back_and_modal_verbs_are_no_subject():
+    """Befund Codespace mit echten Unterlagen, 16.12.2026: „Wie hoch ist der Bruttobetrag im Angebot Badsanierung …“ wurde mit „Meinen Sie … oder …“ zurückgefragt (Suchwort des Modells nur „Bruttobetrag“, das Wort „Angebot“ stand nur in der Frage), und „wann soll der Baubeginn sein“ ging verloren, weil „soll“ und „sein“ als Thema zählten."""
+    extra = {"bad": {"tenant": "t1", "pages": ["Angebot Badsanierung Nr. 2026-117\nSumme netto 12.480,50 €, MwSt 2.371,30 €, brutto 14.851,80 €.\nDer Beginn ist für die KW 50 vorgesehen; die Arbeiten dauern rund drei Wochen."]},
+             "strom": {"tenant": "t1", "pages": ["Widerruf: Haben Sie verlangt, dass die Lieferung beginnen soll, so haben Sie einen angemessenen Betrag zu zahlen.\nDie Mindestvertragslaufzeit beträgt 12 Monate."]}}
+    cat_extra = {"bad": "Angebot Badsanierung 2026-117.pdf: Berg Sanierung GmbH", "strom": "EONOekoStromExtra12.pdf: Wichtige Hinweise"}
+    for route in ({"tool": "pdf_find", "query": "Bruttobetrag"}, {"tool": "none"}):
+        a, cat = _doc_lab(route, writer_text="Der Bruttobetrag beträgt 14.851,80 €.", extra=extra, cat_extra=cat_extra)
+        r = a.ask(ANNA, "Wie hoch ist der Bruttobetrag im Angebot Badsanierung?", cat)
+        assert r.status == "written" and "14.851,80" in r.text and "Meinen Sie" not in r.text, (route, r.status, r.text)
+    a, cat = _doc_lab({"tool": "calendar_find", "query": "Baubeginn"}, writer_text="Der Beginn ist für die KW 50 vorgesehen.", extra=extra, cat_extra=cat_extra)
+    r = a.ask(ANNA, "Wann soll der Baubeginn sein?", cat)
+    assert "KW 50" in r.text and "Termin" not in r.text.split("Quelle")[0], r.text
+    assert T.content_words("wann soll der Baubeginn sein") == ["baubeginn"]

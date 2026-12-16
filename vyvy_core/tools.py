@@ -457,7 +457,8 @@ def _word_match(q: str, s: str) -> bool:
 
 
 _QUESTION_STOP = {"wie", "was", "wer", "wo", "wann", "welche", "welcher", "welches", "welchen", "ist", "sind", "wird", "werden", "hat", "haben", "habe", "gibt", "steht", "stehen", "kann", "kannst", "bitte", "mir", "mal", "auch", "noch", "dann", "dazu",
-                  "und", "oder", "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "mit", "von", "vom", "zum", "zur", "aus", "auf", "bei", "für", "fuer", "ueber", "über", "laut", "hoch", "lang", "viel", "viele", "sagt", "sag", "nenne", "zeige", "zeig", "dokument", "datei", "brief", "kurz", "zusammen", "fass", "fasse", "zusammenfassung", "zusammenfassen", "drum", "kümmert", "kuemmert", "wissen", "sagen", "meinen"}
+                  "und", "oder", "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "mit", "von", "vom", "zum", "zur", "aus", "auf", "bei", "für", "fuer", "ueber", "über", "laut", "hoch", "lang", "viel", "viele", "sagt", "sag", "nenne", "zeige", "zeig", "dokument", "datei", "brief", "kurz", "zusammen", "fass", "fasse", "zusammenfassung", "zusammenfassen", "drum", "kümmert", "kuemmert", "wissen", "sagen", "meinen",
+                  "soll", "sollen", "sollte", "sollten", "sein", "muss", "muessen", "müssen", "wurde", "wurden"}  # auxiliary and modal verbs name no subject ("Wann soll der Baubeginn sein?": the subject is the start of the works)
 
 
 def content_words(utterance: str) -> list[str]:
@@ -468,6 +469,13 @@ def content_words(utterance: str) -> list[str]:
         if f not in _QUESTION_STOP and _fold(w.lower()) not in _QUESTION_STOP and f not in out:
             out.append(f)
     return out
+
+
+def title_words_named(utterance: str, title: str) -> int:
+    """How many words of the question are in the title of a document (file name and first line): "im Angebot Badsanierung" names the file "Angebot Badsanierung 2026-117.pdf" even when the model's search words
+    were only "Bruttobetrag"."""
+    tw = re.findall(r"\w{4,}", _fold(title))
+    return sum(1 for w in content_words(utterance) if any(_strong_match(w, y) for y in tw))
 
 
 def _strong_match(q: str, s: str) -> bool:
