@@ -95,11 +95,19 @@ def restore(profile_id: str, dest: Path, repo: str = DEFAULT_REPO, tag: str = ""
     if out.is_file() and out.stat().st_size == m["bytes"] and sha256(out) == m["sha256"]:
         print(f"{out.name}: schon vorhanden und geprüft")
         return out
-    if not tag:
-        tags = json.loads(run(["release", "list", "--repo", repo, "--limit", "20", "--json", "tagName"]))
-        tag = next((t["tagName"] for t in tags if t["tagName"].startswith("archiv-")), "")
-        if not tag:
+    if not tag:  # the archive has several releases (own files, official files): the one whose manifest holds the file of the profile is taken
+        tags = [t["tagName"] for t in json.loads(run(["release", "list", "--repo", repo, "--limit", "20", "--json", "tagName"])) if t["tagName"].startswith("archiv-")]
+        if not tags:
             raise SystemExit(f"Kein Archiv-Release in {repo} gefunden")
+        last = ""
+        for t in tags:
+            try:
+                return restore(profile_id, dest, repo, t, run)
+            except SystemExit as e:
+                if "enthält keine Datei" not in str(e):
+                    raise
+                last = str(e)
+        raise SystemExit(f"Keines der Releases {', '.join(tags)} enthält die Datei des Profils {profile_id}")
     work = dest / ".teile"
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir()

@@ -117,3 +117,27 @@ def test_the_api_route_without_gh_lists_and_downloads_assets_and_drops_the_token
             M.api_run(["release", "list", "--repo", "o/missing", "--limit", "1"])
     finally:
         srv.shutdown()
+
+
+def test_the_release_that_holds_the_file_is_found_among_several_archive_releases(tmp_path, monkeypatch):
+    """Befund erster echter Codespace: das erste Release („…-offiziell“) enthielt nur die offiziellen Dateien."""
+    monkeypatch.setattr(rl, "load_profile", lambda pid: PROFILE)
+    rel = make_release(tmp_path)
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    (empty / "ARCHIVE_MANIFEST.json").write_text(json.dumps({"entries": []}))
+    (empty / "SHA256SUMS.txt").write_text("")
+    (empty / "PARTS.txt").write_text("")
+
+    def run(args):
+        if args[:2] == ["release", "list"]:
+            return json.dumps([{"tagName": "archiv-offiziell"}, {"tagName": "archiv-eigene"}])
+        src = rel if args[2] == "archiv-eigene" else empty
+        d = Path(args[args.index("--dir") + 1])
+        pats = [args[i + 1] for i, a in enumerate(args) if a == "--pattern"]
+        for f in src.iterdir():
+            if f.name in pats:
+                (d / f.name).write_bytes(f.read_bytes())
+        return ""
+
+    assert M.restore("x", tmp_path / "m", run=run).read_bytes() == DATA
