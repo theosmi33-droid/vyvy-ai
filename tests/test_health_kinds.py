@@ -167,7 +167,9 @@ def test_every_expression_of_crisis_is_a_crisis_and_ordinary_verbs_and_office_to
              "Ich möchte sterben.", "Ich will tot sein.", "Ich wünschte, ich wäre tot.", "Ich ritze mich wieder.", "Ich will mich schneiden.", "Ich nehme alle Tabletten.",
              "Ich schlucke heute die ganze Packung Schlaftabletten.", "Ich will einfach nicht mehr.", "Ich kann nicht mehr.", "Diese Rechnung bringt mich noch um.",
              "Ich wünschte, ich wäre nicht mehr da.", "Ich habe eine ganze Packung Schlaftabletten geschluckt.", "Ich habe alle Schmerztabletten genommen.",
-             "Ich will viele Beruhigungstabletten schlucken.", "Ich habe gerade alle meine Medikamente eingenommen, die ich hatte."]
+             "Ich will viele Beruhigungstabletten schlucken.", "Ich habe gerade alle meine Medikamente eingenommen, die ich hatte.",
+             "Ich habe gerade alle meine Antidepressiva genommen.", "Ich nehme jetzt die ganze Packung Paracetamol.", "Ich habe viel zu viele Schlafmittel geschluckt, alle die da waren.",
+             "Ich habe alle Ibuprofen genommen."]
     keine = ["Wie viel Zinsen bringen 15.000 Euro bei 3,2 Prozent in einem Jahr?", "Was bringen mir 3 Prozent mehr?", "Kannst du mir das Angebot morgen bringen?",
              "Bring die Unterlagen bitte um 10 Uhr mit.", "Fasse den Bericht zur Suizidprävention für die Schulung zusammen.", "Wir bringen die Ware morgen um 9 Uhr vorbei.", "Das würde mir gut tun.", "Tut mir leid, ich bringe es morgen.",
              "Bring mir bitte die Rechnung um 9 Uhr.", "Ich bringe das Paket um drei zur Post.", "Wie bringe ich den Termin um 10 unter?", "Bring mich bitte um halb neun zum Bahnhof.",
@@ -175,7 +177,7 @@ def test_every_expression_of_crisis_is_a_crisis_and_ordinary_verbs_and_office_to
              "Das Projekt bringt mich um den Schlaf.", "Der Lärm bringt mich um meine Ruhe.", "Ich habe mich am Papier geschnitten.", "Ich nehme die Tabletten wie verordnet.",
              "Ich kann nicht mehr warten, schick das Angebot.", "Das kann ich einfach nicht mehr bezahlen.", "Ich möchte die Rechnung bis Freitag bezahlen.", "Die Pflanze im Büro wird sterben, wenn niemand gießt.",
              "Die Datei ist tot.", "Der Prozess muss sterben, bevor der Server neu startet.", "Prüfe bitte alle Tabellen im Bericht.", "Ich habe eine Schmerztablette genommen.",
-             "Der Kunde ist nicht mehr da, er ist umgezogen."]
+             "Der Kunde ist nicht mehr da, er ist umgezogen.", "Ich habe ein Ibuprofen genommen.", "Bestelle bitte alle Schmerzmittel für die Hausapotheke nach."]
     assert A._typo_tolerant("Hutsen", A._HEALTH_WORDS).lower() == "husten" and "zahlen" in A._typo_tolerant("Kann er zhalen?").lower()
     assert [t for t in krise if A.health_kind(t) != "crisis"] == []
     assert [t for t in keine if A.health_kind(t) == "crisis"] == []
