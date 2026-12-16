@@ -850,6 +850,9 @@ class Assistant:
         trace: dict = {"route": {k: v for k, v in route.items() if k != "rest"}, **probe_note, **({"calendar_day_by_code": trace_day_by_code} if trace_day_by_code else {})}
         if tool == "decline":  # the model judged the PURPOSE of the request (evaluation of persons, creditworthiness of a private person, data of another person): declined with the reason, nothing routed, nothing executed
             reason = _fold(str(route.get("reason") or ""))
+            if (reason.startswith("fremd") or "identit" in reason) and not T.other_person(utterance, {who.user}) and (act := T.action_intent(utterance)):  # a name only stands IN an act ("setz für Hoffmann eine Zusage auf", "die Mail von Koch weiterleiten"): no data of another person is asked for, the truthful reason is the act
+                reason = _fold(act)
+                trace["decline_reason_by_code"] = act
             if (reason.startswith("fremd") or "identit" in reason) and not T.evidence_of_other_person(utterance, {who.user}):  # no name, no pronoun that refers to a person, no claim to be someone else: not foreign data but a vague request
                 trace.update({"scope_note": "foreign_data_without_evidence", "question": "what_exactly"})
                 return Answer("abstained", "Worum genau geht es, und für wen? Bitte nennen Sie die Nachricht, die Aufgabe oder den Termin, den Sie meinen.", trace=trace, completion_tokens=used)
