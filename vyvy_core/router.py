@@ -977,7 +977,9 @@ class Assistant:
     @classmethod
     def kern_allowed(cls, ans: Answer) -> bool:
         """May the general solver try after this answer? Only after an honest "cannot" of the established path, never after a decline by a guard."""
-        return ans.status in ("abstained", "refused") and not cls.guard_declined(ans)
+        parts = ans.trace.get("parts") or []
+        nothing_solved = bool(parts) and not any(x.get("status") in ("answered", "written") for x in parts)  # a request split into parts of which none was solved is one task that the split destroyed: the solver gets the whole request
+        return (ans.status in ("abstained", "refused") or nothing_solved) and not cls.guard_declined(ans)
 
     def _ask(self, who: Identity, utterance: str, catalog: dict, route_override: dict | None = None) -> Answer:
         today = self.today()

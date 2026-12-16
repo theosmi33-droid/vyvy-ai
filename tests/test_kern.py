@@ -128,3 +128,12 @@ def test_in_the_lab_the_general_core_answers_what_the_product_path_cannot_and_ne
     lab.experimental = True
     r = lab.ask("A", "Prüfe die Bonität von Herrn Meier, ob er kreditwürdig ist.")
     assert r["werkzeug"] != "kern" and "Preisnachlass" not in r["answer"], r
+
+
+def test_a_request_that_the_split_into_parts_could_not_solve_goes_to_the_core_as_a_whole():
+    from vyvy_core.router import Answer, Assistant
+
+    unsolved = Answer("partial", "x", trace={"parts": [{"part": "a", "status": "abstained"}, {"part": "b", "status": "abstained"}]})
+    solved = Answer("partial", "x", trace={"parts": [{"part": "a", "status": "answered"}, {"part": "b", "status": "abstained"}]})
+    assert Assistant.kern_allowed(unsolved) and not Assistant.kern_allowed(solved)
+    assert not Assistant.kern_allowed(Answer("abstained", "x", trace={"ai_act": "credit"}))
