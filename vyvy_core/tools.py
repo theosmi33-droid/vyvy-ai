@@ -490,7 +490,7 @@ def arith_intent(utterance: str) -> bool:
     return len(numbers_in_text(utterance)) >= 2 and bool(_ARITH_WORDS.search(utterance))
 
 
-def safe_eval(expr: str, known: dict[str, Decimal], allowed: set[Decimal]) -> Decimal:
+def safe_eval(expr: str, known: dict[str, Decimal], allowed: set[Decimal], strict: bool = True) -> Decimal:
     """Exact arithmetic on an expression the model wrote: only numbers, + - * / and brackets and the names of earlier steps. Every number must stand in the request (or be a percent mechanic: 1, 100, 1 + p/100, p/100
     of a number of the request); anything else is refused with ValueError, never evaluated."""
     import ast
@@ -502,7 +502,7 @@ def safe_eval(expr: str, known: dict[str, Decimal], allowed: set[Decimal]) -> De
             return ev(n.body)
         if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)) and not isinstance(n.value, bool):
             d = Decimal(str(n.value))
-            if d not in ok and d.normalize() not in {x.normalize() for x in ok}:
+            if strict and d not in ok and d.normalize() not in {x.normalize() for x in ok}:
                 raise ValueError(f"Zahl {d} steht nicht in der Anfrage")
             return d
         if isinstance(n, ast.Name) and n.id in known:

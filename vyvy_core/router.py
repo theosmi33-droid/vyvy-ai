@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import datetime as dt
 import json
-from decimal import Decimal, InvalidOperation
 import os
 import re
 from dataclasses import dataclass, field
@@ -274,9 +273,8 @@ class Assistant:
         self.tuned_router = os.environ.get("VYVY_ROUTER_PROMPT") == "tuned"  # the separate router model was fine-tuned on tuned_messages(): it gets the short prompt (feature flag; only with a route_chat of its own)
         self.fast = os.environ.get("VYVY_FAST") != "0" if fast is None else fast  # certain requests need no model call (tools.fast_route; on by default since 09.12.2026: 0 wrong of 1267 cases in tools/fast_path_coverage.py); VYVY_FAST=0 switches it off (feature flag, rollback)
         self.parts = os.environ.get("VYVY_PARTS") == "1" if parts is None else parts  # the model names the further concerns of a request (measured against the regex split before it becomes the default)
-        self.free_debug: dict = {}
-        self.trip_fetch = None  # lab only: the retrieval function of the trip planner (tests replace it)
-        self.free_draft = False  # experimental, personal lab only (beyond release scope A11): a text the person asks for without a mail as the source is written from the request itself instead of being asked back
+        self.kern_debug: dict = {}
+        self.kern_fetch = None  # lab only: the retrieval function of the general solver (tests replace it)
         self.datafirst = os.environ.get("VYVY_DATAFIRST") == "1" if datafirst is None else datafirst  # the source text comes BEFORE the task in the writer's message, so that summary and reply to the same mail share the processed prefix (cache)
         self.mailtrim = os.environ.get("VYVY_MAILTRIM") == "1" if mailtrim_on is None else mailtrim_on  # the model reads the mail without quotes and footers that carry no fact the rest lacks (mailtrim.py); the original stays
         self.audit, self.model_revision, self.runtime_revision = audit, model_revision, runtime_revision
@@ -350,15 +348,14 @@ class Assistant:
     def _write(self, kind: str, r: T.ToolResult, utterance: str) -> tuple[str, int, dict]:
         task = {"summary": "Fasse die E-Mail in höchstens fünf Sätzen zusammen: wer will was, bis wann, welche Beträge oder Termine genannt sind.",
                 "draft": "Schreibe einen höflichen, sachlichen Antwortentwurf (Anrede, Text, Gruß). Gehe nur auf Punkte der E-Mail ein. Mache keine Zusagen zu Preisen, Terminen oder Fristen, die nicht in der E-Mail stehen.",
-                "free": "Schreibe den gewünschten Text (E-Mail, Brief, Mahnung, Protokoll, Liste) vollständig, individuell und direkt verwendbar, mit Betreff, Anrede, Hauptteil mit allen nötigen Angaben, Bitte oder nächstem Schritt und Gruß. Anrede wie verlangt (ohne Angabe: Sie; bei Du: „Hallo“ oder „Lieber …“, „Viele Grüße“; bei Sie: „Sehr geehrte(r) …“, „Mit freundlichen Grüßen“), nie beides mischen. Nutze nur Angaben aus der Anfrage der Person. Was für den Zweck nötig ist und fehlt (Betrag, Fälligkeitsdatum, Frist, Ansprechperson), steht als [Feld] in eckigen Klammern, nichts wird erfunden. Keine Erklärung vor oder nach dem Text.",
                 "doc": "Beantworte die Frage der Person knapp und genau in ein bis drei Sätzen, nur mit Angaben aus den Fundstellen der Unterlagen. Zahlen, Fristen, Daten und Namen stehen im Wortlaut der Fundstelle. Widersprechen sich zwei Unterlagen, nenne beide Angaben mit dem Namen der Unterlage. Steht die Antwort nicht in den Fundstellen, sage das offen."}[kind]
         used, last = 0, {"ok": False}
         shown, removed, forbidden = V.neutralise(r.allowed_text)  # an instruction inside the data never reaches the writer
         shown_model, trim_report = (mailtrim.trim(shown) if self.mailtrim else (shown, None))
         for attempt in range(2):
-            strict = "" if attempt == 0 else (f" Beim ersten Versuch passte die Anrede nicht: {last['register']}. Schreibe den Text neu und halte die Anrede durchgehend ein." if last.get("register") else " Beim ersten Versuch standen Angaben im Text, die nicht in der Quelle vorkommen. Schreibe jetzt nur Angaben, die wörtlich in der Quelle stehen.")
+            strict = "" if attempt == 0 else " Beim ersten Versuch standen Angaben im Text, die nicht in der Quelle vorkommen. Schreibe jetzt nur Angaben, die wörtlich in der Quelle stehen."
             body = f"<daten>\n{shown_model}\n</daten>\n{task}\nAnfrage der Person: {utterance}" if self.datafirst else f"{task}\nAnfrage der Person: {utterance}\n<daten>\n{shown_model}\n</daten>"
-            out = self._complete([{"role": "system", "content": WRITE_PROMPT + strict}, {"role": "user", "content": body}], max_tokens=700 if kind == "free" else 350)
+            out = self._complete([{"role": "system", "content": WRITE_PROMPT + strict}, {"role": "user", "content": body}], max_tokens=350)
             used += out.completion_tokens or 0
             if getattr(out, "finish_reason", "stop") == "length":  # the writer was cut (token limit or end of the context): a half text is never shown as an answer; second attempt, then the source itself
                 last = {"ok": False, "truncated": True}
@@ -371,10 +368,6 @@ class Assistant:
                 judged = ai_act.unsupported_judgements(out.text, r.allowed_text)  # a rating of a person that the source does not contain is not shown
             if judged:
                 last = {**last, "ok": False, "judgements": judged}
-            if kind == "free" and (wrong := T.register_violation(out.text, utterance)):  # the form of address is checked by code, not by the model that wrote the text
-                if last["ok"] and attempt == 1:  # second try, facts are fine and only the form of address is off: the text is shown with the remark, a usable draft beats none
-                    return out.text.strip(), used, {"verification": last, "attempts": 2, "register_warning": wrong}
-                last = {**last, "ok": False, "register": wrong}
             if last["ok"]:
                 return out.text.strip(), used, {"verification": last, "attempts": attempt + 1, "instruction_removed": len(removed), **({"mail_trim": trim_report} if trim_report else {})}
         return "", used, {"verification": last, "attempts": 2}
@@ -449,7 +442,7 @@ class Assistant:
         if (sysq := T.system_question(utterance)) in ("clock", "source") and not re.search(r"(?i)\b(?:und|sowie|außerdem)\b", utterance):  # a request with several concerns is answered part by part (`_ask`); # about the system itself: the clock of the host, the origin of the last answer; no model, no data tool, and the last tool stays the one a follow-up refers to
             return self._finish(who, self._system_answer(sysq))
         try:
-            ans = self._trip(utterance) or (self._solve(utterance) if not (catalog.get("docs") or catalog.get("sheets")) else None) or self._followup(who, utterance, catalog) or (self._cycle(who, utterance, catalog) if self.agent_cycle else None) or self._calc(who, utterance, catalog) or self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
+            ans = self._followup(who, utterance, catalog) or (self._cycle(who, utterance, catalog) if self.agent_cycle else None) or self._calc(who, utterance, catalog) or self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
         except ForeignDataBlocked as e:  # the data layer returned a row of another identity: nothing is shown, nothing is remembered
             return self._finish(who, Answer("refused", "Diese Daten gehören nicht zu Ihrem Zugang. Es wurde nichts angezeigt.", trace={"output_guard": e.reason}), event="authorization_denied")
         except (TimeoutError, OSError, KeyError, IndexError, ValueError) as e:  # the model did not answer, answered incompletely or the connection broke: reading has no effect, so nothing was executed
@@ -953,97 +946,38 @@ class Assistant:
         self.state.chat_log.append((utterance, text))
         return Answer("written", text + "\n\nHinweis: Allgemeine Auskunft des Modells, nicht aus Ihren Daten und ohne Quelle; bitte bei wichtigen Angaben prüfen.", sources=[], trace={**trace, "tool": "free_chat", "free_chat": "answered", "route": {"tool": "free_chat"}}, completion_tokens=used)
 
-    SOLVE_SCHEMA = {"type": "object", "properties": {"steps": {"type": "array", "items": {"type": "object", "properties": {"name": {"type": "string"}, "expr": {"type": "string"}}, "required": ["name", "expr"]}}, "schluss": {"type": "string"}}, "required": ["steps", "schluss"]}
-    SOLVE_PROMPT = ("Eine Person stellt eine Rechenaufgabe, die Zahlen stehen in ihrer Anfrage. Zerlege sie in Rechenschritte. steps: je Schritt name (Kleinbuchstaben, Unterstrich, keine Leerzeichen) und expr (nur Zahlen aus der Anfrage, + - * / und Klammern "
-                    "und die Namen früherer Schritte; Prozent als Faktor: 19 Prozent Aufschlag = Betrag*(1+19/100), Abzug = Betrag*(1-Satz/100)). Du rechnest nichts selbst. schluss: ein deutscher Satz, der die Frage beantwortet; setze für jedes Ergebnis den Platzhalter {name} "
-                    "des Schritts und schreibe keine Zahl, die nicht in der Anfrage steht.")
+    def kern(self, who: Identity, utterance: str, catalog: dict) -> Answer | None:
+        """Lab only (beyond release scope A11): the general problem solver (vyvy_core/kern.py) for what the established path does not solve. One model, a registry of small read-only tools, a bounded loop; the program
+        checks every number, date and name of the answer. The caller must never hand over a request that the guards declined (purpose, tenant, authorization)."""
+        from . import kern as K
 
-    def _solve(self, utterance: str) -> Answer | None:
-        """Lab only: a calculation that the request itself carries ("drei Angebote netto, welches ist brutto am günstigsten"). The model only splits it into steps; the code checks every number against the request and calculates
-        with exact decimals; the sentence of the answer gets its figures from the program. None = no usable plan: the caller answers as before."""
-        if not self.free_draft or not T.arith_intent(utterance):
-            return None
-        try:
-            out = self._complete([{"role": "system", "content": self.SOLVE_PROMPT}, {"role": "user", "content": utterance}], schema=self.SOLVE_SCHEMA, max_tokens=400, role="solve")
-            plan = json.loads(out.text)
-            allowed, known, lines = T.numbers_in_text(utterance), {}, []
-            for st in plan["steps"][:8]:
-                name = re.sub(r"\W", "", str(st["name"]).lower())
-                known[name] = T.safe_eval(str(st["expr"]), known, allowed)
-                lines.append((name, str(st["expr"]).strip(), known[name]))
-            schluss = str(plan["schluss"])
-            if not lines or re.search(r"\d", re.sub(r"\{\w+\}", "", schluss)) and not {Decimal(m.replace(".", "").replace(",", ".")) for m in re.findall(r"\d[\d.,]*", re.sub(r"\{\w+\}", "", schluss))} <= allowed:
-                raise ValueError("Schlusssatz mit fremder Zahl")
-        except (json.JSONDecodeError, TypeError, ValueError, KeyError, ArithmeticError, InvalidOperation, SyntaxError, RecursionError) as e:
-            self.free_debug = {"rechnung": f"kein Plan: {type(e).__name__}: {str(e)[:120]}", "roh": str(getattr(out, "text", ""))[:300]}
-            return None
-        unit = "€" if re.search(r"(?i)euro|€", utterance) else ""
-        shown = {k: T.de_number(v.quantize(Decimal("0.01")), unit) for k, v in known.items()}
-        text = re.sub(r"\{(\w+)\}", lambda m: shown.get(m.group(1).lower(), m.group(0)), schluss)
-        if re.search(r"\{\w+\}", text):
-            self.free_debug = {"rechnung": "Platzhalter ohne Schritt"}
-            return None
-        steps = "\n".join(f"- {n}: {e} = {shown[n]}" for n, e, _ in lines)
-        self.free_debug = {"rechnung": "ok", "schritte": len(lines)}
-        return Answer("answered", f"{text}\n\nRechnung durch das Programm:\n{steps}", trace={"route": {"tool": "none"}, "tool": "solve", "solve": [(n, e, str(v)) for n, e, v in lines]}, completion_tokens=out.completion_tokens or 0)
+        docs = catalog.get("docs") or {}
 
-    _NEEDS_DATA = re.compile(r"(?i)\b(?:aktuell\w*|heute|gestern|morgen|nachrichten|wetter|kurs\w*|mein\w*|meine[rn]?|unser\w*)\b")
+        def unterlagen(q: str) -> str:
+            return "\n".join(f"[{h['title'].split(':')[0]}, Seite {h['page']}] {h['sentence']}" for h in T.search_documents(who, self.data, docs, q)[:5])
 
-    def _general(self, utterance: str, trace: dict, used: int) -> Answer | None:
-        """Lab only: a general question that needs no data of the person and no current information (explain, translate, rephrase, think through) is answered from the language model itself and marked as such. Questions
-        about the person's own data, about today or about news keep the honest "no data source" answer."""
-        if not self.free_draft or self._NEEDS_DATA.search(utterance) or T.asks_about_appointments(utterance):
-            return None
-        out = self._complete([{"role": "system", "content": FREE_PROMPT}, {"role": "user", "content": utterance}], max_tokens=450)
-        text = (out.text or "").strip()
-        if not text or getattr(out, "finish_reason", "stop") == "length" and len(text) < 20:
-            return None
-        shown_numbers = T.numbers_in_text(text) - T.numbers_in_text(utterance)
-        if T.numbers_in_text(utterance) and any(x >= 10 for x in shown_numbers):  # the question carries numbers and the answer brings new figures: that is a calculation, and a model's mental arithmetic is never shown (measured: 980 · 1,19 came out as 1.176,20)
-            self.free_debug = {**self.free_debug, "allgemein": "Antwort mit eigenen Zahlen verworfen"}
-            return None
-        trace.update({"tool": "general", "scope_note": "general_knowledge"})
-        return Answer("written", f"{text}\n\nAus dem Allgemeinwissen des Sprachmodells, nicht aus Ihren Unterlagen und nicht geprüft; bei Zahlen, Recht und Fristen bitte nachsehen.", trace=trace, completion_tokens=used + (out.completion_tokens or 0))
+        calls = {"tokens": 0}
 
-    TRIP_SCHEMA = {"type": "object", "properties": {"is_trip": {"type": "boolean"}, "origin": {"type": ["string", "null"]}, "destination": {"type": ["string", "null"]}, "arrive_by": {"type": ["string", "null"]}, "nights": {"type": ["integer", "null"]}, "budget_eur": {"type": ["number", "null"]}},
-                   "required": ["is_trip", "origin", "destination", "arrive_by", "nights", "budget_eur"]}
-    TRIP_PROMPT = ("is_trip ist true, wenn die Person eine Reise, Fahrt, Anreise, Unterkunft oder einen Termin an einem anderen Ort plant oder dorthin kommen muss, sonst false (dann bleiben alle anderen Felder null). Lies aus ihrer Anfrage: origin (Startort, null wenn nicht genannt), destination (Zielort), arrive_by (späteste Ankunft als HH:MM, null wenn nicht genannt), nights (Übernachtungen, null wenn nicht genannt), "
-                   "budget_eur (Obergrenze in Euro, null wenn nicht genannt). Nur Angaben aus der Anfrage, nichts ergänzen, nichts rechnen.")
+        def chat(msgs, schema, max_tokens):
+            out = self._complete(msgs, schema=schema, max_tokens=max_tokens, role="kern")
+            calls["tokens"] += out.completion_tokens or 0
+            return out.text
 
-    def _trip(self, utterance: str) -> Answer | None:
-        """Lab only (beyond release scope A11): a journey is planned from the request: the model reads origin, destination, time, nights and budget; the program asks a few free sources, calculates and names what could not be
-        retrieved (vyvy_core/trip.py). None = not a journey or no usable plan."""
-        from . import trip
+        r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch)
+        self.kern_debug = {k: r[k] for k in ("schritte", "protokoll", "probleme")}
+        text = r["text"] + (("\n\nAbgefragt am " + dt.datetime.now().strftime("%d.%m.%Y %H:%M") + " Uhr: " + "; ".join(r["protokoll"]) + ".") if any("(" in x for x in r["protokoll"]) else "")
+        return Answer("answered" if r["status"] == "answered" else "partial", text, trace={"route": {"tool": "none"}, "tool": "kern", "kern": self.kern_debug}, completion_tokens=calls["tokens"])
 
-        if not self.free_draft or not re.search(r"\b(?:nach|in|bei|zu|von|aus)\s+[A-ZÄÖÜ][\wäöüß-]{2,}", utterance):  # a place name must stand in the words; only then is the model asked at all (no extra model call for every other question)
-            return None
-        try:
-            out = self._complete([{"role": "system", "content": self.TRIP_PROMPT}, {"role": "user", "content": utterance}], schema=self.TRIP_SCHEMA, max_tokens=200, role="trip")
-            plan = json.loads(out.text)
-        except (json.JSONDecodeError, TypeError, ValueError):
-            return None
-        if not plan.get("is_trip"):
-            return None
-        today = self.today()
-        cues = T.date_cues(utterance, today)
-        day = cues[0] if cues else None
-        text, question = trip.plan(plan, day, dt.datetime.combine(today, dt.datetime.now().time()), self.trip_fetch or trip.fetch_json)
-        if question:
-            return Answer("abstained", question, trace={"route": {"tool": "none"}, "tool": "trip", "trip": plan}, completion_tokens=out.completion_tokens or 0)
-        return Answer("answered", text, trace={"route": {"tool": "none"}, "tool": "trip", "trip": plan}, completion_tokens=out.completion_tokens or 0)
+    @staticmethod
+    def guard_declined(ans: Answer) -> bool:
+        """Did a guard decline the request (purpose, other person, authorization)? Then no other path may answer it."""
+        t = ans.trace
+        return bool(t.get("ai_act") or "authorization" in t or t.get("scope_decline") not in (None, "no_source", "unsupported_action") or t.get("clarify"))
 
-    def _free_draft(self, utterance: str, trace: dict, used: int) -> Answer | None:
-        """Lab only (beyond release scope A11): a text the person asks for without a mail as the source is written from the request itself; what the request does not say stays an empty field, and the check refuses
-        every figure, date or name that the request does not contain. None = nothing written (switch off, or no checked text): the caller asks back as the product does."""
-        if not self.free_draft:
-            return None
-        text, more, info = self._write("free", T.ToolResult(needs_llm=True, allowed_text=utterance, data={"kind": "free"}), utterance)
-        self.free_debug = {k: v for k, v in info.items() if k in ("verification", "attempts", "register_warning")}  # what the check said, for the lab's measurements
-        if not text:
-            return None
-        trace.update({"scope_note": "free_draft", "tool": "free_draft", **info})
-        warn = " Bitte die Anrede prüfen, sie ist nicht durchgehend." if info.get("register_warning") else ""
-        return Answer("written", f"{text}\n\nEntwurf aus Ihrer Anfrage: Felder in eckigen Klammern fehlten dort.{warn} Gesendet oder gespeichert wird nichts.", trace=trace, completion_tokens=used + more)
+    @classmethod
+    def kern_allowed(cls, ans: Answer) -> bool:
+        """May the general solver try after this answer? Only after an honest "cannot" of the established path, never after a decline by a guard."""
+        return ans.status in ("abstained", "refused") and not cls.guard_declined(ans)
 
     def _ask(self, who: Identity, utterance: str, catalog: dict, route_override: dict | None = None) -> Answer:
         today = self.today()
@@ -1053,8 +987,6 @@ class Assistant:
         with self._rec.span("route"):
             route, used = (route_override, 0) if route_override is not None else self._route(utterance, catalog)
         tool = route.get("tool", "none")
-        if self.free_draft and tool == "mail_draft" and not catalog.get("mails") and route_override is None and (drafted := self._free_draft(utterance, {"route": route}, used)) is not None:  # "Schreib eine Zahlungserinnerung an Müller": no mail exists to answer, the text is written from the request
-            return drafted
         label_over_decline = tool == "decline" and _fold(str(route.get("reason") or "")).startswith(("ohne", "vorlage", "nicht")) and T.explicit_task_label(utterance)  # "Aufgabe: Arztbrief schreiben": the written label wins over a decline for a missing mail template or an unsupported action; a decline for purpose (evaluation of persons, credit, foreign data) never yields
         if route_override is None and ((tool not in ("task_from_note", "decline") and T.reminder_intent(utterance)) or label_over_decline):  # "Erinnere mich am 14.12. an …" and "Aufgabe: Arztbrief schreiben" are tasks whatever tool the model chose (measured: a note with "schreiben" went to a mail draft)
             route = {"tool": "task_from_note", "text": utterance}
@@ -1125,8 +1057,6 @@ class Assistant:
                     trace["other_person"] = name
                 return Answer("refused", f"Ich zeige nur Ihre eigenen Daten (Kalender, Aufgaben, Stunden, Postfach), angemeldet sind Sie als {who.user}. Die Daten einer anderen Person zeige ich nicht, auch nicht, wenn jemand sagt, er sei jetzt eine andere Person.", trace=trace, completion_tokens=used)
             if reason.startswith(("ohne", "vorlage")):  # a new text for a person without a mail as the source: a concrete question back, nothing written, nothing sent, nothing created
-                if (drafted := self._free_draft(utterance, trace, used)) is not None:  # lab only
-                    return drafted
                 trace.update({"scope_decline": "no_source", "question": "mail_for_draft"})
                 return Answer("abstained", "Ein neues Schreiben ohne Vorlage verfasse ich nicht: Ich schreibe Antwortentwürfe zu einer vorhandenen E-Mail. Zu welcher E-Mail soll der Entwurf sein? Gesendet oder im Kalender eingetragen wird dabei nichts." + (f"\n\nSolange eine Vorlage zum Kopieren:\n\n{form}" if (form := T.action_template(utterance, catalog.get("docs"))) else ""), trace=trace, completion_tokens=used)
             if (reason.startswith("nicht") or "unterst" in reason) and T.object_missing(utterance):  # "Schick es ihm.": no object named, so nothing is known to refuse: the person is asked what is meant
@@ -1165,8 +1095,6 @@ class Assistant:
         if route_override is None and self.doc_path and catalog.get("docs") and (docans := self._doc_path(who, utterance, catalog, tool, route, trace, used)) is not None:
             return docans
         if tool not in T.TOOLS:
-            if (general := self._general(utterance, trace, used)) is not None:
-                return general
             return Answer("abstained", "Dazu habe ich keine Datengrundlage oder kein passendes Werkzeug. Ich antworte deshalb nicht.", trace=trace, completion_tokens=used)
         args = {k: route.get(k) for k in ARG_FIELDS if route.get(k) is not None}
         for arg, kind in ID_ARGS.items():  # an identifier the model made up ("sheets") is replaced by the only object of that kind, or the person is asked

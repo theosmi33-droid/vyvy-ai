@@ -140,7 +140,6 @@ class Lab:
         chat = self.fixed_chats.get("A") or LlamaServer(f"http://127.0.0.1:{self.backend.port}", timeout=600)
         self.sessions[sid] = {"title": "Neues Gespräch", "assistant": Assistant(chat, self.data, Policy({k: set(v) for k, v in GRANTS.items()}, self.data.owner_of), Ledger(), today=lambda: self.today),
                               "logs": {"B": [], "C": []}, "messages": []}
-        self.sessions[sid]["assistant"].free_draft = self.experimental  # the personal lab is experimental: it writes a requested text from the request instead of asking for a mail template
         self.current = sid
         return sid
 
@@ -283,7 +282,13 @@ class Lab:
                     self.assistant.chat = self.assistant.route_chat = chat
                 a = self.assistant.ask(WHO, question, self.catalog)
                 text, status, tool = a.text, a.status, (a.trace.get("route") or {}).get("tool") or a.trace.get("tool") or ""
-                missing = self._unconnected(tool) if a.trace.get("tool") != "free_draft" else ""
+                missing = self._unconnected(tool)
+                if self.experimental and (missing or self.assistant.kern_allowed(a)) and not self.assistant.guard_declined(a):  # the general solver tries what the established path cannot, never after a guard's decline
+                    self.assistant.history = self.assistant.history[:-1] if missing else self.assistant.history
+                    k = self.assistant.kern(WHO, question, self.catalog)
+                    if k is not None and k.status == "answered":
+                        a, missing, tool = k, "", "kern"
+                        text, status = a.text, a.status
                 if missing:  # a read tool on a source that is not connected: say so, never "no appointments" (that would claim a calendar that does not exist)
                     self.assistant.history = self.assistant.history[:-1]  # the engine's answer is not what the person sees: it must not become the "last answer" of a follow-up or of "Woher hast du die Info?"
                     text, status = f"{missing} ist in dieser Testumgebung nicht verbunden, deshalb kann ich dazu nichts sagen. (Synthetische Demodaten lassen sich in den Einstellungen einschalten; sie sind nicht Ihre.)", "abstained"
@@ -291,7 +296,7 @@ class Lab:
                 ttft = tel.get("time_to_first_token_s") or tel.get("ttft_s")
                 extra = {"werkzeug": tool, "quellen": a.sources[:6], "nachweis": {k: a.trace[k] for k in ("semantic_check", "authorization", "scope_decline", "scope_note", "path") if k in a.trace},
                          "modellaufrufe": tel.get("calls"), "zeiten_s": tel.get("spans"), "tokens": a.completion_tokens, "serverzeiten": a.timings,
-                         "route": a.trace.get("route"), "dokumentbahn": a.trace.get("doc_path"), "rechenplan": dict(self.assistant.calc_debug), "entwurfspruefung": dict(self.assistant.free_debug)}
+                         "route": a.trace.get("route"), "dokumentbahn": a.trace.get("doc_path"), "rechenplan": dict(self.assistant.calc_debug), "kern": dict(self.assistant.kern_debug) if tool == "kern" else {}}
             else:
                 pool = self._pool()
                 sysmsg = FREE_PROMPT + ("\n\nUnterlagen der Person (nur diese darfst du verwenden):\n" + pool if pool else "")
@@ -488,8 +493,6 @@ def selftest(lab: Lab, out: Path, audio_dir: str = "") -> dict:
 
     rep: dict = {"meta": lab.meta, "files": [], "answers": [], "natuerlich": [], "persoenlich": []}
     lab.experimental = False  # the self-test measures the product (the original twelve tasks stay comparable): the experimental abilities are off
-    for sess in lab.sessions.values():
-        sess["assistant"].free_draft = False
     today = lab.today.strftime("%d.%m.%Y")
     for c in PERSONAL_CHECKS:  # personal mode first: no data source connected, the four questions of the owner's first trial
         spec = {**c, "fakten": [f.replace("{heute}", today) for f in c.get("fakten", [])]}

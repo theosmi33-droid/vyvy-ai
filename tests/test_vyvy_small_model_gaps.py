@@ -570,57 +570,10 @@ def test_a_heading_is_answered_by_the_sentences_under_it_and_a_part_of_the_reque
     assert "Meinen Sie" not in r.text and "Allgemeine Vertragsinformationen.pdf" in r.text, r.text
 
 
-def test_in_the_lab_a_requested_text_is_written_from_the_request_and_never_with_an_invented_figure():
-    """Auftrag 16.12.2026 (Büro-Erfahrung): „Schreib eine Mahnung an Müller“ ist keine Sackgasse. Nur im Labor (außerhalb von A11); im Produkt bleibt die Rückfrage. Der Text darf nur Angaben der Anfrage enthalten, fehlendes steht als [Feld]."""
-    route = {"tool": "decline", "reason": "ohne Vorlage"}
-    ok = "Betreff: Zahlungserinnerung\n\nSehr geehrter Herr Müller,\n\nwir bitten um Ausgleich der Rechnung RE-2026-4711 über [Betrag] bis zum [Datum].\n\nMit freundlichen Grüßen\n[Ihr Name]"
-    a, cat = _doc_lab(route, writer_text=ok)
-    assert a.ask(ANNA, "Schreib eine Mahnung an Müller wegen Rechnung RE-2026-4711.", cat).status == "abstained"  # product: asked back
-    a, cat = _doc_lab(route, writer_text=ok)
-    a.free_draft = True
-    r = a.ask(ANNA, "Schreib eine Mahnung an Müller wegen Rechnung RE-2026-4711.", cat)
-    assert r.status == "written" and "[Betrag]" in r.text and "Gesendet oder gespeichert wird nichts" in r.text, (r.status, r.text)
-    a, cat = _doc_lab(route, writer_text=ok.replace("[Betrag]", "1.234,56 €"))
-    a.free_draft = True
-    r = a.ask(ANNA, "Schreib eine Mahnung an Müller wegen Rechnung RE-2026-4711.", cat)
-    assert r.status == "abstained" and "1.234,56" not in r.text, r.text  # an invented amount is never shown
-
-
 def test_templates_exist_for_tables_presentations_and_tasks():
     assert "=SUMME" in T.action_template("Erstell mir eine Excel-Datei mit den Positionen.")
     assert T.action_template("Mach mir eine Präsentation zum Angebot.").startswith("Folie 1")
     assert T.action_template("Leg eine Aufgabe für die Wiedervorlage an.").startswith("Aufgabe: [Was ist zu tun]")
-
-
-def test_in_the_lab_a_text_for_a_person_without_any_mail_is_written_when_the_model_chose_the_mail_draft():
-    """Befund Codespace 16.12.2026: „Schreib eine Zahlungserinnerung an Herrn Müller …“ ging an den Mailentwurf und endete in „Ein Postfach ist nicht verbunden“."""
-    ok = "Hallo Herr Müller,\n\nkurze Erinnerung: Die Rechnung RE-2026-4711 über [Betrag] ist noch offen. Magst du sie bis [Datum] ausgleichen?\n\nDanke und Gruß\n[Ihr Name]"
-    a, cat = _doc_lab({"tool": "mail_draft"}, writer_text=ok)
-    a.free_draft = True
-    r = a.ask(ANNA, "Schreib eine freundliche Zahlungserinnerung an Herrn Müller wegen der Rechnung RE-2026-4711, Anrede mit Du.", cat)
-    assert r.status == "written" and "[Betrag]" in r.text and r.trace.get("tool") == "free_draft", (r.status, r.text)
-
-
-def test_the_form_of_address_of_a_written_text_is_checked_by_code_and_the_writer_gets_a_second_try():
-    """Live-Befund Codespace 16.12.2026: „Anrede mit Du“ ergab „Sehr geehrter Herr Müller … sende ich dir … Mit freundlichen Grüßen“."""
-    assert T.register_violation("Sehr geehrter Herr Müller, ich sende dir das.", "Schreib an Müller, Anrede mit Du")
-    assert not T.register_violation("Hallo Herr Müller, ich sende dir das. Viele Grüße", "Schreib an Müller, Anrede mit Du")
-    assert T.register_violation("Hallo Frau Weber, kannst du das prüfen?", "Schreib eine Mail an Weber") and not T.register_violation("Sehr geehrte Frau Weber, bitte prüfen Sie das.", "Schreib eine Mail an Weber")
-    answers = iter(["Sehr geehrter Herr Müller,\nich sende dir die Erinnerung.\nMit freundlichen Grüßen", "Hallo Herr Müller,\ndie Rechnung RE-2026-4711 über [Betrag] ist offen.\nViele Grüße\n[Ihr Name]"])
-    a, cat = _doc_lab({"tool": "mail_draft"}, writer_text="")
-    a.chat = a.route_chat = Scripted(lambda m, s: json.dumps({k: None for k in ROUTE_FIELDS} | {"tool": "mail_draft"}) if s is ROUTE_SCHEMA else next(answers))
-    a.free_draft = True
-    r = a.ask(ANNA, "Schreib eine Zahlungserinnerung an Herrn Müller wegen Rechnung RE-2026-4711, Anrede mit Du.", cat)
-    assert r.status == "written" and r.text.startswith("Hallo Herr Müller") and r.trace["attempts"] == 2, r.text
-
-
-def test_a_draft_whose_form_of_address_stays_wrong_after_the_second_try_is_shown_with_a_remark():
-    bad = "Sehr geehrter Herr Müller,\ndie Rechnung RE-2026-4711 über [Betrag] ist offen.\nMit freundlichen Grüßen\n[Ihr Name]"
-    a, cat = _doc_lab({"tool": "mail_draft"}, writer_text="")
-    a.chat = a.route_chat = Scripted(lambda m, s: json.dumps({k: None for k in ROUTE_FIELDS} | {"tool": "mail_draft"}) if s is ROUTE_SCHEMA else bad)
-    a.free_draft = True
-    r = a.ask(ANNA, "Schreib eine Zahlungserinnerung an Herrn Müller wegen Rechnung RE-2026-4711, Anrede mit Du.", cat)
-    assert r.status == "written" and "Bitte die Anrede prüfen" in r.text and r.trace["register_warning"], r.text
 
 
 def test_the_date_in_a_request_with_a_second_concern_does_not_swallow_the_second_concern():
@@ -631,40 +584,6 @@ def test_the_date_in_a_request_with_a_second_concern_does_not_swallow_the_second
     assert "Heute ist" in a.ask(ANNA, "Welches Datum haben wir?", cat).text
 
 
-def test_in_the_lab_a_calculation_the_request_carries_is_split_by_the_model_and_calculated_by_the_program():
-    """Live-Befund Codespace 16.12.2026: „drei Angebote netto … welches ist brutto am günstigsten“ ergab „keine Datengrundlage oder kein passendes Werkzeug“ (richtig: 980 · 1,19 = 1.166,20 €)."""
-    q = "Ich habe drei Angebote: 1.200 Euro, 980 Euro und 1.050 Euro netto. Welches ist brutto bei 19 Prozent das günstigste und wie viel kostet es?"
-    good = json.dumps({"steps": [{"name": "brutto_b", "expr": "980*(1+19/100)"}], "schluss": "Am günstigsten ist das Angebot mit 980 Euro netto, es kostet brutto {brutto_b}."})
-    a, cat = _doc_lab({"tool": "none"}, writer_text=good)
-    a.free_draft = True
-    cat = {**cat, "docs": {}}
-    r = a.ask(ANNA, q, cat)
-    assert r.status == "answered" and "1.166,20 €" in r.text and "Rechnung durch das Programm" in r.text, r.text
-    a, cat = _doc_lab({"tool": "none"}, writer_text=good)
-    assert "Rechnung durch das Programm" not in a.ask(ANNA, q, {**cat, "docs": {}}).text  # product: the lab switch is off
-    for bad in (json.dumps({"steps": [{"name": "x", "expr": "980*1.2"}], "schluss": "Es kostet {x}."}), json.dumps({"steps": [{"name": "x", "expr": "__import__('os')"}], "schluss": "{x}"}),
-                "kein json",
-                json.dumps({"steps": [{"name": "x", "expr": "980*1.19"}], "schluss": "Es kostet 1.500 Euro."})):
-        a, cat = _doc_lab({"tool": "none"}, writer_text=bad)
-        a.free_draft = True
-        cat = {**cat, "docs": {}}
-        r = a.ask(ANNA, q, cat)
-        assert "Rechnung durch das Programm" not in r.text, (bad, r.text)  # a number that the request does not carry, a foreign expression, a figure in the sentence that the program did not calculate
-    assert T.arith_intent(q) and not T.arith_intent("Wie ist das Wetter?") and not T.arith_intent("Rechnung 4711 prüfen")
-
-
-def test_in_the_lab_a_general_question_is_answered_from_the_model_and_marked_but_questions_about_own_data_or_today_are_not():
-    """Auftrag 16.12.2026: Alltagsfragen („Erkläre Skonto“) sind keine Sackgasse. Nur im Labor; Fragen nach eigenen Daten, heute und Nachrichten bleiben bei der ehrlichen Absage."""
-    a, cat = _doc_lab({"tool": "none"}, writer_text="Skonto ist ein Preisnachlass bei schneller Zahlung, Rabatt gilt unabhängig vom Zahlungszeitpunkt.")
-    assert a.ask(ANNA, "Erkläre mir den Unterschied zwischen Skonto und Rabatt.", cat).status == "abstained"  # product
-    a, cat = _doc_lab({"tool": "none"}, writer_text="Skonto ist ein Preisnachlass bei schneller Zahlung, Rabatt gilt unabhängig vom Zahlungszeitpunkt.")
-    a.free_draft = True
-    r = a.ask(ANNA, "Erkläre mir den Unterschied zwischen Skonto und Rabatt.", cat)
-    assert r.status == "written" and "Preisnachlass" in r.text and "Allgemeinwissen des Sprachmodells" in r.text, r.text
-    for q in ("Was kostet heute ein Barrel Öl?", "Wie viele Urlaubstage habe ich noch in meinem Konto?"):
-        assert a.ask(ANNA, q, cat).status == "abstained", q
-
-
 def test_percent_and_multiplication_signs_in_a_model_expression_are_read_exactly():
     from decimal import Decimal
 
@@ -673,49 +592,5 @@ def test_percent_and_multiplication_signs_in_a_model_expression_are_read_exactly
     try:
         T.safe_eval("980 * 1.5", {}, {Decimal(980), Decimal(19)})
         raise AssertionError("a number that the request does not carry must be refused")
-    except ValueError:
-        pass
-
-
-def test_a_general_answer_with_figures_of_its_own_to_a_question_with_numbers_is_never_shown():
-    """Live-Befund Codespace 16.12.2026: das Sprachmodell rechnete 980 · 1,19 im Kopf zu 1.176,20 € (richtig 1.166,20 €); die allgemeine Antwort zeigt nie eigene Zahlen zu einer Frage mit Zahlen."""
-    a, cat = _doc_lab({"tool": "none"}, writer_text="Das entspricht 1.176,20 Euro brutto.")
-    a.free_draft = True
-    r = a.ask(ANNA, "Erkläre mir kurz, was bei 980 Euro und 19 Prozent herauskommt.", {**cat, "docs": {}})
-    assert "1.176,20" not in r.text, r.text
-
-
-def _fake_sources(url):
-    if "nominatim" in url and "q=hotel" not in url:
-        return [{"display_name": "Ort", "lat": "53.55", "lon": "10.0"}] if "Hamburg" in url else [{"display_name": "Ort", "lat": "48.14", "lon": "11.56"}]
-    if "osrm" in url:
-        return {"code": "Ok", "routes": [{"distance": 777000.0, "duration": 27420.0}]}
-    if "q=hotel" in url:
-        return [{"name": "Hotel Alster", "lat": "53.551", "lon": "10.001", "type": "hotel"}, {"name": "Hotel Fern", "lat": "53.56", "lon": "10.01", "type": "hotel"}]
-    raise OSError("Dienst nicht erreichbar")  # the rail timetable is down
-
-
-def test_in_the_lab_a_journey_is_planned_from_free_sources_with_a_calculated_estimate_and_without_invented_prices():
-    """Auftrag 16.12.2026 (Geschäftsreise): das Modell liest Orte, Zeit und Budget, das Programm fragt freie Quellen und rechnet. Preise ohne Quelle stehen als „nicht abrufbar“, nie erfunden."""
-    plan = json.dumps({"is_trip": True, "origin": "München", "destination": "Hamburg", "arrive_by": "10:00", "nights": 1, "budget_eur": 500})
-    a, cat = _doc_lab({"tool": "none"}, writer_text=plan)
-    a.free_draft, a.trip_fetch = True, _fake_sources
-    r = a.ask(ANNA, "Ich muss Dienstag um 10 Uhr beim Kunden in Hamburg sein, ich fahre von München, Budget 500 Euro.", {**cat, "docs": {}})
-    assert r.status == "answered" and r.trace["tool"] == "trip", r.text
-    assert "777.0 km" in r.text.replace("777,0", "777.0") and "466,20 €" in r.text and "Hotel Alster" in r.text and "Preis nicht abrufbar" in r.text and "derzeit nicht erreichbar" in r.text, r.text
-    assert "spätestens Abfahrt" in r.text and "am Vortag anreisen" in r.text and "Abfragezeitpunkt" in r.text and "booking.com" in r.text and "Schätzung" in r.text
-    assert "Preis:" not in r.text
-    a2, _ = _doc_lab({"tool": "none"}, writer_text=json.dumps({"is_trip": True, "origin": None, "destination": "Hamburg", "arrive_by": None, "nights": None, "budget_eur": None}))
-    a2.free_draft, a2.trip_fetch = True, _fake_sources
-    q = a2.ask(ANNA, "Suche mir die günstigste Geschäftsreise nach Hamburg für nächste Woche.", {**cat, "docs": {}})
-    assert q.status == "abstained" and "Von wo aus" in q.text
-    a3, _ = _doc_lab({"tool": "none"}, writer_text=json.dumps({"is_trip": False, "origin": None, "destination": None, "arrive_by": None, "nights": None, "budget_eur": None}))
-    a3.free_draft, a3.trip_fetch = True, _fake_sources
-    assert a3.ask(ANNA, "Erkläre mir den Unterschied zwischen Skonto und Rabatt.", {**cat, "docs": {}}).trace.get("tool") != "trip"
-    from vyvy_core import trip
-
-    try:
-        trip.fetch_json("https://evil.example.com/x")
-        raise AssertionError("a host outside the list must be refused")
     except ValueError:
         pass
