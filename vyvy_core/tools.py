@@ -489,10 +489,10 @@ def action_template(utterance: str, docs: dict[str, str] | None = None) -> str:
 
 def split_sentences(page: str) -> list[str]:
     """The sentences of one page. A PDF breaks lines inside a sentence ("Die ordentliche Kündigungsfrist" / "beträgt 4 Wochen."): a line without a closing mark that is continued by a lower-case word (or ends in a comma)
-    belongs to the next line; a heading, a list item and a table row stay alone."""
+    belongs to the next line (a full-width line, a comma or a lower-case start); a heading, a numbered clause, a list item and a table row stay alone."""
     merged: list[str] = []
     for line in (x.strip() for x in page.split("\n")):
-        if line and merged and merged[-1] and not re.search(r"[.!?:;]$", merged[-1]) and (re.match(r"[a-zäöüß]", line) or merged[-1].endswith(",")):
+        if line and merged and merged[-1] and not re.search(r"[.!?:;]$", merged[-1]) and not re.match(r"(?:\d+(?:\.\d+)*\.?\s|[•\-–]\s)", line) and (re.match(r"[a-zäöüß]", line) or merged[-1].endswith(",") or len(merged[-1]) >= 60):
             merged[-1] += " " + line
         else:
             merged.append(line)
@@ -560,6 +560,12 @@ def search_documents(who: Identity, data: PartnerData, docs: dict[str, str], utt
         if title_hit and doc_id not in carried:
             for k, (d, t, n, sent, sw, tw, order) in enumerate([x for x in sents if x[0] == doc_id][:8]):
                 found.append({"doc_id": d, "title": t, "page": n, "sentence": sent, "matched": 0, "title_matched": len(title_hit), "words": title_hit, "order": order, "score": 0.5 * sum(weight[w] for w in title_hit)})
+    for k, x in enumerate(sents):  # a heading that carries the words ("Zahlungsweise, Abschlagszahlung") is answered by what stands under it: its next two sentences are passages too
+        top = next((h for h in found if h["sentence"] == x[3] and h["doc_id"] == x[0] and h["page"] == x[2]), None)
+        if top is not None and top["matched"] and not re.search(r"[.!?:;]$", x[3]) and len(x[3].split()) <= 8:
+            for y in [z for z in sents[k + 1:k + 3] if z[0] == x[0] and z[2] == x[2]]:
+                if not any(h["sentence"] == y[3] and h["doc_id"] == y[0] and h["page"] == y[2] for h in found):
+                    found.append({"doc_id": y[0], "title": y[1], "page": y[2], "sentence": y[3], "matched": 1, "title_matched": 0, "words": top["words"], "order": y[6], "score": top["score"] * 0.9})
     found.sort(key=lambda h: (-h["score"], h["order"]))
     return found[:max(limit, 8)] if any(h["matched"] == 0 for h in found) else found[:limit]
 

@@ -556,3 +556,15 @@ def test_an_action_that_is_not_carried_out_is_offered_as_a_template_with_empty_f
     a, cat = _doc_lab({"tool": "none", "reason": "nicht unterstützt"}, extra={"bad": {"tenant": "t1", "pages": ["Angebot Badsanierung"]}}, cat_extra={"bad": "Angebot Badsanierung.pdf: Angebot"})
     r = a.ask(ANNA, "Schick dem Kunden das Angebot per Mail.", cat)
     assert r.status == "refused" and "Das kann ich nicht ausführen" in r.text and "Vorlage zum Kopieren" in r.text and "Anhang: Angebot Badsanierung.pdf" in r.text, r.text
+
+
+def test_a_heading_is_answered_by_the_sentences_under_it_and_a_part_of_the_request_keeps_the_document_the_whole_request_names():
+    """Befund Codespace mit echten Unterlagen, 16.12.2026: unter „Zahlungsweise, Abschlagszahlung“ stand die Antwort; gefunden wurde nur die Überschrift und ein Satz über Kündigung. Der zweite Teil „… und zum Abschlag?“ verlor den Namen der Unterlage und wurde zurückgefragt."""
+    page = ("Allgemeine Vertragsinformationen\\nZahlungsweise, Abschlagszahlung\\nDer Kunde kann wahlweise ein SEPA-Mandat erteilen oder per Überweisung zahlen.\\n"
+            "Die Höhe des Abschlags wird aus dem Verbrauch ermittelt. So ergibt sich die Höhe der\\nAbschlagszahlung bis zur nächsten Jahresrechnung.\\nenercity Account\\nDer Kunde registriert sich.")
+    extra = {"info": {"tenant": "t1", "pages": [page]}, "strom": {"tenant": "t1", "pages": ["Die Zahlung des Abschlags erfolgt monatlich zum Ersten.\\nBei Verzug mit einer Zahlung darf gekündigt werden."]}}
+    hits = T.search_documents(ANNA, _doc_lab({"tool": "none"}, extra=extra)[0].data, {"info": "Allgemeine Vertragsinformationen.pdf: Info"}, "Was gilt zur Zahlungsweise?")
+    assert any("SEPA-Mandat" in h["sentence"] for h in hits), [h["sentence"] for h in hits]
+    a, cat = _doc_lab({"tool": "none"}, writer_text="Der Abschlag wird aus dem Verbrauch ermittelt.", extra=extra, cat_extra={"info": "Allgemeine Vertragsinformationen.pdf: Info", "strom": "Stromvertrag.pdf: Hinweise"})
+    r = a.ask(ANNA, "Was steht in den allgemeinen Vertragsinformationen zur Zahlungsweise und zum Abschlag?", cat)
+    assert "Meinen Sie" not in r.text and "Allgemeine Vertragsinformationen.pdf" in r.text, r.text

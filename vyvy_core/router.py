@@ -419,6 +419,7 @@ class Assistant:
         self._expected_path = path_choice.choose(utterance, cycle_flag=self.agent_cycle, qualified={"cycle": self.agent_cycle}).path  # what this configuration intends for the request (the decision record, tests compare it with the path taken)
         scope = ai_act.classify_request(utterance, self.user_turns[-3:], self.country)  # purpose limit first: the evaluation of persons is never routed, never written, never remembered as a conversation turn
         self.user_turns = (self.user_turns + [utterance])[-6:]
+        self._request = utterance  # the whole request: a part of it ("… und zum Abschlag?") is read with the document the whole request names
         if scope.blocked:
             try:
                 part = self._partial_decline(who, utterance, catalog, scope)
@@ -537,6 +538,7 @@ class Assistant:
         words of the question (found in the data, not guessed from the wording). An invoice field is still read and calculated by code (invoice_answer) and keeps its own path."""
         docs, today = catalog.get("docs") or {}, self.today()
         words_from = utterance
+        naming = f"{utterance} {getattr(self, '_request', '')}"  # the words that may name a document: the part and the whole request
         if tool == "pdf_find":
             chosen = str(route.get("doc_id") or "")
             if len(docs) < 2:
@@ -560,7 +562,7 @@ class Assistant:
         if tool == "pdf_find" and str(route.get("doc_id") or "") in docs:  # the model chose a document: it stays the choice when that document carries the words about as well as the best one, otherwise the model chose the wrong file
             if max((h["score"] for h in hits if h["doc_id"] == route["doc_id"]), default=0.0) >= 0.6 * hits[0]["score"]:
                 return None
-        named_docs = [i for i, t in docs.items() if T.title_words_named(utterance, t)]  # the question names a document ("im Angebot Badsanierung"): when it carries the words, its passages are the answer
+        named_docs = [i for i, t in docs.items() if T.title_words_named(naming, t)]  # the question names a document ("im Angebot Badsanierung"): when it carries the words, its passages are the answer
         if named_docs and 0 < len(named_docs) < len(docs) and max((h["score"] for h in hits if h["doc_id"] in named_docs), default=0.0) >= 0.6 * hits[0]["score"]:
             hits = [h for h in hits if h["doc_id"] in named_docs]  # the same offer as PDF and as Word is named twice: both stay, the other documents drop out
         covered = {w for h in hits if h["doc_id"] == hits[0]["doc_id"] for w in h["words"]}  # the question words that ONE document carries (in its sentences or its title)
@@ -568,7 +570,7 @@ class Assistant:
         if len(covered) < (1 if tool == "pdf_find" else max(1, (n_words + 1) // 2)):  # when the model chose no document: at least half of the subject words of the question must stand in one document
             return None
         keep = [h for h in hits if h["score"] >= 0.6 * hits[0]["score"]][:8 if hits[0]["matched"] == 0 else 5]  # the passages that carry the rare words of the question; equal ones of different documents stay side by side (they may contradict each other: the writer must say so)
-        titled = {h["doc_id"] for h in keep if h["title_matched"] or T.title_words_named(utterance, docs.get(h["doc_id"], ""))}  # the words of the whole question count, not only the model's search words
+        titled = {h["doc_id"] for h in keep if h["title_matched"] or T.title_words_named(naming, docs.get(h["doc_id"], ""))}  # the words of the whole question count, not only the model's search words
         if len(titled) == 1 and len({h["doc_id"] for h in keep}) > 1:
             keep = [h for h in keep if h["doc_id"] in titled]  # the question names one document: its passages are the answer
         if re.search(r"(?i)zusammen(?:fass|gefasst)|\bfass\w*|[üu]berblick|worum\s+geht|\binhalt\b", utterance):  # a summary: the whole opening of the best document, not only the sentences with the words
@@ -579,7 +581,7 @@ class Assistant:
         for h in keep:
             by_doc.setdefault(h["doc_id"], set()).update(V._numbers(h["sentence"]) | set(re.findall(r"(?i)\b(?:ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|hundert|tausend)\w*\b", h["sentence"].lower())))  # figures and spelled-out numbers
         best = {i: max(h["score"] for h in keep if h["doc_id"] == i) for i in by_doc}
-        named = {i: max(max(h["title_matched"] for h in keep if h["doc_id"] == i), T.title_words_named(utterance, docs.get(i, ""))) for i in by_doc}  # a word of the question that is in the title of ONE document names it ("im gescannten Brief")
+        named = {i: max(max(h["title_matched"] for h in keep if h["doc_id"] == i), T.title_words_named(naming, docs.get(i, ""))) for i in by_doc}  # a word of the question that is in the title of ONE document names it ("im gescannten Brief")
         if len(by_doc) >= 2 and len({frozenset(v) for v in by_doc.values()}) > 1 and min(best.values()) >= 0.85 * max(best.values()) and len(set(named.values())) == 1 and not str(route.get("doc_id") or "") in by_doc:
             # two documents give DIFFERENT figures for the same question and nothing in the words tells which one is meant (two versions of a price list): that is a real ambiguity, so it is asked, never guessed
             opts = {i: docs[i].split(":")[0] for i in by_doc}  # the file names
