@@ -282,7 +282,7 @@ class Lab:
                     self.assistant.chat = self.assistant.route_chat = chat
                 a = self.assistant.ask(WHO, question, self.catalog)
                 text, status, tool = a.text, a.status, (a.trace.get("route") or {}).get("tool") or a.trace.get("tool") or ""
-                missing = self._unconnected(tool) if tool != "free_draft" else ""
+                missing = self._unconnected(tool) if a.trace.get("tool") != "free_draft" else ""
                 if missing:  # a read tool on a source that is not connected: say so, never "no appointments" (that would claim a calendar that does not exist)
                     self.assistant.history = self.assistant.history[:-1]  # the engine's answer is not what the person sees: it must not become the "last answer" of a follow-up or of "Woher hast du die Info?"
                     text, status = f"{missing} ist in dieser Testumgebung nicht verbunden, deshalb kann ich dazu nichts sagen. (Synthetische Demodaten lassen sich in den Einstellungen einschalten; sie sind nicht Ihre.)", "abstained"

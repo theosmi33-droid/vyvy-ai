@@ -293,3 +293,20 @@ def test_a_model_server_left_over_from_a_previous_lab_process_is_ended_before_th
         for p in (left, bystander):
             if p.poll() is None:
                 p.kill()
+
+
+def test_a_free_draft_is_not_replaced_by_the_not_connected_notice_of_the_mail_route(monkeypatch):
+    """Befund Codespace 16.12.2026: das Modell wählte mail_draft, der Text wurde geschrieben, die Oberfläche zeigte „Ein Postfach ist nicht verbunden“."""
+    import json as _j
+
+    from vyvy_core.llm import Scripted
+    from vyvy_core.router import ROUTE_FIELDS, ROUTE_SCHEMA
+
+    def chat(messages, schema):
+        if schema is ROUTE_SCHEMA:
+            return _j.dumps({k: None for k in ROUTE_FIELDS} | {"tool": "mail_draft"})
+        return "Hallo Herr Müller,\n\ndie Rechnung RE-2026-4711 über [Betrag] ist offen.\n\nGruß\n[Ihr Name]"
+
+    lab = L.Lab("http://x", "http://x", meta={"profil": "ENTWICKLUNG"}, chats={"A": Scripted(chat)})
+    res = lab.ask("A", "Schreib eine freundliche Zahlungserinnerung an Herrn Müller wegen der Rechnung RE-2026-4711.")
+    assert "nicht verbunden" not in res["answer"] and "[Betrag]" in res["answer"], res["answer"]
