@@ -522,7 +522,7 @@ def safe_eval(expr: str, known: dict[str, Decimal], allowed: set[Decimal]) -> De
             return a / b
         raise ValueError("nicht erlaubter Ausdruck")
 
-    return ev(ast.parse(expr.replace(",", ".").strip(), mode="eval"))
+    return ev(ast.parse(re.sub(r"(\d+(?:[.,]\d+)?)\s*%", r"(\1/100)", expr).replace(",", ".").replace("×", "*").replace("·", "*").replace("÷", "/").strip(), mode="eval"))
 
 
 def register_violation(text: str, utterance: str) -> str:

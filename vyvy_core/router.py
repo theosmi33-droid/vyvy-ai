@@ -973,8 +973,8 @@ class Assistant:
             schluss = str(plan["schluss"])
             if not lines or re.search(r"\d", re.sub(r"\{\w+\}", "", schluss)) and not {Decimal(m.replace(".", "").replace(",", ".")) for m in re.findall(r"\d[\d.,]*", re.sub(r"\{\w+\}", "", schluss))} <= allowed:
                 raise ValueError("Schlusssatz mit fremder Zahl")
-        except (json.JSONDecodeError, TypeError, ValueError, KeyError, ArithmeticError, InvalidOperation) as e:
-            self.free_debug = {"rechnung": f"kein Plan: {type(e).__name__}: {str(e)[:120]}"}
+        except (json.JSONDecodeError, TypeError, ValueError, KeyError, ArithmeticError, InvalidOperation, SyntaxError, RecursionError) as e:
+            self.free_debug = {"rechnung": f"kein Plan: {type(e).__name__}: {str(e)[:120]}", "roh": str(getattr(out, "text", ""))[:300]}
             return None
         unit = "€" if re.search(r"(?i)euro|€", utterance) else ""
         shown = {k: T.de_number(v.quantize(Decimal("0.01")), unit) for k, v in known.items()}

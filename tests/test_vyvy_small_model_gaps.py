@@ -643,6 +643,7 @@ def test_in_the_lab_a_calculation_the_request_carries_is_split_by_the_model_and_
     a, cat = _doc_lab({"tool": "none"}, writer_text=good)
     assert "Rechnung durch das Programm" not in a.ask(ANNA, q, {**cat, "docs": {}}).text  # product: the lab switch is off
     for bad in (json.dumps({"steps": [{"name": "x", "expr": "980*1.2"}], "schluss": "Es kostet {x}."}), json.dumps({"steps": [{"name": "x", "expr": "__import__('os')"}], "schluss": "{x}"}),
+                "kein json",
                 json.dumps({"steps": [{"name": "x", "expr": "980*1.19"}], "schluss": "Es kostet 1.500 Euro."})):
         a, cat = _doc_lab({"tool": "none"}, writer_text=bad)
         a.free_draft = True
@@ -662,3 +663,15 @@ def test_in_the_lab_a_general_question_is_answered_from_the_model_and_marked_but
     assert r.status == "written" and "Preisnachlass" in r.text and "Allgemeinwissen des Sprachmodells" in r.text, r.text
     for q in ("Was kostet heute ein Barrel Öl?", "Wie viele Urlaubstage habe ich noch in meinem Konto?"):
         assert a.ask(ANNA, q, cat).status == "abstained", q
+
+
+def test_percent_and_multiplication_signs_in_a_model_expression_are_read_exactly():
+    from decimal import Decimal
+
+    assert T.safe_eval("980 * (1 + 19%)", {}, {Decimal(980), Decimal(19)}) == Decimal("1166.2")
+    assert T.safe_eval("980 × 1,19", {}, {Decimal(980), Decimal(19)}) == Decimal("1166.2")
+    try:
+        T.safe_eval("980 * 1.5", {}, {Decimal(980), Decimal(19)})
+        raise AssertionError("a number that the request does not carry must be refused")
+    except ValueError:
+        pass
