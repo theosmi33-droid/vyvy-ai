@@ -1,6 +1,6 @@
 """Visuelle Abnahme der Weboberfläche (tools/lab_web): sieben Breiten, hell und dunkel, kurze und lange Unterhaltung mit Tabelle, geöffnete Bibliothek und Einstellungen.
 
-Automatisch geprüft: kein seitlicher Überlauf, nichts außerhalb des Bildschirms, jede Schaltfläche mit zugänglichem Namen, Trefferflächen (Ziel 44 × 44, gemeldet wird alles darunter), kein Sprung des Eingabefelds nach
+Automatisch geprüft: kein seitlicher Überlauf, nichts außerhalb des Bildschirms, jede Schaltfläche mit zugänglichem Namen, Trefferflächen mindestens 44 × 44 (darunter ist ein Fehler; auch im Einstellungsdialog), kein Sprung des Eingabefelds nach
 der ersten Nachricht, Antwort und Eingabe sichtbar. Schmale Breiten in WebKit mit iPhone-Eigenschaften (Touch, Mobil), breite in Chromium. WebKit-Emulation ist keine Abnahme auf einem echten iPhone.
 
     python tools/lab_web_check.py URL OUT_DIR      (gegen eine laufende Seite; mit --stub startet sie eine Entwicklungsseite mit Platzhaltermodell)
@@ -24,7 +24,7 @@ CHECK_JS = """() => {
     const name = (e.getAttribute('aria-label') || e.textContent || e.getAttribute('placeholder') || e.title || '').trim();
     if (!name && e.type !== 'file') out.unnamed.push(e.outerHTML.slice(0, 80));
     if (r.right > W + 1 || r.left < -1) out.offscreen.push((e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 40));
-    if ((r.width < 44 || r.height < 44) && !e.closest('.answer') && e.tagName !== 'A' && e.tagName !== 'INPUT' && e.tagName !== 'TEXTAREA') out.small.push(`${(e.getAttribute('aria-label') || e.textContent).trim().slice(0, 28)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+    if ((r.width < 43.5 || r.height < 43.5) && !e.closest('.answer') && e.tagName !== 'A' && e.tagName !== 'INPUT' && e.tagName !== 'TEXTAREA') out.small.push(`${(e.getAttribute('aria-label') || e.textContent).trim().slice(0, 28)} ${Math.round(r.width)}x${Math.round(r.height)}`);
   }
   const c = document.querySelector('#composer').getBoundingClientRect(); out.composer = [Math.round(c.top), Math.round(c.bottom), H];
   return out;
@@ -122,13 +122,14 @@ def run(url: str, out: Path) -> dict:
                 pg.click("#open-settings")
                 time.sleep(0.4)
                 r["einstellungen_offen"] = pg.evaluate("() => document.querySelector('#settings').open")
+                r["einstellungen"] = pg.evaluate(CHECK_JS)
                 pg.screenshot(path=str(out / f"{theme}-{w}-4-einstellungen.png"))
                 ctx.close()
                 b.close()
-                ok = all(r[k]["overflow"] <= 0 and not r[k]["offscreen"] and not r[k]["unnamed"] for k in ("start", "kurz", "lang", "bibliothek")) and r["tabelle_sichtbar"] and r["einstellungen_offen"] and r["sprung_eingabe_px"] <= 2
+                ok = all(r[k]["overflow"] <= 0 and not r[k]["offscreen"] and not r[k]["unnamed"] and not r[k]["small"] for k in ("start", "kurz", "lang", "bibliothek", "einstellungen")) and r["tabelle_sichtbar"] and r["einstellungen_offen"] and r["sprung_eingabe_px"] <= 2
                 r["bestanden"] = ok
                 rep["ergebnisse"].append(r)
-                print(f"{theme:5} {w:5} {'ok' if ok else 'FEHLER'}  Überlauf {r['lang']['overflow']}  außerhalb {r['lang']['offscreen'][:3]}  ohne Namen {len(r['lang']['unnamed'])}  Sprung {r['sprung_eingabe_px']} px  klein {r['lang']['small'][:4]}")
+                print(f"{theme:5} {w:5} {'ok' if ok else 'FEHLER'}  Überlauf {r['lang']['overflow']}  außerhalb {r['lang']['offscreen'][:3]}  ohne Namen {len(r['lang']['unnamed'])}  Sprung {r['sprung_eingabe_px']} px  klein {[x for k in ('start', 'lang', 'bibliothek', 'einstellungen') for x in r[k]['small']][:4]}")
     rep["bestanden"] = all(x["bestanden"] for x in rep["ergebnisse"])
     (out / "web-check.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
     return rep
