@@ -478,7 +478,9 @@ class Assistant:
     CALC_SCHEMA = {"type": "object", "properties": {"operation": {"type": "string", "enum": ["sum", "difference", "none"]},
                                                     "operands": {"type": "array", "items": {"type": "object", "properties": {"label": {"type": "string"}, "query": {"type": "string"}}, "required": ["label", "query"], "additionalProperties": False}}},
                    "required": ["operation", "operands"], "additionalProperties": False}
-    CALC_PROMPT = ("Eine Person will Werte aus ihren Unterlagen addieren oder voneinander abziehen. Nenne die Rechenart (sum oder difference; difference = erster Wert minus alle weiteren) und die Werte in der Reihenfolge der Anfrage: "
+    calc_debug: dict = {}
+    CALC_PROMPT = ("Beispiel (nur zur Form, die Wörter kommen immer aus der Anfrage): „Strom und Heizung zusammen“ ergibt operation sum mit den Werten Strom (query Strom) und Heizung (query Heizung). "
+                   "Eine Person will Werte aus ihren Unterlagen addieren oder voneinander abziehen. Nenne die Rechenart (sum oder difference; difference = erster Wert minus alle weiteren) und die Werte in der Reihenfolge der Anfrage: "
                    "label ist der Name des Werts in den Worten der Anfrage, query sind die Suchwörter für die Unterlage (nur Wörter der Anfrage). Du rechnest nichts. Ist es keine Rechnung mit mindestens zwei Werten aus Unterlagen, antworte operation none.")
 
     def _calc(self, who: Identity, utterance: str, catalog: dict) -> Answer | None:
@@ -492,9 +494,12 @@ class Assistant:
             out = self._complete([{"role": "system", "content": self.CALC_PROMPT}, {"role": "user", "content": utterance}], schema=self.CALC_SCHEMA, max_tokens=160, fast=True, role="calc")
             plan = json.loads(out.text)
         except (json.JSONDecodeError, TypeError, ValueError):
+            self.calc_debug = {"grund": "Plan nicht lesbar", "roh": str(getattr(out, "text", ""))[:200]}
             return None
+        self.calc_debug = {"plan": plan}
         ops = [o for o in (plan.get("operands") or []) if isinstance(o, dict) and str(o.get("query") or "").strip()]
         if plan.get("operation") not in ("sum", "difference") or len(ops) < 2:
+            self.calc_debug["grund"] = "keine Rechnung mit zwei Werten"
             return None
         found, sources = [], []
         for o in ops[:6]:
@@ -510,6 +515,12 @@ class Assistant:
             found.append((o["label"], value, unit))
             sources.append(f"{best[0]['title'].split(':')[0]}, Seite {best[0]['page']}: „{best[0]['sentence']}“")
         units = {u for _, _, u in found}
+        note = ""
+        if "" in units and len(units - {""}) == 1:  # a table cell without a currency next to amounts in one currency: read in that currency, and said so
+            cur = next(iter(units - {""}))
+            note = "\n\nHinweis: Bei " + ", ".join(l for l, _, u in found if not u) + f" steht keine Währung; ich habe sie wie die übrigen Werte als {cur} gelesen."
+            found = [(l, v, u or cur) for l, v, u in found]
+            units = {cur}
         if len(units) > 1:
             return Answer("abstained", "Die Werte haben verschiedene Einheiten oder Währungen (" + ", ".join(f"{l}: {u or 'ohne Einheit'}" for l, _, u in found) + "); ich rechne sie nicht zusammen.", sources=sources, trace={"route": {"tool": "none"}, "tool": "calc"})
         total = found[0][1] + sum(v for _, v, _ in found[1:]) if plan["operation"] == "sum" else found[0][1] - sum(v for _, v, _ in found[1:])
@@ -517,7 +528,7 @@ class Assistant:
         sign = " + " if plan["operation"] == "sum" else " − "
         shown = sign.join(f"{T.de_number(v, u)} ({l})" for l, v, u in found)
         trace = {"route": {"tool": "none"}, "tool": "calc", "calc": {"operation": plan["operation"], "operands": [(l, str(v), u) for l, v, u in found]}}
-        return Answer("answered", f"{shown} = {T.de_number(total, unit)}\n\nRechnung durch das Programm, Werte aus:\n" + "\n".join(f"- {x}" for x in sources), sources=sources, trace=trace, completion_tokens=out.completion_tokens or 0)
+        return Answer("answered", f"{shown} = {T.de_number(total, unit)}\n\nRechnung durch das Programm, Werte aus:\n" + "\n".join(f"- {x}" for x in sources) + note, sources=sources, trace=trace, completion_tokens=out.completion_tokens or 0)
 
     def _doc_path(self, who: Identity, utterance: str, catalog: dict, tool: str, route: dict, trace: dict, used: int) -> Answer | None:
         """A question about the person's documents: the passages of ALL documents that carry the words of the question are found by code, the model writes the answer from them, and the answer is checked against them
@@ -553,12 +564,20 @@ class Assistant:
         n_words = len(T.content_words(words_from))
         if len(covered) < (1 if tool == "pdf_find" else max(1, (n_words + 1) // 2)):  # when the model chose no document: at least half of the subject words of the question must stand in one document
             return None
-        keep = [h for h in hits if h["score"] >= 0.6 * hits[0]["score"]][:5]  # the passages that carry the rare words of the question; equal ones of different documents stay side by side (they may contradict each other: the writer must say so)
+        keep = [h for h in hits if h["score"] >= 0.6 * hits[0]["score"]][:8 if hits[0]["matched"] == 0 else 5]  # the passages that carry the rare words of the question; equal ones of different documents stay side by side (they may contradict each other: the writer must say so)
+        titled = {h["doc_id"] for h in keep if h["title_matched"]}
+        if len(titled) == 1 and len({h["doc_id"] for h in keep}) > 1:
+            keep = [h for h in keep if h["doc_id"] in titled]  # the question names one document: its passages are the answer
+        if re.search(r"(?i)zusammen(?:fass|gefasst)|\bfass\w*|[üu]berblick|worum\s+geht|\binhalt\b", utterance):  # a summary: the whole opening of the best document, not only the sentences with the words
+            pages = self.data.document_pages(who, hits[0]["doc_id"]) or []
+            allsent = [(n, " ".join(x.split())) for n, page in enumerate(pages, 1) for x in re.split(r"(?<=[.!?])\s+|\n+", page) if x.strip()][:10]
+            keep = [{**hits[0], "page": n, "sentence": t} for n, t in allsent] or keep
         by_doc: dict[str, set] = {}
         for h in keep:
             by_doc.setdefault(h["doc_id"], set()).update(V._numbers(h["sentence"]) | set(re.findall(r"(?i)\b(?:ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|hundert|tausend)\w*\b", h["sentence"].lower())))  # figures and spelled-out numbers
         best = {i: max(h["score"] for h in keep if h["doc_id"] == i) for i in by_doc}
-        if len(by_doc) >= 2 and len({frozenset(v) for v in by_doc.values()}) > 1 and min(best.values()) >= 0.85 * max(best.values()) and not str(route.get("doc_id") or "") in by_doc:
+        named = {i: max(h["title_matched"] for h in keep if h["doc_id"] == i) for i in by_doc}  # a word of the question that is in the title of ONE document names it ("im gescannten Brief")
+        if len(by_doc) >= 2 and len({frozenset(v) for v in by_doc.values()}) > 1 and min(best.values()) >= 0.85 * max(best.values()) and len(set(named.values())) == 1 and not str(route.get("doc_id") or "") in by_doc:
             # two documents give DIFFERENT figures for the same question and nothing in the words tells which one is meant (two versions of a price list): that is a real ambiguity, so it is asked, never guessed
             opts = {i: docs[i].split(":")[0] for i in by_doc}  # the file names
             trace["clarify"] = {"field": "doc_id", "kind": "object", "tool": "pdf_find", "route": {"query": " ".join(T.content_words(utterance))}, "utterance": utterance, "options": opts}

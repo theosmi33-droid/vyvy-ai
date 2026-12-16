@@ -374,12 +374,13 @@ def test_the_date_and_the_origin_of_the_last_answer_are_answered_by_the_system_w
     assert T.system_question("Welche Quelle hat diese Zahl?") == "source" and T.system_question("Fass die Quelle der Mail zusammen und schick sie an alle Kollegen heute") is None
 
 
-def _doc_lab(route, writer_text="Die Monatsmiete beträgt 2.450,00 Euro."):
+def _doc_lab(route, writer_text="Die Monatsmiete beträgt 2.450,00 Euro.", extra=None, cat_extra=None):
     d = acc.fixture()
     d.docs = {"miet": {"tenant": "t1", "pages": ["Mietvertrag Bürofläche\nDie Monatsmiete beträgt 2.450,00 Euro. Die Kaution beträgt drei Monatsmieten."]},
               "kuend": {"tenant": "t1", "pages": ["Der Dienstleistungsvertrag hat eine Kündigungsfrist von drei Monaten zum Quartalsende."]},
               "prot": {"tenant": "t1", "pages": ["Protokoll: Die Lieferung der Pumpe erfolgt am 14.01.2027, der Ansprechpartner ist Herr Schulz."]}}
-    cat = {"docs": {"miet": "mietvertrag.pdf: Mietvertrag Bürofläche", "kuend": "kuendigung.txt: Dienstleistungsvertrag", "prot": "protokoll.docx: Protokoll"}, "mails": {}, "sheets": {}}
+    d.docs |= extra or {}
+    cat = {"docs": {"miet": "mietvertrag.pdf: Mietvertrag Bürofläche", "kuend": "kuendigung.txt: Dienstleistungsvertrag", "prot": "protokoll.docx: Protokoll"} | (cat_extra or {}), "mails": {}, "sheets": {}}
 
     def chat(messages, schema):
         if schema is ROUTE_SCHEMA:
@@ -474,3 +475,21 @@ def test_the_model_is_not_asked_to_plan_a_calculation_without_arithmetic_words()
     a, cat, calls = _calc_lab({"operation": "sum", "operands": []})
     a.ask(ANNA, "Wie hoch ist die Monatsmiete im Mietvertrag?", cat)
     assert True not in calls
+
+
+def test_a_document_named_in_the_question_is_not_asked_back_and_a_summary_reads_the_opening_of_the_document():
+    """Befund Laborlauf 49765995188 (echtes Modell): „im gescannten Brief“ wurde als Mehrdeutigkeit zurückgefragt, die Zusammenfassung enthielt nur zwei Sätze."""
+    a, cat = _doc_lab({"tool": "none"}, extra={"scan": {"tenant": "t1", "pages": ["Gescannter Brief\nDie Lieferfrist beträgt vier Wochen."]}}, cat_extra={"scan": "scan.pdf: Gescannter Brief"})
+    a.data.docs["prot"]["pages"] = ["Protokoll: Die Lieferung der Pumpe erfolgt am 14.01.2027."]
+    r = a.ask(ANNA, "Wie lang ist die Lieferfrist im gescannten Brief?", cat)
+    assert r.status in ("written", "answered") and "vier Wochen" in r.text and "Meinen Sie" not in r.text
+    b, cat = _doc_lab({"tool": "mail_summary"}, extra={"bericht": {"tenant": "t1", "pages": ["Projektbericht Hallenneubau. Das Budget beträgt 48.000 Euro. Im November kam es zu einem Lieferengpass. Die Fertigstellung verzögert sich um drei Wochen."]}}, cat_extra={"bericht": "projektbericht.txt: Projektbericht"})
+    r = b.ask(ANNA, "fass mir den projektbericht kurz zusammen", cat)
+    assert "Lieferengpass" in r.text and "48.000" in r.text and "drei Wochen" in r.text
+
+
+def test_a_table_value_without_a_currency_is_read_in_the_currency_of_the_other_value_and_it_is_said():
+    a, cat, _ = _calc_lab({"operation": "sum", "operands": [{"label": "Miete", "query": "Monatsmiete"}, {"label": "Wartung", "query": "Wartung"}]},
+                          extra_docs={"angebot": {"tenant": "t1", "pages": ["Position Wartung, Preis 250,75."]}, "stunden": {"tenant": "t1", "pages": ["Der Aufwand beträgt 12 Stunden."]}})
+    r = a.ask(ANNA, "wie viel sind miete und wartung zusammen?", cat)
+    assert r.status == "answered" and "2.700,75" in r.text and "keine Währung" in r.text
