@@ -1000,6 +1000,19 @@ def fast_route(utterance: str, today: dt.date) -> dict | None:
     return {**hits[0], "_fast": True} if len(hits) == 1 else None
 
 
+_CLOCK_Q = re.compile(r"(?i)\b(?:welches\s+datum|welchen\s+(?:tag|wochentag)\s+haben\s+wir|welcher\s+(?:tag|wochentag)\s+ist\s+(?:heute|es)|was\s+ist\s+heute\s+f[üu]r\s+ein\s+(?:tag|datum)|den\s+wievielten\s+haben\s+wir|wie\s+sp[äa]t\s+ist\s+es|wie\s+viel\s+uhr\s+ist\s+es|welche\s+uhrzeit|datum\s+(?:von\s+)?heute)\b")
+_SOURCE_Q = re.compile(r"(?i)\b(?:woher\s+(?:hast|wei[ßs]t|kommt|stammt|hast)\b[^.?!]*|welche\s+quellen?\b[^.?!]*|aus\s+welcher\s+quelle\b[^.?!]*|wie\s+kommst\s+du\s+darauf|worauf\s+(?:basiert|beruht)\b[^.?!]*|woher\s+ist\s+das)")
+
+
+def system_question(utterance: str) -> str | None:
+    """Two questions about the system itself that never need the model or a data source: the date and time of the host's clock ("clock") and where the last answer came from ("source")."""
+    if _CLOCK_Q.search(utterance):
+        return "clock"
+    if _SOURCE_Q.search(utterance) and len(utterance.split()) <= 12:
+        return "source"
+    return None
+
+
 LEXICAL_FALLBACKS = {  # every wording rule of the engine is a FALLBACK behind the model (docs/engine-layers.md): name -> failure family it guards
     "retract": "H12 negation and self-correction of a day", "_drop_remarks": "H01 remark about another day", "reminder_intent": "H06 reminder routed to the calendar",
     "dangling_reference": "H09 reference to nothing", "_VAGUE_TITLE": "H09 task without an object", "clean_title": "H06 filler and title cut at a salutation, or a title that is only the lead-in (then `title_from_note` reads the words behind it)", "denies_a_day": "H12 only a denied day",
@@ -1008,6 +1021,7 @@ LEXICAL_FALLBACKS = {  # every wording rule of the engine is a FALLBACK behind t
     "asks_about_appointments": "H09 a day that only the model named (greeting or vague request answered with today's appointments)",
     "sum_request": "H07 total of a named table asked, model named no tool",
     "time_question": "S11 time of a named person asked, model named no tool (an appointment must carry the name)",
+    "system_question": "L01 date, time or origin of the last answer asked: answered from the host's clock and the state of the conversation, never routed to a data tool (Cloud-Labor: the same four questions after a calendar question were answered with the calendar)",
 }
 
 

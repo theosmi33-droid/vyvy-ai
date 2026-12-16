@@ -54,10 +54,12 @@ def build_ui(lab: Lab):
 
     def status_line():
         b = lab.backend
+        data = "Demodaten (synthetisch) **an**" if lab.demo else "Kalender, Aufgaben, Mail: **nicht verbunden** (persönlicher Modus, keine Testdaten)"
         if b is None:
-            return "Verbunden mit einem festen Modellserver."
+            return f"Fester Modellserver (nur Entwicklung). {data}"
         loaded = {"frozen": "eingefrorene Datei", "official": "offizielle Gemma-Datei", "": "nichts geladen"}[b.active]
-        return f"Klasse **{b.klass}**, geladen: **{loaded}**, Speicherbudget {b.budget_mb} MB, Spitze der Sitzung {round(lab.peak_mb)} MB" + (" — **ÜBER BUDGET**" if lab.peak_mb > b.budget_mb else "")
+        info = f", Profil `{b.meta.get('profil', '?')}`, Datei `{b.meta.get('modell', '?')}` ({b.meta.get('modell_sha256', 'ohne Prüfsumme')}), Commit `{b.commit}`, Modus `{b.meta.get('modus', '?')}`, Server `{b.url}`" if b.active else ""
+        return f"Klasse **{b.klass}**, geladen: **{loaded}**{info}. Speicherbudget {b.budget_mb} MB, Spitze der Sitzung {round(lab.peak_mb)} MB" + (" — **ÜBER BUDGET**" if lab.peak_mb > b.budget_mb else "") + f". {data}"
 
     def session_choices():
         return [(f"{v['title']} ({k})", k) for k, v in lab.sessions.items()]
@@ -154,6 +156,10 @@ def build_ui(lab: Lab):
         lab.clear_files()
         return [], gr.update(choices=session_choices(), value=lab.current), "Anhänge und Gespräche gelöscht."
 
+    def on_demo(on):
+        lab.set_demo(on)
+        return [], gr.update(choices=session_choices(), value=lab.current), status_line(), ("Demodaten eingeschaltet (synthetischer Kalender, Aufgaben, Mail); Gespräche und Anhänge wurden zurückgesetzt." if on else "Demodaten aus: es sind keine Datenquellen verbunden; Gespräche und Anhänge wurden zurückgesetzt.")
+
     def on_wipe():
         lab.reset()
         return [], gr.update(choices=session_choices(), value=lab.current), telemetry_markdown([]), "Alles gelöscht: Gespräche, Anhänge, Bewertungen."
@@ -180,6 +186,8 @@ def build_ui(lab: Lab):
             ok = gr.Checkbox(label="Ich habe die Texte gelesen und gebe den Bericht weiter")
             report_btn = gr.Button("Bereinigten Bericht erstellen")
             report_file = gr.File(label="Bericht")
+        with gr.Accordion("Einstellungen (experimentell)", open=False):
+            demo_box = gr.Checkbox(label="Demodaten einschalten (synthetischer Kalender, Aufgaben und Mail, nicht Ihre)", value=lab.demo)
         with gr.Accordion("Löschen", open=False):
             clear = gr.Button("Anhänge und Gespräche löschen")
             wipe = gr.Button("Alles löschen (auch Bewertungen)")
@@ -191,19 +199,24 @@ def build_ui(lab: Lab):
         rate_btn.click(on_rate, [tags, expected, note, which], msg)
         report_btn.click(on_report, ok, [report_file, msg])
         clear.click(on_clear_files, None, [chat, sessions, msg])
+        demo_box.input(on_demo, demo_box, [chat, sessions, status, msg])
         wipe.click(on_wipe, None, [chat, sessions, tel, msg])
     return demo
 
 
-def launch(lab: Lab, port: int) -> None:
+def launch(lab: Lab, port: int, block: bool = True):
     """Private by construction: bound to the loopback address only (the authenticated port forwarding of the codespace is the way in), no share link, no analytics, uploads in a private temporary folder that is
-    removed at the end, size limit per file, installable on the home screen (PWA)."""
+    removed at the end, size limit per file, installable on the home screen (PWA). With `block=False` (acceptance probe) the interface runs in the background and (demo, temporary folder) is returned."""
     import shutil
 
     private = tempfile.mkdtemp(prefix="vyvy-lab-")
     os.chmod(private, 0o700)
     os.environ.update({"GRADIO_TEMP_DIR": private, "GRADIO_ANALYTICS_ENABLED": "False"})
+    demo = build_ui(lab).queue()
+    if not block:
+        demo.launch(server_name="127.0.0.1", server_port=port, share=False, max_file_size="25mb", show_error=False, quiet=True, pwa=True, prevent_thread_lock=True)
+        return demo, private
     try:
-        build_ui(lab).queue().launch(server_name="127.0.0.1", server_port=port, share=False, max_file_size="25mb", show_error=False, quiet=True, pwa=True)
+        demo.launch(server_name="127.0.0.1", server_port=port, share=False, max_file_size="25mb", show_error=False, quiet=True, pwa=True)
     finally:
         shutil.rmtree(private, ignore_errors=True)

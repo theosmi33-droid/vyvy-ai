@@ -355,3 +355,20 @@ def test_a_misspelt_filler_word_is_still_a_filler_when_the_object_is_missing():
     """Befund 16.12.2026 (Edge human Seed 17, H09): „Bitte einmla: Sag ihr Bescheid.“ wurde als verweigerte Handlung statt als Rückfrage beantwortet."""
     assert T.object_missing("Bitte einmla: Sag ihr Bescheid.") and T.object_missing("Schick es ihm schenll.")
     assert not T.object_missing("Storniere den Termin mit Birgit Wolf.") and not T.object_missing("Leite die Rechnung an die Buchhaltung weiter.")
+
+
+def test_the_date_and_the_origin_of_the_last_answer_are_answered_by_the_system_whatever_the_model_routes():
+    """Befund Eigentümer-Probe 16.12.2026: nach einer Kalenderfrage wurden „Welches Datum haben wir?“ und „Woher hast du die Info?“ wieder mit dem Kalender beantwortet. Das Modell wird dafür nicht gefragt."""
+    a, _ = make({"tool": "calendar_day", "date": "morgen"})  # a model that always says calendar
+    first = a.ask(ANNA, "Was habe ich morgen im Kalender?", acc.CATALOG)
+    assert first.status == "answered" and first.trace["route"]["tool"] == "calendar_day"
+    for q in ("Welches Datum haben wir?", "Welcher Tag ist heute?", "Wie spät ist es?"):
+        r = a.ask(ANNA, q, acc.CATALOG)
+        assert r.status == "answered" and "Montag, 07.12.2026" in r.text and r.sources == ["Systemuhr"], (q, r.text)
+    src = a.ask(ANNA, "Woher hast du die Info?", acc.CATALOG)
+    assert src.status == "answered" and "letzte Antwort" in src.text and "Teambesprechung" not in src.text
+    a2, _ = make({"tool": "none"})
+    assert "noch nichts beantwortet" in a2.ask(ANNA, "Woher hast du die Info?", acc.CATALOG).text
+    a3, _ = make({"tool": "calendar_day", "date": "morgen"})
+    assert a3.ask(ANNA, "Was steht heute an?", acc.CATALOG).trace["route"]["tool"] == "calendar_day"  # an appointment question is no clock question
+    assert T.system_question("Welche Quelle hat diese Zahl?") == "source" and T.system_question("Fass die Quelle der Mail zusammen und schick sie an alle Kollegen heute") is None

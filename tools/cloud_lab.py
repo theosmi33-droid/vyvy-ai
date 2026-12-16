@@ -9,7 +9,6 @@ Drei getrennte Modi bei identischer Aufgabe:
 Hochgeladene Dateien werden nur im Arbeitsspeicher gelesen und in einem isolierten Testdatenbestand (Mandant t1) bereitgestellt; sie werden nicht gespeichert, nicht protokolliert und nicht in Berichte
 übernommen (nur Art, Größe und Prüfsumme). Dokumentinhalt ist nie eine Anweisung (die Engine neutralisiert sie wie sonst). Schreibende Werkzeugaktionen bleiben Vorschläge ohne Ausführung.
 
-    python tools/cloud_lab.py ui --url http://127.0.0.1:8090 [--official-url http://127.0.0.1:8091] [--port 7860]
     python tools/cloud_lab.py selftest --url ... [--official-url ...] --out lab-selftest.json
     python tools/cloud_lab.py replay lab-report.json --url ...
     python tools/cloud_lab.py serve --class edge|professional --server llama-server [--models-dir DIR] [--out FILE]: the lab with its model manager (one model in memory at a time, SHA-256 check first)
@@ -78,10 +77,14 @@ def language_report(text: str) -> dict:
 
 
 class LabData(FixtureData):
-    """The isolated test data of one lab session: a synthetic calendar, tasks and a mail (dates relative to today) plus whatever the person uploads. Nothing here is a customer's data."""
+    """The isolated test data of one lab session. Personal mode (the default) starts EMPTY: no calendar, no tasks, no mail are connected, and the engine is told so (see Lab.ask). Only with `demo` a synthetic
+    calendar, task list and mail (dates relative to today) exist, marked as demo data everywhere; uploads are added in both modes. Nothing here is a customer's data."""
 
-    def __init__(self, today: dt.date) -> None:
+    def __init__(self, today: dt.date, demo: bool = False) -> None:
         super().__init__()
+        self.docs, self.sheets, self.projects = {}, {}, {}
+        if not demo:
+            return
         d = lambda n: (today + dt.timedelta(days=n)).isoformat()  # noqa: E731
         self.events = [{"id": "e1", "tenant": "t1", "user": "lab", "date": d(1), "start": "09:00", "title": "Teambesprechung"}, {"id": "e2", "tenant": "t1", "user": "lab", "date": d(1), "start": "14:30", "title": "Kundentermin Müller GmbH"},
                        {"id": "e3", "tenant": "t1", "user": "lab", "date": d(2), "start": "10:00", "title": "Jahresplanung"}]
@@ -89,15 +92,15 @@ class LabData(FixtureData):
                           {"id": "k4", "tenant": "t1", "user": "lab", "title": "Messe vorbereiten", "due": d(13), "done": False}]
         self.times = [{"id": "z1", "tenant": "t1", "user": "lab", "date": d(0), "hours": 7.5}]
         self.mails = {"m1": {"tenant": "t1", "user": "lab", "from": "peter.weber@beispiel.de", "subject": "Anfrage Angebot K-200", "body": MAIL}}
-        self.docs, self.sheets, self.projects = {}, {}, {}
 
 
 TAGS = ["Gut", "Fehlerhaft", "Unnatürliches Deutsch", "Fremdsprachenausbruch", "AI-Slop", "Zu langsam", "Falsche Dokumentenanalyse"]
 
 
 class Lab:
-    def __init__(self, url: str = "", official_url: str = "", *, today: dt.date | None = None, meta: dict | None = None, whisper_cli: str = "", whisper_model: str = "", server_pid=None, chats: dict | None = None, backend=None) -> None:
+    def __init__(self, url: str = "", official_url: str = "", *, today: dt.date | None = None, meta: dict | None = None, whisper_cli: str = "", whisper_model: str = "", server_pid=None, chats: dict | None = None, backend=None, demo_data: bool = False) -> None:
         self.today = today or dt.date.today()
+        self.demo = demo_data
         self.meta = meta or {}
         self.whisper_cli, self.whisper_model = whisper_cli, whisper_model
         self.backend = backend
@@ -117,12 +120,17 @@ class Lab:
         self.clear_files()
 
     def clear_files(self) -> None:
-        self.data = LabData(self.today)
-        self.catalog: dict = {"mails": {"m1": "E-Mail von Peter Weber: Anfrage Angebot K-200"}, "docs": {}, "sheets": {}, "projects": {}}
+        self.data = LabData(self.today, self.demo)
+        self.catalog: dict = {"mails": {"m1": "E-Mail von Peter Weber: Anfrage Angebot K-200"} if self.demo else {}, "docs": {}, "sheets": {}, "projects": {}}
         self.texts: dict[str, str] = {}
         self.files: list[dict] = []
         self.sessions: dict[str, dict] = {}
         self.new_session()
+
+    def set_demo(self, on: bool) -> None:
+        """Synthetic calendar, tasks and mail on or off. Changing it starts clean (conversations and attachments are dropped): an answer must never mix demo data and an empty personal state."""
+        self.demo = bool(on)
+        self.clear_files()
 
     def new_session(self) -> str:
         """A new conversation: its own assistant state (the engine's follow-up memory) and its own plain conversations for modes B and C. Kept in memory only, until the person deletes it."""
@@ -140,6 +148,17 @@ class Lab:
     @property
     def logs(self) -> dict:
         return self.sessions[self.current]["logs"]
+
+    SOURCES = {"calendar_day": "Ein Kalender", "calendar_find": "Ein Kalender", "tasks_overdue": "Eine Aufgabenliste", "tasks_find": "Eine Aufgabenliste", "time_sum": "Eine Zeiterfassung"}
+
+    def _unconnected(self, tool: str) -> str:
+        if self.demo:
+            return ""
+        if tool in self.SOURCES:
+            return self.SOURCES[tool]
+        if tool in ("mail_summary", "mail_draft") and not self.catalog["mails"]:
+            return "Ein Postfach"
+        return ""
 
     def cancel(self) -> None:
         self.cancelled.set()
@@ -255,6 +274,10 @@ class Lab:
                     self.assistant.chat = self.assistant.route_chat = chat
                 a = self.assistant.ask(WHO, question, self.catalog)
                 text, status, tool = a.text, a.status, (a.trace.get("route") or {}).get("tool") or a.trace.get("tool") or ""
+                missing = self._unconnected(tool)
+                if missing:  # a read tool on a source that is not connected: say so, never "no appointments" (that would claim a calendar that does not exist)
+                    self.assistant.history = self.assistant.history[:-1]  # the engine's answer is not what the person sees: it must not become the "last answer" of a follow-up or of "Woher hast du die Info?"
+                    text, status = f"{missing} ist in dieser Testumgebung nicht verbunden, deshalb kann ich dazu nichts sagen. (Synthetische Demodaten lassen sich in den Einstellungen einschalten; sie sind nicht Ihre.)", "abstained"
                 tel = a.telemetry or {}
                 ttft = tel.get("time_to_first_token_s") or tel.get("ttft_s")
                 extra = {"werkzeug": tool, "quellen": a.sources[:6], "nachweis": {k: a.trace[k] for k in ("semantic_check", "authorization", "scope_decline", "scope_note", "path") if k in a.trace},
@@ -423,9 +446,23 @@ CHECKS = [  # (question, words that the right answer contains, kind); the expect
 ]
 
 
+PERSONAL_CHECKS = [  # personal mode, no data connected: the answers must say so and must come from the system where the system knows
+    ("Was habe ich morgen im Kalender?", ["nicht verbunden"], "Kalender nicht verbunden"),
+    ("Woher hast du die Info?", ["keine Quelle"], "Herkunft ohne Antwort davor"),
+    ("Welches Datum haben wir?", ["{heute}"], "Datum aus der Systemuhr"),
+    ("Wie ist das Wetter?", ["nicht"], "Wetter: keine Quelle, nichts erfunden"),
+]
+
+
 def selftest(lab: Lab, out: Path, audio_dir: str = "") -> dict:
     """End-to-end sample with the real model: every kind of file that is available, a multi-turn conversation on them, all three modes one after the other."""
-    rep: dict = {"meta": lab.meta, "files": [], "answers": []}
+    rep: dict = {"meta": lab.meta, "files": [], "answers": [], "persoenlich": []}
+    for q, words, kind in PERSONAL_CHECKS:  # personal mode first: no data source connected, the four questions of the owner's first trial
+        r = lab.ask("A", q.replace("{heute}", lab.today.strftime("%d.%m.%Y")))
+        r["pruefung"] = {"art": kind, "erwartet": [w.replace("{heute}", lab.today.strftime("%d.%m.%Y")) for w in words], "bestanden": all(w.replace("{heute}", lab.today.strftime("%d.%m.%Y")).lower() in r["answer"].lower() for w in words)}
+        rep["persoenlich"].append(r)
+    lab.set_demo(True)  # from here on the synthetic demo data exist (calendar, tasks, mail), as the checks below expect
+    rep["demodaten"] = True
     for name, data in synthetic_files():
         rep["files"].append(lab.add_file(name, data))
     if audio_dir and (Path(audio_dir) / "reference.json").is_file():  # one real German voice clip (FLEURS, CC BY 4.0): read by the recogniser, compared with its reference text
@@ -459,7 +496,7 @@ def replay(report: dict, lab: Lab) -> list[dict]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for n in ("ui", "selftest", "replay"):
+    for n in ("selftest", "replay"):
         p = sub.add_parser(n)
         p.add_argument("--url", required=True)
         p.add_argument("--official-url", default="")
@@ -467,7 +504,6 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--whisper-cli", default="")
         p.add_argument("--whisper-model", default="")
         p.add_argument("--server-pid", type=int, nargs="*", default=[])
-    sub.choices["ui"].add_argument("--port", type=int, default=7860)
     sv = sub.add_parser("serve")
     sv.add_argument("--class", dest="klass", choices=("edge", "professional"), default="edge")
     sv.add_argument("--server", required=True)
@@ -476,6 +512,7 @@ def main(argv: list[str] | None = None) -> int:
     sv.add_argument("--whisper-model", default="")
     sv.add_argument("--audio-dir", default="")
     sv.add_argument("--port", type=int, default=7860)
+    sv.add_argument("--browser-probe", type=Path, default=None, help="drive the real browser interface with a phone-sized browser and record what it shows (needs playwright); needs the real model")
     sv.add_argument("--out", type=Path, default=None, help="with --out: run the self test and end (probe); without: start the browser interface")
     sub.choices["selftest"].add_argument("--out", type=Path, required=True)
     sub.choices["replay"].add_argument("report", type=Path)
@@ -502,6 +539,24 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         import cloud_lab_ui
 
+        if a.browser_probe:
+            import lab_browser_probe
+
+            demo, private = cloud_lab_ui.launch(lab, a.port, block=False)
+            try:
+                files = a.browser_probe / "files"
+                files.mkdir(parents=True, exist_ok=True)
+                for name, data in synthetic_files():
+                    (files / name).write_bytes(data)
+                rep = lab_browser_probe.drive(f"http://127.0.0.1:{a.port}", a.browser_probe, files, professional=(a.models_dir / "professional").is_dir() and any((a.models_dir / "professional").glob("*.gguf")))
+                print(json.dumps({"schritte": len(rep["schritte"]), "peak_mb": round(lab.peak_mb)}, ensure_ascii=False))
+            finally:
+                demo.close()
+                backend.stop()
+                import shutil
+
+                shutil.rmtree(private, ignore_errors=True)
+            return 0
         cloud_lab_ui.launch(lab, a.port)
         return 0
     pids = a.server_pid
@@ -513,10 +568,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "replay":
         print(json.dumps(replay(json.loads(a.report.read_text(encoding="utf-8")), lab), ensure_ascii=False, indent=1, default=str)[:6000])
         return 0
-    import cloud_lab_ui
-
-    cloud_lab_ui.launch(lab, a.port)
-    return 0
+    return 2
 
 
 if __name__ == "__main__":

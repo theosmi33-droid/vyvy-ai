@@ -26,9 +26,9 @@ class Fake:
         return Completion(self.text, 12, 40, 0.5, {"predicted_n": 12, "predicted_ms": 600, "prompt_n": 40, "prompt_ms": 100})
 
 
-def lab(route=None):
+def lab(route=None, demo=True):
     chats = {"A": Fake("Antwort A", route), "B": Fake("Antwort B"), "C": Fake("Antwort C")}
-    return L.Lab("http://x", chats=chats, meta={"profil": "test"}), chats
+    return L.Lab("http://x", chats=chats, meta={"profil": "test"}, demo_data=demo), chats
 
 
 def test_uploads_become_isolated_test_data_in_memory():
@@ -209,3 +209,17 @@ def test_the_mobile_interface_builds_when_gradio_is_installed():
     lb, _ = lab()
     assert cloud_lab_ui.build_ui(lb) is not None
     assert "Ohne Produktkern" in cloud_lab_ui.telemetry_markdown([lb.ask("B", "Frage?")])
+
+
+def test_personal_mode_starts_empty_and_says_which_source_is_not_connected():
+    """Befund Eigentümer-Probe 16.12.2026: synthetische Termine wurden als persönliche ausgegeben. Der persönliche Modus hat keine Termine, Aufgaben und Mails; die Antwort sagt, dass die Quelle fehlt."""
+    lb, _ = lab({"tool": "calendar_day", "date": "morgen"}, demo=False)
+    assert lb.data.events == [] and lb.catalog["mails"] == {} and lb.data.task_rows == []
+    r = lb.ask("A", "Was habe ich morgen im Kalender?")
+    assert r["status"] == "abstained" and "nicht verbunden" in r["answer"] and "Teambesprechung" not in r["answer"] and "keine Termine" not in r["answer"]
+    lb2, _ = lab({"tool": "tasks_overdue"}, demo=False)
+    assert "Aufgabenliste" in lb2.ask("A", "Was ist überfällig?")["answer"]
+    lb.set_demo(True)  # explicit, labelled, and it starts a clean state
+    assert lb.data.events and lb.ask("A", "Was habe ich morgen im Kalender?")["status"] == "answered"
+    lb3, _ = lab({"tool": "none"}, demo=False)
+    assert "Systemuhr" not in lb3.ask("A", "Welches Datum haben wir?")["answer"] and lb3.today.strftime("%d.%m.%Y") in lb3.ask("A", "Welches Datum haben wir?")["answer"]

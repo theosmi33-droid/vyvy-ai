@@ -431,6 +431,8 @@ class Assistant:
                 return self._finish(who, self._text_edit(who, edit))
             except (TimeoutError, OSError, KeyError, IndexError, ValueError):
                 return self._finish(who, Answer("unavailable", "Das Sprachmodell hat nicht vollständig geantwortet, es wurde nichts ausgeführt. Bitte noch einmal versuchen.", trace={"error": "model"}), event="model_unavailable")
+        if (sysq := T.system_question(utterance)) is not None:  # about the system itself: the clock of the host, the origin of the last answer; no model, no data tool, and the last tool stays the one a follow-up refers to
+            return self._finish(who, self._system_answer(sysq))
         try:
             ans = self._followup(who, utterance, catalog) or (self._cycle(who, utterance, catalog) if self.agent_cycle else None) or self._compound(who, utterance, catalog) or self._ask(who, utterance, catalog)
         except ForeignDataBlocked as e:  # the data layer returned a row of another identity: nothing is shown, nothing is remembered
@@ -459,7 +461,7 @@ class Assistant:
             return self._finish(who, Answer("refused", "Diese Daten gehören nicht zu Ihrem Zugang. Es wurde nichts angezeigt.", trace={"output_guard": "source not read in this request", "sources": foreign_sources, **({"path": ans.trace["path"]} if "path" in ans.trace else {})}), event="authorization_denied")
         route = ans.trace.get("route") or ans.trace.get("history_route") or {}  # after a compound request the LAST part is what "und …?" refers to
         if ans.status in ("answered", "written", "fallback", "needs_confirmation", "partial") and route.get("tool") in T.TOOLS:
-            self.history.append({"tool": route["tool"], "route": dict(route), **({"proposal": ans.proposal} if ans.proposal else {})})
+            self.history.append({"tool": route["tool"], "route": dict(route), "sources": list(ans.sources), **({"proposal": ans.proposal} if ans.proposal else {})})
             self.state.note_objects(route, ID_ARGS)
             if ans.proposal and ans.proposal.get("action") == "task.create" and not ans.trace.get("draft_update"):
                 self.state.open_draft(ans.proposal)
@@ -470,6 +472,19 @@ class Assistant:
         ans.telemetry = self._rec.summary()
         event = ("purpose_declined" if ans.trace.get("ai_act") else "" if ans.trace.get("unsupported") else "authorization_denied") if ans.status in ("refused", "partial") and (ans.status == "refused" or ans.trace.get("ai_act")) else "injection_marker" if ans.trace.get("injection_markers") else ""
         return self._finish(who, ans, event=event)
+
+    def _system_answer(self, kind: str) -> Answer:
+        if kind == "clock":
+            now = dt.datetime.now()
+            day = self.today()
+            text = f"Heute ist {T.de_date(day)}." + (f" Es ist {now.strftime('%H:%M')} Uhr (Uhr des Rechners, auf dem Vyvy AI läuft)." if day == dt.date.today() else "")
+            return Answer("answered", text, sources=["Systemuhr"], trace={"route": {"tool": "none"}, "tool": "system_clock"})
+        if not self.history:
+            return Answer("answered", "In diesem Gespräch habe ich noch nichts beantwortet, deshalb gibt es keine Quelle zu nennen.", trace={"route": {"tool": "none"}, "tool": "system_source"})
+        last = self.history[-1]
+        src = last.get("sources") or []
+        what = ("aus " + "; ".join(map(str, src[:5]))) if src else f"aus dem Werkzeug „{last['tool']}“ auf den Daten, die in dieser Sitzung verbunden sind"
+        return Answer("answered", f"Meine letzte Antwort stammt {what}. Wissen aus dem Sprachmodell selbst habe ich dafür nicht herangezogen; Zahlen und Termine liest und rechnet das Programm.", sources=list(src), trace={"route": {"tool": "none"}, "tool": "system_source"})
 
     def _cycle(self, who: Identity, utterance: str, catalog: dict) -> Answer | None:
         from .cycle_path import run_cycle  # imported here: the module needs Answer from this one
