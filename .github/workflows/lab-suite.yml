@@ -55,25 +55,6 @@ jobs:
         uses: ./.github/actions/frozen-weights
         with:
           key: ${{ inputs.profile_key }}
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-      - name: Libraries
-        run: |
-          set -euo pipefail
-          pip install --quiet pypdf==6.1.3 pillow gradio==5.50.0
-          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-deu poppler-utils ffmpeg ninja-build cmake
-      - name: Runtime at the commit of the profile
-        uses: ./.github/actions/runtime-build
-        with:
-          profile: ${{ env.PROFILE }}
-          targets: llama-server
-      - name: Frozen model file, rebuilt byte for byte (SHA-256 checked against the profile, never stored)
-        timeout-minutes: 120
-        uses: ./.github/actions/frozen-weights
-        with:
-          key: ${{ inputs.profile_key }}
       - name: Suite along one way
         timeout-minutes: 200
         run: |
