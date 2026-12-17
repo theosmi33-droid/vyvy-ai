@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-from vyvy_core import audio_pipeline, inputs  # noqa: E402
+from vyvy_core import audio_pipeline, dateien, inputs  # noqa: E402
 from vyvy_core import tools as T  # noqa: E402
 from vyvy_core.acceptance import GRANTS, MAIL  # noqa: E402
 from vyvy_core.auth import Identity, Ledger, Policy  # noqa: E402
@@ -158,7 +158,22 @@ class Lab:
         self.sessions[sid] = {"title": "Neues Gespräch", "assistant": Assistant(chat, self.data, Policy({k: set(v) for k, v in GRANTS.items()}, self.data.owner_of), Ledger(), today=lambda: self.today),
                               "logs": {"B": [], "C": []}, "messages": []}
         self.current = sid
+        self.sessions[sid]["assistant"].datei_sink = lambda art, name, inhalt, _sid=sid: dateien.erzeuge(art, name, inhalt, self.dateien_ordner() / _sid)
         return sid
+
+    def dateien_ordner(self) -> Path:
+        """The private folder for the files the person asked for (mode 0700, removed with the lab): one sub-folder per conversation."""
+        if getattr(self, "_dateien", None) is None:
+            self._dateien = Path(tempfile.mkdtemp(prefix="vyvy-dateien-"))
+            os.chmod(self._dateien, 0o700)
+        return self._dateien
+
+    def datei_pfad(self, sid: str, name: str) -> Path | None:
+        """The path of a file of this conversation by its plain name, or None: no sub-path, no other folder."""
+        if not name or name != Path(name).name or sid not in self.sessions:
+            return None
+        p = self.dateien_ordner() / sid / name
+        return p if p.is_file() else None
 
     def kern_frist(self) -> float | None:
         """The core's time per answer follows the class in use: Professional decodes at 7.7 tokens/s against 18.4 on Edge (runs 49615487686, 49615495528); with the same 60 s,
@@ -343,7 +358,7 @@ class Lab:
                 self.sessions[self.current].setdefault("verlauf", []).extend([{"role": "user", "content": question}, {"role": "assistant", "content": text[:800]}])  # the conversation the general core sees next time
                 tel = a.telemetry or {}
                 ttft = tel.get("time_to_first_token_s") or tel.get("ttft_s")
-                extra = {"werkzeug": tool, "quellen": a.sources[:6], "belege": list(a.trace.get("belege") or [])[:8], "nachweis": {k: a.trace[k] for k in ("semantic_check", "authorization", "scope_decline", "scope_note", "path") if k in a.trace},
+                extra = {"werkzeug": tool, "quellen": a.sources[:6], "belege": list(a.trace.get("belege") or [])[:8], "dateien": [{"name": d["name"], "art": d["art"], "groesse": d["groesse"]} for d in (a.trace.get("dateien") or [])], "nachweis": {k: a.trace[k] for k in ("semantic_check", "authorization", "scope_decline", "scope_note", "path") if k in a.trace},
                          "modellaufrufe": tel.get("calls"), "zeiten_s": tel.get("spans"), "tokens": a.completion_tokens, "serverzeiten": a.timings,
                          "route": a.trace.get("route"), "dokumentbahn": a.trace.get("doc_path"), "rechenplan": dict(self.assistant.calc_debug), "kern": dict(self.assistant.kern_debug) if kern_tried else {}, "kern_weg": list(self.assistant.kern_debug.get("weg") or []) if tool == "kern" else [], "frage": question}
             else:

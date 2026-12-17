@@ -278,6 +278,7 @@ class Assistant:
         self.fast = os.environ.get("VYVY_FAST") != "0" if fast is None else fast  # certain requests need no model call (tools.fast_route; on by default since 09.12.2026: 0 wrong of 1267 cases in tools/fast_path_coverage.py); VYVY_FAST=0 switches it off (feature flag, rollback)
         self.parts = os.environ.get("VYVY_PARTS") == "1" if parts is None else parts  # the model names the further concerns of a request (measured against the regex split before it becomes the default)
         self.kern_debug: dict = {}
+        self.datei_sink = None  # set by a host that can hand files to the person (art, name, content) -> {name, pfad, art, groesse}; without it the core has no file tool
         self.kern_fetch = None  # lab only: the retrieval function of the general solver (tests replace it)
         self.datafirst = os.environ.get("VYVY_DATAFIRST") == "1" if datafirst is None else datafirst  # the source text comes BEFORE the task in the writer's message, so that summary and reply to the same mail share the processed prefix (cache)
         self.mailtrim = os.environ.get("VYVY_MAILTRIM") == "1" if mailtrim_on is None else mailtrim_on  # the model reads the mail without quotes and footers that carry no fact the rest lacks (mailtrim.py); the original stays
@@ -996,12 +997,12 @@ class Assistant:
                 a = self.ask(who, frage, catalog)
                 return a.text if a.status in ("answered", "written", "partial") else f"Keine Daten: {a.text}"
 
-        r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten, nativ, frist=frist, abbruch=abbruch, verlauf=verlauf, melde=melde)
+        r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten, nativ, frist=frist, abbruch=abbruch, verlauf=verlauf, melde=melde, dateien=self.datei_sink)
         self.kern_debug = {k: r.get(k) for k in ("schritte", "protokoll", "probleme", "weg", "art", "zeiten", "funde", "fehlaufrufe")}
         text = r["text"]  # when and where it was asked stands with each source, not in the answer (tool errors stay diagnosis)
         abgerufen = dt.datetime.now().strftime("%d.%m.%Y, %H:%M Uhr")
         belege = [{**b, "abgerufen": abgerufen} for b in (r.get("belege") or [])]
-        return Answer("answered" if r["status"] == "answered" else "partial", text, trace={"route": {"tool": "none"}, "tool": "kern", "kern": self.kern_debug, "belege": belege}, completion_tokens=calls["tokens"])
+        return Answer("answered" if r["status"] == "answered" else "partial", text, trace={"route": {"tool": "none"}, "tool": "kern", "kern": self.kern_debug, "belege": belege, "dateien": list(r.get("dateien") or [])}, completion_tokens=calls["tokens"])
 
     @staticmethod
     def guard_declined(ans: Answer) -> bool:

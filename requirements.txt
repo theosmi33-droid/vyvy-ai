@@ -3,3 +3,5 @@ huggingface_hub==0.36.2
 cryptography==51.0.1
 Babel==2.19.0
 Pint==0.26.2
+python-docx==1.2.0
+openpyxl==3.1.5

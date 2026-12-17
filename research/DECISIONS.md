@@ -20,8 +20,9 @@
   | Dokumente | vorhanden (PDF, Word, Tabellen; live geprüft) |
   | Audio | vorhanden (whisper, im Labor gemessen) |
   | Bilder | begrenzt: der eigene Projektor passt auf Edge nicht, auf Professional knapp (Messung 15.12.) |
-  | Dateierstellung (DOCX, XLSX) | **fehlt** – nächste Entwicklung (python-docx und openpyxl statt Eigenbau, Download in der Oberfläche) |
+  | Dateierstellung (DOCX, XLSX, TXT, CSV) | **neu, im Labor**: Werkzeug `datei` (python-docx, openpyxl), nur auf Verlangen im Grammatikangebot, Inhalt wird wie eine Antwort auf erfundene Zahlen geprüft, harmlose Formeln, Name ohne Pfad, nie überschreiben, privater Ordner je Gespräch, Download-Link in der Oberfläche; ein Satz „Datei bereit“ ohne Datei wird korrigiert. Live-Probe im Codespace folgt |
   | Tempo | Edge Median 9,9 s (Hauptsuite), bis 10 s 49 %; Ziel 3–10 s für einfache Aufgaben noch nicht erreicht |
+- **Frischsatz, beide Klassen (49 ungesehene Aufgaben, Stand 312046b6, Kern nur mit Produktgrenze 60 s):** Edge Kern 71,4 % richtig / 6,1 % erfundene Zahlen / 18,4 % Ablehnungen gegen Rohmodell 77,6 % / 16,3 % und offizielles Modell 73,5 % / 16,3 %; Professional Kern 87,8 % / 2,0 % / 4,1 % gegen Rohmodell 83,7 % / 14,3 % und offizielles 83,7 % / 12,2 %. Median Kern 13,9 s (Edge) und 16,5 s (Professional) gegen 1–4 s ohne Kern. Auf Professional hält der Vorteil auf ungesehenen Aufgaben, auf Edge nicht; ein zweiter Frischsatz prüft die Korrekturen seitdem.
 - **Reihenfolge der sieben Tage:** (1) Dateierstellung, (2) Tempo bei Rechenaufgaben und Korrekturschleifen, (3) Bilder auf Professional prüfen, (4) Alltagsprobe mit Ihren Live-Tests je Tag, (5) Anbindung der Partneranwendung mit dem Auditor abstimmen (Mandant, Berechtigung, Zustimmung), (6) zweiter, frischer Aufgabensatz zur Gegenprobe, (7) Beta-Übergabe mit Bedienungsschritten.
 
 ## 17.12.2026, Nacht – Upstream-first: „Reuse before Build“ (Nutzerentscheid)

@@ -44,6 +44,7 @@
   "test_aux_load.py": "product_dependency",
   "test_kern.py": "lab_tooling",
   "test_cloud_lab.py": "lab_tooling",
-  "test_zahlformat.py": "product_dependency"
+  "test_zahlformat.py": "product_dependency",
+  "test_dateien.py": "product_dependency"
  }
 }

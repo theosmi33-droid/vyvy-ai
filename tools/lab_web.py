@@ -136,6 +136,14 @@ def create_app(lab: Lab) -> FastAPI:
         pending.setdefault(sid, []).append(entry)
         return entry
 
+    @app.get("/api/dateien/{sid}/{name}")
+    def datei(sid: str, name: str):
+        """A file the person asked for, by its plain name from this conversation's folder; always as a download, never shown by the browser."""
+        p = lab.datei_pfad(sid, name)
+        if p is None:
+            raise HTTPException(404, "Datei nicht gefunden")
+        return FileResponse(p, filename=p.name, headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"})
+
     @app.post("/api/stop")
     def stop():
         lab.cancel()
@@ -192,7 +200,7 @@ def create_app(lab: Lab) -> FastAPI:
                 question = text or "Bitte werte die angehängten Dateien aus."
                 r = lab.ask("A", question, on_token=lambda t: q.put({"type": "token", "text": t}), on_step=lambda st: q.put({"type": "step", **st}))
                 results[aid] = r
-                msg = {"id": aid, "role": "assistant", "content": r.get("answer", ""), "status": r.get("status"), "seconds": r.get("seconds"), "sources": (r.get("quellen") or [])[:6], "belege": (r.get("belege") or [])[:8],
+                msg = {"id": aid, "role": "assistant", "content": r.get("answer", ""), "status": r.get("status"), "seconds": r.get("seconds"), "sources": (r.get("quellen") or [])[:6], "dateien": [{"name": d["name"], "groesse": d["groesse"]} for d in (r.get("dateien") or [])], "belege": (r.get("belege") or [])[:8],
                        "debug": {"werkzeug": r.get("werkzeug"), "kern": r.get("kern") or None, "tokens": r.get("tokens"), "speicher_mb": r.get("memory_pss_mb_peak")}}  # for the diagnosis only, never rendered
                 s["messages"].append(msg)
                 q.put({"type": "done", "message": msg})

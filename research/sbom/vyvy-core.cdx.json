@@ -52,6 +52,20 @@
    "version": "0.3.16"
   },
   {
+   "bom-ref": "pkg:pypi/openpyxl@3.1.5",
+   "name": "openpyxl",
+   "purl": "pkg:pypi/openpyxl@3.1.5",
+   "type": "library",
+   "version": "3.1.5"
+  },
+  {
+   "bom-ref": "pkg:pypi/python-docx@1.2.0",
+   "name": "python-docx",
+   "purl": "pkg:pypi/python-docx@1.2.0",
+   "type": "library",
+   "version": "1.2.0"
+  },
+  {
    "bom-ref": "pkg:github/PrismML-Eng/llama.cpp@ba8becbe83fc7026ead9775f9f9696b576f64417",
    "licenses": [
     {
@@ -221,7 +235,7 @@
    }
   ]
  },
- "serialNumber": "urn:uuid:5478f986-13d6-5aa0-a1b0-1aba686470de",
+ "serialNumber": "urn:uuid:ae85528c-324d-5255-a6c3-42f3ed47418a",
  "specVersion": "1.5",
  "version": 1
 }

@@ -10,7 +10,7 @@ for pair in "edge:edge-4gb/main/gemma-4-e2b-q40-ple-q3" "professional:profession
   python3 tools/lab_models.py restore --profile "${pair#*:}" --dest ~/lab-models/"${pair%%:*}" || echo "Wiederherstellung (${pair%%:*}) nicht möglich: Leseberechtigung auf das Archiv bestätigen (Codespace neu anlegen) oder die Datei von Hand nach ~/lab-models/${pair%%:*}/ legen."
 done
 sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake tesseract-ocr tesseract-ocr-deu poppler-utils ffmpeg git
-pip install --quiet pypdf==6.1.3 pillow==11.3.0 gradio==5.50.0
+pip install --quiet pypdf==6.1.3 pillow==11.3.0 gradio==5.50.0 Babel==2.19.0 Pint==0.26.2 python-docx==1.2.0 openpyxl==3.1.5
 read -r repo commit < <(python3 - <<PY
 import sys
 sys.path.insert(0, ".")

@@ -1,0 +1,108 @@
+"""Files for the person: a Word document, a spreadsheet, a text file – written with python-docx and openpyxl (reuse before build, decision 17.12.2026).
+
+What the model hands over is content, never code: lines of text for a document ("# " heading, "- " list item, a blank line starts a new paragraph), rows of cells for a spreadsheet (cells separated by
+";" or a tab). The file lands in a folder the host names, under a name without a path, never over an existing file, at most 1 MB of content. A spreadsheet cell that starts with "=" is kept as a
+formula only for plain sums, averages, minimums, maximums, counts and arithmetic over cells; anything else (links, other sheets, DDE, macros) is written as text. The package opens no network
+connection and starts no program.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from . import zahlformat as Z
+
+MAX_ZEICHEN = 1_000_000
+ARTEN = ("docx", "xlsx", "txt", "csv")
+_FORMEL_OK = re.compile(r"^=(?:(?:SUM|SUMME|AVERAGE|MITTELWERT|MIN|MAX|COUNT|ANZAHL|ROUND|RUNDEN)\([A-Z]{1,2}\d{1,4}(?::[A-Z]{1,2}\d{1,4})?(?:[;,]\s*\d+)?\)|[A-Z]{1,2}\d{1,4}|\d+(?:[.,]\d+)?|[-+*/() ])+$", re.I)
+_ENGLISCH = {"SUMME": "SUM", "MITTELWERT": "AVERAGE", "ANZAHL": "COUNT", "RUNDEN": "ROUND"}
+
+
+def dateiname(name: str, art: str) -> str:
+    """A safe file name: no path, no leading dot, only letters, digits, space, dot, dash, underscore; the extension of the kind."""
+    stamm = Path(str(name).replace("\\", "/")).name
+    stamm = re.sub(r"\.(docx|xlsx|txt|csv)$", "", stamm, flags=re.I)
+    stamm = re.sub(r"[^\wÄÖÜäöüß .\-]", "_", stamm).strip(" .-_")[:80] or "Datei"
+    return f"{stamm}.{art}"
+
+
+class _Text(str):
+    """Marks a cell that must stay text even if it looks like a formula."""
+
+
+def _zelle(text: str):
+    """A cell as the person reads it: a number in German, Austrian or Swiss notation becomes a number, a harmless formula stays one, everything else is text (never a formula by accident)."""
+    t = text.strip()
+    if t.startswith("="):
+        if _FORMEL_OK.match(t):
+            f = re.sub(r"[A-ZÄÖÜ]+(?=\()", lambda m: _ENGLISCH.get(m.group(0).upper(), m.group(0).upper()), t, flags=re.I)
+            return f.replace(";", ",")
+        return _Text(t)  # not a formula: written as text
+    if t[:1] in "+-@" and not re.fullmatch(r"[-+]?[\d.,’' ]+%?", t):
+        return _Text(t)
+    vorzeichen = -1 if t.startswith("-") else 1
+    rest = re.sub(r"\s*(?:€|euro|eur)\s*$", "", t.lstrip("+-"), flags=re.I).strip()
+    if Z.ZAHL.fullmatch(rest):  # a plain figure, with or without a euro sign: a number in the cell ("CHF 1'250" and other labels stay text)
+        v = Z.parse(rest) * vorzeichen
+        return float(v) if v != v.to_integral_value() else int(v)
+    return t
+
+
+def erzeuge(art: str, name: str, inhalt: str, ordner: Path) -> dict:
+    """Write one file; returns {"name", "pfad", "art", "groesse"}. Raises ValueError for a refused request."""
+    art = str(art).strip().lower().lstrip(".")
+    art = {"word": "docx", "excel": "xlsx", "tabelle": "xlsx", "text": "txt"}.get(art, art)
+    if art not in ARTEN:
+        raise ValueError(f"Art: {', '.join(ARTEN)}")
+    inhalt = str(inhalt or "")
+    if not inhalt.strip():
+        raise ValueError("Inhalt fehlt: Text des Dokuments oder Zeilen der Tabelle")
+    if len(inhalt) > MAX_ZEICHEN:
+        raise ValueError("Inhalt zu lang (höchstens 1 MB)")
+    ordner = Path(ordner)
+    ordner.mkdir(parents=True, exist_ok=True)
+    ziel = ordner / dateiname(name, art)
+    n = 2
+    while ziel.exists():  # never over an existing file
+        ziel = ordner / f"{ziel.stem.rsplit(' (', 1)[0]} ({n}).{art}"
+        n += 1
+    if art == "docx":
+        try:
+            import docx
+        except ImportError:
+            raise ValueError("Word-Dateien sind in dieser Umgebung nicht eingerichtet (python-docx fehlt)") from None
+        d = docx.Document()
+        for block in re.split(r"\n\s*\n", inhalt.strip()):
+            zeilen = block.split("\n")
+            if len(zeilen) == 1 and zeilen[0].startswith("# "):
+                d.add_heading(zeilen[0][2:].strip(), level=1)
+            elif len(zeilen) == 1 and zeilen[0].startswith("## "):
+                d.add_heading(zeilen[0][3:].strip(), level=2)
+            elif all(z.lstrip().startswith(("- ", "* ")) for z in zeilen):
+                for z in zeilen:
+                    d.add_paragraph(z.lstrip()[2:].strip(), style="List Bullet")
+            else:
+                d.add_paragraph("\n".join(z.rstrip() for z in zeilen))
+        d.save(ziel)
+    elif art == "xlsx":
+        try:
+            import openpyxl
+        except ImportError:
+            raise ValueError("Excel-Dateien sind in dieser Umgebung nicht eingerichtet (openpyxl fehlt)") from None
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        for r, zeile in enumerate(inhalt.strip().split("\n"), 1):
+            for c, zelle in enumerate(re.split(r"\t|;", zeile), 1):
+                w = _zelle(zelle)
+                z = ws.cell(row=r, column=c, value=str(w) if isinstance(w, _Text) else w)
+                if isinstance(w, _Text):
+                    z.data_type = "s"  # a text that starts with "=" is not evaluated
+        for spalte in ws.columns:
+            ws.column_dimensions[spalte[0].column_letter].width = min(60, max(10, max(len(str(c.value or "")) for c in spalte) + 2))
+        wb.save(ziel)
+    elif art == "csv":
+        ziel.write_text("\n".join(inhalt.strip().split("\n")) + "\n", encoding="utf-8-sig")  # with the mark Excel needs for umlauts
+    else:
+        ziel.write_text(inhalt.strip() + "\n", encoding="utf-8")
+    return {"name": ziel.name, "pfad": str(ziel), "art": art, "groesse": ziel.stat().st_size}

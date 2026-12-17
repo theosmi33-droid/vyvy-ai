@@ -87,6 +87,10 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .answer th, .answer td { hyphens: auto; min-width: 4.5em; }
 .answer th, .answer td { border-bottom: 1px solid var(--border); padding: var(--s2) var(--s3); text-align: left; vertical-align: top; }
 .answer a { color: var(--accent); }
+.dateien { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); }
+.datei { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--touch); padding: 0 var(--s3); border: 1px solid var(--border); border-radius: var(--r-s); color: var(--text); text-decoration: none; }
+.datei small { color: var(--muted); }
+.datei:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sources { margin-top: var(--s2); font-size: var(--text-small); color: var(--muted); }
 .quellen { margin-top: var(--s2); font-size: var(--text-small); color: var(--muted); }
 .quellen > summary { display: inline-flex; align-items: center; gap: var(--s1); min-height: var(--touch); cursor: pointer; list-style: none; border-radius: var(--r-s); padding: 0 var(--s1); margin-left: calc(-1 * var(--s1)); }
@@ -401,9 +405,10 @@ function renderMsg(m) {
   if (m.working) return `<div class="msg" data-id="${m.id}" data-laeuft><div class="answer">${m.content ? md(m.content) : ""}</div>${aktiv(m)}</div>`;
   const src = (m.belege || []).length ? quellen(m) : (m.sources || []).length ? `<div class="sources">Quellen: ${m.sources.map(esc).join(" · ")}</div>` : "";
   const speak = "speechSynthesis" in window ? `<button class="btn-icon" data-act="speak" aria-label="Vorlesen">${icon("i-speak")}</button>` : "";
+  const dat = (m.dateien || []).map((d) => `<a class="datei" href="/api/dateien/${encodeURIComponent(state.sid)}/${encodeURIComponent(d.name)}" download>${icon("i-file")}<span>${esc(d.name)}</span><small>Herunterladen</small></a>`).join("");
   const last = state.messages[state.messages.length - 1] === m;
   const body = (m.belege || []).length ? md(m.content).replace(/\[(\d{1,2})\]/g, (x, n) => m.belege.some((b) => b.n == n) ? `<a class="ref" href="#c-${m.id}-${n}" aria-label="Quelle ${n}">${n}</a>` : x) : md(m.content);
-  return `<div class="msg" data-id="${m.id}"><div class="answer">${body}</div>${src}${verlauf(m)}<div class="actions">
+  return `<div class="msg" data-id="${m.id}"><div class="answer">${body}</div>${dat ? `<div class="dateien">${dat}</div>` : ""}${src}${verlauf(m)}<div class="actions">
     <button class="btn-icon" data-act="copy" aria-label="Kopieren">${icon("i-copy")}</button>
     <button class="btn-icon" data-act="good" aria-label="Gute Antwort" aria-pressed="${m.rating === true}">${icon("i-good")}</button>
     <button class="btn-icon" data-act="bad" aria-label="Schlechte Antwort" aria-pressed="${m.rating === false}">${icon("i-bad")}</button>
