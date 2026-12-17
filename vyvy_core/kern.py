@@ -1245,12 +1245,15 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
                 lauf.protokoll.append("datei: keine Tabelle in der Antwort")
                 return ergebnis(text + "\n\nDaraus konnte ich keine Tabelle für die Datei erstellen.", "answered", art)
             try:
-                lauf.dateien.append(dateien(dart, dateien_modul.dateiname_aus(lauf.anfrage, text, dart), text))
+                lauf.dateien.append(dateien(dart, dateien_modul.dateiname_aus(lauf.anfrage, text, dart, "\n".join(str(m["content"]) for m in reversed(verlauf) if m["role"] == "user")), text))
             except (ValueError, OSError) as e:  # a library missing or a disk problem: the text stays, the person is told
                 lauf.protokoll.append(f"datei: Fehler {str(e)[:60]}")
                 zusatz += f"\n\nDie Datei konnte ich nicht anlegen ({str(e)[:80]}). Der Text steht oben."
         return ergebnis(text + zusatz, "answered", art)
 
+    if dart and (vorher := dateien_modul.umwandlung(anfrage, verlauf)):  # only a conversion of the answer before: no model call, the file holds exactly that answer
+        lauf.protokoll.append("datei: frühere Antwort unverändert")
+        return fertig(vorher, "wissen")
     for schritt in range(1, MAX_STEPS + 1):
         schritte = schritt
         if lauf.rest() <= 3 or (abbruch is not None and abbruch.is_set()):

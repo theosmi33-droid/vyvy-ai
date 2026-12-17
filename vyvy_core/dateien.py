@@ -53,19 +53,37 @@ HINWEIS = {
 }
 
 
+_RUECKBEZUG = re.compile(r"(?i)\b(?:daraus|davon|das|dies\w*|es|sie|ihn|den\s+text|die\s+(?:antwort|tabelle|liste|einladung|mail|nachricht|absage|kündigung|rechnung)|obige\w*|letzte\w*|vorherige\w*)\b")
+_AENDERUNG = re.compile(r"(?i)\b(?:und|aber|nur|kürz\w*|ändere\w*|aender\w*|ergänze\w*|erweitere\w*|füge\w*|ohne|mit|anders\w*|neu\w*|korrigiere\w*|übersetz\w*|formell\w*|förmlich\w*|locker\w*|kürzer|länger)\b")
+_KEIN_TEXT = re.compile(r"(?i)keine\s+geprüfte\s+antwort|geprüfte\s+antwort\s+(?:habe\s+ich\s+)?dazu\s+nicht|ich\s+antworte\s+deshalb\s+nicht|konnte\s+ich\s+nicht|kein\s+passender\s+eintrag|keine\s+datengrundlage")
+
+
+def umwandlung(anfrage: str, verlauf: list) -> str | None:
+    """A request that only asks to put the answer of the turn before into a file ("Mach daraus bitte eine Word-Datei."): that answer, unchanged (what is read is what is given, no new writing that
+    could add a weekday nobody gave). None for anything else – a change ("… und kürze es"), no earlier answer, an earlier refusal – then the model writes."""
+    if not dateiart(anfrage) or len(anfrage.split()) > 9 or not _RUECKBEZUG.search(anfrage) or _AENDERUNG.search(anfrage):
+        return None
+    if not verlauf or verlauf[-1].get("role") != "assistant":
+        return None
+    text = re.sub(r"(?s)\n\n_[^_\n].*_\s*$", "", str(verlauf[-1].get("content") or "").strip()).strip()  # without the note line of the product ("_Allgemeinwissen, ohne Quellenprüfung._")
+    return text if len(text) >= 20 and not _KEIN_TEXT.search(text) else None
+
+
 def ist_tabelle(text: str) -> bool:
     """At least a header and one row with at least two cells: what a spreadsheet needs."""
     zeilen = tabellenzeilen(text)
     return len(zeilen) >= 2 and max(len(z) for z in zeilen) >= 2
 
 
-def dateiname_aus(anfrage: str, text: str, art: str) -> str:
-    """A name for the file from what it is: the kind of text the request names ("Absage", "Einladung"), else the heading or the first words of the text, a table is "Tabelle"."""
+def dateiname_aus(anfrage: str, text: str, art: str, fruehere: str = "") -> str:
+    """A name for the file from what it is: the kind of text the request names ("Absage", "Einladung"), else the one the person asked for earlier in the conversation ("Mach daraus eine Word-Datei"
+    after "Schreibe mir eine Einladung"), else the heading or the first words of the text, a table is "Tabelle"."""
     if art in ("xlsx", "csv"):
         return "Tabelle"
-    for name, rx in _ART_WOERTER:
-        if re.search(rf"(?i)\b(?:{rx})", anfrage):
-            return name
+    for quelle in (anfrage, fruehere):
+        for name, rx in _ART_WOERTER:
+            if re.search(rf"(?i)\b(?:{rx})", quelle):
+                return name
     erste = next((z.strip() for z in text.split("\n") if z.strip()), "")
     erste = re.sub(r"^(?:#+\s*|[-*]\s+|\*\*|Betreff:\s*)", "", erste).replace("**", "")
     return " ".join(re.findall(r"[\wÄÖÜäöüß]+", erste)[:4]) or "Dokument"

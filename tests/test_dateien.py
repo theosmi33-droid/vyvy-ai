@@ -322,3 +322,21 @@ def test_a_title_and_a_closing_remark_around_a_table_are_no_rows_of_it(tmp_path)
     ws = openpyxl.load_workbook(D.erzeuge("xlsx", "Tabelle", text, tmp_path)["pfad"]).active
     assert ws["A1"].value == "Position" and ws["A1"].font.b and ws.freeze_panes == "A2"
     assert D.tabellenzeilen("Papier\nToner\nKaffee") == [["Papier"], ["Toner"], ["Kaffee"]]  # a plain list of one column stays as it is
+
+
+def test_putting_the_earlier_answer_into_a_file_writes_that_answer_unchanged_without_asking_the_model(tmp_path):
+    """Live 17.12.2026 (Codespace, Edge): "Mach daraus bitte eine Word-Datei." made the model write the invitation anew (24 s) and it added "am Sonntag" (a weekday nobody gave, wrong for the next 12 July);
+    the file was named after the first words ("Liebe Freunde.docx"). What was read is what is given: the file holds the answer of the turn before, the name comes from the earlier request."""
+    einladung = "Liebe Freunde,\n\nich lade euch herzlich zu unserem Sommerfest am 12. Juli um 17 Uhr ein. Lasst uns gemeinsam den Sommer genießen!\n\nViele Grüße,\n[Ihr Name]"
+    verlauf = [{"role": "user", "content": "Schreibe mir eine kurze Einladung zum Sommerfest am 12. Juli um 17 Uhr."}, {"role": "assistant", "content": einladung + "\n\n_Allgemeinwissen, ohne Quellenprüfung._"}]
+    nie = _chat()  # a model that is never asked: any call ends with StopIteration
+    sink = lambda art, name, inhalt: D.erzeuge(art, name, inhalt, tmp_path)  # noqa: E731
+    r = K.loese(nie, "Mach daraus bitte eine Word-Datei.", HEUTE, verlauf=verlauf, dateien=sink)
+    assert r["status"] == "answered" and r["schritte"] == 0 and [d["name"] for d in r["dateien"]] == ["Einladung.docx"], r
+    assert docx.Document(r["dateien"][0]["pfad"]).paragraphs[0].text == "Liebe Freunde," and r["text"].strip() == einladung
+    r2 = K.loese(_chat({"aktion": "antwort", "art": "wissen", "text": einladung.replace("12. Juli", "13. Juli")}), "Mach daraus eine Word-Datei und ändere das Datum auf den 13. Juli.", HEUTE, verlauf=verlauf, dateien=sink)
+    assert r2["schritte"] == 1 and "13. Juli" in docx.Document(r2["dateien"][0]["pfad"]).paragraphs[1].text  # a change goes to the model
+    r3 = K.loese(_chat({"aktion": "antwort", "art": "wissen", "text": "Ich habe noch nichts, was ich in eine Datei schreiben könnte."}), "Mach daraus bitte eine Word-Datei.", HEUTE, verlauf=[], dateien=sink)
+    assert r3["schritte"] == 1  # nothing earlier to put into a file
+    absage = [{"role": "user", "content": "Wie hoch ist der Kurs von Bitcoin?"}, {"role": "assistant", "content": "Dazu habe ich keine geprüfte Antwort. Für aktuelle Angaben bitte die Websuche einschalten."}]
+    assert D.umwandlung("Mach daraus bitte eine Word-Datei.", absage) is None  # a refusal is no text for a file
