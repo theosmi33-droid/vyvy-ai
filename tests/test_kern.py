@@ -1881,7 +1881,9 @@ def test_a_request_about_an_attached_file_reads_it_in_the_question_without_the_s
     katalog = {"docs": {"fb": "fahrtenbuch-neues-fahrtenbuch-2026-09-13.csv Tabelle: Tabellenzeilen"}}
     a.kern(acc.ANNA, "Prüfe das Fahrtenbuch: Ist es lückenlos?", katalog, zentral=True)
     a.kern(acc.ANNA, "Welche Termine habe ich morgen?", katalog, zentral=True)
+    a.kern(acc.ANNA, "Die Belieferung begann am 01.02.2027. Bis wann muss ich kündigen?", katalog, zentral=True)
     assert gesehen["Prüfe das Fahrtenbuch: Ist es lückenlos?"] is None  # the file is in the question
+    assert gesehen["Die Belieferung begann am 01.02.2027. Bis wann muss ich kündigen?"] is None  # no personal data asked: the attached contract answers, not the data path
     assert gesehen["Welche Termine habe ich morgen?"] is not None  # the calendar stays reachable
 
 
@@ -1889,3 +1891,18 @@ def test_an_answer_about_the_attached_files_is_not_marked_as_general_knowledge()
     chat = skript({"aktion": "antwort", "art": "wissen", "text": "Die Fahrt am 13.09.2026 ging von Freiburg nach München."})
     r = K.loese(chat, "Wohin ging die Fahrt am 13.09.2026?", HEUTE, pool="[fahrtenbuch.csv]\nDatum 2026-09-13, Start Freiburg, Ziel München, Strecke (km) 50,0.")
     assert r["status"] == "answered" and "Allgemeinwissen" not in r["text"], r
+
+
+def test_a_rate_stated_in_the_attached_offer_is_the_rate_and_no_country_is_asked():
+    chat = skript({"aktion": "antwort", "art": "wissen", "text": "Die Umsatzsteuer beträgt laut Angebot 2.371,30 Euro."})
+    pool = "[Angebot Badsanierung 2026-117.pdf]\nFestpreis von 12.480,50 € netto (zzgl. 19 % Umsatzsteuer: 2.371,30 €, brutto 14.851,80 €)."
+    r = K.loese(chat, "Wie viel Umsatzsteuer zahle ich laut Angebot?", HEUTE, pool=pool)
+    assert r["status"] == "answered" and "2.371,30" in r["text"] and not any("Land" in p for p in r["probleme"]), r
+
+
+def test_a_reply_is_signed_by_the_person_and_written_in_lines():
+    """Live 17.12.2026 (Edge, reply to a mail of the owner's files): "Sehr geehrter Herr Müller-Weiß, … Mit freundlichen Grüßen, Vyvy" in one line."""
+    lauf = K.Lauf(anfrage="Schreib eine kurze Antwort auf die E-Mail: Wir prüfen die Rechnung und melden uns bis Freitag.", heute=HEUTE)
+    p = K.brief_rahmen("Sehr geehrter Herr Müller-Weiß, vielen Dank für Ihre Rückmeldung. Wir prüfen die Rechnung und melden uns bis Freitag. Mit freundlichen Grüßen, Vyvy", lauf)
+    assert p and "nicht Vyvy" in p[0] and "eigener Zeile" in p[0]
+    assert not K.brief_rahmen("Sehr geehrter Herr Müller-Weiß,\n\nwir prüfen die Rechnung und melden uns bis Freitag.\n\nMit freundlichen Grüßen\n[Name]", lauf)

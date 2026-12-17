@@ -1327,6 +1327,10 @@ def brief_rahmen(text: str, lauf: Lauf) -> list[str]:
     fehlt = [x for x, ok in (("eine Anrede (z. B. „Sehr geehrte Damen und Herren,“)", _ANREDE.search(kopf)), ("eine Grußformel (z. B. „Mit freundlichen Grüßen“ und [Name])", _GRUSS.search(fuss))) if not ok]
     if re.search(r"(?m)^\s*[-*•]\s+", text) and len(re.findall(r"(?m)^\s*[-*•]\s+", text)) >= 2 and not re.search(r"(?i)\b(?:liste|punkte|aufzählung|aufzaehlung|stichpunkt)", lauf.anfrage):
         fehlt.append("ganze Sätze in Absätzen statt Aufzählungspunkte")
+    if "\n" not in text.strip():
+        fehlt.append("Zeilen: Anrede, Text und Gruß je in eigener Zeile")  # live 17.12.2026: the whole reply in one line
+    if re.search(r"(?i)\bvyvy\b", fuss):
+        fehlt.append("als Absender den Namen der Person oder [Name], nicht Vyvy: die Person schreibt, nicht der Assistent")  # live 17.12.2026: "Mit freundlichen Grüßen, Vyvy"
     return [f"Ein Brief braucht {' und '.join(fehlt)}"] if fehlt else []
 
 
@@ -1555,7 +1559,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     if (zw := zahlwoerter(anfrage + "\n" + kontext)):  # "zwei Nächte zu je 94 Euro", "drei Wochen": a number written as a word is a figure of the request (suite 50102349646 b01-1, b05-1)
         lauf.daten += "\n" + zw  # a source like the request; not in the conversation: a summary "in drei Stichpunkten" was then checked as a calculation (suites 50107540259, 50113520406: a05 refused)
     steuer = ""
-    if (_UMSATZSTEUER_FRAGE.search(anfrage) or (_UMSATZSTEUER_FRAGE.search(kontext) and suche_modul.rechtsraum(anfrage))) and not A.saetze(anfrage + "\n" + kontext):  # also "Und wenn ich ihn in Deutschland kaufe?" after a net price (live 17.12.2026: the Austrian 298,80 again)  # a net or gross amount without a rate: the rate of the law is the source, never the model's memory (live 17.12.2026, region Austria: 249 Euro netto was calculated with 19 %)
+    if (_UMSATZSTEUER_FRAGE.search(anfrage) or (_UMSATZSTEUER_FRAGE.search(kontext) and suche_modul.rechtsraum(anfrage))) and not A.saetze(anfrage + "\n" + kontext + "\n" + pool):  # a rate the person's documents state is the rate (live 17.12.2026: an offer with "zzgl. 19 % Umsatzsteuer" was asked back for the country)  # also "Und wenn ich ihn in Deutschland kaufe?" after a net price (live 17.12.2026: the Austrian 298,80 again)  # a net or gross amount without a rate: the rate of the law is the source, never the model's memory (live 17.12.2026, region Austria: 249 Euro netto was calculated with 19 %)
         land = suche_modul.rechtsraum(anfrage) or suche_modul.rechtsraum(menschlich) or lauf.rechtsraum  # the country of this message, else one the person named before, else the region
         if land in A.UMSATZSTEUER and suche_modul.rechtsraum(anfrage):
             lauf.neue_saetze = A.saetze(A.umsatzsteuer(land))  # a rate the new message brings: an answer with the old result has not used it
