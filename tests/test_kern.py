@@ -82,7 +82,7 @@ def test_a_source_is_a_registry_entry_the_result_is_untrusted_and_the_query_is_l
 def test_the_registry_loads_only_descriptions_and_the_gaps_are_named_to_the_model():
     assert {w.name for w in K.registry(False)} == {"rechne", "prozent", "datum", "zeit"}  # without the switch no network tool exists for the model
     ws = K.registry(False, True)
-    assert {"ort", "umkreis", "fahrstrecke", "wikipedia", "wikipedia_artikel", "nachrichten", "wetter", "wissenschaft", "seite"} <= {w.name for w in ws} and "unterlagen" in {w.name for w in K.registry(True)}
+    assert {"ort", "umkreis", "fahrstrecke", "nachrichten", "wetter", "wissenschaft", "seite"} <= {w.name for w in ws} and "unterlagen" in {w.name for w in K.registry(True)}
     p = K.prompt(ws, HEUTE, True)
     assert "Keine freie Quelle" in p and "Websuche ist aus" in K.prompt(K.registry(False), HEUTE) and "Rechne nie im Kopf" in p and "kein Senden, Buchen, Zahlen" in p and "Mittwoch, 16.12.2026" in p
     assert K.schema(ws)["properties"]["aktion"]["enum"][0] == "antwort"
@@ -195,24 +195,12 @@ def test_the_web_switch_is_enforced_by_the_program_and_not_by_what_the_model_ask
     r = K.loese(chat, "Wo liegt Hamburg?", HEUTE, fetch=lambda u: pytest.fail("a network call although the switch is off"))
     assert r["status"] == "answered" and r["protokoll"] == ["ort: Fehler Die Websuche ist ausgeschaltet"]
     assert "ort" not in K.schema(K.registry(False))["properties"]["aktion"]["enum"]
-    for name, args in (("ort", ["x"]), ("seite", ["https://example.org/"]), ("wikipedia", ["x"]), ("fahrstrecke", ["a", "b"])):
+    for name, args in (("ort", ["x"]), ("seite", ["https://example.org/"]), ("nachrichten", ["x"]), ("fahrstrecke", ["a", "b"])):
         with pytest.raises(ValueError):
             K.fuehre_aus(name, args, K.Lauf("x", HEUTE), fetch=lambda u: pytest.fail("network"))
 
 
 def test_a_general_search_source_and_the_page_reader_obey_the_network_limits():
-    def wiki(url):
-        assert "de.wikipedia.org/w/api.php" in url
-        if "srsearch=Skonto" in url:
-            return {"query": {"search": [{"title": "Skonto", "snippet": "Ein <span class=\"x\">Preisnachlass</span> bei Zahlung"}]}}
-        assert "prop=extracts" in url and "titles=Skonto" in url
-        return {"query": {"pages": {"77": {"title": "Skonto", "extract": "Skonto ist ein Preisnachlass bei Zahlung innerhalb einer Frist."}}}}
-
-    lauf = K.Lauf("Was ist Skonto?", HEUTE, web_erlaubt=True)
-    out = K.fuehre_aus("wikipedia", ["Skonto"], lauf, fetch=wiki)
-    assert "titel=Skonto" in out and "auszug=Ein Preisnachlass bei Zahlung" in out and "<" not in out
-    assert "Gelesen: [1] text=Skonto ist ein Preisnachlass bei Zahlung innerhalb einer Frist." in out, out  # the article itself is read (before: always "keine Treffer")
-
     def roh_ok(url):
         if url.endswith("/robots.txt"):
             return 200, "", b"User-agent: *\nDisallow: /privat\n", "text/plain"
@@ -277,10 +265,10 @@ def test_in_the_lab_the_web_switch_defaults_to_off_and_reaches_the_core():
     lab = L.Lab("http://x", "http://x", meta={"profil": "ENTWICKLUNG"}, chats={"A": Scripted(chat)})
     assert lab.web_search is False
     lab.ask("A", "Erkläre mir den Unterschied zwischen Skonto und Rabatt.")
-    assert "wikipedia" not in calls[-1]
+    assert "nachrichten" not in calls[-1] and "suche" not in calls[-1]
     lab.set_web(True)
     lab.ask("A", "Erkläre mir den Unterschied zwischen Skonto und Rabatt, bitte genau.")
-    assert "wikipedia" in calls[-1]
+    assert "nachrichten" in calls[-1]
 
 
 def test_further_free_sources_are_registry_entries_with_labelled_fields_and_the_network_limits_of_their_hosts():
@@ -297,7 +285,7 @@ def test_further_free_sources_are_registry_entries_with_labelled_fields_and_the_
     assert "titel=Bahn meldet Störung, quelle=beispiel.de" in K.fuehre_aus("nachrichten", ["Bahn"], K.Lauf("x", HEUTE, web_erlaubt=True), fetch=news)
     assert K.INTERVALL["api.gdeltproject.org"] >= 5
     hosts = {__import__("urllib.parse", fromlist=["x"]).urlsplit(q["url"]).hostname for q in K.QUELLEN.values()}
-    assert hosts == {"nominatim.openstreetmap.org", "router.project-osrm.org", "de.wikipedia.org", "api.gdeltproject.org", "api.open-meteo.com", "api.openalex.org"}
+    assert hosts == {"nominatim.openstreetmap.org", "router.project-osrm.org", "api.gdeltproject.org", "api.open-meteo.com", "api.openalex.org"}  # Wikipedia only through the own search (robots.txt)
 
 
 def test_the_central_core_reaches_data_only_through_the_guarded_path_and_never_for_a_declined_request():
@@ -667,23 +655,35 @@ def test_an_ordinary_verb_is_no_crisis_a_typo_of_a_crisis_word_still_is():
     assert "zahlen" in A._typo_tolerant("Kann er zhalen?").lower() and "risiko" in A._typo_tolerant("Ist das ein Riiko?").lower()
 
 
-def test_a_search_reads_its_best_hit_and_only_the_sources_the_answer_uses_are_shown():
+def _wiki_motor(seiten: dict):
+    """The own search over a stand-in network: Wikipedia article pages only."""
+    from vyvy_core import suche as S
+
     gesehen = []
 
-    def fetch(url):
+    def roh(url, **_):
         gesehen.append(url)
-        if "list=search" in url:
-            return {"query": {"search": [{"title": "Zugspitze", "snippet": "Die <b>Zugspitze</b> ist ein Berg"}, {"title": "Seilbahn Zugspitze", "snippet": "Seilbahn"},
-                                         {"title": "Liste von Todesfällen an der Zugspitze", "snippet": "Liste"}]}}
-        assert "prop=extracts" in url and "titles=Zugspitze" in url
-        return {"query": {"pages": {"1": {"title": "Zugspitze", "extract": "Die Zugspitze ist mit 2962 m ü. NHN der höchste Gipfel des Wettersteingebirges und Deutschlands."}}}}
+        if url.endswith(("robots.txt", "tdmrep.json")):
+            return 404, "", b"", "text/plain"
+        return (200, "", seiten[url].encode(), "text/html") if url in seiten else (404, "", b"", "text/html")
 
-    # live 16.12.2026: four search hits as sources (cable car, deaths), only snippets, and "no height given"
-    chat = skript({"aktion": "wikipedia", "args": ["Zugspitze Höhe"]}, {"aktion": "antwort", "art": "daten", "text": "Die Zugspitze ist 2.962 Meter hoch [1]."})
-    r = K.loese(chat, "Wie hoch ist die Zugspitze?", HEUTE, fetch=fetch, web=True)
-    assert r["status"] == "answered" and len(gesehen) == 2 and len(chat.gesehen) == 2, (r, gesehen)  # search and reading in one step: no extra model call
+    return S.Suchmotor(roh=roh, einstellungen=S.Einstellungen(organisation_erlaubt=True, nutzer_erlaubt=True), quellen=tuple(q for q in S.STANDARD if q.id == "wikipedia")), gesehen
+
+
+ZUGSPITZE = {"https://de.wikipedia.org/wiki/Zugspitze": "<html><title>Zugspitze – Wikipedia</title><body><p>Die Zugspitze ist mit 2962 m ü. NHN der höchste Gipfel des Wettersteingebirges und Deutschlands.</p></body></html>"}
+
+
+def test_a_search_reads_its_best_hit_and_only_the_sources_the_answer_uses_are_shown():
+    motor, gesehen = _wiki_motor(ZUGSPITZE)
+    try:
+        K.SUCHMOTOR["motor"] = motor
+        chat = skript({"aktion": "suche", "args": ["Zugspitze Höhe"]}, {"aktion": "antwort", "art": "daten", "text": "Die Zugspitze ist 2.962 Meter hoch [1]."})
+        r = K.loese(chat, "Wie hoch ist die Zugspitze?", HEUTE, web=True)
+    finally:
+        K.SUCHMOTOR["motor"] = None
+    assert r["status"] == "answered" and len(chat.gesehen) == 2 and "https://de.wikipedia.org/wiki/Zugspitze" in gesehen, r  # search and reading in one step: no extra model call
     assert [b["titel"] for b in r["belege"]] == ["Zugspitze – Wikipedia"] and r["belege"][0]["url"] == "https://de.wikipedia.org/wiki/Zugspitze" and r["belege"][0]["n"] == 1
-    assert "Gelesen:" in chat.gesehen[1][-1] and "[1]" in chat.gesehen[1][-1] and "2962" in chat.gesehen[1][-1]
+    assert "[1]" in chat.gesehen[1][-1] and "2962" in chat.gesehen[1][-1]
     # an answer without citation keeps the source that carries its figure; a source it does not use is not shown
     lauf = K.Lauf(anfrage="x", heute=HEUTE)
     lauf.quellen = [{"n": 1, "titel": "A", "url": "https://a.org", "auszug": "Höhe 2962 m", "gelesen": True}, {"n": 2, "titel": "B", "url": "https://b.org", "auszug": "Seilbahn", "gelesen": False}]
@@ -709,24 +709,23 @@ def test_warming_runs_the_core_once_like_a_real_question_and_never_fails_the_sta
 
 
 def test_the_person_sees_only_steps_that_really_happened():
-    def fetch(url):
-        if "list=search" in url:
-            return {"query": {"search": [{"title": "Zugspitze", "snippet": "Berg"}]}}
-        return {"query": {"pages": {"1": {"title": "Zugspitze", "extract": "Die Zugspitze ist 2962 m hoch."}}}}
-
     schritte = []
-    chat = skript({"aktion": "wikipedia", "args": ["Zugspitze"]}, {"aktion": "antwort", "art": "daten", "text": "Sie ist 2.962 Meter hoch [1]."})
-    r = K.loese(chat, "Wie hoch ist die Zugspitze?", HEUTE, fetch=fetch, web=True, melde=schritte.append)
+    motor, _ = _wiki_motor(ZUGSPITZE)
+    try:
+        K.SUCHMOTOR["motor"] = motor
+        chat = skript({"aktion": "suche", "args": ["Zugspitze"]}, {"aktion": "antwort", "art": "daten", "text": "Sie ist 2.962 Meter hoch [1]."})
+        r = K.loese(chat, "Wie hoch ist die Zugspitze?", HEUTE, web=True, melde=schritte.append)
+    finally:
+        K.SUCHMOTOR["motor"] = None
     assert r["status"] == "answered"
-    assert [(x["art"], x["text"]) for x in schritte] == [("denken", "Ich erfasse deine Anfrage"), ("recherche", "Ich suche: Zugspitze"), ("recherche", "Ich lese den Artikel „Zugspitze“"),
-                                                         ("denken", "Ich werte die Ergebnisse aus"), ("pruefen", "Ich prüfe die Antwort")], schritte
+    assert [(x["art"], x["text"]) for x in schritte] == [("denken", "Ich erfasse deine Anfrage"), ("recherche", "Ich suche: Zugspitze"), ("denken", "Ich werte die Ergebnisse aus"), ("pruefen", "Ich prüfe die Antwort")], schritte
     # a short knowledge question: no tool, no research step
     schritte.clear()
     K.loese(skript({"aktion": "antwort", "art": "wissen", "text": "Canberra."}), "Hauptstadt von Australien?", HEUTE, melde=schritte.append)
     assert [x["art"] for x in schritte] == ["denken", "pruefen"]
     # the web search switched off is told, a model that does not answer is told, a broken listener stops nothing
     schritte.clear()
-    K.loese(skript({"aktion": "wikipedia", "args": ["x"]}, *[{"aktion": "antwort", "art": "wissen", "text": "Weiß ich nicht."}] * 3), "Neueste Nachricht?", HEUTE, web=False, melde=schritte.append)
+    K.loese(skript({"aktion": "nachrichten", "args": ["x"]}, *[{"aktion": "antwort", "art": "wissen", "text": "Weiß ich nicht."}] * 3), "Neueste Nachricht?", HEUTE, web=False, melde=schritte.append)
     assert ("fehler", "Websuche ist ausgeschaltet") in [(x["art"], x["text"]) for x in schritte] or all(x["art"] != "recherche" for x in schritte)
 
     def tot(*a, **k):

@@ -87,4 +87,4 @@ def test_the_network_tools_do_not_exist_for_the_model_without_the_switch():
     namen = {w.name for w in K.registry(False, False, False)}
     assert not namen & set(K.QUELLEN) and "seite" not in namen
     with pytest.raises(ValueError, match="ausgeschaltet"):
-        K.fuehre_aus("wikipedia", ["Zugspitze"], K.Lauf(anfrage="x", heute="2026-12-17"))
+        K.fuehre_aus("nachrichten", ["Zugspitze"], K.Lauf(anfrage="x", heute="2026-12-17"))

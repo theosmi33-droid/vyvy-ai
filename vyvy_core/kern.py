@@ -41,10 +41,7 @@ QUELLEN = {
                     "url": "https://router.project-osrm.org/route/v1/driving/{von.lon},{von.lat};{nach.lon},{nach.lat}?overview=false", "felder": [("routes.0.distance", "km", 0.001, "einfache Strecke"), ("routes.0.duration", "minuten", 1 / 60, "einfache Fahrzeit")],
                     "gelesen": True, "beleg": ("Route {von} – {nach} (OpenStreetMap)", "https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route={von.lat},{von.lon};{nach.lat},{nach.lon}")},
 }
-QUELLEN["wikipedia"] = {"was": "Websuche in der freien Enzyklopädie (Wikipedia): Titel und Auszug der besten Treffer, aktuelle und allgemeine Sachfragen", "args": ["suche"],
-                        "url": "https://de.wikipedia.org/w/api.php?action=query&list=search&srsearch={suche}&format=json&srlimit=4&utf8=1", "liste": "query.search", "felder": [("title", "titel", 1), ("snippet", "auszug", 1)], "lesen": ("wikipedia_artikel", "title")}
-QUELLEN["wikipedia_artikel"] = {"was": "Einleitung eines Wikipedia-Artikels lesen (Titel genau wie im Suchergebnis)", "args": ["titel"],
-                                "url": "https://de.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles={titel}&format=json&redirects=1&utf8=1", "liste": "query.pages.*", "felder": [("extract", "text", 1)], "beleg": ("{row.title} – Wikipedia", "https://de.wikipedia.org/wiki/{row.title}"), "gelesen": True}
+# Wikipedia is read by the own search (vyvy_core/suche.py) over its article pages: its robots.txt closes /w/api.php to general agents (17.12.2026), the former tools wikipedia and wikipedia_artikel asked exactly there.
 # Weitere freie, schlüssellose Schnittstellen (technisch und rechtlich geprüft 16.12.2026: öffentlich dokumentiert, nur lesend, Nutzungsgrenzen eingehalten; Suchmaschinen wie Brave, Bing, Serper brauchen einen Schlüssel und sind nicht eingebunden).
 QUELLEN["nachrichten"] = {"was": "Aktuelle Nachrichtenartikel zu Suchwörtern (GDELT, deutschsprachig): Titel, Quelle, Datum", "args": ["suche"],
                         "url": "https://api.gdeltproject.org/api/v2/doc/doc?query={suche}%20sourcelang:german&mode=artlist&maxrecords=5&format=json&sort=datedesc", "liste": "articles",
@@ -52,7 +49,7 @@ QUELLEN["nachrichten"] = {"was": "Aktuelle Nachrichtenartikel zu Suchwörtern (G
 QUELLEN["wetter"] = {"was": "Aktuelles Wetter an einem Ort (Name genügt, Open-Meteo): Temperatur, Niederschlag, Wind", "args": ["ort"], "orte": ["ort"],
                      "url": "https://api.open-meteo.com/v1/forecast?latitude={ort.lat}&longitude={ort.lon}&current=temperature_2m,precipitation,wind_speed_10m&timezone=Europe%2FBerlin",
                      "felder": [("current.time", "zeit", 1), ("current.temperature_2m", "temperatur_c", 1, "aktuell"), ("current.precipitation", "niederschlag_mm", 1, "aktuell"), ("current.wind_speed_10m", "wind_kmh", 1, "aktuell")], "beleg": ("Aktuelles Wetter {ort} – Open-Meteo", "https://open-meteo.com/"), "gelesen": True, "aktuell": True}
-QUELLEN["wissenschaft"] = {"was": "Wissenschaftliche Veröffentlichungen zu Suchwörtern (OpenAlex): Titel und Jahr", "args": ["suche"],
+QUELLEN["wissenschaft"] = {"was": "Nur wenn nach Studien oder Fachveröffentlichungen gefragt ist: wissenschaftliche Veröffentlichungen zu Suchwörtern (OpenAlex), Titel und Jahr; für Alltags-, Rechts- und Sachfragen ist suche da", "args": ["suche"],
                            "url": "https://api.openalex.org/works?search={suche}&per-page=4&select=title,publication_year,id", "liste": "results", "felder": [("title", "titel", 1), ("publication_year", "jahr", 1)],
                            "beleg": ("{row.title} ({row.publication_year}) – OpenAlex", "{row.id!roh}")}
 INTERVALL = {"api.gdeltproject.org": 5.5}  # seconds between two requests to one host (its published limit); all others 1.1
@@ -271,8 +268,6 @@ def _was(name: str, args: list[str]) -> tuple[str, str]:
         return "dokumente", "Ich lese deine Dokumente"
     if name == "daten":
         return "dokumente", "Ich sehe in deinen Daten nach"
-    if name == "wikipedia_artikel":
-        return "recherche", f"Ich lese den Artikel „{a}“"
     if name == "seite":
         return "recherche", f"Ich lese {urllib.parse.urlsplit(a).hostname or 'die Seite'}"
     if name == "wetter":
