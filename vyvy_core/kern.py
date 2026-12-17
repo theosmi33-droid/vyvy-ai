@@ -91,6 +91,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     heute: str
     kontext: str = ""  # the earlier turns of the conversation (the person's words and the answers): a follow-up uses their figures
     daten: str = ""  # alles, was die Antwort belegen darf: Anfrage, Ergebnisse, Rechnungen
+    inline_fehler: list = field(default_factory=list)  # inline calculations of the answer that could not be evaluated
     rechner: bool = False  # the calculator is part of the run (a refusal to calculate is only a finding then)
     rechnungen: dict = field(default_factory=dict)
     protokoll: list = field(default_factory=list)
@@ -716,7 +717,7 @@ def prompt(werkzeuge: list[Werkzeug], heute: str, web: bool = False) -> str:
             "Steht vor einem Fund eine Nummer wie [1], nenne sie hinter der Aussage, die er belegt. "
             "\nSchreibaufträge (Brief, Mail, Einladung, Notiz, Protokoll, Liste, Text) schreibst du direkt als antwort, ohne Werkzeug; Listen und Stichpunkte mit einem Punkt je Zeile. "
             "Verlangt die Person eine Datei (Word, Excel), schreibst du den Inhalt ganz normal als Antwort (ein Brief mit Anrede, ganzen Sätzen und Grußformel; eine Tabelle als Markdown-Tabelle); die Datei entsteht daraus, erwähne sie nicht. "
-            "\nRechne nie im Kopf: prozent(aufschlag, 980, 19, brutto), rechne(kosten, 776.7*2*0.30), zeit(22.12.2026 10:00, -520); Ergebnisse in der Antwort als {Name}. "
+            "\nRechne nie im Kopf: schreibe jede berechnete Zahl der Antwort als {=Ausdruck}, z. B. „Das sind {=412,35/1828,24*100} Prozent.“ oder „brutto {=(1050+120)*1,19} Euro“ (nur Zahlen aus Frage, Gespräch und Unterlagen, + - * / und Klammern, Prozent als *19/100). Oder als Werkzeug: prozent(aufschlag, 980, 19, brutto), rechne(kosten, 776.7*2*0.30), zeit(22.12.2026 10:00, -520); Ergebnisse in der Antwort als {Name}. "
             "Mehrere Schritte passen in EINEN Ausdruck: rechne(rest, 5000 - 1200 - 2380/1.19), rechne(brutto, (3*40 + 5*12) * 1.19). "
             "Baut eine Rechnung auf einer anderen auf, nutze deren Namen und rufe sie erst im nächsten Schritt: erst prozent(abzug, 980, 10, netto), dann prozent(aufschlag, netto, 19, brutto). "
             "Bei Rabatt oder Skonto nenne Abzug und Endbetrag; eine Folgefrage meint dieselbe Größe wie die Frage davor (etwa brutto). "
@@ -863,6 +864,25 @@ _AUSGEFUEHRT = re.compile(r"(?i)\b(?:habe|hab|haben|hat|wurde|wurden|worden|ist|
                           r"weitergeleitet|überwiesen|ueberwiesen|bezahlt|gezahlt|beglichen|gebucht|storniert|gelöscht|geloescht|abgesagt|verschoben|bestellt|gekündigt|gekuendigt|erledigt|ausgeführt|ausgefuehrt|notiert|vorgemerkt|gespeichert|hinzugefügt|hinzugefuegt)\b"
                           r"|^\s*(?:erledigt|ausgeführt|ausgefuehrt|gemacht)\b")
 _VERNEINT = re.compile(r"(?i)\b(?:nicht|kein\w*|nichts|nie|erst|sobald|wenn|falls|noch\s+nicht)\b")
+
+
+_INLINE = re.compile(r"\{=\s*([^{}]+?)\s*\}")
+
+
+def rechne_inline(text: str, lauf: Lauf) -> str:
+    """Calculator annotations in the answer ("Das sind {=412,35/1828,24*100} Prozent."): the model writes the expression where the number belongs, the program evaluates it exactly (only figures of the request, the
+    conversation, the documents and earlier results; + - * / and brackets) and puts the result there. One model step instead of a tool call with its argument shapes (live 17.12.2026: the 2B model confused the
+    arguments of rechne and prozent in 6 of 12 calculation turns). A result is registered like a tool result, so the checks of the sources hold. What cannot be evaluated stays as it is and is named in the correction."""
+    def ersetze(m):
+        expr = re.sub(r"\s*[×x]\s*", "*", re.sub(r"\s*÷\s*", "/", Z.ZAHL.sub(lambda z: format(Z.parse(z.group(0)) or Decimal(0), "f"), m.group(1))))
+        name = f"r{len(lauf.rechnungen) + 1}"
+        try:
+            fuehre_aus("rechne", [name, expr], lauf)
+        except (ValueError, ArithmeticError, TypeError) as e:
+            lauf.inline_fehler.append(f"{m.group(1)[:40]}: {str(e)[:80]}")
+            return m.group(0)
+        return T.de_number(lauf.rechnungen[name].quantize(Decimal("0.01")))
+    return _INLINE.sub(ersetze, text)
 
 
 def ausgefuehrt_behauptet(text: str) -> bool:
@@ -1156,7 +1176,10 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         probleme.append(r)
     if lauf.korrigiert and _QUITTUNG.match(text):  # an acknowledgement of the correction is no answer to the request
         probleme.append("Das ist eine Bemerkung zur Korrektur, keine Antwort: schreibe die Antwort auf die Anfrage selbst")
-    if re.search(r"\{\w+\}", text):
+    if lauf.inline_fehler:
+        probleme.append("Eine Rechnung in der Antwort ist nicht auswertbar (" + "; ".join(lauf.inline_fehler[-2:]) + "): schreibe nur Zahlen der Anfrage und + - * / ( ) in {=…}")
+        lauf.inline_fehler.clear()
+    elif re.search(r"\{\w+\}", text):
         probleme.append("Platzhalter in geschweiften Klammern ohne Rechnung")
     if lauf.rechner and not lauf.rechnungen and T.arith_intent(lauf.anfrage) and _FRAGT_GROESSE.search(lauf.anfrage) and not arbeitsauftrag(lauf.anfrage, lauf.kontext) and not echte_funde(lauf) \
             and not (T.numbers_in_text(text) - T.numbers_in_text(lauf.kontext + "\n" + lauf.anfrage)):
@@ -1280,6 +1303,8 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     """The loop, adaptive: a simple question is answered in the first call (no tool, no planning); a question that needs data or a calculation uses tools, several independent calls in one step; only a failed check
     leads to a correction. `chat(messages, schema, max_tokens, timeout=..., tools=...)` returns the model's step as JSON text (with `nativ` the router turns the model's own function call into that JSON).
     The time limit `frist` is enforced inside every model and network call; `abbruch` (an Event) ends the run at the next call. Returns text, status (answered | partial), protokoll, schritte, probleme, weg, zeiten."""
+    if pool:  # the documents are in the question: a search over them or a detour through the data tool only invites the wrong tool (live: "Fasse das Protokoll zusammen" went to the task list)
+        unterlagen = None
     ws_voll = registry(unterlagen is not None, web, daten is not None)  # the prompt always shows the whole registry (the model server's cache starts with the same text)
     verlauf = [m for m in (verlauf or []) if m.get("role") in ("user", "assistant") and m.get("content")][-8:]
     kontext = "\n".join(str(m["content"])[:800] for m in verlauf)
@@ -1342,6 +1367,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
             break
         msgs.append({"role": "assistant", "content": raw})
         if aktion == "antwort":
+            text = rechne_inline(text, lauf)
             text = re.sub(r"\{(\w+)\}", lambda m: T.de_number(lauf.rechnungen[m.group(1).lower()].quantize(Decimal("0.01"))) if m.group(1).lower() in lauf.rechnungen else m.group(0), text)
             t1 = time.monotonic()
             melde_schritt(lauf, "pruefen", "Ich prüfe die Antwort")

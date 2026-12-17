@@ -174,3 +174,13 @@ def test_an_act_never_goes_to_the_solver_but_to_the_confirmed_path():
     b, m = _modell("Ich habe die Mail gesendet.")
     r2 = dialog.antworte(_assistent(b), acc.ANNA, "Schick Herrn Weber das Angebot.", acc.CATALOG, modus="zentral")
     assert m["kern"] == 0 and "gesendet" not in r2.text.lower().replace("ich sende keine", ""), r2.text
+
+
+def test_a_text_about_a_reminder_is_a_text_to_write_and_no_reminder_for_the_person():
+    """Alltag2 b10-1 (Edge): "Schreibe eine freundliche Erinnerung an einen Kunden … Bitte als PDF." went to the reminder path (my own routing of acts) and no letter was written."""
+    a, n = _modell("Sehr geehrte Damen und Herren,\n\nbitte begleichen Sie die Rechnung.\n\nMit freundlichen Grüßen\n[Ihr Name]")
+    r = dialog.antworte(_assistent(a), acc.ANNA, "Schreibe eine freundliche Erinnerung an einen Kunden: Die Rechnung Nr. 2026-377 ist überfällig.", acc.CATALOG, modus="zentral")
+    assert n["kern"] >= 1 and r.trace["kern_versucht"], r
+    b, m = _modell("x")
+    r2 = dialog.antworte(_assistent(b), acc.ANNA, "Erinnere mich morgen um 9 Uhr an den Zahnarzt.", acc.CATALOG, modus="zentral")
+    assert m["kern"] == 0 and not r2.trace["kern_versucht"]

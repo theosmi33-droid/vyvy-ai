@@ -15,12 +15,14 @@ Modes:
 
 from __future__ import annotations
 
+import re
 from typing import Callable
 
 from . import gedaechtnis as G
 from . import tools as T
 from .router import Answer, Assistant
 
+_SCHREIBT = re.compile(r"(?i)^\W*(?:bitte\s+)?(?:schreib|formulier|verfass|entwirf|entwerf|setz)\w*")  # "Schreibe eine Erinnerung an einen Kunden …" is a text to write, no reminder for the person
 MODI = ("zentral", "ergaenzend", "aus")
 
 
@@ -33,7 +35,7 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
     verlauf = verlauf if verlauf is not None else []
     befehl = G.befehl(gedaechtnis, who, utterance, lernen) if gedaechtnis is not None else None  # deterministic control of the memory, no model
     nur_system = befehl is not None or T.system_question(utterance) in ("clock", "source")  # date, time and the origin of the last answer need no model
-    if modus != "aus" and (T.reminder_intent(utterance) or T.action_intent(utterance) == "nicht_unterstuetzt"):  # a task to create, a note, a mail to send or an entry to make: the established path alone (proposal, confirmation, ledger, honest "I send nothing"); the solver never answers an act, it would claim it ("Ich habe die Aufgabe notiert", live 17.12.2026)
+    if modus != "aus" and not _SCHREIBT.match(utterance) and (T.reminder_intent(utterance) or T.action_intent(utterance) == "nicht_unterstuetzt"):  # a task to create, a note, a mail to send or an entry to make: the established path alone (proposal, confirmation, ledger, honest "I send nothing"); the solver never answers an act, it would claim it ("Ich habe die Aufgabe notiert", live 17.12.2026)
         nur_system, modus = True, "aus"
     erinnerung = gedaechtnis.erinnere(who, utterance) if (gedaechtnis is not None and lernen) else None
     z, versucht = None, False

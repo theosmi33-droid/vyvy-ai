@@ -1512,3 +1512,27 @@ def test_a_calculation_answered_without_any_result_of_its_own_is_sent_back_to_th
     lauf = K.Lauf("Schreibe eine Antwortmail an Peter Weber, dass ich das Angebot K-200 bis Freitag schicke.", HEUTE)
     assert K.auslassungen("Sehr geehrter Herr Weber, anbei das Angebot K-200.", lauf) and not K.auslassungen("Sehr geehrter Herr Weber, ich schicke Ihnen das Angebot K-200 bis Freitag.", lauf)
     assert K.ausgefuehrt_behauptet("Ich habe die Aufgabe notiert.") and not K.ausgefuehrt_behauptet("Ich notiere nichts, bevor Sie bestätigen.")
+
+
+def test_a_number_written_as_an_inline_calculation_is_evaluated_by_the_program():
+    """Alltag Edge/Professional (17.12.2026): the 2B model confused the arguments of rechne and prozent in half of the calculation turns (name | numbers | numbers, "1.828.24"); the calculator annotation needs no argument shape."""
+    q = "Meine Ausgaben: Miete 980 Euro, Lebensmittel 412,35 Euro, Auto 188,50 Euro. Wie viel Prozent davon sind die Lebensmittel?"
+    chat = skript({"aktion": "antwort", "art": "daten", "text": "Die Lebensmittel sind {=412,35/(980+412,35+188,5)*100} Prozent der Ausgaben."})
+    r = K.loese(chat, q, HEUTE)
+    assert r["status"] == "answered" and "26,08 Prozent" in r["text"] and r["schritte"] == 1 and not r["probleme"], r
+    falsch = skript({"aktion": "antwort", "art": "daten", "text": "Das sind {=412,35/777*100} Prozent."}, {"aktion": "antwort", "art": "daten", "text": "Das sind {=412,35/777*100} Prozent."}, {"aktion": "antwort", "art": "daten", "text": "Das sind {=412,35/777*100} Prozent."})
+    r2 = K.loese(falsch, q, HEUTE)
+    assert "53,07" not in r2["text"]  # a figure that is not in the request (777) is refused, not calculated
+    assert any("nicht auswertbar" in m for m in falsch.gesehen[1] if m.startswith("Korrigiere")), falsch.gesehen[1]
+    lauf = K.Lauf("Rechne 3 mal 95 Euro.", HEUTE)
+    assert K.rechne_inline("Das sind {=3*95} Euro und {= 3 × 95 } Euro.", lauf) == "Das sind 285 Euro und 285 Euro."
+
+
+def test_with_the_documents_in_the_question_the_search_and_the_data_tool_are_not_offered():
+    chat = skript({"aktion": "antwort", "art": "daten", "text": "Beschluss: Ticketsystem bis 31.01.2027."})
+    K.loese(chat, "Fasse das Protokoll zusammen.", HEUTE, unterlagen=lambda q: "x", pool="[Protokoll]\nBeschluss: Ticketsystem bis 31.01.2027.")
+    system = chat.gesehen[0][0]
+    assert "Unterlagen des Gesprächs" not in system, system[-900:]
+    chat2 = skript({"aktion": "antwort", "art": "daten", "text": "x"})
+    K.loese(chat2, "Fasse das Protokoll zusammen.", HEUTE, unterlagen=lambda q: "x")
+    assert "Unterlagen des Gesprächs" in chat2.gesehen[0][0]  # without the documents in the question the search stays
