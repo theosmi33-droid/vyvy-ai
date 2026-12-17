@@ -1174,3 +1174,32 @@ def test_a_correction_names_the_request_and_an_acknowledgement_is_no_answer():
     assert any(f"Anfrage „{frage}“" in m for m in chat.gesehen[1])
     r = K.loese(skript({"aktion": "antwort", "art": "wissen", "text": "Verstanden, ich merke mir das."}), "Merke dir bitte, dass ich Kaffee mag.", HEUTE)
     assert r["status"] == "answered", r  # without a correction "Verstanden" may be the answer
+
+
+def test_the_tools_take_the_argument_forms_the_model_writes_and_never_drop_operands():
+    """Suite 49957894353 (refused calls with their arguments): rechne(Laptop | 849 | 19 | brutto) gave laptop = 849 and dropped the rest; zeit("09:00, 200") and
+    rechne("Gesamtgewicht, 2,5 kg * 48 * 12, Tonnen") stood in one string; rechne(Durchschnitt | 1250, 980, 1430) and two named expressions were refused."""
+    lauf = K.Lauf(anfrage="Ein Laptop kostet 849 Euro netto. Was kostet er brutto bei 19 Prozent Mehrwertsteuer?", heute=HEUTE)
+    with pytest.raises(ValueError, match=r"prozent\(Art, 849, 19\)"):
+        K.fuehre_aus("rechne", ["Laptop", "849", "19", "brutto"], lauf)
+    assert "laptop" not in lauf.rechnungen
+    lauf = K.Lauf(anfrage="Ein Karton wiegt 2,5 kg, auf eine Palette passen 48 Kartons, es sind 12 Paletten.", heute=HEUTE)
+    assert "= 1.440" in K.fuehre_aus("rechne", ["Gesamtgewicht, 2,5 kg * 48 * 12, Tonnen"], lauf)
+    lauf = K.Lauf(anfrage="Die Monatsumsätze waren 1.250, 980 und 1.430 Euro. Wie hoch ist der Durchschnitt?", heute=HEUTE)
+    assert "= 1.220" in K.fuehre_aus("rechne", ["Durchschnitt", "1250, 980, 1430"], lauf)
+    with pytest.raises(ValueError):
+        K.fuehre_aus("rechne", ["Werte", "1250, 980, 1430"], lauf)  # a list without a name that says what to do: never guessed
+    lauf = K.Lauf(anfrage="Lieferant A 18,40 Euro je Stück bei 250 Stück, Lieferant B 17,90 Euro je Stück bei 250 Stück plus 85 Euro Versand.", heute=HEUTE)
+    t = K.fuehre_aus("rechne", ["Lieferant A: 18,40 * 250", "Lieferant B: (17,90 * 250) + 85"], lauf)
+    assert "= 4.600" in t and "= 4.560" in t and lauf.rechnungen["lieferanta"] == 4600
+    lauf = K.Lauf(anfrage="Ich muss um 9:00 Uhr da sein, die Anreise dauert 200 Minuten.", heute=HEUTE)
+    assert "05:40" in K.fuehre_aus("zeit", ["09:00, -200"], lauf)
+
+
+def test_a_repeated_call_that_worked_gives_its_result_again():
+    """Suite 49957894353 s02, g13-2: zeit(22.12.2026 09:00 | 30) worked, the model called it once more and got "derselbe Aufruf nochmals" instead of the result."""
+    chat = skript({"aktion": "zeit", "args": ["16.12.2026 09:00", "30"]}, {"aktion": "zeit", "args": ["16.12.2026 09:00", "30"]},
+                  {"aktion": "antwort", "art": "daten", "text": "Um 09:30 Uhr."})
+    r = K.loese(chat, "Ein Termin beginnt am 16.12.2026 um 09:00 Uhr und dauert 30 Minuten. Wann endet er?", HEUTE)
+    assert r["status"] == "answered" and "09:30" in r["text"] and not any("nochmals" in p for p in r["protokoll"]), r
+    assert any("bereits gerechnet" in m for m in chat.gesehen[2])

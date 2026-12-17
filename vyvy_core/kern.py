@@ -383,9 +383,25 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         raise ValueError("Die Websuche ist ausgeschaltet")  # enforced here, independent of what the model asks for
     if name in NETZ and any(not re.fullmatch(r"-?\d+\.\d+", a.strip()) and (W.EMAIL.search(a) or W.IBAN.search(a) or W.PHONE.search(a) or W.LONG_DIGITS.search(a)) for a in args):  # only what leaves the machine is screened; a plain decimal (a coordinate) is no personal datum
         raise ValueError("Argument enthält Adresse, Kontonummer, Telefon oder eine lange Zahl")
+    if name in ("zeit", "prozent", "rechne") and len(args) == 1 and re.search(r",\s", args[0]):  # all arguments in one string ("09:00, 200", "Gesamtgewicht, 2,5 kg * 48 * 12, Tonnen"; suite 49957894353 d08, s05, m07); "2,5" has no space
+        args = [x.strip() for x in re.split(r",\s+", args[0]) if x.strip()]
+    if name == "rechne" and len(args) >= 2 and all(re.match(r"^\s*[A-Za-zÄÖÜäöüß][^:=]{0,40}?\s*[:=]\s*\S*\d", a) for a in args):  # several named expressions ("Lieferant A: 18,40 * 250", "Lieferant B: (17,90 * 250) + 85"; suite s07)
+        return "\n".join(fuehre_aus("rechne", [x.strip() for x in re.split(r"\s*[:=]\s*", a, maxsplit=1)], lauf, unterlagen, fetch, daten) for a in args)
+    if name == "rechne" and len(args) >= 3 and not any(re.search(r"\d\s*[-+*/×÷x]\s*\(?\s*\d|[-+*/×÷]\s*\(", a) for a in args):  # operands without operators ("Laptop | 849 | 19 | brutto" gave laptop = 849 and dropped the rest; suite m01, m09, m20, s03, s06, s08)
+        zahlen = [a.strip() for a in args if re.fullmatch(r"\s*\d[\d.,]*\s*%?\s*", a)]
+        saetze = {Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)}
+        satz = next((z for z in zahlen if T.numbers_in_text(z) & saetze), None)
+        grund = next((z for z in zahlen if z != satz), None)
+        prozent = f"prozent(Art, {grund}, {satz}) mit Art aufschlag, abzug, anteil oder ohne_aufschlag" if satz and grund else "prozent(Art, Grundwert, Satz)"
+        raise ValueError(f"rechne nimmt genau einen Namen und EINEN Ausdruck mit Rechenzeichen, etwa rechne(summe, 4*120). Für Prozent: {prozent}")
     if name == "rechne":
         if not args:
             raise ValueError("rechne braucht einen Ausdruck")
+        if len(args) >= 2 and re.fullmatch(r"\s*\d[\d.,]*(?:\s*,\s*\d[\d.,]*)+\s*", args[1]):  # a list of figures: the name says what to do with it, if it says it ("Durchschnitt | 1250, 980, 1430"; suite m10)
+            f = "durchschnitt" if re.search(r"(?i)durchschnitt|mittel", args[0]) else "summe" if re.search(r"(?i)summe|gesamt|zusammen", args[0]) else ""
+            if not f:
+                raise ValueError("rechne braucht einen Ausdruck mit Rechenzeichen, z. B. rechne(summe, 1250 + 980 + 1430) oder rechne(schnitt, durchschnitt(1250, 980, 1430))")
+            args = [args[0], f"{f}({re.sub(r',\s+', ' , ', args[1])})"]
         ist_ausdruck = lambda a: bool(re.search(r"\d", a) and re.search(r"[-+*/×x(]", a))  # noqa: E731
         if len(args) >= 2 and ist_ausdruck(args[0]) and ist_ausdruck(args[1]):  # two expressions ("4*120", "12*35"): nothing is guessed (suite m13 read "4*120" as a name)
             raise ValueError("rechne nimmt einen Namen und einen Ausdruck, z. B. rechne(summe, 4*120 + 12*35)")
@@ -1024,6 +1040,9 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
                     wiederholt += 1
                     if wiederholt >= 2:  # a model that repeats the same call twice after the refusal is stuck: the loop ends instead of using every step
                         raise StopIteration
+                    if sig in lauf.cache:  # a call that worked is not refused: its result again, with the way on (suite 49957894353 s02, g13-2: zeit(22.12.2026 09:00 | 30) twice, then "derselbe Aufruf nochmals")
+                        beobachtungen.append(f"Ergebnis von {name} (bereits gerechnet, nutze es jetzt in der Antwort):\n<daten>\n{V.neutralise(lauf.cache[sig])[0]}\n</daten>")
+                        continue
                     raise ValueError("derselbe Aufruf nochmals")
                 lauf.last_call = sig
                 if sig in lauf.cache:
