@@ -1619,3 +1619,38 @@ def test_every_redirect_of_the_page_reader_goes_through_all_ssrf_checks_of_the_l
         N._NETZ = alt
         K._ROBOTS.clear()
     assert verbunden and set(verbunden) == {"93.184.216.34"}  # only the public start address was ever connected
+
+
+def test_a_result_written_instead_of_the_calculation_is_accepted_only_when_the_program_reproduces_it():
+    """Suite 50076006482 a02-1: "{=250}" for 4.500 Euro in 18 Monaten was refused although 4500 / 18 = 250."""
+    lauf = K.Lauf(anfrage="Ich möchte in 18 Monaten 4.500 Euro sparen. Wie viel muss ich jeden Monat zurücklegen?", heute=HEUTE)
+    assert K.rechne_inline("Sie müssen {=250} Euro im Monat zurücklegen.", lauf) == "Sie müssen 250 Euro im Monat zurücklegen." and not lauf.inline_fehler
+    lauf = K.Lauf(anfrage="Ich möchte in 18 Monaten 4.500 Euro sparen. Wie viel muss ich jeden Monat zurücklegen?", heute=HEUTE)
+    assert K.rechne_inline("Sie müssen {=275} Euro im Monat zurücklegen.", lauf) == "Sie müssen {=275} Euro im Monat zurücklegen." and lauf.inline_fehler  # not reproducible: stays, named in the correction
+    lauf = K.Lauf(anfrage="Wie hoch ist der Bruttobetrag?", heute=HEUTE, kontext="Rechnung Nr. 4711, Gesamtbetrag brutto 490,88 EUR")
+    assert K.rechne_inline("Der Bruttobetrag ist {=490,88 EUR}.", lauf) == "Der Bruttobetrag ist 490,88." and not lauf.inline_fehler  # a figure of the sources
+
+
+def test_a_list_of_figures_is_calculated_as_the_step_name_says_and_otherwise_the_error_shows_the_models_own_figures():
+    preise = "Papier 298,80 Euro, Toner 267 Euro, Ordner 72,50 Euro"
+    lauf = K.Lauf(anfrage="Welcher Artikel ist insgesamt am teuersten?", heute=HEUTE, kontext=preise)
+    assert K.fuehre_aus("rechne", ["Maximaler Artikelpreis", "298,8", "267", "72,5"], lauf).endswith("= 298,80")
+    lauf = K.Lauf(anfrage="Wie hoch ist meine Gesamtmiete pro Monat?", heute=HEUTE, kontext="Kaltmiete 780 Euro, Nebenkosten 140 Euro")
+    assert K.fuehre_aus("rechne", ["Gesamtmiete", "780", "140"], lauf).endswith("= 920")
+    lauf = K.Lauf(anfrage="Ich möchte in 18 Monaten 4.500 Euro sparen. Wie viel muss ich jeden Monat zurücklegen?", heute=HEUTE)
+    with pytest.raises(ValueError, match=r"rechne\(Monatliche Sparrate, 4500 \? 18\)"):
+        K.fuehre_aus("rechne", ["Monatliche Sparrate", "4500", "18"], lauf)  # the operation is not guessed; the model gets its own call back with the places to fill
+    lauf = K.Lauf(anfrage="Wie hoch ist der Bruttobetrag auf dieser Rechnung?", heute=HEUTE, kontext="Gesamtbetrag brutto 490,88 EUR")
+    assert "490,88" in K.fuehre_aus("rechne", ["Brutto", "490,88 EUR"], lauf)
+    lauf = K.Lauf(anfrage="Wie hoch ist der Bruttobetrag?", heute=HEUTE, kontext="Gesamtbetrag brutto 490,88 EUR")
+    with pytest.raises(ValueError):
+        K.fuehre_aus("rechne", ["Brutto", "512,00 EUR"], lauf)  # a figure that is in no source is no value
+
+
+def test_the_share_of_one_figure_in_another_in_percent():
+    """Suite 50076006482 a01-2: "Wie viel Prozent davon sind die Lebensmittel?" – prozent(anteil, 412,35, 1.828,24) was refused as "1.828,24 ist kein Prozentsatz"."""
+    lauf = K.Lauf(anfrage="Wie viel Prozent davon sind die Lebensmittel?", heute=HEUTE, kontext="Ausgaben im Monat: 1.828,24 Euro, davon Lebensmittel 412,35 Euro")
+    assert K.fuehre_aus("prozent", ["anteil", "412,35", "1.828,24"], lauf).endswith("= 22,55 %")
+    lauf = K.Lauf(anfrage="Was sind 412,35 Euro plus 1.828,24?", heute=HEUTE)
+    with pytest.raises(ValueError, match="kein Prozentsatz"):
+        K.fuehre_aus("prozent", ["anteil", "412,35", "1.828,24"], lauf)  # no percentage asked: the old check stays

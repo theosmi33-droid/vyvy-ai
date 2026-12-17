@@ -303,7 +303,7 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
             info = lab.add_file(name, erzeuge())
             erlaubt_text += "\n" + "\n".join(lab.texts.values())
             log(f"  Unterlage {name}: {info.get('status')} {info.get('kind')}")
-        lab.set_web(a.get("web", False) and weg in ("Z", "N", "F"))
+        lab.set_web(a.get("web", False) and weg in ("Z", "K", "N", "F"))  # K too: the core alone is the product path; without it every research scenario failed on K by construction (suite 50076006482 a10)
         lab.lernen = bool(a.get("lernen"))
         t0 = time.monotonic()
         try:

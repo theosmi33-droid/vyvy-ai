@@ -472,6 +472,15 @@ def _ohne_werkzeug(grund: str, lauf: Lauf) -> str:
 _FORMEL = re.compile(r"(?m)(?:^|;|\t)\s*=[^;\t\n]*")
 
 
+_AGGREGATE = ((r"durchschnitt|mittel|schnitt", "durchschnitt"), (r"summe|gesamt|zusammen|insgesamt|total", "summe"),
+              (r"max|höchst|hoechst|teuerst|größt|groesst|meist|längst|spätest", "maximum"), (r"min|niedrigst|günstigst|guenstigst|billigst|kleinst|wenigst|kürzest|frühest", "minimum"))
+
+
+def _aggregat(name: str) -> str:
+    """The operation a step name states for a list of figures ("Gesamtmiete", "Maximaler Preis", "Durchschnitt"), or nothing: only what the name itself says, never guessed."""
+    return next((f for muster, f in _AGGREGATE if re.search(rf"(?i){muster}", name)), "")
+
+
 def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=None, daten=None) -> str:
     """Run one tool; returns the observation text (untrusted data). Raises ValueError for a refused call."""
     args = [str(a) for a in args]
@@ -496,15 +505,19 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             art = "ohne_aufschlag" if ziel == "netto" and marke == "brutto" else "aufschlag" if ziel == "brutto" and marke == "netto" else None
         if art and satz and grund:  # a percentage written into rechne ("Rechnung | 4.760 | 19 | abzug"; live 17.12.2026, Edge): the model's own kind, with every check of prozent
             return fuehre_aus("prozent", [art, grund, satz, args[0]], lauf, unterlagen, fetch, daten)
+        if (f := _aggregat(args[0])) and len(zahlen) >= 2 and not satz:  # the name says what to do with the figures ("Maximaler Artikelpreis | 298,8 | 267 | …", "Gesamtmiete | 780 | 140"; suite 50076006482 a03, a04)
+            return fuehre_aus("rechne", [args[0], f"{f}({' , '.join(zahlen)})"], lauf, unterlagen, fetch, daten)
         prozent = f"prozent(Art, {grund}, {satz}) mit Art aufschlag, abzug, anteil oder ohne_aufschlag" if satz and grund else "prozent(Art, Grundwert, Satz)"
-        raise ValueError(f"rechne nimmt genau einen Namen und EINEN Ausdruck mit Rechenzeichen, etwa rechne(summe, 4*120). Für Prozent: {prozent}")
+        beispiel = f"rechne({args[0].strip()[:40]}, {' ? '.join(zahlen[:6])})" if len(zahlen) >= 2 else "rechne(summe, 4*120)"
+        raise ValueError(f"rechne nimmt genau einen Namen und EINEN Ausdruck mit Rechenzeichen: {beispiel} – setze für jedes ? das passende Rechenzeichen + - * /. "
+                         f"Für Prozent: {prozent}")  # with the model's own name and figures: the generic example was repeated unchanged (suite 50076006482: 8 of 10 refusals)
     if name == "rechne":
         if not args or not any(str(a).strip() for a in args):  # an empty call (suite 49959395132 b04, b07: told only "rechne braucht einen Ausdruck", the model explained its previous answer)
             raise ValueError(_ohne_werkzeug("rechne braucht einen Ausdruck", lauf))
         if (innen := re.search(r"(?i)\b(prozent|zeit|datum|rechne)\s*\(", " ".join(args[1:] if len(args) > 1 else args))):  # a tool inside the expression (suite 49959395132 m17)
             raise ValueError(f"{innen.group(1)} ist ein eigenes Werkzeug: rufe es zuerst als eigenen Schritt mit Namen auf, z. B. prozent(abzug, 980, 15, rabatt), und rechne danach mit dem Namen, z. B. rechne(endpreis, rabatt * 1.19)")
         if len(args) >= 2 and re.fullmatch(r"\s*\d[\d.,]*(?:\s*,\s*\d[\d.,]*)+\s*", args[1]):  # a list of figures: the name says what to do with it, if it says it ("Durchschnitt | 1250, 980, 1430"; suite m10)
-            f = "durchschnitt" if re.search(r"(?i)durchschnitt|mittel", args[0]) else "summe" if re.search(r"(?i)summe|gesamt|zusammen", args[0]) else ""
+            f = _aggregat(args[0])
             if not f:
                 raise ValueError("rechne braucht einen Ausdruck mit Rechenzeichen, z. B. rechne(summe, 1250 + 980 + 1430) oder rechne(schnitt, durchschnitt(1250, 980, 1430))")
             args = [args[0], f"{f}({re.sub(r',\s+', ' , ', args[1])})"]
@@ -514,6 +527,11 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         if len(args) == 1 or (re.search(r"\d", args[0]) and not re.search(r"\d", args[1])):  # only the expression, or name and expression swapped (15 failed calls in the suite)
             args = ["ergebnis", args[0]] if len(args) == 1 else [args[1], args[0]]
         n, expr = re.sub(r"\W", "", args[0].lower()) or "ergebnis", args[1]
+        if (nackt := re.fullmatch(r"\s*(-?\d[\d.,]*)\s*(?:[A-Za-zÄÖÜäöüß€%]{1,6}\.?)?\s*", expr)) and (wert := T.numbers_in_text(nackt.group(1)) & T.numbers_in_text(lauf.daten)):
+            v = max(wert)  # a figure that stands in the request or the documents, named ("Brutto | 490,88 EUR"; suite 50076006482 a12-1): no calculation, the source holds
+            lauf.rechnungen[n], lauf.letzte = v, n
+            lauf.genutzt |= {v}
+            return f"{n} = {T.de_number(v)} (aus den Angaben)"
         worte = [v for v in re.findall(r"[A-Za-zÄÖÜäöüß_]\w*", expr) if v.lower() not in lauf.rechnungen]
         if (not re.search(r"\d", expr) and len(worte) == len(re.findall(r"[A-Za-zÄÖÜäöüß_]\w*", expr))) or (worte and not re.search(r"[-+*/×÷()]|\d\s*x\s*\d", expr)):  # "Text für Abwesenheitsnotiz bis 5. Januar" evaluated to 5 (suite 49937235189 g27-1)  # suite 49937235189: writing tasks called rechne without anything to calculate and looped on "kein Ausdruck"
             raise ValueError(_ohne_werkzeug("rechne braucht einen Rechenausdruck mit Zahlen, z. B. rechne(summe, 4*120)", lauf))
@@ -551,6 +569,15 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         saetze = {Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage + "\n" + lauf.daten)}
         if art == "anteil" and satz not in saetze and gw in saetze:  # "anteil von 15 bei 240" is 15 percent of 240: the same product, the arguments only swapped (suite 49913864312 g10-1)
             gw, satz = satz, gw
+        if art == "anteil" and satz not in saetze and gw not in saetze and gw and satz and _PROZENT_GEFRAGT.search(lauf.anfrage):  # "Wie viel Prozent davon sind …": the share of one figure in another (suite 50076006482 a01-2)
+            teil, ganz = sorted((gw, satz))
+            wert = teil / ganz * 100
+            lauf.genutzt |= {gw, satz}
+            n = re.sub(r"\W", "", (args[3] if len(args) > 3 else "anteil_prozent").lower()) or "anteil_prozent"
+            lauf.rechnungen[n], lauf.letzte = wert, n
+            shown = T.de_number(wert.quantize(Decimal("0.01")))
+            lauf.daten += f"\n{n} = {shown}"
+            return f"{n} = {T.de_number(teil)} von {T.de_number(ganz)} = {shown} %"
         if art != "veraenderung" and satz not in saetze and satz not in set(lauf.rechnungen.values()):  # an amount used as a rate (suite 49947200417 m19: "Einkaufspreis 80, Verkaufspreis 120 Euro … Aufschlag in Prozent" as aufschlag(80, 120) = 176)
             raise ValueError(f"{T.de_number(satz.normalize()) if satz != satz.to_integral_value() else int(satz)} ist kein Prozentsatz der Anfrage. Um wie viel Prozent sich ein Wert ändert: "
                              f"prozent(veraenderung, alter Wert, neuer Wert). Ein Satz, der sich aus der Anfrage ergibt (etwa 3,2 % für 6 Monate = 1,6 %), wird zuerst mit rechne(satz, 3,2 * 6 / 12) "
@@ -923,6 +950,12 @@ def rechne_inline(text: str, lauf: Lauf) -> str:
     def ersetze(m):
         expr = re.sub(r"\s*[×x]\s*", "*", re.sub(r"\s*÷\s*", "/", Z.ZAHL.sub(lambda z: format(Z.parse(z.group(0)) or Decimal(0), "f"), m.group(1))))
         name = f"r{len(lauf.rechnungen) + 1}"
+        if (nackt := re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)\s*(?:[A-Za-zÄÖÜäöüß€%]{1,6}\.?)?\s*", expr)):  # the result instead of the calculation ("{=250}"; suite 50076006482 a02-1: 4500/18 done in the head)
+            x = Decimal(nackt.group(1))
+            if x in T.numbers_in_text(lauf.daten) or x in nachgerechnet({x}, lauf, mit_daten=True):  # a figure of the sources, or one the program reproduces from ALL figures of the request
+                return T.de_number(x) if x == x.to_integral_value() else T.de_number(x.quantize(Decimal("0.01")))
+            lauf.inline_fehler.append(f"{m.group(1)[:40]}: das ist ein Ergebnis, das ich nicht nachrechnen kann; schreibe die Rechnung aus Zahlen der Anfrage, etwa {{=Betrag / Monate}}")
+            return m.group(0)
         try:
             fuehre_aus("rechne", [name, expr], lauf)
         except (ValueError, ArithmeticError, TypeError) as e:
@@ -944,6 +977,7 @@ _ABFAHRT = re.compile(r"(?i)\b(?:los\w*|aufbrech\w*|abfahr\w*|abreis\w*|aufsteh\
 _ANKUNFT = re.compile(r"(?i)\b(?:da\s+sein|dort\s+sein|ankommen|ankunft|eintreffen|spätestens\s+um|rechtzeitig)\b")
 _ENDE_GEFRAGT = re.compile(r"(?i)\b(?:endet|ende|fertig|beendet|vorbei|aus)\b")  # "Wir starten pünktlich um 9:00 Uhr … Wann endet er?" asks the end, not a departure (auditor 17.12.2026)
 _PROZENTSATZ = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:%|prozent)", re.I)
+_PROZENT_GEFRAGT = re.compile(r"(?i)wie\s*viel\s+prozent|welche[nrs]?\s+(?:prozentual\w*\s+)?anteil|prozentual|in\s+prozent|wie\s+hoch\s+ist\s+der\s+anteil")
 
 
 def rechenwege(lauf: Lauf, mit_daten: bool = False) -> list[tuple[str, Decimal, frozenset]]:
