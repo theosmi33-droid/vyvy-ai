@@ -331,6 +331,21 @@ def satz_rolle(text: str, satz: Decimal) -> str | None:
     return None
 
 
+def betrag_marke(text: str, wert: Decimal) -> str | None:
+    """Whether the request calls an amount gross or net: the word right after it ("4.760 Euro brutto", "980 Euro netto") or right before it ("brutto 4.760 Euro"). None when it says neither."""
+    for m in re.finditer(r"(?<![\d.,])\d[\d.,]*", text):
+        try:
+            if T.numbers_in_text(m.group(0)) != {wert}:
+                continue
+        except Exception:  # noqa: BLE001
+            continue
+        nach = re.match(r"\s*(?:€|euro|eur)?\s*(brutto|netto)\b", text[m.end():], re.I)
+        vor = re.search(r"\b(brutto|netto)\s*(?:von\s+|:\s*)?$", text[:m.start()], re.I)
+        if nach or vor:
+            return (nach or vor).group(1).lower()
+    return None
+
+
 def richtung_falsch(art: str, satz: Decimal, lauf: Lauf) -> str | None:
     """A percentage kind that cannot be right for what the rate does in the request (suite 49937235189: "3 Prozent Skonto" as a surcharge, 1.030; "299 Euro brutto … netto bei
     19 Prozent" as a deduction, 242,19). Only the kinds that are wrong whatever is asked are refused; which of the right ones fits, the model decides."""
@@ -462,6 +477,10 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         gw, satz = (T.safe_eval(a.replace("%", ""), dict(lauf.rechnungen), erlaubt) for a in args[1:3])
         if art != "veraenderung" and (falsch := richtung_falsch(art, satz, lauf)):
             raise ValueError(falsch)
+        if art in ("aufschlag", "ohne_aufschlag") and (marke := betrag_marke(lauf.kontext + "\n" + lauf.anfrage, gw)) and (art == "aufschlag") == (marke == "brutto"):
+            # the tax added to an amount the request calls gross, or taken out of one it calls net (live 17.12.2026, Edge: "4.760 Euro brutto bei 19 Prozent" as aufschlag = 5.664,40)
+            richtig = "ohne_aufschlag" if marke == "brutto" else "aufschlag"
+            raise ValueError(f"{T.de_number(gw.normalize()) if gw != gw.to_integral_value() else T.de_number(gw)} ist laut Anfrage {marke}: prozent({richtig}, {T.de_number(gw)}, {T.de_number(satz.normalize())}) ergibt {'netto' if marke == 'brutto' else 'brutto'}")
         saetze = {Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage + "\n" + lauf.daten)}
         if art == "anteil" and satz not in saetze and gw in saetze:  # "anteil von 15 bei 240" is 15 percent of 240: the same product, the arguments only swapped (suite 49913864312 g10-1)
             gw, satz = satz, gw

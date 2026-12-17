@@ -1263,3 +1263,16 @@ def test_departure_takes_the_duration_off_and_an_unfinished_time_shows_its_way()
     assert r["status"] == "partial" and "Gerechnet habe ich" in r["text"] and "09:00 Uhr − 230 Minuten" in r["text"] and "Gefunden" not in r["text"], r
     with pytest.raises(ValueError, match=r"ziehe alle ab, zeit\(09:00, -230\)"):  # live 17.12.2026 (Edge, 2cf1cfd3): zeit(09:00, -200) gave 05:40 without the 30 minutes of buffer
         K.fuehre_aus("zeit", ["09:00", "-200"], K.Lauf(anfrage=f, heute=HEUTE))
+
+
+def test_tax_is_never_added_to_a_gross_amount_nor_taken_out_of_a_net_one():
+    """Live 17.12.2026 (Codespace, Edge, 56572d68): "… eine Rechnung über 4.760 Euro brutto bei 19 Prozent … Wie viel Budget bleibt netto?" calculated aufschlag(4.760, 19) = 5.664,40.
+    Replayed on every stored surcharge call of the core: 3 such calls refused (g15-1, g15-2: 299 Euro brutto), none of a passed task."""
+    f = "Ein Projekt hat ein Budget von 20.000 Euro netto. Bereits ausgegeben sind 7.450 Euro netto und eine Rechnung über 4.760 Euro brutto bei 19 Prozent liegt vor. Wie viel Budget bleibt netto?"
+    with pytest.raises(ValueError, match=r"4.760 ist laut Anfrage brutto: prozent\(ohne_aufschlag, 4.760, 19\)"):
+        K.fuehre_aus("prozent", ["aufschlag", "4760", "19"], K.Lauf(anfrage=f, heute=HEUTE))
+    assert "= 4.000" in K.fuehre_aus("prozent", ["ohne_aufschlag", "4760", "19"], K.Lauf(anfrage=f, heute=HEUTE))
+    with pytest.raises(ValueError, match="netto"):
+        K.fuehre_aus("prozent", ["ohne_aufschlag", "7450", "19"], K.Lauf(anfrage=f, heute=HEUTE))
+    assert "1.010,31" in K.fuehre_aus("prozent", ["aufschlag", "849", "19"], K.Lauf(anfrage="Ein Laptop kostet 849 Euro netto. Was kostet er brutto bei 19 Prozent?", heute=HEUTE))
+    assert K.betrag_marke("Der Preis ist 500 Euro.", Decimal(500)) is None  # nothing said: nothing refused
