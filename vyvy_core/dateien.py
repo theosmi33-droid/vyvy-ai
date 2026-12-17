@@ -96,6 +96,17 @@ def openpyxl_spalte(c: int) -> str:
     return out
 
 
+def vorschlag_name(art: str, zeilen: list[str]) -> str:
+    """A file name from the content when the person gave none: the heading or first words of a document, "Tabelle" for a spreadsheet."""
+    art = str(art).strip().lower()
+    if art in ("xlsx", "excel", "tabelle", "csv"):
+        return "Tabelle"
+    erste = next((z.strip() for z in zeilen if z.strip()), "")
+    erste = re.sub(r"^(?:#+\s*|[-*]\s+)", "", erste)
+    worte = re.findall(r"[\wÄÖÜäöüß]+", erste)[:4]
+    return " ".join(worte) or "Dokument"
+
+
 def erzeuge(art: str, name: str, inhalt: str, ordner: Path) -> dict:
     """Write one file; returns {"name", "pfad", "art", "groesse"}. Raises ValueError for a refused request."""
     art = str(art).strip().lower().lstrip(".")

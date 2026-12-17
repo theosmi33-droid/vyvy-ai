@@ -158,3 +158,16 @@ def test_rows_that_a_small_model_runs_together_are_separated_again():
     gesehen.clear()
     K.fuehre_aus("datei", ["docx", "Brief", "# Betreff", "Sehr geehrte Damen und Herren,", "bitte um Rückruf."], K.Lauf(anfrage="Schreibe einen Brief als Word-Datei.", heute=HEUTE), dateien=lambda art, n, i: gesehen.append(i) or {"name": "Brief.docx", "art": art, "groesse": 5000})
     assert gesehen == ["# Betreff\n\nSehr geehrte Damen und Herren,\n\nbitte um Rückruf."]  # one paragraph per argument
+
+
+def test_a_file_without_a_name_gets_one_from_its_content_and_no_row_is_mistaken_for_the_name(tmp_path):
+    """Live 17.12.2026 (Codespace, Edge, 49f0c7d9): the model gave rows only; the first row became the file name ("Wartung_250.xlsx") and was lost from the table."""
+    lauf = K.Lauf(anfrage="Erstelle mir eine Excel-Datei mit den Positionen: Wartung 250 Euro, Ersatzteile 1.599 Euro und eine Summenzeile.", heute=HEUTE)
+    info = K.fuehre_aus("datei", ["xlsx", "Wartung;250", "Ersatzteile;1.599", "Summe;=SUMME(oben)"], lauf, dateien=lambda art, n, i: D.erzeuge(art, n, i, tmp_path))
+    assert "Tabelle.xlsx" in info
+    ws = openpyxl.load_workbook(tmp_path / "Tabelle.xlsx").active
+    assert [[c.value for c in r] for r in ws.iter_rows()] == [["Wartung", 250], ["Ersatzteile", 1599], ["Summe", "=SUM(B1:B2)"]]
+    gesehen = []
+    K.fuehre_aus("datei", ["xlsx", "Kosten.xlsx", "Wartung;250"], lauf, dateien=lambda art, n, i: gesehen.append((n, i)) or {"name": n, "art": art, "groesse": 5000})
+    assert gesehen == [("Kosten.xlsx", "Wartung;250")]  # a real file name is still taken
+    assert D.vorschlag_name("docx", ["# Absage Termin Montag", "Text"]) == "Absage Termin Montag" and D.vorschlag_name("docx", ["Sehr geehrte Damen und Herren, leider"]) == "Sehr geehrte Damen und" and D.vorschlag_name("docx", [""]) == "Dokument"

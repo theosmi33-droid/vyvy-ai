@@ -22,6 +22,7 @@ import urllib.parse
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 
+from . import dateien as dateien_modul
 from . import tools as T
 from . import zahlformat as Z
 from . import verify as V
@@ -78,8 +79,8 @@ def registry(unterlagen: bool, web: bool = False, daten: bool = False, dateien: 
     if daten:
         out.append(Werkzeug("daten", "Daten der Person (Kalender, Aufgaben, Mail, Unterlagen) über den geprüften Produktweg nachsehen: args = [Frage in eigenen Worten]; er kennt die Berechtigungen, du nicht. Nur zum Nachsehen gespeicherter Daten, nie zum Schreiben eines Textes und nie für Angaben, die schon in der Anfrage oder im Gespräch stehen", ["frage"]))
     if dateien:
-        out.append(Werkzeug("datei", "Erstellt eine Datei zum Herunterladen, wenn die Person eine verlangt: args = [Art docx, xlsx, txt oder csv, Dateiname, dann JE ZEILE oder JE ABSATZ ein eigenes Argument]. docx: „# Überschrift“, Absätze, Listenpunkte „- Punkt“; "
-                            "xlsx und csv: erste Zeile Überschriften „Position;Betrag“, dann je Position „Wartung;250“, Summenzeile „Summe;=SUMME(oben)“. Nur Angaben aus Anfrage, Ergebnissen und Unterlagen, sonst [Feld]", ["art", "name", "inhalt"]))
+        out.append(Werkzeug("datei", "Erstellt eine Datei zum Herunterladen, wenn die Person eine verlangt: args = [Art docx, xlsx, txt oder csv, dann JE ZEILE oder JE ABSATZ ein eigenes Argument], ohne Dateiname. docx: „# Überschrift“, Absätze, Listenpunkte „- Punkt“; "
+                            "xlsx und csv: erste Zeile Überschriften „Position;Betrag“, dann je Position „Wartung;250“, Summenzeile „Summe;=SUMME(oben)“. Nur Angaben aus Anfrage, Ergebnissen und Unterlagen, sonst [Feld]", ["art", "zeile1", "zeile2"]))
     if unterlagen:
         out.append(Werkzeug("unterlagen", "Fundstellen aus den hochgeladenen Unterlagen des Gesprächs: args = [Suchwörter]", ["suche"]))
     if not web:  # the switch is enforced here and again in `fuehre_aus`: without it the network tools do not exist for the model
@@ -608,10 +609,19 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
     if name == "datei":
         if dateien is None:
             raise ValueError("keine Dateiausgabe in dieser Umgebung")
-        if len(args) < 3:
-            raise ValueError("datei braucht Art, Dateiname und Inhalt: datei(docx, Angebot, # Titel …)")
-        art, dateiname_ = args[0], args[1]
-        inhalt = (("\n\n" if str(art).lower() in ("docx", "word") else "\n").join(args[2:])) if len(args) > 3 else args[2]  # one line or paragraph per argument is the easy way for a small model
+        if len(args) < 2:
+            raise ValueError("datei braucht die Art und den Inhalt, je Zeile ein Argument: datei(xlsx, Position;Betrag, Wartung;250, Summe;=SUMME(oben))")
+        art = args[0]
+        # a file name is optional (live 17.12.2026, Edge: the model took the first row for the name and lost it); one given is dropped from the rows, none is made from the content
+        kandidat = args[1].strip()
+        ist_name = bool(re.fullmatch(r"[\w\-. äöüÄÖÜß]{1,60}\.(?:docx|xlsx|txt|csv)", kandidat, re.I)) or (  # with the extension, or a short word without digits, list sign or cell separator before more content
+            len(args) > 2 and bool(re.fullmatch(r"[A-Za-zÄÖÜäöüß][\w\-äöüÄÖÜß]*(?: [A-Za-zÄÖÜäöüß][\w\-äöüÄÖÜß]*){0,2}", kandidat)))
+        name = kandidat if ist_name else ""
+        zeilen = args[2:] if name else args[1:]
+        if not zeilen:
+            raise ValueError("Inhalt fehlt: je Zeile ein Argument")
+        dateiname_ = name or dateien_modul.vorschlag_name(art, zeilen)
+        inhalt = ("\n\n" if str(art).lower() in ("docx", "word") else "\n").join(zeilen)  # one line or paragraph per argument is the easy way for a small model
         quelle = lauf.kontext + "\n" + lauf.anfrage + "\n" + lauf.daten
         pruef = _FORMEL.sub(" ", inhalt)  # a formula is calculated by the spreadsheet; its figures are the cells'
         v = V.unsupported(pruef, quelle)
