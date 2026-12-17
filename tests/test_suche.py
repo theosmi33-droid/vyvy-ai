@@ -539,3 +539,26 @@ def test_the_passage_reads_percent_signs_and_takes_the_answer_that_spans_two_sen
 def test_footnote_marks_of_the_source_are_removed_they_look_like_the_citations_of_the_answer():
     text, *_ = S.bereinigen("<p>Der Mindestlohn beträgt seit dem 1. Januar 2026 13,90 Euro.[42] Er gilt bundesweit.[a]</p>")
     assert "[42]" not in text and "[a]" not in text and "13,90 Euro." in text
+
+
+def test_the_passage_names_its_section_and_a_section_on_another_country_comes_after():
+    """Live 17.12.2026: "Pendlerpauschale 2026" was answered with "2 Euro pro km, 6 Euro geplant" – a sentence from the section on Austria."""
+    seite = ("<html><body><h2>Deutschland</h2><p>In Deutschland beträgt die Entfernungspauschale ab 2026 für jeden Kilometer 0,38 Euro.</p>"
+             "<h2>Österreich</h2><h3>Pendlereuro</h3><p>Der Pendlereuro beträgt 2 Euro pro km, für 2026 ist eine Erhöhung geplant.</p></body></html>")
+    text, *_ = S.bereinigen(seite)
+    staemme = [S._falte(S._stamm(w)) for w in dict.fromkeys(S._woerter("Pendlerpauschale 2026 Kilometer"))]
+    p = S._passage(text, staemme)
+    assert p.startswith("[Deutschland]") and "0,38" in p
+    p_at = S._passage(text, [S._falte(S._stamm(w)) for w in dict.fromkeys(S._woerter("Pendlereuro Österreich 2026"))])
+    assert p_at.startswith("[Österreich › Pendlereuro]")
+
+
+def test_a_page_about_another_country_is_marked_and_its_pointer_to_germany_is_followed():
+    seiten = {"https://de.wikipedia.org/wiki/Pendlerpauschale": '<html><title>Pendlerpauschale</title><body><p>Dieser Artikel behandelt die Situation in Österreich. Zur Situation in Deutschland siehe <a href="/wiki/Entfernungspauschale">Entfernungspauschale</a>.</p><p>Der Pendlereuro beträgt 2 Euro pro km, für 2026 ist eine Erhöhung geplant.</p></body></html>',
+              "https://de.wikipedia.org/wiki/Entfernungspauschale": "<html><title>Entfernungspauschale</title><body><p>Die Entfernungspauschale in Deutschland beträgt ab 2026 für jeden Kilometer der Pendlerpauschale 0,38 Euro.</p></body></html>"}
+    netz = Netz(seiten)
+    m = S.Suchmotor(roh=netz, einstellungen=S.Einstellungen(organisation_erlaubt=True, nutzer_erlaubt=True), quellen=tuple(q for q in S.STANDARD if q.id == "wikipedia"))
+    t = m.suche("Pendlerpauschale 2026 Kilometer", nachricht="Wie hoch ist die Pendlerpauschale 2026 pro Kilometer?")
+    assert "https://de.wikipedia.org/wiki/Entfernungspauschale" in netz.abrufe
+    assert t[0].url.endswith("/Entfernungspauschale") and "0,38" in t[0].auszug
+    assert any(x.url.endswith("/Pendlerpauschale") and x.auszug.startswith("[Österreich]") for x in t)

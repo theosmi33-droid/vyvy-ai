@@ -95,6 +95,7 @@ class Anbieter(Protocol):
 
 
 # ---- Bereinigen: what comes from the web is data ---------------------------------------------------------------------------------------------------------------------------
+UEBERSCHRIFT = "\u00a7\u00a7 "  # marks the line of a heading in the indexed text
 _BEIWERK = ("script", "style", "noscript", "svg", "template", "iframe", "nav", "header", "footer", "aside", "form")  # what stands on every page and is never what was asked: menus, tables of contents, side bars (live 17.12.2026: the table of contents of an article was the passage for "Mindestlohn 2026")
 _LEER = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
@@ -134,8 +135,12 @@ class _Text(HTMLParser):
                 self.links.append((h, ""))
         if tag in ("p", "br", "div", "li", "tr", "td", "th", "h1", "h2", "h3", "h4", "a"):
             self.teile.append("\n" if tag != "a" else " ")
+        if tag in ("h2", "h3", "h4") and not self._aus:
+            self.teile.append(UEBERSCHRIFT + tag[1] + " ")  # the section a passage stands in is part of its meaning (live 17.12.2026: a sentence from the section on Austria answered a question on Germany)
 
     def handle_endtag(self, tag):
+        if tag in ("h2", "h3", "h4"):
+            self.teile.append("\n")
         if tag in _BEIWERK:
             self._aus = max(0, self._aus - 1)
         if self._versteckt and self._versteckt[-1][0] == tag:
@@ -169,7 +174,8 @@ def bereinigen(rohtext: str, max_zeichen: int = 20_000) -> tuple[str, str, list[
         pass
     text = re.sub(r"[ \t\r\f\v]+", " ", V.normalisiere("".join(p.teile)))
     text = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", " ", text)
-    text = re.sub(r"\[\s*(?:\d{1,3}|[a-z]|Anm\.?\s*\d+)\s*\]", "", text)  # footnote marks of the source ("[42]") look like the citations of the answer (live 17.12.2026: "13,90 € [42]")
+    text = re.sub(r"\[\s*(?:\d{1,3}|[a-z]|Anm\.?\s*\d+)\s*\]", "", text)
+    text = re.sub(r"(?i)\[\s*(?:Bearbeiten|Quelltext bearbeiten)(?:\s*\|\s*(?:Bearbeiten|Quelltext bearbeiten))*\s*\]", "", text)  # edit links beside headings  # footnote marks of the source ("[42]") look like the citations of the answer (live 17.12.2026: "13,90 € [42]")
     saetze = re.split(r"(?<=[.!?])\s+|\n+", text)
     marken: list[str] = []
     titel, m_titel = _pruefe_kurz(html.unescape(p.titel))
@@ -393,23 +399,39 @@ def nur_menschliche_worte(frage: str, nachricht: str) -> str:
 def _passage(text: str, staemme: list[str], laenge: int = 600) -> str:
     """The passage of a page that answers: the sentence with the most words of the question (a figure in it counts extra), with its neighbours up to `laenge` characters. The snippet of the
     index (28 words around a match) cut off what was asked (live 17.12.2026: "wie viel Prozent ohne Kinder" – the article on Kurzarbeitergeld says it, the snippet did not)."""
-    saetze = [x.strip() for x in re.split(r"(?<=[.!?])\s+|\n+", text) if x.strip()]
+    zeilen = [x.strip() for x in re.split(r"(?<=[.!?])\s+|\n+", text) if x.strip()]
+    saetze, abschnitt, pfad = [], [], {}
+    for z in zeilen:
+        if (u := re.match(re.escape(UEBERSCHRIFT) + r"([234])\s*(.*)", z)):
+            ebene = int(u.group(1))
+            pfad = {e: t for e, t in pfad.items() if e < ebene} | {ebene: u.group(2).strip()[:50]}  # a new section ends the ones below it
+            continue
+        saetze.append(z)
+        abschnitt.append(" › ".join(pfad[e] for e in sorted(pfad) if pfad[e]))
     if not saetze or not staemme:
         return ""
     gefaltet = [_falte(x.replace("%", " Prozent ")) for x in saetze]  # "60 %" answers "wie viel Prozent"
-    punkte = [sum(1 for st in staemme if st in gefaltet[j] or st in gefaltet[min(j + 1, len(saetze) - 1)]) + (0.5 if re.search(r"\d", saetze[j]) else 0) for j in range(len(saetze))]  # a sentence with the next: an answer often spans two (60 % … / with a child 67 %)
+    fremd = [any(not _gefragt(land, staemme) for land in _ANDERES_LAND.findall(a)) for a in abschnitt]
+    naechster = [j + 1 if j + 1 < len(saetze) and abschnitt[j + 1] == abschnitt[j] else j for j in range(len(saetze))]  # the window stays inside its section
+    punkte = [sum(1 for st in staemme if st in gefaltet[j] or st in gefaltet[naechster[j]]) + (0.5 if re.search(r"\d", saetze[j]) else 0) - (1.5 if fremd[j] else 0) for j in range(len(saetze))]
+    # a sentence with the next: an answer often spans two (60 % … / with a child 67 %); a section on another country than the question names comes after (the region of the assistant is Germany)
     i = max(range(len(saetze)), key=lambda j: (punkte[j], -j))
     if punkte[i] < 1:
         return ""
-    lo, hi = i, min(i + 1, len(saetze) - 1)
+    lo, hi = i, naechster[i]
     teil = " ".join(saetze[lo:hi + 1])
-    while len(teil) < laenge and (lo > 0 or hi < len(saetze) - 1):
-        if hi < len(saetze) - 1 and (hi - i <= i - lo or lo == 0):
+    while len(teil) < laenge:
+        hoch = hi < len(saetze) - 1 and abschnitt[hi + 1] == abschnitt[i]
+        runter = lo > 0 and abschnitt[lo - 1] == abschnitt[i]
+        if not (hoch or runter):
+            break
+        if hoch and (hi - i <= i - lo or not runter):
             hi += 1
         else:
             lo -= 1
         teil = " ".join(saetze[lo:hi + 1])
-    return teil[:laenge] + (" …" if len(teil) > laenge else "")
+    kopf = f"[{abschnitt[lo]}] " if abschnitt[lo] else ""
+    return kopf + teil[:laenge] + (" …" if len(teil) > laenge else "")
 
 
 def _genauer(links: list[tuple[str, str]], titel: str, frage: str) -> str:
@@ -422,6 +444,19 @@ def _genauer(links: list[tuple[str, str]], titel: str, frage: str) -> str:
     worte = {_falte(w) for w in _woerter(frage)}
     passend = [h for h, klammer in kandidaten if any(_falte(_stamm(w)) in _falte(klammer) for w in worte)]
     return (passend or [h for h, klammer in kandidaten if klammer == "Deutschland"] or [""])[0]
+
+
+def _gefragt(land: str, staemme: list[str]) -> bool:
+    return any(_falte(land).startswith(st) for st in staemme if len(st) >= 4)
+
+
+def land_der_seite(text: str) -> str:
+    """The country a page is about, from its beginning: the first country its introduction names ("Dieser Artikel behandelt die Situation in Österreich. Zur Situation in Deutschland siehe …")."""
+    m = re.search(r"(?i)\b(Deutschland|" + _ANDERES_LAND.pattern.split("\\b(", 1)[1].rsplit(")\\b", 1)[0] + r")\b", text[:500])
+    return m.group(1) if m else ""
+
+
+_ANDERES_LAND = re.compile(r"(?i)\b(Österreich|Oesterreich|Schweiz|Liechtenstein|Luxemburg|Belgien|Frankreich|Niederlande|Italien|Polen|Dänemark|Vereinigte[nm]? Staaten|USA|Vereinigte[sn]? Königreich)\b")
 
 
 def _falte(text: str) -> str:
@@ -562,6 +597,12 @@ class Suchmotor:
             try:
                 links = self._seite(q, q.start[0].replace("{titel}", urllib.parse.quote(t)))
                 n += 1
+                zeile = self.db.execute("SELECT text FROM volltext WHERE url=?", (q.start[0].replace("{titel}", urllib.parse.quote(t)),)).fetchone()
+                if zeile and (verweis := re.search(r"(?i)in\s+Deutschland\s+siehe\s+([^.|\n]{3,60})", zeile[0][:600])) and not _gefragt(land_der_seite(zeile[0]) or "Deutschland", [_falte(w) for w in _woerter(frage)]):
+                    ziel = next((h for h, txt in links if txt and txt.strip() and txt.strip() in verweis.group(1)), "")  # "Zur Situation in Deutschland siehe Entfernungspauschale": the page for the region of the assistant
+                    if ziel:  # the word the person used stays in the title: "Pendlerpauschale: Entfernungspauschale – Wikipedia"
+                        self._seite(q, urllib.parse.urljoin(q.start[0].replace("{titel}", ""), ziel), vor=t)
+                        n += 1
                 if (genauer := _genauer(links, t, frage)):  # a disambiguation ("Grundfreibetrag" -> "Grundfreibetrag (Deutschland)"; live 17.12.2026)
                     self._seite(q, urllib.parse.urljoin(q.start[0].replace("{titel}", ""), genauer))
                     n += 1
@@ -611,6 +652,9 @@ class Suchmotor:
         out = []
         for u, qid, t, a, b, ab, text in zeilen:
             stelle = _passage(text, staemme)
+            land = land_der_seite(text)
+            if land and land.lower() != "deutschland" and not _gefragt(land, staemme):  # a page about another country than the question names: marked and ranked after (live 17.12.2026: "Pendlerpauschale" is the Austrian rule)
+                stelle, b = f"[{land}] " + stelle, b / 2
             if 2 * sum(len(st) for st in staemme if st in _falte(f"{t} {stelle}")) >= gesamt:  # the passage that is shown must carry the question, not the page somewhere: a long page holds nearly every everyday word (live: "Pause" answered with the article on Kurzarbeit)
                 out.append(Treffer(t, u, stelle or a.strip(), qid, -b * self.quellen[qid].gewicht if qid in self.quellen else -b, ab))
         jahre = set(re.findall(r"\b(?:19|20)\d{2}\b", frage))  # a question that names a year asks for that state: a page that mentions it comes first (live 17.12.2026: the law text "12 Euro ab 2022" before the value for 2026)
