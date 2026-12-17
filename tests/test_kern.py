@@ -186,7 +186,7 @@ def test_the_last_steps_can_only_answer():
         seen.append(schema_["properties"]["aktion"]["enum"])
         return json.dumps({"aktion": "datum", "args": [["heute", "morgen", "übermorgen", "gestern", "nächsten Montag", "nächsten Dienstag", "nächsten Freitag", "nächsten Sonntag"][len(seen) % 8]], "text": ""})
 
-    K.loese(chat, "Frage", HEUTE)
+    K.loese(chat, "Welcher Wochentag ist der 3. Mai 2027?", HEUTE)
     assert seen[0][0] == "antwort" and len(seen[0]) > 1 and seen[-1] == ["antwort"] and seen[-2] == ["antwort"]
 
 
@@ -1305,10 +1305,14 @@ def test_small_hardware_gets_fewer_wrong_turns():
     - "Hallo, ich bin heute ziemlich müde." was held to the rule for current facts, then answered with "Ein Kalender ist … nicht verbunden" (g08-1);
     - the prompt shows that several steps fit into one expression, that lists have one item per line, and that a discount names deduction and final amount."""
     protokoll = "Fasse diese Stichpunkte zu einem kurzen Protokoll zusammen: Beginn 9:00, Teilnehmer Weber und Fischer, Beschluss: Budget um 10 Prozent erhöhen."
-    chat = skript({"aktion": "antwort", "art": "wissen", "text": "Protokoll\n- Beginn 9:00\n- Teilnehmer: Weber, Fischer\n- Beschluss: Budget um 10 Prozent erhöhen"})
-    r = K.loese(chat, protokoll, HEUTE)
-    werkzeuge = chat.gesehen[0][0].split("Werkzeuge nur")[-1]
-    assert r["status"] == "answered" and "- rechne(" not in werkzeuge and "- prozent(" not in werkzeuge and "- zeit(" not in werkzeuge and "- datum(" in werkzeuge, r
+    schemata = []
+
+    def chat_s(msgs, schema_, max_tokens, timeout=None, tools=None):
+        schemata.append(schema_["properties"]["aktion"]["enum"])
+        return json.dumps({"aktion": "antwort", "art": "wissen", "text": "Protokoll\n- Beginn 9:00\n- Teilnehmer: Weber, Fischer\n- Beschluss: Budget um 10 Prozent erhöhen"})
+
+    r = K.loese(chat_s, protokoll, HEUTE)
+    assert r["status"] == "answered" and not {"rechne", "prozent", "zeit"} & set(schemata[0]), schemata  # no calculator for a work result (the prompt stays the same: cache)
     chat = skript({"aktion": "antwort", "art": "wissen", "text": "Das tut mir leid. Eine kurze Pause und ein Glas Wasser helfen oft."})
     assert K.loese(chat, "Hallo, ich bin heute ziemlich müde.", HEUTE)["status"] == "answered"
     chat = skript(*[{"aktion": "antwort", "art": "wissen", "text": "Heute hat der DAX 18.000 Punkte."}] * 4)
@@ -1340,3 +1344,24 @@ def test_false_alarms_and_gaps_the_auditor_found_on_17_12_2026():
         assert r["status"] != "answered", (frage, r)
     # 100 is no allowed mechanic without a rate in the request
     assert K.nachgerechnet({Decimal(100)}, K.Lauf(anfrage="Wie viele Kunden haben wir?", heute=HEUTE)) == set()
+
+
+def test_a_plain_question_is_answered_in_one_model_call_and_a_calculation_still_gets_its_tools():
+    """Speed is a P0 criterion (user 17.12.2026). Measured on Edge: 59 of 155 suite tasks – plain knowledge and chat – first called rechne without anything to calculate, were refused and
+    asked again (two model calls, 8 s instead of about 4). Depth by need: without a figure, calculation word, time or date the first step can only answer."""
+    seen = []
+
+    def chat(msgs, schema_, max_tokens, timeout=None, tools=None):
+        seen.append(schema_["properties"]["aktion"]["enum"])
+        return json.dumps({"aktion": "antwort", "art": "wissen", "text": "Canberra."})
+
+    r = K.loese(chat, "Wie heißt die Hauptstadt von Australien?", HEUTE)
+    assert r["status"] == "answered" and seen == [["antwort"]] and r["zeiten"]["modellaufrufe"] == 1, (seen, r)
+    for frage, erwartet in (("Ein Laptop kostet 849 Euro netto. Was kostet er brutto bei 19 Prozent?", {"rechne", "prozent"}), ("Welcher Wochentag ist der 3. Mai 2027?", {"datum"}),
+                            ("Wann endet ein Termin, der um 13:15 Uhr beginnt und 50 Minuten dauert?", {"zeit"}), ("Wie lange dauert es bis Weihnachten?", {"datum"})):
+        seen.clear()
+        K.loese(chat, frage, HEUTE)
+        assert erwartet <= set(seen[0]), (frage, seen[0])
+    seen.clear()  # a follow-up without figures keeps the tools of the conversation
+    K.loese(chat, "Und mit 5 Prozent Rabatt?", HEUTE, verlauf=[{"role": "user", "content": "Ein Monitor kostet 240 Euro netto."}, {"role": "assistant", "content": "Das ist ein Preis."}])
+    assert {"rechne", "prozent"} <= set(seen[0]), seen

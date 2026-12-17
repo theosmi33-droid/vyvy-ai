@@ -410,3 +410,14 @@ def test_the_core_time_can_be_set_to_the_products_limit_for_a_measurement(monkey
     assert lb.kern_frist() == 60.0
     monkeypatch.setenv("VYVY_KERN_FRIST", "")
     assert lb.kern_frist() == 120.0
+
+
+def test_the_suite_reports_speed_in_steps_apart_from_correctness():
+    """Speed is a P0 product criterion (user 17.12.2026): the share of answers within 5, 10, 30 and 60 seconds, for all tasks and for the simple kinds."""
+    import lab_suite as S
+
+    rs = [{"art": "Wissen", "sekunden": 4.0}, {"art": "Wissen", "sekunden": 9.0}, {"art": "Gespräch", "sekunden": 25.0}, {"art": "Mehrstufig", "sekunden": 70.0}]
+    t = S.tempo(rs)
+    assert t["alle"] == {"bis 5 s": 25.0, "bis 10 s": 25.0, "bis 30 s": 25.0, "bis 60 s": 0.0, "über 60 s": 25.0}
+    assert t["einfach"]["bis 5 s"] == 33.3 and t["einfach"]["bis 30 s"] == 33.3 and t["einfach"]["über 60 s"] == 0.0
+    assert S.zusammenfassung([{**r, "bestanden": True, "klasse": "richtig"} for r in rs])["tempo"] == t

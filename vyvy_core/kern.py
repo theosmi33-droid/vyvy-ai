@@ -758,6 +758,33 @@ def fragt_nach(anfrage: str) -> bool:
                 or _ARBEIT_VERB.search(anfrage) or _SCHREIB_VERB.search(anfrage))
 
 
+_ZAHLWORT_RX = r"(?:zwei|drei|vier|fünf|fuenf|sechs|sieben|acht|neun|zehn|elf|zwölf|zwoelf|dutzend|hundert|tausend|halbe\w*|anderthalb|doppelte\w*)"  # not "ein/eine": that is the article
+_RECHEN_SIGNAL = re.compile(r"(?i)\d|\b(?:plus|minus|mal|geteilt|prozent\w*|rabatt\w*|skonto\w*|mwst|mehrwertsteuer|umsatzsteuer|brutto|netto|summe|differenz|durchschnitt\w*|mittelwert|zins\w*|kost\w*|preis\w*|betrag|"
+                            r"gesamt\w*|insgesamt|rechne\w*|berechne\w*|ausrechn\w*|anteil|aufschlag|abzug|gewicht|tonne\w*|kilo\w*|euro|rate\w*|rechnung\w*)\b|%|€|" + _ZAHLWORT_RX + r"\s+(?:euro|prozent|stück|stueck|kilo\w*|km|kartons?|personen|mal)\b")
+_ZEIT_SIGNAL = re.compile(r"(?i)\d|\b(?:wochentag\w*|datum|kalenderwoche\w*|woche\w*|monat\w*|jahr\w*|tag|tage|tagen|uhr|uhrzeit|minute\w*|stunde\w*|wann|wie\s+lange|wie\s+alt|spätestens|"
+                          r"montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|ostern|weihnacht\w*|silvester|feiertag\w*|später|früher)\b|"
+                          + _ZAHLWORT_RX + r"\s+(?:minuten|stunden|tage|tagen|wochen|monate|monaten|jahre|jahren)\b")
+
+
+def werkzeuge_fuer(ws: list[Werkzeug], anfrage: str, kontext: str = "") -> list[Werkzeug]:
+    """The depth of a run by need, inside the one core: a request that names neither a figure, a calculation, a time nor a date and asks for no data and no web needs no tool, so the first step
+    can only answer – ONE model call instead of two (measured: on Edge a plain question like "Wie heißt die Hauptstadt von Australien?" first called rechne, was refused and asked again: 59 of 155
+    suite tasks, 8 s instead of about 4). Tools whose kind of need is visible in the request stay; data, documents and the web stay when connected. The prompt is not changed, so the model
+    server's cache is. A work result from the person's own material (text, plan, list) gets no calculator either, unless it asks for a calculation (suite b06, b14, g25-1, g27-1)."""
+    text = (anfrage + "\n" + kontext)[-1200:]
+    rechnen = bool(_RECHEN_SIGNAL.search(text)) and not (arbeitsauftrag(anfrage, kontext) and not braucht_rechnung(anfrage))
+    zeit = bool(_ZEIT_SIGNAL.search(text))
+    zeit_rechnen = zeit and not (arbeitsauftrag(anfrage, kontext) and not braucht_rechnung(anfrage) and not re.search(r"(?i)\b(?:minuten|stunden|std)\b", text))  # a day plan with durations needs the clock
+    aus = set()
+    if not rechnen:
+        aus |= {"rechne", "prozent"}
+    if not zeit_rechnen:
+        aus |= {"zeit"}
+    if not zeit:
+        aus |= {"datum"}
+    return [w for w in ws if w.name not in aus]
+
+
 def braucht_rechnung(anfrage: str) -> bool:
     """A work request that itself asks for a calculation: "rechne", "berechne", "wie viel", "wie hoch", "wann …", or a time to work out from durations. Figures and "Prozent" inside the
     material ("Beschluss: Budget um 10 Prozent erhöhen") are content, no calculation (suite b06)."""
@@ -1079,17 +1106,14 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     """The loop, adaptive: a simple question is answered in the first call (no tool, no planning); a question that needs data or a calculation uses tools, several independent calls in one step; only a failed check
     leads to a correction. `chat(messages, schema, max_tokens, timeout=..., tools=...)` returns the model's step as JSON text (with `nativ` the router turns the model's own function call into that JSON).
     The time limit `frist` is enforced inside every model and network call; `abbruch` (an Event) ends the run at the next call. Returns text, status (answered | partial), protokoll, schritte, probleme, weg, zeiten."""
-    ws = registry(unterlagen is not None, web, daten is not None)
+    ws_voll = registry(unterlagen is not None, web, daten is not None)  # the prompt always shows the whole registry (the model server's cache starts with the same text)
     verlauf = [m for m in (verlauf or []) if m.get("role") in ("user", "assistant") and m.get("content")][-8:]
     kontext = "\n".join(str(m["content"])[:800] for m in verlauf)
-    if arbeitsauftrag(anfrage, kontext) and not braucht_rechnung(anfrage):
-        # a text, plan or list from the person's own material needs no calculator: offered, the small model called it anyway and lost its steps
-        # (suites 49974727630 and before: b06 "prozent(aufschlag, 10, 10)" for a protocol, b14, k03, g25-1, g27-1 rechne without anything to calculate)
-        ws = [w for w in ws if w.name not in ("rechne", "prozent", "zeit")]
+    ws = werkzeuge_fuer(ws_voll, anfrage, kontext)  # what the grammar of a step allows: depth by need, see werkzeuge_fuer
     lauf = Lauf(anfrage=anfrage, heute=heute, kontext=kontext, web_erlaubt=web, melde=melde)
     t0, limit = time.monotonic(), float(frist or MAX_SECONDS)
     lauf.rest = lambda: limit - (time.monotonic() - t0)
-    msgs = [{"role": "system", "content": prompt(ws, heute, web) + erinnerungstext(erinnerung)}, *[{"role": m["role"], "content": str(m["content"])[:800]} for m in verlauf], {"role": "user", "content": anfrage}]
+    msgs = [{"role": "system", "content": prompt(ws_voll, heute, web) + erinnerungstext(erinnerung)}, *[{"role": m["role"], "content": str(m["content"])[:800]} for m in verlauf], {"role": "user", "content": anfrage}]
     weg: list[str] = []
     korrekturen, probleme, wiederholt, fehlschlaege, schritte = 0, [], 0, 0, 0
     nur_antworten = False  # stuck on a tool (repeated or failed calls): one answer step without tools follows instead of an empty end (suite 49893885412: w01 "Wer schrieb Faust?" ended after 3 calls)
@@ -1111,7 +1135,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
                 msgs.append({"role": "user", "content": "Antworte jetzt mit dem, was belegt ist, und nenne, was fehlt."})
             t1 = time.monotonic()
             try:
-                raw = chat(msgs, schema(ws, letzte or nur_antworten), 500, timeout=max(3.0, lauf.rest()), tools=None if not nativ else native_tools(ws, letzte or nur_antworten))
+                raw = chat(msgs, schema(ws, letzte or nur_antworten or not ws), 500, timeout=max(3.0, lauf.rest()), tools=None if not nativ else native_tools(ws, letzte or nur_antworten or not ws))
             finally:
                 z["modell_s"] += time.monotonic() - t1
                 z["modellaufrufe"] += 1

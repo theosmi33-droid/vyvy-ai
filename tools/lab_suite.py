@@ -196,7 +196,21 @@ def _stat(rs: list[dict]) -> dict:
 
 def zusammenfassung(ergebnisse: list[dict]) -> dict:
     arten = sorted({r["art"] for r in ergebnisse})
-    return {"gesamt": _stat(ergebnisse), "je_art": {a: _stat([r for r in ergebnisse if r["art"] == a]) for a in arten}, "klassen": K.klassen_zaehlen(ergebnisse)}
+    return {"gesamt": _stat(ergebnisse), "je_art": {a: _stat([r for r in ergebnisse if r["art"] == a]) for a in arten}, "klassen": K.klassen_zaehlen(ergebnisse), "tempo": tempo(ergebnisse)}
+
+
+TEMPO_STUFEN = ((5, "bis 5 s"), (10, "bis 10 s"), (30, "bis 30 s"), (60, "bis 60 s"), (float("inf"), "über 60 s"))
+EINFACH = ("Wissen", "Kreativ", "Schreiben", "Gespräch", "Datum")
+
+
+def tempo(ergebnisse: list[dict]) -> dict:
+    """Speed is a P0 product criterion (user 17.12.2026), counted apart from correctness: how many answers arrive within 5, 10, 30, 60 seconds, for all tasks and for the simple kinds (knowledge,
+    chat, short texts, dates). The targets (3 to 10 s for a simple office task, 60 s only as a maximum) are proposals, not achieved performance."""
+    def stufen(rs: list[dict]) -> dict:
+        n = len(rs) or 1
+        return {name: round(100 * sum(1 for r in rs if (r["sekunden"] or 0) <= grenze and (r["sekunden"] or 0) > vor) / n, 1)
+                for (grenze, name), vor in zip(TEMPO_STUFEN, [0] + [g for g, _ in TEMPO_STUFEN[:-1]])}
+    return {"alle": stufen(ergebnisse), "einfach": stufen([r for r in ergebnisse if r["art"] in EINFACH])}
 
 
 def aufgaben_satz(satz: str = "alt") -> list[dict]:
