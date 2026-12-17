@@ -238,3 +238,29 @@ def test_a_request_with_a_file_at_the_end_is_one_task_and_not_two_questions(tmp_
     r = lab.ask("A", "Schreibe mir eine Kündigung für meinen Vertrag beim Fitnessstudio FitPlus zum nächstmöglichen Termin und gib sie mir als Word-Datei.")
     assert [d["name"] for d in r["dateien"]] == ["Kündigung.docx"], r
     assert "Zu „" not in r["answer"] and r["status"] == "answered", r
+
+
+def test_a_pdf_is_din_a4_german_without_technical_properties_and_reads_like_the_answer(tmp_path):
+    """PDF is the form a letter or an invoice is usually passed on in (reportlab, BSD): the answer written out, A4, standard font (umlauts, „“, –, €), the title instead of the library's marks."""
+    pypdf = pytest.importorskip("pypdf")
+    pytest.importorskip("reportlab")
+    text = "# Rechnung\n\nSehr geehrte Damen und Herren,\n\nfür **drei Stunden Beratung** berechne ich Ihnen – wie vereinbart – 285,00 €.\n\n- Beratung\n- Anfahrt\n\n| Position | Betrag |\n|---|---|\n| Beratung | 285,00 € |\n| Gesamt | 339,15 € |\n\nMit freundlichen Grüßen\n[Ihr Name]"
+    f = D.erzeuge("pdf", "Rechnung", text, tmp_path)
+    assert f["name"] == "Rechnung.pdf" and f["art"] == "pdf" and Path(f["pfad"]).read_bytes()[:5] == b"%PDF-"
+    r = pypdf.PdfReader(f["pfad"])
+    seite = r.pages[0]
+    assert (round(float(seite.mediabox.width) / 72 * 2.54, 1), round(float(seite.mediabox.height) / 72 * 2.54, 1)) == (21.0, 29.7)
+    inhalt = " ".join(p.extract_text() for p in r.pages)
+    for erwartet in ("Rechnung", "Sehr geehrte Damen und Herren,", "drei Stunden Beratung", "– wie vereinbart –", "285,00 €", "339,15 €", "Mit freundlichen Grüßen", "[Ihr Name]"):
+        assert erwartet in inhalt, (erwartet, inhalt)
+    assert "**" not in inhalt and "|" not in inhalt
+    md = r.metadata or {}
+    assert not (md.get("/Author") or "") and "reportlab" not in str(md.get("/Producer", "")).lower() and "reportlab" not in str(md.get("/Creator", "")).lower(), md
+    assert md.get("/Title") == "Rechnung"
+
+
+def test_a_pdf_is_asked_for_as_an_output_and_a_pdf_to_read_is_no_request_for_a_file():
+    for frage in ("Schreibe mir einen Brief als PDF.", "Erstelle eine PDF-Datei mit der Absage für den Termin am Montag.", "Speichere das als PDF.", "Mach daraus ein PDF."):
+        assert D.dateiart(frage) == "pdf", frage
+    for frage in ("Fasse die PDF-Datei zusammen.", "Erstelle eine Zusammenfassung der PDF-Datei.", "Was steht in dieser PDF?", "Wie öffne ich ein PDF?", "Lies mir das PDF vor und schreibe die Summe auf."):
+        assert D.dateiart(frage) is None, frage

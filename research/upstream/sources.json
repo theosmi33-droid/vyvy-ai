@@ -1042,6 +1042,20 @@
    "note": "Python-Paket openpyxl; Sicherheitsmeldungen über OSV (PyPI)"
   },
   {
+   "repo": "reportlab/reportlab",
+   "license": "BSD-3-Clause",
+   "area": "documents",
+   "watch": [],
+   "focus": [
+    "pdf",
+    "fonts",
+    "security"
+   ],
+   "pinned": [],
+   "tracker": "Mercurial (hg.reportlab.com) und PyPI, nicht über die GitHub-API",
+   "note": "Python-Paket reportlab (PDF-Ausgabe); liefert die Schrift Bitstream Vera mit; Sicherheitsmeldungen über OSV (PyPI)"
+  },
+  {
    "repo": "google-ai-edge/LiteRT-LM",
    "license": "Apache-2.0",
    "area": "inference",

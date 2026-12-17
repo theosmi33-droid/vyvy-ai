@@ -1,4 +1,4 @@
-"""Files for the person: a Word document, a spreadsheet, a text file – written with python-docx and openpyxl (reuse before build, decision 17.12.2026).
+"""Files for the person: a Word document, a spreadsheet, a PDF, a text file – written with python-docx, openpyxl and reportlab (reuse before build, decision 17.12.2026).
 
 The file is the answer, written out: the model writes the content as it always writes (a letter with salutation and closing, a table as a Markdown table), the answer is checked like any answer,
 and this module renders exactly that text. So what the person reads in the conversation is what the file contains, and no tool arguments can go wrong.
@@ -17,12 +17,13 @@ from pathlib import Path
 from . import zahlformat as Z
 
 MAX_ZEICHEN = 1_000_000
-ARTEN = ("docx", "xlsx", "txt", "csv")
+ARTEN = ("docx", "xlsx", "pdf", "txt", "csv")
 _FORMEL_OK = re.compile(r"^=(?:(?:SUM|SUMME|AVERAGE|MITTELWERT|MIN|MAX|COUNT|ANZAHL|ROUND|RUNDEN)\([A-Z]{1,2}\d{1,4}(?::[A-Z]{1,2}\d{1,4})?(?:[;,]\s*\d+)?\)|[A-Z]{1,2}\d{1,4}|\d+(?:[.,]\d+)?|[-+*/() ])+$", re.I)
 _ENGLISCH = {"SUMME": "SUM", "MITTELWERT": "AVERAGE", "ANZAHL": "COUNT", "RUNDEN": "ROUND"}
 
 _VERB = re.compile(r"(?i)\b(?:erstell\w*|schreib\w*|mach\w*|erzeug\w*|speicher\w*|abspeicher\w*|exportier\w*|gib|gebe|formulier\w*|verfass\w*|liefer\w*|bereit\w*|sende|schick\w*)\b|\bals\b|\bzum\s+herunterladen\b")
 _FORMAT = (("docx", re.compile(r"(?i)\b(?:word\w*|docx)\b")), ("xlsx", re.compile(r"(?i)\b(?:excel\w*|xlsx|tabellendatei)\b")), ("csv", re.compile(r"(?i)\bcsv\b")),
+           ("pdf", re.compile(r"(?i)\bals\s+pdf\b|\b(?:ein|eine|einen)\s+pdf\b|\bpdf-?(?:datei|dokument)?\s+(?:erstell|erzeug|exportier|speicher)\w*")),  # a PDF to READ ("die PDF-Datei", "dieses PDF") asks for no file
            ("txt", re.compile(r"(?i)\b(?:textdatei|txt|text-datei)\b")))
 _FRAGE = re.compile(r"(?i)^\W*(?:was|wie|wer|wo|wann|warum|wieso|welche\w*|kann\s+ich|gibt\s+es|ist|sind)\b")
 
@@ -33,7 +34,7 @@ def dateiart(anfrage: str) -> str | None:
     if _FRAGE.search(anfrage) or not _VERB.search(anfrage):
         return None
     for art, rx in _FORMAT:
-        if rx.search(anfrage) and (re.search(r"(?i)\b(?:\w*datei|dokument|tabelle|brief|liste|vorlage)\w*\b|\bals\s+(?:word|excel|csv|txt|docx|xlsx)\b|\b(?:word|excel)\b", anfrage)):
+        if rx.search(anfrage) and (art == "pdf" or re.search(r"(?i)\b(?:\w*datei|dokument|tabelle|brief|liste|vorlage)\w*\b|\bals\s+(?:word|excel|csv|txt|docx|xlsx)\b|\b(?:word|excel)\b", anfrage)):
             return art
     return None
 
@@ -45,6 +46,7 @@ _ART_WOERTER = (("Absage", r"absag\w*"), ("Zusage", r"zusag\w*"), ("Einladung", 
 
 HINWEIS = {
     "docx": "Hinweis: Aus deiner Antwort entsteht automatisch eine Word-Datei. Schreibe nur den fertigen Text des Dokuments (ein Brief mit Anrede, ganzen Sätzen in Absätzen und Grußformel), ohne Einleitung und ohne Hinweis auf die Datei.",
+    "pdf": "Hinweis: Aus deiner Antwort entsteht automatisch eine PDF-Datei. Schreibe nur den fertigen Text des Dokuments (ein Brief mit Anrede, ganzen Sätzen in Absätzen und Grußformel; eine Rechnung oder Liste als Markdown-Tabelle), ohne Einleitung und ohne Hinweis auf die Datei.",
     "xlsx": "Hinweis: Aus deiner Antwort entsteht automatisch eine Excel-Datei. Schreibe nur die Tabelle als Markdown-Tabelle (erste Zeile Überschriften, dann eine Zeile je Position, wenn verlangt eine Summenzeile), ohne Einleitung und ohne Hinweis auf die Datei.",
     "csv": "Hinweis: Aus deiner Antwort entsteht automatisch eine CSV-Datei. Schreibe nur die Tabelle als Markdown-Tabelle (erste Zeile Überschriften), ohne Einleitung und ohne Hinweis auf die Datei.",
     "txt": "Hinweis: Aus deiner Antwort entsteht automatisch eine Textdatei. Schreibe nur den fertigen Text, ohne Einleitung und ohne Hinweis auf die Datei.",
@@ -72,7 +74,7 @@ def dateiname_aus(anfrage: str, text: str, art: str) -> str:
 def dateiname(name: str, art: str) -> str:
     """A safe file name: no path, no leading dot, only letters, digits, space, dot, dash, underscore; the extension of the kind."""
     stamm = Path(str(name).replace("\\", "/")).name
-    stamm = re.sub(r"\.(docx|xlsx|txt|csv)$", "", stamm, flags=re.I)
+    stamm = re.sub(r"\.(docx|xlsx|pdf|txt|csv)$", "", stamm, flags=re.I)
     stamm = re.sub(r"[^\wÄÖÜäöüß .\-]", "_", stamm).strip(" .-_")[:80] or "Datei"
     return f"{stamm}.{art}"
 
@@ -275,6 +277,88 @@ def _word(inhalt: str, ziel: Path, titel: str) -> None:
     d.save(ziel)
 
 
+_ZAHLZELLE = re.compile(r"(?i)^[-+]?\d[\d.,'’ ]*\s*(?:€|euro|eur|chf|fr\.|%|prozent)?$")
+
+
+def _pdf(inhalt: str, ziel: Path, titel: str) -> None:
+    """The same blocks as the Word file (headings, paragraphs, lists, tables, bold) on DIN A4. The font is Bitstream Vera, which ships with reportlab and is embedded (all German letters, „“, – and €;
+    the standard fonts of a PDF are not embedded and are drawn by the viewer)."""
+    try:
+        from reportlab.lib import colors
+        from reportlab.lib.enums import TA_RIGHT
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.styles import ParagraphStyle
+        from reportlab.lib.units import cm
+        from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    except ImportError:
+        raise ValueError("PDF-Dateien sind in dieser Umgebung nicht eingerichtet (reportlab fehlt)") from None
+    import os
+
+    import reportlab
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from xml.sax.saxutils import escape
+
+    schriften = Path(os.path.dirname(reportlab.__file__)) / "fonts"
+    for name, datei in (("Vera", "Vera.ttf"), ("VeraBd", "VeraBd.ttf"), ("VeraIt", "VeraIt.ttf"), ("VeraBI", "VeraBI.ttf")):
+        pdfmetrics.registerFont(TTFont(name, str(schriften / datei)))
+    pdfmetrics.registerFontFamily("Vera", normal="Vera", bold="VeraBd", italic="VeraIt", boldItalic="VeraBI")
+    normal = ParagraphStyle("normal", fontName="Vera", fontSize=10, leading=14.5, spaceAfter=8)
+    kopf = {1: ParagraphStyle("h1", parent=normal, fontName="VeraBd", fontSize=15, leading=19, spaceBefore=12, spaceAfter=6),
+            2: ParagraphStyle("h2", parent=normal, fontName="VeraBd", fontSize=12, leading=16, spaceBefore=12, spaceAfter=6)}
+    liste = ParagraphStyle("liste", parent=normal, leftIndent=16, bulletIndent=2, spaceAfter=3)
+    zelle = ParagraphStyle("zelle", parent=normal, fontSize=9, leading=12, spaceAfter=0)
+    zelle_rechts = ParagraphStyle("zelle_rechts", parent=zelle, alignment=TA_RIGHT)
+
+    def fett(t: str) -> str:
+        return re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", escape(t)).replace("**", "")
+
+    teile: list = []
+    zeilen = inhalt.strip().split("\n")
+    i = 0
+    while i < len(zeilen):
+        z = zeilen[i].rstrip()
+        if not z.strip():
+            i += 1
+            continue
+        if z.lstrip().startswith("|"):
+            block = []
+            while i < len(zeilen) and zeilen[i].strip().startswith("|"):
+                block.append(zeilen[i])
+                i += 1
+            reihen = tabellenzeilen("\n".join(block))
+            if reihen:
+                spalten = max(len(r) for r in reihen)
+                daten = [[Paragraph(fett(f"**{x}**" if r == 0 else x), zelle_rechts if r and _ZAHLZELLE.match(x) else zelle) for x in (reihe + [""] * (spalten - len(reihe)))] for r, reihe in enumerate(reihen)]
+                tabelle = Table(daten, colWidths=[(A4[0] - 5 * cm) / spalten] * spalten, repeatRows=1)
+                tabelle.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.5, colors.black), ("VALIGN", (0, 0), (-1, -1), "TOP"), ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#EEEEEE")),
+                                             ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4)]))
+                teile += [tabelle, Spacer(1, 10)]
+            continue
+        m = re.match(r"^(#{1,3})\s+(.*)$", z)
+        if m:
+            teile.append(Paragraph(fett(m.group(2).replace("**", "").strip()), kopf[min(len(m.group(1)), 2)]))
+            i += 1
+            continue
+        if _LISTE.match(z):
+            n = 0
+            while i < len(zeilen) and _LISTE.match(zeilen[i]):
+                n += 1
+                nummer = bool(re.match(r"^\s*\d", zeilen[i]))
+                teile.append(Paragraph(fett(_LISTE.sub("", zeilen[i]).strip()), liste, bulletText=f"{n}." if nummer else "•"))
+                i += 1
+            teile.append(Spacer(1, 6))
+            continue
+        absatz = [z]
+        i += 1
+        while i < len(zeilen) and zeilen[i].strip() and not zeilen[i].lstrip().startswith(("|", "#")) and not _LISTE.match(zeilen[i]):
+            absatz.append(zeilen[i].rstrip())
+            i += 1
+        teile.append(Paragraph("<br/>".join(fett(x.strip()) for x in absatz), normal))
+    SimpleDocTemplate(str(ziel), pagesize=A4, leftMargin=2.5 * cm, rightMargin=2.5 * cm, topMargin=2.5 * cm, bottomMargin=2.0 * cm,
+                      title=titel, author="", subject="", creator="", producer="", lang="de-DE").build(teile)
+
+
 def _excel(inhalt: str, ziel: Path, titel: str) -> None:
     try:
         import openpyxl
@@ -327,6 +411,8 @@ def erzeuge(art: str, name: str, inhalt: str, ordner: Path) -> dict:
         _word(inhalt, ziel, titel)
     elif art == "xlsx":
         _excel(inhalt, ziel, titel)
+    elif art == "pdf":
+        _pdf(inhalt, ziel, titel)
     elif art == "csv":
         zeilen = tabellenzeilen(inhalt)
         ziel.write_text("\n".join(";".join(z) for z in zeilen) + "\n", encoding="utf-8-sig")  # with the mark Excel needs for umlauts

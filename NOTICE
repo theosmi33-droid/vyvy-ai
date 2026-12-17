@@ -17,6 +17,12 @@ licenses and are not relicensed by it:
   transformers 4.57.6 (Apache-2.0), peft 0.17.1 (Apache-2.0), torch 2.4.1
   (BSD-3-Clause), bitsandbytes 0.50.2 (MIT), numpy 1.26.4 (BSD-3-Clause),
   sentence-transformers 5.1.2 (Apache-2.0). They are installed, not distributed.
+- Document and number libraries of the product, pinned in requirements.txt: Babel 2.19.0
+  (BSD-3-Clause), Pint 0.26.2 (BSD-3-Clause), python-docx 1.2.0 (MIT), openpyxl 3.1.5 (MIT),
+  reportlab 4.4.4 (BSD-3-Clause). They are installed, not distributed. reportlab ships the font
+  Bitstream Vera Sans (Copyright (c) 2003 Bitstream, Inc.; Bitstream Vera is a trademark of
+  Bitstream, Inc.; free license, see the file bitstream-vera-license.txt of the package); a
+  subset of it is embedded in the PDF files the product writes for the person.
 
 Reservation of rights for text and data mining (Article 4(3) of Directive
 (EU) 2019/790): the copyright holder reserves the use of this repository's

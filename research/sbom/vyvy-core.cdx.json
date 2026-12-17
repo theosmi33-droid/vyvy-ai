@@ -3,6 +3,11 @@
  "components": [
   {
    "bom-ref": "pkg:pypi/babel@2.19.0",
+   "licenses": [
+    {
+     "expression": "BSD-3-Clause"
+    }
+   ],
    "name": "Babel",
    "purl": "pkg:pypi/babel@2.19.0",
    "type": "library",
@@ -10,6 +15,11 @@
   },
   {
    "bom-ref": "pkg:pypi/pint@0.26.2",
+   "licenses": [
+    {
+     "expression": "BSD-3-Clause"
+    }
+   ],
    "name": "Pint",
    "purl": "pkg:pypi/pint@0.26.2",
    "type": "library",
@@ -53,6 +63,11 @@
   },
   {
    "bom-ref": "pkg:pypi/openpyxl@3.1.5",
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
    "name": "openpyxl",
    "purl": "pkg:pypi/openpyxl@3.1.5",
    "type": "library",
@@ -60,10 +75,27 @@
   },
   {
    "bom-ref": "pkg:pypi/python-docx@1.2.0",
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
    "name": "python-docx",
    "purl": "pkg:pypi/python-docx@1.2.0",
    "type": "library",
    "version": "1.2.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/reportlab@4.4.4",
+   "licenses": [
+    {
+     "expression": "BSD-3-Clause"
+    }
+   ],
+   "name": "reportlab",
+   "purl": "pkg:pypi/reportlab@4.4.4",
+   "type": "library",
+   "version": "4.4.4"
   },
   {
    "bom-ref": "pkg:github/PrismML-Eng/llama.cpp@ba8becbe83fc7026ead9775f9f9696b576f64417",
@@ -235,7 +267,7 @@
    }
   ]
  },
- "serialNumber": "urn:uuid:ae85528c-324d-5255-a6c3-42f3ed47418a",
+ "serialNumber": "urn:uuid:12f97094-ae2f-508f-a84d-56801c70cc2d",
  "specVersion": "1.5",
  "version": 1
 }
