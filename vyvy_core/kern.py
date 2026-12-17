@@ -343,6 +343,12 @@ def richtung_falsch(art: str, satz: Decimal, lauf: Lauf) -> str | None:
     return None
 
 
+def _ohne_werkzeug(grund: str, lauf: Lauf) -> str:
+    """The error of a tool called without anything to calculate, with the way on: the request itself (suite 49947200417 g17-1: told only "antworte direkt", the model answered
+    "Ich kann keine Rechnung erstellen …" instead of the cancellation it was asked for)."""
+    return f"{grund}. Hier ist nichts zu rechnen: antworte direkt ohne Werkzeug auf die Anfrage „{lauf.anfrage.strip()[:200]}“"
+
+
 def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=None, daten=None) -> str:
     """Run one tool; returns the observation text (untrusted data). Raises ValueError for a refused call."""
     args = [str(a) for a in args]
@@ -361,7 +367,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         n, expr = re.sub(r"\W", "", args[0].lower()) or "ergebnis", args[1]
         worte = [v for v in re.findall(r"[A-Za-zÄÖÜäöüß_]\w*", expr) if v.lower() not in lauf.rechnungen]
         if (not re.search(r"\d", expr) and len(worte) == len(re.findall(r"[A-Za-zÄÖÜäöüß_]\w*", expr))) or (len(worte) >= 2 and not re.search(r"[-+*/×÷()]|\d\s*x\s*\d", expr)):  # "Text für Abwesenheitsnotiz bis 5. Januar" evaluated to 5 (suite 49937235189 g27-1)  # suite 49937235189: writing tasks called rechne without anything to calculate and looped on "kein Ausdruck"
-            raise ValueError("rechne braucht einen Rechenausdruck mit Zahlen, z. B. rechne(summe, 4*120); gibt es nichts zu rechnen, antworte direkt ohne Werkzeug")
+            raise ValueError(_ohne_werkzeug("rechne braucht einen Rechenausdruck mit Zahlen, z. B. rechne(summe, 4*120)", lauf))
         erlaubt = T.numbers_in_text(lauf.daten)
         wert = T.safe_eval(expr, dict(lauf.rechnungen), erlaubt)
         lauf.genutzt |= {Decimal(x) for x in re.findall(r"\d+(?:\.\d+)?", expr)} | {lauf.rechnungen[v.lower()] for v in re.findall(r"[A-Za-z_]\w*", expr) if v.lower() in lauf.rechnungen}
@@ -384,6 +390,12 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         gw, satz = (T.safe_eval(a.replace("%", ""), dict(lauf.rechnungen), erlaubt) for a in args[1:3])
         if art != "veraenderung" and (falsch := richtung_falsch(art, satz, lauf)):
             raise ValueError(falsch)
+        saetze = {Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage + "\n" + lauf.daten)}
+        if art == "anteil" and satz not in saetze and gw in saetze:  # "anteil von 15 bei 240" is 15 percent of 240: the same product, the arguments only swapped (suite 49913864312 g10-1)
+            gw, satz = satz, gw
+        if art != "veraenderung" and satz not in saetze and satz not in set(lauf.rechnungen.values()):  # an amount used as a rate (suite 49947200417 m19: "Einkaufspreis 80, Verkaufspreis 120 Euro … Aufschlag in Prozent" as aufschlag(80, 120) = 176)
+            raise ValueError(f"{T.de_number(satz.normalize()) if satz != satz.to_integral_value() else int(satz)} ist kein Prozentsatz der Anfrage. Um wie viel Prozent sich ein Wert ändert: "
+                             f"prozent(veraenderung, alter Wert, neuer Wert)")
         if art == "veraenderung":  # suite 49937235189 m11: "Um wie viel Prozent ist er gestiegen?" had no kind and the model passed a figure of its own
             if not gw:
                 raise ValueError("alter Wert ist 0: keine Veränderung in Prozent")
@@ -461,6 +473,8 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
                 raise ValueError
             t1 = t0 + dt.timedelta(minutes=_minuten(" ".join(args[1:])))
         except (ValueError, IndexError):
+            if not re.search(r"\d", " ".join(args)):  # nothing to calculate (suite 49947200417 g17-2, g24-2, g25-2: a cancellation, a translation and a plan went to zeit without any time)
+                raise ValueError(_ohne_werkzeug("zeit braucht einen Zeitpunkt und eine Dauer", lauf)) from None
             raise ValueError("Format: Zeitpunkt (TT.MM.JJJJ HH:MM oder HH:MM) und Dauer (Minuten oder 3 Stunden 20 Minuten)") from None
         t = f"{T.WEEKDAYS[t1.weekday()]}, {t1.strftime('%d.%m.%Y %H:%M')} Uhr"
         lauf.daten += "\n" + t

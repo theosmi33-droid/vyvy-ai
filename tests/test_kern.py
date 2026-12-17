@@ -390,7 +390,7 @@ def test_the_percent_tool_calculates_exactly_by_kind_and_refuses_numbers_the_req
     assert "= 991,27" in K.fuehre_aus("prozent", ["aufschlag", "rabatt", "19", "brutto"], lauf)  # a named earlier result is a base
     assert "= 833" in K.fuehre_aus("prozent", ["ohne_aufschlag", "brutto", "19", "zurueck"], lauf)
     lauf2 = K.Lauf("Rechne 200 Euro plus 7 Prozent.", HEUTE)
-    assert "= 214" in K.fuehre_aus("prozent", ["aufschlag", "200", "7", "x"], lauf2) and "= 30" in K.fuehre_aus("prozent", ["anteil", "200", "15", "y"], K.Lauf("200 und 15", HEUTE))
+    assert "= 214" in K.fuehre_aus("prozent", ["aufschlag", "200", "7", "x"], lauf2) and "= 30" in K.fuehre_aus("prozent", ["anteil", "200", "15", "y"], K.Lauf("200 Euro und 15 Prozent", HEUTE))
     for bad in (["aufschlag", "980", "20", "x"], ["unbekannt", "980", "15", "x"], ["aufschlag", "980"]):
         with pytest.raises(ValueError):
             K.fuehre_aus("prozent", bad, lauf)
@@ -1099,3 +1099,28 @@ def test_the_calculator_never_drops_an_operand_and_reads_rates_and_averages():
     assert T.safe_eval("durchschnitt(1.250, 980, 1.430)", {}, umsatz) == 1220 and T.safe_eval("Summe(1.250, 980, 1.430)", {}, umsatz) == 3660
     with pytest.raises(ValueError):
         T.safe_eval("durchschnitt(1.250, 990)", {}, umsatz)  # 990 stands nowhere
+
+
+def test_a_tool_called_without_anything_to_calculate_points_back_to_the_request():
+    """Suite 49947200417 g17-1, g17-2, g24-2, g25-2: writing, translating and planning tasks called rechne or zeit without figures; told only to answer directly, the model wrote
+    "Ich kann keine Rechnung erstellen …"."""
+    frage = "Schreibe eine Absage für ein Meeting morgen, Anrede mit Sie."
+    for name, args in (("rechne", ["absage"]), ("zeit", ["morgen", "Meeting"])):
+        with pytest.raises(ValueError, match="antworte direkt ohne Werkzeug auf die Anfrage „Schreibe eine Absage"):
+            K.fuehre_aus(name, args, K.Lauf(anfrage=frage, heute=HEUTE))
+    with pytest.raises(ValueError, match="^Format"):
+        K.fuehre_aus("zeit", ["morgen 10", "x"], K.Lauf(anfrage="Wann endet es?", heute=HEUTE))  # with figures the format is the problem
+
+
+def test_an_amount_is_never_used_as_a_rate():
+    """Suite 49947200417 m19 (and five runs before): "Einkaufspreis 80 Euro, Verkaufspreis 120 Euro … Aufschlag in Prozent" as aufschlag(80, 120) = 176; g26-2 abzug(15, 12,99).
+    Replayed on every stored percentage call: 12 such calls refused, none of a correct calculation; anteil with swapped arguments is the same product and is taken."""
+    lauf = K.Lauf(anfrage="Einkaufspreis 80 Euro, Verkaufspreis 120 Euro. Wie hoch ist der Aufschlag in Prozent auf den Einkaufspreis?", heute=HEUTE)
+    with pytest.raises(ValueError, match="kein Prozentsatz der Anfrage.*veraenderung"):
+        K.fuehre_aus("prozent", ["aufschlag", "80", "120"], lauf)
+    assert "50" in K.fuehre_aus("prozent", ["veraenderung", "80", "120"], lauf)
+    lauf = K.Lauf(anfrage="Wie viel sind 15 Prozent von 240 Euro?", heute=HEUTE)
+    assert "36" in K.fuehre_aus("prozent", ["anteil", "15", "240"], lauf) and "36" in K.fuehre_aus("prozent", ["anteil", "240", "15"], lauf)
+    lauf = K.Lauf(anfrage="Ein Gerät kostet 980 Euro netto. Mit 10 Prozent Rabatt und 19 Prozent Steuer?", heute=HEUTE)
+    K.fuehre_aus("prozent", ["abzug", "980", "10", "netto"], lauf)
+    assert "1.049,58" in K.fuehre_aus("prozent", ["aufschlag", "netto", "19", "brutto"], lauf)  # a calculated base stays allowed
