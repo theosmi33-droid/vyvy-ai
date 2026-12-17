@@ -121,7 +121,7 @@
   "rejected": "decided against",
   "planned": "listed only, never selectable"
  },
- "snapshot_fetched": "2026-12-17T09:15:26Z",
+ "snapshot_fetched": "2026-12-17T09:41:52Z",
  "base_measurements": {
   "Vyvy AI 4GB": [
    {
@@ -137,32 +137,32 @@
     "n_runs": 3,
     "basis": "median over the newest 3 runs",
     "runs": [
+     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/50018999564",
      "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/48796177633",
-     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/48292212324",
-     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/48267289260"
+     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/48292212324"
     ],
     "measured_at": [
+     "2026-12-17T09:18:17Z",
      "2026-12-11T13:51:17Z",
-     "2026-12-09T11:31:18Z",
-     "2026-12-09T09:06:14Z"
+     "2026-12-09T11:31:18Z"
     ],
     "intent_correct": 60,
-    "decision_ms_median": 1466,
-    "decision_ms_p95": 2573,
-    "load_s": 14.97,
-    "first_decision_s": 25.84,
-    "peak_memory_mb": 2092.3,
+    "decision_ms_median": 1727,
+    "decision_ms_p95": 2939,
+    "load_s": 15.12,
+    "first_decision_s": 21.85,
+    "peak_memory_mb": 2094.1,
     "spread": {
      "intent_correct": [
       60,
       60
      ],
      "decision_ms_median": [
-      1146,
+      1466,
       2000
      ],
      "decision_ms_p95": [
-      2481,
+      2573,
       3448
      ],
      "load_s": [
@@ -252,43 +252,43 @@
     "n_runs": 2,
     "basis": "median over fewer than 3 runs (2)",
     "runs": [
-     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/48292212324",
-     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/48267289260"
+     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/50018999564",
+     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/48292212324"
     ],
     "measured_at": [
-     "2026-12-09T11:31:18Z",
-     "2026-12-09T09:06:14Z"
+     "2026-12-17T09:18:17Z",
+     "2026-12-09T11:31:18Z"
     ],
     "intent_correct": 77.0,
-    "decision_ms_median": 4488.0,
-    "decision_ms_p95": 10607.5,
-    "load_s": 10.48,
-    "first_decision_s": 81.53,
-    "peak_memory_mb": 4574.3,
+    "decision_ms_median": 5215.5,
+    "decision_ms_p95": 10966.5,
+    "load_s": 10.95,
+    "first_decision_s": 95.41,
+    "peak_memory_mb": 4589.55,
     "spread": {
      "intent_correct": [
       77,
       77
      ],
      "decision_ms_median": [
-      4366,
-      4610
+      4610,
+      5821
      ],
      "decision_ms_p95": [
       9820,
-      11395
+      12113
      ],
      "load_s": [
       8.57,
-      12.38
+      13.32
      ],
      "first_decision_s": [
-      65.01,
+      92.78,
       98.04
      ],
      "peak_memory_mb": [
-      4559.3,
-      4589.3
+      4589.3,
+      4589.8
      ]
     },
     "peak_memory_note": "peak during the measurement, whole process (model, adapter, context, runtime and Python); maximum resident set; memory on the graphics side (Metal) is not included - not comparable across platforms"
