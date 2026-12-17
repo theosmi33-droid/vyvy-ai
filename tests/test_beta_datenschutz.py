@@ -42,7 +42,8 @@ def test_the_interface_listens_on_this_machine_only():
 
 
 def test_the_addresses_the_web_search_can_reach_are_a_fixed_list():
-    erlaubt = {"nominatim.openstreetmap.org", "router.project-osrm.org", "de.wikipedia.org", "api.gdeltproject.org", "api.openalex.org", "www.gesetze-im-internet.de", "api.open-meteo.com", "geocoding-api.open-meteo.com",
+    erlaubt = {"nominatim.openstreetmap.org", "router.project-osrm.org", "de.wikipedia.org", "api.gdeltproject.org", "api.openalex.org", "www.gesetze-im-internet.de",
+               "data.bka.gv.at", "ogd.ris.bka.gv.at", "fedlex.data.admin.ch", "www.fedlex.admin.ch", "api.open-meteo.com", "geocoding-api.open-meteo.com",
                "overpass-api.de", "api.crossref.org"}
     from vyvy_core import suche
 

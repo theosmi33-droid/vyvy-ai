@@ -2,6 +2,7 @@
 
 import html
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -553,15 +554,125 @@ def test_the_passage_names_its_section_and_a_section_on_another_country_comes_af
     assert p_at.startswith("[Österreich › Pendlereuro]")
 
 
-def test_a_page_about_another_country_is_marked_and_its_pointer_to_germany_is_followed():
-    seiten = {"https://de.wikipedia.org/wiki/Pendlerpauschale": '<html><title>Pendlerpauschale</title><body><p>Dieser Artikel behandelt die Situation in Österreich. Zur Situation in Deutschland siehe <a href="/wiki/Entfernungspauschale">Entfernungspauschale</a>.</p><p>Der Pendlereuro beträgt 2 Euro pro km, für 2026 ist eine Erhöhung geplant.</p></body></html>',
+def test_the_legal_space_comes_from_the_persons_words_and_a_page_for_another_one_is_marked_or_its_pointer_followed():
+    """Germany, Austria and Switzerland are equal markets: nothing is assumed. Live 17.12.2026: the Austrian article "Pendlerpauschale" answered a question without a country."""
+    seiten = {"https://de.wikipedia.org/wiki/Pendlerpauschale": '<html><title>Pendlerpauschale</title><body><p>Dieser Artikel behandelt die Situation in Österreich. Zur Situation in Deutschland siehe <a href="/wiki/Entfernungspauschale">Entfernungspauschale</a>.</p><p>Der Pendlereuro beträgt 2 Euro pro km, für 2026 ist eine Erhöhung der Pendlerpauschale geplant.</p></body></html>',
               "https://de.wikipedia.org/wiki/Entfernungspauschale": "<html><title>Entfernungspauschale</title><body><p>Die Entfernungspauschale in Deutschland beträgt ab 2026 für jeden Kilometer der Pendlerpauschale 0,38 Euro.</p></body></html>"}
+    wiki = tuple(q for q in S.STANDARD if q.id == "wikipedia")
+    ein = S.Einstellungen(organisation_erlaubt=True, nutzer_erlaubt=True)
     netz = Netz(seiten)
-    m = S.Suchmotor(roh=netz, einstellungen=S.Einstellungen(organisation_erlaubt=True, nutzer_erlaubt=True), quellen=tuple(q for q in S.STANDARD if q.id == "wikipedia"))
-    t = m.suche("Pendlerpauschale 2026 Kilometer", nachricht="Wie hoch ist die Pendlerpauschale 2026 pro Kilometer?")
-    assert "https://de.wikipedia.org/wiki/Entfernungspauschale" in netz.abrufe
-    assert t[0].url.endswith("/Entfernungspauschale") and "0,38" in t[0].auszug
-    assert not any(x.url.endswith("/Pendlerpauschale") for x in t)  # with the page for Germany, the Austrian one is left out
-    m2 = S.Suchmotor(roh=Netz({k: v for k, v in seiten.items() if "Pendler" in k}), einstellungen=S.Einstellungen(organisation_erlaubt=True, nutzer_erlaubt=True), quellen=tuple(q for q in S.STANDARD if q.id == "wikipedia"))
-    t2 = m2.suche("Pendlerpauschale 2026 Kilometer", nachricht="Wie hoch ist die Pendlerpauschale 2026 pro Kilometer?")
-    assert t2 and t2[0].auszug.startswith("[Österreich]")  # without it, the other page stays, marked
+    t = S.Suchmotor(roh=netz, einstellungen=ein, quellen=wiki).suche("Pendlerpauschale 2026 Kilometer", nachricht="Wie hoch ist die Pendlerpauschale 2026 pro Kilometer?")
+    assert t and t[0].auszug.startswith("[Österreich]") and "Entfernungspauschale" not in " ".join(netz.abrufe)  # no country named: the page keeps its country, no other one is assumed
+    frage = "Wie hoch ist die Pendlerpauschale 2026 pro Kilometer in Deutschland?"
+    netz = Netz(seiten)
+    t = S.Suchmotor(roh=netz, einstellungen=ein, quellen=wiki).suche("Pendlerpauschale 2026 Kilometer Deutschland", nachricht=frage, rechtsraum=S.rechtsraum(frage))
+    assert t[0].url.endswith("/Entfernungspauschale") and "0,38" in t[0].auszug and not any(x.url.endswith("/Pendlerpauschale") for x in t)
+    frage = "Wie hoch ist die Pendlerpauschale 2026 in Österreich?"
+    t = S.Suchmotor(roh=Netz(seiten), einstellungen=ein, quellen=wiki).suche("Pendlerpauschale 2026 Österreich", nachricht=frage, rechtsraum=S.rechtsraum(frage))
+    assert t[0].url.endswith("/Pendlerpauschale") and not t[0].auszug.startswith("[")  # the country asked for needs no mark
+
+
+def test_the_index_holds_a_bounded_cache_and_keeps_no_word_of_the_person(tmp_path):
+    """Measured 17.12.2026: a full index in memory +91 MB of the process; as a file with an 8 MB cache no measurable growth. The search words are kept only as a checksum."""
+    pfad = str(tmp_path / "suche.sqlite")
+    m = S.Suchmotor(roh=Netz(), pfad=pfad, einstellungen=S.Einstellungen(organisation_erlaubt=True, nutzer_erlaubt=True))
+    assert m.db.execute("PRAGMA cache_size").fetchone()[0] == -8000
+    m.suche("Wann ist der Mindestlohn fällig?", nachricht="Wann ist der Mindestlohn fällig?")
+    gespeichert = [r[0] for r in m.db.execute("SELECT anfrage FROM anfragen")]
+    assert gespeichert and all(re.fullmatch(r"[0-9a-f]{64}", g) for g in gespeichert)
+    assert b"Mindestlohn f" not in open(pfad, "rb").read().replace(b"Mindestlohngesetz", b"")  # the page text may stand there, the question does not
+
+
+def test_the_lab_index_lies_in_a_file_never_in_memory(monkeypatch):
+    monkeypatch.delenv("VYVY_LAB_SUCHE", raising=False)
+    assert N._suchdatei().endswith("vyvy-suche.sqlite") and N._suchdatei() != ":memory:"
+
+
+def test_the_legal_space_is_read_from_the_persons_words_never_assumed():
+    assert S.rechtsraum("Wie lange ist die Probezeit in Österreich?") == "AT" and S.rechtsraum("Ich zahle in CHF.") == "CH"
+    assert S.rechtsraum("Kündigungsfrist nach deutschem Recht in Deutschland") == "DE" and S.rechtsraum("Wie lange ist die Probezeit?") == ""
+    assert S.rechtsraum("Unterschied zwischen Deutschland und der Schweiz") == ""  # several: none is chosen
+
+
+def test_citations_of_provisions_are_recognised():
+    assert S.normzitate("Nach § 622 Abs. 1 BGB und § 4 ArbZG; in der Schweiz Art. 335c OR, in Österreich § 1158 ABGB.") == [("§", "622", "BGB"), ("§", "4", "ArbZG"), ("Art.", "335c", "OR"), ("§", "1158", "ABGB")]
+    assert S.normzitate("seit § 5 Absatz der Regel, Art. 3 Satz") == []  # no abbreviation, no citation
+
+
+def test_hits_for_different_states_without_a_named_one_lead_to_a_question():
+    seiten = {"https://de.wikipedia.org/wiki/Probezeit": '<html><title>Probezeit</title><body><p>Probezeit bezeichnet</p><a href="/wiki/Probezeit_(Deutschland)">D</a><a href="/wiki/Probezeit_(%C3%96sterreich)">A</a></body></html>',
+              "https://de.wikipedia.org/wiki/Probezeit_(Deutschland)": "<html><title>Probezeit (Deutschland)</title><body><p>Die Probezeit dauert in Deutschland höchstens sechs Monate.</p></body></html>",
+              "https://de.wikipedia.org/wiki/Probezeit_(%C3%96sterreich)": "<html><title>Probezeit (Österreich)</title><body><p>Die Probezeit dauert in Österreich höchstens einen Monat.</p></body></html>"}
+    m = S.Suchmotor(roh=Netz(seiten), einstellungen=S.Einstellungen(organisation_erlaubt=True, nutzer_erlaubt=True), quellen=tuple(q for q in S.STANDARD if q.id == "wikipedia"))
+    t = m.suche("Probezeit höchstens", nachricht="Wie lange dauert die Probezeit höchstens?")
+    assert {x.land for x in t} >= {"DE", "AT"} and set(m.rueckfrage) == {"Deutschland", "Österreich"}
+    m.suche("Probezeit höchstens Österreich", nachricht="Wie lange dauert die Probezeit in Österreich höchstens?", rechtsraum="AT")
+    assert m.rueckfrage == [] and m.lokal("Probezeit höchstens Österreich")[0].land == "AT"
+
+
+def _norm_motor(seiten, rr):
+    netz = Netz(seiten)
+    m = S.Suchmotor(roh=netz, einstellungen=S.Einstellungen(organisation_erlaubt=True, nutzer_erlaubt=True), quellen=tuple(q for q in S.STANDARD if q.id in ("wikipedia", "gesetze", "ris", "fedlex")))
+    m.rechtsraum = rr
+    m.holer.neue_frage()
+    return m, netz
+
+
+def test_a_cited_provision_is_read_from_the_primary_source_of_its_state():
+    toc = '<items><item><title>Arbeitszeitgesetz</title><link>http://www.gesetze-im-internet.de/arbzg/xml.zip</link></item><item><title>Berufsbildungsgesetz</title><link>http://www.gesetze-im-internet.de/bbig_2005/xml.zip</link></item></items>'
+    m, netz = _norm_motor({"https://www.gesetze-im-internet.de/gii-toc.xml": toc, "https://www.gesetze-im-internet.de/bbig_2005/__20.html": "<html><body><p>§ 20 Probezeit: Das Berufsausbildungsverhältnis beginnt mit der Probezeit von höchstens vier Monaten.</p></body></html>",
+                           "https://www.gesetze-im-internet.de/arbzg/__4.html": "<html><title>§ 4 ArbZG</title><body><p>Die Arbeit ist durch im voraus feststehende Ruhepausen von mindestens 30 Minuten bei einer Arbeitszeit von mehr als sechs bis zu neun Stunden zu unterbrechen.</p></body></html>"}, "DE")
+    assert m._norm_de("§", "4", "ArbZG") == 1 and "Ruhepausen" in m.lokal("Ruhepausen Arbeitszeit")[0].auszug
+    assert m._norm_de("§", "20", "BBiG") == 1 and "https://www.gesetze-im-internet.de/bbig_2005/__20.html" in netz.abrufe  # the path from the table of contents, not a guess
+    ris = json.dumps({"OgdSearchResult": {"OgdDocumentResults": {"Hits": {"#text": "2"}, "OgdDocumentReference": [
+        {"Data": {"Metadaten": {"Bundesrecht": {"Kurztitel": "Allgemeines bürgerliches Gesetzbuch", "BrKons": {"ArtikelParagraphAnlage": "§ 0"}}}, "Dokumentliste": {"ContentReference": {"Urls": {"ContentUrl": [{"DataType": "Html", "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR1/NOR1.html"}]}}}}},
+        {"Data": {"Metadaten": {"Bundesrecht": {"Kurztitel": "Allgemeines bürgerliches Gesetzbuch", "BrKons": {"ArtikelParagraphAnlage": "§ 1158"}}}, "Dokumentliste": {"ContentReference": {"Urls": {"ContentUrl": [{"DataType": "Html", "Url": "https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR2/NOR2.html"}]}}}}}]}}})
+    seiten = {"https://ogd.ris.bka.gv.at/Dokumente/Bundesnormen/NOR2/NOR2.html": "<html><body><p>§ 1158. Das Dienstverhältnis kann während der Probezeit von einem Monat jederzeit gelöst werden.</p></body></html>"}
+
+    class RisNetz(Netz):
+        def __call__(self, url, **kw):
+            if url.startswith("https://data.bka.gv.at/ris/api/"):
+                self.abrufe.append(url)
+                return 200, "", ris.encode(), "application/json"
+            return super().__call__(url, **kw)
+
+    m, netz = _norm_motor({}, "AT")
+    m.holer.roh = netz = RisNetz(seiten)
+    assert m._norm_at("§", "1158", "ABGB") == 1 and "Titel=ABGB" in netz.abrufe[2] and "Suchworte=1158" in netz.abrufe[2]
+    assert m.lokal("Probezeit Monat")[0].land == "AT"
+    sparql = [{"results": {"bindings": [{"act": {"value": "https://fedlex.data.admin.ch/eli/cc/27/317_321_377"}}]}},
+              {"results": {"bindings": [{"file": {"value": "https://fedlex.data.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/27/317_321_377/20261001/de/html/or.html"}}]}}]
+    gesetz = '<html><body><article id="art_335_b"><p>Art. 335b Probezeit, ein Monat.</p></article><article id="art_335_c"><p>Art. 335c Das Arbeitsverhältnis kann im ersten Dienstjahr mit einer Kündigungsfrist von einem Monat gekündigt werden.</p></article><article id="art_336"><p>Art. 336 anderes</p></article></body></html>'
+    accept = []
+
+    class FedNetz(Netz):
+        def __call__(self, url, **kw):
+            if "sparqlendpoint?query=" in url:
+                self.abrufe.append(url)
+                accept.append(kw.get("accept"))
+                return 200, "", json.dumps(sparql.pop(0)).encode(), "application/sparql-results+json"
+            return super().__call__(url, **kw)
+
+    m, _ = _norm_motor({}, "CH")
+    m.holer.roh = fed = FedNetz({"https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/cc/27/317_321_377/20261001/de/html/or.html": gesetz})
+    assert m._norm_ch("Art.", "335c", "OR") == 1 and accept == ["application/sparql-results+json"] * 2
+    assert not any(u.startswith("https://fedlex.data.admin.ch/filestore") for u in fed.abrufe)  # the file store only through the portal (robots.txt of the data host)
+    t = m.lokal("Kündigungsfrist Dienstjahr")
+    assert t and t[0].land == "CH" and "Kündigungsfrist von einem Monat" in t[0].auszug and "336 anderes" not in t[0].auszug
+
+
+def test_the_kern_tells_the_model_to_ask_when_the_hits_hold_for_different_states_and_the_person_named_none():
+    seiten = {"https://de.wikipedia.org/wiki/Probezeit": '<html><title>Probezeit</title><body><p>Probezeit bezeichnet</p><a href="/wiki/Probezeit_(Deutschland)">D</a><a href="/wiki/Probezeit_(Schweiz)">S</a></body></html>',
+              "https://de.wikipedia.org/wiki/Probezeit_(Deutschland)": "<html><title>Probezeit (Deutschland)</title><body><p>Die Probezeit dauert in Deutschland höchstens sechs Monate.</p></body></html>",
+              "https://de.wikipedia.org/wiki/Probezeit_(Schweiz)": "<html><title>Probezeit (Schweiz)</title><body><p>Die Probezeit dauert in der Schweiz höchstens drei Monate.</p></body></html>"}
+    m = S.Suchmotor(roh=Netz(seiten), einstellungen=S.Einstellungen(organisation_erlaubt=True, nutzer_erlaubt=True), quellen=tuple(q for q in S.STANDARD if q.id == "wikipedia"))
+    try:
+        K.SUCHMOTOR["motor"] = m
+        lauf = K.Lauf(anfrage="Wie lange dauert die Probezeit höchstens?", heute="2026-12-17", web_erlaubt=True, menschlich="Wie lange dauert die Probezeit höchstens?")
+        out = K.fuehre_aus("suche", ["Probezeit höchstens"], lauf)
+        assert "frage die Person, welches Land gemeint ist" in out and "Deutschland" in out and "Schweiz" in out
+        lauf = K.Lauf(anfrage="Wie lange dauert die Probezeit in der Schweiz höchstens?", heute="2026-12-17", web_erlaubt=True, menschlich="Wie lange dauert die Probezeit in der Schweiz höchstens?")
+        out = K.fuehre_aus("suche", ["Probezeit Schweiz höchstens"], lauf)
+        assert "frage die Person" not in out and "drei Monate" in out
+    finally:
+        K.SUCHMOTOR["motor"] = None

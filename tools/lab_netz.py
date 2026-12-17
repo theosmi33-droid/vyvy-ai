@@ -57,7 +57,7 @@ def roh(url: str) -> tuple[int, str, bytes, str]:
     return st, ort, body, typ
 
 
-def _verbinde(ip: str, host: str, pfad: str, frist: float, max_bytes: int) -> tuple:
+def _verbinde(ip: str, host: str, pfad: str, frist: float, max_bytes: int, accept: str | None = None) -> tuple:
     """One GET to exactly this IP; TLS with the name of the host (SNI and the check of the certificate). No redirect is followed, no cookie kept. `frist` is the time for the whole fetch (a server that
     trickles is cut off), at most `max_bytes` + 1 bytes are read (a larger announced length is refused before reading)."""
     ende = time.monotonic() + frist
@@ -72,7 +72,7 @@ def _verbinde(ip: str, host: str, pfad: str, frist: float, max_bytes: int) -> tu
         if time.monotonic() >= ende:
             raise ValueError("Zeit der Frage aufgebraucht")
         c.sock.settimeout(ende - time.monotonic())
-        c.request("GET", pfad, headers={"User-Agent": USER_AGENT, "Accept": "text/html,text/plain,application/json,application/xml", "Accept-Encoding": "identity"})
+        c.request("GET", pfad, headers={"User-Agent": USER_AGENT, "Accept": accept or "text/html,text/plain,application/json,application/xml", "Accept-Encoding": "identity"})
         r = c.getresponse()
         kopf = {k.lower(): v for k, v in r.getheaders()}
         if (kopf.get("content-length") or "0").isdigit() and int(kopf.get("content-length") or 0) > max_bytes:
@@ -100,10 +100,10 @@ class Festnagel:
     """The transport of the search (host side; the package itself opens no connection): the host is resolved ONCE, every address it names must be public (fail-closed), and the connection goes to the address that was checked – a second answer of the
     name service (DNS rebinding) never reaches the connection. `aufloesen` and `verbinde` are replaceable (tests, a proxy of the operator)."""
 
-    def __init__(self, aufloesen: Callable = socket.getaddrinfo, verbinde: Callable = _verbinde, timeout: float = 8.0, max_bytes: int = 4_000_000) -> None:
+    def __init__(self, aufloesen: Callable = socket.getaddrinfo, verbinde: Callable = _verbinde, timeout: float = 8.0, max_bytes: int = 8_000_000) -> None:
         self.aufloesen, self.verbinde, self.timeout, self.max_bytes = aufloesen, verbinde, timeout, max_bytes
 
-    def __call__(self, url: str, frist: float | None = None, max_bytes: int | None = None) -> tuple:
+    def __call__(self, url: str, frist: float | None = None, max_bytes: int | None = None, accept: str | None = None) -> tuple:
         p = urllib.parse.urlsplit(url)
         host = (p.hostname or "").lower()
         if p.scheme != "https" or not host or p.port not in (None, 443):
@@ -116,10 +116,18 @@ class Festnagel:
             raise ValueError("Adresse nicht öffentlich")
         sicher_ = "/%:@!$&'()*+,;=-._~"  # already encoded parts stay as they are; umlauts and spaces are encoded (the request line is ASCII)
         pfad = urllib.parse.quote(p.path or "/", safe=sicher_) + (f"?{urllib.parse.quote(p.query, safe=sicher_ + '?')}" if p.query else "")
-        return self.verbinde(ips[0], host, pfad, min(self.timeout, frist or self.timeout), min(self.max_bytes, max_bytes or self.max_bytes))
+        return self.verbinde(ips[0], host, pfad, min(self.timeout, frist or self.timeout), min(self.max_bytes, max_bytes or self.max_bytes), **({"accept": accept} if accept else {}))
 
 
 _NETZ = Festnagel(timeout=20.0)
+
+
+def _suchdatei() -> str:
+    """The index of the lab lies in a file, never in memory (measured 17.12.2026: a full index in memory +91 MB of the process); in the lab's data folder when there is one."""
+    import tempfile
+
+    ordner = os.path.expanduser("~/lab-data")
+    return os.path.join(ordner if os.path.isdir(ordner) else tempfile.gettempdir(), "vyvy-suche.sqlite")
 
 
 def registriere() -> None:
@@ -127,4 +135,4 @@ def registriere() -> None:
     K.TRANSPORT.update({"json": hole_json, "roh": roh})
     from vyvy_core import suche
 
-    K.SUCHMOTOR["motor"] = suche.Suchmotor(roh=_NETZ, pfad=os.environ.get("VYVY_LAB_SUCHE", ":memory:"), einstellungen=suche.Einstellungen(organisation_erlaubt=True))  # the personal lab: its owner is the organisation; the person's switch is the web switch; the search brings its own transport (the checked IP pinned)
+    K.SUCHMOTOR["motor"] = suche.Suchmotor(roh=_NETZ, pfad=os.environ.get("VYVY_LAB_SUCHE") or _suchdatei(), einstellungen=suche.Einstellungen(organisation_erlaubt=True))  # the personal lab: its owner is the organisation; the person's switch is the web switch; the search brings its own transport (the checked IP pinned)

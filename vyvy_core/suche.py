@@ -17,6 +17,7 @@ person's documents is never part of a query. Rights: public authority works (§ 
 
 from __future__ import annotations
 
+import hashlib
 import html
 import ipaddress
 import json
@@ -48,9 +49,11 @@ class Einstellungen:
     max_bytes_verzeichnis: int = 3_000_000
     timeout_s: float = 10.0  # time for all fetches of one question
     max_zeichen_seite: int = 60_000  # long articles carry the current figure far down (Mindestlohn: 13,90 at character 24.822)
-    index_max_seiten: int = 1_000  # with 60.000 characters per page at most about 60 MB
+    index_max_seiten: int = 1_000  # full: about 100 MB on disk (measured 17.12.2026: 102 MB)
+    cache_kb: int = 8_000  # what the index may hold in memory; it lies in a file (measured: full in memory +91 MB of the process, as a file with this cache no measurable growth)
     ttl_tage: int = 14
     extras: dict = field(default_factory=dict)  # name of a provider -> True: off unless named
+    rechtsraum: str = ""  # the organisation's legal space (DE, AT, CH) when it has one; empty: taken from what the person writes, asked when it decides the answer
 
     @property
     def web_erlaubt(self) -> bool:
@@ -69,11 +72,14 @@ class Quelle:
     folge: int = 0  # seiten and verzeichnis: how many linked pages inside the same path are read as well
     aktiv: bool = True
     max_bytes: int = 0  # per page of this source; 0 = the setting
+    rechtsraum: str = ""  # the state whose law a source publishes (DE, AT, CH); empty: any
 
 
 STANDARD = (
     Quelle("wikipedia", "Wikipedia (deutsch)", "artikel", ("de.wikipedia.org",), ("https://de.wikipedia.org/wiki/{titel}",), "CC BY-SA 4.0, mit Quellenangabe", 0.8, max_bytes=1_500_000),
-    Quelle("gesetze", "Gesetze im Internet (Bund)", "verzeichnis", ("www.gesetze-im-internet.de",), ("https://www.gesetze-im-internet.de/gii-toc.xml",), "amtliche Werke, gemeinfrei (§ 5 UrhG)", 1.3, folge=6),
+    Quelle("gesetze", "Gesetze im Internet (Bund, Deutschland)", "verzeichnis", ("www.gesetze-im-internet.de",), ("https://www.gesetze-im-internet.de/gii-toc.xml",), "amtliche Werke, gemeinfrei (§ 5 UrhG)", 1.3, folge=6, rechtsraum="DE"),
+    Quelle("ris", "Rechtsinformationssystem des Bundes (Österreich)", "norm", ("data.bka.gv.at", "ogd.ris.bka.gv.at"), ("https://data.bka.gv.at/ris/api/v2.6/Bundesrecht",), "RIS OGD, CC BY 4.0; amtliche Werke", 1.3, rechtsraum="AT", max_bytes=1_000_000),
+    Quelle("fedlex", "Fedlex (Bundesrecht, Schweiz)", "norm", ("fedlex.data.admin.ch", "www.fedlex.admin.ch"), ("https://fedlex.data.admin.ch/sparqlendpoint",), "amtliche Erlasse, ohne Urheberrechtsschutz (Art. 5 URG)", 1.3, rechtsraum="CH", max_bytes=8_000_000),
 )
 
 
@@ -86,6 +92,7 @@ class Treffer:
     punkte: float = 0.0
     abgerufen: float = 0.0
     markierungen: list = field(default_factory=list)  # wordings that address the assistant (dropped from the text, named here)
+    land: str = ""  # the state a hit holds for (DE, AT, CH, or another country by name); empty: none named
 
 
 class Anbieter(Protocol):
@@ -229,7 +236,7 @@ class Holer:
         self.abrufe, self.grenze, self.ende = 0, self.e.max_abrufe, time.monotonic() + self.e.timeout_s
         self._unerreichbar = {}
 
-    def holen(self, url: str, hosts: tuple[str, ...], max_bytes: int | None = None) -> tuple[str, str]:
+    def holen(self, url: str, hosts: tuple[str, ...], max_bytes: int | None = None, accept: str | None = None) -> tuple[str, str]:
         """(content type, text) of an address of an allowed host; ValueError says why not."""
         grenze = max_bytes or self.e.max_bytes
         for _ in range(4):
@@ -244,21 +251,21 @@ class Holer:
             if self._vorbehalt(host, p.path or "/"):
                 raise ValueError("Nutzungsvorbehalt für Text und Data Mining (§ 44b UrhG)")
             self.abrufe += 1
-            status, ort, body, typ, *rest = self._roh(url, grenze)
+            status, ort, body, typ, *rest = self._roh(url, grenze, accept)
             kopf = {str(k).lower(): str(v) for k, v in (rest[0] if rest else {}).items()}
             if kopf.get("tdm-reservation", "").strip() == "1" or re.search(rb"(?i)<meta[^>]+name=[\"']tdm-reservation[\"'][^>]+content=[\"']1", body[:65536]):
                 raise ValueError("Nutzungsvorbehalt für Text und Data Mining (§ 44b UrhG)")
             if ort:
                 url = urllib.parse.urljoin(url, ort)
                 continue
-            if status != 200 or not re.match(r"(?i)(text/|application/(xml|json|xhtml))", typ):
+            if status != 200 or not re.match(r"(?i)(text/|application/(?:[\w.-]+\+)?(xml|json|xhtml))", typ):
                 raise ValueError(f"nicht lesbar (Status {status})")
             if len(body) > grenze:
                 raise ValueError("Seite zu groß")
             return typ, _dekodiere(body, typ)
         raise ValueError("zu viele Weiterleitungen")
 
-    def _roh(self, url: str, max_bytes: int) -> tuple:
+    def _roh(self, url: str, max_bytes: int, accept: str | None = None) -> tuple:
         jetzt = time.monotonic()
         self._minute = [t for t in self._minute if jetzt - t < 60]
         if len(self._minute) >= self.e.max_abrufe_minute:
@@ -267,7 +274,7 @@ class Holer:
         if frist <= 0:
             raise ValueError("Abrufbudget oder Zeit der Frage aufgebraucht")
         self._minute.append(jetzt)
-        return self.roh(url, frist=frist, max_bytes=max_bytes)
+        return self.roh(url, frist=frist, max_bytes=max_bytes, **({"accept": accept} if accept else {}))
 
     def _regeln(self, host: str) -> urllib.robotparser.RobotFileParser:
         """robots.txt of the host (RFC 9309): up to five redirects are followed, each through the same checks; 200 is read; 404 and other 4xx mean no restriction, except 401/403 (closed, as a
@@ -396,7 +403,7 @@ def nur_menschliche_worte(frage: str, nachricht: str) -> str:
     return " ".join(w for w in sauber.split() if _WORT.findall(w) and all(nur_worte_des_menschen(t, nachricht) for t in _WORT.findall(w)))
 
 
-def _passage(text: str, staemme: list[str], laenge: int = 600) -> str:
+def _passage(text: str, staemme: list[str], laenge: int = 600, rr: str = "") -> str:
     """The passage of a page that answers: the sentence with the most words of the question (a figure in it counts extra), with its neighbours up to `laenge` characters. The snippet of the
     index (28 words around a match) cut off what was asked (live 17.12.2026: "wie viel Prozent ohne Kinder" – the article on Kurzarbeitergeld says it, the snippet did not)."""
     zeilen = [x.strip() for x in re.split(r"(?<=[.!?])\s+|\n+", text) if x.strip()]
@@ -404,14 +411,14 @@ def _passage(text: str, staemme: list[str], laenge: int = 600) -> str:
     for z in zeilen:
         if (u := re.match(re.escape(UEBERSCHRIFT) + r"([234])\s*(.*)", z)):
             ebene = int(u.group(1))
-            pfad = {e: t for e, t in pfad.items() if e < ebene} | {ebene: u.group(2).strip()[:50]}  # a new section ends the ones below it
+            pfad = {e: t for e, t in pfad.items() if e < ebene} | {ebene: u.group(2).strip()[:90]}  # a new section ends the ones below it
             continue
         saetze.append(z)
         abschnitt.append(" › ".join(pfad[e] for e in sorted(pfad) if pfad[e]))
     if not saetze or not staemme:
         return ""
     gefaltet = [_falte(x.replace("%", " Prozent ")) for x in saetze]  # "60 %" answers "wie viel Prozent"
-    fremd = [any(not _gefragt(land, staemme) for land in _ANDERES_LAND.findall(a)) for a in abschnitt]
+    fremd = [bool(rr) and any(_land_code(land) != rr for land in _LAND.findall(a)) for a in abschnitt]  # a section on another country than the known legal space comes after; unknown: none is preferred
     naechster = [j + 1 if j + 1 < len(saetze) and abschnitt[j + 1] == abschnitt[j] else j for j in range(len(saetze))]  # the window stays inside its section
     punkte = [sum(1 for st in staemme if st in gefaltet[j] or st in gefaltet[naechster[j]]) + (0.5 if re.search(r"\d", saetze[j]) else 0) - (1.5 if fremd[j] else 0) for j in range(len(saetze))]
     # a sentence with the next: an answer often spans two (60 % … / with a child 67 %); a section on another country than the question names comes after (the region of the assistant is Germany)
@@ -434,29 +441,102 @@ def _passage(text: str, staemme: list[str], laenge: int = 600) -> str:
     return kopf + teil[:laenge] + (" …" if len(teil) > laenge else "")
 
 
-def _genauer(links: list[tuple[str, str]], titel: str, frage: str) -> str:
-    """The page "Titel (…)" an article points to, when it points to such pages: the one whose bracket names a word of the question, else the one for Germany (the region of the assistant)."""
-    kopf = "/wiki/" + titel.replace(" ", "_") + "_("
-    pfade = [(h, urllib.parse.unquote(urllib.parse.urlsplit(h).path)) for h, _ in links]  # relative or absolute, encoded or not (Wikipedia writes absolute addresses with umlauts)
-    kandidaten = [(h, p[len(kopf):].rstrip(")")) for h, p in pfade if p.startswith(kopf)]
-    if not kandidaten:
-        return ""
-    worte = {_falte(w) for w in _woerter(frage)}
-    passend = [h for h, klammer in kandidaten if any(_falte(_stamm(w)) in _falte(klammer) for w in worte)]
-    return (passend or [h for h, klammer in kandidaten if klammer == "Deutschland"] or [""])[0]
+LAENDER = {"DE": "Deutschland", "AT": "Österreich", "CH": "Schweiz"}  # equal target markets; none is assumed
+_LAND = re.compile(r"(?i)\b(Deutschland|Bundesrepublik|Österreich\w*|Oesterreich\w*|österreichisch\w*|Schweiz\w*|schweizerisch\w*|eidgenössisch\w*|CHF|Liechtenstein|Luxemburg|Belgien|"
+                   r"Frankreich|Niederlande|Italien|Polen|Dänemark|Vereinigte[nm]? Staaten|USA|Vereinigte[sn]? Königreich)\b")
 
 
-def _gefragt(land: str, staemme: list[str]) -> bool:
-    return any(_falte(land).startswith(st) for st in staemme if len(st) >= 4)
+def _land_code(wort: str) -> str:
+    w = _falte(wort)
+    return "DE" if w.startswith(("deutschland", "bundesrepublik")) else "AT" if w.startswith(("osterreich", "oesterreich")) else "CH" if w.startswith(("schweiz", "eidgenoss", "chf")) else wort
+
+
+def rechtsraum(text: str) -> str:
+    """The legal space the person's words name (DE, AT, CH), or empty when they name none or several: then nothing is assumed."""
+    codes = {c for c in (_land_code(m) for m in _LAND.findall(text)) if c in LAENDER}
+    return codes.pop() if len(codes) == 1 else ""
 
 
 def land_der_seite(text: str) -> str:
     """The country a page is about, from its beginning: the first country its introduction names ("Dieser Artikel behandelt die Situation in Österreich. Zur Situation in Deutschland siehe …")."""
-    m = re.search(r"(?i)\b(Deutschland|" + _ANDERES_LAND.pattern.split("\\b(", 1)[1].rsplit(")\\b", 1)[0] + r")\b", text[:500])
-    return m.group(1) if m else ""
+    m = _LAND.search(text[:500])
+    return _land_code(m.group(1)) if m else ""
 
 
-_ANDERES_LAND = re.compile(r"(?i)\b(Österreich|Oesterreich|Schweiz|Liechtenstein|Luxemburg|Belgien|Frankreich|Niederlande|Italien|Polen|Dänemark|Vereinigte[nm]? Staaten|USA|Vereinigte[sn]? Königreich)\b")
+def _land_name(code: str) -> str:
+    return LAENDER.get(code, code)
+
+
+def _genauer(links: list[tuple[str, str]], titel: str, frage: str, rr: str = "") -> list[str]:
+    """The pages "Titel (…)" an article points to: the one whose bracket names a word of the question; else the one of the known legal space; else the variants for the three markets (the
+    difference between them is shown, nothing is assumed)."""
+    kopf = "/wiki/" + titel.replace(" ", "_") + "_("
+    pfade = [(h, urllib.parse.unquote(urllib.parse.urlsplit(h).path)) for h, _ in links]  # relative or absolute, encoded or not (Wikipedia writes absolute addresses with umlauts)
+    kandidaten = list(dict.fromkeys((h, p[len(kopf):].rstrip(")")) for h, p in pfade if p.startswith(kopf)))
+    if not kandidaten:
+        return []
+    worte = {_falte(w) for w in _woerter(frage)}
+    passend = [h for h, klammer in kandidaten if any(_falte(_stamm(w)) in _falte(klammer) for w in worte)]
+    if passend:
+        return passend[:1]
+    if rr:
+        return [h for h, klammer in kandidaten if _land_code(klammer) == rr][:1]
+    return [h for h, klammer in kandidaten if _land_code(klammer) in LAENDER][:3]
+
+
+def _gefragt(land: str, staemme: list[str]) -> bool:
+    return any(_falte(_land_name(land)).startswith(st) for st in staemme if len(st) >= 4)
+
+
+_NORM = re.compile(r"(§§?|Art\.|Artikel)\s*(\d{1,4}\s?[a-z]?)\b(?:\s*(?:Abs\.|Absatz)\s*\d+[a-z]?)?(?:\s*(?:S\.|Satz)\s*\d+)?(?:\s*(?:Nr\.|Ziff\.|lit\.|Z)\s*\w+)?\s+([A-ZÄÖÜ][A-Za-zÄÖÜäöüß]{1,14})\b")
+
+
+def _laender_der_abschnitte(text: str, staemme: list[str]) -> set[str]:
+    """The states whose sections of a page carry at least half of the question."""
+    gesamt = sum(len(st) for st in staemme) or 1
+    out, land, inhalt = set(), "", []
+
+    def abschliessen():
+        if land and 2 * sum(len(st) for st in staemme if st in _falte(" ".join(inhalt))) >= gesamt:
+            out.add(land)
+
+    for zeile in text.split("\n"):
+        if zeile.startswith(UEBERSCHRIFT.strip()):
+            abschliessen()
+            codes = [c for c in (_land_code(x) for x in _LAND.findall(zeile)) if c in LAENDER]
+            land, inhalt = (codes[0] if codes else (land if re.match(re.escape(UEBERSCHRIFT) + r"[34]", zeile) else "")), [zeile]
+        else:
+            inhalt.append(zeile)
+    abschliessen()
+    return out
+
+
+def _zitate_im_kontext(text: str, staemme: list[str], seitenland: str, fenster: int = 250) -> list[tuple[float, tuple[str, str, str], str]]:
+    """(nearness, citation, country) for every citation of a page that stands near words of the question: the nearness is the number of question words around it; the country is the one its
+    section heading or its own sentence names, else the page's."""
+    out = []
+    for m in _NORM.finditer(text):
+        zitat = normzitate(m.group(0))
+        if not zitat:
+            continue
+        umfeld = _falte(text[max(0, m.start() - fenster): m.end() + fenster])
+        nah = sum(1 for st in staemme if st in umfeld)
+        if not nah:
+            continue
+        kopf = text.rfind(UEBERSCHRIFT, 0, m.start())
+        ueberschrift = text[kopf: text.find("\n", kopf) if text.find("\n", kopf) > 0 else kopf + 120] if kopf >= 0 else ""
+        laender = [_land_code(x) for x in _LAND.findall(ueberschrift + " " + text[max(0, m.start() - 120): m.end() + 40])]
+        out.append((nah, zitat[0], next((c for c in laender if c in LAENDER), seitenland)))
+    return out
+
+
+def normzitate(text: str) -> list[tuple[str, str, str]]:
+    """The citations of statutory provisions a text makes: ("§", "622", "BGB"), ("Art.", "335c", "OR"), ("§", "1158", "ABGB"). An abbreviation has at least two capitals ("ArbZG", "OR")."""
+    out = []
+    for zeichen, nr, abk in _NORM.findall(text):
+        if sum(c.isupper() for c in abk) >= 2:
+            out.append(("§" if zeichen.startswith("§") else "Art.", nr.replace(" ", ""), abk))
+    return list(dict.fromkeys(out))
 
 
 def _falte(text: str) -> str:
@@ -512,8 +592,11 @@ class Suchmotor:
         self.quellen = {q.id: q for q in quellen}
         self.anbieter = {a.name: a for a in anbieter}
         self.holer = Holer(roh or _kein_netz, self.e)
-        self.gruende: list[tuple[str, str]] = []  # (source, why it gave nothing) of the last question: "not reachable" is said, never an empty silence
+        self.gruende: list[tuple[str, str]] = []
+        self.rechtsraum = ""
+        self.rueckfrage: list[str] = []  # (source, why it gave nothing) of the last question: "not reachable" is said, never an empty silence
         self.db = sqlite3.connect(pfad, check_same_thread=False)
+        self.db.execute(f"PRAGMA cache_size=-{int(self.e.cache_kb)}")  # bounded memory: the 4 GB class has little reserve (Edge: about 190 MB under full load)
         self._sperre = threading.Lock()  # one question at a time: the connection and the fetch counters are shared
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS seiten(url TEXT PRIMARY KEY, quelle TEXT, titel TEXT, abgerufen REAL);
@@ -556,7 +639,7 @@ class Suchmotor:
         if not sauber.split():
             return 0
         w = _woerter(sauber)
-        schluessel = " ".join(sorted(set(w)))
+        schluessel = hashlib.sha256(" ".join(sorted(set(w))).encode()).hexdigest()  # only a checksum is kept: no word of the person on the disk
         if self.db.execute("SELECT 1 FROM anfragen WHERE anfrage=? AND abgerufen>?", (schluessel, time.time() - self.e.ttl_tage * 86400)).fetchone():
             return 0  # the same question was read recently: the index answers, nothing leaves again
         self.db.execute("DELETE FROM anfragen WHERE abgerufen<=?", (time.time() - self.e.ttl_tage * 86400,))  # search words are kept no longer than the pages they read
@@ -564,7 +647,7 @@ class Suchmotor:
         self.db.commit()
         gelesen = 0
         self.holer.neue_frage()
-        aktive = [q for q in self.quellen.values() if q.aktiv]
+        aktive = [q for q in self.quellen.values() if q.aktiv and q.art != "norm" and (not q.rechtsraum or not self.rechtsraum or q.rechtsraum == self.rechtsraum)]
         for i, q in enumerate(aktive):
             self.holer.grenze = self.e.max_abrufe - 2 * (len(aktive) - 1 - i)  # the first source cannot use up the fetches of the others
             try:
@@ -585,7 +668,93 @@ class Suchmotor:
             except (ValueError, OSError) as e:
                 self.gruende.append((q.id, str(e) if isinstance(e, ValueError) else f"nicht erreichbar ({type(e).__name__})"))
                 continue  # a source that fails is skipped, the others answer
+        self.holer.grenze = self.e.max_abrufe
+        gelesen += self._normen(sauber)
         return gelesen
+
+    # statutory provisions cited by what was read: the primary source of their state
+    def _normen(self, frage: str, hoechstens: int = 2) -> int:
+        """The provisions the best pages cite near the words of the question ("§ 4 ArbZG", "§ 1158 ABGB", "Art. 335c OR") are read from the official source of their state – a secondary
+        source names the rule, the primary source states it. The state of a citation is the country of its section, else of its page, else the legal space of the question; a citation for
+        another state than the one asked, or for none, is not followed."""
+        staemme = [_falte(_stamm(w)) for w in dict.fromkeys(_woerter(frage)) if len(w) >= 4]
+        kandidaten: list[tuple[float, tuple, str, str]] = []
+        for t in self.lokal(frage, 3):
+            zeile = self.db.execute("SELECT text FROM volltext WHERE url=?", (t.url,)).fetchone()
+            for nah, zitat, land in _zitate_im_kontext(zeile[0] if zeile else t.auszug, staemme, t.land or ""):
+                land = land or self.rechtsraum
+                if land in LAENDER and (not self.rechtsraum or land == self.rechtsraum):
+                    kandidaten.append((nah, zitat, land, re.sub(r"\s+[–-]\s+Wikipedia$", "", t.titel)))
+        n, gesehen = 0, set()
+        for _, (zeichen, nr, abk), land, vor in sorted(kandidaten, key=lambda x: -x[0]):
+            if len(gesehen) >= hoechstens or (zeichen, nr, abk, land) in gesehen:
+                continue
+            gesehen.add((zeichen, nr, abk, land))
+            try:
+                n += {"DE": self._norm_de, "AT": self._norm_at, "CH": self._norm_ch}[land](zeichen, nr, abk, vor=vor)  # the provision belongs to the subject of the page that cites it ("Probezeit" cites § 1158 ABGB, whose text says "auf Probe")
+            except (ValueError, OSError, KeyError, json.JSONDecodeError) as e:
+                self.gruende.append((f"norm {zeichen} {nr} {abk}", str(e)[:120]))
+        return n
+
+    def _norm_de(self, zeichen: str, nr: str, abk: str, vor: str = "") -> int:
+        q = self.quellen.get("gesetze")
+        if q is None:
+            return 0
+        self._verzeichnis_laden(q)  # the address of a law is its path in the table of contents ("BBiG" lies under bbig_2005), not a guess
+        pfade = [r[0] for r in self.db.execute("SELECT adresse FROM verzeichnis WHERE quelle=?", (q.id,))]
+        slug = abk.lower()
+        adresse = next((a for a in pfade if a.rstrip("/").rsplit("/", 1)[-1] == slug), None) or next((a for a in pfade if a.rstrip("/").rsplit("/", 1)[-1].startswith(slug + "_")), None)
+        if adresse is None:
+            return 0
+        self._seite(q, f"{adresse}__{urllib.parse.quote(nr)}.html", vor=vor)
+        return 1
+
+    def _norm_at(self, zeichen: str, nr: str, abk: str, vor: str = "") -> int:
+        q = self.quellen.get("ris")
+        if q is None:
+            return 0
+        _, roh = self.holer.holen(f"{q.start[0]}?Applikation=BrKons&Titel={urllib.parse.quote(abk)}&Suchworte={urllib.parse.quote(nr)}&FassungVom={time.strftime('%Y-%m-%d')}", q.hosts, q.max_bytes)
+        docs = (json.loads(roh)["OgdSearchResult"].get("OgdDocumentResults") or {}).get("OgdDocumentReference") or []
+        for d in docs if isinstance(docs, list) else [docs]:
+            meta = d["Data"]["Metadaten"]["Bundesrecht"]
+            if re.sub(r"\s+", " ", meta["BrKons"].get("ArtikelParagraphAnlage", "")).strip() in (f"§ {nr}", f"Art. {nr}"):
+                urls = d["Data"]["Dokumentliste"]["ContentReference"]["Urls"]["ContentUrl"]
+                html_url = next(u["Url"] for u in (urls if isinstance(urls, list) else [urls]) if u["DataType"] == "Html")
+                self._seite(q, html_url, vor=f"{vor + ': ' if vor else ''}{meta.get('Kurztitel', abk)} ({abk})")
+                return 1
+        return 0
+
+    def _norm_ch(self, zeichen: str, nr: str, abk: str, vor: str = "") -> int:
+        q = self.quellen.get("fedlex")
+        if q is None:
+            return 0
+        jolux = "PREFIX jolux: <http://data.legilux.public.lu/resource/ontology/jolux#> "
+        deu = "<http://publications.europa.eu/resource/authority/language/DEU>"
+        if not re.fullmatch(r"[A-Za-zÄÖÜäöü]{1,15}", abk):
+            return 0
+        akt = self._sparql(q, jolux + f'SELECT ?act WHERE {{ ?act a jolux:ConsolidationAbstract ; jolux:isRealizedBy ?e . ?e jolux:language {deu} ; jolux:titleShort ?k . FILTER(STR(?k) = "{abk}") }} LIMIT 1')
+        if not akt:
+            return 0
+        datei = self._sparql(q, jolux + f'SELECT ?file WHERE {{ ?c jolux:isMemberOf <{akt[0]["act"]}> ; jolux:dateApplicability ?d ; jolux:isRealizedBy ?e . ?e jolux:language {deu} ; jolux:isEmbodiedBy ?m . '
+                             f'?m jolux:userFormat <https://fedlex.data.admin.ch/vocabulary/user-format/html> ; jolux:isExemplifiedBy ?file . FILTER(?d <= "{time.strftime("%Y-%m-%d")}"^^<http://www.w3.org/2001/XMLSchema#date>) }} ORDER BY DESC(?d) LIMIT 1')
+        if not datei:
+            return 0
+        url = datei[0]["file"].replace("https://fedlex.data.admin.ch/", "https://www.fedlex.admin.ch/")  # the file store is open through the portal, closed on the data host (robots.txt)
+        _, roh = self.holer.holen(url, q.hosts, q.max_bytes)
+        anker = "art_" + re.sub(r"(\d+)([a-z])$", r"\1_\2", nr)
+        i = roh.find(f'id="{anker}"')
+        if i < 0:
+            return 0
+        j = roh.find('id="art_', i + 10)
+        text, _, _, _ = bereinigen(roh[max(0, roh.rfind("<", 0, i)): j if j > 0 else i + 20_000], self.e.max_zeichen_seite)
+        if text:
+            self.indexiere(f"{url}#{anker}", q.id, f"{vor + ': ' if vor else ''}Art. {nr} {abk}", text)
+            return 1
+        return 0
+
+    def _sparql(self, q: Quelle, abfrage: str) -> list[dict]:
+        _, roh = self.holer.holen(f"{q.start[0]}?query={urllib.parse.quote(abfrage)}", q.hosts, 200_000, accept="application/sparql-results+json")
+        return [{k: v["value"] for k, v in b.items()} for b in json.loads(roh)["results"]["bindings"]]
 
     def _artikel(self, q: Quelle, frage: str) -> int:
         """The article pages under the nouns of the question (German nouns are written with a capital), the longest three first; a missing article is skipped."""
@@ -598,12 +767,13 @@ class Suchmotor:
                 links = self._seite(q, q.start[0].replace("{titel}", urllib.parse.quote(t)))
                 n += 1
                 zeile = self.db.execute("SELECT text FROM volltext WHERE url=?", (q.start[0].replace("{titel}", urllib.parse.quote(t)),)).fetchone()
-                if zeile and (verweis := re.search(r"(?i)in\s+Deutschland\s+siehe\s+([^.|\n]{3,60})", zeile[0][:600])) and not _gefragt(land_der_seite(zeile[0]) or "Deutschland", [_falte(w) for w in _woerter(frage)]):
-                    ziel = next((h for h, txt in links if txt and txt.strip() and txt.strip() in verweis.group(1)), "")  # "Zur Situation in Deutschland siehe Entfernungspauschale": the page for the region of the assistant
+                rr = self.rechtsraum
+                if rr and zeile and land_der_seite(zeile[0]) not in ("", rr) and (verweis := re.search(rf"(?i)in\s+(?:der\s+)?{_land_name(rr)}\s+siehe\s+([^.|\n]{{3,60}})", zeile[0][:600])):
+                    ziel = next((h for h, txt in links if txt and txt.strip() and txt.strip() in verweis.group(1)), "")  # "Zur Situation in Deutschland siehe Entfernungspauschale": the page for the legal space of the question
                     if ziel:  # the word the person used stays in the title: "Pendlerpauschale: Entfernungspauschale – Wikipedia"
                         self._seite(q, urllib.parse.urljoin(q.start[0].replace("{titel}", ""), ziel), vor=t)
                         n += 1
-                if (genauer := _genauer(links, t, frage)):  # a disambiguation ("Grundfreibetrag" -> "Grundfreibetrag (Deutschland)"; live 17.12.2026)
+                for genauer in _genauer(links, t, frage, rr):  # a disambiguation ("Grundfreibetrag" -> "Grundfreibetrag (Deutschland)", "… (Österreich)"; live 17.12.2026)
                     self._seite(q, urllib.parse.urljoin(q.start[0].replace("{titel}", ""), genauer))
                     n += 1
             except ValueError as e:
@@ -612,13 +782,16 @@ class Suchmotor:
                 continue
         return n
 
-    def _verzeichnis(self, q: Quelle, woerter: list[str]) -> int:
+    def _verzeichnis_laden(self, q: Quelle) -> None:
         if not self.db.execute("SELECT 1 FROM verzeichnis WHERE quelle=? AND abgerufen>?", (q.id, time.time() - self.e.ttl_tage * 86400)).fetchone():
             _, xml = self.holer.holen(q.start[0], q.hosts, self.e.max_bytes_verzeichnis)
             self.db.execute("DELETE FROM verzeichnis WHERE quelle=?", (q.id,))
             self.db.executemany("INSERT INTO verzeichnis VALUES (?,?,?,?)", [(q.id, html.unescape(t).strip(), a.replace("http://", "https://").rsplit("/", 1)[0] + "/", time.time())
                                                                               for t, a in re.findall(r"<title>(.*?)</title>\s*<link>(.*?)</link>", xml, re.S)])
             self.db.commit()
+
+    def _verzeichnis(self, q: Quelle, woerter: list[str]) -> int:
+        self._verzeichnis_laden(q)
         if not woerter:
             return 0
         eintraege = self.db.execute("SELECT adresse, titel FROM verzeichnis WHERE quelle=?", (q.id,)).fetchall()
@@ -650,25 +823,36 @@ class Suchmotor:
         staemme = [_falte(_stamm(w)) for w in dict.fromkeys(_woerter(frage))]
         gesamt = sum(len(st) for st in staemme)  # a page must carry at least half of the question, long (specific) words weighing more: "Winterreifen" was answered with the articles "Woche" and "Handy" (live 17.12.2026)
         out = []
+        rr = self.rechtsraum
         for u, qid, t, a, b, ab, text in zeilen:
-            stelle = _passage(text, staemme)
-            land = land_der_seite(text)
-            fremd = bool(land and land.lower() != "deutschland" and not _gefragt(land, staemme))
-            if fremd:  # a page about another country than the question names: marked and ranked after (live 17.12.2026: "Pendlerpauschale" is the Austrian rule)
-                stelle, b = f"[{land}] " + stelle, b / 2
-            if 2 * sum(len(st) for st in staemme if st in _falte(f"{t} {stelle}")) >= gesamt:  # the passage that is shown must carry the question, not the page somewhere: a long page holds nearly every everyday word (live: "Pause" answered with the article on Kurzarbeit)
-                out.append(Treffer(t, u, stelle or a.strip(), qid, -b * self.quellen[qid].gewicht if qid in self.quellen else -b, ab, markierungen=["anderes_land"] if fremd else []))
+            stelle = _passage(text, staemme, rr=rr)
+            q = self.quellen.get(qid)
+            land = (q.rechtsraum if q and q.rechtsraum else "") or land_der_seite(f"{t}. {text}")  # a primary source is the law of its state; a page says its country in its title or introduction
+            fremd = bool(rr and land and land != rr)
+            if land and (fremd or not rr):  # the country is shown whenever it is not the one asked for: "[Österreich] …" (live 17.12.2026: the Austrian "Pendlerpauschale" answered a question on Germany)
+                stelle, b = f"[{_land_name(land)}] " + stelle, (b / 2 if fremd else b)
+            if re.sub(r"^(?:\[[^\]]*\]\s*)+", "", stelle).strip() and 2 * sum(len(st) for st in staemme if st in _falte(f"{t} {stelle}")) >= gesamt:  # a hit without a passage of its own says nothing  # the passage that is shown must carry the question, not the page somewhere: a long page holds nearly every everyday word (live: "Pause" answered with the article on Kurzarbeit)
+                out.append(Treffer(t, u, stelle or a.strip(), qid, -b * q.gewicht if q else -b, ab, markierungen=["anderes_land"] if fremd else [], land=land))
         if any("anderes_land" not in x.markierungen for x in out):
-            out = [x for x in out if "anderes_land" not in x.markierungen]  # with a page for the region, one for another country is left out: the model added the Austrian "Pendlereuro" to the German rate (live 17.12.2026)
+            out = [x for x in out if "anderes_land" not in x.markierungen]  # with a page for the legal space asked, one for another is left out
         jahre = set(re.findall(r"\b(?:19|20)\d{2}\b", frage))  # a question that names a year asks for that state: a page that mentions it comes first (live 17.12.2026: the law text "12 Euro ab 2022" before the value for 2026)
         mit_jahr = {u for u, *_, text in zeilen if jahre and any(j in text for j in jahre)}
-        return sorted(out, key=lambda x: (x.url not in mit_jahr, -x.punkte))[:k]
+        out = sorted(out, key=lambda x: (x.url not in mit_jahr, -x.punkte))[:k]
+        laender = {x.land for x in out if x.land in LAENDER}
+        if not rr:  # a page with sections for several states, each carrying the question ("Probezeit … in Deutschland", "… in Österreich"), holds for all of them
+            for u, *_, text in zeilen:
+                if any(x.url == u for x in out):
+                    laender |= _laender_der_abschnitte(text, staemme)
+        self.rueckfrage = [_land_name(c) for c in sorted(laender)] if not rr and len(laender) >= 2 else []  # the hits hold for different states and the question names none: ask, never assume
+        return out
 
-    def suche(self, frage: str, k: int = 5, nachricht: str | None = None) -> list[Treffer]:
+    def suche(self, frage: str, k: int = 5, nachricht: str | None = None, rechtsraum: str = "") -> list[Treffer]:
         """The answer to a question: first the sources are read into the index when the web is allowed, then the index answers; allowed extras add what they find (never indexed). Web switched off: no hit at all, also not from pages read earlier.
         `nachricht`: the words the person wrote; only those leave the machine (the model formulates the search and sees documents, mails and data of the person). Without it nothing leaves: the local
-        index answers alone (fail-closed)."""
+        index answers alone (fail-closed). `rechtsraum`: the state the person's words name (see `rechtsraum`), else the organisation's; when neither and the hits hold for different
+        states, `rueckfrage` names them: the answer asks instead of assuming one."""
         with self._sperre:
+            self.rechtsraum = rechtsraum or self.e.rechtsraum
             return self._suche(frage, k, nachricht)
 
     def _suche(self, frage: str, k: int, nachricht: str | None) -> list[Treffer]:

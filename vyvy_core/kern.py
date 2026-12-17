@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 
 from . import dateien as dateien_modul
+from . import suche as suche_modul
 from . import tools as T
 from . import zahlformat as Z
 from . import verify as V
@@ -223,13 +224,15 @@ def _suche(args: list[str], lauf: Lauf) -> str:
     lauf.web += 1
     t0 = time.monotonic()
     try:
-        treffer = m.suche(args[0].strip()[:200], 5, nachricht=lauf.menschlich or lauf.anfrage)
+        treffer = m.suche(args[0].strip()[:200], 5, nachricht=lauf.menschlich or lauf.anfrage, rechtsraum=suche_modul.rechtsraum(lauf.menschlich or lauf.anfrage))
     finally:
         lauf.zeiten["netz_s"] += time.monotonic() - t0
     zeilen = []
     for t in treffer:
         nr = _beleg(lauf, ("{row.titel}", "{row.url!roh}"), {"titel": t.titel, "url": t.url}, {}, t.auszug, gelesen=True)
         zeilen.append((f"[{nr}] " if nr else "") + f"titel={t.titel}, text={t.auszug[:600]}, quelle={t.quelle}")
+    if m.rueckfrage:  # the hits hold for different states and the person named none: the answer asks, it assumes none (Germany, Austria and Switzerland are equal markets)
+        zeilen.insert(0, f"Hinweis: Die Treffer gelten für verschiedene Länder ({', '.join(m.rueckfrage)}). Hängt die Antwort davon ab, frage die Person, welches Land gemeint ist, und nimm keines an.")
     gruende = "; ".join(f"{q}: {g}" for q, g in m.gruende)
     text = "\n".join(zeilen) or ("keine Treffer in den freigegebenen Quellen" + (f" (nicht gelesen – {gruende})" if gruende else ""))
     lauf.daten += "\n" + text + "\n" + _formen(text)
