@@ -373,17 +373,20 @@ def _fremde_daten(arg: str, lauf: Lauf) -> str | None:
 _DAUER = re.compile(r"(?i)(\d+(?:[.,]\d+)?)\s*(?:stunden?|std\.?|h\b)(?:\s*(?:und\s+)?(\d+)\s*(?:minuten|min\.?))?|(\d+)\s*(?:minuten|min\.?)\b")
 
 
+def _dauern(text: str) -> list[Decimal]:
+    """The durations a text names, in minutes: "3 Stunden 20 Minuten" is 200, "30 Minuten" 30."""
+    out = []
+    for m in _DAUER.finditer(text):
+        out.append(Decimal(m.group(3)) if m.group(3) else Decimal(m.group(1).replace(",", ".")) * 60 + Decimal(m.group(2) or 0))
+    return out
+
+
 def _fremde_dauer(minuten: Decimal, lauf: Lauf) -> str | None:
     """A duration passed to zeit that no sum of the durations the request names (and of the figures the tools returned) gives: the model added something that is not there
     (suite 49974731838 d08: 350 minutes for "3 Stunden 20 Minuten, dazu 30 Minuten Puffer", 03:10 instead of 05:10). Without any duration in the request nothing is checked."""
     from itertools import combinations
 
-    gegeben = []
-    for m in _DAUER.finditer(lauf.kontext + "\n" + lauf.anfrage):
-        if m.group(3):
-            gegeben.append(Decimal(m.group(3)))
-        else:
-            gegeben.append(Decimal(m.group(1).replace(",", ".")) * 60 + Decimal(m.group(2) or 0))
+    gegeben = _dauern(lauf.kontext + "\n" + lauf.anfrage)
     if not gegeben:
         return None
     pool = (gegeben + sorted(T.numbers_in_text(lauf.daten) - T.numbers_in_text(lauf.kontext + "\n" + lauf.anfrage) - set(gegeben)))[:10]  # durations a tool returned (a driving time), never loose figures of the request
@@ -551,9 +554,12 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         if (fremd := _fremde_dauer(abs(Decimal(str(round((t1 - t0).total_seconds() / 60, 4)))), lauf)):
             raise ValueError(fremd)
         minuten = round((t1 - t0).total_seconds() / 60)
-        if minuten > 0 and _ABFAHRT.search(lauf.anfrage) and _ANKUNFT.search(lauf.anfrage) and f"{t0.hour}:{t0.minute:02d}" in {f"{int(h)}:{mi}" for h, mi in _UHRZEIT.findall(lauf.anfrage)} | {f"{int(h)}:00" for h in re.findall(r"(?i)\b(\d{1,2})\s*uhr\b", lauf.anfrage)}:
-            # leaving before the time one must arrive: the duration is taken off (live 17.12.2026, Edge: zeit(09:00, +200) = 12:20 for "um 9:00 Uhr da sein … wann losfahren")
+        ankunft = _ABFAHRT.search(lauf.anfrage) and _ANKUNFT.search(lauf.anfrage) and f"{t0.hour}:{t0.minute:02d}" in {f"{int(h)}:{mi}" for h, mi in _UHRZEIT.findall(lauf.anfrage)} | {f"{int(h)}:00" for h in re.findall(r"(?i)\b(\d{1,2})\s*uhr\b", lauf.anfrage)}
+        if ankunft and minuten > 0:  # leaving before the time one must arrive: the duration is taken off (live 17.12.2026, Edge: zeit(09:00, +200) = 12:20 for "um 9:00 Uhr da sein … wann losfahren")
             raise ValueError(f"Gefragt ist die Abfahrt vor der Ankunft um {t0.strftime('%H:%M')} Uhr: ziehe die Dauer ab, zeit({t0.strftime('%H:%M')}, -{minuten})")
+        if ankunft and (alle := _dauern(lauf.anfrage)) and len(alle) > 1 and abs(minuten) != round(sum(alle)) and Decimal(abs(minuten)) not in set(lauf.rechnungen.values()):
+            # every duration before the arrival is taken off (live 17.12.2026, Edge: zeit(09:00, -200) = 05:40 without the 30 minutes of buffer the request names)
+            raise ValueError(f"Die Anfrage nennt vor der Ankunft {' und '.join(T.de_number(d.normalize()) + ' Minuten' for d in alle)}: ziehe alle ab, zeit({t0.strftime('%H:%M')}, -{T.de_number(sum(alle).normalize())})")
         t = f"{t0.strftime('%H:%M')} Uhr {'+' if minuten >= 0 else '−'} {abs(minuten)} Minuten = {T.WEEKDAYS[t1.weekday()]}, {t1.strftime('%d.%m.%Y %H:%M')} Uhr"
         lauf.daten += "\n" + t
         return t

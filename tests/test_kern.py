@@ -1239,7 +1239,9 @@ def test_a_duration_must_be_made_of_the_durations_the_request_gives():
     with pytest.raises(ValueError, match="350 Minuten ergeben sich nicht"):
         K.fuehre_aus("zeit", ["17.12.2026 09:00", "-350"], K.Lauf(anfrage=f, heute=HEUTE))
     assert "05:10" in K.fuehre_aus("zeit", ["17.12.2026 09:00", "-230"], K.Lauf(anfrage=f, heute=HEUTE))
-    assert "05:40" in K.fuehre_aus("zeit", ["17.12.2026 09:00", "-200"], K.Lauf(anfrage=f, heute=HEUTE))  # a single given duration is allowed
+    with pytest.raises(ValueError, match="ziehe alle ab"):  # live 17.12.2026: 05:40 without the buffer
+        K.fuehre_aus("zeit", ["17.12.2026 09:00", "-200"], K.Lauf(anfrage=f, heute=HEUTE))
+    assert "12:20" in K.fuehre_aus("zeit", ["09:00", "200"], K.Lauf(anfrage="Ich fahre um 9:00 Uhr los, die Fahrt dauert 3 Stunden 20 Minuten, dazu 30 Minuten Pause. Wann bin ich ohne Pause da?", heute=HEUTE))  # a single given duration is allowed
     lauf = K.Lauf(anfrage="Und wenn er 20 Minuten länger dauert?", heute=HEUTE, kontext="Ein Termin beginnt um 13:15 Uhr und dauert 50 Minuten.")
     assert "14:25" in K.fuehre_aus("zeit", ["13:15", "70"], lauf)  # durations of the conversation add up
     lauf = K.Lauf(anfrage="Wann muss ich in München losfahren, um mit 30 Minuten Puffer um 9:00 Uhr in Hamburg zu sein?", heute=HEUTE)
@@ -1256,6 +1258,8 @@ def test_departure_takes_the_duration_off_and_an_unfinished_time_shows_its_way()
         K.fuehre_aus("zeit", ["09:00", "200"], K.Lauf(anfrage=f, heute=HEUTE))
     assert "09:00 Uhr − 230 Minuten = " in K.fuehre_aus("zeit", ["09:00", "-230"], K.Lauf(anfrage=f, heute=HEUTE))
     assert "14:05" in K.fuehre_aus("zeit", ["13:15", "50"], K.Lauf(anfrage="Ein Termin beginnt um 13:15 Uhr und dauert 50 Minuten. Wann endet er?", heute=HEUTE))
-    chat = skript({"aktion": "zeit", "args": ["09:00", "-200"]}, *[{"aktion": "antwort", "art": "daten", "text": "Um 4:40 Uhr."}] * 5)
+    chat = skript({"aktion": "zeit", "args": ["09:00", "-230"]}, *[{"aktion": "antwort", "art": "daten", "text": "Um 4:40 Uhr."}] * 5)
     r = K.loese(chat, f, HEUTE)
-    assert r["status"] == "partial" and "Gerechnet habe ich" in r["text"] and "09:00 Uhr − 200 Minuten" in r["text"] and "Gefunden" not in r["text"], r
+    assert r["status"] == "partial" and "Gerechnet habe ich" in r["text"] and "09:00 Uhr − 230 Minuten" in r["text"] and "Gefunden" not in r["text"], r
+    with pytest.raises(ValueError, match=r"ziehe alle ab, zeit\(09:00, -230\)"):  # live 17.12.2026 (Edge, 2cf1cfd3): zeit(09:00, -200) gave 05:40 without the 30 minutes of buffer
+        K.fuehre_aus("zeit", ["09:00", "-200"], K.Lauf(anfrage=f, heute=HEUTE))
