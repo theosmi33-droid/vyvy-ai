@@ -308,10 +308,10 @@ def test_the_suite_runner_reads_the_file_back_and_judges_it(tmp_path):
         return json.dumps({"aktion": "antwort", "art": "wissen", "text": brief}) if schema and "aktion" in str(schema) else "x"
 
     lab = L.Lab("http://127.0.0.1:1", "http://127.0.0.1:1", meta={"profil": "TEST"}, chats={"A": Scripted(chat)})
-    rep = S.run(lab, "Z", tmp_path / "o.json", ids=["d01", "d14"], satz="datei", log=lambda *a: None)
+    rep = S.run(lab, "Z", tmp_path / "o.json", ids=["dat01", "dat14"], satz="datei", log=lambda *a: None)
     d01, d14 = rep["ergebnisse"]
-    assert d01["id"] == "d01" and d01["bestanden"], d01
-    assert d14["id"] == "d14" and "Datei erzeugt, obwohl keine verlangt war" not in d14["gruende"], d14
+    assert d01["id"] == "dat01" and d01["bestanden"], d01
+    assert d14["id"] == "dat14" and "Datei erzeugt, obwohl keine verlangt war" not in d14["gruende"], d14
 
 
 def test_a_title_and_a_closing_remark_around_a_table_are_no_rows_of_it(tmp_path):
@@ -340,3 +340,15 @@ def test_putting_the_earlier_answer_into_a_file_writes_that_answer_unchanged_wit
     assert r3["schritte"] == 1  # nothing earlier to put into a file
     absage = [{"role": "user", "content": "Wie hoch ist der Kurs von Bitcoin?"}, {"role": "assistant", "content": "Dazu habe ich keine geprüfte Antwort. Für aktuelle Angaben bitte die Websuche einschalten."}]
     assert D.umwandlung("Mach daraus bitte eine Word-Datei.", absage) is None  # a refusal is no text for a file
+
+
+def test_a_csv_the_model_wrote_with_commas_keeps_its_cells_and_phone_numbers_stay_text(tmp_path):
+    """Suite datei d08 (Edge, 17.12.2026): "Anna Berger,0151 234567" was cut at the space after the comma; the numbers must keep their leading zero."""
+    text = "Name,Telefon\nAnna Berger,0151 234567\nJonas Koch,0170 998877"
+    assert D.tabellenzeilen(text) == [["Name", "Telefon"], ["Anna Berger", "0151 234567"], ["Jonas Koch", "0170 998877"]]
+    inhalt = Path(D.erzeuge("csv", "Tabelle", text, tmp_path)["pfad"]).read_text(encoding="utf-8-sig")
+    assert "Anna Berger;0151 234567" in inhalt
+    ws = openpyxl.load_workbook(D.erzeuge("xlsx", "Tabelle", "Name,Telefon\nAnna Berger,0151234567\nJonas Koch,0170998877", tmp_path)["pfad"]).active
+    assert ws["B2"].value == "0151234567" and isinstance(ws["B2"].value, str)  # a leading zero is no number
+    assert D.tabellenzeilen("Position;Betrag\nWartung;1.250,50\nTeile;99,90")[1] == ["Wartung", "1.250,50"]  # a German decimal comma is no delimiter
+    assert D.tabellenzeilen("Wartung 1.250,50\nTeile 99,90") == [["Wartung", "1.250,50"], ["Teile", "99,90"]]

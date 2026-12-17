@@ -117,6 +117,8 @@ def _zelle(text: str):
         return _Text(t)
     vorzeichen = -1 if t.startswith("-") else 1
     rest = _ohne_einheit(t.lstrip("+-"))
+    if re.match(r"0\d", rest):
+        return t  # "0151234567", "007": a phone or an identification number, no amount (a leading zero would be lost)
     if Z.ZAHL.fullmatch(rest):  # a plain figure, with or without a euro sign: a number in the cell ("CHF 1'250" and other labels stay text)
         v = Z.parse(rest) * vorzeichen
         return float(v) if v != v.to_integral_value() else int(v)
@@ -135,6 +137,10 @@ def tabellenzeilen(inhalt: str) -> list[list[str]]:
     tabelle = [z for z in alle if z.strip().startswith("|")]
     if len(tabelle) >= 2:  # a Markdown table inside prose ("Die Tabelle lautet: | … |"): only the table is the sheet (live 17.12.2026: the sentence before it became row 1)
         alle = tabelle
+    prosa = [z.strip() for z in alle if z.strip() and not z.strip().startswith("|")]
+    trenner = r"\t|;"
+    if len(prosa) >= 2 and not any(re.search(r"\t|;|\d,\d", z) for z in prosa) and len({z.count(",") for z in prosa}) == 1 and prosa[0].count(",") >= 1:
+        trenner = r"\t|;|,"  # "Name,Telefon / Anna Berger,0151 234567": the same number of commas in every line, no German decimal comma: a CSV the model wrote with commas (suite datei d08)
     for roh in alle:
         zeile = roh.strip()
         if not zeile or re.fullmatch(r"\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?", zeile):
@@ -143,7 +149,7 @@ def tabellenzeilen(inhalt: str) -> list[list[str]]:
             zellen = [z.strip().replace("**", "") for z in zeile.strip("|").split("|")]
         else:
             zeile = re.sub(r"^\s*(?:[-*•]\s+|\d{1,2}[.)]\s+)", "", roh).rstrip().replace("**", "")
-            zellen = re.split(r"\t|;", zeile)
+            zellen = re.split(trenner, zeile)
             if len(zellen) == 1 and (m := _LABEL_ZAHL.match(zeile)) and not zeile.lstrip().startswith("="):
                 zellen = [m.group("label").strip(" :"), m.group("zahl").strip()]
             if len(zellen) == 1 and (m := re.match(r"^(?P<label>.*?\S)\s+(?P<f>=\s*(?:SUM|SUMME)\(\s*(?:oben|above)\s*\))\s*$", zeile, re.I)):
