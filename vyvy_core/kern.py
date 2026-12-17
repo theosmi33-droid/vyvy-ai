@@ -1317,10 +1317,26 @@ def steuer_ausweisen(text: str, lauf: Lauf) -> list[str]:
     return []
 
 
+def brief_zeilen(text: str) -> str:
+    """The frame of a letter set by the program when the model did not after two corrections: salutation, body and closing each on a line of its own, the sender the person ([Name]), never
+    the assistant. Nothing of the wording is changed (live 17.12.2026: "Sehr geehrter Herr Müller-Weiß, … Mit freundlichen Grüßen, Vyvy" in one line, twice the same)."""
+    einzeilig = "\n" not in text.strip()
+    t = re.sub(r"(?i)(\b(?:grüßen|grüße|gruß|gruss)\b)\s*,?\s*vyvy\b\.?", r"\1\n[Name]", text.strip())
+    t = re.sub(r"(?im)^(?:\s*vyvy\s*\.?\s*)$", "[Name]", t)
+    if einzeilig:
+        if (m := _ANREDE.match(t)) and (komma := t.find(",", m.end())) > 0:
+            t = t[:komma + 1] + "\n\n" + t[komma + 1:].lstrip()
+        if (g := _GRUSS.search(t)) and g.start() > 0:
+            t = t[:g.start()].rstrip() + "\n\n" + t[g.start():]
+        t = re.sub(r"(?i)(\b(?:grüßen|grüße|gruß|gruss)\b),\s+", r"\1\n", t)
+    return t
+
+
 def brief_rahmen(text: str, lauf: Lauf) -> list[str]:
     """The frame of a business letter or message the person asked to be written: a salutation at the start and a closing at the end. Live 17.12.2026: a "Absage" came back as two bullet points
     without both and was not sendable. Not asked for where the request wants a single sentence, a subject line, a note, a translation or says so ("ohne Anrede")."""
-    if not (schreibauftrag(lauf.anfrage) and _BRIEFART.search(lauf.anfrage)) or _BRIEF_AUSNAHME.search(lauf.anfrage) or len(text.strip()) < 40:
+    auftrag = lauf.anfrage.split(":", 1)[0]  # what follows a colon is the content to write ("…: melden uns mit einer korrigierten Fassung"), not the kind of task (live 17.12.2026: read as "korrigiere", the frame was never checked)
+    if not (schreibauftrag(lauf.anfrage) and _BRIEFART.search(lauf.anfrage)) or _BRIEF_AUSNAHME.search(auftrag) or len(text.strip()) < 40:
         return []
     kopf = "\n".join(text.strip().split("\n")[:4])
     fuss = "\n".join(text.strip().split("\n")[-4:])
@@ -1636,7 +1652,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
                 return fertig(text, art, "\n\n_Allgemeinwissen, ohne Quellenprüfung._" if gekennzeichnet else "")
             if korrekturen >= 2:
                 if all(p.startswith(("Anrede", "Ein Brief", "Für die Datei", "Der Text lässt Angaben")) for p in probleme):  # only the form of address or the frame of a letter is off: shown as it is, a usable text beats none
-                    return fertig(text, art)
+                    return fertig(brief_zeilen(text) if brief_rahmen(text, lauf) else text, art)
                 break
             korrekturen += 1
             z["korrekturen"] = korrekturen

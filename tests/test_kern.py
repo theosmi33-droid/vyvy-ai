@@ -1172,7 +1172,7 @@ def test_a_correction_names_the_request_and_an_acknowledgement_is_no_answer():
                   {"aktion": "antwort", "art": "wissen", "text": "Verstanden. Ich werde zukünftig nur Angaben aus der Anfrage verwenden."},
                   {"aktion": "antwort", "art": "wissen", "text": "Liebes Team, ich lade euch zur Besprechung am Donnerstag um 10 Uhr ein."})
     r = K.loese(chat, frage, HEUTE)
-    assert r["status"] == "answered" and r["text"].startswith("Liebes Team, ich lade") and r["zeiten"]["korrekturen"] == 2, r
+    assert r["status"] == "answered" and r["text"].startswith("Liebes Team,\n\nich lade") and r["zeiten"]["korrekturen"] == 2, r  # the program sets the line after the salutation
     assert any(f"Anfrage „{frage}“" in m for m in chat.gesehen[1])
     r = K.loese(skript({"aktion": "antwort", "art": "wissen", "text": "Verstanden, ich merke mir das."}), "Merke dir bitte, dass ich Kaffee mag.", HEUTE)
     assert r["status"] == "answered", r  # without a correction "Verstanden" may be the answer
@@ -1906,3 +1906,12 @@ def test_a_reply_is_signed_by_the_person_and_written_in_lines():
     p = K.brief_rahmen("Sehr geehrter Herr Müller-Weiß, vielen Dank für Ihre Rückmeldung. Wir prüfen die Rechnung und melden uns bis Freitag. Mit freundlichen Grüßen, Vyvy", lauf)
     assert p and "nicht Vyvy" in p[0] and "eigener Zeile" in p[0]
     assert not K.brief_rahmen("Sehr geehrter Herr Müller-Weiß,\n\nwir prüfen die Rechnung und melden uns bis Freitag.\n\nMit freundlichen Grüßen\n[Name]", lauf)
+
+
+def test_the_program_sets_the_frame_of_a_letter_when_the_model_does_not():
+    roh = "Sehr geehrter Herr Müller-Weiß, vielen Dank für Ihre Rückmeldung. Ich werde die Rechnung umgehend prüfen und Ihnen bis Freitag eine korrigierte Fassung zukommen lassen. Mit freundlichen Grüßen, Vyvy"
+    assert K.brief_zeilen(roh) == ("Sehr geehrter Herr Müller-Weiß,\n\nvielen Dank für Ihre Rückmeldung. Ich werde die Rechnung umgehend prüfen und Ihnen bis Freitag eine korrigierte Fassung zukommen lassen."
+                                  "\n\nMit freundlichen Grüßen\n[Name]")
+    chat = skript(*[{"aktion": "antwort", "art": "schreiben", "text": roh}] * 4)
+    r = K.loese(chat, "Schreib eine kurze Antwort auf die E-Mail: Wir prüfen die Rechnung und melden uns bis Freitag mit einer korrigierten Fassung.", HEUTE)
+    assert r["text"].startswith("Sehr geehrter Herr Müller-Weiß,\n\n") and r["text"].endswith("Mit freundlichen Grüßen\n[Name]") and "Vyvy" not in r["text"], r["text"]
