@@ -1758,3 +1758,20 @@ def test_a_rate_whose_clause_names_no_direction_is_decided_by_its_meaning_not_by
     assert Decimal("3.25") in K.nachgerechnet({Decimal("3.25")}, lauf)  # after the tool: the figure the model chose stands as a result
     lauf = K.Lauf(anfrage="Der Laptop kostet 849 Euro, dazu kommen 19 Prozent Mehrwertsteuer. Was kostet er?", heute=HEUTE)
     assert "= 1.010,31" in K.fuehre_aus("prozent", ["aufschlag", "849", "19"], lauf)  # a named role stays one calculation
+
+
+def test_a_new_question_is_never_answered_with_the_previous_answer_again():
+    """Live 17.12.2026 (lab, first start set to Austria): "Und wie viele Urlaubstage stehen mir zu?" was answered with the previous answer on the probation period."""
+    vorher = "Bei gewöhnlichen Arbeitsverhältnissen darf die Probezeit höchstens einen Monat dauern, bei Lehrverhältnissen drei Monate."
+    verlauf = [{"role": "user", "content": "Wie lange darf eine Probezeit höchstens dauern?"}, {"role": "assistant", "content": vorher}]
+    chat = skript({"aktion": "antwort", "art": "wissen", "text": vorher}, {"aktion": "antwort", "art": "wissen", "text": "Dir stehen mindestens fünf Wochen Urlaub im Jahr zu."})
+    r = K.loese(chat, "Und wie viele Urlaubstage stehen mir zu?", HEUTE, verlauf=verlauf, erinnerung={"praeferenzen": ["Duze die Person."]})  # the form chosen at the first start counts for the check
+    assert r["status"] == "answered" and "fünf Wochen" in r["text"] and r["zeiten"]["korrekturen"] == 1, r
+
+
+def test_the_form_of_address_of_the_session_context_counts_for_the_check():
+    lauf = K.Lauf(anfrage="Wie viele Urlaubstage habe ich?", heute=HEUTE, anrede=K._anrede_aus({"praeferenzen": ["Duze die Person."]}))
+    assert not any("Anrede" in p for p in K.pruefe("Dir stehen mindestens 20 Tage zu.", lauf, "wissen"))
+    lauf = K.Lauf(anfrage="Wie viele Urlaubstage habe ich?", heute=HEUTE)
+    assert any("Anrede mit Sie" in p for p in K.pruefe("Dir stehen mindestens 20 Tage zu.", lauf, "wissen"))  # without a choice: Sie
+    assert K._anrede_aus({"praeferenzen": ["Sieze die Person."]}) == "Anrede mit Sie" and K._anrede_aus(None) == ""

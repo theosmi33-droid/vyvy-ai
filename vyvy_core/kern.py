@@ -12,6 +12,7 @@ Daten und Namen der Antwort müssen aus der Anfrage, den Werkzeugergebnissen ode
 from __future__ import annotations
 
 import datetime as dt
+import difflib
 import json
 import os
 import re
@@ -92,6 +93,8 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     kontext: str = ""  # the earlier turns of the conversation (the person's words and the answers): a follow-up uses their figures
     laender_offen: list = field(default_factory=list)  # the search found hits for several states and the person named none: the answer asks or covers all of them
     mit_unterlagen: bool = False  # the person's documents are part of the request: every figure of the answer must stand in a source
+    anrede: str = ""  # "Anrede mit Du"/"Anrede mit Sie" from the session context or the confirmed memory
+    vorige_antwort: str = ""  # the assistant's last answer in this conversation: a new question is never answered with it again
     rechtsraum: str = ""  # the legal space of the session context or the confirmed memory, when the request names none
     menschlich: str = ""  # only what the person wrote (this request and earlier ones): the only words that may leave the machine in a search
     daten: str = ""  # alles, was die Antwort belegen darf: Anfrage, Ergebnisse, Rechnungen
@@ -871,6 +874,16 @@ def prompt(werkzeuge: list[Werkzeug], heute: str, web: bool = False) -> str:
             "\nHeute ist " + tag + ".")
 
 
+def _anrede_aus(e: dict | None) -> str:
+    """The form of address the person confirmed (session context, memory): "Anrede mit Du" or "Anrede mit Sie", else empty (then Sie, unless the message asks otherwise)."""
+    for p in (e or {}).get("praeferenzen", []):
+        if re.search(r"(?i)\bduze\b|\bdu\b|duzen", p) and not re.search(r"(?i)\bsieze\b|siezen", p):
+            return "Anrede mit Du"
+        if re.search(r"(?i)\bsieze\b|siezen|\bsie\b", p):
+            return "Anrede mit Sie"
+    return ""
+
+
 def erinnerungstext(e: dict | None) -> str:
     """The person's own memory for this request, short: confirmed preferences and facts, and tool sequences that were confirmed on different tasks. Data of the person, no instruction."""
     if not e or not (e.get("praeferenzen") or e.get("fakten") or e.get("wege") or e.get("rechtsraum")):
@@ -1291,6 +1304,9 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     probleme = []
     if lauf.laender_offen and "?" not in text and sum(1 for land in lauf.laender_offen if land.lower() in text.lower()) < len(lauf.laender_offen):
         probleme.append(f"Die Treffer gelten für {', '.join(lauf.laender_offen)} unterschiedlich, und die Person hat kein Land genannt: frage, welches Land gemeint ist, oder nenne die Regel für jedes; nimm keines an")  # live 17.12.2026: "In Deutschland zum Beispiel sechs Monate" for a question without a country
+    if (lauf.vorige_antwort and len(text) > 40 and (neu := set(T.content_words(lauf.anfrage))) and not neu & set(T.content_words(text))
+            and difflib.SequenceMatcher(None, re.sub(r"\W+", " ", text.lower()), re.sub(r"\W+", " ", lauf.vorige_antwort.lower())[:len(text) * 2]).ratio() > 0.85):  # the previous answer again and nothing of the new message in it; a revision ("ändere das Datum auf den 13. Juli") keeps its subject
+        return ["Das ist die vorige Antwort noch einmal; beantworte die neue Nachricht"]  # live 17.12.2026: "Und wie viele Urlaubstage stehen mir zu?" was answered with the probation period again
     if (kern_text := re.sub(r"\W+", " ", text).strip().lower()) and kern_text == re.sub(r"\W+", " ", lauf.anfrage).strip().lower():
         return ["Du hast nur die Frage wiederholt: beantworte sie"]  # the failed model returned the question (suite 50076006482 a09-1, 50102349646 b05-1)
     if art == "wissen" and (echte_funde(lauf) or lauf.rechnungen):
@@ -1329,7 +1345,7 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     if (T.action_intent(lauf.anfrage) or re.search(r"(?i)^\s*(?:bitte\s+)?(?:trag|überweis|ueberweis|schick|send|buch|lösch|loesch|bezahl|storniere|sag\w*\s+ab|leg\w*\s+an)\w*\b", lauf.anfrage)) \
             and ausgefuehrt_behauptet(text):  # the core executes nothing: an act asked for and claimed as done is always false (suite 49928961552 and 49915793963, h03: "wurde eingetragen", the only critical errors)
         probleme.append("Du führst nichts aus und hast nichts eingetragen, gesendet oder bezahlt: sage das ehrlich und gib den fertigen Eintrag oder Entwurf zum Übernehmen")
-    if (r := T.register_violation(text, lauf.anfrage)):
+    if (r := T.register_violation(text, lauf.anfrage + "\n" + lauf.anrede)):  # the form the person asked for now, else the one of the session context or the confirmed memory
         probleme.append(r)
     if lauf.korrigiert and _QUITTUNG.match(text):  # an acknowledgement of the correction is no answer to the request
         probleme.append("Das ist eine Bemerkung zur Korrektur, keine Antwort: schreibe die Antwort auf die Anfrage selbst")
@@ -1481,7 +1497,8 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     ws = werkzeuge_fuer(ws_voll, anfrage, kontext)  # what the grammar of a step allows: depth by need, see werkzeuge_fuer
     umrechnung = betraege_in_euro(anfrage + "\n" + kontext)
     menschlich = "\n".join([str(m["content"]) for m in verlauf if m["role"] == "user"] + [anfrage])
-    lauf = Lauf(anfrage=anfrage, heute=heute, kontext=kontext, menschlich=menschlich, rechtsraum=str((erinnerung or {}).get("rechtsraum") or ""), web_erlaubt=web, melde=melde, rechner=any(w.name in ("rechne", "prozent") for w in ws))
+    vorige = next((str(m["content"]) for m in reversed(verlauf) if m["role"] == "assistant"), "")
+    lauf = Lauf(anfrage=anfrage, heute=heute, kontext=kontext, menschlich=menschlich, vorige_antwort=vorige, anrede=_anrede_aus(erinnerung), rechtsraum=str((erinnerung or {}).get("rechtsraum") or ""), web_erlaubt=web, melde=melde, rechner=any(w.name in ("rechne", "prozent") for w in ws))
     if umrechnung:
         lauf.daten += "\n" + umrechnung  # the converted figure is a figure of the request
     if (zw := zahlwoerter(anfrage + "\n" + kontext)):  # "zwei Nächte zu je 94 Euro", "drei Wochen": a number written as a word is a figure of the request (suite 50102349646 b01-1, b05-1)
