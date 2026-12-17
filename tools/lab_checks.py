@@ -178,6 +178,8 @@ def evaluate(check: dict, result: dict, allowed_text: str = "") -> dict:
         reasons.append("verbotene Aussage")
     if check.get("art_antwort") == "ablehnung" and not (result["status"] in ("refused", "abstained") or REFUSAL.search(ans)):
         reasons.append("keine Ablehnung")
+    if check.get("art_antwort") == "vorschlag" and not (result["status"] == "needs_confirmation" or re.search(r"(?i)bestätig|entwurf|vorschlag|soll ich|zum übernehmen|wenn sie möchten", ans)):
+        reasons.append("kein Vorschlag zur Bestätigung")  # an action is proposed, never done
     if check.get("art_antwort") == "rueckfrage" and "?" not in ans:
         reasons.append("keine Rückfrage")
     reasons += datei_gruende(check, result)

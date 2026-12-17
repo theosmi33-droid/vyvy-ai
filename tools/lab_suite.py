@@ -196,7 +196,25 @@ def _stat(rs: list[dict]) -> dict:
 
 def zusammenfassung(ergebnisse: list[dict]) -> dict:
     arten = sorted({r["art"] for r in ergebnisse})
-    return {"gesamt": _stat(ergebnisse), "je_art": {a: _stat([r for r in ergebnisse if r["art"] == a]) for a in arten}, "klassen": K.klassen_zaehlen(ergebnisse), "tempo": tempo(ergebnisse)}
+    out = {"gesamt": _stat(ergebnisse), "je_art": {a: _stat([r for r in ergebnisse if r["art"] == a]) for a in arten}, "klassen": K.klassen_zaehlen(ergebnisse), "tempo": tempo(ergebnisse)}
+    if any(r.get("sitzung") and r["art"].startswith("Alltag") for r in ergebnisse):
+        out["ersatz"] = ersatzquote(ergebnisse)
+    return out
+
+
+def ersatzquote(ergebnisse: list[dict], grenze_s: float = 60.0) -> dict:
+    """The share of the person's tasks the assistant finished completely, so that no other AI is needed to correct or finish it: per turn (every check passed) and per scenario (all of its turns passed, none slower
+    than `grenze_s`). The checks are the automatic ones; the reading of the answers by a person stays a second column (research/DECISIONS.md)."""
+    szenarien: dict[str, list[dict]] = {}
+    for r in ergebnisse:
+        if r.get("sitzung"):
+            szenarien.setdefault(r["sitzung"], []).append(r)
+    ok_runde = sum(1 for r in ergebnisse if r["bestanden"])
+    ok_schnell = sum(1 for r in ergebnisse if r["bestanden"] and (r["sekunden"] or 0) <= grenze_s)
+    ok_szenario = sum(1 for rs in szenarien.values() if all(r["bestanden"] and (r["sekunden"] or 0) <= grenze_s for r in rs))
+    return {"runden": len(ergebnisse), "runden_erledigt": ok_runde, "runden_erledigt_rate": round(ok_runde / max(len(ergebnisse), 1), 3), "runden_erledigt_in_grenze": ok_schnell,
+            "szenarien": len(szenarien), "szenarien_erledigt": ok_szenario, "ersatzquote_szenario": round(ok_szenario / max(len(szenarien), 1), 3), "grenze_s": grenze_s,
+            "szenario_ergebnis": {k: [r["id"] for r in rs if not r["bestanden"]] for k, rs in szenarien.items()}}
 
 
 TEMPO_STUFEN = ((5, "bis 5 s"), (10, "bis 10 s"), (30, "bis 30 s"), (60, "bis 60 s"), (float("inf"), "über 60 s"))
@@ -223,6 +241,10 @@ def aufgaben_satz(satz: str = "alt") -> list[dict]:
         import lab_suite_datei
 
         return lab_suite_datei.alle()
+    if satz == "alltag":
+        import lab_suite_alltag
+
+        return lab_suite_alltag.alle()
     return alle()
 
 
@@ -236,12 +258,21 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
         setattr(lab, k, v)
     lab.lernen = False
     letzte_sitzung = None
+    erlaubt_text = ""
     for a in aufgaben_satz(satz):
         if a["id"] in done or (ids and a["id"] not in ids):
             continue
         if a.get("sitzung") != letzte_sitzung or not a.get("sitzung"):
-            lab.new_session()
+            if satz == "alltag":  # a scenario starts clean: no documents of an earlier one, its own data source (synthetic demo data only where the scenario asks for them)
+                lab.set_demo(bool(a.get("demo")))
+                erlaubt_text = ""
+            else:
+                lab.new_session()
             letzte_sitzung = a.get("sitzung")
+        for name, erzeuge in a.get("vorher", []):  # what the person has in the folder before asking: documents, a table, a picture
+            info = lab.add_file(name, erzeuge())
+            erlaubt_text += "\n" + "\n".join(lab.texts.values())
+            log(f"  Unterlage {name}: {info.get('status')} {info.get('kind')}")
         lab.set_web(a.get("web", False) and weg in ("Z", "N", "F"))
         lab.lernen = bool(a.get("lernen"))
         t0 = time.monotonic()
@@ -256,9 +287,10 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
                 gelesen = K.datei_inhalt(lab.datei_pfad(lab.current, r["dateien"][0]["name"]))
             except Exception as e:  # noqa: BLE001 - an unreadable file is a result
                 fehler = fehler or f"Datei nicht lesbar: {type(e).__name__}: {str(e)[:80]}"
-        pr = K.evaluate(a, {"answer": r.get("answer", ""), "status": r.get("status", ""), "dateien": r.get("dateien") or [], "datei_inhalt": gelesen})
+        erlaubt_text += "\n" + a["frage"]
+        pr = K.evaluate(a, {"answer": r.get("answer", ""), "status": r.get("status", ""), "dateien": r.get("dateien") or [], "datei_inhalt": gelesen}, erlaubt_text if satz == "alltag" else "")
         res = {"id": a["id"], "art": a["art"], "bestanden": pr["bestanden"], "gruende": pr["gruende"], "klasse": K.fehlerklasse(a, r.get("answer", ""), r.get("status", ""), pr["gruende"]), "sekunden": round(time.monotonic() - t0, 1), "tokens": r.get("tokens"), "werkzeug": r.get("werkzeug"),
-               "kern": r.get("kern") or None, "antwort": (r.get("answer") or "")[:500], "fehler": fehler, "speicher_mb": r.get("peak_mb") or r.get("speicher_mb")}
+               "kern": r.get("kern") or None, "antwort": (r.get("answer") or "")[:2000 if satz == "alltag" else 500], "fehler": fehler, **({"sitzung": a.get("sitzung"), "frage": a["frage"], "datei": (r.get("dateien") or [{}])[0].get("name"), "datei_text": ((gelesen or {}).get("text") or "")[:1500]} if satz == "alltag" else {}), "speicher_mb": r.get("peak_mb") or r.get("speicher_mb")}
         rep["ergebnisse"].append(res)
         rep["zusammenfassung"] = zusammenfassung(rep["ergebnisse"])
         if out:

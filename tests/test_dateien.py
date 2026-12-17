@@ -352,3 +352,31 @@ def test_a_csv_the_model_wrote_with_commas_keeps_its_cells_and_phone_numbers_sta
     assert ws["B2"].value == "0151234567" and isinstance(ws["B2"].value, str)  # a leading zero is no number
     assert D.tabellenzeilen("Position;Betrag\nWartung;1.250,50\nTeile;99,90")[1] == ["Wartung", "1.250,50"]  # a German decimal comma is no delimiter
     assert D.tabellenzeilen("Wartung 1.250,50\nTeile 99,90") == [["Wartung", "1.250,50"], ["Teile", "99,90"]]
+
+
+def test_the_everyday_scenarios_are_connected_and_their_documents_are_readable_by_the_product(tmp_path):
+    pytest.importorskip("reportlab")
+    pytest.importorskip("pypdf")
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import cloud_lab as L
+    import lab_suite as S
+    import lab_suite_alltag as AT
+
+    aufgaben = S.aufgaben_satz("alltag")
+    ids = [a["id"] for a in aufgaben]
+    assert len(ids) == len(set(ids)) >= 30 and len({a["sitzung"] for a in aufgaben}) >= 10
+    assert all(a["art"].startswith("Alltag") and a["sitzung"] and a["id"].startswith(a["sitzung"]) for a in aufgaben)
+    lab = L.Lab("http://127.0.0.1:1", "http://127.0.0.1:1", meta={"profil": "TEST"}, chats={})
+    for a in aufgaben:
+        for name, erzeuge in a.get("vorher", []):
+            if name.endswith(".png"):
+                assert erzeuge()[:8] == b"\x89PNG\r\n\x1a\n"  # read through the text recognition in the runs (tesseract), here only that it is a picture
+                continue
+            info = lab.add_file(name, erzeuge())
+            assert info["status"] == "ok", (name, info)
+    text = "\n".join(lab.texts.values())
+    assert "drei Monaten" in text and "2.340 Euro" in text and "Ticketsystem" in text and "Papier A4" in text.replace("Papier A4 (Karton)", "Papier A4")
+    assert AT.de(AT._SUMME) == "1.828,24" and AT.de(AT._BESTELL_SUMME) == "1.038,50" and AT.de(AT._UEBER_100) == "694,80"
+    rep = S.ersatzquote([{"id": "x1", "art": "Alltag Test", "sitzung": "s1", "bestanden": True, "sekunden": 20}, {"id": "x2", "art": "Alltag Test", "sitzung": "s1", "bestanden": True, "sekunden": 70},
+                         {"id": "y1", "art": "Alltag Test", "sitzung": "s2", "bestanden": True, "sekunden": 5}])
+    assert rep["szenarien"] == 2 and rep["szenarien_erledigt"] == 1 and rep["runden_erledigt"] == 3 and rep["runden_erledigt_in_grenze"] == 2  # a scenario with an answer over a minute is not finished
