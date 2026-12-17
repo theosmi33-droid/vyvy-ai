@@ -79,7 +79,7 @@ def registry(unterlagen: bool, web: bool = False, daten: bool = False, dateien: 
     if daten:
         out.append(Werkzeug("daten", "Daten der Person (Kalender, Aufgaben, Mail, Unterlagen) über den geprüften Produktweg nachsehen: args = [Frage in eigenen Worten]; er kennt die Berechtigungen, du nicht. Nur zum Nachsehen gespeicherter Daten, nie zum Schreiben eines Textes und nie für Angaben, die schon in der Anfrage oder im Gespräch stehen", ["frage"]))
     if dateien:
-        out.append(Werkzeug("datei", "Erstellt eine Datei zum Herunterladen, wenn die Person eine verlangt: args = [Art docx, xlsx, txt oder csv, dann JE ZEILE oder JE ABSATZ ein eigenes Argument], ohne Dateiname. docx: „# Überschrift“, Absätze, Listenpunkte „- Punkt“; "
+        out.append(Werkzeug("datei", "Erstellt eine Datei zum Herunterladen, wenn die Person eine verlangt: args = [Art docx, xlsx, txt oder csv, dann JE ZEILE oder JE ABSATZ ein eigenes Argument], ohne Dateiname. docx: „# Überschrift“, dann Absätze; ein Brief mit Anrede („Sehr geehrte Damen und Herren,“), Text in ganzen Sätzen und Grußformel, Listenpunkte „- Punkt“ nur für echte Listen; "
                             "xlsx und csv: erste Zeile Überschriften „Position;Betrag“, dann je Position „Wartung;250“, Summenzeile „Summe;=SUMME(oben)“. Nur Angaben aus Anfrage, Ergebnissen und Unterlagen, sonst [Feld]", ["art", "zeile1", "zeile2"]))
     if unterlagen:
         out.append(Werkzeug("unterlagen", "Fundstellen aus den hochgeladenen Unterlagen des Gesprächs: args = [Suchwörter]", ["suche"]))
