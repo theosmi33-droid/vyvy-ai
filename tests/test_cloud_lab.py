@@ -327,7 +327,7 @@ def test_the_suite_compares_the_official_model_with_the_frozen_quantisation_and_
     from pathlib import Path
 
     wf = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "lab-suite.yml").read_text(encoding="utf-8")
-    assert "weg: [O, R, P, Z, N]" in wf
+    assert """default: '["O","R","P","Z","N"]'""" in wf and "weg: ${{ fromJSON(inputs.wege) }}" in wf  # the five ways by default; a comparison may ask for fewer (K = the core alone)
 
 
 def test_the_grader_takes_a_refusal_from_the_opening_and_never_from_the_label_or_the_content():
