@@ -1789,3 +1789,23 @@ def test_a_statement_is_checked_against_the_source_it_cites_figures_and_content(
     lauf.quellen = [{"n": 1, "titel": "Kurzarbeit", "auszug": q[1], "url": "https://a.org"}, {"n": 2, "titel": "Pendlerpauschale", "auszug": q[2], "url": "https://b.org"}]
     assert any("steht in Beleg [2], nicht in [1]" in p for p in K.pruefe("Der Pendlereuro beträgt 2 Euro pro Kilometer [1].", lauf, "daten"))
     assert not any("steht in Beleg" in p for p in K.pruefe("Der Pendlereuro beträgt 2 Euro pro Kilometer [2].", lauf, "daten"))
+
+
+def test_a_date_with_durations_is_calculated_inline_from_a_date_of_the_sources():
+    """Alltag2 b05: "Projektstart 11.01.2027, Phase 1 drei Wochen, Phase 2 sechs Wochen" – the second step was done in the head (13.03. instead of 15.03.)."""
+    lauf = K.Lauf(anfrage="Projektstart ist der 11.01.2027. Phase 1 dauert drei Wochen, Phase 2 sechs Wochen. Wann endet Phase 2?", heute=HEUTE)
+    assert K.rechne_inline("Phase 2 endet am {=11.01.2027 + 3 Wochen + 6 Wochen}.", lauf) == "Phase 2 endet am Montag, 15.03.2027." and not lauf.inline_fehler
+    assert "15.03.2027" in lauf.daten  # registered like a tool result: the check of dates holds
+    assert K.rechne_inline("Kündigen bis {=31.01.2027 - 6 Wochen}.", K.Lauf(anfrage="Laufzeit bis 31.01.2027, Kündigungsfrist sechs Wochen.", heute=HEUTE)) == "Kündigen bis Sonntag, 20.12.2026."
+    lauf = K.Lauf(anfrage="Wann endet es?", heute=HEUTE)
+    assert K.rechne_inline("Am {=02.02.2027 + 6 Wochen}.", lauf) == "Am {=02.02.2027 + 6 Wochen}." and lauf.inline_fehler  # a start date that is in no source
+
+
+def test_a_follow_up_with_a_new_figure_is_not_answered_with_the_previous_result():
+    """Alltag a02-2: "Ich möchte in 18 Monaten 4.500 Euro sparen" → 250; "Und wenn ich schon 900 Euro auf dem Konto habe?" → 250 again instead of 200."""
+    lauf = K.Lauf(anfrage="Und wenn ich schon 900 Euro auf dem Konto habe?", heute=HEUTE, kontext="Ich möchte in 18 Monaten 4.500 Euro sparen.\nSie müssen 250 Euro im Monat zurücklegen.",
+                  vorige_antwort="Sie müssen 250 Euro im Monat zurücklegen.")
+    assert any("die neue Angabe 900 ist nicht berücksichtigt" in p for p in K.pruefe("Mit 900 Euro auf dem Konto müssen Sie monatlich 250 Euro zurücklegen.", lauf, "wissen"))
+    assert not any("vorige Ergebnis" in p for p in K.pruefe("Dann sind es 200 Euro im Monat.", lauf, "wissen"))
+    nebenbei = K.Lauf(anfrage="Kann ich es 30 Tage testen?", heute=HEUTE, kontext="Was kostet das Abo?\nDas Abo kostet 49 Euro im Monat.", vorige_antwort="Das Abo kostet 49 Euro im Monat.")
+    assert not any("vorige Ergebnis" in p for p in K.pruefe("Ja, 30 Tage kostenlos, danach 49 Euro im Monat.", nebenbei, "wissen"))  # a figure of another kind changes nothing of the old one

@@ -706,3 +706,15 @@ def test_a_general_article_leads_to_the_article_on_the_subject_and_from_there_to
     assert "https://www.gesetze-im-internet.de/bgb/__622.html" in netz.abrufe
     assert any(x.quelle == "gesetze" and "vier Wochen zum Fünfzehnten" in x.auszug for x in t)
     assert len({u for (u,) in m.db.execute("SELECT url FROM seiten")}) == len(set(m.db.execute("SELECT titel FROM seiten").fetchall()))  # one address per page
+
+
+def test_the_further_article_carries_the_subject_in_its_own_title_and_the_passage_prefers_the_year_asked():
+    """Live 17.12.2026: "Mindestlohn 2026" followed the link "Mindestlohn in Frankreich" to "Salaire minimum interprofessionnel", and took the debate of 2013 instead of the value for 2026."""
+    links = [("/wiki/Salaire_minimum_interprofessionnel_de_croissance", "Mindestlohn in Frankreich"), ("/wiki/Mindestlohngesetz_(Deutschland)", "Mindestlohngesetz")]
+    assert S._weiterfuehrend(links, "Mindestlohn", "Wie hoch ist der Mindestlohn 2026?") == "/wiki/Mindestlohngesetz_(Deutschland)"
+    assert S._weiterfuehrend(links[:1], "Mindestlohn", "Wie hoch ist der Mindestlohn 2026?") == ""
+    text = ("Der Mindestlohn war 2013 umstritten; Gegner des Mindestlohns warnten vor dem Mindestlohn. Die Gewerkschaften forderten damals einen Mindestlohn von 8,50 Euro für den Mindestlohnsektor. "
+            "Über die Jahre stieg die Lohnuntergrenze mehrfach. Die Kommission hat beschlossen, ihn zum 1. Januar 2026 auf 13,90 Euro anzuheben. Zum 1. Januar 2027 folgt die Erhöhung auf 14,60 Euro.")
+    staemme = [S._falte(S._stamm(w)) for w in dict.fromkeys(S._woerter("Mindestlohn 2026"))]
+    assert "13,90" not in S._passage(text, staemme, laenge=160)  # without the year the debate has more words of the question
+    assert "13,90" in S._passage(text, staemme, laenge=160, jahre=frozenset({"2026"}))  # the sentence that answers stays in the cut passage

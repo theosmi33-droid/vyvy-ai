@@ -403,7 +403,7 @@ def nur_menschliche_worte(frage: str, nachricht: str) -> str:
     return " ".join(w for w in sauber.split() if _WORT.findall(w) and all(nur_worte_des_menschen(t, nachricht) for t in _WORT.findall(w)))
 
 
-def _passage(text: str, staemme: list[str], laenge: int = 600, rr: str = "") -> str:
+def _passage(text: str, staemme: list[str], laenge: int = 600, rr: str = "", jahre: frozenset = frozenset()) -> str:
     """The passage of a page that answers: the sentence with the most words of the question (a figure in it counts extra), with its neighbours up to `laenge` characters. The snippet of the
     index (28 words around a match) cut off what was asked (live 17.12.2026: "wie viel Prozent ohne Kinder" – the article on Kurzarbeitergeld says it, the snippet did not)."""
     zeilen = [x.strip() for x in re.split(r"(?<=[.!?])\s+|\n+", text) if x.strip()]
@@ -420,22 +420,24 @@ def _passage(text: str, staemme: list[str], laenge: int = 600, rr: str = "") -> 
     gefaltet = [_falte(x.replace("%", " Prozent ")) for x in saetze]  # "60 %" answers "wie viel Prozent"
     fremd = [bool(rr) and any(_land_code(land) != rr for land in _LAND.findall(a)) for a in abschnitt]  # a section on another country than the known legal space comes after; unknown: none is preferred
     naechster = [j + 1 if j + 1 < len(saetze) and abschnitt[j + 1] == abschnitt[j] else j for j in range(len(saetze))]  # the window stays inside its section
-    punkte = [sum(1 for st in staemme if st in gefaltet[j] or st in gefaltet[naechster[j]]) + (0.5 if re.search(r"\d", saetze[j]) else 0) - (1.5 if fremd[j] else 0) for j in range(len(saetze))]
+    punkte = [sum(1 for st in staemme if st in gefaltet[j] or st in gefaltet[naechster[j]]) + (0.5 if re.search(r"\d", saetze[j]) else 0) - (1.5 if fremd[j] else 0)
+              + (1.5 if jahre and any(j_ in saetze[j] or j_ in saetze[naechster[j]] for j_ in jahre) else 0) for j in range(len(saetze))]  # the year the question names: its state (live 17.12.2026: "Mindestlohn 2026" got the debate of 2013)
     # a sentence with the next: an answer often spans two (60 % … / with a child 67 %); a section on another country than the question names comes after (the region of the assistant is Germany)
     i = max(range(len(saetze)), key=lambda j: (punkte[j], -j))
     if punkte[i] < 1:
         return ""
     lo, hi = i, naechster[i]
     teil = " ".join(saetze[lo:hi + 1])
-    while len(teil) < laenge:
+    while len(teil) < laenge:  # only whole neighbours that still fit: the cut at `laenge` never drops the sentence that answers (a long sentence before it pushed it out)
         hoch = hi < len(saetze) - 1 and abschnitt[hi + 1] == abschnitt[i]
         runter = lo > 0 and abschnitt[lo - 1] == abschnitt[i]
-        if not (hoch or runter):
+        wege = [w for w in ((lo, hi + 1) if hoch else None, (lo - 1, hi) if runter else None) if w]
+        if hoch and runter and hi - i > i - lo:
+            wege.reverse()
+        weiter = next(((a, b) for a, b in wege if len(" ".join(saetze[a:b + 1])) <= laenge), None)
+        if weiter is None:
             break
-        if hoch and (hi - i <= i - lo or not runter):
-            hi += 1
-        else:
-            lo -= 1
+        lo, hi = weiter
         teil = " ".join(saetze[lo:hi + 1])
     kopf = f"[{abschnitt[lo]}] " if abschnitt[lo] else ""
     return kopf + teil[:laenge] + (" …" if len(teil) > laenge else "")
@@ -498,7 +500,7 @@ def _weiterfuehrend(links: list[tuple[str, str]], titel: str, frage: str, rr: st
             continue
         ziel = _falte(pfad[6:].replace("_", " "))
         laender = {_land_code(x) for x in _LAND.findall(text)}
-        if stamm in _falte(text) and ziel != eigen and (not rr or not laender or rr in laender):
+        if stamm in _falte(text) and stamm in ziel and ziel != eigen and (not rr or not laender or rr in laender):  # an article ON the subject carries it in its own title (live: "Mindestlohn" led to "Salaire minimum interprofessionnel")
             return h
     return ""
 
@@ -873,7 +875,7 @@ class Suchmotor:
         out = []
         rr = self.rechtsraum
         for u, qid, t, a, b, ab, text in zeilen:
-            stelle = _passage(text, staemme, rr=rr)
+            stelle = _passage(text, staemme, rr=rr, jahre=frozenset(re.findall(r"\b(?:19|20)\d{2}\b", frage)))
             q = self.quellen.get(qid)
             land = (q.rechtsraum if q and q.rechtsraum else "") or land_der_seite(f"{t}. {text}")  # a primary source is the law of its state; a page says its country in its title or introduction
             fremd = bool(rr and land and land != rr)

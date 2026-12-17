@@ -1025,11 +1025,39 @@ _VERNEINT = re.compile(r"(?i)\b(?:nicht|kein\w*|nichts|nie|erst|sobald|wenn|fall
 _INLINE = re.compile(r"\{=\s*([^{}]+?)\s*\}")
 
 
+_DATUMSRECHNUNG = re.compile(r"(\d{1,2})\.(\d{1,2})\.(\d{4})?\s*((?:[+-]\s*[^+-]+?)+)")
+
+
+def _datum_inline(d: re.Match, lauf: Lauf) -> str:
+    """A date of the sources plus or minus durations (A.dauern: days, weeks, also as words), as a date: the same check as every figure – the start date must stand in the request, the
+    conversation or the documents; the result is registered like a tool result."""
+    start = A.datum(int(d.group(1)), int(d.group(2)), int(d.group(3)) if d.group(3) else None, lauf.heute)
+    if (start.day, start.month) not in {(t, mo) for t, mo in _tage_monate(lauf.daten)}:
+        raise ValueError(f"{start.strftime('%d.%m.%Y')} steht nicht in der Anfrage")
+    minuten = Decimal(0)
+    for vz, teil in re.findall(r"([+-])\s*([^+-]+)", d.group(4)):
+        dauer = sum(A.dauern(teil), Decimal(0))
+        if not dauer:
+            raise ValueError(f"„{teil.strip()}“ ist keine Dauer")
+        minuten += dauer if vz == "+" else -dauer
+    ende = start + dt.timedelta(days=int(minuten // 1440))
+    t = f"{start.strftime('%d.%m.%Y')} {d.group(4).strip()} = {T.WEEKDAYS[ende.weekday()]}, {ende.strftime('%d.%m.%Y')}"
+    lauf.daten += "\n" + t
+    lauf.funde.append(f"datum: {t}")
+    return f"{T.WEEKDAYS[ende.weekday()]}, {ende.strftime('%d.%m.%Y')}"
+
+
 def rechne_inline(text: str, lauf: Lauf) -> str:
     """Calculator annotations in the answer ("Das sind {=412,35/1828,24*100} Prozent."): the model writes the expression where the number belongs, the program evaluates it exactly (only figures of the request, the
     conversation, the documents and earlier results; + - * / and brackets) and puts the result there. One model step instead of a tool call with its argument shapes (live 17.12.2026: the 2B model confused the
     arguments of rechne and prozent in 6 of 12 calculation turns). A result is registered like a tool result, so the checks of the sources hold. What cannot be evaluated stays as it is and is named in the correction."""
     def ersetze(m):
+        if (d := _DATUMSRECHNUNG.fullmatch(m.group(1).strip())):  # a date and durations: "{=11.01.2027 + 3 Wochen + 6 Wochen}" (alltag2 b05: the second step was done in the head and wrong)
+            try:
+                return _datum_inline(d, lauf)
+            except ValueError as e:
+                lauf.inline_fehler.append(f"{m.group(1)[:40]}: {str(e)[:80]}")
+                return m.group(0)
         expr = re.sub(r"\s*[×x]\s*", "*", re.sub(r"\s*÷\s*", "/", Z.ZAHL.sub(lambda z: format(Z.parse(z.group(0)) or Decimal(0), "f"), m.group(1))))
         name = f"r{len(lauf.rechnungen) + 1}"
         if (nackt := re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)\s*(?:[A-Za-zÄÖÜäöüß€%]{1,6}\.?)?\s*", expr)):  # the result instead of the calculation ("{=250}"; suite 50076006482 a02-1: 4500/18 done in the head)
@@ -1298,6 +1326,17 @@ def brief_rahmen(text: str, lauf: Lauf) -> list[str]:
     return [f"Ein Brief braucht {' und '.join(fehlt)}"] if fehlt else []
 
 
+def _ergebniszahlen(text: str) -> dict[Decimal, set[str]]:
+    """The figures of a text that can be a result (amounts and rates, not a year alone, not small counts), each with the words written after it ("250 Euro" → {"euro"})."""
+    out: dict[Decimal, set[str]] = {}
+    for m in Z.ZAHL.finditer(text):
+        x = Z.parse(m.group(0))
+        if x is not None and (x != x.to_integral_value() or (x >= 10 and not 1900 <= x <= 2100)):
+            w = re.match(r"\s*(€|%|[A-Za-zäöüß]+)", text[m.end():])
+            out.setdefault(x, set()).add({"€": "euro", "eur": "euro", "%": "prozent"}.get(w.group(1).lower(), w.group(1).lower()) if w else "")
+    return out
+
+
 def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     """Problems of a final text, found by the program (not by the model), by the kind of statement: general knowledge of the model is not held against the sources of the request (it is labelled instead), but current, personal
     and calculated statements need a source, a tool result or a calculation; form of address, placeholders and meaning are checked for every kind."""
@@ -1310,6 +1349,10 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     if (lauf.vorige_antwort and len(text) > 40 and (neu := set(T.content_words(lauf.anfrage))) and not neu & set(T.content_words(text))
             and difflib.SequenceMatcher(None, re.sub(r"\W+", " ", text.lower()), re.sub(r"\W+", " ", lauf.vorige_antwort.lower())[:len(text) * 2]).ratio() > 0.85):  # the previous answer again and nothing of the new message in it; a revision ("ändere das Datum auf den 13. Juli") keeps its subject
         return ["Das ist die vorige Antwort noch einmal; beantworte die neue Nachricht"]  # live 17.12.2026: "Und wie viele Urlaubstage stehen mir zu?" was answered with the probation period again
+    if lauf.vorige_antwort and (alt := {x: w for x, w in _ergebniszahlen(text).items() if x in _ergebniszahlen(lauf.vorige_antwort)}):
+        neu_angaben = {x: w for x, w in _ergebniszahlen(lauf.anfrage).items() if x not in T.numbers_in_text(lauf.kontext)}
+        if (uebergangen := {x for x, w in neu_angaben.items() if x not in lauf.genutzt and w - {""} & set().union(*alt.values())}):  # a new amount of the same kind as the old result, named but not calculated with
+            probleme.append(f"Die Antwort nennt das vorige Ergebnis ({', '.join(T.de_number(x) for x in sorted(alt))}), die neue Angabe {', '.join(T.de_number(x) for x in sorted(uebergangen))} ist nicht berücksichtigt: rechne neu")  # alltag a02-2: "Und wenn ich schon 900 Euro habe?" – 250 again instead of 200
     if (kern_text := re.sub(r"\W+", " ", text).strip().lower()) and kern_text == re.sub(r"\W+", " ", lauf.anfrage).strip().lower():
         return ["Du hast nur die Frage wiederholt: beantworte sie"]  # the failed model returned the question (suite 50076006482 a09-1, 50102349646 b05-1)
     if art == "wissen" and (echte_funde(lauf) or lauf.rechnungen):
