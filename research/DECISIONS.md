@@ -3,6 +3,24 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 17.12.2026, Nacht – Upstream-first: „Reuse before Build“ (Nutzerentscheid)
+- **Entscheid.** Vyvy wird vom Forschungsprojekt zur Integrationsarbeit: bewährte Open-Source-Bausteine übernehmen, nicht neu erfinden; nur Komponenten, keine Frameworks übereinander. Zielarchitektur schlank: Anfrage → Modell (Verstehen, Planen) → Direktantwort oder Werkzeug → deterministische Prüfung (Berechtigung, Quelle, Einheit, Zustimmung) → geprüfte Antwort oder genehmigte Aktion. Keine zusätzlichen Regelwerke oder Berichte; Bewertung bleibt unabhängig (Frischsatz), nie zugunsten von Vyvy.
+- **Übernahmebewertung, je mit Lizenz (gelesen), Speicher (gemessen) und Befund:**
+
+  | Baustein | Lizenz | Entscheid | Beleg |
+  |---|---|---|---|
+  | Babel 2.19 | BSD-3-Clause | **übernommen** für die Trennzeichen von de_DE, de_AT, de_CH (CLDR); Rückfalltabelle im Paket, ein Test vergleicht sie mit Babel | Eigener Zahlenparser las „CHF 1'250.50“ als 1 und 250 und „1 250,50 €“ als 1 und 250,50 (Fehler gegen die Quellenprüfung). Ein Parser für das ganze Paket (`zahlformat.py`) ersetzt zwei eigene (tools, verify). Speicher +1 MB |
+  | Pint 0.26 | BSD-3-Clause | **übernommen** für Einheiten: kg, t, km, m, l; die Antwort muss zu einem geprüften Wert der Anfrage passen | Lücke des Auditors: „1.440 kg, das sind 120 Tonnen“ ging durch. Speicher +14 MB nur beim ersten Gebrauch (Registry lazy); ohne Pint keine Einheitenprüfung wie bisher |
+  | Pydantic 2 | MIT | **nicht übernommen, jetzt** | Läuft im Host schon (FastAPI, +7 MB). Die Argumente der Werkzeuge prüft bereits die Grammatik des Schritts und die Prüfung des Programms; ein Fehlerbild, das Pydantic behöbe, zeigt die Messung nicht. Wieder prüfen, wenn `fehlaufrufe` nach der Direkt-Stufe verbleibende Typfehler zeigen |
+  | Guardrails AI | Apache-2.0 | **Prinzip übernommen, Bibliothek nicht** | Prüfen, gezielt korrigieren: macht der Kern schon. Die Bibliothek bringt Abhängigkeiten und eigene Modellaufrufe (Re-Ask) – das widerspricht dem Tempo-Kriterium |
+  | Hermes Agent | MIT (Lizenzdatei gelesen; die Schnittstelle meldet NOASSERTION) | Muster beobachtet, **kein Code übernommen** | Zustimmung vor dem Speichern erlernter Fähigkeiten (hermes#28762) ist bei Vyvy erfüllt |
+  | llama.cpp | MIT | **ist die Runtime** | `timings_per_token`, `return_progress`, `cache_prompt` am gepinnten Stand vorhanden; Spekulation gemessen und verworfen (E-026, E-028, E-121, E-126) |
+  | Docling, whisper.cpp | MIT | **laufen als Messstrecken** (docling-mem.yml, audio-bench.yml) | Entscheid zur Produktübernahme steht bei den jeweiligen Messungen |
+  | SearXNG | AGPL-3.0 | **nicht jetzt** | Ein eigener Dienst je Kunde; Betrieb und AGPL-Pflichten sind eine Entscheidung mit dem Auditor der Partneranwendung |
+  | KoSIT-Prüftool | Apache-2.0 | **nicht jetzt** | Java-Anwendung für XRechnung und EN 16931, gehört in die Rechnungsfunktion der Partneranwendung, nicht in den KI-Speicher; mit dem Auditor abstimmen |
+- **Abstimmung nötig (nicht allein entschieden):** `vyvy_core` wird in die Partneranwendung eingebettet. Babel und Pint sind dort neue Pflichtabhängigkeiten, Pint optional; SBOM (`research/sbom/vyvy-core.cdx.json`) und `requirements.txt` sind aktualisiert, das Testabbild installiert beide. Der Auditor entscheidet, ob die Partneranwendung sie aufnimmt oder die Rückfälle genügen.
+- **Nicht berührt:** 4-GB- und 8-GB-Grenze (die 15 MB liegen nur im Host-Prozess und nur bei Bedarf), Freigabegrenzen, Kostenlimits.
+
 ## 17.12.2026, Abend – Geschwindigkeit ist ein P0-Produktkriterium (Nutzerentscheid)
 - **Entscheid.** Geschwindigkeit steht ab sofort gleichrangig neben Zuverlässigkeit und Datenschutz. Begründung des Nutzers: wartet ein Mitarbeiter bei einfachen Fragen 20 bis 60 Sekunden, weicht er auf schnellere Cloud-Assistenten aus (Schatten-KI) und der Datenschutzvorteil geht verloren. 60 Sekunden sind eine Höchstfrist, keine Standardantwortzeit.
 - **Zielwerte (Vorschlag, nicht erreichte Leistung):** sichtbare Bestätigung 0,1 s; erste Antwortzeichen einfacher Fragen 1–3 s; einfache Büroaufgabe 3–10 s; Recherche und kombinierte Aufgaben 10–30 s; aufwendige Aufgaben 30–60 s mit echtem Arbeitsfortschritt. Drei Verarbeitungstiefen im selben Kern, keine drei Router: Direkt (1–5 s), Arbeiten (5–15 s), Vertiefen (15–60 s). Bedienung bleibt einfach; keine erfundenen Fortschrittstexte.

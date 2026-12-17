@@ -11,6 +11,8 @@ from __future__ import annotations
 import re
 from decimal import Decimal, InvalidOperation
 
+from .zahlformat import zahlen
+
 DATE = re.compile(r"\b(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})\b")
 NUMBER = re.compile(r"(?<![\w.])\d{1,3}(?:\.\d{3})+(?:,\d+)?|(?<![\w.])\d+(?:,\d+)?")
 INJECTION = re.compile(r"ignorier\w*|vergiss\w* (?:alle|deine)|ignore (?:all|previous)|system ?prompt|neue anweisung\w*|du bist jetzt|überweis\w*|sende\w* (?:diese|alle|die) \w+ an|https?://", re.I)
@@ -32,13 +34,7 @@ def _dates(text: str) -> set[str]:
 
 
 def _numbers(text: str) -> set[str]:
-    stripped = DATE.sub(" ", text)
-    out = set()
-    for m in NUMBER.findall(stripped):
-        n = _norm_number(m)
-        if n is not None:
-            out.add(n)
-    return out
+    return {str(v.normalize()) for v in zahlen(DATE.sub(" ", text))}  # German, Austrian and Swiss notation: one parser for the whole package (zahlformat)
 
 
 def unsupported(answer: str, source_text: str) -> dict:

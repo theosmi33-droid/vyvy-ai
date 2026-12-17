@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 
 from . import tools as T
+from . import zahlformat as Z
 from . import verify as V
 from . import websearch as W
 
@@ -941,6 +942,76 @@ def nachgerechnet(zahlen: set[Decimal], lauf: Lauf, mit_daten: bool = False) -> 
     return gut
 
 
+_EINHEITEN = {"kg": "kilogram", "kilo": "kilogram", "kilogramm": "kilogram", "g": "gram", "gramm": "gram", "t": "metric_ton", "tonne": "metric_ton", "tonnen": "metric_ton",
+              "km": "kilometer", "kilometer": "kilometer", "m": "meter", "meter": "meter", "cm": "centimeter", "zentimeter": "centimeter", "mm": "millimeter", "millimeter": "millimeter",
+              "l": "liter", "liter": "liter", "ml": "milliliter", "milliliter": "milliliter"}
+_UREG: list = []
+
+
+def _einheitenregister():
+    """The Pint registry, built once on first need (about 14 MB): None when Pint is not installed – then no unit check, as before."""
+    if not _UREG:
+        try:
+            import pint
+
+            _UREG.append(pint.UnitRegistry())
+        except Exception:  # noqa: BLE001
+            _UREG.append(None)
+    return _UREG[0]
+
+
+def mengen(text: str) -> list[tuple[Decimal, str]]:
+    """Quantities with a physical unit written in a text: "2,5 kg", "1,44 Tonnen", "190,9 km" as (value, Pint unit)."""
+    out = []
+    for m in Z.ZAHL.finditer(text):
+        v = Z.parse(m.group(0))
+        u = re.match(r"\s*([A-Za-zäöü]+)\b", text[m.end():])
+        if v is not None and u and u.group(1).lower() in _EINHEITEN:
+            out.append((v, _EINHEITEN[u.group(1).lower()]))
+    return out
+
+
+def einheit_passt(text: str, lauf: Lauf) -> list[str]:
+    """The units of an answer against what was calculated (Pint does the conversion, nothing is guessed): when the request gives quantities with a unit (kg, km, l …), every quantity of the
+    answer in that dimension must equal a verified value – a figure of the request or one the program reproduced from the request's figures, which carries the unit of the quantity it
+    used – converted to the answer's unit. "1.440 kg" and "1,44 Tonnen" are 1.440 kg; "120 Tonnen" is not, although 120 kg per pallet is a correct intermediate result (auditor 17.12.2026).
+    Nothing is judged where the request has no quantity of that dimension (a knowledge answer) or when Pint is missing."""
+    gegeben = mengen(lauf.kontext + "\n" + lauf.anfrage)
+    antwort = mengen(text)
+    ureg = _einheitenregister() if gegeben and antwort else None
+    if ureg is None:
+        return []
+    dim = lambda u: str(ureg.get_dimensionality(u))  # noqa: E731
+    verifiziert: dict[str, list[tuple[float, str]]] = {}  # dimension -> (value, unit)
+    for v, u in gegeben:
+        verifiziert.setdefault(dim(u), []).append((float(v), u))
+    benutzt_mit_einheit = {d: {v for v, u in gegeben if dim(u) == d} for d in verifiziert}
+    for art_, w, benutzt in rechenwege(lauf, mit_daten=True):
+        for d, vs in benutzt_mit_einheit.items():
+            if benutzt & vs:  # a result that used a quantity with this unit has that unit
+                einheit = next(u for v, u in gegeben if dim(u) == d and v in benutzt)
+                verifiziert[d].append((float(w), einheit))
+    for w in lauf.rechnungen.values():
+        for d, vs in benutzt_mit_einheit.items():
+            if vs & lauf.genutzt:
+                verifiziert[d].append((float(w), next(u for v, u in gegeben if dim(u) == d and v in lauf.genutzt)))
+    for x, u in antwort:
+        d = dim(u)
+        if d not in verifiziert:
+            continue
+        for v, uv in verifiziert[d]:
+            try:
+                umgerechnet = ureg.Quantity(float(x), u).to(uv).magnitude
+            except Exception:  # noqa: BLE001
+                continue
+            if abs(umgerechnet - v) <= max(0.005, abs(v) * 1e-6) or (float(x) == int(x) and abs(umgerechnet - v) < 0.5 * ureg.Quantity(1.0, u).to(uv).magnitude):
+                break
+        else:
+            return [f"{T.de_number(x.normalize() if x != x.to_integral_value() else x)} {u.replace('metric_ton', 'Tonnen').replace('kilogram', 'kg').replace('kilometer', 'km').replace('meter', 'm').replace('gram', 'g').replace('liter', 'l')} "
+                    f"passt zu keinem geprüften Wert der Anfrage in dieser Einheit; rechne mit rechne(name, Ausdruck) und rechne die Einheit um (1 t = 1000 kg, 1 km = 1000 m)"]
+    return []
+
+
 def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     """Problems of a final text, found by the program (not by the model), by the kind of statement: general knowledge of the model is not held against the sources of the request (it is labelled instead), but current, personal
     and calculated statements need a source, a tool result or a calculation; form of address, placeholders and meaning are checked for every kind."""
@@ -987,7 +1058,7 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         probleme.append("Das ist eine Bemerkung zur Korrektur, keine Antwort: schreibe die Antwort auf die Anfrage selbst")
     if re.search(r"\{\w+\}", text):
         probleme.append("Platzhalter in geschweiften Klammern ohne Rechnung")
-    probleme += bedeutung(text, lauf) + folge(text, lauf) + operation_passt(text, lauf)
+    probleme += bedeutung(text, lauf) + folge(text, lauf) + operation_passt(text, lauf) + einheit_passt(text, lauf)
     return probleme
 
 

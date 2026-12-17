@@ -2,6 +2,20 @@
  "bomFormat": "CycloneDX",
  "components": [
   {
+   "bom-ref": "pkg:pypi/babel@2.19.0",
+   "name": "Babel",
+   "purl": "pkg:pypi/babel@2.19.0",
+   "type": "library",
+   "version": "2.19.0"
+  },
+  {
+   "bom-ref": "pkg:pypi/pint@0.26.2",
+   "name": "Pint",
+   "purl": "pkg:pypi/pint@0.26.2",
+   "type": "library",
+   "version": "0.26.2"
+  },
+  {
    "bom-ref": "pkg:pypi/cryptography@51.0.1",
    "licenses": [
     {
@@ -207,7 +221,7 @@
    }
   ]
  },
- "serialNumber": "urn:uuid:defeb478-051c-5edd-af8d-c30570698827",
+ "serialNumber": "urn:uuid:5478f986-13d6-5aa0-a1b0-1aba686470de",
  "specVersion": "1.5",
  "version": 1
 }

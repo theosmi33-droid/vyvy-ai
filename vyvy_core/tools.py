@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 
 from . import catalog as C
+from . import zahlformat as Z
 from .auth import Identity
 from .data import PartnerData
 
@@ -471,18 +472,11 @@ def content_words(utterance: str) -> list[str]:
     return out
 
 
-_NUM_IN_TEXT = re.compile(r"(?<![\w.,])\d{1,3}(?:\.\d{3})+(?:,\d+)?|(?<![\w.,])\d+(?:,\d+)?")
 _ARITH_WORDS = re.compile(r"(?i)\b(?:prozent|brutto|netto|mehrwertsteuer|mwst|umsatzsteuer|rabatt|skonto|aufschlag|summe|differenz|gesamt\w*|zusammen|günstig\w*|teuer\w*|durchschnitt\w*|pro\s+monat|jahr\w*|insgesamt|rechne\w*|wie\s+viel\w*)\b|%")
 
 
 def numbers_in_text(text: str) -> set[Decimal]:
-    out = set()
-    for m in _NUM_IN_TEXT.findall(text):
-        try:
-            out.add(Decimal(m.replace(".", "").replace(",", ".")))
-        except Exception:  # noqa: BLE001
-            pass
-    return out
+    return set(Z.zahlen(text))  # German, Austrian and Swiss notation (vyvy_core/zahlformat.py, separators from CLDR via Babel)
 
 
 def arith_intent(utterance: str) -> bool:

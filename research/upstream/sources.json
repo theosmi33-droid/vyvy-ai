@@ -1241,7 +1241,7 @@
   },
   {
    "repo": "NousResearch/hermes-agent",
-   "license": "laut GitHub NOASSERTION, Lizenzdatei nicht geprüft",
+   "license": "MIT (Lizenzdatei gelesen 17.12.2026; die GitHub-Schnittstelle meldet NOASSERTION)",
    "watch": [
     "issues",
     "pulls",
@@ -1260,7 +1260,7 @@
      28762
     ]
    ],
-   "purpose": "Fehlerklassen und Muster für Gedächtnis, Skills und Werkzeugnutzung ableiten; nichts übernehmen, solange die Lizenz ungeprüft ist",
+   "purpose": "Gedächtnis, Skills und Werkzeugnutzung: Muster und Fehlerklassen übernehmen; MIT erlaubt Code mit Lizenzvermerk, bisher wird keiner übernommen",
    "area": "agent"
   },
   {
