@@ -450,22 +450,20 @@ def _ohne_werkzeug(grund: str, lauf: Lauf) -> str:
 _FORMEL = re.compile(r"(?m)(?:^|;|\t)\s*=[^;\t\n]*")
 
 
-_AGGREGATE = ((r"durchschnitt|mittel|schnitt", "durchschnitt"), (r"summe|gesamt|zusammen|insgesamt|total", "summe"),
-              (r"max|höchst|hoechst|teuerst|größt|groesst|meist|längst|spätest", "maximum"), (r"min|niedrigst|günstigst|guenstigst|billigst|kleinst|wenigst|kürzest|frühest", "minimum"))
-
-
-_AGGREGAT_FRAGE = ((r"durchschnitt\w*|im\s+schnitt|mittelwert", "durchschnitt"), (r"insgesamt|zusammen|summe|gesamt\w*", "summe"),
-                   (r"teuerst\w*|höchst\w*|hoechst\w*|meist\w*|größt\w*|groesst\w*|längst\w*", "maximum"), (r"günstigst\w*|guenstigst\w*|billigst\w*|niedrigst\w*|wenigst\w*|kleinst\w*|kürzest\w*", "minimum"))
-
-
-def _aggregat_frage(frage: str) -> str:
-    """The operation the question states in whole words ("Wie viele Stunden … insgesamt?", "Was war der teuerste Posten?"): the step name of the model often names only the thing ("Vertrieb")."""
-    return next((f for muster, f in _AGGREGAT_FRAGE if re.search(rf"(?i)\b(?:{muster})\b", frage)), "")
-
-
-def _aggregat(name: str) -> str:
-    """The operation a step name states for a list of figures ("Gesamtmiete", "Maximaler Preis", "Durchschnitt"), or nothing: only what the name itself says, never guessed."""
-    return next((f for muster, f in _AGGREGATE if re.search(rf"(?i){muster}", name)), "")
+def _kennzahlen(name: str, werte_texte: list[str], lauf: Lauf) -> str:
+    """A list of figures without an operation: its sum, average, largest and smallest value, each registered like a result – the model takes what is asked, the check of the answer
+    holds for all of them. No word decides the operation (before: two word lists, from the step name and from the question; "Teamessen | 12 Personen | 35 Euro … insgesamt" became 12 + 35)."""
+    erlaubt = T.numbers_in_text(lauf.daten) | set(lauf.rechnungen.values())
+    werte = [T.safe_eval(w, dict(lauf.rechnungen), erlaubt) for w in werte_texte]
+    n = re.sub(r"\W", "", name.lower()) or "liste"
+    teile = []
+    for wort, schluessel, wert in (("Summe", "summe", sum(werte, Decimal(0))), ("Durchschnitt", "durchschnitt", sum(werte, Decimal(0)) / len(werte)), ("größter Wert", "groesster", max(werte)), ("kleinster Wert", "kleinster", min(werte))):
+        lauf.rechnungen[f"{n}_{schluessel}"] = wert
+        teile.append(f"{wort} = {T.de_number(wert.quantize(Decimal('0.01')))}")
+    lauf.genutzt |= set(werte)
+    t = f"{name}: " + ", ".join(teile) + f" (aus {', '.join(werte_texte)}). Nimm, was gefragt ist; für eine andere Rechnung schreibe den Ausdruck, etwa rechne({name}, {' ? '.join(werte_texte[:4])})"
+    lauf.daten += "\n" + t
+    return t
 
 
 def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=None, daten=None) -> str:
@@ -494,8 +492,8 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             art = "ohne_aufschlag" if ziel == "netto" and marke == "brutto" else "aufschlag" if ziel == "brutto" and marke == "netto" else None
         if art and satz and grund:  # a percentage written into rechne ("Rechnung | 4.760 | 19 | abzug"; live 17.12.2026, Edge): the model's own kind, with every check of prozent
             return fuehre_aus("prozent", [art, grund, satz, args[0]], lauf, unterlagen, fetch, daten)
-        if (f := _aggregat(args[0]) or (_aggregat_frage(lauf.anfrage) if len(zahlen) >= 3 else "")) and len(zahlen) >= 2 and not satz:  # from the question only for a list: "Teamessen | 12 Personen | 35 Euro … insgesamt" is no sum (12 + 35)  # the name says what to do with the figures ("Maximaler Artikelpreis | 298,8 | 267 | …", "Gesamtmiete | 780 | 140"; suite 50076006482 a03, a04)
-            return fuehre_aus("rechne", [args[0], f"{f}({' , '.join(zahlen)})"], lauf, unterlagen, fetch, daten)
+        if len(zahlen) >= 3 and not satz:  # a list ("Vertrieb | 162 | 171 | 128", "Kassenbon | Brötchen 2,40 EUR | …"): its key figures; two figures are no list (12 Personen | 35 Euro)
+            return _kennzahlen(args[0], zahlen, lauf)
         prozent = f"prozent(Art, {grund}, {satz}) mit Art aufschlag, abzug, anteil oder ohne_aufschlag" if satz and grund else "prozent(Art, Grundwert, Satz)"
         eigene = zahlen if len(zahlen) >= 2 else [T.de_number(x) for x in sorted(T.numbers_in_text(lauf.anfrage + "\n" + lauf.kontext))][:3]
         beispiel = f"rechne({args[0].strip()[:40]}, {' ? '.join(eigene[:6])})" if len(eigene) >= 2 else f"rechne({args[0].strip()[:40]}, Zahl ? Zahl)"  # never a foreign figure: the 2B model copied "4*120" and failed on "120 steht nicht in der Anfrage"
@@ -507,10 +505,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         if (innen := re.search(r"(?i)\b(prozent|zeit|datum|rechne)\s*\(", " ".join(args[1:] if len(args) > 1 else args))):  # a tool inside the expression (suite 49959395132 m17)
             raise ValueError(f"{innen.group(1)} ist ein eigenes Werkzeug: rufe es zuerst als eigenen Schritt mit Namen auf, z. B. prozent(abzug, 980, 15, rabatt), und rechne danach mit dem Namen, z. B. rechne(endpreis, rabatt * 1.19)")
         if len(args) >= 2 and re.fullmatch(r"\s*\d[\d.,]*(?:\s*,\s*\d[\d.,]*)+\s*", args[1]):  # a list of figures: the name says what to do with it, if it says it ("Durchschnitt | 1250, 980, 1430"; suite m10)
-            f = _aggregat(args[0])
-            if not f:
-                raise ValueError("rechne braucht einen Ausdruck mit Rechenzeichen, z. B. rechne(summe, 1250 + 980 + 1430) oder rechne(schnitt, durchschnitt(1250, 980, 1430))")
-            args = [args[0], f"{f}({re.sub(r',\s+', ' , ', args[1])})"]
+            return _kennzahlen(args[0], [x.strip() for x in re.split(r",\s+|\s*;\s*", args[1]) if x.strip()], lauf)
         ist_ausdruck = lambda a: bool(re.search(r"\d", a) and re.search(r"[-+*/×x(]", a))  # noqa: E731
         if len(args) >= 2 and ist_ausdruck(args[0]) and ist_ausdruck(args[1]):  # two expressions ("4*120", "12*35"): nothing is guessed (suite m13 read "4*120" as a name)
             raise ValueError("rechne nimmt einen Namen und einen Ausdruck, z. B. rechne(summe, Menge * Preis + Menge * Preis) mit den Zahlen der Anfrage")
@@ -559,7 +554,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         saetze = {Decimal(m.replace(",", ".")) for m in A.PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage + "\n" + lauf.daten)}
         if art == "anteil" and satz not in saetze and gw in saetze:  # "anteil von 15 bei 240" is 15 percent of 240: the same product, the arguments only swapped (suite 49913864312 g10-1)
             gw, satz = satz, gw
-        if art == "anteil" and satz not in saetze and gw not in saetze and gw and satz and _PROZENT_GEFRAGT.search(lauf.anfrage):  # "Wie viel Prozent davon sind …": the share of one figure in another (suite 50076006482 a01-2)
+        if art == "anteil" and satz not in saetze and gw not in saetze and gw and satz:  # two amounts and no rate: the share of one in the other, in percent (suite 50076006482 a01-2)
             teil, ganz = sorted((gw, satz))
             wert = teil / ganz * 100
             lauf.genutzt |= {gw, satz}
@@ -939,13 +934,9 @@ def verwendete_belege(text: str, lauf: Lauf) -> list[dict]:
     def passt(b: dict) -> bool:
         a = f"{b['titel']} {b.get('auszug', '')}"
         return bool(zahlen & T.numbers_in_text(a)) or len(woerter & {w.lower() for w in re.findall(r"[A-Za-zÄÖÜäöüß]{5,}", a)}) >= 2
-    out = [b for b in lauf.quellen if b["n"] in zitiert or passt(b)]
-    if not out and _NICHT_GEFUNDEN.search(text):
-        return []  # an answer that says the sources did not give it stands on none of them (live 17.12.2026: "keine Angabe zu Pausen" with the articles on Kurzarbeit and Elterngeld as sources)
-    return out or [b for b in lauf.quellen if b.get("gelesen")][:2]
+    return [b for b in lauf.quellen if b["n"] in zitiert or passt(b)]  # only what the answer stands on (live 17.12.2026: "keine Angabe zu Pausen" showed unrelated articles as sources)
 
 
-_NICHT_GEFUNDEN = re.compile(r"(?i)\b(?:keine\s+(?:\w+\s+){0,2}(?:angabe|information|quelle|daten|vorgabe)\w*|nicht\s+(?:\w+\s+){0,2}(?:belegt|gefunden|angegeben|enthalten|bekannt)|weiß\s+ich\s+nicht|weiss\s+ich\s+nicht)\b")
 
 
 _AUSGEFUEHRT = re.compile(r"(?i)\b(?:habe|hab|haben|hat|wurde|wurden|worden|ist|sind|bereits|erfolgreich)\b[^.!?\n]{0,60}?\b(?:eingetragen|eingeplant|angelegt|gesendet|versendet|verschickt|geschickt|"
@@ -990,7 +981,6 @@ _QUITTUNG = re.compile(r"(?i)^\W*(?:verstanden|alles\s+klar|ich\s+verstehe|ich\s
 _ABFAHRT = re.compile(r"(?i)\b(?:los\w*|aufbrech\w*|abfahr\w*|abreis\w*|aufsteh\w*|starten)\b")
 _ANKUNFT = re.compile(r"(?i)\b(?:da\s+sein|dort\s+sein|ankommen|ankunft|eintreffen|spätestens\s+um|rechtzeitig)\b")
 _ENDE_GEFRAGT = re.compile(r"(?i)\b(?:endet|ende|fertig|beendet|vorbei|aus)\b")  # "Wir starten pünktlich um 9:00 Uhr … Wann endet er?" asks the end, not a departure (auditor 17.12.2026)
-_PROZENT_GEFRAGT = re.compile(r"(?i)wie\s*viel\s+prozent|welche[nrs]?\s+(?:prozentual\w*\s+)?anteil|prozentual|in\s+prozent|wie\s+hoch\s+ist\s+der\s+anteil")
 
 
 def rechenwege(lauf: Lauf, mit_daten: bool = False) -> list[tuple[str, Decimal, frozenset]]:

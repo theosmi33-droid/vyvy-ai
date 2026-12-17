@@ -1188,9 +1188,9 @@ def test_the_tools_take_the_argument_forms_the_model_writes_and_never_drop_opera
     lauf = K.Lauf(anfrage="Ein Karton wiegt 2,5 kg, auf eine Palette passen 48 Kartons, es sind 12 Paletten.", heute=HEUTE)
     assert "= 1.440" in K.fuehre_aus("rechne", ["Gesamtgewicht, 2,5 kg * 48 * 12, Tonnen"], lauf)
     lauf = K.Lauf(anfrage="Die Monatsumsätze waren 1.250, 980 und 1.430 Euro. Wie hoch ist der Durchschnitt?", heute=HEUTE)
-    assert "= 1.220" in K.fuehre_aus("rechne", ["Durchschnitt", "1250, 980, 1430"], lauf)
-    with pytest.raises(ValueError):
-        K.fuehre_aus("rechne", ["Werte", "1250, 980, 1430"], lauf)  # a list without a name that says what to do: never guessed
+    assert "Durchschnitt = 1.220" in K.fuehre_aus("rechne", ["Durchschnitt", "1250, 980, 1430"], lauf)
+    out = K.fuehre_aus("rechne", ["Werte", "1250, 980, 1430"], lauf)  # a list without an operation: nothing is guessed, its key figures are given and the model takes what is asked
+    assert "Summe = 3.660" in out and "Durchschnitt = 1.220" in out and "größter Wert = 1.430" in out and "kleinster Wert = 980" in out
     lauf = K.Lauf(anfrage="Lieferant A 18,40 Euro je Stück bei 250 Stück, Lieferant B 17,90 Euro je Stück bei 250 Stück plus 85 Euro Versand.", heute=HEUTE)
     t = K.fuehre_aus("rechne", ["Lieferant A: 18,40 * 250", "Lieferant B: (17,90 * 250) + 85"], lauf)
     assert "= 4.600" in t and "= 4.560" in t and lauf.rechnungen["lieferanta"] == 4600
@@ -1634,9 +1634,10 @@ def test_a_result_written_instead_of_the_calculation_is_accepted_only_when_the_p
 def test_a_list_of_figures_is_calculated_as_the_step_name_says_and_otherwise_the_error_shows_the_models_own_figures():
     preise = "Papier 298,80 Euro, Toner 267 Euro, Ordner 72,50 Euro"
     lauf = K.Lauf(anfrage="Welcher Artikel ist insgesamt am teuersten?", heute=HEUTE, kontext=preise)
-    assert K.fuehre_aus("rechne", ["Maximaler Artikelpreis", "298,8", "267", "72,5"], lauf).endswith("= 298,80")
+    assert "größter Wert = 298,80" in K.fuehre_aus("rechne", ["Maximaler Artikelpreis", "298,8", "267", "72,5"], lauf)
     lauf = K.Lauf(anfrage="Wie hoch ist meine Gesamtmiete pro Monat?", heute=HEUTE, kontext="Kaltmiete 780 Euro, Nebenkosten 140 Euro")
-    assert K.fuehre_aus("rechne", ["Gesamtmiete", "780", "140"], lauf).endswith("= 920")
+    with pytest.raises(ValueError, match=r"rechne\(Gesamtmiete, 780 \? 140\)"):
+        K.fuehre_aus("rechne", ["Gesamtmiete", "780", "140"], lauf)  # two figures are no list: the model writes the operation
     lauf = K.Lauf(anfrage="Ich möchte in 18 Monaten 4.500 Euro sparen. Wie viel muss ich jeden Monat zurücklegen?", heute=HEUTE)
     with pytest.raises(ValueError, match=r"rechne\(Monatliche Sparrate, 4500 \? 18\)"):
         K.fuehre_aus("rechne", ["Monatliche Sparrate", "4500", "18"], lauf)  # the operation is not guessed; the model gets its own call back with the places to fill
@@ -1651,9 +1652,9 @@ def test_the_share_of_one_figure_in_another_in_percent():
     """Suite 50076006482 a01-2: "Wie viel Prozent davon sind die Lebensmittel?" – prozent(anteil, 412,35, 1.828,24) was refused as "1.828,24 ist kein Prozentsatz"."""
     lauf = K.Lauf(anfrage="Wie viel Prozent davon sind die Lebensmittel?", heute=HEUTE, kontext="Ausgaben im Monat: 1.828,24 Euro, davon Lebensmittel 412,35 Euro")
     assert K.fuehre_aus("prozent", ["anteil", "412,35", "1.828,24"], lauf).endswith("= 22,55 %")
-    lauf = K.Lauf(anfrage="Was sind 412,35 Euro plus 1.828,24?", heute=HEUTE)
+    lauf = K.Lauf(anfrage="Einkaufspreis 80 Euro, Verkaufspreis 120 Euro. Aufschlag in Prozent?", heute=HEUTE)
     with pytest.raises(ValueError, match="kein Prozentsatz"):
-        K.fuehre_aus("prozent", ["anteil", "412,35", "1.828,24"], lauf)  # no percentage asked: the old check stays
+        K.fuehre_aus("prozent", ["aufschlag", "80", "120"], lauf)  # an amount as the rate of a surcharge stays refused; only the share reads two amounts
 
 
 def test_a_comparative_does_not_turn_the_tax_rate_into_a_deduction():
@@ -1684,9 +1685,9 @@ def test_numbers_written_as_words_are_figures_of_the_request():
 
 def test_the_question_states_the_operation_when_the_step_name_does_not():
     lauf = K.Lauf(anfrage="Wie viele Stunden hat die Abteilung Vertrieb insgesamt?", heute=HEUTE, kontext="Vertrieb: 162, 171 und 128 Stunden")
-    assert K.fuehre_aus("rechne", ["Vertrieb", "162", "171", "128"], lauf).endswith("= 461")
+    assert "Summe = 461" in K.fuehre_aus("rechne", ["Vertrieb", "162", "171", "128"], lauf)
     lauf = K.Lauf(anfrage="Und was war der teuerste Posten?", heute=HEUTE, kontext="Brötchen 6 Stück 2,40 EUR, Roggenbrot 3,95 EUR, Käsekuchen 4,60 EUR")
-    assert K.fuehre_aus("rechne", ["Kassenbon", "Brötchen 6 Stück 2,40 EUR", "Roggenbrot 3,95 EUR", "Käsekuchen 4,60 EUR"], lauf).endswith("= 4,60")
+    assert "größter Wert = 4,60" in K.fuehre_aus("rechne", ["Kassenbon", "Brötchen 6 Stück 2,40 EUR", "Roggenbrot 3,95 EUR", "Käsekuchen 4,60 EUR"], lauf)
     lauf = K.Lauf(anfrage="Wie viele Minuten dauert das?", heute=HEUTE, kontext="Teil A 30 Minuten, Teil B 45 Minuten")
     with pytest.raises(ValueError):
         K.fuehre_aus("rechne", ["Dauer", "30", "45"], lauf)  # "Minuten" is no "min": nothing stated, nothing guessed
@@ -1703,7 +1704,8 @@ def test_an_answer_that_says_the_sources_do_not_give_it_shows_no_sources():
     lauf = K.Lauf(anfrage="Ab wie vielen Stunden steht mir eine Pause zu?", heute=HEUTE)
     lauf.quellen = [{"n": 1, "titel": "Kurzarbeit – Wikipedia", "url": "https://de.wikipedia.org/wiki/Kurzarbeit", "auszug": "Kurzarbeit ist eine Verringerung der Arbeitszeit.", "gelesen": True}]
     assert K.verwendete_belege("Die bereitgestellten Informationen enthalten keine Angabe zu Pausen.", lauf) == []
-    assert [b["n"] for b in K.verwendete_belege("Dazu habe ich das gelesen.", lauf)] == [1]  # what was checked stays visible when the answer does not say "nothing found"
+    assert K.verwendete_belege("Dazu habe ich das gelesen.", lauf) == []  # no fallback: a source is shown only when the answer stands on it
+    assert [b["n"] for b in K.verwendete_belege("Kurzarbeit ist eine Verringerung der Arbeitszeit [1].", lauf)] == [1]
 
 
 def test_two_figures_of_different_kinds_are_never_summed_from_a_word_of_the_question_and_the_error_shows_the_models_figures():
