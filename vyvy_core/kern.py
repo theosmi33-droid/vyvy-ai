@@ -797,9 +797,10 @@ def werkzeuge_fuer(ws: list[Werkzeug], anfrage: str, kontext: str = "") -> list[
 
 def braucht_rechnung(anfrage: str) -> bool:
     """A work request that itself asks for a calculation: "rechne", "berechne", "wie viel", "wie hoch", "wann …", or a time to work out from durations. Figures and "Prozent" inside the
-    material ("Beschluss: Budget um 10 Prozent erhöhen") are content, no calculation (suite b06)."""
+    material ("Beschluss: Budget um 10 Prozent erhöhen") are content, no calculation (suite b06); a document of figures with operations ("Rechnung über 3 Stunden à 95 Euro plus 19 %") is one."""
     return bool(re.search(r"(?i)\b(?:rechne\w*|berechne\w*|ausrechn\w*|summe|gesamtbetrag|wie\s+viel\w*|wie\s+hoch|wie\s+lange|wie\s+spät|wann\b)", anfrage)
-                or (len(T.numbers_in_text(anfrage)) >= 2 and re.search(r"(?i)\b(?:minuten|stunden)\b", anfrage) and re.search(r"(?i)\bwann\b|\bende\w*\b|\bbis\b", anfrage)))
+                or (len(T.numbers_in_text(anfrage)) >= 2 and re.search(r"(?i)\b(?:minuten|stunden)\b", anfrage) and re.search(r"(?i)\bwann\b|\bende\w*\b|\bbis\b", anfrage))
+                or (T.arith_intent(anfrage) and re.search(r"(?i)\b(?:rechnung|angebot|kalkulation|aufstellung|tabelle|kostenvoranschlag|preisliste|abrechnung|budgetplan)\w*|\b(?:excel|xlsx|csv)\b", anfrage)))  # a DOCUMENT of figures (invoice, offer, table) holds totals the person did not give
 
 
 def arbeitsauftrag(anfrage: str, kontext: str = "") -> bool:

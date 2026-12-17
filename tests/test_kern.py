@@ -1365,3 +1365,13 @@ def test_a_plain_question_is_answered_in_one_model_call_and_a_calculation_still_
     seen.clear()  # a follow-up without figures keeps the tools of the conversation
     K.loese(chat, "Und mit 5 Prozent Rabatt?", HEUTE, verlauf=[{"role": "user", "content": "Ein Monitor kostet 240 Euro netto."}, {"role": "assistant", "content": "Das ist ein Preis."}])
     assert {"rechne", "prozent"} <= set(seen[0]), seen
+
+
+def test_a_document_of_figures_keeps_the_calculator_and_a_summary_with_figures_does_not():
+    """Live 17.12.2026 (Codespace, Edge): "Erstelle mir eine Rechnung über 3 Stunden Beratung à 95 Euro plus 19 % Mehrwertsteuer als Excel-Datei" took the calculator away (a work request without a
+    word of calculating), the model could only pick the date tool: 69 s, "keine geprüfte Antwort". A summary with the same kind of figures stays without calculator (suite b06)."""
+    namen = lambda a: {w.name for w in K.werkzeuge_fuer(K.registry(False), a)}  # noqa: E731
+    assert {"rechne", "prozent"} <= namen("Erstelle mir eine Rechnung über 3 Stunden Beratung à 95 Euro plus 19 % Mehrwertsteuer als Excel-Datei.")
+    assert {"rechne", "prozent"} <= namen("Mach mir ein Angebot für 12 Stück zu 8,50 Euro mit 5 % Rabatt.")
+    assert not {"rechne", "prozent"} & namen("Fasse diese Stichpunkte zu einem kurzen Protokoll zusammen: Beginn 9:00, Teilnehmer Weber und Fischer, Beschluss: Budget um 10 Prozent erhöhen.")
+    assert not {"rechne", "prozent"} & namen("Fasse in zwei Sätzen zusammen: Die Firma wächst um 12 Prozent, stellt 4 neue Mitarbeiter ein und eröffnet im Mai ein Büro in Leipzig.")
