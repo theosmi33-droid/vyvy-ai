@@ -16,9 +16,9 @@ on:
         type: string
         default: ""
       satz:
-        description: "alt = main suite (155 items); frisch = frozen holdout set, never a basis for a correction; datei = file tasks judged by the file (14 items); alltag = connected everyday scenarios of several turns, judged by the replacement rate"
+        description: "alt = main suite (155 items); frisch = frozen holdout set, never a basis for a correction; datei = file tasks judged by the file (14 items); alltag = connected everyday scenarios of several turns, judged by the replacement rate; alltag2 = the second, unseen set of them (no correction is derived from it)"
         type: choice
-        options: [alt, frisch, datei, alltag]
+        options: [alt, frisch, datei, alltag, alltag2]
         default: alt
 
       wege:
@@ -81,7 +81,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: suite-${{ inputs.profile_key }}-${{ matrix.weg }}${{ inputs.satz == 'frisch' && '-frisch' || inputs.satz == 'datei' && '-datei' || inputs.satz == 'alltag' && '-alltag' || '' }}
+          name: suite-${{ inputs.profile_key }}-${{ matrix.weg }}${{ inputs.satz == 'frisch' && '-frisch' || inputs.satz == 'datei' && '-datei' || inputs.satz == 'alltag' && '-alltag' || inputs.satz == 'alltag2' && '-alltag2' || '' }}
           path: |
             suite-*.json
             lab-run/**/*.log

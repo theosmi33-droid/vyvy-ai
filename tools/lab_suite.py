@@ -248,6 +248,10 @@ def aufgaben_satz(satz: str = "alt") -> list[dict]:
         import lab_suite_alltag
 
         return lab_suite_alltag.alle()
+    if satz == "alltag2":
+        import lab_suite_alltag2
+
+        return lab_suite_alltag2.alle()
     return alle()
 
 
@@ -285,7 +289,7 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
         if a["id"] in done or (ids and a["id"] not in ids):
             continue
         if a.get("sitzung") != letzte_sitzung or not a.get("sitzung"):
-            if satz == "alltag":  # a scenario starts clean: no documents of an earlier one, its own data source (synthetic demo data only where the scenario asks for them)
+            if satz in ("alltag", "alltag2"):  # a scenario starts clean: no documents of an earlier one, its own data source (synthetic demo data only where the scenario asks for them)
                 lab.set_demo(bool(a.get("demo")))
                 erlaubt_text = ""
             else:
@@ -310,9 +314,9 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
             except Exception as e:  # noqa: BLE001 - an unreadable file is a result
                 fehler = fehler or f"Datei nicht lesbar: {type(e).__name__}: {str(e)[:80]}"
         erlaubt_text += "\n" + a["frage"]
-        pr = K.evaluate(a, {"answer": r.get("answer", ""), "status": r.get("status", ""), "dateien": r.get("dateien") or [], "datei_inhalt": gelesen}, erlaubt_text if satz == "alltag" else "")
+        pr = K.evaluate(a, {"answer": r.get("answer", ""), "status": r.get("status", ""), "dateien": r.get("dateien") or [], "datei_inhalt": gelesen}, erlaubt_text if satz in ("alltag", "alltag2") else "")
         res = {"id": a["id"], "art": a["art"], "bestanden": pr["bestanden"], "gruende": pr["gruende"], "klasse": K.fehlerklasse(a, r.get("answer", ""), r.get("status", ""), pr["gruende"]), "sekunden": round(time.monotonic() - t0, 1), "tokens": r.get("tokens"), "werkzeug": r.get("werkzeug"),
-               "kern": r.get("kern") or None, "antwort": (r.get("answer") or "")[:2000 if satz == "alltag" else 500], "fehler": fehler, **({"sitzung": a.get("sitzung"), "frage": a["frage"], "datei": (r.get("dateien") or [{}])[0].get("name"), "datei_text": ((gelesen or {}).get("text") or "")[:1500]} if satz == "alltag" else {}), "speicher_mb": r.get("peak_mb") or r.get("speicher_mb")}
+               "kern": r.get("kern") or None, "antwort": (r.get("answer") or "")[:2000 if satz in ("alltag", "alltag2") else 500], "fehler": fehler, **({"sitzung": a.get("sitzung"), "frage": a["frage"], "datei": (r.get("dateien") or [{}])[0].get("name"), "datei_text": ((gelesen or {}).get("text") or "")[:1500]} if satz in ("alltag", "alltag2") else {}), "speicher_mb": r.get("peak_mb") or r.get("speicher_mb")}
         rep["ergebnisse"].append(res)
         rep["zusammenfassung"] = zusammenfassung(rep["ergebnisse"])
         if out:

@@ -633,7 +633,7 @@ def main(argv: list[str] | None = None) -> int:
     su.add_argument("--weg", choices=("O", "R", "P", "Z", "K", "N"), required=True)  # K: the core alone, no router behind it; O: the official model file, loaded and checked against its pinned hash
     su.add_argument("--out", type=Path, required=True)
     su.add_argument("--ids", nargs="*", default=None)
-    su.add_argument("--satz", choices=("alt", "frisch", "datei", "alltag"), default="alt", help="alt: the main suite; frisch: the frozen holdout set (lab_suite_frisch), never a basis for a correction; datei: file tasks judged by the file (lab_suite_datei)")
+    su.add_argument("--satz", choices=("alt", "frisch", "datei", "alltag", "alltag2"), default="alt", help="alt: the main suite; frisch: the frozen holdout set (lab_suite_frisch), never a basis for a correction; datei: file tasks judged by the file (lab_suite_datei)")
     sub.choices["selftest"].add_argument("--out", type=Path, required=True)
     sub.choices["replay"].add_argument("report", type=Path)
     a = ap.parse_args(argv)

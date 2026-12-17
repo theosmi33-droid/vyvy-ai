@@ -407,3 +407,25 @@ def test_a_row_that_begins_with_a_total_word_is_the_sum_row(tmp_path):
     text = "| Kategorie | Betrag (€) |\n|---|---|\n| Miete | 980,00 |\n| Strom | 62,40 |\n| **Gesamtausgaben** | **1.042,40** |"
     ws = openpyxl.load_workbook(D.erzeuge("xlsx", "Tabelle", text, tmp_path)["pfad"]).active
     assert [c.value for c in ws[4]] == ["Gesamtausgaben", "=SUM(B2:B3)"]
+
+
+def test_the_second_everyday_set_is_unseen_connected_and_its_documents_are_readable():
+    pytest.importorskip("reportlab")
+    pytest.importorskip("pypdf")
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import cloud_lab as L
+    import lab_suite as S
+    import lab_suite_alltag as A1
+    import lab_suite_alltag2 as A2
+
+    ids2 = [a["id"] for a in S.aufgaben_satz("alltag2")]
+    assert len(ids2) == len(set(ids2)) >= 20 and not set(ids2) & {a["id"] for a in A1.alle()}
+    assert not {a["frage"] for a in A1.alle()} & {a["frage"] for a in A2.alle()}  # no task of the first set again
+    lab = L.Lab("http://127.0.0.1:1", "http://127.0.0.1:1", meta={"profil": "TEST"}, chats={})
+    for a in A2.alle():
+        for name, erzeuge in a.get("vorher", []):
+            if name.endswith(".png"):
+                assert erzeuge()[:4] == b"\x89PNG"
+                continue
+            assert lab.add_file(name, erzeuge())["status"] == "ok", name
+    assert "11,90 Euro" in "\n".join(lab.texts.values()) and "Metallbau Stein" in "\n".join(lab.texts.values())
