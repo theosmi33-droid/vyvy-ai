@@ -25,9 +25,9 @@ MODI = ("zentral", "ergaenzend", "aus")
 
 
 def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus: str = "aus", web: bool = False, gedaechtnis=None, lernen: bool = False, nativ: bool = False, abbruch=None,
-             verlauf: list | None = None, melde=None, frist: float | None = None, fehlende_quelle: Callable[[str], str] | None = None) -> Answer:
+             verlauf: list | None = None, melde=None, frist: float | None = None, fehlende_quelle: Callable[[str], str] | None = None, rueckfall: bool = True) -> Answer:
     """The answer to one utterance. `verlauf` is the list of the conversation the solver reads next time (the caller keeps it; this function appends the turn); `gedaechtnis` the person's memory (used only with
-    `lernen`, the person's consent); `fehlende_quelle(tool)` names a source that is not connected ("Ein Kalender"), so that "no appointments" is never said about a calendar that does not exist."""
+    `lernen`, the person's consent); `rueckfall=False` leaves the router out behind a solver that ran; `fehlende_quelle(tool)` names a source that is not connected ("Ein Kalender"), so that "no appointments" is never said about a calendar that does not exist."""
     if modus not in MODI:
         raise ValueError(f"Modus: {', '.join(MODI)}")
     verlauf = verlauf if verlauf is not None else []
@@ -39,6 +39,8 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
         z = assistant.kern(who, utterance, catalog, web, erinnerung, True, nativ, abbruch, verlauf, melde, frist=frist)
         versucht = z is not None
     if z is not None and z.status == "answered":
+        a, tool = z, "kern"
+    elif z is not None and not rueckfall:  # the solver ran and found no checked answer: what it found is the answer, the router does not run behind it (a measurement: does the fallback add anything?)
         a, tool = z, "kern"
     else:
         a = Answer("answered", befehl, trace={"route": {"tool": "none"}, "tool": "gedaechtnis"}) if befehl is not None else assistant.ask(who, utterance, catalog)

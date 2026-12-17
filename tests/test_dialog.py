@@ -108,3 +108,16 @@ def test_the_product_keeps_a_named_conversation_a_file_in_its_data_folder_and_a_
     assert (daten / "gedaechtnis.sqlite3").is_file()
     with pytest.raises(ValueError):
         product.chat(daten, "x", allgemein=True, gespraech="../boese")
+
+
+def test_the_router_can_be_left_out_behind_the_solver_to_measure_what_it_adds():
+    def chat(msgs, schema=None, **k):
+        if schema is ROUTE_SCHEMA:
+            return json.dumps({x: None for x in ROUTE_FIELDS} | {"tool": "none"})
+        return json.dumps({"aktion": "antwort", "art": "daten", "text": "Das sind 40 Euro."}) if schema and "aktion" in str(schema) else "x"
+
+    frage = "Wie viel Rabatt habe ich vom Lieferanten bekommen, den ich letzte Woche am Telefon hatte?"
+    mit = dialog.antworte(_assistent(Scripted(chat)), acc.ANNA, frage, acc.CATALOG, modus="zentral", rueckfall=True)
+    ohne = dialog.antworte(_assistent(Scripted(chat)), acc.ANNA, frage, acc.CATALOG, modus="zentral", rueckfall=False)
+    assert ohne.trace["tool"] == "kern" and ohne.trace["kern_versucht"]  # the solver's own result stands, whatever its status
+    assert mit.trace["kern_versucht"]

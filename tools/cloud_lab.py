@@ -113,6 +113,7 @@ class Lab:
         self.gedaechtnis = Gedaechtnis(os.environ.get("VYVY_LAB_GEDAECHTNIS", ":memory:"))  # the personal lab keeps it in a file (survives a restart); tests use memory
         self.lernen = False  # the person's consent: without it nothing is stored or learned
         self.kern_nativ = False  # the general core asks the model for its own function calls instead of the JSON step (measured against each other)
+        self.rueckfall = True  # the established router answers behind the general core; the suite way K switches it off (does it add anything?)
         self.zentral = True  # the personal lab: the general core answers first (conversation, tools when needed); the product path is a tool of it. The self-test and the suite set it explicitly
         self.web_search = False  # the person's switch for the public web search (default off); enforced in the core, not by the model
         self.experimental = True  # the experimental abilities beyond A11 (draft, calculation, general answer, journey) are on in the personal lab and off in the measurements of the original twelve tasks
@@ -339,7 +340,7 @@ class Lab:
                 modus = "zentral" if (self.zentral and self.experimental) else "ergaenzend" if self.experimental else "aus"
                 a = dialog.antworte(self.assistant, WHO, question, self.catalog, modus=modus, web=self.web_search, gedaechtnis=self.gedaechtnis, lernen=self.lernen, nativ=self.kern_nativ, abbruch=self.cancelled,
                                     verlauf=self.sessions[self.current].setdefault("verlauf", []), melde=on_step, frist=self.kern_frist(),
-                                    fehlende_quelle=self._unconnected)  # the same entry as the product (vyvy_core/dialog.py)
+                                    fehlende_quelle=self._unconnected, rueckfall=self.rueckfall)  # the same entry as the product (vyvy_core/dialog.py)
                 text, status = a.text, a.status
                 tool = "kern" if a.trace.get("tool") == "kern" else (a.trace.get("route") or {}).get("tool") or a.trace.get("tool") or ""
                 kern_tried = bool(a.trace.get("kern_versucht"))
@@ -623,7 +624,7 @@ def main(argv: list[str] | None = None) -> int:
     su.add_argument("--class", dest="klass", choices=("edge", "professional"), default="edge")
     su.add_argument("--server", required=True)
     su.add_argument("--models-dir", type=Path, default=Path.home() / "lab-models")
-    su.add_argument("--weg", choices=("O", "R", "P", "Z", "N"), required=True)  # O: the official model file, loaded and checked against its pinned hash
+    su.add_argument("--weg", choices=("O", "R", "P", "Z", "K", "N"), required=True)  # K: the core alone, no router behind it; O: the official model file, loaded and checked against its pinned hash
     su.add_argument("--out", type=Path, required=True)
     su.add_argument("--ids", nargs="*", default=None)
     su.add_argument("--satz", choices=("alt", "frisch", "datei", "alltag"), default="alt", help="alt: the main suite; frisch: the frozen holdout set (lab_suite_frisch), never a basis for a correction; datei: file tasks judged by the file (lab_suite_datei)")

@@ -178,7 +178,9 @@ GESPRAECHE = [
 
 WEGE = {"O": ("C", {"experimental": False, "zentral": False, "kern_nativ": False}),  # the official model file of the same class, no product core: separates quantisation from architecture
         "R": ("B", {"experimental": False, "zentral": False, "kern_nativ": False}), "P": ("A", {"experimental": False, "zentral": False, "kern_nativ": False}),
-        "Z": ("A", {"experimental": True, "zentral": True, "kern_nativ": False}), "N": ("A", {"experimental": True, "zentral": True, "kern_nativ": True})}
+        "Z": ("A", {"experimental": True, "zentral": True, "kern_nativ": False, "rueckfall": True}),
+        "K": ("A", {"experimental": True, "zentral": True, "kern_nativ": False, "rueckfall": False}),  # the core alone: no router behind it
+        "N": ("A", {"experimental": True, "zentral": True, "kern_nativ": True})}
 
 
 def alle() -> list[dict]:

@@ -21,6 +21,11 @@ on:
         options: [alt, frisch, datei, alltag]
         default: alt
 
+      wege:
+        description: "ways as a JSON list: O = official model without the core, R = frozen file without the core, P = router only, Z = core with the router behind it, K = core alone, N = core with native function calls"
+        type: string
+        default: '["O","R","P","Z","N"]'
+
 permissions:
   contents: read
 
@@ -31,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        weg: [O, R, P, Z, N]  # O = official model without the core, R = frozen quantisation without the core, P/Z/N = product paths
+        weg: ${{ fromJSON(inputs.wege) }}
     env:
       KEY: ${{ inputs.profile_key }}
       WEG: ${{ matrix.weg }}
