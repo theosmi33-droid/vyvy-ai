@@ -67,7 +67,18 @@ def tabellenzeilen(inhalt: str) -> list[list[str]]:
             zellen = [m.group("label"), m.group("f")]
         elif len(zellen) == 1 and re.match(r"(?i)^(?:summe|summenzeile|gesamt|gesamtsumme|total)\b[\s:]*$", zeile) and zeilen:
             zellen = [zeile.strip(" :"), "=SUMME(oben)"]  # a row that only names the sum is the sum of the column above
-        zeilen.append([z.strip() for z in zellen])
+        zellen = [z.strip() for z in zellen]
+        summe = None
+        if len(zellen) >= 5 and len(zellen) % 2 == 1 and zellen[-1].startswith("="):  # "...;Ersatzteile;1.599;=SUMME(B2:B3)": the sum belongs in a row of its own
+            zellen, summe = zellen[:-1], ["Summe", zellen[-1]]
+        if len(zellen) >= 4 and len(zellen) % 2 == 0 and all(not Z.ZAHL.fullmatch(zellen[i]) for i in range(0, len(zellen), 2)) and all(Z.ZAHL.fullmatch(zellen[i]) for i in range(1, len(zellen), 2)):
+            zeilen.extend([zellen[i:i + 2] for i in range(0, len(zellen), 2)])  # "Wartung;250;Ersatzteile;1.599" in one line: label and figure, pair by pair (live 17.12.2026, Edge)
+            if summe:
+                zeilen.append(summe)
+            continue
+        if summe:
+            zellen = [*zellen, summe[1]]
+        zeilen.append(zellen)
     for r, zeile in enumerate(zeilen, 1):
         for c, zelle in enumerate(zeile, 1):
             if re.fullmatch(r"=\s*(?:SUM|SUMME)\(\s*(?:oben|above)\s*\)", zelle, re.I) and r > 1:

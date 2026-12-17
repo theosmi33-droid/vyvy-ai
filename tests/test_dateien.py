@@ -143,3 +143,18 @@ def test_a_table_written_as_a_list_still_becomes_a_table_with_a_real_sum(tmp_pat
     ws = openpyxl.load_workbook(r["pfad"]).active
     assert [[c.value for c in row] for row in ws.iter_rows()] == [["Position", "Betrag"], ["Wartung", 250], ["Ersatzteile", 1599], ["Summe", "=SUM(B1:B3)"]]
     assert D.tabellenzeilen("Summe") == [["Summe"]]  # no row above: nothing to sum
+
+
+def test_rows_that_a_small_model_runs_together_are_separated_again():
+    """Live 17.12.2026 (Codespace, Edge, c422f382): the model wrote "Wartung;250;Ersatzteile;1.599;=SUMME(B2:B3)" as ONE line: one row of five cells. Label and figure are paired, the
+    sum gets its own row; a normal row stays as it is. Given one line per argument (the tool's description now says so) the model has no reason to do it."""
+    assert D.tabellenzeilen("Position;Betrag\nWartung;250;Ersatzteile;1.599;=SUMME(B2:B3)") == [["Position", "Betrag"], ["Wartung", "250"], ["Ersatzteile", "1.599"], ["Summe", "=SUMME(B2:B3)"]]
+    assert D.tabellenzeilen("Wartung;250;Ersatzteile;1.599") == [["Wartung", "250"], ["Ersatzteile", "1.599"]]
+    assert D.tabellenzeilen("Datum;Betrag;Konto\n01.12.2026;250;Bank") == [["Datum", "Betrag", "Konto"], ["01.12.2026", "250", "Bank"]]  # a real three-column table is untouched
+    lauf = K.Lauf(anfrage="Erstelle mir eine Excel-Datei: Wartung 250 Euro, Ersatzteile 1.599 Euro.", heute=HEUTE)
+    gesehen = []
+    K.fuehre_aus("datei", ["xlsx", "Kosten", "Position;Betrag", "Wartung;250", "Ersatzteile;1.599", "Summe;=SUMME(oben)"], lauf, dateien=lambda art, n, i: gesehen.append(i) or {"name": "Kosten.xlsx", "art": art, "groesse": 5000})
+    assert gesehen == ["Position;Betrag\nWartung;250\nErsatzteile;1.599\nSumme;=SUMME(oben)"]  # one row per argument
+    gesehen.clear()
+    K.fuehre_aus("datei", ["docx", "Brief", "# Betreff", "Sehr geehrte Damen und Herren,", "bitte um Rückruf."], K.Lauf(anfrage="Schreibe einen Brief als Word-Datei.", heute=HEUTE), dateien=lambda art, n, i: gesehen.append(i) or {"name": "Brief.docx", "art": art, "groesse": 5000})
+    assert gesehen == ["# Betreff\n\nSehr geehrte Damen und Herren,\n\nbitte um Rückruf."]  # one paragraph per argument
