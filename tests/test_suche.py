@@ -534,3 +534,8 @@ def test_the_passage_reads_percent_signs_and_takes_the_answer_that_spans_two_sen
     staemme = [S._falte(S._stamm(w)) for w in dict.fromkeys(S._woerter("Kurzarbeitergeld Prozent Netto ohne Kinder"))]
     p = S._passage(text, staemme)
     assert "60 %" in p and "67 %" in p
+
+
+def test_footnote_marks_of_the_source_are_removed_they_look_like_the_citations_of_the_answer():
+    text, *_ = S.bereinigen("<p>Der Mindestlohn beträgt seit dem 1. Januar 2026 13,90 Euro.[42] Er gilt bundesweit.[a]</p>")
+    assert "[42]" not in text and "[a]" not in text and "13,90 Euro." in text

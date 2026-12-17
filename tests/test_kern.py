@@ -1670,3 +1670,29 @@ def test_two_clock_times_give_the_time_between_them_and_only_times_of_the_reques
         K.fuehre_aus("zeit", ["11:00", "14:15"], lauf)
     lauf = K.Lauf(anfrage="Ich starte um 9:00. Wann bin ich nach 200 Minuten fertig?", heute=HEUTE)
     assert "12:20" in K.fuehre_aus("zeit", ["09:00", "200"], lauf)  # a duration stays a duration
+
+
+def test_numbers_written_as_words_are_figures_of_the_request():
+    """Suite 50102349646 b01-1: "Hotel zwei Nächte zu je 94 Euro" – 2 × 94 was refused because 2 is not in the request."""
+    assert K.zahlwoerter("Hotel zwei Nächte, Phase 1 dauert drei Wochen, eine Tasse") == "zwei = 2; drei = 3"
+    assert K.zahlwoerter("innerhalb der Achtung") == ""
+    chat = skript({"aktion": "antwort", "art": "daten", "text": "Die Reise kostet {=89,90 + 2 * 94} Euro."})
+    r = K.loese(chat, "Bahnticket 89,90 Euro, Hotel zwei Nächte zu je 94 Euro. Was kostet die Reise?", HEUTE)
+    assert r["status"] == "answered" and "277,90" in r["text"], r
+
+
+def test_the_question_states_the_operation_when_the_step_name_does_not():
+    lauf = K.Lauf(anfrage="Wie viele Stunden hat die Abteilung Vertrieb insgesamt?", heute=HEUTE, kontext="Vertrieb: 162, 171 und 128 Stunden")
+    assert K.fuehre_aus("rechne", ["Vertrieb", "162", "171", "128"], lauf).endswith("= 461")
+    lauf = K.Lauf(anfrage="Und was war der teuerste Posten?", heute=HEUTE, kontext="Brötchen 6 Stück 2,40 EUR, Roggenbrot 3,95 EUR, Käsekuchen 4,60 EUR")
+    assert K.fuehre_aus("rechne", ["Kassenbon", "Brötchen 6 Stück 2,40 EUR", "Roggenbrot 3,95 EUR", "Käsekuchen 4,60 EUR"], lauf).endswith("= 4,60")
+    lauf = K.Lauf(anfrage="Wie viele Minuten dauert das?", heute=HEUTE, kontext="Teil A 30 Minuten, Teil B 45 Minuten")
+    with pytest.raises(ValueError):
+        K.fuehre_aus("rechne", ["Dauer", "30", "45"], lauf)  # "Minuten" is no "min": nothing stated, nothing guessed
+
+
+def test_weeks_and_days_are_durations_and_a_repeated_question_is_no_answer():
+    lauf = K.Lauf(anfrage="Projektstart ist der 11.01.2027. Phase 1 dauert 3 Wochen, Phase 2 6 Wochen. Wann endet Phase 2?", heute=HEUTE)
+    assert "15.03.2027" in K.fuehre_aus("zeit", ["11.01.2027", "3 Wochen + 6 Wochen"], lauf)
+    lauf = K.Lauf(anfrage="Wann endet Phase 2?", heute=HEUTE)
+    assert K.pruefe("Wann endet Phase 2?", lauf, "wissen") == ["Du hast nur die Frage wiederholt: beantworte sie"]

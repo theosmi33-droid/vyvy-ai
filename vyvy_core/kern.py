@@ -333,8 +333,12 @@ def _minuten(t: str) -> float:
     t = t.lstrip("-+ ")
     if (m := re.fullmatch(r"(\d+):(\d{2})", t)):
         return vorzeichen * (int(m.group(1)) * 60 + int(m.group(2)))
+    wochen = sum(float(x) for x in re.findall(r"(\d+(?:\.\d+)?)\s*woche", t))
+    tage = sum(float(x) for x in re.findall(r"(\d+(?:\.\d+)?)\s*(?:tage?n?\b|tg\b)", t))
     h = re.search(r"(\d+(?:\.\d+)?)\s*(?:h\b|std|stunde)", t)
     mi = re.search(r"(\d+(?:\.\d+)?)\s*(?:min)", t)
+    if wochen or tage:  # "3 Wochen + 6 Wochen" (suite 50102349646 b05-1)
+        return vorzeichen * ((wochen * 7 + tage) * 1440 + (float(h.group(1)) * 60 if h else 0) + (float(mi.group(1)) if mi else 0))
     if h or mi:
         return vorzeichen * ((float(h.group(1)) * 60 if h else 0) + (float(mi.group(1)) if mi else 0))
     m = re.search(r"\d+(?:\.\d+)?", t)
@@ -462,6 +466,13 @@ def _fremde_dauer(minuten: Decimal, lauf: Lauf) -> str | None:
             "rechne nur mit dem, was dort steht")
 
 
+def zahlwoerter(text: str) -> str:
+    """The numbers a text writes as words, as figures ("zwei = 2; drei = 3"); "ein"/"eine" are left out, they are mostly articles."""
+    worte = [w for w in _ZAHLWORT if not w.startswith("ein")]  # the one table of number words (below); "ein", "eine" … are mostly the article
+    gefunden = dict.fromkeys(w.lower() for w in re.findall(r"(?i)\b(" + "|".join(sorted(worte, key=len, reverse=True)) + r")\b", text))
+    return "; ".join(f"{w} = {T.de_number(Decimal(str(_ZAHLWORT[w])))}" for w in gefunden)
+
+
 def _ohne_werkzeug(grund: str, lauf: Lauf) -> str:
     """The error of a tool called without anything to calculate, with the way on: the request itself (suite 49947200417 g17-1: told only "antworte direkt", the model answered
     "Ich kann keine Rechnung erstellen …" instead of the cancellation it was asked for)."""
@@ -473,6 +484,15 @@ _FORMEL = re.compile(r"(?m)(?:^|;|\t)\s*=[^;\t\n]*")
 
 _AGGREGATE = ((r"durchschnitt|mittel|schnitt", "durchschnitt"), (r"summe|gesamt|zusammen|insgesamt|total", "summe"),
               (r"max|höchst|hoechst|teuerst|größt|groesst|meist|längst|spätest", "maximum"), (r"min|niedrigst|günstigst|guenstigst|billigst|kleinst|wenigst|kürzest|frühest", "minimum"))
+
+
+_AGGREGAT_FRAGE = ((r"durchschnitt\w*|im\s+schnitt|mittelwert", "durchschnitt"), (r"insgesamt|zusammen|summe|gesamt\w*", "summe"),
+                   (r"teuerst\w*|höchst\w*|hoechst\w*|meist\w*|größt\w*|groesst\w*|längst\w*", "maximum"), (r"günstigst\w*|guenstigst\w*|billigst\w*|niedrigst\w*|wenigst\w*|kleinst\w*|kürzest\w*", "minimum"))
+
+
+def _aggregat_frage(frage: str) -> str:
+    """The operation the question states in whole words ("Wie viele Stunden … insgesamt?", "Was war der teuerste Posten?"): the step name of the model often names only the thing ("Vertrieb")."""
+    return next((f for muster, f in _AGGREGAT_FRAGE if re.search(rf"(?i)\b(?:{muster})\b", frage)), "")
 
 
 def _aggregat(name: str) -> str:
@@ -492,7 +512,8 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
     if name == "rechne" and len(args) >= 2 and all(re.match(r"^\s*[A-Za-zÄÖÜäöüß][^:=]{0,40}?\s*[:=]\s*\S*\d", a) for a in args):  # several named expressions ("Lieferant A: 18,40 * 250", "Lieferant B: (17,90 * 250) + 85"; suite s07)
         return "\n".join(fuehre_aus("rechne", [x.strip() for x in re.split(r"\s*[:=]\s*", a, maxsplit=1)], lauf, unterlagen, fetch, daten) for a in args)
     if name == "rechne" and len(args) >= 3 and not any(re.search(r"\d\s*[-+*/×÷x]\s*\(?\s*\d|[-+*/×÷]\s*\(", a) for a in args):  # operands without operators ("Laptop | 849 | 19 | brutto" gave laptop = 849 and dropped the rest; suite m01, m09, m20, s03, s06, s08)
-        zahlen = [a.strip() for a in args if re.fullmatch(r"\s*\d[\d.,]*\s*%?\s*", a)]
+        zahlen = [a.strip() if re.fullmatch(r"\s*\d[\d.,]*\s*%?\s*", a) else betrag[-1] for a in args[1:]
+                  if re.fullmatch(r"\s*\d[\d.,]*\s*%?\s*", a) or (betrag := re.findall(r"(?i)(\d[\d.,]*)\s*(?:€|eur\b|euro\b)", a))]  # "Roggenbrot 3,95 EUR": the amount of a line (suite 50102349646 b08-2)
         saetze = {Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)}
         wert = lambda z: T.numbers_in_text(z.replace(".", ",") if re.fullmatch(r"\d+\.\d{1,2}", z) else z)  # noqa: E731  "3.2" is 3,2 here, not 32
         satz = next((z for z in zahlen if wert(z) & saetze), None)
@@ -504,7 +525,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             art = "ohne_aufschlag" if ziel == "netto" and marke == "brutto" else "aufschlag" if ziel == "brutto" and marke == "netto" else None
         if art and satz and grund:  # a percentage written into rechne ("Rechnung | 4.760 | 19 | abzug"; live 17.12.2026, Edge): the model's own kind, with every check of prozent
             return fuehre_aus("prozent", [art, grund, satz, args[0]], lauf, unterlagen, fetch, daten)
-        if (f := _aggregat(args[0])) and len(zahlen) >= 2 and not satz:  # the name says what to do with the figures ("Maximaler Artikelpreis | 298,8 | 267 | …", "Gesamtmiete | 780 | 140"; suite 50076006482 a03, a04)
+        if (f := _aggregat(args[0]) or _aggregat_frage(lauf.anfrage)) and len(zahlen) >= 2 and not satz:  # the name says what to do with the figures ("Maximaler Artikelpreis | 298,8 | 267 | …", "Gesamtmiete | 780 | 140"; suite 50076006482 a03, a04)
             return fuehre_aus("rechne", [args[0], f"{f}({' , '.join(zahlen)})"], lauf, unterlagen, fetch, daten)
         prozent = f"prozent(Art, {grund}, {satz}) mit Art aufschlag, abzug, anteil oder ohne_aufschlag" if satz and grund else "prozent(Art, Grundwert, Satz)"
         beispiel = f"rechne({args[0].strip()[:40]}, {' ? '.join(zahlen[:6])})" if len(zahlen) >= 2 else "rechne(summe, 4*120)"
@@ -645,10 +666,13 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         lauf.daten += "\n" + t
         return t
     if name == "zeit":
+        nur_datum = False
         try:
             t0 = _zeitpunkt(args[0], lauf.heute)
         except (ValueError, IndexError):
             t0 = None
+            if args and (d := re.fullmatch(r"\s*(\d{1,2})\.(\d{1,2})\.(\d{4})\s*", args[0])) and re.search(r"(?i)woche|tag", " ".join(args[1:])):  # a date and weeks or days (suite 50102349646 b05-1)
+                t0, nur_datum = dt.datetime(int(d.group(3)), int(d.group(2)), int(d.group(1))), True
         if t0 is not None and len(args) >= 2 and (bis := re.fullmatch(r"(?i)\s*(?:bis\s+)?(\d{1,2})(?::(\d{2}))?\s*(?:uhr)?\s*", args[1])) and (bis.group(2) or re.search(r"(?i)uhr", args[1])):
             # two clock times: the time between them (suite 50076006482 a08-2: zeit(11:00, 13:00) was read as 780 minutes)
             h1, m1 = int(bis.group(1)), int(bis.group(2) or 0)
@@ -686,6 +710,11 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         if ankunft and (alle := _dauern(lauf.anfrage)) and len(alle) > 1 and abs(minuten) != round(sum(alle)) and Decimal(abs(minuten)) not in set(lauf.rechnungen.values()):
             # every duration before the arrival is taken off (live 17.12.2026, Edge: zeit(09:00, -200) = 05:40 without the 30 minutes of buffer the request names)
             raise ValueError(f"Die Anfrage nennt vor der Ankunft {' und '.join(T.de_number(d.normalize()) + ' Minuten' for d in alle)}: ziehe alle ab, zeit({t0.strftime('%H:%M')}, -{T.de_number(sum(alle).normalize())})")
+        if nur_datum:
+            tage = round(minuten / 1440)
+            t = f"{t0.strftime('%d.%m.%Y')} {'+' if tage >= 0 else '−'} {abs(tage)} Tage = {T.WEEKDAYS[t1.weekday()]}, {t1.strftime('%d.%m.%Y')}"
+            lauf.daten += "\n" + t
+            return t
         t = f"{t0.strftime('%H:%M')} Uhr {'+' if minuten >= 0 else '−'} {abs(minuten)} Minuten = {T.WEEKDAYS[t1.weekday()]}, {t1.strftime('%d.%m.%Y %H:%M')} Uhr"
         lauf.daten += "\n" + t
         return t
@@ -1229,6 +1258,8 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     """Problems of a final text, found by the program (not by the model), by the kind of statement: general knowledge of the model is not held against the sources of the request (it is labelled instead), but current, personal
     and calculated statements need a source, a tool result or a calculation; form of address, placeholders and meaning are checked for every kind."""
     probleme = []
+    if (kern_text := re.sub(r"\W+", " ", text).strip().lower()) and kern_text == re.sub(r"\W+", " ", lauf.anfrage).strip().lower():
+        return ["Du hast nur die Frage wiederholt: beantworte sie"]  # the failed model returned the question (suite 50076006482 a09-1, 50102349646 b05-1)
     if art == "wissen" and echte_funde(lauf):
         art = "daten"  # a run that used tools: every figure must stand in a result
     if art == "wissen":
@@ -1421,6 +1452,9 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     lauf = Lauf(anfrage=anfrage, heute=heute, kontext=kontext, menschlich=menschlich, web_erlaubt=web, melde=melde, rechner=any(w.name in ("rechne", "prozent") for w in ws))
     if umrechnung:
         lauf.daten += "\n" + umrechnung  # the converted figure is a figure of the request
+    if (zw := zahlwoerter(anfrage + "\n" + kontext)):  # "zwei Nächte zu je 94 Euro", "drei Wochen": a number written as a word is a figure of the request (suite 50102349646 b01-1, b05-1)
+        lauf.daten += "\n" + zw
+        lauf.kontext += "\n" + zw
     if pool:
         lauf.daten += "\n" + pool  # what the person's documents say is a source of the answer like the request itself (figures and names in it are not invented)
     t0, limit = time.monotonic(), float(frist or MAX_SECONDS)

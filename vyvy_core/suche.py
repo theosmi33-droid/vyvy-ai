@@ -169,6 +169,7 @@ def bereinigen(rohtext: str, max_zeichen: int = 20_000) -> tuple[str, str, list[
         pass
     text = re.sub(r"[ \t\r\f\v]+", " ", V.normalisiere("".join(p.teile)))
     text = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", " ", text)
+    text = re.sub(r"\[\s*(?:\d{1,3}|[a-z]|Anm\.?\s*\d+)\s*\]", "", text)  # footnote marks of the source ("[42]") look like the citations of the answer (live 17.12.2026: "13,90 € [42]")
     saetze = re.split(r"(?<=[.!?])\s+|\n+", text)
     marken: list[str] = []
     titel, m_titel = _pruefe_kurz(html.unescape(p.titel))
