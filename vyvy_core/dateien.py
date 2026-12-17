@@ -111,7 +111,11 @@ def tabellenzeilen(inhalt: str) -> list[list[str]]:
     250 Euro" becomes "Wartung" and "250"). A row that only names the sum ("Summe", "Gesamt") or says "=SUMME(oben)" is the sum of the column above; a sum the model calculated itself is kept as
     a value unless it equals the sum of the cells above – then it becomes the formula."""
     zeilen: list[list[str]] = []
-    for roh in inhalt.strip().split("\n"):
+    alle = inhalt.strip().split("\n")
+    tabelle = [z for z in alle if z.strip().startswith("|")]
+    if len(tabelle) >= 2:  # a Markdown table inside prose ("Die Tabelle lautet: | … |"): only the table is the sheet (live 17.12.2026: the sentence before it became row 1)
+        alle = tabelle
+    for roh in alle:
         zeile = roh.strip()
         if not zeile or re.fullmatch(r"\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?", zeile):
             continue  # an empty line, or the separator row of a Markdown table

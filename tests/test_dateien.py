@@ -209,3 +209,11 @@ def test_the_model_is_told_that_the_file_comes_out_of_its_answer_and_a_spreadshe
     K.loese(chat, "Wie heißt die Hauptstadt von Australien?", HEUTE, dateien=lambda *a: None)
     assert "Hinweis" not in chat.gesehen[0][1][-1]  # no note for a request without a file
     assert D.ist_tabelle(tabelle) and not D.ist_tabelle(reden) and D.ist_tabelle("Wartung 250 Euro\nErsatzteile 1.599 Euro")
+
+
+def test_only_the_table_of_an_answer_with_prose_around_it_becomes_the_sheet(tmp_path):
+    """Live 17.12.2026 (Codespace, Edge, 7a14e5a8): "Die Tabelle lautet:" in front of the table became row 1 and shifted the sum range by one row."""
+    text = "Die Tabelle lautet:\n\n| Position | Betrag |\n|---|---|\n| Wartung | 250 Euro |\n| Ersatzteile | 1.599 Euro |\n| Summenzeile | 1.849 Euro |\n\nViel Erfolg!"
+    assert D.tabellenzeilen(text)[0] == ["Position", "Betrag"] and D.tabellenzeilen(text)[-1] == ["Summenzeile", "=SUM(B2:B3)"] and len(D.tabellenzeilen(text)) == 4
+    ws = openpyxl.load_workbook(D.erzeuge("xlsx", "Tabelle", text, tmp_path)["pfad"]).active
+    assert [[c.value for c in r] for r in ws.iter_rows()] == [["Position", "Betrag"], ["Wartung", 250], ["Ersatzteile", 1599], ["Summenzeile", "=SUM(B2:B3)"]]
