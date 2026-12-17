@@ -995,7 +995,7 @@ class Assistant:
                 return a.text if a.status in ("answered", "written", "partial") else f"Keine Daten: {a.text}"
 
         r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten, nativ, abbruch=abbruch, verlauf=verlauf, melde=melde)
-        self.kern_debug = {k: r.get(k) for k in ("schritte", "protokoll", "probleme", "weg", "art", "zeiten", "funde")}
+        self.kern_debug = {k: r.get(k) for k in ("schritte", "protokoll", "probleme", "weg", "art", "zeiten", "funde", "fehlaufrufe")}
         text = r["text"]  # when and where it was asked stands with each source, not in the answer (tool errors stay diagnosis)
         abgerufen = dt.datetime.now().strftime("%d.%m.%Y, %H:%M Uhr")
         belege = [{**b, "abgerufen": abgerufen} for b in (r.get("belege") or [])]

@@ -1124,3 +1124,20 @@ def test_an_amount_is_never_used_as_a_rate():
     lauf = K.Lauf(anfrage="Ein Gerät kostet 980 Euro netto. Mit 10 Prozent Rabatt und 19 Prozent Steuer?", heute=HEUTE)
     K.fuehre_aus("prozent", ["abzug", "980", "10", "netto"], lauf)
     assert "1.049,58" in K.fuehre_aus("prozent", ["aufschlag", "netto", "19", "brutto"], lauf)  # a calculated base stays allowed
+
+
+def test_datum_refuses_a_result_date_passed_as_the_base_and_rechne_refuses_a_word_with_a_number():
+    """Suite 49949927621: d04 called datum(30.01.2027) for "30 Tage nach dem 15.1.2027" and the tool confirmed the guessed date; g30-2 called rechne(tage, "Februar 2028") = 2.028."""
+    lauf = K.Lauf(anfrage="Welches Datum ist 30 Tage nach dem 15.1.2027?", heute=HEUTE)
+    with pytest.raises(ValueError, match="30.01. steht nicht in der Anfrage"):
+        K.fuehre_aus("datum", ["30.01.2027"], lauf)
+    assert "14.02.2027" in K.fuehre_aus("datum", ["30 Tage nach dem 15.01.2027"], lauf)
+    lauf = K.Lauf(anfrage="Und eine Woche später?", heute=HEUTE, kontext="Welcher Wochentag ist der 1. März 2027?\nMontag")
+    with pytest.raises(ValueError):
+        K.fuehre_aus("datum", ["2. März 2027"], lauf)
+    assert "Montag, 08.03.2027" in K.fuehre_aus("datum", ["eine Woche nach dem 1. März 2027"], lauf)
+    assert "24.12.2026" in K.fuehre_aus("datum", ["24.12."], K.Lauf(anfrage="Wann ist Heiligabend?", heute=HEUTE))  # a date from knowledge, no counting: allowed
+    with pytest.raises(ValueError, match="antworte direkt"):
+        K.fuehre_aus("rechne", ["tage", "Februar 2028"], K.Lauf(anfrage="Warum?", heute=HEUTE, kontext="Wie viele Tage hat der Februar 2028?"))
+    r = K.loese(skript({"aktion": "rechne", "args": ["x", "Text 5"]}, {"aktion": "antwort", "art": "wissen", "text": "Gut."}), "Schreib Text 5.", HEUTE)
+    assert any(f.startswith("rechne(x | Text 5)") for f in r["fehlaufrufe"]), r  # the refused call is kept with its arguments for the measurement

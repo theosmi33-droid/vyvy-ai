@@ -107,6 +107,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     genutzt: set = field(default_factory=set)  # every number a calculation of this run used (base values, rates, operands)
     melde: object = None  # the core's real steps for the person (art, text, status); never a step that did not happen, never internal reasoning
     kette_gemeldet: bool = False
+    fehlaufrufe: list = field(default_factory=list)  # refused tool calls with their arguments (diagnosis only)
     prozente: list = field(default_factory=list)  # (kind, value) of every percentage calculation of this run
     art_gemeldet: bool = False  # the hint that the calculated kind does not match the asked quantity is given once  # the hint on an unused intermediate result is given once: after it a discarded wrong value may stay behind
 
@@ -343,6 +344,30 @@ def richtung_falsch(art: str, satz: Decimal, lauf: Lauf) -> str | None:
     return None
 
 
+_TAG_MONAT = re.compile(r"(?i)\b(\d{1,2})\.\s*(?:(\d{1,2})\.|(januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember))")
+
+
+def _tage_monate(text: str) -> set[tuple[int, int]]:
+    out = set()
+    for m in _TAG_MONAT.finditer(text):
+        mo = int(m.group(2)) if m.group(2) else _MONATE.index(m.group(3).lower().replace("maerz", "märz")) + 1
+        out.add((int(m.group(1)), mo))
+    return out
+
+
+def _fremde_daten(arg: str, lauf: Lauf) -> str | None:
+    """A day and month in a datum call that neither the request, the conversation nor a result names, when the request counts from a date it gives ("30 Tage nach dem 15.1.2027",
+    "Und eine Woche später?"): the model calculated the result itself and passed it as the base. A date from knowledge for a request without a date ("Wann ist Heiligabend?") stays allowed."""
+    quelle = _tage_monate(lauf.kontext + "\n" + lauf.anfrage + "\n" + lauf.daten)
+    if not (_VERSATZ.search(lauf.anfrage) and _tage_monate(lauf.kontext + "\n" + lauf.anfrage)):
+        return None
+    for m in _TAG_MONAT.finditer(arg):
+        mo = int(m.group(2)) if m.group(2) else _MONATE.index(m.group(3).lower().replace("maerz", "märz")) + 1
+        if (int(m.group(1)), mo) not in quelle:
+            return m.group(0).strip()
+    return None
+
+
 def _ohne_werkzeug(grund: str, lauf: Lauf) -> str:
     """The error of a tool called without anything to calculate, with the way on: the request itself (suite 49947200417 g17-1: told only "antworte direkt", the model answered
     "Ich kann keine Rechnung erstellen …" instead of the cancellation it was asked for)."""
@@ -366,7 +391,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             args = ["ergebnis", args[0]] if len(args) == 1 else [args[1], args[0]]
         n, expr = re.sub(r"\W", "", args[0].lower()) or "ergebnis", args[1]
         worte = [v for v in re.findall(r"[A-Za-zÄÖÜäöüß_]\w*", expr) if v.lower() not in lauf.rechnungen]
-        if (not re.search(r"\d", expr) and len(worte) == len(re.findall(r"[A-Za-zÄÖÜäöüß_]\w*", expr))) or (len(worte) >= 2 and not re.search(r"[-+*/×÷()]|\d\s*x\s*\d", expr)):  # "Text für Abwesenheitsnotiz bis 5. Januar" evaluated to 5 (suite 49937235189 g27-1)  # suite 49937235189: writing tasks called rechne without anything to calculate and looped on "kein Ausdruck"
+        if (not re.search(r"\d", expr) and len(worte) == len(re.findall(r"[A-Za-zÄÖÜäöüß_]\w*", expr))) or (worte and not re.search(r"[-+*/×÷()]|\d\s*x\s*\d", expr)):  # "Text für Abwesenheitsnotiz bis 5. Januar" evaluated to 5 (suite 49937235189 g27-1)  # suite 49937235189: writing tasks called rechne without anything to calculate and looped on "kein Ausdruck"
             raise ValueError(_ohne_werkzeug("rechne braucht einen Rechenausdruck mit Zahlen, z. B. rechne(summe, 4*120)", lauf))
         erlaubt = T.numbers_in_text(lauf.daten)
         wert = T.safe_eval(expr, dict(lauf.rechnungen), erlaubt)
@@ -418,6 +443,8 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         if (tag := _tag_von_namen(n)):
             lauf.werte.append((_zahlformen(shown), tag))
         return f"{n} = {art} von {T.de_number(gw.quantize(Decimal('0.01')))} bei {satz} % = {shown}"
+    if name == "datum" and (fremd := _fremde_daten(args[0], lauf)):  # a date the model worked out itself and passed as the base (suite 49949927621 d04: datum(30.01.2027) for "30 Tage nach dem 15.1.2027")
+        raise ValueError(f"{fremd} steht nicht in der Anfrage. Gib das Datum der Anfrage und den Abstand an, z. B. datum(30 Tage nach dem 15.1.2027)")
     if name == "datum" and (v := _VERSATZ.search(args[0])):  # "30 Tage nach dem 15.1.2027" (suite 49937235189 d04: the tool returned the base date or a date the model had guessed)
         n = _ZAHLWORT.get(v.group(2).lower()) if not v.group(2).isdigit() else int(v.group(2))
         einheit = v.group(3).lower()
@@ -913,7 +940,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
 
     def ergebnis(text: str, status: str, art: str = "") -> dict:
         z["gesamt_s"] = round(time.monotonic() - t0, 2)
-        return {"text": text, "status": status, "protokoll": lauf.protokoll, "schritte": schritte, "probleme": probleme, "weg": weg, "art": art, "funde": [f[:160] for f in lauf.funde[-6:]], "belege": verwendete_belege(text, lauf), "zeiten": {k: (round(v, 2) if isinstance(v, float) else v) for k, v in z.items()}}
+        return {"text": text, "status": status, "protokoll": lauf.protokoll, "schritte": schritte, "probleme": probleme, "weg": weg, "art": art, "funde": [f[:160] for f in lauf.funde[-6:]], "fehlaufrufe": lauf.fehlaufrufe[-8:], "belege": verwendete_belege(text, lauf), "zeiten": {k: (round(v, 2) if isinstance(v, float) else v) for k, v in z.items()}}
 
     for schritt in range(1, MAX_STEPS + 1):
         schritte = schritt
@@ -981,10 +1008,12 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
                 break
             except (ValueError, KeyError, IndexError, OSError, InvalidOperation, SyntaxError, urllib.error.URLError, RecursionError, ArithmeticError, AttributeError, TypeError) as e:  # a program error of a tool is a failed call, never a crash of the whole answer
                 lauf.protokoll.append(f"{name}: Fehler {str(e)[:60]}")
+                if name not in NETZ:  # the arguments of a refused calculation, for the measurement (suite 49949927621: "rechne braucht einen Rechenausdruck" without knowing what the model wrote)
+                    lauf.fehlaufrufe.append(f"{name}({' | '.join(str(x)[:60] for x in a)}): {str(e)[:80]}")
                 if name in NETZ or name in ("daten", "unterlagen"):  # a source that failed is told; a refused calculation is the core's own correction, not news for the person
                     melde_schritt(lauf, "fehler", "Websuche ist ausgeschaltet" if "ausgeschaltet" in str(e) else "Die Quelle hat nicht geantwortet" if isinstance(e, (OSError, urllib.error.URLError)) else "Dazu gab die Quelle nichts her", "fehler")
                 fehlschlaege += 1
-                beobachtungen.append(f"Fehler bei {name}: {str(e)[:120]}.")
+                beobachtungen.append(f"Fehler bei {name}: {str(e)[:320]}.")  # the way on names the request: never cut in the middle of it
             finally:
                 z["werkzeug_s"] += time.monotonic() - t1
         if fehlschlaege >= 4:  # stuck: the tools do not help here; one direct answer instead of an empty end (general knowledge is labelled, a calculation in the head stays refused by the check)
