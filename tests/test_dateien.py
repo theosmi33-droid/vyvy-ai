@@ -189,3 +189,23 @@ def test_the_web_route_serves_a_file_only_as_a_download():
     r = c.get(f"/api/dateien/{sid}/Notiz.txt")
     assert r.status_code == 200 and r.text.strip() == "Hallo" and "attachment" in r.headers["content-disposition"] and r.headers["x-content-type-options"] == "nosniff"
     assert c.get(f"/api/dateien/{sid}/..%2FNotiz.txt").status_code == 404 and c.get("/api/dateien/fremd/Notiz.txt").status_code == 404 and c.get(f"/api/dateien/{sid}/nicht-da.txt").status_code == 404
+
+
+def test_the_model_is_told_that_the_file_comes_out_of_its_answer_and_a_spreadsheet_needs_a_table(tmp_path):
+    """Live 17.12.2026 (Codespace, Edge, 177c4a47): "Erstelle mir eine Excel-Datei mit den Positionen …" was answered "Die Summe beträgt 1.849 Euro. Für die Erstellung einer Excel-Datei benötige ich
+    weitere Informationen" – and that sentence became the file. The model now gets the note that the file is made from its answer, a spreadsheet answer without a table is corrected, and no file is
+    written from text that is no table."""
+    frage = "Erstelle mir eine Excel-Datei mit den Positionen: Wartung 250 Euro, Ersatzteile 1.599 Euro und eine Summenzeile."
+    tabelle = "| Position | Betrag |\n|---|---|\n| Wartung | 250 Euro |\n| Ersatzteile | 1.599 Euro |\n| Summe | 1.849 Euro |"
+    reden = "Die Summe beträgt 1.849 Euro. Für die Erstellung einer Excel-Datei benötige ich weitere Informationen."
+    chat = _chat({"aktion": "antwort", "art": "rechnung", "text": reden}, {"aktion": "antwort", "art": "rechnung", "text": tabelle})
+    r = K.loese(chat, frage, HEUTE, dateien=lambda a, n, i: D.erzeuge(a, n, i, tmp_path))
+    assert "Aus deiner Antwort entsteht automatisch eine Excel-Datei" in chat.gesehen[0][1][-1] and r["zeiten"]["korrekturen"] == 1 and r["text"] == tabelle, r
+    assert [d["name"] for d in r["dateien"]] == ["Tabelle.xlsx"] and (tmp_path / "Tabelle.xlsx").is_file()
+    geschrieben = []
+    r = K.loese(_chat(*[{"aktion": "antwort", "art": "rechnung", "text": reden}] * 4), frage, HEUTE, dateien=lambda *a: geschrieben.append(a) or {"name": "x", "art": "xlsx", "groesse": 1})
+    assert r["status"] == "answered" and r["dateien"] == [] and not geschrieben and "keine Tabelle" in r["text"], r  # nothing written from a sentence
+    chat = _chat({"aktion": "antwort", "art": "wissen", "text": "Canberra."})
+    K.loese(chat, "Wie heißt die Hauptstadt von Australien?", HEUTE, dateien=lambda *a: None)
+    assert "Hinweis" not in chat.gesehen[0][1][-1]  # no note for a request without a file
+    assert D.ist_tabelle(tabelle) and not D.ist_tabelle(reden) and D.ist_tabelle("Wartung 250 Euro\nErsatzteile 1.599 Euro")

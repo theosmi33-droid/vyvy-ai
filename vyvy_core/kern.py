@@ -1024,6 +1024,13 @@ _ANREDE = re.compile(r"(?im)^\W*(?:sehr\s+geehrte\w*|guten\s+(?:tag|morgen|abend
 _GRUSS = re.compile(r"(?i)\b(?:mit\s+(?:freundlichen|besten|herzlichen|kollegialen)\s+grüßen|freundliche\s+grüße|freundlichen\s+gruß|viele\s+grüße|beste\s+grüße|herzliche\s+grüße|liebe\s+grüße|schöne\s+grüße|besten\s+gruß|hochachtungsvoll|mit\s+freundlichen\s+gruessen|grüße|gruß|gruss|lg|mfg)\b")
 
 
+def tabelle_fuer_datei(text: str, lauf: Lauf) -> list[str]:
+    """A spreadsheet or CSV asked for needs the table in the answer (live 17.12.2026: "Für die Erstellung einer Excel-Datei benötige ich weitere Informationen" – and that became the file)."""
+    if dateien_modul.dateiart(lauf.anfrage) in ("xlsx", "csv") and not dateien_modul.ist_tabelle(text):
+        return ["Für die Datei fehlt die Tabelle: schreibe nur eine Markdown-Tabelle (erste Zeile Überschriften, dann je Position eine Zeile)"]
+    return []
+
+
 def brief_rahmen(text: str, lauf: Lauf) -> list[str]:
     """The frame of a business letter or message the person asked to be written: a salutation at the start and a closing at the end. Live 17.12.2026: a "Absage" came back as two bullet points
     without both and was not sendable. Not asked for where the request wants a single sentence, a subject line, a note, a translation or says so ("ohne Anrede")."""
@@ -1083,7 +1090,7 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         probleme.append("Das ist eine Bemerkung zur Korrektur, keine Antwort: schreibe die Antwort auf die Anfrage selbst")
     if re.search(r"\{\w+\}", text):
         probleme.append("Platzhalter in geschweiften Klammern ohne Rechnung")
-    probleme += bedeutung(text, lauf) + folge(text, lauf) + operation_passt(text, lauf) + einheit_passt(text, lauf) + brief_rahmen(text, lauf)
+    probleme += bedeutung(text, lauf) + folge(text, lauf) + operation_passt(text, lauf) + einheit_passt(text, lauf) + brief_rahmen(text, lauf) + tabelle_fuer_datei(text, lauf)
     return probleme
 
 
@@ -1209,7 +1216,9 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     lauf = Lauf(anfrage=anfrage, heute=heute, kontext=kontext, web_erlaubt=web, melde=melde)
     t0, limit = time.monotonic(), float(frist or MAX_SECONDS)
     lauf.rest = lambda: limit - (time.monotonic() - t0)
-    msgs = [{"role": "system", "content": prompt(ws_voll, heute, web) + erinnerungstext(erinnerung)}, *[{"role": m["role"], "content": str(m["content"])[:800]} for m in verlauf], {"role": "user", "content": anfrage}]
+    dart = dateien_modul.dateiart(anfrage) if dateien is not None else None  # the model is told that the file comes out of its answer, so it writes the content and does not talk about files
+    msgs = [{"role": "system", "content": prompt(ws_voll, heute, web) + erinnerungstext(erinnerung)}, *[{"role": m["role"], "content": str(m["content"])[:800]} for m in verlauf],
+            {"role": "user", "content": anfrage + ("\n\n" + dateien_modul.HINWEIS[dart] if dart else "")}]
     weg: list[str] = []
     korrekturen, probleme, wiederholt, fehlschlaege, schritte = 0, [], 0, 0, 0
     nur_antworten = False  # stuck on a tool (repeated or failed calls): one answer step without tools follows instead of an empty end (suite 49893885412: w01 "Wer schrieb Faust?" ended after 3 calls)
@@ -1222,6 +1231,9 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     def fertig(text: str, art: str, zusatz: str = "") -> dict:
         """An accepted answer; when the person asked for a file, the file is this text written out (what is read is what is given)."""
         if dateien is not None and (dart := dateien_modul.dateiart(lauf.anfrage)):
+            if dart in ("xlsx", "csv") and not dateien_modul.ist_tabelle(text):
+                lauf.protokoll.append("datei: keine Tabelle in der Antwort")
+                return ergebnis(text + "\n\nDaraus konnte ich keine Tabelle für die Datei erstellen.", "answered", art)
             try:
                 lauf.dateien.append(dateien(dart, dateien_modul.dateiname_aus(lauf.anfrage, text, dart), text))
             except (ValueError, OSError) as e:  # a library missing or a disk problem: the text stays, the person is told
@@ -1263,7 +1275,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
                 gekennzeichnet = art == "wissen" and not echte_funde(lauf) and re.search(r"\d", text) and not arbeitsauftrag(lauf.anfrage, lauf.kontext)  # a draft, a plan or a list from the person's material states no knowledge
                 return fertig(text, art, "\n\n_Allgemeinwissen, ohne Quellenprüfung._" if gekennzeichnet else "")
             if korrekturen >= 2:
-                if all(p.startswith(("Anrede", "Ein Brief")) for p in probleme):  # only the form of address or the frame of a letter is off: shown as it is, a usable text beats none
+                if all(p.startswith(("Anrede", "Ein Brief", "Für die Datei")) for p in probleme):  # only the form of address or the frame of a letter is off: shown as it is, a usable text beats none
                     return fertig(text, art)
                 break
             korrekturen += 1

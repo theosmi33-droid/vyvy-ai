@@ -43,6 +43,20 @@ _ART_WOERTER = (("Absage", r"absag\w*"), ("Zusage", r"zusag\w*"), ("Einladung", 
                 ("Checkliste", r"checkliste\w*"), ("Brief", r"brief\w*|anschreiben\w*"), ("E-Mail", r"e-?mail\w*|mail\w*"), ("Bericht", r"bericht\w*"), ("Vertrag", r"vertrag\w*"))
 
 
+HINWEIS = {
+    "docx": "Hinweis: Aus deiner Antwort entsteht automatisch eine Word-Datei. Schreibe nur den fertigen Text des Dokuments (ein Brief mit Anrede, ganzen Sätzen in Absätzen und Grußformel), ohne Einleitung und ohne Hinweis auf die Datei.",
+    "xlsx": "Hinweis: Aus deiner Antwort entsteht automatisch eine Excel-Datei. Schreibe nur die Tabelle als Markdown-Tabelle (erste Zeile Überschriften, dann eine Zeile je Position, wenn verlangt eine Summenzeile), ohne Einleitung und ohne Hinweis auf die Datei.",
+    "csv": "Hinweis: Aus deiner Antwort entsteht automatisch eine CSV-Datei. Schreibe nur die Tabelle als Markdown-Tabelle (erste Zeile Überschriften), ohne Einleitung und ohne Hinweis auf die Datei.",
+    "txt": "Hinweis: Aus deiner Antwort entsteht automatisch eine Textdatei. Schreibe nur den fertigen Text, ohne Einleitung und ohne Hinweis auf die Datei.",
+}
+
+
+def ist_tabelle(text: str) -> bool:
+    """At least a header and one row with at least two cells: what a spreadsheet needs."""
+    zeilen = tabellenzeilen(text)
+    return len(zeilen) >= 2 and max(len(z) for z in zeilen) >= 2
+
+
 def dateiname_aus(anfrage: str, text: str, art: str) -> str:
     """A name for the file from what it is: the kind of text the request names ("Absage", "Einladung"), else the heading or the first words of the text, a table is "Tabelle"."""
     if art in ("xlsx", "csv"):
