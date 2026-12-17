@@ -649,6 +649,7 @@ def nachgerechnet(zahlen: set[Decimal], lauf: Lauf) -> set[Decimal]:
                 continue
             if abs(w - x) <= Decimal("0.005") or (x == x.to_integral_value() and abs(w - x) < Decimal("0.5") and w != w.to_integral_value()):
                 gut.add(x)
+                lauf.genutzt |= benutzt  # like a tool result: the figures of the request are taken into account
                 if art in ("anteil", "aufschlag", "abzug", "ohne_aufschlag"):
                     lauf.prozente.append((art, w))
                 break
@@ -678,7 +679,10 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
             probleme.append("Das ist eine Rechnung mit Zahlen der Anfrage: nutze prozent oder rechne, nicht dein Wissen")
     else:
         v = V.unsupported(text, lauf.kontext + "\n" + lauf.anfrage + "\n" + lauf.daten)
-        offen = [n for n in v["numbers"] if not nachgerechnet(T.numbers_in_text(n), lauf)] if not v["ok"] else []  # a figure the program can reproduce from the request is verified
+        # verify hands over normalised numbers ("5E+2" for 500): read as a number, never as text (suite 49937235189 m03, m09, m14: 500, 480 and 400 were reproduced correctly, read as 5 and 2 and refused)
+        saetze = {Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)}
+        mechanik = {Decimal(100)} | {p / 100 for p in saetze} | {1 + p / 100 for p in saetze} | {1 - p / 100 for p in saetze}  # "× 1,19 (100 % + 19 %)": the way of a rate of the request, as rechne allows it
+        offen = [T.de_number(Decimal(n)) for n in v["numbers"] if Decimal(n) not in mechanik and not nachgerechnet({Decimal(n)}, lauf)] if not v["ok"] else []  # a figure the program can reproduce from the request is verified
         if not v["ok"] and (offen or v["dates"]):
             probleme.append("Angaben ohne Quelle: " + ", ".join(offen + v["dates"]))
     if (T.action_intent(lauf.anfrage) or re.search(r"(?i)^\s*(?:bitte\s+)?(?:trag|überweis|ueberweis|schick|send|buch|lösch|loesch|bezahl|storniere|sag\w*\s+ab|leg\w*\s+an)\w*\b", lauf.anfrage)) \

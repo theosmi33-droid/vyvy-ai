@@ -983,3 +983,32 @@ def test_tools_for_a_change_in_percent_the_days_of_a_month_and_a_duration():
     r = K.loese(skript({"aktion": "zeit", "args": ["2 Stunden und 45 Minuten"]}, {"aktion": "antwort", "art": "daten", "text": "Das sind 165 Minuten."}),
                 "Wie viele Minuten sind 2 Stunden und 45 Minuten?", HEUTE)
     assert r["status"] == "answered" and "165" in r["text"], r
+
+
+def test_a_round_figure_the_program_reproduces_is_read_as_a_number():
+    """Suite 49937235189 m03, m09, m14: verify hands over 500 as "5E+2"; read as text it became 5 and 2, and the correct net amount, interest and rate were refused as "ohne Quelle: 5E+2"."""
+    frage = "Die Rechnung lautet auf 595 Euro brutto bei 19 Prozent Mehrwertsteuer. Wie hoch ist der Nettobetrag?"
+    chat = skript({"aktion": "rechne", "args": ["rechnung", "595"]}, {"aktion": "antwort", "art": "rechnung", "text": "Der Nettobetrag beträgt 500 Euro."})
+    r = K.loese(chat, frage, HEUTE)
+    assert r["status"] == "answered" and "500" in r["text"], r
+    chat = skript({"aktion": "rechne", "args": ["rate", "4800"]}, {"aktion": "antwort", "art": "rechnung", "text": "Eine Rate beträgt 400 Euro."})
+    r = K.loese(chat, "4.800 Euro sollen in 12 gleichen Raten gezahlt werden. Wie hoch ist eine Rate?", HEUTE)
+    assert r["status"] == "answered" and "400" in r["text"], r
+    # a round figure the request does not support stays refused, and the problem names it readably
+    chat = skript({"aktion": "rechne", "args": ["rate", "4800"]}, *[{"aktion": "antwort", "art": "rechnung", "text": "Eine Rate beträgt 500 Euro."}] * 4)
+    r = K.loese(chat, "4.800 Euro sollen in 12 gleichen Raten gezahlt werden. Wie hoch ist eine Rate?", HEUTE)
+    assert r["status"] != "answered" and "500 Euro" not in r["text"], r
+    assert any("ohne Quelle: 500" in p for p in r["probleme"]) and not any("E+" in p for p in r["probleme"]), r["probleme"]
+
+
+def test_decimals_are_read_as_decimals_and_the_way_of_a_rate_is_no_claim():
+    """Read as text, "110.65" was no figure the check could hold against the request: the raw model's wrong 110,65 (129 minus 15 percent is 109,65) passed (suites 49913864312 to 49937235189, m02)."""
+    frage = "Ein Mantel kostet 129 Euro. Ich bekomme 15 Prozent Rabatt. Wie viel zahle ich?"
+    falsch = "Der Rabatt beträgt 19,35 Euro. Sie zahlen 110,65 Euro."
+    r = K.loese(skript({"aktion": "rechne", "args": ["preis", "129"]}, *[{"aktion": "antwort", "art": "rechnung", "text": falsch}] * 4), frage, HEUTE)
+    assert r["status"] != "answered" and "110,65" not in r["text"], r
+    r = K.loese(skript({"aktion": "rechne", "args": ["preis", "129"]}, {"aktion": "antwort", "art": "rechnung", "text": "Der Rabatt beträgt 19,35 Euro. Sie zahlen 109,65 Euro."}), frage, HEUTE)
+    assert r["status"] == "answered" and "109,65" in r["text"], r
+    r = K.loese(skript({"aktion": "rechne", "args": ["bestellung", "54"]}, {"aktion": "antwort", "art": "rechnung", "text": "54 Euro × 1,19 (100 % + 19 %) = 64,26 Euro brutto."}),
+                "Die Bestellung kostet 54 Euro netto. Wie viel ist das brutto mit 19 Prozent?", HEUTE)
+    assert r["status"] == "answered" and "64,26" in r["text"], r
