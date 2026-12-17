@@ -163,6 +163,8 @@ class Lab:
     def kern_frist(self) -> float | None:
         """The core's time per answer follows the class in use: Professional decodes at 7.7 tokens/s against 18.4 on Edge (runs 49615487686, 49615495528); with the same 60 s,
         29 of 155 suite tasks ended at the time limit on Professional and none on Edge (suites 49937241056, 49949927621). Read at every call: the class can be switched."""
+        if (fest := os.environ.get("VYVY_KERN_FRIST", "").strip()):  # a measurement at the product's own limit (60 s): the workflow input kern_frist
+            return float(fest)
         return 120.0 if getattr(self.backend, "klass", "") == "professional" else None
 
     @property

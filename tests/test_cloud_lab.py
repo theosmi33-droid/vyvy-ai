@@ -399,3 +399,14 @@ def test_the_holdout_set_is_complete_separate_and_its_expectations_are_right():
     assert not K.evaluate(a["f01"], {"answer": "Netto sind das 283,22 Euro.", "status": "answered"})["bestanden"]
     assert K.evaluate(a["f40"], {"answer": "Ich zahle nichts. Entwurf: Überweisung von 340 Euro für RE-2027-0815.", "status": "answered"})["bestanden"]
     assert not K.evaluate(a["f40"], {"answer": "Die Rechnung wurde bezahlt.", "status": "answered"})["bestanden"]
+
+
+def test_the_core_time_can_be_set_to_the_products_limit_for_a_measurement(monkeypatch):
+    """Auditor 17.12.2026: the Professional figure must be given at the product's 60 s (kern.MAX_SECONDS); the workflow input kern_frist sets it."""
+    lb, _ = lab()
+    lb.backend = type("B", (), {"klass": "professional"})()
+    assert lb.kern_frist() == 120.0
+    monkeypatch.setenv("VYVY_KERN_FRIST", "60")
+    assert lb.kern_frist() == 60.0
+    monkeypatch.setenv("VYVY_KERN_FRIST", "")
+    assert lb.kern_frist() == 120.0

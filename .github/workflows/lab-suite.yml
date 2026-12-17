@@ -11,6 +11,10 @@ on:
         type: choice
         options: [edge, professional]
         default: edge
+      kern_frist:
+        description: "seconds per answer of the core; empty = lab default (Professional 120, Edge 60); 60 = the product's limit"
+        type: string
+        default: ""
       satz:
         description: "alt = main suite (155 items); frisch = frozen holdout set, never a basis for a correction"
         type: choice
@@ -32,6 +36,7 @@ jobs:
       KEY: ${{ inputs.profile_key }}
       WEG: ${{ matrix.weg }}
       SATZ: ${{ inputs.satz }}
+      VYVY_KERN_FRIST: ${{ inputs.kern_frist }}
     steps:
       - name: Class, official file and revision
         run: |
