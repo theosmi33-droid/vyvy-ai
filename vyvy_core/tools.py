@@ -12,12 +12,13 @@ import re
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 
+from . import angaben as A
 from . import catalog as C
 from . import zahlformat as Z
 from .auth import Identity
 from .data import PartnerData
 
-WEEKDAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+WEEKDAYS = list(A.WOCHENTAGE)
 
 
 @dataclass
@@ -286,9 +287,7 @@ def period_range(period: str | None, today: dt.date) -> tuple[dt.date, dt.date, 
     return found[0] if found else None
 
 
-_MONTH = {"januar": 1, "jänner": 1, "feber": 2, "februar": 2, "märz": 3, "april": 4, "mai": 5, "juni": 6, "juli": 7, "august": 8, "september": 9, "oktober": 10, "november": 11, "dezember": 12,
-          "maerz": 3, "jaenner": 1,  # written without umlauts (Swiss and other keyboards)
-          "jan.": 1, "feb.": 2, "mär.": 3, "mrz.": 3, "apr.": 4, "jun.": 6, "jul.": 7, "aug.": 8, "sep.": 9, "sept.": 9, "okt.": 10, "nov.": 11, "dez.": 12}  # abbreviations only WITH the point: "Jan" is a first name, "Dez." is a month
+_MONTH = A.MONAT_NR
 _MONTH_NAMES = {1: "Januar", 2: "Februar", 3: "März", 4: "April", 5: "Mai", 6: "Juni", 7: "Juli", 8: "August", 9: "September", 10: "Oktober", 11: "November", 12: "Dezember"}
 _UNITS = {"ein": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9}
 _ORD_BASE = ["erste", "zweite", "dritte", "vierte", "fünfte", "sechste", "siebte", "achte", "neunte", "zehnte", "elfte", "zwölfte", "dreizehnte", "vierzehnte", "fünfzehnte", "sechzehnte", "siebzehnte", "achtzehnte", "neunzehnte", "zwanzigste"]
@@ -302,7 +301,7 @@ def ordinal_day(word: str) -> int | None:
     return _ORD_DAY.get(w) or _ORD_DAY.get(w[:-1])
 
 
-_MONTH_RX = "(?:" + "|".join(re.escape(k) for k in sorted(_MONTH, key=len, reverse=True)) + ")"
+_MONTH_RX = A.MONAT_RX
 _END = rf"(?:heute|gestern|vorgestern|(?:\d{{1,2}}\.|{_ORD_RX})(?:\s?(?:\d{{1,2}}\.?|{_MONTH_RX}))?(?:\s?\d{{4}})?)"
 _RANGE = re.compile(rf"\b(?:vom|von|ab(?:\s+dem)?|zwischen(?:\s+dem)?)\s+(?P<a>{_END})\s+(?:bis(?:\s+(?:zum|[a-zäöüß]{{6,}}\.?|inkl\.))?|und)\s+(?P<b>{_END})", re.I)
 

@@ -22,6 +22,7 @@ import urllib.parse
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 
+from . import angaben as A
 from . import dateien as dateien_modul
 from . import suche as suche_modul
 from . import tools as T
@@ -325,29 +326,8 @@ def _zeitpunkt(t: str, heute: str) -> dt.datetime:
     d = re.search(r"(\d{1,2})\.(\d{1,2})\.(\d{4})?", t[:m.start()] + " " + t[m.end():])
     tag = dt.date.fromisoformat(heute)
     if d:
-        tag = dt.date(int(d.group(3) or tag.year), int(d.group(2)), int(d.group(1)))
+        tag = A.datum(int(d.group(1)), int(d.group(2)), int(d.group(3)) if d.group(3) else None, heute)
     return dt.datetime(tag.year, tag.month, tag.day, h, mi)
-
-
-def _minuten(t: str) -> float:
-    """A duration in minutes: "95", "-200", "3 Stunden 20 Minuten", "3:20", "1,5 Stunden", "vor 30 Minuten"/"früher" negative."""
-    t = t.strip().lower().replace(",", ".")
-    vorzeichen = -1 if t.startswith("-") or re.search(r"\b(?:vor|früher|frueher|zurück|zurueck|eher)\b", t) else 1
-    t = t.lstrip("-+ ")
-    if (m := re.fullmatch(r"(\d+):(\d{2})", t)):
-        return vorzeichen * (int(m.group(1)) * 60 + int(m.group(2)))
-    wochen = sum(float(x) for x in re.findall(r"(\d+(?:\.\d+)?)\s*woche", t))
-    tage = sum(float(x) for x in re.findall(r"(\d+(?:\.\d+)?)\s*(?:tage?n?\b|tg\b)", t))
-    h = re.search(r"(\d+(?:\.\d+)?)\s*(?:h\b|std|stunde)", t)
-    mi = re.search(r"(\d+(?:\.\d+)?)\s*(?:min)", t)
-    if wochen or tage:  # "3 Wochen + 6 Wochen" (suite 50102349646 b05-1)
-        return vorzeichen * ((wochen * 7 + tage) * 1440 + (float(h.group(1)) * 60 if h else 0) + (float(mi.group(1)) if mi else 0))
-    if h or mi:
-        return vorzeichen * ((float(h.group(1)) * 60 if h else 0) + (float(mi.group(1)) if mi else 0))
-    m = re.search(r"\d+(?:\.\d+)?", t)
-    if not m:  # only the point in time was given (suite 49913864312: 8 answers crashed with AttributeError here)
-        raise ValueError("Dauer fehlt: zeit(Zeitpunkt, Minuten)")
-    return vorzeichen * float(m.group(0))
 
 
 def _prozent_aus_worten(t: str) -> list[str] | None:
@@ -418,13 +398,13 @@ def richtung_falsch(art: str, satz: Decimal, lauf: Lauf) -> str | None:
     return None
 
 
-_TAG_MONAT = re.compile(r"(?i)\b(\d{1,2})\.\s*(?:(\d{1,2})\.|(januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember))")
+_TAG_MONAT = re.compile(r"(?i)\b(\d{1,2})\.\s*(?:(\d{1,2})\.|(" + A.MONAT_WORT_RX + r"))")
 
 
 def _tage_monate(text: str) -> set[tuple[int, int]]:
     out = set()
     for m in _TAG_MONAT.finditer(text):
-        mo = int(m.group(2)) if m.group(2) else _MONATE.index(m.group(3).lower().replace("maerz", "märz")) + 1
+        mo = int(m.group(2)) if m.group(2) else A.monat_nr(m.group(3))
         out.add((int(m.group(1)), mo))
     return out
 
@@ -436,21 +416,10 @@ def _fremde_daten(arg: str, lauf: Lauf) -> str | None:
     if not (_VERSATZ.search(lauf.anfrage) and _tage_monate(lauf.kontext + "\n" + lauf.anfrage)):
         return None
     for m in _TAG_MONAT.finditer(arg):
-        mo = int(m.group(2)) if m.group(2) else _MONATE.index(m.group(3).lower().replace("maerz", "märz")) + 1
+        mo = int(m.group(2)) if m.group(2) else A.monat_nr(m.group(3))
         if (int(m.group(1)), mo) not in quelle:
             return m.group(0).strip()
     return None
-
-
-_DAUER = re.compile(r"(?i)(\d+(?:[.,]\d+)?)\s*(?:stunden?|std\.?|h\b)(?:\s*(?:und\s+)?(\d+)\s*(?:minuten|min\.?))?|(\d+)\s*(?:minuten|min\.?)\b")
-
-
-def _dauern(text: str) -> list[Decimal]:
-    """The durations a text names, in minutes: "3 Stunden 20 Minuten" is 200, "30 Minuten" 30."""
-    out = []
-    for m in _DAUER.finditer(text):
-        out.append(Decimal(m.group(3)) if m.group(3) else Decimal(m.group(1).replace(",", ".")) * 60 + Decimal(m.group(2) or 0))
-    return out
 
 
 def _fremde_dauer(minuten: Decimal, lauf: Lauf) -> str | None:
@@ -458,7 +427,7 @@ def _fremde_dauer(minuten: Decimal, lauf: Lauf) -> str | None:
     (suite 49974731838 d08: 350 minutes for "3 Stunden 20 Minuten, dazu 30 Minuten Puffer", 03:10 instead of 05:10). Without any duration in the request nothing is checked."""
     from itertools import combinations
 
-    gegeben = _dauern(lauf.kontext + "\n" + lauf.anfrage)
+    gegeben = A.dauern(lauf.kontext + "\n" + lauf.anfrage)
     if not gegeben:
         return None
     pool = (gegeben + sorted(T.numbers_in_text(lauf.daten) - T.numbers_in_text(lauf.kontext + "\n" + lauf.anfrage) - set(gegeben)))[:10]  # durations a tool returned (a driving time), never loose figures of the request
@@ -469,11 +438,7 @@ def _fremde_dauer(minuten: Decimal, lauf: Lauf) -> str | None:
             "rechne nur mit dem, was dort steht")
 
 
-def zahlwoerter(text: str) -> str:
-    """The numbers a text writes as words, as figures ("zwei = 2; drei = 3"); "ein"/"eine" are left out, they are mostly articles."""
-    worte = [w for w in _ZAHLWORT if not w.startswith("ein")]  # the one table of number words (below); "ein", "eine" … are mostly the article
-    gefunden = dict.fromkeys(w.lower() for w in re.findall(r"(?i)\b(" + "|".join(sorted(worte, key=len, reverse=True)) + r")\b", text))
-    return "; ".join(f"{w} = {T.de_number(Decimal(str(_ZAHLWORT[w])))}" for w in gefunden)
+zahlwoerter = A.zahlwoerter
 
 
 def _ohne_werkzeug(grund: str, lauf: Lauf) -> str:
@@ -518,7 +483,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         zahlen = [a.strip() if re.fullmatch(r"\s*-?\d[\d.,]*\s*%?\s*", a) else (betrag[-1] if betrag else zahl[0]) for a in args[1:]
                   if re.fullmatch(r"\s*-?\d[\d.,]*\s*%?\s*", a) or (betrag := re.findall(r"(?i)(\d[\d.,]*)\s*(?:€|eur\b|euro\b)", a)) or (zahl := re.findall(r"-?\d[\d.,]*", a))]
         # "Roggenbrot 3,95 EUR": the amount of a line (suite 50102349646 b08-2); "12 Personen", "-2": the figure (live 17.12.2026: without them the error showed a foreign example the model copied)
-        saetze = {Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)}
+        saetze = {Decimal(m.replace(",", ".")) for m in A.PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)}
         wert = lambda z: T.numbers_in_text(z.replace(".", ",") if re.fullmatch(r"\d+\.\d{1,2}", z) else z)  # noqa: E731  "3.2" is 3,2 here, not 32
         satz = next((z for z in zahlen if wert(z) & saetze), None)
         grund = next((z for z in zahlen if z != satz), None)
@@ -591,7 +556,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             # the tax added to an amount the request calls gross, or taken out of one it calls net (live 17.12.2026, Edge: "4.760 Euro brutto bei 19 Prozent" as aufschlag = 5.664,40)
             richtig = "ohne_aufschlag" if marke == "brutto" else "aufschlag"
             raise ValueError(f"{T.de_number(gw.normalize()) if gw != gw.to_integral_value() else T.de_number(gw)} ist laut Anfrage {marke}: prozent({richtig}, {T.de_number(gw)}, {T.de_number(satz.normalize())}) ergibt {'netto' if marke == 'brutto' else 'brutto'}")
-        saetze = {Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage + "\n" + lauf.daten)}
+        saetze = {Decimal(m.replace(",", ".")) for m in A.PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage + "\n" + lauf.daten)}
         if art == "anteil" and satz not in saetze and gw in saetze:  # "anteil von 15 bei 240" is 15 percent of 240: the same product, the arguments only swapped (suite 49913864312 g10-1)
             gw, satz = satz, gw
         if art == "anteil" and satz not in saetze and gw not in saetze and gw and satz and _PROZENT_GEFRAGT.search(lauf.anfrage):  # "Wie viel Prozent davon sind …": the share of one figure in another (suite 50076006482 a01-2)
@@ -632,12 +597,12 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
     if name == "datum" and (fremd := _fremde_daten(args[0], lauf)):  # a date the model worked out itself and passed as the base (suite 49949927621 d04: datum(30.01.2027) for "30 Tage nach dem 15.1.2027")
         raise ValueError(f"{fremd} steht nicht in der Anfrage. Gib das Datum der Anfrage und den Abstand an, z. B. datum(30 Tage nach dem 15.1.2027)")
     if name == "datum" and (v := _VERSATZ.search(args[0])):  # "30 Tage nach dem 15.1.2027" (suite 49937235189 d04: the tool returned the base date or a date the model had guessed)
-        n = _ZAHLWORT.get(v.group(2).lower()) if not v.group(2).isdigit() else int(v.group(2))
+        n = A.ZAHLWORT.get(v.group(2).lower()) if not v.group(2).isdigit() else int(v.group(2))
         einheit = v.group(3).lower()
         zurueck = (v.group(1) == "-") or bool(v.group(4) and re.match(r"(?i)vor|früher|frueher|davor", v.group(4)))
         rest = (args[0][:v.start()] + " " + args[0][v.end():]).strip()
         heute = dt.date.fromisoformat(lauf.heute)
-        basis_cues = T.date_cues(re.sub(r"\b\d{1,2}(?::\d{2})?\s*Uhr\b|\b\d{1,2}:\d{2}\b", "", rest), heute) if re.search(r"\d|heute|morgen|gestern|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember", rest, re.I) else []
+        basis_cues = T.date_cues(re.sub(r"\b\d{1,2}(?::\d{2})?\s*Uhr\b|\b\d{1,2}:\d{2}\b", "", rest), heute) if re.search(r"\d|heute|morgen|gestern|" + A.WOCHENTAG_RX + r"|" + A.MONAT_WORT_RX + r"", rest, re.I) else []
         basis = basis_cues[0] if basis_cues else heute
         s = -1 if zurueck else 1
         if einheit.startswith(("tag", "woche")):
@@ -656,8 +621,8 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         if (mo := _MONAT_JAHR.search(args[0])) and not re.search(r"\d{1,2}\.\s*$", args[0][:mo.start()]):  # a month without a day: its days (suite 49937235189 g30-1 "Wie viele Tage hat der Februar 2028?")
             import calendar
 
-            nr = _MONATE.index(mo.group(1).lower().replace("maerz", "märz")) + 1
-            jahr = int(mo.group(2) or dt.date.fromisoformat(lauf.heute).year)
+            nr = A.monat_nr(mo.group(1))
+            jahr = int(mo.group(2)) if mo.group(2) else A.datum(1, nr, None, lauf.heute).year  # a month without a year: the nearest one (in December, "Februar" is next February)
             tage = calendar.monthrange(jahr, nr)[1]
             a, b = dt.date(jahr, nr, 1), dt.date(jahr, nr, tage)
             t = f"{mo.group(1).capitalize()} {jahr}: {tage} Tage, von {T.WEEKDAYS[a.weekday()]}, {a.strftime('%d.%m.%Y')} bis {T.WEEKDAYS[b.weekday()]}, {b.strftime('%d.%m.%Y')}"
@@ -692,7 +657,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             lauf.rechnungen["abstand_minuten"] = Decimal(minuten)
             return t
         if t0 is None and args and re.search(r"(?i)\d\s*(?:h\b|std|stunde|min)", " ".join(args)):  # only a duration (suite 49937235189 m16 "Wie viele Minuten sind 2 Stunden und 45 Minuten?")
-            m = abs(Decimal(str(_minuten(" ".join(args)))))
+            m = abs(Decimal(str(A.dauer_minuten(" ".join(args)))))
             h, rest = divmod(m, 60)
             t = f"Dauer: {T.de_number(m.normalize())} Minuten = {T.de_number(h)} Stunden {T.de_number(rest.normalize())} Minuten = {T.de_number((m / 60).quantize(Decimal('0.01')).normalize())} Stunden"
             lauf.daten += "\n" + t
@@ -700,7 +665,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         try:
             if t0 is None:
                 raise ValueError
-            t1 = t0 + dt.timedelta(minutes=_minuten(" ".join(args[1:])))
+            t1 = t0 + dt.timedelta(minutes=A.dauer_minuten(" ".join(args[1:])))
             t1 = (t1 + dt.timedelta(seconds=30)).replace(second=0, microsecond=0)  # to the nearest minute; strftime cut 00:52:54 to 00:52
         except (ValueError, IndexError):
             if not re.search(r"\d", " ".join(args)):  # nothing to calculate (suite 49947200417 g17-2, g24-2, g25-2: a cancellation, a translation and a plan went to zeit without any time)
@@ -712,7 +677,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         ankunft = _ABFAHRT.search(lauf.anfrage) and _ANKUNFT.search(lauf.anfrage) and not _ENDE_GEFRAGT.search(lauf.anfrage) and f"{t0.hour}:{t0.minute:02d}" in {f"{int(h)}:{mi}" for h, mi in _UHRZEIT.findall(lauf.anfrage)} | {f"{int(h)}:00" for h in re.findall(r"(?i)\b(\d{1,2})\s*uhr\b", lauf.anfrage)}
         if ankunft and minuten > 0:  # leaving before the time one must arrive: the duration is taken off (live 17.12.2026, Edge: zeit(09:00, +200) = 12:20 for "um 9:00 Uhr da sein … wann losfahren")
             raise ValueError(f"Gefragt ist die Abfahrt vor der Ankunft um {t0.strftime('%H:%M')} Uhr: ziehe die Dauer ab, zeit({t0.strftime('%H:%M')}, -{minuten})")
-        if ankunft and (alle := _dauern(lauf.anfrage)) and len(alle) > 1 and abs(minuten) != round(sum(alle)) and Decimal(abs(minuten)) not in set(lauf.rechnungen.values()):
+        if ankunft and (alle := A.dauern(lauf.anfrage)) and len(alle) > 1 and abs(minuten) != round(sum(alle)) and Decimal(abs(minuten)) not in set(lauf.rechnungen.values()):
             # every duration before the arrival is taken off (live 17.12.2026, Edge: zeit(09:00, -200) = 05:40 without the 30 minutes of buffer the request names)
             raise ValueError(f"Die Anfrage nennt vor der Ankunft {' und '.join(T.de_number(d.normalize()) + ' Minuten' for d in alle)}: ziehe alle ab, zeit({t0.strftime('%H:%M')}, -{T.de_number(sum(alle).normalize())})")
         if nur_datum:
@@ -894,7 +859,7 @@ _ZAHLWORT_RX = r"(?:zwei|drei|vier|fünf|fuenf|sechs|sieben|acht|neun|zehn|elf|z
 _RECHEN_SIGNAL = re.compile(r"(?i)\d|\b(?:plus|minus|mal|geteilt|prozent\w*|rabatt\w*|skonto\w*|mwst|mehrwertsteuer|umsatzsteuer|brutto|netto|summe|differenz|durchschnitt\w*|mittelwert|zins\w*|kost\w*|preis\w*|betrag|"
                             r"gesamt\w*|insgesamt|rechne\w*|berechne\w*|ausrechn\w*|anteil|aufschlag|abzug|gewicht|tonne\w*|kilo\w*|euro|rate\w*|rechnung\w*)\b|%|€|" + _ZAHLWORT_RX + r"\s+(?:euro|prozent|stück|stueck|kilo\w*|km|kartons?|personen|mal)\b")
 _ZEIT_SIGNAL = re.compile(r"(?i)\d|\b(?:wochentag\w*|datum|kalenderwoche\w*|woche\w*|monat\w*|jahr\w*|tag|tage|tagen|uhr|uhrzeit|minute\w*|stunde\w*|wann|wie\s+lange|wie\s+alt|spätestens|"
-                          r"montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|ostern|weihnacht\w*|silvester|feiertag\w*|später|früher)\b|"
+                          r"" + A.WOCHENTAG_RX + r"|" + A.MONAT_WORT_RX + r"|ostern|weihnacht\w*|silvester|feiertag\w*|später|früher)\b|"
                           + _ZAHLWORT_RX + r"\s+(?:minuten|stunden|tage|tagen|wochen|monate|monaten|jahre|jahren)\b")
 
 
@@ -941,18 +906,16 @@ def arbeitsauftrag(anfrage: str, kontext: str = "") -> bool:
     return bool(_ARBEIT_VERB.search(anfrage) and (not eigene or re.search(r"\d", anfrage)))
 
 
-_ZAHLWORT = {"ein": 1, "eine": 1, "einen": 1, "einem": 1, "einer": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "fuenf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9, "zehn": 10, "elf": 11, "zwölf": 12,
-             "zwoelf": 12, "vierzehn": 14}
-_VERSATZ = re.compile(r"(?i)(?:([+-])\s*)?\b(\d{1,4}|" + "|".join(_ZAHLWORT) + r")\s+(tag(?:e|en)?|woche(?:n)?|monat(?:e|en)?|jahr(?:e|en)?)\b(?:\s+(nach|vor|später|spaeter|früher|frueher|danach|davor)\b)?")
+_VERSATZ = re.compile(r"(?i)(?:([+-])\s*)?\b(\d{1,4}|" + "|".join(A.ZAHLWORT) + r")\s+(tag(?:e|en)?|woche(?:n)?|monat(?:e|en)?|jahr(?:e|en)?)\b(?:\s+(nach|vor|später|spaeter|früher|frueher|danach|davor)\b)?")
 
 
-_MONAT_JAHR = re.compile(r"(?i)\b(januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)\b(?:\s+(\d{4}))?")
+_MONAT_JAHR = re.compile(r"(?i)\b(" + A.MONAT_WORT_RX + r")\b(?:\s+(\d{4}))?")
 
 
 def jahre_aus_heute(text: str, heute: str) -> set[Decimal]:
     """The year of today or the next one written after a month or a date ("24. Dezember 2026", "02.01.2027"): taken from the date of today, not calculated."""
     j = dt.date.fromisoformat(heute).year
-    return {Decimal(m) for m in re.findall(r"(?i)(?:januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|\d{1,2}\.\d{1,2}\.)\s*(\d{4})\b", text) if int(m) in (j, j + 1)}
+    return {Decimal(m) for m in re.findall(r"(?i)(?:" + A.MONAT_WORT_RX + r"|\d{1,2}\.\d{1,2}\.)\s*(\d{4})\b", text) if int(m) in (j, j + 1)}
 
 
 AKTUELL_PERSOENLICH = re.compile(r"(?i)\b(?:aktuell\w*|heute|gerade|jetzt|derzeit|momentan|neueste\w*|nachrichten|wetter|kurs\w*|meine?[nrms]?|unser\w*|bei\s+mir)\b")
@@ -1027,7 +990,6 @@ _QUITTUNG = re.compile(r"(?i)^\W*(?:verstanden|alles\s+klar|ich\s+verstehe|ich\s
 _ABFAHRT = re.compile(r"(?i)\b(?:los\w*|aufbrech\w*|abfahr\w*|abreis\w*|aufsteh\w*|starten)\b")
 _ANKUNFT = re.compile(r"(?i)\b(?:da\s+sein|dort\s+sein|ankommen|ankunft|eintreffen|spätestens\s+um|rechtzeitig)\b")
 _ENDE_GEFRAGT = re.compile(r"(?i)\b(?:endet|ende|fertig|beendet|vorbei|aus)\b")  # "Wir starten pünktlich um 9:00 Uhr … Wann endet er?" asks the end, not a departure (auditor 17.12.2026)
-_PROZENTSATZ = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:%|prozent)", re.I)
 _PROZENT_GEFRAGT = re.compile(r"(?i)wie\s*viel\s+prozent|welche[nrs]?\s+(?:prozentual\w*\s+)?anteil|prozentual|in\s+prozent|wie\s+hoch\s+ist\s+der\s+anteil")
 
 
@@ -1037,7 +999,7 @@ def rechenwege(lauf: Lauf, mit_daten: bool = False) -> list[tuple[str, Decimal, 
     from itertools import combinations, permutations
 
     quelle = lauf.kontext + "\n" + lauf.anfrage
-    saetze = sorted({Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(quelle)})
+    saetze = sorted({Decimal(m.replace(",", ".")) for m in A.PROZENTSATZ.findall(quelle)})
     werte = sorted(T.numbers_in_text(quelle) - set(saetze))[:12]
     if mit_daten:  # figures the tools returned (a distance, a sum) are sources like the request; the request's own figures keep their places first
         werte = (werte + sorted(T.numbers_in_text(lauf.daten) - set(werte) - set(saetze)))[:12]  # amounts and quantities; a rate is used only as a rate (980 + 19 is no calculation)
@@ -1089,10 +1051,10 @@ def nachgerechnet(zahlen: set[Decimal], lauf: Lauf, mit_daten: bool = False) -> 
     quantity (operation_passt) still applies. A figure on the way of a reproduced result counts as well ("hin und zurück 381,8 km" beside 114,54 Euro), never on its own."""
     wege = rechenwege(lauf, mit_daten) if zahlen else []
     wege_gut: list[frozenset] = []
-    noetig = {x for x in T.numbers_in_text(lauf.anfrage) if not re.search(rf"(?<![\d.,]){re.escape(T.de_number(x))}\.(?:\d|\s*(?:januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember))", lauf.anfrage, re.I)}
+    noetig = {x for x in T.numbers_in_text(lauf.anfrage) if not re.search(rf"(?<![\d.,]){re.escape(T.de_number(x))}\.(?:\d|\s*(?:{A.MONAT_WORT_RX}))", lauf.anfrage, re.I)}
     noetig |= T.numbers_in_text(zahlwoerter(" ".join(re.findall(r"(?i)\b(\w+)\s+(?:wochen?|tage?n?|monate?n?|jahre?n?|nächte|naechte|stunden?|stück|stueck|personen|mal)\b", lauf.anfrage))))  # only before a unit: "drei Dienstreisen: 210, 340 und 95 km" counts the list; "zwei Wochen früher" is a figure of the request like "2 Wochen": a way that leaves it out is no verification (live 17.12.2026: 840 − 80 instead of 840 − 2 × 80)
     gut = set()
-    saetze = {Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)}
+    saetze = {Decimal(m.replace(",", ".")) for m in A.PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)}
     for x in zahlen:
         for art, w, benutzt in wege:
             if not noetig <= benutzt:
@@ -1202,17 +1164,16 @@ def tabelle_fuer_datei(text: str, lauf: Lauf) -> list[str]:
 
 
 _NAME_CAMEL = re.compile(r"\b[A-ZÄÖÜ][a-zäöüß]+[A-ZÄÖÜ][A-Za-zäöüß]+\b")
-_DATUM_ANGABE = re.compile(r"\b(\d{1,2})\.\s?(?:(\d{1,2})\.(?:\d{2,4})?|(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\b)")
+_DATUM_ANGABE = re.compile(r"\b(\d{1,2})\.\s?(?:(\d{1,2})\.(?:\d{2,4})?|(" + "(?i:" + A.MONAT_WORT_RX + ")" + r")\b)")
 _KENNZEICHEN = re.compile(r"\b[A-Z]{0,3}-?\d{4}-\d{2,}\b")
-_WOCHENTAG_ANGABE = re.compile(r"(?i)\b(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\b")
-_MONATE_NAMEN = ("januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember")
+_WOCHENTAG_ANGABE = re.compile(r"(?i)\b(?:" + A.WOCHENTAG_RX + r")\b")
 
 
 def _tage(text: str) -> set[tuple[int, int]]:
     """The days a text names as (day, month), written "12.07.", "12.07.2027" or "12. Juli": the same day in another form is the same statement."""
     out = set()
     for m in _DATUM_ANGABE.finditer(text):
-        monat = int(m.group(2)) if m.group(2) else _MONATE_NAMEN.index(m.group(3).lower()) + 1
+        monat = int(m.group(2)) if m.group(2) else A.monat_nr(m.group(3))
         out.add((int(m.group(1)), monat))
     return out
 
@@ -1237,7 +1198,7 @@ def steuer_ausweisen(text: str, lauf: Lauf) -> list[str]:
     dat07 and the live probe 17.12.2026: the row "Mehrwertsteuer" stood with 0,00 while the total held the tax. Only for a document to make; a question for a gross total ("Summe brutto") owes no tax line."""
     if not (arbeitsauftrag(lauf.anfrage, "") and _BELEG_DOKUMENT.search(lauf.anfrage) and T.arith_intent(lauf.anfrage) and lauf.rechnungen):
         return []
-    saetze = {Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(lauf.anfrage)}
+    saetze = {Decimal(m.replace(",", ".")) for m in A.PROZENTSATZ.findall(lauf.anfrage)}
     steuer = [p for p in sorted(saetze) if satz_rolle(lauf.anfrage, p) == "steuer" or (satz_rolle(lauf.anfrage, p) == "erhoeht" and re.search(r"(?i)\w*steuer\w*|\b(?:mwst|ust)\b", lauf.anfrage))]  # "plus 19 % Mehrwertsteuer": the nearest word is "plus"
     if not steuer:
         return []
@@ -1293,7 +1254,7 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     else:
         v = V.unsupported(text, lauf.kontext + "\n" + lauf.anfrage + "\n" + lauf.daten)
         # verify hands over normalised numbers ("5E+2" for 500): read as a number, never as text (suite 49937235189 m03, m09, m14: 500, 480 and 400 were reproduced correctly, read as 5 and 2 and refused)
-        saetze = {Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)}
+        saetze = {Decimal(m.replace(",", ".")) for m in A.PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)}
         mechanik = ({Decimal(100)} if saetze else set()) | {p / 100 for p in saetze} | {1 + p / 100 for p in saetze} | {1 - p / 100 for p in saetze}  # "× 1,19 (100 % + 19 %)": the way of a rate of the request, as rechne allows it
         fraglich = {Decimal(n) for n in v["numbers"]} - mechanik if not v["ok"] else set()
         belegt = nachgerechnet(fraglich, lauf, mit_daten=True)  # a figure the program can reproduce from the request and the results is verified
@@ -1325,7 +1286,6 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     return probleme
 
 
-_SATZ = re.compile(r"(\d+(?:,\d+)?)\s*(?:Prozent|%)", re.I)
 
 
 _BETRAG_GEFRAGT = re.compile(r"(?i)\b(?:wie\s+(?:hoch|viel)\w*|was|welche[rsn]?)\s+(?:\w+\s+){0,3}?(?:zinsen|zinsertrag|zinsbetrag|skonto(?:abzug|betrag)|abzug\w*|steuer\w*|mehrwertsteuer\w*|"
@@ -1366,7 +1326,7 @@ def folge(text: str, lauf: Lauf) -> list[str]:
             probleme.append("Die Anfrage sagt hin und zurück, die Antwort rechnet nur eine Richtung: verdopple die Strecke (× 2)")
     if not lauf.rechnungen:
         return probleme
-    for m in _SATZ.finditer(lauf.anfrage):
+    for m in A.PROZENTSATZ.finditer(lauf.anfrage):
         p = Decimal(m.group(1).replace(",", "."))
         if not ({p, p / 100, 1 - p / 100, 1 + p / 100} & lauf.genutzt):
             probleme.append(f"Die Anfrage nennt {m.group(0)}; keine Rechnung hat das berücksichtigt")
@@ -1383,26 +1343,11 @@ def folge(text: str, lauf: Lauf) -> list[str]:
     return probleme
 
 
-_MONATE = ["januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember"]
-_DATUM_WORT = re.compile(r"(?i)\b(\d{1,2})\.\s*(januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)\s*(\d{4})?")
-_TAG_WORT = re.compile(r"\b(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\b")
+_DATUM_WORT = re.compile(r"(?i)\b(\d{1,2})\.\s*(" + A.MONAT_WORT_RX + r")\s*(\d{4})?")
+_TAG_WORT = re.compile(r"\b(" + A.WOCHENTAG_RX + r")\b")
 _UHRZEIT = re.compile(r"\b([01]?\d|2[0-3]):([0-5]\d)\b")
 _ZEITRECHNUNG = re.compile(r"(?i)\b(?:minuten|stunden|puffer|dauer\w*|später|spaeter|früher|frueher|spätestens|spaetestens|losfahren|aufbrechen|ankommen|endet|anreise|fahrzeit)\b")
-_WOCHENTAG = re.compile(r"\b(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag),?\s+(?:den\s+|der\s+)?(\d{1,2})\.(\d{1,2})\.(\d{4})?")
-
-
-def _naechstes(tag: int, monat: int, heute: str) -> dt.date:
-    """A date without a year is the occurrence nearest to today: on 17.12.2026 "Freitag, 15. Januar" is 15.01.2027 (live 17.12.2026: an invitation was refused because 15.01.2026 is a Thursday)."""
-    h = dt.date.fromisoformat(heute)
-    kandidaten = []
-    for jahr in (h.year - 1, h.year, h.year + 1):
-        try:
-            kandidaten.append(dt.date(jahr, monat, tag))
-        except ValueError:
-            continue
-    if not kandidaten:
-        raise ValueError("kein Datum")
-    return min(kandidaten, key=lambda d: abs((d - h).days))
+_WOCHENTAG = re.compile(r"\b(" + A.WOCHENTAG_RX + r"),?\s+(?:den\s+|der\s+)?(\d{1,2})\.(\d{1,2})\.(\d{4})?")
 
 
 def bedeutung(text: str, lauf: Lauf) -> list[str]:
@@ -1416,7 +1361,7 @@ def bedeutung(text: str, lauf: Lauf) -> list[str]:
                         probleme.append(f"Bedeutung: {sorted(formen, key=len)[-1]} ist {tag}, der Satz sagt aber das Gegenteil („{satz[:70]}“)")
         for m in _WOCHENTAG.finditer(satz):
             try:
-                d = dt.date(int(m.group(4)), int(m.group(3)), int(m.group(2))) if m.group(4) else _naechstes(int(m.group(2)), int(m.group(3)), lauf.heute)
+                d = dt.date(int(m.group(4)), int(m.group(3)), int(m.group(2))) if m.group(4) else A.datum(int(m.group(2)), int(m.group(3)), None, lauf.heute)
             except ValueError:
                 continue
             if T.WEEKDAYS[d.weekday()] != m.group(1):
@@ -1424,8 +1369,8 @@ def bedeutung(text: str, lauf: Lauf) -> list[str]:
         tage = _TAG_WORT.findall(satz)
         for m in _DATUM_WORT.finditer(satz):  # "Der 3. Oktober 1990 war ein Montag." (suite d02: the check knew only 3.10.1990)
             try:
-                monat = _MONATE.index(m.group(2).lower().replace("maerz", "märz")) + 1
-                d = dt.date(int(m.group(3)), monat, int(m.group(1))) if m.group(3) else _naechstes(int(m.group(1)), monat, lauf.heute)
+                monat = A.monat_nr(m.group(2))
+                d = dt.date(int(m.group(3)), monat, int(m.group(1))) if m.group(3) else A.datum(int(m.group(1)), monat, None, lauf.heute)
             except ValueError:
                 continue
             if len(tage) == 1 and T.WEEKDAYS[d.weekday()] != tage[0]:

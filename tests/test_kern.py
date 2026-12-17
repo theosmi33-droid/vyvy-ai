@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from vyvy_core import angaben as A
 from vyvy_core import kern as K
 from vyvy_core import tools as T
 
@@ -812,7 +813,7 @@ def test_the_tools_read_what_a_small_model_writes_without_loosening_the_number_c
     lauf = K.Lauf("Um 9:00 da sein, Anreise 3 Stunden 20 Minuten, 30 Minuten Puffer", HEUTE)
     assert "05:10" in K.fuehre_aus("zeit", ["9:00", "-3 Stunden 50 Minuten"], lauf)
     assert "08:00" in K.fuehre_aus("zeit", ["22.12.2026 10:00", "vor 2 Stunden"], K.Lauf("x", HEUTE))
-    assert K._minuten("1,5 Stunden") == 90 and K._minuten("3:20") == 200
+    assert A.dauer_minuten("1,5 Stunden") == 90 and A.dauer_minuten("3:20") == 200
     assert D("1.19") == K.T.safe_eval("980 * 1.19", {}, {D(980), D(19)}) / D(980)  # Python decimal 1.19 stays 1.19
 
 
