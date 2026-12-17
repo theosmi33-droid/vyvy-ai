@@ -518,7 +518,7 @@ def test_a_question_that_names_a_year_gets_the_page_with_that_year_first():
 
 
 def test_a_disambiguation_page_leads_to_the_page_for_the_question_or_for_germany():
-    seiten = {"https://de.wikipedia.org/wiki/Grundfreibetrag": '<html><title>Grundfreibetrag</title><body><p>Grundfreibetrag bezeichnet</p><a href="/wiki/Grundfreibetrag_(Deutschland)">in Deutschland</a><a href="/wiki/Grundfreibetrag_(%C3%96sterreich)">in Österreich</a></body></html>',
+    seiten = {"https://de.wikipedia.org/wiki/Grundfreibetrag": '<html><title>Grundfreibetrag</title><body><p>Grundfreibetrag bezeichnet</p><a href="https://de.wikipedia.org/wiki/Grundfreibetrag_(Deutschland)">in Deutschland</a><a href="/wiki/Grundfreibetrag_(%C3%96sterreich)">in Österreich</a></body></html>',
               "https://de.wikipedia.org/wiki/Grundfreibetrag_(Deutschland)": "<html><title>Grundfreibetrag (Deutschland)</title><body><p>Der Grundfreibetrag beträgt im Jahr 2026 12.348 Euro.</p></body></html>",
               "https://de.wikipedia.org/wiki/Grundfreibetrag_(%C3%96sterreich)": "<html><title>Grundfreibetrag (Österreich)</title><body><p>In Österreich gilt ein anderer Betrag.</p></body></html>"}
     for frage, ziel in (("Wie hoch ist der Grundfreibetrag?", "Deutschland)"), ("Wie hoch ist der Grundfreibetrag in Österreich?", "%C3%96sterreich)")):
@@ -526,3 +526,11 @@ def test_a_disambiguation_page_leads_to_the_page_for_the_question_or_for_germany
         m = S.Suchmotor(roh=netz, einstellungen=S.Einstellungen(organisation_erlaubt=True, nutzer_erlaubt=True), quellen=tuple(q for q in S.STANDARD if q.id == "wikipedia"))
         m.suche(frage, nachricht=frage)
         assert any(u.endswith(ziel) for u in netz.abrufe), (frage, netz.abrufe)
+
+
+def test_the_passage_reads_percent_signs_and_takes_the_answer_that_spans_two_sentences():
+    text = ("Tarifliche Regelungen zur Aufstockung des Kurzarbeitergeldes auf bis zu 100 % des Netto-Verdienstausfalls sind möglich. Anders als bei Kündigungen bleibt der Arbeitsplatz. "
+            + "Füllsatz ohne Bezug. " * 10 + "Das Kurzarbeitergeld beträgt 60 % der Nettoentgeltdifferenz. Einen erhöhten Satz von 67 % erhalten Arbeitnehmer mit Kinderfreibetrag. Danach folgt Geschichte.")
+    staemme = [S._falte(S._stamm(w)) for w in dict.fromkeys(S._woerter("Kurzarbeitergeld Prozent Netto ohne Kinder"))]
+    p = S._passage(text, staemme)
+    assert "60 %" in p and "67 %" in p

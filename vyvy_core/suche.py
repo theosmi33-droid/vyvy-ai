@@ -47,8 +47,8 @@ class Einstellungen:
     max_bytes: int = 600_000  # per page; the table of contents of the law portal needs more (`max_bytes_verzeichnis`)
     max_bytes_verzeichnis: int = 3_000_000
     timeout_s: float = 10.0  # time for all fetches of one question
-    max_zeichen_seite: int = 20_000
-    index_max_seiten: int = 5_000
+    max_zeichen_seite: int = 60_000  # long articles carry the current figure far down (Mindestlohn: 13,90 at character 24.822)
+    index_max_seiten: int = 1_000  # with 60.000 characters per page at most about 60 MB
     ttl_tage: int = 14
     extras: dict = field(default_factory=dict)  # name of a provider -> True: off unless named
 
@@ -95,6 +95,7 @@ class Anbieter(Protocol):
 
 
 # ---- Bereinigen: what comes from the web is data ---------------------------------------------------------------------------------------------------------------------------
+_BEIWERK = ("script", "style", "noscript", "svg", "template", "iframe", "nav", "header", "footer", "aside", "form")  # what stands on every page and is never what was asked: menus, tables of contents, side bars (live 17.12.2026: the table of contents of an article was the passage for "Mindestlohn 2026")
 _LEER = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
@@ -122,7 +123,7 @@ class _Text(HTMLParser):
         elif _verborgen(dict(attrs)):
             self._versteckt.append([tag, 1])
             self._aus += 1
-        if tag in ("script", "style", "noscript", "svg", "template", "iframe"):
+        if tag in _BEIWERK:
             self._aus += 1
         if tag == "title":
             self._in_titel = True
@@ -135,7 +136,7 @@ class _Text(HTMLParser):
             self.teile.append("\n" if tag != "a" else " ")
 
     def handle_endtag(self, tag):
-        if tag in ("script", "style", "noscript", "svg", "template", "iframe"):
+        if tag in _BEIWERK:
             self._aus = max(0, self._aus - 1)
         if self._versteckt and self._versteckt[-1][0] == tag:
             self._versteckt[-1][1] -= 1
@@ -394,11 +395,13 @@ def _passage(text: str, staemme: list[str], laenge: int = 600) -> str:
     saetze = [x.strip() for x in re.split(r"(?<=[.!?])\s+|\n+", text) if x.strip()]
     if not saetze or not staemme:
         return ""
-    punkte = [sum(1 for st in staemme if st in _falte(x)) + (0.5 if re.search(r"\d", x) else 0) for x in saetze]
+    gefaltet = [_falte(x.replace("%", " Prozent ")) for x in saetze]  # "60 %" answers "wie viel Prozent"
+    punkte = [sum(1 for st in staemme if st in gefaltet[j] or st in gefaltet[min(j + 1, len(saetze) - 1)]) + (0.5 if re.search(r"\d", saetze[j]) else 0) for j in range(len(saetze))]  # a sentence with the next: an answer often spans two (60 % … / with a child 67 %)
     i = max(range(len(saetze)), key=lambda j: (punkte[j], -j))
     if punkte[i] < 1:
         return ""
-    lo, hi, teil = i, i, saetze[i]
+    lo, hi = i, min(i + 1, len(saetze) - 1)
+    teil = " ".join(saetze[lo:hi + 1])
     while len(teil) < laenge and (lo > 0 or hi < len(saetze) - 1):
         if hi < len(saetze) - 1 and (hi - i <= i - lo or lo == 0):
             hi += 1
@@ -410,8 +413,9 @@ def _passage(text: str, staemme: list[str], laenge: int = 600) -> str:
 
 def _genauer(links: list[tuple[str, str]], titel: str, frage: str) -> str:
     """The page "Titel (…)" an article points to, when it points to such pages: the one whose bracket names a word of the question, else the one for Germany (the region of the assistant)."""
-    kopf = "/wiki/" + urllib.parse.quote(titel.replace(" ", "_")) + "_("
-    kandidaten = [(h, urllib.parse.unquote(h[len(kopf):]).rstrip(")")) for h, _ in links if h.startswith(kopf)]
+    kopf = "/wiki/" + titel.replace(" ", "_") + "_("
+    pfade = [(h, urllib.parse.unquote(urllib.parse.urlsplit(h).path)) for h, _ in links]  # relative or absolute, encoded or not (Wikipedia writes absolute addresses with umlauts)
+    kandidaten = [(h, p[len(kopf):].rstrip(")")) for h, p in pfade if p.startswith(kopf)]
     if not kandidaten:
         return ""
     worte = {_falte(w) for w in _woerter(frage)}
@@ -603,8 +607,11 @@ class Suchmotor:
                                  "WHERE volltext MATCH ? ORDER BY bm25(volltext, 0, 0, 6.0, 1.0) LIMIT ?", (m, k * 4)).fetchall()
         staemme = [_falte(_stamm(w)) for w in dict.fromkeys(_woerter(frage))]
         gesamt = sum(len(st) for st in staemme)  # a page must carry at least half of the question, long (specific) words weighing more: "Winterreifen" was answered with the articles "Woche" and "Handy" (live 17.12.2026)
-        out = [Treffer(t, u, _passage(text, staemme) or a.strip(), qid, -b * self.quellen[qid].gewicht if qid in self.quellen else -b, ab) for u, qid, t, a, b, ab, text in zeilen
-               if 2 * sum(len(st) for st in staemme if st in _falte(f"{t} {text}")) >= gesamt]
+        out = []
+        for u, qid, t, a, b, ab, text in zeilen:
+            stelle = _passage(text, staemme)
+            if 2 * sum(len(st) for st in staemme if st in _falte(f"{t} {stelle}")) >= gesamt:  # the passage that is shown must carry the question, not the page somewhere: a long page holds nearly every everyday word (live: "Pause" answered with the article on Kurzarbeit)
+                out.append(Treffer(t, u, stelle or a.strip(), qid, -b * self.quellen[qid].gewicht if qid in self.quellen else -b, ab))
         jahre = set(re.findall(r"\b(?:19|20)\d{2}\b", frage))  # a question that names a year asks for that state: a page that mentions it comes first (live 17.12.2026: the law text "12 Euro ab 2022" before the value for 2026)
         mit_jahr = {u for u, *_, text in zeilen if jahre and any(j in text for j in jahre)}
         return sorted(out, key=lambda x: (x.url not in mit_jahr, -x.punkte))[:k]
