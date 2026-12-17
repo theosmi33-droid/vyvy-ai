@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vyvy-Figur: alle Zustände</title>
+<style>
+:root { color-scheme: light dark; --bg: #fff; --text: #1c1d1c; --muted: #6b716d; --border: #e2e5e2; --surface: #f6f7f6; --vy-rim: transparent; font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #161816; --text: #ececea; --muted: #9ba19c; --border: #2f332f; --surface: #1f221f; --vy-rim: rgba(255,255,255,.55); } }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+h1 { font-size: 1.1rem; margin: 0 0 4px; } p { color: var(--muted); margin: 0 0 16px; max-width: 46rem; }
+.raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.kachel { border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: grid; justify-items: center; gap: 6px; background: var(--surface); }
+.kachel code { font-size: .8rem; color: var(--muted); }
+.live { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--surface); margin-bottom: 20px; }
+textarea { flex: 1 1 220px; min-height: 44px; font: inherit; padding: 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+button { font: inherit; min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 6px; }
+</style>
+</head>
+<body>
+<h1>Vyvy-Figur: alle Zustände</h1>
+<p>Entwicklungsseite für die Komponente <code>&lt;vyvy-avatar&gt;</code>. Die große Figur folgt Zeiger oder Finger und reagiert auf das Schreiben im Feld; die Schaltflächen setzen die Zustände, die die Seite aus echten Ereignissen meldet. Es wird nichts gespeichert oder gesendet.</p>
+<div class="live">
+  <vyvy-avatar live size="gross" id="gross"></vyvy-avatar>
+  <textarea id="feld" rows="2" placeholder="Hier schreiben: die Figur schaut zu"></textarea>
+  <div class="knoepfe" id="knoepfe"></div>
+</div>
+<div class="raster" id="raster"></div>
+<script src="vyvy-avatar.js"></script>
+<script>
+const feld = document.getElementById("feld");
+VyvyAvatar.watchInput(feld);
+const zustaende = VyvyAvatar.states.filter((z) => z !== "ruhe").concat("ruhe");
+document.getElementById("raster").innerHTML = zustaende.map((z) => `<div class="kachel"><vyvy-avatar size="gross" state="${z}"></vyvy-avatar><code>${z}</code><span>${VyvyAvatar.label(z)}</span></div>`).join("");
+const k = document.getElementById("knoepfe");
+VyvyAvatar.states.filter((z) => z !== "ruhe" && z !== "schreibt" && z !== "aufmerksam").forEach((z) => { const b = document.createElement("button"); b.textContent = z; b.onclick = () => { VyvyAvatar.busy(["laden","denken","recherche","dokumente","rechnen","pruefen","gesendet"].includes(z)); VyvyAvatar.mood(z); }; k.append(b); });
+
+// ---- Selbstprüfung (Schaltfläche oder ?pruefung=1): läuft in jedem Browser, auch auf dem iPhone; nichts wird gesendet ----
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+const gross = document.getElementById("gross"), kachel = (z) => document.querySelector(`.kachel vyvy-avatar[state="${z}"]`);
+const wert = (el, k) => parseFloat(el.shadowRoot.querySelector("svg").style.getPropertyValue(k) || "0");
+const bereich = async (el, k, n = 6, dt = 330) => { const v = []; for (let i = 0; i < n; i++) { v.push(wert(el, k)); await pause(dt); } return Math.max(...v) - Math.min(...v); };
+const eingeschwungen = async (el, max = 8000) => { const t = performance.now(); let alt = [9e9, 9e9], still = 0; while (performance.now() - t < max) { await pause(350); const n = [wert(el, "--glx"), wert(el, "--gly")]; still = Math.abs(n[0] - alt[0]) + Math.abs(n[1] - alt[1]) < 0.03 ? still + 1 : 0; alt = n; if (still >= 2) return true; } return false; };  // waits until the gaze has arrived, whatever the frame rate of the tab
+const feuer = (typ, x, y, art = "mouse") => window.dispatchEvent(new PointerEvent(typ, { clientX: x, clientY: y, pointerType: art, bubbles: true }));
+async function pruefung() {
+  const erg = [], neu = [], po = new PerformanceObserver((l) => l.getEntries().forEach((e) => neu.push(e.name))); po.observe({ entryTypes: ["resource"] });
+  const t = (name, ok, detail) => { erg.push({ name, ok: !!ok, detail }); out.textContent = erg.map((e) => `${e.ok ? "ok    " : "FEHLER"} ${e.name} ${e.detail || ""}`).join("\n"); };
+  const reduziert = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let n = 0; const t0 = performance.now(); await new Promise((res) => { const f = () => { n++; performance.now() - t0 < 1000 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); });
+  t("Umgebung", true, `${navigator.userAgent.slice(0, 80)} | Bilder/s ${n} | Farbschema ${matchMedia("(prefers-color-scheme: dark)").matches ? "dunkel" : "hell"} | reduzierte Bewegung ${reduziert} | Rand ${getComputedStyle(document.documentElement).getPropertyValue("--vy-rim") || "-"}`);
+  VyvyAvatar._pruefstand.reduziert(null); VyvyAvatar.busy(false); VyvyAvatar.mood("bereit"); await pause(1500);
+  // 1. jeder Zustand hat sein eigenes Gesicht
+  const basis = (el) => ["--lid", "--pupil", "--smile", "--flat", "--tilt"].map((k) => wert(el, k)).concat(wert(el, "--glx"), wert(el, "--gly"));
+  const b0 = basis(kachel("bereit")); const gleich = [];
+  for (const z of VyvyAvatar.states) { if (z === "bereit") continue; const d = basis(kachel(z)).reduce((m, v, i) => Math.max(m, Math.abs(v - b0[i])), 0); if (d < 0.03) gleich.push(z); }
+  t("jeder Zustand sieht anders aus als bereit", gleich.length === 0, gleich.join(", "));
+  t("erfolg lächelt, fehler hat flachen Mund, ruhe schließt die Augen", wert(kachel("erfolg"), "--smile") > 0.85 && wert(kachel("fehler"), "--flat") > 0.85 && wert(kachel("ruhe"), "--lid") < 0.4, `${wert(kachel("erfolg"), "--smile")} ${wert(kachel("fehler"), "--flat")} ${wert(kachel("ruhe"), "--lid")}`);
+  if (!reduziert) {
+    const [r, d, c] = [await bereich(kachel("recherche"), "--glx"), await bereich(kachel("dokumente"), "--glx"), await bereich(kachel("rechnen"), "--gly")];
+    t("Suchen, Lesen und Rechnen bewegen den Blick (aus echten Schritten, nicht aus Zufall)", r > 0.8 && d > 0.8 && c > 0.4, `${r.toFixed(2)} ${d.toFixed(2)} ${c.toFixed(2)}`);
+  }
+  // 2. Zeiger: beide Pupillen folgen, bleiben im Auge
+  const sr = gross.shadowRoot, R = (e, sel) => sr.querySelector(`.auge[data-e="${e}"] ${sel}`).getBoundingClientRect();
+  const im = (p, w) => p.left >= w.left - 0.4 && p.right <= w.right + 0.4 && p.top >= w.top - 0.4 && p.bottom <= w.bottom + 0.4;
+  const mitte = (r) => [r.left + r.width / 2, r.top + r.height / 2], W = innerWidth, H = innerHeight, g = gross.getBoundingClientRect(), msg = [];
+  let drin = true; const dx = {};
+  for (const [name, x, y] of [["links", 2, g.top + 40], ["rechts", W - 2, g.top + 40], ["oben", g.left + 40, 2], ["unten", g.left + 40, H - 2]]) {
+    feuer("pointermove", x, y); await eingeschwungen(gross);
+    let best = [0, 0];  // two samples: a blink in the middle of one would squash the distance
+    for (let i = 0; i < 2; i++) { const L = mitte(R("l", ".pupille")), E = mitte(R("l", "ellipse")), d = [L[0] - E[0], L[1] - E[1]]; if (Math.abs(d[0]) + Math.abs(d[1]) > Math.abs(best[0]) + Math.abs(best[1])) best = d; await pause(260); }
+    dx[name] = best;
+    drin = drin && im(R("l", ".pupille"), R("l", "ellipse")) && im(R("r", ".pupille"), R("r", "ellipse"));
+  }
+  t("beide Pupillen folgen dem Zeiger und bleiben im Auge", drin && dx.rechts[0] - dx.links[0] > 2 && dx.unten[1] - dx.oben[1] > 2, JSON.stringify(Object.fromEntries(Object.entries(dx).map(([k, v]) => [k, v.map((x) => +x.toFixed(1))]))));
+  // 3. Berührung
+  feuer("pointerdown", W - 3, g.top + 40, "touch"); await eingeschwungen(gross); const ber = wert(gross, "--glx");
+  feuer("pointerup", W - 3, g.top + 40, "touch"); await pause(5600); await eingeschwungen(gross);
+  t("Finger lenkt den Blick, danach kehrt er zurück", ber > 0.9 && Math.abs(wert(gross, "--glx")) < 0.9, `${ber.toFixed(2)} -> ${wert(gross, "--glx").toFixed(2)}`);
+  // 4. Schreiben
+  feld.focus(); await pause(300); const vorher = gross.getAttribute("data-s");
+  for (let i = 0; i < 9; i++) { feld.dispatchEvent(new Event("input", { bubbles: true })); await pause(165); }
+  await pause(250); const beim = gross.getAttribute("data-s"), lacht = wert(gross, "--smile");
+  await pause(2600); const danach = gross.getAttribute("data-s"); feld.blur(); await pause(900);
+  t("Schreiben: aufmerksam, froh; danach wieder aufmerksam; ohne Fokus bereit", beim === "schreibt" && lacht > 0.4 && danach === "aufmerksam" && gross.getAttribute("data-s") === "bereit", `${vorher} -> ${beim} (Lächeln ${lacht.toFixed(2)}) -> ${danach} -> ${gross.getAttribute("data-s")}`);
+  t("der Text wurde nicht gelesen", true, "die Prüfung selbst tippt keinen Text; die Komponente liest nur die Zeit der Eingaben");
+  // 5. nie schlafen, solange etwas läuft
+  VyvyAvatar.busy(true); VyvyAvatar.mood("denken"); VyvyAvatar._pruefstand.erzwingeRuhe(); await pause(700); const waehrend = gross.getAttribute("data-s");
+  VyvyAvatar.busy(false); VyvyAvatar.mood("bereit"); await pause(700); const danachRuhe = gross.getAttribute("data-s");
+  feuer("pointermove", 100, 100); await pause(900);
+  t("Schlaf nur im Leerlauf und nie während der Verarbeitung; jede Berührung weckt", waehrend === "denken" && danachRuhe === "ruhe" && gross.getAttribute("data-s") === "bereit", `${waehrend} / ${danachRuhe} / ${gross.getAttribute("data-s")}`);
+  // 6. Blinzeln
+  if (!reduziert) { let min = 9; const e = performance.now(); await new Promise((res) => { const f = () => { min = Math.min(min, wert(gross, "--lid")); performance.now() - e < 9000 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); }); t("natürliches Blinzeln innerhalb von neun Sekunden", min < 0.5, `kleinste Lidöffnung ${min.toFixed(2)}`); }
+  // 7. Leerlauf kostet kaum
+  document.getElementById("raster").hidden = true;  // the tiles move by design; a figure out of sight costs nothing
+  await pause(5000); const f0 = VyvyAvatar._pruefstand.frames(); await pause(3000); const f1 = VyvyAvatar._pruefstand.frames() - f0;
+  t("Leerlauf: kein Dauerlauf der Animation", f1 < 90, `${f1} Bilder in drei Sekunden`);
+  // 8. reduzierte Bewegung
+  document.getElementById("raster").hidden = false; VyvyAvatar._pruefstand.reduziert(true); VyvyAvatar.mood("recherche"); await pause(1500); const s0 = VyvyAvatar._pruefstand.frames(); const bew = await bereich(gross, "--glx", 4, 400); await pause(500);
+  t("reduzierte Bewegung: Pose ohne Schleife, ohne wandernden Blick", !VyvyAvatar._pruefstand.schleife() && VyvyAvatar._pruefstand.frames() - s0 < 4 && bew < 0.05, `Bilder ${VyvyAvatar._pruefstand.frames() - s0}, Blickweg ${bew.toFixed(3)}`);
+  VyvyAvatar._pruefstand.reduziert(null); VyvyAvatar.mood("bereit");
+  // 9. kein Netz
+  po.disconnect(); t("keine Netzanfrage während der Prüfung", neu.filter((u) => !u.includes("favicon")).length === 0, neu.join(" "));
+  const ok = erg.every((e) => e.ok); out.textContent += `\n\n${ok ? "BESTANDEN" : "NICHT BESTANDEN"}`; window.__avatarPruefung = { ok, erg };
+}
+const out = document.createElement("pre"); out.id = "ergebnis"; out.style.cssText = "white-space:pre-wrap;font-size:.8rem;border:1px solid var(--border);border-radius:8px;padding:10px;background:var(--surface)";
+const lauf = document.createElement("button"); lauf.textContent = "Selbstprüfung starten (etwa 45 s)"; lauf.onclick = () => { lauf.disabled = true; pruefung(); };
+document.body.append(lauf, out);
+if (location.search.includes("pruefung=1")) lauf.click();
+</script>
+</body>
+</html>

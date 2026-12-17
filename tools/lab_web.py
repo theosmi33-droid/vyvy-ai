@@ -52,6 +52,14 @@ def create_app(lab: Lab) -> FastAPI:
     def index():
         return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})
 
+    @app.get("/vyvy-avatar.js")
+    def avatar():  # the one component of the figure (tools/lab_web/vyvy-avatar.js); no cache, so that a restart shows the change
+        return FileResponse(STATIC / "vyvy-avatar.js", media_type="text/javascript", headers={"Cache-Control": "no-cache"})
+
+    @app.get("/avatar-demo")
+    def avatar_demo():  # the gallery of all states for the visual check (no data, no network)
+        return FileResponse(STATIC / "avatar-demo.html", headers={"Cache-Control": "no-cache"})
+
     @app.get("/manifest.webmanifest")
     def manifest():
         return JSONResponse({"name": "Vyvy AI", "short_name": "Vyvy", "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#F4F1EA", "theme_color": "#1B4965", "lang": "de",
