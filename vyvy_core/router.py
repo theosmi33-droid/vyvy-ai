@@ -1004,6 +1004,8 @@ class Assistant:
         pool = self._unterlagen_pool(who, docs) if docs else ""
         if pool and not (any(isinstance(getattr(quelle, x, None), (list, dict)) and getattr(quelle, x) for x in ("events", "task_rows", "times", "mails", "projects")) or catalog.get("mails")):
             daten = None  # only documents are connected, and they stand in the question: no detour through the data tool
+        if pool and daten is not None and any(T.title_words_named(utterance, t) for t in docs.values()):
+            daten = None  # the request names an attached file, and it stands in the question: the data tool would run the whole answer path a second time (live 17.12.2026: 19–37 s per call, the answer over the time limit)
         r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten, nativ, frist=frist, abbruch=abbruch, verlauf=verlauf, melde=melde, dateien=self.datei_sink, pool=pool)
         self.kern_debug = {k: r.get(k) for k in ("schritte", "protokoll", "probleme", "weg", "art", "zeiten", "funde", "fehlaufrufe")}
         text = r["text"]  # when and where it was asked stands with each source, not in the answer (tool errors stay diagnosis)

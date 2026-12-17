@@ -1859,3 +1859,27 @@ def test_a_country_named_in_a_follow_up_brings_its_rate_and_the_old_result_is_no
     still = skript({"aktion": "antwort", "art": "wissen", "text": "Gern geschehen!"})
     r = K.loese(still, "Danke dir!", HEUTE, erinnerung={"praeferenzen": [], "fakten": [], "wege": [], "rechtsraum": "AT"}, verlauf=verlauf)
     assert r["status"] == "answered" and not any("Steuersatz" in str(m) for m in still.gesehen[0])  # a thanks after a net price is no tax question
+
+
+def test_a_request_about_an_attached_file_reads_it_in_the_question_without_the_slow_data_detour(monkeypatch):
+    """Live 17.12.2026 (Edge, lab with demo data): "Prüfe das Fahrtenbuch" and "Prüfe den Stundennachweis" ran the data tool, i.e. the whole answer path a second time (19–37 s), and ended at the limit."""
+    from vyvy_core import acceptance as acc
+    from vyvy_core.auth import Ledger, Policy
+    from vyvy_core.llm import Scripted
+    from vyvy_core.router import Assistant
+
+    gesehen = {}
+
+    def loese(chat, anfrage, heute, unterlagen=None, fetch=None, web=False, erinnerung=None, daten=None, nativ=False, **k):
+        gesehen[anfrage] = daten
+        return {"text": "ok", "status": "answered", "protokoll": [], "schritte": 1, "probleme": [], "weg": [], "zeiten": {}}
+
+    monkeypatch.setattr(K, "loese", loese)
+    d = acc.fixture()  # a calendar and tasks are connected
+    a = Assistant(Scripted(lambda *x, **k: "x"), d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY)
+    monkeypatch.setattr(a, "_unterlagen_pool", lambda who, docs: "[fahrtenbuch.csv]\nDatum 2026-09-13, Start Freiburg, Ziel München, Strecke (km) 50,0.")
+    katalog = {"docs": {"fb": "fahrtenbuch-neues-fahrtenbuch-2026-09-13.csv Tabelle: Tabellenzeilen"}}
+    a.kern(acc.ANNA, "Prüfe das Fahrtenbuch: Ist es lückenlos?", katalog, zentral=True)
+    a.kern(acc.ANNA, "Welche Termine habe ich morgen?", katalog, zentral=True)
+    assert gesehen["Prüfe das Fahrtenbuch: Ist es lückenlos?"] is None  # the file is in the question
+    assert gesehen["Welche Termine habe ich morgen?"] is not None  # the calendar stays reachable
