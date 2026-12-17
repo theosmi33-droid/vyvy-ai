@@ -550,7 +550,11 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             raise ValueError("Format: Zeitpunkt (TT.MM.JJJJ HH:MM oder HH:MM) und Dauer (Minuten oder 3 Stunden 20 Minuten)") from None
         if (fremd := _fremde_dauer(abs(Decimal(str(round((t1 - t0).total_seconds() / 60, 4)))), lauf)):
             raise ValueError(fremd)
-        t = f"{T.WEEKDAYS[t1.weekday()]}, {t1.strftime('%d.%m.%Y %H:%M')} Uhr"
+        minuten = round((t1 - t0).total_seconds() / 60)
+        if minuten > 0 and _ABFAHRT.search(lauf.anfrage) and _ANKUNFT.search(lauf.anfrage) and f"{t0.hour}:{t0.minute:02d}" in {f"{int(h)}:{mi}" for h, mi in _UHRZEIT.findall(lauf.anfrage)} | {f"{int(h)}:00" for h in re.findall(r"(?i)\b(\d{1,2})\s*uhr\b", lauf.anfrage)}:
+            # leaving before the time one must arrive: the duration is taken off (live 17.12.2026, Edge: zeit(09:00, +200) = 12:20 for "um 9:00 Uhr da sein … wann losfahren")
+            raise ValueError(f"Gefragt ist die Abfahrt vor der Ankunft um {t0.strftime('%H:%M')} Uhr: ziehe die Dauer ab, zeit({t0.strftime('%H:%M')}, -{minuten})")
+        t = f"{t0.strftime('%H:%M')} Uhr {'+' if minuten >= 0 else '−'} {abs(minuten)} Minuten = {T.WEEKDAYS[t1.weekday()]}, {t1.strftime('%d.%m.%Y %H:%M')} Uhr"
         lauf.daten += "\n" + t
         return t
     if name == "daten":
@@ -1116,8 +1120,8 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
 def teilergebnis(lauf: Lauf, web: bool) -> str:
     """What the person gets when no checked answer resulted: the calculated values in plain words (the last one is usually the answer), otherwise what the tools found; the hint on the web search only when the
     request needed the network (a refused network tool or a question about something current)."""
-    if lauf.rechnungen:  # what ran, not a claimed result: a correctly calculated wrong quantity must not look like the answer (suite: "Gerechnet: **2.700**" for "8 Prozent von 2.500")
-        schritte = [f.split(": ", 1)[-1] for f in lauf.funde if f.startswith(("rechne:", "prozent:"))] or \
+    if lauf.rechnungen or any(f.startswith("zeit:") for f in lauf.funde):  # what ran, not a claimed result: a correctly calculated wrong quantity must not look like the answer (suite: "Gerechnet: **2.700**" for "8 Prozent von 2.500")
+        schritte = [f.split(": ", 1)[-1] for f in lauf.funde if f.startswith(("rechne:", "prozent:", "zeit:"))] or \
             [f"{n} = {T.de_number(v.quantize(Decimal('0.01')))}" for n, v in [*[(n, v) for n, v in lauf.rechnungen.items() if n != lauf.letzte], *([(lauf.letzte, lauf.rechnungen[lauf.letzte])] if lauf.letzte in lauf.rechnungen else [])]]
         return ("Eine geprüfte Antwort habe ich dazu nicht. Gerechnet habe ich:\n" + "\n".join(f"- {x.replace('_', ' ')}" for x in schritte[-4:])
                 + "\nBitte prüfen Sie, ob das die gefragte Größe ist.")

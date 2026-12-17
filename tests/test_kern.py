@@ -1246,3 +1246,16 @@ def test_a_duration_must_be_made_of_the_durations_the_request_gives():
     lauf.daten += "\nfahrstrecke: 776,7 km, 457,1 Minuten"
     assert "00:53" in K.fuehre_aus("zeit", ["17.12.2026 09:00", "-487,1"], lauf)  # a driving time the tool returned counts
     assert "12:00" in K.fuehre_aus("zeit", ["11:30", "30"], K.Lauf(anfrage="Um 11:30 Uhr, wann ist es eine halbe Stunde später?", heute=HEUTE))  # no duration written as figures: not checked
+
+
+def test_departure_takes_the_duration_off_and_an_unfinished_time_shows_its_way():
+    """Live 17.12.2026 (Codespace, Edge, 2a438c3b): "Ich muss um 9:00 Uhr da sein, die Anreise dauert 3 Stunden 20 Minuten, dazu 30 Minuten Puffer. Wann …?" – the model called
+    zeit(09:00, +200) = 12:20, and the fallback showed "Gefunden habe ich: … 12:20 Uhr" as if it were a finding."""
+    f = "Ich muss um 9:00 Uhr da sein, die Anreise dauert 3 Stunden 20 Minuten, dazu 30 Minuten Puffer. Wann muss ich spätestens losfahren?"
+    with pytest.raises(ValueError, match=r"ziehe die Dauer ab, zeit\(09:00, -200\)"):
+        K.fuehre_aus("zeit", ["09:00", "200"], K.Lauf(anfrage=f, heute=HEUTE))
+    assert "09:00 Uhr − 230 Minuten = " in K.fuehre_aus("zeit", ["09:00", "-230"], K.Lauf(anfrage=f, heute=HEUTE))
+    assert "14:05" in K.fuehre_aus("zeit", ["13:15", "50"], K.Lauf(anfrage="Ein Termin beginnt um 13:15 Uhr und dauert 50 Minuten. Wann endet er?", heute=HEUTE))
+    chat = skript({"aktion": "zeit", "args": ["09:00", "-200"]}, *[{"aktion": "antwort", "art": "daten", "text": "Um 4:40 Uhr."}] * 5)
+    r = K.loese(chat, f, HEUTE)
+    assert r["status"] == "partial" and "Gerechnet habe ich" in r["text"] and "09:00 Uhr − 200 Minuten" in r["text"] and "Gefunden" not in r["text"], r
