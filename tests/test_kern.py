@@ -1203,3 +1203,21 @@ def test_a_repeated_call_that_worked_gives_its_result_again():
     r = K.loese(chat, "Ein Termin beginnt am 16.12.2026 um 09:00 Uhr und dauert 30 Minuten. Wann endet er?", HEUTE)
     assert r["status"] == "answered" and "09:30" in r["text"] and not any("nochmals" in p for p in r["protokoll"]), r
     assert any("bereits gerechnet" in m for m in chat.gesehen[2])
+
+
+def test_departure_before_arrival_nested_tools_and_explanations_after_a_refused_call():
+    """Suite 49959395132 (Professional): d08 zeit(09:00, +320) → "spätestens um 14:50 Uhr losfahren"; m17 prozent(…) inside rechne was "nicht lesbar"; b04, b07 rechne() →
+    "Die vorherige Antwort war ein Textentwurf …" instead of the letter."""
+    frage = "Ich muss um 9:00 Uhr da sein, die Anreise dauert 3 Stunden 20 Minuten, dazu 30 Minuten Puffer. Wann muss ich spätestens losfahren?"
+    chat = skript({"aktion": "zeit", "args": ["16.12.2026 09:00", "230"]}, {"aktion": "antwort", "art": "daten", "text": "Sie müssen spätestens um 12:50 Uhr losfahren."},
+                  {"aktion": "zeit", "args": ["16.12.2026 09:00", "-230"]}, {"aktion": "antwort", "art": "daten", "text": "Sie müssen spätestens um 05:10 Uhr losfahren."})
+    r = K.loese(chat, frage, HEUTE)
+    assert r["status"] == "answered" and "05:10" in r["text"] and any("Ankunftszeit" in p for p in r["probleme"]) is False and r["zeiten"]["korrekturen"] == 1, r
+    lauf = K.Lauf(anfrage="Ein Gerät kostet 980 Euro, 15 Prozent Rabatt, dann 19 Prozent Mehrwertsteuer.", heute=HEUTE)
+    with pytest.raises(ValueError, match="eigenes Werkzeug"):
+        K.fuehre_aus("rechne", ["Endpreis", "prozent(abzug, 980, 15, Rabatt) * (1 + 19/100)"], lauf)
+    frage = "Schreibe eine Reklamation: die gelieferte Ware war beschädigt."
+    chat = skript({"aktion": "rechne", "args": []}, {"aktion": "antwort", "art": "wissen", "text": "Die vorherige Antwort war ein Textentwurf und enthielt keinen Ausdruck."},
+                  {"aktion": "antwort", "art": "wissen", "text": "Sehr geehrte Damen und Herren, die gelieferte Ware war beschädigt. Bitte senden Sie Ersatz."})
+    r = K.loese(chat, frage, HEUTE)
+    assert r["status"] == "answered" and r["text"].startswith("Sehr geehrte"), r

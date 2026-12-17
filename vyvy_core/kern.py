@@ -395,8 +395,10 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         prozent = f"prozent(Art, {grund}, {satz}) mit Art aufschlag, abzug, anteil oder ohne_aufschlag" if satz and grund else "prozent(Art, Grundwert, Satz)"
         raise ValueError(f"rechne nimmt genau einen Namen und EINEN Ausdruck mit Rechenzeichen, etwa rechne(summe, 4*120). Für Prozent: {prozent}")
     if name == "rechne":
-        if not args:
-            raise ValueError("rechne braucht einen Ausdruck")
+        if not args or not any(str(a).strip() for a in args):  # an empty call (suite 49959395132 b04, b07: told only "rechne braucht einen Ausdruck", the model explained its previous answer)
+            raise ValueError(_ohne_werkzeug("rechne braucht einen Ausdruck", lauf))
+        if (innen := re.search(r"(?i)\b(prozent|zeit|datum|rechne)\s*\(", " ".join(args[1:] if len(args) > 1 else args))):  # a tool inside the expression (suite 49959395132 m17)
+            raise ValueError(f"{innen.group(1)} ist ein eigenes Werkzeug: rufe es zuerst als eigenen Schritt mit Namen auf, z. B. prozent(abzug, 980, 15, rabatt), und rechne danach mit dem Namen, z. B. rechne(endpreis, rabatt * 1.19)")
         if len(args) >= 2 and re.fullmatch(r"\s*\d[\d.,]*(?:\s*,\s*\d[\d.,]*)+\s*", args[1]):  # a list of figures: the name says what to do with it, if it says it ("Durchschnitt | 1250, 980, 1430"; suite m10)
             f = "durchschnitt" if re.search(r"(?i)durchschnitt|mittel", args[0]) else "summe" if re.search(r"(?i)summe|gesamt|zusammen", args[0]) else ""
             if not f:
@@ -733,8 +735,10 @@ def ausgefuehrt_behauptet(text: str) -> bool:
 
 
 _HIN_ZURUECK = re.compile(r"(?i)\bhin\s*(?:-\s*)?und\s+(?:zur[üu]ck|r[üu]ck(?:fahrt|weg|reise)?)\b|\bhin-\s*und\s+r[üu]ck|\bzweimal\s+(?:die\s+)?strecke\b")
-_QUITTUNG = re.compile(r"(?i)^\W*(?:verstanden|alles\s+klar|ich\s+verstehe|ich\s+werde\s+(?:zukünftig|künftig|ab\s+jetzt|nun|darauf\s+achten)|die\s+vorherige\s+antwort|"
+_QUITTUNG = re.compile(r"(?i)^\W*(?:verstanden|alles\s+klar|ich\s+verstehe|ich\s+werde\s+(?:zukünftig|künftig|ab\s+jetzt|nun|darauf\s+achten)|(?:der|die|das)\s+vorherige\w*\s+\w+|"
                        r"entschuldigung,?\s+(?:ich|die)|sie\s+haben\s+recht)\b")
+_ABFAHRT = re.compile(r"(?i)\b(?:los\w*|aufbrech\w*|abfahr\w*|abreis\w*|aufsteh\w*|starten)\b")
+_ANKUNFT = re.compile(r"(?i)\b(?:da\s+sein|dort\s+sein|ankommen|ankunft|eintreffen|pünktlich|spätestens\s+um)\b")
 _PROZENTSATZ = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:%|prozent)", re.I)
 
 
@@ -952,6 +956,10 @@ def bedeutung(text: str, lauf: Lauf) -> list[str]:
                 probleme.append(f"Bedeutung: {tage[0]} passt nicht zum {d.strftime('%d.%m.%Y')} (das ist ein {T.WEEKDAYS[d.weekday()]})")
     if _ZEITRECHNUNG.search(lauf.anfrage) and (_UHRZEIT.search(lauf.kontext + " " + lauf.anfrage) or re.search(r"(?i)\b\d{1,2}\s*uhr\b", lauf.kontext + " " + lauf.anfrage)):  # also a follow-up ("Und wenn er 20 Minuten länger dauert?", suite 49937235189 g04-3: 13:35 instead of the tool's 14:25)
         belegt = {f"{int(h)}:{mi}" for h, mi in _UHRZEIT.findall(lauf.kontext + " " + lauf.anfrage + " " + lauf.daten)} | {f"{int(h)}:00" for h in re.findall(r"(?i)\b(\d{1,2})\s*uhr\b", lauf.anfrage + " " + lauf.kontext)}
+        if _ABFAHRT.search(lauf.anfrage) and _ANKUNFT.search(lauf.anfrage) and (ziel := [int(h) * 60 + int(mi) for h, mi in _UHRZEIT.findall(lauf.anfrage)] + [int(h) * 60 for h in re.findall(r"(?i)\b(\d{1,2})\s*uhr\b", lauf.anfrage)]):
+            spaeter = [f"{h}:{mi}" for h, mi in _UHRZEIT.findall(text) if int(h) * 60 + int(mi) > max(ziel)]
+            if spaeter:  # leaving after the time one must arrive (suite 49959395132 d08: zeit(09:00, +320) gave 14:50 for "um 9:00 Uhr da sein … wann losfahren")
+                probleme.append(f"Abfahrt {spaeter[0]} liegt nach der Ankunftszeit: die Dauer wird abgezogen, zeit(Ankunft, -Minuten)")
         for h, mi in _UHRZEIT.findall(text):  # a time of day that no tool calculated and the request does not name: calculated in the head (suite g13-2: "08:30" instead of 00:53)
             if f"{int(h)}:{mi}" not in belegt:
                 probleme.append(f"Uhrzeit {h}:{mi} ist nicht gerechnet: nutze zeit(Zeitpunkt, Minuten)")
@@ -1059,6 +1067,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
                 break
             except (ValueError, KeyError, IndexError, OSError, InvalidOperation, SyntaxError, urllib.error.URLError, RecursionError, ArithmeticError, AttributeError, TypeError) as e:  # a program error of a tool is a failed call, never a crash of the whole answer
                 lauf.protokoll.append(f"{name}: Fehler {str(e)[:60]}")
+                lauf.korrigiert = True  # after a refused call too, an explanation of it is no answer
                 if name not in NETZ:  # the arguments of a refused calculation, for the measurement (suite 49949927621: "rechne braucht einen Rechenausdruck" without knowing what the model wrote)
                     lauf.fehlaufrufe.append(f"{name}({' | '.join(str(x)[:60] for x in a)}): {str(e)[:80]}")
                 if name in NETZ or name in ("daten", "unterlagen"):  # a source that failed is told; a refused calculation is the core's own correction, not news for the person
