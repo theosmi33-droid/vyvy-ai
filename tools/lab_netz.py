@@ -70,4 +70,4 @@ def registriere() -> None:
     K.TRANSPORT.update({"json": hole_json, "roh": roh})
     from vyvy_core import suche
 
-    K.SUCHMOTOR["motor"] = suche.Suchmotor(roh=roh, pfad=os.environ.get("VYVY_LAB_SUCHE", ":memory:"), einstellungen=suche.Einstellungen(organisation_erlaubt=True))  # the personal lab: its owner is the organisation; the person's switch is the web switch
+    K.SUCHMOTOR["motor"] = suche.Suchmotor(pfad=os.environ.get("VYVY_LAB_SUCHE", ":memory:"), einstellungen=suche.Einstellungen(organisation_erlaubt=True))  # the personal lab: its owner is the organisation; the person's switch is the web switch; the search brings its own transport (the checked IP pinned)

@@ -18,9 +18,14 @@ person's documents is never part of a query. Rights: public authority works (§ 
 from __future__ import annotations
 
 import html
+import http.client
+import ipaddress
+import json
 import math
 import re
+import socket
 import sqlite3
+import ssl
 import time
 import urllib.parse
 import urllib.robotparser
@@ -39,6 +44,7 @@ class Einstellungen:
     organisation_erlaubt: bool = False  # the switch of the organisation (the operator)
     nutzer_erlaubt: bool = False  # the switch of the person
     max_abrufe: int = 8  # page fetches per question, shared by the sources (every later source keeps two)
+    max_abrufe_minute: int = 30  # all fetches of this search together, robots.txt included
     max_bytes: int = 600_000  # per page; the table of contents of the law portal needs more (`max_bytes_verzeichnis`)
     max_bytes_verzeichnis: int = 3_000_000
     timeout_s: float = 10.0  # time for all fetches of one question
@@ -159,17 +165,23 @@ def bereinigen(rohtext: str, max_zeichen: int = 20_000) -> tuple[str, str, list[
 
 # ---- Holer: the one central fetch ------------------------------------------------------------------------------------------------------------------------------------------
 class Holer:
-    """Fetch with every protection in one place. `roh(url) -> (status, location, body, content_type)` is the transport of the host (inside addresses refused, no redirect followed, interval per host)."""
+    """Fetch with every protection in one place. `roh(url) -> (status, location, body, content_type[, headers])` is the transport (default `Festnagel`: inside addresses refused, the checked IP pinned, no
+    redirect followed). Here: host and port of the source, budget per question and per minute, robots.txt, the reservation of text and data mining (§ 44b UrhG, TDMRep: /.well-known/tdmrep.json, header
+    and meta `tdm-reservation`), type and size, every redirect checked again."""
 
     def __init__(self, roh: Callable[[str], tuple], einstellungen: Einstellungen) -> None:
         self.roh, self.e = roh, einstellungen
         self._robots: dict[str, urllib.robotparser.RobotFileParser] = {}
+        self._tdm: dict[str, list] = {}
+        self._unerreichbar: dict[str, str] = {}  # host -> why its robots.txt could not be read; only for the current question (the network may be back next time)
+        self._minute: list[float] = []
         self.abrufe = 0
         self.grenze = einstellungen.max_abrufe
         self.ende = 0.0
 
     def neue_frage(self) -> None:
         self.abrufe, self.grenze, self.ende = 0, self.e.max_abrufe, time.monotonic() + self.e.timeout_s
+        self._unerreichbar = {}
 
     def holen(self, url: str, hosts: tuple[str, ...], max_bytes: int | None = None) -> tuple[str, str]:
         """(content type, text) of an address of an allowed host; ValueError says why not."""
@@ -179,20 +191,28 @@ class Holer:
                 raise ValueError("Adresse oder Host nicht erlaubt")
             if self.abrufe >= min(self.grenze, self.e.max_abrufe) or time.monotonic() > self.ende:
                 raise ValueError("Abrufbudget oder Zeit der Frage aufgebraucht")
+            if p.hostname in self._unerreichbar:
+                raise ValueError(self._unerreichbar[p.hostname])
             if p.hostname not in self._robots:
                 rp = urllib.robotparser.RobotFileParser()
                 try:
-                    st, _, body, _ = self.roh(f"https://{p.hostname}/robots.txt")
+                    st, _, body, *_ = self._roh(f"https://{p.hostname}/robots.txt")
                     if st >= 500 or st in (401, 403):
-                        raise ValueError("robots.txt nicht lesbar")
+                        raise ValueError(f"Status {st}")
                     rp.parse(body.decode("utf-8", "replace").splitlines() if st == 200 else [])  # none there (404): no restriction
-                except (ValueError, OSError):
-                    rp.parse(["User-agent: *", "Disallow: /"])  # robots.txt not readable: nothing is fetched
+                except (ValueError, OSError) as e:  # robots.txt not readable: nothing is fetched from this host
+                    self._unerreichbar[p.hostname] = f"nicht erreichbar, robots.txt nicht lesbar ({e if isinstance(e, ValueError) else type(e).__name__})"
+                    raise ValueError(self._unerreichbar[p.hostname]) from e
                 self._robots[p.hostname] = rp
             if not self._robots[p.hostname].can_fetch(USER_AGENT, url):
                 raise ValueError("robots.txt verbietet den Abruf")
+            if self._vorbehalt(p.hostname, p.path or "/"):
+                raise ValueError("Nutzungsvorbehalt für Text und Data Mining (§ 44b UrhG)")
             self.abrufe += 1
-            status, ort, body, typ = self.roh(url)
+            status, ort, body, typ, *rest = self._roh(url)
+            kopf = {str(k).lower(): str(v) for k, v in (rest[0] if rest else {}).items()}
+            if kopf.get("tdm-reservation", "").strip() == "1" or re.search(rb"(?i)<meta[^>]+name=[\"']tdm-reservation[\"'][^>]+content=[\"']1", body[:65536]):
+                raise ValueError("Nutzungsvorbehalt für Text und Data Mining (§ 44b UrhG)")
             if ort:
                 url = urllib.parse.urljoin(url, ort)
                 continue
@@ -202,6 +222,78 @@ class Holer:
                 raise ValueError("Seite zu groß")
             return typ, _dekodiere(body, typ)
         raise ValueError("zu viele Weiterleitungen")
+
+    def _roh(self, url: str) -> tuple:
+        jetzt = time.monotonic()
+        self._minute = [t for t in self._minute if jetzt - t < 60]
+        if len(self._minute) >= self.e.max_abrufe_minute:
+            raise ValueError("Höchstzahl der Abrufe je Minute erreicht")
+        self._minute.append(jetzt)
+        return self.roh(url)
+
+    def _vorbehalt(self, host: str, pfad: str) -> bool:
+        """The TDM reservation of the host for this path (TDMRep, /.well-known/tdmrep.json); none published (or not readable) means none declared – robots.txt and the page's own header and meta still count."""
+        if host not in self._tdm:
+            regeln = []
+            try:
+                st, _, body, *_ = self._roh(f"https://{host}/.well-known/tdmrep.json")
+                if st == 200:
+                    daten = json.loads(body.decode("utf-8", "replace"))
+                    regeln = [r for r in (daten if isinstance(daten, list) else []) if isinstance(r, dict)]
+            except (ValueError, OSError):
+                regeln = []
+            self._tdm[host] = regeln
+        for r in self._tdm[host]:
+            ort = str(r.get("location", "/*"))
+            passt = pfad.startswith(ort[:-1]) if ort.endswith("*") else pfad == ort
+            if passt:
+                return str(r.get("tdm-reservation", "0")) == "1"
+        return False
+
+
+# ---- Festnagel: the transport ----------------------------------------------------------------------------------------------------------------------------------------------------
+def oeffentlich(ip: str) -> bool:
+    a = ipaddress.ip_address(ip.split("%")[0])
+    if isinstance(a, ipaddress.IPv6Address) and a.ipv4_mapped:
+        a = a.ipv4_mapped
+    return a.is_global and not a.is_multicast
+
+
+def _verbinde(ip: str, host: str, pfad: str, timeout: float, max_bytes: int) -> tuple:
+    """One GET to exactly this IP; TLS with the name of the host (SNI and the check of the certificate). No redirect is followed, no cookie kept."""
+    ctx = ssl.create_default_context()
+    c = http.client.HTTPSConnection(host, 443, timeout=timeout, context=ctx)
+    try:
+        c.sock = ctx.wrap_socket(socket.create_connection((ip, 443), timeout), server_hostname=host)
+        c.request("GET", pfad, headers={"User-Agent": USER_AGENT, "Accept": "text/html,text/plain,application/json,application/xml", "Accept-Encoding": "identity"})
+        r = c.getresponse()
+        body = r.read(max_bytes)
+        kopf = {k.lower(): v for k, v in r.getheaders()}
+        return r.status, kopf.get("location", "") if r.status in (301, 302, 303, 307, 308) else "", body, kopf.get("content-type", ""), kopf
+    finally:
+        c.close()
+
+
+class Festnagel:
+    """The transport of the search: the host is resolved ONCE, every address it names must be public (fail-closed), and the connection goes to the address that was checked – a second answer of the
+    name service (DNS rebinding) never reaches the connection. `aufloesen` and `verbinde` are replaceable (tests, a proxy of the operator)."""
+
+    def __init__(self, aufloesen: Callable = socket.getaddrinfo, verbinde: Callable = _verbinde, timeout: float = 8.0, max_bytes: int = 4_000_001) -> None:
+        self.aufloesen, self.verbinde, self.timeout, self.max_bytes = aufloesen, verbinde, timeout, max_bytes
+
+    def __call__(self, url: str) -> tuple:
+        p = urllib.parse.urlsplit(url)
+        host = (p.hostname or "").lower()
+        if p.scheme != "https" or not host or p.port not in (None, 443):
+            raise ValueError("nur https auf Port 443")
+        try:
+            ips = sorted({str(i[4][0]) for i in self.aufloesen(host, 443, type=socket.SOCK_STREAM)})
+        except OSError as e:
+            raise ValueError(f"Name nicht auflösbar ({type(e).__name__})") from e
+        if not ips or not all(oeffentlich(ip) for ip in ips):
+            raise ValueError("Adresse nicht öffentlich")
+        pfad = (p.path or "/") + (f"?{p.query}" if p.query else "")
+        return self.verbinde(ips[0], host, pfad, self.timeout, self.max_bytes)
 
 
 def _dekodiere(body: bytes, typ: str) -> str:
@@ -222,6 +314,21 @@ _STOP = set("der die das den dem des ein eine einen einem einer und oder aber is
 
 def _woerter(frage: str) -> list[str]:
     return [w for w in re.findall(r"[\wäöüß]{3,}", frage.lower()) if w not in _STOP]
+
+
+_WORT = re.compile(r"\w+", re.UNICODE)
+
+
+def nur_worte_des_menschen(wort: str, nachricht: str) -> bool:
+    """Did the person write this word? Shortening is allowed ("Preisen" -> "Preise"), lengthening never ("Brand" in the message does not let "Brandstetter" from a mail leave)."""
+    w = wort.casefold()
+    erlaubt = set(_WORT.findall(nachricht.casefold()))
+    return w in erlaubt or (len(w) >= 4 and any(e.startswith(w) for e in erlaubt))
+
+
+def nur_menschliche_worte(frage: str, nachricht: str) -> str:
+    """The search words without every word the person did not write: what remains may leave the machine (a rule, not an estimate of what a word is)."""
+    return " ".join(w for w in re.findall(r"[\wäöüßÄÖÜ-]+", frage) if all(nur_worte_des_menschen(t, nachricht) for t in _WORT.findall(w)))
 
 
 def _hauptwoerter(frage: str) -> list[str]:
@@ -264,7 +371,8 @@ class Suchmotor:
         self.e = einstellungen or Einstellungen()
         self.quellen = {q.id: q for q in quellen}
         self.anbieter = {a.name: a for a in anbieter}
-        self.holer = Holer(roh or (lambda url: (0, "", b"", "")), self.e)
+        self.holer = Holer(roh or Festnagel(), self.e)
+        self.gruende: list[tuple[str, str]] = []  # (source, why it gave nothing) of the last question: "not reachable" is said, never an empty silence
         self.db = sqlite3.connect(pfad, check_same_thread=False)
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS seiten(url TEXT PRIMARY KEY, quelle TEXT, titel TEXT, abgerufen REAL);
@@ -304,7 +412,7 @@ class Suchmotor:
         if not self.e.web_erlaubt:
             return 0
         sauber, _ = W.minimise_query(frage)
-        if len(sauber.split()) < 2:
+        if not sauber.split():
             return 0
         w = _woerter(sauber)
         schluessel = " ".join(sorted(set(w)))
@@ -332,7 +440,8 @@ class Suchmotor:
                             if urllib.parse.urlsplit(u).path.startswith(pfad):
                                 self._seite(q, u)
                                 gelesen += 1
-            except (ValueError, OSError):
+            except (ValueError, OSError) as e:
+                self.gruende.append((q.id, str(e) if isinstance(e, ValueError) else f"nicht erreichbar ({type(e).__name__})"))
                 continue  # a source that fails is skipped, the others answer
         return gelesen
 
@@ -344,7 +453,9 @@ class Suchmotor:
             try:
                 self._seite(q, q.start[0].replace("{titel}", urllib.parse.quote(t)))
                 n += 1
-            except ValueError:
+            except ValueError as e:
+                if any(w in str(e).lower() for w in ("nicht erreichbar", "budget", "minute")):
+                    raise  # the source as a whole gives nothing; a missing article is no reason to report
                 continue
         return n
 
@@ -385,14 +496,17 @@ class Suchmotor:
         out = [Treffer(t, u, a.strip(), qid, -b * self.quellen[qid].gewicht if qid in self.quellen else -b, ab) for u, qid, t, a, b, ab in zeilen]
         return sorted(out, key=lambda x: -x.punkte)[:k]
 
-    def suche(self, frage: str, k: int = 5) -> list[Treffer]:
-        """The answer to a question: first the sources are read into the index when the web is allowed, then the index answers; allowed extras add what they find (never indexed). Web switched off: no hit at all, also not from pages read earlier."""
+    def suche(self, frage: str, k: int = 5, nachricht: str | None = None) -> list[Treffer]:
+        """The answer to a question: first the sources are read into the index when the web is allowed, then the index answers; allowed extras add what they find (never indexed). Web switched off: no hit at all, also not from pages read earlier.
+        `nachricht`: the words the person wrote; only those leave the machine (the model formulates the search and sees documents, mails and data of the person)."""
+        self.gruende = []
         if not self.e.web_erlaubt:
             return []
-        self.aktualisiere(frage)
-        treffer = self.lokal(frage, k)
+        draussen = nur_menschliche_worte(frage, nachricht) if nachricht is not None else frage
+        self.aktualisiere(draussen)
+        treffer = self.lokal(frage, k)  # the local index may read every word: nothing leaves
         if self.e.web_erlaubt:
-            sauber, _ = W.minimise_query(frage)
+            sauber, _ = W.minimise_query(draussen)
             for name, a in self.anbieter.items():
                 if not self.e.extras.get(name) or len(sauber.split()) < 2:
                     continue

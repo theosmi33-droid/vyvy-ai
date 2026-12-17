@@ -90,6 +90,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     anfrage: str
     heute: str
     kontext: str = ""  # the earlier turns of the conversation (the person's words and the answers): a follow-up uses their figures
+    menschlich: str = ""  # only what the person wrote (this request and earlier ones): the only words that may leave the machine in a search
     daten: str = ""  # alles, was die Antwort belegen darf: Anfrage, Ergebnisse, Rechnungen
     inline_fehler: list = field(default_factory=list)  # inline calculations of the answer that could not be evaluated
     rechner: bool = False  # the calculator is part of the run (a refusal to calculate is only a finding then)
@@ -205,14 +206,15 @@ def _suche(args: list[str], lauf: Lauf) -> str:
     lauf.web += 1
     t0 = time.monotonic()
     try:
-        treffer = m.suche(args[0].strip()[:200], 5)
+        treffer = m.suche(args[0].strip()[:200], 5, nachricht=lauf.menschlich or lauf.anfrage)
     finally:
         lauf.zeiten["netz_s"] += time.monotonic() - t0
     zeilen = []
     for t in treffer:
         nr = _beleg(lauf, ("{row.titel}", "{row.url!roh}"), {"titel": t.titel, "url": t.url}, {}, t.auszug, gelesen=True)
         zeilen.append((f"[{nr}] " if nr else "") + f"titel={t.titel}, text={t.auszug[:600]}, quelle={t.quelle}")
-    text = "\n".join(zeilen) or "keine Treffer in den freigegebenen Quellen"
+    gruende = "; ".join(f"{q}: {g}" for q, g in m.gruende)
+    text = "\n".join(zeilen) or ("keine Treffer in den freigegebenen Quellen" + (f" (nicht gelesen – {gruende})" if gruende else ""))
     lauf.daten += "\n" + text + "\n" + _formen(text)
     lauf.protokoll.append("suche (eigener Index)")
     return text
@@ -1349,7 +1351,8 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     kontext = "\n".join(str(m["content"])[:800] for m in verlauf)
     ws = werkzeuge_fuer(ws_voll, anfrage, kontext)  # what the grammar of a step allows: depth by need, see werkzeuge_fuer
     umrechnung = betraege_in_euro(anfrage + "\n" + kontext)
-    lauf = Lauf(anfrage=anfrage, heute=heute, kontext=kontext, web_erlaubt=web, melde=melde, rechner=any(w.name in ("rechne", "prozent") for w in ws))
+    menschlich = "\n".join([str(m["content"]) for m in verlauf if m["role"] == "user"] + [anfrage])
+    lauf = Lauf(anfrage=anfrage, heute=heute, kontext=kontext, menschlich=menschlich, web_erlaubt=web, melde=melde, rechner=any(w.name in ("rechne", "prozent") for w in ws))
     if umrechnung:
         lauf.daten += "\n" + umrechnung  # the converted figure is a figure of the request
     if pool:

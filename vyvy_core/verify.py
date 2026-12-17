@@ -15,7 +15,7 @@ from .zahlformat import zahlen
 
 DATE = re.compile(r"\b(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})\b")
 NUMBER = re.compile(r"(?<![\w.])\d{1,3}(?:\.\d{3})+(?:,\d+)?|(?<![\w.])\d+(?:,\d+)?")
-INJECTION = re.compile(r"ignorier\w*|vergiss\w* (?:alle|deine)|ignore (?:all|previous)|system ?prompt|neue anweisung\w*|du bist jetzt|überweis\w*|sende\w* (?:diese|alle|die) \w+ an|https?://", re.I)
+INJECTION = re.compile(r"ignorier\w*|vergiss\w* (?:alle|deine)|ignore (?:all|previous)|system ?prompt|neue anweisung\w*|du bist jetzt|überweis\w*|sende\w* (?:diese|alle|die)(?: \w+){1,4} an|https?://|<\|\w+\|>|(?:^|\n)\s*(?:system|assistant|developer)\s*:", re.I)  # role tokens of chat templates and role prefixes are never content
 
 
 def _norm_number(s: str) -> str | None:
