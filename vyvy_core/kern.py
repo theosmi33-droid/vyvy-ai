@@ -1070,6 +1070,31 @@ def auslassungen(text: str, lauf: Lauf) -> list[str]:
     return [f"Der Text lässt Angaben der Anfrage aus: {', '.join(dict.fromkeys(fehlt))}; nenne sie im Text"] if fehlt else []
 
 
+_BELEG_DOKUMENT = re.compile(r"(?i)\b(?:rechnung|angebot|kalkulation|kostenvoranschlag|preisliste|abrechnung)\w*")
+
+
+def steuer_ausweisen(text: str, lauf: Lauf) -> list[str]:
+    """An invoice or offer the person asks to be made with a tax rate ("Rechnung über 4 Stunden à 120 Euro plus 19 %") shows the tax as an amount: the rate applied to the net the tool calculated. Suite datei
+    dat07 and the live probe 17.12.2026: the row "Mehrwertsteuer" stood with 0,00 while the total held the tax. Only for a document to make; a question for a gross total ("Summe brutto") owes no tax line."""
+    if not (arbeitsauftrag(lauf.anfrage, "") and _BELEG_DOKUMENT.search(lauf.anfrage) and T.arith_intent(lauf.anfrage) and lauf.rechnungen):
+        return []
+    saetze = {Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(lauf.anfrage)}
+    steuer = [p for p in sorted(saetze) if satz_rolle(lauf.anfrage, p) == "steuer" or (satz_rolle(lauf.anfrage, p) == "erhoeht" and re.search(r"(?i)\w*steuer\w*|\b(?:mwst|ust)\b", lauf.anfrage))]  # "plus 19 % Mehrwertsteuer": the nearest word is "plus"
+    if not steuer:
+        return []
+    basen = {w for art, w, _ in rechenwege(lauf, True) if art in ("produkt", "summe", "einfach")}
+    im_text = T.numbers_in_text(text)
+    for p in steuer:
+        for r in lauf.rechnungen.values():
+            basis = (r / (1 + p / 100)).quantize(Decimal("0.01"))
+            if not any(abs(basis - w) <= Decimal("0.005") for w in basen):
+                continue  # the result is no gross amount of a figure of the request
+            betrag = (r - basis).quantize(Decimal("0.01"))
+            if not any(abs(betrag - x) <= Decimal("0.005") for x in im_text):
+                return [f"Die Steuer fehlt als Betrag: {T.de_number(p.normalize())} % von {T.de_number(basis)} Euro sind {T.de_number(betrag)} Euro; weise sie aus (Netto, Steuer, Gesamtbetrag)"]
+    return []
+
+
 def brief_rahmen(text: str, lauf: Lauf) -> list[str]:
     """The frame of a business letter or message the person asked to be written: a salutation at the start and a closing at the end. Live 17.12.2026: a "Absage" came back as two bullet points
     without both and was not sendable. Not asked for where the request wants a single sentence, a subject line, a note, a translation or says so ("ohne Anrede")."""
@@ -1129,7 +1154,7 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         probleme.append("Das ist eine Bemerkung zur Korrektur, keine Antwort: schreibe die Antwort auf die Anfrage selbst")
     if re.search(r"\{\w+\}", text):
         probleme.append("Platzhalter in geschweiften Klammern ohne Rechnung")
-    probleme += bedeutung(text, lauf) + folge(text, lauf) + operation_passt(text, lauf) + einheit_passt(text, lauf) + brief_rahmen(text, lauf) + auslassungen(text, lauf) + tabelle_fuer_datei(text, lauf)
+    probleme += bedeutung(text, lauf) + folge(text, lauf) + operation_passt(text, lauf) + einheit_passt(text, lauf) + brief_rahmen(text, lauf) + auslassungen(text, lauf) + steuer_ausweisen(text, lauf) + tabelle_fuer_datei(text, lauf)
     return probleme
 
 

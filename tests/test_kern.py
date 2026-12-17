@@ -1414,7 +1414,7 @@ def test_a_plan_or_letter_with_weekdays_in_it_gets_no_date_tool_unless_a_date_is
 def test_the_net_amount_beside_a_gross_amount_the_tool_calculated_is_an_intermediate_result_of_it():
     """Suite datei d07 (Edge, 17.12.2026): rechne gave 571,20 (4 × 120 plus 19 %), the answer named the net amount 480 as well; "Angaben ohne Quelle: 480", two corrections, 61 s, no file."""
     q = "Erstelle mir eine Rechnung über 4 Stunden Schulung à 120 Euro plus 19 % Mehrwertsteuer als Excel-Datei."
-    tabelle = "| Position | Betrag |\n|---|---|\n| Netto | 480,00 Euro |\n| Gesamt | 571,20 Euro |"
+    tabelle = "| Position | Betrag |\n|---|---|\n| Netto | 480,00 Euro |\n| Mehrwertsteuer | 91,20 Euro |\n| Gesamt | 571,20 Euro |"
     r = K.loese(skript({"aktion": "rechne", "args": ["rechnung", "(4*120)*1.19"]}, {"aktion": "antwort", "text": tabelle}), q, HEUTE)
     assert r["status"] == "answered" and r["schritte"] == 2 and not r["probleme"], r
     falsch = tabelle.replace("480,00", "500,00")
@@ -1438,3 +1438,22 @@ def test_a_letter_that_leaves_out_the_provider_the_day_or_the_document_number_is
         assert K.auslassungen(text, K.Lauf(frage, HEUTE)) == [], frage
     assert K.auslassungen("Wir laden zum Fest ein.", K.Lauf("Schreibe eine Einladung zum Sommerfest am 12. Juli.", HEUTE))
     assert K.auslassungen("x", K.Lauf("Wie lautet der Name MobilTel?", HEUTE)) == []  # a question is no text to write
+
+
+def test_an_invoice_shows_the_tax_as_an_amount_when_a_tax_rate_is_asked_for():
+    """Live 17.12.2026 and suite dat07 (Edge): the row "Mehrwertsteuer" stood with 0,00 beside a total of 571,20. A question for a gross total owes no tax line."""
+    q = "Erstelle mir eine Rechnung über 4 Stunden Schulung à 120 Euro plus 19 % Mehrwertsteuer als Excel-Datei."
+    ohne = "| Position | Betrag |\n|---|---|\n| Schulung | 480,00 Euro |\n| Mehrwertsteuer | 0,00 Euro |\n| Gesamt | 571,20 Euro |"
+    mit = "| Position | Betrag |\n|---|---|\n| Schulung | 480,00 Euro |\n| Mehrwertsteuer | 91,20 Euro |\n| Gesamt | 571,20 Euro |"
+    chat = skript({"aktion": "rechne", "args": ["rechnung", "(4*120)*1.19"]}, {"aktion": "antwort", "text": ohne}, {"aktion": "antwort", "text": mit})
+    r = K.loese(chat, q, HEUTE)
+    assert r["status"] == "answered" and "91,20" in r["text"] and any("Die Steuer fehlt als Betrag" in m for m in chat.gesehen[-1]), r
+    lauf = K.Lauf(q, HEUTE)
+    lauf.rechnungen["rechnung"] = Decimal("571.20")
+    assert K.steuer_ausweisen(mit, lauf) == [] and K.steuer_ausweisen(ohne, lauf)
+    frage = K.Lauf("Drei Rechnungen: 480 Euro, 1.250 Euro und 395 Euro netto. Wie hoch ist die Summe brutto bei 19 Prozent?", HEUTE)
+    frage.rechnungen["s"] = Decimal("2528.75")
+    assert K.steuer_ausweisen("Die Summe brutto beträgt 2.528,75 Euro.", frage) == []  # no document to make
+    netto_nur = K.Lauf(q, HEUTE)
+    netto_nur.rechnungen["n"] = Decimal("480")
+    assert K.steuer_ausweisen("Netto 480 Euro.", netto_nur) == []  # a net amount is no gross result
