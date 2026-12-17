@@ -520,6 +520,9 @@ def safe_eval(expr: str, known: dict[str, Decimal], allowed: set[Decimal], stric
             if b == 0:
                 raise ValueError("Division durch null")
             return a / b
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in _FUNKTIONEN and n.args and not n.keywords:  # durchschnitt(1.250, 980, 1.430) (suite 49937235189 m10)
+            werte = [ev(a) for a in n.args]
+            return {"_mittel": lambda w: sum(w, Decimal(0)) / len(w), "_summe": lambda w: sum(w, Decimal(0)), "_min": min, "_max": max}[n.func.id](werte)
         raise ValueError("nicht erlaubter Ausdruck")
 
     text = _ausdruck(expr, ok, known)
@@ -530,6 +533,10 @@ def safe_eval(expr: str, known: dict[str, Decimal], allowed: set[Decimal], stric
     except SyntaxError:
         raise ValueError("Ausdruck nicht lesbar") from None
     return ev(baum)
+
+
+_FUNKTIONEN = {"_mittel", "_summe", "_min", "_max"}
+_FUNKTIONSWORTE = (("durchschnitt|mittelwert|mittel|schnitt|average|avg|mean", "_mittel"), ("summe|sum", "_summe"), ("minimum|min", "_min"), ("maximum|max", "_max"))
 
 
 def _ausdruck(expr: str, ok: set[Decimal], known: dict) -> str:
@@ -548,14 +555,23 @@ def _ausdruck(expr: str, ok: set[Decimal], known: dict) -> str:
             return t  # "1.19" in Python notation that the request allows as such
         return deutsch
 
+    for wort, f in _FUNKTIONSWORTE:
+        e = re.sub(rf"(?i)\b(?:{wort})\s*\(", f + "(", e)
+    e = re.sub(r"(?<=\d),\s+(?=\d)", " , ", e)  # "1.250, 980": a list separator, not a decimal comma
     e = re.sub(r"\d+(?:[.,]\d+)+", zahl, e)
-    e = re.sub(r"[A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*", lambda m: m.group(0) if m.group(0) in known else " ", e)  # "Euro", "km", "Stück": units, no names
+    einheit = r"(?:[A-Za-zÄÖÜäöüß][\wÄÖÜäöüß]*|€)"
+    e = re.sub(rf"(?<=[A-Za-zÄÖÜäöüß€])\s*/\s*{einheit}", " ", e)  # a unit of a rate ("kg/Karton", "€/km", "Kartons/Palette") is no division (suite: "2,5 kg/Karton * 48 Kartons/Palette * 12" became 2,5 / 48 / 12)
+    namen = [m.group(0) for m in re.finditer(r"[A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*", e) if m.group(0) not in known and m.group(0) not in _FUNKTIONEN]
+    e = re.sub(r"[A-Za-zÄÖÜäöüß_][\wÄÖÜäöüß]*", lambda m: m.group(0) if m.group(0) in known or m.group(0) in _FUNKTIONEN else " ", e)  # "Euro", "km", "Stück": units, no names
     e = e.replace("€", " ")
-    for _ in range(4):  # a removed unit leaves operators behind ("0,30 €/km" → "0.30 /"): drop dangling ones, keep the first of two
+    vorher = re.sub(r"\s+", "", e)
+    for _ in range(4):  # a removed word leaves operators behind
         e = re.sub(r"([-+*/])\s*[*/]+", r"\1", e)
         e = re.sub(r"[-+*/]\s*(?=\)|$)", "", e.strip())
         e = re.sub(r"(?:(?<=\()|^)\s*[*/]", "", e)
         e = re.sub(r"\(\s*\)", "", e)
+    if re.sub(r"\s+", "", e) != vorher:  # a word stood where a number belongs ("gesamtgewicht_kg / 1000" became 1000): never guess the missing operand
+        raise ValueError(f"unbekannter Name im Ausdruck ({', '.join(namen[:3]) or 'Wort'}): nutze Zahlen der Anfrage oder Namen früherer Rechnungen")
     return re.sub(r"\s+", " ", e).strip()
 
 

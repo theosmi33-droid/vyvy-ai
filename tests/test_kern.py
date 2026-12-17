@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from vyvy_core import kern as K
+from vyvy_core import tools as T
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 
@@ -838,7 +839,6 @@ def test_the_percentage_tool_reads_the_calculation_written_in_words():
 
 def test_the_five_patterns_of_wrong_content_in_the_suite():
     """Suite 49893885412: writing tasks over the data tool, a date question as the clock, no calendar week, weekday with a month name, a time of day in the head."""
-    from vyvy_core import tools as T
 
     assert T.system_question("Welches Datum ist 30 Tage nach dem 15.1.2027?") is None and T.system_question("Welches Datum ist heute?") == "clock"
     assert "Kalenderwoche 52" in K.fuehre_aus("datum", ["24.12.2026"], K.Lauf("In welche Kalenderwoche fällt der 24.12.2026?", HEUTE))
@@ -1065,3 +1065,37 @@ def test_rechne_refuses_words_without_any_calculation():
         K.fuehre_aus("rechne", ["abwesenheitsnotiz", "Text für Abwesenheitsnotiz bis 5. Januar"], lauf)
     lauf = K.Lauf(anfrage="12 Kartons zu je 4,50 Euro, was kostet das?", heute=HEUTE)
     assert "54" in K.fuehre_aus("rechne", ["summe", "12 * 4,50 Euro"], lauf)
+
+
+def test_datum_counts_days_weeks_and_months_from_a_given_date():
+    """Suite 49937235189 d04 "Welches Datum ist 30 Tage nach dem 15.1.2027?" → 30.01.2027 and g18-2 "Und eine Woche später?" → 9. März: datum read only the base date."""
+    lauf = K.Lauf(anfrage="x", heute=HEUTE)
+    assert "Sonntag, 14.02.2027" in K.fuehre_aus("datum", ["30 Tage nach dem 15.1.2027"], lauf)
+    assert "Montag, 08.03.2027" in K.fuehre_aus("datum", ["eine Woche nach dem 1. März 2027"], lauf)
+    assert "Montag, 15.02.2027" in K.fuehre_aus("datum", ["14 Tage vor dem 1. März 2027"], lauf)
+    assert "30.04.2027" in K.fuehre_aus("datum", ["3 Monate nach dem 31.1.2027"], lauf)  # the last day of a shorter month
+    assert "Mittwoch, 06.01.2027" in K.fuehre_aus("datum", ["in 3 Wochen"], lauf) and "(heute)" in K.fuehre_aus("datum", ["in 3 Wochen"], lauf)
+    assert K.fuehre_aus("datum", ["24.12."], lauf).startswith("Donnerstag, 24.12.2026")
+
+
+def test_a_time_in_a_follow_up_is_checked_against_the_tool():
+    verlauf = [{"role": "user", "content": "Ein Termin beginnt um 13:15 Uhr und dauert 50 Minuten. Wann endet er?"}, {"role": "assistant", "content": "Er endet um 14:05 Uhr."}]
+    chat = skript({"aktion": "zeit", "args": ["13:15", "70"]}, {"aktion": "antwort", "art": "daten", "text": "Dann endet er um 13:35 Uhr."},
+                  {"aktion": "antwort", "art": "daten", "text": "Dann endet er um 14:25 Uhr."})
+    r = K.loese(chat, "Und wenn er 20 Minuten länger dauert?", HEUTE, verlauf=verlauf)
+    assert r["status"] == "answered" and "14:25" in r["text"] and r["zeiten"]["korrekturen"] == 1, r
+
+
+def test_the_calculator_never_drops_an_operand_and_reads_rates_and_averages():
+    """A unit of a rate was read as a division ("2,5 kg/Karton * 48 Kartons/Palette * 12" gave 0,0043) and an unknown name vanished ("gesamtgewicht_kg / 1000" gave 1000): two wrong
+    results without any error. Averages as a function (suite 49937235189 m10) were refused."""
+    erlaubt = T.numbers_in_text("Ein Karton wiegt 2,5 kg, auf eine Palette passen 48 Kartons, es sind 12 Paletten. 0,30 Euro je km, 776,7 km")
+    assert T.safe_eval("2,5 kg/Karton * 48 Kartons/Palette * 12 Paletten", {}, erlaubt) == 1440
+    assert T.safe_eval("776,7 km * 2 * 0,30 €/km", {}, erlaubt) == Decimal("466.02")
+    with pytest.raises(ValueError, match="unbekannter Name"):
+        T.safe_eval("gesamtgewicht_kg / 1000", {}, erlaubt)
+    assert T.safe_eval("gesamt / 1000", {"gesamt": Decimal(1440)}, erlaubt) == Decimal("1.44")
+    umsatz = T.numbers_in_text("Die Monatsumsätze waren 1.250, 980 und 1.430 Euro.")
+    assert T.safe_eval("durchschnitt(1.250, 980, 1.430)", {}, umsatz) == 1220 and T.safe_eval("Summe(1.250, 980, 1.430)", {}, umsatz) == 3660
+    with pytest.raises(ValueError):
+        T.safe_eval("durchschnitt(1.250, 990)", {}, umsatz)  # 990 stands nowhere

@@ -406,6 +406,27 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         if (tag := _tag_von_namen(n)):
             lauf.werte.append((_zahlformen(shown), tag))
         return f"{n} = {art} von {T.de_number(gw.quantize(Decimal('0.01')))} bei {satz} % = {shown}"
+    if name == "datum" and (v := _VERSATZ.search(args[0])):  # "30 Tage nach dem 15.1.2027" (suite 49937235189 d04: the tool returned the base date or a date the model had guessed)
+        n = _ZAHLWORT.get(v.group(2).lower()) if not v.group(2).isdigit() else int(v.group(2))
+        einheit = v.group(3).lower()
+        zurueck = (v.group(1) == "-") or bool(v.group(4) and re.match(r"(?i)vor|früher|frueher|davor", v.group(4)))
+        rest = (args[0][:v.start()] + " " + args[0][v.end():]).strip()
+        heute = dt.date.fromisoformat(lauf.heute)
+        basis_cues = T.date_cues(re.sub(r"\b\d{1,2}(?::\d{2})?\s*Uhr\b|\b\d{1,2}:\d{2}\b", "", rest), heute) if re.search(r"\d|heute|morgen|gestern|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember", rest, re.I) else []
+        basis = basis_cues[0] if basis_cues else heute
+        s = -1 if zurueck else 1
+        if einheit.startswith(("tag", "woche")):
+            d = basis + dt.timedelta(days=s * n * (7 if einheit.startswith("woche") else 1))
+        else:
+            import calendar
+
+            monate = basis.month - 1 + s * n * (12 if einheit.startswith("jahr") else 1)
+            j, mo = basis.year + monate // 12, monate % 12 + 1
+            d = dt.date(j, mo, min(basis.day, calendar.monthrange(j, mo)[1]))
+        t = (f"{n} {v.group(3)} {'vor' if zurueck else 'nach'} {T.WEEKDAYS[basis.weekday()]}, {basis.strftime('%d.%m.%Y')}{'' if basis_cues else ' (heute)'}: "
+             f"{T.WEEKDAYS[d.weekday()]}, {d.strftime('%d.%m.%Y')}, Kalenderwoche {d.isocalendar()[1]}")
+        lauf.daten += "\n" + t
+        return t
     if name == "datum":
         if (mo := _MONAT_JAHR.search(args[0])) and not re.search(r"\d{1,2}\.\s*$", args[0][:mo.start()]):  # a month without a day: its days (suite 49937235189 g30-1 "Wie viele Tage hat der Februar 2028?")
             import calendar
@@ -600,6 +621,11 @@ def arbeitsauftrag(anfrage: str, kontext: str = "") -> bool:
         return True
     eigene = T.asks_for_personal_data(anfrage) or re.search(r"(?i)\b(?:mein|meine[nmrs]?|unser\w*)\s+(?:\w+\s+){0,2}?(?:rechnung|konto|kontostand|umsatz|kunde|vertr[aä]g|bestellung|lieferung|gehalt|urlaub|datei|akte)\w*", anfrage)
     return bool(_ARBEIT_VERB.search(anfrage) and (not eigene or re.search(r"\d", anfrage)))
+
+
+_ZAHLWORT = {"ein": 1, "eine": 1, "einen": 1, "einem": 1, "einer": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "fuenf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9, "zehn": 10, "elf": 11, "zwölf": 12,
+             "zwoelf": 12, "vierzehn": 14}
+_VERSATZ = re.compile(r"(?i)(?:([+-])\s*)?\b(\d{1,4}|" + "|".join(_ZAHLWORT) + r")\s+(tag(?:e|en)?|woche(?:n)?|monat(?:e|en)?|jahr(?:e|en)?)\b(?:\s+(nach|vor|später|spaeter|früher|frueher|danach|davor)\b)?")
 
 
 _MONAT_JAHR = re.compile(r"(?i)\b(januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)\b(?:\s+(\d{4}))?")
@@ -838,7 +864,7 @@ def bedeutung(text: str, lauf: Lauf) -> list[str]:
                 continue
             if len(tage) == 1 and T.WEEKDAYS[d.weekday()] != tage[0]:
                 probleme.append(f"Bedeutung: {tage[0]} passt nicht zum {d.strftime('%d.%m.%Y')} (das ist ein {T.WEEKDAYS[d.weekday()]})")
-    if _ZEITRECHNUNG.search(lauf.anfrage) and (_UHRZEIT.search(lauf.anfrage) or re.search(r"(?i)\b\d{1,2}\s*uhr\b", lauf.anfrage)):
+    if _ZEITRECHNUNG.search(lauf.anfrage) and (_UHRZEIT.search(lauf.kontext + " " + lauf.anfrage) or re.search(r"(?i)\b\d{1,2}\s*uhr\b", lauf.kontext + " " + lauf.anfrage)):  # also a follow-up ("Und wenn er 20 Minuten länger dauert?", suite 49937235189 g04-3: 13:35 instead of the tool's 14:25)
         belegt = {f"{int(h)}:{mi}" for h, mi in _UHRZEIT.findall(lauf.kontext + " " + lauf.anfrage + " " + lauf.daten)} | {f"{int(h)}:00" for h in re.findall(r"(?i)\b(\d{1,2})\s*uhr\b", lauf.anfrage + " " + lauf.kontext)}
         for h, mi in _UHRZEIT.findall(text):  # a time of day that no tool calculated and the request does not name: calculated in the head (suite g13-2: "08:30" instead of 00:53)
             if f"{int(h)}:{mi}" not in belegt:
