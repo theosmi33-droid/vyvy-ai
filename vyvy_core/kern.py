@@ -1286,6 +1286,11 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
             z["korrekturen"] = korrekturen
             lauf.korrigiert = True
             # the request itself stands in the correction: told only "Korrigiere: …", the model answered the instruction ("Verstanden. Ich werde zukünftig …", suite 49937241056 b09, g14-2)
+            if any(p.startswith("Angaben ohne Quelle") for p in probleme) and any(w.name in ("rechne", "prozent") for w in ws) and not any("Noch nicht verwendet" in p for p in probleme):
+                # figures nobody calculated (live 17.12.2026, Edge: net and tax stood in the answer, the invoice sum came from ONE expression): told to "write the answer now" the model repeated the call; each figure is a step of its own
+                msgs.append({"role": "user", "content": "Korrigiere: " + "; ".join(probleme) + f". Jede Zahl der Antwort braucht einen eigenen Schritt: berechne die fehlenden Zahlen jetzt einzeln mit rechne oder prozent und rechne mit dem Namen des vorigen Ergebnisses weiter "
+                             f"(Zwischensumme, Steuer, Gesamtbetrag je ein Aufruf). Schreibe die Antwort auf „{lauf.anfrage.strip()[:200]}“ erst danach und setze die Ergebnisse als {{name}} ein."})
+                continue
             msgs.append({"role": "user", "content": "Korrigiere: " + "; ".join(probleme) + f". Schreibe jetzt nur die korrigierte Antwort auf die Anfrage „{lauf.anfrage.strip()[:200]}“, ohne Bemerkung zur Korrektur. "
                          "Nutze nur Angaben aus Anfrage, Ergebnissen und Rechnung, oder setze [Feld]."})
             continue

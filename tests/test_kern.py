@@ -1375,3 +1375,17 @@ def test_a_document_of_figures_keeps_the_calculator_and_a_summary_with_figures_d
     assert {"rechne", "prozent"} <= namen("Mach mir ein Angebot für 12 Stück zu 8,50 Euro mit 5 % Rabatt.")
     assert not {"rechne", "prozent"} & namen("Fasse diese Stichpunkte zu einem kurzen Protokoll zusammen: Beginn 9:00, Teilnehmer Weber und Fischer, Beschluss: Budget um 10 Prozent erhöhen.")
     assert not {"rechne", "prozent"} & namen("Fasse in zwei Sätzen zusammen: Die Firma wächst um 12 Prozent, stellt 4 neue Mitarbeiter ein und eröffnet im Mai ein Büro in Leipzig.")
+
+
+def test_a_figure_without_a_source_is_answered_with_how_to_get_it_one_step_at_a_time():
+    """Live 17.12.2026 (Codespace, Edge): the invoice sum came out of ONE expression (3*95*1.19) and the answer named net and tax as well; both were "ohne Quelle", the model repeated the same call twice and gave up (55 s).
+    The correction now says that every figure of the answer is a step of its own and how the next step continues."""
+    q = "Erstelle mir eine Rechnung über 3 Stunden Beratung à 95 Euro plus 19 % Mehrwertsteuer als Excel-Datei."
+    tabelle = "| Position | Betrag |\n|---|---|\n| Beratung | 285,00 Euro |\n| Umsatzsteuer 19 % | 54,15 Euro |\n| Gesamt | 339,15 Euro |"
+    chat = skript({"aktion": "rechne", "args": ["rechnung", "(3*95)*1.19"]}, {"aktion": "antwort", "text": tabelle},
+                  {"aktion": "rechne", "args": ["netto", "3*95"]}, {"aktion": "prozent", "args": ["anteil", "netto", "19", "steuer"]}, {"aktion": "rechne", "args": ["brutto", "netto+steuer"]},
+                  {"aktion": "antwort", "text": "| Position | Betrag |\n|---|---|\n| Beratung | {netto} Euro |\n| Umsatzsteuer 19 % | {steuer} Euro |\n| Gesamt | {brutto} Euro |"})
+    r = K.loese(chat, q, HEUTE)
+    korrektur = [m for m in chat.gesehen[2] if "Angaben ohne Quelle" in m]
+    assert korrektur and "eigenen Schritt" in korrektur[0] and "netto" not in korrektur[0].split("Angaben ohne Quelle")[0], chat.gesehen[2]
+    assert r["status"] == "answered" and "285 Euro" in r["text"] and "54,15" in r["text"] and "339,15" in r["text"], r
