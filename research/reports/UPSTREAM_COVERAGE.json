@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-17T06:31:39Z",
+ "generated_at": "2026-12-17T08:48:04Z",
  "repos": [
   {
    "repo": "ggml-org/llama.cpp",
@@ -21,7 +21,7 @@
    "advisories_seen": 13,
    "advisories_status": 200,
    "errors": [],
-   "last_update": "2026-12-17T06:31:38Z",
+   "last_update": "2026-12-17T08:48:03Z",
    "kb_references": 21,
    "not_captured": null
   },
@@ -45,7 +45,7 @@
    "advisories_seen": 0,
    "advisories_status": 200,
    "errors": [],
-   "last_update": "2026-12-17T06:31:38Z",
+   "last_update": "2026-12-17T08:48:03Z",
    "kb_references": 0,
    "not_captured": null
   },
@@ -75,7 +75,7 @@
     "count issue status 422",
     "count issue status 422"
    ],
-   "last_update": "2026-12-17T06:31:39Z",
+   "last_update": "2026-12-17T08:48:04Z",
    "kb_references": 0,
    "not_captured": null
   },
@@ -1620,14 +1620,86 @@
    "last_update": null,
    "kb_references": 0,
    "not_captured": "noch nicht begonnen"
+  },
+  {
+   "repo": "NousResearch/hermes-agent",
+   "license": "laut GitHub NOASSERTION, Lizenzdatei nicht geprüft",
+   "tracker": "github",
+   "status": "active",
+   "total_issues_and_prs": null,
+   "seen": 0,
+   "kept_relevant": 0,
+   "captured_share": null,
+   "period": [
+    null,
+    null
+   ],
+   "next_page": null,
+   "done": false,
+   "releases_seen": 0,
+   "releases_done": false,
+   "advisories_seen": 0,
+   "advisories_status": null,
+   "errors": [],
+   "last_update": null,
+   "kb_references": 0,
+   "not_captured": "noch nicht begonnen"
+  },
+  {
+   "repo": "odysseus-dev/odysseus",
+   "license": "AGPL-3.0",
+   "tracker": "github",
+   "status": "active",
+   "total_issues_and_prs": null,
+   "seen": 0,
+   "kept_relevant": 0,
+   "captured_share": null,
+   "period": [
+    null,
+    null
+   ],
+   "next_page": null,
+   "done": false,
+   "releases_seen": 0,
+   "releases_done": false,
+   "advisories_seen": 0,
+   "advisories_status": null,
+   "errors": [],
+   "last_update": null,
+   "kb_references": 0,
+   "not_captured": "noch nicht begonnen"
+  },
+  {
+   "repo": "paperless-ngx/paperless-ngx",
+   "license": "GPL-3.0",
+   "tracker": "github",
+   "status": "active",
+   "total_issues_and_prs": null,
+   "seen": 0,
+   "kept_relevant": 0,
+   "captured_share": null,
+   "period": [
+    null,
+    null
+   ],
+   "next_page": null,
+   "done": false,
+   "releases_seen": 0,
+   "releases_done": false,
+   "advisories_seen": 0,
+   "advisories_status": null,
+   "errors": [],
+   "last_update": null,
+   "kb_references": 0,
+   "not_captured": "noch nicht begonnen"
   }
  ],
  "summary": {
-  "repos": 67,
-  "github_repos": 62,
+  "repos": 70,
+  "github_repos": 65,
   "complete": 11,
   "started": 15,
-  "not_started": 47,
+  "not_started": 50,
   "external_trackers": 4,
   "kept_relevant_total": 22742
  }

@@ -1,8 +1,8 @@
 # Upstream-Abdeckung
 
-Stand 2026-12-17T06:31:39Z. Zahlen kommen aus den Cursorn des Scouts: erfasst heißt gelesen und gezählt; „relevant“ heißt mit Auszug gespeichert. Nichts hier belegt Vollständigkeit außer der Spalte „fertig“.
+Stand 2026-12-17T08:48:04Z. Zahlen kommen aus den Cursorn des Scouts: erfasst heißt gelesen und gezählt; „relevant“ heißt mit Auszug gespeichert. Nichts hier belegt Vollständigkeit außer der Spalte „fertig“.
 
-Quellen: 67 (GitHub: 62, davon vollständig 11, begonnen 15, nicht begonnen 47; außerhalb von GitHub: 4).
+Quellen: 70 (GitHub: 65, davon vollständig 11, begonnen 15, nicht begonnen 50; außerhalb von GitHub: 4).
 
 | Quelle | Lizenz | Meldungen gesamt | erfasst | relevant | Zeitraum | fertig | Releases | Sicherheitsmeldungen | KB-Verweise | nicht erfasst / Fehler |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -73,3 +73,6 @@ Quellen: 67 (GitHub: 62, davon vollständig 11, begonnen 15, nicht begonnen 47; 
 | google/osv-scanner | Apache-2.0 | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | noch nicht begonnen |
 | Kaggle/kaggle-cli | Apache-2.0 | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | noch nicht begonnen |
 | SWE-bench/SWE-bench | MIT | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | noch nicht begonnen |
+| NousResearch/hermes-agent | laut GitHub NOASSERTION, Lizenzdatei nicht geprüft | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | noch nicht begonnen |
+| odysseus-dev/odysseus | AGPL-3.0 | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | noch nicht begonnen |
+| paperless-ngx/paperless-ngx | GPL-3.0 | ? | 0 | 0 | - | nein | 0+ | 0 (-) | 0 | noch nicht begonnen |
