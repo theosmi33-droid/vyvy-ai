@@ -1735,3 +1735,14 @@ def test_a_figure_written_as_a_word_must_be_used_and_a_base_minus_quantity_times
     lauf.daten += "\n" + K.zahlwoerter(frage)
     assert Decimal(680) in K.nachgerechnet({Decimal(680)}, lauf)
     assert Decimal(760) not in K.nachgerechnet({Decimal(760)}, lauf)
+
+
+def test_a_number_word_of_the_request_does_not_turn_a_summary_into_a_calculation():
+    """Suites 50107540259, 50113520406: "Fasse das Protokoll in drei Stichpunkten zusammen" – with "drei = 3" in the conversation, every summary that named a date or an amount
+    of the document was refused as head calculation (the whole scenario a05)."""
+    protokoll = "Protokoll vom 12.01.2027: Ticketsystem bis 31.01.2027 einführen (Herr Weber), Budget 4.500 Euro freigegeben, Sommerfest am 20.06.2027."
+    chat = skript({"aktion": "antwort", "art": "wissen", "text": "- Ticketsystem bis 31.01.2027 (Herr Weber)\n- Budget von 4.500 Euro freigegeben\n- Sommerfest am 20.06.2027"})
+    r = K.loese(chat, "Fasse das Protokoll in drei Stichpunkten zusammen.", HEUTE, pool=protokoll)
+    assert r["status"] == "answered" and r["zeiten"]["korrekturen"] == 0, r
+    chat = skript(*[{"aktion": "antwort", "art": "wissen", "text": "Das Budget beträgt 5.200 Euro."}] * 3)
+    assert K.loese(chat, "Wie hoch ist das Budget? Nenne es in drei Worten.", HEUTE, pool=protokoll)["status"] != "answered"  # a figure that is in no source stays refused

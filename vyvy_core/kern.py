@@ -89,6 +89,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     anfrage: str
     heute: str
     kontext: str = ""  # the earlier turns of the conversation (the person's words and the answers): a follow-up uses their figures
+    mit_unterlagen: bool = False  # the person's documents are part of the request: every figure of the answer must stand in a source
     menschlich: str = ""  # only what the person wrote (this request and earlier ones): the only words that may leave the machine in a search
     daten: str = ""  # alles, was die Antwort belegen darf: Anfrage, Ergebnisse, Rechnungen
     inline_fehler: list = field(default_factory=list)  # inline calculations of the answer that could not be evaluated
@@ -989,6 +990,7 @@ def rechenwege(lauf: Lauf, mit_daten: bool = False) -> list[tuple[str, Decimal, 
     from itertools import combinations, permutations
 
     quelle = lauf.kontext + "\n" + lauf.anfrage
+    quelle += "\n" + A.zahlwoerter(quelle)  # "zwei Wochen × 80 Euro": a number word is a figure of a way
     saetze = sorted({Decimal(m.replace(",", ".")) for m in A.PROZENTSATZ.findall(quelle)})
     werte = sorted(T.numbers_in_text(quelle) - set(saetze))[:12]
     if mit_daten:  # figures the tools returned (a distance, a sum) are sources like the request; the request's own figures keep their places first
@@ -1234,12 +1236,12 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
             treffer = [w for w in treffer if re.fullmatch(r"(?i)aktuell\w*|neueste\w*|nachrichten|wetter|kurs\w*|derzeit|momentan", w)]
         if treffer and not re.search(r"(?i)wei(?:ß|ss)\s+(?:ich\s+)?(?:es\s+)?nicht|kann\s+(?:ich\s+)?(?:das\s+)?nicht|keine\s+(?:quelle|daten|angaben|informationen)|nicht\s+(?:bekannt|verbunden|abrufbar)", text):
             probleme.append("Aktuelle oder persönliche Angaben brauchen ein Werkzeug oder eine Quelle; ohne Quelle sage, dass du es nicht weißt")
-        elif (neu := T.numbers_in_text(text) - T.numbers_in_text(frage) - (jahre_aus_heute(text, lauf.heute) if schreiben else set()) - nachgerechnet(T.numbers_in_text(text) - T.numbers_in_text(frage), lauf)) \
+        elif (neu := T.numbers_in_text(text) - T.numbers_in_text(frage) - T.numbers_in_text(lauf.daten) - (jahre_aus_heute(text, lauf.heute) if schreiben else set()) - nachgerechnet(T.numbers_in_text(text) - T.numbers_in_text(frage), lauf)) \
                 and schreiben and not T.arith_intent(lauf.anfrage) and T.numbers_in_text(frage) and any(x >= 10 for x in neu):  # a figure the request does not give, in a text to write: no calculation, an invented date or amount (suite 49937235189 b11: the rule against head calculation led to an empty rechne)
             probleme.append(f"Der Text nennt Zahlen, die nicht in der Anfrage stehen ({', '.join(T.de_number(x) for x in sorted(neu))}): lass sie weg; erfinde keine Daten, Beträge oder Fristen")
         elif neu and (
                 ((T.arith_intent(lauf.anfrage) or (T.numbers_in_text(lauf.anfrage) and T._ARITH_WORDS.search(lauf.anfrage))) and any(x >= 10 or x != x.to_integral_value() for x in neu))
-                or (T.numbers_in_text(frage) and any(x >= 10 for x in neu))):  # calculated in the head = a figure that is not in the request or the conversation; a table or text that only repeats the given figures calculates nothing (live 16.12.2026: a comparison table was refused and the model calculated a gross price nobody asked for)
+                or ((T.numbers_in_text(frage) or lauf.mit_unterlagen) and any(x >= 10 for x in neu))):  # calculated in the head = a figure that is not in the request or the conversation; a table or text that only repeats the given figures calculates nothing (live 16.12.2026: a comparison table was refused and the model calculated a gross price nobody asked for)
             probleme.append("Das ist eine Rechnung mit Zahlen der Anfrage: nutze prozent oder rechne, nicht dein Wissen")
     else:
         v = V.unsupported(text, lauf.kontext + "\n" + lauf.anfrage + "\n" + lauf.daten)
@@ -1416,9 +1418,9 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     if umrechnung:
         lauf.daten += "\n" + umrechnung  # the converted figure is a figure of the request
     if (zw := zahlwoerter(anfrage + "\n" + kontext)):  # "zwei Nächte zu je 94 Euro", "drei Wochen": a number written as a word is a figure of the request (suite 50102349646 b01-1, b05-1)
-        lauf.daten += "\n" + zw
-        lauf.kontext += "\n" + zw
+        lauf.daten += "\n" + zw  # a source like the request; not in the conversation: a summary "in drei Stichpunkten" was then checked as a calculation (suites 50107540259, 50113520406: a05 refused)
     if pool:
+        lauf.mit_unterlagen = True
         lauf.daten += "\n" + pool  # what the person's documents say is a source of the answer like the request itself (figures and names in it are not invented)
     t0, limit = time.monotonic(), float(frist or MAX_SECONDS)
     lauf.rest = lambda: limit - (time.monotonic() - t0)
