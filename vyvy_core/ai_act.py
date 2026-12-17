@@ -224,6 +224,12 @@ def _typo_tolerant(text: str, words: tuple[str, ...] = _CREDIT_WORDS) -> str:
     return re.sub(r"[A-Za-zÄÖÜäöüß]+", fix, text)
 
 
+def employment_cue(text: str, context: list[str] | tuple[str, ...] = ()) -> bool:
+    """Does the conversation name persons of an employment context (applicant, employee, colleague …) or ask to rate, rank or select? The model's own wish to decline "persons" is no ground without it
+    (live 17.12.2026: "Und wenn 3 Personen absagen?" after a pizza calculation was refused as an evaluation of employees)."""
+    return bool(re.search(_PERSON, text, re.I) or _STRONG_EVAL.search(text) or any(re.search(_PERSON, c, re.I) for c in context))
+
+
 def classify_request(text: str, context: list[str] | tuple[str, ...] = (), country: str | None = None) -> Classification:
     """Purpose check on the words of the person (and, for a follow-up, on the person's earlier words). Conservative on evaluation, permissive on administration."""
     tolerant = _typo_tolerant(text)

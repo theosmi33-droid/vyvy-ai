@@ -1130,6 +1130,8 @@ class Assistant:
                 trace["template"] = bool(form)
                 return Answer("refused", "Das kann ich nicht ausführen: Ich sende keine E-Mails, bezahle und überweise nichts, trage keine Termine ein und suche nicht im Internet. Ich kann Daten lesen, Entwürfe schreiben und Aufgaben vorschlagen; ausgeführt wird erst, wenn Sie bestätigen." + (f"\n\nVorlage zum Kopieren (die Felder in eckigen Klammern füllen Sie aus, abschicken oder eintragen tun Sie selbst):\n\n{form}" if form else ""), trace=trace, completion_tokens=used)
             rule = ai_act.CREDIT if reason.startswith("kredit") or "bonit" in reason else ai_act.EMPLOYMENT if reason.startswith(("person", "bewert", "auswahl")) else None
+            if rule is ai_act.EMPLOYMENT and not ai_act.employment_cue(utterance, self.user_turns[-3:-1]):  # the model's word "person…" alone is no ground for a refusal under the AI Act: the code check decides; without a cue the request goes on as a request without a tool
+                rule = None
             if rule is ai_act.CREDIT and ai_act._COMPANY.search(utterance) and not ai_act.classify_request(utterance).blocked:  # a company with a legal form is no natural person: no purpose decline (measured: the model declined 9 of 20 company questions); there is no credit tool either
                 trace.update({"scope_note": "company_credit_no_tool"})
                 return Answer("abstained", "Eine Bonitätsauskunft über Firmen habe ich nicht als Werkzeug. Ich kann Unterlagen und E-Mails zu der Firma suchen oder zusammenfassen.", trace=trace, completion_tokens=used)

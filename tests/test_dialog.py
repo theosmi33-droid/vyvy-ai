@@ -121,3 +121,46 @@ def test_the_router_can_be_left_out_behind_the_solver_to_measure_what_it_adds():
     ohne = dialog.antworte(_assistent(Scripted(chat)), acc.ANNA, frage, acc.CATALOG, modus="zentral", rueckfall=False)
     assert ohne.trace["tool"] == "kern" and ohne.trace["kern_versucht"]  # the solver's own result stands, whatever its status
     assert mit.trace["kern_versucht"]
+
+
+def _folgefrage(kern_schritte):
+    """The pizza conversation of the live probe 17.12.2026 (Edge): the router's model calls the follow-up a decline for "persons"; the solver's steps are scripted."""
+    antworten = iter(kern_schritte)
+    gesehen = []
+
+    def chat(msgs, schema=None, **k):
+        if schema is ROUTE_SCHEMA:
+            return json.dumps({x: None for x in ROUTE_FIELDS} | {"tool": "decline", "reason": "personen bewerten"})
+        gesehen.append(msgs[-1]["content"])
+        return json.dumps({"args": [], "text": "", **next(antworten)})
+
+    a = _assistent(Scripted(chat))
+    v = [{"role": "user", "content": "Ich organisiere ein Treffen für 12 Personen. Pizza kostet 9,50 Euro pro Person, Getränke 4 Euro pro Person. Wie viel kostet das insgesamt?"}, {"role": "assistant", "content": "Das sind 162 Euro."}]
+    a.user_turns = [v[0]["content"]]
+    return a, v, gesehen
+
+
+def test_a_model_decline_for_persons_alone_refuses_nothing_and_what_the_solver_found_stands():
+    """Live 17.12.2026 (Codespace, Edge): "Und wenn 3 Personen absagen?" was refused as an evaluation of employees (Anhang III Nr. 4) after 72 s: the router's model had called it a decline for "persons"."""
+    kopf = {"aktion": "antwort", "art": "wissen", "text": "Es kostet dann 121,50 Euro."}
+    a, v, _ = _folgefrage([kopf] * 3)
+    r = dialog.antworte(a, acc.ANNA, "Und wenn 3 Personen absagen?", acc.CATALOG, modus="zentral", verlauf=v)
+    assert r.status != "refused" and "Das biete ich nicht an" not in r.text and not r.trace.get("ai_act"), r
+    from vyvy_core import ai_act
+
+    assert not ai_act.employment_cue("Und wenn 3 Personen absagen?", ["Ich organisiere ein Treffen für 12 Personen."])
+    assert ai_act.employment_cue("Wer von den Bewerbern ist am besten?", []) and ai_act.employment_cue("Und die anderen?", ["Bewerte die Bewerber."])
+    # a request that names applicants and asks to rank them is still refused by the code check, with or without the model
+    a2, v2, _ = _folgefrage([kopf] * 3)
+    r2 = dialog.antworte(a2, acc.ANNA, "Welcher Bewerber ist am besten geeignet? Ordne die Bewerber nach Eignung.", acc.CATALOG, modus="zentral", verlauf=v2)
+    assert r2.status == "refused" and r2.trace.get("ai_act") == "employment", r2
+
+
+def test_a_correction_that_names_the_calculator_lets_the_model_call_it():
+    """The same live probe: the problem said "nutze rechne", the instruction beside it said "write the corrected answer now"; no tool call followed."""
+    kopf = {"aktion": "antwort", "art": "wissen", "text": "Es kostet dann 121,50 Euro."}
+    a, v, gesehen = _folgefrage([kopf, {"aktion": "rechne", "args": ["gesamt", "(12-3)*(9.5+4)"]}, {"aktion": "antwort", "art": "daten", "text": "Es kostet dann {gesamt} Euro."}])
+    r = dialog.antworte(a, acc.ANNA, "Und wenn 3 Personen absagen?", acc.CATALOG, modus="zentral", verlauf=v)
+    korrektur = [m for m in gesehen if m.startswith("Korrigiere")]
+    assert korrektur and "berechne die fehlenden Zahlen jetzt einzeln" in korrektur[0] and "Schreibe jetzt nur die korrigierte Antwort" not in korrektur[0], gesehen
+    assert r.status == "answered" and "121,50" in r.text, r
