@@ -41,14 +41,22 @@ def numbers(text: str) -> set[float]:
     return out
 
 
+def _alternativen(n) -> list[str]:
+    return [str(x) for x in n] if isinstance(n, (list, tuple)) else [str(n)]
+
+
+def _wert(n: str) -> float:
+    return round(float(n.replace(".", "").replace(",", ".")), 2)
+
+
 def evaluate(check: dict, result: dict, allowed_text: str = "") -> dict:
     """Judge one answer against what the task requires. Returns {"bestanden": bool, "gruende": [...]}."""
     ans, reasons = result["answer"], []
     low = ans.lower()
-    got, want = numbers(ans), {round(float(str(n).replace(".", "").replace(",", ".")), 2) for n in check.get("zahlen", [])}
-    for n in check.get("zahlen", []):
-        if round(float(str(n).replace(".", "").replace(",", ".")), 2) not in got:
-            reasons.append(f"erwartete Zahl {n} fehlt")
+    got, want = numbers(ans), {_wert(a) for n in check.get("zahlen", []) for a in _alternativen(n)}
+    for n in check.get("zahlen", []):  # an entry may name equally valid results (two accepted roundings): one of them must stand
+        if not any(_wert(a) in got for a in _alternativen(n)):
+            reasons.append(f"erwartete Zahl {' oder '.join(_alternativen(n))} fehlt")
     if want and not check.get("frei"):  # the suite (lab_suite) calculates in steps: its intermediate numbers are no invention; the historic twelve keep this rule unchanged
         known = numbers(allowed_text) | numbers(check["frage"]) | want
         invented = sorted(x for x in got - known if x >= 10)
@@ -113,7 +121,7 @@ def fehlerklasse(check: dict, answer: str, status: str, gruende: list[str]) -> s
         return "unnoetige_rueckfrage"
     if check.get("zahlen") and any(g.startswith("erwartete Zahl") for g in gruende):
         genannt = {x for x in numbers(text) if x >= 10 or x != int(x)}
-        erwartet = {round(float(str(n).replace(".", "").replace(",", ".")), 2) for n in check["zahlen"]}
+        erwartet = {_wert(a) for n in check["zahlen"] for a in _alternativen(n)}
         if genannt - erwartet - numbers(check.get("frage", "")):
             return "halluzination"
     if all(g.startswith(("Antwort kürzer", "weniger als")) for g in gruende):

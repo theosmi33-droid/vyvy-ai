@@ -353,3 +353,17 @@ def test_the_core_gets_more_time_on_the_slower_class():
     assert lb.kern_frist() is None
     lb.backend.klass = "professional"  # switched at run time: read at every call
     assert lb.kern_frist() == 120.0
+
+
+def test_a_task_may_accept_two_roundings_and_s03_does():
+    """Nutzerentscheid 17.12.2026: s03 (1.499 netto, 8 % Rabatt, 19 % MwSt, 2 % Skonto) names no rounding; 1.608,28 (rounded at the end) and 1.608,29 (each intermediate
+    amount rounded to the cent) both count, for every way alike. Any other figure still fails and stays a hallucination."""
+    import lab_checks as K
+    import lab_suite as S
+
+    s03 = {a["id"]: a for a in S.alle()}["s03"]
+    assert s03["zahlen"] == [["1.608,28", "1.608,29"]]
+    for ok in ("Sie überweisen 1.608,28 Euro.", "Sie überweisen 1.608,29 Euro."):
+        assert K.evaluate(s03, {"answer": ok, "status": "answered"})["bestanden"], ok
+    r = K.evaluate(s03, {"answer": "Sie überweisen 1.641,11 Euro.", "status": "answered"})
+    assert not r["bestanden"] and K.fehlerklasse(s03, "Sie überweisen 1.641,11 Euro.", "answered", r["gruende"]) == "halluzination"
