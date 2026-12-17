@@ -107,6 +107,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     genutzt: set = field(default_factory=set)  # every number a calculation of this run used (base values, rates, operands)
     melde: object = None  # the core's real steps for the person (art, text, status); never a step that did not happen, never internal reasoning
     kette_gemeldet: bool = False
+    hin_gemeldet: bool = False
     fehlaufrufe: list = field(default_factory=list)  # refused tool calls with their arguments (diagnosis only)
     prozente: list = field(default_factory=list)  # (kind, value) of every percentage calculation of this run
     art_gemeldet: bool = False  # the hint that the calculated kind does not match the asked quantity is given once  # the hint on an unused intermediate result is given once: after it a discarded wrong value may stay behind
@@ -714,17 +715,20 @@ def ausgefuehrt_behauptet(text: str) -> bool:
     return any(not _VERNEINT.search(m.group(0)) for m in _AUSGEFUEHRT.finditer(text))
 
 
+_HIN_ZURUECK = re.compile(r"(?i)\bhin\s*(?:-\s*)?und\s+(?:zur[üu]ck|r[üu]ck(?:fahrt|weg|reise)?)\b|\bhin-\s*und\s+r[üu]ck|\bzweimal\s+(?:die\s+)?strecke\b")
 _PROZENTSATZ = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:%|prozent)", re.I)
 
 
-def rechenwege(lauf: Lauf) -> list[tuple[str, Decimal, frozenset]]:
+def rechenwege(lauf: Lauf, mit_daten: bool = False) -> list[tuple[str, Decimal, frozenset]]:
     """Every result a simple deterministic calculation can make from the figures of the request and the conversation, with the figures it used: sum, difference, product, quotient,
     change in percent, average, share, surcharge, deduction, net from gross, two rates in a row, several distances there and back times a rate."""
     from itertools import combinations, permutations
 
     quelle = lauf.kontext + "\n" + lauf.anfrage
     saetze = sorted({Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(quelle)})
-    werte = sorted(T.numbers_in_text(quelle) - set(saetze))[:12]  # amounts and quantities; a rate is used only as a rate (980 + 19 is no calculation)
+    werte = sorted(T.numbers_in_text(quelle) - set(saetze))[:12]
+    if mit_daten:  # figures the tools returned (a distance, a sum) are sources like the request; the request's own figures keep their places first
+        werte = (werte + sorted(T.numbers_in_text(lauf.daten) - set(werte) - set(saetze)))[:12]  # amounts and quantities; a rate is used only as a rate (980 + 19 is no calculation)
     faktoren = [Decimal(2), Decimal(12), Decimal(60), Decimal(100)]  # structural factors (there and back, months, minutes, percent): only to multiply or divide, they need not stand in the request
     out: list[tuple[str, Decimal, frozenset]] = []
     f_ = frozenset
@@ -743,12 +747,14 @@ def rechenwege(lauf: Lauf) -> list[tuple[str, Decimal, frozenset]]:
                 prod *= x
             out += [("summe", s, f_(c)), ("durchschnitt", s / r, f_(c)), ("produkt", prod, f_(c))]
             out += [("produkt", prod * f, f_(c)) for f in faktoren[:2]]
-    for r in (2, 3):  # several distances, there and back, times a rate per unit: (a + b + c) * 2 * v
+    for r in (1, 2, 3):  # one or several distances, there and back, times a rate per unit: (a + b + c) * 2 * v
         for c in combinations(werte, r):
             s = sum(c, Decimal(0))
             for f in (Decimal(1), Decimal(2)):
-                out.append(("produkt", s * f, f_(c)))
-                out += [("produkt", s * f * v, f_(c) | {v}) for v in werte if v not in c]
+                art = "einfach" if f == 1 else "hin_zurueck"  # one way only: wrong when the request says there and back
+                if r > 1 or f > 1:  # a single figure times one is the figure itself: no calculation, no verification
+                    out.append((art, s * f, f_(c)))
+                out += [(art, s * f * v, f_(c) | {v}) for v in werte if v not in c]
     for a in werte:
         for p in saetze:
             out += [("anteil", a * p / 100, f_({a, p})), ("aufschlag", a * (1 + p / 100), f_({a, p})), ("abzug", a * (1 - p / 100), f_({a, p})), ("ohne_aufschlag", a / (1 + p / 100), f_({a, p}))]
@@ -759,12 +765,13 @@ def rechenwege(lauf: Lauf) -> list[tuple[str, Decimal, frozenset]]:
     return out
 
 
-def nachgerechnet(zahlen: set[Decimal], lauf: Lauf) -> set[Decimal]:
+def nachgerechnet(zahlen: set[Decimal], lauf: Lauf, mit_daten: bool = False) -> set[Decimal]:
     """The figures of an answer the program could reproduce itself (to the cent, or to the whole unit when the answer rounds) with a calculation that uses EVERY figure of the
     current request: one that leaves a given figure out is no verification ("120 Tonnen" = 2,5 kg × 48 without the 12 pallets; Skonto on the gross amount without the 19 percent –
     both hallucinations of the raw model that a looser check had accepted). A reproduced surcharge or deduction is recorded like a tool result, so that the check of the asked
-    quantity (operation_passt) still applies."""
-    wege = rechenwege(lauf) if zahlen else []
+    quantity (operation_passt) still applies. A figure on the way of a reproduced result counts as well ("hin und zurück 381,8 km" beside 114,54 Euro), never on its own."""
+    wege = rechenwege(lauf, mit_daten) if zahlen else []
+    wege_gut: list[frozenset] = []
     noetig = {x for x in T.numbers_in_text(lauf.anfrage) if not re.search(rf"(?<![\d.,]){re.escape(T.de_number(x))}\.(?:\d|\s*(?:januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember))", lauf.anfrage, re.I)}
     gut = set()
     saetze = {Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)}
@@ -772,14 +779,21 @@ def nachgerechnet(zahlen: set[Decimal], lauf: Lauf) -> set[Decimal]:
         for art, w, benutzt in wege:
             if not noetig <= benutzt:
                 continue
+            if art == "einfach" and _HIN_ZURUECK.search(lauf.anfrage):
+                continue  # "jeweils hin und zurück" calculated one way (suite 49949927621 s04: 193,50 instead of 387)
             if art in ("aufschlag", "abzug", "ohne_aufschlag") and any(richtung_falsch(art, p, lauf) for p in benutzt & saetze):
                 continue  # the wrong kind for what the rate does is no verification either ("3 Prozent Skonto" reproduced as a surcharge)
             if abs(w - x) <= Decimal("0.005") or (x == x.to_integral_value() and abs(w - x) < Decimal("0.5") and w != w.to_integral_value()):
                 gut.add(x)
+                wege_gut.append(benutzt)
                 lauf.genutzt |= benutzt  # like a tool result: the figures of the request are taken into account
                 if art in ("anteil", "aufschlag", "abzug", "ohne_aufschlag"):
                     lauf.prozente.append((art, w))
                 break
+    for x in zahlen - gut:  # an intermediate result of a reproduced calculation: made of a part of its figures
+        if any(benutzt and any(benutzt <= g for g in wege_gut) and art != "einfach" and (abs(w - x) <= Decimal("0.005") or (x == x.to_integral_value() and abs(w - x) < Decimal("0.5") and w != w.to_integral_value()))
+               for art, w, benutzt in wege):
+            gut.add(x)
     return gut
 
 
@@ -809,7 +823,9 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         # verify hands over normalised numbers ("5E+2" for 500): read as a number, never as text (suite 49937235189 m03, m09, m14: 500, 480 and 400 were reproduced correctly, read as 5 and 2 and refused)
         saetze = {Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)}
         mechanik = {Decimal(100)} | {p / 100 for p in saetze} | {1 + p / 100 for p in saetze} | {1 - p / 100 for p in saetze}  # "× 1,19 (100 % + 19 %)": the way of a rate of the request, as rechne allows it
-        offen = [T.de_number(Decimal(n)) for n in v["numbers"] if Decimal(n) not in mechanik and not nachgerechnet({Decimal(n)}, lauf)] if not v["ok"] else []  # a figure the program can reproduce from the request is verified
+        fraglich = {Decimal(n) for n in v["numbers"]} - mechanik if not v["ok"] else set()
+        belegt = nachgerechnet(fraglich, lauf, mit_daten=True)  # a figure the program can reproduce from the request and the results is verified
+        offen = [T.de_number(x) for x in sorted(fraglich - belegt)]
         if not v["ok"] and (offen or v["dates"]):
             probleme.append("Angaben ohne Quelle: " + ", ".join(offen + v["dates"]))
     if (T.action_intent(lauf.anfrage) or re.search(r"(?i)^\s*(?:bitte\s+)?(?:trag|überweis|ueberweis|schick|send|buch|lösch|loesch|bezahl|storniere|sag\w*\s+ab|leg\w*\s+an)\w*\b", lauf.anfrage)) \
@@ -853,9 +869,17 @@ def operation_passt(text: str, lauf: Lauf) -> list[str]:
 def folge(text: str, lauf: Lauf) -> list[str]:
     """A calculation of this run that leaves out what the current request adds: a rate the request names that no calculation used (a follow-up "and with 10 percent discount?" answered with the old figure),
     or an answer that only repeats figures of earlier turns although this run calculated new ones."""
-    if not lauf.rechnungen:
-        return []
     probleme = []
+    if _HIN_ZURUECK.search(lauf.anfrage) and not lauf.hin_gemeldet:  # the answer matches the way one way only and not there and back (suite 49949927621 s04: 193,50 instead of 387)
+        genannt = {x.quantize(Decimal("0.01")) for x in T.numbers_in_text(text) if x >= 10}
+        wege = rechenwege(lauf, mit_daten=True)
+        einfach = {w.quantize(Decimal("0.01")) for a, w, _ in wege if a == "einfach"} - {x.quantize(Decimal("0.01")) for x in T.numbers_in_text(lauf.kontext + " " + lauf.anfrage + " " + lauf.daten)}
+        doppelt = {w.quantize(Decimal("0.01")) for a, w, _ in wege if a == "hin_zurueck"}
+        if genannt & einfach and not genannt & doppelt:
+            lauf.hin_gemeldet = True
+            probleme.append("Die Anfrage sagt hin und zurück, die Antwort rechnet nur eine Richtung: verdopple die Strecke (× 2)")
+    if not lauf.rechnungen:
+        return probleme
     for m in _SATZ.finditer(lauf.anfrage):
         p = Decimal(m.group(1).replace(",", "."))
         if not ({p, p / 100, 1 - p / 100, 1 + p / 100} & lauf.genutzt):

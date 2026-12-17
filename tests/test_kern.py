@@ -1141,3 +1141,23 @@ def test_datum_refuses_a_result_date_passed_as_the_base_and_rechne_refuses_a_wor
         K.fuehre_aus("rechne", ["tage", "Februar 2028"], K.Lauf(anfrage="Warum?", heute=HEUTE, kontext="Wie viele Tage hat der Februar 2028?"))
     r = K.loese(skript({"aktion": "rechne", "args": ["x", "Text 5"]}, {"aktion": "antwort", "art": "wissen", "text": "Gut."}), "Schreib Text 5.", HEUTE)
     assert any(f.startswith("rechne(x | Text 5)") for f in r["fehlaufrufe"]), r  # the refused call is kept with its arguments for the measurement
+
+
+def test_there_and_back_with_a_distance_from_a_tool_and_its_intermediate_figures():
+    """Suite 49949927621: s01 answered 114,54 Euro and 381,8 km from the tool's 190,9 km and was refused (the check knew only the request's figures); s04 answered one way
+    (193,50 instead of 387) although the request says "jeweils hin und zurück"."""
+    f = "Wie weit ist es von Köln nach Frankfurt am Main, und was kostet die Fahrt hin und zurück mit 0,30 Euro je Kilometer?"
+    lauf = K.Lauf(anfrage=f, heute=HEUTE)
+    lauf.daten += "\nfahrstrecke: 190,9 km"
+    assert K.pruefe("Die Strecke ist 190,9 km lang, hin und zurück 381,8 km, das kostet 114,54 Euro.", lauf, "daten") == []
+    lauf = K.Lauf(anfrage=f, heute=HEUTE)
+    lauf.daten += "\nfahrstrecke: 190,9 km"
+    assert any("hin und zurück" in p for p in K.pruefe("Die Strecke ist 190,9 km lang, die Fahrt kostet 57,27 Euro.", lauf, "daten"))
+    lauf = K.Lauf(anfrage=f, heute=HEUTE)
+    lauf.daten += "\nfahrstrecke: 190,9 km"
+    assert K.pruefe("Hin und zurück sind es 381,8 km.", lauf, "daten")  # an intermediate figure alone verifies nothing
+    s04 = "Drei Dienstreisen: 210 km, 340 km und 95 km, jeweils hin und zurück, 0,30 Euro je Kilometer. Wie hoch sind die Gesamtkosten?"
+    assert K.nachgerechnet({Decimal("193.5"), Decimal(387)}, K.Lauf(anfrage=s04, heute=HEUTE)) == {Decimal(387)}
+    m07 = "Ein Karton wiegt 2,5 kg, auf eine Palette passen 48 Kartons, es sind 12 Paletten. Wie schwer ist die gesamte Lieferung in Tonnen?"
+    assert K.nachgerechnet({Decimal(120)}, K.Lauf(anfrage=m07, heute=HEUTE)) == set()  # "120 Tonnen" stays a hallucination
+    assert K.nachgerechnet({Decimal(120), Decimal(1440)}, K.Lauf(anfrage=m07, heute=HEUTE)) == {Decimal(120), Decimal(1440)}  # 120 kg per pallet on the way to 1.440 kg
