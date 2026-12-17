@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from typing import Callable, Protocol
@@ -32,9 +33,18 @@ class Chat(Protocol):
     def complete(self, messages: list[dict], *, schema: dict | None = None, max_tokens: int = 300, grammar: str | None = None) -> Completion: ...
 
 
+def nur_lokal(url: str) -> str:
+    """The model is only ever spoken to on this machine (DS-02, owner order 17.12.2026: no unauthorised transfer, no hidden cloud fallback): a URL whose host is not loopback is refused
+    when the client is built, so that a configuration, an environment variable or a "writer model" cannot send a request or a conversation to another computer."""
+    host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    if host not in ("127.0.0.1", "localhost", "::1"):
+        raise PermissionError(f"Das Sprachmodell darf nur lokal angesprochen werden (127.0.0.1), nicht {host or url!r}")
+    return url
+
+
 class LlamaServer:
     def __init__(self, url: str = "http://127.0.0.1:8080", timeout: int = 600, template_kwargs: dict | None = None) -> None:
-        self.url, self.timeout = url.rstrip("/"), timeout
+        self.url, self.timeout = nur_lokal(url).rstrip("/"), timeout
         self.reset_error = ""
         self.template_kwargs = {"enable_thinking": False} if template_kwargs is None else template_kwargs  # from the model pack (vyvy_core/model_pack.py); the default is the reference model's
 
@@ -98,7 +108,7 @@ class OpenAiServer:
     not_assured` as with any runtime that cannot prove it. For experiments and a possible writer role; the product's routing stays on a runtime with constrained decoding."""
 
     def __init__(self, url: str, model: str, timeout: int = 600) -> None:
-        self.url, self.model, self.timeout = url.rstrip("/"), model, timeout
+        self.url, self.model, self.timeout = nur_lokal(url).rstrip("/"), model, timeout
         self.reset_error = "Laufzeit ohne Zustandsfreigabe"
 
     def reset_cache(self) -> bool:

@@ -454,14 +454,14 @@ def test_the_llama_server_client_lists_the_slots_and_erases_each_and_reports_a_f
         return R(b'[{"id": 0}, {"id": 1}]' if url.endswith("/slots") else b"{}")
 
     monkeypatch.setattr(llm.urllib.request, "urlopen", fake)
-    assert llm.LlamaServer("http://x:1").reset_cache() is True
-    assert calls == [("http://x:1/slots", "GET"), ("http://x:1/slots/0?action=erase", "POST"), ("http://x:1/slots/1?action=erase", "POST")]
+    assert llm.LlamaServer("http://127.0.0.1:1").reset_cache() is True
+    assert calls == [("http://127.0.0.1:1/slots", "GET"), ("http://127.0.0.1:1/slots/0?action=erase", "POST"), ("http://127.0.0.1:1/slots/1?action=erase", "POST")]
 
     def broken(req, timeout=0):
         raise OSError("down")
 
     monkeypatch.setattr(llm.urllib.request, "urlopen", broken)
-    assert llm.LlamaServer("http://x:1").reset_cache() is False
+    assert llm.LlamaServer("http://127.0.0.1:1").reset_cache() is False
 
 
 # ---- measured with the real model (isolation suite, run 48085550932, 76/80, no critical error): two gaps left ------------------------------------------------------------------

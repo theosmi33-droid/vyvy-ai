@@ -96,7 +96,7 @@ def test_a_server_without_slot_actions_is_reported_with_its_reason_and_not_as_is
         raise urllib.error.HTTPError("http://x/slots", 501, "Not Implemented", {}, None)
 
     monkeypatch.setattr(llm.urllib.request, "urlopen", refuse)
-    c = llm.LlamaServer("http://x:1")
+    c = llm.LlamaServer("http://127.0.0.1:1")
     assert c.reset_cache() is False and "501" in c.reset_error and "--slot-save-path" in c.reset_error
 
 def test_an_own_file_is_a_labelled_candidate_with_a_fixed_hash_and_never_replaces_the_official_one():

@@ -296,7 +296,7 @@ def test_a_model_server_left_over_from_a_previous_lab_process_is_ended_before_th
 
 
 def test_the_self_test_measures_the_product_without_the_experimental_abilities():
-    lb = L.Lab("http://x", "http://x", meta={"profil": "ENTWICKLUNG"})
+    lb = L.Lab("http://127.0.0.1:1", "http://127.0.0.1:1", meta={"profil": "ENTWICKLUNG"})
     assert lb.experimental is True  # the personal lab
 
 

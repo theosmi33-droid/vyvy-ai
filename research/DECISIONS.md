@@ -3,6 +3,27 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 17.12.2026, Nacht – Oberste Priorität: täglich nutzbarer persönlicher Assistent, persönliche Beta in höchstens sieben Entwicklungstagen (Nutzerentscheid)
+- **Ziel.** Ein im Alltag nutzbarer Assistent, der den Anreiz zu Schatten-KI beseitigt; kein Richtungswechsel mehr. Etablierte Open-Source-Lösungen, Entwicklung auf Nutzbarkeit, Qualität, Tempo, Datenhoheit und allgemeine Problemlösung; keine Optimierung auf bekannte Testfragen; Ihre Live-Tests sind das Produktfeedback. Persönliche Beta und offizielle Produktfreigabe bleiben getrennt; Sicherheitsgrenzen, Kostenlimits, Speicherbudgets und Freigabeprozesse gelten.
+- **Voraussetzungen der Beta (müssen nachweislich funktionieren):**
+  1. *Zugriffsschutz:* Oberfläche nur auf 127.0.0.1; Weg hinein die angemeldete, private Portweiterleitung des Codespaces oder ein lokaler Browser (Test `test_the_interface_listens_on_this_machine_only`). Eine Anmeldung der Anwendung selbst gibt es nicht; die Identität liegt beim Host (offen für die Anbindung der Partneranwendung, mit dem Auditor).
+  2. *Modellanbindung:* alle Modellclients (LlamaServer, TimedServer, OpenAiServer) lehnen eine Adresse außerhalb dieser Maschine ab (`nur_lokal`); es gibt keinen Rückfall auf ein Cloud-Modell.
+  3. *Datenschutz:* ohne eingeschaltete Websuche öffnet ein vollständiger Gesprächsdurchlauf keine Verbindung zu einem anderen Rechner und löst keinen Namen auf (Test mit aufgezeichneten Verbindungen); die Netzwerkwerkzeuge existieren für das Modell ohne Schalter nicht; die Adressen der Websuche stehen in einer festen Liste, Adressen von Cloud-Assistenten im Code sind verboten (Test). Neu in der Beta ist nichts außerhalb dieser Liste.
+- **Funktionsstand gegen die genannten Schwerpunkte (belegt, nicht beschönigt):**
+
+  | Schwerpunkt | Stand |
+  |---|---|
+  | Mehrstufige Gespräche, Alltagsaufgaben | vorhanden, in der Suite gemessen (Hauptsuite Edge 85 %, Frischsatz 71 %); größte Schwäche: Rechenaufgaben mit mehreren Schritten und Tempo |
+  | Tiefgehende Analysen | teilweise (Werkzeugschleife, Recherche); bei Professional 120 s im Labor, 60 s im Produkt |
+  | Websuche nach Aktivierung | vorhanden, Schalter standardmäßig aus, im Programm erzwungen |
+  | Gedächtnis | vorhanden, nur mit Einwilligung, Singular/Plural gefunden |
+  | Dokumente | vorhanden (PDF, Word, Tabellen; live geprüft) |
+  | Audio | vorhanden (whisper, im Labor gemessen) |
+  | Bilder | begrenzt: der eigene Projektor passt auf Edge nicht, auf Professional knapp (Messung 15.12.) |
+  | Dateierstellung (DOCX, XLSX) | **fehlt** – nächste Entwicklung (python-docx und openpyxl statt Eigenbau, Download in der Oberfläche) |
+  | Tempo | Edge Median 9,9 s (Hauptsuite), bis 10 s 49 %; Ziel 3–10 s für einfache Aufgaben noch nicht erreicht |
+- **Reihenfolge der sieben Tage:** (1) Dateierstellung, (2) Tempo bei Rechenaufgaben und Korrekturschleifen, (3) Bilder auf Professional prüfen, (4) Alltagsprobe mit Ihren Live-Tests je Tag, (5) Anbindung der Partneranwendung mit dem Auditor abstimmen (Mandant, Berechtigung, Zustimmung), (6) zweiter, frischer Aufgabensatz zur Gegenprobe, (7) Beta-Übergabe mit Bedienungsschritten.
+
 ## 17.12.2026, Nacht – Upstream-first: „Reuse before Build“ (Nutzerentscheid)
 - **Entscheid.** Vyvy wird vom Forschungsprojekt zur Integrationsarbeit: bewährte Open-Source-Bausteine übernehmen, nicht neu erfinden; nur Komponenten, keine Frameworks übereinander. Zielarchitektur schlank: Anfrage → Modell (Verstehen, Planen) → Direktantwort oder Werkzeug → deterministische Prüfung (Berechtigung, Quelle, Einheit, Zustimmung) → geprüfte Antwort oder genehmigte Aktion. Keine zusätzlichen Regelwerke oder Berichte; Bewertung bleibt unabhängig (Frischsatz), nie zugunsten von Vyvy.
 - **Übernahmebewertung, je mit Lizenz (gelesen), Speicher (gemessen) und Befund:**
