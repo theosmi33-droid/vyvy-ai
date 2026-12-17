@@ -429,3 +429,56 @@ def test_hidden_elements_are_not_indexed_and_search_words_are_deleted_after_thei
     m.db.execute("INSERT INTO anfragen VALUES (?,?)", ("alt", 0.0))
     m.suche("Wann ist der Mindestlohn fällig?", nachricht="Wann ist der Mindestlohn fällig?")
     assert not m.db.execute("SELECT 1 FROM anfragen WHERE anfrage='alt'").fetchone()
+
+
+# ---- third review (17.12.2026): the deadline covers the handshake; the other lab fetches use the same transport -----------------------------------------------------------------
+def test_the_deadline_covers_connection_handshake_and_headers_not_only_the_body():
+    import socket as so
+    import threading
+    import time as ti
+
+    server = so.socket()
+    server.bind(("127.0.0.1", 0))
+    server.listen(1)
+    offen = []
+    threading.Thread(target=lambda: offen.append(server.accept()), daemon=True).start()  # accepts and never answers: the TLS handshake hangs
+    t0 = ti.monotonic()
+    with pytest.raises(ValueError, match="Zeit"):
+        _verbinde_port(server.getsockname()[1], 0.6)
+    assert ti.monotonic() - t0 < 3.0
+    server.close()
+
+
+def _verbinde_port(port, frist):
+    """_verbinde against a local port (443 is not free in a test): the same function with the port of the test server."""
+    original = N.socket.create_connection
+    try:
+        N.socket.create_connection = lambda adr, timeout=None: original((adr[0], port), timeout)
+        return N._verbinde("127.0.0.1", "localhost", "/", frist, 1000)
+    finally:
+        N.socket.create_connection = original
+
+
+def test_the_lab_page_reader_and_json_fetch_go_through_the_pinned_transport():
+    alt = N._NETZ
+    verbunden = []
+    try:
+        aufloesen, rufe = _dns(["93.184.216.34"], ["10.0.0.1"])
+        N._NETZ = N.Festnagel(aufloesen, lambda ip, host, pfad, frist, mb: verbunden.append(ip) or (200, "", b'{"a": 1}', "application/json", {}))
+        N._letzte.clear()
+        assert N.hole_json("https://api.open-meteo.com/v1/x") == {"a": 1}
+        assert N.roh("https://de.wikipedia.org/wiki/X")[0] == 200  # the second resolution answers "inside": refused, nothing connected
+    except ValueError as e:
+        assert "öffentlich" in str(e)
+    finally:
+        N._NETZ = alt
+    assert verbunden == ["93.184.216.34"] and rufe == ["api.open-meteo.com", "de.wikipedia.org"]
+    with pytest.raises(ValueError):
+        N.sicher("localhost")
+
+
+def test_an_address_with_umlauts_is_sent_encoded():
+    gesehen = []
+    t = N.Festnagel(_dns(["93.184.216.34"])[0], lambda ip, host, pfad, frist, mb: gesehen.append(pfad) or (200, "", b"", "text/html", {}))
+    t("https://de.wikipedia.org/wiki/Kündigung?x=ä b&y=%C3%BC")
+    assert gesehen == ["/wiki/K%C3%BCndigung?x=%C3%A4%20b&y=%C3%BC"]
