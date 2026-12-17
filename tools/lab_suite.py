@@ -215,7 +215,11 @@ def ersatzquote(ergebnisse: list[dict], grenze_s: float = 60.0) -> dict:
     ok_runde = sum(1 for r in ergebnisse if r["bestanden"])
     ok_schnell = sum(1 for r in ergebnisse if r["bestanden"] and (r["sekunden"] or 0) <= grenze_s)
     ok_szenario = sum(1 for rs in szenarien.values() if all(r["bestanden"] and (r["sekunden"] or 0) <= grenze_s for r in rs))
-    return {"runden": len(ergebnisse), "runden_erledigt": ok_runde, "runden_erledigt_rate": round(ok_runde / max(len(ergebnisse), 1), 3), "runden_erledigt_in_grenze": ok_schnell,
+    schlecht = [r for r in ergebnisse if not r["bestanden"]]
+    zeit = [r for r in schlecht if r.get("zeit_ueberschritten")]
+    je = sorted(r["s_je_aufruf"] for r in ergebnisse if r.get("s_je_aufruf"))
+    return {"fehler_fachlich": len(schlecht) - len(zeit), "fehler_zeit": len(zeit), "modellaufruf_median_s": je[len(je) // 2] if je else None, "aufrufe_je_runde_median": sorted(r["aufrufe"] for r in ergebnisse if r.get("aufrufe"))[len([1 for r in ergebnisse if r.get("aufrufe")]) // 2] if any(r.get("aufrufe") for r in ergebnisse) else None,
+            "runden": len(ergebnisse), "runden_erledigt": ok_runde, "runden_erledigt_rate": round(ok_runde / max(len(ergebnisse), 1), 3), "runden_erledigt_in_grenze": ok_schnell,
             "szenarien": len(szenarien), "szenarien_erledigt": ok_szenario, "ersatzquote_szenario": round(ok_szenario / max(len(szenarien), 1), 3), "grenze_s": grenze_s,
             "szenario_ergebnis": {k: [r["id"] for r in rs if not r["bestanden"]] for k, rs in szenarien.items()}}
 
@@ -317,6 +321,10 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
         pr = K.evaluate(a, {"answer": r.get("answer", ""), "status": r.get("status", ""), "dateien": r.get("dateien") or [], "datei_inhalt": gelesen}, erlaubt_text if satz in ("alltag", "alltag2") else "")
         res = {"id": a["id"], "art": a["art"], "bestanden": pr["bestanden"], "gruende": pr["gruende"], "klasse": K.fehlerklasse(a, r.get("answer", ""), r.get("status", ""), pr["gruende"]), "sekunden": round(time.monotonic() - t0, 1), "tokens": r.get("tokens"), "werkzeug": r.get("werkzeug"),
                "kern": r.get("kern") or None, "antwort": (r.get("answer") or "")[:2000 if satz in ("alltag", "alltag2") else 500], "fehler": fehler, **({"sitzung": a.get("sitzung"), "frage": a["frage"], "datei": (r.get("dateien") or [{}])[0].get("name"), "datei_text": ((gelesen or {}).get("text") or "")[:1500]} if satz in ("alltag", "alltag2") else {}), "speicher_mb": r.get("peak_mb") or r.get("speicher_mb")}
+        z = (r.get("kern") or {}).get("zeiten") or {}
+        frist = lab.kern_frist() or 60.0
+        res.update({"zeit_ueberschritten": bool(not pr["bestanden"] and res["sekunden"] >= frist * 0.97), "modell_s": z.get("modell_s"), "werkzeug_s": round((z.get("werkzeug_s") or 0) + (z.get("netz_s") or 0), 2),
+                    "aufrufe": z.get("modellaufrufe"), "s_je_aufruf": round(z["modell_s"] / z["modellaufrufe"], 1) if z.get("modellaufrufe") and z.get("modell_s") else None, "frist_s": frist})  # time, model and tools apart: a failure at the limit is a time failure, not a wrong answer
         rep["ergebnisse"].append(res)
         rep["zusammenfassung"] = zusammenfassung(rep["ergebnisse"])
         if out:

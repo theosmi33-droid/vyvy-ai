@@ -150,6 +150,10 @@ class Lab:
 
     def set_web(self, on: bool) -> None:
         self.web_search = bool(on)
+        from vyvy_core import kern as _K
+
+        if _K.SUCHMOTOR["motor"] is not None:
+            _K.SUCHMOTOR["motor"].e.nutzer_erlaubt = bool(on)  # the switch of the person
 
     def new_session(self) -> str:
         """A new conversation: its own assistant state (the engine's follow-up memory) and its own plain conversations for modes B and C. Kept in memory only, until the person deletes it."""

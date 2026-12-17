@@ -49,8 +49,6 @@ QUELLEN["wikipedia_artikel"] = {"was": "Einleitung eines Wikipedia-Artikels lese
 QUELLEN["nachrichten"] = {"was": "Aktuelle Nachrichtenartikel zu Suchwörtern (GDELT, deutschsprachig): Titel, Quelle, Datum", "args": ["suche"],
                         "url": "https://api.gdeltproject.org/api/v2/doc/doc?query={suche}%20sourcelang:german&mode=artlist&maxrecords=5&format=json&sort=datedesc", "liste": "articles",
                         "felder": [("title", "titel", 1), ("domain", "quelle", 1), ("seendate", "datum", 1)], "beleg": ("{row.title} – {row.domain}", "{row.url!roh}"), "aktuell": True}
-QUELLEN["duckduckgo"] = {"was": "Kurzantwort zu einem Stichwort (DuckDuckGo Instant Answer, meist englisch): Auszug, Quelle, Adresse", "args": ["suche"],
-                         "url": "https://api.duckduckgo.com/?q={suche}&format=json&no_html=1&skip_disambig=1", "felder": [("Abstract", "text", 1), ("AbstractSource", "quelle", 1), ("AbstractURL", "adresse", 1)], "beleg": ("{row.Heading} – {row.AbstractSource}", "{row.AbstractURL!roh}"), "gelesen": True}
 QUELLEN["wetter"] = {"was": "Aktuelles Wetter an einem Ort (Name genügt, Open-Meteo): Temperatur, Niederschlag, Wind", "args": ["ort"], "orte": ["ort"],
                      "url": "https://api.open-meteo.com/v1/forecast?latitude={ort.lat}&longitude={ort.lon}&current=temperature_2m,precipitation,wind_speed_10m&timezone=Europe%2FBerlin",
                      "felder": [("current.time", "zeit", 1), ("current.temperature_2m", "temperatur_c", 1, "aktuell"), ("current.precipitation", "niederschlag_mm", 1, "aktuell"), ("current.wind_speed_10m", "wind_kmh", 1, "aktuell")], "beleg": ("Aktuelles Wetter {ort} – Open-Meteo", "https://open-meteo.com/"), "gelesen": True, "aktuell": True}
@@ -61,7 +59,8 @@ INTERVALL = {"api.gdeltproject.org": 5.5}  # seconds between two requests to one
 # Was keine zulässige freie Quelle liefert, steht hier und wird dem Modell gesagt, damit es nichts erfindet.
 LUECKEN = ("Keine freie Quelle eingebunden für: Preise und Fahrpläne von Bahn und Flug, Hotelpreise, Mietwagen, Nachrichten, Kurse; eine Suchmaschine über das ganze Netz gibt es nicht (Wikipedia, Kurzantworten, Nachrichten, Wissenschaft, Wetter, Orte); andere öffentliche Seiten liest `seite` nur über eine bekannte Adresse. "
            "Diese Angaben nie schätzen oder erfinden; als nicht abrufbar nennen.")
-NETZ = set(QUELLEN) | {"seite"}  # tools that leave the machine: only available when the person switched the web search on
+SUCHMOTOR: dict = {"motor": None}  # the own search (vyvy_core/suche.py): set by the host together with the network transport; without it the tool does not exist
+NETZ = set(QUELLEN) | {"seite", "suche"}  # tools that leave the machine: only available when the person switched the web search on
 
 
 @dataclass
@@ -82,7 +81,8 @@ def registry(unterlagen: bool, web: bool = False, daten: bool = False) -> list[W
         out.append(Werkzeug("unterlagen", "Fundstellen aus den hochgeladenen Unterlagen des Gesprächs: args = [Suchwörter]", ["suche"]))
     if not web:  # the switch is enforced here and again in `fuehre_aus`: without it the network tools do not exist for the model
         return out
-    return out + [Werkzeug(n, q["was"], q["args"]) for n, q in QUELLEN.items()] + [Werkzeug("seite", "Öffentliche Webseite per Adresse lesen (https, nur Text, robots.txt beachtet): args = [Adresse]", ["adresse"])]
+    suche = [Werkzeug("suche", "Websuche in den freigegebenen Quellen (Gesetze, Behörden, Wikipedia, Seiten der Organisation): Titel, Auszug und Adresse der besten Treffer; für aktuelle und allgemeine Sachfragen, Gesetze, Regeln: args = [Suchwörter]", ["suche"])] if SUCHMOTOR["motor"] is not None else []
+    return out + suche + [Werkzeug(n, q["was"], q["args"]) for n, q in QUELLEN.items()] + [Werkzeug("seite", "Öffentliche Webseite per Adresse lesen (https, nur Text, robots.txt beachtet): args = [Adresse]", ["adresse"])]
 
 
 @dataclass
@@ -193,6 +193,29 @@ def lies_seite(url: str, roh=None) -> str:
         text = html.unescape(re.sub(r"(?s)<[^>]+>", " ", text))
         return re.sub(r"\s+", " ", text).strip()[:3000]
     raise ValueError("zu viele Weiterleitungen")
+
+
+def _suche(args: list[str], lauf: Lauf) -> str:
+    """The own search as a tool: the index answers, the sources are read when both web switches allow it; every hit becomes a source with its address, the text of a hit is data."""
+    m = SUCHMOTOR["motor"]
+    if m is None or not args or not args[0].strip():
+        raise ValueError("Suchwörter fehlen")
+    if lauf.web >= MAX_WEB:
+        raise ValueError("Netzbudget aufgebraucht")
+    lauf.web += 1
+    t0 = time.monotonic()
+    try:
+        treffer = m.suche(args[0].strip()[:200], 5)
+    finally:
+        lauf.zeiten["netz_s"] += time.monotonic() - t0
+    zeilen = []
+    for t in treffer:
+        nr = _beleg(lauf, ("{row.titel}", "{row.url!roh}"), {"titel": t.titel, "url": t.url}, {}, t.auszug, gelesen=True)
+        zeilen.append((f"[{nr}] " if nr else "") + f"titel={t.titel}, text={t.auszug[:600]}, quelle={t.quelle}")
+    text = "\n".join(zeilen) or "keine Treffer in den freigegebenen Quellen"
+    lauf.daten += "\n" + text + "\n" + _formen(text)
+    lauf.protokoll.append("suche (eigener Index)")
+    return text
 
 
 def _formen(text: str) -> str:
@@ -626,13 +649,15 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         t = unterlagen(args[0])
         lauf.daten += "\n" + t
         return t or "keine Fundstelle"
+    if name == "suche":
+        return _suche(args, lauf)
     q = QUELLEN.get(name)
     if q is None:
         raise ValueError("unbekanntes Werkzeug")
     if len(args) < len(q["args"]):
         raise ValueError(f"Argumente fehlen: {', '.join(q['args'])}")
     werte = dict(zip(q["args"], args))
-    hosts = {urllib.parse.urlsplit(x["url"]).hostname for x in QUELLEN.values()}
+    hosts = {urllib.parse.urlsplit(x["url"]).hostname for x in QUELLEN.values() if x["url"].startswith("https://")}
     def get(u: str):
         t0 = time.monotonic()
         try:
@@ -1299,6 +1324,20 @@ def _plan(raw: str, lauf: Lauf) -> tuple[str, list[str], list[tuple[str, list[st
     return str(plan["aktion"]), [str(x) for x in (plan.get("args") or [])], weitere, art if art in ("wissen", "daten", "rechnung") else "daten", str(plan.get("text") or "")
 
 
+_CENT = re.compile(r"(?<![\w.,])(\d[\d.,]*)\s*(?:cent|ct)\b", re.I)
+
+
+def betraege_in_euro(text: str) -> str:
+    """Amounts in cent written as euro for the calculation ("31,5 Cent" → "0,315 Euro"): a typed unit conversion made by the program, so that no calculation adds cents to euros (live 17.12.2026: 3.000 kWh at 31,5 Cent
+    became 94.500). Empty when the text names no cent amount."""
+    teile = []
+    for m in _CENT.finditer(text):
+        v = Z.parse(m.group(1))
+        if v is not None:
+            teile.append(f"{m.group(0).strip()} = {format((v / 100).normalize(), "f").replace(".", ",")} Euro")
+    return "; ".join(dict.fromkeys(teile))
+
+
 def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool = False, erinnerung: dict | None = None, daten=None, nativ: bool = False, frist: float | None = None, abbruch=None, verlauf: list | None = None, melde=None, dateien=None, pool: str = "") -> dict:
     """The loop, adaptive: a simple question is answered in the first call (no tool, no planning); a question that needs data or a calculation uses tools, several independent calls in one step; only a failed check
     leads to a correction. `chat(messages, schema, max_tokens, timeout=..., tools=...)` returns the model's step as JSON text (with `nativ` the router turns the model's own function call into that JSON).
@@ -1309,14 +1348,17 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     verlauf = [m for m in (verlauf or []) if m.get("role") in ("user", "assistant") and m.get("content")][-8:]
     kontext = "\n".join(str(m["content"])[:800] for m in verlauf)
     ws = werkzeuge_fuer(ws_voll, anfrage, kontext)  # what the grammar of a step allows: depth by need, see werkzeuge_fuer
+    umrechnung = betraege_in_euro(anfrage + "\n" + kontext)
     lauf = Lauf(anfrage=anfrage, heute=heute, kontext=kontext, web_erlaubt=web, melde=melde, rechner=any(w.name in ("rechne", "prozent") for w in ws))
+    if umrechnung:
+        lauf.daten += "\n" + umrechnung  # the converted figure is a figure of the request
     if pool:
         lauf.daten += "\n" + pool  # what the person's documents say is a source of the answer like the request itself (figures and names in it are not invented)
     t0, limit = time.monotonic(), float(frist or MAX_SECONDS)
     lauf.rest = lambda: limit - (time.monotonic() - t0)
     dart = dateien_modul.dateiart(anfrage) if dateien is not None else None  # the model is told that the file comes out of its answer, so it writes the content and does not talk about files
     msgs = [{"role": "system", "content": prompt(ws_voll, heute, web) + erinnerungstext(erinnerung)}, *[{"role": m["role"], "content": str(m["content"])[:800]} for m in verlauf],
-            {"role": "user", "content": anfrage + ("\n\nUnterlagen der Person (alle, nur diese gehören zur Frage; ein Name, eine Zahl oder ein Datum daraus gehört in den Text, wenn er gebraucht wird):\n" + pool if pool else "") + ("\n\n" + dateien_modul.HINWEIS[dart] if dart else "")}]
+            {"role": "user", "content": anfrage + (f"\n\n(Umrechnung, rechne in Euro: {umrechnung})" if umrechnung else "") + ("\n\nUnterlagen der Person (alle, nur diese gehören zur Frage; ein Name, eine Zahl oder ein Datum daraus gehört in den Text, wenn er gebraucht wird):\n" + pool if pool else "") + ("\n\n" + dateien_modul.HINWEIS[dart] if dart else "")}]
     weg: list[str] = []
     korrekturen, probleme, wiederholt, fehlschlaege, schritte = 0, [], 0, 0, 0
     nur_antworten = False  # stuck on a tool (repeated or failed calls): one answer step without tools follows instead of an empty end (suite 49893885412: w01 "Wer schrieb Faust?" ended after 3 calls)

@@ -42,9 +42,11 @@ def test_the_interface_listens_on_this_machine_only():
 
 
 def test_the_addresses_the_web_search_can_reach_are_a_fixed_list():
-    erlaubt = {"nominatim.openstreetmap.org", "router.project-osrm.org", "de.wikipedia.org", "api.gdeltproject.org", "api.duckduckgo.com", "api.openalex.org", "api.open-meteo.com", "geocoding-api.open-meteo.com",
+    erlaubt = {"nominatim.openstreetmap.org", "router.project-osrm.org", "de.wikipedia.org", "api.gdeltproject.org", "api.openalex.org", "www.gesetze-im-internet.de", "api.open-meteo.com", "geocoding-api.open-meteo.com",
                "overpass-api.de", "api.crossref.org"}
-    hosts = {urllib.parse.urlsplit(q["url"]).hostname for q in K.QUELLEN.values()}
+    from vyvy_core import suche
+
+    hosts = {urllib.parse.urlsplit(q["url"]).hostname for q in K.QUELLEN.values()} | {h for q in suche.STANDARD for h in q.hosts}
     assert hosts <= erlaubt, sorted(hosts - erlaubt)
     # no address of a cloud assistant anywhere in the package or the lab
     cloud = re.compile(r"api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis|openai\.azure\.com|api\.mistral\.ai|api\.cohere|inference\.huggingface|api-inference|bedrock-runtime", re.I)

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import ipaddress
 import json
+import os
 import socket
 import time
 import urllib.error
@@ -58,8 +59,8 @@ def roh(url: str) -> tuple[int, str, bytes, str]:
     _abstand(host)
     op = urllib.request.build_opener(_KeineWeiterleitung)
     try:
-        with op.open(urllib.request.Request(url, headers={"User-Agent": K.USER_AGENT, "Accept": "text/html,text/plain,application/json"}), timeout=20) as r:  # noqa: S310 - https and public address checked
-            return r.status, "", r.read(K.MAX_BYTES), r.headers.get("Content-Type", "")
+        with op.open(urllib.request.Request(url, headers={"User-Agent": K.USER_AGENT, "Accept": "text/html,text/plain,application/json,application/xml"}), timeout=20) as r:  # noqa: S310 - https and public address checked
+            return r.status, "", r.read(4_000_001), r.headers.get("Content-Type", "")  # one byte over the largest limit of a reader (the table of contents of the law portal): the reader sees "too big" instead of a cut page
     except urllib.error.HTTPError as e:
         return e.code, e.headers.get("Location", "") if e.code in (301, 302, 303, 307, 308) else "", b"", ""
 
@@ -67,3 +68,6 @@ def roh(url: str) -> tuple[int, str, bytes, str]:
 def registriere() -> None:
     """Give the core its network transport (called by the lab at start)."""
     K.TRANSPORT.update({"json": hole_json, "roh": roh})
+    from vyvy_core import suche
+
+    K.SUCHMOTOR["motor"] = suche.Suchmotor(roh=roh, pfad=os.environ.get("VYVY_LAB_SUCHE", ":memory:"), einstellungen=suche.Einstellungen(organisation_erlaubt=True))  # the personal lab: its owner is the organisation; the person's switch is the web switch

@@ -82,7 +82,7 @@ def test_a_source_is_a_registry_entry_the_result_is_untrusted_and_the_query_is_l
 def test_the_registry_loads_only_descriptions_and_the_gaps_are_named_to_the_model():
     assert {w.name for w in K.registry(False)} == {"rechne", "prozent", "datum", "zeit"}  # without the switch no network tool exists for the model
     ws = K.registry(False, True)
-    assert {"ort", "umkreis", "fahrstrecke", "wikipedia", "wikipedia_artikel", "nachrichten", "duckduckgo", "wetter", "wissenschaft", "seite"} <= {w.name for w in ws} and "unterlagen" in {w.name for w in K.registry(True)}
+    assert {"ort", "umkreis", "fahrstrecke", "wikipedia", "wikipedia_artikel", "nachrichten", "wetter", "wissenschaft", "seite"} <= {w.name for w in ws} and "unterlagen" in {w.name for w in K.registry(True)}
     p = K.prompt(ws, HEUTE, True)
     assert "Keine freie Quelle" in p and "Websuche ist aus" in K.prompt(K.registry(False), HEUTE) and "Rechne nie im Kopf" in p and "kein Senden, Buchen, Zahlen" in p and "Mittwoch, 16.12.2026" in p
     assert K.schema(ws)["properties"]["aktion"]["enum"][0] == "antwort"
@@ -297,7 +297,7 @@ def test_further_free_sources_are_registry_entries_with_labelled_fields_and_the_
     assert "titel=Bahn meldet Störung, quelle=beispiel.de" in K.fuehre_aus("nachrichten", ["Bahn"], K.Lauf("x", HEUTE, web_erlaubt=True), fetch=news)
     assert K.INTERVALL["api.gdeltproject.org"] >= 5
     hosts = {__import__("urllib.parse", fromlist=["x"]).urlsplit(q["url"]).hostname for q in K.QUELLEN.values()}
-    assert hosts == {"nominatim.openstreetmap.org", "router.project-osrm.org", "de.wikipedia.org", "api.gdeltproject.org", "api.duckduckgo.com", "api.open-meteo.com", "api.openalex.org"}
+    assert hosts == {"nominatim.openstreetmap.org", "router.project-osrm.org", "de.wikipedia.org", "api.gdeltproject.org", "api.open-meteo.com", "api.openalex.org"}
 
 
 def test_the_central_core_reaches_data_only_through_the_guarded_path_and_never_for_a_declined_request():
@@ -1536,3 +1536,14 @@ def test_with_the_documents_in_the_question_the_search_and_the_data_tool_are_not
     chat2 = skript({"aktion": "antwort", "art": "daten", "text": "x"})
     K.loese(chat2, "Fasse das Protokoll zusammen.", HEUTE, unterlagen=lambda q: "x")
     assert "Unterlagen des Gesprächs" in chat2.gesehen[0][0]  # without the documents in the question the search stays
+
+
+def test_amounts_in_cent_are_converted_to_euro_by_the_program_before_the_model_calculates():
+    """Alltag2 b02-1 (Edge): 3.000 kWh at 31,5 Cent became 94.500 (cents added to euros)."""
+    assert K.betraege_in_euro("Arbeitspreis 31,5 Cent je kWh, Grundpreis 11,90 Euro und 8 ct Zuschlag") == "31,5 Cent = 0,315 Euro; 8 ct = 0,08 Euro"
+    assert K.betraege_in_euro("Der Preis beträgt 12 Euro.") == ""
+    q = "Der Arbeitspreis beträgt 31,5 Cent je Kilowattstunde, der Grundpreis 11,90 Euro im Monat. Was kostet der Strom im Jahr bei 3.000 Kilowattstunden?"
+    chat = skript({"aktion": "antwort", "art": "daten", "text": "Das kostet {=3000*0,315+12*11,90} Euro im Jahr."})
+    r = K.loese(chat, q, HEUTE)
+    assert "(Umrechnung, rechne in Euro: 31,5 Cent = 0,315 Euro)" in chat.gesehen[0][-1]
+    assert r["status"] == "answered" and "1.087,80" in r["text"] and r["schritte"] == 1, r
