@@ -828,6 +828,8 @@ class Assistant:
     def _compound(self, who: Identity, utterance: str, catalog: dict) -> Answer | None:
         """Two requests in one sentence ("Was habe ich morgen und was ist überfällig?"): each part is routed and answered on its own and the answers are put together. It counts as compound only if at
         least two parts lead to DIFFERENT tools; anything else ("die Mail von Peter und Anna") goes the normal single way. A part that cannot be answered is reported as such, never dropped."""
+        if T.arith_intent(utterance) or (len(T.numbers_in_text(utterance)) >= 2 and re.search(r"(?i)\b(?:minuten|stunden)\b", utterance) and re.search(r"(?i)\bwann\b|\bwie\s+(?:viel|lange|spät)", utterance)):
+            return None  # one calculation over several sentences is one concern: split, a part went to the calendar ("Ich muss um 9:00 Uhr da sein, die Anreise dauert …"; lab suite d08, s06)
         parts = self._parts(utterance)
         strict = False
         if len(parts) < 2:  # an enumeration without a connecting word ("Termine morgen, überfällige Aufgaben"): accepted only if EVERY item is a request of its own

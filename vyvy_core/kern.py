@@ -370,6 +370,30 @@ def _fremde_daten(arg: str, lauf: Lauf) -> str | None:
     return None
 
 
+_DAUER = re.compile(r"(?i)(\d+(?:[.,]\d+)?)\s*(?:stunden?|std\.?|h\b)(?:\s*(?:und\s+)?(\d+)\s*(?:minuten|min\.?))?|(\d+)\s*(?:minuten|min\.?)\b")
+
+
+def _fremde_dauer(minuten: Decimal, lauf: Lauf) -> str | None:
+    """A duration passed to zeit that no sum of the durations the request names (and of the figures the tools returned) gives: the model added something that is not there
+    (suite 49974731838 d08: 350 minutes for "3 Stunden 20 Minuten, dazu 30 Minuten Puffer", 03:10 instead of 05:10). Without any duration in the request nothing is checked."""
+    from itertools import combinations
+
+    gegeben = []
+    for m in _DAUER.finditer(lauf.kontext + "\n" + lauf.anfrage):
+        if m.group(3):
+            gegeben.append(Decimal(m.group(3)))
+        else:
+            gegeben.append(Decimal(m.group(1).replace(",", ".")) * 60 + Decimal(m.group(2) or 0))
+    if not gegeben:
+        return None
+    pool = (gegeben + sorted(T.numbers_in_text(lauf.daten) - T.numbers_in_text(lauf.kontext + "\n" + lauf.anfrage) - set(gegeben)))[:10]  # durations a tool returned (a driving time), never loose figures of the request
+    summen = {sum(c, Decimal(0)) for r in range(1, len(pool) + 1) for c in combinations(pool, r)} | set(lauf.rechnungen.values())
+    if any(abs(minuten - s) < Decimal("0.5") for s in summen):
+        return None
+    return (f"{T.de_number(minuten.normalize())} Minuten ergeben sich nicht aus den Dauern der Anfrage ({', '.join(T.de_number(g.normalize()) + ' Minuten' for g in gegeben)}): "
+            "rechne nur mit dem, was dort steht")
+
+
 def _ohne_werkzeug(grund: str, lauf: Lauf) -> str:
     """The error of a tool called without anything to calculate, with the way on: the request itself (suite 49947200417 g17-1: told only "antworte direkt", the model answered
     "Ich kann keine Rechnung erstellen …" instead of the cancellation it was asked for)."""
@@ -519,10 +543,13 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             if t0 is None:
                 raise ValueError
             t1 = t0 + dt.timedelta(minutes=_minuten(" ".join(args[1:])))
+            t1 = (t1 + dt.timedelta(seconds=30)).replace(second=0, microsecond=0)  # to the nearest minute; strftime cut 00:52:54 to 00:52
         except (ValueError, IndexError):
             if not re.search(r"\d", " ".join(args)):  # nothing to calculate (suite 49947200417 g17-2, g24-2, g25-2: a cancellation, a translation and a plan went to zeit without any time)
                 raise ValueError(_ohne_werkzeug("zeit braucht einen Zeitpunkt und eine Dauer", lauf)) from None
             raise ValueError("Format: Zeitpunkt (TT.MM.JJJJ HH:MM oder HH:MM) und Dauer (Minuten oder 3 Stunden 20 Minuten)") from None
+        if (fremd := _fremde_dauer(abs(Decimal(str(round((t1 - t0).total_seconds() / 60, 4)))), lauf)):
+            raise ValueError(fremd)
         t = f"{T.WEEKDAYS[t1.weekday()]}, {t1.strftime('%d.%m.%Y %H:%M')} Uhr"
         lauf.daten += "\n" + t
         return t

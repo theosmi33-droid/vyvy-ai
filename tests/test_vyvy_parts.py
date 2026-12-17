@@ -112,3 +112,16 @@ def test_the_router_is_told_what_was_asked_before_only_with_the_switch():
         a.ask(cases.ANNA, "Was steht morgen an?", {})
         a.ask(cases.ANNA, "Und wie sieht es mit dem Rest der Woche für Kundentermine aus?", {})
         assert (any("Vorher fragte die Person: „Was steht morgen an?“" in s for s in seen)) is ctx
+
+
+def test_one_calculation_over_several_sentences_is_never_split_into_parts():
+    """Lab suite (Edge 49974727630) d08 and s06: "Ich muss um 9:00 Uhr da sein, die Anreise dauert 3 Stunden 20 Minuten, dazu 30 Minuten Puffer. Wann …?" was split and one part
+    went to the calendar ("Einen Termin … finde ich nicht"). A calculation is one concern; an enumeration of different requests is still split."""
+    def script(text):
+        return {"tool": "calendar_find", "query": "Termin um 9:00 Uhr"} if "9:00" in text else {"tool": "none"}
+
+    a = _assistant(script, False)
+    for frage in ("Ich muss um 9:00 Uhr da sein, die Anreise dauert 3 Stunden 20 Minuten, dazu 30 Minuten Puffer. Wann muss ich spätestens losfahren?",
+                  "Ein Projekt hat ein Budget von 20.000 Euro netto. Bereits ausgegeben sind 7.450 Euro netto und eine Rechnung über 4.760 Euro brutto bei 19 Prozent liegt vor. Wie viel Budget bleibt netto?"):
+        assert a._compound(cases.ANNA, frage, {}) is None, frage
+    assert _assistant(_script, False)._compound(cases.ANNA, UTTERANCE, {}) is not None  # two different requests stay two parts

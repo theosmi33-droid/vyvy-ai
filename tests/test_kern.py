@@ -1231,3 +1231,18 @@ def test_a_rate_next_to_brutto_or_netto_is_a_tax_even_when_a_discount_follows():
     assert "= 60" in K.fuehre_aus("prozent", ["anteil", "netto", "2", "skonto"], lauf)
     with pytest.raises(ValueError, match="mindern"):
         K.fuehre_aus("prozent", ["aufschlag", "3570", "2"], lauf)
+
+
+def test_a_duration_must_be_made_of_the_durations_the_request_gives():
+    """Suite 49974731838 (Professional) d08: zeit(09:00, -350) for "3 Stunden 20 Minuten, dazu 30 Minuten Puffer" → "spätestens um 03:10 Uhr losfahren" (right: 05:10)."""
+    f = "Ich muss um 9:00 Uhr da sein, die Anreise dauert 3 Stunden 20 Minuten, dazu 30 Minuten Puffer. Wann muss ich spätestens losfahren?"
+    with pytest.raises(ValueError, match="350 Minuten ergeben sich nicht"):
+        K.fuehre_aus("zeit", ["17.12.2026 09:00", "-350"], K.Lauf(anfrage=f, heute=HEUTE))
+    assert "05:10" in K.fuehre_aus("zeit", ["17.12.2026 09:00", "-230"], K.Lauf(anfrage=f, heute=HEUTE))
+    assert "05:40" in K.fuehre_aus("zeit", ["17.12.2026 09:00", "-200"], K.Lauf(anfrage=f, heute=HEUTE))  # a single given duration is allowed
+    lauf = K.Lauf(anfrage="Und wenn er 20 Minuten länger dauert?", heute=HEUTE, kontext="Ein Termin beginnt um 13:15 Uhr und dauert 50 Minuten.")
+    assert "14:25" in K.fuehre_aus("zeit", ["13:15", "70"], lauf)  # durations of the conversation add up
+    lauf = K.Lauf(anfrage="Wann muss ich in München losfahren, um mit 30 Minuten Puffer um 9:00 Uhr in Hamburg zu sein?", heute=HEUTE)
+    lauf.daten += "\nfahrstrecke: 776,7 km, 457,1 Minuten"
+    assert "00:53" in K.fuehre_aus("zeit", ["17.12.2026 09:00", "-487,1"], lauf)  # a driving time the tool returned counts
+    assert "12:00" in K.fuehre_aus("zeit", ["11:30", "30"], K.Lauf(anfrage="Um 11:30 Uhr, wann ist es eine halbe Stunde später?", heute=HEUTE))  # no duration written as figures: not checked
