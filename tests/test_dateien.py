@@ -132,3 +132,14 @@ def test_the_web_route_serves_a_file_only_as_a_download():
     r = c.get(f"/api/dateien/{sid}/Notiz.txt")
     assert r.status_code == 200 and r.text.strip() == "Hallo" and "attachment" in r.headers["content-disposition"] and r.headers["x-content-type-options"] == "nosniff"
     assert c.get(f"/api/dateien/{sid}/..%2FNotiz.txt").status_code == 404 and c.get("/api/dateien/fremd/Notiz.txt").status_code == 404 and c.get(f"/api/dateien/{sid}/nicht-da.txt").status_code == 404
+
+
+def test_a_table_written_as_a_list_still_becomes_a_table_with_a_real_sum(tmp_path):
+    """Live 17.12.2026 (Codespace, Edge): "Erstelle mir eine Excel-Datei mit den Positionen: Wartung 250 Euro, Ersatzteile 1.599 Euro und eine Summenzeile" produced one text column
+    ("- Wartung 250 Euro") and no sum. The model wrote a list; the tool reads it as the table that was meant."""
+    assert D.tabellenzeilen("- Wartung 250 Euro\n- Ersatzteile 1.599 Euro\n- Summenzeile") == [["Wartung", "250"], ["Ersatzteile", "1.599"], ["Summenzeile", "=SUM(B1:B2)"]]
+    assert D.tabellenzeilen("1. Miete: 1.200,50\n2) Strom 85\nGesamt =SUMME(oben)") == [["Miete", "1.200,50"], ["Strom", "85"], ["Gesamt", "=SUM(B1:B2)"]]
+    r = D.erzeuge("xlsx", "Kosten", "Position;Betrag\nWartung;250\nErsatzteile;1.599\nSumme;=SUMME(oben)", tmp_path)
+    ws = openpyxl.load_workbook(r["pfad"]).active
+    assert [[c.value for c in row] for row in ws.iter_rows()] == [["Position", "Betrag"], ["Wartung", 250], ["Ersatzteile", 1599], ["Summe", "=SUM(B1:B3)"]]
+    assert D.tabellenzeilen("Summe") == [["Summe"]]  # no row above: nothing to sum

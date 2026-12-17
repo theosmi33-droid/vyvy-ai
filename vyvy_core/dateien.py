@@ -49,6 +49,42 @@ def _zelle(text: str):
     return t
 
 
+_LABEL_ZAHL = re.compile(r"^(?P<label>.*?\S)[\s:]+(?P<zahl>[-+]?\d[\d.,’' ]*\d|[-+]?\d)\s*(?P<einheit>€|euro|eur|chf|fr\.|%|prozent)?\s*$", re.I)
+
+
+def tabellenzeilen(inhalt: str) -> list[list[str]]:
+    """The rows of a table as the person means them, also when the model wrote a list: a list sign or numbering in front goes, "Wartung 250 Euro" becomes the two cells "Wartung" and "250",
+    and "=SUMME(oben)" becomes the sum of the cells above in that column (live 17.12.2026: the model wrote "- Wartung 250 Euro" lines and no sum, the file had one text column)."""
+    zeilen = []
+    for roh in inhalt.strip().split("\n"):
+        zeile = re.sub(r"^\s*(?:[-*•]\s+|\d{1,2}[.)]\s+)", "", roh).rstrip()
+        if not zeile.strip():
+            continue
+        zellen = re.split(r"\t|;", zeile)
+        if len(zellen) == 1 and (m := _LABEL_ZAHL.match(zeile)) and not zeile.lstrip().startswith("="):
+            zellen = [m.group("label").strip(" :"), m.group("zahl").strip()]
+        if len(zellen) == 1 and (m := re.match(r"^(?P<label>.*?\S)\s+(?P<f>=\s*(?:SUM|SUMME)\(\s*(?:oben|above)\s*\))\s*$", zeile, re.I)):
+            zellen = [m.group("label"), m.group("f")]
+        elif len(zellen) == 1 and re.match(r"(?i)^(?:summe|summenzeile|gesamt|gesamtsumme|total)\b[\s:]*$", zeile) and zeilen:
+            zellen = [zeile.strip(" :"), "=SUMME(oben)"]  # a row that only names the sum is the sum of the column above
+        zeilen.append([z.strip() for z in zellen])
+    for r, zeile in enumerate(zeilen, 1):
+        for c, zelle in enumerate(zeile, 1):
+            if re.fullmatch(r"=\s*(?:SUM|SUMME)\(\s*(?:oben|above)\s*\)", zelle, re.I) and r > 1:
+                spalte = openpyxl_spalte(c)
+                zeile[c - 1] = f"=SUM({spalte}1:{spalte}{r - 1})"
+    return zeilen
+
+
+def openpyxl_spalte(c: int) -> str:
+    """Column number to letters (1 = A)."""
+    out = ""
+    while c:
+        c, rest = divmod(c - 1, 26)
+        out = chr(65 + rest) + out
+    return out
+
+
 def erzeuge(art: str, name: str, inhalt: str, ordner: Path) -> dict:
     """Write one file; returns {"name", "pfad", "art", "groesse"}. Raises ValueError for a refused request."""
     art = str(art).strip().lower().lstrip(".")
@@ -92,8 +128,8 @@ def erzeuge(art: str, name: str, inhalt: str, ordner: Path) -> dict:
             raise ValueError("Excel-Dateien sind in dieser Umgebung nicht eingerichtet (openpyxl fehlt)") from None
         wb = openpyxl.Workbook()
         ws = wb.active
-        for r, zeile in enumerate(inhalt.strip().split("\n"), 1):
-            for c, zelle in enumerate(re.split(r"\t|;", zeile), 1):
+        for r, zeile in enumerate(tabellenzeilen(inhalt), 1):
+            for c, zelle in enumerate(zeile, 1):
                 w = _zelle(zelle)
                 z = ws.cell(row=r, column=c, value=str(w) if isinstance(w, _Text) else w)
                 if isinstance(w, _Text):
