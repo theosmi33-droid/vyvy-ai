@@ -166,6 +166,34 @@ def _roh(url: str) -> tuple[int, str, bytes, str]:
     return TRANSPORT["roh"](url)
 
 
+def _robots_regeln(host: str, roh) -> urllib.robotparser.RobotFileParser:
+    """robots.txt of the host, by the same rule as the own search (vyvy_core/suche.py, RFC 9309): up to five redirects, each https on the standard port; 200 is read; 404 and other 4xx mean no
+    restriction, 401/403 do not; 5xx, an unreachable host or too many redirects: nothing is read from this host (not kept, the network may be back next time). A rule read is kept 24 hours."""
+    alt = _ROBOTS.get(host)
+    if alt and time.time() - alt[1] < 24 * 3600:
+        return alt[0]
+    rp = urllib.robotparser.RobotFileParser()
+    u = f"https://{host}/robots.txt"
+    try:
+        for _ in range(6):
+            st, ort, body, *_ = roh(u)
+            if not ort:
+                break
+            u = urllib.parse.urljoin(u, ort)
+            q = urllib.parse.urlsplit(u)
+            if q.scheme != "https" or not q.hostname or q.username or q.port not in (None, 443):
+                raise ValueError("Weiterleitung nicht erlaubt")
+        else:
+            raise ValueError("zu viele Weiterleitungen")
+        if ort or st >= 500 or st in (401, 403) or not 200 <= st < 500 or 300 <= st < 400:
+            raise ValueError(f"Status {st}")
+    except (ValueError, OSError) as e:
+        raise ValueError("robots.txt der Seite nicht lesbar, deshalb lese ich dort nichts") from e
+    rp.parse(body.decode("utf-8", "replace").splitlines() if st == 200 else [])
+    _ROBOTS[host] = (rp, time.time())
+    return rp
+
+
 def lies_seite(url: str, roh=None) -> str:
     """A public https page as plain text (at most 3000 characters). Up to three redirects, each hop checked again (https, public address); robots.txt of the host is obeyed; only text types; no script, no style, no markup."""
     roh = roh or _roh
@@ -173,15 +201,7 @@ def lies_seite(url: str, roh=None) -> str:
         p = urllib.parse.urlsplit(url)
         if p.scheme != "https" or not p.hostname or p.username or (p.port not in (None, 443)):
             raise ValueError("nur https-Adressen auf dem Standardport")
-        if p.hostname not in _ROBOTS:
-            rp = urllib.robotparser.RobotFileParser()
-            try:
-                st, _, body, _ = roh(f"https://{p.hostname}/robots.txt")
-                rp.parse(body.decode("utf-8", "replace").splitlines() if st == 200 else [])
-            except (ValueError, OSError):
-                rp.parse([])
-            _ROBOTS[p.hostname] = rp
-        if not _ROBOTS[p.hostname].can_fetch(USER_AGENT, url):
+        if not _robots_regeln(p.hostname, roh).can_fetch(USER_AGENT, url):
             raise ValueError("robots.txt der Seite verbietet das Lesen")
         status, ort, body, ctype = roh(url)
         if ort:

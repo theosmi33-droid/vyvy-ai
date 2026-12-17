@@ -1547,3 +1547,41 @@ def test_amounts_in_cent_are_converted_to_euro_by_the_program_before_the_model_c
     r = K.loese(chat, q, HEUTE)
     assert "(Umrechnung, rechne in Euro: 31,5 Cent = 0,315 Euro)" in chat.gesehen[0][-1]
     assert r["status"] == "answered" and "1.087,80" in r["text"] and r["schritte"] == 1, r
+
+
+def test_the_page_reader_follows_the_robots_rule_of_the_search_unreadable_means_nothing_from_this_host():
+    """Same rule as vyvy_core/suche.py (auditor 17.12.2026): before, an unreadable robots.txt counted as "no restriction"."""
+    seite = b"<html><body><p>Inhalt</p></body></html>"
+
+    def netz(robots):
+        gelesen = []
+
+        def roh(u):
+            gelesen.append(u)
+            return robots(u) if "robots" in u else (200, "", seite, "text/html")
+
+        return roh, gelesen
+
+    def kaputt(u):
+        raise OSError("Netz weg")
+
+    for robots in (kaputt, lambda u: (500, "", b"", ""), lambda u: (503, "", b"", ""), lambda u: (403, "", b"", ""), lambda u: (401, "", b"", ""),
+                   lambda u: (301, "http://example.org/robots.txt", b"", ""), lambda u: (301, "https://example.org/robots.txt?" + str(len(u)), b"", "")):
+        K._ROBOTS.clear()
+        roh, gelesen = netz(robots)
+        with pytest.raises(ValueError, match="robots"):
+            K.lies_seite("https://example.org/seite", roh)
+        assert "https://example.org/seite" not in gelesen  # the page itself is never asked for
+    K._ROBOTS.clear()
+    roh, gelesen = netz(lambda u: (404, "", b"", ""))
+    assert K.lies_seite("https://example.org/seite", roh) == "Inhalt"  # no robots.txt: no restriction
+    K._ROBOTS.clear()
+    roh, _ = netz(lambda u: (301, "https://example.org/robots-neu.txt", b"", "") if u.endswith("/robots.txt") else (200, "", b"User-agent: *\nDisallow: /seite\n", "text/plain"))
+    with pytest.raises(ValueError, match="robots.txt der Seite verbietet"):
+        K.lies_seite("https://example.org/seite", roh)  # the rules behind a redirect count
+    K._ROBOTS.clear()
+    roh, _ = netz(kaputt)
+    with pytest.raises(ValueError):
+        K.lies_seite("https://example.org/seite", roh)
+    roh, _ = netz(lambda u: (404, "", b"", ""))
+    assert K.lies_seite("https://example.org/seite", roh) == "Inhalt"  # a failure is not kept: the network is back, the page is read
