@@ -776,6 +776,9 @@ _ZEIT_SIGNAL = re.compile(r"(?i)\d|\b(?:wochentag\w*|datum|kalenderwoche\w*|woch
                           + _ZAHLWORT_RX + r"\s+(?:minuten|stunden|tage|tagen|wochen|monate|monaten|jahre|jahren)\b")
 
 
+_DATUM_RECHNEN = re.compile(r"(?i)\b(?:heute|morgen|übermorgen|uebermorgen|gestern|nächste\w*|naechste\w*|kommende\w*|letzte\w*|vorige\w*|wann|wochentag\w*|kalenderwoche\w*|ostern|weihnacht\w*|silvester|feiertag\w*)\b|\bin\s+(?:\d+|\w+)\s+(?:tag|woche|monat|jahr)\w*|\b(?:tage|tagen|wochen|monate|monaten|jahre|jahren)\s+(?:nach|vor|später|spaeter|früher|frueher)\b")
+
+
 def werkzeuge_fuer(ws: list[Werkzeug], anfrage: str, kontext: str = "") -> list[Werkzeug]:
     """The depth of a run by need, inside the one core: a request that names neither a figure, a calculation, a time nor a date and asks for no data and no web needs no tool, so the first step
     can only answer – ONE model call instead of two (measured: on Edge a plain question like "Wie heißt die Hauptstadt von Australien?" first called rechne, was refused and asked again: 59 of 155
@@ -790,7 +793,7 @@ def werkzeuge_fuer(ws: list[Werkzeug], anfrage: str, kontext: str = "") -> list[
         aus |= {"rechne", "prozent"}
     if not zeit_rechnen:
         aus |= {"zeit"}
-    if not zeit:
+    if not zeit or (arbeitsauftrag(anfrage, kontext) and not braucht_rechnung(anfrage) and not _DATUM_RECHNEN.search(text)):  # a plan or a letter with weekdays and times IN it ("Montag Team-Meeting 9 Uhr") asks for no date to work out (live 17.12.2026: four needless date calls, 28 s for a table)
         aus |= {"datum"}
     return [w for w in ws if w.name not in aus]
 

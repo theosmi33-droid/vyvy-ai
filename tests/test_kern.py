@@ -1400,3 +1400,12 @@ def test_a_figure_without_a_source_is_answered_with_how_to_get_it_one_step_at_a_
     korrektur = [m for m in chat.gesehen[2] if "Angaben ohne Quelle" in m]
     assert korrektur and "eigenen Schritt" in korrektur[0], chat.gesehen[2]
     assert r["status"] == "answered" and "405 Euro" in r["text"] and "76,95" in r["text"] and "481,95" in r["text"], r
+
+
+def test_a_plan_or_letter_with_weekdays_in_it_gets_no_date_tool_unless_a_date_is_to_be_worked_out():
+    """Live 17.12.2026 (Codespace, Edge): "Excel-Datei mit einem Wochenplan: Montag Team-Meeting 9 Uhr, …" took four needless date calls and 28 s; the weekdays are the content."""
+    namen = lambda a: {w.name for w in K.werkzeuge_fuer(K.registry(False), a)}  # noqa: E731
+    assert "datum" not in namen("Erstelle mir eine Excel-Datei mit einem Wochenplan: Montag Team-Meeting 9 Uhr, Dienstag Kundentermin 14 Uhr, Mittwoch Schulung 10 Uhr.")
+    assert "datum" not in namen("Schreibe eine kurze Absage für den Termin am Montag um 10 Uhr.")
+    assert "datum" in namen("Schreibe eine Mail, dass unser Termin in zwei Wochen stattfindet, und nenne das Datum.")
+    assert "datum" in namen("Welcher Wochentag ist der 24.12.2027?") and "datum" in namen("Was ist nächsten Dienstag für ein Datum?")
