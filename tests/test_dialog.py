@@ -184,3 +184,16 @@ def test_a_text_about_a_reminder_is_a_text_to_write_and_no_reminder_for_the_pers
     b, m = _modell("x")
     r2 = dialog.antworte(_assistent(b), acc.ANNA, "Erinnere mich morgen um 9 Uhr an den Zahnarzt.", acc.CATALOG, modus="zentral")
     assert m["kern"] == 0 and not r2.trace["kern_versucht"]
+
+
+def test_the_router_does_not_answer_behind_the_solver_by_default_in_the_lab_and_the_product():
+    import inspect
+
+    assert inspect.signature(dialog.antworte).parameters["rueckfall"].default is False
+    import cloud_lab as L
+
+    lab = L.Lab("http://127.0.0.1:1", "http://127.0.0.1:1", meta={"profil": "TEST"}, chats={})
+    assert lab.rueckfall is False
+    import lab_suite as S
+
+    assert S.WEGE["Z"][1]["rueckfall"] is True and S.WEGE["K"][1]["rueckfall"] is False  # the comparison stays measurable
