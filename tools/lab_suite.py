@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import sys
 import statistics
 import time
 from decimal import Decimal
@@ -248,10 +249,29 @@ def aufgaben_satz(satz: str = "alt") -> list[dict]:
     return alle()
 
 
+def umgebung(lab) -> dict:
+    """What a result was measured with, written into the result itself: the profile and the SHA-256 of the model file and the commit of the runtime (as the product start path checked them), the commit of this code
+    and the versions of the libraries the product uses. A measurement without it cannot be compared with another environment (parity finding 17.12.2026: the result files carried an empty `meta`)."""
+    import importlib.metadata as md
+    import subprocess
+
+    bib = {}
+    for name in ("Babel", "Pint", "python-docx", "openpyxl", "reportlab", "pypdf", "pillow"):
+        try:
+            bib[name] = md.version(name)
+        except md.PackageNotFoundError:
+            bib[name] = None  # missing: the files or the unit check of this run are not what the product does
+    try:
+        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=Path(__file__).resolve().parent.parent, timeout=10).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        commit = ""
+    return {**(lab.meta or {}), **(getattr(getattr(lab, "backend", None), "meta", None) or {}), "code_commit": commit, "bibliotheken": bib, "python": sys.version.split()[0]}
+
+
 def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, log=print, satz: str = "alt") -> dict:
     """One way over the whole suite, resumable: written after every task. The conversations keep their session; each single task starts a new one."""
     out = Path(out) if out else None
-    rep = json.loads(out.read_text(encoding="utf-8")) if out and out.is_file() else {"weg": weg, "satz": satz, "meta": lab.meta, "ergebnisse": []}
+    rep = json.loads(out.read_text(encoding="utf-8")) if out and out.is_file() else {"weg": weg, "satz": satz, "meta": umgebung(lab), "ergebnisse": []}
     done = {r["id"] for r in rep["ergebnisse"]}
     mode, flags = WEGE[weg]
     for k, v in flags.items():

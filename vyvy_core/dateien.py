@@ -61,7 +61,8 @@ _KEIN_TEXT = re.compile(r"(?i)keine\s+geprüfte\s+antwort|geprüfte\s+antwort\s+
 def umwandlung(anfrage: str, verlauf: list) -> str | None:
     """A request that only asks to put the answer of the turn before into a file ("Mach daraus bitte eine Word-Datei."): that answer, unchanged (what is read is what is given, no new writing that
     could add a weekday nobody gave). None for anything else – a change ("… und kürze es"), no earlier answer, an earlier refusal – then the model writes."""
-    if not dateiart(anfrage) or len(anfrage.split()) > 9 or not _RUECKBEZUG.search(anfrage) or _AENDERUNG.search(anfrage):
+    nur_format = re.fullmatch(r"(?i)\W*(?:(?:bitte|und|jetzt|nun|noch|das|es|auch)\s+)*als\s+(?:word|excel|pdf|csv|docx|xlsx)(?:-?(?:datei|dokument|tabelle))?(?:\s+(?:bitte|speichern|ausgeben))?\W*", anfrage.strip())
+    if not dateiart(anfrage) or len(anfrage.split()) > 9 or not (nur_format or (_RUECKBEZUG.search(anfrage) and not _AENDERUNG.search(anfrage))):  # "Als PDF bitte.": the format alone names no earlier text, but there is nothing else it can mean
         return None
     if not verlauf or verlauf[-1].get("role") != "assistant":
         return None

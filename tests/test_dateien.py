@@ -380,3 +380,23 @@ def test_the_everyday_scenarios_are_connected_and_their_documents_are_readable_b
     rep = S.ersatzquote([{"id": "x1", "art": "Alltag Test", "sitzung": "s1", "bestanden": True, "sekunden": 20}, {"id": "x2", "art": "Alltag Test", "sitzung": "s1", "bestanden": True, "sekunden": 70},
                          {"id": "y1", "art": "Alltag Test", "sitzung": "s2", "bestanden": True, "sekunden": 5}])
     assert rep["szenarien"] == 2 and rep["szenarien_erledigt"] == 1 and rep["runden_erledigt"] == 3 and rep["runden_erledigt_in_grenze"] == 2  # a scenario with an answer over a minute is not finished
+
+
+def test_a_suite_result_carries_the_environment_it_was_measured_in(tmp_path):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import cloud_lab as L
+    import lab_suite as S
+
+    lab = L.Lab("http://127.0.0.1:1", "http://127.0.0.1:1", meta={"profil": "TEST"}, chats={})
+    meta = S.umgebung(lab)
+    assert meta["profil"] == "TEST" and meta["python"].count(".") == 2
+    assert set(meta["bibliotheken"]) == {"Babel", "Pint", "python-docx", "openpyxl", "reportlab", "pypdf", "pillow"} and all(meta["bibliotheken"].values()), meta  # nothing missing here
+
+
+def test_a_request_that_only_names_the_format_puts_the_answer_before_into_that_file():
+    """"Als PDF bitte." after a letter (a daily phrase): the answer before, unchanged; a request that adds a change goes to the model."""
+    verlauf = [{"role": "user", "content": "Schreibe eine Absage."}, {"role": "assistant", "content": "Sehr geehrte Damen und Herren,\n\nich sage ab.\n\nMit freundlichen Grüßen\n[Name]"}]
+    for frage in ("Als PDF bitte.", "Bitte als Word-Datei.", "Und jetzt als Excel", "Mach daraus bitte eine Word-Datei."):
+        assert D.umwandlung(frage, verlauf), frage
+    for frage in ("Als PDF bitte und kürze den Text.", "Als Word-Datei: Mach den Ton lockerer.", "Wie funktioniert als PDF speichern?", "Erstelle eine Rechnung als PDF."):
+        assert D.umwandlung(frage, verlauf) is None, frage
