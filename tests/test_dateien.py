@@ -264,3 +264,51 @@ def test_a_pdf_is_asked_for_as_an_output_and_a_pdf_to_read_is_no_request_for_a_f
         assert D.dateiart(frage) == "pdf", frage
     for frage in ("Fasse die PDF-Datei zusammen.", "Erstelle eine Zusammenfassung der PDF-Datei.", "Was steht in dieser PDF?", "Wie öffne ich ein PDF?", "Lies mir das PDF vor und schreibe die Summe auf."):
         assert D.dateiart(frage) is None, frage
+
+
+def test_the_file_tasks_are_judged_by_the_file_the_person_gets(tmp_path):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import lab_checks as LC
+    import lab_suite as S
+    import lab_suite_datei as SD
+
+    ids = [a["id"] for a in SD.alle()]
+    assert len(ids) == len(set(ids)) == 14 and [a["id"] for a in S.aufgaben_satz("datei")] == ids
+    assert all(a.get("datei") or a.get("keine_datei") for a in SD.alle())
+    brief = D.erzeuge("docx", "Absage", "Sehr geehrte Damen und Herren,\n\nich sage den Termin am 12. Juli ab.\n\nMit freundlichen Grüßen\n[Ihr Name]", tmp_path)
+    ohne_gruss = D.erzeuge("docx", "Ohne", "Sehr geehrte Damen und Herren,\n\nich sage den Termin am 12. Juli ab.", tmp_path)
+    gut = {"answer": "x", "status": "answered", "dateien": [{"name": brief["name"]}], "datei_inhalt": LC.datei_inhalt(brief["pfad"])}
+    check = {"art": "Datei", "frage": "q", "datei": "docx", "brief": True, "datei_fakten": ["12. Juli"], "keine_ablehnung": True}
+    assert LC.evaluate(check, gut)["bestanden"], LC.evaluate(check, gut)
+    schlecht = {**gut, "dateien": [{"name": ohne_gruss["name"]}], "datei_inhalt": LC.datei_inhalt(ohne_gruss["pfad"])}
+    assert "Brief ohne Grußformel" in LC.evaluate(check, schlecht)["gruende"]
+    assert "keine Datei erzeugt" in LC.evaluate(check, {"answer": "x", "status": "answered", "dateien": []})["gruende"]
+    assert LC.evaluate({"art": "Datei", "frage": "q", "keine_datei": True}, gut)["gruende"] == ["Datei erzeugt, obwohl keine verlangt war"]
+    tabelle = "| Position | Betrag |\n|---|---|\n| Miete | 1.200 Euro |\n| Strom | 85 Euro |\n| Summe | 1.285 Euro |"
+    x = D.erzeuge("xlsx", "Tabelle", tabelle, tmp_path)
+    inh = LC.datei_inhalt(x["pfad"])
+    assert inh["formeln"] == ["=SUM(B2:B3)"] and 1285.0 in inh["zahlen"] and 1200.0 in inh["zahlen"]
+    cx = {"art": "Datei", "frage": "q", "datei": "xlsx", "datei_zahlen": [1200, 85, 1285], "summe_formel": True}
+    assert LC.evaluate(cx, {"answer": "x", "status": "answered", "dateien": [{"name": x["name"]}], "datei_inhalt": inh})["bestanden"]
+    assert "Summenzeile ohne echte Formel" in LC.evaluate(cx, {"answer": "x", "status": "answered", "dateien": [{"name": x["name"]}], "datei_inhalt": {**inh, "formeln": []}})["gruende"]
+
+
+def test_the_suite_runner_reads_the_file_back_and_judges_it(tmp_path):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import cloud_lab as L
+    import lab_suite as S
+    from vyvy_core.llm import Scripted
+    from vyvy_core.router import ROUTE_FIELDS, ROUTE_SCHEMA
+
+    brief = "Sehr geehrte Damen und Herren,\n\nleider muss ich Ihre Einladung zum Sommerfest am 12. Juli absagen. Ich danke Ihnen für die Einladung.\n\nMit freundlichen Grüßen\n[Ihr Name]"
+
+    def chat(msgs, schema=None, **k):
+        if schema is ROUTE_SCHEMA:
+            return json.dumps({x: None for x in ROUTE_FIELDS} | {"tool": "none"})
+        return json.dumps({"aktion": "antwort", "art": "wissen", "text": brief}) if schema and "aktion" in str(schema) else "x"
+
+    lab = L.Lab("http://127.0.0.1:1", "http://127.0.0.1:1", meta={"profil": "TEST"}, chats={"A": Scripted(chat)})
+    rep = S.run(lab, "Z", tmp_path / "o.json", ids=["d01", "d14"], satz="datei", log=lambda *a: None)
+    d01, d14 = rep["ergebnisse"]
+    assert d01["id"] == "d01" and d01["bestanden"], d01
+    assert d14["id"] == "d14" and "Datei erzeugt, obwohl keine verlangt war" not in d14["gruende"], d14

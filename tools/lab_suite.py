@@ -214,11 +214,15 @@ def tempo(ergebnisse: list[dict]) -> dict:
 
 
 def aufgaben_satz(satz: str = "alt") -> list[dict]:
-    """"alt" is the main suite; "frisch" the frozen holdout set (lab_suite_frisch), never a basis for a correction."""
+    """"alt" is the main suite; "frisch" the frozen holdout set (lab_suite_frisch), never a basis for a correction; "datei" the file tasks (lab_suite_datei), judged by the file itself."""
     if satz == "frisch":
         import lab_suite_frisch
 
         return lab_suite_frisch.alle()
+    if satz == "datei":
+        import lab_suite_datei
+
+        return lab_suite_datei.alle()
     return alle()
 
 
@@ -246,7 +250,13 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
             fehler = ""
         except Exception as e:  # noqa: BLE001 - a failed run is a result
             r, fehler = {"answer": "", "status": "error"}, f"{type(e).__name__}: {str(e)[:100]}"
-        pr = K.evaluate(a, {"answer": r.get("answer", ""), "status": r.get("status", "")})
+        gelesen = None
+        if r.get("dateien"):  # a file task is judged by the file the person would get
+            try:
+                gelesen = K.datei_inhalt(lab.datei_pfad(lab.current, r["dateien"][0]["name"]))
+            except Exception as e:  # noqa: BLE001 - an unreadable file is a result
+                fehler = fehler or f"Datei nicht lesbar: {type(e).__name__}: {str(e)[:80]}"
+        pr = K.evaluate(a, {"answer": r.get("answer", ""), "status": r.get("status", ""), "dateien": r.get("dateien") or [], "datei_inhalt": gelesen})
         res = {"id": a["id"], "art": a["art"], "bestanden": pr["bestanden"], "gruende": pr["gruende"], "klasse": K.fehlerklasse(a, r.get("answer", ""), r.get("status", ""), pr["gruende"]), "sekunden": round(time.monotonic() - t0, 1), "tokens": r.get("tokens"), "werkzeug": r.get("werkzeug"),
                "kern": r.get("kern") or None, "antwort": (r.get("answer") or "")[:500], "fehler": fehler, "speicher_mb": r.get("peak_mb") or r.get("speicher_mb")}
         rep["ergebnisse"].append(res)

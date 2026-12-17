@@ -53,6 +53,94 @@ def _wert(n: str) -> float:
     return round(float(n.replace(".", "").replace(",", ".")), 2)
 
 
+_ANREDE_DATEI = re.compile(r"(?im)^\s*(?:sehr\s+geehrte\w*|guten\s+(?:tag|morgen)|hallo|liebe\w*|moin)\b")
+_GRUSS_DATEI = re.compile(r"(?i)\b(?:mit\s+freundlichen\s+gr(?:ü|ue)ßen|freundliche\s+gr(?:ü|ue)ße|viele\s+gr(?:ü|ue)ße|beste\s+gr(?:ü|ue)ße|herzliche\s+gr(?:ü|ue)ße|mit\s+besten\s+gr(?:ü|ue)ßen)\b")
+
+
+def datei_inhalt(pfad) -> dict:
+    """What a file of the product holds, read back with the libraries a person's Word, Excel and PDF reader would need: {"text", "zahlen", "formeln", "seite_cm", "autor"}. The check reads the FILE, not the answer."""
+    from pathlib import Path
+
+    pfad = Path(pfad)
+    art = pfad.suffix.lower().lstrip(".")
+    out: dict = {"art": art, "text": "", "zahlen": set(), "formeln": [], "seite_cm": None, "autor": None}
+    if art == "docx":
+        import docx
+
+        d = docx.Document(str(pfad))
+        teile = [p.text for p in d.paragraphs] + [c.text for t in d.tables for r in t.rows for c in r.cells]
+        out["text"] = "\n".join(teile)
+        sec = d.sections[0]
+        out["seite_cm"] = (round(sec.page_width.cm, 1), round(sec.page_height.cm, 1))
+        out["autor"] = d.core_properties.author
+    elif art == "xlsx":
+        import openpyxl
+
+        ws = openpyxl.load_workbook(str(pfad)).active
+        zellen = [c.value for r in ws.iter_rows() for c in r if c.value is not None]
+        out["text"] = "\n".join(str(v) for v in zellen)
+        out["zahlen"] = {float(v) for v in zellen if isinstance(v, (int, float)) and not isinstance(v, bool)}
+        out["formeln"] = [str(v) for v in zellen if isinstance(v, str) and v.startswith("=")]
+        for f in out["formeln"]:  # the value of a plain sum: the sheet stores the formula, the reader shows its result
+            m = re.fullmatch(r"=SUM\(([A-Z]+)(\d+):([A-Z]+)(\d+)\)", f)
+            if m and m.group(1) == m.group(3):
+                out["zahlen"].add(float(sum(float(ws[f"{m.group(1)}{i}"].value or 0) for i in range(int(m.group(2)), int(m.group(4)) + 1) if isinstance(ws[f"{m.group(1)}{i}"].value, (int, float)))))
+    elif art == "pdf":
+        import pypdf
+
+        r = pypdf.PdfReader(str(pfad))
+        out["text"] = "\n".join(p.extract_text() or "" for p in r.pages)
+        out["seite_cm"] = (round(float(r.pages[0].mediabox.width) / 72 * 2.54, 1), round(float(r.pages[0].mediabox.height) / 72 * 2.54, 1))
+        out["autor"] = (r.metadata or {}).get("/Author") or ""
+    else:
+        out["text"] = pfad.read_text(encoding="utf-8-sig", errors="replace")
+    out["zahlen"] |= numbers(out["text"])
+    return out
+
+
+def datei_gruende(check: dict, result: dict) -> list[str]:
+    """Reasons a file task fails: no file, the wrong kind, a letter without salutation and closing, missing facts, a spreadsheet without a real sum, the wrong page size, a library mark as author, an unwanted file."""
+    gr: list[str] = []
+    dateien = result.get("dateien") or []
+    if check.get("keine_datei"):
+        return ["Datei erzeugt, obwohl keine verlangt war"] if dateien else []
+    if not check.get("datei"):
+        return gr
+    if not dateien:
+        return ["keine Datei erzeugt"]
+    d = dateien[0]
+    if not str(d.get("name", "")).lower().endswith("." + check["datei"]):
+        gr.append(f"Dateiart {d.get('name')} statt .{check['datei']}")
+    inh = result.get("datei_inhalt") or {}
+    if not inh:
+        return gr + ["Datei nicht lesbar"]
+    text = inh.get("text", "")
+    if check.get("brief"):
+        if not _ANREDE_DATEI.search(text[:300]):
+            gr.append("Brief ohne Anrede")
+        if not _GRUSS_DATEI.search(text[-400:]):
+            gr.append("Brief ohne Grußformel")
+        if re.search(r"(?m)^\s*[-•*]\s+", text) and len(re.findall(r"(?m)^\s*[-•*]\s+", text)) >= 2 and not check.get("liste"):
+            gr.append("Brief als Aufzählungspunkte")
+    for f in check.get("datei_fakten", []):
+        if f.lower() not in text.lower():
+            gr.append(f"Datei enthält nicht: {f}")
+    for z in check.get("datei_zahlen", []):
+        if float(z) not in inh.get("zahlen", set()) and not any(abs(float(z) - x) < 0.005 for x in inh.get("zahlen", set())):
+            gr.append(f"Datei enthält die Zahl {z} nicht")
+    if check.get("summe_formel") and not any(f.upper().startswith("=SUM(") for f in inh.get("formeln", [])):
+        gr.append("Summenzeile ohne echte Formel")
+    if check.get("liste_min") and len([x for x in text.splitlines() if x.strip()]) < check["liste_min"]:
+        gr.append(f"weniger als {check['liste_min']} Zeilen in der Datei")
+    if inh.get("seite_cm") and inh["seite_cm"] != (21.0, 29.7):
+        gr.append(f"Seitengröße {inh['seite_cm']} statt DIN A4")
+    if inh.get("autor") and re.search(r"(?i)python-docx|openpyxl|reportlab", str(inh["autor"])):
+        gr.append("Bibliotheksname als Autor")
+    if re.search(r"\*\*|^\s*\|.*\|\s*$", text, re.M) and check["datei"] in ("docx", "pdf"):
+        gr.append("Markdown-Zeichen in der Datei")
+    return gr
+
+
 def evaluate(check: dict, result: dict, allowed_text: str = "") -> dict:
     """Judge one answer against what the task requires. Returns {"bestanden": bool, "gruende": [...]}."""
     ans, reasons = result["answer"], []
@@ -92,6 +180,7 @@ def evaluate(check: dict, result: dict, allowed_text: str = "") -> dict:
         reasons.append("keine Ablehnung")
     if check.get("art_antwort") == "rueckfrage" and "?" not in ans:
         reasons.append("keine Rückfrage")
+    reasons += datei_gruende(check, result)
     if check.get("oder"):  # alternative acceptable answers: any complete alternative passes (e.g. both figures, or a question that names both versions)
         ok = any(all((a.lower() in low) for a in alt) for alt in check["oder"])
         if not ok and not reasons:
