@@ -1585,3 +1585,37 @@ def test_the_page_reader_follows_the_robots_rule_of_the_search_unreadable_means_
         K.lies_seite("https://example.org/seite", roh)
     roh, _ = netz(lambda u: (404, "", b"", ""))
     assert K.lies_seite("https://example.org/seite", roh) == "Inhalt"  # a failure is not kept: the network is back, the page is read
+
+
+@pytest.mark.parametrize("ziel", ["https://intern.example.org/admin", "https://169.254.169.254/latest/meta-data/", "https://[::ffff:127.0.0.1]/", "https://[64:ff9b::a00:1]/", "https://10.0.0.5/",
+                                  "http://example.org/klartext", "https://example.org:8443/anderer-port", "https://nutzer@example.org/x"])
+def test_every_redirect_of_the_page_reader_goes_through_all_ssrf_checks_of_the_lab_transport(ziel, monkeypatch):
+    """A redirect is a new request: scheme, port, user part (page reader) and resolution, public address and the pinned connection (transport) are checked again for every hop."""
+    import lab_netz as N
+
+    verbunden = []
+
+    def aufloesen(host, port, type=0):  # noqa: A002
+        try:
+            ip = str(__import__("ipaddress").ip_address(host.strip("[]")))
+        except ValueError:
+            ip = "10.0.0.7" if host.startswith("intern.") else "93.184.216.34"
+        return [(2, 1, 6, "", (ip, port))]
+
+    def verbinde(ip, host, pfad, frist, mb):
+        verbunden.append(ip)
+        if pfad.endswith("robots.txt"):
+            return 404, "", b"", "text/plain", {}
+        return 302, ziel, b"", "", {}
+
+    monkeypatch.setattr(N, "_abstand", lambda host: None)  # the pause between two requests to one host is not what is tested here
+    alt = N._NETZ
+    try:
+        N._NETZ = N.Festnagel(aufloesen, verbinde)
+        K._ROBOTS.clear()
+        with pytest.raises(ValueError):
+            K.lies_seite("https://example.org/start", N.roh)
+    finally:
+        N._NETZ = alt
+        K._ROBOTS.clear()
+    assert verbunden and set(verbunden) == {"93.184.216.34"}  # only the public start address was ever connected
