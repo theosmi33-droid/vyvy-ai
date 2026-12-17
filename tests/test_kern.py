@@ -540,7 +540,8 @@ def test_the_web_page_serves_the_assistant_and_its_small_interface_works_end_to_
     assert c.get("/icon-180.png").headers["content-type"] == "image/png" and c.get("/icon-180.png").content[:4] == b"\x89PNG" and c.get("/icon-64.png").status_code == 404
     assert 'rel="apple-touch-icon" href="/icon-180.png"' in c.get("/").text
     page = c.get("/").text
-    assert all(f'"{z}"' in page or f"{z}:" in page for z in ("bereit", "denken", "recherche", "dokumente", "rechnen", "pruefen", "erfolg", "fehler", "ruhe")) and "/vyvy/" not in page
+    avatar = c.get("/vyvy-avatar.js").text  # the figure and its states are the one component, served beside the page
+    assert all(f"{z}:" in avatar for z in ("bereit", "denken", "recherche", "dokumente", "rechnen", "pruefen", "erfolg", "fehler", "ruhe")) and "<vyvy-avatar" in page and "/vyvy/" not in page
     st = c.get("/api/state").json()
     sid = st["current"]
     assert st["web"] is False and st["memory"] is False
@@ -1457,3 +1458,57 @@ def test_an_invoice_shows_the_tax_as_an_amount_when_a_tax_rate_is_asked_for():
     netto_nur = K.Lauf(q, HEUTE)
     netto_nur.rechnungen["n"] = Decimal("480")
     assert K.steuer_ausweisen("Netto 480 Euro.", netto_nur) == []  # a net amount is no gross result
+
+
+def test_the_documents_of_the_person_stand_in_the_question_and_their_figures_are_sources():
+    """Suite alltag (Edge and Professional, 17.12.2026): questions about an uploaded contract, table, minutes and invoice photo ended in "keine Datengrundlage", a sum of the wrong column or a refusal: the solver only
+    reached the documents through a keyword search. Small documents are read the way a chat assistant reads an attached file: all of them in the question."""
+    vertrag = "Die Kaltmiete beträgt 780 Euro monatlich. Die Vorauszahlung auf die Betriebskosten beträgt 140 Euro monatlich."
+    chat = skript({"aktion": "antwort", "art": "daten", "text": "Die Gesamtmiete beträgt 920 Euro."})
+    r = K.loese(chat, "Wie hoch ist meine Gesamtmiete pro Monat laut Vertrag?", HEUTE, pool="[Mietvertrag]\n" + vertrag)
+    assert vertrag in chat.gesehen[0][-1] and "Unterlagen der Person" in chat.gesehen[0][-1], chat.gesehen[0][-1]
+    assert r["status"] == "answered" and "920" in r["text"] and r["schritte"] == 1, r  # 780 + 140 is reproduced from the figures of the document, no correction
+    ohne = skript({"aktion": "antwort", "art": "daten", "text": "Die Kaltmiete beträgt 810 Euro."}, {"aktion": "antwort", "art": "daten", "text": "Die Kaltmiete beträgt 810 Euro."}, {"aktion": "antwort", "art": "daten", "text": "Die Kaltmiete beträgt 810 Euro."})
+    assert "810" not in K.loese(ohne, "Wie hoch ist die Kaltmiete laut Vertrag?", HEUTE, pool="[Mietvertrag]\n" + vertrag)["text"]  # a figure the document does not hold is still refused
+
+
+def test_the_documents_stand_in_the_question_only_when_all_of_them_fit_and_only_those_the_person_may_open():
+    from vyvy_core import acceptance as acc
+    from vyvy_core.auth import Ledger, Policy
+    from vyvy_core.llm import Scripted
+    from vyvy_core.router import Assistant
+
+    class Daten:
+        def __init__(self, seiten):
+            self.seiten = seiten
+
+        def document_pages(self, who, doc_id):
+            return self.seiten.get(doc_id)
+
+    d = acc.fixture()
+    a = Assistant(Scripted(lambda *x, **k: "x"), d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY)
+    a.data = Daten({"v": ["Vertrag Seite 1: Kaltmiete 780 Euro."], "p": ["Protokoll: Beschluss Ticketsystem."], "fremd": None})
+    docs = {"v": "Mietvertrag.pdf: Vertrag", "p": "Protokoll.docx: Protokoll", "fremd": "Fremd.pdf: nicht für mich"}
+    a.unterlagen_zeichen = 500
+    pool = a._unterlagen_pool(acc.ANNA, docs)
+    assert "[Mietvertrag.pdf]" in pool and "780 Euro" in pool and "Ticketsystem" in pool and "Fremd" not in pool and "nicht für mich" not in pool  # what the guard does not hand out is not there
+    a.unterlagen_zeichen = 40
+    assert a._unterlagen_pool(acc.ANNA, docs) == ""  # too much for the budget: none (the search tool answers), never half
+    a.unterlagen_zeichen = 0
+    assert a._unterlagen_pool(acc.ANNA, docs) == ""
+
+
+def test_a_calculation_answered_without_any_result_of_its_own_is_sent_back_to_the_calculator():
+    """Suite alltag a09-1 (Edge): "Welches ist brutto bei 19 Prozent günstiger?" was answered with "Angebot A ist günstiger" and no gross figure."""
+    q = "Angebot A: 1.200 Euro netto, Lieferung in 14 Tagen. Angebot B: 1.050 Euro netto plus 120 Euro Versand, Lieferung in 21 Tagen. Welches ist brutto bei 19 Prozent günstiger?"
+    chat = skript({"aktion": "antwort", "art": "wissen", "text": "Angebot A ist günstiger."}, {"aktion": "rechne", "args": ["a", "1200*1.19"]}, {"aktion": "rechne", "args": ["b", "(1050+120)*1.19"]},
+                  {"aktion": "antwort", "art": "daten", "text": "Angebot B ist brutto mit {b} Euro günstiger als Angebot A mit {a} Euro."})
+    r = K.loese(chat, q, HEUTE)
+    assert r["status"] == "answered" and "1.392,30" in r["text"] and "1.428" in r["text"], r
+    assert any("Korrigiere" in m and "nutze prozent oder rechne" in m for m in chat.gesehen[2]), chat.gesehen[2]
+    kein = skript({"aktion": "antwort", "art": "wissen", "text": "Ein Netto-Preis ist der Preis ohne Umsatzsteuer."})
+    assert K.loese(kein, "Was bedeutet netto bei einem Preis von 1.200 Euro und 19 Prozent Steuer?", HEUTE)["schritte"] in (1, 2)  # an explanation is no calculation request answered
+    assert K.schreibauftrag("Schreibe eine kurze Empfehlung für meinen Chef als PDF.") and not K.schreibauftrag("Wie viel kostet das als PDF?")
+    lauf = K.Lauf("Schreibe eine Antwortmail an Peter Weber, dass ich das Angebot K-200 bis Freitag schicke.", HEUTE)
+    assert K.auslassungen("Sehr geehrter Herr Weber, anbei das Angebot K-200.", lauf) and not K.auslassungen("Sehr geehrter Herr Weber, ich schicke Ihnen das Angebot K-200 bis Freitag.", lauf)
+    assert K.ausgefuehrt_behauptet("Ich habe die Aufgabe notiert.") and not K.ausgefuehrt_behauptet("Ich notiere nichts, bevor Sie bestätigen.")

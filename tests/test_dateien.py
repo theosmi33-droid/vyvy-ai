@@ -400,3 +400,10 @@ def test_a_request_that_only_names_the_format_puts_the_answer_before_into_that_f
         assert D.umwandlung(frage, verlauf), frage
     for frage in ("Als PDF bitte und kürze den Text.", "Als Word-Datei: Mach den Ton lockerer.", "Wie funktioniert als PDF speichern?", "Erstelle eine Rechnung als PDF."):
         assert D.umwandlung(frage, verlauf) is None, frage
+
+
+def test_a_row_that_begins_with_a_total_word_is_the_sum_row(tmp_path):
+    """Suite alltag a01-3 (Professional): "Gesamtausgaben" was written as a number, not as the formula."""
+    text = "| Kategorie | Betrag (€) |\n|---|---|\n| Miete | 980,00 |\n| Strom | 62,40 |\n| **Gesamtausgaben** | **1.042,40** |"
+    ws = openpyxl.load_workbook(D.erzeuge("xlsx", "Tabelle", text, tmp_path)["pfad"]).active
+    assert [c.value for c in ws[4]] == ["Gesamtausgaben", "=SUM(B2:B3)"]

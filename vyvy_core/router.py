@@ -281,6 +281,7 @@ class Assistant:
         self.kern_debug: dict = {}
         self.datei_sink = None  # set by a host that can hand files to the person (art, name, content) -> {name, pfad, art, groesse}; without it the core has no file tool
         self.kern_fetch = None  # lab only: the retrieval function of the general solver (tests replace it)
+        self.unterlagen_zeichen = 3500  # how many characters of the person's documents may stand in the question itself (all of them or none; the context of the class decides: set by the host from the operating profile)
         self.datafirst = os.environ.get("VYVY_DATAFIRST") == "1" if datafirst is None else datafirst  # the source text comes BEFORE the task in the writer's message, so that summary and reply to the same mail share the processed prefix (cache)
         self.mailtrim = os.environ.get("VYVY_MAILTRIM") == "1" if mailtrim_on is None else mailtrim_on  # the model reads the mail without quotes and footers that carry no fact the rest lacks (mailtrim.py); the original stays
         self.audit, self.model_revision, self.runtime_revision = audit, model_revision, runtime_revision
@@ -1000,12 +1001,27 @@ class Assistant:
                 a = self.ask(who, frage, catalog)
                 return a.text if a.status in ("answered", "written", "partial") else f"Keine Daten: {a.text}"
 
-        r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten, nativ, frist=frist, abbruch=abbruch, verlauf=verlauf, melde=melde, dateien=self.datei_sink)
+        pool = self._unterlagen_pool(who, docs) if docs else ""
+        r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten, nativ, frist=frist, abbruch=abbruch, verlauf=verlauf, melde=melde, dateien=self.datei_sink, pool=pool)
         self.kern_debug = {k: r.get(k) for k in ("schritte", "protokoll", "probleme", "weg", "art", "zeiten", "funde", "fehlaufrufe")}
         text = r["text"]  # when and where it was asked stands with each source, not in the answer (tool errors stay diagnosis)
         abgerufen = dt.datetime.now().strftime("%d.%m.%Y, %H:%M Uhr")
         belege = [{**b, "abgerufen": abgerufen} for b in (r.get("belege") or [])]
         return Answer("answered" if r["status"] == "answered" else "partial", text, trace={"route": {"tool": "none"}, "tool": "kern", "kern": self.kern_debug, "belege": belege, "dateien": list(r.get("dateien") or [])}, completion_tokens=calls["tokens"])
+
+    def _unterlagen_pool(self, who: Identity, docs: dict) -> str:
+        """The person's documents as one text for the question itself, when ALL of them fit the budget of the class (context stuffing, the way a chat assistant reads an attached file); a larger collection stays with the
+        search tool. Read through the guarded data layer: only what this person may open. All or nothing: a cut text invites an answer from the missing half."""
+        if self.unterlagen_zeichen <= 0:
+            return ""
+        teile = []
+        for doc_id, title in docs.items():
+            seiten = self.data.document_pages(who, doc_id) or []
+            text = "\n".join(x.strip() for x in seiten if x and x.strip())
+            if text:
+                teile.append(f"[{title.split(':')[0]}]\n{text}")
+        gesamt = "\n\n".join(teile)
+        return gesamt if 0 < len(gesamt) <= self.unterlagen_zeichen else ""
 
     @staticmethod
     def guard_declined(ans: Answer) -> bool:

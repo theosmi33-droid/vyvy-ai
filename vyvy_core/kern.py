@@ -91,6 +91,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     heute: str
     kontext: str = ""  # the earlier turns of the conversation (the person's words and the answers): a follow-up uses their figures
     daten: str = ""  # alles, was die Antwort belegen darf: Anfrage, Ergebnisse, Rechnungen
+    rechner: bool = False  # the calculator is part of the run (a refusal to calculate is only a finding then)
     rechnungen: dict = field(default_factory=dict)
     protokoll: list = field(default_factory=list)
     werte: list = field(default_factory=list)  # (written forms of a number, meaning tag): "776,7" is a single route
@@ -748,7 +749,7 @@ _EIGENE_DATEN = re.compile(r"(?i)\b(?:meine?[nrms]?|unsere?[nrms]?|heutige\w*|of
 
 def schreibauftrag(anfrage: str) -> bool:
     """The request asks for a text (a mail, a letter, a note, a subject line) to be written, not for a fact: "Bestätige einem Kunden per E-Mail den Termin …"."""
-    if not (_SCHREIB_VERB.search(anfrage) and _SCHREIB_TEXT.search(anfrage) and not _WFRAGE.search(anfrage)):
+    if not (_SCHREIB_VERB.search(anfrage) and (_SCHREIB_TEXT.search(anfrage) or dateien_modul.dateiart(anfrage)) and not _WFRAGE.search(anfrage)):  # a text to write in a file ("… als PDF") is a text whatever its kind
         return False
     if re.search(r"(?i)\b(?:wer|welche[rsmn]?|wen|wem)\b", anfrage):  # "Antworte in einem Satz: Wer ist bei mir heute im Kalender?" asks, it does not give material (auditor 17.12.2026)
         return False
@@ -798,6 +799,7 @@ def werkzeuge_fuer(ws: list[Werkzeug], anfrage: str, kontext: str = "") -> list[
     return [w for w in ws if w.name not in aus]
 
 
+_FRAGT_GROESSE = re.compile(r"(?i)\bwas\s+kost\w*|\bwelche[rsmn]?\b[^?.]{0,60}\b(?:günstig\w*|guenstig\w*|teuer\w*|billig\w*|mehr|weniger|besser|lohnt)|\bwie\s*viel\w*\b|\bwie\s+hoch\b|\b(?:rechne|berechne|ausrechn)\w*|\b(?:summe|gesamtbetrag)\b")  # a quantity or a comparison is asked for, not an explanation
 def braucht_rechnung(anfrage: str) -> bool:
     """A work request that itself asks for a calculation: "rechne", "berechne", "wie viel", "wie hoch", "wann …", or a time to work out from durations. Figures and "Prozent" inside the
     material ("Beschluss: Budget um 10 Prozent erhöhen") are content, no calculation (suite b06); a document of figures with operations ("Rechnung über 3 Stunden à 95 Euro plus 19 %") is one."""
@@ -858,7 +860,7 @@ def verwendete_belege(text: str, lauf: Lauf) -> list[dict]:
 
 
 _AUSGEFUEHRT = re.compile(r"(?i)\b(?:habe|hab|haben|hat|wurde|wurden|worden|ist|sind|bereits|erfolgreich)\b[^.!?\n]{0,60}?\b(?:eingetragen|eingeplant|angelegt|gesendet|versendet|verschickt|geschickt|"
-                          r"weitergeleitet|überwiesen|ueberwiesen|bezahlt|gezahlt|beglichen|gebucht|storniert|gelöscht|geloescht|abgesagt|verschoben|bestellt|gekündigt|gekuendigt|erledigt|ausgeführt|ausgefuehrt)\b"
+                          r"weitergeleitet|überwiesen|ueberwiesen|bezahlt|gezahlt|beglichen|gebucht|storniert|gelöscht|geloescht|abgesagt|verschoben|bestellt|gekündigt|gekuendigt|erledigt|ausgeführt|ausgefuehrt|notiert|vorgemerkt|gespeichert|hinzugefügt|hinzugefuegt)\b"
                           r"|^\s*(?:erledigt|ausgeführt|ausgefuehrt|gemacht)\b")
 _VERNEINT = re.compile(r"(?i)\b(?:nicht|kein\w*|nichts|nie|erst|sobald|wenn|falls|noch\s+nicht)\b")
 
@@ -1047,6 +1049,7 @@ def tabelle_fuer_datei(text: str, lauf: Lauf) -> list[str]:
 _NAME_CAMEL = re.compile(r"\b[A-ZÄÖÜ][a-zäöüß]+[A-ZÄÖÜ][A-Za-zäöüß]+\b")
 _DATUM_ANGABE = re.compile(r"\b(\d{1,2})\.\s?(?:(\d{1,2})\.(?:\d{2,4})?|(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\b)")
 _KENNZEICHEN = re.compile(r"\b[A-Z]{0,3}-?\d{4}-\d{2,}\b")
+_WOCHENTAG_ANGABE = re.compile(r"(?i)\b(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\b")
 _MONATE_NAMEN = ("januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember")
 
 
@@ -1066,6 +1069,7 @@ def auslassungen(text: str, lauf: Lauf) -> list[str]:
         return []
     fehlt = [m.group(0) for m in _NAME_CAMEL.finditer(lauf.anfrage) if m.group(0).lower() not in text.lower()]
     fehlt += [m.group(0) for m in _DATUM_ANGABE.finditer(lauf.anfrage) if _tage(m.group(0)) and not _tage(m.group(0)) <= _tage(text)]
+    fehlt += [m.group(0) for m in _WOCHENTAG_ANGABE.finditer(lauf.anfrage) if m.group(0).lower() not in text.lower()]  # "bis Freitag" is the promise of the mail
     fehlt += [m.group(0) for m in _KENNZEICHEN.finditer(lauf.anfrage) if re.sub(r"\s+", "", m.group(0)).lower() not in re.sub(r"\s+", "", text).lower()]
     return [f"Der Text lässt Angaben der Anfrage aus: {', '.join(dict.fromkeys(fehlt))}; nenne sie im Text"] if fehlt else []
 
@@ -1154,6 +1158,9 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         probleme.append("Das ist eine Bemerkung zur Korrektur, keine Antwort: schreibe die Antwort auf die Anfrage selbst")
     if re.search(r"\{\w+\}", text):
         probleme.append("Platzhalter in geschweiften Klammern ohne Rechnung")
+    if lauf.rechner and not lauf.rechnungen and T.arith_intent(lauf.anfrage) and _FRAGT_GROESSE.search(lauf.anfrage) and not arbeitsauftrag(lauf.anfrage, lauf.kontext) and not echte_funde(lauf) \
+            and not (T.numbers_in_text(text) - T.numbers_in_text(lauf.kontext + "\n" + lauf.anfrage)):
+        probleme.append("Das ist eine Rechnung mit Zahlen der Anfrage: nutze prozent oder rechne, nicht dein Wissen")  # an answer to a calculation that names no result of its own was not calculated (suite alltag a09-1: "Angebot A ist günstiger" without a gross figure)
     probleme += bedeutung(text, lauf) + folge(text, lauf) + operation_passt(text, lauf) + einheit_passt(text, lauf) + brief_rahmen(text, lauf) + auslassungen(text, lauf) + steuer_ausweisen(text, lauf) + tabelle_fuer_datei(text, lauf)
     return probleme
 
@@ -1269,7 +1276,7 @@ def _plan(raw: str, lauf: Lauf) -> tuple[str, list[str], list[tuple[str, list[st
     return str(plan["aktion"]), [str(x) for x in (plan.get("args") or [])], weitere, art if art in ("wissen", "daten", "rechnung") else "daten", str(plan.get("text") or "")
 
 
-def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool = False, erinnerung: dict | None = None, daten=None, nativ: bool = False, frist: float | None = None, abbruch=None, verlauf: list | None = None, melde=None, dateien=None) -> dict:
+def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool = False, erinnerung: dict | None = None, daten=None, nativ: bool = False, frist: float | None = None, abbruch=None, verlauf: list | None = None, melde=None, dateien=None, pool: str = "") -> dict:
     """The loop, adaptive: a simple question is answered in the first call (no tool, no planning); a question that needs data or a calculation uses tools, several independent calls in one step; only a failed check
     leads to a correction. `chat(messages, schema, max_tokens, timeout=..., tools=...)` returns the model's step as JSON text (with `nativ` the router turns the model's own function call into that JSON).
     The time limit `frist` is enforced inside every model and network call; `abbruch` (an Event) ends the run at the next call. Returns text, status (answered | partial), protokoll, schritte, probleme, weg, zeiten."""
@@ -1277,12 +1284,14 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     verlauf = [m for m in (verlauf or []) if m.get("role") in ("user", "assistant") and m.get("content")][-8:]
     kontext = "\n".join(str(m["content"])[:800] for m in verlauf)
     ws = werkzeuge_fuer(ws_voll, anfrage, kontext)  # what the grammar of a step allows: depth by need, see werkzeuge_fuer
-    lauf = Lauf(anfrage=anfrage, heute=heute, kontext=kontext, web_erlaubt=web, melde=melde)
+    lauf = Lauf(anfrage=anfrage, heute=heute, kontext=kontext, web_erlaubt=web, melde=melde, rechner=any(w.name in ("rechne", "prozent") for w in ws))
+    if pool:
+        lauf.daten += "\n" + pool  # what the person's documents say is a source of the answer like the request itself (figures and names in it are not invented)
     t0, limit = time.monotonic(), float(frist or MAX_SECONDS)
     lauf.rest = lambda: limit - (time.monotonic() - t0)
     dart = dateien_modul.dateiart(anfrage) if dateien is not None else None  # the model is told that the file comes out of its answer, so it writes the content and does not talk about files
     msgs = [{"role": "system", "content": prompt(ws_voll, heute, web) + erinnerungstext(erinnerung)}, *[{"role": m["role"], "content": str(m["content"])[:800]} for m in verlauf],
-            {"role": "user", "content": anfrage + ("\n\n" + dateien_modul.HINWEIS[dart] if dart else "")}]
+            {"role": "user", "content": anfrage + ("\n\nUnterlagen der Person (alle, nur diese gehören zur Frage; ein Name, eine Zahl oder ein Datum daraus gehört in den Text, wenn er gebraucht wird):\n" + pool if pool else "") + ("\n\n" + dateien_modul.HINWEIS[dart] if dart else "")}]
     weg: list[str] = []
     korrekturen, probleme, wiederholt, fehlschlaege, schritte = 0, [], 0, 0, 0
     nur_antworten = False  # stuck on a tool (repeated or failed calls): one answer step without tools follows instead of an empty end (suite 49893885412: w01 "Wer schrieb Faust?" ended after 3 calls)

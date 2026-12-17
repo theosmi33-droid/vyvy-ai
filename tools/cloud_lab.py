@@ -159,8 +159,14 @@ class Lab:
         self.sessions[sid] = {"title": "Neues Gespräch", "assistant": Assistant(chat, self.data, Policy({k: set(v) for k, v in GRANTS.items()}, self.data.owner_of), Ledger(), today=lambda: self.today),
                               "logs": {"B": [], "C": []}, "messages": []}
         self.current = sid
+        self.sessions[sid]["assistant"].unterlagen_zeichen = self.unterlagen_zeichen()
         self.sessions[sid]["assistant"].datei_sink = lambda art, name, inhalt, _sid=sid: dateien.erzeuge(art, name, inhalt, self.dateien_ordner() / _sid)
         return sid
+
+    def unterlagen_zeichen(self) -> int:
+        """Characters of documents that may stand in the question: what the context of the class leaves after instructions, conversation and answer (about three characters per token)."""
+        kontext = int((self.backend.meta.get("kontext") if self.backend else 0) or 4096)
+        return max(0, (kontext - 2700) * 3)
 
     def dateien_ordner(self) -> Path:
         """The private folder for the files the person asked for (mode 0700, removed with the lab): one sub-folder per conversation."""

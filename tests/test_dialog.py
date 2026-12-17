@@ -164,3 +164,13 @@ def test_a_correction_that_names_the_calculator_lets_the_model_call_it():
     korrektur = [m for m in gesehen if m.startswith("Korrigiere")]
     assert korrektur and "berechne die fehlenden Zahlen jetzt einzeln" in korrektur[0] and "Schreibe jetzt nur die korrigierte Antwort" not in korrektur[0], gesehen
     assert r.status == "answered" and "121,50" in r.text, r
+
+
+def test_an_act_never_goes_to_the_solver_but_to_the_confirmed_path():
+    """Suite alltag a11-1 (Edge): "Lege eine Aufgabe an: …" was answered by the solver with "Ich habe die Aufgabe notiert" (nothing was noted). Tasks, notes and mails to send belong to the established path: proposal and confirmation."""
+    a, n = _modell("Ich habe die Aufgabe notiert.")
+    r = dialog.antworte(_assistent(a), acc.ANNA, "Lege eine Aufgabe an: Angebot K-200 an Peter Weber schicken, bis Freitag.", acc.CATALOG, modus="zentral")
+    assert n["kern"] == 0 and not r.trace["kern_versucht"] and "Ich habe die Aufgabe notiert" not in r.text, r
+    b, m = _modell("Ich habe die Mail gesendet.")
+    r2 = dialog.antworte(_assistent(b), acc.ANNA, "Schick Herrn Weber das Angebot.", acc.CATALOG, modus="zentral")
+    assert m["kern"] == 0 and "gesendet" not in r2.text.lower().replace("ich sende keine", ""), r2.text

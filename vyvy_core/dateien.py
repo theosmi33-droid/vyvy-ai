@@ -194,7 +194,7 @@ def _summe_als_formel(zeilen: list[list[str]]) -> None:
     if len(zeilen) < 3:
         return
     letzte = zeilen[-1]
-    if not re.match(r"(?i)^(?:summe|gesamt|gesamtsumme|total|summenzeile)\b", letzte[0] if letzte else ""):
+    if not re.match(r"(?i)^(?:summe|gesamt|total|insgesamt)\w*", letzte[0] if letzte else ""):
         return
     kopf = 1 if _hat_kopfzeile(zeilen) else 0
     for c in range(1, len(letzte)):
