@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "research" / "sbom" / "vyvy-core.cdx.json"
 # licenses of the pinned packages as NOTICE states them (NOTICE is the source, this is no new claim)
-PACKAGE_LICENSES = {"llama-cpp-python": "MIT", "huggingface_hub": "Apache-2.0", "cryptography": "Apache-2.0 OR BSD-3-Clause", "Babel": "BSD-3-Clause", "Pint": "BSD-3-Clause", "python-docx": "MIT", "openpyxl": "MIT", "reportlab": "BSD-3-Clause"}
+PACKAGE_LICENSES = {"llama-cpp-python": "MIT", "huggingface_hub": "Apache-2.0", "cryptography": "Apache-2.0 OR BSD-3-Clause", "Babel": "BSD-3-Clause", "Pint": "BSD-3-Clause", "python-docx": "MIT", "openpyxl": "MIT", "reportlab": "BSD-3-Clause", "pypdf": "BSD-3-Clause", "pillow": "MIT-CMU"}
 RUNTIME_LICENSES = {"ggml-org/llama.cpp": "MIT", "PrismML-Eng/llama.cpp": "MIT"}
 
 

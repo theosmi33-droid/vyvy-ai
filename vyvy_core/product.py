@@ -202,8 +202,20 @@ def make_chat(state: dict, backend: str, data: Path):
     raise RuntimeError(f"unbekannte Betriebsart {backend}")
 
 
-def chat(data: Path, question: str, backend: str | None = None) -> dict:
+def _gespraech_pfad(data: Path, name: str) -> Path:
+    import re
+
+    if not re.fullmatch(r"[\w-]{1,40}", name or ""):
+        raise ValueError("Gesprächsname: Buchstaben, Ziffern, - und _, höchstens 40 Zeichen")
+    return data / "gespraeche" / f"{name}.json"
+
+
+def chat(data: Path, question: str, backend: str | None = None, allgemein: bool | None = None, gespraech: str | None = None, lernen: bool = False) -> dict:
+    """One question to the assistant. `allgemein` (or VYVY_ALLGEMEIN=1) puts the general problem solver first, as the personal lab does (vyvy_core/dialog.py: the same entry); off, the established router alone
+    answers (the release scope as it was, until the independent acceptance decides). `gespraech` names a conversation kept in the data folder (the earlier turns of that name are read, this one is added): without it
+    every call stands alone. `lernen` is the person's consent to the memory (a file in the data folder); without it nothing is remembered."""
     from . import acceptance as acc
+    from . import dateien, dialog
     from .auth import Ledger, Policy
     from .router import Assistant
 
@@ -218,11 +230,28 @@ def chat(data: Path, question: str, backend: str | None = None) -> dict:
         return {"command": "chat", "ok": False, "message": str(e)}
     d = acc.fixture()  # demonstration data of the engine; the partner application passes its own data
     a = Assistant(model, d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY)
+    ordner = data / "dateien"
+    a.datei_sink = lambda art, name, inhalt: dateien.erzeuge(art, name, inhalt, ordner)  # a file the person asked for lands in the data folder, nowhere else
+    allgemein = os.environ.get("VYVY_ALLGEMEIN") == "1" if allgemein is None else allgemein
+    pfad = _gespraech_pfad(data, gespraech) if gespraech else None
     try:
-        ans = a.ask(acc.ANNA, question, acc.CATALOG)
+        verlauf = json.loads(pfad.read_text(encoding="utf-8")) if pfad and pfad.is_file() else []
+    except (OSError, ValueError):
+        verlauf = []
+    gedaechtnis = None
+    if lernen:
+        from .gedaechtnis import Gedaechtnis
+
+        data.mkdir(parents=True, exist_ok=True)
+        gedaechtnis = Gedaechtnis(str(data / "gedaechtnis.sqlite3"))
+    try:
+        ans = dialog.antworte(a, acc.ANNA, question, acc.CATALOG, modus="zentral" if allgemein else "aus", gedaechtnis=gedaechtnis, lernen=lernen, verlauf=verlauf, frist=60.0)
     finally:
         if hasattr(model, "close"):
             model.close()
+    if pfad:
+        pfad.parent.mkdir(parents=True, exist_ok=True)
+        pfad.write_text(json.dumps(verlauf[-16:], ensure_ascii=False), encoding="utf-8")
     if ans.status == "unavailable" and label != "Sprachmodell":
         return {"command": "chat", "ok": False, "status": ans.status, "message": "Diese Frage braucht das Sprachmodell. Auf diesem Rechner läuft es nicht; im Grundumfang beantworte ich feste Auskünfte aus Ihren Daten (zum Beispiel Termine, Aufgaben, Stunden).", "seconds": round(time.monotonic() - t0, 2)}
     if ans.status == "unavailable":
@@ -232,7 +261,8 @@ def chat(data: Path, question: str, backend: str | None = None) -> dict:
         notes.append(f"Betriebsart: {label}.")
     if not state.get("qualified"):
         notes.append("Entwicklungsstand: nicht freigegeben, bitte Antworten prüfen.")
-    return {"command": "chat", "ok": True, "status": ans.status, "text": ans.text, "sources": ans.sources, "notes": notes, "seconds": round(time.monotonic() - t0, 2), "path": ans.trace.get("path", {}).get("taken")}
+    return {"command": "chat", "ok": True, "status": ans.status, "text": ans.text, "sources": ans.sources, "notes": notes, "seconds": round(time.monotonic() - t0, 2), "path": ans.trace.get("path", {}).get("taken"),
+            "files": [{"name": f["name"], "path": f["pfad"]} for f in (ans.trace.get("dateien") or [])], "general": bool(allgemein)}
 
 
 def diagnose(data: Path) -> dict:
@@ -320,12 +350,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--backend", default=None, choices=["auto", "litert", "llama", "llama_url", "stand_in", "none"])
     ap.add_argument("--purge-data", action="store_true")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--allgemein", action="store_true", help="chat: der allgemeine Problemlöser antwortet zuerst (wie im persönlichen Labor); ohne: nur der etablierte Router")
+    ap.add_argument("--gespraech", default=None, help="chat: Name eines Gesprächs im Datenordner (frühere Runden werden gelesen, diese wird angefügt)")
+    ap.add_argument("--lernen", action="store_true", help="chat: Zustimmung zum Gedächtnis (Datei im Datenordner); ohne wird nichts gemerkt")
     a = ap.parse_args(argv)
     data = a.data_dir or default_data_dir()
     if a.command == "setup":
         rep = setup(data, a.package, a.public_key_file, a.backend or "auto")
     elif a.command == "chat":
-        rep = chat(data, a.arg or "", a.backend)
+        rep = chat(data, a.arg or "", a.backend, a.allgemein or None, a.gespraech, a.lernen)
     elif a.command == "status":
         rep = status(data)
     elif a.command == "diagnose":

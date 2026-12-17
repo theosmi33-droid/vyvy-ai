@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-from vyvy_core import audio_pipeline, dateien, inputs  # noqa: E402
+from vyvy_core import audio_pipeline, dateien, dialog, inputs  # noqa: E402
 from vyvy_core import tools as T  # noqa: E402
 from vyvy_core.acceptance import GRANTS, MAIL  # noqa: E402
 from vyvy_core.auth import Identity, Ledger, Policy  # noqa: E402
@@ -336,26 +336,13 @@ class Lab:
             if mode == "A":
                 if self.backend is not None and chat is not None:
                     self.assistant.chat = self.assistant.route_chat = chat
-                z = self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None, True, self.kern_nativ, self.cancelled, self.sessions[self.current].setdefault("verlauf", []), on_step, frist=self.kern_frist()) if (self.zentral and self.experimental and memory_cmd is None and not system_only) else None
-                if z is not None and z.status == "answered":
-                    a, tool_z = z, "kern"
-                else:
-                    a, tool_z = (self.assistant.ask(WHO, question, self.catalog) if memory_cmd is None else Answer("answered", memory_cmd, trace={"route": {"tool": "none"}, "tool": "gedaechtnis"})), ""
-                text, status, tool = a.text, a.status, (a.trace.get("route") or {}).get("tool") or a.trace.get("tool") or ""
-                tool = "kern" if tool_z else tool
-                missing, kern_tried = self._unconnected(tool), bool(tool_z) or z is not None
-                if self.experimental and (missing or self.assistant.kern_allowed(a)) and not self.assistant.guard_declined(a):  # the general solver tries what the established path cannot, never after a guard's decline
-                    self.assistant.history = self.assistant.history[:-1] if missing else self.assistant.history
-                    # the core already ran as the central processor (same loop, plus the guarded data tool): its result is used, never a second run of up to a minute (live 16.12.2026: 110 s instead of 36 s)
-                    k = z if z is not None else self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None, False, self.kern_nativ, self.cancelled, self.sessions[self.current].setdefault("verlauf", []), frist=self.kern_frist())
-                    kern_tried = True
-                    if k is not None and (k.status == "answered" or a.status == "abstained"):  # a checked answer; or, instead of a standard "no data", what was found and why not more (a refusal of an action keeps its status)
-                        a, missing, tool = k, "", "kern"
-                        text, status = a.text, a.status
-                if missing:  # a read tool on a source that is not connected: say so, never "no appointments" (that would claim a calendar that does not exist)
-                    self.assistant.history = self.assistant.history[:-1]  # the engine's answer is not what the person sees: it must not become the "last answer" of a follow-up or of "Woher hast du die Info?"
-                    text, status = f"{missing} ist in dieser Testumgebung nicht verbunden, deshalb kann ich dazu nichts sagen. (Synthetische Demodaten lassen sich in den Einstellungen einschalten; sie sind nicht Ihre.)", "abstained"
-                self.sessions[self.current].setdefault("verlauf", []).extend([{"role": "user", "content": question}, {"role": "assistant", "content": text[:800]}])  # the conversation the general core sees next time
+                modus = "zentral" if (self.zentral and self.experimental) else "ergaenzend" if self.experimental else "aus"
+                a = dialog.antworte(self.assistant, WHO, question, self.catalog, modus=modus, web=self.web_search, gedaechtnis=self.gedaechtnis, lernen=self.lernen, nativ=self.kern_nativ, abbruch=self.cancelled,
+                                    verlauf=self.sessions[self.current].setdefault("verlauf", []), melde=on_step, frist=self.kern_frist(),
+                                    fehlende_quelle=self._unconnected)  # the same entry as the product (vyvy_core/dialog.py)
+                text, status = a.text, a.status
+                tool = "kern" if a.trace.get("tool") == "kern" else (a.trace.get("route") or {}).get("tool") or a.trace.get("tool") or ""
+                kern_tried = bool(a.trace.get("kern_versucht"))
                 tel = a.telemetry or {}
                 ttft = tel.get("time_to_first_token_s") or tel.get("ttft_s")
                 extra = {"werkzeug": tool, "quellen": a.sources[:6], "belege": list(a.trace.get("belege") or [])[:8], "dateien": [{"name": d["name"], "art": d["art"], "groesse": d["groesse"]} for d in (a.trace.get("dateien") or [])], "nachweis": {k: a.trace[k] for k in ("semantic_check", "authorization", "scope_decline", "scope_note", "path") if k in a.trace},
