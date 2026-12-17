@@ -954,7 +954,7 @@ class Assistant:
         self.state.chat_log.append((utterance, text))
         return Answer("written", text + "\n\nHinweis: Allgemeine Auskunft des Modells, nicht aus Ihren Daten und ohne Quelle; bitte bei wichtigen Angaben prüfen.", sources=[], trace={**trace, "tool": "free_chat", "free_chat": "answered", "route": {"tool": "free_chat"}}, completion_tokens=used)
 
-    def kern(self, who: Identity, utterance: str, catalog: dict, web: bool = False, erinnerung: dict | None = None, zentral: bool = False, nativ: bool = False, abbruch=None, verlauf: list | None = None, melde=None, nur_lesen: bool = False) -> Answer | None:
+    def kern(self, who: Identity, utterance: str, catalog: dict, web: bool = False, erinnerung: dict | None = None, zentral: bool = False, nativ: bool = False, abbruch=None, verlauf: list | None = None, melde=None, nur_lesen: bool = False, frist: float | None = None) -> Answer | None:
         """Lab only (beyond release scope A11): the general problem solver (vyvy_core/kern.py) for what the established path does not solve. One model, a registry of small read-only tools, a bounded loop; the program
         checks every number, date and name of the answer. The caller must never hand over a request that the guards declined (purpose, tenant, authorization)."""
         from . import kern as K
@@ -994,7 +994,7 @@ class Assistant:
                 a = self.ask(who, frage, catalog)
                 return a.text if a.status in ("answered", "written", "partial") else f"Keine Daten: {a.text}"
 
-        r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten, nativ, abbruch=abbruch, verlauf=verlauf, melde=melde)
+        r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten, nativ, frist=frist, abbruch=abbruch, verlauf=verlauf, melde=melde)
         self.kern_debug = {k: r.get(k) for k in ("schritte", "protokoll", "probleme", "weg", "art", "zeiten", "funde", "fehlaufrufe")}
         text = r["text"]  # when and where it was asked stands with each source, not in the answer (tool errors stay diagnosis)
         abgerufen = dt.datetime.now().strftime("%d.%m.%Y, %H:%M Uhr")

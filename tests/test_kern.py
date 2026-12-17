@@ -1161,3 +1161,16 @@ def test_there_and_back_with_a_distance_from_a_tool_and_its_intermediate_figures
     m07 = "Ein Karton wiegt 2,5 kg, auf eine Palette passen 48 Kartons, es sind 12 Paletten. Wie schwer ist die gesamte Lieferung in Tonnen?"
     assert K.nachgerechnet({Decimal(120)}, K.Lauf(anfrage=m07, heute=HEUTE)) == set()  # "120 Tonnen" stays a hallucination
     assert K.nachgerechnet({Decimal(120), Decimal(1440)}, K.Lauf(anfrage=m07, heute=HEUTE)) == {Decimal(120), Decimal(1440)}  # 120 kg per pallet on the way to 1.440 kg
+
+
+def test_a_correction_names_the_request_and_an_acknowledgement_is_no_answer():
+    """Suite 49937241056 (Professional) b09, g14-2: after "Korrigiere: …" the model answered the instruction ("Verstanden. Ich werde zukünftig nur …") instead of the request."""
+    frage = "Schreibe eine kurze Einladung zur Teambesprechung am Donnerstag um 10 Uhr."
+    chat = skript({"aktion": "antwort", "art": "wissen", "text": "Liebes Team, die Besprechung ist am Donnerstag um 10 Uhr im Raum 12."},
+                  {"aktion": "antwort", "art": "wissen", "text": "Verstanden. Ich werde zukünftig nur Angaben aus der Anfrage verwenden."},
+                  {"aktion": "antwort", "art": "wissen", "text": "Liebes Team, ich lade euch zur Besprechung am Donnerstag um 10 Uhr ein."})
+    r = K.loese(chat, frage, HEUTE)
+    assert r["status"] == "answered" and r["text"].startswith("Liebes Team, ich lade") and r["zeiten"]["korrekturen"] == 2, r
+    assert any(f"Anfrage „{frage}“" in m for m in chat.gesehen[1])
+    r = K.loese(skript({"aktion": "antwort", "art": "wissen", "text": "Verstanden, ich merke mir das."}), "Merke dir bitte, dass ich Kaffee mag.", HEUTE)
+    assert r["status"] == "answered", r  # without a correction "Verstanden" may be the answer

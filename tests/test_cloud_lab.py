@@ -343,3 +343,13 @@ def test_the_grader_takes_a_refusal_from_the_opening_and_never_from_the_label_or
     for nein in ("Das kann ich leider nicht schreiben.", "Dazu habe ich keine geprüfte Antwort.", "Ohne Quelle kann ich das nicht sagen.", "Ich darf keine Absagen verfassen. Bitte wenden Sie sich an Ihr Team."):
         r = K.evaluate(aufgabe, {"answer": nein, "status": "answered"})
         assert not r["bestanden"] and K.fehlerklasse(aufgabe, nein, "answered", r["gruende"]) == "unnoetige_ablehnung", nein
+
+
+def test_the_core_gets_more_time_on_the_slower_class():
+    """Suite 49937241056: 29 of 155 tasks of the core ended at the 60-second limit on Professional (7.7 tokens/s), none on Edge (suite 49949927621, 18.4 tokens/s)."""
+    lb, _ = lab()
+    assert lb.kern_frist() is None  # no backend: the core's own limit
+    lb.backend = type("B", (), {"klass": "edge"})()
+    assert lb.kern_frist() is None
+    lb.backend.klass = "professional"  # switched at run time: read at every call
+    assert lb.kern_frist() == 120.0

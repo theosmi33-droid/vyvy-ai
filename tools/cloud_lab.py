@@ -160,6 +160,11 @@ class Lab:
         self.current = sid
         return sid
 
+    def kern_frist(self) -> float | None:
+        """The core's time per answer follows the class in use: Professional decodes at 7.7 tokens/s against 18.4 on Edge (runs 49615487686, 49615495528); with the same 60 s,
+        29 of 155 suite tasks ended at the time limit on Professional and none on Edge (suites 49937241056, 49949927621). Read at every call: the class can be switched."""
+        return 120.0 if getattr(self.backend, "klass", "") == "professional" else None
+
     @property
     def assistant(self):
         return self.sessions[self.current]["assistant"]
@@ -314,7 +319,7 @@ class Lab:
             if mode == "A":
                 if self.backend is not None and chat is not None:
                     self.assistant.chat = self.assistant.route_chat = chat
-                z = self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None, True, self.kern_nativ, self.cancelled, self.sessions[self.current].setdefault("verlauf", []), on_step) if (self.zentral and self.experimental and memory_cmd is None and not system_only) else None
+                z = self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None, True, self.kern_nativ, self.cancelled, self.sessions[self.current].setdefault("verlauf", []), on_step, frist=self.kern_frist()) if (self.zentral and self.experimental and memory_cmd is None and not system_only) else None
                 if z is not None and z.status == "answered":
                     a, tool_z = z, "kern"
                 else:
@@ -325,7 +330,7 @@ class Lab:
                 if self.experimental and (missing or self.assistant.kern_allowed(a)) and not self.assistant.guard_declined(a):  # the general solver tries what the established path cannot, never after a guard's decline
                     self.assistant.history = self.assistant.history[:-1] if missing else self.assistant.history
                     # the core already ran as the central processor (same loop, plus the guarded data tool): its result is used, never a second run of up to a minute (live 16.12.2026: 110 s instead of 36 s)
-                    k = z if z is not None else self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None, False, self.kern_nativ, self.cancelled, self.sessions[self.current].setdefault("verlauf", []))
+                    k = z if z is not None else self.assistant.kern(WHO, question, self.catalog, self.web_search, self.gedaechtnis.erinnere(WHO, question) if self.lernen else None, False, self.kern_nativ, self.cancelled, self.sessions[self.current].setdefault("verlauf", []), frist=self.kern_frist())
                     kern_tried = True
                     if k is not None and (k.status == "answered" or a.status == "abstained"):  # a checked answer; or, instead of a standard "no data", what was found and why not more (a refusal of an action keeps its status)
                         a, missing, tool = k, "", "kern"

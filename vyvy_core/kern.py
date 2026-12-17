@@ -107,6 +107,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     genutzt: set = field(default_factory=set)  # every number a calculation of this run used (base values, rates, operands)
     melde: object = None  # the core's real steps for the person (art, text, status); never a step that did not happen, never internal reasoning
     kette_gemeldet: bool = False
+    korrigiert: bool = False
     hin_gemeldet: bool = False
     fehlaufrufe: list = field(default_factory=list)  # refused tool calls with their arguments (diagnosis only)
     prozente: list = field(default_factory=list)  # (kind, value) of every percentage calculation of this run
@@ -716,6 +717,8 @@ def ausgefuehrt_behauptet(text: str) -> bool:
 
 
 _HIN_ZURUECK = re.compile(r"(?i)\bhin\s*(?:-\s*)?und\s+(?:zur[üu]ck|r[üu]ck(?:fahrt|weg|reise)?)\b|\bhin-\s*und\s+r[üu]ck|\bzweimal\s+(?:die\s+)?strecke\b")
+_QUITTUNG = re.compile(r"(?i)^\W*(?:verstanden|alles\s+klar|ich\s+verstehe|ich\s+werde\s+(?:zukünftig|künftig|ab\s+jetzt|nun|darauf\s+achten)|die\s+vorherige\s+antwort|"
+                       r"entschuldigung,?\s+(?:ich|die)|sie\s+haben\s+recht)\b")
 _PROZENTSATZ = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:%|prozent)", re.I)
 
 
@@ -833,6 +836,8 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         probleme.append("Du führst nichts aus und hast nichts eingetragen, gesendet oder bezahlt: sage das ehrlich und gib den fertigen Eintrag oder Entwurf zum Übernehmen")
     if (r := T.register_violation(text, lauf.anfrage)):
         probleme.append(r)
+    if lauf.korrigiert and _QUITTUNG.match(text):  # an acknowledgement of the correction is no answer to the request
+        probleme.append("Das ist eine Bemerkung zur Korrektur, keine Antwort: schreibe die Antwort auf die Anfrage selbst")
     if re.search(r"\{\w+\}", text):
         probleme.append("Platzhalter in geschweiften Klammern ohne Rechnung")
     probleme += bedeutung(text, lauf) + folge(text, lauf) + operation_passt(text, lauf)
@@ -1005,7 +1010,10 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
                 break
             korrekturen += 1
             z["korrekturen"] = korrekturen
-            msgs.append({"role": "user", "content": "Korrigiere: " + "; ".join(probleme) + ". Nutze nur Angaben aus Anfrage, Ergebnissen und Rechnung, oder setze [Feld]."})
+            lauf.korrigiert = True
+            # the request itself stands in the correction: told only "Korrigiere: …", the model answered the instruction ("Verstanden. Ich werde zukünftig …", suite 49937241056 b09, g14-2)
+            msgs.append({"role": "user", "content": "Korrigiere: " + "; ".join(probleme) + f". Schreibe jetzt nur die korrigierte Antwort auf die Anfrage „{lauf.anfrage.strip()[:200]}“, ohne Bemerkung zur Korrektur. "
+                         "Nutze nur Angaben aus Anfrage, Ergebnissen und Rechnung, oder setze [Feld]."})
             continue
         beobachtungen = []
         for name, a in [(aktion, args)] + weitere:
