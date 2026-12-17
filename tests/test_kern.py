@@ -1297,3 +1297,23 @@ def test_an_answer_that_leaves_out_a_calculated_step_is_told_which_one():
     r = K.loese(chat, f, HEUTE)
     assert r["status"] == "answered" and "8.550" in r["text"], r
     assert any("Noch nicht verwendet: rechnung = 4.000" in m for m in chat.gesehen[2]), chat.gesehen[2][-1]
+
+
+def test_small_hardware_gets_fewer_wrong_turns():
+    """Comparison with a strong model's answers (17.12.2026) on the failed Edge tasks of suite 49974727630:
+    - work results from the person's material lost their steps to the calculator (b06 "prozent(aufschlag, 10, 10)" for a protocol, b14, k03, g25-1, g27-1): no calculator is offered there;
+    - "Hallo, ich bin heute ziemlich müde." was held to the rule for current facts, then answered with "Ein Kalender ist … nicht verbunden" (g08-1);
+    - the prompt shows that several steps fit into one expression, that lists have one item per line, and that a discount names deduction and final amount."""
+    protokoll = "Fasse diese Stichpunkte zu einem kurzen Protokoll zusammen: Beginn 9:00, Teilnehmer Weber und Fischer, Beschluss: Budget um 10 Prozent erhöhen."
+    chat = skript({"aktion": "antwort", "art": "wissen", "text": "Protokoll\n- Beginn 9:00\n- Teilnehmer: Weber, Fischer\n- Beschluss: Budget um 10 Prozent erhöhen"})
+    r = K.loese(chat, protokoll, HEUTE)
+    werkzeuge = chat.gesehen[0][0].split("Werkzeuge nur")[-1]
+    assert r["status"] == "answered" and "- rechne(" not in werkzeuge and "- prozent(" not in werkzeuge and "- zeit(" not in werkzeuge and "- datum(" in werkzeuge, r
+    chat = skript({"aktion": "antwort", "art": "wissen", "text": "Das tut mir leid. Eine kurze Pause und ein Glas Wasser helfen oft."})
+    assert K.loese(chat, "Hallo, ich bin heute ziemlich müde.", HEUTE)["status"] == "answered"
+    chat = skript(*[{"aktion": "antwort", "art": "wissen", "text": "Heute hat der DAX 18.000 Punkte."}] * 4)
+    assert K.loese(chat, "Wie steht der DAX heute?", HEUTE)["status"] != "answered"  # a question about something current still needs a source
+    rechnung = "Ein Laptop kostet 849 Euro netto. Was kostet er brutto bei 19 Prozent?"
+    chat = skript({"aktion": "antwort", "art": "rechnung", "text": "1.010,31 Euro."})
+    K.loese(chat, rechnung, HEUTE)
+    assert "- rechne(" in chat.gesehen[0][0] and "rechne(rest, 5000 - 1200 - 2380/1.19)" in chat.gesehen[0][0] and "einem Punkt je Zeile" in chat.gesehen[0][0]

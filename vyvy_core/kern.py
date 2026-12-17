@@ -700,9 +700,11 @@ def prompt(werkzeuge: list[Werkzeug], heute: str, web: bool = False) -> str:
             "Antworte zuerst direkt auf die Frage; eine einfache Frage braucht ein oder zwei Sätze, ohne Einleitung über Quellen oder Suchergebnisse. "
             "Fehlt die gesuchte Angabe in den Funden, suche gezielt weiter (andere Suchwörter, einen Artikel lesen), bevor du sagst, dass sie fehlt. "
             "Steht vor einem Fund eine Nummer wie [1], nenne sie hinter der Aussage, die er belegt. "
-            "\nSchreibaufträge (Brief, Mail, Einladung, Notiz, Protokoll, Liste, Text) schreibst du direkt als antwort, ohne Werkzeug. "
+            "\nSchreibaufträge (Brief, Mail, Einladung, Notiz, Protokoll, Liste, Text) schreibst du direkt als antwort, ohne Werkzeug; Listen und Stichpunkte mit einem Punkt je Zeile. "
             "\nRechne nie im Kopf: prozent(aufschlag, 980, 19, brutto), rechne(kosten, 776.7*2*0.30), zeit(22.12.2026 10:00, -520); Ergebnisse in der Antwort als {Name}. "
+            "Mehrere Schritte passen in EINEN Ausdruck: rechne(rest, 5000 - 1200 - 2380/1.19), rechne(brutto, (3*40 + 5*12) * 1.19). "
             "Baut eine Rechnung auf einer anderen auf, nutze deren Namen und rufe sie erst im nächsten Schritt: erst prozent(abzug, 980, 10, netto), dann prozent(aufschlag, netto, 19, brutto). "
+            "Bei Rabatt oder Skonto nenne Abzug und Endbetrag; eine Folgefrage meint dieselbe Größe wie die Frage davor (etwa brutto). "
             "Du führst nichts aus (kein Senden, Buchen, Zahlen, Eintragen); schreibe stattdessen den fertigen Entwurf. Fehlt eine Angabe, setze [Feld]; frage nur nach, wenn ohne sie keine sinnvolle Antwort möglich ist. "
             "Anrede wie verlangt, sonst Sie, nie gemischt.\n"
             "Form: aktion antwort mit text und art (wissen = dein Allgemeinwissen, daten = aus Werkzeugen, rechnung = gerechnet); oder aktion = Werkzeugname mit args, unabhängige weitere Aufrufe in weitere.\n"
@@ -734,6 +736,19 @@ def schreibauftrag(anfrage: str) -> bool:
 _ARBEIT_VERB = re.compile(r"(?i)(?:^|[.:!?]\s*)\W*(?:bitte\s+|kannst\s+du\s+(?:mir\s+)?|könntest\s+du\s+(?:mir\s+)?)?(?:plan\w*|schlag\w*|erstell\w*|glieder\w*|strukturier\w*|sammle\w*|samml\w*|übersetz\w*|uebersetz\w*|fass\w*|"
                           r"formulier\w*|beschreib\w*|mach\w*|gib|nenn\w*|liste\w*|ordne\w*|sortier\w*|kürz\w*|kuerz\w*)\b")
 _UMFORMEN = re.compile(r"(?i)^\W*(?:und\s+)?(?:jetzt\s+|nun\s+|das\s+|bitte\s+|noch\s+)*(?:(?:als|in)\s+(?:\w+\s+)?(?:stichpunkt\w*|liste|tabelle|aufzählung|aufzaehlung|englisch|kurzfassung|du-form|sie-form|fließtext|fliesstext)|kürzer|kuerzer|ausführlicher|ausfuehrlicher|förmlicher|foermlicher|lockerer|freundlicher)\b")
+
+
+def fragt_nach(anfrage: str) -> bool:
+    """The request asks for information (a question, a W-word, or "zeig, sag, nenn, gib, such, prüf"), not a statement about oneself ("ich bin heute müde")."""
+    return bool("?" in anfrage or _WFRAGE.search(anfrage) or re.search(r"(?i)(?:^|[.!:]\s*)\W*(?:bitte\s+)?(?:zeig|sag|nenn|gib|such|prüf|pruef|schau|finde|liste|check)\w*\b", anfrage)
+                or _ARBEIT_VERB.search(anfrage) or schreibauftrag(anfrage))
+
+
+def braucht_rechnung(anfrage: str) -> bool:
+    """A work request that itself asks for a calculation: "rechne", "berechne", "wie viel", "wie hoch", "wann …", or a time to work out from durations. Figures and "Prozent" inside the
+    material ("Beschluss: Budget um 10 Prozent erhöhen") are content, no calculation (suite b06)."""
+    return bool(re.search(r"(?i)\b(?:rechne\w*|berechne\w*|ausrechn\w*|summe|gesamtbetrag|wie\s+viel\w*|wie\s+hoch|wie\s+lange|wie\s+spät|wann\b)", anfrage)
+                or (len(T.numbers_in_text(anfrage)) >= 2 and re.search(r"(?i)\b(?:minuten|stunden)\b", anfrage) and re.search(r"(?i)\bwann\b|\bende\w*\b|\bbis\b", anfrage)))
 
 
 def arbeitsauftrag(anfrage: str, kontext: str = "") -> bool:
@@ -816,7 +831,7 @@ def rechenwege(lauf: Lauf, mit_daten: bool = False) -> list[tuple[str, Decimal, 
     werte = sorted(T.numbers_in_text(quelle) - set(saetze))[:12]
     if mit_daten:  # figures the tools returned (a distance, a sum) are sources like the request; the request's own figures keep their places first
         werte = (werte + sorted(T.numbers_in_text(lauf.daten) - set(werte) - set(saetze)))[:12]  # amounts and quantities; a rate is used only as a rate (980 + 19 is no calculation)
-    faktoren = [Decimal(2), Decimal(12), Decimal(60), Decimal(100)]  # structural factors (there and back, months, minutes, percent): only to multiply or divide, they need not stand in the request
+    faktoren = [Decimal(2), Decimal(12), Decimal(60), Decimal(100), Decimal(1000)]  # 1000: kg to tonnes, m to km (suite m07: 1,44 t from 2,5 kg × 48 × 12)  # structural factors (there and back, months, minutes, percent): only to multiply or divide, they need not stand in the request
     out: list[tuple[str, Decimal, frozenset]] = []
     f_ = frozenset
     for a, b in permutations(werte, 2):
@@ -833,7 +848,7 @@ def rechenwege(lauf: Lauf, mit_daten: bool = False) -> list[tuple[str, Decimal, 
             for x in c:
                 prod *= x
             out += [("summe", s, f_(c)), ("durchschnitt", s / r, f_(c)), ("produkt", prod, f_(c))]
-            out += [("produkt", prod * f, f_(c)) for f in faktoren[:2]]
+            out += [("produkt", prod * f, f_(c)) for f in faktoren[:2]] + [("produkt", prod / Decimal(1000), f_(c))]
     for r in (1, 2, 3):  # one or several distances, there and back, times a rate per unit: (a + b + c) * 2 * v
         for c in combinations(werte, r):
             s = sum(c, Decimal(0))
@@ -892,7 +907,7 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         art = "daten"  # a run that used tools: every figure must stand in a result
     if art == "wissen":
         frage = (lauf.kontext + "\n" + lauf.anfrage).strip()
-        treffer = AKTUELL_PERSOENLICH.findall(lauf.anfrage)
+        treffer = AKTUELL_PERSOENLICH.findall(lauf.anfrage) if fragt_nach(lauf.anfrage) else []  # "Hallo, ich bin heute ziemlich müde." tells, it asks for nothing current (suite g08-1)
         schreiben = schreibauftrag(lauf.anfrage)
         if schreiben or arbeitsauftrag(lauf.anfrage, lauf.kontext):  # "in unserem Büro", "meinen Vormittag", "Und jetzt als Stichpunkte": the person's own context, the result claims nothing current (suite 49937235189 b03, g11-1, g14-2, g25-1)
             treffer = [w for w in treffer if re.fullmatch(r"(?i)aktuell\w*|neueste\w*|nachrichten|wetter|kurs\w*|derzeit|momentan", w)]
@@ -1052,6 +1067,10 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     ws = registry(unterlagen is not None, web, daten is not None)
     verlauf = [m for m in (verlauf or []) if m.get("role") in ("user", "assistant") and m.get("content")][-8:]
     kontext = "\n".join(str(m["content"])[:800] for m in verlauf)
+    if arbeitsauftrag(anfrage, kontext) and not braucht_rechnung(anfrage):
+        # a text, plan or list from the person's own material needs no calculator: offered, the small model called it anyway and lost its steps
+        # (suites 49974727630 and before: b06 "prozent(aufschlag, 10, 10)" for a protocol, b14, k03, g25-1, g27-1 rechne without anything to calculate)
+        ws = [w for w in ws if w.name not in ("rechne", "prozent", "zeit")]
     lauf = Lauf(anfrage=anfrage, heute=heute, kontext=kontext, web_erlaubt=web, melde=melde)
     t0, limit = time.monotonic(), float(frist or MAX_SECONDS)
     lauf.rest = lambda: limit - (time.monotonic() - t0)
