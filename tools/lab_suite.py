@@ -206,7 +206,20 @@ def zusammenfassung(ergebnisse: list[dict]) -> dict:
         out["ersatz"] = ersatzquote(ergebnisse)
     out.update(start_und_erste(ergebnisse))
     out["belegtreue"] = belegtreue(ergebnisse)
+    out["kontexttreue"] = kontexttreue(ergebnisse)
     return out
+
+
+def kontexttreue(ergebnisse: list[dict]) -> dict:
+    """What the context of the session changes (getting-to-know, owner's order 17.12.2026): the answers in the chosen form of address (drafts to a recipient left out), questions back
+    instead of the answer (the class unnoetige_rueckfrage; a question back that the task allows is no failure), the answers that end with a question at all, and their length."""
+    import statistics as st
+
+    anrede = [r["anrede_ok"] for r in ergebnisse if "anrede_ok" in r]
+    zeichen = [r["zeichen"] for r in ergebnisse if r.get("zeichen")]
+    return {"anrede_treu": round(sum(anrede) / len(anrede), 3) if anrede else None, "anrede_n": len(anrede),
+            "unnoetige_rueckfragen": sum(1 for r in ergebnisse if r.get("klasse") == "unnoetige_rueckfrage"),
+            "enden_mit_frage": sum(1 for r in ergebnisse if (r.get("antwort") or "").rstrip().endswith("?")), "zeichen_median": st.median(zeichen) if zeichen else None}
 
 
 def start_und_erste(ergebnisse: list[dict]) -> dict:
@@ -275,7 +288,7 @@ def tempo(ergebnisse: list[dict]) -> dict:
     return {"alle": stufen(ergebnisse), "einfach": stufen([r for r in ergebnisse if r["art"] in EINFACH])}
 
 
-def aufgaben_satz(satz: str = "alt") -> list[dict]:
+def aufgaben_satz(satz: str = "alt", mit_person: bool = False) -> list[dict]:
     """"alt" is the main suite; "frisch" the frozen holdout set (lab_suite_frisch), never a basis for a correction; "datei" the file tasks (lab_suite_datei), judged by the file itself."""
     if satz == "frisch":
         import lab_suite_frisch
@@ -293,6 +306,10 @@ def aufgaben_satz(satz: str = "alt") -> list[dict]:
         import lab_suite_alltag2
 
         return lab_suite_alltag2.alle()
+    if satz == "erste":  # the first ten interactions of a new person, with or without the answers of the getting-to-know
+        import lab_suite_erste
+
+        return lab_suite_erste.alle(mit_person)
     return alle()
 
 
@@ -313,11 +330,16 @@ def umgebung(lab) -> dict:
     except (OSError, subprocess.SubprocessError):
         commit = ""
     return {**(lab.meta or {}), **(getattr(getattr(lab, "backend", None), "meta", None) or {}), "code_commit": commit, "bibliotheken": bib, "python": sys.version.split()[0],
-            "variante": os.environ.get("VYVY_PROMPT_VARIANTE", ""), "prompt_zeichen": len(KERN.prompt(KERN.registry(False, True), "2026-12-17", True))}  # the prompt variant of an optimisation run and the length of the prompt it gives
+            "variante": os.environ.get("VYVY_PROMPT_VARIANTE", ""), "erste_angaben": dict(getattr(lab, "erste_angaben", None) or {}), "prompt_zeichen": len(KERN.prompt(KERN.registry(False, True), "2026-12-17", True))}  # the prompt variant of an optimisation run and the length of the prompt it gives
 
 
-def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, log=print, satz: str = "alt") -> dict:
-    """One way over the whole suite, resumable: written after every task. The conversations keep their session; each single task starts a new one."""
+def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, log=print, satz: str = "alt", angaben: dict | None = None) -> dict:
+    """One way over the whole suite, resumable: written after every task. The conversations keep their session; each single task starts a new one. `angaben` are the answers of the
+    getting-to-know the run starts with (vyvy_core/startkontext.py); without them none (the memory is off in a suite)."""
+    from vyvy_core import startkontext as SK
+    from vyvy_core import tools as T
+
+    lab.erste_angaben = SK.bereinigt(angaben)
     out = Path(out) if out else None
     rep = json.loads(out.read_text(encoding="utf-8")) if out and out.is_file() else {"weg": weg, "satz": satz, "meta": umgebung(lab), "ergebnisse": []}
     done = {r["id"] for r in rep["ergebnisse"]}
@@ -327,7 +349,8 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
     lab.lernen = False
     letzte_sitzung = None
     erlaubt_text = ""
-    for a in aufgaben_satz(satz):
+    form = "Anrede mit Du" if lab.erste_angaben.get("anrede") == "du" else ""
+    for a in aufgaben_satz(satz, mit_person=bool(lab.erste_angaben)):
         if a["id"] in done or (ids and a["id"] not in ids):
             continue
         if a.get("sitzung") != letzte_sitzung or not a.get("sitzung"):
@@ -359,11 +382,14 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
         pr = K.evaluate(a, {"answer": r.get("answer", ""), "status": r.get("status", ""), "dateien": r.get("dateien") or [], "datei_inhalt": gelesen}, erlaubt_text if satz in ("alltag", "alltag2") else "")
         res = {"id": a["id"], "art": a["art"], "bestanden": pr["bestanden"], "gruende": pr["gruende"], "klasse": K.fehlerklasse(a, r.get("answer", ""), r.get("status", ""), pr["gruende"]), "sekunden": round(time.monotonic() - t0, 1), "tokens": r.get("tokens"), "werkzeug": r.get("werkzeug"),
                "kern": r.get("kern") or None, "lade_s": r.get("lade_s"), "ttft_s": r.get("ttft_s"),
-               "belege": [{"n": b.get("n"), "titel": str(b.get("titel", ""))[:120], "url": b.get("url", ""), "auszug": str(b.get("auszug", ""))[:400]} for b in (r.get("belege") or [])[:6]], "antwort": (r.get("answer") or "")[:2000 if satz in ("alltag", "alltag2") else 500], "fehler": fehler, **({"sitzung": a.get("sitzung"), "frage": a["frage"], "datei": (r.get("dateien") or [{}])[0].get("name"), "datei_text": ((gelesen or {}).get("text") or "")[:1500]} if satz in ("alltag", "alltag2") else {}), "speicher_mb": r.get("peak_mb") or r.get("speicher_mb")}
+               "belege": [{"n": b.get("n"), "titel": str(b.get("titel", ""))[:120], "url": b.get("url", ""), "auszug": str(b.get("auszug", ""))[:400]} for b in (r.get("belege") or [])[:6]], "antwort": (r.get("answer") or "")[:2000 if satz in ("alltag", "alltag2", "erste") else 500], "fehler": fehler, **({"sitzung": a.get("sitzung"), "frage": a["frage"], "datei": (r.get("dateien") or [{}])[0].get("name"), "datei_text": ((gelesen or {}).get("text") or "")[:1500]} if satz in ("alltag", "alltag2") else {}), "speicher_mb": r.get("peak_mb") or r.get("speicher_mb")}
         z = (r.get("kern") or {}).get("zeiten") or {}
         frist = lab.kern_frist() or 60.0
         res.update({"zeit_ueberschritten": bool(not pr["bestanden"] and res["sekunden"] >= frist * 0.97), "modell_s": z.get("modell_s"), "werkzeug_s": round((z.get("werkzeug_s") or 0) + (z.get("netz_s") or 0), 2),
                     "aufrufe": z.get("modellaufrufe"), "s_je_aufruf": round(z["modell_s"] / z["modellaufrufe"], 1) if z.get("modellaufrufe") and z.get("modell_s") else None, "frist_s": frist})  # time, model and tools apart: a failure at the limit is a time failure, not a wrong answer
+        if not (KERN._SCHREIB_VERB.search(a["frage"]) and KERN._SCHREIB_TEXT.search(a["frage"])):  # a draft addresses its recipient, not the person
+            res["anrede_ok"] = not T.register_violation(res["antwort"], form)
+        res["zeichen"] = len(r.get("answer") or "")
         rep["ergebnisse"].append(res)
         rep["zusammenfassung"] = zusammenfassung(rep["ergebnisse"])
         if out:

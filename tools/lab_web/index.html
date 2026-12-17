@@ -200,6 +200,34 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
 .text-btn.danger { color: var(--danger); }
 .memory-list { font-size: var(--text-small); color: var(--muted); margin: var(--s1) 0 0; padding-left: 1.2em; }
 
+/* ---- Kennenlernen: höchstens vier freiwillige Fragen, eine je Schritt; die Figur reagiert auf jede Auswahl ---- */
+.kennen { width: min(440px, calc(100vw - 2 * var(--s4))); }
+.kennen .sheet { min-height: min(560px, 86dvh); }
+.kl-kopf { display: grid; grid-template-columns: var(--touch) 1fr var(--touch); align-items: center; padding: var(--s2) var(--s2) 0; }
+.kl-kopf .kl-schritt { justify-self: center; margin: 0; font-size: var(--text-small); color: var(--muted); font-variant-numeric: tabular-nums; }
+.kl-figur { display: grid; place-items: center; padding: var(--s3) 0 var(--s2); }
+.kennen .body { flex: 1; padding: 0 var(--s5) var(--s3); }
+.kennen h2 { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 var(--s2); text-align: center; }
+.kennen .lead { margin: 0 0 var(--s4); color: var(--muted); text-align: center; }
+.kl-wahl { display: grid; gap: var(--s2); }
+.kl-wahl.zwei { grid-template-columns: 1fr 1fr; }
+.kl-wahl button { min-height: var(--touch); padding: var(--s2) var(--s4); border: 1px solid var(--border); border-radius: var(--r-s); text-align: left; color: var(--text); background: var(--bg); transition: border-color .15s, background .15s; }
+.kl-wahl.zwei button { text-align: center; }
+.kl-wahl button:hover { background: var(--surface); }
+.kl-wahl button[aria-checked="true"], .kl-wahl button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.kl-feld { display: grid; gap: var(--s1); margin-top: var(--s4); }
+.kl-feld label { font-size: var(--text-small); color: var(--muted); }
+.kl-feld input, .kl-feld select { min-height: var(--touch); border: 1px solid var(--border); border-radius: var(--r-s); background: var(--bg); padding: 0 var(--s3); }
+.kl-feld input:focus-visible, .kl-feld select:focus-visible { border-color: var(--accent); }
+.kl-hinweis { font-size: var(--text-small); color: var(--muted); margin: var(--s3) 0 0; text-align: center; }
+.kl-fuss { display: flex; align-items: center; gap: var(--s2); padding: var(--s3) var(--s5) calc(var(--s4) + env(safe-area-inset-bottom)); }
+.kl-fuss .grow { flex: 1; }
+.kl-weiter { min-height: var(--touch); padding: 0 var(--s5); border-radius: var(--r-s); background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.kl-weiter:hover { background: var(--accent-hover); }
+.kl-weiter:focus-visible { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent); }
+@media (max-width: 599px) { .kennen { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; } .kennen .sheet { min-height: 100dvh; } }
+@media (prefers-reduced-motion: reduce) { .kl-wahl button { transition: none; } }
+
 /* ---- Telefon: Bibliothek als Overlay ---- */
 @media (max-width: 899px) {
   .library { position: fixed; inset: 0 auto 0 0; z-index: 20; width: min(86vw, 320px); box-shadow: 0 0 40px rgb(0 0 0 / .18); }
@@ -294,7 +322,8 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
       <section class="group"><h3>Erscheinungsbild</h3><div class="line"><span>Darstellung</span><div class="seg" id="set-theme" role="radiogroup" aria-label="Darstellung">
         <button role="radio" data-v="system">System</button><button role="radio" data-v="light">Hell</button><button role="radio" data-v="dark">Dunkel</button></div></div></section>
       <section class="group"><h3>Sprache</h3><div class="line"><span>Antworten</span><span class="desc">Deutsch</span></div>
-        <div class="line"><button class="text-btn" id="erststart-open">Anrede, Land und Antwortlänge einstellen</button></div></section>
+        <div class="line"><div><div>Kennenlernen</div><div class="desc" id="kl-stand">Anrede, Region, Schwerpunkte und Antworten</div></div><button class="text-btn" id="erststart-open">Ändern</button></div>
+        <div class="line"><button class="text-btn danger" id="kl-loeschen">Angaben aus dem Kennenlernen löschen</button></div></section>
       <section class="group"><h3>Gedächtnis</h3>
         <div class="line"><div><div>Gedächtnis verwenden</div><div class="desc">Merkt sich nur, was Sie bestätigen, etwa mit „Merke dir: …“.</div></div><button class="switch" id="set-memory" role="switch" aria-checked="false" aria-label="Gedächtnis verwenden"></button></div>
         <div class="line"><button class="text-btn" id="mem-show">Gespeichertes anzeigen</button><button class="text-btn danger" id="mem-forget">Alles vergessen</button></div>
@@ -307,17 +336,26 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
   </div>
 </dialog>
 
-<dialog id="erststart" aria-labelledby="erststart-title">
+<dialog id="erststart" class="kennen" aria-labelledby="kl-titel">
   <div class="sheet">
-    <header><h2 id="erststart-title">Kurz einstellen</h2><button class="btn-icon" id="erststart-close" aria-label="Überspringen"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="kl-kopf"><button class="btn-icon" id="kl-zurueck" aria-label="Zurück" hidden><svg class="icon" style="transform:rotate(90deg)"><use href="#i-down"/></svg></button><p class="kl-schritt" id="kl-schritt" aria-live="polite"></p><button class="btn-icon" id="erststart-close" aria-label="Später"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="kl-figur"><vyvy-avatar live size="gross"></vyvy-avatar></div>
     <div class="body">
-      <p class="desc">Drei Angaben, damit die Antworten passen. Sie können das überspringen und sofort loslegen.</p>
-      <section class="group"><div class="line"><span>Anrede</span><div class="seg" id="es-anrede" role="radiogroup" aria-label="Anrede"><button role="radio" data-v="sie" aria-checked="true">Sie</button><button role="radio" data-v="du" aria-checked="false">Du</button></div></div>
-        <div class="line"><span>Land für Rechts- und Steuerfragen</span><div class="seg" id="es-land" role="radiogroup" aria-label="Land"><button role="radio" data-v="DE" aria-checked="false">Deutschland</button><button role="radio" data-v="AT" aria-checked="false">Österreich</button><button role="radio" data-v="CH" aria-checked="false">Schweiz</button><button role="radio" data-v="" aria-checked="true">Offen lassen</button></div></div>
-        <div class="line"><span>Antworten</span><div class="seg" id="es-laenge" role="radiogroup" aria-label="Antwortlänge"><button role="radio" data-v="kurz" aria-checked="true">Kurz</button><button role="radio" data-v="ausführlich" aria-checked="false">Ausführlich</button></div></div>
-        <p class="line desc">Gespeichert wird das nur, wenn das Gedächtnis eingeschaltet ist; sonst gilt es für diese Sitzung.</p></section>
-      <div class="line"><button class="text-btn" id="erststart-skip">Überspringen</button><button class="text-btn" id="erststart-ok">Übernehmen</button></div>
+      <section data-kl="0"><h2 id="kl-titel">Hallo, ich bin Vyvy!</h2><p class="lead">Ich möchte dich ein bisschen kennenlernen, damit ich dich von Anfang an besser unterstützen kann. Du kannst alles jederzeit ändern oder überspringen.</p></section>
+      <section data-kl="1" hidden><h2>Wie darf ich dich ansprechen?</h2>
+        <div class="kl-wahl zwei" id="kl-anrede" role="radiogroup" aria-label="Anrede"><button role="radio" data-v="du" aria-checked="false">Du</button><button role="radio" data-v="sie" aria-checked="false">Sie</button></div>
+        <div class="kl-feld" id="kl-name-feld"><label for="kl-vorname">Vorname (freiwillig)</label><input id="kl-vorname" maxlength="40" autocomplete="given-name" autocapitalize="words" enterkeyhint="next"></div></section>
+      <section data-kl="2" hidden><h2>Welche Region ist für dich wichtig?</h2>
+        <div class="kl-wahl" id="kl-land" role="radiogroup" aria-label="Region"><button role="radio" data-v="DE" aria-checked="false">Deutschland</button><button role="radio" data-v="AT" aria-checked="false">Österreich</button><button role="radio" data-v="CH" aria-checked="false">Schweiz</button><button role="radio" data-v="" aria-checked="false">Andere Region</button></div>
+        <div class="kl-feld" id="kl-gebiet-feld" hidden><label for="kl-gebiet" id="kl-gebiet-label">Bundesland (freiwillig)</label><select id="kl-gebiet"></select></div>
+        <p class="kl-hinweis" id="kl-region-hinweis"></p></section>
+      <section data-kl="3" hidden><h2>Wobei soll ich dich hauptsächlich unterstützen?</h2><p class="lead">Mehrfachauswahl möglich. Ich helfe trotzdem bei allem.</p>
+        <div class="kl-wahl" id="kl-bereiche" role="group" aria-label="Einsatzbereiche"></div></section>
+      <section data-kl="4" hidden><h2>Wie möchtest du deine Antworten?</h2>
+        <div class="kl-wahl" id="kl-laenge" role="radiogroup" aria-label="Antworten"><button role="radio" data-v="kurz" aria-checked="false">Kurz und direkt</button><button role="radio" data-v="ausgewogen" aria-checked="false">Ausgewogen</button><button role="radio" data-v="ausführlich" aria-checked="false">Ausführlich und tiefgründig</button><button role="radio" data-v="automatisch" aria-checked="false">Automatisch passend zur Aufgabe</button></div></section>
+      <section data-kl="5" hidden><h2 id="kl-ende-titel">Schön, dich kennenzulernen!</h2><p class="lead" id="kl-ende-text">Ich bin bereit. Was möchtest du heute erledigen?</p><p class="kl-hinweis" id="kl-ende-hinweis"></p></section>
     </div>
+    <div class="kl-fuss"><button class="text-btn" id="kl-skip">Später</button><span class="grow"></span><button class="kl-weiter" id="kl-weiter">Los geht’s</button></div>
   </div>
 </dialog>
 
@@ -367,10 +405,14 @@ function md(src) {
 
 /* ---- Verlauf ---- */
 const SUGGEST = ["Erkläre mir in zwei Sätzen, was Skonto ist.", "Ein Laptop kostet 849 Euro netto. Was kostet er brutto?", "Schreib eine kurze Terminbestätigung für Dienstag, 10 Uhr.", "Hilf mir, meinen Tag morgen zu planen."];
+const SUGGEST_BEREICH = {  // the areas of use from the getting-to-know order the suggestions; they restrict nothing
+  alltag: "Hilf mir, meinen Tag morgen zu planen.", buero: "Schreib eine kurze Terminbestätigung für Dienstag, 10 Uhr.", selbststaendig: "Ein Laptop kostet 849 Euro netto. Was kostet er brutto?",
+  recherche: "Erkläre mir in zwei Sätzen, was Skonto ist.", schreiben: "Formuliere eine freundliche Erinnerung an eine offene Rechnung.", kreativ: "Gib mir drei Ideen für ein kleines Teamfrühstück." };
+const vorschlaege = () => [...new Set([...((state.start || {}).bereiche || []).map((b) => SUGGEST_BEREICH[b]).filter(Boolean), ...SUGGEST])].slice(0, 4);
 function renderThread() {
   const th = $("#thread");
   if (!state.messages.length) {
-    th.innerHTML = `<div class="empty">${fig(state.mood || "bereit", true, true)}<h1>Wie kann ich helfen?</h1><div class="suggest">${SUGGEST.map((s) => `<button type="button">${esc(s)}</button>`).join("")}</div></div>`;
+    th.innerHTML = `<div class="empty">${fig(state.mood || "bereit", true, true)}<h1>Wie kann ich helfen?</h1><div class="suggest">${vorschlaege().map((s) => `<button type="button">${esc(s)}</button>`).join("")}</div></div>`;
     th.querySelectorAll(".suggest button").forEach((b) => b.onclick = () => { $("#input").value = b.textContent; grow(); send(); });
     return;
   }
@@ -619,14 +661,89 @@ $("#mem-show").onclick = async () => { const d = await api("/api/memory"); const
 $("#mem-forget").onclick = async () => { if (!confirm("Alles Gespeicherte vergessen?")) return; await api("/api/memory", { method: "DELETE" }); $("#mem-list").hidden = true; };
 $("#wipe").onclick = async () => { if (!confirm("Alle Gespräche und Anhänge löschen? Das lässt sich nicht rückgängig machen.")) return; const s = await api("/api/all", { method: "DELETE" }); applyState(s); $("#settings").close(); openSession(s.current); };
 
-/* ---- Erster Start: freiwillige, kurze Personalisierung ---- */
-document.querySelectorAll("#erststart .seg").forEach((g) => g.querySelectorAll("button").forEach((b) => b.onclick = () => g.querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", String(x === b)))));
-const wahl = (id) => ($(id).querySelector('button[aria-checked="true"]') || {}).dataset?.v || "";
-const erststartFertig = () => { localStorage.setItem("vyvy-erststart", "1"); $("#erststart").close(); };
-$("#erststart-skip").onclick = erststartFertig;
-$("#erststart-close").onclick = erststartFertig;
-$("#erststart-ok").onclick = async () => { await api("/api/start", { method: "POST", body: JSON.stringify({ anrede: wahl("#es-anrede"), land: wahl("#es-land"), laenge: wahl("#es-laenge") }) }); erststartFertig(); };
-$("#erststart-open").onclick = () => { $("#settings").close(); $("#erststart").showModal(); };
+/* ---- Kennenlernen: höchstens vier freiwillige Fragen; Bekanntes wird nicht gefragt, gespeichert nur mit eingeschaltetem Gedächtnis ---- */
+const KL = { schritt: 0, fragen: [1, 2, 3, 4], info: null, angaben: {} };
+const klWahl = (id) => ($(id).querySelector('[aria-checked="true"]') || {}).dataset?.v;
+function klWaehle(gruppe, wert) { $(gruppe).querySelectorAll("[role=radio]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.v === wert))); }
+function klGeraetRegion() {  // a suggestion from the device's language and time zone, preselected only; it counts when the person goes on with it
+  const sprachen = navigator.languages || [navigator.language || ""];
+  for (const l of sprachen) { const m = /-(DE|AT|CH)$/i.exec(l || ""); if (m) return m[1].toUpperCase(); }
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  return { "Europe/Vienna": "AT", "Europe/Zurich": "CH", "Europe/Berlin": "DE" }[tz] || "";
+}
+function klGebiete(land, wert) {
+  const feld = $("#kl-gebiet-feld"), liste = (KL.info?.gebiete || {})[land] || [];
+  feld.hidden = !liste.length;
+  $("#kl-gebiet-label").textContent = land === "CH" ? "Kanton (freiwillig)" : "Bundesland (freiwillig)";
+  $("#kl-gebiet").innerHTML = `<option value="">Keine Angabe</option>` + liste.map((g) => `<option${g === wert ? " selected" : ""}>${esc(g)}</option>`).join("");
+}
+function klZeige(n) {
+  KL.schritt = n;
+  document.querySelectorAll("#erststart [data-kl]").forEach((x) => x.hidden = Number(x.dataset.kl) !== n);
+  const i = KL.fragen.indexOf(n);
+  $("#kl-schritt").textContent = i >= 0 ? `Frage ${i + 1} von ${KL.fragen.length}` : "";
+  $("#kl-zurueck").hidden = i <= 0;
+  $("#kl-weiter").textContent = n === 0 ? "Los geht’s" : n === 5 ? "Jetzt starten" : "Weiter";
+  $("#kl-skip").textContent = n === 0 ? "Später" : n === 5 ? "Später anpassen" : "Überspringen";
+  if (n === 5) klEnde();
+  const ziel = $(`#erststart [data-kl="${n}"]`).querySelector("[aria-checked=true], button, input");
+  if (ziel && matchMedia("(hover: hover)").matches) ziel.focus();
+}
+function klNaechster(n) { const i = KL.fragen.indexOf(n); return i < 0 ? (n === 0 ? KL.fragen[0] ?? 5 : 5) : (KL.fragen[i + 1] ?? 5); }
+function klMerke(n, uebersprungen) {  // what this step says; a skipped step says nothing
+  const a = KL.angaben;
+  if (n === 1) { delete a.anrede; delete a.vorname; if (!uebersprungen) { const w = klWahl("#kl-anrede"); if (w) a.anrede = w; const v = $("#kl-vorname").value.trim(); if (v && !$("#kl-name-feld").hidden) a.vorname = v; } }
+  if (n === 2) { delete a.land; delete a.gebiet; if (!uebersprungen) { const w = klWahl("#kl-land"); if (w) { a.land = w; if ($("#kl-gebiet").value) a.gebiet = $("#kl-gebiet").value; } } }
+  if (n === 3) { delete a.bereiche; if (!uebersprungen) { const b = [...$("#kl-bereiche").querySelectorAll('[aria-pressed="true"]')].map((x) => x.dataset.v); if (b.length) a.bereiche = b; } }
+  if (n === 4) { delete a.laenge; if (!uebersprungen) { const w = klWahl("#kl-laenge"); if (w) a.laenge = w; } }
+}
+async function klEnde() {
+  const sie = KL.angaben.anrede === "sie", name = KL.angaben.vorname || KL.info?.bekannt?.name || "";
+  $("#kl-ende-titel").textContent = sie ? "Schön, Sie kennenzulernen!" : name ? `Schön, dich kennenzulernen, ${name.split(" ")[0]}!` : "Schön, dich kennenzulernen!";
+  $("#kl-ende-text").textContent = sie ? "Ich bin bereit. Was möchten Sie heute erledigen?" : "Ich bin bereit. Was möchtest du heute erledigen?";
+  const r = await api("/api/start", { method: "POST", body: JSON.stringify(KL.angaben) }).catch(() => null);
+  state.start = r && Object.keys(KL.angaben).length ? KL.angaben : null;
+  $("#kl-ende-hinweis").textContent = !r ? "Das hat gerade nicht geklappt; du kannst es in den Einstellungen nachholen."
+    : r.gespeichert ? (sie ? "Ich habe mir das gemerkt. Einsehen, ändern oder löschen können Sie es in den Einstellungen." : "Ich habe mir das gemerkt. Einsehen, ändern oder löschen kannst du es in den Einstellungen.")
+    : "Das gilt für diese Sitzung. Dauerhaft merke ich es mir nur bei eingeschaltetem Gedächtnis.";
+  VyvyAvatar.mood("erfolg");
+  renderThread();
+}
+async function klOeffnen(abSchritt = 0) {
+  KL.info = await api("/api/start").catch(() => ({ angaben: {}, bekannt: {}, gebiete: {}, bereiche: {} }));
+  const a = KL.angaben = { ...(KL.info.angaben || {}) };
+  $("#kl-name-feld").hidden = !!KL.info.bekannt?.name;  // a name the host releases is not asked again
+  klWaehle("#kl-anrede", a.anrede); $("#kl-vorname").value = a.vorname || "";
+  const vorschlag = a.land === undefined && !Object.keys(a).length ? klGeraetRegion() : "";
+  klWaehle("#kl-land", a.land ?? (vorschlag || null)); klGebiete(a.land ?? vorschlag, a.gebiet);
+  $("#kl-region-hinweis").textContent = vorschlag ? "Vorausgewählt nach den Einstellungen deines Geräts. Die Region ist ein Ausgangspunkt; nennst du ein anderes Land, gilt das." : "";
+  $("#kl-bereiche").innerHTML = Object.entries(KL.info.bereiche || {}).map(([k, v]) => `<button type="button" data-v="${k}" aria-pressed="${(a.bereiche || []).includes(k)}">${esc(v)}</button>`).join("");
+  $("#kl-bereiche").querySelectorAll("button").forEach((b) => b.onclick = () => {
+    const an = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(an));
+    if (an) $("#kl-bereiche").querySelectorAll("button").forEach((x) => { if (x !== b && (b.dataset.v === "alles" || x.dataset.v === "alles")) x.setAttribute("aria-pressed", "false"); });
+    VyvyAvatar.nicken();
+  });
+  klWaehle("#kl-laenge", a.laenge);
+  VyvyAvatar.mood("bereit");
+  if (!$("#erststart").open) $("#erststart").showModal();
+  klZeige(abSchritt);
+}
+const klFertig = () => { localStorage.setItem("vyvy-erststart", "1"); $("#erststart").close(); VyvyAvatar.mood("bereit"); };
+["#kl-anrede", "#kl-land", "#kl-laenge"].forEach((g) => $(g).querySelectorAll("[role=radio]").forEach((b) => b.onclick = () => {
+  klWaehle(g, b.dataset.v); VyvyAvatar.nicken();
+  if (g === "#kl-land") klGebiete(b.dataset.v, "");
+  if (g === "#kl-laenge") setTimeout(() => { if (KL.schritt === 4) { klMerke(4, false); klZeige(5); } }, 350);  // the last question ends with the choice
+}));
+VyvyAvatar.watchInput($("#kl-vorname"));
+$("#kl-vorname").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("#kl-weiter").click(); } });
+$("#kl-gebiet").onchange = () => VyvyAvatar.nicken();
+$("#kl-weiter").onclick = () => { const n = KL.schritt; if (n === 5) return klFertig(); if (n) klMerke(n, false); klZeige(klNaechster(n)); };
+$("#kl-skip").onclick = () => { const n = KL.schritt; if (n === 0 || n === 5) return klFertig(); klMerke(n, true); klZeige(klNaechster(n)); };
+$("#kl-zurueck").onclick = () => { const i = KL.fragen.indexOf(KL.schritt); if (i > 0) klZeige(KL.fragen[i - 1]); };
+$("#erststart-close").onclick = klFertig;
+$("#erststart").addEventListener("cancel", () => localStorage.setItem("vyvy-erststart", "1"));
+$("#erststart-open").onclick = () => { $("#settings").close(); klOeffnen(1); };
+$("#kl-loeschen").onclick = async () => { if (!confirm("Die Angaben aus dem Kennenlernen löschen?")) return; await api("/api/start", { method: "DELETE" }); state.start = null; renderThread(); };
 
 /* ---- Start ---- */
 (async () => {
@@ -634,7 +751,8 @@ $("#erststart-open").onclick = () => { $("#settings").close(); $("#erststart").s
   mood("bereit");
   const s = await api("/api/state").catch((e) => { mood("fehler"); throw e; }); applyState(s);
   if (innerWidth >= 900) toggleLibrary(true);
-  if (!localStorage.getItem("vyvy-erststart") && !s.start) $("#erststart").showModal();  // once, and never in the way: skipping starts at once
+  state.start = s.start;
+  if (!localStorage.getItem("vyvy-erststart") && !s.start) klOeffnen(0);  // once, and never in the way: skipping starts at once; stored answers are not asked again
   // quick access from the home screen, a shortcut or a share: /?neu=1 starts a new conversation, /?web=1 switches the web search on, /?q=… asks at once (Kurzbefehl, Teilen)
   const p = new URLSearchParams(location.search);
   const frage = [p.get("q"), p.get("text"), p.get("url")].filter(Boolean).join(" ").trim();

@@ -61,7 +61,10 @@ class Gedaechtnis:
 
     def erinnere(self, who: Identity, anfrage: str, k: int = 3, wege: bool = False) -> dict:
         """What is relevant to this request for this person: all preferences, the facts that share a subject word, the active skills that fit the kind of task. Nothing of other persons."""
-        pref = [r[0] for r in self.db.execute("SELECT text FROM memory WHERE tenant=? AND user=? AND art='praeferenz' ORDER BY id DESC LIMIT 5", (who.tenant, who.user))]
+        from .startkontext import ist_eintrag
+
+        alle = [r[0] for r in self.db.execute("SELECT text FROM memory WHERE tenant=? AND user=? AND art='praeferenz' ORDER BY id DESC LIMIT 40", (who.tenant, who.user))]
+        pref = [p for p in alle if ist_eintrag(p)] + [p for p in alle if not ist_eintrag(p)][:5]  # the answers of the getting-to-know never push out the person's own five newest preferences
         words = set(T.content_words(anfrage))
         fakten = [r[0] for r in self.db.execute("SELECT text FROM memory WHERE tenant=? AND user=? AND art='fakt' ORDER BY id DESC LIMIT 100", (who.tenant, who.user))
                   if any(gleiches_wort(a, b) for a in words for b in T.content_words(r[0]))][:k]

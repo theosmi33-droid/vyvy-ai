@@ -40,7 +40,7 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
         nur_system, modus = True, "aus"
     elif modus != "aus" and not nur_system and (T.fast_route(utterance, assistant.today()) or {}).get("tool") in T.TOOLS:  # the words alone name the tool (calendar of a day, overdue tasks, hours): the guarded path answers without a model call and without a detour through the solver
         nur_system, modus = True, "aus"
-    erinnerung = startkontext.zusammenfuehren(start, gedaechtnis.erinnere(who, utterance) if (gedaechtnis is not None and lernen) else None)  # the prepared session context (host, first start) and, with consent, the memory
+    erinnerung = startkontext.zusammenfuehren(start, gedaechtnis.erinnere(who, utterance) if (gedaechtnis is not None and lernen) else None, utterance)  # the prepared session context (host, first start) and, with consent, the memory
     z, versucht = None, False
     if modus == "zentral" and not nur_system:
         z = assistant.kern(who, utterance, catalog, web, erinnerung, True, nativ, abbruch, verlauf, melde, frist=frist)

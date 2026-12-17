@@ -1809,3 +1809,12 @@ def test_a_follow_up_with_a_new_figure_is_not_answered_with_the_previous_result(
     assert not any("vorige Ergebnis" in p for p in K.pruefe("Dann sind es 200 Euro im Monat.", lauf, "wissen"))
     nebenbei = K.Lauf(anfrage="Kann ich es 30 Tage testen?", heute=HEUTE, kontext="Was kostet das Abo?\nDas Abo kostet 49 Euro im Monat.", vorige_antwort="Das Abo kostet 49 Euro im Monat.")
     assert not any("vorige Ergebnis" in p for p in K.pruefe("Ja, 30 Tage kostenlos, danach 49 Euro im Monat.", nebenbei, "wissen"))  # a figure of another kind changes nothing of the old one
+
+
+def test_the_persons_form_of_address_is_not_forced_on_the_recipient_of_a_draft():
+    """Getting-to-know 17.12.2026: a person who chose "Du" asks for a cancellation to "Herrn Wolf" – the letter stays formal; an answer to the person keeps the chosen form."""
+    brief = K.Lauf(anfrage="Schreib eine kurze Absage an Herrn Wolf für das Treffen am Donnerstag.", heute=HEUTE, anrede="Anrede mit Du")
+    assert not any("Anrede" in p for p in K.pruefe("Sehr geehrter Herr Wolf,\n\nleider muss ich unser Treffen am Donnerstag absagen. Ich melde mich mit einem neuen Termin.\n\nMit freundlichen Grüßen\nLena", brief, "schreiben"))
+    frage = K.Lauf(anfrage="Was ist Skonto?", heute=HEUTE, anrede="Anrede mit Du")
+    assert any("Anrede mit Du" in p for p in K.pruefe("Skonto ist ein Nachlass, den Sie bei schneller Zahlung abziehen dürfen.", frage, "wissen"))
+    assert K._anrede_aus({"praeferenzen": ["Ich mag Tabellen, sie sind übersichtlich."]}) == "" and K._anrede_aus({"praeferenzen": ["Sieze die Person."]}) == "Anrede mit Sie"

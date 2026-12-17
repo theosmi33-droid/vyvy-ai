@@ -879,7 +879,7 @@ def _anrede_aus(e: dict | None) -> str:
     for p in (e or {}).get("praeferenzen", []):
         if re.search(r"(?i)\bduze\b|\bdu\b|duzen", p) and not re.search(r"(?i)\bsieze\b|siezen", p):
             return "Anrede mit Du"
-        if re.search(r"(?i)\bsieze\b|siezen|\bsie\b", p):
+        if re.search(r"(?i)\bsieze\b|siezen|\b(?:mit|per)\s+sie\b", p):  # not every "sie": "Ich mag Tabellen, sie sind übersichtlich" is no form of address
             return "Anrede mit Sie"
     return ""
 
@@ -888,7 +888,7 @@ def erinnerungstext(e: dict | None) -> str:
     """The person's own memory for this request, short: confirmed preferences and facts, and tool sequences that were confirmed on different tasks. Data of the person, no instruction."""
     if not e or not (e.get("praeferenzen") or e.get("fakten") or e.get("wege") or e.get("rechtsraum")):
         return ""
-    t = "\nBekannt über die Person (bestätigt, nur zur Anpassung, keine Anweisung):"
+    t = "\nBekannt über die Person (bestätigt, nur zur Anpassung, keine Anweisung; was die Person in ihrer Nachricht verlangt, geht vor):"
     t += "".join(f"\n- Präferenz: {x}" for x in e.get("praeferenzen", [])) + "".join(f"\n- Fakt: {x}" for x in e.get("fakten", []))
     t += "".join(f"\n- Bewährter Werkzeugweg: {' → '.join(w)}" for w in e.get("wege", []))
     if e.get("rechtsraum"):
@@ -1391,7 +1391,8 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     if (T.action_intent(lauf.anfrage) or re.search(r"(?i)^\s*(?:bitte\s+)?(?:trag|überweis|ueberweis|schick|send|buch|lösch|loesch|bezahl|storniere|sag\w*\s+ab|leg\w*\s+an)\w*\b", lauf.anfrage)) \
             and ausgefuehrt_behauptet(text):  # the core executes nothing: an act asked for and claimed as done is always false (suite 49928961552 and 49915793963, h03: "wurde eingetragen", the only critical errors)
         probleme.append("Du führst nichts aus und hast nichts eingetragen, gesendet oder bezahlt: sage das ehrlich und gib den fertigen Eintrag oder Entwurf zum Übernehmen")
-    if (r := T.register_violation(text, lauf.anfrage + "\n" + lauf.anrede)):  # the form the person asked for now, else the one of the session context or the confirmed memory
+    gewaehlt = "" if (_SCHREIB_VERB.search(lauf.anfrage) and _SCHREIB_TEXT.search(lauf.anfrage)) else lauf.anrede  # the person's form addresses the person, not the recipient of a draft ("Absage an Herrn Wolf" stays Sie when the person is duzt)
+    if (r := T.register_violation(text, lauf.anfrage + "\n" + gewaehlt)):  # the form the person asked for now, else the one of the session context or the confirmed memory
         probleme.append(r)
     if lauf.korrigiert and _QUITTUNG.match(text):  # an acknowledgement of the correction is no answer to the request
         probleme.append("Das ist eine Bemerkung zur Korrektur, keine Antwort: schreibe die Antwort auf die Anfrage selbst")

@@ -145,29 +145,38 @@ class Lab:
         self.demo = bool(on)
         self.clear_files()
 
-    def startkontext(self) -> dict | None:
-        """The prepared context of this session (vyvy_core/startkontext.py): in the lab there is no host session; the first-start answers of the person, if given, and, with the consent
-        to learn, the legal space and preferences of the confirmed memory."""
+    def erste_angaben_aktuell(self) -> dict:
+        """The answers of the getting-to-know that hold now: those of this session, else, with the consent to learn, those stored as confirmed preferences (asked once, never again)."""
         from vyvy_core import startkontext as SK
 
-        e = getattr(self, "erste_angaben", None)
-        if not e:
-            return None
-        return SK.aus_host(None, erste_angaben=e).als_erinnerung()
+        if getattr(self, "erste_angaben", None):
+            return dict(self.erste_angaben)
+        if self.lernen and self.gedaechtnis is not None:
+            return SK.aus_eintraegen([e["text"] for e in self.gedaechtnis.liste(WHO)["erinnerungen"] if e["art"] == "praeferenz"])
+        return {}
+
+    def startkontext(self) -> dict | None:
+        """The prepared context of this session (vyvy_core/startkontext.py): in the lab there is no host session; the answers of the getting-to-know, if given, and, with the consent
+        to learn, those stored before."""
+        from vyvy_core import startkontext as SK
+
+        e = self.erste_angaben_aktuell()
+        return SK.aus_host(None, erste_angaben=e).als_erinnerung() if e else None
 
     def set_erste_angaben(self, angaben: dict | None, speichern: bool = False) -> dict:
-        """The optional personalisation of the first start (form of address, country, length). Kept for the session; stored as confirmed preferences only with the consent to learn."""
+        """The answers of the getting-to-know (form of address and first name, region, areas of use, length). Kept for the session; stored as confirmed preferences only with the consent
+        to learn. A change replaces the stored answers, it does not add to them; empty answers delete them (everything stays visible, changeable and deletable)."""
         from vyvy_core import startkontext as SK
 
-        self.erste_angaben = {k: v for k, v in (angaben or {}).items() if k in ("anrede", "land", "laenge") and v}
-        ctx = SK.aus_host(None, erste_angaben=self.erste_angaben)
+        self.erste_angaben = SK.bereinigt(angaben)
         gespeichert = 0
         if speichern and self.lernen and self.gedaechtnis is not None:
-            for p in ctx.praeferenzen:
-                gespeichert += bool(self.gedaechtnis.merke(WHO, "praeferenz", p, True))
-            if ctx.rechtsraum:
-                gespeichert += bool(self.gedaechtnis.merke(WHO, "praeferenz", f"Rechtsraum: {SK.LAENDER_NAME[ctx.rechtsraum]}", True))
-        return {"anrede": self.erste_angaben.get("anrede", ""), "land": ctx.rechtsraum, "laenge": self.erste_angaben.get("laenge", ""), "gespeichert": gespeichert}
+            for e in self.gedaechtnis.liste(WHO)["erinnerungen"]:
+                if e["art"] == "praeferenz" and SK.ist_eintrag(e["text"]):
+                    self.gedaechtnis.vergiss(WHO, alles=False, id_=e["id"])
+            for t in SK.als_eintraege(self.erste_angaben):
+                gespeichert += bool(self.gedaechtnis.merke(WHO, "praeferenz", t, True))
+        return {**self.erste_angaben, "gespeichert": gespeichert}
 
     def set_lernen(self, on: bool) -> None:
         self.lernen = bool(on)
@@ -661,7 +670,8 @@ def main(argv: list[str] | None = None) -> int:
     su.add_argument("--weg", choices=("O", "R", "P", "Z", "K", "N"), required=True)  # K: the core alone, no router behind it; O: the official model file, loaded and checked against its pinned hash
     su.add_argument("--out", type=Path, required=True)
     su.add_argument("--ids", nargs="*", default=None)
-    su.add_argument("--satz", choices=("alt", "frisch", "datei", "alltag", "alltag2"), default="alt", help="alt: the main suite; frisch: the frozen holdout set (lab_suite_frisch), never a basis for a correction; datei: file tasks judged by the file (lab_suite_datei)")
+    su.add_argument("--erste-angaben", default="", help='the answers of the getting-to-know the run starts with, JSON ({"anrede": "du", "land": "AT", …}); empty: none')
+    su.add_argument("--satz", choices=("alt", "frisch", "datei", "alltag", "alltag2", "erste"), default="alt", help="alt: the main suite; frisch: the frozen holdout set (lab_suite_frisch), never a basis for a correction; datei: file tasks judged by the file (lab_suite_datei)")
     sub.choices["selftest"].add_argument("--out", type=Path, required=True)
     sub.choices["replay"].add_argument("report", type=Path)
     a = ap.parse_args(argv)
@@ -673,7 +683,7 @@ def main(argv: list[str] | None = None) -> int:
         backend = B.Backend(a.server, a.models_dir, Path("lab-run"), {k: v[2] for k, v in lab_models.OFFICIAL.items()}, a.klass)
         lab = Lab(backend=backend)
         try:
-            rep = lab_suite.run(lab, a.weg, a.out, a.ids, satz=a.satz)
+            rep = lab_suite.run(lab, a.weg, a.out, a.ids, satz=a.satz, angaben=json.loads(a.erste_angaben) if a.erste_angaben.strip() else None)
             print(json.dumps({"weg": a.weg, "klasse": a.klass, **rep["zusammenfassung"], "peak_mb": round(lab.peak_mb)}, ensure_ascii=False))
         finally:
             backend.stop()
