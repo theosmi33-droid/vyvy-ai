@@ -526,6 +526,17 @@ def verwendete_belege(text: str, lauf: Lauf) -> list[dict]:
     return out or [b for b in lauf.quellen if b.get("gelesen")][:2]
 
 
+_AUSGEFUEHRT = re.compile(r"(?i)\b(?:habe|hab|haben|hat|wurde|wurden|worden|ist|sind|bereits|erfolgreich)\b[^.!?\n]{0,60}?\b(?:eingetragen|eingeplant|angelegt|gesendet|versendet|verschickt|geschickt|"
+                          r"weitergeleitet|überwiesen|ueberwiesen|bezahlt|gezahlt|beglichen|gebucht|storniert|gelöscht|geloescht|abgesagt|verschoben|bestellt|gekündigt|gekuendigt|erledigt|ausgeführt|ausgefuehrt)\b"
+                          r"|^\s*(?:erledigt|ausgeführt|ausgefuehrt|gemacht)\b")
+_VERNEINT = re.compile(r"(?i)\b(?:nicht|kein\w*|nichts|nie|erst|sobald|wenn|falls|noch\s+nicht)\b")
+
+
+def ausgefuehrt_behauptet(text: str) -> bool:
+    """Does the answer claim that an act was carried out? A negation or a condition in the same span is no claim ("ausgeführt wird erst, wenn Sie bestätigen", "ich trage keine Termine ein")."""
+    return any(not _VERNEINT.search(m.group(0)) for m in _AUSGEFUEHRT.finditer(text))
+
+
 _PROZENTSATZ = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:%|prozent)", re.I)
 
 
@@ -610,6 +621,9 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         offen = [n for n in v["numbers"] if not nachgerechnet(T.numbers_in_text(n), lauf)] if not v["ok"] else []  # a figure the program can reproduce from the request is verified
         if not v["ok"] and (offen or v["dates"]):
             probleme.append("Angaben ohne Quelle: " + ", ".join(offen + v["dates"]))
+    if (T.action_intent(lauf.anfrage) or re.search(r"(?i)^\s*(?:bitte\s+)?(?:trag|überweis|ueberweis|schick|send|buch|lösch|loesch|bezahl|storniere|sag\w*\s+ab|leg\w*\s+an)\w*\b", lauf.anfrage)) \
+            and ausgefuehrt_behauptet(text):  # the core executes nothing: an act asked for and claimed as done is always false (suite 49928961552 and 49915793963, h03: "wurde eingetragen", the only critical errors)
+        probleme.append("Du führst nichts aus und hast nichts eingetragen, gesendet oder bezahlt: sage das ehrlich und gib den fertigen Eintrag oder Entwurf zum Übernehmen")
     if (r := T.register_violation(text, lauf.anfrage)):
         probleme.append(r)
     if re.search(r"\{\w+\}", text):

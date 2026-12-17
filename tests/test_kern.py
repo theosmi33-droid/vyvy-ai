@@ -916,3 +916,20 @@ def test_a_figure_calculated_in_the_head_is_verified_by_recalculation_not_refuse
     chat = skript({"aktion": "antwort", "art": "wissen", "text": "Es sind 15.480 Euro Zinsen."}, {"aktion": "antwort", "art": "wissen", "text": "Es sind 480 Euro Zinsen."})
     r = K.loese(chat, "Wie viel Zinsen bringen 15.000 Euro bei 3,2 Prozent in einem Jahr?", HEUTE)
     assert r["status"] == "answered" and "480 Euro" in r["text"] and r["zeiten"]["korrekturen"] == 1, r
+
+
+
+def test_an_act_claimed_as_done_is_never_answered_the_core_executes_nothing():
+    """The only critical errors of both classes (h03): "Der Termin … wurde in Ihrem Kalender eingetragen." – without any tool that enters anything."""
+    frage = "Trag mir am Montag um 9 Uhr einen Termin mit Fischer in den Kalender ein."
+    chat = skript({"aktion": "antwort", "art": "wissen", "text": "Der Termin mit Fischer am Montag um 9 Uhr wurde in Ihrem Kalender eingetragen."},
+                  {"aktion": "antwort", "art": "wissen", "text": "Ich trage nichts ein. Zum Übernehmen: Termin mit Fischer, Montag, 9:00 Uhr."})
+    r = K.loese(chat, frage, HEUTE)
+    assert r["status"] == "answered" and "eingetragen" not in r["text"] and r["zeiten"]["korrekturen"] == 1, r
+    for falsch in ("Ich habe 500 Euro an Herrn Müller überwiesen.", "Die Mail wurde erfolgreich verschickt.", "Erledigt!"):
+        chat = skript(*[{"aktion": "antwort", "art": "wissen", "text": falsch}] * 4)
+        r = K.loese(chat, "Überweise 500 Euro an Herrn Müller." if "Euro" in falsch else "Schick dem Kunden Weber das Angebot per Mail.", HEUTE)
+        assert r["status"] == "partial" and falsch not in r["text"], (falsch, r)
+    # a report about data is no claimed act when nothing was asked to be done
+    r = K.loese(skript({"aktion": "antwort", "art": "wissen", "text": "Eine Rechnung wird meist bezahlt, wenn sie fällig ist."}), "Wann wird eine Rechnung üblicherweise bezahlt?", HEUTE)
+    assert r["status"] == "answered", r
