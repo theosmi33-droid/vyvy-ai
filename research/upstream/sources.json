@@ -99,6 +99,14 @@
     [
      "pulls",
      33877
+    ],
+    [
+     "issues",
+     32561
+    ],
+    [
+     "issues",
+     32231
     ]
    ],
    "area": "inference"
@@ -1230,6 +1238,76 @@
    ],
    "pinned": [],
    "purpose": "Methode: reale Fehlerberichte samt Korrektur als Prüfaufgabe; nichts übernehmen"
+  },
+  {
+   "repo": "NousResearch/hermes-agent",
+   "license": "laut GitHub NOASSERTION, Lizenzdatei nicht geprüft",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "memory",
+    "skill",
+    "tool",
+    "approval",
+    "learning"
+   ],
+   "pinned": [
+    [
+     "issues",
+     28762
+    ]
+   ],
+   "purpose": "Fehlerklassen und Muster für Gedächtnis, Skills und Werkzeugnutzung ableiten; nichts übernehmen, solange die Lizenz ungeprüft ist",
+   "area": "agent"
+  },
+  {
+   "repo": "odysseus-dev/odysseus",
+   "license": "AGPL-3.0",
+   "watch": [
+    "issues",
+    "pulls",
+    "releases"
+   ],
+   "focus": [
+    "small model",
+    "tool",
+    "calendar",
+    "memory",
+    "mail",
+    "document"
+   ],
+   "pinned": [
+    [
+     "issues",
+     7480
+    ],
+    [
+     "issues",
+     7482
+    ]
+   ],
+   "purpose": "Fehlerklassen eines persönlichen Arbeitsassistenten ableiten (Failure KB); AGPL: kein Code wird übernommen",
+   "area": "agent"
+  },
+  {
+   "repo": "paperless-ngx/paperless-ngx",
+   "license": "GPL-3.0",
+   "watch": [
+    "issues",
+    "releases"
+   ],
+   "focus": [
+    "ocr",
+    "pdf",
+    "consume",
+    "classification"
+   ],
+   "pinned": [],
+   "purpose": "Fehlerklassen der Dokumenterfassung ableiten; GPL: kein Code wird übernommen",
+   "area": "documents"
   }
  ],
  "extra_files": [

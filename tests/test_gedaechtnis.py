@@ -105,3 +105,15 @@ def test_in_the_lab_only_the_persons_rating_teaches_and_only_with_consent():
     lab.rate(r, ["Gut"])
     assert lab.gedaechtnis.liste(L.WHO)["skills"][0]["weg"] == ["datum", "zeit"] and lab.gedaechtnis.liste(L.WHO)["skills"][0]["status"] == "kandidat"
     assert "Gemerkt" in lab.ask("A", "Merke dir: Anrede mit Du")["answer"] and lab.gedaechtnis.liste(L.WHO)["erinnerungen"][0]["art"] == "praeferenz"
+
+
+def test_a_fact_is_found_in_singular_and_plural():
+    """The class of odysseus-dev/odysseus#7482 ("my projects" did not find "project"), reproduced here before the fix: "Was weißt du über meine Projekte?" found no fact about
+    "Projekt". "mein" – "meine" is no common subject: a fact about something else is still not offered."""
+    g = Gedaechtnis(":memory:")
+    g.merke(ANNA, "fakt", "Mein Projekt Alpha startet im März", True)
+    g.merke(ANNA, "fakt", "Mein wichtigster Kunde ist Weber", True)
+    assert g.erinnere(ANNA, "Was weißt du über meine Projekte?")["fakten"] == ["Mein Projekt Alpha startet im März"]
+    assert g.erinnere(ANNA, "Welche Kunden habe ich?")["fakten"] == ["Mein wichtigster Kunde ist Weber"]
+    assert g.erinnere(ANNA, "Wie ist meine Adresse?")["fakten"] == []
+    assert g.erinnere(BERT, "Was weißt du über meine Projekte?")["fakten"] == []  # never another person's memory
