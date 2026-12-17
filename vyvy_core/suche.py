@@ -653,10 +653,13 @@ class Suchmotor:
         for u, qid, t, a, b, ab, text in zeilen:
             stelle = _passage(text, staemme)
             land = land_der_seite(text)
-            if land and land.lower() != "deutschland" and not _gefragt(land, staemme):  # a page about another country than the question names: marked and ranked after (live 17.12.2026: "Pendlerpauschale" is the Austrian rule)
+            fremd = bool(land and land.lower() != "deutschland" and not _gefragt(land, staemme))
+            if fremd:  # a page about another country than the question names: marked and ranked after (live 17.12.2026: "Pendlerpauschale" is the Austrian rule)
                 stelle, b = f"[{land}] " + stelle, b / 2
             if 2 * sum(len(st) for st in staemme if st in _falte(f"{t} {stelle}")) >= gesamt:  # the passage that is shown must carry the question, not the page somewhere: a long page holds nearly every everyday word (live: "Pause" answered with the article on Kurzarbeit)
-                out.append(Treffer(t, u, stelle or a.strip(), qid, -b * self.quellen[qid].gewicht if qid in self.quellen else -b, ab))
+                out.append(Treffer(t, u, stelle or a.strip(), qid, -b * self.quellen[qid].gewicht if qid in self.quellen else -b, ab, markierungen=["anderes_land"] if fremd else []))
+        if any("anderes_land" not in x.markierungen for x in out):
+            out = [x for x in out if "anderes_land" not in x.markierungen]  # with a page for the region, one for another country is left out: the model added the Austrian "Pendlereuro" to the German rate (live 17.12.2026)
         jahre = set(re.findall(r"\b(?:19|20)\d{2}\b", frage))  # a question that names a year asks for that state: a page that mentions it comes first (live 17.12.2026: the law text "12 Euro ab 2022" before the value for 2026)
         mit_jahr = {u for u, *_, text in zeilen if jahre and any(j in text for j in jahre)}
         return sorted(out, key=lambda x: (x.url not in mit_jahr, -x.punkte))[:k]

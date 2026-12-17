@@ -1722,3 +1722,13 @@ def test_a_date_without_a_year_is_the_nearest_one_for_the_weekday_check():
     assert not [p for p in K.bedeutung("Wir treffen uns am Freitag, 15. Januar, um 19 Uhr.", lauf) if "Freitag" in p]  # 15.01.2027 is a Friday
     assert [p for p in K.bedeutung("Wir treffen uns am Donnerstag, 15. Januar.", lauf) if "Donnerstag" in p]  # and a wrong weekday is still found
     assert not K.bedeutung("Am Freitag, 15.01. um 19 Uhr.", lauf)
+
+
+def test_a_figure_written_as_a_word_must_be_used_and_a_base_minus_quantity_times_rate_is_reproduced():
+    """Live 17.12.2026: "B … zwei Wochen früher fertig, jede Woche Verzögerung kostet 80 Euro" – 840 − 80 = 760 passed the check, 840 − 2 × 80 = 680 is right."""
+    kontext = "Angebot A kostet 740 Euro, Angebot B kostet 840 Euro."
+    frage = "Und welches nehme ich, wenn B dafür zwei Wochen früher fertig ist und mir jede Woche Verzögerung 80 Euro kostet?"
+    lauf = K.Lauf(anfrage=frage, heute=HEUTE, kontext=kontext + "\n" + K.zahlwoerter(frage))
+    lauf.daten += "\n" + K.zahlwoerter(frage)
+    assert Decimal(680) in K.nachgerechnet({Decimal(680)}, lauf)
+    assert Decimal(760) not in K.nachgerechnet({Decimal(760)}, lauf)

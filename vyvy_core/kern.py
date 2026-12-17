@@ -1071,6 +1071,8 @@ def rechenwege(lauf: Lauf, mit_daten: bool = False) -> list[tuple[str, Decimal, 
                 if q != p:
                     out += [("abzug_aufschlag", a * (1 - p / 100) * (1 + q / 100), f_({a, p, q})), ("abzug_abzug", a * (1 - p / 100) * (1 - q / 100), f_({a, p, q})),
                             ("anteil_von_netto", a / (1 + q / 100) * p / 100, f_({a, p, q}))]
+    for a, b, c in permutations(werte, 3):  # a base plus or minus a quantity times a rate: "840 Euro, zwei Wochen früher, 80 Euro je Woche" is 840 − 2 × 80 (live 17.12.2026)
+        out += [("summe", a + b * c, f_({a, b, c})), ("differenz", a - b * c, f_({a, b, c}))]
     for a, b in permutations(werte, 2):  # quantity times unit price, then the rate: an invoice line ("3 Stunden à 95 Euro plus 19 %"): net, tax and gross are all reproducible (live 17.12.2026)
         for p in saetze:
             out += [("anteil", a * b * p / 100, f_({a, b, p})), ("aufschlag", a * b * (1 + p / 100), f_({a, b, p})), ("abzug", a * b * (1 - p / 100), f_({a, b, p})), ("ohne_aufschlag", a * b / (1 + p / 100), f_({a, b, p}))]
@@ -1085,6 +1087,7 @@ def nachgerechnet(zahlen: set[Decimal], lauf: Lauf, mit_daten: bool = False) -> 
     wege = rechenwege(lauf, mit_daten) if zahlen else []
     wege_gut: list[frozenset] = []
     noetig = {x for x in T.numbers_in_text(lauf.anfrage) if not re.search(rf"(?<![\d.,]){re.escape(T.de_number(x))}\.(?:\d|\s*(?:januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember))", lauf.anfrage, re.I)}
+    noetig |= T.numbers_in_text(zahlwoerter(" ".join(re.findall(r"(?i)\b(\w+)\s+(?:wochen?|tage?n?|monate?n?|jahre?n?|nächte|naechte|stunden?|stück|stueck|personen|mal)\b", lauf.anfrage))))  # only before a unit: "drei Dienstreisen: 210, 340 und 95 km" counts the list; "zwei Wochen früher" is a figure of the request like "2 Wochen": a way that leaves it out is no verification (live 17.12.2026: 840 − 80 instead of 840 − 2 × 80)
     gut = set()
     saetze = {Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)}
     for x in zahlen:

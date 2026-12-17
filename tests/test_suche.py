@@ -561,4 +561,7 @@ def test_a_page_about_another_country_is_marked_and_its_pointer_to_germany_is_fo
     t = m.suche("Pendlerpauschale 2026 Kilometer", nachricht="Wie hoch ist die Pendlerpauschale 2026 pro Kilometer?")
     assert "https://de.wikipedia.org/wiki/Entfernungspauschale" in netz.abrufe
     assert t[0].url.endswith("/Entfernungspauschale") and "0,38" in t[0].auszug
-    assert any(x.url.endswith("/Pendlerpauschale") and x.auszug.startswith("[Österreich]") for x in t)
+    assert not any(x.url.endswith("/Pendlerpauschale") for x in t)  # with the page for Germany, the Austrian one is left out
+    m2 = S.Suchmotor(roh=Netz({k: v for k, v in seiten.items() if "Pendler" in k}), einstellungen=S.Einstellungen(organisation_erlaubt=True, nutzer_erlaubt=True), quellen=tuple(q for q in S.STANDARD if q.id == "wikipedia"))
+    t2 = m2.suche("Pendlerpauschale 2026 Kilometer", nachricht="Wie hoch ist die Pendlerpauschale 2026 pro Kilometer?")
+    assert t2 and t2[0].auszug.startswith("[Österreich]")  # without it, the other page stays, marked
