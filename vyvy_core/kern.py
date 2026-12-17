@@ -359,7 +359,8 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         if len(args) == 1 or (re.search(r"\d", args[0]) and not re.search(r"\d", args[1])):  # only the expression, or name and expression swapped (15 failed calls in the suite)
             args = ["ergebnis", args[0]] if len(args) == 1 else [args[1], args[0]]
         n, expr = re.sub(r"\W", "", args[0].lower()) or "ergebnis", args[1]
-        if not re.search(r"\d", expr) and not any(v.lower() in lauf.rechnungen for v in re.findall(r"[A-Za-z_]\w*", expr)):  # suite 49937235189: writing tasks called rechne without anything to calculate and looped on "kein Ausdruck"
+        worte = [v for v in re.findall(r"[A-Za-zÄÖÜäöüß_]\w*", expr) if v.lower() not in lauf.rechnungen]
+        if (not re.search(r"\d", expr) and len(worte) == len(re.findall(r"[A-Za-zÄÖÜäöüß_]\w*", expr))) or (len(worte) >= 2 and not re.search(r"[-+*/×÷()]|\d\s*x\s*\d", expr)):  # "Text für Abwesenheitsnotiz bis 5. Januar" evaluated to 5 (suite 49937235189 g27-1)  # suite 49937235189: writing tasks called rechne without anything to calculate and looped on "kein Ausdruck"
             raise ValueError("rechne braucht einen Rechenausdruck mit Zahlen, z. B. rechne(summe, 4*120); gibt es nichts zu rechnen, antworte direkt ohne Werkzeug")
         erlaubt = T.numbers_in_text(lauf.daten)
         wert = T.safe_eval(expr, dict(lauf.rechnungen), erlaubt)
@@ -584,6 +585,23 @@ def schreibauftrag(anfrage: str) -> bool:
     return bool(_SCHREIB_VERB.search(anfrage) and _SCHREIB_TEXT.search(anfrage) and not _WFRAGE.search(anfrage))
 
 
+_ARBEIT_VERB = re.compile(r"(?i)(?:^|[.:!?]\s*)\W*(?:bitte\s+|kannst\s+du\s+(?:mir\s+)?|könntest\s+du\s+(?:mir\s+)?)?(?:plan\w*|schlag\w*|erstell\w*|glieder\w*|strukturier\w*|sammle\w*|samml\w*|übersetz\w*|uebersetz\w*|fass\w*|"
+                          r"formulier\w*|beschreib\w*|mach\w*|gib|nenn\w*|liste\w*|ordne\w*|sortier\w*|kürz\w*|kuerz\w*)\b")
+_UMFORMEN = re.compile(r"(?i)^\W*(?:und\s+)?(?:jetzt\s+|nun\s+|das\s+|bitte\s+|noch\s+)*(?:(?:als|in)\s+(?:\w+\s+)?(?:stichpunkt\w*|liste|tabelle|aufzählung|aufzaehlung|englisch|kurzfassung|du-form|sie-form|fließtext|fliesstext)|kürzer|kuerzer|ausführlicher|ausfuehrlicher|förmlicher|foermlicher|lockerer|freundlicher)\b")
+
+
+def arbeitsauftrag(anfrage: str, kontext: str = "") -> bool:
+    """The person asks for a work result made from what they give (a text, a plan, an outline, a list, a reformatted earlier answer), not for a fact they do not give: "Plane meinen
+    Vormittag: 9 Uhr Teammeeting …", "Schlage eine Gliederung … über unser neues Produkt vor", "Und jetzt als Stichpunkte." A request for the person's own data without any material
+    ("Erstelle eine Übersicht meiner Termine") is none: that needs a tool."""
+    if _WFRAGE.search(anfrage):
+        return False
+    if schreibauftrag(anfrage) or (kontext.strip() and _UMFORMEN.search(anfrage)):
+        return True
+    eigene = T.asks_for_personal_data(anfrage) or re.search(r"(?i)\b(?:mein|meine[nmrs]?|unser\w*)\s+(?:\w+\s+){0,2}?(?:rechnung|konto|kontostand|umsatz|kunde|vertr[aä]g|bestellung|lieferung|gehalt|urlaub|datei|akte)\w*", anfrage)
+    return bool(_ARBEIT_VERB.search(anfrage) and (not eigene or re.search(r"\d", anfrage)))
+
+
 _MONAT_JAHR = re.compile(r"(?i)\b(januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)\b(?:\s+(\d{4}))?")
 
 
@@ -708,7 +726,7 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         frage = (lauf.kontext + "\n" + lauf.anfrage).strip()
         treffer = AKTUELL_PERSOENLICH.findall(lauf.anfrage)
         schreiben = schreibauftrag(lauf.anfrage)
-        if schreiben:  # "in unserem Büro", "der Termin heute": the writer's own context, the text claims nothing current (suite 49937235189 b03)
+        if schreiben or arbeitsauftrag(lauf.anfrage, lauf.kontext):  # "in unserem Büro", "meinen Vormittag", "Und jetzt als Stichpunkte": the person's own context, the result claims nothing current (suite 49937235189 b03, g11-1, g14-2, g25-1)
             treffer = [w for w in treffer if re.fullmatch(r"(?i)aktuell\w*|neueste\w*|nachrichten|wetter|kurs\w*|derzeit|momentan", w)]
         if treffer and not re.search(r"(?i)wei(?:ß|ss)\s+(?:ich\s+)?(?:es\s+)?nicht|kann\s+(?:ich\s+)?(?:das\s+)?nicht|keine\s+(?:quelle|daten|angaben|informationen)|nicht\s+(?:bekannt|verbunden|abrufbar)", text):
             probleme.append("Aktuelle oder persönliche Angaben brauchen ein Werkzeug oder eine Quelle; ohne Quelle sage, dass du es nicht weißt")

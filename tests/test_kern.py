@@ -1038,3 +1038,30 @@ def test_a_percentage_kind_that_contradicts_what_the_rate_does_is_refused():
     # the same holds for a figure reproduced without a tool: the wrong kind verifies nothing
     lauf = K.Lauf(anfrage="Rechne 3 Prozent Skonto auf 1.000 Euro.", heute=HEUTE)
     assert K.nachgerechnet({Decimal(1030)}, lauf) == set() and K.nachgerechnet({Decimal(970)}, K.Lauf(anfrage="Rechne 3 Prozent Skonto auf 1.000 Euro.", heute=HEUTE)) == {Decimal(970)}
+
+
+def test_a_work_result_from_the_persons_own_material_is_no_question_about_personal_data():
+    """Suite 49937235189 g11-1, g14-2, g25-1: "unser neues Produkt", "Und jetzt als Stichpunkte", "Plane meinen Vormittag: 9 Uhr …" were refused as current or personal questions."""
+    faelle = [("Ich plane eine Präsentation über unser neues Produkt. Schlage eine Gliederung mit fünf Folien vor.", None,
+               "Folie 1: Problem. Folie 2: Lösung. Folie 3: Produkt. Folie 4: Nutzen. Folie 5: Nächste Schritte."),
+              ("Und jetzt als Stichpunkte.", [{"role": "user", "content": "Beschreibe kurz ein Kick-off."}, {"role": "assistant", "content": "Ein Kick-off startet ein Projekt mit allen Beteiligten."}],
+               "- Projektstart\n- alle Beteiligten"),
+              ("Plane meinen Vormittag: 9 Uhr Teammeeting 30 Minuten, danach zwei Stunden konzentriertes Arbeiten, um 12 Uhr Mittagspause.", None,
+               "9 Uhr Teammeeting, danach konzentriertes Arbeiten, um 12 Uhr Mittagspause.")]
+    for frage, verlauf, text in faelle:
+        r = K.loese(skript({"aktion": "antwort", "art": "wissen", "text": text}), frage, HEUTE, verlauf=verlauf)
+        assert r["status"] == "answered" and r["text"].startswith(text), (frage, r)
+    # the person's own data without any material still needs a tool
+    r = K.loese(skript(*[{"aktion": "antwort", "art": "wissen", "text": "Montag: Termin mit Fischer, Dienstag: Zahnarzt."}] * 4), "Erstelle eine Übersicht meiner Termine.", HEUTE)
+    assert r["status"] != "answered", r
+    r = K.loese(skript(*[{"aktion": "antwort", "art": "wissen", "text": "Rechnung an Weber über 1.200 Euro, offen seit März."}] * 4), "Mach mir eine Liste meiner offenen Rechnungen.", HEUTE)
+    assert r["status"] != "answered", r
+
+
+def test_rechne_refuses_words_without_any_calculation():
+    """Suite 49937235189 g27-1: rechne(abwesenheitsnotiz, "Text für Abwesenheitsnotiz bis 5. Januar") gave 5 and made the draft a data answer that was then refused."""
+    lauf = K.Lauf(anfrage="Schreibe einen kurzen Text für eine Abwesenheitsnotiz bis 5. Januar.", heute=HEUTE)
+    with pytest.raises(ValueError, match="antworte direkt"):
+        K.fuehre_aus("rechne", ["abwesenheitsnotiz", "Text für Abwesenheitsnotiz bis 5. Januar"], lauf)
+    lauf = K.Lauf(anfrage="12 Kartons zu je 4,50 Euro, was kostet das?", heute=HEUTE)
+    assert "54" in K.fuehre_aus("rechne", ["summe", "12 * 4,50 Euro"], lauf)
