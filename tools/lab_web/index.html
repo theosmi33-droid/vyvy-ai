@@ -113,7 +113,15 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .companion { width: var(--touch); height: var(--touch); display: inline-grid; place-items: center; border-radius: var(--r-m); }
 .empty vyvy-avatar { margin: 0 0 var(--s3); }
 .aktiv { display: flex; align-items: center; gap: var(--s2); color: var(--muted); min-height: var(--touch); }
-.aktiv .zeit { font-variant-numeric: tabular-nums; }
+.aktiv .zeit { font-variant-numeric: tabular-nums; min-width: 3.2em; }
+.aktiv .txt { color: var(--text); }
+@media (prefers-reduced-motion: no-preference) {
+  .aktiv .txt { animation: atmen 2.4s ease-in-out infinite; }
+  .schritte li.neu { animation: einblenden .35s ease-out both; }
+}
+@keyframes atmen { 50% { opacity: .55; } }
+@keyframes einblenden { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+.msg[data-laeuft] .schritte li.fertig { opacity: .7; }
 .schritte { list-style: none; margin: 0 0 var(--s2); padding: 0 0 0 calc(28px + var(--s2)); display: grid; gap: var(--s1); font-size: var(--text-small); color: var(--muted); }
 .schritte li { display: flex; gap: var(--s2); align-items: baseline; }
 .schritte li::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--border); transform: translateY(-1px); }
@@ -378,7 +386,7 @@ async function api(path, opts = {}) {
 
 /* ---- Markdown: Absätze, Überschriften, Listen, Tabellen, Code, Hervorhebung, Links; alles zuerst maskiert ---- */
 function inline(t) {
-  return esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
+  return esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>").replace(/(^|[\s(])_([^_\n]+)_(?=[\s.,;:!?)]|$)/g, "$1<em>$2</em>")
     .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 }
 function md(src) {
@@ -449,18 +457,27 @@ function quellen(m) {
 
 const fig = (zustand, live = false, gross = false) => `<vyvy-avatar${live ? " live" : ""}${gross ? ' size="gross"' : ""} state="${zustand}"></vyvy-avatar>`;
 const LANGSAM = { laden: "das Modell wird noch geladen", denken: "das Sprachmodell rechnet noch", recherche: "die Quelle antwortet langsam", dokumente: "das Dokument ist umfangreich", rechnen: "die Rechnung läuft noch", pruefen: "die Prüfung läuft noch" };
-function schrittListe(st) { return `<ol class="schritte">${st.map((x) => `<li class="${x.status}">${esc(x.text)}${x.note ? ` – ${esc(x.note)}` : ""}</li>`).join("")}</ol>`; }
+function stufen(st) {  // the same step again right after itself ("Ich werte die Ergebnisse aus" twice) is one step
+  const out = [];
+  for (const x of st) { const l = out[out.length - 1]; if (l && l.text === x.text && !l.note) Object.assign(l, { status: x.status, note: x.note }); else out.push({ ...x }); }
+  return out;
+}
+function schrittListe(st, nurLetzte = 0) {
+  const s = stufen(st), zeige = nurLetzte ? s.slice(-nurLetzte) : s;
+  return `<ol class="schritte">${zeige.map((x) => `<li class="${x.status}" data-k="${esc(x.text)}">${esc(x.text)}${x.note ? ` – ${esc(x.note)}` : ""}</li>`).join("")}</ol>`;
+}
 function aktiv(m) {
   // only what the backend reported: sent, accepted, then the core's real steps; a step that takes long says what it waits for; silence from the server is said as such
   const st = m.steps || [], cur = [...st].reverse().find((x) => x.status === "laeuft");
   const art = m.stall ? "fehler" : cur ? cur.art : "denken";
   let text = m.stall ? `Keine Rückmeldung vom Server seit ${m.stall} s` : cur ? cur.text : m.accepted ? "Anfrage angenommen" : "Wird gesendet";
   if (!m.stall && cur && Date.now() - cur.t > 20000 && LANGSAM[cur.art]) text += ` – ${LANGSAM[cur.art]}`;
-  return `<div class="aktiv">${fig(art)}<span>${esc(text)}</span>${m.seconds ? `<span class="zeit">· ${m.seconds} s</span>` : ""}</div>${st.length > 1 ? schrittListe(st) : ""}`;
+  return `<div class="aktiv">${fig(art)}<span class="txt">${esc(text)}</span><span class="zeit">· ${m.seconds || 0} s</span></div>${stufen(st).length > 1 ? schrittListe(st, 3) : ""}`;
 }
 function verlauf(m) {
   const st = m.steps || [];
-  return st.length >= 3 ? `<details class="verlauf"><summary>So bin ich vorgegangen · ${st.length} Schritte${m.seconds ? ` · ${Math.round(m.seconds)} s` : ""}</summary>${schrittListe(st)}</details>` : "";
+  const n = stufen(st).length;
+  return n >= 3 ? `<details class="verlauf"><summary>So bin ich vorgegangen · ${n} Schritte${m.seconds ? ` · ${Math.round(m.seconds)} s` : ""}</summary>${schrittListe(st)}</details>` : "";
 }
 function bindActions(root) {
   root.querySelectorAll(".actions button").forEach((b) => b.onclick = () => act(b.closest(".msg").dataset.id, b.dataset.act, b));
@@ -499,13 +516,28 @@ VyvyAvatar.watchInput($("#input"));  // the typing clock of the input: focus and
 addEventListener("offline", () => mood("fehler"));
 addEventListener("online", () => mood(state.busy ? "denken" : "bereit"));
 function zeigeLive(live) {
+  // the running message is changed in place, nothing else of the thread: no flicker, no jump, the figure keeps moving; a new step fades in, the time counts every second
   const el = document.querySelector(".msg[data-laeuft]");
-  if (el && live.working) {  // the figure of the running message stays the same element: its eyes keep moving where they were, only its state changes
-    const alt = el.querySelector("vyvy-avatar");
-    el.outerHTML = renderMsg(live);
-    const neu = document.querySelector(".msg[data-laeuft] vyvy-avatar");
-    if (alt && neu) { const z = neu.getAttribute("state"); neu.replaceWith(alt); alt.setAttribute("state", z); }
-  } else renderThread();
+  if (!el || !live.working) return renderThread();
+  const th = $("#thread"), unten = th.scrollHeight - th.scrollTop - th.clientHeight < 80;
+  const neu = document.createElement("div"); neu.innerHTML = renderMsg(live); const n = neu.firstElementChild;
+  const a = el.querySelector(".answer"), na = n.querySelector(".answer");
+  if (a.innerHTML !== na.innerHTML) a.innerHTML = na.innerHTML;
+  const txt = el.querySelector(".aktiv .txt"), ntxt = n.querySelector(".aktiv .txt");
+  if (txt && ntxt && txt.textContent !== ntxt.textContent) txt.textContent = ntxt.textContent;
+  const z = el.querySelector(".aktiv .zeit"), nz = n.querySelector(".aktiv .zeit");
+  if (z && nz && z.textContent !== nz.textContent) z.textContent = nz.textContent;
+  const fig = el.querySelector(".aktiv vyvy-avatar"), nfig = n.querySelector(".aktiv vyvy-avatar");
+  if (fig && nfig && fig.getAttribute("state") !== nfig.getAttribute("state")) fig.setAttribute("state", nfig.getAttribute("state"));
+  const ol = el.querySelector(".schritte"), nol = n.querySelector(".schritte");
+  if (!nol) { if (ol) ol.remove(); }
+  else if (!ol) el.appendChild(nol);
+  else {  // keep the items that stay, so that only a new one is animated
+    const alt = new Map([...ol.children].map((li) => [li.dataset.k, li]));
+    const kinder = [...nol.children].map((li) => { const b = alt.get(li.dataset.k); if (b) { b.className = li.className; b.innerHTML = li.innerHTML; return b; } li.classList.add("neu"); return li; });
+    ol.replaceChildren(...kinder);
+  }
+  if (unten) th.scrollTop = th.scrollHeight;
 }
 
 /* ---- Senden mit Streaming ---- */
@@ -524,10 +556,11 @@ async function send(textArg, regenerate = false) {
   try {
     for (const f of files) { const fd = new FormData(); fd.append("file", f.blob, f.name); const r = await fetch(`/api/upload/${state.sid}`, { method: "POST", body: fd }); if (!r.ok) throw new Error(`Anhang ${f.name}: ${(await r.json().catch(() => ({}))).detail || r.statusText}`); }
     if (!regenerate) state.messages.push({ id: "u" + Date.now(), role: "user", content: text, attachments: files.map((f) => ({ name: f.name })) });
-    const live = { id: "a" + Date.now(), role: "assistant", content: "", working: true, seconds: 0, steps: [], last: Date.now() };
+    const live = { id: "a" + Date.now(), role: "assistant", content: "", working: true, seconds: 0, steps: [], last: Date.now(), t0: Date.now() };
     state.messages.push(live); renderThread(); ansage("Wird gesendet");
     state.tick = setInterval(() => {  // silence from the server is said as such, never an endless thinking animation
       if (!live.working) return;
+      live.seconds = Math.floor((Date.now() - live.t0) / 1000);  // counted here, every second; the server's alive events only say it still works
       const still = Math.round((Date.now() - live.last) / 1000); live.stall = still > 20 ? still : 0;
       if (live.stall) { mood("fehler"); ansage("Keine Rückmeldung vom Server"); }
       zeigeLive(live);
@@ -549,11 +582,11 @@ async function send(textArg, regenerate = false) {
           else { if (prev) prev.status = "fertig"; live.steps.push({ art: ev.art, text: ev.text, status: ev.status, t: Date.now() }); }
           mood(ev.status === "fehler" ? "fehler" : ev.art); ansage(ev.text);
         }
-        if (ev.type === "alive") live.seconds = ev.seconds;
+        if (ev.type === "alive") live.seconds = Math.max(live.seconds, Math.floor((Date.now() - live.t0) / 1000));
         if (ev.type === "token") live.content = ev.text;
         if (ev.type === "done") { live.steps.forEach((x) => { if (x.status === "laeuft") x.status = "fertig"; }); Object.assign(live, ev.message, { working: false, steps: live.steps }); mood(/\?\s*$/.test(live.content || "") ? "frage" : live.status === "answered" ? "erfolg" : "bereit"); ansage("Antwort ist da"); }
         if (ev.type === "error") { Object.assign(live, { content: "Das hat nicht geklappt: " + ev.text, working: false }); mood("fehler"); }
-        renderThread();
+        if (live.working) zeigeLive(live); else renderThread();  // while it works only the running message changes
       }
     }
   } catch (e) {
