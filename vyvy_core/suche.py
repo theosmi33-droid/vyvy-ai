@@ -553,11 +553,11 @@ class Suchmotor:
         return gelesen
 
     def _artikel(self, q: Quelle, frage: str) -> int:
-        """The article pages under the nouns of the question (German nouns are written with a capital), the longest two first; a missing article is skipped."""
+        """The article pages under the nouns of the question (German nouns are written with a capital), the longest three first; a missing article is skipped."""
         n = 0
-        namen = sorted(dict.fromkeys(w for w in re.findall(r"\b[A-ZÄÖÜ][\wäöüß-]{3,}", frage) if w.lower() not in _STOP), key=len, reverse=True)[:2]
+        namen = sorted(dict.fromkeys(w for w in re.findall(r"\b[A-ZÄÖÜ][\wäöüß-]{3,}", frage) if w.lower() not in _STOP), key=len, reverse=True)[:3]  # three: the longest nouns are not always the subject ("Stunden", "Arbeit" before "Pause"; live 17.12.2026)
         if not namen:  # a search written in small letters ("winterreifenpflicht deutschland"): the content words, as a noun would be written
-            namen = [w[:1].upper() + w[1:] for w in sorted(dict.fromkeys(_woerter(frage)), key=len, reverse=True)[:2]]
+            namen = [w[:1].upper() + w[1:] for w in sorted(dict.fromkeys(_woerter(frage)), key=len, reverse=True)[:3]]
         for t in namen:
             try:
                 links = self._seite(q, q.start[0].replace("{titel}", urllib.parse.quote(t)))

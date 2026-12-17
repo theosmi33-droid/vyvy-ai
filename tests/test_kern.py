@@ -1696,3 +1696,10 @@ def test_weeks_and_days_are_durations_and_a_repeated_question_is_no_answer():
     assert "15.03.2027" in K.fuehre_aus("zeit", ["11.01.2027", "3 Wochen + 6 Wochen"], lauf)
     lauf = K.Lauf(anfrage="Wann endet Phase 2?", heute=HEUTE)
     assert K.pruefe("Wann endet Phase 2?", lauf, "wissen") == ["Du hast nur die Frage wiederholt: beantworte sie"]
+
+
+def test_an_answer_that_says_the_sources_do_not_give_it_shows_no_sources():
+    lauf = K.Lauf(anfrage="Ab wie vielen Stunden steht mir eine Pause zu?", heute=HEUTE)
+    lauf.quellen = [{"n": 1, "titel": "Kurzarbeit – Wikipedia", "url": "https://de.wikipedia.org/wiki/Kurzarbeit", "auszug": "Kurzarbeit ist eine Verringerung der Arbeitszeit.", "gelesen": True}]
+    assert K.verwendete_belege("Die bereitgestellten Informationen enthalten keine Angabe zu Pausen.", lauf) == []
+    assert [b["n"] for b in K.verwendete_belege("Dazu habe ich das gelesen.", lauf)] == [1]  # what was checked stays visible when the answer does not say "nothing found"

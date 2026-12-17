@@ -972,7 +972,12 @@ def verwendete_belege(text: str, lauf: Lauf) -> list[dict]:
         a = f"{b['titel']} {b.get('auszug', '')}"
         return bool(zahlen & T.numbers_in_text(a)) or len(woerter & {w.lower() for w in re.findall(r"[A-Za-zÄÖÜäöüß]{5,}", a)}) >= 2
     out = [b for b in lauf.quellen if b["n"] in zitiert or passt(b)]
+    if not out and _NICHT_GEFUNDEN.search(text):
+        return []  # an answer that says the sources did not give it stands on none of them (live 17.12.2026: "keine Angabe zu Pausen" with the articles on Kurzarbeit and Elterngeld as sources)
     return out or [b for b in lauf.quellen if b.get("gelesen")][:2]
+
+
+_NICHT_GEFUNDEN = re.compile(r"(?i)\b(?:keine\s+(?:\w+\s+){0,2}(?:angabe|information|quelle|daten|vorgabe)\w*|nicht\s+(?:\w+\s+){0,2}(?:belegt|gefunden|angegeben|enthalten|bekannt)|weiß\s+ich\s+nicht|weiss\s+ich\s+nicht)\b")
 
 
 _AUSGEFUEHRT = re.compile(r"(?i)\b(?:habe|hab|haben|hat|wurde|wurden|worden|ist|sind|bereits|erfolgreich)\b[^.!?\n]{0,60}?\b(?:eingetragen|eingeplant|angelegt|gesendet|versendet|verschickt|geschickt|"
