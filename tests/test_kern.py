@@ -3,6 +3,7 @@
 import datetime as dt
 import json
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -1012,3 +1013,28 @@ def test_decimals_are_read_as_decimals_and_the_way_of_a_rate_is_no_claim():
     r = K.loese(skript({"aktion": "rechne", "args": ["bestellung", "54"]}, {"aktion": "antwort", "art": "rechnung", "text": "54 Euro × 1,19 (100 % + 19 %) = 64,26 Euro brutto."}),
                 "Die Bestellung kostet 54 Euro netto. Wie viel ist das brutto mit 19 Prozent?", HEUTE)
     assert r["status"] == "answered" and "64,26" in r["text"], r
+
+
+def test_a_percentage_kind_that_contradicts_what_the_rate_does_is_refused():
+    """Suite 49937235189 (and four runs before): "3 Prozent Skonto auf 1.000 Euro" as a surcharge (1.030) and "299 Euro brutto … netto bei 19 Prozent" as a deduction (242,19) were
+    calculated correctly with the wrong kind and answered. Replayed on every stored percentage call of the core: 18 such calls refused, all in failed tasks, none in a passed one."""
+    def ruf(frage, art, gw, satz, kontext=""):
+        lauf = K.Lauf(anfrage=frage, heute=HEUTE, kontext=kontext)
+        try:
+            return K.fuehre_aus("prozent", [art, gw, satz], lauf)
+        except ValueError as e:
+            return "ABGELEHNT " + str(e)
+    assert ruf("Rechne 3 Prozent Skonto auf 1.000 Euro.", "aufschlag", "1000", "3").startswith("ABGELEHNT 3 Prozent mindern")
+    assert "970" in ruf("Rechne 3 Prozent Skonto auf 1.000 Euro.", "abzug", "1000", "3")
+    assert "30" in ruf("Rechne 3 Prozent Skonto auf 1.000 Euro.", "anteil", "1000", "3")
+    frage = "Ein Monitor kostet 299 Euro brutto. Wie viel ist das netto bei 19 Prozent?"
+    assert ruf(frage, "abzug", "299", "19").startswith("ABGELEHNT Mehrwertsteuer wird nie abgezogen")
+    assert "251,26" in ruf(frage, "ohne_aufschlag", "299", "19")
+    frage = "Ein Gerät kostet 1.499 Euro netto. Ich bekomme 8 Prozent Rabatt, dann kommen 19 Prozent Mehrwertsteuer dazu. Zahle ich mit 2 Prozent Skonto, wie viel überweise ich?"
+    assert "1.379,08" in ruf(frage, "abzug", "1499", "8") and "ABGELEHNT" in ruf(frage, "abzug", "1499", "19") and "ABGELEHNT" in ruf(frage, "aufschlag", "1499", "2")
+    assert "1.050" in ruf("Der Preis von 1.000 Euro steigt um 5 Prozent.", "aufschlag", "1000", "5")  # a rate the request does not qualify is left to the model
+    assert "480" in ruf("Wie viel Zinsen bringen 15.000 Euro bei 3,2 Prozent in einem Jahr?", "anteil", "15000", "3,2")
+    assert "ABGELEHNT" in ruf("Und mit 15 Prozent Jahresrabatt?", "aufschlag", "155.88", "15", kontext="12,99 Euro im Monat sind 155,88 Euro im Jahr.")
+    # the same holds for a figure reproduced without a tool: the wrong kind verifies nothing
+    lauf = K.Lauf(anfrage="Rechne 3 Prozent Skonto auf 1.000 Euro.", heute=HEUTE)
+    assert K.nachgerechnet({Decimal(1030)}, lauf) == set() and K.nachgerechnet({Decimal(970)}, K.Lauf(anfrage="Rechne 3 Prozent Skonto auf 1.000 Euro.", heute=HEUTE)) == {Decimal(970)}

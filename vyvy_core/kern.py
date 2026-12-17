@@ -306,6 +306,43 @@ def _prozent_aus_worten(t: str) -> list[str] | None:
     return None
 
 
+_MINDERT = re.compile(r"(?i)\w*(?:rabatt|skonto|nachlass|abschlag|ermäßigung|ermaessigung|preisnachlass)\w*|\b(?:abzüglich|abzueglich|abzgl|günstiger|guenstiger|weniger|reduziert\w*|gesenkt|sinkt|gesunken|fällt|gefallen)\b")
+_STEUER = re.compile(r"(?i)\w*steuer\w*|\b(?:mwst\w*|ust)\b")
+
+
+def _satz_muster(satz: Decimal) -> str:
+    ganz, _, rest = f"{satz.normalize():f}".partition(".")  # never str(): 10 would be "1E+1"
+    return rf"(?<![\d.,]){ganz}" + (rf"[.,]{rest}" if rest else "") + r"\s*(?:%|prozent)"
+
+
+def satz_rolle(text: str, satz: Decimal) -> str | None:
+    """What a rate of the request does, from the word nearest to it in its clause: "8 Prozent Rabatt", "Skonto von 2 Prozent" reduce ("mindert"), "19 Prozent Mehrwertsteuer" is a tax ("steuer").
+    None when the clause names neither; nothing is guessed."""
+    for m in re.finditer(_satz_muster(satz), text, re.I):
+        anfang = max([0] + [x.end() for x in re.finditer(r"[,;:!?\n]|\b(?:und|sowie|dann|danach|anschließend|zuletzt)\b|\.(?:\s|$)", text[:m.start()])])
+        ende = min([len(text)] + [m.end() + x.start() for x in re.finditer(r"[,;:!?\n]|\b(?:und|sowie|dann|danach|anschließend|zuletzt)\b|\.(?:\s|$)", text[m.end():])])
+        treffer = [(min(abs(x.start() - m.end()), abs(m.start() - x.end())), rolle) for rx, rolle in ((_MINDERT, "mindert"), (_STEUER, "steuer"))
+                   for x in rx.finditer(text, anfang, ende)]
+        if treffer:
+            return min(treffer)[1]
+    return None
+
+
+def richtung_falsch(art: str, satz: Decimal, lauf: Lauf) -> str | None:
+    """A percentage kind that cannot be right for what the rate does in the request (suite 49937235189: "3 Prozent Skonto" as a surcharge, 1.030; "299 Euro brutto … netto bei
+    19 Prozent" as a deduction, 242,19). Only the kinds that are wrong whatever is asked are refused; which of the right ones fits, the model decides."""
+    text = lauf.anfrage if re.search(_satz_muster(satz), lauf.anfrage, re.I) else lauf.kontext + "\n" + lauf.anfrage
+    rolle = satz_rolle(text, satz)
+    s = f"{satz.normalize():f}".replace(".", ",")
+    if rolle == "mindert" and art == "aufschlag":
+        return f"{s} Prozent mindern hier den Betrag (Rabatt, Skonto, Nachlass): prozent(abzug, Grundwert, {s}) für den Betrag danach, prozent(anteil, Grundwert, {s}) für den Abzug selbst"
+    if rolle == "mindert" and art == "ohne_aufschlag":
+        return f"{s} Prozent mindern hier den Betrag; den Betrag vor dem Abzug rechnet rechne(vorher, Betrag / (1 - {s}/100))"
+    if art == "abzug" and (rolle == "steuer" or (rolle is None and re.search(r"(?i)\bbrutto\b", text) and re.search(r"(?i)\bnetto\b", text))):
+        return f"Mehrwertsteuer wird nie abgezogen: prozent(ohne_aufschlag, brutto, {s}) ergibt netto, prozent(aufschlag, netto, {s}) ergibt brutto, prozent(anteil, netto, {s}) die Steuer"
+    return None
+
+
 def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=None, daten=None) -> str:
     """Run one tool; returns the observation text (untrusted data). Raises ValueError for a refused call."""
     args = [str(a) for a in args]
@@ -344,6 +381,8 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             raise ValueError("Art: aufschlag, abzug, anteil, ohne_aufschlag oder veraenderung")
         erlaubt = T.numbers_in_text(lauf.daten) | set(lauf.rechnungen.values())
         gw, satz = (T.safe_eval(a.replace("%", ""), dict(lauf.rechnungen), erlaubt) for a in args[1:3])
+        if art != "veraenderung" and (falsch := richtung_falsch(art, satz, lauf)):
+            raise ValueError(falsch)
         if art == "veraenderung":  # suite 49937235189 m11: "Um wie viel Prozent ist er gestiegen?" had no kind and the model passed a figure of its own
             if not gw:
                 raise ValueError("alter Wert ist 0: keine Veränderung in Prozent")
@@ -643,10 +682,13 @@ def nachgerechnet(zahlen: set[Decimal], lauf: Lauf) -> set[Decimal]:
     wege = rechenwege(lauf) if zahlen else []
     noetig = {x for x in T.numbers_in_text(lauf.anfrage) if not re.search(rf"(?<![\d.,]){re.escape(T.de_number(x))}\.(?:\d|\s*(?:januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember))", lauf.anfrage, re.I)}
     gut = set()
+    saetze = {Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)}
     for x in zahlen:
         for art, w, benutzt in wege:
             if not noetig <= benutzt:
                 continue
+            if art in ("aufschlag", "abzug", "ohne_aufschlag") and any(richtung_falsch(art, p, lauf) for p in benutzt & saetze):
+                continue  # the wrong kind for what the rate does is no verification either ("3 Prozent Skonto" reproduced as a surcharge)
             if abs(w - x) <= Decimal("0.005") or (x == x.to_integral_value() and abs(w - x) < Decimal("0.5") and w != w.to_integral_value()):
                 gut.add(x)
                 lauf.genutzt |= benutzt  # like a tool result: the figures of the request are taken into account
