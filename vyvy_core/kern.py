@@ -512,8 +512,9 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
     if name == "rechne" and len(args) >= 2 and all(re.match(r"^\s*[A-Za-zÄÖÜäöüß][^:=]{0,40}?\s*[:=]\s*\S*\d", a) for a in args):  # several named expressions ("Lieferant A: 18,40 * 250", "Lieferant B: (17,90 * 250) + 85"; suite s07)
         return "\n".join(fuehre_aus("rechne", [x.strip() for x in re.split(r"\s*[:=]\s*", a, maxsplit=1)], lauf, unterlagen, fetch, daten) for a in args)
     if name == "rechne" and len(args) >= 3 and not any(re.search(r"\d\s*[-+*/×÷x]\s*\(?\s*\d|[-+*/×÷]\s*\(", a) for a in args):  # operands without operators ("Laptop | 849 | 19 | brutto" gave laptop = 849 and dropped the rest; suite m01, m09, m20, s03, s06, s08)
-        zahlen = [a.strip() if re.fullmatch(r"\s*\d[\d.,]*\s*%?\s*", a) else betrag[-1] for a in args[1:]
-                  if re.fullmatch(r"\s*\d[\d.,]*\s*%?\s*", a) or (betrag := re.findall(r"(?i)(\d[\d.,]*)\s*(?:€|eur\b|euro\b)", a))]  # "Roggenbrot 3,95 EUR": the amount of a line (suite 50102349646 b08-2)
+        zahlen = [a.strip() if re.fullmatch(r"\s*-?\d[\d.,]*\s*%?\s*", a) else (betrag[-1] if betrag else zahl[0]) for a in args[1:]
+                  if re.fullmatch(r"\s*-?\d[\d.,]*\s*%?\s*", a) or (betrag := re.findall(r"(?i)(\d[\d.,]*)\s*(?:€|eur\b|euro\b)", a)) or (zahl := re.findall(r"-?\d[\d.,]*", a))]
+        # "Roggenbrot 3,95 EUR": the amount of a line (suite 50102349646 b08-2); "12 Personen", "-2": the figure (live 17.12.2026: without them the error showed a foreign example the model copied)
         saetze = {Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)}
         wert = lambda z: T.numbers_in_text(z.replace(".", ",") if re.fullmatch(r"\d+\.\d{1,2}", z) else z)  # noqa: E731  "3.2" is 3,2 here, not 32
         satz = next((z for z in zahlen if wert(z) & saetze), None)
@@ -525,10 +526,11 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             art = "ohne_aufschlag" if ziel == "netto" and marke == "brutto" else "aufschlag" if ziel == "brutto" and marke == "netto" else None
         if art and satz and grund:  # a percentage written into rechne ("Rechnung | 4.760 | 19 | abzug"; live 17.12.2026, Edge): the model's own kind, with every check of prozent
             return fuehre_aus("prozent", [art, grund, satz, args[0]], lauf, unterlagen, fetch, daten)
-        if (f := _aggregat(args[0]) or _aggregat_frage(lauf.anfrage)) and len(zahlen) >= 2 and not satz:  # the name says what to do with the figures ("Maximaler Artikelpreis | 298,8 | 267 | …", "Gesamtmiete | 780 | 140"; suite 50076006482 a03, a04)
+        if (f := _aggregat(args[0]) or (_aggregat_frage(lauf.anfrage) if len(zahlen) >= 3 else "")) and len(zahlen) >= 2 and not satz:  # from the question only for a list: "Teamessen | 12 Personen | 35 Euro … insgesamt" is no sum (12 + 35)  # the name says what to do with the figures ("Maximaler Artikelpreis | 298,8 | 267 | …", "Gesamtmiete | 780 | 140"; suite 50076006482 a03, a04)
             return fuehre_aus("rechne", [args[0], f"{f}({' , '.join(zahlen)})"], lauf, unterlagen, fetch, daten)
         prozent = f"prozent(Art, {grund}, {satz}) mit Art aufschlag, abzug, anteil oder ohne_aufschlag" if satz and grund else "prozent(Art, Grundwert, Satz)"
-        beispiel = f"rechne({args[0].strip()[:40]}, {' ? '.join(zahlen[:6])})" if len(zahlen) >= 2 else "rechne(summe, 4*120)"
+        eigene = zahlen if len(zahlen) >= 2 else [T.de_number(x) for x in sorted(T.numbers_in_text(lauf.anfrage + "\n" + lauf.kontext))][:3]
+        beispiel = f"rechne({args[0].strip()[:40]}, {' ? '.join(eigene[:6])})" if len(eigene) >= 2 else f"rechne({args[0].strip()[:40]}, Zahl ? Zahl)"  # never a foreign figure: the 2B model copied "4*120" and failed on "120 steht nicht in der Anfrage"
         raise ValueError(f"rechne nimmt genau einen Namen und EINEN Ausdruck mit Rechenzeichen: {beispiel} – setze für jedes ? das passende Rechenzeichen + - * /. "
                          f"Für Prozent: {prozent}")  # with the model's own name and figures: the generic example was repeated unchanged (suite 50076006482: 8 of 10 refusals)
     if name == "rechne":
@@ -543,7 +545,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             args = [args[0], f"{f}({re.sub(r',\s+', ' , ', args[1])})"]
         ist_ausdruck = lambda a: bool(re.search(r"\d", a) and re.search(r"[-+*/×x(]", a))  # noqa: E731
         if len(args) >= 2 and ist_ausdruck(args[0]) and ist_ausdruck(args[1]):  # two expressions ("4*120", "12*35"): nothing is guessed (suite m13 read "4*120" as a name)
-            raise ValueError("rechne nimmt einen Namen und einen Ausdruck, z. B. rechne(summe, 4*120 + 12*35)")
+            raise ValueError("rechne nimmt einen Namen und einen Ausdruck, z. B. rechne(summe, Menge * Preis + Menge * Preis) mit den Zahlen der Anfrage")
         if len(args) == 1 or (re.search(r"\d", args[0]) and not re.search(r"\d", args[1])):  # only the expression, or name and expression swapped (15 failed calls in the suite)
             args = ["ergebnis", args[0]] if len(args) == 1 else [args[1], args[0]]
         n, expr = re.sub(r"\W", "", args[0].lower()) or "ergebnis", args[1]
@@ -554,7 +556,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             return f"{n} = {T.de_number(v)} (aus den Angaben)"
         worte = [v for v in re.findall(r"[A-Za-zÄÖÜäöüß_]\w*", expr) if v.lower() not in lauf.rechnungen]
         if (not re.search(r"\d", expr) and len(worte) == len(re.findall(r"[A-Za-zÄÖÜäöüß_]\w*", expr))) or (worte and not re.search(r"[-+*/×÷()]|\d\s*x\s*\d", expr)):  # "Text für Abwesenheitsnotiz bis 5. Januar" evaluated to 5 (suite 49937235189 g27-1)  # suite 49937235189: writing tasks called rechne without anything to calculate and looped on "kein Ausdruck"
-            raise ValueError(_ohne_werkzeug("rechne braucht einen Rechenausdruck mit Zahlen, z. B. rechne(summe, 4*120)", lauf))
+            raise ValueError(_ohne_werkzeug("rechne braucht einen Rechenausdruck mit Zahlen der Anfrage", lauf))
         erlaubt = T.numbers_in_text(lauf.daten)
         wert = T.safe_eval(expr, dict(lauf.rechnungen), erlaubt)
         lauf.genutzt |= {Decimal(x) for x in re.findall(r"\d+(?:\.\d+)?", expr)} | {lauf.rechnungen[v.lower()] for v in re.findall(r"[A-Za-z_]\w*", expr) if v.lower() in lauf.rechnungen}
@@ -1265,8 +1267,8 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     probleme = []
     if (kern_text := re.sub(r"\W+", " ", text).strip().lower()) and kern_text == re.sub(r"\W+", " ", lauf.anfrage).strip().lower():
         return ["Du hast nur die Frage wiederholt: beantworte sie"]  # the failed model returned the question (suite 50076006482 a09-1, 50102349646 b05-1)
-    if art == "wissen" and echte_funde(lauf):
-        art = "daten"  # a run that used tools: every figure must stand in a result
+    if art == "wissen" and (echte_funde(lauf) or lauf.rechnungen):
+        art = "daten"  # a run that used tools or calculated: every figure must stand in a result (live 17.12.2026: {=10*35} = 350 refused as head calculation because the model called its answer knowledge)
     if art == "wissen":
         frage = (lauf.kontext + "\n" + lauf.anfrage).strip()
         treffer = AKTUELL_PERSOENLICH.findall(lauf.anfrage) if fragt_nach(lauf.anfrage) else []  # "Hallo, ich bin heute ziemlich müde." tells, it asks for nothing current (suite g08-1)
@@ -1383,6 +1385,20 @@ _ZEITRECHNUNG = re.compile(r"(?i)\b(?:minuten|stunden|puffer|dauer\w*|später|sp
 _WOCHENTAG = re.compile(r"\b(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag),?\s+(?:den\s+|der\s+)?(\d{1,2})\.(\d{1,2})\.(\d{4})?")
 
 
+def _naechstes(tag: int, monat: int, heute: str) -> dt.date:
+    """A date without a year is the occurrence nearest to today: on 17.12.2026 "Freitag, 15. Januar" is 15.01.2027 (live 17.12.2026: an invitation was refused because 15.01.2026 is a Thursday)."""
+    h = dt.date.fromisoformat(heute)
+    kandidaten = []
+    for jahr in (h.year - 1, h.year, h.year + 1):
+        try:
+            kandidaten.append(dt.date(jahr, monat, tag))
+        except ValueError:
+            continue
+    if not kandidaten:
+        raise ValueError("kein Datum")
+    return min(kandidaten, key=lambda d: abs((d - h).days))
+
+
 def bedeutung(text: str, lauf: Lauf) -> list[str]:
     """Meaning errors that correct numbers can hide: a value that a tool labelled (single route, net, gross, total) next to a wording that says the opposite, and a weekday that does not belong to the date beside it."""
     probleme = []
@@ -1394,7 +1410,7 @@ def bedeutung(text: str, lauf: Lauf) -> list[str]:
                         probleme.append(f"Bedeutung: {sorted(formen, key=len)[-1]} ist {tag}, der Satz sagt aber das Gegenteil („{satz[:70]}“)")
         for m in _WOCHENTAG.finditer(satz):
             try:
-                d = dt.date(int(m.group(4) or lauf.heute[:4]), int(m.group(3)), int(m.group(2)))
+                d = dt.date(int(m.group(4)), int(m.group(3)), int(m.group(2))) if m.group(4) else _naechstes(int(m.group(2)), int(m.group(3)), lauf.heute)
             except ValueError:
                 continue
             if T.WEEKDAYS[d.weekday()] != m.group(1):
@@ -1402,7 +1418,8 @@ def bedeutung(text: str, lauf: Lauf) -> list[str]:
         tage = _TAG_WORT.findall(satz)
         for m in _DATUM_WORT.finditer(satz):  # "Der 3. Oktober 1990 war ein Montag." (suite d02: the check knew only 3.10.1990)
             try:
-                d = dt.date(int(m.group(3) or lauf.heute[:4]), _MONATE.index(m.group(2).lower().replace("maerz", "märz")) + 1, int(m.group(1)))
+                monat = _MONATE.index(m.group(2).lower().replace("maerz", "märz")) + 1
+                d = dt.date(int(m.group(3)), monat, int(m.group(1))) if m.group(3) else _naechstes(int(m.group(1)), monat, lauf.heute)
             except ValueError:
                 continue
             if len(tage) == 1 and T.WEEKDAYS[d.weekday()] != tage[0]:

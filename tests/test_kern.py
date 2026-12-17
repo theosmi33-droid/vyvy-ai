@@ -1703,3 +1703,22 @@ def test_an_answer_that_says_the_sources_do_not_give_it_shows_no_sources():
     lauf.quellen = [{"n": 1, "titel": "Kurzarbeit – Wikipedia", "url": "https://de.wikipedia.org/wiki/Kurzarbeit", "auszug": "Kurzarbeit ist eine Verringerung der Arbeitszeit.", "gelesen": True}]
     assert K.verwendete_belege("Die bereitgestellten Informationen enthalten keine Angabe zu Pausen.", lauf) == []
     assert [b["n"] for b in K.verwendete_belege("Dazu habe ich das gelesen.", lauf)] == [1]  # what was checked stays visible when the answer does not say "nothing found"
+
+
+def test_two_figures_of_different_kinds_are_never_summed_from_a_word_of_the_question_and_the_error_shows_the_models_figures():
+    """Live 17.12.2026: rechne(Teamessen | 12 Personen | 35 Euro) for "Wie viel ist das insgesamt?" – a sum would be 47; the error showed "4*120", which the model then copied."""
+    lauf = K.Lauf(anfrage="Wie viel ist das insgesamt?", heute=HEUTE, kontext="Ich plane ein Teamessen für 12 Personen, pro Person rechne ich mit 35 Euro.")
+    with pytest.raises(ValueError, match=r"rechne\(Teamessen, 12 \? 35\)") as e:
+        K.fuehre_aus("rechne", ["Teamessen", "12 Personen", "35 Euro"], lauf)
+    assert "120" not in str(e.value)
+    lauf = K.Lauf(anfrage="Und wenn zwei absagen?", heute=HEUTE, kontext="Teamessen für 12 Personen zu je 35 Euro, insgesamt 420 Euro")
+    lauf.rechnungen["r1"] = Decimal(350)
+    lauf.daten += "\nr1 = 350"
+    assert not any("Rechnung mit Zahlen der Anfrage" in p for p in K.pruefe("Dann kostet es 350 Euro.", lauf, "wissen"))  # calculated with the tool: no head calculation
+
+
+def test_a_date_without_a_year_is_the_nearest_one_for_the_weekday_check():
+    lauf = K.Lauf(anfrage="Schreib eine Einladung für Freitag, 15. Januar, 19 Uhr.", heute="2026-12-17")
+    assert not [p for p in K.bedeutung("Wir treffen uns am Freitag, 15. Januar, um 19 Uhr.", lauf) if "Freitag" in p]  # 15.01.2027 is a Friday
+    assert [p for p in K.bedeutung("Wir treffen uns am Donnerstag, 15. Januar.", lauf) if "Donnerstag" in p]  # and a wrong weekday is still found
+    assert not K.bedeutung("Am Freitag, 15.01. um 19 Uhr.", lauf)
