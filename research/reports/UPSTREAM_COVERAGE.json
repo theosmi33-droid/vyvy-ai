@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-17T08:48:04Z",
+ "generated_at": "2026-12-17T11:48:12Z",
  "repos": [
   {
    "repo": "ggml-org/llama.cpp",
@@ -21,7 +21,7 @@
    "advisories_seen": 13,
    "advisories_status": 200,
    "errors": [],
-   "last_update": "2026-12-17T08:48:03Z",
+   "last_update": "2026-12-17T11:48:12Z",
    "kb_references": 21,
    "not_captured": null
   },
@@ -45,7 +45,7 @@
    "advisories_seen": 0,
    "advisories_status": 200,
    "errors": [],
-   "last_update": "2026-12-17T08:48:03Z",
+   "last_update": "2026-12-17T11:48:12Z",
    "kb_references": 0,
    "not_captured": null
   },
@@ -75,7 +75,7 @@
     "count issue status 422",
     "count issue status 422"
    ],
-   "last_update": "2026-12-17T08:48:04Z",
+   "last_update": "2026-12-17T11:48:12Z",
    "kb_references": 0,
    "not_captured": null
   },
@@ -1382,6 +1382,30 @@
    "not_captured": "Tracker außerhalb von GitHub: Heptapod (foss.heptapod.net/openpyxl/openpyxl), nicht über die GitHub-API"
   },
   {
+   "repo": "reportlab/reportlab",
+   "license": "BSD-3-Clause",
+   "tracker": "Mercurial (hg.reportlab.com) und PyPI, nicht über die GitHub-API",
+   "status": "active",
+   "total_issues_and_prs": null,
+   "seen": 0,
+   "kept_relevant": 0,
+   "captured_share": null,
+   "period": [
+    null,
+    null
+   ],
+   "next_page": null,
+   "done": false,
+   "releases_seen": 0,
+   "releases_done": false,
+   "advisories_seen": 0,
+   "advisories_status": null,
+   "errors": [],
+   "last_update": null,
+   "kb_references": 0,
+   "not_captured": "Tracker außerhalb von GitHub: Mercurial (hg.reportlab.com) und PyPI, nicht über die GitHub-API"
+  },
+  {
    "repo": "google-ai-edge/LiteRT-LM",
    "license": "Apache-2.0",
    "tracker": "github",
@@ -1623,7 +1647,7 @@
   },
   {
    "repo": "NousResearch/hermes-agent",
-   "license": "laut GitHub NOASSERTION, Lizenzdatei nicht geprüft",
+   "license": "MIT (Lizenzdatei gelesen 17.12.2026; die GitHub-Schnittstelle meldet NOASSERTION)",
    "tracker": "github",
    "status": "active",
    "total_issues_and_prs": null,
@@ -1695,12 +1719,12 @@
   }
  ],
  "summary": {
-  "repos": 70,
+  "repos": 71,
   "github_repos": 65,
   "complete": 11,
   "started": 15,
   "not_started": 50,
-  "external_trackers": 4,
+  "external_trackers": 5,
   "kept_relevant_total": 22742
  }
 }

@@ -1,6 +1,6 @@
 # Modellbeobachtung
 
-263 Modell-Repositories mit GGUF-Dateien beobachtet, 259 davon ohne Modellpaket. Die Liste meldet nur; entschieden wird in der Qualifikation (Stufe 1). Dateigröße ist nicht der KI-Gesamtspeicher.
+265 Modell-Repositories mit GGUF-Dateien beobachtet, 261 davon ohne Modellpaket. Die Liste meldet nur; entschieden wird in der Qualifikation (Stufe 1). Dateigröße ist nicht der KI-Gesamtspeicher.
 
 ## Kurzliste: neu, Lizenz erlaubt oder bedingt, Datei passt in eine Klasse
 
