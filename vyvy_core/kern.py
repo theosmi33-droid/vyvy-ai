@@ -432,8 +432,16 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
     if name == "rechne" and len(args) >= 3 and not any(re.search(r"\d\s*[-+*/×÷x]\s*\(?\s*\d|[-+*/×÷]\s*\(", a) for a in args):  # operands without operators ("Laptop | 849 | 19 | brutto" gave laptop = 849 and dropped the rest; suite m01, m09, m20, s03, s06, s08)
         zahlen = [a.strip() for a in args if re.fullmatch(r"\s*\d[\d.,]*\s*%?\s*", a)]
         saetze = {Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)}
-        satz = next((z for z in zahlen if T.numbers_in_text(z) & saetze), None)
+        wert = lambda z: T.numbers_in_text(z.replace(".", ",") if re.fullmatch(r"\d+\.\d{1,2}", z) else z)  # noqa: E731  "3.2" is 3,2 here, not 32
+        satz = next((z for z in zahlen if wert(z) & saetze), None)
         grund = next((z for z in zahlen if z != satz), None)
+        worte = [a.strip().lower() for a in args[1:] if not re.search(r"\d", a)]
+        art = next((w for w in worte if w in ("aufschlag", "abzug", "anteil", "ohne_aufschlag")), None)
+        if not art and satz and grund and (ziel := next((w for w in worte if w in ("netto", "brutto")), None)):  # the asked side: from the side the request gives the amount (betrag_marke), nothing guessed
+            marke = betrag_marke(lauf.kontext + "\n" + lauf.anfrage, next(iter(wert(grund)), Decimal(0)))
+            art = "ohne_aufschlag" if ziel == "netto" and marke == "brutto" else "aufschlag" if ziel == "brutto" and marke == "netto" else None
+        if art and satz and grund:  # a percentage written into rechne ("Rechnung | 4.760 | 19 | abzug"; live 17.12.2026, Edge): the model's own kind, with every check of prozent
+            return fuehre_aus("prozent", [art, grund, satz, args[0]], lauf, unterlagen, fetch, daten)
         prozent = f"prozent(Art, {grund}, {satz}) mit Art aufschlag, abzug, anteil oder ohne_aufschlag" if satz and grund else "prozent(Art, Grundwert, Satz)"
         raise ValueError(f"rechne nimmt genau einen Namen und EINEN Ausdruck mit Rechenzeichen, etwa rechne(summe, 4*120). Für Prozent: {prozent}")
     if name == "rechne":

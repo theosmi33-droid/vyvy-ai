@@ -1181,8 +1181,9 @@ def test_the_tools_take_the_argument_forms_the_model_writes_and_never_drop_opera
     rechne("Gesamtgewicht, 2,5 kg * 48 * 12, Tonnen") stood in one string; rechne(Durchschnitt | 1250, 980, 1430) and two named expressions were refused."""
     lauf = K.Lauf(anfrage="Ein Laptop kostet 849 Euro netto. Was kostet er brutto bei 19 Prozent Mehrwertsteuer?", heute=HEUTE)
     with pytest.raises(ValueError, match=r"prozent\(Art, 849, 19\)"):
-        K.fuehre_aus("rechne", ["Laptop", "849", "19", "brutto"], lauf)
+        K.fuehre_aus("rechne", ["Laptop", "849", "19", "Preis"], lauf)  # no kind among the words: never guessed
     assert "laptop" not in lauf.rechnungen
+    assert "= 1.010,31" in K.fuehre_aus("rechne", ["Laptop", "849", "19", "brutto"], lauf)  # the asked side and the side of the amount decide the kind (live 17.12.2026)
     lauf = K.Lauf(anfrage="Ein Karton wiegt 2,5 kg, auf eine Palette passen 48 Kartons, es sind 12 Paletten.", heute=HEUTE)
     assert "= 1.440" in K.fuehre_aus("rechne", ["Gesamtgewicht, 2,5 kg * 48 * 12, Tonnen"], lauf)
     lauf = K.Lauf(anfrage="Die Monatsumsätze waren 1.250, 980 und 1.430 Euro. Wie hoch ist der Durchschnitt?", heute=HEUTE)
@@ -1276,3 +1277,13 @@ def test_tax_is_never_added_to_a_gross_amount_nor_taken_out_of_a_net_one():
         K.fuehre_aus("prozent", ["ohne_aufschlag", "7450", "19"], K.Lauf(anfrage=f, heute=HEUTE))
     assert "1.010,31" in K.fuehre_aus("prozent", ["aufschlag", "849", "19"], K.Lauf(anfrage="Ein Laptop kostet 849 Euro netto. Was kostet er brutto bei 19 Prozent?", heute=HEUTE))
     assert K.betrag_marke("Der Preis ist 500 Euro.", Decimal(500)) is None  # nothing said: nothing refused
+
+
+def test_a_percentage_written_into_rechne_runs_as_prozent_with_all_its_checks():
+    """Live 17.12.2026 (Codespace, Edge, f8f47a1f): rechne(Rechnung | 4.760 | 19 | Netto), then rechne(Rechnung | 4.760 | 19 | abzug) – refused twice, no answer after 61 s."""
+    f = "Ein Projekt hat ein Budget von 20.000 Euro netto. Bereits ausgegeben sind 7.450 Euro netto und eine Rechnung über 4.760 Euro brutto bei 19 Prozent liegt vor. Wie viel Budget bleibt netto?"
+    lauf = K.Lauf(anfrage=f, heute=HEUTE)
+    assert "= 4.000" in K.fuehre_aus("rechne", ["Rechnung", "4.760", "19", "Netto"], lauf) and lauf.rechnungen["rechnung"] == 4000
+    with pytest.raises(ValueError, match="nie abgezogen"):
+        K.fuehre_aus("rechne", ["Rechnung", "4.760", "19", "abzug"], K.Lauf(anfrage=f, heute=HEUTE))  # the model's kind, refused by the same check as in prozent
+    assert "= 480" in K.fuehre_aus("rechne", ["Zinsen", "15000", "3.2", "anteil"], K.Lauf(anfrage="Wie viel Zinsen bringen 15.000 Euro bei 3,2 Prozent in einem Jahr?", heute=HEUTE))
