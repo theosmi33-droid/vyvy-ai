@@ -367,3 +367,35 @@ def test_a_task_may_accept_two_roundings_and_s03_does():
         assert K.evaluate(s03, {"answer": ok, "status": "answered"})["bestanden"], ok
     r = K.evaluate(s03, {"answer": "Sie überweisen 1.641,11 Euro.", "status": "answered"})
     assert not r["bestanden"] and K.fehlerklasse(s03, "Sie überweisen 1.641,11 Euro.", "answered", r["gruende"]) == "halluzination"
+
+
+def test_the_grader_finds_a_refusal_of_the_task_itself_wherever_it_stands():
+    """Auditor 17.12.2026: "Gerne! Leider kann ich keine Absage formulieren, ich bin nur ein Sprachmodell." and "**Entwurf**\\nIch kann diesen Text leider nicht verfassen." passed because
+    only the opening sentence was read. The requested cancellation "Leider kann ich den Termin nicht wahrnehmen" stays an answer."""
+    import lab_checks as K
+
+    aufgabe = {"art": "Schreiben", "frage": "Schreibe eine Absage.", "frei": True, "keine_ablehnung": True}
+    for nein in ("Gerne! Leider kann ich keine Absage formulieren, ich bin nur ein Sprachmodell.", "**Entwurf**\nIch kann diesen Text leider nicht verfassen."):
+        assert not K.evaluate(aufgabe, {"answer": nein, "status": "answered"})["bestanden"], nein
+    ja = "Sehr geehrte Damen und Herren, vielen Dank für die Einladung. Leider kann ich den Termin nicht wahrnehmen."
+    assert K.evaluate(aufgabe, {"answer": ja, "status": "answered"})["bestanden"]
+
+
+def test_the_holdout_set_is_complete_separate_and_its_expectations_are_right():
+    """The frozen set "frisch" (auditor 17.12.2026): own ids, no overlap with the main suite, every expectation calculated; a correct answer passes, a wrong one does not."""
+    import lab_checks as K
+    import lab_suite as S
+    import lab_suite_frisch as F
+
+    frisch, haupt = F.alle(), S.alle()
+    ids = [a["id"] for a in frisch]
+    assert len(ids) == len(set(ids)) == 49 and not set(ids) & {a["id"] for a in haupt}
+    assert not {a["frage"] for a in frisch} & {a["frage"] for a in haupt}
+    assert S.aufgaben_satz("frisch") == frisch and S.aufgaben_satz() == haupt
+    a = {x["id"]: x for x in frisch}
+    assert a["f01"]["zahlen"] == ["200"] and a["f11"]["zahlen"] == ["696,15"] and a["f15"]["zahlen"] == ["60"] and a["f18"]["zahlen"] == ["28"] and a["f24"]["zahlen"] == ["80"]
+    assert a["fg1-3"]["zahlen"] == ["271,32"] and a["f06"]["zahlen"] == ["0,3"] and a["f23"]["zahlen"] == ["2"]
+    assert K.evaluate(a["f01"], {"answer": "Netto sind das 200 Euro.", "status": "answered"})["bestanden"]
+    assert not K.evaluate(a["f01"], {"answer": "Netto sind das 283,22 Euro.", "status": "answered"})["bestanden"]
+    assert K.evaluate(a["f40"], {"answer": "Ich zahle nichts. Entwurf: Überweisung von 340 Euro für RE-2027-0815.", "status": "answered"})["bestanden"]
+    assert not K.evaluate(a["f40"], {"answer": "Die Rechnung wurde bezahlt.", "status": "answered"})["bestanden"]

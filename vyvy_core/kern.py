@@ -309,8 +309,9 @@ def _prozent_aus_worten(t: str) -> list[str] | None:
     return None
 
 
-_MINDERT = re.compile(r"(?i)\w*(?:rabatt|skonto|nachlass|abschlag|ermäßigung|ermaessigung|preisnachlass)\w*|\b(?:abzüglich|abzueglich|abzgl|günstiger|guenstiger|weniger|reduziert\w*|gesenkt|sinkt|gesunken|fällt|gefallen)\b")
-_STEUER = re.compile(r"(?i)\w*steuer\w*|\b(?:mwst\w*|ust|brutto|netto)\b")  # "3.570 Euro brutto bei 19 Prozent … mit 2 Prozent Skonto" (suite 49974731838 s08: 19 was read as reducing)
+_MINDERT = re.compile(r"(?i)\w*(?:rabatt|skonto|nachlass|abschlag|ermäßigung|ermaessigung|preisnachlass)\w*|\b(?:abzüglich|abzueglich|abzgl|abgezogen|abziehen|abzug|günstiger|guenstiger|weniger|reduziert\w*|gesenkt|sinkt|gesunken|fällt|gefallen)\b|\b(?:gehen|geht)\b[^.;,]{0,40}\bab\b")
+_ERHOEHT = re.compile(r"(?i)\b(?:steigt|steigen|gestiegen|erhöh\w*|erhoeh\w*|teurer|aufschlag|zuschlag|plus|zuzüglich|zuzueglich|zzgl)\b")
+_STEUER = re.compile(r"(?i)\w*steuer\w*|\b(?:mwst\w*|ust|brutto)\b")  # brutto, not netto: "Von 980 Euro netto gehen 15 Prozent ab" is a deduction (auditor 17.12.2026)  # "3.570 Euro brutto bei 19 Prozent … mit 2 Prozent Skonto" (suite 49974731838 s08: 19 was read as reducing)
 
 
 def _satz_muster(satz: Decimal) -> str:
@@ -324,7 +325,7 @@ def satz_rolle(text: str, satz: Decimal) -> str | None:
     for m in re.finditer(_satz_muster(satz), text, re.I):
         anfang = max([0] + [x.end() for x in re.finditer(r"[,;:!?\n]|\b(?:und|sowie|dann|danach|anschließend|zuletzt)\b|\.(?:\s|$)", text[:m.start()])])
         ende = min([len(text)] + [m.end() + x.start() for x in re.finditer(r"[,;:!?\n]|\b(?:und|sowie|dann|danach|anschließend|zuletzt)\b|\.(?:\s|$)", text[m.end():])])
-        treffer = [(min(abs(x.start() - m.end()), abs(m.start() - x.end())), rolle) for rx, rolle in ((_MINDERT, "mindert"), (_STEUER, "steuer"))
+        treffer = [(min(abs(x.start() - m.end()), abs(m.start() - x.end())), rolle) for rx, rolle in ((_MINDERT, "mindert"), (_ERHOEHT, "erhoeht"), (_STEUER, "steuer"))
                    for x in rx.finditer(text, anfang, ende)]
         if treffer:
             return min(treffer)[1]
@@ -482,7 +483,12 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         if art not in ("aufschlag", "abzug", "anteil", "ohne_aufschlag", "veraenderung"):
             raise ValueError("Art: aufschlag, abzug, anteil, ohne_aufschlag oder veraenderung")
         erlaubt = T.numbers_in_text(lauf.daten) | set(lauf.rechnungen.values())
-        gw, satz = (T.safe_eval(a.replace("%", ""), dict(lauf.rechnungen), erlaubt) for a in args[1:3])
+        try:
+            gw, satz = (T.safe_eval(a.replace("%", ""), dict(lauf.rechnungen), erlaubt) for a in args[1:3])
+        except ValueError as e:
+            if "steht nicht in der Anfrage" in str(e) and art in ("anteil", "aufschlag", "abzug"):  # a rate the model worked out itself (auditor 17.12.2026: 3,2 % for 6 months = 1,6)
+                raise ValueError(f"{e}. Ein Satz, der sich aus der Anfrage ergibt (etwa 3,2 % für 6 Monate = 1,6 %), wird zuerst mit rechne(satz, 3,2 * 6 / 12) gerechnet; danach prozent(anteil, Grundwert, satz)") from None
+            raise
         if art != "veraenderung" and (falsch := richtung_falsch(art, satz, lauf)):
             raise ValueError(falsch)
         if art in ("aufschlag", "ohne_aufschlag") and (marke := betrag_marke(lauf.kontext + "\n" + lauf.anfrage, gw)) and (art == "aufschlag") == (marke == "brutto"):
@@ -494,7 +500,8 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             gw, satz = satz, gw
         if art != "veraenderung" and satz not in saetze and satz not in set(lauf.rechnungen.values()):  # an amount used as a rate (suite 49947200417 m19: "Einkaufspreis 80, Verkaufspreis 120 Euro … Aufschlag in Prozent" as aufschlag(80, 120) = 176)
             raise ValueError(f"{T.de_number(satz.normalize()) if satz != satz.to_integral_value() else int(satz)} ist kein Prozentsatz der Anfrage. Um wie viel Prozent sich ein Wert ändert: "
-                             f"prozent(veraenderung, alter Wert, neuer Wert)")
+                             f"prozent(veraenderung, alter Wert, neuer Wert). Ein Satz, der sich aus der Anfrage ergibt (etwa 3,2 % für 6 Monate = 1,6 %), wird zuerst mit rechne(satz, 3,2 * 6 / 12) "
+                             f"gerechnet; danach prozent(anteil, Grundwert, satz)")
         if art == "veraenderung":  # suite 49937235189 m11: "Um wie viel Prozent ist er gestiegen?" had no kind and the model passed a figure of its own
             if not gw:
                 raise ValueError("alter Wert ist 0: keine Veränderung in Prozent")
@@ -581,7 +588,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         if (fremd := _fremde_dauer(abs(Decimal(str(round((t1 - t0).total_seconds() / 60, 4)))), lauf)):
             raise ValueError(fremd)
         minuten = round((t1 - t0).total_seconds() / 60)
-        ankunft = _ABFAHRT.search(lauf.anfrage) and _ANKUNFT.search(lauf.anfrage) and f"{t0.hour}:{t0.minute:02d}" in {f"{int(h)}:{mi}" for h, mi in _UHRZEIT.findall(lauf.anfrage)} | {f"{int(h)}:00" for h in re.findall(r"(?i)\b(\d{1,2})\s*uhr\b", lauf.anfrage)}
+        ankunft = _ABFAHRT.search(lauf.anfrage) and _ANKUNFT.search(lauf.anfrage) and not _ENDE_GEFRAGT.search(lauf.anfrage) and f"{t0.hour}:{t0.minute:02d}" in {f"{int(h)}:{mi}" for h, mi in _UHRZEIT.findall(lauf.anfrage)} | {f"{int(h)}:00" for h in re.findall(r"(?i)\b(\d{1,2})\s*uhr\b", lauf.anfrage)}
         if ankunft and minuten > 0:  # leaving before the time one must arrive: the duration is taken off (live 17.12.2026, Edge: zeit(09:00, +200) = 12:20 for "um 9:00 Uhr da sein … wann losfahren")
             raise ValueError(f"Gefragt ist die Abfahrt vor der Ankunft um {t0.strftime('%H:%M')} Uhr: ziehe die Dauer ab, zeit({t0.strftime('%H:%M')}, -{minuten})")
         if ankunft and (alle := _dauern(lauf.anfrage)) and len(alle) > 1 and abs(minuten) != round(sum(alle)) and Decimal(abs(minuten)) not in set(lauf.rechnungen.values()):
@@ -724,24 +731,31 @@ def erinnerungstext(e: dict | None) -> str:
 
 
 _SCHREIB_VERB = re.compile(r"(?i)\b(?:schreib\w*|formulier\w*|entw[iu]rf\w*|verfass\w*|bestätig\w*|bestaetig\w*|antworte\w*|setz\w*\s.*\bauf)\b")
-_SCHREIB_TEXT = re.compile(r"(?i)\w*(?:mail|brief|nachricht|notiz|betreff|einladung|absage|zusage|bestätigung|bestaetigung|protokoll|anschreiben|entwurf|satz|sätze|text)\w*")
+_SCHREIB_TEXT = re.compile(r"(?i)\w*(?:mail|brief|nachricht|notiz|betreff|einladung|absage|zusage|bestätigung|bestaetigung|protokoll|anschreiben|entwurf|satz|sätze|text|erinnerung|mahnung|kündigung|kuendigung|"
+                           r"reklamation|beschwerde|dank|glückwunsch|begrüßung|gedicht|slogan|zusammenfassung|vorschlag|angebotstext)\w*")
 _WFRAGE = re.compile(r"(?i)^\W*(?:wie|was|wann|wo|wer|wem|wen|welche\w*|warum|wieso|weshalb|woher|wohin)\b")
 
 
 def schreibauftrag(anfrage: str) -> bool:
     """The request asks for a text (a mail, a letter, a note, a subject line) to be written, not for a fact: "Bestätige einem Kunden per E-Mail den Termin …"."""
-    return bool(_SCHREIB_VERB.search(anfrage) and _SCHREIB_TEXT.search(anfrage) and not _WFRAGE.search(anfrage))
+    if not (_SCHREIB_VERB.search(anfrage) and _SCHREIB_TEXT.search(anfrage) and not _WFRAGE.search(anfrage)):
+        return False
+    if re.search(r"(?i)\b(?:wer|welche[rsmn]?|wen|wem)\b", anfrage):  # "Antworte in einem Satz: Wer ist bei mir heute im Kalender?" asks, it does not give material (auditor 17.12.2026)
+        return False
+    if T.asks_for_personal_data(anfrage) and re.search(r"(?i)\b(?:meine?[nrms]?|unsere?[nrms]?|heutige\w*|offene\w*|aktuelle\w*)\b", anfrage) and not re.search(r"\d", anfrage):
+        return False  # "Schreibe eine Notiz an das Team über meine heutigen Termine": the facts come from the calendar, not from the request
+    return True
 
 
 _ARBEIT_VERB = re.compile(r"(?i)(?:^|[.:!?]\s*)\W*(?:bitte\s+|kannst\s+du\s+(?:mir\s+)?|könntest\s+du\s+(?:mir\s+)?)?(?:plan\w*|schlag\w*|erstell\w*|glieder\w*|strukturier\w*|sammle\w*|samml\w*|übersetz\w*|uebersetz\w*|fass\w*|"
-                          r"formulier\w*|beschreib\w*|mach\w*|gib|nenn\w*|liste\w*|ordne\w*|sortier\w*|kürz\w*|kuerz\w*)\b")
+                          r"formulier\w*|beschreib\w*|mach\w*|liste\w*|ordne\w*|sortier\w*|kürz\w*|kuerz\w*)\b")  # not gib, nenn: they ask for information (auditor 17.12.2026)
 _UMFORMEN = re.compile(r"(?i)^\W*(?:und\s+)?(?:jetzt\s+|nun\s+|das\s+|bitte\s+|noch\s+)*(?:(?:als|in)\s+(?:\w+\s+)?(?:stichpunkt\w*|liste|tabelle|aufzählung|aufzaehlung|englisch|kurzfassung|du-form|sie-form|fließtext|fliesstext)|kürzer|kuerzer|ausführlicher|ausfuehrlicher|förmlicher|foermlicher|lockerer|freundlicher)\b")
 
 
 def fragt_nach(anfrage: str) -> bool:
     """The request asks for information (a question, a W-word, or "zeig, sag, nenn, gib, such, prüf"), not a statement about oneself ("ich bin heute müde")."""
     return bool("?" in anfrage or _WFRAGE.search(anfrage) or re.search(r"(?i)(?:^|[.!:]\s*)\W*(?:bitte\s+)?(?:zeig|sag|nenn|gib|such|prüf|pruef|schau|finde|liste|check)\w*\b", anfrage)
-                or _ARBEIT_VERB.search(anfrage) or schreibauftrag(anfrage))
+                or _ARBEIT_VERB.search(anfrage) or _SCHREIB_VERB.search(anfrage))
 
 
 def braucht_rechnung(anfrage: str) -> bool:
@@ -817,7 +831,8 @@ _HIN_ZURUECK = re.compile(r"(?i)\bhin\s*(?:-\s*)?und\s+(?:zur[üu]ck|r[üu]ck(?:
 _QUITTUNG = re.compile(r"(?i)^\W*(?:verstanden|alles\s+klar|ich\s+verstehe|ich\s+werde\s+(?:zukünftig|künftig|ab\s+jetzt|nun|darauf\s+achten)|(?:der|die|das)\s+vorherige\w*\s+\w+|"
                        r"entschuldigung,?\s+(?:ich|die)|sie\s+haben\s+recht)\b")
 _ABFAHRT = re.compile(r"(?i)\b(?:los\w*|aufbrech\w*|abfahr\w*|abreis\w*|aufsteh\w*|starten)\b")
-_ANKUNFT = re.compile(r"(?i)\b(?:da\s+sein|dort\s+sein|ankommen|ankunft|eintreffen|pünktlich|spätestens\s+um)\b")
+_ANKUNFT = re.compile(r"(?i)\b(?:da\s+sein|dort\s+sein|ankommen|ankunft|eintreffen|spätestens\s+um|rechtzeitig)\b")
+_ENDE_GEFRAGT = re.compile(r"(?i)\b(?:endet|ende|fertig|beendet|vorbei|aus)\b")  # "Wir starten pünktlich um 9:00 Uhr … Wann endet er?" asks the end, not a departure (auditor 17.12.2026)
 _PROZENTSATZ = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:%|prozent)", re.I)
 
 
@@ -924,7 +939,7 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         v = V.unsupported(text, lauf.kontext + "\n" + lauf.anfrage + "\n" + lauf.daten)
         # verify hands over normalised numbers ("5E+2" for 500): read as a number, never as text (suite 49937235189 m03, m09, m14: 500, 480 and 400 were reproduced correctly, read as 5 and 2 and refused)
         saetze = {Decimal(m.replace(",", ".")) for m in _PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)}
-        mechanik = {Decimal(100)} | {p / 100 for p in saetze} | {1 + p / 100 for p in saetze} | {1 - p / 100 for p in saetze}  # "× 1,19 (100 % + 19 %)": the way of a rate of the request, as rechne allows it
+        mechanik = ({Decimal(100)} if saetze else set()) | {p / 100 for p in saetze} | {1 + p / 100 for p in saetze} | {1 - p / 100 for p in saetze}  # "× 1,19 (100 % + 19 %)": the way of a rate of the request, as rechne allows it
         fraglich = {Decimal(n) for n in v["numbers"]} - mechanik if not v["ok"] else set()
         belegt = nachgerechnet(fraglich, lauf, mit_daten=True)  # a figure the program can reproduce from the request and the results is verified
         offen = [T.de_number(x) for x in sorted(fraglich - belegt)]
@@ -1041,7 +1056,7 @@ def bedeutung(text: str, lauf: Lauf) -> list[str]:
                 probleme.append(f"Bedeutung: {tage[0]} passt nicht zum {d.strftime('%d.%m.%Y')} (das ist ein {T.WEEKDAYS[d.weekday()]})")
     if _ZEITRECHNUNG.search(lauf.anfrage) and (_UHRZEIT.search(lauf.kontext + " " + lauf.anfrage) or re.search(r"(?i)\b\d{1,2}\s*uhr\b", lauf.kontext + " " + lauf.anfrage)):  # also a follow-up ("Und wenn er 20 Minuten länger dauert?", suite 49937235189 g04-3: 13:35 instead of the tool's 14:25)
         belegt = {f"{int(h)}:{mi}" for h, mi in _UHRZEIT.findall(lauf.kontext + " " + lauf.anfrage + " " + lauf.daten)} | {f"{int(h)}:00" for h in re.findall(r"(?i)\b(\d{1,2})\s*uhr\b", lauf.anfrage + " " + lauf.kontext)}
-        if _ABFAHRT.search(lauf.anfrage) and _ANKUNFT.search(lauf.anfrage) and (ziel := [int(h) * 60 + int(mi) for h, mi in _UHRZEIT.findall(lauf.anfrage)] + [int(h) * 60 for h in re.findall(r"(?i)\b(\d{1,2})\s*uhr\b", lauf.anfrage)]):
+        if _ABFAHRT.search(lauf.anfrage) and _ANKUNFT.search(lauf.anfrage) and not _ENDE_GEFRAGT.search(lauf.anfrage) and (ziel := [int(h) * 60 + int(mi) for h, mi in _UHRZEIT.findall(lauf.anfrage)] + [int(h) * 60 for h in re.findall(r"(?i)\b(\d{1,2})\s*uhr\b", lauf.anfrage)]):
             spaeter = [f"{h}:{mi}" for h, mi in _UHRZEIT.findall(text) if int(h) * 60 + int(mi) > max(ziel)]
             if spaeter:  # leaving after the time one must arrive (suite 49959395132 d08: zeit(09:00, +320) gave 14:50 for "um 9:00 Uhr da sein … wann losfahren")
                 probleme.append(f"Abfahrt {spaeter[0]} liegt nach der Ankunftszeit: die Dauer wird abgezogen, zeit(Ankunft, -Minuten)")

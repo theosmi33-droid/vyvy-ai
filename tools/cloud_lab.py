@@ -622,6 +622,7 @@ def main(argv: list[str] | None = None) -> int:
     su.add_argument("--weg", choices=("O", "R", "P", "Z", "N"), required=True)  # O: the official model file, loaded and checked against its pinned hash
     su.add_argument("--out", type=Path, required=True)
     su.add_argument("--ids", nargs="*", default=None)
+    su.add_argument("--satz", choices=("alt", "frisch"), default="alt", help="alt: the main suite; frisch: the frozen holdout set (lab_suite_frisch), never a basis for a correction")
     sub.choices["selftest"].add_argument("--out", type=Path, required=True)
     sub.choices["replay"].add_argument("report", type=Path)
     a = ap.parse_args(argv)
@@ -633,7 +634,7 @@ def main(argv: list[str] | None = None) -> int:
         backend = B.Backend(a.server, a.models_dir, Path("lab-run"), {k: v[2] for k, v in lab_models.OFFICIAL.items()}, a.klass)
         lab = Lab(backend=backend)
         try:
-            rep = lab_suite.run(lab, a.weg, a.out, a.ids)
+            rep = lab_suite.run(lab, a.weg, a.out, a.ids, satz=a.satz)
             print(json.dumps({"weg": a.weg, "klasse": a.klass, **rep["zusammenfassung"], "peak_mb": round(lab.peak_mb)}, ensure_ascii=False))
         finally:
             backend.stop()

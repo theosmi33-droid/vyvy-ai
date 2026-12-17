@@ -199,17 +199,26 @@ def zusammenfassung(ergebnisse: list[dict]) -> dict:
     return {"gesamt": _stat(ergebnisse), "je_art": {a: _stat([r for r in ergebnisse if r["art"] == a]) for a in arten}, "klassen": K.klassen_zaehlen(ergebnisse)}
 
 
-def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, log=print) -> dict:
+def aufgaben_satz(satz: str = "alt") -> list[dict]:
+    """"alt" is the main suite; "frisch" the frozen holdout set (lab_suite_frisch), never a basis for a correction."""
+    if satz == "frisch":
+        import lab_suite_frisch
+
+        return lab_suite_frisch.alle()
+    return alle()
+
+
+def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, log=print, satz: str = "alt") -> dict:
     """One way over the whole suite, resumable: written after every task. The conversations keep their session; each single task starts a new one."""
     out = Path(out) if out else None
-    rep = json.loads(out.read_text(encoding="utf-8")) if out and out.is_file() else {"weg": weg, "meta": lab.meta, "ergebnisse": []}
+    rep = json.loads(out.read_text(encoding="utf-8")) if out and out.is_file() else {"weg": weg, "satz": satz, "meta": lab.meta, "ergebnisse": []}
     done = {r["id"] for r in rep["ergebnisse"]}
     mode, flags = WEGE[weg]
     for k, v in flags.items():
         setattr(lab, k, v)
     lab.lernen = False
     letzte_sitzung = None
-    for a in alle():
+    for a in aufgaben_satz(satz):
         if a["id"] in done or (ids and a["id"] not in ids):
             continue
         if a.get("sitzung") != letzte_sitzung or not a.get("sitzung"):

@@ -1317,3 +1317,26 @@ def test_small_hardware_gets_fewer_wrong_turns():
     chat = skript({"aktion": "antwort", "art": "rechnung", "text": "1.010,31 Euro."})
     K.loese(chat, rechnung, HEUTE)
     assert "- rechne(" in chat.gesehen[0][0] and "rechne(rest, 5000 - 1200 - 2380/1.19)" in chat.gesehen[0][0] and "einem Punkt je Zeile" in chat.gesehen[0][0]
+
+
+def test_false_alarms_and_gaps_the_auditor_found_on_17_12_2026():
+    """Auditor review of 8452bd84, each case derived from regex and code and now run."""
+    # false alarms of the new refusals
+    assert "10:35" in K.fuehre_aus("zeit", ["09:00", "95"], K.Lauf(anfrage="Wir starten pünktlich um 9:00 Uhr den Workshop, er dauert 95 Minuten. Wann endet er?", heute=HEUTE))
+    lauf = K.Lauf(anfrage="Von 980 Euro netto gehen 15 Prozent ab. Wie viel bleibt?", heute=HEUTE)
+    assert "= 833" in K.fuehre_aus("prozent", ["abzug", "980", "15"], lauf)
+    lauf = K.Lauf(anfrage="Der reduzierte Preis von 80 Euro steigt um 10 Prozent. Wie hoch ist der neue Preis?", heute=HEUTE)
+    assert "= 88" in K.fuehre_aus("prozent", ["aufschlag", "80", "10"], lauf)
+    with pytest.raises(ValueError, match=r"rechne\(satz, 3,2 \* 6 / 12\)"):
+        K.fuehre_aus("prozent", ["anteil", "5000", "1.6"], K.Lauf(anfrage="Zinsen für 6 Monate bei 3,2 Prozent pro Jahr auf 5.000 Euro?", heute=HEUTE))
+    # gaps of the loosenings
+    assert not K.schreibauftrag("Schreibe eine Notiz an das Team über meine heutigen Termine.")
+    assert not K.arbeitsauftrag("Nenne mir die Mitarbeiter, die heute Dienst haben.")
+    assert not K.schreibauftrag("Antworte in einem Satz: Wer ist bei mir heute im Kalender?")
+    assert K.schreibauftrag("Schreibe einen Betreff für eine Abwesenheitsnotiz vom 20. bis 24. Dezember.")
+    for frage, text in (("Schreibe eine Notiz an das Team über meine heutigen Termine.", "Notiz: 9:30 Uhr Teammeeting, 14:00 Uhr Kundentermin."),
+                        ("Nenne mir die Mitarbeiter, die heute Dienst haben.", "Heute haben Frau Meier und Herr Schulz Dienst.")):
+        r = K.loese(skript(*[{"aktion": "antwort", "art": "wissen", "text": text}] * 4), frage, HEUTE)
+        assert r["status"] != "answered", (frage, r)
+    # 100 is no allowed mechanic without a rate in the request
+    assert K.nachgerechnet({Decimal(100)}, K.Lauf(anfrage="Wie viele Kunden haben wir?", heute=HEUTE)) == set()
