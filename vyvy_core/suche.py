@@ -544,6 +544,15 @@ def _falte(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c))
 
 
+def _vor_der_fuge(wort: str) -> str:
+    """The first part of a German compound at its last joint "s" ("Urlaubstage" -> "Urlaub", "Kündigungsfrist" -> "Kündigung"); empty when there is none."""
+    for m in re.finditer(r"(?=([^s])s([a-zäöüß]{3,})$)", wort):
+        kopf, rest = wort[: m.start() + 1], m.group(2)
+        if len(kopf) >= 4 and re.match(r"[aeiouäöüy]|[^aeiouäöüy][aeiouäöüy]|(?:sch|st|sp|pf|ch|[bcfgkp][lr]|[dt]r|zw|kn|qu)", rest):  # the second part begins as a word begins ("Minde|stlohn" does not)
+            return kopf
+    return ""
+
+
 def _hauptwoerter(frage: str) -> list[str]:
     """The nouns of a German question (written with a capital; question words are stop words): they name the subject; adjectives and verbs ("lang", "hoch") would pick a title by chance."""
     return [w.lower() for w in re.findall(r"[\wäöüßÄÖÜ-]+", frage) if w[:1].isupper() and len(w) >= 4 and w.lower() not in _STOP]
@@ -762,9 +771,16 @@ class Suchmotor:
         namen = sorted(dict.fromkeys(w for w in re.findall(r"\b[A-ZÄÖÜ][\wäöüß-]{3,}", frage) if w.lower() not in _STOP), key=len, reverse=True)[:3]  # three: the longest nouns are not always the subject ("Stunden", "Arbeit" before "Pause"; live 17.12.2026)
         if not namen:  # a search written in small letters ("winterreifenpflicht deutschland"): the content words, as a noun would be written
             namen = [w[:1].upper() + w[1:] for w in sorted(dict.fromkeys(_woerter(frage)), key=len, reverse=True)[:3]]
+        namen = [t for t in namen if _land_code(t) not in LAENDER]  # the legal space is context, not the subject ("Urlaubstage … in der Schweiz" looked up the article on Switzerland)
         for t in namen:
             try:
-                links = self._seite(q, q.start[0].replace("{titel}", urllib.parse.quote(t)))
+                try:
+                    links = self._seite(q, q.start[0].replace("{titel}", urllib.parse.quote(t)))
+                except ValueError as e:
+                    if "Status 404" not in str(e) or not (kopf := _vor_der_fuge(t)):
+                        raise
+                    t = kopf  # a compound without an article of its own: the word before the joint ("Urlaubstage" -> "Urlaub", "Kündigungsfrist" -> "Kündigung")
+                    links = self._seite(q, q.start[0].replace("{titel}", urllib.parse.quote(t)))
                 n += 1
                 zeile = self.db.execute("SELECT text FROM volltext WHERE url=?", (q.start[0].replace("{titel}", urllib.parse.quote(t)),)).fetchone()
                 rr = self.rechtsraum

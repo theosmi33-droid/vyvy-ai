@@ -671,8 +671,22 @@ def test_the_kern_tells_the_model_to_ask_when_the_hits_hold_for_different_states
         lauf = K.Lauf(anfrage="Wie lange dauert die Probezeit höchstens?", heute="2026-12-17", web_erlaubt=True, menschlich="Wie lange dauert die Probezeit höchstens?")
         out = K.fuehre_aus("suche", ["Probezeit höchstens"], lauf)
         assert "frage die Person, welches Land gemeint ist" in out and "Deutschland" in out and "Schweiz" in out
+        assert K.pruefe("In Deutschland dauert sie höchstens sechs Monate.", lauf, "daten")[0].startswith("Die Treffer gelten für")  # one country assumed: refused
+        assert not any(p.startswith("Die Treffer gelten") for p in K.pruefe("Für welches Land möchten Sie es wissen – Deutschland oder die Schweiz?", lauf, "wissen"))
+        assert not any(p.startswith("Die Treffer gelten") for p in K.pruefe("In Deutschland höchstens sechs Monate, in der Schweiz höchstens drei Monate.", lauf, "daten"))
         lauf = K.Lauf(anfrage="Wie lange dauert die Probezeit in der Schweiz höchstens?", heute="2026-12-17", web_erlaubt=True, menschlich="Wie lange dauert die Probezeit in der Schweiz höchstens?")
         out = K.fuehre_aus("suche", ["Probezeit Schweiz höchstens"], lauf)
         assert "frage die Person" not in out and "drei Monate" in out
     finally:
         K.SUCHMOTOR["motor"] = None
+
+
+def test_a_compound_without_an_article_is_looked_up_by_its_first_part_and_the_country_is_no_subject():
+    assert {w: S._vor_der_fuge(w) for w in ("Urlaubstage", "Kündigungsfrist", "Mindestlohn", "Elterngeld")} == {"Urlaubstage": "Urlaub", "Kündigungsfrist": "Kündigung", "Mindestlohn": "", "Elterngeld": ""}
+    seiten = {"https://de.wikipedia.org/wiki/Urlaub": "<html><title>Urlaub</title><body><h2>Schweiz</h2><p>In der Schweiz haben Arbeitnehmer Anspruch auf mindestens vier Wochen Ferien (Art. 329a OR).</p></body></html>"}
+    netz = Netz(seiten)
+    m = S.Suchmotor(roh=netz, einstellungen=S.Einstellungen(organisation_erlaubt=True, nutzer_erlaubt=True), quellen=tuple(q for q in S.STANDARD if q.id == "wikipedia"))
+    frage = "Wie viele Urlaubstage stehen mir in der Schweiz mindestens zu?"
+    t = m.suche("Urlaubstage Schweiz mindestens", nachricht=frage, rechtsraum=S.rechtsraum(frage))
+    assert "https://de.wikipedia.org/wiki/Urlaub" in netz.abrufe and not any(u.endswith("/Schweiz") for u in netz.abrufe)
+    assert t and "vier Wochen" in t[0].auszug

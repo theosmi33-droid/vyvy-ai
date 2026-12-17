@@ -89,6 +89,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     anfrage: str
     heute: str
     kontext: str = ""  # the earlier turns of the conversation (the person's words and the answers): a follow-up uses their figures
+    laender_offen: list = field(default_factory=list)  # the search found hits for several states and the person named none: the answer asks or covers all of them
     mit_unterlagen: bool = False  # the person's documents are part of the request: every figure of the answer must stand in a source
     menschlich: str = ""  # only what the person wrote (this request and earlier ones): the only words that may leave the machine in a search
     daten: str = ""  # alles, was die Antwort belegen darf: Anfrage, Ergebnisse, Rechnungen
@@ -233,6 +234,7 @@ def _suche(args: list[str], lauf: Lauf) -> str:
     for t in treffer:
         nr = _beleg(lauf, ("{row.titel}", "{row.url!roh}"), {"titel": t.titel, "url": t.url}, {}, t.auszug, gelesen=True)
         zeilen.append((f"[{nr}] " if nr else "") + f"titel={t.titel}, text={t.auszug[:600]}, quelle={t.quelle}")
+    lauf.laender_offen = list(m.rueckfrage)
     if m.rueckfrage:  # the hits hold for different states and the person named none: the answer asks, it assumes none (Germany, Austria and Switzerland are equal markets)
         zeilen.insert(0, f"Hinweis: Die Treffer gelten für verschiedene Länder ({', '.join(m.rueckfrage)}). Hängt die Antwort davon ab, frage die Person, welches Land gemeint ist, und nimm keines an.")
     gruende = "; ".join(f"{q}: {g}" for q, g in m.gruende)
@@ -1224,6 +1226,8 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     """Problems of a final text, found by the program (not by the model), by the kind of statement: general knowledge of the model is not held against the sources of the request (it is labelled instead), but current, personal
     and calculated statements need a source, a tool result or a calculation; form of address, placeholders and meaning are checked for every kind."""
     probleme = []
+    if lauf.laender_offen and "?" not in text and sum(1 for land in lauf.laender_offen if land.lower() in text.lower()) < len(lauf.laender_offen):
+        probleme.append(f"Die Treffer gelten für {', '.join(lauf.laender_offen)} unterschiedlich, und die Person hat kein Land genannt: frage, welches Land gemeint ist, oder nenne die Regel für jedes; nimm keines an")  # live 17.12.2026: "In Deutschland zum Beispiel sechs Monate" for a question without a country
     if (kern_text := re.sub(r"\W+", " ", text).strip().lower()) and kern_text == re.sub(r"\W+", " ", lauf.anfrage).strip().lower():
         return ["Du hast nur die Frage wiederholt: beantworte sie"]  # the failed model returned the question (suite 50076006482 a09-1, 50102349646 b05-1)
     if art == "wissen" and (echte_funde(lauf) or lauf.rechnungen):
