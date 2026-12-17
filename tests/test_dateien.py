@@ -217,3 +217,24 @@ def test_only_the_table_of_an_answer_with_prose_around_it_becomes_the_sheet(tmp_
     assert D.tabellenzeilen(text)[0] == ["Position", "Betrag"] and D.tabellenzeilen(text)[-1] == ["Summenzeile", "=SUM(B2:B3)"] and len(D.tabellenzeilen(text)) == 4
     ws = openpyxl.load_workbook(D.erzeuge("xlsx", "Tabelle", text, tmp_path)["pfad"]).active
     assert [[c.value for c in r] for r in ws.iter_rows()] == [["Position", "Betrag"], ["Wartung", 250], ["Ersatzteile", 1599], ["Summenzeile", "=SUM(B2:B3)"]]
+
+
+def test_a_request_with_a_file_at_the_end_is_one_task_and_not_two_questions(tmp_path):
+    """Live 17.12.2026 (Codespace, Edge, 5de16c5f): "Schreibe mir eine Kündigung … und gib sie mir als Word-Datei" was split at "und": the first part found "kein passender Eintrag", the second ("gib sie mir als Word-Datei") was refused,
+    47 s, no letter. The file is the form of the answer to the whole request, not a second question."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import cloud_lab as L
+    from vyvy_core.llm import Scripted
+    from vyvy_core.router import ROUTE_FIELDS, ROUTE_SCHEMA
+
+    brief = "Sehr geehrte Damen und Herren,\n\nhiermit kündige ich meinen Vertrag beim Fitnessstudio FitPlus fristgerecht zum nächstmöglichen Termin. Bitte bestätigen Sie mir die Kündigung schriftlich.\n\nMit freundlichen Grüßen\n[Ihr Name]"
+
+    def chat(msgs, schema=None, **k):
+        if schema is ROUTE_SCHEMA:
+            return json.dumps({x: None for x in ROUTE_FIELDS} | {"tool": "none"})
+        return json.dumps({"aktion": "antwort", "art": "wissen", "text": brief}) if schema and "aktion" in str(schema) else "x"
+
+    lab = L.Lab("http://127.0.0.1:1", "http://127.0.0.1:1", meta={"profil": "TEST"}, chats={"A": Scripted(chat)})
+    r = lab.ask("A", "Schreibe mir eine Kündigung für meinen Vertrag beim Fitnessstudio FitPlus zum nächstmöglichen Termin und gib sie mir als Word-Datei.")
+    assert [d["name"] for d in r["dateien"]] == ["Kündigung.docx"], r
+    assert "Zu „" not in r["answer"] and r["status"] == "answered", r

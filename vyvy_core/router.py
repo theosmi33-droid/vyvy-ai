@@ -25,6 +25,7 @@ from . import verify as V
 from .auth import ConfirmationSeal, Identity, Ledger, Policy, canonical
 from .data import PartnerData
 from .guard import ForeignDataBlocked, GuardedData, check_answer, identity_key
+from . import dateien as dateien_mod
 from . import mailtrim
 from . import path_choice
 from .agent_loop import CONDITION
@@ -829,6 +830,8 @@ class Assistant:
     def _compound(self, who: Identity, utterance: str, catalog: dict) -> Answer | None:
         """Two requests in one sentence ("Was habe ich morgen und was ist überfällig?"): each part is routed and answered on its own and the answers are put together. It counts as compound only if at
         least two parts lead to DIFFERENT tools; anything else ("die Mail von Peter und Anna") goes the normal single way. A part that cannot be answered is reported as such, never dropped."""
+        if dateien_mod.dateiart(utterance):
+            return None  # "Schreibe mir eine Kündigung … und gib sie mir als Word-Datei": the file is the form of the answer to the whole request, no second question (live 17.12.2026: the part "gib sie mir als Word-Datei" was refused, the letter was lost)
         if T.arith_intent(utterance) or (len(T.numbers_in_text(utterance)) >= 2 and re.search(r"(?i)\b(?:minuten|stunden)\b", utterance) and re.search(r"(?i)\bwann\b|\bwie\s+(?:viel|lange|spät)", utterance)):
             return None  # one calculation over several sentences is one concern: split, a part went to the calendar ("Ich muss um 9:00 Uhr da sein, die Anreise dauert …"; lab suite d08, s06)
         parts = self._parts(utterance)
@@ -1079,7 +1082,7 @@ class Assistant:
             tool = "decline"
             probe_note = {**probe_note, "action_intent_by_code": act}
         rest = str(route.get("rest") or "").strip() if route_override is None else ""
-        if rest and self.parts and getattr(self, "_depth", 0) < 3 and len(rest.split()) >= 2 and rest.casefold() in utterance.casefold():  # the model found further concerns: each is answered on its own, nothing is dropped
+        if rest and self.parts and getattr(self, "_depth", 0) < 3 and len(rest.split()) >= 2 and rest.casefold() in utterance.casefold() and not dateien_mod.dateiart(utterance):  # the model found further concerns: each is answered on its own, nothing is dropped
             i = utterance.casefold().index(rest.casefold())
             first = (utterance[:i] + " " + utterance[i + len(rest):]).strip(" ,;")
             self._depth = getattr(self, "_depth", 0) + 1

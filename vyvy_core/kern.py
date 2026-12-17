@@ -743,14 +743,17 @@ _SCHREIB_TEXT = re.compile(r"(?i)\w*(?:mail|brief|nachricht|notiz|betreff|einlad
 _WFRAGE = re.compile(r"(?i)^\W*(?:wie|was|wann|wo|wer|wem|wen|welche\w*|warum|wieso|weshalb|woher|wohin)\b")
 
 
+_EIGENE_DATEN = re.compile(r"(?i)\b(?:meine?[nrms]?|unsere?[nrms]?|heutige\w*|offene\w*|aktuelle\w*)\s+(?:\w+\s+){0,2}" + T._PERSONAL_DATA.pattern.removeprefix("(?i)"))
+
+
 def schreibauftrag(anfrage: str) -> bool:
     """The request asks for a text (a mail, a letter, a note, a subject line) to be written, not for a fact: "Bestätige einem Kunden per E-Mail den Termin …"."""
     if not (_SCHREIB_VERB.search(anfrage) and _SCHREIB_TEXT.search(anfrage) and not _WFRAGE.search(anfrage)):
         return False
     if re.search(r"(?i)\b(?:wer|welche[rsmn]?|wen|wem)\b", anfrage):  # "Antworte in einem Satz: Wer ist bei mir heute im Kalender?" asks, it does not give material (auditor 17.12.2026)
         return False
-    if T.asks_for_personal_data(anfrage) and re.search(r"(?i)\b(?:meine?[nrms]?|unsere?[nrms]?|heutige\w*|offene\w*|aktuelle\w*)\b", anfrage) and not re.search(r"\d", anfrage):
-        return False  # "Schreibe eine Notiz an das Team über meine heutigen Termine": the facts come from the calendar, not from the request
+    if _EIGENE_DATEN.search(anfrage) and not re.search(r"\d", anfrage):
+        return False  # "Schreibe eine Notiz an das Team über meine heutigen Termine": the facts come from the calendar, not from the request. The possessive stands at the data word ("meine offenen Aufgaben"); "Kündigung für meinen Vertrag … zum nächstmöglichen Termin" names a deadline, the facts are the person's own words (live 17.12.2026)
     return True
 
 
