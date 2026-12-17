@@ -371,6 +371,25 @@ def satz_rolle(text: str, satz: Decimal) -> str | None:
     return None
 
 
+def satz_stelle(text: str, satz: Decimal) -> str:
+    """The clause of the request in which a rate stands ("das Unternehmen übernimmt 50 Prozent der Kosten")."""
+    for m in re.finditer(_satz_muster(satz), text, re.I):
+        anfang = max([0] + [x.end() for x in re.finditer(r"[;:!?\n]|\.(?:\s|$)", text[:m.start()])])
+        ende = min([len(text)] + [m.end() + x.start() for x in re.finditer(r"[;:!?\n]|\.(?:\s|$)", text[m.end():])])
+        return text[anfang:ende].strip()[:160]
+    return ""
+
+
+def saetze_der_anfrage(lauf: Lauf) -> set[Decimal]:
+    return A.saetze(lauf.kontext + "\n" + lauf.anfrage)
+
+
+def richtung_offen(satz: Decimal, lauf: Lauf) -> bool:
+    """A rate whose clause says neither that it reduces, raises nor taxes: whether it is added or taken off follows only from its meaning (live 17.12.2026: "übernimmt 50 Prozent der Kosten")."""
+    text = lauf.anfrage if re.search(_satz_muster(satz), lauf.anfrage, re.I) else lauf.kontext + "\n" + lauf.anfrage
+    return satz_rolle(text, satz) is None and betrag_marke(text, satz) is None and not re.search(r"(?i)\b(?:brutto|netto)\b", text)
+
+
 def betrag_marke(text: str, wert: Decimal) -> str | None:
     """Whether the request calls an amount gross or net: the word right after it ("4.760 Euro brutto", "980 Euro netto") or right before it ("brutto 4.760 Euro"). None when it says neither."""
     for m in re.finditer(r"(?<![\d.,])\d[\d.,]*", text):
@@ -548,6 +567,17 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             if "steht nicht in der Anfrage" in str(e) and art in ("anteil", "aufschlag", "abzug"):  # a rate the model worked out itself (auditor 17.12.2026: 3,2 % for 6 months = 1,6)
                 raise ValueError(f"{e}. Ein Satz, der sich aus der Anfrage ergibt (etwa 3,2 % für 6 Monate = 1,6 %), wird zuerst mit rechne(satz, 3,2 * 6 / 12) gerechnet; danach prozent(anteil, Grundwert, satz)") from None
             raise
+        if art in ("aufschlag", "abzug") and satz in saetze_der_anfrage(lauf) and richtung_offen(satz, lauf):  # the direction follows only from the meaning: both, with the clause to read again
+            n = re.sub(r"\W", "", (args[3] if len(args) > 3 else "betrag").lower()) or "betrag"
+            plus, minus = gw * (1 + satz / 100), gw * (1 - satz / 100)
+            lauf.rechnungen[f"{n}_erhoeht"], lauf.rechnungen[f"{n}_gemindert"] = plus, minus
+            lauf.genutzt |= {gw, satz}
+            lauf.prozente += [("aufschlag", plus), ("abzug", minus)]
+            g, sz = T.de_number(gw), T.de_number(satz.normalize())
+            t = (f"Der Satz steht in „{satz_stelle(lauf.kontext + chr(10) + lauf.anfrage, satz)}“. Erhöht er den Betrag: {g} + {sz} % = {T.de_number(plus.quantize(Decimal('0.01')))}; "
+                 f"mindert er ihn (etwa weil ein anderer diesen Teil trägt): {g} − {sz} % = {T.de_number(minus.quantize(Decimal('0.01')))}. Nimm, was der Satz bedeutet.")
+            lauf.daten += "\n" + t
+            return t
         if art != "veraenderung" and (falsch := richtung_falsch(art, satz, lauf)):
             raise ValueError(falsch)
         if art in ("aufschlag", "ohne_aufschlag") and (marke := betrag_marke(lauf.kontext + "\n" + lauf.anfrage, gw)) and (art == "aufschlag") == (marke == "brutto"):
@@ -1057,6 +1087,8 @@ def nachgerechnet(zahlen: set[Decimal], lauf: Lauf, mit_daten: bool = False) -> 
                 continue  # "jeweils hin und zurück" calculated one way (suite 49949927621 s04: 193,50 instead of 387)
             if art in ("aufschlag", "abzug", "ohne_aufschlag") and any(richtung_falsch(art, p, lauf) for p in benutzt & saetze):
                 continue  # the wrong kind for what the rate does is no verification either ("3 Prozent Skonto" reproduced as a surcharge)
+            if art in ("aufschlag", "abzug") and any(richtung_offen(p, lauf) for p in benutzt & saetze) and not any(abs(w - r) <= Decimal("0.005") for r in lauf.rechnungen.values()):
+                continue  # added or taken off decides the meaning, not the figures: a head calculation is no verification (live 17.12.2026: 6,50 + 50 % = 9,75 for "übernimmt 50 Prozent")
             if abs(w - x) <= Decimal("0.005") or (x == x.to_integral_value() and abs(w - x) < Decimal("0.5") and w != w.to_integral_value()):
                 gut.add(x)
                 wege_gut.append(benutzt)

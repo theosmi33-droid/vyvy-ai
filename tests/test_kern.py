@@ -1746,3 +1746,15 @@ def test_a_number_word_of_the_request_does_not_turn_a_summary_into_a_calculation
     assert r["status"] == "answered" and r["zeiten"]["korrekturen"] == 0, r
     chat = skript(*[{"aktion": "antwort", "art": "wissen", "text": "Das Budget beträgt 5.200 Euro."}] * 3)
     assert K.loese(chat, "Wie hoch ist das Budget? Nenne es in drei Worten.", HEUTE, pool=protokoll)["status"] != "answered"  # a figure that is in no source stays refused
+
+
+def test_a_rate_whose_clause_names_no_direction_is_decided_by_its_meaning_not_by_the_figures():
+    """Suite 50126574800 b09-2: "… im Café für 6,50 Euro, das Unternehmen übernimmt 50 Prozent der Kosten. Wie viel zahle ich dann selbst?" – 9,75 (a surcharge) passed as verified."""
+    kontext = "Mitarbeitende können im Café für 6,50 Euro essen, das Unternehmen übernimmt 50 Prozent der Kosten."
+    lauf = K.Lauf(anfrage="Wie viel zahle ich dann selbst für ein Essen?", heute=HEUTE, kontext=kontext)
+    assert Decimal("9.75") not in K.nachgerechnet({Decimal("9.75")}, lauf)  # the surcharge from the figures alone is no verification (3,25 is also the share of 50 %, which has no direction)
+    out = K.fuehre_aus("prozent", ["aufschlag", "6,50", "50", "eigenanteil"], lauf)
+    assert "übernimmt 50 Prozent der Kosten" in out and "9,75" in out and "3,25" in out
+    assert Decimal("3.25") in K.nachgerechnet({Decimal("3.25")}, lauf)  # after the tool: the figure the model chose stands as a result
+    lauf = K.Lauf(anfrage="Der Laptop kostet 849 Euro, dazu kommen 19 Prozent Mehrwertsteuer. Was kostet er?", heute=HEUTE)
+    assert "= 1.010,31" in K.fuehre_aus("prozent", ["aufschlag", "849", "19"], lauf)  # a named role stays one calculation
