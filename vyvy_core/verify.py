@@ -112,3 +112,65 @@ def facts_preserved(source: str, edited: str, translated: bool = False) -> dict:
     folded = _fold(edited)
     lost_names = [n for n in names if _fold(n) not in folded]
     return {"ok": not (lost or added or lost_d or added_d or lost_names), "lost_figures": lost, "added_figures": added, "lost_dates": lost_d, "added_dates": added_d, "lost_names": lost_names}
+
+
+# ---- Statement and source: does a source carry what a sentence of the answer says? -------------------------------------------------------------------------------------------
+_ZITATMARKE = re.compile(r"\[(\d{1,2})\]")
+_SATZENDE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÄÖÜ\d„\"(])|\n+")
+
+
+def _kernwoerter(text: str, nur_nomen: bool = False) -> set[str]:
+    """The content of a text as folded word stems ("Lehrverhältnissen" -> "lehrverhaltniss"). With `nur_nomen` the nouns only (German writes them with a capital; the first word of a sentence
+    is left out): "beträgt", "bekommt" say nothing about the subject. Without any noun, all words of five letters and more."""
+    woerter = re.findall(r"[^\W\d_]{4,}", text)
+    if nur_nomen:
+        nomen = [w for w in re.findall(r"(?<![.!?]\s)(?<!^)\b[A-ZÄÖÜ][^\W\d_]{3,}", text.strip())]
+        woerter = nomen or [w for w in woerter if len(w) >= 5]
+    else:
+        woerter = [w for w in woerter if len(w) >= 4]
+    out = set()
+    for w in woerter:
+        f = "".join(c for c in unicodedata.normalize("NFKD", w.lower()) if not unicodedata.combining(c))
+        out.add(f[: max(5, len(f) - 2)])
+    return out
+
+
+def _angaben(text: str) -> set[Decimal]:
+    """The figures that make a statement checkable: amounts, rates, dates – not a year alone, not small counts."""
+    return {x for x in zahlen(text) if x != x.to_integral_value() or (x >= 10 and not 1900 <= x <= 2100)}
+
+
+def aussagen(text: str) -> list[tuple[str, list[int]]]:
+    """The statements of an answer that a source can carry: each sentence that cites a source ([1]) or names a figure, with the numbers it cites."""
+    out = []
+    for satz in _SATZENDE.split(normalisiere(text)):
+        nummern = [int(n) for n in _ZITATMARKE.findall(satz)]
+        rein = _ZITATMARKE.sub("", satz).strip()
+        if rein and (nummern or _angaben(rein)):
+            out.append((rein, nummern))
+    return out
+
+
+def gestuetzt(satz: str, quelle: str) -> bool:
+    """A source carries a statement when every figure of the statement stands in the source and the source carries at least half of its content (word stems, weighted by length)."""
+    if _angaben(satz) - set(zahlen(quelle)):
+        return False
+    w = _kernwoerter(satz, nur_nomen=True)
+    if not w:
+        return bool(_angaben(satz))
+    q = _kernwoerter(quelle)
+    return 2 * sum(len(x) for x in w if x in q) >= sum(len(x) for x in w)
+
+
+def belegpruefung(text: str, quellen: dict[int, str]) -> list[dict]:
+    """Each statement with the sources that carry it and its state: `belegt` (a cited source carries it, or – without a citation – one of the sources), `falsch_zugeordnet` (cited, but
+    only another source carries it), `unbelegt` (no source carries it)."""
+    out = []
+    for satz, zitiert in aussagen(text):
+        tragend = [n for n, q in quellen.items() if gestuetzt(satz, q)]
+        if zitiert:
+            zustand = "belegt" if set(zitiert) & set(tragend) else "falsch_zugeordnet" if tragend else "unbelegt"
+        else:
+            zustand = "belegt" if tragend else "unbelegt"
+        out.append({"aussage": satz[:200], "zitiert": zitiert, "tragend": tragend, "zustand": zustand})
+    return out

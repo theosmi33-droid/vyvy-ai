@@ -18,7 +18,6 @@ from pathlib import Path
 
 import lab_checks as K
 from vyvy_core import kern as KERN
-from vyvy_core import tools as VT
 
 
 def de(x, nach: int = 2) -> str:
@@ -224,19 +223,23 @@ def start_und_erste(ergebnisse: list[dict]) -> dict:
 
 
 def belegtreue(ergebnisse: list[dict]) -> dict:
-    """How far the answers stand on their sources (after the faithfulness of Ragas, deterministic): of the figures an answer with sources names (amounts, rates, dates – not the year alone),
-    the share that stands in one of its sources. An answer without sources is not counted here."""
-    gezaehlt = belegt = antworten = 0
+    """How far the answers stand on their sources, statement by statement (after the faithfulness of Ragas, deterministic: vyvy_core/verify.belegpruefung): of the statements of answers with
+    sources (sentences that cite or name a figure), the share a cited source carries (figures and content); `falsch_zugeordnet` – only another source carries it; `unbelegt` – none does.
+    An answer without sources is not counted here."""
+    from vyvy_core import verify as V
+
+    zaehler = {"belegt": 0, "falsch_zugeordnet": 0, "unbelegt": 0}
+    antworten = 0
     for r in ergebnisse:
         belege = r.get("belege") or []
         if not belege:
             continue
         antworten += 1
-        quellen = VT.numbers_in_text(" ".join(f"{b.get('titel', '')} {b.get('auszug', '')}" for b in belege))
-        zahlen = {x for x in VT.numbers_in_text(r.get("antwort") or "") if x != x.to_integral_value() or (x >= 10 and not 1900 <= x <= 2100)}
-        gezaehlt += len(zahlen)
-        belegt += len(zahlen & quellen)
-    return {"antworten_mit_belegen": antworten, "zahlen": gezaehlt, "belegt": belegt, "anteil": round(belegt / gezaehlt, 3) if gezaehlt else None}
+        quellen = {int(b.get("n") or i + 1): f"{b.get('titel', '')} {b.get('auszug', '')}" for i, b in enumerate(belege)}
+        for a in V.belegpruefung(r.get("antwort") or "", quellen):
+            zaehler[a["zustand"]] += 1
+    n = sum(zaehler.values())
+    return {"antworten_mit_belegen": antworten, "aussagen": n, **zaehler, "anteil": round(zaehler["belegt"] / n, 3) if n else None}
 
 
 def ersatzquote(ergebnisse: list[dict], grenze_s: float = 60.0) -> dict:

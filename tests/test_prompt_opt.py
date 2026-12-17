@@ -34,7 +34,7 @@ def test_a_variant_that_touches_a_protected_or_unknown_block_is_refused(monkeypa
 
 def test_the_candidates_never_contain_a_protected_block():
     k = P.kandidaten()
-    assert k[0] == "" and all(not c.endswith(tuple(K.GESCHUETZT)) for c in k[1:]) and len(k) == 1 + len(K.PROMPT_TEILE) - len(K.GESCHUETZT)
+    assert k[:2] == ["", P.WIEDERHOLUNG] and all(not c.endswith(tuple(K.GESCHUETZT)) for c in k[2:]) and len(k) == 2 + len(K.PROMPT_TEILE) - len(K.GESCHUETZT)
 
 
 def _rep(variante, bestanden, satz="alt", zeichen=3900, aufrufe=2, kritisch=False):
@@ -67,4 +67,26 @@ def test_the_suite_reports_cold_start_first_ten_and_faithfulness():
            {"id": "c", "art": "Wissen", "bestanden": True, "sekunden": 7.0, "lade_s": 0.0, "ttft_s": 1.5, "antwort": "Ja."}]
     z = S.start_und_erste(erg)
     assert z["kaltstart"]["lade_s"] == 70.0 and z["warm"]["median_s"] == 8.0 and z["erste_zehn"] == {"bestanden": 2, "von": 3, "median_s": 9.0}
-    assert S.belegtreue(erg) == {"antworten_mit_belegen": 2, "zahlen": 2, "belegt": 1, "anteil": 0.5}  # 14,60 stands in no source
+    assert S.belegtreue(erg) == {"antworten_mit_belegen": 2, "aussagen": 2, "belegt": 1, "falsch_zugeordnet": 0, "unbelegt": 1, "anteil": 0.5}  # 14,60 stands in no source
+
+
+def test_a_gain_must_be_larger_than_the_noise_measured_in_the_same_run(tmp_path):
+    for i, r in enumerate([_rep("", 8), _rep(P.WIEDERHOLUNG, 6), _rep("ohne:stil", 9), _rep("ohne:belege", 10, zeichen=3900)]):
+        (tmp_path / f"suite-edge-K-v{i}.json").write_text(json.dumps(r), encoding="utf-8")
+    e = P.auswerten(tmp_path)
+    assert e["rauschen"] == 2 and e["rauschen_gemessen"] and P.WIEDERHOLUNG not in {v["variante"] for v in e["varianten"]}
+    u = {v["variante"]: v["urteil"] for v in e["varianten"]}
+    assert u == {"ohne:stil": "kein Nutzen", "ohne:belege": "kein Nutzen"}  # +1 and +2 lie within the noise of 2 and the prompt is not shorter
+
+
+def test_only_the_independent_gate_on_frisch_decides_the_adoption(tmp_path):
+    (tmp_path / "suite-v0.json").write_text(json.dumps(_rep("", 8, satz="frisch")), encoding="utf-8")
+    (tmp_path / "suite-v1.json").write_text(json.dumps(_rep("ohne:stil", 8, satz="frisch", zeichen=3700)), encoding="utf-8")
+    (tmp_path / "suite-v2.json").write_text(json.dumps(_rep("ohne:belege", 7, satz="frisch")), encoding="utf-8")
+    u = {v["variante"]: v["urteil"] for v in P.bestaetigen(tmp_path)["varianten"]}
+    assert u == {"ohne:stil": "übernehmen", "ohne:belege": "nicht übernehmen"}
+    dev = tmp_path / "dev"
+    dev.mkdir()
+    (dev / "suite-v0.json").write_text(json.dumps(_rep("", 8)), encoding="utf-8")
+    with pytest.raises(SystemExit):
+        P.bestaetigen(dev)  # the gate is the acceptance set only

@@ -1006,12 +1006,12 @@ def verwendete_belege(text: str, lauf: Lauf) -> list[dict]:
     """Only the sources the answer stands on: those it cites as [n], those whose excerpt carries a figure or at least two longer words of the answer; when none matches, the ones that were read
     (at most two), so that the person still sees what was checked. Search hits that nobody read and the answer does not use are left out."""
     zitiert = {int(n) for n in re.findall(r"\[(\d{1,2})\]", text)}
-    zahlen = {x for x in T.numbers_in_text(text) if x >= 10 or x != x.to_integral_value()}
-    woerter = {w.lower() for w in re.findall(r"[A-Za-zÄÖÜäöüß]{5,}", text)}
-    def passt(b: dict) -> bool:
-        a = f"{b['titel']} {b.get('auszug', '')}"
-        return bool(zahlen & T.numbers_in_text(a)) or len(woerter & {w.lower() for w in re.findall(r"[A-Za-zÄÖÜäöüß]{5,}", a)}) >= 2
-    return [b for b in lauf.quellen if b["n"] in zitiert or passt(b)]  # only what the answer stands on (live 17.12.2026: "keine Angabe zu Pausen" showed unrelated articles as sources)
+    saetze = [s for s in re.split(r"(?<=[.!?])\s+|\n+", re.sub(r"\[\d{1,2}\]", "", text)) if s.strip()]
+
+    def traegt(b: dict) -> bool:  # the same test as the measurement (verify.gestuetzt): a sentence of the answer stands in the source – figures and content
+        q = f"{b['titel']} {b.get('auszug', '')}"
+        return any(V.gestuetzt(s, q) for s in saetze)
+    return [b for b in lauf.quellen if b["n"] in zitiert or traegt(b)]  # only what the answer stands on (live 17.12.2026: "keine Angabe zu Pausen" showed unrelated articles as sources)
 
 
 
@@ -1302,6 +1302,9 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     """Problems of a final text, found by the program (not by the model), by the kind of statement: general knowledge of the model is not held against the sources of the request (it is labelled instead), but current, personal
     and calculated statements need a source, a tool result or a calculation; form of address, placeholders and meaning are checked for every kind."""
     probleme = []
+    if lauf.quellen and (falsch := [a for a in V.belegpruefung(text, {b["n"]: f"{b['titel']} {b.get('auszug', '')}" for b in lauf.quellen}) if a["zustand"] == "falsch_zugeordnet"]):
+        a = falsch[0]
+        probleme.append(f"„{a['aussage'][:80]}“ steht in Beleg {', '.join(f'[{n}]' for n in a['tragend'])}, nicht in {', '.join(f'[{n}]' for n in a['zitiert'])}: nenne den Beleg, der die Aussage trägt")
     if lauf.laender_offen and "?" not in text and sum(1 for land in lauf.laender_offen if land.lower() in text.lower()) < len(lauf.laender_offen):
         probleme.append(f"Die Treffer gelten für {', '.join(lauf.laender_offen)} unterschiedlich, und die Person hat kein Land genannt: frage, welches Land gemeint ist, oder nenne die Regel für jedes; nimm keines an")  # live 17.12.2026: "In Deutschland zum Beispiel sechs Monate" for a question without a country
     if (lauf.vorige_antwort and len(text) > 40 and (neu := set(T.content_words(lauf.anfrage))) and not neu & set(T.content_words(text))

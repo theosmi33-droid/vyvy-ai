@@ -10,6 +10,7 @@ import pytest
 
 from vyvy_core import angaben as A
 from vyvy_core import kern as K
+from vyvy_core import verify as V
 from vyvy_core import tools as T
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
@@ -1775,3 +1776,16 @@ def test_the_form_of_address_of_the_session_context_counts_for_the_check():
     lauf = K.Lauf(anfrage="Wie viele Urlaubstage habe ich?", heute=HEUTE)
     assert any("Anrede mit Sie" in p for p in K.pruefe("Dir stehen mindestens 20 Tage zu.", lauf, "wissen"))  # without a choice: Sie
     assert K._anrede_aus({"praeferenzen": ["Sieze die Person."]}) == "Anrede mit Sie" and K._anrede_aus(None) == ""
+
+
+def test_a_statement_is_checked_against_the_source_it_cites_figures_and_content():
+    """Belegtreue on the level of the statement (owner's order 17.12.2026): a cited source must carry what the sentence says, not only share a number."""
+    q = {1: "Kurzarbeit: Das Kurzarbeitergeld beträgt 60 % der Nettoentgeltdifferenz, mit Kind 67 %.", 2: "Pendlereuro (Österreich): 2 Euro pro km, Erhöhung auf 6 Euro 2026 geplant.",
+         3: "Die Probezeit dauert in Österreich höchstens einen Monat."}
+    t = ("Ohne Kinder bekommt man 60 % der Nettoentgeltdifferenz als Kurzarbeitergeld [1]. Der Pendlereuro beträgt 2 Euro pro Kilometer [1]. Die Probezeit dauert höchstens einen Monat [3]. "
+         "In Deutschland sind es sechs Monate [3]. Die Probezeit beträgt 60 % [1].")
+    assert [a["zustand"] for a in V.belegpruefung(t, q)] == ["belegt", "falsch_zugeordnet", "belegt", "unbelegt", "unbelegt"]  # the last shares a figure with [1], not its content
+    lauf = K.Lauf(anfrage="Wie hoch ist der Pendlereuro?", heute=HEUTE)
+    lauf.quellen = [{"n": 1, "titel": "Kurzarbeit", "auszug": q[1], "url": "https://a.org"}, {"n": 2, "titel": "Pendlerpauschale", "auszug": q[2], "url": "https://b.org"}]
+    assert any("steht in Beleg [2], nicht in [1]" in p for p in K.pruefe("Der Pendlereuro beträgt 2 Euro pro Kilometer [1].", lauf, "daten"))
+    assert not any("steht in Beleg" in p for p in K.pruefe("Der Pendlereuro beträgt 2 Euro pro Kilometer [2].", lauf, "daten"))
