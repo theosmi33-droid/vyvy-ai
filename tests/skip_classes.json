@@ -47,6 +47,7 @@
   "test_zahlformat.py": "product_dependency",
   "test_dateien.py": "product_dependency",
   "test_dialog.py": "product_dependency",
-  "test_avatar.py": "lab_tooling"
+  "test_avatar.py": "lab_tooling",
+  "test_startkontext.py": "lab_tooling"
  }
 }

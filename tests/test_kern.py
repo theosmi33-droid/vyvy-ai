@@ -1182,9 +1182,11 @@ def test_the_tools_take_the_argument_forms_the_model_writes_and_never_drop_opera
     """Suite 49957894353 (refused calls with their arguments): rechne(Laptop | 849 | 19 | brutto) gave laptop = 849 and dropped the rest; zeit("09:00, 200") and
     rechne("Gesamtgewicht, 2,5 kg * 48 * 12, Tonnen") stood in one string; rechne(Durchschnitt | 1250, 980, 1430) and two named expressions were refused."""
     lauf = K.Lauf(anfrage="Ein Laptop kostet 849 Euro netto. Was kostet er brutto bei 19 Prozent Mehrwertsteuer?", heute=HEUTE)
+    assert "= 1.010,31" in K.fuehre_aus("rechne", ["Laptop", "849", "19", "Preis"], lauf)  # no kind among the words, but the request names both sides: 849 netto, brutto asked
+    offen = K.Lauf(anfrage="Ein Laptop kostet 849 Euro, dazu kommen 19 Prozent. Was ergibt das?", heute=HEUTE)
     with pytest.raises(ValueError, match=r"prozent\(Art, 849, 19\)"):
-        K.fuehre_aus("rechne", ["Laptop", "849", "19", "Preis"], lauf)  # no kind among the words: never guessed
-    assert "laptop" not in lauf.rechnungen
+        K.fuehre_aus("rechne", ["Laptop", "849", "19", "Preis"], offen)  # neither the words nor the request say the kind: never guessed
+    assert "laptop" not in offen.rechnungen
     assert "= 1.010,31" in K.fuehre_aus("rechne", ["Laptop", "849", "19", "brutto"], lauf)  # the asked side and the side of the amount decide the kind (live 17.12.2026)
     lauf = K.Lauf(anfrage="Ein Karton wiegt 2,5 kg, auf eine Palette passen 48 Kartons, es sind 12 Paletten.", heute=HEUTE)
     assert "= 1.440" in K.fuehre_aus("rechne", ["Gesamtgewicht, 2,5 kg * 48 * 12, Tonnen"], lauf)
@@ -1834,3 +1836,13 @@ def test_the_rate_of_turnover_tax_comes_from_the_law_of_the_region_and_without_o
     assert r["status"] != "answered" or "?" in r["text"] or "Österreich" in r["text"]  # Germany is never assumed
     frage_ok = skript({"aktion": "antwort", "art": "wissen", "text": "Das hängt vom Land ab: In welchem Land kaufen Sie den Stuhl – Deutschland, Österreich oder der Schweiz?"})
     assert K.loese(frage_ok, frage, HEUTE)["status"] == "answered"
+
+
+def test_a_rate_of_the_law_written_into_rechne_is_calculated_as_the_percentage_asked():
+    """Live 17.12.2026 (Edge, region Austria): with the rate as a source, the model wrote rechne(Bürostuhl, 249, 20) twice and then 308,80 from its head."""
+    lauf = K.Lauf(anfrage="Ein Bürostuhl kostet 249 Euro netto. Was kostet er brutto?", heute=HEUTE)
+    lauf.daten += "\n" + A.umsatzsteuer("AT")
+    assert "= 298,80" in K.fuehre_aus("rechne", ["Bürostuhl", "249", "20"], lauf)
+    zurueck = K.Lauf(anfrage="Der Stuhl kostet 298,80 Euro brutto. Wie viel ist das netto?", heute=HEUTE)
+    zurueck.daten += "\n" + A.umsatzsteuer("AT")
+    assert "= 249" in K.fuehre_aus("rechne", ["Stuhl", "298,80", "20"], zurueck)

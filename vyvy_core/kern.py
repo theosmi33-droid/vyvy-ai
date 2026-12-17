@@ -509,14 +509,16 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         zahlen = [a.strip() if re.fullmatch(r"\s*-?\d[\d.,]*\s*%?\s*", a) else (betrag[-1] if betrag else zahl[0]) for a in args[1:]
                   if re.fullmatch(r"\s*-?\d[\d.,]*\s*%?\s*", a) or (betrag := re.findall(r"(?i)(\d[\d.,]*)\s*(?:€|eur\b|euro\b)", a)) or (zahl := re.findall(r"-?\d[\d.,]*", a))]
         # "Roggenbrot 3,95 EUR": the amount of a line (suite 50102349646 b08-2); "12 Personen", "-2": the figure (live 17.12.2026: without them the error showed a foreign example the model copied)
-        saetze = {Decimal(m.replace(",", ".")) for m in A.PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)}
+        saetze = {Decimal(m.replace(",", ".")) for m in A.PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)} | A.saetze(lauf.daten)  # also a rate of a source (the law's turnover tax)
         wert = lambda z: T.numbers_in_text(z.replace(".", ",") if re.fullmatch(r"\d+\.\d{1,2}", z) else z)  # noqa: E731  "3.2" is 3,2 here, not 32
         satz = next((z for z in zahlen if wert(z) & saetze), None)
         grund = next((z for z in zahlen if z != satz), None)
         worte = [a.strip().lower() for a in args[1:] if not re.search(r"\d", a)]
         art = next((w for w in worte if w in ("aufschlag", "abzug", "anteil", "ohne_aufschlag")), None)
-        if not art and satz and grund and (ziel := next((w for w in worte if w in ("netto", "brutto")), None)):  # the asked side: from the side the request gives the amount (betrag_marke), nothing guessed
+        if not art and satz and grund:  # the asked side: from the side the request gives the amount (betrag_marke), nothing guessed
             marke = betrag_marke(lauf.kontext + "\n" + lauf.anfrage, next(iter(wert(grund)), Decimal(0)))
+            gegen = {"netto": "brutto", "brutto": "netto"}.get(marke or "")
+            ziel = next((w for w in worte if w in ("netto", "brutto")), None) or (gegen if gegen and re.search(rf"(?i)\b{gegen}\b", lauf.anfrage) else None)  # "249 Euro netto. Was kostet er brutto?": rechne(Bürostuhl, 249, 20)
             art = "ohne_aufschlag" if ziel == "netto" and marke == "brutto" else "aufschlag" if ziel == "brutto" and marke == "netto" else None
         if art and satz and grund:  # a percentage written into rechne ("Rechnung | 4.760 | 19 | abzug"; live 17.12.2026, Edge): the model's own kind, with every check of prozent
             return fuehre_aus("prozent", [art, grund, satz, args[0]], lauf, unterlagen, fetch, daten)

@@ -205,6 +205,7 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
 .kennen .sheet { height: 100%; max-height: 100%; }
 .kennen .body { overflow-y: auto; }
 .kennen [hidden] { display: none !important; }  /* .btn-icon and the fields set their own display; hidden must win */
+#kl-zurueck[hidden] { display: inline-grid !important; visibility: hidden; }  /* keeps its column: the close button stays on the right */
 .kl-kopf { display: grid; grid-template-columns: var(--touch) 1fr var(--touch); align-items: center; padding: var(--s2) var(--s2) 0; }
 .kl-kopf .kl-schritt { justify-self: center; margin: 0; font-size: var(--text-small); color: var(--muted); font-variant-numeric: tabular-nums; }
 .kl-figur { display: grid; place-items: center; padding: var(--s3) 0 var(--s2); }
