@@ -1654,3 +1654,20 @@ def test_the_share_of_one_figure_in_another_in_percent():
     lauf = K.Lauf(anfrage="Was sind 412,35 Euro plus 1.828,24?", heute=HEUTE)
     with pytest.raises(ValueError, match="kein Prozentsatz"):
         K.fuehre_aus("prozent", ["anteil", "412,35", "1.828,24"], lauf)  # no percentage asked: the old check stays
+
+
+def test_a_comparative_does_not_turn_the_tax_rate_into_a_deduction():
+    """Suite 50076006482 a09-1: "Welches ist brutto bei 19 Prozent günstiger?" was read as 19 % off; the check then forced prozent(abzug)."""
+    t = "Angebot A: 1.200 Euro netto. Angebot B: 1.050 Euro netto plus 120 Euro Versand. Welches ist brutto bei 19 Prozent günstiger?"
+    assert K.satz_rolle(t, Decimal(19)) == "steuer"
+    assert K.satz_rolle("Der Händler gibt 19 Prozent Rabatt, ist das günstiger?", Decimal(19)) == "mindert"  # a real reduction stays one
+    assert K.satz_rolle("Das Angebot ist 10 Prozent günstiger.", Decimal(10)) == "mindert"
+
+
+def test_two_clock_times_give_the_time_between_them_and_only_times_of_the_request_count():
+    lauf = K.Lauf(anfrage="Wie viel Zeit bleibt mir zwischen Sport und Mittagessen?", heute=HEUTE, kontext="Sport von 9:30 bis 11:00, Mittagessen um 13:00 Uhr")
+    assert K.fuehre_aus("zeit", ["11:00", "13:00"], lauf) == "Von 11:00 bis 13:00 Uhr: 120 Minuten = 2 Stunden 0 Minuten"
+    with pytest.raises(ValueError, match="14:15 steht nicht"):
+        K.fuehre_aus("zeit", ["11:00", "14:15"], lauf)
+    lauf = K.Lauf(anfrage="Ich starte um 9:00. Wann bin ich nach 200 Minuten fertig?", heute=HEUTE)
+    assert "12:20" in K.fuehre_aus("zeit", ["09:00", "200"], lauf)  # a duration stays a duration

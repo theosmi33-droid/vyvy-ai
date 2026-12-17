@@ -25,6 +25,7 @@ import re
 import sqlite3
 import threading
 import time
+import unicodedata
 import urllib.parse
 import urllib.robotparser
 from dataclasses import dataclass, field
@@ -364,7 +365,7 @@ def _dekodiere(body: bytes, typ: str) -> str:
 
 
 # ---- Index and ranking -----------------------------------------------------------------------------------------------------------------------------------------------------------
-_STOP = set("der die das den dem des ein eine einen einem einer und oder aber ist sind war wie was wer wo wann wird werden hat haben für von mit auf in im an am zu zum zur bei nach aus über unter auch nicht noch nur als wie viel viele wieviel gibt gilt welche welcher welches warum wieso weshalb bitte kann können darf muss".split())
+_STOP = set("der die das den dem des ein eine einen einem einer und oder aber ist sind war wie was wer wo wann wird werden hat haben für von mit auf in im an am zu zum zur bei nach aus über unter auch nicht noch nur als wie viel viele wieviel gibt gilt welche welcher welches warum wieso weshalb bitte kann können darf muss beim vom ins ums dass mir mich man".split())
 
 
 def _woerter(frage: str) -> list[str]:
@@ -387,6 +388,42 @@ def nur_menschliche_worte(frage: str, nachricht: str) -> str:
     return " ".join(w for w in sauber.split() if _WORT.findall(w) and all(nur_worte_des_menschen(t, nachricht) for t in _WORT.findall(w)))
 
 
+def _passage(text: str, staemme: list[str], laenge: int = 600) -> str:
+    """The passage of a page that answers: the sentence with the most words of the question (a figure in it counts extra), with its neighbours up to `laenge` characters. The snippet of the
+    index (28 words around a match) cut off what was asked (live 17.12.2026: "wie viel Prozent ohne Kinder" – the article on Kurzarbeitergeld says it, the snippet did not)."""
+    saetze = [x.strip() for x in re.split(r"(?<=[.!?])\s+|\n+", text) if x.strip()]
+    if not saetze or not staemme:
+        return ""
+    punkte = [sum(1 for st in staemme if st in _falte(x)) + (0.5 if re.search(r"\d", x) else 0) for x in saetze]
+    i = max(range(len(saetze)), key=lambda j: (punkte[j], -j))
+    if punkte[i] < 1:
+        return ""
+    lo, hi, teil = i, i, saetze[i]
+    while len(teil) < laenge and (lo > 0 or hi < len(saetze) - 1):
+        if hi < len(saetze) - 1 and (hi - i <= i - lo or lo == 0):
+            hi += 1
+        else:
+            lo -= 1
+        teil = " ".join(saetze[lo:hi + 1])
+    return teil[:laenge] + (" …" if len(teil) > laenge else "")
+
+
+def _genauer(links: list[tuple[str, str]], titel: str, frage: str) -> str:
+    """The page "Titel (…)" an article points to, when it points to such pages: the one whose bracket names a word of the question, else the one for Germany (the region of the assistant)."""
+    kopf = "/wiki/" + urllib.parse.quote(titel.replace(" ", "_")) + "_("
+    kandidaten = [(h, urllib.parse.unquote(h[len(kopf):]).rstrip(")")) for h, _ in links if h.startswith(kopf)]
+    if not kandidaten:
+        return ""
+    worte = {_falte(w) for w in _woerter(frage)}
+    passend = [h for h, klammer in kandidaten if any(_falte(_stamm(w)) in _falte(klammer) for w in worte)]
+    return (passend or [h for h, klammer in kandidaten if klammer == "Deutschland"] or [""])[0]
+
+
+def _falte(text: str) -> str:
+    """Lower case without diacritics, as the index tokenizer reads (unicode61 remove_diacritics 2)."""
+    return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c))
+
+
 def _hauptwoerter(frage: str) -> list[str]:
     """The nouns of a German question (written with a capital; question words are stop words): they name the subject; adjectives and verbs ("lang", "hoch") would pick a title by chance."""
     return [w.lower() for w in re.findall(r"[\wäöüßÄÖÜ-]+", frage) if w[:1].isupper() and len(w) >= 4 and w.lower() not in _STOP]
@@ -404,6 +441,13 @@ def _bewerte(eintraege: list, woerter: list[str]) -> list[tuple]:
     n = len(eintraege) or 1
     idf = {st: math.log((n + 1) / (1 + sum(1 for k in kleine if st in k))) for st in staemme}
     return [(*e, sum(idf[st] for st in staemme if st in k)) for e, k in zip(eintraege, kleine)]
+
+
+def _idf_summe(eintraege: list, woerter: list[str]) -> float:
+    """The weight of the whole question among these entries: a word found nowhere weighs most (log(n + 1))."""
+    kleine = [str(e[-1]).lower() for e in eintraege]
+    n = len(eintraege) or 1
+    return sum(math.log((n + 1) / (1 + sum(1 for k in kleine if st in k))) for st in dict.fromkeys(_stamm(w) for w in woerter))
 
 
 def _passende(links: list[tuple[str, str]], woerter: list[str]) -> list[tuple[str, str]]:
@@ -507,10 +551,15 @@ class Suchmotor:
         """The article pages under the nouns of the question (German nouns are written with a capital), the longest two first; a missing article is skipped."""
         n = 0
         namen = sorted(dict.fromkeys(w for w in re.findall(r"\b[A-ZÄÖÜ][\wäöüß-]{3,}", frage) if w.lower() not in _STOP), key=len, reverse=True)[:2]
+        if not namen:  # a search written in small letters ("winterreifenpflicht deutschland"): the content words, as a noun would be written
+            namen = [w[:1].upper() + w[1:] for w in sorted(dict.fromkeys(_woerter(frage)), key=len, reverse=True)[:2]]
         for t in namen:
             try:
-                self._seite(q, q.start[0].replace("{titel}", urllib.parse.quote(t)))
+                links = self._seite(q, q.start[0].replace("{titel}", urllib.parse.quote(t)))
                 n += 1
+                if (genauer := _genauer(links, t, frage)):  # a disambiguation ("Grundfreibetrag" -> "Grundfreibetrag (Deutschland)"; live 17.12.2026)
+                    self._seite(q, urllib.parse.urljoin(q.start[0].replace("{titel}", ""), genauer))
+                    n += 1
             except ValueError as e:
                 if any(w in str(e).lower() for w in ("nicht erreichbar", "budget", "minute")):
                     raise  # the source as a whole gives nothing; a missing article is no reason to report
@@ -527,7 +576,8 @@ class Suchmotor:
         if not woerter:
             return 0
         eintraege = self.db.execute("SELECT adresse, titel FROM verzeichnis WHERE quelle=?", (q.id,)).fetchall()
-        bewertet = [(p / (1 + len(t) / 200), t, a) for a, t, p in _bewerte(eintraege, woerter) if p > 0]
+        gesamt = _idf_summe(eintraege, woerter)
+        bewertet = [(p / (1 + len(t) / 200), t, a) for a, t, p in _bewerte(eintraege, woerter) if p > 0 and p >= gesamt / 2]  # the title must carry at least half the weight of the question: "Deutschland" alone chose the implant register for a question on winter tyres (live 17.12.2026)
         n = 0
         for _, t, a in sorted(bewertet, reverse=True)[:2]:
             folge: list[str] = []
@@ -549,10 +599,15 @@ class Suchmotor:
         m = _fts(frage)
         if not m:
             return []
-        zeilen = self.db.execute("SELECT v.url, v.quelle, v.titel, snippet(volltext, 3, '', '', ' … ', 28), bm25(volltext, 0, 0, 6.0, 1.0), s.abgerufen FROM volltext v JOIN seiten s ON s.url = v.url "
-                                 "WHERE volltext MATCH ? ORDER BY bm25(volltext, 0, 0, 6.0, 1.0) LIMIT ?", (m, k * 3)).fetchall()
-        out = [Treffer(t, u, a.strip(), qid, -b * self.quellen[qid].gewicht if qid in self.quellen else -b, ab) for u, qid, t, a, b, ab in zeilen]
-        return sorted(out, key=lambda x: -x.punkte)[:k]
+        zeilen = self.db.execute("SELECT v.url, v.quelle, v.titel, snippet(volltext, 3, '', '', ' … ', 28), bm25(volltext, 0, 0, 6.0, 1.0), s.abgerufen, v.text FROM volltext v JOIN seiten s ON s.url = v.url "
+                                 "WHERE volltext MATCH ? ORDER BY bm25(volltext, 0, 0, 6.0, 1.0) LIMIT ?", (m, k * 4)).fetchall()
+        staemme = [_falte(_stamm(w)) for w in dict.fromkeys(_woerter(frage))]
+        gesamt = sum(len(st) for st in staemme)  # a page must carry at least half of the question, long (specific) words weighing more: "Winterreifen" was answered with the articles "Woche" and "Handy" (live 17.12.2026)
+        out = [Treffer(t, u, _passage(text, staemme) or a.strip(), qid, -b * self.quellen[qid].gewicht if qid in self.quellen else -b, ab) for u, qid, t, a, b, ab, text in zeilen
+               if 2 * sum(len(st) for st in staemme if st in _falte(f"{t} {text}")) >= gesamt]
+        jahre = set(re.findall(r"\b(?:19|20)\d{2}\b", frage))  # a question that names a year asks for that state: a page that mentions it comes first (live 17.12.2026: the law text "12 Euro ab 2022" before the value for 2026)
+        mit_jahr = {u for u, *_, text in zeilen if jahre and any(j in text for j in jahre)}
+        return sorted(out, key=lambda x: (x.url not in mit_jahr, -x.punkte))[:k]
 
     def suche(self, frage: str, k: int = 5, nachricht: str | None = None) -> list[Treffer]:
         """The answer to a question: first the sources are read into the index when the web is allowed, then the index answers; allowed extras add what they find (never indexed). Web switched off: no hit at all, also not from pages read earlier.

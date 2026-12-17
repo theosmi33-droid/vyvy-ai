@@ -360,6 +360,7 @@ def _prozent_aus_worten(t: str) -> list[str] | None:
 
 
 _MINDERT = re.compile(r"(?i)\w*(?:rabatt|skonto|nachlass|abschlag|ermäßigung|ermaessigung|preisnachlass)\w*|\b(?:abzüglich|abzueglich|abzgl|abgezogen|abziehen|abzug|günstiger|guenstiger|weniger|reduziert\w*|gesenkt|sinkt|gesunken|fällt|gefallen)\b|\b(?:gehen|geht)\b[^.;,]{0,40}\bab\b")
+_VERGLEICH = re.compile(r"(?i)günstiger|guenstiger|weniger")  # comparatives: they reduce only when nothing else in the clause says what the rate is
 _ERHOEHT = re.compile(r"(?i)\b(?:steigt|steigen|gestiegen|erhöh\w*|erhoeh\w*|teurer|aufschlag|zuschlag|plus|zuzüglich|zuzueglich|zzgl)\b")
 _STEUER = re.compile(r"(?i)\w*steuer\w*|\b(?:mwst\w*|ust|brutto)\b")  # brutto, not netto: "Von 980 Euro netto gehen 15 Prozent ab" is a deduction (auditor 17.12.2026)  # "3.570 Euro brutto bei 19 Prozent … mit 2 Prozent Skonto" (suite 49974731838 s08: 19 was read as reducing)
 
@@ -378,7 +379,10 @@ def satz_rolle(text: str, satz: Decimal) -> str | None:
         treffer = [(min(abs(x.start() - m.end()), abs(m.start() - x.end())), rolle) for rx, rolle in ((_MINDERT, "mindert"), (_ERHOEHT, "erhoeht"), (_STEUER, "steuer"))
                    for x in rx.finditer(text, anfang, ende)]
         if treffer:
-            return min(treffer)[1]
+            rolle = min(treffer)[1]
+            if rolle == "mindert" and any(r == "steuer" for _, r in treffer) and all(_VERGLEICH.fullmatch(x.group(0)) for x in _MINDERT.finditer(text, anfang, ende)):
+                return "steuer"  # "Welches ist brutto bei 19 Prozent günstiger?": the comparative compares the offers, the rate is the tax (suite 50076006482 a09-1)
+            return rolle
     return None
 
 
@@ -650,6 +654,19 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             t0 = _zeitpunkt(args[0], lauf.heute)
         except (ValueError, IndexError):
             t0 = None
+        if t0 is not None and len(args) >= 2 and (bis := re.fullmatch(r"(?i)\s*(?:bis\s+)?(\d{1,2})(?::(\d{2}))?\s*(?:uhr)?\s*", args[1])) and (bis.group(2) or re.search(r"(?i)uhr", args[1])):
+            # two clock times: the time between them (suite 50076006482 a08-2: zeit(11:00, 13:00) was read as 780 minutes)
+            h1, m1 = int(bis.group(1)), int(bis.group(2) or 0)
+            uhrzeiten = {(int(h), int(mi)) for h, mi in _UHRZEIT.findall(lauf.daten)} | {(int(h), 0) for h in re.findall(r"(?i)\b(\d{1,2})\s*uhr\b", lauf.daten)}
+            fremd = [f"{h:02d}:{mi:02d}" for h, mi in ((t0.hour, t0.minute), (h1, m1)) if (h, mi) not in uhrzeiten]
+            if fremd:
+                raise ValueError(f"{', '.join(fremd)} steht nicht in der Anfrage")
+            minuten = (h1 * 60 + m1 - t0.hour * 60 - t0.minute) % 1440
+            h, rest = divmod(minuten, 60)
+            t = f"Von {t0.strftime('%H:%M')} bis {h1:02d}:{m1:02d} Uhr: {minuten} Minuten = {h} Stunden {rest} Minuten"
+            lauf.daten += "\n" + t
+            lauf.rechnungen["abstand_minuten"] = Decimal(minuten)
+            return t
         if t0 is None and args and re.search(r"(?i)\d\s*(?:h\b|std|stunde|min)", " ".join(args)):  # only a duration (suite 49937235189 m16 "Wie viele Minuten sind 2 Stunden und 45 Minuten?")
             m = abs(Decimal(str(_minuten(" ".join(args)))))
             h, rest = divmod(m, 60)
@@ -785,7 +802,7 @@ def prompt(werkzeuge: list[Werkzeug], heute: str, web: bool = False) -> str:
     # web search or a new day re-reads only the end (measured 16.12.2026: 785 to 1,228 tokens re-read at about 100 tokens/s when the beginning differed)
     return ("Du bist Vyvy, ein persönlicher Assistent. Antworte auf Deutsch, natürlich und auf den Punkt: kurze Frage, kurze Antwort; großer Auftrag, vollständiges Ergebnis. "
             "Keine Einleitung, keine Wiederholung der Frage, keine Floskeln, keine Schlusszusammenfassung, keine Aufzählung, wo ein Satz reicht, keine Technik, nach der niemand gefragt hat. "
-            "Das Gespräch zählt: Folgefragen und Korrekturen beziehen sich auf das Bisherige; passe ein Ergebnis an, statt neu zu beginnen.\n"
+            "Das Gespräch zählt: Folgefragen und Korrekturen beziehen sich auf das Bisherige; passe ein Ergebnis an, statt neu zu beginnen. Beantworte die letzte Nachricht; eine frühere Frage nur, wenn die letzte danach fragt.\n"
             "Antworte zuerst direkt auf die Frage; eine einfache Frage braucht ein oder zwei Sätze, ohne Einleitung über Quellen oder Suchergebnisse. "
             "Fehlt die gesuchte Angabe in den Funden, suche gezielt weiter (andere Suchwörter, einen Artikel lesen), bevor du sagst, dass sie fehlt. "
             "Steht vor einem Fund eine Nummer wie [1], nenne sie hinter der Aussage, die er belegt. "

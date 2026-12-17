@@ -269,7 +269,7 @@ def test_without_a_network_the_search_answers_from_the_index_and_names_why_nothi
     assert m.suche("Wann ist der Mindestlohn fällig?", nachricht="Wann ist der Mindestlohn fällig?")
     m.holer.roh = lambda url, **_: (_ for _ in ()).throw(OSError("Netz fehlt"))
     m.holer._robots.clear()
-    t = m.suche("Welche Pflichten hat der Arbeitgeber beim Mindestlohn?", nachricht="Welche Pflichten hat der Arbeitgeber beim Mindestlohn?")
+    t = m.suche("Bis wann ist der Mindestlohn spätestens fällig?", nachricht="Bis wann ist der Mindestlohn spätestens fällig?")
     assert t and all("milog" in x.url for x in t)  # nothing new, no failure: the pages read before answer
     assert m.gruende and all("nicht" in g for _, g in m.gruende)
 
@@ -482,3 +482,47 @@ def test_an_address_with_umlauts_is_sent_encoded():
     t = N.Festnagel(_dns(["93.184.216.34"])[0], lambda ip, host, pfad, frist, mb: gesehen.append(pfad) or (200, "", b"", "text/html", {}))
     t("https://de.wikipedia.org/wiki/Kündigung?x=ä b&y=%C3%BC")
     assert gesehen == ["/wiki/K%C3%BCndigung?x=%C3%A4%20b&y=%C3%BC"]
+
+
+def test_a_page_that_shares_only_one_word_with_the_question_is_no_hit():
+    """Live 17.12.2026: "Winterreifen" was answered with the articles "Woche" and "Handy" that earlier questions had put into the index."""
+    m = motor()
+    m.indexiere("https://de.wikipedia.org/wiki/Woche", "wikipedia", "Woche", "Die Woche hat sieben Tage. In Deutschland beginnt sie am Montag.")
+    m.indexiere("https://de.wikipedia.org/wiki/Winterreifen", "wikipedia", "Winterreifen", "In Deutschland gilt eine situative Winterreifenpflicht bei Glatteis und Schnee.")
+    t = m.lokal("Winterreifenpflicht Deutschland Schnee")
+    assert [x.url for x in t] == ["https://de.wikipedia.org/wiki/Winterreifen"]
+
+
+def test_a_search_written_in_small_letters_still_reads_the_article():
+    netz = Netz({"https://de.wikipedia.org/wiki/Winterreifenpflicht": "<html><title>Winterreifen</title><body><p>Es gilt eine situative Winterreifenpflicht.</p></body></html>"})
+    m = S.Suchmotor(roh=netz, einstellungen=S.Einstellungen(organisation_erlaubt=True, nutzer_erlaubt=True), quellen=tuple(q for q in S.STANDARD if q.id == "wikipedia"))
+    t = m.suche("winterreifenpflicht deutschland", nachricht="gibt es eine winterreifenpflicht in deutschland")
+    assert t and t[0].url.endswith("/Winterreifenpflicht")
+
+
+def test_the_hit_carries_the_passage_that_answers_not_only_the_first_words():
+    m = motor()
+    text = ("Kurzarbeitergeld ist eine Leistung der Bundesagentur für Arbeit. " * 8 + "Die Höhe beträgt 60 Prozent der Nettoentgeltdifferenz, mit mindestens einem Kind 67 Prozent. "
+            + "Die Bezugsdauer ist begrenzt. " * 8)
+    m.indexiere("https://de.wikipedia.org/wiki/Kurzarbeitergeld", "wikipedia", "Kurzarbeitergeld", text)
+    t = m.lokal("Kurzarbeitergeld Prozent Netto Kinder")
+    assert t and "60 Prozent" in t[0].auszug and "67 Prozent" in t[0].auszug and len(t[0].auszug) <= 610
+
+
+def test_a_question_that_names_a_year_gets_the_page_with_that_year_first():
+    m = motor()
+    m.indexiere("https://www.gesetze-im-internet.de/milog/__1.html", "gesetze", "Mindestlohngesetz: § 1", "Die Höhe des Mindestlohns beträgt ab dem 1. Oktober 2022 brutto 12 Euro je Zeitstunde.")
+    m.indexiere("https://de.wikipedia.org/wiki/Mindestlohn", "wikipedia", "Mindestlohn", "Der gesetzliche Mindestlohn in Deutschland beträgt ab dem 1. Januar 2026 13,90 Euro brutto je Stunde.")
+    assert m.lokal("Mindestlohn Höhe 2026")[0].url == "https://de.wikipedia.org/wiki/Mindestlohn"
+    assert m.lokal("Mindestlohn Höhe 2022")[0].url.endswith("__1.html")
+
+
+def test_a_disambiguation_page_leads_to_the_page_for_the_question_or_for_germany():
+    seiten = {"https://de.wikipedia.org/wiki/Grundfreibetrag": '<html><title>Grundfreibetrag</title><body><p>Grundfreibetrag bezeichnet</p><a href="/wiki/Grundfreibetrag_(Deutschland)">in Deutschland</a><a href="/wiki/Grundfreibetrag_(%C3%96sterreich)">in Österreich</a></body></html>',
+              "https://de.wikipedia.org/wiki/Grundfreibetrag_(Deutschland)": "<html><title>Grundfreibetrag (Deutschland)</title><body><p>Der Grundfreibetrag beträgt im Jahr 2026 12.348 Euro.</p></body></html>",
+              "https://de.wikipedia.org/wiki/Grundfreibetrag_(%C3%96sterreich)": "<html><title>Grundfreibetrag (Österreich)</title><body><p>In Österreich gilt ein anderer Betrag.</p></body></html>"}
+    for frage, ziel in (("Wie hoch ist der Grundfreibetrag?", "Deutschland)"), ("Wie hoch ist der Grundfreibetrag in Österreich?", "%C3%96sterreich)")):
+        netz = Netz(seiten)
+        m = S.Suchmotor(roh=netz, einstellungen=S.Einstellungen(organisation_erlaubt=True, nutzer_erlaubt=True), quellen=tuple(q for q in S.STANDARD if q.id == "wikipedia"))
+        m.suche(frage, nachricht=frage)
+        assert any(u.endswith(ziel) for u in netz.abrufe), (frage, netz.abrufe)
