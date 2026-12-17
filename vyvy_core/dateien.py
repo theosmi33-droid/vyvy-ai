@@ -1,9 +1,12 @@
 """Files for the person: a Word document, a spreadsheet, a text file – written with python-docx and openpyxl (reuse before build, decision 17.12.2026).
 
-What the model hands over is content, never code: lines of text for a document ("# " heading, "- " list item, a blank line starts a new paragraph), rows of cells for a spreadsheet (cells separated by
-";" or a tab). The file lands in a folder the host names, under a name without a path, never over an existing file, at most 1 MB of content. A spreadsheet cell that starts with "=" is kept as a
-formula only for plain sums, averages, minimums, maximums, counts and arithmetic over cells; anything else (links, other sheets, DDE, macros) is written as text. The package opens no network
-connection and starts no program.
+The file is the answer, written out: the model writes the content as it always writes (a letter with salutation and closing, a table as a Markdown table), the answer is checked like any answer,
+and this module renders exactly that text. So what the person reads in the conversation is what the file contains, and no tool arguments can go wrong.
+
+Rendering follows what an office expects in the DACH region: Word on DIN A4 with 2,5 cm margins, language German, a plain font, black headings, spacing between paragraphs, no technical
+document properties; Excel with a bold header row, frozen under it, readable column widths, numbers as numbers and a sum row as a real formula. A spreadsheet cell that starts with "=" is kept as a
+formula only for plain sums, averages, minimums, maximums, counts and arithmetic over cells. The package opens no network connection and starts no program. A file is written under a name without a
+path, never over an existing file, at most 1 MB of content.
 """
 
 from __future__ import annotations
@@ -18,6 +21,39 @@ ARTEN = ("docx", "xlsx", "txt", "csv")
 _FORMEL_OK = re.compile(r"^=(?:(?:SUM|SUMME|AVERAGE|MITTELWERT|MIN|MAX|COUNT|ANZAHL|ROUND|RUNDEN)\([A-Z]{1,2}\d{1,4}(?::[A-Z]{1,2}\d{1,4})?(?:[;,]\s*\d+)?\)|[A-Z]{1,2}\d{1,4}|\d+(?:[.,]\d+)?|[-+*/() ])+$", re.I)
 _ENGLISCH = {"SUMME": "SUM", "MITTELWERT": "AVERAGE", "ANZAHL": "COUNT", "RUNDEN": "ROUND"}
 
+_VERB = re.compile(r"(?i)\b(?:erstell\w*|schreib\w*|mach\w*|erzeug\w*|speicher\w*|abspeicher\w*|exportier\w*|gib|gebe|formulier\w*|verfass\w*|liefer\w*|bereit\w*|sende|schick\w*)\b|\bals\b|\bzum\s+herunterladen\b")
+_FORMAT = (("docx", re.compile(r"(?i)\b(?:word\w*|docx)\b")), ("xlsx", re.compile(r"(?i)\b(?:excel\w*|xlsx|tabellendatei)\b")), ("csv", re.compile(r"(?i)\bcsv\b")),
+           ("txt", re.compile(r"(?i)\b(?:textdatei|txt|text-datei)\b")))
+_FRAGE = re.compile(r"(?i)^\W*(?:was|wie|wer|wo|wann|warum|wieso|welche\w*|kann\s+ich|gibt\s+es|ist|sind)\b")
+
+
+def dateiart(anfrage: str) -> str | None:
+    """The kind of file the request asks for ("als Word-Datei", "eine Excel-Datei", "als CSV"), or None. A question about a format ("Was ist Excel?") asks for no file; neither does a request that
+    only names the program."""
+    if _FRAGE.search(anfrage) or not _VERB.search(anfrage):
+        return None
+    for art, rx in _FORMAT:
+        if rx.search(anfrage) and (re.search(r"(?i)\b(?:\w*datei|dokument|tabelle|brief|liste|vorlage)\w*\b|\bals\s+(?:word|excel|csv|txt|docx|xlsx)\b|\b(?:word|excel)\b", anfrage)):
+            return art
+    return None
+
+
+_ART_WOERTER = (("Absage", r"absag\w*"), ("Zusage", r"zusag\w*"), ("Einladung", r"einlad\w*"), ("Kündigung", r"kündig\w*|kuendig\w*"), ("Mahnung", r"mahn\w*|zahlungserinnerung\w*"),
+                ("Reklamation", r"reklamat\w*|beschwerde\w*"), ("Bestätigung", r"bestätig\w*|bestaetig\w*"), ("Angebot", r"angebot\w*"), ("Protokoll", r"protokoll\w*"),
+                ("Checkliste", r"checkliste\w*"), ("Brief", r"brief\w*|anschreiben\w*"), ("E-Mail", r"e-?mail\w*|mail\w*"), ("Bericht", r"bericht\w*"), ("Vertrag", r"vertrag\w*"))
+
+
+def dateiname_aus(anfrage: str, text: str, art: str) -> str:
+    """A name for the file from what it is: the kind of text the request names ("Absage", "Einladung"), else the heading or the first words of the text, a table is "Tabelle"."""
+    if art in ("xlsx", "csv"):
+        return "Tabelle"
+    for name, rx in _ART_WOERTER:
+        if re.search(rf"(?i)\b(?:{rx})", anfrage):
+            return name
+    erste = next((z.strip() for z in text.split("\n") if z.strip()), "")
+    erste = re.sub(r"^(?:#+\s*|[-*]\s+|\*\*|Betreff:\s*)", "", erste).replace("**", "")
+    return " ".join(re.findall(r"[\wÄÖÜäöüß]+", erste)[:4]) or "Dokument"
+
 
 def dateiname(name: str, art: str) -> str:
     """A safe file name: no path, no leading dot, only letters, digits, space, dot, dash, underscore; the extension of the kind."""
@@ -31,6 +67,10 @@ class _Text(str):
     """Marks a cell that must stay text even if it looks like a formula."""
 
 
+def _ohne_einheit(t: str) -> str:
+    return re.sub(r"\s*(?:€|euro|eur)\s*$", "", t.strip(), flags=re.I).strip()
+
+
 def _zelle(text: str):
     """A cell as the person reads it: a number in German, Austrian or Swiss notation becomes a number, a harmless formula stays one, everything else is text (never a formula by accident)."""
     t = text.strip()
@@ -42,7 +82,7 @@ def _zelle(text: str):
     if t[:1] in "+-@" and not re.fullmatch(r"[-+]?[\d.,’' ]+%?", t):
         return _Text(t)
     vorzeichen = -1 if t.startswith("-") else 1
-    rest = re.sub(r"\s*(?:€|euro|eur)\s*$", "", t.lstrip("+-"), flags=re.I).strip()
+    rest = _ohne_einheit(t.lstrip("+-"))
     if Z.ZAHL.fullmatch(rest):  # a plain figure, with or without a euro sign: a number in the cell ("CHF 1'250" and other labels stay text)
         v = Z.parse(rest) * vorzeichen
         return float(v) if v != v.to_integral_value() else int(v)
@@ -53,20 +93,25 @@ _LABEL_ZAHL = re.compile(r"^(?P<label>.*?\S)[\s:]+(?P<zahl>[-+]?\d[\d.,’' ]*\d
 
 
 def tabellenzeilen(inhalt: str) -> list[list[str]]:
-    """The rows of a table as the person means them, also when the model wrote a list: a list sign or numbering in front goes, "Wartung 250 Euro" becomes the two cells "Wartung" and "250",
-    and "=SUMME(oben)" becomes the sum of the cells above in that column (live 17.12.2026: the model wrote "- Wartung 250 Euro" lines and no sum, the file had one text column)."""
-    zeilen = []
+    """The rows of a table from what the model wrote: a Markdown table ("| Position | Betrag |", the separator row goes), lines with cells separated by ";" or a tab, or a list ("- Wartung
+    250 Euro" becomes "Wartung" and "250"). A row that only names the sum ("Summe", "Gesamt") or says "=SUMME(oben)" is the sum of the column above; a sum the model calculated itself is kept as
+    a value unless it equals the sum of the cells above – then it becomes the formula."""
+    zeilen: list[list[str]] = []
     for roh in inhalt.strip().split("\n"):
-        zeile = re.sub(r"^\s*(?:[-*•]\s+|\d{1,2}[.)]\s+)", "", roh).rstrip()
-        if not zeile.strip():
-            continue
-        zellen = re.split(r"\t|;", zeile)
-        if len(zellen) == 1 and (m := _LABEL_ZAHL.match(zeile)) and not zeile.lstrip().startswith("="):
-            zellen = [m.group("label").strip(" :"), m.group("zahl").strip()]
-        if len(zellen) == 1 and (m := re.match(r"^(?P<label>.*?\S)\s+(?P<f>=\s*(?:SUM|SUMME)\(\s*(?:oben|above)\s*\))\s*$", zeile, re.I)):
-            zellen = [m.group("label"), m.group("f")]
-        elif len(zellen) == 1 and re.match(r"(?i)^(?:summe|summenzeile|gesamt|gesamtsumme|total)\b[\s:]*$", zeile) and zeilen:
-            zellen = [zeile.strip(" :"), "=SUMME(oben)"]  # a row that only names the sum is the sum of the column above
+        zeile = roh.strip()
+        if not zeile or re.fullmatch(r"\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?", zeile):
+            continue  # an empty line, or the separator row of a Markdown table
+        if zeile.startswith("|"):
+            zellen = [z.strip().replace("**", "") for z in zeile.strip("|").split("|")]
+        else:
+            zeile = re.sub(r"^\s*(?:[-*•]\s+|\d{1,2}[.)]\s+)", "", roh).rstrip().replace("**", "")
+            zellen = re.split(r"\t|;", zeile)
+            if len(zellen) == 1 and (m := _LABEL_ZAHL.match(zeile)) and not zeile.lstrip().startswith("="):
+                zellen = [m.group("label").strip(" :"), m.group("zahl").strip()]
+            if len(zellen) == 1 and (m := re.match(r"^(?P<label>.*?\S)\s+(?P<f>=\s*(?:SUM|SUMME)\(\s*(?:oben|above)\s*\))\s*$", zeile, re.I)):
+                zellen = [m.group("label"), m.group("f")]
+            elif len(zellen) == 1 and re.match(r"(?i)^(?:summe|summenzeile|gesamt|gesamtsumme|total)\b[\s:]*$", zeile) and zeilen:
+                zellen = [zeile.strip(" :"), "=SUMME(oben)"]  # a row that only names the sum is the sum of the column above
         zellen = [z.strip() for z in zellen]
         summe = None
         if len(zellen) >= 5 and len(zellen) % 2 == 1 and zellen[-1].startswith("="):  # "...;Ersatzteile;1.599;=SUMME(B2:B3)": the sum belongs in a row of its own
@@ -79,12 +124,37 @@ def tabellenzeilen(inhalt: str) -> list[list[str]]:
         if summe:
             zellen = [*zellen, summe[1]]
         zeilen.append(zellen)
+    kopf = _hat_kopfzeile(zeilen)
     for r, zeile in enumerate(zeilen, 1):
         for c, zelle in enumerate(zeile, 1):
             if re.fullmatch(r"=\s*(?:SUM|SUMME)\(\s*(?:oben|above)\s*\)", zelle, re.I) and r > 1:
                 spalte = openpyxl_spalte(c)
-                zeile[c - 1] = f"=SUM({spalte}1:{spalte}{r - 1})"
+                zeile[c - 1] = f"=SUM({spalte}{2 if kopf else 1}:{spalte}{r - 1})"
+    _summe_als_formel(zeilen)
     return zeilen
+
+
+def _hat_kopfzeile(zeilen: list[list[str]]) -> bool:
+    """The first row is a header when none of its cells is a number and a later row has one."""
+    return bool(zeilen) and not any(Z.ZAHL.fullmatch(_ohne_einheit(c)) for c in zeilen[0]) and any(Z.ZAHL.fullmatch(_ohne_einheit(c)) for r in zeilen[1:] for c in r)
+
+
+def _summe_als_formel(zeilen: list[list[str]]) -> None:
+    """A last row "Summe | 1.849" that equals the sum of the numbers above in its column becomes the formula; a value that does not equal it is left as the model wrote it."""
+    if len(zeilen) < 3:
+        return
+    letzte = zeilen[-1]
+    if not re.match(r"(?i)^(?:summe|gesamt|gesamtsumme|total|summenzeile)\b", letzte[0] if letzte else ""):
+        return
+    kopf = 1 if _hat_kopfzeile(zeilen) else 0
+    for c in range(1, len(letzte)):
+        if letzte[c].startswith("=") or not Z.ZAHL.fullmatch(_ohne_einheit(letzte[c])):
+            continue
+        werte = [Z.parse(_ohne_einheit(r[c])) for r in zeilen[kopf:-1] if c < len(r) and Z.ZAHL.fullmatch(_ohne_einheit(r[c]))]
+        genannt = Z.parse(_ohne_einheit(letzte[c]))
+        if werte and genannt is not None and abs(sum(werte) - genannt) < 0.005:
+            spalte = openpyxl_spalte(c + 1)
+            letzte[c] = f"=SUM({spalte}{kopf + 1}:{spalte}{len(zeilen) - 1})"
 
 
 def openpyxl_spalte(c: int) -> str:
@@ -96,15 +166,124 @@ def openpyxl_spalte(c: int) -> str:
     return out
 
 
-def vorschlag_name(art: str, zeilen: list[str]) -> str:
-    """A file name from the content when the person gave none: the heading or first words of a document, "Tabelle" for a spreadsheet."""
-    art = str(art).strip().lower()
-    if art in ("xlsx", "excel", "tabelle", "csv"):
-        return "Tabelle"
-    erste = next((z.strip() for z in zeilen if z.strip()), "")
-    erste = re.sub(r"^(?:#+\s*|[-*]\s+)", "", erste)
-    worte = re.findall(r"[\wÄÖÜäöüß]+", erste)[:4]
-    return " ".join(worte) or "Dokument"
+def _inline(absatz, text: str) -> None:
+    """A run per piece: **bold** of the Markdown the model wrote."""
+    for teil in re.split(r"(\*\*[^*]+\*\*)", text):
+        if teil.startswith("**") and teil.endswith("**") and len(teil) > 4:
+            absatz.add_run(teil[2:-2]).bold = True
+        elif teil:
+            absatz.add_run(teil.replace("**", ""))
+
+
+_LISTE = re.compile(r"^\s*(?:[-*•]|\d{1,2}[.)])\s+")
+
+
+def _word(inhalt: str, ziel: Path, titel: str) -> None:
+    try:
+        import docx
+        from docx.enum.text import WD_LINE_SPACING
+        from docx.oxml import OxmlElement
+        from docx.oxml.ns import qn
+        from docx.shared import Cm, Pt, RGBColor
+    except ImportError:
+        raise ValueError("Word-Dateien sind in dieser Umgebung nicht eingerichtet (python-docx fehlt)") from None
+    d = docx.Document()
+    abschnitt = d.sections[0]
+    abschnitt.page_width, abschnitt.page_height = Cm(21.0), Cm(29.7)  # DIN A4, not the US letter of the template
+    abschnitt.left_margin = abschnitt.right_margin = Cm(2.5)
+    abschnitt.top_margin, abschnitt.bottom_margin = Cm(2.5), Cm(2.0)
+    normal = d.styles["Normal"]
+    normal.font.name, normal.font.size = "Calibri", Pt(11)
+    normal.element.rPr.rFonts.set(qn("w:eastAsia"), "Calibri")
+    sprache = OxmlElement("w:lang")
+    sprache.set(qn("w:val"), "de-DE")
+    sprache.set(qn("w:eastAsia"), "de-DE")
+    normal.element.rPr.append(sprache)
+    normal.paragraph_format.space_after = Pt(8)
+    normal.paragraph_format.line_spacing_rule = WD_LINE_SPACING.MULTIPLE
+    normal.paragraph_format.line_spacing = 1.15
+    for stufe, groesse in ((1, 16), (2, 13), (3, 11)):
+        s = d.styles[f"Heading {stufe}"]
+        s.font.name, s.font.size, s.font.bold = "Calibri", Pt(groesse), True
+        s.font.color.rgb = RGBColor(0, 0, 0)
+        s.paragraph_format.space_before, s.paragraph_format.space_after = Pt(12), Pt(6)
+    eigenschaften = d.core_properties  # the template carries "python-docx" as author and comment
+    eigenschaften.author = eigenschaften.last_modified_by = eigenschaften.comments = eigenschaften.keywords = eigenschaften.subject = eigenschaften.category = ""
+    eigenschaften.title = titel
+    zeilen = inhalt.strip().split("\n")
+    i = 0
+    while i < len(zeilen):
+        z = zeilen[i].rstrip()
+        if not z.strip():
+            i += 1
+            continue
+        if z.lstrip().startswith("|"):  # a Markdown table becomes a Word table
+            block = []
+            while i < len(zeilen) and zeilen[i].strip().startswith("|"):
+                block.append(zeilen[i])
+                i += 1
+            reihen = tabellenzeilen("\n".join(block))
+            if reihen:
+                spalten = max(len(r) for r in reihen)
+                tabelle = d.add_table(rows=len(reihen), cols=spalten)
+                tabelle.style = "Table Grid"
+                for r, reihe in enumerate(reihen):
+                    for c in range(spalten):
+                        zelle = tabelle.cell(r, c)
+                        zelle.text = ""
+                        zelle.paragraphs[0].add_run(reihe[c] if c < len(reihe) else "").bold = r == 0
+                d.add_paragraph()
+            continue
+        m = re.match(r"^(#{1,3})\s+(.*)$", z)
+        if m:
+            d.add_heading(m.group(2).replace("**", "").strip(), level=min(len(m.group(1)), 2))
+            i += 1
+            continue
+        if _LISTE.match(z):
+            while i < len(zeilen) and _LISTE.match(zeilen[i]):
+                _inline(d.add_paragraph(style="List Number" if re.match(r"^\s*\d", zeilen[i]) else "List Bullet"), _LISTE.sub("", zeilen[i]).strip())
+                i += 1
+            continue
+        absatz = [z]
+        i += 1
+        while i < len(zeilen) and zeilen[i].strip() and not zeilen[i].lstrip().startswith(("|", "#")) and not _LISTE.match(zeilen[i]):
+            absatz.append(zeilen[i].rstrip())
+            i += 1
+        p = d.add_paragraph()
+        for n, teil in enumerate(absatz):
+            if n:
+                p.add_run().add_break()
+            _inline(p, teil.strip())
+    d.save(ziel)
+
+
+def _excel(inhalt: str, ziel: Path, titel: str) -> None:
+    try:
+        import openpyxl
+        from openpyxl.styles import Font
+    except ImportError:
+        raise ValueError("Excel-Dateien sind in dieser Umgebung nicht eingerichtet (openpyxl fehlt)") from None
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = (titel or "Tabelle")[:31]
+    wb.properties.creator = wb.properties.lastModifiedBy = ""
+    wb.properties.title = titel
+    zeilen = tabellenzeilen(inhalt)
+    for r, zeile in enumerate(zeilen, 1):
+        for c, zelle in enumerate(zeile, 1):
+            w = _zelle(zelle)
+            z = ws.cell(row=r, column=c, value=str(w) if isinstance(w, _Text) else w)
+            if isinstance(w, _Text):
+                z.data_type = "s"  # a text that starts with "=" is not evaluated
+            elif isinstance(w, float) or (isinstance(w, str) and w.startswith("=")):
+                z.number_format = "#,##0.00"
+    if _hat_kopfzeile(zeilen):
+        for z in ws[1]:
+            z.font = Font(bold=True)
+        ws.freeze_panes = "A2"
+    for spalte in ws.columns:
+        ws.column_dimensions[spalte[0].column_letter].width = min(60, max(10, max(len(str(c.value or "")) for c in spalte) + 2))
+    wb.save(ziel)
 
 
 def erzeuge(art: str, name: str, inhalt: str, ordner: Path) -> dict:
@@ -125,42 +304,14 @@ def erzeuge(art: str, name: str, inhalt: str, ordner: Path) -> dict:
     while ziel.exists():  # never over an existing file
         ziel = ordner / f"{ziel.stem.rsplit(' (', 1)[0]} ({n}).{art}"
         n += 1
+    titel = Path(name).stem if name else ""
     if art == "docx":
-        try:
-            import docx
-        except ImportError:
-            raise ValueError("Word-Dateien sind in dieser Umgebung nicht eingerichtet (python-docx fehlt)") from None
-        d = docx.Document()
-        for block in re.split(r"\n\s*\n", inhalt.strip()):
-            zeilen = block.split("\n")
-            if len(zeilen) == 1 and zeilen[0].startswith("# "):
-                d.add_heading(zeilen[0][2:].strip(), level=1)
-            elif len(zeilen) == 1 and zeilen[0].startswith("## "):
-                d.add_heading(zeilen[0][3:].strip(), level=2)
-            elif all(z.lstrip().startswith(("- ", "* ")) for z in zeilen):
-                for z in zeilen:
-                    d.add_paragraph(z.lstrip()[2:].strip(), style="List Bullet")
-            else:
-                d.add_paragraph("\n".join(z.rstrip() for z in zeilen))
-        d.save(ziel)
+        _word(inhalt, ziel, titel)
     elif art == "xlsx":
-        try:
-            import openpyxl
-        except ImportError:
-            raise ValueError("Excel-Dateien sind in dieser Umgebung nicht eingerichtet (openpyxl fehlt)") from None
-        wb = openpyxl.Workbook()
-        ws = wb.active
-        for r, zeile in enumerate(tabellenzeilen(inhalt), 1):
-            for c, zelle in enumerate(zeile, 1):
-                w = _zelle(zelle)
-                z = ws.cell(row=r, column=c, value=str(w) if isinstance(w, _Text) else w)
-                if isinstance(w, _Text):
-                    z.data_type = "s"  # a text that starts with "=" is not evaluated
-        for spalte in ws.columns:
-            ws.column_dimensions[spalte[0].column_letter].width = min(60, max(10, max(len(str(c.value or "")) for c in spalte) + 2))
-        wb.save(ziel)
+        _excel(inhalt, ziel, titel)
     elif art == "csv":
-        ziel.write_text("\n".join(inhalt.strip().split("\n")) + "\n", encoding="utf-8-sig")  # with the mark Excel needs for umlauts
+        zeilen = tabellenzeilen(inhalt)
+        ziel.write_text("\n".join(";".join(z) for z in zeilen) + "\n", encoding="utf-8-sig")  # with the mark Excel needs for umlauts
     else:
-        ziel.write_text(inhalt.strip() + "\n", encoding="utf-8")
+        ziel.write_text(re.sub(r"\*\*", "", inhalt.strip()) + "\n", encoding="utf-8")
     return {"name": ziel.name, "pfad": str(ziel), "art": art, "groesse": ziel.stat().st_size}

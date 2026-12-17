@@ -1219,7 +1219,7 @@ def test_departure_before_arrival_nested_tools_and_explanations_after_a_refused_
         K.fuehre_aus("rechne", ["Endpreis", "prozent(abzug, 980, 15, Rabatt) * (1 + 19/100)"], lauf)
     frage = "Schreibe eine Reklamation: die gelieferte Ware war beschädigt."
     chat = skript({"aktion": "rechne", "args": []}, {"aktion": "antwort", "art": "wissen", "text": "Die vorherige Antwort war ein Textentwurf und enthielt keinen Ausdruck."},
-                  {"aktion": "antwort", "art": "wissen", "text": "Sehr geehrte Damen und Herren, die gelieferte Ware war beschädigt. Bitte senden Sie Ersatz."})
+                  {"aktion": "antwort", "art": "wissen", "text": "Sehr geehrte Damen und Herren,\n\ndie gelieferte Ware war beschädigt. Bitte senden Sie Ersatz.\n\nMit freundlichen Grüßen\n[Name]"})
     r = K.loese(chat, frage, HEUTE)
     assert r["status"] == "answered" and r["text"].startswith("Sehr geehrte"), r
 
