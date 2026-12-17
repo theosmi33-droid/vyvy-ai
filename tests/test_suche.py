@@ -690,3 +690,19 @@ def test_a_compound_without_an_article_is_looked_up_by_its_first_part_and_the_co
     t = m.suche("Urlaubstage Schweiz mindestens", nachricht=frage, rechtsraum=S.rechtsraum(frage))
     assert "https://de.wikipedia.org/wiki/Urlaub" in netz.abrufe and not any(u.endswith("/Schweiz") for u in netz.abrufe)
     assert t and "vier Wochen" in t[0].auszug
+
+
+def test_a_general_article_leads_to_the_article_on_the_subject_and_from_there_to_the_provision():
+    """Live 17.12.2026: "Kündigungsfrist in Deutschland" – the article "Kündigung" cites no provision but points to "Kündigungsfristen im Arbeitsrecht", which cites § 622 BGB."""
+    toc = '<items><item><title>Bürgerliches Gesetzbuch</title><link>http://www.gesetze-im-internet.de/bgb/xml.zip</link></item></items>'
+    seiten = {"https://de.wikipedia.org/wiki/K%C3%BCndigungsfrist": '<html><title>Kündigung – Wikipedia</title><body><p>Als Kündigungsfrist wird der Zeitraum bezeichnet.</p><p>Siehe auch <a href="https://de.wikipedia.org/wiki/Kündigungsfristen_im_Arbeitsrecht">Kündigungsfristen im Arbeitsrecht</a></p></body></html>',
+              "https://de.wikipedia.org/wiki/K%C3%BCndigungsfristen_im_Arbeitsrecht": "<html><title>Kündigungsfristen im Arbeitsrecht</title><body><h2>Rechtslage in Deutschland</h2><p>Die gesetzliche Kündigungsfrist für Arbeitnehmer regelt § 622 BGB.</p></body></html>",
+              "https://www.gesetze-im-internet.de/gii-toc.xml": toc,
+              "https://www.gesetze-im-internet.de/bgb/__622.html": "<html><body><p>§ 622 Kündigungsfristen bei Arbeitsverhältnissen: Das Arbeitsverhältnis eines Arbeitnehmers kann mit einer Frist von vier Wochen zum Fünfzehnten oder zum Ende eines Kalendermonats gekündigt werden.</p></body></html>"}
+    netz = Netz(seiten)
+    m = S.Suchmotor(roh=netz, einstellungen=S.Einstellungen(organisation_erlaubt=True, nutzer_erlaubt=True, max_abrufe=12), quellen=tuple(q for q in S.STANDARD if q.id in ("wikipedia", "gesetze")))
+    frage = "Wie lange ist in Deutschland die gesetzliche Kündigungsfrist für Arbeitnehmer?"
+    t = m.suche("Kündigungsfrist Arbeitnehmer Deutschland", nachricht=frage, rechtsraum=S.rechtsraum(frage))
+    assert "https://www.gesetze-im-internet.de/bgb/__622.html" in netz.abrufe
+    assert any(x.quelle == "gesetze" and "vier Wochen zum Fünfzehnten" in x.auszug for x in t)
+    assert len({u for (u,) in m.db.execute("SELECT url FROM seiten")}) == len(set(m.db.execute("SELECT titel FROM seiten").fetchall()))  # one address per page

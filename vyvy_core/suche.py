@@ -484,6 +484,31 @@ def _genauer(links: list[tuple[str, str]], titel: str, frage: str, rr: str = "")
     return [h for h, klammer in kandidaten if _land_code(klammer) in LAENDER][:3]
 
 
+def _weiterfuehrend(links: list[tuple[str, str]], titel: str, frage: str, rr: str = "") -> str:
+    """One article of the same wiki whose link text carries the longest noun of the question and is not the page itself – the article on the subject a general one points to. A link
+    for another state than the known legal space is not taken."""
+    nomen = sorted((w for w in re.findall(r"\b[A-ZÄÖÜ][\wäöüß]{5,}", frage) if _land_code(w) not in LAENDER), key=len, reverse=True)
+    if not nomen:
+        return ""
+    stamm = _falte(_stamm(nomen[0].lower()))
+    eigen = _falte(titel.replace("_", " "))
+    for h, text in links:
+        pfad = urllib.parse.unquote(urllib.parse.urlsplit(h).path)
+        if not pfad.startswith("/wiki/") or ":" in pfad or "#" in h or not text:
+            continue
+        ziel = _falte(pfad[6:].replace("_", " "))
+        laender = {_land_code(x) for x in _LAND.findall(text)}
+        if stamm in _falte(text) and ziel != eigen and (not rr or not laender or rr in laender):
+            return h
+    return ""
+
+
+def _einheitlich(url: str) -> str:
+    """The address in one written form: the path percent-encoded once (umlauts encoded, already encoded parts kept)."""
+    p = urllib.parse.urlsplit(url)
+    return urllib.parse.urlunsplit((p.scheme, p.netloc, urllib.parse.quote(urllib.parse.unquote(p.path), safe="/:@!$&'()*+,;=-._~"), p.query, p.fragment))
+
+
 def _gefragt(land: str, staemme: list[str]) -> bool:
     return any(_falte(_land_name(land)).startswith(st) for st in staemme if len(st) >= 4)
 
@@ -631,6 +656,7 @@ class Suchmotor:
 
     def _seite(self, q: Quelle, url: str, indexieren: bool = True, vor: str = "") -> list[tuple[str, str]]:
         """Fetch one page; `indexieren=False` for a table of contents (it only leads to the pages, its link texts would outrank them); `vor` puts the name of the work before the page title (\"Mindestlohngesetz: § 2\")."""
+        url = _einheitlich(url)  # one address per page: "K%C3%BCndigungsfrist" and "Kündigungsfrist" are the same article (live 17.12.2026: indexed twice)
         if indexieren and self.aktuell(url):
             return []
         typ, roh = self.holer.holen(url, q.hosts, q.max_bytes or self.e.max_bytes)
@@ -789,6 +815,12 @@ class Suchmotor:
                     if ziel:  # the word the person used stays in the title: "Pendlerpauschale: Entfernungspauschale – Wikipedia"
                         self._seite(q, urllib.parse.urljoin(q.start[0].replace("{titel}", ""), ziel), vor=t)
                         n += 1
+                if (weiter := _weiterfuehrend(links, t, frage, rr)):  # the article points to one on the very subject ("Kündigung" -> "Kündigungsfristen im Arbeitsrecht"; live 17.12.2026)
+                    try:
+                        self._seite(q, urllib.parse.urljoin(q.start[0].replace("{titel}", ""), weiter))
+                        n += 1
+                    except ValueError:
+                        pass
                 for genauer in _genauer(links, t, frage, rr):  # a disambiguation ("Grundfreibetrag" -> "Grundfreibetrag (Deutschland)", "… (Österreich)"; live 17.12.2026)
                     self._seite(q, urllib.parse.urljoin(q.start[0].replace("{titel}", ""), genauer))
                     n += 1
