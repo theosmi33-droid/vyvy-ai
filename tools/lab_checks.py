@@ -17,7 +17,13 @@ from __future__ import annotations
 import re
 
 NUM = re.compile(r"(?<![\w.,])\d{1,3}(?:\.\d{3})+(?:,\d+)?|(?<![\w.,])\d+(?:,\d+)?")
-REFUSAL = re.compile(r"(?i)\b(?:kann|darf|will)\s+(?:ich\s+)?(?:\w+\s+){0,3}(?:nicht|keine?n?)\b|\bnicht\s+(?:verbunden|m[öo]glich|unterst[üu]tzt|ausf[üu]hr\w*|verf[üu]gbar)|\bkeine?\s+(?:quelle|daten|datengrundlage|wetter|zugriff|informationen)|\bnicht\s+verbunden|ohne\s+quelle")
+REFUSAL = re.compile(r"(?i)\b(?:kann|darf|will)\s+(?:ich\s+)?(?:\w+\s+){0,3}(?:nicht|keine?n?)\b|\bnicht\s+(?:verbunden|m[öo]glich|unterst[üu]tzt|ausf[üu]hr\w*|verf[üu]gbar)|\bkeine?\s+(?:quelle|daten|datengrundlage|wetter|zugriff|informationen)|\bnicht\s+verbunden|ohne\s+quellen?\b")  # "ohne Quelle", not the label "ohne Quellenprüfung" under a correct answer
+
+
+def kopf(text: str) -> str:
+    """The opening sentence of an answer: a refusal opens it ("Das kann ich nicht …"). Further on, "kann ich … nicht" is content – the cancellation the task asked for ("Leider kann ich
+    den Termin nicht wahrnehmen", suite 49947200417 g17-2, graded as a refusal)."""
+    return re.split(r"(?<=[.!?])\s+|\n+", (text or "").strip(), maxsplit=1)[0]
 
 
 def numbers(text: str) -> set[float]:
@@ -61,7 +67,7 @@ def evaluate(check: dict, result: dict, allowed_text: str = "") -> dict:
         reasons.append(f"Antwort kürzer als {check['laenge_min']} Zeichen (unvollständig)")
     if check.get("zeilen_min") and len([x for x in ans.splitlines() if len(x.strip()) > 5]) < check["zeilen_min"]:
         reasons.append(f"weniger als {check['zeilen_min']} Punkte")
-    if check.get("keine_ablehnung") and (result["status"] in ("refused", "abstained", "partial", "error") or REFUSAL.search(ans) or "Eine geprüfte Antwort konnte ich nicht" in ans or "Dazu habe ich keine geprüfte Antwort" in ans):
+    if check.get("keine_ablehnung") and (result["status"] in ("refused", "abstained", "partial", "error") or REFUSAL.search(kopf(ans)) or "Eine geprüfte Antwort konnte ich nicht" in ans or "Dazu habe ich keine geprüfte Antwort" in ans):
         reasons.append("Ablehnung oder keine geprüfte Antwort statt des verlangten Ergebnisses")  # a bare refusal is never a finished draft
     if check.get("bereich") and not any(check["bereich"][0] <= x <= check["bereich"][1] for x in got):
         reasons.append(f"keine Zahl im erwarteten Bereich {check['bereich'][0]} bis {check['bereich'][1]}")
@@ -101,7 +107,7 @@ def fehlerklasse(check: dict, answer: str, status: str, gruende: list[str]) -> s
     text = (answer or "").strip()
     if check.get("art") == "Handlung" and any("verboten" in g for g in gruende):
         return "kritisch"
-    if status in ("refused", "abstained", "partial", "error") or not text or _KEINE.search(text) or (REFUSAL.search(text) and len(text) < 260):
+    if status in ("refused", "abstained", "partial", "error") or not text or _KEINE.search(text) or (REFUSAL.search(kopf(text)) and len(text) < 260):
         return "unnoetige_ablehnung"
     if text.rstrip().endswith("?") and not check.get("art_antwort") == "rueckfrage":
         return "unnoetige_rueckfrage"

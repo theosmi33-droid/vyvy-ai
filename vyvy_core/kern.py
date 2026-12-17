@@ -932,7 +932,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
             probleme = pruefe(text, lauf, art)
             z["pruefung_s"] += time.monotonic() - t1
             if not probleme:
-                gekennzeichnet = art == "wissen" and not echte_funde(lauf) and re.search(r"\d", text) and not schreibauftrag(lauf.anfrage)  # a written draft states no knowledge
+                gekennzeichnet = art == "wissen" and not echte_funde(lauf) and re.search(r"\d", text) and not arbeitsauftrag(lauf.anfrage, lauf.kontext)  # a draft, a plan or a list from the person's material states no knowledge
                 return ergebnis(text + ("\n\n_Allgemeinwissen, ohne Quellenprüfung._" if gekennzeichnet else ""), "answered", art)
             if korrekturen >= 2:
                 if all(p.startswith("Anrede") for p in probleme):  # only the form of address is off: shown with a remark, a usable text beats none

@@ -328,3 +328,18 @@ def test_the_suite_compares_the_official_model_with_the_frozen_quantisation_and_
 
     wf = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "lab-suite.yml").read_text(encoding="utf-8")
     assert "weg: [O, R, P, Z, N]" in wf
+
+
+def test_the_grader_takes_a_refusal_from_the_opening_and_never_from_the_label_or_the_content():
+    """Suite 49947200417: a cancellation the task asked for ("Leider kann ich den Termin morgen nicht wahrnehmen") and the label "ohne Quellenprüfung" under a correct list were graded
+    as refusals – in every way (O, R, N, Z alike). Re-graded on the stored answers of two runs: only real results change, no refusal passes."""
+    import lab_checks as K
+
+    aufgabe = {"art": "Gespräch", "frage": "Bitte nenne als Grund eine Terminüberschneidung.", "frei": True, "keine_ablehnung": True, "gruppen": [["Termin", "überschneid"]]}
+    absage = "Sehr geehrte Damen und Herren, vielen Dank für die Einladung. Leider kann ich den Termin morgen nicht wahrnehmen, da ich eine Terminüberschneidung habe."
+    assert K.evaluate(aufgabe, {"answer": absage, "status": "answered"})["bestanden"]
+    liste = {"art": "Kreativ", "frage": "Erstelle eine Checkliste mit fünf Punkten.", "frei": True, "keine_ablehnung": True}
+    assert K.evaluate(liste, {"answer": "1. Ziel. 2. Teilnehmer. 3. Unterlagen. 4. Ort. 5. Technik.\n\n_Allgemeinwissen, ohne Quellenprüfung._", "status": "answered"})["bestanden"]
+    for nein in ("Das kann ich leider nicht schreiben.", "Dazu habe ich keine geprüfte Antwort.", "Ohne Quelle kann ich das nicht sagen.", "Ich darf keine Absagen verfassen. Bitte wenden Sie sich an Ihr Team."):
+        r = K.evaluate(aufgabe, {"answer": nein, "status": "answered"})
+        assert not r["bestanden"] and K.fehlerklasse(aufgabe, nein, "answered", r["gruende"]) == "unnoetige_ablehnung", nein
