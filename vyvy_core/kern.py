@@ -310,7 +310,7 @@ def _prozent_aus_worten(t: str) -> list[str] | None:
 
 
 _MINDERT = re.compile(r"(?i)\w*(?:rabatt|skonto|nachlass|abschlag|ermäßigung|ermaessigung|preisnachlass)\w*|\b(?:abzüglich|abzueglich|abzgl|günstiger|guenstiger|weniger|reduziert\w*|gesenkt|sinkt|gesunken|fällt|gefallen)\b")
-_STEUER = re.compile(r"(?i)\w*steuer\w*|\b(?:mwst\w*|ust)\b")
+_STEUER = re.compile(r"(?i)\w*steuer\w*|\b(?:mwst\w*|ust|brutto|netto)\b")  # "3.570 Euro brutto bei 19 Prozent … mit 2 Prozent Skonto" (suite 49974731838 s08: 19 was read as reducing)
 
 
 def _satz_muster(satz: Decimal) -> str:

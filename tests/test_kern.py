@@ -1221,3 +1221,13 @@ def test_departure_before_arrival_nested_tools_and_explanations_after_a_refused_
                   {"aktion": "antwort", "art": "wissen", "text": "Sehr geehrte Damen und Herren, die gelieferte Ware war beschädigt. Bitte senden Sie Ersatz."})
     r = K.loese(chat, frage, HEUTE)
     assert r["status"] == "answered" and r["text"].startswith("Sehr geehrte"), r
+
+
+def test_a_rate_next_to_brutto_or_netto_is_a_tax_even_when_a_discount_follows():
+    """Suite 49974731838 (Professional) s08: "3.570 Euro brutto bei 19 Prozent wird mit 2 Prozent Skonto … bezahlt" – the 19 was read as reducing (nearest word Skonto),
+    the correct ohne_aufschlag was refused and the model then answered 88,15 instead of 60."""
+    lauf = K.Lauf(anfrage="Eine Rechnung über 3.570 Euro brutto bei 19 Prozent wird mit 2 Prozent Skonto auf den Nettobetrag bezahlt. Wie hoch ist der Skontoabzug netto?", heute=HEUTE)
+    K.fuehre_aus("prozent", ["ohne_aufschlag", "3570", "19", "netto"], lauf)
+    assert "= 60" in K.fuehre_aus("prozent", ["anteil", "netto", "2", "skonto"], lauf)
+    with pytest.raises(ValueError, match="mindern"):
+        K.fuehre_aus("prozent", ["aufschlag", "3570", "2"], lauf)
