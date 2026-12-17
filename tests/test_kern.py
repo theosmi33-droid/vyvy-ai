@@ -1883,3 +1883,9 @@ def test_a_request_about_an_attached_file_reads_it_in_the_question_without_the_s
     a.kern(acc.ANNA, "Welche Termine habe ich morgen?", katalog, zentral=True)
     assert gesehen["Prüfe das Fahrtenbuch: Ist es lückenlos?"] is None  # the file is in the question
     assert gesehen["Welche Termine habe ich morgen?"] is not None  # the calendar stays reachable
+
+
+def test_an_answer_about_the_attached_files_is_not_marked_as_general_knowledge():
+    chat = skript({"aktion": "antwort", "art": "wissen", "text": "Die Fahrt am 13.09.2026 ging von Freiburg nach München."})
+    r = K.loese(chat, "Wohin ging die Fahrt am 13.09.2026?", HEUTE, pool="[fahrtenbuch.csv]\nDatum 2026-09-13, Start Freiburg, Ziel München, Strecke (km) 50,0.")
+    assert r["status"] == "answered" and "Allgemeinwissen" not in r["text"], r

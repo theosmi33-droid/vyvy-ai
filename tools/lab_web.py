@@ -155,7 +155,7 @@ def create_app(lab: Lab) -> FastAPI:
         data = await file.read(MAX_UPLOAD + 1)
         if len(data) > MAX_UPLOAD:
             raise HTTPException(413, "Datei größer als 25 MB")
-        info = lab.add_file(file.filename or "datei", data)
+        info = lab.add_file(file.filename or "datei", data, sid=sid)
         entry = {"name": info.get("name"), "kind": info.get("kind"), "status": info.get("status")}
         pending.setdefault(sid, []).append(entry)
         return entry

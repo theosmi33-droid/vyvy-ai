@@ -1628,7 +1628,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
             probleme = pruefe(text, lauf, art)
             z["pruefung_s"] += time.monotonic() - t1
             if not probleme:
-                gekennzeichnet = art == "wissen" and not echte_funde(lauf) and not lauf.rechnungen and re.search(r"\d", text) and not arbeitsauftrag(lauf.anfrage, lauf.kontext)  # a calculated answer is no general knowledge (live 17.12.2026: 12 × 35 = 420 marked "Allgemeinwissen")  # a draft, a plan or a list from the person's material states no knowledge
+                gekennzeichnet = art == "wissen" and not echte_funde(lauf) and not lauf.rechnungen and not lauf.mit_unterlagen and re.search(r"\d", text) and not arbeitsauftrag(lauf.anfrage, lauf.kontext)  # a calculated answer is no general knowledge (live 17.12.2026: 12 × 35 = 420 marked "Allgemeinwissen")  # a draft, a plan or a list from the person's material states no knowledge; an answer about the attached files neither (live 17.12.2026: the log book check was marked "Allgemeinwissen")
                 return fertig(text, art, "\n\n_Allgemeinwissen, ohne Quellenprüfung._" if gekennzeichnet else "")
             if korrekturen >= 2:
                 if all(p.startswith(("Anrede", "Ein Brief", "Für die Datei", "Der Text lässt Angaben")) for p in probleme):  # only the form of address or the frame of a letter is off: shown as it is, a usable text beats none

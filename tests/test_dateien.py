@@ -429,3 +429,19 @@ def test_the_second_everyday_set_is_unseen_connected_and_its_documents_are_reada
                 continue
             assert lab.add_file(name, erzeuge())["status"] == "ok", name
     assert "11,90 Euro" in "\n".join(lab.texts.values()) and "Metallbau Stein" in "\n".join(lab.texts.values())
+
+
+def test_an_attachment_belongs_to_its_conversation():
+    """Live 17.12.2026: a new conversation read every file uploaded before, also those of another conversation (the time sheet was answered with a date of the log book)."""
+    import cloud_lab as L
+    from vyvy_core.llm import Scripted
+
+    lab = L.Lab("http://127.0.0.1:1", "http://127.0.0.1:1", meta={"profil": "TEST"}, chats={"A": Scripted(lambda *a, **k: "x")})
+    erstes = lab.current
+    lab.add_file("Fahrtenbuch.txt", "Fahrt Freiburg nach München am 13.09.2026, 50 km.".encode())
+    zweites = lab.new_session()
+    assert lab.catalog["docs"] == {} and lab.texts == {} and lab.files == []  # the new conversation starts without the files of another
+    lab.add_file("Notiz.txt", b"Rueckruf bei Frau Berg.", sid=erstes)  # an upload names its conversation
+    assert lab.catalog["docs"] == {} and len(lab.sessions[erstes]["catalog"]["docs"]) == 2 and lab.current == zweites
+    lab.current = erstes
+    assert "13.09.2026" in "\n".join(lab.texts.values()) and len(lab.files) == 2

@@ -134,11 +134,24 @@ class Lab:
 
     def clear_files(self) -> None:
         self.data = LabData(self.today, self.demo)
-        self.catalog: dict = {"mails": {"m1": "E-Mail von Peter Weber: Anfrage Angebot K-200"} if self.demo else {}, "docs": {}, "sheets": {}, "projects": {}}
-        self.texts: dict[str, str] = {}
-        self.files: list[dict] = []
         self.sessions: dict[str, dict] = {}
         self.new_session()
+
+    def _leerer_katalog(self) -> dict:
+        return {"mails": {"m1": "E-Mail von Peter Weber: Anfrage Angebot K-200"} if self.demo else {}, "docs": {}, "sheets": {}, "projects": {}}
+
+    # the attachments belong to their conversation (live 17.12.2026: a new conversation read every file uploaded before, also those of another conversation – longer, slower, confused answers)
+    @property
+    def catalog(self) -> dict:
+        return self.sessions[self.current]["catalog"]
+
+    @property
+    def texts(self) -> dict[str, str]:
+        return self.sessions[self.current]["texts"]
+
+    @property
+    def files(self) -> list[dict]:
+        return self.sessions[self.current]["files"]
 
     def set_demo(self, on: bool) -> None:
         """Synthetic calendar, tasks and mail on or off. Changing it starts clean (conversations and attachments are dropped): an answer must never mix demo data and an empty personal state."""
@@ -194,7 +207,7 @@ class Lab:
         sid = f"g{self._sid_n}-{int(time.time()) % 100000}"
         chat = self.fixed_chats.get("A") or LlamaServer(f"http://127.0.0.1:{self.backend.port}", timeout=600)
         self.sessions[sid] = {"title": "Neues Gespräch", "assistant": Assistant(chat, self.data, Policy({k: set(v) for k, v in GRANTS.items()}, self.data.owner_of), Ledger(), today=lambda: self.today),
-                              "logs": {"B": [], "C": []}, "messages": []}
+                              "logs": {"B": [], "C": []}, "messages": [], "catalog": self._leerer_katalog(), "texts": {}, "files": []}
         self.current = sid
         self.sessions[sid]["assistant"].unterlagen_zeichen = self.unterlagen_zeichen()
         self.sessions[sid]["assistant"].datei_sink = lambda art, name, inhalt, _sid=sid: dateien.erzeuge(art, name, inhalt, self.dateien_ordner() / _sid)
@@ -280,16 +293,19 @@ class Lab:
         res = audio_pipeline.transcribe(wav.wav, whisper_cli=self.whisper_cli, model=self.whisper_model)
         return (getattr(res, "text", "") or "").strip()
 
-    def add_file(self, name: str, data: bytes) -> dict:
-        """Read one upload into the test data. Returns what was found (kind, status, size, seconds, warnings); the content stays in memory."""
+    def add_file(self, name: str, data: bytes, sid: str | None = None) -> dict:
+        """Read one upload into the test data of its conversation (`sid`, else the current one). Returns what was found (kind, status, size, seconds, warnings); the content stays in memory."""
         t0 = time.monotonic()
+        ziel = self.sessions[sid if sid in self.sessions else self.current]
+        katalog, texte, dateien_liste = ziel["catalog"], ziel["texts"], ziel["files"]
         info = {"name": name, "bytes": len(data), "sha256": sha256(data)[:16]}
         if len(data) > MAX_FILE:
             return {**info, "status": "too_large", "reason": f"über {MAX_FILE // 2**20} MB"}
         ex = inputs.extract(data, name)
         info.update({"kind": ex.kind, "status": ex.status, "warnings": ex.warnings[:3]})
         slug = re.sub(r"[^a-z0-9]+", "-", Path(name).stem.lower()).strip("-")[:30] or "datei"
-        slug = f"{slug}-{len(self.files)}"
+        self._datei_n = getattr(self, "_datei_n", 0) + 1
+        slug = f"{slug}-{self._datei_n}"  # unique across conversations: the stored data is shared, the catalog of a conversation says what it sees
         text = ex.text()
         if ex.status == "adapter_missing" or (ex.kind in ("image", "png", "jpeg", "jpg") and not text):
             text = self._ocr(data) or self._transcribe(data, name)
@@ -301,25 +317,25 @@ class Lab:
         if text and not ex.tables:  # a table is read as a table and as rows (below), not additionally as one run of text: the same figures twice would look like two documents
             self.data.docs[slug] = {"tenant": "t1", "pages": [u.text for u in ex.units] or [text]} if ex.units else {"tenant": "t1", "pages": [text]}
             first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")[:70]
-            self.catalog["docs"][slug] = f"{name}: {first}" if first else name  # a host names its documents by content, not only by file name: the first line is the title's second half
-            self.texts[slug] = text
+            katalog["docs"][slug] = f"{name}: {first}" if first else name  # a host names its documents by content, not only by file name: the first line is the title's second half
+            texte[slug] = text
         for tname, rows in (ex.tables or {}).items():
             if len(rows) >= 2:
                 head = [str(c) for c in rows[0]]
                 recs = [dict(zip(head, [str(c) for c in r])) for r in rows[1:]]
                 sid = f"{slug}-{re.sub(r'[^a-z0-9]+', '', tname.lower())[:12]}"
                 self.data.sheets[sid] = {"tenant": "t1", "rows": recs}
-                self.catalog["sheets"][sid] = f"{name} {tname}, Spalten " + ", ".join(head)
-                self.texts[sid] = "\n".join(";".join(r) for r in [head] + [[str(c) for c in x] for x in rows[1:]])
+                katalog["sheets"][sid] = f"{name} {tname}, Spalten " + ", ".join(head)
+                texte[sid] = "\n".join(";".join(r) for r in [head] + [[str(c) for c in x] for x in rows[1:]])
                 if len(recs) <= 500:  # the rows are also readable as sentences, so that "was kostet die Wartung?" finds its row like any passage (the sums stay with the table tool)
                     show = lambda v: v.replace(".", ",") if re.fullmatch(r"-?\d+\.\d+", v) else v  # noqa: E731 - a number stored by a spreadsheet has a decimal point
                     self.data.docs[sid + "-zeilen"] = {"tenant": "t1", "pages": ["\n".join(", ".join(f"{h} {show(v)}" for h, v in r.items()) + "." for r in recs)]}
-                    self.catalog["docs"][sid + "-zeilen"] = f"{name} {tname}: Tabellenzeilen"
+                    katalog["docs"][sid + "-zeilen"] = f"{name} {tname}: Tabellenzeilen"
         if ex.kind == "eml" and text:
             self.data.mails[slug] = {"tenant": "t1", "user": "lab", "from": "", "subject": name, "body": text}
-            self.catalog["mails"][slug] = f"E-Mail {name}"
+            katalog["mails"][slug] = f"E-Mail {name}"
         info["seconds"] = round(time.monotonic() - t0, 3)
-        self.files.append(info)
+        dateien_liste.append(info)
         return info
 
     # ---- answers -----------------------------------------------------------------------------------------------------------------------------------------------
