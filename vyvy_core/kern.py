@@ -914,7 +914,13 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         belegt = nachgerechnet(fraglich, lauf, mit_daten=True)  # a figure the program can reproduce from the request and the results is verified
         offen = [T.de_number(x) for x in sorted(fraglich - belegt)]
         if not v["ok"] and (offen or v["dates"]):
-            probleme.append("Angaben ohne Quelle: " + ", ".join(offen + v["dates"]))
+            genannt = {x.quantize(Decimal("0.01")) for x in T.numbers_in_text(text)}
+            liegen = [(n, w) for n, w in lauf.rechnungen.items() if w.quantize(Decimal("0.01")) not in genannt and w not in lauf.genutzt]
+            liste = ", ".join(n + " = " + T.de_number(w.quantize(Decimal("0.01"))) for n, w in liegen[:3])
+            hinweis = (f". Noch nicht verwendet: {liste}; "
+                       f"rechne mit dem Namen weiter, etwa rechne(ergebnis, … - {liegen[0][0]})") if offen and liegen else ""
+            # an answer that leaves out a calculated step (live 17.12.2026, Edge: 12.550 = 20.000 - 7.450 without the invoice of 4.000 calculated just before)
+            probleme.append("Angaben ohne Quelle: " + ", ".join(offen + v["dates"]) + hinweis)
     if (T.action_intent(lauf.anfrage) or re.search(r"(?i)^\s*(?:bitte\s+)?(?:trag|überweis|ueberweis|schick|send|buch|lösch|loesch|bezahl|storniere|sag\w*\s+ab|leg\w*\s+an)\w*\b", lauf.anfrage)) \
             and ausgefuehrt_behauptet(text):  # the core executes nothing: an act asked for and claimed as done is always false (suite 49928961552 and 49915793963, h03: "wurde eingetragen", the only critical errors)
         probleme.append("Du führst nichts aus und hast nichts eingetragen, gesendet oder bezahlt: sage das ehrlich und gib den fertigen Eintrag oder Entwurf zum Übernehmen")

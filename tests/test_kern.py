@@ -1287,3 +1287,13 @@ def test_a_percentage_written_into_rechne_runs_as_prozent_with_all_its_checks():
     with pytest.raises(ValueError, match="nie abgezogen"):
         K.fuehre_aus("rechne", ["Rechnung", "4.760", "19", "abzug"], K.Lauf(anfrage=f, heute=HEUTE))  # the model's kind, refused by the same check as in prozent
     assert "= 480" in K.fuehre_aus("rechne", ["Zinsen", "15000", "3.2", "anteil"], K.Lauf(anfrage="Wie viel Zinsen bringen 15.000 Euro bei 3,2 Prozent in einem Jahr?", heute=HEUTE))
+
+
+def test_an_answer_that_leaves_out_a_calculated_step_is_told_which_one():
+    """Live 17.12.2026 (Codespace, Edge, 0f558fce): after rechnung = 4.000 the model answered 12.550 (20.000 − 7.450, the invoice left out); the correction said only "ohne Quelle"."""
+    f = "Ein Projekt hat ein Budget von 20.000 Euro netto. Bereits ausgegeben sind 7.450 Euro netto und eine Rechnung über 4.760 Euro brutto bei 19 Prozent liegt vor. Wie viel Budget bleibt netto?"
+    chat = skript({"aktion": "prozent", "args": ["ohne_aufschlag", "4760", "19", "rechnung"]}, {"aktion": "antwort", "art": "rechnung", "text": "Es bleiben 12.550 Euro netto."},
+                  {"aktion": "rechne", "args": ["rest", "20000 - 7450 - rechnung"]}, {"aktion": "antwort", "art": "rechnung", "text": "Es bleiben 8.550 Euro netto."})
+    r = K.loese(chat, f, HEUTE)
+    assert r["status"] == "answered" and "8.550" in r["text"], r
+    assert any("Noch nicht verwendet: rechnung = 4.000" in m for m in chat.gesehen[2]), chat.gesehen[2][-1]
