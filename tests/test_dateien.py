@@ -312,3 +312,13 @@ def test_the_suite_runner_reads_the_file_back_and_judges_it(tmp_path):
     d01, d14 = rep["ergebnisse"]
     assert d01["id"] == "d01" and d01["bestanden"], d01
     assert d14["id"] == "d14" and "Datei erzeugt, obwohl keine verlangt war" not in d14["gruende"], d14
+
+
+def test_a_title_and_a_closing_remark_around_a_table_are_no_rows_of_it(tmp_path):
+    """Live 17.12.2026 (Codespace, Edge): "Rechnung" in front of the tab-separated rows became row 1, the frozen row and the bold header were the title, not "Position | Betrag"."""
+    text = "Rechnung\nPosition\tBetrag\nBeratung (3 Std.)\t285,00\nMehrwertsteuer (19%)\t54,15\nGesamtbetrag\t339,15\n\nZahlbar innerhalb von 14 Tagen."
+    zeilen = D.tabellenzeilen(text)
+    assert zeilen[0] == ["Position", "Betrag"] and zeilen[1][0] == "Beratung (3 Std.)" and len(zeilen) == 4, zeilen
+    ws = openpyxl.load_workbook(D.erzeuge("xlsx", "Tabelle", text, tmp_path)["pfad"]).active
+    assert ws["A1"].value == "Position" and ws["A1"].font.b and ws.freeze_panes == "A2"
+    assert D.tabellenzeilen("Papier\nToner\nKaffee") == [["Papier"], ["Toner"], ["Kaffee"]]  # a plain list of one column stays as it is

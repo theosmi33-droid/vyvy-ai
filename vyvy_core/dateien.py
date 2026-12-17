@@ -144,6 +144,11 @@ def tabellenzeilen(inhalt: str) -> list[list[str]]:
         if summe:
             zellen = [*zellen, summe[1]]
         zeilen.append(zellen)
+    if sum(1 for z in zeilen if len(z) >= 2) >= 2:  # a title or a closing remark of ONE cell around a table is no row of it ("Rechnung", "Zahlbar innerhalb von 14 Tagen"; live 17.12.2026: the title became the header)
+        while zeilen and len(zeilen[0]) == 1:
+            zeilen.pop(0)
+        while zeilen and len(zeilen[-1]) == 1:
+            zeilen.pop()
     kopf = _hat_kopfzeile(zeilen)
     for r, zeile in enumerate(zeilen, 1):
         for c, zelle in enumerate(zeile, 1):
