@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import sys
 import statistics
 import time
@@ -16,6 +17,8 @@ from decimal import Decimal
 from pathlib import Path
 
 import lab_checks as K
+from vyvy_core import kern as KERN
+from vyvy_core import tools as VT
 
 
 def de(x, nach: int = 2) -> str:
@@ -202,7 +205,38 @@ def zusammenfassung(ergebnisse: list[dict]) -> dict:
     out = {"gesamt": _stat(ergebnisse), "je_art": {a: _stat([r for r in ergebnisse if r["art"] == a]) for a in arten}, "klassen": K.klassen_zaehlen(ergebnisse), "tempo": tempo(ergebnisse)}
     if any(r.get("sitzung") and r["art"].startswith("Alltag") for r in ergebnisse):
         out["ersatz"] = ersatzquote(ergebnisse)
+    out.update(start_und_erste(ergebnisse))
+    out["belegtreue"] = belegtreue(ergebnisse)
     return out
+
+
+def start_und_erste(ergebnisse: list[dict]) -> dict:
+    """The first use apart from the warm one: the first answer carries the cold start (the model is loaded with the first question), the first ten interactions show what a person meets
+    without any learning (the suite runs with the memory off), the warm answers are those after which no model was loaded."""
+    import statistics as st
+
+    if not ergebnisse:
+        return {}
+    erste, warm = ergebnisse[:10], [r for r in ergebnisse[1:] if not r.get("lade_s")]
+    return {"kaltstart": {"sekunden": ergebnisse[0].get("sekunden"), "lade_s": ergebnisse[0].get("lade_s"), "ttft_s": ergebnisse[0].get("ttft_s")},
+            "warm": {"median_s": round(st.median(r["sekunden"] for r in warm), 1) if warm else None, "ttft_median_s": round(st.median(r["ttft_s"] for r in warm if r.get("ttft_s") is not None), 1) if any(r.get("ttft_s") is not None for r in warm) else None},
+            "erste_zehn": {"bestanden": sum(1 for r in erste if r.get("bestanden")), "von": len(erste), "median_s": round(st.median(r["sekunden"] for r in erste), 1)}}
+
+
+def belegtreue(ergebnisse: list[dict]) -> dict:
+    """How far the answers stand on their sources (after the faithfulness of Ragas, deterministic): of the figures an answer with sources names (amounts, rates, dates – not the year alone),
+    the share that stands in one of its sources. An answer without sources is not counted here."""
+    gezaehlt = belegt = antworten = 0
+    for r in ergebnisse:
+        belege = r.get("belege") or []
+        if not belege:
+            continue
+        antworten += 1
+        quellen = VT.numbers_in_text(" ".join(f"{b.get('titel', '')} {b.get('auszug', '')}" for b in belege))
+        zahlen = {x for x in VT.numbers_in_text(r.get("antwort") or "") if x != x.to_integral_value() or (x >= 10 and not 1900 <= x <= 2100)}
+        gezaehlt += len(zahlen)
+        belegt += len(zahlen & quellen)
+    return {"antworten_mit_belegen": antworten, "zahlen": gezaehlt, "belegt": belegt, "anteil": round(belegt / gezaehlt, 3) if gezaehlt else None}
 
 
 def ersatzquote(ergebnisse: list[dict], grenze_s: float = 60.0) -> dict:
@@ -275,7 +309,8 @@ def umgebung(lab) -> dict:
         commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=Path(__file__).resolve().parent.parent, timeout=10).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         commit = ""
-    return {**(lab.meta or {}), **(getattr(getattr(lab, "backend", None), "meta", None) or {}), "code_commit": commit, "bibliotheken": bib, "python": sys.version.split()[0]}
+    return {**(lab.meta or {}), **(getattr(getattr(lab, "backend", None), "meta", None) or {}), "code_commit": commit, "bibliotheken": bib, "python": sys.version.split()[0],
+            "variante": os.environ.get("VYVY_PROMPT_VARIANTE", ""), "prompt_zeichen": len(KERN.prompt(KERN.registry(False, True), "2026-12-17", True))}  # the prompt variant of an optimisation run and the length of the prompt it gives
 
 
 def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, log=print, satz: str = "alt") -> dict:
@@ -320,7 +355,8 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
         erlaubt_text += "\n" + a["frage"]
         pr = K.evaluate(a, {"answer": r.get("answer", ""), "status": r.get("status", ""), "dateien": r.get("dateien") or [], "datei_inhalt": gelesen}, erlaubt_text if satz in ("alltag", "alltag2") else "")
         res = {"id": a["id"], "art": a["art"], "bestanden": pr["bestanden"], "gruende": pr["gruende"], "klasse": K.fehlerklasse(a, r.get("answer", ""), r.get("status", ""), pr["gruende"]), "sekunden": round(time.monotonic() - t0, 1), "tokens": r.get("tokens"), "werkzeug": r.get("werkzeug"),
-               "kern": r.get("kern") or None, "antwort": (r.get("answer") or "")[:2000 if satz in ("alltag", "alltag2") else 500], "fehler": fehler, **({"sitzung": a.get("sitzung"), "frage": a["frage"], "datei": (r.get("dateien") or [{}])[0].get("name"), "datei_text": ((gelesen or {}).get("text") or "")[:1500]} if satz in ("alltag", "alltag2") else {}), "speicher_mb": r.get("peak_mb") or r.get("speicher_mb")}
+               "kern": r.get("kern") or None, "lade_s": r.get("lade_s"), "ttft_s": r.get("ttft_s"),
+               "belege": [{"n": b.get("n"), "titel": str(b.get("titel", ""))[:120], "url": b.get("url", ""), "auszug": str(b.get("auszug", ""))[:400]} for b in (r.get("belege") or [])[:6]], "antwort": (r.get("answer") or "")[:2000 if satz in ("alltag", "alltag2") else 500], "fehler": fehler, **({"sitzung": a.get("sitzung"), "frage": a["frage"], "datei": (r.get("dateien") or [{}])[0].get("name"), "datei_text": ((gelesen or {}).get("text") or "")[:1500]} if satz in ("alltag", "alltag2") else {}), "speicher_mb": r.get("peak_mb") or r.get("speicher_mb")}
         z = (r.get("kern") or {}).get("zeiten") or {}
         frist = lab.kern_frist() or 60.0
         res.update({"zeit_ueberschritten": bool(not pr["bestanden"] and res["sekunden"] >= frist * 0.97), "modell_s": z.get("modell_s"), "werkzeug_s": round((z.get("werkzeug_s") or 0) + (z.get("netz_s") or 0), 2),

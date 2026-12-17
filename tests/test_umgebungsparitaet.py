@@ -13,7 +13,8 @@ NICHT_IN_DIESEN_UMGEBUNGEN = {"llama-cpp-python", "huggingface_hub"}
 NUR_IM_TESTLAUF = {"cryptography"}  # the signature check of update packages: not on the path of an answer, so neither the lab nor the measurements need it
 UMGEBUNGEN = (".github/workflows/tests.yml", ".github/workflows/lab-suite.yml", ".github/workflows/lab-probe.yml", ".github/workflows/product-check.yml", "tools/lab_setup.sh")
 # behaviour switches that a measurement of the general solver may set (everything else would make the lab measure another product)
-ERLAUBTE_SCHALTER = {"VYVY_KERN_FRIST", "VYVY_LAB_GEDAECHTNIS"}  # the time limit per answer; the place of the memory file (a path, no behaviour)
+ERLAUBTE_SCHALTER = {"VYVY_KERN_FRIST", "VYVY_LAB_GEDAECHTNIS", "VYVY_PROMPT_VARIANTE"}  # the time limit per answer; the place of the memory file (a path, no behaviour); the prompt variant of an
+# offline optimisation run (empty by default = the product's blocks; a set variant is named in the result's meta and is never reported as a measurement of the product)
 
 
 def _pins() -> dict[str, str]:
@@ -68,3 +69,9 @@ def test_no_measurement_of_the_general_solver_sets_a_behaviour_switch_of_the_rou
         zeilen = [z for z in (ROOT / pfad).read_text(encoding="utf-8").splitlines() if "description:" not in z and not z.lstrip().startswith("#")]
         gesetzt = set(re.findall(r"\b(VYVY_[A-Z_]+)\s*[:=]", "\n".join(zeilen)))
         assert gesetzt <= ERLAUBTE_SCHALTER | {"VYVY_ARCHIVE_TOKEN"}, (pfad, gesetzt)
+
+
+def test_a_prompt_variant_is_empty_by_default_and_named_in_every_result():
+    wf = (ROOT / ".github/workflows/lab-suite.yml").read_text(encoding="utf-8")
+    assert "default: '[\"\"]'" in wf and "VYVY_PROMPT_VARIANTE: ${{ matrix.variante }}" in wf
+    assert '"variante": os.environ.get("VYVY_PROMPT_VARIANTE", "")' in (ROOT / "tools/lab_suite.py").read_text(encoding="utf-8")

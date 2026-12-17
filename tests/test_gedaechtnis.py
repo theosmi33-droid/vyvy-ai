@@ -27,7 +27,7 @@ def test_nothing_is_shared_between_users_or_tenants():
     g.merke(ANNA, "praeferenz", "Anrede mit Du", True)
     for fremd in (BERT, FREMD):
         e = g.erinnere(fremd, "Wo ist mein Büro in Hannover?")
-        assert e == {"praeferenzen": [], "fakten": [], "wege": []}, fremd
+        assert e == {"praeferenzen": [], "fakten": [], "wege": [], "rechtsraum": ""}, fremd  # also no legal space from another person's memory
         assert g.liste(fremd) == {"erinnerungen": [], "skills": []}
         assert g.vergiss(fremd) == 0
     assert g.erinnere(ANNA, "Wo ist mein Büro in Hannover?")["fakten"] == ["Mein Büro ist in Hannover"]  # and Anna still has hers

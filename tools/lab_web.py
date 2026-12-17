@@ -34,7 +34,8 @@ def _sessions(lab: Lab) -> list[dict]:
 def _state(lab: Lab) -> dict:
     b = lab.backend
     return {"model": b.klass if b is not None else "edge", "models": CLASSES, "model_switchable": b is not None, "web": lab.web_search, "memory": lab.lernen, "current": lab.current,
-            "sessions": _sessions(lab), "sources": {"Kalender": lab.demo, "Aufgaben": lab.demo, "E-Mail": lab.demo, "Websuche": lab.web_search}, "busy": bool(getattr(lab, "_web_busy", False))}
+            "sessions": _sessions(lab), "sources": {"Kalender": lab.demo, "Aufgaben": lab.demo, "E-Mail": lab.demo, "Websuche": lab.web_search}, "busy": bool(getattr(lab, "_web_busy", False)),
+            "start": getattr(lab, "erste_angaben", None) or None}
 
 
 def create_app(lab: Lab) -> FastAPI:
@@ -82,6 +83,11 @@ def create_app(lab: Lab) -> FastAPI:
     @app.get("/api/state")
     def state():
         return _state(lab)
+
+    @app.post("/api/start")
+    async def erster_start(req: Request):
+        body = await req.json()
+        return lab.set_erste_angaben(body if isinstance(body, dict) else {}, speichern=lab.lernen)
 
     @app.post("/api/settings")
     async def settings(req: Request):

@@ -67,7 +67,14 @@ class Gedaechtnis:
                   if any(gleiches_wort(a, b) for a in words for b in T.content_words(r[0]))][:k]
         # skills are offered only when asked for: the measurement (16.12.2026) showed no benefit and 42 % more time, so they are off in the standard path until a control comparison shows an advantage
         skills = [json.loads(r[0]) for r in self.db.execute("SELECT weg FROM skills WHERE tenant=? AND user=? AND status='aktiv' ORDER BY erfolge DESC LIMIT 20", (who.tenant, who.user))][:k] if wege else []
-        return {"praeferenzen": pref, "fakten": fakten, "wege": skills}
+        return {"praeferenzen": pref, "fakten": fakten, "wege": skills, "rechtsraum": self.rechtsraum(who)}
+
+    def rechtsraum(self, who: Identity) -> str:
+        """The legal space the person's confirmed entries name: exactly one country (DE, AT, CH) over all of them, else empty (nothing is assumed)."""
+        from .suche import rechtsraum
+
+        texte = [r[0] for r in self.db.execute("SELECT text FROM memory WHERE tenant=? AND user=? AND art IN ('fakt', 'praeferenz')", (who.tenant, who.user))]
+        return rechtsraum("\n".join(texte)) if texte else ""
 
     def liste(self, who: Identity) -> dict:
         return {"erinnerungen": [{"id": r[0], "art": r[1], "text": r[2]} for r in self.db.execute("SELECT id, art, text FROM memory WHERE tenant=? AND user=? ORDER BY id", (who.tenant, who.user))],

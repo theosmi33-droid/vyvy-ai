@@ -145,6 +145,30 @@ class Lab:
         self.demo = bool(on)
         self.clear_files()
 
+    def startkontext(self) -> dict | None:
+        """The prepared context of this session (vyvy_core/startkontext.py): in the lab there is no host session; the first-start answers of the person, if given, and, with the consent
+        to learn, the legal space and preferences of the confirmed memory."""
+        from vyvy_core import startkontext as SK
+
+        e = getattr(self, "erste_angaben", None)
+        if not e:
+            return None
+        return SK.aus_host(None, erste_angaben=e).als_erinnerung()
+
+    def set_erste_angaben(self, angaben: dict | None, speichern: bool = False) -> dict:
+        """The optional personalisation of the first start (form of address, country, length). Kept for the session; stored as confirmed preferences only with the consent to learn."""
+        from vyvy_core import startkontext as SK
+
+        self.erste_angaben = {k: v for k, v in (angaben or {}).items() if k in ("anrede", "land", "laenge") and v}
+        ctx = SK.aus_host(None, erste_angaben=self.erste_angaben)
+        gespeichert = 0
+        if speichern and self.lernen and self.gedaechtnis is not None:
+            for p in ctx.praeferenzen:
+                gespeichert += bool(self.gedaechtnis.merke(WHO, "praeferenz", p, True))
+            if ctx.rechtsraum:
+                gespeichert += bool(self.gedaechtnis.merke(WHO, "praeferenz", f"Rechtsraum: {SK.LAENDER_NAME[ctx.rechtsraum]}", True))
+        return {"anrede": self.erste_angaben.get("anrede", ""), "land": ctx.rechtsraum, "laenge": self.erste_angaben.get("laenge", ""), "gespeichert": gespeichert}
+
     def set_lernen(self, on: bool) -> None:
         self.lernen = bool(on)
 
@@ -350,7 +374,7 @@ class Lab:
                 modus = "zentral" if (self.zentral and self.experimental) else "ergaenzend" if self.experimental else "aus"
                 a = dialog.antworte(self.assistant, WHO, question, self.catalog, modus=modus, web=self.web_search, gedaechtnis=self.gedaechtnis, lernen=self.lernen, nativ=self.kern_nativ, abbruch=self.cancelled,
                                     verlauf=self.sessions[self.current].setdefault("verlauf", []), melde=on_step, frist=self.kern_frist(),
-                                    fehlende_quelle=self._unconnected, rueckfall=self.rueckfall)  # the same entry as the product (vyvy_core/dialog.py)
+                                    fehlende_quelle=self._unconnected, rueckfall=self.rueckfall, start=self.startkontext())  # the same entry as the product (vyvy_core/dialog.py)
                 text, status = a.text, a.status
                 tool = "kern" if a.trace.get("tool") == "kern" else (a.trace.get("route") or {}).get("tool") or a.trace.get("tool") or ""
                 kern_tried = bool(a.trace.get("kern_versucht"))

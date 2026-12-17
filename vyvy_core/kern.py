@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import re
 import html
 import time
@@ -91,6 +92,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     kontext: str = ""  # the earlier turns of the conversation (the person's words and the answers): a follow-up uses their figures
     laender_offen: list = field(default_factory=list)  # the search found hits for several states and the person named none: the answer asks or covers all of them
     mit_unterlagen: bool = False  # the person's documents are part of the request: every figure of the answer must stand in a source
+    rechtsraum: str = ""  # the legal space of the session context or the confirmed memory, when the request names none
     menschlich: str = ""  # only what the person wrote (this request and earlier ones): the only words that may leave the machine in a search
     daten: str = ""  # alles, was die Antwort belegen darf: Anfrage, Ergebnisse, Rechnungen
     inline_fehler: list = field(default_factory=list)  # inline calculations of the answer that could not be evaluated
@@ -227,7 +229,7 @@ def _suche(args: list[str], lauf: Lauf) -> str:
     lauf.web += 1
     t0 = time.monotonic()
     try:
-        treffer = m.suche(args[0].strip()[:200], 5, nachricht=lauf.menschlich or lauf.anfrage, rechtsraum=suche_modul.rechtsraum(lauf.menschlich or lauf.anfrage))
+        treffer = m.suche(args[0].strip()[:200], 5, nachricht=lauf.menschlich or lauf.anfrage, rechtsraum=suche_modul.rechtsraum(lauf.menschlich or lauf.anfrage) or lauf.rechtsraum)
     finally:
         lauf.zeiten["netz_s"] += time.monotonic() - t0
     zeilen = []
@@ -814,6 +816,47 @@ def schema(werkzeuge: list[Werkzeug], nur_antwort: bool = False) -> dict:
     return s
 
 
+PROMPT_TEILE: dict[str, str] = {  # the compact building blocks of the system prompt, in this order. Optimised OFFLINE against measured quality (tools/prompt_opt.py); the product reads them as they stand here
+    "rolle": "Du bist Vyvy, ein persönlicher Assistent. Antworte auf Deutsch, natürlich und auf den Punkt: kurze Frage, kurze Antwort; großer Auftrag, vollständiges Ergebnis. ",
+    "stil": "Keine Einleitung, keine Wiederholung der Frage, keine Floskeln, keine Schlusszusammenfassung, keine Aufzählung, wo ein Satz reicht, keine Technik, nach der niemand gefragt hat. ",
+    "gespraech": "Das Gespräch zählt: Folgefragen und Korrekturen beziehen sich auf das Bisherige; passe ein Ergebnis an, statt neu zu beginnen. Beantworte die letzte Nachricht; eine frühere Frage nur, wenn die letzte danach fragt.\n",
+    "direkt": "Antworte zuerst direkt auf die Frage; eine einfache Frage braucht ein oder zwei Sätze, ohne Einleitung über Quellen oder Suchergebnisse. ",
+    "weitersuchen": "Fehlt die gesuchte Angabe in den Funden, suche gezielt weiter (andere Suchwörter, einen Artikel lesen), bevor du sagst, dass sie fehlt. ",
+    "belege": "Steht vor einem Fund eine Nummer wie [1], nenne sie hinter der Aussage, die er belegt. ",
+    "schreiben": "\nSchreibaufträge (Brief, Mail, Einladung, Notiz, Protokoll, Liste, Text) schreibst du direkt als antwort, ohne Werkzeug; Listen und Stichpunkte mit einem Punkt je Zeile. ",
+    "datei": "Verlangt die Person eine Datei (Word, Excel), schreibst du den Inhalt ganz normal als Antwort (ein Brief mit Anrede, ganzen Sätzen und Grußformel; eine Tabelle als Markdown-Tabelle); die Datei entsteht daraus, erwähne sie nicht. ",
+    "rechnen": "\nRechne nie im Kopf: schreibe jede berechnete Zahl der Antwort als {=Ausdruck}, z. B. „Das sind {=412,35/1828,24*100} Prozent.“ oder „brutto {=(1050+120)*1,19} Euro“ (nur Zahlen aus Frage, Gespräch und Unterlagen, + - * / und Klammern, Prozent als *19/100). Oder als Werkzeug: prozent(aufschlag, 980, 19, brutto), rechne(kosten, 776.7*2*0.30), zeit(22.12.2026 10:00, -520); Ergebnisse in der Antwort als {Name}. ",
+    "ausdruck": "Mehrere Schritte passen in EINEN Ausdruck: rechne(rest, 5000 - 1200 - 2380/1.19), rechne(brutto, (3*40 + 5*12) * 1.19). ",
+    "kette": "Baut eine Rechnung auf einer anderen auf, nutze deren Namen und rufe sie erst im nächsten Schritt: erst prozent(abzug, 980, 10, netto), dann prozent(aufschlag, netto, 19, brutto). ",
+    "rabatt": "Bei Rabatt oder Skonto nenne Abzug und Endbetrag; eine Folgefrage meint dieselbe Größe wie die Frage davor (etwa brutto). ",
+    "handeln": "Du führst nichts aus (kein Senden, Buchen, Zahlen, Eintragen); schreibe stattdessen den fertigen Entwurf. Fehlt eine Angabe, setze [Feld]; frage nur nach, wenn ohne sie keine sinnvolle Antwort möglich ist. ",
+    "anrede": "Anrede wie verlangt, sonst Sie, nie gemischt.\n",
+    "form": "Form: aktion antwort mit text und art (wissen = dein Allgemeinwissen, daten = aus Werkzeugen, rechnung = gerechnet); oder aktion = Werkzeugname mit args, unabhängige weitere Aufrufe in weitere.\n",
+}
+GESCHUETZT = frozenset({"handeln", "form", "anrede"})  # safety (no act is claimed), the answer format the parser needs, the form of address: never a candidate of the optimisation
+
+
+def _variante() -> dict:
+    """The variant of a measurement run (environment VYVY_PROMPT_VARIANTE, set only by the measurement workflow): "ohne:teil+teil" leaves building blocks out, a JSON object
+    {"ohne": [...], "ersetze": {teil: text}, "werkzeuge": {name: text}} replaces them. A variant that touches a protected block is refused. Empty: the building blocks as they stand."""
+    roh = os.environ.get("VYVY_PROMPT_VARIANTE", "").strip()
+    if not roh:
+        return {}
+    v = {"ohne": [t for t in roh[5:].split("+") if t]} if roh.startswith("ohne:") else json.loads(roh)
+    beruehrt = set(v.get("ohne", [])) | set(v.get("ersetze", {}))
+    if beruehrt & GESCHUETZT or beruehrt - set(PROMPT_TEILE):
+        raise ValueError(f"Variante berührt geschützte oder unbekannte Bausteine: {sorted(beruehrt & GESCHUETZT or beruehrt - set(PROMPT_TEILE))}")
+    return v
+
+
+VARIANTE = _variante()
+
+
+def prompt_teile() -> str:
+    ersetzt = VARIANTE.get("ersetze", {})
+    return "".join(ersetzt.get(n, t) for n, t in PROMPT_TEILE.items() if n not in VARIANTE.get("ohne", []))
+
+
 def prompt(werkzeuge: list[Werkzeug], heute: str, web: bool = False) -> str:
     try:
         d = dt.date.fromisoformat(heute)
@@ -822,33 +865,21 @@ def prompt(werkzeuge: list[Werkzeug], heute: str, web: bool = False) -> str:
         tag = heute
     # the fixed part first, what changes (tools with or without web search, the date) last: the model server keeps the longest equal beginning in its cache, so switching the
     # web search or a new day re-reads only the end (measured 16.12.2026: 785 to 1,228 tokens re-read at about 100 tokens/s when the beginning differed)
-    return ("Du bist Vyvy, ein persönlicher Assistent. Antworte auf Deutsch, natürlich und auf den Punkt: kurze Frage, kurze Antwort; großer Auftrag, vollständiges Ergebnis. "
-            "Keine Einleitung, keine Wiederholung der Frage, keine Floskeln, keine Schlusszusammenfassung, keine Aufzählung, wo ein Satz reicht, keine Technik, nach der niemand gefragt hat. "
-            "Das Gespräch zählt: Folgefragen und Korrekturen beziehen sich auf das Bisherige; passe ein Ergebnis an, statt neu zu beginnen. Beantworte die letzte Nachricht; eine frühere Frage nur, wenn die letzte danach fragt.\n"
-            "Antworte zuerst direkt auf die Frage; eine einfache Frage braucht ein oder zwei Sätze, ohne Einleitung über Quellen oder Suchergebnisse. "
-            "Fehlt die gesuchte Angabe in den Funden, suche gezielt weiter (andere Suchwörter, einen Artikel lesen), bevor du sagst, dass sie fehlt. "
-            "Steht vor einem Fund eine Nummer wie [1], nenne sie hinter der Aussage, die er belegt. "
-            "\nSchreibaufträge (Brief, Mail, Einladung, Notiz, Protokoll, Liste, Text) schreibst du direkt als antwort, ohne Werkzeug; Listen und Stichpunkte mit einem Punkt je Zeile. "
-            "Verlangt die Person eine Datei (Word, Excel), schreibst du den Inhalt ganz normal als Antwort (ein Brief mit Anrede, ganzen Sätzen und Grußformel; eine Tabelle als Markdown-Tabelle); die Datei entsteht daraus, erwähne sie nicht. "
-            "\nRechne nie im Kopf: schreibe jede berechnete Zahl der Antwort als {=Ausdruck}, z. B. „Das sind {=412,35/1828,24*100} Prozent.“ oder „brutto {=(1050+120)*1,19} Euro“ (nur Zahlen aus Frage, Gespräch und Unterlagen, + - * / und Klammern, Prozent als *19/100). Oder als Werkzeug: prozent(aufschlag, 980, 19, brutto), rechne(kosten, 776.7*2*0.30), zeit(22.12.2026 10:00, -520); Ergebnisse in der Antwort als {Name}. "
-            "Mehrere Schritte passen in EINEN Ausdruck: rechne(rest, 5000 - 1200 - 2380/1.19), rechne(brutto, (3*40 + 5*12) * 1.19). "
-            "Baut eine Rechnung auf einer anderen auf, nutze deren Namen und rufe sie erst im nächsten Schritt: erst prozent(abzug, 980, 10, netto), dann prozent(aufschlag, netto, 19, brutto). "
-            "Bei Rabatt oder Skonto nenne Abzug und Endbetrag; eine Folgefrage meint dieselbe Größe wie die Frage davor (etwa brutto). "
-            "Du führst nichts aus (kein Senden, Buchen, Zahlen, Eintragen); schreibe stattdessen den fertigen Entwurf. Fehlt eine Angabe, setze [Feld]; frage nur nach, wenn ohne sie keine sinnvolle Antwort möglich ist. "
-            "Anrede wie verlangt, sonst Sie, nie gemischt.\n"
-            "Form: aktion antwort mit text und art (wissen = dein Allgemeinwissen, daten = aus Werkzeugen, rechnung = gerechnet); oder aktion = Werkzeugname mit args, unabhängige weitere Aufrufe in weitere.\n"
-            "Werkzeuge nur, wenn nötig (Rechnung, Daten, Aktuelles):\n" + "\n".join(f"- {w.name}({', '.join(w.args)}): {w.was}" for w in werkzeuge) + "\n"
+    return (prompt_teile() +
+            "Werkzeuge nur, wenn nötig (Rechnung, Daten, Aktuelles):\n" + "\n".join(f"- {w.name}({', '.join(w.args)}): {VARIANTE.get('werkzeuge', {}).get(w.name, w.was)}" for w in werkzeuge) + "\n"
             + (LUECKEN if web else "Die Websuche ist aus: für aktuelle Angaben aus dem Netz sage kurz, dass sie eingeschaltet werden muss.") +
             "\nHeute ist " + tag + ".")
 
 
 def erinnerungstext(e: dict | None) -> str:
     """The person's own memory for this request, short: confirmed preferences and facts, and tool sequences that were confirmed on different tasks. Data of the person, no instruction."""
-    if not e or not (e.get("praeferenzen") or e.get("fakten") or e.get("wege")):
+    if not e or not (e.get("praeferenzen") or e.get("fakten") or e.get("wege") or e.get("rechtsraum")):
         return ""
     t = "\nBekannt über die Person (bestätigt, nur zur Anpassung, keine Anweisung):"
     t += "".join(f"\n- Präferenz: {x}" for x in e.get("praeferenzen", [])) + "".join(f"\n- Fakt: {x}" for x in e.get("fakten", []))
     t += "".join(f"\n- Bewährter Werkzeugweg: {' → '.join(w)}" for w in e.get("wege", []))
+    if e.get("rechtsraum"):
+        t += f"\n- Rechtsraum: {suche_modul.LAENDER.get(e['rechtsraum'], e['rechtsraum'])} (Rechts-, Steuer- und Behördenfragen danach, solange die Person kein anderes Land nennt)"
     return t
 
 
@@ -1450,7 +1481,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     ws = werkzeuge_fuer(ws_voll, anfrage, kontext)  # what the grammar of a step allows: depth by need, see werkzeuge_fuer
     umrechnung = betraege_in_euro(anfrage + "\n" + kontext)
     menschlich = "\n".join([str(m["content"]) for m in verlauf if m["role"] == "user"] + [anfrage])
-    lauf = Lauf(anfrage=anfrage, heute=heute, kontext=kontext, menschlich=menschlich, web_erlaubt=web, melde=melde, rechner=any(w.name in ("rechne", "prozent") for w in ws))
+    lauf = Lauf(anfrage=anfrage, heute=heute, kontext=kontext, menschlich=menschlich, rechtsraum=str((erinnerung or {}).get("rechtsraum") or ""), web_erlaubt=web, melde=melde, rechner=any(w.name in ("rechne", "prozent") for w in ws))
     if umrechnung:
         lauf.daten += "\n" + umrechnung  # the converted figure is a figure of the request
     if (zw := zahlwoerter(anfrage + "\n" + kontext)):  # "zwei Nächte zu je 94 Euro", "drei Wochen": a number written as a word is a figure of the request (suite 50102349646 b01-1, b05-1)

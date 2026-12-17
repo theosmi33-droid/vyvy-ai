@@ -293,7 +293,8 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
         <p class="line desc">Edge arbeitet mit 4 GB, Professional mit 8 GB Speicher. Der Wechsel lädt das andere Modell.</p></section>
       <section class="group"><h3>Erscheinungsbild</h3><div class="line"><span>Darstellung</span><div class="seg" id="set-theme" role="radiogroup" aria-label="Darstellung">
         <button role="radio" data-v="system">System</button><button role="radio" data-v="light">Hell</button><button role="radio" data-v="dark">Dunkel</button></div></div></section>
-      <section class="group"><h3>Sprache</h3><div class="line"><span>Antworten</span><span class="desc">Deutsch</span></div></section>
+      <section class="group"><h3>Sprache</h3><div class="line"><span>Antworten</span><span class="desc">Deutsch</span></div>
+        <div class="line"><button class="text-btn" id="erststart-open">Anrede, Land und Antwortlänge einstellen</button></div></section>
       <section class="group"><h3>Gedächtnis</h3>
         <div class="line"><div><div>Gedächtnis verwenden</div><div class="desc">Merkt sich nur, was Sie bestätigen, etwa mit „Merke dir: …“.</div></div><button class="switch" id="set-memory" role="switch" aria-checked="false" aria-label="Gedächtnis verwenden"></button></div>
         <div class="line"><button class="text-btn" id="mem-show">Gespeichertes anzeigen</button><button class="text-btn danger" id="mem-forget">Alles vergessen</button></div>
@@ -302,6 +303,20 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
       <section class="group"><h3>Datenschutz</h3>
         <p class="desc">Gespräche und Anhänge bleiben im Arbeitsspeicher dieser Umgebung und gehen an keinen fremden Dienst. Die Websuche fragt öffentliche Quellen nur, wenn Sie sie einschalten.</p>
         <div class="line"><button class="text-btn danger" id="wipe">Alle Gespräche und Anhänge löschen</button></div></section>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="erststart" aria-labelledby="erststart-title">
+  <div class="sheet">
+    <header><h2 id="erststart-title">Kurz einstellen</h2><button class="btn-icon" id="erststart-close" aria-label="Überspringen"><svg class="icon"><use href="#i-close"/></svg></button></header>
+    <div class="body">
+      <p class="desc">Drei Angaben, damit die Antworten passen. Sie können das überspringen und sofort loslegen.</p>
+      <section class="group"><div class="line"><span>Anrede</span><div class="seg" id="es-anrede" role="radiogroup" aria-label="Anrede"><button role="radio" data-v="sie" aria-checked="true">Sie</button><button role="radio" data-v="du" aria-checked="false">Du</button></div></div>
+        <div class="line"><span>Land für Rechts- und Steuerfragen</span><div class="seg" id="es-land" role="radiogroup" aria-label="Land"><button role="radio" data-v="DE" aria-checked="false">Deutschland</button><button role="radio" data-v="AT" aria-checked="false">Österreich</button><button role="radio" data-v="CH" aria-checked="false">Schweiz</button><button role="radio" data-v="" aria-checked="true">Offen lassen</button></div></div>
+        <div class="line"><span>Antworten</span><div class="seg" id="es-laenge" role="radiogroup" aria-label="Antwortlänge"><button role="radio" data-v="kurz" aria-checked="true">Kurz</button><button role="radio" data-v="ausführlich" aria-checked="false">Ausführlich</button></div></div>
+        <p class="line desc">Gespeichert wird das nur, wenn das Gedächtnis eingeschaltet ist; sonst gilt es für diese Sitzung.</p></section>
+      <div class="line"><button class="text-btn" id="erststart-skip">Überspringen</button><button class="text-btn" id="erststart-ok">Übernehmen</button></div>
     </div>
   </div>
 </dialog>
@@ -604,12 +619,22 @@ $("#mem-show").onclick = async () => { const d = await api("/api/memory"); const
 $("#mem-forget").onclick = async () => { if (!confirm("Alles Gespeicherte vergessen?")) return; await api("/api/memory", { method: "DELETE" }); $("#mem-list").hidden = true; };
 $("#wipe").onclick = async () => { if (!confirm("Alle Gespräche und Anhänge löschen? Das lässt sich nicht rückgängig machen.")) return; const s = await api("/api/all", { method: "DELETE" }); applyState(s); $("#settings").close(); openSession(s.current); };
 
+/* ---- Erster Start: freiwillige, kurze Personalisierung ---- */
+document.querySelectorAll("#erststart .seg").forEach((g) => g.querySelectorAll("button").forEach((b) => b.onclick = () => g.querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", String(x === b)))));
+const wahl = (id) => ($(id).querySelector('button[aria-checked="true"]') || {}).dataset?.v || "";
+const erststartFertig = () => { localStorage.setItem("vyvy-erststart", "1"); $("#erststart").close(); };
+$("#erststart-skip").onclick = erststartFertig;
+$("#erststart-close").onclick = erststartFertig;
+$("#erststart-ok").onclick = async () => { await api("/api/start", { method: "POST", body: JSON.stringify({ anrede: wahl("#es-anrede"), land: wahl("#es-land"), laenge: wahl("#es-laenge") }) }); erststartFertig(); };
+$("#erststart-open").onclick = () => { $("#settings").close(); $("#erststart").showModal(); };
+
 /* ---- Start ---- */
 (async () => {
   setTheme(localStorage.getItem("vyvy-theme") || "system");
   mood("bereit");
   const s = await api("/api/state").catch((e) => { mood("fehler"); throw e; }); applyState(s);
   if (innerWidth >= 900) toggleLibrary(true);
+  if (!localStorage.getItem("vyvy-erststart") && !s.start) $("#erststart").showModal();  // once, and never in the way: skipping starts at once
   // quick access from the home screen, a shortcut or a share: /?neu=1 starts a new conversation, /?web=1 switches the web search on, /?q=… asks at once (Kurzbefehl, Teilen)
   const p = new URLSearchParams(location.search);
   const frage = [p.get("q"), p.get("text"), p.get("url")].filter(Boolean).join(" ").trim();

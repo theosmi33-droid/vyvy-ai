@@ -19,6 +19,7 @@ import re
 from typing import Callable
 
 from . import gedaechtnis as G
+from . import startkontext
 from . import tools as T
 from .router import Answer, Assistant
 
@@ -27,7 +28,7 @@ MODI = ("zentral", "ergaenzend", "aus")
 
 
 def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus: str = "aus", web: bool = False, gedaechtnis=None, lernen: bool = False, nativ: bool = False, abbruch=None,
-             verlauf: list | None = None, melde=None, frist: float | None = None, fehlende_quelle: Callable[[str], str] | None = None, rueckfall: bool = False) -> Answer:
+             verlauf: list | None = None, melde=None, frist: float | None = None, fehlende_quelle: Callable[[str], str] | None = None, rueckfall: bool = False, start: dict | None = None) -> Answer:
     """The answer to one utterance. `verlauf` is the list of the conversation the solver reads next time (the caller keeps it; this function appends the turn); `gedaechtnis` the person's memory (used only with
     `lernen`, the person's consent); `rueckfall=True` lets the router answer behind a solver that found no checked answer (off by default: measured 17.12.2026, it added no solved task and sometimes a confident wrong one, e.g. the sum of a whole column for one department); `fehlende_quelle(tool)` names a source that is not connected ("Ein Kalender"), so that "no appointments" is never said about a calendar that does not exist."""
     if modus not in MODI:
@@ -37,9 +38,9 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
     nur_system = befehl is not None or T.system_question(utterance) in ("clock", "source")  # date, time and the origin of the last answer need no model
     if modus != "aus" and not _SCHREIBT.match(utterance) and (T.reminder_intent(utterance) or T.action_intent(utterance) == "nicht_unterstuetzt"):  # a task to create, a note, a mail to send or an entry to make: the established path alone (proposal, confirmation, ledger, honest "I send nothing"); the solver never answers an act, it would claim it ("Ich habe die Aufgabe notiert", live 17.12.2026)
         nur_system, modus = True, "aus"
-    elif modus != "aus" and not nur_system and ((schnell := T.fast_route(utterance, assistant.today())) or {}).get("tool") in T.TOOLS:  # the words alone name the tool (calendar of a day, overdue tasks, hours): the guarded path answers without a model call and without a detour through the solver
+    elif modus != "aus" and not nur_system and (T.fast_route(utterance, assistant.today()) or {}).get("tool") in T.TOOLS:  # the words alone name the tool (calendar of a day, overdue tasks, hours): the guarded path answers without a model call and without a detour through the solver
         nur_system, modus = True, "aus"
-    erinnerung = gedaechtnis.erinnere(who, utterance) if (gedaechtnis is not None and lernen) else None
+    erinnerung = startkontext.zusammenfuehren(start, gedaechtnis.erinnere(who, utterance) if (gedaechtnis is not None and lernen) else None)  # the prepared session context (host, first start) and, with consent, the memory
     z, versucht = None, False
     if modus == "zentral" and not nur_system:
         z = assistant.kern(who, utterance, catalog, web, erinnerung, True, nativ, abbruch, verlauf, melde, frist=frist)

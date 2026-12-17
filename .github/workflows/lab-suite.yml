@@ -21,6 +21,10 @@ on:
         options: [alt, frisch, datei, alltag, alltag2]
         default: alt
 
+      varianten:
+        description: 'prompt variants of an offline optimisation run as a JSON list ("" = the building blocks as they stand, "ohne:teil+teil" leaves blocks out; tools/prompt_opt.py); the product always reads the blocks as they stand'
+        type: string
+        default: '[""]'
       wege:
         description: "ways as a JSON list: O = official model without the core, R = frozen file without the core, P = router only, Z = core with the router behind it, K = core alone, N = core with native function calls"
         type: string
@@ -37,11 +41,13 @@ jobs:
       fail-fast: false
       matrix:
         weg: ${{ fromJSON(inputs.wege) }}
+        variante: ${{ fromJSON(inputs.varianten) }}
     env:
       KEY: ${{ inputs.profile_key }}
       WEG: ${{ matrix.weg }}
       SATZ: ${{ inputs.satz }}
       VYVY_KERN_FRIST: ${{ inputs.kern_frist }}
+      VYVY_PROMPT_VARIANTE: ${{ matrix.variante }}
     steps:
       - name: Class, official file and revision
         run: |
@@ -77,11 +83,11 @@ jobs:
           set -euo pipefail
           mkdir -p "lab-models/$KEY"
           ln -s "$PWD/model-dl/$FROZEN" "lab-models/$KEY/$FROZEN"
-          python tools/cloud_lab.py suite --class "$KEY" --weg "$WEG" --server "$PWD/build/bin/llama-server" --models-dir "$PWD/lab-models" --satz "$SATZ" --out "suite-$KEY-$WEG.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/cloud_lab.py suite --class "$KEY" --weg "$WEG" --server "$PWD/build/bin/llama-server" --models-dir "$PWD/lab-models" --satz "$SATZ" --out "suite-$KEY-$WEG-v${{ strategy.job-index }}.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: suite-${{ inputs.profile_key }}-${{ matrix.weg }}${{ inputs.satz == 'frisch' && '-frisch' || inputs.satz == 'datei' && '-datei' || inputs.satz == 'alltag' && '-alltag' || inputs.satz == 'alltag2' && '-alltag2' || '' }}
+          name: suite-${{ inputs.profile_key }}-${{ matrix.weg }}${{ inputs.satz == 'frisch' && '-frisch' || inputs.satz == 'datei' && '-datei' || inputs.satz == 'alltag' && '-alltag' || inputs.satz == 'alltag2' && '-alltag2' || '' }}-v${{ strategy.job-index }}
           path: |
             suite-*.json
             lab-run/**/*.log
