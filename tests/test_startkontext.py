@@ -124,6 +124,10 @@ def test_the_lab_replaces_changes_deletes_on_request_and_does_not_ask_a_stored_a
 
 
 def test_the_interface_of_the_getting_to_know_shows_known_answers_stores_only_with_consent_and_deletes():
+    import pytest
+
+    pytest.importorskip("fastapi")
+    pytest.importorskip("httpx")
     import cloud_lab as L
     import lab_web
     from fastapi.testclient import TestClient

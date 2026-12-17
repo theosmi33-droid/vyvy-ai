@@ -93,3 +93,16 @@ def dauer_minuten(t: str) -> float:
     if not m:  # only the point in time was given (suite 49913864312: 8 answers crashed with AttributeError here)
         raise ValueError("Dauer fehlt: zeit(Zeitpunkt, Minuten)")
     return vorzeichen * float(m.group(0).replace(",", "."))
+
+
+UMSATZSTEUER = {  # the rates of turnover tax as the laws state them (checked 17.12.2026); the reduced ones apply only to what the law names (food, books …), never to wages
+    "DE": ("Deutschland", "19", ("7",), "§ 12 UStG"),
+    "AT": ("Österreich", "20", ("10", "13"), "§ 10 UStG 1994"),
+    "CH": ("Schweiz", "8,1", ("2,6", "3,8"), "Art. 25 MWSTG, seit 01.01.2024"),
+}
+
+
+def umsatzsteuer(land: str) -> str:
+    """The turnover tax of a market as a source line: normal rate, reduced rates, the law."""
+    name, normal, ermaessigt, gesetz = UMSATZSTEUER[land]
+    return f"Umsatzsteuer auf Waren und Leistungen in {name} ({gesetz}): Normalsatz {normal} %, ermäßigt {' % und '.join(ermaessigt)} %"

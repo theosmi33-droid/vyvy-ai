@@ -1818,3 +1818,19 @@ def test_the_persons_form_of_address_is_not_forced_on_the_recipient_of_a_draft()
     frage = K.Lauf(anfrage="Was ist Skonto?", heute=HEUTE, anrede="Anrede mit Du")
     assert any("Anrede mit Du" in p for p in K.pruefe("Skonto ist ein Nachlass, den Sie bei schneller Zahlung abziehen dürfen.", frage, "wissen"))
     assert K._anrede_aus({"praeferenzen": ["Ich mag Tabellen, sie sind übersichtlich."]}) == "" and K._anrede_aus({"praeferenzen": ["Sieze die Person."]}) == "Anrede mit Sie"
+
+
+def test_the_rate_of_turnover_tax_comes_from_the_law_of_the_region_and_without_one_no_country_is_assumed():
+    """Live 17.12.2026, getting-to-know with region Austria: "Ein Bürostuhl kostet 249 Euro netto. Was kostet er brutto?" – the model used 19 %, the core refused it (no source), the answer was
+    "keine geprüfte Antwort". The rate of the law is now a source; the country the person names wins over the region; without either, all three are given and none is assumed."""
+    frage = "Ein Bürostuhl kostet 249 Euro netto. Was kostet er brutto?"
+    at = skript({"aktion": "prozent", "args": ["aufschlag", "249", "20", "brutto"]}, {"aktion": "antwort", "art": "rechnung", "text": "Brutto kostet der Stuhl {brutto} Euro."})
+    r = K.loese(at, frage, HEUTE, erinnerung={"praeferenzen": [], "fakten": [], "wege": [], "rechtsraum": "AT"})
+    assert r["status"] == "answered" and "298,80" in r["text"]
+    de = skript({"aktion": "prozent", "args": ["aufschlag", "249", "20", "brutto"]}, *[{"aktion": "antwort", "art": "rechnung", "text": "Brutto {brutto} Euro."}] * 8)
+    assert "298,80" not in K.loese(de, frage + " Ich sitze in Deutschland.", HEUTE, erinnerung={"praeferenzen": [], "fakten": [], "wege": [], "rechtsraum": "AT"})["text"]  # 20 % is no German rate
+    offen = skript({"aktion": "prozent", "args": ["aufschlag", "249", "19", "brutto"]}, *[{"aktion": "antwort", "art": "rechnung", "text": "Brutto kostet er {brutto} Euro."}] * 8)
+    r = K.loese(offen, frage, HEUTE)
+    assert r["status"] != "answered" or "?" in r["text"] or "Österreich" in r["text"]  # Germany is never assumed
+    frage_ok = skript({"aktion": "antwort", "art": "wissen", "text": "Das hängt vom Land ab: In welchem Land kaufen Sie den Stuhl – Deutschland, Österreich oder der Schweiz?"})
+    assert K.loese(frage_ok, frage, HEUTE)["status"] == "answered"

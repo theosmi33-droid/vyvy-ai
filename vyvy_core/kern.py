@@ -352,6 +352,7 @@ def _prozent_aus_worten(t: str) -> list[str] | None:
 _MINDERT = re.compile(r"(?i)\w*(?:rabatt|skonto|nachlass|abschlag|ermäßigung|ermaessigung|preisnachlass)\w*|\b(?:abzüglich|abzueglich|abzgl|abgezogen|abziehen|abzug|günstiger|guenstiger|weniger|reduziert\w*|gesenkt|sinkt|gesunken|fällt|gefallen)\b|\b(?:gehen|geht)\b[^.;,]{0,40}\bab\b")
 _VERGLEICH = re.compile(r"(?i)günstiger|guenstiger|weniger")  # comparatives: they reduce only when nothing else in the clause says what the rate is
 _ERHOEHT = re.compile(r"(?i)\b(?:steigt|steigen|gestiegen|erhöh\w*|erhoeh\w*|teurer|aufschlag|zuschlag|plus|zuzüglich|zuzueglich|zzgl)\b")
+_UMSATZSTEUER_FRAGE = re.compile(r"(?i)(?=.*\bbrutto\b)(?=.*\bnetto\b)|\b(?:mwst|ust|umsatzsteuer\w*|mehrwertsteuer\w*)\b", re.S)  # net and gross converted, or the tax named; a net price in a table is no tax question
 _STEUER = re.compile(r"(?i)\w*steuer\w*|\b(?:mwst\w*|ust|brutto)\b")  # brutto, not netto: "Von 980 Euro netto gehen 15 Prozent ab" is a deduction (auditor 17.12.2026)  # "3.570 Euro brutto bei 19 Prozent … mit 2 Prozent Skonto" (suite 49974731838 s08: 19 was read as reducing)
 
 
@@ -1550,6 +1551,13 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
         lauf.daten += "\n" + umrechnung  # the converted figure is a figure of the request
     if (zw := zahlwoerter(anfrage + "\n" + kontext)):  # "zwei Nächte zu je 94 Euro", "drei Wochen": a number written as a word is a figure of the request (suite 50102349646 b01-1, b05-1)
         lauf.daten += "\n" + zw  # a source like the request; not in the conversation: a summary "in drei Stichpunkten" was then checked as a calculation (suites 50107540259, 50113520406: a05 refused)
+    steuer = ""
+    if _UMSATZSTEUER_FRAGE.search(anfrage) and not A.saetze(anfrage + "\n" + kontext):  # a net or gross amount without a rate: the rate of the law is the source, never the model's memory (live 17.12.2026, region Austria: 249 Euro netto was calculated with 19 %)
+        land = suche_modul.rechtsraum(menschlich) or lauf.rechtsraum  # the country the person names, else the region of the context
+        steuer = "\n".join(A.umsatzsteuer(x) for x in ([land] if land in A.UMSATZSTEUER else A.UMSATZSTEUER))
+        lauf.daten += "\n" + steuer
+        if land not in A.UMSATZSTEUER:
+            lauf.laender_offen = [A.UMSATZSTEUER[x][0] for x in A.UMSATZSTEUER]  # no country is assumed: the answer asks or gives the result for each
     if pool:
         lauf.mit_unterlagen = True
         lauf.daten += "\n" + pool  # what the person's documents say is a source of the answer like the request itself (figures and names in it are not invented)
@@ -1557,7 +1565,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     lauf.rest = lambda: limit - (time.monotonic() - t0)
     dart = dateien_modul.dateiart(anfrage) if dateien is not None else None  # the model is told that the file comes out of its answer, so it writes the content and does not talk about files
     msgs = [{"role": "system", "content": prompt(ws_voll, heute, web) + erinnerungstext(erinnerung)}, *[{"role": m["role"], "content": str(m["content"])[:800]} for m in verlauf],
-            {"role": "user", "content": anfrage + (f"\n\n(Umrechnung, rechne in Euro: {umrechnung})" if umrechnung else "") + ("\n\nUnterlagen der Person (alle, nur diese gehören zur Frage; ein Name, eine Zahl oder ein Datum daraus gehört in den Text, wenn er gebraucht wird):\n" + pool if pool else "") + ("\n\n" + dateien_modul.HINWEIS[dart] if dart else "")}]
+            {"role": "user", "content": anfrage + (f"\n\n(Umrechnung, rechne in Euro: {umrechnung})" if umrechnung else "") + (f"\n\n(Gesetzlicher Steuersatz: {steuer})" if steuer else "") + ("\n\nUnterlagen der Person (alle, nur diese gehören zur Frage; ein Name, eine Zahl oder ein Datum daraus gehört in den Text, wenn er gebraucht wird):\n" + pool if pool else "") + ("\n\n" + dateien_modul.HINWEIS[dart] if dart else "")}]
     weg: list[str] = []
     korrekturen, probleme, wiederholt, fehlschlaege, schritte = 0, [], 0, 0, 0
     nur_antworten = False  # stuck on a tool (repeated or failed calls): one answer step without tools follows instead of an empty end (suite 49893885412: w01 "Wer schrieb Faust?" ended after 3 calls)
