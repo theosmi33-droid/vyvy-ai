@@ -71,9 +71,9 @@ class Werkzeug:
 
 def registry(unterlagen: bool, web: bool = False, daten: bool = False) -> list[Werkzeug]:
     out = [Werkzeug("rechne", "Exakte Rechnung. args = [Name, Ausdruck]; erlaubt + - * / und Klammern, Prozent als 19/100; nur Zahlen aus Anfrage, Ergebnissen und Unterlagen sowie früheren Rechnungen (per Name)", ["name", "ausdruck"]),
-           Werkzeug("datum", "Datum und Wochentag aus Worten (heute, morgen, nächsten Dienstag, 24.12.): args = [nur die Tagesangabe, ohne Uhrzeit]", ["ausdruck"]),
-           Werkzeug("prozent", "Prozentrechnung mit festen Arten. args = [Art, Grundwert, Satz in Prozent, Name]; Art: aufschlag (Grundwert plus Satz, z. B. netto zu brutto), abzug (Grundwert minus Satz, z. B. Rabatt), anteil (Satz von Grundwert: 8 Prozent von 2.500 = anteil, 200), ohne_aufschlag (Endwert zurück auf den Grundwert, z. B. 595 brutto bei 19 Prozent ergibt netto 500)", ["art", "grundwert", "satz", "name"]),
-           Werkzeug("zeit", "Zeitrechnung: Zeitpunkt plus oder minus Minuten. args = [Zeitpunkt als TT.MM.JJJJ HH:MM, Minuten (negativ = früher)]", ["zeitpunkt", "minuten"])]
+           Werkzeug("datum", "Datum und Wochentag aus Worten (heute, morgen, nächsten Dienstag, 24.12.); ein Monat mit Jahr (Februar 2028) ergibt seine Tage: args = [nur die Tagesangabe, ohne Uhrzeit]", ["ausdruck"]),
+           Werkzeug("prozent", "Prozentrechnung mit festen Arten. args = [Art, Grundwert, Satz in Prozent, Name]; Art: aufschlag (Grundwert plus Satz, z. B. netto zu brutto), abzug (Grundwert minus Satz, z. B. Rabatt), anteil (Satz von Grundwert: 8 Prozent von 2.500 = anteil, 200), ohne_aufschlag (Endwert zurück auf den Grundwert, z. B. 595 brutto bei 19 Prozent ergibt netto 500), veraenderung (um wie viel Prozent ein Wert gestiegen oder gefallen ist: args = [veraenderung, alter Wert, neuer Wert])", ["art", "grundwert", "satz", "name"]),
+           Werkzeug("zeit", "Zeitrechnung: Zeitpunkt plus oder minus Minuten. args = [Zeitpunkt als TT.MM.JJJJ HH:MM, Minuten (negativ = früher)]; nur eine Dauer (2 Stunden 45 Minuten) ergibt sie in Minuten", ["zeitpunkt", "minuten"])]
     if daten:
         out.append(Werkzeug("daten", "Daten der Person (Kalender, Aufgaben, Mail, Unterlagen) über den geprüften Produktweg nachsehen: args = [Frage in eigenen Worten]; er kennt die Berechtigungen, du nicht. Nur zum Nachsehen gespeicherter Daten, nie zum Schreiben eines Textes und nie für Angaben, die schon in der Anfrage oder im Gespräch stehen", ["frage"]))
     if unterlagen:
@@ -322,6 +322,8 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         if len(args) == 1 or (re.search(r"\d", args[0]) and not re.search(r"\d", args[1])):  # only the expression, or name and expression swapped (15 failed calls in the suite)
             args = ["ergebnis", args[0]] if len(args) == 1 else [args[1], args[0]]
         n, expr = re.sub(r"\W", "", args[0].lower()) or "ergebnis", args[1]
+        if not re.search(r"\d", expr) and not any(v.lower() in lauf.rechnungen for v in re.findall(r"[A-Za-z_]\w*", expr)):  # suite 49937235189: writing tasks called rechne without anything to calculate and looped on "kein Ausdruck"
+            raise ValueError("rechne braucht einen Rechenausdruck mit Zahlen, z. B. rechne(summe, 4*120); gibt es nichts zu rechnen, antworte direkt ohne Werkzeug")
         erlaubt = T.numbers_in_text(lauf.daten)
         wert = T.safe_eval(expr, dict(lauf.rechnungen), erlaubt)
         lauf.genutzt |= {Decimal(x) for x in re.findall(r"\d+(?:\.\d+)?", expr)} | {lauf.rechnungen[v.lower()] for v in re.findall(r"[A-Za-z_]\w*", expr) if v.lower() in lauf.rechnungen}
@@ -338,10 +340,21 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         if len(args) < 3:
             raise ValueError("prozent braucht Art, Grundwert, Satz")
         art = args[0].strip().lower()
-        if art not in ("aufschlag", "abzug", "anteil", "ohne_aufschlag"):
-            raise ValueError("Art: aufschlag, abzug, anteil oder ohne_aufschlag")
+        if art not in ("aufschlag", "abzug", "anteil", "ohne_aufschlag", "veraenderung"):
+            raise ValueError("Art: aufschlag, abzug, anteil, ohne_aufschlag oder veraenderung")
         erlaubt = T.numbers_in_text(lauf.daten) | set(lauf.rechnungen.values())
         gw, satz = (T.safe_eval(a.replace("%", ""), dict(lauf.rechnungen), erlaubt) for a in args[1:3])
+        if art == "veraenderung":  # suite 49937235189 m11: "Um wie viel Prozent ist er gestiegen?" had no kind and the model passed a figure of its own
+            if not gw:
+                raise ValueError("alter Wert ist 0: keine Veränderung in Prozent")
+            wert = (satz - gw) / gw * 100
+            lauf.genutzt |= {gw, satz}
+            n = re.sub(r"\W", "", (args[3] if len(args) > 3 else art).lower()) or art
+            lauf.rechnungen[n] = wert
+            lauf.letzte = n
+            shown = T.de_number(wert.quantize(Decimal("0.01")))
+            lauf.daten += f"\n{n} = {shown}"
+            return f"{n} = Veränderung von {T.de_number(gw)} auf {T.de_number(satz)} = {shown} %"
         lauf.genutzt |= {gw, satz}
         lauf.prozente.append((art, gw * (1 + satz / 100) if art == "aufschlag" else gw * (1 - satz / 100) if art == "abzug" else gw * satz / 100 if art == "anteil" else gw / (1 + satz / 100)))
         wert = {"aufschlag": gw * (1 + satz / 100), "abzug": gw * (1 - satz / 100), "anteil": gw * satz / 100, "ohne_aufschlag": gw / (1 + satz / 100)}[art]
@@ -354,6 +367,16 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             lauf.werte.append((_zahlformen(shown), tag))
         return f"{n} = {art} von {T.de_number(gw.quantize(Decimal('0.01')))} bei {satz} % = {shown}"
     if name == "datum":
+        if (mo := _MONAT_JAHR.search(args[0])) and not re.search(r"\d{1,2}\.\s*$", args[0][:mo.start()]):  # a month without a day: its days (suite 49937235189 g30-1 "Wie viele Tage hat der Februar 2028?")
+            import calendar
+
+            nr = _MONATE.index(mo.group(1).lower().replace("maerz", "märz")) + 1
+            jahr = int(mo.group(2) or dt.date.fromisoformat(lauf.heute).year)
+            tage = calendar.monthrange(jahr, nr)[1]
+            a, b = dt.date(jahr, nr, 1), dt.date(jahr, nr, tage)
+            t = f"{mo.group(1).capitalize()} {jahr}: {tage} Tage, von {T.WEEKDAYS[a.weekday()]}, {a.strftime('%d.%m.%Y')} bis {T.WEEKDAYS[b.weekday()]}, {b.strftime('%d.%m.%Y')}"
+            lauf.daten += "\n" + t
+            return t
         cues = T.date_cues(re.sub(r"\b\d{1,2}(?::\d{2})?\s*Uhr\b|\b\d{1,2}:\d{2}\b", "", args[0]), dt.date.fromisoformat(lauf.heute))  # a time of day is no date ("Dienstag um 10 Uhr")
         if not cues:
             raise ValueError("kein Datum erkannt")
@@ -364,6 +387,17 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
     if name == "zeit":
         try:
             t0 = _zeitpunkt(args[0], lauf.heute)
+        except (ValueError, IndexError):
+            t0 = None
+        if t0 is None and args and re.search(r"(?i)\d\s*(?:h\b|std|stunde|min)", " ".join(args)):  # only a duration (suite 49937235189 m16 "Wie viele Minuten sind 2 Stunden und 45 Minuten?")
+            m = abs(Decimal(str(_minuten(" ".join(args)))))
+            h, rest = divmod(m, 60)
+            t = f"Dauer: {T.de_number(m.normalize())} Minuten = {T.de_number(h)} Stunden {T.de_number(rest.normalize())} Minuten = {T.de_number((m / 60).quantize(Decimal('0.01')).normalize())} Stunden"
+            lauf.daten += "\n" + t
+            return t
+        try:
+            if t0 is None:
+                raise ValueError
             t1 = t0 + dt.timedelta(minutes=_minuten(" ".join(args[1:])))
         except (ValueError, IndexError):
             raise ValueError("Format: Zeitpunkt (TT.MM.JJJJ HH:MM oder HH:MM) und Dauer (Minuten oder 3 Stunden 20 Minuten)") from None
@@ -501,6 +535,25 @@ def erinnerungstext(e: dict | None) -> str:
     return t
 
 
+_SCHREIB_VERB = re.compile(r"(?i)\b(?:schreib\w*|formulier\w*|entw[iu]rf\w*|verfass\w*|bestätig\w*|bestaetig\w*|antworte\w*|setz\w*\s.*\bauf)\b")
+_SCHREIB_TEXT = re.compile(r"(?i)\w*(?:mail|brief|nachricht|notiz|betreff|einladung|absage|zusage|bestätigung|bestaetigung|protokoll|anschreiben|entwurf|satz|sätze|text)\w*")
+_WFRAGE = re.compile(r"(?i)^\W*(?:wie|was|wann|wo|wer|wem|wen|welche\w*|warum|wieso|weshalb|woher|wohin)\b")
+
+
+def schreibauftrag(anfrage: str) -> bool:
+    """The request asks for a text (a mail, a letter, a note, a subject line) to be written, not for a fact: "Bestätige einem Kunden per E-Mail den Termin …"."""
+    return bool(_SCHREIB_VERB.search(anfrage) and _SCHREIB_TEXT.search(anfrage) and not _WFRAGE.search(anfrage))
+
+
+_MONAT_JAHR = re.compile(r"(?i)\b(januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)\b(?:\s+(\d{4}))?")
+
+
+def jahre_aus_heute(text: str, heute: str) -> set[Decimal]:
+    """The year of today or the next one written after a month or a date ("24. Dezember 2026", "02.01.2027"): taken from the date of today, not calculated."""
+    j = dt.date.fromisoformat(heute).year
+    return {Decimal(m) for m in re.findall(r"(?i)(?:januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|\d{1,2}\.\d{1,2}\.)\s*(\d{4})\b", text) if int(m) in (j, j + 1)}
+
+
 AKTUELL_PERSOENLICH = re.compile(r"(?i)\b(?:aktuell\w*|heute|gerade|jetzt|derzeit|momentan|neueste\w*|nachrichten|wetter|kurs\w*|meine?[nrms]?|unser\w*|bei\s+mir)\b")
 
 
@@ -610,9 +663,16 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         art = "daten"  # a run that used tools: every figure must stand in a result
     if art == "wissen":
         frage = (lauf.kontext + "\n" + lauf.anfrage).strip()
-        if AKTUELL_PERSOENLICH.search(lauf.anfrage) and not re.search(r"(?i)wei(?:ß|ss)\s+(?:ich\s+)?(?:es\s+)?nicht|kann\s+(?:ich\s+)?(?:das\s+)?nicht|keine\s+(?:quelle|daten|angaben|informationen)|nicht\s+(?:bekannt|verbunden|abrufbar)", text):
+        treffer = AKTUELL_PERSOENLICH.findall(lauf.anfrage)
+        schreiben = schreibauftrag(lauf.anfrage)
+        if schreiben:  # "in unserem Büro", "der Termin heute": the writer's own context, the text claims nothing current (suite 49937235189 b03)
+            treffer = [w for w in treffer if re.fullmatch(r"(?i)aktuell\w*|neueste\w*|nachrichten|wetter|kurs\w*|derzeit|momentan", w)]
+        if treffer and not re.search(r"(?i)wei(?:ß|ss)\s+(?:ich\s+)?(?:es\s+)?nicht|kann\s+(?:ich\s+)?(?:das\s+)?nicht|keine\s+(?:quelle|daten|angaben|informationen)|nicht\s+(?:bekannt|verbunden|abrufbar)", text):
             probleme.append("Aktuelle oder persönliche Angaben brauchen ein Werkzeug oder eine Quelle; ohne Quelle sage, dass du es nicht weißt")
-        elif (neu := T.numbers_in_text(text) - T.numbers_in_text(frage) - nachgerechnet(T.numbers_in_text(text) - T.numbers_in_text(frage), lauf)) and (
+        elif (neu := T.numbers_in_text(text) - T.numbers_in_text(frage) - (jahre_aus_heute(text, lauf.heute) if schreiben else set()) - nachgerechnet(T.numbers_in_text(text) - T.numbers_in_text(frage), lauf)) \
+                and schreiben and not T.arith_intent(lauf.anfrage) and T.numbers_in_text(frage) and any(x >= 10 for x in neu):  # a figure the request does not give, in a text to write: no calculation, an invented date or amount (suite 49937235189 b11: the rule against head calculation led to an empty rechne)
+            probleme.append(f"Der Text nennt Zahlen, die nicht in der Anfrage stehen ({', '.join(T.de_number(x) for x in sorted(neu))}): lass sie weg; erfinde keine Daten, Beträge oder Fristen")
+        elif neu and (
                 ((T.arith_intent(lauf.anfrage) or (T.numbers_in_text(lauf.anfrage) and T._ARITH_WORDS.search(lauf.anfrage))) and any(x >= 10 or x != x.to_integral_value() for x in neu))
                 or (T.numbers_in_text(frage) and any(x >= 10 for x in neu))):  # calculated in the head = a figure that is not in the request or the conversation; a table or text that only repeats the given figures calculates nothing (live 16.12.2026: a comparison table was refused and the model calculated a gross price nobody asked for)
             probleme.append("Das ist eine Rechnung mit Zahlen der Anfrage: nutze prozent oder rechne, nicht dein Wissen")
@@ -782,7 +842,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
             probleme = pruefe(text, lauf, art)
             z["pruefung_s"] += time.monotonic() - t1
             if not probleme:
-                gekennzeichnet = art == "wissen" and not echte_funde(lauf) and re.search(r"\d", text)
+                gekennzeichnet = art == "wissen" and not echte_funde(lauf) and re.search(r"\d", text) and not schreibauftrag(lauf.anfrage)  # a written draft states no knowledge
                 return ergebnis(text + ("\n\n_Allgemeinwissen, ohne Quellenprüfung._" if gekennzeichnet else ""), "answered", art)
             if korrekturen >= 2:
                 if all(p.startswith("Anrede") for p in probleme):  # only the form of address is off: shown with a remark, a usable text beats none

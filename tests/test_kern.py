@@ -933,3 +933,53 @@ def test_an_act_claimed_as_done_is_never_answered_the_core_executes_nothing():
     # a report about data is no claimed act when nothing was asked to be done
     r = K.loese(skript({"aktion": "antwort", "art": "wissen", "text": "Eine Rechnung wird meist bezahlt, wenn sie fällig ist."}), "Wann wird eine Rechnung üblicherweise bezahlt?", HEUTE)
     assert r["status"] == "answered", r
+
+
+def test_a_text_to_write_is_no_claim_about_current_or_personal_facts():
+    """Suite 49937235189 b03: "in unserem Büro" made a mail draft a personal question, and the year of the date made a subject line a head calculation (b11) – both drafts were refused."""
+    frage = "Bestätige einem Kunden per E-Mail den Termin am Dienstag um 10 Uhr in unserem Büro. Anrede mit Sie."
+    text = "Betreff: Terminbestätigung\n\nSehr geehrte Damen und Herren,\nhiermit bestätige ich Ihnen den Termin am Dienstag um 10 Uhr in unserem Büro.\n\nMit freundlichen Grüßen"
+    r = K.loese(skript({"aktion": "antwort", "art": "wissen", "text": text}), frage, HEUTE)
+    assert r["status"] == "answered" and r["text"] == text, r
+    frage = "Schreibe einen Betreff und einen Satz für eine Abwesenheitsnotiz vom 20. bis 24. Dezember."
+    text = "Betreff: Abwesend vom 20. bis 24. Dezember 2026\nIch bin vom 20. bis 24. Dezember nicht im Büro und antworte danach."
+    r = K.loese(skript({"aktion": "antwort", "art": "wissen", "text": text}), frage, HEUTE)
+    assert r["status"] == "answered" and r["text"] == text, r
+    # an invented date in the text is still found, with the honest way out instead of a calculation
+    erfunden = "Betreff: Abwesend vom 20. bis 24. Dezember\nAb dem 28. Dezember bin ich wieder erreichbar."
+    r = K.loese(skript({"aktion": "antwort", "art": "wissen", "text": erfunden},
+                       {"aktion": "antwort", "art": "wissen", "text": "Betreff: Abwesend vom 20. bis 24. Dezember\nIch bin in dieser Zeit nicht erreichbar."}), frage, HEUTE)
+    assert r["status"] == "answered" and "28" not in r["text"] and r["zeiten"]["korrekturen"] == 1, r
+    # current facts stay current facts, also in a text to write
+    r = K.loese(skript(*[{"aktion": "antwort", "art": "wissen", "text": "Liebe Kollegen, heute scheint in Berlin die Sonne bei 18 Grad."}] * 4),
+                "Schreib eine Mail an das Team mit dem aktuellen Wetter in Berlin.", HEUTE)
+    assert r["status"] != "answered", r
+
+
+def test_rechne_without_anything_to_calculate_says_to_answer_directly():
+    lauf = K.Lauf(anfrage="Schreibe einen Betreff.", heute=HEUTE)
+    for args in (["betreff"], ["betreff", "Abwesenheit"]):
+        try:
+            K.fuehre_aus("rechne", args, lauf)
+        except ValueError as e:
+            assert "antworte direkt" in str(e), e
+        else:
+            raise AssertionError(args)
+
+
+def test_tools_for_a_change_in_percent_the_days_of_a_month_and_a_duration():
+    """Suite 49937235189: m11 (no kind for a change in percent), g30-1 (datum knew no month), m16 (zeit needed a point in time) – all three refused."""
+    lauf = K.Lauf(anfrage="Der Umsatz stieg von 84.000 Euro auf 96.600 Euro. Um wie viel Prozent ist er gestiegen?", heute=HEUTE)
+    lauf.daten = lauf.anfrage
+    assert "15" in K.fuehre_aus("prozent", ["veraenderung", "84000", "96600"], lauf)
+    assert lauf.rechnungen["veraenderung"] == 15
+    lauf = K.Lauf(anfrage="Wie viele Tage hat der Februar 2028?", heute=HEUTE)
+    assert "29 Tage" in K.fuehre_aus("datum", ["Februar 2028"], lauf)
+    assert "28 Tage" in K.fuehre_aus("datum", ["Februar 2027"], lauf)
+    assert "Donnerstag, 24.12.2026" in K.fuehre_aus("datum", ["24. Dezember"], lauf)  # a day in a month stays a day
+    lauf = K.Lauf(anfrage="Wie viele Minuten sind 2 Stunden und 45 Minuten?", heute=HEUTE)
+    assert "165 Minuten" in K.fuehre_aus("zeit", ["2 Stunden und 45 Minuten"], lauf)
+    assert "Donnerstag, 17.12.2026 01:15" in K.fuehre_aus("zeit", ["16.12.2026 22:30", "2 Stunden 45 Minuten"], lauf)  # a point in time plus a duration as before
+    r = K.loese(skript({"aktion": "zeit", "args": ["2 Stunden und 45 Minuten"]}, {"aktion": "antwort", "art": "daten", "text": "Das sind 165 Minuten."}),
+                "Wie viele Minuten sind 2 Stunden und 45 Minuten?", HEUTE)
+    assert r["status"] == "answered" and "165" in r["text"], r
