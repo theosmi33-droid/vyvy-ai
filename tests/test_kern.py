@@ -1846,3 +1846,16 @@ def test_a_rate_of_the_law_written_into_rechne_is_calculated_as_the_percentage_a
     zurueck = K.Lauf(anfrage="Der Stuhl kostet 298,80 Euro brutto. Wie viel ist das netto?", heute=HEUTE)
     zurueck.daten += "\n" + A.umsatzsteuer("AT")
     assert "= 249" in K.fuehre_aus("rechne", ["Stuhl", "298,80", "20"], zurueck)
+
+
+def test_a_country_named_in_a_follow_up_brings_its_rate_and_the_old_result_is_not_repeated():
+    """Live 17.12.2026 (Edge, region Austria): after 298,80 Euro for 249 Euro netto, "Und wenn ich ihn in Deutschland kaufe?" got 298,80 again."""
+    verlauf = [{"role": "user", "content": "Ein Bürostuhl kostet 249 Euro netto. Was kostet er brutto?"}, {"role": "assistant", "content": "Der Bürostuhl kostet brutto 298,80 Euro."}]
+    chat = skript({"aktion": "antwort", "art": "rechnung", "text": "Der Bürostuhl kostet brutto 298,80 Euro."}, {"aktion": "prozent", "args": ["aufschlag", "249", "19", "brutto"]},
+                  {"aktion": "antwort", "art": "rechnung", "text": "In Deutschland kostet er brutto {brutto} Euro."}, *[{"aktion": "antwort", "art": "rechnung", "text": "x"}] * 3)
+    r = K.loese(chat, "Und wenn ich ihn in Deutschland kaufe?", HEUTE, erinnerung={"praeferenzen": [], "fakten": [], "wege": [], "rechtsraum": "AT"}, verlauf=verlauf)
+    assert "296,31" in r["text"] and "298,80" not in r["text"], r
+    assert any("19 %" in str(m) for m in chat.gesehen[0])  # the German rate reached the model with the message
+    still = skript({"aktion": "antwort", "art": "wissen", "text": "Gern geschehen!"})
+    r = K.loese(still, "Danke dir!", HEUTE, erinnerung={"praeferenzen": [], "fakten": [], "wege": [], "rechtsraum": "AT"}, verlauf=verlauf)
+    assert r["status"] == "answered" and not any("Steuersatz" in str(m) for m in still.gesehen[0])  # a thanks after a net price is no tax question

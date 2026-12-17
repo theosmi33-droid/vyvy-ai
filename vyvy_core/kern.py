@@ -91,6 +91,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     anfrage: str
     heute: str
     kontext: str = ""  # the earlier turns of the conversation (the person's words and the answers): a follow-up uses their figures
+    neue_saetze: set = field(default_factory=set)  # rates a source brings for this message only (the law of the country it names)
     laender_offen: list = field(default_factory=list)  # the search found hits for several states and the person named none: the answer asks or covers all of them
     mit_unterlagen: bool = False  # the person's documents are part of the request: every figure of the answer must stand in a source
     anrede: str = ""  # "Anrede mit Du"/"Anrede mit Sie" from the session context or the confirmed memory
@@ -1353,8 +1354,8 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
             and difflib.SequenceMatcher(None, re.sub(r"\W+", " ", text.lower()), re.sub(r"\W+", " ", lauf.vorige_antwort.lower())[:len(text) * 2]).ratio() > 0.85):  # the previous answer again and nothing of the new message in it; a revision ("ändere das Datum auf den 13. Juli") keeps its subject
         return ["Das ist die vorige Antwort noch einmal; beantworte die neue Nachricht"]  # live 17.12.2026: "Und wie viele Urlaubstage stehen mir zu?" was answered with the probation period again
     if lauf.vorige_antwort and (alt := {x: w for x, w in _ergebniszahlen(text).items() if x in _ergebniszahlen(lauf.vorige_antwort)}):
-        neu_angaben = {x: w for x, w in _ergebniszahlen(lauf.anfrage).items() if x not in T.numbers_in_text(lauf.kontext)}
-        if (uebergangen := {x for x, w in neu_angaben.items() if x not in lauf.genutzt and w - {""} & set().union(*alt.values())}):  # a new amount of the same kind as the old result, named but not calculated with
+        neu_angaben = {x: w for x, w in _ergebniszahlen(lauf.anfrage).items() if x not in T.numbers_in_text(lauf.kontext)} | {x: {"prozent"} for x in lauf.neue_saetze}
+        if (uebergangen := {x for x, w in neu_angaben.items() if x not in lauf.genutzt and (w - {""} & set().union(*alt.values()) or "prozent" in w)}):  # a new amount of the same kind as the old result, or a new rate (it changes every amount), named but not calculated with
             probleme.append(f"Die Antwort nennt das vorige Ergebnis ({', '.join(T.de_number(x) for x in sorted(alt))}), die neue Angabe {', '.join(T.de_number(x) for x in sorted(uebergangen))} ist nicht berücksichtigt: rechne neu")  # alltag a02-2: "Und wenn ich schon 900 Euro habe?" – 250 again instead of 200
     if (kern_text := re.sub(r"\W+", " ", text).strip().lower()) and kern_text == re.sub(r"\W+", " ", lauf.anfrage).strip().lower():
         return ["Du hast nur die Frage wiederholt: beantworte sie"]  # the failed model returned the question (suite 50076006482 a09-1, 50102349646 b05-1)
@@ -1554,8 +1555,10 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     if (zw := zahlwoerter(anfrage + "\n" + kontext)):  # "zwei Nächte zu je 94 Euro", "drei Wochen": a number written as a word is a figure of the request (suite 50102349646 b01-1, b05-1)
         lauf.daten += "\n" + zw  # a source like the request; not in the conversation: a summary "in drei Stichpunkten" was then checked as a calculation (suites 50107540259, 50113520406: a05 refused)
     steuer = ""
-    if _UMSATZSTEUER_FRAGE.search(anfrage) and not A.saetze(anfrage + "\n" + kontext):  # a net or gross amount without a rate: the rate of the law is the source, never the model's memory (live 17.12.2026, region Austria: 249 Euro netto was calculated with 19 %)
-        land = suche_modul.rechtsraum(menschlich) or lauf.rechtsraum  # the country the person names, else the region of the context
+    if (_UMSATZSTEUER_FRAGE.search(anfrage) or (_UMSATZSTEUER_FRAGE.search(kontext) and suche_modul.rechtsraum(anfrage))) and not A.saetze(anfrage + "\n" + kontext):  # also "Und wenn ich ihn in Deutschland kaufe?" after a net price (live 17.12.2026: the Austrian 298,80 again)  # a net or gross amount without a rate: the rate of the law is the source, never the model's memory (live 17.12.2026, region Austria: 249 Euro netto was calculated with 19 %)
+        land = suche_modul.rechtsraum(anfrage) or suche_modul.rechtsraum(menschlich) or lauf.rechtsraum  # the country of this message, else one the person named before, else the region
+        if land in A.UMSATZSTEUER and suche_modul.rechtsraum(anfrage):
+            lauf.neue_saetze = A.saetze(A.umsatzsteuer(land))  # a rate the new message brings: an answer with the old result has not used it
         steuer = "\n".join(A.umsatzsteuer(x) for x in ([land] if land in A.UMSATZSTEUER else A.UMSATZSTEUER))
         lauf.daten += "\n" + steuer
         if land not in A.UMSATZSTEUER:
