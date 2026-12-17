@@ -1409,3 +1409,32 @@ def test_a_plan_or_letter_with_weekdays_in_it_gets_no_date_tool_unless_a_date_is
     assert "datum" not in namen("Schreibe eine kurze Absage für den Termin am Montag um 10 Uhr.")
     assert "datum" in namen("Schreibe eine Mail, dass unser Termin in zwei Wochen stattfindet, und nenne das Datum.")
     assert "datum" in namen("Welcher Wochentag ist der 24.12.2027?") and "datum" in namen("Was ist nächsten Dienstag für ein Datum?")
+
+
+def test_the_net_amount_beside_a_gross_amount_the_tool_calculated_is_an_intermediate_result_of_it():
+    """Suite datei d07 (Edge, 17.12.2026): rechne gave 571,20 (4 × 120 plus 19 %), the answer named the net amount 480 as well; "Angaben ohne Quelle: 480", two corrections, 61 s, no file."""
+    q = "Erstelle mir eine Rechnung über 4 Stunden Schulung à 120 Euro plus 19 % Mehrwertsteuer als Excel-Datei."
+    tabelle = "| Position | Betrag |\n|---|---|\n| Netto | 480,00 Euro |\n| Gesamt | 571,20 Euro |"
+    r = K.loese(skript({"aktion": "rechne", "args": ["rechnung", "(4*120)*1.19"]}, {"aktion": "antwort", "text": tabelle}), q, HEUTE)
+    assert r["status"] == "answered" and r["schritte"] == 2 and not r["probleme"], r
+    falsch = tabelle.replace("480,00", "500,00")
+    r2 = K.loese(skript({"aktion": "rechne", "args": ["rechnung", "(4*120)*1.19"]}, {"aktion": "antwort", "text": falsch}, {"aktion": "antwort", "text": falsch}, {"aktion": "antwort", "text": falsch}), q, HEUTE)
+    assert "500,00" not in r2["text"]  # a net amount that is no stage of the calculation is still refused
+
+
+def test_a_letter_that_leaves_out_the_provider_the_day_or_the_document_number_is_corrected_once_and_never_blocked():
+    """Suite datei d09 (Edge, 17.12.2026): "Schreibe eine kurze Kündigung meines Handyvertrags bei MobilTel zum 31.03.2027" came back as "meinen Mobilfunkvertrag" without MobilTel."""
+    q = "Schreibe eine kurze Kündigung meines Handyvertrags bei MobilTel zum 31.03.2027."
+    schlecht = "Sehr geehrte Damen und Herren,\n\nhiermit kündige ich meinen Mobilfunkvertrag fristgerecht zum 31.03.2027. Bitte bestätigen Sie mir den Erhalt.\n\nMit freundlichen Grüßen\n[Ihr Name]"
+    gut = schlecht.replace("meinen Mobilfunkvertrag", "meinen Mobilfunkvertrag bei MobilTel")
+    chat = skript({"aktion": "antwort", "art": "wissen", "text": schlecht}, {"aktion": "antwort", "art": "wissen", "text": gut})
+    r = K.loese(chat, q, HEUTE)
+    assert "MobilTel" in r["text"] and r["schritte"] == 2 and any("lässt Angaben" in m for m in chat.gesehen[-1]), r
+    stur = skript(*[{"aktion": "antwort", "art": "wissen", "text": schlecht}] * 3)
+    assert K.loese(stur, q, HEUTE)["status"] == "answered"  # after two corrections the text is shown as it is
+    # the same day in another form, a number word, a text without a name in the request: no finding
+    for frage, text in ((q, schlecht.replace("meinen Mobilfunkvertrag", "meinen Vertrag bei MobilTel").replace("31.03.2027", "31. März 2027")),
+                        ("Schreibe eine Einladung zum Sommerfest am 12. Juli.", "Liebe Freunde,\n\nwir feiern am 12.07. unser Sommerfest. Kommt vorbei!\n\nViele Grüße\n[Ihr Name]")):
+        assert K.auslassungen(text, K.Lauf(frage, HEUTE)) == [], frage
+    assert K.auslassungen("Wir laden zum Fest ein.", K.Lauf("Schreibe eine Einladung zum Sommerfest am 12. Juli.", HEUTE))
+    assert K.auslassungen("x", K.Lauf("Wie lautet der Name MobilTel?", HEUTE)) == []  # a question is no text to write

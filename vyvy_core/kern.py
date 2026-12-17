@@ -951,6 +951,9 @@ def nachgerechnet(zahlen: set[Decimal], lauf: Lauf, mit_daten: bool = False) -> 
                 if art in ("anteil", "aufschlag", "abzug", "ohne_aufschlag"):
                     lauf.prozente.append((art, w))
                 break
+    for art, w, benutzt in wege:  # a result the tool calculated is reproduced as well: its stages count as intermediate results even when the answer names no other figure of the way (suite datei d07: 480 beside the tool's 571,20)
+        if noetig <= benutzt and art != "einfach" and any(abs(w - r) <= Decimal("0.005") for r in lauf.rechnungen.values()):
+            wege_gut.append(benutzt)
     for x in zahlen - gut:  # an intermediate result of a reproduced calculation: made of a part of its figures
         if any(benutzt and any(benutzt <= g for g in wege_gut) and art != "einfach" and (abs(w - x) <= Decimal("0.005") or (x == x.to_integral_value() and abs(w - x) < Decimal("0.5") and w != w.to_integral_value()))
                for art, w, benutzt in wege):
@@ -1041,6 +1044,32 @@ def tabelle_fuer_datei(text: str, lauf: Lauf) -> list[str]:
     return []
 
 
+_NAME_CAMEL = re.compile(r"\b[A-ZÄÖÜ][a-zäöüß]+[A-ZÄÖÜ][A-Za-zäöüß]+\b")
+_DATUM_ANGABE = re.compile(r"\b(\d{1,2})\.\s?(?:(\d{1,2})\.(?:\d{2,4})?|(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\b)")
+_KENNZEICHEN = re.compile(r"\b[A-Z]{0,3}-?\d{4}-\d{2,}\b")
+_MONATE_NAMEN = ("januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember")
+
+
+def _tage(text: str) -> set[tuple[int, int]]:
+    """The days a text names as (day, month), written "12.07.", "12.07.2027" or "12. Juli": the same day in another form is the same statement."""
+    out = set()
+    for m in _DATUM_ANGABE.finditer(text):
+        monat = int(m.group(2)) if m.group(2) else _MONATE_NAMEN.index(m.group(3).lower()) + 1
+        out.add((int(m.group(1)), monat))
+    return out
+
+
+def auslassungen(text: str, lauf: Lauf) -> list[str]:
+    """What a text to write leaves out although the request gave it: a name written in the way of a brand ("MobilTel", "FitPlus"), a day ("31.03.2027", "12. Juli"), a number of a document
+    ("2026-114"). A letter that drops the provider or the date is no usable draft (suite datei d09: "kündige ich meinen Mobilfunkvertrag" without the provider). Only for a text to write."""
+    if not schreibauftrag(lauf.anfrage):
+        return []
+    fehlt = [m.group(0) for m in _NAME_CAMEL.finditer(lauf.anfrage) if m.group(0).lower() not in text.lower()]
+    fehlt += [m.group(0) for m in _DATUM_ANGABE.finditer(lauf.anfrage) if _tage(m.group(0)) and not _tage(m.group(0)) <= _tage(text)]
+    fehlt += [m.group(0) for m in _KENNZEICHEN.finditer(lauf.anfrage) if re.sub(r"\s+", "", m.group(0)).lower() not in re.sub(r"\s+", "", text).lower()]
+    return [f"Der Text lässt Angaben der Anfrage aus: {', '.join(dict.fromkeys(fehlt))}; nenne sie im Text"] if fehlt else []
+
+
 def brief_rahmen(text: str, lauf: Lauf) -> list[str]:
     """The frame of a business letter or message the person asked to be written: a salutation at the start and a closing at the end. Live 17.12.2026: a "Absage" came back as two bullet points
     without both and was not sendable. Not asked for where the request wants a single sentence, a subject line, a note, a translation or says so ("ohne Anrede")."""
@@ -1100,7 +1129,7 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         probleme.append("Das ist eine Bemerkung zur Korrektur, keine Antwort: schreibe die Antwort auf die Anfrage selbst")
     if re.search(r"\{\w+\}", text):
         probleme.append("Platzhalter in geschweiften Klammern ohne Rechnung")
-    probleme += bedeutung(text, lauf) + folge(text, lauf) + operation_passt(text, lauf) + einheit_passt(text, lauf) + brief_rahmen(text, lauf) + tabelle_fuer_datei(text, lauf)
+    probleme += bedeutung(text, lauf) + folge(text, lauf) + operation_passt(text, lauf) + einheit_passt(text, lauf) + brief_rahmen(text, lauf) + auslassungen(text, lauf) + tabelle_fuer_datei(text, lauf)
     return probleme
 
 
@@ -1288,7 +1317,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
                 gekennzeichnet = art == "wissen" and not echte_funde(lauf) and re.search(r"\d", text) and not arbeitsauftrag(lauf.anfrage, lauf.kontext)  # a draft, a plan or a list from the person's material states no knowledge
                 return fertig(text, art, "\n\n_Allgemeinwissen, ohne Quellenprüfung._" if gekennzeichnet else "")
             if korrekturen >= 2:
-                if all(p.startswith(("Anrede", "Ein Brief", "Für die Datei")) for p in probleme):  # only the form of address or the frame of a letter is off: shown as it is, a usable text beats none
+                if all(p.startswith(("Anrede", "Ein Brief", "Für die Datei", "Der Text lässt Angaben")) for p in probleme):  # only the form of address or the frame of a letter is off: shown as it is, a usable text beats none
                     return fertig(text, art)
                 break
             korrekturen += 1
