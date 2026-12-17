@@ -917,6 +917,9 @@ def rechenwege(lauf: Lauf, mit_daten: bool = False) -> list[tuple[str, Decimal, 
                 if q != p:
                     out += [("abzug_aufschlag", a * (1 - p / 100) * (1 + q / 100), f_({a, p, q})), ("abzug_abzug", a * (1 - p / 100) * (1 - q / 100), f_({a, p, q})),
                             ("anteil_von_netto", a / (1 + q / 100) * p / 100, f_({a, p, q}))]
+    for a, b in permutations(werte, 2):  # quantity times unit price, then the rate: an invoice line ("3 Stunden à 95 Euro plus 19 %"): net, tax and gross are all reproducible (live 17.12.2026)
+        for p in saetze:
+            out += [("anteil", a * b * p / 100, f_({a, b, p})), ("aufschlag", a * b * (1 + p / 100), f_({a, b, p})), ("abzug", a * b * (1 - p / 100), f_({a, b, p})), ("ohne_aufschlag", a * b / (1 + p / 100), f_({a, b, p}))]
     return out
 
 
@@ -1289,7 +1292,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
             if any(p.startswith("Angaben ohne Quelle") for p in probleme) and any(w.name in ("rechne", "prozent") for w in ws) and not any("Noch nicht verwendet" in p for p in probleme):
                 # figures nobody calculated (live 17.12.2026, Edge: net and tax stood in the answer, the invoice sum came from ONE expression): told to "write the answer now" the model repeated the call; each figure is a step of its own
                 msgs.append({"role": "user", "content": "Korrigiere: " + "; ".join(probleme) + f". Jede Zahl der Antwort braucht einen eigenen Schritt: berechne die fehlenden Zahlen jetzt einzeln mit rechne oder prozent und rechne mit dem Namen des vorigen Ergebnisses weiter "
-                             f"(Zwischensumme, Steuer, Gesamtbetrag je ein Aufruf). Schreibe die Antwort auf „{lauf.anfrage.strip()[:200]}“ erst danach und setze die Ergebnisse als {{name}} ein."})
+                             f"(Zwischensumme, Steuer, Gesamtbetrag je ein Aufruf). Schreibe die Antwort auf „{lauf.anfrage.strip()[:200]}“ erst danach."})
                 continue
             msgs.append({"role": "user", "content": "Korrigiere: " + "; ".join(probleme) + f". Schreibe jetzt nur die korrigierte Antwort auf die Anfrage „{lauf.anfrage.strip()[:200]}“, ohne Bemerkung zur Korrektur. "
                          "Nutze nur Angaben aus Anfrage, Ergebnissen und Rechnung, oder setze [Feld]."})

@@ -1377,15 +1377,26 @@ def test_a_document_of_figures_keeps_the_calculator_and_a_summary_with_figures_d
     assert not {"rechne", "prozent"} & namen("Fasse in zwei Sätzen zusammen: Die Firma wächst um 12 Prozent, stellt 4 neue Mitarbeiter ein und eröffnet im Mai ein Büro in Leipzig.")
 
 
-def test_a_figure_without_a_source_is_answered_with_how_to_get_it_one_step_at_a_time():
-    """Live 17.12.2026 (Codespace, Edge): the invoice sum came out of ONE expression (3*95*1.19) and the answer named net and tax as well; both were "ohne Quelle", the model repeated the same call twice and gave up (55 s).
-    The correction now says that every figure of the answer is a step of its own and how the next step continues."""
+def test_an_invoice_line_with_a_rate_is_verified_in_all_its_figures_from_one_expression():
+    """Live 17.12.2026 (Codespace, Edge): ONE expression gave the gross sum (3*95*1.19); the table named net 285 and tax 54,15 as well, both "ohne Quelle": the person got "keine geprüfte Antwort" after 55 s.
+    The program reproduces the whole line itself: quantity times price, the tax on it, the gross amount."""
     q = "Erstelle mir eine Rechnung über 3 Stunden Beratung à 95 Euro plus 19 % Mehrwertsteuer als Excel-Datei."
-    tabelle = "| Position | Betrag |\n|---|---|\n| Beratung | 285,00 Euro |\n| Umsatzsteuer 19 % | 54,15 Euro |\n| Gesamt | 339,15 Euro |"
-    chat = skript({"aktion": "rechne", "args": ["rechnung", "(3*95)*1.19"]}, {"aktion": "antwort", "text": tabelle},
-                  {"aktion": "rechne", "args": ["netto", "3*95"]}, {"aktion": "prozent", "args": ["anteil", "netto", "19", "steuer"]}, {"aktion": "rechne", "args": ["brutto", "netto+steuer"]},
-                  {"aktion": "antwort", "text": "| Position | Betrag |\n|---|---|\n| Beratung | {netto} Euro |\n| Umsatzsteuer 19 % | {steuer} Euro |\n| Gesamt | {brutto} Euro |"})
+    tabelle = "| Position | Betrag |\n|---|---|\n| Beratung | 285 Euro |\n| Umsatzsteuer 19 % | 54,15 Euro |\n| Gesamt | 339,15 Euro |"
+    chat = skript({"aktion": "rechne", "args": ["rechnung", "(3*95)*1.19"]}, {"aktion": "antwort", "text": tabelle})
+    r = K.loese(chat, q, HEUTE)
+    assert r["status"] == "answered" and r["schritte"] == 2 and "54,15" in r["text"] and not r["probleme"], r
+    falsch = skript({"aktion": "rechne", "args": ["rechnung", "(3*95)*1.19"]}, {"aktion": "antwort", "text": tabelle.replace("54,15", "57,00")}, {"aktion": "antwort", "text": tabelle.replace("54,15", "57,00")}, {"aktion": "antwort", "text": tabelle.replace("54,15", "57,00")})
+    assert "57,00" not in K.loese(falsch, q, HEUTE)["text"]  # a tax that is not the rate of the request is still refused
+
+
+def test_a_figure_without_a_source_is_answered_with_how_to_get_it_one_step_at_a_time():
+    """Live 17.12.2026 (Codespace, Edge): the correction said "Schreibe jetzt nur die korrigierte Antwort", the model repeated the call twice. Now the correction says that every figure of the answer is a step of its own."""
+    q = "Erstelle mir eine Rechnung über 3 Stunden Beratung à 95 Euro, Material 120 Euro, plus 19 % Mehrwertsteuer als Excel-Datei."
+    falsch = "| Position | Betrag |\n|---|---|\n| Netto | 405 Euro |\n| Umsatzsteuer 19 % | 76,95 Euro |\n| Gesamt | 481,95 Euro |"
+    chat = skript({"aktion": "rechne", "args": ["rechnung", "(3*95+120)*1.19"]}, {"aktion": "antwort", "text": falsch},
+                  {"aktion": "rechne", "args": ["netto", "3*95+120"]}, {"aktion": "prozent", "args": ["anteil", "netto", "19", "steuer"]}, {"aktion": "rechne", "args": ["brutto", "netto+steuer"]},
+                  {"aktion": "antwort", "text": "| Position | Betrag |\n|---|---|\n| Netto | {netto} Euro |\n| Umsatzsteuer 19 % | {steuer} Euro |\n| Gesamt | {brutto} Euro |"})
     r = K.loese(chat, q, HEUTE)
     korrektur = [m for m in chat.gesehen[2] if "Angaben ohne Quelle" in m]
-    assert korrektur and "eigenen Schritt" in korrektur[0] and "netto" not in korrektur[0].split("Angaben ohne Quelle")[0], chat.gesehen[2]
-    assert r["status"] == "answered" and "285 Euro" in r["text"] and "54,15" in r["text"] and "339,15" in r["text"], r
+    assert korrektur and "eigenen Schritt" in korrektur[0], chat.gesehen[2]
+    assert r["status"] == "answered" and "405 Euro" in r["text"] and "76,95" in r["text"] and "481,95" in r["text"], r
