@@ -614,6 +614,10 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
                              f"prozent(veraenderung, alter Wert, neuer Wert). Ein Satz, der sich aus der Anfrage ergibt (etwa 3,2 % für 6 Monate = 1,6 %), wird zuerst mit rechne(satz, 3,2 * 6 / 12) "
                              f"gerechnet; danach prozent(anteil, Grundwert, satz)")
         if art == "veraenderung":  # suite 49937235189 m11: "Um wie viel Prozent ist er gestiegen?" had no kind and the model passed a figure of its own
+            if (reihe := _VON_AUF.search(lauf.kontext + "\n" + lauf.anfrage)):
+                von, auf = (next(iter(T.numbers_in_text(reihe.group(k))), None) for k in (1, 2))
+                if von is not None and auf is not None and von != auf and (gw, satz) == (auf, von):
+                    gw, satz = von, auf  # the request says "von A auf B": the old value is A, however the model ordered the arguments (suite 50346503746 m11: 84.000 -> 96.600 was calculated as -13,04 %)
             if not gw:
                 raise ValueError("alter Wert ist 0: keine Veränderung in Prozent")
             wert = (satz - gw) / gw * 100
@@ -1686,6 +1690,9 @@ def daten_nachgerechnet(lauf: "Lauf") -> set[str]:
             for z in zeichen:
                 out.add((b + dt.timedelta(days=z * tage)).isoformat())
     return out
+
+
+_VON_AUF = re.compile(r"(?i)\bvon\s+(\d[\d.,]*)\s*(?:€|eur\b|euro\b|prozent|%)?\s+auf\s+(\d[\d.,]*)")
 
 
 _KORREKTUR = re.compile(r"(?i)\bkorrektur\b|\bkorrigier\w*|\bdoch\b|\bstattdessen\b|\bstatt\s+\d|\bsondern\b|\bändert\s+sich\b|\baendert\s+sich\b|\bangenommen\b|\bund\s+(?:bei|mit|wenn)\b|\bwenn\b|\bnoch\s*mal\b|\bneu\b")

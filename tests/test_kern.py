@@ -2072,3 +2072,13 @@ def test_daten_nachgerechnet_verschiebt_ein_gespraechsdatum_um_den_genannten_abs
     assert K.daten_nachgerechnet(ohne) == set()  # kein Abstand in der Anfrage: kein Datum wird bestätigt
     beide = K.Lauf("Und drei Tage Abstand?", HEUTE, kontext=kt)
     assert {"2027-03-04", "2027-02-26"} <= K.daten_nachgerechnet(beide)
+
+
+def test_veraenderung_nimmt_die_reihenfolge_der_anfrage_nicht_die_des_modells():
+    f = "Der Umsatz stieg von 84.000 Euro auf 96.600 Euro. Um wie viel Prozent ist er gestiegen?"
+    lauf = K.Lauf(f, HEUTE, kontext=f)
+    assert "15" in K.fuehre_aus("prozent", ["veraenderung", "96.600", "84.000", "veraenderung"], lauf)
+    lauf2 = K.Lauf(f, HEUTE, kontext=f)
+    assert "15" in K.fuehre_aus("prozent", ["veraenderung", "84.000", "96.600", "veraenderung"], lauf2)
+    g = "Der Umsatz fiel von 96.600 Euro auf 84.000 Euro. Um wie viel Prozent?"
+    assert "-13,04" in K.fuehre_aus("prozent", ["veraenderung", "96.600", "84.000", "x"], K.Lauf(g, HEUTE, kontext=g))
