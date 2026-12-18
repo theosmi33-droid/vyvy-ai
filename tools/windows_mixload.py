@@ -21,8 +21,11 @@ What this run is and what it is not – said in the report, never hidden:
     is a separate Edge instance showing the laboratory page, as a stand-in for the embedded system web view.
   - Pages Output/sec counts pages written to the page file: that is real paging out. Page Reads/sec also counts the model file the server maps and reads back; it alone is no proof of paging.
 The traffic light per scenario is the owner's diagnostic proposal of 18.12.2026, made measurable here: green = reserve (lowest available memory) at least 750 MB, no sustained paging out (no 10
-seconds in a row with Pages Output/sec above 0), the office stand-in at most twice as slow as in B, every request answered; red = median reserve below 300 MB, sustained paging out of 30 seconds in a
-row, the office stand-in more than five times slower, or a request failed; yellow = everything in between. The release gates stay what decides.
+seconds in a row with Pages Output/sec above 0, less than 64 MB written out), the office stand-in at most twice as slow as in B, every request answered; red = median reserve below 300 MB, paging
+out 30 seconds in a row or 256 MB within 5 seconds, the office stand-in more than five times slower WITH its memory taken, or a request failed; yellow = everything in between (`ampel`). The release
+gates stay what decides. Whether the run speaks for 8 GB at all (`aussagekraft`): limit reached and held in every sample, all scenarios done, model and context those of the profile.
+
+    python tools/windows_mixload.py --bericht mixload.json     the table again from a report (any system)
 """
 
 from __future__ import annotations
@@ -48,7 +51,9 @@ sys.path.insert(0, str(ROOT))
 MB = 1_000_000
 MIB = 1 << 20
 GIB = 1 << 30
-COUNTERS = ["\\Memory\\Pages Output/sec", "\\Memory\\Page Reads/sec", "\\Memory\\Pages Input/sec", "\\Memory\\Page Writes/sec"]
+COUNTERS = ["\\Memory\\Pages Output/sec", "\\Memory\\Page Reads/sec", "\\Memory\\Pages Input/sec", "\\Memory\\Page Writes/sec", "\\PhysicalDisk(_Total)\\Disk Read Bytes/sec",
+            "\\PhysicalDisk(_Total)\\Disk Write Bytes/sec"]
+SEITE = 4096  # bytes of one page written out (x64)
 PLAN_BROWSER_OFFICE_MB = 2000  # the owner's planning budget for browser and office together (18.12.2026)
 FRAGEN = ["Formuliere diesen Satz höflicher: Schick mir die Zahlen heute noch.", "Schreib eine kurze Absage an Herrn Wolf für unser Treffen am Donnerstag.",
           "Erkläre mir kurz, was eine Gutschrift ist.", "Gib mir drei Ideen für ein kleines Teamfrühstück.",
@@ -107,7 +112,9 @@ def sse_events(lines) -> list[dict]:
 
 
 def ampel(s: dict) -> tuple[str, list[str]]:
-    """The owner's diagnostic traffic light for one scenario (see the module text) and its reasons."""
+    """The owner's diagnostic traffic light for one scenario (see the module text) and its reasons. Paging out counts by duration AND amount (owner 18.12.2026: a few writes over 30 s weigh less
+    than a lot within 5 s): red from 256 MB written out within 5 seconds, yellow from 64 MB in the scenario. A slower office stand-in counts as red only when its working set shrank (its memory was
+    really taken); slower without that is CPU or memory bandwidth and stays yellow."""
     gruende = []
     rot = gelb = False
     if s.get("reserve_median_mb") is not None and s["reserve_median_mb"] < 300:
@@ -117,25 +124,40 @@ def ampel(s: dict) -> tuple[str, list[str]]:
         gelb = True
         gruende.append(f"niedrigste Reserve {s['reserve_min_mb']} MB (< 750)")
     run = s.get("pages_output_longest_s") or 0
+    menge, spitze = s.get("ausgelagert_mb") or 0, s.get("ausgelagert_5s_max_mb") or 0
     if run >= 30:
         rot = True
         gruende.append(f"{run} s in Folge ausgelagert")
     elif run >= 10:
         gelb = True
         gruende.append(f"{run} s in Folge ausgelagert")
-    elif (s.get("pages_output_sum") or 0) > 0:
-        gruende.append(f"vereinzelt ausgelagert ({s['pages_output_sum']:.0f} Seiten)")
-    f = s.get("office_slowdown")
-    if f is not None and f > 5:
+    if spitze >= 256:
         rot = True
-        gruende.append(f"Bürolast {f:.1f}-mal langsamer als in B")
-    elif f is not None and f > 2:
+        gruende.append(f"{spitze} MB in 5 s ausgelagert")
+    elif menge >= 64:
         gelb = True
-        gruende.append(f"Bürolast {f:.1f}-mal langsamer als in B")
+        gruende.append(f"{menge} MB ausgelagert")
+    elif menge > 0 and run < 10:
+        gruende.append(f"vereinzelt ausgelagert ({menge} MB)")
+    f = s.get("office_slowdown")
+    geschrumpft = s.get("buero_ws_anteil_min") is not None and s["buero_ws_anteil_min"] < 0.98
+    if f is not None and f > 2:
+        if f > 5 and geschrumpft:
+            rot = True
+        else:
+            gelb = True
+        gruende.append(f"Bürolast {f:.1f}-mal langsamer als in B" + (f", ihr Speicher war zu {100 * (1 - s['buero_ws_anteil_min']):.0f} % ausgelagert" if geschrumpft else ", ohne Auslagerung (CPU oder Speicherbandbreite)"))
+    elif geschrumpft:
+        gruende.append(f"Bürolast zu {100 * (1 - s['buero_ws_anteil_min']):.0f} % ausgelagert")
     if s.get("requests_failed"):
         rot = True
         gruende.append(f"{s['requests_failed']} Anfragen ohne Antwort")
     return ("rot" if rot else "gelb" if gelb else "grün"), gruende
+
+
+def fenster_max(werte: list[float], n: int = 5) -> float:
+    """The largest sum of n values in a row."""
+    return max((sum(werte[i:i + n]) for i in range(max(1, len(werte) - n + 1))), default=0.0)
 
 
 def zusammenfassen(name: str, t0: float, t1: float, proben: list[dict], zaehler: list[dict], buero: list[dict], anfragen: list[dict], buero_basis_ms: float | None) -> dict:
@@ -155,6 +177,9 @@ def zusammenfassen(name: str, t0: float, t1: float, proben: list[dict], zaehler:
          "vyvy_private_max_mb": round(max(x.get("vyvy_private", 0) for x in p) / MB) if p else None, "vyvy_working_set_max_mb": round(max(x.get("vyvy_ws", 0) for x in p) / MB) if p else None,
          "server_private_max_mb": round(max(x.get("server_private", 0) for x in p) / MB) if p else None, "server_working_set_max_mb": round(max(x.get("server_ws", 0) for x in p) / MB) if p else None,
          "cpu_median_prozent": med([x["cpu"] for x in p if x.get("cpu") is not None]),
+         "ausgelagert_mb": round(sum(out) * SEITE / MB) if z else None, "ausgelagert_5s_max_mb": round(fenster_max(out) * SEITE / MB) if z else None,
+         "datentraeger_lesen_mb": round(sum(x.get(COUNTERS[4], 0.0) for x in z) / MB) if z else None, "datentraeger_schreiben_mb": round(sum(x.get(COUNTERS[5], 0.0) for x in z) / MB) if z else None,
+         "buero_ws_anteil_min": round(min(x["buero_ws"] / x["buero_soll"] for x in p if x.get("buero_soll")), 3) if any(x.get("buero_soll") for x in p) else None,
          "pages_output_sum": round(sum(out), 1) if z else None, "pages_output_max_s": round(max(out), 1) if z else None, "pages_output_longest_s": longest_run(out) if z else None,
          "page_reads_sum": round(sum(reads), 1) if z else None, "page_reads_max_s": round(max(reads), 1) if z else None,
          "buero_touch_median_ms": med(b), "buero_touch_max_ms": round(max(b), 1) if b else None,
@@ -298,6 +323,9 @@ class Proben:
         self._hw, self._ps = hardware, psutil
         self.server_pid: int | None = None
         self.oberflaeche_pid: int | None = None
+        self.ballast_pid: int | None = None
+        self.buero_pid: int | None = None
+        self.buero_soll = 0
         self.werte: list[dict] = []
         self._stop = threading.Event()
         self._t = threading.Thread(target=self._lauf, daemon=True)
@@ -311,7 +339,12 @@ class Proben:
             ober = baum(self.oberflaeche_pid) if self.oberflaeche_pid else []
             sp, sw = speicher(server)
             vp, vw = speicher([ich, *server, *ober])
-            self.werte.append({"t": time.time(), **s, "cpu": self._ps.cpu_percent(None), "server_private": sp, "server_ws": sw, "vyvy_private": vp, "vyvy_ws": vw})
+            extra = {}
+            if self.ballast_pid:
+                extra["ballast_ws"] = speicher(baum(self.ballast_pid))[1]
+            if self.buero_pid:
+                extra |= {"buero_ws": speicher(baum(self.buero_pid))[1], "buero_soll": self.buero_soll}
+            self.werte.append({"t": time.time(), **s, "cpu": self._ps.cpu_percent(None), "server_private": sp, "server_ws": sw, "vyvy_private": vp, "vyvy_ws": vw, **extra})
             self._stop.wait(1.0)
 
     def start(self) -> "Proben":
@@ -371,7 +404,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--machine-gib", type=float, default=8.0)
     ap.add_argument("--dauer-min", type=float, default=30.0)
     ap.add_argument("--port", type=int, default=8091)
+    ap.add_argument("--bericht", type=Path, help="print the table of an existing report")
     a = ap.parse_args(argv)
+    if a.bericht:
+        print(markdown(json.loads(a.bericht.read_text(encoding="utf-8"))))
+        return 0
     if a.ballast_mb:
         return ballast(a.ballast_mb)
     if a.buero_mb:
@@ -415,6 +452,7 @@ def messen(a) -> int:
             zeile = b.stdout.readline()
             rep["maschine"]["ballast"] = json.loads(zeile) if zeile.strip() else {"fehler": "keine Antwort"}
         time.sleep(5)
+        ballast_pid = kinder[0].pid if kinder else None
         nach = hardware.windows_memory_status() or {}
         gesperrt = (rep["maschine"].get("ballast") or {}).get("gesperrt_mb", 0)
         rep["maschine"]["verfuegbar_vor_mb"], rep["maschine"]["verfuegbar_nach_mb"] = round(vorher.get("available", 0) / MB), round(nach.get("available", 0) / MB)
@@ -424,7 +462,9 @@ def messen(a) -> int:
 
         tp = subprocess.Popen(["typeperf", *COUNTERS, "-si", "1", "-o", str(zaehler_csv), "-f", "CSV", "-y"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         kinder.append(tp)
-        proben = Proben().start()
+        proben = Proben()
+        proben.ballast_pid = ballast_pid
+        proben.start()
 
         def szenario(name: str, fn) -> None:
             t0 = time.time()
@@ -453,7 +493,10 @@ def messen(a) -> int:
         office_mb = max(0, PLAN_BROWSER_OFFICE_MB - browser_mb)
         rep["buero_stellvertreter_mb"] = office_mb
         if office_mb:
-            kinder.append(subprocess.Popen([sys.executable, __file__, "--buero-mb", str(office_mb), "--buero-log", str(buero_log)]))
+            bp = subprocess.Popen([sys.executable, __file__, "--buero-mb", str(office_mb), "--buero-log", str(buero_log)])
+            kinder.append(bp)
+            time.sleep(15)  # the stand-in has touched all its pages once
+            proben.buero_soll, proben.buero_pid = office_mb * MIB, bp.pid
         szenario("B Browser und Büro", lambda: warte(90))
 
         if exe:
@@ -478,6 +521,13 @@ def messen(a) -> int:
         except StartRefused as e:
             rep["hinweise"].append(f"Start abgelehnt: {e}")
             return ende(rep, a, marken, proben, zaehler_csv, buero_log, anfragen)
+        start_orig = rt.launch
+
+        def starten(argv, **kw):
+            rep["startbefehl"] = [str(x) for x in argv]
+            return start_orig(argv, **kw)
+
+        rt.launch = starten
         t_start = time.monotonic()
         rep["schutz"] = {k: rt.start().get(k) for k in ("applied", "kind", "reason", "limits")}
         while time.monotonic() - t_start < 400 and not (rt.sup.state == NORMAL and rt.sup._handle is not None):
@@ -534,6 +584,8 @@ def messen(a) -> int:
 
         szenario(f"H {a.dauer_min:g} Minuten Bürobetrieb", dauer)
         rep["server_lief_durch"] = rt.sup._handle is not None and rt.sup.state == NORMAL
+        rep["modell"] = {"sha256_profil": prof["model"]["sha256"], "pruefsumme_beim_start_geprueft": bool(rt.verify_hash), "kontext_profil": prof["context"]["qualified_tokens"],
+                         "quantisierung": prof.get("quantisation")}
         return ende(rep, a, marken, proben, zaehler_csv, buero_log, anfragen)
     finally:
         if rt is not None:
@@ -545,6 +597,53 @@ def messen(a) -> int:
                 k.terminate()
             except OSError:
                 pass
+
+
+def verlauf_fenster(werte: list[dict], anfragen: list[dict], t0: float, t1: float, minuten: float = 5.0) -> list[dict]:
+    """The course of a long scenario in windows of `minuten`: what creeps up shows here (reserve, Vyvy's private bytes, the server, first token, speed)."""
+    out = []
+    w = t0
+    while w < t1 - 1:
+        e = min(w + minuten * 60, t1)
+        p = [x for x in werte if w <= x["t"] < e]
+        q = [x for x in anfragen if w <= x["t"] < e and x.get("ok")]
+        if p:
+            out.append({"ab_min": round((w - t0) / 60), "reserve_median_mb": round(statistics.median(x["available"] for x in p) / MB) if p[0].get("available") is not None else None,
+                        "vyvy_private_max_mb": round(max(x.get("vyvy_private", 0) for x in p) / MB), "server_private_max_mb": round(max(x.get("server_private", 0) for x in p) / MB),
+                        "ttft_median_s": round(statistics.median(x["ttft_s"] for x in q if x.get("ttft_s")), 2) if any(x.get("ttft_s") for x in q) else None,
+                        "decode_tps_median": round(statistics.median(x["decode_tps"] for x in q if x.get("decode_tps")), 2) if any(x.get("decode_tps") for x in q) else None})
+        w = e
+    return out
+
+
+def anstieg_mb_je_10min(werte: list[dict], key: str) -> float | None:
+    """The slope of a least-squares line through the samples, in MB per 10 minutes: a steady creep, not a single spike."""
+    xs = [(x["t"], x.get(key, 0) / MB) for x in werte if x.get(key)]
+    if len(xs) < 10:
+        return None
+    mt, mv = statistics.fmean(t for t, _ in xs), statistics.fmean(v for _, v in xs)
+    den = sum((t - mt) ** 2 for t, _ in xs)
+    return round(sum((t - mt) * (v - mv) for t, v in xs) / den * 600, 1) if den else None
+
+
+def aussagekraft(rep: dict, werte: list[dict], marken: list, dauer_min: float) -> dict:
+    """Whether the run can speak for an 8 GB machine: the limit was reached and HELD (the ballast's pages stayed in RAM in every sample), every scenario ran (H for its full time), and the model, its
+    quantisation and context are those of the profile."""
+    b = (rep.get("maschine") or {}).get("ballast") or {}
+    soll = b.get("angefordert_mb") or 0
+    ws = [x["ballast_ws"] for x in werte if "ballast_ws" in x]
+    gehalten = bool(ws) and soll > 0 and min(ws) >= 0.98 * soll * MIB
+    namen = [n[0] for n, *_ in marken]
+    h = next(((t1 - t0) for n, t0, t1 in marken if n.startswith("H")), 0)
+    argv = rep.get("startbefehl") or []
+    ctx = next((argv[i + 1] for i, x in enumerate(argv[:-1]) if x in ("-c", "--ctx-size")), None)
+    m = rep.get("modell") or {}
+    out = {"begrenzung_erreicht": bool((rep.get("maschine") or {}).get("emuliert")) and soll > 0, "begrenzung_gehalten": gehalten,
+           "ballast_ws_min_mb": round(min(ws) / MIB) if ws else None, "ballast_soll_mb": soll, "ballast_proben": len(ws),
+           "szenarien_vollstaendig": namen == list("ABCDEFGH"), "dauerbetrieb_min": round(h / 60, 1), "dauerbetrieb_vollstaendig": h >= 0.95 * dauer_min * 60,
+           "modell_unveraendert": bool(m.get("pruefsumme_beim_start_geprueft")) and ctx is not None and str(ctx) == str(m.get("kontext_profil")), "kontext_im_startbefehl": ctx}
+    out["gueltig_fuer_8gb"] = all(out[k] for k in ("begrenzung_erreicht", "begrenzung_gehalten", "szenarien_vollstaendig", "dauerbetrieb_vollstaendig", "modell_unveraendert"))
+    return out
 
 
 def ende(rep, a, marken, proben, zaehler_csv: Path, buero_log: Path, anfragen) -> int:
@@ -559,20 +658,50 @@ def ende(rep, a, marken, proben, zaehler_csv: Path, buero_log: Path, anfragen) -
     basis = statistics.median(basis_b) if basis_b else None
     werte = proben.werte if proben else []
     rep["szenarien"] = [zusammenfassen(name, t0, t1, werte, zaehler, buero_w, anfragen, basis) for name, t0, t1 in marken]
+    h = next(((t0, t1) for n, t0, t1 in marken if n.startswith("H")), None)
+    if h:
+        hw = [x for x in werte if h[0] <= x["t"] <= h[1]]
+        rep["dauerbetrieb"] = {"fenster": verlauf_fenster(werte, anfragen, *h), "anstieg_vyvy_private_mb_je_10min": anstieg_mb_je_10min(hw, "vyvy_private"),
+                               "anstieg_server_private_mb_je_10min": anstieg_mb_je_10min(hw, "server_private")}
+    rep["aussagekraft"] = aussagekraft(rep, werte, marken, a.dauer_min)
+    t_null = werte[0]["t"] if werte else 0
+    rep["verlauf_spalten"] = ["s", "verfuegbar_mb", "commit_mb", "vyvy_private_mb", "vyvy_ws_mb", "server_private_mb", "ballast_ws_mb", "buero_ws_mb", "cpu"]
+    rep["verlauf"] = [[round(x["t"] - t_null), round(x.get("available", 0) / MB), round((x.get("commit_limit", 0) - x.get("commit_available", 0)) / MB), round(x.get("vyvy_private", 0) / MB),
+                       round(x.get("vyvy_ws", 0) / MB), round(x.get("server_private", 0) / MB), round(x.get("ballast_ws", 0) / MB), round(x.get("buero_ws", 0) / MB), x.get("cpu")] for x in werte]
+    rep["marken"] = [[n, round(t0 - t_null), round(t1 - t_null)] for n, t0, t1 in marken]
     rep["anfragen"] = anfragen
     a.out.write_text(json.dumps(rep, ensure_ascii=False, indent=1, default=str) + "\n", encoding="utf-8")
     print(markdown(rep))
     return 0 if rep["szenarien"] and all(s["ampel"] != "rot" for s in rep["szenarien"]) else 1
 
 
+ZEILEN = [("RAM verfügbar, Minimum (MB)", "reserve_min_mb"), ("RAM verfügbar, Median (MB)", "reserve_median_mb"), ("Vyvy privat / Working Set (MB)", ("vyvy_private_max_mb", "vyvy_working_set_max_mb")),
+          ("Server privat (MB)", "server_private_max_mb"), ("Commit-Auslastung (%)", "commit_max_prozent"), ("Ausgelagert (MB, max. 5 s)", ("ausgelagert_mb", "ausgelagert_5s_max_mb")),
+          ("Längste Auslagerungsfolge (s)", "pages_output_longest_s"), ("Page Reads (Summe)", "page_reads_sum"), ("CPU Median (%)", "cpu_median_prozent"),
+          ("Zeit bis erstes Token (s)", "ttft_median_s"), ("Token/s", "decode_tps_median"), ("Büroersatz max. (ms)", "buero_touch_max_ms"), ("Büroersatz im RAM (min. %)", "buero_ws_anteil_min"),
+          ("Ampel", "ampel")]
+
+
 def markdown(rep: dict) -> str:
-    m = rep.get("maschine", {})
-    z = [f"Edge unter Mischlast, {rep.get('platform', '')} (Cloud-Läufer, kein Windows-11-Rechner), {m.get('installiert_mb')} MB installiert, begrenzt auf {m.get('ziel_gib')} GiB: "
-         + ("ja" if m.get("emuliert") else "NEIN"), "", "| Szenario | Ampel | Reserve min/Median MB | Commit % | Vyvy privat/WS MB | Ausgelagert (Summe, längste Folge s) | Page Reads | Büro ms max | TTFT s | Decode t/s |",
-         "|---|---|---|---|---|---|---|---|---|---|"]
-    for s in rep.get("szenarien", []):
-        z.append(f"| {s['szenario']} | {s['ampel']} | {s['reserve_min_mb']}/{s['reserve_median_mb']} | {s['commit_max_prozent']} | {s['vyvy_private_max_mb']}/{s['vyvy_working_set_max_mb']} | "
-                 f"{s['pages_output_sum']}, {s['pages_output_longest_s']} | {s['page_reads_sum']} | {s['buero_touch_max_ms']} | {s.get('ttft_median_s', '–')} | {s.get('decode_tps_median', '–')} |")
+    m, g = rep.get("maschine", {}), rep.get("aussagekraft", {})
+    sz = rep.get("szenarien", [])
+    z = [f"Edge unter Mischlast, {rep.get('platform', '')} (Cloud-Läufer, kein Windows-11-Rechner), {m.get('installiert_mb')} MB installiert, Ziel {m.get('ziel_gib')} GiB", "",
+         "Aussagekraft: " + ", ".join(f"{k} {v}" for k, v in g.items()), "", "| Messwert | " + " | ".join(s["szenario"][0] for s in sz) + " |", "|---|" + "---|" * len(sz)]
+
+    def zelle(s, key):
+        if isinstance(key, tuple):
+            return " / ".join(str(s.get(k, "–")) for k in key)
+        v = s.get(key, "–")
+        return f"{100 * v:.0f}" if key == "buero_ws_anteil_min" and isinstance(v, float) else str(v if v is not None else "–")
+
+    for titel, key in ZEILEN:
+        z.append(f"| {titel} | " + " | ".join(zelle(s, key) for s in sz) + " |")
+    z += ["", *[f"- {s['szenario']}: {s['ampel']}" + (f" ({'; '.join(s['gruende'])})" if s["gruende"] else "") for s in sz]]
+    if rep.get("dauerbetrieb"):
+        d = rep["dauerbetrieb"]
+        z += ["", f"Dauerbetrieb: Anstieg Vyvy privat {d['anstieg_vyvy_private_mb_je_10min']} MB je 10 min, Server {d['anstieg_server_private_mb_je_10min']} MB je 10 min", "",
+              "| ab Minute | Reserve Median MB | Vyvy privat MB | Server privat MB | TTFT s | Token/s |", "|---|---|---|---|---|---|"]
+        z += [f"| {f['ab_min']} | {f['reserve_median_mb']} | {f['vyvy_private_max_mb']} | {f['server_private_max_mb']} | {f['ttft_median_s']} | {f['decode_tps_median']} |" for f in d["fenster"]]
     return "\n".join(z + [""] + [f"- {h}" for h in rep.get("hinweise", [])])
 
 

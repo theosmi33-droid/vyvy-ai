@@ -56,7 +56,7 @@ def test_gelb_bei_wenig_reserve_oder_kurzer_auslagerungsfolge():
 def test_rot_bei_dauerhaft_wenig_reserve_anhaltender_auslagerung_langsamer_buerolast_oder_fehlender_antwort():
     assert W.zusammenfassen("H", 100, 110, _proben([250] * 11), [], [], [], None)["ampel"] == "rot"
     assert W.zusammenfassen("H", 100, 140, _proben([900] * 41), [{"t": 100 + i, W.COUNTERS[0]: 2.0} for i in range(41)], [], [], None)["ampel"] == "rot"
-    assert W.zusammenfassen("H", 100, 110, _proben([900] * 11), [], [{"t": 105, "ms": 200}], [], 25.0)["ampel"] == "rot"
+    assert W.zusammenfassen("H", 100, 110, _proben([900] * 11), [], [{"t": 105, "ms": 200}], [], 25.0)["ampel"] == "gelb"  # langsamer ohne Nachweis, dass sein Speicher fehlte: CPU oder Bandbreite
     s = W.zusammenfassen("H", 100, 110, _proben([900] * 11), [], [], [{"t": 105, "ok": False}, {"t": 106, "ok": True, "ttft_s": 1.5, "decode_tps": 9.0, "seconds": 8.0}], None)
     assert s["ampel"] == "rot" and s["requests_failed"] == 1 and s["ttft_median_s"] == 1.5 and s["decode_tps_median"] == 9.0
 
@@ -83,3 +83,52 @@ def test_freier_speicher_aendert_die_moduswahl_nicht():
 
     assert "windows_memory_status" not in inspect.getsource(hardware.available_bytes)
     assert isinstance(ctypes.sizeof(ctypes.c_ulonglong), int)
+
+
+def test_menge_der_auslagerung_zaehlt_nicht_nur_die_dauer():
+    viel_kurz = [{"t": 100 + i, W.COUNTERS[0]: 20000.0 if i < 4 else 0.0} for i in range(11)]  # 4 s, zusammen etwa 328 MB
+    s = W.zusammenfassen("E", 100, 110, _proben([900] * 11), viel_kurz, [], [], None)
+    assert s["pages_output_longest_s"] == 4 and s["ausgelagert_5s_max_mb"] >= 256 and s["ampel"] == "rot"
+    wenig_lang = [{"t": 100 + i, W.COUNTERS[0]: 1.0 if i < 12 else 0.0} for i in range(31)]  # 12 s, wenige Seiten
+    s = W.zusammenfassen("E", 100, 130, _proben([900] * 31), wenig_lang, [], [], None)
+    assert s["ampel"] == "gelb" and s["ausgelagert_mb"] == 0
+    mittel = [{"t": 100 + i, W.COUNTERS[0]: 3000.0 if i == 3 else 0.0} for i in range(11)]  # einmalig etwa 12 MB
+    assert W.zusammenfassen("E", 100, 110, _proben([900] * 11), mittel, [], [], None)["ampel"] == "grün"
+
+
+def test_langsamer_bueroersatz_ist_nur_mit_ausgelagertem_speicher_rot():
+    voll = [dict(x, buero_ws=500 * MB, buero_soll=500 * MB) for x in _proben([900] * 11)]
+    s = W.zusammenfassen("E", 100, 110, voll, [], [{"t": 105, "ms": 200}], [], 25.0)
+    assert s["ampel"] == "gelb" and "ohne Auslagerung" in s["gruende"][0]
+    halb = [dict(x, buero_ws=250 * MB, buero_soll=500 * MB) for x in _proben([900] * 11)]
+    s = W.zusammenfassen("E", 100, 110, halb, [], [{"t": 105, "ms": 200}], [], 25.0)
+    assert s["ampel"] == "rot" and s["buero_ws_anteil_min"] == 0.5
+
+
+def _bericht(ballast_ws_mb: float, h_s: float, ctx: str = "4096") -> tuple[dict, list[dict], list]:
+    rep = {"maschine": {"emuliert": True, "ballast": {"angefordert_mb": 8000, "gesperrt_mb": 8000}}, "startbefehl": ["llama-server", "-m", "x.gguf", "-c", ctx],
+           "modell": {"pruefsumme_beim_start_geprueft": True, "kontext_profil": 4096}}
+    werte = [{"t": 100 + i, "ballast_ws": ballast_ws_mb * W.MIB} for i in range(5)]
+    marken = [(f"{c} x", 0, 10) for c in "ABCDEFG"] + [("H x", 100, 100 + h_s)]
+    return rep, werte, marken
+
+
+def test_aussagekraft_verlangt_gehaltene_sperre_vollstaendige_szenarien_und_unveraendertes_modell():
+    assert W.aussagekraft(*_bericht(8000, 1800), 30)["gueltig_fuer_8gb"] is True
+    g = W.aussagekraft(*_bericht(7000, 1800), 30)
+    assert g["begrenzung_gehalten"] is False and g["gueltig_fuer_8gb"] is False
+    assert W.aussagekraft(*_bericht(8000, 900), 30)["dauerbetrieb_vollstaendig"] is False
+    assert W.aussagekraft(*_bericht(8000, 1800, ctx="2048"), 30)["modell_unveraendert"] is False
+
+
+def test_verlauf_und_anstieg_im_dauerbetrieb():
+    werte = [{"t": float(i), "available": 1000 * MB, "vyvy_private": (3000 + i / 60) * MB, "server_private": 2500 * MB} for i in range(1200)]  # 1 MB je Minute
+    assert W.anstieg_mb_je_10min(werte, "vyvy_private") == 10.0
+    f = W.verlauf_fenster(werte, [{"t": 30.0, "ok": True, "ttft_s": 1.2, "decode_tps": 8.0}], 0.0, 1200.0)
+    assert [x["ab_min"] for x in f] == [0, 5, 10, 15] and f[0]["ttft_median_s"] == 1.2 and f[1]["ttft_median_s"] is None
+
+
+def test_tabelle_je_szenario():
+    s = W.zusammenfassen("A Leerlauf", 100, 110, _proben([900] * 11), [], [], [], None)
+    md = W.markdown({"szenarien": [s], "aussagekraft": {"gueltig_fuer_8gb": False}, "maschine": {}})
+    assert "| Messwert | A |" in md and "| RAM verfügbar, Minimum (MB) | 900 |" in md and "gueltig_fuer_8gb False" in md
