@@ -2051,3 +2051,13 @@ def test_rechenkorrektur_rechnet_dieselbe_rechnung_mit_dem_ersetzten_wert_neu():
     assert K.rechenkorrektur("Wie viele Tage hat der Mai?", verlauf, K.Lauf("Wie viele Tage hat der Mai?", HEUTE)) == ""  # keine Korrektur, keine Zahl
     assert K.rechenkorrektur("Korrektur: es sind 520 Euro netto.", [], K.Lauf("x", HEUTE)) == ""  # keine frühere Rechnung bekannt
     assert "Der Satz steht in" not in K.rechenkorrektur("Und bei 7 Prozent?", verlauf, K.Lauf("Und bei 7 Prozent?", HEUTE, kontext=kt))  # die Rückfrage des Werkzeugs ist kein Ergebnis
+
+
+def test_rechenlog_entsteht_in_der_prozentrechnung_auch_ueber_rechne():
+    kt = "Ein Gerät kostet 480 Euro netto. Was kostet es brutto bei 19 Prozent?"
+    lauf = K.Lauf(kt, HEUTE, kontext=kt)
+    K.fuehre_aus("rechne", ["Gerät", "480", "19", "brutto"], lauf)
+    assert lauf.rechenlog and lauf.rechenlog[-1][0] == "prozent" and lauf.rechenlog[-1][1][:3] == ["aufschlag", "480", "19"] and "571,20" in lauf.rechenlog[-1][2]
+    lauf2 = K.Lauf(kt, HEUTE, kontext=kt)
+    K.fuehre_aus("prozent", ["aufschlag", "480", "19", "gerät"], lauf2)
+    assert len(lauf2.rechenlog) == 1
