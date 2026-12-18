@@ -43,8 +43,9 @@ def test_only_the_named_modules_may_open_a_network_connection():
         assert network.search(verdeckt), verdeckt
     assert not network.search("from urllib import parse") and not network.search("import json, re")
     found = sorted(p.stem for p in (ROOT / "vyvy_core").glob("*.py") if network.search(p.read_text(encoding="utf-8")))
-    assert found == ["llm", "supervisor", "timed_llm"], found  # the supervisor asks the local model server for its health (loopback only, tested in test_runtime_failsafe); the web search talks to an exchangeable adapter and opens no connection itself
+    assert found == ["llm", "supervisor", "timed_llm", "windows_start"], found  # the supervisor asks the local model server for its health (loopback only, tested in test_runtime_failsafe); the web search talks to an exchangeable adapter and opens no connection itself; windows_start (Windows-Beta, 18.12.2026) imports socket only to find a free loopback port and to BLOCK every connection to another address (offline guard, tested in test_windows_start)
     assert "127.0.0.1" in (ROOT / "vyvy_core" / "llm.py").read_text(encoding="utf-8")  # the model server is the local one
+    assert "Offlinebetrieb: Verbindung zu" in (ROOT / "vyvy_core" / "windows_start.py").read_text(encoding="utf-8")  # the one added module blocks other addresses, it does not open them
 
 
 READY = json.loads((ROOT / "core" / "release_readiness.json").read_text(encoding="utf-8"))
