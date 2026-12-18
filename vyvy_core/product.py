@@ -210,7 +210,24 @@ def _gespraech_pfad(data: Path, name: str) -> Path:
     return data / "gespraeche" / f"{name}.json"
 
 
-def chat(data: Path, question: str, backend: str | None = None, allgemein: bool | None = None, gespraech: str | None = None, lernen: bool = False, auswahl: str = "") -> dict:
+TESTDATEN, KEINE_QUELLE = "test", "keine"
+
+
+def lokales_datum() -> dt.date:
+    """Das Datum auf dem Rechner der Person, in der Zeitzone des Rechners (nicht die eines Mandanten und nie ein festes Testdatum)."""
+    return dt.datetime.now().astimezone().date()
+
+
+def quelle_wahl(state: dict, daten: str | None) -> str:
+    """Welche Daten das Gespräch sieht: im Produktbetrieb KEINE (keine verbundene Datenquelle, keine erfundenen Termine, E-Mails, Kunden oder Dokumente); die festen Testdaten und das feste Testdatum
+    nur, wenn der Aufrufer sie ausdrücklich verlangt (Tests, Messwerkzeuge)."""
+    wahl = daten or state.get("datenquelle") or KEINE_QUELLE
+    if wahl not in (TESTDATEN, KEINE_QUELLE):
+        raise ValueError(f"unbekannte Datenquelle {wahl!r}")
+    return wahl
+
+
+def chat(data: Path, question: str, backend: str | None = None, allgemein: bool | None = None, gespraech: str | None = None, lernen: bool = False, auswahl: str = "", daten: str | None = None) -> dict:
     """One question to the assistant through the shared entry (vyvy_core/dialog.py). Without `allgemein` the product's standard way of core/produktweg.json answers (since 18.12.2026 the general problem
     solver first, after the owner's rule and the measurement there); `allgemein=False` (or VYVY_MODUS=aus) is the established router alone, `True` the solver first. `gespraech` names a conversation kept in the data folder (the earlier turns of that name are read, this one is added): without it
     every call stands alone. `lernen` is the person's consent to the memory (a file in the data folder); without it nothing is remembered. `auswahl` is the text the person marked in the application (contract 1b)."""
@@ -228,8 +245,14 @@ def chat(data: Path, question: str, backend: str | None = None, allgemein: bool 
         model, label = make_chat(state, backend or state.get("backend", "auto"), data)
     except RuntimeError as e:
         return {"command": "chat", "ok": False, "message": str(e)}
-    d = acc.fixture()  # demonstration data of the engine; the partner application passes its own data
-    a = Assistant(model, d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY)
+    if quelle_wahl(state, daten) == TESTDATEN:
+        d, wer, katalog, heute = acc.fixture(), acc.ANNA, acc.CATALOG, (lambda: acc.TODAY)  # reproduzierbare Testdaten mit festem Testdatum (7.12.2026): nur auf ausdrücklichen Wunsch
+    else:
+        from .auth import Identity
+        from .data import NichtVerbundeneDaten
+
+        d, wer, katalog, heute = NichtVerbundeneDaten(), Identity("person", "lokal", frozenset({"buero"})), {"mails": {}, "docs": {}, "sheets": {}, "projects": {}}, lokales_datum
+    a = Assistant(model, d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=heute)
     ordner = data / "dateien"
     a.datei_sink = lambda art, name, inhalt: dateien.erzeuge(art, name, inhalt, ordner)  # a file the person asked for lands in the data folder, nowhere else
     modus = None if allgemein is None else ("zentral" if allgemein else "aus")  # None: the product's standard way (core/produktweg.json, VYVY_MODUS, VYVY_ALLGEMEIN)
@@ -245,7 +268,7 @@ def chat(data: Path, question: str, backend: str | None = None, allgemein: bool 
         data.mkdir(parents=True, exist_ok=True)
         gedaechtnis = Gedaechtnis(str(data / "gedaechtnis.sqlite3"))
     try:
-        ans = dialog.antworte(a, acc.ANNA, question, acc.CATALOG, modus=modus, gedaechtnis=gedaechtnis, lernen=lernen, verlauf=verlauf, frist=60.0, auswahl=auswahl)
+        ans = dialog.antworte(a, wer, question, katalog, modus=modus, gedaechtnis=gedaechtnis, lernen=lernen, verlauf=verlauf, frist=60.0, auswahl=auswahl)
     finally:
         if hasattr(model, "close"):
             model.close()
@@ -340,7 +363,7 @@ def uninstall(data: Path, purge_data: bool = False) -> dict:
     return {"command": "uninstall", "ok": True, "removed": removed, "kept_data": not purge_data, "message": "VYVY wurde entfernt." + ("" if purge_data else " Ihre Daten und Einstellungen blieben erhalten.")}
 
 
-def dialogschleife(data: Path, backend: str | None, allgemein: bool | None, gespraech: str, lernen: bool, lies=input, schreibe=print) -> int:
+def dialogschleife(data: Path, backend: str | None, allgemein: bool | None, gespraech: str, lernen: bool, lies=input, schreibe=print, daten: str | None = None) -> int:
     """The conversation at the terminal: one line per question, the earlier lines stay in the named conversation (the same entry as a single `chat`). An empty line or the end of the input ends it."""
     schreibe("VYVY: Fragen eingeben, eine leere Zeile beendet das Gespräch. Alles läuft auf diesem Rechner.")
     while True:
@@ -350,7 +373,7 @@ def dialogschleife(data: Path, backend: str | None, allgemein: bool | None, gesp
             break
         if not frage:
             break
-        rep = chat(data, frage, backend, allgemein, gespraech, lernen)
+        rep = chat(data, frage, backend, allgemein, gespraech, lernen, daten=daten)
         schreibe(rep.get("text") or rep.get("message") or json.dumps(rep, ensure_ascii=False))
     return 0
 
@@ -369,6 +392,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--router", action="store_true", help="chat: nur der etablierte Router (Modus aus); ohne beide Schalter gilt der Standardweg aus core/produktweg.json bzw. VYVY_MODUS")
     ap.add_argument("--gespraech", default=None, help="chat: Name eines Gesprächs im Datenordner (frühere Runden werden gelesen, diese wird angefügt)")
     ap.add_argument("--server-url", default=None, help="chat: Adresse des laufenden Modellservers auf diesem Rechner (Start über vyvy_core.runtime_launcher), setzt die Betriebsart llama_url")
+    ap.add_argument("--testdaten", action="store_true", help="chat: die festen Testdaten und das feste Testdatum 07.12.2026 statt keiner Datenquelle (nur für Tests und Messungen)")
     ap.add_argument("--lernen", action="store_true", help="chat: Zustimmung zum Gedächtnis (Datei im Datenordner); ohne wird nichts gemerkt")
     a = ap.parse_args(argv)
     data = a.data_dir or default_data_dir()
@@ -377,12 +401,12 @@ def main(argv: list[str] | None = None) -> int:
     elif a.command == "chat" and not a.arg and sys.stdin.isatty() and not a.json:
         if a.server_url:
             os.environ["VYVY_SERVER_URL"] = a.server_url
-        return dialogschleife(data, "llama_url" if a.server_url else a.backend, True if a.allgemein else False if a.router else None, a.gespraech or "interaktiv", a.lernen)
+        return dialogschleife(data, "llama_url" if a.server_url else a.backend, True if a.allgemein else False if a.router else None, a.gespraech or "interaktiv", a.lernen, daten=TESTDATEN if a.testdaten else None)
     elif a.command == "chat":
         if a.server_url:
             os.environ["VYVY_SERVER_URL"] = a.server_url
             a.backend = a.backend or "llama_url"
-        rep = chat(data, a.arg or "", a.backend, True if a.allgemein else False if a.router else None, a.gespraech, a.lernen)
+        rep = chat(data, a.arg or "", a.backend, True if a.allgemein else False if a.router else None, a.gespraech, a.lernen, daten=TESTDATEN if a.testdaten else None)
     elif a.command == "status":
         rep = status(data)
     elif a.command == "diagnose":

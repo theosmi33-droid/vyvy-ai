@@ -8,6 +8,7 @@ a written answer (summary, draft, explanation) hand their facts to the language 
 from __future__ import annotations
 
 import datetime as dt
+import functools
 import re
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
@@ -1546,6 +1547,27 @@ def task_from_note(who: Identity, data: PartnerData, today: dt.date, text: str |
 
 TOOLS = {"tasks_find": tasks_find, "calendar_find": calendar_find, "calendar_day": calendar_day, "tasks_overdue": tasks_overdue, "time_sum": time_sum, "mail_summary": mail_summary, "mail_draft": mail_draft, "pdf_find": pdf_find,
          "sheet_sum": sheet_sum, "project_gaps": project_gaps, "task_from_note": task_from_note, "doc_compare": doc_compare}
+_OHNE_QUELLE = {"calendar_day": ("Ihr Kalender", "Termine"), "calendar_find": ("Ihr Kalender", "Termine"), "tasks_find": ("Ihre Aufgabenliste", "Aufgaben"), "tasks_overdue": ("Ihre Aufgabenliste", "Aufgaben"),
+                "time_sum": ("Ihre Zeiterfassung", "Arbeitszeiten"), "mail_summary": ("Ihr Postfach", "E-Mails"), "mail_draft": ("Ihr Postfach", "E-Mails"), "pdf_find": ("Ihre Dokumentablage", "Dokumente"),
+                "doc_compare": ("Ihre Dokumentablage", "Dokumente"), "sheet_sum": ("Ihre Tabellenablage", "Tabellen"), "project_gaps": ("Ihre Projektdaten", "Projekte")}
+
+
+def _mit_quelle(name, f):
+    """Ohne verbundene Datenquelle (`data.nicht_verbunden`) sagt jedes lesende Werkzeug das offen, statt eine leere Antwort wie ein gelesenes Ergebnis zu melden; nichts wird erfunden."""
+    if name not in _OHNE_QUELLE:
+        return f
+    wer, was = _OHNE_QUELLE[name]
+
+    @functools.wraps(f)
+    def geschuetzt(who, data, today, **kw):
+        if getattr(data, "nicht_verbunden", False):
+            return ToolResult(ok=False, abstain=f"{wer} ist noch nicht mit VYVY verbunden, deshalb kann ich keine {was} nennen. Ich erfinde nichts.")
+        return f(who, data, today, **kw)
+
+    return geschuetzt
+
+
+TOOLS = {k: _mit_quelle(k, f) for k, f in TOOLS.items()}
 READ_ACTIONS = C.read_actions()  # generated from vyvy_core/catalog.py
 OBJECT_ARGS = C.object_args()
 

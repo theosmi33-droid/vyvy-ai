@@ -74,7 +74,7 @@ def test_setup_with_a_signed_package_then_chat_diagnose_status(tmp_path, key_fil
     assert rep["ok"] and P.active_package(d) is not None
     st = P.status(d)
     assert st["ok"] and st["schema_version"] == P.STATE_VERSION
-    ans = P.chat(d, "Was liegt heute an?", "stand_in")
+    ans = P.chat(d, "Was liegt heute an?", "stand_in", daten="test")  # die festen Testdaten nur auf ausdrücklichen Wunsch
     assert ans["ok"] and ans["status"] == "answered" and any("Ersatzmodell" in n for n in ans["notes"])
     assert P.diagnose(d)["ok"] is True
 
@@ -160,8 +160,43 @@ def test_ein_rechner_mit_acht_gigabyte_meldet_weniger_als_acht_und_bekommt_trotz
 
 def test_die_dialogschleife_stellt_jede_zeile_im_selben_gespraech_und_endet_bei_leerer_zeile(monkeypatch, tmp_path):
     fragen, ausgabe = [], []
-    monkeypatch.setattr(P, "chat", lambda data, frage, backend, allgemein, gespraech, lernen: fragen.append((frage, gespraech, backend)) or {"ok": True, "text": f"Antwort auf {frage}"})
+    monkeypatch.setattr(P, "chat", lambda data, frage, backend, allgemein, gespraech, lernen, **k: fragen.append((frage, gespraech, backend)) or {"ok": True, "text": f"Antwort auf {frage}"})
     eingaben = iter(["Was kostet 100 Euro netto brutto bei 19 Prozent?", "Und bei 7 Prozent?", ""])
     P.dialogschleife(tmp_path, "llama_url", None, "interaktiv", False, lies=lambda _: next(eingaben), schreibe=ausgabe.append)
     assert [f[0] for f in fragen] == ["Was kostet 100 Euro netto brutto bei 19 Prozent?", "Und bei 7 Prozent?"] and {f[1] for f in fragen} == {"interaktiv"}
     assert ausgabe[-1] == "Antwort auf Und bei 7 Prozent?" and "auf diesem Rechner" in ausgabe[0]
+
+
+def test_ohne_ausdrueckliche_testdaten_gibt_das_produkt_keine_erfundenen_persoenlichen_daten_aus(tmp_path):
+    d = tmp_path / "data"
+    P.setup(d, backend="stand_in")
+    # der Ersatzmodell-Weg fragt den Kalender; im Produktbetrieb ist keine Quelle verbunden
+    ohne = P.chat(d, "Was liegt heute an?", "stand_in")
+    text = ohne.get("text") or ohne.get("message") or ""
+    assert "nicht mit VYVY verbunden" in text and "Teambesprechung" not in text and "Müller" not in text and "07.12.2026" not in text and "Montag, 07" not in text
+    mit = P.chat(d, "Was liegt heute an?", "stand_in", daten="test")
+    assert "07.12.2026" in (mit.get("text") or "") or "Teambesprechung" in (mit.get("text") or "") or "keine Termine" in (mit.get("text") or "")
+
+
+def test_jedes_lesende_werkzeug_sagt_ohne_quelle_dass_nichts_verbunden_ist_und_erfindet_nichts():
+    import datetime as dt
+
+    from vyvy_core import tools as T
+    from vyvy_core.auth import Identity
+    from vyvy_core.data import NichtVerbundeneDaten
+
+    wer = Identity("person", "lokal", frozenset({"buero"}))
+    ohne = NichtVerbundeneDaten()
+    heute = dt.date(2030, 1, 2)
+    for name in ("calendar_day", "calendar_find", "tasks_find", "tasks_overdue", "time_sum", "mail_summary", "mail_draft", "pdf_find", "doc_compare", "sheet_sum", "project_gaps"):
+        r = T.TOOLS[name](wer, ohne, heute)
+        assert r.ok is False and "nicht mit VYVY verbunden" in (r.abstain or ""), name
+
+
+def test_das_datum_des_produkts_ist_das_lokale_datum_des_rechners_nicht_das_testdatum(tmp_path):
+    import datetime as dt
+
+    assert P.lokales_datum() == dt.datetime.now().astimezone().date()
+    assert P.quelle_wahl({}, None) == P.KEINE_QUELLE and P.quelle_wahl({"datenquelle": "test"}, None) == "test" and P.quelle_wahl({"datenquelle": "test"}, "keine") == "keine"
+    with pytest.raises(ValueError):
+        P.quelle_wahl({}, "demo")

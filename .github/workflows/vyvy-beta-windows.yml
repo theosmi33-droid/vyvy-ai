@@ -7,6 +7,11 @@ name: Vyvy beta for Windows (build of the package, self-test on a Windows runner
 # The package holds no model file and no credential. The artifact is a package of open software (llama.cpp MIT, Python PSF, libraries), not weights.
 on:
   workflow_dispatch:
+    inputs:
+      echtmodell:
+        description: "true: additionally the end-to-end test with the REAL frozen Edge model, fetched read-only from the private archive through the package's own first-install path (uses the existing secret VYVY_ARCHIVE_TOKEN only to download; the files never leave the runner)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -104,6 +109,45 @@ jobs:
           sys.exit(1 if 'llama-server.exe' in out else 0)
           "
           tail -20 C:/work/vydata/logs/server.log | tee dist/server-selbsttest.log
+      - name: Real frozen Edge model from the private archive (read only) through the first-install path of the package, then the full end-to-end test with the unchanged operating profile
+        if: ${{ inputs.echtmodell }}
+        timeout-minutes: 75
+        env:
+          GH_TOKEN: ${{ secrets.VYVY_ARCHIVE_TOKEN }}
+        run: |
+          set -euo pipefail
+          [ -n "$GH_TOKEN" ] || { echo "Das Geheimnis VYVY_ARCHIVE_TOKEN fehlt: kein Test mit dem echten Modell"; exit 1; }
+          export LOCALAPPDATA="C:\\work\\echt\\lad" VYVY_KEIN_PAUSE=1
+          MODELLE="C:/work/echt/lad/VYVY/modelle"
+          mkdir -p "$MODELLE"
+          dist/Vyvy-Beta/python/python.exe -c "
+          from pathlib import Path
+          from vyvy_core import windows_start as ws
+          p = ws.load_profile(ws.profil_id())
+          ziel = ws.modell_bereitstellen(Path('C:/work/echt/lad/VYVY/modelle'), p, lies=lambda _: 'j')
+          print('Modell bereitgestellt und geprueft, Bytes:', ziel.stat().st_size)
+          " 2>&1 | tail -15
+          unset GH_TOKEN
+          dist/Vyvy-Beta/python/python.exe tools/win_beta_selbsttest.py --echtmodell --bundle dist/Vyvy-Beta --model "$MODELLE/q40-ple-q3.gguf" --data C:/work/echt/daten --out dist/echttest.json 2>&1 | tail -70 | tee -a "$GITHUB_STEP_SUMMARY"
+          BAT="$(cygpath -w "$PWD/dist/Vyvy-Beta/Vyvy starten.bat")"
+          set +e
+          printf 'Wie viel sind 15 Prozent von 200 Euro?\n\n' | powershell.exe -NoProfile -Command "& '$BAT'; exit \$LASTEXITCODE" > dist/echt-doppelklick.txt 2>&1
+          RC=$?
+          set -e
+          cat dist/echt-doppelklick.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$RC" = "0" ]
+          grep -q "Bereit." dist/echt-doppelklick.txt
+          grep -q "30" dist/echt-doppelklick.txt
+          python -c "
+          import subprocess, sys
+          out = subprocess.run(['tasklist', '/FI', 'IMAGENAME eq llama-server.exe'], capture_output=True, text=True).stdout
+          sys.exit(1 if 'llama-server.exe' in out else 0)
+          "
+      - name: Server log of the real-model test (no model file, no credential), the model files are removed
+        if: ${{ always() && inputs.echtmodell }}
+        run: |
+          cp C:/work/echt/daten/logs/server.log dist/echt-server.log 2>/dev/null || true
+          python -c "import shutil; shutil.rmtree('C:/work/echt', ignore_errors=True)"
       - name: Double-click file up to the question for the model file (without the model file the hint must name the way)
         run: |
           set -euo pipefail
@@ -117,6 +161,7 @@ jobs:
           cat dist/doppelklick.txt | tee -a "$GITHUB_STEP_SUMMARY"
           [ "$RC" = "1" ]
           grep -q "ENTWICKLUNGSVERSION" dist/doppelklick.txt
+          grep -q "Version 0.1.0-beta" dist/doppelklick.txt
           grep -q "theosmi33-droid/vyvy-archive" dist/doppelklick.txt
           grep -q "Entwicklungsversion\|ENTWICKLUNGSVERSION" dist/doppelklick.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -124,9 +169,12 @@ jobs:
         with:
           name: vyvy-beta-windows
           path: |
-            dist/Vyvy-Beta-Windows.zip
+            dist/Vyvy-Beta-*-Windows.zip
             dist/bundle-report.json
             dist/selbsttest.json
+            dist/echttest.json
+            dist/echt-doppelklick.txt
+            dist/echt-server.log
             dist/server-selbsttest.log
             dist/doppelklick.txt
           retention-days: 30

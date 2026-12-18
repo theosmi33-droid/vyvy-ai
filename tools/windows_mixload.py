@@ -569,7 +569,7 @@ def messen(a) -> int:
         szenario("D Modell geladen", lambda: warte(60))
 
         data = work / "data"
-        product.save_state(data, {"schema_version": product.STATE_VERSION, "mode": "model", "profile": a.profile, "backend": "llama_url", "server_url": rt.url, "qualified": False, "packages": []})
+        product.save_state(data, {"schema_version": product.STATE_VERSION, "mode": "model", "profile": a.profile, "backend": "llama_url", "server_url": rt.url, "qualified": False, "packages": [], "datenquelle": "test"})
 
         def gespraech(fragen: list[str]) -> None:
             for q in fragen:

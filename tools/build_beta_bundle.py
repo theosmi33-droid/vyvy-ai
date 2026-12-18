@@ -18,6 +18,9 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from vyvy_core.windows_start import BETA_VERSION  # noqa: E402
+
 NAME = "Vyvy-Beta"
 
 STARTDATEI = (
@@ -38,7 +41,7 @@ STARTDATEI = (
     "exit /b %RC%\r\n"
 )
 
-LIES_MICH = """VYVY – Entwicklungsversion (persönliche Beta)
+LIES_MICH = """VYVY – Entwicklungsversion (persönliche Beta), Version {version}
 
 Das ist ein Entwicklungsstand für Ihren eigenen Rechner. Er ist nicht freigegeben und nicht veröffentlicht.
 Das Sprachmodell ist das eingefrorene Edge-Modell und bleibt unverändert; alle Prüfungen (Prüfsumme der Modelldatei,
@@ -63,6 +66,12 @@ VORAUSSETZUNGEN
   Windows 10 oder 11 (64 Bit), 8 GB Arbeitsspeicher (ein Rechner mit 8 GB meldet oft etwas weniger; VYVY startet ab 7,2 GB),
   Prozessor mit AVX2, mindestens 2 physische Kerne, etwa 3 GB freier Speicherplatz für die Modelldatei (plus 2,4 GB, solange die Teile daneben liegen).
   Erfüllt der Rechner das nicht, startet VYVY nicht und nennt den Grund.
+
+WAS VYVY JETZT KANN
+  Fragen beantworten, rechnen (Prozent, Mehrwertsteuer, Angebote), Texte und Mails entwerfen, Zahlen und Texte aus den Dateien
+  prüfen, die Sie VYVY geben. Es nutzt das Datum und die Zeitzone Ihres Rechners.
+  Kalender, Aufgaben, Postfach und Dokumentablage sind nicht verbunden. Fragen danach beantwortet VYVY mit „noch nicht
+  mit VYVY verbunden“ und erfindet keine Termine, E-Mails, Kunden oder Dokumente.
 
 BEKANNTE GRENZEN
   Auf Windows ist dieses Profil noch nicht gemessen. Der Speicherschutz läuft über ein Windows-Job-Objekt.
@@ -103,9 +112,10 @@ def bauen(a: argparse.Namespace) -> dict:
     server = wurzel / "llama" / "llama-server.exe"
     shutil.copy2(a.server, server)
     (wurzel / "Vyvy starten.bat").write_bytes(STARTDATEI.encode("ascii"))
-    (wurzel / "LIES MICH.txt").write_text(LIES_MICH.replace("\n", "\r\n"), encoding="utf-8-sig")
+    (wurzel / "LIES MICH.txt").write_text(LIES_MICH.replace("{version}", BETA_VERSION).replace("\n", "\r\n"), encoding="utf-8-sig")
     info = {
         "name": "VYVY Entwicklungsversion (persönliche Beta)",
+        "version": BETA_VERSION,
         "freigegeben": False,
         "profil": "edge-4gb/main/gemma-4-e2b-q40-ple-q3",
         "laufzeit_commit": a.commit,
@@ -114,7 +124,7 @@ def bauen(a: argparse.Namespace) -> dict:
         "quelle": a.source_commit,
     }
     (wurzel / "bundle.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
-    archiv = out / f"{NAME}-Windows.zip"
+    archiv = out / f"{NAME}-{BETA_VERSION}-Windows.zip"
     with zipfile.ZipFile(archiv, "w", zipfile.ZIP_DEFLATED) as z:
         for datei in sorted(wurzel.rglob("*")):
             if datei.is_file():

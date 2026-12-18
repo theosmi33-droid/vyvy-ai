@@ -154,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
     pid = rt.sup._handle.pid
 
     data = work / "data"
-    product.save_state(data, {"schema_version": product.STATE_VERSION, "mode": "model", "profile": a.profile, "backend": "llama_url", "server_url": rt.url, "qualified": False, "packages": []})
+    product.save_state(data, {"schema_version": product.STATE_VERSION, "mode": "model", "profile": a.profile, "backend": "llama_url", "server_url": rt.url, "qualified": False, "packages": [], "datenquelle": "test"})
     asks = [("Formuliere diesen Satz höflicher: Schick mir die Zahlen heute noch.", "Textarbeit"), ("Was liegt heute an?", "Datenfrage"), ("Welche Aufgaben sind überfällig?", "zweite Datenfrage")]
     rows = []
     for q, kind in asks:

@@ -58,6 +58,20 @@ class H(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b'{"status":"ok"}' if code == 200 else b'{"status":"loading"}')
 
+    def do_POST(self):  # a chat request: answered as FAKE_CHAT says (ok = a short text, leer = empty content, fehler = HTTP 500); the server's own log line of a processed task is written like the real one
+        self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        how = os.environ.get("FAKE_CHAT", "ok")
+        print("0.00.001.000 I slot launch_slot_: id  0 | task 1 | processing task", file=sys.stderr, flush=True)
+        if how == "fehler":
+            self.send_response(500)
+            self.end_headers()
+            return
+        body = ('{"choices":[{"message":{"content":%s},"finish_reason":"stop"}],"usage":{"completion_tokens":3,"prompt_tokens":5}}' % ('""' if how == "leer" else '"Paris."')).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(body)
+
 
 if mode == "crash":
     threading.Timer(a.after, lambda: os._exit(139)).start()

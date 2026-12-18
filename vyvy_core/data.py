@@ -68,3 +68,37 @@ class FixtureData:
             return table.get(object_id, {}).get("tenant")
         rows = {"event": self.events, "task": self.task_rows}.get(object_type)
         return next((r["tenant"] for r in rows or [] if r["id"] == object_id), None)
+
+
+class NichtVerbundeneDaten:
+    """Produktbetrieb ohne verbundene Datenquelle (persönliche Beta): jede Leseanfrage ist leer, `nicht_verbunden` sagt den Werkzeugen, dass sie das offen aussprechen müssen (tools.TOOLS)
+    statt "keine Termine eingetragen" zu melden, als wäre ein Kalender gelesen worden. Es gibt hier keinen Datensatz, auch keinen erfundenen."""
+
+    nicht_verbunden = True
+
+    def calendar(self, who, day):
+        return []
+
+    def calendar_range(self, who, start, end):
+        return []
+
+    def tasks(self, who):
+        return []
+
+    def time_entries(self, who, start, end):
+        return []
+
+    def mail(self, who, mail_id):
+        return None
+
+    def document_pages(self, who, doc_id):
+        return None
+
+    def sheet(self, who, sheet_id):
+        return None
+
+    def project(self, who, project_id):
+        return None
+
+    def owner_of(self, object_type, object_id):
+        return None

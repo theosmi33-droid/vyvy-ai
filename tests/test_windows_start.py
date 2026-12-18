@@ -130,3 +130,169 @@ def test_ein_rechner_unter_den_voraussetzungen_startet_nicht_und_nennt_den_grund
     schwach = hardware.Host(2 * 10**9, "alt", 1, 2, (), None, None, "Windows 10")
     rc = ws.starten(p, tmp_path / "gibt-es-nicht", modell, tmp_path / "daten", schreibe=zeilen.append, runtime_kwargs={"host": schwach, "probe_fn": lambda: os_guard.Probe("Windows")})
     assert rc == 2 and "Arbeitsspeicher" in "\n".join(zeilen)
+
+
+def _stub_umgebung(tmp_path, monkeypatch, chat):
+    p, inhalt = profil_mit_datei(tmp_path)
+    modell = tmp_path / "q40-ple-q3.gguf"
+    modell.write_bytes(inhalt)
+    server = tmp_path / "llama-server"
+    server.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{STUB}" "$@"\n')
+    server.chmod(0o755)
+    monkeypatch.setenv("FAKE_CHAT", chat)
+    host = hardware.Host(9 * 10**9, "Intel i5-8500", 6, 6, ("avx2", "fma"), None, None, "Windows 11")
+    return p, server, modell, {"host": host, "probe_fn": lambda: os_guard.Probe("Linux", problems=["kein Schutz"])}
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="der Attrappenserver ist ein sh-Skript; auf Windows läuft der echte Selbsttest im Arbeitsablauf")
+def test_der_selbsttest_trennt_start_laden_modellaufruf_technische_und_fachliche_antwort(tmp_path, monkeypatch):
+    p, server, modell, kw = _stub_umgebung(tmp_path, monkeypatch, "ok")
+    b = ws.pruefen(p, server, modell, tmp_path / "daten", schreibe=lambda *_: None, warte_s=30, runtime_kwargs=kw)
+    s = b["stufen"]
+    assert s["server_gestartet"] and s["modell_geladen"] and s["modellaufruf"] >= 1 and s["antwort_technisch"] is True and b["ok"] is True and b["server_beendet"] is True
+    assert s["antwort_fachlich"] is False and b["fachlich_ok"] is False  # die Attrappe antwortet "Paris.": technisch in Ordnung, fachlich nicht die erwartete 30
+    assert b["direkte_antwort"] == "Paris."
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="der Attrappenserver ist ein sh-Skript")
+@pytest.mark.parametrize("wie", ["leer", "fehler"])
+def test_eine_fehlgeschlagene_modellantwort_ergibt_keinen_erfolgreichen_antworttest(tmp_path, monkeypatch, wie):
+    p, server, modell, kw = _stub_umgebung(tmp_path, monkeypatch, wie)
+    b = ws.pruefen(p, server, modell, tmp_path / "daten", schreibe=lambda *_: None, warte_s=30, runtime_kwargs=kw)
+    s = b["stufen"]
+    assert s["server_gestartet"] and s["modell_geladen"] and s["modellaufruf"] >= 1  # der Server lief und wurde gerufen ...
+    assert s["antwort_technisch"] is False and b["ok"] is False and b["fachlich_ok"] is False  # ... aber eine leere oder fehlgeschlagene Antwort ist kein Erfolg
+    assert b["server_beendet"] is True
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="der Attrappenserver ist ein sh-Skript")
+def test_ein_nicht_startender_server_ergibt_keine_der_stufen(tmp_path, monkeypatch):
+    p, _, modell, kw = _stub_umgebung(tmp_path, monkeypatch, "ok")
+    schwach = hardware.Host(2 * 10**9, "alt", 1, 2, (), None, None, "Windows 10")
+    b = ws.pruefen(p, tmp_path / "gibt-es-nicht", modell, tmp_path / "daten", schreibe=lambda *_: None, warte_s=5, runtime_kwargs={"host": schwach, "probe_fn": kw["probe_fn"]})
+    assert b["ok"] is False and not any(b["stufen"][k] for k in ("server_gestartet", "modell_geladen", "antwort_technisch")) and b["stufen"]["modellaufruf"] == 0
+
+
+# ---- Erstinstallation: unterbrochener Abruf, halbe Dateien, fehlendes gh, zu wenig Platz, falsche Prüfsumme, Neustart ohne Internet -------------------------------------------------------
+def _teilname(i):
+    return f"artifact-{ws.TEIL_KENNUNG}+++q40-ple-q3.gguf.part-{i:02d}"
+
+
+def _hole_aus(inhalt, wie):
+    """Ein Abruf-Ersatz: legt die Teile ab; `wie` ist je Versuch "ok", "abgebrochen" (zweiter Teil halb) oder "falsch" (volle Größe, anderer Inhalt)."""
+    aufrufe = []
+
+    def hole(ordner, schreibe=print):
+        ordner.mkdir(parents=True, exist_ok=True)
+        art = wie[min(len(aufrufe), len(wie) - 1)]
+        aufrufe.append(art)
+        teil0, teil1 = inhalt[:1000], inhalt[1000:]
+        if art == "falsch":
+            teil1 = b"x" * len(teil1)
+        if art == "abgebrochen":
+            teil1 = teil1[: len(teil1) // 2]
+        (ordner / _teilname(0)).write_bytes(teil0)
+        (ordner / _teilname(1)).write_bytes(teil1)
+
+    hole.aufrufe = aufrufe
+    return hole
+
+
+def _ja(_):
+    return "j"
+
+
+def test_ein_unterbrochener_abruf_wird_verworfen_und_einmal_neu_geholt(tmp_path):
+    p, inhalt = profil_mit_datei(tmp_path)
+    hole = _hole_aus(inhalt, ["abgebrochen", "ok"])
+    ziel = ws.modell_bereitstellen(tmp_path / "m", p, lies=_ja, schreibe=lambda *_: None, hole=hole)
+    assert ziel.read_bytes() == inhalt and hole.aufrufe == ["abgebrochen", "ok"] and not list((tmp_path / "m" / "laden").glob("*part*"))
+
+
+def test_zweimal_unterbrochen_endet_mit_klarer_meldung_und_ohne_reste(tmp_path):
+    p, inhalt = profil_mit_datei(tmp_path)
+    hole = _hole_aus(inhalt, ["abgebrochen", "abgebrochen"])
+    with pytest.raises(ws.Abbruch, match="unvollständig"):
+        ws.modell_bereitstellen(tmp_path / "m", p, lies=_ja, schreibe=lambda *_: None, hole=hole)
+    assert not (tmp_path / "m" / "q40-ple-q3.gguf").exists() and not list((tmp_path / "m" / "laden").glob("*part*")) and not list((tmp_path / "m").glob("*.tmp"))
+
+
+def test_falsche_pruefsumme_nach_dem_abruf_wird_nicht_wiederholt_und_nichts_bleibt_liegen(tmp_path):
+    p, inhalt = profil_mit_datei(tmp_path)
+    hole = _hole_aus(inhalt, ["falsch", "ok"])
+    with pytest.raises(ws.Abbruch, match="Prüfsumme"):
+        ws.modell_bereitstellen(tmp_path / "m", p, lies=_ja, schreibe=lambda *_: None, hole=hole)
+    assert hole.aufrufe == ["falsch"]  # ein anderer Inhalt wird nicht durch Wiederholen "repariert"
+    assert not (tmp_path / "m" / "q40-ple-q3.gguf").exists() and not list((tmp_path / "m" / "laden").glob("*part*"))
+
+
+def test_von_hand_abgelegte_defekte_teile_bleiben_unveraendert(tmp_path):
+    p, inhalt = profil_mit_datei(tmp_path)
+    m = tmp_path / "m"
+    m.mkdir()
+    (m / _teilname(0)).write_bytes(inhalt[:1000])
+    (m / _teilname(1)).write_bytes(inhalt[1000:-5])
+    with pytest.raises(ws.Abbruch, match="unverändert"):
+        ws.modell_bereitstellen(m, p, lies=lambda _: pytest.fail("keine Frage"), schreibe=lambda *_: None, hole=lambda *a: pytest.fail("kein Abruf"))
+    assert (m / _teilname(0)).stat().st_size == 1000 and (m / _teilname(1)).stat().st_size == len(inhalt) - 1000 - 5
+
+
+def test_eine_halbe_modelldatei_wird_beiseitegelegt_und_nie_benutzt(tmp_path):
+    p, inhalt = profil_mit_datei(tmp_path)
+    m = tmp_path / "m"
+    m.mkdir()
+    (m / "q40-ple-q3.gguf").write_bytes(inhalt[: len(inhalt) // 2])
+    (m / "q40-ple-q3.gguf.tmp").write_bytes(b"rest")
+    hole = _hole_aus(inhalt, ["ok"])
+    meldungen: list[str] = []
+    ziel = ws.modell_bereitstellen(m, p, lies=_ja, schreibe=meldungen.append, hole=hole)
+    assert ziel.read_bytes() == inhalt and (m / "q40-ple-q3.gguf.defekt").is_file() and not (m / "q40-ple-q3.gguf.tmp").exists()
+    assert any("beiseitegelegt" in z for z in meldungen)
+
+
+def test_zu_wenig_speicherplatz_wird_vor_dem_ersten_schreiben_gemeldet(tmp_path, monkeypatch):
+    p, inhalt = profil_mit_datei(tmp_path)
+    p["model"]["bytes"] = 2_432_011_808
+    monkeypatch.setattr(ws.shutil, "disk_usage", lambda _: type("D", (), {"free": 1_000_000_000, "total": 1, "used": 1})())
+    with pytest.raises(ws.Abbruch, match=r"1,0 GB frei, 5,1 GB nötig"):
+        ws.modell_bereitstellen(tmp_path / "m", p, lies=_ja, schreibe=lambda *_: None, hole=lambda *a: pytest.fail("kein Abruf ohne Platz"))
+    assert not list((tmp_path / "m").rglob("*part*"))
+
+
+def test_fehlendes_oder_nicht_angemeldetes_gh_nennt_den_weg_von_hand(tmp_path, monkeypatch):
+    monkeypatch.setattr(ws.shutil, "which", lambda _: None)
+    with pytest.raises(ws.Abbruch, match="nicht installiert") as e:
+        ws.gh_bereit(tmp_path)
+    assert ws.ARCHIV_RELEASE in str(e.value)
+    monkeypatch.setattr(ws.shutil, "which", lambda _: "gh")
+    monkeypatch.setattr(ws.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": 1})())
+    with pytest.raises(ws.Abbruch, match="nicht angemeldet"):
+        ws.gh_bereit(tmp_path)
+
+
+def test_der_neustart_ohne_internet_braucht_weder_gh_noch_abruf(tmp_path, monkeypatch):
+    p, inhalt = profil_mit_datei(tmp_path)
+    m = tmp_path / "m"
+    m.mkdir()
+    (m / "q40-ple-q3.gguf").write_bytes(inhalt)
+    monkeypatch.setattr(ws.shutil, "which", lambda _: pytest.fail("gh wird nicht gesucht"))
+    assert ws.modell_bereitstellen(m, p, lies=lambda _: pytest.fail("keine Frage"), hole=lambda *a: pytest.fail("kein Abruf")) == m / "q40-ple-q3.gguf"
+
+
+def test_vor_jeder_frage_bekommt_ein_abgestuerzter_server_zeit_zum_wiederanlauf_und_sonst_steht_der_grund_da():
+    class Sup:
+        state, reason = "PROTECTION", "Modellprozess beendet (Code 139)"
+        alive = staticmethod(lambda: False)
+
+    class Rt:
+        sup, server_log = Sup(), "server.log"
+
+    class Lauf:
+        rt = Rt()
+        def __init__(self, geht): self.geht = geht
+        def bereit(self, s): return self.geht
+
+    zeilen: list[str] = []
+    assert ws._vor_jeder_frage(Lauf(True), zeilen.append, 1) is True and "wieder bereit" in zeilen[-1]
+    zeilen.clear()
+    assert ws._vor_jeder_frage(Lauf(False), zeilen.append, 1) is False and "139" in zeilen[-1] and "server.log" in zeilen[-1]
