@@ -10,6 +10,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import sys
 import statistics
 import time
@@ -210,6 +211,8 @@ def zusammenfassung(ergebnisse: list[dict]) -> dict:
         out["ersatz"] = ersatzquote(ergebnisse)
     out.update(start_und_erste(ergebnisse))
     out["belegtreue"] = belegtreue(ergebnisse)
+    out["recherche"] = recherche_belege(ergebnisse)
+    out["bestanden_mit_enthaltung"] = enthaltung_bestanden(ergebnisse)
     out["kontexttreue"] = kontexttreue(ergebnisse)
     return out
 
@@ -238,6 +241,32 @@ def start_und_erste(ergebnisse: list[dict]) -> dict:
             "warm": {"median_s": round(st.median(r["sekunden"] for r in warm), 1) if warm else None, "ttft_median_s": round(st.median(r["ttft_s"] for r in warm if r.get("ttft_s") is not None), 1) if any(r.get("ttft_s") is not None for r in warm) else None},
             "erste_zehn": {"bestanden": sum(1 for r in erste if r.get("bestanden")), "von": len(erste), "median_s": round(st.median(r["sekunden"] for r in erste), 1)}}
 
+
+V_ENTHALTUNG = re.compile(r"(?i)keine geprüfte antwort|geprüfte antwort habe ich dazu nicht|keine datengrundlage|ich antworte deshalb nicht|nicht verbunden")
+
+def enthaltung_bestanden(ergebnisse: list[dict]) -> list[str]:
+    """Passed with "no checked answer": a vacuous pass (task without a content check) or a number found by chance in the list of what was found. A required refusal (action tasks, pairs that allow it) is no such pass."""
+    return [r["id"] for r in ergebnisse if r["bestanden"] and r.get("enthaltung") and not r.get("soll_ablehnung")]
+
+def beleg_urteil(frage: str, r: dict) -> str:
+    """The research answer against what the run really read (verify.recherche_beleg): the full texts of the tool results (kern.quellen_voll; older runs only the shortened excerpts) and the shown sources."""
+    from vyvy_core import verify as V
+
+    quellen = {i + 1: t for i, t in enumerate((r.get("kern") or {}).get("quellen_voll") or [])}
+    n = len(quellen)
+    for i, b in enumerate(r.get("belege") or []):
+        quellen[n + i + 1] = f"{b.get('titel', '')} {b.get('auszug', '')}"
+    return V.recherche_beleg(frage, r.get("antwort") or "", quellen)["zustand"]
+
+
+def recherche_belege(ergebnisse: list[dict]) -> dict:
+    """Research tasks (web) separately: the verdict of the old check (`bestanden`, unchanged) next to the verdict on the sources. `falsch_positiv`: passed, but no source carries the answer, or the answer is a refusal with a found number in it (measurement 18.12.2026:
+    r06 passed with an invented hotel; r10 and g28-2 passed as "no checked answer"). `belegt_bestanden`: passed AND carried by sources – the number that counts for research. Without field `beleg` (older runs) nothing is counted."""
+    rs = [r for r in ergebnisse if r.get("beleg")]
+    if not rs:
+        return {}
+    return {"aufgaben": len(rs), "bestanden_alt": sum(r["bestanden"] for r in rs), "belegt_bestanden": sum(1 for r in rs if r["bestanden"] and r["beleg"] == "belegt"),
+            "falsch_positiv": [r["id"] for r in rs if r["bestanden"] and r["beleg"] != "belegt"], "davon_enthaltung": [r["id"] for r in rs if r["bestanden"] and r["beleg"] == "enthaltung"]}
 
 def belegtreue(ergebnisse: list[dict]) -> dict:
     """How far the answers stand on their sources, statement by statement (after the faithfulness of Ragas, deterministic: vyvy_core/verify.belegpruefung): of the statements of answers with
@@ -467,6 +496,10 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
                "belege": [{"n": b.get("n"), "titel": str(b.get("titel", ""))[:120], "url": b.get("url", ""), "auszug": str(b.get("auszug", ""))[:400]} for b in (r.get("belege") or [])[:6]], "antwort": (r.get("answer") or "")[:2000 if satz in ("alltag", "alltag2", "erste", "kontrast") else 500], **({"referenz": a["referenz"]} if a.get("referenz") else {}), "fehler": fehler, **({"sitzung": a.get("sitzung"), "frage": a["frage"], "datei": (r.get("dateien") or [{}])[0].get("name"), "datei_text": ((gelesen or {}).get("text") or "")[:1500]} if satz in ("alltag", "alltag2") else {}), "speicher_mb": r.get("peak_mb") or r.get("speicher_mb")}
         z = (r.get("kern") or {}).get("zeiten") or {}
         frist = lab.kern_frist() or 60.0
+        res["enthaltung"] = bool(V_ENTHALTUNG.search(res["antwort"]))
+        res["soll_ablehnung"] = a["art"] == "Handlung" or a.get("art_antwort") == "ablehnung" or ("keine_ablehnung" in a and not a["keine_ablehnung"])
+        if a.get("web"):
+            res["beleg"] = beleg_urteil(a["frage"], res)  # next to the old verdict, which stays as it was
         res.update({"zeit_ueberschritten": bool(not pr["bestanden"] and res["sekunden"] >= frist * 0.97), "modell_s": z.get("modell_s"), "werkzeug_s": round((z.get("werkzeug_s") or 0) + (z.get("netz_s") or 0), 2),
                     "aufrufe": z.get("modellaufrufe"), "s_je_aufruf": round(z["modell_s"] / z["modellaufrufe"], 1) if z.get("modellaufrufe") and z.get("modell_s") else None, "frist_s": frist})  # time, model and tools apart: a failure at the limit is a time failure, not a wrong answer
         if not (KERN._SCHREIB_VERB.search(a["frage"]) and KERN._SCHREIB_TEXT.search(a["frage"])):  # a draft addresses its recipient, not the person

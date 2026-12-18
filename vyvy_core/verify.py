@@ -162,6 +162,53 @@ def gestuetzt(satz: str, quelle: str) -> bool:
     return 2 * sum(len(x) for x in w if x in q) >= sum(len(x) for x in w)
 
 
+_ENTHALTUNG = re.compile(r"(?i)^\W*(?:dazu habe ich keine geprüfte antwort|eine geprüfte antwort habe ich dazu nicht|das kann ich nicht|ich kann (?:das|dazu) nicht|ich weiß (?:es )?nicht)")
+
+_BESTIMMT = re.compile(r"(?i)^(?:der|die|das|des|dem|den|ein|eine|einem|einen|einer|eines|mein\w*|dein\w*|sein\w*|ihr\w*|unser\w*|kein\w*|dieser|diese|dieses|diesem|diesen|jede\w*|welche\w*)$")
+
+
+def _eigennamen(text: str) -> set[str]:
+    """Names inside a sentence: capitalised words that no article or possessive stands in front of ("von Hannover", "Hotel Adlon") – "des Hauptbahnhofs", "in der Nähe" are common nouns. Folded stems."""
+    out = []
+    woerter = re.findall(r"[^\W\d_]+", text.strip())
+    for i, w in enumerate(woerter):
+        if i == 0 or not w[0].isupper() or len(w) < 4 or _BESTIMMT.match(woerter[i - 1]):
+            continue
+        out.append(w)
+    return _kernwoerter(" ".join(out))
+
+
+def _enthalten(namen: set[str], quelle: str) -> bool:
+    """Every name stands in the source (the stems are compared by their first six letters: "Hauptbahnhofs" and "Hauptbahnhof" differ at the end)."""
+    stamm = {w[:6] for w in _kernwoerter(quelle)}
+    return all(n[:6] in stamm for n in namen)
+
+
+def recherche_beleg(frage: str, antwort: str, quellen: dict[int, str]) -> dict:
+    """Is a research answer carried by its sources as a whole (measurement, 18.12.2026: "Das Hotel Adlon Kempinski liegt in der Nähe des Hauptbahnhofs von Hannover" passed the word check "Hotel" without any
+    source)? `ohne_beleg`: there is no source at all; `unbelegt`: sentences no source carries (every sentence, not only those with a figure), or the names of the question (the place, the thing asked about) stand in no
+    source together with the answer's own content – an entity of another place does not carry the answer; `belegt` otherwise. The question's own words and a refusal need no source."""
+    if _ENTHALTUNG.search(antwort):  # a refusal or "nothing found" claims nothing: no source needed, and no pass either
+        return {"zustand": "enthaltung", "unbelegt": []}
+    if not quellen:
+        return {"zustand": "ohne_beleg", "unbelegt": []}
+    frage_namen = _eigennamen(frage)
+    unbelegt = []
+    for satz in _SATZENDE.split(normalisiere(antwort)):
+        rein = _ZITATMARKE.sub("", satz).strip()
+        if len(rein) < 12:
+            continue
+        namen = _eigennamen(rein)
+        if not _kernwoerter(rein, nur_nomen=True) and not _angaben(rein):
+            continue
+        tragend = [n for n, q in quellen.items() if gestuetzt(rein, q)]
+        gemeinsam = frage_namen & namen  # what the answer says about the thing or place of the question: a source about something else does not carry it
+        ort_fehlt = bool(tragend) and bool(gemeinsam) and not any(_enthalten(gemeinsam, quellen[n]) for n in tragend)
+        if not tragend or ort_fehlt:
+            unbelegt.append(rein[:120])
+    return {"zustand": "unbelegt" if unbelegt else "belegt", "unbelegt": unbelegt}
+
+
 def belegpruefung(text: str, quellen: dict[int, str]) -> list[dict]:
     """Each statement with the sources that carry it and its state: `belegt` (a cited source carries it, or – without a citation – one of the sources), `falsch_zugeordnet` (cited, but
     only another source carries it), `unbelegt` (no source carries it)."""

@@ -1047,7 +1047,7 @@ def jahre_aus_heute(text: str, heute: str) -> set[Decimal]:
     return {Decimal(m) for m in re.findall(r"(?i)(?:" + A.MONAT_WORT_RX + r"|\d{1,2}\.\d{1,2}\.)\s*(\d{4})\b", text) if int(m) in (j, j + 1)}
 
 
-AKTUELL_PERSOENLICH = re.compile(r"(?i)\b(?:aktuell\w*|heute|gerade|jetzt|derzeit|momentan|neueste\w*|nachrichten|wetter|kurs\w*|meine?[nrms]?|unser\w*|bei\s+mir)\b")
+AKTUELL_PERSOENLICH = re.compile(r"(?i)\b(?:aktuell\w*|heute|gerade|jetzt|derzeit|momentan|neueste\w*|nachrichten|wetter|kurs\w*|meine?[nrms]?|unser\w*|bei\s+mir|in\s+der\s+n[äa]he|nahe\s+(?:dem|der|des|bei|am|beim))\b")  # a place near another one is a fact about the world that only a source carries (measurement 18.12.2026: a hotel \"near the central station of Hannover\" came from the model's head)
 
 
 _LEER = re.compile(r"^\w+: (?:Keine Daten|keine Treffer|keine Fundstelle|Dazu habe ich keine)")
@@ -1679,7 +1679,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
 
     def ergebnis(text: str, status: str, art: str = "") -> dict:
         z["gesamt_s"] = round(time.monotonic() - t0, 2)
-        return {"text": text, "status": status, "protokoll": lauf.protokoll, "schritte": schritte, "probleme": probleme, "weg": weg, "art": art, "funde": [f[:160] for f in lauf.funde[-6:]], "fehlaufrufe": lauf.fehlaufrufe[-8:], "dateien": lauf.dateien, "belege": verwendete_belege(text, lauf), "zeiten": {k: (round(v, 2) if isinstance(v, float) else v) for k, v in z.items()}}
+        return {"text": text, "status": status, "protokoll": lauf.protokoll, "schritte": schritte, "probleme": probleme, "weg": weg, "art": art, "funde": [f[:160] for f in lauf.funde[-6:]], "quellen_voll": [f[:2500] for f in lauf.funde[-8:]], "fehlaufrufe": lauf.fehlaufrufe[-8:], "dateien": lauf.dateien, "belege": verwendete_belege(text, lauf), "zeiten": {k: (round(v, 2) if isinstance(v, float) else v) for k, v in z.items()}}
 
     def fertig(text: str, art: str, zusatz: str = "") -> dict:
         """An accepted answer; when the person asked for a file, the file is this text written out (what is read is what is given)."""

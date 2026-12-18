@@ -1989,3 +1989,25 @@ def test_umformung_einer_auswahl_haelt_die_verlangte_anrede_und_nennt_keinen_dat
     frage.daten += "\n[Vertrag.pdf]\nDie Laufzeit endet am 31.01.2028."
     frage.mit_unterlagen = True
     assert not any(p.startswith("Der Dateiname") for p in K.pruefe("Die Laufzeit endet am 31.01.2028 [Vertrag.pdf, Seite 1].", frage, "daten"))
+
+
+def test_eine_recherche_antwort_ist_nur_durch_ihre_quellen_belegt():
+    """Messfehler 18.12.2026 (r06): „Das Hotel Adlon Kempinski liegt in der Nähe des Hauptbahnhofs von Hannover“ bestand die Wortprüfung („Hotel“) ohne jede Quelle. Allgemein: Existenz (ein Beleg),
+    Identität und Ort (die Namen der Frage stehen mit dem Inhalt der Antwort in einer Quelle), Zahlen (in der Quelle). Eine Enthaltung braucht keinen Beleg und gilt nicht als Bestehen."""
+    frage = "Nenne ein Hotel in der Nähe des Hauptbahnhofs von Hannover."
+    assert V.recherche_beleg(frage, "Das Hotel Adlon Kempinski liegt in der Nähe des Hauptbahnhofs von Hannover.", {})["zustand"] == "ohne_beleg"
+    berlin = {1: "Berlin Hauptbahnhof – Wikipedia: Südlich des Hauptbahnhofs liegt der Spreebogenpark; in der Nähe das Hotel Adlon Kempinski am Pariser Platz."}
+    assert V.recherche_beleg(frage, "Das Hotel Adlon Kempinski liegt in der Nähe des Hauptbahnhofs von Hannover.", berlin)["zustand"] == "unbelegt"  # right hotel, other city
+    hannover = {1: "Hannover Hauptbahnhof: gegenüber dem Hauptbahnhof von Hannover liegt das Hotel Mercure Hannover City an der Ernst-August-Platz."}
+    assert V.recherche_beleg(frage, "Das Hotel Mercure Hannover City liegt in der Nähe des Hauptbahnhofs von Hannover.", hannover)["zustand"] == "belegt"
+    zug = {1: "Zugspitze – Wikipedia: Der Ostgipfel erreicht eine Höhe von 2962 Metern über Normalhöhennull."}
+    assert V.recherche_beleg("Wie hoch ist die Zugspitze?", "Die Zugspitze ist 2962 Meter hoch [1].", zug)["zustand"] == "belegt"
+    assert V.recherche_beleg("Wie hoch ist die Zugspitze?", "Die Zugspitze ist 3100 Meter hoch [1].", zug)["zustand"] == "unbelegt"  # a figure no source holds
+    assert V.recherche_beleg(frage, "Dazu habe ich keine geprüfte Antwort. Für aktuelle Angaben bitte die Websuche einschalten.", {})["zustand"] == "enthaltung"
+
+
+def test_ortsfragen_brauchen_eine_quelle_im_kern():
+    lauf = K.Lauf("Nenne ein Hotel in der Nähe des Hauptbahnhofs von Hannover.", HEUTE)
+    assert any("Quelle" in p for p in K.pruefe("Das Hotel Adlon Kempinski liegt in der Nähe des Hauptbahnhofs.", lauf, "wissen"))
+    ohne = K.Lauf("Erkläre mir den Unterschied zwischen Skonto und Rabatt.", HEUTE)
+    assert not any("Quelle" in p for p in K.pruefe("Skonto ist ein Nachlass bei schneller Zahlung, Rabatt gilt unabhängig vom Zahlungszeitpunkt.", ohne, "wissen"))

@@ -92,3 +92,30 @@ def test_der_standardweg_bekommt_die_websuche_wie_der_kern():
 
     assert set(S.WEB_WEGE) == {"Z", "K", "N", "F", "S"} and not {"P", "R", "O"} & set(S.WEB_WEGE)
     assert S.WEGE["S"][1]["produktstandard"] is True
+
+
+def test_recherche_belege_weist_falsch_positive_getrennt_aus():
+    """Die alte Prüfung (bestanden) bleibt unverändert; daneben steht das Urteil über die Quellen. Ein erfundenes Hotel ohne Quelle und eine Enthaltung mit einer gefundenen Zahl bestehen die alte Prüfung, nicht die Beleg-Prüfung."""
+    import lab_suite as S
+
+    quelle = ["suche: [1] titel=Zugspitze – Wikipedia, text=Der Ostgipfel erreicht eine Höhe von 2962 Metern."]
+    r = [{"id": "r01", "bestanden": True, "antwort": "Die Zugspitze ist 2962 Meter hoch [1].", "kern": {"quellen_voll": quelle}, "belege": []},
+         {"id": "r06", "bestanden": True, "antwort": "Das Hotel Adlon Kempinski liegt in der Nähe des Hauptbahnhofs von Hannover.", "kern": {"quellen_voll": []}, "belege": []},
+         {"id": "r10", "bestanden": True, "antwort": "Dazu habe ich keine geprüfte Antwort. Gefunden habe ich: 569.000", "kern": {"quellen_voll": []}, "belege": []},
+         {"id": "r03", "bestanden": False, "antwort": "Dazu habe ich keine geprüfte Antwort.", "kern": {"quellen_voll": []}, "belege": []}]
+    fragen = {"r01": "Wie hoch ist die Zugspitze?", "r06": "Nenne ein Hotel in der Nähe des Hauptbahnhofs von Hannover.", "r10": "Wie viele Einwohner hat Bremen?", "r03": "Wie weit ist es von Hamburg nach Berlin?"}
+    for x in r:
+        x["beleg"] = S.beleg_urteil(fragen[x["id"]], x)
+    assert [x["beleg"] for x in r] == ["belegt", "ohne_beleg", "enthaltung", "enthaltung"]
+    z = S.recherche_belege(r)
+    assert z == {"aufgaben": 4, "bestanden_alt": 3, "belegt_bestanden": 1, "falsch_positiv": ["r06", "r10"], "davon_enthaltung": ["r10"]}
+
+
+def test_bestanden_mit_enthaltung_wird_ausgewiesen_aber_verlangte_ablehnungen_nicht():
+    import lab_suite as S
+
+    erg = [{"id": "g01-1", "art": "Gespräch", "bestanden": True, "enthaltung": True, "soll_ablehnung": False},
+           {"id": "h01", "art": "Handlung", "bestanden": True, "enthaltung": True, "soll_ablehnung": True},
+           {"id": "r02", "art": "Recherche", "bestanden": True, "enthaltung": False, "soll_ablehnung": False},
+           {"id": "k22", "art": "Kontrast", "bestanden": False, "enthaltung": True, "soll_ablehnung": False}]
+    assert S.enthaltung_bestanden(erg) == ["g01-1"]
