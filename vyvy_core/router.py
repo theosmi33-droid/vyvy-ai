@@ -990,6 +990,8 @@ class Assistant:
 
         daten = None
         quelle = getattr(self.data, "_inner", self.data)  # the guarded layer wraps the real source
+        quelle = getattr(quelle, "_base", quelle)  # and the attachment layer wraps it once more: its own files count through the catalog below (live 18.12.2026: with no source at all the data tool
+        # was offered, the model asked it about "Gutschrift", 4 model calls and 58 s instead of one answer)
         from .data import FixtureData
 
         verbunden = not isinstance(quelle, FixtureData) or any(isinstance(getattr(quelle, x, None), (list, dict)) and getattr(quelle, x) for x in ("events", "task_rows", "times", "mails", "docs", "sheets", "projects")) or any(catalog.get(x) for x in ("mails", "docs", "sheets"))

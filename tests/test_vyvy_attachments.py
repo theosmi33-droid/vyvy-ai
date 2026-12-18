@@ -83,3 +83,21 @@ def test_normal_documents_and_ids_without_a_hash_pass_through_to_the_partner_dat
     assert data.document_pages(ANNA, "d1") == ["Seite eins"] and data.owner_of("doc", "d1") == "t1" and data.owner_of("doc", "m1#1") == "t1"
     for bad in ("m1#0", "m1#9", "m1#", "#1", "m9#1", "m1#1#1"):
         assert data.document_pages(ANNA, bad) is None
+
+
+def test_without_any_source_the_data_tool_is_not_offered_through_the_attachment_layer():
+    """Live 18.12.2026: the attachment layer made an empty source look connected; a knowledge question went through the data tool (4 model calls, 58 s)."""
+    schemas = []
+
+    def modell(m, s):
+        schemas.append(set(((s or {}).get("properties", {}).get("aktion") or {}).get("enum") or []))
+        return json.dumps({"aktion": "antwort", "args": [], "weitere": [], "art": "wissen", "text": "Eine Gutschrift ist eine Abrechnung durch den Leistungsempfänger."})
+
+    leer = AttachmentData(FixtureData(), lambda who, mail_id: [])
+    a = Assistant(Scripted(modell), leer, Policy({k: set(v) for k, v in GRANTS.items()}, leer.owner_of), Ledger(), today=lambda: TODAY)
+    a.kern(ANNA, "Erkläre mir kurz, was eine Gutschrift ist.", {}, zentral=True)
+    assert schemas and "daten" not in schemas[0]
+    fx, data = _data()
+    b = Assistant(Scripted(modell), data, Policy({k: set(v) for k, v in GRANTS.items()}, data.owner_of), Ledger(), today=lambda: TODAY)
+    b.kern(ANNA, "Welche Mails habe ich?", data.catalog(ANNA, ["m1"]), zentral=True)
+    assert "daten" in schemas[-1]  # a real source (mails) keeps the data tool
