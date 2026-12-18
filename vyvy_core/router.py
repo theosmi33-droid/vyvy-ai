@@ -1032,7 +1032,7 @@ class Assistant:
         if docs and daten is not None and (any(T.title_words_named(utterance, t) for t in docs.values()) or not self._datenbezug(utterance)):
             daten = None  # files are attached and the request names one or asks for no personal data: the data tool would run the whole answer path a second time (live 17.12.2026: 19–40 s per call, the answer over the time limit); the files stand in the question or the document search finds them
         r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten, nativ, frist=frist, abbruch=abbruch, verlauf=verlauf, melde=melde, dateien=self.datei_sink, pool=pool, pruef_text=pruef_text)
-        self.kern_debug = {k: r.get(k) for k in ("schritte", "protokoll", "probleme", "weg", "art", "zeiten", "funde", "quellen_voll", "fehlaufrufe")}
+        self.kern_debug = {k: r.get(k) for k in ("schritte", "protokoll", "probleme", "weg", "art", "zeiten", "funde", "quellen_voll", "fehlaufrufe", "rechenlog")}
         text = r["text"]  # when and where it was asked stands with each source, not in the answer (tool errors stay diagnosis)
         abgerufen = dt.datetime.now().strftime("%d.%m.%Y, %H:%M Uhr")
         belege = [{**b, "abgerufen": abgerufen} for b in (r.get("belege") or [])]

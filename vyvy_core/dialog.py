@@ -100,7 +100,8 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
         a = Answer("abstained", f"{fehlt} ist nicht verbunden, deshalb kann ich dazu nichts sagen.", trace={"route": {"tool": "none"}, "unconnected": fehlt})
     if assistant.user_turns == vorher:  # the router did not run (the core answered, a memory command, the clock): the turn still counts for the next purpose check
         assistant.user_turns = (assistant.user_turns + [utterance])[-6:]
-    verlauf.extend([{"role": "user", "content": utterance}, {"role": "assistant", "content": a.text[:800]}])
+    rechenlog = (a.trace.get("kern") or {}).get("rechenlog") if a.trace.get("tool") == "kern" else None  # the calculations of this answer: a correction of one figure repeats them (kern.rechenkorrektur)
+    verlauf.extend([{"role": "user", "content": utterance}, {"role": "assistant", "content": a.text[:800], **({"rechenlog": rechenlog} if rechenlog else {})}])
     a.trace["kern_versucht"] = versucht
     a.trace["modus"] = modus
     return a

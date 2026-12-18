@@ -2035,3 +2035,19 @@ def test_ein_text_aus_dem_auftrag_behaelt_thema_kennung_und_absender():
     assert not pr("Sag Frau Lang höflich ab, der Termin ist zu spät.", brief + "\nSam", verlauf=sam)
     assert not pr("Sag Frau Lang höflich ab, der Termin ist zu spät.", brief, verlauf=["Ich bin Bürokraft in Deutschland und habe gestern gearbeitet."])
     assert not pr("Sag Frau Lang höflich ab, der Termin ist zu spät.", brief, verlauf=["Ich bin Bürokraft."])
+
+
+def test_rechenkorrektur_rechnet_dieselbe_rechnung_mit_dem_ersetzten_wert_neu():
+    kt = "Ein Gerät kostet 480 Euro netto. Was kostet es brutto bei 19 Prozent?"
+    obs = "gerät = aufschlag von 480 bei 19 % = 571,20"
+    verlauf = [{"role": "user", "content": kt}, {"role": "assistant", "content": "571,20", "rechenlog": [["prozent", ["aufschlag", "480", "19", "gerät"], obs]]}]
+    lauf = K.Lauf("Korrektur: es sind 520 Euro netto.", HEUTE, kontext=kt + "\n571,20")
+    text = K.rechenkorrektur("Korrektur: es sind 520 Euro netto.", verlauf, lauf)
+    assert "aufschlag von 520 bei 19 % = 618,80" in text and "vorher: gerät = aufschlag von 480 bei 19 % = 571,20" in text
+    assert lauf.rechenlog[-1][1][:3] == ["aufschlag", "520", "19"] and lauf.rechnungen["gerät"] == K.Decimal("618.8")
+    folge = [*verlauf, {"role": "assistant", "content": "618,80", "rechenlog": lauf.rechenlog}]
+    liste = K.rechenkorrektur("Und welcher Bruttobetrag war es vorher?", folge, K.Lauf("Und welcher Bruttobetrag war es vorher?", HEUTE, kontext="x"))
+    assert "1. gerät = aufschlag von 480 bei 19 % = 571,20; 2. gerät = aufschlag von 520 bei 19 % = 618,80" in liste
+    assert K.rechenkorrektur("Wie viele Tage hat der Mai?", verlauf, K.Lauf("Wie viele Tage hat der Mai?", HEUTE)) == ""  # keine Korrektur, keine Zahl
+    assert K.rechenkorrektur("Korrektur: es sind 520 Euro netto.", [], K.Lauf("x", HEUTE)) == ""  # keine frühere Rechnung bekannt
+    assert "Der Satz steht in" not in K.rechenkorrektur("Und bei 7 Prozent?", verlauf, K.Lauf("Und bei 7 Prozent?", HEUTE, kontext=kt))  # die Rückfrage des Werkzeugs ist kein Ergebnis
