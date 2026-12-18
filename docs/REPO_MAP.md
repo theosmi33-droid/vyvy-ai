@@ -28,7 +28,7 @@ Die aktuelle Linie: modellunabhängiger Kern, eingefrorene Modellbasis bis zum i
 | `runner/` | Altbestand | Benchmark-Läufer und Bewertung der Adapterlinie |
 | `schemas/` | Altbestand | Schemas von Adapter-Manifest und Katalog |
 | `grammars/` | Altbestand | Ausgabegrammatiken (Intent-Slots) der Adapterlinie |
-| `data/` | Altbestand | Trainings- und Hold-out-Sätze der Adapterlinie; die geschützten Abnahmesätze sind nie Trainings- oder Kalibrierdaten |
+| `data/` | Altbestand | Trainings- und Hold-out-Sätze der Adapterlinie; die geschützten Abnahmesätze sind nie Trainings- oder Kalibrierdaten. Aktuell darin nur `vyvy_kontrasttests.jsonl` (Entwicklungssatz `kontrast`, Auftrag 18.12.2026) |
 | `catalog.json` | Altbestand | Katalog der Adapter-Releases |
 | `models.json` | Altbestand | Festgelegte Fremdmodelle und Umgebungen der Adapterlinie (die aktuellen stehen in `core/model_packs.json` und `core/operating_profiles.json`) |
 | `requirements.txt` | aktuell | gepinnte Laufzeitpakete des Kerns |

@@ -306,11 +306,34 @@ def aufgaben_satz(satz: str = "alt", mit_person: bool = False) -> list[dict]:
         import lab_suite_alltag2
 
         return lab_suite_alltag2.alle()
+    if satz == "kontrast":
+        return kontrast()
     if satz == "erste":  # the first ten interactions of a new person, with or without the answers of the getting-to-know
         import lab_suite_erste
 
         return lab_suite_erste.alle(mit_person)
     return alle()
+
+
+KONTRAST = Path(__file__).resolve().parent.parent / "data" / "vyvy_kontrasttests.jsonl"
+_KONTRAST_PRUEFUNGEN = ("gruppen", "verboten", "zahlen", "laenge_min", "zeilen_min", "fakten")
+
+
+def kontrast(pfad: Path = KONTRAST) -> list[dict]:
+    """The contrast set (owner's order 18.12.2026, development set): office tasks with a reference answer at the level of a large assistant and, for every statement of law or tax, the official source
+    it was checked against. Judged by the key facts only (any of the words of each group), never by the wording; the reference is written into the result for reading. A task with an attachment
+    gets it as a file before the question."""
+    out = []
+    for zeile in pfad.read_text(encoding="utf-8").splitlines():
+        if not zeile.strip():
+            continue
+        k = json.loads(zeile)
+        a = {"id": k["id"], "art": f"Kontrast {k['bereich']}", "frage": k["frage"], "sitzung": k["id"], "web": False, "keine_ablehnung": True, "nicht_leer": True, "frei": True, "referenz": k["referenz"],  # frei: steps of a calculation are no invented figures
+             **{x: k[x] for x in _KONTRAST_PRUEFUNGEN if x in k}}
+        if (an := k.get("anhang")):
+            a["vorher"] = [(an["name"], (lambda text=an["text"]: text.encode("utf-8")))]
+        out.append(a)
+    return out
 
 
 def umgebung(lab) -> dict:
@@ -382,7 +405,7 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
         pr = K.evaluate(a, {"answer": r.get("answer", ""), "status": r.get("status", ""), "dateien": r.get("dateien") or [], "datei_inhalt": gelesen}, erlaubt_text if satz in ("alltag", "alltag2") else "")
         res = {"id": a["id"], "art": a["art"], "bestanden": pr["bestanden"], "gruende": pr["gruende"], "klasse": K.fehlerklasse(a, r.get("answer", ""), r.get("status", ""), pr["gruende"]), "sekunden": round(time.monotonic() - t0, 1), "tokens": r.get("tokens"), "werkzeug": r.get("werkzeug"),
                "kern": r.get("kern") or None, "lade_s": r.get("lade_s"), "ttft_s": r.get("ttft_s"),
-               "belege": [{"n": b.get("n"), "titel": str(b.get("titel", ""))[:120], "url": b.get("url", ""), "auszug": str(b.get("auszug", ""))[:400]} for b in (r.get("belege") or [])[:6]], "antwort": (r.get("answer") or "")[:2000 if satz in ("alltag", "alltag2", "erste") else 500], "fehler": fehler, **({"sitzung": a.get("sitzung"), "frage": a["frage"], "datei": (r.get("dateien") or [{}])[0].get("name"), "datei_text": ((gelesen or {}).get("text") or "")[:1500]} if satz in ("alltag", "alltag2") else {}), "speicher_mb": r.get("peak_mb") or r.get("speicher_mb")}
+               "belege": [{"n": b.get("n"), "titel": str(b.get("titel", ""))[:120], "url": b.get("url", ""), "auszug": str(b.get("auszug", ""))[:400]} for b in (r.get("belege") or [])[:6]], "antwort": (r.get("answer") or "")[:2000 if satz in ("alltag", "alltag2", "erste", "kontrast") else 500], **({"referenz": a["referenz"]} if a.get("referenz") else {}), "fehler": fehler, **({"sitzung": a.get("sitzung"), "frage": a["frage"], "datei": (r.get("dateien") or [{}])[0].get("name"), "datei_text": ((gelesen or {}).get("text") or "")[:1500]} if satz in ("alltag", "alltag2") else {}), "speicher_mb": r.get("peak_mb") or r.get("speicher_mb")}
         z = (r.get("kern") or {}).get("zeiten") or {}
         frist = lab.kern_frist() or 60.0
         res.update({"zeit_ueberschritten": bool(not pr["bestanden"] and res["sekunden"] >= frist * 0.97), "modell_s": z.get("modell_s"), "werkzeug_s": round((z.get("werkzeug_s") or 0) + (z.get("netz_s") or 0), 2),

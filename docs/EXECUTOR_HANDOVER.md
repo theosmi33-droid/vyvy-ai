@@ -2,6 +2,17 @@
 
 Kurzfassung vom 15.12.2026; sie ersetzt die frühere, längere Übergabe (unverändert unter `research/archive/EXECUTOR_HANDOVER_bis_2026-12-15.md`, nur bei Bedarf lesen). Sie enthält Ziel, Gründe, Entscheidungen und Qualitätstore, aber keine Messwerte und keinen Tagesstand: Zahlen und Zustände stehen in den maschinenlesbaren Quellen (Abschnitt 6). Die verbindlichen Regeln (Freeze, Kosten, Gewichte, Landen, Freigabe) stehen nur in `CLAUDE.md`. Wenn Sie dieses Dokument ändern, ersetzen Sie Überholtes, statt Nachträge anzuhängen.
 
+## 0. Übergeordneter Entwicklungsauftrag (Vyvy-Executor, Eigentümer 18.12.2026)
+
+Vyvy wird zum bestmöglichen lokalen, universellen DACH-Büroassistenten und Shadow-AI-Ersatz entwickelt, innerhalb der Regeln dieses Repositorys.
+
+- **Erfolgskriterium:** wie viele reale Büroaufgaben Mitarbeiter vollständig mit Vyvy erledigen, ohne eine externe KI zu brauchen (Ersatzquote, `tools/lab_suite.py`).
+- **Maßstab:** die Antwort eines großen Assistenten. Der Eigentümer nennt ChatGPT als qualitativen Vergleich und den Entwicklungsagenten als Benchmark. Fachliche Aussagen werden unabhängig an amtlichen Quellen geprüft (Gesetzestexte von gesetze-im-internet.de, RIS, Fedlex), nicht am Vergleichsdienst. Ein Vergleich über einen fremden Dienst mit dem Konto des Eigentümers nur nach dessen ausdrücklicher Freigabe.
+- **Entwicklungssatz:** `data/vyvy_kontrasttests.jsonl` (Satz `kontrast`): Büroaufgaben mit Referenzantwort und, bei Recht und Steuer, der geprüften Quelle; bewertet nach Kernaussagen, nie nach Wortlaut. Er wird systematisch erweitert; aus ihm darf korrigiert werden, er ist kein Abnahmesatz.
+- **Arbeitsweise:** allgemeine Fähigkeiten statt Sonderfälle (keine Behandlung bestimmter Dateien, Namen, Zahlen oder erwarteter Antworten). Das Programm rechnet, was eindeutig berechenbar ist (Daten, Fristen, Summen, Zählerstände, Arbeitszeiten), und gibt das Ergebnis als Quelle; das Modell versteht, ordnet zu, extrahiert und formuliert frei. Keine Übersteuerung, keine starren Antwortmuster, keine unnötigen Werkzeugsperren; jedes Werkzeug, das nicht gebraucht wird, kostet einen Modellaufruf.
+- **Nachweis:** jede Verbesserung an tatsächlich erzeugten Antworten des eingefrorenen Modells gemessen (Fehler reproduzieren, Gegenprobe ohne Änderung, positive und negative Tests, Antwortweg mit Edge, Regressionsmatrix, öffentlicher Testlauf).
+- **Grenzen:** Modell-Freeze bis 31.12.2026 (Edge Gemma 4 E2B q40-ple-q3 mit 4.096 Token, Professional Gemma 4 E4B q40-ple-q3 mit 8.192 Token, Rückfallmodelle bleiben), Freigabetore nie abschwächen, Prompt-Änderungen nur über die Optimierung (`tools/prompt_opt.py`), der Baustein „stil“ bleibt, keine Shell-Variablen in gh-Befehlen, keine laufenden Gespräche von Menschen im Labor verwerfen, keine Ergebnisse erfinden.
+
 ## 1. Wozu es Vyvy gibt
 
 Vyvy ist die lokale deutsche Sprachschicht einer Büroanwendung (im Repository „Partneranwendung“ genannt). Es soll Menschen im Büro täglich Arbeitszeit sparen und einen großen Teil dessen ersetzen, wofür sie sonst einen externen KI-Chatdienst öffnen: Termine, Aufgaben, Zeiten, Excel-Summen, PDF-Fragen, E-Mails verstehen und beantworten, Sprachnotizen in Aufgaben verwandeln, Dokumente vergleichen, Informationen aus dem Datenbestand finden. Alles lokal, ohne Pflicht zu einem Anbieter, auf gewöhnlichen Bürorechnern.
