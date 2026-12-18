@@ -232,7 +232,7 @@ def chat(data: Path, question: str, backend: str | None = None, allgemein: bool 
     a = Assistant(model, d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY)
     ordner = data / "dateien"
     a.datei_sink = lambda art, name, inhalt: dateien.erzeuge(art, name, inhalt, ordner)  # a file the person asked for lands in the data folder, nowhere else
-    allgemein = os.environ.get("VYVY_ALLGEMEIN") == "1" if allgemein is None else allgemein
+    modus = None if allgemein is None else ("zentral" if allgemein else "aus")  # None: the product's standard way (core/produktweg.json, VYVY_MODUS, VYVY_ALLGEMEIN)
     pfad = _gespraech_pfad(data, gespraech) if gespraech else None
     try:
         verlauf = json.loads(pfad.read_text(encoding="utf-8")) if pfad and pfad.is_file() else []
@@ -245,7 +245,7 @@ def chat(data: Path, question: str, backend: str | None = None, allgemein: bool 
         data.mkdir(parents=True, exist_ok=True)
         gedaechtnis = Gedaechtnis(str(data / "gedaechtnis.sqlite3"))
     try:
-        ans = dialog.antworte(a, acc.ANNA, question, acc.CATALOG, modus="zentral" if allgemein else "aus", gedaechtnis=gedaechtnis, lernen=lernen, verlauf=verlauf, frist=60.0)
+        ans = dialog.antworte(a, acc.ANNA, question, acc.CATALOG, modus=modus, gedaechtnis=gedaechtnis, lernen=lernen, verlauf=verlauf, frist=60.0)
     finally:
         if hasattr(model, "close"):
             model.close()
@@ -262,7 +262,7 @@ def chat(data: Path, question: str, backend: str | None = None, allgemein: bool 
     if not state.get("qualified"):
         notes.append("Entwicklungsstand: nicht freigegeben, bitte Antworten prüfen.")
     return {"command": "chat", "ok": True, "status": ans.status, "text": ans.text, "sources": ans.sources, "notes": notes, "seconds": round(time.monotonic() - t0, 2), "path": ans.trace.get("path", {}).get("taken"),
-            "files": [{"name": f["name"], "path": f["pfad"]} for f in (ans.trace.get("dateien") or [])], "general": bool(allgemein)}
+            "files": [{"name": f["name"], "path": f["pfad"]} for f in (ans.trace.get("dateien") or [])], "general": ans.trace.get("modus") != "aus", "mode": ans.trace.get("modus")}
 
 
 def diagnose(data: Path) -> dict:
@@ -350,7 +350,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--backend", default=None, choices=["auto", "litert", "llama", "llama_url", "stand_in", "none"])
     ap.add_argument("--purge-data", action="store_true")
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--allgemein", action="store_true", help="chat: der allgemeine Problemlöser antwortet zuerst (wie im persönlichen Labor); ohne: nur der etablierte Router")
+    ap.add_argument("--allgemein", action="store_true", help="chat: der allgemeine Problemlöser antwortet zuerst (Modus zentral)")
+    ap.add_argument("--router", action="store_true", help="chat: nur der etablierte Router (Modus aus); ohne beide Schalter gilt der Standardweg aus core/produktweg.json bzw. VYVY_MODUS")
     ap.add_argument("--gespraech", default=None, help="chat: Name eines Gesprächs im Datenordner (frühere Runden werden gelesen, diese wird angefügt)")
     ap.add_argument("--lernen", action="store_true", help="chat: Zustimmung zum Gedächtnis (Datei im Datenordner); ohne wird nichts gemerkt")
     a = ap.parse_args(argv)
@@ -358,7 +359,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.command == "setup":
         rep = setup(data, a.package, a.public_key_file, a.backend or "auto")
     elif a.command == "chat":
-        rep = chat(data, a.arg or "", a.backend, a.allgemein or None, a.gespraech, a.lernen)
+        rep = chat(data, a.arg or "", a.backend, True if a.allgemein else False if a.router else None, a.gespraech, a.lernen)
     elif a.command == "status":
         rep = status(data)
     elif a.command == "diagnose":

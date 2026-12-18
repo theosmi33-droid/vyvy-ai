@@ -396,10 +396,10 @@ class Lab:
             if mode == "A":
                 if self.backend is not None and chat is not None:
                     self.assistant.chat = self.assistant.route_chat = chat
-                modus = "zentral" if (self.zentral and self.experimental) else "ergaenzend" if self.experimental else "aus"
+                modus = None if getattr(self, "produktstandard", False) else "zentral" if (self.zentral and self.experimental) else "ergaenzend" if self.experimental else "aus"  # way S: exactly the product's setting
                 a = dialog.antworte(self.assistant, WHO, question, self.catalog, modus=modus, web=self.web_search, gedaechtnis=self.gedaechtnis, lernen=self.lernen, nativ=self.kern_nativ, abbruch=self.cancelled,
                                     verlauf=self.sessions[self.current].setdefault("verlauf", []), melde=on_step, frist=self.kern_frist(),
-                                    fehlende_quelle=self._unconnected, rueckfall=self.rueckfall, start=self.startkontext())  # the same entry as the product (vyvy_core/dialog.py)
+                                    fehlende_quelle=self._unconnected, rueckfall=None if getattr(self, "produktstandard", False) else self.rueckfall, start=self.startkontext())  # the same entry as the product (vyvy_core/dialog.py)
                 text, status = a.text, a.status
                 tool = "kern" if a.trace.get("tool") == "kern" else (a.trace.get("route") or {}).get("tool") or a.trace.get("tool") or ""
                 kern_tried = bool(a.trace.get("kern_versucht"))
@@ -683,7 +683,7 @@ def main(argv: list[str] | None = None) -> int:
     su.add_argument("--class", dest="klass", choices=("edge", "professional"), default="edge")
     su.add_argument("--server", required=True)
     su.add_argument("--models-dir", type=Path, default=Path.home() / "lab-models")
-    su.add_argument("--weg", choices=("O", "R", "P", "Z", "K", "N"), required=True)  # K: the core alone, no router behind it; O: the official model file, loaded and checked against its pinned hash
+    su.add_argument("--weg", choices=("O", "R", "P", "Z", "K", "N", "S"), required=True)  # K: the core alone, no router behind it; O: the official model file, loaded and checked against its pinned hash
     su.add_argument("--out", type=Path, required=True)
     su.add_argument("--ids", nargs="*", default=None)
     su.add_argument("--erste-angaben", default="", help='the answers of the getting-to-know the run starts with, JSON ({"anrede": "du", "land": "AT", …}); empty: none')

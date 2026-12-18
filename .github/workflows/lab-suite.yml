@@ -30,7 +30,7 @@ on:
         type: string
         default: '[""]'
       wege:
-        description: "ways as a JSON list: O = official model without the core, R = frozen file without the core, P = router only, Z = core with the router behind it, K = core alone, N = core with native function calls"
+        description: "ways as a JSON list: O = official model without the core, R = frozen file without the core, P = router only, Z = core with the router behind it, K = core alone, N = core with native function calls, S = the product's standard way (core/produktweg.json)"
         type: string
         default: '["O","R","P","Z","N"]'
 

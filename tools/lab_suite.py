@@ -182,7 +182,10 @@ WEGE = {"O": ("C", {"experimental": False, "zentral": False, "kern_nativ": False
         "R": ("B", {"experimental": False, "zentral": False, "kern_nativ": False}), "P": ("A", {"experimental": False, "zentral": False, "kern_nativ": False}),
         "Z": ("A", {"experimental": True, "zentral": True, "kern_nativ": False, "rueckfall": True}),
         "K": ("A", {"experimental": True, "zentral": True, "kern_nativ": False, "rueckfall": False}),  # the core alone: no router behind it
-        "N": ("A", {"experimental": True, "zentral": True, "kern_nativ": True})}
+        "N": ("A", {"experimental": True, "zentral": True, "kern_nativ": True}),
+        "S": ("A", {"produktstandard": True, "kern_nativ": False})}  # the product's standard way as core/produktweg.json and VYVY_MODUS set it: what the product really runs
+for _w, (_m, _f) in WEGE.items():
+    _f.setdefault("produktstandard", False)
 
 
 def alle() -> list[dict]:

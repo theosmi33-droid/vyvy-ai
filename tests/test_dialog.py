@@ -189,7 +189,7 @@ def test_a_text_about_a_reminder_is_a_text_to_write_and_no_reminder_for_the_pers
 def test_the_router_does_not_answer_behind_the_solver_by_default_in_the_lab_and_the_product():
     import inspect
 
-    assert inspect.signature(dialog.antworte).parameters["rueckfall"].default is False
+    assert inspect.signature(dialog.antworte).parameters["rueckfall"].default is None and dialog.standardweg({})[1] is False  # the default comes from core/produktweg.json (one place) and is off
     import cloud_lab as L
 
     lab = L.Lab("http://127.0.0.1:1", "http://127.0.0.1:1", meta={"profil": "TEST"}, chats={})
@@ -197,3 +197,27 @@ def test_the_router_does_not_answer_behind_the_solver_by_default_in_the_lab_and_
     import lab_suite as S
 
     assert S.WEGE["Z"][1]["rueckfall"] is True and S.WEGE["K"][1]["rueckfall"] is False  # the comparison stays measurable
+
+
+def test_standardweg_an_einer_stelle_und_uebersteuerbar():
+    """Eigentümerauftrag 18.12.2026: Labor und Produkt dürfen keine unterschiedliche Intelligenz haben. Der Standardweg steht in core/produktweg.json; VYVY_MODUS und VYVY_ALLGEMEIN übersteuern."""
+    import json as _json
+
+    cfg = _json.loads(dialog.PRODUKTWEG.read_text(encoding="utf-8"))
+    assert dialog.standardweg({}) == (cfg["standard_modus"], bool(cfg["rueckfall"]))
+    assert dialog.standardweg({"VYVY_MODUS": "zentral"})[0] == "zentral" and dialog.standardweg({"VYVY_MODUS": "aus", "VYVY_ALLGEMEIN": "1"})[0] == "aus"
+    assert dialog.standardweg({"VYVY_ALLGEMEIN": "1"})[0] == "zentral" and dialog.standardweg({"VYVY_ALLGEMEIN": "0"})[0] == "aus"
+    with pytest.raises(ValueError):
+        dialog.standardweg({"VYVY_MODUS": "irgendwie"})
+
+
+def test_ohne_modus_gilt_der_standardweg(monkeypatch):
+    def chat(msgs, s):
+        return '{"tool": "none"}'
+
+    monkeypatch.setenv("VYVY_MODUS", "aus")
+    a = dialog.antworte(_assistent(Scripted(chat)), acc.ANNA, "Erkläre mir Skonto.", acc.CATALOG)
+    assert a.trace["modus"] == "aus" and a.trace["kern_versucht"] is False
+    monkeypatch.setenv("VYVY_MODUS", "zentral")
+    z = dialog.antworte(_assistent(Scripted(lambda m, s: '{"aktion": "antwort", "args": [], "weitere": [], "art": "wissen", "text": "Skonto ist ein Preisnachlass bei schneller Zahlung."}')), acc.ANNA, "Erkläre mir Skonto.", acc.CATALOG)
+    assert z.trace["modus"] == "zentral" and z.trace["kern_versucht"] is True

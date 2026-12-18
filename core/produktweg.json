@@ -1,0 +1,8 @@
+{
+ "schema": 1,
+ "standard_modus": "aus",
+ "rueckfall": false,
+ "stand": "18.12.2026",
+ "note": "Der Antwortweg des Produkts, an EINER Stelle (vyvy_core/dialog.antworte ohne ausdrücklichen Modus; product.chat; Laborweg S). aus = Router allein (bisheriger Freigabeumfang A11), zentral = allgemeiner Kern zuerst (Laborweg K), mit rueckfall der Router dahinter (Laborweg Z), ergaenzend = Router zuerst, Kern danach. Übersteuern: Umgebungsvariable VYVY_MODUS (aus, zentral, ergaenzend) oder das ausdrückliche Argument; VYVY_ALLGEMEIN=1/0 bleibt als älterer Schalter gültig. Der Eigentümer hat am 18.12.2026 die bedingte Umstellung auf den Kern genehmigt (Regel: mehr vollständig gelöste Aufgaben als P, Paare mindestens gleich, keine kritische oder ungeklärte sicherheitsrelevante Verschlechterung; ein Rückfall umgeht nie eine Sicherheitsentscheidung, Berechtigung oder begründete Enthaltung). Externe Produktfreigabe und STABLE bleiben beim Eigentümer.",
+ "entscheidung": {"stand": "offen", "messung": "Kontrast 50281666602, Paare 50281676554 (b6482726, Edge, Wege P, K, Z)"}
+}

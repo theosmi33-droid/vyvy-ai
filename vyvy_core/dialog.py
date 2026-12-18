@@ -15,7 +15,10 @@ Modes:
 
 from __future__ import annotations
 
+import json
+import os
 import re
+from pathlib import Path
 from typing import Callable
 
 from . import gedaechtnis as G
@@ -25,12 +28,28 @@ from .router import Answer, Assistant
 
 _SCHREIBT = re.compile(r"(?i)^\W*(?:bitte\s+)?(?:schreib|formulier|verfass|entwirf|entwerf|setz)\w*")  # "Schreibe eine Erinnerung an einen Kunden …" is a text to write, no reminder for the person
 MODI = ("zentral", "ergaenzend", "aus")
+PRODUKTWEG = Path(__file__).resolve().parent.parent / "core" / "produktweg.json"
 
 
-def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus: str = "aus", web: bool = False, gedaechtnis=None, lernen: bool = False, nativ: bool = False, abbruch=None,
-             verlauf: list | None = None, melde=None, frist: float | None = None, fehlende_quelle: Callable[[str], str] | None = None, rueckfall: bool = False, start: dict | None = None) -> Answer:
+def standardweg(env=None) -> tuple[str, bool]:
+    """The product's way when the caller names none: VYVY_MODUS (aus, zentral, ergaenzend), else the older switch VYVY_ALLGEMEIN (1 = zentral, 0 = aus), else core/produktweg.json. One place,
+    so that the product, the lab (way S) and the partner application cannot answer with different intelligence. Returns (modus, rueckfall)."""
+    env = os.environ if env is None else env
+    cfg = json.loads(PRODUKTWEG.read_text(encoding="utf-8"))
+    modus = env.get("VYVY_MODUS") or {"1": "zentral", "0": "aus"}.get(env.get("VYVY_ALLGEMEIN", ""), "") or cfg["standard_modus"]
+    if modus not in MODI:
+        raise ValueError(f"VYVY_MODUS: {', '.join(MODI)}")
+    return modus, bool(cfg.get("rueckfall"))
+
+
+def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus: str | None = None, web: bool = False, gedaechtnis=None, lernen: bool = False, nativ: bool = False, abbruch=None,
+             verlauf: list | None = None, melde=None, frist: float | None = None, fehlende_quelle: Callable[[str], str] | None = None, rueckfall: bool | None = None, start: dict | None = None) -> Answer:
     """The answer to one utterance. `verlauf` is the list of the conversation the solver reads next time (the caller keeps it; this function appends the turn); `gedaechtnis` the person's memory (used only with
     `lernen`, the person's consent); `rueckfall=True` lets the router answer behind a solver that found no checked answer (off by default: measured 17.12.2026, it added no solved task and sometimes a confident wrong one, e.g. the sum of a whole column for one department); `fehlende_quelle(tool)` names a source that is not connected ("Ein Kalender"), so that "no appointments" is never said about a calendar that does not exist."""
+    if modus is None or rueckfall is None:  # the product's standard way (core/produktweg.json, VYVY_MODUS)
+        std_modus, std_rueckfall = standardweg()
+        modus = std_modus if modus is None else modus
+        rueckfall = std_rueckfall if rueckfall is None else rueckfall
     if modus not in MODI:
         raise ValueError(f"Modus: {', '.join(MODI)}")
     verlauf = verlauf if verlauf is not None else []
@@ -65,4 +84,5 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
         a = Answer("abstained", f"{fehlt} ist nicht verbunden, deshalb kann ich dazu nichts sagen.", trace={"route": {"tool": "none"}, "unconnected": fehlt})
     verlauf.extend([{"role": "user", "content": utterance}, {"role": "assistant", "content": a.text[:800]}])
     a.trace["kern_versucht"] = versucht
+    a.trace["modus"] = modus
     return a
