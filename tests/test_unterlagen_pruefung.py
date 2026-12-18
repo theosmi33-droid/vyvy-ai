@@ -244,3 +244,13 @@ def test_rechnungspruefung_und_zeitraeume():
     t = U.befunde("Wer ist gleichzeitig weg?", z, HEUTE)[0]
     assert "Dora und Emil gleichzeitig vom 14.05.2027 bis 14.05.2027" in t and "Frida" not in t
     assert "keine Überschneidung" in U.befunde("Überschneiden sich die Urlaube?", "[P]\nName;von;bis\nA;01.01.2027;02.01.2027\nB;03.01.2027;04.01.2027\n", HEUTE)[0]
+
+
+def test_eine_terminfrage_ohne_vertragswort_bekommt_die_frist_wenn_die_unterlage_von_einem_vertrag_spricht():
+    """Fehlerklasse Absichtserkennung (Kontrastpaar 04B, 18.12.2026): „Bis wann muss sie eingehen?“ nennt die Kündigung nur über das Fürwort; die Fristrechnung lief deshalb nicht. Varianten und Gegenbeispiele."""
+    klausel = "[Vertragsklausel]\nDie Laufzeit endet am 31.01.2028. Die Kündigung muss vier Wochen vor Ablauf beim Anbieter eingehen. Monatspreis 37,50 EUR."
+    for frage in ("Bis wann muss sie eingehen und was kosten drei Monate zum genannten Preis?", "Wann muss das spätestens beim Anbieter sein?", "Was ist der letzte Tag dafür?"):
+        assert any("03.01.2028" in b for b in U.befunde(frage, klausel, HEUTE)), frage
+    assert U.befunde("Was kosten drei Monate zum genannten Preis?", klausel, HEUTE) == []  # no date asked
+    assert U.befunde("Bis wann muss das Protokoll verschickt werden?", "[Protokoll]\nBesprechung am 03.12.2026, anwesend: Weber, Lang.", HEUTE) == []  # no contract in the material
+    assert any("03.01.2028" in b for b in U.befunde("Bis wann muss sie eingehen?", "", HEUTE, gespraech="Die Laufzeit endet am 31.01.2028, Kündigung vier Wochen vor Ablauf."))  # the clause stood earlier in the conversation

@@ -248,11 +248,12 @@ class Lab:
         return self.sessions[self.current]["logs"]
 
     SOURCES = {"calendar_day": "Ein Kalender", "calendar_find": "Ein Kalender", "tasks_overdue": "Eine Aufgabenliste", "tasks_find": "Eine Aufgabenliste", "time_sum": "Eine Zeiterfassung"}
+    SOURCE_ROWS = {"calendar_day": "events", "calendar_find": "events", "tasks_overdue": "task_rows", "tasks_find": "task_rows", "time_sum": "times"}
 
     def _unconnected(self, tool: str) -> str:
         if self.demo:
             return ""
-        if tool in self.SOURCES:
+        if tool in self.SOURCES and not getattr(self.data, self.SOURCE_ROWS[tool], None):  # a source counts as connected when it holds rows (pair 09B, 18.12.2026: the test calendar of the case was called "not connected")
             return self.SOURCES[tool]
         if tool in ("mail_summary", "mail_draft") and not self.catalog["mails"]:
             return "Ein Postfach"

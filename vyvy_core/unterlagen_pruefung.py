@@ -16,6 +16,7 @@ from . import angaben as A
 
 PRUEF_FRAGE = re.compile(r"(?i)\b(?:prüf\w*|pruef\w*|plausib\w*|stimmt\w*|stimmig\w*|schlüssig\w*|schluessig\w*|konsistent\w*|nachvollziehbar\w*|richtig\w*|zulässig\w*|zulaessig\w*|erlaubt|eingehalten|rechtmäßig\w*|fehler\w*|fehlt|fehlen\w*|gleichzeitig|überschneid\w*|ueberschneid\w*|überlapp\w*|auffällig\w*|auffaellig\w*|unstimmig\w*|widerspr\w*|korrekt\w*|lücke\w*|luecke\w*|vollständig\w*|kontrollier\w*)\b")
 FRIST_FRAGE = re.compile(r"(?i)\b(?:kündig\w*|kuendig\w*|laufzeit\w*|vertragsende|vertragsablauf|verläng\w*|verlaeng\w*|frist\w*|wann\s+endet|läuft\s+\w*\s*aus)\b")
+TERMIN_FRAGE = re.compile(r"(?i)\b(?:bis\s+wann|bis\s+zu\s+welchem|wann\s+(?:muss|müssen|muessen|sollte|spätestens|spaetestens)|spätestens|spaetestens|letzte[rn]?\s+tag|deadline)\b")  # a question about a date that names no contract word itself (kontrast pair 04B, 18.12.2026: „Bis wann muss sie eingehen?“ about the notice in the clause)
 _ZAHL_WORT = A.ZAHLWORT | {"elf": 11, "zwölf": 12, "zwoelf": 12, "achtzehn": 18, "vierundzwanzig": 24, "sechsunddreißig": 36}
 
 
@@ -402,6 +403,6 @@ def befunde(anfrage: str, pool: str, heute: str, land: str = "", gespraech: str 
     elif AUFGABEN_FRAGE.search(anfrage):
         for titel, text in dokumente(pool):
             out += aufgaben(titel, text)
-    if FRIST_FRAGE.search(anfrage):
+    if FRIST_FRAGE.search(anfrage) or (TERMIN_FRAGE.search(anfrage) and FRIST_FRAGE.search(gespraech + "\n" + pool)):  # a date question about a contract the material or the conversation names
         out += vertragsfristen(gespraech + "\n" + anfrage + "\n" + pool, heute)  # an end date the person named before counts (kontrast pair 12B)
     return out

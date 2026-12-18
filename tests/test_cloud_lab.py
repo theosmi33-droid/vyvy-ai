@@ -1,5 +1,6 @@
 """Cloud-Labor: Dateien werden im Speicher gelesen und als isolierte Testdaten bereitgestellt, die drei Modi sind getrennt, der Bericht enthält keinen Dateiinhalt."""
 
+import datetime as dt
 import json
 import sys
 from pathlib import Path
@@ -421,3 +422,13 @@ def test_the_suite_reports_speed_in_steps_apart_from_correctness():
     assert t["alle"] == {"bis 5 s": 25.0, "bis 10 s": 25.0, "bis 30 s": 25.0, "bis 60 s": 0.0, "über 60 s": 25.0}
     assert t["einfach"]["bis 5 s"] == 33.3 and t["einfach"]["bis 30 s"] == 33.3 and t["einfach"]["über 60 s"] == 0.0
     assert S.zusammenfassung([{**r, "bestanden": True, "klasse": "richtig"} for r in rs])["tempo"] == t
+
+
+def test_eine_quelle_mit_eintraegen_gilt_als_verbunden():
+    """Messfehler 18.12.2026 (Kontrastpaar 09B): der Testkalender eines Falls hieß „nicht verbunden“, P scheiterte daran. Leer bleibt „nicht verbunden“, mit Einträgen nie."""
+    lb, _ = lab({"tool": "calendar_day", "date": "morgen"}, demo=False)
+    assert lb._unconnected("calendar_day") == "Ein Kalender" and lb._unconnected("tasks_overdue") == "Eine Aufgabenliste"
+    lb.data.events = [{"id": "t0", "tenant": "t1", "user": "lab", "date": (lb.today + dt.timedelta(days=1)).isoformat(), "start": "11:00", "title": "Werkstatt"}]
+    assert lb._unconnected("calendar_day") == "" and lb._unconnected("calendar_find") == "" and lb._unconnected("tasks_overdue") == "Eine Aufgabenliste"
+    r = lb.ask("A", "Was habe ich morgen im Kalender?")
+    assert "nicht verbunden" not in r["answer"] and "Werkstatt" in r["answer"], r
