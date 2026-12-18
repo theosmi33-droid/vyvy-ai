@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "github_read": true,
- "count": 97,
+ "count": 99,
  "archived": [
   {
    "file": "litert-bytes.yml",
@@ -5127,6 +5127,82 @@
    "required_status_check": false,
    "recommendation": "keep",
    "reason": "geschützt: Vision-Abnahme offen (rc_scope_open)",
+   "way_back": "-"
+  },
+  {
+   "file": "vyvy-adapter-result.yml",
+   "name": "Vyvy adapter result (reads the private kernel, publishes measurements only)",
+   "purpose": "Reads the status and, when finished, the output of the private Kaggle kernel of vyvy-adapter-train.yml on this runner. Only the log of the run and its manifest (numbers, hashes, parameter names) become the job summary and a small artifact; the adapter files an",
+   "repo_map_state": "aktuell",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": false,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "docs": [
+     "docs/REPO_MAP.md"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "vyvy-adapter-metrics"
+    ],
+    "consumed": []
+   },
+   "secrets": [
+    "KAGGLE_API_TOKEN",
+    "KAGGLE_USERNAME"
+   ],
+   "experiments": [],
+   "external": [
+    "kaggle"
+   ],
+   "github": {},
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "laut Repository-Karte aktuell",
+   "way_back": "-"
+  },
+  {
+   "file": "vyvy-adapter-train.yml",
+   "name": "Vyvy adapter training (Kaggle, Edge E2B)",
+   "purpose": "Owner decision 18.12.2026 (chat: \"Ja, Kaggle-Kontingent\"): one LoRA experiment on the frozen original revision of Gemma 4 E2B, on the free Kaggle quota, 0 EUR, no local training. Started by hand only; it is not part of the former adapter line (no push trigger,",
+   "repo_map_state": "aktuell",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": false,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "docs": [
+     "docs/REPO_MAP.md"
+    ]
+   },
+   "artifacts": {
+    "produced": [],
+    "consumed": []
+   },
+   "secrets": [
+    "KAGGLE_API_TOKEN",
+    "KAGGLE_USERNAME"
+   ],
+   "experiments": [],
+   "external": [
+    "kaggle"
+   ],
+   "github": {},
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "laut Repository-Karte aktuell",
    "way_back": "-"
   },
   {
