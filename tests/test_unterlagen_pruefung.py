@@ -103,3 +103,4 @@ def test_eine_antwort_aus_den_befunden_ist_kein_allgemeinwissen():
     text = "[V]\nDie Mindestvertragslaufzeit endet 12 Monate nach Lieferbeginn. Die Kündigungsfrist beträgt 4 Wochen."
     r = K.loese(modell, "Mein Lieferbeginn ist der 01.02.2027. Bis wann muss ich kündigen?", HEUTE, pruef_text=text)
     assert r["status"] == "answered" and "03.01.2028" in r["text"] and len(gesehen) == 1
+    assert "Allgemeinwissen" not in r["text"]  # live 18.12.2026: the answer from the contract was marked as general knowledge
