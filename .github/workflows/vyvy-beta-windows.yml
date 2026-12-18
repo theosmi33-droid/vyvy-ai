@@ -103,7 +103,7 @@ jobs:
           sys.exit(1 if 'llama-server.exe' in out else 0)
           "
           tail -20 C:/work/vydata/logs/server.log | tee dist/server-selbsttest.log
-      - name: Double-click file up to the question for the model file (no model: the hint must name the way)
+      - name: Double-click file up to the question for the model file (without the model file the hint must name the way)
         run: |
           set -euo pipefail
           mkdir -p C:/work/lad
