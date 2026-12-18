@@ -50,7 +50,7 @@ def test_ohne_pruefauftrag_oder_ohne_staende_nichts():
 def test_abstimmung_mit_mehr_stimmen_als_anwesenden():
     p = "[Protokoll]\nVereinssitzung\nAnwesend: 3\nTOP 1: Beschluss Sommerfest\nAbstimmung: 4 Ja, 1 Nein, 0 Enthaltungen\nTOP 2\nAbstimmung: 2 Ja / 0 Nein / 1 Enthaltung"
     t = U.befunde("Stimmt das Protokoll?", p, HEUTE)[0]
-    assert "5 Stimmen, aber nur 3 Personen anwesend" in t and "3 Stimmen bei 3 Anwesenden, möglich" in t
+    assert "4 Ja-Stimmen, 1 Nein-Stimmen, 0 Enthaltungen – zusammen 5 abgegebene Stimmen, laut Protokoll aber nur 3 Personen anwesend" in t and "zusammen 3 abgegebene Stimmen bei 3 Anwesenden, möglich" in t
     assert U.befunde("Stimmt das Protokoll?", "[P]\nAnwesend (1):\nAbstimmung: 2 Ja / 0 Nein", HEUTE)[0].count("1 Person anwesend") == 1
 
 
@@ -80,7 +80,7 @@ def test_der_kern_gibt_die_befunde_als_quelle_mit():
 def test_abstimmungen_auch_in_einer_zeile_und_tabellen_nur_fuer_die_pruefung():
     p = "[P] Anwesend (2): Anna, Ben TOP 1 Abstimmung: 2 Ja / 0 Nein TOP 2 Abstimmung: 3 Ja, 1 Nein, 1 Enthaltung TOP 3 erledigt"
     t = U.befunde("Ist das Protokoll plausibel?", p, HEUTE)[0]
-    assert "2 Stimmen bei 2 Anwesenden" in t and "5 Stimmen, aber nur 2 Personen" in t
+    assert "zusammen 2 abgegebene Stimmen bei 2 Anwesenden" in t and "zusammen 5 abgegebene Stimmen, laut Protokoll aber nur 2 Personen" in t
     gesehen = []
 
     def modell(msgs, schema, max_tokens, timeout=None, tools=None):
@@ -139,5 +139,5 @@ def test_aufgaben_mit_verantwortlichen_und_fristen_aus_dem_protokoll():
     p = ("[Protokoll]\nTOP 1 Beschluss Sommerfest Verantwortlich: Anna Schmidt, Frist: 20.09.2026 TOP 2 Budget Verantwortlich: Ben Kraus "
          "Aufgaben • TOP 1: Sommerfest — Anna Schmidt — bis 20.09.2026")
     t = U.befunde("Welche Aufgaben gibt es und wer ist verantwortlich?", p, HEUTE)[0]
-    assert t.count("Anna Schmidt bis 20.09.2026") == 1 and "Ben Kraus (Prüfhinweis: keine Frist genannt)" in t
+    assert t.count("Anna Schmidt bis 20.09.2026") == 1 and "„Sommerfest“: Anna Schmidt bis 20.09.2026" in t and "Ben Kraus (Prüfhinweis: keine Frist genannt)" in t
     assert U.befunde("Welche Aufgaben gibt es?", "[P]\nNur ein Text ohne Zuständigkeiten.", HEUTE) == []

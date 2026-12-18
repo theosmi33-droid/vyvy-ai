@@ -136,11 +136,11 @@ def abstimmungen(titel: str, text: str) -> list[str]:
             continue
         gesehen.add(schluessel)
         summe = sum(werte.values())
-        teile = " / ".join(f"{n} {k.capitalize() if k != 'enthaltung' else 'Enthaltungen'}" for k, n in werte.items())
-        if summe > anwesend:
-            out.append(f"Abstimmung {teile}: {summe} Stimmen, aber nur {anwesend} {'Person' if anwesend == 1 else 'Personen'} anwesend – das kann nicht stimmen")
+        teile = ", ".join(f"{n} {dict(ja='Ja-Stimmen', nein='Nein-Stimmen', enthaltung='Enthaltungen')[k]}" for k, n in werte.items())
+        if summe > anwesend:  # the parts first, the total named as a total (live 18.12.2026: "8 Stimmen für Ja" was read out of "5 Ja / 1 Nein / 2 Enthaltungen: 8 Stimmen")
+            out.append(f"Abstimmung mit {teile} – zusammen {summe} abgegebene Stimmen, laut Protokoll aber nur {anwesend} {'Person' if anwesend == 1 else 'Personen'} anwesend; das kann nicht stimmen")
         else:
-            out.append(f"Abstimmung {teile}: {summe} Stimmen bei {anwesend} Anwesenden, möglich")
+            out.append(f"Abstimmung mit {teile} – zusammen {summe} abgegebene Stimmen bei {anwesend} Anwesenden, möglich")
     return [f"Prüfung der Abstimmungen in {titel} (vom Programm gezählt): " + "; ".join(out) + "."] if out else []
 
 
@@ -215,14 +215,16 @@ def aufgaben(titel: str, text: str) -> list[str]:
     gefunden: dict[tuple[str, str], None] = {}
     for m in re.finditer(rf"(?i:verantwortlich|zuständig)\s*:\s*({_NAME})(?:\s*[,;]\s*(?i:frist|bis|termin|fällig)\s*:?\s*({_DATUM}))?", text):
         gefunden[(m.group(1).strip(), m.group(2) or "")] = None
-    for m in re.finditer(rf"[—–-]\s*({_NAME})\s*[—–-]\s*(?i:bis|frist:?)\s*({_DATUM})", text):
-        gefunden[(m.group(1).strip(), m.group(2))] = None
+    titel_von: dict[tuple[str, str], str] = {}
+    for m in re.finditer(rf"(?:^|[•\n*]|\s-\s)\s*(?:TOP\s*\d+\s*:\s*)?([^—–•\n]{{3,80}}?)\s*[—–]\s*({_NAME})\s*[—–]\s*(?i:bis|frist:?)\s*({_DATUM})", text):
+        gefunden[(m.group(2).strip(), m.group(3))] = None
+        titel_von[(m.group(2).strip(), m.group(3))] = m.group(1).strip(" :")
     for (name, frist) in [k for k in gefunden if not k[1]]:  # the same person with a deadline elsewhere: the deadline holds
         if any(n == name and f for n, f in gefunden):
             del gefunden[(name, frist)]
     if not gefunden:
         return []
-    teile = [f"{n} bis {f}" if f else f"{n} (Prüfhinweis: keine Frist genannt)" for n, f in gefunden]
+    teile = [(f"„{titel_von[(n, f)]}“: " if (n, f) in titel_von else "") + (f"{n} bis {f}" if f else f"{n} (Prüfhinweis: keine Frist genannt)") for n, f in gefunden]
     return [f"Aufgaben in {titel} (aus dem Text gelesen): " + "; ".join(teile) + "."]
 
 
