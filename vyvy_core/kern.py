@@ -1637,7 +1637,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     if (zw := zahlwoerter(anfrage + "\n" + kontext)):  # "zwei Nächte zu je 94 Euro", "drei Wochen": a number written as a word is a figure of the request (suite 50102349646 b01-1, b05-1)
         lauf.daten += "\n" + zw  # a source like the request; not in the conversation: a summary "in drei Stichpunkten" was then checked as a calculation (suites 50107540259, 50113520406: a05 refused)
     steuer = ""
-    if (_UMSATZSTEUER_FRAGE.search(anfrage) or (_UMSATZSTEUER_FRAGE.search(kontext) and suche_modul.rechtsraum(anfrage))) and not A.saetze(anfrage + "\n" + kontext + "\n" + pool):  # a rate the person's documents state is the rate (live 17.12.2026: an offer with "zzgl. 19 % Umsatzsteuer" was asked back for the country)  # also "Und wenn ich ihn in Deutschland kaufe?" after a net price (live 17.12.2026: the Austrian 298,80 again)  # a net or gross amount without a rate: the rate of the law is the source, never the model's memory (live 17.12.2026, region Austria: 249 Euro netto was calculated with 19 %)
+    if (re.search(r"\d|\b(?i:steuersatz|satz|sätze|prozent|wie\s+hoch|brutto|netto)\b", anfrage) or _UMSATZSTEUER_FRAGE.search(kontext)) and (_UMSATZSTEUER_FRAGE.search(anfrage) or (_UMSATZSTEUER_FRAGE.search(kontext) and suche_modul.rechtsraum(anfrage))) and not A.saetze(anfrage + "\n" + kontext + "\n" + pool):  # a rate the person's documents state is the rate (live 17.12.2026: an offer with "zzgl. 19 % Umsatzsteuer" was asked back for the country)  # also "Und wenn ich ihn in Deutschland kaufe?" after a net price (live 17.12.2026: the Austrian 298,80 again)  # a net or gross amount without a rate: the rate of the law is the source, never the model's memory (live 17.12.2026, region Austria: 249 Euro netto was calculated with 19 %)
         land = suche_modul.rechtsraum(anfrage) or suche_modul.rechtsraum(menschlich) or lauf.rechtsraum  # the country of this message, else one the person named before, else the region
         if land in A.UMSATZSTEUER and suche_modul.rechtsraum(anfrage):
             lauf.neue_saetze = A.saetze(A.umsatzsteuer(land))  # a rate the new message brings: an answer with the old result has not used it
@@ -1646,6 +1646,9 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
         if land not in A.UMSATZSTEUER:
             lauf.laender_offen = [A.UMSATZSTEUER[x][0] for x in A.UMSATZSTEUER]  # no country is assumed: the answer asks or gives the result for each
     befunde = "\n".join(U.befunde(anfrage, "\n\n".join(x for x in (pool, pruef_text) if x), heute, suche_modul.rechtsraum(anfrage) or lauf.rechtsraum)) if pool or pruef_text or U.FRIST_FRAGE.search(anfrage) else ""  # pruef_text: read by the checks only, never shown
+    if (recht := A.rechtsquellen(anfrage, suche_modul.rechtsraum(anfrage) or lauf.rechtsraum)):  # checked law instead of the model's memory (kontrast 18.12.2026: "jederzeit kündigen", "fünf Jahre")
+        befunde = "\n".join([befunde, *recht]).strip()
+        lauf.daten += "\n" + "\n".join(recht)
     lauf.befunde = befunde
     if befunde and not T.arith_intent(anfrage):  # the program has the result already and the request carries no calculation of its own: no calculator in this run (live 18.12.2026, contract:
         ws = [w for w in ws if w.name not in ("rechne", "prozent")]  # three refused rechne calls, 25 s, before the answer from the findings)

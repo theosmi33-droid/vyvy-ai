@@ -165,3 +165,31 @@ def test_stornierte_zeilen_zaehlen_nicht_und_jedes_fahrzeug_fuer_sich():
     b = U.befunde("Wo fehlt etwas?", p.replace("4;A;1200", "4;B;1200"), HEUTE)[0]
     assert "Lücke" not in b and "A: 50 km; B: 30 km" in b
     assert U.befunde("Wo fehlt etwas?", "[F]\nDatum;Start;Ende;Ziel\n1.3.;Ulm;Bonn;x\n2.3.;Bonn;Kiel;y\n3.3.;Kiel;Ulm;z", HEUTE) == []  # places, not readings
+
+
+def test_gepruefter_rechtsbestand_statt_modellwissen():
+    """Kontrast Edge 18.12.2026: ohne Quelle „jederzeit kündigen“, „fünf Jahre“ Aufbewahrung. Der Rechtsbestand gibt die im amtlichen Text gelesene Regel als Quelle; ohne Land jede mit ihrem Land."""
+    from vyvy_core import angaben as A
+
+    assert any("8 Jahre" in x for x in A.rechtsquellen("Wie lange müssen wir Buchungsbelege aufbewahren?"))
+    beide = A.rechtsquellen("Bis zu welchem Umsatz bin ich Kleinunternehmer?")
+    assert any("25.000" in x for x in beide) and any("55.000" in x for x in beide)
+    assert [x for x in A.rechtsquellen("Bis zu welchem Umsatz bin ich Kleinunternehmer?", "AT")] == [x for x in beide if "55.000" in x]
+    assert A.rechtsquellen("Schreib eine Einladung zum Sommerfest.") == []
+    gesehen = []
+
+    def modell(msgs, schema, max_tokens, timeout=None, tools=None):
+        gesehen.append(msgs[-1]["content"])
+        return json.dumps({"aktion": "antwort", "args": [], "art": "wissen", "text": "Buchungsbelege 8 Jahre, Jahresabschlüsse 10 Jahre, Geschäftsbriefe 6 Jahre."})
+
+    r = K.loese(modell, "Wie lange müssen wir Buchungsbelege, Jahresabschlüsse und Geschäftsbriefe aufbewahren?", HEUTE)
+    assert "§ 147 AO" in gesehen[0] and r["status"] == "answered" and "Allgemeinwissen" not in r["text"] and len(gesehen) == 1
+
+
+def test_umsatzsteuerbegriff_ohne_betrag_fragt_nicht_nach_dem_land():
+    """Kontrast k01: „Gutschrift im Sinne des Umsatzsteuerrechts“ löste die Steuersätze aller Länder und die Pflicht zur Länderrückfrage aus; die Frage nennt keinen Betrag und keinen Satz."""
+    def modell(msgs, schema, max_tokens, timeout=None, tools=None):
+        return json.dumps({"aktion": "antwort", "args": [], "art": "wissen", "text": "Eine Gutschrift stellt der Leistungsempfänger aus, wenn es vorher vereinbart ist (§ 14 Abs. 2 UStG)."})
+
+    r = K.loese(modell, "Was ist eine Gutschrift im Sinne des Umsatzsteuerrechts?", HEUTE)
+    assert r["status"] == "answered" and not any("kein Land genannt" in p for p in r["probleme"])

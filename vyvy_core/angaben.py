@@ -7,6 +7,8 @@ Nothing here decides what is asked – it only says what a written statement is.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import datetime as dt
 import re
 from decimal import Decimal
@@ -114,6 +116,26 @@ ARBEITSZEIT = {
 def mindestpause(land: str, arbeit_min: int) -> int:
     """The shortest break the law of a country requires for so many minutes of work in a day (0 below the first threshold)."""
     return max((pause for grenze, pause in ARBEITSZEIT[land]["pausen"] if arbeit_min > grenze), default=0)
+
+
+RECHTSBESTAND = Path(__file__).resolve().parent.parent / "core" / "rechtsbestand.json"
+_LAND_NAME = {"DE": "Deutschland", "AT": "Österreich", "CH": "Schweiz"}
+
+
+def rechtsquellen(anfrage: str, land: str = "") -> list[str]:
+    """The checked statements of law a request touches (core/rechtsbestand.json): an entry counts when the request holds a word of each of its groups. With a country (named or the region)
+    only that country's entries and the European ones; without one every matching entry, each with its country named – the answer can give each rule, nothing is assumed."""
+    import json
+
+    low = anfrage.lower()
+    out = []
+    for e in json.loads(RECHTSBESTAND.read_text(encoding="utf-8"))["eintraege"]:
+        if not all(any(w in low for w in gruppe) for gruppe in e["wenn"]):
+            continue
+        if land and e["land"] and e["land"] != land:
+            continue
+        out.append(f"Geprüfte Rechtsquelle ({e['quelle']}): {e['text']}")
+    return out
 
 
 def umsatzsteuer(land: str) -> str:
