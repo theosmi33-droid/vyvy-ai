@@ -155,3 +155,13 @@ def test_mit_fertigem_befund_ohne_eigene_rechnung_kein_taschenrechner():
     assert '"rechne"' not in schemas[0] and '"prozent"' not in schemas[0]
     K.loese(modell, "Mein Lieferbeginn ist der 01.02.2027, der Abschlag 80 Euro. Wie viel zahle ich bis zur Kündigung insgesamt, und bis wann muss ich kündigen?", HEUTE, pruef_text=text)
     assert '"rechne"' in schemas[1]  # the request carries a calculation of its own: the calculator stays
+
+
+def test_stornierte_zeilen_zaehlen_nicht_und_jedes_fahrzeug_fuer_sich():
+    """Kontrastpaar 07 (Paket des Eigentümers 18.12.2026): Spalten „Start“/„Ende“ ohne „km“, Status „storniert“; die Lücke zählt von der letzten gültigen Fahrt, die Summe ohne Storno."""
+    p = "[Fahrten.csv]\nZeile;Fahrzeug;Start;Ende;Status\n2;A;1000;1050;gültig\n3;A;1050;1100;storniert\n4;A;1200;1230;gültig"
+    t = U.befunde("Wie viele belegte Kilometer sind es und wo fehlt etwas?", p, HEUTE)[0]
+    assert "belegt ohne Stornos: A: 80 km" in t and "Lücke von 150 km zwischen Zeile 2 (Ende 1.050) und Zeile 4 (Anfang 1.200)" in t and "Zeile 3 ist storniert" in t
+    b = U.befunde("Wo fehlt etwas?", p.replace("4;A;1200", "4;B;1200"), HEUTE)[0]
+    assert "Lücke" not in b and "A: 50 km; B: 30 km" in b
+    assert U.befunde("Wo fehlt etwas?", "[F]\nDatum;Start;Ende;Ziel\n1.3.;Ulm;Bonn;x\n2.3.;Bonn;Kiel;y\n3.3.;Kiel;Ulm;z", HEUTE) == []  # places, not readings

@@ -14,7 +14,7 @@ from decimal import Decimal, InvalidOperation
 
 from . import angaben as A
 
-PRUEF_FRAGE = re.compile(r"(?i)\b(?:prüf\w*|pruef\w*|plausib\w*|stimmt\w*|stimmig\w*|schlüssig\w*|schluessig\w*|konsistent\w*|nachvollziehbar\w*|richtig\w*|zulässig\w*|zulaessig\w*|erlaubt|eingehalten|rechtmäßig\w*|fehler\w*|auffällig\w*|auffaellig\w*|unstimmig\w*|widerspr\w*|korrekt\w*|lücke\w*|luecke\w*|vollständig\w*|kontrollier\w*)\b")
+PRUEF_FRAGE = re.compile(r"(?i)\b(?:prüf\w*|pruef\w*|plausib\w*|stimmt\w*|stimmig\w*|schlüssig\w*|schluessig\w*|konsistent\w*|nachvollziehbar\w*|richtig\w*|zulässig\w*|zulaessig\w*|erlaubt|eingehalten|rechtmäßig\w*|fehler\w*|fehlt|fehlen\w*|auffällig\w*|auffaellig\w*|unstimmig\w*|widerspr\w*|korrekt\w*|lücke\w*|luecke\w*|vollständig\w*|kontrollier\w*)\b")
 FRIST_FRAGE = re.compile(r"(?i)\b(?:kündig\w*|kuendig\w*|laufzeit\w*|vertragsende|vertragsablauf|verläng\w*|verlaeng\w*|frist\w*|wann\s+endet|läuft\s+\w*\s*aus)\b")
 _ZAHL_WORT = A.ZAHLWORT | {"elf": 11, "zwölf": 12, "zwoelf": 12, "achtzehn": 18, "vierundzwanzig": 24, "sechsunddreißig": 36}
 
@@ -71,48 +71,69 @@ def _ja(wert: str) -> bool:
     return wert.strip().lower() in ("ja", "x", "true", "1", "wahr", "yes", "storniert")
 
 
+_STORNO_WERT = {"storniert", "storno", "annulliert", "gelöscht", "ungültig"}
+
+
+def _zahlenspalte(reihen: list[list[str]], i: int) -> bool:
+    """Mostly figures (counter readings), no clock times."""
+    werte = [r[i].strip() for r in reihen if r[i].strip()]
+    return bool(werte) and not any(":" in w for w in werte) and sum(_zahl(w) is not None for w in werte) >= 0.8 * len(werte)
+
+
 def zaehlerstaende(titel: str, text: str) -> list[str]:
-    """A table with a start and an end reading per row (mileage, meter): the end below the start, a stated distance that is not end minus start, and from one row to the next a gap (the next row
-    starts above the last end: not recorded) or an overlap (it starts below). Rows marked as cancelled are named; a row marked as the correction of the row before replaces it."""
+    """A table with a start and an end reading per row (mileage, meter): the end below the start, a stated distance that is not end minus start, and from one valid row to the next of the same
+    vehicle or meter a gap (the next row starts above the last end: not recorded) or an overlap (it starts below). Cancelled rows (a cancellation column, or a status \"storniert\") are named and
+    take no part in the chain and the total; a row marked as the correction of the row before replaces it. The kilometres of the valid rows are summed per vehicle."""
     t = tabelle(text)
     if not t:
         return []
     kopf, reihen = t
     a = _spalte(kopf, r"^(?:start|anfang|beginn|abfahrt)[\s_-]*(?:km|kilometer|stand|zähler)|^(?:km|kilometer|zähler)[\s_-]*stand[\s_-]*(?:start|anfang|beginn|alt)|^alter\s+(?:km|zähler)?stand")
     e = _spalte(kopf, r"^(?:end|ende|ziel|ankunft)[\s_-]*(?:km|kilometer|stand|zähler)|^(?:km|kilometer|zähler)[\s_-]*stand[\s_-]*(?:ende|ziel|neu)|^neuer\s+(?:km|zähler)?stand")
+    if a is None or e is None:  # "Start" and "Ende" alone are readings only when their cells are figures (in a log book "Start" is often the place, "Startzeit" the time)
+        a = next((i for i, h in enumerate(kopf) if re.fullmatch(r"(?i)\s*(?:start|anfang|beginn|von)\s*", h) and _zahlenspalte(reihen, i)), None)
+        e = next((i for i, h in enumerate(kopf) if re.fullmatch(r"(?i)\s*(?:ende|end|ziel|bis)\s*", h) and _zahlenspalte(reihen, i)), None)
     if a is None or e is None:
         return []
     d = _spalte(kopf, r"strecke|gefahren|differenz|verbrauch|^km$|entfernung", ohne=r"umweg")
     s = _spalte(kopf, r"^storn", ohne=r"grund")
     sg = _spalte(kopf, r"storn\w*[\s-]*grund")
     k = _spalte(kopf, r"^korrigiert$|^korrektur$")
-    g = _spalte(kopf, r"kennzeichen|fahrzeug|zähler(?:nummer|nr)")
-    einheit = "km" if re.search(r"km|kilometer", kopf[a] + kopf[e], re.I) else ""
+    g = _spalte(kopf, r"kennzeichen|fahrzeug|zähler(?:nummer|nr)|maschine|gerät")
+    nrs = _spalte(kopf, r"^(?:zeile|nr\.?|lfd\.?\s*nr\.?)$")
+    einheit = "km" if re.search(r"km|kilometer", kopf[a] + kopf[e], re.I) or (g is not None and re.search(r"(?i)fahrzeug|kennzeichen", kopf[g])) else ""
     out: list[str] = []
-    letzte: dict[str, tuple[int, Decimal]] = {}
-    for nr, r in enumerate(reihen, 2):  # row 1 is the header
+    markiert: list[str] = []
+    letzte: dict[str, tuple[str, Decimal]] = {}
+    summe: dict[str, Decimal] = {}
+    for pos, r in enumerate(reihen, 2):  # row 1 is the header
+        nr = r[nrs].strip() if nrs is not None and r[nrs].strip() else str(pos)
         start, ende = _zahl(r[a]), _zahl(r[e])
         if start is None or ende is None:
             continue
-        if s is not None and _ja(r[s]):
-            out.append(f"Zeile {nr} ist storniert" + (f" ({r[sg]})" if sg is not None and r[sg].strip() else "") + f", Stand {_de(start)} bis {_de(ende)} {einheit}".rstrip())
+        gruppe = r[g].strip() if g is not None else ""
+        if (s is not None and _ja(r[s])) or any(c.strip().lower() in _STORNO_WERT for c in r):
+            markiert.append(f"Zeile {nr} ist storniert" + (f" ({r[sg]})" if sg is not None and r[sg].strip() else "") + f", Stand {_de(start)} bis {_de(ende)} {einheit}".rstrip() + ", nicht mitgezählt")
+            continue
         if ende < start:
             out.append(f"Zeile {nr}: Endstand {_de(ende)} liegt unter dem Anfangsstand {_de(start)}")
         if d is not None and (strecke := _zahl(r[d])) is not None and abs(strecke - (ende - start)) > Decimal("0.05"):
             out.append(f"Zeile {nr}: angegeben {_de(strecke)} {einheit}, aus den Ständen {_de(ende - start)} {einheit}".replace("  ", " "))
-        gruppe = r[g].strip() if g is not None else ""
         if gruppe in letzte:
             vorher_nr, vorher_ende = letzte[gruppe]
             if k is not None and _ja(r[k]) and start < vorher_ende:
-                out.append(f"Zeile {nr} ist als Korrektur markiert und ersetzt die Fahrt davor")
+                markiert.append(f"Zeile {nr} ist als Korrektur markiert und ersetzt die Fahrt davor")
+                summe[gruppe] = summe.get(gruppe, Decimal(0)) - (vorher_ende - start)  # the replaced trip is not counted twice
             elif start > vorher_ende:
                 out.append(f"Lücke von {_de(start - vorher_ende)} {einheit} zwischen Zeile {vorher_nr} (Ende {_de(vorher_ende)}) und Zeile {nr} (Anfang {_de(start)}): nicht erfasst".replace("  ", " "))
             elif start < vorher_ende:
                 out.append(f"Überschneidung: Zeile {nr} beginnt bei {_de(start)}, Zeile {vorher_nr} endete bei {_de(vorher_ende)}")
         letzte[gruppe] = (nr, ende)
-    kopfzeile = f"Prüfung der Stände in {titel} ({kopf[a]} und {kopf[e]}, {len(reihen)} Zeilen, vom Programm gerechnet)"
-    out = [x for x in out if "storniert" not in x] + [x for x in out if "storniert" in x]  # the faults first, then what is only marked (live 18.12.2026: the model tied the gap to the cancellation)
-    return [kopfzeile + ": " + (" ".join(f"({i}) {x}." for i, x in enumerate(out, 1)) if out else "fortlaufend, keine Lücke, keine Überschneidung, Strecken stimmen.")]
+        summe[gruppe] = summe.get(gruppe, Decimal(0)) + max(ende - start, Decimal(0))
+    belegt = "; ".join(f"{(gr + ': ') if gr else ''}{_de(x)} {einheit}".rstrip() for gr, x in summe.items())
+    kopfzeile = f"Prüfung der Stände in {titel} ({kopf[a]} und {kopf[e]}, {len(reihen)} Zeilen, vom Programm gerechnet; belegt ohne Stornos: {belegt or '0'})"
+    alle = out + markiert  # the faults first, then what is only marked (live 18.12.2026: the model tied the gap to the cancellation)
+    return [kopfzeile + ": " + (" ".join(f"({i}) {x}." for i, x in enumerate(alle, 1)) if alle else "fortlaufend, keine Lücke, keine Überschneidung, Strecken stimmen.")]
 
 
 _ANWESEND = re.compile(r"(?i)\b(?:anwesend\w*|teilnehmer\w*|teilnehmende|stimmberechtigt\w*)\b\s*(?:\(\s*(\d+)\s*\)|:\s*(\d+)\b|\s(\d+)\s+(?:personen|mitglieder|teilnehmer\w*)\b)")
