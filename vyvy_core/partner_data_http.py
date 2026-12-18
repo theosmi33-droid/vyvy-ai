@@ -209,6 +209,28 @@ class PartnerHttpData:
                         self._not_visible(e)
         return out
 
+    def mail_attachments(self, who: Identity, mail_id: str) -> list[dict]:
+        """For `AttachmentData` (stable ids): host id, name and version (size) of every non-inline attachment of the thread; nothing is fetched."""
+        out = []
+        for m in (self._thread(mail_id) or {}).get("messages", []):
+            for a in m.get("attachments", []) if isinstance(m, dict) else []:
+                if not isinstance(a, dict) or a.get("is_inline") or not isinstance(a.get("id"), (str, int)) or not re.fullmatch(r"[A-Za-z0-9._:-]{1,40}", str(a["id"])):
+                    continue
+                size = a.get("size_bytes")
+                out.append({"id": str(a["id"]), "name": str(a.get("filename_redacted") or "anhang"), "version": str(size) if isinstance(size, int) and not isinstance(size, bool) else ""})
+        return out
+
+    def mail_file(self, who: Identity, mail_id: str, att_id: str) -> bytes | None:
+        """Exactly one attachment by its host id; None when the host does not deliver it (403, 404, 409). An unavailable host is raised, not "no attachment"."""
+        if att_id not in {a["id"] for a in self.mail_attachments(who, mail_id)}:
+            return None
+        try:
+            return self.fetch(f"/email/thread/{mail_id}/attachment/{att_id}", {})
+        except HostError as e:
+            if e.status not in (403, 404, 409):
+                self._not_visible(e)
+            return None
+
     # ---- documents, sheets, projects ------------------------------------------------------------------------------------------------------------------------------------
     def document_pages(self, who: Identity, doc_id: str):
         try:

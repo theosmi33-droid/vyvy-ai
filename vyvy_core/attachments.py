@@ -1,6 +1,8 @@
 """Mail attachments as documents and tables for the tools that already exist (pdf_find, doc_compare, sheet_sum), without a second authorisation or a second storage.
 
-The partner application holds the attachments (bytes) of a mail. This adapter wraps its `PartnerData`: an attachment gets the id `<mail id>#<n>` and
+The partner application holds the attachments (bytes) of a mail. This adapter wraps its `PartnerData`: an attachment gets the id `<mail id>#<n>` (running number; only for a source that has no stable ids) or,
+with `listing` and `fetch`, the id `<mail id>#<host id>~<version>`: the host's own id plus its version (size). A selection stays bound to that file: a changed order, a removed neighbour or a replaced
+file never lets the id point to another file (missing or changed = not available, no substitute); only the selected file is fetched. And
   * is readable only if the person may read the MAIL (the mail check of the wrapped data decides: owner user and tenant), never through its own list of rights,
   * is extracted by the universal input engine (`inputs.extract`: real format from the content, size limits, macro/encryption/archive-bomb checks), text with references per unit,
   * is offered as a document (pages = extracted units, in order) or, for tables (xlsx, csv, ods), as a sheet (first row = column names, numbers in German notation),
@@ -38,25 +40,50 @@ def _german(cell: str) -> str:
 class AttachmentData:
     """Wraps a PartnerData implementation; `files(who, mail_id)` returns [(file name, bytes)] of a mail the person may read."""
 
-    def __init__(self, base, files: Callable[[Identity, str], list[tuple[str, bytes]]]) -> None:
-        self._base, self._files = base, files
+    def __init__(self, base, files: Callable[[Identity, str], list[tuple[str, bytes]]] | None = None, *, listing: Callable[[Identity, str], list[dict]] | None = None,
+                 fetch: Callable[[Identity, str, str], bytes | None] | None = None) -> None:
+        """`files` = running numbers (all bytes at once); `listing` (dicts id, name, version, no bytes) with `fetch` (one file by host id, None when not deliverable) = stable ids."""
+        if (listing is None) != (fetch is None) or (files is None and listing is None):
+            raise ValueError("entweder files oder listing mit fetch")
+        self._base, self._files, self._listing, self._fetch = base, files, listing, fetch
 
     def __getattr__(self, name):
         return getattr(self._base, name)
 
     @staticmethod
-    def split(att_id: str) -> tuple[str, int] | None:
-        m = re.fullmatch(r"(.+)#(\d{1,2})", att_id or "")
-        return (m.group(1), int(m.group(2))) if m else None
+    def split(att_id: str) -> tuple[str, str] | None:
+        m = re.fullmatch(r"(.+)#([A-Za-z0-9._:-]{1,40})(?:~([A-Za-z0-9]{1,20}))?", att_id or "")
+        return (m.group(1), m.group(2)) if m else None
+
+    @staticmethod
+    def _version_of(att_id: str) -> str:
+        m = re.fullmatch(r".+#[A-Za-z0-9._:-]{1,40}(?:~([A-Za-z0-9]{1,20}))?", att_id or "")
+        return (m.group(1) or "") if m else ""
+
+    def _stable_entries(self, who: Identity, mail_id: str) -> list[dict]:
+        out = []
+        for e in (self._listing(who, mail_id) or [])[:MAX_ATTACHMENTS]:
+            version = str(e.get("version") or "")
+            out.append({"id": f"{mail_id}#{e['id']}" + (f"~{version}" if re.fullmatch(r"[A-Za-z0-9]{1,20}", version) else ""), "host_id": str(e["id"]), "name": str(e.get("name") or "anhang"), "version": version})
+        return out
 
     def _extraction(self, who: Identity, att_id: str) -> inputs.Extraction | None:
         parts = self.split(att_id)
         if not parts or self._base.mail(who, parts[0]) is None:  # the mail decides: owner, tenant
             return None
-        files = self._files(who, parts[0])[:MAX_ATTACHMENTS]
-        if not 1 <= parts[1] <= len(files):
+        if self._listing is not None:
+            wanted = self._version_of(att_id)
+            entry = next((e for e in self._stable_entries(who, parts[0]) if e["host_id"] == parts[1]), None)
+            if entry is None or (wanted and entry["version"] != wanted):  # missing, revoked or replaced: the source ends, no other file takes its place
+                return None
+            data = self._fetch(who, parts[0], entry["host_id"])
+            return None if data is None else inputs.extract(data, entry["name"])
+        if not re.fullmatch(r"\d{1,2}", parts[1]):
             return None
-        name, data = files[parts[1] - 1]
+        files = self._files(who, parts[0])[:MAX_ATTACHMENTS]
+        if not 1 <= int(parts[1]) <= len(files):
+            return None
+        name, data = files[int(parts[1]) - 1]
         return inputs.extract(data, name)
 
     def attachment_report(self, who: Identity, mail_id: str) -> list[dict]:
@@ -64,6 +91,15 @@ class AttachmentData:
         if self._base.mail(who, mail_id) is None:
             return []
         out = []
+        if self._listing is not None:
+            for e in self._stable_entries(who, mail_id):
+                data = self._fetch(who, mail_id, e["host_id"])
+                if data is None:
+                    out.append({"id": e["id"], "name": e["name"], "kind": "", "status": "unavailable", "reason": "vom Host nicht lieferbar", "offered": False})
+                    continue
+                ex = inputs.extract(data, e["name"])
+                out.append({"id": e["id"], "name": e["name"], "kind": ex.kind, "status": ex.status, "reason": ex.reason or "; ".join(ex.warnings[:2]), "offered": ex.status in ("ok", "partial")})
+            return out
         for n, (name, data) in enumerate(self._files(who, mail_id)[:MAX_ATTACHMENTS], 1):
             ex = inputs.extract(data, name)
             out.append({"id": f"{mail_id}#{n}", "name": name, "kind": ex.kind, "status": ex.status, "reason": ex.reason or "; ".join(ex.warnings[:2]), "offered": ex.status in ("ok", "partial")})

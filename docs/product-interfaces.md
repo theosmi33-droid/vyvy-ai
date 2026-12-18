@@ -98,3 +98,12 @@ Verbindliche Verträge für die neun Bereiche und eine Testinstanz mit synthetis
 `python tools/host_contract.py status` führt die 15 Zusagen auf, auf die sich die Maschine verlässt, mit Beleg und offener Frage; `gate` endet mit 1, solange eine nicht durch einen Lauf gegen eine autorisierte
 Testinstanz belegt ist. Die Prüfungen dazu stehen in `tests/test_host_contract.py` (Simulation mit Negativproben; echte Instanz über `VYVY_HOST_FIXTURE`). Wichtig: Die Trennung zwischen Personen hängt bei der
 Hostanbindung allein am Filter des Hosts (der Adapter stempelt jede Zeile mit der fragenden Sitzung); sie ist ohne Instanz unbelegt.
+
+## Bindung einer Anhangsauswahl (19.12.2026)
+
+Befund am synthetischen Beispiel (zwei gleichnamige Anhänge A und B mit verschiedenen Werten, `tests/test_vyvy_attachment_binding.py`): Mit laufenden Nummern (`<Mail>#<n>`) zeigte die Wahl von B nach vertauschter Reihenfolge des Hosts auf A,
+fiel A weg, wurde B unlesbar, und jeder Zugriff lud alle Anhänge der Mail. Ursache: `PartnerHttpData.mail_files` lässt nicht lieferbare Dateien aus, die nächste Schicht zählt die übrigen neu.
+Behoben im Adapter: `AttachmentData(basis, listing=…, fetch=…)` vergibt `<Mail>#<Host-Kennung>~<Fassung>` (Fassung = Größe laut Host). Vor dem Laden prüft die Schicht, dass genau diese Kennung in der aktuellen Liste steht und die Fassung gleich ist;
+sonst endet die Quelle (nicht verfügbar), keine andere Datei tritt an die Stelle. Geladen wird nur die gewählte Datei. Die Bindung gilt bei jedem Zugriff, nicht nur bei der Auswahl, also auch bei Wiederverwendung.
+Für die Partneranwendung: den Adapter mit `listing=data.mail_attachments, fetch=data.mail_file` verdrahten (der Weg mit `files=` und laufenden Nummern bleibt nur für Quellen ohne stabile Kennung). Ungemessen am laufenden Host: ob `size_bytes` sich bei ersetzter Datei ändert
+(sonst erkennt die Fassung den Austausch unter gleicher Kennung nicht); das ist Teil der Anfrage an den Auditor.

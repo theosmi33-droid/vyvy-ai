@@ -91,9 +91,9 @@ def test_mail_summary_runs_on_the_thread_and_never_sends_an_identity():
 
 def test_attachments_of_the_thread_are_read_through_the_attachment_adapter():
     h, data = _setup()
-    att = AttachmentData(data, data.mail_files)
+    att = AttachmentData(data, listing=data.mail_attachments, fetch=data.mail_file)
     assert [a["name"] for a in att.attachment_report(ANNA, "m1")] == ["Angebot.docx"]
-    ans = _ask(att, "Was steht im Anhang zur Kündigungsfrist?", {"tool": "pdf_find", "doc_id": "m1#1", "query": "Kündigungsfrist"}, att.catalog(ANNA, ["m1"]))
+    ans = _ask(att, "Was steht im Anhang zur Kündigungsfrist?", {"tool": "pdf_find", "doc_id": "m1#5~900", "query": "Kündigungsfrist"}, att.catalog(ANNA, ["m1"]))
     assert ans.status == "answered" and "drei Monate" in ans.text
 
 

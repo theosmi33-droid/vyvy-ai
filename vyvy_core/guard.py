@@ -123,7 +123,7 @@ class GuardedData:
         return guarded
 
 
-_SOURCE_ID = re.compile(r"(?:Termin|Aufgabe|Zeiteintrag|E-Mail|Dokument|Tabelle)\s+([A-Za-z0-9_.:#-]+)")
+_SOURCE_ID = re.compile(r"(?:Termin|Aufgabe|Zeiteintrag|E-Mail|Dokument|Tabelle)\s+([A-Za-z0-9_.:#~-]+)")
 
 
 def check_answer(who: Identity, sources: list[str], allowed_ids: set[str]) -> list[str]:
