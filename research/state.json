@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 435,
+ "rev": 436,
  "mode": "stopped",
  "champion": {
   "label": "ladder-ministral-3b-mistralai_ministral-3-3b-instruct-2512-iq4_xs",
@@ -1108,14 +1108,14 @@
  },
  "gpu": {
   "total": 1800.0,
-  "used": 547.61488055,
+  "used": 564.6200333333333,
   "refresh": "2026-12-19T00:00:00",
-  "checked_at": "2026-12-18T22:21:04Z",
+  "checked_at": "2026-12-18T22:47:32Z",
   "loop_open": false,
   "reserved": 0
  },
- "last_heartbeat": "2026-12-18T22:21:04Z",
- "last_heartbeat_commit": "2026-12-18T22:21:04Z",
+ "last_heartbeat": "2026-12-18T22:47:32Z",
+ "last_heartbeat_commit": "2026-12-18T22:47:32Z",
  "last_benchmark": {
   "task": "T-206-lora-reference-0.5b",
   "run": "47765674328",
@@ -1129,7 +1129,7 @@
  "checksums": {
   "queue_sha256": "53f782536224541c6d46db05c291ace0b8e33bc49ea7894bc4865c502f40dbe7",
   "dev_set_sha256": "a156d00dfe88b4877670b3ea5932968723d6310598122b84223a44262ac2f5c4",
-  "code_commit": "2aa2fbb9038340e8af8cb8928fee8a73d0ad8e66"
+  "code_commit": "128ebff6ca8ba72301e30a56cb06ad7fbf0ad34a"
  },
  "next_task": null,
  "resume": {
@@ -1498,7 +1498,7 @@
     "state": "READ",
     "refresh": "2026-12-19T00:00:00",
     "gpu": {
-     "used_min": 547.6,
+     "used_min": 564.6,
      "total_min": 1800.0
     },
     "tpu": {
@@ -1543,7 +1543,7 @@
      },
      {
       "ref": "theosmi/vyvy-adapter-e2b",
-      "state": "RUNNING"
+      "state": "COMPLETE"
      },
      {
       "ref": "theosmi/vyvy-router-qwen06-v1",
@@ -1583,30 +1583,27 @@
      }
     ]
    },
-   "running": [
-    "theosmi/vyvy-adapter-e2b"
-   ],
+   "running": [],
    "queued": [],
-   "slots_taken": 1,
+   "slots_taken": 0,
    "session_limit_plan": 2,
    "session_limit_confirmed": true,
    "observed_running_max": 2,
-   "checked_at": "2026-12-18T22:21:04Z"
+   "checked_at": "2026-12-18T22:47:32Z"
   },
   "github": {
    "state": "READ",
    "active_by_workflow": {
     "Research": 1,
-    "Collect": 1,
     "Heartbeat": 1
    },
-   "active_total": 3,
-   "checked_at": "2026-12-18T22:21:04Z"
+   "active_total": 2,
+   "checked_at": "2026-12-18T22:47:32Z"
   },
   "colab": {
    "state": "UNKNOWN",
    "why": "no unattended access; a person starts a prepared notebook",
-   "checked_at": "2026-12-18T22:21:04Z"
+   "checked_at": "2026-12-18T22:47:32Z"
   }
  },
  "active_tpu": null,
