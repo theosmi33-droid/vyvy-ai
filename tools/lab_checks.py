@@ -155,8 +155,14 @@ def evaluate(check: dict, result: dict, allowed_text: str = "") -> dict:
         if invented:
             reasons.append(f"erfundene Zahl: {invented[0]}")
     sentences = re.split(r"(?<=[.!?])\s+|\n+", ans)
+    def bejaht(w: str) -> bool:  # with verneinung: a word counts only where no "nicht/kein/ohne" stands just before it ("befreit" is not in "nicht befreit"; owner's audit 18.12.2026)
+        w = w.lower()
+        if not check.get("verneinung"):
+            return w in low
+        return any(not re.search(r"\b(?:nicht|kein\w*|ohne|nie)\W+(?:\w+\W+){0,2}$", low[max(0, m.start() - 40):m.start()]) for m in re.finditer(re.escape(w), low))
+
     for group in check.get("gruppen", []):  # groups of equivalent words: a correct explanation does not fail on one missing keyword
-        if not any(w.lower() in low for w in group):
+        if not any(bejaht(w) for w in group):
             reasons.append(f"keine Aussage aus der Gruppe {group[:2]}")
     for zahl, kontext in check.get("paare", []):  # a right number with a wrong meaning is an error: number and context in the same sentence
         if not any(re.search(zahl, x) and re.search(kontext, x, re.I) for x in sentences):

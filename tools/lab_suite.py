@@ -330,7 +330,7 @@ def kontrast(pfad: Path = KONTRAST) -> list[dict]:
         if not zeile.strip():
             continue
         k = json.loads(zeile)
-        a = {"id": k["id"], "art": f"Kontrast {k['bereich']}", "frage": k["frage"], "sitzung": k["id"], "web": False, "keine_ablehnung": True, "nicht_leer": True, "frei": True, "referenz": k["referenz"],  # frei: steps of a calculation are no invented figures
+        a = {"id": k["id"], "art": f"Kontrast {k['bereich']}", "frage": k["frage"], "sitzung": k["id"], "web": False, "keine_ablehnung": True, "nicht_leer": True, "frei": True, "verneinung": True, "referenz": k["referenz"],  # frei: steps of a calculation are no invented figures
              **{x: k[x] for x in _KONTRAST_PRUEFUNGEN if x in k}}
         if (an := k.get("anhang")):
             a["vorher"] = [(an["name"], (lambda text=an["text"]: text.encode("utf-8")))]
@@ -352,7 +352,7 @@ def paare(pfad: Path = PAARE) -> list[dict]:
         k = json.loads(zeile)
         a = {"id": k["id"], "art": f"Paar {k['gruppe']}", "paar": k["gruppe"], "frage": k["auftrag"], "sitzung": k["gruppe"] if k.get("folge_von") or any(
              json.loads(z).get("folge_von") == k["id"] for z in pfad.read_text(encoding="utf-8").splitlines() if z.strip()) else k["id"], "web": False, "keine_ablehnung": not k.get("ablehnung_erlaubt"), "nicht_leer": True, "frei": True,
-             "referenz": k["referenz"], **{x: k[x] for x in _KONTRAST_PRUEFUNGEN if x in k}}
+             "referenz": k["referenz"], "verneinung": True, "falsch": k.get("falsch", []), **{x: k[x] for x in _KONTRAST_PRUEFUNGEN if x in k}}  # falsch: known wrong answers, for the test of the checks only
         if k.get("nicht_aufgebaut"):
             a["nicht_aufgebaut"] = k["nicht_aufgebaut"]
         if not k.get("folge_von"):  # the first part builds the setting; the follow-up finds it in its conversation
@@ -361,6 +361,8 @@ def paare(pfad: Path = PAARE) -> list[dict]:
             a["vorlauf"] = k.get("vorlauf", [])
             if "angaben" in k:
                 a["angaben"] = k["angaben"]
+            if "termine" in k:
+                a["termine"] = k["termine"]
         out.append(a)
     return out
 
@@ -385,6 +387,16 @@ def umgebung(lab) -> dict:
             "variante": os.environ.get("VYVY_PROMPT_VARIANTE", ""), "erste_angaben": dict(getattr(lab, "erste_angaben", None) or {}), "prompt_zeichen": len(KERN.prompt(KERN.registry(False, True), "2026-12-17", True))}  # the prompt variant of an optimisation run and the length of the prompt it gives
 
 
+def fortsetzbar(aufgaben: list[dict], done: set[str]) -> set[str]:
+    """The results a resumed run may keep: a conversation (several tasks of one `sitzung`) counts only when ALL its turns are done; a half-done one starts again from its first turn,
+    because its earlier turns are no longer in the new process (owner's audit 18.12.2026: a follow-up resumed without the state of its first part)."""
+    gruppen: dict[str, list[str]] = {}
+    for a in aufgaben:
+        gruppen.setdefault(a.get("sitzung") or a["id"], []).append(a["id"])
+    halb = {i for ids in gruppen.values() if len(ids) > 1 and any(i in done for i in ids) and not all(i in done for i in ids) for i in ids}
+    return done - halb
+
+
 def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, log=print, satz: str = "alt", angaben: dict | None = None) -> dict:
     """One way over the whole suite, resumable: written after every task. The conversations keep their session; each single task starts a new one. `angaben` are the answers of the
     getting-to-know the run starts with (vyvy_core/startkontext.py); without them none (the memory is off in a suite)."""
@@ -395,6 +407,8 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
     out = Path(out) if out else None
     rep = json.loads(out.read_text(encoding="utf-8")) if out and out.is_file() else {"weg": weg, "satz": satz, "meta": umgebung(lab), "ergebnisse": []}
     done = {r["id"] for r in rep["ergebnisse"]}
+    done = fortsetzbar(aufgaben_satz(satz, mit_person=bool(lab.erste_angaben)), done)  # a conversation cut in the middle runs again from its first turn
+    rep["ergebnisse"] = [r for r in rep["ergebnisse"] if r["id"] in done]
     mode, flags = WEGE[weg]
     for k, v in flags.items():
         setattr(lab, k, v)
@@ -422,6 +436,10 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
             log(f"  Unterlage {name}: {info.get('status')} {info.get('kind')}")
         if (soll := a["angaben"] if "angaben" in a else basis_angaben) != lab.erste_angaben:  # the region (or another answer of the getting-to-know) of this case only; the next case has the run's again
             lab.set_erste_angaben(soll)
+        if "termine" in a or getattr(lab, "_testtermine", False):  # a test calendar of this case only (pair 09: the appointment exists ONLY in the calendar); the next case has none
+            lab.data.events = [{"id": f"t{i}", "tenant": "t1", "user": "lab", "date": (lab.today + dt.timedelta(days=x["tag"])).isoformat(), "start": x["start"], "title": x["titel"]}
+                               for i, x in enumerate(a.get("termine", []))]
+            lab._testtermine = bool(a.get("termine"))
         for v in a.get("vorlauf", []):  # what the person said before the task: an earlier turn of the same conversation, not judged
             lab.ask(mode, v)
         lab.set_web(a.get("web", False) and weg in ("Z", "K", "N", "F"))  # K too: the core alone is the product path; without it every research scenario failed on K by construction (suite 50076006482 a10)

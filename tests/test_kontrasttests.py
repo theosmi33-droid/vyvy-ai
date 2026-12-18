@@ -57,7 +57,30 @@ def test_paare_referenzen_bestehen_und_folgefragen_teilen_das_gespraech():
     for b in ("05B", "07B", "11B", "12B"):
         assert nach_id[b]["sitzung"] == nach_id[b[:2] + "A"]["sitzung"] and "vorher" not in nach_id[b] and not nach_id[b].get("vorlauf")
     assert nach_id["06B"]["sitzung"] != nach_id["06A"]["sitzung"] and nach_id["06B"]["vorher"]  # an independent second variant: its own conversation, its own document
-    assert nach_id["09B"].get("nicht_aufgebaut") and nach_id["03A"]["angaben"] == {"land": "DE"}
+    assert not nach_id["09B"].get("nicht_aufgebaut") and nach_id["09B"]["termine"][0]["titel"] == "Werkstatt" and nach_id["09A"]["termine"]  # the test calendar exists for both parts
+    assert nach_id["03A"]["angaben"] == {"land": "DE"}
     roh = [json.loads(z) for z in S.PAARE.read_text(encoding="utf-8").splitlines() if z.strip()]
     assert all(k.get("quelle") for k in roh if k["gruppe"] in ("13", "14"))
     assert all({"soll", "fehler", "werkzeughinweis", "kontext"} <= set(k) for k in roh)  # the fields of the package stay as they were delivered
+
+
+def test_bewusst_falsche_antworten_scheitern():
+    """Audit des Eigentümers 18.12.2026: drei falsche Antworten bestanden die Wortgruppen (11A Zusage statt Absage, 02B „Ausgleich unnötig“, 14B „nicht befreit“). Jede bekannte falsche
+    Antwort eines Falls muss scheitern; Verneinung vor einer Kernaussage zählt nicht als Aussage."""
+    import lab_checks as K
+
+    geprueft = 0
+    for a in S.aufgaben_satz("paare"):
+        for falsch in a.get("falsch", []):
+            pr = K.evaluate(a, {"answer": falsch, "status": "answered", "dateien": [], "datei_inhalt": None}, "")
+            assert not pr["bestanden"], (a["id"], falsch)
+            geprueft += 1
+    assert geprueft >= 25
+
+
+def test_ein_unterbrochenes_gespraech_beginnt_beim_fortsetzen_von_vorn():
+    """Audit 18.12.2026: nach einer Unterbrechung lief 05B ohne den Gesprächsstand von 05A. Ein halb fertiges Gespräch zählt nicht als erledigt."""
+    aufgaben = S.aufgaben_satz("paare")
+    assert S.fortsetzbar(aufgaben, {"05A", "01A", "01B"}) == {"01A", "01B"}  # 05B fehlt: 05A läuft noch einmal
+    assert S.fortsetzbar(aufgaben, {"05A", "05B"}) == {"05A", "05B"}
+    assert S.fortsetzbar(aufgaben, {"06A"}) == {"06A"}  # 06A und 06B sind eigene Gespräche

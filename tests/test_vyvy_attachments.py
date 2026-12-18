@@ -101,3 +101,18 @@ def test_without_any_source_the_data_tool_is_not_offered_through_the_attachment_
     b = Assistant(Scripted(modell), data, Policy({k: set(v) for k, v in GRANTS.items()}, data.owner_of), Ledger(), today=lambda: TODAY)
     b.kern(ANNA, "Welche Mails habe ich?", data.catalog(ANNA, ["m1"]), zentral=True)
     assert "daten" in schemas[-1]  # a real source (mails) keeps the data tool
+
+
+def test_dateien_anderer_gespraeche_machen_keine_datenquelle():
+    """Kontrast k23/k24 (18.12.2026): nach Uploads in früheren Gesprächen wurde jeder Wissensfrage das Datenwerkzeug angeboten (60 s, keine Antwort)."""
+    schemas = []
+
+    def modell(m, s):
+        schemas.append(set(((s or {}).get("properties", {}).get("aktion") or {}).get("enum") or []))
+        return json.dumps({"aktion": "antwort", "args": [], "weitere": [], "art": "wissen", "text": "Brutto ist vor Abzügen, netto danach."})
+
+    fx = FixtureData()
+    fx.docs = {"d1": {"tenant": "t1", "pages": ["Rechnung eines anderen Gesprächs"]}}
+    a = Assistant(Scripted(modell), fx, Policy({k: set(v) for k, v in GRANTS.items()}, fx.owner_of), Ledger(), today=lambda: TODAY)
+    a.kern(ANNA, "Was ist der Unterschied zwischen Brutto und Netto bei einem Gehalt?", {"docs": {}, "sheets": {}, "mails": {}}, zentral=True)
+    assert schemas and "daten" not in schemas[0]

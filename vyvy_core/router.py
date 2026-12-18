@@ -994,7 +994,7 @@ class Assistant:
         # was offered, the model asked it about "Gutschrift", 4 model calls and 58 s instead of one answer)
         from .data import FixtureData
 
-        verbunden = not isinstance(quelle, FixtureData) or any(isinstance(getattr(quelle, x, None), (list, dict)) and getattr(quelle, x) for x in ("events", "task_rows", "times", "mails", "docs", "sheets", "projects")) or any(catalog.get(x) for x in ("mails", "docs", "sheets"))
+        verbunden = not isinstance(quelle, FixtureData) or any(isinstance(getattr(quelle, x, None), (list, dict)) and getattr(quelle, x) for x in ("events", "task_rows", "times", "mails", "projects")) or any(catalog.get(x) for x in ("mails", "docs", "sheets"))  # documents count through the catalog of THIS request, never the stored files of other conversations (kontrast k23/k24, 18.12.2026: after uploads in earlier conversations every knowledge question was offered the data tool)
         if ai_act.classify_request(utterance, self.user_turns[-3:], self.country).blocked:  # the purpose guard comes first on EVERY call of the core, central or not, with or without a data source
             return None  # (b1bba13b had moved it under "a data source is connected": without one, a credit check of a private person reached the core – found by the lab test, fixed here)
         if zentral and verbunden:  # data of the person only through the established, guarded path (a tool); offered only when a source is connected (suite 49875969276: with nothing connected the model asked it for "Wer schrieb Faust?")
