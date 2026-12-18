@@ -940,6 +940,8 @@ _WFRAGE = re.compile(r"(?i)^\W*(?:wie|was|wann|wo|wer|wem|wen|welche\w*|warum|wi
 _EIGENE_DATEN = re.compile(r"(?i)\b(?:meine?[nrms]?|unsere?[nrms]?|heutige\w*|offene\w*|aktuelle\w*)\s+(?:\w+\s+){0,2}" + T._PERSONAL_DATA.pattern.removeprefix("(?i)"))
 
 
+_DATEI_MARKE = re.compile(r"(?i)\[[^\]\n]{1,80}\.(?:txt|pdf|docx?|xlsx?|csv|md|eml|odt)(?:,[^\]]*)?\]")  # the label of an attached file as the pool shows it
+
 def schreibauftrag(anfrage: str) -> bool:
     """The request asks for a text (a mail, a letter, a note, a subject line) to be written, not for a fact: "Bestätige einem Kunden per E-Mail den Termin …"."""
     botschaft = re.search(r"(?i)\b(?:schreib|teil)\w*\b[^.?!]{0,80}?,?\s*\bdass\b", anfrage)  # "Schreib unserer Kundin kurz, dass …": the message to a person is the text (kontrast pair 01B, 18.12.2026)
@@ -1483,6 +1485,8 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     gewaehlt = "" if (_SCHREIB_VERB.search(lauf.anfrage) and _SCHREIB_TEXT.search(lauf.anfrage)) else lauf.anrede  # the person's form addresses the person, not the recipient of a draft ("Absage an Herrn Wolf" stays Sie when the person is duzt)
     if (r := T.register_violation(text, lauf.anfrage + "\n" + gewaehlt)):  # the form the person asked for now, else the one of the session context or the confirmed memory
         probleme.append(r)
+    if (schreibauftrag(lauf.anfrage) or arbeitsauftrag(lauf.anfrage, lauf.kontext)) and (marke := _DATEI_MARKE.search(text)):  # a text to write or rework names its source file as a label (pair 08A/08B,
+        probleme.append(f"Der Dateiname {marke.group(0)} gehört nicht in den Text: schreibe nur den Text selbst")  # 18.12.2026: "der Entwurf aus [Auswahl.txt]")
     if lauf.korrigiert and _QUITTUNG.match(text):  # an acknowledgement of the correction is no answer to the request
         probleme.append("Das ist eine Bemerkung zur Korrektur, keine Antwort: schreibe die Antwort auf die Anfrage selbst")
     if lauf.inline_fehler:
@@ -1730,7 +1734,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
                 gekennzeichnet = art == "wissen" and not echte_funde(lauf) and not lauf.rechnungen and not lauf.mit_unterlagen and not lauf.befunde and re.search(r"\d", text) and not arbeitsauftrag(lauf.anfrage, lauf.kontext)  # a calculated answer is no general knowledge (live 17.12.2026: 12 × 35 = 420 marked "Allgemeinwissen")  # a draft, a plan or a list from the person's material states no knowledge; an answer about the attached files neither (live 17.12.2026: the log book check was marked "Allgemeinwissen")
                 return fertig(text, art, "\n\n_Allgemeinwissen, ohne Quellenprüfung._" if gekennzeichnet else "")
             if korrekturen >= 2:
-                if all(p.startswith(("Anrede", "Ein Brief", "Für die Datei", "Der Text lässt Angaben")) for p in probleme):  # only the form of address or the frame of a letter is off: shown as it is, a usable text beats none
+                if all(p.startswith(("Anrede", "Ein Brief", "Für die Datei", "Der Text lässt Angaben", "Der Dateiname")) for p in probleme):  # only the form of address or the frame of a letter is off: shown as it is, a usable text beats none
                     return fertig(brief_zeilen(text) if brief_rahmen(text, lauf) else text, art)
                 break
             korrekturen += 1

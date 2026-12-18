@@ -571,7 +571,7 @@ def _ausdruck(expr: str, ok: set[Decimal], known: dict) -> str:
 def register_violation(text: str, utterance: str) -> str:
     """The form of address the person asked for ("Anrede mit Du", "per Sie"; without a word: Sie) against the text: "du" with "Sehr geehrte" or "Sie" in the same letter is wrong German. Returns what is wrong ("" = fine)."""
     text = re.sub(r"\[[^\]]*\]", "", text)  # an empty field ("[Ihr Name]") is no form of address
-    du = re.search(r"(?i)\b(?:mit\s+du|per\s+du|duzen|du-?form|anrede\s+du|auf\s+du)\b", utterance)
+    du = re.search(r"(?i)\b(?:mit\s+du|per\s+du|duz\w*|du-?form|anrede\s+du|auf\s+du)\b", utterance)  # "duze mich", "duz mich" too (kontrast pair 08A, 18.12.2026)
     if du:
         return "Anrede mit Du verlangt, im Text stehen aber Sie-Formen" if re.search(r"\bSie\b|\bIhr(?:e|en|em|er)?\b|Sehr geehrte|Mit freundlichen Gr", text) else ""
     return "Anrede mit Sie verlangt, im Text stehen aber Du-Formen" if re.search(r"(?i)\b(?:du|dir|dich|dein\w*)\b", text) else ""

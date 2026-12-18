@@ -1969,3 +1969,23 @@ def test_ein_modellausfall_heisst_nicht_keine_gepruefte_antwort_aber_gerechnetes
     assert r["status"] == "partial" and "1.166,20" in r["text"], r["text"]
     zeit = K.loese(lambda *a, **k: (_ for _ in ()).throw(TimeoutError("zu langsam")), "Erkläre Skonto.", HEUTE, frist=10)
     assert zeit["status"] == "unavailable" and "keine geprüfte Antwort" not in zeit["text"]
+
+
+def test_umformung_einer_auswahl_haelt_die_verlangte_anrede_und_nennt_keinen_dateinamen():
+    """Fehlerklasse Antwortprüfung (Kontrastpaar 08A/08B, 18.12.2026): „Mach das freundlicher, duze mich.“ kam als Sie-Text zurück, „duze mich“ galt nicht als Wunsch nach Du; beide Texte
+    nannten „[Auswahl.txt]“, das Etikett der angehängten Datei. Gegenbeispiele: eine Frage darf eine Fundstelle nennen; ohne Du-Wunsch ist Sie richtig; „Produzent“ ist kein Duzen."""
+    import vyvy_core.tools as TT
+
+    sie = "Ich habe den Entwurf aus [Auswahl.txt] für Sie vorbereitet. Bitte geben Sie mir heute Rückmeldung."
+    for wunsch in ("Mach das freundlicher, duze mich.", "Bitte duz mich dabei.", "Schreib es in Du-Form."):
+        assert TT.register_violation(sie, wunsch).startswith("Anrede mit Du"), wunsch
+    assert TT.register_violation(sie, "Mach das freundlicher.") == "" and TT.register_violation(sie, "Schreib dem Produzenten freundlich.") == ""
+    lauf = K.Lauf("Mach daraus einen formellen Satz für die Geschäftsleitung.", HEUTE)
+    lauf.daten += "\n[Auswahl.txt]\nDer Entwurf ist noch nicht freigegeben. Bitte heute Rückmeldung geben."
+    lauf.mit_unterlagen = True
+    assert any(p.startswith("Der Dateiname [Auswahl.txt]") for p in K.pruefe("Der Entwurf aus [Auswahl.txt] ist noch nicht freigegeben; wir bitten um Rückmeldung bis heute.", lauf, "wissen"))
+    assert not any(p.startswith("Der Dateiname") for p in K.pruefe("Der Entwurf ist noch nicht freigegeben; wir bitten um Rückmeldung bis heute.", lauf, "wissen"))
+    frage = K.Lauf("Wann endet der Vertrag laut Unterlage?", HEUTE)
+    frage.daten += "\n[Vertrag.pdf]\nDie Laufzeit endet am 31.01.2028."
+    frage.mit_unterlagen = True
+    assert not any(p.startswith("Der Dateiname") for p in K.pruefe("Die Laufzeit endet am 31.01.2028 [Vertrag.pdf, Seite 1].", frage, "daten"))
