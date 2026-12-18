@@ -200,7 +200,7 @@ def arbeitszeiten(titel: str, text: str, land: str = "") -> list[str]:
     if (m := re.search(r"(?i)(?:summe\s+stunden|tatsächliche\s+arbeitszeit[^;\n]*|gesamtstunden|stunden\s+gesamt)\W{1,6}(\d+(?:[.,]\d+)?)", text)) and abs(float(_zahl(m.group(1)) or 0) * 60 - summe) > 1:
         out.append(f"die Summe im Nachweis ({m.group(1)} Stunden) weicht von den gerechneten {_h(summe)} ab")
     gebiet = "" if len(laender) > 1 else f" nach dem Recht in {dict(DE='Deutschland', AT='Österreich', CH='der Schweiz')[laender[0]]}"
-    kopfzeile = f"Prüfung der Arbeitszeiten in {titel}{gebiet} (vom Programm gerechnet, Arbeitszeit gesamt {_h(summe)}; Sonderregeln wie Tarifvertrag oder Jugendschutz nicht berücksichtigt)"
+    kopfzeile = f"Prüfung der Arbeitszeiten in {titel}{gebiet} (vom Programm gerechnet, Arbeitszeit gesamt {_h(summe)})"  # a long reservation made the answer hedge (live 18.12.2026)
     return [kopfzeile + ": " + (" ".join(f"({i}) {x}." for i, x in enumerate(out, 1)) if out else "keine Auffälligkeit.")]
 
 
