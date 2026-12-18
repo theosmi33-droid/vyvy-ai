@@ -677,8 +677,9 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         if dauer:  # "Beginn KW 50, die Arbeiten dauern rund drei Wochen" (live 18.12.2026: Edge passed the week alone, the answer gave no end): the duration of the same sentence of the sources
             n = int(dauer.group(1)) if dauer.group(1).isdigit() else A.ZAHLWORT[dauer.group(1).lower()]
             letzte = montag + dt.timedelta(days=n * (7 if dauer.group(2).lower() == "woche" else 1) - 1)
-            t += (f"; mit der genannten Dauer ({dauer.group(0)}) ab Wochenbeginn bis {T.WEEKDAYS[letzte.weekday()]}, {letzte.strftime('%d.%m.%Y')}, "
-                  f"Kalenderwoche {letzte.isocalendar()[1]}")
+            ungefaehr = re.search(r"(?i)\b(?:rund|etwa|ca\.?|circa|ungefähr|ungefaehr|voraussichtlich|geschätzt|knapp)\s+(?:\S+\s+){0,2}$", satz[: satz.find(dauer.group(0))] if dauer.group(0) in satz else "")
+            t += (f"; das ist die Woche des Beginns. Fertigstellung mit der genannten Dauer ({dauer.group(0)}) ab Wochenbeginn: bis {T.WEEKDAYS[letzte.weekday()]}, {letzte.strftime('%d.%m.%Y')}, "
+                  f"Kalenderwoche {letzte.isocalendar()[1]}" + ("; die Dauer ist ungefähr angegeben, das Ende ist eine Schätzung" if ungefaehr else ""))
         lauf.daten += "\n" + t
         return t
     if name == "datum":
@@ -1629,7 +1630,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
         lauf.daten += "\n" + steuer
         if land not in A.UMSATZSTEUER:
             lauf.laender_offen = [A.UMSATZSTEUER[x][0] for x in A.UMSATZSTEUER]  # no country is assumed: the answer asks or gives the result for each
-    befunde = "\n".join(U.befunde(anfrage, "\n\n".join(x for x in (pool, pruef_text) if x), heute)) if pool or pruef_text or U.FRIST_FRAGE.search(anfrage) else ""  # pruef_text: read by the checks only, never shown
+    befunde = "\n".join(U.befunde(anfrage, "\n\n".join(x for x in (pool, pruef_text) if x), heute, suche_modul.rechtsraum(anfrage) or lauf.rechtsraum)) if pool or pruef_text or U.FRIST_FRAGE.search(anfrage) else ""  # pruef_text: read by the checks only, never shown
     lauf.befunde = befunde
     if befunde:  # counters, votes and contract dates the program works out from the documents (owner 18.12.2026: mileage log, minutes and electricity contract failed in the head of the 2B model)
         lauf.daten += "\n" + befunde

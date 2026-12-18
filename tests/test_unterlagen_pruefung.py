@@ -104,3 +104,40 @@ def test_eine_antwort_aus_den_befunden_ist_kein_allgemeinwissen():
     r = K.loese(modell, "Mein Lieferbeginn ist der 01.02.2027. Bis wann muss ich kündigen?", HEUTE, pruef_text=text)
     assert r["status"] == "answered" and "03.01.2028" in r["text"] and len(gesehen) == 1
     assert "Allgemeinwissen" not in r["text"]  # live 18.12.2026: the answer from the contract was marked as general knowledge
+
+
+ZEITEN = "[Zeiten.csv]\nName;Erika Beispiel\nZeitraum;März 2027\nDatum;Von;Bis;Folgetag;Pause (Min.);Stunden\n"
+
+
+def test_arbeitszeiten_je_land_mit_gesetz():
+    z = ZEITEN + "01.03.2027;08:00;16:30;;30;8,00\n02.03.2027;07:30;18:00;;0;10,50\n03.03.2027;;;;0;0,00\n;;;;Summe Stunden;18,50\n"
+    de = U.befunde("Prüfe den Stundennachweis.", z, HEUTE, "DE")[0]
+    assert "nach dem Recht in Deutschland" in de and "02.03.2027: 10,5 h Arbeit mit 0 Min. Pause, nötig mindestens 45 Min. (§ 4 ArbZG)" in de and "über der Tageshöchstarbeitszeit von 10 h" in de
+    assert "01.03.2027" not in de and "03.03.2027" not in de and "Summe" not in de  # 8 h with 30 min break is fine, a day without times is no work day, the sum is right
+    at = U.befunde("Ist das zulässig?", z, HEUTE, "AT")[0]
+    assert "nötig mindestens 30 Min. (§ 11 Abs. 1 AZG)" in at and "Tageshöchst" not in at  # 10,5 h are below the 12 h of § 9 AZG
+    ch = U.befunde("Ist das zulässig?", z, HEUTE, "CH")[0]
+    assert "nötig mindestens 60 Min. (Art. 15 Abs. 1 ArG)" in ch and "Tageshöchst" not in ch
+    alle = U.befunde("Ist das zulässig?", z, HEUTE)[0]
+    assert "02.03.2027 DE:" in alle and "02.03.2027 AT:" in alle and "02.03.2027 CH:" in alle  # no country: each law, never one assumed
+
+
+def test_leere_pause_ist_nicht_null_minuten_und_falsche_summen_werden_genannt():
+    z = ZEITEN + "01.03.2027;08:00;17:00;;;9,00\n02.03.2027;22:00;06:00;ja;30;7,50\n03.03.2027;08:00;12:00;;0;5,00\n;;;;Summe Stunden;20,00\n"
+    t = U.befunde("Prüfe die Zeiten.", z, HEUTE, "DE")[0]
+    assert "01.03.2027: 9 h ohne Pausenangabe (Feld leer, nicht 0 Minuten)" in t and "nötig mindestens 30 Min." not in t.split("(2)")[0]
+    assert "02.03.2027" not in t  # over midnight: 8 h minus 30 min = 7,5 h, as stated, break enough
+    assert "03.03.2027: eingetragen 5 Stunden, aus 08:00 bis 12:00 sind es 4 h" in t
+    assert "die Summe im Nachweis (20,00 Stunden) weicht von den gerechneten 20,5 h ab" in t
+
+
+def test_ohne_zeiten_spalten_keine_arbeitszeitpruefung():
+    assert U.arbeitszeiten("F", "Datum;Fahrzeug;Startzeit;Endzeit;Start-km;End-km\n01.03.2027;Golf;08:00;09:00;1;2\n02.03.2027;Golf;10:00;11:00;2;3") == []  # a log book has times, but no break and no hours
+
+
+def test_aufgaben_mit_verantwortlichen_und_fristen_aus_dem_protokoll():
+    p = ("[Protokoll]\nTOP 1 Beschluss Sommerfest Verantwortlich: Anna Schmidt, Frist: 20.09.2026 TOP 2 Budget Verantwortlich: Ben Kraus "
+         "Aufgaben • TOP 1: Sommerfest — Anna Schmidt — bis 20.09.2026")
+    t = U.befunde("Welche Aufgaben gibt es und wer ist verantwortlich?", p, HEUTE)[0]
+    assert t.count("Anna Schmidt bis 20.09.2026") == 1 and "Ben Kraus (Prüfhinweis: keine Frist genannt)" in t
+    assert U.befunde("Welche Aufgaben gibt es?", "[P]\nNur ein Text ohne Zuständigkeiten.", HEUTE) == []

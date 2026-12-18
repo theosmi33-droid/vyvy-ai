@@ -102,6 +102,20 @@ UMSATZSTEUER = {  # the rates of turnover tax as the laws state them (checked 17
 }
 
 
+# Working time of employees per day, as the laws state it (read 18.12.2026 in the official texts: gesetze-im-internet.de, RIS, Fedlex consolidation of 01.09.2023). Breaks: (more than so many minutes
+# of work, at least so many minutes of break). Daily maximum in minutes, or None where the law limits the week only. Special rules (youth, collective agreements, exceptions) are not covered.
+ARBEITSZEIT = {
+    "DE": {"pausen": ((360, 30), (540, 45)), "pause_gesetz": "§ 4 ArbZG", "tag_max": 600, "tag_gesetz": "§ 3 ArbZG: 8 Stunden, bis 10 bei Ausgleich in 6 Monaten"},
+    "AT": {"pausen": ((360, 30),), "pause_gesetz": "§ 11 Abs. 1 AZG", "tag_max": 720, "tag_gesetz": "§ 9 Abs. 1 AZG: Tagesarbeitszeit höchstens 12 Stunden"},
+    "CH": {"pausen": ((330, 15), (420, 30), (540, 60)), "pause_gesetz": "Art. 15 Abs. 1 ArG", "tag_max": None, "tag_gesetz": "Art. 9 ArG begrenzt die Woche (45 bzw. 50 Stunden), keinen Tag"},
+}
+
+
+def mindestpause(land: str, arbeit_min: int) -> int:
+    """The shortest break the law of a country requires for so many minutes of work in a day (0 below the first threshold)."""
+    return max((pause for grenze, pause in ARBEITSZEIT[land]["pausen"] if arbeit_min > grenze), default=0)
+
+
 def umsatzsteuer(land: str) -> str:
     """The turnover tax of a market as a source line: normal rate, reduced rates, the law."""
     name, normal, ermaessigt, gesetz = UMSATZSTEUER[land]

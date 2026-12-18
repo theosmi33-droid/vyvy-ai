@@ -1931,4 +1931,8 @@ def test_datum_versteht_kalenderwochen():
     ohne.daten = "Der Beginn ist für die KW 50 vorgesehen; die Arbeiten dauern rund drei Wochen. Zahlung 14 Tage."
     t = K.fuehre_aus("datum", ["KW 50"], ohne)
     assert "bis Sonntag, 27.12.2026, Kalenderwoche 52" in t and "drei Wochen" in t
+    assert "Woche des Beginns" in t and "ungefähr angegeben, das Ende ist eine Schätzung" in t  # "rund drei Wochen": an estimate, not a date
+    genau = K.Lauf("Wann ist das fertig?", "2026-12-17")
+    genau.daten = "Beginn in KW 50, Dauer 2 Wochen."
+    assert "Schätzung" not in K.fuehre_aus("datum", ["KW 50"], genau)
     assert "Dauer" not in K.fuehre_aus("datum", ["KW 50"], K.Lauf("Was ist KW 50?", "2026-12-17"))

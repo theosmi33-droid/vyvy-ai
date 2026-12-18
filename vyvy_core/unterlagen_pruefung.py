@@ -14,7 +14,7 @@ from decimal import Decimal, InvalidOperation
 
 from . import angaben as A
 
-PRUEF_FRAGE = re.compile(r"(?i)\b(?:prüf\w*|pruef\w*|plausib\w*|stimmt\w*|stimmig\w*|schlüssig\w*|schluessig\w*|konsistent\w*|nachvollziehbar\w*|richtig\w*|fehler\w*|auffällig\w*|auffaellig\w*|unstimmig\w*|widerspr\w*|korrekt\w*|lücke\w*|luecke\w*|vollständig\w*|kontrollier\w*)\b")
+PRUEF_FRAGE = re.compile(r"(?i)\b(?:prüf\w*|pruef\w*|plausib\w*|stimmt\w*|stimmig\w*|schlüssig\w*|schluessig\w*|konsistent\w*|nachvollziehbar\w*|richtig\w*|zulässig\w*|zulaessig\w*|erlaubt|eingehalten|rechtmäßig\w*|fehler\w*|auffällig\w*|auffaellig\w*|unstimmig\w*|widerspr\w*|korrekt\w*|lücke\w*|luecke\w*|vollständig\w*|kontrollier\w*)\b")
 FRIST_FRAGE = re.compile(r"(?i)\b(?:kündig\w*|kuendig\w*|laufzeit\w*|vertragsende|vertragsablauf|verläng\w*|verlaeng\w*|frist\w*|wann\s+endet|läuft\s+\w*\s*aus)\b")
 _ZAHL_WORT = A.ZAHLWORT | {"elf": 11, "zwölf": 12, "zwoelf": 12, "achtzehn": 18, "vierundzwanzig": 24, "sechsunddreißig": 36}
 
@@ -49,15 +49,17 @@ def dokumente(pool: str) -> list[tuple[str, str]]:
 
 
 def tabelle(text: str) -> tuple[list[str], list[list[str]]] | None:
-    """The first table of a text whose lines hold the same number of cells (separated by ";" or a tab), at least a header and two rows."""
+    """The main table of a text: the lines (cells separated by ";" or a tab) with the most frequent number of cells, at least three cells, a header and two rows. Lines before it with fewer cells
+    (name, period of a time sheet) and a sum line with other cells are not rows."""
+    from collections import Counter
+
     zeilen = [z for z in text.splitlines() if z.strip()]
     for trenner in (";", "\t"):
-        zellen = [[c.strip().lstrip("﻿") for c in z.split(trenner)] for z in zeilen if trenner in z]
-        if len(zellen) >= 3:
-            n = len(zellen[0])
-            reihe = [z for z in zellen if len(z) == n]
-            if n >= 3 and len(reihe) >= 3:
-                return reihe[0], reihe[1:]
+        zellen = [[c.strip().lstrip("\ufeff") for c in z.split(trenner)] for z in zeilen if trenner in z]
+        haeufig = Counter(len(z) for z in zellen if len(z) >= 3).most_common(1)
+        if haeufig and haeufig[0][1] >= 3:
+            reihe = [z for z in zellen if len(z) == haeufig[0][0]]
+            return reihe[0], reihe[1:]
     return None
 
 
@@ -142,6 +144,88 @@ def abstimmungen(titel: str, text: str) -> list[str]:
     return [f"Prüfung der Abstimmungen in {titel} (vom Programm gezählt): " + "; ".join(out) + "."] if out else []
 
 
+def _minuten(uhr: str) -> int | None:
+    m = re.fullmatch(r"\s*(\d{1,2})[:.](\d{2})\s*(?:uhr)?\s*", uhr, re.I)
+    return int(m.group(1)) * 60 + int(m.group(2)) if m and int(m.group(1)) <= 24 and int(m.group(2)) < 60 else None
+
+
+def _h(minuten: int) -> str:
+    return f"{minuten / 60:.2f}".replace(".", ",").rstrip("0").rstrip(",") + " h"
+
+
+def arbeitszeiten(titel: str, text: str, land: str = "") -> list[str]:
+    """A time sheet (per row a start and an end time, a break or hours): the working time from the times (minus the break, over midnight when the next day is marked or the end lies before the
+    start), against the hours the sheet states, and per country the break the law requires and the daily maximum (angaben.ARBEITSZEIT). An empty break field is \"not stated\", never 0 minutes;
+    a row without times and without hours is a day without work. Without a country the rules of DE, AT and CH are given each."""
+    from . import angaben as AN
+
+    t = tabelle(text)
+    if not t:
+        return []
+    kopf, reihen = t
+    von = _spalte(kopf, r"^(?:von|beginn|start|kommen|arbeitsbeginn|startzeit)\b")
+    bis = _spalte(kopf, r"^(?:bis|ende|gehen|arbeitsende|endzeit)\b")
+    pause = _spalte(kopf, r"pause")
+    std = _spalte(kopf, r"^(?:stunden|std|arbeitszeit|dauer|ist)\b", ohne=r"soll")
+    if von is None or bis is None or (pause is None and std is None):
+        return []
+    datum = _spalte(kopf, r"^(?:datum|tag)\b")
+    folge = _spalte(kopf, r"folgetag|über\s*nacht|nachtschicht")
+    laender = [land] if land in AN.ARBEITSZEIT else list(AN.ARBEITSZEIT)
+    out: list[str] = []
+    summe = 0
+    for nr, r in enumerate(reihen, 2):
+        name = r[datum].strip() if datum is not None and r[datum].strip() else f"Zeile {nr}"  # the day names the row for the person
+        a, e = _minuten(r[von]), _minuten(r[bis])
+        stunden = _zahl(r[std]) if std is not None and r[std].strip() else None
+        if a is None or e is None:
+            if stunden:
+                out.append(f"{name}: {_de(stunden)} Stunden ohne Beginn und Ende, nicht prüfbar")
+            continue
+        dauer = e - a + (1440 if e < a or (folge is not None and _ja(r[folge])) else 0)
+        p = int(_zahl(r[pause])) if pause is not None and r[pause].strip() and _zahl(r[pause]) is not None else None
+        arbeit = dauer - (p or 0)
+        summe += arbeit
+        if stunden is not None and abs(stunden * 60 - arbeit) > 1:
+            out.append(f"{name}: eingetragen {_de(stunden)} Stunden, aus {r[von].strip()} bis {r[bis].strip()}" + (f" minus {p} Min. Pause" if p else "") + f" sind es {_h(arbeit)}")
+        if p is None:
+            out.append(f"{name}: {_h(arbeit)} ohne Pausenangabe (Feld leer, nicht 0 Minuten): Pausenpflicht nicht prüfbar")
+            continue
+        for x in laender:
+            regel = AN.ARBEITSZEIT[x]
+            if p < (noetig := AN.mindestpause(x, arbeit)):
+                out.append(f"{name}{' ' + x if len(laender) > 1 else ''}: {_h(arbeit)} Arbeit mit {p} Min. Pause, nötig mindestens {noetig} Min. ({regel['pause_gesetz']})")
+            if regel["tag_max"] and arbeit > regel["tag_max"]:
+                out.append(f"{name}{' ' + x if len(laender) > 1 else ''}: {_h(arbeit)} über der Tageshöchstarbeitszeit von {_h(regel['tag_max'])} ({regel['tag_gesetz']})")
+    if (m := re.search(r"(?i)(?:summe\s+stunden|tatsächliche\s+arbeitszeit[^;\n]*|gesamtstunden|stunden\s+gesamt)\W{1,6}(\d+(?:[.,]\d+)?)", text)) and abs(float(_zahl(m.group(1)) or 0) * 60 - summe) > 1:
+        out.append(f"die Summe im Nachweis ({m.group(1)} Stunden) weicht von den gerechneten {_h(summe)} ab")
+    gebiet = "" if len(laender) > 1 else f" nach dem Recht in {dict(DE='Deutschland', AT='Österreich', CH='der Schweiz')[laender[0]]}"
+    kopfzeile = f"Prüfung der Arbeitszeiten in {titel}{gebiet} (vom Programm gerechnet, Arbeitszeit gesamt {_h(summe)}; Sonderregeln wie Tarifvertrag oder Jugendschutz nicht berücksichtigt)"
+    return [kopfzeile + ": " + (" ".join(f"({i}) {x}." for i, x in enumerate(out, 1)) if out else "keine Auffälligkeit.")]
+
+
+AUFGABEN_FRAGE = re.compile(r"(?i)\b(?:aufgabe\w*|verantwortlich\w*|zuständig\w*|to-?dos?|wer\s+(?:macht|übernimmt|erledigt|kümmert))\b")
+_NAME = r"[A-ZÄÖÜ][\wäöüß.-]+(?:\s+[A-ZÄÖÜ][\wäöüß-]+)?"  # first and last name: in text on one line the next capitalised noun would join a longer name
+_DATUM = r"\d{1,2}\.\d{1,2}\.\d{4}"
+
+
+def aufgaben(titel: str, text: str) -> list[str]:
+    """Minutes: the tasks with who is responsible and until when, as the document writes them ("Verantwortlich: Anna Schmidt, Frist: 20.09.2026", "— Anna Schmidt — bis 20.09.2026"), each once; a
+    responsible person without a deadline and a deadline without a person are named as points to check."""
+    gefunden: dict[tuple[str, str], None] = {}
+    for m in re.finditer(rf"(?i:verantwortlich|zuständig)\s*:\s*({_NAME})(?:\s*[,;]\s*(?i:frist|bis|termin|fällig)\s*:?\s*({_DATUM}))?", text):
+        gefunden[(m.group(1).strip(), m.group(2) or "")] = None
+    for m in re.finditer(rf"[—–-]\s*({_NAME})\s*[—–-]\s*(?i:bis|frist:?)\s*({_DATUM})", text):
+        gefunden[(m.group(1).strip(), m.group(2))] = None
+    for (name, frist) in [k for k in gefunden if not k[1]]:  # the same person with a deadline elsewhere: the deadline holds
+        if any(n == name and f for n, f in gefunden):
+            del gefunden[(name, frist)]
+    if not gefunden:
+        return []
+    teile = [f"{n} bis {f}" if f else f"{n} (Prüfhinweis: keine Frist genannt)" for n, f in gefunden]
+    return [f"Aufgaben in {titel} (aus dem Text gelesen): " + "; ".join(teile) + "."]
+
+
 def _plus_monate(d: dt.date, n: int) -> dt.date:
     m = d.month - 1 + n
     j, mo = d.year + m // 12, m % 12 + 1
@@ -189,7 +273,8 @@ def vertragsfristen(text: str, heute: str) -> list[str]:
     beginn = dt.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
     ende = _plus_monate(beginn, n * (12 if ein == "jahr" else 1)) - dt.timedelta(days=1) if ein in ("monat", "jahr") else beginn + dt.timedelta(days=(7 if ein == "woche" else 1) * n) - dt.timedelta(days=1)
     spaetestens = _vorher(ende, fn, fein)
-    satz = f"Vertragsfristen (vom Programm gerechnet): Beginn {tag(beginn)}; {regel}; die Mindestlaufzeit endet am {tag(ende)}; die Kündigung muss spätestens am {tag(spaetestens)} zugehen"
+    satz = (f"Vertragsfristen (vom Programm gerechnet): Beginn {tag(beginn)}; {regel}; die Mindestlaufzeit endet am {tag(ende)}; die Kündigung muss spätestens am {tag(spaetestens)} beim Anbieter "
+            f"zugehen (Zugang zählt, nicht das Absendedatum)")
     if verl and verl.group(1):
         vn = _anzahl(verl.group(1)) or 0
         naechstes = _plus_monate(ende + dt.timedelta(days=1), vn * (12 if verl.group(2).lower() == "jahr" else 1)) - dt.timedelta(days=1)
@@ -201,12 +286,16 @@ def vertragsfristen(text: str, heute: str) -> list[str]:
     return [satz + "."]
 
 
-def befunde(anfrage: str, pool: str, heute: str) -> list[str]:
-    """What the program checks for this request: the counters and votes of the documents when the person asks for a check, the contract dates when the person asks about terms or notice."""
+def befunde(anfrage: str, pool: str, heute: str, land: str = "") -> list[str]:
+    """What the program checks for this request: the counters, working times and votes of the documents when the person asks for a check, the contract dates when the person asks about terms or
+    notice. `land` is the legal space of the request or the person (DE, AT, CH), else the working time rules of all three are given."""
     out: list[str] = []
     if PRUEF_FRAGE.search(anfrage):
         for titel, text in dokumente(pool):
-            out += zaehlerstaende(titel, text) + abstimmungen(titel, text)
+            out += zaehlerstaende(titel, text) + arbeitszeiten(titel, text, land) + abstimmungen(titel, text) + aufgaben(titel, text)
+    elif AUFGABEN_FRAGE.search(anfrage):
+        for titel, text in dokumente(pool):
+            out += aufgaben(titel, text)
     if FRIST_FRAGE.search(anfrage):
         out += vertragsfristen(anfrage + "\n" + pool, heute)
     return out
