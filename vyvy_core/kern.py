@@ -1709,18 +1709,18 @@ def rechenkorrektur(anfrage: str, verlauf: list, lauf: "Lauf") -> str:
     if not log:
         return ""
     zeilen = []
-    zahlen_ = re.findall(r"(?<![\w.,])(\d[\d.]*(?:,\d+)?)\s*(%|prozent)?", anfrage, re.I)
-    if len(zahlen_) == 1 and _KORREKTUR.search(anfrage) and (neu := zahlen_[0][0].rstrip(".")):
+    zahlen_ = re.findall(r"(?<![\w.,])(\d[\d.]*(?:,\d+)?)\s*(%|prozent\b|€|euro\b|eur\b)?", anfrage, re.I)
+    if len(zahlen_) == 1 and zahlen_[0][1] and _KORREKTUR.search(anfrage) and (neu := zahlen_[0][0].rstrip(".")):  # only an amount or a rate replaces one: "die Menge auf 3" is no new base value
         name, args, alt = log[-1]
         if len(args) >= 3:
             art, grund, satz = args[:3]
-            neue_args = [art, grund, neu, *args[3:]] if zahlen_[0][1] else [art, neu, satz, *args[3:]]
+            neue_args = [art, grund, neu, *args[3:]] if zahlen_[0][1].lower() in ("%", "prozent") else [art, neu, satz, *args[3:]]
             try:
                 neu_erg = fuehre_aus("prozent", neue_args, lauf)
             except (ValueError, KeyError, IndexError, InvalidOperation, ArithmeticError):
                 neu_erg = ""
             if neu_erg and re.search(r"=\s*[\d.,]+(?:\s*%)?\s*$", neu_erg.strip()):  # a result, not the tool's question back (a rate whose direction the request does not state stays with the model)
-                zeilen.append(f"Die Person ersetzt {'den Satz' if zahlen_[0][1] else 'den Ausgangswert'} der vorigen Rechnung durch {neu}; dieselbe Rechnung neu gerechnet: {neu_erg} (vorher: {alt}).")
+                zeilen.append(f"Die Person ersetzt {'den Satz' if zahlen_[0][1].lower() in ('%', 'prozent') else 'den Ausgangswert'} der vorigen Rechnung durch {neu}; dieselbe Rechnung neu gerechnet: {neu_erg} (vorher: {alt}).")
     if _FRUEHER.search(anfrage) and not zeilen:
         zeilen.append("Bisherige Rechnungen dieses Gesprächs, die erste zuerst: " + "; ".join(f"{i}. {x[2]}" for i, x in enumerate(log, 1)))
     return "\n".join(zeilen)

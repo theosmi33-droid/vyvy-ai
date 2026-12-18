@@ -2102,3 +2102,12 @@ def test_folgefrage_nach_netto_brutto_fragt_nicht_nach_der_richtung():
     kt = "Ein Gerät kostet 480 Euro netto. Was kostet es brutto bei 19 Prozent?\nEin Gerät kostet brutto 571,20 Euro."
     assert not K.richtung_offen(K.Decimal(7), K.Lauf("Und bei 7 Prozent?", HEUTE, kontext=kt))
     assert K.richtung_offen(K.Decimal(7), K.Lauf("Und bei 7 Prozent?", HEUTE, kontext="Wir sprachen über das Wetter."))
+
+
+def test_eine_menge_ersetzt_keinen_ausgangswert():
+    log = [["prozent", ["aufschlag", "500", "19", "angebot"], "angebot = aufschlag von 500 bei 19 % = 595"]]
+    verlauf = [{"role": "assistant", "content": "595", "rechenlog": log}]
+    kt = "Ein Angebot über 500 Euro netto, 19 Prozent Umsatzsteuer."
+    for text in ("Korrektur: die Menge ist doch 3.", "Moment, es sind nur 3 Positionen."):
+        assert K.rechenkorrektur(text, verlauf, K.Lauf(text, HEUTE, kontext=kt)) == ""
+    assert "375" in K.rechenkorrektur("Korrektur: es sind 375 Euro netto.", verlauf, K.Lauf("Korrektur: es sind 375 Euro netto.", HEUTE, kontext=kt))
