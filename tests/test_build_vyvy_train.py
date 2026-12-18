@@ -4,6 +4,8 @@ import random
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import build_vyvy_train as B  # noqa: E402
 
@@ -34,3 +36,47 @@ def test_gramme_der_entwicklungssaetze_werden_erkannt():
     fremd = B.fremde_saetze()
     assert fremd and B.gramme("Position 1: 4 Stück zu 120 Euro, Position 2: 12 Stück zu 35 Euro") & fremd
     assert not B.gramme("Die Rechnung von Kanzlei Sommer lautet auf 1.200 Euro netto") & fremd
+
+
+def test_tokenisierung_maskiert_alles_ausser_dem_zielschritt():
+    import vyvy_adapter_train as V
+
+    class Tok:
+        def apply_chat_template(self, messages, add_generation_prompt=False, tokenize=False):
+            t = "".join(f"<{m['role']}>{m['content']}<ende>" for m in messages)
+            return t + ("<assistant>" if add_generation_prompt else "")
+
+        def __call__(self, text, add_special_tokens=False):
+            return {"input_ids": [ord(c) for c in text]}
+
+    msgs = [{"role": "system", "content": "S"}, {"role": "user", "content": "Frage"}, {"role": "assistant", "content": '{"aktion":"antwort"}'}]
+    class Tok1(Tok):
+        def apply_chat_template(self, messages, add_generation_prompt=False, tokenize=False):
+            if add_generation_prompt:
+                return "".join(f"<{m['role']}>{m['content']}<ende>" for m in messages) + "<assistant>"
+            return "".join(f"<{m['role']}>{m['content']}<ende>" for m in messages[:-1]) + f"<model>{messages[-1]['content']}<ende>"
+
+    assert V.tokenisiere(Tok1(), msgs, 400) is None  # die Vorlage schreibt das Rollenwort beim vollen Text anders als beim Prompt: Maske unsicher, Beispiel verworfen
+
+    class Tok2(Tok):
+        def apply_chat_template(self, messages, add_generation_prompt=False, tokenize=False):
+            if add_generation_prompt:
+                return "".join(f"<{m['role']}>{m['content']}<ende>" for m in messages) + "<assistant>"
+            return "".join(f"<{m['role']}>{m['content']}<ende>" for m in messages[:-1]) + f"<assistant>{messages[-1]['content']}<ende>"
+
+    t = V.tokenisiere(Tok2(), msgs, 400)
+    aktiv = "".join(chr(i) for i, l in zip(t["input_ids"], t["labels"]) if l != -100)
+    assert aktiv == '{"aktion":"antwort"}<ende>' and V.tokenisiere(Tok2(), msgs, 20) is None
+
+
+def test_zielmodule_nur_textdecoder():
+    torch = pytest.importorskip("torch")
+
+    import vyvy_adapter_train as V
+
+    class M(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.language_model = torch.nn.ModuleDict({"layers": torch.nn.ModuleDict({"0": torch.nn.ModuleDict({"q_proj": torch.nn.Linear(2, 2), "norm": torch.nn.LayerNorm(2)})})})
+            self.vision_tower = torch.nn.ModuleDict({"layers": torch.nn.ModuleDict({"0": torch.nn.ModuleDict({"q_proj": torch.nn.Linear(2, 2)})})})
+    assert V.zielmodule(M()) == ["language_model.layers.0.q_proj"]

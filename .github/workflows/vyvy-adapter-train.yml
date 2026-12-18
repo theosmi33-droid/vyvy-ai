@@ -1,0 +1,57 @@
+name: Vyvy adapter training (Kaggle, Edge E2B)
+
+# Owner decision 18.12.2026 (chat: "Ja, Kaggle-Kontingent"): one LoRA experiment on the frozen original revision of Gemma 4 E2B, on the free Kaggle quota, 0 EUR, no local training. Started by hand only; it
+# is not part of the former adapter line (no push trigger, no data/loop_state.json, nothing under training/). The kernel is private, its output stays with the Kaggle account: weights and adapters are never an
+# Actions artifact, cache or release. The job only starts the kernel and ends; the result is read afterwards (kernel output) and measured against the unchanged base (A/B on the product way S).
+# mode smoke: 3 optimiser steps on 12 examples (parameter names, mask, finite loss, save); mode full: one epoch over data/train_vyvy/train.jsonl, seed 42.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "smoke = technical test of the chain; full = the experiment (one run, one configuration)"
+        type: choice
+        options: [smoke, full]
+        default: smoke
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vyvy-adapter-train
+  cancel-in-progress: false
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: kaggle
+    env:
+      MODE: ${{ inputs.mode }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_EXTERNAL_GPU_MIN: ${{ vars.KAGGLE_EXTERNAL_GPU_MIN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Data and quota
+        run: |
+          set -euo pipefail
+          [[ "$MODE" =~ ^(smoke|full)$ ]]
+          python -c "import json,hashlib,pathlib; m=json.load(open('data/train_vyvy/manifest.json')); [ (_ for _ in ()).throw(SystemExit(n+': checksum')) for n,v in m['dateien'].items() if hashlib.sha256(pathlib.Path('data/train_vyvy/'+n+'.jsonl').read_bytes()).hexdigest()!=v['sha256'] ]; print('data ok')"
+          pip install -q kaggle==2.2.5 six==1.17.0
+          need=$([ "$MODE" = smoke ] && echo 90 || echo 300)
+          python tools/quota_guard.py --repo "$GITHUB_REPOSITORY" --need "$need" | tee guard.txt
+          if grep -q "Quota paused" guard.txt; then echo "SKIP=true" >> "$GITHUB_ENV"; echo "Quota paused: no kernel started." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          running=$(python tools/kaggle_busy.py | tr '\n' ' ')
+          if [ -n "$running" ]; then echo "SKIP=true" >> "$GITHUB_ENV"; echo "GPU busy ($running): no kernel started." >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Push the kernel
+        if: env.SKIP != 'true'
+        run: |
+          set -euo pipefail
+          kid=$(python tools/vyvy_adapter_job.py --dir job --owner "$KAGGLE_USERNAME" --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" --mode "$MODE")
+          timeout=$([ "$MODE" = smoke ] && echo 5400 || echo 21600)
+          kaggle kernels push -p job --timeout "$timeout"
+          echo "Started $kid (mode $MODE, commit $GITHUB_SHA). Result: kaggle kernels output $kid (private)." >> "$GITHUB_STEP_SUMMARY"

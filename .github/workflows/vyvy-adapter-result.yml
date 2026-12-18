@@ -1,0 +1,43 @@
+name: Vyvy adapter result (reads the private kernel, publishes measurements only)
+
+# Reads the status and, when finished, the output of the private Kaggle kernel of vyvy-adapter-train.yml on this runner. Only the log of the run and its manifest (numbers, hashes, parameter names)
+# become the job summary and a small artifact; the adapter files and weights stay on the runner and disappear with it. Never a release, cache or public artifact for weights.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  result:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: kaggle
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Status and measurements
+        run: |
+          set -euo pipefail
+          pip install -q kaggle==2.2.5 six==1.17.0
+          kid="$KAGGLE_USERNAME/vyvy-adapter-e2b"
+          kaggle kernels status "$kid" | tee status.txt >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p out/metrics
+          if grep -qi "complete\|error\|cancel" status.txt; then
+            kaggle kernels output "$kid" -p out/raw >/dev/null 2>&1 || true
+            for f in manifest.json train_log.jsonl; do [ -f "out/raw/$f" ] && cp "out/raw/$f" out/metrics/ || true; done
+            ls out/raw 2>/dev/null | head -30 | sed 's/^/file: /' >> "$GITHUB_STEP_SUMMARY" || true
+            ls out/raw/*.log 2>/dev/null | head -3 | xargs -r tail -n 60 >> "$GITHUB_STEP_SUMMARY" || true
+            [ -f out/metrics/manifest.json ] && python -c "import json;m=json.load(open('out/metrics/manifest.json'));print(json.dumps({k:m[k] for k in ('ergebnis','adapter','umgebung','smoke') if k in m},ensure_ascii=False,indent=1))" >> "$GITHUB_STEP_SUMMARY" || true
+            [ -f out/metrics/train_log.jsonl ] && grep -E '"ereignis": "(original_geprueft|adapter|daten|maske_probe|val_vor_training|fertig|laden_fehlgeschlagen)"' out/metrics/train_log.jsonl | cut -c1-600 >> "$GITHUB_STEP_SUMMARY" || true
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vyvy-adapter-metrics
+          path: out/metrics
+          retention-days: 30
+          if-no-files-found: ignore
