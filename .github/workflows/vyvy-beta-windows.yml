@@ -85,6 +85,7 @@ jobs:
           set -euo pipefail
           curl -fsSL -o embed.zip "$EMBED_URL"
           echo "$EMBED_SHA256  embed.zip" | sha256sum -c -
+          mkdir -p dist
           python tools/build_beta_bundle.py --embed embed.zip --embed-sha256 "$EMBED_SHA256" --site-packages site-packages --server server-out/llama-server.exe --commit "${{ steps.pin.outputs.commit }}" --source-commit "$GITHUB_SHA" --out dist | tee dist/bundle-report.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Small official model for the start-path test (pinned revision)
         run: |
