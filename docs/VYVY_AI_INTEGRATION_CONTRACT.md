@@ -10,6 +10,10 @@ Die Engine ist eine Python-Bibliothek im Prozess am Arbeitsplatz (`Assistant.ask
 
 `Assistant.ask` ist der Router allein (Weg P). Der gemeinsame Einstieg von Produkt, Labor und Tests ist `vyvy_core.dialog.antworte(assistant, who, utterance, catalog, verlauf=…)`: er hält die Reihenfolge Zweckprüfung → Gedächtnisbefehl → feste Direktwege (Kalender eines Tages, überfällige Aufgaben, Stunden, Aktionen mit Bestätigung) → allgemeiner Kern → Router, wie `core/produktweg.json` sie festlegt. Ohne Modusangabe gilt der dort eingetragene Standardweg; `VYVY_MODUS` übersteuert für Messungen. **Auftrag:** die Anwendung ruft `dialog.antworte` statt `Assistant.ask` und übergibt den Gesprächsverlauf (`verlauf`, je Gespräch, nie gesprächsübergreifend). Prüfbar: die Antwort trägt `trace.modus`; ein Aufruf über `Assistant.ask` zeigt keinen. Bis dahin erreicht die Verbesserung des Kerns die Anwendung nicht.
 
+### 1b. Markierter Text (Ergänzung 18.12.2026)
+
+Markiert die Person in der Anwendung einen Text und gibt dazu einen Auftrag („kürzer“, „freundlicher, duze mich“, „ins Englische“), übergibt die Anwendung den Auftrag als `utterance` und den markierten Text getrennt als `auswahl` (`dialog.antworte(…, auswahl=…)`, `product.chat(…, auswahl=…)`). **Nicht** als Datei, nicht als Anhang der Unterlagen der Person und nicht in die Auftragszeile hineinkopiert: nur so bleibt erkennbar, was der Auftrag und was der zu bearbeitende Text ist. Ein Umformulierungs-, Kürzungs-, Übersetzungs- oder Zusammenfassungsauftrag arbeitet dann an genau diesem Text; Dateiname, Anhangshinweis und Datenquelle gehören nicht in die Antwort. Ohne `auswahl` ändert sich nichts. Prüfbar: Aufgabensatz `auswahl` (`data/vyvy_auswahl.jsonl`, Laborsatz `--satz auswahl`).
+
 ## 2. Antwort (`core/answer.schema.json`, Version 1)
 
 | Feld | Pflicht | Bedeutung |

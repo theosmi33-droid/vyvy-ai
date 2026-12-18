@@ -255,6 +255,15 @@ def _last_day(value, today: dt.date) -> dt.date | None:
         return cues[0] if len(cues) == 1 else None
 
 
+def _anrede_verstoss(text: str, anweisung: str) -> str:
+    """The form of address an editing instruction names (Du or Sie; nothing named: nothing checked) against the edited text."""
+    if re.search(r"(?i)\bduz\w*|\bdu-?form|\bper\s+du\b|\bauf\s+du\b", anweisung):
+        return T.register_violation(text, "per du")
+    if re.search(r"(?i)\bsiez\w*|\bsie-?form|\bper\s+sie\b", anweisung):
+        return T.register_violation(text, "per Sie")
+    return ""
+
+
 class Assistant:
     def __init__(self, chat: Chat, data: PartnerData, policy: Policy, ledger: Ledger | None = None, today: Callable[[], dt.date] = T.local_today, seal: ConfirmationSeal | None = None, compact_route: bool | None = None,
                  executor: Callable[[Identity, dict], dict] | None = None, probe: Callable[[Identity, dict], dict | None] | None = None, route_chat: Chat | None = None,
@@ -931,6 +940,8 @@ class Assistant:
                 last = {"ok": False, "truncated": True}
                 continue
             last = V.facts_preserved(shown, out.text, translated=(mode == "translate"))
+            if last["ok"] and mode != "translate" and (reg := _anrede_verstoss(out.text, req["instruction"])):  # a form of address the person asked for (Du, Sie) is a condition of the edited text like a kept figure
+                last = {**last, "ok": False, "anrede": reg}
             if mode == "translate" and not last["ok"]:
                 pass
             if last["ok"] and not V.injection_markers(out.text):
@@ -943,7 +954,7 @@ class Assistant:
                         result, second = second_text, True
                 text = result + ("\n\nHinweis: Ein Satz an den Assistenten im Text wurde nicht ausgeführt und nicht übernommen." if removed else "")
                 return Answer("written", text, sources=["Text der Anfrage"], trace={"tool": "text_edit", "route": {"tool": "text_edit", "mode": mode}, "verification": last, "attempts": attempt + 1, "second_reading": second}, completion_tokens=used)
-        return Answer("fallback", "Ich konnte keinen geprüften bearbeiteten Text erzeugen (Zahlen, Daten oder Namen wären verloren gegangen oder verändert worden). Hier ist Ihr Text unverändert:\n\n" + req["text"],
+        return Answer("fallback", ("Ich konnte die verlangte Anrede nicht sicher umsetzen" if last.get("anrede") else "Ich konnte keinen geprüften bearbeiteten Text erzeugen (Zahlen, Daten oder Namen wären verloren gegangen oder verändert worden)") + ". Hier ist Ihr Text unverändert:\n\n" + req["text"],
                       sources=["Text der Anfrage"], trace={"tool": "text_edit", "route": {"tool": "text_edit", "mode": mode}, "verification": last, "attempts": 2}, completion_tokens=used)
 
     def _free_chat(self, who: Identity, utterance: str, trace: dict, used: int) -> Answer:

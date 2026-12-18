@@ -133,3 +133,20 @@ def test_das_anfangsurteil_der_antwort_muss_zur_referenz_passen():
     assert r("Ja. 85’000 plus 15’000 sind 100’000 Franken; die Grenze ist erreicht, die GmbH ist nicht befreit.")["bestanden"]
     assert r("Die Grenze von 100’000 Franken ist erreicht: die GmbH ist nicht befreit.")["bestanden"]  # no verdict word: judged by the key facts alone
     assert not K.evaluate(paare["13A"], {"answer": "Ja, 30 Tage, unverzüglich spätestens nach einem Monat.", "status": "answered"}, "")["bestanden"]
+
+
+def test_auswahlsatz_laedt_prueft_form_und_benennt_keine_datei():
+    import lab_checks as K
+
+    aufgaben = {a["id"]: a for a in S.aufgaben_satz("auswahl")}
+    assert len(aufgaben) == 18 and all(a["auswahl"] and a["frage"] and a["gruppen"] for a in aufgaben.values())
+
+    def ok(i, text):
+        return K.evaluate(aufgaben[i], {"answer": text, "status": "answered"}, "")["bestanden"]
+
+    assert ok("a01", "Der Entwurf ist leider noch nicht freigegeben – gibst du mir bitte heute kurz Rückmeldung?")
+    assert not ok("a01", "Bitte geben Sie heute Rückmeldung, der Entwurf ist nicht freigegeben.")  # Du verlangt
+    assert not ok("a01", "Ich habe die Datei Auswahl.txt gelesen: Der Entwurf ist nicht freigegeben, heute.")  # technische Übergabe in der Antwort
+    assert ok("a16", "Könnten Sie mir bitte bis Freitag die Zahlen für Herrn Weber schicken?")
+    assert not ok("a16", "Kannst du mir bis Freitag die Zahlen für Herrn Weber schicken?")  # Sie verlangt
+    assert not ok("a03", "Der Entwurf ist nicht freigegeben. " * 6 + "Heute Rückmeldung.")  # nicht gekürzt

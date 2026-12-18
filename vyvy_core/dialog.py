@@ -48,7 +48,7 @@ def standardweg(env=None) -> tuple[str, bool]:
 
 
 def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus: str | None = None, web: bool = False, gedaechtnis=None, lernen: bool = False, nativ: bool = False, abbruch=None,
-             verlauf: list | None = None, melde=None, frist: float | None = None, fehlende_quelle: Callable[[str], str] | None = None, rueckfall: bool | None = None, start: dict | None = None) -> Answer:
+             verlauf: list | None = None, melde=None, frist: float | None = None, fehlende_quelle: Callable[[str], str] | None = None, rueckfall: bool | None = None, start: dict | None = None, auswahl: str = "") -> Answer:
     """The answer to one utterance. `verlauf` is the list of the conversation the solver reads next time (the caller keeps it; this function appends the turn); `gedaechtnis` the person's memory (used only with
     `lernen`, the person's consent); `rueckfall=True` lets the router answer behind a solver that found no checked answer (off by default: measured 17.12.2026, it added no solved task and sometimes a confident wrong one, e.g. the sum of a whole column for one department); `fehlende_quelle(tool)` names a source that is not connected ("Ein Kalender"), so that "no appointments" is never said about a calendar that does not exist."""
     if modus is None or rueckfall is None:  # the product's standard way (core/produktweg.json, VYVY_MODUS)
@@ -58,6 +58,12 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
     if modus not in MODI:
         raise ValueError(f"Modus: {', '.join(MODI)}")
     verlauf = verlauf if verlauf is not None else []
+    if (auswahl := (auswahl or "").strip()):  # the text the person marked in the application: the object of the task, handed over as such (never as a file of the person's documents; contract 1b)
+        kombi = re.sub(r"[:\n]+", " ", utterance).strip() + "\n" + auswahl
+        if T.text_edit_request(kombi) is not None:  # an editing instruction (reword, shorten, translate, tone, address, summarise): the established path with a data block, kept facts and the original shown on failure
+            utterance, modus = kombi, "aus"
+        else:
+            utterance = f"{utterance}\n\n„{auswahl}“"
     if not assistant.user_turns and (frueher := [str(m["content"]) for m in verlauf if m.get("role") == "user"]):  # the purpose check reads the person's earlier words ("Wer von ihnen ist am geeignetsten?" after
         assistant.user_turns = frueher[-6:]  # three applicants): a new assistant per call (product) knows them only from the conversation (18.12.2026: refused by the router path, answered by the core)
     vorher = list(assistant.user_turns)

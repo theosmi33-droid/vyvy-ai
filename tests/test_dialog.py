@@ -1,6 +1,7 @@
 """One entry for a conversation turn (vyvy_core/dialog.py): the product, the personal lab and the tests run the same sequence."""
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -297,3 +298,45 @@ def test_eine_frage_nach_den_eigenen_gespeicherten_daten_sieht_zuerst_nach():
         assert r.trace["modus"] == "zentral", (frage, r.trace)
     chat, n = _modell("Gerne.")
     assert dialog.antworte(_assistent(chat), acc.ANNA, "Wann ist morgen mein Werkstatttermin?", acc.CATALOG, modus="aus").trace["modus"] == "aus"  # the switch back stays the router alone
+
+
+def test_ein_markierter_text_ist_der_gegenstand_der_aufgabe_und_keine_unterlage():
+    """Kontrastpaar 08 (18.12.2026): der markierte Absatz kam als Datei „Auswahl.txt“ unter „Unterlagen der Person“ an, und beide Antworten nannten sie. Der Einstieg nimmt ihn als `auswahl`:
+    eine Bearbeitungsanweisung (umformulieren, kürzen, übersetzen, Ton, Du/Sie, zusammenfassen) geht auf den geprüften Bearbeitungsweg mit Datenblock, jede andere Aufgabe sieht ihn als Teil der Nachricht."""
+    text = "Der Entwurf ist noch nicht freigegeben. Bitte heute Rückmeldung geben."
+    gesehen = []
+
+    def chat(msgs, schema=None, **k):
+        gesehen.append("\n".join(m["content"] for m in msgs))
+        if re.search(r"(?i)sie-form", gesehen[-1]):
+            return "Der Entwurf ist noch nicht freigegeben – könnten Sie mir bitte heute noch Rückmeldung geben?"
+        return "Der Entwurf ist noch nicht freigegeben – kannst du mir bitte heute noch Rückmeldung geben?"
+
+    for anweisung in ("Mach das freundlicher, duze mich.", "Mach daraus einen formellen Satz für die Geschäftsleitung.", "Kürze das auf einen Satz.", "Fass das in einem Satz zusammen.", "Übersetze das ins Englische.", "Schreib das bitte in der Sie-Form."):
+        gesehen.clear()
+        a = dialog.antworte(_assistent(Scripted(chat)), acc.ANNA, anweisung, acc.CATALOG, modus="zentral", auswahl=text)
+        assert a.status in ("answered", "written") and a.trace["modus"] == "aus", (anweisung, a)
+        flach = " ".join(gesehen[0].split())
+        assert "<daten>" in flach and text in flach and "Unterlagen der Person" not in flach and "Auswahl.txt" not in flach, (anweisung, flach[:300])
+    gesehen.clear()
+    a = dialog.antworte(_assistent(Scripted(chat)), acc.ANNA, "Schreibe eine Antwort darauf.", acc.CATALOG, modus="zentral", auswahl=text)
+    assert any(f"„{text}“" in " ".join(g.split()) for g in gesehen) and "Auswahl.txt" not in "".join(gesehen)  # part of the message, no file
+    ohne = dialog.antworte(_assistent(Scripted(chat)), acc.ANNA, "Kürze das auf einen Satz.", acc.CATALOG, modus="aus")
+    assert ohne.trace.get("tool") != "text_edit" or "<daten>" not in "".join(gesehen[-1:])  # no marked text: the old behaviour
+
+
+def test_die_verlangte_anrede_gehoert_zu_den_bedingungen_des_bearbeiteten_textes():
+    """Kontrastpaar 08A: „Mach das freundlicher, duze mich.“ kam als Sie-Text zurück. Im Bearbeitungsweg ist die verlangte Anrede wie eine erhaltene Zahl eine Bedingung: ein Text mit der falschen Anrede wird nicht gezeigt,
+    nach zwei Versuchen steht der Originaltext mit dem Grund da. Gegenbeispiele: ohne Wunsch wird nichts geprüft; Du bei Du ist richtig."""
+    text = "Der Entwurf ist noch nicht freigegeben. Bitte heute Rückmeldung geben."
+    sie, du = "Der Entwurf ist noch nicht freigegeben, bitte geben Sie mir heute Rückmeldung.", "Der Entwurf ist noch nicht freigegeben – kannst du mir bitte heute Rückmeldung geben?"
+
+    def lauf(antwort, anweisung):
+        return dialog.antworte(_assistent(Scripted(lambda m, s=None, **k: antwort)), acc.ANNA, anweisung, acc.CATALOG, modus="aus", auswahl=text)
+
+    falsch = lauf(sie, "Mach das freundlicher, duze mich.")
+    assert falsch.status == "fallback" and "Anrede" in falsch.text and text in falsch.text
+    assert lauf(du, "Mach das freundlicher, duze mich.").status == "written"
+    assert lauf(sie, "Mach das freundlicher.").status == "written"  # no form of address asked: nothing checked
+    assert lauf(du, "Mach das höflicher und siez den Empfänger.").status == "fallback"
+    assert lauf(sie, "Mach das höflicher und siez den Empfänger.").status == "written"

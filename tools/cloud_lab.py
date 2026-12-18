@@ -373,7 +373,7 @@ class Lab:
             pass
         return round(time.monotonic() - t0, 1)
 
-    def ask(self, mode: str, question: str, on_token=None, on_step=None) -> dict:
+    def ask(self, mode: str, question: str, on_token=None, on_step=None, auswahl: str = "") -> dict:
         self.cancelled.clear()
         t_load = time.monotonic()
         from vyvy_core.gedaechtnis import befehl
@@ -400,7 +400,7 @@ class Lab:
                 modus = None if getattr(self, "produktstandard", False) else "zentral" if (self.zentral and self.experimental) else "ergaenzend" if self.experimental else "aus"  # way S: exactly the product's setting
                 a = dialog.antworte(self.assistant, WHO, question, self.catalog, modus=modus, web=self.web_search, gedaechtnis=self.gedaechtnis, lernen=self.lernen, nativ=self.kern_nativ, abbruch=self.cancelled,
                                     verlauf=self.sessions[self.current].setdefault("verlauf", []), melde=on_step, frist=self.kern_frist(),
-                                    fehlende_quelle=self._unconnected, rueckfall=None if getattr(self, "produktstandard", False) else self.rueckfall, start=self.startkontext())  # the same entry as the product (vyvy_core/dialog.py)
+                                    fehlende_quelle=self._unconnected, rueckfall=None if getattr(self, "produktstandard", False) else self.rueckfall, start=self.startkontext(), auswahl=auswahl)  # the same entry as the product (vyvy_core/dialog.py)
                 text, status = a.text, a.status
                 tool = "kern" if a.trace.get("tool") == "kern" else (a.trace.get("route") or {}).get("tool") or a.trace.get("tool") or ""
                 kern_tried = bool(a.trace.get("kern_versucht"))
@@ -688,7 +688,7 @@ def main(argv: list[str] | None = None) -> int:
     su.add_argument("--out", type=Path, required=True)
     su.add_argument("--ids", nargs="*", default=None)
     su.add_argument("--erste-angaben", default="", help='the answers of the getting-to-know the run starts with, JSON ({"anrede": "du", "land": "AT", …}); empty: none')
-    su.add_argument("--satz", choices=("alt", "frisch", "datei", "alltag", "alltag2", "erste", "kontrast", "paare"), default="alt", help="alt: the main suite; frisch: the frozen holdout set (lab_suite_frisch), never a basis for a correction; datei: file tasks judged by the file (lab_suite_datei); kontrast: office tasks against a reference answer (data/vyvy_kontrasttests.jsonl)")
+    su.add_argument("--satz", choices=("alt", "frisch", "datei", "alltag", "alltag2", "erste", "kontrast", "paare", "auswahl"), default="alt", help="alt: the main suite; frisch: the frozen holdout set (lab_suite_frisch), never a basis for a correction; datei: file tasks judged by the file (lab_suite_datei); kontrast: office tasks against a reference answer (data/vyvy_kontrasttests.jsonl)")
     sub.choices["selftest"].add_argument("--out", type=Path, required=True)
     sub.choices["replay"].add_argument("report", type=Path)
     a = ap.parse_args(argv)

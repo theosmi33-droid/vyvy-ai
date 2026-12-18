@@ -343,6 +343,8 @@ def aufgaben_satz(satz: str = "alt", mit_person: bool = False) -> list[dict]:
         return kontrast()
     if satz == "paare":
         return paare()
+    if satz == "auswahl":
+        return auswahl_satz()
     if satz == "erste":  # the first ten interactions of a new person, with or without the answers of the getting-to-know
         import lab_suite_erste
 
@@ -398,11 +400,29 @@ def paare(pfad: Path = PAARE) -> list[dict]:
             if (an := k.get("unterlage")):
                 a["vorher"] = [(an["name"], (lambda text=an["text"]: text.encode("utf-8")))]
             a["vorlauf"] = k.get("vorlauf", [])
+            if k.get("auswahl"):  # the marked text of the application, handed over as such
+                a["auswahl"] = k["auswahl"]
             if "angaben" in k:
                 a["angaben"] = k["angaben"]
             if "termine" in k:
                 a["termine"] = k["termine"]
         out.append(a)
+    return out
+
+
+AUSWAHL = Path(__file__).resolve().parent.parent / "data" / "vyvy_auswahl.jsonl"
+
+
+def auswahl_satz(pfad: Path = AUSWAHL) -> list[dict]:
+    """Tasks on a text the person marked (development set, 18.12.2026): reword, shorten, translate, summarise, address (Du, Sie) and recipients. The marked text is handed over as `auswahl`, never as a file; judged by
+    the facts that must survive (figures, dates, names), the form of address, the length where the task shortens, and that no file name or word of the technical hand-over appears in the text."""
+    out = []
+    for zeile in pfad.read_text(encoding="utf-8").splitlines():
+        if not zeile.strip():
+            continue
+        k = json.loads(zeile)
+        out.append({"id": k["id"], "art": f"Auswahl {k['art']}", "frage": k["auftrag"], "auswahl": k["auswahl"], "sitzung": k["id"], "web": False, "keine_ablehnung": True, "nicht_leer": True, "frei": True,
+                    "gruppen": k["gruppen"], "verboten": k["verboten"], **({"laenge_max": k["laenge_max"]} if k.get("laenge_max") else {})})
     return out
 
 
@@ -485,7 +505,7 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
         lab.lernen = bool(a.get("lernen"))
         t0 = time.monotonic()
         try:
-            r = lab.ask(mode, a["frage"])
+            r = lab.ask(mode, a["frage"], auswahl=a.get("auswahl", ""))
             fehler = ""
         except Exception as e:  # noqa: BLE001 - a failed run is a result
             r, fehler = {"answer": "", "status": "error"}, f"{type(e).__name__}: {str(e)[:100]}"

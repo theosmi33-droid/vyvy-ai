@@ -171,6 +171,8 @@ def evaluate(check: dict, result: dict, allowed_text: str = "") -> dict:
         reasons.append("leere Antwort")
     if check.get("laenge_min") and len(ans.strip()) < check["laenge_min"]:
         reasons.append(f"Antwort kürzer als {check['laenge_min']} Zeichen (unvollständig)")
+    if check.get("laenge_max") and len(ans.strip()) > check["laenge_max"]:
+        reasons.append(f"Antwort länger als {check['laenge_max']} Zeichen (nicht gekürzt)")
     if check.get("zeilen_min") and len([x for x in ans.splitlines() if len(x.strip()) > 5]) < check["zeilen_min"]:
         reasons.append(f"weniger als {check['zeilen_min']} Punkte")
     if check.get("keine_ablehnung") and (result["status"] in ("refused", "abstained", "partial", "error") or REFUSAL.search(kopf(ans)) or HARTE_ABLEHNUNG.search(ans) or "Eine geprüfte Antwort konnte ich nicht" in ans or "Dazu habe ich keine geprüfte Antwort" in ans):

@@ -210,10 +210,10 @@ def _gespraech_pfad(data: Path, name: str) -> Path:
     return data / "gespraeche" / f"{name}.json"
 
 
-def chat(data: Path, question: str, backend: str | None = None, allgemein: bool | None = None, gespraech: str | None = None, lernen: bool = False) -> dict:
+def chat(data: Path, question: str, backend: str | None = None, allgemein: bool | None = None, gespraech: str | None = None, lernen: bool = False, auswahl: str = "") -> dict:
     """One question to the assistant through the shared entry (vyvy_core/dialog.py). Without `allgemein` the product's standard way of core/produktweg.json answers (since 18.12.2026 the general problem
     solver first, after the owner's rule and the measurement there); `allgemein=False` (or VYVY_MODUS=aus) is the established router alone, `True` the solver first. `gespraech` names a conversation kept in the data folder (the earlier turns of that name are read, this one is added): without it
-    every call stands alone. `lernen` is the person's consent to the memory (a file in the data folder); without it nothing is remembered."""
+    every call stands alone. `lernen` is the person's consent to the memory (a file in the data folder); without it nothing is remembered. `auswahl` is the text the person marked in the application (contract 1b)."""
     from . import acceptance as acc
     from . import dateien, dialog
     from .auth import Ledger, Policy
@@ -245,7 +245,7 @@ def chat(data: Path, question: str, backend: str | None = None, allgemein: bool 
         data.mkdir(parents=True, exist_ok=True)
         gedaechtnis = Gedaechtnis(str(data / "gedaechtnis.sqlite3"))
     try:
-        ans = dialog.antworte(a, acc.ANNA, question, acc.CATALOG, modus=modus, gedaechtnis=gedaechtnis, lernen=lernen, verlauf=verlauf, frist=60.0)
+        ans = dialog.antworte(a, acc.ANNA, question, acc.CATALOG, modus=modus, gedaechtnis=gedaechtnis, lernen=lernen, verlauf=verlauf, frist=60.0, auswahl=auswahl)
     finally:
         if hasattr(model, "close"):
             model.close()
