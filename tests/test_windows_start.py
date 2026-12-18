@@ -14,13 +14,13 @@ STUB = ROOT / "tests" / "fixtures" / "fake_llama_server.py"
 
 
 def profil_mit_datei(tmp_path, inhalt=b"kein echtes modell" * 100):
-    p = copy.deepcopy(ws.load_profile(ws.PROFIL))
+    p = copy.deepcopy(ws.load_profile(ws.profil_id()))
     p["model"]["bytes"], p["model"]["sha256"] = len(inhalt), hashlib.sha256(inhalt).hexdigest()
     return p, inhalt
 
 
 def test_das_profil_der_beta_ist_das_eingefrorene_edge_profil():
-    p = ws.load_profile(ws.PROFIL)
+    p = ws.load_profile(ws.profil_id())
     assert p["status"] == "entwicklung" and p["model"]["sha256"].startswith("eef9da96") and p["model"]["bytes"] == 2432011808
     assert p["runtime"]["commit"] == "8387d233a5c1024f236c53ce6d9dea8087deb535"
 
@@ -119,7 +119,7 @@ def test_der_start_laeuft_unter_dem_produktstartweg_bis_zum_gespraech_und_beende
                     runtime_kwargs={"host": host, "probe_fn": lambda: os_guard.Probe("Linux", problems=["kein Schutz"])})
     assert rc == 0 and "Bereit." in zeilen
     state = product.load_state(tmp_path / "daten")
-    assert state["profile"] == ws.PROFIL and state["backend"] == "llama_url" and state["qualified"] is False and state["entwicklungsversion"] is True
+    assert state["profile"] == ws.profil_id() and state["backend"] == "llama_url" and state["qualified"] is False and state["entwicklungsversion"] is True
 
 
 def test_ein_rechner_unter_den_voraussetzungen_startet_nicht_und_nennt_den_grund(tmp_path):

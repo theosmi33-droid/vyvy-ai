@@ -28,7 +28,7 @@ from . import product
 from .runtime_launcher import Runtime, StartRefused, file_sha256, load_profile
 from .supervisor import NORMAL, http_health
 
-PROFIL = "edge-4gb/main/gemma-4-e2b-q40-ple-q3"
+KLASSE = "edge-4gb"  # die Beta nutzt das Hauptprofil der Edge-Klasse; welches Modell das ist, steht allein in core/operating_profiles.json
 ARCHIV = "theosmi33-droid/vyvy-archive"
 ARCHIV_RELEASE = "archiv-2026-12-14"
 TEIL_KENNUNG = "48203573862"  # Lauf, aus dem die Edge-Modelldatei im Archiv stammt (Release-Anhänge artifact-48203573862…q40-ple-q3.gguf.part-NN)
@@ -40,6 +40,15 @@ BANNER = (
     + " Antworten bitte prüfen. Alles läuft auf diesem Rechner, ohne Internet.\n"
     + "=" * 72
 )
+
+
+def profil_id() -> str:
+    from . import operating_profile
+
+    treffer = [p["id"] for p in operating_profile.load()["profiles"] if p["class"] == KLASSE and p["role"] == "main"]
+    if len(treffer) != 1:
+        raise StartRefused(f"Die Klasse {KLASSE} hat kein eindeutiges Hauptprofil")
+    return treffer[0]
 
 
 class Abbruch(Exception):
@@ -280,7 +289,7 @@ def main(argv: list[str] | None = None) -> int:
     titel_setzen(TITEL)
     print(BANNER)
     try:
-        profil = load_profile(PROFIL)
+        profil = load_profile(profil_id())
         with Einzelinstanz(data):
             server = server_pruefen(a.app_dir)
             modell = modell_bereitstellen(data / "modelle", profil)

@@ -30,7 +30,7 @@ def main() -> int:
     from vyvy_core import windows_start as ws
 
     modell = Path(a.model)
-    profil = copy.deepcopy(ws.load_profile(ws.PROFIL))
+    profil = copy.deepcopy(ws.load_profile(ws.profil_id()))
     profil["model"]["bytes"] = modell.stat().st_size
     h = hashlib.sha256()
     with modell.open("rb") as f:
