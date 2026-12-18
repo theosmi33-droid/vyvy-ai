@@ -80,3 +80,11 @@ def test_zielmodule_nur_textdecoder():
             self.language_model = torch.nn.ModuleDict({"layers": torch.nn.ModuleDict({"0": torch.nn.ModuleDict({"q_proj": torch.nn.Linear(2, 2), "norm": torch.nn.LayerNorm(2)})})})
             self.vision_tower = torch.nn.ModuleDict({"layers": torch.nn.ModuleDict({"0": torch.nn.ModuleDict({"q_proj": torch.nn.Linear(2, 2)})})})
     assert V.zielmodule(M()) == ["language_model.layers.0.q_proj"]
+
+
+def test_antwortbereich_haelt_nur_die_logits_der_antwort():
+    import vyvy_adapter_train as V
+
+    assert V.antwortbereich([-100, -100, -100, 7, 8, 9]) == (3, 4)  # die Logits an den Stellen 2 bis 5 sagen die Zielzeichen 3 bis 5 voraus
+    with pytest.raises(ValueError):
+        V.antwortbereich([-100, 5, -100, 6])

@@ -81,6 +81,14 @@ def tokenisiere(tok, messages: list[dict], max_len: int) -> dict | None:
     return {"input_ids": v_ids, "labels": labels}
 
 
+def antwortbereich(labels: list[int]) -> tuple[int, int]:
+    """(index of the first answer token, number of trailing logit positions to keep): the logits at positions erste-1 .. n-1 predict the labels erste .. n-1."""
+    erste = next(i for i, l in enumerate(labels) if l != -100)
+    if any(l == -100 for l in labels[erste:]):
+        raise ValueError("Maske nicht zusammenhängend")
+    return erste, len(labels) - erste + 1
+
+
 def zielmodule(modell) -> list[str]:
     """Vollständige Namen der Linearschichten der sieben Projektionen im Textdecoder (nicht Bild, Ton, Embeddings)."""
     import torch
@@ -104,7 +112,7 @@ def main() -> int:
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--rank", type=int, default=16)
     ap.add_argument("--alpha", type=int, default=32)
-    ap.add_argument("--micro-batch", type=int, default=1)
+    ap.add_argument("--micro-batch", type=int, default=1, choices=[1])
     ap.add_argument("--batch", type=int, default=16, help="effektive Batchgröße")
     ap.add_argument("--max-len", type=int, default=3072)
     ap.add_argument("--seed", type=int, default=42)
@@ -230,18 +238,16 @@ def main() -> int:
         return 0
 
     def verlust(batch: list[dict]):
-        n = max(len(x["input_ids"]) for x in batch)
-        ids = torch.full((len(batch), n), tok.pad_token_id or 0, dtype=torch.long)
-        lab = torch.full((len(batch), n), -100, dtype=torch.long)
-        att = torch.zeros((len(batch), n), dtype=torch.long)
-        for i, x in enumerate(batch):
-            ids[i, : len(x["input_ids"])] = torch.tensor(x["input_ids"])
-            lab[i, : len(x["labels"])] = torch.tensor(x["labels"])
-            att[i, : len(x["input_ids"])] = 1
+        """Loss on the answer only. One sequence at a time and only the logits of the answer positions: the full vocabulary (262k) times 1.2k tokens in float32 is 1.3 GB and ran the T4 out of memory (smoke 2, 18.12.2026)."""
+        assert len(batch) == 1, "micro-batch 1"
+        x = batch[0]
+        erste, k = antwortbereich(x["labels"])
+        ids = torch.tensor([x["input_ids"]], dtype=torch.long, device=dev)
         with torch.autocast("cuda", dtype=dtype, enabled=torch.cuda.is_available()):
-            logits = modell(input_ids=ids.to(dev), attention_mask=att.to(dev)).logits
+            logits = modell(input_ids=ids, attention_mask=torch.ones_like(ids), logits_to_keep=k).logits
         lg = logits[:, :-1].float().reshape(-1, logits.shape[-1])
-        zl = lab[:, 1:].reshape(-1).to(dev)
+        zl = torch.tensor(x["labels"][erste:], dtype=torch.long, device=dev)
+        assert lg.shape[0] == zl.shape[0], (lg.shape, zl.shape)
         return torch.nn.functional.cross_entropy(lg, zl, ignore_index=-100, reduction="sum"), int((zl != -100).sum())
 
     def bewerte() -> float:
