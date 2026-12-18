@@ -1,0 +1,74 @@
+{
+ "seed": 42,
+ "pro_vorlage": 10,
+ "dateien": {
+  "train": {
+   "beispiele": 770,
+   "sha256": "9b4ca59b149c2aa9e62de6e027fed266375c2713915a89ffa0d487460f5a77df",
+   "vorlagen": [
+    "anderer_satz-0",
+    "anderer_satz-1",
+    "anderer_satz-2",
+    "anteil-0",
+    "anteil-1",
+    "anteil-2",
+    "brutto-1",
+    "brutto-2",
+    "brutto-3",
+    "brutto-5",
+    "korrektur-0",
+    "korrektur-1",
+    "korrektur-2",
+    "korrektur-3",
+    "mitteilung-0",
+    "netto-1",
+    "positionen-2",
+    "pro_person-0",
+    "pro_person-1",
+    "pro_person-2",
+    "rabatt-1",
+    "veraenderung-1",
+    "veraenderung-2",
+    "vorher-0",
+    "vorher-1",
+    "vorher-2",
+    "vorher-3"
+   ]
+  },
+  "val": {
+   "beispiele": 150,
+   "sha256": "218989371158838bab978ff6b1c850813d6a726e609f9411b3ccfceb82b4f10c",
+   "vorlagen": [
+    "brutto-0",
+    "mitteilung-1",
+    "netto-2",
+    "netto-4",
+    "positionen-1",
+    "rabatt-0",
+    "rabatt-3",
+    "veraenderung-0"
+   ]
+  },
+  "test": {
+   "beispiele": 90,
+   "sha256": "29ab1abf5ae35b30b5caed75476aaded2d1a9188c4a89ee74edd1a9abb74a94a",
+   "vorlagen": [
+    "brutto-4",
+    "mitteilung-2",
+    "netto-0",
+    "netto-3",
+    "rabatt-2"
+   ]
+  }
+ },
+ "bericht": {
+  "abgelehnt": {},
+  "vorgaenge": {
+   "train": 270,
+   "val": 80,
+   "test": 50
+  },
+  "leck_verworfen": 114
+ },
+ "prompt_hash": "52996093f6cce1532375feee0abef8db663d0e537aac36421d62aeae67cb66d6"
+}
