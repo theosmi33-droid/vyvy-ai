@@ -116,6 +116,7 @@ class Lab:
         self.rueckfall = False  # off like in the product: the router behind the core added no solved task and sometimes a confident wrong answer; the suite way Z switches it on for the comparison
         self.zentral = True  # the personal lab: the general core answers first (conversation, tools when needed); the product path is a tool of it. The self-test and the suite set it explicitly
         self.web_search = False  # the person's switch for the public web search (default off); enforced in the core, not by the model
+        self.produktstandard = True  # the personal lab answers on the product's standard way (core/produktweg.json, VYVY_MODUS) like the suite way S; the suite sets it False for the comparison ways P, Z, K, N
         self.experimental = True  # the experimental abilities beyond A11 (draft, calculation, general answer, journey) are on in the personal lab and off in the measurements of the original twelve tasks
         self.fixed_chats = chats or ({"A": LlamaServer(url, timeout=600), "B": LlamaServer(url, timeout=600), **({"C": LlamaServer(official_url, timeout=600)} if official_url else {})} if url else {})
         self.server_pid = server_pid or (backend.pids if backend else (lambda: []))
@@ -373,6 +374,18 @@ class Lab:
             pass
         return round(time.monotonic() - t0, 1)
 
+    def antwortweg(self) -> tuple[str | None, bool | None]:
+        """(mode, fallback) as handed to dialog.antworte: (None, None) is the product's standard way of core/produktweg.json; otherwise the lab's own comparison setting (the suite ways P, Z, K, N)."""
+        if getattr(self, "produktstandard", False):
+            return None, None
+        return ("zentral" if (self.zentral and self.experimental) else "ergaenzend" if self.experimental else "aus"), self.rueckfall
+
+    def antwortweg_wirksam(self) -> tuple[str, bool]:
+        """The way that really answers, resolved: what the interface shows and what the parity test compares."""
+        modus, rueckfall = self.antwortweg()
+        std_modus, std_rueckfall = dialog.standardweg()
+        return (std_modus if modus is None else modus), (std_rueckfall if rueckfall is None else rueckfall)
+
     def ask(self, mode: str, question: str, on_token=None, on_step=None, auswahl: str = "") -> dict:
         self.cancelled.clear()
         t_load = time.monotonic()
@@ -397,10 +410,10 @@ class Lab:
             if mode == "A":
                 if self.backend is not None and chat is not None:
                     self.assistant.chat = self.assistant.route_chat = chat
-                modus = None if getattr(self, "produktstandard", False) else "zentral" if (self.zentral and self.experimental) else "ergaenzend" if self.experimental else "aus"  # way S: exactly the product's setting
+                modus, rueckfall = self.antwortweg()
                 a = dialog.antworte(self.assistant, WHO, question, self.catalog, modus=modus, web=self.web_search, gedaechtnis=self.gedaechtnis, lernen=self.lernen, nativ=self.kern_nativ, abbruch=self.cancelled,
                                     verlauf=self.sessions[self.current].setdefault("verlauf", []), melde=on_step, frist=self.kern_frist(),
-                                    fehlende_quelle=self._unconnected, rueckfall=None if getattr(self, "produktstandard", False) else self.rueckfall, start=self.startkontext(), auswahl=auswahl)  # the same entry as the product (vyvy_core/dialog.py)
+                                    fehlende_quelle=self._unconnected, rueckfall=rueckfall, start=self.startkontext(), auswahl=auswahl)  # the same entry as the product (vyvy_core/dialog.py)
                 text, status = a.text, a.status
                 tool = "kern" if a.trace.get("tool") == "kern" else (a.trace.get("route") or {}).get("tool") or a.trace.get("tool") or ""
                 kern_tried = bool(a.trace.get("kern_versucht"))

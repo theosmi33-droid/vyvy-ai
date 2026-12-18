@@ -83,6 +83,24 @@ def telemetry_markdown(results: list[dict]) -> str:
 def build_ui(lab: Lab):
     state = {"last": [], "worker": None}
 
+    def code_stand(laufend: str) -> str:
+        """The code that really runs (the commit at the start of this process), the one on disk now and whether the last update (git pull --ff-only, errors ignored by lab_run.sh) left the lab behind origin/main."""
+        import subprocess
+
+        def git(*args):
+            return subprocess.run(["git", *args], capture_output=True, text=True, cwd=Path(__file__).resolve().parent.parent, timeout=10).stdout.strip()
+
+        try:
+            platte, zurueck = git("rev-parse", "--short", "HEAD"), git("rev-list", "--count", "HEAD..origin/main")
+        except (OSError, subprocess.SubprocessError):
+            return f"Code `{laufend or '?'}` (Stand auf der Platte nicht lesbar)"
+        hinweis = ""
+        if laufend and platte and laufend != platte:
+            hinweis = " — **neuer Stand auf der Platte, Neustart des Labors nötig**"
+        elif zurueck.isdigit() and int(zurueck) > 0:
+            hinweis = f" — **{zurueck} Änderungen von origin/main fehlen (die Aktualisierung ist nicht durchgelaufen)**"
+        return f"Code `{laufend or platte or '?'}`{hinweis}"
+
     def status_line():
         b = lab.backend
         web = ("Websuche **an**" if lab.web_search else "Websuche **aus**") + (", Lernen **an**" if lab.lernen else ", Lernen **aus**")
@@ -90,7 +108,8 @@ def build_ui(lab: Lab):
         if b is None:
             return f"Fester Modellserver (nur Entwicklung). {data}"
         loaded = {"frozen": "eingefrorene Datei", "official": "offizielle Gemma-Datei", "": "nichts geladen"}[b.active]
-        info = f", Profil `{b.meta.get('profil', '?')}`, Datei `{b.meta.get('modell', '?')}` ({b.meta.get('modell_sha256', 'ohne Prüfsumme')}), Commit `{b.commit}`, Modus `{b.meta.get('modus', '?')}`, Server `{b.url}`" if b.active else ""
+        weg = lab.antwortweg_wirksam()
+        info = f", {code_stand(b.commit)}, Antwortweg `{'Produktstandard ' if getattr(lab, 'produktstandard', False) else 'Vergleich '}{weg[0]}{', mit Rückfall' if weg[1] else ', ohne Rückfall'}`, Profil `{b.meta.get('profil', '?')}`, Datei `{b.meta.get('modell', '?')}` ({b.meta.get('modell_sha256', 'ohne Prüfsumme')}), Modus `{b.meta.get('modus', '?')}`, Server `{b.url}`" if b.active else ""
         return f"Klasse **{b.klass}**, geladen: **{loaded}**{info}. Speicherbudget {b.budget_mb} MB, Spitze der Sitzung {round(lab.peak_mb)} MB" + (" — **ÜBER BUDGET**" if lab.peak_mb > b.budget_mb else "") + f". {data}"
 
     def session_choices():

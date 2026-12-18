@@ -432,3 +432,25 @@ def test_eine_quelle_mit_eintraegen_gilt_als_verbunden():
     assert lb._unconnected("calendar_day") == "" and lb._unconnected("calendar_find") == "" and lb._unconnected("tasks_overdue") == "Eine Aufgabenliste"
     r = lb.ask("A", "Was habe ich morgen im Kalender?")
     assert "nicht verbunden" not in r["answer"] and "Werkstatt" in r["answer"], r
+
+
+def test_labor_und_messweg_s_antworten_auf_demselben_produktweg():
+    import lab_suite as S
+
+    lab_, _ = lab()
+    standard = lab_.antwortweg_wirksam()
+    assert lab_.antwortweg() == (None, None)  # das Labor übergibt dem gemeinsamen Eintritt keinen eigenen Weg
+    _, flags = S.WEGE["S"]
+    s = lab()[0]
+    for k, v in flags.items():
+        setattr(s, k, v)
+    assert s.antwortweg() == lab_.antwortweg() and s.antwortweg_wirksam() == standard
+    # die Vergleichswege setzen den Weg ausdrücklich; Weg K entspricht dem Produktstandard (zentral, kein Rückfall), solange core/produktweg.json das so festlegt
+    k = lab()[0]
+    for key, v in S.WEGE["K"][1].items():
+        setattr(k, key, v)
+    assert k.antwortweg_wirksam() == standard == ("zentral", False)
+    p = lab()[0]
+    for key, v in S.WEGE["P"][1].items():
+        setattr(p, key, v)
+    assert p.antwortweg_wirksam() == ("aus", False)

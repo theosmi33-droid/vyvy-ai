@@ -93,3 +93,10 @@ def test_the_switch_turns_the_check_off_for_a_measurement_of_the_model_alone(mon
 def test_a_plain_question_is_not_touched():
     ans = make({"tool": "tasks_overdue"}).ask(acc.ANNA, "Was ist überfällig?", acc.CATALOG)
     assert ans.status == "answered" and "action_intent_by_code" not in ans.trace
+
+
+def test_ein_dokument_als_datei_ist_kein_kalendereintrag():
+    from vyvy_core import tools as T
+
+    assert T.action_intent("Erstelle mir eine Rechnung über 4 Stunden Schulung à 120 Euro plus 19 % Mehrwertsteuer als Excel-Datei.") is None
+    assert T.action_intent("Erstelle eine Schulung am Montag um 9 Uhr im Kalender.") == "nicht_unterstuetzt"

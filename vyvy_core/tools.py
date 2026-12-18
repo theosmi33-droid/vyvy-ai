@@ -1372,6 +1372,8 @@ def action_intent(utterance: str) -> str | None:
             return "nicht_unterstuetzt"
         if (_ACT_DRAFT_VERB.search(low) or _ACT_NEED.search(low)) and _ACT_DRAFT_NOUN.search(low) and not _ACT_SOURCE.search(low):  # before the calendar: "Setz eine Zusage zum Kontrolltermin auf" is a text, not an entry
             return "ohne_vorlage"
+        if re.search(r"\b(?:excel|word|pdf|csv|datei|tabelle|dokument)\b", low) and not _ACT_CAL_MOVE.search(low):  # a document to write as a file ("eine Rechnung über 4 Stunden Schulung als Excel-Datei") is no entry in the calendar, whatever noun it names (suite 50368388289 dat07)
+            continue
         if (_ACT_CAL_NOUN.search(low) and (_ACT_CAL_VERB.search(low) or re.search(r"\bsag\w*\b[^.?!]*\bab\b", low))) or _ACT_CAL_MOVE.search(low):
             return "nicht_unterstuetzt"
     return None

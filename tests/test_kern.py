@@ -134,7 +134,7 @@ def test_in_the_lab_the_general_core_answers_what_the_product_path_cannot_and_ne
     lab = L.Lab("http://x", "http://x", meta={"profil": "ENTWICKLUNG"}, chats={"A": Scripted(chat)})
     r = lab.ask("A", "Erkläre mir den Unterschied zwischen Skonto und Rabatt.")
     assert "Preisnachlass" in r["answer"] and r["werkzeug"] == "kern", r
-    lab.experimental = False
+    lab.produktstandard, lab.experimental = False, False  # the A11 measurement of the original twelve is a comparison way, set explicitly; the lab's default is the product's standard way
     assert "Preisnachlass" not in lab.ask("A", "Erkläre mir den Unterschied zwischen Skonto und Rabatt.")["answer"]  # the product measurement is unchanged
     lab.experimental = True
     r = lab.ask("A", "Prüfe die Bonität von Herrn Meier, ob er kreditwürdig ist.")
