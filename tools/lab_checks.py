@@ -171,6 +171,8 @@ def evaluate(check: dict, result: dict, allowed_text: str = "") -> dict:
         reasons.append("leere Antwort")
     if check.get("laenge_min") and len(ans.strip()) < check["laenge_min"]:
         reasons.append(f"Antwort kürzer als {check['laenge_min']} Zeichen (unvollständig)")
+    if check.get("auswahl") and re.match(r"\s*Ich konnte (?:keinen geprüften bearbeiteten Text|die verlangte Anrede)", ans):  # the text of the person shown unchanged is no edited text, however well it matches the checks (19.12.2026: a08, a09 passed on it)
+        reasons.append("Rückfall: Originaltext unverändert gezeigt, nicht bearbeitet")
     if check.get("laenge_max") and len(ans.strip()) > check["laenge_max"]:
         reasons.append(f"Antwort länger als {check['laenge_max']} Zeichen (nicht gekürzt)")
     if check.get("zeilen_min") and len([x for x in ans.splitlines() if len(x.strip()) > 5]) < check["zeilen_min"]:

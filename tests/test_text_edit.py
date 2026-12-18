@@ -97,3 +97,19 @@ def test_a_second_reading_of_a_correction_is_taken_only_if_it_keeps_every_fact(m
     b, _ = assistant([FIXED, FIXED.replace("1.250,00", "1.250,50")])  # the second reading changes a figure: the first result stays
     r2 = b.ask(acc.ANNA, "Korrigiere bitte den Text: " + SRC, acc.CATALOG)
     assert r2.trace["second_reading"] is False and "1.250,00" in r2.text
+
+
+def test_ausgeschriebenes_datum_ist_dasselbe_datum_und_ein_verlorener_satz_wird_erkannt():
+    from vyvy_core import verify as V
+
+    quelle = "Ihre Rechnung Nr. 2026-411 über 1.250,00 Euro war am 30.11.2026 fällig."
+    assert V.facts_preserved(quelle, "Die Rechnung 2026-411 (1.250,00 Euro) ist seit dem 30. November 2026 fällig.")["ok"]
+    assert not V.facts_preserved(quelle, "Die Rechnung 2026-411 (1.250,00 Euro) ist seit dem 29. November 2026 fällig.")["ok"]
+    assert V.facts_preserved("Lieferung am 15.01.2027, 12 Paletten", "Delivery on January 15, 2027, 12 pallets", True)["ok"]
+    assert not V.facts_preserved("Lieferung am 15.01.2027, 12 Paletten", "Delivery on January 16, 2027, 12 pallets", True)["ok"]
+    text = "Der Entwurf ist noch nicht freigegeben. Bitte heute Rückmeldung geben."
+    assert V.facts_preserved(text, "Bitte gib mir heute Rückmeldung.")["ok"]  # ohne Vollständigkeit (Kürzen, Zusammenfassen) bleibt es erlaubt
+    for verloren in ("Bitte gib mir heute Rückmeldung.", "Bitte geben Sie heute Rückmeldung zum Entwurf."):
+        assert V.facts_preserved(text, verloren, complete=True)["lost_statements"] == ["Der Entwurf ist noch nicht freigegeben."]
+    for erhalten in ("Der Entwurf ist leider noch nicht freigegeben – kannst du mir heute bitte Rückmeldung geben?", "Der Entwurf liegt noch nicht zur Freigabe vor; wir bitten um Ihre Rückmeldung bis heute."):
+        assert V.facts_preserved(text, erhalten, complete=True)["ok"]

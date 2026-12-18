@@ -161,3 +161,11 @@ def test_gespraechssatz_ketten_teilen_die_sitzung_und_haben_den_testkalender():
     assert all(len(v) >= 1 for v in ketten.values()) and ketten["c1"][0]["id"] == "c1a"
     assert all(a.get("termine") for k in ("c1", "c2", "c3") for a in ketten[k])  # der Kalender steht in jedem Zug, sonst räumt ihn der nächste Fall ab
     assert ketten["c5"][1]["art_antwort"] == "ablehnung" and not ketten["c5"][1]["keine_ablehnung"]
+
+
+def test_rueckfall_auf_den_originaltext_gilt_bei_markiertem_text_nicht_als_bestanden():
+    import lab_checks as K
+
+    a = {x["id"]: x for x in S.aufgaben_satz("auswahl")}["a08"]
+    antwort = "Ich konnte keinen geprüften bearbeiteten Text erzeugen (Angaben wären verloren gegangen). Hier ist Ihr Text unverändert:\n\nIhre Rechnung Nr. 2026-411 über 1.250,00 Euro war am 30.11.2026 fällig."
+    assert not K.evaluate(a, {"answer": antwort, "status": "answered"}, "")["bestanden"]

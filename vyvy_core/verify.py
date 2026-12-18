@@ -26,16 +26,26 @@ def _norm_number(s: str) -> str | None:
         return None
 
 
+_MONATE = {"januar": 1, "jänner": 1, "jan": 1, "january": 1, "februar": 2, "feb": 2, "february": 2, "märz": 3, "maerz": 3, "mär": 3, "march": 3, "mar": 3, "april": 4, "apr": 4, "mai": 5, "may": 5, "juni": 6, "jun": 6, "june": 6,
+           "juli": 7, "jul": 7, "july": 7, "august": 8, "aug": 8, "september": 9, "sep": 9, "sept": 9, "oktober": 10, "okt": 10, "october": 10, "oct": 10, "november": 11, "nov": 11, "dezember": 12, "dez": 12, "december": 12, "dec": 12}
+_MONAT = "|".join(sorted(_MONATE, key=len, reverse=True))
+# a date written with the name of the month, in German and English order ("30. November 2026", "30 Nov. 2026", "15th of January 2027", "January 15, 2027"): the same date as 30.11.2026 (19.12.2026: a reworded text lost its date by writing it out)
+DATE_WORT = re.compile(rf"\b(\d{{1,2}})(?:\.|st|nd|rd|th)?\s*(?:of\s+)?({_MONAT})\b\.?,?\s+(\d{{4}})\b|\b({_MONAT})\b\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})\b", re.I)
+
+
 def _dates(text: str) -> set[str]:
     out = set()
     for d, m, y in DATE.findall(text):
         y = "20" + y if len(y) == 2 else y
         out.add(f"{y}-{int(m):02d}-{int(d):02d}")
+    for t, m1, y1, m2, d2, y2 in DATE_WORT.findall(text):
+        m, d, y = (m1, t, y1) if m1 else (m2, d2, y2)
+        out.add(f"{y}-{_MONATE[m.lower()]:02d}-{int(d):02d}")
     return out
 
 
 def _numbers(text: str) -> set[str]:
-    return {str(v.normalize()) for v in zahlen(DATE.sub(" ", text))}  # German, Austrian and Swiss notation: one parser for the whole package (zahlformat)
+    return {str(v.normalize()) for v in zahlen(DATE_WORT.sub(" ", DATE.sub(" ", text)))}  # German, Austrian and Swiss notation: one parser for the whole package (zahlformat)
 
 
 def unsupported(answer: str, source_text: str) -> dict:
@@ -94,10 +104,11 @@ NAME_AFTER_ADDRESS = re.compile(r"\b(?:Herrn?|Frau|Dr\.|Prof\.)\s+((?:[A-ZÄÖÜ
 FIRM = re.compile(r"\b([A-ZÄÖÜ][\wäöüß&.-]*(?:\s+[A-ZÄÖÜ][\wäöüß&.-]*)*\s+(?:GmbH|AG|KG|OHG|UG|e\.V\.|GbR))")
 
 
-def facts_preserved(source: str, edited: str, translated: bool = False) -> dict:
+def facts_preserved(source: str, edited: str, translated: bool = False, complete: bool = False) -> dict:
     """Facts of a text that an edit (correct, shorten, reword, tone, translate) must keep: every figure and date of the source stays, no figure or date is added, names after a form of address and firm names
     stay. A translation may write a figure in the other language's notation (1.234,50 or 1,234.50): then the digits are compared, not the notation. Nothing relevant is silently cut."""
     def groups(t: str) -> set[str]:
+        t = DATE_WORT.sub(lambda m: "{:02d}.{:02d}.{}".format(int(m.group(1) or m.group(5)), _MONATE[(m.group(2) or m.group(4)).lower()], m.group(3) or m.group(6)), t)  # "January 15, 2027" is 15.01.2027
         return set(re.findall(r"\d+", t))
 
     lost_d, added_d = [], []
@@ -111,7 +122,8 @@ def facts_preserved(source: str, edited: str, translated: bool = False) -> dict:
     names = sorted({m.group(1).strip() for m in NAME_AFTER_ADDRESS.finditer(source)} | {m.group(1).strip() for m in FIRM.finditer(source)})
     folded = _fold(edited)
     lost_names = [n for n in names if _fold(n) not in folded]
-    return {"ok": not (lost or added or lost_d or added_d or lost_names), "lost_figures": lost, "added_figures": added, "lost_dates": lost_d, "added_dates": added_d, "lost_names": lost_names}
+    lost_s = lost_statements(source, edited) if complete and not translated else []  # a rewording or a tone change keeps every statement; a shortening or a summary may leave some out
+    return {"ok": not (lost or added or lost_d or added_d or lost_names or lost_s), "lost_figures": lost, "added_figures": added, "lost_dates": lost_d, "added_dates": added_d, "lost_names": lost_names, "lost_statements": lost_s}
 
 
 # ---- Statement and source: does a source carry what a sentence of the answer says? -------------------------------------------------------------------------------------------
@@ -132,6 +144,18 @@ def _kernwoerter(text: str, nur_nomen: bool = False) -> set[str]:
     for w in woerter:
         f = "".join(c for c in unicodedata.normalize("NFKD", w.lower()) if not unicodedata.combining(c))
         out.add(f[: max(5, len(f) - 2)])
+    return out
+
+
+def lost_statements(source: str, edited: str) -> list[str]:
+    """Sentences of the source that the edited text no longer carries: of the content words (stems) of a sentence with at least three, fewer than a third are left ("Der Entwurf ist noch nicht freigegeben." gone
+    from "Bitte gib mir heute Rückmeldung."; 19.12.2026, pair 08 and the set of marked texts). A reworded sentence keeps its nouns and most of its stems, so it passes."""
+    kept = _kernwoerter(edited)
+    out = []
+    for satz in (x.strip() for x in _SATZENDE.split(source)):
+        stems = _kernwoerter(satz)
+        if len(stems) >= 3 and len(stems & kept) * 3 < len(stems):
+            out.append(satz)
     return out
 
 

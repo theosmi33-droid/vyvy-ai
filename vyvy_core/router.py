@@ -939,7 +939,7 @@ class Assistant:
             if getattr(out, "finish_reason", "stop") == "length" or not out.text.strip():
                 last = {"ok": False, "truncated": True}
                 continue
-            last = V.facts_preserved(shown, out.text, translated=(mode == "translate"))
+            last = V.facts_preserved(shown, out.text, translated=(mode == "translate"), complete=mode in ("reword", "tone", "correct"))
             if last["ok"] and mode != "translate" and (reg := _anrede_verstoss(out.text, req["instruction"])):  # a form of address the person asked for (Du, Sie) is a condition of the edited text like a kept figure
                 last = {**last, "ok": False, "anrede": reg}
             if mode == "translate" and not last["ok"]:

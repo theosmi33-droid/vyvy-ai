@@ -453,9 +453,20 @@ def _land_code(wort: str) -> str:
     return "DE" if w.startswith(("deutschland", "bundesrepublik")) else "AT" if w.startswith(("osterreich", "oesterreich")) else "CH" if w.startswith(("schweiz", "eidgenoss", "chf")) else wort
 
 
+_ORTE = {  # places that name their state (written with a capital; names that are also common words – Essen, Halle, Zug, Hagen – are left out: "Nenne ein Hotel in der Nähe des Hauptbahnhofs von Hannover" asked for no state, its hits for Austria and Switzerland were homonyms; 19.12.2026)
+    "DE": "Berlin Hamburg München Köln Frankfurt Stuttgart Düsseldorf Dortmund Leipzig Bremen Dresden Hannover Nürnberg Duisburg Bochum Wuppertal Bielefeld Bonn Münster Karlsruhe Mannheim Augsburg Wiesbaden Gelsenkirchen Braunschweig "
+          "Chemnitz Kiel Aachen Magdeburg Freiburg Krefeld Lübeck Mainz Erfurt Rostock Kassel Potsdam Saarbrücken Oldenburg Osnabrück Heidelberg Darmstadt Regensburg Würzburg Ingolstadt Ulm Wolfsburg Göttingen Jena Trier Koblenz Bayern Sachsen "
+          "Thüringen Brandenburg Hessen Niedersachsen Nordrhein-Westfalen Baden-Württemberg Schleswig-Holstein Mecklenburg-Vorpommern Rheinland-Pfalz Saarland Sachsen-Anhalt",
+    "AT": "Wien Graz Linz Salzburg Innsbruck Klagenfurt Villach Wels Bregenz Dornbirn Steiermark Tirol Vorarlberg Kärnten Burgenland Niederösterreich Oberösterreich",
+    "CH": "Zürich Bern Basel Genf Lausanne Luzern Winterthur Lugano Thun Chur Schaffhausen Fribourg Neuchâtel Aargau Thurgau Graubünden Wallis Tessin Appenzell Solothurn",
+}
+_ORT_CODE = {ort: code for code, orte in _ORTE.items() for ort in orte.split()}
+_ORT = re.compile(r"(?<![\wäöüß-])(" + "|".join(sorted(map(re.escape, _ORT_CODE), key=len, reverse=True)) + r")(?![\wäöüß])")
+
+
 def rechtsraum(text: str) -> str:
-    """The legal space the person's words name (DE, AT, CH), or empty when they name none or several: then nothing is assumed."""
-    codes = {c for c in (_land_code(m) for m in _LAND.findall(text)) if c in LAENDER}
+    """The legal space the person's words name (DE, AT, CH), by a state or by a place of it, or empty when they name none or several: then nothing is assumed."""
+    codes = {c for c in (_land_code(m) for m in _LAND.findall(text)) if c in LAENDER} | {_ORT_CODE[o] for o in _ORT.findall(text)}
     return codes.pop() if len(codes) == 1 else ""
 
 

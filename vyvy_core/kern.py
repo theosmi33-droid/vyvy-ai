@@ -1766,6 +1766,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
             if not probleme:
                 gekennzeichnet = art == "wissen" and not echte_funde(lauf) and not lauf.rechnungen and not lauf.mit_unterlagen and not lauf.befunde and re.search(r"\d", text) and not arbeitsauftrag(lauf.anfrage, lauf.kontext)  # a calculated answer is no general knowledge (live 17.12.2026: 12 × 35 = 420 marked "Allgemeinwissen")  # a draft, a plan or a list from the person's material states no knowledge; an answer about the attached files neither (live 17.12.2026: the log book check was marked "Allgemeinwissen")
                 return fertig(text, art, "\n\n_Allgemeinwissen, ohne Quellenprüfung._" if gekennzeichnet else "")
+            z.setdefault("pruefverlauf", []).append([p[:60] for p in probleme[:3]])  # what each failed check found: the yield of a correction can be told from it (19.12.2026: 18 of 19 tasks with two corrections stayed red)
             if korrekturen >= 2:
                 if all(p.startswith(("Anrede", "Ein Brief", "Für die Datei", "Der Text lässt Angaben", "Der Dateiname")) for p in probleme):  # only the form of address or the frame of a letter is off: shown as it is, a usable text beats none
                     return fertig(brief_zeilen(text) if brief_rahmen(text, lauf) else text, art)

@@ -718,3 +718,13 @@ def test_the_further_article_carries_the_subject_in_its_own_title_and_the_passag
     staemme = [S._falte(S._stamm(w)) for w in dict.fromkeys(S._woerter("Mindestlohn 2026"))]
     assert "13,90" not in S._passage(text, staemme, laenge=160)  # without the year the debate has more words of the question
     assert "13,90" in S._passage(text, staemme, laenge=160, jahre=frozenset({"2026"}))  # the sentence that answers stays in the cut passage
+
+
+def test_ein_ort_nennt_seinen_staat_und_gleichlautende_gemeinwoerter_nicht():
+    from vyvy_core import suche as S
+
+    assert S.rechtsraum("Nenne ein Hotel in der Nähe des Hauptbahnhofs von Hannover.") == "DE"
+    assert S.rechtsraum("Wie hoch ist die Probezeit in Wien?") == "AT" and S.rechtsraum("Der Zug nach Zürich") == "CH"
+    assert S.rechtsraum("Berlin und Wien") == "" and S.rechtsraum("In Deutschland und Bern") == ""  # mehrere Staaten: nichts wird angenommen
+    assert S.rechtsraum("Wir essen in Essen") == "" and S.rechtsraum("Mein Kollege Berner") == "" and S.rechtsraum("Wie lange ist die Kündigungsfrist?") == ""
+    assert sum(len(o.split()) for o in S._ORTE.values()) == len(S._ORT_CODE)  # kein Ort steht bei zwei Staaten
