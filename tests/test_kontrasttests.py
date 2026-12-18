@@ -150,3 +150,14 @@ def test_auswahlsatz_laedt_prueft_form_und_benennt_keine_datei():
     assert ok("a16", "Könnten Sie mir bitte bis Freitag die Zahlen für Herrn Weber schicken?")
     assert not ok("a16", "Kannst du mir bis Freitag die Zahlen für Herrn Weber schicken?")  # Sie verlangt
     assert not ok("a03", "Der Entwurf ist nicht freigegeben. " * 6 + "Heute Rückmeldung.")  # nicht gekürzt
+
+
+def test_gespraechssatz_ketten_teilen_die_sitzung_und_haben_den_testkalender():
+    aufgaben = S.aufgaben_satz("gespraech")
+    ketten = {}
+    for a in aufgaben:
+        ketten.setdefault(a["sitzung"], []).append(a)
+    assert len(aufgaben) == 15 and len(ketten) == 7
+    assert all(len(v) >= 1 for v in ketten.values()) and ketten["c1"][0]["id"] == "c1a"
+    assert all(a.get("termine") for k in ("c1", "c2", "c3") for a in ketten[k])  # der Kalender steht in jedem Zug, sonst räumt ihn der nächste Fall ab
+    assert ketten["c5"][1]["art_antwort"] == "ablehnung" and not ketten["c5"][1]["keine_ablehnung"]

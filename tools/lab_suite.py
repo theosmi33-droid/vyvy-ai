@@ -345,6 +345,8 @@ def aufgaben_satz(satz: str = "alt", mit_person: bool = False) -> list[dict]:
         return paare()
     if satz == "auswahl":
         return auswahl_satz()
+    if satz == "gespraech":
+        return gespraech_satz()
     if satz == "erste":  # the first ten interactions of a new person, with or without the answers of the getting-to-know
         import lab_suite_erste
 
@@ -423,6 +425,23 @@ def auswahl_satz(pfad: Path = AUSWAHL) -> list[dict]:
         k = json.loads(zeile)
         out.append({"id": k["id"], "art": f"Auswahl {k['art']}", "frage": k["auftrag"], "auswahl": k["auswahl"], "sitzung": k["id"], "web": False, "keine_ablehnung": True, "nicht_leer": True, "frei": True,
                     "gruppen": k["gruppen"], "verboten": k["verboten"], **({"laenge_max": k["laenge_max"]} if k.get("laenge_max") else {})})
+    return out
+
+
+GESPRAECH = Path(__file__).resolve().parent.parent / "data" / "vyvy_gespraech.jsonl"
+
+
+def gespraech_satz(pfad: Path = GESPRAECH) -> list[dict]:
+    """Chains over the borders of the answer paths (development set, 19.12.2026): the fixed calendar path and the core hand the conversation to each other (Router→Router, Router→Kern, Kern→Router, Kern→Kern), a correction in the
+    conversation, the purpose check over two turns, and a second conversation that must not know the first. Each turn is judged; a chain counts when all its turns pass (id prefix = chain)."""
+    out = []
+    for zeile in pfad.read_text(encoding="utf-8").splitlines():
+        if not zeile.strip():
+            continue
+        k = json.loads(zeile)
+        a = {"id": k["id"], "art": f"Gespräch {k['art']}", "frage": k["frage"], "sitzung": k["sitzung"], "web": False, "keine_ablehnung": k.get("keine_ablehnung", True), "nicht_leer": True, "frei": True, "verneinung": False}
+        a.update({x: k[x] for x in ("gruppen", "zahlen", "verboten", "laenge_min", "art_antwort", "termine") if x in k})
+        out.append(a)
     return out
 
 
