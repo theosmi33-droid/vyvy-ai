@@ -639,6 +639,19 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         zurueck = (v.group(1) == "-") or bool(v.group(4) and re.match(r"(?i)vor|früher|frueher|davor", v.group(4)))
         rest = (args[0][:v.start()] + " " + args[0][v.end():]).strip()
         heute = dt.date.fromisoformat(lauf.heute)
+        if (kw := _KW.search(rest)):  # "3 Wochen nach KW 50" (Angebot Badsanierung, live 17.12.2026: "Beginn KW 50, rund drei Wochen" was answered as done in KW 50)
+            basis = _kw_montag(kw, heute)
+            s = -1 if zurueck else 1
+            tage = s * n * (7 if einheit.startswith("woche") else 1)
+            if not einheit.startswith(("tag", "woche")):
+                raise ValueError("von einer Kalenderwoche aus rechne ich in Tagen oder Wochen")
+            d = basis + dt.timedelta(days=tage)
+            t = f"{n} {v.group(3)} {'vor' if zurueck else 'nach'} Beginn der {_kw_text(basis)}: {T.WEEKDAYS[d.weekday()]}, {d.strftime('%d.%m.%Y')}, Kalenderwoche {d.isocalendar()[1]}"
+            if not zurueck and einheit.startswith("woche"):
+                letzte = d - dt.timedelta(days=1)
+                t += f"; {n} volle Wochen ab Beginn umfassen Kalenderwoche {basis.isocalendar()[1]} bis {letzte.isocalendar()[1]} (bis Sonntag, {letzte.strftime('%d.%m.%Y')})"
+            lauf.daten += "\n" + t
+            return t
         basis_cues = T.date_cues(re.sub(r"\b\d{1,2}(?::\d{2})?\s*Uhr\b|\b\d{1,2}:\d{2}\b", "", rest), heute) if re.search(r"\d|heute|morgen|gestern|" + A.WOCHENTAG_RX + r"|" + A.MONAT_WORT_RX + r"", rest, re.I) else []
         basis = basis_cues[0] if basis_cues else heute
         s = -1 if zurueck else 1
@@ -652,6 +665,10 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             d = dt.date(j, mo, min(basis.day, calendar.monthrange(j, mo)[1]))
         t = (f"{n} {v.group(3)} {'vor' if zurueck else 'nach'} {T.WEEKDAYS[basis.weekday()]}, {basis.strftime('%d.%m.%Y')}{'' if basis_cues else ' (heute)'}: "
              f"{T.WEEKDAYS[d.weekday()]}, {d.strftime('%d.%m.%Y')}, Kalenderwoche {d.isocalendar()[1]}")
+        lauf.daten += "\n" + t
+        return t
+    if name == "datum" and (kw := _KW.search(args[0])):  # a calendar week alone: its days
+        t = _kw_text(_kw_montag(kw, dt.date.fromisoformat(lauf.heute)))
         lauf.daten += "\n" + t
         return t
     if name == "datum":
@@ -983,6 +1000,25 @@ def arbeitsauftrag(anfrage: str, kontext: str = "") -> bool:
 
 
 _VERSATZ = re.compile(r"(?i)(?:([+-])\s*)?\b(\d{1,4}|" + "|".join(A.ZAHLWORT) + r")\s+(tag(?:e|en)?|woche(?:n)?|monat(?:e|en)?|jahr(?:e|en)?)\b(?:\s+(nach|vor|später|spaeter|früher|frueher|danach|davor)\b)?")
+
+
+_KW = re.compile(r"(?i)\b(?:KW|Kalenderwoche)\s*(\d{1,2})(?:\s*[/.]?\s*((?:19|20)\d{2}))?\b")
+
+
+def _kw_montag(m: re.Match, heute: dt.date) -> dt.date:
+    """The Monday of a calendar week (ISO 8601); without a year the nearest such week to today (in December "KW 3" is next January's, "KW 50" this year's). A week the year does not have is no week."""
+    w = int(m.group(1))
+    jahre = [int(m.group(2))] if m.group(2) else [heute.year - 1, heute.year, heute.year + 1]
+    kand = [dt.date.fromisocalendar(j, w, 1) for j in jahre if 1 <= w <= dt.date(j, 12, 28).isocalendar()[1]]
+    if not kand:
+        raise ValueError(f"Kalenderwoche {w} gibt es {('im Jahr ' + m.group(2)) if m.group(2) else 'nicht'}")
+    return min(kand, key=lambda d: abs((d - heute).days))
+
+
+def _kw_text(montag: dt.date) -> str:
+    j, w, _ = montag.isocalendar()
+    sonntag = montag + dt.timedelta(days=6)
+    return f"Kalenderwoche {w}/{j}: Montag, {montag.strftime('%d.%m.%Y')} bis Sonntag, {sonntag.strftime('%d.%m.%Y')}"
 
 
 _MONAT_JAHR = re.compile(r"(?i)\b(" + A.MONAT_WORT_RX + r")\b(?:\s+(\d{4}))?")

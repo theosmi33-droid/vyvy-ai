@@ -1915,3 +1915,15 @@ def test_the_program_sets_the_frame_of_a_letter_when_the_model_does_not():
     chat = skript(*[{"aktion": "antwort", "art": "schreiben", "text": roh}] * 4)
     r = K.loese(chat, "Schreib eine kurze Antwort auf die E-Mail: Wir prüfen die Rechnung und melden uns bis Freitag mit einer korrigierten Fassung.", HEUTE)
     assert r["text"].startswith("Sehr geehrter Herr Müller-Weiß,\n\n") and r["text"].endswith("Mit freundlichen Grüßen\n[Name]") and "Vyvy" not in r["text"], r["text"]
+
+
+def test_datum_versteht_kalenderwochen():
+    """Angebot Badsanierung (live 17.12.2026): „Beginn KW 50, die Arbeiten dauern rund drei Wochen“ wurde als „fertig in KW 50“ beantwortet. Das Werkzeug liest die Kalenderwoche als ihren Montag."""
+    lauf = K.Lauf("Der Beginn ist für die KW 50 vorgesehen; die Arbeiten dauern rund drei Wochen. Wann sind sie fertig?", "2026-12-17")
+    t = K.fuehre_aus("datum", ["drei Wochen nach KW 50"], lauf)
+    assert "Montag, 07.12.2026" in t and "Kalenderwoche 50 bis 52" in t and "27.12.2026" in t
+    assert "Kalenderwoche 50/2026: Montag, 07.12.2026 bis Sonntag, 13.12.2026" in K.fuehre_aus("datum", ["KW 50"], lauf)
+    assert "04.01.2027" in K.fuehre_aus("datum", ["KW 1"], K.Lauf("Was ist KW 1?", "2026-12-17"))  # im Dezember ist KW 1 die des kommenden Jahres
+    assert "Kalenderwoche 53/2026: Montag, 28.12.2026" in K.fuehre_aus("datum", ["Kalenderwoche 53 2026"], lauf)  # 2026 hat 53 Wochen
+    with pytest.raises(ValueError):
+        K.fuehre_aus("datum", ["KW 53 2027"], lauf)  # 2027 hat 52
