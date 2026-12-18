@@ -2061,3 +2061,14 @@ def test_rechenlog_entsteht_in_der_prozentrechnung_auch_ueber_rechne():
     lauf2 = K.Lauf(kt, HEUTE, kontext=kt)
     K.fuehre_aus("prozent", ["aufschlag", "480", "19", "gerät"], lauf2)
     assert len(lauf2.rechenlog) == 1
+
+
+def test_daten_nachgerechnet_verschiebt_ein_gespraechsdatum_um_den_genannten_abstand():
+    kt = "Welcher Wochentag ist der 1. März 2027?\nDer 1. März 2027 ist ein Montag."
+    lauf = K.Lauf("Und eine Woche später?", HEUTE, kontext=kt)
+    lauf.daten += "\ndatum: Montag, 01.03.2027, Kalenderwoche 9"
+    assert "2027-03-08" in K.daten_nachgerechnet(lauf) and "2027-02-22" not in K.daten_nachgerechnet(lauf)  # "später" nennt die Richtung
+    ohne = K.Lauf("Und was ist mit dem Montag?", HEUTE, kontext=kt)
+    assert K.daten_nachgerechnet(ohne) == set()  # kein Abstand in der Anfrage: kein Datum wird bestätigt
+    beide = K.Lauf("Und drei Tage Abstand?", HEUTE, kontext=kt)
+    assert {"2027-03-04", "2027-02-26"} <= K.daten_nachgerechnet(beide)

@@ -1506,6 +1506,8 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         mechanik = ({Decimal(100)} if saetze else set()) | {p / 100 for p in saetze} | {1 + p / 100 for p in saetze} | {1 - p / 100 for p in saetze}  # "× 1,19 (100 % + 19 %)": the way of a rate of the request, as rechne allows it
         fraglich = {Decimal(n) for n in v["numbers"]} - mechanik if not v["ok"] else set()
         belegt = nachgerechnet(fraglich, lauf, mit_daten=True)  # a figure the program can reproduce from the request and the results is verified
+        if v["dates"] and (nach := daten_nachgerechnet(lauf)):  # a date that is a date of the conversation moved by the distance the request names ("Und eine Woche später?"): the program reproduces it, the model's sum is not refused (suite 50346503746 g18-2)
+            v = {**v, "dates": [d for d in v["dates"] if d not in nach]}
         offen = [T.de_number(x) for x in sorted(fraglich - belegt)]
         if not v["ok"] and (offen or v["dates"]):
             genannt = {x.quantize(Decimal("0.01")) for x in T.numbers_in_text(text)}
@@ -1659,6 +1661,31 @@ def betraege_in_euro(text: str) -> str:
         if v is not None:
             teile.append(f"{m.group(0).strip()} = {format((v / 100).normalize(), "f").replace(".", ",")} Euro")
     return "; ".join(dict.fromkeys(teile))
+
+
+def daten_nachgerechnet(lauf: "Lauf") -> set[str]:
+    """Dates (as verify reads them) that the program reproduces: a date of the request, the conversation or a tool result moved by a distance the request names ("eine Woche später", "3 Tage vorher").
+    With no direction word both directions count. Nothing else is accepted: a date without such a base and distance stays unsupported."""
+    quelle = lauf.kontext + "\n" + lauf.anfrage + "\n" + lauf.daten
+    basen = []
+    for iso in V._dates(quelle):
+        try:
+            basen.append(dt.date.fromisoformat(iso))
+        except ValueError:
+            continue
+    out: set[str] = set()
+    for v in _VERSATZ.finditer(lauf.anfrage):
+        n = A.ZAHLWORT.get(v.group(2).lower()) if not v.group(2).isdigit() else int(v.group(2))
+        einheit = v.group(3).lower()
+        if n is None or not einheit.startswith(("tag", "woche")):
+            continue
+        tage = n * (7 if einheit.startswith("woche") else 1)
+        richtung = (v.group(4) or "").lower()
+        zeichen = [-1] if richtung in ("vor", "früher", "frueher", "davor") or v.group(1) == "-" else [1] if richtung else [1, -1]
+        for b in basen:
+            for z in zeichen:
+                out.add((b + dt.timedelta(days=z * tage)).isoformat())
+    return out
 
 
 _KORREKTUR = re.compile(r"(?i)\bkorrektur\b|\bkorrigier\w*|\bdoch\b|\bstattdessen\b|\bstatt\s+\d|\bsondern\b|\bändert\s+sich\b|\baendert\s+sich\b|\bangenommen\b|\bund\s+(?:bei|mit|wenn)\b|\bwenn\b|\bnoch\s*mal\b|\bneu\b")
