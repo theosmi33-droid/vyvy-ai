@@ -184,6 +184,7 @@ WEGE = {"O": ("C", {"experimental": False, "zentral": False, "kern_nativ": False
         "K": ("A", {"experimental": True, "zentral": True, "kern_nativ": False, "rueckfall": False}),  # the core alone: no router behind it
         "N": ("A", {"experimental": True, "zentral": True, "kern_nativ": True}),
         "S": ("A", {"produktstandard": True, "kern_nativ": False})}  # the product's standard way as core/produktweg.json and VYVY_MODUS set it: what the product really runs
+WEB_WEGE = ("Z", "K", "N", "F", "S")  # the ways on which the core answers get the web search a research task asks for; the router alone (P) and the raw model (R, O) have none
 for _w, (_m, _f) in WEGE.items():
     _f.setdefault("produktstandard", False)
 
@@ -445,7 +446,7 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
             lab._testtermine = bool(a.get("termine"))
         for v in a.get("vorlauf", []):  # what the person said before the task: an earlier turn of the same conversation, not judged
             lab.ask(mode, v)
-        lab.set_web(a.get("web", False) and weg in ("Z", "K", "N", "F"))  # K too: the core alone is the product path; without it every research scenario failed on K by construction (suite 50076006482 a10)
+        lab.set_web(a.get("web", False) and weg in WEB_WEGE)  # K too: the core alone is the product path; without it every research scenario failed on K by construction (suite 50076006482 a10); S, the product's standard way, too (main set 50296527581: seven research tasks red by construction)
         lab.lernen = bool(a.get("lernen"))
         t0 = time.monotonic()
         try:

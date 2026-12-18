@@ -84,3 +84,11 @@ def test_ein_unterbrochenes_gespraech_beginnt_beim_fortsetzen_von_vorn():
     assert S.fortsetzbar(aufgaben, {"05A", "01A", "01B"}) == {"01A", "01B"}  # 05B fehlt: 05A läuft noch einmal
     assert S.fortsetzbar(aufgaben, {"05A", "05B"}) == {"05A", "05B"}
     assert S.fortsetzbar(aufgaben, {"06A"}) == {"06A"}  # 06A und 06B sind eigene Gespräche
+
+
+def test_der_standardweg_bekommt_die_websuche_wie_der_kern():
+    """Messfehler 18.12.2026 (Hauptsatz, Lauf 50296527581): der Laborweg S bekam bei Rechercheaufgaben keine Websuche, sieben Aufgaben waren dadurch rot. Jeder Weg, auf dem der Kern antwortet, bekommt sie."""
+    import lab_suite as S
+
+    assert set(S.WEB_WEGE) == {"Z", "K", "N", "F", "S"} and not {"P", "R", "O"} & set(S.WEB_WEGE)
+    assert S.WEGE["S"][1]["produktstandard"] is True
