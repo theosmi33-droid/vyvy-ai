@@ -254,3 +254,20 @@ def test_eine_terminfrage_ohne_vertragswort_bekommt_die_frist_wenn_die_unterlage
     assert U.befunde("Was kosten drei Monate zum genannten Preis?", klausel, HEUTE) == []  # no date asked
     assert U.befunde("Bis wann muss das Protokoll verschickt werden?", "[Protokoll]\nBesprechung am 03.12.2026, anwesend: Weber, Lang.", HEUTE) == []  # no contract in the material
     assert any("03.01.2028" in b for b in U.befunde("Bis wann muss sie eingehen?", "", HEUTE, gespraech="Die Laufzeit endet am 31.01.2028, Kündigung vier Wochen vor Ablauf."))  # the clause stood earlier in the conversation
+
+
+def test_rechtsquellen_treffen_am_wortanfang_nicht_mitten_im_wort():
+    """Fehlerklasse Quellenwahl (18.12.2026, Karte der Absichtserkennung): die Auslöser trafen als Teilwort – „erstelle“ enthielt „stelle“, „Jobcenter“ „job“, „Bestellen“ „stelle“ –, und
+    § 622 BGB (Kündigung im Arbeitsverhältnis) stand bei einem Handyvertrag. Zusammensetzungen bleiben ausdrücklich erlaubt (Jahresumsatz, Mittagspause, Urlaubsanspruch)."""
+    from vyvy_core import angaben as A
+
+    def ids(frage):
+        return [x for x in A.rechtsquellen(frage) if "§ 622 BGB" in x]
+
+    for fremd in ("Erstelle mir eine Kündigung für meinen Handyvertrag.", "Ich will beim Jobcenter kündigen, was nun?", "Bestellen wir neu oder kündigen wir den Rahmenvertrag?"):
+        assert ids(fremd) == [], fremd
+    for arbeit in ("Wie lang ist die Kündigungsfrist bei meiner Stelle in der Probezeit?", "Kann mein Arbeitgeber mir nach 3 Jahren Beschäftigung kündigen?", "Ich will meinen Job kündigen."):
+        assert ids(arbeit), arbeit
+    assert any("100 000 Franken" in x for x in A.rechtsquellen("Ab welchem Jahresumsatz ist man in der Schweiz MWST-pflichtig?"))
+    assert any("45 Minuten" in x for x in A.rechtsquellen("Wie lang muss die Mittagspause bei 10 Stunden Arbeit sein?", "DE"))
+    assert any("20 Arbeitstage" in x for x in A.rechtsquellen("Wie hoch ist mein gesetzlicher Urlaubsanspruch?"))

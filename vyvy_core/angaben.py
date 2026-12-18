@@ -130,7 +130,7 @@ def rechtsquellen(anfrage: str, land: str = "") -> list[str]:
     low = anfrage.lower()
     out = []
     for e in json.loads(RECHTSBESTAND.read_text(encoding="utf-8"))["eintraege"]:
-        if not all(any(w in low for w in gruppe) for gruppe in e["wenn"]):
+        if not all(any(re.search(r"(?<!\w)(?:" + w + ")", low) for w in gruppe) for gruppe in e["wenn"]):  # at the start of a word (18.12.2026: „erstelle“ hit „stelle“, „Jobcenter“ hit „job“)
             continue
         if land and e["land"] and e["land"] != land:
             continue

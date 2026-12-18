@@ -1,14 +1,14 @@
 {
  "schema": 1,
  "stand": "18.12.2026",
- "note": "Geprüfter Rechtsbestand für Büroaufgaben (Auftrag des Eigentümers 18.12.2026: veränderliches Fachwissen in aktualisierbaren Quellen statt im Modell). Jeder Eintrag ist am angegebenen Tag im amtlichen Text gelesen. Ausgelöst wird ein Eintrag, wenn die Anfrage aus JEDER Gruppe von „wenn“ ein Wort enthält; dann steht sein Text als Quelle im Lauf. Sonderregeln (Tarifvertrag, Jugendschutz, Branchen) sind nicht erfasst und werden nicht behauptet.",
+ "note": "Geprüfter Rechtsbestand für Büroaufgaben (Auftrag des Eigentümers 18.12.2026: veränderliches Fachwissen in aktualisierbaren Quellen statt im Modell). Jeder Eintrag ist am angegebenen Tag im amtlichen Text gelesen. Ausgelöst wird ein Eintrag, wenn die Anfrage aus JEDER Gruppe von „wenn“ ein Wort enthält; jedes Wort ist ein regulärer Ausdruck, der an einem Wortanfang beginnen muss (\\\\w* davor lässt Zusammensetzungen zu, \\\\b am Ende verlangt das Wortende; 18.12.2026: „erstelle“ traf „stelle“, „Jobcenter“ traf „job“); dann steht sein Text als Quelle im Lauf. Sonderregeln (Tarifvertrag, Jugendschutz, Branchen) sind nicht erfasst und werden nicht behauptet.",
  "eintraege": [
   {
    "id": "de-gutschrift",
    "land": "DE",
    "wenn": [
     [
-     "gutschrift"
+     "\\w*gutschrift"
     ]
    ],
    "text": "Gutschrift im Umsatzsteuerrecht (§ 14 Abs. 2 Satz 2 UStG): eine Rechnung, die der Leistungsempfänger statt des leistenden Unternehmers ausstellt, wenn das vorher vereinbart ist; sie muss die Angabe „Gutschrift“ tragen (§ 14 Abs. 4 Satz 1 Nr. 10 UStG) und verliert ihre Wirkung, wenn der Empfänger widerspricht. Umgangssprachlich heißt auch eine Rechnungskorrektur oder Erstattung „Gutschrift“; die ist keine Gutschrift im Sinne des UStG.",
@@ -45,10 +45,10 @@
      "mehrwertsteuer"
     ],
     [
-     "grenze",
-     "pflicht",
+     "\\w*grenze",
+     "\\w*pflicht",
      "befreit",
-     "umsatz"
+     "\\w*umsatz"
     ]
    ],
    "text": "MWST-Pflicht Schweiz (Art. 10 Abs. 2 MWSTG): befreit ist, wer innerhalb eines Jahres im In- und Ausland weniger als 100 000 Franken Umsatz aus steuerbaren Leistungen erzielt (Bst. a); für nicht gewinnstrebige, ehrenamtlich geführte Sport- oder Kulturvereine und gemeinnützige Organisationen gilt weniger als 250 000 Franken (Bst. c). Genau 100 000 Franken sind nicht weniger als die Grenze.",
@@ -64,7 +64,7 @@
      "verspätet",
      "im verzug",
      "zahlungsverzug",
-     "verzug"
+     "\\w*verzug"
     ]
    ],
    "text": "Verzugszinsen in Deutschland (§ 288 BGB). Geschäft zwischen Unternehmen (kein Verbraucher beteiligt): 9 Prozentpunkte über dem Basiszinssatz (Abs. 2) und zusätzlich eine Pauschale von 40 Euro (Abs. 5). Ist ein Verbraucher beteiligt: 5 Prozentpunkte über dem Basiszinssatz (Abs. 1), keine Pauschale.",
@@ -75,8 +75,8 @@
    "land": "DE",
    "wenn": [
     [
-     "kündig",
-     "kuendig"
+     "\\w*kündig",
+     "\\w*kuendig"
     ],
     [
      "angestellt",
@@ -84,9 +84,10 @@
      "arbeitsvertrag",
      "arbeitsverhältnis",
      "probezeit",
-     "beschäftigt",
-     "job",
-     "stelle"
+     "beschäftig",
+     "jobs?\\b",
+     "stelle",
+     "arbeitgeber"
     ]
    ],
    "text": "Kündigungsfrist im Arbeitsverhältnis in Deutschland (§ 622 BGB): Grundfrist vier Wochen zum 15. oder zum Ende eines Kalendermonats (Abs. 1); in einer vereinbarten Probezeit von höchstens sechs Monaten zwei Wochen (Abs. 3); für Kündigungen durch den Arbeitgeber verlängert sie sich mit der Dauer der Beschäftigung (Abs. 2).",
@@ -97,7 +98,7 @@
    "land": "DE",
    "wenn": [
     [
-     "aufbewahr"
+     "\\w*aufbewahr"
     ]
    ],
    "text": "Aufbewahrungsfristen in Deutschland (§ 147 Abs. 3 AO): Bücher, Inventare, Jahresabschlüsse und Lageberichte 10 Jahre; Buchungsbelege 8 Jahre; empfangene und abgesandte Handels- und Geschäftsbriefe 6 Jahre.",
@@ -120,14 +121,14 @@
    "land": "DE",
    "wenn": [
     [
-     "urlaub"
+     "\\w*urlaub"
     ],
     [
      "mindest",
      "gesetzlich",
      "zustehen",
      "stehen",
-     "anspruch"
+     "\\w*anspruch"
     ]
    ],
    "text": "Gesetzlicher Mindesturlaub in Deutschland (§ 3 BUrlG): bei einer Fünftagewoche 20 Arbeitstage, das sind vier Wochen. Das Gesetz nennt 24 Werktage, weil es mit sechs Werktagen je Woche (Montag bis Samstag) rechnet.",
@@ -138,16 +139,16 @@
    "land": "DE",
    "wenn": [
     [
-     "arbeit"
+     "\\w*arbeit"
     ],
     [
-     "stunden",
+     "\\w*stunden",
      "höchst",
      "maximal",
      "am tag",
      "pro tag",
      "täglich",
-     "pause"
+     "\\w*pause"
     ]
    ],
    "text": "Arbeitszeit in Deutschland: höchstens 10 Stunden je Werktag, über 8 Stunden nur, wenn im Durchschnitt von sechs Kalendermonaten oder 24 Wochen 8 Stunden werktäglich nicht überschritten werden (§ 3 ArbZG); länger nur mit Tarifvertrag nach § 7 ArbZG. Pausen (§ 4 ArbZG): mindestens 30 Minuten bei mehr als sechs bis zu neun Stunden, 45 Minuten bei mehr als neun Stunden; nicht länger als sechs Stunden hintereinander ohne Pause.",
@@ -158,13 +159,13 @@
    "land": "AT",
    "wenn": [
     [
-     "arbeit",
-     "pause"
+     "\\w*arbeit",
+     "\\w*pause"
     ],
     [
-     "stunden",
+     "\\w*stunden",
      "höchst",
-     "pause",
+     "\\w*pause",
      "täglich"
     ]
    ],
@@ -176,12 +177,12 @@
    "land": "CH",
    "wenn": [
     [
-     "arbeit",
-     "pause"
+     "\\w*arbeit",
+     "\\w*pause"
     ],
     [
-     "stunden",
-     "pause",
+     "\\w*stunden",
+     "\\w*pause",
      "täglich",
      "höchst"
     ]
@@ -196,7 +197,7 @@
     [
      "auskunftsantrag",
      "auskunftsersuchen",
-     "art. 15",
+     "art\\. 15",
      "dsgvo",
      "datenschutzauskunft",
      "betroffenenanfrage",
