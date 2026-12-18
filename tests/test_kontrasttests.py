@@ -33,3 +33,13 @@ def test_ein_anhang_kommt_als_datei_vor_der_frage():
     a = next(x for x in S.aufgaben_satz("kontrast") if x.get("vorher"))
     name, erzeuge = a["vorher"][0]
     assert name.endswith((".csv", ".txt")) and erzeuge().startswith(b"Position") or erzeuge()
+
+
+def test_jeder_satz_des_workflows_ist_auf_der_kommandozeile_erlaubt():
+    """Lauf 50266456969: der Workflow bot `kontrast` an, die Kommandozeile von cloud_lab.py kannte ihn nicht; der Lauf endete nach dem Modellnachbau."""
+    import re
+
+    wf = (ROOT / ".github" / "workflows" / "lab-suite.yml").read_text(encoding="utf-8")
+    angeboten = set(re.search(r"satz:.*?options:\s*\[([^\]]+)\]", wf, re.S).group(1).replace(" ", "").split(","))
+    cli = set(re.search(r'add_argument\("--satz", choices=\(([^)]+)\)', (ROOT / "tools" / "cloud_lab.py").read_text(encoding="utf-8")).group(1).replace('"', "").replace(" ", "").split(","))
+    assert angeboten <= cli, angeboten - cli

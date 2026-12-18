@@ -687,7 +687,7 @@ def main(argv: list[str] | None = None) -> int:
     su.add_argument("--out", type=Path, required=True)
     su.add_argument("--ids", nargs="*", default=None)
     su.add_argument("--erste-angaben", default="", help='the answers of the getting-to-know the run starts with, JSON ({"anrede": "du", "land": "AT", …}); empty: none')
-    su.add_argument("--satz", choices=("alt", "frisch", "datei", "alltag", "alltag2", "erste"), default="alt", help="alt: the main suite; frisch: the frozen holdout set (lab_suite_frisch), never a basis for a correction; datei: file tasks judged by the file (lab_suite_datei)")
+    su.add_argument("--satz", choices=("alt", "frisch", "datei", "alltag", "alltag2", "erste", "kontrast"), default="alt", help="alt: the main suite; frisch: the frozen holdout set (lab_suite_frisch), never a basis for a correction; datei: file tasks judged by the file (lab_suite_datei); kontrast: office tasks against a reference answer (data/vyvy_kontrasttests.jsonl)")
     sub.choices["selftest"].add_argument("--out", type=Path, required=True)
     sub.choices["replay"].add_argument("report", type=Path)
     a = ap.parse_args(argv)
