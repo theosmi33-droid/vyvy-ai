@@ -156,3 +156,12 @@ def test_ein_rechner_mit_acht_gigabyte_meldet_weniger_als_acht_und_bekommt_trotz
     for gb in (7.4, 7.7, 8.0):
         assert P.choose_profile(host(gb))["class"] == "edge-4gb", gb
     assert P.choose_profile(host(6.9))["mode"] == "lite"  # unter 90 % des Klassenziels bleibt es der Grundumfang
+
+
+def test_die_dialogschleife_stellt_jede_zeile_im_selben_gespraech_und_endet_bei_leerer_zeile(monkeypatch, tmp_path):
+    fragen, ausgabe = [], []
+    monkeypatch.setattr(P, "chat", lambda data, frage, backend, allgemein, gespraech, lernen: fragen.append((frage, gespraech, backend)) or {"ok": True, "text": f"Antwort auf {frage}"})
+    eingaben = iter(["Was kostet 100 Euro netto brutto bei 19 Prozent?", "Und bei 7 Prozent?", ""])
+    P.dialogschleife(tmp_path, "llama_url", None, "interaktiv", False, lies=lambda _: next(eingaben), schreibe=ausgabe.append)
+    assert [f[0] for f in fragen] == ["Was kostet 100 Euro netto brutto bei 19 Prozent?", "Und bei 7 Prozent?"] and {f[1] for f in fragen} == {"interaktiv"}
+    assert ausgabe[-1] == "Antwort auf Und bei 7 Prozent?" and "auf diesem Rechner" in ausgabe[0]

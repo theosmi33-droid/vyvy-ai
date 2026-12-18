@@ -340,6 +340,21 @@ def uninstall(data: Path, purge_data: bool = False) -> dict:
     return {"command": "uninstall", "ok": True, "removed": removed, "kept_data": not purge_data, "message": "VYVY wurde entfernt." + ("" if purge_data else " Ihre Daten und Einstellungen blieben erhalten.")}
 
 
+def dialogschleife(data: Path, backend: str | None, allgemein: bool | None, gespraech: str, lernen: bool, lies=input, schreibe=print) -> int:
+    """The conversation at the terminal: one line per question, the earlier lines stay in the named conversation (the same entry as a single `chat`). An empty line or the end of the input ends it."""
+    schreibe("VYVY: Fragen eingeben, eine leere Zeile beendet das Gespräch. Alles läuft auf diesem Rechner.")
+    while True:
+        try:
+            frage = lies("> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            break
+        if not frage:
+            break
+        rep = chat(data, frage, backend, allgemein, gespraech, lernen)
+        schreibe(rep.get("text") or rep.get("message") or json.dumps(rep, ensure_ascii=False))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="vyvy", description="VYVY: einrichten, fragen, prüfen, aktualisieren")
     ap.add_argument("command", choices=["setup", "chat", "status", "diagnose", "update", "rollback", "uninstall"])
@@ -353,12 +368,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--allgemein", action="store_true", help="chat: der allgemeine Problemlöser antwortet zuerst (Modus zentral)")
     ap.add_argument("--router", action="store_true", help="chat: nur der etablierte Router (Modus aus); ohne beide Schalter gilt der Standardweg aus core/produktweg.json bzw. VYVY_MODUS")
     ap.add_argument("--gespraech", default=None, help="chat: Name eines Gesprächs im Datenordner (frühere Runden werden gelesen, diese wird angefügt)")
+    ap.add_argument("--server-url", default=None, help="chat: Adresse des laufenden Modellservers auf diesem Rechner (Start über vyvy_core.runtime_launcher), setzt die Betriebsart llama_url")
     ap.add_argument("--lernen", action="store_true", help="chat: Zustimmung zum Gedächtnis (Datei im Datenordner); ohne wird nichts gemerkt")
     a = ap.parse_args(argv)
     data = a.data_dir or default_data_dir()
     if a.command == "setup":
         rep = setup(data, a.package, a.public_key_file, a.backend or "auto")
+    elif a.command == "chat" and not a.arg and sys.stdin.isatty() and not a.json:
+        if a.server_url:
+            os.environ["VYVY_SERVER_URL"] = a.server_url
+        return dialogschleife(data, "llama_url" if a.server_url else a.backend, True if a.allgemein else False if a.router else None, a.gespraech or "interaktiv", a.lernen)
     elif a.command == "chat":
+        if a.server_url:
+            os.environ["VYVY_SERVER_URL"] = a.server_url
+            a.backend = a.backend or "llama_url"
         rep = chat(data, a.arg or "", a.backend, True if a.allgemein else False if a.router else None, a.gespraech, a.lernen)
     elif a.command == "status":
         rep = status(data)
