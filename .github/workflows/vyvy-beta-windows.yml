@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       echtmodell:
-        description: "true: additionally the end-to-end test with the REAL frozen Edge model, fetched read-only from the private archive through the package's own first-install path (uses the existing secret VYVY_ARCHIVE_TOKEN only to download; the files never leave the runner)"
+        description: "true: additionally the end-to-end test with the REAL frozen Edge model, fetched read-only from the private archive through the package's own first-install path (uses a read-only token VYVY_ARCHIVE_READ_TOKEN, or else the secret VYVY_ARCHIVE_TOKEN, only to download; the files never leave the runner)"
         type: boolean
         default: false
 
@@ -113,10 +113,10 @@ jobs:
         if: ${{ inputs.echtmodell }}
         timeout-minutes: 75
         env:
-          GH_TOKEN: ${{ secrets.VYVY_ARCHIVE_TOKEN }}
+          GH_TOKEN: ${{ secrets.VYVY_ARCHIVE_READ_TOKEN || secrets.VYVY_ARCHIVE_TOKEN }}
         run: |
           set -euo pipefail
-          [ -n "$GH_TOKEN" ] || { echo "Das Geheimnis VYVY_ARCHIVE_TOKEN fehlt: kein Test mit dem echten Modell"; exit 1; }
+          [ -n "$GH_TOKEN" ] || { echo "Kein Zugang zum privaten Archiv: weder VYVY_ARCHIVE_READ_TOKEN (nur Lesen, Contents: read auf vyvy-archive) noch VYVY_ARCHIVE_TOKEN ist als Geheimnis hinterlegt. Der Eigentümer legt es an; ohne es gibt es hier keinen Test mit dem echten Modell."; exit 1; }
           export LOCALAPPDATA="C:\\work\\echt\\lad" VYVY_KEIN_PAUSE=1
           MODELLE="C:/work/echt/lad/VYVY/modelle"
           mkdir -p "$MODELLE"
