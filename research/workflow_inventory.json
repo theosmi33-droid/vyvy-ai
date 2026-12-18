@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "github_read": true,
- "count": 96,
+ "count": 97,
  "archived": [
   {
    "file": "litert-bytes.yml",
@@ -5239,6 +5239,40 @@
    "required_status_check": false,
    "recommendation": "keep",
    "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
+   "way_back": "-"
+  },
+  {
+   "file": "windows-mixload.yml",
+   "name": "Edge on Windows with 8 GB under office mixed load (measurement, nothing is switched on)",
+   "purpose": "tools/windows_mixload.py (owner's order 18.12.2026, P0): Windows idle, browser with 10 tabs and an office stand-in, the Vyvy surface stand-in, the loaded frozen Edge model, conversation, PDF and table, a filled context and continuous office operation; machine ",
+   "repo_map_state": "Messlauf",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": false,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "docs": [
+     "docs/REPO_MAP.md"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "mixload-${{ matrix.name }}-${{ matrix.tag }}"
+    ],
+    "consumed": []
+   },
+   "secrets": [],
+   "experiments": [],
+   "external": [],
+   "github": {},
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {

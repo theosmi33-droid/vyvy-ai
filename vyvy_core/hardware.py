@@ -109,7 +109,10 @@ def windows_flags(present=None) -> tuple[str, ...]:
     return tuple(sorted(found))
 
 
-def windows_ram_bytes() -> int | None:
+def windows_memory_status(call=None) -> dict | None:
+    """The memory of the whole machine as Windows reports it (GlobalMemoryStatusEx), in bytes: installed `total`, `available` (ullAvailPhys: free plus standby pages, what can be given without
+    writing anything out), `commit_limit` and `commit_available` (ullTotalPageFile, ullAvailPageFile: RAM plus page file) and the memory `load` in percent. Only read and reported (owner's order
+    18.12.2026: measure first); the mode choice does not use it. `call` is injectable for tests; None where the call is missing (not Windows) or fails."""
     try:
         import ctypes
 
@@ -118,11 +121,16 @@ def windows_ram_bytes() -> int | None:
 
         st = Status()
         st.length = ctypes.sizeof(Status)
-        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st)):  # type: ignore[attr-defined]
-            return int(st.total)
+        if (call or ctypes.windll.kernel32.GlobalMemoryStatusEx)(ctypes.byref(st)):  # type: ignore[attr-defined]
+            return {"total": int(st.total), "available": int(st.avail), "commit_limit": int(st.tpf), "commit_available": int(st.apf), "load": int(st.load)}
     except (AttributeError, OSError, ImportError):
         pass
     return None
+
+
+def windows_ram_bytes() -> int | None:
+    s = windows_memory_status()
+    return s["total"] if s else None
 
 
 def detect_host() -> Host:
