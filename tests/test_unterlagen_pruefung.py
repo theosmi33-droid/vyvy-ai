@@ -141,3 +141,17 @@ def test_aufgaben_mit_verantwortlichen_und_fristen_aus_dem_protokoll():
     t = U.befunde("Welche Aufgaben gibt es und wer ist verantwortlich?", p, HEUTE)[0]
     assert t.count("Anna Schmidt bis 20.09.2026") == 1 and "„Sommerfest“: Anna Schmidt bis 20.09.2026" in t and "Ben Kraus (Prüfhinweis: keine Frist genannt)" in t
     assert U.befunde("Welche Aufgaben gibt es?", "[P]\nNur ein Text ohne Zuständigkeiten.", HEUTE) == []
+
+
+def test_mit_fertigem_befund_ohne_eigene_rechnung_kein_taschenrechner():
+    schemas = []
+
+    def modell(msgs, schema, max_tokens, timeout=None, tools=None):
+        schemas.append(json.dumps(schema, ensure_ascii=False))
+        return json.dumps({"aktion": "antwort", "args": [], "text": "Kündigen Sie spätestens am 03.01.2028."})
+
+    text = "[V]\nDie Mindestvertragslaufzeit endet 12 Monate nach Lieferbeginn. Die Kündigungsfrist beträgt 4 Wochen."
+    K.loese(modell, "Mein Lieferbeginn ist der 01.02.2027. Bis wann muss ich kündigen?", HEUTE, pruef_text=text)
+    assert '"rechne"' not in schemas[0] and '"prozent"' not in schemas[0]
+    K.loese(modell, "Mein Lieferbeginn ist der 01.02.2027, der Abschlag 80 Euro. Wie viel zahle ich bis zur Kündigung insgesamt, und bis wann muss ich kündigen?", HEUTE, pruef_text=text)
+    assert '"rechne"' in schemas[1]  # the request carries a calculation of its own: the calculator stays

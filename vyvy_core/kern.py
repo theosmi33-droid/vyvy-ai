@@ -1632,6 +1632,9 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
             lauf.laender_offen = [A.UMSATZSTEUER[x][0] for x in A.UMSATZSTEUER]  # no country is assumed: the answer asks or gives the result for each
     befunde = "\n".join(U.befunde(anfrage, "\n\n".join(x for x in (pool, pruef_text) if x), heute, suche_modul.rechtsraum(anfrage) or lauf.rechtsraum)) if pool or pruef_text or U.FRIST_FRAGE.search(anfrage) else ""  # pruef_text: read by the checks only, never shown
     lauf.befunde = befunde
+    if befunde and not T.arith_intent(anfrage):  # the program has the result already and the request carries no calculation of its own: no calculator in this run (live 18.12.2026, contract:
+        ws = [w for w in ws if w.name not in ("rechne", "prozent")]  # three refused rechne calls, 25 s, before the answer from the findings)
+        lauf.rechner = False
     if befunde:  # counters, votes and contract dates the program works out from the documents (owner 18.12.2026: mileage log, minutes and electricity contract failed in the head of the 2B model)
         lauf.daten += "\n" + befunde
     if pool:
