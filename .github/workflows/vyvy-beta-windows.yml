@@ -1,0 +1,131 @@
+name: Vyvy beta for Windows (build of the package, self-test on a Windows runner)
+
+# Owner decision 18.12.2026: personal Windows beta as a development version (the development permission applies to this beta only; frozen Edge model unchanged, all checks active, no release, independent
+# acceptance stays mandatory). This job builds llama-server.exe from the pinned runtime commit, assembles the package (embedded Python with a pinned SHA-256, the product code, the libraries of the file tasks,
+# the start file with a double click) and tests it on windows-latest: unit tests, the start path with the REAL llama-server.exe and a small official model (the frozen model lives in the private archive and
+# is not available here; the product code has no exception, the test uses a copy of the profile with the size and SHA-256 of the small model), the double-click file up to the question for the model file.
+# The package holds no model file and no credential. The artifact is a package of open software (llama.cpp MIT, Python PSF, libraries), not weights.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  paket:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    env:
+      EMBED_URL: https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip
+      EMBED_SHA256: 4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3
+      GGUF_REPO: ibm-granite/granite-4.0-350m-GGUF
+      GGUF_REV: e9eb7109c8415b16669bb0a2207c151babc4d18a
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Unit tests of the start path and the job object
+        run: |
+          set -euo pipefail
+          pip install -q pytest==8.3.3
+          python -m pytest -q -rs tests/test_windows_start.py tests/test_win_job.py 2>&1 | tail -25 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Runtime commit of the profile and its source
+        id: pin
+        run: |
+          set -euo pipefail
+          COMMIT_PIN="$(python -c "import sys; sys.path.insert(0, '.'); from vyvy_core import runtime_launcher as rl; print(rl.load_profile('edge-4gb/main/gemma-4-e2b-q40-ple-q3')['runtime']['commit'])")"
+          [[ "$COMMIT_PIN" =~ ^[0-9a-f]{40}$ ]]
+          echo "commit=$COMMIT_PIN" >> "$GITHUB_OUTPUT"
+          mkdir -p llama
+          git -C llama init -q
+          git -C llama remote add origin https://github.com/ggml-org/llama.cpp
+          git -C llama fetch -q --depth 1 origin "$COMMIT_PIN"
+          git -C llama checkout -q FETCH_HEAD
+      - name: llama-server.exe from the cache (exact key only)
+        id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: server-out
+          key: beta-server-v1-${{ runner.os }}-${{ steps.pin.outputs.commit }}
+      - name: Build llama-server.exe (static, AVX2, no OpenMP, no external runtime library)
+        if: steps.cache.outputs.cache-hit != 'true'
+        timeout-minutes: 60
+        run: |
+          set -euo pipefail
+          cmake -S llama -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_OPENMP=OFF -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded > cmake_config.txt 2>&1 || { tail -40 cmake_config.txt; exit 1; }
+          cmake --build build --config Release --target llama-server -- //m 2>&1 | tail -15
+          mkdir -p server-out
+          cp build/bin/Release/llama-server.exe server-out/
+      - name: Imported libraries of llama-server.exe (no runtime library may be missing on a clean Windows)
+        run: |
+          set -euo pipefail
+          pip install -q pefile
+          python -c "
+          import pefile, sys
+          pe = pefile.PE('server-out/llama-server.exe')
+          dlls = sorted({e.dll.decode().lower() for e in pe.DIRECTORY_ENTRY_IMPORT})
+          print(dlls)
+          bad = [d for d in dlls if d.startswith(('vcruntime', 'msvcp', 'vcomp', 'concrt', 'ucrtbased'))]
+          sys.exit('Laufzeitbibliotheken nötig: ' + ', '.join(bad) if bad else 0)
+          " | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Libraries of the file tasks, only binary wheels, as pinned in requirements.txt
+        run: |
+          set -euo pipefail
+          grep -v -i -E "^(llama-cpp-python|huggingface_hub)" requirements.txt > beta-requirements.txt
+          python -m pip install -q --target site-packages --only-binary=:all: --no-compile -r beta-requirements.txt
+          du -sh site-packages
+      - name: Embedded Python (SHA-256 pinned) and package
+        run: |
+          set -euo pipefail
+          curl -fsSL -o embed.zip "$EMBED_URL"
+          echo "$EMBED_SHA256  embed.zip" | sha256sum -c -
+          python tools/build_beta_bundle.py --embed embed.zip --embed-sha256 "$EMBED_SHA256" --site-packages site-packages --server server-out/llama-server.exe --commit "${{ steps.pin.outputs.commit }}" --source-commit "$GITHUB_SHA" --out dist | tee dist/bundle-report.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Small official model for the start-path test (pinned revision)
+        run: |
+          set -euo pipefail
+          pip install -q huggingface_hub
+          python tools/hf_fetch_pinned.py --repo "$GGUF_REPO" --revision "$GGUF_REV" --pattern granite-4.0-350m-Q4_K_M.gguf --out C:/work/model --max-bytes 600000000 --workers 1 | tail -1
+      - name: Self-test with the embedded Python and the real llama-server.exe (job object, offline guard, one question, server ends)
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          dist/Vyvy-Beta/python/python.exe tools/win_beta_selbsttest.py --bundle dist/Vyvy-Beta --model C:/work/model/granite-4.0-350m-Q4_K_M.gguf --data C:/work/vydata --out dist/selbsttest.json 2>&1 | tail -40 | tee -a "$GITHUB_STEP_SUMMARY"
+          python -c "
+          import subprocess, sys
+          out = subprocess.run(['tasklist', '/FI', 'IMAGENAME eq llama-server.exe'], capture_output=True, text=True).stdout
+          print(out)
+          sys.exit(1 if 'llama-server.exe' in out else 0)
+          "
+          tail -20 C:/work/vydata/logs/server.log | tee dist/server-selbsttest.log
+      - name: Double-click file up to the question for the model file (no model: the hint must name the way)
+        run: |
+          set -euo pipefail
+          mkdir -p C:/work/lad
+          export LOCALAPPDATA="C:\\work\\lad" VYVY_KEIN_PAUSE=1
+          set +e
+          cmd //c "dist\\Vyvy-Beta\\Vyvy starten.bat" < /dev/null > dist/doppelklick.txt 2>&1
+          RC=$?
+          set -e
+          cat dist/doppelklick.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$RC" = "1" ]
+          grep -q "ENTWICKLUNGSVERSION" dist/doppelklick.txt
+          grep -q "theosmi33-droid/vyvy-archive" dist/doppelklick.txt
+          grep -q "Entwicklungsversion\|ENTWICKLUNGSVERSION" dist/doppelklick.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: vyvy-beta-windows
+          path: |
+            dist/Vyvy-Beta-Windows.zip
+            dist/bundle-report.json
+            dist/selbsttest.json
+            dist/server-selbsttest.log
+            dist/doppelklick.txt
+          retention-days: 30
+          if-no-files-found: ignore

@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "github_read": true,
- "count": 100,
+ "count": 101,
  "archived": [
   {
    "file": "litert-bytes.yml",
@@ -5127,6 +5127,42 @@
    "required_status_check": false,
    "recommendation": "keep",
    "reason": "geschützt: Vision-Abnahme offen (rc_scope_open)",
+   "way_back": "-"
+  },
+  {
+   "file": "vyvy-beta-windows.yml",
+   "name": "Vyvy beta for Windows (build of the package, self-test on a Windows runner)",
+   "purpose": "Owner decision 18.12.2026: personal Windows beta as a development version (the development permission applies to this beta only; frozen Edge model unchanged, all checks active, no release, independent acceptance stays mandatory). This job builds llama-server.e",
+   "repo_map_state": "aktuell",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": false,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "docs": [
+     "docs/REPO_MAP.md"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "vyvy-beta-windows"
+    ],
+    "consumed": []
+   },
+   "secrets": [],
+   "experiments": [],
+   "external": [
+    "huggingface"
+   ],
+   "github": {},
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "laut Repository-Karte aktuell",
    "way_back": "-"
   },
   {

@@ -39,6 +39,7 @@
   "test_vsae_ocr.py": "environment",
   "test_vyvy_provenance_io.py": "environment",
   "test_win_job.py": "platform",
+  "test_windows_start.py": "platform",
   "test_engine_pair.py": "platform",
   "test_preflight.py": "environment",
   "test_aux_load.py": "product_dependency",
