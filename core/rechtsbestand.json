@@ -194,15 +194,13 @@
    "land": "",
    "wenn": [
     [
-     "auskunft",
-     "antrag"
-    ],
-    [
-     "dsgvo",
-     "datenschutz",
+     "auskunftsantrag",
+     "auskunftsersuchen",
      "art. 15",
-     "personenbezogen",
-     "betroffen"
+     "dsgvo",
+     "datenschutzauskunft",
+     "betroffenenanfrage",
+     "betroffenenrecht"
     ]
    ],
    "text": "Frist bei Anträgen betroffener Personen (Art. 12 Abs. 3 DSGVO): Informationen unverzüglich, in jedem Fall innerhalb eines Monats nach Eingang des Antrags; verlängerbar um weitere zwei Monate, wenn Komplexität und Anzahl der Anträge das erfordern; über die Verlängerung und die Gründe ist die Person innerhalb eines Monats nach Eingang zu unterrichten.",

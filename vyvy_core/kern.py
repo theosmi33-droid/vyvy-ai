@@ -545,7 +545,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         if len(args) == 1 or (re.search(r"\d", args[0]) and not re.search(r"\d", args[1])):  # only the expression, or name and expression swapped (15 failed calls in the suite)
             args = ["ergebnis", args[0]] if len(args) == 1 else [args[1], args[0]]
         n, expr = re.sub(r"\W", "", args[0].lower()) or "ergebnis", args[1]
-        if (nackt := re.fullmatch(r"\s*(-?\d[\d.,]*)\s*(?:[A-Za-zÄÖÜäöüß€%]{1,6}\.?)?\s*", expr)) and (wert := T.numbers_in_text(nackt.group(1)) & T.numbers_in_text(lauf.daten)):
+        if (nackt := re.fullmatch(r"\s*(-?\d[\d.,]*)\s*(?:[A-Za-zÄÖÜäöüß€%]{1,12}\.?)?\s*", expr)) and (wert := T.numbers_in_text(nackt.group(1)) & T.numbers_in_text(lauf.daten)):
             v = max(wert)  # a figure that stands in the request or the documents, named ("Brutto | 490,88 EUR"; suite 50076006482 a12-1): no calculation, the source holds
             lauf.rechnungen[n], lauf.letzte = v, n
             lauf.genutzt |= {v}
@@ -1115,7 +1115,7 @@ def rechne_inline(text: str, lauf: Lauf) -> str:
                 return m.group(0)
         expr = re.sub(r"\s*[×x]\s*", "*", re.sub(r"\s*÷\s*", "/", Z.ZAHL.sub(lambda z: format(Z.parse(z.group(0)) or Decimal(0), "f"), m.group(1))))
         name = f"r{len(lauf.rechnungen) + 1}"
-        if (nackt := re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)\s*(?:[A-Za-zÄÖÜäöüß€%]{1,6}\.?)?\s*", expr)):  # the result instead of the calculation ("{=250}"; suite 50076006482 a02-1: 4500/18 done in the head)
+        if (nackt := re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)\s*(?:[A-Za-zÄÖÜäöüß€%]{1,12}\.?)?\s*", expr)):  # the result instead of the calculation ("{=250}"; suite 50076006482 a02-1: 4500/18 done in the head)
             x = Decimal(nackt.group(1))
             if x in T.numbers_in_text(lauf.daten) or x in nachgerechnet({x}, lauf, mit_daten=True):  # a figure of the sources, or one the program reproduces from ALL figures of the request
                 return T.de_number(x) if x == x.to_integral_value() else T.de_number(x.quantize(Decimal("0.01")))

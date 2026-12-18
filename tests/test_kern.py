@@ -1945,3 +1945,10 @@ def test_ein_zwischenergebnis_aus_zwei_zahlen_der_anfrage_ist_keine_fremde_zahl(
     assert "1.309" in K.fuehre_aus("rechne", ["a", "1260 + 49"], lauf)
     with pytest.raises(ValueError):
         K.fuehre_aus("rechne", ["b", "1777 + 49"], lauf)
+
+
+def test_ein_ergebnis_mit_langer_einheit_im_text_bleibt_gueltig():
+    """Paar 02B (18.12.2026): „{=630 Minuten}“ – 630 aus dem Zeitwerkzeug – wurde verworfen, weil die Einheit länger als sechs Buchstaben war."""
+    lauf = K.Lauf("Ich habe von 08:00 bis 18:30 gearbeitet. Wie lange war das?", HEUTE)
+    lauf.daten = lauf.anfrage + "\nVon 08:00 bis 18:30 Uhr: 630 Minuten = 10 Stunden 30 Minuten"
+    assert "630" in K.rechne_inline("Das sind {=630 Minuten}.", lauf) and not lauf.inline_fehler
