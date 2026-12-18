@@ -231,3 +231,16 @@ def test_rechtsbestand_liest_das_gespraech():
     verlauf = [{"role": "user", "content": "Ich habe gestern in Deutschland von 08:00 bis 18:30 gearbeitet."}, {"role": "assistant", "content": "Das sind 10,5 Stunden."}]
     K.loese(modell, "Es gab ausdrücklich keine Pause. Ist das durch einen kürzeren Folgetag erledigt?", HEUTE, verlauf=verlauf)
     assert "§ 4 ArbZG" in gesehen[0] or "ArbZG" in gesehen[0]
+
+
+def test_rechnungspruefung_und_zeitraeume():
+    """Kontrast k19/k20 (18.12.2026, beide Profile falsch): Netto, Steuer, Brutto und Positionen rechnet das Programm; Überschneidungen von Zeiträumen vergleicht es. Eigene Daten."""
+    r = "[R.csv]\nPosition;Menge;Einzelpreis;Betrag\nStühle;4;80,00;320,00\nTisch;1;450,00;460,00\nNetto;;;780,00\nUSt 19 %;;;148,20\nBrutto;;;928,20\n"
+    t = U.befunde("Ist die Rechnung korrekt?", r, HEUTE)[0]
+    assert "Position „Tisch“: 1,00 × 450,00 = 450,00, angegeben 460,00" in t and "(2)" not in t  # net, tax and gross are right here
+    ok = "[R.csv]\nPosition;Betrag\nA;100,00\nB;50,00\nNetto;150,00\nMwSt 19 %;28,50\nBrutto;178,50\n"
+    assert "stimmen" in U.befunde("Prüfe die Rechnung.", ok, HEUTE)[0]
+    z = "[Plan.csv]\nName;von;bis\nDora;10.05.2027;14.05.2027\nEmil;14.05.2027;20.05.2027\nFrida;01.06.2027;03.06.2027\n"
+    t = U.befunde("Wer ist gleichzeitig weg?", z, HEUTE)[0]
+    assert "Dora und Emil gleichzeitig vom 14.05.2027 bis 14.05.2027" in t and "Frida" not in t
+    assert "keine Überschneidung" in U.befunde("Überschneiden sich die Urlaube?", "[P]\nName;von;bis\nA;01.01.2027;02.01.2027\nB;03.01.2027;04.01.2027\n", HEUTE)[0]

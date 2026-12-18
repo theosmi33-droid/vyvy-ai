@@ -14,7 +14,7 @@ from decimal import Decimal, InvalidOperation
 
 from . import angaben as A
 
-PRUEF_FRAGE = re.compile(r"(?i)\b(?:prüf\w*|pruef\w*|plausib\w*|stimmt\w*|stimmig\w*|schlüssig\w*|schluessig\w*|konsistent\w*|nachvollziehbar\w*|richtig\w*|zulässig\w*|zulaessig\w*|erlaubt|eingehalten|rechtmäßig\w*|fehler\w*|fehlt|fehlen\w*|auffällig\w*|auffaellig\w*|unstimmig\w*|widerspr\w*|korrekt\w*|lücke\w*|luecke\w*|vollständig\w*|kontrollier\w*)\b")
+PRUEF_FRAGE = re.compile(r"(?i)\b(?:prüf\w*|pruef\w*|plausib\w*|stimmt\w*|stimmig\w*|schlüssig\w*|schluessig\w*|konsistent\w*|nachvollziehbar\w*|richtig\w*|zulässig\w*|zulaessig\w*|erlaubt|eingehalten|rechtmäßig\w*|fehler\w*|fehlt|fehlen\w*|gleichzeitig|überschneid\w*|ueberschneid\w*|überlapp\w*|auffällig\w*|auffaellig\w*|unstimmig\w*|widerspr\w*|korrekt\w*|lücke\w*|luecke\w*|vollständig\w*|kontrollier\w*)\b")
 FRIST_FRAGE = re.compile(r"(?i)\b(?:kündig\w*|kuendig\w*|laufzeit\w*|vertragsende|vertragsablauf|verläng\w*|verlaeng\w*|frist\w*|wann\s+endet|läuft\s+\w*\s*aus)\b")
 _ZAHL_WORT = A.ZAHLWORT | {"elf": 11, "zwölf": 12, "zwoelf": 12, "achtzehn": 18, "vierundzwanzig": 24, "sechsunddreißig": 36}
 
@@ -48,7 +48,7 @@ def dokumente(pool: str) -> list[tuple[str, str]]:
     return [(teile[i].strip(), teile[i + 1]) for i in range(1, len(teile) - 1, 2)]
 
 
-def tabelle(text: str) -> tuple[list[str], list[list[str]]] | None:
+def tabelle(text: str, min_zellen: int = 3) -> tuple[list[str], list[list[str]]] | None:
     """The main table of a text: the lines (cells separated by ";" or a tab) with the most frequent number of cells, at least three cells, a header and two rows. Lines before it with fewer cells
     (name, period of a time sheet) and a sum line with other cells are not rows."""
     from collections import Counter
@@ -56,7 +56,7 @@ def tabelle(text: str) -> tuple[list[str], list[list[str]]] | None:
     zeilen = [z for z in text.splitlines() if z.strip()]
     for trenner in (";", "\t"):
         zellen = [[c.strip().lstrip("\ufeff") for c in z.split(trenner)] for z in zeilen if trenner in z]
-        haeufig = Counter(len(z) for z in zellen if len(z) >= 3).most_common(1)
+        haeufig = Counter(len(z) for z in zellen if len(z) >= min_zellen).most_common(1)
         if haeufig and haeufig[0][1] >= 3:
             reihe = [z for z in zellen if len(z) == haeufig[0][0]]
             return reihe[0], reihe[1:]
@@ -225,6 +225,76 @@ def arbeitszeiten(titel: str, text: str, land: str = "") -> list[str]:
     return [kopfzeile + ": " + (" ".join(f"({i}) {x}." for i, x in enumerate(out, 1)) if out else "keine Auffälligkeit.")]
 
 
+def rechnung(titel: str, text: str) -> list[str]:
+    """An invoice as a table (positions with an amount, then lines for net, tax with its rate and gross): the sum of the positions against the net, the tax against rate × net, the gross against
+    net + tax; per position quantity × unit price against its amount where the columns are there. Only what the figures show. Two columns (position, amount) are enough."""
+    t = tabelle(text, 2)
+    if not t:
+        return []
+    kopf, reihen = t
+    b = _spalte(kopf, r"^(?:betrag|gesamt|summe|preis\s*gesamt|gesamtpreis|wert)\b")
+    if b is None:
+        return []
+    menge, ep = _spalte(kopf, r"^(?:menge|anzahl|stück)"), _spalte(kopf, r"einzel|stückpreis|preis\s*je")
+    netto = ust = brutto = None
+    satz = None
+    pos, out = [], []
+    for nr, r in enumerate(reihen, 2):
+        name, wert = r[0].strip(), _zahl(r[b])
+        if wert is None:
+            continue
+        if re.match(r"(?i)netto|zwischensumme", name):
+            netto = wert
+        elif (m := re.match(r"(?i)(?:ust|mwst|umsatzsteuer|mehrwertsteuer)\D*(\d+(?:[,.]\d+)?)\s*%", name)):
+            ust, satz = wert, _zahl(m.group(1))
+        elif re.match(r"(?i)brutto|gesamtbetrag|endbetrag|rechnungsbetrag|zu zahlen", name):
+            brutto = wert
+        else:
+            pos.append(wert)
+            if menge is not None and ep is not None and (mg := _zahl(r[menge])) is not None and (e := _zahl(r[ep])) is not None and abs(mg * e - wert) > Decimal("0.005"):
+                out.append(f"Position „{name}“: {_de2(mg)} × {_de2(e)} = {_de2(mg * e)}, angegeben {_de2(wert)}")
+    if netto is None and ust is None and brutto is None:
+        return []
+    summe = sum(pos, Decimal(0))
+    if netto is not None and pos and abs(summe - netto) > Decimal("0.005"):
+        out.append(f"Summe der Positionen {_de2(summe)}, angegeben als Netto {_de2(netto)}")
+    if netto is not None and ust is not None and satz is not None and abs((netto * satz / 100).quantize(Decimal("0.01")) - ust) > Decimal("0.01"):
+        out.append(f"Umsatzsteuer {_de2(satz)} % von {_de2(netto)} = {_de2((netto * satz / 100).quantize(Decimal('0.01')))}, angegeben {_de2(ust)}")
+    if netto is not None and ust is not None and brutto is not None and abs(netto + ust - brutto) > Decimal("0.005"):
+        out.append(f"Netto {_de2(netto)} + Umsatzsteuer {_de2(ust)} = {_de2(netto + ust)}, angegeben als Brutto {_de2(brutto)} (Abweichung {_de2(brutto - netto - ust)})")
+    return [f"Prüfung der Rechnung in {titel} (vom Programm gerechnet): " + (" ".join(f"({i}) {x}." for i, x in enumerate(out, 1)) if out else "Positionen, Netto, Umsatzsteuer und Brutto stimmen.")]
+
+
+def _de2(x: Decimal) -> str:
+    return f"{x:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def zeitraeume(titel: str, text: str) -> list[str]:
+    """A table of periods (a name, from, until as dates, e.g. leave or absence): every pair of entries whose periods overlap, with the shared days."""
+    t = tabelle(text)
+    if not t:
+        return []
+    kopf, reihen = t
+    v, b = _spalte(kopf, r"^(?:von|ab|beginn|start)\b"), _spalte(kopf, r"^(?:bis|ende)\b")
+    if v is None or b is None:
+        return []
+    n = next((i for i in range(len(kopf)) if i not in (v, b)), None)
+
+    def datum(s: str) -> dt.date | None:
+        m = re.fullmatch(r"\s*(\d{1,2})\.(\d{1,2})\.(\d{4})\s*", s)
+        return dt.date(int(m.group(3)), int(m.group(2)), int(m.group(1))) if m else None
+
+    eintraege = [(r[n].strip() if n is not None else f"Zeile {i}", a, e) for i, r in enumerate(reihen, 2) if (a := datum(r[v])) and (e := datum(r[b]))]
+    if len(eintraege) < 2:
+        return []
+    out = []
+    for i, (n1, a1, e1) in enumerate(eintraege):
+        for n2, a2, e2 in eintraege[i + 1:]:
+            if (von := max(a1, a2)) <= (bis := min(e1, e2)):
+                out.append(f"{n1} und {n2} gleichzeitig vom {von.strftime('%d.%m.%Y')} bis {bis.strftime('%d.%m.%Y')}")
+    return [f"Prüfung der Zeiträume in {titel} (vom Programm verglichen): " + ("; ".join(out) if out else "keine Überschneidung") + "."]
+
+
 AUFGABEN_FRAGE = re.compile(r"(?i)\b(?:aufgabe\w*|verantwortlich\w*|zuständig\w*|to-?dos?|wer\s+(?:macht|übernimmt|erledigt|kümmert))\b")
 _NAME = r"[A-ZÄÖÜ][\wäöüß.-]+(?:\s+[A-ZÄÖÜ][\wäöüß-]+)?"  # first and last name: in text on one line the next capitalised noun would join a longer name
 _DATUM = r"\d{1,2}\.\d{1,2}\.\d{4}"
@@ -328,7 +398,7 @@ def befunde(anfrage: str, pool: str, heute: str, land: str = "", gespraech: str 
     out: list[str] = []
     if PRUEF_FRAGE.search(anfrage):
         for titel, text in dokumente(pool):
-            out += zaehlerstaende(titel, text) + arbeitszeiten(titel, text, land) + abstimmungen(titel, text) + aufgaben(titel, text)
+            out += zaehlerstaende(titel, text) + arbeitszeiten(titel, text, land) + rechnung(titel, text) + zeitraeume(titel, text) + abstimmungen(titel, text) + aufgaben(titel, text)
     elif AUFGABEN_FRAGE.search(anfrage):
         for titel, text in dokumente(pool):
             out += aufgaben(titel, text)
