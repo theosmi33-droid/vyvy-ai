@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "github_read": true,
- "count": 99,
+ "count": 100,
  "archived": [
   {
    "file": "litert-bytes.yml",
@@ -5127,6 +5127,46 @@
    "required_status_check": false,
    "recommendation": "keep",
    "reason": "geschützt: Vision-Abnahme offen (rc_scope_open)",
+   "way_back": "-"
+  },
+  {
+   "file": "vyvy-adapter-gguf.yml",
+   "name": "Vyvy adapter GGUF chain (convert and load in the product runtime, measurements only)",
+   "purpose": "Owner decision 18.12.2026: the full pilot run starts only after the technical chain works. This job proves the last two links of it on the smoke adapter: the adapter of the private Kaggle kernel is converted with convert_lora_to_gguf.py of the pinned runtime c",
+   "repo_map_state": "aktuell",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": false,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "docs": [
+     "docs/REPO_MAP.md"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "vyvy-adapter-gguf"
+    ],
+    "consumed": []
+   },
+   "secrets": [
+    "KAGGLE_API_TOKEN",
+    "KAGGLE_USERNAME"
+   ],
+   "experiments": [],
+   "external": [
+    "huggingface",
+    "kaggle"
+   ],
+   "github": {},
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "laut Repository-Karte aktuell; nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {

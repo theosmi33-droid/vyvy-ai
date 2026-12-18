@@ -1,0 +1,73 @@
+name: Vyvy adapter GGUF chain (convert and load in the product runtime, measurements only)
+
+# Owner decision 18.12.2026: the full pilot run starts only after the technical chain works. This job proves the last two links of it on the smoke adapter: the adapter of the private Kaggle kernel is converted
+# with convert_lora_to_gguf.py of the pinned runtime commit, and llama-server (same commit, flags of the product runtime) loads it on top of the frozen model file and answers questions of the validation data
+# with and without it. Adapter files, GGUF and model file stay on this runner and disappear with it; only numbers, hashes, short answer texts and server logs become the artifact. Not a measurement of benefit.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chain:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 150
+    environment: kaggle
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      PROFILE: edge-4gb/main/gemma-4-e2b-q40-ple-q3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          pip install -q kaggle==2.2.5 six==1.17.0 huggingface_hub
+      - name: Runtime at the commit of the profile
+        uses: ./.github/actions/runtime-build
+        with:
+          profile: ${{ env.PROFILE }}
+          targets: llama-server
+      - name: Frozen model file, rebuilt byte for byte (never stored)
+        timeout-minutes: 90
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: edge
+      - name: Adapter of the private kernel, configuration files of the original
+        run: |
+          set -euo pipefail
+          kaggle kernels output "$KAGGLE_USERNAME/vyvy-adapter-e2b" -p out/raw > /dev/null
+          ls out/raw
+          python - <<'PY'
+          from huggingface_hub import snapshot_download
+          snapshot_download("google/gemma-4-E2B-it-qat-q4_0-unquantized", revision="6befbaca7398925921802abd1f277b495b78b738", local_dir="base-config", allow_patterns=["*.json", "tokenizer*", "*.jinja"])
+          PY
+          ls base-config
+      - name: Converter requirements of the pinned runtime commit
+        run: |
+          set -euo pipefail
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy sentencepiece transformers safetensors protobuf
+          pip install -q ./llama/gguf-py
+      - name: Convert
+        run: |
+          set -euo pipefail
+          mkdir -p out/metrics
+          COMMIT_PIN="$(git -C llama rev-parse HEAD)"
+          python tools/vyvy_adapter_gguf.py convert --raw out/raw --base base-config --llama llama --commit "$COMMIT_PIN" --out gguf/adapter.gguf --result out/metrics/konvertiert.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Load in llama-server and ask the validation questions with and without the adapter
+        run: |
+          set -euo pipefail
+          python tools/vyvy_adapter_gguf.py probe --server "$PWD/build/bin/llama-server" --model "$PWD/model-dl/q40-ple-q3.gguf" --lora gguf/adapter.gguf --val data/train_vyvy/val.jsonl --n 6 --logdir out/metrics --result out/metrics/probe.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: vyvy-adapter-gguf
+          path: out/metrics
+          retention-days: 30
+          if-no-files-found: ignore
