@@ -110,7 +110,8 @@ jobs:
           mkdir -p C:/work/lad
           export LOCALAPPDATA="C:\\work\\lad" VYVY_KEIN_PAUSE=1
           set +e
-          cmd //c "dist\\Vyvy-Beta\\Vyvy starten.bat" < /dev/null > dist/doppelklick.txt 2>&1
+          BAT="$(cygpath -w "$PWD/dist/Vyvy-Beta/Vyvy starten.bat")"
+          powershell.exe -NoProfile -Command "& '$BAT'; exit \$LASTEXITCODE" < /dev/null > dist/doppelklick.txt 2>&1
           RC=$?
           set -e
           cat dist/doppelklick.txt | tee -a "$GITHUB_STEP_SUMMARY"
