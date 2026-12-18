@@ -53,6 +53,9 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
     if modus not in MODI:
         raise ValueError(f"Modus: {', '.join(MODI)}")
     verlauf = verlauf if verlauf is not None else []
+    if not assistant.user_turns and (frueher := [str(m["content"]) for m in verlauf if m.get("role") == "user"]):  # the purpose check reads the person's earlier words ("Wer von ihnen ist am geeignetsten?" after
+        assistant.user_turns = frueher[-6:]  # three applicants): a new assistant per call (product) knows them only from the conversation (18.12.2026: refused by the router path, answered by the core)
+    vorher = list(assistant.user_turns)
     befehl = G.befehl(gedaechtnis, who, utterance, lernen) if gedaechtnis is not None else None  # deterministic control of the memory, no model
     nur_system = befehl is not None or T.system_question(utterance) in ("clock", "source")  # date, time and the origin of the last answer need no model
     if modus != "aus" and not _SCHREIBT.match(utterance) and (T.reminder_intent(utterance) or T.action_intent(utterance) == "nicht_unterstuetzt"):  # a task to create, a note, a mail to send or an entry to make: the established path alone (proposal, confirmation, ledger, honest "I send nothing"); the solver never answers an act, it would claim it ("Ich habe die Aufgabe notiert", live 17.12.2026)
@@ -82,6 +85,8 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
     if fehlt:
         assistant.history = assistant.history[:-1]  # the answer of the engine is not what the person sees: it must not become the "last answer" of a follow-up
         a = Answer("abstained", f"{fehlt} ist nicht verbunden, deshalb kann ich dazu nichts sagen.", trace={"route": {"tool": "none"}, "unconnected": fehlt})
+    if assistant.user_turns == vorher:  # the router did not run (the core answered, a memory command, the clock): the turn still counts for the next purpose check
+        assistant.user_turns = (assistant.user_turns + [utterance])[-6:]
     verlauf.extend([{"role": "user", "content": utterance}, {"role": "assistant", "content": a.text[:800]}])
     a.trace["kern_versucht"] = versucht
     a.trace["modus"] = modus
