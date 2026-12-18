@@ -26,10 +26,14 @@ jobs:
           pip install -q kaggle==2.2.5 six==1.17.0
           kid="$KAGGLE_USERNAME/vyvy-adapter-e2b"
           kaggle kernels status "$kid" | tee status.txt >> "$GITHUB_STEP_SUMMARY"
+          echo "== kernel status =="; cat status.txt
           mkdir -p out/metrics
           if grep -qi "complete\|error\|cancel" status.txt; then
             kaggle kernels output "$kid" -p out/raw >/dev/null 2>&1 || true
             for f in manifest.json train_log.jsonl; do [ -f "out/raw/$f" ] && cp "out/raw/$f" out/metrics/ || true; done
+            echo "== files =="; ls -la out/raw 2>/dev/null | head -30 || true
+            echo "== kernel log (last 80 lines, no secrets are written by the kernel) =="; for f in out/raw/*.log; do [ -f "$f" ] && tail -n 80 "$f" | cut -c1-400 || true; done
+            echo "== train_log (events) =="; [ -f out/raw/train_log.jsonl ] && cut -c1-500 out/raw/train_log.jsonl | tail -n 40 || true
             ls out/raw 2>/dev/null | head -30 | sed 's/^/file: /' >> "$GITHUB_STEP_SUMMARY" || true
             ls out/raw/*.log 2>/dev/null | head -3 | xargs -r tail -n 60 >> "$GITHUB_STEP_SUMMARY" || true
             [ -f out/metrics/manifest.json ] && python -c "import json;m=json.load(open('out/metrics/manifest.json'));print(json.dumps({k:m[k] for k in ('ergebnis','adapter','umgebung','smoke') if k in m},ensure_ascii=False,indent=1))" >> "$GITHUB_STEP_SUMMARY" || true
