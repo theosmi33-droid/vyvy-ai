@@ -207,8 +207,18 @@ def datei_art(profil: dict, pfad: str, variante_erlaubt: bool) -> dict:
 
 # ---- Windows parts (run on the measuring machine) ---------------------------------------------------------------------------------------------------------------------------------------------------
 def ballast(mb: int) -> int:
-    """Child mode: take `mb` of physical memory away from the machine for the whole run and keep it in RAM (hard minimum working set, VirtualLock). Prints one JSON line with what worked, then waits
-    until its input is closed."""
+    """Child mode: take `mb` of physical memory away from the machine for the whole run and keep it in RAM (hard minimum working set, VirtualLock). Prints one JSON line with what worked (also
+    when it failed, with the reason), then waits until its input is closed."""
+    try:
+        rep = _sperren(mb)
+    except Exception as e:  # noqa: BLE001 - the parent must learn why, not read an empty line
+        rep = {"angefordert_mb": mb, "gesperrt_mb": 0, "fehler": f"{type(e).__name__}: {str(e)[:200]}"}
+    print(json.dumps(rep), flush=True)
+    sys.stdin.read()
+    return 0
+
+
+def _sperren(mb: int) -> dict:
     import ctypes
     from ctypes import wintypes
 
@@ -219,6 +229,9 @@ def ballast(mb: int) -> int:
     k32.VirtualLock.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
     k32.GetCurrentProcess.restype = wintypes.HANDLE
     k32.SetProcessWorkingSetSizeEx.argtypes = [wintypes.HANDLE, ctypes.c_size_t, ctypes.c_size_t, wintypes.DWORD]
+    adv.OpenProcessToken.argtypes = [wintypes.HANDLE, wintypes.DWORD, ctypes.POINTER(wintypes.HANDLE)]  # without types the pseudo handle (-1 as unsigned 64 bit) overflows a C int
+    adv.LookupPrivilegeValueW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR, ctypes.c_void_p]
+    adv.AdjustTokenPrivileges.argtypes = [wintypes.HANDLE, wintypes.BOOL, ctypes.c_void_p, wintypes.DWORD, ctypes.c_void_p, ctypes.c_void_p]
 
     class LUID(ctypes.Structure):
         _fields_ = [("Low", wintypes.DWORD), ("High", wintypes.LONG)]
@@ -253,9 +266,7 @@ def ballast(mb: int) -> int:
             break
         gesperrt += n
     rep["gesperrt_mb"] = gesperrt // MIB
-    print(json.dumps(rep), flush=True)
-    sys.stdin.read()
-    return 0
+    return rep
 
 
 def buero(mb: int, log: str) -> int:
