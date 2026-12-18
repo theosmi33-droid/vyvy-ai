@@ -75,3 +75,18 @@ def test_der_kern_gibt_die_befunde_als_quelle_mit():
     pool = _pool("01.03.2027; Golf; Ulm; 20.000,0; 20.040,0; 40,0; nein;", "02.03.2027; Golf; Bonn; 20.090,0; 20.100,0; 10,0; nein;")
     r = K.loese(modell, "Prüfe das Fahrtenbuch auf Lücken.", HEUTE, pool=pool)
     assert "Lücke von 50 km" in gesehen[0] and r["status"] == "answered"
+
+
+def test_abstimmungen_auch_in_einer_zeile_und_tabellen_nur_fuer_die_pruefung():
+    p = "[P] Anwesend (2): Anna, Ben TOP 1 Abstimmung: 2 Ja / 0 Nein TOP 2 Abstimmung: 3 Ja, 1 Nein, 1 Enthaltung TOP 3 erledigt"
+    t = U.befunde("Ist das Protokoll plausibel?", p, HEUTE)[0]
+    assert "2 Stimmen bei 2 Anwesenden" in t and "5 Stimmen, aber nur 2 Personen" in t
+    gesehen = []
+
+    def modell(msgs, schema, max_tokens, timeout=None, tools=None):
+        gesehen.append(msgs[-1]["content"])
+        return json.dumps({"aktion": "antwort", "args": [], "text": "Es fehlen 50 km."})
+
+    tab = "[Fahrten.csv]\n" + "\n".join([KOPF, "01.03.2027; Golf; Ulm; 20.000; 20.040; 40; nein;", "02.03.2027; Golf; Bonn; 20.090; 20.100; 10; nein;"])
+    K.loese(modell, "Prüfe die Fahrten.", HEUTE, tabellen=tab)
+    assert "Lücke von 50 km" in gesehen[0] and "Unterlagen der Person" not in gesehen[0]  # the rows serve the check; the table itself takes its own way

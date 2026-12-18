@@ -1927,3 +1927,8 @@ def test_datum_versteht_kalenderwochen():
     assert "Kalenderwoche 53/2026: Montag, 28.12.2026" in K.fuehre_aus("datum", ["Kalenderwoche 53 2026"], lauf)  # 2026 hat 53 Wochen
     with pytest.raises(ValueError):
         K.fuehre_aus("datum", ["KW 53 2027"], lauf)  # 2027 hat 52
+    ohne = K.Lauf("Wann ist das fertig?", "2026-12-17")  # live 18.12.2026: Edge übergab nur „KW 50“; die Dauer steht im selben Satz der Unterlage
+    ohne.daten = "Der Beginn ist für die KW 50 vorgesehen; die Arbeiten dauern rund drei Wochen. Zahlung 14 Tage."
+    t = K.fuehre_aus("datum", ["KW 50"], ohne)
+    assert "bis Sonntag, 27.12.2026, Kalenderwoche 52" in t and "drei Wochen" in t
+    assert "Dauer" not in K.fuehre_aus("datum", ["KW 50"], K.Lauf("Was ist KW 50?", "2026-12-17"))

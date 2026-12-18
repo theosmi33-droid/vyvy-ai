@@ -113,19 +113,19 @@ def zaehlerstaende(titel: str, text: str) -> list[str]:
 
 
 _ANWESEND = re.compile(r"(?i)\b(?:anwesend\w*|teilnehmer\w*|teilnehmende|stimmberechtigt\w*)\b\s*(?:\(\s*(\d+)\s*\)|:\s*(\d+)\b|\s(\d+)\s+(?:personen|mitglieder|teilnehmer\w*)\b)")
-_STIMMEN = {"ja": re.compile(r"(?i)(\d+)\s*(?:ja\b|ja-stimmen|dafür|zustimmung\w*|pro\b)"), "nein": re.compile(r"(?i)(\d+)\s*(?:nein\b|nein-stimmen|dagegen|gegenstimme\w*)"),
-            "enthaltung": re.compile(r"(?i)(\d+)\s*enthaltung\w*")}
+_STIMMEN = re.compile(r"(?i)(\d+)\s*(?:ja-stimmen|ja|dafür|zustimmungen?)\b(?:\W{0,6}(\d+)\s*(?:nein-stimmen|nein|dagegen|gegenstimmen?)\b)?(?:\W{0,6}(\d+)\s*enthaltung\w*)?")
 
 
 def abstimmungen(titel: str, text: str) -> list[str]:
-    """Minutes: each vote (yes, no, abstentions) against the number of people present the document gives; more votes than people present cannot be right."""
+    """Minutes: each vote (yes, no, abstentions; at least two of them) against the number of people present the document gives; more votes than people present cannot be right. The text of a
+    document may stand on one line (pages of extracted text): votes are found in it, not per line."""
     m = _ANWESEND.search(text)
     if not m:
         return []
     anwesend = int(next(x for x in m.groups() if x))
     out, gesehen = [], set()
-    for zeile in text.splitlines():
-        werte = {k: int(x.group(1)) for k, rx in _STIMMEN.items() if (x := rx.search(zeile))}
+    for v in _STIMMEN.finditer(text):
+        werte = {k: int(x) for k, x in zip(("ja", "nein", "enthaltung"), v.groups()) if x is not None}
         if len(werte) < 2:
             continue
         schluessel = tuple(sorted(werte.items()))
@@ -133,7 +133,7 @@ def abstimmungen(titel: str, text: str) -> list[str]:
             continue
         gesehen.add(schluessel)
         summe = sum(werte.values())
-        teile = " / ".join(f"{v} {k.capitalize() if k != 'enthaltung' else 'Enthaltungen'}" for k, v in werte.items())
+        teile = " / ".join(f"{n} {k.capitalize() if k != 'enthaltung' else 'Enthaltungen'}" for k, n in werte.items())
         if summe > anwesend:
             out.append(f"Abstimmung {teile}: {summe} Stimmen, aber nur {anwesend} {'Person' if anwesend == 1 else 'Personen'} anwesend – das kann nicht stimmen")
         else:

@@ -669,7 +669,15 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         lauf.daten += "\n" + t
         return t
     if name == "datum" and (kw := _KW.search(args[0])):  # a calendar week alone: its days
-        t = _kw_text(_kw_montag(kw, dt.date.fromisoformat(lauf.heute)))
+        montag = _kw_montag(kw, dt.date.fromisoformat(lauf.heute))
+        t = _kw_text(montag)
+        satz = next((s for s in re.split(r"(?<=[.!?])\s+|\n", lauf.anfrage + "\n" + lauf.daten) if re.search(rf"(?i)\b(?:KW|Kalenderwoche)\s*{int(kw.group(1))}\b", s)), "")
+        dauer = re.search(r"(?i)(\d{1,3}|" + "|".join(A.ZAHLWORT) + r")\s+(woche|tag)\w*", satz[_KW.search(satz).end():] if _KW.search(satz) else "")
+        if dauer:  # "Beginn KW 50, die Arbeiten dauern rund drei Wochen" (live 18.12.2026: Edge passed the week alone, the answer gave no end): the duration of the same sentence of the sources
+            n = int(dauer.group(1)) if dauer.group(1).isdigit() else A.ZAHLWORT[dauer.group(1).lower()]
+            letzte = montag + dt.timedelta(days=n * (7 if dauer.group(2).lower() == "woche" else 1) - 1)
+            t += (f"; mit der genannten Dauer ({dauer.group(0)}) ab Wochenbeginn bis {T.WEEKDAYS[letzte.weekday()]}, {letzte.strftime('%d.%m.%Y')}, "
+                  f"Kalenderwoche {letzte.isocalendar()[1]}")
         lauf.daten += "\n" + t
         return t
     if name == "datum":
@@ -1593,7 +1601,7 @@ def betraege_in_euro(text: str) -> str:
     return "; ".join(dict.fromkeys(teile))
 
 
-def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool = False, erinnerung: dict | None = None, daten=None, nativ: bool = False, frist: float | None = None, abbruch=None, verlauf: list | None = None, melde=None, dateien=None, pool: str = "") -> dict:
+def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool = False, erinnerung: dict | None = None, daten=None, nativ: bool = False, frist: float | None = None, abbruch=None, verlauf: list | None = None, melde=None, dateien=None, pool: str = "", tabellen: str = "") -> dict:
     """The loop, adaptive: a simple question is answered in the first call (no tool, no planning); a question that needs data or a calculation uses tools, several independent calls in one step; only a failed check
     leads to a correction. `chat(messages, schema, max_tokens, timeout=..., tools=...)` returns the model's step as JSON text (with `nativ` the router turns the model's own function call into that JSON).
     The time limit `frist` is enforced inside every model and network call; `abbruch` (an Event) ends the run at the next call. Returns text, status (answered | partial), protokoll, schritte, probleme, weg, zeiten."""
@@ -1620,7 +1628,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
         lauf.daten += "\n" + steuer
         if land not in A.UMSATZSTEUER:
             lauf.laender_offen = [A.UMSATZSTEUER[x][0] for x in A.UMSATZSTEUER]  # no country is assumed: the answer asks or gives the result for each
-    befunde = "\n".join(U.befunde(anfrage, pool, heute)) if pool or U.FRIST_FRAGE.search(anfrage) else ""
+    befunde = "\n".join(U.befunde(anfrage, "\n\n".join(x for x in (pool, tabellen) if x), heute)) if pool or tabellen or U.FRIST_FRAGE.search(anfrage) else ""  # tables: their rows for the checks only
     if befunde:  # counters, votes and contract dates the program works out from the documents (owner 18.12.2026: mileage log, minutes and electricity contract failed in the head of the 2B model)
         lauf.daten += "\n" + befunde
     if pool:

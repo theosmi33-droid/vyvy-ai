@@ -1002,11 +1002,19 @@ class Assistant:
                 return a.text if a.status in ("answered", "written", "partial") else f"Keine Daten: {a.text}"
 
         pool = self._unterlagen_pool(who, docs) if docs else ""
+        tabellen = ""  # tables are not in the pool (their sums take the table tool); a check of counters needs their rows (live 18.12.2026: the mileage log as CSV)
+        if catalog.get("sheets") and K.U.PRUEF_FRAGE.search(utterance):
+            teile = []
+            for sid, title in catalog["sheets"].items():
+                if rows := (self.data.sheet(who, sid) or []):
+                    kopf = list(rows[0])
+                    teile.append(f"[{title.split(':')[0]}]\n" + "\n".join(["; ".join(kopf)] + ["; ".join(str(r.get(h, "")) for h in kopf) for r in rows]))
+            tabellen = "\n\n".join(teile)
         if pool and not (any(isinstance(getattr(quelle, x, None), (list, dict)) and getattr(quelle, x) for x in ("events", "task_rows", "times", "mails", "projects")) or catalog.get("mails")):
             daten = None  # only documents are connected, and they stand in the question: no detour through the data tool
         if docs and daten is not None and (any(T.title_words_named(utterance, t) for t in docs.values()) or not self._datenbezug(utterance)):
             daten = None  # files are attached and the request names one or asks for no personal data: the data tool would run the whole answer path a second time (live 17.12.2026: 19–40 s per call, the answer over the time limit); the files stand in the question or the document search finds them
-        r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten, nativ, frist=frist, abbruch=abbruch, verlauf=verlauf, melde=melde, dateien=self.datei_sink, pool=pool)
+        r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten, nativ, frist=frist, abbruch=abbruch, verlauf=verlauf, melde=melde, dateien=self.datei_sink, pool=pool, tabellen=tabellen)
         self.kern_debug = {k: r.get(k) for k in ("schritte", "protokoll", "probleme", "weg", "art", "zeiten", "funde", "fehlaufrufe")}
         text = r["text"]  # when and where it was asked stands with each source, not in the answer (tool errors stay diagnosis)
         abgerufen = dt.datetime.now().strftime("%d.%m.%Y, %H:%M Uhr")
