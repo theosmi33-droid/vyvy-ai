@@ -1404,8 +1404,8 @@
    "architecture": null,
    "total_b": 11.92,
    "active_b_hint_from_name": null,
-   "last_modified": "2026-12-12T09:07:06.000Z",
-   "downloads": 105,
+   "last_modified": "2026-12-18T07:28:53.000Z",
+   "downloads": 1810,
    "files_gb": {
     "geschätzt (4,5 Bit je Gewicht)": 6.71
    },
@@ -1430,8 +1430,8 @@
    "architecture": "kolibri1",
    "total_b": 75.11,
    "active_b_hint_from_name": null,
-   "last_modified": "2026-12-03T20:16:22.000Z",
-   "downloads": 93908,
+   "last_modified": "2026-12-18T07:40:36.000Z",
+   "downloads": 110085,
    "files_gb": {
     "Bienenelfe-1.1-IQ1_M-GSQ-RCO-1.75bpw.gguf": 16.58,
     "Bienenelfe-1.1-IQ2_XXS-GSQ-RCO-2.00bpw.gguf": 18.94,
@@ -1461,8 +1461,8 @@
    "architecture": null,
    "total_b": 78.1,
    "active_b_hint_from_name": null,
-   "last_modified": "2026-12-03T19:59:37.000Z",
-   "downloads": 2491,
+   "last_modified": "2026-12-18T07:26:15.000Z",
+   "downloads": 3234,
    "files_gb": {
     "geschätzt (4,5 Bit je Gewicht)": 43.93
    },
@@ -1487,8 +1487,8 @@
    "architecture": null,
    "total_b": 78.1,
    "active_b_hint_from_name": null,
-   "last_modified": "2026-12-03T19:59:33.000Z",
-   "downloads": 9674,
+   "last_modified": "2026-12-18T07:26:19.000Z",
+   "downloads": 12584,
    "files_gb": {
     "geschätzt (4,5 Bit je Gewicht)": 43.93
    },
@@ -1513,8 +1513,8 @@
    "architecture": null,
    "total_b": 75.11,
    "active_b_hint_from_name": null,
-   "last_modified": "2026-12-03T16:35:17.000Z",
-   "downloads": 5436,
+   "last_modified": "2026-12-18T07:32:04.000Z",
+   "downloads": 10408,
    "files_gb": {
     "geschätzt (4,5 Bit je Gewicht)": 42.25
    },
@@ -6401,8 +6401,8 @@
    "architecture": null,
    "total_b": 11.92,
    "active_b_hint_from_name": null,
-   "last_modified": "2026-12-12T09:09:34.000Z",
-   "downloads": 16,
+   "last_modified": "2026-12-18T07:37:18.000Z",
+   "downloads": 2212,
    "files_gb": {
     "geschätzt (4,5 Bit je Gewicht)": 6.71
    },
@@ -6427,8 +6427,8 @@
    "architecture": null,
    "total_b": 11.92,
    "active_b_hint_from_name": null,
-   "last_modified": "2026-12-12T09:05:21.000Z",
-   "downloads": 32,
+   "last_modified": "2026-12-18T07:34:18.000Z",
+   "downloads": 3215,
    "files_gb": {
     "geschätzt (4,5 Bit je Gewicht)": 6.71
    },
@@ -6453,8 +6453,8 @@
    "architecture": "bienenelfe1",
    "total_b": 11.92,
    "active_b_hint_from_name": null,
-   "last_modified": "2026-12-12T09:05:14.000Z",
-   "downloads": 0,
+   "last_modified": "2026-12-18T07:28:56.000Z",
+   "downloads": 11211,
    "files_gb": {
     "Bienenelfe-Mini-IQ3_XXS.gguf": 5.37,
     "Bienenelfe-Mini-IQ4_XS.gguf": 6.57,

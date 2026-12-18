@@ -25,7 +25,7 @@ Einträge: 30, ohne festgelegte Version: 1, mit Befund: 9 (288 Meldungen). Davon
 | ci | pypi | peft | 0.17.1 | none_known | - | .github/workflows/research-model.yml |
 | product | pypi | pillow | 11.3.0 | findings | GHSA-22hg-r758-rrw9, GHSA-24rc-8hj2-v98c, GHSA-254f-3936-288h, GHSA-27h8-gf7j-v5hc, GHSA-332p-7hrc-92wf, GHSA-3j72-p6qg-6xp7 | .github/workflows/lab-probe.yml, .github/workflows/lab-suite.yml |
 | product | pypi | Pint | 0.26.2 | none_known | - | .github/workflows/lab-probe.yml, .github/workflows/lab-suite.yml |
-| ci | pypi | psutil | 7.1.3 | none_known | - | .github/workflows/product-real-platforms.yml |
+| ci | pypi | psutil | 7.1.3 | none_known | - | .github/workflows/product-real-platforms.yml, .github/workflows/windows-mixload.yml |
 | product | pypi | pypdf | 6.1.3 | findings | GHSA-23w6-3w8w-8484, GHSA-248m-82v9-q6g6, GHSA-2q4j-m29v-hq73, GHSA-2rw7-x74f-jg35, GHSA-39mj-jf6j-2qj3, GHSA-3crg-w4f6-42mx | .github/workflows/lab-probe.yml, .github/workflows/lab-suite.yml |
 | ci | pypi | pytest | 8.3.3 | findings | GHSA-6w46-j5rx-g56g, PYSEC-2026-1845 | .github/workflows/tests-platform.yml, .github/workflows/tests.yml |
 | product | pypi | python-docx | 1.2.0 | none_known | - | .github/workflows/lab-probe.yml, .github/workflows/lab-suite.yml |
