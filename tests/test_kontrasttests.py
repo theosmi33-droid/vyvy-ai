@@ -43,3 +43,21 @@ def test_jeder_satz_des_workflows_ist_auf_der_kommandozeile_erlaubt():
     angeboten = set(re.search(r"satz:.*?options:\s*\[([^\]]+)\]", wf, re.S).group(1).replace(" ", "").split(","))
     cli = set(re.search(r'add_argument\("--satz", choices=\(([^)]+)\)', (ROOT / "tools" / "cloud_lab.py").read_text(encoding="utf-8")).group(1).replace('"', "").replace(" ", "").split(","))
     assert angeboten <= cli, angeboten - cli
+
+
+def test_paare_referenzen_bestehen_und_folgefragen_teilen_das_gespraech():
+    import lab_checks as K
+
+    aufgaben = S.aufgaben_satz("paare")
+    assert len(aufgaben) == 28 and len({a["paar"] for a in aufgaben}) == 14
+    for a in aufgaben:
+        pr = K.evaluate(a, {"answer": a["referenz"], "status": "answered", "dateien": [], "datei_inhalt": None}, "")
+        assert pr["bestanden"], (a["id"], pr["gruende"])
+    nach_id = {a["id"]: a for a in aufgaben}
+    for b in ("05B", "07B", "11B", "12B"):
+        assert nach_id[b]["sitzung"] == nach_id[b[:2] + "A"]["sitzung"] and "vorher" not in nach_id[b] and not nach_id[b].get("vorlauf")
+    assert nach_id["06B"]["sitzung"] != nach_id["06A"]["sitzung"] and nach_id["06B"]["vorher"]  # an independent second variant: its own conversation, its own document
+    assert nach_id["09B"].get("nicht_aufgebaut") and nach_id["03A"]["angaben"] == {"land": "DE"}
+    roh = [json.loads(z) for z in S.PAARE.read_text(encoding="utf-8").splitlines() if z.strip()]
+    assert all(k.get("quelle") for k in roh if k["gruppe"] in ("13", "14"))
+    assert all({"soll", "fehler", "werkzeughinweis", "kontext"} <= set(k) for k in roh)  # the fields of the package stay as they were delivered

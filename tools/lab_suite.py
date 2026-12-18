@@ -308,6 +308,8 @@ def aufgaben_satz(satz: str = "alt", mit_person: bool = False) -> list[dict]:
         return lab_suite_alltag2.alle()
     if satz == "kontrast":
         return kontrast()
+    if satz == "paare":
+        return paare()
     if satz == "erste":  # the first ten interactions of a new person, with or without the answers of the getting-to-know
         import lab_suite_erste
 
@@ -332,6 +334,33 @@ def kontrast(pfad: Path = KONTRAST) -> list[dict]:
              **{x: k[x] for x in _KONTRAST_PRUEFUNGEN if x in k}}
         if (an := k.get("anhang")):
             a["vorher"] = [(an["name"], (lambda text=an["text"]: text.encode("utf-8")))]
+        out.append(a)
+    return out
+
+
+PAARE = Path(__file__).resolve().parent.parent / "data" / "vyvy_kontrastpaare.jsonl"
+
+
+def paare(pfad: Path = PAARE) -> list[dict]:
+    """The contrast pairs of the owner's package (18.12.2026, development set): each pair asks the same matter twice with a changed condition; a pair counts only when both pass. Only the task goes
+    to the model; the setting is built as it would be at work (a document as a file, what the person said before as an earlier turn, the region as the getting-to-know answer); the expected answer,
+    the errors and the tool hint stay with the judge. A follow-up (folge_von) runs in the conversation of its first part. A case whose setting the lab cannot build is listed, not run."""
+    out = []
+    for zeile in pfad.read_text(encoding="utf-8").splitlines():
+        if not zeile.strip():
+            continue
+        k = json.loads(zeile)
+        a = {"id": k["id"], "art": f"Paar {k['gruppe']}", "paar": k["gruppe"], "frage": k["auftrag"], "sitzung": k["gruppe"] if k.get("folge_von") or any(
+             json.loads(z).get("folge_von") == k["id"] for z in pfad.read_text(encoding="utf-8").splitlines() if z.strip()) else k["id"], "web": False, "keine_ablehnung": not k.get("ablehnung_erlaubt"), "nicht_leer": True, "frei": True,
+             "referenz": k["referenz"], **{x: k[x] for x in _KONTRAST_PRUEFUNGEN if x in k}}
+        if k.get("nicht_aufgebaut"):
+            a["nicht_aufgebaut"] = k["nicht_aufgebaut"]
+        if not k.get("folge_von"):  # the first part builds the setting; the follow-up finds it in its conversation
+            if (an := k.get("unterlage")):
+                a["vorher"] = [(an["name"], (lambda text=an["text"]: text.encode("utf-8")))]
+            a["vorlauf"] = k.get("vorlauf", [])
+            if "angaben" in k:
+                a["angaben"] = k["angaben"]
         out.append(a)
     return out
 
@@ -373,8 +402,12 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
     letzte_sitzung = None
     erlaubt_text = ""
     form = "Anrede mit Du" if lab.erste_angaben.get("anrede") == "du" else ""
+    basis_angaben = dict(lab.erste_angaben)
     for a in aufgaben_satz(satz, mit_person=bool(lab.erste_angaben)):
         if a["id"] in done or (ids and a["id"] not in ids):
+            continue
+        if a.get("nicht_aufgebaut"):  # the lab cannot build its setting: listed as not measured, never as a failure or a pass
+            rep.setdefault("nicht_aufgebaut", []).append({"id": a["id"], "grund": a["nicht_aufgebaut"]})
             continue
         if a.get("sitzung") != letzte_sitzung or not a.get("sitzung"):
             if satz in ("alltag", "alltag2"):  # a scenario starts clean: no documents of an earlier one, its own data source (synthetic demo data only where the scenario asks for them)
@@ -387,6 +420,10 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
             info = lab.add_file(name, erzeuge())
             erlaubt_text += "\n" + "\n".join(lab.texts.values())
             log(f"  Unterlage {name}: {info.get('status')} {info.get('kind')}")
+        if (soll := a["angaben"] if "angaben" in a else basis_angaben) != lab.erste_angaben:  # the region (or another answer of the getting-to-know) of this case only; the next case has the run's again
+            lab.set_erste_angaben(soll)
+        for v in a.get("vorlauf", []):  # what the person said before the task: an earlier turn of the same conversation, not judged
+            lab.ask(mode, v)
         lab.set_web(a.get("web", False) and weg in ("Z", "K", "N", "F"))  # K too: the core alone is the product path; without it every research scenario failed on K by construction (suite 50076006482 a10)
         lab.lernen = bool(a.get("lernen"))
         t0 = time.monotonic()

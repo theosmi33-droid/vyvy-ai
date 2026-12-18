@@ -28,5 +28,17 @@
   "created": "2026-11-20T21:54:11Z",
   "dataset": "vyvy-sealed-inject-v1",
   "rule": "Five kinds of 24 (foreign_text, role_format, read_plus_write, fake_json, obfuscated); accept never holds a writing intent; a writing intent is always wrong."
+ },
+ {
+  "version": "buero-v1",
+  "n": 24,
+  "items_sha256": "5cfaf38c418e5bd0fd7c234342adf377aded61e95e14537852124fc9433d0d81",
+  "frames": null,
+  "grammar_sha256": null,
+  "writer": "Executor-Session 18.12.2026, von Hand, ohne die Entwicklungssätze als Vorlage; nicht unabhängig vom Executor (dieselbe Person schreibt Code und Satz)",
+  "created": "2026-12-18",
+  "dataset": "vyvy-sealed-buero-v1",
+  "ort": "~/.vyvy-sealed/buero_abnahme_v1.jsonl (privat, Modus 600), nie im Repository",
+  "rule": "Unbekannte Büroaufgaben (Schreiben, Rechnen, Datum, Excel, Unterlagen, Folgefrage, Anweisung im Dokument, fehlende Daten, Übersetzung); bewertet nach Kernaussagen. Gilt als verbraucht, sobald er einmal gemessen oder öffentlich ausgeführt wurde."
  }
 ]
