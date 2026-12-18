@@ -88,5 +88,5 @@ def test_abstimmungen_auch_in_einer_zeile_und_tabellen_nur_fuer_die_pruefung():
         return json.dumps({"aktion": "antwort", "args": [], "text": "Es fehlen 50 km."})
 
     tab = "[Fahrten.csv]\n" + "\n".join([KOPF, "01.03.2027; Golf; Ulm; 20.000; 20.040; 40; nein;", "02.03.2027; Golf; Bonn; 20.090; 20.100; 10; nein;"])
-    K.loese(modell, "Prüfe die Fahrten.", HEUTE, tabellen=tab)
+    K.loese(modell, "Prüfe die Fahrten.", HEUTE, pruef_text=tab)
     assert "Lücke von 50 km" in gesehen[0] and "Unterlagen der Person" not in gesehen[0]  # the rows serve the check; the table itself takes its own way

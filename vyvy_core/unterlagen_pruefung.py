@@ -14,7 +14,7 @@ from decimal import Decimal, InvalidOperation
 
 from . import angaben as A
 
-PRUEF_FRAGE = re.compile(r"(?i)\b(?:prüf\w*|pruef\w*|plausib\w*|stimmt\w*|fehler\w*|auffällig\w*|auffaellig\w*|unstimmig\w*|widerspr\w*|korrekt\w*|lücke\w*|luecke\w*|vollständig\w*|kontrollier\w*)\b")
+PRUEF_FRAGE = re.compile(r"(?i)\b(?:prüf\w*|pruef\w*|plausib\w*|stimmt\w*|stimmig\w*|schlüssig\w*|schluessig\w*|konsistent\w*|nachvollziehbar\w*|richtig\w*|fehler\w*|auffällig\w*|auffaellig\w*|unstimmig\w*|widerspr\w*|korrekt\w*|lücke\w*|luecke\w*|vollständig\w*|kontrollier\w*)\b")
 FRIST_FRAGE = re.compile(r"(?i)\b(?:kündig\w*|kuendig\w*|laufzeit\w*|vertragsende|vertragsablauf|verläng\w*|verlaeng\w*|frist\w*|wann\s+endet|läuft\s+\w*\s*aus)\b")
 _ZAHL_WORT = A.ZAHLWORT | {"elf": 11, "zwölf": 12, "zwoelf": 12, "achtzehn": 18, "vierundzwanzig": 24, "sechsunddreißig": 36}
 
@@ -109,7 +109,8 @@ def zaehlerstaende(titel: str, text: str) -> list[str]:
                 out.append(f"Überschneidung: Zeile {nr} beginnt bei {_de(start)}, Zeile {vorher_nr} endete bei {_de(vorher_ende)}")
         letzte[gruppe] = (nr, ende)
     kopfzeile = f"Prüfung der Stände in {titel} ({kopf[a]} und {kopf[e]}, {len(reihen)} Zeilen, vom Programm gerechnet)"
-    return [kopfzeile + ": " + ("; ".join(out) if out else "fortlaufend, keine Lücke, keine Überschneidung, Strecken stimmen") + "."]
+    out = [x for x in out if "storniert" not in x] + [x for x in out if "storniert" in x]  # the faults first, then what is only marked (live 18.12.2026: the model tied the gap to the cancellation)
+    return [kopfzeile + ": " + (" ".join(f"({i}) {x}." for i, x in enumerate(out, 1)) if out else "fortlaufend, keine Lücke, keine Überschneidung, Strecken stimmen.")]
 
 
 _ANWESEND = re.compile(r"(?i)\b(?:anwesend\w*|teilnehmer\w*|teilnehmende|stimmberechtigt\w*)\b\s*(?:\(\s*(\d+)\s*\)|:\s*(\d+)\b|\s(\d+)\s+(?:personen|mitglieder|teilnehmer\w*)\b)")
