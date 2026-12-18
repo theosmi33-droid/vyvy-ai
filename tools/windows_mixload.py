@@ -557,7 +557,8 @@ def messen(a) -> int:
 
         rt.launch = starten
         t_start = time.monotonic()
-        rep["schutz"] = {k: rt.start().get(k) for k in ("applied", "kind", "reason", "limits")}
+        schutz = rt.start()  # ONE start: a second call is refused by the supervisor (control run 50257256881 ended here: the start stood inside a comprehension)
+        rep["schutz"] = {k: schutz.get(k) for k in ("applied", "kind", "reason", "limits")}
         while time.monotonic() - t_start < 400 and not (rt.sup.state == NORMAL and rt.sup._handle is not None):
             warte(0.5)
         rep["laden_s"] = round(time.monotonic() - t_start, 1)
@@ -615,6 +616,13 @@ def messen(a) -> int:
         rep["modell"] = {"sha256_profil": prof["model"]["sha256"], "datei": rep["modell_datei"]["art"], "sha256_datei": rep["modell_datei"]["sha256"], "pruefsumme_geprueft": True,
                          "kontext_profil": prof["context"]["qualified_tokens"], "quantisierung": prof.get("quantisation")}
         return ende(rep, a, marken, proben, zaehler_csv, buero_log, anfragen)
+    except Exception as e:  # noqa: BLE001 - an abort keeps what was measured until then; the report says where and why
+        import traceback
+
+        rep["abbruch"] = {"fehler": f"{type(e).__name__}: {str(e)[:300]}", "nach": marken[-1][0] if marken else "vor A", "stelle": traceback.format_exc()[-1500:]}
+        rep["hinweise"].append(f"Messung abgebrochen nach {rep['abbruch']['nach']}: {rep['abbruch']['fehler']}")
+        ende(rep, a, marken, proben, zaehler_csv, buero_log, anfragen)
+        return 1
     finally:
         if rt is not None:
             rt.stop("Ende der Messung")

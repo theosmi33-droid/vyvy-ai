@@ -156,3 +156,14 @@ def test_modelldatei_eingefroren_variante_oder_unbekannt(tmp_path):
     finally:
         PLATTFORMVARIANTEN.clear()
         PLATTFORMVARIANTEN.update(PLATTFORMVARIANTEN_alt)
+
+
+def test_der_modellserver_wird_genau_einmal_gestartet():
+    """Kontrolllauf 50257256881: rt.start() stand in einer Dict-Comprehension und lief viermal; der zweite Start wird abgelehnt."""
+    import ast
+    import inspect
+
+    baum = ast.parse(inspect.getsource(W.messen))
+    starts = [n for n in ast.walk(baum) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "start" and isinstance(n.func.value, ast.Name) and n.func.value.id == "rt"]
+    assert len(starts) == 1
+    assert not any(isinstance(c, (ast.DictComp, ast.ListComp, ast.SetComp, ast.GeneratorExp)) and any(s in list(ast.walk(c)) for s in starts) for c in ast.walk(baum))
