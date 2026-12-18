@@ -10,7 +10,7 @@ from __future__ import annotations
 import datetime as dt
 import re
 from dataclasses import dataclass, field
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from . import angaben as A
 from . import catalog as C
@@ -105,6 +105,7 @@ def ch_number(x: Decimal) -> str:
 
 
 def de_number(x: Decimal, unit: str = "") -> str:
+    x = x.quantize(Decimal("0.01"), ROUND_HALF_UP) if isinstance(x, Decimal) else x  # kaufmännisch gerundet: 0,125 ist 0,13 (die Standardrundung von Decimal rundet zur geraden Ziffer: 0,12)
     s = f"{x:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
     s = s[:-3] if s.endswith(",00") else s
     return f"{s} {unit}".strip()

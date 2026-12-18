@@ -22,7 +22,7 @@ import urllib.robotparser
 import urllib.error
 import urllib.parse
 from dataclasses import dataclass, field
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from . import angaben as A
 from . import dateien as dateien_modul
@@ -369,8 +369,8 @@ def satz_rolle(text: str, satz: Decimal) -> str | None:
     """What a rate of the request does, from the word nearest to it in its clause: "8 Prozent Rabatt", "Skonto von 2 Prozent" reduce ("mindert"), "19 Prozent Mehrwertsteuer" is a tax ("steuer").
     None when the clause names neither; nothing is guessed."""
     for m in re.finditer(_satz_muster(satz), text, re.I):
-        anfang = max([0] + [x.end() for x in re.finditer(r"[,;:!?\n]|\b(?:und|sowie|dann|danach|anschließend|zuletzt)\b|\.(?:\s|$)", text[:m.start()])])
-        ende = min([len(text)] + [m.end() + x.start() for x in re.finditer(r"[,;:!?\n]|\b(?:und|sowie|dann|danach|anschließend|zuletzt)\b|\.(?:\s|$)", text[m.end():])])
+        anfang = max([0] + [x.end() for x in re.finditer(r"(?<!\d),|,(?!\d)|[;:!?\n]|\b(?:und|sowie|dann|danach|anschließend|zuletzt)\b|\.(?:\s|$)", text[:m.start()])])
+        ende = min([len(text)] + [m.end() + x.start() for x in re.finditer(r"(?<!\d),|,(?!\d)|[;:!?\n]|\b(?:und|sowie|dann|danach|anschließend|zuletzt)\b|\.(?:\s|$)", text[m.end():])])
         treffer = [(min(abs(x.start() - m.end()), abs(m.start() - x.end())), rolle) for rx, rolle in ((_MINDERT, "mindert"), (_ERHOEHT, "erhoeht"), (_STEUER, "steuer"))
                    for x in rx.finditer(text, anfang, ende)]
         if treffer:
@@ -397,7 +397,8 @@ def saetze_der_anfrage(lauf: Lauf) -> set[Decimal]:
 def richtung_offen(satz: Decimal, lauf: Lauf) -> bool:
     """A rate whose clause says neither that it reduces, raises nor taxes: whether it is added or taken off follows only from its meaning (live 17.12.2026: "übernimmt 50 Prozent der Kosten")."""
     text = lauf.anfrage if re.search(_satz_muster(satz), lauf.anfrage, re.I) else lauf.kontext + "\n" + lauf.anfrage
-    return satz_rolle(text, satz) is None and betrag_marke(text, satz) is None and not re.search(r"(?i)\b(?:brutto|netto)\b", text)
+    folgefrage = len(lauf.anfrage) <= 60 and bool(re.search(r"(?i)\b(?:brutto|netto)", lauf.kontext))  # "Und bei 7 Prozent?" after a net-to-gross calculation: the conversation says which way the rate goes
+    return satz_rolle(text, satz) is None and betrag_marke(text, satz) is None and not re.search(r"(?i)\b(?:brutto|netto)", text) and not folgefrage
 
 
 def betrag_marke(text: str, wert: Decimal) -> str | None:
@@ -491,7 +492,7 @@ def _kennzahlen(name: str, werte_texte: list[str], lauf: Lauf) -> str:
     teile = []
     for wort, schluessel, wert in (("Summe", "summe", sum(werte, Decimal(0))), ("Durchschnitt", "durchschnitt", sum(werte, Decimal(0)) / len(werte)), ("größter Wert", "groesster", max(werte)), ("kleinster Wert", "kleinster", min(werte))):
         lauf.rechnungen[f"{n}_{schluessel}"] = wert
-        teile.append(f"{wort} = {T.de_number(wert.quantize(Decimal('0.01')))}")
+        teile.append(f"{wort} = {T.de_number(wert.quantize(Decimal('0.01'), ROUND_HALF_UP))}")
     lauf.genutzt |= set(werte)
     t = f"{name}: " + ", ".join(teile) + f" (aus {', '.join(werte_texte)}). Nimm, was gefragt ist; für eine andere Rechnung schreibe den Ausdruck, etwa rechne({name}, {' ? '.join(werte_texte[:4])})"
     lauf.daten += "\n" + t
@@ -560,7 +561,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         lauf.genutzt |= {Decimal(x) for x in re.findall(r"\d+(?:\.\d+)?", expr)} | {lauf.rechnungen[v.lower()] for v in re.findall(r"[A-Za-z_]\w*", expr) if v.lower() in lauf.rechnungen}
         lauf.rechnungen[n] = wert
         lauf.letzte = n
-        shown = T.de_number(wert.quantize(Decimal("0.01")))
+        shown = T.de_number(wert.quantize(Decimal("0.01"), ROUND_HALF_UP))
         lauf.daten += f"\n{n} = {shown}"
         if (tag := _tag_von_namen(n)):
             lauf.werte.append((_zahlformen(shown), tag))
@@ -587,8 +588,8 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             lauf.genutzt |= {gw, satz}
             lauf.prozente += [("aufschlag", plus), ("abzug", minus)]
             g, sz = T.de_number(gw), T.de_number(satz.normalize())
-            t = (f"Der Satz steht in „{satz_stelle(lauf.kontext + chr(10) + lauf.anfrage, satz)}“. Erhöht er den Betrag: {g} + {sz} % = {T.de_number(plus.quantize(Decimal('0.01')))}; "
-                 f"mindert er ihn (etwa weil ein anderer diesen Teil trägt): {g} − {sz} % = {T.de_number(minus.quantize(Decimal('0.01')))}. Nimm, was der Satz bedeutet.")
+            t = (f"Der Satz steht in „{satz_stelle(lauf.kontext + chr(10) + lauf.anfrage, satz)}“. Erhöht er den Betrag: {g} + {sz} % = {T.de_number(plus.quantize(Decimal('0.01'), ROUND_HALF_UP))}; "
+                 f"mindert er ihn (etwa weil ein anderer diesen Teil trägt): {g} − {sz} % = {T.de_number(minus.quantize(Decimal('0.01'), ROUND_HALF_UP))}. Nimm, was der Satz bedeutet.")
             lauf.daten += "\n" + t
             return t
         if art != "veraenderung" and (falsch := richtung_falsch(art, satz, lauf)):
@@ -606,7 +607,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             lauf.genutzt |= {gw, satz}
             n = re.sub(r"\W", "", (args[3] if len(args) > 3 else "anteil_prozent").lower()) or "anteil_prozent"
             lauf.rechnungen[n], lauf.letzte = wert, n
-            shown = T.de_number(wert.quantize(Decimal("0.01")))
+            shown = T.de_number(wert.quantize(Decimal("0.01"), ROUND_HALF_UP))
             lauf.daten += f"\n{n} = {shown}"
             return f"{n} = {T.de_number(teil)} von {T.de_number(ganz)} = {shown} %"
         if art != "veraenderung" and satz not in saetze and satz not in set(lauf.rechnungen.values()):  # an amount used as a rate (suite 49947200417 m19: "Einkaufspreis 80, Verkaufspreis 120 Euro … Aufschlag in Prozent" as aufschlag(80, 120) = 176)
@@ -625,7 +626,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
             n = re.sub(r"\W", "", (args[3] if len(args) > 3 else art).lower()) or art
             lauf.rechnungen[n] = wert
             lauf.letzte = n
-            shown = T.de_number(wert.quantize(Decimal("0.01")))
+            shown = T.de_number(wert.quantize(Decimal("0.01"), ROUND_HALF_UP))
             lauf.daten += f"\n{n} = {shown}"
             return f"{n} = Veränderung von {T.de_number(gw)} auf {T.de_number(satz)} = {shown} %"
         lauf.genutzt |= {gw, satz}
@@ -634,11 +635,11 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         n = re.sub(r"\W", "", (args[3] if len(args) > 3 else art).lower()) or art
         lauf.rechnungen[n] = wert
         lauf.letzte = n
-        shown = T.de_number(wert.quantize(Decimal("0.01")))
+        shown = T.de_number(wert.quantize(Decimal("0.01"), ROUND_HALF_UP))
         lauf.daten += f"\n{n} = {shown}"
         if (tag := _tag_von_namen(n)):
             lauf.werte.append((_zahlformen(shown), tag))
-        ergebnis = f"{n} = {art} von {T.de_number(gw.quantize(Decimal('0.01')))} bei {satz} % = {shown}"
+        ergebnis = f"{n} = {art} von {T.de_number(gw.quantize(Decimal('0.01'), ROUND_HALF_UP))} bei {satz} % = {shown}"
         lauf.rechenlog.append(["prozent", [art, args[1], args[2], n], ergebnis])  # also when the model reached it through rechne (live 50346484268 c4a: the log stayed empty, so no correction found its calculation)
         return ergebnis
     if name == "datum" and (fremd := _fremde_daten(args[0], lauf)):  # a date the model worked out itself and passed as the base (suite 49949927621 d04: datum(30.01.2027) for "30 Tage nach dem 15.1.2027")
@@ -734,7 +735,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         if t0 is None and args and re.search(r"(?i)\d\s*(?:h\b|std|stunde|min)", " ".join(args)):  # only a duration (suite 49937235189 m16 "Wie viele Minuten sind 2 Stunden und 45 Minuten?")
             m = abs(Decimal(str(A.dauer_minuten(" ".join(args)))))
             h, rest = divmod(m, 60)
-            t = f"Dauer: {T.de_number(m.normalize())} Minuten = {T.de_number(h)} Stunden {T.de_number(rest.normalize())} Minuten = {T.de_number((m / 60).quantize(Decimal('0.01')).normalize())} Stunden"
+            t = f"Dauer: {T.de_number(m.normalize())} Minuten = {T.de_number(h)} Stunden {T.de_number(rest.normalize())} Minuten = {T.de_number((m / 60).quantize(Decimal('0.01'), ROUND_HALF_UP).normalize())} Stunden"
             lauf.daten += "\n" + t
             return t
         try:
@@ -1129,7 +1130,7 @@ def rechne_inline(text: str, lauf: Lauf) -> str:
         if (nackt := re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)\s*(?:[A-Za-zÄÖÜäöüß€%]{1,12}\.?)?\s*", expr)):  # the result instead of the calculation ("{=250}"; suite 50076006482 a02-1: 4500/18 done in the head)
             x = Decimal(nackt.group(1))
             if x in T.numbers_in_text(lauf.daten) or x in nachgerechnet({x}, lauf, mit_daten=True):  # a figure of the sources, or one the program reproduces from ALL figures of the request
-                return T.de_number(x) if x == x.to_integral_value() else T.de_number(x.quantize(Decimal("0.01")))
+                return T.de_number(x) if x == x.to_integral_value() else T.de_number(x.quantize(Decimal("0.01"), ROUND_HALF_UP))
             lauf.inline_fehler.append(f"{m.group(1)[:40]}: das ist ein Ergebnis, das ich nicht nachrechnen kann; schreibe die Rechnung aus Zahlen der Anfrage, etwa {{=Betrag / Monate}}")
             return m.group(0)
         try:
@@ -1137,7 +1138,7 @@ def rechne_inline(text: str, lauf: Lauf) -> str:
         except (ValueError, ArithmeticError, TypeError) as e:
             lauf.inline_fehler.append(f"{m.group(1)[:40]}: {str(e)[:80]}")
             return m.group(0)
-        return T.de_number(lauf.rechnungen[name].quantize(Decimal("0.01")))
+        return T.de_number(lauf.rechnungen[name].quantize(Decimal("0.01"), ROUND_HALF_UP))
     return _INLINE.sub(ersetze, text)
 
 
@@ -1415,10 +1416,10 @@ def steuer_ausweisen(text: str, lauf: Lauf) -> list[str]:
     im_text = T.numbers_in_text(text)
     for p in steuer:
         for r in lauf.rechnungen.values():
-            basis = (r / (1 + p / 100)).quantize(Decimal("0.01"))
+            basis = (r / (1 + p / 100)).quantize(Decimal("0.01"), ROUND_HALF_UP)
             if not any(abs(basis - w) <= Decimal("0.005") for w in basen):
                 continue  # the result is no gross amount of a figure of the request
-            betrag = (r - basis).quantize(Decimal("0.01"))
+            betrag = (r - basis).quantize(Decimal("0.01"), ROUND_HALF_UP)
             if not any(abs(betrag - x) <= Decimal("0.005") for x in im_text):
                 return [f"Die Steuer fehlt als Betrag: {T.de_number(p.normalize())} % von {T.de_number(basis)} Euro sind {T.de_number(betrag)} Euro; weise sie aus (Netto, Steuer, Gesamtbetrag)"]
     return []
@@ -1514,9 +1515,9 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
             v = {**v, "dates": [d for d in v["dates"] if d not in nach]}
         offen = [T.de_number(x) for x in sorted(fraglich - belegt)]
         if not v["ok"] and (offen or v["dates"]):
-            genannt = {x.quantize(Decimal("0.01")) for x in T.numbers_in_text(text)}
-            liegen = [(n, w) for n, w in lauf.rechnungen.items() if w.quantize(Decimal("0.01")) not in genannt and w not in lauf.genutzt]
-            liste = ", ".join(n + " = " + T.de_number(w.quantize(Decimal("0.01"))) for n, w in liegen[:3])
+            genannt = {x.quantize(Decimal("0.01"), ROUND_HALF_UP) for x in T.numbers_in_text(text)}
+            liegen = [(n, w) for n, w in lauf.rechnungen.items() if w.quantize(Decimal("0.01"), ROUND_HALF_UP) not in genannt and w not in lauf.genutzt]
+            liste = ", ".join(n + " = " + T.de_number(w.quantize(Decimal("0.01"), ROUND_HALF_UP)) for n, w in liegen[:3])
             hinweis = (f". Noch nicht verwendet: {liste}; "
                        f"rechne mit dem Namen weiter, etwa rechne(ergebnis, … - {liegen[0][0]})") if offen and liegen else ""
             # an answer that leaves out a calculated step (live 17.12.2026, Edge: 12.550 = 20.000 - 7.450 without the invoice of 4.000 calculated just before)
@@ -1559,13 +1560,13 @@ def operation_passt(text: str, lauf: Lauf) -> list[str]:
     frage = next((x for x in reversed(saetze) if "?" in x), saetze[-1] if saetze else "")
     if not _BETRAG_GEFRAGT.search(frage):
         return []
-    genannt = {x.quantize(Decimal("0.01")) for x in T.numbers_in_text(text)}
-    anteile = {w.quantize(Decimal("0.01")) for a, w in lauf.prozente if a == "anteil"}
-    falsch = [(a, w) for a, w in lauf.prozente if a != "anteil" and w.quantize(Decimal("0.01")) in genannt]
+    genannt = {x.quantize(Decimal("0.01"), ROUND_HALF_UP) for x in T.numbers_in_text(text)}
+    anteile = {w.quantize(Decimal("0.01"), ROUND_HALF_UP) for a, w in lauf.prozente if a == "anteil"}
+    falsch = [(a, w) for a, w in lauf.prozente if a != "anteil" and w.quantize(Decimal("0.01"), ROUND_HALF_UP) in genannt]
     if falsch and not (anteile & genannt):
         lauf.art_gemeldet = lauf.kette_gemeldet = True  # the wrong calculation stays behind as discarded: it is no broken chain
         a, w = falsch[-1]
-        return [f"Gefragt ist der Betrag des Prozentsatzes (etwa Zinsen, Steuer, Abzug), die Antwort nennt aber den Wert nach {a} ({T.de_number(w.quantize(Decimal('0.01')))}); rechne prozent(anteil, Grundwert, Satz)"]
+        return [f"Gefragt ist der Betrag des Prozentsatzes (etwa Zinsen, Steuer, Abzug), die Antwort nennt aber den Wert nach {a} ({T.de_number(w.quantize(Decimal('0.01'), ROUND_HALF_UP))}); rechne prozent(anteil, Grundwert, Satz)"]
     return []
 
 
@@ -1574,10 +1575,10 @@ def folge(text: str, lauf: Lauf) -> list[str]:
     or an answer that only repeats figures of earlier turns although this run calculated new ones."""
     probleme = []
     if _HIN_ZURUECK.search(lauf.anfrage) and not lauf.hin_gemeldet:  # the answer matches the way one way only and not there and back (suite 49949927621 s04: 193,50 instead of 387)
-        genannt = {x.quantize(Decimal("0.01")) for x in T.numbers_in_text(text) if x >= 10}
+        genannt = {x.quantize(Decimal("0.01"), ROUND_HALF_UP) for x in T.numbers_in_text(text) if x >= 10}
         wege = rechenwege(lauf, mit_daten=True)
-        einfach = {w.quantize(Decimal("0.01")) for a, w, _ in wege if a == "einfach"} - {x.quantize(Decimal("0.01")) for x in T.numbers_in_text(lauf.kontext + " " + lauf.anfrage + " " + lauf.daten)}
-        doppelt = {w.quantize(Decimal("0.01")) for a, w, _ in wege if a == "hin_zurueck"}
+        einfach = {w.quantize(Decimal("0.01"), ROUND_HALF_UP) for a, w, _ in wege if a == "einfach"} - {x.quantize(Decimal("0.01"), ROUND_HALF_UP) for x in T.numbers_in_text(lauf.kontext + " " + lauf.anfrage + " " + lauf.daten)}
+        doppelt = {w.quantize(Decimal("0.01"), ROUND_HALF_UP) for a, w, _ in wege if a == "hin_zurueck"}
         if genannt & einfach and not genannt & doppelt:
             lauf.hin_gemeldet = True
             probleme.append("Die Anfrage sagt hin und zurück, die Antwort rechnet nur eine Richtung: verdopple die Strecke (× 2)")
@@ -1587,16 +1588,16 @@ def folge(text: str, lauf: Lauf) -> list[str]:
         p = Decimal(m.group(1).replace(",", "."))
         if not ({p, p / 100, 1 - p / 100, 1 + p / 100} & lauf.genutzt):
             probleme.append(f"Die Anfrage nennt {m.group(0)}; keine Rechnung hat das berücksichtigt")
-    neu = {v.quantize(Decimal("0.01")) for v in lauf.rechnungen.values()}
-    genannt = {x.quantize(Decimal("0.01")) for x in T.numbers_in_text(text) if x >= 10}
-    weiter = {v.quantize(Decimal("0.01")) for v in lauf.genutzt}
+    neu = {v.quantize(Decimal("0.01"), ROUND_HALF_UP) for v in lauf.rechnungen.values()}
+    genannt = {x.quantize(Decimal("0.01"), ROUND_HALF_UP) for x in T.numbers_in_text(text) if x >= 10}
+    weiter = {v.quantize(Decimal("0.01"), ROUND_HALF_UP) for v in lauf.genutzt}
     for n, v in lauf.rechnungen.items():  # a broken chain: an intermediate result that no later calculation used and the answer does not name ("discount to 882, then tax on 980 again")
-        if not lauf.kette_gemeldet and n != lauf.letzte and v.quantize(Decimal("0.01")) not in weiter | genannt:
+        if not lauf.kette_gemeldet and n != lauf.letzte and v.quantize(Decimal("0.01"), ROUND_HALF_UP) not in weiter | genannt:
             lauf.kette_gemeldet = True
-            probleme.append(f"Zwischenergebnis {n} = {T.de_number(v.quantize(Decimal('0.01')))} wird nicht weiterverwendet. Rechne mit ihm weiter: setze {n} als Grundwert oder im Ausdruck der nächsten Rechnung ein (nicht den Ausgangswert); frage nicht nach")
-    alt = {x.quantize(Decimal("0.01")) for x in T.numbers_in_text(lauf.kontext)}
+            probleme.append(f"Zwischenergebnis {n} = {T.de_number(v.quantize(Decimal('0.01'), ROUND_HALF_UP))} wird nicht weiterverwendet. Rechne mit ihm weiter: setze {n} als Grundwert oder im Ausdruck der nächsten Rechnung ein (nicht den Ausgangswert); frage nicht nach")
+    alt = {x.quantize(Decimal("0.01"), ROUND_HALF_UP) for x in T.numbers_in_text(lauf.kontext)}
     if genannt and not (genannt & neu) and genannt <= alt and lauf.letzte in lauf.rechnungen:
-        probleme.append(f"Die Antwort wiederholt nur Zahlen aus dem bisherigen Gespräch; gerechnet ist jetzt {T.de_number(lauf.rechnungen[lauf.letzte].quantize(Decimal('0.01')))}")
+        probleme.append(f"Die Antwort wiederholt nur Zahlen aus dem bisherigen Gespräch; gerechnet ist jetzt {T.de_number(lauf.rechnungen[lauf.letzte].quantize(Decimal('0.01'), ROUND_HALF_UP))}")
     return probleme
 
 
@@ -1695,7 +1696,7 @@ def daten_nachgerechnet(lauf: "Lauf") -> set[str]:
 _VON_AUF = re.compile(r"(?i)\bvon\s+(\d[\d.,]*)\s*(?:€|eur\b|euro\b|prozent|%)?\s+auf\s+(\d[\d.,]*)")
 
 
-_KORREKTUR = re.compile(r"(?i)\bkorrektur\b|\bkorrigier\w*|\bdoch\b|\bstattdessen\b|\bstatt\s+\d|\bsondern\b|\bändert\s+sich\b|\baendert\s+sich\b|\bangenommen\b|\bund\s+(?:bei|mit|wenn)\b|\bwenn\b|\bnoch\s*mal\b|\bneu\b")
+_KORREKTUR = re.compile(r"(?i)\bkorrektur\b|\bvertan\b|\bverschrieben\b|\brichtig(?:e|er|es)?\s+(?:ist|sind|wäre|wären)\b|\bstimmt\s+nicht\b|\bkorrigier\w*|\bdoch\b|\bstattdessen\b|\bstatt\s+\d|\bsondern\b|\bändert\s+sich\b|\baendert\s+sich\b|\bangenommen\b|\bund\s+(?:bei|mit|wenn)\b|\bwenn\b|\bnoch\s*mal\b|\bneu\b")
 _FRUEHER = re.compile(r"(?i)\b(?:vorher|zuvor|vorige[nrs]?|vorhin|ursprüngliche[nrs]?|urspruengliche[nrs]?|erste[nrs]?|davor|bisherige[nrs]?)\b")
 
 
@@ -1827,7 +1828,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
         msgs.append({"role": "assistant", "content": raw})
         if aktion == "antwort":
             text = rechne_inline(text, lauf)
-            text = re.sub(r"\{(\w+)\}", lambda m: T.de_number(lauf.rechnungen[m.group(1).lower()].quantize(Decimal("0.01"))) if m.group(1).lower() in lauf.rechnungen else m.group(0), text)
+            text = re.sub(r"\{(\w+)\}", lambda m: T.de_number(lauf.rechnungen[m.group(1).lower()].quantize(Decimal("0.01"), ROUND_HALF_UP)) if m.group(1).lower() in lauf.rechnungen else m.group(0), text)
             t1 = time.monotonic()
             melde_schritt(lauf, "pruefen", "Ich prüfe die Antwort")
             probleme = pruefe(text, lauf, art)
@@ -1910,7 +1911,7 @@ def teilergebnis(lauf: Lauf, web: bool) -> str:
     request needed the network (a refused network tool or a question about something current)."""
     if lauf.rechnungen or any(f.startswith("zeit:") for f in lauf.funde):  # what ran, not a claimed result: a correctly calculated wrong quantity must not look like the answer (suite: "Gerechnet: **2.700**" for "8 Prozent von 2.500")
         schritte = [f.split(": ", 1)[-1] for f in lauf.funde if f.startswith(("rechne:", "prozent:", "zeit:"))] or \
-            [f"{n} = {T.de_number(v.quantize(Decimal('0.01')))}" for n, v in [*[(n, v) for n, v in lauf.rechnungen.items() if n != lauf.letzte], *([(lauf.letzte, lauf.rechnungen[lauf.letzte])] if lauf.letzte in lauf.rechnungen else [])]]
+            [f"{n} = {T.de_number(v.quantize(Decimal('0.01'), ROUND_HALF_UP))}" for n, v in [*[(n, v) for n, v in lauf.rechnungen.items() if n != lauf.letzte], *([(lauf.letzte, lauf.rechnungen[lauf.letzte])] if lauf.letzte in lauf.rechnungen else [])]]
         return ("Eine geprüfte Antwort habe ich dazu nicht. Gerechnet habe ich:\n" + "\n".join(f"- {x.replace('_', ' ')}" for x in schritte[-4:])
                 + "\nBitte prüfen Sie, ob das die gefragte Größe ist.")
     gefunden = "\n".join("- " + f for f in list(dict.fromkeys(x.split(": ", 1)[-1] for x in lauf.funde))[-4:])

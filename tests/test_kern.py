@@ -2082,3 +2082,23 @@ def test_veraenderung_nimmt_die_reihenfolge_der_anfrage_nicht_die_des_modells():
     assert "15" in K.fuehre_aus("prozent", ["veraenderung", "84.000", "96.600", "veraenderung"], lauf2)
     g = "Der Umsatz fiel von 96.600 Euro auf 84.000 Euro. Um wie viel Prozent?"
     assert "-13,04" in K.fuehre_aus("prozent", ["veraenderung", "96.600", "84.000", "x"], K.Lauf(g, HEUTE, kontext=g))
+
+
+def test_richtung_ist_nicht_offen_bei_dezimalkomma_und_zusammensetzungen():
+    f = "Wie viel Euro spare ich, wenn 5 Prozent von 2.782,25 Euro abgezogen werden?"
+    assert K.satz_rolle(f, K.Decimal(5)) == "mindert"  # das Komma in 2.782,25 ist kein Satzende
+    g = "Der Nettopreis beträgt 1.250 Euro. Bruttopreis bei 8,1 % bitte."
+    assert not K.richtung_offen(K.Decimal("8.1"), K.Lauf(g, HEUTE, kontext=g))
+    assert K.richtung_offen(K.Decimal(50), K.Lauf("Die Firma übernimmt 50 Prozent der Kosten von 800 Euro.", HEUTE))
+
+
+def test_kaufmaennische_rundung_und_weitere_korrekturwoerter():
+    assert K.T.de_number(K.Decimal("0.125")) == "0,13" and K.T.de_number(K.Decimal("2.675")) == "2,68" and K.T.de_number(K.Decimal("1000")) == "1.000"
+    lauf = K.Lauf("Ich habe mich vertan, richtig sind 156 Euro netto.", HEUTE, kontext="Ein Gerät kostet 480 Euro netto. Was kostet es brutto bei 19 Prozent?")
+    assert "ersetzt" in K.rechenkorrektur("Ich habe mich vertan, richtig sind 156 Euro netto.", [{"role": "assistant", "content": "x", "rechenlog": [["prozent", ["aufschlag", "480", "19", "gerät"], "gerät = aufschlag von 480 bei 19 % = 571,20"]]}], lauf)
+
+
+def test_folgefrage_nach_netto_brutto_fragt_nicht_nach_der_richtung():
+    kt = "Ein Gerät kostet 480 Euro netto. Was kostet es brutto bei 19 Prozent?\nEin Gerät kostet brutto 571,20 Euro."
+    assert not K.richtung_offen(K.Decimal(7), K.Lauf("Und bei 7 Prozent?", HEUTE, kontext=kt))
+    assert K.richtung_offen(K.Decimal(7), K.Lauf("Und bei 7 Prozent?", HEUTE, kontext="Wir sprachen über das Wetter."))
