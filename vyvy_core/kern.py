@@ -105,6 +105,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     inline_fehler: list = field(default_factory=list)  # inline calculations of the answer that could not be evaluated
     rechner: bool = False  # the calculator is part of the run (a refusal to calculate is only a finding then)
     rechnungen: dict = field(default_factory=dict)
+    produkte: dict = field(default_factory=dict)  # result of a plain product of two figures -> its two factors (as written): a later correction of the count recomputes the base
     protokoll: list = field(default_factory=list)
     werte: list = field(default_factory=list)  # (written forms of a number, meaning tag): "776,7" is a single route
     funde: list = field(default_factory=list)  # what the tools really returned (shown when no checked answer results)
@@ -561,10 +562,13 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         lauf.genutzt |= {Decimal(x) for x in re.findall(r"\d+(?:\.\d+)?", expr)} | {lauf.rechnungen[v.lower()] for v in re.findall(r"[A-Za-z_]\w*", expr) if v.lower() in lauf.rechnungen}
         lauf.rechnungen[n] = wert
         lauf.letzte = n
+        if (prod := re.fullmatch(r"\s*(\d[\d.,]*)\s*[*×x]\s*(\d[\d.,]*)\s*", expr)):
+            lauf.produkte[wert] = [prod.group(1), prod.group(2)]
         shown = T.de_number(wert.quantize(Decimal("0.01"), ROUND_HALF_UP))
         lauf.daten += f"\n{n} = {shown}"
         if (tag := _tag_von_namen(n)):
             lauf.werte.append((_zahlformen(shown), tag))
+        lauf.rechenlog.append(["rechne", [n, expr], f"{n} = {expr} = {shown}"])
         return f"{n} = {expr} = {shown}"
     if name == "prozent":
         if len(args) < 3:  # the model wrote the calculation as words ("8 Prozent von 2.500", "980 plus 19 Prozent"): read the kind from the words (suite: 9 failed calls)
@@ -640,7 +644,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         if (tag := _tag_von_namen(n)):
             lauf.werte.append((_zahlformen(shown), tag))
         ergebnis = f"{n} = {art} von {T.de_number(gw.quantize(Decimal('0.01'), ROUND_HALF_UP))} bei {satz} % = {shown}"
-        lauf.rechenlog.append(["prozent", [art, args[1], args[2], n], ergebnis])  # also when the model reached it through rechne (live 50346484268 c4a: the log stayed empty, so no correction found its calculation)
+        lauf.rechenlog.append(["prozent", [art, args[1], args[2], n], ergebnis, *([{"faktoren": lauf.produkte[gw]}] if gw in lauf.produkte else [])])  # also when the model reached it through rechne (live 50346484268 c4a: the log stayed empty, so no correction found its calculation)
         return ergebnis
     if name == "datum" and (fremd := _fremde_daten(args[0], lauf)):  # a date the model worked out itself and passed as the base (suite 49949927621 d04: datum(30.01.2027) for "30 Tage nach dem 15.1.2027")
         raise ValueError(f"{fremd} steht nicht in der Anfrage. Gib das Datum der Anfrage und den Abstand an, z. B. datum(30 Tage nach dem 15.1.2027)")
@@ -1701,6 +1705,88 @@ _KORREKTUR = re.compile(r"(?i)\bkorrektur\b|\bvertan\b|\bverschrieben\b|\brichti
 _FRUEHER = re.compile(r"(?i)\b(?:vorher|zuvor|vorige[nrs]?|vorhin|ursprüngliche[nrs]?|urspruengliche[nrs]?|erste[nrs]?|davor|bisherige[nrs]?)\b")
 
 
+_BENANNT_VOR = re.compile(r"(?i)(?<![\w.,])(\d[\d.]*(?:,\d+)?)\s*(?:minuten|min\.?|stunden|std\.?|euro|eur|€|tage|stück|km|kg)\s+([A-Za-zÄÖÜäöüß]{4,})")
+_BENANNT_NACH = re.compile(r"(?i)\b([A-Za-zÄÖÜäöüß]{4,})\s+(?:war|ist|waren|sind|betrug|betrugen|dauerte|dauert|lag|lagen|von|mit)?\s*(\d[\d.]*(?:,\d+)?)\s*(?:minuten|min\.?|stunden|std\.?|euro|eur|€|tage|stück|km|kg)\b")
+
+
+def _benannte_zahlen(text: str) -> dict[str, str]:
+    """Figures a text binds to a noun ("30 Minuten Pause", "die Pause war 45 Minuten"): {noun: figure as written}."""
+    out = {m.group(2).lower(): m.group(1) for m in _BENANNT_VOR.finditer(text)}
+    out.update({m.group(1).lower(): m.group(2) for m in _BENANNT_NACH.finditer(text)})
+    return out
+
+
+def _wertkorrektur(anfrage: str, verlauf: list, log: list, lauf: "Lauf") -> str:
+    """A figure replaced by the person under the SAME NOUN as before ("mit 30 Minuten Pause" → "die Pause war 45 Minuten"): in the last calculation the literal figure of that noun is replaced by the new one and the
+    calculation is done again by the program. Exactly one noun may change; the figure must stand exactly once as an operand of the expression; otherwise nothing is guessed."""
+    eintrag = next((x for x in reversed(log) if x[0] == "rechne" and len(x[1]) == 2), None)
+    if eintrag is None:
+        return ""
+    neu = _benannte_zahlen(anfrage)
+    frueher: dict[str, str] = {}
+    for m in verlauf:
+        if m.get("role") == "user":
+            frueher.update(_benannte_zahlen(str(m.get("content", ""))))
+    geaendert = {n: (frueher[n], z) for n, z in neu.items() if n in frueher and Z.parse(frueher[n]) != Z.parse(z)}
+    if len(geaendert) != 1:
+        return ""
+    nomen, (alt, neuer) = next(iter(geaendert.items()))
+    name, expr = eintrag[1]
+    alt_n, neu_n = alt.replace(".", "").replace(",", "."), neuer.replace(".", "").replace(",", ".")
+    if len(re.findall(r"(?<![\d.])" + re.escape(alt_n) + r"(?![\d.])", expr)) != 1:
+        return ""
+    neuer_ausdruck = re.sub(r"(?<![\d.])" + re.escape(alt_n) + r"(?![\d.])", neu_n, expr, count=1)
+    try:
+        erg = fuehre_aus("rechne", [name, neuer_ausdruck], lauf)
+    except (ValueError, KeyError, IndexError, InvalidOperation, ArithmeticError):
+        return ""
+    return f"Die Person ändert {nomen.capitalize()} von {alt} auf {neuer}; dieselbe Rechnung neu gerechnet: {erg} (vorher: {eintrag[2]}). Die frühere Rechnung bleibt unverändert."
+
+
+_MENGENWORT = r"(?:positionen?|stücke?|stueck\w*|stk\.?|mal|menge[n]?|exemplare?|einheiten|teile|artikel|nächte|naechte|stunden|tage|personen|karton\w*|paletten?)"
+
+
+def _mengenangaben(text: str) -> list[tuple[int, str]]:
+    """The counts a text names right before a quantity noun ("vier Positionen", "3 Stück"): [(count, noun)]. A figure with a unit (€, %) is no count."""
+    worte = "|".join(sorted((w for w in A.ZAHLWORT if w not in A._ARTIKEL), key=len, reverse=True))
+    out = []
+    for m in re.finditer(r"(?i)(?<![\w.,])(\d{1,4}|" + worte + r")\s+(" + _MENGENWORT + r")\b", text):
+        z = m.group(1)
+        out.append((int(z) if z.isdigit() else A.ZAHLWORT[z.lower()], m.group(2).lower()))
+    return out
+
+
+def _mengenkorrektur(anfrage: str, verlauf: list, log: list, lauf: "Lauf") -> str:
+    """A replaced COUNT ("Korrektur: es sind nur drei Positionen") of an earlier product (4 × 125 → base of the percentage calculation): the program recomputes base, rate result and tax. Only when the correction
+    names exactly one count before a quantity noun, the earlier calculation recorded its two factors, and the earlier words of the person name one of the factors as a count (otherwise nothing is guessed)."""
+    if not _KORREKTUR.search(anfrage) or len(neue := _mengenangaben(anfrage)) != 1:
+        return ""
+    eintrag = next((x for x in reversed(log) if len(x) >= 4 and isinstance(x[3], dict) and x[3].get("faktoren")), None)
+    if eintrag is None or len(eintrag[1]) < 3:
+        return ""
+    a, b = eintrag[3]["faktoren"]
+    frueher = {n for m in verlauf if m.get("role") == "user" for n, _ in _mengenangaben(str(m.get("content", "")))}
+    kandidaten = [(x, y) for x, y in ((a, b), (b, a)) if re.fullmatch(r"\d{1,4}", x) and int(x) in frueher]
+    if len(kandidaten) != 1 or int(kandidaten[0][0]) == neue[0][0]:
+        return ""
+    alt_menge, einzel = kandidaten[0]
+    try:
+        art, _, satz, *rest = eintrag[1]
+        fuehre_aus("rechne", ["nettobetrag", f"{neue[0][0]} * {einzel}"], lauf)  # a figure of two figures of the sources (the new count, the earlier unit price): the calculator accepts it as an intermediate result
+        netto = lauf.rechnungen["nettobetrag"]
+        erg = fuehre_aus("prozent", [art, format(netto.normalize(), "f"), satz, *rest], lauf)
+    except (ValueError, KeyError, IndexError, InvalidOperation, ArithmeticError):
+        return ""
+    if not re.search(r"=\s*[\d.,]+(?:\s*%)?\s*$", erg.strip()):
+        return ""
+    fmt = lambda x: T.de_number(x.quantize(Decimal("0.01"), ROUND_HALF_UP)) if x != x.to_integral_value() else f"{x:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")  # noqa: E731
+    steuer = ""
+    if art == "aufschlag" and rest and (brutto := lauf.rechnungen.get(re.sub(r"\W", "", str(rest[0]).lower()))) is not None:
+        steuer = f"; Umsatzsteuer {fmt(brutto - netto)}"
+    return (f"Die Person ändert die Menge von {alt_menge} auf {neue[0][0]}; dieselbe Rechnung neu gerechnet: {neue[0][0]} × {einzel} = {fmt(netto)} netto{steuer}; {erg} "
+            f"(vorher: {eintrag[2]}). Die frühere Rechnung bleibt unverändert.")
+
+
 def rechenkorrektur(anfrage: str, verlauf: list, lauf: "Lauf") -> str:
     """The earlier calculation of the conversation done again with the one figure the person replaces (19.12.2026, suite 50342632681 c4b/c4c: after "Es sind doch 520 Euro netto" the model wrote 520,19 and
     named the new gross as the earlier one). The person's message must carry exactly one figure; a figure with "%" replaces the rate, any other the base. Nothing is changed when the message names no correction or
@@ -1709,10 +1795,14 @@ def rechenkorrektur(anfrage: str, verlauf: list, lauf: "Lauf") -> str:
     log = [x for gruppe in frueher for x in gruppe]
     if not log:
         return ""
+    if not any(x[0] == "prozent" for x in log):  # no percentage calculation: a noun-bound figure replaced in the last plain calculation, else only the list of the earlier ones
+        if _KORREKTUR.search(anfrage) and (wk := _wertkorrektur(anfrage, verlauf, log, lauf)):
+            return wk
+        return "Bisherige Rechnungen dieses Gesprächs, die erste zuerst: " + "; ".join(f"{i}. {x[2]}" for i, x in enumerate(log, 1)) if _FRUEHER.search(anfrage) else ""
     zeilen = []
     zahlen_ = re.findall(r"(?<![\w.,])(\d[\d.]*(?:,\d+)?)\s*(%|prozent\b|€|euro\b|eur\b)?", anfrage, re.I)
     if len(zahlen_) == 1 and zahlen_[0][1] and _KORREKTUR.search(anfrage) and (neu := zahlen_[0][0].rstrip(".")):  # only an amount or a rate replaces one: "die Menge auf 3" is no new base value
-        name, args, alt = log[-1]
+        name, args, alt = next((x for x in reversed(log) if x[0] == "prozent"), ["", [], ""])[:3]
         if len(args) >= 3:
             art, grund, satz = args[:3]
             neue_args = [art, grund, neu, *args[3:]] if zahlen_[0][1].lower() in ("%", "prozent") else [art, neu, satz, *args[3:]]
@@ -1722,6 +1812,8 @@ def rechenkorrektur(anfrage: str, verlauf: list, lauf: "Lauf") -> str:
                 neu_erg = ""
             if neu_erg and re.search(r"=\s*[\d.,]+(?:\s*%)?\s*$", neu_erg.strip()):  # a result, not the tool's question back (a rate whose direction the request does not state stays with the model)
                 zeilen.append(f"Die Person ersetzt {'den Satz' if zahlen_[0][1].lower() in ('%', 'prozent') else 'den Ausgangswert'} der vorigen Rechnung durch {neu}; dieselbe Rechnung neu gerechnet: {neu_erg} (vorher: {alt}).")
+    if not zeilen and (menge := _mengenkorrektur(anfrage, verlauf, log, lauf)):
+        zeilen.append(menge)
     if _FRUEHER.search(anfrage) and not zeilen:
         zeilen.append("Bisherige Rechnungen dieses Gesprächs, die erste zuerst: " + "; ".join(f"{i}. {x[2]}" for i, x in enumerate(log, 1)))
     return "\n".join(zeilen)

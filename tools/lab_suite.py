@@ -440,7 +440,7 @@ def gespraech_satz(pfad: Path = GESPRAECH) -> list[dict]:
             continue
         k = json.loads(zeile)
         a = {"id": k["id"], "art": f"Gespräch {k['art']}", "frage": k["frage"], "sitzung": k["sitzung"], "web": False, "keine_ablehnung": k.get("keine_ablehnung", True), "nicht_leer": True, "frei": True, "verneinung": False}
-        a.update({x: k[x] for x in ("gruppen", "zahlen", "verboten", "laenge_min", "art_antwort", "termine") if x in k})
+        a.update({x: k[x] for x in ("gruppen", "zahlen", "verboten", "laenge_min", "art_antwort", "termine", "brutto_betrag") if x in k})
         out.append(a)
     return out
 

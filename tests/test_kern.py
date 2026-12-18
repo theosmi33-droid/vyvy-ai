@@ -2122,3 +2122,28 @@ def test_neues_ergebnis_ist_nicht_die_vorige_antwort_noch_einmal():
     assert not any("vorige Antwort" in p for p in K.pruefe("Der Gesamtbetrag brutto beträgt 446,25 Euro.", lauf, "daten"))
     lauf2 = K.Lauf("Und wie viele Urlaubstage?", HEUTE, kontext=kt, vorige_antwort=vorige)
     assert any("vorige Antwort" in p for p in K.pruefe("Der Gesamtbetrag brutto beträgt 595 Euro.", lauf2, "daten"))
+
+
+def test_mengenkorrektur_rechnet_basis_steuer_und_brutto_neu_und_laesst_die_fruehere_rechnung_stehen():
+    kt = "Ich brauche ein Angebot über vier Positionen zu jeweils 125 Euro netto, dazu 19 Prozent Umsatzsteuer. Wie hoch ist der Gesamtbetrag brutto?"
+    lauf0 = K.Lauf(kt, HEUTE, kontext=kt)
+    K.fuehre_aus("rechne", ["posten", "4*125"], lauf0)
+    K.fuehre_aus("prozent", ["aufschlag", "500", "19", "angebot"], lauf0)
+    verlauf = [{"role": "user", "content": kt}, {"role": "assistant", "content": "595,00", "rechenlog": lauf0.rechenlog}]
+    text = K.rechenkorrektur("Korrektur: es sind nur drei Positionen.", verlauf, K.Lauf("Korrektur: es sind nur drei Positionen.", HEUTE, kontext=kt + "\n595,00"))
+    assert "von 4 auf 3" in text and "375,00 netto" in text and "Umsatzsteuer 71,25" in text and "= 446,25" in text and "vorher: angebot = aufschlag von 500 bei 19 % = 595" in text and "bleibt unverändert" in text
+    assert lauf0.rechnungen["angebot"] == K.Decimal("595")  # die frühere Rechnung ist nicht verändert
+    for q in ("Und bei 7 Prozent?", "Korrektur: es sind nur 4 Positionen.", "Korrektur: es sind nur zwei Wochen.", "Korrektur: es sind nur drei Positionen und zwei Stück."):
+        assert "neu gerechnet" not in K.rechenkorrektur(q, verlauf, K.Lauf(q, HEUTE, kontext=kt)), q  # keine Menge, gleiche Menge, anderes Nomen, zwei Mengen: nichts wird geraten
+
+
+def test_wertkorrektur_gleicher_nomen_rechnet_die_arbeitszeit_neu():
+    kt = "Ich habe von 08:15 bis 16:45 gearbeitet, mit 30 Minuten Pause. Wie viele Minuten habe ich gearbeitet?"
+    lauf0 = K.Lauf(kt, HEUTE, kontext=kt)
+    assert K.fuehre_aus("rechne", ["arbeit", "(16*60+45) - (8*60+15) - 30"], lauf0).endswith("= 480")
+    verlauf = [{"role": "user", "content": kt}, {"role": "assistant", "content": "480 Minuten", "rechenlog": lauf0.rechenlog}]
+    q = "Korrektur: die Pause war 45 Minuten."
+    text = K.rechenkorrektur(q, verlauf, K.Lauf(q, HEUTE, kontext=kt))
+    assert "Pause von 30 auf 45" in text and "- 45 = 465" in text and "vorher: arbeit = (16*60+45) - (8*60+15) - 30 = 480" in text
+    for q2 in ("Korrektur: die Anreise war 45 Minuten.", "Korrektur: die Pause war 30 Minuten."):
+        assert "neu gerechnet" not in K.rechenkorrektur(q2, verlauf, K.Lauf(q2, HEUTE, kontext=kt)), q2  # anderes Nomen, unveränderte Zahl

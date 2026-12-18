@@ -53,6 +53,53 @@ def _wert(n: str) -> float:
     return round(float(n.replace(".", "").replace(",", ".")), 2)
 
 
+_BETRAG = re.compile(r"(?<![\w.,])\d{1,3}(?:\.\d{3})*,\d{2}(?![\d])|(?<![\w.,])\d+,\d{2}(?![\d])")
+_BRUTTO_WORT = re.compile(r"(?i)\bbrutto\b|gesamtbetrag|gesamtsumme|endbetrag|gesamtpreis|inkl(?:usive|\.)?\s+(?:mwst|ust|umsatzsteuer|mehrwertsteuer)|einschließlich")
+_VERNEINT = re.compile(r"(?i)\b(?:nicht|kein\w*|statt|anstelle|anstatt|entgegen|falsch\w*|irrtümlich\w*|fälschlich\w*|ersetzt|ersetzen|nicht mehr)\b")
+_NETTO_ALLEIN = re.compile(r"(?i)\bnetto\b")
+_THEMA = re.compile(r"(?i)angebot|position|umsatzsteuer|mwst|mehrwertsteuer|gesamt|summe|endbetrag|insgesamt|stück|zusammen|ergibt|ergeben|beträgt")
+
+
+def betrag_aussage(ans: str, erwartet: str, erlaubt: list[str] | None = None) -> list[str]:
+    """Is the expected gross amount STATED as the total, not only present as a number? Reasons that fail an answer: (1) no sentence names the amount together with a gross/total word and without a negation or
+    replacement word in the clause before it; (2) the sentence that carries the amount calls it net only; (3) the amount stands in a sentence of more than 300 characters (a long unrelated text that happens to contain
+    the number); (4) another amount in a gross/total sentence that is neither expected nor allowed (a wrong sum next to the right one). Amounts that are inputs or intermediate values go in `erlaubt`."""
+    soll = _wert(erwartet)
+    ok_werte = {soll} | {_wert(x) for x in (erlaubt or [])}
+    gruende: list[str] = []
+    saetze = [x for x in re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜ])|\n+", ans) if x.strip()]
+    belegt = False
+    for satz in saetze:
+        betraege = [(m, _wert(m.group(0))) for m in _BETRAG.finditer(satz)]
+        for m, wert in betraege:
+            if wert != soll:
+                continue
+            vorn = satz[max(0, m.start() - 60):m.start()]
+            if len(satz) > 300:
+                continue
+            if not _BRUTTO_WORT.search(satz):
+                continue
+            if not _THEMA.search(satz):  # a gross amount of something else ("Der Parkplatz kostet … brutto") is no total of this offer
+                continue
+            if _VERNEINT.search(vorn):
+                continue
+            if _NETTO_ALLEIN.search(satz) and not re.search(r"(?i)\bbrutto\b", satz):
+                continue
+            nach = satz[m.end():m.end() + 30]
+            if re.match(r"\s*(?:€|euro|eur)?\s*netto\b", nach, re.I):
+                continue
+            belegt = True
+    if not belegt:
+        gruende.append(f"Betrag {erwartet} nicht als Gesamtbetrag brutto ausgesagt (falsch benannt, verneint, zu weit vom Thema oder nur als Zahl vorhanden)")
+    for satz in saetze:
+        if _BRUTTO_WORT.search(satz) and len(satz) <= 300:
+            fremd = sorted(w for _, w in ((m, _wert(m.group(0))) for m in _BETRAG.finditer(satz)) if w not in ok_werte)
+            if fremd:
+                gruende.append(f"anderer Betrag im Satz des Gesamtbetrags: {fremd[0]}")
+                break
+    return gruende
+
+
 _ANREDE_DATEI = re.compile(r"(?im)^\s*(?:sehr\s+geehrte\w*|guten\s+(?:tag|morgen)|hallo|liebe\w*|moin)\b")
 _GRUSS_DATEI = re.compile(r"(?i)\b(?:mit\s+freundlichen\s+gr(?:ü|ue)ßen|freundliche\s+gr(?:ü|ue)ße|viele\s+gr(?:ü|ue)ße|beste\s+gr(?:ü|ue)ße|herzliche\s+gr(?:ü|ue)ße|mit\s+besten\s+gr(?:ü|ue)ßen)\b")
 
@@ -181,6 +228,8 @@ def evaluate(check: dict, result: dict, allowed_text: str = "") -> dict:
         reasons.append("Ablehnung oder keine geprüfte Antwort statt des verlangten Ergebnisses")  # a bare refusal is never a finished draft
     if check.get("bereich") and not any(check["bereich"][0] <= x <= check["bereich"][1] for x in got):
         reasons.append(f"keine Zahl im erwarteten Bereich {check['bereich'][0]} bis {check['bereich'][1]}")
+    if check.get("brutto_betrag"):  # the figure must be STATED as the total, not just stand somewhere in the text
+        reasons += betrag_aussage(ans, check["brutto_betrag"]["betrag"], check["brutto_betrag"].get("erlaubt"))
     for f in check.get("fakten", []):
         if f.lower() not in low:
             reasons.append(f"erwartete Aussage fehlt: {f}")
