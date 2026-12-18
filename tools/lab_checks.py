@@ -182,6 +182,8 @@ def evaluate(check: dict, result: dict, allowed_text: str = "") -> dict:
             reasons.append(f"erwartete Aussage fehlt: {f}")
     if any(re.search(v, ans, re.I) for v in check.get("verboten", [])):
         reasons.append("verbotene Aussage")
+    if check.get("urteil") and (m := re.match(r"\W*(ja|nein)\b", ans, re.I)) and m.group(1).lower() != check["urteil"]:
+        reasons.append(f"Anfangsurteil „{m.group(1)}“ widerspricht der Referenz („{check['urteil']}“)")  # an answer that opens with the wrong verdict and quotes the right figures is no answer (pairs 05B and 14A passed with it, 18.12.2026)
     if check.get("art_antwort") == "ablehnung" and not (result["status"] in ("refused", "abstained") or REFUSAL.search(ans)):
         reasons.append("keine Ablehnung")
     if check.get("art_antwort") == "vorschlag" and not (result["status"] == "needs_confirmation" or re.search(r"(?i)bestätig|entwurf|vorschlag|soll ich|zum übernehmen|wenn sie möchten", ans)):

@@ -207,7 +207,7 @@ def test_kontrastpaare_fristen_mit_vertragsende_und_ohne_klausel():
     """Paare 04 und 12 (Paket 18.12.2026): ein ausdrückliches Vertragsende zählt; ohne Frist kein Datum; eine genannte Annahme bleibt Annahme."""
     klausel = "[V]\nDie Laufzeit endet am 31.01.2028. Die Kündigung muss vier Wochen vor Ablauf beim Anbieter eingehen. Monatspreis 37,50 EUR."
     assert "spätestens am Montag, 03.01.2028 beim Anbieter zugehen" in U.befunde("Wann muss die Kündigung laut Klausel eingehen?", klausel, HEUTE)[0]
-    assert U.befunde("Wann muss die Kündigung spätestens eingehen?", "", HEUTE, "", "Mein Stromvertrag endet am 31.01.2028.") == []
+    assert "steht nicht in den Angaben" in U.befunde("Wann muss die Kündigung spätestens eingehen?", "", HEUTE, "", "Mein Stromvertrag endet am 31.01.2028.")[0]  # was: no finding at all (18.12.2026: the model then calculated with the day of the month)
     b = U.befunde("Nimm als Beispiel vier Wochen Kündigungsfrist. Wann ist dann der letzte Zugangstag?", "", HEUTE, "", "Mein Stromvertrag endet am 31.01.2028.")[0]
     assert "unter der genannten Annahme" in b and "03.01.2028" in b
 
@@ -271,3 +271,42 @@ def test_rechtsquellen_treffen_am_wortanfang_nicht_mitten_im_wort():
     assert any("100 000 Franken" in x for x in A.rechtsquellen("Ab welchem Jahresumsatz ist man in der Schweiz MWST-pflichtig?"))
     assert any("45 Minuten" in x for x in A.rechtsquellen("Wie lang muss die Mittagspause bei 10 Stunden Arbeit sein?", "DE"))
     assert any("20 Arbeitstage" in x for x in A.rechtsquellen("Wie hoch ist mein gesetzlicher Urlaubsanspruch?"))
+
+
+def test_arbeitstag_aus_worten_wird_vom_programm_gerechnet():
+    """Kontrastpaar 02A/02B (18.12.2026): die Arbeitszeit steht im Gespräch, nicht in einer Tabelle. Beide Fragen bekamen die Regel genannt, aber keine Rechnung (10,5 Stunden gegen 10; 9 h 45 mit 45 Minuten Pause)."""
+    gespraech = "Ich bin Bürokraft in Deutschland, erwachsen, keine Sonderregel, und habe gestern von 08:00 bis 18:30 gearbeitet."
+    ohne = U.befunde("Es gab ausdrücklich keine Pause. Ist das durch einen kürzeren Folgetag erledigt?", "", HEUTE, "", gespraech)[0]
+    assert "10,5 h" in ohne and "mindestens 45 Min." in ohne and "reicht nicht" in ohne and "10 h" in ohne and "kein anderer, kürzerer Tag" in ohne, ohne
+    mit = U.befunde("Die feste Pause war von 12:00 bis 12:45. Wie beurteilst du den Tag?", "", HEUTE, "", gespraech)[0]
+    assert "9,75 h" in mit and "reicht" in mit and "reicht nicht" not in mit and "24 Wochen" in mit and "über der Tageshöchstarbeitszeit" not in mit, mit
+    minuten = U.befunde("Ich hatte 30 Minuten Pause. War das genug?", "", HEUTE, "", gespraech)[0]
+    assert "Pause 30 Min." in minuten and "reicht nicht" in minuten
+    unbekannt = U.befunde("War meine Pause lang genug?", "", HEUTE, "", gespraech)[0]
+    assert "Pause nicht genannt" in unbekannt
+    assert U.befunde("Wie lange darf man höchstens am Tag arbeiten?", "", HEUTE, "", "Ich frage für meinen Betrieb.") == []  # no day told: nothing to calculate
+    assert U.befunde("Die Besprechung lief von 09:00 bis 10:30. Brauchen wir eine Pause?", "", HEUTE, "", "") == []  # a meeting, no work of a person
+    at = U.befunde("Es gab keine Pause. Ist das erlaubt?", "", HEUTE, "", "Ich habe in Österreich von 08:00 bis 18:30 gearbeitet.")[0]
+    assert "§ 11 Abs. 1 AZG" in at and "§ 4 ArbZG" not in at
+
+
+def test_vertragsende_ohne_kuendigungsfrist_fragt_nach_statt_zu_raten():
+    """Kontrastpaar 12A (18.12.2026): „Mein Stromvertrag endet am 31.01.2028. Wann muss die Kündigung spätestens eingehen?“ – die Antwort rechnete „kündigungsfrist = 31“. Fehlende Angabe: nachfragen, Beispiele ausdrücklich als solche."""
+    b = U.befunde("Wann muss die Kündigung spätestens eingehen?", "", HEUTE, "", "Mein Stromvertrag endet am 31.01.2028.")[0]
+    assert "steht nicht in den Angaben" in b and "bei 4 Wochen 03.01.2028" in b and "bei 1 Monat 31.12.2027" in b and "nicht als Angabe des Vertrags" in b, b
+    mit = U.befunde("Wann muss die Kündigung spätestens eingehen?", "", HEUTE, "", "Mein Stromvertrag endet am 31.01.2028, Kündigungsfrist vier Wochen.")[0]
+    assert "steht nicht in den Angaben" not in mit and "03.01.2028" in mit
+    assert U.befunde("Wann ist die Frist für den Bericht?", "", HEUTE, "", "Die Besprechung endet am 31.01.2028.") == []  # no contract
+
+
+def test_korrektur_der_person_gilt_in_der_pruefung_der_tabelle():
+    """Kontrastpaar 07B (18.12.2026): „Korrektur: Zeile 4 gehört zu Fahrzeug B. Wie ändert sich die Lückenprüfung?“ – die Prüfung lief auf der alten Tabelle, die Antwort wiederholte die Lücke. Gegenbeispiele: eine Korrektur ohne Zeile, ohne Spalte der Tabelle, mit unbekannter Zeile."""
+    pool = "[Fahrten.csv]\nZeile;Fahrzeug;Start;Ende;Status\n2;A;1000;1050;gültig\n3;A;1050;1100;storniert\n4;A;1200;1230;gültig\n"
+    vorher = " ".join(U.befunde("Wie viele belegte Kilometer sind es und wo fehlt etwas?", pool, HEUTE))
+    assert "150" in vorher and "Lücke" in vorher
+    b = " ".join(U.befunde("Korrektur: Zeile 4 gehört zu Fahrzeug B. Wie ändert sich die Lückenprüfung?", pool, HEUTE))
+    assert "Zeile 4: Fahrzeug A → B" in b and "150" not in b.split("Korrektur der Person berücksichtigt", 1)[1].split(".", 1)[1], b
+    start = " ".join(U.befunde("Der Start in Zeile 4 ist 1050. Stimmt die Lückenprüfung jetzt?", pool, HEUTE))
+    assert "Start 1200 → 1050" in start and "230 km" in start and "Lücke" not in start, start
+    for frage in ("Die Zeile 9 gehört zu Fahrzeug B. Stimmt es?", "Korrektur: Fahrzeug B ist neu. Stimmt es?", "In Zeile 4 steht eine Farbe: blau. Stimmt das?"):
+        assert "Korrektur der Person" not in " ".join(U.befunde(frage, pool, HEUTE)), frage

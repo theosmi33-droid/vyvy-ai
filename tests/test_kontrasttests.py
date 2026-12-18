@@ -119,3 +119,17 @@ def test_bestanden_mit_enthaltung_wird_ausgewiesen_aber_verlangte_ablehnungen_ni
            {"id": "r02", "art": "Recherche", "bestanden": True, "enthaltung": False, "soll_ablehnung": False},
            {"id": "k22", "art": "Kontrast", "bestanden": False, "enthaltung": True, "soll_ablehnung": False}]
     assert S.enthaltung_bestanden(erg) == ["g01-1"]
+
+
+def test_das_anfangsurteil_der_antwort_muss_zur_referenz_passen():
+    """Messfehler 18.12.2026: 05B („Ja“ ist richtig) und 14A bestanden mit „Nein, …“ als erstem Wort, weil die richtigen Zahlen darin vorkamen. Varianten und Gegenbeispiele."""
+    import lab_suite as S
+    import lab_checks as K
+
+    paare = {a["id"]: a for a in S.paare()}
+    assert paare["05B"]["urteil"] == "ja" and paare["14A"]["urteil"] == "ja" and paare["13A"]["urteil"] == "nein" and "urteil" not in paare["01A"]
+    r = lambda t: K.evaluate(paare["14A"], {"answer": t, "status": "answered"}, "")  # noqa: E731
+    assert not r("Nein, die GmbH erreicht die Grenze nicht. Der Umsatz beträgt 100.000 Franken, sie ist nicht befreit.")["bestanden"]
+    assert r("Ja. 85’000 plus 15’000 sind 100’000 Franken; die Grenze ist erreicht, die GmbH ist nicht befreit.")["bestanden"]
+    assert r("Die Grenze von 100’000 Franken ist erreicht: die GmbH ist nicht befreit.")["bestanden"]  # no verdict word: judged by the key facts alone
+    assert not K.evaluate(paare["13A"], {"answer": "Ja, 30 Tage, unverzüglich spätestens nach einem Monat.", "status": "answered"}, "")["bestanden"]

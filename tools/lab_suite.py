@@ -351,6 +351,12 @@ def aufgaben_satz(satz: str = "alt", mit_person: bool = False) -> list[dict]:
 
 
 KONTRAST = Path(__file__).resolve().parent.parent / "data" / "vyvy_kontrasttests.jsonl"
+def _urteil(referenz: str) -> dict:
+    """The verdict a reference opens with ("Ja. …", "Nein, …"): an answer that opens with the other one fails, whatever figures it quotes."""
+    m = re.match(r"\W*(ja|nein)\b", referenz, re.I)
+    return {"urteil": m.group(1).lower()} if m else {}
+
+
 _KONTRAST_PRUEFUNGEN = ("gruppen", "verboten", "zahlen", "laenge_min", "zeilen_min", "fakten")
 
 
@@ -363,7 +369,7 @@ def kontrast(pfad: Path = KONTRAST) -> list[dict]:
         if not zeile.strip():
             continue
         k = json.loads(zeile)
-        a = {"id": k["id"], "art": f"Kontrast {k['bereich']}", "frage": k["frage"], "sitzung": k["id"], "web": False, "keine_ablehnung": True, "nicht_leer": True, "frei": True, "verneinung": True, "referenz": k["referenz"],  # frei: steps of a calculation are no invented figures
+        a = {"id": k["id"], "art": f"Kontrast {k['bereich']}", "frage": k["frage"], "sitzung": k["id"], "web": False, "keine_ablehnung": True, "nicht_leer": True, "frei": True, "verneinung": True, "referenz": k["referenz"], **_urteil(k["referenz"]),  # frei: steps of a calculation are no invented figures
              **{x: k[x] for x in _KONTRAST_PRUEFUNGEN if x in k}}
         if (an := k.get("anhang")):
             a["vorher"] = [(an["name"], (lambda text=an["text"]: text.encode("utf-8")))]
@@ -385,7 +391,7 @@ def paare(pfad: Path = PAARE) -> list[dict]:
         k = json.loads(zeile)
         a = {"id": k["id"], "art": f"Paar {k['gruppe']}", "paar": k["gruppe"], "frage": k["auftrag"], "sitzung": k["gruppe"] if k.get("folge_von") or any(
              json.loads(z).get("folge_von") == k["id"] for z in pfad.read_text(encoding="utf-8").splitlines() if z.strip()) else k["id"], "web": False, "keine_ablehnung": not k.get("ablehnung_erlaubt"), "nicht_leer": True, "frei": True,
-             "referenz": k["referenz"], "verneinung": True, "falsch": k.get("falsch", []), **{x: k[x] for x in _KONTRAST_PRUEFUNGEN if x in k}}  # falsch: known wrong answers, for the test of the checks only
+             "referenz": k["referenz"], "verneinung": True, **_urteil(k["referenz"]), "falsch": k.get("falsch", []), **{x: k[x] for x in _KONTRAST_PRUEFUNGEN if x in k}}  # falsch: known wrong answers, for the test of the checks only
         if k.get("nicht_aufgebaut"):
             a["nicht_aufgebaut"] = k["nicht_aufgebaut"]
         if not k.get("folge_von"):  # the first part builds the setting; the follow-up finds it in its conversation

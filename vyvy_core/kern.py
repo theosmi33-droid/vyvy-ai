@@ -942,10 +942,12 @@ _EIGENE_DATEN = re.compile(r"(?i)\b(?:meine?[nrms]?|unsere?[nrms]?|heutige\w*|of
 
 _DATEI_MARKE = re.compile(r"(?i)\[[^\]\n]{1,80}\.(?:txt|pdf|docx?|xlsx?|csv|md|eml|odt)(?:,[^\]]*)?\]")  # the label of an attached file as the pool shows it
 
+_NACHRICHT_AN_PERSON = re.compile(r"(?i)^\W*(?:bitte\s+)?(?:sag\w*|teil\w*|melde\w*|richte\w*)\s+(?:(?:dem|der|den|meinem|meiner|unserem|unserer)\s+\w+|Frau|Herrn?|Firma)\b[^.?!]{0,80}")  # "Sag Frau Lang höflich ab, …": a message to a named person is a text to write (kontrast pair 11A)
+
 def schreibauftrag(anfrage: str) -> bool:
     """The request asks for a text (a mail, a letter, a note, a subject line) to be written, not for a fact: "Bestätige einem Kunden per E-Mail den Termin …"."""
     botschaft = re.search(r"(?i)\b(?:schreib|teil)\w*\b[^.?!]{0,80}?,?\s*\bdass\b", anfrage)  # "Schreib unserer Kundin kurz, dass …": the message to a person is the text (kontrast pair 01B, 18.12.2026)
-    if not (_SCHREIB_VERB.search(anfrage) and (_SCHREIB_TEXT.search(anfrage) or dateien_modul.dateiart(anfrage) or botschaft) and not _WFRAGE.search(anfrage)):  # a text to write in a file ("… als PDF") is a text whatever its kind
+    if not ((_SCHREIB_VERB.search(anfrage) and (_SCHREIB_TEXT.search(anfrage) or dateien_modul.dateiart(anfrage) or botschaft) or _NACHRICHT_AN_PERSON.search(anfrage)) and not _WFRAGE.search(anfrage)):  # a text to write in a file ("… als PDF") is a text whatever its kind
         return False
     if re.search(r"(?i)\b(?:wer|welche[rsmn]?|wen|wem)\b", anfrage):  # "Antworte in einem Satz: Wer ist bei mir heute im Kalender?" asks, it does not give material (auditor 17.12.2026)
         return False
@@ -1359,6 +1361,37 @@ def auslassungen(text: str, lauf: Lauf) -> list[str]:
     return [f"Der Text lässt Angaben der Anfrage aus: {', '.join(dict.fromkeys(fehlt))}; nenne sie im Text"] if fehlt else []
 
 
+_THEMA = re.compile(r"(?i)\b(?:wegen|zum\s+thema|bezüglich|bezueglich|betreffend|hinsichtlich)\s+(?:de[rnsm]\s+|die\s+|das\s+|ein(?:e[rnms]?)?\s+)?([A-ZÄÖÜ][a-zäöüß]{3,})")
+_EIGENER_NAME = re.compile(r"\b(?:[Ii]ch\s+bin|[Ii]ch\s+heiße|[Ii]ch\s+heisse|[Mm]ein\s+Name\s+ist)\s+([A-ZÄÖÜ][a-zäöüß]{1,14})(?=\s*(?:[.!]|$|\n))")
+_BERUFSENDUNG = re.compile(r"(?i)(?:kraft|mann|frau|leiter\w*|meister|berater|assistent\w*|er|in|ant|ent|ist|ler)$")
+_ZUSAMMENFASSEN = re.compile(r"(?i)\b(?:zusammen\s*fass\w*|fass\w*\b[^.?!]{0,40}\bzusammen|zusammenfassung|kurzfassung|in\s+(?:einem|zwei|drei)\s+(?:satz|sätze))\b")
+_KENNUNG = re.compile(r"\b([A-ZÄÖÜ][a-zäöüß]{3,})\s+(?:Nr\.?\s*)?([A-Z0-9][\w./-]*\d[\w./-]*)\b")
+_EINHEIT_NACH_ZAHL = re.compile(r"(?i)^(?:euro|eur|stück|stk|prozent|%|uhr|tage?|wochen?|monate?|jahre?|kilometer|km|kg|ordner)$")
+
+
+def angaben_erhalten(text: str, lauf: Lauf) -> list[str]:
+    """What a text made from the request keeps of it (kontrast pairs 06B, 10A, 11A, 18.12.2026): the topic the person names ("wegen Weihnachten"), the number that names a document in a summary ("Bestellung 18" stays
+    "Bestellung 18"), the name the person gave as their own at the closing of a letter. A text that has them is usable; one that drops them is not, whatever else it says. Returns problems in the form of `auslassungen`."""
+    if not (schreibauftrag(lauf.anfrage) or arbeitsauftrag(lauf.anfrage, lauf.kontext)):
+        return []
+    low = text.lower()
+
+    def steht(wort: str) -> bool:
+        return wort.lower()[:6] in low
+
+    fehlt = [m.group(1) for m in _THEMA.finditer(lauf.anfrage) if not steht(m.group(1))]
+    if lauf.mit_unterlagen and _ZUSAMMENFASSEN.search(lauf.anfrage):
+        for m in _KENNUNG.finditer(lauf.daten):
+            if m.group(1).lower() in low and not _EINHEIT_NACH_ZAHL.match(m.group(1)) and m.group(2).lower() not in low:
+                fehlt.append(f"{m.group(1)} {m.group(2)}")
+    fuss = "\n".join(text.strip().split("\n")[-4:])
+    if (_BRIEFART.search(lauf.anfrage.split(":", 1)[0]) or _NACHRICHT_AN_PERSON.search(lauf.anfrage)) and len(text.strip()) >= 40 and _GRUSS.search(fuss):
+        eigene = [n for n in _EIGENER_NAME.findall(lauf.menschlich.replace(lauf.anfrage, "")) if len(n) <= 8 or not _BERUFSENDUNG.search(n)]
+        if eigene and eigene[-1].lower() not in fuss.lower():
+            fehlt.append(f"als Absender {eigene[-1]} (die Person hat sich so genannt)")
+    return [f"Der Text lässt Angaben aus: {', '.join(dict.fromkeys(fehlt))}; nenne sie im Text"] if fehlt else []
+
+
 _BELEG_DOKUMENT = re.compile(r"(?i)\b(?:rechnung|angebot|kalkulation|kostenvoranschlag|preisliste|abrechnung)\w*")
 
 
@@ -1497,7 +1530,7 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     if lauf.rechner and not lauf.rechnungen and T.arith_intent(lauf.anfrage) and _FRAGT_GROESSE.search(lauf.anfrage) and not arbeitsauftrag(lauf.anfrage, lauf.kontext) and not echte_funde(lauf) \
             and not (T.numbers_in_text(text) - T.numbers_in_text(lauf.kontext + "\n" + lauf.anfrage)):
         probleme.append("Das ist eine Rechnung mit Zahlen der Anfrage: nutze prozent oder rechne, nicht dein Wissen")  # an answer to a calculation that names no result of its own was not calculated (suite alltag a09-1: "Angebot A ist günstiger" without a gross figure)
-    probleme += bedeutung(text, lauf) + folge(text, lauf) + operation_passt(text, lauf) + einheit_passt(text, lauf) + brief_rahmen(text, lauf) + auslassungen(text, lauf) + steuer_ausweisen(text, lauf) + tabelle_fuer_datei(text, lauf)
+    probleme += bedeutung(text, lauf) + folge(text, lauf) + operation_passt(text, lauf) + einheit_passt(text, lauf) + brief_rahmen(text, lauf) + auslassungen(text, lauf) + angaben_erhalten(text, lauf) + steuer_ausweisen(text, lauf) + tabelle_fuer_datei(text, lauf)
     return probleme
 
 

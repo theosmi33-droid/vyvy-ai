@@ -64,6 +64,46 @@ def tabelle(text: str, min_zellen: int = 3) -> tuple[list[str], list[list[str]]]
     return None
 
 
+_KORREKTUR_SATZ = re.compile(r"(?i)\b(?:zeile|position|pos\.?|nr\.?)\s*(\d{1,4})\b")
+
+
+def korrigiere_tabelle(text: str, aenderung: str) -> tuple[str, list[str]]:
+    """A table with the corrections the person told ("Korrektur: Zeile 4 gehört zu Fahrzeug B", "Der Start in Zeile 3 ist 1100"): the changed table and what was changed. A correction names a row ("Zeile 4": the value
+    in its first column, else its line number) and a column of the table by its header; the new value follows the column name. Nothing that the table does not hold is invented: a correction that finds no row or no
+    column is not applied and is not reported (kontrast pair 07B, 18.12.2026: the check ran on the old table and the answer repeated the old gap)."""
+    t = tabelle(text)
+    if not t or not _KORREKTUR_SATZ.search(aenderung):
+        return text, []
+    kopf, reihen = t
+    hinweise: list[str] = []
+    for satz in re.split(r"(?<=[.!?])\s+|\n+", aenderung):
+        m = _KORREKTUR_SATZ.search(satz)
+        if not m:
+            continue
+        nr = m.group(1)
+        zeile = next((r for i, r in enumerate(reihen, 2) if r[0].strip() == nr or (not r[0].strip().isdigit() and str(i) == nr)), None)
+        if zeile is None:
+            continue
+        for ci, name in enumerate(kopf):
+            if len(name) < 2 or ci == 0 and zeile[0].strip() == nr:
+                continue
+            w = re.search(r"(?i)\b" + re.escape(name) + r"\b[^.!?;]{0,20}?\b(?:zeile|position|pos\.?|nr\.?)\s*" + nr + r"\b\s*(?:ist|lautet|beträgt|wird|=|:|auf)\s*[„\"']?([^\s,.;„\"“']+)", satz)  # "Der Start in Zeile 4 ist 1050"
+            w = w or re.search(r"(?i)\b" + re.escape(name) + r"\b\s*(?:ist|lautet|beträgt|wird|=|:|auf|zu|gehört\s+zu)?\s*[„\"']?([^\s,.;„\"“']+)", satz)  # "Zeile 4 gehört zu Fahrzeug B"
+            if w and w.group(1).lower() not in ("in", "bei", "von", "für", "ändert", "und", "zeile", "ist", "mit"):
+                alt, neu = zeile[ci], w.group(1)
+                if alt != neu:
+                    zeile[ci] = neu
+                    hinweise.append(f"Zeile {nr}: {name} {alt} → {neu}")
+    if not hinweise:
+        return text, []
+    zeilen = [z for z in text.splitlines() if z.strip()]
+    kopfzeile = next(z for z in zeilen if ";" in z and [c.strip().lstrip("﻿") for c in z.split(";")] == kopf) if any(";" in z for z in zeilen) else None
+    if kopfzeile is None:
+        return text, []
+    vorher = zeilen[:zeilen.index(kopfzeile)]
+    return "\n".join([*vorher, "; ".join(kopf), *("; ".join(r) for r in reihen)]), hinweise
+
+
 def _spalte(kopf: list[str], muster: str, ohne: str = r"(?!x)x") -> int | None:
     return next((i for i, h in enumerate(kopf) if re.search(muster, h, re.I) and not re.search(ohne, h, re.I)), None)
 
@@ -362,6 +402,13 @@ def vertragsfristen(text: str, heute: str) -> list[str]:
         annahme = " (unter der genannten Annahme)" if re.search(r"(?i)\b(?:beispiel|angenommen|annahme|nimm|falls|wenn)\b", text) else ""
         return [f"Vertragsfristen (vom Programm gerechnet{annahme}): Ende der Laufzeit {WEEKDAYS[ende.weekday()]}, {ende.strftime('%d.%m.%Y')}; Frist {fn} {_EINHEIT[fein][0 if fn == 1 else 1]} vor dem Ende; "
                 f"die Kündigung muss spätestens am {WEEKDAYS[letzt.weekday()]}, {letzt.strftime('%d.%m.%Y')} beim Anbieter zugehen (Zugang zählt, nicht das Absendedatum)."]
+    if ende_m and not frist and re.search(r"(?i)vertrag|laufzeit|abo\b|mitgliedschaft|lizenz|miete|versicherung|kündig|kuendig", text):  # the end is known, the notice period is not (kontrast pair 12A, 18.12.2026: the answer calculated "kündigungsfrist = 31")
+        from .tools import WEEKDAYS
+
+        ende = dt.date(int(ende_m.group(3)), int(ende_m.group(2)), int(ende_m.group(1)))
+        beispiele = "; ".join(f"bei {k} {_EINHEIT[e][0 if k == 1 else 1]} {(_vorher(ende, k, e)).strftime('%d.%m.%Y')}" for k, e in ((4, "woche"), (1, "monat"), (3, "monat")))
+        return [f"Vertragsfristen (vom Programm gerechnet): Ende der Laufzeit {WEEKDAYS[ende.weekday()]}, {ende.strftime('%d.%m.%Y')}. Die Kündigungsfrist steht nicht in den Angaben: der letzte Tag, an dem die Kündigung zugehen muss, ist ohne sie nicht bestimmbar; frage nach der Frist "
+                f"(Vertrag, Kündigungsbedingungen) und erfinde keine. Zur Orientierung, nicht als Angabe des Vertrags: letzter Zugangstag {beispiele}."]
     if not laufzeit or not frist:
         return []
     from .tools import WEEKDAYS
@@ -393,16 +440,74 @@ def vertragsfristen(text: str, heute: str) -> list[str]:
     return [satz + "."]
 
 
+ARBEITSTAG_FRAGE = re.compile(r"(?i)\b(?:pause\w*|arbeitszeit\w*|arbeitstag\w*|gearbeitet|überstund\w*|ueberstund\w*|ruhezeit\w*|höchstarbeitszeit\w*)\b")
+_UHRZEIT = r"\d{1,2}[:.]\d{2}|\d{1,2}\s*Uhr"
+_BEREICH = re.compile(r"(?i)\b(" + _UHRZEIT + r")(?:\s*Uhr)?\s*(?:bis|–|-)\s*(" + _UHRZEIT + r")(?:\s*Uhr)?")
+_PAUSE_MIN = re.compile(r"(?i)(\d{1,3})\s*(?:min\w*)\s*(?:pause|unterbrechung)|(?:pause|unterbrechung)\w*\W{0,20}?(\d{1,3})\s*min")
+_KEINE_PAUSE = re.compile(r"(?i)\b(?:keine|ohne|nie|nicht)\b\W+(?:\w+\W+){0,2}?pause|\bpause\w*\s+(?:gab\s+es\s+)?(?:nicht|keine|ausgefallen|entfiel)\b|\bhatte\s+keine\s+pause")
+
+
+def _uhr(t: str) -> int | None:
+    t = t.strip().lower().replace("uhr", "").strip()
+    return _minuten(t if re.search(r"[:.]", t) else t + ":00")
+
+
+def arbeitstag(text: str, land: str = "") -> list[str]:
+    """One working day told in words ("habe gestern von 08:00 bis 18:30 gearbeitet", then "Die feste Pause war von 12:00 bis 12:45" or "Es gab keine Pause"): the working time, the break the law requires
+    and the daily maximum, worked out by the program like a time sheet (kontrast pairs 02A and 02B, 18.12.2026: the answer named the rule but did not calculate 10,5 hours against the 10 hours). A pause stated
+    as a time range or in minutes, or stated as missing, counts; no word on the break: not testable, the person is asked. Only a range near a word of work counts as the working time."""
+    from . import angaben as AN
+
+    arbeit, pause = None, None
+    for m in _BEREICH.finditer(text):
+        a, e = _uhr(m.group(1)), _uhr(m.group(2))
+        if a is None or e is None:
+            continue
+        satz = text[max(text.rfind(".", 0, m.start()), text.rfind("\n", 0, m.start()), text.rfind("!", 0, m.start()), text.rfind("?", 0, m.start())) + 1:m.end()] + re.split(r"[.!?\n]", text[m.end():], 1)[0]  # the sentence of the range
+        if re.search(r"(?i)pause|unterbrechung", satz):
+            pause = e - a + (1440 if e < a else 0)
+        elif re.search(r"(?i)arbeit|dienst|schicht", satz):
+            arbeit = e - a + (1440 if e < a else 0)
+    if arbeit is None:
+        return []
+    if pause is None:
+        if (m := _PAUSE_MIN.search(text)):
+            pause = int(m.group(1) or m.group(2))
+        elif _KEINE_PAUSE.search(text):
+            pause = 0
+    laender = [land] if land in AN.ARBEITSZEIT else ([x for x, n in (("DE", "deutschland"), ("AT", "österreich"), ("CH", "schweiz")) if n in text.lower()] or list(AN.ARBEITSZEIT))
+    netto = arbeit - (pause or 0)
+    teile = [f"Prüfung eines Arbeitstags aus den Angaben (vom Programm gerechnet): Anwesenheit {_h(arbeit)}"
+             + (f", Pause {pause} Min., Arbeitszeit ohne Pause {_h(netto)}" if pause is not None else ", Pause nicht genannt (nicht prüfbar, nachfragen; ohne Pause wären es " + _h(arbeit) + ")")]
+    for x in laender:
+        regel = AN.ARBEITSZEIT[x]
+        ort = f"{x}: " if len(laender) > 1 else ""
+        noetig = AN.mindestpause(x, netto)
+        if pause is not None:
+            teile.append(f"{ort}nötige Pause bei {_h(netto)} Arbeit mindestens {noetig} Min. ({regel['pause_gesetz']}), vorhanden {pause} Min.: " + ("reicht" if pause >= noetig else "reicht nicht"))
+        if regel["tag_max"]:
+            if netto > regel["tag_max"]:
+                teile.append(f"{ort}über der Tageshöchstarbeitszeit von {_h(regel['tag_max'])} ({regel['tag_gesetz']}); was darüber liegt, gleicht kein anderer, kürzerer Tag aus")
+            elif x == "DE" and netto > 480:
+                teile.append(f"{ort}über 8 Stunden ist nur zulässig, wenn im Durchschnitt von sechs Kalendermonaten oder 24 Wochen 8 Stunden werktäglich nicht überschritten werden (Ausgleich, § 3 ArbZG)")
+    return [" ".join(teile) + "."]
+
+
 def befunde(anfrage: str, pool: str, heute: str, land: str = "", gespraech: str = "") -> list[str]:
     """What the program checks for this request: the counters, working times and votes of the documents when the person asks for a check, the contract dates when the person asks about terms or
     notice. `land` is the legal space of the request or the person (DE, AT, CH), else the working time rules of all three are given."""
     out: list[str] = []
     if PRUEF_FRAGE.search(anfrage):
         for titel, text in dokumente(pool):
+            text, geaendert = korrigiere_tabelle(text, gespraech + "\n" + anfrage)  # what the person corrected (Zeile 4 belongs to vehicle B) counts in the check
+            if geaendert:
+                out.append(f"Korrektur der Person berücksichtigt in {titel}: {'; '.join(geaendert)}.")
             out += zaehlerstaende(titel, text) + arbeitszeiten(titel, text, land) + rechnung(titel, text) + zeitraeume(titel, text) + abstimmungen(titel, text) + aufgaben(titel, text)
     elif AUFGABEN_FRAGE.search(anfrage):
         for titel, text in dokumente(pool):
             out += aufgaben(titel, text)
+    if ARBEITSTAG_FRAGE.search(anfrage) and (tag := arbeitstag(gespraech + "\n" + anfrage, land)):
+        out += tag
     if FRIST_FRAGE.search(anfrage) or (TERMIN_FRAGE.search(anfrage) and FRIST_FRAGE.search(gespraech + "\n" + pool)):  # a date question about a contract the material or the conversation names
         out += vertragsfristen(gespraech + "\n" + anfrage + "\n" + pool, heute)  # an end date the person named before counts (kontrast pair 12B)
     return out
