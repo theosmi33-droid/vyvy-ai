@@ -553,7 +553,8 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         worte = [v for v in re.findall(r"[A-Za-zÄÖÜäöüß_]\w*", expr) if v.lower() not in lauf.rechnungen]
         if (not re.search(r"\d", expr) and len(worte) == len(re.findall(r"[A-Za-zÄÖÜäöüß_]\w*", expr))) or (worte and not re.search(r"[-+*/×÷()]|\d\s*x\s*\d", expr)):  # "Text für Abwesenheitsnotiz bis 5. Januar" evaluated to 5 (suite 49937235189 g27-1)  # suite 49937235189: writing tasks called rechne without anything to calculate and looped on "kein Ausdruck"
             raise ValueError(_ohne_werkzeug("rechne braucht einen Rechenausdruck mit Zahlen der Anfrage", lauf))
-        erlaubt = T.numbers_in_text(lauf.daten)
+        erlaubt = T.numbers_in_text(lauf.daten) | set(lauf.rechnungen.values())
+        erlaubt |= {x for x in (Decimal(z) for z in re.findall(r"\d+(?:\.\d+)?", expr)) if x not in erlaubt and _ein_schritt(x, erlaubt)}  # an intermediate result of two figures of the sources ("1260 + 49" for 300 × 4,20 + 49; kontrast k21, 18.12.2026)
         wert = T.safe_eval(expr, dict(lauf.rechnungen), erlaubt)
         lauf.genutzt |= {Decimal(x) for x in re.findall(r"\d+(?:\.\d+)?", expr)} | {lauf.rechnungen[v.lower()] for v in re.findall(r"[A-Za-z_]\w*", expr) if v.lower() in lauf.rechnungen}
         lauf.rechnungen[n] = wert
@@ -1189,6 +1190,20 @@ def rechenwege(lauf: Lauf, mit_daten: bool = False) -> list[tuple[str, Decimal, 
         for p in saetze:
             out += [("anteil", a * b * p / 100, f_({a, b, p})), ("aufschlag", a * b * (1 + p / 100), f_({a, b, p})), ("abzug", a * b * (1 - p / 100), f_({a, b, p})), ("ohne_aufschlag", a * b / (1 + p / 100), f_({a, b, p}))]
     return out
+
+
+def _ein_schritt(x: Decimal, quellen: set[Decimal], grenze: int = 60) -> bool:
+    """Whether x is the product, sum, difference or quotient of two figures of the sources (to the cent): a step the model took in its head can be shown, a figure from nowhere cannot.
+    Not with very many figures (a long document): then the pairs say nothing."""
+    q = [v for v in quellen if v != 0][:grenze]
+    if len(quellen) > grenze or x == 0:
+        return False
+    cent = Decimal("0.01")
+    for i, a in enumerate(q):
+        for b in q[i:]:
+            if any(abs(y - x) < cent for y in (a * b, a + b, abs(a - b), a / b, b / a)):
+                return True
+    return False
 
 
 def nachgerechnet(zahlen: set[Decimal], lauf: Lauf, mit_daten: bool = False) -> set[Decimal]:

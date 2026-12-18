@@ -1936,3 +1936,12 @@ def test_datum_versteht_kalenderwochen():
     genau.daten = "Beginn in KW 50, Dauer 2 Wochen."
     assert "Schätzung" not in K.fuehre_aus("datum", ["KW 50"], genau)
     assert "Dauer" not in K.fuehre_aus("datum", ["KW 50"], K.Lauf("Was ist KW 50?", "2026-12-17"))
+
+
+def test_ein_zwischenergebnis_aus_zwei_zahlen_der_anfrage_ist_keine_fremde_zahl():
+    """Kontrast k21 (18.12.2026): „{=1260 + 49}“ für 300 × 4,20 + 49 wurde abgelehnt, die richtige Antwort ging verloren. Eine Zahl aus dem Nichts bleibt gesperrt."""
+    lauf = K.Lauf("Angebot A: 4,20 Euro je Stück, Versand 49 Euro. Welches ist für 300 Stück günstiger?", HEUTE)
+    lauf.daten = lauf.anfrage
+    assert "1.309" in K.fuehre_aus("rechne", ["a", "1260 + 49"], lauf)
+    with pytest.raises(ValueError):
+        K.fuehre_aus("rechne", ["b", "1777 + 49"], lauf)
