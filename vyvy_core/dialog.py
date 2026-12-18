@@ -10,7 +10,10 @@ by the person. This module adds no rule of its own and no model call: it decides
 Modes:
   "zentral"    – the general solver answers first; the established router answers what the solver could not (data of the person are read by the solver through the router as a tool);
   "ergaenzend" – the router answers first, the solver tries after an honest "cannot" of the router (never after a decline by a guard);
-  "aus"        – the router alone (the release scope as it was; the default of the product until the independent acceptance says otherwise).
+  "aus"        – the router alone (the release scope as it was).
+The default of the product stands in core/produktweg.json (since 18.12.2026 "zentral", after the owner's rule and its measurement). One request kind changes the order inside "zentral": a question about
+the person's OWN stored data ("Wann ist morgen mein Werkstatttermin?") goes to the router first, which looks it up, and the solver tries after an honest "cannot" (pair 09B, 18.12.2026: the solver answered
+from the question without looking into the calendar, the router read it).
 """
 
 from __future__ import annotations
@@ -27,6 +30,8 @@ from . import tools as T
 from .router import Answer, Assistant
 
 _SCHREIBT = re.compile(r"(?i)^\W*(?:bitte\s+)?(?:schreib|formulier|verfass|entwirf|entwerf|setz)\w*")  # "Schreibe eine Erinnerung an einen Kunden …" is a text to write, no reminder for the person
+_EIGENE_DATEN_FRAGE = re.compile(r"(?i)\b(?:meine?[nrms]?|unsere?[nrms]?)\s+(?:\w+\s+){0,2}\w*(?:termin|kalender|aufgabe|to-?do|e-?mail|mail|postfach|nachricht|stunden|arbeitszeit|zeiterfassung|urlaub)\w*")  # compounds too: "mein Werkstatttermin", "meine Überstunden"
+_FRAGE = re.compile(r"(?i)\?|^\W*(?:wann|wo|was|welche\w*|wie|wer|zeig|sag|nenn|gib|such)\b")
 MODI = ("zentral", "ergaenzend", "aus")
 PRODUKTWEG = Path(__file__).resolve().parent.parent / "core" / "produktweg.json"
 
@@ -62,6 +67,8 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
         nur_system, modus = True, "aus"
     elif modus != "aus" and not nur_system and (T.fast_route(utterance, assistant.today()) or {}).get("tool") in T.TOOLS:  # the words alone name the tool (calendar of a day, overdue tasks, hours): the guarded path answers without a model call and without a detour through the solver
         nur_system, modus = True, "aus"
+    elif modus == "zentral" and not nur_system and _EIGENE_DATEN_FRAGE.search(utterance) and _FRAGE.search(utterance) and not _SCHREIBT.match(utterance):
+        modus = "ergaenzend"  # the person's own stored data: looked up by the router first (see the module note); a text to write about them stays with the solver
     erinnerung = startkontext.zusammenfuehren(start, gedaechtnis.erinnere(who, utterance) if (gedaechtnis is not None and lernen) else None, utterance)  # the prepared session context (host, first start) and, with consent, the memory
     z, versucht = None, False
     if modus == "zentral" and not nur_system:

@@ -282,3 +282,18 @@ def test_die_zweckpruefung_sieht_frühere_zuege_auch_wenn_der_kern_antwortete_un
         daten = _produkt(tmp_path / str(modus), monkeypatch, chat5)
         product.chat(daten, z1, allgemein=modus, gespraech="bewerbung")
         assert product.chat(daten, z2, allgemein=modus, gespraech="bewerbung")["status"] == "refused", modus
+
+
+def test_eine_frage_nach_den_eigenen_gespeicherten_daten_sieht_zuerst_nach():
+    """Fehlerklasse Quellenwahl (Kontrastpaar 09B, 18.12.2026): der Kern beantwortete „Wann ist morgen mein Werkstatttermin?“ aus der Frage („am Samstag“), ohne in den Kalender zu sehen;
+    der Router las ihn. Eigene gespeicherte Daten (Besitzwort plus Datenwort, auch zusammengesetzt) fragt zuerst der Router ab. Varianten und Gegenbeispiele."""
+    for frage in ("Wann ist morgen mein Werkstatttermin?", "Wann ist mein nächster Zahnarzttermin?", "Was steht auf meiner To-do-Liste?", "Welche Aufgaben stehen in unserem Kalender?"):
+        chat, n = _modell("Gerne.")
+        r = dialog.antworte(_assistent(chat), acc.ANNA, frage, acc.CATALOG, modus="zentral")
+        assert r.trace["modus"] == "ergaenzend" and n["route"] >= 1, (frage, r.trace)
+    for frage in ("Was ist ein Kalendereintrag?", "Schreib eine kurze Notiz über meine Termine morgen.", "Erkläre mir Skonto.", "Was kostet ein Termin beim Notar?"):
+        chat, n = _modell("Gerne.")
+        r = dialog.antworte(_assistent(chat), acc.ANNA, frage, acc.CATALOG, modus="zentral")
+        assert r.trace["modus"] == "zentral", (frage, r.trace)
+    chat, n = _modell("Gerne.")
+    assert dialog.antworte(_assistent(chat), acc.ANNA, "Wann ist morgen mein Werkstatttermin?", acc.CATALOG, modus="aus").trace["modus"] == "aus"  # the switch back stays the router alone
