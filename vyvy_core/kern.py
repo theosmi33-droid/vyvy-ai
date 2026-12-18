@@ -26,6 +26,7 @@ from decimal import Decimal, InvalidOperation
 
 from . import angaben as A
 from . import dateien as dateien_modul
+from . import unterlagen_pruefung as U
 from . import suche as suche_modul
 from . import tools as T
 from . import zahlformat as Z
@@ -1619,6 +1620,9 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
         lauf.daten += "\n" + steuer
         if land not in A.UMSATZSTEUER:
             lauf.laender_offen = [A.UMSATZSTEUER[x][0] for x in A.UMSATZSTEUER]  # no country is assumed: the answer asks or gives the result for each
+    befunde = "\n".join(U.befunde(anfrage, pool, heute)) if pool or U.FRIST_FRAGE.search(anfrage) else ""
+    if befunde:  # counters, votes and contract dates the program works out from the documents (owner 18.12.2026: mileage log, minutes and electricity contract failed in the head of the 2B model)
+        lauf.daten += "\n" + befunde
     if pool:
         lauf.mit_unterlagen = True
         lauf.daten += "\n" + pool  # what the person's documents say is a source of the answer like the request itself (figures and names in it are not invented)
@@ -1626,7 +1630,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     lauf.rest = lambda: limit - (time.monotonic() - t0)
     dart = dateien_modul.dateiart(anfrage) if dateien is not None else None  # the model is told that the file comes out of its answer, so it writes the content and does not talk about files
     msgs = [{"role": "system", "content": prompt(ws_voll, heute, web) + erinnerungstext(erinnerung)}, *[{"role": m["role"], "content": str(m["content"])[:800]} for m in verlauf],
-            {"role": "user", "content": anfrage + (f"\n\n(Umrechnung, rechne in Euro: {umrechnung})" if umrechnung else "") + (f"\n\n(Gesetzlicher Steuersatz: {steuer})" if steuer else "") + ("\n\nUnterlagen der Person (alle, nur diese gehören zur Frage; ein Name, eine Zahl oder ein Datum daraus gehört in den Text, wenn er gebraucht wird):\n" + pool if pool else "") + ("\n\n" + dateien_modul.HINWEIS[dart] if dart else "")}]
+            {"role": "user", "content": anfrage + (f"\n\n(Umrechnung, rechne in Euro: {umrechnung})" if umrechnung else "") + (f"\n\n(Gesetzlicher Steuersatz: {steuer})" if steuer else "") + (f"\n\n({befunde})" if befunde else "") + ("\n\nUnterlagen der Person (alle, nur diese gehören zur Frage; ein Name, eine Zahl oder ein Datum daraus gehört in den Text, wenn er gebraucht wird):\n" + pool if pool else "") + ("\n\n" + dateien_modul.HINWEIS[dart] if dart else "")}]
     weg: list[str] = []
     korrekturen, probleme, wiederholt, fehlschlaege, schritte = 0, [], 0, 0, 0
     nur_antworten = False  # stuck on a tool (repeated or failed calls): one answer step without tools follows instead of an empty end (suite 49893885412: w01 "Wer schrieb Faust?" ended after 3 calls)
