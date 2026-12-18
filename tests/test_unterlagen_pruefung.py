@@ -90,3 +90,16 @@ def test_abstimmungen_auch_in_einer_zeile_und_tabellen_nur_fuer_die_pruefung():
     tab = "[Fahrten.csv]\n" + "\n".join([KOPF, "01.03.2027; Golf; Ulm; 20.000; 20.040; 40; nein;", "02.03.2027; Golf; Bonn; 20.090; 20.100; 10; nein;"])
     K.loese(modell, "Prüfe die Fahrten.", HEUTE, pruef_text=tab)
     assert "Lücke von 50 km" in gesehen[0] and "Unterlagen der Person" not in gesehen[0]  # the rows serve the check; the table itself takes its own way
+
+
+def test_eine_antwort_aus_den_befunden_ist_kein_allgemeinwissen():
+    """Live 18.12.2026: Edge nannte die Kündigungsfrist aus den Befunden, hielt die Antwort aber für Wissen; die Prüfung für „meine“ Angaben ohne Quelle lehnte sie ab."""
+    gesehen = []
+
+    def modell(msgs, schema, max_tokens, timeout=None, tools=None):
+        gesehen.append(msgs[-1]["content"])
+        return json.dumps({"aktion": "antwort", "args": [], "art": "wissen", "text": "Kündigen Sie spätestens am 03.01.2028; die Mindestlaufzeit endet am 31.01.2028."})
+
+    text = "[V]\nDie Mindestvertragslaufzeit endet 12 Monate nach Lieferbeginn. Die Kündigungsfrist beträgt 4 Wochen."
+    r = K.loese(modell, "Mein Lieferbeginn ist der 01.02.2027. Bis wann muss ich kündigen?", HEUTE, pruef_text=text)
+    assert r["status"] == "answered" and "03.01.2028" in r["text"] and len(gesehen) == 1

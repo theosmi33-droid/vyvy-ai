@@ -95,6 +95,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     neue_saetze: set = field(default_factory=set)  # rates a source brings for this message only (the law of the country it names)
     laender_offen: list = field(default_factory=list)  # the search found hits for several states and the person named none: the answer asks or covers all of them
     mit_unterlagen: bool = False  # the person's documents are part of the request: every figure of the answer must stand in a source
+    befunde: str = ""  # what the program worked out from the documents (unterlagen_pruefung): a source, so an answer from it is no answer from knowledge
     anrede: str = ""  # "Anrede mit Du"/"Anrede mit Sie" from the session context or the confirmed memory
     vorige_antwort: str = ""  # the assistant's last answer in this conversation: a new question is never answered with it again
     rechtsraum: str = ""  # the legal space of the session context or the confirmed memory, when the request names none
@@ -1424,7 +1425,7 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
             probleme.append(f"Die Antwort nennt das vorige Ergebnis ({', '.join(T.de_number(x) for x in sorted(alt))}), die neue Angabe {', '.join(T.de_number(x) for x in sorted(uebergangen))} ist nicht berücksichtigt: rechne neu")  # alltag a02-2: "Und wenn ich schon 900 Euro habe?" – 250 again instead of 200
     if (kern_text := re.sub(r"\W+", " ", text).strip().lower()) and kern_text == re.sub(r"\W+", " ", lauf.anfrage).strip().lower():
         return ["Du hast nur die Frage wiederholt: beantworte sie"]  # the failed model returned the question (suite 50076006482 a09-1, 50102349646 b05-1)
-    if art == "wissen" and (echte_funde(lauf) or lauf.rechnungen):
+    if art == "wissen" and (echte_funde(lauf) or lauf.rechnungen or lauf.befunde):  # also an answer from the program's checks (live 18.12.2026: the contract dates were refused as "personal data without a source")
         art = "daten"  # a run that used tools or calculated: every figure must stand in a result (live 17.12.2026: {=10*35} = 350 refused as head calculation because the model called its answer knowledge)
     if art == "wissen":
         frage = (lauf.kontext + "\n" + lauf.anfrage).strip()
@@ -1629,6 +1630,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
         if land not in A.UMSATZSTEUER:
             lauf.laender_offen = [A.UMSATZSTEUER[x][0] for x in A.UMSATZSTEUER]  # no country is assumed: the answer asks or gives the result for each
     befunde = "\n".join(U.befunde(anfrage, "\n\n".join(x for x in (pool, pruef_text) if x), heute)) if pool or pruef_text or U.FRIST_FRAGE.search(anfrage) else ""  # pruef_text: read by the checks only, never shown
+    lauf.befunde = befunde
     if befunde:  # counters, votes and contract dates the program works out from the documents (owner 18.12.2026: mileage log, minutes and electricity contract failed in the head of the 2B model)
         lauf.daten += "\n" + befunde
     if pool:
