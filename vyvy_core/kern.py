@@ -1479,6 +1479,7 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     if lauf.laender_offen and "?" not in text and sum(1 for land in lauf.laender_offen if land.lower() in text.lower()) < len(lauf.laender_offen):
         probleme.append(f"Die Treffer gelten für {', '.join(lauf.laender_offen)} unterschiedlich, und die Person hat kein Land genannt: frage, welches Land gemeint ist, oder nenne die Regel für jedes; nimm keines an")  # live 17.12.2026: "In Deutschland zum Beispiel sechs Monate" for a question without a country
     if (lauf.vorige_antwort and len(text) > 40 and (neu := set(T.content_words(lauf.anfrage))) and not neu & set(T.content_words(text))
+            and not (T.numbers_in_text(text) - T.numbers_in_text(lauf.vorige_antwort))  # an answer with a figure the last one did not have is a new result, not the old answer again (suite 50368382161 c7b: 595 → 446,25 was refused three times)
             and difflib.SequenceMatcher(None, re.sub(r"\W+", " ", text.lower()), re.sub(r"\W+", " ", lauf.vorige_antwort.lower())[:len(text) * 2]).ratio() > 0.85):  # the previous answer again and nothing of the new message in it; a revision ("ändere das Datum auf den 13. Juli") keeps its subject
         return ["Das ist die vorige Antwort noch einmal; beantworte die neue Nachricht"]  # live 17.12.2026: "Und wie viele Urlaubstage stehen mir zu?" was answered with the probation period again
     if lauf.vorige_antwort and (alt := {x: w for x, w in _ergebniszahlen(text).items() if x in _ergebniszahlen(lauf.vorige_antwort)}):

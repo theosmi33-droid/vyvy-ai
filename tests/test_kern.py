@@ -2111,3 +2111,14 @@ def test_eine_menge_ersetzt_keinen_ausgangswert():
     for text in ("Korrektur: die Menge ist doch 3.", "Moment, es sind nur 3 Positionen."):
         assert K.rechenkorrektur(text, verlauf, K.Lauf(text, HEUTE, kontext=kt)) == ""
     assert "375" in K.rechenkorrektur("Korrektur: es sind 375 Euro netto.", verlauf, K.Lauf("Korrektur: es sind 375 Euro netto.", HEUTE, kontext=kt))
+
+
+def test_neues_ergebnis_ist_nicht_die_vorige_antwort_noch_einmal():
+    kt = "Ich brauche ein Angebot über vier Positionen zu jeweils 125 Euro netto, dazu 19 Prozent Umsatzsteuer.\nDer Gesamtbetrag brutto beträgt 595 Euro."
+    vorige = "Der Gesamtbetrag brutto beträgt 595 Euro."
+    lauf = K.Lauf("Korrektur: es sind nur drei Positionen.", HEUTE, kontext=kt, vorige_antwort=vorige)
+    lauf.rechnungen["gesamtbetragbrutto"] = K.Decimal("446.25")
+    lauf.daten += "\ngesamtbetragbrutto = 446,25"
+    assert not any("vorige Antwort" in p for p in K.pruefe("Der Gesamtbetrag brutto beträgt 446,25 Euro.", lauf, "daten"))
+    lauf2 = K.Lauf("Und wie viele Urlaubstage?", HEUTE, kontext=kt, vorige_antwort=vorige)
+    assert any("vorige Antwort" in p for p in K.pruefe("Der Gesamtbetrag brutto beträgt 595 Euro.", lauf2, "daten"))

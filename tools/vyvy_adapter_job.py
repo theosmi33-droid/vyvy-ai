@@ -42,6 +42,8 @@ def sh(*args):
 sh("git", "clone", "--quiet", "https://github.com/" + REPO, SRC)
 sh("git", "-C", SRC, "checkout", "--quiet", COMMIT)
 sh(sys.executable, "-m", "pip", "install", "-q", "transformers", "peft", "accelerate", "huggingface_hub", "safetensors", "sentencepiece")
+# Kaggle's image carries torchao 0.10.0; peft (current) refuses it with an ImportError when it injects the adapter (kernel log 18.12.2026, smoke 1): the library is not needed here.
+sh(sys.executable, "-m", "pip", "uninstall", "-y", "torchao")
 sh(sys.executable, "-m", "pip", "freeze")
 args = [sys.executable, SRC + "/tools/vyvy_adapter_train.py", "--out", OUT, "--data", SRC + "/data/train_vyvy"]
 if MODE == "smoke":
