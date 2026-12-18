@@ -112,7 +112,7 @@ ZEITEN = "[Zeiten.csv]\nName;Erika Beispiel\nZeitraum;März 2027\nDatum;Von;Bis;
 def test_arbeitszeiten_je_land_mit_gesetz():
     z = ZEITEN + "01.03.2027;08:00;16:30;;30;8,00\n02.03.2027;07:30;18:00;;0;10,50\n03.03.2027;;;;0;0,00\n;;;;Summe Stunden;18,50\n"
     de = U.befunde("Prüfe den Stundennachweis.", z, HEUTE, "DE")[0]
-    assert "nach dem Recht in Deutschland" in de and "02.03.2027: 10,5 h Arbeit mit 0 Min. Pause, nötig mindestens 45 Min. (§ 4 ArbZG)" in de and "über der Tageshöchstarbeitszeit von 10 h" in de
+    assert "nach dem Recht in Deutschland" in de and "02.03.2027: 10,5 h Arbeit mit 0 Min. Pause, nötig mindestens 45 Min. (§ 4 ArbZG)" in de and "über der Tageshöchstarbeitszeit von 10 h" in de and "auch mit Ausgleich" in de  # live 18.12.2026: "es sei denn, es gibt eine Ausgleichsregelung" was read into the old words
     assert "01.03.2027" not in de and "03.03.2027" not in de and "Summe" not in de  # 8 h with 30 min break is fine, a day without times is no work day, the sum is right
     at = U.befunde("Ist das zulässig?", z, HEUTE, "AT")[0]
     assert "nötig mindestens 30 Min. (§ 11 Abs. 1 AZG)" in at and "Tageshöchst" not in at  # 10,5 h are below the 12 h of § 9 AZG
