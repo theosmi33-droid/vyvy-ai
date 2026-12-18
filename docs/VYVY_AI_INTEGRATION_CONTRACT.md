@@ -6,6 +6,10 @@ Stand 10.12.2026. **Entwurf, nicht abgenommen:** die Partneranwendung (Consumer)
 
 Die Engine ist eine Python-Bibliothek im Prozess am Arbeitsplatz (`Assistant.ask(who, utterance, catalog)`, `Assistant.confirm(...)`), keine eigene Netzwerkschnittstelle. Die Anwendung ruft sie lokal auf; die Engine ruft die Anwendung über `/api/v1` mit der Sitzung der Person (`docs/product-interfaces.md`). Es wird keine neue Netzwerkarchitektur eingeführt. Zwischen Engine und Modell liegt eine zweite, interne Schnittstelle (`complete(messages, schema|grammar, max_tokens) -> Completion`), hinter der Laufzeit und Modell wechseln dürfen, ohne dass sich die Antwortform ändert.
 
+### 1a. Einstieg je Gesprächszug (Ergänzung 18.12.2026, Arbeitsauftrag an den Produkt-Executor der Partneranwendung)
+
+`Assistant.ask` ist der Router allein (Weg P). Der gemeinsame Einstieg von Produkt, Labor und Tests ist `vyvy_core.dialog.antworte(assistant, who, utterance, catalog, verlauf=…)`: er hält die Reihenfolge Zweckprüfung → Gedächtnisbefehl → feste Direktwege (Kalender eines Tages, überfällige Aufgaben, Stunden, Aktionen mit Bestätigung) → allgemeiner Kern → Router, wie `core/produktweg.json` sie festlegt. Ohne Modusangabe gilt der dort eingetragene Standardweg; `VYVY_MODUS` übersteuert für Messungen. **Auftrag:** die Anwendung ruft `dialog.antworte` statt `Assistant.ask` und übergibt den Gesprächsverlauf (`verlauf`, je Gespräch, nie gesprächsübergreifend). Prüfbar: die Antwort trägt `trace.modus`; ein Aufruf über `Assistant.ask` zeigt keinen. Bis dahin erreicht die Verbesserung des Kerns die Anwendung nicht.
+
 ## 2. Antwort (`core/answer.schema.json`, Version 1)
 
 | Feld | Pflicht | Bedeutung |
