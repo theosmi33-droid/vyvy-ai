@@ -99,7 +99,7 @@ def choose_profile(host, profiles: dict | None = None, doc: dict | None = None) 
     """The largest class the memory carries, and its main operating profile. No class fits: the base scope without a model. Never a silent step up and never a profile that is not in the file."""
     profiles = profiles or hardware.load_profiles()
     doc = doc or operating_profile.load()
-    fitting = [p for p in profiles.values() if host.ram_bytes and p.target_system_ram_bytes <= host.ram_bytes and not p.planned]
+    fitting = [p for p in profiles.values() if host.ram_bytes and p.target_system_ram_bytes * hardware.RAM_TOLERANZ <= host.ram_bytes and not p.planned]
     if not fitting:
         return {"mode": "lite", "class": None, "profile": None, "qualified": False,
                 "message": "Dieser Rechner hat zu wenig Arbeitsspeicher für das Sprachmodell. Es läuft der Grundumfang: feste Auskünfte aus Ihren Daten und Vorlagen, ohne freie Textgenerierung."}

@@ -23,6 +23,7 @@ GIB = 2**30
 ISA_FLAGS = ("sse4_2", "avx", "avx2", "fma", "f16c", "bmi2", "avx512f", "avx512bw", "avx512vl", "avx512_vnni", "avx_vnni", "avx512_bf16", "amx_tile", "amx_int8", "neon", "asimd", "asimddp", "i8mm", "sve", "sve2")
 _WINDOWS_FEATURES = {38: "sse4_2", 39: "avx", 40: "avx2", 41: "avx512f", 43: "asimddp", 46: "sve", 66: "i8mm"}  # IsProcessorFeaturePresent ids; AVX-VNNI has none, so it stays unknown (absent) there
 PROFILES_FILE = Path(__file__).resolve().parent.parent / "core" / "profiles.json"
+RAM_TOLERANZ = 0.9  # what an "8 GB" machine reports is less than 8.0 x 10^9 bytes (reserved graphics memory, firmware): a class fits from 90 % of its target, the same tolerance for the choice of the class and for install_check
 RESERVE_FOR_PARTNER_APP_BYTES = 2 * GB  # operating system, database and partner application on the same machine (conservative planning value, to be measured)
 
 

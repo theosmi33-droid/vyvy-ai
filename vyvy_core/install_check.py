@@ -12,7 +12,7 @@ import json
 import shutil
 
 from . import os_guard
-from .hardware import GB, RESERVE_FOR_PARTNER_APP_BYTES, Host, Profile
+from .hardware import GB, RAM_TOLERANZ, RESERVE_FOR_PARTNER_APP_BYTES, Host, Profile
 
 
 def bench_argv(profile: dict, bench: str, model_path: str, threads: int, prompt_tokens: int = 512, gen_tokens: int = 128, repetitions: int = 2) -> list[str]:
@@ -44,7 +44,7 @@ def check(profile: dict, host: Host, cls: Profile, probe: os_guard.Probe, free_d
     if host.ram_bytes is None:
         problems.append("Arbeitsspeicher unbekannt")
     else:
-        if host.ram_bytes < cls.target_system_ram_bytes * 0.9:
+        if host.ram_bytes < cls.target_system_ram_bytes * RAM_TOLERANZ:
             problems.append(f"Arbeitsspeicher {host.ram_bytes / GB:.1f} GB unter dem Klassenziel {cls.target_system_ram_bytes / GB:.0f} GB")
         if host.ram_bytes - RESERVE_FOR_PARTNER_APP_BYTES < need:
             problems.append(f"nach {RESERVE_FOR_PARTNER_APP_BYTES / GB:.0f} GB für System, Datenbank und Partneranwendung bleiben {(host.ram_bytes - RESERVE_FOR_PARTNER_APP_BYTES) / GB:.1f} GB, das Profil braucht {need / GB:.1f} GB (gemessene Server-Spitze)")

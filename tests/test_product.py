@@ -150,3 +150,9 @@ def test_an_unreachable_model_server_gives_a_sentence_and_no_crash(tmp_path):
     assert r["ok"] is False and "antwortet gerade nicht" in r["message"]
     P.save_state(d, {"schema_version": P.STATE_VERSION, "mode": "model", "profile": "gibt-es-nicht", "backend": "llama_url", "server_url": "http://127.0.0.1:9", "packages": []})
     assert "nicht gestartet" in P.chat(d, "Was liegt heute an?", "llama_url")["message"]
+
+
+def test_ein_rechner_mit_acht_gigabyte_meldet_weniger_als_acht_und_bekommt_trotzdem_edge():
+    for gb in (7.4, 7.7, 8.0):
+        assert P.choose_profile(host(gb))["class"] == "edge-4gb", gb
+    assert P.choose_profile(host(6.9))["mode"] == "lite"  # unter 90 % des Klassenziels bleibt es der Grundumfang
