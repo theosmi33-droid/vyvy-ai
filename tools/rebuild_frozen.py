@@ -206,7 +206,12 @@ def require_free(path: Path, need: int, stage: str, free=None) -> bool:
     return False
 
 
-def build(doc: dict, key: str, llama_src: Path, quantize_bin: str, work: Path, dest: Path, python: str | None = None) -> int:
+# The same quantisation compiled without FMA contraction (Windows MinGW gcc 15.2, ubuntu-24.04 gcc 13.3; research/DECISIONS.md 15.12.2026): same BF16 source, same size, same tensor types, other bits.
+# Accepted ONLY when a measurement asks for it (--plattformvariante), reported as PLATFORM_VARIANT and never as the frozen file; quality statements do not carry over, memory statements do.
+PLATTFORMVARIANTEN = {"edge-4gb/main/gemma-4-e2b-q40-ple-q3": "b2833660c76a69a509f54b7486e7e8d35a9efde1210a418c42835a427d228a27"}
+
+
+def build(doc: dict, key: str, llama_src: Path, quantize_bin: str, work: Path, dest: Path, python: str | None = None, plattformvariante: bool = False) -> int:
     pl = plan(doc, key)
     target = dest / pl["file"]
     if target.is_file() and target.stat().st_size == pl["bytes"] and sha256(target) == pl["sha256"]:
@@ -240,6 +245,11 @@ def build(doc: dict, key: str, llama_src: Path, quantize_bin: str, work: Path, d
     (work / "model-bf16.gguf").unlink(missing_ok=True)
     out = work / pl["file"]
     got, size = sha256(out), out.stat().st_size
+    if plattformvariante and got == PLATTFORMVARIANTEN.get(pl["profile"]) and size == pl["bytes"] and bf16_want and bf16_got == bf16_want:
+        shutil.move(str(out), str(target))
+        print(json.dumps({"verdict": "PLATFORM_VARIANT", "profile": pl["profile"], "sha256": got, "frozen_sha256": pl["sha256"], "bytes": size, "bf16_same": True,
+                          "note": "gleiche Quelle, Größe und Tensortypen, andere Rundung; Speicheraussagen ja, Qualitätsaussagen nein"}), flush=True)
+        return 0
     if got != pl["sha256"] or size != pl["bytes"]:
         out.unlink(missing_ok=True)
         print(json.dumps({"verdict": "MISMATCH", "profile": pl["profile"], "expected": pl["sha256"], "got": got, "expected_bytes": pl["bytes"], "got_bytes": size, "bf16_same": bf16_got == bf16_want if bf16_want else None}), flush=True)
@@ -262,6 +272,7 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--quantize", required=True)
     b.add_argument("--work", type=Path, required=True)
     b.add_argument("--dest", type=Path, required=True)
+    b.add_argument("--plattformvariante", action="store_true", help="accept the recorded platform variant of this profile (measurements of memory only; reported as such)")
     b.add_argument("--python", default=None, help="interpreter with the converter requirements (a virtual environment of its own); default: this one")
     a = ap.parse_args(argv)
     doc = op.load()
@@ -276,7 +287,7 @@ def main(argv: list[str] | None = None) -> int:
                 for k in ("profile", "file", "sha256", "runtime_repo", "runtime_commit"):
                     f.write(f"{k}={pl[k]}\n")
         return 0
-    return build(doc, a.key, a.llama_src, a.quantize, a.work, a.dest, a.python)
+    return build(doc, a.key, a.llama_src, a.quantize, a.work, a.dest, a.python, a.plattformvariante)
 
 
 if __name__ == "__main__":

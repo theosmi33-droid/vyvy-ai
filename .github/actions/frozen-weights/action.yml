@@ -12,6 +12,10 @@ inputs:
     description: "Directory that receives the file (relative to the workspace)"
     required: false
     default: model-dl
+  platform-variant:
+    description: "true: accept the recorded platform variant of the profile (tools/rebuild_frozen.py PLATTFORMVARIANTEN; memory measurements only, reported as PLATFORM_VARIANT)"
+    required: false
+    default: "false"
   cmake-flags:
     description: "Build flags of llama-quantize (the quantisation is scalar code; the flags follow the platform)"
     required: false
@@ -107,10 +111,13 @@ runs:
       env:
         KEY: ${{ inputs.key }}
         DEST: ${{ inputs.dest }}
+        VARIANT: ${{ inputs.platform-variant }}
       run: |
         set -euo pipefail
         BIN="$(find .frozen/bin -type f | head -1)"
+        EXTRA=""
+        if [ "$VARIANT" = "true" ]; then EXTRA="--plattformvariante"; fi
         t() { if command -v timeout > /dev/null; then timeout "$@"; else shift; "$@"; fi; }  # a step of a composite action has no timeout of its own: the limit is made here
-        t 3600 python tools/rebuild_frozen.py build --key "$KEY" --llama-src .frozen/llama --quantize "$PWD/$BIN" --work "$FROZEN_WORK" --dest "$DEST" --python "$PWD/$PY" | tee -a "$GITHUB_STEP_SUMMARY"
+        t 3600 python tools/rebuild_frozen.py build --key "$KEY" --llama-src .frozen/llama --quantize "$PWD/$BIN" --work "$FROZEN_WORK" --dest "$DEST" --python "$PWD/$PY" $EXTRA | tee -a "$GITHUB_STEP_SUMMARY"
         echo "file=$DEST/${{ steps.plan.outputs.file }}" >> "$GITHUB_OUTPUT"
         ls -la "$DEST"

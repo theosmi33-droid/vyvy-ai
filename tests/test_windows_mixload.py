@@ -105,9 +105,9 @@ def test_langsamer_bueroersatz_ist_nur_mit_ausgelagertem_speicher_rot():
     assert s["ampel"] == "rot" and s["buero_ws_anteil_min"] == 0.5
 
 
-def _bericht(ballast_ws_mb: float, h_s: float, ctx: str = "4096") -> tuple[dict, list[dict], list]:
+def _bericht(ballast_ws_mb: float, h_s: float, ctx: str = "4096", datei: str = "eingefroren") -> tuple[dict, list[dict], list]:
     rep = {"maschine": {"emuliert": True, "ballast": {"angefordert_mb": 8000, "gesperrt_mb": 8000}}, "startbefehl": ["llama-server", "-m", "x.gguf", "-c", ctx],
-           "modell": {"pruefsumme_beim_start_geprueft": True, "kontext_profil": 4096}}
+           "modell": {"datei": datei, "kontext_profil": 4096}}
     werte = [{"t": 100 + i, "ballast_ws": ballast_ws_mb * W.MIB} for i in range(5)]
     marken = [(f"{c} x", 0, 10) for c in "ABCDEFG"] + [("H x", 100, 100 + h_s)]
     return rep, werte, marken
@@ -118,7 +118,10 @@ def test_aussagekraft_verlangt_gehaltene_sperre_vollstaendige_szenarien_und_unve
     g = W.aussagekraft(*_bericht(7000, 1800), 30)
     assert g["begrenzung_gehalten"] is False and g["gueltig_fuer_8gb"] is False
     assert W.aussagekraft(*_bericht(8000, 900), 30)["dauerbetrieb_vollstaendig"] is False
-    assert W.aussagekraft(*_bericht(8000, 1800, ctx="2048"), 30)["modell_unveraendert"] is False
+    assert W.aussagekraft(*_bericht(8000, 1800, ctx="2048"), 30)["modell_speichergleich"] is False
+    v = W.aussagekraft(*_bericht(8000, 1800, datei="plattformvariante"), 30)  # Windows rounds the quantisation otherwise: same memory, not the same bits
+    assert v["gueltig_fuer_8gb"] is True and v["modell_bitgleich"] is False
+    assert W.aussagekraft(*_bericht(8000, 1800, datei="unbekannt"), 30)["gueltig_fuer_8gb"] is False
 
 
 def test_verlauf_und_anstieg_im_dauerbetrieb():
@@ -132,3 +135,24 @@ def test_tabelle_je_szenario():
     s = W.zusammenfassen("A Leerlauf", 100, 110, _proben([900] * 11), [], [], [], None)
     md = W.markdown({"szenarien": [s], "aussagekraft": {"gueltig_fuer_8gb": False}, "maschine": {}})
     assert "| Messwert | A |" in md and "| RAM verfügbar, Minimum (MB) | 900 |" in md and "gueltig_fuer_8gb False" in md
+
+
+def test_modelldatei_eingefroren_variante_oder_unbekannt(tmp_path):
+    import hashlib
+
+    from rebuild_frozen import PLATTFORMVARIANTEN
+
+    f = tmp_path / "m.gguf"
+    f.write_bytes(b"modell")
+    sha = hashlib.sha256(b"modell").hexdigest()
+    prof = {"id": "edge-4gb/main/gemma-4-e2b-q40-ple-q3", "model": {"sha256": sha}}
+    assert W.datei_art(prof, str(f), False)["art"] == "eingefroren"
+    anders = {"id": prof["id"], "model": {"sha256": "0" * 64}}
+    assert W.datei_art(anders, str(f), True)["art"] == "unbekannt"  # only the RECORDED variant is accepted, never any other file
+    PLATTFORMVARIANTEN_alt = dict(PLATTFORMVARIANTEN)
+    try:
+        PLATTFORMVARIANTEN[prof["id"]] = sha
+        assert W.datei_art(anders, str(f), True)["art"] == "plattformvariante" and W.datei_art(anders, str(f), False)["art"] == "unbekannt"
+    finally:
+        PLATTFORMVARIANTEN.clear()
+        PLATTFORMVARIANTEN.update(PLATTFORMVARIANTEN_alt)

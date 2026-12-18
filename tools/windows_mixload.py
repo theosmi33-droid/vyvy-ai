@@ -46,7 +46,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
 MB = 1_000_000
 MIB = 1 << 20
@@ -192,6 +192,17 @@ def zusammenfassen(name: str, t0: float, t1: float, proben: list[dict], zaehler:
               "decode_tps_median": med([x["decode_tps"] for x in ok if x.get("decode_tps")]), "gesamt_median_s": med([x["seconds"] for x in ok if x.get("seconds") is not None])}
     s["ampel"], s["gruende"] = ampel(s)
     return s
+
+
+def datei_art(profil: dict, pfad: str, variante_erlaubt: bool) -> dict:
+    """Which model file this is: the frozen one (its hash in the profile), the recorded platform variant (tools/rebuild_frozen.py PLATTFORMVARIANTEN, only when allowed) or an unknown one."""
+    from rebuild_frozen import PLATTFORMVARIANTEN
+
+    from vyvy_core.runtime_launcher import file_sha256
+
+    sha = file_sha256(pfad)
+    art = "eingefroren" if sha == profil["model"]["sha256"] else "plattformvariante" if variante_erlaubt and sha == PLATTFORMVARIANTEN.get(profil["id"]) else "unbekannt"
+    return {"art": art, "sha256": sha}
 
 
 # ---- Windows parts (run on the measuring machine) ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -404,6 +415,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--machine-gib", type=float, default=8.0)
     ap.add_argument("--dauer-min", type=float, default=30.0)
     ap.add_argument("--port", type=int, default=8091)
+    ap.add_argument("--plattformvariante", action="store_true", help="the model file may be the recorded platform variant (tools/rebuild_frozen.py): checked here, reported, memory statements only")
     ap.add_argument("--bericht", type=Path, help="print the table of an existing report")
     a = ap.parse_args(argv)
     if a.bericht:
@@ -516,6 +528,11 @@ def messen(a) -> int:
 
         RL.install_check.check = uebergehen
         rt = Runtime(prof, a.server, a.model, a.port, allow_development=True, consent_cgroup=False, probe_fn=lambda: pr, server_log=str(a.out.with_name("server.log")), workdir=work / "run")
+        rep["modell_datei"] = datei_art(prof, a.model, a.plattformvariante)
+        if rep["modell_datei"]["art"] == "unbekannt":
+            rep["hinweise"].append(f"Modelldatei weder eingefroren noch die festgehaltene Plattformvariante ({rep['modell_datei']['sha256'][:12]}…): nicht gestartet.")
+            return ende(rep, a, marken, proben, zaehler_csv, buero_log, anfragen)
+        rt.verify_hash = rep["modell_datei"]["art"] == "eingefroren"  # the variant was checked above against its recorded hash
         try:
             rep["modus"] = rt.prepare().get("mode")
         except StartRefused as e:
@@ -584,8 +601,8 @@ def messen(a) -> int:
 
         szenario(f"H {a.dauer_min:g} Minuten Bürobetrieb", dauer)
         rep["server_lief_durch"] = rt.sup._handle is not None and rt.sup.state == NORMAL
-        rep["modell"] = {"sha256_profil": prof["model"]["sha256"], "pruefsumme_beim_start_geprueft": bool(rt.verify_hash), "kontext_profil": prof["context"]["qualified_tokens"],
-                         "quantisierung": prof.get("quantisation")}
+        rep["modell"] = {"sha256_profil": prof["model"]["sha256"], "datei": rep["modell_datei"]["art"], "sha256_datei": rep["modell_datei"]["sha256"], "pruefsumme_geprueft": True,
+                         "kontext_profil": prof["context"]["qualified_tokens"], "quantisierung": prof.get("quantisation")}
         return ende(rep, a, marken, proben, zaehler_csv, buero_log, anfragen)
     finally:
         if rt is not None:
@@ -638,11 +655,14 @@ def aussagekraft(rep: dict, werte: list[dict], marken: list, dauer_min: float) -
     argv = rep.get("startbefehl") or []
     ctx = next((argv[i + 1] for i, x in enumerate(argv[:-1]) if x in ("-c", "--ctx-size")), None)
     m = rep.get("modell") or {}
+    kontext_gleich = ctx is not None and str(ctx) == str(m.get("kontext_profil"))
     out = {"begrenzung_erreicht": bool((rep.get("maschine") or {}).get("emuliert")) and soll > 0, "begrenzung_gehalten": gehalten,
            "ballast_ws_min_mb": round(min(ws) / MIB) if ws else None, "ballast_soll_mb": soll, "ballast_proben": len(ws),
            "szenarien_vollstaendig": namen == list("ABCDEFGH"), "dauerbetrieb_min": round(h / 60, 1), "dauerbetrieb_vollstaendig": h >= 0.95 * dauer_min * 60,
-           "modell_unveraendert": bool(m.get("pruefsumme_beim_start_geprueft")) and ctx is not None and str(ctx) == str(m.get("kontext_profil")), "kontext_im_startbefehl": ctx}
-    out["gueltig_fuer_8gb"] = all(out[k] for k in ("begrenzung_erreicht", "begrenzung_gehalten", "szenarien_vollstaendig", "dauerbetrieb_vollstaendig", "modell_unveraendert"))
+           "modell_bitgleich": m.get("datei") == "eingefroren" and kontext_gleich, "modell_speichergleich": m.get("datei") in ("eingefroren", "plattformvariante") and kontext_gleich,
+           "modell_datei": m.get("datei"), "kontext_im_startbefehl": ctx}
+    out["gueltig_fuer_8gb"] = all(out[k] for k in ("begrenzung_erreicht", "begrenzung_gehalten", "szenarien_vollstaendig", "dauerbetrieb_vollstaendig", "modell_speichergleich"))  # the variant has the same size
+    # and tensor types: what it holds in memory is the same; quality and speed of answers are not stated by such a run
     return out
 
 

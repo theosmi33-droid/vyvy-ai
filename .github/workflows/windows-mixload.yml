@@ -93,13 +93,14 @@ jobs:
         with:
           key: ${{ env.ARTIFACT_RUN }}
           cmake-flags: ${{ matrix.flags }}
+          platform-variant: "true"  # Windows rounds the quantisation without FMA contraction (DECISIONS 15.12.2026): same size and tensor types, the memory statement holds, quality does not
       - name: Model file in model-dl (hash is checked by the start path)
         run: |
           set -euo pipefail
           mkdir -p model-dl
           ls -la model-dl
       - name: Mixed load
-        run: python tools/windows_mixload.py --profile "$PROFILE" --server "$SERVER" --model "$PWD/model-dl/q40-ple-q3.gguf" --out mixload.json --dauer-min "$DAUER" --machine-gib "$MASCHINE" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python tools/windows_mixload.py --profile "$PROFILE" --server "$SERVER" --model "$PWD/model-dl/q40-ple-q3.gguf" --out mixload.json --dauer-min "$DAUER" --machine-gib "$MASCHINE" --plattformvariante | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
