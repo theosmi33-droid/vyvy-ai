@@ -84,7 +84,7 @@ def konvertiere(a: argparse.Namespace) -> int:
 
 
 def frage(port: int, nachrichten: list[dict], n: int = 160) -> str:
-    daten = json.dumps({"messages": nachrichten, "temperature": 0, "seed": 1, "max_tokens": n}).encode()
+    daten = json.dumps({"messages": nachrichten, "temperature": 0, "seed": 1, "max_tokens": n, "chat_template_kwargs": {"enable_thinking": False}}).encode()
     req = urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions", data=daten, headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=300) as r:
         return json.loads(r.read())["choices"][0]["message"]["content"]
@@ -124,7 +124,9 @@ def probe(a: argparse.Namespace) -> int:
             prozess.terminate()
             prozess.wait(timeout=30)
     text = (Path(a.logdir) / "server-mit.log").read_text(errors="replace")
-    ergebnis["adapter_im_serverlog"] = [z[:200] for z in text.splitlines() if "lora" in z.lower()][:6]
+    lora_zeilen = [z for z in text.splitlines() if "lora" in z.lower()]
+    ergebnis["adapter_im_serverlog"] = [z[:200] for z in lora_zeilen if "fallback" not in z][:6] or [z[:200] for z in lora_zeilen][:2]
+    ergebnis["lora_zeilen_mit_ausweichen_auf_cpu"] = sum(1 for z in lora_zeilen if "fallback" in z)
     for i, (name, _, ziel) in enumerate(fragen):
         ergebnis["fragen"].append({"id": name, "ziel": ziel, "ohne": antworten["ohne"][i], "mit": antworten["mit"][i]})
     ergebnis["antworten_geaendert"] = sum(1 for f in ergebnis["fragen"] if f["ohne"] != f["mit"])
