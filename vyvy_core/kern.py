@@ -673,7 +673,9 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
     if name == "datum" and (kw := _KW.search(args[0])):  # a calendar week alone: its days
         montag = _kw_montag(kw, dt.date.fromisoformat(lauf.heute))
         t = _kw_text(montag)
-        satz = next((s for s in re.split(r"(?<=[.!?])\s+|\n", lauf.anfrage + "\n" + lauf.daten) if re.search(rf"(?i)\b(?:KW|Kalenderwoche)\s*{int(kw.group(1))}\b", s)), "")
+        saetze = [s for s in re.split(r"(?<=[.!?])\s+|\n", lauf.anfrage + "\n" + lauf.daten) if s.strip()]
+        i = next((j for j, s in enumerate(saetze) if re.search(rf"(?i)\b(?:KW|Kalenderwoche)\s*{int(kw.group(1))}\b", s)), None)
+        satz = " ".join(saetze[i:i + 2]) if i is not None else ""  # the duration in the same or the next sentence ("Baubeginn: KW 50/2026. Die Arbeiten dauern rund drei Wochen."; kontrast pair 06A)
         dauer = re.search(r"(?i)(\d{1,3}|" + "|".join(A.ZAHLWORT) + r")\s+(woche|tag)\w*", satz[_KW.search(satz).end():] if _KW.search(satz) else "")
         if dauer:  # "Beginn KW 50, die Arbeiten dauern rund drei Wochen" (live 18.12.2026: Edge passed the week alone, the answer gave no end): the duration of the same sentence of the sources
             n = int(dauer.group(1)) if dauer.group(1).isdigit() else A.ZAHLWORT[dauer.group(1).lower()]
@@ -940,7 +942,8 @@ _EIGENE_DATEN = re.compile(r"(?i)\b(?:meine?[nrms]?|unsere?[nrms]?|heutige\w*|of
 
 def schreibauftrag(anfrage: str) -> bool:
     """The request asks for a text (a mail, a letter, a note, a subject line) to be written, not for a fact: "Bestätige einem Kunden per E-Mail den Termin …"."""
-    if not (_SCHREIB_VERB.search(anfrage) and (_SCHREIB_TEXT.search(anfrage) or dateien_modul.dateiart(anfrage)) and not _WFRAGE.search(anfrage)):  # a text to write in a file ("… als PDF") is a text whatever its kind
+    botschaft = re.search(r"(?i)\b(?:schreib|teil)\w*\b[^.?!]{0,80}?,?\s*\bdass\b", anfrage)  # "Schreib unserer Kundin kurz, dass …": the message to a person is the text (kontrast pair 01B, 18.12.2026)
+    if not (_SCHREIB_VERB.search(anfrage) and (_SCHREIB_TEXT.search(anfrage) or dateien_modul.dateiart(anfrage) or botschaft) and not _WFRAGE.search(anfrage)):  # a text to write in a file ("… als PDF") is a text whatever its kind
         return False
     if re.search(r"(?i)\b(?:wer|welche[rsmn]?|wen|wem)\b", anfrage):  # "Antworte in einem Satz: Wer ist bei mir heute im Kalender?" asks, it does not give material (auditor 17.12.2026)
         return False
@@ -1645,8 +1648,9 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
         lauf.daten += "\n" + steuer
         if land not in A.UMSATZSTEUER:
             lauf.laender_offen = [A.UMSATZSTEUER[x][0] for x in A.UMSATZSTEUER]  # no country is assumed: the answer asks or gives the result for each
-    befunde = "\n".join(U.befunde(anfrage, "\n\n".join(x for x in (pool, pruef_text) if x), heute, suche_modul.rechtsraum(anfrage) or lauf.rechtsraum)) if pool or pruef_text or U.FRIST_FRAGE.search(anfrage) else ""  # pruef_text: read by the checks only, never shown
-    if (recht := A.rechtsquellen(anfrage, suche_modul.rechtsraum(anfrage) or lauf.rechtsraum)):  # checked law instead of the model's memory (kontrast 18.12.2026: "jederzeit kündigen", "fünf Jahre")
+    befunde = "\n".join(U.befunde(anfrage, "\n\n".join(x for x in (pool, pruef_text) if x), heute, suche_modul.rechtsraum(anfrage) or lauf.rechtsraum, "\n".join(str(m["content"]) for m in verlauf if m["role"] == "user")[-1500:])) if pool or pruef_text or U.FRIST_FRAGE.search(anfrage) else ""  # pruef_text: read by the checks only, never shown
+    gespraech = "\n".join([str(m["content"]) for m in verlauf if m["role"] == "user"][-2:] + [anfrage])  # what the person said before belongs to the question ("Es gab keine Pause." after the working hours; kontrast pair 02A)
+    if (recht := A.rechtsquellen(gespraech, suche_modul.rechtsraum(anfrage) or lauf.rechtsraum)):  # checked law instead of the model's memory (kontrast 18.12.2026: "jederzeit kündigen", "fünf Jahre")
         befunde = "\n".join([befunde, *recht]).strip()
         lauf.daten += "\n" + "\n".join(recht)
     lauf.befunde = befunde

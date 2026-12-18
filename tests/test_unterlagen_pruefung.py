@@ -193,3 +193,41 @@ def test_umsatzsteuerbegriff_ohne_betrag_fragt_nicht_nach_dem_land():
 
     r = K.loese(modell, "Was ist eine Gutschrift im Sinne des Umsatzsteuerrechts?", HEUTE)
     assert r["status"] == "answered" and not any("kein Land genannt" in p for p in r["probleme"])
+
+
+def test_das_hauptwort_zahl_ist_kein_zahlungsauftrag():
+    """Kontrastpaar 05B (18.12.2026): „Passt die Zahl der abgegebenen Stimmen jetzt?“ wurde als Zahlungsauftrag abgelehnt. Die Befehlsform bleibt gesperrt."""
+    from vyvy_core import tools as T
+
+    assert T.action_intent("Passt die Zahl der abgegebenen Stimmen jetzt?") is None and T.action_intent("Stimmt die Zahl?") is None
+    assert T.action_intent("Zahl die Rechnung von Meier.") == "nicht_unterstuetzt" and T.action_intent("Bezahl die Rechnung.") == "nicht_unterstuetzt"
+
+
+def test_kontrastpaare_fristen_mit_vertragsende_und_ohne_klausel():
+    """Paare 04 und 12 (Paket 18.12.2026): ein ausdrückliches Vertragsende zählt; ohne Frist kein Datum; eine genannte Annahme bleibt Annahme."""
+    klausel = "[V]\nDie Laufzeit endet am 31.01.2028. Die Kündigung muss vier Wochen vor Ablauf beim Anbieter eingehen. Monatspreis 37,50 EUR."
+    assert "spätestens am Montag, 03.01.2028 beim Anbieter zugehen" in U.befunde("Wann muss die Kündigung laut Klausel eingehen?", klausel, HEUTE)[0]
+    assert U.befunde("Wann muss die Kündigung spätestens eingehen?", "", HEUTE, "", "Mein Stromvertrag endet am 31.01.2028.") == []
+    b = U.befunde("Nimm als Beispiel vier Wochen Kündigungsfrist. Wann ist dann der letzte Zugangstag?", "", HEUTE, "", "Mein Stromvertrag endet am 31.01.2028.")[0]
+    assert "unter der genannten Annahme" in b and "03.01.2028" in b
+
+
+def test_schreibauftrag_ohne_textwort_und_bauzeit_im_folgesatz():
+    assert K.schreibauftrag("Schreib unserer Kundin Frau Abel kurz, dass wir die doppelte Abbuchung von 65 Euro morgen gutschreiben.")
+    assert not K.schreibauftrag("Was schreibt das Gesetz dazu, dass Pausen nötig sind?")
+    lauf = K.Lauf("Wann kann ich ungefähr wieder mit dem Bad rechnen?", HEUTE)
+    lauf.daten = "Voraussichtlicher Baubeginn: KW 50/2026. Die Arbeiten dauern rund drei Wochen. Zahlung binnen 14 Tagen."
+    t = K.fuehre_aus("datum", ["KW 50/2026"], lauf)
+    assert "bis Sonntag, 27.12.2026" in t and "Schätzung" in t
+
+
+def test_rechtsbestand_liest_das_gespraech():
+    gesehen = []
+
+    def modell(msgs, schema, max_tokens, timeout=None, tools=None):
+        gesehen.append(msgs[-1]["content"])
+        return json.dumps({"aktion": "antwort", "args": [], "art": "wissen", "text": "Nein: 10,5 Stunden überschreiten § 3 ArbZG, und § 4 verlangt 45 Minuten Pause."})
+
+    verlauf = [{"role": "user", "content": "Ich habe gestern in Deutschland von 08:00 bis 18:30 gearbeitet."}, {"role": "assistant", "content": "Das sind 10,5 Stunden."}]
+    K.loese(modell, "Es gab ausdrücklich keine Pause. Ist das durch einen kürzeren Folgetag erledigt?", HEUTE, verlauf=verlauf)
+    assert "§ 4 ArbZG" in gesehen[0] or "ArbZG" in gesehen[0]

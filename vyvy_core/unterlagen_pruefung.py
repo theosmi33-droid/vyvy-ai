@@ -278,6 +278,19 @@ def vertragsfristen(text: str, heute: str) -> list[str]:
     later; notice "zum Ende" must arrive the notice period before that end. Without a start only the rule is given; nothing is guessed."""
     laufzeit = _dauer(text, r"mindest\w*laufzeit|vertragslaufzeit|laufzeit|endet")
     frist = _dauer(text, r"kündigungsfrist|frist\s+von|mit\s+einer\s+frist")
+    vor = re.search(r"(?i)\b(\d{1,3}|" + "|".join(_ZAHL_WORT) + r")\s+(tag|woche|monat)\w*\s+vor\s+(?:dem\s+)?(?:ablauf|ende|laufzeitende|vertragsende)", text)
+    vorn = re.search(r"(?i)\b(\d{1,3}|" + "|".join(_ZAHL_WORT) + r")\s+(tag|woche|monat)\w*\s+(?:kündigungsfrist|frist)", text)  # "vier Wochen Kündigungsfrist"
+    frist = frist or next(((_anzahl(m.group(1)), m.group(2).lower()) for m in (vor, vorn) if m and _anzahl(m.group(1))), None)
+    ende_m = re.search(r"(?i)(?:endet|laufzeitende|ablauf|läuft\s+\w*\s*bis|vertragsende)\D{0,25}?(\d{1,2})\.(\d{1,2})\.(\d{4})", text)
+    if frist and ende_m and not (laufzeit and re.search(r"(?i)(?:lieferbeginn|vertragsbeginn|beginn\w*|beginnt)\D{0,25}?\d{1,2}\.\d{1,2}\.\d{4}", text)):  # the end is given ("Laufzeitende 31.01.2028"): the last day counts back from it (kontrast pair 04)
+        from .tools import WEEKDAYS
+
+        ende = dt.date(int(ende_m.group(3)), int(ende_m.group(2)), int(ende_m.group(1)))
+        fn, fein = frist
+        letzt = _vorher(ende, fn, fein)
+        annahme = " (unter der genannten Annahme)" if re.search(r"(?i)\b(?:beispiel|angenommen|annahme|nimm|falls|wenn)\b", text) else ""
+        return [f"Vertragsfristen (vom Programm gerechnet{annahme}): Ende der Laufzeit {WEEKDAYS[ende.weekday()]}, {ende.strftime('%d.%m.%Y')}; Frist {fn} {_EINHEIT[fein][0 if fn == 1 else 1]} vor dem Ende; "
+                f"die Kündigung muss spätestens am {WEEKDAYS[letzt.weekday()]}, {letzt.strftime('%d.%m.%Y')} beim Anbieter zugehen (Zugang zählt, nicht das Absendedatum)."]
     if not laufzeit or not frist:
         return []
     from .tools import WEEKDAYS
@@ -309,7 +322,7 @@ def vertragsfristen(text: str, heute: str) -> list[str]:
     return [satz + "."]
 
 
-def befunde(anfrage: str, pool: str, heute: str, land: str = "") -> list[str]:
+def befunde(anfrage: str, pool: str, heute: str, land: str = "", gespraech: str = "") -> list[str]:
     """What the program checks for this request: the counters, working times and votes of the documents when the person asks for a check, the contract dates when the person asks about terms or
     notice. `land` is the legal space of the request or the person (DE, AT, CH), else the working time rules of all three are given."""
     out: list[str] = []
@@ -320,5 +333,5 @@ def befunde(anfrage: str, pool: str, heute: str, land: str = "") -> list[str]:
         for titel, text in dokumente(pool):
             out += aufgaben(titel, text)
     if FRIST_FRAGE.search(anfrage):
-        out += vertragsfristen(anfrage + "\n" + pool, heute)
+        out += vertragsfristen(gespraech + "\n" + anfrage + "\n" + pool, heute)  # an end date the person named before counts (kontrast pair 12B)
     return out
