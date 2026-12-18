@@ -230,7 +230,10 @@
     ".github/workflows/sealed-check.yml",
     ".github/workflows/sealed-eval.yml",
     ".github/workflows/synth.yml",
-    ".github/workflows/train.yml"
+    ".github/workflows/train.yml",
+    ".github/workflows/vyvy-adapter-gguf.yml",
+    ".github/workflows/vyvy-adapter-result.yml",
+    ".github/workflows/vyvy-adapter-train.yml"
    ],
    "scope": "ci",
    "status": "none_known",
@@ -623,6 +626,7 @@
     ".github/workflows/tests-platform.yml",
     ".github/workflows/tests.yml",
     ".github/workflows/virtual-office.yml",
+    ".github/workflows/vyvy-beta-windows.yml",
     ".github/workflows/windows-server.yml"
    ],
    "scope": "ci",
@@ -708,7 +712,10 @@
     ".github/workflows/sealed-check.yml",
     ".github/workflows/sealed-eval.yml",
     ".github/workflows/synth.yml",
-    ".github/workflows/train.yml"
+    ".github/workflows/train.yml",
+    ".github/workflows/vyvy-adapter-gguf.yml",
+    ".github/workflows/vyvy-adapter-result.yml",
+    ".github/workflows/vyvy-adapter-train.yml"
    ],
    "scope": "ci",
    "status": "none_known",
